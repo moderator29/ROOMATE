@@ -71,14 +71,15 @@ export function CharacterTestScreen(): React.JSX.Element {
           {DEMO_CHARACTERS.map((character) => (
             <Chip
               key={character.id}
-              label={character.name}
               selected={character.id === characterId}
               onClick={() => {
                 setStats(null);
                 setCharacterId(character.id);
               }}
               testId={`test-character-${character.id}`}
-            />
+            >
+              {character.name}
+            </Chip>
           ))}
         </div>
 
@@ -86,13 +87,14 @@ export function CharacterTestScreen(): React.JSX.Element {
           {CLIPS.map((option) => (
             <Chip
               key={option.id}
-              label={option.label}
               selected={option.id === clip}
               onClick={() => {
                 setClip(option.id);
               }}
               testId={`test-clip-${option.id}`}
-            />
+            >
+              {option.label}
+            </Chip>
           ))}
         </div>
 
@@ -100,13 +102,14 @@ export function CharacterTestScreen(): React.JSX.Element {
           {ANGLES.map((option) => (
             <Chip
               key={option.id}
-              label={option.label}
               selected={option.id === angleId}
               onClick={() => {
                 setAngleId(option.id);
               }}
               testId={`test-angle-${option.id}`}
-            />
+            >
+              {option.label}
+            </Chip>
           ))}
         </div>
       </div>

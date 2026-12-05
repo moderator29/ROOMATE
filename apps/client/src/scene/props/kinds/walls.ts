@@ -163,17 +163,19 @@ export function window(o: ObjectDef): Part[] {
     ...[h * 0.3, h * 0.7].map((y) => box(PALETTE.trimWhite, [0, y, d * 0.3], [w, bar, 0.028])),
     // Sill, pelmet and a curtain either side, as in references 04 and 25.
     box(PALETTE.trimWhite, [0, -0.06, d * 0.5], [w + 0.3, 0.08, 0.18]),
-    box(PROPS.curtainBand, [0, h + 0.18, d * 0.55], [w + 0.42, 0.14, 0.1]),
+    // A wooden pelmet over sage curtains with a cream hem, as reference 25
+    // hangs them. Cream curtains on a cream frame read as one pale slab.
+    box(PALETTE.woodWarm, [0, h + 0.18, d * 0.55], [w + 0.42, 0.14, 0.1]),
     ...[-1, 1].map((side) =>
       box(
-        PROPS.curtain,
-        [(side * (w + 0.18)) / 2, h * 0.5 + 0.08, d * 0.6],
-        [w * 0.3, h + 0.16, 0.07],
+        PROPS.curtainBand,
+        [(side * (w + 0.2)) / 2, h * 0.5 + 0.08, d * 0.6],
+        [w * 0.26, h + 0.16, 0.07],
         { surface: 'leaf' },
       ),
     ),
     ...[-1, 1].map((side) =>
-      box(PROPS.curtainBand, [(side * (w + 0.18)) / 2, h * 0.16, d * 0.62], [w * 0.3, 0.1, 0.07], {
+      box(PROPS.curtain, [(side * (w + 0.2)) / 2, h * 0.16, d * 0.62], [w * 0.26, 0.1, 0.07], {
         surface: 'leaf',
       }),
     ),

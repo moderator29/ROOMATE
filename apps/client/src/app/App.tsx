@@ -2,7 +2,7 @@ import { lazy, Suspense } from 'react';
 import { characterIdSchema } from '@roomate/shared';
 import { DEFAULT_CHARACTER_ID } from '@roomate/content';
 import { Router } from './Router.tsx';
-import { ErrorScreen, type ErrorKind } from '../screens/index.ts';
+import { CharacterTestScreen, ErrorScreen, type ErrorKind } from '../screens/index.ts';
 import { SceneLoading } from './SceneLoading.tsx';
 
 /**
@@ -13,11 +13,6 @@ import { SceneLoading } from './SceneLoading.tsx';
  * the shell from rendering. The query flags are development only: they jump
  * straight to a scene without walking the shell.
  */
-const ModelViewer = lazy(async () => {
-  const module = await import('../dev/ModelViewer.tsx');
-  return { default: module.ModelViewer };
-});
-
 const RoomPreview = lazy(async () => {
   const module = await import('../dev/RoomPreview.tsx');
   return { default: module.RoomPreview };
@@ -32,12 +27,8 @@ export function App(): React.JSX.Element {
   const isDev = import.meta.env.DEV;
   const query = new URLSearchParams(window.location.search);
 
-  if (isDev && query.has('viewer')) {
-    return (
-      <Suspense fallback={<SceneLoading />}>
-        <ModelViewer />
-      </Suspense>
-    );
+  if (query.has('viewer')) {
+    return <CharacterTestScreen />;
   }
 
   if (isDev && query.has('room')) {

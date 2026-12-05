@@ -26,6 +26,7 @@ export const ROUTES = [
   'map',
   'events',
   'profile',
+  'raccoon',
   'play',
 ] as const;
 

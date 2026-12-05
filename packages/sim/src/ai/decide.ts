@@ -143,8 +143,15 @@ export function scoreGoals(
     const target = targetFor(agent, goal, world, reservations, def.bedObjectId);
     if (!target) continue;
 
+    // A need in the critical band stops being a preference. Nothing the flat
+    // wants outranks a raccoon that has not eaten.
+    const need = GOAL_NEED[goal];
+    const critical =
+      need !== null && agent.needs[need] < NEEDS.criticalBelow ? AI.criticalBoost : 1;
+
     const score =
-      housePressure(goal, agent, world) *
+      critical *
+        housePressure(goal, agent, world) *
         scheduleBias(def, world.clock, goal) *
         def.weights[goal] *
         moodMultiplier(goal, agent.mood.valence) -
@@ -152,7 +159,9 @@ export function scoreGoals(
 
     if (score > 0) scored.push({ ...target, score });
   }
-  return scored.sort((a, b) => (b.score === a.score ? (a.goal < b.goal ? -1 : 1) : b.score - a.score));
+  return scored.sort((a, b) =>
+    b.score === a.score ? (a.goal < b.goal ? -1 : 1) : b.score - a.score,
+  );
 }
 
 export interface Decision {

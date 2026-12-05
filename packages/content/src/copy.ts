@@ -158,6 +158,7 @@ export const SHELL_COPY = {
 
   // The character test: the founder's raccoon check
   'test.title': 'Character test',
+  'test.open': 'Open the character test',
   'test.heading': 'Meet the cast',
   'test.hint': 'Drag to turn. Pick a move to watch it run.',
   'test.clip.idle': 'Idle',

@@ -61,6 +61,19 @@ function devNumber(name: string): number | null {
  * so both framings can be shot without the rig's toggle. The real toggle and
  * its easing live in the camera rig; this only reads the same tuning.
  */
+/**
+ * Dev only: `?focus=3,5.7` puts the camera's aim anywhere in the flat, for
+ * shooting what happens when furniture stands in front of it.
+ */
+function devPoint(): readonly [number, number, number] | null {
+  if (!import.meta.env.DEV || typeof window === 'undefined') return null;
+  const raw = new URLSearchParams(window.location.search).get('focus');
+  const parts = raw?.split(',').map(Number) ?? [];
+  const [x, z] = parts;
+  if (parts.length !== 2 || x === undefined || z === undefined) return null;
+  return Number.isFinite(x) && Number.isFinite(z) ? [x, 0, z] : null;
+}
+
 function devZoom(): CameraZoom | null {
   if (!import.meta.env.DEV || typeof window === 'undefined') return null;
   const raw = new URLSearchParams(window.location.search).get('zoom');
@@ -90,6 +103,7 @@ export function HouseScene({
   rooms,
 }: HouseSceneProps): React.JSX.Element {
   const hour = hours ?? devNumber('hours') ?? DEFAULT_HOUR;
+  const aim = devPoint() ?? focus;
   const zoom = devZoom();
   const range =
     distance ?? devNumber('distance') ?? (zoom ? CAMERA_ZOOM[zoom].distanceMid : undefined);
@@ -127,13 +141,13 @@ export function HouseScene({
         fov: CAMERA.fov,
         near: 0.1,
         far: 100,
-        position: [focus[0] + start.x, focus[1] + start.y, focus[2] + start.z],
+        position: [aim[0] + start.x, aim[1] + start.y, aim[2] + start.z],
       }}
     >
       <SunRig hours={hour} centre={centre} />
-      <CameraRig target={focus} targetRef={focusRef} distance={range} plan={plan} />
+      <CameraRig target={aim} targetRef={focusRef} distance={range} plan={plan} />
       {/* Nothing tall is allowed to stand between the camera and the player. */}
-      <Cutaway focus={focus} focusRef={focusRef} enabled={!plan} />
+      <Cutaway focus={aim} focusRef={focusRef} enabled={!plan} />
       <Suspense fallback={null}>
         <Apartment apartment={FLAT_3B} rooms={rooms} />
         <SceneLife steamAt={steamAt} motesAt={motesAt} />

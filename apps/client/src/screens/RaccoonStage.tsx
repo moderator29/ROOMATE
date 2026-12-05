@@ -15,13 +15,7 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { useAnimations, useGLTF, ContactShadows } from '@react-three/drei';
-import {
-  MathUtils,
-  Mesh,
-  type BufferAttribute,
-  type Group,
-  type InterleavedBufferAttribute,
-} from 'three';
+import { BufferAttribute, BufferGeometry, MathUtils, Mesh, type Group } from 'three';
 import { clone as cloneSkeleton } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { getCharacter, LIGHTING, type CharacterId } from '@roomate/content';
 import {
@@ -84,12 +78,18 @@ function Model({ url, animated, clip, turn, onStats }: ModelProps): React.JSX.El
     if (!onStats) return;
     let triangles = 0;
     scene.traverse((child) => {
-      if (child instanceof Mesh) {
-        const index = child.geometry.getIndex();
-        const position: BufferAttribute | InterleavedBufferAttribute | undefined =
-          child.geometry.getAttribute('position');
-        triangles += index ? index.count / 3 : (position?.count ?? 0) / 3;
+      if (!(child instanceof Mesh)) return;
+      // `Mesh.geometry` is loosely typed on a traversed node, so the geometry
+      // is narrowed the same way the node was.
+      const geometry: unknown = child.geometry;
+      if (!(geometry instanceof BufferGeometry)) return;
+      const index: unknown = geometry.getIndex();
+      if (index instanceof BufferAttribute) {
+        triangles += index.count / 3;
+        return;
       }
+      const position: unknown = geometry.getAttribute('position');
+      if (position instanceof BufferAttribute) triangles += position.count / 3;
     });
     onStats({ triangles: Math.round(triangles), clips: gltf.animations.map((a) => a.name) });
   }, [scene, gltf.animations, onStats]);

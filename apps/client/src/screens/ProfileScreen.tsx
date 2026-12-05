@@ -108,6 +108,16 @@ export function ProfileScreen(): React.JSX.Element {
             >
               {t('profile.change.action')}
             </Button>
+            <Button
+              variant="secondary"
+              block
+              onClick={() => {
+                go('raccoon');
+              }}
+              testId="open-character-test"
+            >
+              {t('test.open')}
+            </Button>
           </div>
         </Panel>
       </div>

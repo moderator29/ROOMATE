@@ -16,7 +16,15 @@ import type { PersonalityId } from './personalities.js';
 /** What a raccoon can decide to go and do. */
 export type GoalId = 'sleep' | 'eat' | 'wash' | 'tidy' | 'work' | 'fun' | 'social';
 
-export const GOAL_IDS: readonly GoalId[] = ['sleep', 'eat', 'wash', 'tidy', 'work', 'fun', 'social'];
+export const GOAL_IDS: readonly GoalId[] = [
+  'sleep',
+  'eat',
+  'wash',
+  'tidy',
+  'work',
+  'fun',
+  'social',
+];
 
 /**
  * A stretch of the day and what it pulls a raccoon towards. A band biases a
@@ -117,16 +125,17 @@ export const GOAL_VERBS: Readonly<Record<GoalId, readonly string[]>> = {
 };
 
 /** The need whose emptiness drives each goal. Tidy and work read the house. */
-export const GOAL_NEED: Readonly<Record<GoalId, 'hunger' | 'energy' | 'hygiene' | 'social' | 'sanity' | null>> =
-  {
-    sleep: 'energy',
-    eat: 'hunger',
-    wash: 'hygiene',
-    tidy: null,
-    work: null,
-    fun: 'sanity',
-    social: 'social',
-  };
+export const GOAL_NEED: Readonly<
+  Record<GoalId, 'hunger' | 'energy' | 'hygiene' | 'social' | 'sanity' | null>
+> = {
+  sleep: 'energy',
+  eat: 'hunger',
+  wash: 'hygiene',
+  tidy: null,
+  work: null,
+  fun: 'sanity',
+  social: 'social',
+};
 
 /** How the household AI is paced and how strongly each term pulls. */
 export const AI = {
@@ -134,6 +143,8 @@ export const AI = {
   decisionFloorMinutes: 20,
   /** Added per roommate index, so the three never re-decide on the same tick. */
   staggerMinutes: 7,
+  /** A need past the critical band outranks any errand, by this much. */
+  criticalBoost: 2,
   /** Choose among this many top-scoring goals, weighted, not the maximum. */
   topCandidates: 3,
   /** Penalty for abandoning the goal already in hand. */

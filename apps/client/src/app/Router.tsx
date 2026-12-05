@@ -2,6 +2,7 @@ import { lazy, Suspense, useCallback, useEffect } from 'react';
 import { ToastHost, cx } from '../ui/index.ts';
 import {
   BootScreen,
+  CharacterTestScreen,
   CreateCharacterScreen,
   EventsScreen,
   FriendsScreen,
@@ -87,6 +88,8 @@ function Page({ route }: { readonly route: Route }): React.JSX.Element {
       return <EventsScreen />;
     case 'profile':
       return <ProfileScreen />;
+    case 'raccoon':
+      return <CharacterTestScreen />;
     case 'play':
       return (
         <Suspense fallback={<SceneLoading />}>

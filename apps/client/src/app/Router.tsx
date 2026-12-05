@@ -1,0 +1,116 @@
+import { useCallback, useEffect } from 'react';
+import { ToastHost, cx } from '../ui/index.ts';
+import {
+  BootScreen,
+  CreateCharacterScreen,
+  EventsScreen,
+  FriendsScreen,
+  HomeScreen,
+  InventoryScreen,
+  LeaderboardScreen,
+  MapScreen,
+  ProfileScreen,
+  SettingsScreen,
+  ShopScreen,
+  StatsScreen,
+  TitleScreen,
+} from '../screens/index.ts';
+import { PlayScreen } from './PlayScreen.tsx';
+import { useProfile } from '../state/profile.ts';
+import { initialRouteFromHash, startRouteSync, useRouter, type Route } from '../state/router.ts';
+import styles from './Router.module.css';
+
+/** Maps a route to its screen. Every route has one; there is no fallback. */
+function Page({ route }: { readonly route: Route }): React.JSX.Element {
+  const go = useRouter((s) => s.go);
+  const created = useProfile((s) => s.created);
+  const characterId = useProfile((s) => s.characterId);
+
+  const start = useCallback((): void => {
+    go(created ? 'play' : 'create');
+  }, [go, created]);
+
+  switch (route) {
+    case 'boot':
+      return (
+        <BootScreen
+          onReady={() => {
+            go('title');
+          }}
+        />
+      );
+    case 'title':
+      return (
+        <TitleScreen
+          onPlay={start}
+          onCreate={() => {
+            go('create');
+          }}
+          onSettings={() => {
+            go('settings');
+          }}
+          onLeaderboard={() => {
+            go('leaderboard');
+          }}
+        />
+      );
+    case 'home':
+      return <HomeScreen />;
+    case 'create':
+      return <CreateCharacterScreen />;
+    case 'settings':
+      return <SettingsScreen />;
+    case 'leaderboard':
+      return <LeaderboardScreen />;
+    case 'friends':
+      return <FriendsScreen />;
+    case 'shop':
+      return <ShopScreen />;
+    case 'stats':
+      return <StatsScreen />;
+    case 'inventory':
+      return <InventoryScreen />;
+    case 'map':
+      return <MapScreen />;
+    case 'events':
+      return <EventsScreen />;
+    case 'profile':
+      return <ProfileScreen />;
+    case 'play':
+      return <PlayScreen characterId={characterId} />;
+  }
+}
+
+/**
+ * The shell. Owns the route, the transition between screens, the toast host
+ * and the one global setting that has to reach the document: reduced motion.
+ */
+export function Router(): React.JSX.Element {
+  const route = useRouter((s) => s.route);
+  const direction = useRouter((s) => s.direction);
+  const reducedMotion = useProfile((s) => s.settings.reducedMotion);
+
+  useEffect(() => startRouteSync(), []);
+
+  useEffect(() => {
+    // A deep link skips the boot screen: the player asked for a screen.
+    const asked = initialRouteFromHash();
+    if (asked !== null) useRouter.setState({ route: asked, direction: 'forward' });
+  }, []);
+
+  useEffect(() => {
+    document.documentElement.dataset['motion'] = reducedMotion ? 'reduced' : 'full';
+  }, [reducedMotion]);
+
+  return (
+    <div className={styles.host}>
+      <div
+        key={route}
+        className={cx(styles.page, direction === 'back' ? styles.back : styles.forward)}
+      >
+        <Page route={route} />
+      </div>
+      <ToastHost />
+    </div>
+  );
+}

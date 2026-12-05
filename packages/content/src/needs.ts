@@ -62,3 +62,32 @@ export const NEED_DISPLAY: Readonly<
   social: { label: 'Social', token: '--c-violet' },
   sanity: { label: 'Sanity', token: '--c-coral' },
 };
+
+/**
+ * What the player sees. The founder's HUD board shows three meters — Health,
+ * Hunger, Sanity — so the five needs are folded into three for display while
+ * the full five keep driving the simulation and the wider game.
+ *
+ * Health is the average of energy and hygiene: a raccoon that sleeps and
+ * washes is a healthy one. Hunger and Sanity pass straight through. Social
+ * does not get a bar of its own on the board; it shows up as speech bubbles
+ * and in the roommate panel, and it still drags on sanity when it runs dry.
+ */
+export type HudMeterKey = 'health' | 'hunger' | 'sanity';
+
+export const HUD_METER_KEYS: readonly HudMeterKey[] = ['health', 'hunger', 'sanity'];
+
+export interface HudMeterDef {
+  readonly key: HudMeterKey;
+  readonly label: string;
+  /** The needs averaged to make it. One entry means it is that need. */
+  readonly from: readonly NeedKey[];
+  /** A tone on the shared Meter component, chosen off the HUD board. */
+  readonly tone: 'jade' | 'gold' | 'violet';
+}
+
+export const HUD_METERS: readonly HudMeterDef[] = [
+  { key: 'health', label: 'Health', from: ['energy', 'hygiene'], tone: 'jade' },
+  { key: 'hunger', label: 'Hunger', from: ['hunger'], tone: 'gold' },
+  { key: 'sanity', label: 'Sanity', from: ['sanity'], tone: 'violet' },
+];

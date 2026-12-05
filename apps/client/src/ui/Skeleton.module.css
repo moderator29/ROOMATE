@@ -1,0 +1,26 @@
+.skeleton {
+  display: block;
+  border-radius: var(--radius-m);
+  background: linear-gradient(
+    100deg,
+    var(--c-night-lift) 20%,
+    var(--c-night-edge) 42%,
+    var(--c-night-lift) 64%
+  );
+  background-size: 260% 100%;
+  animation: shimmer 1500ms linear infinite;
+}
+
+.circle {
+  border-radius: 50%;
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 160% 0;
+  }
+
+  to {
+    background-position: -60% 0;
+  }
+}

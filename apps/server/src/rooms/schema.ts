@@ -21,6 +21,22 @@ export class PlayerState extends Schema {
 
   /** The last move intent the server applied, echoed for reconciliation. */
   @type('number') lastSeq = 0;
+
+  /**
+   * Progress, for the Roommates panel on the in-game board
+   * (docs/refs/brand/11). The server owns it; the client only draws it.
+   */
+  @type('number') level = 1;
+  @type('number') xp = 0;
+
+  /** The host wears the crown in the Roommates panel: the first player in. */
+  @type('boolean') isHost = false;
+
+  /**
+   * False while a dropped player is inside their reconnection window, so the
+   * Roommates panel can dim the dot instead of removing the row.
+   */
+  @type('boolean') connected = true;
 }
 
 export class FridgeState extends Schema {

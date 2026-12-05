@@ -14,8 +14,6 @@ export const ECONOMY = {
   rentEveryDays: 7,
   /** Charged on top when rent day passes unpaid. */
   lateFee: 35,
-  /** How long the flat survives unpaid rent before the landlord wins. */
-  arrearsDaysToEviction: 3,
 
   /** Flat cleanliness, 0 to 100, starts respectable and falls from there. */
   startCleanliness: 72,

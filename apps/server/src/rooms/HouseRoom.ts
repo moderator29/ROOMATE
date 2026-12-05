@@ -54,6 +54,9 @@ const COOLDOWN_MS = { emote: 700, interact: 400 } as const;
  */
 const MAX_ROOMS = 250;
 
+/** The only place there is in Stage 0: Flat 3B. */
+const DEMO_LOCATION_ID = 'flat-3b';
+
 interface PendingInput {
   x: number;
   z: number;
@@ -96,7 +99,10 @@ export class HouseRoom extends Room<{ state: HouseState }> {
     }
 
     this.state.code = code;
-    await this.setMetadata({ code });
+    // locationId rides alongside the code so a later gate can filter rooms by
+    // where in the world they are without touching the protocol. Stage 0 has
+    // exactly one place to be.
+    await this.setMetadata({ code, locationId: DEMO_LOCATION_ID });
 
     // Patch at the tick rate: a patch between ticks carries nothing new, and
     // the client's interpolation is built around one snapshot per tick.
@@ -166,6 +172,9 @@ export class HouseRoom extends Room<{ state: HouseState }> {
     player.x = spawn?.x ?? 1.4;
     player.z = spawn?.z ?? 2.7;
     player.facing = Math.PI / 2;
+    // The first raccoon through the door wears the crown.
+    player.isHost = this.state.players.size === 0;
+    player.connected = true;
 
     this.state.players.set(client.sessionId, player);
   }
@@ -181,8 +190,16 @@ export class HouseRoom extends Room<{ state: HouseState }> {
       return;
     }
 
+    // The row stays in the Roommates panel with a dimmed dot while they are
+    // on their way back.
+    player.connected = false;
+    // A dropped player is not steering, so their raccoon stops rather than
+    // walking on into a wall.
+    this.#pending.delete(client.sessionId);
+
     try {
       await this.allowReconnection(client, 60);
+      player.connected = true;
     } catch {
       this.#remove(client.sessionId);
     }
@@ -194,6 +211,16 @@ export class HouseRoom extends Room<{ state: HouseState }> {
     this.#budgets.delete(sessionId);
     this.#lastAction.delete(sessionId);
     if (this.state.fridge.openedBy === sessionId) this.#closeFridge();
+    this.#passTheCrown();
+  }
+
+  /** The crown never leaves the room: the longest-standing player takes it. */
+  #passTheCrown(): void {
+    for (const player of this.state.players.values()) {
+      if (player.isHost) return;
+    }
+    const next = this.state.players.values().next();
+    if (!next.done) next.value.isHost = true;
   }
 
   /** Broadcast simulation events. The one place server events leave the room. */

@@ -83,3 +83,12 @@ h3 {
     transition-duration: 0.001ms !important;
   }
 }
+
+/* The same, chosen in Settings rather than in the operating system. */
+html[data-motion='reduced'] *,
+html[data-motion='reduced'] *::before,
+html[data-motion='reduced'] *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+}

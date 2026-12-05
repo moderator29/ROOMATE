@@ -1,0 +1,98 @@
+/**
+ * Quests: the reason to get out of bed in Flat 3B.
+ *
+ * The HUD board shows one at a time, bottom left: a title and the condition
+ * under it. Each has a deadline in sim days, so the quest card can also drive
+ * the "Rent Due Soon" alert. The rules that score them live in
+ * `packages/sim/src/quests`.
+ */
+
+export type QuestConditionKind =
+  'balance-at-least' | 'cleanliness-at-least' | 'chores-done' | 'days-fed' | 'roommates-met';
+
+export interface QuestDef {
+  readonly id: string;
+  /** Shown as the quest name. Three or four words. */
+  readonly title: string;
+  /** The condition, as the player reads it. Twelve words or fewer. */
+  readonly condition: string;
+  /** The line shown when it is done. */
+  readonly done: string;
+  readonly kind: QuestConditionKind;
+  /** The number the condition compares against. */
+  readonly target: number;
+  /** Sim day it must be finished by. */
+  readonly dueDay: number;
+  /** Coins paid into the household jar on completion. */
+  readonly reward: number;
+  /** Shown first when several are open. Lower sorts higher. */
+  readonly order: number;
+}
+
+export const QUESTS: readonly QuestDef[] = [
+  {
+    id: 'pay-the-rent',
+    title: 'Pay the Rent',
+    condition: 'Have 400 coins in the jar by Day 7.',
+    done: 'Rent covered. The landlord has nothing on you.',
+    kind: 'balance-at-least',
+    target: 400,
+    dueDay: 7,
+    reward: 50,
+    order: 1,
+  },
+  {
+    id: 'clean-the-flat',
+    title: 'Clean the Flat',
+    condition: 'Get the flat above 70 clean by Day 3.',
+    done: 'The flat is clean. Enjoy the four hours it lasts.',
+    kind: 'cleanliness-at-least',
+    target: 70,
+    dueDay: 3,
+    reward: 25,
+    order: 2,
+  },
+  {
+    id: 'pull-your-weight',
+    title: 'Pull Your Weight',
+    condition: 'Finish four chores by Day 5.',
+    done: 'Four chores. Somebody noticed. Probably.',
+    kind: 'chores-done',
+    target: 4,
+    dueDay: 5,
+    reward: 30,
+    order: 3,
+  },
+  {
+    id: 'eat-like-an-adult',
+    title: 'Eat Like an Adult',
+    condition: 'Finish three days without going hungry.',
+    done: 'Three fed days running. Look at you.',
+    kind: 'days-fed',
+    target: 3,
+    dueDay: 6,
+    reward: 20,
+    order: 4,
+  },
+  {
+    id: 'meet-the-roommates',
+    title: 'Meet the Roommates',
+    condition: 'Say hello to all three roommates.',
+    done: 'You know everyone here now. For better or worse.',
+    kind: 'roommates-met',
+    target: 3,
+    dueDay: 2,
+    reward: 15,
+    order: 5,
+  },
+];
+
+export const QUEST_COPY = {
+  heading: 'Current Quest',
+  failed: 'Missed it. There is always next week.',
+  /** The bottom-right alert card on the HUD board. */
+  rentAlertTitle: 'Rent Due Soon!',
+  rentAlertAction: 'View',
+  /** How many sim days ahead the rent alert starts shouting. */
+  rentAlertDays: 2,
+} as const;

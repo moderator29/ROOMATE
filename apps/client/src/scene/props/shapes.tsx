@@ -1,117 +1,239 @@
 /**
- * The small shapes every prop is built from.
+ * The parts every prop is built from, and the merge that turns a flat full of
+ * them into a handful of draw calls.
  *
- * References 03 to 06 are chunky and low-poly with softened edges and no
- * gloss, so there is one material type here (Lambert) and one rounded box.
- * Nothing in the flat is shiny, metallic or sharply bevelled.
+ * A prop is described as a list of `Part`s — a shape, a colour and where it
+ * sits inside the object's own footprint. Nothing in the room is shiny,
+ * metallic or textured, so the whole flat needs only a few materials, and
+ * once the geometry is baked into world space every part sharing a material
+ * can be merged into one mesh. That is what keeps a phone at frame rate.
+ *
+ * References 03 to 06 and the isometric boards 20 to 25: chunky, matte,
+ * softened edges, flat colour, no image maps anywhere.
  */
 
-import { useMemo } from 'react';
-import { Shape, ExtrudeGeometry } from 'three';
+import {
+  BoxGeometry,
+  type BufferGeometry,
+  ConeGeometry,
+  CylinderGeometry,
+  ExtrudeGeometry,
+  Euler,
+  Matrix4,
+  PlaneGeometry,
+  Quaternion,
+  Shape,
+  SphereGeometry,
+  Vector3,
+} from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
-export interface BoxProps {
-  readonly position: readonly [number, number, number];
-  readonly size: readonly [number, number, number];
-  readonly colour: string;
-  readonly rotation?: readonly [number, number, number];
-  readonly castShadow?: boolean;
-  readonly receiveShadow?: boolean;
-}
+export type Vec3 = readonly [number, number, number];
 
 /**
- * A box with rounded vertical edges, which is what gives the references their
- * soft toy-like silhouette. Built by extruding a rounded rectangle so the
- * corner radius stays even whatever the box size.
+ * Which material family a part belongs to.
+ * - `solid` is everything the light touches.
+ * - `floor` is lit the same way but never casts: a plank joint must not drop
+ *   a shadow on the floor it is painted on.
+ * - `leaf` is solid, plus the shader sway that keeps foliage and curtains alive.
+ * - `glow` is painted light: a lit screen, a bulb, the inside of the fridge.
+ * - `soft` is a flat translucent decal: a light pool or a contact shadow.
  */
-export function RoundedBox({
-  position,
-  size,
-  colour,
-  rotation = [0, 0, 0],
-  castShadow = true,
-  receiveShadow = true,
-}: BoxProps): React.JSX.Element {
-  const [w, h, d] = size;
-  const geometry = useMemo(() => {
-    const radius = Math.min(0.06, w / 2.5, d / 2.5);
-    const shape = new Shape();
-    const x = -w / 2;
-    const z = -d / 2;
-    shape.moveTo(x + radius, z);
-    shape.lineTo(x + w - radius, z);
-    shape.quadraticCurveTo(x + w, z, x + w, z + radius);
-    shape.lineTo(x + w, z + d - radius);
-    shape.quadraticCurveTo(x + w, z + d, x + w - radius, z + d);
-    shape.lineTo(x + radius, z + d);
-    shape.quadraticCurveTo(x, z + d, x, z + d - radius);
-    shape.lineTo(x, z + radius);
-    shape.quadraticCurveTo(x, z, x + radius, z);
-    const geo = new ExtrudeGeometry(shape, { depth: h, bevelEnabled: false, curveSegments: 3 });
-    // Extrude builds along +Z; stand it up so `h` is height.
-    geo.rotateX(-Math.PI / 2);
-    geo.translate(0, h / 2, 0);
-    return geo;
-  }, [w, h, d]);
+export type Surface = 'solid' | 'leaf' | 'floor' | 'glow' | 'soft';
 
-  return (
-    <mesh
-      geometry={geometry}
-      position={position}
-      rotation={rotation}
-      castShadow={castShadow}
-      receiveShadow={receiveShadow}
-    >
-      <meshLambertMaterial color={colour} />
-    </mesh>
-  );
+export type PartShape =
+  | { readonly form: 'box'; readonly size: Vec3 }
+  | { readonly form: 'round'; readonly size: Vec3 }
+  | {
+      readonly form: 'cylinder';
+      readonly top: number;
+      readonly bottom: number;
+      readonly height: number;
+      readonly sides?: number;
+    }
+  | { readonly form: 'cone'; readonly radius: number; readonly height: number }
+  | { readonly form: 'ball'; readonly radius: number }
+  /** A flat patch lying on the floor: rugs, light pools, contact shadows. */
+  | { readonly form: 'decal'; readonly size: readonly [number, number] };
+
+export interface PartExtra {
+  /** Rotation in radians, applied about the part's own centre. */
+  readonly turn?: Vec3;
+  readonly surface?: Surface;
+  readonly opacity?: number;
+  /**
+   * Keeps the part out of the merge and gives it its own named group, so
+   * another system can move it: the fridge door, the lamp, the TV screen.
+   */
+  readonly node?: string;
+  /**
+   * Where that named group's origin sits, relative to the object. A door
+   * hinges about its edge, so it is given a pivot there rather than at the
+   * middle of the object.
+   */
+  readonly pivot?: Vec3;
 }
 
-/** A plain box, for details too small to need a rounded profile. */
-export function Slab({
-  position,
-  size,
-  colour,
-  rotation = [0, 0, 0],
-  castShadow = true,
-  receiveShadow = true,
-}: BoxProps): React.JSX.Element {
-  return (
-    <mesh
-      position={position}
-      rotation={rotation}
-      castShadow={castShadow}
-      receiveShadow={receiveShadow}
-    >
-      <boxGeometry args={[size[0], size[1], size[2]]} />
-      <meshLambertMaterial color={colour} />
-    </mesh>
-  );
-}
-
-export interface LegProps {
-  readonly position: readonly [number, number, number];
-  readonly height: number;
-  readonly radius: number;
+export interface Part extends PartExtra {
+  readonly shape: PartShape;
   readonly colour: string;
-  /** Mid-century legs splay outwards, as on the sideboard in reference 04. */
-  readonly tilt?: readonly [number, number];
+  /** Centre of the part, relative to the object's origin on its own floor. */
+  readonly at: Vec3;
 }
 
-export function Leg({
-  position,
-  height,
-  radius,
+const part = (shape: PartShape, colour: string, at: Vec3, extra: PartExtra): Part => ({
+  shape,
   colour,
-  tilt = [0, 0],
-}: LegProps): React.JSX.Element {
-  return (
-    <mesh
-      position={[position[0], height / 2, position[2]]}
-      rotation={[tilt[0], 0, tilt[1]]}
-      castShadow
-    >
-      <cylinderGeometry args={[radius * 0.8, radius, height, 6]} />
-      <meshLambertMaterial color={colour} />
-    </mesh>
+  at,
+  ...extra,
+});
+
+export const box = (colour: string, at: Vec3, size: Vec3, extra: PartExtra = {}): Part =>
+  part({ form: 'box', size }, colour, at, extra);
+
+/** A box with rounded vertical edges: the soft toy silhouette of the refs. */
+export const round = (colour: string, at: Vec3, size: Vec3, extra: PartExtra = {}): Part =>
+  part({ form: 'round', size }, colour, at, extra);
+
+export const cylinder = (
+  colour: string,
+  at: Vec3,
+  dims: readonly [number, number, number],
+  extra: PartExtra = {},
+): Part =>
+  part({ form: 'cylinder', top: dims[0], bottom: dims[1], height: dims[2] }, colour, at, extra);
+
+export const cone = (
+  colour: string,
+  at: Vec3,
+  dims: readonly [number, number],
+  extra: PartExtra = {},
+): Part => part({ form: 'cone', radius: dims[0], height: dims[1] }, colour, at, extra);
+
+export const ball = (colour: string, at: Vec3, radius: number, extra: PartExtra = {}): Part =>
+  part({ form: 'ball', radius }, colour, at, extra);
+
+export const decal = (
+  colour: string,
+  at: Vec3,
+  size: readonly [number, number],
+  extra: PartExtra = {},
+): Part => part({ form: 'decal', size }, colour, at, extra);
+
+/** Corner radius of a rounded box, held under a quarter of the short side. */
+const CORNER = 0.06;
+/** Round shapes are low-poly on purpose; this is the budget for a full turn. */
+const SIDES = 10;
+
+function roundedGeometry(size: Vec3): BufferGeometry {
+  const [w, h, d] = size;
+  const radius = Math.min(CORNER, w / 2.5, d / 2.5);
+  const shape = new Shape();
+  const x = -w / 2;
+  const z = -d / 2;
+  shape.moveTo(x + radius, z);
+  shape.lineTo(x + w - radius, z);
+  shape.quadraticCurveTo(x + w, z, x + w, z + radius);
+  shape.lineTo(x + w, z + d - radius);
+  shape.quadraticCurveTo(x + w, z + d, x + w - radius, z + d);
+  shape.lineTo(x + radius, z + d);
+  shape.quadraticCurveTo(x, z + d, x, z + d - radius);
+  shape.lineTo(x, z + radius);
+  shape.quadraticCurveTo(x, z, x + radius, z);
+  const geometry = new ExtrudeGeometry(shape, { depth: h, bevelEnabled: false, curveSegments: 2 });
+  // Extrude builds along +Z; stand it up so `h` is height.
+  geometry.rotateX(-Math.PI / 2);
+  geometry.translate(0, h / 2, 0);
+  return geometry;
+}
+
+export function geometryFor(shape: PartShape): BufferGeometry {
+  switch (shape.form) {
+    case 'box':
+      return new BoxGeometry(shape.size[0], shape.size[1], shape.size[2]);
+    case 'round':
+      return roundedGeometry(shape.size);
+    case 'cylinder':
+      return new CylinderGeometry(shape.top, shape.bottom, shape.height, shape.sides ?? SIDES);
+    case 'cone':
+      return new ConeGeometry(shape.radius, shape.height, 5);
+    case 'ball':
+      return new SphereGeometry(shape.radius, 8, 6);
+    case 'decal': {
+      const plane = new PlaneGeometry(shape.size[0], shape.size[1]);
+      plane.rotateX(-Math.PI / 2);
+      return plane;
+    }
+  }
+}
+
+/** A part with the world transform of the object it belongs to already in it. */
+export interface PlacedPart {
+  readonly part: Part;
+  readonly matrix: Matrix4;
+}
+
+export interface MergedMesh {
+  readonly key: string;
+  readonly surface: Surface;
+  readonly colour: string;
+  readonly opacity: number;
+  readonly geometry: BufferGeometry;
+}
+
+const keyOf = (surface: Surface, colour: string, opacity: number): string =>
+  `${surface}|${colour}|${opacity}`;
+
+/**
+ * Bake every part into world space and merge the ones that share a material.
+ * One mesh per colour, not one per prop: a flat with four hundred boxes in it
+ * still draws in the time a phone has.
+ */
+export function mergeParts(placed: readonly PlacedPart[]): MergedMesh[] {
+  const groups = new Map<string, { surface: Surface; colour: string; opacity: number }>();
+  const pieces = new Map<string, BufferGeometry[]>();
+
+  for (const { part: p, matrix } of placed) {
+    const surface = p.surface ?? 'solid';
+    const opacity = p.opacity ?? 1;
+    const key = keyOf(surface, p.colour, opacity);
+    // Baked geometry has no index in common across shapes, so everything is
+    // flattened first: merging mixes indexed and non-indexed otherwise.
+    const geometry = geometryFor(p.shape).toNonIndexed();
+    geometry.applyMatrix4(matrix);
+    const bucket = pieces.get(key);
+    if (bucket) bucket.push(geometry);
+    else {
+      pieces.set(key, [geometry]);
+      groups.set(key, { surface, colour: p.colour, opacity });
+    }
+  }
+
+  const merged: MergedMesh[] = [];
+  for (const [key, list] of pieces) {
+    const group = groups.get(key);
+    if (!group) continue;
+    const geometry = list.length === 1 ? list[0] : mergeGeometries(list, false);
+    if (!geometry) continue;
+    if (list.length > 1) for (const g of list) g.dispose();
+    merged.push({ key, ...group, geometry });
+  }
+  return merged;
+}
+
+/** A world transform from a position and an XYZ Euler rotation. */
+export function composeMatrix(position: Vec3, rotation: Vec3): Matrix4 {
+  return new Matrix4().compose(
+    new Vector3(position[0], position[1], position[2]),
+    new Quaternion().setFromEuler(new Euler(rotation[0], rotation[1], rotation[2], 'XYZ')),
+    new Vector3(1, 1, 1),
   );
+}
+
+/** Put a prop's parts into world space under one transform. */
+export function placeParts(parts: readonly Part[], world: Matrix4): PlacedPart[] {
+  return parts.map((part) => ({
+    part,
+    matrix: world.clone().multiply(composeMatrix(part.at, part.turn ?? [0, 0, 0])),
+  }));
 }

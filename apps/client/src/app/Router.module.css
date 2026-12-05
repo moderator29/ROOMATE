@@ -1,0 +1,44 @@
+.host {
+  position: relative;
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+  background: var(--c-night-deep);
+}
+
+.page {
+  height: 100%;
+  width: 100%;
+}
+
+.forward {
+  animation: inForward var(--dur-base) var(--ease);
+}
+
+.back {
+  animation: inBack var(--dur-base) var(--ease);
+}
+
+@keyframes inForward {
+  from {
+    transform: translateX(5%);
+    opacity: 0;
+  }
+
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+@keyframes inBack {
+  from {
+    transform: translateX(-5%);
+    opacity: 0;
+  }
+
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}

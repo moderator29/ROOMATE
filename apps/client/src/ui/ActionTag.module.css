@@ -1,0 +1,64 @@
+/* A dark pill that floats above a world object, with a small tail pointing down. */
+
+.tag {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: var(--touch-min);
+  padding: var(--s-2) var(--s-4);
+  border: var(--outline-w) solid var(--c-ink);
+  border-radius: var(--radius-pill);
+  background: rgb(23 18 51 / 94%);
+  color: var(--c-cream);
+  font-family: var(--font-display);
+  font-size: var(--t-small);
+  font-weight: 700;
+  box-shadow: var(--shadow-card);
+  animation: popIn var(--dur-base) var(--ease);
+  transition: transform var(--dur-fast) var(--ease);
+}
+
+.tag::after {
+  content: '';
+  position: absolute;
+  bottom: -9px;
+  left: 22px;
+  width: 14px;
+  height: 14px;
+  background: inherit;
+  border-right: var(--outline-w) solid var(--c-ink);
+  border-bottom: var(--outline-w) solid var(--c-ink);
+  transform: rotate(45deg);
+  border-bottom-right-radius: 3px;
+}
+
+.pressable:hover {
+  transform: translateY(-2px);
+}
+
+.pressable:active {
+  transform: translateY(2px);
+}
+
+.icon {
+  display: grid;
+  place-items: center;
+  color: var(--c-gold);
+}
+
+@keyframes popIn {
+  from {
+    transform: translateY(6px) scale(0.86);
+    opacity: 0;
+  }
+
+  70% {
+    transform: translateY(-2px) scale(1.04);
+  }
+
+  to {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+}

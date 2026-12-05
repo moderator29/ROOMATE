@@ -1,0 +1,136 @@
+/**
+ * The in-flat HUD.
+ *
+ * Laid out from the founder's board, `docs/refs/brand/11-roomate-ingame-hud-board.png`:
+ * roommates top left, day and clock top centre, money and needs top right,
+ * quest and alert cards low, the radial wheel and the action button over the
+ * right thumb. Bottom left belongs to the joystick and nothing is drawn
+ * there.
+ *
+ * Everything it shows comes from `useGameStore`, and everything it does goes
+ * through `GameApi`. It knows no rules.
+ */
+
+import { useState } from 'react';
+import { Brush, ChefHat, Drama, MessageCircle, Settings, UserRoundPlus } from 'lucide-react';
+import { CoinChip } from '../ui/CoinChip.tsx';
+import { ActionPrompt } from './ActionPrompt.tsx';
+import { AlertCard } from './AlertCard.tsx';
+import { ClockPill } from './ClockPill.tsx';
+import { EmoteButton } from './EmoteButton.tsx';
+import { EventSheet } from './EventSheet.tsx';
+import { NeedsPanel } from './NeedsPanel.tsx';
+import { PlayerListPanel } from './PlayerListPanel.tsx';
+import { QuestCard } from './QuestCard.tsx';
+import { RadialMenu, type RadialItem } from './RadialMenu.tsx';
+import { RoomTitle } from './RoomTitle.tsx';
+import { SpeechLayer } from './SpeechLayer.tsx';
+import { useGameStore } from '../game/store.ts';
+import type { GameApi } from '../game/types.ts';
+import styles from './hud.module.css';
+
+export interface HudProps {
+  readonly game: GameApi;
+  /** Opens the settings screen. The shell owns that screen, not the HUD. */
+  readonly onSettings?: () => void;
+}
+
+export function Hud({ game, onSettings }: HudProps): React.JSX.Element {
+  const balance = useGameStore((s) => s.household.balance);
+  const nearby = useGameStore((s) => s.nearby);
+  const [wheelOpen, setWheelOpen] = useState(false);
+
+  /** The wheel runs the nearest matching verb, or says why it cannot. */
+  const nearestWith = (verbs: readonly string[]): (() => void) => {
+    return () => {
+      for (const target of nearby) {
+        const match = target.interactions.find((def) => verbs.includes(def.verb));
+        if (match) {
+          game.interact(target.objectId, match.verb);
+          return;
+        }
+      }
+      game.emote('question');
+    };
+  };
+
+  const items: readonly RadialItem[] = [
+    {
+      id: 'cook',
+      label: 'Cook',
+      icon: <ChefHat size={16} aria-hidden />,
+      onSelect: nearestWith(['cook', 'brew', 'eat', 'raid']),
+    },
+    {
+      id: 'chores',
+      label: 'Chores',
+      icon: <Brush size={16} aria-hidden />,
+      onSelect: nearestWith(['wash', 'tidy', 'fold', 'dry']),
+    },
+    {
+      id: 'prank',
+      label: 'Prank',
+      icon: <Drama size={16} aria-hidden />,
+      onSelect: () => {
+        game.emote('alert');
+      },
+    },
+    {
+      id: 'chat',
+      label: 'Chat',
+      icon: <MessageCircle size={16} aria-hidden />,
+      onSelect: () => {
+        game.emote('heart');
+      },
+    },
+    {
+      id: 'invite',
+      label: 'Invite',
+      icon: <UserRoundPlus size={16} aria-hidden />,
+      onSelect: () => {
+        game.emote('question');
+      },
+    },
+  ];
+
+  return (
+    <div className={styles.hud} data-testid="hud">
+      <div className={styles.top}>
+        <PlayerListPanel />
+        <ClockPill />
+        <div className={styles.topRight}>
+          <div className={styles.topRightRow}>
+            <CoinChip amount={Math.round(balance)} />
+            <button
+              type="button"
+              className={styles.iconButton}
+              aria-label="Settings"
+              onClick={onSettings}
+              disabled={onSettings === undefined}
+            >
+              <Settings size={20} aria-hidden />
+            </button>
+          </div>
+          <NeedsPanel />
+        </div>
+      </div>
+
+      <RoomTitle />
+      <SpeechLayer />
+
+      <div className={styles.cards}>
+        <QuestCard />
+        <AlertCard />
+      </div>
+
+      <RadialMenu open={wheelOpen} onToggle={setWheelOpen} items={items} testId="radial-menu" />
+
+      <div className={styles.actions}>
+        <EmoteButton game={game} />
+        <ActionPrompt game={game} />
+      </div>
+
+      <EventSheet game={game} />
+    </div>
+  );
+}

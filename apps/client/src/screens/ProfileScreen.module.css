@@ -1,0 +1,94 @@
+.hero {
+  display: flex;
+  align-items: center;
+  gap: var(--s-4);
+}
+
+.heroText {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+  min-width: 0;
+}
+
+.name {
+  font-family: var(--font-display);
+  font-size: var(--t-title);
+  font-weight: 700;
+  color: var(--c-cream);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sub {
+  font-size: var(--t-small);
+  color: var(--c-cream-soft);
+}
+
+.xp {
+  margin-top: var(--s-2);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  list-style: none;
+}
+
+.achievement {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--s-1) var(--s-3);
+  align-items: center;
+  padding: var(--s-3);
+  border: var(--outline-w) solid var(--c-night-edge);
+  border-radius: var(--radius-m);
+  background: rgb(18 14 38 / 35%);
+  animation: enter var(--dur-base) var(--ease) backwards;
+  animation-delay: calc(var(--i) * 50ms);
+}
+
+.badge {
+  grid-row: span 2;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: var(--outline-w) solid var(--c-night-edge);
+  background: var(--c-night-lift);
+  color: var(--c-cream-soft);
+}
+
+.achievementName {
+  font-family: var(--font-display);
+  font-weight: 700;
+  color: var(--c-cream);
+}
+
+.achievementHow {
+  font-size: var(--t-small);
+  color: var(--c-cream-soft);
+}
+
+@media (min-width: 768px) {
+  .columns {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--s-5);
+    align-items: start;
+  }
+}
+
+@keyframes enter {
+  from {
+    transform: translateY(10px);
+    opacity: 0;
+  }
+
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}

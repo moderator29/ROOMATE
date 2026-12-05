@@ -1,0 +1,75 @@
+import { Settings, Trophy } from 'lucide-react';
+import { Button, NightCity, RaccoonMark, Wordmark } from '../ui/index.ts';
+import styles from './TitleScreen.module.css';
+
+export interface TitleScreenProps {
+  readonly onPlay: () => void;
+  readonly onCreate: () => void;
+  readonly onSettings: () => void;
+  readonly onLeaderboard: () => void;
+}
+
+/** The app board's middle phone, built out. */
+export function TitleScreen({
+  onPlay,
+  onCreate,
+  onSettings,
+  onLeaderboard,
+}: TitleScreenProps): React.JSX.Element {
+  return (
+    <div className={styles.title} data-testid="title-screen">
+      <NightCity />
+
+      <div className={styles.mark}>
+        <Wordmark width={340} />
+      </div>
+
+      <div className={styles.hero}>
+        <span className={styles.heroGlow} aria-hidden="true" />
+        <span className={styles.heroArt}>
+          <RaccoonMark characterId="boss" variant="body" size={150} title="The Boss" />
+        </span>
+      </div>
+
+      <div className={styles.tagline}>
+        <p className={styles.words}>
+          SURVIVE. <span className={styles.gold}>DECIDE.</span> REPEAT.
+        </p>
+        <svg className={styles.swash} viewBox="0 0 180 10" aria-hidden="true">
+          <path
+            d="M3 7c40-6 134-6 174-2"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="5"
+            strokeLinecap="round"
+          />
+        </svg>
+      </div>
+
+      <div className={styles.actions}>
+        <Button size="l" block onClick={onPlay} testId="play-button">
+          Play
+        </Button>
+        <Button variant="secondary" block onClick={onCreate} testId="create-button">
+          Create character
+        </Button>
+      </div>
+
+      <div className={styles.footer}>
+        <button type="button" className={styles.iconButton} onClick={onSettings}>
+          <span className={styles.glyph}>
+            <Settings size={26} strokeWidth={2.4} />
+          </span>
+          <span className={styles.iconLabel}>Settings</span>
+        </button>
+        <span className={styles.divider} aria-hidden="true" />
+        <button type="button" className={styles.iconButton} onClick={onLeaderboard}>
+          <span className={styles.glyph}>
+            <Trophy size={26} strokeWidth={2.4} />
+          </span>
+          <span className={styles.iconLabel}>Leaderboard</span>
+        </button>
+      </div>
+    </div>
+  );
+}

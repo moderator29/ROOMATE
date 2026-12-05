@@ -20,6 +20,9 @@ export const roomCodeSchema = z
 
 export const characterIdSchema = z.enum(['boss', 'billpayer', 'freeloader', 'landlord']);
 
+/** The cast, as a type. The client picks one and the server stores it. */
+export type CharacterId = z.infer<typeof characterIdSchema>;
+
 export const playerNameSchema = z
   .string()
   .trim()

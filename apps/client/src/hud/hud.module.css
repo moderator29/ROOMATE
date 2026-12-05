@@ -1,0 +1,774 @@
+/*
+ * The in-flat HUD, laid out from docs/refs/brand/11-roomate-ingame-hud-board.png.
+ *
+ * Dark night cards with an ink outline and a hard bevel, gold for the brand
+ * and the primary action, cream text. Every colour, radius, duration and step
+ * of spacing comes from tokens.css. Phone portrait is the layout that was
+ * designed first; the wider breakpoint spreads the same pieces out towards
+ * the board's composition.
+ *
+ * Two zones are reserved and never drawn into: bottom left is the joystick,
+ * bottom right is the action cluster.
+ */
+
+.hud {
+  position: absolute;
+  inset: 0;
+  /* The HUD is a layer over the world: only its own controls take a touch. */
+  pointer-events: none;
+  font-family: var(--font-text);
+  color: var(--c-cream);
+  z-index: 2;
+}
+
+.hud > * {
+  pointer-events: auto;
+}
+
+/* --- shared surfaces ------------------------------------------------- */
+
+.card {
+  background: var(--c-night-lift);
+  border: var(--outline-w) solid var(--c-ink);
+  border-radius: var(--radius-l);
+  box-shadow: var(--shadow-card);
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  padding: var(--s-2) var(--s-3);
+  min-height: 36px;
+  background: var(--c-night-lift);
+  border: var(--outline-w) solid var(--c-ink);
+  border-radius: var(--radius-pill);
+  box-shadow: var(--shadow-card);
+  font-size: var(--t-small);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* --- top row ---------------------------------------------------------- */
+
+.top {
+  position: absolute;
+  top: calc(var(--safe-top) + var(--s-2));
+  left: calc(var(--safe-left) + var(--s-3));
+  right: calc(var(--safe-right) + var(--s-3));
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--s-2);
+}
+
+.topRight {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--s-2);
+}
+
+.topRightRow {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+}
+
+.clockPill {
+  font-family: var(--font-display);
+  letter-spacing: 0.02em;
+}
+
+.clockDivider {
+  width: 1px;
+  height: 14px;
+  background: var(--c-night-edge);
+}
+
+.phaseIcon {
+  display: grid;
+  place-items: center;
+  color: var(--c-gold);
+}
+
+/* --- needs ------------------------------------------------------------ */
+
+.needs {
+  width: 148px;
+  padding: var(--s-2) var(--s-3) var(--s-3);
+  display: grid;
+  gap: var(--s-2);
+}
+
+.needsTitle {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--t-small);
+  color: var(--c-cream-soft);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.needRow {
+  display: grid;
+  grid-template-columns: 18px 1fr;
+  align-items: center;
+  gap: var(--s-2);
+  animation: rise var(--dur-base) var(--ease) backwards;
+}
+
+.needIcon {
+  display: grid;
+  place-items: center;
+}
+
+.needIcon.health {
+  color: var(--c-jade);
+}
+.needIcon.hunger {
+  color: var(--c-gold);
+}
+.needIcon.sanity {
+  color: var(--c-violet);
+}
+
+.critical {
+  animation: pulse 900ms var(--ease) infinite;
+}
+
+/* --- room name -------------------------------------------------------- */
+
+.roomTitle {
+  position: absolute;
+  top: calc(var(--safe-top) + 112px);
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-family: var(--font-display);
+  font-size: var(--t-heading);
+  color: var(--c-cream);
+  text-shadow: 0 2px 0 var(--c-ink);
+  pointer-events: none;
+  animation: roomIn var(--dur-slow) var(--ease);
+}
+
+/* --- roommates -------------------------------------------------------- */
+
+.stack {
+  display: flex;
+  align-items: center;
+  padding: var(--s-1) var(--s-2) var(--s-1) var(--s-1);
+  gap: 0;
+  min-height: var(--touch-min);
+  background: var(--c-night-lift);
+  border: var(--outline-w) solid var(--c-ink);
+  border-radius: var(--radius-pill);
+  box-shadow: var(--shadow-card);
+  cursor: pointer;
+}
+
+.stack:focus-visible,
+.iconButton:focus-visible,
+.tag:focus-visible,
+.radialItem:focus-visible,
+.radialCore:focus-visible {
+  outline: 3px solid var(--c-gold);
+  outline-offset: 2px;
+}
+
+.stackFace {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 2px solid var(--c-gold);
+  background: var(--c-night);
+  margin-right: -10px;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  color: var(--c-cream);
+}
+
+.stackCount {
+  margin-left: var(--s-3);
+  font-size: var(--t-small);
+  font-weight: 800;
+}
+
+.roommateList {
+  display: grid;
+  gap: var(--s-2);
+}
+
+.roommateRow {
+  display: grid;
+  grid-template-columns: 38px 1fr auto;
+  align-items: center;
+  gap: var(--s-3);
+  padding: var(--s-2);
+  border-radius: var(--radius-m);
+  background: var(--c-night);
+  animation: rise var(--dur-base) var(--ease) backwards;
+}
+
+.roommateName {
+  font-weight: 700;
+  font-size: var(--t-small);
+}
+
+.roommateLevel {
+  color: var(--c-cream-soft);
+  font-size: var(--t-small);
+}
+
+.online {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--c-jade);
+  box-shadow: 0 0 0 2px var(--c-ink);
+}
+
+/* --- quest and alert cards -------------------------------------------- */
+
+.cards {
+  position: absolute;
+  left: calc(var(--safe-left) + var(--s-3));
+  right: calc(var(--safe-right) + var(--s-3));
+  /* Clear of the joystick pad and the action cluster below. */
+  bottom: calc(var(--safe-bottom) + 182px);
+  display: grid;
+  gap: var(--s-2);
+  justify-items: start;
+}
+
+.questCard,
+.alertCard {
+  width: min(248px, 100%);
+  padding: var(--s-3);
+  display: grid;
+  grid-template-columns: 26px 1fr;
+  gap: var(--s-3);
+  align-items: start;
+  animation: rise var(--dur-base) var(--ease);
+}
+
+.cardKicker {
+  font-family: var(--font-display);
+  font-size: var(--t-small);
+  color: var(--c-gold);
+  margin: 0;
+}
+
+.cardTitle {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--t-body);
+  line-height: 1.15;
+}
+
+.cardLine {
+  margin: var(--s-1) 0 0;
+  font-size: var(--t-small);
+  color: var(--c-cream-soft);
+}
+
+.questTrack {
+  margin-top: var(--s-2);
+  height: 6px;
+  border-radius: var(--radius-pill);
+  background: var(--c-night);
+  overflow: hidden;
+}
+
+.questFill {
+  height: 100%;
+  background: var(--c-gold);
+  border-radius: var(--radius-pill);
+  transition: width var(--dur-slow) var(--ease);
+}
+
+.alertIcon {
+  color: var(--c-coral);
+}
+
+.alertAction {
+  margin-top: var(--s-2);
+}
+
+/* --- bottom right action cluster -------------------------------------- */
+
+.actions {
+  position: absolute;
+  right: calc(var(--safe-right) + var(--s-4));
+  bottom: calc(var(--safe-bottom) + var(--s-4));
+  display: grid;
+  gap: var(--s-3);
+  justify-items: end;
+}
+
+.emoteWrap {
+  display: grid;
+  gap: var(--s-2);
+  justify-items: end;
+}
+
+.iconButton {
+  width: var(--touch-min);
+  height: var(--touch-min);
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--c-night-lift);
+  border: var(--outline-w) solid var(--c-ink);
+  box-shadow: var(--shadow-card);
+  color: var(--c-cream);
+  cursor: pointer;
+  transition:
+    transform var(--dur-fast) var(--ease),
+    box-shadow var(--dur-fast) var(--ease);
+}
+
+.iconButton:hover {
+  background: var(--c-night-edge);
+}
+
+.iconButton:active {
+  transform: translateY(var(--bevel-h));
+  box-shadow: none;
+}
+
+.actionButton {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: 56px;
+  padding: 0 var(--s-4);
+  border-radius: var(--radius-pill);
+  background: var(--c-gold);
+  color: var(--c-ink);
+  border: var(--outline-w) solid var(--c-ink);
+  box-shadow: 0 var(--bevel-h) 0 var(--c-gold-deep);
+  font-family: var(--font-display);
+  font-size: var(--t-body);
+  font-weight: 800;
+  cursor: pointer;
+  transition:
+    transform var(--dur-fast) var(--ease),
+    box-shadow var(--dur-fast) var(--ease);
+  animation: pop var(--dur-base) var(--ease);
+}
+
+.actionButton:active {
+  transform: translateY(var(--bevel-h));
+  box-shadow: none;
+}
+
+.actionButton:focus-visible {
+  outline: 3px solid var(--c-cream);
+  outline-offset: 3px;
+}
+
+.actionSub {
+  display: block;
+  font-family: var(--font-text);
+  font-size: var(--t-small);
+  font-weight: 600;
+  opacity: 0.75;
+}
+
+/* --- progress ring ----------------------------------------------------- */
+
+.ring {
+  display: grid;
+  place-items: center;
+  position: relative;
+}
+
+.ringLabel {
+  position: absolute;
+  font-family: var(--font-display);
+  font-size: var(--t-small);
+  color: var(--c-cream);
+}
+
+.ringTrack {
+  stroke: var(--c-night);
+}
+
+.ringFill {
+  stroke: var(--c-gold);
+  transition: stroke-dashoffset var(--dur-base) linear;
+}
+
+.running {
+  display: grid;
+  gap: var(--s-2);
+  justify-items: center;
+  padding: var(--s-3);
+}
+
+.runningLabel {
+  font-size: var(--t-small);
+  color: var(--c-cream-soft);
+  max-width: 180px;
+  text-align: center;
+}
+
+/* --- radial wheel ------------------------------------------------------ */
+
+.radial {
+  position: absolute;
+  right: calc(var(--safe-right) + 12px);
+  bottom: calc(var(--safe-bottom) + 118px);
+  width: 232px;
+  height: 232px;
+  pointer-events: none;
+}
+
+.radialCore {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 62px;
+  height: 62px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--c-gold);
+  border: 3px solid var(--c-ink);
+  box-shadow: var(--shadow-glow);
+  color: var(--c-ink);
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.radialItem {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: var(--touch-min);
+  padding: 0 var(--s-3);
+  transform: translate(-50%, -50%) scale(0.6);
+  opacity: 0;
+  background: var(--c-night-lift);
+  border: var(--outline-w) solid var(--c-ink);
+  border-radius: var(--radius-pill);
+  box-shadow: var(--shadow-card);
+  color: var(--c-cream);
+  font-family: var(--font-display);
+  font-size: var(--t-small);
+  cursor: pointer;
+  pointer-events: auto;
+  transition:
+    transform var(--dur-base) var(--ease),
+    opacity var(--dur-base) var(--ease);
+}
+
+.radialOpen .radialItem {
+  transform: translate(-50%, -50%) scale(1);
+  opacity: 1;
+}
+
+/* --- sheet ------------------------------------------------------------- */
+
+.scrim {
+  position: absolute;
+  inset: 0;
+  background: var(--c-overlay);
+  animation: fade var(--dur-base) var(--ease);
+}
+
+.sheet {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: var(--s-4) var(--s-4) calc(var(--safe-bottom) + var(--s-5));
+  background: var(--c-night-lift);
+  border-top: var(--outline-w) solid var(--c-ink);
+  border-radius: var(--radius-l) var(--radius-l) 0 0;
+  box-shadow: var(--shadow-lift);
+  display: grid;
+  gap: var(--s-3);
+  animation: sheetIn var(--dur-base) var(--ease);
+  max-height: 72%;
+  overflow-y: auto;
+}
+
+.sheetHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+}
+
+.sheetTitle {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--t-heading);
+}
+
+.sheetLine {
+  margin: 0;
+  font-size: var(--t-small);
+  color: var(--c-cream-soft);
+}
+
+.choice {
+  display: grid;
+  grid-template-columns: 26px 1fr;
+  align-items: center;
+  gap: var(--s-3);
+  width: 100%;
+  min-height: var(--touch-min);
+  padding: var(--s-3);
+  text-align: left;
+  background: var(--c-night);
+  border: var(--outline-w) solid var(--c-ink);
+  border-radius: var(--radius-m);
+  color: var(--c-cream);
+  font-family: var(--font-text);
+  font-size: var(--t-small);
+  cursor: pointer;
+  animation: rise var(--dur-base) var(--ease) backwards;
+  transition: transform var(--dur-fast) var(--ease);
+}
+
+.choice:hover {
+  background: var(--c-night-edge);
+}
+
+.choice:active {
+  transform: translateY(2px);
+}
+
+.choice:focus-visible {
+  outline: 3px solid var(--c-gold);
+  outline-offset: 2px;
+}
+
+.choiceNumber {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--c-gold);
+  color: var(--c-ink);
+  font-family: var(--font-display);
+  font-weight: 800;
+}
+
+/* --- world-anchored pieces --------------------------------------------- */
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  padding: 6px var(--s-3);
+  background: var(--c-night-lift);
+  border: var(--outline-w) solid var(--c-ink);
+  border-radius: var(--radius-pill);
+  box-shadow: var(--shadow-card);
+  color: var(--c-cream);
+  font-family: var(--font-display);
+  font-size: var(--t-small);
+  white-space: nowrap;
+  cursor: pointer;
+  animation: pop var(--dur-base) var(--ease);
+}
+
+.tagTail {
+  position: absolute;
+  left: 50%;
+  bottom: -7px;
+  width: 10px;
+  height: 10px;
+  transform: translateX(-50%) rotate(45deg);
+  background: var(--c-night-lift);
+  border-right: var(--outline-w) solid var(--c-ink);
+  border-bottom: var(--outline-w) solid var(--c-ink);
+}
+
+.tagWrap {
+  position: relative;
+  display: inline-block;
+}
+
+.bubble {
+  position: relative;
+  display: inline-block;
+  max-width: 190px;
+  padding: var(--s-2) var(--s-3);
+  background: var(--c-cream);
+  color: var(--c-ink);
+  border: var(--outline-w) solid var(--c-ink);
+  border-radius: var(--radius-m);
+  font-size: var(--t-small);
+  font-weight: 700;
+  line-height: 1.2;
+  box-shadow: var(--shadow-card);
+  animation: pop var(--dur-base) var(--ease);
+}
+
+.bubbleTail {
+  position: absolute;
+  left: 22px;
+  bottom: -8px;
+  width: 12px;
+  height: 12px;
+  transform: rotate(45deg);
+  background: var(--c-cream);
+  border-right: var(--outline-w) solid var(--c-ink);
+  border-bottom: var(--outline-w) solid var(--c-ink);
+}
+
+.bubbleOut {
+  animation: fadeOut var(--dur-slow) var(--ease) forwards;
+}
+
+/* --- the local player's own speech, pinned over the thumb-free middle -- */
+
+.selfBubbles {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: calc(var(--safe-bottom) + 262px);
+  display: grid;
+  gap: var(--s-2);
+  justify-items: center;
+  pointer-events: none;
+  width: min(300px, 86%);
+}
+
+/* --- animation --------------------------------------------------------- */
+
+@keyframes pop {
+  0% {
+    transform: scale(0.82);
+    opacity: 0;
+  }
+  70% {
+    transform: scale(1.04);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(10px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes sheetIn {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes fadeOut {
+  to {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes roomIn {
+  0% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  20% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    transform: scale(1);
+    filter: none;
+  }
+  50% {
+    transform: scale(1.12);
+    filter: drop-shadow(0 0 6px var(--c-coral));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .needRow,
+  .roommateRow,
+  .questCard,
+  .alertCard,
+  .choice,
+  .tag,
+  .bubble,
+  .actionButton,
+  .roomTitle,
+  .sheet,
+  .scrim,
+  .critical {
+    animation: none;
+  }
+}
+
+/* --- iPad and desktop: spread out towards the board -------------------- */
+
+@media (min-width: 760px) {
+  .needs {
+    width: 208px;
+  }
+
+  .cards {
+    grid-template-columns: 1fr 1fr;
+    align-items: end;
+    justify-items: start;
+    bottom: calc(var(--safe-bottom) + var(--s-4));
+    left: calc(var(--safe-left) + 190px);
+    right: calc(var(--safe-right) + 170px);
+  }
+
+  .alertCard {
+    justify-self: end;
+  }
+
+  .questCard,
+  .alertCard {
+    width: min(300px, 100%);
+  }
+
+  .selfBubbles {
+    bottom: calc(var(--safe-bottom) + 220px);
+  }
+}

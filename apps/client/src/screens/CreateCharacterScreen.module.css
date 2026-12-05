@@ -1,0 +1,228 @@
+.steps {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  width: 100%;
+}
+
+.step {
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+  min-width: 0;
+}
+
+.stepBar {
+  height: 6px;
+  border-radius: var(--radius-pill);
+  background: var(--c-night-lift);
+  overflow: hidden;
+}
+
+.stepFill {
+  display: block;
+  height: 100%;
+  width: 0;
+  border-radius: var(--radius-pill);
+  background: var(--c-gold);
+  transition: width var(--dur-slow) var(--ease);
+}
+
+.done .stepFill,
+.current .stepFill {
+  width: 100%;
+}
+
+.current .stepFill {
+  background: linear-gradient(90deg, var(--c-gold-deep), var(--c-gold));
+}
+
+.stepName {
+  font-size: var(--t-small);
+  font-weight: 700;
+  color: var(--c-cream-soft);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.current .stepName {
+  color: var(--c-gold);
+}
+
+.stage {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: var(--s-2);
+  padding: var(--s-4) var(--s-2);
+  border: var(--outline-w) solid var(--c-night-edge);
+  border-radius: var(--radius-l);
+  background: radial-gradient(ellipse at 50% 80%, #342a66 0%, var(--c-night) 62%);
+  overflow: hidden;
+}
+
+.pedestals {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: var(--s-2);
+  min-height: 236px;
+}
+
+.pedestal {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s-2);
+  padding: var(--s-2);
+  border-radius: var(--radius-l);
+  border: var(--outline-w) solid transparent;
+  opacity: 0.5;
+  transform: scale(0.76);
+  transition:
+    transform var(--dur-base) var(--ease),
+    opacity var(--dur-base) var(--ease),
+    border-color var(--dur-base) var(--ease);
+}
+
+.picked {
+  opacity: 1;
+  transform: scale(1);
+  border-color: var(--c-gold);
+  background: rgb(18 14 38 / 35%);
+}
+
+.preview {
+  display: grid;
+  place-items: end center;
+  min-height: 150px;
+}
+
+.plinth {
+  width: 86px;
+  height: 18px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, var(--c-gold-deep) 0%, rgb(18 14 38 / 0%) 72%);
+}
+
+.pedestalName {
+  font-family: var(--font-display);
+  font-size: var(--t-small);
+  font-weight: 700;
+  color: var(--c-cream);
+  text-align: center;
+  max-width: 108px;
+}
+
+.paddle {
+  display: grid;
+  place-items: center;
+  width: var(--touch-min);
+  height: var(--touch-min);
+  border-radius: 50%;
+  border: var(--outline-w) solid var(--c-night-edge);
+  background: rgb(23 18 51 / 85%);
+  color: var(--c-cream);
+  transition: transform var(--dur-fast) var(--ease);
+}
+
+.paddle:hover {
+  border-color: var(--c-gold);
+}
+
+.paddle:active {
+  transform: scale(0.9);
+}
+
+.tagline {
+  text-align: center;
+  color: var(--c-cream-soft);
+  font-size: var(--t-small);
+  min-height: 1.4em;
+}
+
+.options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: var(--s-3);
+}
+
+.option {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s-1);
+  padding: var(--s-3) var(--s-4);
+  text-align: left;
+  border: var(--outline-w) solid var(--c-night-edge);
+  border-radius: var(--radius-m);
+  background: var(--c-night-lift);
+  color: var(--c-cream);
+  transition:
+    border-color var(--dur-fast) var(--ease),
+    transform var(--dur-fast) var(--ease),
+    background var(--dur-fast) var(--ease);
+  animation: enter var(--dur-base) var(--ease) backwards;
+  animation-delay: calc(var(--i) * 45ms);
+}
+
+.option:hover {
+  border-color: var(--c-gold-deep);
+}
+
+.option:active {
+  transform: translateY(2px);
+}
+
+.chosen {
+  border-color: var(--c-gold);
+  background: #3a2d6b;
+}
+
+.optionName {
+  font-family: var(--font-display);
+  font-size: var(--t-body);
+  font-weight: 700;
+}
+
+.optionBlurb {
+  font-size: var(--t-small);
+  color: var(--c-cream-soft);
+}
+
+.swatches {
+  display: flex;
+  gap: var(--s-1);
+  margin-top: var(--s-1);
+}
+
+.swatch {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 2px solid var(--c-ink);
+}
+
+.nav {
+  display: flex;
+  gap: var(--s-3);
+}
+
+.nav > * {
+  flex: 1 1 0;
+}
+
+@keyframes enter {
+  from {
+    transform: translateY(10px);
+    opacity: 0;
+  }
+
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}

@@ -1,0 +1,66 @@
+.scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  padding: calc(var(--s-4) + var(--safe-top)) calc(var(--s-4) + var(--safe-right))
+    calc(var(--s-4) + var(--safe-bottom)) calc(var(--s-4) + var(--safe-left));
+  background: var(--c-overlay);
+  animation: fade var(--dur-base) var(--ease);
+}
+
+.panel {
+  width: min(420px, 100%);
+  background: var(--c-night-lift);
+  border: var(--outline-w) solid var(--c-night-edge);
+  border-radius: var(--radius-l);
+  box-shadow: var(--shadow-lift);
+  padding: var(--s-5);
+  outline: none;
+  animation: pop var(--dur-base) var(--ease);
+}
+
+.title {
+  font-family: var(--font-display);
+  font-size: var(--t-title);
+  margin-bottom: var(--s-2);
+}
+
+.body {
+  color: var(--c-cream-soft);
+  line-height: 1.5;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-3);
+  margin-top: var(--s-5);
+}
+
+.actions > * {
+  flex: 1 1 140px;
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes pop {
+  from {
+    transform: scale(0.9);
+    opacity: 0;
+  }
+
+  70% {
+    transform: scale(1.03);
+  }
+
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}

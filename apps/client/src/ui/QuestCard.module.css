@@ -1,0 +1,51 @@
+.card {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: start;
+  gap: var(--s-2) var(--s-3);
+  padding: var(--s-3) var(--s-4);
+  border: var(--outline-w) solid var(--c-ink);
+  border-radius: var(--radius-l);
+  background: rgb(23 18 51 / 94%);
+  box-shadow: var(--shadow-card);
+  max-width: 320px;
+}
+
+.icon {
+  grid-row: span 3;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--c-gold);
+  color: var(--c-ink);
+  border: var(--outline-w) solid var(--c-ink);
+}
+
+.kicker {
+  font-family: var(--font-display);
+  font-size: var(--t-small);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--c-gold);
+}
+
+.name {
+  font-family: var(--font-display);
+  font-size: var(--t-heading);
+  font-weight: 700;
+  color: var(--c-cream);
+  line-height: 1.1;
+}
+
+.condition {
+  font-size: var(--t-small);
+  color: var(--c-cream-soft);
+}
+
+.progress {
+  grid-column: 2;
+  margin-top: var(--s-1);
+}

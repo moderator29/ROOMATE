@@ -1,0 +1,68 @@
+/*
+ * The frame every shell screen sits in: a fixed header, a scrolling middle,
+ * and a fixed footer. The middle is the only thing that ever scrolls, so the
+ * page itself never bounces.
+ */
+
+.screen {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+  background: var(--c-night-deep);
+  color: var(--c-cream);
+}
+
+.header,
+.footer {
+  position: relative;
+  z-index: 2;
+  flex: none;
+}
+
+.main {
+  position: relative;
+  z-index: 1;
+  flex: 1 1 auto;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  padding: var(--s-4);
+  padding-left: calc(var(--s-4) + var(--safe-left));
+  padding-right: calc(var(--s-4) + var(--safe-right));
+}
+
+.noHeader {
+  padding-top: calc(var(--s-4) + var(--safe-top));
+}
+
+.noFooter {
+  padding-bottom: calc(var(--s-5) + var(--safe-bottom));
+}
+
+.inner {
+  width: 100%;
+  max-width: var(--shell-max);
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-4);
+}
+
+/* From 768px up the shell stops being a phone column and uses the room. */
+@media (min-width: 768px) {
+  .main {
+    padding: var(--s-5) var(--s-6);
+  }
+
+  .inner {
+    max-width: var(--shell-max-wide);
+    gap: var(--s-5);
+  }
+
+  .wide .inner {
+    max-width: 1180px;
+  }
+}

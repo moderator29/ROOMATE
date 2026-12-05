@@ -1,0 +1,67 @@
+/**
+ * Flat 3B, playable: the room, your raccoon, the stick, and the HUD over it.
+ *
+ * This is the composition root for the in-flat screen. The shell routes to
+ * it; everything it needs is wired here, so the HUD never reaches into the
+ * scene and the scene never reaches into the HUD.
+ */
+
+import { useCallback, useMemo, useRef } from 'react';
+import { FLAT_3B, type CharacterId } from '@roomate/content';
+import { buildObstacles, type MoverState } from '@roomate/sim';
+import { HouseScene } from '../scene/HouseScene.tsx';
+import { LocalPlayer } from '../scene/LocalPlayer.tsx';
+import { Joystick } from '../input/Joystick.tsx';
+import { useInput } from '../input/useInput.ts';
+import { Hud } from '../hud/Hud.tsx';
+import { WorldTags } from './WorldTags.tsx';
+import { useGame } from './useGame.ts';
+
+/** How far up the raccoon the camera aims, in metres. */
+const CAMERA_AIM_HEIGHT = 0.6;
+
+export interface FlatGameProps {
+  readonly characterId: CharacterId;
+  /** Anything stable. The same seed lives the same week of events. */
+  readonly seed?: string;
+  readonly onSettings?: () => void;
+}
+
+export function FlatGame({ characterId, seed, onSettings }: FlatGameProps): React.JSX.Element {
+  const input = useInput();
+  const obstacles = useMemo(() => buildObstacles(FLAT_3B), []);
+
+  const spawn = useMemo(() => FLAT_3B.spawnPoints[0] ?? { x: 2, z: 2 }, []);
+  const start: MoverState = { x: spawn.x, z: spawn.z, facing: 0, speed: 0 };
+
+  const game = useGame({ spawn, ...(seed === undefined ? {} : { seed }) });
+
+  // The camera and the world tags read this every frame; it must not go
+  // through React state.
+  const focus = useRef<[number, number, number]>([start.x, CAMERA_AIM_HEIGHT, start.z]);
+  const onMove = useCallback(
+    (state: MoverState): void => {
+      focus.current[0] = state.x;
+      focus.current[2] = state.z;
+      game.onMove(state);
+    },
+    [game],
+  );
+
+  return (
+    <div style={{ position: 'relative', height: '100%' }} data-testid="play-screen">
+      <HouseScene focusRef={focus}>
+        <LocalPlayer
+          characterId={characterId}
+          start={start}
+          obstacles={obstacles}
+          input={input}
+          onMove={onMove}
+        />
+        <WorldTags game={game} focusRef={focus} />
+      </HouseScene>
+      <Joystick onChange={input.setStick} />
+      <Hud game={game} {...(onSettings === undefined ? {} : { onSettings })} />
+    </div>
+  );
+}

@@ -1,0 +1,80 @@
+.sky {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  background: linear-gradient(180deg, #171233 0%, #221a4a 46%, #2e2459 78%, #3a2a5e 100%);
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/*
+ * The skyline is a band along the bottom, not a full-bleed image: a phone in
+ * portrait would otherwise show two windows at four times the size.
+ */
+.art {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  height: clamp(180px, 42vw, 54vh);
+}
+
+.moon {
+  position: absolute;
+  top: clamp(12px, 3vh, 56px);
+  left: clamp(14px, 5vw, 110px);
+  width: clamp(46px, 11vw, 104px);
+  height: auto;
+  filter: drop-shadow(0 0 26px rgb(255 246 228 / 45%));
+  animation: pulse 9s ease-in-out infinite;
+}
+
+.stars {
+  position: absolute;
+  inset: 0 0 42% 0;
+  width: 100%;
+  height: 58%;
+}
+
+.glow {
+  position: absolute;
+  left: 50%;
+  bottom: 4%;
+  width: 150%;
+  aspect-ratio: 2 / 1;
+  transform: translateX(-50%);
+  background: radial-gradient(ellipse at center, rgb(245 180 39 / 20%), transparent 62%);
+}
+
+/* A thin haze that drifts across, so the sky is never completely still. */
+.haze {
+  position: absolute;
+  inset: 24% 0 auto;
+  height: 40%;
+  background: radial-gradient(ellipse at center, rgb(124 77 219 / 22%), transparent 68%);
+  animation: drift 38s linear infinite;
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 0.82;
+  }
+
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes drift {
+  from {
+    transform: translateX(-60%);
+  }
+
+  to {
+    transform: translateX(60%);
+  }
+}

@@ -7,16 +7,31 @@
  */
 
 export type RoomId =
-  'hall' | 'living' | 'kitchen' | 'corridor' | 'bedroom-a' | 'bedroom-b' | 'bathroom';
+  | 'hall'
+  | 'living'
+  | 'kitchen'
+  | 'corridor'
+  | 'laundry'
+  | 'bedroom-a'
+  | 'bedroom-b'
+  | 'balcony'
+  | 'bathroom';
 
 export interface Rect {
   readonly x: readonly [number, number];
   readonly z: readonly [number, number];
 }
 
+/**
+ * How a room's floor is laid. Boards in the living areas, tile in the wet
+ * rooms and on the balcony, as the in-game board and references 03 and 05 do.
+ */
+export type FloorKind = 'board' | 'tile';
+
 export interface RoomDef extends Rect {
   readonly id: RoomId;
   readonly name: string;
+  readonly floor: FloorKind;
 }
 
 export type WallKind = 'exterior' | 'low';
@@ -43,14 +58,25 @@ export interface InteractionPoint {
   readonly facing: number;
 }
 
+/** Where a floating action tag or speech bubble hangs, in world metres. */
+export interface TagAnchor {
+  readonly x: number;
+  readonly y: number;
+  readonly z: number;
+}
+
 export type ObjectKind =
+  // Kitchen
   | 'fridge'
   | 'cooker'
   | 'sink'
   | 'counter'
   | 'cupboard'
+  | 'kettle'
+  // Living and dining
   | 'table'
   | 'chair'
+  | 'stool'
   | 'sofa'
   | 'tv'
   | 'tv-stand'
@@ -58,10 +84,37 @@ export type ObjectKind =
   | 'rug'
   | 'plant'
   | 'lamp'
-  | 'picture'
   | 'sideboard'
+  // Bedrooms
+  | 'bed'
+  | 'wardrobe'
+  | 'desk'
+  // Bathroom and laundry
+  | 'toilet'
+  | 'shower'
+  | 'basin'
+  | 'mirror'
+  | 'washer'
+  | 'drying-rack'
+  // Walls and openings
+  | 'picture'
+  | 'clock'
+  | 'shelf'
+  | 'pinboard'
+  | 'bunting'
+  | 'sign'
   | 'window'
-  | 'door';
+  | 'door'
+  | 'rail'
+  // Clutter
+  | 'mug'
+  | 'books'
+  | 'bowl'
+  | 'bottle'
+  | 'laptop'
+  | 'slippers'
+  | 'basket'
+  | 'bin-bag';
 
 export interface ObjectDef {
   readonly id: string;
@@ -74,12 +127,26 @@ export interface ObjectDef {
   readonly width: number;
   readonly depth: number;
   readonly height: number;
-  /** Rotation about Y, in degrees. */
+  /**
+   * Metres from the floor to the object's underside. Floor-standing objects
+   * leave it out; a wall-hung picture or a mug on a worktop gives the height
+   * of the wall fixing or the surface it sits on.
+   */
+  readonly elevation?: number;
+  /**
+   * Rotation about Y, in degrees. Collision rounds it to a right angle, so a
+   * solid object only ever uses 0, 90, 180 or 270.
+   */
   readonly rotation: number;
   /** Whether a raccoon is stopped by it. */
   readonly solid: boolean;
   readonly verbs?: readonly Verb[];
   readonly interactAt?: InteractionPoint;
+  /**
+   * Where the interface hangs this object's action tag. Left out, it is
+   * worked out from the footprint by `tagAnchor`.
+   */
+  readonly tagAt?: TagAnchor;
 }
 
 export interface ApartmentDef {
@@ -95,4 +162,26 @@ export interface ApartmentDef {
   readonly objects: readonly ObjectDef[];
   /** Where a raccoon appears when it joins. */
   readonly spawnPoints: readonly { readonly x: number; readonly z: number }[];
+}
+
+/** How far above an object's top its action tag floats, in metres. */
+const TAG_CLEARANCE = 0.3;
+
+/**
+ * Where the interface should hang an object's floating action tag: over the
+ * middle of the footprint, just clear of the top. The scene and the interface
+ * both read it from here, so a tag never drifts off the thing it names.
+ */
+export function tagAnchor(object: ObjectDef): TagAnchor {
+  if (object.tagAt) return object.tagAt;
+  return {
+    x: object.x,
+    y: (object.elevation ?? 0) + object.height + TAG_CLEARANCE,
+    z: object.z,
+  };
+}
+
+/** Every object a player can act on, in the order the data lists them. */
+export function interactables(apartment: ApartmentDef): readonly ObjectDef[] {
+  return apartment.objects.filter((o) => o.verbs !== undefined && o.verbs.length > 0);
 }

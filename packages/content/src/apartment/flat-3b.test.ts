@@ -7,6 +7,19 @@ const inside = (x: number, z: number, r: Rect): boolean =>
 
 const roomOf = (id: string) => FLAT_3B.rooms.find((r) => r.id === id);
 
+/**
+ * An object's footprint on the floor, after a right-angle turn. The same rule
+ * the simulation's collision uses, so the two never disagree about where a
+ * turned object actually is.
+ */
+const extent = (o: ObjectDef): { halfW: number; halfD: number } => {
+  const turned = Math.round(o.rotation / 90) % 2 !== 0;
+  return {
+    halfW: (turned ? o.depth : o.width) / 2,
+    halfD: (turned ? o.width : o.depth) / 2,
+  };
+};
+
 describe('Flat 3B', () => {
   it('is the size the spec gives', () => {
     expect(FLAT_3B.width).toBe(12);
@@ -26,12 +39,13 @@ describe('Flat 3B', () => {
 
   it('keeps every object inside the flat', () => {
     for (const o of FLAT_3B.objects) {
-      expect(o.x - o.width / 2, `${o.id} runs off the west edge`).toBeGreaterThanOrEqual(-0.3);
-      expect(o.x + o.width / 2, `${o.id} runs off the east edge`).toBeLessThanOrEqual(
+      const { halfW, halfD } = extent(o);
+      expect(o.x - halfW, `${o.id} runs off the west edge`).toBeGreaterThanOrEqual(-0.3);
+      expect(o.x + halfW, `${o.id} runs off the east edge`).toBeLessThanOrEqual(
         FLAT_3B.width + 0.3,
       );
-      expect(o.z - o.depth / 2, `${o.id} runs off the north edge`).toBeGreaterThanOrEqual(-0.3);
-      expect(o.z + o.depth / 2, `${o.id} runs off the south edge`).toBeLessThanOrEqual(
+      expect(o.z - halfD, `${o.id} runs off the north edge`).toBeGreaterThanOrEqual(-0.3);
+      expect(o.z + halfD, `${o.id} runs off the south edge`).toBeLessThanOrEqual(
         FLAT_3B.depth + 0.3,
       );
     }
@@ -56,10 +70,11 @@ describe('Flat 3B', () => {
   it('keeps interaction points clear of the object they belong to', () => {
     for (const o of FLAT_3B.objects) {
       if (!o.interactAt) continue;
+      const { halfW, halfD } = extent(o);
       const dx = Math.abs(o.interactAt.x - o.x);
       const dz = Math.abs(o.interactAt.z - o.z);
-      const clearOnX = dx > o.width / 2;
-      const clearOnZ = dz > o.depth / 2;
+      const clearOnX = dx > halfW;
+      const clearOnZ = dz > halfD;
       expect(clearOnX || clearOnZ, `${o.id}'s interaction point is inside it`).toBe(true);
     }
   });
@@ -67,8 +82,9 @@ describe('Flat 3B', () => {
   it('puts interaction points within reach, under 1.2 m from the edge', () => {
     for (const o of FLAT_3B.objects) {
       if (!o.interactAt) continue;
-      const dx = Math.max(0, Math.abs(o.interactAt.x - o.x) - o.width / 2);
-      const dz = Math.max(0, Math.abs(o.interactAt.z - o.z) - o.depth / 2);
+      const { halfW, halfD } = extent(o);
+      const dx = Math.max(0, Math.abs(o.interactAt.x - o.x) - halfW);
+      const dz = Math.max(0, Math.abs(o.interactAt.z - o.z) - halfD);
       expect(Math.hypot(dx, dz), `${o.id}'s interaction point is too far`).toBeLessThanOrEqual(1.2);
     }
   });

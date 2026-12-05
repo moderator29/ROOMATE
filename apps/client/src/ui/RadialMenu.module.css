@@ -1,0 +1,117 @@
+/*
+ * The action wheel from the HUD board: a gold centre button with dark action
+ * pills fanned above it. Anchored by the caller over the thumb, never dead
+ * centre, so the hand does not cover the flat.
+ */
+
+.wheel {
+  position: relative;
+  width: 0;
+  height: 0;
+}
+
+.centre {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  background: var(--c-gold);
+  color: var(--c-ink);
+  border: 3px solid var(--c-ink);
+  box-shadow:
+    0 var(--bevel-h) 0 var(--c-gold-deep),
+    var(--shadow-glow);
+  transition:
+    transform var(--dur-base) var(--ease),
+    box-shadow var(--dur-fast) var(--ease);
+  z-index: 2;
+}
+
+.centre:hover {
+  filter: brightness(1.06);
+}
+
+.centre:active {
+  transform: translate(-50%, calc(-50% + var(--bevel-h)));
+  box-shadow: 0 0 0 var(--c-gold-deep);
+}
+
+.open .centre {
+  transform: translate(-50%, -50%) rotate(135deg);
+}
+
+.open .centre:active {
+  transform: translate(-50%, calc(-50% + var(--bevel-h))) rotate(135deg);
+}
+
+.item {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: var(--touch-min);
+  padding: 0 var(--s-4);
+  border: var(--outline-w) solid var(--c-ink);
+  border-radius: var(--radius-pill);
+  background: rgb(23 18 51 / 96%);
+  color: var(--c-cream);
+  font-family: var(--font-display);
+  font-size: var(--t-small);
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow: var(--shadow-card);
+  transform: translate(calc(-50% + var(--x)), calc(-50% + var(--y)));
+  animation: fly var(--dur-base) var(--ease) backwards;
+  animation-delay: calc(var(--i) * 45ms);
+  transition:
+    filter var(--dur-fast) var(--ease),
+    box-shadow var(--dur-fast) var(--ease);
+}
+
+.item:hover:not(:disabled) {
+  filter: brightness(1.25);
+}
+
+.item:active:not(:disabled) {
+  box-shadow: none;
+}
+
+.item:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.icon {
+  display: grid;
+  place-items: center;
+  color: var(--c-gold);
+}
+
+.scrim {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+}
+
+@keyframes fly {
+  from {
+    transform: translate(-50%, -50%) scale(0.4);
+    opacity: 0;
+  }
+
+  70% {
+    transform: translate(calc(-50% + var(--x) * 1.06), calc(-50% + var(--y) * 1.06)) scale(1.04);
+  }
+
+  to {
+    transform: translate(calc(-50% + var(--x)), calc(-50% + var(--y))) scale(1);
+    opacity: 1;
+  }
+}

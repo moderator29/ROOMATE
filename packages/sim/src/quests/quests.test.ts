@@ -1,0 +1,99 @@
+import { describe, expect, it } from 'vitest';
+import { QUESTS } from '@roomate/content';
+import { createClock } from '../clock/clock.js';
+import { createHousehold } from '../economy/household.js';
+import type { HouseholdState } from '../interact/interact.js';
+import {
+  activeQuest,
+  createQuestState,
+  questProgress,
+  questStatus,
+  stepQuests,
+  type QuestContext,
+} from './quests.js';
+
+function context(overrides: Partial<QuestContext> = {}): QuestContext {
+  return {
+    household: createHousehold(),
+    clock: createClock(1, 9),
+    daysFed: 0,
+    roommatesMet: 0,
+    ...overrides,
+  };
+}
+
+const rent = QUESTS.find((q) => q.id === 'pay-the-rent');
+if (!rent) throw new Error('the rent quest is the one the HUD board shows; it must exist');
+
+describe('quests', () => {
+  it('reads progress off house state rather than storing it', () => {
+    const poor: HouseholdState = { ...createHousehold(), balance: 200 };
+    expect(questProgress(rent, context({ household: poor }))).toBeCloseTo(200 / rent.target, 6);
+    const rich: HouseholdState = { ...createHousehold(), balance: rent.target * 2 };
+    expect(questProgress(rent, context({ household: rich }))).toBe(1);
+  });
+
+  it('completes when the condition is met and pays the reward once', () => {
+    const rich: HouseholdState = { ...createHousehold(), balance: rent.target };
+    const first = stepQuests(createQuestState(), context({ household: rich }), [rent]);
+    expect(first.completed.map((q) => q.id)).toEqual([rent.id]);
+    expect(first.household.balance).toBe(rent.target + rent.reward);
+
+    const again = stepQuests(first.state, context({ household: first.household }), [rent]);
+    expect(again.completed).toEqual([]);
+    expect(again.household.balance).toBe(first.household.balance);
+  });
+
+  it('fails once the deadline passes unfinished', () => {
+    const late = context({ clock: createClock(rent.dueDay + 1, 9) });
+    expect(questStatus(rent, createQuestState(), late)).toBe('failed');
+    const step = stepQuests(createQuestState(), late, [rent]);
+    expect(step.failed.map((q) => q.id)).toEqual([rent.id]);
+    expect(step.household.balance).toBe(createHousehold().balance);
+  });
+
+  it('is still open on its due day', () => {
+    expect(
+      questStatus(rent, createQuestState(), context({ clock: createClock(rent.dueDay, 23) })),
+    ).toBe('open');
+  });
+
+  it('shows the most urgent open quest on the card', () => {
+    const picked = activeQuest(createQuestState(), context());
+    const earliest = [...QUESTS].sort((a, b) => a.dueDay - b.dueDay || a.order - b.order)[0];
+    expect(picked?.id).toBe(earliest?.id);
+  });
+
+  it('moves on to the next quest once one is done', () => {
+    const state = { completed: ['meet-the-roommates'], failed: [] };
+    expect(activeQuest(state, context())?.id).not.toBe('meet-the-roommates');
+  });
+
+  it('scores each kind of condition off the right number', () => {
+    const chores = QUESTS.find((q) => q.id === 'pull-your-weight');
+    const clean = QUESTS.find((q) => q.id === 'clean-the-flat');
+    const fed = QUESTS.find((q) => q.id === 'eat-like-an-adult');
+    const met = QUESTS.find((q) => q.id === 'meet-the-roommates');
+    if (!chores || !clean || !fed || !met) return;
+
+    const house: HouseholdState = {
+      ...createHousehold(),
+      choresDone: chores.target,
+      cleanliness: 100,
+    };
+    const ctx = context({ household: house, daysFed: fed.target, roommatesMet: met.target });
+    expect(questStatus(chores, createQuestState(), ctx)).toBe('done');
+    expect(questStatus(clean, createQuestState(), ctx)).toBe('done');
+    expect(questStatus(fed, createQuestState(), ctx)).toBe('done');
+    expect(questStatus(met, createQuestState(), ctx)).toBe('done');
+  });
+
+  it('writes every quest with a short title, condition and deadline', () => {
+    for (const def of QUESTS) {
+      expect(def.condition.split(' ').length).toBeLessThanOrEqual(12);
+      expect(def.title.length).toBeGreaterThan(0);
+      expect(def.dueDay).toBeGreaterThan(0);
+      expect(def.reward).toBeGreaterThan(0);
+    }
+  });
+});

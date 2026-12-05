@@ -1,22 +1,34 @@
 /**
  * The flat, built from the apartment data in `packages/content`.
  *
- * Matching apartment references 03 to 06, 04 above all: a green plank
- * wainscot to roughly 60% of wall height with pale cream above and a thin
- * trim at the join, a warm pale plank floor, and chunky matte props. Walls
- * the camera looks over are drawn low so it can see in, which is what the
- * `low` wall kind in the data means.
+ * Matching apartment reference 04 and the isometric boards 20 to 25: the room
+ * is a dollhouse box. A floor slab with a visible thickness edge and a dark
+ * line along its top; boards in the living areas and tile in the wet rooms,
+ * laid from the room data; a green panelled wainscot with vertical grooves to
+ * a rail at 1.6 m, pale above, a skirting at the floor and a cornice at the
+ * top. Walls the camera looks over are cut to a lip so it can see in.
  */
 
 import { useMemo } from 'react';
-import { PALETTE, type ApartmentDef, type RoomId, type WallDef } from '@roomate/content';
-import { Prop } from './props/Prop.tsx';
+import { Matrix4 } from 'three';
+import {
+  FLOOR,
+  PALETTE,
+  PROPS,
+  WALL_TRIM,
+  type ApartmentDef,
+  type RoomDef,
+  type RoomId,
+  type WallDef,
+} from '@roomate/content';
+import { Scenery } from './props/Prop.tsx';
+import { box, decal, placeParts, type Part, type PlacedPart } from './props/shapes.tsx';
 
-/** Share of an exterior wall's height taken by the green wainscot. */
-const WAINSCOT_SHARE = 0.58;
-const TRIM_HEIGHT = 0.05;
 const EXTERIOR_HEIGHT = 2.6;
 const LOW_HEIGHT = 1.1;
+/** Where the green wainscot stops, from docs/VISUAL_TARGET.md. */
+const RAIL_HEIGHT = 1.6;
+const RAIL_THICKNESS = 0.05;
 /** What a wall between the camera and the room is cut down to. */
 const CUT_HEIGHT = 0.16;
 
@@ -45,9 +57,6 @@ function wallRuns(wall: WallDef, cutLow: boolean): WallRun[] {
   // project's facing convention here instead (0 is +Z) would lay every wall
   // across the room at ninety degrees to where the plan puts it.
   const angle = Math.atan2(-dz, dx);
-  // A wall between the camera and the room is cut down to a lip, as
-  // references 03 to 06 do. It still stops a raccoon, so the lip is what tells
-  // the player the edge is there rather than leaving an invisible wall.
   const height = cutLow ? CUT_HEIGHT : wall.kind === 'exterior' ? EXTERIOR_HEIGHT : LOW_HEIGHT;
 
   const openings = [...(wall.openings ?? [])].sort((a, b) => a.at - b.at);
@@ -81,9 +90,8 @@ interface Bounds {
 }
 
 /**
- * Trim a wall to the part inside the view. The west wall runs the full depth
- * of the flat, so without this it would carry on past the floor of the demo
- * area and hang in the air next to the bedrooms that are not drawn.
+ * Trim a wall to the part inside the view, so a wall belonging to a room that
+ * is not being drawn does not hang in the air beside the one that is.
  */
 function clipToBounds(wall: WallDef, bounds: Bounds): WallDef {
   const clampZ = (z: number): number => Math.min(Math.max(z, bounds.minZ), bounds.maxZ);
@@ -109,92 +117,140 @@ function clipToBounds(wall: WallDef, bounds: Bounds): WallDef {
 }
 
 /**
- * Whether a wall runs along the edge of the view nearest the camera. With the
- * camera fixed to the south-east those are the walls lying on the maximum X
- * or maximum Z boundary.
+ * Whether a wall stands between the camera and the rooms behind it. The
+ * camera is fixed to the south-east, so that is any wall running east to west
+ * other than the north face, and any wall on the eastern edge. Those are cut
+ * to a lip: the player still sees where the edge is and still collides with
+ * it, but nothing hides the room.
  */
-function isNearEdge(wall: WallDef, bounds: Bounds): boolean {
-  const onMaxZ = wall.from[1] >= bounds.maxZ - 0.01 && wall.to[1] >= bounds.maxZ - 0.01;
-  const onMaxX = wall.from[0] >= bounds.maxX - 0.01 && wall.to[0] >= bounds.maxX - 0.01;
-  return onMaxZ || onMaxX;
+function occludes(wall: WallDef, bounds: Bounds): boolean {
+  const eastWest = Math.abs(wall.to[1] - wall.from[1]) < 0.01;
+  if (eastWest) return wall.from[1] > bounds.minZ + 0.01;
+  return wall.from[0] >= bounds.maxX - 0.01 && wall.to[0] >= bounds.maxX - 0.01;
 }
 
-function WallRunMesh({ run }: { readonly run: WallRun }): React.JSX.Element {
-  // A cut wall is drawn as a plain pale lip, like a skirting at the edge of
-  // the floor. Giving it the green wainscot too would read as a stray kerb.
-  if (run.height <= CUT_HEIGHT + 0.001) {
-    return (
-      <mesh
-        position={[run.centre[0], run.height / 2, run.centre[1]]}
-        rotation={[0, run.angle, 0]}
-        receiveShadow
-      >
-        <boxGeometry args={[run.length, run.height, run.thickness]} />
-        <meshLambertMaterial color={PALETTE.trimWhite} />
-      </mesh>
-    );
+/** The floor of one room: its surface, then the joints painted on it. */
+function roomFloor(room: RoomDef): Part[] {
+  const w = room.x[1] - room.x[0];
+  const d = room.z[1] - room.z[0];
+  const cx = room.x[0] + w / 2;
+  const cz = room.z[0] + d / 2;
+  const board = room.floor === 'board';
+  const surface = board ? PALETTE.floorWood : PROPS.tilePale;
+  const joint = board ? FLOOR.boardJoint : FLOOR.tileJoint;
+  const parts: Part[] = [decal(surface, [cx, 0.002, cz], [w, d], { surface: 'floor' })];
+
+  // Boards run east to west, so their long joints are lines of constant z.
+  const pitch = board ? FLOOR.boardWidth : FLOOR.tile;
+  for (let z = room.z[0] + pitch; z < room.z[1] - 0.01; z += pitch) {
+    parts.push(decal(joint, [cx, 0.004, z], [w, FLOOR.jointWidth], { surface: 'floor' }));
+  }
+  // Boards are staggered: a short end joint every run, offset row by row.
+  // Tiles are square, so they get the same line in the other direction.
+  if (board) {
+    let row = 0;
+    for (let z = room.z[0]; z < room.z[1] - 0.01; z += pitch) {
+      const offset = (row % 2) * (FLOOR.boardRun / 2);
+      for (let x = room.x[0] + offset + 0.4; x < room.x[1] - 0.1; x += FLOOR.boardRun) {
+        parts.push(
+          decal(
+            joint,
+            [x, 0.004, z + pitch / 2],
+            [FLOOR.jointWidth, Math.min(pitch, room.z[1] - z)],
+            {
+              surface: 'floor',
+            },
+          ),
+        );
+      }
+      row += 1;
+    }
+  } else {
+    for (let x = room.x[0] + pitch; x < room.x[1] - 0.01; x += pitch) {
+      parts.push(decal(joint, [x, 0.004, cz], [FLOOR.jointWidth, d], { surface: 'floor' }));
+    }
+  }
+  return parts;
+}
+
+/** The slab the whole flat sits on: a thickness edge and a dark top line. */
+function slab(bounds: Bounds): Part[] {
+  const w = bounds.maxX - bounds.minX;
+  const d = bounds.maxZ - bounds.minZ;
+  const cx = bounds.minX + w / 2;
+  const cz = bounds.minZ + d / 2;
+  const line = 0.05;
+  return [
+    box(FLOOR.slabSide, [cx, -FLOOR.slab / 2, cz], [w + 0.1, FLOOR.slab, d + 0.1]),
+    // The dark line around the top edge is what reads as a cut-away box.
+    box(
+      FLOOR.slabEdge,
+      [cx, -line / 2 + 0.001, bounds.maxZ + 0.05 - line / 2],
+      [w + 0.1, line, line],
+    ),
+    box(
+      FLOOR.slabEdge,
+      [cx, -line / 2 + 0.001, bounds.minZ - 0.05 + line / 2],
+      [w + 0.1, line, line],
+    ),
+    box(
+      FLOOR.slabEdge,
+      [bounds.maxX + 0.05 - line / 2, -line / 2 + 0.001, cz],
+      [line, line, d + 0.1],
+    ),
+    box(
+      FLOOR.slabEdge,
+      [bounds.minX - 0.05 + line / 2, -line / 2 + 0.001, cz],
+      [line, line, d + 0.1],
+    ),
+  ];
+}
+
+/** One wall run, in its own space: length on X, height on Y. */
+function wallParts(run: WallRun): Part[] {
+  const { length: l, thickness: t, height: h } = run;
+  // A cut wall is a plain pale lip, like a skirting at the edge of the floor.
+  if (h <= CUT_HEIGHT + 0.001) {
+    return [
+      box(PALETTE.trimWhite, [0, h / 2, 0], [l, h, t]),
+      box(FLOOR.slabEdge, [0, h + 0.008, 0], [l, 0.016, t + 0.01]),
+    ];
   }
 
-  const isExterior = run.height > LOW_HEIGHT;
-  const wainscot = isExterior ? run.height * WAINSCOT_SHARE : run.height - TRIM_HEIGHT;
-  const upper = run.height - wainscot - TRIM_HEIGHT;
-
-  return (
-    <group position={[run.centre[0], 0, run.centre[1]]} rotation={[0, run.angle, 0]}>
-      <mesh position={[0, wainscot / 2, 0]} castShadow receiveShadow>
-        <boxGeometry args={[run.length, wainscot, run.thickness]} />
-        <meshLambertMaterial color={PALETTE.wallGreen} />
-      </mesh>
-      <mesh position={[0, wainscot + TRIM_HEIGHT / 2, 0]} receiveShadow>
-        <boxGeometry args={[run.length, TRIM_HEIGHT, run.thickness + 0.03]} />
-        <meshLambertMaterial color={PALETTE.trimWhite} />
-      </mesh>
-      {upper > 0.01 && (
-        <mesh position={[0, wainscot + TRIM_HEIGHT + upper / 2, 0]} castShadow receiveShadow>
-          <boxGeometry args={[run.length, upper, run.thickness]} />
-          <meshLambertMaterial color={PALETTE.wallUpper} />
-        </mesh>
-      )}
-    </group>
-  );
-}
-
-function Floor({ bounds }: { readonly bounds: Bounds }): React.JSX.Element {
-  const width = bounds.maxX - bounds.minX;
-  const depth = bounds.maxZ - bounds.minZ;
-  // Plank seams, drawn as thin darker strips rather than a texture so there is
-  // no image to download and the look holds at any zoom.
-  const planks = useMemo(() => {
-    const spacing = 0.9;
-    const lines: number[] = [];
-    for (let z = bounds.minZ + spacing; z < bounds.maxZ; z += spacing) lines.push(z);
-    return lines;
-  }, [bounds.minZ, bounds.maxZ]);
-
-  return (
-    <group>
-      <mesh position={[width / 2, 0, depth / 2]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-        <planeGeometry args={[width, depth]} />
-        <meshLambertMaterial color={PALETTE.floorWood} />
-      </mesh>
-      {planks.map((z) => (
-        <mesh key={z} position={[width / 2, 0.002, z]} rotation={[-Math.PI / 2, 0, 0]}>
-          <planeGeometry args={[width, 0.02]} />
-          <meshLambertMaterial color={PALETTE.floorPale} />
-        </mesh>
-      ))}
-    </group>
-  );
+  const full = h > LOW_HEIGHT + 0.001;
+  const rail = full ? RAIL_HEIGHT : h - WALL_TRIM.cornice - RAIL_THICKNESS;
+  const upper = h - rail - RAIL_THICKNESS - WALL_TRIM.cornice;
+  const parts: Part[] = [
+    box(PALETTE.wallGreen, [0, rail / 2, 0], [l, rail, t]),
+    box(PALETTE.trimWhite, [0, rail + RAIL_THICKNESS / 2, 0], [l, RAIL_THICKNESS, t + 0.03]),
+    // Skirting at the floor and a cornice band at the top.
+    box(PALETTE.trimWhite, [0, WALL_TRIM.skirting / 2, 0], [l, WALL_TRIM.skirting, t + 0.035]),
+    box(PALETTE.trimWhite, [0, h - WALL_TRIM.cornice / 2, 0], [l, WALL_TRIM.cornice, t + 0.045]),
+  ];
+  if (upper > 0.01) {
+    parts.push(box(PALETTE.wallUpper, [0, rail + RAIL_THICKNESS + upper / 2, 0], [l, upper, t]));
+  }
+  // Vertical panel grooves on the wainscot, as docs/VISUAL_TARGET.md asks:
+  // a darker inset every half metre, cut through both faces.
+  const grooveTop = rail - WALL_TRIM.skirting;
+  const count = Math.floor(l / WALL_TRIM.grooveSpacing);
+  for (let i = 1; i <= count; i += 1) {
+    const x = -l / 2 + (i * l) / (count + 1);
+    parts.push(
+      box(
+        WALL_TRIM.grooveColour,
+        [x, WALL_TRIM.skirting + grooveTop / 2, 0],
+        [WALL_TRIM.grooveWidth, grooveTop, t + WALL_TRIM.grooveDepth],
+      ),
+    );
+  }
+  return parts;
 }
 
 export interface ApartmentProps {
   readonly apartment: ApartmentDef;
-  /**
-   * Which rooms to build. The Stage 0 demo is the kitchen and living end, so
-   * the bedrooms and bathroom are left out: drawing them would put the far
-   * wall of an empty room between the camera and the room being played in.
-   */
-  readonly rooms?: readonly RoomId[];
+  /** Which rooms to build. Left out, the whole flat is drawn. */
+  readonly rooms?: readonly RoomId[] | undefined;
 }
 
 export function Apartment({ apartment, rooms }: ApartmentProps): React.JSX.Element {
@@ -213,34 +269,41 @@ export function Apartment({ apartment, rooms }: ApartmentProps): React.JSX.Eleme
     [visible],
   );
 
-  const runs = useMemo(
-    () =>
-      apartment.walls
-        // A wall belongs to the view if any part of it runs along or inside
-        // the bounds; a wall wholly in the bedrooms is skipped with them.
-        .filter((wall) => {
-          const lo = Math.min(wall.from[1], wall.to[1]);
-          const hi = Math.max(wall.from[1], wall.to[1]);
-          return lo <= bounds.maxZ + 0.01 && hi >= bounds.minZ - 0.01;
-        })
-        .map((wall) => clipToBounds(wall, bounds))
-        .flatMap((wall) => wallRuns(wall, isNearEdge(wall, bounds))),
-    [apartment.walls, bounds],
-  );
+  const structure = useMemo<PlacedPart[]>(() => {
+    const world = new Matrix4();
+    const flat: Part[] = [...slab(bounds), ...visible.flatMap(roomFloor)];
+    const placed = placeParts(flat, world);
+    const runs = apartment.walls
+      // A wall belongs to the view if any part of it runs inside the bounds.
+      .filter((wall) => {
+        const lo = Math.min(wall.from[1], wall.to[1]);
+        const hi = Math.max(wall.from[1], wall.to[1]);
+        const left = Math.min(wall.from[0], wall.to[0]);
+        const right = Math.max(wall.from[0], wall.to[0]);
+        return (
+          lo <= bounds.maxZ + 0.01 &&
+          hi >= bounds.minZ - 0.01 &&
+          left <= bounds.maxX + 0.01 &&
+          right >= bounds.minX - 0.01
+        );
+      })
+      .map((wall) => clipToBounds(wall, bounds))
+      .flatMap((wall) => wallRuns(wall, occludes(wall, bounds)));
+    for (const run of runs) {
+      placed.push(
+        ...placeParts(
+          wallParts(run),
+          new Matrix4().makeRotationY(run.angle).setPosition(run.centre[0], 0, run.centre[1]),
+        ),
+      );
+    }
+    return placed;
+  }, [apartment.walls, bounds, visible]);
 
-  const visibleIds = useMemo(() => new Set(visible.map((r) => r.id)), [visible]);
+  const objects = useMemo(() => {
+    const ids = new Set(visible.map((r) => r.id));
+    return apartment.objects.filter((object) => ids.has(object.room));
+  }, [apartment.objects, visible]);
 
-  return (
-    <group>
-      <Floor bounds={bounds} />
-      {runs.map((run) => (
-        <WallRunMesh key={run.key} run={run} />
-      ))}
-      {apartment.objects
-        .filter((object) => visibleIds.has(object.room))
-        .map((object) => (
-          <Prop key={object.id} object={object} />
-        ))}
-    </group>
-  );
+  return <Scenery objects={objects} structure={structure} />;
 }

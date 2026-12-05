@@ -1,0 +1,321 @@
+/**
+ * The client's one connection to a house.
+ *
+ * Everything that talks to Colyseus lives here, so the React side only ever
+ * sees plain data and a status. The client sends intents and nothing else;
+ * positions arrive from the server and are reconciled, never asserted.
+ */
+
+import { Client, type Room } from '@colyseus/sdk';
+import {
+  CLIENT_MESSAGE,
+  NET,
+  ROOM_CODE_LENGTH,
+  SERVER_MESSAGE,
+  isUsableRoomCode,
+  mintRoomCode,
+  simEventSchema,
+  type CharacterId,
+  type EmoteMark,
+  type SimEvent,
+} from '@roomate/shared';
+import { serverUrl } from './config.ts';
+
+const ROOM_NAME = 'house';
+
+export type ConnectionStatus = 'idle' | 'connecting' | 'connected' | 'reconnecting' | 'failed';
+
+export interface NetPlayer {
+  readonly sessionId: string;
+  readonly name: string;
+  readonly characterId: CharacterId;
+  readonly x: number;
+  readonly z: number;
+  readonly facing: number;
+  readonly speed: number;
+  readonly lastSeq: number;
+  readonly level: number;
+  readonly xp: number;
+  readonly isHost: boolean;
+  readonly connected: boolean;
+}
+
+export interface FridgeView {
+  readonly open: boolean;
+  readonly openedBy: string;
+}
+
+export interface HouseView {
+  readonly code: string;
+  readonly players: readonly NetPlayer[];
+  readonly fridge: FridgeView;
+}
+
+/** What went wrong, in words a player can act on. */
+export interface Failure {
+  readonly title: string;
+  readonly message: string;
+  readonly canRetry: boolean;
+}
+
+export interface ConnectionHandlers {
+  readonly onStatus: (status: ConnectionStatus, failure?: Failure) => void;
+  readonly onState: (view: HouseView, receivedAt: number) => void;
+  readonly onSimEvent: (event: SimEvent) => void;
+  readonly onPing: (roundTripMs: number) => void;
+}
+
+export interface JoinRequest {
+  /** A code joins that flat; null opens a new one. */
+  readonly code: string | null;
+  readonly name: string;
+  readonly characterId: CharacterId;
+}
+
+/** Colyseus hands back a decoded schema; this is the shape ours decodes to. */
+interface RawPlayer {
+  sessionId: string;
+  name: string;
+  characterId: string;
+  x: number;
+  z: number;
+  facing: number;
+  speed: number;
+  lastSeq: number;
+  level: number;
+  xp: number;
+  isHost: boolean;
+  connected: boolean;
+}
+
+interface RawState {
+  code: string;
+  players: { forEach: (cb: (player: RawPlayer, key: string) => void) => void };
+  fridge: { open: boolean; openedBy: string };
+}
+
+const CHARACTER_IDS: readonly string[] = ['boss', 'billpayer', 'freeloader', 'landlord'];
+
+function toCharacterId(value: string): CharacterId {
+  return (CHARACTER_IDS.includes(value) ? value : 'boss') as CharacterId;
+}
+
+/** A code minted in the browser, for a player opening a new flat. */
+export function mintCodeInBrowser(): string {
+  const random = (): number => {
+    const buffer = new Uint32Array(1);
+    crypto.getRandomValues(buffer);
+    return (buffer[0] ?? 0) / 2 ** 32;
+  };
+  return mintRoomCode(random);
+}
+
+function describe(error: unknown, joiningExisting: boolean): Failure {
+  const message = error instanceof Error ? error.message : '';
+  if (/not found|no rooms|locked/i.test(message) && joiningExisting) {
+    return {
+      title: 'No flat with that code',
+      message: 'Check the four letters, or start a new flat of your own.',
+      canRetry: false,
+    };
+  }
+  if (/full|maxClients/i.test(message)) {
+    return {
+      title: 'That flat is full',
+      message: `Four raccoons is the limit. Try again when someone leaves.`,
+      canRetry: true,
+    };
+  }
+  return {
+    title: 'Cannot reach the flat',
+    message: 'The game server did not answer. Check your connection and try again.',
+    canRetry: true,
+  };
+}
+
+export class HouseConnection {
+  readonly #client: Client;
+  readonly #handlers: ConnectionHandlers;
+  #room: Room | null = null;
+  #status: ConnectionStatus = 'idle';
+  #pingTimer: ReturnType<typeof setInterval> | null = null;
+  #closed = false;
+
+  constructor(handlers: ConnectionHandlers, endpoint: string = serverUrl()) {
+    this.#client = new Client(endpoint);
+    this.#handlers = handlers;
+  }
+
+  get status(): ConnectionStatus {
+    return this.#status;
+  }
+
+  get sessionId(): string {
+    return this.#room?.sessionId ?? '';
+  }
+
+  get code(): string {
+    const state = this.#room?.state as RawState | undefined;
+    return state?.code ?? '';
+  }
+
+  #setStatus(status: ConnectionStatus, failure?: Failure): void {
+    if (this.#status === status && failure === undefined) return;
+    this.#status = status;
+    this.#handlers.onStatus(status, failure);
+  }
+
+  async join(request: JoinRequest): Promise<void> {
+    this.#closed = false;
+    this.#setStatus('connecting');
+
+    const joiningExisting = request.code !== null;
+    const code =
+      request.code !== null && isUsableRoomCode(request.code) ? request.code : mintCodeInBrowser();
+
+    if (joiningExisting && code.length !== ROOM_CODE_LENGTH) {
+      this.#setStatus('failed', {
+        title: 'That is not a room code',
+        message: 'A room code is four letters, like BCDF.',
+        canRetry: false,
+      });
+      return;
+    }
+
+    const options = { code, name: request.name, characterId: request.characterId };
+
+    try {
+      const room = joiningExisting
+        ? await this.#client.join(ROOM_NAME, options)
+        : await this.#client.joinOrCreate(ROOM_NAME, options);
+      if (this.#closed) {
+        void room.leave(true);
+        return;
+      }
+      this.#attach(room);
+      this.#setStatus('connected');
+    } catch (error) {
+      this.#setStatus('failed', describe(error, joiningExisting));
+    }
+  }
+
+  #attach(room: Room): void {
+    this.#room = room;
+
+    room.onStateChange(() => {
+      const state = room.state as RawState | undefined;
+      if (!state) return;
+      const players: NetPlayer[] = [];
+      state.players.forEach((player) => {
+        players.push({
+          sessionId: player.sessionId,
+          name: player.name,
+          characterId: toCharacterId(player.characterId),
+          x: player.x,
+          z: player.z,
+          facing: player.facing,
+          speed: player.speed,
+          lastSeq: player.lastSeq,
+          level: player.level,
+          xp: player.xp,
+          isHost: player.isHost,
+          connected: player.connected,
+        });
+      });
+      this.#handlers.onState(
+        { code: state.code, players, fridge: { ...state.fridge } },
+        performance.now(),
+      );
+    });
+
+    room.onMessage(SERVER_MESSAGE.simEvents, (payload: unknown) => {
+      if (!Array.isArray(payload)) return;
+      for (const raw of payload) {
+        // An event from a newer server is dropped rather than breaking this build.
+        const parsed = simEventSchema.safeParse(raw);
+        if (parsed.success) this.#handlers.onSimEvent(parsed.data);
+      }
+    });
+
+    room.onMessage(SERVER_MESSAGE.pong, (payload: unknown) => {
+      if (typeof payload !== 'object' || payload === null) return;
+      const sent = (payload as { t?: unknown }).t;
+      if (typeof sent !== 'number') return;
+      this.#handlers.onPing(Math.max(0, performance.now() - sent));
+    });
+
+    room.onDrop(() => {
+      this.#setStatus('reconnecting');
+    });
+
+    room.onReconnect(() => {
+      this.#setStatus('connected');
+    });
+
+    room.onLeave((code) => {
+      this.#stopPinging();
+      if (this.#closed) return;
+      if (code === 4290) {
+        this.#setStatus('failed', {
+          title: 'Too much, too fast',
+          message: 'The flat stopped listening after a flood of messages. Rejoin to carry on.',
+          canRetry: true,
+        });
+        return;
+      }
+      this.#setStatus('failed', {
+        title: 'You left the flat',
+        message: 'The connection closed. Rejoin whenever you are ready.',
+        canRetry: true,
+      });
+    });
+
+    room.onError((_code, message) => {
+      this.#setStatus('failed', {
+        title: 'Something went wrong',
+        message: message ?? 'The flat reported an error. Try joining again.',
+        canRetry: true,
+      });
+    });
+
+    this.#startPinging();
+  }
+
+  #startPinging(): void {
+    this.#stopPinging();
+    const send = (): void => {
+      this.#room?.send(CLIENT_MESSAGE.ping, { t: performance.now() });
+    };
+    send();
+    this.#pingTimer = setInterval(send, 2000);
+  }
+
+  #stopPinging(): void {
+    if (this.#pingTimer !== null) clearInterval(this.#pingTimer);
+    this.#pingTimer = null;
+  }
+
+  /** One movement intent. Called at the send rate, never per frame. */
+  sendMove(intent: { seq: number; x: number; z: number; run: boolean }): void {
+    this.#room?.send(CLIENT_MESSAGE.move, intent);
+  }
+
+  sendInteract(objectId: string, verb: 'open' | 'close' | 'use'): void {
+    this.#room?.send(CLIENT_MESSAGE.interact, { objectId, verb });
+  }
+
+  sendEmote(mark: EmoteMark): void {
+    this.#room?.send(CLIENT_MESSAGE.emote, { mark });
+  }
+
+  async leave(): Promise<void> {
+    this.#closed = true;
+    this.#stopPinging();
+    const room = this.#room;
+    this.#room = null;
+    this.#setStatus('idle');
+    if (room) await room.leave(true);
+  }
+}
+
+export const SEND_INTERVAL_MS = 1000 / NET.sendHz;

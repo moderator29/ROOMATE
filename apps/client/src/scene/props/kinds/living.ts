@@ -1,0 +1,197 @@
+/**
+ * Living and dining props.
+ *
+ * Reference 04 gives the mid-century sideboard on splayed legs, the white
+ * table and chairs and the big leafed plants in terracotta; the in-game board
+ * gives the deep sofa with arms and cushions, the lit television and the warm
+ * pool a lamp throws on the floor.
+ */
+
+import { PALETTE, PROPS, type ObjectDef } from '@roomate/content';
+import { ball, box, cone, cylinder, decal, round, type Part, type Vec3 } from '../shapes.tsx';
+import { NODE } from './kitchen.ts';
+
+/** A tapered leg, the one shape every piece of furniture here stands on. */
+function leg(colour: string, at: Vec3, height: number, radius: number, tilt = 0): Part {
+  return cylinder(colour, [at[0], height / 2, at[2]], [radius * 0.78, radius, height], {
+    turn: [0, 0, tilt],
+  });
+}
+
+export function sofa(o: ObjectDef): Part[] {
+  const { width: w, depth: d, height: h } = o;
+  const seat = 0.36;
+  return [
+    round(PALETTE.fabric, [0, seat / 2 + 0.1, 0], [w, seat, d]),
+    round(PALETTE.fabric, [0, h / 2 + 0.08, -d / 2 + 0.13], [w, h, 0.26]),
+    ...[-w / 2 + 0.11, w / 2 - 0.11].map((x) =>
+      round(PALETTE.fabric, [x, seat / 2 + 0.22, 0.03], [0.22, seat + 0.24, d - 0.08]),
+    ),
+    // Seat and back cushions, a shade lighter so the shape reads at a distance.
+    ...[-w * 0.22, w * 0.22].map((x) =>
+      round(PROPS.cushion, [x, seat + 0.17, 0.06], [w * 0.36, 0.15, d - 0.36]),
+    ),
+    ...[-w * 0.22, w * 0.22].map((x) =>
+      round(PROPS.cushion, [x, seat + 0.32, -d / 2 + 0.24], [w * 0.34, 0.26, 0.12]),
+    ),
+    ...[-w / 2 + 0.16, w / 2 - 0.16].flatMap((x) => [
+      leg(PALETTE.woodWarm, [x, 0, -d / 2 + 0.16], 0.1, 0.026),
+      leg(PALETTE.woodWarm, [x, 0, d / 2 - 0.16], 0.1, 0.026),
+    ]),
+  ];
+}
+
+export function tvStand(o: ObjectDef): Part[] {
+  const { width: w, depth: d, height: h } = o;
+  const body = h - 0.16;
+  return [
+    round(PALETTE.woodWarm, [0, 0.16 + body / 2, 0], [w, body, d]),
+    box(PROPS.woodPale, [0, 0.16 + body / 2, d / 2 + 0.006], [w * 0.88, 0.02, 0.01]),
+    ...[
+      [-w / 2 + 0.1, -d / 2 + 0.08, 0.14],
+      [w / 2 - 0.1, -d / 2 + 0.08, -0.14],
+      [-w / 2 + 0.1, d / 2 - 0.08, 0.14],
+      [w / 2 - 0.1, d / 2 - 0.08, -0.14],
+    ].map(([x, z, tilt]) => leg(PALETTE.woodWarm, [x ?? 0, 0, z ?? 0], 0.18, 0.024, tilt ?? 0)),
+  ];
+}
+
+export const sideboard = tvStand;
+
+export function tv(o: ObjectDef): Part[] {
+  const { width: w, depth: d, height: h } = o;
+  return [
+    box(PROPS.screen, [0, h / 2, 0], [w, h, d]),
+    // The picture: its own named group, so it can blink and change colour.
+    box(PROPS.glowCool, [0, h / 2, d / 2 + 0.008], [w - 0.07, h - 0.07, 0.01], {
+      surface: 'glow',
+      node: NODE.screen,
+      pivot: [0, h / 2, d / 2],
+    }),
+    box(PROPS.charcoal, [0, -0.04, 0], [w * 0.28, 0.08, d + 0.14]),
+    // What the screen throws on the room in front of it.
+    decal(PROPS.glowCool, [0, -(o.elevation ?? 0) + 0.014, 0.9], [w * 1.6, 1.6], {
+      surface: 'soft',
+      opacity: 0.1,
+    }),
+  ];
+}
+
+export function coffeeTable(o: ObjectDef): Part[] {
+  const { width: w, depth: d, height: h } = o;
+  return [
+    round(PALETTE.woodWarm, [0, h - 0.03, 0], [w, 0.06, d]),
+    box(PROPS.woodPale, [0, h - 0.17, 0], [w * 0.8, 0.03, d * 0.7]),
+    ...[
+      [-w / 2 + 0.08, -d / 2 + 0.08],
+      [w / 2 - 0.08, -d / 2 + 0.08],
+      [-w / 2 + 0.08, d / 2 - 0.08],
+      [w / 2 - 0.08, d / 2 - 0.08],
+    ].map(([x, z]) => leg(PALETTE.woodWarm, [x ?? 0, 0, z ?? 0], h - 0.06, 0.022)),
+  ];
+}
+
+export function table(o: ObjectDef): Part[] {
+  const { width: w, depth: d, height: h } = o;
+  return [
+    round(PROPS.applianceWhite, [0, h - 0.03, 0], [w, 0.06, d]),
+    box(PROPS.applianceShade, [0, h - 0.09, 0], [w - 0.12, 0.06, d - 0.12]),
+    ...[
+      [-w / 2 + 0.1, -d / 2 + 0.1],
+      [w / 2 - 0.1, -d / 2 + 0.1],
+      [-w / 2 + 0.1, d / 2 - 0.1],
+      [w / 2 - 0.1, d / 2 - 0.1],
+    ].map(([x, z]) => leg(PROPS.applianceWhite, [x ?? 0, 0, z ?? 0], h - 0.06, 0.03)),
+  ];
+}
+
+export function chair(o: ObjectDef): Part[] {
+  const { width: w, depth: d, height: h } = o;
+  const seat = 0.42;
+  return [
+    round(PROPS.applianceWhite, [0, seat, 0], [w, 0.05, d]),
+    box(PROPS.applianceWhite, [0, seat + 0.26, -d / 2 + 0.04], [w * 0.92, 0.1, 0.04]),
+    box(PROPS.applianceWhite, [0, h - 0.05, -d / 2 + 0.04], [w * 0.92, 0.09, 0.04]),
+    ...[-w / 2 + 0.05, w / 2 - 0.05].map((x) =>
+      box(PROPS.applianceWhite, [x, seat + (h - seat) / 2, -d / 2 + 0.04], [0.035, h - seat, 0.04]),
+    ),
+    ...[
+      [-w / 2 + 0.05, -d / 2 + 0.05],
+      [w / 2 - 0.05, -d / 2 + 0.05],
+      [-w / 2 + 0.05, d / 2 - 0.05],
+      [w / 2 - 0.05, d / 2 - 0.05],
+    ].map(([x, z]) => leg(PROPS.applianceWhite, [x ?? 0, 0, z ?? 0], seat, 0.021)),
+  ];
+}
+
+export function stool(o: ObjectDef): Part[] {
+  const { width: w, height: h } = o;
+  return [
+    cylinder(PALETTE.woodWarm, [0, h - 0.025, 0], [w * 0.45, w * 0.45, 0.05]),
+    ...[
+      [-w * 0.3, -w * 0.3],
+      [w * 0.3, -w * 0.3],
+      [-w * 0.3, w * 0.3],
+      [w * 0.3, w * 0.3],
+    ].map(([x, z]) => leg(PROPS.rail, [x ?? 0, 0, z ?? 0], h - 0.05, 0.016)),
+  ];
+}
+
+export function rug(o: ObjectDef): Part[] {
+  const { width: w, depth: d } = o;
+  return [
+    decal(PROPS.rug, [0, 0.006, 0], [w, d]),
+    decal(PROPS.rugStripe, [0, 0.008, 0], [w * 0.82, d * 0.74]),
+    decal(PROPS.rug, [0, 0.01, 0], [w * 0.52, d * 0.44]),
+  ];
+}
+
+export function plant(o: ObjectDef): Part[] {
+  const { width: w, height: h } = o;
+  const potH = Math.min(0.3, h * 0.32);
+  const canopy = h - potH;
+  const leaves: Part[] = [
+    { tilt: 0.34, turn: 0, scale: 1 },
+    { tilt: -0.28, turn: 1.9, scale: 0.84 },
+    { tilt: 0.2, turn: 3.5, scale: 0.94 },
+    { tilt: -0.32, turn: 5, scale: 0.76 },
+    { tilt: 0.1, turn: 2.6, scale: 0.6 },
+  ].map((spec, i) =>
+    cone(
+      i % 2 === 0 ? PROPS.leaf : PROPS.leafDeep,
+      [0, potH + canopy * 0.46 * spec.scale, 0],
+      [w * 0.33 * spec.scale, canopy * spec.scale],
+      { turn: [spec.tilt, spec.turn, 0], surface: 'leaf' },
+    ),
+  );
+  return [
+    cylinder(PROPS.pot, [0, potH / 2, 0], [w * 0.42, w * 0.3, potH]),
+    cylinder(PROPS.potDark, [0, potH + 0.015, 0], [w * 0.46, w * 0.46, 0.05]),
+    box(PALETTE.woodWarm, [0, potH + canopy * 0.2, 0], [0.035, canopy * 0.4, 0.035]),
+    ...leaves,
+  ];
+}
+
+export function lamp(o: ObjectDef): Part[] {
+  const { width: w, height: h } = o;
+  const shade = Math.min(0.28, h * 0.4);
+  return [
+    cylinder(PALETTE.woodWarm, [0, 0.02, 0], [w * 0.38, w * 0.46, 0.04]),
+    cylinder(PALETTE.woodWarm, [0, h / 2, 0], [0.018, 0.018, h]),
+    cylinder(PROPS.lampShade, [0, h - shade / 2, 0], [w * 0.44, w * 0.56, shade], {
+      node: NODE.lamp,
+      pivot: [0, 0, 0],
+    }),
+    ball(PROPS.glowWarm, [0, h - shade - 0.02, 0], 0.045, {
+      surface: 'glow',
+      node: NODE.lamp,
+      pivot: [0, 0, 0],
+    }),
+    // The warm pool it paints on the floor. Painted, not a light: the budget
+    // is one hemisphere and one sun.
+    decal(PROPS.glowWarm, [0, -(o.elevation ?? 0) + 0.016, 0], [w * 5.5, w * 5.5], {
+      surface: 'soft',
+      opacity: 0.16,
+    }),
+  ];
+}

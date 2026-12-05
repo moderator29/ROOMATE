@@ -1,0 +1,60 @@
+.bubble {
+  position: relative;
+  display: inline-block;
+  max-width: 220px;
+  padding: var(--s-2) var(--s-3);
+  border: var(--outline-w) solid var(--c-ink);
+  border-radius: var(--radius-m);
+  background: var(--c-cream);
+  color: var(--c-ink);
+  font-size: var(--t-small);
+  font-weight: 700;
+  line-height: 1.3;
+  box-shadow: var(--shadow-card);
+  animation: popIn var(--dur-base) var(--ease);
+}
+
+.bubble::after {
+  content: '';
+  position: absolute;
+  bottom: -8px;
+  width: 13px;
+  height: 13px;
+  background: var(--c-cream);
+  border-right: var(--outline-w) solid var(--c-ink);
+  border-bottom: var(--outline-w) solid var(--c-ink);
+  transform: rotate(45deg);
+}
+
+.left::after {
+  left: 18px;
+}
+
+.right::after {
+  right: 18px;
+}
+
+.speaker {
+  display: block;
+  font-family: var(--font-display);
+  font-size: var(--t-small);
+  color: var(--c-gold-deep);
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+@keyframes popIn {
+  from {
+    transform: scale(0.8) translateY(6px);
+    opacity: 0;
+  }
+
+  70% {
+    transform: scale(1.05) translateY(-2px);
+  }
+
+  to {
+    transform: scale(1) translateY(0);
+    opacity: 1;
+  }
+}

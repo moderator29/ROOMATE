@@ -1,16 +1,20 @@
 /**
- * The flat as the player sees it: the room, the light rig and the camera.
+ * The flat as the player sees it: the whole cutaway box, the light rig, the
+ * camera and the small motions that keep it alive.
  *
- * The light rig is deliberately small, as the references are: one hemisphere
- * for the soft fill daylight and one sun for the gentle shadows. No image
- * based lighting, so there is nothing to download and nothing to decode.
+ * The founder's in-game board shows every room at once — kitchen, living,
+ * dining, bathroom, bedrooms, laundry nook and balcony — so that is what is
+ * built by default. Pass `rooms` to draw a subset.
  */
 
-import { Suspense } from 'react';
+import { Suspense, useMemo } from 'react';
 import { Canvas } from '@react-three/fiber';
-import { FLAT_3B, LIGHTING, PALETTE, CAMERA, type RoomId } from '@roomate/content';
+import { CAMERA, DEFAULT_HOUR, FLAT_3B, type ObjectDef, type RoomId } from '@roomate/content';
 import { Apartment } from './Apartment.tsx';
 import { CameraRig, cameraOffset } from './CameraRig.tsx';
+import { SunRig } from './lighting/SunRig.tsx';
+import { hoursFromQuery } from './lighting/timeOfDay.ts';
+import { SceneLife } from './lighting/SceneLife.tsx';
 
 interface HouseSceneProps {
   /** The point the camera follows; the player's raccoon once there is one. */
@@ -21,20 +25,27 @@ interface HouseSceneProps {
   readonly children?: React.ReactNode;
   /** Dev only: look straight down, to check the plan against the data. */
   readonly plan?: boolean;
+  /**
+   * The hour of the day, 0 to 24, which tints the light and moves the sun.
+   * Agent A3's clock owns the number; this is the seam it drives.
+   */
+  readonly hours?: number | undefined;
+  /** Which rooms to build. Left out, the whole flat is drawn. */
+  readonly rooms?: readonly RoomId[];
 }
-
-const SUN = LIGHTING.sun.position;
 
 /**
  * Where the camera looks before a raccoon exists to follow: the middle of the
- * living room. The demo area is a 12 by 5 metre strip, so framing all of it
- * at once reads as a corridor; the camera is meant to sit in a room, as it
- * does in reference 04, and follow the player from there.
+ * living room, as reference 04 frames it.
  */
 const DEFAULT_FOCUS: readonly [number, number, number] = [5.2, 0, 2.5];
 
-/** The Stage 0 demo: the hall you arrive in, the living room and the kitchen. */
-const DEMO_ROOMS: readonly RoomId[] = ['hall', 'living', 'kitchen'];
+/** The top of a mug, where the steam leaves it. */
+const topOf = (object: ObjectDef): readonly [number, number, number] => [
+  object.x,
+  (object.elevation ?? 0) + object.height,
+  object.z,
+];
 
 export function HouseScene({
   focus = DEFAULT_FOCUS,
@@ -42,10 +53,33 @@ export function HouseScene({
   children,
   plan = false,
   focusRef,
+  hours,
+  rooms,
 }: HouseSceneProps): React.JSX.Element {
+  const hour = hours ?? hoursFromQuery() ?? DEFAULT_HOUR;
+
   // The rig settles the real distance once it knows the viewport; this is
   // only where the camera starts, so the first frame is not from the origin.
   const start = cameraOffset(distance ?? CAMERA.distanceNear, CAMERA.pitchLandscape);
+
+  const { centre, steamAt, motesAt } = useMemo(() => {
+    const shown = rooms ? FLAT_3B.rooms.filter((r) => rooms.includes(r.id)) : FLAT_3B.rooms;
+    const mid: readonly [number, number] = [
+      (Math.min(...shown.map((r) => r.x[0])) + Math.max(...shown.map((r) => r.x[1]))) / 2,
+      (Math.min(...shown.map((r) => r.z[0])) + Math.max(...shown.map((r) => r.z[1]))) / 2,
+    ];
+    const ids = new Set(shown.map((r) => r.id));
+    const mug = FLAT_3B.objects.find((o) => o.kind === 'mug' && ids.has(o.room));
+    const window = FLAT_3B.objects.find((o) => o.kind === 'window' && ids.has(o.room));
+    return {
+      centre: mid,
+      steamAt: mug ? topOf(mug) : undefined,
+      // Dust hangs in the light in front of the window, not inside the glass.
+      motesAt: window
+        ? ([window.x, (window.elevation ?? 0) - 0.2, window.z + 0.9] as const)
+        : undefined,
+    };
+  }, [rooms]);
 
   return (
     <Canvas
@@ -59,27 +93,11 @@ export function HouseScene({
         position: [focus[0] + start.x, focus[1] + start.y, focus[2] + start.z],
       }}
     >
-      <color attach="background" args={[PALETTE.backdrop]} />
-      <hemisphereLight
-        args={[LIGHTING.hemisphere.sky, LIGHTING.hemisphere.ground, LIGHTING.hemisphere.intensity]}
-      />
-      <directionalLight
-        position={[SUN[0], SUN[1], SUN[2]]}
-        color={LIGHTING.sun.colour}
-        intensity={LIGHTING.sun.intensity}
-        castShadow
-        shadow-mapSize={[1024, 1024]}
-        shadow-camera-left={-12}
-        shadow-camera-right={12}
-        shadow-camera-top={12}
-        shadow-camera-bottom={-12}
-        shadow-camera-near={1}
-        shadow-camera-far={40}
-        shadow-bias={-0.0015}
-      />
+      <SunRig hours={hour} centre={centre} />
       <CameraRig target={focus} targetRef={focusRef} distance={distance} plan={plan} />
       <Suspense fallback={null}>
-        <Apartment apartment={FLAT_3B} rooms={DEMO_ROOMS} />
+        <Apartment apartment={FLAT_3B} rooms={rooms} />
+        <SceneLife steamAt={steamAt} motesAt={motesAt} />
         {children}
       </Suspense>
     </Canvas>

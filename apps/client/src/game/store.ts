@@ -1,0 +1,97 @@
+/**
+ * Everything the HUD draws, in one store.
+ *
+ * This is a view of the simulation, never a copy of its rules: nothing here
+ * decides anything. Something upstream — the local sim today, the Colyseus
+ * room tomorrow — works out the next state and pushes it in here. See
+ * `localGame.ts` for the seam.
+ */
+
+import { create } from 'zustand';
+import type { EmoteMark } from '@roomate/shared';
+import type { CharacterId, DayPhase, HudMeterKey, QuestDef } from '@roomate/content';
+import type { EventInstance, HouseholdState, Interactable, Needs, SimClock } from '@roomate/sim';
+
+/** A line somebody in the flat is saying right now. */
+export interface Bubble {
+  readonly id: number;
+  /** Empty means the local player. */
+  readonly actorId: string;
+  readonly text: string;
+  /** Real milliseconds, from the page clock, for the fade. */
+  readonly bornAt: number;
+}
+
+/** A timed interaction in flight. */
+export interface RunningAction {
+  readonly objectId: string;
+  readonly interactionId: string;
+  readonly label: string;
+  readonly verbLabel: string;
+  /** 0 to 1. */
+  readonly progress: number;
+}
+
+export interface Roommate {
+  readonly id: CharacterId;
+  readonly name: string;
+  readonly level: number;
+  readonly online: boolean;
+  readonly host: boolean;
+}
+
+export interface GameState {
+  readonly clock: SimClock;
+  readonly phase: DayPhase;
+  readonly needs: Needs;
+  readonly meters: Readonly<Record<HudMeterKey, number>>;
+  readonly household: HouseholdState;
+  /** The room the player is standing in, or null in a doorway. */
+  readonly roomName: string | null;
+  readonly nearby: readonly Interactable[];
+  readonly action: RunningAction | null;
+  readonly bubbles: readonly Bubble[];
+  readonly pendingEvent: EventInstance | null;
+  /** What the last choice did, shown under the event until dismissed. */
+  readonly eventOutcome: string | null;
+  readonly quest: QuestDef | null;
+  readonly questProgress: number;
+  readonly daysUntilRent: number;
+  readonly roommates: readonly Roommate[];
+  readonly emote: { readonly mark: EmoteMark; readonly at: number } | null;
+  /** Needs that just went critical, for the pulse. Cleared by the HUD. */
+  readonly criticalPulse: readonly string[];
+}
+
+export interface GameStore extends GameState {
+  readonly patch: (next: Partial<GameState>) => void;
+}
+
+const EMPTY_NEEDS: Needs = { hunger: 0, energy: 0, hygiene: 0, social: 0, sanity: 0 };
+
+export const INITIAL_GAME_STATE: GameState = {
+  clock: { day: 1, minuteOfDay: 0 },
+  phase: 'morning',
+  needs: EMPTY_NEEDS,
+  meters: { health: 0, hunger: 0, sanity: 0 },
+  household: { balance: 0, cleanliness: 0, rentPaidThroughDay: 0, choresDone: 0 },
+  roomName: null,
+  nearby: [],
+  action: null,
+  bubbles: [],
+  pendingEvent: null,
+  eventOutcome: null,
+  quest: null,
+  questProgress: 0,
+  daysUntilRent: 0,
+  roommates: [],
+  emote: null,
+  criticalPulse: [],
+};
+
+export const useGameStore = create<GameStore>((set) => ({
+  ...INITIAL_GAME_STATE,
+  patch: (next) => {
+    set(next);
+  },
+}));

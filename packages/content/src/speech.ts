@@ -1,0 +1,184 @@
+/**
+ * What the flat says out loud.
+ *
+ * Speech bubbles are the thing that makes four raccoons read as roommates
+ * rather than as moving props, so these lines are written, not generated.
+ * Twelve words or fewer, always. The queue that shows them lives in the
+ * client; the rules that choose one live in `packages/sim/src/speech`.
+ */
+
+import type { NeedKey } from './needs.js';
+
+/** Why a raccoon opened its mouth. */
+export type SpeechTrigger =
+  | 'need-low'
+  | 'need-critical'
+  | 'food-taken'
+  | 'chore-done'
+  | 'rent-due'
+  | 'rent-paid'
+  | 'flat-grimy'
+  | 'greeting'
+  | 'idle';
+
+export interface SpeechLineSet {
+  readonly trigger: SpeechTrigger;
+  /** Narrows a need-driven trigger to one meter. */
+  readonly need?: NeedKey;
+  /** At least three, so nobody hears the same line twice in a row. */
+  readonly lines: readonly [string, string, string, ...string[]];
+}
+
+export const SPEECH: readonly SpeechLineSet[] = [
+  {
+    trigger: 'need-low',
+    need: 'hunger',
+    lines: [
+      'Is anyone else starving, or is it just me?',
+      'I would eat the label off a tin.',
+      'My stomach has opinions and it is sharing them.',
+    ],
+  },
+  {
+    trigger: 'need-low',
+    need: 'energy',
+    lines: [
+      'I need a nap the size of a weekend.',
+      'My legs have clocked off without me.',
+      'One more yawn and I am going down.',
+    ],
+  },
+  {
+    trigger: 'need-low',
+    need: 'hygiene',
+    lines: [
+      'I should shower. I will. Later. Probably.',
+      'Do not stand downwind of me today.',
+      'This hoodie and I have been through things.',
+    ],
+  },
+  {
+    trigger: 'need-low',
+    need: 'social',
+    lines: [
+      'Does anyone live here, or just me?',
+      'I said good morning to the kettle again.',
+      'Talk to me. About anything. Please.',
+    ],
+  },
+  {
+    trigger: 'need-low',
+    need: 'sanity',
+    lines: [
+      'This flat is doing something to my head.',
+      'I can hear the fridge thinking.',
+      'I need five minutes where nothing beeps.',
+    ],
+  },
+  {
+    trigger: 'need-critical',
+    need: 'hunger',
+    lines: [
+      'I am eating something. I am not asking whose.',
+      'Feed me or fight me.',
+      'Dry pasta is still pasta. Technically.',
+    ],
+  },
+  {
+    trigger: 'need-critical',
+    need: 'energy',
+    lines: [
+      'I am sleeping right here. On this floor.',
+      'Wake me when the rent is sorted.',
+      'Standing up is a skill I have lost.',
+    ],
+  },
+  {
+    trigger: 'need-critical',
+    need: 'hygiene',
+    lines: [
+      'Even the plant has moved away from me.',
+      'I am a health notice in a hoodie.',
+      'Nobody look at me until I have showered.',
+    ],
+  },
+  {
+    trigger: 'need-critical',
+    need: 'social',
+    lines: [
+      'I have named all four mugs.',
+      'The sofa and I had a real conversation.',
+      'Somebody say my name. Out loud. Once.',
+    ],
+  },
+  {
+    trigger: 'need-critical',
+    need: 'sanity',
+    lines: [
+      'The wallpaper is making excellent points today.',
+      'I am fine. The flat is not.',
+      'If the bin speaks again I am leaving.',
+    ],
+  },
+  {
+    trigger: 'food-taken',
+    lines: [
+      "Hey! That's my food!",
+      'That had my name on it. In pen.',
+      'I counted those. I count everything.',
+    ],
+  },
+  {
+    trigger: 'chore-done',
+    lines: [
+      'Done. Somebody write this down.',
+      'That is my chore for the week. The month.',
+      'Clean flat, clear head, empty soul.',
+    ],
+  },
+  {
+    trigger: 'rent-due',
+    lines: [
+      'Rent. Already. Again.',
+      'Everyone check your pockets, properly this time.',
+      'The jar is looking a bit thin.',
+    ],
+  },
+  {
+    trigger: 'rent-paid',
+    lines: [
+      'Rent is paid. We live another week.',
+      'Landlord fed. Flat safe.',
+      'That is the scariest bill gone.',
+    ],
+  },
+  {
+    trigger: 'flat-grimy',
+    lines: [
+      'This is no longer a flat. It is a situation.',
+      'Something in here has started a civilisation.',
+      'I am not touching that. Nobody touch that.',
+    ],
+  },
+  {
+    trigger: 'greeting',
+    lines: ['Morning. Do not talk to me yet.', 'You are up early. Suspicious.', 'Alright, roomie.'],
+  },
+  {
+    trigger: 'idle',
+    lines: [
+      'Good vibes only. Mostly.',
+      'One day I will own a sofa like this.',
+      'I like it here. I would not say that twice.',
+    ],
+  },
+];
+
+export const SPEECH_TIMING = {
+  /** Real seconds a bubble stays up before it fades. */
+  holdSeconds: 3.4,
+  /** The queue never shows more than this at once, phone included. */
+  maxVisible: 2,
+  /** Sim minutes before the same raccoon is allowed another unprompted line. */
+  idleCooldownMinutes: 45,
+} as const;

@@ -1,0 +1,154 @@
+import { describe, expect, it } from 'vitest';
+import { FLAT_3B, INTERACT, INTERACTIONS, REFUSAL, type ObjectDef } from '@roomate/content';
+import { createClock } from '../clock/clock.js';
+import { createNeeds } from '../needs/needs.js';
+import { createHousehold } from '../economy/household.js';
+import { findInteraction, interactionsForKind, primaryInteraction } from './catalogue.js';
+import {
+  interactSpot,
+  interactablesInRange,
+  resolveInteraction,
+  roomAt,
+  tagAnchor,
+  type ActorState,
+  type InteractWorld,
+} from './interact.js';
+
+function object(id: string): ObjectDef {
+  const found = FLAT_3B.objects.find((o) => o.id === id);
+  if (!found) throw new Error(`flat-3b has no ${id}; the interaction tests need one`);
+  return found;
+}
+
+const FRIDGE = object('fridge');
+
+function world(actor: Partial<ActorState> = {}): InteractWorld {
+  const spot = interactSpot(FRIDGE);
+  return {
+    apartment: FLAT_3B,
+    clock: createClock(),
+    household: createHousehold(),
+    actors: [{ id: 'p1', x: spot.x, z: spot.z, needs: createNeeds(), busy: false, ...actor }],
+  };
+}
+
+describe('interaction catalogue', () => {
+  it('finds every verb a fridge offers', () => {
+    const verbs = interactionsForKind('fridge').map((def) => def.verb);
+    expect(verbs).toContain('raid');
+    expect(verbs).toContain('open');
+  });
+
+  it('offers a primary verb for a kind with any interaction', () => {
+    expect(primaryInteraction('sofa')?.verb).toBe('sit');
+    expect(primaryInteraction('window')).toBeUndefined();
+  });
+
+  it('has a unique id and a short label for every interaction', () => {
+    const ids = new Set<string>();
+    for (const def of INTERACTIONS) {
+      expect(ids.has(def.id)).toBe(false);
+      ids.add(def.id);
+      expect(def.label.split(' ').length).toBeLessThanOrEqual(12);
+      expect(def.durationMinutes).toBeGreaterThan(0);
+    }
+  });
+});
+
+describe('resolveInteraction', () => {
+  it('allows a verb in range and hands back its effects', () => {
+    const result = resolveInteraction(world(), 'p1', 'fridge', 'raid');
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.effects.interactionId).toBe('fridge-raid');
+    expect(result.effects.needDeltas.hunger).toBeGreaterThan(0);
+  });
+
+  it('refuses out of range, with a line the player can read', () => {
+    const spot = interactSpot(FRIDGE);
+    const result = resolveInteraction(
+      world({ x: spot.x + INTERACT.reachMetres + 0.5 }),
+      'p1',
+      'fridge',
+      'raid',
+    );
+    expect(result).toEqual({ ok: false, reason: REFUSAL.outOfRange });
+  });
+
+  it('refuses an object that is not there, and a verb it does not have', () => {
+    expect(resolveInteraction(world(), 'p1', 'hot-tub', 'raid')).toEqual({
+      ok: false,
+      reason: REFUSAL.unknownObject,
+    });
+    expect(resolveInteraction(world(), 'p1', 'fridge', 'sleep')).toEqual({
+      ok: false,
+      reason: REFUSAL.noSuchVerb,
+    });
+  });
+
+  it('refuses while another action is running', () => {
+    expect(resolveInteraction(world({ busy: true }), 'p1', 'fridge', 'raid')).toEqual({
+      ok: false,
+      reason: REFUSAL.busy,
+    });
+  });
+
+  it('refuses a gated verb and says why in the gate own words', () => {
+    const cooker = object('cooker');
+    const spot = interactSpot(cooker);
+    const full = world({ x: spot.x, z: spot.z, needs: createNeeds({ hunger: 99 }) });
+    const result = resolveInteraction(full, 'p1', 'cooker', 'cook');
+    expect(result.ok).toBe(false);
+    const gate = findInteraction('cooker', 'cook')?.requires?.[0];
+    if (!result.ok) expect(result.reason).toBe(gate?.refusal);
+  });
+
+  it('refuses a verb the jar cannot pay for', () => {
+    const cooker = object('cooker');
+    const spot = interactSpot(cooker);
+    const broke: InteractWorld = {
+      ...world({ x: spot.x, z: spot.z }),
+      household: { ...createHousehold(), balance: 0 },
+    };
+    expect(resolveInteraction(broke, 'p1', 'cooker', 'cook')).toEqual({
+      ok: false,
+      reason: REFUSAL.broke,
+    });
+  });
+
+  it('is pure: resolving twice changes nothing and gives the same answer', () => {
+    const w = world();
+    const first = resolveInteraction(w, 'p1', 'fridge', 'raid');
+    const second = resolveInteraction(w, 'p1', 'fridge', 'raid');
+    expect(first).toEqual(second);
+    expect(w.household).toEqual(createHousehold());
+  });
+});
+
+describe('what is in reach', () => {
+  it('lists the fridge when standing at it and nothing when across the flat', () => {
+    const spot = interactSpot(FRIDGE);
+    const near = interactablesInRange(world({ x: spot.x, z: spot.z }), 'p1');
+    expect(near[0]?.objectId).toBe('fridge');
+    expect(interactablesInRange(world({ x: 0.5, z: 8.5 }), 'p1')).toEqual([]);
+  });
+
+  it('sorts by distance, nearest first', () => {
+    const found = interactablesInRange(world({ x: 9.6, z: 1.3 }), 'p1', 4);
+    const distances = found.map((f) => f.distance);
+    expect([...distances].sort((a, b) => a - b)).toEqual(distances);
+  });
+
+  it('knows which room a point is in', () => {
+    expect(roomAt(FLAT_3B, 5, 2)?.id).toBe('living');
+    expect(roomAt(FLAT_3B, 10, 2)?.id).toBe('kitchen');
+    expect(roomAt(FLAT_3B, 100, 100)).toBeUndefined();
+  });
+
+  it('hangs an action tag above the object', () => {
+    const [x, y, z] = tagAnchor(FRIDGE);
+    expect(x).toBe(FRIDGE.x);
+    expect(z).toBe(FRIDGE.z);
+    expect(y).toBeGreaterThan(FRIDGE.height);
+  });
+});

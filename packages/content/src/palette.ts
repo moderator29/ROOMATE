@@ -51,6 +51,38 @@ export const PROPS = {
   /** Daylight through the window. */
   sky: '#cfe4ef',
   lampShade: '#f2e2b8',
+  /** Warm light the lamps, the TV and the open fridge paint on the room. */
+  glowWarm: '#ffd79a',
+  glowCool: '#bfe2f2',
+  /** The dark screen of the television, before it is lit. */
+  screen: '#23262a',
+  /** Bedding and towels, from the blue check bed in reference 25. */
+  linen: '#eae4d4',
+  linenBlue: '#7f97c4',
+  linenDeep: '#5d6fa0',
+  /** Bathroom porcelain and the tiled splashback. */
+  porcelain: '#f3f1ea',
+  tilePale: '#dfe3dc',
+  water: '#9ec9d8',
+  /** Cork pinboard and the card pinned to it. */
+  cork: '#c69a63',
+  paper: '#f0e8d5',
+  /** Bunting, four flags so a run never repeats a colour side by side. */
+  buntingA: '#e0533f',
+  buntingB: '#f0a92b',
+  buntingC: '#4f9a4a',
+  buntingD: '#4f7fc4',
+  /** Book spines. */
+  bookA: '#b4543f',
+  bookB: '#3f6ea8',
+  bookC: '#d8b05a',
+  /** Curtains either side of a window, from references 04 and 25. */
+  curtain: '#e5e0cc',
+  curtainBand: '#8fb57f',
+  /** Balcony railing and the drying rack. */
+  rail: '#6f7a6b',
+  /** The gold of the wall sign, from the brand board. */
+  gold: '#f5b427',
 } as const;
 
 /** Light rig, from docs/VISUAL_TARGET.md. One directional and one hemisphere. */
@@ -66,14 +98,38 @@ export const LIGHTING = {
 } as const;
 
 /**
- * How high wall-hung objects sit, in metres to the centre of the object.
- * The apartment data gives each object its own size, not its mounting height,
- * so these two live here with the rest of the tuning numbers.
+ * How a floor is laid, in metres. Boards run east to west in the living
+ * areas; the wet rooms are tiled on a square grid, as references 03 and 05
+ * and the in-game board show. The joint is a painted line, never a texture.
  */
-export const WALL_MOUNT = {
-  /** Sill at about 0.95 m, as in references 04 and 05. */
-  windowSill: 0.95,
-  pictureCentre: 1.6,
+export const FLOOR = {
+  /** Thickness of the floor slab, seen as an edge under the cut-away walls. */
+  slab: 0.18,
+  boardWidth: 0.34,
+  /** How long a board runs before the next staggered end joint. */
+  boardRun: 1.9,
+  tile: 0.5,
+  jointWidth: 0.018,
+  /** Joint colours, barely darker than the floor so it reads as one surface. */
+  boardJoint: '#b2865f',
+  tileJoint: '#c6c4b2',
+  /** The side of the slab and the dark line along its top edge. */
+  slabSide: '#9a7450',
+  slabEdge: '#6c5138',
+} as const;
+
+/**
+ * Wall mouldings. A skirting at the floor and a cornice band at the top are
+ * the cheapest thing that turns a box into a room, as refs 20 to 25 show.
+ */
+export const WALL_TRIM = {
+  skirting: 0.1,
+  cornice: 0.09,
+  /** Vertical panel groove on the wainscot, from docs/VISUAL_TARGET.md. */
+  grooveSpacing: 0.5,
+  grooveWidth: 0.02,
+  grooveDepth: 0.012,
+  grooveColour: '#6b8c5b',
 } as const;
 
 /** Camera, from BUILD_SPEC "Apartment world spec". */
@@ -136,4 +192,105 @@ export const MOVEMENT = {
   runClipSpeed: 3.2,
   /** Bounds on that scaling, so a crawl or a sprint still reads. */
   clipRateRange: [0.6, 1.8] as const,
+} as const;
+
+/**
+ * The day, as the light sees it. Agent A3 owns the clock; this is what the
+ * light does with the hour it reports. Values are read off the warm interior
+ * of the in-game board and the soft daylight of references 04 and 25: the
+ * inside always stays warmer than the sky behind the balcony.
+ *
+ * `bearing` is a compass angle for the sun, 0 towards +Z, turning the same
+ * way as a raccoon's facing; `elevation` is degrees above the horizon.
+ */
+export interface SkyKey {
+  readonly hour: number;
+  readonly sun: string;
+  readonly sunIntensity: number;
+  readonly bearing: number;
+  readonly elevation: number;
+  readonly skyColour: string;
+  readonly groundColour: string;
+  readonly hemisphere: number;
+  readonly backdrop: string;
+}
+
+export const TIME_OF_DAY: readonly SkyKey[] = [
+  {
+    hour: 0,
+    sun: '#8fa6d8',
+    sunIntensity: 0.3,
+    bearing: 20,
+    elevation: 60,
+    skyColour: '#6f7c9a',
+    groundColour: '#434a4f',
+    hemisphere: 0.55,
+    backdrop: '#2f3a52',
+  },
+  {
+    hour: 7,
+    sun: '#ffd1a0',
+    sunIntensity: 1.1,
+    bearing: 95,
+    elevation: 22,
+    skyColour: '#f0e2d6',
+    groundColour: '#8d8c76',
+    hemisphere: 0.95,
+    backdrop: '#a8bcc4',
+  },
+  {
+    hour: 12,
+    sun: '#fff6e2',
+    sunIntensity: 1.6,
+    bearing: 45,
+    elevation: 48,
+    skyColour: '#eef1e4',
+    groundColour: '#8d8c76',
+    hemisphere: 1.1,
+    backdrop: '#b9cfd6',
+  },
+  {
+    hour: 18,
+    sun: '#ffbe76',
+    sunIntensity: 1.25,
+    bearing: 2,
+    elevation: 18,
+    skyColour: '#f3dfc8',
+    groundColour: '#7e7560',
+    hemisphere: 0.9,
+    backdrop: '#d2a98a',
+  },
+  {
+    hour: 21,
+    sun: '#9fb0e0',
+    sunIntensity: 0.45,
+    bearing: 10,
+    elevation: 45,
+    skyColour: '#7d88a6',
+    groundColour: '#4b5157',
+    hemisphere: 0.6,
+    backdrop: '#44506b',
+  },
+] as const;
+
+/** The hour the flat is lit at before a clock says otherwise: late morning. */
+export const DEFAULT_HOUR = 10.5;
+
+/** Idle motion, the small life in a still room. Seconds and metres. */
+export const IDLE = {
+  /** How far a leaf tip or a curtain hem drifts, in metres. */
+  swayAmplitude: 0.035,
+  swaySpeed: 0.55,
+  /** The television's quiet flicker. */
+  flickerSpeed: 2.3,
+  flickerDepth: 0.16,
+  /** Steam off a hot mug. */
+  steamRise: 0.34,
+  steamSeconds: 3.4,
+  /** Dust in the window light. */
+  motes: 40,
+  moteDrift: 0.22,
+  /** The whole scene breathes: a very slow swell on the fill light. */
+  breathSeconds: 11,
+  breathDepth: 0.035,
 } as const;

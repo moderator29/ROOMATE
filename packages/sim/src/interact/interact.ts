@@ -1,0 +1,202 @@
+/**
+ * Can this raccoon do this, to this, right now?
+ *
+ * The resolver is the only place that answers. The client asks it to decide
+ * what to offer and to predict the result; the server asks it to decide what
+ * actually happened. It reads state and returns effects — it never mutates.
+ */
+
+import {
+  INTERACT,
+  REFUSAL,
+  type ApartmentDef,
+  type InteractionDef,
+  type InteractionTargetKind,
+  type InteractionVerb,
+  type NeedKey,
+  type ObjectDef,
+} from '@roomate/content';
+import type { Needs } from '../needs/needs.js';
+import type { SimClock } from '../clock/clock.js';
+import { findInteraction, interactionsForKind } from './catalogue.js';
+
+export interface ActorState {
+  readonly id: string;
+  readonly x: number;
+  readonly z: number;
+  readonly needs: Needs;
+  /** True while a timed interaction is running. */
+  readonly busy: boolean;
+}
+
+export interface HouseholdState {
+  readonly balance: number;
+  /** 0 to 100, higher is cleaner. */
+  readonly cleanliness: number;
+  /** The last day rent was settled for. 0 means never. */
+  readonly rentPaidThroughDay: number;
+  /** Chores finished since move-in. Quests count these. */
+  readonly choresDone: number;
+}
+
+export interface InteractWorld {
+  readonly apartment: ApartmentDef;
+  readonly actors: readonly ActorState[];
+  readonly household: HouseholdState;
+  readonly clock: SimClock;
+}
+
+export interface InteractionEffects {
+  readonly interactionId: string;
+  readonly actorId: string;
+  readonly objectId: string;
+  readonly verb: InteractionVerb;
+  readonly durationMinutes: number;
+  readonly needDeltas: Partial<Record<NeedKey, number>>;
+  readonly moneyDelta: number;
+  readonly cleanlinessDelta: number;
+  readonly anim: InteractionDef['anim'];
+  readonly isChore: boolean;
+}
+
+export type InteractResult =
+  | { readonly ok: true; readonly effects: InteractionEffects }
+  | { readonly ok: false; readonly reason: string };
+
+/** Where the raccoon has to stand: the authored spot, or the object itself. */
+export function interactSpot(object: ObjectDef): { readonly x: number; readonly z: number } {
+  return object.interactAt ?? { x: object.x, z: object.z };
+}
+
+export function distanceToObject(actor: ActorState, object: ObjectDef): number {
+  const spot = interactSpot(object);
+  return Math.hypot(actor.x - spot.x, actor.z - spot.z);
+}
+
+function findObject(apartment: ApartmentDef, objectId: string): ObjectDef | undefined {
+  return apartment.objects.find((o) => o.id === objectId);
+}
+
+function findActor(world: InteractWorld, actorId: string): ActorState | undefined {
+  return world.actors.find((a) => a.id === actorId);
+}
+
+/** The first gate a raccoon fails, with the line the player should read. */
+function failedGate(def: InteractionDef, needs: Needs): string | undefined {
+  for (const gate of def.requires ?? []) {
+    const value = needs[gate.need];
+    if (gate.min !== undefined && value < gate.min) return gate.refusal;
+    if (gate.max !== undefined && value > gate.max) return gate.refusal;
+  }
+  return undefined;
+}
+
+export function resolveInteraction(
+  world: InteractWorld,
+  actorId: string,
+  objectId: string,
+  verb: InteractionVerb,
+): InteractResult {
+  const actor = findActor(world, actorId);
+  if (!actor) return { ok: false, reason: REFUSAL.unknownObject };
+
+  const object = findObject(world.apartment, objectId);
+  if (!object) return { ok: false, reason: REFUSAL.unknownObject };
+
+  const def = findInteraction(object.kind, verb);
+  if (!def) return { ok: false, reason: REFUSAL.noSuchVerb };
+
+  if (actor.busy) return { ok: false, reason: REFUSAL.busy };
+
+  if (distanceToObject(actor, object) > INTERACT.reachMetres) {
+    return { ok: false, reason: REFUSAL.outOfRange };
+  }
+
+  const gate = failedGate(def, actor.needs);
+  if (gate !== undefined) return { ok: false, reason: gate };
+
+  if (def.moneyDelta < 0 && world.household.balance + def.moneyDelta < 0) {
+    return { ok: false, reason: REFUSAL.broke };
+  }
+
+  return {
+    ok: true,
+    effects: {
+      interactionId: def.id,
+      actorId,
+      objectId,
+      verb,
+      durationMinutes: def.durationMinutes,
+      needDeltas: def.needDeltas,
+      moneyDelta: def.moneyDelta,
+      cleanlinessDelta: def.cleanlinessDelta,
+      anim: def.anim,
+      isChore: def.chore === true,
+    },
+  };
+}
+
+export interface Interactable {
+  readonly objectId: string;
+  readonly kind: InteractionTargetKind;
+  /** The room name, for the prompt. */
+  readonly room: ObjectDef['room'];
+  readonly distance: number;
+  /** Every verb the object offers, whether or not it would be allowed now. */
+  readonly interactions: readonly InteractionDef[];
+}
+
+/**
+ * Everything in reach, nearest first. The HUD shows the first one's primary
+ * verb on the action button and the rest in the sheet.
+ *
+ * `reach` is a little wider than the strict one so a prompt that is already
+ * up does not flicker when the player drifts on the boundary; the resolver
+ * still refuses anything genuinely out of range.
+ */
+export function interactablesInRange(
+  world: InteractWorld,
+  actorId: string,
+  reach: number = INTERACT.reachMetres,
+): readonly Interactable[] {
+  const actor = findActor(world, actorId);
+  if (!actor) return [];
+
+  const found: Interactable[] = [];
+  for (const object of world.apartment.objects) {
+    const interactions = interactionsForKind(object.kind);
+    if (interactions.length === 0) continue;
+    const distance = distanceToObject(actor, object);
+    if (distance > reach) continue;
+    found.push({
+      objectId: object.id,
+      kind: object.kind,
+      room: object.room,
+      distance,
+      interactions,
+    });
+  }
+  return found.sort((a, b) => a.distance - b.distance);
+}
+
+/** The room a point is in, or undefined when it is in a doorway or a wall. */
+export function roomAt(
+  apartment: ApartmentDef,
+  x: number,
+  z: number,
+): ApartmentDef['rooms'][number] | undefined {
+  return apartment.rooms.find(
+    (room) => x >= room.x[0] && x < room.x[1] && z >= room.z[0] && z < room.z[1],
+  );
+}
+
+/**
+ * Where a floating action tag hangs, in world metres.
+ *
+ * The apartment data has no anchor of its own yet, so it is derived from the
+ * footprint: centre of the object, a little above its top. When the apartment
+ * grows a `tagAt` field this is the one function that has to read it.
+ */
+export function tagAnchor(object: ObjectDef): readonly [number, number, number] {
+  return [object.x, object.height + 0.28, object.z];
+}

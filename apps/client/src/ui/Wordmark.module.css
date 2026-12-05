@@ -1,0 +1,23 @@
+.wordmark {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+/* A slow breath, so the logo is never a dead sticker. */
+.breathing {
+  animation: breathe 6s ease-in-out infinite;
+  transform-origin: 50% 40%;
+}
+
+@keyframes breathe {
+  0%,
+  100% {
+    transform: scale(1) rotate(0deg);
+  }
+
+  50% {
+    transform: scale(1.018) rotate(-0.35deg);
+  }
+}

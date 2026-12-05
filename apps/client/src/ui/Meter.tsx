@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { cx } from './cx.ts';
-import type { StyleWithVars } from './style.ts';
+import { vars } from './style.ts';
 import styles from './Meter.module.css';
 
 export type MeterTone = 'gold' | 'jade' | 'coral' | 'violet';
@@ -59,9 +59,7 @@ export function Meter({
       >
         <div
           className={styles.fill}
-          style={
-            { width: `${percent}%`, '--meter-colour': TONE_COLOUR[tone] } satisfies StyleWithVars
-          }
+          style={vars({ '--meter-colour': TONE_COLOUR[tone] }, { width: `${percent}%` })}
         />
       </div>
     </div>

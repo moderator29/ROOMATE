@@ -21,12 +21,17 @@ export const ROUTES = [
   'friends',
   'shop',
   'stats',
+  'inventory',
+  'map',
+  'events',
+  'profile',
   'play',
 ] as const;
 
 export type Route = (typeof ROUTES)[number];
 
-function isRoute(value: string): value is Route {
+/** Narrow a tab id or a hash fragment to a route the shell knows. */
+export function isRoute(value: string): value is Route {
   return (ROUTES as readonly string[]).includes(value);
 }
 

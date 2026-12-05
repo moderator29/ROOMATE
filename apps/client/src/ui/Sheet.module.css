@@ -1,0 +1,127 @@
+.scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: var(--c-overlay);
+  animation: fade var(--dur-base) var(--ease);
+}
+
+.panel {
+  position: fixed;
+  z-index: 41;
+  display: flex;
+  flex-direction: column;
+  background: var(--c-night);
+  border: var(--outline-w) solid var(--c-night-edge);
+  box-shadow: var(--shadow-lift);
+  outline: none;
+}
+
+/* Phone: a bottom sheet that springs up. */
+.panel {
+  left: var(--safe-left);
+  right: var(--safe-right);
+  bottom: 0;
+  max-height: 78vh;
+  border-radius: var(--radius-l) var(--radius-l) 0 0;
+  padding-bottom: var(--safe-bottom);
+  animation: riseIn var(--dur-base) var(--ease);
+}
+
+/* iPad and desktop: a side panel, because the room is there to use. */
+@media (min-width: 768px) {
+  .panel {
+    left: auto;
+    top: 0;
+    bottom: 0;
+    width: min(420px, 42vw);
+    max-height: none;
+    border-radius: var(--radius-l) 0 0 var(--radius-l);
+    padding-top: var(--safe-top);
+    animation: slideIn var(--dur-base) var(--ease);
+  }
+}
+
+.grabber {
+  width: 44px;
+  height: 5px;
+  margin: var(--s-2) auto 0;
+  border-radius: var(--radius-pill);
+  background: var(--c-night-edge);
+}
+
+@media (min-width: 768px) {
+  .grabber {
+    display: none;
+  }
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  padding: var(--s-3) var(--s-4);
+}
+
+.title {
+  font-family: var(--font-display);
+  font-size: var(--t-heading);
+  font-weight: 700;
+}
+
+.close {
+  display: grid;
+  place-items: center;
+  width: var(--touch-min);
+  height: var(--touch-min);
+  border-radius: 50%;
+  background: var(--c-night-lift);
+  color: var(--c-cream);
+  border: var(--outline-w) solid var(--c-night-edge);
+  transition: transform var(--dur-fast) var(--ease);
+}
+
+.close:active {
+  transform: scale(0.92);
+}
+
+.body {
+  padding: 0 var(--s-4) var(--s-5);
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes riseIn {
+  from {
+    transform: translateY(16%);
+    opacity: 0;
+  }
+
+  70% {
+    transform: translateY(-1.5%);
+  }
+
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes slideIn {
+  from {
+    transform: translateX(14%);
+    opacity: 0;
+  }
+
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}

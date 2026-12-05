@@ -11,7 +11,7 @@ Status key: `[ ]` not started · `[~]` in progress · `[x]` done · `[!]` blocke
 Nothing blocking prompt 01. These are needed before the end of prompt 02.
 
 - [!] **Railway**: no `RAILWAY_TOKEN` in this environment. Either add one as a secret so the server deploy and logs can be automated, or I write you the exact dashboard clicks and you connect the repo by hand. (Blocks step 9 of prompt 02 only; everything up to it runs.)
-- [ ] **Answers to the kickoff questions** (in the chat message with this plan).
+- [x] ~~Answers to the kickoff questions~~ — all eight answered.
 - [x] ~~Meshy API key~~ — set in this environment, verified, 3105 credits available.
 - [x] ~~Vercel connected~~ — API reachable; no ROOMATE project exists yet, so I will create and link it.
 - [x] ~~Git remote~~ — `moderator29/ROOMATE`, private, default branch `main`.
@@ -97,7 +97,36 @@ Open, carried into prompt 03:
 
 ---
 
-## Prompt 02: Stage 0 demo
+---
+
+## Gate 1 build — the four-agent fleet (started 2026-12-05)
+
+The brief every agent builds against is `docs/VISION.md`. File ownership is
+disjoint so four agents can run at once; the lead engineer integrates, verifies
+visually and commits. Nobody but the lead runs a git write command.
+
+| Agent | Owns | Building |
+| --- | --- | --- |
+| A1 Shell & Brand | `apps/client/src/ui`, `screens`, `styles`, `app`, `state` | Design system, boot, title, home, create, settings, leaderboard, friends, shop, stats, errors, routing |
+| A2 World & Art | `apps/client/src/scene/Apartment`, `props`, `lighting`, `HouseScene`, `packages/content/palette`, `apartment` | Dollhouse cutaway, floor patterns, skirting, dressed walls, clutter, hero props, the full flat, time-of-day light |
+| A3 Gameplay & Sim | `packages/sim`, `packages/content` rules files, `apps/client/src/hud`, `game` | Needs, clock, interaction catalogue, economy, events, the in-flat HUD |
+| A4 Net, Audio & Ship | `apps/server`, `packages/shared`, `apps/client/src/net`, `audio`, `perf`, `tests`, deploy config | Client net layer, reconciliation, interpolation, nameplates, room codes, audio bus, PWA, perf, Vercel, Railway, two-browser e2e |
+
+Lead engineer keeps: `CharacterRig`, `CameraRig`, `LocalPlayer`, `PlayScreen`,
+`normaliseCharacter`, `input`, all docs, all commits, all visual verification.
+
+### Lead's own queue
+
+- [~] Verify the viewport-responsive camera pitch removes the empty sky on phone portrait
+- [ ] Tap-to-move and two zoom levels
+- [ ] Integrate A1's shell with A3's HUD and A4's net layer behind one play flow
+- [ ] Re-audit with fresh subagents after integration, fix every critical and major
+- [ ] Screenshots at all five sizes, each beside the reference it matches
+- [ ] `docs/DEMO.md` proof pack: live link, how to join from two phones, measurements, honest real-vs-placeholder list
+- [ ] Open the pull request with screenshots
+
+
+## Prompt 02: Stage 0 demo (superseded in part by the fleet plan above)
 
 ### 02.1 Visual target
 

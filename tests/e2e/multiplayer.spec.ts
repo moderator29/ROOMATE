@@ -70,6 +70,23 @@ async function join(page: Page, name: string, code: string | null): Promise<void
   await expect(page.getByTestId('flat-count')).toContainText('in the flat', { timeout: SLOW });
 }
 
+/**
+ * Screenshot without the developer read-out in the frame.
+ *
+ * The specs need `?debug=1` because they read the raccoon's position off
+ * that overlay, but the images land in `docs/screens/` and are shown to the
+ * founder — and one of them used to advertise "fps 7", a software-rasteriser
+ * number from a container with no GPU, which is meaningless as a device
+ * figure and worse than no number at all. The overlay is hidden with a
+ * style tag so the proof stays a picture of the game. It is not put back:
+ * every call site shoots and then finishes, and the assertions that read
+ * the overlay use its text, which `visibility: hidden` leaves intact.
+ */
+async function shoot(page: Page, path: string): Promise<void> {
+  await page.addStyleTag({ content: '[data-testid="debug-overlay"]{visibility:hidden}' });
+  await page.screenshot({ path });
+}
+
 /** The flat code the first browser ended up in, read from its address bar. */
 async function codeOf(page: Page): Promise<string> {
   await expect
@@ -196,8 +213,8 @@ test('two raccoons share one flat', async ({ browser }) => {
     timeout: SLOW,
   });
 
-  await host.screenshot({ path: `${SHOTS}/host-joined.png` });
-  await guest.screenshot({ path: `${SHOTS}/guest-joined.png` });
+  await shoot(host, `${SHOTS}/host-joined.png`);
+  await shoot(guest, `${SHOTS}/guest-joined.png`);
 
   // The guest watches the host walk: sample the host's nameplate position in
   // the guest's own window, before and after.
@@ -214,7 +231,7 @@ test('two raccoons share one flat', async ({ browser }) => {
   const moved = Math.hypot((after?.x ?? 0) - (before?.x ?? 0), (after?.y ?? 0) - (before?.y ?? 0));
   expect(moved, 'the guest should see the host move across the room').toBeGreaterThan(30);
 
-  await guest.screenshot({ path: `${SHOTS}/guest-sees-host-move.png` });
+  await shoot(guest, `${SHOTS}/guest-sees-host-move.png`);
   await host.bringToFront();
 
   // The host walks the rest of the way to the kitchen. The fridge button is
@@ -238,8 +255,8 @@ test('two raccoons share one flat', async ({ browser }) => {
     await expect(guestFridge).toContainText('Close fridge', { timeout: SLOW });
   }
   await Promise.all([
-    host.screenshot({ path: `${SHOTS}/host-fridge-open.png` }),
-    guest.screenshot({ path: `${SHOTS}/guest-sees-fridge-open.png` }),
+    shoot(host, `${SHOTS}/host-fridge-open.png`),
+    shoot(guest, `${SHOTS}/guest-sees-fridge-open.png`),
   ]);
 
   // The debug overlay is where the measurements come from.

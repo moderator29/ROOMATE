@@ -11,7 +11,7 @@
 import { test, expect } from '@playwright/test';
 
 const PROFILE = {
-  name: 'Player_001',
+  name: 'Scrapper',
   characterId: 'boss',
   personality: 'chill',
   created: true,

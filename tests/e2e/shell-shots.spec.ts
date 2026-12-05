@@ -11,7 +11,7 @@ import { test, expect, type Page } from '@playwright/test';
 const OUT = 'docs/screens/shell';
 
 const SEEDED_PROFILE = {
-  name: 'Player_001',
+  name: 'Scrapper',
   characterId: 'boss',
   personality: 'chill',
   created: true,

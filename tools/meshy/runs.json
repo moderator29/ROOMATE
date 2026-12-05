@@ -54,14 +54,45 @@
         },
         "animation": {
           "taskId": "01a246b1-fc5f-71e0-ac9b-739ea7730cd8",
-          "status": "PENDING",
+          "status": "SUCCEEDED",
           "createdAt": "2026-12-05T14:53:19.491Z",
           "creditsSpent": 9
         }
-      }
+      },
+      "outputFile": "apps/client/public/assets/raccoon/billpayer.glb",
+      "triangles": 10321,
+      "fileSizeBytes": 332712
     },
     "freeloader": {
-      "stages": {}
+      "stages": {
+        "mesh": {
+          "taskId": "01a246b2-8de1-7469-a2eb-df5cf956cefb",
+          "status": "SUCCEEDED",
+          "createdAt": "2026-12-05T14:53:59.029Z",
+          "creditsSpent": 15
+        },
+        "rigCheck": {
+          "taskId": "01a246b3-8936-75b6-b32f-bfd6601dffab",
+          "status": "SUCCEEDED",
+          "createdAt": "2026-12-05T14:55:00.999Z",
+          "creditsSpent": 1
+        },
+        "rig": {
+          "taskId": "01a246b3-9e4e-7495-8e29-dab6ff18c0f7",
+          "status": "SUCCEEDED",
+          "createdAt": "2026-12-05T14:55:06.673Z",
+          "creditsSpent": 5
+        },
+        "animation": {
+          "taskId": "01a246b3-dca7-715a-8870-789d85e13390",
+          "status": "SUCCEEDED",
+          "createdAt": "2026-12-05T14:55:22.465Z",
+          "creditsSpent": 9
+        }
+      },
+      "outputFile": "apps/client/public/assets/raccoon/freeloader.glb",
+      "triangles": 10285,
+      "fileSizeBytes": 354492
     }
   }
 }

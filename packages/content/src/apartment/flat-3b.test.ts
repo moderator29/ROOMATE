@@ -1,0 +1,121 @@
+import { describe, expect, it } from 'vitest';
+import { FLAT_3B } from './flat-3b.js';
+import type { ObjectDef, Rect } from './types.js';
+
+const inside = (x: number, z: number, r: Rect): boolean =>
+  x >= r.x[0] && x <= r.x[1] && z >= r.z[0] && z <= r.z[1];
+
+const roomOf = (id: string) => FLAT_3B.rooms.find((r) => r.id === id);
+
+describe('Flat 3B', () => {
+  it('is the size the spec gives', () => {
+    expect(FLAT_3B.width).toBe(12);
+    expect(FLAT_3B.depth).toBe(9);
+    expect(FLAT_3B.cellSize).toBe(0.25);
+  });
+
+  it('divides into a whole number of grid cells', () => {
+    expect((FLAT_3B.width / FLAT_3B.cellSize) % 1).toBe(0);
+    expect((FLAT_3B.depth / FLAT_3B.cellSize) % 1).toBe(0);
+  });
+
+  it('gives every object a unique id', () => {
+    const ids = FLAT_3B.objects.map((o) => o.id);
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  it('keeps every object inside the flat', () => {
+    for (const o of FLAT_3B.objects) {
+      expect(o.x - o.width / 2, `${o.id} runs off the west edge`).toBeGreaterThanOrEqual(-0.3);
+      expect(o.x + o.width / 2, `${o.id} runs off the east edge`).toBeLessThanOrEqual(
+        FLAT_3B.width + 0.3,
+      );
+      expect(o.z - o.depth / 2, `${o.id} runs off the north edge`).toBeGreaterThanOrEqual(-0.3);
+      expect(o.z + o.depth / 2, `${o.id} runs off the south edge`).toBeLessThanOrEqual(
+        FLAT_3B.depth + 0.3,
+      );
+    }
+  });
+
+  it('puts every object in a room that exists, and in its own room', () => {
+    for (const o of FLAT_3B.objects) {
+      const room = roomOf(o.room);
+      expect(room, `${o.id} names an unknown room`).toBeDefined();
+      if (room) expect(inside(o.x, o.z, room), `${o.id} is outside ${o.room}`).toBe(true);
+    }
+  });
+
+  it('gives every object with verbs somewhere to stand', () => {
+    const withVerbs = FLAT_3B.objects.filter((o: ObjectDef) => o.verbs && o.verbs.length > 0);
+    expect(withVerbs.length).toBeGreaterThan(0);
+    for (const o of withVerbs) {
+      expect(o.interactAt, `${o.id} has verbs but no interaction point`).toBeDefined();
+    }
+  });
+
+  it('keeps interaction points clear of the object they belong to', () => {
+    for (const o of FLAT_3B.objects) {
+      if (!o.interactAt) continue;
+      const dx = Math.abs(o.interactAt.x - o.x);
+      const dz = Math.abs(o.interactAt.z - o.z);
+      const clearOnX = dx > o.width / 2;
+      const clearOnZ = dz > o.depth / 2;
+      expect(clearOnX || clearOnZ, `${o.id}'s interaction point is inside it`).toBe(true);
+    }
+  });
+
+  it('puts interaction points within reach, under 1.2 m from the edge', () => {
+    for (const o of FLAT_3B.objects) {
+      if (!o.interactAt) continue;
+      const dx = Math.max(0, Math.abs(o.interactAt.x - o.x) - o.width / 2);
+      const dz = Math.max(0, Math.abs(o.interactAt.z - o.z) - o.depth / 2);
+      expect(Math.hypot(dx, dz), `${o.id}'s interaction point is too far`).toBeLessThanOrEqual(1.2);
+    }
+  });
+
+  it('has a fridge that opens and closes, as the demo needs', () => {
+    const fridge = FLAT_3B.objects.find((o) => o.id === 'fridge');
+    expect(fridge).toBeDefined();
+    expect(fridge?.verbs).toContain('open');
+    expect(fridge?.verbs).toContain('close');
+    expect(fridge?.interactAt).toBeDefined();
+  });
+
+  it('gives one spawn point per bed in the flat', () => {
+    expect(FLAT_3B.spawnPoints).toHaveLength(4);
+    for (const p of FLAT_3B.spawnPoints) {
+      const hall = roomOf('hall');
+      expect(hall && inside(p.x, p.z, hall), 'spawns belong in the hall').toBe(true);
+    }
+  });
+
+  it('keeps spawn points out of solid objects', () => {
+    const solid = FLAT_3B.objects.filter((o) => o.solid);
+    for (const p of FLAT_3B.spawnPoints) {
+      for (const o of solid) {
+        const overlapX = Math.abs(p.x - o.x) < o.width / 2 + 0.3;
+        const overlapZ = Math.abs(p.z - o.z) < o.depth / 2 + 0.3;
+        expect(overlapX && overlapZ, `spawn ${p.x},${p.z} sits in ${o.id}`).toBe(false);
+      }
+    }
+  });
+
+  it('keeps rooms from overlapping each other', () => {
+    const rooms = FLAT_3B.rooms;
+    for (let i = 0; i < rooms.length; i += 1) {
+      for (let j = i + 1; j < rooms.length; j += 1) {
+        const a = rooms[i];
+        const b = rooms[j];
+        if (!a || !b) continue;
+        const overlapX = a.x[0] < b.x[1] && b.x[0] < a.x[1];
+        const overlapZ = a.z[0] < b.z[1] && b.z[0] < a.z[1];
+        expect(overlapX && overlapZ, `${a.id} overlaps ${b.id}`).toBe(false);
+      }
+    }
+  });
+
+  it('makes the north and west walls full height and the rest low', () => {
+    const exterior = FLAT_3B.walls.filter((w) => w.kind === 'exterior').map((w) => w.id);
+    expect(exterior).toEqual(['wall-north', 'wall-west']);
+  });
+});

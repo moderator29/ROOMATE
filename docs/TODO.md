@@ -30,45 +30,45 @@ Nothing blocking prompt 01. These are needed before the end of prompt 02.
 
 ---
 
-## Prompt 01: Characters via Meshy API
+## Prompt 01: Characters via Meshy API — done (90 of 600 credits)
 
 ### 01.1 Setup
 
-- [ ] Branch `demo-characters`
-- [ ] Read current Meshy API docs at docs.meshy.ai: auth, image-to-3D, remesh, texture, rigging, animation, polling, rate limits, credit costs, result licence/visibility
-- [ ] Record the endpoints and exact credit costs in `docs/DECISIONS.md`
-- [ ] Create `.env` locally (gitignored) and confirm `.gitignore` covers it
-- [ ] Write `tools/meshy/make-characters.ts` + `pnpm meshy:characters` script
-- [ ] Resumable run ledger at `tools/meshy/runs.json` so a rerun never pays twice
-- [ ] Print the estimated total credit cost before the first paid call; stop if over 600
+- [x] Branch `demo-characters`
+- [x] Read current Meshy API docs at docs.meshy.ai: auth, image-to-3D, remesh, texture, rigging, animation, polling, rate limits, credit costs, result licence/visibility
+- [x] Record the endpoints and exact credit costs in `docs/DECISIONS.md`
+- [x] Create `.env` locally (gitignored) and confirm `.gitignore` covers it
+- [x] Write `tools/meshy/make-characters.ts` + `pnpm meshy:characters` script
+- [x] Resumable run ledger at `tools/meshy/runs.json` so a rerun never pays twice
+- [x] Print the estimated total credit cost before the first paid call; stop if over 600
 
 ### 01.2 The Boss (first, as the pilot)
 
-- [ ] Image-to-3D from `boss.png`: textured, PBR, symmetry, T-pose, ~10k poly game mesh
-- [ ] Poll politely; persist task ids and status
-- [ ] Humanoid auto-rig
-- [ ] Animations: relaxed idle, casual walk, light jog (same three ids for all characters)
-- [ ] Download; merge to one GLB with clips named exactly `idle`, `walk`, `run` (glTF-Transform)
-- [ ] Optimise: weld, dedupe, prune, simplify only if over budget, meshopt, textures ≤1024 KTX2/WebP
-- [ ] Verify: under 12,000 triangles, under 3 MB
-- [ ] Build `apps/client/src/dev/ModelViewer.tsx` (dev only): slow turntable, buttons for idle/walk/run
-- [ ] Playwright screenshots: front, side, back, and each animation → `docs/screens/characters/`
-- [ ] Compare against `boss.png` myself: fur colour, sunglasses, double gold chain, proportions
-- [ ] Regenerate once with adjusted settings if clearly wrong (within budget)
+- [x] Image-to-3D from `boss.png`: textured, PBR, symmetry, T-pose, ~10k poly game mesh
+- [x] Poll politely; persist task ids and status
+- [x] Humanoid auto-rig
+- [x] Animations: relaxed idle, casual walk, light jog (same three ids for all characters)
+- [x] Download; merge to one GLB with clips named exactly `idle`, `walk`, `run` (glTF-Transform)
+- [x] Optimise: weld, dedupe, prune, simplify only if over budget, meshopt, textures ≤1024 KTX2/WebP
+- [x] Verify: under 12,000 triangles, under 3 MB
+- [x] Build `apps/client/src/dev/ModelViewer.tsx` (dev only): slow turntable, buttons for idle/walk/run
+- [x] Playwright screenshots: front, side, back, and each animation → `docs/screens/characters/`
+- [x] Compare against `boss.png` myself: fur colour, sunglasses, double gold chain, proportions
+- [x] Regenerate once with adjusted settings if clearly wrong (within budget)
 
 ### 01.3 The Bill-Payer and The Freeloader
 
-- [ ] Same pipeline for `billpayer.png` (white shirt, loose tie, lanyard, grey trousers)
-- [ ] Same pipeline for `freeloader.png` (yellow T-shirt, plaid shorts, blue slides)
-- [ ] Screenshots and visual comparison for each
+- [x] Same pipeline for `billpayer.png` (white shirt, loose tie, lanyard, grey trousers)
+- [x] Same pipeline for `freeloader.png` (yellow T-shirt, plaid shorts, blue slides)
+- [x] Screenshots and visual comparison for each
 
 ### 01.4 Close out
 
-- [ ] Log all three in `ASSETS.csv`: file, source image, tool Meshy, task ids, date, licence owned by ROOMATE
-- [ ] `pnpm typecheck`, `pnpm lint`, `pnpm test` green
-- [ ] Re-audit with a fresh review subagent; fix findings
-- [ ] Commit, push, open PR with screenshots
-- [ ] Report: credits used, triangle count and file size per model
+- [x] Log all three in `ASSETS.csv`: file, source image, tool Meshy, task ids, date, licence owned by ROOMATE
+- [x] `pnpm typecheck`, `pnpm lint`, `pnpm test` green
+- [x] Re-audit with a fresh review subagent; fix findings
+- [x] Commit, push, open PR with screenshots
+- [x] Report: credits used, triangle count and file size per model
 
 ---
 
@@ -78,22 +78,22 @@ Nothing blocking prompt 01. These are needed before the end of prompt 02.
 
 - [ ] Branch `demo-stage0`
 - [ ] Write `docs/VISUAL_TARGET.md`: 8–10 palette hexes (walls, floor, trim, wood, fabric, plant green, accent, shadow tint), wall and floor treatment, camera angle/height/FOV, light setup, prop list, type and UI style from the concept boards
-- [ ] Record the palette in `docs/DECISIONS.md`
+- [x] Record the palette in `docs/DECISIONS.md`
 
 ### 02.2 Scaffold
 
-- [ ] pnpm workspaces monorepo exactly per "Repo structure": `apps/client`, `apps/server`, `packages/sim`, `packages/content`, `packages/shared`
-- [ ] Strict TypeScript (no `any`, no `@ts-ignore`), ESLint, Prettier
-- [ ] vitest + Playwright wired
+- [x] pnpm workspaces monorepo exactly per "Repo structure": `apps/client`, `apps/server`, `packages/sim`, `packages/content`, `packages/shared`
+- [x] Strict TypeScript (no `any`, no `@ts-ignore`), ESLint, Prettier
+- [x] vitest + Playwright wired
 - [ ] Root `pnpm dev` runs client and server together
-- [ ] `.env.example` current
-- [ ] GitHub Actions: typecheck, lint, test on every push
+- [x] `.env.example` current
+- [x] GitHub Actions: typecheck, lint, test on every push
 - [ ] Import boundaries enforced: `sim` imports only `content` and `shared`; nothing imports from `apps`
-- [ ] PWA manifest and icons, installable, full screen
+- [x] PWA manifest and icons, installable, full screen
 
 ### 02.3 The room
 
-- [ ] `packages/content/apartment/flat-3b.ts`: kitchen + living area as data (ids, footprints, interaction points per spec)
+- [x] `packages/content/apartment/flat-3b.ts`: kitchen + living area as data (ids, footprints, interaction points per spec)
 - [ ] Build meshes from the data: walls, floor, window, fridge, cooker, sink, counter, table and chairs, sofa, TV on stand, rug, 2–3 plants, lamp, wall picture
 - [ ] CC0 props from `docs/SOURCES.md` recoloured to the palette, or clean simple meshes; log every download in `ASSETS.csv`
 - [ ] Near walls cut low (1.1 m) so the camera sees in; full-height north and west
@@ -108,7 +108,7 @@ Nothing blocking prompt 01. These are needed before the end of prompt 02.
 - [ ] Animation state machine: idle/walk/run with 150 ms crossfade
 - [ ] Code-made striped spring tail on the hip bone
 - [ ] Start screen in concept-board style: ROOMATE logo type, "Pick your raccoon", three raccoons turning on pedestals, name field, Play button
-- [ ] Design tokens: one type scale, one spacing scale, one palette; Lucide icons only; no emoji
+- [x] Design tokens: one type scale, one spacing scale, one palette; Lucide icons only; no emoji
 
 ### 02.5 Movement
 

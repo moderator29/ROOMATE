@@ -11,6 +11,7 @@ export { AlertCard, type AlertCardProps } from './AlertCard.tsx';
 export { Avatar, type AvatarProps } from './Avatar.tsx';
 export { Button, type ButtonProps, type ButtonSize, type ButtonVariant } from './Button.tsx';
 export { Chip, type ChipProps } from './Chip.tsx';
+export { CoachMark, type CoachAnchor, type CoachMarkProps } from './CoachMark.tsx';
 export { CoinChip, type CoinChipProps } from './CoinChip.tsx';
 export { EmptyState, type EmptyStateProps } from './EmptyState.tsx';
 export { Field, type FieldProps } from './Field.tsx';

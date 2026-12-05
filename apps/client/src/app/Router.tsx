@@ -14,9 +14,11 @@ import {
   ShopScreen,
   StatsScreen,
   TitleScreen,
+  WelcomeScreen,
 } from '../screens/index.ts';
 import { SceneLoading } from './SceneLoading.tsx';
 import { useProfile } from '../state/profile.ts';
+import { useStartRoute } from '../state/welcome.ts';
 import { initialRouteFromHash, startRouteSync, useRouter, type Route } from '../state/router.ts';
 import styles from './Router.module.css';
 
@@ -29,12 +31,12 @@ const FlatScreen = lazy(async () => {
 /** Maps a route to its screen. Every route has one; there is no fallback. */
 function Page({ route }: { readonly route: Route }): React.JSX.Element {
   const go = useRouter((s) => s.go);
-  const created = useProfile((s) => s.created);
   const characterId = useProfile((s) => s.characterId);
+  const startRoute = useStartRoute();
 
   const start = useCallback((): void => {
-    go(created ? 'play' : 'create');
-  }, [go, created]);
+    go(startRoute);
+  }, [go, startRoute]);
 
   switch (route) {
     case 'boot':
@@ -60,6 +62,8 @@ function Page({ route }: { readonly route: Route }): React.JSX.Element {
           }}
         />
       );
+    case 'welcome':
+      return <WelcomeScreen />;
     case 'home':
       return <HomeScreen />;
     case 'create':

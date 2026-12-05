@@ -3,6 +3,7 @@ import { House, Pause, Play, Settings } from 'lucide-react';
 import { t, type CharacterId } from '@roomate/content';
 import { FlatGame } from '../game/FlatGame.tsx';
 import { Button, Sheet, tap } from '../ui/index.ts';
+import { FlatCoach } from './FlatCoach.tsx';
 import styles from './FlatScreen.module.css';
 
 export interface FlatScreenProps {
@@ -34,6 +35,8 @@ export function FlatScreen({
         {...(seed === undefined ? {} : { seed })}
         onSettings={onSettings}
       />
+
+      <FlatCoach paused={paused} />
 
       <button
         type="button"

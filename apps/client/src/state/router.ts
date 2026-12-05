@@ -14,6 +14,7 @@ import { create } from 'zustand';
 export const ROUTES = [
   'boot',
   'title',
+  'welcome',
   'home',
   'create',
   'settings',

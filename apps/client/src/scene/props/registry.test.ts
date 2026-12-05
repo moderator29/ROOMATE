@@ -1,0 +1,70 @@
+import { describe, expect, it } from 'vitest';
+import { FLAT_3B, PALETTE, PROPS, FLOOR, WALL_TRIM, type ObjectDef } from '@roomate/content';
+import { BUILDERS } from './registry.ts';
+
+const build = (id: string) => {
+  const object = FLAT_3B.objects.find((o) => o.id === id);
+  if (!object) throw new Error(`no object ${id}`);
+  return { object, parts: BUILDERS[object.kind](object) };
+};
+
+const nodesOf = (parts: ReturnType<(typeof BUILDERS)['fridge']>) =>
+  new Set(parts.flatMap((p) => (p.node ? [p.node] : [])));
+
+describe('prop builders', () => {
+  it('has a builder for every kind the flat uses', () => {
+    for (const object of FLAT_3B.objects) {
+      expect(BUILDERS[object.kind], `${object.kind} has no builder`).toBeTypeOf('function');
+      expect(BUILDERS[object.kind](object).length, `${object.id} builds nothing`).toBeGreaterThan(0);
+    }
+  });
+
+  it('exposes the moving parts other systems animate', () => {
+    expect(nodesOf(build('fridge').parts)).toContain('door');
+    expect(nodesOf(build('washer').parts)).toContain('door');
+    expect(nodesOf(build('tv').parts)).toContain('screen');
+    expect(nodesOf(build('lamp').parts)).toContain('light');
+  });
+
+  it('hinges a door on its own edge, not on the middle of the cabinet', () => {
+    const { object, parts } = build('fridge');
+    const door = parts.find((p) => p.node === 'door');
+    expect(door?.pivot).toBeDefined();
+    expect(door?.pivot?.[0]).toBeCloseTo(-object.width / 2, 5);
+    expect(door?.pivot?.[2]).toBeCloseTo(object.depth / 2, 5);
+  });
+
+  it('paints only with colours from the palette', () => {
+    const allowed = new Set<string>([
+      ...Object.values(PALETTE),
+      ...Object.values(PROPS),
+      FLOOR.boardJoint,
+      FLOOR.tileJoint,
+      FLOOR.slabSide,
+      FLOOR.slabEdge,
+      WALL_TRIM.grooveColour,
+    ]);
+    for (const object of FLAT_3B.objects) {
+      for (const part of BUILDERS[object.kind](object)) {
+        expect(allowed.has(part.colour), `${object.id} uses ${part.colour}`).toBe(true);
+      }
+    }
+  });
+
+  it('keeps every part inside a sane box around its own object', () => {
+    // A prop that reaches far outside its footprint is a prop the collision
+    // grid lies about, so the two are kept honest here.
+    const reach = (o: ObjectDef): number => Math.max(o.width, o.depth, o.height) + 1.2;
+    for (const object of FLAT_3B.objects) {
+      for (const part of BUILDERS[object.kind](object)) {
+        const limit = reach(object);
+        for (const axis of [0, 1, 2] as const) {
+          expect(
+            Math.abs(part.at[axis]),
+            `${object.id} has a part ${part.at[axis]} m off centre`,
+          ).toBeLessThanOrEqual(limit);
+        }
+      }
+    }
+  });
+});

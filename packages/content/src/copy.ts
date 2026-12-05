@@ -160,7 +160,6 @@ export const SHELL_COPY = {
   'flat.pause.note': 'The flat keeps running while you are away. So does the rent.',
 
   // The welcome journey: the founder's eleven steps, first run only
-  'welcome.title': 'First run',
   'welcome.progress': 'Welcome journey progress',
   'welcome.skip': 'Skip the tour',
   'welcome.skip.toast': 'Tour skipped. It all lives in the pause menu.',

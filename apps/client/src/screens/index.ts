@@ -3,6 +3,7 @@ export {
   CreateCharacterScreen,
   type CreateCharacterScreenProps,
 } from './CreateCharacterScreen.tsx';
+export { FlatCoach, type FlatCoachProps } from './FlatCoach.tsx';
 export { FlatScreen, type FlatScreenProps } from './FlatScreen.tsx';
 export { ErrorScreen, type ErrorKind, type ErrorScreenProps } from './ErrorScreen.tsx';
 export { EventsScreen } from './EventsScreen.tsx';
@@ -17,5 +18,6 @@ export { ShopScreen } from './ShopScreen.tsx';
 export { StatsScreen } from './StatsScreen.tsx';
 export { SubHeader, type SubHeaderProps } from './SubHeader.tsx';
 export { TitleScreen, type TitleScreenProps } from './TitleScreen.tsx';
+export { WelcomeScreen } from './WelcomeScreen.tsx';
 export { FLAT_TABS, SHELL_TABS } from './navigation.tsx';
 export { useBootProgress, type BootProgress, type BootProgressOptions } from './useBootProgress.ts';

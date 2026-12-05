@@ -19,7 +19,12 @@ export type SpeechTrigger =
   | 'rent-paid'
   | 'flat-grimy'
   | 'greeting'
-  | 'idle';
+  | 'idle'
+  | 'mess-noticed'
+  | 'mess-cleaned'
+  | 'argument'
+  | 'waking'
+  | 'turning-in';
 
 export interface SpeechLineSet {
   readonly trigger: SpeechTrigger;
@@ -163,6 +168,48 @@ export const SPEECH: readonly SpeechLineSet[] = [
   {
     trigger: 'greeting',
     lines: ['Morning. Do not talk to me yet.', 'You are up early. Suspicious.', 'Alright, roomie.'],
+  },
+  {
+    trigger: 'mess-noticed',
+    lines: [
+      'The sink is full again. Fascinating.',
+      'Someone has built a tower out of plates.',
+      'I am looking at the washing up. Pointedly.',
+      'Whose bowl is this, and why is it furry?',
+    ],
+  },
+  {
+    trigger: 'mess-cleaned',
+    lines: [
+      'I washed up. You owe me one.',
+      'Sink empty. Do not get used to it.',
+      'Cleaned your plates. Again. Noting it.',
+    ],
+  },
+  {
+    trigger: 'argument',
+    lines: [
+      'We are going to talk about those dishes.',
+      'I am not your flatmate, I am your cleaner.',
+      'Third time this week. I am counting now.',
+      'One of us washes up. Guess which one.',
+    ],
+  },
+  {
+    trigger: 'waking',
+    lines: [
+      'Right. Up. Vertical. Nearly.',
+      'Who decided mornings were compulsory?',
+      'Awake, technically. Functional, no.',
+    ],
+  },
+  {
+    trigger: 'turning-in',
+    lines: [
+      'That is me done. Keep it down.',
+      'Bed. Finally. Do not knock.',
+      'Night. Whoever is cooking at this hour, stop.',
+    ],
   },
   {
     trigger: 'idle',

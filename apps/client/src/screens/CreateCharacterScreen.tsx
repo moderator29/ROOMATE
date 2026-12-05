@@ -51,9 +51,13 @@ export function CreateCharacterScreen({
   const [name, setName] = useState(profile.name);
   const [touched, setTouched] = useState(profile.name !== '');
 
-  const index = DEMO_CHARACTERS.findIndex((c) => c.id === characterId);
-  const safeIndex = index < 0 ? 0 : index;
-  const chosen = DEMO_CHARACTERS[safeIndex] ?? DEMO_CHARACTERS[0];
+  // The chosen raccoon stands in the middle, as on the founder's board.
+  const others = DEMO_CHARACTERS.filter((c) => c.id !== characterId);
+  const chosen = DEMO_CHARACTERS.find((c) => c.id === characterId) ?? DEMO_CHARACTERS[0];
+  const ordered = [others[0], chosen, others[1]].filter(
+    (c): c is (typeof DEMO_CHARACTERS)[number] => c !== undefined,
+  );
+
   const nameError = touched ? displayNameError(name) : null;
   const canFinish = displayNameError(name) === null;
 
@@ -105,7 +109,7 @@ export function CreateCharacterScreen({
           </h2>
 
           <div className={styles.row}>
-            {DEMO_CHARACTERS.map((character) => {
+            {ordered.map((character) => {
               const selected = character.id === characterId;
               return (
                 <div
@@ -122,9 +126,9 @@ export function CreateCharacterScreen({
                     {renderPreview?.(character.id, selected) ?? (
                       <RaccoonPreview
                         characterId={character.id}
-                        animated={selected}
+                        animated
                         interactive={selected}
-                        height={selected ? 214 : 132}
+                        height={selected ? 226 : 150}
                         testId={`preview-${character.id}`}
                       />
                     )}

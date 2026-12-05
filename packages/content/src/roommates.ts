@@ -1,0 +1,173 @@
+/**
+ * The three roommates who live here whether or not anybody is playing.
+ *
+ * Everything the household AI is tuned by lives in this file: the hours each
+ * raccoon keeps, how much each one cares about a given goal, how fast a mood
+ * settles and how long a grudge lasts. `packages/sim/src/ai` reads these
+ * numbers and holds none of its own.
+ *
+ * The cast and their personalities come from `characters.ts` and
+ * `personalities.ts`; this is the behaviour layer on top of them.
+ */
+
+import type { CharacterId } from './characters.js';
+import type { PersonalityId } from './personalities.js';
+
+/** What a raccoon can decide to go and do. */
+export type GoalId = 'sleep' | 'eat' | 'wash' | 'tidy' | 'work' | 'fun' | 'social';
+
+export const GOAL_IDS: readonly GoalId[] = ['sleep', 'eat', 'wash', 'tidy', 'work', 'fun', 'social'];
+
+/**
+ * A stretch of the day and what it pulls a raccoon towards. A band biases a
+ * score, it never forces a goal, so a starving night owl still eats at noon.
+ * Bands wrap past midnight when `toHour` is the smaller number.
+ */
+export interface ScheduleBand {
+  readonly fromHour: number;
+  readonly toHour: number;
+  /** Multiplier per goal, roughly 0.4 to 1.8. Unlisted goals sit at 1. */
+  readonly bias: Partial<Record<GoalId, number>>;
+}
+
+export interface RoommateDef {
+  readonly id: CharacterId;
+  readonly personality: PersonalityId;
+  /** Where this one sleeps. The Freeloader has no bed and the sofa knows it. */
+  readonly bedObjectId: string;
+  /** How much this raccoon cares about each goal, before needs and schedule. */
+  readonly weights: Readonly<Record<GoalId, number>>;
+  /** Mood this one settles back to, -100 to 100. */
+  readonly baselineMood: number;
+  /** 0 to 1. How likely they are to deal with a mess rather than resent it. */
+  readonly tidiness: number;
+  /** 0 to 1. How readily a grievance becomes an argument rather than a sigh. */
+  readonly temper: number;
+  readonly schedule: readonly ScheduleBand[];
+}
+
+/**
+ * The Boss is up early and loud, the Bill-Payer is regimented, the Freeloader
+ * is nocturnal. Three schedules that never line up is what makes a flat feel
+ * shared rather than choreographed.
+ */
+export const ROOMMATES: readonly RoommateDef[] = [
+  {
+    id: 'boss',
+    personality: 'hustler',
+    bedObjectId: 'bed-a',
+    weights: { sleep: 0.8, eat: 1, wash: 1.1, tidy: 1.2, work: 1.4, fun: 0.7, social: 1.1 },
+    baselineMood: 10,
+    tidiness: 0.7,
+    temper: 0.75,
+    schedule: [
+      { fromHour: 6, toHour: 7, bias: { wash: 1.8, eat: 1.4, sleep: 0.3 } },
+      { fromHour: 7, toHour: 12, bias: { work: 1.8, tidy: 1.2, sleep: 0.2 } },
+      { fromHour: 12, toHour: 13, bias: { eat: 1.8, social: 1.3 } },
+      { fromHour: 13, toHour: 18, bias: { work: 1.6, tidy: 1.1, sleep: 0.3 } },
+      { fromHour: 18, toHour: 22, bias: { social: 1.5, fun: 1.3, eat: 1.3 } },
+      { fromHour: 22, toHour: 6, bias: { sleep: 1.8, work: 0.4, fun: 0.5 } },
+    ],
+  },
+  {
+    id: 'billpayer',
+    personality: 'chill',
+    bedObjectId: 'bed-b',
+    weights: { sleep: 1, eat: 1.1, wash: 1.3, tidy: 1.4, work: 1.2, fun: 0.9, social: 0.9 },
+    baselineMood: 0,
+    tidiness: 0.9,
+    temper: 0.35,
+    schedule: [
+      { fromHour: 7, toHour: 8, bias: { wash: 1.8, eat: 1.5, sleep: 0.3 } },
+      { fromHour: 8, toHour: 13, bias: { work: 1.5, tidy: 1.4, sleep: 0.2 } },
+      { fromHour: 13, toHour: 14, bias: { eat: 1.8 } },
+      { fromHour: 14, toHour: 19, bias: { work: 1.4, tidy: 1.3, sleep: 0.3 } },
+      { fromHour: 19, toHour: 23, bias: { fun: 1.3, social: 1.2, tidy: 1.2 } },
+      { fromHour: 23, toHour: 7, bias: { sleep: 1.8, work: 0.3, fun: 0.5 } },
+    ],
+  },
+  {
+    id: 'freeloader',
+    personality: 'nightowl',
+    // No bed of their own. The sofa is the arrangement nobody agreed to.
+    bedObjectId: 'sofa',
+    weights: { sleep: 1.2, eat: 1.4, wash: 0.7, tidy: 0.5, work: 0.5, fun: 1.5, social: 1.2 },
+    baselineMood: 20,
+    tidiness: 0.25,
+    temper: 0.5,
+    schedule: [
+      { fromHour: 2, toHour: 12, bias: { sleep: 1.9, work: 0.2, tidy: 0.3, social: 0.4 } },
+      { fromHour: 12, toHour: 14, bias: { eat: 1.8, wash: 1.3 } },
+      { fromHour: 14, toHour: 18, bias: { fun: 1.5, social: 1.2, work: 0.7 } },
+      { fromHour: 18, toHour: 21, bias: { eat: 1.5, social: 1.4, fun: 1.3 } },
+      { fromHour: 21, toHour: 2, bias: { fun: 1.7, social: 1.3, sleep: 0.5 } },
+    ],
+  },
+] as const;
+
+/** Which verbs satisfy a goal. The AI asks the player's own catalogue. */
+export const GOAL_VERBS: Readonly<Record<GoalId, readonly string[]>> = {
+  sleep: ['sleep', 'nap'],
+  eat: ['cook', 'eat', 'raid', 'brew'],
+  wash: ['shower', 'brush', 'toilet', 'change'],
+  tidy: ['wash', 'tidy', 'fold', 'dry', 'water'],
+  work: ['work'],
+  fun: ['watch', 'play', 'read', 'chill', 'lean'],
+  social: ['sit', 'chill', 'eat'],
+};
+
+/** The need whose emptiness drives each goal. Tidy and work read the house. */
+export const GOAL_NEED: Readonly<Record<GoalId, 'hunger' | 'energy' | 'hygiene' | 'social' | 'sanity' | null>> =
+  {
+    sleep: 'energy',
+    eat: 'hunger',
+    wash: 'hygiene',
+    tidy: null,
+    work: null,
+    fun: 'sanity',
+    social: 'social',
+  };
+
+/** How the household AI is paced and how strongly each term pulls. */
+export const AI = {
+  /** A raccoon re-decides at least this often, in sim minutes. */
+  decisionFloorMinutes: 20,
+  /** Added per roommate index, so the three never re-decide on the same tick. */
+  staggerMinutes: 7,
+  /** Choose among this many top-scoring goals, weighted, not the maximum. */
+  topCandidates: 3,
+  /** Penalty for abandoning the goal already in hand. */
+  switchingCost: 0.15,
+  /** Mood pulls back towards baseline by this share of the gap, per hour. */
+  moodDriftPerHour: 0.35,
+  /** A grievance this many days old stops counting. */
+  grievanceDecayDays: 3,
+  /** At most this many grievances remembered per person, oldest pruned. */
+  grievancesPerPerson: 8,
+  /** How close a raccoon has to be to a mess to notice it, in metres. */
+  noticeMetres: 3.2,
+  /** Mood lost by the offended party, and warmth lost by the offender. */
+  grievanceMoodCost: 8,
+  grievanceWarmthCost: 12,
+  /** Warmth gained when somebody cleans up after you. */
+  favourWarmth: 9,
+  /** Walking to a goal is abandoned after this long, in sim minutes. */
+  walkTimeoutMinutes: 25,
+} as const;
+
+/** What a roommate's state reads as in the interface, by goal. */
+export const GOAL_LABEL: Readonly<Record<GoalId, string>> = {
+  sleep: 'Asleep',
+  eat: 'Eating',
+  wash: 'Washing',
+  tidy: 'Tidying',
+  work: 'Working',
+  fun: 'Relaxing',
+  social: 'Hanging about',
+};
+
+export function getRoommate(id: CharacterId): RoommateDef {
+  const found = ROOMMATES.find((r) => r.id === id);
+  if (!found) throw new Error(`Unknown roommate: ${id}`);
+  return found;
+}

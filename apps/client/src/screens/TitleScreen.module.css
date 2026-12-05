@@ -38,8 +38,8 @@
 
 .heroArt {
   position: relative;
+  width: min(300px, 78vw);
   filter: drop-shadow(0 12px 18px rgb(18 14 38 / 65%));
-  animation: bob 5.5s ease-in-out infinite;
 }
 
 .tagline {
@@ -160,17 +160,6 @@
   to {
     transform: translateY(0);
     opacity: 1;
-  }
-}
-
-@keyframes bob {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-
-  50% {
-    transform: translateY(-7px);
   }
 }
 

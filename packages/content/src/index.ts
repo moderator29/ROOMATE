@@ -14,3 +14,4 @@ export * from './speech.js';
 export * from './quests.js';
 export * from './money.js';
 export * from './tuning.js';
+export * from './roommates.js';

@@ -114,14 +114,10 @@ export function HomeScreen(): React.JSX.Element {
                 go(row.route === 'play' ? startRoute : row.route);
               }}
               art={
-                row.route === 'leaderboard' ? (
-                  <Trophy size={40} strokeWidth={2.2} />
-                ) : (
-                  <RaccoonMark
-                    characterId={row.route === 'create' ? 'freeloader' : profile.characterId}
-                    size={44}
-                  />
-                )
+                <RaccoonMark
+                  characterId={row.route === 'create' ? 'freeloader' : profile.characterId}
+                  size={44}
+                />
               }
               testId={`menu-${row.route}`}
             />

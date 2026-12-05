@@ -50,6 +50,7 @@ function Page({ route }: { readonly route: Route }): React.JSX.Element {
     case 'title':
       return (
         <TitleScreen
+          characterId={characterId}
           onPlay={start}
           onCreate={() => {
             go('create');

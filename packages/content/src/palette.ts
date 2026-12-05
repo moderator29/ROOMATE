@@ -163,7 +163,7 @@ export const CAMERA = {
    * BUILD_SPEC first set a flat 50, which read as a plan view at every size.
    */
   pitchLandscape: 33,
-  pitchPortrait: 58,
+  pitchPortrait: 42,
   /** Aspect ratios those two apply at; between them the pitch is blended. */
   portraitAspect: 0.55,
   landscapeAspect: 1.3,
@@ -181,10 +181,10 @@ export const CAMERA = {
    * portrait pulls back rather than showing a single corner, and a wide
    * desktop window does not end up staring at the far wall.
    */
-  framedWidth: 8,
+  framedWidth: 5.5,
   /** Bounds on that distance, so neither extreme viewport looks silly. */
   distanceNear: 10,
-  distanceMid: 16,
+  distanceMid: 12,
   smoothingMs: 150,
   /**
    * The dollhouse end of the zoom: the whole flat in frame at once, the way

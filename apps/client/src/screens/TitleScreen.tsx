@@ -1,9 +1,12 @@
-import { t } from '@roomate/content';
+import { DEFAULT_CHARACTER_ID, t, type CharacterId } from '@roomate/content';
 import { Settings, Trophy } from 'lucide-react';
-import { Button, NightCity, RaccoonMark, Wordmark } from '../ui/index.ts';
+import { Button, NightCity, Wordmark } from '../ui/index.ts';
+import { RaccoonPreview } from './RaccoonPreview.tsx';
 import styles from './TitleScreen.module.css';
 
 export interface TitleScreenProps {
+  /** Whose raccoon stands on the title. The player's, once they have one. */
+  readonly characterId?: CharacterId;
   readonly onPlay: () => void;
   readonly onCreate: () => void;
   readonly onSettings: () => void;
@@ -12,6 +15,7 @@ export interface TitleScreenProps {
 
 /** The app board's middle phone, built out. */
 export function TitleScreen({
+  characterId = DEFAULT_CHARACTER_ID,
   onPlay,
   onCreate,
   onSettings,
@@ -28,7 +32,7 @@ export function TitleScreen({
       <div className={styles.hero}>
         <span className={styles.heroGlow} aria-hidden="true" />
         <span className={styles.heroArt}>
-          <RaccoonMark characterId="boss" variant="body" size={150} title="The Boss" />
+          <RaccoonPreview characterId={characterId} height={230} testId="title-raccoon" />
         </span>
       </div>
 

@@ -93,7 +93,8 @@ function Model({ url, animated, turn }: ModelProps): React.JSX.Element {
 
 export interface RaccoonStageProps {
   readonly characterId: CharacterId;
-  /** Play the idle clip. Off renders one frame and stops, for a side card. */
+  /** Play the idle clip. Every raccoon on Create is alive; this is the seam
+   * for turning the two side cards still if a phone ever needs it. */
   readonly animated: boolean;
   readonly turn: { readonly current: StageTurn };
 }

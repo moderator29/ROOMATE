@@ -304,3 +304,24 @@ Queued for the four, in order:
 - [ ] Camera: raccoon is out of frame, band of empty backdrop across the top third
 - [ ] Remove the stray `apps/client/hud-preview.html` (a second Vite entry point)
 - [ ] Add `export * from './copy/index.js';` to `packages/content/src/index.ts`
+
+### The one-day architectural guard (Gate 1, do before more content)
+Three agents that never spoke to each other — A5, A8 and A10 — independently
+reached the same conclusion: a handful of seams added now cost about a day and
+are multi-week rewrites if skipped. Nothing visible changes.
+
+- [ ] `playerId` that survives a refresh. Today a pet, a job, a car and a second
+      home would all vanish on reload, so every feature built before this is
+      built on sand
+- [ ] Thread `Ruleset` / `TuningProfile` through the sim instead of importing
+      `FLAT_3B`, `NEEDS`, `ECONOMY`, `CLOCK` at module scope. `tuning.ts`
+      already defines it and nothing reads it. On the critical path for a
+      second world, a difficulty mode and every admin-tuned value
+- [ ] `placeKey` on join options, `schemaVersion` on `ApartmentDef`
+- [ ] A `useVenue()` hook so the client stops importing `FLAT_3B` directly
+- [ ] An `assetUrl()` helper
+- [ ] Move the simulation out of the browser. `localGame.ts` owns the clock,
+      needs, balance, cleanliness, rent, quests and events, while the server
+      owns position and a fridge boolean. Four players in one room see four
+      different clocks and four different balances. It is a correctness bug, a
+      security hole and a demo-killer at once

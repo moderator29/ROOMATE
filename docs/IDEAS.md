@@ -31,3 +31,33 @@ Suggestions from Claude Code. Small polish inside scope is done directly; anythi
 - **Destination cards carry a preview thumbnail.** The world-map seed has an icon slot; a small
   rendered still of each place would sell the expansion far better than a lock glyph. Medium, and
   it needs art.
+
+## Two founder decisions, raised 2026-12-05
+
+Neither blocks Gate 1. Both change what you will see later, so they are yours.
+
+**1. Ten researched countries at launch, not a hundred.**
+A5 measured the real cost against three packs it actually wrote and sourced:
+30 to 47 hours per country at the standard your brief sets, so 3,000 to 4,700
+hours for a hundred. That is two to three years of one full-time researcher
+before any art or engineering. The proposal is a catalogue: all hundred listed
+on the map from day one, ten researched and open, ninety honestly marked, with
+a visible ladder from listed to preview to open as research clears review. The
+quality standard does not drop; the launch count does. The requirement that
+actually matters, that no country is a template with a flag swapped, is still
+met.
+
+**2. Flags and landmarks, or a per-country motif.**
+Your references 01, 03, 05 and 06 show floating islands with the Eiffel Tower
+next to a pagoda. A5 argues that is the postcard view and sits against your own
+anti-stereotype rule, and has designed instead a colour pair and an abstract
+motif per country, with the world art pointed at reference 07's toy street: a
+market shed, a terrace, a back lane with overhead cables. More distinctive in
+low poly, cheaper, and it ages better. It is your call and the design is
+written both ways.
+
+**3. One spend to note.** The immigration gate is the only gate with a
+non-founder approval: a legal read before release. A few thousand pounds, and
+on A5's reading the best-value spend in the whole expansion. There is also a
+cheaper fallback designed: one travel token, no office, no categories, no
+refusal.

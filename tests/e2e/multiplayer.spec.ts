@@ -20,6 +20,26 @@ import { expect, test, type Page } from '@playwright/test';
 const SLOW = 60_000;
 test.setTimeout(240_000);
 
+/**
+ * Two pages in one browser: only one of them can be in front, and Chromium
+ * stops animating and throttles the other. A real pair of players each have
+ * their own screen, so the throttling is switched off here.
+ */
+test.use({
+  launchOptions: {
+    executablePath: process.env['PLAYWRIGHT_CHROMIUM'] ?? '/opt/pw-browsers/chromium',
+    args: [
+      '--no-sandbox',
+      '--use-gl=angle',
+      '--use-angle=swiftshader',
+      '--enable-unsafe-swiftshader',
+      '--disable-background-timer-throttling',
+      '--disable-backgrounding-occluded-windows',
+      '--disable-renderer-backgrounding',
+    ],
+  },
+});
+
 const SHOTS = 'docs/screens/multiplayer';
 
 /** Where the fridge is reached from, and where a raccoon spawns. */

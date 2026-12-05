@@ -1,14 +1,176 @@
 # TODO
 
-Claude Code keeps this file current: plan first, tick as it goes, add new items as found.
+Live task list. Claude Code keeps this current: plan first, tick as it goes, add new items the moment they are found.
+
+Status key: `[ ]` not started · `[~]` in progress · `[x]` done · `[!]` blocked
+
+---
 
 ## Waiting on Stainless
-- [ ] Paste the Meshy API key into .env
-- [ ] Choose the game server host and have the account ready
-- [ ] Connect Vercel to this repo
 
-## Prompt 01: Characters
-- [ ] (Claude Code writes the plan here)
+Nothing blocking prompt 01. These are needed before the end of prompt 02.
+
+- [!] **Railway**: no `RAILWAY_TOKEN` in this environment. Either add one as a secret so the server deploy and logs can be automated, or I write you the exact dashboard clicks and you connect the repo by hand. (Blocks step 9 of prompt 02 only; everything up to it runs.)
+- [ ] **Answers to the kickoff questions** (in the chat message with this plan).
+- [x] ~~Meshy API key~~ — set in this environment, verified, 3105 credits available.
+- [x] ~~Vercel connected~~ — API reachable; no ROOMATE project exists yet, so I will create and link it.
+- [x] ~~Git remote~~ — `moderator29/ROOMATE`, private, default branch `main`.
+
+---
+
+## Prompt 00: Kickoff — done
+
+- [x] Read CLAUDE.md, BUILD_SPEC.md, all prompts, SOURCES.md, NETWORK.md, DECISIONS.md, IDEAS.md, ASSETS.csv, START-HERE.md
+- [x] Open and study every image in `docs/refs/` and `docs/refs/characters/`
+- [x] Environment check: Node 22.23.5, pnpm 10.28.0, git 2.43.0, Playwright + Chromium present, `gh` authenticated
+- [x] Network check: all required hosts reachable (Meshy, npm, GitHub, Vercel, Railway, Kenney, Poly Haven, Colyseus docs, fonts)
+- [x] Meshy key verified with a free balance call — never printed
+- [x] Write this plan
+- [x] Ask every question in one list
+
+---
+
+## Prompt 01: Characters via Meshy API
+
+### 01.1 Setup
+- [ ] Branch `demo-characters`
+- [ ] Read current Meshy API docs at docs.meshy.ai: auth, image-to-3D, remesh, texture, rigging, animation, polling, rate limits, credit costs, result licence/visibility
+- [ ] Record the endpoints and exact credit costs in `docs/DECISIONS.md`
+- [ ] Create `.env` locally (gitignored) and confirm `.gitignore` covers it
+- [ ] Write `tools/meshy/make-characters.ts` + `pnpm meshy:characters` script
+- [ ] Resumable run ledger at `tools/meshy/runs.json` so a rerun never pays twice
+- [ ] Print the estimated total credit cost before the first paid call; stop if over 600
+
+### 01.2 The Boss (first, as the pilot)
+- [ ] Image-to-3D from `boss.png`: textured, PBR, symmetry, T-pose, ~10k poly game mesh
+- [ ] Poll politely; persist task ids and status
+- [ ] Humanoid auto-rig
+- [ ] Animations: relaxed idle, casual walk, light jog (same three ids for all characters)
+- [ ] Download; merge to one GLB with clips named exactly `idle`, `walk`, `run` (glTF-Transform)
+- [ ] Optimise: weld, dedupe, prune, simplify only if over budget, meshopt, textures ≤1024 KTX2/WebP
+- [ ] Verify: under 12,000 triangles, under 3 MB
+- [ ] Build `apps/client/src/dev/ModelViewer.tsx` (dev only): slow turntable, buttons for idle/walk/run
+- [ ] Playwright screenshots: front, side, back, and each animation → `docs/screens/characters/`
+- [ ] Compare against `boss.png` myself: fur colour, sunglasses, double gold chain, proportions
+- [ ] Regenerate once with adjusted settings if clearly wrong (within budget)
+
+### 01.3 The Bill-Payer and The Freeloader
+- [ ] Same pipeline for `billpayer.png` (white shirt, loose tie, lanyard, grey trousers)
+- [ ] Same pipeline for `freeloader.png` (yellow T-shirt, plaid shorts, blue slides)
+- [ ] Screenshots and visual comparison for each
+
+### 01.4 Close out
+- [ ] Log all three in `ASSETS.csv`: file, source image, tool Meshy, task ids, date, licence owned by ROOMATE
+- [ ] `pnpm typecheck`, `pnpm lint`, `pnpm test` green
+- [ ] Re-audit with a fresh review subagent; fix findings
+- [ ] Commit, push, open PR with screenshots
+- [ ] Report: credits used, triangle count and file size per model
+
+---
 
 ## Prompt 02: Stage 0 demo
-- [ ] (Claude Code writes the plan here)
+
+### 02.1 Visual target
+- [ ] Branch `demo-stage0`
+- [ ] Write `docs/VISUAL_TARGET.md`: 8–10 palette hexes (walls, floor, trim, wood, fabric, plant green, accent, shadow tint), wall and floor treatment, camera angle/height/FOV, light setup, prop list, type and UI style from the concept boards
+- [ ] Record the palette in `docs/DECISIONS.md`
+
+### 02.2 Scaffold
+- [ ] pnpm workspaces monorepo exactly per "Repo structure": `apps/client`, `apps/server`, `packages/sim`, `packages/content`, `packages/shared`
+- [ ] Strict TypeScript (no `any`, no `@ts-ignore`), ESLint, Prettier
+- [ ] vitest + Playwright wired
+- [ ] Root `pnpm dev` runs client and server together
+- [ ] `.env.example` current
+- [ ] GitHub Actions: typecheck, lint, test on every push
+- [ ] Import boundaries enforced: `sim` imports only `content` and `shared`; nothing imports from `apps`
+- [ ] PWA manifest and icons, installable, full screen
+
+### 02.3 The room
+- [ ] `packages/content/apartment/flat-3b.ts`: kitchen + living area as data (ids, footprints, interaction points per spec)
+- [ ] Build meshes from the data: walls, floor, window, fridge, cooker, sink, counter, table and chairs, sofa, TV on stand, rug, 2–3 plants, lamp, wall picture
+- [ ] CC0 props from `docs/SOURCES.md` recoloured to the palette, or clean simple meshes; log every download in `ASSETS.csv`
+- [ ] Near walls cut low (1.1 m) so the camera sees in; full-height north and west
+- [ ] Soft daylight, one directional + one hemisphere light, gentle contact shadows
+- [ ] Fixed three-quarter camera, 35° FOV, ~50° down
+- [ ] Screenshot beside references 03–06 and fix mismatches
+- [ ] **Re-audit #1** (fresh subagent) and fix
+
+### 02.4 Characters in scene
+- [ ] `CharacterRig` interface; `CapsuleRig` fallback; `GlbRig` for the three models
+- [ ] Animation state machine: idle/walk/run with 150 ms crossfade
+- [ ] Code-made striped spring tail on the hip bone
+- [ ] Start screen in concept-board style: ROOMATE logo type, "Pick your raccoon", three raccoons turning on pedestals, name field, Play button
+- [ ] Design tokens: one type scale, one spacing scale, one palette; Lucide icons only; no emoji
+
+### 02.5 Movement
+- [ ] Joystick bottom left (touch), WASD/arrows (desktop), tap/click to walk
+- [ ] Smooth acceleration and stop, facing direction of travel
+- [ ] Collision with walls and furniture, sliding
+- [ ] Walk 2.2 m/s and run 3.6 m/s (hold to run)
+- [ ] Camera follows smoothly, never clips walls, two zoom levels
+- [ ] Safe areas respected; no scroll, bounce, pinch-zoom, text select or double-tap zoom
+
+### 02.6 Multiplayer
+- [ ] Colyseus 0.18 room in `apps/server`
+- [ ] Create room → 4-letter code + share link; join by link or code
+- [ ] Up to 4 players; server owns positions; every message validated with zod
+- [ ] Client predicts own movement; interpolates others at 10 Hz
+- [ ] Nameplates: character name + player name
+- [ ] Leave and rejoin returns you to the room
+- [ ] "2 in the room" counter
+- [ ] **Re-audit #2** (fresh subagent) and fix
+
+### 02.7 Fridge and emote
+- [ ] Tap fridge: door swings, interior light on, warm spill on floor, raccoon reach, auto-close after a few seconds
+- [ ] Everyone in the room sees it
+- [ ] Emote button pops a "!" mark above the raccoon for everyone
+- [ ] Sounds: footsteps, fridge open/close, emote pop, one soft background loop (CC0, logged in `ASSETS.csv`)
+- [ ] Mute button that remembers its setting; audio unlocked on the Play tap
+
+### 02.8 Polish
+- [ ] Loading screen with progress bar and the ROOMATE name
+- [ ] Friendly errors with retry: room not found, room full, can't reach server
+- [ ] Every button has hover, pressed and disabled states; everything eases
+- [ ] "Copy invite link" button
+- [ ] "Open in your browser" notice inside social-app browsers
+- [ ] Pixel ratio capped at 2, drops under load; rendering pauses when tab hidden
+
+### 02.9 Ship
+- [ ] Client to Vercel (create and link the project)
+- [ ] Server to Railway from GitHub: `railway.json` or Dockerfile for `apps/server`, build and start commands, `/health` route, `PORT` from Railway
+- [ ] One env var: `VITE_SERVER_URL`
+- [ ] Test the live link with two Playwright browsers in separate contexts: join, move, open the fridge
+- [ ] Debug overlay behind `?debug=1` only: fps, ping, players, triangles
+
+### 02.10 Proof pack
+- [ ] Screenshots at all five sizes (390×844, 360×780, 820×1180, 1180×820, 1440×900) → `docs/screens/`
+- [ ] Each beside the reference it matches
+- [ ] Measure: load size, frame rate (mid-tier mobile emulation), ping
+- [ ] 20–30 s screen recording of two browsers in one room
+- [ ] `docs/DEMO.md`: live link, how to join from two phones in three lines, screenshots, measurements, honest real-vs-placeholder list
+- [ ] **Re-audit #3** (fresh subagent) and fix
+- [ ] Commit, push, open PR with screenshots
+
+### Budgets to hold throughout
+- [ ] First load under 8 MB; initial JS under 450 KB gzipped
+- [ ] 30 fps or better in mid-tier mobile emulation
+- [ ] Each raccoon under 12,000 triangles
+- [ ] Zero console errors or warnings we caused
+
+---
+
+## Prompt 03: Audit
+
+- [ ] Branch `demo-audit`
+- [ ] Fresh review subagents, one per area: code, security, visuals, finish, game feel, performance, tests, docs
+- [ ] Write findings to `docs/AUDIT.md`, grouped by area and ranked by severity
+- [ ] Fix every critical and major item
+- [ ] Re-run all checks; update `docs/AUDIT.md` with fixed vs left
+- [ ] Commit, push, open PR
+- [ ] Final report to Stainless with the founder message
+
+---
+
+## Found along the way
+
+- [ ] (new items get added here as they appear)

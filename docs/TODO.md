@@ -478,3 +478,55 @@ Note for when it does deploy: `VITE_SERVER_URL` is still
 `PENDING_RAILWAY_SERVER_URL`, so multiplayer will show its friendly
 cannot-reach-server screen until Railway is up. The title, character test,
 creator and the flat all run client-side and will work.
+
+---
+
+## Frontend / visuals grind — three parallel lanes (2026-12-05)
+
+Founder's ask: "components upgrade, visuals, shapes, the whole vibes",
+worked fully autonomously. Split into three lanes with disjoint file
+ownership so the work cannot collide. None of the lanes touches git; the
+lead commits.
+
+### Lane A — component system (`apps/client/src/ui/**`, `styles/**`)
+- [ ] Every one of the ~35 components raised to a shipped-game standard
+- [ ] One deliberate radius/shape scale across the set
+- [ ] hover, active, disabled and `:focus-visible` on every control
+- [ ] Depth from light and blur rather than thick ink outlines — but not
+      where a comment says the outline is load-bearing for contrast
+- [ ] Nothing appears without a transition; `prefers-reduced-motion` honoured
+- [ ] Component gallery page, shot at 390x844 and 1440x900
+- Additive API only: other lanes import these components live, so no
+  renamed exports and no changed prop types.
+
+### Lane B — screens and flow (`apps/client/src/screens/**`, `app/**`)
+- [ ] TitleScreen first: first impression matters most
+- [ ] WelcomeScreen and the flow into the game
+- [ ] CreateCharacterScreen: button shapes, selection options, composition.
+      The known trap: widening the middle column clips "THE FREELOADER",
+      and 14px is the floor, so this must be solved by layout, not by
+      smaller type.
+- [ ] Home, Profile, Stats, Map, Settings
+- [ ] Screen-to-screen transitions — nothing pops
+- The five deliberate empty states keep their approved copy. Better
+  presentation, no invented content.
+
+### Lane C — scene and game feel (`apps/client/src/scene|game|hud/**`)
+- [ ] Lighting and materials to reference 04: soft even daylight, green
+      bounce, real depth. The biggest single lever on looking professional.
+- [ ] Raccoon movement: quick acceleration, short stop, turn into motion,
+      clean idle/walk/run blending
+- [ ] Camera follows smoothly, never clips a wall
+- [ ] Feedback on every interaction: highlight, animation, mark overhead
+- [ ] HUD shapes to the concept boards; thumb zone on a phone in portrait
+- [ ] Error boundary around the live canvas (uses the existing component)
+
+### Lead's own lane
+- [x] The eight roadmap documents, `docs/roadmap/` — pushed as `65e14fa`
+- [ ] Review each lane's work before it is committed
+- [ ] Fresh re-audit once the lanes land, and fix what it finds
+
+### Still true, still blocking
+- Nothing is deployed. Account access, not code. See the section above.
+- The frame rate on a real mid-range Android has never been measured. This
+  container has no GPU, so it cannot be measured here at all.

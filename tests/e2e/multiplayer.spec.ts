@@ -42,9 +42,6 @@ test.use({
 
 const SHOTS = 'docs/screens/multiplayer';
 
-/** Where the fridge is reached from, and where a raccoon spawns. */
-const FRIDGE_WALK_MS = 7000;
-
 async function join(page: Page, name: string, code: string | null): Promise<void> {
   const url = code === null ? '/net.html?debug=1' : `/net.html?flat=${code}&debug=1`;
   await page.goto(url);
@@ -124,11 +121,15 @@ test('two raccoons share one flat', async ({ browser }) => {
 
   await guest.screenshot({ path: `${SHOTS}/guest-sees-host-move.png` });
 
-  // The host walks the rest of the way to the fridge and opens it; the guest's
-  // own copy of the room state must change too.
-  await hold(host, 'KeyD', FRIDGE_WALK_MS);
-  await hold(host, 'KeyW', 1500);
-  await host.getByTestId('use-fridge').click();
+  // The host walks the rest of the way to the kitchen. The fridge button is
+  // live only within reach, which is also how the player knows, so the walk
+  // simply carries on until it is.
+  const fridgeButton = host.getByTestId('use-fridge');
+  for (let attempt = 0; attempt < 24 && (await fridgeButton.isDisabled()); attempt += 1) {
+    await hold(host, attempt % 3 === 2 ? 'KeyW' : 'KeyD', 700);
+  }
+  await expect(fridgeButton).toBeEnabled({ timeout: SLOW });
+  await fridgeButton.click();
 
   await expect(guest.getByTestId('use-fridge')).toContainText('Close fridge', { timeout: SLOW });
   await expect(host.getByTestId('use-fridge')).toContainText('Close fridge');

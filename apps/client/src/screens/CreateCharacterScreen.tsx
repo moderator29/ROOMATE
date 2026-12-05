@@ -11,6 +11,7 @@ import {
 import { Button, Field, Panel, RaccoonMark, Screen, cx, tap, vars } from '../ui/index.ts';
 import { displayNameError, DISPLAY_NAME_MAX, useProfile } from '../state/profile.ts';
 import { useRouter } from '../state/router.ts';
+import { useWelcomeStep } from '../state/welcome.ts';
 import { useToasts } from '../state/toasts.ts';
 import { SubHeader } from './SubHeader.tsx';
 import styles from './CreateCharacterScreen.module.css';
@@ -39,6 +40,8 @@ export function CreateCharacterScreen({
   const back = useRouter((s) => s.back);
   const profile = useProfile();
   const setIdentity = useProfile((s) => s.setIdentity);
+  const completeWelcomeStep = useProfile((s) => s.completeWelcomeStep);
+  const welcomeStep = useWelcomeStep();
   const pushToast = useToasts((s) => s.push);
 
   const [step, setStep] = useState(0);
@@ -64,6 +67,12 @@ export function CreateCharacterScreen({
     setIdentity({ name: name.trim(), characterId, personality });
     pushToast(t('create.done.toast'), 'success');
     tap([12, 40, 12]);
+    // Mid-journey, naming a raccoon is step three: go back for the rest.
+    if (welcomeStep !== null && welcomeStep.phase === 'shell') {
+      completeWelcomeStep('character');
+      go('welcome');
+      return;
+    }
     go('play');
   };
 

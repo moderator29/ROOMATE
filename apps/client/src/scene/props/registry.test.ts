@@ -15,7 +15,9 @@ describe('prop builders', () => {
   it('has a builder for every kind the flat uses', () => {
     for (const object of FLAT_3B.objects) {
       expect(BUILDERS[object.kind], `${object.kind} has no builder`).toBeTypeOf('function');
-      expect(BUILDERS[object.kind](object).length, `${object.id} builds nothing`).toBeGreaterThan(0);
+      expect(BUILDERS[object.kind](object).length, `${object.id} builds nothing`).toBeGreaterThan(
+        0,
+      );
     }
   });
 

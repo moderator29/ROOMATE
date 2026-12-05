@@ -116,7 +116,14 @@ export function WelcomeScreen(): React.JSX.Element | null {
         <Button
           size="l"
           block
-          onClick={step.id === 'character' ? () => { tap(); go('create'); } : clear}
+          onClick={
+            step.id === 'character'
+              ? () => {
+                  tap();
+                  go('create');
+                }
+              : clear
+          }
           testId="welcome-action"
         >
           {action}

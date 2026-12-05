@@ -28,3 +28,13 @@ shows, and that table is the authority, not the filename.
 | 07-raccoon-character-mood.jpg | Attitude: cosy, tired, shameless, lovable |
 
 Images 03 to 06 are screenshots of other games. Match palette, camera, scale and prop style only. Copy nothing from them.
+
+## Characters come from one place only
+
+The founder's rule, 2026-12-05: **the only character reference is the approved
+Meshy-generated raccoons in `docs/refs/characters/`.**
+
+Every screenshot and image sent in chat is a reference for *style* — palette,
+camera, scale, lighting, interface weight, prop language. None of them is ever
+a reference for a character. Do not take a face, a body, a proportion, an
+outfit or a silhouette from any of them.

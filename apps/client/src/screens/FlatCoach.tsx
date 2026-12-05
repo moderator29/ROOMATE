@@ -4,7 +4,11 @@ import { CoachMark, type CoachAnchor } from '../ui/index.ts';
 import { useGameStore } from '../game/store.ts';
 import { useProfile } from '../state/profile.ts';
 import { useWelcomeStep } from '../state/welcome.ts';
-import { welcomeStepNumber, WELCOME_STEP_COUNT, type WelcomeStepId } from '../state/welcomeSteps.ts';
+import {
+  welcomeStepNumber,
+  WELCOME_STEP_COUNT,
+  type WelcomeStepId,
+} from '../state/welcomeSteps.ts';
 import { useToasts } from '../state/toasts.ts';
 
 /** Which control each in-flat step points at. */

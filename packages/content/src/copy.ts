@@ -164,6 +164,8 @@ export const SHELL_COPY = {
   'welcome.skip': 'Skip the tour',
   'welcome.skip.toast': 'Tour skipped. It all lives in the pause menu.',
   'welcome.done.toast': 'Tour done. Flat 3B is yours now.',
+  'settings.tour.heading': 'Welcome tour',
+  'settings.tour.note': 'Run the first-run walkthrough again, from the top.',
   'welcome.replay': 'Replay the welcome tour',
   'welcome.replay.toast': 'Tour reset. It starts the next time you play.',
   'welcome.got': 'Got it',

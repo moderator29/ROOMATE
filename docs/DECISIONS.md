@@ -54,3 +54,20 @@ reference.
 Related: several reference filenames describe the wrong image.
 `docs/refs/VISUAL_REFERENCE_LIBRARY.md` records the real contents and is the
 authority, not the filename.
+
+## 2026-12-05 — The flat is merged by material, not drawn prop by prop
+
+Agent A2. Every prop, wall and floor in `packages/content` is described as a
+list of parts (a shape, a colour, a place). At mount the parts are baked into
+world space and merged by material, so a flat holding about 650 boxes draws as
+about fifty meshes. Parts that have to move — a fridge door, a washing machine
+door, a television picture, a lamp — are left out of the merge and given a
+named child group, and only props that carry verbs get one.
+
+No new dependency: `mergeGeometries` ships inside three 0.187 at
+`three/examples/jsm/utils/BufferGeometryUtils.js`.
+
+Consequences: adding a prop means writing a builder, not a component; a new
+colour costs a draw call, so decor reuses palette hexes; and anything that
+needs to animate must be exposed as a named node rather than found by walking
+the scene.

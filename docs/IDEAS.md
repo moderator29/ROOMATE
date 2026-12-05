@@ -61,3 +61,44 @@ non-founder approval: a legal read before release. A few thousand pounds, and
 on A5's reading the best-value spend in the whole expansion. There is also a
 cheaper fallback designed: one travel token, no office, no categories, no
 refusal.
+
+---
+
+## A2 — World and art, 5 December 2026
+
+Five suggestions from building the cutaway flat. Nothing here is built; each
+line says what it adds and roughly how big it is.
+
+**1. A camera that breathes with the action (medium, half a day).**
+The in-game board shows the whole flat at once; the live camera frames about
+six metres and follows the raccoon. Both are right at different moments. A
+single `zoom` value that eases between "dollhouse" (whole flat, used on the
+home screen, on entering a room and while a menu is open) and "close" (the
+following camera, used while moving) would give us the board's composition
+without losing the game camera. `HouseScene` already takes a `distance` prop,
+so it is a state machine and an ease, not a rewrite.
+
+**2. Rooms that light themselves (small, two hours).**
+Each room could carry a `warmth` value in the apartment data, and the painted
+light pools could fade up and down with the clock and with whether anyone is
+in the room. A dark bedroom with one lit bedside lamp beside a bright kitchen
+is most of what makes the founder's board feel warm, and it costs no lights:
+the pools are already geometry.
+
+**3. Furniture the player can move (large, several days).**
+The flat is data and the art is built from that data, so dragging a sofa is
+already a position change plus a collision rebuild. The blueprint promises
+"furniture can be upgraded and repositioned". A grid-snapped drag in a build
+mode would land one of the batch-two promises early and would not need new art.
+
+**4. Seasonal and event dressing (small, a day).**
+Bunting, pictures, the wall sign and the rug are all one object kind each. A
+`dressing` set in content — "default", "party", "winter" — could swap colours
+and swap in a few extra objects for an event. Cheap, and it makes a live game
+look live.
+
+**5. A prop sheet page in the dev routes (small, three hours).**
+Every prop kind rendered on a turntable at a fixed scale, side by side, so a
+new prop can be checked against the ones beside it before it goes in the room.
+We found a geometry bug today only because the whole flat was on screen; a
+sheet would have shown it in a second.

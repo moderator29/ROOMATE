@@ -14,6 +14,7 @@ import {
 import { SHELL_TABS } from './navigation.tsx';
 import { useProfile, XP_PER_LEVEL } from '../state/profile.ts';
 import { isRoute, useRouter, type Route } from '../state/router.ts';
+import { useStartRoute } from '../state/welcome.ts';
 import styles from './HomeScreen.module.css';
 
 interface HomeRow {
@@ -58,6 +59,7 @@ const ROWS: readonly HomeRow[] = [
 /** The app board's right-hand phone: profile, four rows, bottom bar. */
 export function HomeScreen(): React.JSX.Element {
   const go = useRouter((s) => s.go);
+  const startRoute = useStartRoute();
   const profile = useProfile();
   const name = profile.name === '' ? t('home.player.unnamed') : profile.name;
 
@@ -109,7 +111,7 @@ export function HomeScreen(): React.JSX.Element {
               icon={row.icon}
               tone={row.tone}
               onClick={() => {
-                go(row.route);
+                go(row.route === 'play' ? startRoute : row.route);
               }}
               art={
                 row.route === 'leaderboard' ? (

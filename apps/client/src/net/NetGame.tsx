@@ -8,7 +8,7 @@
  * `<AdaptiveQuality>` inside the canvas — and keep its own interface outside.
  */
 
-import { useCallback, useMemo, useRef } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import { Hand, Megaphone } from 'lucide-react';
 import { FLAT_3B, type CharacterId } from '@roomate/content';
 import { buildObstacles, type MoverState } from '@roomate/sim';
@@ -55,6 +55,8 @@ function Inside({ characterId }: { readonly characterId: CharacterId }): React.J
   const focus = useRef<[number, number, number]>([start.x, CAMERA_AIM_HEIGHT, start.z]);
   const motion = useRef<Motion>({ ...start });
   const nearFridge = useRef(false);
+  // Only the change crosses into React: this is read every frame.
+  const [inReach, setInReach] = useState(false);
 
   const onMove = useCallback((state: MoverState): void => {
     focus.current[0] = state.x;
@@ -64,8 +66,12 @@ function Inside({ characterId }: { readonly characterId: CharacterId }): React.J
     motion.current.speed = state.speed;
     motion.current.facing = state.facing;
     const point = FRIDGE?.interactAt;
-    nearFridge.current =
+    const near =
       point !== undefined && Math.hypot(state.x - point.x, state.z - point.z) <= REACH_M;
+    if (near !== nearFridge.current) {
+      nearFridge.current = near;
+      setInReach(near);
+    }
   }, []);
 
   const fridgeOpen = useNetStore((s) => s.fridgeOpen);
@@ -77,6 +83,7 @@ function Inside({ characterId }: { readonly characterId: CharacterId }): React.J
     playSound('tap');
     navigator.vibrate?.(8);
     if (!nearFridge.current) {
+      // The button is disabled out of reach; this is the belt and braces.
       pushToast('Walk to the fridge first', 'info');
       return;
     }
@@ -121,7 +128,9 @@ function Inside({ characterId }: { readonly characterId: CharacterId }): React.J
           type="button"
           className="net-button net-action net-action--primary"
           onClick={useFridge}
+          disabled={!inReach}
           data-testid="use-fridge"
+          title={inReach ? undefined : 'Walk to the fridge to use it'}
         >
           <Hand size={20} aria-hidden />
           {fridgeOpen ? 'Close fridge' : 'Open fridge'}

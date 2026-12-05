@@ -56,7 +56,7 @@ for (const [name, width, height] of SIZES) {
       log.push('INFO no action button after walking');
     }
 
-    await page.click('[data-testid="radial-core"]');
+    await page.click('[data-testid="radial-centre"]');
     await page.waitForTimeout(600);
     await page.screenshot({ path: `${OUT}/phone-radial.png` });
     await page.keyboard.press('Escape');

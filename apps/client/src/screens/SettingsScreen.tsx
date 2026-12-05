@@ -21,6 +21,7 @@ export function SettingsScreen(): React.JSX.Element {
   const settings = useProfile((s) => s.settings);
   const setSetting = useProfile((s) => s.setSetting);
   const reset = useProfile((s) => s.reset);
+  const resetWelcome = useProfile((s) => s.resetWelcome);
   const pushToast = useToasts((s) => s.push);
   const [confirming, setConfirming] = useState(false);
 
@@ -102,6 +103,22 @@ export function SettingsScreen(): React.JSX.Element {
           </div>
         </Panel>
       </div>
+
+      <Panel title={t('settings.tour.heading')}>
+        <p className={styles.note}>{t('settings.tour.note')}</p>
+        <div className={styles.danger}>
+          <Button
+            variant="secondary"
+            onClick={() => {
+              resetWelcome();
+              pushToast(t('welcome.replay.toast'));
+            }}
+            testId="replay-tour-button"
+          >
+            {t('welcome.replay')}
+          </Button>
+        </div>
+      </Panel>
 
       <Panel title={t('settings.reset.heading')}>
         <p className={styles.note}>{t('settings.reset.note')}</p>

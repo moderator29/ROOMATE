@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { FLAT_3B } from './flat-3b.js';
+import { interactables, tagAnchor } from './types.js';
 import type { ObjectDef, Rect } from './types.js';
 
 const inside = (x: number, z: number, r: Rect): boolean =>
@@ -127,6 +128,38 @@ describe('Flat 3B', () => {
         const overlapZ = a.z[0] < b.z[1] && b.z[0] < a.z[1];
         expect(overlapX && overlapZ, `${a.id} overlaps ${b.id}`).toBe(false);
       }
+    }
+  });
+
+  it('hangs an action tag above every object a player can act on', () => {
+    const acted = interactables(FLAT_3B);
+    expect(acted.length).toBeGreaterThan(5);
+    for (const o of acted) {
+      const tag = tagAnchor(o);
+      expect(tag.x, `${o.id}'s tag drifted off it`).toBeCloseTo(o.x, 5);
+      expect(tag.z, `${o.id}'s tag drifted off it`).toBeCloseTo(o.z, 5);
+      expect(tag.y, `${o.id}'s tag is inside it`).toBeGreaterThan((o.elevation ?? 0) + o.height);
+      expect(tag.y, `${o.id}'s tag floats away`).toBeLessThan((o.elevation ?? 0) + o.height + 0.6);
+    }
+  });
+
+  it('furnishes every room in the flat', () => {
+    for (const room of FLAT_3B.rooms) {
+      const count = FLAT_3B.objects.filter((o) => o.room === room.id).length;
+      expect(count, `${room.id} is empty`).toBeGreaterThanOrEqual(2);
+    }
+  });
+
+  it('gives every room a floor to lay', () => {
+    for (const room of FLAT_3B.rooms) {
+      expect(['board', 'tile']).toContain(room.floor);
+    }
+  });
+
+  it('only turns solid objects by right angles, as collision assumes', () => {
+    for (const o of FLAT_3B.objects) {
+      if (!o.solid) continue;
+      expect(o.rotation % 90, `${o.id} is turned ${o.rotation} degrees`).toBe(0);
     }
   });
 

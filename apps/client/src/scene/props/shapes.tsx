@@ -38,9 +38,10 @@ export type Vec3 = readonly [number, number, number];
  *   a shadow on the floor it is painted on.
  * - `leaf` is solid, plus the shader sway that keeps foliage and curtains alive.
  * - `glow` is painted light: a lit screen, a bulb, the inside of the fridge.
- * - `soft` is a flat translucent decal: a light pool or a contact shadow.
+ * - `soft` is a flat translucent decal: a contact shadow.
+ * - `pool` is a painted pool of warm light, which the hour dims or raises.
  */
-export type Surface = 'solid' | 'leaf' | 'floor' | 'glow' | 'soft';
+export type Surface = 'solid' | 'leaf' | 'floor' | 'glow' | 'soft' | 'pool';
 
 export type PartShape =
   | { readonly form: 'box'; readonly size: Vec3 }
@@ -132,11 +133,15 @@ export const decal = (
  * A painted pool of light: two discs, the outer one fainter, so the edge
  * steps down rather than ending in a hard line. There are no textures in
  * this project, so a gradient has to be built out of geometry.
+ *
+ * These are geometry rather than lights, so they do not know the time on
+ * their own: the `pool` surface is what lets the hour dim every one of them
+ * at once, faint at noon and warm at night.
  */
 export function lightPool(colour: string, at: Vec3, radius: number): Part[] {
   return [
-    disc(colour, at, radius, { surface: 'soft', opacity: 0.07 }),
-    disc(colour, [at[0], at[1] + 0.002, at[2]], radius * 0.6, { surface: 'soft', opacity: 0.1 }),
+    disc(colour, at, radius, { surface: 'pool', opacity: 0.09 }),
+    disc(colour, [at[0], at[1] + 0.002, at[2]], radius * 0.6, { surface: 'pool', opacity: 0.13 }),
   ];
 }
 /** Corner radius of a rounded box, held under a quarter of the short side. */

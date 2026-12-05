@@ -163,6 +163,8 @@ export function NetProvider({
       if (live.current === connection) live.current = null;
       remotes.current.clear();
       pending.current = [];
+      // The roster belongs to the connection that is going away.
+      useNetStore.getState().setRoommates([]);
       void connection.leave();
     };
   }, [targetCode, code, name, characterId]);

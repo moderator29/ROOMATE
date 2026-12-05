@@ -48,8 +48,20 @@ export const PROPS = {
   rug: '#d9c7a3',
   rugStripe: '#8fb57f',
   cushion: '#cf5a44',
+  /**
+   * The shaded red of a sofa's frame, under and behind the cushions. The one
+   * near-duplicate in the palette worth a draw call: with a single red the
+   * sofa read as a solid block at phone size in the first screenshot pass.
+   */
+  cushionShade: '#b4442f',
   /** Daylight through the window. */
   sky: '#cfe4ef',
+  /**
+   * The glass itself, deeper than the frame around it. Reuses the backdrop
+   * hex: a pane is the sky seen through a hole, and against the pale `sky`
+   * the whole window read as one white rectangle at phone size.
+   */
+  glass: '#b9cfd6',
   lampShade: '#f2e2b8',
   /** Warm light the lamps, the TV and the open fridge paint on the room. */
   glowWarm: '#ffd79a',
@@ -174,7 +186,47 @@ export const CAMERA = {
   distanceNear: 10,
   distanceMid: 16,
   smoothingMs: 150,
+  /**
+   * The dollhouse end of the zoom: the whole flat in frame at once, the way
+   * the in-game board draws it. Arriving on the flat and reading what is
+   * where wants this; playing wants the close values above, where a raccoon
+   * is a character rather than a speck. The two framings are the same camera
+   * at a different distance, so nothing else about the rig changes.
+   */
+  framedWidthWide: 13,
+  distanceNearWide: 17,
+  distanceMidWide: 27,
+  /** How long the ease between the two framings takes, in milliseconds. */
+  zoomEaseMs: 520,
 } as const;
+
+/** The two framings the camera eases between. */
+export type CameraZoom = 'close' | 'wide';
+
+export interface ZoomTuning {
+  /** Metres of room to keep in frame, side to side. */
+  readonly framedWidth: number;
+  readonly distanceNear: number;
+  readonly distanceMid: number;
+}
+
+/**
+ * The tuning for each framing, so the rig reads one record instead of
+ * choosing between fields. Everything else — field of view, pitch, yaw —
+ * is shared, so the ease is a change of distance and nothing else.
+ */
+export const CAMERA_ZOOM: Record<CameraZoom, ZoomTuning> = {
+  close: {
+    framedWidth: CAMERA.framedWidth,
+    distanceNear: CAMERA.distanceNear,
+    distanceMid: CAMERA.distanceMid,
+  },
+  wide: {
+    framedWidth: CAMERA.framedWidthWide,
+    distanceNear: CAMERA.distanceNearWide,
+    distanceMid: CAMERA.distanceMidWide,
+  },
+};
 
 /** Movement, from BUILD_SPEC "Player controller, camera and input". */
 export const MOVEMENT = {
@@ -219,7 +271,11 @@ export interface SkyKey {
   readonly skyColour: string;
   readonly groundColour: string;
   readonly hemisphere: number;
+  /** The colour at the horizon, behind the building. */
   readonly backdrop: string;
+  /** The colour overhead and the colour under the horizon line. */
+  readonly backdropHigh: string;
+  readonly backdropLow: string;
 }
 
 export const TIME_OF_DAY: readonly SkyKey[] = [
@@ -233,6 +289,8 @@ export const TIME_OF_DAY: readonly SkyKey[] = [
     groundColour: '#434a4f',
     hemisphere: 0.55,
     backdrop: '#2f3a52',
+    backdropHigh: '#1d2438',
+    backdropLow: '#3f4a63',
   },
   {
     hour: 7,
@@ -244,6 +302,8 @@ export const TIME_OF_DAY: readonly SkyKey[] = [
     groundColour: '#8d8c76',
     hemisphere: 0.95,
     backdrop: '#a8bcc4',
+    backdropHigh: '#8ba7b8',
+    backdropLow: '#d8c6ae',
   },
   {
     hour: 12,
@@ -255,6 +315,8 @@ export const TIME_OF_DAY: readonly SkyKey[] = [
     groundColour: '#8d8c76',
     hemisphere: 1.1,
     backdrop: '#b9cfd6',
+    backdropHigh: '#9dbdcb',
+    backdropLow: '#d4dcc9',
   },
   {
     hour: 18,
@@ -266,6 +328,8 @@ export const TIME_OF_DAY: readonly SkyKey[] = [
     groundColour: '#7e7560',
     hemisphere: 0.9,
     backdrop: '#d2a98a',
+    backdropHigh: '#9f93ae',
+    backdropLow: '#e8bf94',
   },
   {
     hour: 21,
@@ -277,6 +341,8 @@ export const TIME_OF_DAY: readonly SkyKey[] = [
     groundColour: '#4b5157',
     hemisphere: 0.6,
     backdrop: '#44506b',
+    backdropHigh: '#2c3550',
+    backdropLow: '#5e6579',
   },
 ] as const;
 
@@ -300,4 +366,54 @@ export const IDLE = {
   /** The whole scene breathes: a very slow swell on the fill light. */
   breathSeconds: 11,
   breathDepth: 0.035,
+} as const;
+
+/**
+ * The sky behind the building. A flat band of colour reads as a screenshot
+ * of a model; a soft vertical gradient with a gentle vignette reads as air.
+ * The three stops of each key in `TIME_OF_DAY` are laid out by these: the
+ * horizon colour sits at `horizon` up the viewport, the high colour above it
+ * and the low colour below.
+ */
+export const BACKDROP = {
+  /** Where the horizon stop sits, 0 at the bottom of the viewport, 1 at the top. */
+  horizon: 0.46,
+  /** How hard the corners darken. Low: it must never read as a vignette filter. */
+  vignette: 0.22,
+  /** How far out from the middle the vignette starts to bite. */
+  vignetteSoftness: 0.65,
+} as const;
+
+/**
+ * The painted pools of warm light under the lamps, the window and the
+ * television. They are geometry, not lights, so the hour has to be told to
+ * them: at noon a lamp pool is almost invisible, at night it is the only
+ * warmth in the room. Multiplies each pool's own opacity.
+ */
+export const LIGHT_POOL = {
+  byDay: 0.35,
+  byNight: 1.6,
+  /** Sun strength at which the pools are at their faintest. */
+  fullDaySun: 1.6,
+} as const;
+
+/**
+ * Tall furniture between the camera and the player is dissolved rather than
+ * left to hide them: the camera is fixed to the south-east, so a wardrobe
+ * will sooner or later stand in the way. A dither, not a fade, because the
+ * flat shares one material per colour and a dither costs no draw call.
+ */
+export const CUTAWAY = {
+  /** Radius of the cleared tube around the line from camera to player, in metres. */
+  radius: 0.75,
+  /** Nothing below this height dissolves, so the floor and the cut lips stay. */
+  floorKeep: 0.45,
+  /** How far short of the player the tube stops, so they are never dissolved. */
+  clearance: 0.35,
+  /** How much of a blocking surface is left standing: a ghost, not a hole. */
+  keep: 0.18,
+  /** Height up the raccoon the tube aims at: the chest, not the feet. */
+  eye: 0.7,
+  /** How long the tube takes to open and close, in milliseconds. */
+  easeMs: 180,
 } as const;

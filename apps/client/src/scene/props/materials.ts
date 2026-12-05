@@ -5,41 +5,133 @@
  * surface is a Lambert material and every painted light is an unlit one.
  * Materials are cached for the life of the page: the palette is a fixed list,
  * so the cache has a ceiling of a few dozen entries and nothing leaks.
+ *
+ * Two things move through these materials rather than through geometry, so
+ * that the merged meshes stay merged and the draw call count does not grow:
+ * the sway on leaves and curtains, and the dissolve that clears furniture
+ * from between the camera and the player.
  */
 
-import { Color, type Material, MeshBasicMaterial, MeshLambertMaterial } from 'three';
-import { IDLE } from '@roomate/content';
+import { Color, type Material, MeshBasicMaterial, MeshLambertMaterial, Vector3 } from 'three';
+import { CUTAWAY, IDLE, LIGHT_POOL } from '@roomate/content';
 import type { Surface } from './shapes.tsx';
 
 /** Shared clock for every shader that moves. `SceneLife` advances it. */
 export const swayTime = { value: 0 };
 
+/**
+ * Where the camera is, where the player is, and how wide a tube between them
+ * is cleared of furniture. `Cutaway` writes these each frame; every solid
+ * material in the flat reads them. A radius of zero turns the whole thing
+ * off, which is the state before a raccoon exists to look at.
+ */
+export const cutaway = {
+  uCutCamera: { value: new Vector3() },
+  uCutFocus: { value: new Vector3() },
+  uCutRadius: { value: 0 },
+  uCutFloor: { value: CUTAWAY.floorKeep },
+  uCutClearance: { value: CUTAWAY.clearance },
+  uCutKeep: { value: CUTAWAY.keep },
+};
+
 const cache = new Map<string, Material>();
+
+/** Every painted light pool, so the hour can dim them all at once. */
+const pools: { readonly material: MeshBasicMaterial; readonly base: number }[] = [];
+
+/**
+ * How strongly the painted pools of warm light show, given how strong the
+ * sun is. At noon a lamp's pool on the floor is nearly invisible; at night
+ * it is the only warm thing in the room.
+ */
+export function setPoolStrength(sunIntensity: number): void {
+  const day = Math.min(1, Math.max(0, sunIntensity / LIGHT_POOL.fullDaySun));
+  const strength = LIGHT_POOL.byNight + (LIGHT_POOL.byDay - LIGHT_POOL.byNight) * day;
+  for (const pool of pools) pool.material.opacity = Math.min(1, pool.base * strength);
+}
+
+const SWAY = `
+  float swayHeight = clamp(transformed.y - 0.15, 0.0, 1.6);
+  float swayPhase = uSwayTime * ${IDLE.swaySpeed.toFixed(3)} + transformed.x * 1.3 + transformed.z * 0.7;
+  transformed.x += sin(swayPhase) * ${IDLE.swayAmplitude.toFixed(4)} * swayHeight;
+  transformed.z += cos(swayPhase * 0.8) * ${(IDLE.swayAmplitude * 0.6).toFixed(4)} * swayHeight;
+`;
+
+/**
+ * An ordered dither, so a dissolving wardrobe breaks up into a fine screen
+ * of holes rather than going see-through. Transparency would cost a sorted
+ * draw call per prop; this costs nothing and reads as more deliberate.
+ */
+const DITHER = `
+  float roomateBayer2(vec2 a) {
+    a = floor(a);
+    return fract(a.x / 2.0 + a.y * a.y * 0.75);
+  }
+  float roomateDither(vec2 a) {
+    return (roomateBayer2(a * 0.5) * 0.25 + roomateBayer2(a)) * 1.0667;
+  }
+`;
+
+const CUT = `
+  if (uCutRadius > 0.0 && vCutWorld.y > uCutFloor) {
+    vec3 cutAxis = uCutFocus - uCutCamera;
+    float cutSpan = length(cutAxis);
+    vec3 cutDir = cutAxis / max(cutSpan, 0.001);
+    float along = dot(vCutWorld - uCutCamera, cutDir);
+    if (along > 0.0 && along < cutSpan - uCutClearance) {
+      float radial = length((vCutWorld - uCutCamera) - cutDir * along);
+      float gone = 1.0 - smoothstep(uCutRadius * 0.45, uCutRadius, radial);
+      // Ease in off the floor, so a dissolve never cuts a hard waterline.
+      gone *= clamp((vCutWorld.y - uCutFloor) / 0.3, 0.0, 1.0);
+      gone *= 1.0 - uCutKeep;
+      if (gone > roomateDither(gl_FragCoord.xy)) discard;
+    }
+  }
+`;
 
 /**
  * Leaves and curtain hems drift. The geometry is already baked into world
  * space, so the vertex position is the world position: the sway can be
- * offset by where a leaf stands and scaled by how high off the floor it is,
- * and the whole room's foliage still draws in one call.
+ * scaled by how high off the floor a leaf is and the whole room's foliage
+ * still draws in one call.
  */
-function addSway(material: MeshLambertMaterial): void {
+function light(colour: string, sway: boolean): MeshLambertMaterial {
+  const material = new MeshLambertMaterial({ color: new Color(colour) });
   material.onBeforeCompile = (shader) => {
-    shader.uniforms['uSwayTime'] = swayTime;
+    for (const [name, uniform] of Object.entries(cutaway)) shader.uniforms[name] = uniform;
+    if (sway) shader.uniforms['uSwayTime'] = swayTime;
     shader.vertexShader = shader.vertexShader
       .replace(
         '#include <common>',
         `#include <common>
-         uniform float uSwayTime;`,
+         varying vec3 vCutWorld;
+         ${sway ? 'uniform float uSwayTime;' : ''}`,
+      )
+      .replace('#include <begin_vertex>', `#include <begin_vertex>\n${sway ? SWAY : ''}`)
+      .replace(
+        '#include <project_vertex>',
+        `vCutWorld = (modelMatrix * vec4(transformed, 1.0)).xyz;
+         #include <project_vertex>`,
+      );
+    shader.fragmentShader = shader.fragmentShader
+      .replace(
+        '#include <common>',
+        `#include <common>
+         varying vec3 vCutWorld;
+         uniform vec3 uCutCamera;
+         uniform vec3 uCutFocus;
+         uniform float uCutRadius;
+         uniform float uCutFloor;
+         uniform float uCutClearance;
+         uniform float uCutKeep;
+         ${DITHER}`,
       )
       .replace(
-        '#include <begin_vertex>',
-        `#include <begin_vertex>
-         float swayHeight = clamp(transformed.y - 0.15, 0.0, 1.6);
-         float swayPhase = uSwayTime * ${IDLE.swaySpeed.toFixed(3)} + transformed.x * 1.3 + transformed.z * 0.7;
-         transformed.x += sin(swayPhase) * ${IDLE.swayAmplitude.toFixed(4)} * swayHeight;
-         transformed.z += cos(swayPhase * 0.8) * ${(IDLE.swayAmplitude * 0.6).toFixed(4)} * swayHeight;`,
+        '#include <clipping_planes_fragment>',
+        `#include <clipping_planes_fragment>\n${CUT}`,
       );
   };
+  return material;
 }
 
 export function materialFor(surface: Surface, colour: string, opacity: number): Material {
@@ -50,18 +142,18 @@ export function materialFor(surface: Surface, colour: string, opacity: number): 
   let material: Material;
   if (surface === 'glow') {
     material = new MeshBasicMaterial({ color: new Color(colour), toneMapped: false });
-  } else if (surface === 'soft') {
-    material = new MeshBasicMaterial({
+  } else if (surface === 'soft' || surface === 'pool') {
+    const flat = new MeshBasicMaterial({
       color: new Color(colour),
       transparent: true,
       opacity,
       depthWrite: false,
       toneMapped: false,
     });
+    if (surface === 'pool') pools.push({ material: flat, base: opacity });
+    material = flat;
   } else {
-    const lambert = new MeshLambertMaterial({ color: new Color(colour) });
-    if (surface === 'leaf') addSway(lambert);
-    material = lambert;
+    material = light(colour, surface === 'leaf');
   }
   cache.set(key, material);
   return material;

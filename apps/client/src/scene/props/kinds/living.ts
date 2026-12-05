@@ -8,17 +8,7 @@
  */
 
 import { PALETTE, PROPS, type ObjectDef } from '@roomate/content';
-import {
-  ball,
-  box,
-  cone,
-  cylinder,
-  decal,
-  lightPool,
-  round,
-  type Part,
-  type Vec3,
-} from '../shapes.tsx';
+import { ball, box, cylinder, decal, lightPool, round, type Part, type Vec3 } from '../shapes.tsx';
 import { NODE } from './kitchen.ts';
 
 /** A tapered leg, the one shape every piece of furniture here stands on. */
@@ -32,17 +22,18 @@ export function sofa(o: ObjectDef): Part[] {
   const { width: w, depth: d, height: h } = o;
   const seat = 0.36;
   return [
-    round(PALETTE.fabric, [0, seat / 2 + 0.1, 0], [w, seat, d]),
-    round(PALETTE.fabric, [0, h / 2 + 0.08, -d / 2 + 0.13], [w, h, 0.26]),
+    // The frame is the darker red and the cushions the lighter one. With a
+    // single red the whole sofa read as one block at phone size.
+    round(PROPS.cushionShade, [0, seat / 2 + 0.1, 0], [w, seat, d]),
+    round(PROPS.cushionShade, [0, h / 2 + 0.08, -d / 2 + 0.13], [w, h, 0.26]),
     ...[-w / 2 + 0.11, w / 2 - 0.11].map((x) =>
-      round(PALETTE.fabric, [x, seat / 2 + 0.22, 0.03], [0.22, seat + 0.24, d - 0.08]),
-    ),
-    // Seat and back cushions, a shade lighter so the shape reads at a distance.
-    ...[-w * 0.22, w * 0.22].map((x) =>
-      round(PROPS.cushion, [x, seat + 0.17, 0.06], [w * 0.36, 0.15, d - 0.36]),
+      round(PROPS.cushionShade, [x, seat / 2 + 0.22, 0.03], [0.22, seat + 0.24, d - 0.08]),
     ),
     ...[-w * 0.22, w * 0.22].map((x) =>
-      round(PROPS.cushion, [x, seat + 0.32, -d / 2 + 0.24], [w * 0.34, 0.26, 0.12]),
+      round(PALETTE.fabric, [x, seat + 0.2, 0.06], [w * 0.36, 0.2, d - 0.34]),
+    ),
+    ...[-w * 0.22, w * 0.22].map((x) =>
+      round(PALETTE.fabric, [x, seat + 0.36, -d / 2 + 0.23], [w * 0.34, 0.3, 0.14]),
     ),
     ...[-w / 2 + 0.16, w / 2 - 0.16].flatMap((x) => [
       leg(PALETTE.woodWarm, [x, 0, -d / 2 + 0.16], 0.1, 0.026),
@@ -157,27 +148,40 @@ export function plant(o: ObjectDef): Part[] {
   const { width: w, height: h } = o;
   const potH = Math.min(0.3, h * 0.32);
   const canopy = h - potH;
-  const leaves: Part[] = [
-    { tilt: 0.34, turn: 0, scale: 1 },
-    { tilt: -0.28, turn: 1.9, scale: 0.84 },
-    { tilt: 0.2, turn: 3.5, scale: 0.94 },
-    { tilt: -0.32, turn: 5, scale: 0.76 },
-    { tilt: 0.1, turn: 2.6, scale: 0.6 },
-  ].map((spec, i) =>
-    cone(
+  // Broad flat blades in a rosette, the way reference 04 and the in-game
+  // board draw a house plant. Flattened cones read as a little conifer,
+  // which is what the first screenshot pass showed.
+  const blades = [
+    { lift: 0.4, out: 0.34, bearing: 0.4, size: 1, tilt: -0.5 },
+    { lift: 0.56, out: 0.3, bearing: 2.3, size: 0.88, tilt: -0.38 },
+    { lift: 0.74, out: 0.22, bearing: 4.1, size: 0.74, tilt: -0.24 },
+    { lift: 0.48, out: 0.32, bearing: 5.3, size: 0.92, tilt: -0.46 },
+    { lift: 0.9, out: 0.12, bearing: 1.2, size: 0.6, tilt: -0.1 },
+    { lift: 0.66, out: 0.28, bearing: 3.2, size: 0.8, tilt: -0.3 },
+  ].map((blade, i) =>
+    ball(
       i % 2 === 0 ? PROPS.leaf : PROPS.leafDeep,
-      [0, potH + canopy * 0.46 * spec.scale, 0],
-      [w * 0.33 * spec.scale, canopy * spec.scale],
-      // Flattened, so each one reads as a broad leaf blade rather than a
-      // little conifer. Refs 04 and 25 are all big flat leaves.
-      { turn: [spec.tilt, spec.turn, 0], scale: [1, 1, 0.3], surface: 'leaf' },
+      [
+        Math.sin(blade.bearing) * w * blade.out,
+        potH + canopy * blade.lift,
+        Math.cos(blade.bearing) * w * blade.out,
+      ],
+      w * 0.34 * blade.size,
+      {
+        turn: [blade.tilt, blade.bearing, 0],
+        // A leaf is a plate, not a ball: thin, and longer than it is wide.
+        scale: [1, 0.17, 0.62],
+        surface: 'leaf',
+      },
     ),
   );
   return [
     cylinder(PROPS.pot, [0, potH / 2, 0], [w * 0.42, w * 0.3, potH]),
     cylinder(PROPS.potDark, [0, potH + 0.015, 0], [w * 0.46, w * 0.46, 0.05]),
-    box(PALETTE.woodWarm, [0, potH + canopy * 0.2, 0], [0.035, canopy * 0.4, 0.035]),
-    ...leaves,
+    box(PALETTE.woodWarm, [0, potH + canopy * 0.3, 0], [0.035, canopy * 0.6, 0.035], {
+      surface: 'leaf',
+    }),
+    ...blades,
   ];
 }
 

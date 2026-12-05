@@ -152,13 +152,15 @@ export function sign(o: ObjectDef): Part[] {
 
 export function window(o: ObjectDef): Part[] {
   const { width: w, depth: d, height: h } = o;
-  const bar = 0.045;
+  // Thin bars on deep glass: with the pale `sky` behind a thick white
+  // frame the whole window read as one blank rectangle at phone size.
+  const bar = 0.028;
   const floor = -(o.elevation ?? 0);
   return [
     box(PALETTE.trimWhite, [0, h / 2, 0], [w + 0.16, h + 0.16, d * 0.5]),
-    box(PROPS.sky, [0, h / 2, d * 0.1], [w, h, 0.02]),
-    box(PALETTE.trimWhite, [0, h / 2, d * 0.3], [bar, h, 0.03]),
-    ...[h * 0.28, h * 0.72].map((y) => box(PALETTE.trimWhite, [0, y, d * 0.3], [w, bar, 0.03])),
+    box(PROPS.glass, [0, h / 2, d * 0.1], [w, h, 0.02]),
+    box(PALETTE.trimWhite, [0, h / 2, d * 0.3], [bar, h, 0.028]),
+    ...[h * 0.3, h * 0.7].map((y) => box(PALETTE.trimWhite, [0, y, d * 0.3], [w, bar, 0.028])),
     // Sill, pelmet and a curtain either side, as in references 04 and 25.
     box(PALETTE.trimWhite, [0, -0.06, d * 0.5], [w + 0.3, 0.08, 0.18]),
     box(PROPS.curtainBand, [0, h + 0.18, d * 0.55], [w + 0.42, 0.14, 0.1]),

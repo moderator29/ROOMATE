@@ -21,6 +21,7 @@ import {
   mergeParts,
   type Part,
   type PlacedPart,
+  type Surface,
   type Vec3,
 } from './shapes.tsx';
 import { materialFor } from './materials.ts';
@@ -31,6 +32,9 @@ const DEG = Math.PI / 180;
 const SHADOW_AREA = 0.16;
 /** Contact shadows are tinted with the shadow colour and never pure black. */
 const SHADOW_OPACITY = 0.26;
+
+/** Translucent patches on the floor: contact shadows and painted light. */
+const isDecal = (surface: Surface): boolean => surface === 'soft' || surface === 'pool';
 
 const ORIGIN: Vec3 = [0, 0, 0];
 const UNIT: Vec3 = [1, 1, 1];
@@ -121,8 +125,8 @@ export function Scenery({ objects, structure }: SceneryProps): React.JSX.Element
           geometry={mesh.geometry}
           material={materialFor(mesh.surface, mesh.colour, mesh.opacity)}
           castShadow={mesh.surface === 'solid' || mesh.surface === 'leaf'}
-          receiveShadow={mesh.surface !== 'soft'}
-          renderOrder={mesh.surface === 'soft' ? 2 : 0}
+          receiveShadow={!isDecal(mesh.surface)}
+          renderOrder={isDecal(mesh.surface) ? 2 : 0}
         />
       ))}
       {moving.map((object) => (
@@ -175,7 +179,7 @@ function PartMesh({
       rotation={part.turn ?? ORIGIN}
       scale={part.scale ?? UNIT}
       castShadow={surface === 'solid'}
-      receiveShadow={surface !== 'soft'}
+      receiveShadow={!isDecal(surface)}
     />
   );
 }

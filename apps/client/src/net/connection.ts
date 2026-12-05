@@ -203,9 +203,11 @@ export class HouseConnection {
   #attach(room: Room): void {
     this.#room = room;
 
-    room.onStateChange(() => {
+    const publish = (): boolean => {
       const state = room.state as RawState | undefined;
-      if (!state) return;
+      // The schema arrives in pieces: until the players map is decoded there
+      // is nothing to read, and reading it would throw inside the join.
+      if (!state || typeof state.players?.forEach !== 'function') return false;
       const players: NetPlayer[] = [];
       state.players.forEach((player) => {
         players.push({
@@ -227,7 +229,25 @@ export class HouseConnection {
         { code: state.code, players, fridge: { ...state.fridge } },
         performance.now(),
       );
+      return true;
+    };
+
+    room.onStateChange(() => {
+      publish();
     });
+
+    // The join handshake carries the first state, which arrives before the
+    // listener above exists. Without this read, a player joining a still room
+    // would see nobody until somebody moved. It is retried briefly because
+    // the schema finishes decoding a moment after the join resolves.
+    let tries = 0;
+    const publishFirst = (): void => {
+      if (this.#room !== room || this.#closed) return;
+      if (publish()) return;
+      tries += 1;
+      if (tries < 30) setTimeout(publishFirst, 100);
+    };
+    publishFirst();
 
     room.onMessage(SERVER_MESSAGE.simEvents, (payload: unknown) => {
       if (!Array.isArray(payload)) return;

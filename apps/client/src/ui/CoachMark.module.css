@@ -129,7 +129,7 @@
 .needs {
   left: calc(var(--safe-left) + var(--s-3));
   right: calc(var(--safe-right) + var(--s-3));
-  top: calc(var(--safe-top) + 186px);
+  top: calc(var(--safe-top) + 222px);
   justify-content: flex-end;
 }
 
@@ -137,6 +137,20 @@
   right: 26px;
   top: -9px;
   transform: rotate(-135deg);
+}
+
+/* Above the quest card, low left, so the card it talks about stays visible. */
+.quest {
+  left: calc(var(--safe-left) + var(--s-3));
+  right: calc(var(--safe-right) + var(--s-3));
+  top: calc(var(--safe-top) + 236px);
+  justify-content: flex-start;
+}
+
+.quest .pointer {
+  left: 26px;
+  bottom: -9px;
+  transform: rotate(45deg);
 }
 
 /* Under the pause button, top left. */

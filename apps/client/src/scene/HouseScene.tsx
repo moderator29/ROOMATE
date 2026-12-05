@@ -13,6 +13,7 @@ import { PCFShadowMap } from 'three';
 import { CAMERA, DEFAULT_HOUR, FLAT_3B, type ObjectDef, type RoomId } from '@roomate/content';
 import { Apartment } from './Apartment.tsx';
 import { CameraRig, cameraOffset } from './CameraRig.tsx';
+import { Cutaway } from './lighting/Cutaway.tsx';
 import { SunRig } from './lighting/SunRig.tsx';
 import { SceneLife } from './lighting/SceneLife.tsx';
 
@@ -110,6 +111,8 @@ export function HouseScene({
     >
       <SunRig hours={hour} centre={centre} />
       <CameraRig target={focus} targetRef={focusRef} distance={range} plan={plan} />
+      {/* Nothing tall is allowed to stand between the camera and the player. */}
+      <Cutaway focus={focus} focusRef={focusRef} enabled={!plan} />
       <Suspense fallback={null}>
         <Apartment apartment={FLAT_3B} rooms={rooms} />
         <SceneLife steamAt={steamAt} motesAt={motesAt} />

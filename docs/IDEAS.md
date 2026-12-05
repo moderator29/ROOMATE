@@ -102,3 +102,32 @@ Every prop kind rendered on a turntable at a fixed scale, side by side, so a
 new prop can be checked against the ones beside it before it goes in the room.
 We found a geometry bug today only because the whole flat was on screen; a
 sheet would have shown it in a second.
+
+## From the gameplay and simulation pass (2026-12-05)
+
+- **Roommate speech over their heads, not only yours.** The bubble queue already carries an `actorId` and the world-anchor layer can hang any DOM over any point. Once the net layer reports other raccoons, pointing a bubble at a roommate's head is an afternoon, and it is the single thing that will make the flat feel inhabited. Small.
+- **A phase-change light lerp driven by `timeOfDay01`.** The sim clock already exports a 0-to-1 time of day; the scene still lights the flat at a fixed noon. Tinting the sun and hemisphere along that number makes a 36-minute day visible without any new asset. Small, and it is half of what "a day that moves" means to a player.
+- **An activity log in the pause sheet.** Every event, chore, rent charge and quest already produces a written line; nothing keeps them. A scrolling "what happened in the flat" list costs an array and gives the player a reason to care about the week. Small.
+- **Chores as a rota, not a free-for-all.** `CHORES` has ids and rewards but nobody is assigned. Assigning one chore per raccoon per day, with a visible rota on the fridge, turns cleaning from a button into a social contract — which is the game the founder described. Medium.
+- **Interaction animations.** Every interaction already declares an `anim` hint (`sit`, `lie`, `scrub`, `reach`, `lean`, `eat`) and nothing reads it. Wiring the hints to even three extra clips would make the flat look busy rather than full of raccoons standing still. Medium, and it depends on new animation clips.
+- **A "day in review" card at midnight.** Needs, coins earned, chores done, events survived, in the game's own voice. Cheap to build on what the sim already tracks, and it is the hook that makes someone play a second day. Small.
+
+## From the A1 welcome journey pass (2026-12-05)
+
+- **The coach mark should point at a real element, not a corner (small, half a day).** `CoachMark`
+  anchors to five fixed regions, which works because the HUD layout is fixed. A `targetTestId` prop
+  that measures the element and parks the card beside it would survive A3 moving a button, and it
+  would let the tour highlight by dimming everything else.
+- **Teach the radial wheel, not only the action button (small).** The flat's richest verb list sits
+  behind the wheel and the tour never opens it. One extra step — "hold the wheel, pick a chore" —
+  that clears when the player runs any wheel verb would double what a new player knows at minute
+  three.
+- **A first-session checklist on Home (small, a day).** Three boxes — met a roomate, did a chore,
+  survived a day — ticked from the same persisted store as the tour. It gives a returning player a
+  reason to open the app on day two, which rent alone does not until Friday.
+- **Resume where the flat left off (medium).** The tour resumes; the flat does not. Persisting the
+  sim clock and needs in the profile store, or better, letting the Colyseus room own them, means
+  leaving and coming back costs nothing. The pause sheet already promises the flat keeps running.
+- **Tour analytics once PostHog lands (small).** Which step people skip at, and how long the move
+  step takes, is the cheapest signal we will ever get about whether the first minute works. The step
+  ids are already stable, so it is one event per completion.

@@ -21,7 +21,7 @@ const ANCHORS: Readonly<Record<WelcomeStepId, CoachAnchor>> = {
   move: 'joystick',
   interact: 'actions',
   needs: 'needs',
-  quest: 'centre',
+  quest: 'quest',
   interface: 'pause',
   freeplay: 'centre',
 };

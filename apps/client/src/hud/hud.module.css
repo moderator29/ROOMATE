@@ -504,3 +504,18 @@
     bottom: calc(var(--safe-bottom) + 240px);
   }
 }
+
+/*
+ * While the wheel is open its pills fan across the lower half of a phone, so
+ * the cards step out of the way rather than sit under them. The shared
+ * `RadialMenu` reports its state on the centre button, which is the only
+ * handle it offers; this reads that instead of duplicating the state.
+ */
+.hud:has([data-testid='radial-centre'][aria-expanded='true']) .cards {
+  opacity: 0;
+  transform: translateY(8px);
+  pointer-events: none;
+  transition:
+    opacity var(--dur-fast) var(--ease),
+    transform var(--dur-fast) var(--ease);
+}

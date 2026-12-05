@@ -22,7 +22,10 @@ export interface SkyState {
   readonly sky: Color;
   readonly ground: Color;
   readonly hemisphere: number;
+  /** The three stops of the sky behind the building, bottom to top. */
   readonly backdrop: Color;
+  readonly backdropHigh: Color;
+  readonly backdropLow: Color;
 }
 
 const lerp = (a: number, b: number, t: number): number => a + (b - a) * t;
@@ -66,5 +69,7 @@ export function skyAt(hours: number, centre: readonly [number, number]): SkyStat
     ground: mix(from.groundColour, to.groundColour, t),
     hemisphere: lerp(from.hemisphere, to.hemisphere, t),
     backdrop: mix(from.backdrop, to.backdrop, t),
+    backdropHigh: mix(from.backdropHigh, to.backdropHigh, t),
+    backdropLow: mix(from.backdropLow, to.backdropLow, t),
   };
 }

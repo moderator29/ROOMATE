@@ -255,8 +255,24 @@ Lead engineer keeps: `CharacterRig`, `CameraRig`, `LocalPlayer`, `PlayScreen`,
 - [x] `useBootProgress` wired to fonts plus `THREE.DefaultLoadingManager`
 - [x] Screenshots of all 14 screens at the five sizes in `docs/screens/shell/`
 - [x] Three.js loaded lazily, so the shell paints without the 3D bundle
-- [ ] Swap the placeholder coin disc in `CoinChip` for A7's `/brand/coin.svg` when it lands
+- [x] Swap the placeholder coin disc in `CoinChip` for A7's `/brand/coin.svg`
 - [ ] Swap `renderPreview` on the creation pedestals for the live 3D raccoons
+### A1 block 2 (2026-12-05)
+
+- [x] `play` routes to the real `apps/client/src/game/FlatGame.tsx` through a new
+      `screens/FlatScreen.tsx`; the stub `app/PlayScreen.tsx` is now unreferenced
+- [x] A way out of the flat: pause button (top left, under the roommate strip) opening a sheet with
+      Resume, Settings and Leave; `onSettings` wired from the Router
+- [x] Contrast fixes with recomputed ratios: MenuRow subtitles 4.93–4.98, `--c-night-edge` 3.21–4.15,
+      coral text 5.08, gold ink on cream 5.43, focus ring 10.25 inner / 7.56–9.77 outer
+- [x] Welcome journey, eleven steps, skippable and resumable, persisted in the profile store:
+      `state/welcomeSteps.ts`, `state/welcome.ts`, `screens/WelcomeScreen.tsx`,
+      `screens/FlatCoach.tsx`, `ui/CoachMark.tsx`
+- [x] Settings gained "Replay the welcome tour"
+- [x] `tests/e2e/welcome-shots.spec.ts`: eleven steps shot at the five sizes, console clean
+- [ ] Lead: delete `apps/client/src/app/PlayScreen.tsx` (dead; my `rm` was refused by the sandbox)
+- [ ] Account step is guest-only by design until Gate 1 adds real accounts
+
 - [ ] Micro-labels inside components ("Close", "Go back", aria labels) still inline, not yet in
       `packages/content/src/copy.ts`
 

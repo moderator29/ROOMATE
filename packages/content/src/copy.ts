@@ -50,6 +50,11 @@ export const SHELL_COPY = {
 
   // Character creation
   'create.title': 'Create your raccoon',
+  'create.heading.top': 'Choose your',
+  'create.heading.bottom': 'Character',
+  'create.house.line': 'Different personalities. One chaotic house.',
+  'create.action.select': 'Select',
+  'create.turn.hint': 'Drag the raccoon to turn it.',
   'create.step.raccoon': 'Raccoon',
   'create.step.personality': 'Personality',
   'create.step.look': 'Look',

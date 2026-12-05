@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { ReactNode } from 'react';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { Crown } from 'lucide-react';
 import {
   DEMO_CHARACTERS,
   PERSONALITIES,
@@ -8,7 +8,8 @@ import {
   t,
   type PersonalityId,
 } from '@roomate/content';
-import { Button, Field, Panel, RaccoonMark, Screen, cx, tap, vars } from '../ui/index.ts';
+import { Button, Field, Panel, Screen, cx, tap, vars } from '../ui/index.ts';
+import { RaccoonPreview } from './RaccoonPreview.tsx';
 import { displayNameError, DISPLAY_NAME_MAX, useProfile } from '../state/profile.ts';
 import { useRouter } from '../state/router.ts';
 import { useWelcomeStep } from '../state/welcome.ts';
@@ -56,13 +57,6 @@ export function CreateCharacterScreen({
   const nameError = touched ? displayNameError(name) : null;
   const canFinish = displayNameError(name) === null;
 
-  const cycle = (delta: number): void => {
-    tap();
-    const next = (safeIndex + delta + DEMO_CHARACTERS.length) % DEMO_CHARACTERS.length;
-    const picked = DEMO_CHARACTERS[next];
-    if (picked) setCharacterId(picked.id);
-  };
-
   const finish = (): void => {
     setIdentity({ name: name.trim(), characterId, personality });
     pushToast(t('create.done.toast'), 'success');
@@ -104,28 +98,41 @@ export function CreateCharacterScreen({
       </ol>
 
       {step === 0 ? (
-        <>
-          <div className={styles.stage}>
-            <button
-              type="button"
-              className={cx(styles.paddle, styles.paddleLeft)}
-              onClick={() => {
-                cycle(-1);
-              }}
-              aria-label="Previous raccoon"
-              data-testid="previous-raccoon"
-            >
-              <ChevronLeft size={24} strokeWidth={3} />
-            </button>
+        <section className={styles.chooser}>
+          <h2 className={styles.heading}>
+            <span className={styles.headingTop}>{t('create.heading.top')}</span>
+            <span className={styles.headingBottom}>{t('create.heading.bottom')}</span>
+          </h2>
 
-            <div className={styles.pedestals}>
-              {DEMO_CHARACTERS.map((character) => {
-                const selected = character.id === characterId;
-                return (
+          <div className={styles.row}>
+            {DEMO_CHARACTERS.map((character) => {
+              const selected = character.id === characterId;
+              return (
+                <div
+                  key={character.id}
+                  className={cx(styles.slot, selected && styles.slotPicked)}
+                >
+                  {selected ? (
+                    <span className={styles.crown} aria-hidden="true">
+                      <Crown size={22} strokeWidth={2.6} />
+                    </span>
+                  ) : null}
+
+                  <div className={styles.art}>
+                    {renderPreview?.(character.id, selected) ?? (
+                      <RaccoonPreview
+                        characterId={character.id}
+                        animated={selected}
+                        interactive={selected}
+                        height={selected ? 214 : 132}
+                        testId={`preview-${character.id}`}
+                      />
+                    )}
+                  </div>
+
                   <button
-                    key={character.id}
                     type="button"
-                    className={cx(styles.pedestal, selected && styles.picked)}
+                    className={styles.pick}
                     onClick={() => {
                       tap();
                       setCharacterId(character.id);
@@ -133,32 +140,16 @@ export function CreateCharacterScreen({
                     aria-pressed={selected}
                     data-testid={`pedestal-${character.id}`}
                   >
-                    <span className={styles.preview}>
-                      {renderPreview?.(character.id, selected) ?? (
-                        <RaccoonMark characterId={character.id} variant="body" size={74} />
-                      )}
-                    </span>
-                    <span className={styles.plinth} aria-hidden="true" />
-                    <span className={styles.pedestalName}>{character.name}</span>
+                    <span className={styles.slotName}>{character.name}</span>
+                    <span className={styles.slotLine}>{character.tagline}</span>
                   </button>
-                );
-              })}
-            </div>
-
-            <button
-              type="button"
-              className={cx(styles.paddle, styles.paddleRight)}
-              onClick={() => {
-                cycle(1);
-              }}
-              aria-label="Next raccoon"
-              data-testid="next-raccoon"
-            >
-              <ChevronRight size={24} strokeWidth={3} />
-            </button>
+                </div>
+              );
+            })}
           </div>
-          <p className={styles.tagline}>{chosen.tagline}</p>
-        </>
+
+          <p className={styles.houseLine}>{t('create.house.line')}</p>
+        </section>
       ) : null}
 
       {step === 1 ? (
@@ -246,13 +237,15 @@ export function CreateCharacterScreen({
         ) : null}
         {step < STEPS.length - 1 ? (
           <Button
+            size={step === 0 ? 'l' : 'm'}
+            block={step === 0}
             onClick={() => {
               tap();
               setStep(step + 1);
             }}
             testId="next-step"
           >
-            {t('action.next')}
+            {step === 0 ? t('create.action.select') : t('action.next')}
           </Button>
         ) : (
           <Button onClick={finish} disabled={!canFinish} testId="start-button">

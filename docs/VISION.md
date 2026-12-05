@@ -180,3 +180,123 @@ These are in scope now, because they are what separates a demo from a game:
 - No new dependency without a dated line in `docs/DECISIONS.md`.
 - No emoji, no lorem, no "coming soon" filler, no debug text on a player screen.
 - 30 fps on a 2021 mid-range Android, 60 on a recent iPhone. First load < 8 MB.
+
+---
+
+## 7. The in-game screen — `docs/refs/brand/11-roomate-ingame-hud-board.png`
+
+**Open that image. It is the single most specific thing the founder has given
+us, and it is the target for the playing screen.** Everything below is read off
+it. Where it and anything else disagree, it wins for the in-flat HUD.
+
+### Layout, by corner
+
+- **Top left.** The ROOMATE wordmark, small. Under it a **Roommates panel**:
+  `Roommates (4/4)`, then one row per player — round avatar in a gold ring, a
+  green online dot, the player name, `Lv. 5`, and a gold crown on the host.
+  This is the player list, and it is also the thing that makes the flat feel
+  populated. On a phone it collapses to a tappable avatar stack.
+- **Top centre.** A single dark pill: a sun or moon icon for the phase,
+  `Day 12`, a divider, `Mon 08:32 AM`.
+- **Top right.** A money chip (`$2,500`) with a gold `+`, a settings gear, and
+  below them the **Needs panel**: a titled dark card with one labelled bar per
+  need — Health (coral), Hunger (gold), Sanity (blue). Bars are rounded, with a
+  dark track and a bright fill.
+- **Centre, on demand.** A **radial action wheel**: a gold house button in the
+  middle with action pills arranged around it — Cook, Chores, Prank, Chat,
+  Invite. Each is a dark pill with a small icon and a label. This is the primary
+  action affordance on the board, and it should open on a tap of the centre
+  button or a long-press on the raccoon.
+- **Over objects in the world.** Dark rounded **action tags** floating above
+  interactables, each with an icon and a short verb: `Take Food`, `Watch TV`,
+  `Wash Dishes`, `Bathroom`. They point at the object with a small tail.
+- **Over characters.** **Speech bubbles** — white, rounded, with a tail:
+  `Hey! That's my food!` This is how the flat talks.
+- **Bottom left.** A **Current Quest** card: a gold alert icon, `Current Quest`,
+  the quest name (`Pay the Rent`), and the condition (`Collect $1,000 by Day 14`).
+- **Bottom right.** An **alert card**: `Rent Due Soon!`, `2 Days Left`, and a
+  gold `View` button.
+- **Bottom bar.** The main navigation: **Home, Shop, Inventory, Map, Friends,
+  Leaderboard, Events** — dark pills, the active one gold.
+
+### How this maps to a phone
+
+The board is a desktop/tablet composition. On 390×844 portrait:
+
+- Top centre pill and money chip stay, shrunk into one top row.
+- Needs collapse to three slim bars under the top row, tappable to expand.
+- Roommates collapses to an avatar stack that opens a sheet.
+- Quest and alert cards become one stacked card above the bottom bar, swipeable.
+- The bottom bar reduces to five items (Home, Shop, Map, Friends, Events) with
+  the rest inside Home; it must clear `env(safe-area-inset-bottom)`.
+- The radial wheel stays — it is thumb-friendly and it is the best idea on the
+  board. Anchor it above the right thumb, not dead centre.
+- **Nothing may sit under the joystick (bottom left) or the action button
+  (bottom right).**
+
+---
+
+## 8. The wider game, batches 4 to 10 (design now, build on approval)
+
+Shapes land now so Gate 2 is additive, not a rewrite.
+
+**Neighbourhood.** Grocery, restaurants, clothing shops, parks, transport hubs,
+neighbouring apartments, nightlife. Flow: leave → explore map → visit → interact
+or purchase → complete → return home.
+
+**Jobs and economy.** Food delivery, restaurant, office assistant, cleaner,
+retail, freelance, then personal businesses. Systems: salaries and payment
+schedules, rent and bills, bank balance and savings, shopping, promotions,
+unexpected expenses. Flow: find job → apply → shift → tasks → payment → spend
+or save.
+
+**Social.** Friends and relationships, invites, parties, pranks, arguments and
+resolutions, co-op games, household meetings, reputation. Mechanics: shared
+sessions, invitations, shared activities, co-op objectives, emotes and gestures,
+relationship history.
+
+**Activities.** Cooking challenges, cleaning competitions, video games, dancing,
+sports, shopping challenges, fishing, household competitions.
+
+**Random events.** Electricity outage, water problems, unexpected visitors,
+missing food, broken appliances, rent reminders, roommate disputes. **Every
+event must create a choice, a consequence and a possible reward** — that is the
+founder's rule, not a suggestion.
+
+**The in-game phone.** A phone the player opens in the flat, with apps:
+Messages (chat with roommates and friends), Contacts (relationships), Bank
+(balance and transactions), Jobs (find work), Map (locations), Calendar (events
+and schedules), Shopping (products), Social (posts and updates). Plus main menu,
+character profile, inventory, quest tracker, notifications, settings and
+accessibility, audio/graphics/controls, multiplayer lobby.
+
+**The interface must complement the 3D world, not overwhelm it.**
+
+### The one connected world
+
+`Create character → Move in → Customize home → Live daily life → Work → Earn →
+Explore → Socialize → Progress → Expand.` The founder's most important
+principle: **all of this connects to one persistent world, never isolated
+screens or disconnected demos.** Build every screen as a view onto one state,
+never as its own island.
+
+---
+
+## 9. Compulsory for every agent: the small high-end touches
+
+Every agent must land **at least five** of these in their area. They take
+minutes each and they are the difference between "a build" and "a product".
+
+- A pressed state that actually moves the element down and drops its shadow.
+- A spring or overshoot on anything that appears — never a linear fade.
+- A number that counts up instead of snapping (coins, needs, XP).
+- A skeleton or shimmer wherever something loads, never a blank gap.
+- A sound on every confirm, cancel and error, at a sensible volume.
+- Focus-visible rings that match the brand, on every interactive element.
+- Staggered entrance on lists — 30 ms per row, so a panel assembles.
+- A subtle idle motion on anything that sits still (a breathing wordmark, a
+  drifting cloud, a blinking raccoon).
+- Empty states with a drawing and a written line, never a blank panel.
+- Optimistic feedback: the button reacts before the server answers.
+- Haptics on touch where the browser offers `navigator.vibrate`.
+- A `prefers-reduced-motion` path for every one of the above.

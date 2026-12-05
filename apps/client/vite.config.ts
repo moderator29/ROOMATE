@@ -41,7 +41,17 @@ export default defineConfig({
   server: { host: true, port: 5173 },
   build: {
     target: 'es2022',
-    sourcemap: true,
+    /*
+     * Maps are built but not shipped.
+     *
+     * `true` emitted 8 MB of source maps into a 12 MB build and served them
+     * publicly, so anyone with the link could read the whole codebase, and
+     * every deploy carried three times the bytes it needed. `hidden` keeps
+     * the maps on disk for stack traces and an error reporter to upload,
+     * and leaves the `//# sourceMappingURL` comment out of the bundle, so a
+     * browser never asks for one.
+     */
+    sourcemap: 'hidden',
     rollupOptions: { input, output: { manualChunks } },
   },
 });

@@ -1,0 +1,58 @@
+.stage {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  padding: var(--s-3) var(--s-3) var(--s-2);
+  border: var(--outline-w) solid var(--c-night-edge);
+  border-radius: var(--radius-l);
+  background: radial-gradient(ellipse at 50% 84%, #342a66 0%, var(--c-night) 64%);
+}
+
+.hint {
+  font-size: var(--t-small);
+  color: var(--c-cream-soft);
+  text-align: center;
+}
+
+.controls {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+}
+
+.group {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--s-2);
+}
+
+.stats {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+}
+
+.stat {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s-3);
+  font-size: var(--t-body);
+}
+
+.stat dt {
+  color: var(--c-cream-soft);
+}
+
+.stat dd {
+  font-family: var(--font-display);
+  font-weight: 700;
+  color: var(--c-gold);
+}
+
+.note {
+  margin-top: var(--s-2);
+  font-size: var(--t-small);
+  color: var(--c-cream-soft);
+}

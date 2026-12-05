@@ -1,0 +1,174 @@
+/**
+ * How a roommate chooses what to do next.
+ *
+ * Utility scoring, not a behaviour tree and not a random walk. Every goal is
+ * scored from need pressure, the hour of the day, personality, mood and
+ * whether the object it needs is actually free, and then the choice is made
+ * among the best few with the seeded RNG. Taking the maximum would have three
+ * raccoons washing up at once; weighting the top few gives a household.
+ *
+ * Pure: it reads state and hands back a choice and the next RNG state.
+ */
+
+import {
+  AI,
+  ECONOMY,
+  GOAL_IDS,
+  GOAL_NEED,
+  GOAL_VERBS,
+  NEEDS,
+  type ApartmentDef,
+  type GoalId,
+  type InteractionVerb,
+  type ObjectDef,
+  type RoommateDef,
+} from '@roomate/content';
+import { pickWeighted, type RngState } from '../core/rng.js';
+import type { SimClock } from '../clock/clock.js';
+import { daysUntilRent } from '../economy/household.js';
+import { interactionsForKind } from '../interact/catalogue.js';
+import { gateRefusal, interactSpot, type HouseholdState } from '../interact/interact.js';
+import { scheduleBias } from './schedule.js';
+import { isFreeFor, type Reservations } from './reservations.js';
+import type { Agent, Mess } from './types.js';
+
+/** Everything a scorer is allowed to look at. */
+export interface AiWorld {
+  readonly apartment: ApartmentDef;
+  readonly clock: SimClock;
+  readonly household: HouseholdState;
+  /** Washing up and other jobs somebody left behind. */
+  readonly messes: readonly Mess[];
+  /** Everyone else in the flat: the other agents and the player. */
+  readonly occupants: readonly { readonly id: string; readonly x: number; readonly z: number }[];
+}
+
+export interface GoalChoice {
+  readonly goal: GoalId;
+  readonly objectId: string;
+  readonly verb: InteractionVerb;
+}
+
+export interface ScoredGoal extends GoalChoice {
+  readonly score: number;
+}
+
+/**
+ * How badly a need wants attention: gentle above the complaint band, steep
+ * below it, so AI urgency and the colour of the player's own meter agree.
+ */
+export function needPressure(value: number): number {
+  const complain = NEEDS.complainBelow;
+  if (value >= complain) return 0.35 * ((100 - value) / (100 - complain));
+  return 0.35 + 0.65 * ((complain - value) / complain);
+}
+
+/** The house's own pressure for goals that serve the flat rather than a need. */
+function housePressure(goal: GoalId, agent: Agent, world: AiWorld): number {
+  if (goal === 'tidy') {
+    const dirt = Math.max(0, ECONOMY.messyBelow - world.household.cleanliness) / ECONOMY.messyBelow;
+    const left = world.messes.filter((m) => m.objectId !== '').length;
+    return Math.min(1, 0.25 + dirt * 0.6 + left * 0.3);
+  }
+  if (goal === 'work') {
+    const short = Math.max(0, ECONOMY.rentAmount - world.household.balance) / ECONOMY.rentAmount;
+    const days = Math.max(1, daysUntilRent(world.clock));
+    const urgency = 1 - (days - 1) / ECONOMY.rentEveryDays;
+    return Math.min(1, short * (0.4 + 0.6 * urgency));
+  }
+  const need = GOAL_NEED[goal];
+  return need === null ? 0 : needPressure(agent.needs[need]);
+}
+
+/** A flat mood weights comfort up and duty down, and the other way about. */
+function moodMultiplier(goal: GoalId, valence: number): number {
+  const m = valence / 100;
+  if (goal === 'fun') return 1 - 0.3 * m;
+  if (goal === 'social') return 1 + 0.2 * m;
+  if (goal === 'tidy') return 1 + 0.35 * m;
+  if (goal === 'work') return 1 + 0.25 * m;
+  return 1;
+}
+
+function distance(agent: Agent, object: ObjectDef): number {
+  const spot = interactSpot(object);
+  return Math.hypot(agent.mover.x - spot.x, agent.mover.z - spot.z);
+}
+
+/**
+ * The nearest free object that serves this goal, with the verb to use on it.
+ * Undefined means the goal is not feasible right now, which scores zero.
+ */
+export function targetFor(
+  agent: Agent,
+  goal: GoalId,
+  world: AiWorld,
+  reservations: Reservations,
+  bedObjectId: string,
+): GoalChoice | undefined {
+  const wanted = GOAL_VERBS[goal];
+  let best: GoalChoice | undefined;
+  let bestCost = Number.POSITIVE_INFINITY;
+
+  for (const object of world.apartment.objects) {
+    if (!isFreeFor(reservations, object.id, agent.id)) continue;
+    for (const def of interactionsForKind(object.kind)) {
+      if (!wanted.includes(def.verb)) continue;
+      if (gateRefusal(def, agent.needs) !== undefined) continue;
+      if (def.moneyDelta < 0 && world.household.balance + def.moneyDelta < 0) continue;
+
+      // Your own bed beats a nearer one, and a mess you can see beats a
+      // tidier corner of the flat: both are expressed as a distance discount
+      // so the comparison stays one number.
+      let cost = distance(agent, object);
+      if (goal === 'sleep' && object.id === bedObjectId) cost -= 12;
+      if (goal === 'tidy' && world.messes.some((m) => m.objectId === object.id)) cost -= 12;
+      if (cost < bestCost) {
+        bestCost = cost;
+        best = { goal, objectId: object.id, verb: def.verb };
+      }
+    }
+  }
+  return best;
+}
+
+export function scoreGoals(
+  def: RoommateDef,
+  agent: Agent,
+  world: AiWorld,
+  reservations: Reservations,
+): readonly ScoredGoal[] {
+  const scored: ScoredGoal[] = [];
+  for (const goal of GOAL_IDS) {
+    const target = targetFor(agent, goal, world, reservations, def.bedObjectId);
+    if (!target) continue;
+
+    const score =
+      housePressure(goal, agent, world) *
+        scheduleBias(def, world.clock, goal) *
+        def.weights[goal] *
+        moodMultiplier(goal, agent.mood.valence) -
+      (agent.goal !== null && agent.goal !== goal ? AI.switchingCost : 0);
+
+    if (score > 0) scored.push({ ...target, score });
+  }
+  return scored.sort((a, b) => (b.score === a.score ? (a.goal < b.goal ? -1 : 1) : b.score - a.score));
+}
+
+export interface Decision {
+  readonly choice: GoalChoice | undefined;
+  readonly rng: RngState;
+}
+
+/** Scores every goal, then picks among the best few, weighted by score. */
+export function decide(
+  def: RoommateDef,
+  agent: Agent,
+  world: AiWorld,
+  reservations: Reservations,
+  rng: RngState,
+): Decision {
+  const scored = scoreGoals(def, agent, world, reservations).slice(0, AI.topCandidates);
+  const picked = pickWeighted(rng, scored, (goal) => goal.score);
+  return { choice: picked.value, rng: picked.state };
+}

@@ -271,14 +271,15 @@ export const STAGE_IDLE = {
   /**
    * How much of the generated clip's body turn to keep.
    *
-   * The Meshy "relaxed idle" swings the hips far enough that, at some point
-   * in its four seconds, the raccoon has his back to the camera — on the
-   * character test, where he is the only thing on screen, that is the whole
-   * shot gone. The turn about the vertical axis is scaled down to this
-   * fraction every frame; everything else in the clip is untouched, so he
-   * still shifts, breathes and swings his arms.
+   * The Meshy "relaxed idle" turns the hips and twists the spine far enough
+   * that, at some point in its four seconds, the raccoon has his back to
+   * the camera — on the title and the character test, where he is the one
+   * thing on screen, that is the whole shot gone. The turn about the
+   * vertical axis is scaled down to this fraction on the hips and the spine
+   * every frame. Everything else in the clip is untouched, so he still
+   * leans, breathes, looks about and swings his arms.
    */
-  hipTurn: 0.14,
+  bodyTurn: 0.0,
   /** The chest rises and falls. */
   breathHeight: 0.011,
   breathSeconds: 4.4,

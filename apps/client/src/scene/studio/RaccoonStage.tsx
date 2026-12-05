@@ -209,7 +209,7 @@ function Studio({ settle }: { readonly settle: Settle }): React.JSX.Element {
     <>
       <StudioLights />
       {sweep ? <StudioSweep aspect={aspect} /> : null}
-      <StudioGround settle={settle} />
+      <StudioGround settle={settle} pool={sweep} />
     </>
   );
 }

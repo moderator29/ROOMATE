@@ -35,6 +35,7 @@ const FRAGMENT = /* glsl */ `
   uniform vec3 uRim;
   uniform vec3 uShadow;
   uniform float uSettle;
+  uniform float uPoolShown;
   varying vec2 vPlane;
   ${SRGB_OUT}
 
@@ -56,16 +57,22 @@ const FRAGMENT = /* glsl */ `
 
     // No edge: the disc runs out of alpha before it runs out of geometry.
     float ground = 1.0 - smoothstep(${n(STAGE_GROUND.fadeFrom)}, ${n(STAGE_GROUND.fadeTo)}, radius);
-    gl_FragColor = vec4(roomateToSrgb(colour), max(ground, dark) * uSettle);
+    gl_FragColor = vec4(roomateToSrgb(colour), max(ground * uPoolShown, dark) * uSettle);
   }
 `;
 
 export interface StudioGroundProps {
   /** How far into the stage's settle we are: the ground fades up with him. */
   readonly settle: { readonly current: number };
+  /**
+   * Whether to paint the lit floor as well as the shadow. The pool belongs
+   * to the studio: on the title, where the flat itself is the backdrop, a
+   * disc of violet light under him would be a puddle of paint on the rug.
+   */
+  readonly pool: boolean;
 }
 
-export function StudioGround({ settle }: StudioGroundProps): React.JSX.Element {
+export function StudioGround({ settle, pool }: StudioGroundProps): React.JSX.Element {
   const material = useMemo(
     () =>
       new ShaderMaterial({
@@ -76,6 +83,7 @@ export function StudioGround({ settle }: StudioGroundProps): React.JSX.Element {
           uRim: { value: new Color(STAGE_GROUND.rim) },
           uShadow: { value: new Color(shadow.colour) },
           uSettle: { value: 0 },
+          uPoolShown: { value: 0 },
         },
         transparent: true,
         depthWrite: false,
@@ -86,8 +94,10 @@ export function StudioGround({ settle }: StudioGroundProps): React.JSX.Element {
   );
 
   useFrame(() => {
-    const uniform = material.uniforms['uSettle'];
-    if (uniform) uniform.value = settle.current;
+    const shown = material.uniforms['uSettle'];
+    if (shown) shown.value = settle.current;
+    const lit = material.uniforms['uPoolShown'];
+    if (lit) lit.value = pool ? 1 : 0;
   });
 
   useEffect(() => () => material.dispose(), [material]);

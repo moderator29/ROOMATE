@@ -19,14 +19,19 @@ interface PosedBone {
   readonly offset: Quaternion;
 }
 
-/** What a posed raccoon needs each frame: his stance, and his hips. */
+/** What a posed raccoon needs each frame: his stance, and his spine. */
 export interface Stance {
   readonly bones: readonly PosedBone[];
-  readonly hips: Object3D | null;
+  /** Hips up to the chest: where the clip's turn away from camera comes from. */
+  readonly spine: readonly Object3D[];
 }
 
-/** The root of the body turn in every generated rig. */
-const HIPS = 'mixamorig:Hips';
+const SPINE = [
+  'mixamorig:Hips',
+  'mixamorig:Spine',
+  'mixamorig:Spine1',
+  'mixamorig:Spine2',
+] as const;
 
 const euler = new Euler();
 
@@ -48,22 +53,26 @@ function build(root: Object3D, pose: readonly PoseBone[]): PosedBone[] {
  */
 export function resolvePose(root: Object3D, characterId: string): Stance {
   const pose = STAGE_POSES[characterId];
-  return { bones: pose ? build(root, pose) : [], hips: root.getObjectByName(HIPS) ?? null };
+  const spine: Object3D[] = [];
+  for (const name of SPINE) {
+    const bone = root.getObjectByName(name);
+    if (bone) spine.push(bone);
+  }
+  return { bones: pose ? build(root, pose) : [], spine };
 }
 
 /**
  * Lays the stance over whatever the clip has just done, and takes most of
- * the clip's body turn out of the hips on the way past. Call it after the
+ * the clip's turn away from the camera out of the spine on the way past. Call it after the
  * mixer has run: it reads what the mixer wrote and writes over it.
  */
 export function applyPose(stance: Stance): void {
-  const { hips } = stance;
-  if (hips) {
+  for (const bone of stance.spine) {
     // YXZ puts the turn about the vertical axis first, so it can be scaled
     // on its own and the lean and the roll come through untouched.
-    euler.setFromQuaternion(hips.quaternion, 'YXZ');
-    euler.y *= STAGE_IDLE.hipTurn;
-    hips.quaternion.setFromEuler(euler);
+    euler.setFromQuaternion(bone.quaternion, 'YXZ');
+    euler.y *= STAGE_IDLE.bodyTurn;
+    bone.quaternion.setFromEuler(euler);
   }
   for (const { bone, offset } of stance.bones) bone.quaternion.multiply(offset);
 }

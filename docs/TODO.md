@@ -530,3 +530,55 @@ lead commits.
 - Nothing is deployed. Account access, not code. See the section above.
 - The frame rate on a real mid-range Android has never been measured. This
   container has no GPU, so it cannot be measured here at all.
+
+---
+
+## Where it stands, end of 5 December 2026
+
+### Done and pushed
+- [x] The eight roadmap documents (`docs/roadmap/`) — `65e14fa`
+- [x] Server address resolved at runtime via `/server.json`, so connecting
+      Railway is a text edit and not a client rebuild — `40cf511`
+- [x] Two security holes closed before the server is ever reachable: the
+      claimable `roomate-*.vercel.app` origin, and the unrated lookup route
+      that scanned every room — `270bda2`
+- [x] Interaction catalogue 28 → 76, and the verb sheet now lists every
+      object in reach rather than the nearest one — `a76b805`
+- [x] Component lane finished: every component to a shipped-game standard,
+      four new ones, the skyline fixed, a real focus trap, the wordmark no
+      longer read out three times
+- [x] Idle clip no longer turns the raccoon away from camera — `78dc26e`
+- [x] Demo zip rebuilt from main, 1.9 MB, zero console errors, sent for
+      Vercel Drop
+
+### The re-audit's findings
+Closed: the claimable origin, the unrated lookup, `MAX_ROOMS` off by one,
+the protocol's phantom `mood` need, the unused default export, the skyline
+drawn through the copy, the wordmark accessibility bug.
+
+Still open, and honestly so:
+- [ ] **The character test's angle buttons do not match what they render.**
+      Half fixed: the idle clip's drift is down from roughly forty degrees
+      to ten. The other half is in the stage's rotation — `quarter` renders
+      a rear view while `side` and `back` both render a front three-quarter.
+      Measured, all four shot individually. The scene lane owns it.
+- [ ] Speech bubble lands on top of the quest card, first seconds in the flat
+- [ ] Create step 4 is a text field over ~900px of empty purple
+- [ ] Four identical raccoon head icons on the Home rows
+- [ ] `?viewer` is not dev-gated and the comment above it says it is
+- [ ] Three committed proof shots in `docs/screens/hud/` are not usable
+      proof: one is a blank white page, one is the wrong screen. Not deleted
+      — deleting files we did not create needs the founder's say-so. To be
+      overwritten by a real run.
+- [ ] Multiplayer lives on an unlinked `/net.html` with a different HUD.
+      Needs the founder's decision, not just work.
+- [ ] "roomates" used as a common noun in body copy. Brand ruling needed.
+
+### Still blocked, still not code
+- [ ] **Nothing is deployed by us.** The zip routes around it for the demo.
+      A durable link still needs GitHub connected to Vercel, or a token.
+- [ ] **Railway is not up**, so multiplayer is unreachable. When it is, paste
+      the URL into `server.json` — no rebuild.
+- [ ] **The frame rate on a real mid-range Android has never been measured.**
+      This container has no GPU. It cannot be measured here, at all, ever.
+      It is the one number that could still change the plan.

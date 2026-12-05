@@ -1,0 +1,26 @@
+{
+  "files": [],
+  "references": [
+    {
+      "path": "./packages/shared"
+    },
+    {
+      "path": "./packages/content"
+    },
+    {
+      "path": "./packages/sim"
+    },
+    {
+      "path": "./apps/server"
+    },
+    {
+      "path": "./apps/client"
+    },
+    {
+      "path": "./tools"
+    },
+    {
+      "path": "./tests"
+    }
+  ]
+}

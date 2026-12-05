@@ -1,0 +1,74 @@
+# Asset pipeline
+
+## Characters
+
+The three demo raccoons are generated from the approved T-pose images with the
+Meshy API v2. Nothing is done by hand in the Meshy web app.
+
+```bash
+pnpm meshy:characters              # every character that is not finished yet
+pnpm meshy:characters boss         # one character
+pnpm meshy:characters --dry-run    # print the plan and the cost, spend nothing
+pnpm meshy:characters --force boss # ignore the ledger and remake
+```
+
+`MESHY_API_KEY` comes from the environment, or from `.env` locally. It is never
+printed, logged or committed.
+
+### What the script does, per character
+
+| Step      | Endpoint                         | Settings                                                                                               | Credits |
+| --------- | -------------------------------- | ------------------------------------------------------------------------------------------------------ | ------- |
+| Mesh      | `POST /openapi/v2/image-to-3d`   | `meshy-t2.5` smart topology, `target_polycount: 10000`, `texture_model: meshy-n1`, `pose_mode: t-pose` | 15      |
+| Rig check | `POST /openapi/v2/rigging/check` | —                                                                                                      | 1       |
+| Rig       | `POST /openapi/v2/rigging`       | `biped`, `skeleton_template: mixamo`, `height_meters: 1.1`                                             | 5       |
+| Animation | `POST /openapi/v2/animations`    | `action_ids: [0, 30, 14]` joined into one GLB                                                          | 9       |
+
+Total **30 credits per character**, 90 for the three.
+
+Smart Topology is used rather than remeshing a standard model, because it builds
+a clean triangle mesh at a set face count, which is what a rigged game character
+needs. `meshy-n1` paints flat stylised colour from the reference image, which
+suits the cartoon look and keeps the file to one 2K base colour texture.
+
+### The run ledger
+
+Every task id is written to `tools/meshy/runs.json` the moment it is created.
+A rerun reuses finished tasks and resumes pending ones, so a crash or a timeout
+never pays for the same work twice. Delete a character's entry, or pass
+`--force`, to make it again.
+
+### Post-processing
+
+`tools/meshy/optimise-glb.ts` turns the Meshy result into the game file:
+
+- renames the library clips `Idle`, `Casual_Walk` and `Run_02` to `idle`,
+  `walk` and `run`
+- dedupes, flattens, joins, welds, resamples and prunes
+- simplifies only when the mesh is over 12,000 triangles
+- resizes textures to 1024 px and converts them to WebP
+- compresses meshes with meshopt
+
+It fails the run if the result breaks the budget: over 12,000 triangles, over
+3 MB, or missing a clip.
+
+### Checking a file
+
+```bash
+npx tsx tools/meshy/inspect-glb.ts apps/client/public/assets/raccoon/boss.glb
+```
+
+Reports clips, skin, triangles, textures and world bounds against the model
+contract in `docs/BUILD_SPEC.md` under "Character system".
+
+### Looking at a character
+
+Run the client and open `/?viewer&character=boss` in development. The viewer
+shows the model turning, with a button per clip and fixed front, side and back
+angles. `tests/e2e/character-shots.spec.ts` saves those shots to
+`docs/screens/characters/`.
+
+## Licence
+
+Meshy API output on a paid plan belongs to ROOMATE. Every generated file is
+logged in `ASSETS.csv` with its source image, task ids and date.

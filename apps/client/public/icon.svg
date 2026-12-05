@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="ROOMATE">
+  <rect width="512" height="512" rx="112" fill="#f2c230"/>
+  <!-- ears -->
+  <path d="M150 168c-8-38 2-62 18-64 18-2 40 20 52 46z" fill="#5a5560"/>
+  <path d="M362 168c8-38-2-62-18-64-18-2-40 20-52 46z" fill="#5a5560"/>
+  <!-- head -->
+  <path d="M256 128c72 0 122 46 122 112 0 70-54 124-122 124s-122-54-122-124c0-66 50-112 122-112z" fill="#cfc9cd"/>
+  <!-- mask band -->
+  <path d="M146 222c22-20 60-30 110-30s88 10 110 30c6 24 2 46-10 56-26-18-58-26-100-26s-74 8-100 26c-12-10-16-32-10-56z" fill="#2e2a33"/>
+  <!-- snout -->
+  <path d="M256 268c30 0 54 16 54 36s-24 36-54 36-54-16-54-36 24-36 54-36z" fill="#f4f2e9"/>
+  <ellipse cx="256" cy="288" rx="21" ry="15" fill="#241d33"/>
+  <!-- eyes -->
+  <circle cx="202" cy="234" r="15" fill="#f4f2e9"/>
+  <circle cx="310" cy="234" r="15" fill="#f4f2e9"/>
+  <circle cx="204" cy="236" r="7" fill="#241d33"/>
+  <circle cx="312" cy="236" r="7" fill="#241d33"/>
+</svg>

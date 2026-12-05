@@ -1,0 +1,22 @@
+{
+  "name": "@roomate/server",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "main": "./dist/index.js",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "build": "tsc --build",
+    "start": "node dist/index.js",
+    "clean": "rm -rf dist tsconfig.tsbuildinfo"
+  },
+  "dependencies": {
+    "@colyseus/core": "0.18.30",
+    "@colyseus/schema": "5.0.52",
+    "@roomate/content": "workspace:*",
+    "@roomate/shared": "workspace:*",
+    "@roomate/sim": "workspace:*",
+    "colyseus": "0.18.12",
+    "zod": "4.6.7"
+  }
+}

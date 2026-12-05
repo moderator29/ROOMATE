@@ -33,6 +33,7 @@ Nothing blocking prompt 01. These are needed before the end of prompt 02.
 ## Prompt 01: Characters via Meshy API
 
 ### 01.1 Setup
+
 - [ ] Branch `demo-characters`
 - [ ] Read current Meshy API docs at docs.meshy.ai: auth, image-to-3D, remesh, texture, rigging, animation, polling, rate limits, credit costs, result licence/visibility
 - [ ] Record the endpoints and exact credit costs in `docs/DECISIONS.md`
@@ -42,6 +43,7 @@ Nothing blocking prompt 01. These are needed before the end of prompt 02.
 - [ ] Print the estimated total credit cost before the first paid call; stop if over 600
 
 ### 01.2 The Boss (first, as the pilot)
+
 - [ ] Image-to-3D from `boss.png`: textured, PBR, symmetry, T-pose, ~10k poly game mesh
 - [ ] Poll politely; persist task ids and status
 - [ ] Humanoid auto-rig
@@ -55,11 +57,13 @@ Nothing blocking prompt 01. These are needed before the end of prompt 02.
 - [ ] Regenerate once with adjusted settings if clearly wrong (within budget)
 
 ### 01.3 The Bill-Payer and The Freeloader
+
 - [ ] Same pipeline for `billpayer.png` (white shirt, loose tie, lanyard, grey trousers)
 - [ ] Same pipeline for `freeloader.png` (yellow T-shirt, plaid shorts, blue slides)
 - [ ] Screenshots and visual comparison for each
 
 ### 01.4 Close out
+
 - [ ] Log all three in `ASSETS.csv`: file, source image, tool Meshy, task ids, date, licence owned by ROOMATE
 - [ ] `pnpm typecheck`, `pnpm lint`, `pnpm test` green
 - [ ] Re-audit with a fresh review subagent; fix findings
@@ -71,11 +75,13 @@ Nothing blocking prompt 01. These are needed before the end of prompt 02.
 ## Prompt 02: Stage 0 demo
 
 ### 02.1 Visual target
+
 - [ ] Branch `demo-stage0`
 - [ ] Write `docs/VISUAL_TARGET.md`: 8–10 palette hexes (walls, floor, trim, wood, fabric, plant green, accent, shadow tint), wall and floor treatment, camera angle/height/FOV, light setup, prop list, type and UI style from the concept boards
 - [ ] Record the palette in `docs/DECISIONS.md`
 
 ### 02.2 Scaffold
+
 - [ ] pnpm workspaces monorepo exactly per "Repo structure": `apps/client`, `apps/server`, `packages/sim`, `packages/content`, `packages/shared`
 - [ ] Strict TypeScript (no `any`, no `@ts-ignore`), ESLint, Prettier
 - [ ] vitest + Playwright wired
@@ -86,6 +92,7 @@ Nothing blocking prompt 01. These are needed before the end of prompt 02.
 - [ ] PWA manifest and icons, installable, full screen
 
 ### 02.3 The room
+
 - [ ] `packages/content/apartment/flat-3b.ts`: kitchen + living area as data (ids, footprints, interaction points per spec)
 - [ ] Build meshes from the data: walls, floor, window, fridge, cooker, sink, counter, table and chairs, sofa, TV on stand, rug, 2–3 plants, lamp, wall picture
 - [ ] CC0 props from `docs/SOURCES.md` recoloured to the palette, or clean simple meshes; log every download in `ASSETS.csv`
@@ -96,6 +103,7 @@ Nothing blocking prompt 01. These are needed before the end of prompt 02.
 - [ ] **Re-audit #1** (fresh subagent) and fix
 
 ### 02.4 Characters in scene
+
 - [ ] `CharacterRig` interface; `CapsuleRig` fallback; `GlbRig` for the three models
 - [ ] Animation state machine: idle/walk/run with 150 ms crossfade
 - [ ] Code-made striped spring tail on the hip bone
@@ -103,6 +111,7 @@ Nothing blocking prompt 01. These are needed before the end of prompt 02.
 - [ ] Design tokens: one type scale, one spacing scale, one palette; Lucide icons only; no emoji
 
 ### 02.5 Movement
+
 - [ ] Joystick bottom left (touch), WASD/arrows (desktop), tap/click to walk
 - [ ] Smooth acceleration and stop, facing direction of travel
 - [ ] Collision with walls and furniture, sliding
@@ -111,6 +120,7 @@ Nothing blocking prompt 01. These are needed before the end of prompt 02.
 - [ ] Safe areas respected; no scroll, bounce, pinch-zoom, text select or double-tap zoom
 
 ### 02.6 Multiplayer
+
 - [ ] Colyseus 0.18 room in `apps/server`
 - [ ] Create room → 4-letter code + share link; join by link or code
 - [ ] Up to 4 players; server owns positions; every message validated with zod
@@ -121,6 +131,7 @@ Nothing blocking prompt 01. These are needed before the end of prompt 02.
 - [ ] **Re-audit #2** (fresh subagent) and fix
 
 ### 02.7 Fridge and emote
+
 - [ ] Tap fridge: door swings, interior light on, warm spill on floor, raccoon reach, auto-close after a few seconds
 - [ ] Everyone in the room sees it
 - [ ] Emote button pops a "!" mark above the raccoon for everyone
@@ -128,6 +139,7 @@ Nothing blocking prompt 01. These are needed before the end of prompt 02.
 - [ ] Mute button that remembers its setting; audio unlocked on the Play tap
 
 ### 02.8 Polish
+
 - [ ] Loading screen with progress bar and the ROOMATE name
 - [ ] Friendly errors with retry: room not found, room full, can't reach server
 - [ ] Every button has hover, pressed and disabled states; everything eases
@@ -136,6 +148,7 @@ Nothing blocking prompt 01. These are needed before the end of prompt 02.
 - [ ] Pixel ratio capped at 2, drops under load; rendering pauses when tab hidden
 
 ### 02.9 Ship
+
 - [ ] Client to Vercel (create and link the project)
 - [ ] Server to Railway from GitHub: `railway.json` or Dockerfile for `apps/server`, build and start commands, `/health` route, `PORT` from Railway
 - [ ] One env var: `VITE_SERVER_URL`
@@ -143,6 +156,7 @@ Nothing blocking prompt 01. These are needed before the end of prompt 02.
 - [ ] Debug overlay behind `?debug=1` only: fps, ping, players, triangles
 
 ### 02.10 Proof pack
+
 - [ ] Screenshots at all five sizes (390×844, 360×780, 820×1180, 1180×820, 1440×900) → `docs/screens/`
 - [ ] Each beside the reference it matches
 - [ ] Measure: load size, frame rate (mid-tier mobile emulation), ping
@@ -152,6 +166,7 @@ Nothing blocking prompt 01. These are needed before the end of prompt 02.
 - [ ] Commit, push, open PR with screenshots
 
 ### Budgets to hold throughout
+
 - [ ] First load under 8 MB; initial JS under 450 KB gzipped
 - [ ] 30 fps or better in mid-tier mobile emulation
 - [ ] Each raccoon under 12,000 triangles

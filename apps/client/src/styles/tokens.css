@@ -1,0 +1,74 @@
+/*
+ * ROOMATE design tokens.
+ *
+ * One palette, one type scale, one spacing scale, defined here and used
+ * everywhere. Colours come from the green apartment references (03 to 06) for
+ * the world and from the concept boards (01, 02) for the interface.
+ */
+
+:root {
+  /* World palette, sampled from reference 04 */
+  --c-wall-green: #7ba169;
+  --c-wall-upper: #e8ead9;
+  --c-floor-wood: #c49a6e;
+  --c-floor-pale: #ddc9a8;
+  --c-trim-white: #f4f2e9;
+  --c-wood-warm: #8a5a3b;
+  --c-fabric: #cf5a44;
+  --c-plant: #4f9a4a;
+  --c-accent: #f0a92b;
+  --c-shadow: #46503f;
+
+  /* Interface, from the concept boards */
+  --c-ink: #221c2e;
+  --c-ink-soft: #4b4359;
+  --c-panel: #fffdf6;
+  --c-panel-edge: #241d33;
+  --c-brand: #f2c230;
+  --c-brand-deep: #d99a16;
+  --c-danger: #cf4b3e;
+  --c-success: #4f9a4a;
+  --c-overlay: rgb(28 22 40 / 62%);
+
+  /* Type scale */
+  --t-display: 2.5rem;
+  --t-title: 1.75rem;
+  --t-heading: 1.25rem;
+  --t-body: 1rem;
+  --t-small: 0.875rem; /* 14px: the floor set by CLAUDE.md */
+
+  --font-display: 'Baloo 2', system-ui, sans-serif;
+  --font-text: 'Nunito', system-ui, sans-serif;
+
+  /* Spacing scale */
+  --s-1: 0.25rem;
+  --s-2: 0.5rem;
+  --s-3: 0.75rem;
+  --s-4: 1rem;
+  --s-5: 1.5rem;
+  --s-6: 2rem;
+  --s-7: 3rem;
+
+  --radius-s: 8px;
+  --radius-m: 14px;
+  --radius-l: 22px;
+  --radius-pill: 999px;
+
+  --touch-min: 44px;
+
+  --shadow-card: 0 6px 0 rgb(36 29 51 / 18%);
+  --shadow-lift: 0 10px 24px rgb(28 22 40 / 22%);
+
+  --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --dur-fast: 120ms;
+  --dur-base: 220ms;
+  --dur-slow: 380ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-fast: 0ms;
+    --dur-base: 0ms;
+    --dur-slow: 0ms;
+  }
+}

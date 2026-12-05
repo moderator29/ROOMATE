@@ -1,1 +1,2 @@
 file,source,licence,author,tool,date,notes
+apps/client/public/assets/raccoon/boss.glb,docs/refs/characters/boss.png,Owned by ROOMATE (Meshy Pro API output),EBEN STUDIO for ROOMATE,Meshy API v2 (image-to-3d meshy-t2.5 + meshy-n1; rigging mixamo; animations 0/30/14),2026-12-05,"10550 triangles, 0.34 MB, clips idle/walk/run, 30 credits, task ids mesh:01a246a4-30b6-754c-ae41-3e8366b74511 rigCheck:01a246a5-66d6-71c4-9376-3bd129fe0a15 rig:01a246a5-7bdd-70c8-9be9-309d99125f5b animation:01a246a5-ba4a-72bd-a599-8b6685770b61"

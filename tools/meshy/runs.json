@@ -1,0 +1,67 @@
+{
+  "version": 1,
+  "characters": {
+    "boss": {
+      "stages": {
+        "mesh": {
+          "taskId": "01a246a4-30b6-754c-ae41-3e8366b74511",
+          "status": "SUCCEEDED",
+          "createdAt": "2026-12-05T14:38:17.273Z",
+          "creditsSpent": 15
+        },
+        "rigCheck": {
+          "taskId": "01a246a5-66d6-71c4-9376-3bd129fe0a15",
+          "status": "SUCCEEDED",
+          "createdAt": "2026-12-05T14:39:34.703Z",
+          "creditsSpent": 1
+        },
+        "rig": {
+          "taskId": "01a246a5-7bdd-70c8-9be9-309d99125f5b",
+          "status": "SUCCEEDED",
+          "createdAt": "2026-12-05T14:39:40.402Z",
+          "creditsSpent": 5
+        },
+        "animation": {
+          "taskId": "01a246a5-ba4a-72bd-a599-8b6685770b61",
+          "status": "SUCCEEDED",
+          "createdAt": "2026-12-05T14:39:56.156Z",
+          "creditsSpent": 9
+        }
+      },
+      "outputFile": "apps/client/public/assets/raccoon/boss.glb",
+      "triangles": 10550,
+      "fileSizeBytes": 354328
+    },
+    "billpayer": {
+      "stages": {
+        "mesh": {
+          "taskId": "01a246b0-0c90-7635-8008-c70a50284396",
+          "status": "SUCCEEDED",
+          "createdAt": "2026-12-05T14:51:14.705Z",
+          "creditsSpent": 15
+        },
+        "rigCheck": {
+          "taskId": "01a246b1-93dd-701f-a168-657fba5cf8e5",
+          "status": "SUCCEEDED",
+          "createdAt": "2026-12-05T14:52:52.656Z",
+          "creditsSpent": 1
+        },
+        "rig": {
+          "taskId": "01a246b1-a9a5-750c-b720-9f4cfbd0c1e7",
+          "status": "SUCCEEDED",
+          "createdAt": "2026-12-05T14:52:58.554Z",
+          "creditsSpent": 5
+        },
+        "animation": {
+          "taskId": "01a246b1-fc5f-71e0-ac9b-739ea7730cd8",
+          "status": "PENDING",
+          "createdAt": "2026-12-05T14:53:19.491Z",
+          "creditsSpent": 9
+        }
+      }
+    },
+    "freeloader": {
+      "stages": {}
+    }
+  }
+}

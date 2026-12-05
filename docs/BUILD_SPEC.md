@@ -82,7 +82,7 @@ The founder's images in `docs/refs/` are the art direction. Open them before any
 | `07-raccoon-character-mood.jpg` | Raccoon mood images | Attitude: cosy, tired, shameless, lovable |
 
 - **Apartment.** Follow 03 to 06: greens first, pale floors, simple shapes, few textures, soft even light. Where the concept board's warm night-time flat and the green references differ, the green references win.
-- **Characters and interface.** Follow 01 and 02. The hero raccoon wears a red hoodie, sunglasses and a gold chain.
+- **Characters and interface.** Follow 01 and 02 for the interface and the tone. For the characters themselves, the approved T-pose images in `docs/refs/characters/` win: each demo raccoon is built exactly as its image. The Boss is bare brown fur, sunglasses and a double gold chain, with no hoodie. The red-hoodie raccoon on the concept boards is a separate character, The Hero, who comes after the demo.
 - **Other people's games.** Images 03 to 06 are screenshots of other games. Match palette, camera, scale and prop style. Do not copy their characters, logos, interface or exact room layouts.
 - **Check.** After visual work, save a screenshot in `docs/screens/` and compare it with its reference.
 

@@ -1,0 +1,166 @@
+/**
+ * A small typed client for the Meshy API v2.
+ *
+ * Docs read on 5 December 2026: https://docs.meshy.ai/llms.txt
+ * Every create returns a task object; results are read from the Tasks routes
+ * and live in `output`. The API key is never logged.
+ */
+
+const API_BASE = 'https://api.meshy.ai/openapi/v2';
+
+export type TaskStatus = 'PENDING' | 'IN_PROGRESS' | 'SUCCEEDED' | 'FAILED' | 'CANCELED';
+
+export interface TaskError {
+  readonly type: string;
+  readonly code: string | null;
+  readonly message: string;
+}
+
+export interface MeshyTask<TOutput = unknown> {
+  readonly id: string;
+  readonly type: string;
+  readonly status: TaskStatus;
+  readonly progress: number;
+  readonly output: TOutput | null;
+  readonly task_error?: TaskError | null;
+}
+
+export interface ImageTo3dOutput {
+  readonly model_urls: { readonly glb?: string };
+  readonly thumbnail_url?: string;
+  readonly target_polycount?: number;
+}
+
+export interface RiggingCheckOutput {
+  readonly riggable?: boolean;
+  readonly animation_type?: string;
+  readonly [key: string]: unknown;
+}
+
+export interface RiggingOutput {
+  readonly [key: string]: unknown;
+}
+
+export interface AnimationOutput {
+  readonly animation_glb_url: string | null;
+  readonly animation_fbx_url: string | null;
+}
+
+export class MeshyError extends Error {
+  constructor(
+    message: string,
+    readonly status: number,
+    readonly code: string | null,
+  ) {
+    super(message);
+    this.name = 'MeshyError';
+  }
+}
+
+const sleep = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms));
+
+export class MeshyClient {
+  readonly #key: string;
+
+  constructor(apiKey: string) {
+    if (!apiKey) throw new Error('MESHY_API_KEY is empty. Put it in .env or the environment.');
+    this.#key = apiKey;
+  }
+
+  async #request(path: string, init?: RequestInit): Promise<Response> {
+    // Up to five tries, backing off, for 429 and 5xx only.
+    let lastError: unknown;
+    for (let attempt = 0; attempt < 5; attempt += 1) {
+      let res: Response;
+      try {
+        res = await fetch(`${API_BASE}${path}`, {
+          ...init,
+          headers: {
+            Authorization: `Bearer ${this.#key}`,
+            'Content-Type': 'application/json',
+            ...(init?.headers ?? {}),
+          },
+        });
+      } catch (err) {
+        lastError = err;
+        await sleep(2000 * (attempt + 1));
+        continue;
+      }
+
+      if (res.ok) return res;
+
+      const retryAfter = Number(res.headers.get('Retry-After') ?? '0');
+      if (res.status === 429 || res.status >= 500) {
+        await sleep(retryAfter > 0 ? retryAfter * 1000 : 3000 * (attempt + 1));
+        continue;
+      }
+
+      const body: unknown = await res.json().catch(() => ({}));
+      const { message, code } = asErrorBody(body);
+      throw new MeshyError(message ?? `HTTP ${res.status} on ${path}`, res.status, code);
+    }
+    throw new MeshyError(
+      `Meshy request to ${path} failed after 5 attempts: ${String(lastError)}`,
+      0,
+      null,
+    );
+  }
+
+  async getBalance(): Promise<number> {
+    const res = await this.#request('/balance');
+    const body = (await res.json()) as { balance?: number };
+    return body.balance ?? 0;
+  }
+
+  /** Creates a task and returns its id. Each call spends credits. */
+  async createTask(endpoint: string, payload: Record<string, unknown>): Promise<string> {
+    const res = await this.#request(endpoint, { method: 'POST', body: JSON.stringify(payload) });
+    const task = (await res.json()) as MeshyTask;
+    return task.id;
+  }
+
+  async getTask<T>(id: string): Promise<MeshyTask<T>> {
+    const res = await this.#request(`/tasks/${id}`);
+    return (await res.json()) as MeshyTask<T>;
+  }
+
+  /**
+   * Polls a task until it reaches a final status, honouring Retry-After.
+   * `onProgress` lets the caller show movement without spamming the log.
+   */
+  async waitForTask<T>(
+    id: string,
+    onProgress?: (task: MeshyTask<T>) => void,
+    timeoutMs = 45 * 60 * 1000,
+  ): Promise<MeshyTask<T>> {
+    const startedAt = Date.now();
+    for (;;) {
+      const task = await this.getTask<T>(id);
+      onProgress?.(task);
+      if (task.status === 'SUCCEEDED') return task;
+      if (task.status === 'FAILED' || task.status === 'CANCELED') {
+        const reason = task.task_error?.message ?? 'no reason given';
+        throw new MeshyError(
+          `Task ${id} ${task.status}: ${reason}`,
+          0,
+          task.task_error?.code ?? null,
+        );
+      }
+      if (Date.now() - startedAt > timeoutMs) {
+        throw new MeshyError(`Task ${id} still ${task.status} after ${timeoutMs}ms`, 0, 'timeout');
+      }
+      await sleep(5000);
+    }
+  }
+}
+
+function asErrorBody(body: unknown): { message: string | undefined; code: string | null } {
+  if (typeof body === 'object' && body !== null) {
+    const o = body as Record<string, unknown>;
+    return {
+      message: typeof o['message'] === 'string' ? o['message'] : undefined,
+      code: typeof o['code'] === 'string' ? o['code'] : null,
+    };
+  }
+  return { message: undefined, code: null };
+}

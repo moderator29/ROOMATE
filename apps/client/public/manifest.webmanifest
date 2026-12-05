@@ -1,0 +1,16 @@
+{
+  "name": "ROOMATE: Life in the Trenches",
+  "short_name": "ROOMATE",
+  "description": "Raccoon roommates share one flat. Survive rent, chores and each other.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#46503f",
+  "theme_color": "#7ba169",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

@@ -11,3 +11,4 @@ test-results/
 tools/meshy/downloads/
 .DS_Store
 *.log
+*.tsbuildinfo

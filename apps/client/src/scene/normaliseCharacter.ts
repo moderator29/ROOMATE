@@ -1,0 +1,85 @@
+/**
+ * Bring a generated character into the model contract from BUILD_SPEC
+ * "Character system": one unit is one metre, height about 1.1 m, origin at the
+ * feet, centred on x and z.
+ *
+ * Generated rigs agree on none of that, so the model is measured and seated at
+ * load time instead of trusting the file. A skinned mesh needs care: the
+ * geometry's own bounding box is the bind pose, which for a generated rig can
+ * be rotated or far from where the posed character actually stands. three.js
+ * can compute a skinning-aware box, so that is what is used when present.
+ */
+
+import { Box3, Matrix4, SkinnedMesh, Vector3, type Object3D } from 'three';
+
+/** Raccoon height in metres, from the model contract. */
+export const CHARACTER_HEIGHT_M = 1.1;
+
+export interface Normalisation {
+  readonly scale: number;
+  readonly offset: Vector3;
+  /** Height measured before scaling, in the file's own units. */
+  readonly measuredHeight: number;
+  /** True when a skinning-aware box was available. */
+  readonly posed: boolean;
+}
+
+/**
+ * Measures `object` in its own local space, as it currently stands.
+ * Call it once the skeleton has been posed, so a clip that moves the hips is
+ * taken into account.
+ */
+export function measureNormalisation(
+  object: Object3D,
+  targetHeight = CHARACTER_HEIGHT_M,
+): Normalisation {
+  // Measure with the wrapper itself untransformed, so the box comes out in the
+  // space the returned scale and offset will be applied in.
+  object.position.set(0, 0, 0);
+  object.scale.setScalar(1);
+  object.updateWorldMatrix(true, true);
+
+  const box = new Box3();
+  let posed = false;
+
+  object.traverse((child) => {
+    if (child instanceof SkinnedMesh) {
+      // Skinning-aware: reflects the pose the bones are actually in.
+      child.computeBoundingBox();
+      if (child.boundingBox) {
+        box.union(new Box3().copy(child.boundingBox).applyMatrix4(child.matrixWorld));
+        posed = true;
+      }
+    }
+  });
+
+  // No skinned mesh, or the engine gave us nothing: fall back to the static box.
+  if (!posed) box.setFromObject(object, true);
+  if (box.isEmpty()) {
+    return { scale: 1, offset: new Vector3(), measuredHeight: targetHeight, posed };
+  }
+
+  // The boxes above are in world space. Bring them into the wrapper's own
+  // space, so a rotating parent cannot skew the result.
+  box.applyMatrix4(new Matrix4().copy(object.matrixWorld).invert());
+
+  const size = box.getSize(new Vector3());
+  const centre = box.getCenter(new Vector3());
+
+  const measuredHeight = Math.max(size.y, 1e-6);
+  const scale = targetHeight / measuredHeight;
+
+  // Feet to y=0, centred on x and z.
+  const offset = new Vector3(-centre.x, -box.min.y, -centre.z);
+
+  return { scale, offset, measuredHeight, posed };
+}
+
+/**
+ * Seats a wrapper group that holds the loaded scene.
+ * The wrapper must have no other transform of its own.
+ */
+export function applyNormalisation(wrapper: Object3D, n: Normalisation): void {
+  wrapper.scale.setScalar(n.scale);
+  wrapper.position.set(n.offset.x * n.scale, n.offset.y * n.scale, n.offset.z * n.scale);
+}

@@ -105,12 +105,12 @@ The brief every agent builds against is `docs/VISION.md`. File ownership is
 disjoint so four agents can run at once; the lead engineer integrates, verifies
 visually and commits. Nobody but the lead runs a git write command.
 
-| Agent | Owns | Building |
-| --- | --- | --- |
-| A1 Shell & Brand | `apps/client/src/ui`, `screens`, `styles`, `app`, `state` | Design system, boot, title, home, create, settings, leaderboard, friends, shop, stats, errors, routing |
-| A2 World & Art | `apps/client/src/scene/Apartment`, `props`, `lighting`, `HouseScene`, `packages/content/palette`, `apartment` | Dollhouse cutaway, floor patterns, skirting, dressed walls, clutter, hero props, the full flat, time-of-day light |
-| A3 Gameplay & Sim | `packages/sim`, `packages/content` rules files, `apps/client/src/hud`, `game` | Needs, clock, interaction catalogue, economy, events, the in-flat HUD |
-| A4 Net, Audio & Ship | `apps/server`, `packages/shared`, `apps/client/src/net`, `audio`, `perf`, `tests`, deploy config | Client net layer, reconciliation, interpolation, nameplates, room codes, audio bus, PWA, perf, Vercel, Railway, two-browser e2e |
+| Agent                | Owns                                                                                                          | Building                                                                                                                        |
+| -------------------- | ------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| A1 Shell & Brand     | `apps/client/src/ui`, `screens`, `styles`, `app`, `state`                                                     | Design system, boot, title, home, create, settings, leaderboard, friends, shop, stats, errors, routing                          |
+| A2 World & Art       | `apps/client/src/scene/Apartment`, `props`, `lighting`, `HouseScene`, `packages/content/palette`, `apartment` | Dollhouse cutaway, floor patterns, skirting, dressed walls, clutter, hero props, the full flat, time-of-day light               |
+| A3 Gameplay & Sim    | `packages/sim`, `packages/content` rules files, `apps/client/src/hud`, `game`                                 | Needs, clock, interaction catalogue, economy, events, the in-flat HUD                                                           |
+| A4 Net, Audio & Ship | `apps/server`, `packages/shared`, `apps/client/src/net`, `audio`, `perf`, `tests`, deploy config              | Client net layer, reconciliation, interpolation, nameplates, room codes, audio bus, PWA, perf, Vercel, Railway, two-browser e2e |
 
 Lead engineer keeps: `CharacterRig`, `CameraRig`, `LocalPlayer`, `PlayScreen`,
 `normaliseCharacter`, `input`, all docs, all commits, all visual verification.
@@ -124,7 +124,6 @@ Lead engineer keeps: `CharacterRig`, `CameraRig`, `LocalPlayer`, `PlayScreen`,
 - [ ] Screenshots at all five sizes, each beside the reference it matches
 - [ ] `docs/DEMO.md` proof pack: live link, how to join from two phones, measurements, honest real-vs-placeholder list
 - [ ] Open the pull request with screenshots
-
 
 ## Prompt 02: Stage 0 demo (superseded in part by the fleet plan above)
 
@@ -240,11 +239,68 @@ Lead engineer keeps: `CharacterRig`, `CameraRig`, `LocalPlayer`, `PlayScreen`,
 
 ---
 
+## Agent A1 — Shell and brand (done)
+
+- [x] Interface tokens rewritten to the app board palette; world tokens untouched for A2
+- [x] Component kit in `apps/client/src/ui/`: Button, MenuRow, Panel, Sheet, Chip, Meter, Avatar,
+      CoinChip, TopBar, TabBar, Field, Toggle, Slider, Spinner, Skeleton, Toast, Modal, EmptyState,
+      Screen, Wordmark, NightCity, RaccoonMark
+- [x] HUD components for A3: RadialMenu, ActionTag, SpeechBubble, QuestCard, AlertCard,
+      PlayerListPanel, NeedBar
+- [x] Screens: Boot, Title, Home, Create (4 steps), Settings, Leaderboard, Friends, Shop, Stats,
+      Inventory, Destinations, Events, Profile, Error
+- [x] Hash router with eased transitions; dev query flags `?viewer`, `?room`, `?plan`, `?play` kept,
+      `?error=<kind>` added
+- [x] zustand profile store, zod-validated, persisted to localStorage and read back on reload
+- [x] `useBootProgress` wired to fonts plus `THREE.DefaultLoadingManager`
+- [x] Screenshots of all 14 screens at the five sizes in `docs/screens/shell/`
+- [x] Three.js loaded lazily, so the shell paints without the 3D bundle
+- [ ] Swap the placeholder coin disc in `CoinChip` for A7's `/brand/coin.svg` when it lands
+- [ ] Swap `renderPreview` on the creation pedestals for the live 3D raccoons
+- [ ] Micro-labels inside components ("Close", "Go back", aria labels) still inline, not yet in
+      `packages/content/src/copy.ts`
+
+---
+
 ## Found along the way
 
 - [ ] (new items get added here as they appear)
 
 ### Naming sweep (queued, lead)
+
 - [x] Every player-facing string says **roomate / Roomates**, matching the title
 - [x] `index.html`: theme colour `#171233`, real description, Open Graph tags so `og.png` is used
 - [ ] Rename internal identifiers (`roommatesMet`, `roommates-met`, `roommate-stack`, CSS classes) in one sweep once the agent fleet is idle
+
+### Fleet plan from 2026-12-05
+Four agents stay loaded and get new work queued as they report in. Five finish
+what they are holding and stop.
+
+| Agent | Area | Status |
+| --- | --- | --- |
+| A1 | Shell & brand | keeps going |
+| A2 | World & art | keeps going |
+| A3 | Gameplay & HUD | keeps going |
+| A4 | Net, audio & ship | keeps going |
+| A5 | Global master design | finishes, then stops |
+| A8 | Gameplay docs | finishes, then stops |
+| A9 | Player guide & UX docs | finishes, then stops |
+| A10 | Technical & production docs | finishes, then stops |
+| A11 | Admin & master design docs | finishes, then stops |
+
+Queued for the four, in order:
+- **A1** — finish the `Avatar.tsx` / `Meter.tsx` typecheck errors, then the
+  first-run welcome journey: welcome, name and character, meet the household,
+  learn to move, first quest. Skippable and resumable.
+- **A2** — dress the flat to the reference: skirting, cornice, floor pattern,
+  clutter, warm light and contact shadows. Then the second room.
+- **A3** — kill the `Check / door front` debug string, Lucide icons on the
+  needs card, quest card off the radial button at 390 px, then roommate
+  autonomy: a schedule each, so the flat moves without the player.
+- **A4** — two-browser end-to-end on the live link, then the deploy: Vercel
+  client, Railway server, and `docs/DEMO.md` as the proof pack.
+
+### Lead's own queue
+- [ ] Camera: raccoon is out of frame, band of empty backdrop across the top third
+- [ ] Remove the stray `apps/client/hud-preview.html` (a second Vite entry point)
+- [ ] Add `export * from './copy/index.js';` to `packages/content/src/index.ts`

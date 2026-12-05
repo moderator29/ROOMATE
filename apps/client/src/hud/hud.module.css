@@ -162,6 +162,7 @@
 
 .stack {
   display: flex;
+  flex: none;
   align-items: center;
   padding: var(--s-1) var(--s-2) var(--s-1) var(--s-1);
   gap: 0;
@@ -184,6 +185,8 @@
 
 .stackFace {
   width: 30px;
+  flex: none;
+  box-shadow: 0 0 0 2px var(--c-night-lift);
   height: 30px;
   border-radius: 50%;
   border: 2px solid var(--c-gold);
@@ -773,6 +776,22 @@
   .scrim,
   .critical {
     animation: none;
+  }
+}
+
+/* A 390 px top row cannot hold three faces, a clock and a coin chip. Two
+   faces and the count still say how full the flat is. */
+@media (max-width: 430px) {
+  .stackFace:nth-of-type(3) {
+    display: none;
+  }
+
+  .pill {
+    padding: var(--s-2);
+  }
+
+  .needs {
+    width: 162px;
   }
 }
 

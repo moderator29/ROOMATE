@@ -11,7 +11,7 @@ import { createContext, useContext, useEffect, useMemo, useRef, useState } from 
 import type { CharacterId } from '@roomate/content';
 import type { MoverState } from '@roomate/sim';
 import type { SimEvent } from '@roomate/shared';
-import { HouseConnection, type NetPlayer } from './connection.ts';
+import { HouseConnection, mintCodeInBrowser, type NetPlayer } from './connection.ts';
 import { SnapshotBuffer } from './snapshots.ts';
 import type { PendingInput } from './reconcile.ts';
 import { useNetStore } from './store.ts';
@@ -144,9 +144,13 @@ export function NetProvider({
 
   connectionRef.current = connection;
 
+  // Minted once per attempt, so React's double-mount in development joins the
+  // same flat twice instead of opening two.
+  const targetCode = useMemo(() => code ?? mintCodeInBrowser(), [code, attempt]);
+
   useEffect(() => {
     let cancelled = false;
-    void connection.join({ code, name, characterId }).then(() => {
+    void connection.join({ code: targetCode, create: code === null, name, characterId }).then(() => {
       if (cancelled) void connection.leave();
     });
     return () => {
@@ -155,7 +159,7 @@ export function NetProvider({
       pending.current = [];
       void connection.leave();
     };
-  }, [connection, code, name, characterId]);
+  }, [connection, code, targetCode, name, characterId]);
 
   const handle = useMemo<NetHandle>(
     () => ({

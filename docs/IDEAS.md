@@ -14,3 +14,20 @@ Suggestions from Claude Code. Small polish inside scope is done directly; anythi
 - **Object ownership tint.** Your things glow faintly gold, the household's glow neutral, a roommate's glow violet. Teaches the shared-vs-personal rule the founder's blueprint asks for, with no interface at all. Small.
 - **A landlord knock that interrupts everyone.** A timed event that pulls every player in the room into one dialogue with real choices (negotiate / hide / pay). The first genuinely multiplayer story beat, and it is the game's own premise. Medium.
 - **Mixamo animations as an upgrade** over Meshy's library clips, if the stubby proportions keep reading poorly. Medium, and it needs a manual download.
+
+## 2026-12-05 — from the shell build (Agent A1)
+
+- **A kit page at `?kit`.** One dev-only route that renders every component in every state. Makes a
+  visual regression shot of the whole design system one screenshot instead of fourteen, and new
+  agents stop reinventing buttons. Small.
+- **Sound on the shell, not just the flat.** A soft thud on a menu row, a coin chime on the plus, a
+  low whoosh on a screen change, unlocked on the Play button for iOS. The shell is silent today and
+  it is the first thing a player touches. Small.
+- **Level-up and coin-gain overlays.** The count-up is in place; a brief gold burst over the chip
+  when a reward lands would make earning feel like something. Small.
+- **A first-run path that is not the title screen.** If no profile exists, boot straight into
+  character creation with the wordmark above it, then Home. One less tap before a player owns a
+  raccoon. Small, but it changes what the founder sees, so it waits for a yes.
+- **Destination cards carry a preview thumbnail.** The world-map seed has an icon slot; a small
+  rendered still of each place would sell the expansion far better than a lock glyph. Medium, and
+  it needs art.

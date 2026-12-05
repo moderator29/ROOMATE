@@ -66,8 +66,10 @@ export interface ConnectionHandlers {
 }
 
 export interface JoinRequest {
-  /** A code joins that flat; null opens a new one. */
-  readonly code: string | null;
+  /** The flat to be in. Minted by the caller when opening a new one. */
+  readonly code: string;
+  /** True when this player is opening the flat rather than joining one. */
+  readonly create: boolean;
   readonly name: string;
   readonly characterId: CharacterId;
 }
@@ -169,11 +171,10 @@ export class HouseConnection {
     this.#closed = false;
     this.#setStatus('connecting');
 
-    const joiningExisting = request.code !== null;
-    const code =
-      request.code !== null && isUsableRoomCode(request.code) ? request.code : mintCodeInBrowser();
+    const joiningExisting = !request.create;
+    const code = request.code;
 
-    if (joiningExisting && code.length !== ROOM_CODE_LENGTH) {
+    if (code.length !== ROOM_CODE_LENGTH || !isUsableRoomCode(code)) {
       this.#setStatus('failed', {
         title: 'That is not a room code',
         message: 'A room code is four letters, like BCDF.',

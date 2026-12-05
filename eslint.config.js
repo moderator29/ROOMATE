@@ -12,6 +12,13 @@ export default tseslint.config(
       '**/playwright-report/**',
       '**/test-results/**',
       'tools/meshy/downloads/**',
+      /*
+       * Throwaway verification scripts. They have to sit inside the repo so
+       * that `@playwright/test` resolves from here, and they are gitignored,
+       * but eslint still walks them and has no tsconfig project for them.
+       */
+      '**/*.tmp.mjs',
+      '**/*.tmp.js',
       'apps/client/public/**',
     ],
   },

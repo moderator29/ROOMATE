@@ -5,12 +5,81 @@ process on Railway that holds the websockets. They find each other through one
 environment variable, `VITE_SERVER_URL`, which is baked into the client at
 build time, and one allowlist on the server, `ALLOWED_ORIGINS`.
 
-> **Status, 5 December 2026: not deployed. Both halves are blocked on access
-> this session does not have.** What is missing, and who can unblock it, is at
-> the bottom under "Blocked on". Nothing in this file has been run against the
-> live services; the steps are written from the current dashboards and the
-> files in this repository, and the first person to run them should expect to
-> correct a label or two.
+> **Status, 5 December 2026: not deployed yet, but everything that can be
+> done without an account has been done and proved.** The one remaining step
+> is connecting Railway, and pointing the client at it is now a one-line text
+> edit rather than a rebuild. Read **section 0** first.
+
+---
+
+## 0. Tomorrow: connect Railway, then test
+
+Everything below section 0 is still true and still worth reading. This section
+is the short version, and it is the whole job.
+
+### What is already proved, here, today
+
+Not claimed — run:
+
+| Checked | Result |
+|---|---|
+| `pnpm install --frozen-lockfile --filter @roomate/server...` | "Lockfile is up to date." The commonest first-build failure on Railway cannot happen. |
+| pnpm version in `apps/server/Dockerfile` vs the repo's `packageManager` | Both `pnpm@10.28.0`. A mismatch would fail corepack on Railway. |
+| Every path the Dockerfile `COPY`s | All present. |
+| `pnpm --filter @roomate/server build` | Produces `apps/server/dist/index.js`, which is exactly the path `railway.json` starts. |
+| The server running with `NODE_ENV=production` | `/health` answers; `POST /rooms` mints a code; `GET /rooms/:code` finds it; a wrong code is a 404; a websocket upgrade from a hostile origin is refused with 403. |
+| The **production-built client**, served from a plain static host, pointed at that live server | Two browsers joined one flat. The guest saw the host's raccoon and nameplate, "2 in the flat". **Zero console errors.** |
+
+Still unbuildable here: the Docker image itself. There is no Docker daemon in
+this container. Every step inside the Dockerfile has been run natively, which
+is as close as this environment gets.
+
+### The one step
+
+1. Railway: new project, deploy from this repository. It reads `railway.json`
+   and builds `apps/server/Dockerfile` by itself.
+2. Set `ALLOWED_ORIGINS` on the Railway service to the client's origin,
+   comma separated, no trailing slash. For example
+   `https://roomate.vercel.app`. Leave `NODE_ENV=production`.
+3. Railway gives the service a public domain. Copy it.
+4. Open `server.json` next to the deployed `index.html` and paste it in:
+
+   ```json
+   { "url": "https://your-service.up.railway.app" }
+   ```
+
+5. Reload the page. That is all. **No rebuild, no redeploy, no toolchain.**
+
+### Why `server.json` exists
+
+`VITE_SERVER_URL` is baked in when the client is built, so pointing the game at
+a new server used to mean rebuilding and redeploying the whole client — the
+slowest, most fragile step in the chain, and the one most likely to be blocked
+exactly when it is needed. `server.json` is read when the page loads, so the
+address of the server is data, not a build artifact.
+
+It resolves most specific first:
+
+1. `/server.json` — if its `url` is an `http(s)` or `ws(s)` origin.
+2. `VITE_SERVER_URL` — still honoured, and still how dev and preview are set.
+3. A server on the same host, port 2567 — what `pnpm dev` runs.
+
+A missing, empty, unparseable or non-origin `server.json` is ignored in silence
+and the game still reaches the title screen. That is covered by six tests in
+`apps/client/src/net/config.test.ts`, including a `javascript:` url and a 404
+whose body looks like config.
+
+### Testing it with the founder
+
+Once step 4 is done, send the URL. On a phone it should be added to the home
+screen, which opens it full screen. Two phones, one code: one person taps PLAY
+and shares the invite link; the other opens it and is dropped into the same
+flat with a free raccoon already chosen for them.
+
+The one number nobody has: the frame rate on a real mid-range Android. This
+container has no GPU and renders in software, so it cannot be measured here at
+all. It has to be read off a real phone, and it is the one result that could
+still change the plan.
 
 ---
 

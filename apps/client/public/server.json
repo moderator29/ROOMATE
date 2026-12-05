@@ -1,0 +1,4 @@
+{
+  "note": "Paste the game server's URL below after Railway is connected. No rebuild needed: this file is served next to index.html and read when the page loads. Leave url empty to fall back to the build-time VITE_SERVER_URL, then to a server on this host.",
+  "url": ""
+}

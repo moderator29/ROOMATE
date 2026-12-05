@@ -8,21 +8,60 @@ import { ROOM_CODE_LENGTH, isUsableRoomCode, normaliseRoomCode } from '@roomate/
 export const ROOM_QUERY_KEY = 'flat';
 
 /**
- * The server origin. `VITE_SERVER_URL` is set per environment on Vercel; in
- * development the server runs beside the client on 2567, including when the
- * page is opened from a phone on the same network.
+ * Where the server is, resolved in three steps, most specific first.
+ *
+ * 1. `/server.json`, fetched once when the page loads. This exists so that
+ *    pointing the game at a newly deployed server is a one-line text edit
+ *    next to index.html, with no rebuild and no toolchain. A build-time
+ *    constant cannot do that: changing it means rebuilding and redeploying
+ *    the whole client, which is the slowest and most fragile step in the
+ *    chain and the one most likely to be blocked when it is needed.
+ * 2. `VITE_SERVER_URL`, baked in at build time. Still honoured, because it
+ *    is how the dev and preview environments are configured.
+ * 3. A server on this host, port 2567, which is what `pnpm dev` runs.
  */
+
+/** Only http(s) and ws(s) origins are accepted, from any of the sources. */
+const ORIGIN = /^(https?|wss?):\/\//;
+
+/** Set by `primeServerUrl`. Null means not primed, or nothing usable there. */
+let runtimeOverride: string | null = null;
+
 /** Vite replaces this at build time; it is a string or undefined. */
 function configuredServerUrl(): string | undefined {
   const value: unknown = import.meta.env['VITE_SERVER_URL'];
   return typeof value === 'string' ? value : undefined;
 }
 
-export function serverUrl(): string {
-  const configured = configuredServerUrl();
-  if (configured !== undefined && /^(https?|wss?):\/\//.test(configured)) {
-    return configured.replace(/\/+$/, '');
+/** Strip trailing slashes so joining a path never doubles one. */
+function tidy(origin: string): string {
+  return origin.replace(/\/+$/, '');
+}
+
+/**
+ * Read `/server.json` once, before anything connects.
+ *
+ * Never throws and never blocks the game: a missing, unparseable or empty
+ * file simply leaves the build-time value in charge. A player must be able
+ * to reach the title screen even when this fetch fails.
+ */
+export async function primeServerUrl(): Promise<void> {
+  try {
+    const response = await fetch('/server.json', { cache: 'no-store' });
+    if (!response.ok) return;
+    const body: unknown = await response.json();
+    if (typeof body !== 'object' || body === null || !('url' in body)) return;
+    const url: unknown = body.url;
+    if (typeof url === 'string' && ORIGIN.test(url)) runtimeOverride = tidy(url);
+  } catch {
+    // No server.json in development, and that is the normal case.
   }
+}
+
+export function serverUrl(): string {
+  if (runtimeOverride !== null) return runtimeOverride;
+  const configured = configuredServerUrl();
+  if (configured !== undefined && ORIGIN.test(configured)) return tidy(configured);
   const { protocol, hostname } = window.location;
   return `${protocol === 'https:' ? 'https' : 'http'}://${hostname}:2567`;
 }

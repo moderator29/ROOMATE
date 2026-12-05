@@ -9,7 +9,40 @@
  */
 
 import { useCallback, useEffect, useRef } from 'react';
+import { CAMERA } from '@roomate/content';
 import type { MoveInput } from '@roomate/sim';
+
+/*
+ * The screen is not the world.
+ *
+ * The camera sits at a compass bearing of CAMERA.yaw — 45 degrees, to the
+ * south-east looking north-west — and the simulation reads x and z as world
+ * axes with no idea a camera exists, which is correct: `packages/sim` must
+ * stay pure. So a stick vector handed straight through was 45 degrees out.
+ * Pushing the stick straight up walked the raccoon diagonally, and every
+ * player would have felt it as the controls being subtly broken without
+ * being able to say why.
+ *
+ * The rotation belongs here, on the client, where the camera is known. The
+ * sim still receives a world-space intent.
+ */
+const CAMERA_YAW = (CAMERA.yaw * Math.PI) / 180;
+const YAW_COS = Math.cos(CAMERA_YAW);
+const YAW_SIN = Math.sin(CAMERA_YAW);
+
+/**
+ * Turn a screen-space intent into a world-space one.
+ *
+ * Screen up is away from the camera. The camera sits on bearing CAMERA.yaw,
+ * which at 45 degrees puts it to the south-east, so away from it is
+ * north-west: screen up must become negative x and negative z in equal
+ * parts. That is a rotation by minus the yaw, not plus it — the first
+ * version of this sent the raccoon north-east, which looks just as wrong
+ * and is just as easy to write.
+ */
+function toWorld(x: number, z: number): { x: number; z: number } {
+  return { x: x * YAW_COS + z * YAW_SIN, z: -x * YAW_SIN + z * YAW_COS };
+}
 
 const KEY_VECTORS: Record<string, readonly [number, number]> = {
   KeyW: [0, -1],
@@ -67,7 +100,8 @@ export function useInput(): InputSource {
   }, []);
 
   const setStick = useCallback((x: number, z: number, run: boolean): void => {
-    stick.current = { x, z, run };
+    const world = toWorld(x, z);
+    stick.current = { x: world.x, z: world.z, run };
   }, []);
 
   const read = useCallback((): MoveInput => {
@@ -87,7 +121,8 @@ export function useInput(): InputSource {
     const length = Math.hypot(x, z);
     if (length === 0) return { x: 0, z: 0, run: false };
     // Diagonals must not be faster than the cardinals.
-    return { x: x / length, z: z / length, run: shift.current };
+    const world = toWorld(x / length, z / length);
+    return { x: world.x, z: world.z, run: shift.current };
   }, []);
 
   return { read, setStick };

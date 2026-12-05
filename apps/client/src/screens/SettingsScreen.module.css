@@ -10,12 +10,6 @@
   margin: var(--s-2) 0;
 }
 
-.quality {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--s-2);
-}
-
 .note {
   font-size: var(--t-small);
   color: var(--c-cream-soft);

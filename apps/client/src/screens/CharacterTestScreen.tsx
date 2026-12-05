@@ -3,7 +3,7 @@ import { DEMO_CHARACTERS, t, type CharacterId } from '@roomate/content';
 import { Chip, Panel, RaccoonMark, Screen, cx, tap } from '../ui/index.ts';
 import { debugEnabled } from '../perf/stats.ts';
 import { RaccoonPreview } from './RaccoonPreview.tsx';
-import type { StageClip, StageStats } from './RaccoonStage.tsx';
+import type { StageClip, StageStats } from '../scene/studio/RaccoonStage.tsx';
 import { SubHeader } from './SubHeader.tsx';
 import { useRouter } from '../state/router.ts';
 import styles from './CharacterTestScreen.module.css';

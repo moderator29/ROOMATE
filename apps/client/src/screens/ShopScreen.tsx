@@ -5,6 +5,7 @@ import { SHELL_TABS } from './navigation.tsx';
 import { useProfile } from '../state/profile.ts';
 import { isRoute, useRouter } from '../state/router.ts';
 import { SubHeader } from './SubHeader.tsx';
+import styles from './emptyScreen.module.css';
 
 export function ShopScreen(): React.JSX.Element {
   const go = useRouter((s) => s.go);
@@ -13,6 +14,7 @@ export function ShopScreen(): React.JSX.Element {
 
   return (
     <Screen
+      fill
       testId="shop-screen"
       header={
         <SubHeader
@@ -33,13 +35,15 @@ export function ShopScreen(): React.JSX.Element {
         />
       }
     >
-      <Panel title={t('shop.heading')}>
-        <EmptyState
-          icon={<Store size={40} strokeWidth={2} />}
-          title={t('shop.empty.title')}
-          line={t('shop.empty.line')}
-          testId="shop-empty"
-        />
+      <Panel title={t('shop.heading')} fill>
+        <div className={styles.centre}>
+          <EmptyState
+            icon={<Store size={40} strokeWidth={2} />}
+            title={t('shop.empty.title')}
+            line={t('shop.empty.line')}
+            testId="shop-empty"
+          />
+        </div>
       </Panel>
     </Screen>
   );

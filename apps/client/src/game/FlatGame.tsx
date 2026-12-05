@@ -14,6 +14,7 @@ import { LocalPlayer } from '../scene/LocalPlayer.tsx';
 import { Joystick } from '../input/Joystick.tsx';
 import { useInput } from '../input/useInput.ts';
 import { Hud } from '../hud/Hud.tsx';
+import { FocusRing } from './FocusRing.tsx';
 import { PropAnimator } from './PropAnimator.tsx';
 import { TagProjector } from './TagProjector.tsx';
 import { WorldTagLayer } from './WorldTagLayer.tsx';
@@ -62,6 +63,7 @@ export function FlatGame({ characterId, seed, onSettings }: FlatGameProps): Reac
         />
         <TagProjector />
         <PropAnimator />
+        <FocusRing />
       </HouseScene>
       <WorldTagLayer game={game} focusRef={focus} />
       <Joystick onChange={input.setStick} />

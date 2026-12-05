@@ -13,6 +13,7 @@ import {
   Button,
   Field,
   IconButton,
+  OptionTile,
   Panel,
   RaccoonMark,
   Screen,
@@ -255,6 +256,7 @@ export function CreateCharacterScreen(): React.JSX.Element {
 
           <div className={styles.plate}>
             <span className={styles.plateName}>
+              <Crown className={styles.plateCrown} size={16} strokeWidth={2.8} aria-hidden="true" />
               <NameInWords name={chosen.name} />
             </span>
             <span className={styles.plateLine}>
@@ -272,38 +274,22 @@ export function CreateCharacterScreen(): React.JSX.Element {
             </h2>
 
             <div className={styles.row}>
-              {DEMO_CHARACTERS.map((character, i) => {
-                const selected = character.id === characterId;
-                return (
-                  <button
-                    key={character.id}
-                    type="button"
-                    className={cx(styles.slot, selected && styles.slotPicked)}
-                    style={vars({ '--i': String(i) })}
+              {DEMO_CHARACTERS.map((character, i) => (
+                <div key={character.id} style={vars({ '--i': String(i) })} className={styles.slot}>
+                  <OptionTile
+                    label={character.name}
+                    art={<RaccoonMark characterId={character.id} size={46} />}
+                    selected={character.id === characterId}
                     onClick={() => {
-                      tap();
                       change(
                         { characterId: character.id, build: getCharacter(character.id).build },
                         'character',
                       );
                     }}
-                    aria-pressed={selected}
-                    data-testid={`pedestal-${character.id}`}
-                  >
-                    <span className={styles.face}>
-                      <RaccoonMark characterId={character.id} size={52} />
-                      {selected ? (
-                        <span className={styles.crown} aria-hidden="true">
-                          <Crown size={15} strokeWidth={2.8} />
-                        </span>
-                      ) : null}
-                    </span>
-                    <span className={styles.slotName}>
-                      <NameInWords name={character.name} />
-                    </span>
-                  </button>
-                );
-              })}
+                    testId={`pedestal-${character.id}`}
+                  />
+                </div>
+              ))}
             </div>
 
             <p className={styles.houseLine}>{t('create.house.line')}</p>

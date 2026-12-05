@@ -11,34 +11,101 @@
   width: 100%;
 }
 
-.forward {
-  animation: inForward var(--dur-base) var(--ease);
+/*
+ * The screen being left. It is taken out of the flow and laid under the one
+ * arriving for the length of the crossing, then thrown away by the shell.
+ */
+.under {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
 }
 
-.back {
-  animation: inBack var(--dur-base) var(--ease);
+.inForward {
+  position: relative;
+  z-index: 1;
+  animation: inForward var(--dur-slow) var(--ease) both;
 }
 
+.inBack {
+  position: relative;
+  z-index: 1;
+  animation: inBack var(--dur-slow) var(--ease) both;
+}
+
+.outForward {
+  animation: outForward var(--dur-slow) var(--ease) both;
+}
+
+.outBack {
+  animation: outBack var(--dur-slow) var(--ease) both;
+}
+
+/*
+ * Forward is a page arriving from the right over one that steps back and
+ * dims; back is the same move mirrored. The outgoing screen moves a third
+ * as far as the incoming one, which is the parallax a phone uses and the
+ * reason the pair reads as depth rather than as two slides.
+ */
 @keyframes inForward {
   from {
-    transform: translateX(5%);
+    transform: translate3d(9%, 0, 0) scale(0.985);
     opacity: 0;
   }
 
   to {
-    transform: translateX(0);
+    transform: translate3d(0, 0, 0) scale(1);
     opacity: 1;
+  }
+}
+
+@keyframes outForward {
+  from {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 1;
+  }
+
+  to {
+    transform: translate3d(-3%, 0, 0) scale(0.97);
+    opacity: 0;
   }
 }
 
 @keyframes inBack {
   from {
-    transform: translateX(-5%);
+    transform: translate3d(-9%, 0, 0) scale(0.985);
     opacity: 0;
   }
 
   to {
-    transform: translateX(0);
+    transform: translate3d(0, 0, 0) scale(1);
     opacity: 1;
+  }
+}
+
+@keyframes outBack {
+  from {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 1;
+  }
+
+  to {
+    transform: translate3d(3%, 0, 0) scale(0.97);
+    opacity: 0;
+  }
+}
+
+/*
+ * With reduced motion the shell never mounts the outgoing screen, and the
+ * durations above collapse to zero in tokens.css. This is belt and braces
+ * for a browser that reports the preference late.
+ */
+@media (prefers-reduced-motion: reduce) {
+  .inForward,
+  .inBack,
+  .outForward,
+  .outBack {
+    animation: none;
   }
 }

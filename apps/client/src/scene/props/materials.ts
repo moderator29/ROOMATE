@@ -73,6 +73,23 @@ const SWAY = `
 const CUTAWAY_FLARE = CUTAWAY.nearFlare.toFixed(3);
 const CUTAWAY_LEAF = CUTAWAY.leafSolid.toFixed(3);
 
+/**
+ * Where a solid surface starts to break up, as a fraction of the tube's
+ * radius. It was 0.45, which left the kitchen counter with a hard-edged
+ * rectangle of stipple cut out of it near the camera; a smaller number
+ * spreads the same dither over three times the distance, so what the player
+ * sees is a surface thinning out rather than a hole with a border.
+ */
+const CUTAWAY_SOLID = '0.12';
+
+/**
+ * How far along the line from the camera to the raccoon a surface has to be
+ * before any of it is left standing. Nearer than the first of these it goes
+ * completely; by the second it keeps the full ghost.
+ */
+const CUTAWAY_FOREGROUND_END = '0.18';
+const CUTAWAY_MIDGROUND = '0.5';
+
 const DITHER = `
   float roomateBayer2(vec2 a) {
     a = floor(a);
@@ -98,11 +115,21 @@ const cutBody = (thin: boolean): string => `
       // A cone, not a cylinder: widest where it leaves the camera.
       float reach = uCutRadius *
         (1.0 + ${CUTAWAY_FLARE} * (1.0 - clamp(along / max(cutSpan, 0.001), 0.0, 1.0)));
-      float inner = reach * ${thin ? CUTAWAY_LEAF : '0.45'};
+      float inner = reach * ${thin ? CUTAWAY_LEAF : CUTAWAY_SOLID};
       float gone = 1.0 - smoothstep(inner, reach, radial);
       // Ease in off the floor, so a dissolve never cuts a hard waterline.
       ${thin ? '' : 'gone *= clamp((vCutWorld.y - uCutFloor) / 0.3, 0.0, 1.0);'}
-      ${thin ? '' : 'gone *= 1.0 - uCutKeep;'}
+      // The ghost that is left standing is right in the middle distance and
+      // wrong in the foreground: the kitchen counter sits a metre from the
+      // camera and filled the bottom of a phone with a hard rectangle of
+      // stipple. Close to the camera the keep fades out and the surface goes
+      // all the way, which is what the screen-space cutaway was always for.
+      ${
+        thin
+          ? ''
+          : `gone *= 1.0 - uCutKeep *
+               smoothstep(${CUTAWAY_FOREGROUND_END}, ${CUTAWAY_MIDGROUND}, along / max(cutSpan, 0.001));`
+      }
       if (gone > roomateDither(gl_FragCoord.xy)) discard;
     }
   }

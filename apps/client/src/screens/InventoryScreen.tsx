@@ -4,6 +4,7 @@ import { EmptyState, Panel, Screen, TabBar } from '../ui/index.ts';
 import { SHELL_TABS } from './navigation.tsx';
 import { isRoute, useRouter } from '../state/router.ts';
 import { SubHeader } from './SubHeader.tsx';
+import styles from './emptyScreen.module.css';
 
 export function InventoryScreen(): React.JSX.Element {
   const go = useRouter((s) => s.go);
@@ -11,6 +12,7 @@ export function InventoryScreen(): React.JSX.Element {
 
   return (
     <Screen
+      fill
       testId="inventory-screen"
       header={
         <SubHeader
@@ -30,13 +32,15 @@ export function InventoryScreen(): React.JSX.Element {
         />
       }
     >
-      <Panel title={t('inventory.heading')}>
-        <EmptyState
-          icon={<Backpack size={40} strokeWidth={2} />}
-          title={t('inventory.empty.title')}
-          line={t('inventory.empty.line')}
-          testId="inventory-empty"
-        />
+      <Panel title={t('inventory.heading')} fill>
+        <div className={styles.centre}>
+          <EmptyState
+            icon={<Backpack size={40} strokeWidth={2} />}
+            title={t('inventory.empty.title')}
+            line={t('inventory.empty.line')}
+            testId="inventory-empty"
+          />
+        </div>
       </Panel>
     </Screen>
   );

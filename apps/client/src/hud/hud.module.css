@@ -324,6 +324,28 @@
   color: var(--c-cream-soft);
 }
 
+/*
+ * The name of the thing a group of verbs belongs to. It shared the body
+ * line's class, so "the rug" sat at the same weight as the copy under it
+ * and the grouping did not read. A heading looks like a heading: the
+ * display face, small caps, gold, and a hairline under it.
+ */
+.sheetGroup {
+  margin: var(--s-2) 0 0;
+  padding-bottom: var(--s-1);
+  border-bottom: 1px solid var(--c-night-line);
+  font-family: var(--font-display);
+  font-size: var(--t-small);
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--c-gold);
+}
+
+.sheetGroup:first-child {
+  margin-top: 0;
+}
+
 .choice {
   display: grid;
   grid-template-columns: 26px 1fr;

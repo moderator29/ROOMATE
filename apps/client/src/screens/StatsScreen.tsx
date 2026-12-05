@@ -59,6 +59,7 @@ export function StatsScreen(): React.JSX.Element {
   return (
     <Screen
       testId="stats-screen"
+      centred
       header={
         <SubHeader
           title={t('stats.title')}

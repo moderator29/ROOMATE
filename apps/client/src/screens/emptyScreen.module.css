@@ -1,0 +1,12 @@
+/*
+ * The five screens that are honestly empty — shop, inventory, events,
+ * friends, leaderboard — share one shape: a card that owns the screen with
+ * its written line in the middle of it, rather than a short card at the top
+ * and a band of flat violet under it.
+ */
+.centre {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+}

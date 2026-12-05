@@ -1,12 +1,12 @@
 import { lazy, Suspense, useEffect, useRef } from 'react';
 import type { CharacterBuild, CharacterId } from '@roomate/content';
 import { cx, ErrorBoundary, RaccoonMark, Skeleton } from '../ui/index.ts';
-import type { StageClip, StageStats, StageTurn } from './RaccoonStage.tsx';
+import type { StageClip, StageStats, StageTurn } from '../scene/studio/RaccoonStage.tsx';
 import styles from './RaccoonPreview.module.css';
 
 /** Three.js and the GLB stay out of the boot chunk until a screen asks. */
 const RaccoonStage = lazy(async () => {
-  const module = await import('./RaccoonStage.tsx');
+  const module = await import('../scene/studio/RaccoonStage.tsx');
   return { default: module.RaccoonStage };
 });
 

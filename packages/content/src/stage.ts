@@ -278,8 +278,18 @@ export const STAGE_IDLE = {
    * vertical axis is scaled down to this fraction on the hips and the spine
    * every frame. Everything else in the clip is untouched, so he still
    * leans, breathes, looks about and swings his arms.
+   *
+   * Lowered from 0.12 to 0.03 on 5 December 2026. Twelve per cent of a
+   * clip that swings about 350 degrees is still roughly forty degrees of
+   * turn the shot never asked for, and it moves: a measured walk of the
+   * character test caught the raccoon showing the camera the back of his
+   * head on the angle the screen opens with, and showing his face on a
+   * different one a moment later. The angle buttons were not wrong; the
+   * body was drifting underneath them. Three per cent keeps the life in
+   * the hips without letting the face leave. The clip is still wrong at
+   * source and should be fixed there.
    */
-  bodyTurn: 0.12,
+  bodyTurn: 0.03,
   /** The chest rises and falls. */
   breathHeight: 0.011,
   breathSeconds: 4.4,

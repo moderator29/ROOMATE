@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Music, Volume2 } from 'lucide-react';
-import { Button, Chip, Modal, Panel, Screen, Toggle, Slider } from '../ui/index.ts';
+import { Button, Modal, Panel, Screen, SegmentedControl, Toggle, Slider } from '../ui/index.ts';
 import { t } from '@roomate/content';
 import { GRAPHICS_QUALITIES, useProfile, type GraphicsQuality } from '../state/profile.ts';
 import { useRouter } from '../state/router.ts';
@@ -76,20 +76,19 @@ export function SettingsScreen(): React.JSX.Element {
         <Panel title={t('settings.picture.heading')}>
           <div className={styles.group}>
             <p className={styles.note}>{t('settings.picture.note')}</p>
-            <div className={styles.quality} role="group" aria-label="Graphics quality">
-              {GRAPHICS_QUALITIES.map((quality) => (
-                <Chip
-                  key={quality}
-                  selected={settings.quality === quality}
-                  onClick={() => {
-                    setSetting('quality', quality);
-                  }}
-                  testId={`quality-${quality}`}
-                >
-                  {QUALITY_LABEL[quality]}
-                </Chip>
-              ))}
-            </div>
+            <SegmentedControl
+              label="Graphics quality"
+              options={GRAPHICS_QUALITIES.map((quality) => ({
+                id: quality,
+                label: QUALITY_LABEL[quality],
+              }))}
+              value={settings.quality}
+              onChange={(quality) => {
+                setSetting('quality', quality);
+              }}
+              block
+              testId="quality-control"
+            />
             <div className={styles.divider} />
             <Toggle
               label={t('settings.motion.label')}

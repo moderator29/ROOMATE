@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { ToastHost, cx } from '../ui/index.ts';
 import {
   BootScreen,
@@ -108,13 +108,35 @@ function Page({ route }: { readonly route: Route }): React.JSX.Element {
 }
 
 /**
+ * How long a screen change takes, start to finish. Matches `--dur-slow` in
+ * tokens.css, which the stylesheet uses for the same animation: the timer
+ * only decides when the outgoing screen is thrown away.
+ */
+const TRANSITION_MS = 380;
+
+/**
+ * Screens too heavy to keep alive for the length of a transition. The flat
+ * is a WebGL scene with the whole apartment in it; crossing it with another
+ * screen would mean two contexts and a stutter exactly where the game is
+ * meant to feel smooth. These cut instead, and the incoming screen fades.
+ */
+const HEAVY: ReadonlySet<Route> = new Set<Route>(['play']);
+
+/**
  * The shell. Owns the route, the transition between screens, the toast host
  * and the one global setting that has to reach the document: reduced motion.
+ *
+ * A screen change is a crossing, not a swap: the screen being left slides
+ * and fades out under the one arriving, the way a phone moves between
+ * pages. Both are on screen for one step, so nothing pops. Reduced motion
+ * and the heavy routes above skip the crossing entirely.
  */
 export function Router(): React.JSX.Element {
   const route = useRouter((s) => s.route);
   const direction = useRouter((s) => s.direction);
   const reducedMotion = useProfile((s) => s.settings.reducedMotion);
+  const [leaving, setLeaving] = useState<Route | null>(null);
+  const shown = useRef(route);
 
   useEffect(() => startRouteSync(), []);
 
@@ -128,12 +150,35 @@ export function Router(): React.JSX.Element {
     document.documentElement.dataset['motion'] = reducedMotion ? 'reduced' : 'full';
   }, [reducedMotion]);
 
+  useEffect(() => {
+    const previous = shown.current;
+    shown.current = route;
+    if (previous === route) return;
+    if (reducedMotion || HEAVY.has(previous) || HEAVY.has(route)) return;
+    setLeaving(previous);
+    const timer = window.setTimeout(() => {
+      setLeaving(null);
+    }, TRANSITION_MS);
+    return () => {
+      window.clearTimeout(timer);
+    };
+  }, [route, reducedMotion]);
+
+  const back = direction === 'back';
+
   return (
     <div className={styles.host}>
-      <div
-        key={route}
-        className={cx(styles.page, direction === 'back' ? styles.back : styles.forward)}
-      >
+      {leaving === null ? null : (
+        <div
+          key={`leaving-${leaving}`}
+          className={cx(styles.page, styles.under, back ? styles.outBack : styles.outForward)}
+          aria-hidden="true"
+          inert
+        >
+          <Page route={leaving} />
+        </div>
+      )}
+      <div key={route} className={cx(styles.page, back ? styles.inBack : styles.inForward)}>
         <Page route={route} />
       </div>
       <ToastHost />

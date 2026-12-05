@@ -111,7 +111,7 @@ export function ActionPrompt({ game }: ActionPromptProps): React.JSX.Element | n
         {groups.map((group, groupIndex) => (
           <Fragment key={group.item.objectId}>
             {groups.length > 1 && group.name !== undefined ? (
-              <p className={styles.sheetLine}>{group.name}</p>
+              <h3 className={styles.sheetGroup}>{group.name}</h3>
             ) : null}
             {group.item.interactions.map((def, index) => (
               <button

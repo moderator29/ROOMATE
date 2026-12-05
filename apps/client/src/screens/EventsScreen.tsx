@@ -4,6 +4,7 @@ import { EmptyState, Panel, Screen, TabBar } from '../ui/index.ts';
 import { SHELL_TABS } from './navigation.tsx';
 import { isRoute, useRouter } from '../state/router.ts';
 import { SubHeader } from './SubHeader.tsx';
+import styles from './emptyScreen.module.css';
 
 export function EventsScreen(): React.JSX.Element {
   const go = useRouter((s) => s.go);
@@ -11,6 +12,7 @@ export function EventsScreen(): React.JSX.Element {
 
   return (
     <Screen
+      fill
       testId="events-screen"
       header={
         <SubHeader
@@ -30,13 +32,15 @@ export function EventsScreen(): React.JSX.Element {
         />
       }
     >
-      <Panel title={t('events.heading')}>
-        <EmptyState
-          icon={<CalendarDays size={40} strokeWidth={2} />}
-          title={t('events.empty.title')}
-          line={t('events.empty.line')}
-          testId="events-empty"
-        />
+      <Panel title={t('events.heading')} fill>
+        <div className={styles.centre}>
+          <EmptyState
+            icon={<CalendarDays size={40} strokeWidth={2} />}
+            title={t('events.empty.title')}
+            line={t('events.empty.line')}
+            testId="events-empty"
+          />
+        </div>
       </Panel>
     </Screen>
   );

@@ -4,6 +4,7 @@ import { EmptyState, Panel, Screen, TabBar } from '../ui/index.ts';
 import { SHELL_TABS } from './navigation.tsx';
 import { isRoute, useRouter } from '../state/router.ts';
 import { SubHeader } from './SubHeader.tsx';
+import styles from './emptyScreen.module.css';
 
 export function LeaderboardScreen(): React.JSX.Element {
   const go = useRouter((s) => s.go);
@@ -11,6 +12,7 @@ export function LeaderboardScreen(): React.JSX.Element {
 
   return (
     <Screen
+      fill
       testId="leaderboard-screen"
       header={
         <SubHeader
@@ -30,13 +32,15 @@ export function LeaderboardScreen(): React.JSX.Element {
         />
       }
     >
-      <Panel title={t('leaderboard.season')}>
-        <EmptyState
-          icon={<Trophy size={40} strokeWidth={2} />}
-          title={t('leaderboard.empty.title')}
-          line={t('leaderboard.empty.line')}
-          testId="leaderboard-empty"
-        />
+      <Panel title={t('leaderboard.season')} fill>
+        <div className={styles.centre}>
+          <EmptyState
+            icon={<Trophy size={40} strokeWidth={2} />}
+            title={t('leaderboard.empty.title')}
+            line={t('leaderboard.empty.line')}
+            testId="leaderboard-empty"
+          />
+        </div>
       </Panel>
     </Screen>
   );

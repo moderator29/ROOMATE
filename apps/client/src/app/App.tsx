@@ -10,8 +10,12 @@ import { SceneLoading } from './SceneLoading.tsx';
  *
  * Everything that pulls in three.js is loaded on demand, so the boot screen
  * paints without waiting on the 3D bundle and a broken scene can never stop
- * the shell from rendering. The query flags are development only: they jump
- * straight to a scene without walking the shell.
+ * the shell from rendering.
+ *
+ * `?viewer` is the one query flag that ships: the character test is a screen
+ * players can reach from their profile, and the flag is the link the founder
+ * sends someone to look at the raccoons without walking the shell. The rest
+ * — `room`, `error`, `play` — are development only and are gated on it.
  */
 const RoomPreview = lazy(async () => {
   const module = await import('../dev/RoomPreview.tsx');

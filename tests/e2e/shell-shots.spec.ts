@@ -81,6 +81,10 @@ async function seed(page: Page): Promise<void> {
 }
 
 test.describe('shell screens', () => {
+  // Fourteen screens, three of which wait for a raccoon to load before the
+  // shutter. That does not fit in Playwright's default half minute.
+  test.setTimeout(120_000);
+
   test('every screen renders at this size with a clean console', async ({ page }, testInfo) => {
     const viewport = page.viewportSize();
     if (!viewport) throw new Error('This spec needs a fixed viewport.');

@@ -14,9 +14,14 @@
 
 import { create } from 'zustand';
 import { z } from 'zod';
-import { characterIdSchema, type CharacterId } from '@roomate/shared';
-import { DEFAULT_CHARACTER_ID, DEFAULT_PERSONALITY_ID, PERSONALITIES } from '@roomate/content';
-import type { PersonalityId } from '@roomate/content';
+import { characterIdSchema } from '@roomate/shared';
+import {
+  DEFAULT_CHARACTER_ID,
+  DEFAULT_PERSONALITY_ID,
+  PERSONALITIES,
+  type CharacterId,
+  type PersonalityId,
+} from '@roomate/content';
 
 const STORAGE_KEY = 'roomate.profile.v1';
 

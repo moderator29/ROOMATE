@@ -8,11 +8,11 @@ import {
 
 describe('room codes', () => {
   it('accepts four allowed letters', () => {
-    expect(roomCodeSchema.safeParse('ABCD').success).toBe(true);
+    expect(roomCodeSchema.safeParse('BCDF').success).toBe(true);
   });
 
-  it('refuses the wrong length, lower case and look-alike letters', () => {
-    for (const bad of ['ABC', 'ABCDE', 'abcd', 'AB1D', 'AIOD']) {
+  it('refuses the wrong length, lower case, vowels and look-alike letters', () => {
+    for (const bad of ['BCD', 'BCDFG', 'bcdf', 'BC1F', 'AIOD', 'BCDQ']) {
       expect(roomCodeSchema.safeParse(bad).success, `${bad} should be refused`).toBe(false);
     }
   });

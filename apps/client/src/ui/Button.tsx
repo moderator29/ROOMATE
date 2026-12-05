@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { Spinner } from './Spinner.tsx';
+import { cx } from './cx.ts';
 import styles from './Button.module.css';
 
 export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger';
@@ -35,14 +36,18 @@ export function Button({
   ariaLabel,
   testId,
 }: ButtonProps): React.JSX.Element {
-  const classes = [styles.button, styles[variant], styles[size]];
-  if (block) classes.push(styles.block);
-  if (loading) classes.push(styles.loading);
+  const className = cx(
+    styles.button,
+    styles[variant],
+    styles[size],
+    block && styles.block,
+    loading && styles.loading,
+  );
 
   return (
     <button
       type={type === 'submit' ? 'submit' : 'button'}
-      className={classes.join(' ')}
+      className={className}
       onClick={onClick}
       disabled={disabled || loading}
       aria-busy={loading}

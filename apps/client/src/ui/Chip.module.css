@@ -1,0 +1,39 @@
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: var(--touch-min);
+  padding: 0 var(--s-4);
+  border: var(--outline-w) solid var(--c-night-edge);
+  border-radius: var(--radius-pill);
+  background: var(--c-night-lift);
+  color: var(--c-cream-soft);
+  font-family: var(--font-display);
+  font-size: var(--t-small);
+  font-weight: 700;
+  transition:
+    background var(--dur-fast) var(--ease),
+    color var(--dur-fast) var(--ease),
+    border-color var(--dur-fast) var(--ease),
+    transform var(--dur-fast) var(--ease);
+}
+
+.pressable:hover:not(:disabled) {
+  border-color: var(--c-gold);
+  color: var(--c-cream);
+}
+
+.pressable:active:not(:disabled) {
+  transform: translateY(2px);
+}
+
+.pressable:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.selected {
+  background: var(--c-gold);
+  border-color: var(--c-ink);
+  color: var(--c-ink);
+}

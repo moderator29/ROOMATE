@@ -4,13 +4,15 @@
  * Every message a client sends is validated against these schemas on the
  * server before it reaches the simulation. The client sends intents; it never
  * sends results.
+ *
+ * Extension points for the simulation (needs, the day clock, chores) are
+ * marked below: new server events join `simEventSchema`, new intents join
+ * `clientMessageSchemas`, and nothing else has to change.
  */
 
 import { z } from 'zod';
+import { ROOM_CODE_ALPHABET, ROOM_CODE_LENGTH } from './roomCode.js';
 
-/** A room code is four letters, chosen from an alphabet without look-alikes. */
-export const ROOM_CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
-export const ROOM_CODE_LENGTH = 4;
 export const roomCodeSchema = z
   .string()
   .length(ROOM_CODE_LENGTH)
@@ -23,7 +25,7 @@ export const playerNameSchema = z
   .trim()
   .min(1)
   .max(16)
-  .regex(/^[\p{L}\p{N} '-]+$/u, 'Letters, numbers, spaces, apostrophes and hyphens only');
+  .regex(/^[\p{L}\p{N} '-]+$/u, "Letters, numbers, spaces, apostrophes and hyphens only");
 
 /** Sent once on join. */
 export const joinOptionsSchema = z.object({
@@ -38,7 +40,7 @@ export type JoinOptions = z.infer<typeof joinOptionsSchema>;
  * with a sequence number; the server validates speed and walls.
  */
 export const moveIntentSchema = z.object({
-  seq: z.number().int().nonnegative(),
+  seq: z.number().int().nonnegative().max(2_000_000_000),
   x: z.number().finite().min(-1).max(1),
   z: z.number().finite().min(-1).max(1),
   run: z.boolean(),
@@ -51,27 +53,94 @@ export const interactIntentSchema = z.object({
 });
 export type InteractIntent = z.infer<typeof interactIntentSchema>;
 
-export const emoteIntentSchema = z.object({
-  mark: z.enum(['alert', 'question', 'heart', 'zzz']),
-});
+export const emoteMarkSchema = z.enum(['alert', 'question', 'heart', 'zzz']);
+export type EmoteMark = z.infer<typeof emoteMarkSchema>;
+
+export const emoteIntentSchema = z.object({ mark: emoteMarkSchema });
 export type EmoteIntent = z.infer<typeof emoteIntentSchema>;
+
+/** Round-trip probe. The client sends its own clock reading; the server echoes it. */
+export const pingIntentSchema = z.object({ t: z.number().finite().nonnegative() });
+export type PingIntent = z.infer<typeof pingIntentSchema>;
 
 /** Message names, shared so client and server cannot drift apart. */
 export const CLIENT_MESSAGE = {
   move: 'move',
   interact: 'interact',
   emote: 'emote',
+  ping: 'ping',
 } as const;
 
 export const SERVER_MESSAGE = {
   simEvents: 'simEvents',
   toast: 'toast',
+  pong: 'pong',
 } as const;
 
 export const clientMessageSchemas = {
   [CLIENT_MESSAGE.move]: moveIntentSchema,
   [CLIENT_MESSAGE.interact]: interactIntentSchema,
   [CLIENT_MESSAGE.emote]: emoteIntentSchema,
+  [CLIENT_MESSAGE.ping]: pingIntentSchema,
 } as const;
 
 export type ClientMessageName = keyof typeof clientMessageSchemas;
+
+/**
+ * Things that happened in the flat, broadcast by the server on
+ * `SERVER_MESSAGE.simEvents` as an array so one tick can carry several.
+ *
+ * **Extension point for the simulation.** Add a member to this union and both
+ * sides stay typed: the server broadcasts it, the client's `simEventSchema`
+ * parse accepts it, and any event a client does not know yet is dropped
+ * rather than breaking an older build.
+ */
+export const simEventSchema = z.discriminatedUnion('kind', [
+  z.object({ kind: z.literal('fridgeOpen'), by: z.string() }),
+  z.object({ kind: z.literal('fridgeClose') }),
+  z.object({ kind: z.literal('emote'), by: z.string(), mark: emoteMarkSchema }),
+  /** A need crossed a threshold: hunger, energy, hygiene, mood. */
+  z.object({
+    kind: z.literal('need'),
+    by: z.string(),
+    need: z.enum(['hunger', 'energy', 'hygiene', 'mood']),
+    level: z.number().min(0).max(1),
+    state: z.enum(['ok', 'low', 'critical']),
+  }),
+  /** The day clock moved on: a new phase, or a new day. */
+  z.object({
+    kind: z.literal('clock'),
+    day: z.number().int().nonnegative(),
+    minuteOfDay: z.number().int().min(0).max(1439),
+    phase: z.enum(['morning', 'day', 'evening', 'night']),
+  }),
+  /** A chore or appliance interaction finished, so the client can react. */
+  z.object({
+    kind: z.literal('interaction'),
+    by: z.string(),
+    objectId: z.string().min(1).max(48),
+    verb: z.enum(['open', 'close', 'use']),
+    outcome: z.enum(['started', 'done', 'refused']),
+  }),
+]);
+export type SimEvent = z.infer<typeof simEventSchema>;
+
+/** A short friendly line for the player, shown as a toast. */
+export const toastSchema = z.object({
+  text: z.string().min(1).max(120),
+  tone: z.enum(['info', 'good', 'bad']),
+});
+export type Toast = z.infer<typeof toastSchema>;
+
+export const pongSchema = z.object({ t: z.number().finite().nonnegative() });
+
+/** How often the client sends its movement intent, and the server ticks. */
+export const NET = {
+  sendHz: 10,
+  tickHz: 10,
+  /** Remote raccoons are drawn this far in the past, so a late patch still lands ahead of them. */
+  interpolationDelayMs: 150,
+  /** Beyond this gap between prediction and server truth, stop replaying and ease to truth. */
+  reconcileSnapMetres: 1.5,
+  maxPlayers: 4,
+} as const;

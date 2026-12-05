@@ -7,30 +7,52 @@
  * with, so a hand-written client gains nothing.
  */
 
-import { CloseCode, Room, type Client } from '@colyseus/core';
+import { CloseCode, Room, matchMaker, type Client } from '@colyseus/core';
 import { FLAT_3B, MOVEMENT } from '@roomate/content';
 import { buildObstacles, stepMovement, isWalkable, type Obstacles } from '@roomate/sim';
 import {
   CLIENT_MESSAGE,
+  NET,
   SERVER_MESSAGE,
   emoteIntentSchema,
   interactIntentSchema,
+  isUsableRoomCode,
   joinOptionsSchema,
   moveIntentSchema,
+  pingIntentSchema,
   roomCodeSchema,
   type JoinOptions,
+  type SimEvent,
 } from '@roomate/shared';
 import { HouseState, PlayerState } from './schema.js';
 
 /** Server tick, from BUILD_SPEC "Architecture". */
-const TICK_HZ = 10;
-const TICK_MS = 1000 / TICK_HZ;
+const TICK_MS = 1000 / NET.tickHz;
 
 /** How long the fridge stays open before it swings shut. */
 const FRIDGE_OPEN_MS = 4000;
 
 /** Per-player message allowance, so one client cannot flood the room. */
 const RATE_LIMIT = { windowMs: 1000, maxMessages: 40 } as const;
+
+/**
+ * A client that keeps hammering past its allowance is not a bad network, it is
+ * a rewritten client. After this many over-budget windows it is shown the door.
+ */
+const FLOOD_STRIKES = 5;
+
+/**
+ * Broadcast actions cost everyone in the room, so they get their own cooldowns
+ * on top of the message allowance.
+ */
+const COOLDOWN_MS = { emote: 700, interact: 400 } as const;
+
+/**
+ * A ceiling on concurrent houses. A client can reach the matchmaker directly,
+ * so without this one script could mint rooms until the server ran out of
+ * memory. The HTTP create route is rate limited per address as well.
+ */
+const MAX_ROOMS = 250;
 
 interface PendingInput {
   x: number;
@@ -42,26 +64,43 @@ interface PendingInput {
 interface Budget {
   windowStart: number;
   count: number;
+  strikes: number;
 }
 
 export class HouseRoom extends Room<{ state: HouseState }> {
-  override maxClients = 4;
+  override maxClients = NET.maxPlayers;
   override state = new HouseState();
 
   readonly #obstacles: Obstacles = buildObstacles(FLAT_3B);
   readonly #pending = new Map<string, PendingInput>();
   readonly #budgets = new Map<string, Budget>();
+  readonly #lastAction = new Map<string, { emote: number; interact: number }>();
   #nextSpawn = 0;
 
-  override onCreate(options: unknown): void {
+  override async onCreate(options: unknown): Promise<void> {
     // Only the room code is read here; everything else about a joiner is
     // validated in onJoin against joinOptionsSchema.
     const parsed = roomCodeSchema.safeParse(
       typeof options === 'object' && options !== null && 'code' in options ? options.code : null,
     );
-    const code = parsed.success ? parsed.data : '';
+    if (!parsed.success || !isUsableRoomCode(parsed.data)) {
+      // Without this a client could mint rooms under codes the server would
+      // never hand out, including ones it could then guess.
+      throw new Error('That is not a room code this server issues.');
+    }
+    const code = parsed.data;
+
+    const existing = await matchMaker.query({ name: 'house' });
+    if (existing.length > MAX_ROOMS) {
+      throw new Error('The building is full. Try again in a minute.');
+    }
+
     this.state.code = code;
-    void this.setMetadata({ code });
+    await this.setMetadata({ code });
+
+    // Patch at the tick rate: a patch between ticks carries nothing new, and
+    // the client's interpolation is built around one snapshot per tick.
+    this.setPatchRate(TICK_MS);
 
     this.onMessage(CLIENT_MESSAGE.move, (client, payload: unknown) => {
       if (!this.#allow(client)) return;
@@ -72,6 +111,8 @@ export class HouseRoom extends Room<{ state: HouseState }> {
       // Ignore anything older than what we have already applied, so a
       // reordered packet cannot rewind a raccoon.
       if (parsed.data.seq <= player.lastSeq) return;
+      // One input is kept per tick: a client that sends faster than the tick
+      // rate gets no extra ground, which is the point.
       this.#pending.set(client.sessionId, parsed.data);
     });
 
@@ -79,6 +120,7 @@ export class HouseRoom extends Room<{ state: HouseState }> {
       if (!this.#allow(client)) return;
       const parsed = interactIntentSchema.safeParse(payload);
       if (!parsed.success) return;
+      if (!this.#offCooldown(client.sessionId, 'interact')) return;
       this.#handleInteract(client.sessionId, parsed.data.objectId, parsed.data.verb);
     });
 
@@ -87,9 +129,19 @@ export class HouseRoom extends Room<{ state: HouseState }> {
       const parsed = emoteIntentSchema.safeParse(payload);
       if (!parsed.success) return;
       if (!this.state.players.has(client.sessionId)) return;
-      this.broadcast(SERVER_MESSAGE.simEvents, [
-        { kind: 'emote', by: client.sessionId, mark: parsed.data.mark },
-      ]);
+      // An emote reaches every client, so it is cooled down harder than the
+      // message allowance alone: four players cannot be made to flicker.
+      if (!this.#offCooldown(client.sessionId, 'emote')) return;
+      this.#emit([{ kind: 'emote', by: client.sessionId, mark: parsed.data.mark }]);
+    });
+
+    this.onMessage(CLIENT_MESSAGE.ping, (client, payload: unknown) => {
+      if (!this.#allow(client)) return;
+      const parsed = pingIntentSchema.safeParse(payload);
+      if (!parsed.success) return;
+      // Echo the client's own clock reading: the client measures the round
+      // trip, so the two clocks never have to agree.
+      client.send(SERVER_MESSAGE.pong, { t: parsed.data.t });
     });
 
     this.setSimulationInterval(() => {
@@ -140,7 +192,14 @@ export class HouseRoom extends Room<{ state: HouseState }> {
     this.state.players.delete(sessionId);
     this.#pending.delete(sessionId);
     this.#budgets.delete(sessionId);
+    this.#lastAction.delete(sessionId);
     if (this.state.fridge.openedBy === sessionId) this.#closeFridge();
+  }
+
+  /** Broadcast simulation events. The one place server events leave the room. */
+  #emit(events: readonly SimEvent[]): void {
+    if (events.length === 0) return;
+    this.broadcast(SERVER_MESSAGE.simEvents, events);
   }
 
   /** True when this client is inside its message allowance. */
@@ -148,11 +207,33 @@ export class HouseRoom extends Room<{ state: HouseState }> {
     const now = Date.now();
     const budget = this.#budgets.get(client.sessionId);
     if (!budget || now - budget.windowStart > RATE_LIMIT.windowMs) {
-      this.#budgets.set(client.sessionId, { windowStart: now, count: 1 });
+      this.#budgets.set(client.sessionId, {
+        windowStart: now,
+        count: 1,
+        strikes: budget?.strikes ?? 0,
+      });
       return true;
     }
     budget.count += 1;
-    return budget.count <= RATE_LIMIT.maxMessages;
+    if (budget.count <= RATE_LIMIT.maxMessages) return true;
+    if (budget.count === RATE_LIMIT.maxMessages + 1) {
+      budget.strikes += 1;
+      if (budget.strikes >= FLOOD_STRIKES) {
+        // 4290: our own "too many messages". The client shows a friendly line.
+        client.leave(4290);
+      }
+    }
+    return false;
+  }
+
+  /** True when this player's action is off cooldown; stamps it when it is. */
+  #offCooldown(sessionId: string, action: keyof typeof COOLDOWN_MS): boolean {
+    const now = Date.now();
+    const last = this.#lastAction.get(sessionId) ?? { emote: 0, interact: 0 };
+    if (now - last[action] < COOLDOWN_MS[action]) return false;
+    last[action] = now;
+    this.#lastAction.set(sessionId, last);
+    return true;
   }
 
   #handleInteract(sessionId: string, objectId: string, verb: 'open' | 'close' | 'use'): void {
@@ -173,7 +254,7 @@ export class HouseRoom extends Room<{ state: HouseState }> {
         this.state.fridge.open = true;
         this.state.fridge.openedBy = sessionId;
         this.state.fridge.closesAt = Date.now() + FRIDGE_OPEN_MS;
-        this.broadcast(SERVER_MESSAGE.simEvents, [{ kind: 'fridgeOpen', by: sessionId }]);
+        this.#emit([{ kind: 'fridgeOpen', by: sessionId }]);
       } else if (verb === 'close' && this.state.fridge.open) {
         this.#closeFridge();
       }
@@ -185,7 +266,7 @@ export class HouseRoom extends Room<{ state: HouseState }> {
     this.state.fridge.open = false;
     this.state.fridge.openedBy = '';
     this.state.fridge.closesAt = 0;
-    this.broadcast(SERVER_MESSAGE.simEvents, [{ kind: 'fridgeClose' }]);
+    this.#emit([{ kind: 'fridgeClose' }]);
   }
 
   #tick(dt: number): void {

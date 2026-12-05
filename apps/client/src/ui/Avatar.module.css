@@ -1,0 +1,25 @@
+.avatar {
+  position: relative;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--c-night);
+  border: 3px solid var(--c-gold);
+  box-shadow: inset 0 0 0 2px var(--c-ink);
+  overflow: hidden;
+  flex: none;
+}
+
+.pressable {
+  padding: 0;
+  cursor: pointer;
+  transition: transform var(--dur-fast) var(--ease);
+}
+
+.pressable:hover {
+  transform: scale(1.04);
+}
+
+.pressable:active {
+  transform: scale(0.96);
+}

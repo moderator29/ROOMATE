@@ -1,0 +1,135 @@
+/*
+ * The home screen's big colour-coded rows, straight off the app board:
+ * flat category colour, 2px ink outline, 4px hard bottom bevel, icon in a
+ * soft inset on the left, art on the right.
+ */
+
+.row {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: var(--s-3);
+  width: 100%;
+  min-height: 88px;
+  padding: var(--s-3) var(--s-4);
+  text-align: left;
+  border: var(--outline-w) solid var(--c-ink);
+  border-radius: var(--radius-l);
+  background: var(--row-colour);
+  color: var(--c-cream);
+  box-shadow: 0 var(--bevel-h) 0 var(--row-bevel);
+  overflow: hidden;
+  transition:
+    transform var(--dur-fast) var(--ease),
+    box-shadow var(--dur-fast) var(--ease),
+    filter var(--dur-fast) var(--ease);
+}
+
+.row::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 42%;
+  background: linear-gradient(rgb(255 255 255 / 16%), transparent);
+  pointer-events: none;
+}
+
+.row:hover:not(:disabled) {
+  filter: brightness(1.06);
+}
+
+.row:active:not(:disabled) {
+  transform: translateY(var(--bevel-h));
+  box-shadow: 0 0 0 var(--row-bevel);
+}
+
+.row:disabled {
+  cursor: not-allowed;
+  filter: grayscale(0.55);
+  opacity: 0.6;
+}
+
+.icon {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: var(--radius-m);
+  background: rgb(18 14 38 / 26%);
+  box-shadow: inset 0 2px 0 rgb(255 255 255 / 18%);
+  color: var(--c-cream);
+  flex: none;
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.title {
+  font-family: var(--font-display);
+  font-size: var(--t-heading);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  text-shadow: 0 2px 0 rgb(18 14 38 / 45%);
+}
+
+.subtitle {
+  font-size: var(--t-small);
+  color: var(--c-cream);
+  opacity: 0.92;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.art {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  flex: none;
+  color: var(--c-cream);
+}
+
+/* Category colours, named for what they mean, not for the hue. */
+
+.gold {
+  --row-colour: var(--c-gold);
+  --row-bevel: var(--c-gold-deep);
+
+  color: var(--c-ink);
+}
+
+.gold .icon,
+.gold .art {
+  color: var(--c-ink);
+}
+
+.gold .title {
+  text-shadow: 0 2px 0 rgb(255 255 255 / 35%);
+}
+
+.gold .subtitle {
+  color: var(--c-ink);
+  opacity: 0.8;
+}
+
+.violet {
+  --row-colour: var(--c-violet);
+  --row-bevel: var(--c-violet-deep);
+}
+
+.jade {
+  --row-colour: var(--c-jade);
+  --row-bevel: var(--c-jade-deep);
+}
+
+.coral {
+  --row-colour: var(--c-coral);
+  --row-bevel: var(--c-coral-deep);
+}

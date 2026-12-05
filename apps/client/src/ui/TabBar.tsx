@@ -1,0 +1,110 @@
+import { useState } from 'react';
+import type { ReactNode } from 'react';
+import { MoreHorizontal } from 'lucide-react';
+import { cx } from './cx.ts';
+import { tap } from './haptics.ts';
+import { useIsWide } from './useMediaQuery.ts';
+import { Sheet } from './Sheet.tsx';
+import { MenuRow } from './MenuRow.tsx';
+import styles from './TabBar.module.css';
+
+export interface TabItem {
+  readonly id: string;
+  readonly label: string;
+  readonly icon: ReactNode;
+}
+
+export interface TabBarProps {
+  readonly items: readonly TabItem[];
+  readonly activeId: string;
+  readonly onSelect: (id: string) => void;
+  readonly testId?: string;
+}
+
+/** How many tabs fit across a 360px phone before the labels start to clip. */
+const PHONE_TAB_LIMIT = 5;
+
+/**
+ * The bottom bar. The home shell passes four items, the flat passes seven;
+ * on a phone anything past the fifth moves into a More sheet so no label is
+ * ever squeezed below the readable size.
+ */
+export function TabBar({ items, activeId, onSelect, testId }: TabBarProps): React.JSX.Element {
+  const wide = useIsWide();
+  const [moreOpen, setMoreOpen] = useState(false);
+
+  const overflows = !wide && items.length > PHONE_TAB_LIMIT;
+  const visible = overflows ? items.slice(0, PHONE_TAB_LIMIT - 1) : items;
+  const hidden = overflows ? items.slice(PHONE_TAB_LIMIT - 1) : [];
+  const hiddenIsActive = hidden.some((item) => item.id === activeId);
+
+  const choose = (id: string): void => {
+    tap();
+    setMoreOpen(false);
+    onSelect(id);
+  };
+
+  return (
+    <>
+      <nav className={styles.bar} aria-label="Main" data-testid={testId}>
+        {visible.map((item) => (
+          <button
+            key={item.id}
+            type="button"
+            className={cx(styles.tab, item.id === activeId && styles.active)}
+            aria-current={item.id === activeId ? 'page' : undefined}
+            onClick={() => {
+              choose(item.id);
+            }}
+            data-testid={`tab-${item.id}`}
+          >
+            <span className={styles.icon} aria-hidden="true">
+              {item.icon}
+            </span>
+            <span className={styles.label}>{item.label}</span>
+          </button>
+        ))}
+
+        {overflows ? (
+          <button
+            type="button"
+            className={cx(styles.tab, hiddenIsActive && styles.active)}
+            onClick={() => {
+              tap();
+              setMoreOpen(true);
+            }}
+            data-testid="tab-more"
+          >
+            <span className={styles.icon} aria-hidden="true">
+              <MoreHorizontal size={22} strokeWidth={2.4} />
+            </span>
+            <span className={styles.label}>More</span>
+          </button>
+        ) : null}
+      </nav>
+
+      <Sheet
+        open={moreOpen}
+        title="More"
+        onClose={() => {
+          setMoreOpen(false);
+        }}
+      >
+        <div className={styles.more}>
+          {hidden.map((item) => (
+            <MenuRow
+              key={item.id}
+              title={item.label}
+              subtitle={item.id === activeId ? 'You are here' : 'Open'}
+              icon={item.icon}
+              tone="violet"
+              onClick={() => {
+                choose(item.id);
+              }}
+            />
+          ))}
+        </div>
+      </Sheet>
+    </>
+  );
+}

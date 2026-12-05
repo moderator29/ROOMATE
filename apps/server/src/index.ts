@@ -6,36 +6,70 @@
  */
 
 import { createServer } from 'node:http';
+import { randomInt } from 'node:crypto';
 import { Server, matchMaker } from '@colyseus/core';
 import { WebSocketTransport } from '@colyseus/ws-transport';
 import express from 'express';
-import { ROOM_CODE_ALPHABET, ROOM_CODE_LENGTH, roomCodeSchema } from '@roomate/shared';
+import { NET, mintRoomCode, roomCodeSchema } from '@roomate/shared';
 import { HouseRoom } from './rooms/HouseRoom.js';
 
 const PORT = Number(process.env['PORT'] ?? 2567);
 const ROOM_NAME = 'house';
 
 const app = express();
+app.disable('x-powered-by');
 app.use(express.json({ limit: '8kb' }));
 
-// Railway and the client both poll this.
-app.get('/health', (_req, res) => {
-  res.json({ ok: true, rooms: ROOM_NAME, at: new Date().toISOString() });
+/**
+ * The browser talks to this server from the Vercel origin, so the two HTTP
+ * routes need CORS. The allowed origins come from the environment; with none
+ * set, development hosts only. The websocket itself is not subject to CORS.
+ */
+const ALLOWED_ORIGINS = (process.env['ALLOWED_ORIGINS'] ?? '')
+  .split(',')
+  .map((o) => o.trim())
+  .filter((o) => o.length > 0);
+
+function originAllowed(origin: string): boolean {
+  if (ALLOWED_ORIGINS.includes(origin)) return true;
+  if (ALLOWED_ORIGINS.includes('*')) return true;
+  if (/^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(origin)) return true;
+  // Vercel preview deployments of this project.
+  return /^https:\/\/[a-z0-9-]+\.vercel\.app$/.test(origin);
+}
+
+app.use((req, res, next) => {
+  const origin = req.headers.origin;
+  if (typeof origin === 'string' && originAllowed(origin)) {
+    res.setHeader('Access-Control-Allow-Origin', origin);
+    res.setHeader('Vary', 'Origin');
+    res.setHeader('Access-Control-Allow-Headers', 'content-type');
+    res.setHeader('Access-Control-Allow-Methods', 'GET,POST,OPTIONS');
+  }
+  if (req.method === 'OPTIONS') {
+    res.sendStatus(204);
+    return;
+  }
+  next();
 });
 
-/**
- * Mint a room code that is not already taken.
- * Four letters from an alphabet without look-alikes gives 331,776 codes, which
- * is plenty for a demo and short enough to read down a phone line.
- */
-function makeCode(): string {
-  let code = '';
-  for (let i = 0; i < ROOM_CODE_LENGTH; i += 1) {
-    const index = Math.floor(Math.random() * ROOM_CODE_ALPHABET.length);
-    code += ROOM_CODE_ALPHABET[index];
-  }
-  return code;
-}
+/** Railway and the client both poll this. */
+app.get('/health', (_req, res) => {
+  void (async () => {
+    const rooms = await matchMaker.query({ name: ROOM_NAME });
+    const players = rooms.reduce((total, room) => total + room.clients, 0);
+    res.json({
+      ok: true,
+      rooms: rooms.length,
+      players,
+      maxPlayersPerRoom: NET.maxPlayers,
+      uptimeSeconds: Math.round(process.uptime()),
+      at: new Date().toISOString(),
+    });
+  })().catch(() => {
+    res.status(503).json({ ok: false });
+  });
+});
 
 const RATE = { windowMs: 60_000, maxPerIp: 20 };
 const createBudget = new Map<string, { windowStart: number; count: number }>();
@@ -51,6 +85,14 @@ function withinRate(ip: string): boolean {
   return entry.count <= RATE.maxPerIp;
 }
 
+// The budget map must not grow for ever on a long-lived server.
+setInterval(() => {
+  const now = Date.now();
+  for (const [ip, entry] of createBudget) {
+    if (now - entry.windowStart > RATE.windowMs) createBudget.delete(ip);
+  }
+}, RATE.windowMs).unref();
+
 /** Create a house and return its code. Rate limited per address. */
 app.post('/rooms', (req, res) => {
   const ip = req.ip ?? 'unknown';
@@ -61,7 +103,8 @@ app.post('/rooms', (req, res) => {
 
   void (async () => {
     for (let attempt = 0; attempt < 8; attempt += 1) {
-      const code = makeCode();
+      // crypto, not Math.random: a guessable code is a way into someone's flat.
+      const code = mintRoomCode(() => randomInt(1_000_000) / 1_000_000);
       const existing = await matchMaker.query({ name: ROOM_NAME, code });
       if (existing.length > 0) continue;
       const room = await matchMaker.createRoom(ROOM_NAME, { code });
@@ -92,7 +135,7 @@ app.get('/rooms/:code', (req, res) => {
       code: parsed.data,
       roomId: room.roomId,
       clients: room.clients,
-      full: room.clients >= 4,
+      full: room.clients >= NET.maxPlayers,
     });
   })().catch(() => {
     res.status(500).json({ error: 'Could not look that house up.' });
@@ -115,3 +158,9 @@ gameServer
     console.error('Server failed to start:', err);
     process.exit(1);
   });
+
+for (const signal of ['SIGTERM', 'SIGINT'] as const) {
+  process.on(signal, () => {
+    void gameServer.gracefullyShutdown().then(() => process.exit(0));
+  });
+}

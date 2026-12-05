@@ -9,8 +9,11 @@
 import { coins } from './money.js';
 
 export const ECONOMY = {
-  /** In the jar when a demo house opens: one rent, with a little over. */
-  startBalance: coins(1600),
+  /**
+   * In the jar when a demo house opens. Deliberately short of one rent: the
+   * week has to be worked, which is the whole game.
+   */
+  startBalance: coins(250),
   /** Rent, and how often it falls due. A short lease keeps a demo tense. */
   rentAmount: coins(1200),
   rentEveryDays: 7,
@@ -46,30 +49,35 @@ export interface ChoreDef {
   readonly reward: number;
 }
 
+/**
+ * Chores keep the flat liveable and pay a little goodwill, but they are not
+ * a living: every chore in the flat, every day for a week, still falls short
+ * of one rent. Freelance work is what pays the landlord.
+ */
 export const CHORES: readonly ChoreDef[] = [
   {
     id: 'dishes',
     label: 'The washing up, before it grows a face.',
     interactionIds: ['sink-wash-up'],
-    reward: coins(40),
+    reward: coins(25),
   },
   {
     id: 'bins',
     label: 'The bins. Someone has to, and it is you.',
     interactionIds: ['bins-out'],
-    reward: coins(50),
+    reward: coins(30),
   },
   {
     id: 'surfaces',
     label: 'The surfaces, currently a museum of mugs.',
     interactionIds: ['tidy-surfaces'],
-    reward: coins(30),
+    reward: coins(20),
   },
   {
     id: 'laundry',
     label: 'The laundry mountain. Bring rope.',
     interactionIds: ['laundry-wash', 'laundry-dry', 'laundry-fold'],
-    reward: coins(35),
+    reward: coins(15),
   },
 ];
 

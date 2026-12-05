@@ -38,7 +38,7 @@
   display: block;
   font-family: var(--font-display);
   font-size: var(--t-small);
-  color: var(--c-gold-deep);
+  color: var(--c-gold-ink);
   letter-spacing: 0.03em;
   text-transform: uppercase;
 }

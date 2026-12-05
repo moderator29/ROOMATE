@@ -7,11 +7,12 @@
  * server put it; one that leaves is removed on the next frame.
  */
 
-import { useEffect, useRef, useState } from 'react';
+import { useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { NET } from '@roomate/shared';
 import { CharacterRig, type Motion } from '../scene/CharacterRig.tsx';
 import { useNet, type RemoteRaccoon } from './NetProvider.tsx';
+import { useNetStore } from './store.ts';
 import { Nameplate } from './Nameplate.tsx';
 import { getCharacter } from '@roomate/content';
 
@@ -47,30 +48,19 @@ function RemoteRaccoonView({ raccoon }: { readonly raccoon: RemoteRaccoon }): Re
 
 export function RemoteRaccoons(): React.JSX.Element {
   const net = useNet();
-  const [ids, setIds] = useState<readonly string[]>([]);
-
-  // The set of players changes rarely; polling it a few times a second keeps
-  // every position change out of React.
-  useEffect(() => {
-    const tick = (): void => {
-      const current = [...net.remotes.current.keys()].sort();
-      setIds((previous) =>
-        previous.length === current.length && previous.every((id, i) => id === current[i])
-          ? previous
-          : current,
-      );
-    };
-    tick();
-    const timer = setInterval(tick, 250);
-    return () => clearInterval(timer);
-  }, [net]);
+  // The roster comes from the store, which the connection updates directly.
+  // A timer would be wrong here: a browser throttles timers in a tab that is
+  // not in front, and the other raccoons would stop appearing.
+  const roommates = useNetStore((state) => state.roommates);
 
   return (
     <>
-      {ids.map((id) => {
-        const raccoon = net.remotes.current.get(id);
-        return raccoon ? <RemoteRaccoonView key={id} raccoon={raccoon} /> : null;
-      })}
+      {roommates
+        .filter((mate) => !mate.isYou)
+        .map((mate) => {
+          const raccoon = net.remotes.current.get(mate.sessionId);
+          return raccoon ? <RemoteRaccoonView key={mate.sessionId} raccoon={raccoon} /> : null;
+        })}
     </>
   );
 }

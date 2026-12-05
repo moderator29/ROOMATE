@@ -411,7 +411,12 @@ export const INTERACTIONS: readonly InteractionDef[] = [
     kinds: ['laptop', 'desk'],
     durationMinutes: 120,
     needDeltas: { energy: -18, sanity: -8, social: -6, hunger: -10 },
-    moneyDelta: 0,
+    /**
+     * The flat's only income, and the reason rent is survivable. Two sim
+     * hours for 260 Coins: a gig a day comfortably clears the 1,200 rent,
+     * chores alone never do. `household.test.ts` pins both ends of that.
+     */
+    moneyDelta: coins(260),
     cleanlinessDelta: -1,
     requires: [{ need: 'energy', min: 20, refusal: 'Too tired to bill anyone honestly.' }],
     anim: 'sit',

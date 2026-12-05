@@ -35,10 +35,10 @@ export const QUESTS: readonly QuestDef[] = [
   {
     id: 'pay-the-rent',
     title: 'Pay the Rent',
-    condition: 'Have 2,000 Coins in the jar by Day 7.',
+    condition: 'Have 1,200 Coins in the jar by Day 7.',
     done: 'Rent covered. The landlord has nothing on you.',
     kind: 'balance-at-least',
-    target: coins(2000),
+    target: coins(1200),
     dueDay: 7,
     reward: coins(250),
     order: 1,

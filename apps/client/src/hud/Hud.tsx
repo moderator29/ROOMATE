@@ -11,8 +11,16 @@
  * through `GameApi`. It knows no rules.
  */
 
-import { useState } from 'react';
-import { Brush, ChefHat, Coins, Drama, MessageCircle, Settings, UserRoundPlus } from 'lucide-react';
+import {
+  Brush,
+  ChefHat,
+  Coins,
+  Drama,
+  House,
+  MessageCircle,
+  Settings,
+  UserRoundPlus,
+} from 'lucide-react';
 import { formatCoins } from '@roomate/content';
 import { ActionPrompt } from './ActionPrompt.tsx';
 import { AlertCard } from './AlertCard.tsx';
@@ -20,11 +28,12 @@ import { ClockPill } from './ClockPill.tsx';
 import { EmoteButton } from './EmoteButton.tsx';
 import { EventSheet } from './EventSheet.tsx';
 import { NeedsPanel } from './NeedsPanel.tsx';
-import { PlayerListPanel } from './PlayerListPanel.tsx';
+import { RoommatePanel } from './RoommatePanel.tsx';
 import { QuestCard } from './QuestCard.tsx';
-import { RadialMenu, type RadialItem } from './RadialMenu.tsx';
+
 import { RoomTitle } from './RoomTitle.tsx';
 import { SpeechLayer } from './SpeechLayer.tsx';
+import { RadialMenu, type RadialAction } from '../ui/index.ts';
 import { cx } from '../ui/cx.ts';
 import { useGameStore } from '../game/store.ts';
 import type { GameApi } from '../game/types.ts';
@@ -39,7 +48,6 @@ export interface HudProps {
 export function Hud({ game, onSettings }: HudProps): React.JSX.Element {
   const balance = useGameStore((s) => s.household.balance);
   const nearby = useGameStore((s) => s.nearby);
-  const [wheelOpen, setWheelOpen] = useState(false);
 
   /** The wheel runs the nearest matching verb, or says why it cannot. */
   const nearestWith = (verbs: readonly string[]): (() => void) => {
@@ -55,7 +63,7 @@ export function Hud({ game, onSettings }: HudProps): React.JSX.Element {
     };
   };
 
-  const items: readonly RadialItem[] = [
+  const actions: readonly RadialAction[] = [
     {
       id: 'cook',
       label: 'Cook',
@@ -97,7 +105,7 @@ export function Hud({ game, onSettings }: HudProps): React.JSX.Element {
   return (
     <div className={styles.hud} data-testid="hud">
       <div className={styles.top}>
-        <PlayerListPanel />
+        <RoommatePanel />
         <ClockPill />
         <div className={styles.topRight}>
           <div className={styles.topRightRow}>
@@ -128,7 +136,14 @@ export function Hud({ game, onSettings }: HudProps): React.JSX.Element {
         <AlertCard />
       </div>
 
-      <RadialMenu open={wheelOpen} onToggle={setWheelOpen} items={items} testId="radial-menu" />
+      <div className={styles.radial}>
+        <RadialMenu
+          actions={actions}
+          centreIcon={<House size={26} aria-hidden />}
+          centreLabel="Actions"
+          testId="radial-menu"
+        />
+      </div>
 
       <div className={styles.actions}>
         <EmoteButton game={game} />

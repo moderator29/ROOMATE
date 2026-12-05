@@ -47,7 +47,7 @@
   height: 5px;
   margin: var(--s-2) auto 0;
   border-radius: var(--radius-pill);
-  background: var(--c-night-edge);
+  background: var(--c-night-line);
 }
 
 @media (min-width: 768px) {

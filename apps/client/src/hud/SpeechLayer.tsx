@@ -1,19 +1,20 @@
 /**
  * The bubble queue.
  *
- * A line appears, holds, and fades. The queue is the flat's voice: needs
+ * A line appears, holds, and fades. The queue is the flat's voice: a need
  * crossing a threshold, an event resolving, a chore finishing and a refused
- * interaction all end up here, which is what stops the flat feeling like a
+ * interaction all end up here, which is what stops the flat reading as a
  * silent diorama.
  *
- * The local player's own lines sit over the middle of the screen, clear of
- * both thumbs; lines from other raccoons hang over their heads, which is the
- * net layer's job once there are other raccoons.
+ * The local raccoon's lines sit over the middle of the screen, clear of both
+ * thumbs. Lines from other raccoons hang over their heads, which is the net
+ * layer's job once there are other raccoons to hang them over.
  */
 
 import { useEffect, useState } from 'react';
 import { SPEECH_TIMING } from '@roomate/content';
-import { SpeechBubble } from './SpeechBubble.tsx';
+import { SpeechBubble } from '../ui/index.ts';
+import { cx } from '../ui/cx.ts';
 import { useGameStore } from '../game/store.ts';
 import styles from './hud.module.css';
 
@@ -43,7 +44,12 @@ export function SpeechLayer(): React.JSX.Element | null {
   return (
     <div className={styles.selfBubbles} data-testid="speech-layer">
       {bubbles.map((bubble) => (
-        <SpeechBubble key={bubble.id} text={bubble.text} leaving={leaving.includes(bubble.id)} />
+        <span
+          key={bubble.id}
+          className={cx(styles.bubbleSlot, leaving.includes(bubble.id) && styles.bubbleOut)}
+        >
+          <SpeechBubble text={bubble.text} />
+        </span>
       ))}
     </div>
   );

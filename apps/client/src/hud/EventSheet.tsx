@@ -7,9 +7,7 @@
  * it is dismissed.
  */
 
-import { Button } from '../ui/Button.tsx';
-import { tap } from '../ui/haptics.ts';
-import { Sheet } from './Sheet.tsx';
+import { Button, Sheet, tap } from '../ui/index.ts';
 import { useGameStore } from '../game/store.ts';
 import type { GameApi } from '../game/types.ts';
 import styles from './hud.module.css';
@@ -24,13 +22,8 @@ export function EventSheet({ game }: EventSheetProps): React.JSX.Element | null 
 
   if (event) {
     return (
-      <Sheet
-        open
-        title={event.title}
-        line={event.line}
-        onClose={game.dismissEvent}
-        testId="event-sheet"
-      >
+      <Sheet open title={event.title} onClose={game.dismissEvent} testId="event-sheet">
+        <p className={styles.sheetLine}>{event.line}</p>
         {event.choices.map((choice, index) => (
           <button
             key={choice.id}
@@ -62,7 +55,8 @@ export function EventSheet({ game }: EventSheetProps): React.JSX.Element | null 
 
   if (outcome !== null) {
     return (
-      <Sheet open title="And so" line={outcome} onClose={game.dismissEvent} testId="event-outcome">
+      <Sheet open title="And so" onClose={game.dismissEvent} testId="event-outcome">
+        <p className={styles.sheetLine}>{outcome}</p>
         <Button onClick={game.dismissEvent} block testId="event-outcome-ok">
           Get on with it
         </Button>

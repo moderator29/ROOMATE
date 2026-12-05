@@ -68,16 +68,3 @@ export function skyAt(hours: number, centre: readonly [number, number]): SkyStat
     backdrop: mix(from.backdrop, to.backdrop, t),
   };
 }
-
-/**
- * Dev only: `?hours=20` lights the flat at that hour, so a screenshot run can
- * walk the whole day without a build flag. In a production build it always
- * answers null and the clock passed in wins.
- */
-export function hoursFromQuery(): number | null {
-  if (!import.meta.env.DEV || typeof window === 'undefined') return null;
-  const raw = new URLSearchParams(window.location.search).get('hours');
-  if (raw === null) return null;
-  const hours = Number(raw);
-  return Number.isFinite(hours) ? hours : null;
-}

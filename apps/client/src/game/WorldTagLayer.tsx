@@ -11,7 +11,7 @@ import { useCallback } from 'react';
 import { FLAT_3B } from '@roomate/content';
 import { tagAnchor } from '@roomate/sim';
 import { Hand } from 'lucide-react';
-import { ActionTag } from '../hud/ActionTag.tsx';
+import { ActionTag } from '../ui/index.ts';
 import { EMOTE_ICON } from '../hud/EmoteButton.tsx';
 import { clearAnchor, setAnchor, type WorldPoint } from './anchors.ts';
 import { useGameStore } from './store.ts';
@@ -58,7 +58,7 @@ export function WorldTagLayer({ game, focusRef }: WorldTagLayerProps): React.JSX
             <ActionTag
               label={first.tag}
               icon={<Hand size={14} aria-hidden />}
-              onSelect={() => {
+              onClick={() => {
                 game.interact(target.objectId, first.verb);
               }}
               testId={`tag-${target.objectId}`}

@@ -40,7 +40,7 @@
 }
 
 .critical .label {
-  color: var(--c-coral);
+  color: var(--c-coral-text);
 }
 
 @keyframes throb {

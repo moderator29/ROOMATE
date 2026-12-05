@@ -81,8 +81,11 @@ export function Scenery({ objects, structure }: SceneryProps): React.JSX.Element
       const shadow = contactShadow(object);
       const parts = shadow ? [...build(object), shadow] : build(object);
 
+      // Only a prop a player can act on keeps its moving parts out of the
+      // merge. A bedside lamp nobody can switch on is a mesh like any other.
+      const animatable = (object.verbs?.length ?? 0) > 0;
       for (const part of parts) {
-        if (!part.node) {
+        if (!part.node || !animatable) {
           placed.push({
             part,
             matrix: world

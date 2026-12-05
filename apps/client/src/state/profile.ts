@@ -23,6 +23,7 @@ import {
   type CharacterId,
   type PersonalityId,
 } from '@roomate/content';
+import { WELCOME_STEP_IDS, type WelcomeStepId } from './welcomeSteps.ts';
 
 const STORAGE_KEY = 'roomate.profile.v2';
 
@@ -66,6 +67,16 @@ const statsSchema = z.object({
 });
 export type PlayerStats = z.infer<typeof statsSchema>;
 
+const welcomeSchema = z.object({
+  /** Step ids the player has cleared, in no particular order. */
+  done: z.array(z.enum(WELCOME_STEP_IDS)),
+  /** True once the player has asked for the tour to stop. */
+  skipped: z.boolean(),
+});
+export type WelcomeProgress = z.infer<typeof welcomeSchema>;
+
+const WELCOME_FRESH: WelcomeProgress = { done: [], skipped: false };
+
 const persistedSchema = z.object({
   name: z.string(),
   characterId: characterIdSchema,
@@ -78,6 +89,8 @@ const persistedSchema = z.object({
   xp: z.number().int().nonnegative(),
   settings: settingsSchema,
   stats: statsSchema,
+  /** Defaulted so a profile written before the welcome journey still loads. */
+  welcome: welcomeSchema.default(WELCOME_FRESH),
 });
 export type PersistedProfile = z.infer<typeof persistedSchema>;
 
@@ -100,6 +113,7 @@ const DEFAULTS: PersistedProfile = {
     reducedMotion: false,
   },
   stats: { daysSurvived: 0, choresDone: 0, rentPaid: 0, snacksStolen: 0 },
+  welcome: WELCOME_FRESH,
 };
 
 function read(): PersistedProfile {
@@ -137,6 +151,10 @@ export interface ProfileStore extends PersistedProfile {
   }) => void;
   readonly setSetting: <K extends keyof Settings>(key: K, value: Settings[K]) => void;
   readonly addCoins: (amountMinor: number) => void;
+  /** Marks one welcome step cleared. Clearing the same step twice is harmless. */
+  readonly completeWelcomeStep: (id: WelcomeStepId) => void;
+  readonly skipWelcome: () => void;
+  readonly resetWelcome: () => void;
   readonly reset: () => void;
 }
 
@@ -158,6 +176,23 @@ export const useProfile = create<ProfileStore>((set, get) => ({
     write(snapshot(get()));
   },
 
+  completeWelcomeStep: (id) => {
+    const { done, skipped } = get().welcome;
+    if (done.includes(id)) return;
+    set({ welcome: { done: [...done, id], skipped } });
+    write(snapshot(get()));
+  },
+
+  skipWelcome: () => {
+    set({ welcome: { ...get().welcome, skipped: true } });
+    write(snapshot(get()));
+  },
+
+  resetWelcome: () => {
+    set({ welcome: WELCOME_FRESH });
+    write(snapshot(get()));
+  },
+
   reset: () => {
     set({ ...DEFAULTS });
     write(DEFAULTS);
@@ -175,6 +210,7 @@ function snapshot(store: ProfileStore): PersistedProfile {
     xp: store.xp,
     settings: store.settings,
     stats: store.stats,
+    welcome: store.welcome,
   };
 }
 

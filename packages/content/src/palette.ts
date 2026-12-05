@@ -170,13 +170,8 @@ export const CAMERA = {
    * desktop window does not end up staring at the far wall.
    */
   framedWidth: 8,
-  /**
-   * Bounds on that distance, so neither extreme viewport looks silly. The
-   * near bound is what a wide window gets: the founder's in-game board has
-   * the whole flat on screen at once, so a desktop pulls back rather than
-   * closing in on one corner.
-   */
-  distanceNear: 17,
+  /** Bounds on that distance, so neither extreme viewport looks silly. */
+  distanceNear: 10,
   distanceMid: 16,
   smoothingMs: 150,
 } as const;

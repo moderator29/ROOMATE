@@ -1,0 +1,53 @@
+/**
+ * Who is in the flat, top left on the board.
+ *
+ * The panel is the shared one in `apps/client/src/ui`: a full list with room,
+ * an avatar stack without. On a phone the stack opens the same list as a
+ * sheet, which is what VISION section 7 asks for.
+ */
+
+import { useState } from 'react';
+import { PlayerListPanel, Sheet, type PlayerEntry } from '../ui/index.ts';
+import { useGameStore } from '../game/store.ts';
+
+/** How many Flat 3B sleeps. */
+const CAPACITY = 4;
+
+export function RoommatePanel(): React.JSX.Element {
+  const roommates = useGameStore((s) => s.roommates);
+  const [open, setOpen] = useState(false);
+
+  const players: readonly PlayerEntry[] = roommates.map((mate) => ({
+    id: mate.id,
+    name: mate.name,
+    characterId: mate.id,
+    level: mate.level,
+    online: mate.online,
+    host: mate.host,
+  }));
+
+  return (
+    <>
+      <PlayerListPanel
+        players={players}
+        capacity={CAPACITY}
+        compact
+        onOpen={() => {
+          setOpen(true);
+        }}
+        testId="roommate-stack"
+      />
+
+      <Sheet
+        open={open}
+        title={`Roomates (${players.length}/${CAPACITY})`}
+        onClose={() => {
+          setOpen(false);
+        }}
+        testId="roommate-sheet"
+      >
+        <PlayerListPanel players={players} capacity={CAPACITY} testId="roommate-list" />
+      </Sheet>
+    </>
+  );
+}

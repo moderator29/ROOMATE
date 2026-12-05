@@ -10,10 +10,9 @@
 import { useState } from 'react';
 import { Hand, X } from 'lucide-react';
 import { VERB_LABEL, objectLabel, type InteractionVerb } from '@roomate/content';
-import { tap } from '../ui/haptics.ts';
+import { Sheet, tap } from '../ui/index.ts';
 import { cx } from '../ui/cx.ts';
 import { ProgressRing } from './ProgressRing.tsx';
-import { Sheet } from './Sheet.tsx';
 import { useGameStore } from '../game/store.ts';
 import type { GameApi } from '../game/types.ts';
 import styles from './hud.module.css';
@@ -83,12 +82,12 @@ export function ActionPrompt({ game }: ActionPromptProps): React.JSX.Element | n
       <Sheet
         open={sheetOpen}
         title={name ?? VERB_LABEL[first.verb]}
-        line="What are you doing with it?"
         onClose={() => {
           setSheetOpen(false);
         }}
         testId="verb-sheet"
       >
+        <p className={styles.sheetLine}>What are you doing with it?</p>
         {target.interactions.map((def, index) => (
           <button
             key={def.id}

@@ -82,7 +82,6 @@
 .subtitle {
   font-size: var(--t-small);
   color: var(--c-cream);
-  opacity: 0.92;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -116,7 +115,6 @@
 
 .gold .subtitle {
   color: var(--c-ink);
-  opacity: 0.8;
 }
 
 .violet {
@@ -125,11 +123,11 @@
 }
 
 .jade {
-  --row-colour: var(--c-jade);
+  --row-colour: var(--c-jade-fill);
   --row-bevel: var(--c-jade-deep);
 }
 
 .coral {
-  --row-colour: var(--c-coral);
+  --row-colour: var(--c-coral-fill);
   --row-bevel: var(--c-coral-deep);
 }

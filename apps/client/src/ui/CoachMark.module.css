@@ -1,0 +1,172 @@
+.host {
+  position: fixed;
+  z-index: 35;
+  display: flex;
+  pointer-events: none;
+}
+
+.card {
+  position: relative;
+  pointer-events: auto;
+  width: min(320px, calc(100vw - 2 * var(--s-4)));
+  padding: var(--s-4);
+  background: var(--c-night-lift);
+  border: var(--outline-w) solid var(--c-gold);
+  border-radius: var(--radius-l);
+  box-shadow: var(--shadow-card);
+  color: var(--c-cream);
+  animation: rise var(--dur-base) var(--ease) both;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+}
+
+.pointer {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  background: var(--c-night-lift);
+  border-right: var(--outline-w) solid var(--c-gold);
+  border-bottom: var(--outline-w) solid var(--c-gold);
+}
+
+.heading {
+  font-family: var(--font-display);
+  font-size: var(--t-heading);
+  font-weight: 700;
+  color: var(--c-gold);
+}
+
+.line {
+  margin-top: var(--s-2);
+  font-size: var(--t-body);
+  line-height: 1.4;
+  color: var(--c-cream);
+}
+
+.foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  margin-top: var(--s-4);
+}
+
+.dots {
+  display: flex;
+  gap: 5px;
+  list-style: none;
+}
+
+.dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--c-night-line);
+  border: 1px solid var(--c-night-edge);
+}
+
+.filled {
+  background: var(--c-gold);
+  border-color: var(--c-gold-deep);
+}
+
+.skip {
+  display: block;
+  min-height: var(--touch-min);
+  width: 100%;
+  margin-top: var(--s-1);
+  font-size: var(--t-small);
+  font-weight: 700;
+  color: var(--c-cream-soft);
+  text-decoration: underline;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.skip:hover {
+  color: var(--c-cream);
+}
+
+.skip:active {
+  transform: translateY(1px);
+}
+
+/* Over the joystick, bottom left, clear of the thumb. */
+.joystick {
+  left: calc(var(--safe-left) + var(--s-3));
+  right: calc(var(--safe-right) + var(--s-3));
+  bottom: calc(var(--safe-bottom) + 210px);
+  justify-content: flex-start;
+}
+
+.joystick .pointer {
+  left: 26px;
+  bottom: -9px;
+  transform: rotate(45deg);
+}
+
+/* Over the action buttons, bottom right. */
+.actions {
+  left: calc(var(--safe-left) + var(--s-3));
+  right: calc(var(--safe-right) + var(--s-3));
+  bottom: calc(var(--safe-bottom) + 210px);
+  justify-content: flex-end;
+}
+
+.actions .pointer {
+  right: 26px;
+  bottom: -9px;
+  transform: rotate(45deg);
+}
+
+/* Under the needs panel, top right. */
+.needs {
+  left: calc(var(--safe-left) + var(--s-3));
+  right: calc(var(--safe-right) + var(--s-3));
+  top: calc(var(--safe-top) + 186px);
+  justify-content: flex-end;
+}
+
+.needs .pointer {
+  right: 26px;
+  top: -9px;
+  transform: rotate(-135deg);
+}
+
+/* Under the pause button, top centre. */
+.topCentre {
+  left: calc(var(--safe-left) + var(--s-3));
+  right: calc(var(--safe-right) + var(--s-3));
+  top: calc(var(--safe-top) + 110px);
+  justify-content: center;
+}
+
+.topCentre .pointer {
+  top: -9px;
+  left: calc(50% - 7px);
+  transform: rotate(-135deg);
+}
+
+.centre {
+  inset: 0;
+  align-items: center;
+  justify-content: center;
+  padding: 0 var(--s-4);
+}
+
+.centre .pointer {
+  display: none;
+}
+
+@media (min-width: 820px) {
+  .joystick,
+  .actions {
+    bottom: calc(var(--safe-bottom) + 240px);
+  }
+}

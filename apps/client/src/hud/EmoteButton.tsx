@@ -8,7 +8,7 @@
 import { useState } from 'react';
 import { CircleAlert, Heart, MessageCircle, Moon, Smile } from 'lucide-react';
 import type { EmoteMark } from '@roomate/shared';
-import { tap } from '../ui/haptics.ts';
+import { tap } from '../ui/index.ts';
 import { useGameStore } from '../game/store.ts';
 import type { GameApi } from '../game/types.ts';
 import styles from './hud.module.css';

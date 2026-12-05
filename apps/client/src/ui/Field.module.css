@@ -57,7 +57,7 @@
 }
 
 .error {
-  color: var(--c-coral);
+  color: var(--c-coral-text);
   font-weight: 700;
   animation: nudge var(--dur-base) var(--ease);
 }

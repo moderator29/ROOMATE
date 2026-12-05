@@ -13,6 +13,13 @@
 
 import { expect, test, type Page } from '@playwright/test';
 
+/**
+ * Two 3D contexts in one container share a software renderer, so everything
+ * here is given room to breathe. On real hardware it is seconds, not minutes.
+ */
+const SLOW = 60_000;
+test.setTimeout(240_000);
+
 const SHOTS = 'docs/screens/multiplayer';
 
 /** Where the fridge is reached from, and where a raccoon spawns. */
@@ -24,13 +31,13 @@ async function join(page: Page, name: string, code: string | null): Promise<void
   await page.getByTestId('join-name').fill(name);
   await page.getByTestId('play').click();
   await expect(page.getByTestId('net-game')).toBeVisible();
-  await expect(page.getByTestId('flat-count')).toContainText('in the flat', { timeout: 20_000 });
+  await expect(page.getByTestId('flat-count')).toContainText('in the flat', { timeout: SLOW });
 }
 
 /** The flat code the first browser ended up in, read from its address bar. */
 async function codeOf(page: Page): Promise<string> {
   await expect
-    .poll(async () => new URL(page.url()).searchParams.get('flat'), { timeout: 20_000 })
+    .poll(() => new URL(page.url()).searchParams.get('flat'), { timeout: SLOW })
     .not.toBeNull();
   const code = new URL(page.url()).searchParams.get('flat');
   if (code === null) throw new Error('The first browser never got a room code');
@@ -67,15 +74,15 @@ test('two raccoons share one flat', async ({ browser }) => {
   await join(guest, 'Bo', code);
 
   // Both browsers agree that there are two raccoons in the flat.
-  await expect(host.getByTestId('flat-count')).toContainText('2 in the flat', { timeout: 20_000 });
-  await expect(guest.getByTestId('flat-count')).toContainText('2 in the flat', { timeout: 20_000 });
+  await expect(host.getByTestId('flat-count')).toContainText('2 in the flat', { timeout: SLOW });
+  await expect(guest.getByTestId('flat-count')).toContainText('2 in the flat', { timeout: SLOW });
 
   // Each sees the other's nameplate, with the other player's name on it.
   await expect(host.locator('[data-testid="nameplate"][data-name="Bo"]')).toBeVisible({
-    timeout: 20_000,
+    timeout: SLOW,
   });
   await expect(guest.locator('[data-testid="nameplate"][data-name="Ada"]')).toBeVisible({
-    timeout: 20_000,
+    timeout: SLOW,
   });
 
   await host.screenshot({ path: `${SHOTS}/host-joined.png` });
@@ -103,7 +110,7 @@ test('two raccoons share one flat', async ({ browser }) => {
   await hold(host, 'KeyW', 1500);
   await host.getByTestId('use-fridge').click();
 
-  await expect(guest.getByTestId('use-fridge')).toContainText('Close fridge', { timeout: 15_000 });
+  await expect(guest.getByTestId('use-fridge')).toContainText('Close fridge', { timeout: SLOW });
   await expect(host.getByTestId('use-fridge')).toContainText('Close fridge');
 
   await host.screenshot({ path: `${SHOTS}/host-fridge-open.png` });

@@ -6,7 +6,7 @@
 
 .divider {
   height: var(--outline-w);
-  background: var(--c-night-edge);
+  background: var(--c-night-line);
   margin: var(--s-2) 0;
 }
 

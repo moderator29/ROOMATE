@@ -12,7 +12,7 @@ multiplayer — is in flight in the source tree right now. **It completes and th
 founder approves it before a single line of this expansion is written.** That
 is the founder's own rule 11, and this document set does not loosen it.
 
-Nothing in these sixteen files describes anything that exists. Every system is
+Nothing in these seventeen files describes anything that exists. Every system is
 a proposal. Where a number is researched it carries a source and a date; where
 it is invented it says so.
 
@@ -74,8 +74,14 @@ here to prove the schema and the protocol can carry real research.
 | `14-BEYOND-THE-BRIEF.md` | Twenty-two systems the founder did not list, ranked |
 | `15-GATE-PLAN.md` | Gates 2 to 9, each with the eight things the brief demands |
 | `16-RISKS.md` | Seven honest risks and what to do about each |
+| `17-ADDENDUM-THIRD-BRIEF.md` | Reconciliation with the founder's third brief (`01-MISSING-SYSTEMS-BRIEF.md`): four new gameplay areas, the living-world AI layer, onboarding, and where these files belong in the wider docs tree |
 
-Read `01`, `15` and `16` for the decision. Read `02` and one of the worked
+A note on numbering: `00-FOUNDER-BRIEF.md` and `01-MISSING-SYSTEMS-BRIEF.md`
+are the founder's own briefs, placed here by others. This design set is `01`
+to `17` plus this index; `01-ARCHITECTURE.md` and `01-MISSING-SYSTEMS-BRIEF.md`
+share a number by accident of parallel work.
+
+Read `01`, `15`, `16` and `17` for the decision. Read `02` and one of the worked
 packs to judge whether the research standard is real.
 
 ## Conventions used throughout

@@ -159,6 +159,57 @@ export const SHELL_COPY = {
   'flat.pause.leave': 'Leave the flat',
   'flat.pause.note': 'The flat keeps running while you are away. So does the rent.',
 
+  // The welcome journey: the founder's eleven steps, first run only
+  'welcome.title': 'First run',
+  'welcome.progress': 'Welcome journey progress',
+  'welcome.skip': 'Skip the tour',
+  'welcome.skip.toast': 'Tour skipped. It all lives in the pause menu.',
+  'welcome.done.toast': 'Tour done. Flat 3B is yours now.',
+  'welcome.replay': 'Replay the welcome tour',
+  'welcome.replay.toast': 'Tour reset. It starts the next time you play.',
+  'welcome.got': 'Got it',
+
+  'welcome.hello.title': 'Welcome to Flat 3B',
+  'welcome.hello.line': 'Four raccoons, one kitchen, rent on Friday.',
+  'welcome.hello.action': 'Show me around',
+
+  'welcome.account.title': 'Save your progress?',
+  'welcome.account.line': 'Play as a guest now. Claim the flat whenever you like.',
+  'welcome.account.action': 'Play as guest',
+  'welcome.account.later': 'Ask me later',
+  'welcome.account.toast': 'Noted. We will ask again before rent day.',
+
+  'welcome.character.title': 'Pick your raccoon',
+  'welcome.character.line': 'Name, look and personality. Change any of it later.',
+  'welcome.character.action': 'Choose your character',
+
+  'welcome.world.title': 'Your starting world',
+  'welcome.world.line': 'Flat 3B. Top floor, thin walls, loud neighbours.',
+  'welcome.world.action': 'Move in',
+
+  'welcome.household.title': 'Meet the household',
+  'welcome.household.line': 'Your roomates. Learn their habits before they learn yours.',
+  'welcome.household.action': 'Enter the flat',
+
+  'welcome.move.title': 'Learn to move',
+  'welcome.move.line': 'Drag the stick, bottom left. Walk into another room.',
+
+  'welcome.interact.title': 'Learn to interact',
+  'welcome.interact.line': 'Stand close to something, then tap the action button.',
+
+  'welcome.needs.title': 'Watch your needs',
+  'welcome.needs.line': 'Top right. Let them empty and your raccoon gives up.',
+
+  'welcome.quest.title': 'Your first job',
+  'welcome.quest.line': 'This card tracks it. Finish it before the day turns.',
+
+  'welcome.interface.title': 'The way out',
+  'welcome.interface.line': 'Pause here for settings, or to step back home.',
+
+  'welcome.freeplay.title': 'You are on your own',
+  'welcome.freeplay.line': 'Rent lands Friday. Try not to be the problem.',
+  'welcome.freeplay.action': 'Play',
+
   // Failure
   'error.roomNotFound.title': 'No flat at that code',
   'error.roomNotFound.line':

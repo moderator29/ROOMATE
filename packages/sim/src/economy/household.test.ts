@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { CHORES, ECONOMY } from '@roomate/content';
+import { CHORES, ECONOMY, INTERACTIONS } from '@roomate/content';
 import { createClock } from '../clock/clock.js';
-import type { InteractionEffects } from '../interact/interact.js';
+import type { HouseholdState, InteractionEffects } from '../interact/interact.js';
 import {
   applyInteractionToHousehold,
   chargeRentThrough,
@@ -42,9 +42,9 @@ describe('rent', () => {
   });
 
   it('charges exactly once, however many times the day is stepped', () => {
-    const start = createHousehold();
+    const start = { ...createHousehold(), balance: ECONOMY.rentAmount * 2 };
     const first = chargeRentThrough(start, ECONOMY.rentEveryDays);
-    expect(first.household.balance).toBe(ECONOMY.startBalance - ECONOMY.rentAmount);
+    expect(first.household.balance).toBe(ECONOMY.rentAmount);
     expect(first.events).toHaveLength(1);
 
     const again = chargeRentThrough(first.household, ECONOMY.rentEveryDays);
@@ -68,7 +68,7 @@ describe('rent', () => {
   });
 
   it('takes the rent when a step rolls the clock onto rent day', () => {
-    const before = createHousehold();
+    const before = { ...createHousehold(), balance: ECONOMY.rentAmount + 500 };
     const step = stepHousehold(
       before,
       1,
@@ -76,7 +76,7 @@ describe('rent', () => {
       createClock(ECONOMY.rentEveryDays, 0),
       ECONOMY.rentEveryDays - 1,
     );
-    expect(step.household.balance).toBe(ECONOMY.startBalance - ECONOMY.rentAmount);
+    expect(step.household.balance).toBe(500);
     expect(step.events.some((e) => e.kind === 'rent-paid')).toBe(true);
   });
 
@@ -153,5 +153,67 @@ describe('chores', () => {
     });
     expect(after.balance).toBe(ECONOMY.startBalance - 6);
     expect(after.choresDone).toBe(0);
+  });
+});
+
+/**
+ * The week has to be winnable, and only by working. These two tests are the
+ * guard on that: if a tuning change makes rent unpayable, or makes chores
+ * enough on their own, one of them goes red.
+ */
+describe('a playable week', () => {
+  function effectsFor(id: string): InteractionEffects {
+    const def = INTERACTIONS.find((i) => i.id === id);
+    if (!def) throw new Error(`no interaction ${id}`);
+    return {
+      interactionId: def.id,
+      actorId: 'p1',
+      objectId: 'test',
+      verb: def.verb,
+      durationMinutes: def.durationMinutes,
+      needDeltas: def.needDeltas,
+      moneyDelta: def.moneyDelta,
+      cleanlinessDelta: def.cleanlinessDelta,
+      anim: def.anim,
+      isChore: def.chore === true,
+    };
+  }
+
+  /** A day of the given interactions, then whatever rent that day asks for. */
+  function liveWeek(dailyIds: readonly string[]): HouseholdState {
+    let household = createHousehold();
+    for (let day = 1; day <= ECONOMY.rentEveryDays; day += 1) {
+      for (const id of dailyIds) {
+        household = applyInteractionToHousehold(household, effectsFor(id));
+      }
+      household = chargeRentThrough(household, day).household;
+    }
+    return household;
+  }
+
+  it('closes when the player works a gig a day and eats', () => {
+    const worked = liveWeek(['laptop-freelance', 'sink-wash-up', 'cook-meal', 'make-coffee']);
+    expect(worked.rentPaidThroughDay).toBe(ECONOMY.rentEveryDays);
+    expect(worked.balance).toBeGreaterThan(0);
+  });
+
+  it('does not close on chores alone, however many are done', () => {
+    const everyChore = [
+      'sink-wash-up',
+      'bins-out',
+      'tidy-surfaces',
+      'laundry-wash',
+      'laundry-dry',
+      'laundry-fold',
+    ];
+    const grind = liveWeek(everyChore);
+    expect(grind.rentPaidThroughDay).toBe(0);
+    expect(grind.balance).toBeLessThan(ECONOMY.rentAmount);
+  });
+
+  it('pays enough from one gig that a week of them clears the rent', () => {
+    const gig = INTERACTIONS.find((i) => i.id === 'laptop-freelance');
+    expect(gig?.moneyDelta).toBeGreaterThan(0);
+    expect((gig?.moneyDelta ?? 0) * ECONOMY.rentEveryDays).toBeGreaterThan(ECONOMY.rentAmount);
   });
 });

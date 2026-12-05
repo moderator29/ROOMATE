@@ -156,3 +156,27 @@ describe('what is in reach', () => {
     expect(y).toBeGreaterThan(FRIDGE.height);
   });
 });
+
+describe('residency', () => {
+  it('lets a resident at their own bed and fridge', () => {
+    expect(resolveInteraction(world(), 'p1', 'fridge', 'raid', 'resident').ok).toBe(true);
+  });
+
+  it('refuses a guest the things that are not theirs', () => {
+    const result = resolveInteraction(world(), 'p1', 'fridge', 'raid', 'guest');
+    expect(result).toEqual({ ok: false, reason: REFUSAL.guest });
+  });
+
+  it('still lets a guest sit down and watch the telly', () => {
+    const sofa = object('sofa');
+    const spot = interactSpot(sofa);
+    const guest = world({ x: spot.x, z: spot.z });
+    expect(resolveInteraction(guest, 'p1', sofa.id, 'sit', 'guest').ok).toBe(true);
+  });
+
+  it('treats an actor as a resident when nothing says otherwise', () => {
+    expect(resolveInteraction(world(), 'p1', 'fridge', 'raid')).toEqual(
+      resolveInteraction(world(), 'p1', 'fridge', 'raid', 'resident'),
+    );
+  });
+});

@@ -38,7 +38,7 @@
 }
 
 .pause:hover {
-  background: var(--c-night-edge);
+  background: var(--c-night-line);
 }
 
 .pause:active {

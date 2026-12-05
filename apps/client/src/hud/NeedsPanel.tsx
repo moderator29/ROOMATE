@@ -1,17 +1,25 @@
 /**
- * The Needs card, top right, exactly as the HUD board draws it: three
- * labelled bars — Health, Hunger, Sanity — over a dark card.
+ * The Needs card, top right, as the HUD board draws it: three labelled bars
+ * over a dark card — Health, Hunger, Sanity.
  *
  * The simulation runs five needs; these three are derived from them in
  * `packages/sim`, so the founder's panel and the deeper model stay in step.
+ * Each bar counts towards its new value instead of snapping, and the shared
+ * `NeedBar` pulses on its own once the need is in trouble.
  */
 
-import { HUD_METERS, NEEDS } from '@roomate/content';
-import { useCountUp } from '../ui/useCountUp.ts';
+import { Heart, Smile, Soup } from 'lucide-react';
+import { HUD_METERS, type HudMeterKey } from '@roomate/content';
+import { NeedBar, useCountUp } from '../ui/index.ts';
 import { cx } from '../ui/cx.ts';
-import { NeedBar } from './NeedBar.tsx';
 import { useGameStore } from '../game/store.ts';
 import styles from './hud.module.css';
+
+const ICON = {
+  health: Heart,
+  hunger: Soup,
+  sanity: Smile,
+} as const satisfies Record<HudMeterKey, unknown>;
 
 export function NeedsPanel(): React.JSX.Element {
   const meters = useGameStore((s) => s.meters);
@@ -24,7 +32,6 @@ export function NeedsPanel(): React.JSX.Element {
           key={meter.key}
           meterKey={meter.key}
           label={meter.label}
-          tone={meter.tone}
           value={meters[meter.key]}
           delayMs={index * 60}
         />
@@ -34,30 +41,34 @@ export function NeedsPanel(): React.JSX.Element {
 }
 
 interface CountedNeedBarProps {
-  readonly meterKey: (typeof HUD_METERS)[number]['key'];
+  readonly meterKey: HudMeterKey;
   readonly label: string;
-  readonly tone: (typeof HUD_METERS)[number]['tone'];
+  /** 0 to 100. */
   readonly value: number;
   readonly delayMs: number;
 }
 
-/** Bars count towards their new value rather than snapping to it. */
 function CountedNeedBar({
   meterKey,
   label,
-  tone,
   value,
   delayMs,
 }: CountedNeedBarProps): React.JSX.Element {
   const shown = useCountUp(Math.round(value), 420);
+  const Icon = ICON[meterKey];
+
   return (
-    <NeedBar
-      meter={meterKey}
-      label={label}
-      tone={tone}
-      value={shown}
-      critical={value < NEEDS.criticalBelow}
-      delayMs={delayMs}
-    />
+    <div
+      className={styles.needRow}
+      style={{ animationDelay: `${delayMs}ms` }}
+      data-testid={`need-${meterKey}`}
+    >
+      <NeedBar
+        label={label}
+        value={shown / 100}
+        tone={meterKey}
+        icon={<Icon size={16} aria-hidden />}
+      />
+    </div>
   );
 }

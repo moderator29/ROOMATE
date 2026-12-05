@@ -48,11 +48,18 @@ button {
   min-width: var(--touch-min);
 }
 
+/*
+ * Two rings, so one of them always contrasts. The inner ink ring reads on
+ * gold and cream surfaces (10.25:1 on the gold button, where a gold ring was
+ * invisible at 1.00:1); the outer gold ring reads on every night surface
+ * (9.77:1 on night deep, 7.56:1 on night lift).
+ */
 button:focus-visible,
 input:focus-visible,
 [tabindex]:focus-visible {
-  outline: 3px solid var(--c-gold);
-  outline-offset: 3px;
+  outline: 2px solid var(--c-ink);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 5px var(--c-gold);
 }
 
 input {

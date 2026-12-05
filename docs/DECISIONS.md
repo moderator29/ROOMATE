@@ -77,3 +77,24 @@ the scene.
 - 2026-12-05 — The founder's HUD board shows three meters (Health, Hunger, Sanity) while the simulation runs five. Health is the average of energy and hygiene; hunger and sanity pass through; social has no bar and shows up as speech and in the roommate panel. The derivation is data in `packages/content/src/needs.ts` (`HUD_METERS`) and a pure function in `packages/sim/src/needs/needs.ts` (`hudMeters`), so the three on screen can never drift from the five underneath.
 - 2026-12-05 — Freelance work on the laptop is the flat's only income, at 260 Coins for two sim hours. Rent is 1,200 Coins a week against a 250-Coin starting jar, and every chore in the flat done every day still earns only 1,050 a week, so the week cannot be won by chores alone and cannot be lost by a player who works. `packages/sim/src/economy/household.test.ts` pins both ends of that balance so a later tuning change cannot quietly make the demo unwinnable.
 - 2026-12-05 — The in-flat HUD is built from the shared kit in `apps/client/src/ui` (Agent A1's). `apps/client/src/hud` holds only the layout and the store-connected wrappers; the duplicate stand-ins written before that kit landed were deleted rather than kept.
+
+## 2026-12-05 — The sky and the cutaway are shader work on the shared materials
+
+Agent A2. Two things that would normally cost draw calls are done inside the
+materials the flat already shares.
+
+The sky behind the building is one clip-space quad with a three-stop vertical
+gradient and a gentle vignette, driven by the same `TIME_OF_DAY` keys as the
+sun. One mesh, no texture, no post-processing pass.
+
+Furniture between the camera and the player is dithered away rather than
+faded. Fading a prop would mean giving it its own material, and therefore its
+own draw call, since the flat shares one material per colour; an ordered
+dither inside the shared Lambert shader costs nothing, clears walls as
+readily as wardrobes, and reads as a deliberate cutaway. The tuning is
+`CUTAWAY` in `packages/content`; the uniforms are written once a frame by
+`scene/lighting/Cutaway.tsx`.
+
+Consequences: a dissolved prop still casts its shadow, because the shadow
+pass uses three's own depth material; and any future material for the flat
+must be created through `materialFor`, or it will not take part in either.

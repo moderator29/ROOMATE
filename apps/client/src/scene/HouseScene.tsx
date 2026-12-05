@@ -10,7 +10,15 @@
 import { Suspense, useMemo } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { PCFShadowMap } from 'three';
-import { CAMERA, DEFAULT_HOUR, FLAT_3B, type ObjectDef, type RoomId } from '@roomate/content';
+import {
+  CAMERA,
+  CAMERA_ZOOM,
+  DEFAULT_HOUR,
+  FLAT_3B,
+  type CameraZoom,
+  type ObjectDef,
+  type RoomId,
+} from '@roomate/content';
 import { Apartment } from './Apartment.tsx';
 import { CameraRig, cameraOffset } from './CameraRig.tsx';
 import { Cutaway } from './lighting/Cutaway.tsx';
@@ -49,6 +57,17 @@ function devNumber(name: string): number | null {
 }
 
 /**
+ * Dev only: `?zoom=wide` holds the camera at the dollhouse end of the zoom,
+ * so both framings can be shot without the rig's toggle. The real toggle and
+ * its easing live in the camera rig; this only reads the same tuning.
+ */
+function devZoom(): CameraZoom | null {
+  if (!import.meta.env.DEV || typeof window === 'undefined') return null;
+  const raw = new URLSearchParams(window.location.search).get('zoom');
+  return raw === 'wide' || raw === 'close' ? raw : null;
+}
+
+/**
  * Where the camera looks before a raccoon exists to follow: the middle of the
  * living room, as reference 04 frames it.
  */
@@ -71,7 +90,9 @@ export function HouseScene({
   rooms,
 }: HouseSceneProps): React.JSX.Element {
   const hour = hours ?? devNumber('hours') ?? DEFAULT_HOUR;
-  const range = distance ?? devNumber('distance') ?? undefined;
+  const zoom = devZoom();
+  const range =
+    distance ?? devNumber('distance') ?? (zoom ? CAMERA_ZOOM[zoom].distanceMid : undefined);
 
   // The rig settles the real distance once it knows the viewport; this is
   // only where the camera starts, so the first frame is not from the origin.

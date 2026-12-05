@@ -29,7 +29,8 @@ const HOLD_MS = 4000;
 export function AdaptiveQuality(): null {
   const gl = useThree((state) => state.gl);
   const setDpr = useThree((state) => state.setDpr);
-  const set = useThree((state) => state.set);
+  const setFrameloop = useThree((state) => state.setFrameloop);
+  const invalidate = useThree((state) => state.invalidate);
 
   const step = useRef(0);
   const frames = useRef(0);
@@ -46,15 +47,18 @@ export function AdaptiveQuality(): null {
     const onVisibility = (): void => {
       const hidden = document.visibilityState === 'hidden';
       perfStats.paused = hidden;
-      // Rendering a tab nobody is looking at burns a phone battery for nothing.
-      set({ frameloop: hidden ? 'never' : 'always' });
+      // Rendering a tab nobody is looking at burns a phone battery for
+      // nothing. `setFrameloop` is the supported way in and out: writing the
+      // flag through `set` stops the loop and never restarts it.
+      setFrameloop(hidden ? 'never' : 'always');
+      if (!hidden) invalidate();
     };
     document.addEventListener('visibilitychange', onVisibility);
     return () => {
       document.removeEventListener('visibilitychange', onVisibility);
-      set({ frameloop: 'always' });
+      setFrameloop('always');
     };
-  }, [set]);
+  }, [setFrameloop, invalidate]);
 
   useFrame(() => {
     frames.current += 1;

@@ -139,12 +139,13 @@ export function Hud({ game, onSettings }: HudProps): React.JSX.Element {
       <div className={styles.radial}>
         <RadialMenu
           actions={actions}
-          /* A tall fan up the left of the centre button. Five pills this
-             wide need the room: a shallower arc overlaps them on a phone,
-             and anything opening rightwards leaves a 390 px screen. */
-          arcFrom={205}
-          arcTo={95}
-          radius={132}
+          /* The fan stays in the left half of the circle: the button sits by
+             the right edge, so a pill swung rightwards would leave a 390 px
+             screen. Five pills this wide also need the full half: a shallower
+             arc stacks them on top of each other. */
+          arcFrom={260}
+          arcTo={100}
+          radius={140}
           centreIcon={<House size={26} aria-hidden />}
           centreLabel="Actions"
           testId="radial-menu"

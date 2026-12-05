@@ -131,3 +131,21 @@ sheet would have shown it in a second.
 - **Tour analytics once PostHog lands (small).** Which step people skip at, and how long the move
   step takes, is the cheapest signal we will ever get about whether the first minute works. The step
   ids are already stable, so it is one event per completion.
+
+## From the A2 sky, cutaway and zoom pass (2026-12-05)
+
+- **A skyline behind the balcony (medium).** The gradient is now air rather than a flat band, but
+  there is nothing in it. Four or five flat-colour roof silhouettes at two depths, parallaxed a few
+  pixels against the camera yaw, would set the flat in a city for about six draw calls. It is the
+  cheapest remaining step towards the in-game board.
+- **Per-room warmth (small).** The painted light pools now follow the hour globally. Giving each
+  room its own warmth multiplier in the data — the kitchen cool, the living room warm, the bathroom
+  clinical — would make the flat read as rooms rather than one lit box, with no new geometry.
+- **An outline on the dissolved prop (small).** The dither cutaway is clear but silent. Painting a
+  thin rim of the shadow colour around whatever is dissolving would tell the player what they are
+  seeing through, which matters when it is a wall rather than a wardrobe.
+- **Shadow the cutaway too (small, fiddly).** A dissolved wardrobe still casts its full shadow,
+  because the shadow pass uses three's depth material. A custom depth material carrying the same
+  dither would fix it; worth doing only if anyone notices.
+- **A props sheet dev route (small).** `?props` laying every builder out on a grid with its name
+  under it would make a visual regression obvious in one screenshot instead of eleven.

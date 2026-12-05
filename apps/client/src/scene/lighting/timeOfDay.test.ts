@@ -34,4 +34,26 @@ describe('skyAt', () => {
     expect(skyAt(26, CENTRE).sunIntensity).toBeCloseTo(skyAt(2, CENTRE).sunIntensity, 6);
     expect(skyAt(-1, CENTRE).sunIntensity).toBeCloseTo(skyAt(23, CENTRE).sunIntensity, 6);
   });
+
+  it('gives the backdrop three distinct stops, none of them black or white', () => {
+    for (let hour = 0; hour < 24; hour += 0.5) {
+      const sky = skyAt(hour, CENTRE);
+      const stops = [sky.backdropLow, sky.backdrop, sky.backdropHigh];
+      for (const stop of stops) {
+        const { r, g, b } = stop;
+        expect(Math.max(r, g, b), `hour ${hour}`).toBeLessThan(1);
+        expect(Math.max(r, g, b), `hour ${hour}`).toBeGreaterThan(0.002);
+      }
+      // A flat band is what the gradient exists to replace.
+      expect(sky.backdropHigh.getHex(), `hour ${hour}`).not.toBe(sky.backdropLow.getHex());
+    }
+  });
+
+  it('keeps the sky above the horizon darker than the horizon itself', () => {
+    for (const hour of [7, 12, 18, 21]) {
+      const sky = skyAt(hour, CENTRE);
+      const lift = (c: { r: number; g: number; b: number }): number => c.r + c.g + c.b;
+      expect(lift(sky.backdropHigh), `hour ${hour}`).toBeLessThan(lift(sky.backdrop));
+    }
+  });
 });

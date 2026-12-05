@@ -16,7 +16,7 @@ test('a brand new player walks the whole journey', async ({ page }) => {
   await expect(page.getByTestId('create-screen')).toBeVisible();
   // Walk the four creation steps.
   for (let i = 0; i < 3; i += 1) await page.getByTestId("next-step").click();
-  await page.getByTestId("name-field").locator("input").fill('Scrapper');
+  await page.getByTestId("name-field").fill('Scrapper');
   await page.getByTestId("start-button").click();
 
   await expect(screen).toHaveAttribute('data-step', 'world');

@@ -10,6 +10,8 @@ export interface PanelProps {
   readonly action?: ReactNode;
   /** Drop the inner padding, for lists that draw their own. */
   readonly flush?: boolean;
+  /** Grow into the spare height of a flex column, and let the body grow too. */
+  readonly fill?: boolean;
   readonly raised?: boolean;
   readonly className?: string;
   readonly testId?: string;
@@ -21,13 +23,20 @@ export function Panel({
   title,
   action,
   flush = false,
+  fill = false,
   raised = true,
   className,
   testId,
 }: PanelProps): React.JSX.Element {
   return (
     <section
-      className={cx(styles.panel, raised && styles.raised, flush && styles.flush, className)}
+      className={cx(
+        styles.panel,
+        raised && styles.raised,
+        flush && styles.flush,
+        fill && styles.fill,
+        className,
+      )}
       data-testid={testId}
     >
       {title === undefined ? null : (
@@ -36,7 +45,7 @@ export function Panel({
           {action}
         </header>
       )}
-      <div className={styles.body}>{children}</div>
+      <div className={cx(styles.body, fill && styles.bodyFill)}>{children}</div>
     </section>
   );
 }

@@ -16,6 +16,7 @@ export { CoinChip, type CoinChipProps } from './CoinChip.tsx';
 export { EmptyState, type EmptyStateProps } from './EmptyState.tsx';
 export { ErrorBoundary, type ErrorBoundaryProps } from './ErrorBoundary.tsx';
 export { Field, type FieldProps } from './Field.tsx';
+export { IconButton, type IconButtonProps, type IconButtonTone } from './IconButton.tsx';
 export { MenuRow, type MenuRowProps, type MenuRowTone } from './MenuRow.tsx';
 export { Meter, type MeterProps, type MeterTone } from './Meter.tsx';
 export { Modal, type ModalProps } from './Modal.tsx';

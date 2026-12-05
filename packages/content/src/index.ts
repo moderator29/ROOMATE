@@ -16,3 +16,4 @@ export * from './money.js';
 export * from './tuning.js';
 export * from './roommates.js';
 export * from './tabs.js';
+export * from './stage.js';

@@ -4,6 +4,12 @@
   min-width: 0;
 }
 
+/* Grows into the spare room of a flex column; `height` becomes the floor. */
+.grow {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
 .stage canvas {
   display: block;
 }

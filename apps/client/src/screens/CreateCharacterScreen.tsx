@@ -1,23 +1,31 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import type { ReactNode } from 'react';
-import { Crown } from 'lucide-react';
+import { Crown, PersonStanding, RotateCcw, Shuffle, Undo2 } from 'lucide-react';
 import {
   BUILD_RANGE,
   DEMO_CHARACTERS,
   PERSONALITIES,
   getCharacter,
   t,
-  type CharacterBuild,
   type CharacterId,
-  type PersonalityId,
 } from '@roomate/content';
-import { Button, Field, Panel, Screen, Slider, cx, tap, vars } from '../ui/index.ts';
+import { createRng, seedFromString, type RngState } from '@roomate/sim';
+import { Button, Field, IconButton, Panel, Screen, Slider, cx, tap, vars } from '../ui/index.ts';
 import { RaccoonPreview } from './RaccoonPreview.tsx';
 import { displayNameError, DISPLAY_NAME_MAX, useProfile } from '../state/profile.ts';
 import { useRouter } from '../state/router.ts';
 import { useWelcomeStep } from '../state/welcome.ts';
 import { useToasts } from '../state/toasts.ts';
 import { SubHeader } from './SubHeader.tsx';
+import {
+  applyChange,
+  canUndo,
+  createHistory,
+  defaultBuildFor,
+  randomiseDraft,
+  undo,
+  type Draft,
+} from './createDraft.ts';
 import styles from './CreateCharacterScreen.module.css';
 
 /** The batch 3 flow. Gate 1 fills all four; the wardrobe grows inside step 3. */
@@ -28,6 +36,9 @@ const STEPS = [
   t('create.step.name'),
 ] as const;
 
+/** How tall a pedestal raccoon may be before the step runs out of room. */
+const STAGE_FLOOR = { picked: 200, other: 112 } as const;
+
 /** A build value as a 0-to-1 slider position, and back again. */
 function fraction(value: number, min: number, max: number): number {
   return (value - min) / (max - min);
@@ -35,7 +46,30 @@ function fraction(value: number, min: number, max: number): number {
 
 function fromFraction(value: number, min: number, max: number, step: number): number {
   const raw = min + value * (max - min);
-  return Math.round(raw / step) * step;
+  return Math.round(Math.round(raw / step) * step * 100) / 100;
+}
+
+/** The build echo: the raccoon's size against a stock one, in per cent. */
+function buildReadout(value: number): string {
+  return `${String(Math.round(value * 100))}%`;
+}
+
+/**
+ * Names break at spaces, never inside a word: "The Bill-Payer" wraps to two
+ * lines, it does not hyphenate into "THE BILL-" and "PAYER".
+ */
+function NameInWords({ name }: { readonly name: string }): React.JSX.Element {
+  const words = name.split(' ');
+  return (
+    <>
+      {words.map((word, i) => (
+        <span key={`${word}-${String(i)}`}>
+          {i > 0 ? ' ' : null}
+          <span className={styles.word}>{word}</span>
+        </span>
+      ))}
+    </>
+  );
 }
 
 export interface CreateCharacterScreenProps {
@@ -59,11 +93,27 @@ export function CreateCharacterScreen({
   const pushToast = useToasts((s) => s.push);
 
   const [step, setStep] = useState(0);
-  const [characterId, setCharacterId] = useState<CharacterId>(profile.characterId);
-  const [build, setBuild] = useState<CharacterBuild>(profile.build);
-  const [personality, setPersonality] = useState<PersonalityId>(profile.personality);
-  const [name, setName] = useState(profile.name);
+  const [history, setHistory] = useState(() =>
+    createHistory({
+      characterId: profile.characterId,
+      personality: profile.personality,
+      build: profile.build,
+      name: profile.name,
+    }),
+  );
   const [touched, setTouched] = useState(profile.name !== '');
+
+  // Seeded, like every roll in the game. The seed is drawn once per visit so
+  // two players do not get handed the same raccoon, and each tap advances it.
+  const rng = useRef<RngState>(
+    createRng(seedFromString(`${profile.characterId}:${String(Date.now())}`)),
+  );
+
+  const draft = history.current;
+  const { characterId, personality, build, name } = draft;
+  const change = (next: Partial<Draft>, kind: Parameters<typeof applyChange>[1]): void => {
+    setHistory((current) => applyChange(current, kind, { ...current.current, ...next }));
+  };
 
   // The chosen raccoon stands in the middle, as on the founder's board.
   const others = DEMO_CHARACTERS.filter((c) => c.id !== characterId);
@@ -74,6 +124,7 @@ export function CreateCharacterScreen({
 
   const nameError = touched ? displayNameError(name) : null;
   const canFinish = displayNameError(name) === null;
+  const stockBuild = defaultBuildFor(characterId);
 
   const finish = (): void => {
     setIdentity({ name: name.trim(), characterId, personality, build });
@@ -88,16 +139,78 @@ export function CreateCharacterScreen({
     go('play');
   };
 
+  const roll = (): void => {
+    const rolled = randomiseDraft(draft, rng.current);
+    rng.current = rolled.rng;
+    setHistory((current) => applyChange(current, 'randomise', rolled.draft));
+    pushToast(t('create.randomise.toast'), 'info');
+    tap([10, 24, 10]);
+  };
+
   return (
     <Screen
       testId="create-screen"
+      fill={step === 0 || step === 2}
       header={
         <SubHeader
           title={t('create.title')}
           onBack={() => {
             back('home');
           }}
+          right={
+            <>
+              <IconButton
+                icon={<Undo2 size={21} strokeWidth={2.6} />}
+                label={t('create.action.undo')}
+                disabled={!canUndo(history)}
+                onClick={() => {
+                  tap();
+                  setHistory((current) => undo(current));
+                }}
+                testId="create-undo"
+              />
+              <IconButton
+                icon={<Shuffle size={21} strokeWidth={2.6} />}
+                label={t('create.action.randomise')}
+                tone="gold"
+                onClick={roll}
+                testId="create-randomise"
+              />
+            </>
+          }
         />
+      }
+      footer={
+        <div className={styles.actions}>
+          {step > 0 ? (
+            <Button
+              variant="secondary"
+              onClick={() => {
+                tap();
+                setStep(step - 1);
+              }}
+            >
+              {t('action.back')}
+            </Button>
+          ) : null}
+          {step < STEPS.length - 1 ? (
+            <Button
+              size="l"
+              block
+              onClick={() => {
+                tap();
+                setStep(step + 1);
+              }}
+              testId="next-step"
+            >
+              {step === 0 ? t('create.action.select') : t('action.next')}
+            </Button>
+          ) : (
+            <Button size="l" block onClick={finish} disabled={!canFinish} testId="start-button">
+              {t('action.start')}
+            </Button>
+          )}
+        </div>
       }
     >
       <ol className={styles.steps} aria-label="Steps">
@@ -139,7 +252,8 @@ export function CreateCharacterScreen({
                         characterId={character.id}
                         animated
                         interactive={selected}
-                        height={selected ? 226 : 150}
+                        grow
+                        height={selected ? STAGE_FLOOR.picked : STAGE_FLOOR.other}
                         build={selected ? build : getCharacter(character.id).build}
                         testId={`preview-${character.id}`}
                       />
@@ -151,13 +265,17 @@ export function CreateCharacterScreen({
                     className={styles.pick}
                     onClick={() => {
                       tap();
-                      setCharacterId(character.id);
-                      setBuild(getCharacter(character.id).build);
+                      change(
+                        { characterId: character.id, build: getCharacter(character.id).build },
+                        'character',
+                      );
                     }}
                     aria-pressed={selected}
                     data-testid={`pedestal-${character.id}`}
                   >
-                    <span className={styles.slotName}>{character.name}</span>
+                    <span className={styles.slotName}>
+                      <NameInWords name={character.name} />
+                    </span>
                     <span className={styles.slotLine}>{character.tagline}</span>
                   </button>
                 </div>
@@ -180,7 +298,7 @@ export function CreateCharacterScreen({
                 style={vars({ '--i': String(i) })}
                 onClick={() => {
                   tap();
-                  setPersonality(option.id);
+                  change({ personality: option.id }, 'personality');
                 }}
                 aria-pressed={option.id === personality}
                 data-testid={`personality-${option.id}`}
@@ -194,48 +312,104 @@ export function CreateCharacterScreen({
       ) : null}
 
       {step === 2 ? (
-        <Panel title={t('create.build.heading')}>
-          <div className={styles.buildRow}>
-            <div className={styles.buildPreview}>
+        <Panel title={t('create.build.heading')} fill>
+          <div className={styles.builder}>
+            <nav className={styles.rail} aria-label={t('create.build.heading')}>
+              <button
+                type="button"
+                className={cx(styles.railItem, styles.railOn)}
+                aria-pressed
+                data-testid="rail-build"
+              >
+                <PersonStanding size={24} strokeWidth={2.4} />
+                <span className={styles.railLabel}>{t('create.build.category')}</span>
+              </button>
+            </nav>
+
+            <div className={styles.buildStage}>
               <RaccoonPreview
                 characterId={characterId}
                 animated
                 interactive
-                height={210}
+                grow
+                height={180}
                 build={build}
                 testId="build-preview"
               />
             </div>
+
             <div className={styles.buildSliders}>
               <Slider
                 label={t('create.build.height')}
                 value={fraction(build.height, BUILD_RANGE.height.min, BUILD_RANGE.height.max)}
+                minLabel={t('create.build.height.min')}
+                maxLabel={t('create.build.height.max')}
+                readout={buildReadout(build.height)}
+                step={1}
+                action={
+                  <IconButton
+                    icon={<RotateCcw size={18} strokeWidth={2.6} />}
+                    label={t('create.build.reset.height')}
+                    disabled={build.height === stockBuild.height}
+                    onClick={() => {
+                      tap();
+                      change({ build: { ...build, height: stockBuild.height } }, 'reset');
+                    }}
+                    testId="reset-height"
+                  />
+                }
                 onChange={(value) => {
-                  setBuild({
-                    ...build,
-                    height: fromFraction(
-                      value,
-                      BUILD_RANGE.height.min,
-                      BUILD_RANGE.height.max,
-                      BUILD_RANGE.height.step,
-                    ),
-                  });
+                  change(
+                    {
+                      build: {
+                        ...build,
+                        height: fromFraction(
+                          value,
+                          BUILD_RANGE.height.min,
+                          BUILD_RANGE.height.max,
+                          BUILD_RANGE.height.step,
+                        ),
+                      },
+                    },
+                    'build',
+                  );
                 }}
                 testId="build-height"
               />
               <Slider
                 label={t('create.build.girth')}
                 value={fraction(build.girth, BUILD_RANGE.girth.min, BUILD_RANGE.girth.max)}
+                minLabel={t('create.build.girth.min')}
+                maxLabel={t('create.build.girth.max')}
+                readout={buildReadout(build.girth)}
+                step={1}
+                action={
+                  <IconButton
+                    icon={<RotateCcw size={18} strokeWidth={2.6} />}
+                    label={t('create.build.reset.girth')}
+                    disabled={build.girth === stockBuild.girth}
+                    onClick={() => {
+                      tap();
+                      change({ build: { ...build, girth: stockBuild.girth } }, 'reset');
+                    }}
+                    testId="reset-girth"
+                  />
+                }
                 onChange={(value) => {
-                  setBuild({
-                    ...build,
-                    girth: fromFraction(
-                      value,
-                      BUILD_RANGE.girth.min,
-                      BUILD_RANGE.girth.max,
-                      BUILD_RANGE.girth.step,
-                    ),
-                  });
+                  change(
+                    {
+                      build: {
+                        ...build,
+                        girth: fromFraction(
+                          value,
+                          BUILD_RANGE.girth.min,
+                          BUILD_RANGE.girth.max,
+                          BUILD_RANGE.girth.step,
+                        ),
+                      },
+                    },
+                    'build',
+                  );
                 }}
                 testId="build-girth"
               />
@@ -252,7 +426,7 @@ export function CreateCharacterScreen({
             value={name}
             onChange={(value) => {
               setTouched(true);
-              setName(value);
+              change({ name: value }, 'name');
             }}
             placeholder={t('create.name.placeholder')}
             error={nameError}
@@ -263,36 +437,6 @@ export function CreateCharacterScreen({
           />
         </Panel>
       ) : null}
-
-      <div className={styles.nav}>
-        {step > 0 ? (
-          <Button
-            variant="secondary"
-            onClick={() => {
-              setStep(step - 1);
-            }}
-          >
-            {t('action.back')}
-          </Button>
-        ) : null}
-        {step < STEPS.length - 1 ? (
-          <Button
-            size={step === 0 ? 'l' : 'm'}
-            block={step === 0}
-            onClick={() => {
-              tap();
-              setStep(step + 1);
-            }}
-            testId="next-step"
-          >
-            {step === 0 ? t('create.action.select') : t('action.next')}
-          </Button>
-        ) : (
-          <Button onClick={finish} disabled={!canFinish} testId="start-button">
-            {t('action.start')}
-          </Button>
-        )}
-      </div>
     </Screen>
   );
 }

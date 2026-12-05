@@ -8,20 +8,35 @@ export interface SliderProps {
   readonly value: number;
   readonly onChange: (value: number) => void;
   readonly icon?: ReactNode;
+  /** What the two ends mean, in a word each: "Shorter" and "Taller". */
+  readonly minLabel?: string;
+  readonly maxLabel?: string;
+  /** Overrides the percentage echo, for a setting that is not a percentage. */
+  readonly readout?: string;
+  /** Sits beside the readout: a reset control, usually. */
+  readonly action?: ReactNode;
+  /** How many of the 100 positions one nudge moves. 5 by default. */
+  readonly step?: number;
   readonly disabled?: boolean;
   readonly testId?: string;
 }
 
-/** A 0-to-1 setting: how loud the sound is, how loud the music is. */
+/** A 0-to-1 setting: how loud the sound is, how tall the raccoon is. */
 export function Slider({
   label,
   value,
   onChange,
   icon,
+  minLabel,
+  maxLabel,
+  readout,
+  action,
+  step = 5,
   disabled = false,
   testId,
 }: SliderProps): React.JSX.Element {
   const percent = Math.round(Math.min(1, Math.max(0, value)) * 100);
+  const poles = minLabel !== undefined && maxLabel !== undefined;
 
   return (
     <div className={styles.slider}>
@@ -30,23 +45,32 @@ export function Slider({
           {icon}
           {label}
         </span>
-        <span className={styles.value}>{percent}%</span>
+        <span className={styles.echo}>
+          <span className={styles.value}>{readout ?? `${String(percent)}%`}</span>
+          {action}
+        </span>
       </div>
       <input
         className={styles.input}
         type="range"
         min={0}
         max={100}
-        step={5}
+        step={step}
         value={percent}
         disabled={disabled}
         aria-label={label}
-        style={vars({ '--fill': `${percent}%` })}
+        style={vars({ '--fill': `${String(percent)}%` })}
         onChange={(event) => {
           onChange(Number(event.target.value) / 100);
         }}
         data-testid={testId}
       />
+      {poles ? (
+        <div className={styles.poles} aria-hidden="true">
+          <span>{minLabel}</span>
+          <span>{maxLabel}</span>
+        </div>
+      ) : null}
     </div>
   );
 }

@@ -1,0 +1,254 @@
+/**
+ * One raccoon, on a stage, lit as a product shot.
+ *
+ * This used to live beside the screens as a model viewer: two lights, a grey
+ * contact shadow nobody could see, and a flat panel behind. The founder's
+ * gate is the character test, so the stage is now a studio — a graded sweep
+ * with a centre of light behind the head, a ground that carries a pool and a
+ * contact shadow and then falls away into the backdrop, a warm rim that cuts
+ * brown fur out of a dark background, and a raccoon who breathes, shifts his
+ * weight, turns slowly on the spot and settles in rather than popping.
+ *
+ * It costs three draw calls more than nothing at all: the model, the ground
+ * and the sweep. It renders the scene once — the drei contact shadow it
+ * replaces rendered the model a second time into a depth target every frame.
+ */
+
+import { useEffect, useMemo, useRef } from 'react';
+import { Canvas, useFrame, useThree } from '@react-three/fiber';
+import { useAnimations, useGLTF } from '@react-three/drei';
+import { BufferAttribute, BufferGeometry, MathUtils, Mesh, type Group } from 'three';
+import { clone as cloneSkeleton } from 'three/examples/jsm/utils/SkeletonUtils.js';
+import {
+  DEFAULT_BUILD,
+  STAGE_SHOW,
+  getCharacter,
+  type CharacterBuild,
+  type CharacterId,
+} from '@roomate/content';
+import { CHARACTER_HEIGHT_M, applyNormalisation, measureNormalisation } from '../normaliseCharacter.ts';
+import { StudioGround } from './StudioGround.tsx';
+import { StudioLights } from './StudioLights.tsx';
+import { StudioSweep } from './StudioSweep.tsx';
+import { tuneCharacterMaterials } from './characterMaterial.ts';
+import { applyPose, breathAt, resolvePose, settleAt, weightShiftAt } from './idlePose.ts';
+
+/** Frames to let the mixer pose the skeleton before it is measured. */
+const SEAT_AFTER_FRAMES = 3;
+const GIVE_UP_AFTER_FRAMES = 90;
+
+/** Shared between the pointer handlers and the render loop. */
+export interface StageTurn {
+  /** Radians the player has dragged the raccoon round. */
+  yaw: number;
+  /** True while a finger is down, which stops the turntable. */
+  dragging: boolean;
+}
+
+/** The clips every generated raccoon carries. */
+export type StageClip = 'idle' | 'walk' | 'run';
+
+/** What the character test prints under the raccoon. */
+export interface StageStats {
+  readonly triangles: number;
+  readonly clips: readonly string[];
+}
+
+/** How far into the settle the stage is: the ground fades up with the model. */
+type Settle = { current: number };
+
+interface ModelProps {
+  readonly characterId: CharacterId;
+  readonly url: string;
+  readonly animated: boolean;
+  readonly clip: StageClip;
+  readonly turn: { readonly current: StageTurn };
+  readonly build: CharacterBuild;
+  readonly settle: Settle;
+  readonly onStats?: ((stats: StageStats) => void) | undefined;
+}
+
+function Model({
+  characterId,
+  url,
+  animated,
+  clip,
+  turn,
+  build,
+  settle,
+  onStats,
+}: ModelProps): React.JSX.Element {
+  const wrapper = useRef<Group>(null);
+  const breath = useRef<Group>(null);
+  const seated = useRef(false);
+  const frames = useRef(0);
+  const landedAt = useRef(0);
+  const renderer = useThree((state) => state.gl);
+  const gltf = useGLTF(url);
+  // One copy per mount: three pedestals must not share a skeleton.
+  const scene = useMemo(() => cloneSkeleton(gltf.scene), [gltf.scene]);
+  const { actions } = useAnimations(gltf.animations, wrapper);
+  const pose = useMemo(() => resolvePose(scene, characterId), [scene, characterId]);
+
+  useEffect(() => {
+    tuneCharacterMaterials(scene, renderer);
+  }, [scene, renderer]);
+
+  useEffect(() => {
+    const action = actions[clip];
+    if (!action) return;
+    action.reset().fadeIn(0.2).play();
+    return () => {
+      action.fadeOut(0.2);
+    };
+  }, [actions, clip]);
+
+  useEffect(() => {
+    if (!onStats) return;
+    let triangles = 0;
+    scene.traverse((child) => {
+      if (!(child instanceof Mesh)) return;
+      // `Mesh.geometry` is loosely typed on a traversed node, so the geometry
+      // is narrowed the same way the node was.
+      const geometry: unknown = child.geometry;
+      if (!(geometry instanceof BufferGeometry)) return;
+      const index: unknown = geometry.getIndex();
+      if (index instanceof BufferAttribute) {
+        triangles += index.count / 3;
+        return;
+      }
+      const position: unknown = geometry.getAttribute('position');
+      if (position instanceof BufferAttribute) triangles += position.count / 3;
+    });
+    onStats({ triangles: Math.round(triangles), clips: gltf.animations.map((a) => a.name) });
+  }, [scene, gltf.animations, onStats]);
+
+  useFrame((state, delta) => {
+    const group = wrapper.current;
+    if (!group) return;
+
+    // The files do not honour the model contract, so the raccoon is measured
+    // and seated once the mixer has posed it, exactly as the world rig does.
+    if (!seated.current) {
+      frames.current += 1;
+      if (frames.current >= SEAT_AFTER_FRAMES) {
+        const n = measureNormalisation(group, CHARACTER_HEIGHT_M);
+        if ((n.posed && n.measuredHeight > 0.3) || frames.current > GIVE_UP_AFTER_FRAMES) {
+          applyNormalisation(group, n);
+          seated.current = true;
+          landedAt.current = state.clock.elapsedTime;
+        }
+      }
+      group.visible = seated.current;
+      if (!seated.current) return;
+    }
+
+    // The character's own stance, laid over the clip the mixer has just run.
+    applyPose(pose);
+
+    // The turntable: a slow rock between two three-quarter views, so the four
+    // angle buttons still mean what they say and his face is never away for
+    // long. A finger on the stage stops it dead.
+    const spin = Math.sin((state.clock.elapsedTime / STAGE_SHOW.turntableSeconds) * Math.PI * 2);
+    const target = turn.current.dragging
+      ? turn.current.yaw
+      : turn.current.yaw + spin * STAGE_SHOW.turntableRadians;
+    group.rotation.y = MathUtils.damp(group.rotation.y, target, 8, delta);
+    if (!animated) group.rotation.y = target;
+
+    const shown = breath.current;
+    if (!shown) return;
+
+    // The settle: he rises the last few centimetres into the stage rather
+    // than appearing in it.
+    const eased = animated
+      ? settleAt((state.clock.elapsedTime - landedAt.current) * 1000, STAGE_SHOW.entryMs)
+      : 1;
+    settle.current = eased;
+    const scale = STAGE_SHOW.entryScale + (1 - STAGE_SHOW.entryScale) * eased;
+    shown.scale.setScalar(scale);
+
+    // Breathing, and the weight moving from one foot to the other.
+    const clock = animated ? state.clock.elapsedTime : 0;
+    const shift = weightShiftAt(clock);
+    shown.position.y = breathAt(clock) - STAGE_SHOW.entryRise * (1 - eased);
+    shown.position.x = shift.x;
+    shown.rotation.z = shift.roll;
+  });
+
+  // Height and build scale the whole raccoon, outside the group the
+  // normalisation seats, so the two never fight over one transform.
+  return (
+    <group scale={[build.girth, build.height, build.girth]}>
+      <group ref={breath}>
+        <primitive ref={wrapper} object={scene} />
+      </group>
+    </group>
+  );
+}
+
+/** The sweep only goes behind a stage big enough to be the subject. */
+function Studio({ settle }: { readonly settle: Settle }): React.JSX.Element {
+  const size = useThree((state) => state.size);
+  const aspect = size.height > 0 ? size.width / size.height : 1;
+  return (
+    <>
+      <StudioLights />
+      {size.height >= STAGE_SHOW.sweepMinHeight ? <StudioSweep aspect={aspect} /> : null}
+      <StudioGround settle={settle} />
+    </>
+  );
+}
+
+export interface RaccoonStageProps {
+  readonly characterId: CharacterId;
+  /** Play the clip. Every raccoon on Create is alive; this is the seam for
+   * turning the two side cards still if a phone ever needs it. */
+  readonly animated: boolean;
+  /** Which clip loops. Idle everywhere but the character test. */
+  readonly clip?: StageClip;
+  readonly turn: { readonly current: StageTurn };
+  /** Height and build. Defaults to the raccoon exactly as it was generated. */
+  readonly build?: CharacterBuild;
+  /** Called once the model is in, for the character test's read-out. */
+  readonly onStats?: ((stats: StageStats) => void) | undefined;
+}
+
+/** One raccoon on a transparent canvas, sized by its container. */
+export function RaccoonStage({
+  characterId,
+  animated,
+  clip = 'idle',
+  turn,
+  build = DEFAULT_BUILD,
+  onStats,
+}: RaccoonStageProps): React.JSX.Element | null {
+  const model = getCharacter(characterId).model;
+  // A still card has no settle to play: its ground is there from the first frame.
+  const settle = useRef(animated ? 0 : 1);
+  if (model === null) return null;
+
+  return (
+    <Canvas
+      camera={{ position: [0, 0.62, 2.35], fov: 32 }}
+      dpr={[1, 2]}
+      gl={{ antialias: true, alpha: true }}
+      frameloop={animated ? 'always' : 'demand'}
+      onCreated={({ camera }) => {
+        camera.lookAt(0, CHARACTER_HEIGHT_M * 0.46, 0);
+      }}
+    >
+      <Studio settle={settle} />
+      <Model
+        characterId={characterId}
+        url={model}
+        animated={animated}
+        clip={clip}
+        turn={turn}
+        build={build}
+        settle={settle}
+        onStats={onStats}
+      />
+    </Canvas>
+  );
+}

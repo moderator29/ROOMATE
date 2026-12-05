@@ -1,6 +1,7 @@
 import { DEFAULT_CHARACTER_ID, t, type CharacterId } from '@roomate/content';
 import { Settings, Trophy } from 'lucide-react';
 import { Button, NightCity, Wordmark } from '../ui/index.ts';
+import { FlatPulse } from './FlatPulse.tsx';
 import { RaccoonPreview } from './RaccoonPreview.tsx';
 import styles from './TitleScreen.module.css';
 
@@ -52,6 +53,8 @@ export function TitleScreen({
           />
         </svg>
       </div>
+
+      <FlatPulse />
 
       <div className={styles.actions}>
         <Button size="l" block onClick={onPlay} testId="play-button">

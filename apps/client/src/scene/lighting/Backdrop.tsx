@@ -18,18 +18,8 @@ import { useEffect, useMemo } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { Color, ShaderMaterial, Vector3 } from 'three';
 import { BACKDROP, PROPS, SKYLINE } from '@roomate/content';
+import { SCREEN_QUAD_VERTEX, glsl as n } from './screenQuad.ts';
 import type { SkyState } from './timeOfDay.ts';
-
-const VERTEX = /* glsl */ `
-  varying vec2 vScreen;
-  void main() {
-    vScreen = uv;
-    // A quad in clip space: the backdrop ignores the camera entirely.
-    gl_Position = vec4(position.xy * 2.0, 0.0, 1.0);
-  }
-`;
-
-const n = (value: number): string => value.toFixed(5);
 
 const FRAGMENT = /* glsl */ `
   uniform vec3 uHigh;
@@ -148,7 +138,7 @@ export function Backdrop({ sky, night }: BackdropProps): React.JSX.Element {
     return {
       uniforms: values,
       material: new ShaderMaterial({
-        vertexShader: VERTEX,
+        vertexShader: SCREEN_QUAD_VERTEX,
         fragmentShader: FRAGMENT,
         uniforms: values,
         depthTest: false,

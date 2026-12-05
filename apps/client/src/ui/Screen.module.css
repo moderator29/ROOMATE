@@ -43,6 +43,21 @@
   align-content: safe center;
 }
 
+/*
+ * A step that fills the viewport: the single row grows to the full height of
+ * the scroll area, and the column inside it hands the spare room to whichever
+ * child asks for it. Content taller than the screen still scrolls, because
+ * the row never shrinks below its own content.
+ */
+.fill {
+  align-content: stretch;
+  grid-auto-rows: minmax(min-content, 1fr);
+}
+
+.innerFill {
+  min-height: 100%;
+}
+
 .noHeader {
   padding-top: calc(var(--s-4) + var(--safe-top));
 }

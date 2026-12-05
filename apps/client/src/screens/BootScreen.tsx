@@ -67,8 +67,13 @@ export function BootScreen({ onReady }: BootScreenProps): React.JSX.Element {
         >
           <div className={styles.fill} style={{ width: `${percent}%` }} />
         </div>
-        <span className={styles.label}>{label}</span>
-        <span className={styles.flavour}>{t(BOOT_LINES[line] ?? 'boot.line.1')}</span>
+        <div className={styles.readout}>
+          <span className={styles.label}>{label}</span>
+          <span className={styles.percent}>{percent}%</span>
+        </div>
+        <span key={line} className={styles.flavour}>
+          {t(BOOT_LINES[line] ?? 'boot.line.1')}
+        </span>
       </div>
     </div>
   );

@@ -1,0 +1,109 @@
+/**
+ * Fur, cloth, gold and glass out of one material.
+ *
+ * Every generated raccoon arrived as a single mesh with a single material:
+ * one baked colour texture, metalness zero, roughness 0.55 everywhere. That
+ * is why the chain and the sunglasses read as flat at phone size — they were
+ * being shaded as if they were fur.
+ *
+ * The models cannot be split without regenerating them, but the baked
+ * texture already tells us what each pixel is: the chain is the only
+ * saturated gold in it and the lenses are the only near-black. So roughness
+ * and metalness are worked out per pixel from the colour that was baked, in
+ * the shader, at no cost in file size, draw calls or load time.
+ *
+ * Metal needs something to reflect or it renders black, so the stage builds
+ * a tiny environment once and hands it over with the material.
+ */
+
+import { Mesh, MeshStandardMaterial, type Object3D, type Texture, type WebGLRenderer } from 'three';
+import { STAGE_LIGHTS, STAGE_MATERIAL } from '@roomate/content';
+import { createStudioEnvironment } from './studioEnvironment.ts';
+
+const { gold, lens } = STAGE_MATERIAL;
+
+const n = (value: number): string => value.toFixed(5);
+
+/** Hue, saturation and value of a baked colour. Declared beside the chunks. */
+const HSV = /* glsl */ `
+  vec3 roomateHsv(vec3 rgb) {
+    float high = max(rgb.r, max(rgb.g, rgb.b));
+    float low = min(rgb.r, min(rgb.g, rgb.b));
+    float span = high - low;
+    float hue = 0.0;
+    if (span > 0.00001) {
+      if (high == rgb.r) hue = mod((rgb.g - rgb.b) / span, 6.0);
+      else if (high == rgb.g) hue = (rgb.b - rgb.r) / span + 2.0;
+      else hue = (rgb.r - rgb.g) / span + 4.0;
+      hue /= 6.0;
+    }
+    return vec3(hue, high <= 0.00001 ? 0.0 : span / high, high);
+  }
+`;
+
+/**
+ * Replaces the standard material's roughness and metalness lookups. Both
+ * chunks declare the factor the lighting model then reads, so this declares
+ * them itself and the originals are dropped.
+ */
+const SORT = /* glsl */ `
+  vec3 roomateHsvHere = roomateHsv(diffuseColor.rgb);
+  float roomateSoft = ${n(STAGE_MATERIAL.softness)};
+
+  // The chain: the one saturated gold in the bake.
+  float roomateGold =
+    smoothstep(${n(gold.hueMin)} - roomateSoft, ${n(gold.hueMin)}, roomateHsvHere.x) *
+    (1.0 - smoothstep(${n(gold.hueMax)}, ${n(gold.hueMax)} + roomateSoft, roomateHsvHere.x)) *
+    smoothstep(${n(gold.saturationMin)} - roomateSoft, ${n(gold.saturationMin)}, roomateHsvHere.y) *
+    smoothstep(${n(gold.valueMin)} - roomateSoft, ${n(gold.valueMin)}, roomateHsvHere.z);
+
+  // The lenses: the one near-black in the bake.
+  float roomateLens =
+    (1.0 - smoothstep(${n(lens.valueMax)}, ${n(lens.valueMax)} + roomateSoft, roomateHsvHere.z)) *
+    (1.0 - smoothstep(${n(lens.saturationMax)}, ${n(lens.saturationMax)} + roomateSoft, roomateHsvHere.y));
+  roomateLens *= 1.0 - roomateGold;
+
+  float roughnessFactor = ${n(STAGE_MATERIAL.furRoughness)};
+  roughnessFactor = mix(roughnessFactor, ${n(gold.roughness)}, roomateGold);
+  roughnessFactor = mix(roughnessFactor, ${n(lens.roughness)}, roomateLens);
+
+  float metalnessFactor = 0.0;
+  metalnessFactor = mix(metalnessFactor, ${n(gold.metalness)}, roomateGold);
+  metalnessFactor = mix(metalnessFactor, ${n(lens.metalness)}, roomateLens);
+`;
+
+/** One environment for the page: it is the same studio wherever a raccoon stands. */
+let environment: Texture | null = null;
+
+function studioEnvironment(renderer: WebGLRenderer): Texture {
+  environment ??= createStudioEnvironment(renderer);
+  return environment;
+}
+
+/** Materials already tuned. The GLB cache shares them between every mount. */
+const tuned = new WeakSet<MeshStandardMaterial>();
+
+/**
+ * Sorts every standard material under `root` into fur, gold and glass, and
+ * gives it something to reflect. Safe to call on every mount: the work is
+ * done once per material, not once per raccoon on screen.
+ */
+export function tuneCharacterMaterials(root: Object3D, renderer: WebGLRenderer): void {
+  const env = studioEnvironment(renderer);
+  root.traverse((child) => {
+    if (!(child instanceof Mesh)) return;
+    const material: unknown = child.material;
+    if (!(material instanceof MeshStandardMaterial)) return;
+    material.envMap = env;
+    material.envMapIntensity = STAGE_LIGHTS.env.intensity;
+    if (tuned.has(material)) return;
+    tuned.add(material);
+    material.onBeforeCompile = (shader) => {
+      shader.fragmentShader = shader.fragmentShader
+        .replace('#include <common>', `#include <common>\n${HSV}`)
+        .replace('#include <roughnessmap_fragment>', SORT)
+        .replace('#include <metalnessmap_fragment>', '');
+    };
+    material.needsUpdate = true;
+  });
+}

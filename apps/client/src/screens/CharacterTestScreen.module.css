@@ -1,11 +1,101 @@
 .stage {
+  /* The hero shape: the big radius, the bevel, and the room to grow. */
+  flex: 1 1 auto;
+  min-height: 0;
   display: flex;
   flex-direction: column;
   gap: var(--s-2);
   padding: var(--s-3) var(--s-3) var(--s-2);
   border: var(--outline-w) solid var(--c-night-edge);
   border-radius: var(--radius-l);
-  background: radial-gradient(ellipse at 50% 84%, #342a66 0%, var(--c-night) 64%);
+  box-shadow: var(--shadow-card);
+  background:
+    radial-gradient(ellipse 70% 40% at 50% 86%, rgb(245 180 39 / 13%) 0%, transparent 70%),
+    radial-gradient(ellipse 96% 62% at 50% 92%, #3a2f70 0%, var(--c-night) 58%, #1b1540 100%);
+  animation: stageIn var(--dur-slow) var(--ease) backwards;
+}
+
+@keyframes stageIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/*
+ * The cast: the hero choice on this screen, so it is a row of card pedestals
+ * with the hero radius, not another row of pills. Selecting one lifts it onto
+ * a gold bevel; pressing drops it back down, the same gesture as a button.
+ */
+.cast {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--s-2);
+}
+
+.castCard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-1);
+  min-height: 84px;
+  padding: var(--s-2) var(--s-1);
+  border: var(--outline-w) solid var(--c-night-edge);
+  border-radius: var(--radius-l);
+  background: var(--c-night-lift);
+  color: var(--c-cream-soft);
+  box-shadow: 0 var(--bevel-h) 0 var(--c-night-deep);
+  transform: translateY(0);
+  transition:
+    transform var(--dur-base) var(--ease),
+    box-shadow var(--dur-base) var(--ease),
+    border-color var(--dur-base) var(--ease),
+    color var(--dur-base) var(--ease),
+    background var(--dur-base) var(--ease);
+}
+
+.castCard:hover:not(:disabled) {
+  border-color: var(--c-gold-deep);
+  color: var(--c-cream);
+}
+
+.castCard:active:not(:disabled) {
+  transform: translateY(var(--bevel-h));
+  box-shadow: 0 0 0 var(--c-night-deep);
+}
+
+.castCard:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.castOn {
+  border-color: var(--c-gold);
+  background: var(--c-night);
+  color: var(--c-gold);
+  transform: translateY(-2px);
+  box-shadow:
+    0 calc(var(--bevel-h) + 2px) 0 var(--c-gold-deep),
+    var(--shadow-glow);
+}
+
+.castOn:active {
+  transform: translateY(var(--bevel-h));
+  box-shadow: 0 0 0 var(--c-gold-deep);
+}
+
+.castName {
+  font-family: var(--font-display);
+  font-size: var(--t-small);
+  font-weight: 700;
+  line-height: 1.15;
+  text-align: center;
 }
 
 .hint {
@@ -20,10 +110,27 @@
   gap: var(--s-2);
 }
 
+/* Secondary controls: named rails of pills, the control shape. */
+.rail {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+}
+
+.railLabel {
+  flex: none;
+  width: 4.5em;
+  font-family: var(--font-display);
+  font-size: var(--t-small);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--c-cream-soft);
+}
+
 .group {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
   gap: var(--s-2);
 }
 

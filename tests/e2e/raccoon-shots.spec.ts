@@ -84,15 +84,20 @@ test('every live raccoon renders, and the numbers are printed', async ({ page },
   });
   console.log(`CREATE ${size}: three canvases in ${String(canvasMs)}ms, ${String(createFps)} fps`);
 
-  await page.goto('/#raccoon');
+  // The triangle read-out is a developer instrument behind ?debug=1, so the
+  // budget is measured with the flag and the screenshot is taken without it.
+  await page.goto('/?debug=1#raccoon');
   await expect(page.getByTestId('character-test-screen')).toBeVisible();
   await expect(page.getByTestId('test-triangles')).not.toHaveText('—', { timeout: 30_000 });
+  const triangles = await page.getByTestId('test-triangles').textContent();
+
+  await page.goto('/#raccoon');
+  await expect(page.getByTestId('character-test-screen')).toBeVisible();
+  await expect(page.getByTestId('test-triangles')).toHaveCount(0);
   await page.waitForTimeout(2500);
   await page.screenshot({ path: `docs/screens/shell/character-test-${size}.png` });
   const testFps = await page.evaluate(FPS);
-  console.log(
-    `TEST ${size}: ${String(testFps)} fps, triangles ${await page.getByTestId('test-triangles').textContent()}`,
-  );
+  console.log(`TEST ${size}: ${String(testFps)} fps, triangles ${triangles ?? 'unknown'}`);
   await page.getByTestId('test-clip-walk').click();
   await page.waitForTimeout(1200);
   await page.screenshot({ path: `docs/screens/shell/character-test-walk-${size}.png` });

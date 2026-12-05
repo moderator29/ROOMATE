@@ -1,0 +1,37 @@
+.pulse {
+  position: relative;
+  z-index: 1;
+  margin-bottom: var(--s-3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: var(--s-2) var(--s-3);
+  padding: var(--s-2) var(--s-4);
+  border: var(--outline-w) solid var(--c-night-line);
+  border-radius: var(--radius-pill);
+  background: rgb(18 14 38 / 55%);
+  font-size: var(--t-small);
+  color: var(--c-cream-soft);
+}
+
+.item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  white-space: nowrap;
+}
+
+.count {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--c-gold);
+}
+
+.dot {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--c-night-edge);
+}

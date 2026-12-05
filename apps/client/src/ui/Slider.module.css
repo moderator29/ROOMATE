@@ -21,8 +21,26 @@
   color: var(--c-cream);
 }
 
+.echo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+}
+
 .value {
   font-variant-numeric: tabular-nums;
+  font-size: var(--t-small);
+  font-weight: 700;
+  color: var(--c-cream-soft);
+  min-width: 4ch;
+  text-align: right;
+}
+
+/* What the two ends of the track mean, so the slider is not a mystery dial. */
+.poles {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--s-3);
   font-size: var(--t-small);
   color: var(--c-cream-soft);
 }

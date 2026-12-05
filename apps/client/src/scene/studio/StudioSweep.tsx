@@ -1,0 +1,91 @@
+/**
+ * The backdrop the character test stands against.
+ *
+ * Before this the raccoon floated on a flat indigo panel: no centre of
+ * light, no falloff, nothing behind him that said where he was. A real
+ * product shot is taken against a sweep — a lit patch of background behind
+ * the subject's head that fades off into the corners — and that is all this
+ * is, painted in one clip-space quad with the same machinery the sky behind
+ * the flat uses. No texture, no render target, one draw call.
+ *
+ * The quad fades out at the canvas edges rather than ending in a rectangle,
+ * so it melts into the panel the canvas sits in.
+ */
+
+import { useEffect, useMemo } from 'react';
+import { Color, ShaderMaterial } from 'three';
+import { STAGE_BACKDROP } from '@roomate/content';
+import { SCREEN_QUAD_VERTEX, glsl as n } from '../lighting/screenQuad.ts';
+
+const FRAGMENT = /* glsl */ `
+  uniform vec3 uCore;
+  uniform vec3 uMid;
+  uniform vec3 uEdge;
+  uniform vec3 uWarm;
+  uniform float uAspect;
+  varying vec2 vScreen;
+
+  void main() {
+    // Distance from the centre of light, measured in canvas heights so the
+    // sweep stays round on a phone and on a desktop alike.
+    vec2 offset = vec2((vScreen.x - 0.5) * uAspect, vScreen.y - ${n(STAGE_BACKDROP.centreY)});
+    float radius = length(offset);
+
+    float core = 1.0 - smoothstep(0.0, ${n(STAGE_BACKDROP.coreRadius)}, radius);
+    float wide = 1.0 - smoothstep(${n(STAGE_BACKDROP.coreRadius)}, ${n(STAGE_BACKDROP.falloff)}, radius);
+
+    vec3 colour = mix(uEdge, uMid, wide);
+    colour = mix(colour, uCore, core * core);
+    // A little of the brand's gold in the very middle of the light, so the
+    // sweep shares a pigment with the chain instead of reading as cold.
+    colour = mix(colour, uWarm, core * core * core * ${n(STAGE_BACKDROP.warmth)});
+
+    // Melt into the panel: the quad never shows its own corners.
+    float feather = ${n(STAGE_BACKDROP.feather)};
+    float fade = smoothstep(0.0, feather, vScreen.x) * smoothstep(0.0, feather, 1.0 - vScreen.x) *
+                 smoothstep(0.0, feather, vScreen.y) * smoothstep(0.0, feather, 1.0 - vScreen.y);
+
+    gl_FragColor = vec4(colour, fade);
+  }
+`;
+
+export interface StudioSweepProps {
+  /** Canvas width over height, so the centre of light stays round. */
+  readonly aspect: number;
+}
+
+export function StudioSweep({ aspect }: StudioSweepProps): React.JSX.Element {
+  const { material, uniforms } = useMemo(() => {
+    const values = {
+      uCore: { value: new Color(STAGE_BACKDROP.core) },
+      uMid: { value: new Color(STAGE_BACKDROP.mid) },
+      uEdge: { value: new Color(STAGE_BACKDROP.edge) },
+      uWarm: { value: new Color(STAGE_BACKDROP.warmColour) },
+      uAspect: { value: 1 },
+    };
+    return {
+      uniforms: values,
+      material: new ShaderMaterial({
+        vertexShader: SCREEN_QUAD_VERTEX,
+        fragmentShader: FRAGMENT,
+        uniforms: values,
+        transparent: true,
+        depthTest: false,
+        depthWrite: false,
+        toneMapped: false,
+      }),
+    };
+  }, []);
+
+  useEffect(() => {
+    uniforms.uAspect.value = aspect;
+  }, [uniforms, aspect]);
+
+  useEffect(() => () => material.dispose(), [material]);
+
+  return (
+    <mesh material={material} renderOrder={-2} frustumCulled={false}>
+      <planeGeometry args={[1, 1]} />
+    </mesh>
+  );
+}

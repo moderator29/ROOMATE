@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useRef } from 'react';
 import type { CharacterBuild, CharacterId } from '@roomate/content';
-import { ErrorBoundary, RaccoonMark, Skeleton } from '../ui/index.ts';
+import { cx, ErrorBoundary, RaccoonMark, Skeleton } from '../ui/index.ts';
 import type { StageClip, StageStats, StageTurn } from './RaccoonStage.tsx';
 import styles from './RaccoonPreview.module.css';
 
@@ -21,6 +21,11 @@ export interface RaccoonPreviewProps {
   readonly interactive?: boolean;
   /** Height of the stage in pixels; the width comes from the container. */
   readonly height: number;
+  /**
+   * Take whatever height the parent flex column has spare, with `height` as
+   * the floor. A stage that grows is how the Create step fills a tall phone.
+   */
+  readonly grow?: boolean;
   /** Which clip loops. Idle unless the character test says otherwise. */
   readonly clip?: StageClip;
   /** Turn the raccoon to this angle, in radians. Drag overrides it. */
@@ -40,6 +45,7 @@ export function RaccoonPreview({
   animated = true,
   interactive = false,
   height,
+  grow = false,
   clip = 'idle',
   turnTo,
   build,
@@ -62,8 +68,8 @@ export function RaccoonPreview({
 
   return (
     <div
-      className={interactive ? `${styles.stage} ${styles.grab}` : styles.stage}
-      style={{ height: `${String(height)}px` }}
+      className={cx(styles.stage, interactive && styles.grab, grow && styles.grow)}
+      style={grow ? { minHeight: `${String(height)}px` } : { height: `${String(height)}px` }}
       data-testid={testId}
       {...(interactive
         ? {

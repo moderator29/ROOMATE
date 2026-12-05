@@ -1,6 +1,7 @@
 import { useCallback, useState } from 'react';
 import { DEMO_CHARACTERS, t, type CharacterId } from '@roomate/content';
-import { Chip, Panel, Screen } from '../ui/index.ts';
+import { Chip, Panel, RaccoonMark, Screen, cx, tap } from '../ui/index.ts';
+import { debugEnabled } from '../perf/stats.ts';
 import { RaccoonPreview } from './RaccoonPreview.tsx';
 import type { StageClip, StageStats } from './RaccoonStage.tsx';
 import { SubHeader } from './SubHeader.tsx';
@@ -25,8 +26,12 @@ const ANGLES: readonly { readonly id: string; readonly label: string; readonly y
  * The raccoon character test the founder asked to see before full build.
  *
  * One raccoon, large and alive: the real GLB with its own skeleton, playing
- * idle, walk or run, turnable by drag or by the four named angles, with the
- * triangle count under it so the budget is visible rather than claimed.
+ * idle, walk or run, turnable by drag or by the four named angles.
+ *
+ * The screen has one hero and two helpers. Choosing the raccoon is the hero,
+ * so it is a row of card pedestals; move and angle are secondary, so they are
+ * labelled rails of small pills. The triangle and clip read-out is a
+ * developer instrument, not a feature, so it only appears behind `?debug=1`.
  */
 export function CharacterTestScreen(): React.JSX.Element {
   const back = useRouter((s) => s.back);
@@ -34,6 +39,7 @@ export function CharacterTestScreen(): React.JSX.Element {
   const [clip, setClip] = useState<StageClip>('idle');
   const [angleId, setAngleId] = useState('quarter');
   const [stats, setStats] = useState<StageStats | null>(null);
+  const showStats = debugEnabled();
 
   const yaw = ANGLES.find((a) => a.id === angleId)?.yaw ?? 0;
   const onStats = useCallback((next: StageStats) => {
@@ -43,6 +49,7 @@ export function CharacterTestScreen(): React.JSX.Element {
   return (
     <Screen
       testId="character-test-screen"
+      fill
       header={
         <SubHeader
           title={t('test.title')}
@@ -57,7 +64,8 @@ export function CharacterTestScreen(): React.JSX.Element {
           characterId={characterId}
           animated
           interactive
-          height={320}
+          grow
+          height={300}
           clip={clip}
           turnTo={yaw}
           onStats={onStats}
@@ -66,69 +74,86 @@ export function CharacterTestScreen(): React.JSX.Element {
         <p className={styles.hint}>{t('test.hint')}</p>
       </div>
 
-      <div className={styles.controls}>
-        <div className={styles.group}>
-          {DEMO_CHARACTERS.map((character) => (
-            <Chip
+      <div className={styles.cast}>
+        {DEMO_CHARACTERS.map((character) => {
+          const selected = character.id === characterId;
+          return (
+            <button
               key={character.id}
-              selected={character.id === characterId}
+              type="button"
+              className={cx(styles.castCard, selected && styles.castOn)}
               onClick={() => {
+                tap();
                 setStats(null);
                 setCharacterId(character.id);
               }}
-              testId={`test-character-${character.id}`}
+              aria-pressed={selected}
+              data-testid={`test-character-${character.id}`}
             >
-              {character.name}
-            </Chip>
-          ))}
+              <RaccoonMark characterId={character.id} size={40} />
+              <span className={styles.castName}>{character.name}</span>
+            </button>
+          );
+        })}
+      </div>
+
+      <div className={styles.controls}>
+        <div className={styles.rail}>
+          <span className={styles.railLabel}>{t('test.group.move')}</span>
+          <div className={styles.group}>
+            {CLIPS.map((option) => (
+              <Chip
+                key={option.id}
+                selected={option.id === clip}
+                onClick={() => {
+                  tap();
+                  setClip(option.id);
+                }}
+                testId={`test-clip-${option.id}`}
+              >
+                {option.label}
+              </Chip>
+            ))}
+          </div>
         </div>
 
-        <div className={styles.group}>
-          {CLIPS.map((option) => (
-            <Chip
-              key={option.id}
-              selected={option.id === clip}
-              onClick={() => {
-                setClip(option.id);
-              }}
-              testId={`test-clip-${option.id}`}
-            >
-              {option.label}
-            </Chip>
-          ))}
-        </div>
-
-        <div className={styles.group}>
-          {ANGLES.map((option) => (
-            <Chip
-              key={option.id}
-              selected={option.id === angleId}
-              onClick={() => {
-                setAngleId(option.id);
-              }}
-              testId={`test-angle-${option.id}`}
-            >
-              {option.label}
-            </Chip>
-          ))}
+        <div className={styles.rail}>
+          <span className={styles.railLabel}>{t('test.group.angle')}</span>
+          <div className={styles.group}>
+            {ANGLES.map((option) => (
+              <Chip
+                key={option.id}
+                selected={option.id === angleId}
+                onClick={() => {
+                  tap();
+                  setAngleId(option.id);
+                }}
+                testId={`test-angle-${option.id}`}
+              >
+                {option.label}
+              </Chip>
+            ))}
+          </div>
         </div>
       </div>
 
-      <Panel title={t('test.stats.heading')}>
-        <dl className={styles.stats}>
-          <div className={styles.stat}>
-            <dt>{t('test.stats.triangles')}</dt>
-            <dd data-testid="test-triangles">
-              {stats === null ? '—' : stats.triangles.toLocaleString()}
-            </dd>
-          </div>
-          <div className={styles.stat}>
-            <dt>{t('test.stats.clips')}</dt>
-            <dd>{stats === null ? '—' : stats.clips.join(', ')}</dd>
-          </div>
-        </dl>
-        <p className={styles.note}>{t('test.stats.budget')}</p>
-      </Panel>
+      {showStats ? (
+        <Panel title={t('test.stats.heading')}>
+          <dl className={styles.stats}>
+            <div className={styles.stat}>
+              <dt>{t('test.stats.triangles')}</dt>
+              <dd data-testid="test-triangles">
+                {stats === null ? '—' : stats.triangles.toLocaleString('en')}
+              </dd>
+            </div>
+            <div className={styles.stat}>
+              <dt>{t('test.stats.clips')}</dt>
+              <dd>{stats === null ? '—' : stats.clips.join(', ')}</dd>
+            </div>
+          </dl>
+          <p className={styles.note}>{t('test.stats.budget')}</p>
+        </Panel>
+      ) : null}
     </Screen>
   );
 }

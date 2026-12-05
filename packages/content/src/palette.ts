@@ -120,4 +120,15 @@ export const MOVEMENT = {
   turnRateDegPerSec: 720,
   /** Joystick tilt above this runs. */
   runTilt: 0.9,
+  /** Crossfade between idle, walk and run, in milliseconds. */
+  blendMs: 150,
+  /**
+   * Speeds the walk and run clips were authored at, in metres a second. The
+   * rig scales playback by the raccoon's real speed over these, so the feet
+   * keep up with the floor instead of skating.
+   */
+  walkClipSpeed: 1.4,
+  runClipSpeed: 3.2,
+  /** Bounds on that scaling, so a crawl or a sprint still reads. */
+  clipRateRange: [0.6, 1.8] as const,
 } as const;

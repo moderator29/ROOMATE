@@ -42,26 +42,35 @@ export function measureNormalisation(
   const box = new Box3();
   let posed = false;
 
+  // Everything is gathered in `object`'s own space. Going via world space and
+  // inverting afterwards looks equivalent but is not: Box3.applyMatrix4 refits
+  // an axis-aligned box around the transformed corners, so a rotated ancestor
+  // inflates the box and moves its centre. Here the ancestors cancel exactly,
+  // because each child's world matrix and the object's share them.
+  const toObject = new Matrix4();
+  const inverseObject = new Matrix4().copy(object.matrixWorld).invert();
+
   object.traverse((child) => {
     if (child instanceof SkinnedMesh) {
       // Skinning-aware: reflects the pose the bones are actually in.
       child.computeBoundingBox();
       if (child.boundingBox) {
-        box.union(new Box3().copy(child.boundingBox).applyMatrix4(child.matrixWorld));
+        toObject.multiplyMatrices(inverseObject, child.matrixWorld);
+        box.union(new Box3().copy(child.boundingBox).applyMatrix4(toObject));
         posed = true;
       }
     }
   });
 
-  // No skinned mesh, or the engine gave us nothing: fall back to the static box.
-  if (!posed) box.setFromObject(object, true);
+  // No skinned mesh, or the engine gave us nothing: fall back to the static
+  // box, which setFromObject reports in world space.
+  if (!posed) {
+    box.setFromObject(object, true);
+    box.applyMatrix4(inverseObject);
+  }
   if (box.isEmpty()) {
     return { scale: 1, offset: new Vector3(), measuredHeight: targetHeight, posed };
   }
-
-  // The boxes above are in world space. Bring them into the wrapper's own
-  // space, so a rotating parent cannot skew the result.
-  box.applyMatrix4(new Matrix4().copy(object.matrixWorld).invert());
 
   const size = box.getSize(new Vector3());
   const centre = box.getCenter(new Vector3());

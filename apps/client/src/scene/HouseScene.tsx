@@ -12,7 +12,6 @@ import { Canvas } from '@react-three/fiber';
 import { PCFShadowMap } from 'three';
 import {
   CAMERA,
-  CAMERA_ZOOM,
   DEFAULT_HOUR,
   FLAT_3B,
   type CameraZoom,
@@ -31,6 +30,8 @@ interface HouseSceneProps {
   /** A moving focus, read each frame: the player's raccoon. Wins over `focus`. */
   readonly focusRef?: { readonly current: readonly [number, number, number] };
   readonly distance?: number;
+  /** Close for playing, wide for reading the whole flat. Eases between them. */
+  readonly zoom?: CameraZoom;
   readonly children?: React.ReactNode;
   /** Dev only: look straight down, to check the plan against the data. */
   readonly plan?: boolean;
@@ -96,6 +97,7 @@ const topOf = (object: ObjectDef): readonly [number, number, number] => [
 export function HouseScene({
   focus = DEFAULT_FOCUS,
   distance,
+  zoom,
   children,
   plan = false,
   focusRef,
@@ -104,9 +106,9 @@ export function HouseScene({
 }: HouseSceneProps): React.JSX.Element {
   const hour = hours ?? devNumber('hours') ?? DEFAULT_HOUR;
   const aim = devPoint() ?? focus;
-  const zoom = devZoom();
-  const range =
-    distance ?? devNumber('distance') ?? (zoom ? CAMERA_ZOOM[zoom].distanceMid : undefined);
+  // A caller's zoom wins; `?zoom=` is the dev override behind it.
+  const activeZoom = zoom ?? devZoom() ?? 'close';
+  const range = distance ?? devNumber('distance') ?? undefined;
 
   // The rig settles the real distance once it knows the viewport; this is
   // only where the camera starts, so the first frame is not from the origin.
@@ -145,7 +147,7 @@ export function HouseScene({
       }}
     >
       <SunRig hours={hour} centre={centre} />
-      <CameraRig target={aim} targetRef={focusRef} distance={range} plan={plan} />
+      <CameraRig target={aim} targetRef={focusRef} distance={range} zoom={activeZoom} plan={plan} />
       {/* Nothing tall is allowed to stand between the camera and the player. */}
       <Cutaway focus={aim} focusRef={focusRef} enabled={!plan} />
       <Suspense fallback={null}>

@@ -148,9 +148,13 @@ async function walkRoute(
   route: readonly { x: number; z: number }[],
   until: ReturnType<Page['getByTestId']>,
 ): Promise<void> {
-  for (const point of route) {
-    if (await until.isEnabled()) return;
-    await walkLeg(page, point);
+  // Two laps: on a loaded machine a leg can run out of bursts short of its
+  // corner, and the next lap picks up from wherever the raccoon stopped.
+  for (let lap = 0; lap < 2; lap += 1) {
+    for (const point of route) {
+      if (await until.isEnabled()) return;
+      await walkLeg(page, point);
+    }
   }
 }
 

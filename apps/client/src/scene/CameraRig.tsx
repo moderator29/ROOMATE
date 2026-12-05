@@ -11,7 +11,7 @@
 import { useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { Vector3 } from 'three';
-import { CAMERA } from '@roomate/content';
+import { CAMERA, CAMERA_ZOOM, type CameraZoom, type ZoomTuning } from '@roomate/content';
 
 const DEG = Math.PI / 180;
 
@@ -35,15 +35,15 @@ export function cameraOffset(distance: number, pitchDegrees: number): Vector3 {
 }
 
 /**
- * How far back the camera has to sit to keep `CAMERA.framedWidth` metres in
- * frame at this viewport, clamped so a very tall or very wide window still
- * looks like a room. A phone in portrait has little horizontal field, so it
- * pulls back; a wide desktop window comes in closer.
+ * How far back the camera has to sit to keep a zoom's framed width in frame at
+ * this viewport, clamped so a very tall or very wide window still looks like a
+ * room. A phone in portrait has little horizontal field, so it pulls back; a
+ * wide desktop window comes in closer.
  */
-export function distanceForAspect(aspect: number): number {
+export function distanceForAspect(aspect: number, tuning: ZoomTuning = CAMERA_ZOOM.close): number {
   const halfFov = (CAMERA.fov / 2) * DEG;
-  const ideal = CAMERA.framedWidth / (2 * aspect * Math.tan(halfFov));
-  return Math.min(Math.max(ideal, CAMERA.distanceNear), CAMERA.distanceMid);
+  const ideal = tuning.framedWidth / (2 * aspect * Math.tan(halfFov));
+  return Math.min(Math.max(ideal, tuning.distanceNear), tuning.distanceMid);
 }
 
 interface CameraRigProps {
@@ -53,18 +53,39 @@ interface CameraRigProps {
   readonly targetRef?: { readonly current: readonly [number, number, number] } | undefined;
   /** Overrides the distance worked out from the viewport. */
   readonly distance?: number | undefined;
+  /**
+   * Close for playing, wide for reading the whole flat. Changing it eases the
+   * camera out or in over `CAMERA.zoomEaseMs`; it never cuts.
+   */
+  readonly zoom?: CameraZoom;
   /** Dev only: look straight down, to check the plan against the data. */
   readonly plan?: boolean;
 }
 
-export function CameraRig({ target, targetRef, distance, plan = false }: CameraRigProps): null {
+export function CameraRig({
+  target,
+  targetRef,
+  distance,
+  zoom = 'close',
+  plan = false,
+}: CameraRigProps): null {
   const { camera, size } = useThree();
   const look = useRef(new Vector3(target[0], target[1], target[2]));
   const desired = useRef(new Vector3());
+  /**
+   * The distance actually in use. It chases the zoom's target rather than
+   * jumping to it, so switching between the dollhouse and the close view
+   * reads as the camera pulling back rather than as a cut.
+   */
+  const eased = useRef<number | null>(null);
 
   useFrame((_, delta) => {
     const aspect = size.width / size.height;
-    const framed = distance ?? distanceForAspect(aspect);
+    const wanted = distance ?? distanceForAspect(aspect, CAMERA_ZOOM[zoom]);
+    if (eased.current === null) eased.current = wanted;
+    const zoomEase = 1 - Math.exp((-delta * 1000) / CAMERA.zoomEaseMs);
+    eased.current += (wanted - eased.current) * zoomEase;
+    const framed = eased.current;
     const pitch = plan ? 89 : pitchForAspect(aspect);
     // Frame-rate independent easing: the same smoothing time whether the
     // phone is managing 30 fps or 60.

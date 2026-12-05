@@ -148,6 +148,7 @@ function describe(error: unknown, joiningExisting: boolean): Failure {
 
 export class HouseConnection {
   readonly #client: Client;
+  readonly #endpoint: string;
   readonly #handlers: ConnectionHandlers;
   #room: Room | null = null;
   #status: ConnectionStatus = 'idle';
@@ -156,6 +157,7 @@ export class HouseConnection {
 
   constructor(handlers: ConnectionHandlers, endpoint: string = serverUrl()) {
     this.#client = new Client(endpoint);
+    this.#endpoint = endpoint.replace(/\/$/, '');
     this.#handlers = handlers;
   }
 
@@ -208,7 +210,36 @@ export class HouseConnection {
       this.#attach(room);
       this.#setStatus('connected');
     } catch (error) {
-      this.#setStatus('failed', describe(error, joiningExisting));
+      let failure = describe(error, joiningExisting);
+      // Matchmaking hides a full room rather than reporting it, so "no such
+      // flat" and "that flat is full" arrive as the same error. The server's
+      // own lookup tells the two apart, and the player deserves the truth.
+      if (joiningExisting && failure.kind === 'roomNotFound') {
+        failure = (await this.#lookUp(code)) ?? failure;
+      }
+      this.#setStatus('failed', failure);
+    }
+  }
+
+  /** Ask the server what it knows about a code, when a join came back empty. */
+  async #lookUp(code: string): Promise<Failure | null> {
+    try {
+      const response = await fetch(`${this.#endpoint}/rooms/${code}`);
+      if (!response.ok) return null;
+      const body: unknown = await response.json();
+      const full =
+        typeof body === 'object' && body !== null && 'full' in body && body.full === true;
+      return full
+        ? {
+            kind: 'roomFull',
+            title: 'That flat is full',
+            message: 'Four raccoons is the limit. Try again when someone leaves.',
+            canRetry: true,
+          }
+        : null;
+    } catch {
+      // The lookup is a nicety; if it fails the first message still stands.
+      return null;
     }
   }
 

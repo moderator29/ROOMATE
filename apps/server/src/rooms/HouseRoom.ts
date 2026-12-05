@@ -97,7 +97,9 @@ export class HouseRoom extends Room<{ state: HouseState }> {
     const code = parsed.data;
 
     const existing = await matchMaker.query({ name: 'house' });
-    if (existing.length > MAX_ROOMS) {
+    // `>=`, not `>`: at MAX_ROOMS rooms the building is full, and `>` let
+    // one more in.
+    if (existing.length >= MAX_ROOMS) {
       throw new Error('The building is full. Try again in a minute.');
     }
 

@@ -41,6 +41,17 @@ is as close as this environment gets.
 2. Set `ALLOWED_ORIGINS` on the Railway service to the client's origin,
    comma separated, no trailing slash. For example
    `https://roomate.vercel.app`. Leave `NODE_ENV=production`.
+
+   **This is required, and it is the step most likely to be forgotten.** The
+   server used to also admit anything matching `roomate-*.vercel.app` as "our
+   own preview". That was removed: vercel.app subdomains are first-come, so a
+   stranger could create a project called `roomate-anything`, get that
+   hostname, and pass the check. A guess about who owns a hostname is not an
+   access check. Preview origins are listed here like any other.
+
+   If the game loads but cannot reach the flat, this is almost certainly why:
+   the browser console will show the websocket refused, and the server will
+   have answered the upgrade with 403.
 3. Railway gives the service a public domain. Copy it.
 4. Open `server.json` next to the deployed `index.html` and paste it in:
 

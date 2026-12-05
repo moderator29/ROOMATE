@@ -81,5 +81,3 @@ export function RoomPreview({ query }: RoomPreviewProps): React.JSX.Element {
     </div>
   );
 }
-
-export default RoomPreview;

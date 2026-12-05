@@ -43,18 +43,26 @@ const ALLOWED_ORIGINS = (process.env['ALLOWED_ORIGINS'] ?? '')
 /** Development hosts are allowed without being listed. */
 const IS_PRODUCTION = process.env['NODE_ENV'] === 'production';
 
-/** The Vercel project whose preview URLs count as ours. */
-const VERCEL_PROJECT = (process.env['VERCEL_PROJECT'] ?? 'roomate').replace(/[^a-z0-9-]/g, '');
-
+/**
+ * Who may open a websocket to this server.
+ *
+ * Listed origins, and in development the local host. Nothing is guessed.
+ *
+ * There used to be a pattern here matching `roomate-<anything>.vercel.app`,
+ * meant to admit this project's own preview deployments. It was narrower
+ * than a blanket `*.vercel.app` but still claimable: vercel.app subdomains
+ * are first-come, so anybody could create a project named `roomate-xyz`,
+ * get `roomate-xyz.vercel.app`, and satisfy the check. A guess about who
+ * owns a hostname is not an access check. Preview origins now go in
+ * ALLOWED_ORIGINS like everything else, which is one line of configuration
+ * and cannot be claimed by a stranger.
+ */
 function originAllowed(origin: string): boolean {
   if (ALLOWED_ORIGINS.includes(origin)) return true;
   if (ALLOWED_ORIGINS.includes('*')) return true;
-  if (!IS_PRODUCTION && /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(origin)) {
-    return true;
-  }
-  // Preview deployments of this project only. Any *.vercel.app would let
-  // anybody's Vercel page open rooms here, which is the opposite of a check.
-  return new RegExp(`^https://${VERCEL_PROJECT}(-[a-z0-9-]+)?\\.vercel\\.app$`).test(origin);
+  return (
+    !IS_PRODUCTION && /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(origin)
+  );
 }
 
 app.use((req, res, next) => {
@@ -90,32 +98,47 @@ app.get('/health', (_req, res) => {
   });
 });
 
-const RATE = { windowMs: 60_000, maxPerIp: 20 };
-const createBudget = new Map<string, { windowStart: number; count: number }>();
+const RATE = { windowMs: 60_000, maxCreatesPerIp: 20, maxLookupsPerIp: 120 };
 
-function withinRate(ip: string): boolean {
+type Budget = Map<string, { windowStart: number; count: number }>;
+
+const createBudget: Budget = new Map();
+
+/**
+ * Looking a code up is cheap for the caller and not free for us: each probe
+ * scans every room. Four letters over a twenty-letter alphabet is 160,000
+ * combinations, so an unlimited lookup route is both a way to enumerate
+ * every flat in the building and a CPU amplifier. The cap is far looser
+ * than the one on creating a flat, because a player joining legitimately
+ * may retry a few times and must never be turned away for it.
+ */
+const lookupBudget: Budget = new Map();
+
+function withinRate(budget: Budget, ip: string, maxPerIp: number): boolean {
   const now = Date.now();
-  const entry = createBudget.get(ip);
+  const entry = budget.get(ip);
   if (!entry || now - entry.windowStart > RATE.windowMs) {
-    createBudget.set(ip, { windowStart: now, count: 1 });
+    budget.set(ip, { windowStart: now, count: 1 });
     return true;
   }
   entry.count += 1;
-  return entry.count <= RATE.maxPerIp;
+  return entry.count <= maxPerIp;
 }
 
-// The budget map must not grow for ever on a long-lived server.
+// The budget maps must not grow for ever on a long-lived server.
 setInterval(() => {
   const now = Date.now();
-  for (const [ip, entry] of createBudget) {
-    if (now - entry.windowStart > RATE.windowMs) createBudget.delete(ip);
+  for (const budget of [createBudget, lookupBudget]) {
+    for (const [ip, entry] of budget) {
+      if (now - entry.windowStart > RATE.windowMs) budget.delete(ip);
+    }
   }
 }, RATE.windowMs).unref();
 
 /** Create a house and return its code. Rate limited per address. */
 app.post('/rooms', (req, res) => {
   const ip = req.ip ?? 'unknown';
-  if (!withinRate(ip)) {
+  if (!withinRate(createBudget, ip, RATE.maxCreatesPerIp)) {
     res.status(429).json({ error: 'Too many houses from here. Try again in a minute.' });
     return;
   }
@@ -138,6 +161,10 @@ app.post('/rooms', (req, res) => {
 
 /** Look up a house by code, so the client can tell "not found" from "full". */
 app.get('/rooms/:code', (req, res) => {
+  if (!withinRate(lookupBudget, req.ip ?? 'unknown', RATE.maxLookupsPerIp)) {
+    res.status(429).json({ error: 'Too many lookups from here. Try again in a minute.' });
+    return;
+  }
   const parsed = roomCodeSchema.safeParse(String(req.params.code).toUpperCase());
   if (!parsed.success) {
     res.status(400).json({ error: 'A room code is four letters.' });

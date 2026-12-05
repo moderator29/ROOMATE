@@ -140,11 +140,19 @@ export const simEventSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('fridgeOpen'), by: z.string() }),
   z.object({ kind: z.literal('fridgeClose') }),
   z.object({ kind: z.literal('emote'), by: z.string(), mark: emoteMarkSchema }),
-  /** A need crossed a threshold: hunger, energy, hygiene, mood. */
+  /**
+   * A need crossed a threshold.
+   *
+   * These are the five real needs from `packages/content/src/needs.ts`. The
+   * list used to read hunger, energy, hygiene, mood: `mood` does not exist,
+   * and `social` and `sanity` could not be sent at all, so two thirds of a
+   * disagreement between the protocol and the content model was invisible
+   * until something tried to emit one.
+   */
   z.object({
     kind: z.literal('need'),
     by: z.string(),
-    need: z.enum(['hunger', 'energy', 'hygiene', 'mood']),
+    need: z.enum(['hunger', 'energy', 'hygiene', 'social', 'sanity']),
     level: z.number().min(0).max(1),
     state: z.enum(['ok', 'low', 'critical']),
   }),

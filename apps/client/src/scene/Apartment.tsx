@@ -213,7 +213,9 @@ function wallParts(run: WallRun): Part[] {
   if (h <= CUT_HEIGHT + 0.001) {
     return [
       box(PALETTE.trimWhite, [0, h / 2, 0], [l, h, t]),
-      box(FLOOR.slabEdge, [0, h + 0.008, 0], [l, 0.016, t + 0.01]),
+      // A thin shadow line down the outer face, so the lip has an edge
+      // without turning into a dark plank when seen from above.
+      box(FLOOR.slabEdge, [0, 0.02, t / 2 + 0.004], [l, 0.04, 0.008]),
     ];
   }
 

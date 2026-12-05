@@ -100,6 +100,11 @@
 /* --- needs ------------------------------------------------------------ */
 
 .needs {
+  /* Under the money chip on the right, as the board has it, and out of the
+     top row's flex so a 360 px phone can still fit clock and coins. */
+  position: absolute;
+  top: calc(var(--safe-top) + 58px);
+  right: calc(var(--safe-right) + var(--s-3));
   width: 172px;
   padding: var(--s-2) var(--s-3) var(--s-3);
   display: grid;
@@ -784,6 +789,16 @@
 @media (max-width: 430px) {
   .stackFace:nth-of-type(3) {
     display: none;
+  }
+
+  /* No room for a gear beside the clock and the coins. Settings live in the
+     shell's pause menu on a phone. */
+  .settingsButton {
+    display: none;
+  }
+
+  .top {
+    gap: var(--s-1);
   }
 
   .pill {

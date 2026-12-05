@@ -28,7 +28,9 @@ export function CoinChip({ amountMinor, onAdd, testId }: CoinChipProps): React.J
       <span className={styles.amount}>{formatCoins(rolling)}</span>
       {onAdd ? (
         <button type="button" className={styles.add} onClick={onAdd} aria-label="Get more coins">
-          <Plus size={18} strokeWidth={3} />
+          <span className={styles.plus}>
+            <Plus size={18} strokeWidth={3} />
+          </span>
         </button>
       ) : null}
     </div>

@@ -25,13 +25,26 @@
   padding-right: var(--s-1);
 }
 
+/*
+ * The button is a transparent 44px square so the touch target clears the
+ * floor in CLAUDE.md section 3; the gold disc inside is the 32px the app
+ * board draws. Negative margins keep the chip the size it looks.
+ */
 .add {
+  display: grid;
+  place-items: center;
+  width: var(--touch-min);
+  height: var(--touch-min);
+  margin: 0 -6px;
+  background: none;
+  border: none;
+}
+
+.plus {
   display: grid;
   place-items: center;
   width: 32px;
   height: 32px;
-  min-width: 32px;
-  min-height: 32px;
   border-radius: 50%;
   background: var(--c-gold);
   color: var(--c-ink);
@@ -39,18 +52,10 @@
   transition: transform var(--dur-fast) var(--ease);
 }
 
-.add:hover {
+.add:hover .plus {
   filter: brightness(1.08);
 }
 
-.add:active {
-  transform: scale(0.9);
-}
-
-/*
- * The plus is a 32px circle inside a 44px-tall chip. The whole chip is the
- * touch target, so the tappable area clears the 44px floor.
- */
-.chip:has(.add) {
-  padding-right: var(--s-1);
+.add:active .plus {
+  transform: scale(0.88);
 }

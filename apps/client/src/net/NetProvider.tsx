@@ -10,7 +10,7 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import type { CharacterId } from '@roomate/content';
 import type { MoverState } from '@roomate/sim';
-import type { SimEvent } from '@roomate/shared';
+import type { EmoteMark, SimEvent } from '@roomate/shared';
 import { HouseConnection, mintCodeInBrowser, type NetPlayer } from './connection.ts';
 import { SnapshotBuffer } from './snapshots.ts';
 import type { PendingInput } from './reconcile.ts';
@@ -25,8 +25,16 @@ export interface RemoteRaccoon {
   readonly buffer: SnapshotBuffer;
 }
 
+/** What the scene can do with the connection, whatever connection that is. */
+export interface NetSender {
+  readonly sendMove: (intent: { seq: number; x: number; z: number; run: boolean }) => void;
+  readonly sendInteract: (objectId: string, verb: 'open' | 'close' | 'use') => void;
+  readonly sendEmote: (mark: EmoteMark) => void;
+}
+
 export interface NetHandle {
-  readonly connection: HouseConnection;
+  /** Stable across reconnects: it forwards to whichever connection is live. */
+  readonly connection: NetSender;
   /** Where the server says this player is. Read by the reconciler. */
   readonly authoritative: { current: MoverState & { seq: number; known: boolean } };
   /** Inputs sent but not yet acknowledged, oldest first. */
@@ -62,20 +70,23 @@ export function NetProvider({
   const pending = useRef<PendingInput[]>([]);
   const remotes = useRef(new Map<string, RemoteRaccoon>());
   const listeners = useRef(new Set<(event: SimEvent) => void>());
+  const live = useRef<HouseConnection | null>(null);
   const [attempt, setAttempt] = useState(0);
-  // Set as soon as the connection exists; the handlers below close over it
-  // rather than over the connection they belong to.
-  const connectionRef = useRef<HouseConnection | null>(null);
 
-  const store = useNetStore;
+  // Minted once per attempt, so React's double-mount in development joins the
+  // same flat twice instead of opening two.
+  const targetCode = useMemo(() => code ?? mintCodeInBrowser(), [code, attempt]);
 
-  const connection = useMemo(() => {
-    return new HouseConnection({
+  useEffect(() => {
+    const store = useNetStore.getState();
+    const connection = new HouseConnection({
       onStatus: (status, failure) => {
-        store.getState().setStatus(status, failure);
+        if (live.current !== connection) return;
+        useNetStore.getState().setStatus(status, failure);
       },
       onState: (view, receivedAt) => {
-        const selfId = connectionRef.current?.sessionId ?? '';
+        if (live.current !== connection) return;
+        const selfId = connection.sessionId;
         const seen = new Set<string>();
 
         for (const player of view.players) {
@@ -116,7 +127,7 @@ export function NetProvider({
           if (!seen.has(id)) remotes.current.delete(id);
         }
 
-        const state = store.getState();
+        const state = useNetStore.getState();
         state.setRoom(view.code, selfId);
         state.setFridgeOpen(view.fridge.open);
         state.setRoommates(
@@ -133,37 +144,36 @@ export function NetProvider({
         if (view.code) rememberRoomInUrl(view.code);
       },
       onSimEvent: (event) => {
+        if (live.current !== connection) return;
         for (const listener of listeners.current) listener(event);
       },
       onPing: (ms) => {
-        store.getState().reportPing(ms);
+        if (live.current !== connection) return;
+        useNetStore.getState().reportPing(ms);
       },
     });
-    // A new attempt makes a fresh connection, which is what Retry means.
-  }, [store, attempt]);
 
-  connectionRef.current = connection;
+    live.current = connection;
+    store.setStatus('connecting');
+    void connection.join({ code: targetCode, create: code === null, name, characterId });
 
-  // Minted once per attempt, so React's double-mount in development joins the
-  // same flat twice instead of opening two.
-  const targetCode = useMemo(() => code ?? mintCodeInBrowser(), [code, attempt]);
-
-  useEffect(() => {
-    let cancelled = false;
-    void connection.join({ code: targetCode, create: code === null, name, characterId }).then(() => {
-      if (cancelled) void connection.leave();
-    });
     return () => {
-      cancelled = true;
+      // Each mount owns its own connection, so React's development
+      // double-mount can never close the one that is actually playing.
+      if (live.current === connection) live.current = null;
       remotes.current.clear();
       pending.current = [];
       void connection.leave();
     };
-  }, [connection, code, targetCode, name, characterId]);
+  }, [targetCode, code, name, characterId]);
 
   const handle = useMemo<NetHandle>(
     () => ({
-      connection,
+      connection: {
+        sendMove: (intent) => live.current?.sendMove(intent),
+        sendInteract: (objectId, verb) => live.current?.sendInteract(objectId, verb),
+        sendEmote: (mark) => live.current?.sendEmote(mark),
+      },
       authoritative,
       pending,
       remotes,
@@ -172,7 +182,7 @@ export function NetProvider({
         return () => listeners.current.delete(listener);
       },
     }),
-    [connection],
+    [],
   );
 
   // Retry comes from the error screen; bumping the attempt rebuilds everything.

@@ -151,7 +151,7 @@ export const CAMERA = {
    * BUILD_SPEC first set a flat 50, which read as a plan view at every size.
    */
   pitchLandscape: 33,
-  pitchPortrait: 48,
+  pitchPortrait: 58,
   /** Aspect ratios those two apply at; between them the pitch is blended. */
   portraitAspect: 0.55,
   landscapeAspect: 1.3,
@@ -169,10 +169,15 @@ export const CAMERA = {
    * portrait pulls back rather than showing a single corner, and a wide
    * desktop window does not end up staring at the far wall.
    */
-  framedWidth: 11,
-  /** Bounds on that distance, so neither extreme viewport looks silly. */
-  distanceNear: 10,
-  distanceMid: 24,
+  framedWidth: 8,
+  /**
+   * Bounds on that distance, so neither extreme viewport looks silly. The
+   * near bound is what a wide window gets: the founder's in-game board has
+   * the whole flat on screen at once, so a desktop pulls back rather than
+   * closing in on one corner.
+   */
+  distanceNear: 17,
+  distanceMid: 16,
   smoothingMs: 150,
 } as const;
 

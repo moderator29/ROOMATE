@@ -107,7 +107,7 @@ export function Hud({ game, onSettings }: HudProps): React.JSX.Element {
             </span>
             <button
               type="button"
-              className={styles.iconButton}
+              className={cx(styles.iconButton, styles.settingsButton)}
               aria-label="Settings"
               onClick={onSettings}
               disabled={onSettings === undefined}
@@ -115,9 +115,10 @@ export function Hud({ game, onSettings }: HudProps): React.JSX.Element {
               <Settings size={20} aria-hidden />
             </button>
           </div>
-          <NeedsPanel />
         </div>
       </div>
+
+      <NeedsPanel />
 
       <RoomTitle />
       <SpeechLayer />

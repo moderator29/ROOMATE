@@ -59,6 +59,12 @@ export interface InteractionEffects {
   readonly isChore: boolean;
 }
 
+/**
+ * Whether the actor lives here. Gate 1 only ever has residents; threading it
+ * now means visiting costs a parameter rather than a rewrite.
+ */
+export type Residency = 'resident' | 'guest';
+
 export type InteractResult =
   | { readonly ok: true; readonly effects: InteractionEffects }
   | { readonly ok: false; readonly reason: string };
@@ -96,6 +102,7 @@ export function resolveInteraction(
   actorId: string,
   objectId: string,
   verb: InteractionVerb,
+  residency: Residency = 'resident',
 ): InteractResult {
   const actor = findActor(world, actorId);
   if (!actor) return { ok: false, reason: REFUSAL.unknownObject };
@@ -107,6 +114,10 @@ export function resolveInteraction(
   if (!def) return { ok: false, reason: REFUSAL.noSuchVerb };
 
   if (actor.busy) return { ok: false, reason: REFUSAL.busy };
+
+  if (residency === 'guest' && def.residentsOnly === true) {
+    return { ok: false, reason: REFUSAL.guest };
+  }
 
   if (distanceToObject(actor, object) > INTERACT.reachMetres) {
     return { ok: false, reason: REFUSAL.outOfRange };

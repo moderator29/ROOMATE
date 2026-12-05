@@ -40,6 +40,7 @@ export type InteractionVerb =
   | 'check'
   | 'tidy'
   | 'read'
+  | 'work'
   | 'water';
 
 /** The clip the rig should blend to. The scene maps these to real clips. */
@@ -81,6 +82,8 @@ export interface InteractionDef {
   readonly anim: AnimHint;
   /** True when finishing it counts as a chore on the rota. */
   readonly chore?: boolean;
+  /** Not for visitors: a guest does not sleep in your bed or raid the jar. */
+  readonly residentsOnly?: boolean;
 }
 
 export const INTERACTIONS: readonly InteractionDef[] = [
@@ -152,6 +155,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   },
   {
     id: 'fridge-raid',
+    residentsOnly: true,
     tag: 'Take Food',
     verb: 'raid',
     label: "Eat a roomate's leftovers. Deny everything.",
@@ -216,6 +220,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   // --- Bedroom ---
   {
     id: 'bed-sleep',
+    residentsOnly: true,
     tag: 'Sleep',
     verb: 'sleep',
     label: 'Sleep properly. Eight hours, no excuses.',
@@ -229,6 +234,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   },
   {
     id: 'wardrobe-change',
+    residentsOnly: true,
     tag: 'Get Changed',
     verb: 'change',
     label: 'Change into something that smells clean.',
@@ -241,6 +247,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   },
   {
     id: 'wardrobe-open',
+    residentsOnly: true,
     tag: 'Open Wardrobe',
     verb: 'open',
     label: 'Stare into the wardrobe. Decide nothing.',
@@ -397,6 +404,19 @@ export const INTERACTIONS: readonly InteractionDef[] = [
     chore: true,
   },
   {
+    id: 'laptop-freelance',
+    tag: 'Freelance',
+    verb: 'work',
+    label: 'Take a freelance gig. Dull, but it pays.',
+    kinds: ['laptop', 'desk'],
+    durationMinutes: 120,
+    needDeltas: { energy: -18, sanity: -8, social: -6, hunger: -10 },
+    moneyDelta: 0,
+    cleanlinessDelta: -1,
+    requires: [{ need: 'energy', min: 20, refusal: 'Too tired to bill anyone honestly.' }],
+    anim: 'sit',
+  },
+  {
     id: 'read-books',
     tag: 'Read',
     verb: 'read',
@@ -446,6 +466,7 @@ export const VERB_LABEL: Readonly<Record<InteractionVerb, string>> = {
   check: 'Check',
   tidy: 'Tidy',
   read: 'Read',
+  work: 'Work',
   water: 'Water',
 };
 
@@ -509,4 +530,5 @@ export const REFUSAL = {
   noSuchVerb: 'That is not something you can do here.',
   busy: 'One thing at a time.',
   broke: 'Not enough coins in the jar.',
+  guest: 'Not yours to touch. You are a guest here.',
 } as const;

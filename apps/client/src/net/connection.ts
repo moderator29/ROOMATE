@@ -264,7 +264,6 @@ export class HouseConnection {
         });
         return;
       }
-      console.warn('[debug] room closed with code', code);
       this.#setStatus('failed', {
         title: 'You left the flat',
         message: 'The connection closed. Rejoin whenever you are ready.',

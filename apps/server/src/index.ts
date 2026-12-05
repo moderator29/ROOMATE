@@ -16,8 +16,18 @@ import { HouseRoom } from './rooms/HouseRoom.js';
 const PORT = Number(process.env['PORT'] ?? 2567);
 const ROOM_NAME = 'house';
 
+/**
+ * Railway, like most platforms, puts one proxy in front of the container.
+ * Without this `req.ip` is the proxy's address and every player on earth
+ * shares one rate-limit bucket; with `true` a client could spoof
+ * X-Forwarded-For and have a bucket each. One hop is the truth here, and
+ * TRUST_PROXY_HOPS covers a different platform without a code change.
+ */
+const TRUST_PROXY_HOPS = Number(process.env['TRUST_PROXY_HOPS'] ?? 1);
+
 const app = express();
 app.disable('x-powered-by');
+app.set('trust proxy', Number.isFinite(TRUST_PROXY_HOPS) ? TRUST_PROXY_HOPS : 1);
 app.use(express.json({ limit: '8kb' }));
 
 /**
@@ -30,10 +40,15 @@ const ALLOWED_ORIGINS = (process.env['ALLOWED_ORIGINS'] ?? '')
   .map((o) => o.trim())
   .filter((o) => o.length > 0);
 
+/** Development hosts are allowed without being listed. */
+const IS_PRODUCTION = process.env['NODE_ENV'] === 'production';
+
 function originAllowed(origin: string): boolean {
   if (ALLOWED_ORIGINS.includes(origin)) return true;
   if (ALLOWED_ORIGINS.includes('*')) return true;
-  if (/^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(origin)) return true;
+  if (!IS_PRODUCTION && /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(origin)) {
+    return true;
+  }
   // Vercel preview deployments of this project.
   return /^https:\/\/[a-z0-9-]+\.vercel\.app$/.test(origin);
 }
@@ -143,6 +158,21 @@ app.get('/rooms/:code', (req, res) => {
 });
 
 const httpServer = createServer(app);
+
+/**
+ * CORS does not cover a websocket upgrade, so the origin is checked here as
+ * well: without it any page anywhere could open rooms on this server.
+ * A client with no Origin header (a native client, or curl) is refused in
+ * production and allowed in development, where the tests use one.
+ */
+httpServer.on('upgrade', (request, socket) => {
+  const origin = request.headers.origin;
+  const ok = typeof origin === 'string' ? originAllowed(origin) : !IS_PRODUCTION;
+  if (ok) return;
+  socket.write('HTTP/1.1 403 Forbidden\r\nConnection: close\r\n\r\n');
+  socket.destroy();
+});
+
 const gameServer = new Server({
   transport: new WebSocketTransport({ server: httpServer }),
 });

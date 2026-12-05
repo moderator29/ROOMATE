@@ -23,9 +23,9 @@ const RoomPreview = lazy(async () => {
   return { default: module.RoomPreview };
 });
 
-const PlayScreen = lazy(async () => {
-  const module = await import('./PlayScreen.tsx');
-  return { default: module.PlayScreen };
+const FlatGame = lazy(async () => {
+  const module = await import('../game/FlatGame.tsx');
+  return { default: module.FlatGame };
 });
 
 export function App(): React.JSX.Element {
@@ -66,7 +66,7 @@ export function App(): React.JSX.Element {
     const picked = characterIdSchema.safeParse(query.get('character'));
     return (
       <Suspense fallback={<SceneLoading />}>
-        <PlayScreen characterId={picked.success ? picked.data : DEFAULT_CHARACTER_ID} />
+        <FlatGame characterId={picked.success ? picked.data : DEFAULT_CHARACTER_ID} seed="FLAT3B" />
       </Suspense>
     );
   }

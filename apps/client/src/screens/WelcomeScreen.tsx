@@ -62,7 +62,7 @@ export function WelcomeScreen(): React.JSX.Element | null {
         {step.id === 'hello' ? (
           <span className={styles.art}>
             <span className={styles.artGlow} aria-hidden="true" />
-            <RaccoonPreview characterId={characterId} height={260} testId="welcome-raccoon" />
+            <RaccoonPreview characterId={characterId} grow height={200} testId="welcome-raccoon" />
             <span className={styles.artFloor} aria-hidden="true" />
           </span>
         ) : null}

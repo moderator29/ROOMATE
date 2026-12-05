@@ -59,8 +59,9 @@
   position: relative;
   z-index: 1;
   flex: 1 1 auto;
-  display: grid;
-  place-items: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   width: 100%;
   min-height: var(--s-6);
   animation: rise 900ms var(--ease) 120ms backwards;
@@ -86,6 +87,9 @@
  */
 .heroArt {
   position: relative;
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
   width: min(360px, 92vw);
   filter: drop-shadow(0 18px 26px rgb(10 7 24 / 62%));
 }
@@ -226,6 +230,17 @@
 
   .heroGlow {
     width: min(420px, 58vw);
+  }
+}
+
+/* A desktop window has the room for him to stand at full size. */
+@media (min-width: 1100px) and (min-height: 700px) {
+  .heroArt {
+    width: min(540px, 44vw);
+  }
+
+  .heroGlow {
+    width: min(520px, 42vw);
   }
 }
 

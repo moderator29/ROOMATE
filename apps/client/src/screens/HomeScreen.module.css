@@ -85,7 +85,7 @@
     justify-content: space-between;
     gap: var(--s-5);
     min-height: 220px;
-    max-height: 46vh;
+    max-height: 54vh;
     padding: var(--s-5);
   }
 

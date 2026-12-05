@@ -28,8 +28,10 @@
   position: relative;
   z-index: 1;
   flex: 1 1 auto;
-  display: grid;
-  place-items: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
   width: 100%;
   min-height: var(--s-6);
 }
@@ -41,8 +43,11 @@
  */
 .art {
   position: relative;
-  display: block;
-  width: min(300px, 78vw);
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  width: min(320px, 82vw);
   filter: drop-shadow(0 16px 22px rgb(10 7 24 / 60%));
 }
 

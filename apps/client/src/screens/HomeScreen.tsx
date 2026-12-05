@@ -2,6 +2,7 @@ import { Play, Shirt, Settings, Trophy } from 'lucide-react';
 import { t } from '@roomate/content';
 import {
   MenuRow,
+  NightCity,
   RaccoonMark,
   Screen,
   TabBar,
@@ -89,11 +90,14 @@ export function HomeScreen(): React.JSX.Element {
       }
     >
       <div className={styles.banner}>
+        <NightCity variant="strip" />
         <div className={styles.bannerText}>
           <span className={styles.bannerLine}>{t('home.banner.line')}</span>
           <span className={styles.bannerSub}>{t('home.banner.sub')}</span>
         </div>
-        <Wordmark width={220} compact />
+        <span className={styles.bannerMark}>
+          <Wordmark width={220} compact idle={false} />
+        </span>
       </div>
 
       <div className={styles.rows}>

@@ -14,28 +14,8 @@ import { coins } from './money.js';
 import type { ObjectKind } from './apartment/types.js';
 import type { NeedKey } from './needs.js';
 
-/**
- * Object kinds the blueprint's interactions need that the Stage 0 flat does
- * not model yet. They live here so the catalogue can be complete before the
- * bedrooms, bathroom, balcony and laundry are built; when those kinds join
- * `ObjectKind` this union simply stops adding anything.
- */
-export type PlannedObjectKind =
-  | 'bed'
-  | 'wardrobe'
-  | 'shower'
-  | 'toilet'
-  | 'basin'
-  | 'washing-machine'
-  | 'tumble-dryer'
-  | 'laundry-basket'
-  | 'balcony-rail'
-  | 'post-box'
-  | 'bin'
-  | 'games-console'
-  | 'kettle';
-
-export type InteractionTargetKind = ObjectKind | PlannedObjectKind;
+/** What an interaction can be aimed at. The apartment's own object kinds. */
+export type InteractionTargetKind = ObjectKind;
 
 export type InteractionVerb =
   | 'open'
@@ -59,6 +39,7 @@ export type InteractionVerb =
   | 'fold'
   | 'check'
   | 'tidy'
+  | 'read'
   | 'water';
 
 /** The clip the rig should blend to. The scene maps these to real clips. */
@@ -79,6 +60,12 @@ export interface NeedGate {
 
 export interface InteractionDef {
   readonly id: string;
+  /**
+   * The short written copy on the floating tag over the object and on the
+   * action button: `Take Food`, `Watch TV`, `Wash Dishes`, as the HUD board
+   * draws them. Two or three words, title case, and never built from an id.
+   */
+  readonly tag: string;
   readonly verb: InteractionVerb;
   /** Player-facing, twelve words or fewer. */
   readonly label: string;
@@ -100,6 +87,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   // --- Living room ---
   {
     id: 'tv-watch',
+    tag: 'Watch TV',
     verb: 'watch',
     label: 'Watch three hours of property shows.',
     kinds: ['tv'],
@@ -111,9 +99,10 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   },
   {
     id: 'console-play',
+    tag: 'Play Games',
     verb: 'play',
     label: 'Lose badly to a stranger online.',
-    kinds: ['games-console', 'tv'],
+    kinds: ['laptop', 'tv'],
     durationMinutes: 30,
     needDeltas: { sanity: 14, social: 8, energy: -6, hunger: -2 },
     moneyDelta: 0,
@@ -123,9 +112,10 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   },
   {
     id: 'sofa-sit',
+    tag: 'Sit Down',
     verb: 'sit',
     label: 'Sink into the sofa. Earn nothing.',
-    kinds: ['sofa', 'chair'],
+    kinds: ['sofa', 'chair', 'stool'],
     durationMinutes: 15,
     needDeltas: { energy: 5, sanity: 4 },
     moneyDelta: 0,
@@ -134,6 +124,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   },
   {
     id: 'sofa-nap',
+    tag: 'Nap',
     verb: 'nap',
     label: 'Nap on the sofa like a professional.',
     kinds: ['sofa'],
@@ -148,6 +139,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   // --- Kitchen ---
   {
     id: 'cook-meal',
+    tag: 'Cook',
     verb: 'cook',
     label: 'Cook something with real vegetables in it.',
     kinds: ['cooker'],
@@ -160,8 +152,9 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   },
   {
     id: 'fridge-raid',
+    tag: 'Take Food',
     verb: 'raid',
-    label: "Eat a roommate's leftovers. Deny everything.",
+    label: "Eat a roomate's leftovers. Deny everything.",
     kinds: ['fridge'],
     durationMinutes: 10,
     needDeltas: { hunger: 18, sanity: 2, social: -4 },
@@ -171,6 +164,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   },
   {
     id: 'fridge-open',
+    tag: 'Open Fridge',
     verb: 'open',
     label: 'Open the fridge. Stare. Close it.',
     kinds: ['fridge'],
@@ -182,6 +176,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   },
   {
     id: 'table-eat',
+    tag: 'Eat',
     verb: 'eat',
     label: 'Eat at the table like a civilised raccoon.',
     kinds: ['table'],
@@ -194,6 +189,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   },
   {
     id: 'sink-wash-up',
+    tag: 'Wash Dishes',
     verb: 'wash',
     label: 'Face the washing up. It will not face itself.',
     kinds: ['sink'],
@@ -206,8 +202,9 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   },
   {
     id: 'make-coffee',
+    tag: 'Make Coffee',
     verb: 'brew',
-    label: 'Coffee: the one roommate that never lets you down.',
+    label: 'Coffee: the one roomate that never lets you down.',
     kinds: ['kettle', 'counter'],
     durationMinutes: 8,
     needDeltas: { energy: 12, sanity: 4, hunger: 3 },
@@ -219,6 +216,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   // --- Bedroom ---
   {
     id: 'bed-sleep',
+    tag: 'Sleep',
     verb: 'sleep',
     label: 'Sleep properly. Eight hours, no excuses.',
     kinds: ['bed'],
@@ -231,6 +229,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   },
   {
     id: 'wardrobe-change',
+    tag: 'Get Changed',
     verb: 'change',
     label: 'Change into something that smells clean.',
     kinds: ['wardrobe'],
@@ -242,6 +241,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   },
   {
     id: 'wardrobe-open',
+    tag: 'Open Wardrobe',
     verb: 'open',
     label: 'Stare into the wardrobe. Decide nothing.',
     kinds: ['wardrobe'],
@@ -255,6 +255,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   // --- Bathroom ---
   {
     id: 'shower-long',
+    tag: 'Shower',
     verb: 'shower',
     label: "A long shower. The flat's one real luxury.",
     kinds: ['shower'],
@@ -266,6 +267,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   },
   {
     id: 'toilet-use',
+    tag: 'Bathroom',
     verb: 'toilet',
     label: 'Nature calls. Answer it.',
     kinds: ['toilet'],
@@ -277,9 +279,10 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   },
   {
     id: 'brush-teeth',
+    tag: 'Brush Teeth',
     verb: 'brush',
     label: 'Brush your teeth. Two honest minutes.',
-    kinds: ['basin'],
+    kinds: ['basin', 'mirror'],
     durationMinutes: 5,
     needDeltas: { hygiene: 10, sanity: 2 },
     moneyDelta: 0,
@@ -290,9 +293,10 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   // --- Balcony ---
   {
     id: 'balcony-chill',
+    tag: 'Chill Out',
     verb: 'chill',
     label: 'Watch the street. Judge everyone on it.',
-    kinds: ['balcony-rail'],
+    kinds: ['rail'],
     durationMinutes: 30,
     needDeltas: { sanity: 16, social: 6, energy: 4, hygiene: -1 },
     moneyDelta: 0,
@@ -301,9 +305,10 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   },
   {
     id: 'balcony-lean',
+    tag: 'Lean on Rail',
     verb: 'lean',
     label: 'Lean on the rail and sigh at the skyline.',
-    kinds: ['balcony-rail'],
+    kinds: ['rail'],
     durationMinutes: 10,
     needDeltas: { sanity: 6, social: 2 },
     moneyDelta: 0,
@@ -314,9 +319,10 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   // --- Laundry ---
   {
     id: 'laundry-wash',
+    tag: 'Do Laundry',
     verb: 'wash',
     label: 'Wash the pile before it becomes a pet.',
-    kinds: ['washing-machine'],
+    kinds: ['washer'],
     durationMinutes: 60,
     needDeltas: { hygiene: 6, sanity: -1 },
     moneyDelta: -coins(10),
@@ -326,9 +332,10 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   },
   {
     id: 'laundry-dry',
+    tag: 'Dry Washing',
     verb: 'dry',
     label: 'Dry the washing. Mostly dry will do.',
-    kinds: ['tumble-dryer'],
+    kinds: ['drying-rack'],
     durationMinutes: 50,
     needDeltas: { hygiene: 4 },
     moneyDelta: -coins(10),
@@ -338,9 +345,10 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   },
   {
     id: 'laundry-fold',
+    tag: 'Fold Washing',
     verb: 'fold',
     label: 'Fold it all. Nobody will ever notice.',
-    kinds: ['laundry-basket'],
+    kinds: ['basket'],
     durationMinutes: 20,
     needDeltas: { sanity: -3, social: -1 },
     moneyDelta: 0,
@@ -352,9 +360,10 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   // --- Hall and the rest of the flat ---
   {
     id: 'check-post',
+    tag: 'Check Post',
     verb: 'check',
     label: 'Check the post. Bills, bills, a flyer.',
-    kinds: ['post-box', 'door', 'sideboard'],
+    kinds: ['door', 'sideboard'],
     durationMinutes: 5,
     needDeltas: { sanity: -2, social: 1 },
     moneyDelta: 0,
@@ -363,9 +372,10 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   },
   {
     id: 'bins-out',
+    tag: 'Take Bins Out',
     verb: 'tidy',
     label: 'Take the bins down. Hold your breath.',
-    kinds: ['bin'],
+    kinds: ['bin-bag'],
     durationMinutes: 15,
     needDeltas: { hygiene: -5, sanity: -2, energy: -4 },
     moneyDelta: 0,
@@ -375,6 +385,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   },
   {
     id: 'tidy-surfaces',
+    tag: 'Tidy Up',
     verb: 'tidy',
     label: 'Clear the surfaces. Find three mugs and a sock.',
     kinds: ['coffee-table', 'counter', 'sideboard', 'cupboard'],
@@ -386,7 +397,20 @@ export const INTERACTIONS: readonly InteractionDef[] = [
     chore: true,
   },
   {
+    id: 'read-books',
+    tag: 'Read',
+    verb: 'read',
+    label: 'Read a chapter. Fall asleep on it.',
+    kinds: ['books', 'shelf'],
+    durationMinutes: 25,
+    needDeltas: { sanity: 12, energy: -4, social: -1 },
+    moneyDelta: 0,
+    cleanlinessDelta: 0,
+    anim: 'sit',
+  },
+  {
     id: 'water-plant',
+    tag: 'Water Plant',
     verb: 'water',
     label: 'Water the plant. Still alive, just.',
     kinds: ['plant'],
@@ -421,8 +445,55 @@ export const VERB_LABEL: Readonly<Record<InteractionVerb, string>> = {
   fold: 'Fold',
   check: 'Check',
   tidy: 'Tidy',
+  read: 'Read',
   water: 'Water',
 };
+
+/**
+ * What each thing in the flat is called on screen.
+ *
+ * Player-facing copy is written here and nowhere else. No label is ever
+ * derived from an object id: `door-front` is "the front door", not
+ * "door front". A kind with no entry shows its verb alone rather than
+ * inventing a name.
+ */
+export const OBJECT_LABEL: Partial<Record<ObjectKind, string>> = {
+  fridge: 'the fridge',
+  cooker: 'the cooker',
+  sink: 'the sink',
+  counter: 'the worktop',
+  cupboard: 'the cupboard',
+  kettle: 'the kettle',
+  table: 'the table',
+  chair: 'the chair',
+  stool: 'the stool',
+  sofa: 'the sofa',
+  tv: 'the telly',
+  laptop: 'the laptop',
+  'coffee-table': 'the coffee table',
+  plant: 'the plant',
+  sideboard: 'the sideboard',
+  bed: 'your bed',
+  wardrobe: 'the wardrobe',
+  desk: 'the desk',
+  toilet: 'the loo',
+  shower: 'the shower',
+  basin: 'the basin',
+  mirror: 'the mirror',
+  washer: 'the washing machine',
+  'drying-rack': 'the drying rack',
+  basket: 'the laundry basket',
+  shelf: 'the shelves',
+  books: 'the books',
+  door: 'the front door',
+  rail: 'the balcony rail',
+  'bin-bag': 'the bins',
+};
+
+/** The name to show for a kind, or undefined when it has none written yet. */
+export function objectLabel(kind: ObjectKind): string | undefined {
+  return OBJECT_LABEL[kind];
+}
 
 /** How close the raccoon has to be, in metres, for a verb to be offered. */
 export const INTERACT = {

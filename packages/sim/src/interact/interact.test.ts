@@ -50,6 +50,10 @@ describe('interaction catalogue', () => {
       expect(ids.has(def.id)).toBe(false);
       ids.add(def.id);
       expect(def.label.split(' ').length).toBeLessThanOrEqual(12);
+      expect(def.tag.length).toBeGreaterThan(0);
+      expect(def.tag.split(' ').length).toBeLessThanOrEqual(3);
+      // Never a string built from an id: no hyphens, no lower-case ids.
+      expect(def.tag).not.toMatch(/-/);
       expect(def.durationMinutes).toBeGreaterThan(0);
     }
   });

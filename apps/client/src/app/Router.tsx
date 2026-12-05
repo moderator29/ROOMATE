@@ -1,4 +1,4 @@
-import { useCallback, useEffect } from 'react';
+import { lazy, Suspense, useCallback, useEffect } from 'react';
 import { ToastHost, cx } from '../ui/index.ts';
 import {
   BootScreen,
@@ -15,10 +15,16 @@ import {
   StatsScreen,
   TitleScreen,
 } from '../screens/index.ts';
-import { PlayScreen } from './PlayScreen.tsx';
+import { SceneLoading } from './SceneLoading.tsx';
 import { useProfile } from '../state/profile.ts';
 import { initialRouteFromHash, startRouteSync, useRouter, type Route } from '../state/router.ts';
 import styles from './Router.module.css';
+
+/** The flat pulls in three.js, so it only loads once a player asks for it. */
+const PlayScreen = lazy(async () => {
+  const module = await import('./PlayScreen.tsx');
+  return { default: module.PlayScreen };
+});
 
 /** Maps a route to its screen. Every route has one; there is no fallback. */
 function Page({ route }: { readonly route: Route }): React.JSX.Element {
@@ -77,7 +83,11 @@ function Page({ route }: { readonly route: Route }): React.JSX.Element {
     case 'profile':
       return <ProfileScreen />;
     case 'play':
-      return <PlayScreen characterId={characterId} />;
+      return (
+        <Suspense fallback={<SceneLoading />}>
+          <PlayScreen characterId={characterId} />
+        </Suspense>
+      );
   }
 }
 

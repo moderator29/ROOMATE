@@ -42,7 +42,7 @@ export function NetHud(): React.JSX.Element {
 
   const copyInvite = useCallback(() => {
     const link = shareLink(code);
-    void playSound('tap');
+    playSound('tap');
     // Optimistic: the tick shows at once and only turns into an apology if
     // the clipboard refuses.
     pushToast('Invite link copied', 'good');

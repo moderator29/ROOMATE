@@ -101,6 +101,10 @@ const GLYPHS: Readonly<Record<string, Glyph>> = {
     box: 68,
     d: `M${L},${BOT}V${TOP}H38A17,17 0 0 1 38,47H${L}`,
   },
+  U: {
+    box: 76,
+    d: `M${L},${TOP}V62A25,25 0 0 0 63,62V${TOP}`,
+  },
   V: {
     box: 76,
     d: `M${L},${TOP}L38,${BOT}L63,${TOP}`,

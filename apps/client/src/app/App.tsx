@@ -1,43 +1,53 @@
-import { ModelViewer } from '../dev/ModelViewer.tsx';
+import { lazy, Suspense } from 'react';
+import { characterIdSchema } from '@roomate/shared';
+import { DEFAULT_CHARACTER_ID } from '@roomate/content';
 import { Router } from './Router.tsx';
 import { ErrorScreen, type ErrorKind } from '../screens/index.ts';
-import { HouseScene } from '../scene/HouseScene.tsx';
-import { PlayScreen } from './PlayScreen.tsx';
-import { CharacterRig, useStaticMotion } from '../scene/CharacterRig.tsx';
-import { characterIdSchema } from '@roomate/shared';
-import { DEFAULT_CHARACTER_ID, MOVEMENT } from '@roomate/content';
+import { SceneLoading } from './SceneLoading.tsx';
 
 /**
- * The app is the shell router. The query flags below stay for development:
- * they jump straight to a scene without walking the shell, and they only
- * exist in a dev build.
+ * The app is the shell router.
+ *
+ * Everything that pulls in three.js is loaded on demand, so the boot screen
+ * paints without waiting on the 3D bundle and a broken scene can never stop
+ * the shell from rendering. The query flags are development only: they jump
+ * straight to a scene without walking the shell.
  */
-/** Dev only: the room with one raccoon in it, for screenshots and eyeballing. */
-function RoomPreview({ query }: { readonly query: URLSearchParams }): React.JSX.Element {
-  const picked = characterIdSchema.safeParse(query.get('character'));
-  const characterId = picked.success ? picked.data : DEFAULT_CHARACTER_ID;
-  const gait = query.get('gait');
-  const motion = useStaticMotion(5.2, 2.6, 160);
-  motion.current.speed =
-    gait === 'run' ? MOVEMENT.runSpeed : gait === 'walk' ? MOVEMENT.walkSpeed : 0;
+const ModelViewer = lazy(async () => {
+  const module = await import('../dev/ModelViewer.tsx');
+  return { default: module.ModelViewer };
+});
 
-  return (
-    <div style={{ height: '100%' }} data-testid="house-scene">
-      <HouseScene plan={query.has('plan')} focus={[5.2, 0, 2.6]}>
-        <CharacterRig characterId={characterId} motion={motion} />
-      </HouseScene>
-    </div>
-  );
-}
+const RoomPreview = lazy(async () => {
+  const module = await import('../dev/RoomPreview.tsx');
+  return { default: module.RoomPreview };
+});
+
+const PlayScreen = lazy(async () => {
+  const module = await import('./PlayScreen.tsx');
+  return { default: module.PlayScreen };
+});
 
 export function App(): React.JSX.Element {
   const isDev = import.meta.env.DEV;
   const query = new URLSearchParams(window.location.search);
 
-  if (isDev && query.has('viewer')) return <ModelViewer />;
-  if (isDev && query.has('room')) {
-    return <RoomPreview query={query} />;
+  if (isDev && query.has('viewer')) {
+    return (
+      <Suspense fallback={<SceneLoading />}>
+        <ModelViewer />
+      </Suspense>
+    );
   }
+
+  if (isDev && query.has('room')) {
+    return (
+      <Suspense fallback={<SceneLoading />}>
+        <RoomPreview query={query} />
+      </Suspense>
+    );
+  }
+
   if (isDev && query.has('error')) {
     const kinds: readonly ErrorKind[] = ['roomNotFound', 'roomFull', 'offline'];
     const asked = query.get('error');
@@ -51,9 +61,14 @@ export function App(): React.JSX.Element {
       />
     );
   }
+
   if (isDev && query.has('play')) {
     const picked = characterIdSchema.safeParse(query.get('character'));
-    return <PlayScreen characterId={picked.success ? picked.data : DEFAULT_CHARACTER_ID} />;
+    return (
+      <Suspense fallback={<SceneLoading />}>
+        <PlayScreen characterId={picked.success ? picked.data : DEFAULT_CHARACTER_ID} />
+      </Suspense>
+    );
   }
 
   return <Router />;

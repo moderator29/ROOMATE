@@ -8,7 +8,7 @@
 
 import { useState } from 'react';
 import { CalendarClock } from 'lucide-react';
-import { ECONOMY, ECONOMY_COPY, QUEST_COPY, formatMoney } from '@roomate/content';
+import { ECONOMY, ECONOMY_COPY, QUEST_COPY, formatCoinsFull } from '@roomate/content';
 import { Button } from '../ui/Button.tsx';
 import { cx } from '../ui/cx.ts';
 import { Sheet } from './Sheet.tsx';
@@ -57,11 +57,12 @@ export function AlertCard(): React.JSX.Element | null {
         testId="rent-sheet"
       >
         <p className={styles.sheetLine}>
-          Rent is {formatMoney(ECONOMY.rentAmount)}. The jar holds {formatMoney(balance)}.
+          Rent is {formatCoinsFull(ECONOMY.rentAmount)} Coins. The jar holds{' '}
+          {formatCoinsFull(balance)}.
         </p>
         <p className={styles.sheetLine}>
           {short > 0
-            ? `Still ${formatMoney(short)} short. Do a chore, skip a takeaway.`
+            ? `Still ${formatCoinsFull(short)} Coins short. Do a chore, skip a takeaway.`
             : 'Covered. Relax.'}
         </p>
       </Sheet>

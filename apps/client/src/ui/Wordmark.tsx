@@ -35,7 +35,7 @@ export function Wordmark({
       data-testid={testId}
     >
       {/* Crown on the first O */}
-      <g transform="translate(104 4)">
+      <g transform="translate(74 4)">
         <path
           d="M2 30 0 4l11 10 10-14 10 14 11-10-2 26z"
           fill="var(--c-gold)"

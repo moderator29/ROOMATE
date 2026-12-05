@@ -9,6 +9,7 @@
 
 import { Suspense, useMemo } from 'react';
 import { Canvas } from '@react-three/fiber';
+import { PCFShadowMap } from 'three';
 import { CAMERA, DEFAULT_HOUR, FLAT_3B, type ObjectDef, type RoomId } from '@roomate/content';
 import { Apartment } from './Apartment.tsx';
 import { CameraRig, cameraOffset } from './CameraRig.tsx';
@@ -83,7 +84,8 @@ export function HouseScene({
 
   return (
     <Canvas
-      shadows
+      // three 0.187 dropped the soft variant R3F still asks for by default.
+      shadows={{ type: PCFShadowMap }}
       dpr={[1, 2]}
       gl={{ antialias: true, powerPreference: 'high-performance' }}
       camera={{

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img">
+<title>Coin</title>
+<defs><linearGradient id="goldFace" x1="0" y1="0" x2="0" y2="1">
+  <stop offset="0" stop-color="#f5b427"/>
+  <stop offset="0.62" stop-color="#f5b427"/>
+  <stop offset="1" stop-color="#c8830d"/>
+</linearGradient></defs>
+<circle cx="50" cy="50" r="46" fill="#c8830d" stroke="#120e26" stroke-width="6.44"/>
+<circle cx="50" cy="50" r="37.72" fill="url(#goldFace)" stroke="#120e26" stroke-width="3.68"/>
+<g transform="translate(24.24 29.39) scale(0.52)">
+  <path d="M10,60L4,18C4,12 10,10 14,15L31,34L44,9C47,3 53,3 56,9L69,34L86,15C90,10 96,12 96,18L90,60Z" fill="#120e26"/>
+  <path d="M8,62H92A7,7 0 0 1 92,80H8A7,7 0 0 1 8,62Z" fill="#120e26"/>
+</g>
+</svg>

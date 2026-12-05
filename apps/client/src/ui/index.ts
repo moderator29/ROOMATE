@@ -18,7 +18,7 @@ export { MenuRow, type MenuRowProps, type MenuRowTone } from './MenuRow.tsx';
 export { Meter, type MeterProps, type MeterTone } from './Meter.tsx';
 export { Modal, type ModalProps } from './Modal.tsx';
 export { NeedBar, NEED_CRITICAL, type NeedBarProps, type NeedTone } from './NeedBar.tsx';
-export { NightCity } from './NightCity.tsx';
+export { NightCity, type NightCityProps } from './NightCity.tsx';
 export { Panel, type PanelProps } from './Panel.tsx';
 export {
   PlayerListPanel,

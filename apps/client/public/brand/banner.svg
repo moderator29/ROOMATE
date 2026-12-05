@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 200" role="img">
+<title>Life in the Trenches</title>
+<defs>
+<linearGradient id="wood" x1="0" y1="0" x2="0" y2="1">
+  <stop offset="0" stop-color="#c49a6e"/>
+  <stop offset="0.45" stop-color="#8a5a3b"/>
+  <stop offset="1" stop-color="#8a5a3b"/>
+</linearGradient>
+<g id="bannerText">
+<path transform="translate(0 0)" d="M13,13V87H49"/>
+<path transform="translate(68 0)" d="M13,13V87"/>
+<path transform="translate(100 0)" d="M13,87V13H49M13,50H44"/>
+<path transform="translate(168 0)" d="M53,13H13V87H53M13,50H46"/>
+<path transform="translate(276 0)" d="M13,13V87"/>
+<path transform="translate(308 0)" d="M13,87V13L63,87V13"/>
+<path transform="translate(426 0)" d="M13,13H57M35,13V87"/>
+<path transform="translate(502 0)" d="M13,13V87M63,13V87M13,50H63"/>
+<path transform="translate(584 0)" d="M53,13H13V87H53M13,50H46"/>
+<path transform="translate(692 0)" d="M13,13H57M35,13V87"/>
+<path transform="translate(768 0)" d="M13,87V13M13,13H40A17,17 0 0 1 40,47H13M36,47L59,87"/>
+<path transform="translate(846 0)" d="M53,13H13V87H53M13,50H46"/>
+<path transform="translate(918 0)" d="M13,87V13L63,87V13"/>
+<path transform="translate(1000 0)" d="M55,26A24,37 0 1 0 55,74"/>
+<path transform="translate(1080 0)" d="M13,13V87M63,13V87M13,50H63"/>
+<path transform="translate(1162 0)" d="M53,13H13V87H53M13,50H46"/>
+<path transform="translate(1234 0)" d="M54,28C53,16 40,10 29,15C17,21 16,36 30,44L42,51C56,59 55,75 43,82C31,89 19,84 14,72"/>
+</g>
+</defs>
+<path d="M24,40C300,14 600,14 876,40L862,160C600,186 300,186 38,160Z" fill="url(#wood)" stroke="#120e26" stroke-width="11" stroke-linejoin="round"/>
+<path d="M46,58C300,36 600,36 854,58L844,142C600,164 300,164 56,142Z" fill="none" stroke="#120e26" stroke-width="4" stroke-opacity="0.35"/>
+<circle cx="62" cy="100" r="9" fill="#c49a6e" stroke="#120e26" stroke-width="5"/>
+<circle cx="838" cy="100" r="9" fill="#c49a6e" stroke="#120e26" stroke-width="5"/>
+<g transform="translate(90 72.39) scale(0.55)" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <use href="#bannerText" stroke="#120e26" stroke-width="40"/>
+  <use href="#bannerText" stroke="#fff6e4" stroke-width="26"/>
+</g>
+</svg>

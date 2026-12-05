@@ -80,6 +80,11 @@
   letter-spacing: 0.02em;
 }
 
+.coinChip {
+  font-family: var(--font-display);
+  white-space: nowrap;
+}
+
 .clockDivider {
   width: 1px;
   height: 14px;
@@ -95,7 +100,7 @@
 /* --- needs ------------------------------------------------------------ */
 
 .needs {
-  width: 148px;
+  width: 172px;
   padding: var(--s-2) var(--s-3) var(--s-3);
   display: grid;
   gap: var(--s-2);
@@ -245,7 +250,8 @@
 
 .questCard,
 .alertCard {
-  width: min(248px, 100%);
+  /* Stops short of the gold wheel button on the right of a 390 px screen. */
+  width: min(212px, 100%);
   padding: var(--s-3);
   display: grid;
   grid-template-columns: 26px 1fr;
@@ -576,6 +582,21 @@
 }
 
 /* --- world-anchored pieces --------------------------------------------- */
+
+.worldLayer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.worldAnchor {
+  position: absolute;
+  top: 0;
+  left: 0;
+  will-change: transform;
+  pointer-events: auto;
+}
 
 .tag {
   display: inline-flex;

@@ -10,7 +10,10 @@ import { type ErrorCopy } from './types.js';
 export const ERROR_COPY = {
   roomNotFound: {
     title: { id: 'error.room.notfound.title', text: 'No flat at that code' },
-    body: { id: 'error.room.notfound.body', text: 'Check the code with your friend and try again.' },
+    body: {
+      id: 'error.room.notfound.body',
+      text: 'Check the code with your friend and try again.',
+    },
     action: { id: 'error.room.notfound.action', text: 'Try again' },
   },
   roomFull: {
@@ -25,7 +28,10 @@ export const ERROR_COPY = {
   },
   connectionLost: {
     title: { id: 'error.connection.lost.title', text: 'You dropped out' },
-    body: { id: 'error.connection.lost.body', text: 'The flat carried on without you. Go back in?' },
+    body: {
+      id: 'error.connection.lost.body',
+      text: 'The flat carried on without you. Go back in?',
+    },
     action: { id: 'error.connection.lost.action', text: 'Rejoin' },
   },
   reconnecting: {

@@ -243,3 +243,8 @@ Lead engineer keeps: `CharacterRig`, `CameraRig`, `LocalPlayer`, `PlayScreen`,
 ## Found along the way
 
 - [ ] (new items get added here as they appear)
+
+### Naming sweep (queued, lead)
+- [x] Every player-facing string says **roomate / Roomates**, matching the title
+- [x] `index.html`: theme colour `#171233`, real description, Open Graph tags so `og.png` is used
+- [ ] Rename internal identifiers (`roommatesMet`, `roommates-met`, `roommate-stack`, CSS classes) in one sweep once the agent fleet is idle

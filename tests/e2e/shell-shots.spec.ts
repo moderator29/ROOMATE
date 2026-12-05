@@ -15,7 +15,7 @@ const SEEDED_PROFILE = {
   characterId: 'boss',
   personality: 'chill',
   created: true,
-  coins: 1250,
+  coinsMinor: 125_000,
   level: 1,
   xp: 320,
   settings: {
@@ -50,7 +50,7 @@ const SCREENS = [
  */
 async function seed(page: Page): Promise<void> {
   const json = JSON.stringify(JSON.stringify(SEEDED_PROFILE));
-  await page.addInitScript(`window.localStorage.setItem('roomate.profile.v1', ${json})`);
+  await page.addInitScript(`window.localStorage.setItem('roomate.profile.v2', ${json})`);
 }
 
 test.describe('shell screens', () => {
@@ -70,6 +70,7 @@ test.describe('shell screens', () => {
     // Boot first: it only appears when no hash asks for a screen.
     await page.goto('/');
     await expect(page.getByTestId('boot-screen')).toBeVisible();
+    await page.waitForTimeout(500);
     await page.screenshot({ path: `${OUT}/boot-${size}.png` });
     await expect(page.getByTestId('title-screen')).toBeVisible({ timeout: 10_000 });
 
@@ -82,6 +83,7 @@ test.describe('shell screens', () => {
 
     await page.goto('/?error=roomFull');
     await expect(page.getByTestId('error-screen')).toBeVisible();
+    await page.waitForTimeout(600);
     await page.screenshot({ path: `${OUT}/error-${size}.png` });
 
     expect(errors, `console errors: ${errors.join(' | ')}`).toEqual([]);

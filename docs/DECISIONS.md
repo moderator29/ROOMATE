@@ -21,3 +21,19 @@ One dated line per decision the spec does not cover.
 - 2026-12-05 — `docs/VISION.md` is the team brief and outranks `docs/VISUAL_TARGET.md` on the interface; `VISUAL_TARGET.md` still owns the world. Added because four agents build in parallel and needed one file that settles the brand, the art bar, the batch 1-10 world design and what Gate 1 means by "feels like a real game".
 - 2026-12-05 — The Stage 0 demo builds the shells of the wider game (title, home, create, settings, leaderboard, friends, shop, stats, needs, clock, economy, events) and fills them with what Gate 1 needs. The founder's own rule is "the Clean Demo comes first", so nothing here widens the playable scope beyond one flat and four raccoons. A screen with nothing in it yet carries written copy, never "coming soon" filler, because CLAUDE.md section 6 forbids the filler and a founder demo cannot show it.
 - 2026-12-05 — ROOMATE has one invented in-game currency, not a real one. Unit name **Coin** (plural Coins), internal code `RMC`, stored as an integer in minor units. It is **never written with a real currency symbol**: no `$`, no `€`, no `₦`. On screen it is a gold coin glyph followed by a compact number — `◎ 2.5K` in effect, with the glyph supplied as an icon, not a character. CLAUDE.md section 3's global rule forbids a country currency, and the founder's own boards draw a gold coin rather than a named currency. Compact formatting keeps the chip small on a 390 px phone: under 1,000 show the number; 1,000 and over show one decimal and a K; a million and over, an M. `formatCoins(minor)` in `packages/content` is the only place this is decided. The three-letter code exists so the global expansion's multi-currency work is additive rather than a migration; until then every balance is `RMC`.
+
+## 2026-12-05 — The brand is ROOMATE, and so is the word for a flatmate
+
+The game is **ROOMATE**, never "Roommate" and never "ROOMMATE". No file in the
+repo spelled the title wrong, but the in-world word for the people you share
+the flat with did: "Roommates (4/4)" on the board, "Invite a roommate",
+"Meet the Roommates".
+
+Decision: the in-world term is **roomate / Roomates**, spelled the way the game
+is. It is the game's own word, not a typo, and it keeps the title and the
+screen saying the same thing. Every player-facing string now uses it.
+
+Internal identifiers keep the ordinary English spelling for now
+(`roommatesMet`, `roommates-met`, `roommate-stack`, the CSS class names): they
+are never shown to a player, and nine agents are editing those files today.
+They get renamed in one sweep once the fleet is idle.

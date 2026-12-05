@@ -74,7 +74,7 @@ function Inside({ characterId }: { readonly characterId: CharacterId }): React.J
   const useFridge = useCallback(() => {
     // Optimistic: the tap answers at once, and the server's event is what
     // actually swings the door for everyone.
-    void playSound('tap');
+    playSound('tap');
     navigator.vibrate?.(8);
     if (!nearFridge.current) {
       pushToast('Walk to the fridge first', 'info');
@@ -84,7 +84,7 @@ function Inside({ characterId }: { readonly characterId: CharacterId }): React.J
   }, [net, fridgeOpen, pushToast]);
 
   const emote = useCallback(() => {
-    void playSound('tap');
+    playSound('tap');
     navigator.vibrate?.(8);
     net.connection.sendEmote('alert');
   }, [net]);

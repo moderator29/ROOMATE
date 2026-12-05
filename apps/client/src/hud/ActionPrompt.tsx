@@ -9,7 +9,7 @@
 
 import { useState } from 'react';
 import { Hand, X } from 'lucide-react';
-import { VERB_LABEL, type InteractionVerb } from '@roomate/content';
+import { VERB_LABEL, objectLabel, type InteractionVerb } from '@roomate/content';
 import { tap } from '../ui/haptics.ts';
 import { cx } from '../ui/cx.ts';
 import { ProgressRing } from './ProgressRing.tsx';
@@ -52,6 +52,7 @@ export function ActionPrompt({ game }: ActionPromptProps): React.JSX.Element | n
   if (!target) return null;
   const first = target.interactions[0];
   if (!first) return null;
+  const name = objectLabel(target.kind);
 
   const run = (verb: InteractionVerb): void => {
     tap();
@@ -74,14 +75,14 @@ export function ActionPrompt({ game }: ActionPromptProps): React.JSX.Element | n
       >
         <Hand size={20} aria-hidden />
         <span>
-          {VERB_LABEL[first.verb]}
-          <span className={styles.actionSub}>{target.objectId.replace(/-/g, ' ')}</span>
+          {first.tag}
+          {name === undefined ? null : <span className={styles.actionSub}>{name}</span>}
         </span>
       </button>
 
       <Sheet
         open={sheetOpen}
-        title={target.objectId.replace(/-/g, ' ')}
+        title={name ?? VERB_LABEL[first.verb]}
         line="What are you doing with it?"
         onClose={() => {
           setSheetOpen(false);
@@ -101,7 +102,7 @@ export function ActionPrompt({ game }: ActionPromptProps): React.JSX.Element | n
           >
             <span className={styles.choiceNumber}>{index + 1}</span>
             <span>
-              <strong>{VERB_LABEL[def.verb]}</strong>
+              <strong>{def.tag}</strong>
               <br />
               {def.label}
             </span>

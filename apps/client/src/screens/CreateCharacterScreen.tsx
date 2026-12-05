@@ -99,7 +99,7 @@ export function CreateCharacterScreen({
           <div className={styles.stage}>
             <button
               type="button"
-              className={styles.paddle}
+              className={cx(styles.paddle, styles.paddleLeft)}
               onClick={() => {
                 cycle(-1);
               }}
@@ -126,7 +126,7 @@ export function CreateCharacterScreen({
                   >
                     <span className={styles.preview}>
                       {renderPreview?.(character.id, selected) ?? (
-                        <RaccoonMark characterId={character.id} variant="body" size={86} />
+                        <RaccoonMark characterId={character.id} variant="body" size={74} />
                       )}
                     </span>
                     <span className={styles.plinth} aria-hidden="true" />
@@ -138,7 +138,7 @@ export function CreateCharacterScreen({
 
             <button
               type="button"
-              className={styles.paddle}
+              className={cx(styles.paddle, styles.paddleRight)}
               onClick={() => {
                 cycle(1);
               }}

@@ -22,6 +22,11 @@
   height: clamp(180px, 42vw, 54vh);
 }
 
+/* Inside a card the band is the whole card, not a share of the viewport. */
+.strip .art {
+  height: 100%;
+}
+
 .moon {
   position: absolute;
   top: clamp(12px, 3vh, 56px);

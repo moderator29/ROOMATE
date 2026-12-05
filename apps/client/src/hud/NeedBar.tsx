@@ -6,7 +6,7 @@
  * leans on A1's `Meter` for the track itself, so only the row is local.
  */
 
-import { Heart, Smile, Utensils } from 'lucide-react';
+import { Heart, Smile, Soup } from 'lucide-react';
 import type { HudMeterKey } from '@roomate/content';
 import { Meter, type MeterTone } from '../ui/Meter.tsx';
 import { cx } from '../ui/cx.ts';
@@ -14,7 +14,7 @@ import styles from './hud.module.css';
 
 const ICON = {
   health: Heart,
-  hunger: Utensils,
+  hunger: Soup,
   sanity: Smile,
 } as const satisfies Record<HudMeterKey, unknown>;
 
@@ -48,7 +48,7 @@ export function NeedBar({
       <span className={cx(styles.needIcon, styles[meter], critical && styles.critical)}>
         <Icon size={16} aria-hidden />
       </span>
-      <Meter label={label} value={value / 100} tone={tone} slim />
+      <Meter label={label} value={value / 100} tone={tone} />
     </div>
   );
 }

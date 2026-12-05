@@ -1,3 +1,4 @@
+import { cx } from './cx.ts';
 import styles from './NightCity.module.css';
 
 /**
@@ -121,35 +122,52 @@ function Row({
   );
 }
 
-export function NightCity(): React.JSX.Element {
+export interface NightCityProps {
+  /**
+   * `full` is the screen-sized sky with a moon and stars. `strip` is the
+   * skyline alone, for a card that is only a band tall and would clip them.
+   */
+  readonly variant?: 'full' | 'strip';
+}
+
+export function NightCity({ variant = 'full' }: NightCityProps): React.JSX.Element {
+  const full = variant === 'full';
   return (
-    <div className={styles.sky} aria-hidden="true" data-testid="night-city">
-      <div className={styles.haze} />
+    <div
+      className={cx(styles.sky, !full && styles.strip)}
+      aria-hidden="true"
+      data-testid="night-city"
+    >
+      {full ? <div className={styles.haze} /> : null}
 
-      <svg
-        className={styles.stars}
-        viewBox="0 0 400 200"
-        preserveAspectRatio="none"
-        focusable="false"
-      >
-        <g fill="#fff6e4" opacity="0.55">
-          <circle cx="128" cy="26" r="1.4" />
-          <circle cx="196" cy="14" r="1.1" />
-          <circle cx="268" cy="36" r="1.6" />
-          <circle cx="330" cy="18" r="1.2" />
-          <circle cx="366" cy="52" r="1.4" />
-          <circle cx="92" cy="72" r="1.1" />
-          <circle cx="232" cy="88" r="1.2" />
-          <circle cx="54" cy="118" r="1.1" />
-        </g>
-      </svg>
+      {full ? (
+        <svg
+          className={styles.stars}
+          viewBox="0 0 400 200"
+          preserveAspectRatio="none"
+          focusable="false"
+        >
+          <g fill="#fff6e4" opacity="0.55">
+            <circle cx="128" cy="26" r="1.4" />
+            <circle cx="196" cy="14" r="1.1" />
+            <circle cx="268" cy="36" r="1.6" />
+            <circle cx="330" cy="18" r="1.2" />
+            <circle cx="366" cy="52" r="1.4" />
+            <circle cx="92" cy="72" r="1.1" />
+            <circle cx="232" cy="88" r="1.2" />
+            <circle cx="54" cy="118" r="1.1" />
+          </g>
+        </svg>
+      ) : null}
 
-      <svg className={styles.moon} viewBox="0 0 44 44" focusable="false">
-        <circle cx="22" cy="22" r="19" fill="#fff6e4" opacity="0.95" />
-        <circle cx="15" cy="17" r="4" fill="#e6d8c0" opacity="0.75" />
-        <circle cx="28" cy="27" r="2.6" fill="#e6d8c0" opacity="0.75" />
-        <circle cx="26" cy="13" r="1.8" fill="#e6d8c0" opacity="0.6" />
-      </svg>
+      {full ? (
+        <svg className={styles.moon} viewBox="0 0 44 44" focusable="false">
+          <circle cx="22" cy="22" r="19" fill="#fff6e4" opacity="0.95" />
+          <circle cx="15" cy="17" r="4" fill="#e6d8c0" opacity="0.75" />
+          <circle cx="28" cy="27" r="2.6" fill="#e6d8c0" opacity="0.75" />
+          <circle cx="26" cy="13" r="1.8" fill="#e6d8c0" opacity="0.6" />
+        </svg>
+      ) : null}
 
       <svg
         className={styles.art}

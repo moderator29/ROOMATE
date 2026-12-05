@@ -30,7 +30,7 @@ export function Footsteps({ motion }: { readonly motion: MotionRef }): null {
     phase.current += delta * (running ? RUN_CADENCE : WALK_CADENCE);
     if (phase.current >= 1) {
       phase.current -= 1;
-      void playSound(running ? 'stepRun' : 'stepWalk');
+      playSound(running ? 'stepRun' : 'stepWalk');
     }
   });
 

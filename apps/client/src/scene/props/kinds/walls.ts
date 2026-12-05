@@ -7,7 +7,7 @@
  */
 
 import { PALETTE, PROPS, type ObjectDef } from '@roomate/content';
-import { box, cylinder, decal, type Part } from '../shapes.tsx';
+import { box, cylinder, lightPool, type Part } from '../shapes.tsx';
 
 export function picture(o: ObjectDef): Part[] {
   const { width: w, depth: d, height: h } = o;
@@ -176,10 +176,7 @@ export function window(o: ObjectDef): Part[] {
       }),
     ),
     // Daylight on the floor under the window.
-    decal(PROPS.glowWarm, [0, floor + 0.013, 1.1], [w * 1.2, 1.9], {
-      surface: 'soft',
-      opacity: 0.13,
-    }),
+    ...lightPool(PROPS.glowWarm, [0, floor + 0.013, 1], w * 0.9),
   ];
 }
 

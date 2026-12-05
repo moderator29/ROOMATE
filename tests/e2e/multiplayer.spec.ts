@@ -1,0 +1,145 @@
+/**
+ * Two real browsers, one flat.
+ *
+ * This is the gate for the demo: two separate browser contexts join the same
+ * room, see each other, watch each other move, and watch the fridge open.
+ * Nothing here is mocked — a real Colyseus server is on the other end.
+ *
+ * Run it with a server and client already up:
+ *   PORT=2570 pnpm --filter @roomate/server dev
+ *   VITE_SERVER_URL=http://localhost:2570 pnpm --filter @roomate/client dev --port 5174
+ *   E2E_BASE_URL=http://localhost:5174 pnpm test:e2e multiplayer
+ */
+
+import { expect, test, type Page } from '@playwright/test';
+
+const SHOTS = 'docs/screens/multiplayer';
+
+/** Where the fridge is reached from, and where a raccoon spawns. */
+const FRIDGE_WALK_MS = 7000;
+
+async function join(page: Page, name: string, code: string | null): Promise<void> {
+  const url = code === null ? '/net.html?debug=1' : `/net.html?flat=${code}&debug=1`;
+  await page.goto(url);
+  await page.getByTestId('join-name').fill(name);
+  await page.getByTestId('play').click();
+  await expect(page.getByTestId('net-game')).toBeVisible();
+  await expect(page.getByTestId('flat-count')).toContainText('in the flat', { timeout: 20_000 });
+}
+
+/** The flat code the first browser ended up in, read from its address bar. */
+async function codeOf(page: Page): Promise<string> {
+  await expect
+    .poll(async () => new URL(page.url()).searchParams.get('flat'), { timeout: 20_000 })
+    .not.toBeNull();
+  const code = new URL(page.url()).searchParams.get('flat');
+  if (code === null) throw new Error('The first browser never got a room code');
+  return code;
+}
+
+/** Hold a key for a while, so the raccoon actually walks. */
+async function hold(page: Page, key: string, ms: number): Promise<void> {
+  await page.keyboard.down(key);
+  await page.waitForTimeout(ms);
+  await page.keyboard.up(key);
+}
+
+test('two raccoons share one flat', async ({ browser }) => {
+  const one = await browser.newContext();
+  const two = await browser.newContext();
+  const host = await one.newPage();
+  const guest = await two.newPage();
+
+  const consoleErrors: string[] = [];
+  for (const page of [host, guest]) {
+    page.on('console', (message) => {
+      if (message.type() === 'error') consoleErrors.push(message.text());
+    });
+  }
+
+  await join(host, 'Ada', null);
+  const code = await codeOf(host);
+  expect(code).toMatch(/^[BCDFGHJKLMNPRSTVWXZ]{4}$/);
+
+  await join(guest, 'Bo', code);
+
+  // Both browsers agree that there are two raccoons in the flat.
+  await expect(host.getByTestId('flat-count')).toContainText('2 in the flat', { timeout: 20_000 });
+  await expect(guest.getByTestId('flat-count')).toContainText('2 in the flat', { timeout: 20_000 });
+
+  // Each sees the other's nameplate, with the other player's name on it.
+  await expect(host.locator('[data-testid="nameplate"][data-name="Bo"]')).toBeVisible({
+    timeout: 20_000,
+  });
+  await expect(guest.locator('[data-testid="nameplate"][data-name="Ada"]')).toBeVisible({
+    timeout: 20_000,
+  });
+
+  await host.screenshot({ path: `${SHOTS}/host-joined.png` });
+  await guest.screenshot({ path: `${SHOTS}/guest-joined.png` });
+
+  // The guest watches the host walk: sample the host's nameplate position in
+  // the guest's own window, before and after.
+  const plate = guest.locator('[data-testid="nameplate"][data-name="Ada"]');
+  const before = await plate.boundingBox();
+  await host.bringToFront();
+  await hold(host, 'KeyD', 2500);
+  await guest.waitForTimeout(500);
+  const after = await plate.boundingBox();
+
+  expect(before).not.toBeNull();
+  expect(after).not.toBeNull();
+  const moved = Math.hypot((after?.x ?? 0) - (before?.x ?? 0), (after?.y ?? 0) - (before?.y ?? 0));
+  expect(moved, 'the guest should see the host move across the room').toBeGreaterThan(30);
+
+  await guest.screenshot({ path: `${SHOTS}/guest-sees-host-move.png` });
+
+  // The host walks the rest of the way to the fridge and opens it; the guest's
+  // own copy of the room state must change too.
+  await hold(host, 'KeyD', FRIDGE_WALK_MS);
+  await hold(host, 'KeyW', 1500);
+  await host.getByTestId('use-fridge').click();
+
+  await expect(guest.getByTestId('use-fridge')).toContainText('Close fridge', { timeout: 15_000 });
+  await expect(host.getByTestId('use-fridge')).toContainText('Close fridge');
+
+  await host.screenshot({ path: `${SHOTS}/host-fridge-open.png` });
+  await guest.screenshot({ path: `${SHOTS}/guest-sees-fridge-open.png` });
+
+  // The debug overlay is where the measurements come from.
+  const ping = await host.getByTestId('debug-ping').textContent();
+  const fps = await host.getByTestId('debug-fps').textContent();
+  const players = await host.getByTestId('debug-players').textContent();
+  expect(players).toBe('2');
+  test.info().annotations.push(
+    { type: 'ping', description: ping ?? '' },
+    { type: 'fps', description: fps ?? '' },
+  );
+
+  expect(consoleErrors, consoleErrors.join('\n')).toEqual([]);
+
+  await one.close();
+  await two.close();
+});
+
+test('the invite link copies and the toast confirms', async ({ browser }) => {
+  const context = await browser.newContext({ permissions: ['clipboard-read', 'clipboard-write'] });
+  const page = await context.newPage();
+  await join(page, 'Cass', null);
+  await page.getByTestId('copy-invite').click();
+  await expect(page.getByText('Invite link copied')).toBeVisible();
+  const copied = await page.evaluate(() => navigator.clipboard.readText());
+  expect(copied).toContain('flat=');
+  await context.close();
+});
+
+test('the debug overlay stays hidden without the flag', async ({ browser }) => {
+  const context = await browser.newContext();
+  const page = await context.newPage();
+  await page.goto('/net.html');
+  await page.getByTestId('join-name').fill('Dee');
+  await page.getByTestId('play').click();
+  await expect(page.getByTestId('net-game')).toBeVisible();
+  await expect(page.getByTestId('debug-overlay')).toHaveCount(0);
+  await context.close();
+});

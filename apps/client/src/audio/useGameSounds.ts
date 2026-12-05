@@ -20,13 +20,13 @@ export function useGameSounds(): void {
     return net.onSimEvent((event) => {
       switch (event.kind) {
         case 'fridgeOpen':
-          void playSound('fridgeOpen');
+          playSound('fridgeOpen');
           break;
         case 'fridgeClose':
-          void playSound('fridgeClose');
+          playSound('fridgeClose');
           break;
         case 'emote':
-          void playSound('emote');
+          playSound('emote');
           break;
         default:
           // Needs, the clock and chore outcomes land with Agent A3's systems;
@@ -41,11 +41,11 @@ export function useGameSounds(): void {
     previousStatus.current = status;
     if (status === before) return;
     if (status === 'connected') {
-      void playSound('success');
+      playSound('success');
       startMusic();
     }
     if (status === 'reconnecting' || status === 'failed') {
-      void playSound('error');
+      playSound('error');
     }
   }, [status]);
 }

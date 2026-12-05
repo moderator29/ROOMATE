@@ -35,7 +35,7 @@ export const SHELL_COPY = {
   'home.row.leaderboard.subtitle': "See who's the best",
   'home.banner.line': 'Flat 3B is still standing.',
   'home.banner.sub': 'Four raccoons, one kitchen, rent on Friday.',
-  'home.player.unnamed': 'New roommate',
+  'home.player.unnamed': 'New roomate',
 
   // Tabs
   'tab.home': 'Home',
@@ -101,7 +101,7 @@ export const SHELL_COPY = {
   'friends.heading': 'Your flat',
   'friends.empty.title': 'Nobody here yet',
   'friends.empty.line': 'Friends you meet in the flat show up here, with whatever they owe you.',
-  'friends.empty.action': 'Invite a roommate',
+  'friends.empty.action': 'Invite a roomate',
   'friends.invite.toast': 'Invites open when the flat does.',
   'shop.title': 'Shop',
   'shop.heading': 'Stock',

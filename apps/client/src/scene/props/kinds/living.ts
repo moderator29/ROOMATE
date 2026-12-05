@@ -8,7 +8,17 @@
  */
 
 import { PALETTE, PROPS, type ObjectDef } from '@roomate/content';
-import { ball, box, cone, cylinder, decal, round, type Part, type Vec3 } from '../shapes.tsx';
+import {
+  ball,
+  box,
+  cone,
+  cylinder,
+  decal,
+  lightPool,
+  round,
+  type Part,
+  type Vec3,
+} from '../shapes.tsx';
 import { NODE } from './kitchen.ts';
 
 /** A tapered leg, the one shape every piece of furniture here stands on. */
@@ -70,10 +80,7 @@ export function tv(o: ObjectDef): Part[] {
     }),
     box(PROPS.charcoal, [0, -0.04, 0], [w * 0.28, 0.08, d + 0.14]),
     // What the screen throws on the room in front of it.
-    decal(PROPS.glowCool, [0, -(o.elevation ?? 0) + 0.014, 0.9], [w * 1.6, 1.6], {
-      surface: 'soft',
-      opacity: 0.1,
-    }),
+    ...lightPool(PROPS.glowCool, [0, -(o.elevation ?? 0) + 0.013, 0.8], 1.1),
   ];
 }
 
@@ -140,9 +147,9 @@ export function stool(o: ObjectDef): Part[] {
 export function rug(o: ObjectDef): Part[] {
   const { width: w, depth: d } = o;
   return [
-    decal(PROPS.rug, [0, 0.006, 0], [w, d]),
-    decal(PROPS.rugStripe, [0, 0.008, 0], [w * 0.82, d * 0.74]),
-    decal(PROPS.rug, [0, 0.01, 0], [w * 0.52, d * 0.44]),
+    decal(PROPS.rug, [0, 0.006, 0], [w, d], { surface: 'floor' }),
+    decal(PROPS.rugStripe, [0, 0.008, 0], [w * 0.82, d * 0.74], { surface: 'floor' }),
+    decal(PROPS.rug, [0, 0.01, 0], [w * 0.52, d * 0.44], { surface: 'floor' }),
   ];
 }
 
@@ -161,7 +168,9 @@ export function plant(o: ObjectDef): Part[] {
       i % 2 === 0 ? PROPS.leaf : PROPS.leafDeep,
       [0, potH + canopy * 0.46 * spec.scale, 0],
       [w * 0.33 * spec.scale, canopy * spec.scale],
-      { turn: [spec.tilt, spec.turn, 0], surface: 'leaf' },
+      // Flattened, so each one reads as a broad leaf blade rather than a
+      // little conifer. Refs 04 and 25 are all big flat leaves.
+      { turn: [spec.tilt, spec.turn, 0], scale: [1, 1, 0.3], surface: 'leaf' },
     ),
   );
   return [
@@ -188,10 +197,8 @@ export function lamp(o: ObjectDef): Part[] {
       pivot: [0, 0, 0],
     }),
     // The warm pool it paints on the floor. Painted, not a light: the budget
-    // is one hemisphere and one sun.
-    decal(PROPS.glowWarm, [0, -(o.elevation ?? 0) + 0.016, 0], [w * 5.5, w * 5.5], {
-      surface: 'soft',
-      opacity: 0.16,
-    }),
+    // is one hemisphere and one sun. Two discs, so the edge steps down
+    // instead of stopping dead.
+    ...lightPool(PROPS.glowWarm, [0, -(o.elevation ?? 0) + 0.015, 0], w * 3.4),
   ];
 }

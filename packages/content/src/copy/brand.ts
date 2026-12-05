@@ -44,6 +44,9 @@ export const BRAND_COPY = {
     id: 'brand.invite.share.code',
     text: 'Join my flat in ROOMATE. Room code: {code}',
   },
-  inviteCopied: { id: 'brand.invite.copied', text: 'Link copied. Send it before they change their mind.' },
+  inviteCopied: {
+    id: 'brand.invite.copied',
+    text: 'Link copied. Send it before they change their mind.',
+  },
   studio: { id: 'brand.studio', text: 'EBEN STUDIO' },
 } as const satisfies CopyGroup;

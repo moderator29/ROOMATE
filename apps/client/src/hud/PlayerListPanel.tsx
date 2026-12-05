@@ -1,5 +1,5 @@
 /**
- * The roommate list, top left on the board: `Roommates (4/4)`, a row each,
+ * The roommate list, top left on the board: `Roomates (4/4)`, a row each,
  * gold ring, online dot, name, level and a crown on the host.
  *
  * On a phone it is an avatar stack that opens the list as a sheet, which is
@@ -33,7 +33,7 @@ export function PlayerListPanel({ players }: PlayerListPanelProps): React.JSX.El
         onClick={() => {
           setOpen(true);
         }}
-        aria-label={`Roommates, ${list.length} here`}
+        aria-label={`Roomates, ${list.length} here`}
         data-testid="roommate-stack"
       >
         {list.slice(0, 3).map((player) => (
@@ -48,7 +48,7 @@ export function PlayerListPanel({ players }: PlayerListPanelProps): React.JSX.El
 
       <Sheet
         open={open}
-        title={`Roommates (${list.length}/${Math.max(4, list.length)})`}
+        title={`Roomates (${list.length}/${Math.max(4, list.length)})`}
         line="Everyone currently in Flat 3B."
         onClose={() => {
           setOpen(false);

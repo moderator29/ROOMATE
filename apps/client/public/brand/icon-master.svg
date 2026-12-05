@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img">
+<title>ROOMATE</title>
+<defs>
+<radialGradient id="night" cx="0.5" cy="0.38" r="0.78">
+  <stop offset="0" stop-color="#221a4a"/>
+  <stop offset="0.62" stop-color="#171233"/>
+  <stop offset="1" stop-color="#171233"/>
+</radialGradient>
+<linearGradient id="goldFace" x1="0" y1="0" x2="0" y2="1">
+  <stop offset="0" stop-color="#f5b427"/>
+  <stop offset="0.62" stop-color="#f5b427"/>
+  <stop offset="1" stop-color="#c8830d"/>
+</linearGradient>
+</defs>
+<rect width="512" height="512" fill="url(#night)"/>
+<g transform="translate(138.72 213.33) scale(2.35)">
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="50" cy="50" r="37" stroke="#120e26" stroke-width="37" transform="translate(0 10)"/>
+<circle cx="50" cy="50" r="37" stroke="#120e26" stroke-width="37"/>
+<circle cx="50" cy="50" r="37" stroke="#c8830d" stroke-width="26" transform="translate(0 10)"/>
+<circle cx="50" cy="50" r="37" stroke="url(#goldFace)" stroke-width="26"/>
+</g>
+<g transform="translate(4 -63.12) scale(0.92) rotate(-8 50 86)">
+<g stroke="#120e26" stroke-width="9" stroke-linejoin="round" stroke-linecap="round">
+<path d="M9,62L3,16C3,11 8,9 12,13L30,34L44,8C47,2 53,2 56,8L70,34L88,13C92,9 97,11 97,16L91,62Z" fill="url(#goldFace)"/>
+<path d="M8,62H92A7,7 0 0 1 92,80H8A7,7 0 0 1 8,62Z" fill="url(#goldFace)"/>
+</g>
+<circle cx="14" cy="26" r="6" fill="#fff6e4"/><circle cx="50" cy="22" r="8" fill="#fff6e4"/><circle cx="86" cy="26" r="6" fill="#fff6e4"/>
+</g>
+</g>
+</svg>

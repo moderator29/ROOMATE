@@ -36,7 +36,10 @@ export const SCREEN_COPY = {
       settings: { id: 'screen.home.action.settings', text: 'Settings' },
       settingsSubtitle: { id: 'screen.home.action.settings.sub', text: 'Adjust your game' },
       leaderboard: { id: 'screen.home.action.leaderboard', text: 'Leaderboard' },
-      leaderboardSubtitle: { id: 'screen.home.action.leaderboard.sub', text: "See who's the best!" },
+      leaderboardSubtitle: {
+        id: 'screen.home.action.leaderboard.sub',
+        text: "See who's the best!",
+      },
       addCoins: { id: 'screen.home.action.coins', text: 'Add coins' },
     },
   },
@@ -131,7 +134,7 @@ export const SCREEN_COPY = {
       choresDone: { id: 'screen.stats.chores', text: 'Chores done' },
       snacksStolen: { id: 'screen.stats.snacks', text: 'Snacks taken' },
       hoursSlept: { id: 'screen.stats.sleep', text: 'Hours slept' },
-      roommatesMet: { id: 'screen.stats.roommates', text: 'Roommates met' },
+      roommatesMet: { id: 'screen.stats.roommates', text: 'Roomates met' },
     },
   },
   inventory: {
@@ -176,7 +179,7 @@ export const SCREEN_COPY = {
   hud: {
     title: { id: 'screen.hud.title', text: 'Flat 3B' },
     actions: {
-      roommates: { id: 'screen.hud.roommates', text: 'Roommates ({count}/{max})' },
+      roommates: { id: 'screen.hud.roommates', text: 'Roomates ({count}/{max})' },
       day: { id: 'screen.hud.day', text: 'Day {day}' },
       currentQuest: { id: 'screen.hud.quest', text: 'Current quest' },
       wheelHome: { id: 'screen.hud.wheel.home', text: 'Actions' },

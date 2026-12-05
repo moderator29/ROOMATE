@@ -12,23 +12,19 @@ export const ROOM_QUERY_KEY = 'flat';
  * development the server runs beside the client on 2567, including when the
  * page is opened from a phone on the same network.
  */
+/** Vite replaces this at build time; it is a string or undefined. */
+function configuredServerUrl(): string | undefined {
+  const value: unknown = import.meta.env['VITE_SERVER_URL'];
+  return typeof value === 'string' ? value : undefined;
+}
+
 export function serverUrl(): string {
-  const configured = import.meta.env['VITE_SERVER_URL'];
-  if (typeof configured === 'string' && /^(https?|wss?):\/\//.test(configured)) {
+  const configured = configuredServerUrl();
+  if (configured !== undefined && /^(https?|wss?):\/\//.test(configured)) {
     return configured.replace(/\/+$/, '');
   }
   const { protocol, hostname } = window.location;
   return `${protocol === 'https:' ? 'https' : 'http'}://${hostname}:2567`;
-}
-
-/** True when no server has been configured for a built client. */
-export function serverUrlIsPlaceholder(): boolean {
-  const configured = import.meta.env['VITE_SERVER_URL'];
-  return (
-    typeof configured === 'string' &&
-    configured.length > 0 &&
-    !/^(https?|wss?):\/\//.test(configured)
-  );
 }
 
 /** The code in the page's address, if there is a usable one. */

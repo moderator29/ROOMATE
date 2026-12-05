@@ -1,16 +1,27 @@
 {
+  "id": "/",
   "name": "ROOMATE: Life in the Trenches",
   "short_name": "ROOMATE",
-  "description": "Raccoon roommates share one flat. Survive rent, chores and each other.",
+  "description": "Four raccoons, one flat, one rent day. Survive the chores, the pranks and each other.",
+  "categories": ["games", "entertainment"],
+  "lang": "en",
+  "dir": "ltr",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#46503f",
-  "theme_color": "#7ba169",
+  "background_color": "#171233",
+  "theme_color": "#171233",
   "icons": [
+    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
     { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
     { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "/icon-512-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    { "src": "/apple-touch-icon.png", "sizes": "180x180", "type": "image/png", "purpose": "any" }
   ]
 }

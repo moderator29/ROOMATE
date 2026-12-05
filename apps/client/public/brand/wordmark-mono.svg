@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-14 -83.56 584 203.06" fill="currentColor" color="#f5b427" role="img">
+<title>ROOMATE</title>
+<g fill="none" stroke="currentColor" stroke-width="26" stroke-linecap="round" stroke-linejoin="round">
+<path transform="translate(0 0)" d="M13,87V13M13,13H40A17,17 0 0 1 40,47H13M36,47L59,87"/>
+<path transform="translate(78 0)" d="M13,50A25,37 0 1 0 63,50A25,37 0 1 0 13,50"/>
+<path transform="translate(160 0)" d="M13,50A25,37 0 1 0 63,50A25,37 0 1 0 13,50"/>
+<path transform="translate(242 0)" d="M13,87V13L42,57L71,13V87"/>
+<path transform="translate(332 0)" d="M13,87L38,13L63,87M22,63H54"/>
+<path transform="translate(414 0)" d="M13,13H57M35,13V87"/>
+<path transform="translate(490 0)" d="M53,13H13V87H53M13,50H46"/>
+</g>
+<g transform="translate(68 -69.56) scale(0.96) rotate(-8 50 86)">
+<path d="M9,62L3,16C3,11 8,9 12,13L30,34L44,8C47,2 53,2 56,8L70,34L88,13C92,9 97,11 97,16L91,62Z" fill="currentColor"/>
+<path d="M8,62H92A7,7 0 0 1 92,80H8A7,7 0 0 1 8,62Z" fill="currentColor"/>
+</g>
+</svg>

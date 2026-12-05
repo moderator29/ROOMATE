@@ -12,8 +12,8 @@
  */
 
 import { useState } from 'react';
-import { Brush, ChefHat, Drama, MessageCircle, Settings, UserRoundPlus } from 'lucide-react';
-import { CoinChip } from '../ui/CoinChip.tsx';
+import { Brush, ChefHat, Coins, Drama, MessageCircle, Settings, UserRoundPlus } from 'lucide-react';
+import { formatCoins } from '@roomate/content';
 import { ActionPrompt } from './ActionPrompt.tsx';
 import { AlertCard } from './AlertCard.tsx';
 import { ClockPill } from './ClockPill.tsx';
@@ -25,6 +25,7 @@ import { QuestCard } from './QuestCard.tsx';
 import { RadialMenu, type RadialItem } from './RadialMenu.tsx';
 import { RoomTitle } from './RoomTitle.tsx';
 import { SpeechLayer } from './SpeechLayer.tsx';
+import { cx } from '../ui/cx.ts';
 import { useGameStore } from '../game/store.ts';
 import type { GameApi } from '../game/types.ts';
 import styles from './hud.module.css';
@@ -100,7 +101,10 @@ export function Hud({ game, onSettings }: HudProps): React.JSX.Element {
         <ClockPill />
         <div className={styles.topRight}>
           <div className={styles.topRightRow}>
-            <CoinChip amount={Math.round(balance)} />
+            <span className={cx(styles.pill, styles.coinChip)} data-testid="coin-chip">
+              <Coins size={16} aria-hidden color="var(--c-gold)" />
+              <span aria-label={`${formatCoins(balance)} coins`}>{formatCoins(balance)}</span>
+            </span>
             <button
               type="button"
               className={styles.iconButton}

@@ -169,10 +169,10 @@ export const CAMERA = {
    * portrait pulls back rather than showing a single corner, and a wide
    * desktop window does not end up staring at the far wall.
    */
-  framedWidth: 8,
+  framedWidth: 11,
   /** Bounds on that distance, so neither extreme viewport looks silly. */
   distanceNear: 10,
-  distanceMid: 18,
+  distanceMid: 24,
   smoothingMs: 150,
 } as const;
 

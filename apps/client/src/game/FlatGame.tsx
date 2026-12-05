@@ -14,7 +14,8 @@ import { LocalPlayer } from '../scene/LocalPlayer.tsx';
 import { Joystick } from '../input/Joystick.tsx';
 import { useInput } from '../input/useInput.ts';
 import { Hud } from '../hud/Hud.tsx';
-import { WorldTags } from './WorldTags.tsx';
+import { TagProjector } from './TagProjector.tsx';
+import { WorldTagLayer } from './WorldTagLayer.tsx';
 import { useGame } from './useGame.ts';
 
 /** How far up the raccoon the camera aims, in metres. */
@@ -58,8 +59,9 @@ export function FlatGame({ characterId, seed, onSettings }: FlatGameProps): Reac
           input={input}
           onMove={onMove}
         />
-        <WorldTags game={game} focusRef={focus} />
+        <TagProjector />
       </HouseScene>
+      <WorldTagLayer game={game} focusRef={focus} />
       <Joystick onChange={input.setStick} />
       <Hud game={game} {...(onSettings === undefined ? {} : { onSettings })} />
     </div>

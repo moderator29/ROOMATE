@@ -119,7 +119,7 @@ export function audioIsUnlocked(): boolean {
   return unlocked && (context === undefined || context.state === 'running');
 }
 
-export async function playSound(id: SoundId): Promise<void> {
+export function playSound(id: SoundId): void {
   if (!unlocked) return;
   const def = SOUNDS[id];
   const howl = howlFor(id);

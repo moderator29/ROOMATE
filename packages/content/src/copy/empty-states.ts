@@ -35,7 +35,10 @@ export const EMPTY_STATE_COPY = {
     action: { id: 'empty.leaderboard.action', text: 'Play' },
   },
   leaderboardFriends: {
-    headline: { id: 'empty.leaderboard.friends.headline', text: 'None of your friends have played.' },
+    headline: {
+      id: 'empty.leaderboard.friends.headline',
+      text: 'None of your friends have played.',
+    },
     body: { id: 'empty.leaderboard.friends.body', text: 'Invite one and settle it properly.' },
   },
   events: {

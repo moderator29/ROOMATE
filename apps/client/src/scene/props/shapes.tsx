@@ -128,6 +128,17 @@ export const decal = (
   extra: PartExtra = {},
 ): Part => part({ form: 'decal', size }, colour, at, extra);
 
+/**
+ * A painted pool of light: two discs, the outer one fainter, so the edge
+ * steps down rather than ending in a hard line. There are no textures in
+ * this project, so a gradient has to be built out of geometry.
+ */
+export function lightPool(colour: string, at: Vec3, radius: number): Part[] {
+  return [
+    disc(colour, at, radius, { surface: 'soft', opacity: 0.07 }),
+    disc(colour, [at[0], at[1] + 0.002, at[2]], radius * 0.6, { surface: 'soft', opacity: 0.1 }),
+  ];
+}
 /** Corner radius of a rounded box, held under a quarter of the short side. */
 const CORNER = 0.06;
 /** Round shapes are low-poly on purpose; this is the budget for a full turn. */
@@ -212,7 +223,10 @@ export function mergeParts(placed: readonly PlacedPart[]): MergedMesh[] {
     const key = keyOf(surface, p.colour, opacity);
     // Baked geometry has no index in common across shapes, so everything is
     // flattened first: merging mixes indexed and non-indexed otherwise.
-    const geometry = geometryFor(p.shape).toNonIndexed();
+    const built = geometryFor(p.shape);
+    // Merging mixes indexed and non-indexed geometry otherwise. Extruded
+    // shapes arrive flattened already, so only index the ones that are.
+    const geometry = built.index ? built.toNonIndexed() : built;
     geometry.applyMatrix4(matrix);
     const bucket = pieces.get(key);
     if (bucket) bucket.push(geometry);

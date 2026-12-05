@@ -35,7 +35,7 @@ export function PlayerListPanel({
   testId,
 }: PlayerListPanelProps): React.JSX.Element {
   const wide = useIsWide();
-  const title = `Roommates (${players.length}/${capacity})`;
+  const title = `Roomates (${players.length}/${capacity})`;
 
   if (compact || !wide) {
     return (

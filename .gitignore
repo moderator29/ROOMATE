@@ -12,3 +12,4 @@ tools/meshy/downloads/
 .DS_Store
 *.log
 *.tsbuildinfo
+*.tmp.*

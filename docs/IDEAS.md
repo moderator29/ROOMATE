@@ -182,3 +182,112 @@ sheet would have shown it in a second.
 - **Measure the draw calls in CI (medium).** The table in my reports is hand-run against a dev
   server. A Playwright check that fails the build when the room passes a ceiling would make it
   evidence rather than a note.
+
+## From the A4 two-browser demo pass (2026-12-05)
+
+- **A "someone is reconnecting" dot in the Roommates panel (small).** The server already keeps a
+  dropped player's row alive for a minute with `connected: false`, and the chip now ignores them.
+  A dimmed dot on their row with "back in a moment" would turn an invisible state into a bit of
+  warmth, and it is one boolean that already crosses the wire.
+- **Come back as the same raccoon after a reload (medium).** A refresh currently joins as a new
+  session, so the old one lingers as a ghost for up to a minute. Keeping the reconnection token in
+  `sessionStorage` and calling `client.reconnect` first would put the player back in their own
+  body, which is what a dropped phone call should feel like.
+- **A ping-coloured dot on each nameplate (small).** The HUD chip shows the local player's
+  connection quality; the nameplates show nothing. One tinted dot per plate, from the same eased
+  ping, would make a laggy roommate legible instead of mysterious.
+- **An error boundary around the canvas (small, and a real gap).** A failed asset fetch while the
+  scene is live takes the whole screen to white: there is nothing to catch it. One boundary with
+  the existing friendly panel and a reload button would mean the worst case is a card, not a blank
+  phone. A1 owns the shell, so this is a suggestion rather than a change.
+- **A smoke test against the live URL on every deploy (medium).** The two-browser test runs against
+  a local build today. Pointing the same spec at the production URL after each Vercel deploy, as a
+  GitHub Action, would mean nobody has to wonder whether the link the founder has still works.
+
+---
+
+## 2026-12-05 — Benchmark read: the Lagos Life / Vatar screens, and where we go
+
+The founder's side sent nine phone screenshots of a competing 3D life sim. The
+brief back was: *"if this is their 10, this should be our 0.5."* Taking that
+literally, here is what I actually see in those screens, split into what we
+already beat and what we do not. Each idea below says what it adds and roughly
+how big it is. Nothing here is approved; the ones marked **ASK** change scope
+and wait for a yes.
+
+### Where we are already ahead
+Their boot screen is a near-white page with a wordmark and "Loading your
+game…". Their landing is a flat blue gradient with a cookie banner over the
+fold and an empty middle. Their trait cards carry emoji. Their Personality
+step ships an untextured grey capsule with a sphere for a head — a placeholder,
+live, on a production screen. Our title, our character test and our flat are
+past all of that. We should not spend effort re-winning this.
+
+### Where they are genuinely ahead, and it matters
+
+**1. Depth of the creator.** They have Head / Hair / Skin / Body / Style as a
+left rail, a Face / Body toggle, face shape presets, and continuous sliders for
+jaw width, cheeks, chin length, chin depth. We have three fixed raccoons plus
+height and girth. Their creator takes five minutes and feels like a tool; ours
+takes thirty seconds and feels like a quiz. The fix is not more sliders — it is
+making the ones we have feel like craft. *In progress, this prompt (A1).*
+
+**2. Visible liveness.** "106k active today", "87.6M visits", "401 homes",
+"Elect a Governor". Before you sign up, you are told a world is running without
+you. Our title says nothing. **Only ever show a number we can source** — a
+faked count is a lie the founder would have to defend. *In progress, this
+prompt (A1), gated on real state.*
+
+**3. Reroll and undo everywhere.** A dice control on every step and an undo in
+the header. Cheap, and it is most of why their creator feels responsive.
+*In progress, this prompt (A1).*
+
+### New ideas from the read
+
+**4. A wardrobe layer over fixed characters (medium).** The honest tension: the
+founder approved three specific raccoons, so we cannot open a full
+create-a-raccoon without throwing that away. The way to get creator depth
+*without* breaking the approved cast is to keep the three silhouettes and make
+everything on top of them swappable — a hat, a jacket, a chain, a pair of
+shades, a shirt colour ramp. Same three characters, visibly yours. This is the
+single highest-value direction I can see and it is the one I would push for.
+**ASK** — it changes what the founder sees.
+
+**5. A character sheet instead of a character card (small).** When you finish
+the creator you currently get dropped into the flat. Give the last step a
+moment: the raccoon turns once on his stage, his name, his two traits and his
+build land as a sheet, and *then* the door opens. First impressions are made of
+moments like this and it costs one screen.
+
+**6. Depth-of-field and a held pose on the title (small).** The title raccoon
+stands still. Give him an idle that occasionally does something — adjusts the
+shades, scratches, looks at the camera — on a long random interval. The
+difference between "a model is loaded" and "someone is in there" is about four
+seconds of animation. *Partly covered by A2 this prompt.*
+
+**7. A thirty-second first session (medium).** Their flow is landing → signup →
+account → sim → personality → in. Five screens before anything happens. Ours
+should get a brand-new player **into the flat moving a raccoon inside thirty
+seconds**, with the creator available but skippable behind a "I'll pick later"
+that assigns one and lets them change it from the pause menu. The best demo is
+the one where the founder is playing before they have finished reading a screen.
+**ASK** — it reorders the approved flow.
+
+**8. A shareable moment (medium).** Their landing leans on social proof they
+collected over time; we have none and cannot fake it. What we *can* do is make
+the game produce something worth posting: a framed end-of-week card — your
+raccoon, the rent you did or did not make, one funny line about how the week
+went — rendered from the real save, saveable as an image. That is how the
+social proof gets earned rather than claimed. **ASK**.
+
+**9. Sound on the first tap (small).** iPhone audio unlocks on the Play button
+(CLAUDE.md §3). That unlock is a free opportunity: the first sound a player ever
+hears should be the game's signature, not a UI click. One warm chord under the
+title as it unlocks.
+
+**10. Kill every screen that can be reached but has nothing in it (small).**
+Before the founder's hands are on this, walk all fourteen routes and make sure
+none of them is an empty shell with a heading. An empty Friends list is fine if
+it says something in the game's voice; a bare heading is the thing that makes a
+product look unfinished, and it is exactly the mistake the competitor made with
+their grey capsule.

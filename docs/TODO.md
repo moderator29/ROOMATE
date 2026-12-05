@@ -358,8 +358,13 @@ Queued for the four, in order:
 - **A3** — kill the `Check / door front` debug string, Lucide icons on the
   needs card, quest card off the radial button at 390 px, then roommate
   autonomy: a schedule each, so the flat moves without the player.
-- **A4** — two-browser end-to-end on the live link, then the deploy: Vercel
-  client, Railway server, and `docs/DEMO.md` as the proof pack.
+- **A4** — two-browser end-to-end: **done, 7 of 7 passing against the
+  production build** (`tests/e2e/multiplayer.spec.ts`,
+  `tests/e2e/resilience.spec.ts`, shots in `docs/screens/multiplayer/`),
+  `docs/DEMO.md` written as the proof pack. The deploy itself is **blocked**:
+  Vercel has no GitHub login connection and there is no `VERCEL_TOKEN`;
+  `RAILWAY_TOKEN` is absent. Exact clicks in `docs/DEPLOY.md`. Next after the
+  tokens: deploy, then re-run the same specs against the live URL.
 
 ### Lead's own queue
 

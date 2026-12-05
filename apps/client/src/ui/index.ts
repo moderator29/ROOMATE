@@ -14,6 +14,7 @@ export { Chip, type ChipProps } from './Chip.tsx';
 export { CoachMark, type CoachAnchor, type CoachMarkProps } from './CoachMark.tsx';
 export { CoinChip, type CoinChipProps } from './CoinChip.tsx';
 export { EmptyState, type EmptyStateProps } from './EmptyState.tsx';
+export { ErrorBoundary, type ErrorBoundaryProps } from './ErrorBoundary.tsx';
 export { Field, type FieldProps } from './Field.tsx';
 export { MenuRow, type MenuRowProps, type MenuRowTone } from './MenuRow.tsx';
 export { Meter, type MeterProps, type MeterTone } from './Meter.tsx';

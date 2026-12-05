@@ -1,0 +1,139 @@
+/**
+ * A live raccoon for the shell: the real GLB, playing its idle clip.
+ *
+ * The founder's rule is that the only character reference is the Meshy
+ * raccoons, and that a still render of one is not good enough. So the shell
+ * shows the same files the flat does, animated, and drags them round on
+ * Create. The scene's own `CharacterRig` belongs to the world and to A2; this
+ * is the shell's small cousin, which only ever shows one raccoon standing on
+ * the spot.
+ *
+ * Three.js only loads when a screen asks for this, through `RaccoonPreview`,
+ * which also owns the loading skeleton: the GLB suspends this whole canvas.
+ */
+
+import { useEffect, useMemo, useRef } from 'react';
+import { Canvas, useFrame } from '@react-three/fiber';
+import { useAnimations, useGLTF, ContactShadows } from '@react-three/drei';
+import { MathUtils, type Group } from 'three';
+import { clone as cloneSkeleton } from 'three/examples/jsm/utils/SkeletonUtils.js';
+import { getCharacter, LIGHTING, type CharacterId } from '@roomate/content';
+import {
+  CHARACTER_HEIGHT_M,
+  applyNormalisation,
+  measureNormalisation,
+} from '../scene/normaliseCharacter.ts';
+
+/** Frames to let the mixer pose the skeleton before it is measured. */
+const SEAT_AFTER_FRAMES = 3;
+const GIVE_UP_AFTER_FRAMES = 90;
+/** How far the raccoon sways when nobody is touching it, in radians. */
+const SWAY = 0.22;
+const SWAY_SPEED = 0.45;
+
+/** Shared between the pointer handlers and the render loop. */
+export interface StageTurn {
+  /** Radians the player has dragged the raccoon round. */
+  yaw: number;
+  /** True while a finger is down, which stops the idle sway. */
+  dragging: boolean;
+}
+
+interface ModelProps {
+  readonly url: string;
+  readonly animated: boolean;
+  readonly turn: { readonly current: StageTurn };
+}
+
+function Model({ url, animated, turn }: ModelProps): React.JSX.Element {
+  const wrapper = useRef<Group>(null);
+  const seated = useRef(false);
+  const frames = useRef(0);
+  const gltf = useGLTF(url);
+  // One copy per mount: three pedestals must not share a skeleton.
+  const scene = useMemo(() => cloneSkeleton(gltf.scene), [gltf.scene]);
+  const { actions } = useAnimations(gltf.animations, wrapper);
+
+  useEffect(() => {
+    const idle = actions['idle'];
+    if (!idle) return;
+    idle.reset().fadeIn(0.2).play();
+    return () => {
+      idle.fadeOut(0.2);
+    };
+  }, [actions]);
+
+  useFrame((state, delta) => {
+    const group = wrapper.current;
+    if (!group) return;
+
+    // The files do not honour the model contract, so the raccoon is measured
+    // and seated once the mixer has posed it, exactly as the world rig does.
+    if (!seated.current) {
+      frames.current += 1;
+      if (frames.current >= SEAT_AFTER_FRAMES) {
+        const n = measureNormalisation(group, CHARACTER_HEIGHT_M);
+        if ((n.posed && n.measuredHeight > 0.3) || frames.current > GIVE_UP_AFTER_FRAMES) {
+          applyNormalisation(group, n);
+          seated.current = true;
+        }
+      }
+      group.visible = seated.current;
+    }
+
+    const target = turn.current.dragging
+      ? turn.current.yaw
+      : turn.current.yaw + Math.sin(state.clock.elapsedTime * SWAY_SPEED) * SWAY;
+    group.rotation.y = MathUtils.damp(group.rotation.y, target, 8, delta);
+    if (!animated) group.rotation.y = target;
+  });
+
+  return <primitive ref={wrapper} object={scene} />;
+}
+
+export interface RaccoonStageProps {
+  readonly characterId: CharacterId;
+  /** Play the idle clip. Off renders one frame and stops, for a side card. */
+  readonly animated: boolean;
+  readonly turn: { readonly current: StageTurn };
+}
+
+/** One raccoon on a transparent canvas, sized by its container. */
+export function RaccoonStage({
+  characterId,
+  animated,
+  turn,
+}: RaccoonStageProps): React.JSX.Element | null {
+  const model = getCharacter(characterId).model;
+  if (model === null) return null;
+
+  return (
+    <Canvas
+      camera={{ position: [0, 0.62, 2.35], fov: 32 }}
+      dpr={[1, 2]}
+      gl={{ antialias: true, alpha: true }}
+      frameloop={animated ? 'always' : 'demand'}
+      onCreated={({ camera }) => {
+        camera.lookAt(0, CHARACTER_HEIGHT_M * 0.46, 0);
+      }}
+    >
+      <hemisphereLight
+        args={[LIGHTING.hemisphere.sky, LIGHTING.hemisphere.ground, LIGHTING.hemisphere.intensity]}
+      />
+      <directionalLight
+        position={[2.4, 4.2, 3.2]}
+        color={LIGHTING.sun.colour}
+        intensity={LIGHTING.sun.intensity}
+      />
+      <Model url={model} animated={animated} turn={turn} />
+      <ContactShadows
+        position={[0, 0.001, 0]}
+        scale={2.2}
+        blur={2.4}
+        opacity={0.35}
+        far={1.4}
+        color={LIGHTING.contactShadow.colour}
+      />
+    </Canvas>
+  );
+}

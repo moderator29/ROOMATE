@@ -13,6 +13,9 @@ export interface PerfStats {
   triangles: number;
   /** Frames the renderer skipped because the tab was hidden. */
   paused: boolean;
+  /** Where the local raccoon is standing, in metres. */
+  x: number;
+  z: number;
 }
 
 export const perfStats: PerfStats = {
@@ -21,6 +24,8 @@ export const perfStats: PerfStats = {
   drawCalls: 0,
   triangles: 0,
   paused: false,
+  x: 0,
+  z: 0,
 };
 
 /** `?debug=1` and nothing else. The overlay never appears without it. */

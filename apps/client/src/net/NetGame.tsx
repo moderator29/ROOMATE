@@ -17,6 +17,7 @@ import { Joystick } from '../input/Joystick.tsx';
 import { useInput } from '../input/useInput.ts';
 import type { Motion } from '../scene/CharacterRig.tsx';
 import { AdaptiveQuality } from '../perf/AdaptiveQuality.tsx';
+import { perfStats } from '../perf/stats.ts';
 import { DebugOverlay } from '../perf/DebugOverlay.tsx';
 import { Footsteps } from '../audio/Footsteps.tsx';
 import { useGameSounds } from '../audio/useGameSounds.ts';
@@ -65,6 +66,9 @@ function Inside({ characterId }: { readonly characterId: CharacterId }): React.J
     motion.current.z = state.z;
     motion.current.speed = state.speed;
     motion.current.facing = state.facing;
+    // Read by the ?debug=1 overlay only.
+    perfStats.x = state.x;
+    perfStats.z = state.z;
     const point = FRIDGE?.interactAt;
     const near =
       point !== undefined && Math.hypot(state.x - point.x, state.z - point.z) <= REACH_M;

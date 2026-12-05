@@ -1,0 +1,25 @@
+.stage {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+}
+
+.stage canvas {
+  display: block;
+}
+
+/* A dragged raccoon must not drag the page with it. */
+.grab {
+  touch-action: none;
+  cursor: grab;
+}
+
+.grab:active {
+  cursor: grabbing;
+}
+
+.flat {
+  display: grid;
+  place-items: center;
+  height: 100%;
+}

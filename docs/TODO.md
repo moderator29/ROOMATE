@@ -257,6 +257,7 @@ Lead engineer keeps: `CharacterRig`, `CameraRig`, `LocalPlayer`, `PlayScreen`,
 - [x] Three.js loaded lazily, so the shell paints without the 3D bundle
 - [x] Swap the placeholder coin disc in `CoinChip` for A7's `/brand/coin.svg`
 - [ ] Swap `renderPreview` on the creation pedestals for the live 3D raccoons
+
 ### A1 block 2 (2026-12-05)
 
 - [x] `play` routes to the real `apps/client/src/game/FlatGame.tsx` through a new
@@ -289,22 +290,24 @@ Lead engineer keeps: `CharacterRig`, `CameraRig`, `LocalPlayer`, `PlayScreen`,
 - [ ] Rename internal identifiers (`roommatesMet`, `roommates-met`, `roommate-stack`, CSS classes) in one sweep once the agent fleet is idle
 
 ### Fleet plan from 2026-12-05
+
 Four agents stay loaded and get new work queued as they report in. Five finish
 what they are holding and stop.
 
-| Agent | Area | Status |
-| --- | --- | --- |
-| A1 | Shell & brand | keeps going |
-| A2 | World & art | keeps going |
-| A3 | Gameplay & HUD | keeps going |
-| A4 | Net, audio & ship | keeps going |
-| A5 | Global master design | finishes, then stops |
-| A8 | Gameplay docs | finishes, then stops |
-| A9 | Player guide & UX docs | finishes, then stops |
-| A10 | Technical & production docs | finishes, then stops |
-| A11 | Admin & master design docs | finishes, then stops |
+| Agent | Area                        | Status               |
+| ----- | --------------------------- | -------------------- |
+| A1    | Shell & brand               | keeps going          |
+| A2    | World & art                 | keeps going          |
+| A3    | Gameplay & HUD              | keeps going          |
+| A4    | Net, audio & ship           | keeps going          |
+| A5    | Global master design        | finishes, then stops |
+| A8    | Gameplay docs               | finishes, then stops |
+| A9    | Player guide & UX docs      | finishes, then stops |
+| A10   | Technical & production docs | finishes, then stops |
+| A11   | Admin & master design docs  | finishes, then stops |
 
 Queued for the four, in order:
+
 - **A1** — finish the `Avatar.tsx` / `Meter.tsx` typecheck errors, then the
   first-run welcome journey: welcome, name and character, meet the household,
   learn to move, first quest. Skippable and resumable.
@@ -317,11 +320,13 @@ Queued for the four, in order:
   client, Railway server, and `docs/DEMO.md` as the proof pack.
 
 ### Lead's own queue
+
 - [ ] Camera: raccoon is out of frame, band of empty backdrop across the top third
-- [ ] Remove the stray `apps/client/hud-preview.html` (a second Vite entry point)
+- [x] Remove the stray `apps/client/hud-preview.html` (a second Vite entry point) — A3 removed it with its other scratch files, 2026-12-05
 - [ ] Add `export * from './copy/index.js';` to `packages/content/src/index.ts`
 
 ### The one-day architectural guard (Gate 1, do before more content)
+
 Three agents that never spoke to each other — A5, A8 and A10 — independently
 reached the same conclusion: a handful of seams added now cost about a day and
 are multi-week rewrites if skipped. Nothing visible changes.
@@ -341,3 +346,23 @@ are multi-week rewrites if skipped. Nothing visible changes.
       owns position and a fridge boolean. Four players in one room see four
       different clocks and four different balances. It is a correctness bug, a
       security hole and a demo-killer at once
+
+### A3 — Gameplay & simulation, 2026-12-05
+
+Done, all green on `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm format:check`
+(117 tests in `packages/sim` + `packages/content/src/money.test.ts`).
+
+- [x] Seeded RNG (`packages/sim/src/core/rng.ts`) — no `Math.random` anywhere in the sim
+- [x] Sim clock: `tickClock`, `timeOfDay01`, `clockPhase`, 90 real seconds per sim hour
+- [x] Five needs with per-hour decay, complaint and critical thresholds, sanity drain
+- [x] Three HUD meters (Health, Hunger, Sanity) derived from the five, defined in content
+- [x] 27-entry interaction catalogue with written tags, need gates, residency and chores
+- [x] Household economy: balance, rent day, late fee, cleanliness, chore payouts
+- [x] `Freelance` on the laptop, with a test proving a worked week makes rent and an idle one does not
+- [x] Coin currency (`RMC`, integer minor units) with `formatCoins` / `formatCoinsFull`
+- [x] Event director: weighted, cooldown-limited, every event a choice with a consequence
+- [x] Quests: five, scored from house state, rewards paid once
+- [x] Speech-bubble queue fed by need crossings, events and refusals
+- [x] HUD built on A1's shared kit, world-anchored action tags, five screen sizes shot
+- [ ] Roommate autonomy: a schedule each, so the flat moves without the player (next)
+- [ ] Move the simulation server-side: swap `createLocalGame` for a net-backed `GameApi`

@@ -61,6 +61,48 @@ async function codeOf(page: Page): Promise<string> {
   return code;
 }
 
+/** Where the fridge is used from, straight out of the flat's own data. */
+const FRIDGE_AT = { x: 9.1, z: 1.35 };
+
+/** Read the raccoon's position off the ?debug=1 overlay. */
+async function positionOf(page: Page): Promise<{ x: number; z: number }> {
+  const text = (await page.getByTestId('debug-position').textContent()) ?? '0, 0';
+  const [x, z] = text.split(',').map((part) => Number(part.trim()));
+  return { x: x ?? 0, z: z ?? 0 };
+}
+
+/**
+ * Walk towards a point, one short burst at a time, taking the bigger gap
+ * first and sidestepping when a wall stops the raccoon making progress.
+ * The flat has rooms and doorways, so a straight line will not do.
+ */
+async function walkTo(
+  page: Page,
+  target: { x: number; z: number },
+  until: ReturnType<Page['getByTestId']>,
+): Promise<void> {
+  let last = await positionOf(page);
+  let sidestep = 0;
+  for (let burst = 0; burst < 40; burst += 1) {
+    if (await until.isEnabled()) return;
+    const here = await positionOf(page);
+    const dx = target.x - here.x;
+    const dz = target.z - here.z;
+    const moved = Math.hypot(here.x - last.x, here.z - last.z);
+    last = here;
+
+    let key: string;
+    if (moved < 0.15 && burst > 0) {
+      // Stuck against something: try the other axis for a moment.
+      sidestep += 1;
+      key = sidestep % 2 === 0 ? 'KeyS' : 'KeyW';
+    } else {
+      key = Math.abs(dx) > Math.abs(dz) ? (dx > 0 ? 'KeyD' : 'KeyA') : dz > 0 ? 'KeyS' : 'KeyW';
+    }
+    await hold(page, key, 600);
+  }
+}
+
 /** Hold a key for a while, so the raccoon actually walks. */
 async function hold(page: Page, key: string, ms: number): Promise<void> {
   await page.keyboard.down(key);
@@ -131,9 +173,7 @@ test('two raccoons share one flat', async ({ browser }) => {
   // live only within reach, which is also how the player knows, so the walk
   // simply carries on until it is.
   const fridgeButton = host.getByTestId('use-fridge');
-  for (let attempt = 0; attempt < 24 && (await fridgeButton.isDisabled()); attempt += 1) {
-    await hold(host, attempt % 3 === 2 ? 'KeyW' : 'KeyD', 700);
-  }
+  await walkTo(host, FRIDGE_AT, fridgeButton);
   await expect(fridgeButton).toBeEnabled({ timeout: SLOW });
   await fridgeButton.click();
 

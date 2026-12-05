@@ -1,0 +1,122 @@
+/*
+ * The app board's pill button: flat fill, ink outline, hard bevel under it.
+ * Pressing drops the button onto its bevel rather than fading it.
+ */
+
+.button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-2);
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  border: var(--outline-w) solid var(--c-ink);
+  border-radius: var(--radius-pill);
+  box-shadow: 0 var(--bevel-h) 0 var(--bevel-colour);
+  transform: translateY(0);
+  transition:
+    transform var(--dur-fast) var(--ease),
+    box-shadow var(--dur-fast) var(--ease),
+    filter var(--dur-fast) var(--ease);
+  white-space: nowrap;
+}
+
+.button:hover:not(:disabled) {
+  filter: brightness(1.07);
+}
+
+.button:active:not(:disabled) {
+  transform: translateY(var(--bevel-h));
+  box-shadow: 0 0 0 var(--bevel-colour);
+}
+
+.button:disabled {
+  cursor: not-allowed;
+  filter: grayscale(0.6);
+  opacity: 0.55;
+  box-shadow: 0 var(--bevel-h) 0 var(--bevel-colour);
+}
+
+/* Variants */
+
+.primary {
+  --bevel-colour: var(--c-gold-deep);
+
+  background: var(--c-gold);
+  color: var(--c-ink);
+}
+
+.secondary {
+  --bevel-colour: var(--c-night-deep);
+
+  background: var(--c-night-lift);
+  color: var(--c-cream);
+  border-color: var(--c-gold);
+}
+
+.ghost {
+  --bevel-colour: transparent;
+
+  background: transparent;
+  color: var(--c-cream-soft);
+  border-color: transparent;
+  box-shadow: none;
+  text-transform: none;
+}
+
+.ghost:hover:not(:disabled) {
+  background: rgb(255 246 228 / 10%);
+  color: var(--c-cream);
+}
+
+.danger {
+  --bevel-colour: var(--c-coral-deep);
+
+  background: var(--c-coral);
+  color: var(--c-cream);
+}
+
+/* Sizes. Never below the 44px touch floor. */
+
+.s {
+  min-height: var(--touch-min);
+  padding: 0 var(--s-4);
+  font-size: var(--t-small);
+}
+
+.m {
+  min-height: 52px;
+  padding: 0 var(--s-5);
+  font-size: var(--t-body);
+}
+
+.l {
+  min-height: 62px;
+  padding: 0 var(--s-6);
+  font-size: var(--t-heading);
+}
+
+.block {
+  display: flex;
+  width: 100%;
+}
+
+.label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+}
+
+.loading .label {
+  visibility: hidden;
+}
+
+.spinnerSlot {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}

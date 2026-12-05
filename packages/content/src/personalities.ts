@@ -1,0 +1,61 @@
+/**
+ * Personalities a player picks during character creation.
+ *
+ * Tuning lives here, never in a screen. `drift` is the per-hour nudge a
+ * personality gives a need once the needs system reads it; zero means the
+ * personality leaves that need alone. The creation screen only shows the
+ * name and the blurb.
+ */
+
+export type PersonalityId = 'chill' | 'messy' | 'hustler' | 'nightowl';
+
+export interface PersonalityDef {
+  readonly id: PersonalityId;
+  /** Shown on the picker chip. One word where possible. */
+  readonly name: string;
+  /** One line under the picker. Twelve words or fewer. */
+  readonly blurb: string;
+  /** Per-hour need drift, in need points. Read by the needs system. */
+  readonly drift: {
+    readonly energy: number;
+    readonly hygiene: number;
+    readonly fun: number;
+    readonly social: number;
+  };
+}
+
+export const PERSONALITIES: readonly PersonalityDef[] = [
+  {
+    id: 'chill',
+    name: 'Chill',
+    blurb: 'Nothing is urgent. Rent day is a rumour.',
+    drift: { energy: 1, hygiene: 0, fun: 1, social: 0 },
+  },
+  {
+    id: 'messy',
+    name: 'Messy',
+    blurb: 'Leaves a trail. Finds it again later.',
+    drift: { energy: 0, hygiene: -2, fun: 1, social: 0 },
+  },
+  {
+    id: 'hustler',
+    name: 'Hustler',
+    blurb: 'Three jobs, one nap, zero regrets.',
+    drift: { energy: -2, hygiene: 0, fun: -1, social: 1 },
+  },
+  {
+    id: 'nightowl',
+    name: 'Night owl',
+    blurb: 'Awake at three. Useless at nine.',
+    drift: { energy: -1, hygiene: 0, fun: 2, social: 1 },
+  },
+] as const;
+
+/** The pick a player gets before they choose anything. */
+export const DEFAULT_PERSONALITY_ID: PersonalityId = 'chill';
+
+export function getPersonality(id: PersonalityId): PersonalityDef {
+  const found = PERSONALITIES.find((p) => p.id === id);
+  if (!found) throw new Error(`Unknown personality: ${id}`);
+  return found;
+}

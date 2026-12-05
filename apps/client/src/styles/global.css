@@ -23,8 +23,8 @@ body,
 body {
   font-family: var(--font-text);
   font-size: var(--t-body);
-  color: var(--c-ink);
-  background: var(--c-shadow);
+  color: var(--c-cream);
+  background: var(--c-night-deep);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
   touch-action: manipulation;
@@ -49,9 +49,10 @@ button {
 }
 
 button:focus-visible,
-input:focus-visible {
-  outline: 3px solid var(--c-brand);
-  outline-offset: 2px;
+input:focus-visible,
+[tabindex]:focus-visible {
+  outline: 3px solid var(--c-gold);
+  outline-offset: 3px;
 }
 
 input {
@@ -66,4 +67,19 @@ h3 {
   font-family: var(--font-display);
   font-weight: 800;
   line-height: 1.15;
+}
+
+/*
+ * A player who asks their phone for less motion gets none. The duration
+ * tokens already collapse to zero; this stops any keyframe animation that
+ * runs on its own clock.
+ */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
 }

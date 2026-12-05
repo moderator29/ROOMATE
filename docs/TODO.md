@@ -411,5 +411,15 @@ Done, all green on `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm format:chec
 - [x] Quests: five, scored from house state, rewards paid once
 - [x] Speech-bubble queue fed by need crossings, events and refusals
 - [x] HUD built on A1's shared kit, world-anchored action tags, five screen sizes shot
-- [ ] Roommate autonomy: a schedule each, so the flat moves without the player (next)
+- [x] Roommate autonomy: schedules, utility scoring, reservation, memory and
+      speech in `packages/sim/src/ai` — the flat now moves without the player
+- [x] Prop animation: the fridge and washer doors swing while anybody uses
+      them (`apps/client/src/game/PropAnimator.tsx`)
+- [x] In-flat tabs: the seven from the board, a bar on iPad and desktop and a
+      sheet on a phone (`apps/client/src/hud/FlatTabs.tsx`)
+- [x] Tighter HUD on a phone, per the founder: no needs heading, narrower
+      cards, smaller action button, no quest meter
+- [ ] Bedroom B and the laundry nook are sealed: furniture has narrowed the
+      doorways below the collision radius, so no raccoon can enter (A2)
+- [ ] Relationships are tracked and nothing shows them
 - [ ] Move the simulation server-side: swap `createLocalGame` for a net-backed `GameApi`

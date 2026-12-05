@@ -197,3 +197,38 @@ roof silhouettes that darken the sky behind them, dissolve into haze towards
 the bottom of the frame, parallax a few pixels against the camera and light
 their windows as the sun goes down. It is part of the same quad as the sky,
 so the whole backdrop is still one draw call.
+
+## 2026-12-05 — The household AI: utility scoring, a grid, and no purse
+
+`packages/sim/src/ai` decides what the three roommates do. Four choices worth
+not re-litigating:
+
+**Utility scoring, not a behaviour tree,** as `docs/technical/AI_SIMULATION.md`
+argues. Each goal scores `need pressure × schedule bias × personality weight ×
+mood × feasibility − switching cost`, and the choice is made among the top
+three with the seeded RNG so three raccoons in one state do not do one thing.
+Scores are raised to `AI.pickSharpness` first: at a plain weighting the
+second-best option wins far too often, and a seven-hour sleep is an expensive
+coin toss.
+
+**A baked navigation grid with breadth-first search, not hand-authored
+waypoints.** The design document names the grid as the first thing to cut, and
+in a flat this small it is right about the cost. It is wrong about the risk:
+the flat is being redressed daily, and a graph of hand-placed coordinates goes
+stale the moment a sofa moves. The grid is sampled from the same `isWalkable`
+the player's collision uses, so it cannot disagree with the walls. One
+`Uint8Array` of 48×36 cells, baked once per apartment and cached.
+
+**The grid is sampled at the full collision radius.** Sampling wider opens
+doorways that furniture has narrowed, which only moves the failure from the
+search to the wall.
+
+**Roommates never touch the household purse and never count as the player's
+chores.** They tidy, cook, sleep and clear the washing up, which moves
+cleanliness and clears a mess, but `applyAgentInteractionToHousehold` applies
+nothing else. Letting them earn would have the rent quest win itself while the
+player watches television.
+
+A chair now gives back one point of energy per fifteen minutes rather than
+five. For a player that is noise; for a roommate left alone it was a perpetual
+energy machine, and the flat never went to bed.

@@ -209,13 +209,14 @@ sheet would have shown it in a second.
 ## 2026-12-05 — Benchmark read: the Lagos Life / Vatar screens, and where we go
 
 The founder's side sent nine phone screenshots of a competing 3D life sim. The
-brief back was: *"if this is their 10, this should be our 0.5."* Taking that
+brief back was: _"if this is their 10, this should be our 0.5."_ Taking that
 literally, here is what I actually see in those screens, split into what we
 already beat and what we do not. Each idea below says what it adds and roughly
 how big it is. Nothing here is approved; the ones marked **ASK** change scope
 and wait for a yes.
 
 ### Where we are already ahead
+
 Their boot screen is a near-white page with a wordmark and "Loading your
 game…". Their landing is a flat blue gradient with a cookie banner over the
 fold and an empty middle. Their trait cards carry emoji. Their Personality
@@ -230,24 +231,24 @@ left rail, a Face / Body toggle, face shape presets, and continuous sliders for
 jaw width, cheeks, chin length, chin depth. We have three fixed raccoons plus
 height and girth. Their creator takes five minutes and feels like a tool; ours
 takes thirty seconds and feels like a quiz. The fix is not more sliders — it is
-making the ones we have feel like craft. *In progress, this prompt (A1).*
+making the ones we have feel like craft. _In progress, this prompt (A1)._
 
 **2. Visible liveness.** "106k active today", "87.6M visits", "401 homes",
 "Elect a Governor". Before you sign up, you are told a world is running without
 you. Our title says nothing. **Only ever show a number we can source** — a
-faked count is a lie the founder would have to defend. *In progress, this
-prompt (A1), gated on real state.*
+faked count is a lie the founder would have to defend. _In progress, this
+prompt (A1), gated on real state._
 
 **3. Reroll and undo everywhere.** A dice control on every step and an undo in
 the header. Cheap, and it is most of why their creator feels responsive.
-*In progress, this prompt (A1).*
+_In progress, this prompt (A1)._
 
 ### New ideas from the read
 
 **4. A wardrobe layer over fixed characters (medium).** The honest tension: the
 founder approved three specific raccoons, so we cannot open a full
 create-a-raccoon without throwing that away. The way to get creator depth
-*without* breaking the approved cast is to keep the three silhouettes and make
+_without_ breaking the approved cast is to keep the three silhouettes and make
 everything on top of them swappable — a hat, a jacket, a chain, a pair of
 shades, a shirt colour ramp. Same three characters, visibly yours. This is the
 single highest-value direction I can see and it is the one I would push for.
@@ -256,14 +257,14 @@ single highest-value direction I can see and it is the one I would push for.
 **5. A character sheet instead of a character card (small).** When you finish
 the creator you currently get dropped into the flat. Give the last step a
 moment: the raccoon turns once on his stage, his name, his two traits and his
-build land as a sheet, and *then* the door opens. First impressions are made of
+build land as a sheet, and _then_ the door opens. First impressions are made of
 moments like this and it costs one screen.
 
 **6. Depth-of-field and a held pose on the title (small).** The title raccoon
 stands still. Give him an idle that occasionally does something — adjusts the
 shades, scratches, looks at the camera — on a long random interval. The
 difference between "a model is loaded" and "someone is in there" is about four
-seconds of animation. *Partly covered by A2 this prompt.*
+seconds of animation. _Partly covered by A2 this prompt._
 
 **7. A thirty-second first session (medium).** Their flow is landing → signup →
 account → sim → personality → in. Five screens before anything happens. Ours
@@ -274,7 +275,7 @@ the one where the founder is playing before they have finished reading a screen.
 **ASK** — it reorders the approved flow.
 
 **8. A shareable moment (medium).** Their landing leans on social proof they
-collected over time; we have none and cannot fake it. What we *can* do is make
+collected over time; we have none and cannot fake it. What we _can_ do is make
 the game produce something worth posting: a framed end-of-week card — your
 raccoon, the rent you did or did not make, one funny line about how the week
 went — rendered from the real save, saveable as an image. That is how the
@@ -291,3 +292,22 @@ none of them is an empty shell with a heading. An empty Friends list is fine if
 it says something in the game's voice; a bare heading is the thing that makes a
 product look unfinished, and it is exactly the mistake the competitor made with
 their grey capsule.
+
+## From A3, 2026-12-05 — now that the flat runs itself
+
+- **Relationship screen.** Trust and warmth per roommate already exist in
+  `packages/sim/src/ai/memory.ts` and nothing shows them. A row per raccoon
+  with a warmth bar and the last thing they held against you. Small.
+- **Let a roommate ask you for something.** The agents can want things; they
+  cannot yet ask. "Can you get the bins? I did them twice." A request that
+  expires, pays warmth, and costs warmth when ignored. Medium.
+- **Grudge as a visible mark.** A small icon over a roommate who is holding a
+  grievance, so the player can read the flat's mood without opening anything.
+  Small.
+- **Coarse ticking when nobody is watching.** The sim already integrates needs
+  linearly, so a flat with no player could step once a sim minute and agree
+  exactly with the fine path. Needed before a server holds many rooms. Medium.
+- **Bedroom B is sealed.** Furniture has narrowed its doorway below the
+  collision radius: no raccoon, player included, can get in. Worth a standing
+  test that every room is reachable from a spawn point. Small, and it is a
+  bug as much as an idea.

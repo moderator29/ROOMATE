@@ -376,6 +376,9 @@
   justify-items: center;
   pointer-events: none;
   width: min(300px, 86%);
+  /* A roommate talking is the most interesting thing on the screen; the
+     quest card is the least. The bubble sits over it, never under. */
+  z-index: 4;
 }
 
 .bubbleSlot {

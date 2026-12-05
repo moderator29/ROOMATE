@@ -1,5 +1,7 @@
 # Sources
 
+The full list of domains, and why each one is needed, is in `docs/NETWORK.md`.
+
 Where to get documentation, code, assets and sounds for ROOMATE. Check the licence on the page every time, and log every download in `ASSETS.csv`.
 
 ## Documentation: read before using an API
@@ -42,6 +44,7 @@ Read each library's licence before adding it. Prefer MIT, ISC, Apache 2.0 or BSD
 | Source | Licence | Good for |
 | --- | --- | --- |
 | Kenney (kenney.nl) | CC0 | Furniture kits, kitchen and room props, low-poly style |
+| KayKit by Kay Lousberg (kaylousberg.com) | CC0 | Chunky low-poly furniture and props, a close match for the green references |
 | Quaternius (quaternius.com) | CC0 | Low-poly furniture and household packs |
 | Poly Pizza (poly.pizza) | Mixed: check each model | Fast search of low-poly props |
 | Poly Haven (polyhaven.com) | CC0 | Textures, HDRI lighting, some models |
@@ -66,6 +69,8 @@ Keep textures small (512 or 1024 px) and convert to KTX2.
 | Freesound (freesound.org) | Per file: use CC0 only, or CC-BY with a credit |
 | Sonniss GDC game audio bundles | Royalty-free, check the bundle licence |
 | OpenGameArt (opengameart.org) | Per file: CC0 or CC-BY only |
+| Mixkit (mixkit.co) | Mixkit free licence: commercial use allowed |
+| Pixabay sounds and music (pixabay.com) | Pixabay content licence: free commercial use |
 
 Needed first: footsteps on wood and tile, fridge door and hum, light switch, door, knock, crunch, chitter-style raccoon voices, one daytime loop, one night tiptoe loop.
 

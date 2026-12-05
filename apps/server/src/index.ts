@@ -144,17 +144,31 @@ app.get('/rooms/:code', (req, res) => {
     return;
   }
   void (async () => {
-    const rooms = await matchMaker.query({ name: ROOM_NAME, code: parsed.data });
-    const room = rooms[0];
+    // Match on the room's own metadata, not on a query filter. A flat opened
+    // without a code — which is every flat, because the host does not know
+    // one yet — has nothing in the filter column for `query({ code })` to
+    // match, so that lookup always missed and every real flat answered "no
+    // house with that code". The room publishes its code in metadata the
+    // moment it has one, and the building is capped, so scanning is cheap.
+    const rooms = await matchMaker.query({ name: ROOM_NAME });
+    const room = rooms.find(
+      (listing) => (listing.metadata as Record<string, unknown> | undefined)?.['code'] === parsed.data,
+    );
     if (!room) {
       res.status(404).json({ error: 'No house with that code.' });
       return;
     }
+    // `taken` lets a joining player's picker default to a raccoon nobody in
+    // the flat is wearing, so a two-device demo does not show one character
+    // talking to itself. The room publishes it; we pass it through unchanged
+    // and fall back to an empty list rather than guessing.
+    const taken: unknown = (room.metadata as Record<string, unknown> | undefined)?.['taken'];
     res.json({
       code: parsed.data,
       roomId: room.roomId,
       clients: room.clients,
       full: room.clients >= NET.maxPlayers,
+      taken: Array.isArray(taken) ? taken.filter((id) => typeof id === 'string') : [],
     });
   })().catch(() => {
     res.status(500).json({ error: 'Could not look that house up.' });

@@ -8,11 +8,12 @@
  * `<NetGame …>` with the same three values; this file then goes.
  */
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Play } from 'lucide-react';
 import { DEMO_CHARACTERS, type CharacterId } from '@roomate/content';
 import { normaliseRoomCode } from '@roomate/shared';
 import { unlockAudio, playSound } from '../audio/bus.ts';
+import { takenCharacters } from './config.ts';
 import './net.css';
 import './join.css';
 
@@ -31,6 +32,26 @@ export function JoinGate({ initialCode, onJoin }: JoinGateProps): React.JSX.Elem
   const [name, setName] = useState('');
   const [characterId, setCharacterId] = useState<CharacterId>(DEMO_CHARACTERS[0].id);
   const [code, setCode] = useState(initialCode ?? '');
+  /** True once the player has picked for themselves; we stop suggesting then. */
+  const [chosen, setChosen] = useState(false);
+
+  /**
+   * Joining a flat somebody is already in? Start on a raccoon nobody there is
+   * wearing, so two devices in the same room are visibly two characters. The
+   * player can override it, and once they do we leave their choice alone.
+   */
+  useEffect(() => {
+    if (initialCode === null) return;
+    let live = true;
+    void takenCharacters(initialCode).then((taken) => {
+      if (!live || chosen || taken.length === 0) return;
+      const free = DEMO_CHARACTERS.find((character) => !taken.includes(character.id));
+      if (free) setCharacterId(free.id);
+    });
+    return () => {
+      live = false;
+    };
+  }, [initialCode, chosen]);
 
   const trimmed = name.trim();
   const canPlay = trimmed.length > 0;
@@ -77,7 +98,10 @@ export function JoinGate({ initialCode, onJoin }: JoinGateProps): React.JSX.Elem
               type="button"
               className={`join__pick${character.id === characterId ? ' join__pick--on' : ''}`}
               style={{ borderColor: character.accentColour }}
-              onClick={() => setCharacterId(character.id)}
+              onClick={() => {
+                setChosen(true);
+                setCharacterId(character.id);
+              }}
               data-testid={`pick-${character.id}`}
             >
               {character.name}

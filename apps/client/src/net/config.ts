@@ -48,3 +48,25 @@ export function rememberRoomInUrl(code: string): void {
   url.searchParams.set(ROOM_QUERY_KEY, code);
   window.history.replaceState(null, '', url.toString());
 }
+
+/**
+ * Which raccoons are already in a flat, so a joining player's picker can
+ * default to a free one.
+ *
+ * A default, never a rule: the player can still choose a raccoon somebody
+ * else is wearing. If the lookup fails for any reason we return nothing and
+ * the picker falls back to its own default, because a joining screen must
+ * never be blocked by an optional nicety.
+ */
+export async function takenCharacters(code: string): Promise<readonly string[]> {
+  try {
+    const response = await fetch(`${serverUrl()}/rooms/${code}`);
+    if (!response.ok) return [];
+    const body: unknown = await response.json();
+    if (typeof body !== 'object' || body === null || !('taken' in body)) return [];
+    const taken: unknown = body.taken;
+    return Array.isArray(taken) ? taken.filter((id): id is string => typeof id === 'string') : [];
+  } catch {
+    return [];
+  }
+}

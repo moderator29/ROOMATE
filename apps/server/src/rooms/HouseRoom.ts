@@ -80,6 +80,8 @@ export class HouseRoom extends Room<{ state: HouseState }> {
   readonly #budgets = new Map<string, Budget>();
   readonly #lastAction = new Map<string, { emote: number; interact: number }>();
   #nextSpawn = 0;
+  /** Set once the code is validated in `onCreate`; null before that. */
+  #code: string | null = null;
 
   override async onCreate(options: unknown): Promise<void> {
     // Only the room code is read here; everything else about a joiner is
@@ -103,7 +105,8 @@ export class HouseRoom extends Room<{ state: HouseState }> {
     // locationId rides alongside the code so a later gate can filter rooms by
     // where in the world they are without touching the protocol. Stage 0 has
     // exactly one place to be.
-    await this.setMetadata({ code, locationId: DEMO_LOCATION_ID });
+    this.#code = code;
+    await this.#publishMetadata();
 
     // Patch at the tick rate: a patch between ticks carries nothing new, and
     // the client's interpolation is built around one snapshot per tick.
@@ -178,6 +181,7 @@ export class HouseRoom extends Room<{ state: HouseState }> {
     player.connected = true;
 
     this.state.players.set(client.sessionId, player);
+    void this.#publishMetadata();
   }
 
   override async onLeave(client: Client, code?: number): Promise<void> {
@@ -206,8 +210,28 @@ export class HouseRoom extends Room<{ state: HouseState }> {
     }
   }
 
+  /**
+   * The room's public card, as the matchmaker and `GET /rooms/:code` see it.
+   *
+   * `taken` is here so a joining player's picker can default to a raccoon
+   * nobody in the flat is already wearing. It is a default, not a rule: two
+   * people who both want The Boss may still both have him.
+   */
+  async #publishMetadata(): Promise<void> {
+    if (this.#code === null) return;
+    const taken = [...this.state.players.values()]
+      .filter((player) => player.connected)
+      .map((player) => player.characterId);
+    await this.setMetadata({
+      code: this.#code,
+      locationId: DEMO_LOCATION_ID,
+      taken: [...new Set(taken)],
+    });
+  }
+
   #remove(sessionId: string): void {
     this.state.players.delete(sessionId);
+    void this.#publishMetadata();
     this.#pending.delete(sessionId);
     this.#budgets.delete(sessionId);
     this.#lastAction.delete(sessionId);

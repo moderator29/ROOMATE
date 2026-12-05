@@ -19,11 +19,17 @@ interface PosedBone {
   readonly offset: Quaternion;
 }
 
+/** A bone, and the rotation it has in the file before any clip runs. */
+interface RestBone {
+  readonly bone: Object3D;
+  readonly rest: Quaternion;
+}
+
 /** What a posed raccoon needs each frame: his stance, and his spine. */
 export interface Stance {
   readonly bones: readonly PosedBone[];
   /** Hips up to the chest: where the clip's turn away from camera comes from. */
-  readonly spine: readonly Object3D[];
+  readonly spine: readonly RestBone[];
 }
 
 const SPINE = [
@@ -53,10 +59,12 @@ function build(root: Object3D, pose: readonly PoseBone[]): PosedBone[] {
  */
 export function resolvePose(root: Object3D, characterId: string): Stance {
   const pose = STAGE_POSES[characterId];
-  const spine: Object3D[] = [];
+  // Resolved before the mixer has ever run, so what each bone holds now is
+  // the rotation the file was authored with: the anchor to pull back to.
+  const spine: RestBone[] = [];
   for (const name of SPINE) {
     const bone = root.getObjectByName(name);
-    if (bone) spine.push(bone);
+    if (bone) spine.push({ bone, rest: bone.quaternion.clone() });
   }
   return { bones: pose ? build(root, pose) : [], spine };
 }
@@ -67,13 +75,12 @@ export function resolvePose(root: Object3D, characterId: string): Stance {
  * mixer has run: it reads what the mixer wrote and writes over it.
  */
 export function applyPose(stance: Stance): void {
-  for (const bone of stance.spine) {
-    // YXZ puts the turn about the vertical axis first, so it can be scaled
-    // on its own and the lean and the roll come through untouched.
-    euler.setFromQuaternion(bone.quaternion, 'YXZ');
-    euler.y *= STAGE_IDLE.bodyTurn;
-    bone.quaternion.setFromEuler(euler);
-  }
+  // Pull the hips and the chest back towards the pose the file was authored
+  // in, keeping a fraction of whatever the clip did. A slerp rather than an
+  // angle: the hips carry a large baked rotation, and taking Euler angles
+  // out of it goes singular at exactly the moments the clip swings hardest,
+  // which was throwing him round to face the back wall once a cycle.
+  for (const { bone, rest } of stance.spine) bone.quaternion.slerp(rest, 1 - STAGE_IDLE.bodyTurn);
   for (const { bone, offset } of stance.bones) bone.quaternion.multiply(offset);
 }
 

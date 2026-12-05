@@ -232,3 +232,83 @@ player watches television.
 A chair now gives back one point of energy per fifteen minutes rather than
 five. For a player that is noise; for a roommate left alone it was a perpetual
 energy machine, and the flat never went to bed.
+
+---
+
+## 2026-12-05 — The character stage (A2)
+
+**The raccoon stands in a studio, painted in two shaders, not in a post
+pass.** The character test is the founder's gate, so the stage behind him is
+a graded sweep with a centre of light, and the floor under him carries a pool
+of light and a two-lobe contact shadow and then runs out of alpha before it
+runs out of geometry. Both are one mesh each with a raw `ShaderMaterial`, on
+the same clip-space-quad machinery the sky behind the flat uses
+(`scene/lighting/screenQuad.ts`, now shared by both). No post-processing pass
+and no second render target: on a mid-range Android either would cost more
+than everything else on the screen put together.
+
+**The drei `ContactShadows` under him is gone.** It rendered the model a
+second time into a depth target every frame and then painted a dark green
+smudge that was invisible against a dark panel. The shadow is now part of the
+ground shader: no second pass, and it can be tuned to tighten at the toes and
+spread away.
+
+**Metal gets a 64×32 environment we generate ourselves, not an HDRI.** Gold
+with nothing to reflect renders black. An HDRI would be a download, a licence
+line and a megabyte on a phone; the stage writes an equirectangular texture
+from the sweep's own colours with one warm lobe where the rim light stands and
+blurs it once through `PMREMGenerator` at load. No new dependency.
+
+**Fur, gold and glass are sorted per pixel out of one baked texture.** Every
+generated raccoon is a single mesh with a single material, so the chain and
+the sunglasses were being shaded as fur. Roughness and metalness are now
+derived in the shader from the baked colour. The rule is per character
+(`STAGE_MATERIAL.wearsGold`, `wearsShades`): brown fur is dark orange and sits
+in gold's hue band, the Freeloader's T-shirt is yellow cloth, and the
+Bill-Payer's trousers are the same near-black as a lens. Three materials with
+one `onBeforeCompile` need `customProgramCacheKey`, or three uses one shader.
+
+**The generated idle clip is damped, not replaced.** The Meshy "relaxed idle"
+turns the hips through 350 degrees, so once a cycle the raccoon had his back
+to the camera. The hips and the chest are slerped back towards the pose the
+file was authored in each frame, keeping `STAGE_IDLE.bodyTurn` of what the
+clip did. Decomposing the rotation into Euler angles and scaling the yaw was
+tried first and is wrong: the hips carry a large baked rotation and the
+decomposition goes singular exactly when the clip swings hardest.
+
+**The turntable rocks, it does not spin.** A full turn would make the four
+angle buttons on the character test meaningless and would hide his face half
+the time. It swings `STAGE_SHOW.turntableRadians` either side of whatever
+angle the screen asked for.
+
+**Three characters, three stances, no new animation.** A handful of bones are
+bent off the shared clip every frame (`STAGE_POSES`), so the clip still
+breathes and swings underneath and only the silhouette changes. Three more
+generated clips would have been credits, three more downloads and three more
+things to keep in step.
+
+**The title's backdrop is a baked still of the real flat.** The cartoon
+skyline is gone from the full-screen variant. It is a 35 KB WebP rendered from
+the actual apartment scene (`?room&hours=19&distance=17&focus=5.2,3.4`),
+softened and warmed. It is baked and not live on purpose: the title already
+runs a WebGL canvas for the raccoon in front of it, and a second context
+behind him would put the whole flat's draw calls on the first screen a phone
+ever paints. Rebake it when the flat changes.
+
+**The cutaway tube is a cone, and thin geometry leaves the dither behind.** A
+straight tube from the camera to the player's chest misses what sits below
+the line of sight, so it now widens towards the camera
+(`CUTAWAY.nearFlare`). Leaves keep no ghost and skip the floor ease
+(`CUTAWAY.leafSolid`), because a half-dithered leaf reads as holes punched in
+the mesh rather than as a cutaway.
+
+**Bedroom B and the laundry nook were sealed, and the furniture moved.**
+Baked at the real body radius, no route of a raccoon's width existed into
+either. Bedroom B: the wardrobe stood shoulder to shoulder with the bed
+across the room's only opening, and is now against the south wall. Laundry:
+the nook is 2 m by 1 m and the walls take a third of that, so the old machine
+filled it corner to corner; it is now an under-counter size in the west
+corner, and the shower moved half a metre down the bathroom so the way
+through is a doorway's width. `packages/sim/src/ai/reachability.test.ts`
+fails if any room is ever sealed again. The body radius was deliberately not
+touched: it is shared by everything that moves.

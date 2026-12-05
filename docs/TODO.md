@@ -423,3 +423,25 @@ Done, all green on `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm format:chec
       doorways below the collision radius, so no raccoon can enter (A2)
 - [ ] Relationships are tracked and nothing shows them
 - [ ] Move the simulation server-side: swap `createLocalGame` for a net-backed `GameApi`
+
+---
+
+## Character stage, title backdrop, cutaway and reachability (A2, 2026-12-05)
+
+- [x] Studio stage for the raccoon: graded sweep with a centre of light, ground with a pool and a two-lobe contact shadow that falls off into the backdrop, warm rim and cool kicker for the silhouette
+- [x] Replaced drei `ContactShadows` (a per-frame depth pass) with the ground shader: three draw calls on the character test, one render of the scene
+- [x] Tiny generated environment so the gold chain reads as metal; fur, gold and glass sorted per pixel out of the one baked texture, per character
+- [x] Entry settle, breath and weight shift; the clip's 350-degree hip turn damped so he stops showing the camera his back
+- [x] Turntable that rocks rather than spins, so the four angle buttons still mean something
+- [x] Three distinct idle stances from the shared clip (`STAGE_POSES`): Boss open and chin up, Bill-Payer braced, Freeloader slouched
+- [x] Title backdrop: cartoon skyline out, baked 35 KB still of the real flat in
+- [x] Cutaway: tube widened into a cone towards the camera; leaves go to near-invisible instead of sitting half-dithered
+- [x] Bedroom B and the laundry nook made reachable at the real body radius, with `packages/sim/src/ai/reachability.test.ts` to keep them that way
+- [x] Screenshots: `docs/screens/characters/` — three raccoons at 390x844 and 1440x900, the title at both, the picker, the cutaway
+
+### Left for the next pass
+
+- [ ] **`agents.test.ts` "keeps the three on their own hours" now fails** (A3's file). It passed before bedroom B became reachable and fails after, on a tie (180 vs 180): the agents' routine changed once the room opened. A3 should drop the empty-route blocklist workaround and retune the expectation.
+- [ ] **The kitchen counter still stands solid across the bottom of a phone screen.** It is roughly seven metres from the camera, not near it, and it sits below the line to the player's chest — a cone wide enough to reach it dissolves half the room, and a near-camera fade at 7.5 m looked worse than the counter (tried, measured, reverted). The right fix is a screen-space test; written up in `docs/IDEAS.md`.
+- [ ] **The screens still import the stage from `screens/RaccoonStage.tsx`**, which is now a re-export of `scene/studio/RaccoonStage.tsx`. Worth collapsing when A1 is finished in that folder.
+- [ ] **`NightCity` now draws a room, not a city.** The name should follow the art; it is imported by four screens, so the rename belongs to whoever owns those files.

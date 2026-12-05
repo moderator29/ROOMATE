@@ -450,4 +450,23 @@ export const CUTAWAY = {
   eye: 0.7,
   /** How long the tube takes to open and close, in milliseconds. */
   easeMs: 180,
+  /**
+   * How much wider the tube is at the camera than at the raccoon.
+   *
+   * A straight tube from the camera to the player's chest misses anything
+   * that sits below the line of sight near the camera — which on a phone is
+   * the kitchen counter, filling the bottom third of the screen and solid.
+   * The tube is a cone instead: tight around the raccoon, where the room
+   * must keep its furniture, and wide where it meets the camera, where
+   * everything is foreground anyway.
+   */
+  nearFlare: 1.6,
+  /**
+   * Leaves and other thin, fiddly geometry leave the dither behind and go
+   * all the way. A dissolving wardrobe reads as a deliberate cutaway; a
+   * dithered leaf reads as a hole punched in the mesh by a broken renderer.
+   * This is the fraction of the tube's radius inside which a leaf is gone
+   * completely rather than stippled.
+   */
+  leafSolid: 0.9,
 } as const;

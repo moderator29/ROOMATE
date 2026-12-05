@@ -70,6 +70,9 @@ const SWAY = `
  * of holes rather than going see-through. Transparency would cost a sorted
  * draw call per prop; this costs nothing and reads as more deliberate.
  */
+const CUTAWAY_FLARE = CUTAWAY.nearFlare.toFixed(3);
+const CUTAWAY_LEAF = CUTAWAY.leafSolid.toFixed(3);
+
 const DITHER = `
   float roomateBayer2(vec2 a) {
     a = floor(a);
@@ -80,7 +83,11 @@ const DITHER = `
   }
 `;
 
-const CUT = `
+/**
+ * `thin` is the leaf version: no ghost left standing and a hard edge, so a
+ * plant in the way disappears instead of filling with holes.
+ */
+const cutBody = (thin: boolean): string => `
   if (uCutRadius > 0.0 && vCutWorld.y > uCutFloor) {
     vec3 cutAxis = uCutFocus - uCutCamera;
     float cutSpan = length(cutAxis);
@@ -88,10 +95,14 @@ const CUT = `
     float along = dot(vCutWorld - uCutCamera, cutDir);
     if (along > 0.0 && along < cutSpan - uCutClearance) {
       float radial = length((vCutWorld - uCutCamera) - cutDir * along);
-      float gone = 1.0 - smoothstep(uCutRadius * 0.45, uCutRadius, radial);
+      // A cone, not a cylinder: widest where it leaves the camera.
+      float reach = uCutRadius *
+        (1.0 + ${CUTAWAY_FLARE} * (1.0 - clamp(along / max(cutSpan, 0.001), 0.0, 1.0)));
+      float inner = reach * ${thin ? CUTAWAY_LEAF : '0.45'};
+      float gone = 1.0 - smoothstep(inner, reach, radial);
       // Ease in off the floor, so a dissolve never cuts a hard waterline.
-      gone *= clamp((vCutWorld.y - uCutFloor) / 0.3, 0.0, 1.0);
-      gone *= 1.0 - uCutKeep;
+      ${thin ? '' : 'gone *= clamp((vCutWorld.y - uCutFloor) / 0.3, 0.0, 1.0);'}
+      ${thin ? '' : 'gone *= 1.0 - uCutKeep;'}
       if (gone > roomateDither(gl_FragCoord.xy)) discard;
     }
   }
@@ -131,7 +142,10 @@ function cut(shader: { vertexShader: string; fragmentShader: string }, sway: boo
        uniform float uCutKeep;
        ${DITHER}`,
     )
-    .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>\n${CUT}`);
+    .replace(
+      '#include <clipping_planes_fragment>',
+      `#include <clipping_planes_fragment>\n${cutBody(sway)}`,
+    );
 }
 
 const depthCache = new Map<string, MeshDepthMaterial>();

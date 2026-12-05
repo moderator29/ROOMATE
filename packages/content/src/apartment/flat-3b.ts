@@ -773,15 +773,23 @@ export const FLAT_3B: ApartmentDef = {
       id: 'washer',
       kind: 'washer',
       room: 'laundry',
-      x: 10.5,
-      z: 5.45,
-      width: 0.62,
-      depth: 0.6,
+      /*
+       * Pushed into the west corner and slimmed to an under-counter size.
+       *
+       * The nook is two metres across and one deep, and the walls take a
+       * third of that: a machine of the old size, grown by the body radius,
+       * filled it corner to corner and nobody could stand in the laundry at
+       * all. It now leaves a channel down the east side.
+       */
+      x: 10.4,
+      z: 5.35,
+      width: 0.5,
+      depth: 0.5,
       height: 0.85,
       rotation: 0,
       solid: true,
       verbs: ['use'],
-      interactAt: { x: 10.5, z: 6.1, facing: 0 },
+      interactAt: { x: 11.2, z: 5.7, facing: 270 },
     },
     {
       id: 'drying-rack',
@@ -1013,15 +1021,24 @@ export const FLAT_3B: ApartmentDef = {
       id: 'wardrobe-b',
       kind: 'wardrobe',
       room: 'bedroom-b',
-      x: 5.1,
-      z: 6.5,
+      /*
+       * Against the south wall, not beside the door.
+       *
+       * At the doorway it stood shoulder to shoulder with the bed: the two
+       * of them, grown by the body radius the collision uses, spanned the
+       * whole three metres of the room's only opening, and no raccoon of
+       * ordinary width could get in. Nothing showed it — the player simply
+       * walked into nothing. `reachability.test.ts` holds the line now.
+       */
+      x: 5.35,
+      z: 8.55,
       width: 1,
       depth: 0.6,
       height: 2,
       rotation: 0,
       solid: true,
       verbs: ['open', 'close'],
-      interactAt: { x: 5.1, z: 7.35, facing: 180 },
+      interactAt: { x: 5.35, z: 7.9, facing: 0 },
     },
     {
       id: 'bedside-b',
@@ -1191,7 +1208,9 @@ export const FLAT_3B: ApartmentDef = {
       rotation: 0,
       solid: true,
       verbs: ['use'],
-      interactAt: { x: 11.5, z: 7.8, facing: 0 },
+      // Beside it, not in front of it: the shower moved down the room and
+      // now stands where you used to stand to use the toilet.
+      interactAt: { x: 10.5, z: 8.5, facing: 90 },
     },
     {
       id: 'basin',
@@ -1224,15 +1243,19 @@ export const FLAT_3B: ApartmentDef = {
       id: 'shower',
       kind: 'shower',
       room: 'bathroom',
+      /*
+       * Moved half a metre down the room, so the way through from the
+       * laundry nook above it is a doorway's width rather than a crack.
+       */
       x: 11.45,
-      z: 6.9,
+      z: 7.35,
       width: 1.1,
       depth: 1.1,
       height: 2.1,
       rotation: 0,
       solid: true,
       verbs: ['use'],
-      interactAt: { x: 10.35, z: 6.9, facing: 90 },
+      interactAt: { x: 10.35, z: 7.35, facing: 90 },
     },
     {
       id: 'mat-bathroom',

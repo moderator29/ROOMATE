@@ -40,7 +40,7 @@ export const STAGE_BACKDROP = {
    * the top of him.
    */
   panel: '#2a2159',
-  feather: 0.1,
+  feather: 0.2,
 } as const;
 
 /**
@@ -58,8 +58,8 @@ export const STAGE_GROUND = {
   /** How far the pool reaches, as a fraction of the radius. */
   poolRadius: 0.42,
   /** Where the disc starts to fade out, and where it is gone. */
-  fadeFrom: 0.45,
-  fadeTo: 0.98,
+  fadeFrom: 0.22,
+  fadeTo: 1.0,
   /** The contact shadow, in metres from the point under the raccoon. */
   shadow: {
     /** The tight core under the toes. */
@@ -279,7 +279,7 @@ export const STAGE_IDLE = {
    * every frame. Everything else in the clip is untouched, so he still
    * leans, breathes, looks about and swings his arms.
    */
-  bodyTurn: 0.0,
+  bodyTurn: 0.12,
   /** The chest rises and falls. */
   breathHeight: 0.011,
   breathSeconds: 4.4,

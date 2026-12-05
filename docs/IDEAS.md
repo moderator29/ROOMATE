@@ -311,3 +311,28 @@ their grey capsule.
   collision radius: no raccoon, player included, can get in. Worth a standing
   test that every room is reachable from a spawn point. Small, and it is a
   bug as much as an idea.
+
+## From the stage pass (2026-12-05, A2)
+
+- **A "hold to inspect" on the character test.** Press and hold and the
+  turntable stops, the key light swings round and the camera eases in on the
+  chain and the glasses. The parts the founder cares about are the parts a
+  still frame shows worst. Small.
+- **Bake the stage sweep per character.** The Bill-Payer's greys want a
+  cooler centre of light than the Boss's browns; one colour triple per
+  character in `STAGE_BACKDROP` would cost nothing and make each of the three
+  look deliberately lit rather than lit the same. Small.
+- **Give the pose system a second slot: a reaction.** The same bone-bending
+  that makes three stances could lay an "annoyed", "pleased" or "asleep on
+  his feet" over the walk and idle in the flat, from the needs the sim
+  already tracks. Medium, and it is most of a personality system.
+- **Screen-space occlusion for the cutaway, instead of a tube.** The kitchen
+  counter still stands solid across the bottom of a phone screen because it
+  is below the line from the camera to the player and a cone wide enough to
+  catch it eats half the room. The right rule is "dissolve what is in front
+  of the player in screen space", which needs the player's clip position in
+  the prop shader: one more uniform, and it would retire `nearFlare`. Medium.
+- **A still of the flat per time of day behind the title.** The baked
+  backdrop is one evening render. Three (morning, evening, night) chosen by
+  the device clock would make the first screen feel like a place that keeps
+  its own hours, for about 100 KB. Small.

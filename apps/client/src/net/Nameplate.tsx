@@ -55,7 +55,10 @@ export function Nameplate({ motion, name, role }: NameplateProps): React.JSX.Ele
         center
         sprite
         // Shrinks with distance like a real sign, but never to nothing.
-        distanceFactor={9}
+        // Lower than it was: the plate read larger than the raccoon's head
+        // on a phone. The type keeps its own scale and the whole sign
+        // scales instead, so nothing drops below the type ramp.
+        distanceFactor={7}
         // Under the HUD, over the world.
         zIndexRange={[20, 0]}
         pointerEvents="none"

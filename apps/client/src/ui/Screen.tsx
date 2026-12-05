@@ -24,13 +24,21 @@ export function Screen({
   footer,
   background,
   wide = false,
+  centred = false,
   testId,
 }: ScreenProps): React.JSX.Element {
   return (
     <div className={cx(styles.screen, wide && styles.wide)} data-testid={testId}>
       {background}
       {header === undefined ? null : <div className={styles.header}>{header}</div>}
-      <main className={cx(styles.main, !header && styles.noHeader, !footer && styles.noFooter)}>
+      <main
+        className={cx(
+          styles.main,
+          centred && styles.centred,
+          !header && styles.noHeader,
+          !footer && styles.noFooter,
+        )}
+      >
         <div className={styles.inner}>{children}</div>
       </main>
       {footer === undefined ? null : <div className={styles.footer}>{footer}</div>}

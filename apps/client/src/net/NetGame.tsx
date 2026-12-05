@@ -70,8 +70,7 @@ function Inside({ characterId }: { readonly characterId: CharacterId }): React.J
     perfStats.x = state.x;
     perfStats.z = state.z;
     const point = FRIDGE?.interactAt;
-    const near =
-      point !== undefined && Math.hypot(state.x - point.x, state.z - point.z) <= REACH_M;
+    const near = point !== undefined && Math.hypot(state.x - point.x, state.z - point.z) <= REACH_M;
     if (near !== nearFridge.current) {
       nearFridge.current = near;
       setInReach(near);

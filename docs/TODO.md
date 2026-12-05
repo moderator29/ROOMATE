@@ -271,7 +271,28 @@ Lead engineer keeps: `CharacterRig`, `CameraRig`, `LocalPlayer`, `PlayScreen`,
       `screens/FlatCoach.tsx`, `ui/CoachMark.tsx`
 - [x] Settings gained "Replay the welcome tour"
 - [x] `tests/e2e/welcome-shots.spec.ts`: eleven steps shot at the five sizes, console clean
-- [ ] Lead: delete `apps/client/src/app/PlayScreen.tsx` (dead; my `rm` was refused by the sandbox)
+- [ ] Lead: delete `apps/client/src/app/PlayScreen.tsx` and `apps/client/src/dev/ModelViewer.tsx`
+      (both unreferenced now; my `rm` on the first was refused by the sandbox)
+
+### A1 block 3 — live raccoons, density, build (2026-12-05)
+
+- [x] `screens/RaccoonStage.tsx` + `screens/RaccoonPreview.tsx`: the real GLBs, cloned skeletons,
+      `useAnimations` playing idle, drag to turn, lazy so three.js stays out of the boot chunk,
+      `ui/ErrorBoundary.tsx` falling back to `RaccoonMark`
+- [x] Create: three live raccoons, selected one centred in a crowned gold panel, two-line
+      CHOOSE YOUR / CHARACTER title, caps names, SELECT pill, the house line from the copy system
+- [x] Title: the player's own raccoon, animated, as the hero
+- [x] `screens/CharacterTestScreen.tsx` at `#raccoon` (and `?viewer`): one raccoon large, idle /
+      walk / run, four angles, drag to turn, triangle count and clip names on screen
+- [x] Density pass at token level: type a step down on phones, radius 16, bevel 3, menu row 66px,
+      tighter gutters, screens top-aligned instead of centred (`Screen centred` for the exceptions)
+- [x] `CharacterDef.build` with `height` and `girth`, `BUILD_RANGE`, `DEFAULT_BUILD`, `clampBuild`
+      in `packages/content/src/characters.ts`; profile stores the player's `build`
+- [x] Create step 3 is now Build: two sliders over a live raccoon that changes as you drag
+      (it replaced the Look step, which only repeated the raccoon picker)
+- [x] Leaderboard row no longer shows a trophy twice
+- [ ] A2: apply `build` in `CharacterRig` as `scale.set(girth, height, girth)`
+- [ ] Frame rate needs a real device: this container has no GPU, so every number is SwiftShader
 - [ ] Account step is guest-only by design until Gate 1 adds real accounts
 
 - [ ] Micro-labels inside components ("Close", "Go back", aria labels) still inline, not yet in

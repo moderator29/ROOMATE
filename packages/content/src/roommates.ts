@@ -147,6 +147,12 @@ export const AI = {
   criticalBoost: 2,
   /** Choose among this many top-scoring goals, weighted, not the maximum. */
   topCandidates: 3,
+  /**
+   * How sharply the weighted choice favours the leader. Scores are raised to
+   * this power first: at 1 a raccoon takes the second-best option far too
+   * often, and a seven-hour sleep is an expensive coin toss.
+   */
+  pickSharpness: 3,
   /** Penalty for abandoning the goal already in hand. */
   switchingCost: 0.15,
   /** Mood pulls back towards baseline by this share of the gap, per hour. */

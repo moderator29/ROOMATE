@@ -180,6 +180,6 @@ export function decide(
   rng: RngState,
 ): Decision {
   const scored = scoreGoals(def, agent, world, reservations).slice(0, AI.topCandidates);
-  const picked = pickWeighted(rng, scored, (goal) => goal.score);
+  const picked = pickWeighted(rng, scored, (goal) => goal.score ** AI.pickSharpness);
   return { choice: picked.value, rng: picked.state };
 }

@@ -8,6 +8,7 @@
 
 import type { CharacterId, GoalId, InteractionVerb } from '@roomate/content';
 import type { MoverState } from '../core/movement.js';
+import type { Point } from './navigate.js';
 import type { Needs } from '../needs/needs.js';
 
 /** What a raccoon is physically doing this tick. */
@@ -55,6 +56,8 @@ export interface Agent {
   readonly activity: AgentActivity;
   /** Sim minutes left of the interaction in hand. */
   readonly remainingMinutes: number;
+  /** Waypoints still to walk through before the target itself. */
+  readonly path: readonly Point[];
   /** Sim minutes spent walking to the current target, for the give-up timer. */
   readonly walkedMinutes: number;
   /** Absolute sim minute this agent may next re-decide. */

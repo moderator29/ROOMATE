@@ -290,3 +290,28 @@
     padding: var(--s-5) var(--s-4) var(--s-4);
   }
 }
+
+.buildRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-3);
+}
+
+.buildPreview {
+  border: var(--outline-w) solid var(--c-night-edge);
+  border-radius: var(--radius-m);
+  background: radial-gradient(ellipse at 50% 84%, #342a66 0%, var(--c-night) 64%);
+}
+
+.buildSliders {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+}
+
+@media (min-width: 768px) {
+  .buildRow {
+    grid-template-columns: 260px minmax(0, 1fr);
+    align-items: center;
+  }
+}

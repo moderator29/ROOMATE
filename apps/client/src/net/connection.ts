@@ -17,6 +17,7 @@ import {
   simEventSchema,
   type CharacterId,
   type EmoteMark,
+  type InteractVerb,
   type SimEvent,
 } from '@roomate/shared';
 import { serverUrl } from './config.ts';
@@ -321,7 +322,7 @@ export class HouseConnection {
     this.#room?.send(CLIENT_MESSAGE.move, intent);
   }
 
-  sendInteract(objectId: string, verb: 'open' | 'close' | 'use'): void {
+  sendInteract(objectId: string, verb: InteractVerb): void {
     this.#room?.send(CLIENT_MESSAGE.interact, { objectId, verb });
   }
 

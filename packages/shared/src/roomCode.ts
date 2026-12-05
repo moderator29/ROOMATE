@@ -67,7 +67,10 @@ export function mintRoomCode(random: () => number): string {
   for (let attempt = 0; attempt < 64; attempt += 1) {
     let code = '';
     for (let i = 0; i < ROOM_CODE_LENGTH; i += 1) {
-      const index = Math.min(ROOM_CODE_ALPHABET.length - 1, Math.floor(random() * ROOM_CODE_ALPHABET.length));
+      const index = Math.min(
+        ROOM_CODE_ALPHABET.length - 1,
+        Math.floor(random() * ROOM_CODE_ALPHABET.length),
+      );
       code += ROOM_CODE_ALPHABET[index];
     }
     if (isUsableRoomCode(code)) return code;

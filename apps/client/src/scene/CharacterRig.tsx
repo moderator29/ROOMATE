@@ -13,7 +13,15 @@ import { useFrame } from '@react-three/fiber';
 import { useAnimations, useGLTF } from '@react-three/drei';
 import { MathUtils, type AnimationAction, type Group } from 'three';
 import { clone as cloneSkeleton } from 'three/examples/jsm/utils/SkeletonUtils.js';
-import { MOVEMENT, PALETTE, getCharacter, type CharacterId } from '@roomate/content';
+import {
+  DEFAULT_BUILD,
+  MOVEMENT,
+  PALETTE,
+  clampBuild,
+  getCharacter,
+  type CharacterBuild,
+  type CharacterId,
+} from '@roomate/content';
 import {
   CHARACTER_HEIGHT_M,
   applyNormalisation,
@@ -150,6 +158,24 @@ function GlbRig({
   return <primitive ref={wrapper} object={scene} />;
 }
 
+/**
+ * The scale a build becomes. The build itself is content: `CharacterBuild`,
+ * `BUILD_RANGE` and `clampBuild` all live in `packages/content`, and the rig
+ * clamps whatever it is handed so no stored or hand-edited number can make
+ * something that is not a raccoon.
+ *
+ * It is applied to a wrapper, never to the skinned mesh: the model is seated
+ * with its feet on that wrapper's origin, so scaling about it keeps the feet
+ * on the floor, and the mixer, the skeleton and the clips never see it.
+ * Nothing the simulation reads changes — the collision radius is a tuning
+ * number in `packages/content`, so a wider raccoon still walks the same
+ * doorways and the client and the server stay in step.
+ */
+export function buildScale(build: CharacterBuild = DEFAULT_BUILD): [number, number, number] {
+  const fitted = clampBuild(build);
+  return [fitted.girth, fitted.height, fitted.girth];
+}
+
 export interface CharacterRigProps {
   readonly characterId: CharacterId;
   /**
@@ -158,12 +184,18 @@ export interface CharacterRigProps {
    * re-render the scene sixty times a second.
    */
   readonly motion: MotionRef;
+  /**
+   * Overrides the build the character is defined with: what a player's own
+   * height and build sliders write to.
+   */
+  readonly build?: CharacterBuild | undefined;
 }
 
-export function CharacterRig({ characterId, motion }: CharacterRigProps): React.JSX.Element {
+export function CharacterRig({ characterId, motion, build }: CharacterRigProps): React.JSX.Element {
   const group = useRef<Group>(null);
   const character = getCharacter(characterId);
   const model = character?.model ?? null;
+  const scale = useMemo(() => buildScale(build ?? character?.build), [build, character?.build]);
 
   useFrame(() => {
     const g = group.current;
@@ -174,9 +206,16 @@ export function CharacterRig({ characterId, motion }: CharacterRigProps): React.
 
   return (
     <group ref={group}>
-      <Suspense fallback={<CapsuleRig characterId={characterId} />}>
-        {model ? <GlbRig url={model} motion={motion} /> : <CapsuleRig characterId={characterId} />}
-      </Suspense>
+      {/* Build scales this wrapper, whose origin is the floor under the feet. */}
+      <group scale={scale}>
+        <Suspense fallback={<CapsuleRig characterId={characterId} />}>
+          {model ? (
+            <GlbRig url={model} motion={motion} />
+          ) : (
+            <CapsuleRig characterId={characterId} />
+          )}
+        </Suspense>
+      </group>
     </group>
   );
 }

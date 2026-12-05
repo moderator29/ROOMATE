@@ -26,6 +26,23 @@ const SEEDED_PROFILE = {
     reducedMotion: false,
   },
   stats: { daysSurvived: 0, choresDone: 0, rentPaid: 0, snacksStolen: 0 },
+  build: { height: 1.06, girth: 1.08 },
+  welcome: {
+    done: [
+      'hello',
+      'account',
+      'character',
+      'world',
+      'household',
+      'move',
+      'interact',
+      'needs',
+      'quest',
+      'interface',
+      'freeplay',
+    ],
+    skipped: false,
+  },
 };
 
 /** Route, the test id that proves it painted, and the file name. */
@@ -42,6 +59,7 @@ const SCREENS = [
   { hash: '#map', testId: 'map-screen', file: 'map' },
   { hash: '#events', testId: 'events-screen', file: 'events' },
   { hash: '#profile', testId: 'profile-screen', file: 'profile' },
+  { hash: '#raccoon', testId: 'character-test-screen', file: 'character-test' },
 ] as const;
 
 /**

@@ -71,6 +71,7 @@ Consequences: adding a prop means writing a builder, not a component; a new
 colour costs a draw call, so decor reuses palette hexes; and anything that
 needs to animate must be exposed as a named node rather than found by walking
 the scene.
+
 - 2026-12-05 — The simulation's seeded RNG is mulberry32 with an FNV-1a string hash for seeds, written as `packages/sim/src/core/rng.ts`. It is a value, not a global: every call takes an `RngState` and returns the next one, so the client's prediction and the server's authority roll the same numbers from the same seed and a house replays its week exactly. The eslint rule banning `Math.random` in `packages/sim` already pointed at `core/rng`; this is that file. No dependency added.
 - 2026-12-05 — Sim day length: 90 real seconds per sim hour, so a whole day is 36 real minutes and the clock chip moves a sim minute every real second and a half. Fast enough that a demo session sees the light change, slow enough that an interaction has weight. In `packages/content/src/clock.ts`. This supersedes the "300 seconds per house-day" line in BUILD_SPEC, which made a day pass faster than a kettle boils.
 - 2026-12-05 — All five needs run "higher is better", hunger included: a hunger of 100 is a full raccoon. BUILD_SPEC had hunger inverted against the other meters, which makes every bar, threshold and complaint read backwards. One direction for all five.
@@ -98,3 +99,53 @@ readily as wardrobes, and reads as a deliberate cutaway. The tuning is
 Consequences: a dissolved prop still casts its shadow, because the shadow
 pass uses three's own depth material; and any future material for the flat
 must be created through `materialFor`, or it will not take part in either.
+
+## 2026-12-05 — Room codes are four consonants, and the server mints them
+
+Agent A4. A flat is shared by a code a player can read down a phone line, so
+the alphabet is `BCDFGHJKLMNPRSTVWXZ`: consonants only, which means no code can
+spell a word in any language that uses vowels, and I, O, Q and Y are dropped as
+look-alikes for 1, 0 and each other. Four letters give 130,321 codes, which is
+far more than one demo needs and short enough to say out loud. A deny list
+catches the handful of consonant clusters that still read badly.
+
+The policy lives in `packages/shared/src/roomCode.ts` so the server can refuse
+a code it would never have issued: without that check a client could reach the
+matchmaker directly and open rooms under codes of its own choosing, including
+ones it could then guess. Minting uses the platform's cryptographic random
+source on both sides, never `Math.random`.
+
+## 2026-12-05 — Every sound is generated, not downloaded
+
+Agent A4. The plan was Kenney's CC0 packs. The download was refused (403, and
+the retry was blocked), and the rule is "no licence, no download", so all nine
+sounds are synthesised instead by `tools/audio/make-sounds.ts`: footsteps in
+two gaits, the fridge opening and closing, the emote pop, the button tap, the
+success chime, the error thud and a soft room tone. They are deterministic
+(same input, same bytes), owned by ROOMATE, 92 KB in total, and logged in
+`ASSETS.csv`. If a nicer CC0 set becomes reachable later, the sound bus takes
+files by id and nothing else has to change.
+
+## 2026-12-05 — The server ships as a Dockerfile, the client as static files
+
+Agent A4. The game server holds websockets, so it is a long-lived Node process
+on Railway, built from `apps/server/Dockerfile` (multi-stage, Node 22, pnpm
+workspace aware) with `railway.json` for the health check and restart policy.
+The client is static output on Vercel with `vercel.json`. The two meet through
+one variable, `VITE_SERVER_URL`, baked into the client at build time, and one
+server-side `ALLOWED_ORIGINS` allowlist that the websocket upgrade checks. No
+new dependency: the Dockerfile uses the same pnpm and tsc the repository
+already uses.
+
+## 2026-12-05 — The protocol carries every interaction verb and the clock's own phases
+
+Agent A4, at A3's request. `interactIntentSchema` took `open | close | use`,
+which is all Flat 3B's doors and appliances need, but the interaction
+catalogue in `packages/content` has twenty-six verbs, and a sheet action has to
+round-trip. `INTERACT_VERBS` in `packages/shared/src/protocol.ts` now lists all
+of them, and `simEventSchema`'s clock phase says `afternoon` where it used to
+say `day`, matching the sim clock. The list is spelled out rather than imported
+from `packages/content`, because the wire contract must not change shape when
+content data does; the comment on it says where its twin lives. The server
+still refuses a verb the object does not offer, so widening the schema widens
+nothing a player can do.

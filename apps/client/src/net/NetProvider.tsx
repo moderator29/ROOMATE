@@ -10,7 +10,7 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import type { CharacterId } from '@roomate/content';
 import type { MoverState } from '@roomate/sim';
-import type { EmoteMark, SimEvent } from '@roomate/shared';
+import type { EmoteMark, InteractVerb, SimEvent } from '@roomate/shared';
 import { HouseConnection, mintCodeInBrowser, type NetPlayer } from './connection.ts';
 import { SnapshotBuffer } from './snapshots.ts';
 import type { PendingInput } from './reconcile.ts';
@@ -28,7 +28,7 @@ export interface RemoteRaccoon {
 /** What the scene can do with the connection, whatever connection that is. */
 export interface NetSender {
   readonly sendMove: (intent: { seq: number; x: number; z: number; run: boolean }) => void;
-  readonly sendInteract: (objectId: string, verb: 'open' | 'close' | 'use') => void;
+  readonly sendInteract: (objectId: string, verb: InteractVerb) => void;
   readonly sendEmote: (mark: EmoteMark) => void;
 }
 

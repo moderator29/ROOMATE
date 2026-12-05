@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useRef } from 'react';
-import type { CharacterId } from '@roomate/content';
+import type { CharacterBuild, CharacterId } from '@roomate/content';
 import { ErrorBoundary, RaccoonMark, Skeleton } from '../ui/index.ts';
 import type { StageClip, StageStats, StageTurn } from './RaccoonStage.tsx';
 import styles from './RaccoonPreview.module.css';
@@ -25,6 +25,8 @@ export interface RaccoonPreviewProps {
   readonly clip?: StageClip;
   /** Turn the raccoon to this angle, in radians. Drag overrides it. */
   readonly turnTo?: number;
+  /** Height and build, as the player has set them. */
+  readonly build?: CharacterBuild | undefined;
   readonly onStats?: ((stats: StageStats) => void) | undefined;
   readonly testId?: string;
 }
@@ -40,6 +42,7 @@ export function RaccoonPreview({
   height,
   clip = 'idle',
   turnTo,
+  build,
   onStats,
   testId,
 }: RaccoonPreviewProps): React.JSX.Element {
@@ -91,6 +94,7 @@ export function RaccoonPreview({
             animated={animated}
             clip={clip}
             turn={turn}
+            {...(build === undefined ? {} : { build })}
             onStats={onStats}
           />
         </Suspense>

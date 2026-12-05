@@ -7,7 +7,7 @@
  * below the HUD so it can never cover a control.
  */
 
-import { useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { Html } from '@react-three/drei';
 import type { Group } from 'three';
@@ -27,11 +27,27 @@ export interface NameplateProps {
 export function Nameplate({ motion, name, role }: NameplateProps): React.JSX.Element {
   const anchor = useRef<Group>(null);
 
+  /**
+   * drei's `Html` attaches its DOM element in a layout effect, and that effect
+   * gives up silently when it runs in the same commit as the canvas tree: its
+   * own anchor is not in the scene graph yet, and it never tries again. A
+   * raccoon who is already in the flat when we arrive mounts in exactly that
+   * commit, so their plate never appeared. One task later the canvas is up and
+   * the plate attaches every time.
+   */
+  const [attached, setAttached] = useState(false);
+  useEffect(() => {
+    const id = setTimeout(() => setAttached(true), 0);
+    return () => clearTimeout(id);
+  }, []);
+
   useFrame(() => {
     const group = anchor.current;
     if (!group) return;
     group.position.set(motion.current.x, PLATE_HEIGHT, motion.current.z);
   });
+
+  if (!attached) return <group ref={anchor} />;
 
   return (
     <group ref={anchor}>

@@ -16,10 +16,13 @@ import { create } from 'zustand';
 import { z } from 'zod';
 import { characterIdSchema } from '@roomate/shared';
 import {
+  BUILD_RANGE,
+  DEFAULT_BUILD,
   DEFAULT_CHARACTER_ID,
   DEFAULT_PERSONALITY_ID,
   PERSONALITIES,
   t,
+  type CharacterBuild,
   type CharacterId,
   type PersonalityId,
 } from '@roomate/content';
@@ -77,6 +80,11 @@ export type WelcomeProgress = z.infer<typeof welcomeSchema>;
 
 const WELCOME_FRESH: WelcomeProgress = { done: [], skipped: false };
 
+const buildSchema = z.object({
+  height: z.number().min(BUILD_RANGE.height.min).max(BUILD_RANGE.height.max),
+  girth: z.number().min(BUILD_RANGE.girth.min).max(BUILD_RANGE.girth.max),
+});
+
 const persistedSchema = z.object({
   name: z.string(),
   characterId: characterIdSchema,
@@ -91,6 +99,8 @@ const persistedSchema = z.object({
   stats: statsSchema,
   /** Defaulted so a profile written before the welcome journey still loads. */
   welcome: welcomeSchema.default(WELCOME_FRESH),
+  /** The player's own height and build, seeded from the character they pick. */
+  build: buildSchema.default(DEFAULT_BUILD),
 });
 export type PersistedProfile = z.infer<typeof persistedSchema>;
 
@@ -114,6 +124,7 @@ const DEFAULTS: PersistedProfile = {
   },
   stats: { daysSurvived: 0, choresDone: 0, rentPaid: 0, snacksStolen: 0 },
   welcome: WELCOME_FRESH,
+  build: DEFAULT_BUILD,
 };
 
 function read(): PersistedProfile {
@@ -148,6 +159,7 @@ export interface ProfileStore extends PersistedProfile {
     name: string;
     characterId: CharacterId;
     personality: PersonalityId;
+    build: CharacterBuild;
   }) => void;
   readonly setSetting: <K extends keyof Settings>(key: K, value: Settings[K]) => void;
   readonly addCoins: (amountMinor: number) => void;
@@ -211,6 +223,7 @@ function snapshot(store: ProfileStore): PersistedProfile {
     settings: store.settings,
     stats: store.stats,
     welcome: store.welcome,
+    build: store.build,
   };
 }
 

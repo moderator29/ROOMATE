@@ -79,7 +79,7 @@ export function DebugOverlay(): React.JSX.Element | null {
       </div>
       <div>
         <dt>net</dt>
-        <dd>{status}</dd>
+        <dd data-testid="debug-net">{status}</dd>
       </div>
     </dl>
   );

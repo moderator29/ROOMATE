@@ -208,7 +208,7 @@ export const SPEECH: readonly SpeechLineSet[] = [
     lines: [
       'That is me done. Keep it down.',
       'Bed. Finally. Do not knock.',
-      'Night. Whoever is cooking at this hour, stop.',
+      'Do not wake me. I mean it this time.',
     ],
   },
   {

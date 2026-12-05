@@ -28,7 +28,7 @@ export const playerNameSchema = z
   .trim()
   .min(1)
   .max(16)
-  .regex(/^[\p{L}\p{N} '-]+$/u, "Letters, numbers, spaces, apostrophes and hyphens only");
+  .regex(/^[\p{L}\p{N} '-]+$/u, 'Letters, numbers, spaces, apostrophes and hyphens only');
 
 /** Sent once on join. */
 export const joinOptionsSchema = z.object({
@@ -50,9 +50,47 @@ export const moveIntentSchema = z.object({
 });
 export type MoveIntent = z.infer<typeof moveIntentSchema>;
 
+/**
+ * Every verb a player can send. `open`, `close` and `use` are the apartment's
+ * own door and appliance verbs; the rest are the interaction catalogue's
+ * (packages/content `InteractionVerb`), so a sheet action round-trips without
+ * the protocol having to change. Kept as a literal list because the wire
+ * contract must not depend on content data.
+ */
+export const INTERACT_VERBS = [
+  'open',
+  'close',
+  'use',
+  'watch',
+  'play',
+  'sit',
+  'nap',
+  'cook',
+  'eat',
+  'raid',
+  'wash',
+  'brew',
+  'sleep',
+  'change',
+  'shower',
+  'toilet',
+  'brush',
+  'chill',
+  'lean',
+  'dry',
+  'fold',
+  'check',
+  'tidy',
+  'read',
+  'work',
+  'water',
+] as const;
+export const interactVerbSchema = z.enum(INTERACT_VERBS);
+export type InteractVerb = z.infer<typeof interactVerbSchema>;
+
 export const interactIntentSchema = z.object({
   objectId: z.string().min(1).max(48),
-  verb: z.enum(['open', 'close', 'use']),
+  verb: interactVerbSchema,
 });
 export type InteractIntent = z.infer<typeof interactIntentSchema>;
 
@@ -115,14 +153,15 @@ export const simEventSchema = z.discriminatedUnion('kind', [
     kind: z.literal('clock'),
     day: z.number().int().nonnegative(),
     minuteOfDay: z.number().int().min(0).max(1439),
-    phase: z.enum(['morning', 'day', 'evening', 'night']),
+    // The same four phases the sim clock names (packages/sim `clock`).
+    phase: z.enum(['morning', 'afternoon', 'evening', 'night']),
   }),
   /** A chore or appliance interaction finished, so the client can react. */
   z.object({
     kind: z.literal('interaction'),
     by: z.string(),
     objectId: z.string().min(1).max(48),
-    verb: z.enum(['open', 'close', 'use']),
+    verb: interactVerbSchema,
     outcome: z.enum(['started', 'done', 'refused']),
   }),
 ]);

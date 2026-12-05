@@ -32,7 +32,7 @@ export function TitleScreen({
       <div className={styles.hero}>
         <span className={styles.heroGlow} aria-hidden="true" />
         <span className={styles.heroArt}>
-          <RaccoonPreview characterId={characterId} height={230} testId="title-raccoon" />
+          <RaccoonPreview characterId={characterId} height={300} testId="title-raccoon" />
         </span>
       </div>
 

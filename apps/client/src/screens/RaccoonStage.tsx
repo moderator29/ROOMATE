@@ -17,7 +17,13 @@ import { Canvas, useFrame } from '@react-three/fiber';
 import { useAnimations, useGLTF, ContactShadows } from '@react-three/drei';
 import { BufferAttribute, BufferGeometry, MathUtils, Mesh, type Group } from 'three';
 import { clone as cloneSkeleton } from 'three/examples/jsm/utils/SkeletonUtils.js';
-import { getCharacter, LIGHTING, type CharacterId } from '@roomate/content';
+import {
+  DEFAULT_BUILD,
+  getCharacter,
+  LIGHTING,
+  type CharacterBuild,
+  type CharacterId,
+} from '@roomate/content';
 import {
   CHARACTER_HEIGHT_M,
   applyNormalisation,
@@ -47,6 +53,7 @@ interface ModelProps {
   readonly animated: boolean;
   readonly clip: StageClip;
   readonly turn: { readonly current: StageTurn };
+  readonly build: CharacterBuild;
   readonly onStats?: ((stats: StageStats) => void) | undefined;
 }
 
@@ -56,7 +63,7 @@ export interface StageStats {
   readonly clips: readonly string[];
 }
 
-function Model({ url, animated, clip, turn, onStats }: ModelProps): React.JSX.Element {
+function Model({ url, animated, clip, turn, build, onStats }: ModelProps): React.JSX.Element {
   const wrapper = useRef<Group>(null);
   const seated = useRef(false);
   const frames = useRef(0);
@@ -119,7 +126,13 @@ function Model({ url, animated, clip, turn, onStats }: ModelProps): React.JSX.El
     if (!animated) group.rotation.y = target;
   });
 
-  return <primitive ref={wrapper} object={scene} />;
+  // Height and build scale the whole raccoon, outside the group the
+  // normalisation seats, so the two never fight over one transform.
+  return (
+    <group scale={[build.girth, build.height, build.girth]}>
+      <primitive ref={wrapper} object={scene} />
+    </group>
+  );
 }
 
 export interface RaccoonStageProps {
@@ -130,6 +143,8 @@ export interface RaccoonStageProps {
   /** Which clip loops. Idle everywhere but the character test. */
   readonly clip?: StageClip;
   readonly turn: { readonly current: StageTurn };
+  /** Height and build. Defaults to the raccoon exactly as it was generated. */
+  readonly build?: CharacterBuild;
   /** Called once the model is in, for the character test's read-out. */
   readonly onStats?: ((stats: StageStats) => void) | undefined;
 }
@@ -140,6 +155,7 @@ export function RaccoonStage({
   animated,
   clip = 'idle',
   turn,
+  build = DEFAULT_BUILD,
   onStats,
 }: RaccoonStageProps): React.JSX.Element | null {
   const model = getCharacter(characterId).model;
@@ -163,7 +179,14 @@ export function RaccoonStage({
         color={LIGHTING.sun.colour}
         intensity={LIGHTING.sun.intensity}
       />
-      <Model url={model} animated={animated} clip={clip} turn={turn} onStats={onStats} />
+      <Model
+        url={model}
+        animated={animated}
+        clip={clip}
+        turn={turn}
+        build={build}
+        onStats={onStats}
+      />
       <ContactShadows
         position={[0, 0.001, 0]}
         scale={2.2}

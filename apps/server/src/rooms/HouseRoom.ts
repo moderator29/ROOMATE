@@ -22,6 +22,7 @@ import {
   pingIntentSchema,
   roomCodeSchema,
   type JoinOptions,
+  type InteractVerb,
   type SimEvent,
 } from '@roomate/shared';
 import { HouseState, PlayerState } from './schema.js';
@@ -263,12 +264,12 @@ export class HouseRoom extends Room<{ state: HouseState }> {
     return true;
   }
 
-  #handleInteract(sessionId: string, objectId: string, verb: 'open' | 'close' | 'use'): void {
+  #handleInteract(sessionId: string, objectId: string, verb: InteractVerb): void {
     const player = this.state.players.get(sessionId);
     if (!player) return;
 
     const object = FLAT_3B.objects.find((o) => o.id === objectId);
-    if (!object?.verbs?.includes(verb)) return;
+    if (!object?.verbs?.some((allowed) => allowed === verb)) return;
 
     // Range check: the raccoon must actually be standing at the object.
     const point = object.interactAt;

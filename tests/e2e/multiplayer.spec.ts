@@ -11,14 +11,14 @@
  *   E2E_BASE_URL=http://localhost:5174 pnpm test:e2e multiplayer
  */
 
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Browser, type BrowserContext, type Page } from '@playwright/test';
 
 /**
  * Two 3D contexts in one container share a software renderer, so everything
  * here is given room to breathe. On real hardware it is seconds, not minutes.
  */
 const SLOW = 60_000;
-test.setTimeout(240_000);
+test.setTimeout(300_000);
 
 /**
  * Two pages in one browser: only one of them can be in front, and Chromium
@@ -42,6 +42,25 @@ test.use({
 
 const SHOTS = 'docs/screens/multiplayer';
 
+/**
+ * Every context is closed when the test ends, pass or fail. A leaked context
+ * keeps a WebGL canvas alive and starves whichever test runs next.
+ */
+const openContexts: BrowserContext[] = [];
+
+async function freshContext(
+  browser: Browser,
+  options?: Parameters<Browser['newContext']>[0],
+): Promise<BrowserContext> {
+  const context = await browser.newContext(options);
+  openContexts.push(context);
+  return context;
+}
+
+test.afterEach(async () => {
+  for (const context of openContexts.splice(0)) await context.close();
+});
+
 async function join(page: Page, name: string, code: string | null): Promise<void> {
   const url = code === null ? '/net.html?debug=1' : `/net.html?flat=${code}&debug=1`;
   await page.goto(url);
@@ -62,45 +81,29 @@ async function codeOf(page: Page): Promise<string> {
 }
 
 /** Where the fridge is used from, straight out of the flat's own data. */
-const FRIDGE_AT = { x: 9.1, z: 1.35 };
+const FRIDGE_AT = { x: 9.1, z: 1.5 };
+
+/**
+ * The way to the kitchen.
+ *
+ * Flat 3B's kitchen counter runs the width of the open-plan room, so the only
+ * way from the sofa to the fridge is the corridor: out through the doorway at
+ * x 5.6, east behind the rooms, and back in through the doorway at x 9. These
+ * are the walkable gaps in the flat's own wall data, not guesses.
+ */
+const TO_THE_KITCHEN: readonly { x: number; z: number }[] = [
+  { x: 5.6, z: 4.6 },
+  { x: 5.6, z: 5.5 },
+  { x: 9.0, z: 5.5 },
+  { x: 9.0, z: 4.6 },
+  FRIDGE_AT,
+];
 
 /** Read the raccoon's position off the ?debug=1 overlay. */
 async function positionOf(page: Page): Promise<{ x: number; z: number }> {
   const text = (await page.getByTestId('debug-position').textContent()) ?? '0, 0';
   const [x, z] = text.split(',').map((part) => Number(part.trim()));
   return { x: x ?? 0, z: z ?? 0 };
-}
-
-/**
- * Walk towards a point, one short burst at a time, taking the bigger gap
- * first and sidestepping when a wall stops the raccoon making progress.
- * The flat has rooms and doorways, so a straight line will not do.
- */
-async function walkTo(
-  page: Page,
-  target: { x: number; z: number },
-  until: ReturnType<Page['getByTestId']>,
-): Promise<void> {
-  let last = await positionOf(page);
-  let sidestep = 0;
-  for (let burst = 0; burst < 40; burst += 1) {
-    if (await until.isEnabled()) return;
-    const here = await positionOf(page);
-    const dx = target.x - here.x;
-    const dz = target.z - here.z;
-    const moved = Math.hypot(here.x - last.x, here.z - last.z);
-    last = here;
-
-    let key: string;
-    if (moved < 0.15 && burst > 0) {
-      // Stuck against something: try the other axis for a moment.
-      sidestep += 1;
-      key = sidestep % 2 === 0 ? 'KeyS' : 'KeyW';
-    } else {
-      key = Math.abs(dx) > Math.abs(dz) ? (dx > 0 ? 'KeyD' : 'KeyA') : dz > 0 ? 'KeyS' : 'KeyW';
-    }
-    await hold(page, key, 600);
-  }
 }
 
 /** Hold a key for a while, so the raccoon actually walks. */
@@ -110,9 +113,56 @@ async function hold(page: Page, key: string, ms: number): Promise<void> {
   await page.keyboard.up(key);
 }
 
+const KEY = { east: 'KeyD', west: 'KeyA', south: 'KeyS', north: 'KeyW' } as const;
+
+/** Walk to one point, nearest axis first, sidestepping if a prop is in the way. */
+async function walkLeg(page: Page, target: { x: number; z: number }): Promise<void> {
+  let last = await positionOf(page);
+  for (let burst = 0; burst < 24; burst += 1) {
+    const here = await positionOf(page);
+    const dx = target.x - here.x;
+    const dz = target.z - here.z;
+    if (Math.hypot(dx, dz) < 0.35) return;
+
+    const alongX = Math.abs(dx) > Math.abs(dz);
+    const stuck = burst > 0 && Math.hypot(here.x - last.x, here.z - last.z) < 0.1;
+    last = here;
+
+    // Stuck means a prop is in the way, so try the other axis for a moment.
+    const key = stuck
+      ? alongX
+        ? dz >= 0
+          ? KEY.south
+          : KEY.north
+        : dx >= 0
+          ? KEY.east
+          : KEY.west
+      : alongX
+        ? dx > 0
+          ? KEY.east
+          : KEY.west
+        : dz > 0
+          ? KEY.south
+          : KEY.north;
+    await hold(page, key, stuck ? 350 : 500);
+  }
+}
+
+/** Walk the whole way, stopping early once the button we came for wakes up. */
+async function walkRoute(
+  page: Page,
+  route: readonly { x: number; z: number }[],
+  until: ReturnType<Page['getByTestId']>,
+): Promise<void> {
+  for (const point of route) {
+    if (await until.isEnabled()) return;
+    await walkLeg(page, point);
+  }
+}
+
 test('two raccoons share one flat', async ({ browser }) => {
-  const one = await browser.newContext();
-  const two = await browser.newContext();
+  const one = await freshContext(browser);
+  const two = await freshContext(browser);
   const host = await one.newPage();
   const guest = await two.newPage();
 
@@ -173,7 +223,7 @@ test('two raccoons share one flat', async ({ browser }) => {
   // live only within reach, which is also how the player knows, so the walk
   // simply carries on until it is.
   const fridgeButton = host.getByTestId('use-fridge');
-  await walkTo(host, FRIDGE_AT, fridgeButton);
+  await walkRoute(host, TO_THE_KITCHEN, fridgeButton);
   await expect(fridgeButton).toBeEnabled({ timeout: SLOW });
   await fridgeButton.click();
 
@@ -189,19 +239,20 @@ test('two raccoons share one flat', async ({ browser }) => {
   const fps = await host.getByTestId('debug-fps').textContent();
   const players = await host.getByTestId('debug-players').textContent();
   expect(players).toBe('2');
-  test.info().annotations.push(
-    { type: 'ping', description: ping ?? '' },
-    { type: 'fps', description: fps ?? '' },
-  );
+  test
+    .info()
+    .annotations.push(
+      { type: 'ping', description: ping ?? '' },
+      { type: 'fps', description: fps ?? '' },
+    );
 
   expect(consoleErrors, consoleErrors.join('\n')).toEqual([]);
-
-  await one.close();
-  await two.close();
 });
 
 test('the invite link copies and the toast confirms', async ({ browser }) => {
-  const context = await browser.newContext({ permissions: ['clipboard-read', 'clipboard-write'] });
+  const context = await freshContext(browser, {
+    permissions: ['clipboard-read', 'clipboard-write'],
+  });
   const page = await context.newPage();
   await join(page, 'Cass', null);
   await page.getByTestId('copy-invite').click();
@@ -209,7 +260,6 @@ test('the invite link copies and the toast confirms', async ({ browser }) => {
   // Evaluated as source text: the test project has no DOM types.
   const copied = await page.evaluate<string>('navigator.clipboard.readText()');
   expect(copied).toContain('flat=');
-  await context.close();
 });
 
 test('the debug overlay stays hidden without the flag', async ({ browser }) => {

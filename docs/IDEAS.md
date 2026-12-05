@@ -149,3 +149,18 @@ sheet would have shown it in a second.
   dither would fix it; worth doing only if anyone notices.
 - **A props sheet dev route (small).** `?props` laying every builder out on a grid with its name
   under it would make a visual regression obvious in one screenshot instead of eleven.
+
+## From the A1 live-raccoon pass (2026-12-05)
+
+- **One canvas, three views, instead of three canvases (medium).** Create mounts a WebGL context
+  per pedestal. drei's `View` would put all three in one context tracked to three divs, which is
+  the single biggest win available on a weak phone if the measurement on real hardware is tight.
+- **A low-poly preview variant per raccoon (small, once a real device is measured).** glTF-Transform
+  can decimate the three models to around 3k triangles for the shell. Only worth doing if a mid
+  Android actually struggles; the files are already 340 KB each.
+- **Build sliders in the flat, not only at creation (small).** The data and the store are in place;
+  a wardrobe panel in the pause sheet would let a player change height and build mid-game, which is
+  what the founder described when he said "you can update it".
+- **A turntable record button on the character test (small).** A three second GIF of a raccoon
+  turning, exported from the test screen, would be the thing to send investors rather than a
+  screenshot of a still.

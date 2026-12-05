@@ -43,14 +43,18 @@ const ALLOWED_ORIGINS = (process.env['ALLOWED_ORIGINS'] ?? '')
 /** Development hosts are allowed without being listed. */
 const IS_PRODUCTION = process.env['NODE_ENV'] === 'production';
 
+/** The Vercel project whose preview URLs count as ours. */
+const VERCEL_PROJECT = (process.env['VERCEL_PROJECT'] ?? 'roomate').replace(/[^a-z0-9-]/g, '');
+
 function originAllowed(origin: string): boolean {
   if (ALLOWED_ORIGINS.includes(origin)) return true;
   if (ALLOWED_ORIGINS.includes('*')) return true;
   if (!IS_PRODUCTION && /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(origin)) {
     return true;
   }
-  // Vercel preview deployments of this project.
-  return /^https:\/\/[a-z0-9-]+\.vercel\.app$/.test(origin);
+  // Preview deployments of this project only. Any *.vercel.app would let
+  // anybody's Vercel page open rooms here, which is the opposite of a check.
+  return new RegExp(`^https://${VERCEL_PROJECT}(-[a-z0-9-]+)?\\.vercel\\.app$`).test(origin);
 }
 
 app.use((req, res, next) => {
@@ -156,6 +160,21 @@ app.get('/rooms/:code', (req, res) => {
     res.status(500).json({ error: 'Could not look that house up.' });
   });
 });
+
+/** Anything else is a mistyped URL, answered in JSON like the rest. */
+app.use((_req, res) => {
+  res.status(404).json({ error: 'No such route.' });
+});
+
+/**
+ * The last word on errors. Express would print a stack trace outside
+ * production; a player never needs one and an attacker should not have one,
+ * so nothing but a short line ever leaves this process.
+ */
+app.use(((error: unknown, _req, res, _next) => {
+  console.error('Unhandled request error:', error);
+  res.status(500).json({ error: 'Something went wrong in the building.' });
+}) as express.ErrorRequestHandler);
 
 const httpServer = createServer(app);
 

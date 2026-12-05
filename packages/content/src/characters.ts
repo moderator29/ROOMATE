@@ -8,6 +8,41 @@
 
 export type CharacterId = 'boss' | 'billpayer' | 'freeloader' | 'landlord';
 
+/**
+ * How a raccoon is built.
+ *
+ * Both numbers multiply the model contract's 1.1 m raccoon: `height` scales
+ * it up and down, `girth` scales width and depth. The scene applies them as
+ * `scale.set(girth, height, girth)` on the character's wrapper, so a value of
+ * 1 is the raccoon exactly as it was generated.
+ *
+ * Tuning, not magic numbers: the range is deliberately narrow so that no
+ * raccoon reads as a different species, however a player sets the sliders.
+ */
+export interface CharacterBuild {
+  readonly height: number;
+  readonly girth: number;
+}
+
+/** What a player may set a build to, and the step a slider moves in. */
+export const BUILD_RANGE = {
+  height: { min: 0.9, max: 1.12, step: 0.01 },
+  girth: { min: 0.9, max: 1.12, step: 0.01 },
+} as const;
+
+/** The build a character is drawn with before a player edits it. */
+export const DEFAULT_BUILD: CharacterBuild = { height: 1, girth: 1 };
+
+/** Keeps a stored or hand-edited build inside the range above. */
+export function clampBuild(build: CharacterBuild): CharacterBuild {
+  const clamp = (value: number, min: number, max: number): number =>
+    Math.min(max, Math.max(min, value));
+  return {
+    height: clamp(build.height, BUILD_RANGE.height.min, BUILD_RANGE.height.max),
+    girth: clamp(build.girth, BUILD_RANGE.girth.min, BUILD_RANGE.girth.max),
+  };
+}
+
 export interface CharacterDef {
   readonly id: CharacterId;
   /** Shown in the picker and on nameplates. */
@@ -22,6 +57,8 @@ export interface CharacterDef {
   readonly accentColour: string;
   /** Available in the Stage 0 demo picker. */
   readonly inDemo: boolean;
+  /** The character's own height and build, before the player edits them. */
+  readonly build: CharacterBuild;
 }
 
 export const CHARACTERS: readonly CharacterDef[] = [
@@ -33,6 +70,8 @@ export const CHARACTERS: readonly CharacterDef[] = [
     furColour: '#6b4330',
     accentColour: '#d9a227',
     inDemo: true,
+    // The Boss carries himself bigger than everyone else in the flat.
+    build: { height: 1.06, girth: 1.08 },
   },
   {
     id: 'billpayer',
@@ -42,6 +81,8 @@ export const CHARACTERS: readonly CharacterDef[] = [
     furColour: '#8c8189',
     accentColour: '#2f3a56',
     inDemo: true,
+    // Lean and upright: the one who stands straight at the rent meeting.
+    build: { height: 1.04, girth: 0.93 },
   },
   {
     id: 'freeloader',
@@ -51,6 +92,8 @@ export const CHARACTERS: readonly CharacterDef[] = [
     furColour: '#8a5a37',
     accentColour: '#f0a92b',
     inDemo: true,
+    // Shorter and heavier, which is what living off other people's food does.
+    build: { height: 0.94, girth: 1.1 },
   },
   {
     id: 'landlord',
@@ -60,6 +103,7 @@ export const CHARACTERS: readonly CharacterDef[] = [
     furColour: '#7d7a78',
     accentColour: '#8d3b34',
     inDemo: false,
+    build: { height: 1.02, girth: 1.02 },
   },
 ] as const;
 

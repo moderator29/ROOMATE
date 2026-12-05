@@ -1,4 +1,5 @@
 import { Coins, Plus } from 'lucide-react';
+import { formatMoney } from '@roomate/content';
 import styles from './CoinChip.module.css';
 
 export interface CoinChipProps {
@@ -8,8 +9,6 @@ export interface CoinChipProps {
   readonly testId?: string;
 }
 
-const FORMAT = new Intl.NumberFormat('en', { useGrouping: true });
-
 /** The coin balance from the app board's top bar. */
 export function CoinChip({ amount, onAdd, testId }: CoinChipProps): React.JSX.Element {
   return (
@@ -17,9 +16,7 @@ export function CoinChip({ amount, onAdd, testId }: CoinChipProps): React.JSX.El
       <span className={styles.coin} aria-hidden="true">
         <Coins size={15} strokeWidth={2.6} />
       </span>
-      <span className={styles.amount} aria-label={`${FORMAT.format(amount)} coins`}>
-        {FORMAT.format(amount)}
-      </span>
+      <span className={styles.amount}>{formatMoney(amount)}</span>
       {onAdd ? (
         <button type="button" className={styles.add} onClick={onAdd} aria-label="Get more coins">
           <Plus size={18} strokeWidth={3} />

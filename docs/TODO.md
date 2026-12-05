@@ -445,3 +445,36 @@ Done, all green on `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm format:chec
 - [ ] **The kitchen counter still stands solid across the bottom of a phone screen.** It is roughly seven metres from the camera, not near it, and it sits below the line to the player's chest — a cone wide enough to reach it dissolves half the room, and a near-camera fade at 7.5 m looked worse than the counter (tried, measured, reverted). The right fix is a screen-space test; written up in `docs/IDEAS.md`.
 - [ ] **The screens still import the stage from `screens/RaccoonStage.tsx`**, which is now a re-export of `scene/studio/RaccoonStage.tsx`. Worth collapsing when A1 is finished in that folder.
 - [ ] **`NightCity` now draws a room, not a city.** The name should follow the art; it is imported by four screens, so the rename belongs to whoever owns those files.
+
+## Gate 1 deploy — blocked on account access (2026-12-05)
+
+`main` is pushed and green: typecheck, lint, `pnpm build`, 270 tests.
+Vercel cannot build it, and the cause is settled rather than guessed:
+
+- The `roomate` project exists (`prj_M14H87NrDBNCC5e7GChFRx61dhj7`) and has
+  **zero deployments, ever**.
+- `git_namespaces` on the Vercel account returns an **empty list**: there is
+  no GitHub connection at all.
+- `moderator29/ROOMATE` is a **private** repository.
+- Asking Vercel to deploy from the repo fails with a GitHub **429 rate
+  limit**, twice, five minutes apart. That is the symptom, not the cause:
+  with no GitHub token Vercel falls back to unauthenticated GitHub calls,
+  which can never read a private repo and share a small global quota.
+- No `VERCEL_TOKEN` or `RAILWAY_TOKEN` in this environment.
+- Deploying the built output through the API instead was considered and
+  rejected: `apps/client/dist` is 12 MB across 71 files, which cannot be
+  inlined as base64.
+
+Two unblocks, either one is enough:
+
+1. Connect GitHub to Vercel (Account Settings, Authentication), then link
+   `moderator29/ROOMATE` on branch `main` in the project's Git settings.
+2. Add a `VERCEL_TOKEN` to this environment's secret variables.
+
+Railway is the same story for the game server; `docs/DEPLOY.md` section 1
+has the clicks, or add a `RAILWAY_TOKEN`.
+
+Note for when it does deploy: `VITE_SERVER_URL` is still
+`PENDING_RAILWAY_SERVER_URL`, so multiplayer will show its friendly
+cannot-reach-server screen until Railway is up. The title, character test,
+creator and the flat all run client-side and will work.

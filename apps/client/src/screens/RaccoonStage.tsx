@@ -15,7 +15,13 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { useAnimations, useGLTF, ContactShadows } from '@react-three/drei';
-import { MathUtils, type Group } from 'three';
+import {
+  MathUtils,
+  Mesh,
+  type BufferAttribute,
+  type Group,
+  type InterleavedBufferAttribute,
+} from 'three';
 import { clone as cloneSkeleton } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { getCharacter, LIGHTING, type CharacterId } from '@roomate/content';
 import {
@@ -39,13 +45,24 @@ export interface StageTurn {
   dragging: boolean;
 }
 
+/** The clips every generated raccoon carries. */
+export type StageClip = 'idle' | 'walk' | 'run';
+
 interface ModelProps {
   readonly url: string;
   readonly animated: boolean;
+  readonly clip: StageClip;
   readonly turn: { readonly current: StageTurn };
+  readonly onStats?: ((stats: StageStats) => void) | undefined;
 }
 
-function Model({ url, animated, turn }: ModelProps): React.JSX.Element {
+/** What the character test prints under the raccoon. */
+export interface StageStats {
+  readonly triangles: number;
+  readonly clips: readonly string[];
+}
+
+function Model({ url, animated, clip, turn, onStats }: ModelProps): React.JSX.Element {
   const wrapper = useRef<Group>(null);
   const seated = useRef(false);
   const frames = useRef(0);
@@ -55,13 +72,27 @@ function Model({ url, animated, turn }: ModelProps): React.JSX.Element {
   const { actions } = useAnimations(gltf.animations, wrapper);
 
   useEffect(() => {
-    const idle = actions['idle'];
-    if (!idle) return;
-    idle.reset().fadeIn(0.2).play();
+    const action = actions[clip];
+    if (!action) return;
+    action.reset().fadeIn(0.2).play();
     return () => {
-      idle.fadeOut(0.2);
+      action.fadeOut(0.2);
     };
-  }, [actions]);
+  }, [actions, clip]);
+
+  useEffect(() => {
+    if (!onStats) return;
+    let triangles = 0;
+    scene.traverse((child) => {
+      if (child instanceof Mesh) {
+        const index = child.geometry.getIndex();
+        const position: BufferAttribute | InterleavedBufferAttribute | undefined =
+          child.geometry.getAttribute('position');
+        triangles += index ? index.count / 3 : (position?.count ?? 0) / 3;
+      }
+    });
+    onStats({ triangles: Math.round(triangles), clips: gltf.animations.map((a) => a.name) });
+  }, [scene, gltf.animations, onStats]);
 
   useFrame((state, delta) => {
     const group = wrapper.current;
@@ -93,17 +124,23 @@ function Model({ url, animated, turn }: ModelProps): React.JSX.Element {
 
 export interface RaccoonStageProps {
   readonly characterId: CharacterId;
-  /** Play the idle clip. Every raccoon on Create is alive; this is the seam
-   * for turning the two side cards still if a phone ever needs it. */
+  /** Play the clip. Every raccoon on Create is alive; this is the seam for
+   * turning the two side cards still if a phone ever needs it. */
   readonly animated: boolean;
+  /** Which clip loops. Idle everywhere but the character test. */
+  readonly clip?: StageClip;
   readonly turn: { readonly current: StageTurn };
+  /** Called once the model is in, for the character test's read-out. */
+  readonly onStats?: ((stats: StageStats) => void) | undefined;
 }
 
 /** One raccoon on a transparent canvas, sized by its container. */
 export function RaccoonStage({
   characterId,
   animated,
+  clip = 'idle',
   turn,
+  onStats,
 }: RaccoonStageProps): React.JSX.Element | null {
   const model = getCharacter(characterId).model;
   if (model === null) return null;
@@ -126,7 +163,7 @@ export function RaccoonStage({
         color={LIGHTING.sun.colour}
         intensity={LIGHTING.sun.intensity}
       />
-      <Model url={model} animated={animated} turn={turn} />
+      <Model url={model} animated={animated} clip={clip} turn={turn} onStats={onStats} />
       <ContactShadows
         position={[0, 0.001, 0]}
         scale={2.2}

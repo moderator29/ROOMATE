@@ -1,7 +1,7 @@
-import { lazy, Suspense, useRef } from 'react';
+import { lazy, Suspense, useEffect, useRef } from 'react';
 import type { CharacterId } from '@roomate/content';
 import { ErrorBoundary, RaccoonMark, Skeleton } from '../ui/index.ts';
-import type { StageTurn } from './RaccoonStage.tsx';
+import type { StageClip, StageStats, StageTurn } from './RaccoonStage.tsx';
 import styles from './RaccoonPreview.module.css';
 
 /** Three.js and the GLB stay out of the boot chunk until a screen asks. */
@@ -21,6 +21,11 @@ export interface RaccoonPreviewProps {
   readonly interactive?: boolean;
   /** Height of the stage in pixels; the width comes from the container. */
   readonly height: number;
+  /** Which clip loops. Idle unless the character test says otherwise. */
+  readonly clip?: StageClip;
+  /** Turn the raccoon to this angle, in radians. Drag overrides it. */
+  readonly turnTo?: number;
+  readonly onStats?: ((stats: StageStats) => void) | undefined;
   readonly testId?: string;
 }
 
@@ -33,11 +38,18 @@ export function RaccoonPreview({
   animated = true,
   interactive = false,
   height,
+  clip = 'idle',
+  turnTo,
+  onStats,
   testId,
 }: RaccoonPreviewProps): React.JSX.Element {
   const turn = useRef<StageTurn>({ yaw: 0, dragging: false });
   const origin = useRef(0);
   const startYaw = useRef(0);
+
+  useEffect(() => {
+    if (turnTo !== undefined) turn.current.yaw = turnTo;
+  }, [turnTo]);
 
   const fallback = (
     <span className={styles.flat}>
@@ -74,7 +86,13 @@ export function RaccoonPreview({
     >
       <ErrorBoundary fallback={fallback} resetKey={characterId}>
         <Suspense fallback={<Skeleton height={height} />}>
-          <RaccoonStage characterId={characterId} animated={animated} turn={turn} />
+          <RaccoonStage
+            characterId={characterId}
+            animated={animated}
+            clip={clip}
+            turn={turn}
+            onStats={onStats}
+          />
         </Suspense>
       </ErrorBoundary>
     </div>

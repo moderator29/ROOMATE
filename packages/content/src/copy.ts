@@ -156,6 +156,22 @@ export const SHELL_COPY = {
     'Swap your look, your personality or your name. Your coins and levels stay.',
   'profile.change.action': 'Open character creation',
 
+  // The character test: the founder's raccoon check
+  'test.title': 'Character test',
+  'test.heading': 'Meet the cast',
+  'test.hint': 'Drag to turn. Pick a move to watch it run.',
+  'test.clip.idle': 'Idle',
+  'test.clip.walk': 'Walk',
+  'test.clip.run': 'Run',
+  'test.angle.front': 'Front',
+  'test.angle.quarter': 'Three-quarter',
+  'test.angle.side': 'Side',
+  'test.angle.back': 'Back',
+  'test.stats.heading': 'Model',
+  'test.stats.triangles': 'Triangles',
+  'test.stats.clips': 'Clips',
+  'test.stats.budget': 'Budget is twelve thousand per raccoon.',
+
   // The flat's pause menu, owned by the shell
   'flat.pause.open': 'Pause',
   'flat.pause.title': 'Paused',

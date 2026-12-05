@@ -88,7 +88,7 @@ function findActor(world: InteractWorld, actorId: string): ActorState | undefine
 }
 
 /** The first gate a raccoon fails, with the line the player should read. */
-function failedGate(def: InteractionDef, needs: Needs): string | undefined {
+export function gateRefusal(def: InteractionDef, needs: Needs): string | undefined {
   for (const gate of def.requires ?? []) {
     const value = needs[gate.need];
     if (gate.min !== undefined && value < gate.min) return gate.refusal;
@@ -123,7 +123,7 @@ export function resolveInteraction(
     return { ok: false, reason: REFUSAL.outOfRange };
   }
 
-  const gate = failedGate(def, actor.needs);
+  const gate = gateRefusal(def, actor.needs);
   if (gate !== undefined) return { ok: false, reason: gate };
 
   if (def.moneyDelta < 0 && world.household.balance + def.moneyDelta < 0) {

@@ -2,8 +2,16 @@ import { describe, expect, it } from 'vitest';
 import { CAMERA, CAMERA_ZOOM, LIGHT_POOL, PALETTE, PROPS, TIME_OF_DAY } from './palette.js';
 
 describe('camera zoom', () => {
-  it('keeps the close framing the rig is already tuned against', () => {
-    expect(CAMERA_ZOOM.close).toEqual({ framedWidth: 8, distanceNear: 10, distanceMid: 16 });
+  /*
+   * The close framing was settled by shooting it at 390x844 and looking,
+   * three times over: 11 metres at 48 degrees made the raccoon a speck, 8 at
+   * 58 still looked down onto the top of his head, 5.5 at 42 shows him side
+   * on with his ears, tail and chain legible. These numbers are the founder's
+   * character test, so changing one means re-shooting the phone and looking
+   * at it, not editing this line.
+   */
+  it('keeps the close framing the camera was tuned against by eye', () => {
+    expect(CAMERA_ZOOM.close).toEqual({ framedWidth: 5.5, distanceNear: 10, distanceMid: 12 });
   });
 
   it('frames more of the flat when wide, and pulls further back to do it', () => {

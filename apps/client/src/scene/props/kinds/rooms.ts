@@ -92,7 +92,8 @@ export function mirror(o: ObjectDef): Part[] {
   const { width: w, depth: d, height: h } = o;
   return [
     box(PALETTE.woodWarm, [0, h / 2, 0], [w, h, d]),
-    box(PROPS.glowCool, [0, h / 2, d / 2 + 0.006], [w - 0.07, h - 0.07, 0.01], { surface: 'glow' }),
+    // Lit, not glowing: an unlit pane read as a switched-on screen at night.
+    box(PROPS.glass, [0, h / 2, d / 2 + 0.006], [w - 0.07, h - 0.07, 0.01]),
   ];
 }
 

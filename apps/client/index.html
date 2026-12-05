@@ -29,6 +29,19 @@
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
     <title>ROOMATE: Life in the Trenches</title>
+    <!--
+      The night colour is painted before any stylesheet loads, so the first
+      frame of the boot screen is never a flash of white. It repeats
+      --c-night-deep from tokens.css deliberately: nothing can import a
+      token before the first paint.
+    -->
+    <style>
+      html,
+      body {
+        margin: 0;
+        background: #171233;
+      }
+    </style>
   </head>
   <body>
     <div id="root"></div>

@@ -336,3 +336,25 @@ their grey capsule.
   backdrop is one evening render. Three (morning, evening, night) chosen by
   the device clock would make the first screen feel like a place that keeps
   its own hours, for about 100 KB. Small.
+
+## From the component kit and the depth pass (5 December 2026)
+
+1. **A sound on every press.** `Button` and `MenuRow` now have a real pressed
+   state but make no noise. A short wooden click on press and a softer one on
+   release would do more for how finished the game feels than any further
+   visual work. Small: one hook, two samples, howler is already in the stack.
+2. **Visual-regression over the component gallery.** The gallery at
+   `apps/client/src/ui/gallery/` renders every component in every state. A
+   Playwright run that diffs it would make an accidental change to a shared
+   token fail loudly instead of being noticed three screens later. Small.
+3. **Arrow keys across an `OptionTile` grid.** A roving-tabindex wrapper, so
+   a picker is one tab stop and the arrows move within it, which is how a
+   native radio group behaves. Medium, and it is the right way to do the
+   character picker on a keyboard.
+4. **A dismiss gesture on `Toast`.** Swipe it away rather than waiting.
+   Small.
+5. **Nearest-object-first is not always what you want.** The verb sheet now
+   groups everything in reach, but if you are standing between the sink and
+   the cooker the order is decided by centimetres. Worth trying: order by
+   what the player's raccoon is facing, not by distance. Small, and it is
+   the kind of thing nobody notices until it is right.

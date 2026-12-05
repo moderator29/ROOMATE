@@ -17,8 +17,7 @@ export default tseslint.config(
        * that `@playwright/test` resolves from here, and they are gitignored,
        * but eslint still walks them and has no tsconfig project for them.
        */
-      '**/*.tmp.mjs',
-      '**/*.tmp.js',
+      '**/*.tmp.*',
       'apps/client/public/**',
     ],
   },

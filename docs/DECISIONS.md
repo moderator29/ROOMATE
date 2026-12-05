@@ -312,3 +312,36 @@ corner, and the shower moved half a metre down the bathroom so the way
 through is a doorway's width. `packages/sim/src/ai/reachability.test.ts`
 fails if any room is ever sealed again. The body radius was deliberately not
 touched: it is shared by everything that moves.
+
+**5 December 2026 — depth comes from light, not from a heavier edge.**
+`--shadow-card` was a hard bevel alone, which reads as a sticker with a black
+bar under it. It is now bevel plus a soft ambient blur, and the scale gained
+`--shadow-ambient`, `--shadow-press` (inset, for controls that sink),
+`--sheen` (the moulded top light) and `--focus-ring`. This is the founder's
+note about heavy edges made systematic, and it is deliberately the opposite
+of removing the ink outlines: those are the app board's own language and they
+are what separates a bright control from the bright 3D flat behind it. We
+softened depth, not edges. No contrast ratio documented in `tokens.css` was
+changed; `Button`'s `danger` fill moved from `--c-coral` to `--c-coral-fill`,
+which the token comments already name as the value where cream text clears
+4.5:1 (4.93, against 3.57 before).
+
+**Hover is gated behind `@media (hover: hover)`.** On a phone a tapped
+control kept its hover state until something else was touched, so the last
+thing you pressed looked permanently live. ROOMATE is touch first; hover is
+a desktop affordance and now only exists where there is a pointer.
+
+**The verb sheet lists everything in reach, not the nearest object.**
+`interactablesInRange` always returned every object within reach, and the
+sheet used only the first. Standing at the fridge, the cooker, counter, sink,
+cupboard and kettle were all an arm's length away and invisible. The sheet
+now groups by object, nearest first. This is why every kind that offers a
+verb must also have an entry in `OBJECT_LABEL`: a group without a name
+renders as a list that lost its heading, and a test enforces it.
+
+**A kind may claim each verb only once.** `findInteraction` resolves a
+(kind, verb) pair, so a second entry claiming the same pair is unreachable
+for ever. With 28 interactions that was obvious by eye; with 76 it is not,
+so `interactions.test.ts` enforces it. The practical effect is good: the
+fridge reads open / raid / eat / check / tidy rather than five shades of
+eat, and the player is never offered the same idea twice.

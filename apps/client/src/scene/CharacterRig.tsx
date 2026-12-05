@@ -4,14 +4,14 @@
  * `GlbRig` loads one of the three generated models, seats it through
  * `normaliseCharacter` (the files do not honour the contract on their own)
  * and blends idle, walk and run from the raccoon's own speed. `CapsuleRig`
- * stands in when a model is missing or still loading, so a player is never
+ * stands in while a model loads or if one is missing, so a player is never
  * invisible and the scene never blocks on art.
  */
 
 import { Suspense, useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { useAnimations, useGLTF } from '@react-three/drei';
-import { type Group, MathUtils, type AnimationAction } from 'three';
+import { MathUtils, type AnimationAction, type Group } from 'three';
 import { clone as cloneSkeleton } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { MOVEMENT, PALETTE, getCharacter, type CharacterId } from '@roomate/content';
 import {
@@ -30,16 +30,18 @@ const MAX_PLAUSIBLE_OFFSET = 2;
 /** Take whatever we have rather than leave a player invisible for ever. */
 const GIVE_UP_AFTER_FRAMES = 90;
 
-export interface CharacterRigProps {
-  readonly characterId: CharacterId;
-  /** Position on the floor, in metres. */
-  readonly x: number;
-  readonly z: number;
-  /** Degrees the raccoon faces; 0 is +Z, matching the apartment data. */
-  readonly facing: number;
-  /** Metres a second, used to choose and time the clip. */
-  readonly speed: number;
+/** What the rig reads each frame. Driven players update this without rendering. */
+export interface Motion {
+  /** Metres. */
+  x: number;
+  z: number;
+  /** Radians, 0 is +Z, as the sim reports it. */
+  facing: number;
+  /** Metres a second. */
+  speed: number;
 }
+
+export type MotionRef = { readonly current: Motion };
 
 /** Which clip a given speed should be playing. */
 export function gaitForSpeed(speed: number): Gait {
@@ -49,16 +51,17 @@ export function gaitForSpeed(speed: number): Gait {
 
 function CapsuleRig({ characterId }: { readonly characterId: CharacterId }): React.JSX.Element {
   const character = getCharacter(characterId);
+  const colour = character?.furColour ?? PALETTE.woodWarm;
   const body = CHARACTER_HEIGHT_M * 0.62;
   return (
     <group>
       <mesh position={[0, body / 2 + 0.18, 0]} castShadow>
         <capsuleGeometry args={[0.24, body * 0.5, 4, 10]} />
-        <meshLambertMaterial color={character?.furColour ?? PALETTE.woodWarm} />
+        <meshLambertMaterial color={colour} />
       </mesh>
       <mesh position={[0, CHARACTER_HEIGHT_M * 0.84, 0]} castShadow>
         <sphereGeometry args={[0.26, 12, 10]} />
-        <meshLambertMaterial color={character?.furColour ?? PALETTE.woodWarm} />
+        <meshLambertMaterial color={colour} />
       </mesh>
     </group>
   );
@@ -66,10 +69,10 @@ function CapsuleRig({ characterId }: { readonly characterId: CharacterId }): Rea
 
 function GlbRig({
   url,
-  speed,
+  motion,
 }: {
   readonly url: string;
-  readonly speed: number;
+  readonly motion: MotionRef;
 }): React.JSX.Element {
   const wrapper = useRef<Group>(null);
   const seated = useRef(false);
@@ -97,7 +100,7 @@ function GlbRig({
     // Seat the model once the mixer has actually posed the skeleton. A
     // skinning-aware bounding box read before the first clip has been applied
     // measures whatever pose the file was left in, which for these rigs is
-    // metres away from where the raccoon stands. Waiting a few frames and
+    // metres from where the raccoon stands. Waiting a few frames and
     // sanity-checking the result costs nothing and avoids a character that
     // loads in the wrong place or at the wrong size.
     if (!seated.current) {
@@ -114,18 +117,18 @@ function GlbRig({
         }
       }
       // Keep the raccoon out of sight until it has been seated, rather than
-      // letting one frame of the unseated pose flash up.
+      // letting a frame of the unseated pose flash up.
       group.visible = seated.current;
     }
 
+    const speed = motion.current.speed;
     const want = gaitForSpeed(speed);
     if (want !== current.current) {
       const from: AnimationAction | null = actions[current.current] ?? null;
       const to: AnimationAction | null = actions[want] ?? null;
-      const seconds = MOVEMENT.blendMs / 1000;
       if (to) {
         to.reset().play();
-        if (from) to.crossFadeFrom(from, seconds, false);
+        if (from) to.crossFadeFrom(from, MOVEMENT.blendMs / 1000, false);
       }
       current.current = want;
     }
@@ -147,21 +150,38 @@ function GlbRig({
   return <primitive ref={wrapper} object={scene} />;
 }
 
-export function CharacterRig({
-  characterId,
-  x,
-  z,
-  facing,
-  speed,
-}: CharacterRigProps): React.JSX.Element {
+export interface CharacterRigProps {
+  readonly characterId: CharacterId;
+  /**
+   * Where the raccoon is and how fast it is going, read every frame. A player
+   * moves continuously, so this is a ref: putting it in React state would
+   * re-render the scene sixty times a second.
+   */
+  readonly motion: MotionRef;
+}
+
+export function CharacterRig({ characterId, motion }: CharacterRigProps): React.JSX.Element {
+  const group = useRef<Group>(null);
   const character = getCharacter(characterId);
   const model = character?.model ?? null;
 
+  useFrame(() => {
+    const g = group.current;
+    if (!g) return;
+    g.position.set(motion.current.x, 0, motion.current.z);
+    g.rotation.y = motion.current.facing;
+  });
+
   return (
-    <group position={[x, 0, z]} rotation={[0, (facing * Math.PI) / 180, 0]}>
+    <group ref={group}>
       <Suspense fallback={<CapsuleRig characterId={characterId} />}>
-        {model ? <GlbRig url={model} speed={speed} /> : <CapsuleRig characterId={characterId} />}
+        {model ? <GlbRig url={model} motion={motion} /> : <CapsuleRig characterId={characterId} />}
       </Suspense>
     </group>
   );
+}
+
+/** A raccoon that does not move: the start screen, and anything decorative. */
+export function useStaticMotion(x: number, z: number, facingDegrees: number): MotionRef {
+  return useRef<Motion>({ x, z, facing: (facingDegrees * Math.PI) / 180, speed: 0 });
 }

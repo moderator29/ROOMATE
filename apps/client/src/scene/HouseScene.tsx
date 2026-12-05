@@ -15,6 +15,8 @@ import { CameraRig, cameraOffset } from './CameraRig.tsx';
 interface HouseSceneProps {
   /** The point the camera follows; the player's raccoon once there is one. */
   readonly focus?: readonly [number, number, number];
+  /** A moving focus, read each frame: the player's raccoon. Wins over `focus`. */
+  readonly focusRef?: { readonly current: readonly [number, number, number] };
   readonly distance?: number;
   readonly children?: React.ReactNode;
   /** Dev only: look straight down, to check the plan against the data. */
@@ -39,10 +41,11 @@ export function HouseScene({
   distance,
   children,
   plan = false,
+  focusRef,
 }: HouseSceneProps): React.JSX.Element {
   // The rig settles the real distance once it knows the viewport; this is
   // only where the camera starts, so the first frame is not from the origin.
-  const start = cameraOffset(distance ?? CAMERA.distanceNear);
+  const start = cameraOffset(distance ?? CAMERA.distanceNear, CAMERA.pitchLandscape);
 
   return (
     <Canvas
@@ -74,7 +77,7 @@ export function HouseScene({
         shadow-camera-far={40}
         shadow-bias={-0.0015}
       />
-      <CameraRig target={focus} distance={distance} plan={plan} />
+      <CameraRig target={focus} targetRef={focusRef} distance={distance} plan={plan} />
       <Suspense fallback={null}>
         <Apartment apartment={FLAT_3B} rooms={DEMO_ROOMS} />
         {children}

@@ -82,11 +82,16 @@ export const CAMERA = {
   /**
    * Degrees below the horizon. Reference 04, the main visual target, looks
    * into the room from a little above standing height rather than straight
-   * down: the back walls stand up at nearly full height and you read the
-   * window and the pictures on them. 50 degrees, as BUILD_SPEC first set it,
-   * gave a steep plan view where the walls read as stripes on the floor.
+   * down, so a wide window uses the shallow angle. A phone in portrait sees
+   * a tall slice of the world: at that angle most of the screen is the void
+   * above the walls, so it looks further down into the room instead.
+   * BUILD_SPEC first set a flat 50, which read as a plan view at every size.
    */
-  pitch: 33,
+  pitchLandscape: 33,
+  pitchPortrait: 48,
+  /** Aspect ratios those two apply at; between them the pitch is blended. */
+  portraitAspect: 0.55,
+  landscapeAspect: 1.3,
   /**
    * Compass bearing of the camera's offset from the point it watches, with
    * 0 towards +Z and turning the same way as a raccoon's facing. 45 puts the

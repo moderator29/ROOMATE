@@ -16,8 +16,15 @@ import { CAMERA } from '@roomate/content';
 const DEG = Math.PI / 180;
 
 /** Where the camera sits for a given focus point and distance. */
-export function cameraOffset(distance: number, plan = false): Vector3 {
-  const pitch = (plan ? 89 : CAMERA.pitch) * DEG;
+export function pitchForAspect(aspect: number): number {
+  const { portraitAspect, landscapeAspect, pitchPortrait, pitchLandscape } = CAMERA;
+  const t = (aspect - portraitAspect) / (landscapeAspect - portraitAspect);
+  const clamped = Math.min(Math.max(t, 0), 1);
+  return pitchPortrait + (pitchLandscape - pitchPortrait) * clamped;
+}
+
+export function cameraOffset(distance: number, pitchDegrees: number): Vector3 {
+  const pitch = pitchDegrees * DEG;
   const yaw = CAMERA.yaw * DEG;
   const horizontal = Math.cos(pitch) * distance;
   return new Vector3(
@@ -42,24 +49,29 @@ export function distanceForAspect(aspect: number): number {
 interface CameraRigProps {
   /** The point on the floor the camera keeps centred. */
   readonly target: readonly [number, number, number];
+  /** A moving target read every frame; wins over `target` when given. */
+  readonly targetRef?: { readonly current: readonly [number, number, number] } | undefined;
   /** Overrides the distance worked out from the viewport. */
   readonly distance?: number | undefined;
   /** Dev only: look straight down, to check the plan against the data. */
   readonly plan?: boolean;
 }
 
-export function CameraRig({ target, distance, plan = false }: CameraRigProps): null {
+export function CameraRig({ target, targetRef, distance, plan = false }: CameraRigProps): null {
   const { camera, size } = useThree();
   const look = useRef(new Vector3(target[0], target[1], target[2]));
   const desired = useRef(new Vector3());
 
   useFrame((_, delta) => {
-    const framed = distance ?? distanceForAspect(size.width / size.height);
+    const aspect = size.width / size.height;
+    const framed = distance ?? distanceForAspect(aspect);
+    const pitch = plan ? 89 : pitchForAspect(aspect);
     // Frame-rate independent easing: the same smoothing time whether the
     // phone is managing 30 fps or 60.
     const ease = 1 - Math.exp((-delta * 1000) / CAMERA.smoothingMs);
-    look.current.lerp(new Vector3(target[0], target[1], target[2]), ease);
-    desired.current.copy(look.current).add(cameraOffset(framed, plan));
+    const t = targetRef?.current ?? target;
+    look.current.lerp(new Vector3(t[0], t[1], t[2]), ease);
+    desired.current.copy(look.current).add(cameraOffset(framed, pitch));
     camera.position.lerp(desired.current, ease);
     camera.lookAt(look.current);
   });

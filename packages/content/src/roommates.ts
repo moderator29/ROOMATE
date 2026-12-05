@@ -143,6 +143,12 @@ export const AI = {
   decisionFloorMinutes: 20,
   /** Added per roommate index, so the three never re-decide on the same tick. */
   staggerMinutes: 7,
+  /**
+   * Pressure the sleep goal carries inside a roommate's own sleeping band,
+   * however rested they are. Without it a flat full of well-slept raccoons
+   * never goes to bed, which reads as nobody living there.
+   */
+  bedtimePressure: 0.45,
   /** A need past the critical band outranks any errand, by this much. */
   criticalBoost: 2,
   /** Choose among this many top-scoring goals, weighted, not the maximum. */

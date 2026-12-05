@@ -56,6 +56,8 @@ export interface Agent {
   readonly activity: AgentActivity;
   /** Sim minutes left of the interaction in hand. */
   readonly remainingMinutes: number;
+  /** The last object this raccoon finished with, so it varies what it does. */
+  readonly lastObjectId: string | null;
   /** Waypoints still to walk through before the target itself. */
   readonly path: readonly Point[];
   /** Sim minutes spent walking to the current target, for the give-up timer. */

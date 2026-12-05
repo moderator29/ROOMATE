@@ -20,7 +20,10 @@ describe('probe', () => {
     };
     const t = targetFor(agent, 'tidy', world, NO_RESERVATIONS, 'bed-b');
     const scored = scoreGoals(getRoommate('billpayer'), agent, world, NO_RESERVATIONS);
-    writeFileSync('/tmp/claude-0/s/217948030070/scratchpad/probe4.txt', 'target ' + JSON.stringify(t) + '\nscored ' + JSON.stringify(scored.slice(0, 4)));
+    writeFileSync(
+      '/tmp/claude-0/s/217948030070/scratchpad/probe4.txt',
+      'target ' + JSON.stringify(t) + '\nscored ' + JSON.stringify(scored.slice(0, 4)),
+    );
     expect(true).toBe(true);
   });
 });

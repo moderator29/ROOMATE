@@ -20,7 +20,10 @@ function house(hour: number, overrides: Partial<AiWorld> = {}): AiWorld {
   };
 }
 
-function agentNamed(id: 'boss' | 'billpayer' | 'freeloader', needs: Partial<Record<string, number>> = {}): Agent {
+function agentNamed(
+  id: 'boss' | 'billpayer' | 'freeloader',
+  needs: Partial<Record<string, number>> = {},
+): Agent {
   const found = createAgents(FLAT_3B, createRng(1)).agents.find((a) => a.id === id);
   if (!found) throw new Error('missing agent');
   return { ...found, needs: createNeeds(needs) };
@@ -73,10 +76,22 @@ describe('scoring', () => {
   });
 
   it('does not always take the maximum, so three raccoons do not do one thing', () => {
-    const agent = agentNamed('boss', { hunger: 45, energy: 45, hygiene: 45, social: 45, sanity: 45 });
+    const agent = agentNamed('boss', {
+      hunger: 45,
+      energy: 45,
+      hygiene: 45,
+      social: 45,
+      sanity: 45,
+    });
     const picks = new Set<string>();
     for (let seed = 1; seed <= 40; seed += 1) {
-      const chosen = decide(getRoommate('boss'), agent, house(19), NO_RESERVATIONS, createRng(seed));
+      const chosen = decide(
+        getRoommate('boss'),
+        agent,
+        house(19),
+        NO_RESERVATIONS,
+        createRng(seed),
+      );
       if (chosen.choice) picks.add(chosen.choice.goal);
     }
     expect(picks.size).toBeGreaterThan(1);

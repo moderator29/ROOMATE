@@ -20,12 +20,28 @@ describe('probe', () => {
       const previous = clock;
       clock = tickClock(clock, dtSeconds);
       const out = stepAgents(state, {
-        clock, previousClock: previous, household, obstacles, apartment: FLAT_3B,
-        player: { id: 'local', x: 6, z: 2 }, dtSeconds, dtMinutes: 1,
+        clock,
+        previousClock: previous,
+        household,
+        obstacles,
+        apartment: FLAT_3B,
+        player: { id: 'local', x: 6, z: 2 },
+        dtSeconds,
+        dtMinutes: 1,
       });
-      state = out.state; household = out.household;
+      state = out.state;
+      household = out.household;
       for (const s of out.speech) log.push(`${formatClock(clock)} ${s.agentId}: ${s.text}`);
-      if (i % 30 === 0) log.push(`${formatClock(clock)} -- ` + state.agents.map(a=>`${a.id}:${a.goal?GOAL_LABEL[a.goal]:'—'}/${a.activity}>${a.targetObjectId??'-'}@${a.mover.x.toFixed(1)},${a.mover.z.toFixed(1)}p${a.path.length}w${a.walkedMinutes}`).join(' | '));
+      if (i % 30 === 0)
+        log.push(
+          `${formatClock(clock)} -- ` +
+            state.agents
+              .map(
+                (a) =>
+                  `${a.id}:${a.goal ? GOAL_LABEL[a.goal] : '—'}/${a.activity}>${a.targetObjectId ?? '-'}@${a.mover.x.toFixed(1)},${a.mover.z.toFixed(1)}p${a.path.length}w${a.walkedMinutes}`,
+              )
+              .join(' | '),
+        );
     }
     log.push(JSON.stringify({ household, messes: state.messes }));
     writeFileSync('/tmp/claude-0/s/217948030070/scratchpad/house.log', log.join('\n'));

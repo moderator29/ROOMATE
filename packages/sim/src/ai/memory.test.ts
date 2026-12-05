@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { AI } from '@roomate/content';
-import { addGrievance, adjustRelationship, grievanceCount, hasGrievance, relationshipWith } from './memory.js';
+import {
+  addGrievance,
+  adjustRelationship,
+  grievanceCount,
+  hasGrievance,
+  relationshipWith,
+} from './memory.js';
 import type { Grievance } from './types.js';
 
 const dishes = (day: number): Grievance => ({ aboutId: 'local', kind: 'left-dishes', day });

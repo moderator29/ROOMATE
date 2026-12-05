@@ -64,7 +64,12 @@ export function needPressure(value: number): number {
 }
 
 /** The house's own pressure for goals that serve the flat rather than a need. */
-function housePressure(goal: GoalId, agent: Agent, world: AiWorld): number {
+function housePressure(goal: GoalId, agent: Agent, world: AiWorld, bias: number): number {
+  if (goal === 'sleep') {
+    // Bedtime is a reason on its own, not only an empty energy bar.
+    const bedtime = bias >= 1.5 ? AI.bedtimePressure : 0;
+    return Math.max(bedtime, needPressure(agent.needs.energy));
+  }
   if (goal === 'tidy') {
     // A clean flat with nothing left out is no pressure at all: without this
     // floor at zero the three of them polish the place around the clock.
@@ -124,6 +129,9 @@ export function targetFor(
       // so the comparison stays one number.
       let cost = distance(agent, object);
       if (goal === 'sleep' && object.id === bedObjectId) cost -= 12;
+      // Whatever they have just finished is the least interesting thing in
+      // the flat: it stops a raccoon sitting on one chair all evening.
+      if (object.id === agent.lastObjectId) cost += 8;
       if (goal === 'tidy' && world.messes.some((m) => m.objectId === object.id)) cost -= 12;
       if (cost < bestCost) {
         bestCost = cost;
@@ -151,10 +159,11 @@ export function scoreGoals(
     const critical =
       need !== null && agent.needs[need] < NEEDS.criticalBelow ? AI.criticalBoost : 1;
 
+    const bias = scheduleBias(def, world.clock, goal);
     const score =
       critical *
-        housePressure(goal, agent, world) *
-        scheduleBias(def, world.clock, goal) *
+        housePressure(goal, agent, world, bias) *
+        bias *
         def.weights[goal] *
         moodMultiplier(goal, agent.mood.valence) -
       (agent.goal !== null && agent.goal !== goal ? AI.switchingCost : 0);

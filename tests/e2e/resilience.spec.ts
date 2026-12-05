@@ -12,7 +12,7 @@
  *   E2E_BASE_URL=http://localhost:5173 pnpm test:e2e resilience
  */
 
-import { expect, test, type BrowserContext, type Page } from '@playwright/test';
+import { expect, test, type Browser, type BrowserContext, type Page } from '@playwright/test';
 
 const SLOW = 60_000;
 test.setTimeout(240_000);
@@ -33,6 +33,19 @@ test.use({
 });
 
 const SHOTS = 'docs/screens/multiplayer';
+
+/** Contexts are closed when the test ends, pass or fail: a leaked one eats a CPU. */
+const openContexts: BrowserContext[] = [];
+
+async function freshContext(browser: Browser): Promise<BrowserContext> {
+  const context = await freshContext(browser);
+  openContexts.push(context);
+  return context;
+}
+
+test.afterEach(async () => {
+  for (const context of openContexts.splice(0)) await context.close();
+});
 
 async function join(page: Page, name: string, code: string | null): Promise<void> {
   const url = code === null ? '/net.html?debug=1' : `/net.html?flat=${code}&debug=1`;
@@ -56,7 +69,7 @@ async function codeOf(page: Page): Promise<string> {
 }
 
 test('a wrong code says so in words and offers a way on', async ({ browser }) => {
-  const context = await browser.newContext();
+  const context = await freshContext(browser);
   const page = await context.newPage();
   // Four letters from the real alphabet, so the client sends it: no such flat.
   await join(page, 'Dex', 'ZXWV');
@@ -70,12 +83,11 @@ test('a wrong code says so in words and offers a way on', async ({ browser }) =>
   // The button opens a flat of their own rather than retrying a dead code.
   await panel.getByRole('button').click();
   await playing(page);
-  await context.close();
 });
 
 test('a reload comes back to the same flat', async ({ browser }) => {
-  const one = await browser.newContext();
-  const two = await browser.newContext();
+  const one = await freshContext(browser);
+  const two = await freshContext(browser);
   const host = await one.newPage();
   const guest = await two.newPage();
 
@@ -95,13 +107,10 @@ test('a reload comes back to the same flat', async ({ browser }) => {
   expect(await codeOf(guest)).toBe(code);
   await expect(guest.getByTestId('flat-count')).toContainText('2 in the flat', { timeout: SLOW });
   await expect(host.getByTestId('flat-count')).toContainText('2 in the flat', { timeout: SLOW });
-
-  await one.close();
-  await two.close();
 });
 
 test('five seconds with no network recovers by itself', async ({ browser }) => {
-  const context: BrowserContext = await browser.newContext();
+  const context = await freshContext(browser);
   const page = await context.newPage();
   await join(page, 'Ada', null);
   await playing(page);
@@ -121,18 +130,15 @@ test('five seconds with no network recovers by itself', async ({ browser }) => {
   await expect(page.getByTestId('flat-count')).toContainText('in the flat', { timeout: SLOW });
   await expect(page.getByTestId('debug-net')).toContainText('connected', { timeout: SLOW });
   await page.screenshot({ path: `${SHOTS}/recovered.png` });
-  await context.close();
 });
 
 test('four raccoons fit, the fifth is turned away kindly', async ({ browser }) => {
-  const contexts: BrowserContext[] = [];
   const pages: Page[] = [];
   const names = ['Ada', 'Bo', 'Cass', 'Dex'];
 
   for (const name of names) {
-    const context = await browser.newContext();
+    const context = await freshContext(browser);
     const page = await context.newPage();
-    contexts.push(context);
     pages.push(page);
     const first = pages.length === 1;
     await join(page, name, first ? null : await codeOf(pages[0] as Page));
@@ -147,12 +153,9 @@ test('four raccoons fit, the fifth is turned away kindly', async ({ browser }) =
   await pages[0]?.screenshot({ path: `${SHOTS}/four-raccoons.png` });
 
   // Number five: the room is full, and the message says so.
-  const spare = await browser.newContext();
+  const spare = await freshContext(browser);
   const fifth = await spare.newPage();
   await join(fifth, 'Evo', await codeOf(pages[0] as Page));
   await expect(fifth.getByRole('alertdialog')).toContainText('full', { timeout: SLOW });
   await fifth.screenshot({ path: `${SHOTS}/flat-full.png` });
-
-  await spare.close();
-  for (const context of contexts) await context.close();
 });

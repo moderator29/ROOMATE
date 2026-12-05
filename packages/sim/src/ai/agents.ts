@@ -129,6 +129,7 @@ export function createAgents(apartment: AiWorld['apartment'], rng: RngState): Ag
       verb: null,
       activity: 'idle',
       remainingMinutes: 0,
+      lastObjectId: null,
       path: [],
       walkedMinutes: 0,
       // Staggered, so the three never re-decide on the same tick.

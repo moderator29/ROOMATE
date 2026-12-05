@@ -34,9 +34,7 @@ export function addGrievance(
   const live = liveGrievances(grievances, next.day);
   const aboutSame = live.filter((g) => g.aboutId === next.aboutId);
   const trimmed =
-    aboutSame.length >= AI.grievancesPerPerson
-      ? live.filter((g) => g !== aboutSame[0])
-      : live;
+    aboutSame.length >= AI.grievancesPerPerson ? live.filter((g) => g !== aboutSame[0]) : live;
   return [...trimmed, next];
 }
 

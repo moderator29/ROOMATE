@@ -263,12 +263,11 @@ test('the invite link copies and the toast confirms', async ({ browser }) => {
 });
 
 test('the debug overlay stays hidden without the flag', async ({ browser }) => {
-  const context = await browser.newContext();
+  const context = await freshContext(browser);
   const page = await context.newPage();
   await page.goto('/net.html');
   await page.getByTestId('join-name').fill('Dee');
   await page.getByTestId('play').click();
   await expect(page.getByTestId('net-game')).toBeVisible();
   await expect(page.getByTestId('debug-overlay')).toHaveCount(0);
-  await context.close();
 });

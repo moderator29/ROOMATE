@@ -45,7 +45,9 @@ function live(options: RunOptions = {}): Run {
   let household = options.household ?? createHousehold();
   let clock = createClock(1, options.startHour ?? 6);
   const speech: AgentLine[] = [];
-  const asleep = new Map<string, number[]>(state.agents.map((a) => [a.id, Array.from({ length: 24 }, () => 0)]));
+  const asleep = new Map<string, number[]>(
+    state.agents.map((a) => [a.id, Array.from({ length: 24 }, () => 0)]),
+  );
   let argued = 0;
   let doubleBooked = 0;
 
@@ -97,7 +99,12 @@ function hashOf(run: Run): number {
     grievances: agent.grievances.length,
   }));
   return seedFromString(
-    JSON.stringify({ shape, household: run.household, messes: run.state.messes, speech: run.speech }),
+    JSON.stringify({
+      shape,
+      household: run.household,
+      messes: run.state.messes,
+      speech: run.speech,
+    }),
   );
 }
 
@@ -145,10 +152,14 @@ describe('the dishes, which is the scene the founder asked for', () => {
     let tidyCleared = 0;
     let messyCleared = 0;
     for (let seed = 1; seed <= 8; seed += 1) {
-      if (live({ mess: true, only: ['billpayer'], minutes: 60 * 6, seed }).state.messes.length === 0) {
+      if (
+        live({ mess: true, only: ['billpayer'], minutes: 60 * 6, seed }).state.messes.length === 0
+      ) {
         tidyCleared += 1;
       }
-      if (live({ mess: true, only: ['freeloader'], minutes: 60 * 6, seed }).state.messes.length === 0) {
+      if (
+        live({ mess: true, only: ['freeloader'], minutes: 60 * 6, seed }).state.messes.length === 0
+      ) {
         messyCleared += 1;
       }
     }
@@ -170,6 +181,8 @@ describe('determinism', () => {
   });
 
   it('lives a different day from a different seed', () => {
-    expect(hashOf(live({ seed: 123, mess: true }))).not.toBe(hashOf(live({ seed: 456, mess: true })));
+    expect(hashOf(live({ seed: 123, mess: true }))).not.toBe(
+      hashOf(live({ seed: 456, mess: true })),
+    );
   });
 });

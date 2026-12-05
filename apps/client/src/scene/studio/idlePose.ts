@@ -41,10 +41,25 @@ const SPINE = [
 
 const euler = new Euler();
 
+/**
+ * Finds a bone by the name the rig was authored with.
+ *
+ * The generated rigs name their bones `mixamorig:Hips`, and glTF forbids a
+ * colon in a node name, so the exporter writes `mixamorigHips` and three
+ * loads it under that. Every lookup here used the authored name, matched
+ * nothing, and the stance and its stabiliser quietly did nothing at all —
+ * which is why the three raccoons stood identically and why the idle clip
+ * was free to walk the body round until it had its back to the camera.
+ * Both spellings are tried, so the rigs work however they are exported.
+ */
+function findBone(root: Object3D, name: string): Object3D | undefined {
+  return root.getObjectByName(name) ?? root.getObjectByName(name.replace(/:/g, ''));
+}
+
 function build(root: Object3D, pose: readonly PoseBone[]): PosedBone[] {
   const out: PosedBone[] = [];
   for (const entry of pose) {
-    const bone = root.getObjectByName(entry.bone);
+    const bone = findBone(root, entry.bone);
     if (!bone) continue;
     euler.set(entry.x ?? 0, entry.y ?? 0, entry.z ?? 0);
     out.push({ bone, offset: new Quaternion().setFromEuler(euler) });
@@ -63,7 +78,7 @@ export function resolvePose(root: Object3D, characterId: string): Stance {
   // the rotation the file was authored with: the anchor to pull back to.
   const spine: RestBone[] = [];
   for (const name of SPINE) {
-    const bone = root.getObjectByName(name);
+    const bone = findBone(root, name);
     if (bone) spine.push({ bone, rest: bone.quaternion.clone() });
   }
   return { bones: pose ? build(root, pose) : [], spine };
@@ -74,15 +89,25 @@ export function resolvePose(root: Object3D, characterId: string): Stance {
  * the clip's turn away from the camera out of the spine on the way past. Call it after the
  * mixer has run: it reads what the mixer wrote and writes over it.
  */
-export function applyPose(stance: Stance): void {
+export function applyPose(stance: Stance, strength = 1): void {
+  if (strength <= 0.001) return;
   // Pull the hips and the chest back towards the pose the file was authored
   // in, keeping a fraction of whatever the clip did. A slerp rather than an
   // angle: the hips carry a large baked rotation, and taking Euler angles
   // out of it goes singular at exactly the moments the clip swings hardest,
   // which was throwing him round to face the back wall once a cycle.
-  for (const { bone, rest } of stance.spine) bone.quaternion.slerp(rest, 1 - STAGE_IDLE.bodyTurn);
-  for (const { bone, offset } of stance.bones) bone.quaternion.multiply(offset);
+  const pull = (1 - STAGE_IDLE.bodyTurn) * strength;
+  for (const { bone, rest } of stance.spine) bone.quaternion.slerp(rest, pull);
+  for (const { bone, offset } of stance.bones) {
+    // `strength` fades the whole stance in and out: the flat uses it to let
+    // go of a standing raccoon's stance the moment he starts walking, so a
+    // walk clip is never fighting a pose authored for standing still.
+    posed.copy(bone.quaternion).multiply(offset);
+    bone.quaternion.slerp(posed, strength);
+  }
 }
+
+const posed = new Quaternion();
 
 /**
  * How far the stabiliser turns the raccoon, so the stage can turn him back.

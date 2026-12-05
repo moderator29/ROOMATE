@@ -239,7 +239,7 @@ export function CreateCharacterScreen(): React.JSX.Element {
 
       <div className={styles.body}>
         {/* The stage. Mounted once and shared by all four steps. */}
-        <section className={cx(styles.stage, step === 3 && styles.stageShort)}>
+        <section className={styles.stage}>
           <span className={styles.stageGlow} aria-hidden="true" />
           <div className={styles.stageArt}>
             <RaccoonPreview
@@ -432,10 +432,6 @@ export function CreateCharacterScreen(): React.JSX.Element {
               <div className={styles.summaryItem}>
                 <dt className={styles.summaryKey}>{t('create.build.height')}</dt>
                 <dd className={styles.summaryValue}>{buildReadout(build.height)}</dd>
-              </div>
-              <div className={styles.summaryItem}>
-                <dt className={styles.summaryKey}>{t('create.build.girth')}</dt>
-                <dd className={styles.summaryValue}>{buildReadout(build.girth)}</dd>
               </div>
             </dl>
           </Panel>

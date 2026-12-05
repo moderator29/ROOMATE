@@ -10,6 +10,22 @@
   min-width: 0;
 }
 
+/*
+ * A canvas carries its own drawing-buffer size as intrinsic height, so a
+ * stage that has once been tall refuses to get shorter: the box keeps the
+ * last frame's height as its minimum and the step under it is pushed off
+ * the screen. Taking the renderer out of the flow fixes that — the box is
+ * sized by the layout, and the canvas fills whatever it is given.
+ */
+.grow .layer {
+  position: absolute;
+  inset: 0;
+}
+
+.layer {
+  height: 100%;
+}
+
 .stage canvas {
   display: block;
 }

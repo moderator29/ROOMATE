@@ -81,6 +81,20 @@
 }
 
 /*
+ * The step keeps its natural height and the stage takes what is left. The
+ * other way round, a flex column squeezes the step until its contents are
+ * clipped by the card, which is how the personality list lost its last row.
+ */
+.body > * {
+  flex: 0 0 auto;
+  min-height: 0;
+}
+
+.body > .stage {
+  flex: 1 1 auto;
+}
+
+/*
  * The shared stage: one lit room the raccoon stands in for all four steps.
  * It takes the spare height, so the step under it keeps its natural size and
  * the screen never ends in a band of empty colour.
@@ -101,12 +115,6 @@
   background:
     radial-gradient(ellipse 60% 34% at 50% 78%, rgb(245 180 39 / 16%) 0%, transparent 72%),
     radial-gradient(ellipse 96% 70% at 50% 88%, #3a2f70 0%, var(--c-night) 56%, #1b1540 100%);
-}
-
-/* The last step hands height back to the field and the read-back. */
-.stageShort {
-  flex: 0 1 auto;
-  max-height: 38vh;
 }
 
 /* The warm key light the raccoon stands in. */
@@ -412,10 +420,6 @@
 
   .stage {
     min-height: min(540px, 58vh);
-  }
-
-  .stageShort {
-    max-height: none;
   }
 
   .actions {

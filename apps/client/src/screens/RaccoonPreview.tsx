@@ -93,18 +93,20 @@ export function RaccoonPreview({
           }
         : {})}
     >
-      <ErrorBoundary fallback={fallback} resetKey={characterId}>
-        <Suspense fallback={<Skeleton height={height} />}>
-          <RaccoonStage
-            characterId={characterId}
-            animated={animated}
-            clip={clip}
-            turn={turn}
-            {...(build === undefined ? {} : { build })}
-            onStats={onStats}
-          />
-        </Suspense>
-      </ErrorBoundary>
+      <div className={styles.layer}>
+        <ErrorBoundary fallback={fallback} resetKey={characterId}>
+          <Suspense fallback={<Skeleton height={height} />}>
+            <RaccoonStage
+              characterId={characterId}
+              animated={animated}
+              clip={clip}
+              turn={turn}
+              {...(build === undefined ? {} : { build })}
+              onStats={onStats}
+            />
+          </Suspense>
+        </ErrorBoundary>
+      </div>
     </div>
   );
 }

@@ -29,6 +29,7 @@ import {
 } from './normaliseCharacter.ts';
 import { ROOM_ENV_INTENSITY, createRoomEnvironment } from './lighting/roomEnvironment.ts';
 import { tuneCharacterMaterials } from './studio/characterMaterial.ts';
+import { applyPose, measureTurnOffset, resolvePose } from './studio/idlePose.ts';
 
 export type Gait = 'idle' | 'walk' | 'run';
 
@@ -83,6 +84,22 @@ const GAIT = {
   runHysteresis: 0.35,
 } as const;
 
+const STANCE = {
+  /** How fast the standing stance fades in and out, in reciprocal seconds. */
+  fade: 8,
+} as const;
+
+/**
+ * Where in the idle clip the stance's turn is measured, in seconds.
+ *
+ * It has to be a fixed point in the clip rather than "whenever the scene
+ * finished loading": the idle swings the body a long way round, so measuring
+ * at an arbitrary moment freezes that swing into the offset and the raccoon
+ * spends the session facing the back wall. A moment into the clip, past the
+ * first keyframe, is where it reads as standing still.
+ */
+const MEASURE_AT_SECONDS = 0.2;
+
 const LEAN = {
   /** Radians of forward lean at full sprint, and into a hard turn. */
   pitchAtRun: 0.1,
@@ -126,9 +143,15 @@ function GlbRig({
   const framesSeen = useRef(0);
   const renderer = useThree((state) => state.gl);
   const gltf = useGLTF(url);
-  const { actions } = useAnimations(gltf.animations, wrapper);
+  const { actions, mixer } = useAnimations(gltf.animations, wrapper);
   const current = useRef<Gait>('idle');
   const lastFacing = useRef(motion.current.facing);
+  /**
+   * How much of the standing stance is in force, 0 to 1, and the turn it
+   * costs. See `STANCE` below.
+   */
+  const stance = useRef(0);
+  const stanceTurn = useRef<number | null>(null);
 
   // Each raccoon needs its own copy of the scene graph, or two players
   // sharing a character would share one skeleton and animate as one.
@@ -136,6 +159,7 @@ function GlbRig({
   // leaves the mesh skinned to the original and standing in the wrong place;
   // SkeletonUtils.clone is the one that rebinds.
   const scene = useMemo(() => cloneSkeleton(gltf.scene), [gltf.scene]);
+  const pose = useMemo(() => resolvePose(scene, characterId), [scene, characterId]);
 
   useEffect(() => {
     const idle = actions['idle'];
@@ -181,6 +205,18 @@ function GlbRig({
           n.offset.length() < MAX_PLAUSIBLE_OFFSET;
         if (plausible || framesSeen.current > GIVE_UP_AFTER_FRAMES) {
           applyNormalisation(group, n);
+          /*
+           * Read the stance's turn off the rig while he is still hidden, so
+           * the frame he appears on is already facing the right way. The
+           * clip is wound back to its first frame first: the idle clip
+           * swings the body a long way round, and measuring at whatever
+           * moment the scene happened to finish loading froze that swing
+           * into the offset — which is how the player's raccoon ended up
+           * facing the back wall for the whole session.
+           */
+          mixer.setTime(MEASURE_AT_SECONDS);
+          stanceTurn.current = measureTurnOffset(pose);
+          stance.current = 1;
           seated.current = true;
         }
       }
@@ -190,6 +226,22 @@ function GlbRig({
     }
 
     const speed = motion.current.speed;
+
+    /*
+     * Standing still, the generated idle clip walks the body round until the
+     * raccoon has his back to the camera — the character test hit this too,
+     * and it is why the player's own raccoon was showing you his tail on the
+     * first frame in the flat. The same stabiliser the stage uses holds him
+     * still, with the turn it costs measured off the rig and given back on
+     * the group. It fades out the moment he moves, so a walk clip is never
+     * fighting a stance authored for standing.
+     */
+    if (seated.current) {
+      const wanted = speed < GAIT.start ? 1 : 0;
+      stance.current += (wanted - stance.current) * (1 - Math.exp(-STANCE.fade * delta));
+      applyPose(pose, stance.current);
+    }
+
     const want = gaitForSpeed(speed, current.current);
     if (want !== current.current) {
       const from: AnimationAction | null = actions[current.current] ?? null;
@@ -218,6 +270,8 @@ function GlbRig({
     // back as he stops: the clips alone read as a model being slid about.
     const body = lean.current;
     if (body) {
+      // Give back exactly the turn the stance costs, in step with it.
+      body.rotation.y = (stanceTurn.current ?? 0) * stance.current;
       const turn = delta > 0 ? shortestTurn(lastFacing.current, motion.current.facing) / delta : 0;
       lastFacing.current = motion.current.facing;
       const drive = MathUtils.clamp(speed / MOVEMENT.runSpeed, 0, 1);

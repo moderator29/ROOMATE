@@ -6,7 +6,7 @@ You are the lead engineer on ROOMATE: Life in the Trenches, a 3D multiplayer bro
 Read, in this order, before you do anything else:
 1. CLAUDE.md (the rules; they apply to every session)
 2. docs/BUILD_SPEC.md (the whole spec; skim the reference sections, read "Start here: the Stage 0 demo", "Visual references", "Computer roommates", "Stack and project setup", "Repo structure", "Architecture", "Character system", "Player controller, camera and input" and "Performance budgets" carefully)
-3. docs/SOURCES.md
+3. docs/SOURCES.md and docs/NETWORK.md
 4. Every image in docs/refs/ and docs/refs/characters/ (open them and look)
 5. docs/prompts/ (the order of work: 01 characters, 02 demo, 03 audit, 04 milestones)
 

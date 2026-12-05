@@ -13,7 +13,7 @@ You are the lead engineer. Work like a senior game developer shipping a real pro
 2. `docs/TODO.md`: the live task list. Pick up where it left off.
 3. `docs/BUILD_SPEC.md`: the source of truth for scope, data models and build order.
 4. `docs/refs/README.md` and `docs/refs/characters/README.md`: the art direction.
-5. `docs/SOURCES.md`: where to get libraries, docs, assets and sounds.
+5. `docs/SOURCES.md` and `docs/NETWORK.md`: where to get libraries, docs, assets, sounds and ideas.
 6. `docs/DECISIONS.md`: what was already decided. Do not re-decide it.
 
 Where a prompt in `docs/prompts/` and `docs/BUILD_SPEC.md` disagree, the prompt wins. Where either disagrees with this file, this file wins.
@@ -35,7 +35,38 @@ Where a prompt in `docs/prompts/` and `docs/BUILD_SPEC.md` disagree, the prompt 
 
 ---
 
-## 3. Rule one: match the founder's visuals
+## 3. Mobile first, then iPad, then desktop
+
+ROOMATE is a mobile-first game. A phone in portrait is the main way people will play. iPad and desktop must also work well, from the demo onwards.
+
+- **Design and test in this order, every time:**
+  1. Phone portrait 390x844 (main target), plus a small phone at 360x780
+  2. iPad portrait 820x1180 and landscape 1180x820
+  3. Desktop 1440x900
+  Save screenshots at all five sizes in `docs/screens/`.
+- **Touch is the main input.** Joystick bottom left, actions bottom right, all inside the thumb zone. Nothing may depend on hover. Desktop adds keyboard and mouse on top.
+- **Safe areas.** Respect the notch, the home bar and rounded corners (env(safe-area-inset-*)).
+- **No browser fighting.** The game screen never scrolls, bounces, pinch-zooms or selects text. Double-tap does not zoom.
+- **Audio on iPhone** starts only after the first tap: unlock it on the Play button.
+- **Orientation.** Portrait first on phones. On iPad and desktop the layout uses the extra room: wider camera, side panels instead of bottom sheets.
+- **Performance on phones.** 30 frames per second minimum on a mid-range Android phone, 60 on recent phones. Cap the pixel ratio at 2, lower it when the frame rate drops, and pause rendering when the tab is hidden.
+- **Installable.** Web app manifest and icons, so it can be added to the home screen and opens full screen.
+- **Small screens first in every design decision.** If something does not fit on a phone, redesign it; do not shrink it.
+
+---
+
+## 4. Think ahead: always suggest
+
+Act like a creative lead, not just an order-taker.
+
+- **At the end of every prompt,** add 3 to 5 concrete suggestions to `docs/IDEAS.md` and list them in your report: features, UX flows, interface components, game-feel touches, tools, libraries or workflow improvements that would make ROOMATE better. Say what each adds and roughly how big it is.
+- **Small polish inside the current scope** (a better transition, a clearer button, a sound on an action, a nicer loading state): just do it, and mention it.
+- **Anything that changes scope or what the founder sees:** write it in `docs/IDEAS.md` and wait for my yes.
+- **Look for ideas** in the references in `docs/NETWORK.md`: real game interfaces, cosy and life-sim games, open-source R3F games. Learn the technique, never copy the art or interface.
+
+---
+
+## 5. Rule one: match the founder's visuals
 
 - Before any scene, material, interface or character work, open the images in `docs/refs/` and `docs/refs/characters/` and write two lines on what you are matching.
 - **Apartment:** the green references (03 to 06). Green walls, pale floors, chunky low-poly props, soft even daylight, fixed three-quarter camera with the near walls cut low. 04 is the main target.
@@ -43,11 +74,11 @@ Where a prompt in `docs/prompts/` and `docs/BUILD_SPEC.md` disagree, the prompt 
 - **Interface and tone:** the ROOMATE concept boards (01, 02).
 - **Global game:** no country-specific setting, currency, slang, flags or landmarks.
 - Images 03 to 06 are screenshots of other games. Match palette, camera, scale and prop style. Never copy their characters, logos, interface or exact layouts.
-- After any visual change: run it, save screenshots at 390x844 and 1440x900 in `docs/screens/`, put them beside the reference they match, look at them yourself, and fix what does not match before you report.
+- After any visual change: run it, save screenshots at the five sizes in section 3 in `docs/screens/`, put them beside the reference they match, look at them yourself, and fix what does not match before you report.
 
 ---
 
-## 4. Professional finish: it must not look AI-made
+## 6. Professional finish: it must not look AI-made
 
 - No lorem ipsum, "Coming soon" filler, test strings or debug text in any screen a player can see.
 - No emoji in the interface. Use one icon set (Lucide) and the game's own art.
@@ -56,11 +87,11 @@ Where a prompt in `docs/prompts/` and `docs/BUILD_SPEC.md` disagree, the prompt 
 - Every button has hover, pressed and disabled states. Every wait has a loading state. Every failure has a friendly message and a retry.
 - Animations ease in and out. Nothing pops without a transition.
 - Text on screen is short, plain and funny where it fits. Twelve words or fewer per line in game.
-- Touch targets 44 px or larger. Text 14 px or larger. Works in portrait on a phone first.
+- Touch targets 44 px or larger. Text 14 px or larger.
 
 ---
 
-## 5. Stack (fixed)
+## 7. Stack (fixed)
 
 - pnpm workspaces monorepo, strict TypeScript everywhere.
 - Client: Vite, React, three.js, @react-three/fiber v9, @react-three/drei, WebGL 2 only. zustand for view state. howler for audio.
@@ -74,7 +105,7 @@ Where a prompt in `docs/prompts/` and `docs/BUILD_SPEC.md` disagree, the prompt 
 
 ---
 
-## 6. Code quality
+## 8. Code quality
 
 - Strict TypeScript. No `any`, no `@ts-ignore`, no non-null `!` without a comment saying why it is safe.
 - Small files with one job. Name things for what they do.
@@ -87,13 +118,13 @@ Where a prompt in `docs/prompts/` and `docs/BUILD_SPEC.md` disagree, the prompt 
 
 ---
 
-## 7. Test, verify, re-audit: every time
+## 9. Test, verify, re-audit: every time
 
 After every meaningful change, in this order:
 
 1. `pnpm typecheck`, `pnpm lint`, `pnpm test`. All green. Fix, do not skip.
 2. Run the app and use the feature yourself in the browser.
-3. Playwright screenshots at phone and desktop size. Look at them.
+3. Playwright screenshots at the five sizes in section 3, phone first. Look at them.
 4. Check the console: zero errors, zero warnings you caused.
 5. Check the budgets: first load under 8 MB, 30 frames per second or better on a mid-range phone profile, each raccoon model under 12,000 triangles.
 
@@ -101,7 +132,7 @@ At the end of every prompt, run a **re-audit**: start a fresh review subagent th
 
 ---
 
-## 8. Git
+## 10. Git
 
 - Work on a branch per prompt, named for the work: `demo-characters`, `demo-room`, `m6-multiplayer`.
 - Small commits with clear messages. Commit after each green step.
@@ -110,7 +141,7 @@ At the end of every prompt, run a **re-audit**: start a fresh review subagent th
 
 ---
 
-## 9. Secrets and accounts
+## 11. Secrets and accounts
 
 - Keys live only in `.env` (local) or the Claude Code environment's secret variables (cloud), never in the repo. `.env` is in `.gitignore`. Keep `.env.example` current with empty values.
 - Never print a key in logs, chat, screenshots, commits or error messages.
@@ -119,7 +150,7 @@ At the end of every prompt, run a **re-audit**: start a fresh review subagent th
 
 ---
 
-## 10. Assets and licences
+## 12. Assets and licences
 
 - Use `docs/SOURCES.md`. Prefer CC0. Accept CC-BY only if the credit goes in `CREDITS.md`.
 - Check the licence on the page you download from. No licence, no download.
@@ -129,7 +160,7 @@ At the end of every prompt, run a **re-audit**: start a fresh review subagent th
 
 ---
 
-## 11. Game feel
+## 13. Game feel
 
 - The raccoon must feel good to move: quick acceleration, short smooth stop, turning that faces the movement, animation blending between idle, walk and run.
 - The camera follows smoothly and never clips through walls.
@@ -138,7 +169,7 @@ At the end of every prompt, run a **re-audit**: start a fresh review subagent th
 
 ---
 
-## 12. Commands
+## 14. Commands
 
 - `pnpm install`
 - `pnpm dev` (client and server together)

@@ -11,7 +11,7 @@ Implement milestone M6 from docs/BUILD_SPEC.md, autonomously, following CLAUDE.m
 4. Write tests first for anything in packages/sim.
 5. Build it on a branch named for the milestone.
 6. Check every acceptance check in the milestone row and prove each one: a test, a screenshot or a recording.
-7. Run the re-audit from CLAUDE.md section 7 and fix what it finds.
+7. Run the re-audit from CLAUDE.md section 9 and fix what it finds.
 8. Deploy to the staging link.
 9. Open a pull request with screenshots, and report: what was built, how each acceptance check was proved, what is a placeholder, and what is next.
 

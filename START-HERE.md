@@ -8,7 +8,9 @@
 4. **Key:** copy .env.example to .env and paste your Meshy API key after MESHY_API_KEY=. Never paste keys into chat.
 5. **Phones:** two phones for the two-device test.
 
-Not needed for the demo: Supabase, a domain, Sentry, PostHog.
+Not needed for the demo: Supabase, a domain, Sentry, PostHog, a Railway token.
+
+6. **Cloud sessions:** set the Claude Code environment to Full network access (or allow every domain in docs/NETWORK.md) and add MESHY_API_KEY as an environment variable.
 
 ## Run the prompts in order
 

@@ -5,7 +5,7 @@ Build the Stage 0 demo, autonomously, from start to deployed link. This is what 
 
 THE GOAL
 One public link where:
-1. The founder picks one of three raccoons (Boss, Bill-Payer, Freeloader) and walks around a room that looks like his green apartment references.
+1. On a phone first (and also on iPad and desktop), the founder picks one of three raccoons (Boss, Bill-Payer, Freeloader) and walks around a room that looks like his green apartment references.
 2. A second phone opens the same link with a room code and both raccoons are in the same room, moving in real time.
 3. Tapping the fridge opens it, light spills on the floor, and the raccoon reaches in.
 
@@ -27,16 +27,16 @@ STEPS
 
 7. The fridge, plus one emote. Tap the fridge: door swings open, interior light on, warm light spills on the floor, the raccoon plays a reach, the door closes after a few seconds. Everyone in the room sees it. An emote button that pops a "!" mark above the raccoon for everyone. Sounds: footsteps, fridge open and close, emote pop, one soft background loop, with a mute button that remembers its setting.
 
-8. Polish. Loading screen with a progress bar and the ROOMATE name. Friendly errors for "room not found", "room full" and "can't reach server", each with a retry. Works in portrait on a phone and on desktop. A "Copy invite link" button. An "Open in your browser" notice when opened inside social apps.
+8. Polish. Loading screen with a progress bar and the ROOMATE name. Friendly errors for "room not found", "room full" and "can't reach server", each with a retry. Mobile first: perfect on a phone in portrait, then iPad (portrait and landscape), then desktop, per CLAUDE.md section 3. A "Copy invite link" button. An "Open in your browser" notice when opened inside social apps.
 
 9. Ship it. Client to Vercel. Server to Railway, deployed from this GitHub repo: add a railway.json (or Dockerfile) for apps/server with the build and start commands, a /health route, and the port from Railway's PORT variable, so every push to main redeploys. If RAILWAY_TOKEN is set, use the Railway CLI to set variables and read logs; otherwise tell me the exact clicks to connect the repo in the Railway dashboard. One environment variable, VITE_SERVER_URL. Test the live link yourself with two Playwright browsers in different contexts joining the same room, moving and opening the fridge. Debug overlay behind ?debug=1 only: frames per second, ping, players, triangle count.
 
-10. Proof pack. docs/DEMO.md with: the live link, how to join from two phones in three lines, screenshots of every screen at phone and desktop size beside the reference they match, measured load size, frame rate and ping, and an honest list of what is real and what is placeholder. Also a 20 to 30 second screen recording of two browsers in the same room, if your tools can make one.
+10. Proof pack. docs/DEMO.md with: the live link, how to join from two phones in three lines, screenshots of every screen at all five sizes (phone, small phone, iPad portrait and landscape, desktop) beside the reference they match, measured load size, frame rate and ping, and an honest list of what is real and what is placeholder. Also a 20 to 30 second screen recording of two browsers in the same room, if your tools can make one.
 
 QUALITY BAR
 - Every step ends green: typecheck, lint, tests, screenshots checked, zero console errors.
 - Budgets: first load under 8 MB, 30 fps or better in Chrome's mid-tier mobile emulation, models under 12,000 triangles.
-- Run the re-audit from CLAUDE.md section 7 after steps 3, 6 and 10, and fix what it finds.
+- Run the re-audit from CLAUDE.md section 9 after steps 3, 6 and 10, and fix what it finds.
 
 LEAVE OUT
 Meters, events, rent, chores, shop, saving, accounts, Supabase, Sentry, PostHog and computer roommates. They come after the founder approves. Keep every file in its final folder so none of this is thrown away.

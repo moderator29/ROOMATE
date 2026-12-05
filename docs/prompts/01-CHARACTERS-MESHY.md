@@ -32,7 +32,7 @@ HOW
 6. Then do the Bill-Payer and the Freeloader the same way.
 7. Log each model in ASSETS.csv (file, source image, tool Meshy, task ids, date, licence: owned by ROOMATE).
 8. Save all screenshots in docs/screens/characters/. Update docs/TODO.md as you go.
-9. Finish with the re-audit from CLAUDE.md section 7, then report: credits used, triangle count and file size for each model, screenshots, and anything that looks off.
+9. Finish with the re-audit from CLAUDE.md section 9, then report: credits used, triangle count and file size for each model, screenshots, and anything that looks off.
 
 If a call fails, read the error, check the docs, fix, and retry at most twice. If it still fails, stop and show me the exact error.
 ```

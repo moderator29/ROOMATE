@@ -6,8 +6,8 @@ Run a full audit of the project as it stands. Use fresh review subagents that ha
 Areas:
 1. Code: type safety, dead code, duplicated logic, rules in the wrong package, client trusting itself, missing zod validation, error handling, naming.
 2. Security: secrets in code, logs or git history; .env in .gitignore; server message validation; rate limits on room creation and joining.
-3. Visuals: compare current screenshots at 390x844 and 1440x900 with docs/refs/ and docs/VISUAL_TARGET.md. List every mismatch in colour, camera, scale, props, type and interface.
-4. Finish: anything that looks unfinished or AI-made, per CLAUDE.md section 4: placeholder text, emoji, inconsistent spacing, missing states, abrupt animations.
+3. Visuals: compare current screenshots at all five sizes in CLAUDE.md section 3 with docs/refs/ and docs/VISUAL_TARGET.md. List every mismatch in colour, camera, scale, props, type and interface.
+4. Finish: anything that looks unfinished or AI-made, per CLAUDE.md section 6: placeholder text, emoji, inconsistent spacing, missing states, abrupt animations.
 5. Game feel: movement, camera, animation blending, interpolation of other players, feedback on every interaction.
 6. Performance: load size, frame rate in mid-tier mobile emulation, draw calls, triangle counts, texture sizes, memory.
 7. Tests: what is untested that should be, and flaky tests.

@@ -95,9 +95,13 @@ test('two raccoons share one flat', async ({ browser }) => {
   await expect(guest.getByTestId('flat-count')).toContainText('2 in the flat', { timeout: SLOW });
 
   // Each sees the other's nameplate, with the other player's name on it.
+  // Each page is brought to the front first: two players have two screens,
+  // and a browser stops animating a window that is behind another.
+  await host.bringToFront();
   await expect(host.locator('[data-testid="nameplate"][data-name="Bo"]')).toBeVisible({
     timeout: SLOW,
   });
+  await guest.bringToFront();
   await expect(guest.locator('[data-testid="nameplate"][data-name="Ada"]')).toBeVisible({
     timeout: SLOW,
   });
@@ -111,7 +115,8 @@ test('two raccoons share one flat', async ({ browser }) => {
   const before = await plate.boundingBox();
   await host.bringToFront();
   await hold(host, 'KeyD', 2500);
-  await guest.waitForTimeout(500);
+  await guest.bringToFront();
+  await guest.waitForTimeout(1500);
   const after = await plate.boundingBox();
 
   expect(before).not.toBeNull();
@@ -120,6 +125,7 @@ test('two raccoons share one flat', async ({ browser }) => {
   expect(moved, 'the guest should see the host move across the room').toBeGreaterThan(30);
 
   await guest.screenshot({ path: `${SHOTS}/guest-sees-host-move.png` });
+  await host.bringToFront();
 
   // The host walks the rest of the way to the kitchen. The fridge button is
   // live only within reach, which is also how the player knows, so the walk
@@ -131,6 +137,7 @@ test('two raccoons share one flat', async ({ browser }) => {
   await expect(fridgeButton).toBeEnabled({ timeout: SLOW });
   await fridgeButton.click();
 
+  await guest.bringToFront();
   await expect(guest.getByTestId('use-fridge')).toContainText('Close fridge', { timeout: SLOW });
   await expect(host.getByTestId('use-fridge')).toContainText('Close fridge');
 
@@ -159,7 +166,7 @@ test('the invite link copies and the toast confirms', async ({ browser }) => {
   await join(page, 'Cass', null);
   await page.getByTestId('copy-invite').click();
   await expect(page.getByText('Invite link copied')).toBeVisible();
-  const copied = await page.evaluate(() => navigator.clipboard.readText());
+  const copied: string = await page.evaluate(() => navigator.clipboard.readText());
   expect(copied).toContain('flat=');
   await context.close();
 });

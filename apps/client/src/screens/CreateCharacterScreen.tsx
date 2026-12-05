@@ -419,7 +419,7 @@ export function CreateCharacterScreen(): React.JSX.Element {
               testId="name-field"
             />
 
-            {/* What the player has actually built, in their own words. */}
+            {/* What the player has built, read back before they commit to it. */}
             <dl className={styles.summary}>
               <div className={styles.summaryItem}>
                 <dt className={styles.summaryKey}>{t('create.step.raccoon')}</dt>

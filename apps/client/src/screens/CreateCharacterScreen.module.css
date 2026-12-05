@@ -106,7 +106,7 @@
 /* The last step hands height back to the field and the read-back. */
 .stageShort {
   flex: 0 1 auto;
-  max-height: 42vh;
+  max-height: 38vh;
 }
 
 /* The warm key light the raccoon stands in. */
@@ -351,7 +351,7 @@
 /* The last step reads back what the player built, in their own words. */
 .summary {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--s-2);
   margin-top: var(--s-3);
 }
@@ -445,7 +445,7 @@
   }
 
   .summary {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 

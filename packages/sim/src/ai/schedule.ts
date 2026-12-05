@@ -32,3 +32,21 @@ export function scheduleBias(def: RoommateDef, clock: SimClock, goal: GoalId): n
 export function crossedBand(def: RoommateDef, before: SimClock, after: SimClock): boolean {
   return bandAt(def, before) !== bandAt(def, after);
 }
+
+/**
+ * Minutes from now until this roommate's current sleeping band ends.
+ *
+ * A full night in bed is a 420-minute block the agent cannot interrupt, so a
+ * roommate who turned in at four in the morning slept until eleven however
+ * early a riser their schedule says they are. Capping the block at the end of
+ * their own night keeps a late night late without turning an early riser into
+ * someone who sleeps through the morning. Returns null when the roommate is
+ * not in a sleeping band at all, so a daytime nap is left alone.
+ */
+export function minutesLeftInNight(def: RoommateDef, clock: SimClock): number | null {
+  const band = bandAt(def, clock);
+  if (!band || (band.bias.sleep ?? 1) < 1.5) return null;
+  const hour = clockHour(clock);
+  const hoursLeft = band.toHour > hour ? band.toHour - hour : band.toHour + 24 - hour;
+  return hoursLeft * 60 - clock.minuteOfDay % 60;
+}

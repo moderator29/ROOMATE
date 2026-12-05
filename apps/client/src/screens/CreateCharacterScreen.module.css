@@ -119,11 +119,31 @@
 
 .row {
   display: grid;
+  /*
+   * The chosen raccoon takes most of the width, because the stage is sized
+   * from its own width and that is the only lever on how big he reads. At
+   * 1.44fr the centre column was 163px on a 390 phone, so the raccoon stood
+   * 245px tall in a card with room for far more.
+   */
   grid-template-columns: 1fr 1.44fr 1fr;
-  align-items: stretch;
+  /*
+   * The cards hug their stages and the trio centres in the spare room.
+   *
+   * Stretching the cards to full height did clear the band of empty indigo
+   * under the button, but it only moved it: the stage is sized from its own
+   * width, because the camera frames the raccoon horizontally, so a taller
+   * card is empty card. Letting the stage grow instead crops the ears off.
+   * So the card follows the stage, and the leftover height is shared above
+   * and below the trio rather than pooling inside each card.
+   *
+   * The column split stays even enough for "THE FREELOADER" to sit under
+   * its card at the 14px floor CLAUDE.md sets. A wider centre column does
+   * make the chosen raccoon read better — 0.78/1.95/0.78 was a real
+   * improvement on him — but it clipped the side names, and shrinking
+   * those below 14px to buy it is not a trade this file gets to make.
+   */
+  align-items: center;
   gap: 0;
-  /* Takes the room the step has spare, so no phone ends in a band of empty
-     indigo under the button. */
   flex: 1 1 auto;
   min-height: 0;
 }
@@ -205,6 +225,8 @@
 
 .slotPicked {
   z-index: 1;
+  /* Clear of the crown, which is absolutely placed inside the card. */
+  padding-top: calc(34px + var(--s-2) + var(--s-1));
 }
 
 .slotPicked .art > * {

@@ -40,7 +40,7 @@ import { applyAgentInteractionToHousehold } from '../economy/household.js';
 import { pickLine } from '../speech/speech.js';
 import { decide, type AiWorld } from './decide.js';
 import { routeBetween, WAYPOINT_REACH, type Point } from './navigate.js';
-import { crossedBand } from './schedule.js';
+import { crossedBand, minutesLeftInNight } from './schedule.js';
 import {
   addGrievance,
   adjustRelationship,
@@ -245,16 +245,39 @@ function finishUsing(work: Working, apartment: AiWorld['apartment'], minute: num
   abandon(work, minute);
 }
 
-function startUsing(work: Working, def: InteractionDef, minute: number): void {
+function startUsing(
+  work: Working,
+  def: InteractionDef,
+  minute: number,
+  clock: SimClock,
+): void {
   if (def.verb === 'sleep') say(work, 'turning-in');
   work.agent = {
     ...work.agent,
     activity: 'using',
-    remainingMinutes: def.durationMinutes,
+    remainingMinutes: sleepMinutes(work.agent.id, def, clock),
     walkedMinutes: 0,
     mover: { ...work.agent.mover, speed: 0 },
-    nextDecisionMinute: minute + def.durationMinutes,
+    nextDecisionMinute: minute + sleepMinutes(work.agent.id, def, clock),
   };
+}
+
+/**
+ * How long this use actually lasts.
+ *
+ * Everything but a full night runs its listed time. A night in bed is a
+ * 420-minute block nothing interrupts, so a roommate who turned in at four
+ * in the morning stayed there until eleven however early a riser they are —
+ * which had the Boss and the Freeloader both asleep all morning and no
+ * routine to tell apart. A night now ends when that roommate's own night
+ * ends, with a floor so a bedtime five minutes before the alarm is still
+ * worth taking.
+ */
+function sleepMinutes(id: CharacterId, def: InteractionDef, clock: SimClock): number {
+  if (def.verb !== 'sleep') return def.durationMinutes;
+  const left = minutesLeftInNight(definitionFor(id), clock);
+  if (left === null) return def.durationMinutes;
+  return Math.max(AI.decisionFloorMinutes, Math.min(def.durationMinutes, left));
 }
 
 /** Movement is sub-stepped so a coarse tick cannot overshoot a doorway. */
@@ -289,7 +312,7 @@ function walk(work: Working, object: ObjectDef, input: AgentsStepInput, minute: 
         abandon(work, minute);
         return;
       }
-      startUsing(work, def, minute);
+      startUsing(work, def, minute, input.clock);
       return;
     }
 

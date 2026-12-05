@@ -1,3 +1,4 @@
+import { t } from '@roomate/content';
 import { Settings, Trophy } from 'lucide-react';
 import { Button, NightCity, RaccoonMark, Wordmark } from '../ui/index.ts';
 import styles from './TitleScreen.module.css';
@@ -33,7 +34,9 @@ export function TitleScreen({
 
       <div className={styles.tagline}>
         <p className={styles.words}>
-          SURVIVE. <span className={styles.gold}>DECIDE.</span> REPEAT.
+          {t('title.tagline.survive')}{' '}
+          <span className={styles.gold}>{t('title.tagline.decide')}</span>{' '}
+          {t('title.tagline.repeat')}
         </p>
         <svg className={styles.swash} viewBox="0 0 180 10" aria-hidden="true">
           <path
@@ -48,10 +51,10 @@ export function TitleScreen({
 
       <div className={styles.actions}>
         <Button size="l" block onClick={onPlay} testId="play-button">
-          Play
+          {t('title.action.play')}
         </Button>
         <Button variant="secondary" block onClick={onCreate} testId="create-button">
-          Create character
+          {t('title.action.create')}
         </Button>
       </div>
 
@@ -60,14 +63,14 @@ export function TitleScreen({
           <span className={styles.glyph}>
             <Settings size={26} strokeWidth={2.4} />
           </span>
-          <span className={styles.iconLabel}>Settings</span>
+          <span className={styles.iconLabel}>{t('title.action.settings')}</span>
         </button>
         <span className={styles.divider} aria-hidden="true" />
         <button type="button" className={styles.iconButton} onClick={onLeaderboard}>
           <span className={styles.glyph}>
             <Trophy size={26} strokeWidth={2.4} />
           </span>
-          <span className={styles.iconLabel}>Leaderboard</span>
+          <span className={styles.iconLabel}>{t('title.action.leaderboard')}</span>
         </button>
       </div>
     </div>

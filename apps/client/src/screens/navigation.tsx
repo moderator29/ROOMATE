@@ -1,3 +1,4 @@
+import { t } from '@roomate/content';
 import {
   CalendarDays,
   ChartColumn,
@@ -18,14 +19,18 @@ const ICON_STROKE = 2.4;
  * Tab ids are route names, so selecting a tab is a route change.
  */
 export const SHELL_TABS: readonly TabItem[] = [
-  { id: 'home', label: 'Home', icon: <House size={ICON_SIZE} strokeWidth={ICON_STROKE} /> },
-  { id: 'friends', label: 'Friends', icon: <Users size={ICON_SIZE} strokeWidth={ICON_STROKE} /> },
+  { id: 'home', label: t('tab.home'), icon: <House size={ICON_SIZE} strokeWidth={ICON_STROKE} /> },
+  {
+    id: 'friends',
+    label: t('tab.friends'),
+    icon: <Users size={ICON_SIZE} strokeWidth={ICON_STROKE} />,
+  },
   {
     id: 'stats',
-    label: 'Stats',
+    label: t('tab.stats'),
     icon: <ChartColumn size={ICON_SIZE} strokeWidth={ICON_STROKE} />,
   },
-  { id: 'shop', label: 'Shop', icon: <Store size={ICON_SIZE} strokeWidth={ICON_STROKE} /> },
+  { id: 'shop', label: t('tab.shop'), icon: <Store size={ICON_SIZE} strokeWidth={ICON_STROKE} /> },
 ];
 
 /**
@@ -34,23 +39,27 @@ export const SHELL_TABS: readonly TabItem[] = [
  * Exported for the HUD, which arranges the in-flat screen.
  */
 export const FLAT_TABS: readonly TabItem[] = [
-  { id: 'home', label: 'Home', icon: <House size={ICON_SIZE} strokeWidth={ICON_STROKE} /> },
-  { id: 'shop', label: 'Shop', icon: <Store size={ICON_SIZE} strokeWidth={ICON_STROKE} /> },
+  { id: 'home', label: t('tab.home'), icon: <House size={ICON_SIZE} strokeWidth={ICON_STROKE} /> },
+  { id: 'shop', label: t('tab.shop'), icon: <Store size={ICON_SIZE} strokeWidth={ICON_STROKE} /> },
   {
     id: 'inventory',
-    label: 'Inventory',
+    label: t('tab.inventory'),
     icon: <Backpack size={ICON_SIZE} strokeWidth={ICON_STROKE} />,
   },
-  { id: 'map', label: 'Map', icon: <Map size={ICON_SIZE} strokeWidth={ICON_STROKE} /> },
-  { id: 'friends', label: 'Friends', icon: <Users size={ICON_SIZE} strokeWidth={ICON_STROKE} /> },
+  { id: 'map', label: t('tab.map'), icon: <Map size={ICON_SIZE} strokeWidth={ICON_STROKE} /> },
+  {
+    id: 'friends',
+    label: t('tab.friends'),
+    icon: <Users size={ICON_SIZE} strokeWidth={ICON_STROKE} />,
+  },
   {
     id: 'leaderboard',
-    label: 'Leaderboard',
+    label: t('tab.leaderboard'),
     icon: <Trophy size={ICON_SIZE} strokeWidth={ICON_STROKE} />,
   },
   {
     id: 'events',
-    label: 'Events',
+    label: t('tab.events'),
     icon: <CalendarDays size={ICON_SIZE} strokeWidth={ICON_STROKE} />,
   },
 ];

@@ -45,15 +45,12 @@ export function Joystick({ onChange }: JoystickProps): React.JSX.Element {
     [onChange],
   );
 
-  const start = useCallback(
-    (e: React.PointerEvent<HTMLDivElement>): void => {
-      pointer.current = e.pointerId;
-      pad.current?.setPointerCapture(e.pointerId);
-      origin.current = { x: e.clientX, y: e.clientY };
-      setKnob({ x: 0, y: 0 });
-    },
-    [],
-  );
+  const start = useCallback((e: React.PointerEvent<HTMLDivElement>): void => {
+    pointer.current = e.pointerId;
+    pad.current?.setPointerCapture(e.pointerId);
+    origin.current = { x: e.clientX, y: e.clientY };
+    setKnob({ x: 0, y: 0 });
+  }, []);
 
   const move = useCallback(
     (e: React.PointerEvent<HTMLDivElement>): void => {

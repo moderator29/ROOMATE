@@ -1,3 +1,4 @@
+import { t } from '@roomate/content';
 import { Brush, CalendarCheck, Cookie, Receipt } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Panel, Screen, TabBar, useCountUp, vars } from '../ui/index.ts';
@@ -16,12 +17,16 @@ interface Tile {
 const TILES: readonly Tile[] = [
   {
     key: 'daysSurvived',
-    name: 'Days survived',
+    name: t('stats.daysSurvived'),
     icon: <CalendarCheck size={22} strokeWidth={2.4} />,
   },
-  { key: 'choresDone', name: 'Chores done', icon: <Brush size={22} strokeWidth={2.4} /> },
-  { key: 'rentPaid', name: 'Rent paid', icon: <Receipt size={22} strokeWidth={2.4} /> },
-  { key: 'snacksStolen', name: 'Snacks stolen', icon: <Cookie size={22} strokeWidth={2.4} /> },
+  { key: 'choresDone', name: t('stats.choresDone'), icon: <Brush size={22} strokeWidth={2.4} /> },
+  { key: 'rentPaid', name: t('stats.rentPaid'), icon: <Receipt size={22} strokeWidth={2.4} /> },
+  {
+    key: 'snacksStolen',
+    name: t('stats.snacksStolen'),
+    icon: <Cookie size={22} strokeWidth={2.4} />,
+  },
 ];
 
 function StatTile({
@@ -56,7 +61,7 @@ export function StatsScreen(): React.JSX.Element {
       testId="stats-screen"
       header={
         <SubHeader
-          title="Stats"
+          title={t('stats.title')}
           onBack={() => {
             back('home');
           }}
@@ -77,11 +82,8 @@ export function StatsScreen(): React.JSX.Element {
           <StatTile key={tile.key} tile={tile} value={stats[tile.key]} index={index} />
         ))}
       </div>
-      <Panel title="How this fills up">
-        <p className={styles.note}>
-          Every day you finish in the flat, every chore you clear and every rent you cover lands
-          here. So does every snack you take that was not yours.
-        </p>
+      <Panel title={t('stats.note.heading')}>
+        <p className={styles.note}>{t('stats.note.body')}</p>
       </Panel>
     </Screen>
   );

@@ -1,3 +1,4 @@
+import { t } from '@roomate/content';
 import { Backpack } from 'lucide-react';
 import { EmptyState, Panel, Screen, TabBar } from '../ui/index.ts';
 import { SHELL_TABS } from './navigation.tsx';
@@ -13,7 +14,7 @@ export function InventoryScreen(): React.JSX.Element {
       testId="inventory-screen"
       header={
         <SubHeader
-          title="Inventory"
+          title={t('inventory.title')}
           onBack={() => {
             back('home');
           }}
@@ -29,11 +30,11 @@ export function InventoryScreen(): React.JSX.Element {
         />
       }
     >
-      <Panel title="Carried">
+      <Panel title={t('inventory.heading')}>
         <EmptyState
           icon={<Backpack size={40} strokeWidth={2} />}
-          title="Your pockets are empty"
-          line="Pick things up in the flat and they land here. Snacks count, even stolen ones."
+          title={t('inventory.empty.title')}
+          line={t('inventory.empty.line')}
           testId="inventory-empty"
         />
       </Panel>

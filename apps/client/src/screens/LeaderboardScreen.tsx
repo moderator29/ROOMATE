@@ -1,3 +1,4 @@
+import { t } from '@roomate/content';
 import { Trophy } from 'lucide-react';
 import { EmptyState, Panel, Screen, TabBar } from '../ui/index.ts';
 import { SHELL_TABS } from './navigation.tsx';
@@ -13,7 +14,7 @@ export function LeaderboardScreen(): React.JSX.Element {
       testId="leaderboard-screen"
       header={
         <SubHeader
-          title="Leaderboard"
+          title={t('leaderboard.title')}
           onBack={() => {
             back('home');
           }}
@@ -29,11 +30,11 @@ export function LeaderboardScreen(): React.JSX.Element {
         />
       }
     >
-      <Panel title="Season 1">
+      <Panel title={t('leaderboard.season')}>
         <EmptyState
           icon={<Trophy size={40} strokeWidth={2} />}
-          title="No scores yet"
-          line="Season 1 starts when the flat opens. Rent paid, chores done and snacks stolen all count."
+          title={t('leaderboard.empty.title')}
+          line={t('leaderboard.empty.line')}
           testId="leaderboard-empty"
         />
       </Panel>

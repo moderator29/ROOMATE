@@ -15,7 +15,7 @@ export function ShopScreen(): React.JSX.Element {
       testId="shop-screen"
       header={
         <SubHeader
-          title="Shop"
+          title={t('shop.title')}
           onBack={() => {
             back('home');
           }}
@@ -32,11 +32,11 @@ export function ShopScreen(): React.JSX.Element {
         />
       }
     >
-      <Panel title="Stock">
+      <Panel title={t('shop.heading')}>
         <EmptyState
           icon={<Store size={40} strokeWidth={2} />}
-          title="The shelves are bare"
-          line="Furniture, outfits and snacks arrive with Season 1. Your coins keep until then."
+          title={t('shop.empty.title')}
+          line={t('shop.empty.line')}
           testId="shop-empty"
         />
       </Panel>

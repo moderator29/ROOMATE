@@ -25,29 +25,29 @@ interface HomeRow {
 const ROWS: readonly HomeRow[] = [
   {
     route: 'play',
-    title: 'Play',
-    subtitle: 'Jump into the chaos',
+    title: t('home.row.play.title'),
+    subtitle: t('home.row.play.subtitle'),
     tone: 'gold',
     icon: <Play size={26} strokeWidth={2.6} />,
   },
   {
     route: 'create',
-    title: 'Create character',
-    subtitle: 'Be who you want',
+    title: t('home.row.create.title'),
+    subtitle: t('home.row.create.subtitle'),
     tone: 'violet',
     icon: <Shirt size={26} strokeWidth={2.6} />,
   },
   {
     route: 'settings',
-    title: 'Settings',
-    subtitle: 'Adjust your game',
+    title: t('home.row.settings.title'),
+    subtitle: t('home.row.settings.subtitle'),
     tone: 'jade',
     icon: <Settings size={26} strokeWidth={2.6} />,
   },
   {
     route: 'leaderboard',
-    title: 'Leaderboard',
-    subtitle: "See who's the best",
+    title: t('home.row.leaderboard.title'),
+    subtitle: t('home.row.leaderboard.subtitle'),
     tone: 'coral',
     icon: <Trophy size={26} strokeWidth={2.6} />,
   },
@@ -57,7 +57,7 @@ const ROWS: readonly HomeRow[] = [
 export function HomeScreen(): React.JSX.Element {
   const go = useRouter((s) => s.go);
   const profile = useProfile();
-  const name = profile.name === '' ? 'New roommate' : profile.name;
+  const name = profile.name === '' ? t('home.player.unnamed') : profile.name;
 
   return (
     <Screen
@@ -89,8 +89,8 @@ export function HomeScreen(): React.JSX.Element {
     >
       <div className={styles.banner}>
         <div className={styles.bannerText}>
-          <span className={styles.bannerLine}>Flat 3B is still standing.</span>
-          <span className={styles.bannerSub}>Four raccoons, one kitchen, rent on Friday.</span>
+          <span className={styles.bannerLine}>{t('home.banner.line')}</span>
+          <span className={styles.bannerSub}>{t('home.banner.sub')}</span>
         </div>
         <Wordmark width={220} compact />
       </div>

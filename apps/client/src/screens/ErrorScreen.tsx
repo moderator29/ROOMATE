@@ -1,3 +1,4 @@
+import { t } from '@roomate/content';
 import { DoorClosed, PlugZap, Users } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Button, NightCity } from '../ui/index.ts';
@@ -14,22 +15,22 @@ interface Copy {
 
 const COPY: Record<ErrorKind, Copy> = {
   roomNotFound: {
-    title: 'No flat at that code',
-    line: 'Check the four letters with whoever sent them, then try the door again.',
+    title: t('error.roomNotFound.title'),
+    line: t('error.roomNotFound.line'),
     icon: <DoorClosed size={38} strokeWidth={2.2} />,
-    retry: 'Try again',
+    retry: t('error.action.retry'),
   },
   roomFull: {
-    title: 'The flat is full',
-    line: 'Four raccoons is the legal limit. Wait for someone to leave, or start your own.',
+    title: t('error.roomFull.title'),
+    line: t('error.roomFull.line'),
     icon: <Users size={38} strokeWidth={2.2} />,
-    retry: 'Try again',
+    retry: t('error.action.retry'),
   },
   offline: {
-    title: "Can't reach the flat",
-    line: 'The connection dropped. Your raccoon is fine; the wire is not.',
+    title: t('error.offline.title'),
+    line: t('error.offline.line'),
     icon: <PlugZap size={38} strokeWidth={2.2} />,
-    retry: 'Reconnect',
+    retry: t('error.action.reconnect'),
   },
 };
 
@@ -63,7 +64,7 @@ export function ErrorScreen({
         <div className={styles.actions}>
           {onBack ? (
             <Button variant="secondary" onClick={onBack}>
-              Back
+              {t('error.action.back')}
             </Button>
           ) : null}
           <Button onClick={onRetry} loading={retrying} testId="retry-button">

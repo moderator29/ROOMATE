@@ -5,6 +5,7 @@ import {
   DEMO_CHARACTERS,
   PERSONALITIES,
   type CharacterId,
+  t,
   type PersonalityId,
 } from '@roomate/content';
 import { Button, Field, Panel, RaccoonMark, Screen, cx, tap, vars } from '../ui/index.ts';
@@ -15,7 +16,12 @@ import { SubHeader } from './SubHeader.tsx';
 import styles from './CreateCharacterScreen.module.css';
 
 /** The batch 3 flow. Gate 1 fills all four; the wardrobe grows inside step 3. */
-const STEPS = ['Raccoon', 'Personality', 'Look', 'Name'] as const;
+const STEPS = [
+  t('create.step.raccoon'),
+  t('create.step.personality'),
+  t('create.step.look'),
+  t('create.step.name'),
+] as const;
 
 export interface CreateCharacterScreenProps {
   /**
@@ -56,7 +62,7 @@ export function CreateCharacterScreen({
 
   const finish = (): void => {
     setIdentity({ name: name.trim(), characterId, personality });
-    pushToast('Your raccoon is ready.', 'success');
+    pushToast(t('create.done.toast'), 'success');
     tap([12, 40, 12]);
     go('play');
   };
@@ -66,7 +72,7 @@ export function CreateCharacterScreen({
       testId="create-screen"
       header={
         <SubHeader
-          title="Create your raccoon"
+          title={t('create.title')}
           onBack={() => {
             back('home');
           }}
@@ -147,7 +153,7 @@ export function CreateCharacterScreen({
       ) : null}
 
       {step === 1 ? (
-        <Panel title="Pick a personality">
+        <Panel title={t('create.personality.heading')}>
           <div className={styles.options}>
             {PERSONALITIES.map((option, i) => (
               <button
@@ -171,7 +177,7 @@ export function CreateCharacterScreen({
       ) : null}
 
       {step === 2 ? (
-        <Panel title="Choose a look">
+        <Panel title={t('create.look.heading')}>
           <div className={styles.options}>
             {DEMO_CHARACTERS.map((character, i) => (
               <button
@@ -195,24 +201,22 @@ export function CreateCharacterScreen({
               </button>
             ))}
           </div>
-          <p className={styles.tagline}>
-            Three outfits are approved. The wardrobe opens in the flat.
-          </p>
+          <p className={styles.tagline}>{t('create.look.note')}</p>
         </Panel>
       ) : null}
 
       {step === 3 ? (
-        <Panel title="Name your raccoon">
+        <Panel title={t('create.name.heading')}>
           <Field
-            label="Name"
+            label={t('create.name.label')}
             value={name}
             onChange={(value) => {
               setTouched(true);
               setName(value);
             }}
-            placeholder="Raccoon OG"
+            placeholder={t('create.name.placeholder')}
             error={nameError}
-            hint="Two to fourteen characters."
+            hint={t('create.name.hint')}
             maxLength={DISPLAY_NAME_MAX}
             showCount
             testId="name-field"
@@ -228,7 +232,7 @@ export function CreateCharacterScreen({
               setStep(step - 1);
             }}
           >
-            Back
+            {t('action.back')}
           </Button>
         ) : null}
         {step < STEPS.length - 1 ? (
@@ -239,11 +243,11 @@ export function CreateCharacterScreen({
             }}
             testId="next-step"
           >
-            Next
+            {t('action.next')}
           </Button>
         ) : (
           <Button onClick={finish} disabled={!canFinish} testId="start-button">
-            Start
+            {t('action.start')}
           </Button>
         )}
       </div>

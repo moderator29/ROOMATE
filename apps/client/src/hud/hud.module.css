@@ -418,13 +418,25 @@
 
 /* --- radial wheel ------------------------------------------------------ */
 
-.radial {
+.hud > .radial {
   position: absolute;
-  right: calc(var(--safe-right) + 12px);
-  bottom: calc(var(--safe-bottom) + 118px);
+  right: calc(var(--safe-right) - 4px);
+  bottom: calc(var(--safe-bottom) + 148px);
   width: 232px;
   height: 232px;
+  z-index: 3;
+  /* The box is only a frame for the wheel: taps pass through it to the world
+     and to the action cluster underneath. Only the core and the pills take a
+     touch. */
   pointer-events: none;
+}
+
+.radialScrim {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: var(--c-overlay);
+  animation: fade var(--dur-base) var(--ease);
 }
 
 .radialCore {

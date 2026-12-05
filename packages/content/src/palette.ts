@@ -60,22 +60,29 @@ export const PROPS = {
   linen: '#eae4d4',
   linenBlue: '#7f97c4',
   linenDeep: '#5d6fa0',
-  /** Bathroom porcelain and the tiled splashback. */
-  porcelain: '#f3f1ea',
+  /**
+   * Bathroom porcelain. Deliberately the same hex as `applianceWhite`: the
+   * flat shares one material per colour, so a near-duplicate costs a draw
+   * call and buys nothing the eye can see.
+   */
+  porcelain: '#f6f4ec',
   tilePale: '#dfe3dc',
   water: '#9ec9d8',
   /** Cork pinboard and the card pinned to it. */
   cork: '#c69a63',
   paper: '#f0e8d5',
-  /** Bunting, four flags so a run never repeats a colour side by side. */
-  buntingA: '#e0533f',
+  /**
+   * Bunting and book spines. Both reuse hexes already in the palette, for
+   * the same reason porcelain does: four flags and three spines that each
+   * invented a colour would be seven more draw calls.
+   */
+  buntingA: '#cf5a44',
   buntingB: '#f0a92b',
   buntingC: '#4f9a4a',
-  buntingD: '#4f7fc4',
-  /** Book spines. */
-  bookA: '#b4543f',
-  bookB: '#3f6ea8',
-  bookC: '#d8b05a',
+  buntingD: '#7f97c4',
+  bookA: '#c2614a',
+  bookB: '#5d6fa0',
+  bookC: '#f0a92b',
   /** Curtains either side of a window, from references 04 and 25. */
   curtain: '#e5e0cc',
   curtainBand: '#8fb57f',

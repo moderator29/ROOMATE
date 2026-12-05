@@ -1,0 +1,91 @@
+/**
+ * Keeping the frame rate up on a phone.
+ *
+ * Three jobs, all inside the canvas:
+ *
+ * 1. Cap the pixel ratio at 2 — above that a phone renders four times the
+ *    pixels for no visible gain.
+ * 2. Drop the ratio a step when the frame rate sags, and put it back when the
+ *    scene recovers, with a hold in between so it cannot oscillate.
+ * 3. Stop rendering entirely while the tab is hidden, and start again on
+ *    return.
+ */
+
+import { useEffect, useRef } from 'react';
+import { useFrame, useThree } from '@react-three/fiber';
+import { perfStats } from './stats.ts';
+
+/** The steps the renderer is allowed to use, best first. */
+const LADDER = [2, 1.5, 1] as const;
+
+/** Below this for a whole sample the renderer steps down; above it, up. */
+const DROP_BELOW_FPS = 45;
+const RAISE_ABOVE_FPS = 58;
+
+/** How long a sample is, and how long to wait before changing step again. */
+const SAMPLE_MS = 1000;
+const HOLD_MS = 4000;
+
+export function AdaptiveQuality(): null {
+  const gl = useThree((state) => state.gl);
+  const setDpr = useThree((state) => state.setDpr);
+  const set = useThree((state) => state.set);
+
+  const step = useRef(0);
+  const frames = useRef(0);
+  const sampleStart = useRef(performance.now());
+  const changedAt = useRef(0);
+
+  useEffect(() => {
+    const ceiling = Math.min(window.devicePixelRatio || 1, LADDER[0]);
+    setDpr(ceiling);
+    perfStats.dpr = ceiling;
+  }, [setDpr]);
+
+  useEffect(() => {
+    const onVisibility = (): void => {
+      const hidden = document.visibilityState === 'hidden';
+      perfStats.paused = hidden;
+      // Rendering a tab nobody is looking at burns a phone battery for nothing.
+      set({ frameloop: hidden ? 'never' : 'always' });
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {
+      document.removeEventListener('visibilitychange', onVisibility);
+      set({ frameloop: 'always' });
+    };
+  }, [set]);
+
+  useFrame(() => {
+    frames.current += 1;
+    const now = performance.now();
+    const elapsed = now - sampleStart.current;
+    if (elapsed < SAMPLE_MS) return;
+
+    const fps = (frames.current * 1000) / elapsed;
+    frames.current = 0;
+    sampleStart.current = now;
+
+    perfStats.fps = Math.round(fps);
+    perfStats.drawCalls = gl.info.render.calls;
+    perfStats.triangles = gl.info.render.triangles;
+
+    if (now - changedAt.current < HOLD_MS) return;
+
+    const device = window.devicePixelRatio || 1;
+    if (fps < DROP_BELOW_FPS && step.current < LADDER.length - 1) {
+      step.current += 1;
+    } else if (fps > RAISE_ABOVE_FPS && step.current > 0) {
+      step.current -= 1;
+    } else {
+      return;
+    }
+
+    const next = Math.min(device, LADDER[step.current] ?? 1);
+    changedAt.current = now;
+    perfStats.dpr = next;
+    setDpr(next);
+  });
+
+  return null;
+}

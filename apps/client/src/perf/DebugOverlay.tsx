@@ -1,0 +1,79 @@
+/**
+ * The developer read-out, behind `?debug=1` and nothing else.
+ *
+ * A player never sees this: without the flag the component is not rendered at
+ * all, which is the rule in CLAUDE.md about debug text on a player screen.
+ */
+
+import { useEffect, useState } from 'react';
+import { useNetStore } from '../net/store.ts';
+import { debugEnabled, perfStats } from './stats.ts';
+import './debug.css';
+
+interface Reading {
+  readonly fps: number;
+  readonly dpr: number;
+  readonly drawCalls: number;
+  readonly triangles: number;
+}
+
+export function DebugOverlay(): React.JSX.Element | null {
+  const enabled = debugEnabled();
+  const ping = useNetStore((s) => s.ping);
+  const players = useNetStore((s) => s.roommates.length);
+  const status = useNetStore((s) => s.status);
+  const [reading, setReading] = useState<Reading>({
+    fps: 0,
+    dpr: 1,
+    drawCalls: 0,
+    triangles: 0,
+  });
+
+  useEffect(() => {
+    if (!enabled) return;
+    const timer = setInterval(() => {
+      setReading({
+        fps: perfStats.fps,
+        dpr: perfStats.dpr,
+        drawCalls: perfStats.drawCalls,
+        triangles: perfStats.triangles,
+      });
+    }, 500);
+    return () => clearInterval(timer);
+  }, [enabled]);
+
+  if (!enabled) return null;
+
+  return (
+    <dl className="debug-overlay" data-testid="debug-overlay">
+      <div>
+        <dt>fps</dt>
+        <dd data-testid="debug-fps">{reading.fps}</dd>
+      </div>
+      <div>
+        <dt>ping</dt>
+        <dd data-testid="debug-ping">{ping} ms</dd>
+      </div>
+      <div>
+        <dt>players</dt>
+        <dd data-testid="debug-players">{players}</dd>
+      </div>
+      <div>
+        <dt>draws</dt>
+        <dd>{reading.drawCalls}</dd>
+      </div>
+      <div>
+        <dt>tris</dt>
+        <dd>{reading.triangles.toLocaleString('en')}</dd>
+      </div>
+      <div>
+        <dt>dpr</dt>
+        <dd>{reading.dpr}</dd>
+      </div>
+      <div>
+        <dt>net</dt>
+        <dd>{status}</dd>
+      </div>
+    </dl>
+  );
+}

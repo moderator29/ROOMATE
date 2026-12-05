@@ -1,3 +1,4 @@
+import { t } from '@roomate/content';
 import { UserPlus } from 'lucide-react';
 import { Button, EmptyState, Panel, Screen, TabBar } from '../ui/index.ts';
 import { SHELL_TABS } from './navigation.tsx';
@@ -15,7 +16,7 @@ export function FriendsScreen(): React.JSX.Element {
       testId="friends-screen"
       header={
         <SubHeader
-          title="Friends"
+          title={t('friends.title')}
           onBack={() => {
             back('home');
           }}
@@ -31,19 +32,19 @@ export function FriendsScreen(): React.JSX.Element {
         />
       }
     >
-      <Panel title="Your flat">
+      <Panel title={t('friends.heading')}>
         <EmptyState
           icon={<UserPlus size={40} strokeWidth={2} />}
-          title="Nobody here yet"
-          line="Friends you meet in the flat show up here, with whatever they owe you."
+          title={t('friends.empty.title')}
+          line={t('friends.empty.line')}
           action={
             <Button
               variant="secondary"
               onClick={() => {
-                pushToast('Invites open when the flat does.', 'info');
+                pushToast(t('friends.invite.toast'), 'info');
               }}
             >
-              Invite a roommate
+              {t('friends.empty.action')}
             </Button>
           }
           testId="friends-empty"

@@ -24,7 +24,11 @@ export function serverUrl(): string {
 /** True when no server has been configured for a built client. */
 export function serverUrlIsPlaceholder(): boolean {
   const configured = import.meta.env['VITE_SERVER_URL'];
-  return typeof configured === 'string' && configured.length > 0 && !/^(https?|wss?):\/\//.test(configured);
+  return (
+    typeof configured === 'string' &&
+    configured.length > 0 &&
+    !/^(https?|wss?):\/\//.test(configured)
+  );
 }
 
 /** The code in the page's address, if there is a usable one. */

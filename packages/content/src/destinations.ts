@@ -10,7 +10,8 @@
 export type DestinationState = 'open' | 'locked';
 
 /** Which icon the screen draws. Content holds the name, never the drawing. */
-export type DestinationIcon = 'home' | 'grocery' | 'restaurant' | 'park' | 'transport' | 'nightlife';
+export type DestinationIcon =
+  'home' | 'grocery' | 'restaurant' | 'park' | 'transport' | 'nightlife';
 
 export interface DestinationDef {
   readonly id: string;

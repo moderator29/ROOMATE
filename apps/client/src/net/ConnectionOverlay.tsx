@@ -11,7 +11,7 @@
  */
 
 import { useEffect, useState } from 'react';
-import { Loader2, PlugZap, RotateCw } from 'lucide-react';
+import { RotateCw } from 'lucide-react';
 import { useNetStore } from './store.ts';
 import { requestRetry } from './NetProvider.tsx';
 import './net.css';
@@ -95,11 +95,3 @@ export function ConnectionOverlay(): React.JSX.Element | null {
 
   return null;
 }
-
-/** A small spinner for callers that need one inline. */
-export function Spinner(): React.JSX.Element {
-  return <Loader2 size={18} aria-hidden className="net-spinner" />;
-}
-
-/** The icon the lobby uses for a dead server. */
-export const OfflineIcon = PlugZap;

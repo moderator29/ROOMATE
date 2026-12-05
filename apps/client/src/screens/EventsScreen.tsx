@@ -1,3 +1,4 @@
+import { t } from '@roomate/content';
 import { CalendarDays } from 'lucide-react';
 import { EmptyState, Panel, Screen, TabBar } from '../ui/index.ts';
 import { SHELL_TABS } from './navigation.tsx';
@@ -13,7 +14,7 @@ export function EventsScreen(): React.JSX.Element {
       testId="events-screen"
       header={
         <SubHeader
-          title="Events"
+          title={t('events.title')}
           onBack={() => {
             back('home');
           }}
@@ -29,11 +30,11 @@ export function EventsScreen(): React.JSX.Element {
         />
       }
     >
-      <Panel title="This week">
+      <Panel title={t('events.heading')}>
         <EmptyState
           icon={<CalendarDays size={40} strokeWidth={2} />}
-          title="Nothing on the calendar"
-          line="Rent day, power cuts and surprise visitors land here once the flat is live."
+          title={t('events.empty.title')}
+          line={t('events.empty.line')}
           testId="events-empty"
         />
       </Panel>

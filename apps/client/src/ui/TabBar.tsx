@@ -1,3 +1,4 @@
+import { t } from '@roomate/content';
 import { useState } from 'react';
 import type { ReactNode } from 'react';
 import { MoreHorizontal } from 'lucide-react';
@@ -78,7 +79,7 @@ export function TabBar({ items, activeId, onSelect, testId }: TabBarProps): Reac
             <span className={styles.icon} aria-hidden="true">
               <MoreHorizontal size={22} strokeWidth={2.4} />
             </span>
-            <span className={styles.label}>More</span>
+            <span className={styles.label}>{t('tab.more')}</span>
           </button>
         ) : null}
       </nav>
@@ -95,7 +96,7 @@ export function TabBar({ items, activeId, onSelect, testId }: TabBarProps): Reac
             <MenuRow
               key={item.id}
               title={item.label}
-              subtitle={item.id === activeId ? 'You are here' : 'Open'}
+              subtitle={item.id === activeId ? t('action.here') : t('action.open')}
               icon={item.icon}
               tone="violet"
               onClick={() => {

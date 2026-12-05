@@ -1,0 +1,181 @@
+/**
+ * Every player-facing line the shell shows, with a stable id.
+ *
+ * ROOMATE launches globally, so no screen hard-codes a sentence. The id is
+ * the key a localisation layer will use later; the English is the value and
+ * the only translation we ship today. No machinery, no dependency: one
+ * record and one lookup.
+ *
+ * Rules for anything added here: twelve words or fewer on a line in game,
+ * no currency symbols (use `formatMoney`), no "coming soon", no emoji.
+ */
+
+export const SHELL_COPY = {
+  // Boot and title
+  'boot.label.fonts': 'Warming up the flat',
+  'boot.label.assets': 'Unpacking the raccoons',
+  'boot.label.nearly': 'Nearly there',
+  'boot.label.ready': 'Ready',
+  'title.tagline.survive': 'SURVIVE.',
+  'title.tagline.decide': 'DECIDE.',
+  'title.tagline.repeat': 'REPEAT.',
+  'title.action.play': 'Play',
+  'title.action.create': 'Create character',
+  'title.action.settings': 'Settings',
+  'title.action.leaderboard': 'Leaderboard',
+
+  // Home
+  'home.row.play.title': 'Play',
+  'home.row.play.subtitle': 'Jump into the chaos',
+  'home.row.create.title': 'Create character',
+  'home.row.create.subtitle': 'Be who you want',
+  'home.row.settings.title': 'Settings',
+  'home.row.settings.subtitle': 'Adjust your game',
+  'home.row.leaderboard.title': 'Leaderboard',
+  'home.row.leaderboard.subtitle': "See who's the best",
+  'home.banner.line': 'Flat 3B is still standing.',
+  'home.banner.sub': 'Four raccoons, one kitchen, rent on Friday.',
+  'home.player.unnamed': 'New roommate',
+
+  // Tabs
+  'tab.home': 'Home',
+  'tab.friends': 'Friends',
+  'tab.stats': 'Stats',
+  'tab.shop': 'Shop',
+  'tab.inventory': 'Inventory',
+  'tab.map': 'Map',
+  'tab.leaderboard': 'Leaderboard',
+  'tab.events': 'Events',
+  'tab.more': 'More',
+
+  // Character creation
+  'create.title': 'Create your raccoon',
+  'create.step.raccoon': 'Raccoon',
+  'create.step.personality': 'Personality',
+  'create.step.look': 'Look',
+  'create.step.name': 'Name',
+  'create.personality.heading': 'Pick a personality',
+  'create.look.heading': 'Choose a look',
+  'create.look.note': 'Three outfits are approved. The wardrobe opens in the flat.',
+  'create.name.heading': 'Name your raccoon',
+  'create.name.label': 'Name',
+  'create.name.placeholder': 'Raccoon OG',
+  'create.name.hint': 'Two to fourteen characters.',
+  'create.name.error.empty': 'Your raccoon needs a name.',
+  'create.name.error.short': 'A bit longer, at least two letters.',
+  'create.name.error.long': 'Fourteen characters is the limit.',
+  'create.name.error.characters': 'Letters, numbers and spaces only.',
+  'create.done.toast': 'Your raccoon is ready.',
+
+  // Settings
+  'settings.title': 'Settings',
+  'settings.sound.heading': 'Sound',
+  'settings.sound.effects': 'Sound',
+  'settings.sound.music': 'Music',
+  'settings.sound.mute': 'Mute everything',
+  'settings.sound.mute.hint': 'Silence the flat without losing your levels.',
+  'settings.picture.heading': 'Picture',
+  'settings.picture.note': 'Auto watches the frame rate and drops detail when your phone needs it.',
+  'settings.quality.auto': 'Auto',
+  'settings.quality.high': 'High',
+  'settings.quality.low': 'Low',
+  'settings.motion.label': 'Reduced motion',
+  'settings.motion.hint': 'Stops the bouncing and sliding across the whole game.',
+  'settings.reset.heading': 'Your raccoon',
+  'settings.reset.note':
+    'This clears your name, your look and your coins. The flat stays where it is.',
+  'settings.reset.action': 'Reset my raccoon',
+  'settings.reset.confirm.title': 'Start again?',
+  'settings.reset.confirm.body': 'Your name, your look and your coins go. There is no undo.',
+  'settings.reset.confirm.keep': 'Keep it',
+  'settings.reset.confirm.go': 'Reset',
+  'settings.reset.toast': 'Your raccoon has moved out.',
+
+  // Leaderboard, friends, shop, inventory, events
+  'leaderboard.title': 'Leaderboard',
+  'leaderboard.season': 'Season 1',
+  'leaderboard.empty.title': 'No scores yet',
+  'leaderboard.empty.line':
+    'Season 1 starts when the flat opens. Rent paid, chores done and snacks stolen all count.',
+  'friends.title': 'Friends',
+  'friends.heading': 'Your flat',
+  'friends.empty.title': 'Nobody here yet',
+  'friends.empty.line': 'Friends you meet in the flat show up here, with whatever they owe you.',
+  'friends.empty.action': 'Invite a roommate',
+  'friends.invite.toast': 'Invites open when the flat does.',
+  'shop.title': 'Shop',
+  'shop.heading': 'Stock',
+  'shop.empty.title': 'The shelves are bare',
+  'shop.empty.line':
+    'Furniture, outfits and snacks arrive with Season 1. Your coins keep until then.',
+  'inventory.title': 'Inventory',
+  'inventory.heading': 'Carried',
+  'inventory.empty.title': 'Your pockets are empty',
+  'inventory.empty.line':
+    'Pick things up in the flat and they land here. Snacks count, even stolen ones.',
+  'events.title': 'Events',
+  'events.heading': 'This week',
+  'events.empty.title': 'Nothing on the calendar',
+  'events.empty.line':
+    'Rent day, power cuts and surprise visitors land here once the flat is live.',
+
+  // Destinations
+  'destinations.title': 'Destinations',
+  'destinations.heading': 'Where to',
+  'destinations.beyond.heading': 'Beyond the block',
+  'destinations.beyond.note':
+    'More places open as the flat grows. Nothing here is a promise of a date.',
+  'destinations.locked.toast': 'That one opens later.',
+
+  // Stats and profile
+  'stats.title': 'Stats',
+  'stats.daysSurvived': 'Days survived',
+  'stats.choresDone': 'Chores done',
+  'stats.rentPaid': 'Rent paid',
+  'stats.snacksStolen': 'Snacks stolen',
+  'stats.note.heading': 'How this fills up',
+  'stats.note.body':
+    'Every day you finish in the flat, every chore you clear and every rent you cover lands here. So does every snack you take that was not yours.',
+  'profile.title': 'Profile',
+  'profile.achievements.heading': 'Achievements',
+  'profile.achievement.firstNight.name': 'First night',
+  'profile.achievement.firstNight.how': 'Survive one full day in Flat 3B.',
+  'profile.achievement.rentDay.name': 'Rent day',
+  'profile.achievement.rentDay.how': 'Pay the rent before the landlord knocks.',
+  'profile.achievement.cleanSweep.name': 'Clean sweep',
+  'profile.achievement.cleanSweep.how': 'Finish every chore in one day.',
+  'profile.achievement.snackThief.name': 'Snack thief',
+  'profile.achievement.snackThief.how': 'Take ten snacks that were not yours.',
+  'profile.change.heading': 'Change your raccoon',
+  'profile.change.note':
+    'Swap your look, your personality or your name. Your coins and levels stay.',
+  'profile.change.action': 'Open character creation',
+
+  // Failure
+  'error.roomNotFound.title': 'No flat at that code',
+  'error.roomNotFound.line':
+    'Check the four letters with whoever sent them, then try the door again.',
+  'error.roomFull.title': 'The flat is full',
+  'error.roomFull.line':
+    'Four raccoons is the legal limit. Wait for someone to leave, or start your own.',
+  'error.offline.title': "Can't reach the flat",
+  'error.offline.line': 'The connection dropped. Your raccoon is fine; the wire is not.',
+  'error.action.retry': 'Try again',
+  'error.action.reconnect': 'Reconnect',
+  'error.action.back': 'Back',
+
+  // Shared controls
+  'action.back': 'Back',
+  'action.next': 'Next',
+  'action.start': 'Start',
+  'action.close': 'Close',
+  'action.open': 'Open',
+  'action.here': 'You are here',
+} as const;
+
+export type CopyId = keyof typeof SHELL_COPY;
+
+/** Look up a line by its id. The only way a screen gets player-facing text. */
+export function t(id: CopyId): string {
+  return SHELL_COPY[id];
+}

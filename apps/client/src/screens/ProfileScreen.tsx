@@ -1,5 +1,5 @@
 import { Lock } from 'lucide-react';
-import { getCharacter, getPersonality } from '@roomate/content';
+import { getCharacter, getPersonality, t } from '@roomate/content';
 import { Avatar, Button, Meter, Panel, Screen, vars } from '../ui/index.ts';
 import { useProfile, XP_PER_LEVEL } from '../state/profile.ts';
 import { useRouter } from '../state/router.ts';
@@ -14,10 +14,26 @@ interface Achievement {
 
 /** The first run of achievements. Locked until the flat can report them. */
 const ACHIEVEMENTS: readonly Achievement[] = [
-  { id: 'first-night', name: 'First night', how: 'Survive one full day in Flat 3B.' },
-  { id: 'rent-day', name: 'Rent day', how: 'Pay the rent before the landlord knocks.' },
-  { id: 'clean-sweep', name: 'Clean sweep', how: 'Finish every chore in one day.' },
-  { id: 'snack-thief', name: 'Snack thief', how: 'Take ten snacks that were not yours.' },
+  {
+    id: 'first-night',
+    name: t('profile.achievement.firstNight.name'),
+    how: t('profile.achievement.firstNight.how'),
+  },
+  {
+    id: 'rent-day',
+    name: t('profile.achievement.rentDay.name'),
+    how: t('profile.achievement.rentDay.how'),
+  },
+  {
+    id: 'clean-sweep',
+    name: t('profile.achievement.cleanSweep.name'),
+    how: t('profile.achievement.cleanSweep.how'),
+  },
+  {
+    id: 'snack-thief',
+    name: t('profile.achievement.snackThief.name'),
+    how: t('profile.achievement.snackThief.how'),
+  },
 ];
 
 export function ProfileScreen(): React.JSX.Element {
@@ -26,14 +42,14 @@ export function ProfileScreen(): React.JSX.Element {
   const profile = useProfile();
   const character = getCharacter(profile.characterId);
   const personality = getPersonality(profile.personality);
-  const name = profile.name === '' ? 'New roommate' : profile.name;
+  const name = profile.name === '' ? t('home.player.unnamed') : profile.name;
 
   return (
     <Screen
       testId="profile-screen"
       header={
         <SubHeader
-          title="Profile"
+          title={t('profile.title')}
           onBack={() => {
             back('home');
           }}
@@ -62,7 +78,7 @@ export function ProfileScreen(): React.JSX.Element {
       </Panel>
 
       <div className={styles.columns}>
-        <Panel title="Achievements">
+        <Panel title={t('profile.achievements.heading')}>
           <ul className={styles.list}>
             {ACHIEVEMENTS.map((achievement, index) => (
               <li
@@ -80,10 +96,8 @@ export function ProfileScreen(): React.JSX.Element {
           </ul>
         </Panel>
 
-        <Panel title="Change your raccoon">
-          <p className={styles.achievementHow}>
-            Swap your look, your personality or your name. Your coins and levels stay.
-          </p>
+        <Panel title={t('profile.change.heading')}>
+          <p className={styles.achievementHow}>{t('profile.change.note')}</p>
           <div className={styles.xp}>
             <Button
               variant="secondary"
@@ -92,7 +106,7 @@ export function ProfileScreen(): React.JSX.Element {
                 go('create');
               }}
             >
-              Open character creation
+              {t('profile.change.action')}
             </Button>
           </div>
         </Panel>

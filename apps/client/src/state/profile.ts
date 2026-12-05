@@ -19,6 +19,7 @@ import {
   DEFAULT_CHARACTER_ID,
   DEFAULT_PERSONALITY_ID,
   PERSONALITIES,
+  t,
   type CharacterId,
   type PersonalityId,
 } from '@roomate/content';
@@ -179,9 +180,9 @@ function snapshot(store: ProfileStore): PersistedProfile {
 /** What the name field should say when a name is not acceptable, or null. */
 export function displayNameError(value: string): string | null {
   const trimmed = value.trim();
-  if (trimmed.length === 0) return 'Your raccoon needs a name.';
-  if (trimmed.length < DISPLAY_NAME_MIN) return 'A bit longer, at least two letters.';
-  if (trimmed.length > DISPLAY_NAME_MAX) return 'Fourteen characters is the limit.';
-  if (!DISPLAY_NAME_PATTERN.test(trimmed)) return 'Letters, numbers and spaces only.';
+  if (trimmed.length === 0) return t('create.name.error.empty');
+  if (trimmed.length < DISPLAY_NAME_MIN) return t('create.name.error.short');
+  if (trimmed.length > DISPLAY_NAME_MAX) return t('create.name.error.long');
+  if (!DISPLAY_NAME_PATTERN.test(trimmed)) return t('create.name.error.characters');
   return null;
 }

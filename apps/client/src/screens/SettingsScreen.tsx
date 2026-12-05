@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Music, Volume2 } from 'lucide-react';
 import { Button, Chip, Modal, Panel, Screen, Toggle, Slider } from '../ui/index.ts';
+import { t } from '@roomate/content';
 import { GRAPHICS_QUALITIES, useProfile, type GraphicsQuality } from '../state/profile.ts';
 import { useRouter } from '../state/router.ts';
 import { useToasts } from '../state/toasts.ts';
@@ -8,9 +9,9 @@ import { SubHeader } from './SubHeader.tsx';
 import styles from './SettingsScreen.module.css';
 
 const QUALITY_LABEL: Record<GraphicsQuality, string> = {
-  auto: 'Auto',
-  high: 'High',
-  low: 'Low',
+  auto: t('settings.quality.auto'),
+  high: t('settings.quality.high'),
+  low: t('settings.quality.low'),
 };
 
 /** Every setting here is written to localStorage the moment it changes. */
@@ -28,7 +29,7 @@ export function SettingsScreen(): React.JSX.Element {
       testId="settings-screen"
       header={
         <SubHeader
-          title="Settings"
+          title={t('settings.title')}
           onBack={() => {
             back('home');
           }}
@@ -36,10 +37,10 @@ export function SettingsScreen(): React.JSX.Element {
       }
     >
       <div className={styles.columns}>
-        <Panel title="Sound">
+        <Panel title={t('settings.sound.heading')}>
           <div className={styles.group}>
             <Slider
-              label="Sound"
+              label={t('settings.sound.effects')}
               icon={<Volume2 size={18} strokeWidth={2.4} />}
               value={settings.soundVolume}
               disabled={settings.muted}
@@ -49,7 +50,7 @@ export function SettingsScreen(): React.JSX.Element {
               testId="sound-volume"
             />
             <Slider
-              label="Music"
+              label={t('settings.sound.music')}
               icon={<Music size={18} strokeWidth={2.4} />}
               value={settings.musicVolume}
               disabled={settings.muted}
@@ -60,8 +61,8 @@ export function SettingsScreen(): React.JSX.Element {
             />
             <div className={styles.divider} />
             <Toggle
-              label="Mute everything"
-              hint="Silence the flat without losing your levels."
+              label={t('settings.sound.mute')}
+              hint={t('settings.sound.mute.hint')}
               checked={settings.muted}
               onChange={(value) => {
                 setSetting('muted', value);
@@ -71,11 +72,9 @@ export function SettingsScreen(): React.JSX.Element {
           </div>
         </Panel>
 
-        <Panel title="Picture">
+        <Panel title={t('settings.picture.heading')}>
           <div className={styles.group}>
-            <p className={styles.note}>
-              Auto watches the frame rate and drops detail when your phone needs it.
-            </p>
+            <p className={styles.note}>{t('settings.picture.note')}</p>
             <div className={styles.quality} role="group" aria-label="Graphics quality">
               {GRAPHICS_QUALITIES.map((quality) => (
                 <Chip
@@ -92,8 +91,8 @@ export function SettingsScreen(): React.JSX.Element {
             </div>
             <div className={styles.divider} />
             <Toggle
-              label="Reduced motion"
-              hint="Stops the bouncing and sliding across the whole game."
+              label={t('settings.motion.label')}
+              hint={t('settings.motion.hint')}
               checked={settings.reducedMotion}
               onChange={(value) => {
                 setSetting('reducedMotion', value);
@@ -104,10 +103,8 @@ export function SettingsScreen(): React.JSX.Element {
         </Panel>
       </div>
 
-      <Panel title="Your raccoon">
-        <p className={styles.note}>
-          This clears your name, your look and your coins. The flat stays where it is.
-        </p>
+      <Panel title={t('settings.reset.heading')}>
+        <p className={styles.note}>{t('settings.reset.note')}</p>
         <div className={styles.danger}>
           <Button
             variant="danger"
@@ -116,14 +113,14 @@ export function SettingsScreen(): React.JSX.Element {
             }}
             testId="reset-button"
           >
-            Reset my raccoon
+            {t('settings.reset.action')}
           </Button>
         </div>
       </Panel>
 
       <Modal
         open={confirming}
-        title="Start again?"
+        title={t('settings.reset.confirm.title')}
         onClose={() => {
           setConfirming(false);
         }}
@@ -135,25 +132,25 @@ export function SettingsScreen(): React.JSX.Element {
                 setConfirming(false);
               }}
             >
-              Keep it
+              {t('settings.reset.confirm.keep')}
             </Button>
             <Button
               variant="danger"
               onClick={() => {
                 reset();
                 setConfirming(false);
-                pushToast('Your raccoon has moved out.', 'warning');
+                pushToast(t('settings.reset.toast'), 'warning');
                 go('create');
               }}
               testId="confirm-reset"
             >
-              Reset
+              {t('settings.reset.confirm.go')}
             </Button>
           </>
         }
         testId="reset-modal"
       >
-        Your name, your look and your coins go. There is no undo.
+        {t('settings.reset.confirm.body')}
       </Modal>
     </Screen>
   );

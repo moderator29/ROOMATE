@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { DefaultLoadingManager } from 'three';
+import { t } from '@roomate/content';
 
 export interface BootProgress {
   /** 0 to 1. Only ever moves forward. */
@@ -99,12 +100,12 @@ export function useBootProgress({ minimumMs = 1500 }: BootProgressOptions = {}):
   const fraction = highWater.current;
 
   const label = !fontsDone
-    ? 'Warming up the flat'
+    ? t('boot.label.fonts')
     : assets.total > 0 && assets.loaded < assets.total
-      ? 'Unpacking the raccoons'
+      ? t('boot.label.assets')
       : fraction < 1
-        ? 'Nearly there'
-        : 'Ready';
+        ? t('boot.label.nearly')
+        : t('boot.label.ready');
 
   return { fraction, ready: fraction >= 1, label };
 }

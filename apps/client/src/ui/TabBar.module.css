@@ -35,20 +35,35 @@
     box-shadow var(--dur-fast) var(--ease);
 }
 
-.tab:hover:not(.active) {
-  color: var(--c-cream);
-  background: var(--c-night-lift);
+@media (hover: hover) {
+  .tab:hover:not(.active) {
+    color: var(--c-cream);
+    background: var(--c-night-lift);
+  }
 }
 
 .tab:active {
   transform: translateY(2px);
 }
 
+.tab:focus-visible {
+  box-shadow: var(--focus-ring);
+}
+
 .active {
   background: var(--c-gold);
   border-color: var(--c-ink);
   color: var(--c-ink);
-  box-shadow: 0 var(--bevel-h) 0 var(--c-gold-deep);
+  box-shadow: 0 var(--bevel-h) 0 var(--c-gold-deep), var(--shadow-ambient);
+}
+
+/* The ring must not swallow the bevel the active tab stands on. */
+.active:focus-visible {
+  box-shadow: 0 var(--bevel-h) 0 var(--c-gold-deep), var(--focus-ring);
+}
+
+.active:active {
+  box-shadow: 0 0 0 var(--c-gold-deep), var(--shadow-press);
 }
 
 .active .icon {

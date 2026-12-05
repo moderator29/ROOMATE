@@ -84,6 +84,23 @@
   background: rgb(23 18 51 / 92%);
   box-shadow: var(--shadow-card);
   min-height: var(--touch-min);
+  transition:
+    border-color var(--dur-fast) var(--ease),
+    transform var(--dur-fast) var(--ease);
+}
+
+@media (hover: hover) {
+  .stack:hover {
+    border-color: var(--c-gold);
+  }
+}
+
+.stack:active {
+  transform: translateY(2px);
+}
+
+.stack:focus-visible {
+  box-shadow: var(--shadow-card), var(--focus-ring);
 }
 
 .faces {

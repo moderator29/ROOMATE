@@ -29,10 +29,20 @@
 }
 
 .fill {
+  position: relative;
   height: 100%;
   border-radius: var(--radius-pill);
   background: var(--need-colour);
   transition: width var(--dur-slow) var(--ease);
+}
+
+.fill::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 50%;
+  border-radius: var(--radius-pill);
+  background: var(--sheen);
 }
 
 .critical .fill {

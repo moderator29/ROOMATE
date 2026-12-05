@@ -1,0 +1,89 @@
+/*
+ * A sunken well with raised keys in it. The well is the dark inset; the
+ * chosen key sits proud of it on a gold face with a bevel, the way the app
+ * board raises the one row it wants read first.
+ */
+
+.well {
+  display: inline-flex;
+  align-items: stretch;
+  gap: var(--s-1);
+  padding: var(--s-1);
+  border: var(--outline-w) solid var(--c-night-edge);
+  border-radius: var(--radius-pill);
+  background: var(--c-night-deep);
+  box-shadow: var(--shadow-press);
+  max-width: 100%;
+}
+
+.block {
+  display: flex;
+  width: 100%;
+}
+
+.segment {
+  flex: 1 1 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-2);
+  min-width: 0;
+  min-height: var(--touch-min);
+  padding: 0 var(--s-3);
+  border: var(--outline-w) solid transparent;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--c-cream-soft);
+  font-family: var(--font-display);
+  font-size: var(--t-small);
+  font-weight: 700;
+  transition:
+    background var(--dur-fast) var(--ease),
+    color var(--dur-fast) var(--ease),
+    transform var(--dur-fast) var(--ease),
+    box-shadow var(--dur-fast) var(--ease);
+}
+
+@media (hover: hover) {
+  .segment:hover:not(:disabled):not(.selected) {
+    background: rgb(255 246 228 / 9%);
+    color: var(--c-cream);
+  }
+}
+
+.segment:active:not(:disabled):not(.selected) {
+  transform: translateY(1px);
+}
+
+.segment:focus-visible {
+  box-shadow: var(--focus-ring);
+}
+
+.segment:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.selected {
+  background: var(--c-gold);
+  border-color: var(--c-ink);
+  color: var(--c-ink);
+  box-shadow: 0 2px 0 var(--c-gold-deep);
+  cursor: default;
+}
+
+.selected:focus-visible {
+  box-shadow: 0 2px 0 var(--c-gold-deep), var(--focus-ring);
+}
+
+.icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+
+.text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

@@ -14,14 +14,44 @@
   overflow-y: auto;
   overflow-x: hidden;
   overscroll-behavior: contain;
-  padding: calc(var(--s-6) + var(--safe-top)) calc(var(--s-4) + var(--safe-right))
+  padding: calc(var(--s-5) + var(--safe-top)) calc(var(--s-4) + var(--safe-right))
     calc(var(--s-4) + var(--safe-bottom)) calc(var(--s-4) + var(--safe-left));
+}
+
+/*
+ * Three stops, not a flat wash: ink under the wordmark, a warm clearing
+ * where the raccoon stands, ink again under the buttons. It is the lighting
+ * of a title card rather than a dimmed photograph.
+ */
+.scrim {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 78% 34% at 50% 52%, rgb(245 180 39 / 16%), transparent 72%),
+    linear-gradient(
+      180deg,
+      rgb(18 14 38 / 88%) 0%,
+      rgb(18 14 38 / 46%) 26%,
+      rgb(23 18 51 / 30%) 50%,
+      rgb(18 14 38 / 78%) 78%,
+      rgb(18 14 38 / 96%) 100%
+    );
+}
+
+/* The corners fall away, so the eye lands in the middle of the screen. */
+.vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse 86% 64% at 50% 48%, transparent 44%, rgb(10 7 24 / 72%) 100%);
 }
 
 .mark {
   position: relative;
   z-index: 1;
   width: min(340px, 86vw);
+  filter: drop-shadow(0 10px 22px rgb(10 7 24 / 70%));
   animation: drop 700ms var(--ease) backwards;
 }
 
@@ -38,26 +68,33 @@
 
 .heroGlow {
   position: absolute;
-  width: 280px;
-  height: 280px;
+  width: min(340px, 88vw);
+  aspect-ratio: 1;
   border-radius: 50%;
-  background: radial-gradient(circle, rgb(245 180 39 / 26%), transparent 66%);
+  background: radial-gradient(circle, rgb(245 180 39 / 30%), rgb(124 77 219 / 12%) 52%, transparent 70%);
 }
 
+/*
+ * No frame. The raccoon stands in the flat rather than inside a widget: a
+ * pool of light behind him, a contact shadow at his feet, nothing drawn
+ * around him. The boxed version read as a web component on a photograph.
+ */
 .heroArt {
   position: relative;
-  width: min(320px, 84vw);
-  /*
-   * The stage draws its own lit backdrop, so the raccoon stands in a framed
-   * display case rather than on a bare rectangle: the same pedestal shape
-   * the Create step uses.
-   */
-  overflow: hidden;
-  border: var(--outline-w) solid var(--c-night-edge);
-  border-radius: var(--radius-l);
-  box-shadow:
-    var(--shadow-card),
-    var(--shadow-glow);
+  width: min(360px, 92vw);
+  filter: drop-shadow(0 18px 26px rgb(10 7 24 / 62%));
+}
+
+.heroFloor {
+  position: absolute;
+  left: 50%;
+  bottom: 4%;
+  width: 56%;
+  height: 26px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgb(10 7 24 / 62%), transparent 70%);
+  pointer-events: none;
 }
 
 .tagline {
@@ -77,7 +114,9 @@
   font-weight: 700;
   letter-spacing: 0.06em;
   color: var(--c-cream);
-  text-shadow: 0 2px 0 rgb(18 14 38 / 70%);
+  text-shadow:
+    0 2px 0 rgb(18 14 38 / 85%),
+    0 6px 18px rgb(10 7 24 / 80%);
   text-align: center;
 }
 
@@ -90,6 +129,7 @@
   width: 180px;
   height: 10px;
   color: var(--c-gold);
+  filter: drop-shadow(0 2px 6px rgb(10 7 24 / 70%));
 }
 
 .actions {
@@ -109,7 +149,7 @@
   align-items: center;
   justify-content: center;
   gap: var(--s-5);
-  margin-top: var(--s-5);
+  margin-top: var(--s-4);
   animation: drop 700ms var(--ease) 340ms backwards;
 }
 
@@ -123,6 +163,7 @@
   padding: var(--s-2);
   border-radius: var(--radius-m);
   color: var(--c-cream);
+  text-shadow: 0 2px 8px rgb(10 7 24 / 80%);
   transition:
     transform var(--dur-fast) var(--ease),
     color var(--dur-fast) var(--ease);
@@ -138,6 +179,7 @@
 
 .iconButton .glyph {
   color: var(--c-gold);
+  filter: drop-shadow(0 2px 6px rgb(10 7 24 / 70%));
 }
 
 .iconLabel {
@@ -166,6 +208,21 @@
 
   .actions {
     width: 420px;
+  }
+
+  .heroArt {
+    width: min(440px, 60vw);
+  }
+
+  .heroGlow {
+    width: min(420px, 58vw);
+  }
+}
+
+/* A short, wide window: the raccoon keeps his head room by going narrower. */
+@media (max-height: 560px) {
+  .heroArt {
+    width: min(260px, 40vw);
   }
 }
 

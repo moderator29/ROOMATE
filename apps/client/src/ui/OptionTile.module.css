@@ -1,0 +1,140 @@
+/*
+ * The picker tile from the concept board's Create Your Raccoon rows: a
+ * chunky rounded square with the thing in a well at the top and its name
+ * underneath. Depth comes from a soft lift and a lit top edge; the ink
+ * outline only appears on the chosen tile, where it carries the state.
+ */
+
+.tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: var(--s-1);
+  width: 100%;
+  min-width: 76px;
+  min-height: 96px;
+  padding: var(--s-2);
+  border: var(--outline-w) solid var(--c-night-edge);
+  border-radius: var(--radius-xl);
+  background: var(--c-night-lift);
+  color: var(--c-cream-soft);
+  box-shadow: var(--shadow-ambient);
+  transition:
+    transform var(--dur-fast) var(--ease),
+    border-color var(--dur-fast) var(--ease),
+    background var(--dur-fast) var(--ease),
+    color var(--dur-fast) var(--ease),
+    box-shadow var(--dur-fast) var(--ease);
+}
+
+.art {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 48px;
+  border-radius: var(--radius-m);
+  background: rgb(18 14 38 / 45%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 10%);
+  color: var(--c-cream);
+  overflow: hidden;
+}
+
+.label {
+  font-family: var(--font-display);
+  font-size: var(--t-small);
+  font-weight: 700;
+  line-height: 1.15;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.note {
+  font-size: var(--t-small);
+  color: var(--c-gold);
+  line-height: 1.1;
+}
+
+@media (hover: hover) {
+  .tile:hover:not(:disabled) {
+    border-color: var(--c-gold-deep);
+    color: var(--c-cream);
+    transform: translateY(-2px);
+  }
+}
+
+.tile:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: var(--shadow-press);
+}
+
+.tile:focus-visible {
+  box-shadow: var(--focus-ring);
+}
+
+.selected {
+  border-color: var(--c-ink);
+  background: var(--c-gold);
+  color: var(--c-ink);
+  box-shadow: 0 var(--bevel-h) 0 var(--c-gold-deep), var(--shadow-ambient);
+}
+
+.selected .art {
+  background: rgb(18 14 38 / 20%);
+  color: var(--c-ink);
+}
+
+.selected .note {
+  color: var(--c-gold-ink);
+}
+
+.selected:focus-visible {
+  box-shadow: 0 var(--bevel-h) 0 var(--c-gold-deep), var(--focus-ring);
+}
+
+.tile:disabled {
+  cursor: not-allowed;
+}
+
+.locked {
+  opacity: 0.62;
+  filter: grayscale(0.5);
+}
+
+/* The tick and the padlock: a state you can see without reading a colour. */
+.tick,
+.lock {
+  position: absolute;
+  top: -7px;
+  right: -7px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: var(--outline-w) solid var(--c-ink);
+}
+
+.tick {
+  background: var(--c-cream);
+  color: var(--c-gold-ink);
+  animation: tickIn var(--dur-base) var(--ease-back);
+}
+
+.lock {
+  background: var(--c-night-deep);
+  color: var(--c-cream-soft);
+}
+
+@keyframes tickIn {
+  from {
+    transform: scale(0);
+    opacity: 0;
+  }
+
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}

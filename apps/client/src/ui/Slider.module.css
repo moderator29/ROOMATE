@@ -57,7 +57,9 @@
   height: 12px;
   border: var(--outline-w) solid var(--c-ink);
   border-radius: var(--radius-pill);
-  background: linear-gradient(to right, var(--c-gold) var(--fill), rgb(18 14 38 / 70%) var(--fill));
+  background:
+    linear-gradient(rgb(255 255 255 / 22%), rgb(255 255 255 / 0%) 70%),
+    linear-gradient(to right, var(--c-gold) var(--fill), rgb(18 14 38 / 70%) var(--fill));
 }
 
 .input::-moz-range-track {
@@ -75,8 +77,10 @@
   border-radius: 50%;
   background: var(--c-cream);
   border: var(--outline-w) solid var(--c-ink);
-  box-shadow: 0 2px 0 var(--c-gold-deep);
-  transition: transform var(--dur-fast) var(--ease);
+  box-shadow: 0 2px 0 var(--c-gold-deep), var(--shadow-ambient);
+  transition:
+    transform var(--dur-fast) var(--ease),
+    box-shadow var(--dur-fast) var(--ease);
 }
 
 .input::-moz-range-thumb {
@@ -85,13 +89,32 @@
   border-radius: 50%;
   background: var(--c-cream);
   border: var(--outline-w) solid var(--c-ink);
+  box-shadow: 0 2px 0 var(--c-gold-deep), var(--shadow-ambient);
+  transition: transform var(--dur-fast) var(--ease);
 }
 
-.input:active::-webkit-slider-thumb {
+@media (hover: hover) {
+  .input:hover:not(:disabled)::-webkit-slider-thumb {
+    box-shadow: 0 2px 0 var(--c-gold-deep), var(--shadow-glow);
+  }
+}
+
+.input:active:not(:disabled)::-webkit-slider-thumb {
+  transform: scale(1.12);
+}
+
+.input:active:not(:disabled)::-moz-range-thumb {
   transform: scale(1.12);
 }
 
 .input:disabled {
   opacity: 0.5;
   cursor: not-allowed;
+}
+
+/* The ends of the track, dimmed with the rest when the slider is off. */
+.disabled .label,
+.disabled .value,
+.disabled .poles {
+  opacity: 0.5;
 }

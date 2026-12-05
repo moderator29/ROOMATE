@@ -3,8 +3,8 @@ import { Spinner } from './Spinner.tsx';
 import { cx } from './cx.ts';
 import styles from './Button.module.css';
 
-export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger';
-export type ButtonSize = 's' | 'm' | 'l';
+export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'calm';
+export type ButtonSize = 's' | 'm' | 'l' | 'xl';
 
 export interface ButtonProps {
   readonly children: ReactNode;
@@ -60,7 +60,7 @@ export function Button({
       </span>
       {loading ? (
         <span className={styles.spinnerSlot}>
-          <Spinner size={20} />
+          <Spinner size={20} tone="current" />
         </span>
       ) : null}
     </button>

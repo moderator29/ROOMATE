@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import { House } from 'lucide-react';
 import { cx } from './cx.ts';
@@ -41,6 +41,18 @@ export function RadialMenu({
 }: RadialMenuProps): React.JSX.Element {
   const [open, setOpen] = useState(false);
   const last = Math.max(1, actions.length - 1);
+
+  // Escape closes the wheel, the same key that closes the sheet and the modal.
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (event: KeyboardEvent): void => {
+      if (event.key === 'Escape') setOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [open]);
 
   return (
     <div className={cx(styles.wheel, open && styles.open)} data-testid={testId}>

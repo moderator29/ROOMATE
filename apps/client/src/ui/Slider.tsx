@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { cx } from './cx.ts';
 import { vars } from './style.ts';
 import styles from './Slider.module.css';
 
@@ -39,7 +40,7 @@ export function Slider({
   const poles = minLabel !== undefined && maxLabel !== undefined;
 
   return (
-    <div className={styles.slider}>
+    <div className={cx(styles.slider, disabled && styles.disabled)}>
       <div className={styles.top}>
         <span className={styles.label}>
           {icon}

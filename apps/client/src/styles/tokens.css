@@ -97,9 +97,20 @@
   --s-6: 2rem;
   --s-7: 3rem;
 
+  /*
+   * One radius scale, four steps and a pill, used deliberately:
+   *   s   a data row, a tag, a thing inside something else
+   *   m   an inner surface: an icon well, an input, a tile face
+   *   l   a card or a panel
+   *   xl  a chunky game control the thumb aims at: an option tile, a
+   *       choice button, the pause card. The step the app board draws
+   *       on its big menu rows
+   *   pill a control whose shape is its affordance: a button, a chip
+   */
   --radius-s: 8px;
   --radius-m: 12px;
   --radius-l: 16px;
+  --radius-xl: 22px;
   --radius-pill: 999px;
 
   /* A hit area is always 44px, however small the thing drawn inside it. */
@@ -117,11 +128,40 @@
   --shell-max: 420px;
   --shell-max-wide: 920px;
 
-  --shadow-card: 0 var(--bevel-h) 0 rgb(18 14 38 / 55%);
+  /*
+   * Depth comes from light, not from ink.
+   *
+   * Every raised surface gets two shadows: the short hard bevel that makes
+   * the card feel moulded, and a wide soft one underneath that puts it in a
+   * room. A bevel on its own reads as a sticker with a black bar under it,
+   * which is the look the founder rejected. The blur does the lifting and
+   * the bevel only gives it an edge to land on.
+   */
+  --shadow-ambient: 0 10px 22px -12px rgb(10 7 24 / 70%);
+  --shadow-card: 0 var(--bevel-h) 0 rgb(18 14 38 / 55%), var(--shadow-ambient);
   --shadow-lift: 0 14px 34px rgb(10 7 24 / 55%);
   --shadow-glow: 0 0 28px rgb(245 180 39 / 28%);
+  /* A pressed control sinks: the light that was under it is now inside it. */
+  --shadow-press: inset 0 2px 5px rgb(10 7 24 / 45%);
+
+  /*
+   * The curved top light that makes a flat fill read as a moulded plastic
+   * key. Drawn as an overlay on the upper half of a control, never as a
+   * background gradient, so the fill colour stays the colour we measured.
+   */
+  --sheen: linear-gradient(rgb(255 255 255 / 20%), rgb(255 255 255 / 0%) 62%);
+
+  /*
+   * The keyboard ring, for controls that draw their own box-shadow and would
+   * otherwise lose the global one. global.css explains the two-ring maths:
+   * an ink outline for gold and cream faces, this gold halo for night ones.
+   * Shape, not colour alone, so it survives a colour-blind reading.
+   */
+  --focus-ring: 0 0 0 5px var(--c-gold);
 
   --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+  /* Overshoot, for something arriving rather than something changing. */
+  --ease-back: cubic-bezier(0.34, 1.4, 0.5, 1);
   --dur-fast: 120ms;
   --dur-base: 220ms;
   --dur-slow: 380ms;

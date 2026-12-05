@@ -13,6 +13,7 @@ export interface FieldProps {
   readonly hint?: string;
   readonly maxLength?: number;
   readonly showCount?: boolean;
+  readonly disabled?: boolean;
   readonly testId?: string;
 }
 
@@ -26,6 +27,7 @@ export function Field({
   hint,
   maxLength,
   showCount = false,
+  disabled = false,
   testId,
 }: FieldProps): React.JSX.Element {
   const id = useId();
@@ -43,6 +45,7 @@ export function Field({
         value={value}
         placeholder={placeholder}
         maxLength={maxLength}
+        disabled={disabled}
         autoComplete="off"
         autoCapitalize="words"
         spellCheck={false}

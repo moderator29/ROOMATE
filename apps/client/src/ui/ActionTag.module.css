@@ -33,12 +33,29 @@
   border-bottom-right-radius: 3px;
 }
 
-.pressable:hover {
-  transform: translateY(-2px);
+@media (hover: hover) {
+  .pressable:hover:not(:disabled) {
+    transform: translateY(-2px);
+    border-color: var(--c-gold-deep);
+  }
 }
 
-.pressable:active {
+.pressable:active:not(:disabled) {
   transform: translateY(2px);
+  box-shadow: var(--shadow-press);
+}
+
+.pressable:focus-visible {
+  box-shadow: var(--focus-ring);
+}
+
+.pressable:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.pressable:disabled .icon {
+  color: var(--c-cream-soft);
 }
 
 .icon {

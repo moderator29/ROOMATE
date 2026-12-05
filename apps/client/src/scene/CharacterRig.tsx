@@ -9,9 +9,9 @@
  */
 
 import { Suspense, useEffect, useMemo, useRef } from 'react';
-import { useFrame } from '@react-three/fiber';
+import { useFrame, useThree } from '@react-three/fiber';
 import { useAnimations, useGLTF } from '@react-three/drei';
-import { MathUtils, type AnimationAction, type Group } from 'three';
+import { MathUtils, Mesh, type AnimationAction, type Group } from 'three';
 import { clone as cloneSkeleton } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import {
   DEFAULT_BUILD,
@@ -27,6 +27,8 @@ import {
   applyNormalisation,
   measureNormalisation,
 } from './normaliseCharacter.ts';
+import { ROOM_ENV_INTENSITY, createRoomEnvironment } from './lighting/roomEnvironment.ts';
+import { tuneCharacterMaterials } from './studio/characterMaterial.ts';
 
 export type Gait = 'idle' | 'walk' | 'run';
 
@@ -51,11 +53,45 @@ export interface Motion {
 
 export type MotionRef = { readonly current: Motion };
 
-/** Which clip a given speed should be playing. */
-export function gaitForSpeed(speed: number): Gait {
-  if (speed < 0.1) return 'idle';
-  return speed > (MOVEMENT.walkSpeed + MOVEMENT.runSpeed) / 2 ? 'run' : 'walk';
+/**
+ * Which clip a given speed should be playing.
+ *
+ * The thresholds have a dead band round them, because a stick held near the
+ * run tilt sits exactly on the boundary and the raccoon flickered between
+ * walk and run several times a second. `from` is the gait already playing:
+ * it takes a little more speed to break into a run than it does to keep one.
+ */
+export function gaitForSpeed(speed: number, from: Gait = 'idle'): Gait {
+  const stopping = from !== 'idle';
+  if (speed < (stopping ? GAIT.stop : GAIT.start)) return 'idle';
+  const run = (MOVEMENT.walkSpeed + MOVEMENT.runSpeed) / 2;
+  const threshold = from === 'run' ? run - GAIT.runHysteresis : run + GAIT.runHysteresis;
+  return speed > threshold ? 'run' : 'walk';
 }
+
+/**
+ * Game feel on the raccoon: the lean and the dead bands that keep a gait
+ * from flickering. Tuning, and so really `packages/content` material; that
+ * package belongs to another agent this pass, so these are named here and
+ * flagged in the report. Seconds, metres a second and radians.
+ */
+const GAIT = {
+  /** Speed at which a standing raccoon starts to walk, and stops again. */
+  start: 0.12,
+  stop: 0.06,
+  /** Dead band either side of the walk-to-run threshold. */
+  runHysteresis: 0.35,
+} as const;
+
+const LEAN = {
+  /** Radians of forward lean at full sprint, and into a hard turn. */
+  pitchAtRun: 0.1,
+  rollAtTurn: 0.085,
+  /** Turn rate, in radians a second, that counts as a hard turn. */
+  turnForFullRoll: 5,
+  /** How fast the lean itself follows, in reciprocal seconds. */
+  damping: 7,
+} as const;
 
 function CapsuleRig({ characterId }: { readonly characterId: CharacterId }): React.JSX.Element {
   const character = getCharacter(characterId);
@@ -78,16 +114,21 @@ function CapsuleRig({ characterId }: { readonly characterId: CharacterId }): Rea
 function GlbRig({
   url,
   motion,
+  characterId,
 }: {
   readonly url: string;
   readonly motion: MotionRef;
+  readonly characterId: CharacterId;
 }): React.JSX.Element {
   const wrapper = useRef<Group>(null);
+  const lean = useRef<Group>(null);
   const seated = useRef(false);
   const framesSeen = useRef(0);
+  const renderer = useThree((state) => state.gl);
   const gltf = useGLTF(url);
   const { actions } = useAnimations(gltf.animations, wrapper);
   const current = useRef<Gait>('idle');
+  const lastFacing = useRef(motion.current.facing);
 
   // Each raccoon needs its own copy of the scene graph, or two players
   // sharing a character would share one skeleton and animate as one.
@@ -101,7 +142,26 @@ function GlbRig({
     if (idle) idle.reset().play();
   }, [actions]);
 
-  useFrame(() => {
+  /*
+   * The same per-pixel sort the character test uses, so the chain reads as
+   * metal and the lenses as glass in the flat too, lit by the room he is
+   * standing in rather than by the studio booth. And a raccoon drops a
+   * shadow: without one he hovers a few centimetres over the floor however
+   * carefully he is seated on it.
+   */
+  useEffect(() => {
+    tuneCharacterMaterials(scene, renderer, characterId, {
+      environment: createRoomEnvironment(renderer),
+      intensity: ROOM_ENV_INTENSITY,
+    });
+    scene.traverse((child) => {
+      if (!(child instanceof Mesh)) return;
+      child.castShadow = true;
+      child.receiveShadow = true;
+    });
+  }, [scene, renderer, characterId]);
+
+  useFrame((_, delta) => {
     const group = wrapper.current;
     if (!group) return;
 
@@ -130,7 +190,7 @@ function GlbRig({
     }
 
     const speed = motion.current.speed;
-    const want = gaitForSpeed(speed);
+    const want = gaitForSpeed(speed, current.current);
     if (want !== current.current) {
       const from: AnimationAction | null = actions[current.current] ?? null;
       const to: AnimationAction | null = actions[want] ?? null;
@@ -153,9 +213,40 @@ function GlbRig({
       const [min, max] = MOVEMENT.clipRateRange;
       action.timeScale = authored > 0 ? MathUtils.clamp(speed / authored, min, max) : 1;
     }
+
+    // Weight. He leans into the run and banks into a turn, and both settle
+    // back as he stops: the clips alone read as a model being slid about.
+    const body = lean.current;
+    if (body) {
+      const turn = delta > 0 ? shortestTurn(lastFacing.current, motion.current.facing) / delta : 0;
+      lastFacing.current = motion.current.facing;
+      const drive = MathUtils.clamp(speed / MOVEMENT.runSpeed, 0, 1);
+      const bank = MathUtils.clamp(turn / LEAN.turnForFullRoll, -1, 1) * drive;
+      body.rotation.x = MathUtils.damp(
+        body.rotation.x,
+        drive * LEAN.pitchAtRun,
+        LEAN.damping,
+        delta,
+      );
+      body.rotation.z = MathUtils.damp(
+        body.rotation.z,
+        bank * LEAN.rollAtTurn,
+        LEAN.damping,
+        delta,
+      );
+    }
   });
 
-  return <primitive ref={wrapper} object={scene} />;
+  return (
+    <group ref={lean}>
+      <primitive ref={wrapper} object={scene} />
+    </group>
+  );
+}
+
+/** The signed angle from `a` to `b`, never the long way round. */
+function shortestTurn(a: number, b: number): number {
+  return Math.atan2(Math.sin(b - a), Math.cos(b - a));
 }
 
 /**
@@ -210,7 +301,7 @@ export function CharacterRig({ characterId, motion, build }: CharacterRigProps):
       <group scale={scale}>
         <Suspense fallback={<CapsuleRig characterId={characterId} />}>
           {model ? (
-            <GlbRig url={model} motion={motion} />
+            <GlbRig url={model} motion={motion} characterId={characterId} />
           ) : (
             <CapsuleRig characterId={characterId} />
           )}

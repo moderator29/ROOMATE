@@ -8,21 +8,30 @@
   border: var(--outline-w) solid var(--c-night-edge);
   background: var(--c-night-lift);
   color: var(--c-cream);
+  box-shadow: var(--shadow-ambient);
   transition:
     transform var(--dur-fast) var(--ease),
     border-color var(--dur-fast) var(--ease),
     background var(--dur-fast) var(--ease),
+    box-shadow var(--dur-fast) var(--ease),
     opacity var(--dur-fast) var(--ease);
 }
 
-.button:hover:not(:disabled) {
-  border-color: var(--c-gold);
-  background: var(--c-night);
+@media (hover: hover) {
+  .button:hover:not(:disabled) {
+    border-color: var(--c-gold);
+    background: var(--c-night);
+  }
 }
 
 .button:active:not(:disabled) {
   transform: scale(0.92);
   background: var(--c-night-deep);
+  box-shadow: var(--shadow-press);
+}
+
+.button:focus-visible {
+  box-shadow: var(--focus-ring);
 }
 
 .button:disabled {
@@ -30,6 +39,7 @@
   cursor: not-allowed;
   border-color: var(--c-night-line);
   color: var(--c-cream-soft);
+  box-shadow: none;
 }
 
 .gold {
@@ -37,6 +47,21 @@
   color: var(--c-gold);
 }
 
-.gold:hover:not(:disabled) {
-  border-color: var(--c-gold);
+@media (hover: hover) {
+  .gold:hover:not(:disabled) {
+    border-color: var(--c-gold);
+  }
+}
+
+/* A control that throws something away: leaving a flat, deleting a save. */
+.danger {
+  border-color: var(--c-coral-fill);
+  color: var(--c-coral-text);
+}
+
+@media (hover: hover) {
+  .danger:hover:not(:disabled) {
+    border-color: var(--c-coral);
+    background: var(--c-night);
+  }
 }

@@ -7,6 +7,8 @@ export interface ActionTagProps {
   readonly label: string;
   readonly icon: ReactNode;
   readonly onClick?: (() => void) | undefined;
+  /** Shown but refused: the raccoon is too tired, the sink is already clean. */
+  readonly disabled?: boolean;
   readonly testId?: string;
 }
 
@@ -15,7 +17,13 @@ export interface ActionTagProps {
  * caller's job: drop it inside an absolutely placed wrapper, or inside a
  * drei Html anchor over the object it belongs to.
  */
-export function ActionTag({ label, icon, onClick, testId }: ActionTagProps): React.JSX.Element {
+export function ActionTag({
+  label,
+  icon,
+  onClick,
+  disabled = false,
+  testId,
+}: ActionTagProps): React.JSX.Element {
   const content = (
     <>
       <span className={styles.icon} aria-hidden="true">
@@ -38,6 +46,7 @@ export function ActionTag({ label, icon, onClick, testId }: ActionTagProps): Rea
       type="button"
       className={cx(styles.tag, styles.pressable)}
       onClick={onClick}
+      disabled={disabled}
       data-testid={testId}
     >
       {content}

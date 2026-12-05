@@ -1,9 +1,40 @@
+/*
+ * The standard raised surface. The edge colour is load-bearing for contrast
+ * (see tokens.css), so it stays; the weight comes off the card instead
+ * through a soft ambient shadow and a one-pixel top light, which is how a
+ * moulded panel catches a room light rather than how ink draws a box.
+ */
 .panel {
+  position: relative;
   background: var(--c-night-lift);
   border: var(--outline-w) solid var(--c-night-edge);
   border-radius: var(--radius-l);
   color: var(--c-cream);
   overflow: hidden;
+}
+
+.panel::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1px;
+  background: rgb(255 255 255 / 14%);
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* A panel that matters more than the ones around it: the gold edge the app
+   board gives the card it wants you to read first. */
+.gold {
+  border-color: var(--c-gold-deep);
+}
+
+.gold .header {
+  border-bottom-color: var(--c-gold-deep);
+}
+
+.gold .title {
+  color: var(--c-gold);
 }
 
 .raised {

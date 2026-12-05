@@ -25,20 +25,27 @@
   border: 3px solid var(--c-ink);
   box-shadow:
     0 var(--bevel-h) 0 var(--c-gold-deep),
-    var(--shadow-glow);
+    var(--shadow-glow),
+    var(--shadow-ambient);
   transition:
     transform var(--dur-base) var(--ease),
     box-shadow var(--dur-fast) var(--ease);
   z-index: 2;
 }
 
-.centre:hover {
-  filter: brightness(1.06);
+@media (hover: hover) {
+  .centre:hover {
+    filter: brightness(1.06);
+  }
 }
 
 .centre:active {
   transform: translate(-50%, calc(-50% + var(--bevel-h)));
-  box-shadow: 0 0 0 var(--c-gold-deep);
+  box-shadow: 0 0 0 var(--c-gold-deep), var(--shadow-press);
+}
+
+.centre:focus-visible {
+  box-shadow: 0 var(--bevel-h) 0 var(--c-gold-deep), var(--focus-ring);
 }
 
 .open .centre {
@@ -75,12 +82,19 @@
     box-shadow var(--dur-fast) var(--ease);
 }
 
-.item:hover:not(:disabled) {
-  filter: brightness(1.25);
+@media (hover: hover) {
+  .item:hover:not(:disabled) {
+    filter: brightness(1.25);
+    border-color: var(--c-gold-deep);
+  }
 }
 
 .item:active:not(:disabled) {
-  box-shadow: none;
+  box-shadow: var(--shadow-press);
+}
+
+.item:focus-visible {
+  box-shadow: var(--focus-ring);
 }
 
 .item:disabled {

@@ -1,0 +1,62 @@
+/*
+ * A count or a one-word status. It is never the only carrier of meaning, so
+ * it is allowed to be small: 14px text in a 22px pill, with the number also
+ * available to a screen reader through the label.
+ */
+
+.badge {
+  display: inline-grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 7px;
+  border: var(--outline-w) solid var(--c-ink);
+  border-radius: var(--radius-pill);
+  font-family: var(--font-display);
+  font-size: var(--t-small);
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  box-shadow: var(--shadow-ambient);
+  animation: pop var(--dur-base) var(--ease-back);
+}
+
+.corner {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  z-index: 1;
+}
+
+.gold {
+  background: var(--c-gold);
+  color: var(--c-ink);
+}
+
+.jade {
+  background: var(--c-jade-fill);
+  color: var(--c-cream);
+}
+
+.coral {
+  background: var(--c-coral-fill);
+  color: var(--c-cream);
+}
+
+.quiet {
+  background: var(--c-night-lift);
+  color: var(--c-cream);
+  border-color: var(--c-night-edge);
+}
+
+@keyframes pop {
+  from {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}

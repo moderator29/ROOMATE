@@ -9,10 +9,22 @@
   );
   background-size: 260% 100%;
   animation: shimmer 1500ms linear infinite;
+  animation-delay: var(--delay, 0ms);
 }
 
 .circle {
   border-radius: 50%;
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+}
+
+/* The last line of a paragraph is never full width. */
+.stack > .skeleton:last-child {
+  width: 62%;
 }
 
 @keyframes shimmer {

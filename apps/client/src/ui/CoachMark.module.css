@@ -89,12 +89,18 @@
   cursor: pointer;
 }
 
-.skip:hover {
-  color: var(--c-cream);
+@media (hover: hover) {
+  .skip:hover {
+    color: var(--c-cream);
+  }
 }
 
 .skip:active {
   transform: translateY(1px);
+}
+
+.skip:focus-visible {
+  border-radius: var(--radius-m);
 }
 
 /* Over the joystick, bottom left, clear of the thumb. */

@@ -1,7 +1,16 @@
 /**
- * The whole light rig: one hemisphere for the soft daylight fill and one sun
- * for the gentle shadows, exactly the budget the references need. No image
- * based lighting, so there is nothing to download and nothing to decode.
+ * The whole light rig: one hemisphere for the soft daylight fill, one bounce
+ * term for the light the green walls throw back into the room, and one sun
+ * for the gentle shadows. No image based lighting, so there is nothing to
+ * download and nothing to decode.
+ *
+ * Matching reference 04: the daylight there is soft and even, the shade under
+ * a chair is a warm grey-green rather than a hole, and the walls colour
+ * everything standing near them. A hemisphere alone gives the first of those
+ * and none of the other two, which is why the room read flat and the raccoon
+ * read as a silhouette. The bounce is an ambient term tinted with the wall
+ * green, and the sun's shadows are widened and lifted so they settle a prop
+ * on the floor instead of stamping it.
  *
  * The hour it is given moves the sun and tints everything. Interior warmth is
  * painted into the room as emissive geometry, not lit, so the inside stays
@@ -10,11 +19,49 @@
 
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
-import type { DirectionalLight, HemisphereLight, Object3D } from 'three';
-import { IDLE, LIGHT_POOL } from '@roomate/content';
+import { Color, type AmbientLight, type DirectionalLight, type HemisphereLight, type Object3D } from 'three';
+import { IDLE, LIGHT_POOL, PALETTE } from '@roomate/content';
 import { setPoolStrength } from '../props/materials.ts';
 import { Backdrop } from './Backdrop.tsx';
 import { skyAt } from './timeOfDay.ts';
+
+/**
+ * The light the room throws back at itself.
+ *
+ * These are scene tuning and would be better off in `packages/content` beside
+ * `TIME_OF_DAY`; that package belongs to another agent this pass, so they are
+ * named constants here and flagged in the report.
+ */
+const BOUNCE = {
+  /**
+   * The wall green and the plank floor, mixed: what a surface in shade in
+   * reference 04 is actually lit by. Warmer and far lighter than the
+   * hemisphere's outdoor ground colour.
+   */
+  colour: new Color(PALETTE.wallGreen).lerp(new Color(PALETTE.floorPale), 0.55),
+  /** As a fraction of the hemisphere fill, so it follows the hour by itself. */
+  ofFill: 0.42,
+  /** The hemisphere's own underside is pulled towards the floor it is over. */
+  groundMix: 0.5,
+} as const;
+
+const FLOOR_BOUNCE = new Color(PALETTE.floorPale);
+
+/**
+ * Shadows, matched to the references: wide and soft, and never black.
+ *
+ * `radius` is in shadow-map texels, so it only means the same thing at a
+ * fixed map size — the two belong together. `intensity` leaves a fifth of the
+ * fill in the darkest part of a shadow, which is what stops a chair leg
+ * reading as a hole cut in the floor.
+ */
+const SHADOW = {
+  mapSize: 2048,
+  radius: 4.5,
+  intensity: 0.78,
+  bias: -0.0008,
+  normalBias: 0.02,
+} as const;
 
 export interface SunRigProps {
   /** The hour of the day, 0 to 24. Agent A3's clock drives this. */
@@ -28,8 +75,16 @@ export interface SunRigProps {
 export function SunRig({ hours, centre, reach = 12 }: SunRigProps): React.JSX.Element {
   const sky = useMemo(() => skyAt(hours, centre), [hours, centre]);
   const fill = useRef<HemisphereLight>(null);
+  const bounce = useRef<AmbientLight>(null);
   const sun = useRef<DirectionalLight>(null);
   const aim = useRef<Object3D>(null);
+
+  // The hemisphere's underside is the ground outside; indoors it is the pale
+  // plank floor, so it is pulled most of the way there.
+  const ground = useMemo(
+    () => sky.ground.clone().lerp(FLOOR_BOUNCE, BOUNCE.groundMix),
+    [sky.ground],
+  );
 
   // How far into the night it is: nothing to do with the clock face, only
   // with how little sun there is. The city's windows burn by it.
@@ -46,11 +101,23 @@ export function SunRig({ hours, centre, reach = 12 }: SunRigProps): React.JSX.El
     if (sun.current && aim.current) sun.current.target = aim.current;
   }, []);
 
+  // Soft, lifted shadows. Set here rather than as JSX props because `radius`
+  // and `intensity` live on the shadow, not on the light.
+  useEffect(() => {
+    const light = sun.current;
+    if (!light) return;
+    light.shadow.radius = SHADOW.radius;
+    light.shadow.intensity = SHADOW.intensity;
+    light.shadow.normalBias = SHADOW.normalBias;
+  }, []);
+
   // The room breathes: a very slow swell on the fill, far too slow to notice
   // directly and just enough that a still frame never looks frozen.
   useFrame(({ clock }) => {
     const breath = Math.sin((clock.elapsedTime / IDLE.breathSeconds) * Math.PI * 2);
-    if (fill.current) fill.current.intensity = sky.hemisphere * (1 + breath * IDLE.breathDepth);
+    const swell = sky.hemisphere * (1 + breath * IDLE.breathDepth);
+    if (fill.current) fill.current.intensity = swell;
+    if (bounce.current) bounce.current.intensity = swell * BOUNCE.ofFill;
     if (sun.current) sun.current.intensity = sky.sunIntensity * (1 - breath * IDLE.breathDepth);
   });
 
@@ -60,21 +127,27 @@ export function SunRig({ hours, centre, reach = 12 }: SunRigProps): React.JSX.El
       <color attach="background" args={[sky.backdrop]} />
       <Backdrop sky={sky} night={night} />
       <object3D ref={aim} position={[centre[0], 0, centre[1]]} />
-      <hemisphereLight ref={fill} args={[sky.sky, sky.ground, sky.hemisphere]} />
+      <hemisphereLight ref={fill} args={[sky.sky, ground, sky.hemisphere]} />
+      {/* The green walls lighting each other, and everything between them. */}
+      <ambientLight
+        ref={bounce}
+        color={BOUNCE.colour}
+        intensity={sky.hemisphere * BOUNCE.ofFill}
+      />
       <directionalLight
         ref={sun}
         position={[sky.sunPosition[0], sky.sunPosition[1], sky.sunPosition[2]]}
         color={sky.sun}
         intensity={sky.sunIntensity}
         castShadow
-        shadow-mapSize={[1024, 1024]}
+        shadow-mapSize={[SHADOW.mapSize, SHADOW.mapSize]}
         shadow-camera-left={-reach}
         shadow-camera-right={reach}
         shadow-camera-top={reach}
         shadow-camera-bottom={-reach}
         shadow-camera-near={1}
         shadow-camera-far={48}
-        shadow-bias={-0.0015}
+        shadow-bias={SHADOW.bias}
       />
     </>
   );

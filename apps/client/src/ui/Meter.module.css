@@ -31,6 +31,7 @@
   border: var(--outline-w) solid var(--c-ink);
   border-radius: var(--radius-pill);
   background: rgb(18 14 38 / 65%);
+  box-shadow: var(--shadow-press);
   overflow: hidden;
 }
 
@@ -39,9 +40,22 @@
   border-width: 1px;
 }
 
+/* The fill is lit from above, so it reads as a filled tube and not a block
+   of flat colour inside a dark box. */
 .fill {
+  position: relative;
   height: 100%;
+  min-width: 0;
   border-radius: var(--radius-pill);
   background: var(--meter-colour);
   transition: width var(--dur-base) var(--ease);
+}
+
+.fill::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 52%;
+  border-radius: var(--radius-pill);
+  background: var(--sheen);
 }

@@ -15,16 +15,24 @@
     background var(--dur-fast) var(--ease),
     color var(--dur-fast) var(--ease),
     border-color var(--dur-fast) var(--ease),
+    box-shadow var(--dur-fast) var(--ease),
     transform var(--dur-fast) var(--ease);
 }
 
-.pressable:hover:not(:disabled) {
-  border-color: var(--c-gold);
-  color: var(--c-cream);
+@media (hover: hover) {
+  .pressable:hover:not(:disabled) {
+    border-color: var(--c-gold);
+    color: var(--c-cream);
+  }
 }
 
 .pressable:active:not(:disabled) {
   transform: translateY(2px);
+  box-shadow: var(--shadow-press);
+}
+
+.pressable:focus-visible {
+  box-shadow: var(--focus-ring);
 }
 
 .pressable:disabled {
@@ -32,16 +40,23 @@
   cursor: not-allowed;
 }
 
+/*
+ * A chosen pill sits up on a bevel: the state is carried by elevation and
+ * outline as well as by colour. Pressing it drops it back down.
+ */
 .selected {
   background: var(--c-gold);
   border-color: var(--c-ink);
   color: var(--c-ink);
-  /* A chosen pill sits up on a bevel; pressing it drops it back down. */
   transform: translateY(-1px);
-  box-shadow: 0 var(--bevel-h) 0 var(--c-gold-deep);
+  box-shadow: 0 var(--bevel-h) 0 var(--c-gold-deep), var(--shadow-ambient);
 }
 
 .selected.pressable:active:not(:disabled) {
   transform: translateY(1px);
-  box-shadow: 0 0 0 var(--c-gold-deep);
+  box-shadow: 0 0 0 var(--c-gold-deep), var(--shadow-press);
+}
+
+.selected.pressable:focus-visible {
+  box-shadow: 0 var(--bevel-h) 0 var(--c-gold-deep), var(--focus-ring);
 }

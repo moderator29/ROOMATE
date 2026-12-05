@@ -46,8 +46,14 @@ export function Wordmark({
         <circle cx="21" cy="2" r="4" fill="var(--c-gold)" stroke="var(--c-ink)" strokeWidth="3" />
       </g>
 
-      {/* Ink outline, then the bevel, then the gold face. */}
+      {/*
+        Ink outline, then the bevel, then the gold face: three stacked copies
+        of the same word. The svg already carries the name in aria-label, so
+        the whole stack is hidden from the accessibility tree — otherwise a
+        screen reader reads "ROOMATE" four times over.
+      */}
       <g
+        aria-hidden="true"
         fontFamily="var(--font-display)"
         fontSize="68"
         fontWeight="700"
@@ -73,7 +79,7 @@ export function Wordmark({
       </g>
 
       {compact ? null : (
-        <g transform="translate(0 92)">
+        <g transform="translate(0 92)" aria-hidden="true">
           <path
             d="M64 8h232l14 16-14 16H64L50 24z"
             fill="#7a4a28"

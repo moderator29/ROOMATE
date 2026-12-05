@@ -8,7 +8,7 @@
   border: var(--outline-w) solid var(--c-ink);
   border-radius: var(--radius-pill);
   background: var(--c-night-deep);
-  box-shadow: inset 0 0 0 1px rgb(245 180 39 / 35%);
+  box-shadow: inset 0 0 0 1px rgb(245 180 39 / 35%), var(--shadow-ambient);
 }
 
 .coin {
@@ -52,10 +52,25 @@
   transition: transform var(--dur-fast) var(--ease);
 }
 
-.add:hover .plus {
-  filter: brightness(1.08);
+@media (hover: hover) {
+  .add:hover .plus {
+    filter: brightness(1.08);
+    box-shadow: var(--shadow-glow);
+  }
 }
 
 .add:active .plus {
   transform: scale(0.88);
+}
+
+/* The ring goes round the gold disc, not round the invisible 44px square. */
+.add:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+.add:focus-visible .plus {
+  outline: 2px solid var(--c-ink);
+  outline-offset: 2px;
+  box-shadow: var(--focus-ring);
 }

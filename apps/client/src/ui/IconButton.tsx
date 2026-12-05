@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { cx } from './cx.ts';
 import styles from './IconButton.module.css';
 
-export type IconButtonTone = 'plain' | 'gold';
+export type IconButtonTone = 'plain' | 'gold' | 'danger';
 
 export interface IconButtonProps {
   /** The Lucide glyph. Never a letter, never an emoji. */
@@ -32,7 +32,7 @@ export function IconButton({
   return (
     <button
       type="button"
-      className={cx(styles.button, tone === 'gold' && styles.gold)}
+      className={cx(styles.button, tone !== 'plain' && styles[tone])}
       onClick={onClick}
       disabled={disabled}
       aria-label={label}

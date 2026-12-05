@@ -47,7 +47,7 @@
   height: 5px;
   margin: var(--s-2) auto 0;
   border-radius: var(--radius-pill);
-  background: var(--c-night-line);
+  background: var(--c-night-edge);
 }
 
 @media (min-width: 768px) {
@@ -79,11 +79,22 @@
   background: var(--c-night-lift);
   color: var(--c-cream);
   border: var(--outline-w) solid var(--c-night-edge);
-  transition: transform var(--dur-fast) var(--ease);
+  transition:
+    transform var(--dur-fast) var(--ease),
+    border-color var(--dur-fast) var(--ease),
+    background var(--dur-fast) var(--ease);
+}
+
+@media (hover: hover) {
+  .close:hover {
+    border-color: var(--c-gold);
+    background: var(--c-night);
+  }
 }
 
 .close:active {
   transform: scale(0.92);
+  background: var(--c-night-deep);
 }
 
 .body {

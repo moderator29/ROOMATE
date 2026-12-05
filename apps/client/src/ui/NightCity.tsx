@@ -19,9 +19,15 @@ import styles from './NightCity.module.css';
  * paints. The still is 24 KB and costs nothing to show. Rebake it with
  * `?room&hours=19&distance=17&focus=5.2,3.4` whenever the flat changes.
  *
- * The card-sized `strip` is still the drawn skyline: it is a band a few
- * dozen pixels tall behind a panel, where a photograph of a room would be
- * mud.
+ * The card-sized `strip` is still the drawn skyline: it is a band behind a
+ * panel or along the foot of a screen, where a photograph of a room would be
+ * mud. It is a band and not a fill, however tall its container: stretched to
+ * a whole phone screen the silhouette zooms until two windows fill the view
+ * and the skyline stops reading as buildings at all.
+ *
+ * Both variants finish with a scrim. Text sits on this thing on three
+ * screens, and a skyline with lit windows is exactly the kind of busy
+ * backdrop that eats a line of copy.
  */
 
 /** The baked view of the flat. Shot from the real scene; see above. */
@@ -91,12 +97,16 @@ function Row({
   blocks,
   baseline,
   fill,
+  rim,
   lights,
   litChance,
 }: {
   readonly blocks: readonly Block[];
   readonly baseline: number;
+  /** The silhouette. Always darker than the sky behind it, or it disappears. */
   readonly fill: string;
+  /** A one-pixel roofline catching the sky, which is what gives it an edge. */
+  readonly rim: string;
   readonly lights: readonly number[];
   readonly litChance: number;
 }): React.JSX.Element {
@@ -122,7 +132,7 @@ function Row({
                 height="9"
                 rx="1.5"
                 fill={roll > litChance * 0.55 ? '#f5b427' : '#ffd98a'}
-                opacity={0.55 + roll * 0.45}
+                opacity={0.45 + roll * 0.4}
               />,
             );
           }
@@ -130,6 +140,7 @@ function Row({
         return (
           <g key={`${block.x}-${block.h}`}>
             <rect x={block.x} y={top} width={block.w} height={block.h + 12} rx="3" fill={fill} />
+            <rect x={block.x} y={top} width={block.w} height="2" rx="1" fill={rim} />
             {cells}
           </g>
         );
@@ -164,12 +175,41 @@ export function NightCity({ variant = 'full' }: NightCityProps): React.JSX.Eleme
         preserveAspectRatio="xMidYMax slice"
         focusable="false"
       >
-        <Row blocks={FAR} baseline={206} fill="#2a2058" lights={FAR_LIGHTS} litChance={0.34} />
-        <Row blocks={NEAR} baseline={252} fill="#1b1540" lights={NEAR_LIGHTS} litChance={0.42} />
-        <rect x="0" y="250" width="1200" height="14" fill="#120e26" />
+        <defs>
+          {/*
+            A warm horizon behind the skyline. Without it the far row sits a
+            shade off the page's own night violet, the silhouettes vanish and
+            all that is left is a scatter of loose gold windows.
+          */}
+          <linearGradient id="roomate-horizon" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#2a2058" stopOpacity="0" />
+            <stop offset="62%" stopColor="#5b3f7e" stopOpacity="0.55" />
+            <stop offset="100%" stopColor="#c8830d" stopOpacity="0.42" />
+          </linearGradient>
+        </defs>
+
+        <rect x="0" y="0" width="1200" height="260" fill="url(#roomate-horizon)" />
+        <Row
+          blocks={FAR}
+          baseline={206}
+          fill="#201845"
+          rim="#4e3e86"
+          lights={FAR_LIGHTS}
+          litChance={0.34}
+        />
+        <Row
+          blocks={NEAR}
+          baseline={252}
+          fill="#120e26"
+          rim="#33265e"
+          lights={NEAR_LIGHTS}
+          litChance={0.42}
+        />
+        <rect x="0" y="250" width="1200" height="14" fill="#0d0a1c" />
       </svg>
 
       <div className={styles.glow} />
+      <div className={styles.scrim} />
     </div>
   );
 }

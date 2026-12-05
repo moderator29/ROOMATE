@@ -5,8 +5,20 @@
   gap: var(--s-4);
   width: 100%;
   min-height: var(--touch-min);
-  padding: var(--s-2) 0;
+  padding: var(--s-2);
+  border-radius: var(--radius-m);
   text-align: left;
+  transition: background var(--dur-fast) var(--ease);
+}
+
+@media (hover: hover) {
+  .row:hover:not(:disabled) {
+    background: rgb(255 246 228 / 7%);
+  }
+}
+
+.row:active:not(:disabled) {
+  background: rgb(255 246 228 / 4%);
 }
 
 .text {
@@ -26,6 +38,11 @@
   color: var(--c-cream-soft);
 }
 
+/*
+ * The switch reads off by position and by a sunken track, and on by position,
+ * a jade fill and a lit track. Position is the primary signal, so the state
+ * survives a colour-blind reading.
+ */
 .switch {
   position: relative;
   flex: none;
@@ -34,13 +51,16 @@
   border: var(--outline-w) solid var(--c-ink);
   border-radius: var(--radius-pill);
   background: var(--c-night-deep);
+  box-shadow: var(--shadow-press);
   transition:
     background var(--dur-base) var(--ease),
+    box-shadow var(--dur-base) var(--ease),
     border-color var(--dur-base) var(--ease);
 }
 
 .on {
-  background: var(--c-jade);
+  background: var(--c-jade-fill);
+  box-shadow: inset 0 2px 0 rgb(255 255 255 / 18%);
 }
 
 .knob {
@@ -49,18 +69,25 @@
   left: 2px;
   width: 28px;
   height: 28px;
-  border-radius: 50%;
+  border-radius: var(--radius-pill);
   background: var(--c-cream);
   box-shadow: 0 2px 0 rgb(18 14 38 / 45%);
-  transition: transform var(--dur-base) var(--ease);
+  transition:
+    transform var(--dur-base) var(--ease),
+    width var(--dur-fast) var(--ease);
 }
 
 .on .knob {
   transform: translateX(28px);
 }
 
-.row:active .knob {
+/* The knob stretches under the thumb, then settles. */
+.row:active:not(:disabled) .knob {
   width: 32px;
+}
+
+.row:active:not(:disabled) .on .knob {
+  transform: translateX(24px);
 }
 
 .row:disabled {

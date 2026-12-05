@@ -82,6 +82,16 @@ function studioEnvironment(renderer: WebGLRenderer): Texture {
   return environment;
 }
 
+/**
+ * What a raccoon is standing in. The studio is a dark violet booth; the flat
+ * is a green room in daylight, and a raccoon lit for the booth reads as a
+ * silhouette in it.
+ */
+export interface CharacterLighting {
+  readonly environment: Texture;
+  readonly intensity: number;
+}
+
 /** Materials already tuned. The GLB cache shares them between every mount. */
 const tuned = new WeakSet<MeshStandardMaterial>();
 
@@ -94,14 +104,16 @@ export function tuneCharacterMaterials(
   root: Object3D,
   renderer: WebGLRenderer,
   characterId: string,
+  lighting?: CharacterLighting,
 ): void {
-  const env = studioEnvironment(renderer);
+  const env = lighting?.environment ?? studioEnvironment(renderer);
+  const intensity = lighting?.intensity ?? STAGE_LIGHTS.env.intensity;
   root.traverse((child) => {
     if (!(child instanceof Mesh)) return;
     const material: unknown = child.material;
     if (!(material instanceof MeshStandardMaterial)) return;
     material.envMap = env;
-    material.envMapIntensity = STAGE_LIGHTS.env.intensity;
+    material.envMapIntensity = intensity;
     if (tuned.has(material)) return;
     tuned.add(material);
     const body = sort(

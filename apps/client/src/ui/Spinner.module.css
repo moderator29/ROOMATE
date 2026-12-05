@@ -1,10 +1,24 @@
+/*
+ * Two arcs rather than one, so the ring reads as a turning object and not as
+ * a dash sliding round a circle. Reduced motion stops the spin, which is why
+ * the faint track is drawn at all: a still spinner must still look like one.
+ */
+
 .spinner {
   display: block;
   border-radius: 50%;
   border-style: solid;
-  border-color: rgb(255 246 228 / 28%);
+  border-width: var(--ring-w);
+  border-color: rgb(255 246 228 / 22%);
   border-top-color: var(--c-gold);
+  border-right-color: rgb(245 180 39 / 45%);
   animation: spin 760ms linear infinite;
+}
+
+.current {
+  border-color: rgb(128 128 128 / 22%);
+  border-top-color: currentcolor;
+  border-right-color: rgb(128 128 128 / 45%);
 }
 
 @keyframes spin {

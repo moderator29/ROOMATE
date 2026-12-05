@@ -25,6 +25,14 @@ export function TitleScreen({
   return (
     <div className={styles.title} data-testid="title-screen">
       <NightCity />
+      {/*
+       * The backdrop is a photograph of the flat, so the type above it needs
+       * a stage light rather than a flat overlay: dark at the top for the
+       * wordmark, lifted and warm around the raccoon, dark again under the
+       * buttons. Drawn here and not in NightCity, which other screens share.
+       */}
+      <span className={styles.scrim} aria-hidden="true" />
+      <span className={styles.vignette} aria-hidden="true" />
 
       <div className={styles.mark}>
         <Wordmark width={340} />
@@ -33,7 +41,8 @@ export function TitleScreen({
       <div className={styles.hero}>
         <span className={styles.heroGlow} aria-hidden="true" />
         <span className={styles.heroArt}>
-          <RaccoonPreview characterId={characterId} height={300} testId="title-raccoon" />
+          <RaccoonPreview characterId={characterId} height={320} testId="title-raccoon" />
+          <span className={styles.heroFloor} aria-hidden="true" />
         </span>
       </div>
 

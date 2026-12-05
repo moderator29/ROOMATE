@@ -9,7 +9,7 @@
 
 import { Suspense, useMemo } from 'react';
 import { Canvas } from '@react-three/fiber';
-import { PCFShadowMap } from 'three';
+import { NeutralToneMapping, PCFShadowMap } from 'three';
 import {
   CAMERA,
   DEFAULT_HOUR,
@@ -87,6 +87,13 @@ function devZoom(): CameraZoom | null {
  */
 const DEFAULT_FOCUS: readonly [number, number, number] = [5.2, 0, 2.5];
 
+/**
+ * Renderer exposure. Scene tuning that would be better off in
+ * `packages/content` beside `TIME_OF_DAY`; that package belongs to another
+ * agent this pass, so it is a named constant here and flagged in the report.
+ */
+const EXPOSURE = 1.08;
+
 /** The top of a mug, where the steam leaves it. */
 const topOf = (object: ObjectDef): readonly [number, number, number] => [
   object.x,
@@ -138,7 +145,20 @@ export function HouseScene({
       // three 0.187 dropped the soft variant R3F still asks for by default.
       shadows={{ type: PCFShadowMap }}
       dpr={[1, 2]}
-      gl={{ antialias: true, powerPreference: 'high-performance' }}
+      gl={{
+        antialias: true,
+        powerPreference: 'high-performance',
+        /*
+         * R3F defaults to ACES, which is a film curve: it desaturates the
+         * greens and pulls the midtones down, and the flat came out muddy
+         * under it. Reference 04 is flat, clean, saturated colour, which is
+         * what the Khronos neutral curve preserves while still rolling off a
+         * highlight instead of clipping it. The exposure lift is small and
+         * deliberate: the references are a bright room.
+         */
+        toneMapping: NeutralToneMapping,
+        toneMappingExposure: EXPOSURE,
+      }}
       camera={{
         fov: CAMERA.fov,
         near: 0.1,

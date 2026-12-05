@@ -2,6 +2,9 @@ import type { ReactNode } from 'react';
 import { cx } from './cx.ts';
 import styles from './Panel.module.css';
 
+/** `gold` gives the card a gold edge, for the one panel that leads a screen. */
+export type PanelTone = 'default' | 'gold';
+
 export interface PanelProps {
   readonly children: ReactNode;
   /** Optional heading bar across the top of the card. */
@@ -13,6 +16,7 @@ export interface PanelProps {
   /** Grow into the spare height of a flex column, and let the body grow too. */
   readonly fill?: boolean;
   readonly raised?: boolean;
+  readonly tone?: PanelTone;
   readonly className?: string;
   readonly testId?: string;
 }
@@ -25,6 +29,7 @@ export function Panel({
   flush = false,
   fill = false,
   raised = true,
+  tone = 'default',
   className,
   testId,
 }: PanelProps): React.JSX.Element {
@@ -32,6 +37,7 @@ export function Panel({
     <section
       className={cx(
         styles.panel,
+        tone === 'gold' && styles.gold,
         raised && styles.raised,
         flush && styles.flush,
         fill && styles.fill,

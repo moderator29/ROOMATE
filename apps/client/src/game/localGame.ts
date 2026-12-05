@@ -217,6 +217,7 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
         ? {
             objectId: state.action.effects.objectId,
             interactionId: state.action.effects.interactionId,
+            verb: state.action.effects.verb,
             label: state.action.label,
             verbLabel: state.action.verbLabel,
             progress: 1 - state.action.remainingMinutes / Math.max(1, state.action.totalMinutes),
@@ -239,6 +240,8 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
         facing: agent.mover.facing,
         speed: agent.mover.speed,
         anim: agentAnim(agent.targetObjectId, agent.verb, agent.activity),
+        objectId: agent.activity === 'using' ? agent.targetObjectId : null,
+        verb: agent.activity === 'using' ? agent.verb : null,
       })),
       emote: state.emote,
     };

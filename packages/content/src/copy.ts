@@ -16,6 +16,15 @@ export const SHELL_COPY = {
   'boot.label.assets': 'Unpacking the raccoons',
   'boot.label.nearly': 'Nearly there',
   'boot.label.ready': 'Ready',
+  // Flavour under the bar, rotated so a slow connection never repeats.
+  'boot.line.1': 'Hiding the good snacks',
+  'boot.line.2': 'Counting whose turn it is',
+  'boot.line.3': 'Washing one mug, badly',
+  'boot.line.4': 'Losing the spare key again',
+  'boot.line.5': 'Arguing about the thermostat',
+  'boot.line.6': 'Pushing the bins behind the door',
+  'boot.line.7': 'Checking the rent calendar twice',
+  'boot.line.8': 'Waking the one on the sofa',
   'title.tagline.survive': 'SURVIVE.',
   'title.tagline.decide': 'DECIDE.',
   'title.tagline.repeat': 'REPEAT.',
@@ -107,7 +116,8 @@ export const SHELL_COPY = {
   'friends.title': 'Friends',
   'friends.heading': 'Your flat',
   'friends.empty.title': 'Nobody here yet',
-  'friends.empty.line': 'Friends you meet in the flat show up here, with whatever they owe you.',
+  'friends.empty.line':
+    'Send an invite and the flat gets louder. Friends show up here with whatever they owe you.',
   'friends.empty.action': 'Invite a roomate',
   'friends.invite.toast': 'Invites open when the flat does.',
   'shop.title': 'Shop',
@@ -119,12 +129,12 @@ export const SHELL_COPY = {
   'inventory.heading': 'Carried',
   'inventory.empty.title': 'Your pockets are empty',
   'inventory.empty.line':
-    'Pick things up in the flat and they land here. Snacks count, even stolen ones.',
+    'Cook, buy or borrow something and it lands here. Snacks count, even stolen ones.',
   'events.title': 'Events',
   'events.heading': 'This week',
-  'events.empty.title': 'Nothing on the calendar',
+  'events.empty.title': 'A quiet day in the flat',
   'events.empty.line':
-    'Rent day, power cuts and surprise visitors land here once the flat is live.',
+    'Enjoy it. Rent day, power cuts and surprise visitors all land here, and the landlord keeps a calendar.',
 
   // Destinations
   'destinations.title': 'Destinations',

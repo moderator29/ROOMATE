@@ -6,6 +6,7 @@
  * them, a pinboard, bunting, a painted sign and a curtained window.
  */
 
+import { glowOf } from '../warmth.ts';
 import { PALETTE, PROPS, type ObjectDef } from '@roomate/content';
 import { box, cylinder, lightPool, type Part } from '../shapes.tsx';
 
@@ -180,7 +181,7 @@ export function window(o: ObjectDef): Part[] {
       }),
     ),
     // Daylight on the floor under the window.
-    ...lightPool(PROPS.glowWarm, [0, floor + 0.013, 1], w * 0.9),
+    ...lightPool(glowOf(o), [0, floor + 0.013, 1], w * 0.9),
   ];
 }
 

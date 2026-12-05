@@ -21,7 +21,7 @@ interface Reading {
 export function DebugOverlay(): React.JSX.Element | null {
   const enabled = debugEnabled();
   const ping = useNetStore((s) => s.ping);
-  const players = useNetStore((s) => s.roommates.length);
+  const players = useNetStore((s) => s.roommates.filter((mate) => mate.connected).length);
   const status = useNetStore((s) => s.status);
   const [reading, setReading] = useState<Reading>({
     fps: 0,

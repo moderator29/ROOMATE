@@ -1,7 +1,22 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
+import { t, type CopyId } from '@roomate/content';
 import { NightCity, Wordmark } from '../ui/index.ts';
 import { useBootProgress } from './useBootProgress.ts';
 import styles from './BootScreen.module.css';
+
+/** Rotated under the bar so a slow connection never shows one line twice. */
+const BOOT_LINES: readonly CopyId[] = [
+  'boot.line.1',
+  'boot.line.2',
+  'boot.line.3',
+  'boot.line.4',
+  'boot.line.5',
+  'boot.line.6',
+  'boot.line.7',
+  'boot.line.8',
+];
+
+const LINE_MS = 1400;
 
 export interface BootScreenProps {
   /** Called once everything the boot bar measures has finished. */
@@ -14,6 +29,16 @@ export interface BootScreenProps {
  */
 export function BootScreen({ onReady }: BootScreenProps): React.JSX.Element {
   const { fraction, ready, label } = useBootProgress();
+  const [line, setLine] = useState(() => Math.floor(Math.random() * BOOT_LINES.length));
+
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      setLine((current) => (current + 1) % BOOT_LINES.length);
+    }, LINE_MS);
+    return () => {
+      window.clearInterval(timer);
+    };
+  }, []);
 
   useEffect(() => {
     if (!ready) return;
@@ -43,6 +68,7 @@ export function BootScreen({ onReady }: BootScreenProps): React.JSX.Element {
           <div className={styles.fill} style={{ width: `${percent}%` }} />
         </div>
         <span className={styles.label}>{label}</span>
+        <span className={styles.flavour}>{t(BOOT_LINES[line] ?? 'boot.line.1')}</span>
       </div>
     </div>
   );

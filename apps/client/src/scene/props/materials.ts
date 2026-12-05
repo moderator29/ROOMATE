@@ -12,7 +12,15 @@
  * from between the camera and the player.
  */
 
-import { Color, type Material, MeshBasicMaterial, MeshLambertMaterial, Vector3 } from 'three';
+import {
+  Color,
+  type Material,
+  MeshBasicMaterial,
+  MeshDepthMaterial,
+  MeshLambertMaterial,
+  RGBADepthPacking,
+  Vector3,
+} from 'three';
 import { CUTAWAY, IDLE, LIGHT_POOL } from '@roomate/content';
 import type { Surface } from './shapes.tsx';
 
@@ -95,41 +103,67 @@ const CUT = `
  * scaled by how high off the floor a leaf is and the whole room's foliage
  * still draws in one call.
  */
+/** The vertex and fragment edits that make a shader take part in the cutaway. */
+function cut(shader: { vertexShader: string; fragmentShader: string }, sway: boolean): void {
+  shader.vertexShader = shader.vertexShader
+    .replace(
+      '#include <common>',
+      `#include <common>
+       varying vec3 vCutWorld;
+       ${sway ? 'uniform float uSwayTime;' : ''}`,
+    )
+    .replace('#include <begin_vertex>', `#include <begin_vertex>\n${sway ? SWAY : ''}`)
+    .replace(
+      '#include <project_vertex>',
+      `vCutWorld = (modelMatrix * vec4(transformed, 1.0)).xyz;
+       #include <project_vertex>`,
+    );
+  shader.fragmentShader = shader.fragmentShader
+    .replace(
+      '#include <common>',
+      `#include <common>
+       varying vec3 vCutWorld;
+       uniform vec3 uCutCamera;
+       uniform vec3 uCutFocus;
+       uniform float uCutRadius;
+       uniform float uCutFloor;
+       uniform float uCutClearance;
+       uniform float uCutKeep;
+       ${DITHER}`,
+    )
+    .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>\n${CUT}`);
+}
+
+const depthCache = new Map<string, MeshDepthMaterial>();
+
+/**
+ * The depth material a dissolving prop is drawn with into the shadow map.
+ *
+ * Without it a wardrobe the camera has cleared away still casts its full
+ * shadow, and the player stands in the shade of something they cannot see.
+ * It carries exactly the same dither as the surface itself, so the shadow
+ * breaks up in step with the prop.
+ */
+export function cutDepthMaterial(sway: boolean): MeshDepthMaterial {
+  const key = sway ? 'leaf' : 'solid';
+  const found = depthCache.get(key);
+  if (found) return found;
+  const material = new MeshDepthMaterial({ depthPacking: RGBADepthPacking });
+  material.onBeforeCompile = (shader) => {
+    for (const [name, uniform] of Object.entries(cutaway)) shader.uniforms[name] = uniform;
+    if (sway) shader.uniforms['uSwayTime'] = swayTime;
+    cut(shader, sway);
+  };
+  depthCache.set(key, material);
+  return material;
+}
+
 function light(colour: string, sway: boolean): MeshLambertMaterial {
   const material = new MeshLambertMaterial({ color: new Color(colour) });
   material.onBeforeCompile = (shader) => {
     for (const [name, uniform] of Object.entries(cutaway)) shader.uniforms[name] = uniform;
     if (sway) shader.uniforms['uSwayTime'] = swayTime;
-    shader.vertexShader = shader.vertexShader
-      .replace(
-        '#include <common>',
-        `#include <common>
-         varying vec3 vCutWorld;
-         ${sway ? 'uniform float uSwayTime;' : ''}`,
-      )
-      .replace('#include <begin_vertex>', `#include <begin_vertex>\n${sway ? SWAY : ''}`)
-      .replace(
-        '#include <project_vertex>',
-        `vCutWorld = (modelMatrix * vec4(transformed, 1.0)).xyz;
-         #include <project_vertex>`,
-      );
-    shader.fragmentShader = shader.fragmentShader
-      .replace(
-        '#include <common>',
-        `#include <common>
-         varying vec3 vCutWorld;
-         uniform vec3 uCutCamera;
-         uniform vec3 uCutFocus;
-         uniform float uCutRadius;
-         uniform float uCutFloor;
-         uniform float uCutClearance;
-         uniform float uCutKeep;
-         ${DITHER}`,
-      )
-      .replace(
-        '#include <clipping_planes_fragment>',
-        `#include <clipping_planes_fragment>\n${CUT}`,
-      );
+    cut(shader, sway);
   };
   return material;
 }

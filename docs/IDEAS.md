@@ -164,3 +164,21 @@ sheet would have shown it in a second.
 - **A turntable record button on the character test (small).** A three second GIF of a raccoon
   turning, exported from the test screen, would be the thing to send investors rather than a
   screenshot of a still.
+
+## From the A2 skyline and warmth pass (2026-12-05)
+
+- **A moon and a few stars in the backdrop (small).** The shell's title screen has both and the
+  flat's night sky has neither. Two more lines in the same shader, lit by the same `night` value
+  the city's windows already use, and the two screens would finally be the same night.
+- **Let the hour drive the window glass (small).** The flat's windows are the one surface that
+  should show the city through them. A pane that took the backdrop's horizon colour, rather than a
+  fixed blue, would go gold at six and navy at ten for nothing.
+- **Give the cool rooms a cool shadow (small).** Contact shadows are one tint everywhere. Tying
+  the shadow colour to the room's warmth, as the light pools now are, would finish the idea rather
+  than leaving it half applied.
+- **A second camera pitch for the balcony (medium).** It is the one room with a view and the fixed
+  south-east camera looks straight over its railing into the sky. Worth a look once the zoom
+  toggle lands.
+- **Measure the draw calls in CI (medium).** The table in my reports is hand-run against a dev
+  server. A Playwright check that fails the build when the room passes a ceiling would make it
+  evidence rather than a note.

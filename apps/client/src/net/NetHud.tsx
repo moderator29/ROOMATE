@@ -38,7 +38,10 @@ export function NetHud(): React.JSX.Element {
   const pushToast = useNetStore((s) => s.pushToast);
   const dropToast = useNetStore((s) => s.dropToast);
 
-  const inFlat = roommates.length;
+  // A player who dropped keeps their row in the flat for a minute so they can
+  // come back to the same raccoon, but the chip counts who is actually here:
+  // after a reload the old session must not read as a second roommate.
+  const inFlat = roommates.filter((mate) => mate.connected).length;
 
   const copyInvite = useCallback(() => {
     const link = shareLink(code);

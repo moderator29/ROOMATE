@@ -5,6 +5,10 @@
  * rather than as moving props, so these lines are written, not generated.
  * Twelve words or fewer, always. The queue that shows them lives in the
  * client; the rules that choose one live in `packages/sim/src/speech`.
+ *
+ * 2026-12-05: absorbed the best lines from the orphaned `src/copy/speech.ts`,
+ * which nothing imported. This file is the only place the flat's speech
+ * lives.
  */
 
 import type { NeedKey } from './needs.js';
@@ -42,6 +46,7 @@ export const SPEECH: readonly SpeechLineSet[] = [
       'Is anyone else starving, or is it just me?',
       'I would eat the label off a tin.',
       'My stomach has opinions and it is sharing them.',
+      'Name one thing better than food. You cannot.',
     ],
   },
   {
@@ -51,6 +56,7 @@ export const SPEECH: readonly SpeechLineSet[] = [
       'I need a nap the size of a weekend.',
       'My legs have clocked off without me.',
       'One more yawn and I am going down.',
+      'Wake me when the rent is somebody else’s problem.',
     ],
   },
   {
@@ -60,6 +66,7 @@ export const SPEECH: readonly SpeechLineSet[] = [
       'I should shower. I will. Later. Probably.',
       'Do not stand downwind of me today.',
       'This hoodie and I have been through things.',
+      'The plant leaned away from me. Fair enough.',
     ],
   },
   {
@@ -69,6 +76,8 @@ export const SPEECH: readonly SpeechLineSet[] = [
       'Does anyone live here, or just me?',
       'I said good morning to the kettle again.',
       'Talk to me. About anything. Please.',
+      'I have started explaining my day to the fridge.',
+      'I named the houseplant. We are close now.',
     ],
   },
   {
@@ -131,6 +140,8 @@ export const SPEECH: readonly SpeechLineSet[] = [
       "Hey! That's my food!",
       'That had my name on it. In pen.',
       'I counted those. I count everything.',
+      'Chewing loudly does not make it yours.',
+      'Right. Nothing in this fridge is safe.',
     ],
   },
   {
@@ -139,6 +150,7 @@ export const SPEECH: readonly SpeechLineSet[] = [
       'Done. Somebody write this down.',
       'That is my chore for the week. The month.',
       'Clean flat, clear head, empty soul.',
+      'I cleaned. Expect me to mention it all week.',
     ],
   },
   {
@@ -147,6 +159,7 @@ export const SPEECH: readonly SpeechLineSet[] = [
       'Rent. Already. Again.',
       'Everyone check your pockets, properly this time.',
       'The jar is looking a bit thin.',
+      'The landlord has been sharpening a clipboard.',
     ],
   },
   {
@@ -155,6 +168,7 @@ export const SPEECH: readonly SpeechLineSet[] = [
       'Rent is paid. We live another week.',
       'Landlord fed. Flat safe.',
       'That is the scariest bill gone.',
+      'Another month in the trenches. Survived.',
     ],
   },
   {
@@ -167,7 +181,13 @@ export const SPEECH: readonly SpeechLineSet[] = [
   },
   {
     trigger: 'greeting',
-    lines: ['Morning. Do not talk to me yet.', 'You are up early. Suspicious.', 'Alright, roomie.'],
+    lines: [
+      'Morning. Do not talk to me yet.',
+      'You are up early. Suspicious.',
+      'Alright, roomie.',
+      'New flatmate. Hide the good snacks.',
+      'Welcome in. Your mug is the chipped one.',
+    ],
   },
   {
     trigger: 'mess-noticed',
@@ -176,6 +196,7 @@ export const SPEECH: readonly SpeechLineSet[] = [
       'Someone has built a tower out of plates.',
       'I am looking at the washing up. Pointedly.',
       'Whose bowl is this, and why is it furry?',
+      'That is not a sink. That is a project.',
     ],
   },
   {

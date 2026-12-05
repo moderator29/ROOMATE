@@ -28,10 +28,21 @@ export interface Rect {
  */
 export type FloorKind = 'board' | 'tile';
 
+/**
+ * How warm a room's light reads. The flat has one sun and one fill, so this
+ * is painted rather than lit: a faint wash on the floor and the colour of
+ * any light pool in the room. The in-game board's kitchen and bathroom are
+ * cooler than its living room, which is what makes them read as different
+ * places rather than one lit box.
+ */
+export type RoomWarmth = 'warm' | 'cool';
+
 export interface RoomDef extends Rect {
   readonly id: RoomId;
   readonly name: string;
   readonly floor: FloorKind;
+  /** Left out, a room is warm. */
+  readonly warmth?: RoomWarmth;
 }
 
 export type WallKind = 'exterior' | 'low';

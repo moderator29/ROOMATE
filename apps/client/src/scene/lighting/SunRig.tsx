@@ -11,7 +11,7 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import type { DirectionalLight, HemisphereLight, Object3D } from 'three';
-import { IDLE } from '@roomate/content';
+import { IDLE, LIGHT_POOL } from '@roomate/content';
 import { setPoolStrength } from '../props/materials.ts';
 import { Backdrop } from './Backdrop.tsx';
 import { skyAt } from './timeOfDay.ts';
@@ -30,6 +30,10 @@ export function SunRig({ hours, centre, reach = 12 }: SunRigProps): React.JSX.El
   const fill = useRef<HemisphereLight>(null);
   const sun = useRef<DirectionalLight>(null);
   const aim = useRef<Object3D>(null);
+
+  // How far into the night it is: nothing to do with the clock face, only
+  // with how little sun there is. The city's windows burn by it.
+  const night = 1 - Math.min(1, Math.max(0, sky.sunIntensity / LIGHT_POOL.fullDaySun));
 
   // The painted pools of warm light are geometry, so they cannot know the
   // time: at noon they all but disappear, at night they are the room's only
@@ -54,7 +58,7 @@ export function SunRig({ hours, centre, reach = 12 }: SunRigProps): React.JSX.El
     <>
       {/* The flat clear colour under the gradient, in case nothing draws. */}
       <color attach="background" args={[sky.backdrop]} />
-      <Backdrop sky={sky} />
+      <Backdrop sky={sky} night={night} />
       <object3D ref={aim} position={[centre[0], 0, centre[1]]} />
       <hemisphereLight ref={fill} args={[sky.sky, sky.ground, sky.hemisphere]} />
       <directionalLight

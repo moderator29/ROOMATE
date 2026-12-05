@@ -64,3 +64,9 @@
     opacity: 1;
   }
 }
+
+.flavour {
+  font-size: var(--t-small);
+  color: var(--c-cream-soft);
+  text-align: center;
+}

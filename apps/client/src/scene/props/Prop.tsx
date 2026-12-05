@@ -24,7 +24,7 @@ import {
   type Surface,
   type Vec3,
 } from './shapes.tsx';
-import { materialFor } from './materials.ts';
+import { cutDepthMaterial, materialFor } from './materials.ts';
 import { BUILDERS } from './registry.ts';
 
 const DEG = Math.PI / 180;
@@ -125,6 +125,9 @@ export function Scenery({ objects, structure }: SceneryProps): React.JSX.Element
           geometry={mesh.geometry}
           material={materialFor(mesh.surface, mesh.colour, mesh.opacity)}
           castShadow={mesh.surface === 'solid' || mesh.surface === 'leaf'}
+          // The shadow has to dissolve with the prop, or the player stands
+          // in the shade of a wardrobe the camera has cleared away.
+          customDepthMaterial={cutDepthMaterial(mesh.surface === 'leaf')}
           receiveShadow={!isDecal(mesh.surface)}
           renderOrder={isDecal(mesh.surface) ? 2 : 0}
         />
@@ -179,6 +182,7 @@ function PartMesh({
       rotation={part.turn ?? ORIGIN}
       scale={part.scale ?? UNIT}
       castShadow={surface === 'solid'}
+      customDepthMaterial={cutDepthMaterial(surface === 'leaf')}
       receiveShadow={!isDecal(surface)}
     />
   );

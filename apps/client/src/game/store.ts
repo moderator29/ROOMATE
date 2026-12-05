@@ -9,7 +9,14 @@
 
 import { create } from 'zustand';
 import type { EmoteMark } from '@roomate/shared';
-import type { AnimHint, CharacterId, DayPhase, HudMeterKey, QuestDef } from '@roomate/content';
+import type {
+  AnimHint,
+  CharacterId,
+  DayPhase,
+  HudMeterKey,
+  InteractionVerb,
+  QuestDef,
+} from '@roomate/content';
 import type { EventInstance, HouseholdState, Interactable, Needs, SimClock } from '@roomate/sim';
 
 /** A line somebody in the flat is saying right now. */
@@ -26,6 +33,7 @@ export interface Bubble {
 export interface RunningAction {
   readonly objectId: string;
   readonly interactionId: string;
+  readonly verb: InteractionVerb;
   readonly label: string;
   readonly verbLabel: string;
   /** 0 to 1. */
@@ -51,6 +59,9 @@ export interface AgentView {
   readonly speed: number;
   /** The clip the rig should blend to while they use something. */
   readonly anim: AnimHint | null;
+  /** What they are using right now, and with which verb, for the props. */
+  readonly objectId: string | null;
+  readonly verb: InteractionVerb | null;
 }
 
 export interface GameState {

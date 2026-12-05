@@ -149,3 +149,51 @@ from `packages/content`, because the wire contract must not change shape when
 content data does; the comment on it says where its twin lives. The server
 still refuses a verb the object does not offer, so widening the schema widens
 nothing a player can do.
+
+## 2026-12-05 — One copy system: `SHELL_COPY` and `t()`, and the orphan is gone
+
+Agent A1, at the lead's steer. The repository had two sets of player-facing
+strings. `packages/content/src/copy.ts` (`SHELL_COPY` plus `t(id)`) is wired
+into every screen and the HUD. `packages/content/src/copy/` — fourteen files,
+roughly 480 written lines across brand, screens, empty states, errors,
+loading, interactions, needs, speech, events, quests, onboarding and day-end —
+was never exported from the package index, so nothing in the app, the server
+or the sim imported a word of it. Two systems is worse than either, and dead
+code breaks CLAUDE.md section 8.
+
+`SHELL_COPY` and `t()` win, because they are proven in use and already carry
+the stable ids a localisation layer will need. The good writing came across
+before the folder went:
+
+- The speech lines merged into `packages/content/src/speech.ts`, the live
+  source the sim reads: eleven lines that the flat did not already have.
+- The eight loading lines are now `boot.line.1` to `boot.line.8`, rotating
+  under the boot bar, which is the first time the app has used them.
+- Three empty states took the warmer second line.
+- The brand, pitch, store and invite copy is not player-facing inside the
+  game, so it moved to `docs/STORE_COPY.md` rather than becoming unused ids.
+  When invites are built it comes back as `invite.*`.
+
+Everything else was a weaker duplicate of a string the app already shows, so
+`packages/content/src/copy/` was deleted. There is now exactly one place a
+player-facing string lives, and `t()` is the only way a screen gets one.
+
+## 2026-12-05 — Room warmth is painted, not lit
+
+Agent A2. The flat has one sun and one hemisphere, and that is the whole
+light budget. A room that should feel cooler than the one next door gets
+`warmth: 'warm' | 'cool'` in the apartment data, which picks the colour of
+anything painted in it: the pools under its lamps and window, and a faint
+wash over its floor. The kitchen, bathroom, laundry nook and balcony are
+cool; everywhere people sit is warm.
+
+Nobody should add a second fill light to solve this. Adding one costs every
+merged mesh in the flat a second lighting pass, which is the budget the merge
+exists to protect.
+
+The night city behind the flat is drawn in the backdrop shader from `SKYLINE`
+in `packages/content`, matching the shell's `NightCity`: two rows of flat
+roof silhouettes that darken the sky behind them, dissolve into haze towards
+the bottom of the frame, parallax a few pixels against the camera and light
+their windows as the sun goes down. It is part of the same quad as the sky,
+so the whole backdrop is still one draw call.

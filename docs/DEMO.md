@@ -66,7 +66,19 @@ PLACEHOLDER_NUMBERS
 
 ## 5. What does not work yet
 
-PLACEHOLDER_GAPS
+- **No live URL.** Everything below the surface is ready; the deploy is
+  blocked on account access (section 6).
+- **No accounts and no saving.** Names and raccoons live in the browser for
+  the length of a session. The Supabase project (anonymous sign-in, profiles,
+  row level security) is written as a migration and waiting for approval.
+- **One flat, one place.** Flat 3B is the only location, and `locationId` is
+  carried in the room's metadata so a second place costs nothing later.
+- **The fridge is the only shared object so far.** The protocol carries every
+  verb in the interaction catalogue, so the rest is content work, not network
+  work.
+- **No voice, no chat.** Emotes only.
+- **Four raccoons per flat.** The fifth is turned away with a line, not an
+  error code.
 
 ---
 

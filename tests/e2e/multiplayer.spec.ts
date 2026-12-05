@@ -86,16 +86,16 @@ const FRIDGE_AT = { x: 9.1, z: 1.5 };
 /**
  * The way to the kitchen.
  *
- * Flat 3B's kitchen counter runs the width of the open-plan room, so the only
- * way from the sofa to the fridge is the corridor: out through the doorway at
- * x 5.6, east behind the rooms, and back in through the doorway at x 9. These
- * are the walkable gaps in the flat's own wall data, not guesses.
+ * Flat 3B's living room has a sofa and a rug table in the middle, so the way
+ * east is the clear strip along z = 1.8, between the north wall's furniture
+ * and the sofa. These corners come from a breadth-first search over the
+ * flat's own walkable grid (`buildObstacles` + `isWalkable`), not from
+ * guesswork.
  */
 const TO_THE_KITCHEN: readonly { x: number; z: number }[] = [
-  { x: 5.6, z: 4.6 },
-  { x: 5.6, z: 5.5 },
-  { x: 9.0, z: 5.5 },
-  { x: 9.0, z: 4.6 },
+  { x: 3.2, z: 1.8 },
+  { x: 6.0, z: 1.8 },
+  { x: 9.0, z: 1.8 },
   FRIDGE_AT,
 ];
 
@@ -115,36 +115,30 @@ async function hold(page: Page, key: string, ms: number): Promise<void> {
 
 const KEY = { east: 'KeyD', west: 'KeyA', south: 'KeyS', north: 'KeyW' } as const;
 
-/** Walk to one point, nearest axis first, sidestepping if a prop is in the way. */
+/**
+ * Walk to one point. Straight at it first; if a prop blocks the way, try one
+ * side and then the other, and go back to straight the moment it moves again.
+ * Three tries round the houses is enough for a one-room flat.
+ */
 async function walkLeg(page: Page, target: { x: number; z: number }): Promise<void> {
   let last = await positionOf(page);
-  for (let burst = 0; burst < 24; burst += 1) {
+  let detour = 0;
+  for (let burst = 0; burst < 30; burst += 1) {
     const here = await positionOf(page);
     const dx = target.x - here.x;
     const dz = target.z - here.z;
     if (Math.hypot(dx, dz) < 0.35) return;
 
-    const alongX = Math.abs(dx) > Math.abs(dz);
-    const stuck = burst > 0 && Math.hypot(here.x - last.x, here.z - last.z) < 0.1;
+    const moved = Math.hypot(here.x - last.x, here.z - last.z);
     last = here;
+    detour = burst > 0 && moved < 0.1 ? (detour + 1) % 3 : 0;
 
-    // Stuck means a prop is in the way, so try the other axis for a moment.
-    const key = stuck
-      ? alongX
-        ? dz >= 0
-          ? KEY.south
-          : KEY.north
-        : dx >= 0
-          ? KEY.east
-          : KEY.west
-      : alongX
-        ? dx > 0
-          ? KEY.east
-          : KEY.west
-        : dz > 0
-          ? KEY.south
-          : KEY.north;
-    await hold(page, key, stuck ? 350 : 500);
+    const alongX = Math.abs(dx) > Math.abs(dz);
+    const straight = alongX ? (dx > 0 ? KEY.east : KEY.west) : dz > 0 ? KEY.south : KEY.north;
+    const sideA = alongX ? KEY.south : KEY.east;
+    const sideB = alongX ? KEY.north : KEY.west;
+    const key = detour === 0 ? straight : detour === 1 ? sideA : sideB;
+    await hold(page, key, detour === 0 ? 500 : 350);
   }
 }
 
@@ -231,8 +225,18 @@ test('two raccoons share one flat', async ({ browser }) => {
   await expect(guest.getByTestId('use-fridge')).toContainText('Close fridge', { timeout: SLOW });
   await expect(host.getByTestId('use-fridge')).toContainText('Close fridge');
 
-  await host.screenshot({ path: `${SHOTS}/host-fridge-open.png` });
-  await guest.screenshot({ path: `${SHOTS}/guest-sees-fridge-open.png` });
+  // The door swings shut by itself after four seconds, so for the picture it
+  // is opened once more and both screens are caught in the same moment.
+  const guestFridge = guest.getByTestId('use-fridge');
+  if (((await guestFridge.textContent()) ?? '').includes('Open fridge')) {
+    await host.bringToFront();
+    await fridgeButton.click();
+    await expect(guestFridge).toContainText('Close fridge', { timeout: SLOW });
+  }
+  await Promise.all([
+    host.screenshot({ path: `${SHOTS}/host-fridge-open.png` }),
+    guest.screenshot({ path: `${SHOTS}/guest-sees-fridge-open.png` }),
+  ]);
 
   // The debug overlay is where the measurements come from.
   const ping = await host.getByTestId('debug-ping').textContent();

@@ -10,6 +10,7 @@
 import { PALETTE, PROPS, type ObjectDef } from '@roomate/content';
 import { ball, box, cylinder, decal, lightPool, round, type Part, type Vec3 } from '../shapes.tsx';
 import { NODE } from './kitchen.ts';
+import { glowOf } from '../warmth.ts';
 
 /** A tapered leg, the one shape every piece of furniture here stands on. */
 function leg(colour: string, at: Vec3, height: number, radius: number, tilt = 0): Part {
@@ -71,7 +72,7 @@ export function tv(o: ObjectDef): Part[] {
     }),
     box(PROPS.charcoal, [0, -0.04, 0], [w * 0.28, 0.08, d + 0.14]),
     // What the screen throws on the room in front of it.
-    ...lightPool(PROPS.glowCool, [0, -(o.elevation ?? 0) + 0.013, 0.8], 1.1),
+    ...lightPool(glowOf(o), [0, -(o.elevation ?? 0) + 0.013, 0.8], 1.1),
   ];
 }
 
@@ -203,6 +204,6 @@ export function lamp(o: ObjectDef): Part[] {
     // The warm pool it paints on the floor. Painted, not a light: the budget
     // is one hemisphere and one sun. Two discs, so the edge steps down
     // instead of stopping dead.
-    ...lightPool(PROPS.glowWarm, [0, -(o.elevation ?? 0) + 0.015, 0], w * 3.4),
+    ...lightPool(glowOf(o), [0, -(o.elevation ?? 0) + 0.015, 0], w * 3.4),
   ];
 }

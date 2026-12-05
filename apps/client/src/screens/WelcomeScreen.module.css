@@ -1,11 +1,19 @@
+/*
+ * Scrolls rather than clips: at 200% text the content is taller than the
+ * screen, and a player who needs large type must still be able to reach the
+ * buttons. The page itself never scrolls; this one box does.
+ */
 .welcome {
   position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
-  height: 100%;
+  min-height: 100%;
+  max-height: 100%;
   width: 100%;
-  overflow: hidden;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
   padding: calc(var(--s-5) + var(--safe-top)) calc(var(--s-4) + var(--safe-right))
     calc(var(--s-4) + var(--safe-bottom)) calc(var(--s-4) + var(--safe-left));
 }

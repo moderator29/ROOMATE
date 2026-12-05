@@ -9,6 +9,7 @@
 import { useState } from 'react';
 import { PlayerListPanel, Sheet, type PlayerEntry } from '../ui/index.ts';
 import { useGameStore } from '../game/store.ts';
+import styles from './hud.module.css';
 
 /** How many Flat 3B sleeps. */
 const CAPACITY = 4;
@@ -47,6 +48,15 @@ export function RoommatePanel(): React.JSX.Element {
         testId="roommate-sheet"
       >
         <PlayerListPanel players={players} capacity={CAPACITY} testId="roommate-list" />
+
+        <ul className={styles.doingList} data-testid="roommate-doing">
+          {roommates.map((mate) => (
+            <li key={mate.id}>
+              <strong>{mate.name}</strong>
+              <span>{mate.doing}</span>
+            </li>
+          ))}
+        </ul>
       </Sheet>
     </>
   );

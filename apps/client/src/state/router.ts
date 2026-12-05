@@ -79,7 +79,15 @@ export const useRouter = create<RouterStore>((set, get) => ({
  */
 export function startRouteSync(): () => void {
   const apply = (): void => {
+    const raw = window.location.hash.replace(/^#\/?/, '');
     const next = routeFromHash();
+    if (next === null && raw !== '' && raw !== 'boot') {
+      // A hash nobody knows. Put the address bar back in step with the screen
+      // rather than leaving a URL that lies about where the player is.
+      const current = useRouter.getState().route;
+      window.history.replaceState(null, '', current === 'boot' ? ' ' : `#${current}`);
+      return;
+    }
     if (next !== null && next !== useRouter.getState().route) {
       useRouter.setState({ route: next, direction: 'back' });
     }

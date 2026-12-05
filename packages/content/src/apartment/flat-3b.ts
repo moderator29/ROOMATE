@@ -42,13 +42,13 @@ export const FLAT_3B: ApartmentDef = {
   rooms: [
     { id: 'hall', name: 'Entrance hall', x: [0, 2.5], z: [0, 5], floor: 'board' },
     { id: 'living', name: 'Living room', x: [2.5, 8], z: [0, 5], floor: 'board' },
-    { id: 'kitchen', name: 'Kitchen', x: [8, 12], z: [0, 5], floor: 'tile' },
+    { id: 'kitchen', name: 'Kitchen', x: [8, 12], z: [0, 5], floor: 'tile', warmth: 'cool' },
     { id: 'corridor', name: 'Corridor', x: [0, 10], z: [5, 6], floor: 'board' },
-    { id: 'laundry', name: 'Laundry nook', x: [10, 12], z: [5, 6], floor: 'tile' },
+    { id: 'laundry', name: 'Laundry nook', x: [10, 12], z: [5, 6], floor: 'tile', warmth: 'cool' },
     { id: 'bedroom-a', name: 'Bedroom A', x: [0, 4.5], z: [6, 9], floor: 'board' },
     { id: 'bedroom-b', name: 'Bedroom B', x: [4.5, 7.5], z: [6, 9], floor: 'board' },
-    { id: 'balcony', name: 'Balcony', x: [7.5, 9], z: [6, 9], floor: 'tile' },
-    { id: 'bathroom', name: 'Bathroom', x: [9, 12], z: [6, 9], floor: 'tile' },
+    { id: 'balcony', name: 'Balcony', x: [7.5, 9], z: [6, 9], floor: 'tile', warmth: 'cool' },
+    { id: 'bathroom', name: 'Bathroom', x: [9, 12], z: [6, 9], floor: 'tile', warmth: 'cool' },
   ],
 
   walls: [

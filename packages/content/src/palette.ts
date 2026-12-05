@@ -385,6 +385,40 @@ export const BACKDROP = {
 } as const;
 
 /**
+ * The city the flat stands in, drawn inside the backdrop shader so it costs
+ * no draw call. Two rows of flat roof silhouettes, the near row darker and
+ * moving a little faster than the far one as the camera travels, and lit
+ * windows that come up as the sun goes down. Same city as the shell's
+ * `NightCity` behind the title screen: flat blocks, gold windows, our own
+ * art and no image to download.
+ *
+ * Heights and widths are fractions of the viewport's height.
+ */
+export const SKYLINE = {
+  far: {
+    /** Width of one block's slot, and how much of it the block fills. */
+    slot: 0.1,
+    base: 0.035,
+    spread: 0.075,
+    /** How much darker than the sky behind it. */
+    shade: 0.82,
+    /** Screen widths moved per metre the camera travels sideways. */
+    parallax: 0.004,
+    litChance: 0.3,
+  },
+  near: {
+    slot: 0.16,
+    base: 0.05,
+    spread: 0.1,
+    shade: 0.62,
+    parallax: 0.0075,
+    litChance: 0.42,
+  },
+  /** How far the roofline sits below the gradient's horizon stop. */
+  drop: 0.035,
+} as const;
+
+/**
  * The painted pools of warm light under the lamps, the window and the
  * television. They are geometry, not lights, so the hour has to be told to
  * them: at noon a lamp pool is almost invisible, at night it is the only

@@ -33,9 +33,11 @@ export function PropAnimator(): null {
     const { action, agents } = useGameStore.getState();
 
     const open = new Set<string>();
-    if (action && OPENS.has(verbOf(action.interactionId))) open.add(action.objectId);
+    if (action && OPENS.has(action.verb)) open.add(action.objectId);
     for (const agent of agents) {
-      if (agent.anim !== null && agent.openObjectId !== null) open.add(agent.openObjectId);
+      if (agent.objectId !== null && agent.verb !== null && OPENS.has(agent.verb)) {
+        open.add(agent.objectId);
+      }
     }
 
     for (const [objectId, current] of angles.current) {
@@ -62,10 +64,4 @@ function doorOf(scene: Object3D, objectId: string): Group | undefined {
   const object = scene.getObjectByName(objectId);
   const door = object?.getObjectByName(DOOR_NODE);
   return door as Group | undefined;
-}
-
-/** The verb an interaction id ends with: `fridge-raid` is a raid. */
-function verbOf(interactionId: string): string {
-  const parts = interactionId.split('-');
-  return parts[parts.length - 1] ?? '';
 }

@@ -22,6 +22,7 @@ import {
   type WallDef,
 } from '@roomate/content';
 import { Scenery } from './props/Prop.tsx';
+import { WASH_OPACITY, warmthOf } from './props/warmth.ts';
 import { box, decal, placeParts, type Part, type PlacedPart } from './props/shapes.tsx';
 
 const EXTERIOR_HEIGHT = 2.6;
@@ -138,7 +139,16 @@ function roomFloor(room: RoomDef): Part[] {
   const board = room.floor === 'board';
   const surface = board ? PALETTE.floorWood : PROPS.tilePale;
   const joint = board ? FLOOR.boardJoint : FLOOR.tileJoint;
-  const parts: Part[] = [decal(surface, [cx, 0.002, cz], [w, d], { surface: 'floor' })];
+  const parts: Part[] = [
+    decal(surface, [cx, 0.002, cz], [w, d], { surface: 'floor' }),
+    // A breath of the room's own warmth over its floor. One sun and one
+    // fill light the whole flat, so this is the only way a kitchen can read
+    // cooler than a living room without costing a light.
+    decal(warmthOf(room.id) === 'cool' ? PROPS.glowCool : PROPS.glowWarm, [cx, 0.006, cz], [w, d], {
+      surface: 'soft',
+      opacity: WASH_OPACITY,
+    }),
+  ];
 
   // Boards run east to west, so their long joints are lines of constant z.
   const pitch = board ? FLOOR.boardWidth : FLOOR.tile;

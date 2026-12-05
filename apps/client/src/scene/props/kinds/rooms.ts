@@ -7,7 +7,7 @@
  * glass screen, a mirror over the basin.
  */
 
-import { PALETTE, PROPS, type ObjectDef } from '@roomate/content';
+import { FLOOR, PALETTE, PROPS, type ObjectDef } from '@roomate/content';
 import { box, cylinder, round, type Part } from '../shapes.tsx';
 
 export function bed(o: ObjectDef): Part[] {
@@ -99,17 +99,33 @@ export function mirror(o: ObjectDef): Part[] {
 
 export function shower(o: ObjectDef): Part[] {
   const { width: w, depth: d, height: h } = o;
+  // The camera is fixed to the south-east, so the east panel is always the
+  // face we see. At full height and plain white it read as a blank slab, so
+  // it stops below the wall rail and carries its own tile joints.
+  const wall = h * 0.92;
+  const face = w / 2 - 0.04;
+  const joints: Part[] = [];
+  for (let y = 0.42; y < wall - 0.1; y += 0.42) {
+    joints.push(box(FLOOR.tileJoint, [face + 0.042, y, 0], [0.004, FLOOR.jointWidth, d]));
+  }
+  for (let z = -d / 2 + 0.38; z < d / 2 - 0.05; z += 0.38) {
+    joints.push(box(FLOOR.tileJoint, [face + 0.042, wall / 2, z], [0.004, wall, FLOOR.jointWidth]));
+  }
   return [
-    // Tray, tiled back walls and a glass screen on the open side.
+    // Tray, tiled back walls, a glass screen on the open side.
     round(PROPS.porcelain, [0, 0.05, 0], [w, 0.1, d]),
-    box(PROPS.tilePale, [w / 2 - 0.04, h / 2, 0], [0.08, h, d]),
-    box(PROPS.tilePale, [0, h / 2, -d / 2 + 0.04], [w, h, 0.08]),
-    box(PROPS.water, [-w / 2 + 0.05, h * 0.45, 0.06], [0.03, h * 0.86, d - 0.2], {
+    box(PROPS.tilePale, [face, wall / 2, 0], [0.08, wall, d]),
+    box(PROPS.tilePale, [0, wall / 2, -d / 2 + 0.04], [w, wall, 0.08]),
+    // A capping rail, so the panel ends on a line rather than in mid-air.
+    box(PALETTE.trimWhite, [face, wall + 0.025, 0], [0.1, 0.05, d + 0.02]),
+    box(PALETTE.trimWhite, [0, wall + 0.025, -d / 2 + 0.04], [w, 0.05, 0.1]),
+    ...joints,
+    box(PROPS.water, [-w / 2 + 0.05, wall * 0.46, 0.06], [0.03, wall * 0.84, d - 0.2], {
       surface: 'soft',
       opacity: 0.22,
     }),
-    cylinder(PROPS.steel, [w * 0.22, h - 0.18, 0], [0.012, 0.012, 0.3], { turn: [0, 0, 0.5] }),
-    cylinder(PROPS.steel, [w * 0.05, h - 0.3, 0], [0.07, 0.07, 0.03]),
-    box(PROPS.linenBlue, [-w / 2 + 0.08, h * 0.52, -d / 2 + 0.2], [0.04, 0.4, 0.22]),
+    cylinder(PROPS.steel, [w * 0.22, wall - 0.16, 0], [0.012, 0.012, 0.3], { turn: [0, 0, 0.5] }),
+    cylinder(PROPS.steel, [w * 0.05, wall - 0.28, 0], [0.07, 0.07, 0.03]),
+    box(PROPS.linenBlue, [-w / 2 + 0.08, wall * 0.52, -d / 2 + 0.2], [0.04, 0.4, 0.22]),
   ];
 }

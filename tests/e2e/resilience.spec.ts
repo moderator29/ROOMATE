@@ -38,7 +38,7 @@ const SHOTS = 'docs/screens/multiplayer';
 const openContexts: BrowserContext[] = [];
 
 async function freshContext(browser: Browser): Promise<BrowserContext> {
-  const context = await freshContext(browser);
+  const context = await browser.newContext();
   openContexts.push(context);
   return context;
 }
@@ -80,8 +80,13 @@ test('a wrong code says so in words and offers a way on', async ({ browser }) =>
   await expect(panel).toContainText('Check the four letters');
   await page.screenshot({ path: `${SHOTS}/wrong-code.png` });
 
-  // The button opens a flat of their own rather than retrying a dead code.
+  // The button opens a flat of their own rather than retrying a dead code:
+  // back to the gate, with no code in the address bar.
   await panel.getByRole('button').click();
+  await expect(page.getByTestId('join-name')).toBeVisible({ timeout: SLOW });
+  expect(new URL(page.url()).searchParams.get('flat')).toBeNull();
+  await page.getByTestId('join-name').fill('Dex');
+  await page.getByTestId('play').click();
   await playing(page);
 });
 
@@ -114,6 +119,9 @@ test('five seconds with no network recovers by itself', async ({ browser }) => {
   const page = await context.newPage();
   await join(page, 'Ada', null);
   await playing(page);
+  // Play for a moment first: a connection that drops in its first second is
+  // a failed join, not a lost signal, and the two are handled differently.
+  await page.waitForTimeout(3000);
 
   await context.setOffline(true);
   // A friendly line, not a stack trace: either the banner or the panel.

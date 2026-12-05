@@ -74,7 +74,10 @@
   font-family: var(--font-display);
   font-size: var(--t-heading);
   font-weight: 700;
-  line-height: 1.1;
+  line-height: var(--lh-heading);
+  /* Wraps rather than running under the art: at 200% text these labels are
+     twice as wide and the row has to grow instead of clipping. */
+  overflow-wrap: anywhere;
   letter-spacing: 0.02em;
   text-transform: uppercase;
   text-shadow: 0 2px 0 rgb(18 14 38 / 45%);
@@ -83,9 +86,7 @@
 .subtitle {
   font-size: var(--t-small);
   color: var(--c-cream);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 .art {

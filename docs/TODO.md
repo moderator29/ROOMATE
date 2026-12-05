@@ -271,8 +271,29 @@ Lead engineer keeps: `CharacterRig`, `CameraRig`, `LocalPlayer`, `PlayScreen`,
       `screens/FlatCoach.tsx`, `ui/CoachMark.tsx`
 - [x] Settings gained "Replay the welcome tour"
 - [x] `tests/e2e/welcome-shots.spec.ts`: eleven steps shot at the five sizes, console clean
-- [ ] Lead: delete `apps/client/src/app/PlayScreen.tsx` and `apps/client/src/dev/ModelViewer.tsx`
-      (both unreferenced now; my `rm` on the first was refused by the sandbox)
+
+### A1 block 4 — one copy system, and the demo hardening pass (2026-12-05)
+
+- [x] `packages/content/src/copy/` deleted. `SHELL_COPY` + `t()` is the only source of
+      player-facing strings; the good writing came across first (eleven speech lines into
+      `speech.ts`, eight boot lines rotating under the bar, three warmer empty states), and the
+      brand, pitch, store and invite copy moved to `docs/STORE_COPY.md`. Dated entry in
+      `docs/DECISIONS.md`.
+- [x] Cold walk-through as a new player, now a test: URL, title, welcome, create with the build
+      sliders, name, flat, pause, settings, back, leave, re-enter (`tests/e2e/hardening.spec.ts`)
+- [x] Abuse pass: unknown hash, refresh mid-create, back out of all fourteen routes, deep links
+      with no profile, one-character / spaces-only / emoji / forty-character names
+- [x] Fixed: an unknown hash left the address bar lying about the screen; the router now puts it
+      back in step
+- [x] Fixed: Title, Welcome and Error clipped their own content at 200% text (`overflow: hidden`
+      with no scrolling region) — they scroll now
+- [x] Fixed: menu row titles and subtitles truncated with an ellipsis and ran under the art at
+      200% text; they wrap. Tab labels wrap instead of truncating.
+- [x] Reduced motion walked and shot
+- [ ] Tab labels break mid-word at 200% text ("Frie / nds"). Readable and reachable, but ugly:
+      the fix is icon-only tabs above a text-size threshold
+
+- [ ] (done by the lead) `app/PlayScreen.tsx` and `dev/ModelViewer.tsx` deleted
 
 ### A1 block 3 — live raccoons, density, build (2026-12-05)
 

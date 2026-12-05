@@ -29,6 +29,7 @@ Where a prompt in `docs/prompts/` and `docs/BUILD_SPEC.md` disagree, the prompt 
   3. Anything irreversible: deleting files you did not create, force-pushing, rewriting git history, dropping data.
   4. A choice that changes what the founder will see and that the spec does not settle.
   5. The same error three times in a row with no new idea.
+- **Build in gates, quality first.** Work is split into gates. Gate 1 is the Clean Demo: a small, finished, high-end slice of the real game that someone can test. When a gate is complete, deploy it, write its proof pack, report, and **stop**. Never start the next gate without my written approval. Never rush: a gate is done only when every screen in it is finished and every audit finding is fixed.
 - **Keep `docs/TODO.md` alive.** Before you start, write the plan as a checklist. Tick items as they finish. Add new items the moment you find them. It must always show what is done, what is in progress and what is next, so anyone can open it and know where the project stands.
 - **Report at the end of every prompt** with: what was built, how it was tested, what is a placeholder, what is next, and links or paths to screenshots.
 - **Never claim something works without proving it.** Run it, test it, screenshot it.

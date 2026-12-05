@@ -2,6 +2,15 @@
   display: flex;
   flex-direction: column;
   gap: var(--s-2);
+  flex: none;
+}
+
+/* The oversized gear and cup the app board draws on the right of a row. */
+.glyph {
+  display: grid;
+  place-items: center;
+  opacity: 0.9;
+  filter: drop-shadow(0 2px 0 rgb(18 14 38 / 35%));
 }
 
 .rows > * {
@@ -9,17 +18,38 @@
   animation-delay: calc(var(--i) * 60ms);
 }
 
+/*
+ * The top of the menu is a window on the flat itself, not a vector skyline
+ * behind type: the baked evening view of the real apartment, with a scrim
+ * under the words so they keep their contrast. It takes the spare height,
+ * which is what used to be a band of empty violet under the four rows.
+ */
 .banner {
   position: relative;
   display: flex;
   align-items: flex-end;
-  min-height: 104px;
-  padding: var(--s-3);
+  flex: 1 1 auto;
+  min-height: 150px;
+  max-height: 44vh;
+  padding: var(--s-4) var(--s-3);
   border: var(--outline-w) solid var(--c-night-edge);
   border-radius: var(--radius-l);
   overflow: hidden;
   box-shadow: var(--shadow-card);
   animation: enter var(--dur-slow) var(--ease) backwards;
+}
+
+.bannerScrim {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgb(18 14 38 / 24%) 0%,
+    rgb(18 14 38 / 10%) 42%,
+    rgb(18 14 38 / 82%) 88%,
+    rgb(18 14 38 / 94%) 100%
+  );
 }
 
 .bannerText {
@@ -51,10 +81,11 @@
 /* iPad and desktop: a brand banner beside two columns of rows. */
 @media (min-width: 768px) {
   .banner {
-    align-items: center;
+    align-items: flex-end;
     justify-content: space-between;
     gap: var(--s-5);
-    min-height: 190px;
+    min-height: 220px;
+    max-height: 46vh;
     padding: var(--s-5);
   }
 

@@ -19,7 +19,9 @@
   border-radius: var(--radius-xl);
   background: var(--c-night-lift);
   color: var(--c-cream);
-  box-shadow: 0 var(--bevel-h) 0 var(--c-night-deep), var(--shadow-ambient);
+  box-shadow:
+    0 var(--bevel-h) 0 var(--c-night-deep),
+    var(--shadow-ambient);
   transition:
     transform var(--dur-fast) var(--ease),
     border-color var(--dur-fast) var(--ease),
@@ -46,11 +48,15 @@
 
 .choice:active:not(:disabled) {
   transform: translateY(var(--bevel-h));
-  box-shadow: 0 0 0 var(--c-night-deep), var(--shadow-press);
+  box-shadow:
+    0 0 0 var(--c-night-deep),
+    var(--shadow-press);
 }
 
 .choice:focus-visible {
-  box-shadow: 0 var(--bevel-h) 0 var(--c-night-deep), var(--focus-ring);
+  box-shadow:
+    0 var(--bevel-h) 0 var(--c-night-deep),
+    var(--focus-ring);
 }
 
 .choice:disabled {

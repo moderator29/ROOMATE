@@ -27,13 +27,7 @@ export interface Draft {
 }
 
 /** What kind of change made the newest draft. Consecutive ones coalesce. */
-export type DraftChange =
-  | 'character'
-  | 'personality'
-  | 'build'
-  | 'reset'
-  | 'name'
-  | 'randomise';
+export type DraftChange = 'character' | 'personality' | 'build' | 'reset' | 'name' | 'randomise';
 
 export interface DraftHistory {
   /** Oldest first. Every entry is one undo step. */
@@ -58,13 +52,8 @@ export function canUndo(history: DraftHistory): boolean {
  * second, so a run of the same kind of change collapses into one undo step:
  * undo takes back the drag, not the last pixel of it.
  */
-export function applyChange(
-  history: DraftHistory,
-  change: DraftChange,
-  next: Draft,
-): DraftHistory {
-  const coalesce =
-    history.lastChange === change && (change === 'build' || change === 'name');
+export function applyChange(history: DraftHistory, change: DraftChange, next: Draft): DraftHistory {
+  const coalesce = history.lastChange === change && (change === 'build' || change === 'name');
   if (coalesce) return { ...history, current: next, lastChange: change };
   const past = [...history.past, history.current].slice(-MAX_HISTORY);
   return { past, current: next, lastChange: change };
@@ -81,7 +70,10 @@ export function undo(history: DraftHistory): DraftHistory {
 }
 
 /** A build value snapped to the range's own step, and kept inside it. */
-function rollAxis(state: RngState, axis: { min: number; max: number; step: number }): {
+function rollAxis(
+  state: RngState,
+  axis: { min: number; max: number; step: number },
+): {
   readonly state: RngState;
   readonly value: number;
 } {

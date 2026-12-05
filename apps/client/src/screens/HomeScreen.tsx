@@ -23,6 +23,13 @@ interface HomeRow {
   readonly subtitle: string;
   readonly tone: MenuRowTone;
   readonly icon: React.JSX.Element;
+  /**
+   * What sits on the right of the row. `self` is the player's own raccoon,
+   * `freeloader` another one from the flat, and a glyph is the oversized
+   * gear or cup the app board draws there. Four copies of one head read as
+   * a placeholder repeated, which is what the board does not do.
+   */
+  readonly art: 'self' | 'freeloader' | React.JSX.Element;
 }
 
 const ROWS: readonly HomeRow[] = [
@@ -32,6 +39,7 @@ const ROWS: readonly HomeRow[] = [
     subtitle: t('home.row.play.subtitle'),
     tone: 'gold',
     icon: <Play size={26} strokeWidth={2.6} />,
+    art: 'self',
   },
   {
     route: 'create',
@@ -39,6 +47,7 @@ const ROWS: readonly HomeRow[] = [
     subtitle: t('home.row.create.subtitle'),
     tone: 'violet',
     icon: <Shirt size={26} strokeWidth={2.6} />,
+    art: 'freeloader',
   },
   {
     route: 'settings',
@@ -46,6 +55,7 @@ const ROWS: readonly HomeRow[] = [
     subtitle: t('home.row.settings.subtitle'),
     tone: 'jade',
     icon: <Settings size={26} strokeWidth={2.6} />,
+    art: <Settings size={46} strokeWidth={2.2} />,
   },
   {
     route: 'leaderboard',
@@ -53,6 +63,7 @@ const ROWS: readonly HomeRow[] = [
     subtitle: t('home.row.leaderboard.subtitle'),
     tone: 'coral',
     icon: <Trophy size={26} strokeWidth={2.6} />,
+    art: <Trophy size={46} strokeWidth={2.2} />,
   },
 ];
 
@@ -66,6 +77,7 @@ export function HomeScreen(): React.JSX.Element {
   return (
     <Screen
       testId="home-screen"
+      fill
       header={
         <TopBar
           name={name}
@@ -92,7 +104,8 @@ export function HomeScreen(): React.JSX.Element {
       }
     >
       <div className={styles.banner}>
-        <NightCity variant="strip" />
+        <NightCity />
+        <span className={styles.bannerScrim} aria-hidden="true" />
         <div className={styles.bannerText}>
           <span className={styles.bannerLine}>{t('home.banner.line')}</span>
           <span className={styles.bannerSub}>{t('home.banner.sub')}</span>
@@ -114,10 +127,13 @@ export function HomeScreen(): React.JSX.Element {
                 go(row.route === 'play' ? startRoute : row.route);
               }}
               art={
-                <RaccoonMark
-                  characterId={row.route === 'create' ? 'freeloader' : profile.characterId}
-                  size={44}
-                />
+                row.art === 'self' ? (
+                  <RaccoonMark characterId={profile.characterId} size={48} />
+                ) : row.art === 'freeloader' ? (
+                  <RaccoonMark characterId="freeloader" size={48} />
+                ) : (
+                  <span className={styles.glyph}>{row.art}</span>
+                )
               }
               testId={`menu-${row.route}`}
             />

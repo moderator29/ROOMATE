@@ -49,14 +49,20 @@
   border-color: var(--c-ink);
   color: var(--c-ink);
   transform: translateY(-1px);
-  box-shadow: 0 var(--bevel-h) 0 var(--c-gold-deep), var(--shadow-ambient);
+  box-shadow:
+    0 var(--bevel-h) 0 var(--c-gold-deep),
+    var(--shadow-ambient);
 }
 
 .selected.pressable:active:not(:disabled) {
   transform: translateY(1px);
-  box-shadow: 0 0 0 var(--c-gold-deep), var(--shadow-press);
+  box-shadow:
+    0 0 0 var(--c-gold-deep),
+    var(--shadow-press);
 }
 
 .selected.pressable:focus-visible {
-  box-shadow: 0 var(--bevel-h) 0 var(--c-gold-deep), var(--focus-ring);
+  box-shadow:
+    0 var(--bevel-h) 0 var(--c-gold-deep),
+    var(--focus-ring);
 }

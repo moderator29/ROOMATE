@@ -41,19 +41,23 @@
 
 .centre:active {
   transform: translate(-50%, calc(-50% + var(--bevel-h)));
-  box-shadow: 0 0 0 var(--c-gold-deep), var(--shadow-press);
+  box-shadow:
+    0 0 0 var(--c-gold-deep),
+    var(--shadow-press);
 }
 
 .centre:focus-visible {
-  box-shadow: 0 var(--bevel-h) 0 var(--c-gold-deep), var(--focus-ring);
+  box-shadow:
+    0 var(--bevel-h) 0 var(--c-gold-deep),
+    var(--focus-ring);
 }
 
 .open .centre {
-  transform: translate(-50%, -50%) rotate(135deg);
+  transform: translate(-50%, -50%) scale(0.94);
 }
 
 .open .centre:active {
-  transform: translate(-50%, calc(-50% + var(--bevel-h))) rotate(135deg);
+  transform: translate(-50%, calc(-50% + var(--bevel-h))) scale(0.94);
 }
 
 .item {

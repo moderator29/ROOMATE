@@ -19,7 +19,7 @@ import { createGradientEnvironment } from './gradientEnvironment.ts';
  * another agent owns that package this pass, so it is named here and flagged
  * in the report.
  */
-export const ROOM_ENV_INTENSITY = 0.6;
+export const ROOM_ENV_INTENSITY = 1.15;
 
 export function createRoomEnvironment(renderer: WebGLRenderer): Texture {
   return createGradientEnvironment(renderer, {

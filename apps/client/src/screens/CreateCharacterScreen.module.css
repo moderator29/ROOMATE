@@ -68,33 +68,156 @@
   }
 }
 
-.chooser {
-  /*
-   * One lit stage from the step rail down to the action bar: the heading at
-   * the top of the room, the trio standing in the pool of light at the
-   * bottom, the house line as the caption. Nothing below it is empty.
-   */
+/*
+ * Phone: stage over step. From a tablet up: stage beside step, which is how
+ * a creator uses a wide window instead of stretching a phone column.
+ */
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+/*
+ * The shared stage: one lit room the raccoon stands in for all four steps.
+ * It takes the spare height, so the step under it keeps its natural size and
+ * the screen never ends in a band of empty colour.
+ */
+.stage {
   position: relative;
   display: flex;
   flex-direction: column;
+  align-items: center;
   flex: 1 1 auto;
   min-height: 0;
-  gap: var(--s-4);
-  padding: var(--s-4) var(--s-2) var(--s-3);
+  gap: var(--s-2);
+  padding: var(--s-3) var(--s-3) var(--s-4);
   overflow: hidden;
   border: var(--outline-w) solid var(--c-night-edge);
   border-radius: var(--radius-l);
   box-shadow: var(--shadow-card);
   background:
-    radial-gradient(ellipse 70% 40% at 50% 86%, rgb(245 180 39 / 14%) 0%, transparent 70%),
-    radial-gradient(ellipse 96% 62% at 50% 92%, #3a2f70 0%, var(--c-night) 58%, #1b1540 100%);
+    radial-gradient(ellipse 60% 34% at 50% 78%, rgb(245 180 39 / 16%) 0%, transparent 72%),
+    radial-gradient(ellipse 96% 70% at 50% 88%, #3a2f70 0%, var(--c-night) 56%, #1b1540 100%);
+}
+
+/* The last step hands height back to the field and the read-back. */
+.stageShort {
+  flex: 0 1 auto;
+  max-height: 42vh;
+}
+
+/* The warm key light the raccoon stands in. */
+.stageGlow {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: 78%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgb(245 180 39 / 22%),
+    rgb(124 77 219 / 12%) 52%,
+    transparent 70%
+  );
+  pointer-events: none;
+}
+
+.stageArt {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  filter: drop-shadow(0 14px 20px rgb(10 7 24 / 55%));
+}
+
+.stageFloor {
+  position: absolute;
+  left: 50%;
+  bottom: 2%;
+  width: 54%;
+  height: 28px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at center,
+    rgb(10 7 24 / 70%) 10%,
+    rgb(10 7 24 / 28%) 48%,
+    transparent 72%
+  );
+  pointer-events: none;
+}
+
+/* The name plate under the stage: who is standing there, and what they are. */
+.plate {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  max-width: 100%;
+  padding: var(--s-2) var(--s-4);
+  border-radius: var(--radius-pill);
+  background: rgb(18 14 38 / 62%);
+  border: var(--outline-w) solid var(--c-night-line);
+}
+
+.plateName {
+  font-family: var(--font-display);
+  font-size: var(--t-heading);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--c-gold);
+  text-align: center;
+  line-height: 1.1;
+  hyphens: manual;
+  overflow-wrap: normal;
+}
+
+.plateLine {
+  font-size: var(--t-small);
+  line-height: 1.3;
+  color: var(--c-cream-soft);
+  text-align: center;
+}
+
+.hint {
+  position: relative;
+  z-index: 1;
+  font-size: var(--t-small);
+  color: var(--c-cream-soft);
+  opacity: 0.78;
+  text-align: center;
+}
+
+/* Each word is an atom: a break happens at a space or not at all. */
+.word {
+  white-space: nowrap;
+}
+
+/* Step one: the three choices, as three equal cards under the stage. */
+.chooser {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
 }
 
 .heading {
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  line-height: 0.92;
+  flex-direction: row;
+  align-items: baseline;
+  justify-content: center;
+  gap: var(--s-2);
+  line-height: 1;
   text-align: center;
 }
 
@@ -108,144 +231,101 @@
 }
 
 .headingTop {
-  font-size: var(--t-heading);
-  color: var(--c-cream);
+  font-size: var(--t-small);
+  color: var(--c-cream-soft);
 }
 
 .headingBottom {
-  font-size: var(--t-display);
+  font-size: var(--t-heading);
   color: var(--c-gold);
 }
 
+/*
+ * Three equal columns, so every name gets the same third of the screen and
+ * "THE FREELOADER" sits on two lines at the 14px floor CLAUDE.md sets. The
+ * rendered raccoon is the one on the stage above; these are the switches.
+ */
 .row {
   display: grid;
-  /*
-   * The chosen raccoon takes most of the width, because the stage is sized
-   * from its own width and that is the only lever on how big he reads. At
-   * 1.44fr the centre column was 163px on a 390 phone, so the raccoon stood
-   * 245px tall in a card with room for far more.
-   */
-  grid-template-columns: 1fr 1.44fr 1fr;
-  /*
-   * The cards hug their stages and the trio centres in the spare room.
-   *
-   * Stretching the cards to full height did clear the band of empty indigo
-   * under the button, but it only moved it: the stage is sized from its own
-   * width, because the camera frames the raccoon horizontally, so a taller
-   * card is empty card. Letting the stage grow instead crops the ears off.
-   * So the card follows the stage, and the leftover height is shared above
-   * and below the trio rather than pooling inside each card.
-   *
-   * The column split stays even enough for "THE FREELOADER" to sit under
-   * its card at the 14px floor CLAUDE.md sets. A wider centre column does
-   * make the chosen raccoon read better — 0.78/1.95/0.78 was a real
-   * improvement on him — but it clipped the side names, and shrinking
-   * those below 14px to buy it is not a trade this file gets to make.
-   */
-  align-items: center;
-  gap: 0;
-  flex: 1 1 auto;
-  min-height: 0;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--s-2);
 }
 
 .slot {
-  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: flex-end;
-  gap: var(--s-1);
+  gap: var(--s-2);
   min-width: 0;
-  min-height: 0;
-  padding: 0;
-  overflow: hidden;
+  min-height: var(--touch-min);
+  padding: var(--s-2) var(--s-1) var(--s-3);
   border: var(--outline-w) solid var(--c-night-line);
   border-radius: var(--radius-l);
-  background: linear-gradient(to bottom, #1b1540 0%, #2a2159 62%, #342a66 100%);
-  opacity: 0.72;
+  background: linear-gradient(to bottom, #241c52 0%, #2a2159 100%);
+  color: var(--c-cream-soft);
   transition:
-    opacity var(--dur-base) var(--ease),
-    border-color var(--dur-base) var(--ease),
-    box-shadow var(--dur-base) var(--ease),
-    background var(--dur-base) var(--ease);
+    border-color var(--dur-fast) var(--ease),
+    background var(--dur-fast) var(--ease),
+    transform var(--dur-fast) var(--ease),
+    box-shadow var(--dur-fast) var(--ease);
+  animation: enter var(--dur-base) var(--ease) backwards;
+  animation-delay: calc(var(--i) * 60ms);
+}
+
+.slot:hover {
+  border-color: var(--c-gold-deep);
+}
+
+.slot:active {
+  transform: translateY(2px);
+  box-shadow: none;
 }
 
 .slotPicked {
-  opacity: 1;
+  color: var(--c-cream);
   border-color: var(--c-gold);
-  background: linear-gradient(to bottom, #1d1748 0%, #302661 58%, #3d3174 100%);
+  background: linear-gradient(to bottom, #3a2d6b 0%, #2e2461 100%);
+  transform: translateY(-2px);
   box-shadow:
-    0 0 0 1px rgb(245 180 39 / 35%),
+    0 var(--bevel-h) 0 var(--c-gold-deep),
     var(--shadow-glow);
+}
+
+.slotPicked:active {
+  transform: translateY(1px);
+  box-shadow: 0 0 0 var(--c-gold-deep);
+}
+
+/* The portrait disc. The picked one wears the crown from the app board. */
+.face {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: rgb(18 14 38 / 55%);
+  border: var(--outline-w) solid var(--c-night-edge);
+}
+
+.slotPicked .face {
+  border-color: var(--c-gold);
+  background: rgb(18 14 38 / 72%);
 }
 
 .crown {
   position: absolute;
-  /* Inside the card: the pedestal clips its own corners. */
-  top: var(--s-2);
-  left: 50%;
-  transform: translateX(-50%);
+  top: -10px;
+  right: -8px;
   display: grid;
   place-items: center;
-  width: 34px;
-  height: 34px;
+  width: 26px;
+  height: 26px;
   border-radius: 50%;
   background: var(--c-gold);
-  border: var(--outline-w) solid var(--c-ink);
+  border: 2px solid var(--c-ink);
   color: var(--c-ink);
   box-shadow: var(--shadow-card);
-}
-
-.art {
-  width: 100%;
-  flex: 1 1 auto;
-  min-height: 0;
-  /* A column, so the stage inside grows in height and the raccoon with it. */
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-}
-
-/*
- * The stage is sized from its own width: the camera frames the raccoon by
- * height, so a box taller than this crops the ears and the elbows off. The
- * canvases are transparent and run wider than their columns, which buys the
- * raccoons real size on a phone without the trio touching.
- */
-.art > * {
-  flex: 0 1 auto;
-  width: 100%;
-  aspect-ratio: 1 / 1.5;
-  /* A wide, short window (iPad landscape, a laptop) would otherwise make a
-     stage taller than the screen: the height is capped against the viewport,
-     and the raccoon simply stands with more air either side. */
-  max-height: 40vh;
-  align-self: center;
-}
-
-.slotPicked {
-  z-index: 1;
-  /* Clear of the crown, which is absolutely placed inside the card. */
-  padding-top: calc(34px + var(--s-2) + var(--s-1));
-}
-
-.slotPicked .art > * {
-  width: 100%;
-  aspect-ratio: 1 / 1.55;
-}
-
-.pick {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-  width: 100%;
-  max-width: 100%;
-  min-height: var(--touch-min);
-  padding: var(--s-2) var(--s-1) var(--s-2);
-  background: rgb(18 14 38 / 55%);
-  border-radius: var(--radius-m);
-  color: var(--c-cream);
 }
 
 .slotName {
@@ -253,7 +333,6 @@
   font-family: var(--font-display);
   font-size: var(--t-small);
   font-weight: 700;
-  letter-spacing: 0;
   text-transform: uppercase;
   text-align: center;
   line-height: 1.15;
@@ -262,27 +341,8 @@
   overflow-wrap: normal;
 }
 
-/* Each word is an atom: a break happens at a space or not at all. */
-.word {
-  white-space: nowrap;
-}
-
 .slotPicked .slotName {
-  font-size: var(--t-body);
-  letter-spacing: 0.03em;
   color: var(--c-gold);
-}
-
-.slotLine {
-  display: none;
-  font-size: var(--t-small);
-  line-height: 1.3;
-  color: var(--c-cream-soft);
-  text-align: center;
-}
-
-.slotPicked .slotLine {
-  display: block;
 }
 
 .houseLine {
@@ -359,17 +419,40 @@
   color: var(--c-cream-soft);
 }
 
-.swatches {
+.buildSliders {
   display: flex;
-  gap: var(--s-1);
-  margin-top: var(--s-1);
+  flex-direction: column;
+  gap: var(--s-2);
 }
 
-.swatch {
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  border: 2px solid var(--c-ink);
+/* The last step reads back what the player built, in their own words. */
+.summary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s-2);
+  margin-top: var(--s-3);
+}
+
+.summaryItem {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--s-2) var(--s-3);
+  border: var(--outline-w) solid var(--c-night-line);
+  border-radius: var(--radius-m);
+  background: rgb(18 14 38 / 45%);
+}
+
+.summaryKey {
+  font-size: var(--t-small);
+  color: var(--c-cream-soft);
+}
+
+.summaryValue {
+  font-family: var(--font-display);
+  font-size: var(--t-body);
+  font-weight: 700;
+  color: var(--c-gold);
 }
 
 /*
@@ -397,6 +480,21 @@
 }
 
 @media (min-width: 768px) {
+  .body {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    gap: var(--s-5);
+    align-items: start;
+  }
+
+  .stage {
+    min-height: min(540px, 58vh);
+  }
+
+  .stageShort {
+    max-height: none;
+  }
+
   .actions {
     justify-content: center;
     padding: var(--s-4) var(--s-6);
@@ -410,6 +508,31 @@
   .actions > *:first-child:not(:only-child) {
     flex: 0 1 160px;
   }
+
+  .headingTop {
+    font-size: var(--t-body);
+  }
+
+  .headingBottom {
+    font-size: var(--t-title);
+  }
+
+  .face {
+    width: 76px;
+    height: 76px;
+  }
+
+  .slotName {
+    font-size: var(--t-body);
+  }
+
+  .row {
+    gap: var(--s-4);
+  }
+
+  .summary {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
 }
 
 @keyframes enter {
@@ -421,116 +544,5 @@
   to {
     transform: translateY(0);
     opacity: 1;
-  }
-}
-
-@media (min-width: 768px) {
-  .slotLine {
-    display: block;
-  }
-
-  .row {
-    gap: var(--s-2);
-    padding: var(--s-5) var(--s-4) var(--s-4);
-  }
-}
-
-
-/*
- * The build step as a customiser: a category rail on the left, the live
- * raccoon beside it, the sliders under them on a phone and to the right on
- * anything wider.
- */
-.builder {
-  flex: 1 1 auto;
-  min-height: 0;
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  grid-template-rows: minmax(0, 1fr) auto;
-  gap: var(--s-3);
-}
-
-.rail {
-  /* A compact rail that hugs its categories. Style joins Build here later. */
-  align-self: start;
-  display: flex;
-  flex-direction: column;
-  gap: var(--s-2);
-  padding: var(--s-1);
-  border: var(--outline-w) solid var(--c-night-line);
-  border-radius: var(--radius-m);
-  background: rgb(18 14 38 / 45%);
-}
-
-.railItem {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 2px;
-  width: 64px;
-  min-height: var(--touch-min);
-  padding: var(--s-2) var(--s-1);
-  border: var(--outline-w) solid transparent;
-  border-radius: var(--radius-s);
-  color: var(--c-cream-soft);
-  transition:
-    color var(--dur-fast) var(--ease),
-    background var(--dur-fast) var(--ease),
-    border-color var(--dur-fast) var(--ease);
-}
-
-.railItem:hover:not(:disabled) {
-  color: var(--c-cream);
-  border-color: var(--c-night-edge);
-}
-
-.railItem:active:not(:disabled) {
-  background: var(--c-night-deep);
-}
-
-.railItem:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-}
-
-.railOn {
-  color: var(--c-gold);
-  border-color: var(--c-gold);
-  background: var(--c-night-lift);
-}
-
-.railLabel {
-  font-family: var(--font-display);
-  font-size: var(--t-small);
-  font-weight: 700;
-  letter-spacing: 0.02em;
-}
-
-.buildStage {
-  display: flex;
-  min-height: 0;
-  border: var(--outline-w) solid var(--c-night-line);
-  border-radius: var(--radius-m);
-  background: radial-gradient(ellipse at 50% 84%, #342a66 0%, var(--c-night) 64%);
-}
-
-.buildSliders {
-  grid-column: 1 / -1;
-  display: flex;
-  flex-direction: column;
-  gap: var(--s-2);
-}
-
-@media (min-width: 768px) {
-  .builder {
-    grid-template-columns: auto minmax(0, 1fr) minmax(0, 1.1fr);
-    grid-template-rows: minmax(0, 1fr);
-    gap: var(--s-4);
-  }
-
-  .buildSliders {
-    grid-column: auto;
-    justify-content: center;
   }
 }

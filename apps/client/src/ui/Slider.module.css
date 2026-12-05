@@ -77,7 +77,9 @@
   border-radius: 50%;
   background: var(--c-cream);
   border: var(--outline-w) solid var(--c-ink);
-  box-shadow: 0 2px 0 var(--c-gold-deep), var(--shadow-ambient);
+  box-shadow:
+    0 2px 0 var(--c-gold-deep),
+    var(--shadow-ambient);
   transition:
     transform var(--dur-fast) var(--ease),
     box-shadow var(--dur-fast) var(--ease);
@@ -89,13 +91,17 @@
   border-radius: 50%;
   background: var(--c-cream);
   border: var(--outline-w) solid var(--c-ink);
-  box-shadow: 0 2px 0 var(--c-gold-deep), var(--shadow-ambient);
+  box-shadow:
+    0 2px 0 var(--c-gold-deep),
+    var(--shadow-ambient);
   transition: transform var(--dur-fast) var(--ease);
 }
 
 @media (hover: hover) {
   .input:hover:not(:disabled)::-webkit-slider-thumb {
-    box-shadow: 0 2px 0 var(--c-gold-deep), var(--shadow-glow);
+    box-shadow:
+      0 2px 0 var(--c-gold-deep),
+      var(--shadow-glow);
   }
 }
 

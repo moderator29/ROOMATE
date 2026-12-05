@@ -1,0 +1,149 @@
+/* The workshop's own frame. Nothing here is part of the kit. */
+
+.page {
+  height: 100%;
+  overflow-y: auto;
+  padding: var(--s-4) var(--s-3) var(--s-7);
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-5);
+  background: var(--c-night-deep);
+  color: var(--c-cream);
+}
+
+.head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s-2);
+  padding-top: var(--s-3);
+}
+
+/*
+ * The wordmark fills whatever box it is given, by design, so the box is what
+ * sets its size. Screens do the same.
+ */
+.mark {
+  width: min(300px, 72vw);
+}
+
+.kicker {
+  font-family: var(--font-display);
+  font-size: var(--t-small);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--c-cream-soft);
+}
+
+.row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+}
+
+.rowTitle {
+  font-family: var(--font-display);
+  font-size: var(--t-heading);
+  color: var(--c-gold);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  border-bottom: 1px solid var(--c-night-line);
+  padding-bottom: var(--s-2);
+}
+
+.rowBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-4);
+}
+
+.wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-3);
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  gap: var(--s-3);
+}
+
+.hud {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-4);
+}
+
+/* The wheel places itself from a point, so it needs room around that point. */
+.wheel {
+  position: relative;
+  height: 220px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: var(--s-5);
+}
+
+/*
+ * A coach mark positions itself against the viewport. `transform` makes this
+ * box the containing block for it, so the sample stays inside its row
+ * instead of floating over the whole page.
+ */
+.coach {
+  position: relative;
+  min-height: 230px;
+  transform: translate(0);
+}
+
+.banner {
+  position: relative;
+  height: 150px;
+  border-radius: var(--radius-l);
+  border: var(--outline-w) solid var(--c-night-edge);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--s-1);
+  padding: var(--s-4);
+}
+
+.bannerText {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+}
+
+.bannerLine {
+  font-family: var(--font-display);
+  font-size: var(--t-heading);
+  font-weight: 700;
+}
+
+.bannerSub {
+  font-size: var(--t-small);
+  color: var(--c-cream-soft);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+@media (min-width: 768px) {
+  .page {
+    padding: var(--s-5) var(--s-6) var(--s-7);
+  }
+
+  .rowBody {
+    max-width: 920px;
+  }
+}

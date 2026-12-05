@@ -1,8 +1,5 @@
 export { BootScreen, type BootScreenProps } from './BootScreen.tsx';
-export {
-  CreateCharacterScreen,
-  type CreateCharacterScreenProps,
-} from './CreateCharacterScreen.tsx';
+export { CreateCharacterScreen } from './CreateCharacterScreen.tsx';
 export { RaccoonPreview, type RaccoonPreviewProps } from './RaccoonPreview.tsx';
 export { FlatCoach, type FlatCoachProps } from './FlatCoach.tsx';
 export { FlatScreen, type FlatScreenProps } from './FlatScreen.tsx';

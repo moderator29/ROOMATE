@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { House, Shirt, UserRoundCheck } from 'lucide-react';
 import { CHARACTERS, t } from '@roomate/content';
 import { Button, NightCity, RaccoonMark, Wordmark, tap } from '../ui/index.ts';
+import { RaccoonPreview } from './RaccoonPreview.tsx';
 import { useProfile } from '../state/profile.ts';
 import { useWelcomeStep } from '../state/welcome.ts';
 import { welcomeStepNumber, WELCOME_STEP_COUNT } from '../state/welcomeSteps.ts';
@@ -60,7 +61,9 @@ export function WelcomeScreen(): React.JSX.Element | null {
       <div className={styles.stage}>
         {step.id === 'hello' ? (
           <span className={styles.art}>
-            <RaccoonMark characterId={characterId} variant="body" size={132} />
+            <span className={styles.artGlow} aria-hidden="true" />
+            <RaccoonPreview characterId={characterId} height={260} testId="welcome-raccoon" />
+            <span className={styles.artFloor} aria-hidden="true" />
           </span>
         ) : null}
 

@@ -5,7 +5,9 @@
   border-radius: 50%;
   background: var(--c-night);
   border: 3px solid var(--c-gold);
-  box-shadow: inset 0 0 0 2px var(--c-ink), var(--shadow-ambient);
+  box-shadow:
+    inset 0 0 0 2px var(--c-ink),
+    var(--shadow-ambient);
   overflow: hidden;
   flex: none;
 }
@@ -28,5 +30,7 @@
 }
 
 .pressable:focus-visible {
-  box-shadow: inset 0 0 0 2px var(--c-ink), var(--focus-ring);
+  box-shadow:
+    inset 0 0 0 2px var(--c-ink),
+    var(--focus-ring);
 }

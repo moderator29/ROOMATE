@@ -15,7 +15,7 @@
   overflow-x: hidden;
   overscroll-behavior: contain;
   padding: calc(var(--s-5) + var(--safe-top)) calc(var(--s-4) + var(--safe-right))
-    calc(var(--s-4) + var(--safe-bottom)) calc(var(--s-4) + var(--safe-left));
+    calc(var(--s-5) + var(--safe-bottom)) calc(var(--s-4) + var(--safe-left));
 }
 
 .head {
@@ -34,21 +34,68 @@
   min-height: var(--s-6);
 }
 
+/*
+ * The hello card opens with the player's own raccoon, rendered, not drawn:
+ * the first screen after the title should not downgrade him to a sticker.
+ * He stands in a pool of light with a contact shadow, as on the title.
+ */
 .art {
-  filter: drop-shadow(0 12px 18px rgb(18 14 38 / 65%));
-  animation: bob 5.5s ease-in-out infinite;
+  position: relative;
+  display: block;
+  width: min(300px, 78vw);
+  filter: drop-shadow(0 16px 22px rgb(10 7 24 / 60%));
+}
+
+.artGlow {
+  position: absolute;
+  left: 50%;
+  top: 48%;
+  width: 104%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgb(245 180 39 / 26%),
+    rgb(124 77 219 / 14%) 52%,
+    transparent 70%
+  );
+  pointer-events: none;
+}
+
+.artFloor {
+  position: absolute;
+  left: 50%;
+  bottom: 1%;
+  width: 60%;
+  height: 30px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at center,
+    rgb(10 7 24 / 72%) 10%,
+    rgb(10 7 24 / 30%) 48%,
+    transparent 72%
+  );
+  pointer-events: none;
 }
 
 .badge {
+  position: relative;
   display: grid;
   place-items: center;
-  width: 108px;
-  height: 108px;
+  width: 124px;
+  height: 124px;
   border-radius: 50%;
   color: var(--c-ink);
-  background: var(--c-gold);
-  border: var(--outline-w) solid var(--c-gold-deep);
-  box-shadow: var(--shadow-card);
+  background: radial-gradient(circle at 50% 28%, #ffd271, var(--c-gold) 58%, var(--c-gold-deep));
+  border: var(--outline-w) solid var(--c-ink);
+  box-shadow:
+    0 0 0 8px rgb(245 180 39 / 14%),
+    0 0 0 18px rgb(245 180 39 / 7%),
+    var(--shadow-card),
+    var(--shadow-glow);
+  animation: bob 5.5s ease-in-out infinite;
 }
 
 .roster {
@@ -91,12 +138,12 @@
 .card {
   position: relative;
   z-index: 1;
+  margin-top: auto;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: var(--s-3);
   width: min(360px, 100%);
-  margin-top: var(--s-4);
   padding: var(--s-4);
   background: var(--c-night-lift);
   border: var(--outline-w) solid var(--c-night-edge);

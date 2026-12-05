@@ -53,10 +53,10 @@
   inset: 0;
   background: linear-gradient(
     180deg,
-    rgb(23 18 51 / 88%) 0%,
-    rgb(23 18 51 / 72%) 42%,
-    rgb(23 18 51 / 28%) 74%,
-    rgb(23 18 51 / 52%) 100%
+    rgb(23 18 51 / 93%) 0%,
+    rgb(23 18 51 / 82%) 46%,
+    rgb(23 18 51 / 40%) 76%,
+    rgb(23 18 51 / 62%) 100%
   );
 }
 
@@ -70,7 +70,12 @@
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(180deg, rgb(23 18 51 / 78%) 0%, rgb(34 26 74 / 34%) 34%, rgb(23 18 51 / 86%) 100%),
+    linear-gradient(
+      180deg,
+      rgb(23 18 51 / 78%) 0%,
+      rgb(34 26 74 / 34%) 34%,
+      rgb(23 18 51 / 86%) 100%
+    ),
     radial-gradient(ellipse at 50% 40%, rgb(245 180 39 / 12%), transparent 62%);
 }
 

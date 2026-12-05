@@ -114,7 +114,7 @@ export function Hud({ game, onSettings }: HudProps): React.JSX.Element {
               <Coins size={16} aria-hidden color="var(--c-gold)" />
               <span aria-label={`${formatCoins(balance)} coins`}>{formatCoins(balance)}</span>
             </span>
-            <FlatTabs />
+            <FlatTabs place="top" />
             <button
               type="button"
               className={cx(styles.iconButton, styles.settingsButton)}
@@ -158,6 +158,11 @@ export function Hud({ game, onSettings }: HudProps): React.JSX.Element {
         <EmoteButton game={game} />
         <ActionPrompt game={game} />
       </div>
+
+      {/* The seven-item bar from the board, docked where there is room for
+          it. On a narrow screen this stands down and the button above
+          takes over. */}
+      <FlatTabs place="bottom" />
 
       <EventSheet game={game} />
     </div>

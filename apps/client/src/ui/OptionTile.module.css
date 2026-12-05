@@ -77,7 +77,9 @@
   border-color: var(--c-ink);
   background: var(--c-gold);
   color: var(--c-ink);
-  box-shadow: 0 var(--bevel-h) 0 var(--c-gold-deep), var(--shadow-ambient);
+  box-shadow:
+    0 var(--bevel-h) 0 var(--c-gold-deep),
+    var(--shadow-ambient);
 }
 
 .selected .art {
@@ -90,7 +92,9 @@
 }
 
 .selected:focus-visible {
-  box-shadow: 0 var(--bevel-h) 0 var(--c-gold-deep), var(--focus-ring);
+  box-shadow:
+    0 var(--bevel-h) 0 var(--c-gold-deep),
+    var(--focus-ring);
 }
 
 .tile:disabled {

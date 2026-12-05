@@ -1,0 +1,529 @@
+import { useState } from 'react';
+import type { ReactNode } from 'react';
+import {
+  Bell,
+  Brush,
+  ChefHat,
+  Coffee,
+  Drama,
+  Hand,
+  Heart,
+  House,
+  MessageCircle,
+  Moon,
+  Palette,
+  Settings,
+  Shirt,
+  ShoppingBag,
+  Sparkles,
+  Trash2,
+  Trophy,
+  Users,
+  Utensils,
+} from 'lucide-react';
+import {
+  ActionTag,
+  AlertCard,
+  Avatar,
+  Badge,
+  Button,
+  ChoiceButton,
+  Chip,
+  CoachMark,
+  CoinChip,
+  EmptyState,
+  Field,
+  IconButton,
+  MenuRow,
+  Meter,
+  Modal,
+  NeedBar,
+  NightCity,
+  OptionTile,
+  Panel,
+  PlayerListPanel,
+  QuestCard,
+  RaccoonMark,
+  RadialMenu,
+  SegmentedControl,
+  Sheet,
+  Skeleton,
+  Slider,
+  SpeechBubble,
+  Spinner,
+  TabBar,
+  Toast,
+  Toggle,
+  TopBar,
+  Wordmark,
+} from '../index.ts';
+import styles from './gallery.module.css';
+
+/**
+ * Every component in the kit, in every state, on one page.
+ *
+ * It is a workshop, not a screen a player sees: it has no route and is not
+ * in the production build's inputs. Open it in dev at
+ * `/src/ui/gallery/index.html`, or point Playwright at it for the proof
+ * shots that go in `docs/screens/`.
+ */
+
+function Row({ title, children }: { title: string; children: ReactNode }): React.JSX.Element {
+  return (
+    <section className={styles.row}>
+      <h2 className={styles.rowTitle}>{title}</h2>
+      <div className={styles.rowBody}>{children}</div>
+    </section>
+  );
+}
+
+const PLAYERS = [
+  { id: 'a', name: 'Player_001', characterId: 'boss', level: 5, online: true, host: true },
+  { id: 'b', name: 'ChillRaccoon', characterId: 'freeloader', level: 4, online: true, host: false },
+  { id: 'c', name: 'DegenMaster', characterId: 'billpayer', level: 4, online: false, host: false },
+] as const;
+
+const TABS = [
+  { id: 'home', label: 'Home', icon: <House size={22} strokeWidth={2.4} /> },
+  { id: 'shop', label: 'Shop', icon: <ShoppingBag size={22} strokeWidth={2.4} /> },
+  { id: 'friends', label: 'Friends', icon: <Users size={22} strokeWidth={2.4} /> },
+  { id: 'stats', label: 'Stats', icon: <Trophy size={22} strokeWidth={2.4} /> },
+];
+
+const RADIAL = [
+  { id: 'cook', label: 'Cook', icon: <ChefHat size={18} strokeWidth={2.6} />, onSelect: () => {} },
+  {
+    id: 'chores',
+    label: 'Chores',
+    icon: <Brush size={18} strokeWidth={2.6} />,
+    onSelect: () => {},
+  },
+  { id: 'prank', label: 'Prank', icon: <Drama size={18} strokeWidth={2.6} />, onSelect: () => {} },
+  {
+    id: 'chat',
+    label: 'Chat',
+    icon: <MessageCircle size={18} strokeWidth={2.6} />,
+    onSelect: () => {},
+  },
+];
+
+export function Gallery(): React.JSX.Element {
+  const [name, setName] = useState('Raccoon OG');
+  const [quality, setQuality] = useState('medium');
+  const [style, setStyle] = useState('hoodie');
+  const [chip, setChip] = useState('walk');
+  const [tab, setTab] = useState('home');
+  const [sound, setSound] = useState(true);
+  const [volume, setVolume] = useState(0.6);
+  const [sheet, setSheet] = useState(false);
+  const [modal, setModal] = useState(false);
+
+  return (
+    <div className={styles.page}>
+      <header className={styles.head}>
+        <span className={styles.mark}>
+          <Wordmark width={260} idle={false} />
+        </span>
+        <p className={styles.kicker}>Component kit</p>
+      </header>
+
+      <Row title="Buttons">
+        <div className={styles.wrap}>
+          <Button>Primary</Button>
+          <Button variant="secondary">Secondary</Button>
+          <Button variant="calm">Calm</Button>
+          <Button variant="danger">Danger</Button>
+          <Button variant="ghost">Ghost</Button>
+        </div>
+        <div className={styles.wrap}>
+          <Button size="s">Small</Button>
+          <Button size="m">Medium</Button>
+          <Button size="l">Large</Button>
+          <Button size="xl">Play</Button>
+        </div>
+        <div className={styles.wrap}>
+          <Button icon={<Sparkles size={18} strokeWidth={2.6} />}>With icon</Button>
+          <Button loading>Loading</Button>
+          <Button disabled>Disabled</Button>
+          <Button variant="secondary" disabled>
+            Disabled
+          </Button>
+        </div>
+        <Button block size="l" icon={<House size={20} strokeWidth={2.6} />}>
+          Block
+        </Button>
+      </Row>
+
+      <Row title="Choices">
+        <div className={styles.stack}>
+          <ChoiceButton index={1} onClick={() => {}}>
+            Give it back
+          </ChoiceButton>
+          <ChoiceButton index={2} onClick={() => {}} hint="Costs 40 Coins">
+            Share it
+          </ChoiceButton>
+          <ChoiceButton index={3} risky onClick={() => {}}>
+            Ignore him
+          </ChoiceButton>
+          <ChoiceButton index={4} disabled onClick={() => {}} hint="You are too tired">
+            Start an argument
+          </ChoiceButton>
+        </div>
+      </Row>
+
+      <Row title="Icon buttons and chips">
+        <div className={styles.wrap}>
+          <IconButton icon={<Settings size={20} />} label="Settings" onClick={() => {}} />
+          <IconButton
+            icon={<Sparkles size={20} />}
+            label="Randomise"
+            tone="gold"
+            onClick={() => {}}
+          />
+          <IconButton icon={<Trash2 size={20} />} label="Delete" tone="danger" onClick={() => {}} />
+          <IconButton icon={<Bell size={20} />} label="Alerts" disabled onClick={() => {}} />
+          <Badge tone="coral" label="3 new">
+            3
+          </Badge>
+          <Badge tone="gold">New</Badge>
+          <Badge tone="jade">Host</Badge>
+          <Badge tone="quiet">Lv. 5</Badge>
+        </div>
+        <div className={styles.wrap}>
+          {['idle', 'walk', 'run'].map((id) => (
+            <Chip
+              key={id}
+              selected={chip === id}
+              onClick={() => {
+                setChip(id);
+              }}
+            >
+              {id}
+            </Chip>
+          ))}
+          <Chip icon={<Heart size={16} strokeWidth={2.6} />}>Static</Chip>
+          <Chip onClick={() => {}} disabled>
+            Disabled
+          </Chip>
+        </div>
+      </Row>
+
+      <Row title="Selection">
+        <SegmentedControl
+          label="Graphics quality"
+          block
+          value={quality}
+          onChange={setQuality}
+          options={[
+            { id: 'low', label: 'Low' },
+            { id: 'medium', label: 'Medium' },
+            { id: 'high', label: 'High' },
+          ]}
+        />
+        <SegmentedControl
+          label="View"
+          value={style}
+          onChange={setStyle}
+          options={[
+            { id: 'hoodie', label: 'Outfit', icon: <Shirt size={16} strokeWidth={2.6} /> },
+            { id: 'colour', label: 'Colour', icon: <Palette size={16} strokeWidth={2.6} /> },
+            { id: 'locked', label: 'Locked', disabled: true },
+          ]}
+        />
+        <div className={styles.grid}>
+          <OptionTile
+            label="Red hoodie"
+            selected
+            art={<Shirt size={28} strokeWidth={2.2} />}
+            onClick={() => {}}
+          />
+          <OptionTile
+            label="Shades"
+            art={<Moon size={28} strokeWidth={2.2} />}
+            onClick={() => {}}
+          />
+          <OptionTile
+            label="Mug"
+            note="120"
+            art={<Coffee size={28} strokeWidth={2.2} />}
+            onClick={() => {}}
+          />
+          <OptionTile
+            label="Gold chain"
+            locked
+            art={<Sparkles size={28} strokeWidth={2.2} />}
+            onClick={() => {}}
+          />
+        </div>
+      </Row>
+
+      <Row title="Menu rows">
+        <div className={styles.stack}>
+          <MenuRow
+            title="Play"
+            subtitle="Jump into the chaos"
+            tone="gold"
+            icon={<House size={24} strokeWidth={2.6} />}
+            art={<RaccoonMark characterId="boss" size={44} />}
+            onClick={() => {}}
+          />
+          <MenuRow
+            title="Create character"
+            subtitle="Be who you want"
+            tone="violet"
+            icon={<Shirt size={24} strokeWidth={2.6} />}
+            onClick={() => {}}
+          />
+          <MenuRow
+            title="Settings"
+            subtitle="Adjust your game"
+            tone="jade"
+            icon={<Settings size={24} strokeWidth={2.6} />}
+            onClick={() => {}}
+          />
+          <MenuRow
+            title="Leaderboard"
+            subtitle="Not yet open"
+            tone="coral"
+            disabled
+            icon={<Trophy size={24} strokeWidth={2.6} />}
+            onClick={() => {}}
+          />
+        </div>
+      </Row>
+
+      <Row title="Bars and panels">
+        <TopBar
+          name="Player_001"
+          characterId="boss"
+          level={5}
+          xpFraction={0.42}
+          coinsMinor={125000}
+        />
+        <Panel title="Needs">
+          <div className={styles.stack}>
+            <NeedBar label="Health" value={0.72} tone="health" icon={<Heart size={16} />} />
+            <NeedBar label="Hunger" value={0.45} tone="hunger" icon={<Utensils size={16} />} />
+            <NeedBar label="Sanity" value={0.12} tone="sanity" icon={<Sparkles size={16} />} />
+          </div>
+        </Panel>
+        <Panel title="Progress" tone="gold" action={<Badge tone="gold">New</Badge>}>
+          <div className={styles.stack}>
+            <Meter label="Experience" value={0.62} showValue />
+            <Meter label="Rent saved" value={0.3} tone="jade" showValue />
+            <Meter label="Patience" value={0.85} tone="coral" showValue />
+          </div>
+        </Panel>
+        <div className={styles.wrap}>
+          <CoinChip amountMinor={125000} onAdd={() => {}} />
+          <CoinChip amountMinor={4200} />
+          <Avatar characterId="freeloader" size={52} onClick={() => {}} label="Profile" />
+          <Avatar characterId="landlord" size={52} />
+        </div>
+      </Row>
+
+      <Row title="Forms">
+        <Field
+          label="Name"
+          value={name}
+          onChange={setName}
+          maxLength={16}
+          showCount
+          hint="Twelve letters or fewer reads best"
+        />
+        <Field
+          label="Flat code"
+          value=""
+          onChange={() => {}}
+          placeholder="Six letters"
+          error="That flat is full. Try another code."
+        />
+        <Field
+          label="Locked"
+          value="Player_001"
+          onChange={() => {}}
+          disabled
+          hint="Set once, kept forever"
+        />
+        <Panel>
+          <Toggle label="Sound" hint="Music and effects" checked={sound} onChange={setSound} />
+          <Toggle label="Reduced motion" checked={false} onChange={() => {}} />
+          <Toggle
+            label="Cloud save"
+            hint="Not in the demo"
+            checked={false}
+            disabled
+            onChange={() => {}}
+          />
+          <Slider label="Volume" value={volume} onChange={setVolume} />
+          <Slider
+            label="Height"
+            value={0.4}
+            onChange={() => {}}
+            minLabel="Shorter"
+            maxLabel="Taller"
+          />
+          <Slider label="Music" value={0.2} onChange={() => {}} disabled readout="Off" />
+        </Panel>
+      </Row>
+
+      <Row title="In the flat">
+        <div className={styles.hud}>
+          <PlayerListPanel players={PLAYERS} capacity={4} />
+          <QuestCard name="Pay the rent" condition="Collect 1,000 Coins by Day 14" progress={0.4} />
+          <AlertCard
+            title="Rent due soon"
+            countdown="Two days left"
+            actionLabel="View"
+            onAction={() => {}}
+          />
+          <div className={styles.wrap}>
+            <ActionTag
+              label="Take food"
+              icon={<Hand size={16} strokeWidth={2.6} />}
+              onClick={() => {}}
+            />
+            <ActionTag label="Wash dishes" icon={<Utensils size={16} strokeWidth={2.6} />} />
+            <ActionTag
+              label="Cook"
+              icon={<ChefHat size={16} strokeWidth={2.6} />}
+              disabled
+              onClick={() => {}}
+            />
+          </div>
+          <div className={styles.wrap}>
+            <SpeechBubble speaker="Sneaky roommate" text="Yo! This pizza was mine." />
+            <SpeechBubble text="Another day in this crazy house." tail="right" />
+          </div>
+          <div className={styles.wheel}>
+            <RadialMenu actions={RADIAL} testId="gallery-wheel" />
+          </div>
+        </div>
+      </Row>
+
+      <Row title="Waiting and nothing">
+        <div className={styles.wrap}>
+          <Spinner />
+          <Spinner size={40} />
+          <Button loading>Loading</Button>
+        </div>
+        <Panel>
+          <div className={styles.stack}>
+            <Skeleton height={28} width="60%" />
+            <Skeleton lines={3} />
+            <Skeleton circle width={48} height={48} />
+          </div>
+        </Panel>
+        <Panel flush>
+          <EmptyState
+            icon={<Users size={40} strokeWidth={2} />}
+            title="No roommates yet"
+            line="Invite someone, or wait for a stranger to move in."
+            action={<Button size="s">Invite</Button>}
+          />
+        </Panel>
+      </Row>
+
+      <Row title="Messages">
+        <div className={styles.stack}>
+          <Toast message="Saved" tone="success" />
+          <Toast message="That flat is full" tone="warning" />
+          <Toast message="Rent goes up on Friday" tone="info" />
+        </div>
+        <div className={styles.wrap}>
+          <Button
+            onClick={() => {
+              setSheet(true);
+            }}
+            testId="open-sheet"
+          >
+            Open sheet
+          </Button>
+          <Button
+            variant="secondary"
+            onClick={() => {
+              setModal(true);
+            }}
+            testId="open-modal"
+          >
+            Open modal
+          </Button>
+        </div>
+        <div className={styles.coach}>
+          <CoachMark
+            anchor="centre"
+            title="Move with the stick"
+            line="Drag the circle on the left to walk around the flat."
+            stepNumber={2}
+            stepCount={4}
+            progressLabel="Step 2 of 4"
+            actionLabel="Got it"
+            onAction={() => {}}
+            skipLabel="Skip the tour"
+            onSkip={() => {}}
+          />
+        </div>
+      </Row>
+
+      <Row title="Backdrop and navigation">
+        <div className={styles.banner}>
+          <NightCity variant="strip" />
+          <div className={styles.bannerText}>
+            <span className={styles.bannerLine}>Four raccoons, one kitchen, rent on Friday.</span>
+            <span className={styles.bannerSub}>Survive. Decide. Repeat.</span>
+          </div>
+        </div>
+        <TabBar items={TABS} activeId={tab} onSelect={setTab} />
+      </Row>
+
+      <Sheet
+        open={sheet}
+        title="More"
+        onClose={() => {
+          setSheet(false);
+        }}
+      >
+        <div className={styles.stack}>
+          <MenuRow
+            title="Map"
+            subtitle="Open"
+            tone="violet"
+            icon={<House size={24} strokeWidth={2.6} />}
+            onClick={() => {}}
+          />
+          <Button block>Close</Button>
+        </div>
+      </Sheet>
+
+      <Modal
+        open={modal}
+        title="Leave the flat?"
+        onClose={() => {
+          setModal(false);
+        }}
+        actions={
+          <>
+            <Button
+              variant="secondary"
+              onClick={() => {
+                setModal(false);
+              }}
+            >
+              Stay
+            </Button>
+            <Button
+              variant="danger"
+              onClick={() => {
+                setModal(false);
+              }}
+            >
+              Leave
+            </Button>
+          </>
+        }
+      >
+        Your roommates carry on without you. The rent does too.
+      </Modal>
+    </div>
+  );
+}

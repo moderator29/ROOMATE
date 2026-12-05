@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
-import { House } from 'lucide-react';
+import { House, X } from 'lucide-react';
 import { cx } from './cx.ts';
 import { tap } from './haptics.ts';
 import { vars } from './style.ts';
@@ -108,7 +108,13 @@ export function RadialMenu({
         }}
         data-testid="radial-centre"
       >
-        {centreIcon ?? <House size={28} strokeWidth={2.6} />}
+        {/* Open, the button closes the wheel, so it says so with a cross. A
+            rotated house reads as a house someone knocked over. */}
+        {open ? (
+          <X size={28} strokeWidth={3} />
+        ) : (
+          (centreIcon ?? <House size={28} strokeWidth={2.6} />)
+        )}
       </button>
     </div>
   );

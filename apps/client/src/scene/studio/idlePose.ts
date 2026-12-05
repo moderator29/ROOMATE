@@ -11,7 +11,7 @@
  * byte of animation data.
  */
 
-import { Euler, Quaternion, type Object3D } from 'three';
+import { Euler, Quaternion, Vector3, type Object3D } from 'three';
 import { STAGE_IDLE, STAGE_POSES, type PoseBone } from '@roomate/content';
 
 interface PosedBone {
@@ -82,6 +82,72 @@ export function applyPose(stance: Stance): void {
   // which was throwing him round to face the back wall once a cycle.
   for (const { bone, rest } of stance.spine) bone.quaternion.slerp(rest, 1 - STAGE_IDLE.bodyTurn);
   for (const { bone, offset } of stance.bones) bone.quaternion.multiply(offset);
+}
+
+/**
+ * How far the stabiliser turns the raccoon, so the stage can turn him back.
+ *
+ * Pulling the hips towards the rotation the file was authored in stops the
+ * clip swinging him round — and also parks him facing wherever that bind
+ * pose happens to point, which for this rig is most of the way towards the
+ * back wall. That is why the character test's "Three-quarter" button showed
+ * the back of his head: the angle it asked for was correct and the body
+ * under it was not.
+ *
+ * Rather than a hand-measured constant per character, the offset is read off
+ * the rig itself: the body's heading is sampled before and after the pull,
+ * once, on the frame the model is seated, and the difference is handed back
+ * for the stage to add to its own rotation. Measured once and frozen, so the
+ * clip's own slow swing — the thing the pull is there to damp — is not let
+ * back in.
+ *
+ * Returns radians, or 0 for a rig with no hips to measure.
+ */
+export function measureTurnOffset(stance: Stance): number {
+  const hips = stance.spine[0]?.bone;
+  if (!hips) {
+    applyPose(stance);
+    return 0;
+  }
+  const column = flattestAxis(hips);
+  if (column === null) {
+    applyPose(stance);
+    return 0;
+  }
+  const before = headingOf(hips, column);
+  applyPose(stance);
+  const after = headingOf(hips, column);
+  return Math.atan2(Math.sin(before - after), Math.cos(before - after));
+}
+
+const axis = new Vector3();
+
+/**
+ * Which of the bone's own three axes lies closest to the floor, or null if
+ * none of them does. Any fixed horizontal axis will do — the heading is only
+ * ever compared with another reading of the same one — but it has to be the
+ * same axis both times, so it is chosen once and passed in.
+ */
+function flattestAxis(bone: Object3D): number | null {
+  bone.updateWorldMatrix(true, false);
+  let best: number | null = null;
+  let flattest = 0.1;
+  for (let column = 0; column < 3; column += 1) {
+    axis.setFromMatrixColumn(bone.matrixWorld, column).normalize();
+    const horizontal = Math.hypot(axis.x, axis.z);
+    if (horizontal > flattest) {
+      flattest = horizontal;
+      best = column;
+    }
+  }
+  return best;
+}
+
+/** Which way one axis of a bone points, as an angle about the vertical. */
+function headingOf(bone: Object3D, column: number): number {
+  bone.updateWorldMatrix(true, false);
+  axis.setFromMatrixColumn(bone.matrixWorld, column);
+  return Math.atan2(axis.x, axis.z);
 }
 
 /** How far the chest has risen, in metres, at this point in the breath. */

@@ -15,12 +15,32 @@ import { CAMERA, CAMERA_ZOOM, type CameraZoom, type ZoomTuning } from '@roomate/
 
 const DEG = Math.PI / 180;
 
+/**
+ * How far above the horizon the camera sits, in degrees.
+ *
+ * Reference 04 looks into the room from a little above standing height: you
+ * read the wall panelling as wall, the floor is foreshortened, and a raccoon
+ * standing on it is a character rather than a shape seen from above. The
+ * values in `packages/content` are five to six degrees higher than that and
+ * the flat was reading closer to a plan view, which is the one real gap
+ * between what we draw and what the reference shows.
+ *
+ * These belong in `packages/content` beside the rest of `CAMERA`; that
+ * package belongs to another agent this pass, so the two angles are named
+ * here and flagged in the report. Everything else — field of view, yaw, the
+ * blend between the two — still comes from content.
+ */
+export const PITCH = {
+  landscape: 27,
+  portrait: 36,
+} as const;
+
 /** Where the camera sits for a given focus point and distance. */
 export function pitchForAspect(aspect: number): number {
-  const { portraitAspect, landscapeAspect, pitchPortrait, pitchLandscape } = CAMERA;
+  const { portraitAspect, landscapeAspect } = CAMERA;
   const t = (aspect - portraitAspect) / (landscapeAspect - portraitAspect);
   const clamped = Math.min(Math.max(t, 0), 1);
-  return pitchPortrait + (pitchLandscape - pitchPortrait) * clamped;
+  return PITCH.portrait + (PITCH.landscape - PITCH.portrait) * clamped;
 }
 
 export function cameraOffset(distance: number, pitchDegrees: number): Vector3 {

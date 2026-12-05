@@ -527,6 +527,35 @@
   }
 }
 
+/* Wide enough for the docked tab bar: the cards stand on top of it. */
+@media (min-width: 1000px) {
+  .cards {
+    bottom: calc(var(--safe-bottom) + 92px);
+  }
+}
+
+/*
+ * A phone has one patch of screen that is neither thumb nor room, and the
+ * quest card and a speech bubble both want it: a roommate's first line
+ * landed across "CURRENT QUEST" and left it reading "CU". Somebody talking
+ * is the most interesting thing on the screen and a quest card is the least,
+ * so for the few seconds a line is up the cards step aside. On an iPad or a
+ * desktop there is room for both and neither moves.
+ */
+@media (max-width: 759px) {
+  .hud:has([data-testid='speech-layer']) .cards {
+    opacity: 0;
+    transform: translateY(8px);
+    pointer-events: none;
+  }
+
+  .cards {
+    transition:
+      opacity var(--dur-base) var(--ease),
+      transform var(--dur-base) var(--ease);
+  }
+}
+
 /*
  * While the wheel is open its pills fan across the lower half of a phone, so
  * the cards step out of the way rather than sit under them. The shared
@@ -546,15 +575,22 @@
 /* --- the in-flat tabs ---------------------------------------------------- */
 
 /*
- * Only on an iPad or a desktop: a phone's bottom edge belongs to the thumb
- * stick and the action cluster, and the seven tabs live behind one button in
- * the top row there instead.
+ * Only on a wide screen: the bottom edge belongs to the thumb stick on the
+ * left and the action cluster on the right, so the bar is inset clear of
+ * both rather than running under them. Narrower than that — a phone, and an
+ * iPad in portrait, where seven labels would be squeezed — the same seven
+ * live behind one button in the top row instead.
+ *
+ * It was a direct child of the top row before, which the `.hud > .tabs`
+ * selector never matched, so the bar laid itself out inline beside the coin
+ * chip and sat on top of the needs card with its labels wrapped in half.
  */
-.hud > .tabs {
+.tabs {
   position: absolute;
-  left: 0;
-  right: 0;
   bottom: 0;
+  /* Clear of the 142px joystick pad and of the action cluster. */
+  left: calc(var(--safe-left) + 170px);
+  right: calc(var(--safe-right) + 180px);
 }
 
 .tabsButton {

@@ -19,7 +19,9 @@
   border-radius: var(--radius-xl);
   background: var(--row-colour);
   color: var(--c-cream);
-  box-shadow: 0 var(--bevel-h) 0 var(--row-bevel), var(--shadow-ambient);
+  box-shadow:
+    0 var(--bevel-h) 0 var(--row-bevel),
+    var(--shadow-ambient);
   overflow: hidden;
   transition:
     transform var(--dur-fast) var(--ease),
@@ -44,12 +46,16 @@
 
 .row:active:not(:disabled) {
   transform: translateY(var(--bevel-h));
-  box-shadow: 0 0 0 var(--row-bevel), var(--shadow-press);
+  box-shadow:
+    0 0 0 var(--row-bevel),
+    var(--shadow-press);
 }
 
 /* Spelled out so the ring does not replace the bevel the row stands on. */
 .row:focus-visible {
-  box-shadow: 0 var(--bevel-h) 0 var(--row-bevel), var(--focus-ring);
+  box-shadow:
+    0 var(--bevel-h) 0 var(--row-bevel),
+    var(--focus-ring);
 }
 
 .row:disabled {

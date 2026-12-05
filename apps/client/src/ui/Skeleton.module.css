@@ -1,11 +1,16 @@
 .skeleton {
   display: block;
   border-radius: var(--radius-m);
+  /*
+   * The base is darker than any surface a skeleton is drawn on. It used to
+   * be --c-night-lift, which is the panel colour itself, so a loading card
+   * inside a panel was an invisible gap with a faint sheen crossing it.
+   */
   background: linear-gradient(
     100deg,
-    var(--c-night-lift) 20%,
-    var(--c-night-line) 42%,
-    var(--c-night-lift) 64%
+    rgb(12 9 26 / 72%) 20%,
+    var(--c-night-edge) 42%,
+    rgb(12 9 26 / 72%) 64%
   );
   background-size: 260% 100%;
   animation: shimmer 1500ms linear infinite;

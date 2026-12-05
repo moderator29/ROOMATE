@@ -1,16 +1,26 @@
 import { useRef, useState } from 'react';
-import type { ReactNode } from 'react';
-import { Crown, PersonStanding, RotateCcw, Shuffle, Undo2 } from 'lucide-react';
+import { Crown, RotateCcw, Shuffle, Undo2 } from 'lucide-react';
 import {
   BUILD_RANGE,
   DEMO_CHARACTERS,
   PERSONALITIES,
   getCharacter,
+  getPersonality,
   t,
-  type CharacterId,
 } from '@roomate/content';
 import { createRng, seedFromString, type RngState } from '@roomate/sim';
-import { Button, Field, IconButton, Panel, Screen, Slider, cx, tap, vars } from '../ui/index.ts';
+import {
+  Button,
+  Field,
+  IconButton,
+  Panel,
+  RaccoonMark,
+  Screen,
+  Slider,
+  cx,
+  tap,
+  vars,
+} from '../ui/index.ts';
 import { RaccoonPreview } from './RaccoonPreview.tsx';
 import { displayNameError, DISPLAY_NAME_MAX, useProfile } from '../state/profile.ts';
 import { useRouter } from '../state/router.ts';
@@ -36,8 +46,11 @@ const STEPS = [
   t('create.step.name'),
 ] as const;
 
-/** How tall a pedestal raccoon may be before the step runs out of room. */
-const STAGE_FLOOR = { picked: 200, other: 112 } as const;
+/**
+ * The floor the shared stage never goes under. The last step gives some of
+ * it back to the name field and the read-back, which need the room more.
+ */
+const STAGE_FLOOR = { step: 190, name: 150 } as const;
 
 /** A build value as a 0-to-1 slider position, and back again. */
 function fraction(value: number, min: number, max: number): number {
@@ -72,18 +85,17 @@ function NameInWords({ name }: { readonly name: string }): React.JSX.Element {
   );
 }
 
-export interface CreateCharacterScreenProps {
-  /**
-   * A live 3D preview for one pedestal. Leave it out and the screen draws the
-   * character's own silhouette and colours instead, which is what Gate 1
-   * ships until the turning raccoons land.
-   */
-  readonly renderPreview?: (characterId: CharacterId, selected: boolean) => ReactNode;
-}
-
-export function CreateCharacterScreen({
-  renderPreview,
-}: CreateCharacterScreenProps): React.JSX.Element {
+/**
+ * The character creator.
+ *
+ * One stage, four steps. The raccoon you are building stands on the same lit
+ * pedestal the whole way through and never unmounts, so changing a step
+ * changes the controls under him and nothing else: he is the screen, and the
+ * step is a drawer beneath him. That is also why there is one canvas on this
+ * screen rather than four — the three choices below are the game's own flat
+ * marks, and the rendered raccoon is the one you have picked.
+ */
+export function CreateCharacterScreen(): React.JSX.Element {
   const go = useRouter((s) => s.go);
   const back = useRouter((s) => s.back);
   const profile = useProfile();
@@ -115,12 +127,8 @@ export function CreateCharacterScreen({
     setHistory((current) => applyChange(current, kind, { ...current.current, ...next }));
   };
 
-  // The chosen raccoon stands in the middle, as on the founder's board.
-  const others = DEMO_CHARACTERS.filter((c) => c.id !== characterId);
-  const chosen = DEMO_CHARACTERS.find((c) => c.id === characterId) ?? DEMO_CHARACTERS[0];
-  const ordered = [others[0], chosen, others[1]].filter(
-    (c): c is (typeof DEMO_CHARACTERS)[number] => c !== undefined,
-  );
+  const chosen = getCharacter(characterId);
+  const chosenPersonality = getPersonality(personality);
 
   const nameError = touched ? displayNameError(name) : null;
   const canFinish = displayNameError(name) === null;
@@ -150,7 +158,7 @@ export function CreateCharacterScreen({
   return (
     <Screen
       testId="create-screen"
-      fill={step === 0 || step === 2}
+      fill
       header={
         <SubHeader
           title={t('create.title')}
@@ -228,41 +236,50 @@ export function CreateCharacterScreen({
         ))}
       </ol>
 
-      {step === 0 ? (
-        <section className={cx(styles.chooser, styles.stepIn)}>
-          <h2 className={styles.heading}>
-            <span className={styles.headingTop}>{t('create.heading.top')}</span>
-            <span className={styles.headingBottom}>{t('create.heading.bottom')}</span>
-          </h2>
+      <div className={styles.body}>
+        {/* The stage. Mounted once and shared by all four steps. */}
+        <section className={cx(styles.stage, step === 3 && styles.stageShort)}>
+          <span className={styles.stageGlow} aria-hidden="true" />
+          <div className={styles.stageArt}>
+            <RaccoonPreview
+              characterId={characterId}
+              animated
+              interactive
+              grow
+              height={step === 3 ? STAGE_FLOOR.name : STAGE_FLOOR.step}
+              build={build}
+              testId="hero-preview"
+            />
+            <span className={styles.stageFloor} aria-hidden="true" />
+          </div>
 
-          <div className={styles.row}>
-            {ordered.map((character) => {
-              const selected = character.id === characterId;
-              return (
-                <div key={character.id} className={cx(styles.slot, selected && styles.slotPicked)}>
-                  {selected ? (
-                    <span className={styles.crown} aria-hidden="true">
-                      <Crown size={22} strokeWidth={2.6} />
-                    </span>
-                  ) : null}
+          <div className={styles.plate}>
+            <span className={styles.plateName}>
+              <NameInWords name={chosen.name} />
+            </span>
+            <span className={styles.plateLine}>
+              {step === 0 ? chosen.tagline : chosenPersonality.name}
+            </span>
+          </div>
+          <p className={styles.hint}>{t('create.turn.hint')}</p>
+        </section>
 
-                  <div className={styles.art}>
-                    {renderPreview?.(character.id, selected) ?? (
-                      <RaccoonPreview
-                        characterId={character.id}
-                        animated
-                        interactive={selected}
-                        grow
-                        height={selected ? STAGE_FLOOR.picked : STAGE_FLOOR.other}
-                        build={selected ? build : getCharacter(character.id).build}
-                        testId={`preview-${character.id}`}
-                      />
-                    )}
-                  </div>
+        {step === 0 ? (
+          <section className={cx(styles.chooser, styles.stepIn)}>
+            <h2 className={styles.heading}>
+              <span className={styles.headingTop}>{t('create.heading.top')}</span>
+              <span className={styles.headingBottom}>{t('create.heading.bottom')}</span>
+            </h2>
 
+            <div className={styles.row}>
+              {DEMO_CHARACTERS.map((character, i) => {
+                const selected = character.id === characterId;
+                return (
                   <button
+                    key={character.id}
                     type="button"
-                    className={styles.pick}
+                    className={cx(styles.slot, selected && styles.slotPicked)}
+                    style={vars({ '--i': String(i) })}
                     onClick={() => {
                       tap();
                       change(
@@ -273,71 +290,52 @@ export function CreateCharacterScreen({
                     aria-pressed={selected}
                     data-testid={`pedestal-${character.id}`}
                   >
+                    <span className={styles.face}>
+                      <RaccoonMark characterId={character.id} size={52} />
+                      {selected ? (
+                        <span className={styles.crown} aria-hidden="true">
+                          <Crown size={15} strokeWidth={2.8} />
+                        </span>
+                      ) : null}
+                    </span>
                     <span className={styles.slotName}>
                       <NameInWords name={character.name} />
                     </span>
-                    <span className={styles.slotLine}>{character.tagline}</span>
                   </button>
-                </div>
-              );
-            })}
-          </div>
-
-          <p className={styles.houseLine}>{t('create.house.line')}</p>
-        </section>
-      ) : null}
-
-      {step === 1 ? (
-        <Panel title={t('create.personality.heading')} className={cx(styles.stepIn)}>
-          <div className={styles.options}>
-            {PERSONALITIES.map((option, i) => (
-              <button
-                key={option.id}
-                type="button"
-                className={cx(styles.option, option.id === personality && styles.chosen)}
-                style={vars({ '--i': String(i) })}
-                onClick={() => {
-                  tap();
-                  change({ personality: option.id }, 'personality');
-                }}
-                aria-pressed={option.id === personality}
-                data-testid={`personality-${option.id}`}
-              >
-                <span className={styles.optionName}>{option.name}</span>
-                <span className={styles.optionBlurb}>{option.blurb}</span>
-              </button>
-            ))}
-          </div>
-        </Panel>
-      ) : null}
-
-      {step === 2 ? (
-        <Panel title={t('create.build.heading')} fill className={cx(styles.stepIn)}>
-          <div className={styles.builder}>
-            <nav className={styles.rail} aria-label={t('create.build.heading')}>
-              <button
-                type="button"
-                className={cx(styles.railItem, styles.railOn)}
-                aria-pressed
-                data-testid="rail-build"
-              >
-                <PersonStanding size={24} strokeWidth={2.4} />
-                <span className={styles.railLabel}>{t('create.build.category')}</span>
-              </button>
-            </nav>
-
-            <div className={styles.buildStage}>
-              <RaccoonPreview
-                characterId={characterId}
-                animated
-                interactive
-                grow
-                height={180}
-                build={build}
-                testId="build-preview"
-              />
+                );
+              })}
             </div>
 
+            <p className={styles.houseLine}>{t('create.house.line')}</p>
+          </section>
+        ) : null}
+
+        {step === 1 ? (
+          <Panel title={t('create.personality.heading')} className={cx(styles.stepIn)}>
+            <div className={styles.options}>
+              {PERSONALITIES.map((option, i) => (
+                <button
+                  key={option.id}
+                  type="button"
+                  className={cx(styles.option, option.id === personality && styles.chosen)}
+                  style={vars({ '--i': String(i) })}
+                  onClick={() => {
+                    tap();
+                    change({ personality: option.id }, 'personality');
+                  }}
+                  aria-pressed={option.id === personality}
+                  data-testid={`personality-${option.id}`}
+                >
+                  <span className={styles.optionName}>{option.name}</span>
+                  <span className={styles.optionBlurb}>{option.blurb}</span>
+                </button>
+              ))}
+            </div>
+          </Panel>
+        ) : null}
+
+        {step === 2 ? (
+          <Panel title={t('create.build.heading')} className={cx(styles.stepIn)}>
             <div className={styles.buildSliders}>
               <Slider
                 label={t('create.build.height')}
@@ -415,28 +413,48 @@ export function CreateCharacterScreen({
               />
               <p className={styles.tagline}>{t('create.build.note')}</p>
             </div>
-          </div>
-        </Panel>
-      ) : null}
+          </Panel>
+        ) : null}
 
-      {step === 3 ? (
-        <Panel title={t('create.name.heading')} className={cx(styles.stepIn)}>
-          <Field
-            label={t('create.name.label')}
-            value={name}
-            onChange={(value) => {
-              setTouched(true);
-              change({ name: value }, 'name');
-            }}
-            placeholder={t('create.name.placeholder')}
-            error={nameError}
-            hint={t('create.name.hint')}
-            maxLength={DISPLAY_NAME_MAX}
-            showCount
-            testId="name-field"
-          />
-        </Panel>
-      ) : null}
+        {step === 3 ? (
+          <Panel title={t('create.name.heading')} className={cx(styles.stepIn)}>
+            <Field
+              label={t('create.name.label')}
+              value={name}
+              onChange={(value) => {
+                setTouched(true);
+                change({ name: value }, 'name');
+              }}
+              placeholder={t('create.name.placeholder')}
+              error={nameError}
+              hint={t('create.name.hint')}
+              maxLength={DISPLAY_NAME_MAX}
+              showCount
+              testId="name-field"
+            />
+
+            {/* What the player has actually built, in their own words. */}
+            <dl className={styles.summary}>
+              <div className={styles.summaryItem}>
+                <dt className={styles.summaryKey}>{t('create.step.raccoon')}</dt>
+                <dd className={styles.summaryValue}>{chosen.name}</dd>
+              </div>
+              <div className={styles.summaryItem}>
+                <dt className={styles.summaryKey}>{t('create.step.personality')}</dt>
+                <dd className={styles.summaryValue}>{chosenPersonality.name}</dd>
+              </div>
+              <div className={styles.summaryItem}>
+                <dt className={styles.summaryKey}>{t('create.build.height')}</dt>
+                <dd className={styles.summaryValue}>{buildReadout(build.height)}</dd>
+              </div>
+              <div className={styles.summaryItem}>
+                <dt className={styles.summaryKey}>{t('create.build.girth')}</dt>
+                <dd className={styles.summaryValue}>{buildReadout(build.girth)}</dd>
+              </div>
+            </dl>
+          </Panel>
+        ) : null}
+      </div>
     </Screen>
   );
 }

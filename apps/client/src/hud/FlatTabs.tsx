@@ -14,7 +14,7 @@
 import { useState } from 'react';
 import { LayoutGrid } from 'lucide-react';
 import { FLAT_TAB_LINES } from '@roomate/content';
-import { MenuRow, Sheet, TabBar, useIsWide, tap } from '../ui/index.ts';
+import { MenuRow, Sheet, TabBar, useMediaQuery, tap } from '../ui/index.ts';
 import { FLAT_TABS } from '../screens/navigation.tsx';
 import { cx } from '../ui/cx.ts';
 import styles from './hud.module.css';
@@ -22,8 +22,27 @@ import styles from './hud.module.css';
 /** The row colours cycle, as they do on the home screen's menu. */
 const TONES = ['gold', 'violet', 'jade', 'coral'] as const;
 
-export function FlatTabs(): React.JSX.Element {
-  const wide = useIsWide();
+/**
+ * Where the bar actually fits.
+ *
+ * Not the shell's 768px breakpoint: between the thumb stick and the action
+ * cluster a flat bottom bar loses 350px before the first tab, and seven
+ * labels in what is left of an iPad in portrait wrap into two lines each.
+ * Below this the compact button in the top row is the better interface.
+ */
+const BAR_QUERY = '(min-width: 1000px)';
+
+export interface FlatTabsProps {
+  /**
+   * Where this instance belongs. The HUD mounts both: the top one draws the
+   * button on a narrow screen, the bottom one draws the bar on a wide one,
+   * and each stands down when it is not that screen's turn.
+   */
+  readonly place: 'top' | 'bottom';
+}
+
+export function FlatTabs({ place }: FlatTabsProps): React.JSX.Element | null {
+  const wide = useMediaQuery(BAR_QUERY);
   const [open, setOpen] = useState<string | null>(null);
   const [menu, setMenu] = useState(false);
 
@@ -34,6 +53,8 @@ export function FlatTabs(): React.JSX.Element {
     setMenu(false);
     setOpen(id === 'home' ? null : id);
   };
+
+  if (wide !== (place === 'bottom')) return null;
 
   return (
     <>

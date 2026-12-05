@@ -74,7 +74,7 @@ function housePressure(goal: GoalId, agent: Agent, world: AiWorld, bias: number)
     // A clean flat with nothing left out is no pressure at all: without this
     // floor at zero the three of them polish the place around the clock.
     const dirt = Math.max(0, ECONOMY.messyBelow - world.household.cleanliness) / ECONOMY.messyBelow;
-    return Math.min(1, dirt * 0.8 + world.messes.length * 0.4);
+    return Math.min(1, dirt * 0.8 + world.messes.length * AI.messPressure);
   }
   if (goal === 'work') {
     const short = Math.max(0, ECONOMY.rentAmount - world.household.balance) / ECONOMY.rentAmount;
@@ -114,6 +114,9 @@ export function targetFor(
 ): GoalChoice | undefined {
   const wanted = GOAL_VERBS[goal];
   let best: GoalChoice | undefined;
+  // Sitting down on your own is not socialising, it is sitting down. Without
+  // this the flat spends its evenings on separate chairs in silence.
+  const needsCompany = goal === 'social';
   let bestCost = Number.POSITIVE_INFINITY;
 
   for (const object of world.apartment.objects) {
@@ -127,6 +130,14 @@ export function targetFor(
       // Your own bed beats a nearer one, and a mess you can see beats a
       // tidier corner of the flat: both are expressed as a distance discount
       // so the comparison stays one number.
+      if (needsCompany) {
+        const spot = interactSpot(object);
+        const company = world.occupants.some(
+          (other) => Math.hypot(other.x - spot.x, other.z - spot.z) <= AI.companyMetres,
+        );
+        if (!company) continue;
+      }
+
       let cost = distance(agent, object);
       if (goal === 'sleep' && object.id === bedObjectId) cost -= 12;
       // Whatever they have just finished is the least interesting thing in

@@ -102,12 +102,12 @@
   /* Under the money chip on the right, as the board has it, and out of the
      top row's flex so a 360 px phone still fits the clock and the coins. */
   position: absolute;
-  top: calc(var(--safe-top) + 58px);
+  top: calc(var(--safe-top) + 54px);
   right: calc(var(--safe-right) + var(--s-3));
-  width: 172px;
-  padding: var(--s-2) var(--s-3) var(--s-3);
+  width: 152px;
+  padding: var(--s-2);
   display: grid;
-  gap: var(--s-2);
+  gap: var(--s-1);
 }
 
 .needsTitle {
@@ -152,7 +152,7 @@
   gap: var(--s-2);
   justify-items: start;
   /* Stops short of the gold wheel on the right of a 390 px screen. */
-  max-width: 230px;
+  max-width: 216px;
   animation: rise var(--dur-base) var(--ease);
 }
 
@@ -483,7 +483,26 @@
   }
 
   .needs {
-    width: 162px;
+    width: 138px;
+  }
+
+  /* Tighter is the point: the flat is the game, the cards are furniture. */
+  .actionButton {
+    min-height: 48px;
+    padding: 0 var(--s-3);
+    font-size: var(--t-small);
+  }
+
+  .actionSub {
+    line-height: 1.1;
+  }
+
+  .running {
+    padding: var(--s-2);
+  }
+
+  .runningLabel {
+    max-width: 150px;
   }
 }
 
@@ -519,4 +538,22 @@
   transition:
     opacity var(--dur-fast) var(--ease),
     transform var(--dur-fast) var(--ease);
+}
+
+/* --- the in-flat tabs ---------------------------------------------------- */
+
+/*
+ * Only on an iPad or a desktop: a phone's bottom edge belongs to the thumb
+ * stick and the action cluster, and the seven tabs live behind one button in
+ * the top row there instead.
+ */
+.hud > .tabs {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+}
+
+.tabsButton {
+  flex: none;
 }

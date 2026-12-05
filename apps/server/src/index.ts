@@ -176,6 +176,20 @@ app.use(((error: unknown, _req, res, _next) => {
   res.status(500).json({ error: 'Something went wrong in the building.' });
 }) as express.ErrorRequestHandler);
 
+/**
+ * Colyseus answers its own seat-reservation route (`/matchmake/...`) over
+ * HTTP, and its default is `Access-Control-Allow-Origin: *`, which lets any
+ * page on the web reserve a seat in someone's flat. The websocket upgrade
+ * below already refuses a strange origin; this closes the HTTP half too.
+ */
+matchMaker.controller.getCorsHeaders = (headers: Headers) => {
+  const origin = headers.get('origin');
+  if (origin !== null && originAllowed(origin)) {
+    return { 'Access-Control-Allow-Origin': origin };
+  }
+  return { 'Access-Control-Allow-Origin': 'null' };
+};
+
 const httpServer = createServer(app);
 
 /**

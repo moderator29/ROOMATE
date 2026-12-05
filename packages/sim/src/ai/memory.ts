@@ -9,7 +9,7 @@
  */
 
 import { AI } from '@roomate/content';
-import type { Grievance, GrievanceKind, Relationship } from './types.js';
+import type { Grievance, Relationship } from './types.js';
 
 export function liveGrievances(
   grievances: readonly Grievance[],
@@ -38,13 +38,16 @@ export function addGrievance(
   return [...trimmed, next];
 }
 
+/** Already annoyed about this particular thing, left in this particular place. */
 export function hasGrievance(
   grievances: readonly Grievance[],
   aboutId: string,
-  kind: GrievanceKind,
+  objectId: string,
   today: number,
 ): boolean {
-  return liveGrievances(grievances, today).some((g) => g.aboutId === aboutId && g.kind === kind);
+  return liveGrievances(grievances, today).some(
+    (g) => g.aboutId === aboutId && g.objectId === objectId,
+  );
 }
 
 const NEUTRAL: Relationship = { withId: '', warmth: 0, trust: 0 };

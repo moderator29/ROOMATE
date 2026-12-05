@@ -167,6 +167,10 @@ export const AI = {
   grievanceDecayDays: 3,
   /** At most this many grievances remembered per person, oldest pruned. */
   grievancesPerPerson: 8,
+  /** How much one piece of washing up left out pulls on the tidy goal. */
+  messPressure: 0.6,
+  /** Company has to be this close for sitting down to count as socialising. */
+  companyMetres: 4,
   /** How close a raccoon has to be to a mess to notice it, in metres. */
   noticeMetres: 3.2,
   /** Mood lost by the offended party, and warmth lost by the offender. */

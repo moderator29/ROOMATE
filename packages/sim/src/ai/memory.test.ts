@@ -9,7 +9,12 @@ import {
 } from './memory.js';
 import type { Grievance } from './types.js';
 
-const dishes = (day: number): Grievance => ({ aboutId: 'local', kind: 'left-dishes', day });
+const dishes = (day: number, objectId = 'sink'): Grievance => ({
+  aboutId: 'local',
+  kind: 'left-dishes',
+  objectId,
+  day,
+});
 
 describe('grievances', () => {
   it('forgets anything older than the decay window', () => {
@@ -27,8 +32,9 @@ describe('grievances', () => {
 
   it('knows whether it is already annoyed about this', () => {
     const held = addGrievance([], dishes(3));
-    expect(hasGrievance(held, 'local', 'left-dishes', 3)).toBe(true);
-    expect(hasGrievance(held, 'boss', 'left-dishes', 3)).toBe(false);
+    expect(hasGrievance(held, 'local', 'sink', 3)).toBe(true);
+    expect(hasGrievance(held, 'local', 'bin-bag', 3)).toBe(false);
+    expect(hasGrievance(held, 'boss', 'sink', 3)).toBe(false);
   });
 });
 

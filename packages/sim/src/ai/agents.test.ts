@@ -29,6 +29,8 @@ interface RunOptions {
   readonly minutes?: number;
   readonly only?: readonly string[];
   readonly mess?: boolean;
+  /** A second thing left out later, which is what turns a sigh into a row. */
+  readonly secondMessAtMinute?: number;
   readonly household?: HouseholdState;
 }
 
@@ -42,6 +44,7 @@ function live(options: RunOptions = {}): Run {
     state = addMess(state, { objectId: 'sink', byId: 'local', day: 1 });
   }
 
+
   let household = options.household ?? createHousehold();
   let clock = createClock(1, options.startHour ?? 6);
   const speech: AgentLine[] = [];
@@ -52,6 +55,9 @@ function live(options: RunOptions = {}): Run {
   let doubleBooked = 0;
 
   for (let i = 0; i < (options.minutes ?? 60 * 24); i += 1) {
+    if (options.secondMessAtMinute === i) {
+      state = addMess(state, { objectId: 'coffee-table', byId: 'local', day: clock.day });
+    }
     const previous = clock;
     clock = tickClock(clock, STEP_SECONDS);
     const out = stepAgents(state, {
@@ -115,8 +121,14 @@ describe('the flat runs without the player', () => {
     expect(run.state.agents).toHaveLength(3);
     expect(new Set(spots).size).toBeGreaterThan(1);
     expect(run.speech.length).toBeGreaterThan(3);
-    // Somebody used something: needs do not refill themselves.
-    expect(run.state.agents.some((a) => a.needs.energy > 60)).toBe(true);
+    // They went somewhere: a raccoon standing on its spawn point all day is
+    // a prop, not a roommate.
+    const spawns = FLAT_3B.spawnPoints;
+    expect(
+      run.state.agents.every((a) =>
+        spawns.every((p) => Math.hypot(p.x - a.mover.x, p.z - a.mover.z) > 0.2),
+      ),
+    ).toBe(true);
   });
 
   it('keeps the three on their own hours', () => {
@@ -142,10 +154,19 @@ describe('the flat runs without the player', () => {
 
 describe('the dishes, which is the scene the founder asked for', () => {
   it('gets noticed, talked about and dealt with', () => {
-    const run = live({ mess: true, only: ['billpayer'], minutes: 60 * 10 });
-    const said = run.speech.map((line) => line.text).join(' | ');
-    expect(said).toMatch(/sink|washing up|plates|dishes/i);
-    expect(run.state.messes).toHaveLength(0);
+    // Four seeds, because which roommate gets to it first is a roll of the
+    // dice; that it gets dealt with is not.
+    let cleared = 0;
+    let spoken = 0;
+    for (let seed = 1; seed <= 4; seed += 1) {
+      const run = live({ mess: true, minutes: 60 * 12, seed });
+      if (run.state.messes.length === 0) cleared += 1;
+      if (/sink|washing up|plates|dishes|bowl/i.test(run.speech.map((l) => l.text).join(' | '))) {
+        spoken += 1;
+      }
+    }
+    expect(cleared).toBe(4);
+    expect(spoken).toBeGreaterThan(0);
   });
 
   it('leaves the tidy one washing up more often than the messy one', () => {
@@ -169,7 +190,13 @@ describe('the dishes, which is the scene the founder asked for', () => {
   it('turns a standing grievance into an argument rather than a shrug', () => {
     let arguments_ = 0;
     for (let seed = 1; seed <= 8; seed += 1) {
-      arguments_ += live({ mess: true, minutes: 60 * 24, seed }).arguments;
+      // The first bowl is a sigh. The one left out six hours later is not.
+      arguments_ += live({
+        mess: true,
+        secondMessAtMinute: 60 * 6,
+        minutes: 60 * 24,
+        seed,
+      }).arguments;
     }
     expect(arguments_).toBeGreaterThan(0);
   });

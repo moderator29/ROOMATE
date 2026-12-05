@@ -9,7 +9,7 @@
 
 import { create } from 'zustand';
 import type { EmoteMark } from '@roomate/shared';
-import type { CharacterId, DayPhase, HudMeterKey, QuestDef } from '@roomate/content';
+import type { AnimHint, CharacterId, DayPhase, HudMeterKey, QuestDef } from '@roomate/content';
 import type { EventInstance, HouseholdState, Interactable, Needs, SimClock } from '@roomate/sim';
 
 /** A line somebody in the flat is saying right now. */
@@ -38,6 +38,19 @@ export interface Roommate {
   readonly level: number;
   readonly online: boolean;
   readonly host: boolean;
+  /** What they are doing right now, in two words: Asleep, Tidying, Working. */
+  readonly doing: string;
+}
+
+/** Where a roommate is standing, for the scene to draw. */
+export interface AgentView {
+  readonly id: CharacterId;
+  readonly x: number;
+  readonly z: number;
+  readonly facing: number;
+  readonly speed: number;
+  /** The clip the rig should blend to while they use something. */
+  readonly anim: AnimHint | null;
 }
 
 export interface GameState {
@@ -58,6 +71,8 @@ export interface GameState {
   readonly questProgress: number;
   readonly daysUntilRent: number;
   readonly roommates: readonly Roommate[];
+  /** The three of them in the world, so the scene can put them in it. */
+  readonly agents: readonly AgentView[];
   readonly emote: { readonly mark: EmoteMark; readonly at: number } | null;
 }
 
@@ -83,6 +98,7 @@ const INITIAL_GAME_STATE: GameState = {
   questProgress: 0,
   daysUntilRent: 0,
   roommates: [],
+  agents: [],
   emote: null,
 };
 

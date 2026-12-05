@@ -25,6 +25,7 @@ import { formatCoins } from '@roomate/content';
 import { ActionPrompt } from './ActionPrompt.tsx';
 import { AlertCard } from './AlertCard.tsx';
 import { ClockPill } from './ClockPill.tsx';
+import { FlatTabs } from './FlatTabs.tsx';
 import { EmoteButton } from './EmoteButton.tsx';
 import { EventSheet } from './EventSheet.tsx';
 import { NeedsPanel } from './NeedsPanel.tsx';
@@ -113,6 +114,7 @@ export function Hud({ game, onSettings }: HudProps): React.JSX.Element {
               <Coins size={16} aria-hidden color="var(--c-gold)" />
               <span aria-label={`${formatCoins(balance)} coins`}>{formatCoins(balance)}</span>
             </span>
+            <FlatTabs />
             <button
               type="button"
               className={cx(styles.iconButton, styles.settingsButton)}

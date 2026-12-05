@@ -11,12 +11,19 @@
 import {
   DEMO_CHARACTERS,
   FLAT_3B,
+  FLAT_ARGUMENT,
+  GOAL_LABEL,
   SPEECH_TIMING,
   VERB_LABEL,
   type InteractionVerb,
 } from '@roomate/content';
 import type { EmoteMark } from '@roomate/shared';
 import {
+  buildObstacles,
+  addMess,
+  createAgents,
+  stepAgents,
+  type AgentsState,
   activeQuest,
   applyInteractionToHousehold,
   applyNeedDeltas,
@@ -57,7 +64,25 @@ import {
   type SimClock,
 } from '@roomate/sim';
 import type { GameApi } from './types.ts';
-import { useGameStore, type Bubble, type GameState, type Roommate } from './store.ts';
+import {
+  useGameStore,
+  type AgentView,
+  type Bubble,
+  type GameState,
+  type Roommate,
+} from './store.ts';
+
+/**
+ * Where the washing up ends up. Cooking dirties the sink, not the cooker,
+ * which is both true and the only place a roommate can do anything about it.
+ */
+const MESS_OBJECT: Readonly<Record<string, string>> = {
+  cooker: 'sink',
+  fridge: 'sink',
+  table: 'sink',
+  kettle: 'sink',
+  counter: 'sink',
+};
 
 /** Never step the sim with a huge delta after a tab has been in the background. */
 const MAX_STEP_SECONDS = 1 / 10;
@@ -68,6 +93,7 @@ const EVENT_CHANCE_PER_PHASE = 0.45;
 
 interface LocalState {
   clock: SimClock;
+  agents: AgentsState;
   needs: Needs;
   household: HouseholdState;
   director: DirectorState;
@@ -100,6 +126,7 @@ function demoRoommates(): Roommate[] {
     level: 5 - index,
     online: true,
     host: index === 0,
+    doing: '',
   }));
 }
 
@@ -109,10 +136,24 @@ export interface LocalGameOptions {
   readonly spawn: { readonly x: number; readonly z: number };
 }
 
+/** The clip a roommate should be blending to, read from the catalogue. */
+function agentAnim(
+  objectId: string | null,
+  verb: InteractionVerb | null,
+  activity: string,
+): AgentView['anim'] {
+  if (activity !== 'using' || objectId === null || verb === null) return null;
+  const kind = FLAT_3B.objects.find((o) => o.id === objectId)?.kind;
+  if (kind === undefined) return null;
+  return findInteraction(kind, verb)?.anim ?? null;
+}
+
 export function createLocalGame(options: LocalGameOptions): GameApi {
   const rng = createRng(seedFromString(options.seed ?? FLAT_3B.id));
+  const obstacles = buildObstacles(FLAT_3B);
   const state: LocalState = {
     clock: createClock(),
+    agents: createAgents(FLAT_3B, createRng(seedFromString(`${options.seed ?? FLAT_3B.id}-flat`))),
     needs: createNeeds(),
     household: createHousehold(),
     director: createDirector(rng),
@@ -187,7 +228,18 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
       quest: quest ?? null,
       questProgress: quest ? questProgress(quest, questContext()) : 0,
       daysUntilRent: daysUntilRent(state.clock),
-      roommates,
+      roommates: roommates.map((mate) => {
+        const agent = state.agents.agents.find((a) => a.id === mate.id);
+        return { ...mate, doing: agent?.goal ? GOAL_LABEL[agent.goal] : 'Idling' };
+      }),
+      agents: state.agents.agents.map((agent): AgentView => ({
+        id: agent.id,
+        x: agent.mover.x,
+        z: agent.mover.z,
+        facing: agent.mover.facing,
+        speed: agent.mover.speed,
+        anim: agentAnim(agent.targetObjectId, agent.verb, agent.activity),
+      })),
       emote: state.emote,
     };
     useGameStore.getState().patch(next);
@@ -210,6 +262,16 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
     const effects = inFlight.effects;
     state.needs = applyNeedDeltas(state.needs, effects.needDeltas);
     state.household = applyInteractionToHousehold(state.household, effects);
+
+    // Cooking and raiding the fridge leave something behind. Somebody will
+    // notice, and what they do about it is their business.
+    if (effects.cleanlinessDelta < 0) {
+      state.agents = addMess(state.agents, {
+        objectId: MESS_OBJECT[effects.objectId] ?? effects.objectId,
+        byId: 'local',
+        day: state.clock.day,
+      });
+    }
     if (effects.isChore) {
       const line = pickLine(state.rng, 'chore-done');
       state.rng = line.rng;
@@ -228,7 +290,37 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
       gainPerHour: { sanity: -grimySanityDrain(state.household) },
     });
 
-    const house = stepHousehold(state.household, dtHours, 1, nextClock, previous.day);
+    // The flat lives whether or not anybody is watching: the three of them
+    // keep their own hours, use the same objects the player does and say so.
+    const flat = stepAgents(state.agents, {
+      clock: nextClock,
+      previousClock: previous,
+      household: state.household,
+      obstacles,
+      apartment: FLAT_3B,
+      player: { id: 'local', x: state.x, z: state.z },
+      dtSeconds,
+      dtMinutes: dtHours * 60,
+    });
+    state.agents = flat.state;
+    state.household = flat.household;
+    for (const line of flat.speech) say(line.text, nowMs, line.agentId);
+    if (flat.argument && !state.pendingEvent) {
+      const roll = rollEvent(state.director, nextClock, 1, [FLAT_ARGUMENT]);
+      state.director = roll.state;
+      if (roll.fired) {
+        state.pendingEvent = roll.fired;
+        state.eventOutcome = null;
+      }
+    }
+
+    const house = stepHousehold(
+      state.household,
+      dtHours,
+      1 + state.agents.agents.length,
+      nextClock,
+      previous.day,
+    );
     state.household = house.household;
     for (const event of house.events) {
       say(event.text, nowMs);

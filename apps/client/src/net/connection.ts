@@ -52,8 +52,15 @@ export interface HouseView {
   readonly fridge: FridgeView;
 }
 
-/** What went wrong, in words a player can act on. */
+/**
+ * What went wrong, in words a player can act on.
+ *
+ * `kind` is the same three cases Agent A1's `ErrorScreen` takes, so the game
+ * shell can render that screen straight from this object:
+ * `<ErrorScreen kind={failure.kind} onRetry={requestRetry} />`.
+ */
 export interface Failure {
+  readonly kind: 'roomNotFound' | 'roomFull' | 'offline';
   readonly title: string;
   readonly message: string;
   readonly canRetry: boolean;
@@ -117,6 +124,7 @@ function describe(error: unknown, joiningExisting: boolean): Failure {
   const message = error instanceof Error ? error.message : '';
   if (/not found|no rooms|locked/i.test(message) && joiningExisting) {
     return {
+      kind: 'roomNotFound',
       title: 'No flat with that code',
       message: 'Check the four letters, or start a new flat of your own.',
       canRetry: false,
@@ -124,12 +132,14 @@ function describe(error: unknown, joiningExisting: boolean): Failure {
   }
   if (/full|maxClients/i.test(message)) {
     return {
+      kind: 'roomFull',
       title: 'That flat is full',
       message: `Four raccoons is the limit. Try again when someone leaves.`,
       canRetry: true,
     };
   }
   return {
+    kind: 'offline',
     title: 'Cannot reach the flat',
     message: 'The game server did not answer. Check your connection and try again.',
     canRetry: true,
@@ -177,6 +187,7 @@ export class HouseConnection {
 
     if (code.length !== ROOM_CODE_LENGTH || !isUsableRoomCode(code)) {
       this.#setStatus('failed', {
+        kind: 'roomNotFound',
         title: 'That is not a room code',
         message: 'A room code is four letters, like BCDF.',
         canRetry: false,
@@ -279,6 +290,7 @@ export class HouseConnection {
       if (this.#closed) return;
       if (code === 4290) {
         this.#setStatus('failed', {
+          kind: 'offline',
           title: 'Too much, too fast',
           message: 'The flat stopped listening after a flood of messages. Rejoin to carry on.',
           canRetry: true,
@@ -286,6 +298,7 @@ export class HouseConnection {
         return;
       }
       this.#setStatus('failed', {
+        kind: 'offline',
         title: 'You left the flat',
         message: 'The connection closed. Rejoin whenever you are ready.',
         canRetry: true,
@@ -294,6 +307,7 @@ export class HouseConnection {
 
     room.onError((_code, message) => {
       this.#setStatus('failed', {
+        kind: 'offline',
         title: 'Something went wrong',
         message: message ?? 'The flat reported an error. Try joining again.',
         canRetry: true,

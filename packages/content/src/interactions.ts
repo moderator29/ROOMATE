@@ -120,7 +120,10 @@ export const INTERACTIONS: readonly InteractionDef[] = [
     label: 'Sink into the sofa. Earn nothing.',
     kinds: ['sofa', 'chair', 'stool'],
     durationMinutes: 15,
-    needDeltas: { energy: 5, sanity: 4 },
+    // A chair is a rest, not a night's sleep: it gives back barely more
+    // energy than fifteen minutes takes, or a roommate left to its own
+    // devices would sit up all night instead of going to bed.
+    needDeltas: { energy: 1, sanity: 4 },
     moneyDelta: 0,
     cleanlinessDelta: 0,
     anim: 'sit',
@@ -305,7 +308,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
     label: 'Watch the street. Judge everyone on it.',
     kinds: ['rail'],
     durationMinutes: 30,
-    needDeltas: { sanity: 16, social: 6, energy: 4, hygiene: -1 },
+    needDeltas: { sanity: 16, social: 6, energy: 1, hygiene: -1 },
     moneyDelta: 0,
     cleanlinessDelta: 0,
     anim: 'lean',

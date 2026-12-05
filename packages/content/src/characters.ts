@@ -26,8 +26,8 @@ export interface CharacterBuild {
 
 /** What a player may set a build to, and the step a slider moves in. */
 export const BUILD_RANGE = {
-  height: { min: 0.9, max: 1.12, step: 0.01 },
-  girth: { min: 0.9, max: 1.12, step: 0.01 },
+  height: { min: 0.86, max: 1.18, step: 0.01 },
+  girth: { min: 0.88, max: 1.16, step: 0.01 },
 } as const;
 
 /** The build a character is drawn with before a player edits it. */

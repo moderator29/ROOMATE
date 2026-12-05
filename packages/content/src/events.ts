@@ -49,6 +49,45 @@ export interface HouseEventDef {
   readonly choices: readonly [EventChoiceDef, EventChoiceDef, ...EventChoiceDef[]];
 }
 
+/**
+ * Not in the ordinary rotation: the director is only offered this one when a
+ * roommate has actually run out of patience about something you left out.
+ * An argument is a consequence, so it is never random.
+ */
+export const FLAT_ARGUMENT: HouseEventDef = {
+  id: 'flat-argument',
+  title: 'A word about the washing up',
+  line: 'Somebody has been counting. Out loud. In the kitchen.',
+  weight: 1,
+  phases: [],
+  cooldownDays: 1,
+  choices: [
+    {
+      id: 'apologise',
+      label: 'Say sorry and mean it, mostly.',
+      outcome: 'Peace, for now. You have also agreed to do the bins.',
+      effects: { needDeltas: { social: 8, sanity: -4 }, cleanlinessDelta: 4 },
+    },
+    {
+      id: 'wash-up-now',
+      label: 'Do it right now, in front of them.',
+      outcome: 'Dishes done, point made. Your evening is gone.',
+      effects: { needDeltas: { energy: -12, social: 6 }, cleanlinessDelta: 12 },
+    },
+    {
+      id: 'deny',
+      label: 'Claim the bowl was not yours.',
+      outcome: 'They believed it. Nobody is happy, but nobody is washing up.',
+      effects: { needDeltas: { social: -10, sanity: -6 } },
+      chance: 0.4,
+      failure: {
+        outcome: 'Your name was on the bowl. In pen.',
+        effects: { needDeltas: { social: -16, sanity: -10 }, cleanlinessDelta: -4 },
+      },
+    },
+  ],
+};
+
 export const HOUSE_EVENTS: readonly HouseEventDef[] = [
   {
     id: 'landlord-knock',

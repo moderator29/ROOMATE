@@ -331,7 +331,7 @@ function noticeMesses(
 ): void {
   for (const mess of work.messes) {
     if (mess.byId === work.agent.id) continue;
-    if (hasGrievance(work.agent.grievances, mess.byId, 'left-dishes', input.clock.day)) continue;
+    if (hasGrievance(work.agent.grievances, mess.byId, mess.objectId, input.clock.day)) continue;
 
     const object = objectById(input.apartment, mess.objectId);
     if (!object) continue;
@@ -349,6 +349,7 @@ function noticeMesses(
       grievances: addGrievance(work.agent.grievances, {
         aboutId: mess.byId,
         kind: 'left-dishes',
+        objectId: mess.objectId,
         day: input.clock.day,
       }),
       mood: { valence: work.agent.mood.valence - AI.grievanceMoodCost },
@@ -360,7 +361,8 @@ function noticeMesses(
     const reactions = [
       { id: 'wash', weight: def.tidiness * (1 + relationship.warmth / 200) },
       { id: 'ignore', weight: (1 - def.tidiness) * 1.2 },
-      { id: 'argue', weight: def.temper * (previous / 2) * (1 - relationship.warmth / 100) },
+      // The first time is a sigh. The second is a conversation.
+      { id: 'argue', weight: def.temper * previous * (1 - relationship.warmth / 100) },
     ] as const;
     const picked = pickWeighted(work.rng, reactions, (r) => Math.max(0, r.weight));
     work.rng = picked.state;
@@ -372,11 +374,20 @@ function noticeMesses(
       say(work, 'mess-noticed');
     }
 
-    if (picked.value?.id === 'wash' && isFreeFor(work.reservations, object.id, work.agent.id)) {
+    const handsFree = work.agent.activity !== 'using';
+    if (
+      picked.value?.id === 'wash' &&
+      handsFree &&
+      isFreeFor(work.reservations, object.id, work.agent.id)
+    ) {
       const verb =
         findInteraction(object.kind, 'wash')?.verb ?? findInteraction(object.kind, 'tidy')?.verb;
       if (verb !== undefined) {
-        work.reservations = reserve(work.reservations, object.id, work.agent.id);
+        work.reservations = reserve(
+          releaseAll(work.reservations, work.agent.id),
+          object.id,
+          work.agent.id,
+        );
         work.agent = {
           ...work.agent,
           goal: 'tidy',
@@ -427,6 +438,10 @@ export function stepAgents(state: AgentsState, input: AgentsStepInput): AgentsSt
       },
     };
 
+    // Noticing happens whatever they are doing: you can see the sink from
+    // the doorway. Only what they do about it waits for a free pair of hands.
+    noticeMesses(work, def, input, minute);
+
     if (work.agent.activity === 'using') {
       const remaining = work.agent.remainingMinutes - input.dtMinutes;
       work.agent = { ...work.agent, remainingMinutes: remaining };
@@ -438,10 +453,6 @@ export function stepAgents(state: AgentsState, input: AgentsStepInput): AgentsSt
           : objectById(input.apartment, work.agent.targetObjectId);
       if (object) walk(work, object, input, minute);
       else abandon(work, minute);
-    }
-
-    if (work.agent.activity === 'idle') {
-      noticeMesses(work, def, input, minute);
     }
 
     const due =

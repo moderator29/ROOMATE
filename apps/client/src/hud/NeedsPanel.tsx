@@ -10,7 +10,7 @@
 
 import { Heart, Smile, Soup } from 'lucide-react';
 import { HUD_METERS, type HudMeterKey } from '@roomate/content';
-import { NeedBar, useCountUp } from '../ui/index.ts';
+import { NeedBar, useCountUp, useIsWide } from '../ui/index.ts';
 import { cx } from '../ui/cx.ts';
 import { useGameStore } from '../game/store.ts';
 import styles from './hud.module.css';
@@ -23,10 +23,13 @@ const ICON = {
 
 export function NeedsPanel(): React.JSX.Element {
   const meters = useGameStore((s) => s.meters);
+  // On a phone the heading is three bars' worth of height for a word the
+  // icons already say, so it goes. VISION section 7 asks for the same.
+  const wide = useIsWide();
 
   return (
     <div className={cx(styles.card, styles.needs)} data-testid="needs-panel">
-      <h2 className={styles.needsTitle}>Needs</h2>
+      {wide ? <h2 className={styles.needsTitle}>Needs</h2> : null}
       {HUD_METERS.map((meter, index) => (
         <CountedNeedBar
           key={meter.key}

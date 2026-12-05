@@ -25,6 +25,8 @@ export type GrievanceKind = 'left-dishes' | 'ate-my-food';
 export interface Grievance {
   readonly aboutId: string;
   readonly kind: GrievanceKind;
+  /** What was left where. A second mess is a second grievance, not a repeat. */
+  readonly objectId: string;
   /** Sim day it happened. Older than AI.grievanceDecayDays stops counting. */
   readonly day: number;
 }

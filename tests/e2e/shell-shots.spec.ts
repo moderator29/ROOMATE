@@ -45,11 +45,20 @@ const SEEDED_PROFILE = {
   },
 };
 
-/** Route, the test id that proves it painted, and the file name. */
-const SCREENS = [
-  { hash: '#title', testId: 'title-screen', file: 'title' },
+/** Route, the test id that proves it painted, the file name, and whether it
+ * draws a live raccoon that has to load before the shutter. */
+interface ShellShot {
+  readonly hash: string;
+  readonly testId: string;
+  readonly file: string;
+  /** Draws a live raccoon that has to load before the shutter. */
+  readonly live?: boolean;
+}
+
+const SCREENS: readonly ShellShot[] = [
+  { hash: '#title', testId: 'title-screen', file: 'title', live: true },
   { hash: '#home', testId: 'home-screen', file: 'home' },
-  { hash: '#create', testId: 'create-screen', file: 'create' },
+  { hash: '#create', testId: 'create-screen', file: 'create', live: true },
   { hash: '#settings', testId: 'settings-screen', file: 'settings' },
   { hash: '#leaderboard', testId: 'leaderboard-screen', file: 'leaderboard' },
   { hash: '#friends', testId: 'friends-screen', file: 'friends' },
@@ -59,8 +68,8 @@ const SCREENS = [
   { hash: '#map', testId: 'map-screen', file: 'map' },
   { hash: '#events', testId: 'events-screen', file: 'events' },
   { hash: '#profile', testId: 'profile-screen', file: 'profile' },
-  { hash: '#raccoon', testId: 'character-test-screen', file: 'character-test' },
-] as const;
+  { hash: '#raccoon', testId: 'character-test-screen', file: 'character-test', live: true },
+];
 
 /**
  * Written as a source string rather than a function so this spec needs no DOM
@@ -95,9 +104,21 @@ test.describe('shell screens', () => {
     for (const screen of SCREENS) {
       await page.goto(`/${screen.hash}`);
       await expect(page.getByTestId(screen.testId)).toBeVisible();
-      await page.waitForTimeout(600);
+      // Screens with live raccoons need their GLBs in before the shutter:
+      // three canvases on Create, one on the title and the character test.
+      await page.waitForTimeout(screen.live ? 4000 : 600);
       await page.screenshot({ path: `${OUT}/${screen.file}-${size}.png` });
     }
+
+    // The Create steps past the first: the build customiser is the one the
+    // founder reviews, so it has a shot of its own at every size.
+    await page.goto('/#create');
+    await expect(page.getByTestId('create-screen')).toBeVisible();
+    await page.getByTestId('next-step').click();
+    await page.getByTestId('next-step').click();
+    await expect(page.getByTestId('build-preview')).toBeVisible();
+    await page.waitForTimeout(2500);
+    await page.screenshot({ path: `${OUT}/create-build-${size}.png` });
 
     await page.goto('/?error=roomFull');
     await expect(page.getByTestId('error-screen')).toBeVisible();

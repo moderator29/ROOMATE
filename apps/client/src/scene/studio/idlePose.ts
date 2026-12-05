@@ -19,6 +19,15 @@ interface PosedBone {
   readonly offset: Quaternion;
 }
 
+/** What a posed raccoon needs each frame: his stance, and his hips. */
+export interface Stance {
+  readonly bones: readonly PosedBone[];
+  readonly hips: Object3D | null;
+}
+
+/** The root of the body turn in every generated rig. */
+const HIPS = 'mixamorig:Hips';
+
 const euler = new Euler();
 
 function build(root: Object3D, pose: readonly PoseBone[]): PosedBone[] {
@@ -37,14 +46,26 @@ function build(root: Object3D, pose: readonly PoseBone[]): PosedBone[] {
  * empty list for a character with no pose of its own, which costs nothing to
  * apply.
  */
-export function resolvePose(root: Object3D, characterId: string): readonly PosedBone[] {
+export function resolvePose(root: Object3D, characterId: string): Stance {
   const pose = STAGE_POSES[characterId];
-  return pose ? build(root, pose) : [];
+  return { bones: pose ? build(root, pose) : [], hips: root.getObjectByName(HIPS) ?? null };
 }
 
-/** Lays the stance over whatever the clip has just done. */
-export function applyPose(posed: readonly PosedBone[]): void {
-  for (const { bone, offset } of posed) bone.quaternion.multiply(offset);
+/**
+ * Lays the stance over whatever the clip has just done, and takes most of
+ * the clip's body turn out of the hips on the way past. Call it after the
+ * mixer has run: it reads what the mixer wrote and writes over it.
+ */
+export function applyPose(stance: Stance): void {
+  const { hips } = stance;
+  if (hips) {
+    // YXZ puts the turn about the vertical axis first, so it can be scaled
+    // on its own and the lean and the roll come through untouched.
+    euler.setFromQuaternion(hips.quaternion, 'YXZ');
+    euler.y *= STAGE_IDLE.hipTurn;
+    hips.quaternion.setFromEuler(euler);
+  }
+  for (const { bone, offset } of stance.bones) bone.quaternion.multiply(offset);
 }
 
 /** How far the chest has risen, in metres, at this point in the breath. */

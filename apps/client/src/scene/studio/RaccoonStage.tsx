@@ -21,12 +21,14 @@ import { BufferAttribute, BufferGeometry, MathUtils, Mesh, type Group } from 'th
 import { clone as cloneSkeleton } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import {
   DEFAULT_BUILD,
+  STAGE_FACING,
   STAGE_SHOW,
   getCharacter,
   type CharacterBuild,
   type CharacterId,
 } from '@roomate/content';
 import { CHARACTER_HEIGHT_M, applyNormalisation, measureNormalisation } from '../normaliseCharacter.ts';
+import { useRouter } from '../../state/router.ts';
 import { StudioGround } from './StudioGround.tsx';
 import { StudioLights } from './StudioLights.tsx';
 import { StudioSweep } from './StudioSweep.tsx';
@@ -150,9 +152,12 @@ function Model({
     // angle buttons still mean what they say and his face is never away for
     // long. A finger on the stage stops it dead.
     const spin = Math.sin((state.clock.elapsedTime / STAGE_SHOW.turntableSeconds) * Math.PI * 2);
+    // Each file was generated facing its own way, so the angle a screen asks
+    // for is measured from the raccoon, not from the file.
+    const facing = STAGE_FACING[characterId] ?? 0;
     const target = turn.current.dragging
-      ? turn.current.yaw
-      : turn.current.yaw + spin * STAGE_SHOW.turntableRadians;
+      ? turn.current.yaw + facing
+      : turn.current.yaw + facing + spin * STAGE_SHOW.turntableRadians;
     group.rotation.y = MathUtils.damp(group.rotation.y, target, 8, delta);
     if (!animated) group.rotation.y = target;
 
@@ -187,14 +192,23 @@ function Model({
   );
 }
 
-/** The sweep only goes behind a stage big enough to be the subject. */
+/**
+ * The sweep belongs to the character test and nowhere else.
+ *
+ * Everywhere else a raccoon stands on something of its own: the picker's
+ * cards, and the title, which now has the flat behind it. A studio sweep
+ * there would be a photographer's backdrop hung in the middle of the
+ * screen. The ground and the lights travel with him everywhere.
+ */
 function Studio({ settle }: { readonly settle: Settle }): React.JSX.Element {
   const size = useThree((state) => state.size);
+  const route = useRouter((state) => state.route);
   const aspect = size.height > 0 ? size.width / size.height : 1;
+  const sweep = route === 'raccoon' && size.height >= STAGE_SHOW.sweepMinHeight;
   return (
     <>
       <StudioLights />
-      {size.height >= STAGE_SHOW.sweepMinHeight ? <StudioSweep aspect={aspect} /> : null}
+      {sweep ? <StudioSweep aspect={aspect} /> : null}
       <StudioGround settle={settle} />
     </>
   );
@@ -230,12 +244,12 @@ export function RaccoonStage({
 
   return (
     <Canvas
-      camera={{ position: [0, 0.62, 2.35], fov: 32 }}
+      camera={{ position: [0, 0.66, 2.7], fov: 32 }}
       dpr={[1, 2]}
       gl={{ antialias: true, alpha: true }}
       frameloop={animated ? 'always' : 'demand'}
       onCreated={({ camera }) => {
-        camera.lookAt(0, CHARACTER_HEIGHT_M * 0.46, 0);
+        camera.lookAt(0, CHARACTER_HEIGHT_M * 0.5, 0);
       }}
     >
       <Studio settle={settle} />

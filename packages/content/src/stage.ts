@@ -63,11 +63,11 @@ export const STAGE_GROUND = {
   /** The contact shadow, in metres from the point under the raccoon. */
   shadow: {
     /** The tight core under the toes. */
-    coreRadius: 0.3,
-    coreStrength: 0.72,
+    coreRadius: 0.26,
+    coreStrength: 0.82,
     /** The soft spread around it. */
-    spreadRadius: 0.78,
-    spreadStrength: 0.3,
+    spreadRadius: 0.62,
+    spreadStrength: 0.34,
     colour: '#120d2c',
     /** The shadow is squashed along z, as a low key light would throw it. */
     stretchZ: 1.25,
@@ -144,12 +144,14 @@ export const STAGE_MATERIAL = {
     metalness: 0.9,
   },
   /**
-   * Sunglasses, and the wet black of a nose. Dark fur in shadow is dark but
-   * strongly coloured, so the rule wants near-black AND near-grey.
+   * Sunglasses. The rule has to be strict and it has to be per character:
+   * the Bill-Payer's dark trousers, shoes and tail stripes are the same
+   * near-black, and a glossy pair of work trousers is exactly the shiny
+   * plastic look we are trying to beat.
    */
   lens: {
-    valueMax: 0.1,
-    saturationMax: 0.25,
+    valueMax: 0.06,
+    saturationMax: 0.15,
     roughness: 0.12,
     metalness: 0.3,
   },
@@ -157,6 +159,8 @@ export const STAGE_MATERIAL = {
   softness: 0.05,
   /** Who is wearing metal. Everyone else's bright yellow is cloth. */
   wearsGold: { boss: true, billpayer: false, freeloader: false } as Record<string, boolean>,
+  /** Who is wearing glass. Everyone else's black is cloth and leather. */
+  wearsShades: { boss: true, billpayer: false, freeloader: false } as Record<string, boolean>,
 } as const;
 
 /**
@@ -168,6 +172,20 @@ export const STAGE_MATERIAL = {
  * views rather than a full spin, so the four angle buttons still mean
  * something and his face is never away from the camera for long.
  */
+/**
+ * Which way each generated raccoon faces in his own file.
+ *
+ * Nothing in the pipeline agreed on this and the model contract says
+ * nothing about it, so on the character test one stood facing the camera,
+ * one stood side on and one showed the founder his back. Radians, added to
+ * whatever angle the screen asks for.
+ */
+export const STAGE_FACING: Record<string, number> = {
+  boss: 0,
+  billpayer: 0,
+  freeloader: 0,
+};
+
 export const STAGE_SHOW = {
   /** Canvases shorter than this are picker cards: they get no sweep. */
   sweepMinHeight: 280,
@@ -176,7 +194,7 @@ export const STAGE_SHOW = {
   entryRise: 0.08,
   entryScale: 0.93,
   /** The turntable: how far it swings either side, in radians, and how slowly. */
-  turntableRadians: 0.33,
+  turntableRadians: 0.24,
   turntableSeconds: 16,
 } as const;
 
@@ -250,6 +268,17 @@ export const STAGE_POSES: Record<string, readonly PoseBone[]> = {
  * screen differ by. These add that on top, in metres and radians.
  */
 export const STAGE_IDLE = {
+  /**
+   * How much of the generated clip's body turn to keep.
+   *
+   * The Meshy "relaxed idle" swings the hips far enough that, at some point
+   * in its four seconds, the raccoon has his back to the camera — on the
+   * character test, where he is the only thing on screen, that is the whole
+   * shot gone. The turn about the vertical axis is scaled down to this
+   * fraction every frame; everything else in the clip is untouched, so he
+   * still shifts, breathes and swings his arms.
+   */
+  hipTurn: 0.14,
   /** The chest rises and falls. */
   breathHeight: 0.011,
   breathSeconds: 4.4,

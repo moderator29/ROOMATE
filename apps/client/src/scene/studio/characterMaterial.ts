@@ -46,7 +46,7 @@ const HSV = /* glsl */ `
  * chunks declare the factor the lighting model then reads, so this declares
  * them itself and the originals are dropped.
  */
-const sort = (wearsGold: boolean): string => /* glsl */ `
+const sort = (wearsGold: boolean, wearsShades: boolean): string => /* glsl */ `
   vec3 roomateHsvHere = roomateHsv(diffuseColor.rgb);
   float roomateSoft = ${n(STAGE_MATERIAL.softness)};
 
@@ -63,7 +63,7 @@ const sort = (wearsGold: boolean): string => /* glsl */ `
   float roomateLens =
     (1.0 - smoothstep(${n(lens.valueMax)}, ${n(lens.valueMax)} + roomateSoft, roomateHsvHere.z)) *
     (1.0 - smoothstep(${n(lens.saturationMax)}, ${n(lens.saturationMax)} + roomateSoft, roomateHsvHere.y));
-  roomateLens *= 1.0 - roomateGold;
+  roomateLens *= (1.0 - roomateGold) * ${wearsShades ? '1.0' : '0.0'};
 
   float roughnessFactor = ${n(STAGE_MATERIAL.furRoughness)};
   roughnessFactor = mix(roughnessFactor, ${n(gold.roughness)}, roomateGold);
@@ -104,7 +104,15 @@ export function tuneCharacterMaterials(
     material.envMapIntensity = STAGE_LIGHTS.env.intensity;
     if (tuned.has(material)) return;
     tuned.add(material);
-    const body = sort(STAGE_MATERIAL.wearsGold[characterId] === true);
+    const body = sort(
+      STAGE_MATERIAL.wearsGold[characterId] === true,
+      STAGE_MATERIAL.wearsShades[characterId] === true,
+    );
+    // Three keys its program cache on the text of `onBeforeCompile`, which
+    // is the same function for every raccoon: without a key of our own, the
+    // first character compiled would lend its shader to the other two and
+    // the Freeloader's cotton T-shirt would come out as sheet gold.
+    material.customProgramCacheKey = () => `roomate-character-${characterId}`;
     material.onBeforeCompile = (shader) => {
       shader.fragmentShader = shader.fragmentShader
         .replace('#include <common>', `#include <common>\n${HSV}`)

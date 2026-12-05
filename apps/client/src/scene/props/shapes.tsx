@@ -160,9 +160,10 @@ function roundedGeometry(size: Vec3): BufferGeometry {
   shape.lineTo(x, z + radius);
   shape.quadraticCurveTo(x, z, x + radius, z);
   const geometry = new ExtrudeGeometry(shape, { depth: h, bevelEnabled: false, curveSegments: 2 });
-  // Extrude builds along +Z; stand it up so `h` is height.
+  // Extrude builds along +Z from zero; stand it up so `h` is the height and
+  // centre it, so a rounded box sits exactly where a plain box would.
   geometry.rotateX(-Math.PI / 2);
-  geometry.translate(0, h / 2, 0);
+  geometry.translate(0, -h / 2, 0);
   return geometry;
 }
 

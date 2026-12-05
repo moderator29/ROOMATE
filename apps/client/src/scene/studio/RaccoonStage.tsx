@@ -91,8 +91,8 @@ function Model({
   const pose = useMemo(() => resolvePose(scene, characterId), [scene, characterId]);
 
   useEffect(() => {
-    tuneCharacterMaterials(scene, renderer);
-  }, [scene, renderer]);
+    tuneCharacterMaterials(scene, renderer, characterId);
+  }, [scene, renderer, characterId]);
 
   useEffect(() => {
     const action = actions[clip];

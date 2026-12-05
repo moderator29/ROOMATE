@@ -229,7 +229,7 @@ export function CreateCharacterScreen({
       </ol>
 
       {step === 0 ? (
-        <section className={styles.chooser}>
+        <section className={cx(styles.chooser, styles.stepIn)}>
           <h2 className={styles.heading}>
             <span className={styles.headingTop}>{t('create.heading.top')}</span>
             <span className={styles.headingBottom}>{t('create.heading.bottom')}</span>
@@ -288,7 +288,7 @@ export function CreateCharacterScreen({
       ) : null}
 
       {step === 1 ? (
-        <Panel title={t('create.personality.heading')}>
+        <Panel title={t('create.personality.heading')} className={cx(styles.stepIn)}>
           <div className={styles.options}>
             {PERSONALITIES.map((option, i) => (
               <button
@@ -312,7 +312,7 @@ export function CreateCharacterScreen({
       ) : null}
 
       {step === 2 ? (
-        <Panel title={t('create.build.heading')} fill>
+        <Panel title={t('create.build.heading')} fill className={cx(styles.stepIn)}>
           <div className={styles.builder}>
             <nav className={styles.rail} aria-label={t('create.build.heading')}>
               <button
@@ -420,7 +420,7 @@ export function CreateCharacterScreen({
       ) : null}
 
       {step === 3 ? (
-        <Panel title={t('create.name.heading')}>
+        <Panel title={t('create.name.heading')} className={cx(styles.stepIn)}>
           <Field
             label={t('create.name.label')}
             value={name}

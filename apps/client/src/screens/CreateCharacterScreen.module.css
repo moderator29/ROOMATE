@@ -51,14 +51,43 @@
   color: var(--c-gold);
 }
 
+/* Every step eases in; nothing on this screen pops. */
+.stepIn {
+  animation: stepIn var(--dur-base) var(--ease) backwards;
+}
+
+@keyframes stepIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 .chooser {
+  /*
+   * One lit stage from the step rail down to the action bar: the heading at
+   * the top of the room, the trio standing in the pool of light at the
+   * bottom, the house line as the caption. Nothing below it is empty.
+   */
+  position: relative;
   display: flex;
   flex-direction: column;
-  /* Owns everything between the step rail and the action bar, and shares the
-     spare height out as breathing room rather than leaving it at the foot. */
   flex: 1 1 auto;
   min-height: 0;
-  gap: var(--s-3);
+  gap: var(--s-4);
+  padding: var(--s-4) var(--s-2) var(--s-3);
+  overflow: hidden;
+  border: var(--outline-w) solid var(--c-night-edge);
+  border-radius: var(--radius-l);
+  box-shadow: var(--shadow-card);
+  background:
+    radial-gradient(ellipse 70% 40% at 50% 86%, rgb(245 180 39 / 14%) 0%, transparent 70%),
+    radial-gradient(ellipse 96% 62% at 50% 92%, #3a2f70 0%, var(--c-night) 58%, #1b1540 100%);
 }
 
 .heading {
@@ -93,18 +122,10 @@
   grid-template-columns: 1fr 1.4fr 1fr;
   align-items: stretch;
   gap: 0;
-  /* The stage takes the room the step has spare, so no phone ends in a band
-     of empty indigo under the button. */
+  /* Takes the room the step has spare, so no phone ends in a band of empty
+     indigo under the button. */
   flex: 1 1 auto;
   min-height: 0;
-  padding: var(--s-4) var(--s-2) var(--s-3);
-  border: var(--outline-w) solid var(--c-night-edge);
-  border-radius: var(--radius-l);
-  /* A lit stage, not a flat field: the trio stands in the pool of light and
-     the room above them falls away into the dark. */
-  background:
-    radial-gradient(ellipse 70% 42% at 50% 88%, rgb(245 180 39 / 14%) 0%, transparent 70%),
-    radial-gradient(ellipse 96% 62% at 50% 94%, #3a2f70 0%, var(--c-night) 58%, #1b1540 100%);
 }
 
 .slot {
@@ -123,6 +144,7 @@
   transition:
     opacity var(--dur-base) var(--ease),
     border-color var(--dur-base) var(--ease),
+    box-shadow var(--dur-base) var(--ease),
     background var(--dur-base) var(--ease);
 }
 
@@ -130,7 +152,9 @@
   opacity: 1;
   border-color: var(--c-gold);
   background: rgb(18 14 38 / 38%);
-  box-shadow: 0 0 0 1px rgb(245 180 39 / 35%);
+  box-shadow:
+    0 0 0 1px rgb(245 180 39 / 35%),
+    var(--shadow-glow);
 }
 
 .crown {
@@ -160,17 +184,25 @@
 
 /*
  * The stage is sized from its own width: the camera frames the raccoon by
- * height, so a box taller than this would crop the shoulders off. It grows
- * with the viewport because the columns do.
+ * height, so a box taller than this crops the ears and the elbows off. The
+ * canvases are transparent and run wider than their columns, which buys the
+ * raccoons real size on a phone without the trio touching.
  */
 .art > * {
   flex: 0 1 auto;
-  width: 100%;
+  width: 112%;
+  margin-inline: -6%;
   aspect-ratio: 1 / 1.5;
   max-height: 100%;
 }
 
+.slotPicked {
+  z-index: 1;
+}
+
 .slotPicked .art > * {
+  width: 132%;
+  margin-inline: -16%;
   aspect-ratio: 1 / 1.55;
 }
 
@@ -228,7 +260,7 @@
   font-family: var(--font-display);
   font-size: var(--t-small);
   font-weight: 700;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.03em;
   text-transform: uppercase;
   color: var(--c-gold);
   text-align: center;
@@ -277,6 +309,14 @@
 .chosen {
   border-color: var(--c-gold);
   background: #3a2d6b;
+  /* Chosen is depth, not only colour: the card lifts onto a gold bevel. */
+  transform: translateY(-2px);
+  box-shadow: 0 var(--bevel-h) 0 var(--c-gold-deep);
+}
+
+.chosen:active {
+  transform: translateY(1px);
+  box-shadow: 0 0 0 var(--c-gold-deep);
 }
 
 .optionName {

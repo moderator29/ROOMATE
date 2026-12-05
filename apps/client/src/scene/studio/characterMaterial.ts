@@ -46,7 +46,7 @@ const HSV = /* glsl */ `
  * chunks declare the factor the lighting model then reads, so this declares
  * them itself and the originals are dropped.
  */
-const SORT = /* glsl */ `
+const sort = (wearsGold: boolean): string => /* glsl */ `
   vec3 roomateHsvHere = roomateHsv(diffuseColor.rgb);
   float roomateSoft = ${n(STAGE_MATERIAL.softness)};
 
@@ -57,7 +57,9 @@ const SORT = /* glsl */ `
     smoothstep(${n(gold.saturationMin)} - roomateSoft, ${n(gold.saturationMin)}, roomateHsvHere.y) *
     smoothstep(${n(gold.valueMin)} - roomateSoft, ${n(gold.valueMin)}, roomateHsvHere.z);
 
-  // The lenses: the one near-black in the bake.
+  roomateGold *= ${wearsGold ? '1.0' : '0.0'};
+
+  // The lenses: the one near-black, near-grey in the bake.
   float roomateLens =
     (1.0 - smoothstep(${n(lens.valueMax)}, ${n(lens.valueMax)} + roomateSoft, roomateHsvHere.z)) *
     (1.0 - smoothstep(${n(lens.saturationMax)}, ${n(lens.saturationMax)} + roomateSoft, roomateHsvHere.y));
@@ -88,7 +90,11 @@ const tuned = new WeakSet<MeshStandardMaterial>();
  * gives it something to reflect. Safe to call on every mount: the work is
  * done once per material, not once per raccoon on screen.
  */
-export function tuneCharacterMaterials(root: Object3D, renderer: WebGLRenderer): void {
+export function tuneCharacterMaterials(
+  root: Object3D,
+  renderer: WebGLRenderer,
+  characterId: string,
+): void {
   const env = studioEnvironment(renderer);
   root.traverse((child) => {
     if (!(child instanceof Mesh)) return;
@@ -98,10 +104,11 @@ export function tuneCharacterMaterials(root: Object3D, renderer: WebGLRenderer):
     material.envMapIntensity = STAGE_LIGHTS.env.intensity;
     if (tuned.has(material)) return;
     tuned.add(material);
+    const body = sort(STAGE_MATERIAL.wearsGold[characterId] === true);
     material.onBeforeCompile = (shader) => {
       shader.fragmentShader = shader.fragmentShader
         .replace('#include <common>', `#include <common>\n${HSV}`)
-        .replace('#include <roughnessmap_fragment>', SORT)
+        .replace('#include <roughnessmap_fragment>', body)
         .replace('#include <metalnessmap_fragment>', '');
     };
     material.needsUpdate = true;

@@ -24,3 +24,19 @@ export const SCREEN_QUAD_VERTEX = /* glsl */ `
  * are baked into the source instead.
  */
 export const glsl = (value: number): string => value.toFixed(5);
+
+/**
+ * Linear to sRGB, for a raw shader.
+ *
+ * Three converts every colour handed to it into linear space, and adds the
+ * conversion back on the end of a built-in material's shader. A raw
+ * `ShaderMaterial` gets no such help, so a painted gradient comes out far
+ * darker than the hex it was written with unless it converts itself.
+ */
+export const SRGB_OUT = /* glsl */ `
+  vec3 roomateToSrgb(vec3 linear) {
+    vec3 high = pow(linear, vec3(0.41666)) * 1.055 - 0.055;
+    vec3 low = linear * 12.92;
+    return mix(high, low, step(linear, vec3(0.0031308)));
+  }
+`;

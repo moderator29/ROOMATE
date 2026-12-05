@@ -33,10 +33,14 @@ export const STAGE_BACKDROP = {
   warmth: 0.12,
   warmColour: '#f5b427',
   /**
-   * The sweep fades out over this fraction of the canvas at each edge, so it
-   * melts into the panel behind it instead of ending in a rectangle.
+   * The colour of the panel the canvas sits in. The sweep runs into it at
+   * its own edges over this fraction of the canvas, so the quad never shows
+   * a rectangle, and it does it in colour rather than in alpha: a
+   * transparent backdrop would be sorted after the raccoon and painted over
+   * the top of him.
    */
-  feather: 0.08,
+  panel: '#2a2159',
+  feather: 0.1,
 } as const;
 
 /**
@@ -78,10 +82,10 @@ export const STAGE_GROUND = {
  * kicker on the other side for the tail.
  */
 export const STAGE_LIGHTS = {
-  ambient: { sky: '#cdd4ff', ground: '#2b2356', intensity: 0.92 },
+  ambient: { sky: '#dfe3ff', ground: '#4a3f86', intensity: 1.35 },
   key: {
     colour: '#fff4e2',
-    intensity: 1.15,
+    intensity: 1.75,
     position: [2.1, 3.3, 3.0] as const,
   },
   rim: {
@@ -123,24 +127,36 @@ export const STAGE_LIGHTS = {
 export const STAGE_MATERIAL = {
   /** Fur and cloth: matte, as the references are. */
   furRoughness: 0.82,
-  /** The chain. Gold is recognised by hue and saturation. */
+  /**
+   * The chain.
+   *
+   * Hue alone will not find it: brown fur is dark orange and sits in the
+   * same band, and the Freeloader's T-shirt is yellow cloth that must stay
+   * cloth. What separates gold is that it is bright and saturated at once,
+   * and only The Boss wears any — so the rule is also per character.
+   */
   gold: {
-    hueMin: 0.055,
-    hueMax: 0.145,
-    saturationMin: 0.45,
-    valueMin: 0.3,
-    roughness: 0.26,
-    metalness: 0.92,
+    hueMin: 0.085,
+    hueMax: 0.165,
+    saturationMin: 0.55,
+    valueMin: 0.62,
+    roughness: 0.25,
+    metalness: 0.9,
   },
-  /** Sunglasses: all but black, and barely coloured. */
+  /**
+   * Sunglasses, and the wet black of a nose. Dark fur in shadow is dark but
+   * strongly coloured, so the rule wants near-black AND near-grey.
+   */
   lens: {
-    valueMax: 0.12,
-    saturationMax: 0.45,
-    roughness: 0.14,
-    metalness: 0.35,
+    valueMax: 0.1,
+    saturationMax: 0.25,
+    roughness: 0.12,
+    metalness: 0.3,
   },
   /** How hard the sort edges are, so nothing beads along a texture seam. */
-  softness: 0.06,
+  softness: 0.05,
+  /** Who is wearing metal. Everyone else's bright yellow is cloth. */
+  wearsGold: { boss: true, billpayer: false, freeloader: false } as Record<string, boolean>,
 } as const;
 
 /**

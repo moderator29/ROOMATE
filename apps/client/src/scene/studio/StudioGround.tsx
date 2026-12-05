@@ -18,7 +18,7 @@ import { useEffect, useMemo } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { Color, DoubleSide, ShaderMaterial } from 'three';
 import { STAGE_GROUND } from '@roomate/content';
-import { glsl as n } from '../lighting/screenQuad.ts';
+import { SRGB_OUT, glsl as n } from '../lighting/screenQuad.ts';
 
 const { shadow } = STAGE_GROUND;
 
@@ -36,6 +36,7 @@ const FRAGMENT = /* glsl */ `
   uniform vec3 uShadow;
   uniform float uSettle;
   varying vec2 vPlane;
+  ${SRGB_OUT}
 
   void main() {
     float radius = length(vPlane);
@@ -55,7 +56,7 @@ const FRAGMENT = /* glsl */ `
 
     // No edge: the disc runs out of alpha before it runs out of geometry.
     float ground = 1.0 - smoothstep(${n(STAGE_GROUND.fadeFrom)}, ${n(STAGE_GROUND.fadeTo)}, radius);
-    gl_FragColor = vec4(colour, max(ground, dark) * uSettle);
+    gl_FragColor = vec4(roomateToSrgb(colour), max(ground, dark) * uSettle);
   }
 `;
 

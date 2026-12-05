@@ -15,15 +15,17 @@
 import { useEffect, useMemo } from 'react';
 import { Color, ShaderMaterial } from 'three';
 import { STAGE_BACKDROP } from '@roomate/content';
-import { SCREEN_QUAD_VERTEX, glsl as n } from '../lighting/screenQuad.ts';
+import { SCREEN_QUAD_VERTEX, SRGB_OUT, glsl as n } from '../lighting/screenQuad.ts';
 
 const FRAGMENT = /* glsl */ `
   uniform vec3 uCore;
   uniform vec3 uMid;
   uniform vec3 uEdge;
   uniform vec3 uWarm;
+  uniform vec3 uPanel;
   uniform float uAspect;
   varying vec2 vScreen;
+  ${SRGB_OUT}
 
   void main() {
     // Distance from the centre of light, measured in canvas heights so the
@@ -44,8 +46,9 @@ const FRAGMENT = /* glsl */ `
     float feather = ${n(STAGE_BACKDROP.feather)};
     float fade = smoothstep(0.0, feather, vScreen.x) * smoothstep(0.0, feather, 1.0 - vScreen.x) *
                  smoothstep(0.0, feather, vScreen.y) * smoothstep(0.0, feather, 1.0 - vScreen.y);
+    colour = mix(uPanel, colour, fade);
 
-    gl_FragColor = vec4(colour, fade);
+    gl_FragColor = vec4(roomateToSrgb(colour), 1.0);
   }
 `;
 
@@ -61,6 +64,7 @@ export function StudioSweep({ aspect }: StudioSweepProps): React.JSX.Element {
       uMid: { value: new Color(STAGE_BACKDROP.mid) },
       uEdge: { value: new Color(STAGE_BACKDROP.edge) },
       uWarm: { value: new Color(STAGE_BACKDROP.warmColour) },
+      uPanel: { value: new Color(STAGE_BACKDROP.panel) },
       uAspect: { value: 1 },
     };
     return {
@@ -69,7 +73,9 @@ export function StudioSweep({ aspect }: StudioSweepProps): React.JSX.Element {
         vertexShader: SCREEN_QUAD_VERTEX,
         fragmentShader: FRAGMENT,
         uniforms: values,
-        transparent: true,
+        // Opaque on purpose: three draws every transparent surface after
+        // every opaque one, so a see-through backdrop would be painted over
+        // the raccoon it is meant to stand behind.
         depthTest: false,
         depthWrite: false,
         toneMapped: false,

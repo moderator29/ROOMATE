@@ -1,13 +1,23 @@
 /**
  * The action button, bottom right, and the verb sheet behind it.
  *
- * It shows the nearest thing in reach and its first verb. Tapping runs that
- * verb when it is the only one; where an object offers several, it opens a
- * short sheet instead. While a timed action runs, the button becomes a
- * progress ring with a cancel.
+ * The button names the nearest thing in reach and its first verb. Tapping
+ * runs that verb when it is genuinely the only thing you could do; the
+ * moment there is more than one, it opens a sheet of everything around
+ * you — every object within reach, each with all of its verbs, nearest
+ * object first.
+ *
+ * It used to list only the nearest object's verbs, which meant standing in
+ * the kitchen offered you the fridge and nothing else, while the cooker,
+ * counter, sink, cupboard and kettle were all within arm's reach and had
+ * plenty to offer. The reach test already returns all of them; the sheet
+ * was throwing the rest away.
+ *
+ * While a timed action runs, the button becomes a progress ring with a
+ * cancel.
  */
 
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 import { Hand, X } from 'lucide-react';
 import { VERB_LABEL, objectLabel, type InteractionVerb } from '@roomate/content';
 import { Sheet, tap } from '../ui/index.ts';
@@ -53,9 +63,15 @@ export function ActionPrompt({ game }: ActionPromptProps): React.JSX.Element | n
   if (!first) return null;
   const name = objectLabel(target.kind);
 
-  const run = (verb: InteractionVerb): void => {
+  /** Everything reachable, nearest first, with its verbs. */
+  const groups = nearby
+    .map((item) => ({ item, name: objectLabel(item.kind) }))
+    .filter((group) => group.item.interactions.length > 0);
+  const total = groups.reduce((sum, group) => sum + group.item.interactions.length, 0);
+
+  const run = (objectId: string, verb: InteractionVerb): void => {
     tap();
-    game.interact(target.objectId, verb);
+    game.interact(objectId, verb);
   };
 
   return (
@@ -65,11 +81,11 @@ export function ActionPrompt({ game }: ActionPromptProps): React.JSX.Element | n
         className={styles.actionButton}
         data-testid="action-button"
         onClick={() => {
-          if (target.interactions.length > 1) {
+          if (total > 1) {
             setSheetOpen(true);
             return;
           }
-          run(first.verb);
+          run(target.objectId, first.verb);
         }}
       >
         <Hand size={20} aria-hidden />
@@ -81,31 +97,46 @@ export function ActionPrompt({ game }: ActionPromptProps): React.JSX.Element | n
 
       <Sheet
         open={sheetOpen}
-        title={name ?? VERB_LABEL[first.verb]}
+        title={groups.length > 1 ? 'Within reach' : (name ?? VERB_LABEL[first.verb])}
         onClose={() => {
           setSheetOpen(false);
         }}
         testId="verb-sheet"
       >
-        <p className={styles.sheetLine}>What are you doing with it?</p>
-        {target.interactions.map((def, index) => (
-          <button
-            key={def.id}
-            type="button"
-            className={styles.choice}
-            style={{ animationDelay: `${index * 30}ms` }}
-            onClick={() => {
-              setSheetOpen(false);
-              run(def.verb);
-            }}
-          >
-            <span className={styles.choiceNumber}>{index + 1}</span>
-            <span>
-              <strong>{def.tag}</strong>
-              <br />
-              {def.label}
-            </span>
-          </button>
+        {/* With more than one object the group headings already say what
+            you are choosing between, so the intro line is just clutter. */}
+        {groups.length > 1 ? null : (
+          <p className={styles.sheetLine}>What are you doing with it?</p>
+        )}
+        {groups.map((group, groupIndex) => (
+          <Fragment key={group.item.objectId}>
+            {groups.length > 1 && group.name !== undefined ? (
+              <p className={styles.sheetLine}>{group.name}</p>
+            ) : null}
+            {group.item.interactions.map((def, index) => (
+              <button
+                key={`${group.item.objectId}-${def.id}`}
+                type="button"
+                className={styles.choice}
+                /* The stagger reads as one list, not one list per object, so
+                   it keeps counting across the groups rather than restarting.
+                   Capped so a kitchen full of things does not make the last
+                   row arrive half a second late. */
+                style={{ animationDelay: `${Math.min(groupIndex * 60 + index * 30, 400)}ms` }}
+                onClick={() => {
+                  setSheetOpen(false);
+                  run(group.item.objectId, def.verb);
+                }}
+              >
+                <span className={styles.choiceNumber}>{index + 1}</span>
+                <span>
+                  <strong>{def.tag}</strong>
+                  <br />
+                  {def.label}
+                </span>
+              </button>
+            ))}
+          </Fragment>
         ))}
       </Sheet>
     </>

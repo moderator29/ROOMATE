@@ -41,7 +41,13 @@ describe('interaction catalogue', () => {
 
   it('offers a primary verb for a kind with any interaction', () => {
     expect(primaryInteraction('sofa')?.verb).toBe('sit');
-    expect(primaryInteraction('window')).toBeUndefined();
+    /*
+     * `bunting`, not `window`: the window used to be an example of a kind
+     * with nothing to do, and now it opens and you can lean on the sill.
+     * Bunting and the sign are the only two kinds left that are purely
+     * decorative, which is the point this assertion is making.
+     */
+    expect(primaryInteraction('bunting')).toBeUndefined();
   });
 
   it('has a unique id and a short label for every interaction', () => {
@@ -130,11 +136,22 @@ describe('resolveInteraction', () => {
 });
 
 describe('what is in reach', () => {
-  it('lists the fridge when standing at it and nothing when across the flat', () => {
+  it('puts the fridge first when standing at it, and out of reach from the far bedroom', () => {
     const spot = interactSpot(FRIDGE);
     const near = interactablesInRange(world({ x: spot.x, z: spot.z }), 'p1');
     expect(near[0]?.objectId).toBe('fridge');
-    expect(interactablesInRange(world({ x: 0.5, z: 8.5 }), 'p1')).toEqual([]);
+
+    /*
+     * This used to assert an empty list from the far bedroom, which passed
+     * for the wrong reason: that spot is 0.48 m from the bedroom pinboard,
+     * and the pinboard simply had no interactions, so "nothing in reach"
+     * and "nothing worth reaching for" looked identical. Now that almost
+     * every object in the flat offers something, the real claim is the one
+     * worth testing — the kitchen is not reachable from the bedroom.
+     */
+    const far = interactablesInRange(world({ x: 0.5, z: 8.5 }), 'p1');
+    expect(far.map((item) => item.objectId)).not.toContain('fridge');
+    expect(far.every((item) => item.distance <= INTERACT.reachMetres)).toBe(true);
   });
 
   it('sorts by distance, nearest first', () => {

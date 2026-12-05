@@ -34,16 +34,16 @@ export default defineConfig({
       ],
     },
   },
-  projects: [
-    {
-      name: 'phone',
-      use: { ...devices['Pixel 7'], viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 },
+  // One project per required size, so a run covers all five and no two
+  // projects can write to the same screenshot path.
+  projects: SCREEN_SIZES.map((size) => ({
+    name: size.name,
+    use: {
+      ...(size.width < 500 ? devices['Pixel 7'] : devices['Desktop Chrome']),
+      viewport: { width: size.width, height: size.height },
+      deviceScaleFactor: 2,
     },
-    {
-      name: 'desktop',
-      use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } },
-    },
-  ],
+  })),
   webServer: process.env['E2E_BASE_URL']
     ? undefined
     : {

@@ -63,7 +63,29 @@ export const CHARACTERS: readonly CharacterDef[] = [
   },
 ] as const;
 
-export const DEMO_CHARACTERS: readonly CharacterDef[] = CHARACTERS.filter((c) => c.inDemo);
+/** A character that is in the demo, and so is guaranteed to have a model. */
+export interface DemoCharacter extends CharacterDef {
+  readonly model: string;
+}
+
+function isDemoCharacter(character: CharacterDef): character is DemoCharacter {
+  return character.inDemo && character.model !== null;
+}
+
+const [firstDemoCharacter, ...otherDemoCharacters] = CHARACTERS.filter(isDemoCharacter);
+
+if (!firstDemoCharacter) {
+  throw new Error('The demo cast is empty: no character has both inDemo and a model file.');
+}
+
+/**
+ * Typed non-empty, so callers can take the first entry as a fallback without a
+ * null check. characters.test.ts asserts the cast is the three raccoons.
+ */
+export const DEMO_CHARACTERS: readonly [DemoCharacter, ...DemoCharacter[]] = [
+  firstDemoCharacter,
+  ...otherDemoCharacters,
+];
 
 /** The pick a player gets before they choose anything. */
 export const DEFAULT_CHARACTER_ID: CharacterId = 'boss';

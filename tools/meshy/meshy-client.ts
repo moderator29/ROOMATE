@@ -67,10 +67,19 @@ export class MeshyClient {
     this.#key = apiKey;
   }
 
+  /**
+   * One Meshy request.
+   *
+   * Retries are for reads only. A POST to Meshy spends credits, and a network
+   * error or a 5xx can arrive *after* Meshy accepted the task, so retrying one
+   * can pay twice for work the budget guard never sees. Writes therefore get a
+   * single attempt and the caller decides what to do: see `createTask`.
+   */
   async #request(path: string, init?: RequestInit): Promise<Response> {
-    // Up to five tries, backing off, for 429 and 5xx only.
+    const isWrite = (init?.method ?? 'GET').toUpperCase() !== 'GET';
+    const maxAttempts = isWrite ? 1 : 5;
     let lastError: unknown;
-    for (let attempt = 0; attempt < 5; attempt += 1) {
+    for (let attempt = 0; attempt < maxAttempts; attempt += 1) {
       let res: Response;
       try {
         res = await fetch(`${API_BASE}${path}`, {
@@ -83,6 +92,7 @@ export class MeshyClient {
         });
       } catch (err) {
         lastError = err;
+        if (isWrite) break;
         await sleep(2000 * (attempt + 1));
         continue;
       }
@@ -90,7 +100,7 @@ export class MeshyClient {
       if (res.ok) return res;
 
       const retryAfter = Number(res.headers.get('Retry-After') ?? '0');
-      if (res.status === 429 || res.status >= 500) {
+      if (!isWrite && (res.status === 429 || res.status >= 500)) {
         await sleep(retryAfter > 0 ? retryAfter * 1000 : 3000 * (attempt + 1));
         continue;
       }
@@ -100,9 +110,9 @@ export class MeshyClient {
       throw new MeshyError(message ?? `HTTP ${res.status} on ${path}`, res.status, code);
     }
     throw new MeshyError(
-      `Meshy request to ${path} failed after 5 attempts: ${String(lastError)}`,
+      `Meshy request to ${path} failed after ${maxAttempts} attempt(s): ${String(lastError)}`,
       0,
-      null,
+      isWrite ? 'write-not-retried' : null,
     );
   }
 

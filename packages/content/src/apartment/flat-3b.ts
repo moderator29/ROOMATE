@@ -162,7 +162,7 @@ export const FLAT_3B: ApartmentDef = {
       kind: 'coffee-table',
       room: 'living',
       x: 4.2,
-      z: 2.7,
+      z: 2.4,
       width: 1.1,
       depth: 0.6,
       height: 0.4,
@@ -205,7 +205,7 @@ export const FLAT_3B: ApartmentDef = {
       rotation: 0,
       solid: false,
       verbs: ['use'],
-      interactAt: { x: 4.2, z: 2, facing: 180 },
+      interactAt: { x: 5.3, z: 1.9, facing: 200 },
     },
     {
       id: 'sideboard',

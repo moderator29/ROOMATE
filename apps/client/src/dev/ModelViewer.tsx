@@ -15,7 +15,14 @@ import {
   measureNormalisation,
   CHARACTER_HEIGHT_M,
 } from '../scene/normaliseCharacter.ts';
-import { DEMO_CHARACTERS, type CharacterId } from '@roomate/content';
+import {
+  DEMO_CHARACTERS,
+  DEFAULT_CHARACTER_ID,
+  LIGHTING,
+  PALETTE,
+  type CharacterId,
+} from '@roomate/content';
+import { characterIdSchema } from '@roomate/shared';
 
 const CLIPS = ['idle', 'walk', 'run'] as const;
 type Clip = (typeof CLIPS)[number];
@@ -76,10 +83,23 @@ function Raccoon({ url, clip, spin, angle }: RaccoonProps): React.JSX.Element {
   );
 }
 
-export function ModelViewer(): React.JSX.Element {
-  const [characterId, setCharacterId] = useState<CharacterId>(
-    (new URLSearchParams(window.location.search).get('character') as CharacterId | null) ?? 'boss',
+function ViewerLoading(): React.JSX.Element {
+  // Inside the Canvas, so it has to be drawn, not written: a quiet plinth that
+  // holds the raccoon's place while the GLB and its texture decode.
+  return (
+    <mesh position={[0, 0.02, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+      <circleGeometry args={[0.42, 48]} />
+      <meshBasicMaterial color={PALETTE.shadow} transparent opacity={0.12} />
+    </mesh>
   );
+}
+
+export function ModelViewer(): React.JSX.Element {
+  const [characterId, setCharacterId] = useState<CharacterId>(() => {
+    const raw = new URLSearchParams(window.location.search).get('character');
+    const parsed = characterIdSchema.safeParse(raw);
+    return parsed.success ? parsed.data : DEFAULT_CHARACTER_ID;
+  });
   const [clip, setClip] = useState<Clip>('idle');
   const [spin, setSpin] = useState(true);
   const [angle, setAngle] = useState<Angle>('front');
@@ -88,10 +108,7 @@ export function ModelViewer(): React.JSX.Element {
     () => DEMO_CHARACTERS.find((c) => c.id === characterId) ?? DEMO_CHARACTERS[0],
     [characterId],
   );
-
-  if (!character?.model) {
-    return <p style={panelStyle}>No model file for this character yet.</p>;
-  }
+  const model = character.model;
 
   return (
     <div
@@ -110,12 +127,33 @@ export function ModelViewer(): React.JSX.Element {
           dpr={[1, 2]}
           onCreated={({ camera }) => camera.lookAt(0, CHARACTER_HEIGHT_M * 0.5, 0)}
         >
-          <color attach="background" args={['#e8ead9']} />
-          <hemisphereLight args={['#ffffff', '#b8b49a', 1.6]} />
-          <directionalLight position={[3, 6, 4]} intensity={1.8} castShadow />
-          <Suspense fallback={null}>
-            <Raccoon url={character.model} clip={clip} spin={spin} angle={angle} />
-            <ContactShadows position={[0, 0.001, 0]} opacity={0.4} scale={3} blur={2.4} far={2} />
+          <color attach="background" args={[PALETTE.wallUpper]} />
+          <hemisphereLight
+            args={[
+              LIGHTING.hemisphere.sky,
+              LIGHTING.hemisphere.ground,
+              LIGHTING.hemisphere.intensity,
+            ]}
+          />
+          <directionalLight
+            position={[3, 6, 4]}
+            color={LIGHTING.sun.colour}
+            intensity={LIGHTING.sun.intensity}
+            castShadow
+          />
+          <Suspense fallback={<ViewerLoading />}>
+            <Raccoon url={model} clip={clip} spin={spin} angle={angle} />
+            {/* Grounds the feet. `far` has to clear the raccoon's full height,
+                or the shadow catcher sees nothing and he appears to float. */}
+            <ContactShadows
+              position={[0, 0.001, 0]}
+              color={LIGHTING.contactShadow.colour}
+              opacity={LIGHTING.contactShadow.opacity}
+              scale={2.2}
+              blur={LIGHTING.contactShadow.blur}
+              far={CHARACTER_HEIGHT_M * 1.6}
+              resolution={512}
+            />
           </Suspense>
         </Canvas>
       </div>
@@ -171,13 +209,6 @@ export function ModelViewer(): React.JSX.Element {
     </div>
   );
 }
-
-const panelStyle: React.CSSProperties = {
-  display: 'grid',
-  placeItems: 'center',
-  height: '100%',
-  fontFamily: 'var(--font-text)',
-};
 
 const barStyle: React.CSSProperties = {
   flexShrink: 0,

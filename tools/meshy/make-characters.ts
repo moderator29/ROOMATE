@@ -13,7 +13,12 @@
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { MeshyClient, type AnimationOutput, type ImageTo3dOutput } from './meshy-client.ts';
+import {
+  MeshyClient,
+  type AnimationOutput,
+  type ImageTo3dOutput,
+  type MeshyTask,
+} from './meshy-client.ts';
 import { RunStore, type Stage } from './run-store.ts';
 import { optimiseGlb } from './optimise-glb.ts';
 
@@ -121,18 +126,36 @@ async function runStage<T>(
   if (taskId) {
     log(stage, `resuming ${taskId}`);
   } else {
-    taskId = await client.createTask(endpoint, payload);
+    // Commit the spend to the append-only log *before* the POST. If the process
+    // dies in between, the credits still count against the budget and the entry
+    // is flagged for a human instead of vanishing.
+    const spend = store.commitSpend(characterId, stage, COST[stage]);
+    try {
+      taskId = await client.createTask(endpoint, payload);
+    } catch (err) {
+      store.markOrphaned(spend);
+      log(stage, `create failed; spend of ${COST[stage]} credits may have gone through`);
+      throw err;
+    }
+    store.attachTaskId(spend, taskId);
     store.recordCreated(characterId, stage, taskId, COST[stage]);
     log(stage, `created ${taskId} (${COST[stage]} credits)`);
   }
 
   let lastProgress = -1;
-  const task = await client.waitForTask<T>(taskId, (t) => {
-    if (t.progress >= lastProgress + 25) {
-      lastProgress = t.progress;
-      log(stage, `${t.status} ${t.progress}%`);
-    }
-  });
+  let task: MeshyTask<T>;
+  try {
+    task = await client.waitForTask<T>(taskId, (t) => {
+      if (t.progress >= lastProgress + 25) {
+        lastProgress = t.progress;
+        log(stage, `${t.status} ${t.progress}%`);
+      }
+    });
+  } catch (err) {
+    // Record the failure, or every rerun would "resume" the dead task forever.
+    store.recordStatus(characterId, stage, 'FAILED');
+    throw err;
+  }
 
   store.recordStatus(characterId, stage, 'SUCCEEDED');
   if (!task.output) throw new Error(`Task ${taskId} succeeded with no output`);
@@ -250,8 +273,9 @@ async function main(): Promise<void> {
 
   const store = new RunStore(resolve(REPO, 'tools/meshy/runs.json'));
   if (force) {
-    for (const job of jobs) store.character(job.id).stages = {};
-    store.save();
+    // Clears which tasks to reuse, never the spend log: a --force run gets no
+    // fresh budget.
+    for (const job of jobs) store.clearStages(job.id);
   }
 
   const client = new MeshyClient(apiKey);
@@ -274,10 +298,18 @@ async function main(): Promise<void> {
   console.log(
     `  cost per character ${COST_PER_CHARACTER} credits (mesh 15, check 1, rig 5, animation 9)`,
   );
-  console.log(`  already spent      ${alreadySpent} credits on this run ledger`);
+  console.log(`  already spent      ${alreadySpent} credits, all time (never reset by --force)`);
   console.log(`  still to spend     ${toSpend} credits`);
   console.log(`  budget             ${CREDIT_BUDGET} credits`);
   console.log(`  account balance    ${balance} credits`);
+  const orphans = store.orphanedSpends;
+  if (orphans.length > 0) {
+    const credits = orphans.reduce((sum, o) => sum + o.credits, 0);
+    console.log(
+      `  unconfirmed        ${credits} credits on ${orphans.length} spend(s) with no task id`,
+    );
+    console.log('                     (counted against the budget; check the Meshy dashboard)');
+  }
 
   if (alreadySpent + toSpend > CREDIT_BUDGET) {
     console.error(

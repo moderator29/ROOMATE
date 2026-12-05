@@ -166,7 +166,8 @@ test('the invite link copies and the toast confirms', async ({ browser }) => {
   await join(page, 'Cass', null);
   await page.getByTestId('copy-invite').click();
   await expect(page.getByText('Invite link copied')).toBeVisible();
-  const copied: string = await page.evaluate(() => navigator.clipboard.readText());
+  // Evaluated as source text: the test project has no DOM types.
+  const copied = await page.evaluate<string>('navigator.clipboard.readText()');
   expect(copied).toContain('flat=');
   await context.close();
 });

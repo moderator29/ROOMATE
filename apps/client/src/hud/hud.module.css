@@ -171,8 +171,10 @@
  */
 .hud > .radial {
   position: absolute;
-  right: calc(var(--safe-right) + 26px);
-  bottom: calc(var(--safe-bottom) + 178px);
+  /* The wheel is a point, and the gold button is centred on it: 60px in so
+     the button's edge clears the screen. */
+  right: calc(var(--safe-right) + 60px);
+  bottom: calc(var(--safe-bottom) + 182px);
   z-index: 3;
   pointer-events: none;
 }

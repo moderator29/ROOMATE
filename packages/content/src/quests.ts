@@ -46,10 +46,10 @@ export const QUESTS: readonly QuestDef[] = [
   {
     id: 'clean-the-flat',
     title: 'Clean the Flat',
-    condition: 'Get the flat above 70 clean by Day 3.',
+    condition: 'Get the flat above 85 clean by Day 3.',
     done: 'The flat is clean. Enjoy the four hours it lasts.',
     kind: 'cleanliness-at-least',
-    target: 70,
+    target: 85,
     dueDay: 3,
     reward: coins(120),
     order: 2,

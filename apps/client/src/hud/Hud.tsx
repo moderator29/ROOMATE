@@ -139,6 +139,11 @@ export function Hud({ game, onSettings }: HudProps): React.JSX.Element {
       <div className={styles.radial}>
         <RadialMenu
           actions={actions}
+          /* Fanned up and to the left: the wheel sits over the right thumb,
+             so a pill that opened rightwards would leave the screen. */
+          arcFrom={200}
+          arcTo={90}
+          radius={100}
           centreIcon={<House size={26} aria-hidden />}
           centreLabel="Actions"
           testId="radial-menu"

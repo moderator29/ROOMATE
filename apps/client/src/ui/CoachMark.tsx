@@ -4,7 +4,7 @@ import { Button } from './Button.tsx';
 import styles from './CoachMark.module.css';
 
 /** Where the card sits, and which way its pointer leans. */
-export type CoachAnchor = 'joystick' | 'actions' | 'needs' | 'topCentre' | 'centre';
+export type CoachAnchor = 'joystick' | 'actions' | 'needs' | 'pause' | 'centre';
 
 export interface CoachMarkProps {
   readonly title: string;

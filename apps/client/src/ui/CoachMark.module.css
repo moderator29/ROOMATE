@@ -139,17 +139,17 @@
   transform: rotate(-135deg);
 }
 
-/* Under the pause button, top centre. */
-.topCentre {
+/* Under the pause button, top left. */
+.pause {
   left: calc(var(--safe-left) + var(--s-3));
   right: calc(var(--safe-right) + var(--s-3));
-  top: calc(var(--safe-top) + 110px);
-  justify-content: center;
+  top: calc(var(--safe-top) + 120px);
+  justify-content: flex-start;
 }
 
-.topCentre .pointer {
+.pause .pointer {
   top: -9px;
-  left: calc(50% - 7px);
+  left: 18px;
   transform: rotate(-135deg);
 }
 

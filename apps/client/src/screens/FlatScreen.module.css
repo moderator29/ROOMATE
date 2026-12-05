@@ -5,9 +5,9 @@
  * its settings gear for want of room, so the pause button is the only route
  * to settings and to Home, and the app is installable with no browser back.
  *
- * Position: centred under the clock pill, above the room name. The HUD keeps
- * its left column for roommates, its right for money and needs, and the two
- * bottom corners for the stick and the action cluster.
+ * Position: top left, under the roommate strip. The HUD keeps the centre for
+ * the clock and the room name, the right column for money and needs, and the
+ * two bottom corners for the stick and the action cluster.
  */
 
 .flat {
@@ -20,9 +20,8 @@
 .pause {
   position: absolute;
   z-index: 3;
-  top: calc(var(--safe-top) + 52px);
-  left: 50%;
-  transform: translateX(-50%);
+  top: calc(var(--safe-top) + 64px);
+  left: calc(var(--safe-left) + var(--s-3));
   display: grid;
   place-items: center;
   width: var(--touch-min);
@@ -42,7 +41,7 @@
 }
 
 .pause:active {
-  transform: translateX(-50%) translateY(2px);
+  transform: translateY(2px);
 }
 
 .menu {

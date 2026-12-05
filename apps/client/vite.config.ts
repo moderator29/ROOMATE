@@ -1,5 +1,6 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
+import { fileURLToPath } from 'node:url';
 
 /**
  * Keep the heavy libraries out of the entry chunk so the first paint is small.
@@ -12,8 +13,22 @@ function manualChunks(id: string): string | undefined {
   return undefined;
 }
 
+/**
+ * Resolve the workspace packages to their source, not their built `dist`.
+ * Without this a change in `packages/content` only reaches the app after a
+ * rebuild, so the dev server and the production build can disagree about the
+ * tuning numbers. vitest.config.ts does the same for the same reason.
+ */
+const workspaceSource = Object.fromEntries(
+  ['shared', 'content', 'sim'].map((name) => [
+    `@roomate/${name}`,
+    fileURLToPath(new URL(`../../packages/${name}/src/index.ts`, import.meta.url)),
+  ]),
+);
+
 export default defineConfig({
   plugins: [react()],
+  resolve: { alias: workspaceSource },
   server: { host: true, port: 5173 },
   build: {
     target: 'es2022',

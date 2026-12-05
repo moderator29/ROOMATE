@@ -15,9 +15,43 @@ export const PALETTE = {
   plant: '#4f9a4a',
   accent: '#f0a92b',
   shadow: '#46503f',
+  /**
+   * Behind the flat. Distinct from `wallUpper`, or the cream top half of
+   * every wall dissolves into the backdrop and the room loses its edges.
+   */
+  backdrop: '#b9cfd6',
 } as const;
 
 export type PaletteKey = keyof typeof PALETTE;
+
+/**
+ * Prop colours, sampled from apartment references 03 to 06. Everything in the
+ * flat is matte: the references have no gloss, no metal and no reflections,
+ * so these feed `meshLambertMaterial` and nothing reads as plastic.
+ */
+export const PROPS = {
+  /** Fridge, cooker and the table and chairs: warm off-white, never pure white. */
+  applianceWhite: '#f6f4ec',
+  applianceShade: '#e2ddcd',
+  /** Hob, screen and other dark details. */
+  charcoal: '#3b3f3a',
+  steel: '#b9bcb4',
+  /** Worktop and shelf wood, lighter than the warm furniture wood. */
+  woodPale: '#d8b183',
+  /** Terracotta pots. */
+  pot: '#c2614a',
+  potDark: '#a04e3b',
+  /** Two greens so a row of plants does not read as one blob. */
+  leaf: '#4f9a4a',
+  leafDeep: '#3d7a3a',
+  /** Rug and soft furnishings. */
+  rug: '#d9c7a3',
+  rugStripe: '#8fb57f',
+  cushion: '#cf5a44',
+  /** Daylight through the window. */
+  sky: '#cfe4ef',
+  lampShade: '#f2e2b8',
+} as const;
 
 /** Light rig, from docs/VISUAL_TARGET.md. One directional and one hemisphere. */
 export const LIGHTING = {
@@ -31,15 +65,46 @@ export const LIGHTING = {
   contactShadow: { colour: '#46503f', opacity: 0.42, blur: 2.6 },
 } as const;
 
+/**
+ * How high wall-hung objects sit, in metres to the centre of the object.
+ * The apartment data gives each object its own size, not its mounting height,
+ * so these two live here with the rest of the tuning numbers.
+ */
+export const WALL_MOUNT = {
+  /** Sill at about 0.95 m, as in references 04 and 05. */
+  windowSill: 0.95,
+  pictureCentre: 1.6,
+} as const;
+
 /** Camera, from BUILD_SPEC "Apartment world spec". */
 export const CAMERA = {
   fov: 35,
-  /** Degrees below the horizon. */
-  pitch: 50,
-  /** Degrees around Y; the camera looks north-west. */
-  yaw: -45,
-  distanceMid: 14,
-  distanceNear: 9,
+  /**
+   * Degrees below the horizon. Reference 04, the main visual target, looks
+   * into the room from a little above standing height rather than straight
+   * down: the back walls stand up at nearly full height and you read the
+   * window and the pictures on them. 50 degrees, as BUILD_SPEC first set it,
+   * gave a steep plan view where the walls read as stripes on the floor.
+   */
+  pitch: 33,
+  /**
+   * Compass bearing of the camera's offset from the point it watches, with
+   * 0 towards +Z and turning the same way as a raccoon's facing. 45 puts the
+   * camera to the south-east looking north-west, so the two full-height
+   * exterior walls (north and west) sit behind the room and the low south and
+   * east walls are the ones it looks over.
+   */
+  yaw: 45,
+  /**
+   * How much of the room to keep in frame, side to side, in metres. The
+   * camera distance is worked out from this and the viewport, so a phone in
+   * portrait pulls back rather than showing a single corner, and a wide
+   * desktop window does not end up staring at the far wall.
+   */
+  framedWidth: 8,
+  /** Bounds on that distance, so neither extreme viewport looks silly. */
+  distanceNear: 10,
+  distanceMid: 18,
   smoothingMs: 150,
 } as const;
 

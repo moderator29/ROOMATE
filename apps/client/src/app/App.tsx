@@ -1,4 +1,5 @@
 import { ModelViewer } from '../dev/ModelViewer.tsx';
+import { HouseScene } from '../scene/HouseScene.tsx';
 
 /**
  * Routing is a single query flag for now. The start screen, lobby and house
@@ -7,9 +8,15 @@ import { ModelViewer } from '../dev/ModelViewer.tsx';
  */
 export function App(): React.JSX.Element {
   const isDev = import.meta.env.DEV;
-  const wantsViewer = new URLSearchParams(window.location.search).has('viewer');
+  const query = new URLSearchParams(window.location.search);
 
-  if (isDev && wantsViewer) return <ModelViewer />;
+  if (isDev && query.has('viewer')) return <ModelViewer />;
+  if (isDev && query.has('room'))
+    return (
+      <div style={{ height: '100%' }} data-testid="house-scene">
+        <HouseScene plan={query.has('plan')} />
+      </div>
+    );
 
   return (
     <main

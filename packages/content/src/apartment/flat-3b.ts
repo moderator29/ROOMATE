@@ -43,21 +43,23 @@ export const FLAT_3B: ApartmentDef = {
     { id: 'wall-east', from: [12, 0], to: [12, 9], kind: 'low', thickness: 0.2 },
 
     // Internal, all low.
+    // The hall, living room and kitchen are one open-plan space, as in
+    // reference 04. Each divider is a short stub off the north wall: enough to
+    // tell the three areas apart, short enough that nothing stands between the
+    // camera and the room it is looking into.
     {
       id: 'wall-hall-living',
       from: [2.5, 0],
-      to: [2.5, 5],
+      to: [2.5, 1.3],
       kind: 'low',
       thickness: 0.15,
-      openings: [{ at: 2.4, width: 2.2 }],
     },
     {
       id: 'wall-living-kitchen',
       from: [8, 0],
-      to: [8, 5],
+      to: [8, 1.3],
       kind: 'low',
       thickness: 0.15,
-      openings: [{ at: 2.2, width: 2.6 }],
     },
     {
       id: 'wall-corridor-north',

@@ -34,7 +34,7 @@ Nothing blocking prompt 01. These are needed before the end of prompt 02.
 
 ### 01.1 Setup
 
-- [x] Branch `demo-characters`
+- [x] Branch `claude/great-fermi-wobbgh` (all prompts on one branch, Stainless answer 7)
 - [x] Read current Meshy API docs at docs.meshy.ai: auth, image-to-3D, remesh, texture, rigging, animation, polling, rate limits, credit costs, result licence/visibility
 - [x] Record the endpoints and exact credit costs in `docs/DECISIONS.md`
 - [x] Create `.env` locally (gitignored) and confirm `.gitignore` covers it
@@ -65,10 +65,35 @@ Nothing blocking prompt 01. These are needed before the end of prompt 02.
 ### 01.4 Close out
 
 - [x] Log all three in `ASSETS.csv`: file, source image, tool Meshy, task ids, date, licence owned by ROOMATE
-- [x] `pnpm typecheck`, `pnpm lint`, `pnpm test` green
-- [x] Re-audit with a fresh review subagent; fix findings
-- [x] Commit, push, open PR with screenshots
+- [x] `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm format:check`, `pnpm build` green
+- [x] Re-audit with a fresh review subagent; fix findings — ran 2026-12-05, see "Re-audit findings" below
+- [ ] Open the PR with screenshots (commits are pushed; PR not raised yet)
 - [x] Report: credits used, triangle count and file size per model
+
+---
+
+### 01.5 Re-audit findings (2026-12-05) and what was done
+
+Fixed:
+
+- `pnpm build` failed, so CI was red: Vite 8 runs Rolldown, which takes `manualChunks` only as a function.
+- The Meshy spend guard could be reset by `--force`; credits now come from an append-only `spendLog`, failed tasks still count, and credit-spending POSTs are no longer retried.
+- A failed stage was never recorded, so it wedged every rerun.
+- Proof-pack screenshots were mislabelled: the shot test never stopped the turntable and never reset the angle before the clip loop.
+- Baloo 2 and Nunito were declared in the tokens but never loaded; both are now self-hosted and logged.
+- `*.tsbuildinfo` files were tracked despite `.gitignore`.
+- No test asserted the shipped GLBs; `tools/meshy/glb-contract.test.ts` now does, facing included.
+- `DECISIONS.md` claimed the models measured 1.109 m; they measure 1.34-1.44 m. Corrected, and the missing dependency and texture-format decisions were added.
+
+Reported but **not** a defect, checked and recorded in `DECISIONS.md`:
+
+- "The models do not face +Z." They do: `headfront` relative to `mixamorig:Head` reads 0.0 deg on all three and the shoulder axis agrees to within a degree. The mislabelled screenshots came from the spinning turntable, not the models.
+- "Broken geometry in the walk and run clips." Also the spinning capture; the reshot clips are clean from the front.
+
+Open, carried into prompt 03:
+
+- Height and origin genuinely break the model contract (1.34-1.44 m, origin at the body centre). `normaliseCharacter` corrects both at load, which is now recorded as a real correction rather than a safety net.
+- The dev viewer has no hover, pressed or disabled states. It is a developer tool, not a player screen; the rule is applied to the game interface.
 
 ---
 
@@ -76,8 +101,8 @@ Nothing blocking prompt 01. These are needed before the end of prompt 02.
 
 ### 02.1 Visual target
 
-- [ ] Branch `demo-stage0`
-- [ ] Write `docs/VISUAL_TARGET.md`: 8–10 palette hexes (walls, floor, trim, wood, fabric, plant green, accent, shadow tint), wall and floor treatment, camera angle/height/FOV, light setup, prop list, type and UI style from the concept boards
+- [x] ~~Branch `demo-stage0`~~ — all prompts stay on `claude/great-fermi-wobbgh` (Stainless answer 7)
+- [x] Write `docs/VISUAL_TARGET.md`: 8–10 palette hexes (walls, floor, trim, wood, fabric, plant green, accent, shadow tint), wall and floor treatment, camera angle/height/FOV, light setup, prop list, type and UI style from the concept boards
 - [x] Record the palette in `docs/DECISIONS.md`
 
 ### 02.2 Scaffold
@@ -85,7 +110,7 @@ Nothing blocking prompt 01. These are needed before the end of prompt 02.
 - [x] pnpm workspaces monorepo exactly per "Repo structure": `apps/client`, `apps/server`, `packages/sim`, `packages/content`, `packages/shared`
 - [x] Strict TypeScript (no `any`, no `@ts-ignore`), ESLint, Prettier
 - [x] vitest + Playwright wired
-- [ ] Root `pnpm dev` runs client and server together
+- [x] Root `pnpm dev` runs client and server together
 - [x] `.env.example` current
 - [x] GitHub Actions: typecheck, lint, test on every push
 - [ ] Import boundaries enforced: `sim` imports only `content` and `shared`; nothing imports from `apps`
@@ -94,12 +119,12 @@ Nothing blocking prompt 01. These are needed before the end of prompt 02.
 ### 02.3 The room
 
 - [x] `packages/content/apartment/flat-3b.ts`: kitchen + living area as data (ids, footprints, interaction points per spec)
-- [ ] Build meshes from the data: walls, floor, window, fridge, cooker, sink, counter, table and chairs, sofa, TV on stand, rug, 2–3 plants, lamp, wall picture
-- [ ] CC0 props from `docs/SOURCES.md` recoloured to the palette, or clean simple meshes; log every download in `ASSETS.csv`
-- [ ] Near walls cut low (1.1 m) so the camera sees in; full-height north and west
-- [ ] Soft daylight, one directional + one hemisphere light, gentle contact shadows
-- [ ] Fixed three-quarter camera, 35° FOV, ~50° down
-- [ ] Screenshot beside references 03–06 and fix mismatches
+- [x] Build meshes from the data: walls, floor, window, fridge, cooker, sink, counter, table and chairs, sofa, TV on stand, rug, 3 plants, lamp, wall picture
+- [x] Clean simple meshes throughout, built from the palette — no third-party props downloaded, so nothing new in `ASSETS.csv`
+- [x] Near walls cut so the camera sees in; full-height north and west. Walls between camera and room are cut to a 0.16 m pale lip, which still matches the collision the player feels
+- [x] Soft daylight, one directional + one hemisphere light, gentle shadows
+- [x] Fixed three-quarter camera, 35° FOV. Pitch lowered from the spec's 50° to 33° to match reference 04; distance now follows the viewport so a phone in portrait sees a room, not a corner
+- [x] Screenshot at all five sizes in `docs/screens/room/` and compare against references 03–06
 - [ ] **Re-audit #1** (fresh subagent) and fix
 
 ### 02.4 Characters in scene

@@ -151,6 +151,14 @@ export const SHELL_COPY = {
     'Swap your look, your personality or your name. Your coins and levels stay.',
   'profile.change.action': 'Open character creation',
 
+  // The flat's pause menu, owned by the shell
+  'flat.pause.open': 'Pause',
+  'flat.pause.title': 'Paused',
+  'flat.pause.resume': 'Back to it',
+  'flat.pause.settings': 'Settings',
+  'flat.pause.leave': 'Leave the flat',
+  'flat.pause.note': 'The flat keeps running while you are away. So does the rent.',
+
   // Failure
   'error.roomNotFound.title': 'No flat at that code',
   'error.roomNotFound.line':

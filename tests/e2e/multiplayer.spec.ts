@@ -55,6 +55,9 @@ test('two raccoons share one flat', async ({ browser }) => {
     page.on('console', (message) => {
       if (message.type() === 'error') consoleErrors.push(message.text());
     });
+    page.on('websocket', (socket) => {
+      socket.on('close', () => console.log('[e2e] websocket closed', socket.url()));
+    });
   }
 
   await join(host, 'Ada', null);

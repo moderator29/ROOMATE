@@ -86,7 +86,6 @@ interface LocalState {
   eventOutcome: string | null;
   bubbles: Bubble[];
   emote: { mark: EmoteMark; at: number } | null;
-  criticalPulse: string[];
   daysFed: number;
   roommatesMet: number;
   lastPhase: string;
@@ -126,7 +125,6 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
     eventOutcome: null,
     bubbles: [],
     emote: null,
-    criticalPulse: [],
     daysFed: 0,
     roommatesMet: 0,
     lastPhase: clockPhase(createClock()),
@@ -191,7 +189,6 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
       daysUntilRent: daysUntilRent(state.clock),
       roommates,
       emote: state.emote,
-      criticalPulse: state.criticalPulse,
     };
     useGameStore.getState().patch(next);
   }
@@ -242,17 +239,15 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
       state.daysFed += 1;
     }
 
-    const crossings = needCrossings(previousNeeds, state.needs);
-    const pulses: string[] = [];
-    for (const crossing of crossings) {
+    // A need dropping a band is the flat's cue to speak. The pulse on the
+    // bar itself comes straight from the value, so it needs nothing here.
+    for (const crossing of needCrossings(previousNeeds, state.needs)) {
       if (crossing.to === 'ok') continue;
       const trigger = crossing.to === 'critical' ? 'need-critical' : 'need-low';
       const line = pickLine(state.rng, trigger, crossing.need);
       state.rng = line.rng;
       say(line.line, nowMs);
-      if (crossing.to === 'critical') pulses.push(crossing.need);
     }
-    if (pulses.length > 0) state.criticalPulse = pulses;
 
     if (state.action) {
       state.action.remainingMinutes -= dtHours * 60;

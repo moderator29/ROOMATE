@@ -21,9 +21,9 @@ import { initialRouteFromHash, startRouteSync, useRouter, type Route } from '../
 import styles from './Router.module.css';
 
 /** The flat pulls in three.js, so it only loads once a player asks for it. */
-const PlayScreen = lazy(async () => {
-  const module = await import('./PlayScreen.tsx');
-  return { default: module.PlayScreen };
+const FlatScreen = lazy(async () => {
+  const module = await import('../screens/FlatScreen.tsx');
+  return { default: module.FlatScreen };
 });
 
 /** Maps a route to its screen. Every route has one; there is no fallback. */
@@ -85,7 +85,15 @@ function Page({ route }: { readonly route: Route }): React.JSX.Element {
     case 'play':
       return (
         <Suspense fallback={<SceneLoading />}>
-          <PlayScreen characterId={characterId} />
+          <FlatScreen
+            characterId={characterId}
+            onSettings={() => {
+              go('settings');
+            }}
+            onLeave={() => {
+              go('home');
+            }}
+          />
         </Suspense>
       );
   }

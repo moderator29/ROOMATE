@@ -37,3 +37,20 @@ Internal identifiers keep the ordinary English spelling for now
 (`roommatesMet`, `roommates-met`, `roommate-stack`, the CSS class names): they
 are never shown to a player, and nine agents are editing those files today.
 They get renamed in one sweep once the fleet is idle.
+
+## 2026-12-05 — 22-iso-bedroom.png is off limits
+
+`docs/refs/brand/22-iso-bedroom.png` is not a bedroom. It is a screenshot of
+**Raccoo Venture®**, a registered trademark and an existing raccoon character
+line, showing that company's own raccoon characters.
+
+A raccoon game must not take its character design from another raccoon brand's
+characters, and CLAUDE.md section 12 forbids it outright. The file stays where
+it is, because the founder supplied it and several documents already cite the
+path, but `docs/refs/README.md` now opens with a do-not-use warning and the
+approved raccoons in `docs/refs/characters/` remain the only character
+reference.
+
+Related: several reference filenames describe the wrong image.
+`docs/refs/VISUAL_REFERENCE_LIBRARY.md` records the real contents and is the
+authority, not the filename.

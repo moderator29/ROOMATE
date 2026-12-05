@@ -59,8 +59,6 @@ export interface GameState {
   readonly daysUntilRent: number;
   readonly roommates: readonly Roommate[];
   readonly emote: { readonly mark: EmoteMark; readonly at: number } | null;
-  /** Needs that just went critical, for the pulse. Cleared by the HUD. */
-  readonly criticalPulse: readonly string[];
 }
 
 export interface GameStore extends GameState {
@@ -69,7 +67,7 @@ export interface GameStore extends GameState {
 
 const EMPTY_NEEDS: Needs = { hunger: 0, energy: 0, hygiene: 0, social: 0, sanity: 0 };
 
-export const INITIAL_GAME_STATE: GameState = {
+const INITIAL_GAME_STATE: GameState = {
   clock: { day: 1, minuteOfDay: 0 },
   phase: 'morning',
   needs: EMPTY_NEEDS,
@@ -86,7 +84,6 @@ export const INITIAL_GAME_STATE: GameState = {
   daysUntilRent: 0,
   roommates: [],
   emote: null,
-  criticalPulse: [],
 };
 
 export const useGameStore = create<GameStore>((set) => ({

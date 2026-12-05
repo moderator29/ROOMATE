@@ -1,5 +1,24 @@
 # Visual references
 
+## Do not use: docs/refs/brand/22-iso-bedroom.png
+
+That file is **not** an isometric bedroom. It is a screenshot of
+**Raccoo Venture®**, a registered trademark: an existing raccoon character
+line, with that company's own raccoon designs in it.
+
+It is a raccoon game's branded characters sitting in the reference folder of
+a raccoon game. Nobody may use it as a character, outfit, proportion or
+palette reference, and nothing derived from it may reach the repository.
+CLAUDE.md section 12 is explicit: never use assets ripped from other games,
+films or brands, and never anything with a logo.
+
+The approved raccoons are in `docs/refs/characters/`. They are the only
+character reference.
+
+Several other filenames in `brand/` and `global/` describe the wrong image.
+`docs/refs/VISUAL_REFERENCE_LIBRARY.md` records what each file actually
+shows, and that table is the authority, not the filename.
+
 | File | Take from it |
 | --- | --- |
 | characters/ | The approved raccoons. Match them exactly |

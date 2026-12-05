@@ -1,7 +1,7 @@
 .rows {
   display: flex;
   flex-direction: column;
-  gap: var(--s-3);
+  gap: var(--s-2);
 }
 
 .rows > * {
@@ -13,8 +13,8 @@
   position: relative;
   display: flex;
   align-items: flex-end;
-  min-height: 136px;
-  padding: var(--s-4);
+  min-height: 104px;
+  padding: var(--s-3);
   border: var(--outline-w) solid var(--c-night-edge);
   border-radius: var(--radius-l);
   overflow: hidden;

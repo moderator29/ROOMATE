@@ -28,13 +28,19 @@
   flex: 1 1 auto;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  align-content: safe center;
+  /* Content starts at the top: a dashboard, not a floating card. Screens
+     that want their content centred say so with `centred`. */
+  align-content: safe start;
   overflow-y: auto;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
-  padding: var(--s-4);
-  padding-left: calc(var(--s-4) + var(--safe-left));
-  padding-right: calc(var(--s-4) + var(--safe-right));
+  padding: var(--s-3);
+  padding-left: calc(var(--s-3) + var(--safe-left));
+  padding-right: calc(var(--s-3) + var(--safe-right));
+}
+
+.centred {
+  align-content: safe center;
 }
 
 .noHeader {
@@ -51,7 +57,7 @@
   margin: 0 auto;
   display: flex;
   flex-direction: column;
-  gap: var(--s-4);
+  gap: var(--s-3);
 }
 
 /* From 768px up the shell stops being a phone column and uses the room. */

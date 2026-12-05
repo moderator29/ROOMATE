@@ -1,7 +1,8 @@
 /*
  * The home screen's big colour-coded rows, straight off the app board:
- * flat category colour, 2px ink outline, 4px hard bottom bevel, icon in a
- * soft inset on the left, art on the right.
+ * flat category colour, 2px ink outline, a hard bottom bevel, icon in a soft
+ * inset on the left, art on the right. Sized for a phone: 66px tall, which
+ * still clears the 44px touch minimum with room over.
  */
 
 .row {
@@ -11,8 +12,8 @@
   align-items: center;
   gap: var(--s-3);
   width: 100%;
-  min-height: 88px;
-  padding: var(--s-3) var(--s-4);
+  min-height: 66px;
+  padding: var(--s-2) var(--s-3);
   text-align: left;
   border: var(--outline-w) solid var(--c-ink);
   border-radius: var(--radius-l);
@@ -53,8 +54,8 @@
 .icon {
   display: grid;
   place-items: center;
-  width: 56px;
-  height: 56px;
+  width: 44px;
+  height: 44px;
   border-radius: var(--radius-m);
   background: rgb(18 14 38 / 26%);
   box-shadow: inset 0 2px 0 rgb(255 255 255 / 18%);

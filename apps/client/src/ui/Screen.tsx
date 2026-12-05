@@ -12,6 +12,8 @@ export interface ScreenProps {
   readonly background?: ReactNode;
   /** Let the content run wider than the standard column on big screens. */
   readonly wide?: boolean;
+  /** Centre the content in the screen, for a single card with nothing else. */
+  readonly centred?: boolean;
   readonly testId?: string;
 }
 

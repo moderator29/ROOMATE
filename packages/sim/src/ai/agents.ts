@@ -36,7 +36,7 @@ import {
   type HouseholdState,
   type InteractionEffects,
 } from '../interact/interact.js';
-import { applyInteractionToHousehold } from '../economy/household.js';
+import { applyAgentInteractionToHousehold } from '../economy/household.js';
 import { pickLine } from '../speech/speech.js';
 import { decide, type AiWorld } from './decide.js';
 import { crossedBand } from './schedule.js';
@@ -115,6 +115,7 @@ export function createAgents(apartment: AiWorld['apartment'], rng: RngState): Ag
       nextDecisionMinute: index * AI.staggerMinutes,
       grievances: [],
       relationships: [],
+      blockedObjectIds: [],
     };
   });
   return { agents, reservations: NO_RESERVATIONS, messes: [], rng };
@@ -186,7 +187,7 @@ function finishUsing(work: Working, apartment: AiWorld['apartment'], minute: num
 
   if (def && object) {
     const effects = effectsFor(def, work.agent.id, object.id);
-    work.household = applyInteractionToHousehold(work.household, effects);
+    work.household = applyAgentInteractionToHousehold(work.household, effects);
     work.agent = { ...work.agent, needs: applyNeedDeltas(work.agent.needs, def.needDeltas) };
 
     const cleared = work.messes.find((m) => m.objectId === object.id);
@@ -248,8 +249,14 @@ function walk(work: Working, object: ObjectDef, input: AgentsStepInput, minute: 
   );
   const walked = work.agent.walkedMinutes + input.dtMinutes;
   work.agent = { ...work.agent, mover, walkedMinutes: walked };
-  // Stuck behind the sofa for long enough is a plan that has failed.
-  if (walked > AI.walkTimeoutMinutes) abandon(work, minute + AI.decisionFloorMinutes);
+  // Stuck behind the sofa for long enough is a plan that has failed. The
+  // object goes on a short blocklist so the next decision does not walk the
+  // same raccoon into the same corner for the rest of the day.
+  if (walked > AI.walkTimeoutMinutes) {
+    const blocked = [...work.agent.blockedObjectIds, object.id].slice(-AI.blockedObjects);
+    abandon(work, minute + AI.decisionFloorMinutes);
+    work.agent = { ...work.agent, blockedObjectIds: blocked };
+  }
 }
 
 /**
@@ -346,9 +353,11 @@ export function stepAgents(state: AgentsState, input: AgentsStepInput): AgentsSt
     const work: Working = { ...shared, agent };
 
     // Needs and mood move every tick; decisions do not.
+    const newDay = input.clock.day !== input.previousClock.day;
     const drift = driftFor(def);
     work.agent = {
       ...work.agent,
+      blockedObjectIds: newDay ? [] : work.agent.blockedObjectIds,
       needs: stepNeeds(work.agent.needs, dtHours, { gainPerHour: drift }),
       mood: {
         valence:

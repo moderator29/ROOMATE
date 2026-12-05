@@ -149,6 +149,24 @@ export function grimySanityDrain(household: HouseholdState): number {
 }
 
 /** Applies a finished interaction to the household. */
+/**
+ * A roommate's own doing, applied to the flat and nothing else.
+ *
+ * The three of them live here, they do not bankroll the player: what they do
+ * moves the flat's cleanliness and clears the washing up, but it never pays
+ * into the household purse and never counts towards the player's chores.
+ * Otherwise the rent quest wins itself while you watch television.
+ */
+export function applyAgentInteractionToHousehold(
+  household: HouseholdState,
+  effects: InteractionEffects,
+): HouseholdState {
+  return {
+    ...household,
+    cleanliness: clampCleanliness(household.cleanliness + effects.cleanlinessDelta),
+  };
+}
+
 export function applyInteractionToHousehold(
   household: HouseholdState,
   effects: InteractionEffects,

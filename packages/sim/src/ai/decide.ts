@@ -66,9 +66,10 @@ export function needPressure(value: number): number {
 /** The house's own pressure for goals that serve the flat rather than a need. */
 function housePressure(goal: GoalId, agent: Agent, world: AiWorld): number {
   if (goal === 'tidy') {
+    // A clean flat with nothing left out is no pressure at all: without this
+    // floor at zero the three of them polish the place around the clock.
     const dirt = Math.max(0, ECONOMY.messyBelow - world.household.cleanliness) / ECONOMY.messyBelow;
-    const left = world.messes.filter((m) => m.objectId !== '').length;
-    return Math.min(1, 0.25 + dirt * 0.6 + left * 0.3);
+    return Math.min(1, dirt * 0.8 + world.messes.length * 0.4);
   }
   if (goal === 'work') {
     const short = Math.max(0, ECONOMY.rentAmount - world.household.balance) / ECONOMY.rentAmount;
@@ -112,6 +113,7 @@ export function targetFor(
 
   for (const object of world.apartment.objects) {
     if (!isFreeFor(reservations, object.id, agent.id)) continue;
+    if (agent.blockedObjectIds.includes(object.id)) continue;
     for (const def of interactionsForKind(object.kind)) {
       if (!wanted.includes(def.verb)) continue;
       if (gateRefusal(def, agent.needs) !== undefined) continue;

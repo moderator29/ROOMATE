@@ -52,6 +52,7 @@ export function RemoteRaccoons(): React.JSX.Element {
   // A timer would be wrong here: a browser throttles timers in a tab that is
   // not in front, and the other raccoons would stop appearing.
   const roommates = useNetStore((state) => state.roommates);
+  console.warn('[diag] roommates', JSON.stringify(roommates), 'remotes', [...net.remotes.current.keys()]);
 
   return (
     <>

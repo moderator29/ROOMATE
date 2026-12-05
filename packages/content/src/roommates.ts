@@ -164,6 +164,8 @@ export const AI = {
   favourWarmth: 9,
   /** Walking to a goal is abandoned after this long, in sim minutes. */
   walkTimeoutMinutes: 25,
+  /** How many unreachable objects a raccoon remembers, until the day turns. */
+  blockedObjects: 5,
 } as const;
 
 /** What a roommate's state reads as in the interface, by goal. */

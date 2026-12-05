@@ -59,6 +59,8 @@ export interface Agent {
   readonly walkedMinutes: number;
   /** Absolute sim minute this agent may next re-decide. */
   readonly nextDecisionMinute: number;
+  /** Objects this raccoon could not reach today, so it stops trying. */
+  readonly blockedObjectIds: readonly string[];
   readonly grievances: readonly Grievance[];
   readonly relationships: readonly Relationship[];
 }

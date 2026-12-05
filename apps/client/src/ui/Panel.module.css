@@ -11,7 +11,7 @@
 }
 
 .body {
-  padding: var(--s-4);
+  padding: var(--s-3);
 }
 
 .flush .body {
@@ -23,7 +23,7 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--s-3);
-  padding: var(--s-3) var(--s-4);
+  padding: var(--s-2) var(--s-3);
   border-bottom: var(--outline-w) solid var(--c-night-edge);
   background: rgb(23 18 51 / 45%);
 }

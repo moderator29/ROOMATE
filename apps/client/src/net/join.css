@@ -1,0 +1,119 @@
+/* The stand-in join screen. Replaced by Agent A1's title screen. */
+.join {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: calc(env(safe-area-inset-top, 0px) + 16px) 16px
+    calc(env(safe-area-inset-bottom, 0px) + 16px);
+  background: linear-gradient(
+    180deg,
+    var(--c-night, #221a4a) 0%,
+    var(--c-night-deep, #171233) 100%
+  );
+  overflow: auto;
+}
+
+.join__panel {
+  width: min(380px, 100%);
+  padding: 20px;
+  border-radius: 20px;
+  border: 2px solid var(--c-ink, #120e26);
+  background: var(--c-night-lift, #2e2459);
+  box-shadow: 0 6px 0 var(--c-ink, #120e26);
+}
+
+.join__title {
+  margin: 0 0 2px;
+  font-family: var(--font-display, system-ui), system-ui, sans-serif;
+  font-size: 34px;
+  letter-spacing: 0.02em;
+  color: var(--c-gold, #f5b427);
+  text-align: center;
+}
+
+.join__line {
+  margin: 0 0 18px;
+  text-align: center;
+  font-family: var(--font-body, system-ui), system-ui, sans-serif;
+  font-size: 14px;
+  color: var(--c-cream-soft, #cfc3e8);
+}
+
+.join__label {
+  display: block;
+  margin: 14px 0 6px;
+  font-family: var(--font-body, system-ui), system-ui, sans-serif;
+  font-size: 13px;
+  color: var(--c-cream-soft, #cfc3e8);
+}
+
+.join__input {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 12px;
+  border: 2px solid var(--c-night-edge, #4b3d86);
+  background: var(--c-night-deep, #171233);
+  color: var(--c-cream, #fff6e4);
+  font-family: var(--font-body, system-ui), system-ui, sans-serif;
+  font-size: 16px;
+}
+
+.join__input:focus-visible {
+  outline: 3px solid var(--c-gold, #f5b427);
+  outline-offset: 1px;
+}
+
+.join__input--code {
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  font-family: var(--font-display, system-ui), system-ui, sans-serif;
+}
+
+.join__cast {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.join__pick {
+  flex: 1 1 auto;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 12px;
+  border: 2px solid var(--c-night-edge, #4b3d86);
+  background: var(--c-night-deep, #171233);
+  color: var(--c-cream, #fff6e4);
+  font-family: var(--font-body, system-ui), system-ui, sans-serif;
+  font-size: 14px;
+  cursor: pointer;
+  transition:
+    transform 120ms ease-out,
+    background 120ms ease-out;
+}
+
+.join__pick--on {
+  background: var(--c-night-edge, #4b3d86);
+}
+
+.join__pick:active {
+  transform: translateY(2px);
+}
+
+.join__pick:focus-visible {
+  outline: 3px solid var(--c-gold, #f5b427);
+  outline-offset: 2px;
+}
+
+.join__play {
+  width: 100%;
+  margin-top: 20px;
+  justify-content: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .join__pick {
+    transition-duration: 1ms;
+  }
+}

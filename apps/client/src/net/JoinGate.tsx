@@ -1,0 +1,115 @@
+/**
+ * A stand-in for Agent A1's start screen.
+ *
+ * It exists so the network layer can be played and tested before the real
+ * title and character picker land: a name, a raccoon, and one Play button
+ * that unlocks audio inside the tap, as iPhone requires. When A1's screen
+ * arrives it should call `unlockAudio()` on its own Play button and render
+ * `<NetGame …>` with the same three values; this file then goes.
+ */
+
+import { useState } from 'react';
+import { Play } from 'lucide-react';
+import { DEMO_CHARACTERS, type CharacterId } from '@roomate/content';
+import { normaliseRoomCode } from '@roomate/shared';
+import { unlockAudio, playSound } from '../audio/bus.ts';
+import './net.css';
+import './join.css';
+
+export interface JoinDetails {
+  readonly name: string;
+  readonly characterId: CharacterId;
+  readonly code: string | null;
+}
+
+export interface JoinGateProps {
+  readonly initialCode: string | null;
+  readonly onJoin: (details: JoinDetails) => void;
+}
+
+export function JoinGate({ initialCode, onJoin }: JoinGateProps): React.JSX.Element {
+  const [name, setName] = useState('');
+  const [characterId, setCharacterId] = useState<CharacterId>(DEMO_CHARACTERS[0].id);
+  const [code, setCode] = useState(initialCode ?? '');
+
+  const trimmed = name.trim();
+  const canPlay = trimmed.length > 0;
+
+  const play = (): void => {
+    // Inside the tap: Safari on iPhone unlocks audio here and nowhere else.
+    void unlockAudio().then(() => playSound('tap'));
+    onJoin({
+      name: trimmed,
+      characterId,
+      code: code.length > 0 ? normaliseRoomCode(code) : null,
+    });
+  };
+
+  return (
+    <div className="join" data-testid="join-gate">
+      <div className="join__panel">
+        <h1 className="join__title">ROOMATE</h1>
+        <p className="join__line">
+          {initialCode === null
+            ? 'Open a flat and invite a friend.'
+            : `Joining flat ${initialCode}`}
+        </p>
+
+        <label className="join__label" htmlFor="join-name">
+          Your name
+        </label>
+        <input
+          id="join-name"
+          className="join__input"
+          data-testid="join-name"
+          value={name}
+          maxLength={16}
+          autoComplete="off"
+          onChange={(event) => setName(event.target.value)}
+          placeholder="Raccoon"
+        />
+
+        <span className="join__label">Your raccoon</span>
+        <div className="join__cast">
+          {DEMO_CHARACTERS.map((character) => (
+            <button
+              key={character.id}
+              type="button"
+              className={`join__pick${character.id === characterId ? ' join__pick--on' : ''}`}
+              style={{ borderColor: character.accentColour }}
+              onClick={() => setCharacterId(character.id)}
+              data-testid={`pick-${character.id}`}
+            >
+              {character.name}
+            </button>
+          ))}
+        </div>
+
+        <label className="join__label" htmlFor="join-code">
+          Flat code (leave empty to open a new one)
+        </label>
+        <input
+          id="join-code"
+          className="join__input join__input--code"
+          data-testid="join-code"
+          value={code}
+          maxLength={4}
+          autoComplete="off"
+          onChange={(event) => setCode(normaliseRoomCode(event.target.value))}
+          placeholder="BCDF"
+        />
+
+        <button
+          type="button"
+          className="net-button join__play"
+          onClick={play}
+          disabled={!canPlay}
+          data-testid="play"
+        >
+          <Play size={18} aria-hidden />
+          Play
+        </button>
+      </div>
+    </div>
+  );
+}

@@ -8,6 +8,7 @@
  * `packages/sim/src/events`, and it rolls the seeded RNG, never Math.random.
  */
 
+import { coins } from './money.js';
 import type { DayPhase } from './clock.js';
 import type { NeedKey } from './needs.js';
 
@@ -78,7 +79,7 @@ export const HOUSE_EVENTS: readonly HouseEventDef[] = [
         id: 'pay-early',
         label: 'Pay a week early and look responsible.',
         outcome: 'He writes something good about you. Finally.',
-        effects: { moneyDelta: -60, needDeltas: { sanity: 8 } },
+        effects: { moneyDelta: -coins(300), needDeltas: { sanity: 8 } },
       },
     ],
   },
@@ -94,7 +95,7 @@ export const HOUSE_EVENTS: readonly HouseEventDef[] = [
         id: 'confront',
         label: 'Name and shame at full volume.',
         outcome: 'They confess and owe you dinner.',
-        effects: { moneyDelta: 12, needDeltas: { sanity: -4, social: -6 } },
+        effects: { moneyDelta: coins(60), needDeltas: { sanity: -4, social: -6 } },
         chance: 0.55,
         failure: {
           outcome: 'Wrong roommate. Everyone saw.',
@@ -214,13 +215,13 @@ export const HOUSE_EVENTS: readonly HouseEventDef[] = [
         id: 'pocket-it',
         label: 'Pocket it. Finders keepers.',
         outcome: 'Coins. Enough for a proper coffee.',
-        effects: { moneyDelta: 14, needDeltas: { sanity: 5, social: -2 } },
+        effects: { moneyDelta: coins(70), needDeltas: { sanity: 5, social: -2 } },
       },
       {
         id: 'rent-jar',
         label: 'Put it in the rent jar.',
         outcome: 'The jar is fractionally less terrifying.',
-        effects: { moneyDelta: 14, needDeltas: { social: 6, sanity: 2 } },
+        effects: { moneyDelta: coins(70), needDeltas: { social: 6, sanity: 2 } },
       },
     ],
   },

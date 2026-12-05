@@ -7,6 +7,8 @@
  * `packages/sim/src/quests`.
  */
 
+import { coins } from './money.js';
+
 export type QuestConditionKind =
   'balance-at-least' | 'cleanliness-at-least' | 'chores-done' | 'days-fed' | 'roommates-met';
 
@@ -23,7 +25,7 @@ export interface QuestDef {
   readonly target: number;
   /** Sim day it must be finished by. */
   readonly dueDay: number;
-  /** Coins paid into the household jar on completion. */
+  /** Coins paid into the household jar on completion, in minor units. */
   readonly reward: number;
   /** Shown first when several are open. Lower sorts higher. */
   readonly order: number;
@@ -33,12 +35,12 @@ export const QUESTS: readonly QuestDef[] = [
   {
     id: 'pay-the-rent',
     title: 'Pay the Rent',
-    condition: 'Have 400 coins in the jar by Day 7.',
+    condition: 'Have 2,000 Coins in the jar by Day 7.',
     done: 'Rent covered. The landlord has nothing on you.',
     kind: 'balance-at-least',
-    target: 400,
+    target: coins(2000),
     dueDay: 7,
-    reward: 50,
+    reward: coins(250),
     order: 1,
   },
   {
@@ -49,7 +51,7 @@ export const QUESTS: readonly QuestDef[] = [
     kind: 'cleanliness-at-least',
     target: 70,
     dueDay: 3,
-    reward: 25,
+    reward: coins(120),
     order: 2,
   },
   {
@@ -60,7 +62,7 @@ export const QUESTS: readonly QuestDef[] = [
     kind: 'chores-done',
     target: 4,
     dueDay: 5,
-    reward: 30,
+    reward: coins(150),
     order: 3,
   },
   {
@@ -71,7 +73,7 @@ export const QUESTS: readonly QuestDef[] = [
     kind: 'days-fed',
     target: 3,
     dueDay: 6,
-    reward: 20,
+    reward: coins(100),
     order: 4,
   },
   {
@@ -82,7 +84,7 @@ export const QUESTS: readonly QuestDef[] = [
     kind: 'roommates-met',
     target: 3,
     dueDay: 2,
-    reward: 15,
+    reward: coins(80),
     order: 5,
   },
 ];

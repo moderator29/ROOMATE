@@ -24,7 +24,7 @@ import {
   type PersonalityId,
 } from '@roomate/content';
 
-const STORAGE_KEY = 'roomate.profile.v1';
+const STORAGE_KEY = 'roomate.profile.v2';
 
 export const GRAPHICS_QUALITIES = ['auto', 'high', 'low'] as const;
 export type GraphicsQuality = (typeof GRAPHICS_QUALITIES)[number];
@@ -72,7 +72,8 @@ const persistedSchema = z.object({
   personality: personalityIdSchema,
   /** False until the player has been through character creation once. */
   created: z.boolean(),
-  coins: z.number().int().nonnegative(),
+  /** Balance in minor units. 100 minor units is one Coin. */
+  coinsMinor: z.number().int().nonnegative(),
   level: z.number().int().min(1),
   xp: z.number().int().nonnegative(),
   settings: settingsSchema,
@@ -88,7 +89,7 @@ const DEFAULTS: PersistedProfile = {
   characterId: DEFAULT_CHARACTER_ID,
   personality: DEFAULT_PERSONALITY_ID,
   created: false,
-  coins: 0,
+  coinsMinor: 0,
   level: 1,
   xp: 0,
   settings: {
@@ -135,7 +136,7 @@ export interface ProfileStore extends PersistedProfile {
     personality: PersonalityId;
   }) => void;
   readonly setSetting: <K extends keyof Settings>(key: K, value: Settings[K]) => void;
-  readonly addCoins: (amount: number) => void;
+  readonly addCoins: (amountMinor: number) => void;
   readonly reset: () => void;
 }
 
@@ -152,8 +153,8 @@ export const useProfile = create<ProfileStore>((set, get) => ({
     write(snapshot(get()));
   },
 
-  addCoins: (amount) => {
-    set({ coins: Math.max(0, Math.round(get().coins + amount)) });
+  addCoins: (amountMinor) => {
+    set({ coinsMinor: Math.max(0, Math.round(get().coinsMinor + amountMinor)) });
     write(snapshot(get()));
   },
 
@@ -169,7 +170,7 @@ function snapshot(store: ProfileStore): PersistedProfile {
     characterId: store.characterId,
     personality: store.personality,
     created: store.created,
-    coins: store.coins,
+    coinsMinor: store.coinsMinor,
     level: store.level,
     xp: store.xp,
     settings: store.settings,

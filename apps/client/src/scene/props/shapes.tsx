@@ -14,6 +14,7 @@
 
 import {
   BoxGeometry,
+  CircleGeometry,
   type BufferGeometry,
   ConeGeometry,
   CylinderGeometry,
@@ -54,11 +55,15 @@ export type PartShape =
   | { readonly form: 'cone'; readonly radius: number; readonly height: number }
   | { readonly form: 'ball'; readonly radius: number }
   /** A flat patch lying on the floor: rugs, light pools, contact shadows. */
-  | { readonly form: 'decal'; readonly size: readonly [number, number] };
+  | { readonly form: 'decal'; readonly size: readonly [number, number] }
+  /** A round patch lying on the floor: the pool a lamp paints. */
+  | { readonly form: 'disc'; readonly radius: number };
 
 export interface PartExtra {
   /** Rotation in radians, applied about the part's own centre. */
   readonly turn?: Vec3;
+  /** Non-uniform scale, for shapes a primitive cannot give on its own. */
+  readonly scale?: Vec3;
   readonly surface?: Surface;
   readonly opacity?: number;
   /**
@@ -113,6 +118,9 @@ export const cone = (
 export const ball = (colour: string, at: Vec3, radius: number, extra: PartExtra = {}): Part =>
   part({ form: 'ball', radius }, colour, at, extra);
 
+export const disc = (colour: string, at: Vec3, radius: number, extra: PartExtra = {}): Part =>
+  part({ form: 'disc', radius }, colour, at, extra);
+
 export const decal = (
   colour: string,
   at: Vec3,
@@ -163,6 +171,11 @@ export function geometryFor(shape: PartShape): BufferGeometry {
       const plane = new PlaneGeometry(shape.size[0], shape.size[1]);
       plane.rotateX(-Math.PI / 2);
       return plane;
+    }
+    case 'disc': {
+      const circle = new CircleGeometry(shape.radius, 14);
+      circle.rotateX(-Math.PI / 2);
+      return circle;
     }
   }
 }
@@ -222,11 +235,11 @@ export function mergeParts(placed: readonly PlacedPart[]): MergedMesh[] {
 }
 
 /** A world transform from a position and an XYZ Euler rotation. */
-export function composeMatrix(position: Vec3, rotation: Vec3): Matrix4 {
+export function composeMatrix(position: Vec3, rotation: Vec3, scale: Vec3 = [1, 1, 1]): Matrix4 {
   return new Matrix4().compose(
     new Vector3(position[0], position[1], position[2]),
     new Quaternion().setFromEuler(new Euler(rotation[0], rotation[1], rotation[2], 'XYZ')),
-    new Vector3(1, 1, 1),
+    new Vector3(scale[0], scale[1], scale[2]),
   );
 }
 
@@ -234,6 +247,8 @@ export function composeMatrix(position: Vec3, rotation: Vec3): Matrix4 {
 export function placeParts(parts: readonly Part[], world: Matrix4): PlacedPart[] {
   return parts.map((part) => ({
     part,
-    matrix: world.clone().multiply(composeMatrix(part.at, part.turn ?? [0, 0, 0])),
+    matrix: world
+      .clone()
+      .multiply(composeMatrix(part.at, part.turn ?? [0, 0, 0], part.scale ?? [1, 1, 1])),
   }));
 }

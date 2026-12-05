@@ -33,6 +33,7 @@ const SHADOW_AREA = 0.16;
 const SHADOW_OPACITY = 0.26;
 
 const ORIGIN: Vec3 = [0, 0, 0];
+const UNIT: Vec3 = [1, 1, 1];
 
 const objectMatrix = (object: ObjectDef) =>
   composeMatrix([object.x, object.elevation ?? 0, object.z], [0, object.rotation * DEG, 0]);
@@ -84,7 +85,9 @@ export function Scenery({ objects, structure }: SceneryProps): React.JSX.Element
         if (!part.node) {
           placed.push({
             part,
-            matrix: world.clone().multiply(composeMatrix(part.at, part.turn ?? ORIGIN)),
+            matrix: world
+              .clone()
+              .multiply(composeMatrix(part.at, part.turn ?? ORIGIN, part.scale ?? UNIT)),
           });
           continue;
         }
@@ -167,6 +170,7 @@ function PartMesh({
       material={material}
       position={[part.at[0] - pivot[0], part.at[1] - pivot[1], part.at[2] - pivot[2]]}
       rotation={part.turn ?? ORIGIN}
+      scale={part.scale ?? UNIT}
       castShadow={surface === 'solid'}
       receiveShadow={surface !== 'soft'}
     />

@@ -26,6 +26,15 @@ const workspaceSource = Object.fromEntries(
   ]),
 );
 
+/**
+ * Two pages: the game shell at `/`, and the network layer's own harness at
+ * `/net.html`, which is what the two-browser end-to-end test drives.
+ */
+const input = {
+  main: fileURLToPath(new URL('./index.html', import.meta.url)),
+  net: fileURLToPath(new URL('./net.html', import.meta.url)),
+};
+
 export default defineConfig({
   plugins: [react()],
   resolve: { alias: workspaceSource },
@@ -33,6 +42,6 @@ export default defineConfig({
   build: {
     target: 'es2022',
     sourcemap: true,
-    rollupOptions: { output: { manualChunks } },
+    rollupOptions: { input, output: { manualChunks } },
   },
 });

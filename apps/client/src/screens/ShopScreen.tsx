@@ -1,4 +1,5 @@
 import { Store } from 'lucide-react';
+import { t } from '@roomate/content';
 import { CoinChip, EmptyState, Panel, Screen, TabBar } from '../ui/index.ts';
 import { SHELL_TABS } from './navigation.tsx';
 import { useProfile } from '../state/profile.ts';
@@ -8,7 +9,7 @@ import { SubHeader } from './SubHeader.tsx';
 export function ShopScreen(): React.JSX.Element {
   const go = useRouter((s) => s.go);
   const back = useRouter((s) => s.back);
-  const coins = useProfile((s) => s.coins);
+  const coinsMinor = useProfile((s) => s.coinsMinor);
 
   return (
     <Screen
@@ -19,7 +20,7 @@ export function ShopScreen(): React.JSX.Element {
           onBack={() => {
             back('home');
           }}
-          right={<CoinChip amount={coins} />}
+          right={<CoinChip amountMinor={coinsMinor} />}
         />
       }
       footer={

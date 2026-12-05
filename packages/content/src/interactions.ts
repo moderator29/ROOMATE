@@ -10,6 +10,7 @@
  * sheet. Twelve words or fewer, and they have to earn a smile.
  */
 
+import { coins } from './money.js';
 import type { ObjectKind } from './apartment/types.js';
 import type { NeedKey } from './needs.js';
 
@@ -85,7 +86,7 @@ export interface InteractionDef {
   /** Sim minutes the action takes. */
   readonly durationMinutes: number;
   readonly needDeltas: Partial<Record<NeedKey, number>>;
-  /** Household coins. Negative spends. */
+  /** Household Coins, in minor units. Negative spends. */
   readonly moneyDelta: number;
   /** Flat cleanliness, 0 to 100. Negative makes a mess. */
   readonly cleanlinessDelta: number;
@@ -152,7 +153,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
     kinds: ['cooker'],
     durationMinutes: 40,
     needDeltas: { hunger: 45, sanity: 6, social: 4 },
-    moneyDelta: -6,
+    moneyDelta: -coins(30),
     cleanlinessDelta: -8,
     requires: [{ need: 'hunger', max: 90, refusal: 'Nobody here is hungry enough to cook.' }],
     anim: 'stand-use',
@@ -186,7 +187,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
     kinds: ['table'],
     durationMinutes: 25,
     needDeltas: { hunger: 30, social: 8, sanity: 4 },
-    moneyDelta: -3,
+    moneyDelta: -coins(15),
     cleanlinessDelta: -2,
     requires: [{ need: 'hunger', max: 92, refusal: 'You could not eat another crumb.' }],
     anim: 'eat',
@@ -210,7 +211,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
     kinds: ['kettle', 'counter'],
     durationMinutes: 8,
     needDeltas: { energy: 12, sanity: 4, hunger: 3 },
-    moneyDelta: -1,
+    moneyDelta: -coins(5),
     cleanlinessDelta: -1,
     anim: 'stand-use',
   },
@@ -259,7 +260,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
     kinds: ['shower'],
     durationMinutes: 25,
     needDeltas: { hygiene: 55, sanity: 10, energy: 5 },
-    moneyDelta: -2,
+    moneyDelta: -coins(10),
     cleanlinessDelta: -1,
     anim: 'stand-use',
   },
@@ -318,7 +319,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
     kinds: ['washing-machine'],
     durationMinutes: 60,
     needDeltas: { hygiene: 6, sanity: -1 },
-    moneyDelta: -2,
+    moneyDelta: -coins(10),
     cleanlinessDelta: 10,
     anim: 'stand-use',
     chore: true,
@@ -330,7 +331,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
     kinds: ['tumble-dryer'],
     durationMinutes: 50,
     needDeltas: { hygiene: 4 },
-    moneyDelta: -2,
+    moneyDelta: -coins(10),
     cleanlinessDelta: 8,
     anim: 'stand-use',
     chore: true,

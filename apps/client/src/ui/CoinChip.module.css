@@ -4,6 +4,7 @@
   gap: var(--s-2);
   height: var(--touch-min);
   padding: 0 var(--s-1) 0 var(--s-2);
+  gap: var(--s-2);
   border: var(--outline-w) solid var(--c-ink);
   border-radius: var(--radius-pill);
   background: var(--c-night-deep);
@@ -11,14 +12,8 @@
 }
 
 .coin {
-  display: grid;
-  place-items: center;
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-  background: var(--c-gold);
-  color: var(--c-ink);
-  border: 2px solid var(--c-gold-deep);
+  display: block;
+  flex: none;
 }
 
 .amount {

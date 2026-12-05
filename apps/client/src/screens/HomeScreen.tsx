@@ -1,4 +1,5 @@
 import { Play, Shirt, Settings, Trophy } from 'lucide-react';
+import { t } from '@roomate/content';
 import {
   MenuRow,
   RaccoonMark,
@@ -68,7 +69,7 @@ export function HomeScreen(): React.JSX.Element {
           characterId={profile.characterId}
           level={profile.level}
           xpFraction={(profile.xp % XP_PER_LEVEL) / XP_PER_LEVEL}
-          coins={profile.coins}
+          coinsMinor={profile.coinsMinor}
           onAvatar={() => {
             go('profile');
           }}

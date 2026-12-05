@@ -6,14 +6,16 @@
  * `packages/sim/src/economy`.
  */
 
+import { coins } from './money.js';
+
 export const ECONOMY = {
-  /** Coins in the jar when a demo house opens. One rent, with a little over. */
-  startBalance: 320,
+  /** In the jar when a demo house opens: one rent, with a little over. */
+  startBalance: coins(1600),
   /** Rent, and how often it falls due. A short lease keeps a demo tense. */
-  rentAmount: 240,
+  rentAmount: coins(1200),
   rentEveryDays: 7,
   /** Charged on top when rent day passes unpaid. */
-  lateFee: 35,
+  lateFee: coins(180),
 
   /** Flat cleanliness, 0 to 100, starts respectable and falls from there. */
   startCleanliness: 72,
@@ -40,7 +42,7 @@ export interface ChoreDef {
   readonly label: string;
   /** The interactions that count as having done it. */
   readonly interactionIds: readonly string[];
-  /** What finishing it is worth on the rota, in coins of goodwill. */
+  /** What finishing it is worth, in Coins as minor units. */
   readonly reward: number;
 }
 
@@ -49,31 +51,31 @@ export const CHORES: readonly ChoreDef[] = [
     id: 'dishes',
     label: 'The washing up, before it grows a face.',
     interactionIds: ['sink-wash-up'],
-    reward: 8,
+    reward: coins(40),
   },
   {
     id: 'bins',
     label: 'The bins. Someone has to, and it is you.',
     interactionIds: ['bins-out'],
-    reward: 10,
+    reward: coins(50),
   },
   {
     id: 'surfaces',
     label: 'The surfaces, currently a museum of mugs.',
     interactionIds: ['tidy-surfaces'],
-    reward: 6,
+    reward: coins(30),
   },
   {
     id: 'laundry',
     label: 'The laundry mountain. Bring rope.',
     interactionIds: ['laundry-wash', 'laundry-dry', 'laundry-fold'],
-    reward: 7,
+    reward: coins(35),
   },
 ];
 
 /** Copy for the money and flat events. Short, plain, and a little bleak. */
 export const ECONOMY_COPY = {
-  rentDue: 'Rent day. The jar is lighter by two hundred and forty.',
+  rentDue: 'Rent day. The jar just got a lot lighter.',
   rentPaid: 'Rent paid. The landlord almost smiled.',
   rentMissed: 'Rent missed. The late fee is not a suggestion.',
   choreDone: 'Chore done. The flat owes you one.',

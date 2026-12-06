@@ -67,6 +67,17 @@
   --c-plan-sleep: #342554;
   --c-plan-outside: #27432f;
   --c-plan-shared: #241c4b;
+  /*
+   * The map's world tints, one per level of the address, so a city, a block
+   * and a landing never read as the same tile. Same rule as the floor tints
+   * above: flat fills dark enough to carry cream labels at 4.5:1.
+   */
+  --c-plan-city: #2d2566;
+  --c-plan-district: #2a4a36;
+  --c-plan-block: #233a4d;
+  --c-plan-building: #3a2a4e;
+  --c-plan-floor: #241c4b;
+  --c-plan-unit: #2f2560;
 
   /* The sanity bar's blue. The one need colour that was a raw hex in a
      component, which §6 does not allow and no palette could see. */

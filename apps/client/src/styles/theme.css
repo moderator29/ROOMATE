@@ -34,6 +34,25 @@ html[data-theme='day'] {
   --c-coral-text: #ffa793;
   --c-overlay: rgb(24 32 20 / 70%);
   --shadow-glow: 0 0 28px rgb(255 201 71 / 30%);
+  /*
+   * The map's tints, by day. They were the only fills that stayed night
+   * indigo when the interface went to daylight, which left a night-time
+   * plan sitting in the middle of a daylit screen. Same job as the night set in tokens.css — one flat fill
+   * per kind of place, each carrying cream at 4.5:1 or better (measured:
+   * 5.5 to 7.8) — in the daylight palette.
+   */
+  --c-plan-living: #55613f;
+  --c-plan-cook: #63563c;
+  --c-plan-wet: #3f5a5d;
+  --c-plan-sleep: #4e4a63;
+  --c-plan-outside: #456b47;
+  --c-plan-shared: #4a5547;
+  --c-plan-city: #4f5a3e;
+  --c-plan-district: #456b47;
+  --c-plan-block: #3f5a5d;
+  --c-plan-building: #63563c;
+  --c-plan-floor: #4a5547;
+  --c-plan-unit: #55613f;
 }
 
 /*

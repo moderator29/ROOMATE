@@ -1,0 +1,280 @@
+/*
+ * The map's own parts: the plan, the chooser and the journey.
+ *
+ * The plan is an SVG in the source's own units — metres for a flat, hundreds
+ * of metres for a city — so every size inside it is a share of the view
+ * rather than a pixel count. Real text, at the 14px floor and above, lives
+ * in the rows underneath.
+ */
+
+.note {
+  font-size: var(--t-small);
+  color: var(--c-cream-soft);
+  line-height: 1.5;
+}
+
+/* --- the plan ----------------------------------------------------------- */
+
+.plan {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: var(--s-3) 0 var(--s-2);
+  border: var(--outline-w) solid var(--c-night-edge);
+  border-radius: var(--radius-m);
+  background: var(--c-night-deep);
+  touch-action: manipulation;
+}
+
+.planPlace {
+  cursor: pointer;
+}
+
+.planPlace:focus {
+  outline: none;
+}
+
+.planRect {
+  fill: var(--c-night-lift);
+  stroke: var(--c-night-edge);
+  transition:
+    fill 160ms ease-in-out,
+    stroke 160ms ease-in-out;
+}
+
+.planPlace:focus-visible .planRect,
+.planPlace:active .planRect {
+  stroke: var(--c-cream);
+}
+
+/* Hover is a bonus on a pointer, never the only way to see a state. */
+@media (hover: hover) {
+  .planPlace:hover .planRect {
+    stroke: var(--c-cream);
+  }
+}
+
+.kind-city {
+  fill: var(--c-plan-city);
+}
+
+.kind-district {
+  fill: var(--c-plan-district);
+}
+
+.kind-block {
+  fill: var(--c-plan-block);
+}
+
+.kind-building {
+  fill: var(--c-plan-building);
+}
+
+.kind-floor {
+  fill: var(--c-plan-floor);
+}
+
+.kind-unit {
+  fill: var(--c-plan-unit);
+}
+
+.kind-living {
+  fill: var(--c-plan-living);
+}
+
+.kind-cook {
+  fill: var(--c-plan-cook);
+}
+
+.kind-wet {
+  fill: var(--c-plan-wet);
+}
+
+.kind-sleep {
+  fill: var(--c-plan-sleep);
+}
+
+.kind-outside {
+  fill: var(--c-plan-outside);
+}
+
+.kind-shared {
+  fill: var(--c-plan-shared);
+}
+
+/* Not somewhere to go: drawn, dimmed, and never offered as a destination. */
+.planDim {
+  opacity: 0.42;
+}
+
+.planHere {
+  stroke: var(--c-gold);
+}
+
+.planPicked {
+  stroke: var(--c-cream);
+}
+
+.planNumber {
+  fill: var(--c-cream);
+  font-family: var(--font-display);
+  font-weight: 700;
+  text-anchor: middle;
+  pointer-events: none;
+}
+
+.planName {
+  fill: var(--c-cream-soft);
+  font-family: var(--font-text);
+  text-anchor: middle;
+  pointer-events: none;
+}
+
+.pin {
+  fill: var(--c-gold);
+  stroke: var(--c-ink);
+}
+
+/* --- the chooser -------------------------------------------------------- */
+
+.sheetHeading {
+  font-family: var(--font-display);
+  font-size: var(--t-body);
+  font-weight: 700;
+  color: var(--c-cream);
+}
+
+.choices {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  margin: var(--s-3) 0;
+  list-style: none;
+}
+
+.choice {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    'icon text fare'
+    'go go go';
+  align-items: center;
+  gap: var(--s-2) var(--s-3);
+  min-height: var(--touch-min);
+  padding: var(--s-2) var(--s-3);
+  border: var(--outline-w) solid var(--c-night-line);
+  border-radius: var(--radius-m);
+  background: var(--c-night-lift);
+}
+
+.choiceIcon {
+  grid-area: icon;
+  display: grid;
+  place-items: center;
+  color: var(--c-gold);
+}
+
+.choiceText {
+  grid-area: text;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.choiceName {
+  font-size: var(--t-body);
+  font-weight: 700;
+  color: var(--c-cream);
+}
+
+.fare {
+  grid-area: fare;
+  font-size: var(--t-small);
+  font-weight: 700;
+  color: var(--c-gold);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.fareShort {
+  color: var(--c-coral-text);
+}
+
+.choiceGo {
+  grid-area: go;
+  display: flex;
+  justify-content: stretch;
+}
+
+.choiceGo > * {
+  flex: 1 1 auto;
+}
+
+@media (min-width: 420px) {
+  .choice {
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    grid-template-areas: 'icon text fare go';
+  }
+
+  .choiceGo {
+    justify-content: flex-end;
+  }
+
+  .choiceGo > * {
+    flex: 0 0 auto;
+  }
+}
+
+.refusal {
+  margin: var(--s-2) 0;
+  padding: var(--s-2) var(--s-3);
+  border: var(--outline-w) solid var(--c-coral-fill);
+  border-radius: var(--radius-m);
+  font-size: var(--t-small);
+  color: var(--c-cream);
+  background: rgb(186 68 51 / 18%);
+}
+
+.sheetActions {
+  margin-top: var(--s-3);
+}
+
+/* --- the journey -------------------------------------------------------- */
+
+.journeyLeft {
+  margin-top: var(--s-2);
+  font-family: var(--font-display);
+  font-size: var(--t-body);
+  font-weight: 700;
+  color: var(--c-cream);
+  font-variant-numeric: tabular-nums;
+}
+
+.receipt {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  margin: var(--s-3) 0;
+  list-style: none;
+}
+
+.receiptRow {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--s-2);
+  font-size: var(--t-body);
+  color: var(--c-cream);
+}
+
+.receiptIcon {
+  display: grid;
+  place-items: center;
+  color: var(--c-gold);
+}
+
+.arrivalActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}

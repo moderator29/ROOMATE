@@ -1,7 +1,8 @@
-import { useState } from 'react';
-import { House, MapPin } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { ArrowUp, House, MapPin } from 'lucide-react';
 import {
   CHARACTERS,
+  HOME_UNIT,
   INTERACTIONS,
   NEED_DISPLAY,
   ROOMMATES,
@@ -12,29 +13,37 @@ import {
   placeAt,
   placeOfObject,
   t,
-  worldMapSource,
   type CharacterId,
   type InteractionDef,
-  type NeedKey,
   type MapLevel,
   type MapPlace,
-  type MapView,
+  type NeedKey,
   type WorldPlaceDef,
 } from '@roomate/content';
 import {
   Badge,
   Button,
+  IconButton,
   Panel,
   Screen,
   SegmentedControl,
   TabBar,
   cx,
+  useReducedMotion,
   vars,
 } from '../ui/index.ts';
 import { SHELL_TABS } from './navigation.tsx';
 import { useGameStore } from '../game/store.ts';
 import { useProfile } from '../state/profile.ts';
 import { isRoute, useRouter } from '../state/router.ts';
+import { usePlace } from '../world/place/placeStore.ts';
+import { WORLD } from '../world/place/arrive.ts';
+import { parentForLevel, planViewAt, worldGraphMapSource } from '../map/mapSource.ts';
+import { useChoices, useTravel } from '../map/travelStore.ts';
+import { nodeOf, reachable } from '../map/travelWorld.ts';
+import { MapPlan } from './map/MapPlan.tsx';
+import { TravelSheet } from './map/TravelSheet.tsx';
+import { ArrivalCard, JourneyCard } from './map/JourneyCard.tsx';
 import { SubHeader } from './SubHeader.tsx';
 import styles from './MapScreen.module.css';
 
@@ -42,20 +51,15 @@ import styles from './MapScreen.module.css';
 interface Pin {
   readonly id: CharacterId;
   readonly name: string;
-  /** True for the player's own raccoon. */
-  readonly you: boolean;
   /** The place they are in, or null when the flat is not running. */
   readonly place: WorldPlaceDef | null;
   /** What they are doing, while the flat is running. */
   readonly doing: string;
-  /** Their spot on the plan, in metres, when it is known. */
+  /** Their spot on the flat's plan, in metres, when it is known. */
   readonly at: { readonly x: number; readonly z: number } | null;
   /** The room their bed is in: what the map can say when nobody is home. */
   readonly bed: WorldPlaceDef | null;
 }
-
-/** A room is labelled with its name only when the name will fit inside it. */
-const LABEL_MIN_WIDTH = 2.6;
 
 /** The need an action helps most, or null when it only cleans or costs. */
 function bestNeed(interaction: InteractionDef): NeedKey | null {
@@ -71,9 +75,10 @@ function bestNeed(interaction: InteractionDef): NeedKey | null {
 }
 
 /**
- * What the flat holds, worth showing before a player walks in: four chores,
- * because those are what rent is paid with, and four things that are not
- * work. Read off the interaction table, so nothing here can go out of date.
+ * What the flat holds, worth showing while the map is looking inside it:
+ * four chores, because those are what rent is paid with, and four things
+ * that are not work. Read off the interaction table, so nothing here can go
+ * out of date.
  */
 const IN_FLAT: readonly InteractionDef[] = [
   ...INTERACTIONS.filter((i) => i.chore === true).slice(0, 4),
@@ -81,14 +86,14 @@ const IN_FLAT: readonly InteractionDef[] = [
 ];
 
 /**
- * The map: the building, as far as it is built.
+ * The map: four levels of one world, and the journeys between them.
  *
- * It draws the areas a player can actually reach — today that is Flat 3B,
- * room by room, straight off the apartment data the simulation walks in —
- * and says who is standing where. The landing and the rest of the building
- * join the same drawing by being added to `WORLD_AREAS` in the content
- * package, not by this screen being rewritten. Nothing is drawn that a
- * player cannot walk to.
+ * World, City, District and Building are the same drawing asked four
+ * different questions — `docs/contracts/MAP-READ-CONTRACT.md` is the seam,
+ * and the places come off `packages/world`'s graph. This is not the camera:
+ * it never moves the view in the 3D scene, and the camera never starts a
+ * journey. Choosing a place here offers the ways to get to it, takes the
+ * fare, spends the minutes and puts the raccoon down at the other end.
  */
 export function MapScreen(): React.JSX.Element {
   const go = useRouter((s) => s.go);
@@ -96,23 +101,98 @@ export function MapScreen(): React.JSX.Element {
   const characterId = useProfile((s) => s.characterId);
   const agents = useGameStore((s) => s.agents);
   const mates = useGameStore((s) => s.roommates);
-  const roomName = useGameStore((s) => s.roomName);
   const live = agents.length > 0;
-  const levels = worldMapSource.levels();
-  const [level, setLevel] = useState<MapLevel>(levels[0] ?? 'building');
+
+  const here = usePlace((s) => s.place);
+  const levels = useMemo(() => worldGraphMapSource.levels(), []);
+  const [level, setLevel] = useState<MapLevel>(() => levelFor(here, levels));
+  const [parentId, setParentId] = useState<string | null>(
+    () => parentForLevel(WORLD, levelFor(here, levels), here)?.id ?? null,
+  );
+
+  const destination = useTravel((s) => s.destination);
+  const journey = useTravel((s) => s.journey);
+  const arrival = useTravel((s) => s.arrival);
+  const refusal = useTravel((s) => s.refusal);
+  const choose = useTravel((s) => s.choose);
+  const depart = useTravel((s) => s.depart);
+  const clearDestination = useTravel((s) => s.clearDestination);
+  const acknowledge = useTravel((s) => s.acknowledge);
+  const choices = useChoices();
+  const [notice, setNotice] = useState<string | null>(null);
+  usePlayback();
+
+  const view = useMemo(() => planViewAt(WORLD, level, parentId), [level, parentId]);
+  const travelling = journey !== null && journey.phase === 'travelling';
+
   /*
-   * Whatever the source hands over. Today that is the flat's rooms; when a
-   * world graph implements the same two methods, the same view draws its
-   * districts and streets without a line changing here.
+   * Setting off and arriving both put a card at the top of the screen, and
+   * the player is usually looking at the list further down when they do.
+   * Carry them to it rather than leaving the news off screen.
    */
-  const view = worldMapSource.view(level);
-  const pins = pinsFor(view?.places ?? [], characterId, agents, mates);
-  const yourPlace = view?.places.find((place) => place.name === roomName) ?? null;
+  const top = useRef<HTMLDivElement>(null);
+  const reduced = useReducedMotion();
+  const arrived = arrival !== null;
+  useEffect(() => {
+    if (!travelling && !arrived) return;
+    top.current?.scrollIntoView({ block: 'start', behavior: reduced ? 'auto' : 'smooth' });
+  }, [travelling, arrived, reduced]);
+
+  /** Changing level keeps the player's own address, not the first city. */
+  const pickLevel = useCallback(
+    (next: MapLevel) => {
+      setNotice(null);
+      setLevel(next);
+      setParentId(parentForLevel(WORLD, next, here)?.id ?? null);
+    },
+    [here],
+  );
+
+  /** Opening a place: the view moves inside it, at whatever level it is. */
+  const lookInside = useCallback((place: MapPlace) => {
+    const node = nodeOf(place.id);
+    if (node === null || node.children.length === 0) return;
+    const inside = planViewAt(WORLD, insideLevel(place.kind), place.id);
+    if (inside === null) return;
+    setLevel(inside.level);
+    setParentId(place.id);
+  }, []);
+
+  const outOne = useCallback(() => {
+    const parent = view?.parent?.parentId ?? null;
+    if (parent === null) return;
+    const node = nodeOf(parent);
+    if (node === null) return;
+    const up = planViewAt(WORLD, insideLevel(node.kind), parent);
+    if (up === null) return;
+    setLevel(up.level);
+    setParentId(parent);
+  }, [view]);
+
+  const everybody = useMemo(
+    () => flatPins(characterId, agents, mates),
+    [characterId, agents, mates],
+  );
+  /* The roommates' positions are the flat's own metres, so they are only
+     drawable on the flat's own plan. */
+  const pins = useMemo(
+    () =>
+      view?.parent?.id === HOME_UNIT
+        ? everybody.flatMap((pin) =>
+            pin.at === null ? [] : [{ id: pin.id, x: pin.at.x, z: pin.at.z }],
+          )
+        : [],
+    [view, everybody],
+  );
+  const destinationNode = destination === null ? null : nodeOf(destination);
+  const journeyName = journey === null ? '' : (nodeOf(journey.plan.to)?.name ?? '');
+  const canGoUp = view?.parent?.parentId !== null && view?.parent?.parentId !== undefined;
 
   return (
     <Screen
       fill
       wide
+      split
       testId="map-screen"
       header={
         <SubHeader
@@ -132,34 +212,97 @@ export function MapScreen(): React.JSX.Element {
         />
       }
     >
-      {levels.length > 1 ? (
-        <div className={styles.levels}>
-          <SegmentedControl
-            label={t('map.level.label')}
-            options={levels.map((one) => ({ id: one, label: MAP_LEVEL_LABEL[one] }))}
-            value={level}
-            onChange={setLevel}
-            block
-            testId="map-levels"
-          />
-        </div>
+      <div ref={top} className={styles.top} aria-hidden="true" />
+
+      {arrival === null ? null : (
+        <ArrivalCard
+          arrival={arrival}
+          onWalkIn={() => {
+            acknowledge();
+            go('play');
+          }}
+          onStay={acknowledge}
+        />
+      )}
+
+      {travelling && journey !== null ? (
+        <JourneyCard journey={journey} placeName={journeyName} />
       ) : null}
 
-      {view === null ? (
-        <Panel title={t('map.plan.heading')}>
+      <Panel
+        title={view?.parent?.name ?? t('map.plan.heading')}
+        testId={`area-${level}`}
+        action={
+          canGoUp ? (
+            <IconButton
+              icon={<ArrowUp size={18} strokeWidth={2.6} />}
+              label={t('map.up')}
+              onClick={outOne}
+              testId="map-up"
+            />
+          ) : undefined
+        }
+      >
+        {levels.length > 1 ? (
+          <div className={styles.levels}>
+            <SegmentedControl
+              label={t('map.level.label')}
+              options={levels.map((one) => ({ id: one, label: MAP_LEVEL_LABEL[one] }))}
+              value={level}
+              onChange={pickLevel}
+              block
+              testId="map-levels"
+            />
+          </div>
+        ) : null}
+        {view === null ? (
           <p className={styles.note}>{t('map.none')}</p>
-        </Panel>
-      ) : (
-        <Panel title={view.parent?.name ?? t('map.plan.heading')} testId={`area-${view.level}`}>
-          <p className={styles.note}>{view.parent?.line ?? t('map.plan.note')}</p>
-          <AreaPlan view={view} pins={pins} yourPlaceId={yourPlace?.id ?? null} />
-          <p className={styles.note} data-testid="map-live">
-            {live ? t('map.live.on') : t('map.live.off')}
-          </p>
+        ) : (
+          <>
+            <p className={styles.note}>{view.parent?.line ?? t('map.plan.note')}</p>
+            <MapPlan
+              view={view}
+              hereId={here}
+              pickedId={destination}
+              pins={pins}
+              onPick={(place) => {
+                setNotice(null);
+                if (place.reachable && place.id !== here && !travelling) {
+                  choose(place.id);
+                  return;
+                }
+                if (place.hasInside) {
+                  lookInside(place);
+                  return;
+                }
+                // Nothing to open and nowhere to go: say what the place is,
+                // which is the only honest answer and never "coming soon".
+                setNotice(place.id === here ? t('map.here') : place.line);
+              }}
+            />
+            {notice === null ? null : (
+              <p className={styles.notice} role="status" data-testid="map-notice">
+                {notice}
+              </p>
+            )}
+            {/* The roommates only move inside the flat, so the line about
+                them only belongs on the flat's own plan. */}
+            {view.parent?.id === HOME_UNIT ? (
+              <p className={styles.note} data-testid="map-live">
+                {live ? t('map.live.on') : t('map.live.off')}
+              </p>
+            ) : null}
+          </>
+        )}
+      </Panel>
+
+      {view === null ? null : (
+        <Panel title={t('map.open.heading')} testId="map-places">
           <ol className={styles.legend}>
             {view.places.map((place, index) => {
-              const here = pins.filter((pin) => pin.place?.id === place.id);
-              const yours = yourPlace?.id === place.id;
+              const standing = everybody.filter((pin) => pin.place?.id === place.id);
+              const yours = place.id === here;
+              const canGo = place.reachable && !yours && reachable(place.id);
               return (
                 <li
                   key={place.id}
@@ -170,17 +313,52 @@ export function MapScreen(): React.JSX.Element {
                   <span className={styles.legendText}>
                     <span className={styles.legendName}>{place.name}</span>
                     <span className={styles.note}>{place.line}</span>
+                    {standing.length > 0 ? (
+                      <span className={styles.legendWho}>
+                        {formatList(standing.map((pin) => pin.name))}
+                      </span>
+                    ) : null}
                   </span>
-                  {yours ? (
-                    <Badge tone="gold" label={t('map.you')}>
-                      {t('map.you')}
-                    </Badge>
-                  ) : null}
-                  {here.length > 0 ? (
-                    <span className={styles.legendWho}>
-                      {formatList(here.map((pin) => pin.name))}
-                    </span>
-                  ) : null}
+                  <span className={styles.legendMarks}>
+                    {yours ? (
+                      <Badge tone="gold" label={t('map.here')}>
+                        {t('map.here')}
+                      </Badge>
+                    ) : null}
+                    {place.reachable ? null : (
+                      <span className={styles.shut} data-testid={`shut-${place.id}`}>
+                        {place.kind === 'city' || place.kind === 'district'
+                          ? t('map.listed')
+                          : t('map.shut')}
+                      </span>
+                    )}
+                  </span>
+                  <span className={styles.legendActions}>
+                    {place.hasInside ? (
+                      <Button
+                        size="s"
+                        variant="ghost"
+                        onClick={() => {
+                          lookInside(place);
+                        }}
+                        testId={`inside-${place.id}`}
+                      >
+                        {t('map.inside')}
+                      </Button>
+                    ) : null}
+                    {canGo ? (
+                      <Button
+                        size="s"
+                        onClick={() => {
+                          choose(place.id);
+                        }}
+                        disabled={travelling}
+                        testId={`go-${place.id}`}
+                      >
+                        {t('map.go')}
+                      </Button>
+                    ) : null}
+                  </span>
                 </li>
               );
             })}
@@ -190,7 +368,7 @@ export function MapScreen(): React.JSX.Element {
 
       <Panel title={t('map.where.heading')}>
         <ul className={styles.who}>
-          {whoFor(characterId, agents, mates).map((pin) => (
+          {everybody.map((pin) => (
             <li key={pin.id} className={styles.whoRow} data-testid={`who-${pin.id}`}>
               <span className={styles.whoIcon} aria-hidden="true">
                 <MapPin size={18} strokeWidth={2.4} />
@@ -220,42 +398,97 @@ export function MapScreen(): React.JSX.Element {
         </div>
       </Panel>
 
-      <Panel title={t('destinations.inflat.heading')} fill>
-        <p className={styles.note}>{t('destinations.inflat.note')}</p>
-        <ul className={styles.doing}>
-          {IN_FLAT.map((interaction) => {
-            const need = bestNeed(interaction);
-            return (
-              <li
-                key={interaction.id}
-                className={styles.doingRow}
-                data-testid={`in-flat-${interaction.id}`}
-              >
-                <span className={styles.doingName}>{interaction.tag}</span>
-                <span className={styles.doingMeta}>
-                  {interaction.chore === true ? (
-                    <span className={styles.chore}>{t('destinations.inflat.chore')}</span>
-                  ) : null}
-                  {need === null ? null : (
-                    <span
-                      className={styles.need}
-                      style={vars({ '--need-tone': `var(${NEED_DISPLAY[need].token})` })}
-                    >
-                      {NEED_DISPLAY[need].label}
+      {view?.parent?.id === HOME_UNIT ? (
+        <Panel title={t('destinations.inflat.heading')} fill>
+          <p className={styles.note}>{t('destinations.inflat.note')}</p>
+          <ul className={styles.doing}>
+            {IN_FLAT.map((interaction) => {
+              const need = bestNeed(interaction);
+              return (
+                <li
+                  key={interaction.id}
+                  className={styles.doingRow}
+                  data-testid={`in-flat-${interaction.id}`}
+                >
+                  <span className={styles.doingName}>{interaction.tag}</span>
+                  <span className={styles.doingMeta}>
+                    {interaction.chore === true ? (
+                      <span className={styles.chore}>{t('destinations.inflat.chore')}</span>
+                    ) : null}
+                    {need === null ? null : (
+                      <span
+                        className={styles.need}
+                        style={vars({ '--need-tone': `var(${NEED_DISPLAY[need].token})` })}
+                      >
+                        {NEED_DISPLAY[need].label}
+                      </span>
+                    )}
+                    <span className={styles.minutes}>
+                      {interaction.durationMinutes} {t('destinations.inflat.minutes')}
                     </span>
-                  )}
-                  <span className={styles.minutes}>
-                    {interaction.durationMinutes} {t('destinations.inflat.minutes')}
                   </span>
-                </span>
-                <span className={styles.doingLine}>{interaction.label}</span>
-              </li>
-            );
-          })}
-        </ul>
-      </Panel>
+                  <span className={styles.doingLine}>{interaction.label}</span>
+                </li>
+              );
+            })}
+          </ul>
+        </Panel>
+      ) : null}
+
+      <TravelSheet
+        open={destination !== null && !travelling && arrival === null}
+        placeName={destinationNode?.name ?? ''}
+        line={destinationNode?.line ?? ''}
+        choices={choices}
+        refusal={refusal}
+        onDepart={depart}
+        onClose={clearDestination}
+      />
     </Screen>
   );
+}
+
+/** Which level a place's own inside belongs to. */
+function insideLevel(kind: string): MapLevel {
+  if (kind === 'country') return 'world';
+  if (kind === 'city') return 'city';
+  if (kind === 'district' || kind === 'block') return 'district';
+  return 'building';
+}
+
+/** The level that shows where the player actually is, when there is one. */
+function levelFor(place: string, levels: readonly MapLevel[]): MapLevel {
+  const node = nodeOf(place);
+  const wanted = node === null ? 'building' : insideLevel(parentKindOf(node.parent));
+  return levels.includes(wanted) ? wanted : (levels[0] ?? 'building');
+}
+
+function parentKindOf(parent: string | null): string {
+  return parent === null ? 'country' : (nodeOf(parent)?.kind ?? 'building');
+}
+
+/**
+ * Spends real seconds of a journey's playback.
+ *
+ * One frame loop, only while a journey is in flight, and it stops dead when
+ * the tab is hidden: `requestAnimationFrame` does not run in a hidden tab,
+ * so a journey waits where it is rather than finishing in the background.
+ */
+function usePlayback(): void {
+  const travelling = useTravel((s) => s.journey?.phase === 'travelling');
+  const tick = useTravel((s) => s.tick);
+  useEffect(() => {
+    if (!travelling) return;
+    let last = performance.now();
+    let frame = requestAnimationFrame(function step(now: number) {
+      tick(Math.min(0.25, (now - last) / 1000));
+      last = now;
+      frame = requestAnimationFrame(step);
+    });
+    return () => {
+      cancelAnimationFrame(frame);
+    };
+  }, [travelling, tick]);
 }
 
 interface AgentLike {
@@ -270,23 +503,11 @@ interface MateLike {
   readonly doing: string;
 }
 
-/** Everybody the map can place inside the view it is drawing. */
-function pinsFor(
-  places: readonly MapPlace[],
-  playerId: CharacterId,
-  agents: readonly AgentLike[],
-  mates: readonly MateLike[],
-): readonly Pin[] {
-  return whoFor(playerId, agents, mates).filter((pin) =>
-    pin.place === null ? false : places.some((place) => place.id === pin.place?.id),
-  );
-}
-
 /**
  * The flat's raccoons, with wherever each of them honestly is: their spot on
  * the plan while the simulation is running, their own bed when it is not.
  */
-function whoFor(
+function flatPins(
   playerId: CharacterId,
   agents: readonly AgentLike[],
   mates: readonly MateLike[],
@@ -301,83 +522,11 @@ function whoFor(
     pins.push({
       id: mate.id,
       name: character?.name ?? mate.id,
-      you: false,
-      place:
-        agent === undefined || area === undefined ? null : placeAt(area, agent.x, agent.z),
+      place: agent === undefined || area === undefined ? null : placeAt(area, agent.x, agent.z),
       doing: seen?.doing ?? '',
       at: agent === undefined ? null : { x: agent.x, z: agent.z },
       bed: placeOfObject(mate.bedObjectId),
     });
   }
   return pins;
-}
-
-interface AreaPlanProps {
-  readonly view: MapView;
-  readonly pins: readonly Pin[];
-  readonly yourPlaceId: string | null;
-}
-
-/**
- * Whatever the source handed over, drawn from above.
- *
- * An SVG in the plan's own units, so a flat is its real measurements and a
- * district would be its real block sizes. The component knows nothing about
- * what it is drawing beyond the rectangles it was given.
- */
-function AreaPlan({ view, pins, yourPlaceId }: AreaPlanProps): React.JSX.Element {
-  const padding = Math.max(0.3, view.width * 0.025);
-  return (
-    <svg
-      className={styles.plan}
-      viewBox={`${-padding} ${-padding} ${view.width + padding * 2} ${view.depth + padding * 2}`}
-      role="img"
-      aria-label={view.parent?.name ?? t('map.plan.heading')}
-      data-testid={`plan-${view.parent?.id ?? view.level}`}
-    >
-      {view.places.map((place, index) => {
-        if (place.rect === null) return null;
-        const width = place.rect.x[1] - place.rect.x[0];
-        const depth = place.rect.z[1] - place.rect.z[0];
-        return (
-          <g key={place.id}>
-            <rect
-              x={place.rect.x[0]}
-              y={place.rect.z[0]}
-              width={width}
-              height={depth}
-              rx={0.18}
-              className={cx(
-                styles.room,
-                styles[place.kind],
-                !place.reachable && styles.scenery,
-                yourPlaceId === place.id && styles.yours,
-              )}
-            />
-            <text
-              x={place.rect.x[0] + width / 2}
-              y={place.rect.z[0] + depth / 2 + 0.12}
-              className={styles.planNumber}
-            >
-              {formatNumber(index + 1)}
-            </text>
-            {width >= LABEL_MIN_WIDTH * (view.width / 12) ? (
-              <text
-                x={place.rect.x[0] + width / 2}
-                y={place.rect.z[0] + depth / 2 + 0.85}
-                className={styles.planName}
-              >
-                {place.name}
-              </text>
-            ) : null}
-          </g>
-        );
-      })}
-      {pins.map((pin) =>
-        pin.at === null ? null : (
-          <circle key={pin.id} cx={pin.at.x} cy={pin.at.z} r={0.34} className={styles.pin} />
-        ),
-      )}
-    </svg>
-  );
 }

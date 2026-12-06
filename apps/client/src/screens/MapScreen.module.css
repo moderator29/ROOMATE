@@ -1,8 +1,14 @@
 /*
- * The world map: one area drawn from above, its rooms numbered, and who is
- * standing in each. The plan is an SVG in metres, so it is the apartment's
- * own measurements rather than a picture of them.
+ * The map screen: the level picker, the list of places inside the one being
+ * looked at, and who is standing where. The plan itself and the travel
+ * chooser bring their own styles, in `map/map.module.css`.
  */
+
+/* The anchor the journey and arrival cards are scrolled to. */
+.top {
+  height: 0;
+  scroll-margin-top: var(--s-3);
+}
 
 .action {
   display: flex;
@@ -14,18 +20,6 @@
   font-size: var(--t-small);
   color: var(--c-cream-soft);
   line-height: 1.5;
-}
-
-@keyframes enter {
-  from {
-    transform: translateY(14px);
-    opacity: 0;
-  }
-
-  to {
-    transform: translateY(0);
-    opacity: 1;
-  }
 }
 
 /* --- what the flat holds ------------------------------------------------ */
@@ -91,78 +85,6 @@
   font-variant-numeric: tabular-nums;
 }
 
-.plan {
-  display: block;
-  width: 100%;
-  height: auto;
-  margin: var(--s-3) 0 var(--s-2);
-  border: var(--outline-w) solid var(--c-night-edge);
-  border-radius: var(--radius-m);
-  background: var(--c-night-deep);
-}
-
-.room {
-  fill: var(--c-night-lift);
-  stroke: var(--c-night-edge);
-  stroke-width: 0.06;
-}
-
-.living {
-  fill: var(--c-plan-living);
-}
-
-.cook {
-  fill: var(--c-plan-cook);
-}
-
-.wet {
-  fill: var(--c-plan-wet);
-}
-
-.sleep {
-  fill: var(--c-plan-sleep);
-}
-
-.outside {
-  fill: var(--c-plan-outside);
-}
-
-.shared {
-  fill: var(--c-plan-shared);
-}
-
-.yours {
-  stroke: var(--c-gold);
-  stroke-width: 0.12;
-}
-
-/*
- * The plan's text is sized in the source's own units, not in screen pixels:
- * the SVG viewBox is the floorplan in metres, so 0.62 here is 0.62 of a
- * metre and lands near 24px on a phone. The 14px floor is kept by the
- * legend under the plan, which is real text at --t-body.
- */
-.planNumber {
-  fill: var(--c-cream);
-  font-family: var(--font-display);
-  font-size: 0.62px;
-  font-weight: 700;
-  text-anchor: middle;
-}
-
-.planName {
-  fill: var(--c-cream-soft);
-  font-family: var(--font-text);
-  font-size: 0.4px;
-  text-anchor: middle;
-}
-
-.pin {
-  fill: var(--c-gold);
-  stroke: var(--c-ink);
-  stroke-width: 0.08;
-}
-
 .legend,
 .who {
   display: flex;
@@ -184,12 +106,68 @@
   border-radius: var(--radius-m);
 }
 
+/*
+ * A place on the list: number, name and line, what it is, and what can be
+ * done with it. On a phone the buttons drop to their own full-width row so
+ * both stay 44px and neither squeezes the name; from 560px up they sit on
+ * the end of the row.
+ */
+.legendRow {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    'number text marks'
+    'actions actions actions';
+}
+
+.legendMarks {
+  grid-area: marks;
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+}
+
+.legendActions {
+  grid-area: actions;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}
+
+.legendActions:empty {
+  display: none;
+}
+
+.shut {
+  font-size: var(--t-small);
+  font-weight: 700;
+  color: var(--c-cream-soft);
+  white-space: nowrap;
+}
+
+.notice {
+  margin-bottom: var(--s-2);
+  padding: var(--s-2) var(--s-3);
+  border: var(--outline-w) solid var(--c-night-edge);
+  border-radius: var(--radius-m);
+  font-size: var(--t-small);
+  color: var(--c-cream);
+  background: var(--c-night-lift);
+}
+
+@media (min-width: 560px) {
+  .legendRow {
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    grid-template-areas: 'number text marks actions';
+  }
+}
+
 .legendYou {
   border-color: var(--c-gold);
   background: rgb(245 180 39 / 12%);
 }
 
 .legendNumber {
+  grid-area: number;
   display: grid;
   place-items: center;
   width: 24px;
@@ -203,6 +181,7 @@
 }
 
 .legendText {
+  grid-area: text;
   display: flex;
   flex-direction: column;
   min-width: 0;
@@ -218,7 +197,6 @@
 .legendWho {
   font-size: var(--t-small);
   color: var(--c-gold);
-  text-align: right;
 }
 
 .whoIcon {
@@ -238,7 +216,6 @@
 }
 
 @media (min-width: 768px) {
-  .legend,
   .who {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -250,9 +227,17 @@
 }
 
 /*
- * A place a player cannot reach is drawn as scenery and never offered as a
- * destination: dimmed, no number, no row in the legend.
+ * Four level names do not fit across a phone in one row without the last
+ * one being cut to "Buildi...", and a level nobody can read is a level
+ * nobody taps. Under 430px the well wraps into two rows of two: every key
+ * keeps its 44px and its whole word.
  */
-.scenery {
-  opacity: 0.45;
+@media (max-width: 430px) {
+  .levels > * {
+    flex-wrap: wrap;
+  }
+
+  .levels button {
+    flex: 1 1 40%;
+  }
 }

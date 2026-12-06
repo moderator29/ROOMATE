@@ -23,8 +23,11 @@
   transition: transform var(--dur-fast) var(--ease);
 }
 
-.back:hover {
-  border-color: var(--c-gold);
+/* Hover is a pointer affordance only: on a phone it would stick after a tap. */
+@media (hover: hover) {
+  .back:hover {
+    border-color: var(--c-gold);
+  }
 }
 
 .back:active {

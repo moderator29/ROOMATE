@@ -120,7 +120,8 @@ test.describe('shell screens', () => {
     await expect(page.getByTestId('create-screen')).toBeVisible();
     await page.getByTestId('next-step').click();
     await page.getByTestId('next-step').click();
-    await expect(page.getByTestId('build-preview')).toBeVisible();
+    // `build-preview` was the old pane; the step is two sliders now.
+    await expect(page.getByTestId('build-height')).toBeVisible();
     await page.waitForTimeout(2500);
     await page.screenshot({ path: `${OUT}/create-build-${size}.png` });
 

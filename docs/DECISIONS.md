@@ -10,7 +10,7 @@ One dated line per decision the spec does not cover.
 - 2026-12-05 — Reference devices: a 2021 mid-range Android (Samsung Galaxy A52 class) for the 30 fps floor, and a recent iPhone for the 60 fps target. Both approximated in Playwright with mid-tier mobile emulation. Settled by Stainless, kickoff answer 6.
 - 2026-12-05 — TypeScript pinned to 5.9.3, not the newer 7.0.2, because typescript-eslint 8.74.0 supports `>=4.8.4 <6.1.0`. Upgrading TypeScript past 6 would mean dropping typed linting, which CLAUDE.md section 8 depends on.
 - 2026-12-05 — Meshy pipeline per character, from the v2 API docs read on 5 December 2026: Image to 3D (`ai_model: meshy-t2.5` smart topology, `target_polycount: 10000`, `texture_model: meshy-n1`, `pose_mode: t-pose`) 15 credits, Rigging Check 1, Rigging (`biped`, `skeleton_template: mixamo`, `height_meters: 1.1`) 5, Animation with `action_ids` joining Idle (0), Casual_Walk (30) and Run_02 (14) into one GLB 9. Total 30 credits per character, 90 for the three, against a 600 budget.
-- 2026-12-05 — World palette fixed and recorded in docs/VISUAL_TARGET.md, mirrored in `packages/content/src/palette.ts` and `apps/client/src/styles/tokens.css`: wall green `#7ba169`, wall upper `#e8ead9`, floor wood `#c49a6e`, floor pale `#ddc9a8`, trim white `#f4f2e9`, wood warm `#8a5a3b`, fabric `#cf5a44`, plant `#4f9a4a`, accent `#f0a92b`, shadow `#46503f`. Sampled from apartment reference 04.
+- 2026-12-05 — World palette fixed and recorded in docs/VISUAL_TARGET.md: wall green `#7ba169`, wall upper `#e8ead9`, floor wood `#c49a6e`, floor pale `#ddc9a8`, trim white `#f4f2e9`, wood warm `#8a5a3b`, fabric `#cf5a44`, plant `#4f9a4a`, accent `#f0a92b`, shadow `#46503f`. Sampled from apartment reference 04. **Corrected 2026-12-06:** this line said the values were "mirrored in `packages/content/src/palette.ts` and `apps/client/src/styles/tokens.css`". They are not, and had not been for some time — `palette.ts` carries wall green `#90b082` and floor wood `#b3a498` against the CSS tokens' `#7ba169` and `#c49a6e`. Only `palette.ts` paints the 3D view; a CSS token has never reached the scene. The `palette.ts` values are the ones to read, and they sit within a few points of reference 04's own (`#99b48b`-`#a4bd95` wall, `#b8a499` floor), so the authored room really does match the reference. What did not was the render.
 - 2026-12-05 — A generated rig is seated at load time by `apps/client/src/scene/normaliseCharacter.ts` rather than trusting the file to honour the model contract. It measures a skinning-aware bounding box, so a clip that moves the hips is accounted for, then scales to 1.1 m and puts the feet on the floor. This is a real correction, not a safety net: measured with `tools/meshy/glb-contract.ts`, the shipped files stand 1.443 m (boss), 1.336 m (billpayer) and 1.375 m (freeloader) with the origin at the body centre, not the feet. Meshy's `height_meters: 1.1` request is advisory and the delivered mesh ignores it. Any consumer that loads a raccoon GLB must go through `normaliseCharacter`; `tools/meshy/glb-contract.test.ts` holds the rest of the contract. Corrected 2026-12-05 after an earlier line here claimed the output already measured 1.109 m — it does not, and the claim was not reproducible with the repo's own tooling.
 - 2026-12-05 — Prettier does not touch CLAUDE.md, START-HERE.md, docs/BUILD_SPEC.md, docs/NETWORK.md, docs/SOURCES.md or docs/refs/. Reformatting them produced hundreds of lines of table churn that hid real edits in review.
 - 2026-12-05 — Character facing is verified from the rig, not by eye: `headfront` relative to `mixamorig:Head` gives the forward axis and the right-to-left shoulder axis cross-checks it. All three raccoons measure 0.0 deg (facing +Z) with shoulders at 89.1-89.9 deg, so no yaw correction is applied anywhere. A prompt-01 re-audit reported the models were mis-facing; that was wrong. The real fault was the proof-pack screenshots, taken while the viewer turntable was still spinning, which froze each shot at an arbitrary yaw and made "front" look like a three-quarter view. The shot test now stops the turntable before it captures, and `glb-contract.test.ts` asserts facing so a genuine regression is caught.
@@ -360,3 +360,537 @@ and so does the demo zip, so what is tested locally is byte-for-byte what the
 host serves. Keep `sourcemap: 'hidden'` in the Vite config: the maps are still
 written locally for stack traces, and when Sentry arrives it uploads them from
 there instead of the public host.
+
+## 6 Dec 2026 — the raccoon's facing is a constant, not a measurement
+
+The founder sent a screenshot of the title with The Boss turned about fifty
+degrees off camera. The cause was not the angle: it was `measureTurnOffset`.
+
+That function sampled the hips' heading on the frame the model was seated,
+_after_ the mixer had run, and froze the result as a permanent offset. The
+generated idle clip swings the hips through roughly 350 degrees, so what it
+actually measured was wherever the clip happened to be on frame three. A
+sweep of twelve angles rendered the same value facing camera on one run and
+facing the back wall on the next.
+
+It was also measuring the wrong thing. The stabiliser in `applyPose` pulls the
+spine 97% of the way back to the rest pose every frame, so the settled body
+direction is already a constant of the file — it does not need measuring at
+all, and subtracting the clip's current deviation from it only added noise.
+
+So `measureTurnOffset`, `flattestAxis` and `headingOf` are gone, and both the
+stage and the world rig now add `STAGE_FACING[characterId]` directly. With the
+turntable frozen, a sweep from -0.1 to 0.4 radians put square-to-camera at
+exactly 0, which is what `STAGE_FACING` already held: the constant was right
+all along and the measurement was overwriting it. Repeated renders of the same
+value are now identical, which they were not before.
+
+`CharacterRig` had papered over the same bug by winding the mixer to a fixed
+0.2 s before measuring. That made it repeatable but still wrong, and it is
+gone too.
+
+The turntable drops from 0.24 to 0.16 radians. The rock is there so a product
+shot has life, but at 0.24 he spent part of each cycle 14 degrees off square,
+which is where "not looking at me" starts. At 0.16 he reads as facing the
+player throughout.
+
+## 6 Dec 2026 — saying hello is a button, not a distance
+
+The opening quest, "Meet the Roommates", is the first thing the game asks a
+new player to do, and it went through three broken versions in one day.
+
+First the counter behind it was never incremented at all: the quest read
+`roommatesMet` and nothing ever wrote it. Then proximity wrote it — and the
+flat's four spawn points sit within a metre of each other, because the
+entrance hall is the one place the apartment data guarantees is clear, so the
+quest finished before the player had taken a step. Then a hysteresis gate
+fixed that: a roommate could only be met once he had been more than
+`greetMetres` away, so the spawn huddle introduced nobody.
+
+That third version is the one worth writing down, because it passed its unit
+tests, passed an integration test against the real household AI, and still
+failed in the browser. Driving the real flat and logging the distances the sim
+itself sees, the player reached **7cm** from a roommate and the quest did not
+move. The closest approach _while that roommate already counted as "apart"_
+was **2.09m**, just outside the 2.0m radius. The rule needed an approach,
+separate, approach-again sequence. Over ten sim hours of wandering that
+happens on its own; in the thirty seconds a founder spends in the demo it does
+not.
+
+So greeting is no longer inferred. `greetablesInRange` answers one question —
+who could you say hello to from where you are standing — and the HUD puts the
+nearest one on a jade button above the gold action button, named. Pressing it
+is the greeting.
+
+This is better than a tuned radius for three reasons. Nothing happens without
+the player, so the quest can no longer complete itself and no hysteresis gate
+is needed to say so — `farFrom` and the `apart` set are gone. The quest copy
+becomes literally true: it asks the player to say hello, and the player says
+it. And it matches the rest of the flat — everything else you do here is a
+verb on a button, and a roommate should not be the one thing that happens to
+you.
+
+Be precise about what that does and does not fix, because an earlier draft of
+this entry overclaimed and a reviewer caught it. The spawn huddle can still
+finish the quest: everyone starts within a metre of the front door, so both
+roommates are on the button at second zero and two taps complete it before
+the player has walked anywhere. What has changed is that the two taps are
+his. The huddle itself is a separate open problem, recorded in `docs/TODO.md`
+and with a recommended fix in `docs/IDEAS.md` — start each roommate at their
+own bed — which is not taken here because it changes the first ten seconds
+the founder sees.
+
+One consequence worth writing down: a sleeping roommate is not offered, since
+standing over an unconscious raccoon and having him greet you brightly tells
+a player that nobody is really in there. That makes the opening quest depend
+on the cast's sleep schedule, and the Freeloader is in bed at nine, when the
+demo starts. The rule is right; the schedule needs to meet it.
+
+The cost is one more button in the thumb zone. It goes above the action
+button in the same grid, as a night pill with a jade icon, so a person never
+hides the kettle and never looks like one.
+
+It was a filled jade pill first, which was wrong twice over. Cream on
+`--c-jade` is 3.14:1 where this project holds itself to 4.5, and `tokens.css`
+already says so — `--c-jade` is an accent for a dark surface and
+`--c-jade-fill` is the one that carries cream text. It also read as bolted
+on: the concept board keeps exactly one saturated fill, gold, for the primary
+control, and distinguishes its social actions with a coloured icon on a dark
+pill. Two filled pills stacked at the same size in one corner is two
+primaries, and the newer one was the muddier. On a night surface the label
+measures 12.93 and the jade icon 4.11, over the 3.0 a non-text element needs,
+with each jade token doing the job the palette gives it.
+
+## 6 Dec 2026 — the server mints room codes, and only opens houses under its own
+
+**Decided:** `POST /rooms` is the only way a house comes into being. The
+server mints the code there, holds a short-lived reservation for it, and
+`HouseRoom.onCreate` refuses any code it cannot claim. The browser no longer
+mints codes, and the client opens a flat by asking for one and walking in by
+room id rather than calling `joinOrCreate`.
+
+**Why:** the per-address create limit on `POST /rooms` was guarding a door
+that was not the only door. A client can reach Colyseus's matchmaker
+directly, and `joinOrCreate` with any well-formed code made a house under it.
+Measured against the running server: eight varied codes in eight requests
+produced eight live houses, and the limit was never consulted. The room cap
+bounds that at 250 houses, each ticking a simulation at 20 Hz, after which
+real players are told the building is full. One script, one second.
+
+Verified after the change on the same server: the same eight requests
+produce nought houses, a host opens exactly one flat, a friend still joins it
+by code, the lookup still answers, and the per-address limit still bites at
+twenty creates a minute.
+
+**The cost:** opening a flat is two round trips instead of one, and the
+client needs the server reachable over HTTP as well as WebSocket — it already
+did, for the code lookup. A second server process would mint codes its
+neighbour would refuse, so going multi-process means moving the reservation
+into Colyseus's presence store. That is recorded in `docs/TODO.md`.
+
+**Also decided:** one house per attempt is held in a ref, not a `useMemo`.
+StrictMode re-runs a memo in development, which was harmless for the pure
+mint this replaced and not harmless for a POST: measured, the host opened two
+flats and abandoned one for the server to dispose. A ref survives the
+double-mount.
+
+## 6 Dec 2026 — the installed game is not locked to portrait
+
+`manifest.webmanifest` asked for `"orientation": "portrait"`. A web app
+manifest has one orientation for every device, so that setting does not say
+"portrait first on phones" — it says "portrait only, on a tablet as well".
+CLAUDE.md section 3 requires iPad landscape at 1180x820 to work well and to
+use the extra room, and the layouts for it exist and are tested at that size.
+An installed copy on an Android tablet would never have reached them.
+
+Decision: `"orientation": "any"`. Portrait stays the design target for
+phones, where it is the first size every change is built and tested at; the
+manifest simply stops forbidding the landscape layouts we already ship.
+
+The trade, stated plainly: an installed copy on a _phone_ may now be rotated
+into landscape, roughly 844x390, where the wide breakpoint applies in a short
+window. That is untidy; a tablet that can never leave portrait is a
+requirement broken.
+
+**Neither state could be verified here.** Installed-PWA orientation is a
+device behaviour and this container has no device. This needs ten seconds on
+a real tablet and a real phone before launch, and it is in `docs/TODO.md` as
+such.
+
+## 2026-12-06 — The day starts at two in the afternoon, and saying hello reaches three metres
+
+Three changes, one problem: the first thing ROOMATE asks a player to do could
+not be done.
+
+**The start hour moves from 09:00 to 14:00** (`CLOCK.startHour`). The opening
+quest is "Meet the Roomates", greeting is a verb the player presses, and a
+sleeping raccoon is deliberately not greetable. The Freeloader sleeps until
+noon. At a nine o'clock start the quest was therefore impossible for the
+first twenty real minutes of a session — longer than any demo. Two in the
+afternoon is the first hour all three are awake and the first hour the
+Freeloader is up and doing nothing, which is exactly who he is.
+
+What was tried first and rejected: giving the Freeloader a short morning
+band so he is up at nine. It broke two tests in `packages/sim`
+(`agents.test.ts` "keeps the three on their own hours" and `schedule.test.ts`
+"keeps the three roommates on different hours"), because the cast's hours are
+deliberately staggered and the morning is the Bill-Payer's. The schedule was
+right; the start hour was wrong.
+
+The consequence, and it is a real one: **nobody now sees Flat 3B in the
+morning light at the start of a session.** A session begins in flat
+afternoon sun, reaches dusk after about six real minutes and night after
+twelve. The morning only arrives if a player stays through a whole day. If
+the founder wants the first frame to be morning, the fix is the Freeloader's
+schedule plus the two sim tests, not this line.
+
+Ten sim hours are left before the day turns, which is twelve to fifteen real
+minutes of play — unchanged by the frame-rate work below, because the day is
+real-time driven and was never frame-count driven.
+
+**Greet reach moves from 2.0 m to 3.0 m** (`INTERACT.greetMetres`). At two
+metres a roommate crossing the room put the Say Hello button on screen for
+about a second, which is not a button, it is a reflex test. Measured in the
+browser at three metres, both greetings land 2.4 s and 4.5 s after spawn.
+
+**The quest target moves from 3 to 2** (`quests.ts`, `meet-the-roommates`).
+The flat holds three raccoons and the player is one of them, so three was
+unreachable by exactly one. The condition line says "the other two" now, so
+the number on screen and the number in the data agree.
+
+All three are proved by `tests/e2e/opening-quest.spec.ts`, which presses the
+real button in a real browser.
+
+## 2026-12-06 — Shop items change the simulation, and the rules live in the sim
+
+Owning a thing did nothing: the shop took coins and the inventory counted
+tins. Three consumables now have effects — noodles fill hunger, coffee gives
+energy back and a little sanity, the biscuit tin is mostly comfort — and the
+decision is where each piece lives.
+
+The numbers are in `packages/content` (`SHOP_ITEMS[].use`), the rule is in
+`packages/sim` (`items/useItem.ts`), and neither knows about React. The rule
+refuses three things on purpose: nothing held, a keepsake rather than a
+consumable, and a need that is already full — spending your last pot of
+noodles for no change is the kind of thing a player does not forgive.
+
+They are used **in the flat**, from the pause sheet, not from the Inventory
+screen in the shell. A need only exists while a day is running, so a Use
+button in the shell could only delete the item; the Inventory now says what
+each thing fills and where it is used instead. The effects are deliberately
+smaller than the flat's own interactions, so the shop is a convenience and
+never the efficient way to live.
+
+The intent goes through `GameApi` like every other intent, and the flat
+answers through the store (`GameState.itemUse`) rather than returning a
+value, so a server-backed implementation needs no new shape.
+
+## 2026-12-06 — The per-frame clamp is a stall guard, not a speed limit
+
+`localGame`'s loop has always driven the sim with real elapsed seconds, so a
+ROOMATE day is 36 real minutes at any frame rate above the clamp. The clamp
+itself was `1/10` of a second and was doing two jobs: guarding against a tab
+that had been hidden for ten minutes handing the sim a 600-second step, and,
+accidentally, capping the clock below 10 fps.
+
+Split in two. The loop resets its stopwatch on `visibilitychange`, so coming
+back from a hidden tab costs nothing, and the clamp moves to
+`CLOCK.maxFrameSeconds` (0.25 s) as a stall guard only. Time past the clamp
+in one frame is dropped and never replayed, so below about four frames a
+second the clock still runs slow — a chosen trade, written where the number
+is. Our floor is 30 fps, where a frame is 33 ms and nothing is clamped.
+
+Measured in this container under software rendering, at about 8 fps: before,
+92.5 real seconds advanced the clock 46 sim minutes (75% of the 61.7 it
+should be); after, 92.2 real seconds advanced it 61 sim minutes (99.3% of
+61.4). `packages/sim/src/clock/stepper.test.ts` is the guard: the same wall
+clock at 60 fps and at 30 fps must land on the same hour.
+
+## 2026-12-06 — The coin chip goes to the shop, and now says so
+
+The trailing button on the coin chip was a plus labelled "Get more coins".
+It opens the shop, and the shop only spends coins — its own empty state says
+the shelves are bare until Season 1. So the control promised something it
+could not do, twice over, and Lane B flagged it twice.
+
+Coins are earned in the flat: chores pay, and the day's recap pays out a cut.
+Adding a second earn path reachable from the home screen would have meant
+either a stub or a new economy, and the economy is settled. So the chip tells
+the truth instead: the plus is now the shop's own mark, and the label is
+`coins.shop.open`, "Open the shop". `copy.ts` also carries
+`coins.earn.where` — "Coins come from chores in the flat" — for the screen
+that wants to say where they do come from.
+
+## 2026-12-06 — A need bar changes at the simulation's own thresholds
+
+The bar used to throb below 20%, a number that existed only in the component
+and matched nothing. The simulation already has two edges in
+`NEEDS`: `complainBelow` (25), where the raccoon starts complaining, and
+`criticalBelow` (10), where the need costs sanity every hour. The bar now
+reads those, so what the player sees changes exactly when the game starts
+charging them.
+
+Three signals, on purpose, because one is not enough: colour (amber, then
+red), a warning mark beside the label, and a slow breath. High contrast
+flattens the colour, a colour-blind eye loses it, and reduced motion removes
+the breath — in each case two signals are left. A screen reader gets the word
+instead: "Hunger, low".
+
+Crossing a line also plays `needLow` once, a soft two-note fall, a fifth
+lower at the critical edge, with a tick of haptic. Once per crossing, never
+on the way back up, never on a loop: an alarm that repeats is an alarm
+players learn to mute.
+
+## 2026-12-06 — The day's ending sounds like the day
+
+The recap played `feedback('goal')` on arrival whatever had happened, so a
+day graded D got the same celebration as one graded S. A flourish over a
+failed day reads as mockery.
+
+`audio/dayGrade.ts` picks the sound from the grade: `dayGood`, three notes
+walking up, for S, A and B, lifting slightly with the grade; `daySoft`, the
+same shape walked down, lower and quieter, for C and D. Neither is a buzzer —
+the flat is still standing, and the recap's own copy already carries the
+judgement.
+
+## 6 Dec 2026 — the nearest object is marked by the room, not by a third label
+
+The nearest interactable had three marks on it at once: the ring `FocusRing`
+lays on the floor around it, the gold action button in the thumb corner
+naming both its verb and its name, and a gold pip over its head from
+`WorldTagLayer`. The pip was the third telling of one sentence — and because
+the nearest object is usually the floor the raccoon is standing on, it landed
+on the character. At 360 and 820 wide the pip for "the rug" sat squarely over
+The Boss's head: the one character on screen, covered by a tag for the floor
+under his feet.
+
+Decision: `WorldTagLayer` draws everything in reach _except_ the nearest. The
+ring says which object, the button says what will happen to it, and the pips
+say what else is there. `nearby` arrives sorted, so this is `slice(1, …)`.
+
+Two things not to redo. The pips are distinguished by opacity and never by
+scale: an earlier version set `transform: scale(0.82)` in the stylesheet and
+it never once applied, because `TagProjector` writes `style.transform` on the
+same element every frame to place it and an inline style beats a class rule —
+and scaling was the wrong answer regardless, because §6 sets 44px as the
+floor for a touch target and 0.82 of 44 is 36. And the de-clutter clearances
+belong to the pip, not to a label: they were 110 x 34 from when a tag was a
+120px pill with words in it, which treated two objects 60px apart as
+overlapping and lifted the second 68px off the thing it pointed at. They are
+`WORLD_TAGS.clearX/clearY` in content now, with `maxPips` and the emote
+height beside them.
+
+## 6 Dec 2026 — 503 means the building is full, and nothing else does
+
+`HouseRoom.onCreate` refuses at `MAX_ROOMS`, and it has to: it is the only
+check that sees two simultaneous creates. But its throw reached `POST /rooms`
+as an ordinary failure and went out as a 500, which `houseRefused` in the
+client renders as "the house server did not answer. Check your connection" —
+so at a full building every player was told their own network was broken and
+offered a Retry that could not work.
+
+Decision: the create route checks the cap itself and answers 503, which the
+client already maps to "the building is full". The room keeps its check as the
+backstop for the race. Code exhaustion after eight collisions, which used to
+answer 503, now answers 500: those words are spoken for, and the two are not
+the same event. `MAX_ROOMS` is exported from `HouseRoom.ts` so one number
+serves both checks.
+
+Verified by patching a build's cap to two: the third create answered 503 with
+the true message and `/health` still reported two rooms.
+
+## 6 Dec 2026 — a host's Retry rejoins their flat instead of opening another
+
+`rememberRoomInUrl` writes the room code with `history.replaceState`, which
+moves the address bar and nothing in React, so `NetProvider`'s `code` prop
+stays null for the host for as long as they play. Retry bumped `attempt`,
+which asked the server for a _new_ flat and walked the host into it, leaving
+the friend alone in the first one.
+
+Decision: the provider remembers the code the server reported and a retry
+rejoins it by the same path a friend's join takes, including the lookup that
+tells "gone" from "full". A `roomNotFound` failure forgets the code, so a
+flat that really has been disposed costs one more press rather than looping
+on a dead door. The host rejoins as an ordinary member, not as host, which is
+correct: the friend standing in the flat has been there the whole time.
+
+## 6 Dec 2026 — the dev-only screens are a tool, not dead code
+
+`apps/client/src/ui/gallery/` is not in `vite.config.ts`'s `input` map, is not
+routed and is not asserted by any test, which makes it look like dead code
+under §8. It is not: it is the component gallery, reachable only under `vite
+dev`, and it is where flourishes are reviewed frame by frame without driving
+the whole game to reach them. The same is true of the `?room=`, `?recap=`,
+`?error=` and `?play=` query routes in `App.tsx`, each gated on
+`import.meta.env.DEV`.
+
+Decision: they stay, and they stay out of the build. Written down because a
+reviewer has now flagged the gallery as dead code once, and because the
+gating is what keeps it honest — none of it ships, so none of it is a screen
+a player can reach.
+
+## 6 Dec 2026 — four pictures, chosen from the object's id
+
+Every `picture` in the flat drew the same two bands, a pale sky over a dark
+hill, scaled to whatever the wall gave it. Two of them hang a pace apart in
+the living room, which is the one place a player stands and looks, and the
+same picture twice does not read as a choice.
+
+Decision: four canvases in `scene/props/kinds/walls.ts`, chosen by hashing
+the object's id, so a wall always hangs the same picture and nothing depends
+on render order or on `Math.random`. Each is bands and blocks stated as
+fractions of the mount, in colours the flat already pays a draw call for, so
+the merge is untouched. With four ids and four canvases the living room's two
+differ; the bedroom's repeats the living room's, which no camera sees at
+once.
+
+## 2026-12-06 — One gold per screen in the flat, and the wheel is not a house
+
+The action wheel's centre button carried the **House** icon, which is the
+icon for going home and sits six pills away from a tab called Home. It also
+made a second saturated gold circle next to the gold contextual action pill,
+against the 5 Dec decision that a screen has one primary.
+
+The icon is now `Sparkles` — "what can I do here" — and the centre takes a
+new `centreTone="night"` on `RadialMenu`, which keeps the shape, the bevel
+and the press travel and gives up the colour. The gold stays on the action
+pill, because that is the thing the game is asking for: it changes with
+where the raccoon is standing, and the wheel is a menu of other verbs.
+`centreTone` defaults to gold, so no other caller changes.
+
+## 2026-12-06 — The projector publishes, the interface reads
+
+The off-screen arrows found out where a roommate was by running
+`document.querySelector` for the nameplate and a regular expression over its
+inline `transform`, once per roommate per frame. Measured in the flat over
+three seconds: **58 `plate-` queries across 29 frames, two a frame, forever**.
+Worse than the cost, it was silent: change how `TagProjector` writes that
+string and the arrows stop, with nothing thrown and nothing logged.
+
+`apps/client/src/overlay/placements.ts` is now the one number the two ends
+share — the projector has the camera and already works it out, the interface
+owns the elements, and `overlay/` belongs to neither. A reader gets null
+rather than a stale point, because an element that has gone is not an
+element at 0,0. One mutable record per id, reused every frame, so sixty
+frames a second allocate nothing. After the change the same measurement
+reads **0**.
+
+## 2026-12-06 — The in-flat tab bar keeps its place and gains its gap
+
+A reviewer found the bottom tab bar cut off at iPad landscape and desktop
+and asked whether a horizontal strip is wrong at those sizes. It is not: the
+bar is only ever drawn at 1000px and wider, it is where the founder's HUD
+board puts it, and at 1180px it has 830px of clear room between the thumb
+stick and the action cluster.
+
+The bug was `bottom: 0`. Portrait never showed it because the bar is not
+drawn at portrait widths at all, so the row had only ever been seen in
+landscape, where `--safe-bottom` is zero and the panel ran flush into the
+window: no bottom corners, and each pill's chunky under-edge clipped. It now
+sits at `calc(var(--safe-bottom) + var(--s-3))`. Measured before and after at
+both sizes: 0px below the bar, then 12px.
+
+## 2026-12-06 — One display locale, named once
+
+Numbers, percentages and lists are formatted through
+`packages/content/src/numbers.ts`, which exports `DISPLAY_LOCALE = 'en'`
+and `formatNumber`, `formatPercent` and `formatList` over `Intl`. Nothing
+else in the client names a locale, and `money.ts` reads it from there
+instead of passing `'en'` itself.
+
+This is a decision, not a placeholder: ROOMATE launches globally, and the
+thing that breaks in another language is never the paragraph a translator
+can see — it is `3 of 4`, `${value}%` and `a, b and c`, which are English
+punctuation wearing a number's clothes. One constant means the day the
+second language arrives there is one line to change and a scan
+(`screens/copyCoverage.test.ts`) that fails if anyone adds a second.
+
+## 2026-12-06 — A failed save is told to the player, once
+
+Three save failures used to happen in silence: storage refused outright
+(private mode, a locked-down phone, a full disk), a stored file that no
+longer parses, and a week where some days read and some do not. The game
+kept playing, which is right. The player was never told, which is not:
+they would have found out tomorrow, by its absence.
+
+`state/saveHealth.ts` collects the issue from whichever store hit it, and
+`screens/parts/SaveNotice.tsx` says it once per session in one friendly
+line — "This browser is blocking saves. Tonight will not be kept.", "Your
+old save could not be read. This one starts fresh.", "Some days of your
+week could not be read, so they went." Nothing is blocked and nothing is
+retried behind their back: a save problem is a fact about this session,
+and the player decides what to do with it.
+
+## 2026-12-06 — A refused flat says which of the three things went wrong
+
+The house server can refuse to open a flat for three different reasons,
+and until today two of them reached the player as the third. 429 is the
+per-address create limit. 503 is a full building. 403 is the server not
+recognising the page's address at all — `ALLOWED_ORIGINS` unset, stale,
+or missing the domain we just deployed to.
+
+Only 429 and 503 had words. 403 fell through to "The house server did
+not answer. Check your connection." with a Retry button. That is a
+deployment mistake, presented to every player as their own broken wifi,
+offering them an action that can never work. It now has its own
+sentence, and `canRetry` is false, because no amount of pressing mends
+an environment variable.
+
+The full building had a second way of arriving as the same wrong
+sentence. The route's cap check is racy on purpose and the room's
+`onCreate` is the backstop; the backstop threw a plain `Error`, which
+came out of the route's catch as 500. It is a typed `BuildingFull` now,
+and the catch maps it to 503. Honest note: the race could not be
+reproduced — twelve creates fired in one tick against a cap of two gave
+two 200s and ten 503s both with the fix and with it patched out. This is
+insurance against a path that has been read and not seen.
+
+## 2026-12-06 — The network harness is not part of the game
+
+`/net.html` is the two-browser end-to-end test's driver. Its own header
+calls it a stand-in for the start screen. It was in the production build
+input, so it shipped with the game: a developer page, with hand-typed
+strings and no finish, on the live site for anyone with the URL.
+
+`build:web` — the command Vercel runs — now sets `ROOMATE_HARNESS=off`
+and the page is left out. A plain `pnpm build` still includes it, so the
+suite can drive a real production build locally. The deployed output is
+3.9 MB with one HTML file in it.
+
+The cost is that the locally tested production build is not byte-identical
+to the deployed one. It differs by one page that the game never links to.
+
+## 2026-12-06 — The flat was rendered a fifth darker than the palette it was painted with
+
+Measured, not guessed. Modal colours on lit surfaces: the pale upper wall
+came out `#93957f` (luma 146) and the cap rail `#a6a78d` (164) against
+reference 04's wall greens `#99b48b` to `#a4bd95` (167-177).
+
+The first reading of this was that the palette itself was too dark, and
+it was wrong. It came from measuring `apps/client/src/styles/tokens.css`,
+which an older decision line claimed mirrored the scene palette. It does
+not, and nothing in the 3D view has ever read a CSS token. The file that
+paints the room is `packages/content/src/palette.ts`, and its
+`wallGreen` `#90b082` (161) and `floorWood` `#b3a498` (167) sit within a
+few points of 04's own. The room was painted to match the reference and
+then rendered too dark to show it. The stale line has been corrected
+where it sits.
+
+So this was a render bug, not a palette question, and it is fixed rather
+than deferred: `LIGHTING.exposure` 1.08 to 1.4. Tuned by rendering the
+flat at 1.08, 1.25, 1.40 and 1.55 and measuring the same surfaces each
+time — at 1.4 the cap rail reads 186 and the pale wall 166, inside the
+band 04 occupies; at 1.55 the floor goes chalky and the greens lose their
+warmth. Looked at, not only measured.
+
+The sun, fill and contact shadow are deliberately untouched. Raising them
+(fill 1.45, sun 1.35, shadow 0.30) was tried first and measured at a 3.5
+per cent lift across every surface, which is not what a fifth of a stop
+looks like, so it was thrown away.
+
+This changes every frame of the game. It is the one change tonight that
+the founder should look at first, and it is one number to put back.
+
+Renderer exposure now lives at `LIGHTING.exposure` in `packages/content`
+rather than as a bare const in `HouseScene`, because §8 puts tuning
+numbers there and its old comment already said so.

@@ -136,3 +136,47 @@
     opacity: 1;
   }
 }
+
+/* Leaving: back down the way it came, or back out to the right side. */
+.scrimOut,
+.panelOut {
+  pointer-events: none;
+}
+
+.scrimOut {
+  animation: fade var(--dur-base) var(--ease-in) reverse forwards;
+}
+
+.panelOut {
+  animation: fallOut var(--dur-base) var(--ease-in) forwards;
+}
+
+@media (min-width: 768px) {
+  .panelOut {
+    animation: slideOut var(--dur-base) var(--ease-in) forwards;
+  }
+}
+
+@keyframes fallOut {
+  from {
+    transform: translateY(0);
+    opacity: 1;
+  }
+
+  to {
+    transform: translateY(18%);
+    opacity: 0;
+  }
+}
+
+@keyframes slideOut {
+  from {
+    transform: translateX(0);
+    opacity: 1;
+  }
+
+  to {
+    transform: translateX(16%);
+    opacity: 0;
+  }
+}

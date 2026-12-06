@@ -16,7 +16,7 @@
   background: rgb(18 14 38 / 45%);
   border: var(--outline-w) dashed var(--c-night-edge);
   color: var(--c-gold);
-  animation: breathe 5s ease-in-out infinite;
+  animation: breathe var(--dur-breathe) var(--ease-io) infinite;
 }
 
 .title {

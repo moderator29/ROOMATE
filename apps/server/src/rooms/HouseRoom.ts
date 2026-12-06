@@ -8,7 +8,7 @@
  */
 
 import { CloseCode, Room, matchMaker, type Client } from '@colyseus/core';
-import { FLAT_3B, MOVEMENT } from '@roomate/content';
+import { FLAT_3B, INTERACT, MOVEMENT } from '@roomate/content';
 import { buildObstacles, stepMovement, isWalkable, type Obstacles } from '@roomate/sim';
 import {
   CLIENT_MESSAGE,
@@ -26,6 +26,8 @@ import {
   type SimEvent,
 } from '@roomate/shared';
 import { HouseState, PlayerState } from './schema.js';
+import { offCooldown, spend, type ActionKind, type Budget } from './budget.js';
+import { claim } from './reservations.js';
 
 /** Server tick, from BUILD_SPEC "Architecture". */
 const TICK_MS = 1000 / NET.tickHz;
@@ -33,27 +35,12 @@ const TICK_MS = 1000 / NET.tickHz;
 /** How long the fridge stays open before it swings shut. */
 const FRIDGE_OPEN_MS = 4000;
 
-/** Per-player message allowance, so one client cannot flood the room. */
-const RATE_LIMIT = { windowMs: 1000, maxMessages: 40 } as const;
-
-/**
- * A client that keeps hammering past its allowance is not a bad network, it is
- * a rewritten client. After this many over-budget windows it is shown the door.
- */
-const FLOOD_STRIKES = 5;
-
-/**
- * Broadcast actions cost everyone in the room, so they get their own cooldowns
- * on top of the message allowance.
- */
-const COOLDOWN_MS = { emote: 700, interact: 400 } as const;
-
 /**
  * A ceiling on concurrent houses. A client can reach the matchmaker directly,
  * so without this one script could mint rooms until the server ran out of
  * memory. The HTTP create route is rate limited per address as well.
  */
-const MAX_ROOMS = 250;
+export const MAX_ROOMS = 250;
 
 /** The only place there is in Stage 0: Flat 3B. */
 const DEMO_LOCATION_ID = 'flat-3b';
@@ -65,20 +52,56 @@ interface PendingInput {
   seq: number;
 }
 
-interface Budget {
-  windowStart: number;
-  count: number;
-  strikes: number;
+/**
+ * Thrown by `onCreate` when the building filled between the route's own cap
+ * check and the room actually opening.
+ *
+ * It is a class rather than a message the route matches on, because the
+ * route has to turn it into a status code and matching an English sentence
+ * breaks the first time somebody rewords it. The status matters: 503 is
+ * what the client maps to "the building is full", and any other status
+ * reaches the player as "the house server did not answer, check your
+ * connection" — their wifi blamed for our capacity.
+ */
+export class BuildingFull extends Error {
+  constructor() {
+    super('The building is full. Try again in a minute.');
+    this.name = 'BuildingFull';
+  }
 }
 
 export class HouseRoom extends Room<{ state: HouseState }> {
   override maxClients = NET.maxPlayers;
+
+  /**
+   * How long a reserved seat is held before the server gives it away.
+   *
+   * Colyseus defaults to 15 seconds between reserving a seat and the
+   * websocket arriving to claim it. Four browsers joining one flat in the
+   * test container lost two seats to `ServerError 524: seat reservation
+   * expired`, and the room then read "3 in the flat" with four players in
+   * it — which is what a player would see too, with no way to understand
+   * it.
+   *
+   * Stated plainly: that measurement comes from a container with no GPU,
+   * where four WebGL pages share one software renderer, so it is not a
+   * claim about phones. But the mechanism is not container-specific. A cold
+   * load on a slow connection spends that window fetching three.js, three
+   * raccoon meshes and the fonts, and losing the seat at the end of it is
+   * the worst possible moment to fail.
+   *
+   * Thirty seconds, and the cost is stated rather than hidden: a seat held
+   * by someone who never arrives blocks one of four slots for twice as
+   * long. In a four-person flat that is a real cost, and it is still the
+   * better trade than turning away a player who was only slow.
+   */
+  override seatReservationTimeout = 30;
   override state = new HouseState();
 
   readonly #obstacles: Obstacles = buildObstacles(FLAT_3B);
   readonly #pending = new Map<string, PendingInput>();
   readonly #budgets = new Map<string, Budget>();
-  readonly #lastAction = new Map<string, { emote: number; interact: number }>();
+  readonly #lastAction = new Map<string, Partial<Record<ActionKind, number>>>();
   #nextSpawn = 0;
   /** Set once the code is validated in `onCreate`; null before that. */
   #code: string | null = null;
@@ -96,17 +119,31 @@ export class HouseRoom extends Room<{ state: HouseState }> {
     }
     const code = parsed.data;
 
+    /*
+     * The code must be one this server minted through `POST /rooms` moments
+     * ago, and each is good for one house. Without this a client could reach
+     * the matchmaker directly and `joinOrCreate` a house under any
+     * well-formed code: measured against the running server, eight requests
+     * made eight houses while the per-address create limit on the HTTP route
+     * was never consulted, so filling the building to its 250-house cap and
+     * holding it full cost one script and a second.
+     *
+     * The message is the same one a malformed code gets, so a prober cannot
+     * tell "not mine" from "not a code" and learns nothing about which
+     * houses exist.
+     */
+    if (!claim(code, Date.now())) {
+      throw new Error('That is not a room code this server issues.');
+    }
+
     const existing = await matchMaker.query({ name: 'house' });
     // `>=`, not `>`: at MAX_ROOMS rooms the building is full, and `>` let
     // one more in.
     if (existing.length >= MAX_ROOMS) {
-      throw new Error('The building is full. Try again in a minute.');
+      throw new BuildingFull();
     }
 
     this.state.code = code;
-    // locationId rides alongside the code so a later gate can filter rooms by
-    // where in the world they are without touching the protocol. Stage 0 has
-    // exactly one place to be.
     this.#code = code;
     await this.#publishMetadata();
 
@@ -203,10 +240,15 @@ export class HouseRoom extends Room<{ state: HouseState }> {
     // A dropped player is not steering, so their raccoon stops rather than
     // walking on into a wall.
     this.#pending.delete(client.sessionId);
+    // `taken` counts connected players only, so it is wrong the moment one
+    // drops: republish, or the next joiner's picker steers them away from a
+    // raccoon nobody is wearing.
+    void this.#publishMetadata();
 
     try {
       await this.allowReconnection(client, 60);
       player.connected = true;
+      void this.#publishMetadata();
     } catch {
       this.#remove(client.sessionId);
     }
@@ -258,35 +300,19 @@ export class HouseRoom extends Room<{ state: HouseState }> {
 
   /** True when this client is inside its message allowance. */
   #allow(client: Client): boolean {
-    const now = Date.now();
-    const budget = this.#budgets.get(client.sessionId);
-    if (!budget || now - budget.windowStart > RATE_LIMIT.windowMs) {
-      this.#budgets.set(client.sessionId, {
-        windowStart: now,
-        count: 1,
-        strikes: budget?.strikes ?? 0,
-      });
-      return true;
-    }
-    budget.count += 1;
-    if (budget.count <= RATE_LIMIT.maxMessages) return true;
-    if (budget.count === RATE_LIMIT.maxMessages + 1) {
-      budget.strikes += 1;
-      if (budget.strikes >= FLOOD_STRIKES) {
-        // 4290: our own "too many messages". The client shows a friendly line.
-        client.leave(4290);
-      }
-    }
-    return false;
+    const verdict = spend(this.#budgets.get(client.sessionId), Date.now());
+    this.#budgets.set(client.sessionId, verdict.budget);
+    // 4290: our own "too many messages". The client shows a friendly line.
+    if (verdict.kick) client.leave(4290);
+    return verdict.allowed;
   }
 
   /** True when this player's action is off cooldown; stamps it when it is. */
-  #offCooldown(sessionId: string, action: keyof typeof COOLDOWN_MS): boolean {
+  #offCooldown(sessionId: string, action: ActionKind): boolean {
     const now = Date.now();
-    const last = this.#lastAction.get(sessionId) ?? { emote: 0, interact: 0 };
-    if (now - last[action] < COOLDOWN_MS[action]) return false;
-    last[action] = now;
-    this.#lastAction.set(sessionId, last);
+    const last = this.#lastAction.get(sessionId);
+    if (!offCooldown(last, action, now)) return false;
+    this.#lastAction.set(sessionId, { ...last, [action]: now });
     return true;
   }
 
@@ -297,11 +323,15 @@ export class HouseRoom extends Room<{ state: HouseState }> {
     const object = FLAT_3B.objects.find((o) => o.id === objectId);
     if (!object?.verbs?.some((allowed) => allowed === verb)) return;
 
-    // Range check: the raccoon must actually be standing at the object.
+    // Range check: the raccoon must actually be standing at the object. The
+    // reach is the one in content, the same number the client offered the
+    // verb with — hardcoding it here once meant the server refused at 1.2m
+    // what the client had already shown the player at 1.3m, so the action
+    // started on their screen and then quietly did nothing.
     const point = object.interactAt;
     if (!point) return;
     const distance = Math.hypot(player.x - point.x, player.z - point.z);
-    if (distance > 1.2) return;
+    if (distance > INTERACT.reachMetres) return;
 
     if (objectId === 'fridge') {
       if (verb === 'open' && !this.state.fridge.open) {

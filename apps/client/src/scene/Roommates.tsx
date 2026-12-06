@@ -1,0 +1,85 @@
+/**
+ * The three raccoons who live here, drawn.
+ *
+ * The household AI has always run: `packages/sim/src/ai` gives every roommate
+ * a schedule, a goal, a route across the flat and a clip to play when it gets
+ * there, and `localGame` publishes all of it to the store every tick. Nothing
+ * read it but `PropAnimator`, which opened the fridge door for a raccoon who
+ * was not there — so the flat simulated three lives and showed none of them.
+ *
+ * This draws them. The sim ticks far slower than the screen refreshes, so a
+ * roommate is eased towards wherever the simulation has put him rather than
+ * being moved there outright: the same rule the networked players follow.
+ */
+
+import { useMemo, useRef } from 'react';
+import { useFrame } from '@react-three/fiber';
+import { MathUtils } from 'three';
+import type { CharacterId } from '@roomate/content';
+import { CharacterRig, type Motion } from './CharacterRig.tsx';
+import { useGameStore } from '../game/store.ts';
+
+/**
+ * How hard a roommate is pulled towards the simulation, per second.
+ *
+ * High enough that he is never visibly behind where the sim says he is, low
+ * enough that one slow tick does not show up as a step.
+ */
+const FOLLOW = 14;
+/** The same, for the direction he faces: turning reads worse when it snaps. */
+const TURN = 10;
+
+/** The shortest way round the circle from one heading to another, in radians. */
+function shortestTurn(from: number, to: number): number {
+  return Math.atan2(Math.sin(to - from), Math.cos(to - from));
+}
+
+function Roommate({
+  characterId,
+}: {
+  readonly characterId: CharacterId;
+}): React.JSX.Element | null {
+  // Seeded from the agent's first published position, so he is never born at
+  // the origin and slid across the floor into the room on his first frame.
+  const seed = useGameStore.getState().agents.find((agent) => agent.id === characterId);
+  const motion = useRef<Motion>({
+    x: seed?.x ?? 0,
+    z: seed?.z ?? 0,
+    facing: seed?.facing ?? 0,
+    speed: 0,
+  });
+
+  useFrame((_, delta) => {
+    const agent = useGameStore.getState().agents.find((a) => a.id === characterId);
+    if (!agent) return;
+    const here = motion.current;
+    here.x = MathUtils.damp(here.x, agent.x, FOLLOW, delta);
+    here.z = MathUtils.damp(here.z, agent.z, FOLLOW, delta);
+    here.facing += shortestTurn(here.facing, agent.facing) * Math.min(1, TURN * delta);
+    // The rig picks its gait from speed, so it has to be the speed he is
+    // being drawn at, not the speed the sim wishes he had.
+    here.speed = agent.speed;
+  });
+
+  if (!seed) return null;
+  return <CharacterRig characterId={characterId} motion={motion} />;
+}
+
+/**
+ * Every roommate the simulation is running, drawn once each.
+ *
+ * The cast only changes when a game starts, so this subscribes to the ids
+ * alone: the positions are read per frame off the store instead, and never
+ * re-render React.
+ */
+export function Roommates(): React.JSX.Element {
+  const ids = useGameStore((state) => state.agents.map((agent) => agent.id).join(','));
+  const cast = useMemo(() => (ids === '' ? [] : (ids.split(',') as CharacterId[])), [ids]);
+  return (
+    <>
+      {cast.map((id) => (
+        <Roommate key={id} characterId={id} />
+      ))}
+    </>
+  );
+}

@@ -13,20 +13,26 @@
 
 import { useEffect, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
-import { perfStats } from './stats.ts';
+import { RENDER_QUALITY } from '@roomate/content';
+import { exposeStatsForDebug, perfStats } from './stats.ts';
+import { useProfile, type GraphicsQuality } from '../state/profile.ts';
 
-/** The steps the renderer is allowed to use, best first. */
-const LADDER = [2, 1.5, 1] as const;
-
-/** Below this for a whole sample the renderer steps down; above it, up. */
-const DROP_BELOW_FPS = 45;
-const RAISE_ABOVE_FPS = 58;
-
-/** How long a sample is, and how long to wait before changing step again. */
-const SAMPLE_MS = 1000;
-const HOLD_MS = 4000;
+/*
+ * Every number this component works to is a product decision — the frame
+ * rate the game is held to, and what it is allowed to give up to get there
+ * — so they live in `packages/content` and this reads them.
+ */
+const LADDER = RENDER_QUALITY.ladder;
+const PINNED: Readonly<Record<Exclude<GraphicsQuality, 'auto'>, number>> = RENDER_QUALITY.pinned;
+const {
+  dropBelowFps: DROP_BELOW_FPS,
+  raiseAboveFps: RAISE_ABOVE_FPS,
+  sampleMs: SAMPLE_MS,
+  holdMs: HOLD_MS,
+} = RENDER_QUALITY;
 
 export function AdaptiveQuality(): null {
+  const quality = useProfile((state) => state.settings.quality);
   const gl = useThree((state) => state.gl);
   const setDpr = useThree((state) => state.setDpr);
   const setFrameloop = useThree((state) => state.setFrameloop);
@@ -38,10 +44,18 @@ export function AdaptiveQuality(): null {
   const changedAt = useRef(0);
 
   useEffect(() => {
-    const ceiling = Math.min(window.devicePixelRatio || 1, LADDER[0]);
+    exposeStatsForDebug();
+  }, []);
+
+  useEffect(() => {
+    const asked = quality === 'auto' ? LADDER[0] : PINNED[quality];
+    const device = window.devicePixelRatio || 1;
+    const ceiling = Math.min(device, asked);
+    step.current = 0;
     setDpr(ceiling);
     perfStats.dpr = ceiling;
-  }, [setDpr]);
+    perfStats.deviceDpr = device;
+  }, [setDpr, quality]);
 
   useEffect(() => {
     const onVisibility = (): void => {
@@ -51,7 +65,17 @@ export function AdaptiveQuality(): null {
       // nothing. `setFrameloop` is the supported way in and out: writing the
       // flag through `set` stops the loop and never restarts it.
       setFrameloop(hidden ? 'never' : 'always');
-      if (!hidden) invalidate();
+      if (hidden) return;
+      /*
+       * The frame-rate sample has to start again from here. It counts
+       * frames against wall-clock time, and the clock kept running while
+       * the loop did not: without this, coming back from a minute in
+       * another tab reads as a fraction of a frame per second and the
+       * renderer drops a quality step for a stall that never happened.
+       */
+      frames.current = 0;
+      sampleStart.current = performance.now();
+      invalidate();
     };
     document.addEventListener('visibilitychange', onVisibility);
     return () => {
@@ -62,6 +86,7 @@ export function AdaptiveQuality(): null {
 
   useFrame(() => {
     frames.current += 1;
+    perfStats.frames += 1;
     const now = performance.now();
     const elapsed = now - sampleStart.current;
     if (elapsed < SAMPLE_MS) return;
@@ -74,6 +99,9 @@ export function AdaptiveQuality(): null {
     perfStats.drawCalls = gl.info.render.calls;
     perfStats.triangles = gl.info.render.triangles;
 
+    // A player who picked a step wants that step. Only `auto` is allowed to
+    // move the ratio under their feet.
+    if (quality !== 'auto') return;
     if (now - changedAt.current < HOLD_MS) return;
 
     const device = window.devicePixelRatio || 1;

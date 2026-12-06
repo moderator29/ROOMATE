@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { cx } from './cx.ts';
+import { feedback, type FeedbackKind } from './feedback.ts';
 import styles from './Chip.module.css';
 
 export interface ChipProps {
@@ -8,6 +9,8 @@ export interface ChipProps {
   readonly onClick?: (() => void) | undefined;
   readonly disabled?: boolean;
   readonly icon?: ReactNode;
+  /** What the press sounds and feels like. Defaults to a selection. */
+  readonly feedback?: FeedbackKind;
   readonly testId?: string;
 }
 
@@ -18,6 +21,7 @@ export function Chip({
   onClick,
   disabled = false,
   icon,
+  feedback: kind = 'select',
   testId,
 }: ChipProps): React.JSX.Element {
   const className = cx(styles.chip, selected && styles.selected, onClick && styles.pressable);
@@ -35,7 +39,10 @@ export function Chip({
     <button
       type="button"
       className={className}
-      onClick={onClick}
+      onClick={() => {
+        feedback(kind);
+        onClick();
+      }}
       disabled={disabled}
       aria-pressed={selected}
       data-testid={testId}

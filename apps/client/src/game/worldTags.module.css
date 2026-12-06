@@ -1,0 +1,34 @@
+/*
+ * The pips on everything in reach.
+ *
+ * Every object in reach used to hang in the room at the same weight, so on a
+ * 390-wide phone three identical pills sat across the raccoon and none of
+ * them read as the one the action button would fire. The nearest object is
+ * no longer drawn here at all — it has the ring on the floor and the gold
+ * button in the thumb corner — so everything this layer draws is secondary
+ * by definition, and says so by sitting back rather than by being smaller.
+ *
+ * Deliberately no `transform` here. An earlier version set `scale(0.82)` on
+ * this element and it never once applied: `TagProjector` writes
+ * `style.transform` on the same element every frame to place it, and an
+ * inline style beats a class rule. Scaling the pip was the wrong answer
+ * anyway — 44px is the floor §6 sets for a touch target, and 0.82 of it is
+ * 36px.
+ */
+.pip {
+  opacity: 0.74;
+  transition: opacity var(--motion-quick, 160ms) var(--ease-out, ease-out);
+}
+
+/* Touch has no hover, so a pip brightens only where a pointer can rest on it. */
+@media (hover: hover) {
+  .pip:hover {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pip {
+    transition: none;
+  }
+}

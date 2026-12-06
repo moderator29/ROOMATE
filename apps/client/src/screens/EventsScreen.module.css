@@ -1,0 +1,203 @@
+/*
+ * The week, the jobs and the log. Phone first: the calendar is a seven-up
+ * strip that fits a 360px screen, and both lists are single column until
+ * there is room for two.
+ */
+
+.week {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: var(--s-1);
+  list-style: none;
+}
+
+.dayCell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s-1);
+  padding: var(--s-2) 0;
+  min-height: var(--touch-min);
+  border: var(--outline-w) solid var(--c-night-line);
+  border-radius: var(--radius-m);
+  background: rgb(18 14 38 / 35%);
+}
+
+.todayCell {
+  border-color: var(--c-gold);
+  background: var(--c-night-lift);
+  box-shadow: var(--shadow-card);
+}
+
+.rentCell {
+  border-color: var(--c-coral-text);
+}
+
+.dayNumber {
+  font-family: var(--font-display);
+  font-weight: 700;
+  color: var(--c-cream);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.dayMark {
+  display: grid;
+  place-items: center;
+  height: 18px;
+  color: var(--c-gold);
+}
+
+.rentNote {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+  margin-top: var(--s-3);
+  padding: var(--s-3);
+  border: var(--outline-w) solid var(--c-night-line);
+  border-radius: var(--radius-m);
+  background: rgb(18 14 38 / 35%);
+}
+
+.rentTitle {
+  font-family: var(--font-display);
+  font-weight: 700;
+  color: var(--c-coral-text);
+}
+
+.note {
+  font-size: var(--t-small);
+  color: var(--c-cream-soft);
+  line-height: var(--lh-body);
+}
+
+.quests,
+.log {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  list-style: none;
+}
+
+.quest {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: var(--s-1) var(--s-3);
+  padding: var(--s-3);
+  border: var(--outline-w) solid var(--c-night-edge);
+  border-radius: var(--radius-m);
+  background: var(--c-night-lift);
+  animation: enter var(--dur-base) var(--ease) backwards;
+  animation-delay: calc(var(--i) * 50ms);
+}
+
+.questIcon {
+  grid-row: span 3;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: var(--outline-w) solid var(--c-night-line);
+  background: rgb(18 14 38 / 45%);
+  color: var(--c-gold);
+}
+
+.questName {
+  font-family: var(--font-display);
+  font-weight: 700;
+  color: var(--c-cream);
+}
+
+.questLine,
+.logLine {
+  grid-column: 2 / -1;
+  font-size: var(--t-small);
+  color: var(--c-cream);
+  line-height: var(--lh-body);
+}
+
+.quest .note {
+  grid-column: 2 / -1;
+}
+
+.logRow {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: var(--s-1) var(--s-3);
+  padding: var(--s-3);
+  border: var(--outline-w) solid var(--c-night-line);
+  border-radius: var(--radius-m);
+  background: rgb(18 14 38 / 35%);
+  animation: enter var(--dur-base) var(--ease) backwards;
+  animation-delay: calc(var(--i) * 40ms);
+}
+
+.logGrade {
+  grid-row: span 3;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: var(--radius-m);
+  border: var(--outline-w) solid var(--c-gold);
+  background: var(--c-night-lift);
+  font-family: var(--font-display);
+  font-size: var(--t-heading);
+  font-weight: 700;
+  color: var(--c-gold);
+}
+
+.logDay {
+  font-family: var(--font-display);
+  font-weight: 700;
+  color: var(--c-cream);
+}
+
+.logRow .note,
+.logRow .logLine {
+  grid-column: 2;
+}
+
+.centre {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+}
+
+@media (min-width: 768px) {
+  .quests,
+  .log {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+}
+
+@keyframes enter {
+  from {
+    transform: translateY(10px);
+    opacity: 0;
+  }
+
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.rentAmount {
+  font-family: var(--font-display);
+  font-weight: 700;
+  color: var(--c-gold);
+  font-variant-numeric: tabular-nums;
+}
+
+.coin {
+  display: inline-block;
+  vertical-align: -3px;
+  margin-right: var(--s-1);
+}

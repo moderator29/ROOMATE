@@ -11,23 +11,27 @@
  * through `GameApi`. It knows no rules.
  */
 
+import { t } from '@roomate/content';
 import {
   Brush,
   ChefHat,
-  Coins,
   Drama,
-  House,
   MessageCircle,
   Settings,
+  Sparkles,
   UserRoundPlus,
 } from 'lucide-react';
-import { formatCoins } from '@roomate/content';
 import { ActionPrompt } from './ActionPrompt.tsx';
 import { AlertCard } from './AlertCard.tsx';
 import { ClockPill } from './ClockPill.tsx';
+import { Curtain } from './Curtain.tsx';
+import { CoinPill } from './CoinPill.tsx';
 import { FlatTabs } from './FlatTabs.tsx';
 import { EmoteButton } from './EmoteButton.tsx';
 import { EventSheet } from './EventSheet.tsx';
+import { HudFlags } from './HudFlags.tsx';
+import { Nameplates } from './Nameplates.tsx';
+import { OffscreenMarkers } from './OffscreenMarkers.tsx';
 import { NeedsPanel } from './NeedsPanel.tsx';
 import { RoommatePanel } from './RoommatePanel.tsx';
 import { QuestCard } from './QuestCard.tsx';
@@ -47,8 +51,10 @@ export interface HudProps {
 }
 
 export function Hud({ game, onSettings }: HudProps): React.JSX.Element {
-  const balance = useGameStore((s) => s.household.balance);
   const nearby = useGameStore((s) => s.nearby);
+  // The time of day reaches the whole HUD from here: one attribute, and the
+  // stylesheet tints every card and pill off it.
+  const phase = useGameStore((s) => s.phase);
 
   /** The wheel runs the nearest matching verb, or says why it cannot. */
   const nearestWith = (verbs: readonly string[]): (() => void) => {
@@ -104,21 +110,21 @@ export function Hud({ game, onSettings }: HudProps): React.JSX.Element {
   ];
 
   return (
-    <div className={styles.hud} data-testid="hud">
+    <div className={styles.hud} data-phase={phase} data-testid="hud">
+      {/* Over everything, including the canvas, until the room is drawn. */}
+      <Curtain />
+
       <div className={styles.top}>
         <RoommatePanel />
         <ClockPill />
         <div className={styles.topRight}>
           <div className={styles.topRightRow}>
-            <span className={cx(styles.pill, styles.coinChip)} data-testid="coin-chip">
-              <Coins size={16} aria-hidden color="var(--c-gold)" />
-              <span aria-label={`${formatCoins(balance)} coins`}>{formatCoins(balance)}</span>
-            </span>
+            <CoinPill />
             <FlatTabs place="top" />
             <button
               type="button"
               className={cx(styles.iconButton, styles.settingsButton)}
-              aria-label="Settings"
+              aria-label={t('hud.settings')}
               onClick={onSettings}
               disabled={onSettings === undefined}
             >
@@ -128,12 +134,18 @@ export function Hud({ game, onSettings }: HudProps): React.JSX.Element {
         </div>
       </div>
 
+      {/* No markup: it mirrors player settings the stylesheet needs. */}
+      <HudFlags />
+
+      <Nameplates />
+      <OffscreenMarkers />
+
       <NeedsPanel />
 
       <RoomTitle />
       <SpeechLayer />
 
-      <div className={styles.cards}>
+      <div className={styles.cards} data-testid="hud-cards">
         <QuestCard />
         <AlertCard />
       </div>
@@ -148,13 +160,16 @@ export function Hud({ game, onSettings }: HudProps): React.JSX.Element {
           arcFrom={260}
           arcTo={100}
           radius={140}
-          centreIcon={<House size={26} aria-hidden />}
+          centreIcon={<Sparkles size={26} aria-hidden />}
           centreLabel="Actions"
+          /* One gold per screen: the contextual action pill beside this is
+             the primary, so the wheel steps back to the panel colours. */
+          centreTone="night"
           testId="radial-menu"
         />
       </div>
 
-      <div className={styles.actions}>
+      <div className={styles.actions} data-testid="hud-actions">
         <EmoteButton game={game} />
         <ActionPrompt game={game} />
       </div>

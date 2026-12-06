@@ -4,11 +4,21 @@
  * Tuning values live here, never inside system or component code.
  */
 
+/*
+ * Measured against reference 04, not eyeballed. Sampling the lit areas of
+ * that image gives a floor at hue 19-25 and 15% saturation, a wainscot at
+ * hue 104 and 62% lightness, and an upper wall at hue 113 and 9-13%
+ * saturation. The first pass of this palette had the floor at 42%
+ * saturation and the upper wall at hue 67 — an orange floor under cream
+ * walls, where the reference has a near-neutral warm floor under a pale
+ * grey-green one. These are the reference's own numbers, warmed by a few
+ * points so the flat is ROOMATE's and not a copy.
+ */
 export const PALETTE = {
-  wallGreen: '#7ba169',
-  wallUpper: '#e8ead9',
-  floorWood: '#c49a6e',
-  floorPale: '#ddc9a8',
+  wallGreen: '#90b082',
+  wallUpper: '#d5ded4',
+  floorWood: '#b3a498',
+  floorPale: '#cdc5bc',
   trimWhite: '#f4f2e9',
   woodWarm: '#8a5a3b',
   fabric: '#cf5a44',
@@ -104,7 +114,30 @@ export const PROPS = {
   gold: '#f5b427',
 } as const;
 
-/** Light rig, from docs/VISUAL_TARGET.md. One directional and one hemisphere. */
+/**
+ * Light rig, from docs/VISUAL_TARGET.md. One directional and one hemisphere.
+ *
+ * The exposure was 1.08 and the room came out about a fifth darker than
+ * both reference 04 — which §5 names as the main target — and its own
+ * authored colours. That second half is the part that made it a bug rather
+ * than a taste: `wallGreen` is `#90b082` (luma 161) and `floorWood` is
+ * `#b3a498` (167), which sit within a few points of 04's own `#99b48b`-
+ * `#a4bd95` and `#b8a499`. The room was painted to match the reference and
+ * then rendered too dark to show it.
+ *
+ * Found by way of a false claim in docs/DECISIONS.md that these values
+ * were mirrored in `tokens.css`. They are not — the CSS carries `#7ba169`
+ * and `#c49a6e`, nothing in the scene reads a CSS token, and the earlier
+ * reading that the palette itself was too dark came from measuring the
+ * wrong file.
+ *
+ * Tuned by rendering the flat at 1.08, 1.25, 1.40 and 1.55 and measuring
+ * modal colours on the same surfaces each time. At 1.40 the cap rail reads
+ * 186 and the pale upper wall 166, inside the band 04 occupies; at 1.55 the
+ * floor goes chalky and the greens lose their warmth. The sun, fill and
+ * contact shadow are untouched: moving them lifted everything by 3.5 per
+ * cent, which is not what a fifth of a stop looks like.
+ */
 export const LIGHTING = {
   hemisphere: { sky: '#eef1e4', ground: '#8d8c76', intensity: 1.1 },
   sun: {
@@ -114,6 +147,12 @@ export const LIGHTING = {
     position: [14, 12, 10] as const,
   },
   contactShadow: { colour: '#46503f', opacity: 0.42, blur: 2.6 },
+  /**
+   * Tone-mapping exposure for the flat's renderer. §8 puts tuning numbers
+   * here rather than in `HouseScene`, where this sat as a bare const with a
+   * comment saying it belonged in this package.
+   */
+  exposure: 1.4,
 } as const;
 
 /**
@@ -161,9 +200,13 @@ export const CAMERA = {
    * a tall slice of the world: at that angle most of the screen is the void
    * above the walls, so it looks further down into the room instead.
    * BUILD_SPEC first set a flat 50, which read as a plan view at every size.
+   * 33 and 42 were the first correction and still sat too high; the pair
+   * below is what shipped and what the screenshots were approved against.
+   * They lived in `scene/CameraRig.tsx` for a pass, which meant these two
+   * numbers were dead and anyone tuning them here saw nothing happen.
    */
-  pitchLandscape: 33,
-  pitchPortrait: 42,
+  pitchLandscape: 27,
+  pitchPortrait: 36,
   /** Aspect ratios those two apply at; between them the pitch is blended. */
   portraitAspect: 0.55,
   landscapeAspect: 1.3,

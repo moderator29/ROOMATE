@@ -1,5 +1,5 @@
 import { Crown } from 'lucide-react';
-import type { CharacterId } from '@roomate/content';
+import { formatNumber, t, type CharacterId } from '@roomate/content';
 import { Avatar } from './Avatar.tsx';
 import { cx } from './cx.ts';
 import { vars } from './style.ts';
@@ -35,7 +35,12 @@ export function PlayerListPanel({
   testId,
 }: PlayerListPanelProps): React.JSX.Element {
   const wide = useIsWide();
-  const title = `Roomates (${players.length}/${capacity})`;
+  // The same sentence the flat's own roommate sheet shows, from the same
+  // id and the same number formatter, so the two cannot drift apart.
+  const title = t('hud.roommates.title', {
+    here: formatNumber(players.length),
+    capacity: formatNumber(capacity),
+  });
 
   if (compact || !wide) {
     return (
@@ -61,6 +66,11 @@ export function PlayerListPanel({
   return (
     <section className={styles.panel} data-testid={testId}>
       <h2 className={styles.title}>{title}</h2>
+      {players.length === 0 ? (
+        <p className={styles.nobody} data-testid="player-list-empty">
+          {t('kit.players.empty')}
+        </p>
+      ) : null}
       <ul className={styles.list}>
         {players.map((player, index) => (
           <li key={player.id} className={styles.row} style={vars({ '--i': String(index) })}>
@@ -70,7 +80,7 @@ export function PlayerListPanel({
               <span className={styles.name}>{player.name}</span>
             </span>
             {player.host ? (
-              <span className={styles.crown} aria-label="Host">
+              <span className={styles.crown} aria-label={t('kit.players.host')}>
                 <Crown size={16} strokeWidth={2.6} />
               </span>
             ) : (

@@ -18,7 +18,6 @@
   --c-wood-warm: #8a5a3b;
   --c-fabric: #cf5a44;
   --c-plant: #4f9a4a;
-  --c-accent: #f0a92b;
   --c-shadow: #46503f;
 
   /* Interface palette, from the app board. Nothing is pure white or black. */
@@ -35,6 +34,29 @@
   --c-night-line: #3f3474;
   --c-gold: #f5b427;
   --c-gold-deep: #c8830d;
+  /*
+   * The warning amber: the colour a need bar turns when the raccoon starts
+   * complaining, and this token's only job. It was #f0a92b, four points of
+   * red and eleven of green away from --c-gold — so the Hunger bar, which is
+   * gold, "changed colour" into a colour nobody could see it change into,
+   * and one of the three warning signals the bar promises was worth nothing
+   * on it. This orange is 28 units of CIELAB from gold, 34 from the coral a
+   * Health bar sits at and 39 from the coral-fill it goes critical at, so
+   * every bar visibly moves. 5.28:1 on a night-lift card, so the label and
+   * the mark that turn with it still clear 4.5:1.
+   */
+  --c-warn: #f2821a;
+  /*
+   * The world's accent, as `packages/content/src/palette.ts` paints it. It
+   * is not the need bar's warning colour: that is `--c-warn` above, which
+   * took this name while it was the only thing using it and made both the
+   * palette decision and VISUAL_TARGET.md read as though the scene had
+   * changed colour. Nothing in the scene reads a CSS token, so neither had.
+   */
+  --c-accent: #f0a92b;
+  /* The sanity bar's blue. The one need colour that was a raw hex in a
+     component, which §6 does not allow and no palette could see. */
+  --c-sky-bar: #49b6f0;
   --c-violet: #7c4ddb;
   --c-violet-deep: #4f2d94;
   --c-jade: #2f9e6a;
@@ -124,9 +146,21 @@
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --safe-left: env(safe-area-inset-left, 0px);
 
-  /* Widths the shell lays out against. */
+  /*
+   * Widths the shell lays out against, one per band.
+   *
+   *   max       the phone column, below 768px
+   *   max-wide  a tablet held in portrait: one column, still a comfortable
+   *             line length
+   *   max-room  a laptop or a tablet turned sideways, where the shell runs
+   *             two columns beside the rail and a wider frame is room used
+   *             rather than a line nobody can read
+   *   rail-w    the side rail that stands in for the bottom bar up there
+   */
   --shell-max: 420px;
   --shell-max-wide: 920px;
+  --shell-max-room: 1240px;
+  --shell-rail-w: 216px;
 
   /*
    * Depth comes from light, not from ink.
@@ -159,20 +193,71 @@
    */
   --focus-ring: 0 0 0 5px var(--c-gold);
 
+  /*
+   * Motion. One scale, five durations and five curves, and every transition
+   * or keyframe in the app picks from it. Nothing in the kit writes a raw
+   * millisecond value or an inline cubic-bezier.
+   *
+   *   instant  a press answering under the thumb
+   *   fast     a hover, a colour, a state swapping
+   *   base     something appearing or leaving: a card, a toast, a sheet
+   *   slow     a whole panel, a scrim, a count that wants to be watched
+   *   slower   a celebration: a goal landing, a reward counting up
+   *
+   *   ease     the house curve: quick out, soft landing (= --ease-out)
+   *   ease-in  for something leaving, which should accelerate away
+   *   ease-io  for something that moves and comes back: a slider, a sway
+   *   ease-back  overshoot, for arrival
+   *   ease-pop   a harder overshoot, for a reward or a tick
+   */
   --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --ease-out: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --ease-in: cubic-bezier(0.5, 0, 0.9, 0.3);
+  --ease-io: cubic-bezier(0.65, 0, 0.35, 1);
   /* Overshoot, for something arriving rather than something changing. */
   --ease-back: cubic-bezier(0.34, 1.4, 0.5, 1);
+  --ease-pop: cubic-bezier(0.2, 1.7, 0.4, 1);
+  --dur-instant: 70ms;
   --dur-fast: 120ms;
   --dur-base: 220ms;
   --dur-slow: 380ms;
+  --dur-slower: 620ms;
+
+  /*
+   * Loops and stagger. A repeating animation is not on the interaction
+   * scale — it has its own cadence and it must not collapse to zero, or a
+   * spinner would stop spinning — so each is named for its job and defined
+   * once here. `--stagger` is one step of a staggered entrance: a list of
+   * rows, a fan of pills, a block of skeleton bars.
+   */
+  --dur-spin: 760ms;
+  --dur-pulse: 1100ms;
+  --dur-shimmer: 1500ms;
+  --dur-breathe: 6s;
+  --stagger: 45ms;
 }
 
+/*
+ * A player who asked for less motion gets none: every duration collapses, so
+ * a transition written against these tokens needs no second rule. global.css
+ * stops the keyframes that run on their own clock.
+ */
 @media (prefers-reduced-motion: reduce) {
   :root {
+    --dur-instant: 0ms;
     --dur-fast: 0ms;
     --dur-base: 0ms;
     --dur-slow: 0ms;
+    --dur-slower: 0ms;
   }
+}
+
+html[data-motion='reduced'] {
+  --dur-instant: 0ms;
+  --dur-fast: 0ms;
+  --dur-base: 0ms;
+  --dur-slow: 0ms;
+  --dur-slower: 0ms;
 }
 
 /* iPad and desktop have the room for the larger step. */

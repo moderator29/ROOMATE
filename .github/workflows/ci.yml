@@ -42,3 +42,47 @@ jobs:
 
       - name: Build
         run: pnpm build
+
+  e2e:
+    name: End-to-end
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.28.0
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      # The development image here ships its own Chromium; a runner does not,
+      # and playwright.config.ts falls back to this one when that path is
+      # absent. Only Chromium: every project in the config is Chromium.
+      - name: Install Chromium
+        run: pnpm exec playwright install --with-deps chromium
+
+      # Two specs, phone only, and both guard a regression that has actually
+      # happened: the opening quest has broken three times, and the HUD has
+      # put the pause button under the needs panel twice. The screenshot
+      # specs and the two-browser multiplayer spec are deliberately not here
+      # — they are slow, they need a game server, and they produce artefacts
+      # rather than answers. Playwright starts the client itself, because
+      # E2E_BASE_URL is unset.
+      - name: End-to-end
+        run: pnpm exec playwright test hud-layout opening-quest --project=phone
+
+      - name: Keep the failure trail
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: |
+            playwright-report
+            test-results
+          retention-days: 7

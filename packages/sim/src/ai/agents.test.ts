@@ -44,7 +44,6 @@ function live(options: RunOptions = {}): Run {
     state = addMess(state, { objectId: 'sink', byId: 'local', day: 1 });
   }
 
-
   let household = options.household ?? createHousehold();
   let clock = createClock(1, options.startHour ?? 6);
   const speech: AgentLine[] = [];
@@ -211,5 +210,24 @@ describe('determinism', () => {
     expect(hashOf(live({ seed: 123, mess: true }))).not.toBe(
       hashOf(live({ seed: 456, mess: true })),
     );
+  });
+});
+
+describe('the slot the player has taken', () => {
+  it('simulates the whole cast when nobody is playing one of them', () => {
+    const state = createAgents(FLAT_3B, createRng(7));
+    expect(state.agents.map((a) => a.id).sort()).toEqual(['billpayer', 'boss', 'freeloader']);
+  });
+
+  it('leaves out the roommate the player drives', () => {
+    const state = createAgents(FLAT_3B, createRng(7), 'boss');
+    expect(state.agents.map((a) => a.id)).not.toContain('boss');
+    expect(state.agents).toHaveLength(2);
+  });
+
+  it('still stands everyone left on a spawn point of their own', () => {
+    const state = createAgents(FLAT_3B, createRng(7), 'freeloader');
+    const places = state.agents.map((a) => `${String(a.mover.x)},${String(a.mover.z)}`);
+    expect(new Set(places).size).toBe(places.length);
   });
 });

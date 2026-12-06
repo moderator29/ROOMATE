@@ -1167,6 +1167,20 @@ export const INTERACT = {
   reachMetres: 1.3,
   /** A tick finer than the reach, so a prompt does not flicker on the edge. */
   releaseMetres: 1.6,
+  /**
+   * How close counts as having said hello to a roommate.
+   *
+   * Wider than the reach: you greet someone by walking up to them, not by
+   * standing on their feet, and a raccoon who is busy at the sink should
+   * still count when you come over to him.
+   *
+   * Three metres, not two. At two, a roommate crossing the room put the
+   * Say Hello button on screen for about a second before walking out of
+   * range again, which measured as a quest a player could not reliably
+   * finish. Across a small flat, calling hello from three metres is what a
+   * person would actually do.
+   */
+  greetMetres: 3.0,
 } as const;
 
 /** Lines the resolver gives back when a verb cannot run. Real copy, not codes. */

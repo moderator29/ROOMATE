@@ -13,7 +13,6 @@ import {
   ROOM_CODE_LENGTH,
   SERVER_MESSAGE,
   isUsableRoomCode,
-  mintRoomCode,
   simEventSchema,
   type CharacterId,
   type EmoteMark,
@@ -73,13 +72,47 @@ export interface ConnectionHandlers {
   readonly onPing: (roundTripMs: number) => void;
 }
 
-export interface JoinRequest {
-  /** The flat to be in. Minted by the caller when opening a new one. */
-  readonly code: string;
-  /** True when this player is opening the flat rather than joining one. */
-  readonly create: boolean;
+interface JoinFields {
   readonly name: string;
   readonly characterId: CharacterId;
+}
+
+/** A house the server has opened and is holding a code for. */
+export interface OpenHouse {
+  readonly code: string;
+  readonly roomId: string;
+}
+
+/**
+ * Either open a flat or join one by code.
+ *
+ * Opening one carries the house itself rather than a code, because the
+ * server mints the code: the browser used to, and a code the browser chose
+ * let a client open houses straight at Colyseus's matchmaker, past the
+ * per-address limit on the create route. It is a promise so the caller can
+ * ask for the house once per attempt and hand the same one to both halves
+ * of React's development double-mount — the old code memoised the minted
+ * code for exactly that reason, and without it a host opens two flats and
+ * abandons one.
+ */
+export type JoinRequest =
+  | (JoinFields & { readonly create: true; readonly house: Promise<OpenHouse> })
+  | (JoinFields & { readonly create: false; readonly code: string });
+
+/**
+ * Ask the server to open a house. Rejects with `HouseRefused` carrying the
+ * status it refused under, which `houseRefused` turns into a line a player
+ * can act on.
+ */
+export async function openHouse(endpoint: string = serverUrl()): Promise<OpenHouse> {
+  const response = await fetch(`${endpoint.replace(/\/$/, '')}/rooms`, { method: 'POST' });
+  if (!response.ok) throw new HouseRefused(response.status);
+  const body: unknown = await response.json();
+  const code = readString(body, 'code');
+  const roomId = readString(body, 'roomId');
+  // A reply we cannot read is a broken server, not a full one.
+  if (code === null || roomId === null) throw new HouseRefused(0);
+  return { code, roomId };
 }
 
 /** Colyseus hands back a decoded schema; this is the shape ours decodes to. */
@@ -110,14 +143,75 @@ function toCharacterId(value: string): CharacterId {
   return (CHARACTER_IDS.includes(value) ? value : 'boss') as CharacterId;
 }
 
-/** A code minted in the browser, for a player opening a new flat. */
-export function mintCodeInBrowser(): string {
-  const random = (): number => {
-    const buffer = new Uint32Array(1);
-    crypto.getRandomValues(buffer);
-    return (buffer[0] ?? 0) / 2 ** 32;
+/** The server declined to open a house, with the status it declined under. */
+export class HouseRefused extends Error {
+  constructor(readonly status: number) {
+    super(`The server would not open a house (${String(status)})`);
+    this.name = 'HouseRefused';
+  }
+}
+
+/** Read one string field off a parsed JSON body, or null if it is not there. */
+function readString(body: unknown, key: string): string | null {
+  if (typeof body !== 'object' || body === null || !(key in body)) return null;
+  const value: unknown = (body as Record<string, unknown>)[key];
+  return typeof value === 'string' && value.length > 0 ? value : null;
+}
+
+/**
+ * What to tell a player whose new flat would not open.
+ *
+ * 429 is the per-address create limit, which in practice means a shared
+ * network or a very impatient thumb; 503 means the building is full of
+ * houses. Both are worth waiting out, so both offer a retry. 403 is the
+ * server refusing this page's address, which no amount of retrying mends. The screen
+ * itself is the offline one, which is not quite right for either — a
+ * screen of their own is in `docs/TODO.md`, held because the kind list
+ * lives in a file another lane is editing.
+ */
+export function houseRefused(error: unknown): Failure {
+  const status = error instanceof HouseRefused ? error.status : 0;
+  if (status === 429) {
+    return {
+      kind: 'offline',
+      title: 'Too many new flats',
+      message: 'This network has opened a lot of flats. Give it a minute.',
+      canRetry: true,
+    };
+  }
+  if (status === 403) {
+    /*
+     * The server only opens flats for pages it has been told about. A 403
+     * means this page's address is not on that list, which is never the
+     * player's doing and never fixes itself: it is a deployment with
+     * `ALLOWED_ORIGINS` unset, stale, or missing this domain. Without this
+     * branch it fell through to "the house server did not answer, check
+     * your connection" with a Retry that can never succeed — one wrong
+     * environment variable, presented to every player as their own broken
+     * wifi. So: no retry, and words that point at the real cause for
+     * whoever is running it.
+     */
+    return {
+      kind: 'offline',
+      title: 'This page cannot open flats',
+      message: 'The game server does not know this address. Whoever set it up needs to add it.',
+      canRetry: false,
+    };
+  }
+  if (status === 503) {
+    return {
+      kind: 'offline',
+      title: 'The building is full',
+      message: 'Every flat is taken right now. Try again shortly.',
+      canRetry: true,
+    };
+  }
+  return {
+    kind: 'offline',
+    title: 'Could not open a flat',
+    message: 'The house server did not answer. Check your connection.',
+    canRetry: true,
   };
-  return mintRoomCode(random);
 }
 
 function describe(error: unknown, joiningExisting: boolean): Failure {
@@ -184,41 +278,78 @@ export class HouseConnection {
     this.#closed = false;
     this.#setStatus('connecting');
 
-    const joiningExisting = !request.create;
-    const code = request.code;
-
-    if (code.length !== ROOM_CODE_LENGTH || !isUsableRoomCode(code)) {
-      this.#setStatus('failed', {
-        kind: 'roomNotFound',
-        title: 'That is not a room code',
-        message: 'A room code is four letters, like BCDF.',
-        canRetry: false,
-      });
+    if (!request.create) {
+      const { code } = request;
+      if (code.length !== ROOM_CODE_LENGTH || !isUsableRoomCode(code)) {
+        this.#setStatus('failed', {
+          kind: 'roomNotFound',
+          title: 'That is not a room code',
+          message: 'A room code is four letters, like BCDF.',
+          canRetry: false,
+        });
+        return;
+      }
+      await this.#joinExisting(code, request);
       return;
     }
 
-    const options = { code, name: request.name, characterId: request.characterId };
+    await this.#openNew(request);
+  }
 
+  /** Join a flat somebody else is already in. */
+  async #joinExisting(code: string, request: JoinFields): Promise<void> {
+    const options = { code, name: request.name, characterId: request.characterId };
     try {
-      const room = joiningExisting
-        ? await this.#client.join(ROOM_NAME, options)
-        : await this.#client.joinOrCreate(ROOM_NAME, options);
-      if (this.#closed) {
-        void room.leave(true);
-        return;
-      }
-      this.#attach(room);
-      this.#setStatus('connected');
+      await this.#settle(await this.#client.join(ROOM_NAME, options));
     } catch (error) {
-      let failure = describe(error, joiningExisting);
+      let failure = describe(error, true);
       // Matchmaking hides a full room rather than reporting it, so "no such
       // flat" and "that flat is full" arrive as the same error. The server's
       // own lookup tells the two apart, and the player deserves the truth.
-      if (joiningExisting && failure.kind === 'roomNotFound') {
+      if (failure.kind === 'roomNotFound') {
         failure = (await this.#lookUp(code)) ?? failure;
       }
       this.#setStatus('failed', failure);
     }
+  }
+
+  /**
+   * Open a new flat: ask the server for one, then walk in by its id.
+   *
+   * The server mints the code and opens the house in that one request, and
+   * it will not open a house under a code it did not just mint. That is why
+   * this is two steps rather than `joinOrCreate`, which let any client make
+   * houses under codes of its own choosing and never met the per-address
+   * create limit.
+   */
+  async #openNew(request: JoinFields & { readonly house: Promise<OpenHouse> }): Promise<void> {
+    let opened: OpenHouse;
+    try {
+      opened = await request.house;
+    } catch (error) {
+      this.#setStatus('failed', houseRefused(error));
+      return;
+    }
+    const options = {
+      code: opened.code,
+      name: request.name,
+      characterId: request.characterId,
+    };
+    try {
+      await this.#settle(await this.#client.joinById(opened.roomId, options));
+    } catch (error) {
+      this.#setStatus('failed', describe(error, false));
+    }
+  }
+
+  /** Attach a joined room, unless this connection was closed while waiting. */
+  async #settle(room: Room): Promise<void> {
+    if (this.#closed) {
+      await room.leave(true);
+      return;
+    }
+    this.#attach(room);
+    this.#setStatus('connected');
   }
 
   /** Ask the server what it knows about a code, when a join came back empty. */
@@ -341,11 +472,24 @@ export class HouseConnection {
       });
     });
 
-    room.onError((_code, message) => {
+    /*
+     * The server's own words do not reach the screen.
+     *
+     * This used to render `message` straight into the player's error screen
+     * under the heading "Something went wrong", which put server-authored
+     * text — "The building is full. Try again in a minute." among others —
+     * on a player's screen under the wrong heading and with no one having
+     * read it. In development it goes to the console, where it is useful and
+     * nobody but us is looking; in a build it is dropped, because the client
+     * has no console of its own and §8 asks for none. The player gets a line
+     * written for them either way.
+     */
+    room.onError((code, message) => {
+      if (import.meta.env.DEV) console.warn('The flat reported an error:', code, message);
       this.#setStatus('failed', {
         kind: 'offline',
         title: 'Something went wrong',
-        message: message ?? 'The flat reported an error. Try joining again.',
+        message: 'The flat stopped answering. Try joining again.',
         canRetry: true,
       });
     });

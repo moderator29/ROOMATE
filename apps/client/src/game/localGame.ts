@@ -13,8 +13,11 @@ import {
   FLAT_3B,
   FLAT_ARGUMENT,
   GOAL_LABEL,
+  GREETING,
+  GREET_MISSED,
   SPEECH_TIMING,
   VERB_LABEL,
+  type CharacterId,
   type InteractionVerb,
 } from '@roomate/content';
 import type { EmoteMark } from '@roomate/shared';
@@ -22,6 +25,7 @@ import {
   buildObstacles,
   addMess,
   createAgents,
+  greetablesInRange,
   stepAgents,
   type AgentsState,
   activeQuest,
@@ -49,8 +53,10 @@ import {
   seedFromString,
   stepHousehold,
   stepNeeds,
+  frameStepSeconds,
   stepQuests,
   tickClock,
+  useItem,
   daysUntilRent,
   type DirectorState,
   type EventInstance,
@@ -69,6 +75,7 @@ import {
   type AgentView,
   type Bubble,
   type GameState,
+  type ItemUse,
   type Roommate,
 } from './store.ts';
 
@@ -84,8 +91,15 @@ const MESS_OBJECT: Readonly<Record<string, string>> = {
   counter: 'sink',
 };
 
-/** Never step the sim with a huge delta after a tab has been in the background. */
-const MAX_STEP_SECONDS = 1 / 10;
+/*
+ * The per-frame clamp lives in `packages/content` as `CLOCK.maxFrameSeconds`
+ * and is only a guard against a stall: coming back from a hidden tab costs
+ * nothing, because the loop resets its stopwatch on `visibilitychange`
+ * below. Real elapsed time drives the sim, so the day takes the same 36 real
+ * minutes at 30 frames a second as at 60. Below about four frames a second
+ * the clamp starts dropping time and the clock runs slow; that is a chosen
+ * trade, explained where the number is.
+ */
 /** How often the HUD is refreshed. 8 a second is smooth and cheap. */
 const PUSH_INTERVAL_MS = 125;
 /** The chance the director takes its shot at each phase change. */
@@ -112,8 +126,11 @@ interface LocalState {
   eventOutcome: string | null;
   bubbles: Bubble[];
   emote: { mark: EmoteMark; at: number } | null;
+  /** The answer to the last use-this intent, for the screen that sent it. */
+  itemUse: ItemUse | null;
   daysFed: number;
-  roommatesMet: number;
+  /** Who the player has said hello to. The opening quest counts these. */
+  met: Set<CharacterId>;
   lastPhase: string;
   nextBubbleId: number;
 }
@@ -134,6 +151,11 @@ export interface LocalGameOptions {
   /** Anything stable: a room code, a house id. Same seed, same week. */
   readonly seed?: string;
   readonly spawn: { readonly x: number; readonly z: number };
+  /**
+   * Which roommate the player has taken over. That one is left out of the
+   * household AI, so the flat does not also run a copy of him.
+   */
+  readonly playerId?: CharacterId;
 }
 
 /** The clip a roommate should be blending to, read from the catalogue. */
@@ -153,7 +175,11 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
   const obstacles = buildObstacles(FLAT_3B);
   const state: LocalState = {
     clock: createClock(),
-    agents: createAgents(FLAT_3B, createRng(seedFromString(`${options.seed ?? FLAT_3B.id}-flat`))),
+    agents: createAgents(
+      FLAT_3B,
+      createRng(seedFromString(`${options.seed ?? FLAT_3B.id}-flat`)),
+      options.playerId,
+    ),
     needs: createNeeds(),
     household: createHousehold(),
     director: createDirector(rng),
@@ -166,8 +192,9 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
     eventOutcome: null,
     bubbles: [],
     emote: null,
+    itemUse: null,
     daysFed: 0,
-    roommatesMet: 0,
+    met: new Set<CharacterId>(),
     lastPhase: clockPhase(createClock()),
     nextBubbleId: 1,
   };
@@ -213,6 +240,7 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
       household: state.household,
       roomName: room?.name ?? null,
       nearby: interactablesInRange(world(), 'local'),
+      greetable: greetablesInRange(state.agents.agents, { x: state.x, z: state.z }, state.met),
       action: state.action
         ? {
             objectId: state.action.effects.objectId,
@@ -244,6 +272,7 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
         verb: agent.activity === 'using' ? agent.verb : null,
       })),
       emote: state.emote,
+      itemUse: state.itemUse,
     };
     useGameStore.getState().patch(next);
   }
@@ -253,7 +282,8 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
       household: state.household,
       clock: state.clock,
       daysFed: state.daysFed,
-      roommatesMet: state.roommatesMet,
+      roommatesMet: state.met.size,
+      roommatesTotal: state.agents.agents.length,
     };
   }
 
@@ -308,6 +338,7 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
     state.agents = flat.state;
     state.household = flat.household;
     for (const line of flat.speech) say(line.text, nowMs, line.agentId);
+
     if (flat.argument && !state.pendingEvent) {
       const roll = rollEvent(state.director, nextClock, 1, [FLAT_ARGUMENT]);
       state.director = roll.state;
@@ -374,10 +405,14 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
     if (state.emote && state.emote.at < nowMs - 2200) state.emote = null;
   }
 
+  function onVisible(): void {
+    if (!document.hidden) lastFrameMs = performance.now();
+  }
+
   function loop(nowMs: number): void {
     if (!running) return;
     frame = requestAnimationFrame(loop);
-    const dt = Math.min((nowMs - lastFrameMs) / 1000, MAX_STEP_SECONDS);
+    const dt = frameStepSeconds((nowMs - lastFrameMs) / 1000);
     lastFrameMs = nowMs;
     if (dt <= 0) return;
 
@@ -395,11 +430,15 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
       running = true;
       lastFrameMs = performance.now();
       lastPushMs = 0;
+      // Time spent away is not time in the flat: whatever happened to this
+      // tab while it was hidden, the next frame measures from now.
+      document.addEventListener('visibilitychange', onVisible);
       push();
       frame = requestAnimationFrame(loop);
     },
     stop: () => {
       running = false;
+      document.removeEventListener('visibilitychange', onVisible);
       cancelAnimationFrame(frame);
     },
     onMove: (mover: MoverState) => {
@@ -430,6 +469,39 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
         remainingMinutes: result.effects.durationMinutes,
         totalMinutes: result.effects.durationMinutes,
       };
+      push();
+    },
+    greet: (characterId: CharacterId) => {
+      // Reach is checked here, not trusted from the button: the roommate is
+      // walking, so he can leave while the prompt is still on screen.
+      const here = { x: state.x, z: state.z };
+      const inReach = greetablesInRange(state.agents.agents, here, state.met);
+      const nowMs = performance.now();
+      if (!inReach.includes(characterId)) {
+        // He walked out of reach between the button being drawn and the
+        // thumb landing on it. Say so: a button that does nothing at all
+        // reads as broken, which is worse than missing him.
+        say(GREET_MISSED, nowMs);
+        push();
+        return;
+      }
+      state.met.add(characterId);
+      say(GREETING[characterId] ?? GREETING.default, nowMs, characterId);
+      push();
+    },
+    useItem: (itemId: string, held: number) => {
+      // The flat decides, not the menu: a full raccoon keeps his noodles.
+      const nowMs = performance.now();
+      const result = useItem(state.needs, { [itemId]: held }, itemId);
+      if (!result.ok) {
+        state.itemUse = { itemId, ok: false, reason: result.reason, at: nowMs };
+        say(result.reason, nowMs);
+        push();
+        return;
+      }
+      state.needs = result.effects.needs;
+      state.itemUse = { itemId, ok: true, reason: '', at: nowMs };
+      say(result.effects.line, nowMs);
       push();
     },
     cancelAction: () => {

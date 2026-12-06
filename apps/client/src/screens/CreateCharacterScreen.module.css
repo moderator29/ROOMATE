@@ -318,8 +318,11 @@
   animation-delay: calc(var(--i) * 45ms);
 }
 
-.option:hover {
-  border-color: var(--c-gold-deep);
+/* Hover is a pointer affordance only: on a phone it would stick after a tap. */
+@media (hover: hover) {
+  .option:hover {
+    border-color: var(--c-gold-deep);
+  }
 }
 
 .option:active {

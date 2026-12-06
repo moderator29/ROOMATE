@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { cx } from './cx.ts';
+import { feedback, type FeedbackKind } from './feedback.ts';
 import styles from './MenuRow.module.css';
 
 export type MenuRowTone = 'gold' | 'violet' | 'jade' | 'coral';
@@ -13,6 +14,8 @@ export interface MenuRowProps {
   /** Character art, a trophy, anything that sits on the right. */
   readonly art?: ReactNode;
   readonly disabled?: boolean;
+  /** What the press sounds and feels like. Defaults to the plain tap. */
+  readonly feedback?: FeedbackKind;
   readonly testId?: string;
 }
 
@@ -25,13 +28,17 @@ export function MenuRow({
   onClick,
   art,
   disabled = false,
+  feedback: kind = 'tap',
   testId,
 }: MenuRowProps): React.JSX.Element {
   return (
     <button
       type="button"
       className={cx(styles.row, styles[tone])}
-      onClick={onClick}
+      onClick={() => {
+        feedback(kind);
+        onClick();
+      }}
       disabled={disabled}
       data-testid={testId}
     >

@@ -1,6 +1,14 @@
 import { Bus, House, Lock, Martini, ShoppingBasket, Trees, UtensilsCrossed } from 'lucide-react';
 import type { ReactNode } from 'react';
-import { DESTINATIONS, t, type DestinationIcon } from '@roomate/content';
+import {
+  DESTINATIONS,
+  INTERACTIONS,
+  NEED_DISPLAY,
+  t,
+  type DestinationIcon,
+  type InteractionDef,
+  type NeedKey,
+} from '@roomate/content';
 import { Button, Panel, Screen, TabBar, cx, vars } from '../ui/index.ts';
 import { SHELL_TABS } from './navigation.tsx';
 import { isRoute, useRouter } from '../state/router.ts';
@@ -16,6 +24,29 @@ const ICON: Record<DestinationIcon, ReactNode> = {
   transport: <Bus size={24} strokeWidth={2.5} />,
   nightlife: <Martini size={24} strokeWidth={2.5} />,
 };
+
+/** The need an action helps most, or null when it only cleans or costs. */
+function bestNeed(interaction: InteractionDef): NeedKey | null {
+  let best: NeedKey | null = null;
+  let most = 0;
+  for (const [key, delta] of Object.entries(interaction.needDeltas)) {
+    if (delta !== undefined && delta > most) {
+      most = delta;
+      best = key as NeedKey;
+    }
+  }
+  return best;
+}
+
+/**
+ * What the flat holds, worth showing before a player walks in: four chores,
+ * because those are what rent is paid with, and four things that are not
+ * work. Read off the interaction table, so nothing here can go out of date.
+ */
+const IN_FLAT: readonly InteractionDef[] = [
+  ...INTERACTIONS.filter((i) => i.chore === true).slice(0, 4),
+  ...INTERACTIONS.filter((i) => i.chore !== true).slice(0, 4),
+];
 
 /** Where you can go. One open place today, written lines for the rest. */
 export function MapScreen(): React.JSX.Element {
@@ -34,7 +65,7 @@ export function MapScreen(): React.JSX.Element {
           }}
         />
       }
-      footer={
+      nav={
         <TabBar
           items={SHELL_TABS}
           activeId="home"
@@ -77,6 +108,41 @@ export function MapScreen(): React.JSX.Element {
                   </Button>
                 </span>
                 <span className={styles.line}>{destination.line}</span>
+              </li>
+            );
+          })}
+        </ul>
+      </Panel>
+
+      <Panel title={t('destinations.inflat.heading')}>
+        <p className={styles.note}>{t('destinations.inflat.note')}</p>
+        <ul className={styles.doing}>
+          {IN_FLAT.map((interaction) => {
+            const need = bestNeed(interaction);
+            return (
+              <li
+                key={interaction.id}
+                className={styles.doingRow}
+                data-testid={`in-flat-${interaction.id}`}
+              >
+                <span className={styles.doingName}>{interaction.tag}</span>
+                <span className={styles.doingMeta}>
+                  {interaction.chore === true ? (
+                    <span className={styles.chore}>{t('destinations.inflat.chore')}</span>
+                  ) : null}
+                  {need === null ? null : (
+                    <span
+                      className={styles.need}
+                      style={vars({ '--need-tone': `var(${NEED_DISPLAY[need].token})` })}
+                    >
+                      {NEED_DISPLAY[need].label}
+                    </span>
+                  )}
+                  <span className={styles.minutes}>
+                    {interaction.durationMinutes} {t('destinations.inflat.minutes')}
+                  </span>
+                </span>
+                <span className={styles.doingLine}>{interaction.label}</span>
               </li>
             );
           })}

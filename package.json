@@ -10,7 +10,7 @@
   "scripts": {
     "dev": "concurrently -n server,client -c cyan,green \"pnpm --filter @roomate/server dev\" \"pnpm --filter @roomate/client dev\"",
     "build": "pnpm --filter @roomate/shared build && pnpm --filter @roomate/content build && pnpm --filter @roomate/sim build && pnpm --filter @roomate/server build && pnpm --filter @roomate/client build",
-    "build:web": "pnpm build && find apps/client/dist -name '*.map' -delete",
+    "build:web": "ROOMATE_HARNESS=off pnpm build && find apps/client/dist -name '*.map' -delete",
     "typecheck": "tsc --build --force",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
@@ -19,6 +19,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
+    "audio:sounds": "tsx tools/audio/make-sounds.ts",
     "brand:icons": "tsx tools/brand/make-icons.ts",
     "meshy:characters": "tsx tools/meshy/make-characters.ts"
   },

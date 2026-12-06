@@ -200,3 +200,27 @@ export function getRoommate(id: CharacterId): RoommateDef {
   if (!found) throw new Error(`Unknown roommate: ${id}`);
   return found;
 }
+
+/**
+ * What each roommate says the first time you walk up to him.
+ *
+ * One line each, in his own voice: the Boss opens with rent, the Bill-Payer
+ * with a bill, the Freeloader with your food. Twelve words or fewer, as the
+ * in-game copy rule asks.
+ */
+export const GREETING: Record<string, string> = {
+  boss: 'Good, you are up. We need to talk about rent.',
+  billpayer: 'Morning. Have you seen what the gas is costing us?',
+  freeloader: 'Hey. Is there any food left, or did you eat it?',
+  landlord: 'Afternoon. I am here about the arrears.',
+  default: 'Alright? Mind the mess.',
+};
+
+/**
+ * What the player's own raccoon says when he reaches for a hello and the
+ * other one has already wandered off.
+ *
+ * A roommate keeps walking while his button is on screen, so a tap can land
+ * a moment after he has left. Saying nothing would read as a dead button.
+ */
+export const GREET_MISSED = 'Gone already. I will catch him later.';

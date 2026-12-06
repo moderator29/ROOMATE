@@ -219,3 +219,71 @@ signed up for on anyone's behalf:
 A third thing is waiting behind them: the Supabase project (anonymous auth,
 profiles, RLS) for the stage after the demo. Creating it needs explicit
 approval; the migration is written and ready to apply when that comes.
+
+---
+
+## 6 December 2026 — what changed tonight, and the one thing that will bite
+
+Three things to know before you press deploy.
+
+### 1. `ALLOWED_ORIGINS` is now required on the server, not optional
+
+It used to gate the websocket only. It now also gates `POST /rooms`, the
+route that opens a flat, because the CORS header never protected that route:
+it tells a *browser* not to let a page read the reply, and says nothing about
+the side effect, and opening a flat is a side effect. Measured against a
+production build before the change: a stranger's `Origin`, and no `Origin` at
+all, both got 200 and left a live flat behind.
+
+So on Railway, in production, set:
+
+```
+ALLOWED_ORIGINS=https://<your-vercel-domain>
+```
+
+Comma-separated if there is more than one. **If you leave it empty, nobody
+can open a flat** — every create answers 403. That is the intended behaviour
+and it is better than the alternative, but it will look like the game is
+broken if you have not set it. Multiplayer was already broken without it,
+since the websocket upgrade applied the same rule; this just moves the
+failure earlier and makes it obvious.
+
+In development nothing changes: a request with no `Origin` at all, which is
+what curl and the tests are, is allowed.
+
+### 2. The Vercel project exists and has never deployed
+
+`roomate`, framework `vite`, node 22, `VITE_SERVER_URL` present with the
+placeholder value `PENDING_RAILWAY_SERVER_URL`. Deployments: **zero**. The
+build settings are right and `vercel.json` is right; what is missing is the
+Git connection actually delivering pushes, which only you can fix, because
+accounts belong to ROOMATE.
+
+Check, in this order:
+
+1. The Vercel GitHub App has access to `moderator29/ROOMATE`.
+2. The project is linked to that repository in its Git settings.
+3. The production branch. Everything built tonight is on
+   `claude/great-fermi-wobbgh` and **nothing is on `main`**, by instruction.
+   With the Git connection live, pushing that branch gives you a preview
+   deployment to test; production waits until you merge.
+
+Then set `VITE_SERVER_URL` to the Railway origin, e.g.
+`https://<service>.up.railway.app`. It is baked in at build time, so changing
+it needs a redeploy. Until it points somewhere real, the game still runs —
+the single-player flat needs no server at all — and the Friends screen shows
+its "cannot reach the server" state with a retry, which is correct rather
+than broken.
+
+### 3. What ships
+
+`pnpm build:web` produces **3.81 MB** in `apps/client/dist`, against the 8 MB
+ceiling in CLAUDE.md §9: 1.82 MB JavaScript (three.js is 201 KB gzipped of
+it), 0.99 MB of raccoon meshes, 337 KB fonts, 290 KB audio, 179 KB images.
+Source maps are written during the build and deleted by `build:web`, so the
+source is not published; `pnpm build` on its own leaves them and measures
+12.3 MB, which is why the two numbers differ.
+
+Checked on the built output served locally, not only in development: the
+title screen renders with The Boss facing the camera and **zero console
+errors**.

@@ -20,27 +20,20 @@ const DEG = Math.PI / 180;
  *
  * Reference 04 looks into the room from a little above standing height: you
  * read the wall panelling as wall, the floor is foreshortened, and a raccoon
- * standing on it is a character rather than a shape seen from above. The
- * values in `packages/content` are five to six degrees higher than that and
- * the flat was reading closer to a plan view, which is the one real gap
+ * standing on it is a character rather than a shape seen from above. Steeper
+ * than that and the flat reads as a plan view, which was the one real gap
  * between what we draw and what the reference shows.
  *
- * These belong in `packages/content` beside the rest of `CAMERA`; that
- * package belongs to another agent this pass, so the two angles are named
- * here and flagged in the report. Everything else — field of view, yaw, the
- * blend between the two — still comes from content.
+ * Both angles live in `packages/content` with the rest of `CAMERA`, and the
+ * blend between them is here.
  */
-export const PITCH = {
-  landscape: 27,
-  portrait: 36,
-} as const;
 
 /** Where the camera sits for a given focus point and distance. */
 export function pitchForAspect(aspect: number): number {
-  const { portraitAspect, landscapeAspect } = CAMERA;
+  const { portraitAspect, landscapeAspect, pitchPortrait, pitchLandscape } = CAMERA;
   const t = (aspect - portraitAspect) / (landscapeAspect - portraitAspect);
   const clamped = Math.min(Math.max(t, 0), 1);
-  return PITCH.portrait + (PITCH.landscape - PITCH.portrait) * clamped;
+  return pitchPortrait + (pitchLandscape - pitchPortrait) * clamped;
 }
 
 export function cameraOffset(distance: number, pitchDegrees: number): Vector3 {

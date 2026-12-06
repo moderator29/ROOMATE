@@ -48,5 +48,5 @@ export function minutesLeftInNight(def: RoommateDef, clock: SimClock): number | 
   if (!band || (band.bias.sleep ?? 1) < 1.5) return null;
   const hour = clockHour(clock);
   const hoursLeft = band.toHour > hour ? band.toHour - hour : band.toHour + 24 - hour;
-  return hoursLeft * 60 - clock.minuteOfDay % 60;
+  return hoursLeft * 60 - (clock.minuteOfDay % 60);
 }

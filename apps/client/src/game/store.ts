@@ -64,6 +64,16 @@ export interface AgentView {
   readonly verb: InteractionVerb | null;
 }
 
+/** The last answer the flat gave to a use-this intent. */
+export interface ItemUse {
+  readonly itemId: string;
+  readonly ok: boolean;
+  /** Why not, when it was refused. Empty when it worked. */
+  readonly reason: string;
+  /** When it happened, so the same answer twice still reads as two. */
+  readonly at: number;
+}
+
 export interface GameState {
   readonly clock: SimClock;
   readonly phase: DayPhase;
@@ -73,6 +83,8 @@ export interface GameState {
   /** The room the player is standing in, or null in a doorway. */
   readonly roomName: string | null;
   readonly nearby: readonly Interactable[];
+  /** Roommates within saying-hello distance who have not been met yet. */
+  readonly greetable: readonly CharacterId[];
   readonly action: RunningAction | null;
   readonly bubbles: readonly Bubble[];
   readonly pendingEvent: EventInstance | null;
@@ -85,6 +97,8 @@ export interface GameState {
   /** The three of them in the world, so the scene can put them in it. */
   readonly agents: readonly AgentView[];
   readonly emote: { readonly mark: EmoteMark; readonly at: number } | null;
+  /** The flat's answer to the last item the player tried to use. */
+  readonly itemUse: ItemUse | null;
 }
 
 export interface GameStore extends GameState {
@@ -101,6 +115,7 @@ const INITIAL_GAME_STATE: GameState = {
   household: { balance: 0, cleanliness: 0, rentPaidThroughDay: 0, choresDone: 0 },
   roomName: null,
   nearby: [],
+  greetable: [],
   action: null,
   bubbles: [],
   pendingEvent: null,
@@ -111,6 +126,7 @@ const INITIAL_GAME_STATE: GameState = {
   roommates: [],
   agents: [],
   emote: null,
+  itemUse: null,
 };
 
 export const useGameStore = create<GameStore>((set) => ({

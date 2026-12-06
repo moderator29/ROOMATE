@@ -34,6 +34,19 @@ export const NEEDS = {
   max: 100,
 } as const;
 
+/**
+ * The sound a meter makes when it crosses a line.
+ *
+ * One figure, `needLow`, played at pitch for the complaint band and lower
+ * for the critical one, so the two crossings are told apart by ear without a
+ * second sound to learn. A fifth down, roughly: lower than that and it reads
+ * as a different instrument rather than the same alarm getting worse.
+ */
+export const NEED_ALERT = {
+  /** Playback rate for the critical crossing, against 1 for the complaint one. */
+  criticalRate: 0.74,
+} as const;
+
 /** One line a raccoon says when a meter drops into the complaint band. */
 export const NEED_COMPLAINT: Readonly<Record<NeedKey, string>> = {
   hunger: 'My stomach is writing a strongly worded letter.',
@@ -82,12 +95,17 @@ export interface HudMeterDef {
   readonly label: string;
   /** The needs averaged to make it. One entry means it is that need. */
   readonly from: readonly NeedKey[];
-  /** A tone on the shared Meter component, chosen off the HUD board. */
-  readonly tone: 'jade' | 'gold' | 'violet';
 }
 
+/*
+ * No colour here on purpose. A meter's colour belongs to the bar that draws
+ * it: `NeedBar` keys its fill off the meter's own name, so Health is coral,
+ * Hunger gold and Sanity blue on screen. This file used to declare a second
+ * scheme — jade, gold, violet — that nothing read and that disagreed with
+ * what ships, which is worse than no scheme at all.
+ */
 export const HUD_METERS: readonly HudMeterDef[] = [
-  { key: 'health', label: 'Health', from: ['energy', 'hygiene'], tone: 'jade' },
-  { key: 'hunger', label: 'Hunger', from: ['hunger'], tone: 'gold' },
-  { key: 'sanity', label: 'Sanity', from: ['sanity'], tone: 'violet' },
+  { key: 'health', label: 'Health', from: ['energy', 'hygiene'] },
+  { key: 'hunger', label: 'Hunger', from: ['hunger'] },
+  { key: 'sanity', label: 'Sanity', from: ['sanity'] },
 ];

@@ -120,3 +120,19 @@
     opacity: 1;
   }
 }
+
+/*
+ * The quick links under the four rows: the screens the board's rows and the
+ * bottom bar between them do not cover.
+ */
+.quick {
+  display: flex;
+  gap: var(--s-2);
+  flex-wrap: wrap;
+  margin-top: var(--s-3);
+}
+
+/* Yesterday's card, between the banner and the four rows. */
+.lastNight {
+  margin-top: var(--s-3);
+}

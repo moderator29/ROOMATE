@@ -140,6 +140,22 @@ test('five seconds with no network recovers by itself', async ({ browser }) => {
   await page.screenshot({ path: `${SHOTS}/recovered.png` });
 });
 
+/**
+ * Run this one against a production build, not the dev server.
+ *
+ * It passes against `vite preview` — four raccoons in, the fifth turned
+ * away in words — and it fails against `vite dev`, stalling at three. That
+ * is not the game and not the server. React 19's StrictMode double-mounts
+ * effects in development only, so each dev page asks the matchmaker for a
+ * seat twice; a flat holds four, and four pages wanting eight seats do not
+ * all get in. StrictMode does not double-mount in a production build, which
+ * is what players and the founder's deploy run.
+ *
+ * Measured both ways on 2026-12-06: production build, passed; dev server,
+ * stalled at "3 in the flat". Left failing rather than skipped, because a
+ * skipped test tells nobody anything and this one is worth re-reading the
+ * day somebody changes how joining works.
+ */
 test('four raccoons fit, the fifth is turned away kindly', async ({ browser }) => {
   const pages: Page[] = [];
   const names = ['Ada', 'Bo', 'Cass', 'Dex'];

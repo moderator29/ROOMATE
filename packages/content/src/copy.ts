@@ -16,6 +16,13 @@ export const SHELL_COPY = {
   'boot.label.assets': 'Unpacking the raccoons',
   'boot.label.nearly': 'Nearly there',
   'boot.label.ready': 'Ready',
+  'boot.aria.loading': 'Loading',
+  'nav.back': 'Go back',
+
+  // When the game cannot remember
+  'save.blocked': 'This browser is blocking saves. Tonight will not be kept.',
+  'save.unreadable': 'Your old save could not be read. This one starts fresh.',
+  'save.partial': 'Some days of your week could not be read, so they went.',
   // Flavour under the bar, rotated so a slow connection never repeats.
   'boot.line.1': 'Hiding the good snacks',
   'boot.line.2': 'Counting whose turn it is',
@@ -35,6 +42,7 @@ export const SHELL_COPY = {
   // The live strip under the tagline. Only drawn when the numbers are real.
   'title.pulse.inflat': 'in the flat',
   'title.pulse.day': 'Day',
+  'title.pulse.line': 'Day {day}, {phase}',
 
   // Home
   'home.row.play.title': 'Play',
@@ -45,8 +53,19 @@ export const SHELL_COPY = {
   'home.row.settings.subtitle': 'Adjust your game',
   'home.row.leaderboard.title': 'Leaderboard',
   'home.row.leaderboard.subtitle': "See who's the best",
+  'home.lastnight.heading': 'Last night',
+  'home.lastnight.today': 'Today',
+  'home.lastnight.title': 'Last night · Day {day}',
+  'home.lastnight.advice': 'Today: {advice}',
+  'home.lastnight.advice.need': 'Today: {need} is low. {advice}',
+  'home.lastnight.action': 'See the week',
+  'home.lastnight.fix.chores': 'Chores. The sink is winning.',
+  'home.lastnight.fix.clean': 'A proper clean, before it turns.',
+  'home.lastnight.fix.need': 'Look after yourself first.',
+  'home.lastnight.fix.rent': 'Earn. The rent does not wait.',
+  'home.lastnight.fix.none': 'Nothing. Go and do it again.',
   'home.banner.line': 'Flat 3B is still standing.',
-  'home.banner.sub': 'Four raccoons, one kitchen, rent on Friday.',
+  'home.banner.sub': 'Four raccoons, one kitchen, rent every week.',
   'home.player.unnamed': 'New roomate',
 
   // Tabs
@@ -56,12 +75,13 @@ export const SHELL_COPY = {
   'tab.shop': 'Shop',
   'tab.inventory': 'Inventory',
   'tab.map': 'Map',
-  'tab.leaderboard': 'Leaderboard',
+  'tab.leaderboard': 'Ranks',
   'tab.events': 'Events',
   'tab.more': 'More',
 
   // Character creation
   'create.title': 'Create your raccoon',
+  'create.aria.steps': 'Steps',
   'create.heading.top': 'Choose your',
   'create.heading.bottom': 'Character',
   'create.house.line': 'Different personalities. One chaotic house.',
@@ -99,7 +119,7 @@ export const SHELL_COPY = {
   // Settings
   'settings.title': 'Settings',
   'settings.sound.heading': 'Sound',
-  'settings.sound.effects': 'Sound',
+  'settings.sound.effects': 'Effects',
   'settings.sound.music': 'Music',
   'settings.sound.mute': 'Mute everything',
   'settings.sound.mute.hint': 'Silence the flat without losing your levels.',
@@ -124,15 +144,23 @@ export const SHELL_COPY = {
   'leaderboard.title': 'Leaderboard',
   'leaderboard.season': 'Season 1',
   'leaderboard.empty.title': 'No scores yet',
-  'leaderboard.empty.line':
-    'Season 1 starts when the flat opens. Rent paid, chores done and snacks stolen all count.',
+  'leaderboard.empty.action': 'Play a day',
+  'leaderboard.empty.line': 'Finish a day in the flat and it lands here, graded.',
   'friends.title': 'Friends',
   'friends.heading': 'Your flat',
+  'friends.about.heading': 'Who is about',
+  'friends.about.loading': 'Counting raccoons.',
+  'friends.about.flats': 'Flats open',
+  'friends.about.players': 'Raccoons about',
+  'friends.about.alone': 'Nobody else is in a flat right now. Yours can be the first.',
+  'friends.about.some': 'The lights are on somewhere. Walk in and say hello.',
+  'friends.failed.title': 'Could not reach the flats',
+  'friends.failed.line': 'The game server did not answer. Your own flat still works.',
+  'friends.failed.retry': 'Try again',
   'friends.empty.title': 'Nobody here yet',
   'friends.empty.line':
-    'Send an invite and the flat gets louder. Friends show up here with whatever they owe you.',
-  'friends.empty.action': 'Invite a roomate',
-  'friends.invite.toast': 'Invites open when the flat does.',
+    'Friends land here once the flats are linked. Until then, yours is waiting.',
+  'friends.empty.action': 'Into the flat',
   'shop.title': 'Shop',
   'shop.heading': 'Stock',
   'shop.empty.title': 'The shelves are bare',
@@ -141,8 +169,7 @@ export const SHELL_COPY = {
   'inventory.title': 'Inventory',
   'inventory.heading': 'Carried',
   'inventory.empty.title': 'Your pockets are empty',
-  'inventory.empty.line':
-    'Cook, buy or borrow something and it lands here. Snacks count, even stolen ones.',
+  'inventory.empty.line': 'Buy something at the corner shop and it lands here, ready to use.',
   'events.title': 'Events',
   'events.heading': 'This week',
   'events.empty.title': 'A quiet day in the flat',
@@ -160,22 +187,30 @@ export const SHELL_COPY = {
   // Stats and profile
   'stats.title': 'Stats',
   'stats.daysSurvived': 'Days survived',
+  'stats.daysSurvived.n': 'Days survived: {days}',
   'stats.choresDone': 'Chores done',
   'stats.rentPaid': 'Rent paid',
-  'stats.snacksStolen': 'Snacks stolen',
+  'stats.earned': 'Coins earned',
+  'stats.week.heading': 'Your week',
+  'stats.week.best': 'Best day so far, out of 100: {score}',
   'stats.note.heading': 'How this fills up',
   'stats.note.body':
-    'Every day you finish in the flat, every chore you clear and every rent you cover lands here. So does every snack you take that was not yours.',
+    'Every day you finish in the flat, every chore you clear and every coin you earn lands here. Play a day and watch it move.',
   'profile.title': 'Profile',
   'profile.achievements.heading': 'Achievements',
+  'profile.achievements.count': '{won} of {total}',
+  'profile.achievement.won': 'Earned',
+  'profile.achievement.locked': 'Locked',
   'profile.achievement.firstNight.name': 'First night',
   'profile.achievement.firstNight.how': 'Survive one full day in Flat 3B.',
   'profile.achievement.rentDay.name': 'Rent day',
   'profile.achievement.rentDay.how': 'Pay the rent before the landlord knocks.',
   'profile.achievement.cleanSweep.name': 'Clean sweep',
   'profile.achievement.cleanSweep.how': 'Finish every chore in one day.',
-  'profile.achievement.snackThief.name': 'Snack thief',
-  'profile.achievement.snackThief.how': 'Take ten snacks that were not yours.',
+  'profile.achievement.homeMaker.name': 'Home maker',
+  'profile.achievement.homeMaker.how': 'Own five things from the corner shop at once.',
+  'profile.achievement.topGrade.name': 'Model roomate',
+  'profile.achievement.topGrade.how': 'Finish a day graded A or better.',
   'profile.change.heading': 'Change your raccoon',
   'profile.change.note':
     'Swap your look, your personality or your name. Your coins and levels stay.',
@@ -205,7 +240,28 @@ export const SHELL_COPY = {
   'flat.pause.title': 'Paused',
   'flat.pause.resume': 'Back to it',
   'flat.pause.settings': 'Settings',
+  'flat.pause.help': 'How to play',
   'flat.pause.leave': 'Leave the flat',
+  'flat.help.title': 'How to play',
+  'destinations.inflat.heading': 'What is in the flat',
+  'destinations.inflat.note': 'Everything here is a thing you can walk up to and use.',
+  'destinations.inflat.chore': 'Chore',
+  'destinations.inflat.minutes': 'min',
+  'flat.leave.title': 'Leave the flat?',
+  'flat.leave.line': 'Today stops here. The day starts again when you come back.',
+  'flat.leave.stay': 'Stay',
+  'flat.leave.go': 'Leave',
+  'flat.tip.move': 'Drag to walk.',
+  'flat.tip.act': 'Walk up to something and tap.',
+  'settings.coach.heading': 'Controls',
+  'settings.coach.note': 'Show the two control tips in the flat again.',
+  'settings.coach.action': 'Show the tips again',
+  'settings.coach.toast': 'The tips are back in the flat.',
+  'flat.help.move': 'Drag the stick to walk. Lean it further to run.',
+  'flat.help.interact': 'Stand close to something, then tap the action button.',
+  'flat.help.needs': 'Watch the three bars, top right. Empty is bad.',
+  'flat.help.rent': 'Rent is due on Day 7. Chores and work pay for it.',
+  'flat.help.back': 'Back to the menu',
   'flat.pause.note': 'The flat keeps running while you are away. So does the rent.',
 
   // The welcome journey: the founder's eleven steps, first run only
@@ -220,7 +276,7 @@ export const SHELL_COPY = {
   'welcome.got': 'Got it',
 
   'welcome.hello.title': 'Welcome to Flat 3B',
-  'welcome.hello.line': 'Four raccoons, one kitchen, rent on Friday.',
+  'welcome.hello.line': 'Four raccoons, one kitchen, rent every week.',
   'welcome.hello.action': 'Show me around',
 
   'welcome.account.title': 'Save your progress?',
@@ -242,7 +298,7 @@ export const SHELL_COPY = {
   'welcome.household.action': 'Enter the flat',
 
   'welcome.move.title': 'Learn to move',
-  'welcome.move.line': 'Drag the stick, bottom left. Walk into another room.',
+  'welcome.move.line': 'Drag the stick and walk into another room.',
 
   'welcome.interact.title': 'Learn to interact',
   'welcome.interact.line': 'Stand close to something, then tap the action button.',
@@ -257,7 +313,7 @@ export const SHELL_COPY = {
   'welcome.interface.line': 'Pause here for settings, or to step back home.',
 
   'welcome.freeplay.title': 'You are on your own',
-  'welcome.freeplay.line': 'Rent lands Friday. Try not to be the problem.',
+  'welcome.freeplay.line': 'Rent lands on day seven. Try not to be the problem.',
   'welcome.freeplay.action': 'Play',
 
   // Failure
@@ -280,11 +336,221 @@ export const SHELL_COPY = {
   'action.close': 'Close',
   'action.open': 'Open',
   'action.here': 'You are here',
+
+  // Settings, the long form
+  'settings.audio.master': 'Master volume',
+  'settings.audio.preview': 'Test sound',
+  'settings.audio.note': 'Sound starts after your first tap. That is a phone rule, not ours.',
+  'settings.display.heading': 'Display',
+  'settings.quality.medium': 'Mid',
+  'settings.quality.label': 'Graphics quality',
+  'settings.text.heading': 'Text size',
+  'settings.text.regular': 'Regular',
+  'settings.text.large': 'Large',
+  'settings.text.larger': 'Larger',
+  'settings.text.note': 'Scales every word in the game, menus and all.',
+  'settings.contrast.label': 'High contrast',
+  'settings.contrast.hint': 'Stronger borders and brighter text on every panel.',
+  'settings.feel.heading': 'Feel',
+  'settings.stick.heading': 'Thumb stick',
+  'settings.stick.left': 'Left',
+  'settings.stick.right': 'Right',
+  'settings.stick.note': 'Pick the thumb that steers. Buttons stay on the other side.',
+  'settings.haptics.label': 'Vibration',
+  'settings.haptics.hint': 'A short buzz on a press, where your phone allows it.',
+  'settings.about.heading': 'About',
+  'settings.about.version': 'Version',
+  'settings.about.build': 'Gate 1 demo',
+  'settings.about.studio': 'Made by EBEN STUDIO',
+  'settings.about.credits': 'Credits and thanks',
+  'settings.about.row.title': 'About ROOMATE',
+  'settings.about.row.subtitle': 'Version, studio and credits',
+  'settings.about.body':
+    'ROOMATE is a life sim about four raccoons, one flat and the rent. Built by EBEN STUDIO.',
+  'settings.about.assets': 'Sounds and fonts are used under their own licences.',
+  'settings.about.credits.fonts':
+    'Type: Baloo 2 by Ek Type, Nunito by Vernon Adams, Cyreal and Jacques Le Bailly, under the SIL Open Font License.',
+  'settings.about.credits.sound': 'Sound: made for ROOMATE and owned by the studio.',
+  'settings.about.credits.art': 'Raccoons: modelled for ROOMATE. No ripped art, no brands.',
+  'settings.haptics.unsupported': 'This device does not offer vibration.',
+
+  // The day recap
+  'recap.title': 'Day',
+  'recap.title.n': 'Day {day}',
+  'recap.subtitle': 'How it went',
+  'recap.grade': 'Grade',
+  'recap.rent.heading': 'Rent fund',
+  'recap.rent.of': 'of',
+  'recap.chores.value': '{done} of {target}',
+  'recap.rent.line': '{have} of {need}',
+  'recap.rent.days': 'days to rent',
+  'recap.chores.heading': 'Chores',
+  'recap.chores.done': 'Done today',
+  'recap.needs.heading': 'How you held up',
+  'recap.money.heading': 'The jar',
+  'recap.receipts.open': 'Receipts',
+  'recap.receipts.close': 'Hide receipts',
+  'recap.receipts.empty': 'The jar did not move today.',
+  'recap.money.earned': 'In',
+  'recap.money.spent': 'Out',
+  'recap.purse.earned': 'Your cut',
+  'recap.flat.heading': 'The day',
+  'recap.flat.clean': 'Clean',
+  'recap.mates.heading': 'The others',
+  'recap.mates.none': 'Nobody did anything worth reporting.',
+  'recap.continue': 'Next day',
+  'recap.leave': 'Stop for now',
+  'recap.wage.toast': 'Day done. Your cut is in your pocket.',
+
+  // The week's report card, at rent day
+  'week.title': 'The week',
+  'week.title.n': 'The week to day {day}',
+  'week.sub': 'Rent day',
+  'week.rent.paid': 'Rent paid. The flat is yours another week.',
+  'week.rent.missed': 'Rent missed. The late fee is already counting.',
+  'week.grade': 'Week grade',
+  'week.days': 'Days finished',
+  'week.chores': 'Chores done',
+  'week.earned': 'Your cut, all week',
+  'week.best': 'Best day',
+  'week.days.heading': 'Day by day',
+  'week.continue': 'Next week',
+
+  // Shop
+  /*
+   * The trailing button on the coin chip. It used to be a plus labelled
+   * "Get more coins", which was a lie twice over: it leads to the shop, and
+   * the shop only spends coins. Coins are earned in the flat, by finishing
+   * chores and finishing days, so the chip now says where it actually goes.
+   */
+  'coins.shop.open': 'Open the shop',
+  /*
+   * What a need bar says once it is in trouble. One word each: the HUD card
+   * is 138px wide on a phone, so these are read out rather than drawn, and
+   * the bar carries a warning mark for the eye.
+   */
+  'need.low': 'low',
+  'need.empty': 'empty',
+  'coins.earn.where': 'Coins come from chores in the flat',
+  'shop.balance': 'Your purse',
+  'shop.owned': 'Owned',
+  'shop.buy': 'Buy',
+  'shop.short': 'Not enough coins',
+  'shop.confirm.title': 'Buy this?',
+  'shop.confirm.keep': 'Not now',
+  'shop.confirm.go': 'Buy it',
+  'shop.bought.toast': 'Bought. It is in your inventory.',
+  'shop.short.toast': 'Short on coins. Finish a chore or two.',
+  'shop.held': 'In your inventory',
+  'shop.held.n': '{count} in your inventory',
+  'flat.pockets.title': 'In your pockets',
+  'flat.pockets.use': 'Use',
+  'flat.pockets.empty': 'Nothing to use. The shop is on the home screen.',
+  'shop.filter.all': 'All',
+
+  // Inventory
+  'inventory.count': 'Items',
+  'inventory.carried.n': '{count} carried',
+  'inventory.keep': 'Keep',
+  'inventory.use': 'Used in the flat',
+  'inventory.empty.action': 'Go to the shop',
+  'inventory.worth': 'Worth',
+
+  // Events and quests
+  'events.week.heading': 'The week ahead',
+  'events.quests.heading': 'Your jobs',
+  'events.log.heading': 'What happened',
+  'events.log.empty': 'Nothing yet. Play a day and it fills up.',
+  'events.rent.title': 'Rent day',
+  'events.rent.line': 'The landlord does not forget, and does not knock twice.',
+  'events.day': 'Day',
+  'events.day.n': 'Day {day}',
+  'events.today': 'Today',
+  'events.quest.due': 'Due day',
+  'events.quest.due.n': 'Due day {day}',
+  'events.quest.done': 'Done',
+  'events.quest.missed': 'Missed',
+  'events.quest.open': 'Open',
+  'events.start.action': 'Into the flat',
+
+  // Leaderboard
+  'leaderboard.you.heading': 'Your standing',
+  'leaderboard.you.note': 'Only your own numbers so far. Flats join the table in Season 1.',
+  'leaderboard.score': 'Score',
+  'leaderboard.average': 'Season average',
+  'leaderboard.rank': 'Rank',
+  'leaderboard.unranked': 'Unranked',
+
+  /*
+   * The interface kit, the HUD and the multiplayer gate.
+   *
+   * These were the last twenty-one player-facing strings written into
+   * components rather than looked up here. Most are attributes — an
+   * `aria-label`, a `placeholder`, a `title` — which are easy to miss
+   * because they are not visible on the page, and which a screen reader
+   * reads out in English to a player using the game in any other language.
+   */
+  'kit.wordmark.full': 'ROOMATE, Life in the Trenches',
+  'kit.wordmark.tagline': 'Life in the Trenches',
+  'kit.sheet.close': 'Close',
+  'kit.toast.dismiss': 'Dismiss',
+  'kit.tile.locked': 'Locked',
+  'kit.tabs.main': 'Main',
+  'kit.tabs.more': 'More',
+  'kit.players.host': 'Host',
+  'kit.players.empty': 'Nobody has moved in yet. The flat is all yours for now.',
+
+  'hud.action.stop': 'Stop',
+  'hud.tabs.menu': 'Menu',
+  'hud.tabs.where': 'Where to',
+  'hud.settings': 'Settings',
+  'hud.emote': 'Emote',
+  'hud.event.heading': 'And so',
+  'hud.event.dismiss': 'Get on with it',
+  'hud.roommates.alone': 'Nobody else is home. Enjoy the quiet while it lasts.',
+  'hud.roommates.title': 'Roomates ({here}/{capacity})',
+  'hud.clock.day': 'Day {day}',
+  'hud.coins.balance': '{coins} coins',
+  /** The odds under an event choice, and the name of a timed action's ring. */
+  'hud.event.chance': '{chance} it goes your way.',
+  'hud.action.progress': 'Progress',
+
+  'join.name.label': 'Your name',
+  'join.name.placeholder': 'Raccoon',
+  'join.code.label': 'Flat code (leave empty to open a new one)',
+  'join.code.placeholder': 'BCDF',
+
+  /*
+   * What each emote mark is, in words. The screen reader used to be handed
+   * the protocol's own enum — "Emote: zzz" — which is a wire value, not a
+   * sentence, and §6 bars debug text from anything a player can reach.
+   */
+  'emote.alert': 'Something is up',
+  'emote.question': 'Asking a question',
+  'emote.heart': 'Very happy',
+  'emote.zzz': 'Sleepy',
 } as const;
 
 export type CopyId = keyof typeof SHELL_COPY;
 
-/** Look up a line by its id. The only way a screen gets player-facing text. */
-export function t(id: CopyId): string {
-  return SHELL_COPY[id];
+/** What a line's `{placeholders}` are filled with. */
+export type CopyVars = Readonly<Record<string, string | number>>;
+
+/**
+ * Look up a line by its id. The only way a screen gets player-facing text.
+ *
+ * A line may carry `{placeholders}`, filled from `vars`. That exists so a
+ * sentence is never assembled in a screen out of two ids and a number:
+ * English puts the day after the word and the percent sign after the
+ * figure, and plenty of languages do neither. A placeholder with nothing to
+ * fill it is left as it is, so a missing value shows up in review rather
+ * than silently reading as a finished sentence.
+ */
+export function t(id: CopyId, vars?: CopyVars): string {
+  const line = SHELL_COPY[id];
+  if (vars === undefined) return line;
+  return line.replace(/\{(\w+)\}/g, (whole, key: string) => {
+    const value = vars[key];
+    return value === undefined ? whole : String(value);
+  });
 }

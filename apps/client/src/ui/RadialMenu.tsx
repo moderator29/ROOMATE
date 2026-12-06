@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
-import { House, X } from 'lucide-react';
+import { Sparkles, X } from 'lucide-react';
 import { cx } from './cx.ts';
 import { tap } from './haptics.ts';
 import { vars } from './style.ts';
@@ -23,6 +23,13 @@ export interface RadialMenuProps {
   readonly arcTo?: number;
   readonly centreIcon?: ReactNode;
   readonly centreLabel?: string;
+  /**
+   * How loud the centre button is. Gold is the screen's primary; `night`
+   * steps it back to the panel colours for a screen that already has one,
+   * which the flat does — the contextual action pill beside it is the thing
+   * the game is actually asking the player to do.
+   */
+  readonly centreTone?: 'gold' | 'night';
   readonly testId?: string;
 }
 
@@ -37,6 +44,7 @@ export function RadialMenu({
   arcTo = 16,
   centreIcon,
   centreLabel = 'Actions',
+  centreTone = 'gold',
   testId,
 }: RadialMenuProps): React.JSX.Element {
   const [open, setOpen] = useState(false);
@@ -99,7 +107,7 @@ export function RadialMenu({
 
       <button
         type="button"
-        className={styles.centre}
+        className={cx(styles.centre, centreTone === 'night' && styles.centreNight)}
         aria-expanded={open}
         aria-label={open ? 'Close actions' : centreLabel}
         onClick={() => {
@@ -108,12 +116,14 @@ export function RadialMenu({
         }}
         data-testid="radial-centre"
       >
-        {/* Open, the button closes the wheel, so it says so with a cross. A
-            rotated house reads as a house someone knocked over. */}
+        {/* Open, the button closes the wheel, so it says so with a cross.
+            Closed, it has to mean "what can I do here" — it used to be a
+            house, which is the icon for going home and sits next to a tab
+            called Home. */}
         {open ? (
           <X size={28} strokeWidth={3} />
         ) : (
-          (centreIcon ?? <House size={28} strokeWidth={2.6} />)
+          (centreIcon ?? <Sparkles size={28} strokeWidth={2.6} />)
         )}
       </button>
     </div>

@@ -15,12 +15,14 @@ import { SOUNDS, type SoundId } from './sounds.ts';
 const STORAGE_KEY = 'roomate.audio';
 
 export interface AudioSettings {
+  /** The master bus: every channel is multiplied by this. */
+  readonly master: number;
   readonly music: number;
   readonly sfx: number;
   readonly muted: boolean;
 }
 
-const DEFAULTS: AudioSettings = { music: 0.7, sfx: 0.9, muted: false };
+const DEFAULTS: AudioSettings = { master: 1, music: 0.7, sfx: 0.9, muted: false };
 
 function readSettings(): AudioSettings {
   try {
@@ -30,6 +32,7 @@ function readSettings(): AudioSettings {
     if (typeof parsed !== 'object' || parsed === null) return DEFAULTS;
     const candidate = parsed as Partial<AudioSettings>;
     return {
+      master: clamp01(candidate.master ?? DEFAULTS.master),
       music: clamp01(candidate.music ?? DEFAULTS.music),
       sfx: clamp01(candidate.sfx ?? DEFAULTS.sfx),
       muted: candidate.muted === true,
@@ -47,6 +50,13 @@ function clamp01(value: number): number {
 let settings = readSettings();
 let unlocked = false;
 const howls = new Map<SoundId, Howl>();
+/**
+ * A live multiplier per sound, on top of its own volume. The room tones ride
+ * this: the flat cross-fades them by moving four numbers, and mute and the
+ * sliders still have the last word because the multiplier is applied inside
+ * `channelVolume` rather than on the Howl.
+ */
+const gains = new Map<SoundId, number>();
 const listeners = new Set<(settings: AudioSettings) => void>();
 
 /** How far the music drops while an effect plays, and for how long. */
@@ -80,9 +90,9 @@ function howlFor(id: SoundId): Howl {
 function channelVolume(id: SoundId, ducking = false): number {
   const def = SOUNDS[id];
   if (settings.muted) return 0;
-  const slider = def.channel === 'music' ? settings.music : settings.sfx;
+  const slider = def.channel === 'sfx' ? settings.sfx : settings.music;
   const duck = def.channel === 'music' && ducking ? DUCK_TO : 1;
-  return def.volume * slider * duck;
+  return def.volume * slider * settings.master * duck * (gains.get(id) ?? 1);
 }
 
 function applyVolumes(ducking = duckUntil > Date.now()): void {
@@ -119,18 +129,46 @@ export function audioIsUnlocked(): boolean {
   return unlocked && (context === undefined || context.state === 'running');
 }
 
-export function playSound(id: SoundId): void {
+/** Per-call shaping, for a sound that has to vary with what caused it. */
+export interface PlayOptions {
+  /** Multiplies the sound's own volume. A footstep's left and right foot. */
+  readonly gain?: number;
+  /** Multiplies the playback rate, on top of the sound's own spread. */
+  readonly rate?: number;
+}
+
+export function playSound(id: SoundId, options?: PlayOptions): void {
   if (!unlocked) return;
   const def = SOUNDS[id];
   const howl = howlFor(id);
   if (def.channel === 'sfx') duckMusic();
-  howl.volume(channelVolume(id));
+  howl.volume(channelVolume(id) * (options?.gain ?? 1));
   const soundId = howl.play();
-  if (def.pitchSpread) {
-    // A little spread each time, so repeated steps never sound mechanical.
-    const rate = 1 + (Math.random() * 2 - 1) * def.pitchSpread;
-    howl.rate(rate, soundId);
-  }
+  const spread = def.pitchSpread
+    ? 1 + (Math.random() * 2 - 1) * def.pitchSpread
+    : // A little spread each time, so repeated steps never sound mechanical.
+      1;
+  const rate = spread * (options?.rate ?? 1);
+  if (rate !== 1) howl.rate(rate, soundId);
+}
+
+/**
+ * Set a sound's live multiplier, 0 to 1. Used to cross-fade the room tones;
+ * a sound left at 0 keeps playing silently, so arriving at a room is a fade
+ * rather than a start.
+ */
+export function setSoundGain(id: SoundId, gain: number): void {
+  const next = clamp01(gain);
+  if (gains.get(id) === next) return;
+  gains.set(id, next);
+  howls.get(id)?.volume(channelVolume(id));
+}
+
+/** Start a looping bed, if it is not already running. */
+export function loopSound(id: SoundId): void {
+  if (!unlocked) return;
+  const howl = howlFor(id);
+  if (!howl.playing()) howl.play();
 }
 
 export function stopSound(id: SoundId): void {
@@ -150,6 +188,7 @@ export function getAudioSettings(): AudioSettings {
 
 export function setAudioSettings(next: Partial<AudioSettings>): void {
   settings = {
+    master: clamp01(next.master ?? settings.master),
     music: clamp01(next.music ?? settings.music),
     sfx: clamp01(next.sfx ?? settings.sfx),
     muted: next.muted ?? settings.muted,

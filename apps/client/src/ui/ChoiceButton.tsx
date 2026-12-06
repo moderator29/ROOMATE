@@ -1,5 +1,5 @@
 import { cx } from './cx.ts';
-import { tap } from './haptics.ts';
+import { feedback } from './feedback.ts';
 import styles from './ChoiceButton.module.css';
 
 export interface ChoiceButtonProps {
@@ -39,7 +39,7 @@ export function ChoiceButton({
       className={cx(styles.choice, risky && styles.risky)}
       disabled={disabled}
       onClick={() => {
-        tap();
+        feedback(risky ? 'warning' : 'tap');
         onClick();
       }}
       data-testid={testId}

@@ -69,8 +69,16 @@ test('every live raccoon renders, and the numbers are printed', async ({ page },
   const started = Date.now();
   await page.goto('/#create');
   await expect(page.getByTestId('create-screen')).toBeVisible();
+  /*
+   * One canvas, not three. The creator used to stand three live raccoons on
+   * three pedestals; it now shows one you turn and three flat marks to pick
+   * from, which is the right trade on a phone — three WebGL canvases on the
+   * second screen of the game was the heaviest thing in the app. This
+   * assertion was still counting the old three and timing out after a
+   * minute.
+   */
   await page.waitForFunction(
-    `document.querySelectorAll('[data-testid^="preview-"] canvas').length === 3`,
+    `document.querySelectorAll('[data-testid="hero-preview"] canvas').length === 1`,
     undefined,
     { timeout: 60_000 },
   );
@@ -82,7 +90,9 @@ test('every live raccoon renders, and the numbers are printed', async ({ page },
     type: 'create',
     description: `canvas ${String(canvasMs)}ms, ${String(createFps)} fps`,
   });
-  console.log(`CREATE ${size}: three canvases in ${String(canvasMs)}ms, ${String(createFps)} fps`);
+  console.log(
+    `CREATE ${size}: the live raccoon in ${String(canvasMs)}ms, ${String(createFps)} fps`,
+  );
 
   // The triangle read-out is a developer instrument behind ?debug=1, so the
   // budget is measured with the flag and the screenshot is taken without it.

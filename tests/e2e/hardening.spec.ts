@@ -57,7 +57,12 @@ test('a brand new player walks the whole flow', async ({ page }) => {
   await page.getByTestId('next-step').click(); // personality
   await page.getByTestId('personality-messy').click();
   await page.getByTestId('next-step').click(); // build
-  await expect(page.getByTestId('build-preview')).toBeVisible();
+  // The build step used to be a preview pane called `build-preview`. The
+  // creator was rebuilt around two sliders beside the persistent
+  // `hero-preview`, and this assertion kept naming the pane that went —
+  // which is why it has been failing. The sliders are the step.
+  await expect(page.getByTestId('build-height')).toBeVisible();
+  await expect(page.getByTestId('build-girth')).toBeVisible();
   await page.getByTestId('next-step').click(); // name
   await page.getByTestId('name-field').fill('Scrapper');
   await page.getByTestId('start-button').click();
@@ -76,7 +81,11 @@ test('a brand new player walks the whole flow', async ({ page }) => {
   await page.goBack();
   await expect(page.getByTestId('flat-screen')).toBeVisible({ timeout: 60_000 });
   await page.getByTestId('pause-button').click();
+  // Leaving asks first now, which is right — a day is ten sim hours and a
+  // mis-tap used to end it — so the walk-through has to answer.
   await page.getByTestId('pause-leave').click();
+  await expect(page.getByTestId('leave-modal')).toBeVisible();
+  await page.getByTestId('leave-confirm').click();
   await expect(page.getByTestId('home-screen')).toBeVisible();
   await page.getByTestId('menu-play').click();
   await expect(page.getByTestId('flat-screen')).toBeVisible({ timeout: 60_000 });

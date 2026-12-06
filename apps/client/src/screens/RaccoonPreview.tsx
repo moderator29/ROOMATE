@@ -96,14 +96,22 @@ export function RaccoonPreview({
       <div className={styles.layer}>
         <ErrorBoundary fallback={fallback} resetKey={characterId}>
           <Suspense fallback={<Skeleton height={height} />}>
-            <RaccoonStage
-              characterId={characterId}
-              animated={animated}
-              clip={clip}
-              turn={turn}
-              {...(build === undefined ? {} : { build })}
-              onStats={onStats}
-            />
+            {/*
+              The raccoon fades up rather than appearing. The chunk and the
+              model land in one frame, so without this the skeleton cuts
+              straight to a lit canvas, which reads as a jump on the title
+              screen where he is the only moving thing.
+            */}
+            <div className={styles.reveal}>
+              <RaccoonStage
+                characterId={characterId}
+                animated={animated}
+                clip={clip}
+                turn={turn}
+                {...(build === undefined ? {} : { build })}
+                onStats={onStats}
+              />
+            </div>
           </Suspense>
         </ErrorBoundary>
       </div>

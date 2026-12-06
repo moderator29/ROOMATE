@@ -489,6 +489,7 @@ ownership so the work cannot collide. None of the lanes touches git; the
 lead commits.
 
 ### Lane A — component system (`apps/client/src/ui/**`, `styles/**`)
+
 - [ ] Every one of the ~35 components raised to a shipped-game standard
 - [ ] One deliberate radius/shape scale across the set
 - [ ] hover, active, disabled and `:focus-visible` on every control
@@ -500,6 +501,7 @@ lead commits.
   renamed exports and no changed prop types.
 
 ### Lane B — screens and flow (`apps/client/src/screens/**`, `app/**`)
+
 - [ ] TitleScreen first: first impression matters most
 - [ ] WelcomeScreen and the flow into the game
 - [ ] CreateCharacterScreen: button shapes, selection options, composition.
@@ -512,6 +514,7 @@ lead commits.
   presentation, no invented content.
 
 ### Lane C — scene and game feel (`apps/client/src/scene|game|hud/**`)
+
 - [ ] Lighting and materials to reference 04: soft even daylight, green
       bounce, real depth. The biggest single lever on looking professional.
 - [ ] Raccoon movement: quick acceleration, short stop, turn into motion,
@@ -522,11 +525,13 @@ lead commits.
 - [ ] Error boundary around the live canvas (uses the existing component)
 
 ### Lead's own lane
+
 - [x] The eight roadmap documents, `docs/roadmap/` — pushed as `65e14fa`
 - [ ] Review each lane's work before it is committed
 - [ ] Fresh re-audit once the lanes land, and fix what it finds
 
 ### Still true, still blocking
+
 - Nothing is deployed. Account access, not code. See the section above.
 - The frame rate on a real mid-range Android has never been measured. This
   container has no GPU, so it cannot be measured here at all.
@@ -536,6 +541,7 @@ lead commits.
 ## Where it stands, end of 5 December 2026
 
 ### Done and pushed
+
 - [x] The eight roadmap documents (`docs/roadmap/`) — `65e14fa`
 - [x] Server address resolved at runtime via `/server.json`, so connecting
       Railway is a text edit and not a client rebuild — `40cf511`
@@ -552,11 +558,13 @@ lead commits.
       Vercel Drop
 
 ### The re-audit's findings
+
 Closed: the claimable origin, the unrated lookup, `MAX_ROOMS` off by one,
 the protocol's phantom `mood` need, the unused default export, the skyline
 drawn through the copy, the wordmark accessibility bug.
 
 Still open, and honestly so:
+
 - [ ] **The character test's angle buttons do not match what they render.**
       Half fixed: the idle clip's drift is down from roughly forty degrees
       to ten. The other half is in the stage's rotation — `quarter` renders
@@ -575,6 +583,7 @@ Still open, and honestly so:
 - [ ] "roomates" used as a common noun in body copy. Brand ruling needed.
 
 ### Still blocked, still not code
+
 - [ ] **Nothing is deployed by us.** The zip routes around it for the demo.
       A durable link still needs GitHub connected to Vercel, or a token.
 - [ ] **Railway is not up**, so multiplayer is unreachable. When it is, paste
@@ -582,3 +591,1144 @@ Still open, and honestly so:
 - [ ] **The frame rate on a real mid-range Android has never been measured.**
       This container has no GPU. It cannot be measured here, at all, ever.
       It is the one number that could still change the plan.
+
+## 6 Dec 2026 — Lane C: interface polish and game feel
+
+Done this pass (all in `apps/client/src/ui`, `hud`, `audio`, `styles`):
+
+- [x] **A motion scale.** `tokens.css` now carries five interaction durations
+      (`--dur-instant` to `--dur-slower`), five named curves
+      (`--ease-out/-in/-io/-back/-pop`), four loop durations and one
+      `--stagger` step. Both ways of asking for less motion — the operating
+      system and the in-game toggle — collapse every one of them to zero.
+      Swept the kit: no CSS file outside `tokens.css` writes a raw duration
+      or a cubic-bezier any more.
+- [x] `useReducedMotion` / `prefersReducedMotion`, and `usePresence`, so a
+      panel can animate out before React unmounts it.
+- [x] **Sheet and Modal now leave the way they arrived**, and are `inert`
+      while they do. Reduced motion skips the wait rather than lingering.
+- [x] **Press feedback.** Every pressable in the kit takes an optional
+      `feedback` prop; the default answers a touch with a sound and a buzz.
+      Every `:hover` rule in `ui/` and `hud/` is behind
+      `@media (hover: hover)` — two in `hud.module.css` were not.
+- [x] **The sound set doubled**: confirm, cancel, coin, goal, sheet open,
+      sheet close and toast, all synthesised by `pnpm audio:sounds` (the
+      script existed only in a comment) and logged in `ASSETS.csv`. The bus
+      gained a master volume on top of music and effects.
+- [x] **Haptics are mapped, not guessed.** Ten interaction classes, one
+      pattern table, a persisted on/off switch, silent where unsupported.
+- [x] **HUD answers back**: the money chip counts up, bumps and floats a
+      signed delta; a need that falls flinches; a quest finishing plays the
+      one celebratory sound and flourish.
+- [x] **Toasts stack properly**: three at a time, a draining countdown bar,
+      swipe or cross to dismiss, an exit animation, a static bar under
+      reduced motion.
+- [x] Touch targets and text measured, not guessed, at 390 and 360: nothing
+      under 44px, nothing under 14px. The toast's cross was 28px and now
+      carries a 44px hit area around a 28px disc.
+- [x] Gallery extended: motion and feedback, the toast stack, the money chip
+      and a real error-and-retry, with proof shots in `docs/screens/laneC/`.
+
+Left for later, with reasons:
+
+- [ ] **Toast priority.** Ordering by importance belongs in
+      `state/toasts.ts`, which Lane B owns. The host caps and animates; it
+      does not re-order.
+- [ ] **A settings row for haptics.** `setHapticsEnabled` is wired and
+      persisted; the Settings screen that should call it is Lane B's.
+- [ ] **The HUD could not be screenshot in the running app** this pass — the
+      shell was mid-edit by another lane. Verified through the gallery
+      instead, which renders the same components against the same store.
+
+### Lane C, second pass — the flat answers back
+
+- [x] **Roommate nameplates.** A name pill over each raccoon with what he is
+      doing, in his own accent colour, fading and shrinking with distance
+      and dropping out of the thumb zones. The pill itself is now
+      `ui/Nameplate.tsx`, so the gallery shows the same component the flat
+      does.
+- [x] **Speech bubbles are per speaker.** A roommate's line hangs over his
+      own head with a centre tail and his name on it; a line from someone
+      off camera falls back to the centre stack rather than vanishing.
+- [x] **A label never gets sliced by the screen edge again.** `fitAnchor`
+      used to cap how far a plate could slide, so a wide pill on a raccoon
+      standing at the edge was cut in half. Now: in shot, it slides as far
+      as it must; out of shot, it is not drawn.
+- [x] **Off-screen roommate arrows.** On a phone both roommates walk out of
+      frame a few seconds after spawn and the opening quest gives you
+      nothing to walk towards. A small arrow in the roommate's colour now
+      sits at the edge of the screen pointing at anyone who has not spoken
+      to you, only while that quest is open.
+- [x] **The duplicate `coin-chip` test id is gone.** The HUD's is
+      `flat-coins`.
+- [x] **Performance, measured.** With the device at 3x the renderer draws at
+      2.00 backing pixels per CSS pixel, so the cap in CLAUDE.md §3 holds in
+      the flat. No frame rate is claimed: this container has no GPU.
+- [x] **The time of day reaches the HUD.** The clock pill names the phase and
+      every panel takes a few percent of its colour, cross-fading when the
+      hour turns.
+- [x] **Footsteps know the floor.** Boards, tile and rug each have their own
+      step, walk and run differ, and alternate feet are detuned.
+- [x] **Reduced motion and contrast, audited with numbers.** In the flat and
+      across the whole gallery at 390 and 360: 0 text/background pairings
+      under the contrast the project holds itself to, 0 text under 14px, 0
+      touch targets under 44px, 0 console errors, and under either way of
+      asking for less motion every animation and transition reads as
+      stopped (138 running → 0).
+- [x] **Left-handed players.** `data-stick` is mirrored onto the document
+      and the action cluster moves to the opposite corner from the stick.
+      Measured at 390 and 360: no overlap either way round.
+- [x] **The pause button no longer covers the needs panel.** My own
+      regression: the day-phase wash set `position: relative` on every card
+      after `.needs` had asked to be absolute, which dropped the panel out
+      of its corner.
+- [x] **The quest card stopped covering the player.** On a phone the cards
+      moved to the top left, narrower; progress shows as a chip in the
+      condition line, where the bar does not fit.
+- [x] **The coin chip's focus ring is visible.** It was gold on a gold disc.
+
+Left for later, with reasons:
+
+- [ ] **`perf/AdaptiveQuality.tsx` is not mounted in the flat.** It runs
+      inside `net/NetGame.tsx` only, so the quality ladder and the
+      hidden-tab pause never apply to the single-player flat; the static
+      `dpr={[1, 2]}` on the canvas is doing the capping. The one-line fix is
+      in `game/FlatGame.tsx`, which is not Lane C's to edit.
+- [ ] **World action tags hang over walls when their object is occluded.**
+      `game/WorldTagLayer.tsx`, Lane A's.
+
+### Lane C, third pass — a test that stops it happening again
+
+- [x] **`tests/e2e/hud-layout.spec.ts`.** The pairs that must never touch are
+      written as data — pause against the needs panel, the stick against the
+      action cluster, the cards against the middle of the screen where the
+      player stands, the quest card against both thumb corners, the clock
+      against the money — and measured at all five sizes with the stick
+      seeded on either thumb. A failure prints both boxes, the overlap in
+      pixels and why the rule exists. Two more tests ride along: no
+      nameplate standing still may be cut by the edge of the screen, and
+      nothing pressable in the HUD may be under 44px. Seen failing on
+      purpose before it was believed.
+- [x] **A label no longer trails its raccoon.** `anchorFit` gained
+      `applyAnchorFit`, which both works the clamp out and writes it, so the
+      canvas can do it in the frame it places the point. The HUD's own loop
+      still calls it, so nothing depends on that landing first. The plate's
+      slide and the bubble's slide are no longer eased — they are rewritten
+      every frame, and easing them only meant arriving at the screen edge
+      late and hanging over it.
+- [x] **Speech bubbles are placed every frame** instead of five times a
+      second; only the decision to give up and move to the centre is still
+      sampled slowly, because that one changes React state.
+- [x] **`HudFlags` moved up to `Hud.tsx`**, where it belongs.
+- [x] **Waits say what they are waiting for.** New `ui/LoadingState`: a ring,
+      a line naming the thing, and an optional second line. `Button` keeps
+      its label while it waits rather than replacing it with a bare ring,
+      and takes an optional `loadingLabel` ("Saving") for the wait's own
+      word.
+- [x] **Two empty lists now say something**: a flat with nobody in it, and
+      the roommate sheet with nobody home.
+- [x] **Hover, pressed and disabled, photographed rather than asserted.**
+      Every component in the kit that can be disabled styles it; every
+      pressable has a pressed state. Contact sheet at 390 in
+      `docs/screens/laneC/states/`, captured by forcing the real pseudo
+      states rather than faking them with extra classes.
+- [x] **The hour turns out loud.** The one thing in the HUD that happened in
+      silence was time passing. The clock pill now lifts, its icon rolls
+      over to the new one, the name of the phase arrives from below, and a
+      soft bell rings a step lower with each phase — one generated file at
+      four pitches. Off under reduced motion, silent when muted.
+
+---
+
+## 6 Dec 2026 — Lane A: the world, the characters and the rules
+
+Branch `claude/great-fermi-wobbgh`. Nothing on `main`.
+
+- [x] **The raccoon faces the camera, and does it the same way every time.**
+      The founder's title screenshot had The Boss turned about fifty degrees
+      off. The angle constant was never the problem: `measureTurnOffset`
+      sampled the hips on the frame the model was seated, _after_ the mixer
+      had run, and froze that as a permanent offset. The idle clip swings
+      the hips through roughly 350 degrees, so it was recording the clip's
+      phase, not the rig — twelve renders of one angle came back facing the
+      camera on some runs and the back wall on others. It also measured the
+      wrong quantity: `applyPose` already pulls the spine 97% back to the
+      rest pose, so the settled direction is a constant of the file.
+      Removed it, along with `flattestAxis` and `headingOf` and
+      `CharacterRig`'s mixer-rewind workaround. Measured with the turntable
+      frozen: square-to-camera is 0 radians, which is what `STAGE_FACING`
+      already held. Turntable narrowed 0.24 → 0.16 so the rock never reads
+      as looking away.
+- [x] **The roommates live in the flat.** The household AI has always run —
+      schedules, goals, routes, clips, all published to the store every
+      tick — and nothing drew it. The only reader was `PropAnimator`, which
+      opened the fridge for a raccoon who was not there. `Roommates` now
+      mounts a rig per agent and eases it towards the simulation rather than
+      snapping, as §13 asks.
+- [x] **The player stopped being simulated twice.** He takes one of the three
+      roommate slots, so the flat was about to run an AI copy of the raccoon
+      he drives. `createAgents` takes an optional `playerId` and leaves that
+      one out; optional, so every existing caller keeps the whole cast.
+- [x] **The opening quest can be finished.** "Say hello to all three
+      roomates" was impossible twice over: `roommatesMet` was initialised to
+      zero and incremented by nothing anywhere, and once the player stopped
+      being duplicated the flat held two roommates, not three. Added
+      `greetNearby` (since replaced by `greetablesInRange`; see 6 Dec) in the sim — pure, nearest-first, each roommate counted
+      once, greeting distance wider than reach — and `questTarget`, which
+      stops a `roommates-met` quest asking for more roommates than the flat
+      contains.
+- [x] **Action tags tiered.** Three equal pills sat across the raccoon on a
+      390-wide phone and none read as the one the button would fire. The
+      nearest keeps its label, the rest shrink to their icon; the cap rises
+      from three to five above the shell's existing breakpoint.
+- [x] **The deployed build stopped shipping its source.** `sourcemap:
+'hidden'` kept browsers from asking for a map, but the `.map` files
+      still went to the host: 8.2 MB of readable source behind a guessable
+      URL, and a 12 MB upload instead of 3.7 MB. `pnpm build:web` builds and
+      strips them; `vercel.json` calls it.
+
+Open, and honest about it:
+
+- [ ] **"Meet the Roomates" still says "all three".** The count is wrong now
+      and "roomates" as a plain noun reads as a typo. Whether the player is
+      one of the three or a fourth raccoon is the founder's call, so the
+      copy is flagged for Lane B rather than guessed at here.
+- [ ] **`PITCH` still lives in `scene/CameraRig.tsx`.** It belongs beside
+      `CAMERA` in content, but that sits in `palette.ts`, which another lane
+      holds this pass.
+- [ ] **`net/` CSS is outside the motion system**: raw durations, raw
+      cubic-beziers, and `:hover` rules with no `@media (hover: hover)`
+      anywhere in the file. That page is also still unlinked from the shell.
+- [ ] **Frame rate on a real mid-range Android has never been measured** and
+      cannot be from this container: there is no GPU here and everything
+      renders through SwiftShader. Any number from here would be a lie.
+
+---
+
+## 6 Dec 2026 — Lane B: depth in the shell, second pass
+
+Not committed by me; the lead owns git.
+
+- [x] **Receipts in the recap.** Every move of the jar inside a day is
+      sampled by the day watcher (`state/dayRecap.ts`), capped at sixteen
+      lines, persisted with the day and shown under "The jar" behind a
+      Receipts button: clock time, what it was, signed amount.
+- [x] **The lease report card.** Seven recorded days roll into a week card
+      at rent day (`screens/parts/WeekRecap.tsx`), graded off the days that
+      were actually shown, so it cannot disagree with them.
+- [x] **"Last night" on Home.** Yesterday's grade, its line and the single
+      weakest thing to fix today; taps through to Stats.
+- [x] **Ranks tab.** The leaderboard is a fifth shell tab. The tab label is
+      "Ranks" so it holds one line at 360; the screen keeps "Leaderboard".
+- [x] **Settings, Sound.** The middle slider is "Effects", not "Sound".
+- [x] **Save-file resilience.** Every field of the profile carries its own
+      `.catch()`; one stale value no longer discards a named raccoon with
+      coins in its purse. `parseProfile` is exported and unit-tested.
+- [x] **Copy sweep finished.** "roomate" → "roommate" in events and
+      interactions; every weekday reference is gone (the game counts days,
+      it has no Fridays); the leaderboard empty state no longer promises
+      snack-stealing, which nothing counts yet.
+- [x] **No `$` glyphs.** The Lucide `Receipt` icon draws a literal dollar
+      sign; the receipts button uses `ScrollText`.
+- [x] **Dev harness.** `?recap` shows one day, `?recap=week` fills a lease
+      and opens the report card. A sim day is thirty-six real minutes, so
+      this is the only way to look at these screens.
+- [ ] **Left-handed joystick — half done, and deliberately not shipped.**
+      `settings.stickSide` is persisted and `game/FlatGame.tsx` passes it to
+      the stick, which honours it. The Settings row is written but removed
+      again: with the stick on the right it lands on top of the HUD action
+      cluster (`hud/Hud.module.css` `.actions`), which is Lane C's. Mirror
+      that cluster to the left on `stickSide === 'right'` and the row goes
+      back in; proof of the collision is in
+      `docs/screens/laneB/stick-side/`.
+- [ ] **Not mine, seen while hunting:** at 390 the pause button overlaps the
+      needs panel in the flat — the "Health" label is half covered
+      (`docs/screens/laneB/stick-side/phone-390x844-left.png`).
+
+Screens: `docs/screens/laneB/` — `home-lastnight`, `recap-receipts`,
+`week-recap`, `tabs-ranks`, `settings-sound` at all five sizes, plus
+`sweep-360-fresh` (every shell route on a fresh profile) and `flow-fresh`
+(title → create → buy → use, end to end). Console clean in all of them.
+
+## 6 Dec 2026 — Lane A: the opening quest, finished and proved
+
+- [x] **"Meet the Roommates" can now actually be completed.** Measured the
+      real flat rather than guessing: the player reached 7cm from a roommate
+      and the quest did not move, because the hysteresis gate wanted him to
+      have been 2m clear first and the closest approach after that was 2.09m.
+      Greeting is now a verb, not a distance — `greetablesInRange` offers
+      whoever is in reach, a jade "Say Hello" button names him above the gold
+      action button, and pressing it counts him. `farFrom` and the `apart`
+      set are gone. Written up in `docs/DECISIONS.md`.
+- [x] **Proved it in the browser, not just in tests.** Entered the flat,
+      the jade button read "Say Hello / The Freeloader", pressing it took the
+      quest bar from 0 to 50 and the roommate answered "Hey. Is there any
+      food left, or did you eat it?". Zero console errors.
+      Proof: `docs/screens/laneA/greet/1-offered.png` and `2-greeted.png`.
+- [x] **`net/` CSS joined the motion system.** Every raw duration in
+      `net.css` is now a `--dur-*` token with a house easing, and its only
+      `:hover` is behind `@media (hover: hover)`, which CLAUDE.md §3 requires
+      and a phone needs — an unguarded hover sticks after a tap.
+- [x] Unit tests rewritten for the new rule (7), plus an integration test
+      that walks a scripted player around the real flat under the real
+      household AI and asserts the quest can be finished — and, as a control,
+      that it never finishes if the player does not press. 336 tests green.
+
+Open, and honest about it:
+
+- [ ] **The spawn window is about two seconds.** All of the flat's spawn
+      points sit within a metre of the front door, so at second zero both
+      roommates are in reach and the quest can be finished with two taps
+      before the player has walked anywhere; three seconds later they have
+      left the hall and must be chased. Starting each roommate at their own
+      `bedObjectId` would fix both halves. It changes the first ten seconds
+      the founder sees, so it is in `docs/IDEAS.md` with a recommendation
+      rather than shipped.
+- [x] **`PITCH` moved out of `scene/CameraRig.tsx` into content.** The rig
+      had its own 27/36 while `CAMERA.pitchLandscape/pitchPortrait` sat at
+      33/42 and were read by nobody: anyone tuning the camera in content
+      would have seen nothing happen. One pair of numbers now, in
+      `packages/content/src/palette.ts`, with screenshots proving the camera
+      did not move.
+- [ ] **Frame rate on a real mid-range Android has never been measured** and
+      cannot be from this container: there is no GPU here, everything renders
+      through SwiftShader, so any number this machine produces is worthless
+      as a promise about a phone. Needs a real device.
+- [x] **First load measured: 3.8 MB shipped, against the 8 MB budget.** Built
+      from a clean worktree at `d098766` with `pnpm build:web`; nobody had
+      checked this budget this session. Zero `.map` files reach `dist`, so the
+      map-stripping step in `build:web` does work. By type: js 1.9 MB over 19
+      files, glb 1.0 MB over 3, woff2 356 KB, png 204 KB, css 128 KB, mp3
+      128 KB, svg 72 KB. The five biggest files are `three` 800 KB, the three
+      raccoon glTFs at 348/348/328 KB, and the idle pose at 228 KB. Rolldown
+      warns that some chunks pass 500 KB after minification — the `three`
+      chunk is the one it means, and splitting it would not reduce first load
+      because the scene needs all of it. Headroom is comfortable, but the
+      three raccoons are 27% of the download and a fourth character would
+      cost another ~340 KB: that is the line to watch, not the JS.
+- [ ] **Initial JS is 460 KB gzipped, against the 450 KB budget. Over by 10 KB,
+      and the overage is the title screen's raccoon.** Measured by gzipping
+      exactly what `index.html` declares: 478 KB including CSS, 460 KB of it
+      JavaScript. The page head pulls 14 chunks, led by `three` at 200 KB gz,
+      the idle pose at 70 KB and React at 65 KB.
+
+      I tried to fix it and reverted, which is the useful part of this entry.
+      `Router.tsx` loads the flat with `lazy()`, and its comment says three.js
+      "only loads once a player asks for it" — in a production build Rolldown
+      lists every reachable chunk as `<link rel="modulepreload">`, so the
+      browser fetches it immediately and the `lazy()` wins nothing. Filtering
+      the game chunks out of the page head and warming them on idle instead
+      cut the declared first load from 460 KB gz to 115 KB. Then the A/B said
+      no:
+
+      - First contentful paint, throttled to 1.6 Mbit and 150 ms RTT, three
+        runs each: 3236 ms before, 3300 ms after. No gain; if anything worse.
+        FCP lands after about 37 KB either way, long before the big chunks
+        arrive, so the preloads were never in its way.
+      - The premise was wrong. The title screen renders a live 3D raccoon
+        (`title-raccoon`), so `three`, `idlePose` and `CharacterRig` are not
+        behind the Play button at all — they are needed on the second screen
+        a player sees. Only `FlatGame`, `FlatScreen` and `useInput` are truly
+        deferrable, and that is 56 KB gz of the 460.
+      - The cost was a filename-matching regex in the build config that a
+        rename would silently defeat, plus a 54-byte facade chunk from the
+        second import site.
+
+      So the build is not doing anything wasteful: the first load is big
+      because the title screen shows a rotating raccoon, which is a product
+      decision and a good one. Two honest ways to close the 10 KB gap, and
+      both are the founder's call, so they are in `docs/IDEAS.md`: raise the
+      budget line to 500 KB gz and keep the raccoon, or render the title
+      raccoon as a pre-baked image and save 335 KB. Recommendation: raise the
+      line. Do not "fix" this by deferring code the title screen needs.
+
+- [ ] **`Router.tsx`'s `lazy()` comment is false in production.** "The flat
+      pulls in three.js, so it only loads once a player asks for it" — the
+      modulepreload links mean it loads straight away. Lane B owns that file
+      this prompt; the comment needs correcting to say what actually happens
+      once their work lands.
+
+## 6 Dec 2026 — Lane A: the server, audited and actually exercised
+
+The backend had never been run against in this project. It is in good shape:
+zod on every client message, server-authoritative movement re-stepped through
+the same deterministic function the client predicts with, per-player message
+budgets with strikes, per-action cooldowns, a room cap, crypto room codes, an
+error handler that leaks nothing, and graceful shutdown.
+
+Fixed:
+
+- [x] **The server refused at 1.2m what the client offered at 1.3m.** The
+      interact range check hardcoded 1.2 while `INTERACT.reachMetres` is 1.3,
+      so between the two the client started an action optimistically and the
+      server dropped it in silence. Also a tuning number in system code,
+      which §8 puts in `packages/content`.
+- [x] **`taken` in the room metadata went stale on disconnect and on
+      reconnect** — neither path republished it, so a joiner's picker steered
+      them away from a raccoon nobody was wearing.
+
+Verified by running it, not by reading it (production mode, `ALLOWED_ORIGINS`
+set to one host):
+
+- [x] `POST /rooms`, `GET /rooms/:code` (case-insensitive), 404 for an unknown
+      code, `/health` counting rooms — all correct.
+- [x] **CORS**: the listed origin is echoed; a stranger gets
+      `Access-Control-Allow-Origin: null`, on the Colyseus matchmaker routes
+      too. The claimable `roomate-<anything>.vercel.app` hole the comments
+      describe is genuinely closed — `roomate-evil.vercel.app` is refused.
+- [x] **Websocket upgrade**, which CORS does not cover: allowed origin gets
+      `101 Switching Protocols`, a stranger gets `403`, and a client with no
+      Origin header at all — curl, a native client — gets `403` in
+      production. The ordering this depends on is load-bearing: the upgrade
+      listener is attached before `WebSocketTransport` takes the server, and
+      it must stay that way.
+- [x] **Create rate limit**: exactly 20 per minute per address, the 21st
+      onward `429`.
+
+Open:
+
+- [ ] **The server has no automated tests at all** — 680 lines, zero. The
+      logic worth covering is pure enough to test without a live room:
+      the message budget and its strikes, the action cooldowns, passing the
+      crown, and the interact range and verb check. This is the biggest
+      untested surface in the project.
+- [ ] **`MAX_ROOMS` is checked then acted on**, so two concurrent creates can
+      both pass it. The cap is 250 and the create route is rate limited, so
+      the window is narrow, but it is a real one.
+- [ ] **Flood strikes never decay.** Five over-budget windows ever, however
+      far apart, and the client is shown the door. A long session on a bad
+      train line could reach that honestly.
+- [ ] **Unsettled, flagged rather than claimed:** `POST /rooms` checks for a
+      code collision with `matchMaker.query({ name, code })`, but the comment
+      on `GET /rooms/:code` says that exact query always misses, which is why
+      the lookup scans metadata instead. If that is true of POST too, a
+      collision would never be detected and two hosts could share a code. I
+      could not settle it without standing up a second room on a chosen code,
+      which the create route will not let me do. At 250 rooms in 160,000
+      codes the odds are about one in six hundred per create. Worth ten
+      minutes from whoever picks up the server tests above.
+
+## 6 Dec 2026 — Lane B: queue 3, the shell stops feeling thin
+
+Not committed by me; the lead owns git.
+
+- [x] **First-run coaching in the flat.** `screens/FlatTips.tsx` with its own
+      CSS module. One line at a time: "Drag to walk." beside the stick, and
+      once the player has actually dragged (or pressed a movement key),
+      "Walk up to something and tap." above the action button. Each clears on
+      the deed, not a timer; the layer never takes a touch. A `coached` flag
+      on the profile means it shows once, and Settings has a Controls panel
+      that brings it back. It stands down while the welcome tour is running,
+      so the player is never taught the same thing twice.
+- [x] **The pause flow.** Resume / Settings / How to play / Leave was there;
+      leaving now asks first — "Today stops here" — because the in-flat day
+      does not survive the trip home. Escape closes the sheet and the dialog,
+      verified in the running app.
+- [x] **Destinations has content.** Under the places list, "What is in the
+      flat": four chores and four things that are not work, read off the
+      interaction table, each with what it helps, how long it takes, and a
+      Chore mark. Nothing there can go stale.
+- [x] **Profile.** The personality's own line sits under the name, and the
+      character-test button — a development tool — no longer renders outside
+      a dev build.
+- [x] **Events reads like somebody wrote it.** Each grade band now carries
+      three lines and the recap picks one by day number, so a week no longer
+      repeats "Fine. The flat is still standing" five times.
+- [x] **Friends has three states.** It asks the game server's `/health`:
+      loading with a spinner, the real count of open flats and raccoons, or a
+      friendly failure with Try again. `state/presence.ts`, zod-validated,
+      six-second timeout, aborts on unmount.
+- [x] **Keyboard and focus at 1440x900.** Tabbed 24 stops through twelve
+      routes: focus order is sane, every control takes a visible ring except
+      one (below), and Escape closes the pause sheet, the leave dialog, the
+      shop confirm, About and Reset.
+- [x] **Save robustness.** A week now loses only the days that are broken,
+      not the week (`parseHistory`). New `state/saveFile.test.ts` boots the
+      stores against a fake localStorage holding half-written JSON, a string
+      instead of an object, a hand-edited stat, a file from a later build,
+      and a browser that refuses storage outright. 358 tests green.
+- [ ] **Not mine:** `ui/CoinChip.tsx`'s "Get more coins" button takes keyboard
+      focus with no visible ring (1440x900, Home). Lane C.
+
+Screens: `docs/screens/laneB/flat-tips/` (five sizes, plus after-drag and the
+leave dialog at 390 and 1440), `friends-states/` (loading, failed, ready) and
+`q3-map|friends|profile|settings|events/` at all five sizes. Console clean
+except the expected network error in the deliberate server-down case.
+
+## 6 Dec 2026 — Lane B: queue 4, the first quest can be finished
+
+Not committed by me; the lead owns git.
+
+- [x] **The content decision: the day starts at two in the afternoon.**
+      `CLOCK.startHour` was 9, and at nine the Freeloader is asleep until
+      noon — a sleeping raccoon cannot be greeted, so "Meet the Roommates"
+      could not be finished in a demo sitting. Two is the first hour all
+      three are up, it reads in character (a new raccoon moves in after
+      lunch), and it still leaves ten sim hours before the day turns. The
+      alternative, a morning band for the Freeloader, broke two schedule
+      tests in `packages/sim` and was reverted: the fix belongs in content.
+- [x] **The quest counts two, not three.** The player is one of the flat's
+      three slots, so the target was unreachable by one. `quests.ts` now
+      asks for two and says "Say hello to the other two. Both are home."
+- [x] **Saying hello is reachable.** `INTERACT.greetMetres` 2.0 to 3.0: at
+      two metres the button appeared for about a second as a roommate walked
+      past. At three, both greetings land inside the first five real minutes
+      — measured in the browser at 2.4s and 4.5s from spawn.
+- [x] **A committed end-to-end test for it.** `tests/e2e/opening-quest.spec.ts`,
+      phone project only: seeds a profile, enters the flat, waits for
+      `greet-button`, presses it (a retry loop, because the roommate keeps
+      walking and the button can detach between the wait and the click), and
+      asserts the quest card gains a percentage inside ten seconds with zero
+      page errors. Passed five runs out of five, 3.9-6.3s each.
+- [x] **The three worst frames, fixed.** 1. _Stats on a fresh profile_ — four zeroes, one of them "Snacks
+      stolen", a counter nothing in the game increments. Replaced with
+      "Coins earned", read off the recap history; the explainer no longer
+      promises snack-stealing either, and the screen no longer centres
+      itself, which had left a third of a phone blank above the tiles. 2. _Leaderboard, empty_ — a trophy adrift in a filled panel two thirds
+      of a phone tall, which read as a page that failed to load. Now a
+      compact card with "Play a day" on it. 3. _Shop stock at 360_ — the price and BUY shared a line that is about
+      150px wide, so the button wrapped under the price in some tiles and
+      not others. Below 480px they always stack and the button takes the
+      tile's width; the rows line up and the target got bigger.
+- [x] **The unwinnable achievement is gone.** "Snack thief" could never be
+      earned; "Model roommate" (finish a day graded A or better) and "Home
+      maker" (own five shop things at once) replace it.
+- [x] **The left-handed stick row is back in Settings**, now that Lane C's
+      `HudFlags.tsx` mirrors the thumb corners, and the control copy no
+      longer names a corner, so it reads correctly either way.
+- [ ] **Shop items are a placeholder in the flat.** Buying, owning, using up
+      and the purse are all real and persist; nothing you own changes the
+      simulation. Wiring a consumable to a need needs an intent in
+      `packages/sim` and a hook in `game/localGame.ts`, neither of which is
+      mine. The one real consequence of owning things today is the "Home
+      maker" achievement.
+- [ ] **Not mine:** `ui/CoinChip.tsx`'s "Get more coins" button takes
+      keyboard focus with no visible ring (1440x900, Home). Lane C.
+
+Screens: `docs/screens/laneB/q4-fixes/{leaderboard,shop,stats,profile,settings,map}/`
+at all five sizes. Console clean.
+
+## 6 Dec 2026 — Lane A: the room-creation hole, found by attacking the server
+
+The per-address create limit on `POST /rooms` was the only limit, and
+`POST /rooms` was not the only way to make a house. Full reasoning in
+`docs/DECISIONS.md`; what was done and what is left:
+
+- [x] **Verified the hole.** Eight varied codes sent straight at
+      `/matchmake/joinOrCreate/house` produced eight live houses, with the
+      per-address limit never consulted. The cap is 250 houses, each ticking
+      at 20 Hz, after which real players are told the building is full.
+- [x] **Closed it.** `apps/server/src/rooms/reservations.ts`: the server
+      mints a code in `POST /rooms`, reserves it, and `HouseRoom.onCreate`
+      refuses any code it cannot claim. One code, one house, sixty seconds.
+      Eleven tests, clock injected, no server needed.
+- [x] **Verified it closed, on the running server.** The same eight requests
+      now make nought houses. A host opens exactly one flat; a friend joins
+      it by code; `GET /rooms/:code` still answers with `clients`, `full` and
+      `taken`; the per-address limit still bites on the twenty-first create
+      in a minute.
+- [x] **The client asks for a flat instead of inventing one.**
+      `mintCodeInBrowser` is gone. Opening a flat is `POST /rooms` then
+      `joinById`; joining one is unchanged. A 429 or a 503 now gets its own
+      words rather than a bare connection error.
+- [x] **One house per attempt, in a ref.** A `useMemo` re-runs under
+      StrictMode, so the first version opened two flats per host and left one
+      for the server to dispose. Measured before and after: two POSTs, then
+      one.
+- [x] **Fixed the e2e assertion that measured the wrong thing.** "The guest
+      should see the host move" compared the left edge of a nameplate across
+      a walk — and the plate grows when the raccoon starts walking, which
+      moves its left edge the opposite way. It came out at 27.99px of travel
+      against a 30px threshold while the raccoon had plainly crossed the
+      room. It measures the plate's centre now, which cancels the resize.
+      Probed directly on both builds: the same spawn points, the same walk,
+      49px before the change and 84px after, so the old number was the
+      measurement and not the game.
+- [ ] **A reservation lives in one process only.** Two server processes would
+      mint codes each other would refuse. Moving to more than one process
+      means putting reservations in Colyseus's presence store. Not a problem
+      today — one process, one building — and a trap for whoever scales it.
+- [ ] **429 and 503 deserve their own screen, not the offline one.** The
+      copy is right ("This network has opened a lot of flats. Give it a
+      minute.") but the icon and title come from `ErrorKind`, and that list
+      lives in `apps/client/src/app/App.tsx`, which another lane is editing.
+      One new kind, three files, when the tree is quiet.
+- [ ] **`/matchmake` has no per-address limit of its own, and express cannot
+      give it one.** Creation is bounded now, but a prober can still ask the
+      matchmaker about codes as fast as it likes, which is the enumeration
+      route for a four-letter code space of about 130,000.
+
+      I tried the obvious fix and took it back out rather than ship a limiter
+      that does not limit. `app.use('/matchmake', ...)` with a per-address
+      budget, mounted before every route of ours: 95 probes against the
+      running server, and not one 429 — all 95 came back as Colyseus's own
+      521. The transport registers its own handler on the HTTP server and
+      answers before express ever sees the path, so a middleware there is
+      decoration. Two real options, neither done: wrap
+      `matchMaker.controller`'s invoke path, which is where the request
+      actually lands but which is not handed the address; or put the limit in
+      front of the process, which on Railway means its own edge rules. Worth
+      noting the exposure is already narrowed by the origin check on both the
+      CORS and the websocket-upgrade halves, so this is a prober with a real
+      browser page, not curl.
+
+- [x] **Raised the multiplayer e2e's own timeout from five minutes to ten.**
+      It could not finish here: measured twice on this build and twice on the
+      one before it, the walk to the kitchen was still going at the
+      five-minute mark, two thirds of the way through the spec. There is no
+      GPU in this container and two WebGL contexts share a software
+      rasteriser. A test that cannot finish in the only environment we have
+      is not a gate, so the cap is ten minutes with the measurement written
+      next to it.
+
+## 6 Dec 2026 — Lane A: the clock is fine, and the record needed correcting
+
+Lane C measured 90 real seconds advancing the flat's clock by 2 sim minutes
+instead of 60, and concluded the sim steps per frame, so a ROOMATE day would
+be as long as the player's phone made it. The measurement was real. The
+conclusion was not, and the obvious fix would have broken something.
+
+- [x] **Read the loop rather than the symptom.** `localGame.ts:403` already
+      steps the sim with real elapsed time: `Math.min((nowMs - lastFrameMs) /
+1000, MAX_STEP_SECONDS)`, with the cap at `1/10` on line 94. The sim is
+      frame-rate independent at every rate above 10 fps — correct at 60,
+      correct at 30, which is our own floor. It runs slow only below 10 fps,
+      where a frame can contribute at most 0.1s of sim time. This container
+      renders the flat at a fraction of a frame per second under SwiftShader
+      with a second browser alongside, which is the whole of the 90-to-2.
+      A day is 36 real minutes on any phone that meets our frame-rate floor.
+- [x] **Told both lanes before the clamp was removed.** It is the only thing
+      stopping a tab that has been hidden for ten minutes from handing the
+      sim a 600-second step and fast-forwarding the day in one frame.
+- [ ] **One constant is doing two jobs.** `MAX_STEP_SECONDS` protects against
+      the tab-return jump _and_ sets the frame rate below which the clock
+      slows, and the second is an accident of the first. The clean split is a
+      generous per-frame clamp plus resetting `lastFrameMs` on
+      `visibilitychange`. Lane B has it, to do only if it is cheap.
+- [ ] **Nothing tests frame-rate independence.** Two cadences, same
+      wall-clock span, same hour. Lane B is writing it; it is the guard that
+      would have made this a five-minute question.
+
+**The lesson, written down because it will happen again:** a number measured
+in this container tells you about this container first. There is no GPU here.
+Any claim of the form "the game does X on a phone" that comes from a timing
+measurement taken here needs the mechanism read before it is believed.
+
+- [ ] **A host who retries after a drop abandons their flat.** Not new, and
+      not from the code-minting change — the old browser-minted path did the
+      same — but worth writing down now that the mechanism is clear.
+      `rememberRoomInUrl` writes the code with `history.replaceState`, which
+      changes the address bar and nothing in React, so the provider's `code`
+      prop stays null for the host. A retry increments `attempt`, the host
+      asks for a _new_ house, and the friend is left alone in the old one.
+      The fix is to hold the house across attempts and only ask for another
+      when rejoining the old one comes back not-found — small, but it is
+      recovery logic on the multiplayer path and the drop-then-retry case
+      cannot be exercised honestly in this container. Not shipped untested.
+- [ ] **Check the installed orientation on real devices.** The manifest no
+      longer locks portrait (see `docs/DECISIONS.md`), because locking it
+      also locked tablets out of the landscape layouts section 3 requires.
+      Install it on a phone and on a tablet and look: the tablet must reach
+      the landscape layout, and the phone in landscape must not be a mess.
+      If the phone is a mess, the answer is a landscape phone layout, not
+      the lock back on. Cannot be checked from this container at all.
+
+## 6 Dec 2026 — Lane B: queue 5, the economy lands and the day is measured
+
+Not committed by me; the lead owns git. `packages/sim/src` and
+`game/localGame.ts` were lent to me for this round and are handed back.
+
+- [x] **Owning something means something.** Three consumables now change the
+      simulation: noodles (+34 hunger, -2 sanity), coffee (+26 energy, +4
+      sanity), biscuit tin (+16 hunger, +9 sanity). Numbers in
+      `packages/content` (`SHOP_ITEMS[].use`), rule in
+      `packages/sim/src/items/useItem.ts`, 11 tests including the last one,
+      a full need, a keepsake and an item the shop has never heard of.
+- [x] **They are used in the flat, where a need exists.** A "In your
+      pockets" block in the pause sheet (`screens/parts/Pockets.tsx`): one
+      row per thing, what it fills, one button. Using one closes the sheet,
+      the raccoon says a line, the bar moves and a confirm sound plays.
+      The shell Inventory no longer has a Use button that only deleted the
+      item; it says what each thing fills and where it is used.
+- [x] **The seam held.** New intent `GameApi.useItem(itemId, held)`; the
+      flat answers through the store (`GameState.itemUse`), not a return
+      value, so a server implementation needs no new shape. `FlatGame` now
+      provides the running game to the screen's own overlays through
+      `game/GameApiContext.tsx` rather than drilling it.
+- [x] **The clock: the clamp was doing two jobs.** The loop always used real
+      elapsed time, so the day was never frame-count driven — but the
+      stall guard was 0.1 s, which also capped the clock below 10 fps. Now
+      `CLOCK.maxFrameSeconds` (0.25 s) guards stalls only and the loop
+      resets its stopwatch on `visibilitychange`. Measured here at ~8 fps:
+      before 92.5 real s = 46 sim minutes (75% of correct), after 92.2 real
+      s = 61 sim minutes (99.3%). Guard:
+      `packages/sim/src/clock/stepper.test.ts` — 60 fps and 30 fps over the
+      same wall clock must land on the same hour.
+- [x] **A second committed e2e: `tests/e2e/day-recap.spec.ts`.** The recap
+      screen (grade, receipts folded away then itemised with a time and a
+      signed amount, a way on) and where a finished day goes afterwards
+      (Events log, the Stats week, the season table stops being empty). It
+      does not sit through a 36-minute day and says so in its header; the
+      day's length is covered by the stepper test.
+- [x] **The placeholder sweep, all 13 reachable routes.** Findings and fixes
+      in the report. Fixed here: the brand spelling (nine player-facing
+      strings said "roommate" against the 5 Dec decision), the Friends
+      invite button that only toasted "Invites open when the flat does",
+      the Inventory empty line promising stolen snacks, and the Inventory
+      Use button.
+- [x] **Decisions written down.** Three dated entries in `docs/DECISIONS.md`:
+      the 14:00 start (with what was tried first and the consequence that
+      nobody sees the flat in morning light), greet reach and the quest
+      target; the item-use design; the clock clamp.
+- [ ] **Keepsakes in the room: scoped, not built.** What is needed is in
+      `docs/IDEAS.md` and in my report. It needs one thing from `scene/`
+      that I cannot write: a prop that can be placed from data at runtime.
+- [ ] **Not mine:** `ui/CoinChip.tsx` — the "Get more coins" button has no
+      visible focus ring, and its label promises coins the shop cannot
+      give; it goes to the shop, which spends them. Lane C.
+
+## Lane C, fourth pass
+
+- [x] **Rule one: the flat beside the founder's references.** Five captures in
+      `docs/screens/laneC/rule-one/`, each composited next to the reference it
+      is meant to match (`vs-ref03/04/05-*.png`), with two lines per image in
+      `NOTES.md` on what is being matched. The world palette in
+      `packages/content/src/palette.ts` was re-measured against reference 04
+      rather than eyeballed: floor saturation on screen 45% -> 22% against the
+      reference's 15%, the upper wall 23% -> 14% against 9-13%, the wainscot
+      31% -> 22% against 22%.
+- [x] **`anchorFit.ts` moved out of `hud/`** to `apps/client/src/overlay/`, a
+      home neither the scene nor the interface owns, so `TagProjector` can
+      clamp a label in the same frame it projects it.
+- [x] **Room tone, four beds and a reverb send.** `audio/roomTone.ts` (pure
+      weights, five tests), `audio/reverb.ts` (a generated impulse on a send
+      off the master bus), `audio/RoomTone.tsx`, four generated 8 s seamless
+      loops at 40 KB each, and `setSoundGain` / `loopSound` on the bus.
+      Measured in the browser: silent at rest, blended at every doorway, the
+      bathroom send full inside and nothing through its walls, mute exactly 0.
+- [x] **The hour turning, filmed.** `docs/screens/laneC/hour-turn/*-strip.png`,
+      eight frames at 390x844 and 1180x820, driven through the game store from
+      the gallery. The first film exposed a blank frame where the new icon
+      faded in from nothing; `hourRoll` now starts at 30% opacity, so the pill
+      is never empty.
+- [ ] **Not mine: one line in `apps/client/src/net/NetGame.tsx`.** The room
+      tone needs mounting beside the footsteps at line 114:
+      `import { RoomTone } from '../audio/RoomTone.tsx';` and
+      `<RoomTone motion={motion} />`. Until it lands, the flat is still silent
+      between rooms.
+- [ ] **Not mine, from the reference audit (all `scene/`):** the sky band
+      above the walls, the thick white cap rail, prop density, the stipple
+      dither on the rug and leaves, the blank window and television, and the
+      Boss's missing second gold chain. The full list is in the report.
+
+## Lane C, fifth pass (6 Dec)
+
+- [x] **Walked every route change and every sheet, and filmed them.** Eight-
+      frame strips in `docs/screens/laneC/q5-transitions/`. What already
+      moves: boot into the title (a real crossing), the flat into the pause
+      sheet (scrim fade and a rise), the pause sheet into Settings (the
+      incoming screen slides in even from a heavy route). What popped: the
+      title into the flat.
+- [x] **The arrival curtain.** `hud/Curtain.tsx`. Entering the flat used to
+      paint the whole HUD on an empty dark page while three.js built the
+      apartment, then cut the room in at once. The HUD now brings a curtain,
+      armed only when the interface arrives before the canvas, lifted a beat
+      after the canvas appears, and gone within 2.6 s whatever happens.
+- [x] **The needs bars warn before the game charges.** Thresholds come from
+      `NEEDS.complainBelow` (25) and `NEEDS.criticalBelow` (10), not from the
+      component. Colour, a warning mark and a slow breath, so high contrast,
+      colour blindness and reduced motion each leave two signals; a screen
+      reader hears "Hunger, low". One soft sound per crossing, a fifth lower
+      at the critical edge, never repeating. Photographed at 360 wide plain,
+      in high contrast and with reduced motion: `docs/screens/laneC/q5-needs/`.
+- [x] **The coin chip stops lying.** The plus is now the shop's mark and the
+      label is "Open the shop". Reasoning and the alternative in
+      `docs/DECISIONS.md`.
+- [x] **The day's ending sounds like the day.** `audio/dayGrade.ts` and two
+      generated sounds. Three tests, seen failing on purpose.
+- [ ] **Not mine: one line in `screens/parts/DayRecap.tsx`.** Line 90 plays
+      `feedback('goal')` on arrival whatever the grade. Replace with
+      `playDayGrade(summary.grade)` from `../../audio/dayGrade.ts`. Left for
+      Lane B because they are live in that file this round.
+- [ ] **Not mine: the title screen's raccoon.** `screens/RaccoonPreview.tsx`
+      shows a blank dark rectangle for a beat and then the raccoon appears.
+      It wants the same treatment as the flat: hold the frame, fade the
+      raccoon up when it is there, and show a loading state if it is slow.
+- [ ] **Not mine: the recap's first beat.** The screen arrives with its
+      header and both buttons but an empty body for about 220 ms before the
+      first band lands. Either hold the buttons back to the last stage or
+      give the body a reserved height.
+
+## 6 Dec 2026 — Lane A: the re-audit's findings, and what the night measured
+
+Branch `claude/great-fermi-wobbgh`. Nothing on `main`. A fresh reviewer that
+had seen none of the work read the diff, the screenshots and `CLAUDE.md`; it
+had no finding against the room-code reservation itself and eleven against
+the work around it. These are mine; the rest went to the lanes that own them.
+
+- [x] **The flat had no footsteps and no room tone.** `Footsteps` was mounted
+      only inside `NetGame`, the multiplayer harness — the same mistake
+      `AdaptiveQuality` had — so the screen the founder tests had silent
+      floors and no change in the air between rooms. The flat keeps a motion
+      ref beside its camera focus now and both read from it.
+- [x] **A full building told the player their connection was broken.** The
+      cap's throw from `onCreate` left `POST /rooms` as a 500, which the
+      client renders as "check your connection" with a Retry that cannot
+      work. The route answers 503 itself; the room keeps its check for the
+      two-at-once race. Verified with the cap patched to two.
+- [x] **The primary world tag was landing on The Boss's face.** The nearest
+      object already has the floor ring and the gold button. The layer draws
+      what else is in reach.
+- [x] **The pip `scale(0.82)` had never applied**, because the projector
+      writes `style.transform` on the same element every frame. Opacity
+      instead — 0.82 of a 44px target is 36px, under §6's floor.
+- [x] **The projector's clearances were tuned for 120px labels** and lifted
+      pips 68px off their objects. 50 x 46 now, in `WORLD_TAGS` with
+      `maxPips` and the emote height, per §8.
+- [x] **A host who pressed Retry abandoned their flat.** Now rejoins by code.
+- [x] **Three comments described code that no longer exists**, including one
+      explaining the room lookup by a fact this branch deleted.
+- [x] **`writeAllowed`'s comment overclaimed.** An Origin check stops a
+      hostile _page_, not a script. Said so.
+- [x] **The server's words no longer reach a player's screen** from
+      `room.onError`.
+- [x] **Every picture in the flat was the same picture.** Four canvases,
+      chosen from the object's id.
+- [x] **The reservation test's code generator repeated after 19 calls.** Base
+      nineteen now, with a test that 400 are distinct.
+- [x] **Two e2e specs had been failing on a test id deleted two redesigns
+      ago** (`build-preview`). Found by running the suite, not by reading.
+
+Measured and worth not re-deriving:
+
+- [x] **First load is 3.6 MB**, against §9's 8 MB ceiling: 1.86 MB JavaScript,
+      1.0 MB of raccoon GLBs, 337 KB fonts, 272 KB audio, 179 KB PNG. The
+      three-way split is three.js (201 KB gzipped), React (65 KB) and the
+      net layer (62 KB).
+- [x] **The living room carries thirty objects, not six.** A review counted
+      six from the screenshots and called the room half-furnished; the other
+      twenty-four are outside the camera. The fix for that reading is the
+      camera, not more props. Written up in `docs/IDEAS.md`.
+- [x] **Tonight's first full phone sweep was run against a static build**
+      somebody had left serving on the port, so eleven of its failures were
+      the harness: the dev-only query routes do not exist in a build. Re-run
+      against a real dev server.
+
+Open, and for the founder rather than for me:
+
+- [ ] **The sky band above the walls.** References 03 to 06 show an enclosed
+      room or neutral dark beyond the cut walls; none shows sky. The backdrop
+      and its city are a dated 5 Dec decision. On a phone the band owns the
+      top fifth of the picture.
+- [ ] **The cap rail height.** 1.6 m on a 2.6 m wall is 62%;
+      `docs/VISUAL_TARGET.md` sources that from reference 04 and a second
+      reading of the same image puts it at 45 to 55%. I could not reproduce
+      either number — every column I sampled runs through a plant or a chair
+      — so I am not moving a documented spec figure on someone else's reading.
+- [ ] **The camera pitch.** About 45 to 50 degrees, which matches references
+      03 and 05 and is steeper than 04, the stated main target. One number in
+      `packages/content`.
+- [ ] **The Boss wears one gold chain; `boss.png` has two.** Regenerating the
+      mesh spends Meshy credits, which §2 says to stop for.
+
+## Lane C, sixth pass (6 Dec)
+
+- [x] **The in-flat tab bar is no longer cut off.** `bottom: 0` became
+      `calc(var(--safe-bottom) + var(--s-3))`. Measured at 1180x820 and
+      1440x900: 0px below the bar before, 12px after. The bar stays where it
+      is and why is in `docs/DECISIONS.md`.
+- [x] **The joystick is not clipped — the reviewer's finding was wrong, and
+      the real one is worse.** Measured at all five sizes: the 142px pad sits
+      16px from the left and 16px from the bottom at every one, inside its
+      safe insets. What makes it read as a smudge is contrast: the pad is
+      `--c-panel` at 34% over a 14% ink border, which over the pale floor is
+      almost nothing. `input/Joystick.tsx` is not mine; the numbers and the
+      suggestion are in the report.
+- [x] **The wheel's centre says "actions", and there is one gold.**
+      `Sparkles` instead of `House`, and a new additive `centreTone="night"`
+      on `RadialMenu`. Default unchanged for every other caller.
+- [x] **The arrows stopped reading the DOM.** New
+      `overlay/placements.ts`, five tests, one seen failing on purpose.
+      Measured in the flat: 58 `plate-` `document.querySelector` calls over
+      29 frames before, 0 after.
+- [x] **The curtain filmed at 360x780, 1180x820 and 1440x900.**
+      `docs/screens/laneC/q6-curtain/`. The 360 strip caught a real bug: the
+      pause button is a sibling of the HUD at `z-index: 3` and the HUD is a
+      layer at 2, so one button floated on the dark while everything else
+      was covered. The curtain is now drawn in a portal on the body.
+- [x] **Game-feel numbers out of components.** `OFFSCREEN_MARKS` in
+      `packages/content/src/worldTags.ts` and a new
+      `packages/content/src/performance.ts` for `RENDER_QUALITY` (the
+      ladder, the pinned ratios, the two frame-rate edges, the sample and
+      the hold).
+- [ ] **Not mine: three lines in `game/`, to make the arrows live again.**
+      `anchors.ts`: `eachAnchor` passes the id —
+      `export function eachAnchor(visit: (anchor: Anchor, id: string) => void): void`
+      with `for (const [id, anchor] of anchors) visit(anchor, id);`.
+      `TagProjector.tsx`: import `beginPlacementFrame` and `publishPlacement`
+      from `../overlay/placements.ts`, call `beginPlacementFrame()` at the
+      top of the frame, `publishPlacement(id, 0, 0, true)` on the `behind`
+      path, and `publishPlacement(id, left, top, false)` beside the
+      transform. Until it lands the arrows do not draw; the reader side is
+      proved by publishing from the page, in the report.
+- [ ] **Not mine: `input/Joystick.tsx` contrast.** See above.
+
+### The four-raccoon test, measured properly
+
+`tests/e2e/resilience.spec.ts` "four raccoons fit, the fifth is turned away
+kindly" fails, and I got part of the way to why. Written down because the
+next person should start from the measurements, not from the symptom.
+
+- [x] **Half of it was the seat reservation.** The server log carried
+      `ServerError 524: seat reservation expired` twice per run. Colyseus
+      holds a reserved seat for 15 seconds between the matchmaker handing it
+      out and the websocket arriving to claim it, and two of the four pages
+      took longer than that to get there. `HouseRoom.seatReservationTimeout`
+      is 30 now, with the cost written beside it, and the error is gone from
+      the log.
+- [x] **One client is one player.** Checked on both a `vite dev` client and
+      a production build served by `vite preview`, against a freshly started
+      server: one page joining adds exactly one room and one player, and the
+      roster reads "1 in the flat". So there is no phantom seat and the
+      StrictMode double-mount is not leaving a ghost behind — which was my
+      first theory and was wrong.
+- [ ] **The rest is not explained.** With four pages, `/health` reaches one
+      room with four players, then drops to three, then a second room
+      appears. The fourth page logs a 521 from the matchmaker and its roster
+      never fills. I could not get a clean four-client measurement in this
+      container: each page holds a software-rendered WebGL context on a
+      machine with no GPU, runs interfere with each other, and rooms from a
+      previous run were still standing in two of my attempts, which
+      confounded the numbers I first believed. What is needed is one run on
+      a machine with a GPU, or four real devices. Until then this is a known
+      failing test with a measured first half, not a mystery and not a pass.
+- [x] **Rooms are not outliving their players.** I thought they were:
+      `/health` kept reporting rooms and players after every browser context
+      had closed, and I wrote that down as a cap-filling leak. It is
+      `allowReconnection(client, 60)` in `onLeave` — a player who drops keeps
+      their seat for a minute so a tunnel or a lift does not cost them the
+      flat, which is the behaviour we want. Checked again four minutes after
+      the last context closed: zero rooms, zero players. The grace window is
+      also why two of my four-client measurements were confounded, so it is
+      worth knowing before measuring anything about occupancy: wait a minute
+      first.
+
+- [x] **The CI end-to-end job is verified, not just written.** The config's
+      `webServer` ran `pnpm --filter @roomate/client dev`, which Vite refuses
+      when another dev server for the same project is already up — so the job
+      I had just added to CI could not be run locally at all, and the first
+      attempt died before the first test. It passes `--bypass-lock` now,
+      which changes nothing on a runner and makes the config work on a
+      machine somebody is working on. The exact CI command,
+      `playwright test hud-layout opening-quest --project=phone`, now passes
+      five tests in 22.6 seconds with Playwright starting its own server.
+- [x] **The `THREE.Clock is deprecated` warning is not ours.**
+      `@react-three/fiber` 9.8.2 constructs it against three 0.187. It is in
+      every dev console and in the e2e logs; §9's "zero warnings you caused"
+      is satisfied, and chasing it means moving r3f or three, neither of
+      which is a dated-decision-free change. Written down so nobody hunts it
+      again.
+
+## 2026-12-06 — Lane B, queue 6: three truth passes
+
+- [x] **Every player-facing string in my lane goes through `t()`.** The
+      sweep covered `screens/`, `screens/parts/` and `game/`: attributes a
+      screen reader or a tooltip reads, sentences typed into JSX, toast and
+      error lines. Measured with the four scans the new test runs, the
+      count in those folders is **0** in every category.
+      `screens/copyCoverage.test.ts` is that scan, so a new screen is
+      covered the day it is written. Outside my lane the same scan still
+      finds **21** player-facing strings — 15 attributes and 6 sentences in
+      `ui/`, `hud/` and `net/` — handed to the lead.
+- [x] **The holes a translator could not have filled.** A sentence built
+      from fragments ("Day " + n), a ratio typed as `3 of 4`, percentages
+      made with `${value}%`, lists joined with `', '`, and a hardcoded
+      `'en'` inside `money.ts`. `packages/content/src/numbers.ts` now owns
+      one `DISPLAY_LOCALE` with `formatNumber`, `formatPercent` and
+      `formatList`, and `t()` takes variables.
+- [x] **Accessibility settings measured, not read.** Text size, high
+      contrast and reduced motion were each photographed off and on at 390
+      on the flat, the home screen and the recap. All three move real
+      pixels, including inside the HUD and the sheets: at "larger" the
+      clock pill goes 14px to 17.5px and the body 15px to 18.75px, so text
+      size reaches the HUD and not only the menus; reduced motion stops the
+      recap staging, the raccoon reveal and the toast slide. None of the
+      three is lying. Shots in `docs/screens/laneB/q6-a11y/`.
+- [ ] **High contrast is true but thin.** It does change the palette —
+      measured at 390, the dimmest text on Home goes from 4.9:1 to 5.2:1
+      and the clock pill from 12.9:1 to 13.8:1 — but a setting with that
+      name should do more than a third of a step at the one place it
+      matters. The tokens are in `styles/`, so this one is the lead's: the
+      honest fix is a contrast palette that takes the weakest text past
+      7:1.
+- [x] **Keyboard pass over all thirteen routes at 1440x900.** Every route
+      is reachable by Tab in reading order with a visible ring. Findings
+      handed to the lead, since they live in `ui/`: the `CoinChip` has no
+      focus ring and no label, and `usePresence`/`useDismissable` set
+      `mounted` in an effect, so a dialog's focus effect runs while
+      `panel.current` is still null and the Settings About, Settings Reset
+      and pause Sheet never take focus.
+- [x] **Four silent save failures now speak.** Refused storage, an
+      unreadable profile, an unreadable week and a quota-full write each
+      produced nothing on screen; the game played on and the player's week
+      quietly went. `state/saveHealth.ts` collects them and
+      `screens/parts/SaveNotice.tsx` tells each one once, in a friendly
+      line, with the game still playable. Six tests in
+      `state/saveFile.test.ts`; shots in
+      `docs/screens/laneB/q6-failures/save-notice/`.
+- [x] **Lane C's three hand-offs.** The recap plays `playDayGrade(grade)`
+      instead of one cheer for every grade; the recap footer is held until
+      the last band; the title raccoon fades up instead of popping.
+- [x] **The recap footer bug the hold introduced, and found in the
+      screenshots.** `.foot { opacity: 0 }` is written below `.visible` in
+      the module, so the footer never became opaque at all — both buttons
+      stayed invisible for the whole recap while still being tappable and
+      still being Tab stops. It is `.foot.visible` now, with
+      `visibility: hidden` and `pointer-events: none` while it waits, and
+      `tests/e2e/day-recap.spec.ts` asserts the computed opacity so the
+      same mistake fails the suite.
+- [ ] **The fourth raccoon cannot get in against a dev server.** Measured,
+      not guessed: one page makes **two** `POST /matchmake/joinById`
+      reservations, because React's development double-mount runs
+      `NetProvider`'s connect effect twice. Three players plus the fourth
+      player's own pair needs five of four seats, so the matchmaker answers
+      521 and the test reads "3 in the flat". Production does not
+      double-invoke effects, so this is not a player-facing bug today — but
+      the Retry button rebuilds the connection the same way, so a retry
+      into a flat of three can be refused as full. The fix is in
+      `net/NetProvider.tsx`, which is not my lane: handed to the lead.
+
+## Lane C, seventh pass (6 Dec) — the founder's morning pack
+
+- [x] **Three decisions, as pictures.** `docs/screens/founder/decide-1-the-sky-band.png`,
+      `decide-2-the-cap-rail.png`, `decide-3-the-camera.png`. Each is the
+      game beside the references at one scale, with the question written on
+      it in the founder's words.
+- [x] **The rail is not measurable from the references, and the picture says
+      so.** I tried: classifying wall colour down ten columns of reference 05
+      never once gave a clean floor-to-ceiling stack — every column is broken
+      by the bench, the door frame or the turn of the corridor — and
+      reference 04 shows no ceiling at all, so there is no wall height to
+      measure a rail against. Our own number is exact and comes from the room
+      rather than from a pixel: 1.60 m of a 2.60 m wall, 62 per cent, with a
+      5 cm cap.
+- [x] **Two frames at a shallower camera, and nothing left changed.**
+      `pitchPortrait` 36 to 26 and `pitchLandscape` 27 to 19, rendered, then
+      restored. `packages/content/src/palette.ts` has the same sha256 before
+      and after: `ed38044f…74ea7f71`.
+- [x] **One contact sheet per size**, nineteen screens on each, at all five
+      sizes in section 3. Ninety-five captures, zero console errors at every
+      size. The raw frames were deleted after the sheets were built: they
+      were 22 MB and the sheets are the thing anyone reads.
+- [x] **`docs/screens/founder/README.md`**: the three questions in plain
+      words, then what is finished, what is a placeholder, and the eight
+      things that have never been seen on real hardware.
+- [x] **Corrected one of my own numbers before the founder saw it.** Queue
+      four's report said the sky band takes the top fifth of a phone frame.
+      Counted in pixels of what a player actually sees, it is about a
+      twentieth on a phone and a seventh on a laptop. The pack carries the
+      measured figure.
+- [ ] **Not a task, a standing warning.** Nothing in this product has been
+      run on a phone, a tablet or a Mac. The frame-rate promise in section 3
+      is still a promise, not a measurement.
+
+## Lane B, reviewer sweep (6 Dec) — seven findings, outside `ui/` and `screens/`
+
+- [x] **The dead colour scheme is gone, not adopted.** `HUD_METERS[].tone`
+      declared jade/gold/violet, nothing read it, and the bars on screen are
+      coral/gold/blue. Making it the source would have meant editing
+      `ui/NeedBar.tsx`, which is another lane's; and the bar keying its fill
+      off the meter's own name is the better design anyway. The field and the
+      type are deleted, with a note in `packages/content/src/needs.ts` saying
+      where a meter's colour does live.
+- [x] **The warning colour is now a colour you can see.** Measured in the
+      browser, not guessed: Hunger went `#f5b427` to `#f0a92b`, 6.4 units of
+      CIELAB — gold to gold. `--c-accent` is `#f2821a`, 28 from gold, 34 from
+      the coral a Health bar rests at, 39 from the coral-fill it goes
+      critical at, 5.28:1 on a night card. Its only consumer in the whole
+      client is the need bar's low state, so nothing else moved.
+      `docs/screens/laneB/q7-needbar/need-bar-three-states.png` is all three
+      tones in all three states, rendered from the real component.
+- [x] **Tuning numbers moved out of components.** `HUD_CURTAIN` in the new
+      `packages/content/src/hud.ts`, `NEED_ALERT.criticalRate` in `needs.ts`,
+      `MEET_QUEST_ID` in `quests.ts` beside the quest it names, and
+      `FLAT_3B.sleeps` for the roommate panel's capacity, with a test tying
+      it to the spawn points.
+- [x] **The dead item API is gone.** `effects.owned`, `effects.wasLast`,
+      `effects.needDeltas` and `spend()` had no production reader, and
+      `usableItems` had no caller at all; the tests that only covered them
+      went with them. The spend itself stays where it is for now — moving it
+      into the sim is an inventory-ownership change, not a cleanup.
+- [x] **All four pictures are hung.** No id in the flat hashed to the striped
+      canvas. `picture-hall-2` does, on the clear stretch of the hall's west
+      wall, and nothing already hanging moved. `registry.test.ts` now fails
+      if a canvas is painted by nothing.
+- [x] **The copy scan covers the rest of the client.** `ROOTS` adds `hud/`,
+      `net/`, `overlay/` and `perf/` and reads `.ts` as well as `.tsx`.
+      Fixed what it found and what it nearly found: `DebugOverlay` uses
+      `formatNumber`, `QuestCard` and `ProgressRing` and `EventSheet` use
+      `formatPercent`, and `hud.roommates.title`, `hud.clock.day`,
+      `hud.coins.balance`, `hud.event.chance` and `hud.action.progress` are
+      copy ids now. The coin figure is a `role="img"` named from the same
+      number the eye reads, so the label and the count-up cannot disagree.
+- [x] **The frozen arrow.** `OffscreenMarkers` skipped the element on a null
+      placement, so `--mark` stayed at 1 and the arrow hung mid-screen
+      pointing at where a roommate used to be. It is set to 0 now.
+      `clearAnchor` also clears the placement, and `placements.ts` no longer
+      claims a staleness guarantee it does not give.
+- [ ] **For the lead.** Three things I could not do from this lane: the
+      `--c-accent` token wants renaming to `--c-warn` (one line in
+      `ui/NeedBar.module.css`); `ui/PlayerListPanel.tsx` types
+      `Roomates (n/capacity)` and `ui/NeedBar.tsx` carries a raw `#49b6f0`;
+      and `BootScreen.tsx` and `EventsScreen.tsx` still stick a `%` onto a
+      number, which is why the copy scan's percent rule was not widened to
+      catch `}%` in JSX text.
+
+## 2026-12-06 — Queue 8, Lane C: the shell uses the room it has
+
+CLAUDE.md §3 asks for side panels and a wider frame on iPad and desktop. Eight
+screens were a phone-width column centred in the window with the tab bar
+stretched underneath. Three changes, phone untouched.
+
+- [x] **A reading column that grows.** `--shell-max-room: 1240px` and
+      `--shell-rail-w: 216px` in `styles/tokens.css`; `Screen`'s existing
+      `wide` prop, which nothing used, now means "this screen is a grid or
+      two columns, give it the room" and is set on Shop, Stats, Events,
+      Settings, Profile and on Inventory when it holds anything. The cap is
+      deliberately NOT global: a 1240px band with one empty state in the
+      middle of it reads worse than the 920px one, which is what the first
+      pass looked like, so single columns of prose keep `--shell-max-wide`.
+- [x] **Two columns past 1000px.** New `split` prop on `Screen`, a grid of
+      two with the panels sitting at the top of their column. On Friends,
+      and on Leaderboard once a season exists. The leaderboard's day list
+      goes back to one column inside its half-width panel.
+- [x] **A side rail instead of the bottom bar.** New `nav` slot on `Screen`,
+      separate from `footer`, which Home, Friends, Stats, Shop, Leaderboard,
+      Inventory, Events and Map pass their `TabBar` through. Past 1000px the
+      screen becomes a grid with the rail down the left and the header
+      beside it; below that nothing changes. `TabBar` grew a `layout` prop
+      (`auto` | `bar`); the flat HUD and the kit gallery pin theirs to `bar`.
+      Same destinations, same order, same icons, same testids.
+- [x] **One breakpoint scheme.** `ROOM_QUERY` (1000px) lives beside
+      `WIDE_QUERY` in `ui/useMediaQuery.ts` and is the only new breakpoint.
+      `hud/FlatTabs.tsx` had its own hardcoded copy of the same width; it
+      imports the shared one now.
+- [x] **Proof.** `pnpm typecheck`, `pnpm lint`, `pnpm test` (420) green, the
+      e2e suite green, console clean at all five sizes. Before shots in
+      `docs/screens/laneC/queue8/before/`, after shots in
+      `docs/screens/shell/`, and the list screens with data in them in
+      `docs/screens/laneC/queue8/`. Phone 390x844 and 360x780 differ from
+      the baseline only in the spinning dashed empty-state ring and the
+      Friends presence panel, which differ run to run with no code change —
+      measured, same bounding boxes both ways.
+- [ ] **Left alone, on purpose.** Stats, Events, Shop and Inventory already
+      two-column their own content, so they were widened rather than split.
+      Settings and Profile read better as the two columns they already are
+      and keep their back-arrow navigation rather than gaining a rail with
+      nothing lit in it — worth a founder's eye, because the frame shifts
+      216px when you walk from Home into Settings. Map is not in the eight
+      and keeps the 920px cap, so it sits narrower than Shop beside the same
+      rail.
+- [ ] **Not fixed.** The vertical emptiness on Stats, Leaderboard and
+      Inventory at desktop is content, not layout: at day zero there is
+      nothing to put there. A first-run panel on those three would close it.

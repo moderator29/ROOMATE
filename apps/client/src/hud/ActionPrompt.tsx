@@ -13,26 +13,64 @@
  * plenty to offer. The reach test already returns all of them; the sheet
  * was throwing the rest away.
  *
+ * A roommate in reach gets his own button above it, in jade: saying hello is
+ * the opening quest and a person should never be buried under the kettle's
+ * verb sheet. It is a button and not a proximity test on purpose — the quest
+ * asks the player to say hello, so the player says it.
+ *
  * While a timed action runs, the button becomes a progress ring with a
  * cancel.
  */
 
 import { Fragment, useState } from 'react';
-import { Hand, X } from 'lucide-react';
-import { VERB_LABEL, objectLabel, type InteractionVerb } from '@roomate/content';
+import { Hand, UserRound, X } from 'lucide-react';
+import { VERB_LABEL, getCharacter, objectLabel, type InteractionVerb, t } from '@roomate/content';
 import { Sheet, tap } from '../ui/index.ts';
 import { cx } from '../ui/cx.ts';
 import { ProgressRing } from './ProgressRing.tsx';
 import { useGameStore } from '../game/store.ts';
+import type { CharacterId } from '@roomate/content';
 import type { GameApi } from '../game/types.ts';
 import styles from './hud.module.css';
+import own from './greetPrompt.module.css';
 
 export interface ActionPromptProps {
   readonly game: GameApi;
 }
 
+/**
+ * The jade-iconed pill that offers a roommate.
+ *
+ * Its own function so the component above reads as one decision per line.
+ * The label is split for the eye — the verb large, the name under it — and
+ * joined again for a screen reader, which would otherwise announce two
+ * fragments with nothing between them.
+ */
+function greetButton(id: CharacterId, game: GameApi): React.JSX.Element {
+  const { name } = getCharacter(id);
+  return (
+    <button
+      type="button"
+      className={cx(styles.actionButton, own.greet)}
+      data-testid="greet-button"
+      aria-label={`Say hello to ${name}`}
+      onClick={() => {
+        tap();
+        game.greet(id);
+      }}
+    >
+      <UserRound size={20} aria-hidden />
+      <span aria-hidden>
+        Say Hello
+        <span className={own.who}>{name}</span>
+      </span>
+    </button>
+  );
+}
+
 export function ActionPrompt({ game }: ActionPromptProps): React.JSX.Element | null {
   const nearby = useGameStore((s) => s.nearby);
+  const greetable = useGameStore((s) => s.greetable);
   const action = useGameStore((s) => s.action);
   const [sheetOpen, setSheetOpen] = useState(false);
 
@@ -48,7 +86,7 @@ export function ActionPrompt({ game }: ActionPromptProps): React.JSX.Element | n
             tap();
             game.cancelAction();
           }}
-          aria-label="Stop"
+          aria-label={t('hud.action.stop')}
           data-testid="action-cancel"
         >
           <X size={20} aria-hidden />
@@ -57,10 +95,13 @@ export function ActionPrompt({ game }: ActionPromptProps): React.JSX.Element | n
     );
   }
 
+  const stranger = greetable[0];
+  const hello = stranger === undefined ? null : greetButton(stranger, game);
+
   const target = nearby[0];
-  if (!target) return null;
+  if (!target) return hello;
   const first = target.interactions[0];
-  if (!first) return null;
+  if (!first) return hello;
   const name = objectLabel(target.kind);
 
   /** Everything reachable, nearest first, with its verbs. */
@@ -76,6 +117,7 @@ export function ActionPrompt({ game }: ActionPromptProps): React.JSX.Element | n
 
   return (
     <>
+      {hello}
       <button
         type="button"
         className={styles.actionButton}
@@ -105,9 +147,7 @@ export function ActionPrompt({ game }: ActionPromptProps): React.JSX.Element | n
       >
         {/* With more than one object the group headings already say what
             you are choosing between, so the intro line is just clutter. */}
-        {groups.length > 1 ? null : (
-          <p className={styles.sheetLine}>What are you doing with it?</p>
-        )}
+        {groups.length > 1 ? null : <p className={styles.sheetLine}>What are you doing with it?</p>}
         {groups.map((group, groupIndex) => (
           <Fragment key={group.item.objectId}>
             {groups.length > 1 && group.name !== undefined ? (

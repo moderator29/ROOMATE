@@ -9,6 +9,7 @@
 import {
   INTERACT,
   REFUSAL,
+  WORLD_TAGS,
   type ApartmentDef,
   type InteractionDef,
   type InteractionTargetKind,
@@ -207,7 +208,12 @@ export function roomAt(
  * The apartment data has no anchor of its own yet, so it is derived from the
  * footprint: centre of the object, a little above its top. When the apartment
  * grows a `tagAt` field this is the one function that has to read it.
+ *
+ * Capped at `WORLD_TAGS.markCeiling`, because "a little above its top" puts
+ * a tall object's mark above the room. The front door's sat at 2.28m, in
+ * the sky over a wall that is cut down to let the camera in, pointing at
+ * nothing a player could see.
  */
 export function tagAnchor(object: ObjectDef): readonly [number, number, number] {
-  return [object.x, object.height + 0.28, object.z];
+  return [object.x, Math.min(object.height + 0.28, WORLD_TAGS.markCeiling), object.z];
 }

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { FLAT_3B, PALETTE, PROPS, FLOOR, WALL_TRIM, type ObjectDef } from '@roomate/content';
 import { BUILDERS } from './registry.ts';
+import { CANVAS_COUNT, canvasIndexFor } from './kinds/walls.ts';
 
 const build = (id: string) => {
   const object = FLAT_3B.objects.find((o) => o.id === id);
@@ -10,6 +11,17 @@ const build = (id: string) => {
 
 const nodesOf = (parts: ReturnType<(typeof BUILDERS)['fridge']>) =>
   new Set(parts.flatMap((p) => (p.node ? [p.node] : [])));
+
+describe('pictures on the wall', () => {
+  it('hangs every canvas somewhere in the flat', () => {
+    const hung = new Set(
+      FLAT_3B.objects.filter((o) => o.kind === 'picture').map((o) => canvasIndexFor(o.id)),
+    );
+    for (let i = 0; i < CANVAS_COUNT; i += 1) {
+      expect(hung.has(i), `canvas ${String(i)} is painted by nothing in the flat`).toBe(true);
+    }
+  });
+});
 
 describe('prop builders', () => {
   it('has a builder for every kind the flat uses', () => {

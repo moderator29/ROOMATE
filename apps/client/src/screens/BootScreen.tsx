@@ -60,7 +60,7 @@ export function BootScreen({ onReady }: BootScreenProps): React.JSX.Element {
         <div
           className={styles.bar}
           role="progressbar"
-          aria-label="Loading"
+          aria-label={t('boot.aria.loading')}
           aria-valuenow={percent}
           aria-valuemin={0}
           aria-valuemax={100}

@@ -181,7 +181,7 @@ export const STAGE_MATERIAL = {
  * whatever angle the screen asks for.
  */
 export const STAGE_FACING: Record<string, number> = {
-  boss: 0,
+  boss: 0.4,
   billpayer: 0,
   freeloader: 0,
 };
@@ -194,7 +194,7 @@ export const STAGE_SHOW = {
   entryRise: 0.08,
   entryScale: 0.93,
   /** The turntable: how far it swings either side, in radians, and how slowly. */
-  turntableRadians: 0.24,
+  turntableRadians: 0.16,
   turntableSeconds: 16,
 } as const;
 

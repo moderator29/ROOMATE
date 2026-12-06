@@ -25,3 +25,18 @@ export const WIDE_QUERY = '(min-width: 768px)';
 export function useIsWide(): boolean {
   return useMediaQuery(WIDE_QUERY);
 }
+
+/**
+ * The second step of the same scale: a tablet turned sideways or a laptop.
+ * Past here the shell stops being a column with a thumb bar under it and
+ * becomes a side rail with two columns of content beside it.
+ *
+ * Media queries cannot read a custom property, so this width is written out
+ * in both places it is needed and nowhere else: here, and once in
+ * Screen.module.css and TabBar.module.css, each pointing back at this line.
+ */
+export const ROOM_QUERY = '(min-width: 1000px)';
+
+export function useIsRoomy(): boolean {
+  return useMediaQuery(ROOM_QUERY);
+}

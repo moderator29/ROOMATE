@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { cx } from './cx.ts';
+import { feedback, type FeedbackKind } from './feedback.ts';
 import styles from './IconButton.module.css';
 
 export type IconButtonTone = 'plain' | 'gold' | 'danger';
@@ -12,6 +13,8 @@ export interface IconButtonProps {
   readonly onClick: () => void;
   readonly disabled?: boolean;
   readonly tone?: IconButtonTone;
+  /** What the press sounds and feels like. Defaults to the plain tap. */
+  readonly feedback?: FeedbackKind;
   readonly testId?: string;
 }
 
@@ -27,13 +30,17 @@ export function IconButton({
   onClick,
   disabled = false,
   tone = 'plain',
+  feedback: kind = 'tap',
   testId,
 }: IconButtonProps): React.JSX.Element {
   return (
     <button
       type="button"
       className={cx(styles.button, tone !== 'plain' && styles[tone])}
-      onClick={onClick}
+      onClick={() => {
+        feedback(kind);
+        onClick();
+      }}
       disabled={disabled}
       aria-label={label}
       title={label}

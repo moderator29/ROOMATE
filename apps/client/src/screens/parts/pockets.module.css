@@ -1,0 +1,85 @@
+/*
+ * The pocket list inside the pause sheet: icon, what it is, what it fills,
+ * and one button. A row, not a tile, because the sheet is narrow and the
+ * player is reading it while a day runs behind the scrim.
+ */
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  list-style: none;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  padding: var(--s-2) var(--s-3);
+  border: var(--outline-w) solid var(--c-night-line);
+  border-radius: var(--radius-m);
+  background: rgb(18 14 38 / 35%);
+  animation: pocketIn var(--dur-base) var(--ease) backwards;
+  animation-delay: calc(var(--i) * 40ms);
+}
+
+.art {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-s);
+  border: var(--outline-w) solid var(--c-night-line);
+  color: var(--c-gold);
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.name {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  font-family: var(--font-display);
+  font-size: var(--t-body);
+  font-weight: 700;
+  color: var(--c-cream);
+}
+
+.count {
+  font-size: var(--t-small);
+  font-weight: 700;
+  color: var(--c-night);
+  background: var(--c-gold);
+  border-radius: 999px;
+  padding: 0 var(--s-2);
+}
+
+.fills {
+  font-size: var(--t-small);
+  color: var(--c-cream-soft);
+}
+
+.empty {
+  font-size: var(--t-small);
+  color: var(--c-cream-soft);
+  line-height: var(--lh-body);
+}
+
+@keyframes pocketIn {
+  from {
+    transform: translateY(8px);
+    opacity: 0;
+  }
+
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}

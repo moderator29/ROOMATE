@@ -28,7 +28,7 @@
   align-items: center;
   gap: var(--s-2) var(--s-3);
   animation: enter var(--dur-base) var(--ease) backwards;
-  animation-delay: calc(var(--i) * 40ms);
+  animation-delay: calc(var(--i) * var(--stagger));
 }
 
 .who {
@@ -129,4 +129,11 @@
     transform: translateX(0);
     opacity: 1;
   }
+}
+
+/* An empty flat is a thing worth saying, not a blank panel. */
+.nobody {
+  font-size: var(--t-small);
+  color: var(--c-cream-soft);
+  padding: var(--s-2) 0;
 }

@@ -10,7 +10,7 @@
 
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { Hand, Megaphone } from 'lucide-react';
-import { FLAT_3B, type CharacterId } from '@roomate/content';
+import { FLAT_3B, type CharacterId, t } from '@roomate/content';
 import { buildObstacles, type MoverState } from '@roomate/sim';
 import { HouseScene } from '../scene/HouseScene.tsx';
 import { Joystick } from '../input/Joystick.tsx';
@@ -20,6 +20,7 @@ import { AdaptiveQuality } from '../perf/AdaptiveQuality.tsx';
 import { perfStats } from '../perf/stats.ts';
 import { DebugOverlay } from '../perf/DebugOverlay.tsx';
 import { Footsteps } from '../audio/Footsteps.tsx';
+import { RoomTone } from '../audio/RoomTone.tsx';
 import { useGameSounds } from '../audio/useGameSounds.ts';
 import { playSound } from '../audio/bus.ts';
 import { NetProvider, useNet } from './NetProvider.tsx';
@@ -112,6 +113,7 @@ function Inside({ characterId }: { readonly characterId: CharacterId }): React.J
         />
         <RemoteRaccoons />
         <Footsteps motion={motion} />
+        <RoomTone motion={motion} />
       </HouseScene>
 
       <NetHud />
@@ -123,7 +125,7 @@ function Inside({ characterId }: { readonly characterId: CharacterId }): React.J
           className="net-button net-action"
           onClick={emote}
           data-testid="emote"
-          aria-label="Emote"
+          aria-label={t('hud.emote')}
         >
           <Megaphone size={20} aria-hidden />
         </button>

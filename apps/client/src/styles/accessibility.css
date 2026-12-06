@@ -1,0 +1,46 @@
+/*
+ * The two settings that have to reach the whole document: text size and high
+ * contrast.
+ *
+ * Both are written to the document element by `state/settings.ts`, and both
+ * work by moving a token rather than by restyling anything: every size in
+ * tokens.css is in rem, so one root font size scales the entire game, and
+ * the contrast block only lifts colours that already exist.
+ *
+ * It sits beside tokens.css because that is the file it edits: every value
+ * below is a token, and nothing here restyles a component. Imported by
+ * global.css, so any page that has the game's styles has these too — the
+ * gallery and the network harness included.
+ *
+ * A plain stylesheet, not a CSS module: these are document-level selectors
+ * and wrapping each one in :global() to defeat the module was a sign it was
+ * in the wrong folder.
+ */
+
+/*
+ * Regular is the 16px base the type scale was tuned against, so there is no
+ * step below it: 0.875rem is the 14px floor and nothing may go under it.
+ */
+html[data-text='large'] {
+  font-size: 112.5%;
+}
+
+html[data-text='larger'] {
+  font-size: 125%;
+}
+
+/*
+ * High contrast. Borders go from hairline to structural, text goes to full
+ * cream, and the raised surface steps further away from the page behind it.
+ */
+html[data-contrast='high'] {
+  --c-cream: #fffdf7;
+  --c-cream-soft: #e4dcff;
+  --c-night-edge: #a797ff;
+  --c-night-line: #7d6bcd;
+  --c-night-deep: #0d0a21;
+  --c-night: #1b1440;
+  --c-night-lift: #2b2162;
+  --c-coral-text: #ff9686;
+  --outline-w: 3px;
+}

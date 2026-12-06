@@ -109,15 +109,26 @@ function effectsFor(def: InteractionDef, agentId: string, objectId: string): Int
 }
 
 /**
- * The three of them, stood on the flat's own spawn points.
+ * The flat's residents, stood on its own spawn points.
  *
  * Not beside their beds: a bedroom whose doorway the furniture has narrowed
  * below the collision radius is a room a raccoon cannot walk out of, and the
  * spawn points are the one place the apartment data guarantees is clear.
+ *
+ * `playerId` is the roommate a human has taken over. There are three of them
+ * and the player picks one, so without this the flat runs an AI copy of the
+ * raccoon the player is already driving: two Bosses, one of whom opens the
+ * fridge on his own. Left out, the whole cast is simulated, which is what the
+ * tests and a spectator view want.
  */
-export function createAgents(apartment: AiWorld['apartment'], rng: RngState): AgentsState {
+export function createAgents(
+  apartment: AiWorld['apartment'],
+  rng: RngState,
+  playerId?: CharacterId,
+): AgentsState {
   const points = apartment.spawnPoints;
-  const agents = ROOMMATES.map((def, index): Agent => {
+  const cast = ROOMMATES.filter((def) => def.id !== playerId);
+  const agents = cast.map((def, index): Agent => {
     const spot = points[(index + 1) % Math.max(1, points.length)] ?? { x: 1, z: 1 };
     return {
       id: def.id,
@@ -245,12 +256,7 @@ function finishUsing(work: Working, apartment: AiWorld['apartment'], minute: num
   abandon(work, minute);
 }
 
-function startUsing(
-  work: Working,
-  def: InteractionDef,
-  minute: number,
-  clock: SimClock,
-): void {
+function startUsing(work: Working, def: InteractionDef, minute: number, clock: SimClock): void {
   if (def.verb === 'sleep') say(work, 'turning-in');
   work.agent = {
     ...work.agent,

@@ -38,6 +38,8 @@ export const FLAT_3B: ApartmentDef = {
   width: 12,
   depth: 9,
   cellSize: 0.25,
+  /** Four raccoons, one kitchen: the number the flat holds. */
+  sleeps: 4,
 
   rooms: [
     { id: 'hall', name: 'Entrance hall', x: [0, 2.5], z: [0, 5], floor: 'board' },
@@ -710,6 +712,26 @@ export const FLAT_3B: ApartmentDef = {
       depth: 0.06,
       height: 0.62,
       elevation: MOUNT.picture,
+      rotation: 90,
+      solid: false,
+    },
+    {
+      /*
+       * The flat hangs four frames and the scene paints four canvases, but
+       * the id hash sent three of them to the same three pictures and the
+       * striped one was never drawn in the flat at all. This frame is the
+       * one that reaches it: small, high, on the clear stretch of the west
+       * wall past the first picture, and it changes nothing already hung.
+       */
+      id: 'picture-hall-2',
+      kind: 'picture',
+      room: 'hall',
+      x: 0.12,
+      z: 4.55,
+      width: 0.36,
+      depth: 0.06,
+      height: 0.44,
+      elevation: 1.48,
       rotation: 90,
       solid: false,
     },

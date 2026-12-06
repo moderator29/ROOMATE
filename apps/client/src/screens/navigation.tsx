@@ -15,7 +15,10 @@ const ICON_SIZE = 22;
 const ICON_STROKE = 2.4;
 
 /**
- * The bottom bar outside the flat, exactly the four on the app board.
+ * The bottom bar outside the flat: the four on the app board, plus the
+ * leaderboard, which Home links to and which otherwise left the bar with
+ * nothing lit while the player stood on it. Five is the phone limit, so
+ * nothing moves into a More sheet.
  * Tab ids are route names, so selecting a tab is a route change.
  */
 export const SHELL_TABS: readonly TabItem[] = [
@@ -31,6 +34,11 @@ export const SHELL_TABS: readonly TabItem[] = [
     icon: <ChartColumn size={ICON_SIZE} strokeWidth={ICON_STROKE} />,
   },
   { id: 'shop', label: t('tab.shop'), icon: <Store size={ICON_SIZE} strokeWidth={ICON_STROKE} /> },
+  {
+    id: 'leaderboard',
+    label: t('tab.leaderboard'),
+    icon: <Trophy size={ICON_SIZE} strokeWidth={ICON_STROKE} />,
+  },
 ];
 
 /**

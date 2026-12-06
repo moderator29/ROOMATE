@@ -80,10 +80,36 @@
   box-shadow: var(--shadow-card);
   transform: translate(calc(-50% + var(--x)), calc(-50% + var(--y)));
   animation: fly var(--dur-base) var(--ease) backwards;
-  animation-delay: calc(var(--i) * 45ms);
+  animation-delay: calc(var(--i) * var(--stagger));
   transition:
     filter var(--dur-fast) var(--ease),
     box-shadow var(--dur-fast) var(--ease);
+}
+
+/*
+ * The quieter centre. One screen, one gold: in the flat the gold belongs to
+ * the contextual action pill, which changes with where the raccoon stands
+ * and is the thing being asked for. The wheel is a menu of other verbs, so
+ * it keeps the shape and the bevel and gives up the colour.
+ */
+.centreNight {
+  background: var(--c-night-lift);
+  color: var(--c-cream);
+  box-shadow:
+    0 var(--bevel-h) 0 var(--c-night-deep),
+    var(--shadow-ambient);
+}
+
+.centreNight:active {
+  box-shadow:
+    0 0 0 var(--c-night-deep),
+    var(--shadow-press);
+}
+
+.centreNight:focus-visible {
+  box-shadow:
+    0 var(--bevel-h) 0 var(--c-night-deep),
+    var(--focus-ring);
 }
 
 @media (hover: hover) {
@@ -132,4 +158,30 @@
     transform: translate(calc(-50% + var(--x)), calc(-50% + var(--y))) scale(1);
     opacity: 1;
   }
+}
+
+/*
+ * The quieter centre. One screen, one gold: in the flat the gold belongs to
+ * the contextual action pill, which changes with where the raccoon stands
+ * and is the thing being asked for. The wheel is a menu of other verbs, so
+ * it keeps the shape and the bevel and gives up the colour.
+ */
+.centreNight {
+  background: var(--c-night-lift);
+  color: var(--c-cream);
+  box-shadow:
+    0 var(--bevel-h) 0 var(--c-night-deep),
+    var(--shadow-ambient);
+}
+
+.centreNight:active {
+  box-shadow:
+    0 0 0 var(--c-night-deep),
+    var(--shadow-press);
+}
+
+.centreNight:focus-visible {
+  box-shadow:
+    0 var(--bevel-h) 0 var(--c-night-deep),
+    var(--focus-ring);
 }

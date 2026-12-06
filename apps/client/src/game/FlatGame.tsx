@@ -10,15 +10,22 @@ import { useCallback, useMemo, useRef } from 'react';
 import { FLAT_3B, type CharacterId } from '@roomate/content';
 import { buildObstacles, type MoverState } from '@roomate/sim';
 import { HouseScene } from '../scene/HouseScene.tsx';
+import type { Motion } from '../scene/CharacterRig.tsx';
 import { LocalPlayer } from '../scene/LocalPlayer.tsx';
+import { Roommates } from '../scene/Roommates.tsx';
 import { Joystick } from '../input/Joystick.tsx';
 import { useInput } from '../input/useInput.ts';
 import { Hud } from '../hud/Hud.tsx';
+import { Footsteps } from '../audio/Footsteps.tsx';
+import { RoomTone } from '../audio/RoomTone.tsx';
+import { AdaptiveQuality } from '../perf/AdaptiveQuality.tsx';
 import { FocusRing } from './FocusRing.tsx';
 import { PropAnimator } from './PropAnimator.tsx';
 import { TagProjector } from './TagProjector.tsx';
 import { WorldTagLayer } from './WorldTagLayer.tsx';
+import { GameApiProvider } from './GameApiContext.tsx';
 import { useGame } from './useGame.ts';
+import { useProfile } from '../state/profile.ts';
 
 /** How far up the raccoon the camera aims, in metres. */
 const CAMERA_AIM_HEIGHT = 0.6;
@@ -28,24 +35,49 @@ export interface FlatGameProps {
   /** Anything stable. The same seed lives the same week of events. */
   readonly seed?: string;
   readonly onSettings?: () => void;
+  /**
+   * The screen's own overlays: the pause button, the sheet, the recap. They
+   * sit inside the flat's box and inside its provider, so a menu can send an
+   * intent without the game being drilled through every one of them.
+   */
+  readonly children?: React.ReactNode;
 }
 
-export function FlatGame({ characterId, seed, onSettings }: FlatGameProps): React.JSX.Element {
+export function FlatGame({
+  characterId,
+  seed,
+  onSettings,
+  children,
+}: FlatGameProps): React.JSX.Element {
   const input = useInput();
+  // Which thumb steers, from the player's own settings.
+  const stickSide = useProfile((s) => s.settings.stickSide);
   const obstacles = useMemo(() => buildObstacles(FLAT_3B), []);
 
   const spawn = useMemo(() => FLAT_3B.spawnPoints[0] ?? { x: 2, z: 2 }, []);
   const start: MoverState = { x: spawn.x, z: spawn.z, facing: 0, speed: 0 };
 
-  const game = useGame({ spawn, ...(seed === undefined ? {} : { seed }) });
+  const game = useGame({ spawn, playerId: characterId, ...(seed === undefined ? {} : { seed }) });
 
   // The camera and the world tags read this every frame; it must not go
   // through React state.
   const focus = useRef<[number, number, number]>([start.x, CAMERA_AIM_HEIGHT, start.z]);
+  /*
+   * Where the raccoon is and how fast, for everything that listens rather
+   * than draws: the footsteps and the room tone. `LocalPlayer` keeps a ref
+   * like this for its own rig, and the net harness keeps one here, so the
+   * flat was the only screen with nowhere for the ear to read from — which
+   * is why it had no footsteps and no room tone at all.
+   */
+  const motion = useRef<Motion>({ ...start });
   const onMove = useCallback(
     (state: MoverState): void => {
       focus.current[0] = state.x;
       focus.current[2] = state.z;
+      motion.current.x = state.x;
+      motion.current.z = state.z;
+      motion.current.facing = state.facing;
+      motion.current.speed = state.speed;
       game.onMove(state);
     },
     [game],
@@ -61,13 +93,31 @@ export function FlatGame({ characterId, seed, onSettings }: FlatGameProps): Reac
           input={input}
           onMove={onMove}
         />
+        <Roommates />
         <TagProjector />
         <PropAnimator />
         <FocusRing />
+        {/*
+          The pixel-ratio ladder and the hidden-tab pause. It only ran inside
+          the multiplayer harness before, so in the flat — which is the game
+          — nothing stepped the quality down on a struggling phone, nothing
+          stopped rendering when the tab went away, and the graphics choice in
+          Settings moved nothing. The ratio was capped at 2 by the canvas's
+          own static `dpr`, which is the one part of §3 that was holding.
+        */}
+        <AdaptiveQuality />
+        {/*
+          The ear. Both of these only ever ran in the multiplayer harness, so
+          the flat — which is the game the founder tests — had silent floors
+          and no change in the air between the kitchen and the bathroom.
+        */}
+        <Footsteps motion={motion} />
+        <RoomTone motion={motion} />
       </HouseScene>
       <WorldTagLayer game={game} focusRef={focus} />
-      <Joystick onChange={input.setStick} />
+      <Joystick onChange={input.setStick} side={stickSide} />
       <Hud game={game} {...(onSettings === undefined ? {} : { onSettings })} />
+      <GameApiProvider value={game}>{children}</GameApiProvider>
     </div>
   );
 }

@@ -18,27 +18,15 @@ import { expect, test, type Browser, type BrowserContext, type Page } from '@pla
  * here is given room to breathe. On real hardware it is seconds, not minutes.
  */
 const SLOW = 60_000;
-test.setTimeout(300_000);
-
-/**
- * Two pages in one browser: only one of them can be in front, and Chromium
- * stops animating and throttles the other. A real pair of players each have
- * their own screen, so the throttling is switched off here.
+/*
+ * Ten minutes, because five was not enough to finish here and a test that
+ * cannot finish is not a gate. Measured in this container twice: the walk to
+ * the kitchen was still going at the five-minute mark, two thirds of the way
+ * through the spec, on both the current build and the one before it. There is
+ * no GPU here — two WebGL contexts share a software rasteriser — so this is
+ * the machine, not the game. On real hardware the whole spec is seconds.
  */
-test.use({
-  launchOptions: {
-    executablePath: process.env['PLAYWRIGHT_CHROMIUM'] ?? '/opt/pw-browsers/chromium',
-    args: [
-      '--no-sandbox',
-      '--use-gl=angle',
-      '--use-angle=swiftshader',
-      '--enable-unsafe-swiftshader',
-      '--disable-background-timer-throttling',
-      '--disable-backgrounding-occluded-windows',
-      '--disable-renderer-backgrounding',
-    ],
-  },
-});
+test.setTimeout(600_000);
 
 const SHOTS = 'docs/screens/multiplayer';
 
@@ -228,7 +216,22 @@ test('two raccoons share one flat', async ({ browser }) => {
 
   expect(before).not.toBeNull();
   expect(after).not.toBeNull();
-  const moved = Math.hypot((after?.x ?? 0) - (before?.x ?? 0), (after?.y ?? 0) - (before?.y ?? 0));
+  /*
+   * Centres, not left edges. The nameplate carries what the raccoon is
+   * doing, so it grows when he starts walking — and because it is centred
+   * on him, growing moves its left edge the opposite way to the raccoon.
+   * Measured on the running pair: the plate went from 66.5px wide to
+   * 80.3px over the same walk, and the left edge once came out at 27.99px
+   * of travel, under this threshold, while the raccoon had plainly crossed
+   * the room. The centre cancels the resize and measures the walk.
+   */
+  const centre = (box: { x: number; y: number; width: number; height: number } | null) => ({
+    x: (box?.x ?? 0) + (box?.width ?? 0) / 2,
+    y: (box?.y ?? 0) + (box?.height ?? 0) / 2,
+  });
+  const from = centre(before);
+  const to = centre(after);
+  const moved = Math.hypot(to.x - from.x, to.y - from.y);
   expect(moved, 'the guest should see the host move across the room').toBeGreaterThan(30);
 
   await shoot(guest, `${SHOTS}/guest-sees-host-move.png`);

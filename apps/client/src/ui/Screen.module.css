@@ -86,7 +86,60 @@
     gap: var(--s-5);
   }
 
+  /*
+   * A screen whose content is a grid or two columns: it grows into the
+   * room instead of standing in a strip with the window empty either side.
+   * A screen that is one column of prose keeps the narrower cap above,
+   * because a line that runs the whole of a laptop is not reading, and an
+   * empty state stretched that far is a band with a shrug in the middle.
+   */
   .wide .inner {
-    max-width: 1180px;
+    max-width: var(--shell-max-room);
+  }
+}
+
+/* From the ROOM_QUERY in ui/useMediaQuery.ts up: a tablet turned sideways,
+   or a laptop. */
+@media (min-width: 1000px) {
+  /*
+   * Two columns, for a screen that is a short stack of panels: side by side
+   * they fill the frame and both are read without scrolling, where stacked
+   * they were a ribbon down the middle of a laptop. Panels sit at the top of
+   * their column rather than stretching, so a two-line panel never becomes a
+   * tall empty box beside a full one.
+   */
+  .split .inner {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    max-width: var(--shell-max-room);
+  }
+
+  /*
+   * The navigation moves off the bottom edge and down the left side: a thumb
+   * bar is for thumbs, and a laptop has none. The header sits beside the
+   * rail, so the rail is the full height of the window and the content keeps
+   * its own top bar.
+   */
+  .hasNav {
+    display: grid;
+    grid-template-columns: var(--shell-rail-w) minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-areas:
+      'nav header'
+      'nav main';
+  }
+
+  .hasNav .header {
+    grid-area: header;
+  }
+
+  .hasNav .main {
+    grid-area: main;
+  }
+
+  .hasNav .nav {
+    grid-area: nav;
+    min-height: 0;
   }
 }

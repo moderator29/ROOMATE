@@ -3,25 +3,24 @@
  * screen. Runs inside the canvas, because that is where the camera is.
  *
  * Two interactables a pace apart — the rug, the slippers on it, the sofa
- * beside them — project onto the same few pixels on a phone, and their tags
- * landed on top of each other and were unreadable. So a tag that would
+ * beside them — project onto the same few pixels on a phone, and their pips
+ * landed on top of each other and were unreadable. So a pip that would
  * cover one already placed steps up behind it, and only then. Nothing is
- * moved that does not have to be, which matters: a tag that drifts off its
- * object stops pointing at anything.
+ * moved that does not have to be, which matters: a pip that drifts off its
+ * object stops pointing at anything. The clearances are in
+ * `WORLD_TAGS`, measured against the pip, and the comment there says what
+ * happened when they were not.
  */
 
 import { useFrame, useThree } from '@react-three/fiber';
 import { Vector3 } from 'three';
+import { WORLD_TAGS } from '@roomate/content';
+import { beginPlacementFrame, publishPlacement } from '../overlay/placements.ts';
 import { eachAnchor } from './anchors.ts';
 
 const PROJECTED = new Vector3();
 
-/** Two tags closer than this on both axes are reckoned to be on top of
- *  each other. A tag is about 120px wide and 30px tall. */
-const CLEAR_X = 110;
-const CLEAR_Y = 34;
-/** Nothing is pushed further than this, so a tag stays near its object. */
-const MAX_STEPS = 2;
+const { clearX: CLEAR_X, clearY: CLEAR_Y, maxSteps: MAX_STEPS } = WORLD_TAGS;
 
 interface Placed {
   left: number;
@@ -36,12 +35,26 @@ export function TagProjector(): null {
 
   useFrame(() => {
     placed.length = 0;
-    eachAnchor(({ element, point }) => {
+    /*
+     * The projector publishes where each anchor landed, because it is the
+     * one place that has the camera and has already done the arithmetic.
+     * `OffscreenMarkers` used to get these numbers by running
+     * `document.querySelector` and a regex over this component's own inline
+     * `transform` string, twice per roommate per frame — needless work
+     * against the 30fps floor, and silently fragile, because a change to
+     * the string's format would have killed the arrows with no error
+     * anywhere.
+     */
+    beginPlacementFrame();
+    eachAnchor(({ element, point }, id) => {
       const [x, y, z] = point();
       PROJECTED.set(x, y, z).project(camera);
       const behind = PROJECTED.z > 1;
       element.style.visibility = behind ? 'hidden' : 'visible';
-      if (behind) return;
+      if (behind) {
+        publishPlacement(id, 0, 0, true);
+        return;
+      }
       const left = (PROJECTED.x * 0.5 + 0.5) * size.width;
       let top = (-PROJECTED.y * 0.5 + 0.5) * size.height;
 
@@ -55,6 +68,7 @@ export function TagProjector(): null {
       placed.push({ left, top });
 
       element.style.transform = `translate3d(${Math.round(left)}px, ${Math.round(top)}px, 0) translate(-50%, -100%)`;
+      publishPlacement(id, left, top, false);
     });
   });
 

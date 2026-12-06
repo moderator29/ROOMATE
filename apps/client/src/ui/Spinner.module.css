@@ -12,7 +12,7 @@
   border-color: rgb(255 246 228 / 22%);
   border-top-color: var(--c-gold);
   border-right-color: rgb(245 180 39 / 45%);
-  animation: spin 760ms linear infinite;
+  animation: spin var(--dur-spin) linear infinite;
 }
 
 .current {

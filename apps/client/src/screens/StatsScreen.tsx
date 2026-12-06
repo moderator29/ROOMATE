@@ -1,31 +1,55 @@
-import { t } from '@roomate/content';
-import { Brush, CalendarCheck, Cookie, Receipt } from 'lucide-react';
+import { DAY_CHORE_TARGET, formatCoinsFull, formatNumber, t } from '@roomate/content';
+import { Brush, CalendarCheck, Coins, HandCoins } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Panel, Screen, TabBar, useCountUp, vars } from '../ui/index.ts';
 import { SHELL_TABS } from './navigation.tsx';
 import { useProfile, type PlayerStats } from '../state/profile.ts';
+import { useDayRecap, type DaySummary } from '../state/dayRecap.ts';
 import { isRoute, useRouter } from '../state/router.ts';
 import { SubHeader } from './SubHeader.tsx';
 import styles from './StatsScreen.module.css';
 
 interface Tile {
-  readonly key: keyof PlayerStats;
+  readonly id: string;
   readonly name: string;
   readonly icon: ReactNode;
+  /** Every figure comes from something the game already counted. */
+  readonly value: (stats: PlayerStats, history: readonly DaySummary[]) => number;
 }
 
+/*
+ * Four tiles, and every one of them can move.
+ *
+ * "Snacks stolen" used to sit here on a fresh profile reading zero, and it
+ * was the only number on the screen that nothing in the game increments —
+ * a counter a player could stare at forever. The week's takings replace it:
+ * the recap already records what each day paid.
+ */
 const TILES: readonly Tile[] = [
   {
-    key: 'daysSurvived',
+    id: 'days',
     name: t('stats.daysSurvived'),
     icon: <CalendarCheck size={22} strokeWidth={2.4} />,
+    value: (stats) => stats.daysSurvived,
   },
-  { key: 'choresDone', name: t('stats.choresDone'), icon: <Brush size={22} strokeWidth={2.4} /> },
-  { key: 'rentPaid', name: t('stats.rentPaid'), icon: <Receipt size={22} strokeWidth={2.4} /> },
   {
-    key: 'snacksStolen',
-    name: t('stats.snacksStolen'),
-    icon: <Cookie size={22} strokeWidth={2.4} />,
+    id: 'chores',
+    name: t('stats.choresDone'),
+    icon: <Brush size={22} strokeWidth={2.4} />,
+    value: (stats) => stats.choresDone,
+  },
+  {
+    id: 'rent',
+    name: t('stats.rentPaid'),
+    icon: <HandCoins size={22} strokeWidth={2.4} />,
+    value: (stats) => stats.rentPaid,
+  },
+  {
+    id: 'earned',
+    name: t('stats.earned'),
+    icon: <Coins size={22} strokeWidth={2.4} />,
+    value: (_stats, history) =>
+      Math.round(history.reduce((sum, day) => sum + day.purseEarned, 0) / 100),
   },
 ];
 
@@ -55,11 +79,13 @@ export function StatsScreen(): React.JSX.Element {
   const go = useRouter((s) => s.go);
   const back = useRouter((s) => s.back);
   const stats = useProfile((s) => s.stats);
+  const history = useDayRecap((s) => s.history);
+  const best = history.reduce<number>((top, day) => Math.max(top, day.score), 0);
 
   return (
     <Screen
+      wide
       testId="stats-screen"
-      centred
       header={
         <SubHeader
           title={t('stats.title')}
@@ -68,7 +94,7 @@ export function StatsScreen(): React.JSX.Element {
           }}
         />
       }
-      footer={
+      nav={
         <TabBar
           items={SHELL_TABS}
           activeId="stats"
@@ -80,9 +106,34 @@ export function StatsScreen(): React.JSX.Element {
     >
       <div className={styles.grid}>
         {TILES.map((tile, index) => (
-          <StatTile key={tile.key} tile={tile} value={stats[tile.key]} index={index} />
+          <StatTile key={tile.id} tile={tile} value={tile.value(stats, history)} index={index} />
         ))}
       </div>
+      {history.length === 0 ? null : (
+        <Panel title={t('stats.week.heading')}>
+          <ol className={styles.days}>
+            {[...history].reverse().map((day) => (
+              <li key={day.day} className={styles.day} data-testid={`stats-day-${String(day.day)}`}>
+                <span className={styles.dayGrade}>{day.grade}</span>
+                <span className={styles.dayLabel}>{t('events.day.n', { day: day.day })}</span>
+                <span className={styles.dayNote}>
+                  {day.choresDone} / {DAY_CHORE_TARGET} ·{' '}
+                  <img
+                    className={styles.coin}
+                    src="/brand/coin.svg"
+                    alt=""
+                    width={14}
+                    height={14}
+                  />
+                  {formatCoinsFull(day.balanceEnd)}
+                </span>
+              </li>
+            ))}
+          </ol>
+          <p className={styles.note}>{t('stats.week.best', { score: formatNumber(best) })}</p>
+        </Panel>
+      )}
+
       <Panel title={t('stats.note.heading')}>
         <p className={styles.note}>{t('stats.note.body')}</p>
       </Panel>

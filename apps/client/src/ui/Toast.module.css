@@ -12,19 +12,118 @@
 }
 
 .toast {
+  position: relative;
   display: flex;
   align-items: center;
   gap: var(--s-3);
-  padding: var(--s-3) var(--s-4);
+  padding: var(--s-3) var(--s-3) var(--s-3) var(--s-4);
   border: var(--outline-w) solid var(--c-ink);
   border-radius: var(--radius-pill);
+  overflow: hidden;
   background: var(--c-night-lift);
   color: var(--c-cream);
   font-size: var(--t-small);
   font-weight: 600;
   box-shadow: var(--shadow-lift);
   pointer-events: auto;
-  animation: rise var(--dur-base) var(--ease);
+  touch-action: pan-y;
+  transform: translateX(var(--toast-drag, 0));
+  transition: transform var(--dur-fast) var(--ease);
+  animation: rise var(--dur-base) var(--ease-back);
+}
+
+.message {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/*
+ * The way out. A toast can be swiped aside, which is how a phone expects to
+ * be rid of one, and the cross is the same action for a thumb that would
+ * rather tap and for a keyboard, which cannot swipe at all.
+ */
+/*
+ * 44px of hit area around a 28px circle. The drawn disc is small because a
+ * toast is small, but the thumb still gets the full target CLAUDE.md
+ * section 3 asks for, so the background is on the inner disc rather than on
+ * the button itself.
+ */
+.close {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: var(--touch-min);
+  height: var(--touch-min);
+  /* Claws back the padding the hit area added, so the pill stays its size. */
+  margin: calc((var(--touch-min) - 28px) / -2);
+  margin-left: 0;
+  border-radius: 50%;
+  color: var(--c-cream-soft);
+  transition: color var(--dur-fast) var(--ease);
+}
+
+.close::before {
+  content: '';
+  position: absolute;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: rgb(18 14 38 / 45%);
+  transition:
+    background var(--dur-fast) var(--ease),
+    transform var(--dur-fast) var(--ease);
+}
+
+.close > * {
+  position: relative;
+}
+
+@media (hover: hover) {
+  .close:hover {
+    color: var(--c-cream);
+  }
+
+  .close:hover::before {
+    background: var(--c-night-deep);
+  }
+}
+
+.close:active::before {
+  transform: scale(0.88);
+}
+
+/*
+ * The countdown. It drains along the bottom edge of the pill, so a toast
+ * that is about to leave says so before it goes.
+ */
+.timer {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 3px;
+  background: currentcolor;
+  opacity: 0.55;
+  transform-origin: left center;
+  animation: drain var(--toast-life, 2600ms) linear forwards;
+}
+
+.success .timer {
+  color: var(--c-jade);
+}
+
+.warning .timer {
+  color: var(--c-gold);
+}
+
+/* Reduced motion: the bar is there, it simply does not move. */
+.timerStill {
+  animation: none;
+  width: 100%;
+}
+
+.leaving {
+  animation: sink var(--dur-fast) var(--ease-in) forwards;
 }
 
 .info {
@@ -70,5 +169,27 @@
   to {
     transform: translateY(0) scale(1);
     opacity: 1;
+  }
+}
+
+@keyframes drain {
+  from {
+    width: 100%;
+  }
+
+  to {
+    width: 0%;
+  }
+}
+
+@keyframes sink {
+  from {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+
+  to {
+    transform: translateY(8px) scale(0.96);
+    opacity: 0;
   }
 }

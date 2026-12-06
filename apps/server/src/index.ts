@@ -11,7 +11,8 @@ import { Server, matchMaker } from '@colyseus/core';
 import { WebSocketTransport } from '@colyseus/ws-transport';
 import express from 'express';
 import { NET, mintRoomCode, roomCodeSchema } from '@roomate/shared';
-import { HouseRoom } from './rooms/HouseRoom.js';
+import { BuildingFull, HouseRoom, MAX_ROOMS } from './rooms/HouseRoom.js';
+import { release, reserve, sweepReservations } from './rooms/reservations.js';
 
 const PORT = Number(process.env['PORT'] ?? 2567);
 const ROOM_NAME = 'house';
@@ -60,9 +61,7 @@ const IS_PRODUCTION = process.env['NODE_ENV'] === 'production';
 function originAllowed(origin: string): boolean {
   if (ALLOWED_ORIGINS.includes(origin)) return true;
   if (ALLOWED_ORIGINS.includes('*')) return true;
-  return (
-    !IS_PRODUCTION && /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(origin)
-  );
+  return !IS_PRODUCTION && /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(origin);
 }
 
 app.use((req, res, next) => {
@@ -133,10 +132,42 @@ setInterval(() => {
       if (now - entry.windowStart > RATE.windowMs) budget.delete(ip);
     }
   }
+  sweepReservations(now);
 }, RATE.windowMs).unref();
+
+/**
+ * Refuse a write from a page we do not know, the way the websocket upgrade
+ * does.
+ *
+ * The CORS header alone was not enough. It tells a *browser* not to let the
+ * page read the reply — it does nothing about the side effect, and opening a
+ * house is a side effect. Measured against a production-mode server before
+ * this existed: `POST /rooms` with a stranger's `Origin`, and with no origin
+ * at all, both answered 200 and left a live house behind. The per-address
+ * limit was the only thing in the way, and twenty houses a minute from each
+ * of thirteen addresses fills the building.
+ *
+ * Matches the upgrade handler exactly, including on a request with no origin
+ * — curl and native clients — which is refused in production and allowed in
+ * development, where the tests are such a client.
+ *
+ * What this does not do: stop a script. A script sets whatever `Origin` it
+ * likes and walks straight through. This closes the path where a *page* on
+ * some other site opens flats in the background using a visitor's browser,
+ * which is the only case where the header cannot be forged. Against a script
+ * the bound is the per-address limit, the cap, and the reservation the room
+ * demands — not this.
+ */
+function writeAllowed(origin: string | undefined): boolean {
+  return typeof origin === 'string' ? originAllowed(origin) : !IS_PRODUCTION;
+}
 
 /** Create a house and return its code. Rate limited per address. */
 app.post('/rooms', (req, res) => {
+  if (!writeAllowed(req.headers.origin)) {
+    res.status(403).json({ error: 'This page may not open a flat on this server.' });
+    return;
+  }
   const ip = req.ip ?? 'unknown';
   if (!withinRate(createBudget, ip, RATE.maxCreatesPerIp)) {
     res.status(429).json({ error: 'Too many houses from here. Try again in a minute.' });
@@ -144,17 +175,68 @@ app.post('/rooms', (req, res) => {
   }
 
   void (async () => {
+    /*
+     * The cap, answered here rather than only inside the room.
+     *
+     * `HouseRoom.onCreate` also refuses at the cap, and it has to: it is the
+     * only check that sees two simultaneous creates. But a throw from
+     * `onCreate` arrives here as an ordinary failure and went out as a 500,
+     * which the client reads as "the house server did not answer, check your
+     * connection" — so at a full building every player was told their own
+     * network was broken and invited to retry forever. The room's check stays
+     * as the backstop for the race; this one exists so the player is told the
+     * truth. 503 is the status the client maps to "the building is full".
+     */
+    const housesNow = await matchMaker.query({ name: ROOM_NAME });
+    if (housesNow.length >= MAX_ROOMS) {
+      res.status(503).json({ error: 'The building is full. Try again in a minute.' });
+      return;
+    }
+
     for (let attempt = 0; attempt < 8; attempt += 1) {
       // crypto, not Math.random: a guessable code is a way into someone's flat.
       const code = mintRoomCode(() => randomInt(1_000_000) / 1_000_000);
       const existing = await matchMaker.query({ name: ROOM_NAME, code });
       if (existing.length > 0) continue;
-      const room = await matchMaker.createRoom(ROOM_NAME, { code });
-      res.json({ code, roomId: room.roomId });
+      /*
+       * Reserve before creating: `createRoom` runs the room's `onCreate`,
+       * which refuses any code the server has not just minted. That is what
+       * stops a client talking to the matchmaker directly and opening houses
+       * under codes of its own, which bypassed the per-address limit above
+       * entirely until this existed.
+       */
+      reserve(code, Date.now());
+      try {
+        const room = await matchMaker.createRoom(ROOM_NAME, { code });
+        res.json({ code, roomId: room.roomId });
+      } catch (error) {
+        // Give the code back rather than leaving it claimable for a minute.
+        release(code);
+        throw error;
+      }
       return;
     }
-    res.status(503).json({ error: 'Could not find a free room code. Try again.' });
-  })().catch(() => {
+    /*
+     * Eight collisions in a row. Not 503: that status now means the building
+     * is full, and the client puts those words on the screen. This is a
+     * different and far rarer thing, and it gets the generic message.
+     */
+    res.status(500).json({ error: 'Could not find a free room code. Try again.' });
+  })().catch((error: unknown) => {
+    /*
+     * The cap check above is racy on purpose — two creates in flight can
+     * both pass it — and the room's `onCreate` is the backstop. When the
+     * backstop fires it must come out of here as 503, because that is the
+     * one status the client turns into "the building is full". As a plain
+     * 500 it reached the player as "the house server did not answer, check
+     * your connection": a full building, reported as their broken wifi, in
+     * exactly the situation a full building is most likely — a busy server
+     * where creates overlap.
+     */
+    if (error instanceof BuildingFull) {
+      res.status(503).json({ error: error.message });
+      return;
+    }
     res.status(500).json({ error: 'Could not start a house just now.' });
   });
 });
@@ -171,15 +253,19 @@ app.get('/rooms/:code', (req, res) => {
     return;
   }
   void (async () => {
-    // Match on the room's own metadata, not on a query filter. A flat opened
-    // without a code — which is every flat, because the host does not know
-    // one yet — has nothing in the filter column for `query({ code })` to
-    // match, so that lookup always missed and every real flat answered "no
-    // house with that code". The room publishes its code in metadata the
-    // moment it has one, and the building is capped, so scanning is cheap.
+    // Match on the room's own metadata, not on a query filter.
+    //
+    // The reason used to be that a flat was created without a code and so had
+    // nothing in the filter column. That stopped being true when the server
+    // started minting codes: every flat is now created with its code, and
+    // `filterBy(['code'])` does populate the listing — the collision check
+    // above depends on exactly that. The scan stays because it reads the same
+    // metadata the lookup answers *from*, including `taken` below, so one
+    // query serves both; and the building is capped, so scanning is cheap.
     const rooms = await matchMaker.query({ name: ROOM_NAME });
     const room = rooms.find(
-      (listing) => (listing.metadata as Record<string, unknown> | undefined)?.['code'] === parsed.data,
+      (listing) =>
+        (listing.metadata as Record<string, unknown> | undefined)?.['code'] === parsed.data,
     );
     if (!room) {
       res.status(404).json({ error: 'No house with that code.' });
@@ -240,9 +326,7 @@ const httpServer = createServer(app);
  * production and allowed in development, where the tests use one.
  */
 httpServer.on('upgrade', (request, socket) => {
-  const origin = request.headers.origin;
-  const ok = typeof origin === 'string' ? originAllowed(origin) : !IS_PRODUCTION;
-  if (ok) return;
+  if (writeAllowed(request.headers.origin)) return;
   socket.write('HTTP/1.1 403 Forbidden\r\nConnection: close\r\n\r\n');
   socket.destroy();
 });

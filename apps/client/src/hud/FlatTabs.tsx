@@ -13,8 +13,8 @@
 
 import { useState } from 'react';
 import { LayoutGrid } from 'lucide-react';
-import { FLAT_TAB_LINES } from '@roomate/content';
-import { MenuRow, Sheet, TabBar, useMediaQuery, tap } from '../ui/index.ts';
+import { FLAT_TAB_LINES, t } from '@roomate/content';
+import { MenuRow, ROOM_QUERY, Sheet, TabBar, useMediaQuery, tap } from '../ui/index.ts';
 import { FLAT_TABS } from '../screens/navigation.tsx';
 import { cx } from '../ui/cx.ts';
 import styles from './hud.module.css';
@@ -22,15 +22,13 @@ import styles from './hud.module.css';
 /** The row colours cycle, as they do on the home screen's menu. */
 const TONES = ['gold', 'violet', 'jade', 'coral'] as const;
 
-/**
- * Where the bar actually fits.
- *
- * Not the shell's 768px breakpoint: between the thumb stick and the action
- * cluster a flat bottom bar loses 350px before the first tab, and seven
- * labels in what is left of an iPad in portrait wrap into two lines each.
- * Below this the compact button in the top row is the better interface.
+/*
+ * Where the bar actually fits: the shell's room breakpoint, not its 768px
+ * one. Between the thumb stick and the action cluster a flat bottom bar
+ * loses 350px before the first tab, and seven labels in what is left of an
+ * iPad in portrait wrap into two lines each. Below this the compact button
+ * in the top row is the better interface.
  */
-const BAR_QUERY = '(min-width: 1000px)';
 
 export interface FlatTabsProps {
   /**
@@ -42,7 +40,7 @@ export interface FlatTabsProps {
 }
 
 export function FlatTabs({ place }: FlatTabsProps): React.JSX.Element | null {
-  const wide = useMediaQuery(BAR_QUERY);
+  const wide = useMediaQuery(ROOM_QUERY);
   const [open, setOpen] = useState<string | null>(null);
   const [menu, setMenu] = useState(false);
 
@@ -64,6 +62,7 @@ export function FlatTabs({ place }: FlatTabsProps): React.JSX.Element | null {
             items={FLAT_TABS}
             activeId={open ?? 'home'}
             onSelect={choose}
+            layout="bar"
             testId="flat-tabs"
           />
         </div>
@@ -71,7 +70,7 @@ export function FlatTabs({ place }: FlatTabsProps): React.JSX.Element | null {
         <button
           type="button"
           className={cx(styles.iconButton, styles.tabsButton)}
-          aria-label="Menu"
+          aria-label={t('hud.tabs.menu')}
           onClick={() => {
             tap();
             setMenu(true);
@@ -84,7 +83,7 @@ export function FlatTabs({ place }: FlatTabsProps): React.JSX.Element | null {
 
       <Sheet
         open={menu}
-        title="Where to"
+        title={t('hud.tabs.where')}
         onClose={() => {
           setMenu(false);
         }}

@@ -8,6 +8,11 @@ export interface QuestCardProps {
   readonly condition: string;
   /** 0 to 1. Leave out for a quest with nothing to count. */
   readonly progress?: number;
+  /**
+   * How far along, in words — "50%", "1/3". Shown as a chip beside the
+   * condition, for the narrow layout where the bar is dropped for height.
+   */
+  readonly progressLabel?: string;
   readonly testId?: string;
 }
 
@@ -16,6 +21,7 @@ export function QuestCard({
   name,
   condition,
   progress,
+  progressLabel,
   testId,
 }: QuestCardProps): React.JSX.Element {
   return (
@@ -25,7 +31,14 @@ export function QuestCard({
       </span>
       <span className={styles.kicker}>Current Quest</span>
       <h3 className={styles.name}>{name}</h3>
-      <p className={styles.condition}>{condition}</p>
+      <p className={styles.condition}>
+        {condition}
+        {progressLabel === undefined ? null : (
+          <span className={styles.count} data-testid="quest-count">
+            {progressLabel}
+          </span>
+        )}
+      </p>
       {progress === undefined ? null : (
         <div className={styles.progress}>
           <Meter label={`${name} progress`} value={progress} slim tone="gold" />

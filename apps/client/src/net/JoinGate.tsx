@@ -10,7 +10,7 @@
 
 import { useEffect, useState } from 'react';
 import { Play } from 'lucide-react';
-import { DEMO_CHARACTERS, type CharacterId } from '@roomate/content';
+import { DEMO_CHARACTERS, type CharacterId, t } from '@roomate/content';
 import { normaliseRoomCode } from '@roomate/shared';
 import { unlockAudio, playSound } from '../audio/bus.ts';
 import { takenCharacters } from './config.ts';
@@ -77,7 +77,7 @@ export function JoinGate({ initialCode, onJoin }: JoinGateProps): React.JSX.Elem
         </p>
 
         <label className="join__label" htmlFor="join-name">
-          Your name
+          {t('join.name.label')}
         </label>
         <input
           id="join-name"
@@ -87,7 +87,7 @@ export function JoinGate({ initialCode, onJoin }: JoinGateProps): React.JSX.Elem
           maxLength={16}
           autoComplete="off"
           onChange={(event) => setName(event.target.value)}
-          placeholder="Raccoon"
+          placeholder={t('join.name.placeholder')}
         />
 
         <span className="join__label">Your raccoon</span>
@@ -110,7 +110,7 @@ export function JoinGate({ initialCode, onJoin }: JoinGateProps): React.JSX.Elem
         </div>
 
         <label className="join__label" htmlFor="join-code">
-          Flat code (leave empty to open a new one)
+          {t('join.code.label')}
         </label>
         <input
           id="join-code"
@@ -120,7 +120,7 @@ export function JoinGate({ initialCode, onJoin }: JoinGateProps): React.JSX.Elem
           maxLength={4}
           autoComplete="off"
           onChange={(event) => setCode(normaliseRoomCode(event.target.value))}
-          placeholder="BCDF"
+          placeholder={t('join.code.placeholder')}
         />
 
         <button

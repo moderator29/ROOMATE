@@ -11,6 +11,8 @@
  * through `formatCoinsFull`.
  */
 
+import { DISPLAY_LOCALE } from './numbers.js';
+
 /** Internal currency code. Carried on the data so a later pack is additive. */
 export const COIN_CODE = 'RMC';
 
@@ -32,7 +34,7 @@ export function money(amountMinor: number, currency: string = COIN_CODE): Money 
   return { amountMinor: Math.round(amountMinor), currency };
 }
 
-const GROUPED = new Intl.NumberFormat('en', { useGrouping: true });
+const GROUPED = new Intl.NumberFormat(DISPLAY_LOCALE, { useGrouping: true });
 
 /** Drops a trailing `.0`, so it reads `2K` and not `2.0K`. */
 function short(value: number, suffix: string): string {

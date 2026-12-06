@@ -14,12 +14,13 @@ import {
   CAMERA,
   DEFAULT_HOUR,
   FLAT_3B,
+  LIGHTING,
   type CameraZoom,
   type ObjectDef,
   type RoomId,
 } from '@roomate/content';
 import { Apartment } from './Apartment.tsx';
-import { CameraRig, PITCH, cameraOffset } from './CameraRig.tsx';
+import { CameraRig, cameraOffset } from './CameraRig.tsx';
 import { Cutaway } from './lighting/Cutaway.tsx';
 import { SunRig } from './lighting/SunRig.tsx';
 import { SceneLife } from './lighting/SceneLife.tsx';
@@ -87,12 +88,6 @@ function devZoom(): CameraZoom | null {
  */
 const DEFAULT_FOCUS: readonly [number, number, number] = [5.2, 0, 2.5];
 
-/**
- * Renderer exposure. Scene tuning that would be better off in
- * `packages/content` beside `TIME_OF_DAY`; that package belongs to another
- * agent this pass, so it is a named constant here and flagged in the report.
- */
-const EXPOSURE = 1.08;
 
 /** The top of a mug, where the steam leaves it. */
 const topOf = (object: ObjectDef): readonly [number, number, number] => [
@@ -119,7 +114,7 @@ export function HouseScene({
 
   // The rig settles the real distance once it knows the viewport; this is
   // only where the camera starts, so the first frame is not from the origin.
-  const start = cameraOffset(range ?? CAMERA.distanceNear, PITCH.landscape);
+  const start = cameraOffset(range ?? CAMERA.distanceNear, CAMERA.pitchLandscape);
 
   const { centre, steamAt, motesAt } = useMemo(() => {
     const shown = rooms ? FLAT_3B.rooms.filter((r) => rooms.includes(r.id)) : FLAT_3B.rooms;
@@ -157,7 +152,7 @@ export function HouseScene({
          * deliberate: the references are a bright room.
          */
         toneMapping: NeutralToneMapping,
-        toneMappingExposure: EXPOSURE,
+        toneMappingExposure: LIGHTING.exposure,
       }}
       camera={{
         fov: CAMERA.fov,

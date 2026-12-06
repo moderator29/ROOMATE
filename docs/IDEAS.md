@@ -377,3 +377,427 @@ their grey capsule.
 - **A `/health` page on the client.** One route that prints the commit SHA and
   whether `server.json` resolved. Makes "is the founder on the new build, and
   is Railway wired?" a glance instead of a conversation. Small.
+
+## 6 Dec 2026 — from the interface and game-feel pass
+
+- **A sound for the fridge is not the same as a sound for a win.** The set is
+  now eleven generated sounds and they all come from the same two oscillators.
+  A short pass with a proper synthesis recipe per family — wooden for the
+  flat, glassy for money, brassy for goals — would make the game sound like
+  somebody designed it. Medium.
+- **Reduce-motion and haptics belong on the Settings screen.** The plumbing
+  is in (`setHapticsEnabled`, `data-motion="reduced"`); it needs two rows and
+  a line of copy. Lane B's screen, ten minutes. Small.
+- **A `useSpring` for numbers that matter.** `useCountUp` eases linearly to a
+  target; a reward would land harder with a spring that overshoots and
+  settles, matching `--ease-pop`. One hook, used by coins, XP and meters.
+  Small.
+- **Toast priority and a queue.** Three show at a time and the rest are
+  dropped from view. A priority field in the store would let "Rent is due" cut
+  ahead of "Saved", and a queue would show the overflow rather than lose it.
+  Small, but it is Lane B's store.
+- **A single `feedback` call on the sim's own events.** Right now the HUD
+  wires sounds per component. A table mapping each `SimEvent` kind to a
+  `FeedbackKind` would mean a new chore or a new prank gets its sound for
+  free, and the whole game could be re-voiced from one file. Medium.
+
+## 6 Dec 2026 — Lane B, second pass
+
+- **Tap a receipt to see the thing that caused it.** The ledger now records
+  every move of the jar with a time and a label. Carrying the `SimEvent` id
+  alongside the amount would let a receipt open the event's own line — "The
+  landlord knocked. 09:12. -1,200" — and turn the recap into a diary. Medium.
+- **A season that ends.** The leaderboard holds seven days and calls it
+  Season 1. Four leases, then a closing card with the best week, the worst
+  day and a keepsake badge on the profile, gives the game a reason to come
+  back next month. Medium.
+- **Spend the lease report card.** The week card ends on "Next week" and
+  nothing else. One choice there — pay rent early, stock the kitchen, throw a
+  party — would make the week's earnings mean something before the next day
+  starts. Medium, needs a sim rule.
+- **Handedness properly, not just the stick.** The setting exists and the
+  stick honours it; the HUD action cluster does not move. Doing the whole
+  thumb zone as one mirrored layer — stick, actions, emotes, the quest card's
+  side — would be a real accessibility feature rather than a toggle. Small
+  once the HUD owner agrees the layout.
+- **An offline day.** Everything the recap needs is already persisted. A
+  short "while you were out" card on Home — what the roommates did, what the
+  flat cost — would give the game a reason to be opened at breakfast. Medium.
+
+## 6 Dec 2026 — from the greeting fix and the flat's opening minutes
+
+- **Start the roommates where they live, not in the hall.** `createAgents`
+  seats everyone on the apartment's spawn points, which all sit inside a metre
+  of the front door, so at second zero the player is standing in a huddle of
+  raccoons and can finish "Meet the Roommates" with two taps before walking
+  anywhere. `RoommateDef` already carries `bedObjectId`, so each one could
+  start at their own bed instead, and the opening quest would become what its
+  title promises: a tour of the flat where you find two strangers in their
+  rooms. I did not ship this because it changes the first ten seconds the
+  founder sees and the spec does not settle it. **I recommend it.** Small
+  change in `createAgents`, needs a look at whether an agent pathing out of a
+  bedroom at t=0 ever wedges in the doorway. Small.
+- **A "met" mark on the nameplate.** Now that greeting is a deliberate act,
+  the plates are the obvious place to show who you have already said hello to:
+  a small tick beside the name, or the name in jade once met. It would turn
+  the opening quest into something you can read off the room instead of off
+  the card. Lane C's plate, half an hour. Small.
+- **Quest progress on a phone.** `hud/QuestCard.tsx` deliberately drops the
+  progress bar below 768px — the comment is right that the flat is the game —
+  but it means the main target device shows no sign that a greeting counted
+  except the speech bubble. A "1/2" counter in the condition line costs no
+  height and no furniture. Small.
+- **Let the player start a conversation, not just a greeting.** The greet
+  button is a one-shot: say hello once and the roommate is met for good. The
+  same button could stay, becoming "Chat" afterwards, and pull from the speech
+  tables the agents already use — a cheap way to make the flat feel inhabited
+  rather than populated, and it reuses `packages/content`'s lines rather than
+  needing new ones. Medium.
+- **A reachability test in CI for every quest.** The opening quest shipped
+  three times in one day in a state where it could not be completed, and every
+  unit test passed each time. `packages/sim` can afford a test per quest that
+  drives a scripted player through the real flat and asserts the quest reaches
+  `done` — slow, deterministic, and it would have caught all three. Medium,
+  and it is the single highest-value test this project could add.
+
+## 6 Dec 2026 — Lane B, queue 3
+
+- **Teach the third thing: needs.** The two control tips work because they
+  clear on the deed. A third, fired the first time a need drops under a
+  quarter — "Hungry. The fridge is in the kitchen." — would finish the job
+  without a tutorial. Small.
+- **A real friends list behind `/health`.** The server already knows which
+  flats are open and how full they are. Listing them with a room code and a
+  Join button turns "Who is about" from a count into the multiplayer front
+  door. Medium, needs a server route per room.
+- **Chore of the day.** The Destinations list now shows what the flat holds.
+  Picking one each morning, worth double, would give a player a reason to
+  open the app before the rent is due. Small, one sim rule.
+- **Pause should pause.** The sheet stops the player, not the clock. Holding
+  the sim while the menu is open, and saying so, would make leaving mid-day
+  feel safe rather than costly. Medium, and it is Lane A's clock.
+- **Grade lines by what actually happened.** The three lines per band read
+  well, but a line that names the day's worst moment — the burnt dinner, the
+  missed bin — would land harder. The ledger already records the events.
+  Medium.
+
+## 6 Dec 2026 — Lane C, second pass
+
+- **A compass ring for the whole flat, not just the quest.** The off-screen
+  arrows built for the opening quest could serve any "where is it" moment:
+  the bin that needs taking out, the roommate who owes you money, the event
+  that just fired in another room. One component, a list of world points
+  with a colour and a reason, and a rule for how many may show at once.
+  Medium; the arrow layer already exists.
+- **Let a nameplate carry a mood, not only a job.** The plate says
+  "Working"; it could also carry a small face or colour for how that is
+  going — fed by the roommate's needs, which the sim already tracks. It is
+  what turns three labels into three characters. Small.
+- **Speak the room, not only the raccoon.** Footstep surfaces are in; the
+  next step is a quiet room tone per room (kitchen hum, bathroom tile echo)
+  that cross-fades as you walk through a doorway, and a short reverb send on
+  the bathroom. Medium, and it would make the flat feel built rather than
+  drawn.
+- **A phone layout mode for the HUD, chosen once rather than patched.** Four
+  separate media queries now move the needs panel, the cards, the action
+  button and the quest card on narrow screens. One declared phone layout —
+  what lives in the top strip, what lives in the thumb corners, what is
+  dropped — would be easier to hold to and easier to review against the
+  boards. Medium.
+- **A screenshot test that fails on overlap.** Every HUD collision this pass
+  (pause over needs, quest card over the player, stick over actions) was
+  found by eye or by a one-off script. A Playwright test that walks a list
+  of HUD boxes at the five sizes and fails when two that must not touch do
+  would catch the next one before a human sees it. Small, and it pays for
+  itself immediately.
+- **Decide the first-load budget, then hold it.** CLAUDE.md asks for initial
+  JS under 450 KB gzipped; the build ships 460 KB, and 335 KB of that is
+  three.js plus the animation data for the rotating raccoon on the title
+  screen. I measured a fix and reverted it, because the raccoon needs that
+  code and deferring it bought nothing (the numbers are in `docs/TODO.md`).
+  Two honest ways out, and this one is yours: **raise the line to 500 KB gz**
+  and keep the raccoon — my recommendation, it is a game and the raccoon is
+  the first thing that says so — or **bake the title raccoon to a still
+  image** and get back under 450 KB with 335 KB to spare, at the cost of the
+  one moving thing on the first screen. Either is small to do; the choice is
+  what matters.
+
+## 6 Dec 2026 — Lane C, third pass
+
+- **Put the overlap test on every HUD change, not only the flat.** The same
+  data-driven rules would cover the shop, the map and the settings sheet: a
+  list of pairs per screen, one spec. Small, now that the first one exists.
+- **A layout contract instead of media queries.** The HUD now has rules in
+  CSS and matching numbers in the test (thumb corners, the stage). Those
+  numbers should be tokens both sides read, so moving a corner moves the
+  test with it. Small.
+- **Name every wait in the game, not just the kit.** `LoadingState` exists;
+  the places that still show a bare ring are outside this lane. A pass over
+  them would make slow connections feel handled rather than broken. Small.
+- **The day's turn deserves more than the pill.** The bell and the icon roll
+  are in; the room's light changing with it — warmer at dusk, blue at night
+  — is the other half, and it is the single biggest thing left for how the
+  flat feels. Medium, and it is Lane A's lighting.
+
+## 6 Dec 2026 — Lane B, queue 4
+
+- **Make a bought thing do something.** A consumable should move a need:
+  noodles fill hunger, coffee buys back energy, the biscuit tin is a slow
+  snack. That needs a `use item` intent in `packages/sim` and a line in
+  `localGame.ts` to apply it, so it is somebody else's lane — but it is the
+  difference between a shop and a shop screen. Small in code, large in how
+  the economy reads.
+- **Keepsakes should appear in the flat.** The plant, the rug, the lamp and
+  the speaker are props the room already knows how to draw. Owning one
+  putting it in the room is the strongest reason to spend coins we could
+  ship this week. Medium, and it is Lane A's scene.
+- **Let the player pick the start hour on a new save.** Two in the afternoon
+  is right for a demo; a player starting a real week might want the morning.
+  One segmented control on the create screen, one field on the profile.
+  Small.
+- **A second e2e like the greeting one, for the day's end.** Finish a day,
+  assert the recap appears with a grade and the jar's receipts add up. The
+  opening-quest spec proved the pattern works; the recap is the other thing
+  a founder will click. Small.
+- **Say what an item does before it is bought.** Each tile shows a joke and a
+  price; once items have effects, the effect belongs on the tile beside the
+  price, in the same place every time. Small, and it should land with the
+  effects themselves.
+- **Attack the server on purpose, in a committed test.** The room-creation
+  hole this session was found by sending eight requests at the matchmaker by
+  hand, and the reservation registry that closes it is unit tested — but
+  nothing in CI sends the attack itself. A small suite that boots the server
+  on a spare port and tries the things an unfriendly client would (houses
+  under invented codes, a code claimed twice, the create limit, a flood of
+  messages, a message from a strange origin) would turn a one-off afternoon
+  into a standing guarantee. Medium, and it is the difference between "we
+  fixed it" and "it stays fixed".
+- **A rate limit the matchmaker actually sees.** Express cannot gate
+  `/matchmake`: Colyseus answers it first, measured. Either wrap the
+  controller's invoke path or put the limit in front of the process. Worth
+  deciding before launch, because it is the only unbounded route left and a
+  four-letter code space is small enough to walk. Small once the approach is
+  chosen.
+- **Say the room code out loud, once.** The server mints it now, so the host
+  learns their code from the server rather than from their own browser. That
+  is the moment to make something of it: the code arriving as a little
+  stamped-on-the-door animation, read aloud by the HUD, copyable in one tap.
+  It is the one piece of text a player has to give to a friend, and right now
+  it appears in the address bar. Small, and it is the first thing two people
+  playing together will touch.
+
+## 6 Dec 2026 — Lane B, queue 5
+
+- **Keepsakes standing in the flat (scoped).** The plant, the rug, the lamp
+  and the speaker should appear in the room once bought. The data and the
+  state are small and mine: a `KEEPSAKE_SPOT` table in `packages/content`
+  giving each keepsake item id a room, a position and a facing in Flat 3B,
+  and `profile.owned` already says what is owned, so nothing new has to be
+  persisted for a first pass. What I cannot write is the other half, in
+  `scene/`: a component that reads the owned list and draws those props at
+  those spots, using the prop meshes the room already has. Two further
+  steps once that exists, in order: an interaction on the ones that deserve
+  one (the lamp is a light, the speaker lifts social), and letting the
+  player choose the spot instead of the table. Medium, and it is the
+  strongest reason to spend coins we could ship this week.
+- **A need the shop cannot reach.** Hygiene has no consumable. A bar of soap
+  or a dry shampoo would complete the set and make the shower less of a
+  chore gate. Tiny: one entry in `SHOP_ITEMS` with a `use`.
+- **Show the effect before the coins are spent.** The shop tile says a joke
+  and a price; now that items do something, it should say what, in the same
+  place on every tile, the way the pocket rows do. Small.
+- **A fast-forward for demos, not for players.** The e2e cannot watch a day
+  turn because a day is 36 real minutes. A dev-only time scale on the loop
+  (behind `import.meta.env.DEV`, off in any build a player sees) would let
+  the suite test the rollover, the recap and the rent falling due for real.
+  Small, and it would retire the biggest untested chain in the project.
+- **One honest spelling sweep.** The 5 Dec decision makes the in-world word
+  "roomate". Nine player-facing strings had drifted back to "roommate" and
+  are fixed, but the internal identifiers (`roommatesMet`, `roommates-met`,
+  `roommate-stack`) still use the ordinary spelling, as that decision
+  allows. Worth one rename pass when the fleet is idle, so a new engineer
+  does not re-learn which spelling goes where. Small but wide.
+
+## From Lane C's fourth pass
+
+- **One red, not two.** Reference 04 spends its whole saturation budget on a
+  single small red plant pot; our flat spends it on a sofa that fills a third
+  of the phone frame. Muting `PALETTE.fabric` toward a dusty terracotta and
+  moving the loud red onto one small prop would make the room look designed
+  rather than lit. Half a day, and it changes what the founder sees, so it is
+  a proposal and not a change.
+- **A ceiling, or a cut that reads as one.** Reference 05 closes the room with
+  a greige ceiling plane and reference 03 shows neutral dark beyond the cut
+  walls. Either would end the sky band. Small in `scene/`, large in how
+  finished the flat looks.
+- **Doors that change the sound, not just the tone.** The room tone already
+  cross-fades; a closed bathroom door could also low-pass everything outside
+  it, which is one more node on the send and makes a shut door mean something.
+- **A tap you can leave running.** The bathroom bed has two drips a loop. If
+  the sink interaction left the tap on, the drip could become a run, the
+  reverb could open, and a roommate could shout about the water bill. Cheap
+  audio, good comedy.
+- **Film every flourish.** The hour turn only revealed its blank frame once it
+  was photographed frame by frame at 85 ms. A small `docs/screens` convention
+  of eight-frame strips for each animation would catch the next one.
+
+## From Lane C's fifth pass
+
+- **Health is coral, and so is an empty bar.** The HUD board gives Health a
+  red fill, and a need in its critical band is now also red. The mark and the
+  label colour keep them apart, but a different hue for Health — or a
+  different treatment for critical, such as a hatched fill — would be
+  cleaner. Small, and it touches the founder's board, so it is a proposal.
+- **A need that is about to cost should say what fixes it.** The bar knows it
+  is low; the flat knows where the fridge is. Tapping a low bar could put a
+  marker over the thing that fixes it. Half a day, and it turns a warning
+  into a verb.
+- **The curtain could carry the day's first line.** It is up for about a
+  third of a second with nothing on it. One line of the flat's own copy, the
+  way the boot screen does it, would make the wait feel authored.
+- **One sound budget, written down.** We now generate 28 sounds. A short
+  table of what each is for and how loud it sits, beside the recipes, would
+  stop the set drifting into noise as it grows.
+- **Film every transition, not just flourishes.** The strips found the HUD
+  painting on a void, which nobody had seen at speed. A committed Playwright
+  job that strips the six main route changes on every push would catch the
+  next one before a tester does.
+
+## 6 Dec 2026 — Lane A, from the re-audit and the night's measurements
+
+- **Three visual calls that are the founder's, not mine.** Each is a dated
+  decision on one side and a reading of the references on the other, and each
+  is the most visible thing in its part of the frame. (1) The steel-blue sky
+  band and its city above the cut walls: references 03 to 06 show an enclosed
+  room, a greige ceiling, or neutral dark beyond the walls — none shows sky —
+  but the backdrop is a dated 5 Dec decision and the city matches the title
+  screen. (2) The cap rail at 1.6 m on a 2.6 m wall, which is 62% of its
+  height; `docs/VISUAL_TARGET.md` sources that number from reference 04 and a
+  second reading puts the rail at 45 to 55%. I could not reproduce either
+  figure from the image: every column I sampled runs through a plant or a
+  chair. (3) The camera pitch, about 45 to 50 degrees, which matches
+  references 03 and 05 and is steeper than 04. One number each, in
+  `packages/content`; each is a ten-minute change and a different-looking
+  game. Small as work, large as a decision.
+- **The living room is not under-furnished; it is tightly framed.** It carries
+  thirty objects — a table and four chairs, a sideboard, a shelf, three
+  plants, bunting, a sign, clutter on every surface — and a review of the
+  screenshots counted six, because the rest are outside the camera. Worth
+  knowing before anyone adds props: the fix for "it looks half furnished"
+  is the camera, not more furniture. Medium, and it belongs with the pitch
+  decision above.
+- **Make the e2e suite say which server it needs.** Tonight's full phone
+  sweep reported eleven failures against a static build somebody had left
+  serving on the port, because the dev-only query routes do not exist in a
+  build and the multiplayer specs want a game server. Every one of those
+  failures was the harness, not the game, and finding that out cost half an
+  hour. Each spec should declare what it needs — `dev`, `server`, or neither
+  — and skip with a one-line reason rather than fail. Small, and it pays for
+  itself the first time it fires.
+- **A seeded screenshot route for the flat.** Every visual check tonight
+  needed the game driven to the flat first — a profile seeded into
+  `localStorage`, a hash navigation, a wait on the canvas — which is most of
+  the cost of a screenshot and all of the flakiness. A dev-only route that
+  takes a seed, a time of day and a camera and renders the flat with no HUD
+  would turn a visual regression check into one `goto`. Small to medium, and
+  it would have made all three decisions above a side-by-side instead of a
+  paragraph.
+- **Attack the server in CI, not by hand.** The room-code hole was found by
+  running the built server and firing invented codes at it, and the fix is
+  guarded by unit tests on a pure registry — which is the right place for the
+  rule, but nothing in CI would notice if the route stopped applying it. A
+  committed spec that starts the real server and tries the attacks that
+  worked (an invented code, a code claimed twice, a stale reservation, a
+  create from a stranger's origin, the cap) would. Medium, and it needs the
+  server in the e2e harness, which the item above also wants.
+
+## From Lane C's sixth pass
+
+- **The joystick should look like a control.** It is a 34% panel wash with a
+  14% border over a pale wooden floor. A darker ring, or a thin gold arc that
+  fills as the stick is pushed, would make it read as a thing you hold rather
+  than a smudge. Tiny, and it is the first thing a player touches.
+- **A side rail at desktop, not a bottom bar.** The tab bar is correct now,
+  but at 1440x900 it still lies across the floor of the room. A vertical rail
+  down the right edge would hand the room back and use the landscape width
+  the way section 3 asks for. Half a day, and it changes the founder's board,
+  so it is a proposal.
+- **Publish every projected point, not just plates.** `overlay/placements.ts`
+  now carries the numbers for one kind of anchor. If the projector published
+  all of them, the de-clutter pass, the off-screen arrows and anything later
+  that needs to know where a thing is on screen would share one source and
+  the HUD would never touch the DOM for geometry again.
+- **A frame budget in content, beside `RENDER_QUALITY`.** The ladder now
+  lives in content. The next number that belongs beside it is the triangle
+  and texture budget per raccoon, so the asset pipeline and the renderer are
+  held to the same figure written in one place.
+- **Film at the small phone first.** The 360x780 strip found the stranded
+  pause button that the 390 strip did not. The smallest target is where a
+  layering mistake shows first; it should lead the screenshot pass, not
+  follow it.
+
+## 2026-12-06 — Lane B, after the truth passes
+
+- **A pseudo-locale, behind the dev query flags.** `t()` takes variables
+  now, so `?locale=pseudo` could return every line padded and accented
+  ("Ðáý 3 ⟩⟩"). One afternoon, and it shows every clipped pill and every
+  sentence still typed into a screen without waiting for a translator.
+- **A contrast palette worth the name.** High contrast currently moves the
+  weakest text from 4.9:1 to 5.2:1. A second token set that takes body text
+  past 7:1 and thickens the panel outlines would make the setting worth
+  switching on. Half a day, and it touches `styles/`, so it is a proposal.
+- **A save-health line in Settings, not only a toast.** The notice tells a
+  player once that this browser will not keep tonight. Settings should also
+  say it in a quiet row, since the toast is gone by the time they wonder
+  why yesterday is missing. Two hours.
+- **One staging helper for the card bands.** The recap stages four bands by
+  hand with a timer per band, and the footer bug came from doing the same
+  trick in CSS twice. A `useStagger(count)` hook plus one `.stagger` class
+  would hold the pattern once for the recap, the week card and anything
+  later. Two hours.
+- **A seat-reservation test on the server, not only in the browser.** Four
+  reservations fit and the fifth is refused — that is one `fetch` loop
+  against the matchmaker and it takes a second, where the browser version
+  takes four software-rendered pages and two minutes. Keep the browser test
+  for the message the fifth player sees; measure the seats in Node.
+
+## From Lane C's seventh pass — the thing in the pack that embarrasses me most
+
+Open `contact-desktop-1440x900.png` and look at eight tiles in a row:
+Leaderboard, Friends, Inventory, Stats, Settings, Profile, Events, Shop.
+Every one is a phone-width column parked in the middle of a 1440px window
+with a third of the screen empty on each side, and a tab bar stretched the
+full width underneath it like a shelf nobody put anything on. It is the
+single clearest sign in the pack that this was built on a phone and then
+let out at other sizes, and section 3 asks for the opposite: use the extra
+room, do not centre a phone in it.
+
+It is not a hard fix and it does not need new screens. Three changes would
+carry most of it:
+
+- **Two columns past 1000px.** The list on the left, the detail or the
+  empty state on the right. Friends, Leaderboard and Events are already
+  shaped like that; they just never split.
+- **A side rail instead of a bottom bar** on wide screens, which also fixes
+  the in-flat bar still lying across the floor of the room.
+- **A width for the reading column**, so Settings and Profile stop at a
+  comfortable measure instead of a phone's 390px, and the cards grow into
+  the space they are given.
+
+Half a day each, no new art, and it is the difference between a demo that
+looks like a phone game someone opened on a laptop and one that looks made
+for the screen it is on.
+
+## 2026-12-06 — from the wide-layout queue (Lane C)
+
+- **The rail should carry the wordmark and the coin chip.** It is 216px of
+  night with five items in it and a lot of nothing under them; the brand at
+  the top and the purse at the bottom would make it a frame rather than a
+  list. Small.
+- **Settings and Profile keep their rail.** They are the only wide screens
+  with no navigation, so the whole frame jumps 216px when you open them from
+  Home. Same rail with nothing lit, or a "Back to Home" item above it. Small.
+- **A first-run panel for the three empty screens.** Stats, Leaderboard and
+  Inventory are honest but bare on a laptop at day zero: one card that shows
+  what the first day will put there would fill the frame with the promise
+  instead of the void. Small, copy only.

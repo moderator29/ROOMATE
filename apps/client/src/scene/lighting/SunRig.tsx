@@ -19,7 +19,13 @@
 
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { Color, type AmbientLight, type DirectionalLight, type HemisphereLight, type Object3D } from 'three';
+import {
+  Color,
+  type AmbientLight,
+  type DirectionalLight,
+  type HemisphereLight,
+  type Object3D,
+} from 'three';
 import { IDLE, LIGHT_POOL, PALETTE } from '@roomate/content';
 import { setPoolStrength } from '../props/materials.ts';
 import { Backdrop } from './Backdrop.tsx';
@@ -129,11 +135,7 @@ export function SunRig({ hours, centre, reach = 12 }: SunRigProps): React.JSX.El
       <object3D ref={aim} position={[centre[0], 0, centre[1]]} />
       <hemisphereLight ref={fill} args={[sky.sky, ground, sky.hemisphere]} />
       {/* The green walls lighting each other, and everything between them. */}
-      <ambientLight
-        ref={bounce}
-        color={BOUNCE.colour}
-        intensity={sky.hemisphere * BOUNCE.ofFill}
-      />
+      <ambientLight ref={bounce} color={BOUNCE.colour} intensity={sky.hemisphere * BOUNCE.ofFill} />
       <directionalLight
         ref={sun}
         position={[sky.sunPosition[0], sky.sunPosition[1], sky.sunPosition[2]]}

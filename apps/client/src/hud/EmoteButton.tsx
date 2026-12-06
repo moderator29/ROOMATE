@@ -8,7 +8,8 @@
 import { useState } from 'react';
 import { CircleAlert, Heart, MessageCircle, Moon, Smile } from 'lucide-react';
 import type { EmoteMark } from '@roomate/shared';
-import { tap } from '../ui/index.ts';
+import { EMOTE_COPY, t } from '@roomate/content';
+import { feedback, vars } from '../ui/index.ts';
 import { useGameStore } from '../game/store.ts';
 import type { GameApi } from '../game/types.ts';
 import styles from './hud.module.css';
@@ -40,10 +41,10 @@ export function EmoteButton({ game }: EmoteButtonProps): React.JSX.Element {
                 key={mark}
                 type="button"
                 className={styles.iconButton}
-                style={{ animationDelay: `${index * 30}ms` }}
-                aria-label={`Emote: ${mark}`}
+                style={vars({ '--i': String(index) })}
+                aria-label={t(EMOTE_COPY[mark])}
                 onClick={() => {
-                  tap();
+                  feedback('select');
                   game.emote(mark);
                   setOpen(false);
                 }}
@@ -60,7 +61,7 @@ export function EmoteButton({ game }: EmoteButtonProps): React.JSX.Element {
         aria-expanded={open}
         data-testid="emote-button"
         onClick={() => {
-          tap();
+          feedback(open ? 'close' : 'open');
           setOpen(!open);
         }}
       >

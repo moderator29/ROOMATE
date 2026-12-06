@@ -5,10 +5,37 @@ process on Railway that holds the websockets. They find each other through one
 environment variable, `VITE_SERVER_URL`, which is baked into the client at
 build time, and one allowlist on the server, `ALLOWED_ORIGINS`.
 
-> **Status, 5 December 2026: not deployed yet, but everything that can be
-> done without an account has been done and proved.** The one remaining step
-> is connecting Railway, and pointing the client at it is now a one-line text
-> edit rather than a rebuild. Read **section 0** first.
+> **Status, 6 December 2026: GitHub is connected to Vercel and the first
+> production deploy is being triggered by this commit.** Railway is not
+> connected, and for the demo it does not need to be — see "Railway is not
+> required to test the demo" below.
+
+### Railway is not required to test the demo
+
+Checked against the built bundle, not assumed: there is no Colyseus, no
+WebSocket and no socket code in the shipped JavaScript. The flat, the
+raccoon, the needs, the chores, the day ending and all nineteen screens run
+entirely in the browser.
+
+The only multiplayer interface that ever existed was `net.html`, the
+two-browser test harness, and it was taken out of the production build on
+6 December because it is an unfinished developer page and was being
+published to a public URL. So a Railway service deployed today would pass
+its health check and then sit idle: nothing in the shipped game knows how
+to reach it.
+
+That is a gap, not a design. Closing it means either building a real
+"invite a roommate" entry in the shell, or republishing the harness at a
+hidden URL for testing. Until one of those exists, `VITE_SERVER_URL` and
+`ALLOWED_ORIGINS` have nothing to do.
+
+### Do not import the extra directories Vercel offers
+
+On connecting the repository Vercel detects `apps/server` and `apps/client`
+as "2 deployable directories" and offers to import them. Dismiss it. The
+`roomate` project builds the whole monorepo from the repository root, which
+is what `vercel.json` describes; importing those directories creates two
+more projects pointed at the same repository.
 
 ---
 

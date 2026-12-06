@@ -820,3 +820,68 @@ old save could not be read. This one starts fresh.", "Some days of your
 week could not be read, so they went." Nothing is blocked and nothing is
 retried behind their back: a save problem is a fact about this session,
 and the player decides what to do with it.
+
+## 2026-12-06 — A refused flat says which of the three things went wrong
+
+The house server can refuse to open a flat for three different reasons,
+and until today two of them reached the player as the third. 429 is the
+per-address create limit. 503 is a full building. 403 is the server not
+recognising the page's address at all — `ALLOWED_ORIGINS` unset, stale,
+or missing the domain we just deployed to.
+
+Only 429 and 503 had words. 403 fell through to "The house server did
+not answer. Check your connection." with a Retry button. That is a
+deployment mistake, presented to every player as their own broken wifi,
+offering them an action that can never work. It now has its own
+sentence, and `canRetry` is false, because no amount of pressing mends
+an environment variable.
+
+The full building had a second way of arriving as the same wrong
+sentence. The route's cap check is racy on purpose and the room's
+`onCreate` is the backstop; the backstop threw a plain `Error`, which
+came out of the route's catch as 500. It is a typed `BuildingFull` now,
+and the catch maps it to 503. Honest note: the race could not be
+reproduced — twelve creates fired in one tick against a cap of two gave
+two 200s and ten 503s both with the fix and with it patched out. This is
+insurance against a path that has been read and not seen.
+
+## 2026-12-06 — The network harness is not part of the game
+
+`/net.html` is the two-browser end-to-end test's driver. Its own header
+calls it a stand-in for the start screen. It was in the production build
+input, so it shipped with the game: a developer page, with hand-typed
+strings and no finish, on the live site for anyone with the URL.
+
+`build:web` — the command Vercel runs — now sets `ROOMATE_HARNESS=off`
+and the page is left out. A plain `pnpm build` still includes it, so the
+suite can drive a real production build locally. The deployed output is
+3.9 MB with one HTML file in it.
+
+The cost is that the locally tested production build is not byte-identical
+to the deployed one. It differs by one page that the game never links to.
+
+## 2026-12-06 — The flat is a fifth darker than reference 04, and that stays a question
+
+Measured, not guessed: modal colours on lit surfaces, our pale upper wall
+`#93957f` (luma 146) and cap rail `#a6a78d` (164) against 04's wall
+greens `#99b48b` to `#a4bd95` (167-177). §5 names 04 as the main target
+and asks for "soft even daylight"; 04 is high-key with shallow shadows
+and ours is not.
+
+The light rig was not changed. Raising the fill to 1.45, the sun to 1.35
+and the contact shadow to 0.30 was tried, rendered and measured: a 3.5
+per cent lift across every surface. Invisible against a 20 per cent gap,
+and it would have invalidated every screenshot in the proof pack to buy
+nothing.
+
+Closing it properly means lifting the authored greens. `#7ba169` really
+was sampled from 04 — nearest pixel distance 2 — but from a shaded
+instance, so the token starts below the reference's dominant wall green
+before the renderer takes its share. That is a palette change, the
+palette is already a recorded decision, and it changes every frame the
+founder has seen. It goes to him with renders rather than being settled
+here.
+
+Renderer exposure moved to `LIGHTING.exposure` in `packages/content` in
+the same pass, same value, because §8 puts tuning numbers there and its
+old comment already said so.

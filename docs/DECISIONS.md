@@ -789,3 +789,34 @@ landscape, where `--safe-bottom` is zero and the panel ran flush into the
 window: no bottom corners, and each pill's chunky under-edge clipped. It now
 sits at `calc(var(--safe-bottom) + var(--s-3))`. Measured before and after at
 both sizes: 0px below the bar, then 12px.
+
+## 2026-12-06 — One display locale, named once
+
+Numbers, percentages and lists are formatted through
+`packages/content/src/numbers.ts`, which exports `DISPLAY_LOCALE = 'en'`
+and `formatNumber`, `formatPercent` and `formatList` over `Intl`. Nothing
+else in the client names a locale, and `money.ts` reads it from there
+instead of passing `'en'` itself.
+
+This is a decision, not a placeholder: ROOMATE launches globally, and the
+thing that breaks in another language is never the paragraph a translator
+can see — it is `3 of 4`, `${value}%` and `a, b and c`, which are English
+punctuation wearing a number's clothes. One constant means the day the
+second language arrives there is one line to change and a scan
+(`screens/copyCoverage.test.ts`) that fails if anyone adds a second.
+
+## 2026-12-06 — A failed save is told to the player, once
+
+Three save failures used to happen in silence: storage refused outright
+(private mode, a locked-down phone, a full disk), a stored file that no
+longer parses, and a week where some days read and some do not. The game
+kept playing, which is right. The player was never told, which is not:
+they would have found out tomorrow, by its absence.
+
+`state/saveHealth.ts` collects the issue from whichever store hit it, and
+`screens/parts/SaveNotice.tsx` says it once per session in one friendly
+line — "This browser is blocking saves. Tonight will not be kept.", "Your
+old save could not be read. This one starts fresh.", "Some days of your
+week could not be read, so they went." Nothing is blocked and nothing is
+retried behind their back: a save problem is a fact about this session,
+and the player decides what to do with it.

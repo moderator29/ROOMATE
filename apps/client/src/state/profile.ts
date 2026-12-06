@@ -29,6 +29,7 @@ import {
   type PersonalityId,
 } from '@roomate/content';
 import { WELCOME_STEP_IDS, type WelcomeStepId } from './welcomeSteps.ts';
+import { reportSaveIssue } from './saveHealth.ts';
 
 const STORAGE_KEY = 'roomate.profile.v2';
 
@@ -81,6 +82,8 @@ const settingsSchema = z
     /** A short buzz on a press, where the browser offers one. */
     haptics: z.boolean().catch(true),
     textSize: z.enum(TEXT_SIZES).catch('regular'),
+    /** Which bottom corner the thumb stick sits in. */
+    stickSide: z.enum(['left', 'right']).catch('left'),
     highContrast: z.boolean().catch(false),
   })
   .catch({
@@ -92,6 +95,7 @@ const settingsSchema = z
     reducedMotion: false,
     haptics: true,
     textSize: 'regular',
+    stickSide: 'left',
     highContrast: false,
   });
 export type Settings = z.infer<typeof settingsSchema>;
@@ -153,6 +157,8 @@ const persistedSchema = z.object({
   stats: statsSchema,
   /** Defaulted so a profile written before the welcome journey still loads. */
   welcome: welcomeSchema.default(WELCOME_FRESH),
+  /** True once the in-flat control tips have been seen through. */
+  coached: z.boolean().default(false),
   /** Everything bought from the corner shop, by item id. */
   owned: ownedSchema.default({}),
   /** The player's own height and build, seeded from the character they pick. */
@@ -180,10 +186,12 @@ const DEFAULTS: PersistedProfile = {
     reducedMotion: false,
     haptics: true,
     textSize: 'regular',
+    stickSide: 'left',
     highContrast: false,
   },
   stats: { daysSurvived: 0, choresDone: 0, rentPaid: 0, snacksStolen: 0 },
   welcome: WELCOME_FRESH,
+  coached: false,
   owned: {},
   build: DEFAULT_BUILD,
 };
@@ -203,7 +211,10 @@ function read(): PersistedProfile {
   try {
     raw = window.localStorage.getItem(STORAGE_KEY);
   } catch {
-    // Private browsing on iOS can refuse storage entirely. Play on anyway.
+    // Private browsing on iOS can refuse storage entirely. Play on anyway,
+    // and say so: a session that will not survive a reload is worth knowing
+    // about before the player spends an hour in it.
+    reportSaveIssue('blocked');
     return DEFAULTS;
   }
   if (raw === null) return DEFAULTS;
@@ -211,6 +222,9 @@ function read(): PersistedProfile {
     const parsed: unknown = JSON.parse(raw);
     return parseProfile(parsed);
   } catch {
+    // There was a save and it cannot be read. Starting fresh is the only
+    // thing to do, but doing it quietly would look like theft.
+    reportSaveIssue('unreadable');
     return DEFAULTS;
   }
 }
@@ -221,6 +235,7 @@ function write(profile: PersistedProfile): void {
   } catch {
     // Storage full or blocked. The session still works; it just will not
     // survive a reload, which is better than losing the game to an exception.
+    reportSaveIssue('blocked');
   }
 }
 
@@ -239,6 +254,8 @@ export interface ProfileStore extends PersistedProfile {
   readonly consume: (itemId: string) => void;
   /** Adds to the lifetime counters the stats screen reads. */
   readonly addStats: (delta: Partial<PlayerStats>) => void;
+  /** Remembers whether the in-flat control tips have been seen. */
+  readonly setCoached: (value: boolean) => void;
   /** Marks one welcome step cleared. Clearing the same step twice is harmless. */
   readonly completeWelcomeStep: (id: WelcomeStepId) => void;
   readonly skipWelcome: () => void;
@@ -299,6 +316,11 @@ export const useProfile = create<ProfileStore>((set, get) => ({
     write(snapshot(get()));
   },
 
+  setCoached: (value) => {
+    set({ coached: value });
+    write(snapshot(get()));
+  },
+
   completeWelcomeStep: (id) => {
     const { done, skipped } = get().welcome;
     if (done.includes(id)) return;
@@ -334,6 +356,7 @@ function snapshot(store: ProfileStore): PersistedProfile {
     settings: store.settings,
     stats: store.stats,
     welcome: store.welcome,
+    coached: store.coached,
     owned: store.owned,
     build: store.build,
   };

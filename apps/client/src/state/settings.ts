@@ -9,7 +9,7 @@
  * Three jobs:
  *   1. The three volume sliders and the mute drive the audio bus.
  *   2. Text size, contrast, graphics quality and reduced motion are written
- *      to the document element, where `parts/accessibility.module.css` and
+ *      to the document element, where `styles/accessibility.css` and
  *      the renderer can read them.
  *   3. The vibration switch is handed to the component kit's haptics gate,
  *      so every buzz in the game answers to it and not just this screen's.

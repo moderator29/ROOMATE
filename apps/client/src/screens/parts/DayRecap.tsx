@@ -3,13 +3,16 @@ import { Brush, Coins, Moon, ScrollText, Sparkles, Users } from 'lucide-react';
 import {
   DAY_CHORE_TARGET,
   ECONOMY,
-  NEED_DISPLAY,
   formatCoinsFull,
+  formatNumber,
+  formatPercent,
+  NEED_DISPLAY,
   t,
   type DayGrade,
 } from '@roomate/content';
 import { formatClock } from '@roomate/sim';
-import { Button, Meter, cx, feedback, useCountUp, useReducedMotion, vars } from '../../ui/index.ts';
+import { Button, Meter, cx, useCountUp, useReducedMotion, vars } from '../../ui/index.ts';
+import { playDayGrade } from '../../audio/dayGrade.ts';
 import {
   endsLeaseWeek,
   summariseWeek,
@@ -85,8 +88,11 @@ function Recap({
   const earned = useCountUp(stage > 2 ? summary.purseEarned : 0);
 
   useEffect(() => {
-    feedback('goal');
-  }, []);
+    // The day's own sound, not one cheer for every grade: a D is
+    // acknowledged, an S is celebrated. Lane C's figure, three notes up or
+    // the same walked down and quieter, with the haptic to match.
+    playDayGrade(summary.grade);
+  }, [summary.grade]);
 
   useEffect(() => {
     if (reduced) {
@@ -115,13 +121,11 @@ function Recap({
         className={styles.card}
         role="dialog"
         aria-modal="true"
-        aria-label={`${t('recap.title')} ${String(summary.day)}`}
+        aria-label={t('recap.title.n', { day: summary.day })}
       >
         <header className={styles.head}>
           <div className={styles.headText}>
-            <span className={styles.day}>
-              {t('recap.title')} {summary.day}
-            </span>
+            <span className={styles.day}>{t('recap.title.n', { day: summary.day })}</span>
             <span className={styles.sub}>{t('recap.subtitle')}</span>
           </div>
           <div
@@ -142,17 +146,20 @@ function Recap({
             <Row
               icon={<Brush size={18} strokeWidth={2.4} />}
               label={t('recap.chores.done')}
-              value={`${String(summary.choresDone)} / ${String(DAY_CHORE_TARGET)}`}
+              value={t('recap.chores.value', {
+                done: formatNumber(summary.choresDone),
+                target: formatNumber(DAY_CHORE_TARGET),
+              })}
             />
             <Row
               icon={<Sparkles size={18} strokeWidth={2.4} />}
               label={t('recap.flat.clean')}
-              value={`${String(summary.cleanliness)}%`}
+              value={formatPercent(summary.cleanliness)}
             />
             <Row
               icon={<Moon size={18} strokeWidth={2.4} />}
               label={t('recap.needs.heading')}
-              value={`${needLabel} ${String(summary.lowestNeedValue)}%`}
+              value={`${needLabel} ${formatPercent(summary.lowestNeedValue)}`}
             />
           </div>
 
@@ -218,9 +225,11 @@ function Recap({
                 testId="recap-rent"
               />
               <span className={styles.rowHint}>
-                {formatCoinsFull(summary.balanceEnd)} {t('recap.rent.of')}{' '}
-                {formatCoinsFull(ECONOMY.rentAmount)} · {summary.daysUntilRent}{' '}
-                {t('recap.rent.days')}
+                {t('recap.rent.line', {
+                  have: formatCoinsFull(summary.balanceEnd),
+                  need: formatCoinsFull(ECONOMY.rentAmount),
+                })}{' '}
+                · {summary.daysUntilRent} {t('recap.rent.days')}
               </span>
             </div>
           </div>
@@ -242,7 +251,12 @@ function Recap({
           </div>
         </div>
 
-        <footer className={styles.foot}>
+        {/*
+          The way out arrives with the last band. Before this the header and
+          both buttons sat over a body that was still fading in, which read
+          as a screen that had finished when it had not.
+        */}
+        <footer className={cx(styles.foot, stage > 3 && styles.visible)}>
           <Button block onClick={onContinue} testId="recap-continue">
             {t('recap.continue')}
           </Button>

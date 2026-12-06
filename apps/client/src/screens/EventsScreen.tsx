@@ -70,7 +70,7 @@ export function EventsScreen(): React.JSX.Element {
           }}
           right={
             <Chip icon={<CalendarClock size={16} strokeWidth={2.6} aria-hidden />}>
-              {`${t('events.day')} ${String(today)}`}
+              {t('events.day.n', { day: today })}
             </Chip>
           }
         />
@@ -146,7 +146,7 @@ export function EventsScreen(): React.JSX.Element {
                 </Badge>
                 <span className={styles.questLine}>{done ? quest.done : quest.condition}</span>
                 <span className={styles.note}>
-                  {t('events.quest.due')} {quest.dueDay} ·{' '}
+                  {t('events.quest.due.n', { day: quest.dueDay })} ·{' '}
                   <img
                     className={styles.coin}
                     src="/brand/coin.svg"
@@ -192,9 +192,7 @@ export function EventsScreen(): React.JSX.Element {
                 data-testid={`events-log-${String(day.day)}`}
               >
                 <span className={styles.logGrade}>{day.grade}</span>
-                <span className={styles.logDay}>
-                  {t('events.day')} {day.day}
-                </span>
+                <span className={styles.logDay}>{t('events.day.n', { day: day.day })}</span>
                 <span className={styles.note}>
                   {day.choresDone} / {DAY_CHORE_TARGET} · {day.cleanliness}% ·{' '}
                   <img

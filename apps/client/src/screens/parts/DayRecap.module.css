@@ -187,6 +187,29 @@
   flex-direction: column;
   gap: var(--s-2);
   margin-top: var(--s-1);
+  /* Comes up with the last band: see the note in DayRecap.tsx. */
+  opacity: 0;
+  /*
+   * Hidden, not merely transparent: a button at opacity 0 is still tappable
+   * and still a Tab stop, so holding the footer back with opacity alone put
+   * two invisible buttons over the card for the first second.
+   */
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity var(--dur-base) var(--ease),
+    visibility var(--dur-base) var(--ease);
+}
+
+/*
+ * Specificity, not order: `.foot` is written below `.visible` in this file,
+ * so a plain `.visible { opacity: 1 }` lost to it and the footer stayed
+ * transparent for the whole recap. Both halves of the arrival live here.
+ */
+.foot.visible {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
 }
 
 @keyframes fade {

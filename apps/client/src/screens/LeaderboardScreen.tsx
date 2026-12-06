@@ -1,5 +1,5 @@
 import { Medal, Trophy } from 'lucide-react';
-import { t } from '@roomate/content';
+import { formatNumber, t } from '@roomate/content';
 import {
   Avatar,
   Badge,
@@ -96,7 +96,7 @@ export function LeaderboardScreen(): React.JSX.Element {
               <div className={styles.youText}>
                 <span className={styles.name}>{shownName}</span>
                 <span className={styles.note}>
-                  {t('stats.daysSurvived')}: {stats.daysSurvived}
+                  {t('stats.daysSurvived.n', { days: formatNumber(stats.daysSurvived) })}
                 </span>
               </div>
               <div className={styles.score}>
@@ -126,9 +126,7 @@ export function LeaderboardScreen(): React.JSX.Element {
                   <span className={styles.dayIcon} aria-hidden="true">
                     <Medal size={18} strokeWidth={2.4} />
                   </span>
-                  <span className={styles.dayLabel}>
-                    {t('events.day')} {day.day}
-                  </span>
+                  <span className={styles.dayLabel}>{t('events.day.n', { day: day.day })}</span>
                   <span className={styles.dayGrade}>{day.grade}</span>
                   <span className={styles.dayScore}>{day.score}</span>
                 </li>

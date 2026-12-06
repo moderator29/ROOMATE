@@ -71,8 +71,26 @@ test('the recap shows the day that ended, with a grade and the receipts', async 
   await expect(ledger.locator('li').first()).toHaveText(/\d\d:\d\d/);
   await expect(ledger.locator('li').first()).toHaveText(/[+-]/);
 
-  // And there is a way on from it.
-  await expect(page.getByTestId('recap-continue')).toBeEnabled();
+  // And there is a way on from it: on screen, opaque and pressable. The
+  // footer is held back while the bands arrive, and a button held back with
+  // opacity alone is still a tap target over a card that is not ready — so
+  // the opacity is asserted, not only the enabled state.
+  const onward = page.getByTestId('recap-continue');
+  await expect(onward).toBeVisible();
+  await expect(onward).toBeEnabled();
+  // A string, because the e2e project has no DOM types: the same way
+  // hud-layout.spec.ts reads computed styles out of the page.
+  await expect
+    .poll(async () =>
+      page.evaluate(`
+        (() => {
+          const button = document.querySelector('[data-testid="recap-continue"]');
+          const foot = button && button.parentElement;
+          return foot ? getComputedStyle(foot).opacity : '0';
+        })()
+      `),
+    )
+    .toBe('1');
   expect(errors).toEqual([]);
 });
 

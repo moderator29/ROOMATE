@@ -1,5 +1,5 @@
 import { Backpack, BadgeCheck, Utensils } from 'lucide-react';
-import { SHOP_ITEMS, formatCoinsFull, t } from '@roomate/content';
+import { formatCoinsFull, formatNumber, SHOP_ITEMS, t } from '@roomate/content';
 import { Badge, Button, EmptyState, Panel, Screen, TabBar, vars } from '../ui/index.ts';
 import { SHELL_TABS } from './navigation.tsx';
 import { useProfile } from '../state/profile.ts';
@@ -125,7 +125,10 @@ export function InventoryScreen(): React.JSX.Element {
                 </div>
                 {count > 1 ? (
                   <span className={styles.badge}>
-                    <Badge tone="jade" label={`${String(count)} carried`}>
+                    <Badge
+                      tone="jade"
+                      label={t('inventory.carried.n', { count: formatNumber(count) })}
+                    >
                       {count}
                     </Badge>
                   </span>

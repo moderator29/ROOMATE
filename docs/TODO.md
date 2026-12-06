@@ -1528,3 +1528,72 @@ next person should start from the measurements, not from the symptom.
       is satisfied, and chasing it means moving r3f or three, neither of
       which is a dated-decision-free change. Written down so nobody hunts it
       again.
+
+## 2026-12-06 — Lane B, queue 6: three truth passes
+
+- [x] **Every player-facing string in my lane goes through `t()`.** The
+      sweep covered `screens/`, `screens/parts/` and `game/`: attributes a
+      screen reader or a tooltip reads, sentences typed into JSX, toast and
+      error lines. Measured with the four scans the new test runs, the
+      count in those folders is **0** in every category.
+      `screens/copyCoverage.test.ts` is that scan, so a new screen is
+      covered the day it is written. Outside my lane the same scan still
+      finds **21** player-facing strings — 15 attributes and 6 sentences in
+      `ui/`, `hud/` and `net/` — handed to the lead.
+- [x] **The holes a translator could not have filled.** A sentence built
+      from fragments ("Day " + n), a ratio typed as `3 of 4`, percentages
+      made with `${value}%`, lists joined with `', '`, and a hardcoded
+      `'en'` inside `money.ts`. `packages/content/src/numbers.ts` now owns
+      one `DISPLAY_LOCALE` with `formatNumber`, `formatPercent` and
+      `formatList`, and `t()` takes variables.
+- [x] **Accessibility settings measured, not read.** Text size, high
+      contrast and reduced motion were each photographed off and on at 390
+      on the flat, the home screen and the recap. All three move real
+      pixels, including inside the HUD and the sheets: at "larger" the
+      clock pill goes 14px to 17.5px and the body 15px to 18.75px, so text
+      size reaches the HUD and not only the menus; reduced motion stops the
+      recap staging, the raccoon reveal and the toast slide. None of the
+      three is lying. Shots in `docs/screens/laneB/q6-a11y/`.
+- [ ] **High contrast is true but thin.** It does change the palette —
+      measured at 390, the dimmest text on Home goes from 4.9:1 to 5.2:1
+      and the clock pill from 12.9:1 to 13.8:1 — but a setting with that
+      name should do more than a third of a step at the one place it
+      matters. The tokens are in `styles/`, so this one is the lead's: the
+      honest fix is a contrast palette that takes the weakest text past
+      7:1.
+- [x] **Keyboard pass over all thirteen routes at 1440x900.** Every route
+      is reachable by Tab in reading order with a visible ring. Findings
+      handed to the lead, since they live in `ui/`: the `CoinChip` has no
+      focus ring and no label, and `usePresence`/`useDismissable` set
+      `mounted` in an effect, so a dialog's focus effect runs while
+      `panel.current` is still null and the Settings About, Settings Reset
+      and pause Sheet never take focus.
+- [x] **Four silent save failures now speak.** Refused storage, an
+      unreadable profile, an unreadable week and a quota-full write each
+      produced nothing on screen; the game played on and the player's week
+      quietly went. `state/saveHealth.ts` collects them and
+      `screens/parts/SaveNotice.tsx` tells each one once, in a friendly
+      line, with the game still playable. Six tests in
+      `state/saveFile.test.ts`; shots in
+      `docs/screens/laneB/q6-failures/save-notice/`.
+- [x] **Lane C's three hand-offs.** The recap plays `playDayGrade(grade)`
+      instead of one cheer for every grade; the recap footer is held until
+      the last band; the title raccoon fades up instead of popping.
+- [x] **The recap footer bug the hold introduced, and found in the
+      screenshots.** `.foot { opacity: 0 }` is written below `.visible` in
+      the module, so the footer never became opaque at all — both buttons
+      stayed invisible for the whole recap while still being tappable and
+      still being Tab stops. It is `.foot.visible` now, with
+      `visibility: hidden` and `pointer-events: none` while it waits, and
+      `tests/e2e/day-recap.spec.ts` asserts the computed opacity so the
+      same mistake fails the suite.
+- [ ] **The fourth raccoon cannot get in against a dev server.** Measured,
+      not guessed: one page makes **two** `POST /matchmake/joinById`
+      reservations, because React's development double-mount runs
+      `NetProvider`'s connect effect twice. Three players plus the fourth
+      player's own pair needs five of four seats, so the matchmaker answers
+      521 and the test reads "3 in the flat". Production does not
+      double-invoke effects, so this is not a player-facing bug today — but
+      the Retry button rebuilds the connection the same way, so a retry
+      into a flat of three can be refused as full. The fix is in
+      `net/NetProvider.tsx`, which is not my lane: handed to the lead.

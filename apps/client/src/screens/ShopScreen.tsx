@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { BadgeCheck, Store } from 'lucide-react';
 import {
+  formatCoinsFull,
+  formatNumber,
+  getShopItem,
   SHOP_CATEGORY_LABEL,
   SHOP_ITEMS,
-  formatCoinsFull,
-  getShopItem,
   t,
   type ShopCategory,
   type ShopItemDef,
@@ -172,7 +173,7 @@ export function ShopScreen(): React.JSX.Element {
                   </div>
                   {item.consumable && held > 0 ? (
                     <span className={styles.badge}>
-                      <Badge tone="jade" label={`${String(held)} ${t('shop.held').toLowerCase()}`}>
+                      <Badge tone="jade" label={t('shop.held.n', { count: formatNumber(held) })}>
                         {held}
                       </Badge>
                     </span>

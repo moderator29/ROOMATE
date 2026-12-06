@@ -256,12 +256,7 @@ function finishUsing(work: Working, apartment: AiWorld['apartment'], minute: num
   abandon(work, minute);
 }
 
-function startUsing(
-  work: Working,
-  def: InteractionDef,
-  minute: number,
-  clock: SimClock,
-): void {
+function startUsing(work: Working, def: InteractionDef, minute: number, clock: SimClock): void {
   if (def.verb === 'sleep') say(work, 'turning-in');
   work.agent = {
     ...work.agent,

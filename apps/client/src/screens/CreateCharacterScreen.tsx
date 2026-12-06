@@ -4,6 +4,7 @@ import {
   BUILD_RANGE,
   DEMO_CHARACTERS,
   PERSONALITIES,
+  formatPercent,
   getCharacter,
   getPersonality,
   t,
@@ -65,7 +66,7 @@ function fromFraction(value: number, min: number, max: number, step: number): nu
 
 /** The build echo: the raccoon's size against a stock one, in per cent. */
 function buildReadout(value: number): string {
-  return `${String(Math.round(value * 100))}%`;
+  return formatPercent(Math.round(value * 100));
 }
 
 /**
@@ -222,7 +223,7 @@ export function CreateCharacterScreen(): React.JSX.Element {
         </div>
       }
     >
-      <ol className={styles.steps} aria-label="Steps">
+      <ol className={styles.steps} aria-label={t('create.aria.steps')}>
         {STEPS.map((label, i) => (
           <li
             key={label}

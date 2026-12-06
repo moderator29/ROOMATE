@@ -29,6 +29,7 @@ import {
 } from '@roomate/content';
 import { useGameStore, type GameState } from '../game/store.ts';
 import { useProfile } from './profile.ts';
+import { reportSaveIssue } from './saveHealth.ts';
 
 const STORAGE_KEY = 'roomate.days.v1';
 
@@ -38,6 +39,20 @@ export const HISTORY_DAYS = 7;
 const gradeSchema = z.enum(['S', 'A', 'B', 'C', 'D']);
 
 const mateSchema = z.object({ id: z.string(), name: z.string(), doing: z.string() });
+
+/** One movement of the household jar, as it was seen happening. */
+const ledgerSchema = z.object({
+  /** Minute of the sim day it happened on. */
+  minute: z.number().int().min(0),
+  /** What the flat was doing at the time. Never a guess dressed as a fact. */
+  label: z.string(),
+  /** Signed, in minor units. */
+  amount: z.number().int(),
+});
+export type LedgerLine = z.infer<typeof ledgerSchema>;
+
+/** How many lines one day keeps. Enough to read, small enough to store. */
+export const LEDGER_MAX = 16;
 
 const summarySchema = z.object({
   /** The sim day that ended. */
@@ -63,19 +78,49 @@ const summarySchema = z.object({
   lowestNeedValue: z.number(),
   /** What each roommate was doing most of the day, as the HUD reported it. */
   mates: z.array(mateSchema),
+  /** Every movement of the jar during the day, newest last. */
+  ledger: z.array(ledgerSchema).max(LEDGER_MAX).default([]),
 });
 
 export type DaySummary = z.infer<typeof summarySchema>;
 
-const historySchema = z.array(summarySchema).max(HISTORY_DAYS);
+/**
+ * Read a stored week, one day at a time.
+ *
+ * A day that cannot be trusted — written by an older build, edited by hand,
+ * half-written when the tab was closed — costs the player that day and not
+ * the week. Exported so the rule is testable without a browser.
+ */
+export function parseHistory(stored: unknown): readonly DaySummary[] {
+  if (!Array.isArray(stored)) return [];
+  const days: DaySummary[] = [];
+  for (const entry of stored) {
+    const result = summarySchema.safeParse(entry);
+    if (result.success) days.push(result.data);
+  }
+  return days.slice(0, HISTORY_DAYS);
+}
 
 function readHistory(): readonly DaySummary[] {
+  let raw: string | null = null;
   try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (raw === null) return [];
-    const result = historySchema.safeParse(JSON.parse(raw));
-    return result.success ? result.data : [];
+    raw = window.localStorage.getItem(STORAGE_KEY);
   } catch {
+    reportSaveIssue('blocked');
+    return [];
+  }
+  if (raw === null) return [];
+  try {
+    const stored: unknown = JSON.parse(raw);
+    const days = parseHistory(stored);
+    // A week that came back shorter than it was stored lost days to a bad
+    // entry. The player keeps what survived and is told the rest went.
+    if (Array.isArray(stored) && days.length < Math.min(stored.length, HISTORY_DAYS)) {
+      reportSaveIssue('partial');
+    }
+    return days;
+  } catch {
+    reportSaveIssue('unreadable');
     return [];
   }
 }
@@ -85,6 +130,7 @@ function writeHistory(history: readonly DaySummary[]): void {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(history));
   } catch {
     // A locked-down browser still plays; it just forgets the week.
+    reportSaveIssue('blocked');
   }
 }
 
@@ -140,12 +186,14 @@ export function scoreDay(input: DayScoreInput): number {
   return Math.round(score);
 }
 
-export function gradeFor(score: number): { grade: DayGrade; line: string } {
+export function gradeFor(score: number, day = 0): { grade: DayGrade; line: string } {
   const band = DAY_GRADES.find((candidate) => score >= candidate.atLeast) ?? DAY_GRADES[0];
   // DAY_GRADES is never empty and its last band starts at zero, so a band is
   // always found; the fallback is only here to satisfy the index signature.
   if (band === undefined) throw new Error('No grade bands are defined.');
-  return { grade: band.grade, line: band.line };
+  // One line per day, cycling, so a week does not repeat a sentence.
+  const line = band.lines[Math.abs(Math.round(day)) % band.lines.length] ?? band.line;
+  return { grade: band.grade, line };
 }
 
 /** The lowest of the five needs, with the label the player knows it by. */
@@ -208,17 +256,14 @@ export interface WeekSummary {
  * of its days, so the report card cannot disagree with the recaps that made
  * it, and nothing in it is counted twice.
  */
-export function summariseWeek(
-  history: readonly DaySummary[],
-  endDay: number,
-): WeekSummary {
+export function summariseWeek(history: readonly DaySummary[], endDay: number): WeekSummary {
   const first = endDay - ECONOMY.rentEveryDays + 1;
   const days = history
     .filter((day) => day.day >= first && day.day <= endDay)
     .sort((a, b) => a.day - b.day);
   const score =
     days.length === 0 ? 0 : Math.round(days.reduce((sum, d) => sum + d.score, 0) / days.length);
-  const { grade, line } = gradeFor(score);
+  const { grade, line } = gradeFor(score, endDay);
   let best: DaySummary | null = null;
   for (const day of days) {
     if (best === null || day.score > best.score) best = day;
@@ -267,6 +312,8 @@ export interface SummariseInput {
   readonly daysUntilRent: number;
   /** Whichever activity each roommate spent most of the day on. */
   readonly mates: readonly { readonly id: string; readonly name: string; readonly doing: string }[];
+  /** The jar's movements, in the order they were seen. */
+  readonly ledger: readonly LedgerLine[];
 }
 
 /**
@@ -282,7 +329,7 @@ export function summariseDay(input: SummariseInput): DaySummary {
     lowestNeedValue: worst.value,
     balanceEnd: input.now.balance,
   });
-  const { grade, line } = gradeFor(score);
+  const { grade, line } = gradeFor(score, input.began.day);
   const bonus = input.cleanliness >= ECONOMY.grimyBelow ? PURSE.dayBonus : 0;
 
   return {
@@ -300,6 +347,7 @@ export function summariseDay(input: SummariseInput): DaySummary {
     lowestNeed: worst.key,
     lowestNeedValue: Math.round(worst.value),
     mates: input.mates.map((mate) => ({ id: mate.id, name: mate.name, doing: mate.doing })),
+    ledger: input.ledger.slice(-LEDGER_MAX),
   };
 }
 
@@ -324,15 +372,70 @@ function mostSeen(
   });
 }
 
+/**
+ * What to call a movement of the jar, from what the flat was doing when it
+ * happened.
+ *
+ * The sim does not report a reason, so this reads one off the state around
+ * the change: the rent counter moving, a chore finishing, an event being
+ * answered, an interaction in flight. When none of those explain it the line
+ * says so plainly rather than inventing a cause — somebody else in the flat
+ * earned or spent it, which is true and is all we know.
+ */
+function ledgerLabel(
+  state: GameState,
+  previous: Reading,
+  now: Reading,
+  lastAction: string | null,
+  outcomeChanged: boolean,
+): string {
+  if (now.rentPaidThroughDay > previous.rentPaidThroughDay) return LEDGER_LABEL.rent;
+  if (now.choresDone > previous.choresDone) return lastAction ?? LEDGER_LABEL.chore;
+  if (outcomeChanged && state.eventOutcome !== null) return LEDGER_LABEL.event;
+  if (lastAction !== null) return lastAction;
+  return LEDGER_LABEL.household;
+}
+
+/** The four things a jar movement can honestly be called. */
+const LEDGER_LABEL = {
+  rent: 'Rent',
+  chore: 'A chore, done',
+  event: 'Something that happened',
+  household: 'Somebody in the flat',
+} as const;
+
 export function useDayWatch(): void {
   const record = useDayRecap((s) => s.record);
   const addCoins = useProfile((s) => s.addCoins);
   const addStats = useProfile((s) => s.addStats);
   const start = useRef<Reading>(reading(useGameStore.getState()));
   const tally = useRef(new Map<string, Map<string, number>>());
+  const ledger = useRef<LedgerLine[]>([]);
+  const seen = useRef<Reading>(reading(useGameStore.getState()));
+  const lastAction = useRef<string | null>(null);
+  const lastOutcome = useRef<string | null>(null);
 
   useEffect(() => {
     const unsubscribe = useGameStore.subscribe((state) => {
+      // Watch the jar between pushes, so the recap can show where the day's
+      // money actually went rather than one number for the whole day.
+      const sample = reading(state);
+      const outcomeChanged = state.eventOutcome !== lastOutcome.current;
+      if (state.action !== null) lastAction.current = state.action.label;
+      if (sample.balance !== seen.current.balance && sample.day === seen.current.day) {
+        ledger.current = [
+          ...ledger.current,
+          {
+            minute: Math.round(state.clock.minuteOfDay),
+            label: ledgerLabel(state, seen.current, sample, lastAction.current, outcomeChanged),
+            amount: sample.balance - seen.current.balance,
+          },
+        ].slice(-LEDGER_MAX);
+        lastAction.current = state.action === null ? null : lastAction.current;
+      }
+      lastOutcome.current = state.eventOutcome;
+      seen.current = sample;
+
       for (const mate of state.roommates) {
         if (mate.doing === '') continue;
         const counts = tally.current.get(mate.id) ?? new Map<string, number>();
@@ -355,6 +458,7 @@ export function useDayWatch(): void {
         needs: state.needs,
         daysUntilRent: state.daysUntilRent,
         mates: mostSeen(tally.current, state.roommates),
+        ledger: ledger.current,
       });
 
       record(summary);
@@ -367,6 +471,7 @@ export function useDayWatch(): void {
 
       start.current = now;
       tally.current = new Map();
+      ledger.current = [];
     });
     return unsubscribe;
   }, [record, addCoins, addStats]);

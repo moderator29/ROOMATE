@@ -1,3 +1,4 @@
+import { t } from '@roomate/content';
 import type { ReactNode } from 'react';
 import { ArrowLeft } from 'lucide-react';
 import styles from './SubHeader.module.css';
@@ -12,7 +13,7 @@ export interface SubHeaderProps {
 export function SubHeader({ title, onBack, right }: SubHeaderProps): React.JSX.Element {
   return (
     <header className={styles.header}>
-      <button type="button" className={styles.back} onClick={onBack} aria-label="Go back">
+      <button type="button" className={styles.back} onClick={onBack} aria-label={t('nav.back')}>
         <ArrowLeft size={22} strokeWidth={2.6} />
       </button>
       <h1 className={styles.title}>{title}</h1>

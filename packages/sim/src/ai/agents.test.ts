@@ -44,7 +44,6 @@ function live(options: RunOptions = {}): Run {
     state = addMess(state, { objectId: 'sink', byId: 'local', day: 1 });
   }
 
-
   let household = options.household ?? createHousehold();
   let clock = createClock(1, options.startHour ?? 6);
   const speech: AgentLine[] = [];

@@ -65,7 +65,7 @@ export function WeekRecap({ week, onContinue, onLeave }: WeekRecapProps): React.
         className={styles.card}
         role="dialog"
         aria-modal="true"
-        aria-label={`${t('week.title')} ${String(week.endDay)}`}
+        aria-label={t('week.title.n', { day: week.endDay })}
       >
         <header className={styles.head}>
           <div className={styles.headText}>
@@ -120,7 +120,7 @@ export function WeekRecap({ week, onContinue, onLeave }: WeekRecapProps): React.
                 </span>
                 <span className={styles.rowLabel}>{t('week.best')}</span>
                 <span className={styles.rowValue}>
-                  {t('events.day')} {week.best.day} · {week.best.grade}
+                  {t('events.day.n', { day: week.best.day })} · {week.best.grade}
                 </span>
               </div>
             )}
@@ -133,9 +133,7 @@ export function WeekRecap({ week, onContinue, onLeave }: WeekRecapProps): React.
                 <span className={styles.rowIcon} aria-hidden="true">
                   <Medal size={18} strokeWidth={2.4} />
                 </span>
-                <span className={styles.rowLabel}>
-                  {t('events.day')} {day.day}
-                </span>
+                <span className={styles.rowLabel}>{t('events.day.n', { day: day.day })}</span>
                 <span className={styles.rowValue}>
                   {day.grade} · {day.score}
                 </span>

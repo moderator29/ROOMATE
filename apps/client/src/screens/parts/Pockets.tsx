@@ -9,7 +9,7 @@
  */
 
 import { useEffect, useRef } from 'react';
-import { NEED_DISPLAY, SHOP_ITEMS, t, type NeedKey } from '@roomate/content';
+import { NEED_DISPLAY, SHOP_ITEMS, formatList, t, type NeedKey } from '@roomate/content';
 import { Button, feedback, vars } from '../../ui/index.ts';
 import { useGameApi } from '../../game/GameApiContext.tsx';
 import { useGameStore } from '../../game/store.ts';
@@ -23,12 +23,13 @@ export interface PocketsProps {
   readonly onUsed: () => void;
 }
 
-/** "Food, Energy" — the needs an item fills, in the player's own words. */
+/** "Energy and Sanity" — the needs an item fills, in the player's words. */
 function fills(deltas: Partial<Record<NeedKey, number>>): string {
-  return (Object.keys(deltas) as NeedKey[])
-    .filter((key) => (deltas[key] ?? 0) > 0)
-    .map((key) => NEED_DISPLAY[key].label)
-    .join(', ');
+  return formatList(
+    (Object.keys(deltas) as NeedKey[])
+      .filter((key) => (deltas[key] ?? 0) > 0)
+      .map((key) => NEED_DISPLAY[key].label),
+  );
 }
 
 export function Pockets({ onUsed }: PocketsProps): React.JSX.Element {

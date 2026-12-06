@@ -90,7 +90,9 @@ test('every live raccoon renders, and the numbers are printed', async ({ page },
     type: 'create',
     description: `canvas ${String(canvasMs)}ms, ${String(createFps)} fps`,
   });
-  console.log(`CREATE ${size}: the live raccoon in ${String(canvasMs)}ms, ${String(createFps)} fps`);
+  console.log(
+    `CREATE ${size}: the live raccoon in ${String(canvasMs)}ms, ${String(createFps)} fps`,
+  );
 
   // The triangle read-out is a developer instrument behind ?debug=1, so the
   // budget is measured with the flag and the screenshot is taken without it.

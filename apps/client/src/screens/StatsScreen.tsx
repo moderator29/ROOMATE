@@ -1,4 +1,4 @@
-import { DAY_CHORE_TARGET, formatCoinsFull, t } from '@roomate/content';
+import { DAY_CHORE_TARGET, formatCoinsFull, formatNumber, t } from '@roomate/content';
 import { Brush, CalendarCheck, Coins, HandCoins } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Panel, Screen, TabBar, useCountUp, vars } from '../ui/index.ts';
@@ -114,9 +114,7 @@ export function StatsScreen(): React.JSX.Element {
             {[...history].reverse().map((day) => (
               <li key={day.day} className={styles.day} data-testid={`stats-day-${String(day.day)}`}>
                 <span className={styles.dayGrade}>{day.grade}</span>
-                <span className={styles.dayLabel}>
-                  {t('events.day')} {day.day}
-                </span>
+                <span className={styles.dayLabel}>{t('events.day.n', { day: day.day })}</span>
                 <span className={styles.dayNote}>
                   {day.choresDone} / {DAY_CHORE_TARGET} ·{' '}
                   <img
@@ -131,9 +129,7 @@ export function StatsScreen(): React.JSX.Element {
               </li>
             ))}
           </ol>
-          <p className={styles.note}>
-            {t('stats.week.best')} {best}
-          </p>
+          <p className={styles.note}>{t('stats.week.best', { score: formatNumber(best) })}</p>
         </Panel>
       )}
 

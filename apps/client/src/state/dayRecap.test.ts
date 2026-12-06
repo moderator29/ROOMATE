@@ -1,6 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { DAY_CHORE_TARGET, ECONOMY, PURSE, coins } from '@roomate/content';
-import { gradeFor, lowestNeed, scoreDay, summariseDay } from './dayRecap.ts';
+import {
+  adviceFor,
+  endsLeaseWeek,
+  gradeFor,
+  lowestNeed,
+  scoreDay,
+  summariseDay,
+  summariseWeek,
+  type DaySummary,
+} from './dayRecap.ts';
 
 const PERFECT = {
   choresDone: DAY_CHORE_TARGET,
@@ -87,6 +96,7 @@ describe('summariseDay', () => {
       needs: { hunger: 44, energy: 61, hygiene: 52, social: 40, sanity: 70 },
       daysUntilRent: 4,
       mates: MATES,
+      ledger: [],
     });
     expect(summary.day).toBe(3);
     expect(summary.choresDone).toBe(2);
@@ -106,6 +116,7 @@ describe('summariseDay', () => {
       needs: { hunger: 10, energy: 10, hygiene: 10, social: 10, sanity: 10 },
       daysUntilRent: 6,
       mates: [],
+      ledger: [],
     });
     expect(summary.purseEarned).toBe(0);
   });
@@ -118,6 +129,7 @@ describe('summariseDay', () => {
       needs: { hunger: 50, energy: 50, hygiene: 50, social: 50, sanity: 50 },
       daysUntilRent: 7,
       mates: [],
+      ledger: [],
     });
     expect(summary.rentPaid).toBe(true);
   });
@@ -130,7 +142,99 @@ describe('summariseDay', () => {
       needs: { hunger: 50, energy: 50, hygiene: 50, social: 50, sanity: 50 },
       daysUntilRent: 5,
       mates: [],
+      ledger: [],
     });
     expect(summary.choresDone).toBe(0);
+  });
+});
+
+describe('summariseWeek', () => {
+  const day = (n: number, score: number, chores: number, rentPaid = false): DaySummary => ({
+    day: n,
+    score,
+    grade: gradeFor(score).grade,
+    line: gradeFor(score).line,
+    choresDone: chores,
+    cleanliness: 70,
+    balanceStart: 0,
+    balanceEnd: coins(100 * n),
+    purseEarned: coins(50),
+    rentPaid,
+    daysUntilRent: 7 - n,
+    lowestNeed: 'social',
+    lowestNeedValue: 40,
+    mates: [],
+    ledger: [],
+  });
+
+  it('grades the week on the mean of its days and adds the totals up', () => {
+    const week = summariseWeek([day(7, 80, 4, true), day(6, 60, 2), day(5, 40, 1)], 7);
+    expect(week.score).toBe(60);
+    expect(week.choresDone).toBe(7);
+    expect(week.purseEarned).toBe(coins(150));
+    expect(week.rentPaid).toBe(true);
+    expect(week.best?.day).toBe(7);
+    expect(week.days.map((d) => d.day)).toEqual([5, 6, 7]);
+  });
+
+  it('ignores days from an earlier lease', () => {
+    const week = summariseWeek([day(8, 90, 4), day(1, 10, 0)], 14);
+    expect(week.days).toHaveLength(1);
+    expect(week.days[0]?.day).toBe(8);
+  });
+
+  it('survives a week with nothing finished in it', () => {
+    const week = summariseWeek([], 7);
+    expect(week.score).toBe(0);
+    expect(week.best).toBeNull();
+    expect(week.rentPaid).toBe(false);
+  });
+});
+
+describe('endsLeaseWeek and adviceFor', () => {
+  it('only rent day closes a lease', () => {
+    expect(endsLeaseWeek(ECONOMY.rentEveryDays)).toBe(true);
+    expect(endsLeaseWeek(ECONOMY.rentEveryDays * 2)).toBe(true);
+    expect(endsLeaseWeek(1)).toBe(false);
+    expect(endsLeaseWeek(0)).toBe(false);
+  });
+
+  it('names the weakest thing about a day, chores first', () => {
+    const base = {
+      day: 1,
+      score: 50,
+      grade: 'B' as const,
+      line: '',
+      choresDone: DAY_CHORE_TARGET,
+      cleanliness: 90,
+      balanceStart: 0,
+      balanceEnd: ECONOMY.rentAmount,
+      purseEarned: 0,
+      rentPaid: false,
+      daysUntilRent: 3,
+      lowestNeed: 'social' as const,
+      lowestNeedValue: 80,
+      mates: [],
+      ledger: [],
+    };
+    expect(adviceFor({ ...base, choresDone: 1 })).toBe('chores');
+    expect(adviceFor({ ...base, cleanliness: 10 })).toBe('clean');
+    expect(adviceFor({ ...base, lowestNeedValue: 5 })).toBe('need');
+    expect(adviceFor({ ...base, balanceEnd: 0 })).toBe('rent');
+    expect(adviceFor(base)).toBe('none');
+  });
+});
+
+describe('the line that comes with a grade', () => {
+  it('says the same grade a different way on consecutive days', () => {
+    const first = gradeFor(70, 1);
+    const second = gradeFor(70, 2);
+    expect(first.grade).toBe('B');
+    expect(second.grade).toBe('B');
+    expect(first.line).not.toBe(second.line);
+  });
+
+  it('is steady for the same day, so a recap never rewrites itself', () => {
+    expect(gradeFor(93, 5).line).toBe(gradeFor(93, 5).line);
   });
 });

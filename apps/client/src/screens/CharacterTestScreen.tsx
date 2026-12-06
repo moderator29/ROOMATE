@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { DEMO_CHARACTERS, t, type CharacterId } from '@roomate/content';
+import { DEMO_CHARACTERS, formatList, formatNumber, t, type CharacterId } from '@roomate/content';
 import { Chip, Panel, RaccoonMark, Screen, cx, tap } from '../ui/index.ts';
 import { debugEnabled } from '../perf/stats.ts';
 import { RaccoonPreview } from './RaccoonPreview.tsx';
@@ -143,12 +143,12 @@ export function CharacterTestScreen(): React.JSX.Element {
             <div className={styles.stat}>
               <dt>{t('test.stats.triangles')}</dt>
               <dd data-testid="test-triangles">
-                {stats === null ? '—' : stats.triangles.toLocaleString('en')}
+                {stats === null ? '—' : formatNumber(stats.triangles)}
               </dd>
             </div>
             <div className={styles.stat}>
               <dt>{t('test.stats.clips')}</dt>
-              <dd>{stats === null ? '—' : stats.clips.join(', ')}</dd>
+              <dd>{stats === null ? '—' : formatList(stats.clips)}</dd>
             </div>
           </dl>
           <p className={styles.note}>{t('test.stats.budget')}</p>

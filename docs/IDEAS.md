@@ -735,3 +735,28 @@ their grey capsule.
   pause button that the 390 strip did not. The smallest target is where a
   layering mistake shows first; it should lead the screenshot pass, not
   follow it.
+
+## 2026-12-06 — Lane B, after the truth passes
+
+- **A pseudo-locale, behind the dev query flags.** `t()` takes variables
+  now, so `?locale=pseudo` could return every line padded and accented
+  ("Ðáý 3 ⟩⟩"). One afternoon, and it shows every clipped pill and every
+  sentence still typed into a screen without waiting for a translator.
+- **A contrast palette worth the name.** High contrast currently moves the
+  weakest text from 4.9:1 to 5.2:1. A second token set that takes body text
+  past 7:1 and thickens the panel outlines would make the setting worth
+  switching on. Half a day, and it touches `styles/`, so it is a proposal.
+- **A save-health line in Settings, not only a toast.** The notice tells a
+  player once that this browser will not keep tonight. Settings should also
+  say it in a quiet row, since the toast is gone by the time they wonder
+  why yesterday is missing. Two hours.
+- **One staging helper for the card bands.** The recap stages four bands by
+  hand with a timer per band, and the footer bug came from doing the same
+  trick in CSS twice. A `useStagger(count)` hook plus one `.stagger` class
+  would hold the pattern once for the recap, the week card and anything
+  later. Two hours.
+- **A seat-reservation test on the server, not only in the browser.** Four
+  reservations fit and the fifth is refused — that is one `fetch` loop
+  against the matchmaker and it takes a second, where the browser version
+  takes four software-rendered pages and two minutes. Keep the browser test
+  for the message the fifth player sees; measure the seats in Node.

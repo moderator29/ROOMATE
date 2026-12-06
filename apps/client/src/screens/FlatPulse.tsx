@@ -30,7 +30,7 @@ export function FlatPulse(): React.JSX.Element | null {
       <span className={styles.dot} aria-hidden="true" />
       <span className={styles.item}>
         <Clock size={16} strokeWidth={2.6} aria-hidden="true" />
-        {t('title.pulse.day')} {clock.day}, {PHASE_LABEL[phase]}
+        {t('title.pulse.line', { day: clock.day, phase: PHASE_LABEL[phase] })}
       </span>
     </div>
   );

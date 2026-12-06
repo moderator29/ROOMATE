@@ -1,5 +1,5 @@
 import { Check, Lock } from 'lucide-react';
-import { DAY_CHORE_TARGET, getCharacter, getPersonality, t } from '@roomate/content';
+import { DAY_CHORE_TARGET, formatNumber, getCharacter, getPersonality, t } from '@roomate/content';
 import { Avatar, Badge, Button, Meter, Panel, Screen, cx, vars } from '../ui/index.ts';
 import { useDayRecap, type DaySummary } from '../state/dayRecap.ts';
 import { useProfile, XP_PER_LEVEL, type Owned, type PlayerStats } from '../state/profile.ts';
@@ -106,7 +106,10 @@ export function ProfileScreen(): React.JSX.Element {
           title={t('profile.achievements.heading')}
           action={
             <Badge tone={won === 0 ? 'quiet' : 'jade'} label={t('profile.achievements.heading')}>
-              {`${String(won)} / ${String(ACHIEVEMENTS.length)}`}
+              {t('profile.achievements.count', {
+                won: formatNumber(won),
+                total: formatNumber(ACHIEVEMENTS.length),
+              })}
             </Badge>
           }
         >

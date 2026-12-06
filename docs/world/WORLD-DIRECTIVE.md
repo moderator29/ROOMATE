@@ -232,7 +232,7 @@ reinventing anything.
 
 The directive asks for a first city "inspired by the atmosphere and character
 of Lagos". `CLAUDE.md` §5 forbids a country-specific setting, currency, slang,
-flag or landmark, and the founder has separately said Lagos Life is *a
+flag or landmark, and the founder has separately said the reference game is *a
 reference game*, not our setting — ours is the world, "way bigger and more
 dense".
 

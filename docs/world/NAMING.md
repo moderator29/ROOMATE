@@ -75,3 +75,21 @@ Ask three questions, in order.
 3. **Is it already on somebody else's screen?** Then it is not ours.
 
 Add it to the table above in the same commit as the code that uses it.
+
+---
+
+## The rule is a test, not a promise
+
+`tools/guards/naming.test.ts` reads every source file and every document in
+the repository on every `pnpm test` and fails the build if:
+
+- any reference game is named anywhere, in code, a comment or a doc;
+- a label from a reference screen reaches a player-facing string;
+- anything that sells coins for real money appears at all;
+- this lexicon stops listing the words we use.
+
+A rule in a document is a rule somebody forgets at midnight. Two files are
+allowed to name the forbidden words, because their job is to forbid them:
+that guard and `packages/world/src/neutrality.test.ts`, which does the same
+for real countries, cities, landmarks, carriers and currencies. Both are
+listed in the guard by name, so a third cannot appear quietly.

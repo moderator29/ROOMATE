@@ -206,7 +206,7 @@ sheet would have shown it in a second.
 
 ---
 
-## 2026-12-05 — Benchmark read: the Lagos Life / Vatar screens, and where we go
+## 2026-12-05 — Benchmark read: the reference wallet and profile screens
 
 The founder's side sent nine phone screenshots of a competing 3D life sim. The
 brief back was: _"if this is their 10, this should be our 0.5."_ Taking that

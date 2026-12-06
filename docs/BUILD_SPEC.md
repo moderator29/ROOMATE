@@ -357,7 +357,7 @@ Intents flow to the server, state flows back, and both sides run the same simula
 | `callMeeting` | Agenda | Cooldown |
 | `moveOut` | None | Member of the house |
 
-**More intents.** `doMove` (move id, target), `setPrank` (object id, prank id), `inspect` (object id), `comeback` (deed id, kind, suspect), `sendMoney` and `requestMoney` (recipient, amount, note), `topUp` (units), `work` (job id) and `practise` (object id). The server checks ownership, range, limits and cooldowns on each.
+**More intents.** `doMove` (move id, target), `setPrank` (object id, prank id), `inspect` (object id), `comeback` (deed id, kind, suspect), `sendMoney` and `requestMoney` (recipient, amount, note), `feedMeter` (units), `work` (job id) and `practise` (object id). The server checks ownership, range, limits and cooldowns on each.
 
 **Room lifecycle.** Create (new house, or load a snapshot by code), join (assign bed), tick, leave (mark the raccoon as away after a 60-second reconnection window), dispose when no human remains (save snapshot).
 
@@ -393,7 +393,7 @@ interface HouseState {
   rota: RotaEntry[];
   mess: { dishes: number; bins: number; floors: number; bathroom: number }; // 0..3 each
   rentPot: { weeklyRent: number; dueDay: number; paid: Record<Id, number>; lateFee: number; log: PotEntry[] };
-  meter: { units: number; topUps: { by: Id; units: number; day: number }[]; usage: Record<Id, number> };
+  meter: { units: number; feeds: { by: Id; units: number; day: number }[]; usage: Record<Id, number> };
   ledger: LedgerEntry[];
   transfers: Transfer[];
   rules: Id[];                              // active house rules, max 3
@@ -1039,7 +1039,7 @@ The shop sells groceries, gear and furniture for in-game cash, and belongings pe
 - **Lease renewal, Stage 3.** At lease end a `renew` motion runs. A renewed house keeps its furniture and shares, clears other ledger entries, and pays 10% more rent.
 
 * **Bank.** The phone's bank app shows balance, IOUs, open requests and the transfer history. `sendMoney` moves cash at once and writes a `Transfer`. `requestMoney` writes a `request` ledger entry the other roommate can pay, part-pay or ignore. Paying an IOU or a request settles its ledger entry. The limits are in the tuning section.
-* **Electricity meter.** `topUp` at `meter-electric` converts cash to units and records who paid. The meter sheet shows units left, top-ups by roommate and usage by roommate.
+* **Electricity meter.** `feedMeter` at `meter-electric` converts coins to units and records who paid. The meter sheet shows units left, who fed it and usage by roommate. Coins only: nothing in ROOMATE is bought with real money.
 
 ## Arguments and the house meeting
 

@@ -1,5 +1,5 @@
 /**
- * "Wrap the day": the card a player reads before bed.
+ * Lights Out: the card a player reads before bed.
  *
  * At the end of a sim day the game stops and says what the day was. It is a
  * small thing that does a large amount of work: it makes a day feel like a

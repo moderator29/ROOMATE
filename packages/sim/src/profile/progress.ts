@@ -144,7 +144,7 @@ export function streakAlive(streak: Streak, today: number): boolean {
 /* ------------------------------------------------------------------- road */
 
 /**
- * One stop on "Your road": something the player did, or will.
+ * One Milepost: something the player did, or will.
  *
  * The content package holds the list and the words. This file holds only the
  * shape and the sorting, because a milestone is tuning and tuning does not

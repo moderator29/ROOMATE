@@ -3,7 +3,6 @@ import { BadgeCheck, Store } from 'lucide-react';
 import {
   formatCoinsFull,
   formatNumber,
-  getShopItem,
   SHOP_CATEGORY_LABEL,
   SHOP_CATEGORY_LINE,
   SHOP_ITEMS,
@@ -48,11 +47,16 @@ const FILTERS: readonly { readonly id: Filter; readonly label: string }[] = [
   ...CATEGORIES.map((id) => ({ id, label: SHOP_CATEGORY_LABEL[id] })),
 ];
 
-/** What one purchase left behind, for the receipt. */
-interface Receipt {
-  readonly item: ShopItemDef;
-  readonly leftMinor: number;
-}
+/**
+ * What the till is showing: the question, then the receipt.
+ *
+ * One card, two stages, rather than two cards. A second modal opening while
+ * the first was still sliding out put two scrims on the screen at once, and
+ * the receipt could land behind the one that was leaving.
+ */
+type Till =
+  | { readonly stage: 'ask'; readonly item: ShopItemDef }
+  | { readonly stage: 'receipt'; readonly item: ShopItemDef; readonly leftMinor: number };
 
 /**
  * The corner shop.
@@ -70,19 +74,17 @@ export function ShopScreen(): React.JSX.Element {
   const buy = useProfile((s) => s.buy);
   const pushToast = useToasts((s) => s.push);
   const [filter, setFilter] = useState<Filter>('all');
-  const [asking, setAsking] = useState<string | null>(null);
-  const [receipt, setReceipt] = useState<Receipt | null>(null);
+  const [till, setTill] = useState<Till | null>(null);
 
   const shown = SHOP_ITEMS.filter((item) => filter === 'all' || item.category === filter);
-  const pending = asking === null ? undefined : getShopItem(asking);
 
   const confirm = (item: ShopItemDef): void => {
     const done = buy(item.id);
-    setAsking(null);
     if (done) {
       feedback('coin');
-      setReceipt({ item, leftMinor: Math.max(0, coinsMinor - item.price) });
+      setTill({ stage: 'receipt', item, leftMinor: Math.max(0, coinsMinor - item.price) });
     } else {
+      setTill(null);
       feedback('error');
       pushToast(t('shop.short.toast'), 'warning');
     }
@@ -183,7 +185,7 @@ export function ShopScreen(): React.JSX.Element {
                         variant={short ? 'secondary' : 'primary'}
                         disabled={short}
                         onClick={() => {
-                          setAsking(item.id);
+                          setTill({ stage: 'ask', item });
                         }}
                         testId={`shop-buy-${item.id}`}
                       >
@@ -206,98 +208,101 @@ export function ShopScreen(): React.JSX.Element {
       </Panel>
 
       <Modal
-        open={pending !== undefined}
-        title={t('shop.confirm.title')}
+        open={till !== null}
+        title={till?.stage === 'receipt' ? t('shop.receipt.title') : t('shop.confirm.title')}
         onClose={() => {
-          setAsking(null);
+          setTill(null);
         }}
         actions={
-          <>
-            <Button
-              variant="secondary"
-              onClick={() => {
-                setAsking(null);
-              }}
-            >
-              {t('shop.confirm.keep')}
-            </Button>
-            <Button
-              feedback="none"
-              onClick={() => {
-                if (pending !== undefined) confirm(pending);
-              }}
-              testId="shop-confirm"
-            >
-              {t('shop.confirm.go')}
-            </Button>
-          </>
+          till?.stage === 'receipt' ? (
+            <>
+              <Button
+                variant="secondary"
+                onClick={() => {
+                  setTill(null);
+                }}
+                testId="shop-receipt-keep"
+              >
+                {t('shop.receipt.keep')}
+              </Button>
+              <Button
+                onClick={() => {
+                  setTill(null);
+                  go('inventory');
+                }}
+                testId="shop-receipt-bag"
+              >
+                {t('shop.receipt.bag')}
+              </Button>
+            </>
+          ) : (
+            <>
+              <Button
+                variant="secondary"
+                onClick={() => {
+                  setTill(null);
+                }}
+              >
+                {t('shop.confirm.keep')}
+              </Button>
+              <Button
+                feedback="none"
+                onClick={() => {
+                  if (till !== null) confirm(till.item);
+                }}
+                testId="shop-confirm"
+              >
+                {t('shop.confirm.go')}
+              </Button>
+            </>
+          )
         }
-        testId="shop-confirm-modal"
+        testId={till?.stage === 'receipt' ? 'shop-receipt' : 'shop-confirm-modal'}
       >
-        {pending === undefined ? null : (
+        {till === null ? null : (
           <div className={styles.confirm}>
-            <span className={styles.name}>{pending.name}</span>
-            <span className={styles.line}>{pending.line}</span>
-            <span className={styles.price}>
-              <img className={styles.coin} src="/brand/coin.svg" alt="" width={18} height={18} />
-              {formatCoinsFull(pending.price)}
+            <span className={styles.art} aria-hidden="true">
+              <ItemIcon icon={till.item.icon} />
             </span>
+            <span className={styles.name}>{till.item.name}</span>
+            <span className={styles.line}>
+              {till.stage === 'receipt' ? t('shop.receipt.line') : till.item.line}
+            </span>
+            {till.stage === 'ask' ? (
+              <span className={styles.price}>
+                <img className={styles.coin} src="/brand/coin.svg" alt="" width={18} height={18} />
+                {formatCoinsFull(till.item.price)}
+              </span>
+            ) : (
+              <dl className={styles.receipt}>
+                <dt className={styles.receiptLabel}>{t('shop.receipt.paid')}</dt>
+                <dd className={styles.receiptValue}>
+                  <img
+                    className={styles.coin}
+                    src="/brand/coin.svg"
+                    alt=""
+                    width={16}
+                    height={16}
+                  />
+                  {formatCoinsFull(till.item.price)}
+                </dd>
+                <dt className={styles.receiptLabel}>{t('shop.receipt.left')}</dt>
+                <dd className={styles.receiptValue}>
+                  <img
+                    className={styles.coin}
+                    src="/brand/coin.svg"
+                    alt=""
+                    width={16}
+                    height={16}
+                  />
+                  {formatCoinsFull(till.leftMinor)}
+                </dd>
+              </dl>
+            )}
           </div>
         )}
       </Modal>
 
-      <Modal
-        open={receipt !== null}
-        title={t('shop.receipt.title')}
-        onClose={() => {
-          setReceipt(null);
-        }}
-        actions={
-          <>
-            <Button
-              variant="secondary"
-              onClick={() => {
-                setReceipt(null);
-              }}
-              testId="shop-receipt-keep"
-            >
-              {t('shop.receipt.keep')}
-            </Button>
-            <Button
-              onClick={() => {
-                setReceipt(null);
-                go('inventory');
-              }}
-              testId="shop-receipt-bag"
-            >
-              {t('shop.receipt.bag')}
-            </Button>
-          </>
-        }
-        testId="shop-receipt"
-      >
-        {receipt === null ? null : (
-          <div className={styles.confirm}>
-            <span className={styles.art} aria-hidden="true">
-              <ItemIcon icon={receipt.item.icon} />
-            </span>
-            <span className={styles.name}>{receipt.item.name}</span>
-            <span className={styles.line}>{t('shop.receipt.line')}</span>
-            <dl className={styles.receipt}>
-              <dt className={styles.receiptLabel}>{t('shop.receipt.paid')}</dt>
-              <dd className={styles.receiptValue}>
-                <img className={styles.coin} src="/brand/coin.svg" alt="" width={16} height={16} />
-                {formatCoinsFull(receipt.item.price)}
-              </dd>
-              <dt className={styles.receiptLabel}>{t('shop.receipt.left')}</dt>
-              <dd className={styles.receiptValue}>
-                <img className={styles.coin} src="/brand/coin.svg" alt="" width={16} height={16} />
-                {formatCoinsFull(receipt.leftMinor)}
-              </dd>
-            </dl>
-          </div>
-        )}
-      </Modal>
     </Screen>
   );
 }

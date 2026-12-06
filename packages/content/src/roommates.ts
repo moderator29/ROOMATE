@@ -215,3 +215,12 @@ export const GREETING: Record<string, string> = {
   landlord: 'Afternoon. I am here about the arrears.',
   default: 'Alright? Mind the mess.',
 };
+
+/**
+ * What the player's own raccoon says when he reaches for a hello and the
+ * other one has already wandered off.
+ *
+ * A roommate keeps walking while his button is on screen, so a tap can land
+ * a moment after he has left. Saying nothing would read as a dead button.
+ */
+export const GREET_MISSED = 'Gone already. I will catch him later.';

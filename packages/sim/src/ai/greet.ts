@@ -23,10 +23,12 @@
 
 import { INTERACT, type CharacterId } from '@roomate/content';
 
-/** Just enough of an agent to stand somewhere. */
+/** Just enough of an agent to stand somewhere and be busy doing it. */
 export interface GreetableAgent {
   readonly id: CharacterId;
   readonly mover: { readonly x: number; readonly z: number };
+  /** What he is up to. A sleeping raccoon is not introducing himself. */
+  readonly goal?: string | null;
 }
 
 export interface GreetPoint {
@@ -38,8 +40,9 @@ export interface GreetPoint {
  * Who the player could say hello to from here, nearest first.
  *
  * `met` is everyone greeted already; anyone in it is skipped, so a roommate
- * is offered once and then stops cluttering the action button. Nearest first,
- * because the HUD puts the first one on the button.
+ * is offered once and then stops cluttering the action button. A sleeping
+ * one is skipped too. Nearest first, because the HUD puts the first one on
+ * the button.
  */
 export function greetablesInRange(
   agents: readonly GreetableAgent[],
@@ -51,6 +54,9 @@ export function greetablesInRange(
   const found: { id: CharacterId; distance: number }[] = [];
   for (const agent of agents) {
     if (met.has(agent.id)) continue;
+    // Standing over a sleeping roommate and having him answer brightly is
+    // the sort of thing that tells a player nobody is really in there.
+    if (agent.goal === 'sleep') continue;
     const dx = agent.mover.x - player.x;
     const dz = agent.mover.z - player.z;
     const distance = dx * dx + dz * dz;

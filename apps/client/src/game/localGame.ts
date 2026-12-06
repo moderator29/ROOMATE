@@ -14,6 +14,7 @@ import {
   FLAT_ARGUMENT,
   GOAL_LABEL,
   GREETING,
+  GREET_MISSED,
   SPEECH_TIMING,
   VERB_LABEL,
   type CharacterId,
@@ -116,13 +117,8 @@ interface LocalState {
   bubbles: Bubble[];
   emote: { mark: EmoteMark; at: number } | null;
   daysFed: number;
-  /** Who the player has walked up to. The opening quest counts these. */
+  /** Who the player has said hello to. The opening quest counts these. */
   met: Set<CharacterId>;
-  /**
-   * Who has been out of greeting range at least once. Everyone spawns in the
-   * same corner of the hall, so without this they are all met on tick one.
-   */
-  roommatesMet: number;
   lastPhase: string;
   nextBubbleId: number;
 }
@@ -186,7 +182,6 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
     emote: null,
     daysFed: 0,
     met: new Set<CharacterId>(),
-    roommatesMet: 0,
     lastPhase: clockPhase(createClock()),
     nextBubbleId: 1,
   };
@@ -273,7 +268,7 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
       household: state.household,
       clock: state.clock,
       daysFed: state.daysFed,
-      roommatesMet: state.roommatesMet,
+      roommatesMet: state.met.size,
       roommatesTotal: state.agents.agents.length,
     };
   }
@@ -459,10 +454,17 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
       // walking, so he can leave while the prompt is still on screen.
       const here = { x: state.x, z: state.z };
       const inReach = greetablesInRange(state.agents.agents, here, state.met);
-      if (!inReach.includes(characterId)) return;
+      const nowMs = performance.now();
+      if (!inReach.includes(characterId)) {
+        // He walked out of reach between the button being drawn and the
+        // thumb landing on it. Say so: a button that does nothing at all
+        // reads as broken, which is worse than missing him.
+        say(GREET_MISSED, nowMs);
+        push();
+        return;
+      }
       state.met.add(characterId);
-      state.roommatesMet = state.met.size;
-      say(GREETING[characterId] ?? GREETING.default, performance.now(), characterId);
+      say(GREETING[characterId] ?? GREETING.default, nowMs, characterId);
       push();
     },
     cancelAction: () => {

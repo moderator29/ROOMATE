@@ -29,7 +29,7 @@ const STEP_SECONDS = 60;
  * Nobody may be met, however close he gets, because meeting somebody is a
  * choice and not a proximity.
  */
-function visit(press: boolean, minutes = 90): { met: Set<CharacterId>; cast: number } {
+function visit(press: boolean, minutes = 60 * 14): { met: Set<CharacterId>; cast: number } {
   let state = createAgents(FLAT_3B, createRng(7), 'boss');
   let household = createHousehold();
   let clock = createClock(1, 8);
@@ -75,17 +75,47 @@ function visit(press: boolean, minutes = 90): { met: Set<CharacterId>; cast: num
 
 describe('meeting the roommates in the real flat', () => {
   it('can be finished by walking up to each one and saying hello', () => {
+    // Over a day, not over a morning: the Freeloader is asleep at eight and
+    // a sleeping raccoon is not greetable, so the quest waits for him to get
+    // up. That is the rule working, and it is why this runs to the evening.
     const { met, cast } = visit(true);
     expect(cast).toBe(2);
     expect([...met].sort()).toEqual(['billpayer', 'freeloader']);
   });
 
-  it('meets nobody if the player never says hello', () => {
-    // The quest cannot tick over on its own, whoever the player stands next
-    // to and for how long. This is the bug the rule was rewritten for: an
-    // earlier version inferred the greeting from proximity, and the flat's
-    // spawn points sit inside a metre of each other.
-    expect(visit(false).met.size).toBe(0);
+  it('cannot introduce you to somebody who is still in bed', () => {
+    // The same walk, stopped at half past nine. The Bill-Payer is up and is
+    // met; the Freeloader is not, and the quest is honestly unfinished.
+    const { met } = visit(true, 90);
+    expect([...met]).toEqual(['billpayer']);
+  });
+
+  it('never offers a roommate who has already been met', () => {
+    // The control that matters. An earlier version of this test asserted
+    // that a player who never presses the button meets nobody — which was
+    // true of the test harness, not of the rule: `met.add` sat inside the
+    // `if (press)`. Deleting the whole radius check would have left it
+    // passing. This one asks the rule itself a question it can fail.
+    const state = createAgents(FLAT_3B, createRng(7), 'boss');
+    const spawn = FLAT_3B.spawnPoints[0] ?? { x: 1.4, z: 2.7 };
+    const offered = greetablesInRange(state.agents, spawn, new Set());
+    expect(offered.length).toBeGreaterThan(0);
+
+    const first = offered[0];
+    if (first === undefined) throw new Error('nobody offered at spawn');
+    const after = greetablesInRange(state.agents, spawn, new Set([first]));
+    expect(after).not.toContain(first);
+    expect(after.length).toBe(offered.length - 1);
+
+    const all = greetablesInRange(state.agents, spawn, new Set(offered));
+    expect(all).toEqual([]);
+  });
+
+  it('will not wake a sleeping roommate to be introduced', () => {
+    const asleep = [{ id: 'freeloader' as const, mover: { x: 0, z: 0 }, goal: 'sleep' }];
+    const awake = [{ id: 'freeloader' as const, mover: { x: 0, z: 0 }, goal: 'tidy' }];
+    expect(greetablesInRange(asleep, { x: 0, z: 0 }, new Set())).toEqual([]);
+    expect(greetablesInRange(awake, { x: 0, z: 0 }, new Set())).toEqual(['freeloader']);
   });
 
   it('offers somebody at spawn, so the first quest is not a hunt', () => {

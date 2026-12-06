@@ -2,24 +2,44 @@
  * The "Say Hello" button.
  *
  * It borrows the action button's shape from `hud.module.css` and changes
- * only its colour, because a person is not a kettle: furniture is gold, a
- * roommate is jade, and the difference is readable at a glance with a thumb
- * over half the screen. It sits above the action button in the same grid, so
- * meeting somebody never costs you the thing you were about to use.
+ * only its surface, because a person is not a kettle and should not be
+ * buried in the kettle's verb sheet.
+ *
+ * It is a night pill with a jade icon rather than a second filled accent.
+ * The concept board keeps exactly one saturated fill — gold — for the
+ * primary control, and marks its social actions with a coloured icon on a
+ * dark pill; stacking a jade fill at the same size directly above the gold
+ * one puts two primaries in one corner. This also puts each jade token on
+ * the job the palette gives it: `--c-jade` is an accent on a dark surface
+ * (4.11 against night lift, over the 3.0 an icon needs), while cream text
+ * on that surface is 12.93. Cream on bright jade would have been 3.14,
+ * under the 4.5 this project holds itself to.
  */
 
 .greet {
-  background: var(--c-jade);
+  background: var(--c-night-lift);
   color: var(--c-cream);
-  box-shadow: 0 var(--bevel-h) 0 var(--c-jade-deep);
+  border-color: var(--c-ink);
+  box-shadow: 0 var(--bevel-h) 0 var(--c-ink);
+}
+
+.greet svg {
+  color: var(--c-jade);
+}
+
+@media (hover: hover) {
+  .greet:hover {
+    background: var(--c-night-edge);
+  }
 }
 
 .greet:active {
   box-shadow: none;
 }
 
+/* Cream, not jade: a jade ring on a dark pill with a jade icon disappears. */
 .greet:focus-visible {
-  outline: 3px solid var(--c-jade);
+  outline: 3px solid var(--c-cream);
 }
 
 /* The roommate's name, under the verb, the way the object label sits. */
@@ -28,5 +48,5 @@
   font-family: var(--font-text);
   font-size: var(--t-small);
   font-weight: 600;
-  opacity: 0.85;
+  color: var(--c-cream-soft);
 }

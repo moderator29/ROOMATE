@@ -24,17 +24,48 @@
 
 import { Fragment, useState } from 'react';
 import { Hand, UserRound, X } from 'lucide-react';
-import { CHARACTERS, VERB_LABEL, objectLabel, type InteractionVerb } from '@roomate/content';
+import { VERB_LABEL, getCharacter, objectLabel, type InteractionVerb } from '@roomate/content';
 import { Sheet, tap } from '../ui/index.ts';
 import { cx } from '../ui/cx.ts';
 import { ProgressRing } from './ProgressRing.tsx';
 import { useGameStore } from '../game/store.ts';
+import type { CharacterId } from '@roomate/content';
 import type { GameApi } from '../game/types.ts';
 import styles from './hud.module.css';
 import own from './greetPrompt.module.css';
 
 export interface ActionPromptProps {
   readonly game: GameApi;
+}
+
+/**
+ * The jade-iconed pill that offers a roommate.
+ *
+ * Its own function so the component above reads as one decision per line.
+ * The label is split for the eye — the verb large, the name under it — and
+ * joined again for a screen reader, which would otherwise announce two
+ * fragments with nothing between them.
+ */
+function greetButton(id: CharacterId, game: GameApi): React.JSX.Element {
+  const { name } = getCharacter(id);
+  return (
+    <button
+      type="button"
+      className={cx(styles.actionButton, own.greet)}
+      data-testid="greet-button"
+      aria-label={`Say hello to ${name}`}
+      onClick={() => {
+        tap();
+        game.greet(id);
+      }}
+    >
+      <UserRound size={20} aria-hidden />
+      <span aria-hidden>
+        Say Hello
+        <span className={own.who}>{name}</span>
+      </span>
+    </button>
+  );
 }
 
 export function ActionPrompt({ game }: ActionPromptProps): React.JSX.Element | null {
@@ -65,26 +96,7 @@ export function ActionPrompt({ game }: ActionPromptProps): React.JSX.Element | n
   }
 
   const stranger = greetable[0];
-  const strangerName =
-    stranger === undefined ? undefined : CHARACTERS.find((c) => c.id === stranger)?.name;
-  const hello =
-    stranger === undefined ? null : (
-      <button
-        type="button"
-        className={cx(styles.actionButton, own.greet)}
-        data-testid="greet-button"
-        onClick={() => {
-          tap();
-          game.greet(stranger);
-        }}
-      >
-        <UserRound size={20} aria-hidden />
-        <span>
-          Say Hello
-          {strangerName === undefined ? null : <span className={own.who}>{strangerName}</span>}
-        </span>
-      </button>
-    );
+  const hello = stranger === undefined ? null : greetButton(stranger, game);
 
   const target = nearby[0];
   if (!target) return hello;

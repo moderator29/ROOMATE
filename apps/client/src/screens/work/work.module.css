@@ -210,5 +210,4 @@
 /* The Done button carries a pressed-edge shadow; the job name clears it. */
 .slipFoot {
   margin-top: var(--s-3);
-  justify-content: center;
 }

@@ -1,4 +1,6 @@
 import type { ReactNode } from 'react';
+import { TriangleAlert } from 'lucide-react';
+import { NEEDS, SHELL_COPY } from '@roomate/content';
 import { cx } from './cx.ts';
 import { vars } from './style.ts';
 import styles from './NeedBar.module.css';
@@ -12,8 +14,29 @@ const TONE_COLOUR: Record<NeedTone, string> = {
   energy: 'var(--c-jade)',
 };
 
-/** Below this the bar starts to throb, as on the HUD board. */
-export const NEED_CRITICAL = 0.2;
+/**
+ * How bad a need is. The two edges are the simulation's own: `complainBelow`
+ * is where the raccoon starts complaining and `criticalBelow` is where the
+ * need begins costing the player sanity every hour. A bar that is about to
+ * cost something has to look different before it does, so the bar reads
+ * those numbers rather than inventing its own.
+ */
+export type NeedLevel = 'ok' | 'low' | 'empty';
+
+export const NEED_LOW = NEEDS.complainBelow / 100;
+export const NEED_CRITICAL = NEEDS.criticalBelow / 100;
+
+export function needLevel(value: number): NeedLevel {
+  if (value <= NEED_CRITICAL) return 'empty';
+  if (value <= NEED_LOW) return 'low';
+  return 'ok';
+}
+
+const LEVEL_WORD: Record<NeedLevel, string> = {
+  ok: '',
+  low: SHELL_COPY['need.low'],
+  empty: SHELL_COPY['need.empty'],
+};
 
 export interface NeedBarProps {
   readonly label: string;
@@ -24,25 +47,44 @@ export interface NeedBarProps {
   readonly testId?: string;
 }
 
-/** One labelled need: dark track, bright fill, a pulse when it runs out. */
+/**
+ * One labelled need: dark track, bright fill, and three states the player
+ * can tell apart without hearing the sound or seeing the pulse. Low turns
+ * the fill amber and puts a warning mark beside the word; empty turns it
+ * red, breathes slowly, and says so to a screen reader. The mark is there
+ * because colour alone fails high contrast and fails colour blindness, and
+ * the word is there because the pulse is gone under reduced motion.
+ */
 export function NeedBar({ label, value, tone, icon, testId }: NeedBarProps): React.JSX.Element {
   const clamped = Math.min(1, Math.max(0, value));
   const percent = Math.round(clamped * 100);
+  const level = needLevel(clamped);
+  const word = LEVEL_WORD[level];
 
   return (
     <div
-      className={cx(styles.need, clamped <= NEED_CRITICAL && styles.critical)}
+      className={cx(
+        styles.need,
+        level === 'low' && styles.low,
+        level === 'empty' && styles.critical,
+      )}
+      data-level={level}
       style={vars({ '--need-colour': TONE_COLOUR[tone] })}
       data-testid={testId}
     >
       <span className={styles.icon} aria-hidden="true">
         {icon}
       </span>
-      <span className={styles.label}>{label}</span>
+      <span className={styles.label}>
+        {label}
+        {level === 'ok' ? null : (
+          <TriangleAlert className={styles.warnMark} size={12} strokeWidth={3} aria-hidden />
+        )}
+      </span>
       <div
         className={styles.track}
         role="progressbar"
-        aria-label={label}
+        aria-label={word === '' ? label : `${label}, ${word}`}
         aria-valuenow={percent}
         aria-valuemin={0}
         aria-valuemax={100}

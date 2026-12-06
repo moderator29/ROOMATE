@@ -617,3 +617,96 @@ their grey capsule.
   `roommate-stack`) still use the ordinary spelling, as that decision
   allows. Worth one rename pass when the fleet is idle, so a new engineer
   does not re-learn which spelling goes where. Small but wide.
+
+## From Lane C's fourth pass
+
+- **One red, not two.** Reference 04 spends its whole saturation budget on a
+  single small red plant pot; our flat spends it on a sofa that fills a third
+  of the phone frame. Muting `PALETTE.fabric` toward a dusty terracotta and
+  moving the loud red onto one small prop would make the room look designed
+  rather than lit. Half a day, and it changes what the founder sees, so it is
+  a proposal and not a change.
+- **A ceiling, or a cut that reads as one.** Reference 05 closes the room with
+  a greige ceiling plane and reference 03 shows neutral dark beyond the cut
+  walls. Either would end the sky band. Small in `scene/`, large in how
+  finished the flat looks.
+- **Doors that change the sound, not just the tone.** The room tone already
+  cross-fades; a closed bathroom door could also low-pass everything outside
+  it, which is one more node on the send and makes a shut door mean something.
+- **A tap you can leave running.** The bathroom bed has two drips a loop. If
+  the sink interaction left the tap on, the drip could become a run, the
+  reverb could open, and a roommate could shout about the water bill. Cheap
+  audio, good comedy.
+- **Film every flourish.** The hour turn only revealed its blank frame once it
+  was photographed frame by frame at 85 ms. A small `docs/screens` convention
+  of eight-frame strips for each animation would catch the next one.
+
+## From Lane C's fifth pass
+
+- **Health is coral, and so is an empty bar.** The HUD board gives Health a
+  red fill, and a need in its critical band is now also red. The mark and the
+  label colour keep them apart, but a different hue for Health — or a
+  different treatment for critical, such as a hatched fill — would be
+  cleaner. Small, and it touches the founder's board, so it is a proposal.
+- **A need that is about to cost should say what fixes it.** The bar knows it
+  is low; the flat knows where the fridge is. Tapping a low bar could put a
+  marker over the thing that fixes it. Half a day, and it turns a warning
+  into a verb.
+- **The curtain could carry the day's first line.** It is up for about a
+  third of a second with nothing on it. One line of the flat's own copy, the
+  way the boot screen does it, would make the wait feel authored.
+- **One sound budget, written down.** We now generate 28 sounds. A short
+  table of what each is for and how loud it sits, beside the recipes, would
+  stop the set drifting into noise as it grows.
+- **Film every transition, not just flourishes.** The strips found the HUD
+  painting on a void, which nobody had seen at speed. A committed Playwright
+  job that strips the six main route changes on every push would catch the
+  next one before a tester does.
+
+## 6 Dec 2026 — Lane A, from the re-audit and the night's measurements
+
+- **Three visual calls that are the founder's, not mine.** Each is a dated
+  decision on one side and a reading of the references on the other, and each
+  is the most visible thing in its part of the frame. (1) The steel-blue sky
+  band and its city above the cut walls: references 03 to 06 show an enclosed
+  room, a greige ceiling, or neutral dark beyond the walls — none shows sky —
+  but the backdrop is a dated 5 Dec decision and the city matches the title
+  screen. (2) The cap rail at 1.6 m on a 2.6 m wall, which is 62% of its
+  height; `docs/VISUAL_TARGET.md` sources that number from reference 04 and a
+  second reading puts the rail at 45 to 55%. I could not reproduce either
+  figure from the image: every column I sampled runs through a plant or a
+  chair. (3) The camera pitch, about 45 to 50 degrees, which matches
+  references 03 and 05 and is steeper than 04. One number each, in
+  `packages/content`; each is a ten-minute change and a different-looking
+  game. Small as work, large as a decision.
+- **The living room is not under-furnished; it is tightly framed.** It carries
+  thirty objects — a table and four chairs, a sideboard, a shelf, three
+  plants, bunting, a sign, clutter on every surface — and a review of the
+  screenshots counted six, because the rest are outside the camera. Worth
+  knowing before anyone adds props: the fix for "it looks half furnished"
+  is the camera, not more furniture. Medium, and it belongs with the pitch
+  decision above.
+- **Make the e2e suite say which server it needs.** Tonight's full phone
+  sweep reported eleven failures against a static build somebody had left
+  serving on the port, because the dev-only query routes do not exist in a
+  build and the multiplayer specs want a game server. Every one of those
+  failures was the harness, not the game, and finding that out cost half an
+  hour. Each spec should declare what it needs — `dev`, `server`, or neither
+  — and skip with a one-line reason rather than fail. Small, and it pays for
+  itself the first time it fires.
+- **A seeded screenshot route for the flat.** Every visual check tonight
+  needed the game driven to the flat first — a profile seeded into
+  `localStorage`, a hash navigation, a wait on the canvas — which is most of
+  the cost of a screenshot and all of the flakiness. A dev-only route that
+  takes a seed, a time of day and a camera and renders the flat with no HUD
+  would turn a visual regression check into one `goto`. Small to medium, and
+  it would have made all three decisions above a side-by-side instead of a
+  paragraph.
+- **Attack the server in CI, not by hand.** The room-code hole was found by
+  running the built server and firing invented codes at it, and the fix is
+  guarded by unit tests on a pure registry — which is the right place for the
+  rule, but nothing in CI would notice if the route stopped applying it. A
+  committed spec that starts the real server and tries the attacks that
+  worked (an invented code, a code claimed twice, a stale reservation, a
+  create from a stranger's origin, the cap) would. Medium, and it needs the
+  server in the e2e harness, which the item above also wants.

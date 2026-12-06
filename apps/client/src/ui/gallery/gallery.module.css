@@ -156,3 +156,15 @@
   line-height: var(--lh-body);
   color: var(--c-cream-soft);
 }
+
+/* The plates want a dark room behind them, as in the flat. */
+.plates {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--s-4);
+  padding: var(--s-4) var(--s-3);
+  background: var(--c-night);
+  border: var(--outline-w) solid var(--c-ink);
+  border-radius: var(--radius-m);
+}

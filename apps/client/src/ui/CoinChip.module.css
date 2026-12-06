@@ -71,8 +71,13 @@
   box-shadow: none;
 }
 
+/*
+ * Cream, not the usual gold: this disc is already gold, and a gold ring on a
+ * gold button is no ring at all. The dark halo outside it keeps the cream
+ * readable on the pale screens the chip also sits on.
+ */
 .add:focus-visible .plus {
-  outline: 2px solid var(--c-ink);
+  outline: 3px solid var(--c-cream);
   outline-offset: 2px;
-  box-shadow: var(--focus-ring);
+  box-shadow: 0 0 0 7px var(--c-ink);
 }

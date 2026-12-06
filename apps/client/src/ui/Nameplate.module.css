@@ -1,0 +1,85 @@
+/*
+ * The pill over a raccoon's head: who he is, and what he is doing.
+ *
+ * `--plate-open` is how close he is: 0 across the room, 1 at your elbow.
+ * The HUD writes it from the projected position each frame; on its own, in
+ * the gallery or anywhere else, the plate reads fully open.
+ */
+
+/*
+ * The slide that keeps the pill on screen is its own element, because it
+ * must not be eased. The pill below scales smoothly as you come closer; the
+ * slide has to be exact on the frame it is written, or a walking raccoon
+ * drags his own label through the edge of the screen while the easing
+ * catches up.
+ */
+.shift {
+  display: block;
+  transform: translateX(var(--shift, 0));
+}
+
+.plate {
+  display: grid;
+  justify-items: center;
+  gap: 1px;
+  padding: var(--s-1) var(--s-2);
+  border: var(--outline-w) solid var(--c-ink);
+  border-radius: var(--radius-pill);
+  background: rgb(23 18 51 / 92%);
+  box-shadow: var(--shadow-card);
+  white-space: nowrap;
+  /* Grows a little as you come close, so the nearest plate is the one the
+     eye lands on without reading any of them. */
+  transform: scale(calc(0.88 + 0.12 * var(--plate-open, 1)));
+  transform-origin: bottom center;
+  transition: transform var(--dur-base) var(--ease);
+}
+
+.name {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-1);
+  font-family: var(--font-display);
+  font-size: var(--t-small);
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--c-cream);
+}
+
+/* The character's own accent, so the plate is identifiable before it is read. */
+.dot {
+  width: 8px;
+  height: 8px;
+  flex: none;
+  border-radius: 50%;
+  border: 1px solid var(--c-ink);
+  background: var(--accent, var(--c-gold));
+}
+
+/*
+ * What he is doing. Only once you are close: at a distance it is three words
+ * of noise across the room, and 14px is the floor, so it cannot be shrunk
+ * into a hint instead.
+ */
+.doing {
+  font-size: var(--t-small);
+  line-height: 1.15;
+  color: var(--c-cream-soft);
+  max-width: 11ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  /* Collapses to nothing rather than reserving the row, so a far plate is a
+     name-sized pill and not a name with a gap under it. */
+  max-height: calc(var(--plate-open, 1) * 1.4em);
+  opacity: calc(var(--plate-open, 1) * var(--plate-open, 1));
+  transition:
+    max-height var(--dur-base) var(--ease),
+    opacity var(--dur-base) var(--ease);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .plate,
+  .doing {
+    transition: none;
+  }
+}

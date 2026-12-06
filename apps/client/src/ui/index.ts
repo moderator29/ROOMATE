@@ -22,7 +22,15 @@ export { IconButton, type IconButtonProps, type IconButtonTone } from './IconBut
 export { MenuRow, type MenuRowProps, type MenuRowTone } from './MenuRow.tsx';
 export { Meter, type MeterProps, type MeterTone } from './Meter.tsx';
 export { Modal, type ModalProps } from './Modal.tsx';
-export { NeedBar, NEED_CRITICAL, type NeedBarProps, type NeedTone } from './NeedBar.tsx';
+export {
+  NeedBar,
+  needLevel,
+  NEED_CRITICAL,
+  NEED_LOW,
+  type NeedBarProps,
+  type NeedLevel,
+  type NeedTone,
+} from './NeedBar.tsx';
 export { NightCity, type NightCityProps } from './NightCity.tsx';
 export { OptionTile, type OptionTileProps } from './OptionTile.tsx';
 export { Panel, type PanelProps, type PanelTone } from './Panel.tsx';
@@ -67,3 +75,7 @@ export { useIsWide, useMediaQuery, WIDE_QUERY } from './useMediaQuery.ts';
 export { prefersReducedMotion, useReducedMotion } from './useReducedMotion.ts';
 export { usePresence, type Presence, type PresenceState } from './usePresence.ts';
 export { vars } from './style.ts';
+export { LoadingState } from './LoadingState.tsx';
+export type { LoadingStateProps } from './LoadingState.tsx';
+export { Nameplate } from './Nameplate.tsx';
+export type { NameplateProps } from './Nameplate.tsx';

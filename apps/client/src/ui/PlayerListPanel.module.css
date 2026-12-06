@@ -130,3 +130,10 @@
     opacity: 1;
   }
 }
+
+/* An empty flat is a thing worth saying, not a blank panel. */
+.nobody {
+  font-size: var(--t-small);
+  color: var(--c-cream-soft);
+  padding: var(--s-2) 0;
+}

@@ -49,6 +49,12 @@ export function RoommatePanel(): React.JSX.Element {
       >
         <PlayerListPanel players={players} capacity={CAPACITY} testId="roommate-list" />
 
+        {roommates.length === 0 ? (
+          <p className={styles.doingNone} data-testid="roommate-doing-empty">
+            Nobody else is home. Enjoy the quiet while it lasts.
+          </p>
+        ) : null}
+
         <ul className={styles.doingList} data-testid="roommate-doing">
           {roommates.map((mate) => (
             <li key={mate.id}>

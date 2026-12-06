@@ -15,11 +15,12 @@
  * them land on each other.
  */
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { SPEECH_TIMING, type CharacterId } from '@roomate/content';
 import { SpeechBubble } from '../ui/index.ts';
 import { cx } from '../ui/cx.ts';
 import { clearAnchor, setAnchor } from '../game/anchors.ts';
+import { applyAnchorFit, fitAnchor } from '../overlay/anchorFit.ts';
 import { useGameStore, type Bubble } from '../game/store.ts';
 import styles from './hud.module.css';
 
@@ -31,6 +32,15 @@ const BUBBLE_HEIGHT = 2.15;
 
 /** The actor id the simulation gives the player's own lines. */
 const LOCAL = 'local';
+
+/**
+ * How often the layer checks whether a speaker is still in shot.
+ *
+ * Not every frame: this one does change React state, and a bubble moving
+ * between the room and the middle of the screen several times a second
+ * would be worse than either place.
+ */
+const FIT_MS = 180;
 
 export function SpeechLayer(): React.JSX.Element | null {
   const bubbles = useGameStore((s) => s.bubbles);
@@ -50,13 +60,65 @@ export function SpeechLayer(): React.JSX.Element | null {
     };
   }, [bubbles]);
 
+  /*
+   * A line nobody can read is not a line. If the raccoon who said it has
+   * walked out of shot — behind the camera, through a door, off the side of
+   * a 360px screen — his bubble is hidden where he is and the same words
+   * appear in the middle of the screen instead, with his name on them. The
+   * anchor stays mounted and invisible so it can keep being measured;
+   * without that the bubble would flap between the two places.
+   */
+  const [adrift, setAdrift] = useState<readonly number[]>([]);
+  const anchors = useRef(new Map<number, HTMLDivElement>());
+
+  /*
+   * Two clocks on purpose. Where a bubble sits is written every frame, like
+   * the nameplates, so it never trails the speaker across the screen edge.
+   * Whether it has given up and moved to the middle changes React state, and
+   * that is sampled a few times a second instead: a bubble flicking between
+   * the two places several times a second would be worse than either.
+   */
+  const adriftNow = useRef<readonly number[]>([]);
+
+  useEffect(() => {
+    let frame = 0;
+    const tick = (): void => {
+      frame = requestAnimationFrame(tick);
+      const width = window.innerWidth;
+      const height = window.innerHeight;
+      const out: number[] = [];
+      for (const [id, element] of anchors.current) {
+        const seen = fitAnchor(element, width, height);
+        if (!seen) continue;
+        const fit = applyAnchorFit(element, seen.x, seen.y, width, height);
+        if (fit.off) out.push(id);
+      }
+      adriftNow.current = out;
+    };
+    frame = requestAnimationFrame(tick);
+
+    const timer = window.setInterval(() => {
+      const out = adriftNow.current;
+      setAdrift((current) =>
+        current.length === out.length && current.every((id) => out.includes(id)) ? current : out,
+      );
+    }, FIT_MS);
+
+    return () => {
+      cancelAnimationFrame(frame);
+      window.clearInterval(timer);
+    };
+  }, []);
+
   const anchor = useCallback(
     (bubble: Bubble) => (element: HTMLDivElement | null) => {
       const key = `say-${String(bubble.id)}`;
       if (!element) {
+        anchors.current.delete(bubble.id);
         clearAnchor(key);
         return;
       }
+      anchors.current.set(bubble.id, element);
       setAnchor(key, element, () => {
         const agent = useGameStore.getState().agents.find((a) => a.id === bubble.actorId);
         return [agent?.x ?? 0, BUBBLE_HEIGHT, agent?.z ?? 0];
@@ -69,17 +131,18 @@ export function SpeechLayer(): React.JSX.Element | null {
 
   const mine = bubbles.filter((bubble) => bubble.actorId === LOCAL);
   const theirs = bubbles.filter((bubble) => bubble.actorId !== LOCAL);
+  const stacked = [...mine, ...theirs.filter((bubble) => adrift.includes(bubble.id))];
 
   return (
     <>
-      {mine.length === 0 ? null : (
+      {stacked.length === 0 ? null : (
         <div className={styles.selfBubbles} data-testid="speech-layer">
-          {mine.map((bubble) => (
+          {stacked.map((bubble) => (
             <span
               key={bubble.id}
               className={cx(styles.bubbleSlot, leaving.includes(bubble.id) && styles.bubbleOut)}
             >
-              <SpeechBubble text={bubble.text} />
+              <SpeechBubble text={bubble.text} {...speakerOf(bubble.actorId)} />
             </span>
           ))}
         </div>
@@ -97,12 +160,10 @@ export function SpeechLayer(): React.JSX.Element | null {
               )}
               ref={anchor(bubble)}
               data-testid={`say-${bubble.actorId}`}
+              /* Already read out from the stack copy when it is adrift. */
+              aria-hidden={adrift.includes(bubble.id)}
             >
-              <SpeechBubble
-                text={bubble.text}
-                tail="centre"
-                {...speakerOf(bubble.actorId)}
-              />
+              <SpeechBubble text={bubble.text} tail="centre" {...speakerOf(bubble.actorId)} />
             </div>
           ))}
         </div>
@@ -119,8 +180,6 @@ export function SpeechLayer(): React.JSX.Element | null {
  * explicit undefined for it.
  */
 function speakerOf(actorId: string): { speaker?: string } {
-  const roommate = useGameStore
-    .getState()
-    .roommates.find((r) => r.id === (actorId as CharacterId));
+  const roommate = useGameStore.getState().roommates.find((r) => r.id === (actorId as CharacterId));
   return roommate === undefined ? {} : { speaker: roommate.name };
 }

@@ -17,19 +17,36 @@ export type SoundId =
   | 'sheetOpen'
   | 'sheetClose'
   | 'toast'
+  | 'hour'
+  | 'needLow'
+  | 'dayGood'
+  | 'daySoft'
   | 'emote'
   | 'fridgeOpen'
   | 'fridgeClose'
   | 'stepWalk'
   | 'stepRun'
-  | 'roomTone';
+  | 'stepRugWalk'
+  | 'stepRugRun'
+  | 'stepTileWalk'
+  | 'stepTileRun'
+  | 'roomTone'
+  | 'toneRoom'
+  | 'toneKitchen'
+  | 'toneBathroom'
+  | 'toneBalcony';
 
 export interface SoundDef {
   readonly src: string;
   readonly volume: number;
   readonly loop?: boolean;
-  /** Music rides the music slider; everything else rides the effects slider. */
-  readonly channel: 'music' | 'sfx';
+  /**
+   * Music rides the music slider; effects ride the effects slider. Ambience
+   * is the flat's own quiet: it rides the music slider too, because it is
+   * part of the bed rather than part of the feedback, but it is never ducked
+   * — a room tone that dipped on every footstep would pump.
+   */
+  readonly channel: 'music' | 'ambience' | 'sfx';
   /** Random pitch spread, so a repeated sound never machine-guns. */
   readonly pitchSpread?: number;
 }
@@ -45,6 +62,10 @@ export const SOUNDS: Readonly<Record<SoundId, SoundDef>> = {
   sheetOpen: { src: `${BASE}/sheet-open.mp3`, volume: 0.34, channel: 'sfx' },
   sheetClose: { src: `${BASE}/sheet-close.mp3`, volume: 0.3, channel: 'sfx' },
   toast: { src: `${BASE}/toast.mp3`, volume: 0.32, channel: 'sfx' },
+  hour: { src: `${BASE}/hour.mp3`, volume: 0.3, channel: 'sfx' },
+  needLow: { src: `${BASE}/need-low.mp3`, volume: 0.34, channel: 'sfx' },
+  dayGood: { src: `${BASE}/day-good.mp3`, volume: 0.5, channel: 'sfx' },
+  daySoft: { src: `${BASE}/day-soft.mp3`, volume: 0.44, channel: 'sfx' },
   success: { src: `${BASE}/success.mp3`, volume: 0.5, channel: 'sfx' },
   error: { src: `${BASE}/error.mp3`, volume: 0.5, channel: 'sfx' },
   emote: { src: `${BASE}/emote.mp3`, volume: 0.5, channel: 'sfx', pitchSpread: 0.08 },
@@ -52,5 +73,27 @@ export const SOUNDS: Readonly<Record<SoundId, SoundDef>> = {
   fridgeClose: { src: `${BASE}/fridge-close.mp3`, volume: 0.6, channel: 'sfx' },
   stepWalk: { src: `${BASE}/step-walk.mp3`, volume: 0.3, channel: 'sfx', pitchSpread: 0.14 },
   stepRun: { src: `${BASE}/step-run.mp3`, volume: 0.36, channel: 'sfx', pitchSpread: 0.16 },
+  stepRugWalk: { src: `${BASE}/step-rug.mp3`, volume: 0.22, channel: 'sfx', pitchSpread: 0.14 },
+  stepRugRun: { src: `${BASE}/step-rug-run.mp3`, volume: 0.28, channel: 'sfx', pitchSpread: 0.16 },
+  stepTileWalk: { src: `${BASE}/step-tile.mp3`, volume: 0.26, channel: 'sfx', pitchSpread: 0.14 },
+  stepTileRun: {
+    src: `${BASE}/step-tile-run.mp3`,
+    volume: 0.32,
+    channel: 'sfx',
+    pitchSpread: 0.16,
+  },
   roomTone: { src: `${BASE}/room-tone.mp3`, volume: 0.22, loop: true, channel: 'music' },
+  /*
+   * The four beds the flat cross-fades between. They are quiet on purpose:
+   * a room tone is something you notice when it changes, not while it plays.
+   */
+  toneRoom: { src: `${BASE}/tone-room.mp3`, volume: 0.16, loop: true, channel: 'ambience' },
+  toneKitchen: { src: `${BASE}/tone-kitchen.mp3`, volume: 0.15, loop: true, channel: 'ambience' },
+  toneBathroom: {
+    src: `${BASE}/tone-bathroom.mp3`,
+    volume: 0.17,
+    loop: true,
+    channel: 'ambience',
+  },
+  toneBalcony: { src: `${BASE}/tone-balcony.mp3`, volume: 0.2, loop: true, channel: 'ambience' },
 };

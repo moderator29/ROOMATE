@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import type { ReactNode } from 'react';
+import type { DayPhase } from '@roomate/content';
+import { ClockPill } from '../../hud/ClockPill.tsx';
 import {
   Bell,
   Brush,
@@ -35,8 +37,10 @@ import {
   EmptyState,
   Field,
   IconButton,
+  LoadingState,
   MenuRow,
   Meter,
+  Nameplate,
   Modal,
   NeedBar,
   NightCity,
@@ -57,6 +61,7 @@ import {
   ToastHost,
   Toggle,
   TopBar,
+  vars,
   Wordmark,
   ErrorBoundary,
   EmptyState as EmptyStateView,
@@ -113,6 +118,8 @@ function Breakable({ broken }: { broken: boolean }): React.JSX.Element {
  * `/src/ui/gallery/index.html`, or point Playwright at it for the proof
  * shots that go in `docs/screens/`.
  */
+
+const PHASES: readonly DayPhase[] = ['morning', 'afternoon', 'evening', 'night'];
 
 function Row({ title, children }: { title: string; children: ReactNode }): React.JSX.Element {
   return (
@@ -199,7 +206,9 @@ export function Gallery(): React.JSX.Element {
         </div>
         <div className={styles.wrap}>
           <Button icon={<Sparkles size={18} strokeWidth={2.6} />}>With icon</Button>
-          <Button loading>Loading</Button>
+          <Button loading loadingLabel="Saving">
+            Save
+          </Button>
           <Button disabled>Disabled</Button>
           <Button variant="secondary" disabled>
             Disabled
@@ -357,11 +366,19 @@ export function Gallery(): React.JSX.Element {
           coinsMinor={125000}
         />
         <Panel title="Needs">
-          <div className={styles.stack}>
+          <div className={styles.stack} data-testid="need-states">
             <NeedBar label="Health" value={0.72} tone="health" icon={<Heart size={16} />} />
             <NeedBar label="Hunger" value={0.45} tone="hunger" icon={<Utensils size={16} />} />
-            <NeedBar label="Sanity" value={0.12} tone="sanity" icon={<Sparkles size={16} />} />
+            <NeedBar label="Sanity" value={0.22} tone="sanity" icon={<Sparkles size={16} />} />
+            <NeedBar label="Hunger" value={0.08} tone="hunger" icon={<Utensils size={16} />} />
           </div>
+          <p className={styles.note}>
+            Four bars, three states. The third is below the complaint line the simulation uses, so
+            it turns amber and takes a warning mark; the fourth is below the line that costs sanity
+            every hour, so it turns red and breathes. The mark and the colour are separate signals
+            on purpose: one survives high contrast, the other survives a colour-blind eye, and
+            neither needs the pulse, which reduced motion removes.
+          </p>
         </Panel>
         <Panel title="Progress" tone="gold" action={<Badge tone="gold">New</Badge>}>
           <div className={styles.stack}>
@@ -457,11 +474,38 @@ export function Gallery(): React.JSX.Element {
         </div>
       </Row>
 
+      <Row title="Over their heads">
+        <div className={styles.plates}>
+          <Nameplate name="The Bill-Payer" doing="Working" accent="#f5b427" />
+          <div style={vars({ '--plate-open': '0.5' })}>
+            <Nameplate name="The Freeloader" doing="Asleep" accent="#7fd1ae" />
+          </div>
+          <div style={vars({ '--plate-open': '0' })}>
+            <Nameplate name="The Drama Queen" doing="Tidying" accent="#e0533f" />
+          </div>
+        </div>
+        <div className={styles.wrap}>
+          <SpeechBubble
+            speaker="The Freeloader"
+            text="That is me done. Keep it down."
+            tail="centre"
+          />
+        </div>
+      </Row>
+
       <Row title="Waiting and nothing">
+        <Panel title="A wait with words on it">
+          <LoadingState title="Loading the flat" line="Fetching the room and everyone in it." />
+        </Panel>
+        <Panel title="An empty flat">
+          <PlayerListPanel players={[]} capacity={4} />
+        </Panel>
         <div className={styles.wrap}>
           <Spinner />
           <Spinner size={40} />
-          <Button loading>Loading</Button>
+          <Button loading loadingLabel="Saving">
+            Save
+          </Button>
         </div>
         <Panel>
           <div className={styles.stack}>
@@ -596,6 +640,30 @@ export function Gallery(): React.JSX.Element {
           >
             Push four: three show
           </Button>
+        </div>
+      </Row>
+
+      <Row title="The hour turning">
+        <p className={styles.note}>
+          The clock pill, live. Turning the hour over is the one moment the HUD used to pass in
+          silence, so it now rolls the icon, slides the new name of the day in and rings a bell a
+          step lower each time. Press a phase to watch it happen; the flat drives the same store.
+        </p>
+        <div className={styles.wrap}>
+          <ClockPill />
+        </div>
+        <div className={styles.wrap}>
+          {PHASES.map((phase) => (
+            <Chip
+              key={phase}
+              feedback="none"
+              onClick={() => {
+                useGameStore.setState({ phase });
+              }}
+            >
+              {phase}
+            </Chip>
+          ))}
         </div>
       </Row>
 

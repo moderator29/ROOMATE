@@ -16,6 +16,13 @@ export const SHELL_COPY = {
   'boot.label.assets': 'Unpacking the raccoons',
   'boot.label.nearly': 'Nearly there',
   'boot.label.ready': 'Ready',
+  'boot.aria.loading': 'Loading',
+  'nav.back': 'Go back',
+
+  // When the game cannot remember
+  'save.blocked': 'This browser is blocking saves. Tonight will not be kept.',
+  'save.unreadable': 'Your old save could not be read. This one starts fresh.',
+  'save.partial': 'Some days of your week could not be read, so they went.',
   // Flavour under the bar, rotated so a slow connection never repeats.
   'boot.line.1': 'Hiding the good snacks',
   'boot.line.2': 'Counting whose turn it is',
@@ -35,6 +42,7 @@ export const SHELL_COPY = {
   // The live strip under the tagline. Only drawn when the numbers are real.
   'title.pulse.inflat': 'in the flat',
   'title.pulse.day': 'Day',
+  'title.pulse.line': 'Day {day}, {phase}',
 
   // Home
   'home.row.play.title': 'Play',
@@ -47,6 +55,9 @@ export const SHELL_COPY = {
   'home.row.leaderboard.subtitle': "See who's the best",
   'home.lastnight.heading': 'Last night',
   'home.lastnight.today': 'Today',
+  'home.lastnight.title': 'Last night · Day {day}',
+  'home.lastnight.advice': 'Today: {advice}',
+  'home.lastnight.advice.need': 'Today: {need} is low. {advice}',
   'home.lastnight.action': 'See the week',
   'home.lastnight.fix.chores': 'Chores. The sink is winning.',
   'home.lastnight.fix.clean': 'A proper clean, before it turns.',
@@ -70,6 +81,7 @@ export const SHELL_COPY = {
 
   // Character creation
   'create.title': 'Create your raccoon',
+  'create.aria.steps': 'Steps',
   'create.heading.top': 'Choose your',
   'create.heading.bottom': 'Character',
   'create.house.line': 'Different personalities. One chaotic house.',
@@ -175,16 +187,18 @@ export const SHELL_COPY = {
   // Stats and profile
   'stats.title': 'Stats',
   'stats.daysSurvived': 'Days survived',
+  'stats.daysSurvived.n': 'Days survived: {days}',
   'stats.choresDone': 'Chores done',
   'stats.rentPaid': 'Rent paid',
   'stats.earned': 'Coins earned',
   'stats.week.heading': 'Your week',
-  'stats.week.best': 'Best day so far, out of 100:',
+  'stats.week.best': 'Best day so far, out of 100: {score}',
   'stats.note.heading': 'How this fills up',
   'stats.note.body':
     'Every day you finish in the flat, every chore you clear and every coin you earn lands here. Play a day and watch it move.',
   'profile.title': 'Profile',
   'profile.achievements.heading': 'Achievements',
+  'profile.achievements.count': '{won} of {total}',
   'profile.achievement.won': 'Earned',
   'profile.achievement.locked': 'Locked',
   'profile.achievement.firstNight.name': 'First night',
@@ -362,10 +376,13 @@ export const SHELL_COPY = {
 
   // The day recap
   'recap.title': 'Day',
+  'recap.title.n': 'Day {day}',
   'recap.subtitle': 'How it went',
   'recap.grade': 'Grade',
   'recap.rent.heading': 'Rent fund',
   'recap.rent.of': 'of',
+  'recap.chores.value': '{done} of {target}',
+  'recap.rent.line': '{have} of {need}',
   'recap.rent.days': 'days to rent',
   'recap.chores.heading': 'Chores',
   'recap.chores.done': 'Done today',
@@ -387,6 +404,7 @@ export const SHELL_COPY = {
 
   // The week's report card, at rent day
   'week.title': 'The week',
+  'week.title.n': 'The week to day {day}',
   'week.sub': 'Rent day',
   'week.rent.paid': 'Rent paid. The flat is yours another week.',
   'week.rent.missed': 'Rent missed. The late fee is already counting.',
@@ -399,6 +417,21 @@ export const SHELL_COPY = {
   'week.continue': 'Next week',
 
   // Shop
+  /*
+   * The trailing button on the coin chip. It used to be a plus labelled
+   * "Get more coins", which was a lie twice over: it leads to the shop, and
+   * the shop only spends coins. Coins are earned in the flat, by finishing
+   * chores and finishing days, so the chip now says where it actually goes.
+   */
+  'coins.shop.open': 'Open the shop',
+  /*
+   * What a need bar says once it is in trouble. One word each: the HUD card
+   * is 138px wide on a phone, so these are read out rather than drawn, and
+   * the bar carries a warning mark for the eye.
+   */
+  'need.low': 'low',
+  'need.empty': 'empty',
+  'coins.earn.where': 'Coins come from chores in the flat',
   'shop.balance': 'Your purse',
   'shop.owned': 'Owned',
   'shop.buy': 'Buy',
@@ -409,6 +442,7 @@ export const SHELL_COPY = {
   'shop.bought.toast': 'Bought. It is in your inventory.',
   'shop.short.toast': 'Short on coins. Finish a chore or two.',
   'shop.held': 'In your inventory',
+  'shop.held.n': '{count} in your inventory',
   'flat.pockets.title': 'In your pockets',
   'flat.pockets.use': 'Use',
   'flat.pockets.empty': 'Nothing to use. The shop is on the home screen.',
@@ -416,6 +450,7 @@ export const SHELL_COPY = {
 
   // Inventory
   'inventory.count': 'Items',
+  'inventory.carried.n': '{count} carried',
   'inventory.keep': 'Keep',
   'inventory.use': 'Used in the flat',
   'inventory.empty.action': 'Go to the shop',
@@ -429,8 +464,10 @@ export const SHELL_COPY = {
   'events.rent.title': 'Rent day',
   'events.rent.line': 'The landlord does not forget, and does not knock twice.',
   'events.day': 'Day',
+  'events.day.n': 'Day {day}',
   'events.today': 'Today',
   'events.quest.due': 'Due day',
+  'events.quest.due.n': 'Due day {day}',
   'events.quest.done': 'Done',
   'events.quest.missed': 'Missed',
   'events.quest.open': 'Open',
@@ -447,7 +484,24 @@ export const SHELL_COPY = {
 
 export type CopyId = keyof typeof SHELL_COPY;
 
-/** Look up a line by its id. The only way a screen gets player-facing text. */
-export function t(id: CopyId): string {
-  return SHELL_COPY[id];
+/** What a line's `{placeholders}` are filled with. */
+export type CopyVars = Readonly<Record<string, string | number>>;
+
+/**
+ * Look up a line by its id. The only way a screen gets player-facing text.
+ *
+ * A line may carry `{placeholders}`, filled from `vars`. That exists so a
+ * sentence is never assembled in a screen out of two ids and a number:
+ * English puts the day after the word and the percent sign after the
+ * figure, and plenty of languages do neither. A placeholder with nothing to
+ * fill it is left as it is, so a missing value shows up in review rather
+ * than silently reading as a finished sentence.
+ */
+export function t(id: CopyId, vars?: CopyVars): string {
+  const line = SHELL_COPY[id];
+  if (vars === undefined) return line;
+  return line.replace(/\{(\w+)\}/g, (whole, key: string) => {
+    const value = vars[key];
+    return value === undefined ? whole : String(value);
+  });
 }

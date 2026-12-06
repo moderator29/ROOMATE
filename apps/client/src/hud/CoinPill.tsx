@@ -55,7 +55,13 @@ export function CoinPill(): React.JSX.Element {
         direction === 'up' && styles.coinUp,
         direction === 'down' && styles.coinDown,
       )}
-      data-testid="coin-chip"
+      /*
+       * Not `coin-chip`: the kit's own CoinChip inside TopBar already owns
+       * that id, and with both on screen a strict locator matched two
+       * elements. The in-flat chip is a different thing in a different
+       * place, so it gets its own name.
+       */
+      data-testid="flat-coins"
     >
       <Coins size={16} aria-hidden color="var(--c-gold)" />
       <span aria-label={`${formatCoins(balance)} coins`}>{formatCoins(shown)}</span>

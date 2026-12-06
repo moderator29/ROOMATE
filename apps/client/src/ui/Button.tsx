@@ -17,6 +17,13 @@ export interface ButtonProps {
   readonly disabled?: boolean;
   /** Shows a spinner, blanks the label and blocks the press. */
   readonly loading?: boolean;
+  /**
+   * What the button is doing while it waits — "Saving", "Joining the flat".
+   * A ring on its own says something is happening but never what, so the
+   * label stays on the button and this replaces it when there is a better
+   * word for the wait.
+   */
+  readonly loadingLabel?: string;
   /** A Lucide icon, already sized by the caller. */
   readonly icon?: ReactNode;
   readonly type?: 'button' | 'submit';
@@ -39,6 +46,7 @@ export function Button({
   block = false,
   disabled = false,
   loading = false,
+  loadingLabel,
   icon,
   type = 'button',
   ariaLabel,
@@ -69,14 +77,9 @@ export function Button({
       data-testid={testId}
     >
       <span className={styles.label}>
-        {icon}
-        {children}
+        {loading ? <Spinner size={18} tone="current" label={loadingLabel ?? 'Working'} /> : icon}
+        {loading ? (loadingLabel ?? children) : children}
       </span>
-      {loading ? (
-        <span className={styles.spinnerSlot}>
-          <Spinner size={20} tone="current" />
-        </span>
-      ) : null}
     </button>
   );
 }

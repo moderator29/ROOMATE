@@ -61,6 +61,11 @@ export function PlayerListPanel({
   return (
     <section className={styles.panel} data-testid={testId}>
       <h2 className={styles.title}>{title}</h2>
+      {players.length === 0 ? (
+        <p className={styles.nobody} data-testid="player-list-empty">
+          Nobody has moved in yet. The flat is all yours for now.
+        </p>
+      ) : null}
       <ul className={styles.list}>
         {players.map((player, index) => (
           <li key={player.id} className={styles.row} style={vars({ '--i': String(index) })}>

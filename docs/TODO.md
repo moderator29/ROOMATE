@@ -489,6 +489,7 @@ ownership so the work cannot collide. None of the lanes touches git; the
 lead commits.
 
 ### Lane A — component system (`apps/client/src/ui/**`, `styles/**`)
+
 - [ ] Every one of the ~35 components raised to a shipped-game standard
 - [ ] One deliberate radius/shape scale across the set
 - [ ] hover, active, disabled and `:focus-visible` on every control
@@ -500,6 +501,7 @@ lead commits.
   renamed exports and no changed prop types.
 
 ### Lane B — screens and flow (`apps/client/src/screens/**`, `app/**`)
+
 - [ ] TitleScreen first: first impression matters most
 - [ ] WelcomeScreen and the flow into the game
 - [ ] CreateCharacterScreen: button shapes, selection options, composition.
@@ -512,6 +514,7 @@ lead commits.
   presentation, no invented content.
 
 ### Lane C — scene and game feel (`apps/client/src/scene|game|hud/**`)
+
 - [ ] Lighting and materials to reference 04: soft even daylight, green
       bounce, real depth. The biggest single lever on looking professional.
 - [ ] Raccoon movement: quick acceleration, short stop, turn into motion,
@@ -522,11 +525,13 @@ lead commits.
 - [ ] Error boundary around the live canvas (uses the existing component)
 
 ### Lead's own lane
+
 - [x] The eight roadmap documents, `docs/roadmap/` — pushed as `65e14fa`
 - [ ] Review each lane's work before it is committed
 - [ ] Fresh re-audit once the lanes land, and fix what it finds
 
 ### Still true, still blocking
+
 - Nothing is deployed. Account access, not code. See the section above.
 - The frame rate on a real mid-range Android has never been measured. This
   container has no GPU, so it cannot be measured here at all.
@@ -536,6 +541,7 @@ lead commits.
 ## Where it stands, end of 5 December 2026
 
 ### Done and pushed
+
 - [x] The eight roadmap documents (`docs/roadmap/`) — `65e14fa`
 - [x] Server address resolved at runtime via `/server.json`, so connecting
       Railway is a text edit and not a client rebuild — `40cf511`
@@ -552,11 +558,13 @@ lead commits.
       Vercel Drop
 
 ### The re-audit's findings
+
 Closed: the claimable origin, the unrated lookup, `MAX_ROOMS` off by one,
 the protocol's phantom `mood` need, the unused default export, the skyline
 drawn through the copy, the wordmark accessibility bug.
 
 Still open, and honestly so:
+
 - [ ] **The character test's angle buttons do not match what they render.**
       Half fixed: the idle clip's drift is down from roughly forty degrees
       to ten. The other half is in the stage's rotation — `quarter` renders
@@ -575,6 +583,7 @@ Still open, and honestly so:
 - [ ] "roomates" used as a common noun in body copy. Brand ruling needed.
 
 ### Still blocked, still not code
+
 - [ ] **Nothing is deployed by us.** The zip routes around it for the demo.
       A durable link still needs GitHub connected to Vercel, or a token.
 - [ ] **Railway is not up**, so multiplayer is unreachable. When it is, paste
@@ -738,7 +747,7 @@ Branch `claude/great-fermi-wobbgh`. Nothing on `main`.
 - [x] **The raccoon faces the camera, and does it the same way every time.**
       The founder's title screenshot had The Boss turned about fifty degrees
       off. The angle constant was never the problem: `measureTurnOffset`
-      sampled the hips on the frame the model was seated, *after* the mixer
+      sampled the hips on the frame the model was seated, _after_ the mixer
       had run, and froze that as a permanent offset. The idle clip swings
       the hips through roughly 350 degrees, so it was recording the clip's
       phase, not the rig — twelve renders of one angle came back facing the
@@ -773,7 +782,7 @@ Branch `claude/great-fermi-wobbgh`. Nothing on `main`.
       nearest keeps its label, the rest shrink to their icon; the cap rises
       from three to five above the shell's existing breakpoint.
 - [x] **The deployed build stopped shipping its source.** `sourcemap:
-      'hidden'` kept browsers from asking for a map, but the `.map` files
+  'hidden'` kept browsers from asking for a map, but the `.map` files
       still went to the host: 8.2 MB of readable source behind a guessable
       URL, and a 12 MB upload instead of 3.7 MB. `pnpm build:web` builds and
       strips them; `vercel.json` calls it.
@@ -932,6 +941,7 @@ Open, and honest about it:
       budget line to 500 KB gz and keep the raccoon, or render the title
       raccoon as a pre-baked image and save 335 KB. Recommendation: raise the
       line. Do not "fix" this by deferring code the title screen needs.
+
 - [ ] **`Router.tsx`'s `lazy()` comment is false in production.** "The flat
       pulls in three.js, so it only loads once a player asks for it" — the
       modulepreload links mean it loads straight away. Lane B owns that file
@@ -1070,19 +1080,16 @@ Not committed by me; the lead owns git.
       walking and the button can detach between the wait and the click), and
       asserts the quest card gains a percentage inside ten seconds with zero
       page errors. Passed five runs out of five, 3.9-6.3s each.
-- [x] **The three worst frames, fixed.**
-      1. *Stats on a fresh profile* — four zeroes, one of them "Snacks
-         stolen", a counter nothing in the game increments. Replaced with
-         "Coins earned", read off the recap history; the explainer no longer
-         promises snack-stealing either, and the screen no longer centres
-         itself, which had left a third of a phone blank above the tiles.
-      2. *Leaderboard, empty* — a trophy adrift in a filled panel two thirds
-         of a phone tall, which read as a page that failed to load. Now a
-         compact card with "Play a day" on it.
-      3. *Shop stock at 360* — the price and BUY shared a line that is about
-         150px wide, so the button wrapped under the price in some tiles and
-         not others. Below 480px they always stack and the button takes the
-         tile's width; the rows line up and the target got bigger.
+- [x] **The three worst frames, fixed.** 1. _Stats on a fresh profile_ — four zeroes, one of them "Snacks
+      stolen", a counter nothing in the game increments. Replaced with
+      "Coins earned", read off the recap history; the explainer no longer
+      promises snack-stealing either, and the screen no longer centres
+      itself, which had left a third of a phone blank above the tiles. 2. _Leaderboard, empty_ — a trophy adrift in a filled panel two thirds
+      of a phone tall, which read as a page that failed to load. Now a
+      compact card with "Play a day" on it. 3. _Shop stock at 360_ — the price and BUY shared a line that is about
+      150px wide, so the button wrapped under the price in some tiles and
+      not others. Below 480px they always stack and the button takes the
+      tile's width; the rows line up and the target got bigger.
 - [x] **The unwinnable achievement is gone.** "Snack thief" could never be
       earned; "Model roommate" (finish a day graded A or better) and "Home
       maker" (own five shop things at once) replace it.
@@ -1164,6 +1171,7 @@ The per-address create limit on `POST /rooms` was the only limit, and
       noting the exposure is already narrowed by the origin check on both the
       CORS and the websocket-upgrade halves, so this is a prober with a real
       browser page, not curl.
+
 - [x] **Raised the multiplayer e2e's own timeout from five minutes to ten.**
       It could not finish here: measured twice on this build and twice on the
       one before it, the walk to the kitchen was still going at the
@@ -1182,7 +1190,7 @@ conclusion was not, and the obvious fix would have broken something.
 
 - [x] **Read the loop rather than the symptom.** `localGame.ts:403` already
       steps the sim with real elapsed time: `Math.min((nowMs - lastFrameMs) /
-      1000, MAX_STEP_SECONDS)`, with the cap at `1/10` on line 94. The sim is
+  1000, MAX_STEP_SECONDS)`, with the cap at `1/10` on line 94. The sim is
       frame-rate independent at every rate above 10 fps — correct at 60,
       correct at 30, which is our own floor. It runs slow only below 10 fps,
       where a frame can contribute at most 0.1s of sim time. This container
@@ -1193,7 +1201,7 @@ conclusion was not, and the obvious fix would have broken something.
       stopping a tab that has been hidden for ten minutes from handing the
       sim a 600-second step and fast-forwarding the day in one frame.
 - [ ] **One constant is doing two jobs.** `MAX_STEP_SECONDS` protects against
-      the tab-return jump *and* sets the frame rate below which the clock
+      the tab-return jump _and_ sets the frame rate below which the clock
       slows, and the second is an accident of the first. The clean split is a
       generous per-frame clamp plus resetting `lastFrameMs` on
       `visibilitychange`. Lane B has it, to do only if it is cheap.
@@ -1205,13 +1213,14 @@ conclusion was not, and the obvious fix would have broken something.
 in this container tells you about this container first. There is no GPU here.
 Any claim of the form "the game does X on a phone" that comes from a timing
 measurement taken here needs the mechanism read before it is believed.
+
 - [ ] **A host who retries after a drop abandons their flat.** Not new, and
       not from the code-minting change — the old browser-minted path did the
       same — but worth writing down now that the mechanism is clear.
       `rememberRoomInUrl` writes the code with `history.replaceState`, which
       changes the address bar and nothing in React, so the provider's `code`
       prop stays null for the host. A retry increments `attempt`, the host
-      asks for a *new* house, and the friend is left alone in the old one.
+      asks for a _new_ house, and the friend is left alone in the old one.
       The fix is to hold the house across attempts and only ask for another
       when rejoining the old one comes back not-found — small, but it is
       recovery logic on the multiplayer path and the drop-then-retry case
@@ -1277,3 +1286,147 @@ Not committed by me; the lead owns git. `packages/sim/src` and
 - [ ] **Not mine:** `ui/CoinChip.tsx` — the "Get more coins" button has no
       visible focus ring, and its label promises coins the shop cannot
       give; it goes to the shop, which spends them. Lane C.
+
+## Lane C, fourth pass
+
+- [x] **Rule one: the flat beside the founder's references.** Five captures in
+      `docs/screens/laneC/rule-one/`, each composited next to the reference it
+      is meant to match (`vs-ref03/04/05-*.png`), with two lines per image in
+      `NOTES.md` on what is being matched. The world palette in
+      `packages/content/src/palette.ts` was re-measured against reference 04
+      rather than eyeballed: floor saturation on screen 45% -> 22% against the
+      reference's 15%, the upper wall 23% -> 14% against 9-13%, the wainscot
+      31% -> 22% against 22%.
+- [x] **`anchorFit.ts` moved out of `hud/`** to `apps/client/src/overlay/`, a
+      home neither the scene nor the interface owns, so `TagProjector` can
+      clamp a label in the same frame it projects it.
+- [x] **Room tone, four beds and a reverb send.** `audio/roomTone.ts` (pure
+      weights, five tests), `audio/reverb.ts` (a generated impulse on a send
+      off the master bus), `audio/RoomTone.tsx`, four generated 8 s seamless
+      loops at 40 KB each, and `setSoundGain` / `loopSound` on the bus.
+      Measured in the browser: silent at rest, blended at every doorway, the
+      bathroom send full inside and nothing through its walls, mute exactly 0.
+- [x] **The hour turning, filmed.** `docs/screens/laneC/hour-turn/*-strip.png`,
+      eight frames at 390x844 and 1180x820, driven through the game store from
+      the gallery. The first film exposed a blank frame where the new icon
+      faded in from nothing; `hourRoll` now starts at 30% opacity, so the pill
+      is never empty.
+- [ ] **Not mine: one line in `apps/client/src/net/NetGame.tsx`.** The room
+      tone needs mounting beside the footsteps at line 114:
+      `import { RoomTone } from '../audio/RoomTone.tsx';` and
+      `<RoomTone motion={motion} />`. Until it lands, the flat is still silent
+      between rooms.
+- [ ] **Not mine, from the reference audit (all `scene/`):** the sky band
+      above the walls, the thick white cap rail, prop density, the stipple
+      dither on the rug and leaves, the blank window and television, and the
+      Boss's missing second gold chain. The full list is in the report.
+
+## Lane C, fifth pass (6 Dec)
+
+- [x] **Walked every route change and every sheet, and filmed them.** Eight-
+      frame strips in `docs/screens/laneC/q5-transitions/`. What already
+      moves: boot into the title (a real crossing), the flat into the pause
+      sheet (scrim fade and a rise), the pause sheet into Settings (the
+      incoming screen slides in even from a heavy route). What popped: the
+      title into the flat.
+- [x] **The arrival curtain.** `hud/Curtain.tsx`. Entering the flat used to
+      paint the whole HUD on an empty dark page while three.js built the
+      apartment, then cut the room in at once. The HUD now brings a curtain,
+      armed only when the interface arrives before the canvas, lifted a beat
+      after the canvas appears, and gone within 2.6 s whatever happens.
+- [x] **The needs bars warn before the game charges.** Thresholds come from
+      `NEEDS.complainBelow` (25) and `NEEDS.criticalBelow` (10), not from the
+      component. Colour, a warning mark and a slow breath, so high contrast,
+      colour blindness and reduced motion each leave two signals; a screen
+      reader hears "Hunger, low". One soft sound per crossing, a fifth lower
+      at the critical edge, never repeating. Photographed at 360 wide plain,
+      in high contrast and with reduced motion: `docs/screens/laneC/q5-needs/`.
+- [x] **The coin chip stops lying.** The plus is now the shop's mark and the
+      label is "Open the shop". Reasoning and the alternative in
+      `docs/DECISIONS.md`.
+- [x] **The day's ending sounds like the day.** `audio/dayGrade.ts` and two
+      generated sounds. Three tests, seen failing on purpose.
+- [ ] **Not mine: one line in `screens/parts/DayRecap.tsx`.** Line 90 plays
+      `feedback('goal')` on arrival whatever the grade. Replace with
+      `playDayGrade(summary.grade)` from `../../audio/dayGrade.ts`. Left for
+      Lane B because they are live in that file this round.
+- [ ] **Not mine: the title screen's raccoon.** `screens/RaccoonPreview.tsx`
+      shows a blank dark rectangle for a beat and then the raccoon appears.
+      It wants the same treatment as the flat: hold the frame, fade the
+      raccoon up when it is there, and show a loading state if it is slow.
+- [ ] **Not mine: the recap's first beat.** The screen arrives with its
+      header and both buttons but an empty body for about 220 ms before the
+      first band lands. Either hold the buttons back to the last stage or
+      give the body a reserved height.
+
+## 6 Dec 2026 — Lane A: the re-audit's findings, and what the night measured
+
+Branch `claude/great-fermi-wobbgh`. Nothing on `main`. A fresh reviewer that
+had seen none of the work read the diff, the screenshots and `CLAUDE.md`; it
+had no finding against the room-code reservation itself and eleven against
+the work around it. These are mine; the rest went to the lanes that own them.
+
+- [x] **The flat had no footsteps and no room tone.** `Footsteps` was mounted
+      only inside `NetGame`, the multiplayer harness — the same mistake
+      `AdaptiveQuality` had — so the screen the founder tests had silent
+      floors and no change in the air between rooms. The flat keeps a motion
+      ref beside its camera focus now and both read from it.
+- [x] **A full building told the player their connection was broken.** The
+      cap's throw from `onCreate` left `POST /rooms` as a 500, which the
+      client renders as "check your connection" with a Retry that cannot
+      work. The route answers 503 itself; the room keeps its check for the
+      two-at-once race. Verified with the cap patched to two.
+- [x] **The primary world tag was landing on The Boss's face.** The nearest
+      object already has the floor ring and the gold button. The layer draws
+      what else is in reach.
+- [x] **The pip `scale(0.82)` had never applied**, because the projector
+      writes `style.transform` on the same element every frame. Opacity
+      instead — 0.82 of a 44px target is 36px, under §6's floor.
+- [x] **The projector's clearances were tuned for 120px labels** and lifted
+      pips 68px off their objects. 50 x 46 now, in `WORLD_TAGS` with
+      `maxPips` and the emote height, per §8.
+- [x] **A host who pressed Retry abandoned their flat.** Now rejoins by code.
+- [x] **Three comments described code that no longer exists**, including one
+      explaining the room lookup by a fact this branch deleted.
+- [x] **`writeAllowed`'s comment overclaimed.** An Origin check stops a
+      hostile *page*, not a script. Said so.
+- [x] **The server's words no longer reach a player's screen** from
+      `room.onError`.
+- [x] **Every picture in the flat was the same picture.** Four canvases,
+      chosen from the object's id.
+- [x] **The reservation test's code generator repeated after 19 calls.** Base
+      nineteen now, with a test that 400 are distinct.
+- [x] **Two e2e specs had been failing on a test id deleted two redesigns
+      ago** (`build-preview`). Found by running the suite, not by reading.
+
+Measured and worth not re-deriving:
+
+- [x] **First load is 3.6 MB**, against §9's 8 MB ceiling: 1.86 MB JavaScript,
+      1.0 MB of raccoon GLBs, 337 KB fonts, 272 KB audio, 179 KB PNG. The
+      three-way split is three.js (201 KB gzipped), React (65 KB) and the
+      net layer (62 KB).
+- [x] **The living room carries thirty objects, not six.** A review counted
+      six from the screenshots and called the room half-furnished; the other
+      twenty-four are outside the camera. The fix for that reading is the
+      camera, not more props. Written up in `docs/IDEAS.md`.
+- [x] **Tonight's first full phone sweep was run against a static build**
+      somebody had left serving on the port, so eleven of its failures were
+      the harness: the dev-only query routes do not exist in a build. Re-run
+      against a real dev server.
+
+Open, and for the founder rather than for me:
+
+- [ ] **The sky band above the walls.** References 03 to 06 show an enclosed
+      room or neutral dark beyond the cut walls; none shows sky. The backdrop
+      and its city are a dated 5 Dec decision. On a phone the band owns the
+      top fifth of the picture.
+- [ ] **The cap rail height.** 1.6 m on a 2.6 m wall is 62%;
+      `docs/VISUAL_TARGET.md` sources that from reference 04 and a second
+      reading of the same image puts it at 45 to 55%. I could not reproduce
+      either number — every column I sampled runs through a plant or a chair
+      — so I am not moving a documented spec figure on someone else's reading.
+- [ ] **The camera pitch.** About 45 to 50 degrees, which matches references
+      03 and 05 and is steeper than 04, the stated main target. One number in
+      `packages/content`.
+- [ ] **The Boss wears one gold chain; `boss.png` has two.** Regenerating the
+      mesh spends Meshy credits, which §2 says to stop for.

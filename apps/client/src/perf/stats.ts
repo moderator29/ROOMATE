@@ -11,8 +11,12 @@ export interface PerfStats {
   dpr: number;
   drawCalls: number;
   triangles: number;
-  /** Frames the renderer skipped because the tab was hidden. */
+  /** True while the renderer is stopped because the tab is hidden. */
   paused: boolean;
+  /** Every frame the renderer has drawn. Stops dead while paused. */
+  frames: number;
+  /** The ratio the renderer would use if nothing were capping it. */
+  deviceDpr: number;
   /** Where the local raccoon is standing, in metres. */
   x: number;
   z: number;
@@ -24,9 +28,30 @@ export const perfStats: PerfStats = {
   drawCalls: 0,
   triangles: 0,
   paused: false,
+  frames: 0,
+  deviceDpr: 1,
   x: 0,
   z: 0,
 };
+
+/**
+ * Behind `?debug=1`, hang the same record off the window.
+ *
+ * This is how the pixel-ratio cap and the hidden-tab pause are checked from
+ * the outside: a test can read the ratio the renderer settled on and watch
+ * the frame counter stop. Without the flag nothing is attached, so there is
+ * nothing on a player's window and nothing on a page a player can reach.
+ */
+declare global {
+  interface Window {
+    __roomatePerf?: PerfStats;
+  }
+}
+
+export function exposeStatsForDebug(): void {
+  if (!debugEnabled()) return;
+  window.__roomatePerf = perfStats;
+}
 
 /** `?debug=1` and nothing else. The overlay never appears without it. */
 export function debugEnabled(search: string = window.location.search): boolean {

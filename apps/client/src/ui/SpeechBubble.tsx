@@ -22,11 +22,7 @@ export function SpeechBubble({
   testId,
 }: SpeechBubbleProps): React.JSX.Element {
   return (
-    <div
-      className={cx(styles.bubble, styles[tail])}
-      role="note"
-      data-testid={testId}
-    >
+    <div className={cx(styles.bubble, styles[tail])} role="note" data-testid={testId}>
       {speaker === undefined ? null : <span className={styles.speaker}>{speaker}</span>}
       {text}
     </div>

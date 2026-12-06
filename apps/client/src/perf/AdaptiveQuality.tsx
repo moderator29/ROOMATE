@@ -13,7 +13,7 @@
 
 import { useEffect, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
-import { perfStats } from './stats.ts';
+import { exposeStatsForDebug, perfStats } from './stats.ts';
 import { useProfile, type GraphicsQuality } from '../state/profile.ts';
 
 /** The steps the renderer is allowed to use, best first. */
@@ -51,11 +51,17 @@ export function AdaptiveQuality(): null {
   const changedAt = useRef(0);
 
   useEffect(() => {
+    exposeStatsForDebug();
+  }, []);
+
+  useEffect(() => {
     const asked = quality === 'auto' ? LADDER[0] : PINNED[quality];
-    const ceiling = Math.min(window.devicePixelRatio || 1, asked);
+    const device = window.devicePixelRatio || 1;
+    const ceiling = Math.min(device, asked);
     step.current = 0;
     setDpr(ceiling);
     perfStats.dpr = ceiling;
+    perfStats.deviceDpr = device;
   }, [setDpr, quality]);
 
   useEffect(() => {
@@ -66,7 +72,17 @@ export function AdaptiveQuality(): null {
       // nothing. `setFrameloop` is the supported way in and out: writing the
       // flag through `set` stops the loop and never restarts it.
       setFrameloop(hidden ? 'never' : 'always');
-      if (!hidden) invalidate();
+      if (hidden) return;
+      /*
+       * The frame-rate sample has to start again from here. It counts
+       * frames against wall-clock time, and the clock kept running while
+       * the loop did not: without this, coming back from a minute in
+       * another tab reads as a fraction of a frame per second and the
+       * renderer drops a quality step for a stall that never happened.
+       */
+      frames.current = 0;
+      sampleStart.current = performance.now();
+      invalidate();
     };
     document.addEventListener('visibilitychange', onVisibility);
     return () => {
@@ -77,6 +93,7 @@ export function AdaptiveQuality(): null {
 
   useFrame(() => {
     frames.current += 1;
+    perfStats.frames += 1;
     const now = performance.now();
     const elapsed = now - sampleStart.current;
     if (elapsed < SAMPLE_MS) return;

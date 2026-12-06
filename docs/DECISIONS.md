@@ -367,7 +367,7 @@ The founder sent a screenshot of the title with The Boss turned about fifty
 degrees off camera. The cause was not the angle: it was `measureTurnOffset`.
 
 That function sampled the hips' heading on the frame the model was seated,
-*after* the mixer had run, and froze the result as a permanent offset. The
+_after_ the mixer had run, and froze the result as a permanent offset. The
 generated idle clip swings the hips through roughly 350 degrees, so what it
 actually measured was wherever the clip happened to be on frame three. A
 sweep of twelve angles rendered the same value facing camera on one run and
@@ -411,7 +411,7 @@ That third version is the one worth writing down, because it passed its unit
 tests, passed an integration test against the real household AI, and still
 failed in the browser. Driving the real flat and logging the distances the sim
 itself sees, the player reached **7cm** from a roommate and the quest did not
-move. The closest approach *while that roommate already counted as "apart"*
+move. The closest approach _while that roommate already counted as "apart"_
 was **2.09m**, just outside the 2.0m radius. The rule needed an approach,
 separate, approach-again sequence. Over ten sim hours of wandering that
 happens on its own; in the thirty seconds a founder spends in the demo it does
@@ -507,7 +507,7 @@ Decision: `"orientation": "any"`. Portrait stays the design target for
 phones, where it is the first size every change is built and tested at; the
 manifest simply stops forbidding the landscape layouts we already ship.
 
-The trade, stated plainly: an installed copy on a *phone* may now be rotated
+The trade, stated plainly: an installed copy on a _phone_ may now be rotated
 into landscape, roughly 844x390, where the wide breakpoint applies in a short
 window. That is untidy; a tablet that can never leave portrait is a
 requirement broken.
@@ -605,3 +605,141 @@ Measured in this container under software rendering, at about 8 fps: before,
 should be); after, 92.2 real seconds advanced it 61 sim minutes (99.3% of
 61.4). `packages/sim/src/clock/stepper.test.ts` is the guard: the same wall
 clock at 60 fps and at 30 fps must land on the same hour.
+
+## 2026-12-06 — The coin chip goes to the shop, and now says so
+
+The trailing button on the coin chip was a plus labelled "Get more coins".
+It opens the shop, and the shop only spends coins — its own empty state says
+the shelves are bare until Season 1. So the control promised something it
+could not do, twice over, and Lane B flagged it twice.
+
+Coins are earned in the flat: chores pay, and the day's recap pays out a cut.
+Adding a second earn path reachable from the home screen would have meant
+either a stub or a new economy, and the economy is settled. So the chip tells
+the truth instead: the plus is now the shop's own mark, and the label is
+`coins.shop.open`, "Open the shop". `copy.ts` also carries
+`coins.earn.where` — "Coins come from chores in the flat" — for the screen
+that wants to say where they do come from.
+
+## 2026-12-06 — A need bar changes at the simulation's own thresholds
+
+The bar used to throb below 20%, a number that existed only in the component
+and matched nothing. The simulation already has two edges in
+`NEEDS`: `complainBelow` (25), where the raccoon starts complaining, and
+`criticalBelow` (10), where the need costs sanity every hour. The bar now
+reads those, so what the player sees changes exactly when the game starts
+charging them.
+
+Three signals, on purpose, because one is not enough: colour (amber, then
+red), a warning mark beside the label, and a slow breath. High contrast
+flattens the colour, a colour-blind eye loses it, and reduced motion removes
+the breath — in each case two signals are left. A screen reader gets the word
+instead: "Hunger, low".
+
+Crossing a line also plays `needLow` once, a soft two-note fall, a fifth
+lower at the critical edge, with a tick of haptic. Once per crossing, never
+on the way back up, never on a loop: an alarm that repeats is an alarm
+players learn to mute.
+
+## 2026-12-06 — The day's ending sounds like the day
+
+The recap played `feedback('goal')` on arrival whatever had happened, so a
+day graded D got the same celebration as one graded S. A flourish over a
+failed day reads as mockery.
+
+`audio/dayGrade.ts` picks the sound from the grade: `dayGood`, three notes
+walking up, for S, A and B, lifting slightly with the grade; `daySoft`, the
+same shape walked down, lower and quieter, for C and D. Neither is a buzzer —
+the flat is still standing, and the recap's own copy already carries the
+judgement.
+
+## 6 Dec 2026 — the nearest object is marked by the room, not by a third label
+
+The nearest interactable had three marks on it at once: the ring `FocusRing`
+lays on the floor around it, the gold action button in the thumb corner
+naming both its verb and its name, and a gold pip over its head from
+`WorldTagLayer`. The pip was the third telling of one sentence — and because
+the nearest object is usually the floor the raccoon is standing on, it landed
+on the character. At 360 and 820 wide the pip for "the rug" sat squarely over
+The Boss's head: the one character on screen, covered by a tag for the floor
+under his feet.
+
+Decision: `WorldTagLayer` draws everything in reach _except_ the nearest. The
+ring says which object, the button says what will happen to it, and the pips
+say what else is there. `nearby` arrives sorted, so this is `slice(1, …)`.
+
+Two things not to redo. The pips are distinguished by opacity and never by
+scale: an earlier version set `transform: scale(0.82)` in the stylesheet and
+it never once applied, because `TagProjector` writes `style.transform` on the
+same element every frame to place it and an inline style beats a class rule —
+and scaling was the wrong answer regardless, because §6 sets 44px as the
+floor for a touch target and 0.82 of 44 is 36. And the de-clutter clearances
+belong to the pip, not to a label: they were 110 x 34 from when a tag was a
+120px pill with words in it, which treated two objects 60px apart as
+overlapping and lifted the second 68px off the thing it pointed at. They are
+`WORLD_TAGS.clearX/clearY` in content now, with `maxPips` and the emote
+height beside them.
+
+## 6 Dec 2026 — 503 means the building is full, and nothing else does
+
+`HouseRoom.onCreate` refuses at `MAX_ROOMS`, and it has to: it is the only
+check that sees two simultaneous creates. But its throw reached `POST /rooms`
+as an ordinary failure and went out as a 500, which `houseRefused` in the
+client renders as "the house server did not answer. Check your connection" —
+so at a full building every player was told their own network was broken and
+offered a Retry that could not work.
+
+Decision: the create route checks the cap itself and answers 503, which the
+client already maps to "the building is full". The room keeps its check as the
+backstop for the race. Code exhaustion after eight collisions, which used to
+answer 503, now answers 500: those words are spoken for, and the two are not
+the same event. `MAX_ROOMS` is exported from `HouseRoom.ts` so one number
+serves both checks.
+
+Verified by patching a build's cap to two: the third create answered 503 with
+the true message and `/health` still reported two rooms.
+
+## 6 Dec 2026 — a host's Retry rejoins their flat instead of opening another
+
+`rememberRoomInUrl` writes the room code with `history.replaceState`, which
+moves the address bar and nothing in React, so `NetProvider`'s `code` prop
+stays null for the host for as long as they play. Retry bumped `attempt`,
+which asked the server for a _new_ flat and walked the host into it, leaving
+the friend alone in the first one.
+
+Decision: the provider remembers the code the server reported and a retry
+rejoins it by the same path a friend's join takes, including the lookup that
+tells "gone" from "full". A `roomNotFound` failure forgets the code, so a
+flat that really has been disposed costs one more press rather than looping
+on a dead door. The host rejoins as an ordinary member, not as host, which is
+correct: the friend standing in the flat has been there the whole time.
+
+## 6 Dec 2026 — the dev-only screens are a tool, not dead code
+
+`apps/client/src/ui/gallery/` is not in `vite.config.ts`'s `input` map, is not
+routed and is not asserted by any test, which makes it look like dead code
+under §8. It is not: it is the component gallery, reachable only under `vite
+dev`, and it is where flourishes are reviewed frame by frame without driving
+the whole game to reach them. The same is true of the `?room=`, `?recap=`,
+`?error=` and `?play=` query routes in `App.tsx`, each gated on
+`import.meta.env.DEV`.
+
+Decision: they stay, and they stay out of the build. Written down because a
+reviewer has now flagged the gallery as dead code once, and because the
+gating is what keeps it honest — none of it ships, so none of it is a screen
+a player can reach.
+
+## 6 Dec 2026 — four pictures, chosen from the object's id
+
+Every `picture` in the flat drew the same two bands, a pale sky over a dark
+hill, scaled to whatever the wall gave it. Two of them hang a pace apart in
+the living room, which is the one place a player stands and looks, and the
+same picture twice does not read as a choice.
+
+Decision: four canvases in `scene/props/kinds/walls.ts`, chosen by hashing
+the object's id, so a wall always hangs the same picture and nothing depends
+on render order or on `Math.random`. Each is bands and blocks stated as
+fractions of the mount, in colours the flat already pays a draw call for, so
+the merge is untouched. With four ids and four canvases the living room's two
+differ; the bedroom's repeats the living room's, which no camera sees at
+once.

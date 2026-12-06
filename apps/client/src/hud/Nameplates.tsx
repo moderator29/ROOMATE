@@ -20,9 +20,10 @@
 import { useCallback, useEffect, useRef } from 'react';
 import { CHARACTERS, type CharacterId } from '@roomate/content';
 import { clearAnchor, setAnchor } from '../game/anchors.ts';
+import { applyAnchorFit, fitAnchor } from '../overlay/anchorFit.ts';
 import { useGameStore } from '../game/store.ts';
 import { cx } from '../ui/cx.ts';
-import { vars } from '../ui/index.ts';
+import { Nameplate, vars } from '../ui/index.ts';
 import styles from './hud.module.css';
 
 /** How far above a raccoon's feet his plate floats, in metres. */
@@ -43,18 +44,7 @@ const FAR = 0.8;
 const THUMB_W = 170;
 const THUMB_H = 200;
 
-/** How far a plate may slide to stay on screen, and how close to the edge. */
-const SHIFT_MAX = 80;
-const MARGIN = 8;
-
-function clampTo(value: number, min: number, max: number): number {
-  return Math.min(Math.max(value, min), Math.max(min, max));
-}
-
-/** Pulls the two numbers out of the transform the projector wrote. */
-const TRANSLATE = /translate3d\((-?[\d.]+)px,\s*(-?[\d.]+)px/;
-
-export function Nameplates(): React.JSX.Element | null {
+export function Nameplates(): React.JSX.Element {
   const ids = useGameStore((s) => s.agents.map((a) => a.id).join(','));
   const roommates = useGameStore((s) => s.roommates);
   // Whoever is mid-sentence: his bubble hangs where his plate would, and two
@@ -95,35 +85,18 @@ export function Nameplates(): React.JSX.Element | null {
       const aimY = height / 2;
 
       for (const element of plates.current.values()) {
-        const match = TRANSLATE.exec(element.style.transform);
-        if (!match) continue;
-        const x = Number(match[1]);
-        const y = Number(match[2]);
-        const distance = Math.hypot(x - aimX, y - aimY) / span;
+        const fit = fitAnchor(element, width, height);
+        if (!fit) continue;
+        const distance = Math.hypot(fit.x - aimX, fit.y - aimY) / span;
         const near = 1 - Math.min(1, Math.max(0, (distance - NEAR) / (FAR - NEAR)));
-        const inThumb = y > height - THUMB_H && (x < THUMB_W || x > width - THUMB_W) ? '1' : '0';
-        /*
-         * His plate is no use once he is off the screen: it would hang at
-         * the edge pointing out of the room. Hidden rather than clamped in,
-         * because a plate that is not over a raccoon is a label for nothing.
-         */
-        const off = x < -SHIFT_MAX || x > width + SHIFT_MAX || y < 0 || y > height ? '1' : '0';
+        const inThumb =
+          fit.y > height - THUMB_H && (fit.x < THUMB_W || fit.x > width - THUMB_W) ? '1' : '0';
 
-        /*
-         * A raccoon at the edge of the screen had half his name cut off by
-         * it. The anchor stays exactly over him — moving that would make the
-         * plate point at nothing — and the plate itself slides back inside
-         * by as much as it has to, up to a limit, so it is still obviously
-         * his. Reading offsetWidth here costs nothing: the projector only
-         * writes transforms, which do not dirty layout.
-         */
-        const half = element.offsetWidth / 2;
-        const edge = MARGIN + half;
-        const shift = Math.max(-SHIFT_MAX, Math.min(SHIFT_MAX, clampTo(x, edge, width - edge) - x));
-        element.style.setProperty('--shift', `${shift.toFixed(0)}px`);
+        // The projector writes the slide and the off flag in the frame it
+        // places the element; this keeps them right if it has not.
+        applyAnchorFit(element, fit.x, fit.y, width, height);
         element.style.setProperty('--near', near.toFixed(2));
         element.style.setProperty('--thumb', inThumb);
-        element.style.setProperty('--off', off);
       }
     };
     frame = requestAnimationFrame(tick);
@@ -132,8 +105,7 @@ export function Nameplates(): React.JSX.Element | null {
     };
   }, []);
 
-  if (ids === '') return null;
-  const cast = ids.split(',') as CharacterId[];
+  const cast = ids === '' ? [] : (ids.split(',') as CharacterId[]);
 
   return (
     <div className={styles.plateLayer} data-testid="nameplates">
@@ -150,6 +122,7 @@ export function Nameplates(): React.JSX.Element | null {
               talking.split(',').includes(id) && styles.plateQuiet,
             )}
             ref={anchor(id)}
+            data-anchor={`plate-${id}`}
             // Starts closed, so nothing flashes open on the first frame
             // before the loop has measured where it landed.
             style={vars({
@@ -160,15 +133,12 @@ export function Nameplates(): React.JSX.Element | null {
               '--accent': character.accentColour,
             })}
           >
-            <div className={styles.plate} data-testid={`plate-${id}`}>
-              <span className={styles.plateName}>
-                <span className={styles.plateDot} aria-hidden="true" />
-                {character.name}
-              </span>
-              {roommate === undefined ? null : (
-                <span className={styles.plateDoing}>{roommate.doing}</span>
-              )}
-            </div>
+            <Nameplate
+              name={character.name}
+              accent={character.accentColour}
+              testId={`plate-${id}`}
+              {...(roommate === undefined ? {} : { doing: roommate.doing })}
+            />
           </div>
         );
       })}

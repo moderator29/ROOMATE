@@ -27,6 +27,10 @@
 /* --- shared surfaces --------------------------------------------------- */
 
 .card {
+  /* Positioning context for the day-phase wash below, declared here so a
+     later rule that places a card (.needs) can still choose its own. */
+  position: relative;
+  isolation: isolate;
   background: var(--c-night-lift);
   border: var(--outline-w) solid var(--c-ink);
   border-radius: var(--radius-l);
@@ -34,6 +38,8 @@
 }
 
 .pill {
+  position: relative;
+  isolation: isolate;
   display: inline-flex;
   align-items: center;
   gap: var(--s-2);
@@ -199,6 +205,21 @@
   display: grid;
   gap: var(--s-2);
   justify-items: end;
+}
+
+/*
+ * Left-handed: the stick moves to the bottom right, so the action cluster
+ * moves to the bottom left. Without this the two sit on top of each other
+ * and the stick wins every touch.
+ */
+:global(html[data-stick='right']) .actions {
+  right: auto;
+  left: calc(var(--safe-left) + var(--s-4));
+  justify-items: start;
+}
+
+:global(html[data-stick='right']) .emoteWrap {
+  justify-items: start;
 }
 
 /*
@@ -528,6 +549,18 @@
     width: 138px;
   }
 
+  /*
+   * The cards move to the top left on a phone. At the bottom they sat over
+   * the middle of the room, which is where the player's own raccoon stands,
+   * and a card covering your character is worse than a card being large.
+   * The top strip is already HUD; the bottom of the screen is the stage.
+   */
+  .cards {
+    top: calc(var(--safe-top) + 118px);
+    bottom: auto;
+    max-width: 196px;
+  }
+
   /* Tighter is the point: the flat is the game, the cards are furniture. */
   .actionButton {
     min-height: 48px;
@@ -822,79 +855,17 @@
   --plate-open: calc(var(--near, 0) * (1 - var(--thumb, 0)));
 
   opacity: calc((0.3 + 0.7 * var(--plate-open)) * (1 - var(--off, 0)));
-  transition: opacity var(--dur-fast) var(--ease);
+  /*
+   * No transition on this. The distance part of it already moves smoothly,
+   * because `--near` is rewritten every frame; the rest is the raccoon
+   * leaving the frame, and easing that one out leaves a tenth of a second
+   * of a label sliced by the edge of the screen.
+   */
 }
 
 /* He is talking: the bubble takes the spot and says his name for him. */
 .plateQuiet {
   opacity: 0;
-}
-
-.plate {
-  display: grid;
-  justify-items: center;
-  gap: 1px;
-  padding: var(--s-1) var(--s-2);
-  border: var(--outline-w) solid var(--c-ink);
-  border-radius: var(--radius-pill);
-  background: rgb(23 18 51 / 92%);
-  box-shadow: var(--shadow-card);
-  white-space: nowrap;
-  /* Grows a little as you come close, so the nearest plate is the one the
-     eye lands on without reading any of them. */
-  transform: translateX(var(--shift, 0)) scale(calc(0.88 + 0.12 * var(--plate-open)));
-  transform-origin: bottom center;
-  transition: transform var(--dur-base) var(--ease);
-}
-
-.plateName {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--s-1);
-  font-family: var(--font-display);
-  font-size: var(--t-small);
-  font-weight: 700;
-  line-height: 1.15;
-  color: var(--c-cream);
-}
-
-/* The character's own accent, so the plate is identifiable before it is read. */
-.plateDot {
-  width: 8px;
-  height: 8px;
-  flex: none;
-  border-radius: 50%;
-  border: 1px solid var(--c-ink);
-  background: var(--accent, var(--c-gold));
-}
-
-/*
- * What he is doing. Only once you are close: at a distance it is three words
- * of noise across the room, and 14px is the floor, so it cannot be shrunk
- * into a hint instead.
- */
-.plateDoing {
-  font-size: var(--t-small);
-  line-height: 1.15;
-  color: var(--c-cream-soft);
-  max-width: 11ch;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  /* Collapses to nothing rather than reserving the row, so a far plate is a
-     name-sized pill and not a name with a gap under it. */
-  max-height: calc(var(--plate-open) * 1.4em);
-  opacity: calc(var(--plate-open) * var(--plate-open));
-  transition:
-    max-height var(--dur-base) var(--ease),
-    opacity var(--dur-base) var(--ease);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .plate,
-  .plateAnchor,
-  .plateDoing {
-    transition: none;
-  }
 }
 
 /* --- what a roommate just said ------------------------------------------- */
@@ -930,4 +901,260 @@
   .sayAnchor > * {
     max-width: 164px;
   }
+}
+
+/*
+ * Slides back from the screen edge, and gives up once its speaker is gone.
+ * The slide is not eased: it is rewritten every frame against where the
+ * speaker is now, and easing it only means the bubble arrives at the edge
+ * late and hangs over it on the way.
+ */
+.sayAnchor > * {
+  transform: translateX(var(--shift, 0));
+}
+
+/*
+ * `--off` is written by the layer's own loop: 1 once the raccoon who said
+ * this is out of shot. The words are not lost — the same line is drawn in
+ * the middle stack instead — so this one simply stops taking up the room.
+ * Driven through the custom property rather than an attribute selector, the
+ * same way the nameplates fade.
+ */
+.sayAnchor {
+  opacity: calc(1 - var(--off, 0));
+}
+
+/* --- the time of day, in the furniture ----------------------------------- */
+
+/*
+ * The flat already changes colour through the day; the HUD sat at the same
+ * temperature from dawn to midnight and read as a sticker over somebody
+ * else's game. So every card and pill takes a wash of the hour: warm and low
+ * at breakfast, clean at noon, amber at dusk, cold and blue after dark.
+ *
+ * It is a tint, never a repaint. The surfaces stay the app board's night
+ * chrome and the text keeps its contrast; `--phase-tint` is laid over the
+ * panel at a few percent and `--phase-edge` only lifts the border.
+ */
+.hud {
+  --phase-tint: transparent;
+  --phase-edge: var(--c-ink);
+  --phase-wash: 0;
+}
+
+.hud[data-phase='morning'] {
+  --phase-tint: #f5b427;
+  --phase-wash: 0.1;
+}
+
+.hud[data-phase='afternoon'] {
+  --phase-tint: #9fd4ff;
+  --phase-wash: 0.05;
+}
+
+.hud[data-phase='evening'] {
+  --phase-tint: #e0533f;
+  --phase-wash: 0.12;
+}
+
+.hud[data-phase='night'] {
+  --phase-tint: #4f2d94;
+  --phase-wash: 0.18;
+}
+
+/*
+ * One overlay per surface rather than a background change, so the tint can
+ * cross-fade when the hour turns without the panel's own colour animating
+ * through grey. Pointer events stay with the card underneath.
+ */
+.card::after,
+.pill::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--phase-tint);
+  opacity: var(--phase-wash);
+  pointer-events: none;
+  transition:
+    background var(--dur-slower) var(--ease),
+    opacity var(--dur-slower) var(--ease);
+}
+
+/* The clock's own icon carries the hour in full strength, not as a wash. */
+.phaseIcon {
+  transition: color var(--dur-slow) var(--ease);
+}
+
+.hud[data-phase='morning'] .phaseIcon {
+  color: var(--c-gold);
+}
+
+.hud[data-phase='afternoon'] .phaseIcon {
+  color: #9fd4ff;
+}
+
+.hud[data-phase='evening'] .phaseIcon {
+  color: var(--c-coral-text);
+}
+
+.hud[data-phase='night'] .phaseIcon {
+  color: #b9a7ff;
+}
+
+/* The phase in words, beside the clock, from the tablet up. */
+.phaseWord {
+  display: none;
+  font-size: var(--t-small);
+  color: var(--c-cream-soft);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+@media (min-width: 768px) {
+  .phaseWord {
+    display: inline;
+  }
+}
+
+/* --- the way to a roommate you have not met ------------------------------ */
+
+/* Same child-selector reason as the other full-screen layers. */
+.hud > .markLayer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.mark {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--c-night-lift);
+  border: var(--outline-w) solid var(--c-ink);
+  /* A thin ring of the roommate's own colour, so two arrows are told apart
+     at a glance on a 360px screen. */
+  box-shadow:
+    inset 0 0 0 2px var(--accent, var(--c-gold)),
+    var(--shadow-card);
+  transform: translate3d(var(--mx), var(--my), 0) translate(-50%, -50%)
+    scale(calc(0.7 + 0.3 * var(--mark, 0)));
+  opacity: var(--mark, 0);
+  transition:
+    opacity var(--dur-base) var(--ease),
+    transform var(--dur-base) var(--ease);
+}
+
+/* A triangle in the character's own colour, turned towards him. */
+.markArrow {
+  width: 0;
+  height: 0;
+  border-left: 9px solid transparent;
+  border-right: 9px solid transparent;
+  /* Mixed towards the cream: a character whose colour is a deep violet
+     would otherwise be a dark triangle on a dark disc. */
+  border-bottom: 14px solid color-mix(in srgb, var(--accent, var(--c-gold)) 65%, var(--c-cream));
+  /* The triangle points up at rest; `--rot` is measured from due east. */
+  transform: rotate(calc(var(--rot, 0deg) + 90deg));
+}
+
+/* Said out loud rather than left as an empty list. */
+.doingNone {
+  font-size: var(--t-small);
+  color: var(--c-cream-soft);
+  padding: var(--s-2) 0;
+}
+
+/* --- the hour turning ---------------------------------------------------- */
+
+/*
+ * One beat when the phase changes: the pill lifts, its icon rolls over to
+ * the new one, and the name of the hour arrives from below. Everything here
+ * is off under reduced motion, where the component does not set the class
+ * at all and the names simply swap.
+ */
+.hourTurn {
+  animation: hourLift var(--dur-slower) var(--ease-back);
+}
+
+.hourTurn .phaseIcon {
+  animation: hourRoll var(--dur-slower) var(--ease-io);
+}
+
+@keyframes hourLift {
+  0% {
+    transform: translateY(0) scale(1);
+  }
+
+  35% {
+    transform: translateY(-3px) scale(1.06);
+  }
+
+  100% {
+    transform: translateY(0) scale(1);
+  }
+}
+
+/*
+ * The new hour's icon rolls in. It never reaches nothing: filmed frame by
+ * frame, a start at zero opacity left a blank pill for one frame, which
+ * reads as a glitch rather than as a turn.
+ */
+@keyframes hourRoll {
+  0% {
+    transform: rotate(-150deg) scale(0.55);
+    opacity: 0.3;
+  }
+
+  45% {
+    opacity: 1;
+  }
+
+  100% {
+    transform: rotate(0deg) scale(1);
+    opacity: 1;
+  }
+}
+
+/* The name of the new hour arrives from under the pill. */
+.phaseWord {
+  animation: hourWord var(--dur-slow) var(--ease-out) backwards;
+}
+
+@keyframes hourWord {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/*
+ * The arrival curtain. It covers the canvas as well as the interface, so it
+ * sits outside the HUD's own stacking of cards, and it is painted in the
+ * same night the loading screen uses so the hand-over is invisible.
+ */
+.curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: var(--c-night-deep);
+  opacity: 1;
+  pointer-events: none;
+  transition: opacity var(--dur-slow) var(--ease-io);
+}
+
+.curtainLifting {
+  opacity: 0;
 }

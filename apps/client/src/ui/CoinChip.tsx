@@ -1,5 +1,5 @@
-import { Plus } from 'lucide-react';
-import { formatCoins } from '@roomate/content';
+import { ShoppingBag } from 'lucide-react';
+import { formatCoins, SHELL_COPY } from '@roomate/content';
 import { useCountUp } from './useCountUp.ts';
 import styles from './CoinChip.module.css';
 
@@ -20,6 +20,11 @@ export interface CoinChipProps {
  * frame, so 800 to 2,400 visibly runs up and lands on 2.4K. The mark is
  * A7's coin art; it is decorative, so the number beside it carries the
  * meaning for a screen reader.
+ *
+ * The trailing button goes to the shop. It used to be a plus labelled "Get
+ * more coins", which promised something the shop cannot do — it only spends
+ * them — so it now carries the shop's own mark and the shop's own name.
+ * Coins are earned in the flat.
  */
 export function CoinChip({ amountMinor, onAdd, testId }: CoinChipProps): React.JSX.Element {
   const rolling = useCountUp(amountMinor);
@@ -29,9 +34,15 @@ export function CoinChip({ amountMinor, onAdd, testId }: CoinChipProps): React.J
       <img className={styles.coin} src="/brand/coin.svg" alt="" width={22} height={22} />
       <span className={styles.amount}>{formatCoins(rolling)}</span>
       {onAdd ? (
-        <button type="button" className={styles.add} onClick={onAdd} aria-label="Get more coins">
+        <button
+          type="button"
+          className={styles.add}
+          onClick={onAdd}
+          aria-label={SHELL_COPY['coins.shop.open']}
+          title={SHELL_COPY['coins.shop.open']}
+        >
           <span className={styles.plus}>
-            <Plus size={18} strokeWidth={3} />
+            <ShoppingBag size={16} strokeWidth={2.5} />
           </span>
         </button>
       ) : null}

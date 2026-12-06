@@ -147,9 +147,7 @@ export function ActionPrompt({ game }: ActionPromptProps): React.JSX.Element | n
       >
         {/* With more than one object the group headings already say what
             you are choosing between, so the intro line is just clutter. */}
-        {groups.length > 1 ? null : (
-          <p className={styles.sheetLine}>What are you doing with it?</p>
-        )}
+        {groups.length > 1 ? null : <p className={styles.sheetLine}>What are you doing with it?</p>}
         {groups.map((group, groupIndex) => (
           <Fragment key={group.item.objectId}>
             {groups.length > 1 && group.name !== undefined ? (

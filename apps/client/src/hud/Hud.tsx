@@ -15,11 +15,14 @@ import { Brush, ChefHat, Drama, House, MessageCircle, Settings, UserRoundPlus } 
 import { ActionPrompt } from './ActionPrompt.tsx';
 import { AlertCard } from './AlertCard.tsx';
 import { ClockPill } from './ClockPill.tsx';
+import { Curtain } from './Curtain.tsx';
 import { CoinPill } from './CoinPill.tsx';
 import { FlatTabs } from './FlatTabs.tsx';
 import { EmoteButton } from './EmoteButton.tsx';
 import { EventSheet } from './EventSheet.tsx';
+import { HudFlags } from './HudFlags.tsx';
 import { Nameplates } from './Nameplates.tsx';
+import { OffscreenMarkers } from './OffscreenMarkers.tsx';
 import { NeedsPanel } from './NeedsPanel.tsx';
 import { RoommatePanel } from './RoommatePanel.tsx';
 import { QuestCard } from './QuestCard.tsx';
@@ -40,6 +43,9 @@ export interface HudProps {
 
 export function Hud({ game, onSettings }: HudProps): React.JSX.Element {
   const nearby = useGameStore((s) => s.nearby);
+  // The time of day reaches the whole HUD from here: one attribute, and the
+  // stylesheet tints every card and pill off it.
+  const phase = useGameStore((s) => s.phase);
 
   /** The wheel runs the nearest matching verb, or says why it cannot. */
   const nearestWith = (verbs: readonly string[]): (() => void) => {
@@ -95,7 +101,10 @@ export function Hud({ game, onSettings }: HudProps): React.JSX.Element {
   ];
 
   return (
-    <div className={styles.hud} data-testid="hud">
+    <div className={styles.hud} data-phase={phase} data-testid="hud">
+      {/* Over everything, including the canvas, until the room is drawn. */}
+      <Curtain />
+
       <div className={styles.top}>
         <RoommatePanel />
         <ClockPill />
@@ -116,14 +125,18 @@ export function Hud({ game, onSettings }: HudProps): React.JSX.Element {
         </div>
       </div>
 
+      {/* No markup: it mirrors player settings the stylesheet needs. */}
+      <HudFlags />
+
       <Nameplates />
+      <OffscreenMarkers />
 
       <NeedsPanel />
 
       <RoomTitle />
       <SpeechLayer />
 
-      <div className={styles.cards}>
+      <div className={styles.cards} data-testid="hud-cards">
         <QuestCard />
         <AlertCard />
       </div>
@@ -144,7 +157,7 @@ export function Hud({ game, onSettings }: HudProps): React.JSX.Element {
         />
       </div>
 
-      <div className={styles.actions}>
+      <div className={styles.actions} data-testid="hud-actions">
         <EmoteButton game={game} />
         <ActionPrompt game={game} />
       </div>

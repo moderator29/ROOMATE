@@ -14,6 +14,7 @@ import {
   CAMERA,
   DEFAULT_HOUR,
   FLAT_3B,
+  LIGHTING,
   type CameraZoom,
   type ObjectDef,
   type RoomId,
@@ -87,12 +88,6 @@ function devZoom(): CameraZoom | null {
  */
 const DEFAULT_FOCUS: readonly [number, number, number] = [5.2, 0, 2.5];
 
-/**
- * Renderer exposure. Scene tuning that would be better off in
- * `packages/content` beside `TIME_OF_DAY`; that package belongs to another
- * agent this pass, so it is a named constant here and flagged in the report.
- */
-const EXPOSURE = 1.08;
 
 /** The top of a mug, where the steam leaves it. */
 const topOf = (object: ObjectDef): readonly [number, number, number] => [
@@ -157,7 +152,7 @@ export function HouseScene({
          * deliberate: the references are a bright room.
          */
         toneMapping: NeutralToneMapping,
-        toneMappingExposure: EXPOSURE,
+        toneMappingExposure: LIGHTING.exposure,
       }}
       camera={{
         fov: CAMERA.fov,

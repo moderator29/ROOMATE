@@ -114,7 +114,28 @@ export const PROPS = {
   gold: '#f5b427',
 } as const;
 
-/** Light rig, from docs/VISUAL_TARGET.md. One directional and one hemisphere. */
+/**
+ * Light rig, from docs/VISUAL_TARGET.md. One directional and one hemisphere.
+ *
+ * Measured against reference 04, which §5 names as the main target: the
+ * room renders about a fifth darker than the reference. Sampled modal
+ * colours, lit surfaces, same scale — our pale upper wall `#93957f`
+ * (luma 146) and cap rail `#a6a78d` (164) against 04's wall greens
+ * `#99b48b`-`#a4bd95` (167-177). 04 is high-key with shallow shadows and
+ * ours is not.
+ *
+ * These numbers are deliberately unchanged. Raising the fill to 1.45, the
+ * sun to 1.35 and the shadow to 0.30 was tried and measured: it lifted
+ * every surface by about 3.5 per cent, which is invisible beside a 20 per
+ * cent gap and would have reshot every screenshot for nothing. Closing the
+ * gap properly means lifting the authored greens themselves — the token
+ * `#7ba169` really was sampled from 04 (nearest pixel distance 2) but from
+ * a shaded instance, so it starts below the reference's dominant wall
+ * green before the renderer takes anything off. That is a palette change,
+ * the palette is a recorded decision, and it changes every frame the
+ * founder has seen. It is in docs/TODO.md as a question for him, with
+ * renders, rather than decided here at four in the morning.
+ */
 export const LIGHTING = {
   hemisphere: { sky: '#eef1e4', ground: '#8d8c76', intensity: 1.1 },
   sun: {
@@ -124,6 +145,12 @@ export const LIGHTING = {
     position: [14, 12, 10] as const,
   },
   contactShadow: { colour: '#46503f', opacity: 0.42, blur: 2.6 },
+  /**
+   * Tone-mapping exposure for the flat's renderer. A tuning number, so §8
+   * puts it here rather than in `HouseScene`, where it sat as a bare const
+   * with a comment saying it belonged in this package.
+   */
+  exposure: 1.08,
 } as const;
 
 /**

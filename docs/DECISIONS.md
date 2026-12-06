@@ -1053,3 +1053,63 @@ list, so one cannot be added to the tree and quietly ignored.
 turns, and two cards at once on a 390px screen is one too many, so Lights Out
 renders only once the recap has been dismissed. Whether the two should be one
 card is a founder-visible call and is in IDEAS.md rather than taken here.
+
+---
+
+## 2026-12-06 — Lane J: the map, and travel that moves the player
+
+**The map's four levels come from the parent's kind, not from a level field.**
+A view is the inside of one place, so a country's inside is the World view, a
+city's is the City view, a district's or a block's is the District view, and a
+building's, floor's or unit's is the Building view. One drawing, four
+questions, and `levels()` lists only the levels whose parents exist — so an
+empty view cannot be reached. This is the mapping
+`docs/contracts/MAP-READ-CONTRACT.md` specifies, implemented as written.
+
+**A level opens at the broader of the kinds it covers, at the player's own
+address.** The District level opens on the district they are standing in, not
+on their block; the Building level on their building, not inside their flat.
+A level always answers the same question and the way inwards is the same tap
+everywhere.
+
+**A view is framed by what is inside it, not by the parent's footprint.** The
+flat's rooms are measured from zero while a city's districts are hundreds of
+metres from the origin; framing by the children's bounding box lets one SVG
+draw both without the source having to agree a convention first. The origin
+travels with the view as `PlanView.origin`, which the contract does not have
+to change for.
+
+**Travel to a place with no interior lands at its door.** The market hall is a
+real building with a real doorstep and no inside yet. `travelTarget` in
+`packages/sim/src/travel/` walks out from the destination until it finds a
+place the game can draw, summing the offsets, so the player arrives on the
+street outside the hall rather than inside geometry that does not exist. No
+case per building, and no pin that opens nothing.
+
+**The fare is taken on departure and there is no cancelling after it.** A
+journey you can step out of halfway makes the fare and the clock optional.
+Before departure, cancelling is free and the sheet says so; after it, the
+screen offers no button that would pretend otherwise.
+
+**A journey spends every minute it was priced at, and plays out faster than
+it costs.** `TRAVEL_PLAYBACK` in `packages/content` runs the wait at 0.4 real
+seconds a sim minute, against the flat's 1.5, so a cab across Market Row is
+under three seconds of watching and still four minutes off the clock.
+
+**The cab's distance floor drops from 150 m to 60 m.** Market Row is 236 m
+across, so at 150 m the cab was never offered anywhere in the world that
+exists and the only priced journey in the game was unreachable. At 60 m it is
+offered across the district and is the poor deal the fare table always
+intended — the flag fall plus a four minute wait loses to walking, and both
+numbers are on screen before the player chooses. Nobody is offered a cab
+from the kitchen to the hall.
+
+**A city is not a destination; the places inside it are.** Travel needs a
+place the renderer can mount, and a country or a city is a frame round what
+is in it. Those offer "Look inside" and never "Go here", and a test asserts
+that every open place is one or the other, so a dead tile cannot appear.
+
+**The second city and the two surveyed districts are `listed`, with a line
+saying what they are and when they open.** That is the mechanism the world
+directive names for a world larger than the built part. They are drawn,
+dimmed, named, and never offered as somewhere to go.

@@ -63,14 +63,20 @@ async function seed(page: Page, coinsMinor: number): Promise<void> {
   await page.addInitScript(`window.localStorage.setItem('roomate.profile.v2', ${profile});`);
 }
 
-function purseOf(page: Page): Promise<number> {
-  return page.evaluate(() => {
-    const raw = window.localStorage.getItem('roomate.profile.v2');
-    if (raw === null) return -1;
-    const parsed: unknown = JSON.parse(raw);
-    const purse = (parsed as { coinsMinor?: number }).coinsMinor;
-    return purse ?? -1;
-  });
+/**
+ * The purse, read out of the browser's own storage rather than off a screen,
+ * so what is asserted is what was actually saved. Through Playwright's
+ * storage state, because a spec has no DOM of its own to reach into.
+ */
+async function purseOf(page: Page): Promise<number> {
+  const state = await page.context().storageState();
+  for (const origin of state.origins) {
+    const entry = origin.localStorage.find((item) => item.name === 'roomate.profile.v2');
+    if (entry === undefined) continue;
+    const parsed: unknown = JSON.parse(entry.value);
+    return (parsed as { coinsMinor?: number }).coinsMinor ?? -1;
+  }
+  return -1;
 }
 
 function watchConsole(page: Page): string[] {

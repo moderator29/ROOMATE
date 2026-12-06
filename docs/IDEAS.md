@@ -1002,3 +1002,57 @@ Five, cheapest first. None is in flight; all need a yes.
   "spoke to two of the others" line that can never fire, because the flat
   counts who was in the room and not who was greeted. Count a greeting in the
   game store and the line lights up. Small.
+
+## 2026-12-06 — from the purchase path (Lane G)
+
+- **A worded entry point on the Jar, so the Trail says what you bought.**
+  Today the Jar notices the purse moved and writes one catch-up line; the
+  item's name is right there in the purchase and is thrown away. A
+  `spend(amountMinor, note, at)` and `earn(...)` on the Jar store, called by
+  the things store, would make the Trail read "Desk lamp" instead. Small,
+  and it is Lane E's file.
+- **More than one of a thing.** The shop hides BUY once a keepsake is owned,
+  so a flat can never have two lamps or a pair of chairs — which is most of
+  what people want from furniture. Let a placeable be bought again, show the
+  count on the shelf, and the plan already handles the rest. Small in code,
+  founder-facing in effect.
+- **Pick it up from inside the flat.** Putting a thing down is a plan screen;
+  taking it back should be a long press on the thing itself in the 3D view,
+  with the same refusals. It is the difference between a menu and a home.
+  Medium.
+- **A room that remembers where things look right.** The plan offers every
+  legal square equally, so a lamp can stand in the middle of the floor. A
+  small "against a wall" preference — shade the squares that back onto a
+  wall more strongly — would make a first placement look deliberate without
+  taking the choice away. Small.
+- **Sell from the shop, not only the bag.** The resale price exists in the
+  rules and only the bag offers it. A "they buy things too" shelf in the
+  corner shop, listing what you own and what it would fetch, closes the loop
+  where the player already is. Small.
+
+## Lane J, 2026-12-06 — the map and travel
+
+- **The journey should be watchable, not a bar.** A cab crossing Market Row
+  is three real seconds of a progress meter today. The same three seconds
+  spent on the street itself — the camera on the vehicle, the buildings going
+  past — is the difference between a loading screen and a game. It needs the
+  traffic lane's vehicles and a camera rail; medium, and the best single
+  upgrade travel can get.
+- **Hail from the kerb as well as from the map.** The map is the planning
+  tool; standing on a pavement and putting a paw out is the game. Same fares,
+  same `startJourney`, different entry point. Small once the traffic lane's
+  kerbside hail exists, and it would make the cab feel like a thing in the
+  world rather than a menu row.
+- **Walking a journey instead of skipping it.** Today a chosen destination
+  inside the district is spent as minutes and the player is put down there.
+  Walking it — the auto-walk Lane C already built, following the pavement
+  path the generator produces — would make short journeys a thing you do.
+  Offer both: "Walk it" and "Skip the walk". Medium.
+- **A destination worth paying for.** Every journey that exists is under
+  90 metres, so the cab can only ever be a deliberate bad deal. One district
+  genuinely across town — Lampside is already surveyed and addressed — would
+  make the fare table mean what it says, and it is the smallest piece of
+  world that turns travel into a decision. Medium, and it is a scope call.
+- **Favourites on the map.** A player who goes to the market every day taps
+  through three levels each time. A short "last four places" row at the top
+  of the map, straight off the travel history, cuts it to one. Small.

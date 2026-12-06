@@ -1829,11 +1829,14 @@ Six screens plus a wardrobe now run on real data, proved end to end by
       Only the building level is populated honestly today.
 - [x] WARDROBE: six slots, live raccoon preview, put on and take off,
       persisted in the profile and asserted in the save file by the e2e spec
-- [ ] World, city and district map levels — blocked on Lane D's world data.
-      The adapter is specified field by field in
-      `docs/contracts/MAP-READ-CONTRACT.md`; it is one file when data exists.
-- [ ] Destination detail: distance, time and fare from Lane D's
-      `travelOptions`, and the call that actually starts a journey
+- [x] World, city and district map levels — done 2026-12-06 (Lane J). The
+      adapter is `apps/client/src/map/mapSource.ts`, written to the read
+      contract: a place's parent decides its level, `levels()` lists only
+      levels that have places inside them, and `status` decides reachability.
+- [x] Destination detail and a journey that moves the player — done
+      2026-12-06 (Lane J). Rules in `packages/sim/src/travel/`, wiring in
+      `apps/client/src/map/`, three states on screen, proved end to end in
+      `tests/e2e/travel.spec.ts` at all five sizes.
 - [ ] Lane A: `face` and `neck` read empty in the wardrobe while the Boss's
       mesh wears shades and a chain baked in. Needs the sockets.
 - [ ] `packages/content/src/destinations.ts` is now unused — left in place
@@ -2164,6 +2167,74 @@ outside it is built, instanced and measured.
   developer harness at `/world.html`, the way the network layer lives behind
   `/net.html`. Wiring it in needs Lane A's camera and Lane C's front door.
 
+---
+
+## 2026-12-06 — Lane G: buying something means owning it
+
+The founder asked whether anything bought can be shown in the flat. It could
+not: a purchase added a row to a list and the world never heard about it.
+This closes that loop, end to end, on one purchase path.
+
+### The rules, in `packages/sim`
+
+- [x] `items/purchase.ts`: `buyItem` is the only way a thing is bought — the
+      wallet is debited and the inventory line written in one call, or
+      neither happens. `sellItem` is the way back out at `resaleMinor`.
+- [x] Food stacks and is carried, a wearable is carried, furniture goes to
+      `flat` owned but standing nowhere yet. `firstPlace` decides, once.
+- [x] `unitPriceMinor?` on `buyItem` for a venue that charges over or under
+      the list price. Validated like any other amount; worked out on the
+      server from venue data and never read off a client message.
+- [x] `items/placement.ts`: quarter-metre snap, right-angle turns, and the
+      four refusals — in a wall, inside something, in a doorway, on one of
+      your own. Doorway clearance comes from the wall openings, not a box.
+- [x] `content/placeables.ts`: the footprint table. Tuning lives in content.
+- [x] `content/buyables.ts`: one answer to "what did I just buy" across the
+      corner shop and the catalogue, so a saved id has one price.
+- [x] 68 new tests, including the one that matters: a refused purchase leaves
+      the money and the things both untouched.
+
+### The screens
+
+- [x] The shop buys through the one path and the receipt points where the
+      thing went: the plan for furniture, the bag for everything else.
+- [x] The bag (`InventoryScreen`): four shelves off `itemsIn`, real counts,
+      a detail sheet with wear, take off, put down, put away, use and sell.
+- [x] Put it down (`PlaceScreen`): a plan of the room in quarter-metre
+      squares, legal and illegal shaded, the refusal written underneath.
+- [x] A tap picks a square and the nudges and one button commit it, because
+      a square is smaller than a thumb and a mis-tap must cost a correction
+      rather than a sofa in the wrong corner.
+- [x] The wardrobe wears the line, so a worn thing really moves to `worn`.
+
+### The world
+
+- [x] Worn items hang at their socket on the raccoon, by copying the joint's
+      world transform rather than parenting to the bone, so the skeleton's
+      scale does not travel into a cap.
+- [x] A placed thing becomes an ordinary object of the room and goes through
+      the existing builder-then-merge path: **no draw call per lamp**.
+      Measured, phone profile: 118 draw calls / 43,972 triangles bare,
+      117 / 44,104 with a lamp standing in the living room.
+
+### Proof
+
+- [x] `tests/e2e/owning.spec.ts` drives the whole loop at all five sizes:
+      buy a lamp, put it down, reload, it is still standing; buy a cap, wear
+      it, it is on the raccoon and in the save; buy food, eat it, the stack
+      shrinks and the last one leaves no empty row; sell one back and the
+      coins arrive. Zero console errors asserted in every test.
+- [x] Screenshots in `docs/screens/laneG/`, including the flat with and
+      without the bought lamp standing in it.
+
+### Still open
+
+- [ ] The Trail line for a purchase reads the Jar's catch-up note, not the
+      item's name. It needs `spend(amount, note, at)` on the Jar — Lane E's
+      file. Logged in `docs/IDEAS.md`.
+- [ ] The shop sells one of each keepsake, so a flat cannot have two lamps.
+      Logged in `docs/IDEAS.md`; it is a founder-facing change.
+
 ## Lane board, 2026-12-06
 
 Nine lanes, one shared tree, one branch (`demo-wallet-profile`). Nobody pushes but
@@ -2193,3 +2264,48 @@ system and the grocery catalogue have never been joined up.
 - The nine commits that reached `main` before the no-push rule: leave or revert.
 - The old profile/settings screen now overlaps the Den (Lane F).
 - Lights Out and the flat's day recap are two end-of-day cards (Lane F).
+
+
+---
+
+## Lane J, 2026-12-06 — the map, and travel that moves the player
+
+Done, and proved in a browser at 390x844, 360x780, 820x1180, 1180x820 and
+1440x900. Screenshots in `docs/screens/laneJ/`.
+
+- [x] Four levels, all real, all off `packages/world`'s graph through the
+      adapter in `docs/contracts/MAP-READ-CONTRACT.md`: World (the cities),
+      City (the districts), District (the blocks and their buildings),
+      Building (floors, units, rooms).
+- [x] A level opens at the player's own address, and taps go inwards; the
+      arrow goes back out one level.
+- [x] Nothing drawn that is not real: `listed` and `closed` places are
+      dimmed, named, carry their own line and are never destinations. A test
+      asserts every open place is either travelled to or opened.
+- [x] Choosing a place offers the ways there with the real fare and minutes
+      from `packages/content/src/city/travel.ts`.
+- [x] Setting off takes the coins, spends the minutes on the sim clock, and
+      puts the raccoon down at the destination's arrival point — on the
+      street at the market hall's door, since the hall has no interior.
+- [x] Three states that read differently: leaving (free to drop, and says
+      so), travelling (minutes left, and no way out because there is none),
+      arrived (where, what it cost, what time it is, walk in or stay).
+- [x] A fare the purse cannot take is refused in words, with walking still
+      offered, and nothing is charged.
+- [x] A second city, Saltmere, on the World level, with a line saying what it
+      is and when it opens. Two surveyed districts the same.
+- [x] `pnpm typecheck` and `pnpm lint` clean for these files; unit tests for
+      the journey rules, the arrival resolver, the adapter and the store.
+
+Still open, and why:
+
+- [ ] A journey the player can watch rather than wait out. Needs the traffic
+      lane's vehicles; written up in `docs/IDEAS.md`.
+- [ ] Walking a short journey instead of spending it as minutes. Lane C's
+      auto-walk plus the generator's pavement paths. `docs/IDEAS.md`.
+- [ ] A destination far enough that a cab is good value. Every journey that
+      exists is under 90 m, so the cab is always a deliberate bad deal. It is
+      a scope call, not a bug.
+- [ ] Travel as a server intent. There is no server travel message yet: the
+      rules live in `packages/sim` so the server can adopt them unchanged,
+      and the client holds the journey meanwhile.

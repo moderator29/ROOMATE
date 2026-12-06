@@ -10,7 +10,18 @@
  */
 
 import { PALETTE, PROPS } from '../palette.js';
-import { HOME_BUILDING, MARKET_BUILDING, MARKET_ROW_ANCHORS, SEED_DISTRICT } from './places.js';
+import {
+  CLOTHING_STALL,
+  CORNER_SHOP,
+  GROCER,
+  HARDWARE_STALL,
+  HOME_BUILDING,
+  MARKET_BUILDING,
+  MARKET_ROW_ANCHORS,
+  SEED_DISTRICT,
+  SHOP_ANCHORS,
+  SHOWROOM,
+} from './places.js';
 
 /**
  * Facades: enough variety that a run of buildings never reads as one block.
@@ -106,6 +117,73 @@ export const MARKET_ROW = {
       place: MARKET_BUILDING,
       venue: { kind: 'market', ref: 'market-row-market' },
       minWidth: 24,
+    },
+    /*
+     * The retail street. Each one claims the lot nearest its anchor and
+     * replaces whatever the generator rolled there, so a shop is always
+     * where the data says and never where a seed happened to put it. The
+     * archetype is the silhouette: a kiosk reads as a corner shop from
+     * across the road, a hall as a showroom, a shophouse as a grocer.
+     */
+    {
+      id: 'late-shelf',
+      name: 'The Late Shelf',
+      archetype: 'kiosk' as const,
+      anchor: SHOP_ANCHORS.cornerShop,
+      floors: 1,
+      facade: '#e0a53f',
+      roof: '#8c6b52',
+      place: CORNER_SHOP,
+      venue: { kind: 'shop', ref: 'corner-shop' },
+      minWidth: 8,
+    },
+    {
+      id: 'green-crate',
+      name: 'The Green Crate',
+      archetype: 'shophouse' as const,
+      anchor: SHOP_ANCHORS.grocer,
+      floors: 2,
+      facade: '#6f9f8c',
+      roof: '#5f6b63',
+      place: GROCER,
+      venue: { kind: 'grocer', ref: 'grocer' },
+      minWidth: 12,
+    },
+    {
+      id: 'second-thread',
+      name: 'Second Thread',
+      archetype: 'kiosk' as const,
+      anchor: SHOP_ANCHORS.clothingStall,
+      floors: 1,
+      facade: '#b8577f',
+      roof: '#7d6a58',
+      place: CLOTHING_STALL,
+      venue: { kind: 'stall', ref: 'clothing-stall' },
+      minWidth: 9,
+    },
+    {
+      id: 'nail-and-bucket',
+      name: 'Nail and Bucket',
+      archetype: 'kiosk' as const,
+      anchor: SHOP_ANCHORS.hardwareStall,
+      floors: 1,
+      facade: '#8aa8c4',
+      roof: '#4e6470',
+      place: HARDWARE_STALL,
+      venue: { kind: 'stall', ref: 'hardware-stall' },
+      minWidth: 9,
+    },
+    {
+      id: 'long-room',
+      name: 'The Long Room',
+      archetype: 'hall' as const,
+      anchor: SHOP_ANCHORS.showroom,
+      floors: 1,
+      facade: '#d9cdbc',
+      roof: '#6f7a68',
+      place: SHOWROOM,
+      venue: { kind: 'showroom', ref: 'homeware-showroom' },
+      minWidth: 20,
     },
   ],
   /** Per 100 m of pavement. Tuned by looking at the street, not by theory. */

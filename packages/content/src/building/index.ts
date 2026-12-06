@@ -1,0 +1,306 @@
+/**
+ * Every interior the game can walk into, and every portal between them.
+ *
+ * Two tables, keyed by place id. That keying is the point: the scene is told
+ * a place and draws whatever interior stands at it, so adding a floor, a
+ * shop or a hotel room is a line of data rather than a branch in a renderer,
+ * and the flat's nine-room union never has to grow a tenth member.
+ */
+
+import { FLAT_3B } from '../apartment/flat-3b.js';
+import type { InteriorDef } from '../apartment/types.js';
+import {
+  GROCER,
+  GROUND_FLOOR,
+  HOME_FLOOR,
+  HOME_UNIT,
+  NEIGHBOUR_3A,
+  NEIGHBOUR_5C,
+  SEED_DISTRICT,
+  TOP_FLOOR,
+} from '../city/places.js';
+import { GREEN_CRATE } from '../city/grocer.js';
+import { NUMBER_14_FIFTH, NUMBER_14_GROUND, NUMBER_14_THIRD } from './number-14.js';
+import type { PortalDef } from './types.js';
+
+export * from './types.js';
+export { NUMBER_14_FIFTH, NUMBER_14_GROUND, NUMBER_14_THIRD } from './number-14.js';
+
+/** The interior standing at a place, if the place has one built. */
+export const INTERIORS: Readonly<Record<string, InteriorDef>> = {
+  [HOME_UNIT]: FLAT_3B,
+  [GROUND_FLOOR]: NUMBER_14_GROUND,
+  [HOME_FLOOR]: NUMBER_14_THIRD,
+  [TOP_FLOOR]: NUMBER_14_FIFTH,
+  /* The first venue with an inside. Lane K. */
+  [GROCER]: GREEN_CRATE,
+};
+
+export function interiorAt(place: string): InteriorDef | null {
+  return INTERIORS[place] ?? null;
+}
+
+/**
+ * How long a crossing takes, in seconds. These are the tuning numbers
+ * CLAUDE.md §8 keeps out of system code: the transition reads them, nothing
+ * else decides them.
+ */
+export const PORTAL_TIMING = {
+  /** A door is a step through. Long enough to hide the swap, no longer. */
+  door: 0.55,
+  /** The street door, which also swaps a whole district in. */
+  street: 1.1,
+  /** Per flight of stairs. Quick and noisy, as a stair should be. */
+  stairPerFlight: 0.42,
+  /** The lift's own delay before it moves at all: the doors, the wait. */
+  liftWait: 0.9,
+  /** Plus this per floor it travels. The lift is never the fast option. */
+  liftPerFloor: 0.3,
+} as const;
+
+/** How close the raccoon has to stand before a portal offers itself, in metres. */
+export const PORTAL_REACH = 2.1;
+
+const flights = (n: number): number =>
+  Number((PORTAL_TIMING.stairPerFlight * n).toFixed(2));
+const lift = (n: number): number =>
+  Number((PORTAL_TIMING.liftWait + PORTAL_TIMING.liftPerFloor * n).toFixed(2));
+
+/**
+ * Every way out of every place that has one.
+ *
+ * A portal with `to: null` is a door that will not open, and it carries the
+ * line that says why. The world directive forbids the alternative by name:
+ * an unopenable door with no explanation.
+ */
+export const PORTALS: readonly PortalDef[] = [
+  // ---- Flat 3B ----
+  {
+    id: 'flat-out',
+    from: HOME_UNIT,
+    objectId: 'door-front',
+    kind: 'door',
+    to: HOME_FLOOR,
+    label: 'Out to the landing',
+    seconds: PORTAL_TIMING.door,
+  },
+
+  // ---- Third floor ----
+  {
+    id: 'third-home',
+    from: HOME_FLOOR,
+    objectId: 'door-3b',
+    kind: 'door',
+    to: HOME_UNIT,
+    label: 'Into Flat 3B',
+    seconds: PORTAL_TIMING.door,
+  },
+  {
+    id: 'third-3a',
+    from: HOME_FLOOR,
+    objectId: 'door-3a',
+    kind: 'door',
+    to: null,
+    label: 'Flat 3A',
+    shutLine: 'Locked. 3A has never once answered the door.',
+    seconds: 0,
+  },
+  {
+    id: 'third-stair-down',
+    from: HOME_FLOOR,
+    objectId: 'stair-third',
+    kind: 'stair',
+    to: GROUND_FLOOR,
+    label: 'Stair down',
+    note: 'Three flights down',
+    seconds: flights(3),
+  },
+  {
+    id: 'third-stair-up',
+    from: HOME_FLOOR,
+    objectId: 'stair-third',
+    kind: 'stair',
+    to: TOP_FLOOR,
+    label: 'Stair up',
+    note: 'Two flights up',
+    seconds: flights(2),
+  },
+  {
+    id: 'third-lift-ground',
+    from: HOME_FLOOR,
+    objectId: 'lift-third',
+    kind: 'lift',
+    to: GROUND_FLOOR,
+    label: 'Lift to ground',
+    note: 'Ground floor',
+    seconds: lift(3),
+  },
+  {
+    id: 'third-lift-top',
+    from: HOME_FLOOR,
+    objectId: 'lift-third',
+    kind: 'lift',
+    to: TOP_FLOOR,
+    label: 'Lift to fifth',
+    note: 'Fifth floor',
+    seconds: lift(2),
+  },
+
+  // ---- Ground floor ----
+  {
+    id: 'ground-street',
+    from: GROUND_FLOOR,
+    objectId: 'door-street',
+    kind: 'street',
+    to: SEED_DISTRICT,
+    label: 'Out to the street',
+    note: 'Market Row',
+    seconds: PORTAL_TIMING.street,
+  },
+  {
+    id: 'ground-bins',
+    from: GROUND_FLOOR,
+    objectId: 'door-bins',
+    kind: 'door',
+    to: null,
+    label: 'Bin store',
+    shutLine: 'Bolted from the other side. Nobody admits to it.',
+    seconds: 0,
+  },
+  {
+    id: 'ground-stair-up',
+    from: GROUND_FLOOR,
+    objectId: 'stair-ground',
+    kind: 'stair',
+    to: HOME_FLOOR,
+    label: 'Stair up',
+    note: 'Three flights up',
+    seconds: flights(3),
+  },
+  {
+    id: 'ground-lift-third',
+    from: GROUND_FLOOR,
+    objectId: 'lift-ground',
+    kind: 'lift',
+    to: HOME_FLOOR,
+    label: 'Lift to third',
+    note: 'Third floor',
+    seconds: lift(3),
+  },
+  {
+    id: 'ground-lift-top',
+    from: GROUND_FLOOR,
+    objectId: 'lift-ground',
+    kind: 'lift',
+    to: TOP_FLOOR,
+    label: 'Lift to fifth',
+    note: 'Fifth floor',
+    seconds: lift(5),
+  },
+
+  // ---- Fifth floor ----
+  {
+    id: 'fifth-5c',
+    from: TOP_FLOOR,
+    objectId: 'door-5c',
+    kind: 'door',
+    to: null,
+    label: 'Flat 5C',
+    shutLine: 'Shut, and something behind it is barking.',
+    seconds: 0,
+  },
+  {
+    id: 'fifth-stair-down',
+    from: TOP_FLOOR,
+    objectId: 'stair-fifth',
+    kind: 'stair',
+    to: HOME_FLOOR,
+    label: 'Stair down',
+    note: 'Two flights down',
+    seconds: flights(2),
+  },
+  {
+    id: 'fifth-lift-third',
+    from: TOP_FLOOR,
+    objectId: 'lift-fifth',
+    kind: 'lift',
+    to: HOME_FLOOR,
+    label: 'Lift to third',
+    note: 'Third floor',
+    seconds: lift(2),
+  },
+  {
+    id: 'fifth-lift-ground',
+    from: TOP_FLOOR,
+    objectId: 'lift-fifth',
+    kind: 'lift',
+    to: GROUND_FLOOR,
+    label: 'Lift to ground',
+    note: 'Ground floor',
+    seconds: lift(5),
+  },
+
+  // ---- The Green Crate: the first shop you walk inside ----
+  {
+    id: 'grocer-out',
+    from: GROCER,
+    objectId: 'grocer-door-street',
+    kind: 'street',
+    to: SEED_DISTRICT,
+    label: 'Out to the street',
+    note: 'Market Row',
+    seconds: PORTAL_TIMING.street,
+  },
+
+  // ---- Market Row, back in through the front door ----
+  {
+    id: 'street-home',
+    from: SEED_DISTRICT,
+    objectId: 'number-14',
+    kind: 'street',
+    to: GROUND_FLOOR,
+    label: 'Into Number 14',
+    note: 'Number 14',
+    seconds: PORTAL_TIMING.street,
+  },
+  {
+    id: 'street-grocer',
+    from: SEED_DISTRICT,
+    objectId: 'green-crate',
+    kind: 'street',
+    to: GROCER,
+    label: 'Into the grocer',
+    note: 'The Green Crate',
+    seconds: PORTAL_TIMING.street,
+  },
+];
+
+/** The places the neighbours' shut doors address, for the map to skip. */
+export const SHUT_NEIGHBOURS: readonly string[] = [NEIGHBOUR_3A, NEIGHBOUR_5C];
+
+export function portalsAt(place: string): readonly PortalDef[] {
+  return PORTALS.filter((portal) => portal.from === place);
+}
+
+export function portalById(id: string): PortalDef | null {
+  return PORTALS.find((portal) => portal.id === id) ?? null;
+}
+
+/**
+ * The portal at the far end that leads back the way you came, if there is
+ * one. Coming out of a lift should put a raccoon at that lift's doors rather
+ * than wherever the floor's fallback arrival is, and this is how that stays
+ * a data question: the counterpart is the portal of the same kind pointing
+ * home again.
+ */
+export function counterpartOf(portal: PortalDef): PortalDef | null {
+  if (portal.to === null) return null;
+  const to = portal.to;
+  return (
+    PORTALS.find(
+      (other) => other.from === to && other.to === portal.from && other.kind === portal.kind,
+    ) ??
+    PORTALS.find((other) => other.from === to && other.to === portal.from) ??
+    null
+  );
+}

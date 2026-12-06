@@ -50,10 +50,60 @@ export const SEED_CITY = `${SEED_COUNTRY}/riverside`;
 export const SEED_DISTRICT = `${SEED_CITY}/market-row`;
 export const HOME_BLOCK = `${SEED_DISTRICT}/block-a`;
 export const HOME_BUILDING = `${HOME_BLOCK}/number-14`;
+export const GROUND_FLOOR = `${HOME_BUILDING}/f0`;
 export const HOME_FLOOR = `${HOME_BUILDING}/f3`;
+export const TOP_FLOOR = `${HOME_BUILDING}/f5`;
 export const HOME_UNIT = `${HOME_FLOOR}/flat-3b`;
+/** The neighbours. Drawn, addressed, and shut — each with a reason given. */
+export const NEIGHBOUR_3A = `${HOME_FLOOR}/flat-3a`;
+export const NEIGHBOUR_5C = `${TOP_FLOOR}/flat-5c`;
 export const MARKET_BLOCK = `${SEED_DISTRICT}/block-b`;
 export const MARKET_BUILDING = `${MARKET_BLOCK}/market-hall`;
+
+/**
+ * The rest of the retail street.
+ *
+ * Five more places that sell things, each on its own block, because a
+ * district where only one building trades is a district with one reason to
+ * leave the flat. They are `building`s rather than `unit`s inside a floor:
+ * every one is single-storey trading space, so the building *is* the shop,
+ * and inventing an intermediate floor for a kiosk would be a level of
+ * address nobody would ever name. Recorded in `docs/DECISIONS.md`.
+ *
+ * Only the grocer has an interior built. The rest are traded at from the
+ * pavement, at a counter facing the street, which is what a stall is.
+ */
+export const CORNER_SHOP_BLOCK = `${SEED_DISTRICT}/block-c`;
+export const CORNER_SHOP = `${CORNER_SHOP_BLOCK}/late-shelf`;
+export const GROCER_BLOCK = `${SEED_DISTRICT}/block-d`;
+export const GROCER = `${GROCER_BLOCK}/green-crate`;
+export const CLOTHING_BLOCK = `${SEED_DISTRICT}/block-e`;
+export const CLOTHING_STALL = `${CLOTHING_BLOCK}/second-thread`;
+export const HARDWARE_BLOCK = `${SEED_DISTRICT}/block-f`;
+export const HARDWARE_STALL = `${HARDWARE_BLOCK}/nail-and-bucket`;
+export const SHOWROOM_BLOCK = `${SEED_DISTRICT}/block-g`;
+export const SHOWROOM = `${SHOWROOM_BLOCK}/long-room`;
+
+/** Where each shop stands on the street, in district metres. */
+export const SHOP_ANCHORS = {
+  cornerShop: { x: -26, z: 14 },
+  grocer: { x: -4, z: 18 },
+  clothingStall: { x: 22, z: -6 },
+  hardwareStall: { x: 6, z: -20 },
+  showroom: { x: -20, z: -18 },
+} as const;
+/**
+ * The rest of the city, and the next city.
+ *
+ * These are `listed`: drawn on the map, named, with a line that says what
+ * they are and when they open, and never offered as somewhere to go. That is
+ * the mechanism `docs/world/WORLD-DIRECTIVE.md` §1 names for a world bigger
+ * than the part that is built — and the one thing that is not allowed is a
+ * grey tile with nothing behind it, or the words the style guide bans.
+ */
+export const LAMPSIDE = `${SEED_CITY}/lampside`;
+export const THE_GREEN = `${SEED_CITY}/the-green`;
+export const SECOND_CITY = `${SEED_COUNTRY}/saltmere`;
 
 const FLOOR_HEIGHT = 3.1;
 
@@ -118,10 +168,36 @@ export const SEED_PLACES: readonly SeedPlace[] = [
   {
     id: HOME_BUILDING,
     name: 'Number 14',
-    line: 'Six floors, one lift, and it is broken.',
+    /*
+     * The lift used to be broken in this line, back when there was no lift.
+     * It runs now — between the three landings that are built — so the line
+     * says what is true instead. Recorded in docs/DECISIONS.md.
+     */
+    line: 'Six floors, one slow lift, one loud stair.',
     position: { x: 0, y: 0, z: 0 },
     size: { width: 16, depth: 12 },
     arrival: { x: 0, z: 8, facing: NORTH },
+    status: 'open',
+  },
+  /*
+   * The floors. Three of the six are built, and only those three are
+   * declared: a floor on the map with nothing on it would be the empty
+   * destination marker the world directive §14 forbids. The lift and the
+   * stair offer the floors that exist, the way a real lift skips a floor it
+   * does not serve.
+   *
+   * `arrival` here is in the landing's own metres — the middle of the
+   * landing, clear of the flight and the lift — and it is only the
+   * fallback. A raccoon crossing a portal comes out at the mouth of the
+   * portal it used, which `arriveThrough` works out from the data.
+   */
+  {
+    id: GROUND_FLOOR,
+    name: 'Ground floor',
+    line: 'The street door, the post, and a draught.',
+    position: { x: 0, y: 0, z: 0 },
+    size: { width: 16, depth: 6 },
+    arrival: { x: 9, z: 3, facing: SOUTH },
     status: 'open',
   },
   {
@@ -129,8 +205,17 @@ export const SEED_PLACES: readonly SeedPlace[] = [
     name: 'Third floor',
     line: 'Two doors, a landing, somebody else’s post.',
     position: { x: 0, y: FLOOR_HEIGHT * 3, z: 0 },
-    size: { width: 16, depth: 12 },
-    arrival: { x: 0, z: 2, facing: SOUTH },
+    size: { width: 16, depth: 6 },
+    arrival: { x: 9, z: 3, facing: SOUTH },
+    status: 'open',
+  },
+  {
+    id: TOP_FLOOR,
+    name: 'Fifth floor',
+    line: 'The washing hangs here. So does the light.',
+    position: { x: 0, y: FLOOR_HEIGHT * 5, z: 0 },
+    size: { width: 16, depth: 6 },
+    arrival: { x: 9, z: 3, facing: SOUTH },
     status: 'open',
   },
   {
@@ -145,6 +230,30 @@ export const SEED_PLACES: readonly SeedPlace[] = [
     venue: { kind: 'home', ref: FLAT_3B.id },
   },
   ...FLAT_ROOMS,
+  /*
+   * The neighbours. Their doors are real, drawn on the landing, and shut.
+   * `closed` is the status that lets them exist honestly: the map draws them
+   * as part of the building and never offers them as somewhere to go, and
+   * standing at one tells the player why it will not open.
+   */
+  {
+    id: NEIGHBOUR_3A,
+    name: 'Flat 3A',
+    line: 'Somebody lives here. You have never seen them.',
+    position: { x: 0, y: 0, z: 0 },
+    size: { width: 11, depth: 9 },
+    arrival: { x: 1, z: 2, facing: EAST },
+    status: 'closed',
+  },
+  {
+    id: NEIGHBOUR_5C,
+    name: 'Flat 5C',
+    line: 'The one with the dog that answers the bell.',
+    position: { x: 0, y: 0, z: 0 },
+    size: { width: 11, depth: 9 },
+    arrival: { x: 1, z: 2, facing: EAST },
+    status: 'closed',
+  },
   {
     id: MARKET_BLOCK,
     name: 'The market block',
@@ -163,5 +272,142 @@ export const SEED_PLACES: readonly SeedPlace[] = [
     arrival: { x: 0, z: 9, facing: NORTH },
     status: 'open',
     venue: { kind: 'market', ref: 'market-row-market' },
+  },
+  /*
+   * The two districts of Riverside that are surveyed and not yet built, and
+   * the next city along the coast. Every one of them says what it is and
+   * when it opens, in its own line, because that is the only honest way a
+   * world larger than the built part can appear on a map at all. They are
+   * `listed`, so the map draws them dimmed and travel never offers them.
+   */
+  {
+    id: LAMPSIDE,
+    name: 'Lampside',
+    line: 'Clubs, bars and late buses. Opens after Market Row.',
+    position: { x: 380, y: 0, z: -260 },
+    size: { width: 220, depth: 160 },
+    arrival: { x: 0, z: 0, facing: SOUTH },
+    status: 'listed',
+  },
+  {
+    id: THE_GREEN,
+    name: 'The Green',
+    line: 'Parks, water and benches. Opens after Lampside.',
+    position: { x: -420, y: 0, z: 300 },
+    size: { width: 300, depth: 200 },
+    arrival: { x: 0, z: 0, facing: SOUTH },
+    status: 'listed',
+  },
+  {
+    id: SECOND_CITY,
+    name: 'Saltmere',
+    line: 'Docks, ferries, cheaper rent. Opens once Riverside is whole.',
+    position: { x: 5200, y: 0, z: -1800 },
+    size: { width: 2000, depth: 2000 },
+    arrival: { x: 0, z: 0, facing: SOUTH },
+    status: 'listed',
+  },
+  /*
+   * The retail street: five more places that sell things.
+   *
+   * Each is a block with one building on it, the way the market hall sits on
+   * its own. They are `open`, which in this table means walked to and traded
+   * at — whether the trading happens at a counter on the pavement or inside,
+   * which is the venue's business and not the address's.
+   */
+  {
+    id: CORNER_SHOP_BLOCK,
+    name: 'The near corner',
+    line: 'One shop, one lamp, one argument about parking.',
+    position: { x: SHOP_ANCHORS.cornerShop.x, y: 0, z: SHOP_ANCHORS.cornerShop.z },
+    size: { width: 44, depth: 34 },
+    arrival: { x: 0, z: 12, facing: NORTH },
+    status: 'open',
+  },
+  {
+    id: CORNER_SHOP,
+    name: 'The Late Shelf',
+    line: 'Dearer than the market. Nearer than the market.',
+    position: { x: 0, y: 0, z: 0 },
+    size: { width: 8, depth: 8 },
+    arrival: { x: 4.0, z: 6.4, facing: NORTH },
+    status: 'open',
+    venue: { kind: 'shop', ref: 'corner-shop' },
+  },
+  {
+    id: GROCER_BLOCK,
+    name: 'The middle block',
+    line: 'Crates on the pavement from eight every morning.',
+    position: { x: SHOP_ANCHORS.grocer.x, y: 0, z: SHOP_ANCHORS.grocer.z },
+    size: { width: 44, depth: 34 },
+    arrival: { x: 0, z: 12, facing: NORTH },
+    status: 'open',
+  },
+  {
+    id: GROCER,
+    name: 'The Green Crate',
+    line: 'Crates, shelves, and a grocer who never haggles.',
+    position: { x: 0, y: 0, z: 0 },
+    size: { width: 12, depth: 10 },
+    arrival: { x: 6.0, z: 8.4, facing: NORTH },
+    status: 'open',
+    venue: { kind: 'grocer', ref: 'grocer' },
+  },
+  {
+    id: CLOTHING_BLOCK,
+    name: 'The east corner',
+    line: 'Rails outside, mirror inside, nothing matching.',
+    position: { x: SHOP_ANCHORS.clothingStall.x, y: 0, z: SHOP_ANCHORS.clothingStall.z },
+    size: { width: 44, depth: 34 },
+    arrival: { x: 0, z: 12, facing: NORTH },
+    status: 'open',
+  },
+  {
+    id: CLOTHING_STALL,
+    name: 'Second Thread',
+    line: 'Worn once by somebody. Priced for somebody else.',
+    position: { x: 0, y: 0, z: 0 },
+    size: { width: 9, depth: 7 },
+    arrival: { x: 4.5, z: 5.4, facing: NORTH },
+    status: 'open',
+    venue: { kind: 'stall', ref: 'clothing-stall' },
+  },
+  {
+    id: HARDWARE_BLOCK,
+    name: 'The works corner',
+    line: 'Buckets stacked to the awning, every single day.',
+    position: { x: SHOP_ANCHORS.hardwareStall.x, y: 0, z: SHOP_ANCHORS.hardwareStall.z },
+    size: { width: 44, depth: 34 },
+    arrival: { x: 0, z: 12, facing: NORTH },
+    status: 'open',
+  },
+  {
+    id: HARDWARE_STALL,
+    name: 'Nail and Bucket',
+    line: 'Whatever broke this morning, it is on this stall.',
+    position: { x: 0, y: 0, z: 0 },
+    size: { width: 9, depth: 7 },
+    arrival: { x: 4.5, z: 5.4, facing: NORTH },
+    status: 'open',
+    venue: { kind: 'stall', ref: 'hardware-stall' },
+  },
+  {
+    id: SHOWROOM_BLOCK,
+    name: 'The quiet block',
+    line: 'Wide windows, warm lamps, prices in the window.',
+    position: { x: SHOP_ANCHORS.showroom.x, y: 0, z: SHOP_ANCHORS.showroom.z },
+    size: { width: 44, depth: 34 },
+    arrival: { x: 0, z: 12, facing: NORTH },
+    status: 'open',
+  },
+  {
+    id: SHOWROOM,
+    name: 'The Long Room',
+    line: 'Sofas, lamps and pans, none of them cheap.',
+    position: { x: 0, y: 0, z: 0 },
+    size: { width: 20, depth: 12 },
+    arrival: { x: 10.0, z: 10.4, facing: NORTH },
+    status: 'open',
+    venue: { kind: 'showroom', ref: 'homeware-showroom' },
   },
 ];

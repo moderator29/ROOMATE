@@ -2059,8 +2059,10 @@ outside it is built, instanced and measured.
       per kit part, three levels of detail on the block grid with hysteresis.
 - [x] **Measured, at `/world.html`**: 119 buildings, **21 draw calls**,
       **≈40,000 triangles**, 4 geometries, **0 textures**, 0 downloaded bytes.
-      Screenshots at all five sizes at three framings in `docs/screens/world/`.
-      No GPU on this machine, so a frame rate would be a lie and is not quoted.
+      JS heap 23 MB standing in the street, 26 MB with the whole district in
+      view. Screenshots at all five sizes at three framings in
+      `docs/screens/world/`. No GPU on this machine, so a frame rate would be
+      a lie and is not quoted.
 - [x] **The market loop closes in the simulation**: `marketLoop.test.ts` walks
       it — browse, buy at the stall's marked-down price, the household purse
       updates, carry it home, use it and the need moves. One wallet.

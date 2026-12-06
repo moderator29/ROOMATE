@@ -36,3 +36,5 @@ export * from './ai/crowd/index.js';
 export * from './travel/journey.js';
 export * from './travel/arrival.js';
 export * from './transit/index.js';
+export * from './work/index.js';
+export * from './larder/index.js';

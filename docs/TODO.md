@@ -1809,14 +1809,35 @@ technical reason.
 
 ### Lane B — the shell screens behind "Where to"
 
-All six screens are placeholder jokes today, which breaks CLAUDE.md section 6.
+All six screens were placeholder jokes, which broke CLAUDE.md section 6.
+Six screens plus a wardrobe now run on real data, proved end to end by
+`tests/e2e/laneb-shots.spec.ts` at the five sizes.
 
-- [~] SHOP: real catalogue, prices, affordability, confirm, receipt, into inventory
-- [~] INVENTORY: real owned items, counts, honest empty state, use where supported
-- [~] RANKS: real tiers from chores, coins, days, tidiness; standing and next tier
-- [~] EVENTS: driven by the sim clock and the event system that already exists
-- [~] FRIENDS: the three roommates, relationship state, what moves it
-- [~] MAP: the building as a world graph, not one flat's floorplan
+- [x] SHOP: 33 items on six shelves, prices, affordability, confirm, receipt,
+      try-on for anything wearable, and it lands in the inventory. One wallet
+      (`profile.coinsMinor`), one catalogue (`content/shop.ts`).
+- [x] INVENTORY: owned items grouped by shelf, counts, a detail sheet with
+      what it cost and what it fills, wear and take off, honest empty state
+- [x] RANKS: six tiers scored from chores, coins, days and tidiness
+      (`content/standing.ts`), your place in the flat, points to the next tier
+- [x] EVENTS: the house events that could land now, from the sim's own list,
+      and nothing shown until the flat has actually been played
+- [x] FRIENDS: bonds from the days actually shared (`content/relationships.ts`),
+      a band per roommate, a detail sheet, what moves them. Not hardwired to
+      three: entries carry a `kind` of roommate or neighbour.
+- [x] MAP: renders whatever a `MapSource` hands it, at a selectable level.
+      Only the building level is populated honestly today.
+- [x] WARDROBE: six slots, live raccoon preview, put on and take off,
+      persisted in the profile and asserted in the save file by the e2e spec
+- [ ] World, city and district map levels — blocked on Lane D's world data.
+      The adapter is specified field by field in
+      `docs/contracts/MAP-READ-CONTRACT.md`; it is one file when data exists.
+- [ ] Destination detail: distance, time and fare from Lane D's
+      `travelOptions`, and the call that actually starts a journey
+- [ ] Lane A: `face` and `neck` read empty in the wardrobe while the Boss's
+      mesh wears shades and a chain baked in. Needs the sockets.
+- [ ] `packages/content/src/destinations.ts` is now unused — left in place
+      rather than deleting a file this lane did not create.
 
 ### Lane C — approach, doors, action clarity
 

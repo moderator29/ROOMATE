@@ -857,3 +857,33 @@ Four things in the way, none of them in Lane C's files, all of them small:
   one that cannot. One line in Lane A's `kinds/walls.ts` — the leaf and its
   handle given `{ node: 'door', pivot: [-w / 2, 0, d / 2] }` — and the
   swing works with no further change anywhere.
+
+## Lane B — the shell screens, after the shop, wardrobe and map pass
+
+Five, cheapest first. None is in flight; all need a yes.
+
+1. **The shop takes orders you cannot afford yet.** A "put it by" list: tap
+   a thing you cannot pay for, it is remembered, and the home screen says
+   how many chores it is away. Turns a locked price into a reason to do the
+   washing up. Half a day: one list in the profile, a line on two screens.
+
+2. **A gift is the fastest way to move a bond.** Giving a roommate something
+   out of your inventory is one action, and `relationships.ts` already has
+   the band arithmetic to move. It makes the shop, the inventory and the
+   friends screen one loop instead of three. A day, plus whatever the sim
+   wants for the hand-over animation.
+
+3. **The wardrobe wants an outfit you can name and go back to.** Three
+   saved sets, swapped in one tap. Cheap now (the outfit is six strings in
+   the profile), expensive to retrofit once there are forty wearables. Half
+   a day.
+
+4. **Ranks should be a week, not a number.** The recaps are already stored
+   per day; a seven-bar strip under the score showing which days earned it
+   turns a score into a story and shows the player what to change tomorrow.
+   Half a day, no new data.
+
+5. **A tier should pay out.** `RANK_TIERS` already names an `earns` line per
+   tier and nothing reads it. Unlocking a shelf in the shop at each tier
+   gives the ladder a point and gives the catalogue a shape. A day, and it
+   needs a decision on which items sit behind which tier.

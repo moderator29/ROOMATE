@@ -9,16 +9,21 @@
  */
 
 import {
+  ACTION_COPY,
+  APPROACH,
   DEMO_CHARACTERS,
   FLAT_3B,
   FLAT_ARGUMENT,
   GOAL_LABEL,
   GREETING,
   GREET_MISSED,
+  REFUSAL,
   SPEECH_TIMING,
   VERB_LABEL,
+  objectLabel,
   type CharacterId,
   type InteractionVerb,
+  type ObjectDef,
 } from '@roomate/content';
 import type { EmoteMark } from '@roomate/shared';
 import {
@@ -43,14 +48,17 @@ import {
   hoursBetween,
   hudMeters,
   interactablesInRange,
+  nearestOffering,
   needCrossings,
   pickLine,
+  planApproach,
   questProgress,
   resolveChoice,
   resolveInteraction,
   roomAt,
   rollEvent,
   seedFromString,
+  stepApproach,
   stepHousehold,
   stepNeeds,
   frameStepSeconds,
@@ -58,11 +66,13 @@ import {
   tickClock,
   useItem,
   daysUntilRent,
+  type ApproachState,
   type DirectorState,
   type EventInstance,
   type HouseholdState,
   type InteractionEffects,
   type InteractWorld,
+  type MoveInput,
   type MoverState,
   type Needs,
   type QuestState,
@@ -72,6 +82,7 @@ import {
 import type { GameApi } from './types.ts';
 import {
   useGameStore,
+  type ActionEvent,
   type AgentView,
   type Bubble,
   type GameState,
@@ -115,13 +126,26 @@ interface LocalState {
   rng: RngState;
   x: number;
   z: number;
+  /** Radians, as the mover reports it: the turn before an action needs it. */
+  facing: number;
   action: {
     effects: InteractionEffects;
+    tag: string;
     label: string;
     verbLabel: string;
+    objectName: string | null;
     remainingMinutes: number;
     totalMinutes: number;
+    /** Absolute sim minute it began, so stopping dead does not cancel it. */
+    startedMinute: number;
   } | null;
+  /** The walk up to an action, while the flat is driving one. */
+  approach: ApproachState | null;
+  /** What that walk wants the legs to do this frame. */
+  steer: MoveInput | null;
+  /** The sim minute the walk was last stepped, for the give-up test. */
+  approachMinute: number;
+  actionEvent: ActionEvent | null;
   pendingEvent: EventInstance | null;
   eventOutcome: string | null;
   bubbles: Bubble[];
@@ -170,6 +194,23 @@ function agentAnim(
   return findInteraction(kind, verb)?.anim ?? null;
 }
 
+/** An object in the flat, by id. */
+function objectOf(objectId: string): ObjectDef | undefined {
+  return FLAT_3B.objects.find((o) => o.id === objectId);
+}
+
+/** The catalogue entry a given object and verb name, if there is one. */
+function interactionFor(objectId: string, verb: InteractionVerb) {
+  const kind = objectOf(objectId)?.kind;
+  return kind === undefined ? undefined : findInteraction(kind, verb);
+}
+
+/** What the thing is called on screen: "the sink". Null when nothing is. */
+function objectNameOf(objectId: string): string | null {
+  const kind = objectOf(objectId)?.kind;
+  return kind === undefined ? null : (objectLabel(kind) ?? null);
+}
+
 export function createLocalGame(options: LocalGameOptions): GameApi {
   const rng = createRng(seedFromString(options.seed ?? FLAT_3B.id));
   const obstacles = buildObstacles(FLAT_3B);
@@ -187,7 +228,12 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
     rng,
     x: options.spawn.x,
     z: options.spawn.z,
+    facing: 0,
     action: null,
+    approach: null,
+    steer: null,
+    approachMinute: 0,
+    actionEvent: null,
     pendingEvent: null,
     eventOutcome: null,
     bubbles: [],
@@ -246,12 +292,24 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
             objectId: state.action.effects.objectId,
             interactionId: state.action.effects.interactionId,
             verb: state.action.effects.verb,
+            tag: state.action.tag,
             label: state.action.label,
             verbLabel: state.action.verbLabel,
+            objectName: state.action.objectName,
             anim: state.action.effects.anim,
             progress: 1 - state.action.remainingMinutes / Math.max(1, state.action.totalMinutes),
           }
         : null,
+      approach: state.approach
+        ? {
+            objectId: state.approach.objectId,
+            verb: state.approach.verb,
+            tag: interactionFor(state.approach.objectId, state.approach.verb)?.tag ?? '',
+            objectName: objectNameOf(state.approach.objectId),
+            phase: state.approach.phase,
+          }
+        : null,
+      actionEvent: state.actionEvent,
       bubbles: state.bubbles,
       pendingEvent: state.pendingEvent,
       eventOutcome: state.eventOutcome,
@@ -288,10 +346,123 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
     };
   }
 
+  /** The absolute sim minute, for anything that measures sim time. */
+  function simMinute(): number {
+    return state.clock.day * 1440 + state.clock.minuteOfDay;
+  }
+
+  function note(kind: ActionEvent['kind'], nowMs: number): void {
+    state.actionEvent = { kind, at: nowMs };
+  }
+
+  /** The actor as the approach controller reads it. */
+  function here(): { x: number; z: number; facing: number } {
+    return { x: state.x, z: state.z, facing: state.facing };
+  }
+
+  function clearApproach(): void {
+    state.approach = null;
+    state.steer = null;
+  }
+
+  /**
+   * Starts the action for real: the resolver gets the last word, because the
+   * flat has moved on since the player asked — a roommate may have taken the
+   * sink, or the walk may have cost enough minutes to empty a need.
+   */
+  function startAction(objectId: string, verb: InteractionVerb, nowMs: number): void {
+    const result = resolveInteraction(world(), 'local', objectId, verb);
+    if (!result.ok) {
+      say(result.reason, nowMs);
+      note('refuse', nowMs);
+      push();
+      return;
+    }
+    const def = interactionFor(objectId, verb);
+    // Optimistic: the action shows the instant it is asked for, before any
+    // authority has agreed. The server's answer replaces it, it never waits.
+    state.action = {
+      effects: result.effects,
+      tag: def?.tag ?? VERB_LABEL[verb],
+      label: def?.label ?? VERB_LABEL[verb],
+      verbLabel: VERB_LABEL[verb],
+      objectName: objectNameOf(objectId),
+      remainingMinutes: result.effects.durationMinutes,
+      totalMinutes: result.effects.durationMinutes,
+      startedMinute: simMinute(),
+    };
+    note('start', nowMs);
+    push();
+  }
+
+  /**
+   * Takes the player on the walk to something out of reach.
+   *
+   * The route and the steering are the sim's, so the roommates and the
+   * player get there the same way. Nothing moves here: the walk is fed to
+   * the mover a frame at a time through `autoWalk`.
+   */
+  function beginApproach(objectId: string, verb: InteractionVerb, nowMs: number): void {
+    const object = objectOf(objectId);
+    if (!object) {
+      say(REFUSAL.unknownObject, nowMs);
+      note('refuse', nowMs);
+      push();
+      return;
+    }
+    const approach = planApproach(FLAT_3B, here(), object, verb);
+    const step = stepApproach(approach, here(), 0);
+    if (step.kind === 'stuck') {
+      say(ACTION_COPY.cannotReach, nowMs);
+      note('refuse', nowMs);
+      push();
+      return;
+    }
+    if (step.kind === 'arrived') {
+      startAction(objectId, verb, nowMs);
+      return;
+    }
+    state.approach = step.approach;
+    state.steer = step.intent;
+    state.approachMinute = simMinute();
+    note('approach', nowMs);
+    push();
+  }
+
+  /** One frame of the walk, driven by the mover's own position. */
+  function stepTowardsAction(nowMs: number): void {
+    const approach = state.approach;
+    if (!approach) return;
+    const minute = simMinute();
+    const elapsed = Math.max(0, minute - state.approachMinute);
+    state.approachMinute = minute;
+
+    const step = stepApproach(approach, here(), elapsed);
+    if (step.kind === 'arrived') {
+      clearApproach();
+      startAction(approach.objectId, approach.verb, nowMs);
+      return;
+    }
+    if (step.kind === 'stuck') {
+      clearApproach();
+      say(ACTION_COPY.cannotReach, nowMs);
+      note('refuse', nowMs);
+      push();
+      return;
+    }
+    const turned = step.approach.phase !== approach.phase;
+    state.approach = step.approach;
+    state.steer = step.intent;
+    // Only the change of beat is worth a render; the steering is read off
+    // this object every frame without one.
+    if (turned) push();
+  }
+
   function finishAction(nowMs: number): void {
     const inFlight = state.action;
     if (!inFlight) return;
     state.action = null;
+    note('finish', nowMs);
 
     const effects = inFlight.effects;
     state.needs = applyNeedDeltas(state.needs, effects.needDeltas);
@@ -310,6 +481,9 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
       const line = pickLine(state.rng, 'chore-done');
       state.rng = line.rng;
       say(line.line, nowMs);
+      // A mark over the head, so a finished chore lands in the room as well
+      // as in the corner of the screen.
+      state.emote = { mark: 'heart', at: nowMs };
     }
   }
 
@@ -445,31 +619,71 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
     onMove: (mover: MoverState) => {
       state.x = mover.x;
       state.z = mover.z;
-      // Moving cancels a timed action, as the spec asks: you cannot wash up
-      // from the hallway.
-      if (state.action && mover.speed > 0.1) state.action = null;
-    },
-    interact: (objectId: string, verb: InteractionVerb) => {
-      const result = resolveInteraction(world(), 'local', objectId, verb);
+      state.facing = mover.facing;
       const nowMs = performance.now();
+      /*
+       * Moving cancels a timed action, as the spec asks: you cannot wash up
+       * from the hallway. The grace is for the walk-up — arriving at the
+       * sink at 1.4 m/s and stopping takes a tenth of a second, and without
+       * it the action the walk was for cancelled itself on the frame it
+       * started.
+       */
+      if (
+        state.action &&
+        mover.speed > 0.1 &&
+        simMinute() - state.action.startedMinute > APPROACH.settleMinutes
+      ) {
+        state.action = null;
+        note('cancel', nowMs);
+        push();
+      }
+      stepTowardsAction(nowMs);
+    },
+    autoWalk: () => state.steer,
+    interact: (objectId: string, verb: InteractionVerb) => {
+      const nowMs = performance.now();
+      // A second ask replaces the walk the first one started, rather than
+      // being refused by a flat that is already busy walking.
+      clearApproach();
+      const result = resolveInteraction(world(), 'local', objectId, verb);
       if (!result.ok) {
+        if (result.reason === REFUSAL.outOfRange) {
+          beginApproach(objectId, verb, nowMs);
+          return;
+        }
         say(result.reason, nowMs);
+        note('refuse', nowMs);
         push();
         return;
       }
-      const def = findInteraction(
-        FLAT_3B.objects.find((o) => o.id === objectId)?.kind ?? 'fridge',
-        verb,
-      );
-      // Optimistic: the action shows the instant it is asked for, before any
-      // authority has agreed. The server's answer replaces it, it never waits.
-      state.action = {
-        effects: result.effects,
-        label: def?.label ?? VERB_LABEL[verb],
-        verbLabel: VERB_LABEL[verb],
-        remainingMinutes: result.effects.durationMinutes,
-        totalMinutes: result.effects.durationMinutes,
-      };
+      startAction(objectId, verb, nowMs);
+    },
+    interactNearest: (verbs: readonly InteractionVerb[]) => {
+      const nowMs = performance.now();
+      const found = nearestOffering(FLAT_3B, here(), verbs);
+      if (!found) {
+        state.emote = { mark: 'question', at: nowMs };
+        push();
+        return;
+      }
+      clearApproach();
+      const result = resolveInteraction(world(), 'local', found.object.id, found.verb);
+      if (result.ok) {
+        startAction(found.object.id, found.verb, nowMs);
+        return;
+      }
+      if (result.reason === REFUSAL.outOfRange) {
+        beginApproach(found.object.id, found.verb, nowMs);
+        return;
+      }
+      say(result.reason, nowMs);
+      note('refuse', nowMs);
+      push();
+    },
+    cancelApproach: () => {
+      if (!state.approach) return;
+      clearApproach();
+      note('cancel', performance.now());
       push();
     },
     greet: (characterId: CharacterId) => {
@@ -506,7 +720,9 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
       push();
     },
     cancelAction: () => {
+      clearApproach();
       state.action = null;
+      note('cancel', performance.now());
       push();
     },
     emote: (mark: EmoteMark) => {

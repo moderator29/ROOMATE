@@ -8,15 +8,36 @@
  * patches, and nothing in `apps/client/src/hud` changes.
  */
 
-import type { MoverState } from '@roomate/sim';
+import type { MoveInput, MoverState } from '@roomate/sim';
 import type { CharacterId, InteractionVerb } from '@roomate/content';
 import type { EmoteMark } from '@roomate/shared';
 
 export interface GameApi {
   /** Called every frame with the local player's predicted position. */
   readonly onMove: (state: MoverState) => void;
-  /** Ask to start an interaction. The HUD shows it at once, optimistically. */
+  /**
+   * The intent the flat is steering the player with while it walks them up
+   * to something, or null while the player has the stick.
+   *
+   * It is read once a frame, by the same wrapper that feeds the mover, and
+   * it is the one thing the client is allowed to predict: the flat decides
+   * where the walk is going and when it has arrived, the client only drives
+   * the legs. World space, as the mover reads it.
+   */
+  readonly autoWalk: () => MoveInput | null;
+  /**
+   * Ask to start an interaction. The HUD shows it at once, optimistically.
+   * Out of reach, the flat walks there first rather than refusing.
+   */
   readonly interact: (objectId: string, verb: InteractionVerb) => void;
+  /**
+   * Ask for the nearest thing in the flat that answers to any of these
+   * verbs. The wheel sends this: the sink four metres away is what "chores"
+   * means in a bedroom.
+   */
+  readonly interactNearest: (verbs: readonly InteractionVerb[]) => void;
+  /** Drop an automatic walk. The player taking the stick back sends this. */
+  readonly cancelApproach: () => void;
   /** Say hello to a roommate standing within reach. Counts him as met. */
   readonly greet: (characterId: CharacterId) => void;
   /**

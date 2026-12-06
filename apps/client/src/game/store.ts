@@ -34,12 +34,42 @@ export interface RunningAction {
   readonly objectId: string;
   readonly interactionId: string;
   readonly verb: InteractionVerb;
+  /**
+   * The two-or-three-word name of the action: `Wash Dishes`. This is what
+   * the card shows. `label` is flavour and is deliberately kept off it —
+   * "Carry six mugs in two hands. Expert." read as an instruction telling
+   * the player what to do next.
+   */
+  readonly tag: string;
   readonly label: string;
   readonly verbLabel: string;
+  /** What it is being done to, written out: `the sink`. */
+  readonly objectName: string | null;
   /** The clip the player's own rig should hold while this runs. */
   readonly anim: AnimHint | null;
   /** 0 to 1. */
   readonly progress: number;
+}
+
+/** A walk the flat is taking the player on, before an action can start. */
+export interface ApproachView {
+  readonly objectId: string;
+  readonly verb: InteractionVerb;
+  /** The action waiting at the end of the walk, named as the card shows it. */
+  readonly tag: string;
+  readonly objectName: string | null;
+  /** Walking over, or already there and turning to face it. */
+  readonly phase: 'walking' | 'turning';
+}
+
+/**
+ * The last thing that happened to an action, for whatever answers the player
+ * back. `at` is a page-clock millisecond, so the same outcome twice still
+ * reads as two events.
+ */
+export interface ActionEvent {
+  readonly kind: 'approach' | 'start' | 'finish' | 'cancel' | 'refuse';
+  readonly at: number;
 }
 
 export interface Roommate {
@@ -88,6 +118,9 @@ export interface GameState {
   /** Roommates within saying-hello distance who have not been met yet. */
   readonly greetable: readonly CharacterId[];
   readonly action: RunningAction | null;
+  /** The walk up to an action, while one is in progress. */
+  readonly approach: ApproachView | null;
+  readonly actionEvent: ActionEvent | null;
   readonly bubbles: readonly Bubble[];
   readonly pendingEvent: EventInstance | null;
   /** What the last choice did, shown under the event until dismissed. */
@@ -119,6 +152,8 @@ const INITIAL_GAME_STATE: GameState = {
   nearby: [],
   greetable: [],
   action: null,
+  approach: null,
+  actionEvent: null,
   bubbles: [],
   pendingEvent: null,
   eventOutcome: null,

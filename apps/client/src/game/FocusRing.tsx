@@ -52,13 +52,20 @@ const RING = {
 export function FocusRing(): React.JSX.Element {
   const nearby = useGameStore((s) => s.nearby);
   const action = useGameStore((s) => s.action);
+  const approachId = useGameStore((s) => s.approach?.objectId ?? null);
   const ring = useRef<Mesh>(null);
   const shown = useRef(0);
 
-  // The object the ring belongs to: whatever is being used, or else the
-  // nearest thing in reach.
+  /*
+   * The object the ring belongs to: whatever is being used, else whatever
+   * the raccoon is walking over to, else the nearest thing in reach.
+   *
+   * The walk matters most of the three. A player who taps Chores in the
+   * bedroom watches their raccoon set off across the flat, and the ring is
+   * what tells them where he is going before he gets there.
+   */
   const target = useMemo(() => {
-    const id = action?.objectId ?? nearby[0]?.objectId;
+    const id = action?.objectId ?? approachId ?? nearby[0]?.objectId;
     if (id === undefined) return null;
     const object = FLAT_3B.objects.find((o) => o.id === id);
     if (!object) return null;
@@ -68,7 +75,7 @@ export function FocusRing(): React.JSX.Element {
       z: object.z,
       radius: Math.min(Math.max(reach, RING.minRadius), RING.maxRadius),
     };
-  }, [action?.objectId, nearby]);
+  }, [action?.objectId, approachId, nearby]);
 
   useFrame(({ clock }, delta) => {
     const mesh = ring.current;

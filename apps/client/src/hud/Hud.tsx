@@ -11,7 +11,7 @@
  * through `GameApi`. It knows no rules.
  */
 
-import { t } from '@roomate/content';
+import { t, type InteractionVerb } from '@roomate/content';
 import {
   Brush,
   ChefHat,
@@ -51,22 +51,21 @@ export interface HudProps {
 }
 
 export function Hud({ game, onSettings }: HudProps): React.JSX.Element {
-  const nearby = useGameStore((s) => s.nearby);
   // The time of day reaches the whole HUD from here: one attribute, and the
   // stylesheet tints every card and pill off it.
   const phase = useGameStore((s) => s.phase);
 
-  /** The wheel runs the nearest matching verb, or says why it cannot. */
-  const nearestWith = (verbs: readonly string[]): (() => void) => {
+  /**
+   * The wheel asks the flat for the nearest thing that answers to these
+   * verbs, wherever it is, and the flat walks the raccoon over to it.
+   *
+   * It used to search only what was already within arm's reach, so tapping
+   * Chores in the bedroom shrugged at you with a question mark while the
+   * sink stood four metres away with the washing up in it.
+   */
+  const nearestWith = (verbs: readonly InteractionVerb[]): (() => void) => {
     return () => {
-      for (const target of nearby) {
-        const match = target.interactions.find((def) => verbs.includes(def.verb));
-        if (match) {
-          game.interact(target.objectId, match.verb);
-          return;
-        }
-      }
-      game.emote('question');
+      game.interactNearest(verbs);
     };
   };
 

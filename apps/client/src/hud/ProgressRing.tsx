@@ -14,9 +14,23 @@ export interface ProgressRingProps {
   readonly size?: number;
   /** What the ring is counting, for a screen reader. */
   readonly label?: string;
+  /**
+   * Whether to print the percentage in the middle.
+   *
+   * Off on the action card: a quest card counting to 87% and an action ring
+   * counting to 58% put two unrelated percentages on screen at once, and a
+   * player cannot tell which number belongs to which. The ring still fills,
+   * which is the part that reads at a glance.
+   */
+  readonly showValue?: boolean;
 }
 
-export function ProgressRing({ value, size = 56, label }: ProgressRingProps): React.JSX.Element {
+export function ProgressRing({
+  value,
+  size = 56,
+  label,
+  showValue = true,
+}: ProgressRingProps): React.JSX.Element {
   const clamped = Math.min(1, Math.max(0, value));
   const stroke = 6;
   const radius = (size - stroke) / 2;
@@ -46,7 +60,7 @@ export function ProgressRing({ value, size = 56, label }: ProgressRingProps): Re
           transform={`rotate(-90 ${size / 2} ${size / 2})`}
         />
       </svg>
-      <span className={styles.ringLabel}>{formatPercent(clamped * 100)}</span>
+      {showValue ? <span className={styles.ringLabel}>{formatPercent(clamped * 100)}</span> : null}
     </div>
   );
 }

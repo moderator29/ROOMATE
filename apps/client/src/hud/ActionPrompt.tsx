@@ -23,8 +23,15 @@
  */
 
 import { Fragment, useState } from 'react';
-import { Hand, UserRound, X } from 'lucide-react';
-import { VERB_LABEL, getCharacter, objectLabel, type InteractionVerb, t } from '@roomate/content';
+import { Footprints, Hand, UserRound, X } from 'lucide-react';
+import {
+  ACTION_COPY,
+  VERB_LABEL,
+  getCharacter,
+  objectLabel,
+  type InteractionVerb,
+  t,
+} from '@roomate/content';
 import { Sheet, tap } from '../ui/index.ts';
 import { cx } from '../ui/cx.ts';
 import { ProgressRing } from './ProgressRing.tsx';
@@ -68,30 +75,99 @@ function greetButton(id: CharacterId, game: GameApi): React.JSX.Element {
   );
 }
 
+/**
+ * The card over the right thumb while the flat is doing something.
+ *
+ * It names the action and nothing else. It used to show the catalogue's
+ * flavour line — "Carry six mugs in two hands. Expert." — which read as an
+ * instruction telling the player what to do, next to a quest card that was
+ * also giving them a job. And it counted out a percentage, so two unrelated
+ * percentages sat on screen at once and neither said which was which.
+ *
+ * So: a kicker that says which of the two this is, the action's own name,
+ * what it is being done to, a ring with no number on it, and the way out
+ * named in words.
+ */
+function DoingCard({
+  kicker,
+  name,
+  about,
+  progress,
+  onStop,
+  stopLabel,
+  testId,
+  walking,
+}: {
+  readonly kicker: string;
+  readonly name: string;
+  readonly about: string | null;
+  readonly progress: number | null;
+  readonly onStop: () => void;
+  readonly stopLabel: string;
+  readonly testId: string;
+  readonly walking?: boolean;
+}): React.JSX.Element {
+  return (
+    <div className={cx(styles.card, styles.running)} data-testid={testId}>
+      <span className={styles.doingKicker}>{kicker}</span>
+      {progress === null ? (
+        <span className={styles.walkMark} aria-hidden>
+          <Footprints size={22} />
+        </span>
+      ) : (
+        <ProgressRing value={progress} label={name} showValue={false} />
+      )}
+      <span className={styles.doingName}>{name}</span>
+      {about === null ? null : <span className={styles.runningLabel}>{about}</span>}
+      <button
+        type="button"
+        className={cx(styles.stopButton, walking === true && styles.stopWalk)}
+        onClick={() => {
+          tap();
+          onStop();
+        }}
+        data-testid={walking === true ? 'approach-cancel' : 'action-cancel'}
+      >
+        <X size={18} aria-hidden />
+        <span>{stopLabel}</span>
+      </button>
+    </div>
+  );
+}
+
 export function ActionPrompt({ game }: ActionPromptProps): React.JSX.Element | null {
   const nearby = useGameStore((s) => s.nearby);
   const greetable = useGameStore((s) => s.greetable);
   const action = useGameStore((s) => s.action);
+  const approach = useGameStore((s) => s.approach);
   const [sheetOpen, setSheetOpen] = useState(false);
 
   if (action) {
     return (
-      <div className={cx(styles.card, styles.running)} data-testid="action-running">
-        <ProgressRing value={action.progress} label={action.label} />
-        <span className={styles.runningLabel}>{action.label}</span>
-        <button
-          type="button"
-          className={styles.iconButton}
-          onClick={() => {
-            tap();
-            game.cancelAction();
-          }}
-          aria-label={t('hud.action.stop')}
-          data-testid="action-cancel"
-        >
-          <X size={20} aria-hidden />
-        </button>
-      </div>
+      <DoingCard
+        kicker={ACTION_COPY.doingKicker}
+        name={action.tag}
+        about={action.objectName}
+        progress={action.progress}
+        onStop={game.cancelAction}
+        stopLabel={t('hud.action.stop')}
+        testId="action-running"
+      />
+    );
+  }
+
+  if (approach) {
+    return (
+      <DoingCard
+        kicker={ACTION_COPY.goingKicker}
+        name={approach.phase === 'turning' ? ACTION_COPY.turningTo : ACTION_COPY.walkingTo}
+        about={approach.objectName ?? approach.tag}
+        progress={null}
+        onStop={game.cancelApproach}
+        stopLabel={t('hud.action.stop')}
+        testId="action-approaching"
+        walking
+      />
     );
   }
 
@@ -147,7 +223,7 @@ export function ActionPrompt({ game }: ActionPromptProps): React.JSX.Element | n
       >
         {/* With more than one object the group headings already say what
             you are choosing between, so the intro line is just clutter. */}
-        {groups.length > 1 ? null : <p className={styles.sheetLine}>What are you doing with it?</p>}
+        <p className={styles.sheetLine}>{ACTION_COPY.optionalSheet}</p>
         {groups.map((group, groupIndex) => (
           <Fragment key={group.item.objectId}>
             {groups.length > 1 && group.name !== undefined ? (
@@ -172,7 +248,10 @@ export function ActionPrompt({ game }: ActionPromptProps): React.JSX.Element | n
                 <span>
                   <strong>{def.tag}</strong>
                   <br />
-                  {def.label}
+                  {/* Flavour, and it has to read as flavour: an ordinary
+                      line here sat at the same weight as the name above it
+                      and told the player what to do. */}
+                  <em className={styles.choiceFlavour}>{def.label}</em>
                 </span>
               </button>
             ))}

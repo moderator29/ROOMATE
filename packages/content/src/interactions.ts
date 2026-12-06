@@ -1245,6 +1245,13 @@ export const APPROACH = {
   giveUpMinutes: 2,
   /** How hard the player has to push the stick to take the wheel back. */
   cancelTilt: 0.22,
+  /**
+   * Sim minutes an action is allowed to settle before movement cancels it.
+   * Arriving at the sink at walking pace and stopping takes about a tenth
+   * of a real second, and without this grace the action the walk was for
+   * cancelled itself on the frame it started.
+   */
+  settleMinutes: 0.5,
 } as const;
 
 /**

@@ -7,18 +7,19 @@
  */
 
 import { useCallback, useMemo, useRef } from 'react';
-import { FLAT_3B, type CharacterId } from '@roomate/content';
+import { APPROACH, FLAT_3B, type CharacterId } from '@roomate/content';
 import { buildObstacles, type MoverState } from '@roomate/sim';
 import { HouseScene } from '../scene/HouseScene.tsx';
 import type { Motion } from '../scene/CharacterRig.tsx';
 import { LocalPlayer } from '../scene/LocalPlayer.tsx';
 import { Roommates } from '../scene/Roommates.tsx';
 import { Joystick } from '../input/Joystick.tsx';
-import { useInput } from '../input/useInput.ts';
+import { useInput, type InputSource } from '../input/useInput.ts';
 import { Hud } from '../hud/Hud.tsx';
 import { Footsteps } from '../audio/Footsteps.tsx';
 import { RoomTone } from '../audio/RoomTone.tsx';
 import { AdaptiveQuality } from '../perf/AdaptiveQuality.tsx';
+import { ActionFeedback } from './ActionFeedback.tsx';
 import { FocusRing } from './FocusRing.tsx';
 import { PropAnimator } from './PropAnimator.tsx';
 import { TagProjector } from './TagProjector.tsx';
@@ -60,6 +61,36 @@ export function FlatGame({
 
   const game = useGame({ spawn, playerId: characterId, ...(seed === undefined ? {} : { seed }) });
 
+  /*
+   * The stick, with the flat's own hand over it.
+   *
+   * An action is a whole beat now — approach, turn, do, finish — and the
+   * first two of those are a walk the flat steers. It steers it by feeding
+   * the same mover the joystick feeds, because that is the one thing on the
+   * client that is allowed to predict movement: the flat decides where the
+   * walk goes and when it has arrived, this only drives the legs.
+   *
+   * A real push on the stick always wins and drops the walk. Steering away
+   * mid-approach is a player changing their mind, not a fight with the
+   * controls.
+   */
+  const driver = useMemo<InputSource>(
+    () => ({
+      read: () => {
+        const own = input.read();
+        const auto = game.autoWalk();
+        if (auto === null) return own;
+        if (Math.hypot(own.x, own.z) >= APPROACH.cancelTilt) {
+          game.cancelApproach();
+          return own;
+        }
+        return auto;
+      },
+      setStick: input.setStick,
+    }),
+    [input, game],
+  );
+
   // The camera and the world tags read this every frame; it must not go
   // through React state.
   const focus = useRef<[number, number, number]>([start.x, CAMERA_AIM_HEIGHT, start.z]);
@@ -97,7 +128,7 @@ export function FlatGame({
           characterId={characterId}
           start={start}
           obstacles={obstacles}
-          input={input}
+          input={driver}
           onMove={onMove}
           action={playerAction}
         />
@@ -122,6 +153,7 @@ export function FlatGame({
         <Footsteps motion={motion} />
         <RoomTone motion={motion} />
       </HouseScene>
+      <ActionFeedback />
       <WorldTagLayer game={game} focusRef={focus} />
       <Joystick onChange={input.setStick} side={stickSide} />
       <Hud game={game} {...(onSettings === undefined ? {} : { onSettings })} />

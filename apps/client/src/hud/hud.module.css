@@ -328,6 +328,98 @@
   text-align: center;
 }
 
+/*
+ * The action card and the quest card used to look like one another and
+ * count in the same units. These three say which is which: a kicker in the
+ * display face over the action's own name, in gold, against the quest
+ * card's cream "Current Quest".
+ */
+.doingKicker {
+  font-family: var(--font-display);
+  /* 14px is the floor CLAUDE.md section 6 sets; the kicker reads as small
+     through its weight and tracking, never by going under it. */
+  font-size: var(--t-small);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--c-gold);
+}
+
+.doingName {
+  font-family: var(--font-display);
+  font-size: var(--t-body);
+  font-weight: 800;
+  color: var(--c-cream);
+  max-width: 180px;
+  text-align: center;
+  line-height: 1.1;
+}
+
+/* The walk has no percentage to show, so it gets a mark instead of a ring. */
+.walkMark {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  color: var(--c-gold);
+  background: var(--c-night);
+  border: var(--outline-w) solid var(--c-ink);
+  animation: breathe 1.6s var(--ease) infinite;
+}
+
+@keyframes breathe {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.06);
+  }
+}
+
+/* The way out, in words: an unlabelled cross on a card that has just taken
+   the controls away is not a friendly answer. */
+.stopButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-1);
+  min-height: var(--touch-min);
+  padding: 0 var(--s-3);
+  background: var(--c-night);
+  border: var(--outline-w) solid var(--c-ink);
+  border-radius: var(--radius-pill);
+  color: var(--c-cream);
+  font-family: var(--font-display);
+  font-size: var(--t-small);
+  font-weight: 800;
+  cursor: pointer;
+  transition:
+    transform var(--dur-fast) var(--ease),
+    background var(--dur-fast) var(--ease);
+}
+
+@media (hover: hover) {
+  .stopButton:hover {
+    background: var(--c-night-line);
+  }
+}
+
+.stopButton:active {
+  transform: translateY(2px);
+}
+
+.stopButton:focus-visible {
+  outline: 3px solid var(--c-gold);
+  outline-offset: 2px;
+}
+
+.choiceFlavour {
+  color: var(--c-cream-soft);
+  font-style: italic;
+}
+
 .ring {
   display: grid;
   place-items: center;
@@ -524,7 +616,8 @@
   .bubbleSlot,
   .actionButton,
   .roomTitle,
-  .running {
+  .running,
+  .walkMark {
     animation: none;
   }
 }

@@ -493,3 +493,26 @@ StrictMode re-runs a memo in development, which was harmless for the pure
 mint this replaced and not harmless for a POST: measured, the host opened two
 flats and abandoned one for the server to dispose. A ref survives the
 double-mount.
+
+## 6 Dec 2026 — the installed game is not locked to portrait
+
+`manifest.webmanifest` asked for `"orientation": "portrait"`. A web app
+manifest has one orientation for every device, so that setting does not say
+"portrait first on phones" — it says "portrait only, on a tablet as well".
+CLAUDE.md section 3 requires iPad landscape at 1180x820 to work well and to
+use the extra room, and the layouts for it exist and are tested at that size.
+An installed copy on an Android tablet would never have reached them.
+
+Decision: `"orientation": "any"`. Portrait stays the design target for
+phones, where it is the first size every change is built and tested at; the
+manifest simply stops forbidding the landscape layouts we already ship.
+
+The trade, stated plainly: an installed copy on a *phone* may now be rotated
+into landscape, roughly 844x390, where the wide breakpoint applies in a short
+window. That is untidy; a tablet that can never leave portrait is a
+requirement broken.
+
+**Neither state could be verified here.** Installed-PWA orientation is a
+device behaviour and this container has no device. This needs ten seconds on
+a real tablet and a real phone before launch, and it is in `docs/TODO.md` as
+such.

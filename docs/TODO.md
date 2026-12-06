@@ -1216,3 +1216,10 @@ measurement taken here needs the mechanism read before it is believed.
       when rejoining the old one comes back not-found — small, but it is
       recovery logic on the multiplayer path and the drop-then-retry case
       cannot be exercised honestly in this container. Not shipped untested.
+- [ ] **Check the installed orientation on real devices.** The manifest no
+      longer locks portrait (see `docs/DECISIONS.md`), because locking it
+      also locked tablets out of the landscape layouts section 3 requires.
+      Install it on a phone and on a tablet and look: the tablet must reach
+      the landscape layout, and the phone in landscape must not be a mess.
+      If the phone is a mess, the answer is a landscape phone layout, not
+      the lock back on. Cannot be checked from this container at all.

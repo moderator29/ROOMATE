@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   INTERIORS,
+  LIFT_INDICATORS,
   NUMBER_14_STOPS,
   PORTALS,
   counterpartOf,
@@ -181,6 +182,30 @@ describe('the lift’s own plate', () => {
     for (const stop of NUMBER_14_STOPS) {
       expect(stop.plate.length).toBeLessThanOrEqual(2);
       expect(stop.name.split(/\s+/).length).toBeLessThanOrEqual(3);
+    }
+  });
+});
+
+describe('the indicator over the lift doors', () => {
+  it('reads the right floor on every landing that has a lift', () => {
+    for (const [place, interior] of Object.entries(INTERIORS)) {
+      for (const object of interior.objects) {
+        if (object.kind !== 'lift') continue;
+        const plate = LIFT_INDICATORS[object.id];
+        expect(plate, `${object.id} has no indicator`).toBeDefined();
+        expect(plate).toBe(stopAt(place)?.plate);
+      }
+    }
+  });
+
+  it('names no lift the building does not have', () => {
+    const lifts = new Set(
+      Object.values(INTERIORS).flatMap((interior) =>
+        interior.objects.filter((object) => object.kind === 'lift').map((object) => object.id),
+      ),
+    );
+    for (const id of Object.keys(LIFT_INDICATORS)) {
+      expect(lifts.has(id), `${id} is an indicator on no lift`).toBe(true);
     }
   });
 });

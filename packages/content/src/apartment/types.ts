@@ -37,12 +37,23 @@ export type FloorKind = 'board' | 'tile';
  */
 export type RoomWarmth = 'warm' | 'cool';
 
-export interface RoomDef extends Rect {
-  readonly id: RoomId;
+/**
+ * One room of any interior, named by a plain string.
+ *
+ * The flat's nine rooms keep their closed union below; a landing, a lobby or
+ * a shop floor is keyed by the place it belongs to instead, so the world can
+ * grow a floor without the union growing a member. See `InteriorDef`.
+ */
+export interface InteriorRoomDef extends Rect {
+  readonly id: string;
   readonly name: string;
   readonly floor: FloorKind;
   /** Left out, a room is warm. */
   readonly warmth?: RoomWarmth;
+}
+
+export interface RoomDef extends InteriorRoomDef {
+  readonly id: RoomId;
 }
 
 export type WallKind = 'exterior' | 'low';
@@ -117,6 +128,10 @@ export type ObjectKind =
   | 'window'
   | 'door'
   | 'rail'
+  // The building's shared parts: the stair, the lift and the pigeonholes
+  | 'stair'
+  | 'lift'
+  | 'postbox'
   // Clutter
   | 'mug'
   | 'books'
@@ -160,6 +175,32 @@ export interface ObjectDef {
   readonly tagAt?: TagAnchor;
 }
 
+/** An object in any interior: the flat's own rooms, or a landing's. */
+export type InteriorObjectDef = Omit<ObjectDef, 'room'> & { readonly room: string };
+
+/**
+ * Any walkable interior, keyed by the place id it stands at.
+ *
+ * `ApartmentDef` is one of these with the flat's own closed room union and
+ * its bed count, so `FLAT_3B` is an `InteriorDef` without a line changing.
+ * Everything that draws or collides an interior — `Apartment`, the obstacle
+ * builder, the portal prompt — takes this, which is why a third-floor
+ * landing costs data rather than a second renderer.
+ */
+export interface InteriorDef {
+  readonly id: string;
+  readonly name: string;
+  /** Floor plan size in metres. */
+  readonly width: number;
+  readonly depth: number;
+  /** Navigation grid cell size in metres. */
+  readonly cellSize: number;
+  readonly rooms: readonly InteriorRoomDef[];
+  readonly walls: readonly WallDef[];
+  readonly objects: readonly InteriorObjectDef[];
+  readonly spawnPoints: readonly { readonly x: number; readonly z: number }[];
+}
+
 export interface ApartmentDef {
   readonly id: string;
   readonly name: string;
@@ -189,7 +230,7 @@ const TAG_CLEARANCE = 0.3;
  * middle of the footprint, just clear of the top. The scene and the interface
  * both read it from here, so a tag never drifts off the thing it names.
  */
-export function tagAnchor(object: ObjectDef): TagAnchor {
+export function tagAnchor(object: InteriorObjectDef): TagAnchor {
   if (object.tagAt) return object.tagAt;
   return {
     x: object.x,

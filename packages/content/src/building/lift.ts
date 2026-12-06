@@ -74,7 +74,23 @@ export const LIFT_COPY = {
   here: 'You are on this floor',
   /** What the car is doing while a crossing runs. */
   moving: 'On the way',
+  /** A floor that is built, but that this car does not reach from here. */
+  notStopping: 'The car does not stop here from this floor.',
 } as const;
+
+/**
+ * What the indicator over each landing's lift doors reads.
+ *
+ * Keyed by the lift object's id, because that is what the prop builder is
+ * handed. It is the one place in the building a number is worth reading:
+ * step out of the car and the plate over the doors says which floor you are
+ * on, without a word of interface.
+ */
+export const LIFT_INDICATORS: Readonly<Record<string, string>> = {
+  'lift-ground': 'G',
+  'lift-third': '3',
+  'lift-fifth': '5',
+};
 
 /** The stop that serves a place, if the lift stops there at all. */
 export function stopAt(place: string): LiftStopDef | null {

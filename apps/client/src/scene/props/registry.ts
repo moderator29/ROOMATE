@@ -7,15 +7,16 @@
  * thing in `packages/content` moves the art and the collision together.
  */
 
-import type { ObjectDef, ObjectKind } from '@roomate/content';
+import type { InteriorObjectDef, ObjectKind } from '@roomate/content';
 import type { Part } from './shapes.tsx';
 import * as kitchen from './kinds/kitchen.ts';
 import * as living from './kinds/living.ts';
 import * as rooms from './kinds/rooms.ts';
 import * as walls from './kinds/walls.ts';
 import * as clutter from './kinds/clutter.ts';
+import * as building from './kinds/building.ts';
 
-export type PropBuilder = (object: ObjectDef) => Part[];
+export type PropBuilder = (object: InteriorObjectDef) => Part[];
 
 export const BUILDERS: Record<ObjectKind, PropBuilder> = {
   fridge: kitchen.fridge,
@@ -57,6 +58,10 @@ export const BUILDERS: Record<ObjectKind, PropBuilder> = {
   window: walls.window,
   door: walls.door,
   rail: walls.rail,
+
+  stair: building.stair,
+  lift: building.lift,
+  postbox: building.postbox,
 
   mug: clutter.mug,
   books: clutter.books,

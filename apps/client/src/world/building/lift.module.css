@@ -1,0 +1,233 @@
+/*
+ * The lift: one pill in the thumb zone, and the car's own plate behind it.
+ *
+ * Warm gold on charcoal, from brand boards 01 and 02. The plate is the one
+ * place in the game a number is worth reading, so the buttons are round and
+ * the floor number is the loudest thing on the row. Every row clears 44px,
+ * no type goes under 14px, and nothing depends on hover.
+ */
+
+/*
+ * One pill, in the same thumb column the doors and stairs use, stacked on
+ * top of them: `--below` is how many of those pills are showing, and a pill
+ * with its gap is 56px. Standing between a stair and a lift is the one place
+ * both appear at once, and neither may cover the other.
+ */
+.call {
+  position: absolute;
+  right: calc(var(--safe-right) + var(--s-4));
+  bottom: calc(var(--safe-bottom) + var(--s-4) + var(--below, 0) * 56px);
+  z-index: 4;
+  display: grid;
+  justify-items: end;
+}
+
+:global(html[data-stick='right']) .call {
+  right: auto;
+  left: calc(var(--safe-left) + var(--s-4));
+  justify-items: start;
+}
+
+.button {
+  display: inline-flex;
+  gap: var(--s-2);
+  align-items: center;
+  min-height: var(--touch-min);
+  padding: var(--s-2) var(--s-4);
+  border: var(--outline-w) solid var(--c-gold-deep);
+  border-radius: var(--radius-pill);
+  background-color: var(--c-gold);
+  background-image: var(--sheen);
+  box-shadow: var(--shadow-card);
+  color: var(--c-gold-ink);
+  font-family: var(--font-display);
+  font-size: var(--t-body);
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    transform var(--dur-fast) var(--ease),
+    box-shadow var(--dur-fast) var(--ease),
+    background-color var(--dur-fast) var(--ease);
+  animation: liftRise var(--dur-base) var(--ease) backwards;
+}
+
+.button:hover:not(:disabled) {
+  background-color: color-mix(in srgb, var(--c-gold) 88%, var(--c-cream));
+}
+
+.button:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: var(--shadow-press);
+}
+
+.button:disabled {
+  opacity: 0.55;
+  box-shadow: none;
+  cursor: default;
+}
+
+/* The car: the plate, on the charcoal the brand boards put gold on. */
+.car {
+  display: grid;
+  gap: var(--s-3);
+  padding: var(--s-3);
+  border-radius: var(--radius-l);
+  background: var(--c-ink);
+  box-shadow: var(--shadow-press);
+}
+
+.plateGrid {
+  display: grid;
+  gap: var(--s-2);
+}
+
+.floor {
+  display: grid;
+  grid-template-columns: 46px 1fr 18px;
+  gap: var(--s-3);
+  align-items: center;
+  min-height: var(--touch-min);
+  padding: var(--s-2) var(--s-3);
+  border: var(--outline-w) solid transparent;
+  border-radius: var(--radius-m);
+  background: var(--c-night-deep);
+  color: var(--c-cream);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    transform var(--dur-fast) var(--ease),
+    background-color var(--dur-fast) var(--ease),
+    border-color var(--dur-fast) var(--ease);
+}
+
+.floor:active {
+  transform: translateY(1px);
+}
+
+.plate {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border: var(--outline-w) solid var(--c-night-line);
+  border-radius: var(--radius-pill);
+  background: var(--c-ink);
+  color: var(--c-cream-soft);
+  font-family: var(--font-display);
+  font-size: var(--t-heading);
+  font-weight: 800;
+}
+
+.text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.name {
+  font-family: var(--font-display);
+  font-size: var(--t-body);
+  font-weight: 700;
+}
+
+.line {
+  color: var(--c-cream-soft);
+  font-family: var(--font-text);
+  font-size: var(--t-small);
+  line-height: var(--lh-body);
+}
+
+.chevron {
+  color: var(--c-gold);
+}
+
+/* A floor the car will take you to: the button is lit. */
+.open .plate {
+  border-color: var(--c-gold-deep);
+  background: var(--c-gold);
+  color: var(--c-gold-ink);
+  box-shadow: var(--shadow-glow);
+}
+
+.open:hover {
+  background: var(--c-night);
+  border-color: var(--c-night-edge);
+}
+
+/* The floor the raccoon is standing on. Lit, but it goes nowhere. */
+.here {
+  border-color: var(--c-gold-deep);
+  background: var(--c-night);
+}
+
+.here .plate {
+  border-color: var(--c-gold);
+  color: var(--c-gold);
+}
+
+/* A floor the car does not stop at. Dark, and it answers when pressed. */
+.shut {
+  background: transparent;
+  color: var(--c-cream-soft);
+}
+
+.shut .plate {
+  opacity: 0.6;
+}
+
+.shut:hover {
+  background: var(--c-night-deep);
+}
+
+/* The one line a shut floor answers with, above the plate it belongs to. */
+.refusal {
+  padding: var(--s-2) var(--s-3);
+  border: var(--outline-w) solid var(--c-gold-deep);
+  border-radius: var(--radius-m);
+  background: var(--c-night);
+  color: var(--c-cream);
+  font-family: var(--font-text);
+  font-size: var(--t-small);
+  line-height: var(--lh-body);
+  animation: liftRise var(--dur-base) var(--ease);
+}
+
+@keyframes liftRise {
+  from {
+    transform: translateY(10px);
+    opacity: 0;
+  }
+
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+/* The room the extra width buys: a bigger plate, read at arm's length. */
+@media (min-width: 768px) {
+  .call {
+    right: calc(var(--safe-right) + var(--s-5));
+  }
+
+  :global(html[data-stick='right']) .call {
+    left: calc(var(--safe-left) + var(--s-5));
+  }
+
+  .floor {
+    grid-template-columns: 54px 1fr 18px;
+  }
+
+  .plate {
+    width: 54px;
+    height: 54px;
+    font-size: var(--t-title);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button,
+  .refusal {
+    animation: none;
+  }
+}

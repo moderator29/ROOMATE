@@ -39,8 +39,14 @@ const DOORSTEP_M = 1.4;
 /**
  * The doorstep of a building the street generator placed, in district
  * metres. The generated street knows where its own doors are, and that beats
- * any coordinate a place file could declare — exactly the reason the front
- * door of Number 14 already works this way.
+ * any coordinate a place file could declare.
+ *
+ * `entrance.facing` points at the door — the same convention an interaction
+ * point carries, because somebody standing at a door is looking at it. So
+ * the doorstep is a pace back *along* that direction, which is the pavement,
+ * and the arriving raccoon keeps the facing and is looking at the way in.
+ * Checked against the generator: the market hall's footprint ends at z 16.6
+ * and its door is at z 17.8, so the pavement is z 19.2 and not z 16.4.
  */
 const DOORSTEPS: ReadonlyMap<string, { x: number; z: number; facing: number }> = new Map(
   MARKET_ROW_LAYOUT.buildings
@@ -50,8 +56,8 @@ const DOORSTEPS: ReadonlyMap<string, { x: number; z: number; facing: number }> =
       return [
         building.place ?? '',
         {
-          x: building.entrance.x + Math.sin(facing) * DOORSTEP_M,
-          z: building.entrance.z + Math.cos(facing) * DOORSTEP_M,
+          x: building.entrance.x - Math.sin(facing) * DOORSTEP_M,
+          z: building.entrance.z - Math.cos(facing) * DOORSTEP_M,
           facing,
         },
       ] as const;

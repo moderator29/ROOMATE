@@ -211,11 +211,25 @@ function objectNameOf(objectId: string): string | null {
   return kind === undefined ? null : (objectLabel(kind) ?? null);
 }
 
+/**
+ * The clock the flat starts on.
+ *
+ * Day one, minute zero is the store's own untouched default, so that reads
+ * as "no day has started yet" and the sim's fresh clock wins. Anything else
+ * was put there by something that spent time — travelling across the
+ * district costs minutes before the flat is rebuilt — and starting over
+ * would hand those minutes back. (Lane J.)
+ */
+function startClock(): SimClock {
+  const held = useGameStore.getState().clock;
+  return held.day === 1 && held.minuteOfDay === 0 ? createClock() : held;
+}
+
 export function createLocalGame(options: LocalGameOptions): GameApi {
   const rng = createRng(seedFromString(options.seed ?? FLAT_3B.id));
   const obstacles = buildObstacles(FLAT_3B);
   const state: LocalState = {
-    clock: createClock(),
+    clock: startClock(),
     agents: createAgents(
       FLAT_3B,
       createRng(seedFromString(`${options.seed ?? FLAT_3B.id}-flat`)),
@@ -241,7 +255,7 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
     itemUse: null,
     daysFed: 0,
     met: new Set<CharacterId>(),
-    lastPhase: clockPhase(createClock()),
+    lastPhase: clockPhase(startClock()),
     nextBubbleId: 1,
   };
 

@@ -29,12 +29,14 @@ const SECOND_CITY = 'mainland/saltmere';
 const CAB_MINOR = 2000;
 
 /**
- * Where the market hall's door is, in district metres, as the street
- * generator placed it. Asserted rather than described: if the seed or the
- * lot widths drift, travel stops landing people at the door and this says
- * so.
+ * Where a raccoon stands after travelling to the market hall, in district
+ * metres: on the pavement a step outside the hall's door, facing it, as the
+ * street generator placed that door. Asserted rather than described — if the
+ * seed or the lot widths drift, travel stops landing people at the door and
+ * this says so, and if the step is ever measured into the building again the
+ * z goes back inside the footprint (which ends at 16.6) and this fails.
  */
-const HALL_DOORSTEP = { x: 40.865, z: 16.35 };
+const HALL_DOORSTEP = { x: 40.865, z: 19.15 };
 
 const PROFILE = {
   name: 'Scrapper',
@@ -221,9 +223,15 @@ test('choosing a destination pays a fare, spends minutes and lands the raccoon',
   expect(x).toBeCloseTo(HALL_DOORSTEP.x, 2);
   expect(z).toBeCloseTo(HALL_DOORSTEP.z, 2);
 
+  // Walking in really walks in: the play screen draws the street, not the
+  // flat, so the arrival is an arrival in the world and not a screen closing.
+  await page.getByTestId('arrival-walkin').click();
+  await expect(page.getByTestId('play-screen')).toHaveAttribute('data-place', DISTRICT);
+  await page.screenshot({ path: `${OUT}/journey-walked-in-${size}.png` });
+
   // The map now reads from where the player is standing: Market Row is the
   // place they are in, so the City level says so.
-  await page.getByTestId('arrival-stay').click();
+  await openMap(page);
   await page.getByTestId('map-levels').getByText('City', { exact: true }).click();
   await expect(page.getByTestId(`place-${DISTRICT}`)).toContainText('You are here');
   await expect(page.getByTestId(`go-${DISTRICT}`)).toHaveCount(0);

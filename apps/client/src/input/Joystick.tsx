@@ -1,8 +1,13 @@
 /**
- * The thumb stick, bottom left, inside the thumb zone and clear of the home
- * bar. Touch is the main input, so this is a real control rather than a
- * fallback: it appears wherever the thumb lands inside its pad, which is what
- * stops a player having to look down to find it.
+ * The thumb stick, inside the thumb zone and clear of the home bar. Touch is
+ * the main input, so this is a real control rather than a fallback: it
+ * appears wherever the thumb lands inside its pad, which is what stops a
+ * player having to look down to find it.
+ *
+ * It sits bottom left by default and can be mirrored to the right, which is
+ * what the left-handed setting asks for. Mirroring is a real swap of the
+ * safe-area edge, not a transform: a flipped stick has to respect the
+ * rounded corner on the side it has moved to.
  */
 
 import { useCallback, useRef, useState } from 'react';
@@ -17,11 +22,19 @@ const RADIUS = 44;
 const KNOB = 54;
 const PAD = (RADIUS + KNOB / 2) * 2;
 
+/** Which bottom corner the stick lives in. */
+export type JoystickSide = 'left' | 'right';
+
 interface JoystickProps {
   readonly onChange: (x: number, z: number, run: boolean) => void;
+  /**
+   * Which thumb drives. Defaults to the left, so a caller that says nothing
+   * gets exactly what it got before the setting existed.
+   */
+  readonly side?: JoystickSide;
 }
 
-export function Joystick({ onChange }: JoystickProps): React.JSX.Element {
+export function Joystick({ onChange, side = 'left' }: JoystickProps): React.JSX.Element {
   const pad = useRef<HTMLDivElement>(null);
   const origin = useRef<{ x: number; y: number } | null>(null);
   const pointer = useRef<number | null>(null);
@@ -81,7 +94,9 @@ export function Joystick({ onChange }: JoystickProps): React.JSX.Element {
       onPointerCancel={end}
       style={{
         position: 'absolute',
-        left: 'calc(env(safe-area-inset-left, 0px) + var(--s-4))',
+        ...(side === 'right'
+          ? { right: 'calc(env(safe-area-inset-right, 0px) + var(--s-4))' }
+          : { left: 'calc(env(safe-area-inset-left, 0px) + var(--s-4))' }),
         bottom: 'calc(env(safe-area-inset-bottom, 0px) + var(--s-4))',
         width: PAD,
         height: PAD,

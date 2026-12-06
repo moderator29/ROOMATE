@@ -53,6 +53,17 @@ export const TRAFFIC = {
    * sixteen vehicles. This is the gap it must find before it reappears.
    */
   reentryGapM: 14,
+  /**
+   * A crossing, in three numbers.
+   *
+   * `junctionLookAheadM` is how far before a crossing a vehicle starts
+   * watching it; `junctionGuardM` how close somebody on the greater street
+   * has to be for the crossing to count as taken; `junctionClearM` how far
+   * past it they must be before it is free again.
+   */
+  junctionLookAheadM: 16,
+  junctionGuardM: 13,
+  junctionClearM: 7,
   /** Speed limit on a district street, whatever the vehicle could do. */
   streetSpeedKph: 26,
   /** Streets shorter than this carry no traffic: a yard is not a road. */

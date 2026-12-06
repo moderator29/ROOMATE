@@ -36,20 +36,37 @@ export interface TrafficLane {
   readonly toZ: number;
   /** Metres from one end to the other. */
   readonly length: number;
+  /**
+   * Right of way at a crossing. Higher goes first.
+   *
+   * A fixed order rather than whoever happens to be nearer, because a rule
+   * that changes while two vehicles are approaching each other is a rule
+   * that makes both of them brake too late. A main road has right of way
+   * over a side street, which is both how a city works and a strict order,
+   * so no two vehicles can ever be waiting for each other.
+   */
+  readonly priority: number;
 }
 
+/**
+ * One lane. `priority` defaults to the lane's own length, which makes the
+ * long streets the main roads without anybody having to list them.
+ */
 export function trafficLane(
   id: string,
   from: { readonly x: number; readonly z: number },
   to: { readonly x: number; readonly z: number },
+  priority?: number,
 ): TrafficLane {
+  const length = Math.hypot(to.x - from.x, to.z - from.z);
   return {
     id,
     fromX: from.x,
     fromZ: from.z,
     toX: to.x,
     toZ: to.z,
-    length: Math.hypot(to.x - from.x, to.z - from.z),
+    length,
+    priority: priority ?? Math.round(length),
   };
 }
 
@@ -132,23 +149,50 @@ function pickColour(rng: RngState, kind: VehicleKind): { readonly rng: RngState;
   return { rng: roll.state, colour: kind.colours[roll.value] ?? '#d9cdbc' };
 }
 
-/** Whether a vehicle of this length fits at `alongM` on this lane. */
+/**
+ * Whether a vehicle of this length fits at `alongM` on this lane.
+ *
+ * Two checks, because a street is not the only thing a street meets: the
+ * gap along this lane, and the plain distance to everything else on the
+ * road, which is what stops a new vehicle appearing in the middle of a
+ * crossroads on top of one that is already in it.
+ */
 function roomAt(
   state: TrafficState,
+  lanes: readonly TrafficLane[],
   lane: TrafficLane,
   alongM: number,
   lengthM: number,
 ): boolean {
+  const here = vehiclePose(lane, { ...PLACEHOLDER, alongM });
   for (const other of state.vehicles) {
-    if (other.laneId !== lane.id) continue;
-    const otherLength = vehicleKind(other.kindId).length;
-    const needed = (lengthM + otherLength) / 2 + TRAFFIC.reentryGapM;
-    const ahead = ringGap(alongM, other.alongM, lane.length);
-    const behind = lane.length - ahead;
-    if (Math.min(ahead, behind) < needed) return false;
+    const otherKind = vehicleKind(other.kindId);
+    if (other.laneId === lane.id) {
+      const needed = (lengthM + otherKind.length) / 2 + TRAFFIC.reentryGapM;
+      const ahead = ringGap(alongM, other.alongM, lane.length);
+      const behind = lane.length - ahead;
+      if (Math.min(ahead, behind) < needed) return false;
+      continue;
+    }
+    const otherLane = laneOf(lanes, other.laneId);
+    if (otherLane === undefined) continue;
+    const there = vehiclePose(otherLane, other);
+    const clear = (lengthM + otherKind.length) / 2 + TRAFFIC.stopGapM;
+    if (Math.hypot(here.x - there.x, here.z - there.z) < clear) return false;
   }
   return true;
 }
+
+/** A vehicle shaped hole, for asking where a point on a lane would be. */
+const PLACEHOLDER: TrafficVehicle = {
+  id: 0,
+  laneId: '',
+  alongM: 0,
+  speedMps: 0,
+  kindId: 'runabout',
+  colour: '#000000',
+  holdSeconds: 0,
+};
 
 /**
  * Put one vehicle on the road, at a given point along a lane.
@@ -172,7 +216,7 @@ function addVehicle(
   if (lane === undefined) return { ...state, rng };
   const fraction = alongFraction ?? placeRoll?.value ?? 0;
   const alongM = fraction * lane.length;
-  if (!roomAt(state, lane, alongM, kindRoll.kind.length)) return { ...state, rng };
+  if (!roomAt(state, lanes, lane, alongM, kindRoll.kind.length)) return { ...state, rng };
   const vehicle: TrafficVehicle = {
     id: state.nextId,
     laneId: lane.id,
@@ -240,6 +284,136 @@ function walkerGap(
   return nearest;
 }
 
+/** Where two lanes cross, as a distance along each of them. */
+interface LaneCrossing {
+  readonly alongM: number;
+  readonly otherLaneId: string;
+  readonly otherAlongM: number;
+  /** True when the other lane goes first at this crossing. */
+  readonly giveWay: boolean;
+}
+
+/** Which of two lanes goes first. A strict order, so no pair can deadlock. */
+function yieldsTo(lane: TrafficLane, other: TrafficLane): boolean {
+  if (other.priority !== lane.priority) return other.priority > lane.priority;
+  return other.id < lane.id;
+}
+
+/**
+ * Every crossing on every lane, worked out from the lanes themselves.
+ *
+ * Two straight lines either cross once or not at all, so this is a handful
+ * of arithmetic for a district and it is done per step rather than cached:
+ * a lane list of this size costs less to measure than to keep in step.
+ */
+function laneCrossings(lanes: readonly TrafficLane[]): ReadonlyMap<string, readonly LaneCrossing[]> {
+  const found = new Map<string, LaneCrossing[]>();
+  for (const lane of lanes) {
+    const ax = lane.toX - lane.fromX;
+    const az = lane.toZ - lane.fromZ;
+    for (const other of lanes) {
+      if (other.id === lane.id) continue;
+      const bx = other.toX - other.fromX;
+      const bz = other.toZ - other.fromZ;
+      const denominator = ax * bz - az * bx;
+      /* Parallel lanes — the two sides of one street — never cross. */
+      if (Math.abs(denominator) < 1e-6) continue;
+      const dx = other.fromX - lane.fromX;
+      const dz = other.fromZ - lane.fromZ;
+      const t = (dx * bz - dz * bx) / denominator;
+      const u = (dx * az - dz * ax) / denominator;
+      if (t < 0 || t > 1 || u < 0 || u > 1) continue;
+      const list = found.get(lane.id) ?? [];
+      list.push({
+        alongM: t * lane.length,
+        otherLaneId: other.id,
+        otherAlongM: u * other.length,
+        giveWay: yieldsTo(lane, other),
+      });
+      found.set(lane.id, list);
+    }
+  }
+  return found;
+}
+
+/**
+ * The gap to the stop line of an occupied crossing, or to a vehicle stalled
+ * in this vehicle’s own path.
+ *
+ * Three rules, and between them nothing drives through anything:
+ *
+ * 1. **Committed means committed.** A vehicle whose body is in the crossing
+ *    box already drives on and clears it. It yields to nobody, which is what
+ *    stops two vehicles waiting for each other inside a junction.
+ * 2. **The stop line.** A vehicle that is *not* committed, on the lesser
+ *    street, stops short of the crossing while anybody on the greater one is
+ *    close to it, approaching or just through. Which street is the greater
+ *    one is fixed by `priority`, not by who happens to be nearer: a rule
+ *    that changes while two vehicles are closing makes both brake too late.
+ * 3. **A body in the way.** A vehicle that is not committed also treats
+ *    anything in its own corridor ahead as an obstacle, whatever lane that
+ *    thing is on and whatever the priorities are. This is the one that
+ *    catches the case the stop line cannot: somebody already in the box when
+ *    the greater street's vehicle arrives.
+ */
+function junctionGap(
+  lane: TrafficLane,
+  vehicle: TrafficVehicle,
+  kind: VehicleKind,
+  others: readonly {
+    readonly vehicle: TrafficVehicle;
+    readonly pose: VehiclePose;
+    readonly lane: TrafficLane;
+  }[],
+  crossings: ReadonlyMap<string, readonly LaneCrossing[]>,
+): number {
+  if (lane.length <= 0) return Number.POSITIVE_INFINITY;
+  const dirX = (lane.toX - lane.fromX) / lane.length;
+  const dirZ = (lane.toZ - lane.fromZ) / lane.length;
+  let nearest = Number.POSITIVE_INFINITY;
+  const mine = crossings.get(lane.id) ?? [];
+
+  /* In a box now: nose in it, or tail still in it. Carry on and clear. */
+  const reach = kind.length / 2 + 0.6;
+  const committed = mine.some(
+    (crossing) =>
+      ringGap(vehicle.alongM, crossing.alongM, lane.length) < reach ||
+      ringGap(crossing.alongM, vehicle.alongM, lane.length) < reach,
+  );
+  if (committed) return Number.POSITIVE_INFINITY;
+
+  for (const crossing of mine) {
+    if (!crossing.giveWay) continue;
+    const toLine = ringGap(vehicle.alongM, crossing.alongM, lane.length) - kind.length / 2;
+    if (toLine < 0 || toLine > TRAFFIC.junctionLookAheadM) continue;
+    const busy = others.some((other) => {
+      if (other.vehicle.laneId !== crossing.otherLaneId) return false;
+      const length = other.lane.length;
+      const coming = ringGap(other.vehicle.alongM, crossing.otherAlongM, length);
+      const gone = ringGap(crossing.otherAlongM, other.vehicle.alongM, length);
+      return coming < TRAFFIC.junctionGuardM || gone < TRAFFIC.junctionClearM;
+    });
+    if (busy) nearest = Math.min(nearest, toLine);
+  }
+
+  for (const other of others) {
+    if (other.vehicle.laneId === vehicle.laneId) continue;
+    const otherKind = vehicleKind(other.vehicle.kindId);
+    const dx = other.pose.x - lane.fromX;
+    const dz = other.pose.z - lane.fromZ;
+    const along = dx * dirX + dz * dirZ;
+    const lateral = Math.abs(dx * -dirZ + dz * dirX);
+    const corridor = kind.width / 2 + Math.max(otherKind.width, otherKind.length) / 2;
+    if (lateral > corridor) continue;
+    const ahead =
+      ringGap(vehicle.alongM, along, lane.length) - kind.length / 2 - otherKind.length / 2;
+    if (ahead < 0 || ahead > TRAFFIC.junctionLookAheadM) continue;
+    nearest = Math.min(nearest, ahead);
+  }
+
+  return nearest;
+}
+
 /**
  * One step of the whole street.
  *
@@ -283,6 +457,12 @@ export function stepTraffic(
   if (dt === 0) return population;
 
   const before = population.vehicles;
+  const crossings = laneCrossings(drivable);
+  /* Where everyone is, once, so the junction check is not a nested search. */
+  const poses = before.flatMap((vehicle) => {
+    const lane = laneOf(drivable, vehicle.laneId);
+    return lane === undefined ? [] : [{ vehicle, pose: vehiclePose(lane, vehicle), lane }];
+  });
   const moved = before.map((vehicle): TrafficVehicle => {
     const lane = laneOf(drivable, vehicle.laneId);
     if (lane === undefined || lane.length <= 0) return vehicle;
@@ -300,7 +480,8 @@ export function stepTraffic(
     }
 
     const toWalker = walkerGap(lane, vehicle, kind, walkers);
-    const gap = Math.min(leaderGap, toWalker);
+    const toJunction = junctionGap(lane, vehicle, kind, poses, crossings);
+    const gap = Math.min(leaderGap, toWalker, toJunction);
     const blockedByWalker = toWalker <= TRAFFIC.stopGapM;
     const hold = blockedByWalker
       ? TRAFFIC.walkerHoldSeconds
@@ -363,6 +544,33 @@ export function tightestGap(state: TrafficState, lanes: readonly TrafficLane[]):
     }
   }
   return tightest;
+}
+
+/**
+ * The closest two vehicles are, centre to centre, anywhere on the road.
+ *
+ * The ring gap covers one lane. This covers the crossroads, where two
+ * vehicles on different lanes could otherwise occupy the same metre, and it
+ * is the number the junction test watches.
+ */
+export function tightestVehicleDistance(
+  state: TrafficState,
+  lanes: readonly TrafficLane[],
+): number {
+  const poses = state.vehicles.flatMap((vehicle) => {
+    const lane = laneOf(lanes, vehicle.laneId);
+    return lane === undefined ? [] : [vehiclePose(lane, vehicle)];
+  });
+  let nearest = Number.POSITIVE_INFINITY;
+  for (let i = 0; i < poses.length; i += 1) {
+    for (let j = i + 1; j < poses.length; j += 1) {
+      const a = poses[i];
+      const b = poses[j];
+      if (a === undefined || b === undefined) continue;
+      nearest = Math.min(nearest, Math.hypot(a.x - b.x, a.z - b.z));
+    }
+  }
+  return nearest;
 }
 
 /** How close any vehicle has come to a raccoon. Centre to centre, in metres. */

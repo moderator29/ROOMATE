@@ -138,8 +138,32 @@ setInterval(() => {
   sweepReservations(now);
 }, RATE.windowMs).unref();
 
+/**
+ * Refuse a write from a page we do not know, the way the websocket upgrade
+ * does.
+ *
+ * The CORS header alone was not enough. It tells a *browser* not to let the
+ * page read the reply — it does nothing about the side effect, and opening a
+ * house is a side effect. Measured against a production-mode server before
+ * this existed: `POST /rooms` with a stranger's `Origin`, and with no origin
+ * at all, both answered 200 and left a live house behind. The per-address
+ * limit was the only thing in the way, and twenty houses a minute from each
+ * of thirteen addresses fills the building.
+ *
+ * Matches the upgrade handler exactly, including on a request with no origin
+ * — curl and native clients — which is refused in production and allowed in
+ * development, where the tests are such a client.
+ */
+function writeAllowed(origin: string | undefined): boolean {
+  return typeof origin === 'string' ? originAllowed(origin) : !IS_PRODUCTION;
+}
+
 /** Create a house and return its code. Rate limited per address. */
 app.post('/rooms', (req, res) => {
+  if (!writeAllowed(req.headers.origin)) {
+    res.status(403).json({ error: 'This page may not open a flat on this server.' });
+    return;
+  }
   const ip = req.ip ?? 'unknown';
   if (!withinRate(createBudget, ip, RATE.maxCreatesPerIp)) {
     res.status(429).json({ error: 'Too many houses from here. Try again in a minute.' });
@@ -257,9 +281,7 @@ const httpServer = createServer(app);
  * production and allowed in development, where the tests use one.
  */
 httpServer.on('upgrade', (request, socket) => {
-  const origin = request.headers.origin;
-  const ok = typeof origin === 'string' ? originAllowed(origin) : !IS_PRODUCTION;
-  if (ok) return;
+  if (writeAllowed(request.headers.origin)) return;
   socket.write('HTTP/1.1 403 Forbidden\r\nConnection: close\r\n\r\n');
   socket.destroy();
 });

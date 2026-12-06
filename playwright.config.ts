@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs';
 import { defineConfig, devices } from '@playwright/test';
 
 /**
@@ -12,6 +13,50 @@ export const SCREEN_SIZES = [
   { name: 'desktop', width: 1440, height: 900 },
 ] as const;
 
+/**
+ * Software rendering, because nothing we run this on has a GPU.
+ */
+const CHROMIUM_ARGS = [
+  '--no-sandbox',
+  '--use-gl=angle',
+  '--use-angle=swiftshader',
+  '--enable-unsafe-swiftshader',
+  /*
+   * Only one page can be in front, and Chromium stops animating and throttles
+   * the others. The multiplayer spec drives two players at once and each of
+   * them is a real person with their own screen, so the throttling comes off.
+   * Harmless for every other spec, and cheaper than one spec owning its own
+   * browser launch and the browser path that goes with it.
+   */
+  '--disable-background-timer-throttling',
+  '--disable-backgrounding-occluded-windows',
+  '--disable-renderer-backgrounding',
+] as const;
+
+/**
+ * Which Chromium to drive.
+ *
+ * This development image ships one build and no matching download, so every
+ * project is pointed at it rather than fetching a second copy. Anywhere else
+ * — a GitHub runner, somebody's laptop — that path does not exist, and
+ * naming a binary that is not there fails every test before it starts. So it
+ * is used only if it is really on disk; otherwise Playwright uses the
+ * browser it installed itself, which is the normal case everywhere but here.
+ */
+function chromiumPath(): string | undefined {
+  const named = process.env['PLAYWRIGHT_CHROMIUM'];
+  if (named !== undefined && named !== '') return named;
+  const bundled = '/opt/pw-browsers/chromium';
+  return existsSync(bundled) ? bundled : undefined;
+}
+
+const found = chromiumPath();
+
+const LAUNCH = {
+  ...(found === undefined ? {} : { executablePath: found }),
+  args: [...CHROMIUM_ARGS],
+};
+
 export default defineConfig({
   testDir: './tests/e2e',
   fullyParallel: true,
@@ -22,17 +67,7 @@ export default defineConfig({
   use: {
     baseURL: process.env['E2E_BASE_URL'] ?? 'http://localhost:5173',
     trace: 'off',
-    launchOptions: {
-      // This image ships one Chromium build; point every project at it rather
-      // than downloading a second copy for the pinned Playwright version.
-      executablePath: process.env['PLAYWRIGHT_CHROMIUM'] ?? '/opt/pw-browsers/chromium',
-      args: [
-        '--no-sandbox',
-        '--use-gl=angle',
-        '--use-angle=swiftshader',
-        '--enable-unsafe-swiftshader',
-      ],
-    },
+    launchOptions: LAUNCH,
   },
   // One project per required size, so a run covers all five and no two
   // projects can write to the same screenshot path.
@@ -44,12 +79,19 @@ export default defineConfig({
       deviceScaleFactor: 2,
     },
   })),
-  webServer: process.env['E2E_BASE_URL']
-    ? undefined
+  /*
+   * Started only when no base URL was handed in. Spread rather than set to
+   * `undefined`, because the key being present and undefined is not the same
+   * as the key being absent, and Playwright's own types say so.
+   */
+  ...(process.env['E2E_BASE_URL']
+    ? {}
     : {
-        command: 'pnpm --filter @roomate/client dev',
-        url: 'http://localhost:5173',
-        reuseExistingServer: !process.env['CI'],
-        timeout: 120_000,
-      },
+        webServer: {
+          command: 'pnpm --filter @roomate/client dev',
+          url: 'http://localhost:5173',
+          reuseExistingServer: !process.env['CI'],
+          timeout: 120_000,
+        },
+      }),
 });

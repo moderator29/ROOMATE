@@ -2163,3 +2163,33 @@ outside it is built, instanced and measured.
 - The district is not wired into the game shell: it lives behind the
   developer harness at `/world.html`, the way the network layer lives behind
   `/net.html`. Wiring it in needs Lane A's camera and Lane C's front door.
+
+## Lane board, 2026-12-06
+
+Nine lanes, one shared tree, one branch (`demo-wallet-profile`). Nobody pushes but
+the coordinator, and nothing goes to `main` until the founder says so.
+
+| Lane | Work | State |
+| --- | --- | --- |
+| E | The Jar, Send, Ask, the Trail, the Stash, Papers | Landed |
+| F | The Den, Mileposts, Lights Out, the day theme | Landed |
+| G | Buying becomes owning | Running |
+| J | The map and real travel | Running |
+| K | Shops you walk into | Running |
+| L | The city that lives | Running |
+| H | Floors, landings, the lift, leaving the flat | Running (picked up unfinished work) |
+| I | Traffic, cabs and buses, a ride you pay for | Running |
+| M | Work: the ways a raccoon earns coins | Running |
+| N | The larder: groceries, spoilage, cooking, eating | Running |
+
+Why M exists: rent is 1,200 coins every seven days, a player starts with 250, and
+until this lane lands nothing in the game puts a coin in. The economy is one-way.
+
+Why N exists: groceries can be bought and then nothing happens to them. The needs
+system and the grocery catalogue have never been joined up.
+
+### Open questions for the founder
+
+- The nine commits that reached `main` before the no-push rule: leave or revert.
+- The old profile/settings screen now overlaps the Den (Lane F).
+- Lights Out and the flat's day recap are two end-of-day cards (Lane F).

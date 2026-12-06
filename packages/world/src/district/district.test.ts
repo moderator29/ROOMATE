@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { MARKET_ROW } from '@roomate/content';
 import { generateDistrict } from './generate.js';
-import { buildingParts, type KitInstance } from './kit.js';
+import { buildingParts, streetParts, type KitInstance } from './kit.js';
 import { cellInstances, groupByPart, planDistrict, planInstances } from './streaming.js';
 import type { DistrictDef } from './types.js';
 
@@ -126,5 +126,13 @@ describe('the budget, measured', () => {
     const block = layout.blocks[0];
     if (block === undefined) throw new Error('no block');
     expect(cellInstances(layout, block.id, 'near').length).toBeLessThan(2000);
+  });
+});
+
+describe('the ground', () => {
+  it('draws the whole street grid in two dozen boxes', () => {
+    const ground = streetParts(layout);
+    expect(ground.length).toBe(layout.streets.length + layout.blocks.length);
+    expect(groupByPart(ground).size).toBe(2);
   });
 });

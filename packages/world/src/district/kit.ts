@@ -12,10 +12,12 @@
  * Still pure data: no three.js in this file.
  */
 
-import type { BuildingRecord, DressingRecord, Facing } from './types.js';
+import type { BuildingRecord, DistrictLayout, DressingRecord, Facing } from './types.js';
 import { rotationOf } from './generate.js';
 
 export type KitPart =
+  | 'road'
+  | 'pavement'
   | 'base'
   | 'band'
   | 'window'
@@ -36,6 +38,8 @@ export type KitPart =
   | 'stall';
 
 export const KIT_PARTS: readonly KitPart[] = [
+  'road',
+  'pavement',
   'base',
   'band',
   'window',
@@ -240,7 +244,8 @@ export function buildingParts(
         'awning',
         building,
         { u: 0, y: building.floorHeight * 0.92, v: building.depth / 2 + 0.55 },
-        { sx: building.width * 0.88, sy: 0.12, sz: 1.3 },
+        /* Capped: a twelve-metre awning reads as a ramp, not a shopfront. */
+        { sx: Math.min(6, building.width * 0.88), sy: 0.12, sz: 1.3 },
         building.awning,
         -0.22,
       ),
@@ -369,6 +374,50 @@ export function dressingParts(
     default:
       return [];
   }
+}
+
+/**
+ * The ground: one slab per carriageway and one kerbed pavement per block.
+ * Twenty-odd boxes for the whole district, so the street is drawn in two
+ * draw calls rather than in a mesh somebody has to author.
+ */
+export function streetParts(layout: DistrictLayout): readonly KitInstance[] {
+  const { road, pavement } = layout.def.palette;
+  const out: KitInstance[] = [];
+
+  for (const street of layout.streets) {
+    const alongX = street.axis === 'x';
+    out.push({
+      part: 'road',
+      x: (street.from.x + street.to.x) / 2,
+      y: 0.02,
+      z: (street.from.z + street.to.z) / 2,
+      rotationY: 0,
+      tiltX: 0,
+      sx: alongX ? street.to.x - street.from.x : street.width,
+      sy: 0.04,
+      sz: alongX ? street.width : street.to.z - street.from.z,
+      colour: road,
+    });
+  }
+
+  const kerb = layout.def.grid.pavement;
+  for (const block of layout.blocks) {
+    out.push({
+      part: 'pavement',
+      x: block.x + block.width / 2,
+      y: 0.07,
+      z: block.z + block.depth / 2,
+      rotationY: 0,
+      tiltX: 0,
+      sx: block.width + kerb * 2,
+      sy: 0.14,
+      sz: block.depth + kerb * 2,
+      colour: pavement,
+    });
+  }
+
+  return out;
 }
 
 /** The quarter turn a facing is, for anything outside this module. */

@@ -25,19 +25,45 @@ function filesUnder(dir: string): string[] {
   });
 }
 
-/** A handful of each kind. A full list belongs in the pack registry's lint. */
+/**
+ * A handful of each kind. A full list belongs in the pack registry's lint.
+ *
+ * The second group is the founder's standing rule of 2026-12-06: our place,
+ * district, transport and screen names are our own inventions and read
+ * international. Nothing is lifted from a reference screenshot, and no real
+ * carrier, transit network or operator is named anywhere in the world.
+ */
 const FORBIDDEN = [
+  // Real countries, cities and landmarks.
   'Lagos',
   'London',
   'Tokyo',
   'Nigeria',
   'Japan',
   'America',
+  'Eiffel',
+  'Oshodi',
+  // Real money.
   'naira',
   'dollar',
   'euro',
   'sterling',
-  'Eiffel',
+  'yen',
+  // Real carriers, transit networks and operators.
+  'Uber',
+  'Bolt',
+  'Oyster',
+  'Suica',
+  'Metrocard',
+  'Danfo',
+  'Keke',
+  // Other studios' games and franchises, which are reference material only.
+  'Sims',
+  'Animal Crossing',
+  'Stardew',
+  'Roblox',
+  'Minecraft',
+  'Raccoo Venture',
 ];
 
 /*

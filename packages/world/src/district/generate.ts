@@ -361,17 +361,24 @@ function buildingOnLot(
   };
 }
 
+interface RingPoint {
+  readonly x: number;
+  readonly z: number;
+  /** Which way the pavement runs here. A car parks along it, not across it. */
+  readonly axis: 'x' | 'z';
+}
+
 /** Points all the way round a block, `offset` metres outside its edge. */
-function perimeter(block: Rect, offset: number, step: number): { x: number; z: number }[] {
+function perimeter(block: Rect, offset: number, step: number): RingPoint[] {
   const minX = block.x - offset;
   const maxX = block.x + block.width + offset;
   const minZ = block.z - offset;
   const maxZ = block.z + block.depth + offset;
-  const points: { x: number; z: number }[] = [];
-  for (let x = minX; x < maxX; x += step) points.push({ x, z: minZ });
-  for (let z = minZ; z < maxZ; z += step) points.push({ x: maxX, z });
-  for (let x = maxX; x > minX; x -= step) points.push({ x, z: maxZ });
-  for (let z = maxZ; z > minZ; z -= step) points.push({ x: minX, z });
+  const points: RingPoint[] = [];
+  for (let x = minX; x < maxX; x += step) points.push({ x, z: minZ, axis: 'x' });
+  for (let z = minZ; z < maxZ; z += step) points.push({ x: maxX, z, axis: 'z' });
+  for (let x = maxX; x > minX; x -= step) points.push({ x, z: maxZ, axis: 'x' });
+  for (let z = maxZ; z > minZ; z -= step) points.push({ x: minX, z, axis: 'z' });
   return points;
 }
 
@@ -395,6 +402,31 @@ function dressBlocks(
   ];
 
   for (const block of blocks) {
+    // The middle of a block is a courtyard, not an empty slab: a handful of
+    // trees in it is what stops the district reading as a model from above.
+    const courtyard = perimeter(
+      { x: block.x + 9, z: block.z + 9, width: block.width - 18, depth: block.depth - 18 },
+      0,
+      9,
+    );
+    for (let i = 0; i < courtyard.length; i += 1) {
+      const point = courtyard[i];
+      if (point === undefined) continue;
+      const scale = between(rng, 0.8, 1.25);
+      rng = scale.state;
+      const colourPick = choose(rng, def.palette.foliage, def.palette.trim);
+      rng = colourPick.state;
+      out.push({
+        id: `${block.id}-tree-yard${i}`,
+        kind: 'tree',
+        x: point.x,
+        z: point.z,
+        rotationY: 0,
+        scale: scale.value,
+        colour: colourPick.value,
+      });
+    }
+
     const run = (block.width + block.depth) * 2;
     for (const entry of kinds) {
       const count = Math.round((run / 100) * entry.per100m);

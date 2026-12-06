@@ -12,7 +12,14 @@
 import { PALETTE, PROPS } from '../palette.js';
 import { HOME_BUILDING, MARKET_BUILDING, MARKET_ROW_ANCHORS, SEED_DISTRICT } from './places.js';
 
-/** Facades: enough variety that a run of buildings never reads as one block. */
+/**
+ * Facades: enough variety that a run of buildings never reads as one block.
+ *
+ * Half of these are the flat's own warm neutrals, so the street belongs to
+ * the same game as the room; the other half are the saturated-but-matte
+ * colours the founder's neighbourhood references get their life from. No
+ * gloss, no gradient: every one is a flat Lambert colour, like the props.
+ */
 const FACADES = [
   '#d9cdbc',
   '#c9b9a4',
@@ -22,9 +29,23 @@ const FACADES = [
   '#cfd6cc',
   '#c4a98f',
   '#e4dccb',
+  '#c86f52',
+  '#e0a53f',
+  '#6f9f8c',
+  '#8aa8c4',
+  '#b8577f',
+  '#7f9a5a',
 ] as const;
 
-const ROOFS = ['#7d6a58', '#6f7a68', '#8c6b52', '#5f6b63', '#9a7f62'] as const;
+const ROOFS = [
+  '#7d6a58',
+  '#6f7a68',
+  '#8c6b52',
+  '#5f6b63',
+  '#9a7f62',
+  '#4e6470',
+  '#a1553f',
+] as const;
 
 const AWNINGS = [PALETTE.fabric, PALETTE.accent, '#5d8f6e', '#c47d3a', '#7f9bb5'] as const;
 
@@ -89,5 +110,5 @@ export const MARKET_ROW = {
   ],
   /** Per 100 m of pavement. Tuned by looking at the street, not by theory. */
   dressing: { trees: 5, lamps: 4, benches: 2, bins: 2, cars: 5, planters: 2 },
-  pedestrians: 14,
+  pedestrians: 40,
 } as const;

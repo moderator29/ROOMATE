@@ -631,6 +631,63 @@ Left for later, with reasons:
       shell was mid-edit by another lane. Verified through the gallery
       instead, which renders the same components against the same store.
 
+### Lane C, second pass — the flat answers back
+
+- [x] **Roommate nameplates.** A name pill over each raccoon with what he is
+      doing, in his own accent colour, fading and shrinking with distance
+      and dropping out of the thumb zones. The pill itself is now
+      `ui/Nameplate.tsx`, so the gallery shows the same component the flat
+      does.
+- [x] **Speech bubbles are per speaker.** A roommate's line hangs over his
+      own head with a centre tail and his name on it; a line from someone
+      off camera falls back to the centre stack rather than vanishing.
+- [x] **A label never gets sliced by the screen edge again.** `fitAnchor`
+      used to cap how far a plate could slide, so a wide pill on a raccoon
+      standing at the edge was cut in half. Now: in shot, it slides as far
+      as it must; out of shot, it is not drawn.
+- [x] **Off-screen roommate arrows.** On a phone both roommates walk out of
+      frame a few seconds after spawn and the opening quest gives you
+      nothing to walk towards. A small arrow in the roommate's colour now
+      sits at the edge of the screen pointing at anyone who has not spoken
+      to you, only while that quest is open.
+- [x] **The duplicate `coin-chip` test id is gone.** The HUD's is
+      `flat-coins`.
+- [x] **Performance, measured.** With the device at 3x the renderer draws at
+      2.00 backing pixels per CSS pixel, so the cap in CLAUDE.md §3 holds in
+      the flat. No frame rate is claimed: this container has no GPU.
+- [x] **The time of day reaches the HUD.** The clock pill names the phase and
+      every panel takes a few percent of its colour, cross-fading when the
+      hour turns.
+- [x] **Footsteps know the floor.** Boards, tile and rug each have their own
+      step, walk and run differ, and alternate feet are detuned.
+- [x] **Reduced motion and contrast, audited with numbers.** In the flat and
+      across the whole gallery at 390 and 360: 0 text/background pairings
+      under the contrast the project holds itself to, 0 text under 14px, 0
+      touch targets under 44px, 0 console errors, and under either way of
+      asking for less motion every animation and transition reads as
+      stopped (138 running → 0).
+- [x] **Left-handed players.** `data-stick` is mirrored onto the document
+      and the action cluster moves to the opposite corner from the stick.
+      Measured at 390 and 360: no overlap either way round.
+- [x] **The pause button no longer covers the needs panel.** My own
+      regression: the day-phase wash set `position: relative` on every card
+      after `.needs` had asked to be absolute, which dropped the panel out
+      of its corner.
+- [x] **The quest card stopped covering the player.** On a phone the cards
+      moved to the top left, narrower; progress shows as a chip in the
+      condition line, where the bar does not fit.
+- [x] **The coin chip's focus ring is visible.** It was gold on a gold disc.
+
+Left for later, with reasons:
+
+- [ ] **`perf/AdaptiveQuality.tsx` is not mounted in the flat.** It runs
+      inside `net/NetGame.tsx` only, so the quality ladder and the
+      hidden-tab pause never apply to the single-player flat; the static
+      `dpr={[1, 2]}` on the canvas is doing the capping. The one-line fix is
+      in `game/FlatGame.tsx`, which is not Lane C's to edit.
+- [ ] **World action tags hang over walls when their object is occluded.**
+      `game/WorldTagLayer.tsx`, Lane A's.
+
 ---
 
 ## 6 Dec 2026 — Lane A: the world, the characters and the rules
@@ -777,12 +834,68 @@ Open, and honest about it:
       `bedObjectId` would fix both halves. It changes the first ten seconds
       the founder sees, so it is in `docs/IDEAS.md` with a recommendation
       rather than shipped.
-- [ ] **`PITCH` still lives in `scene/CameraRig.tsx`** instead of content,
-      because `CAMERA` sits in Lane C's `palette.ts`.
+- [x] **`PITCH` moved out of `scene/CameraRig.tsx` into content.** The rig
+      had its own 27/36 while `CAMERA.pitchLandscape/pitchPortrait` sat at
+      33/42 and were read by nobody: anyone tuning the camera in content
+      would have seen nothing happen. One pair of numbers now, in
+      `packages/content/src/palette.ts`, with screenshots proving the camera
+      did not move.
 - [ ] **Frame rate on a real mid-range Android has never been measured** and
       cannot be from this container: there is no GPU here, everything renders
       through SwiftShader, so any number this machine produces is worthless
       as a promise about a phone. Needs a real device.
+- [x] **First load measured: 3.8 MB shipped, against the 8 MB budget.** Built
+      from a clean worktree at `d098766` with `pnpm build:web`; nobody had
+      checked this budget this session. Zero `.map` files reach `dist`, so the
+      map-stripping step in `build:web` does work. By type: js 1.9 MB over 19
+      files, glb 1.0 MB over 3, woff2 356 KB, png 204 KB, css 128 KB, mp3
+      128 KB, svg 72 KB. The five biggest files are `three` 800 KB, the three
+      raccoon glTFs at 348/348/328 KB, and the idle pose at 228 KB. Rolldown
+      warns that some chunks pass 500 KB after minification — the `three`
+      chunk is the one it means, and splitting it would not reduce first load
+      because the scene needs all of it. Headroom is comfortable, but the
+      three raccoons are 27% of the download and a fourth character would
+      cost another ~340 KB: that is the line to watch, not the JS.
+- [ ] **Initial JS is 460 KB gzipped, against the 450 KB budget. Over by 10 KB,
+      and the overage is the title screen's raccoon.** Measured by gzipping
+      exactly what `index.html` declares: 478 KB including CSS, 460 KB of it
+      JavaScript. The page head pulls 14 chunks, led by `three` at 200 KB gz,
+      the idle pose at 70 KB and React at 65 KB.
+
+      I tried to fix it and reverted, which is the useful part of this entry.
+      `Router.tsx` loads the flat with `lazy()`, and its comment says three.js
+      "only loads once a player asks for it" — in a production build Rolldown
+      lists every reachable chunk as `<link rel="modulepreload">`, so the
+      browser fetches it immediately and the `lazy()` wins nothing. Filtering
+      the game chunks out of the page head and warming them on idle instead
+      cut the declared first load from 460 KB gz to 115 KB. Then the A/B said
+      no:
+
+      - First contentful paint, throttled to 1.6 Mbit and 150 ms RTT, three
+        runs each: 3236 ms before, 3300 ms after. No gain; if anything worse.
+        FCP lands after about 37 KB either way, long before the big chunks
+        arrive, so the preloads were never in its way.
+      - The premise was wrong. The title screen renders a live 3D raccoon
+        (`title-raccoon`), so `three`, `idlePose` and `CharacterRig` are not
+        behind the Play button at all — they are needed on the second screen
+        a player sees. Only `FlatGame`, `FlatScreen` and `useInput` are truly
+        deferrable, and that is 56 KB gz of the 460.
+      - The cost was a filename-matching regex in the build config that a
+        rename would silently defeat, plus a 54-byte facade chunk from the
+        second import site.
+
+      So the build is not doing anything wasteful: the first load is big
+      because the title screen shows a rotating raccoon, which is a product
+      decision and a good one. Two honest ways to close the 10 KB gap, and
+      both are the founder's call, so they are in `docs/IDEAS.md`: raise the
+      budget line to 500 KB gz and keep the raccoon, or render the title
+      raccoon as a pre-baked image and save 335 KB. Recommendation: raise the
+      line. Do not "fix" this by deferring code the title screen needs.
+- [ ] **`Router.tsx`'s `lazy()` comment is false in production.** "The flat
+      pulls in three.js, so it only loads once a player asks for it" — the
+      modulepreload links mean it loads straight away. Lane B owns that file
+      this prompt; the comment needs correcting to say what actually happens
+      once their work lands.
 
 ## 6 Dec 2026 — Lane A: the server, audited and actually exercised
 

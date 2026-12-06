@@ -459,3 +459,65 @@ their grey capsule.
   drives a scripted player through the real flat and asserts the quest reaches
   `done` — slow, deterministic, and it would have caught all three. Medium,
   and it is the single highest-value test this project could add.
+
+## 6 Dec 2026 — Lane B, queue 3
+
+- **Teach the third thing: needs.** The two control tips work because they
+  clear on the deed. A third, fired the first time a need drops under a
+  quarter — "Hungry. The fridge is in the kitchen." — would finish the job
+  without a tutorial. Small.
+- **A real friends list behind `/health`.** The server already knows which
+  flats are open and how full they are. Listing them with a room code and a
+  Join button turns "Who is about" from a count into the multiplayer front
+  door. Medium, needs a server route per room.
+- **Chore of the day.** The Destinations list now shows what the flat holds.
+  Picking one each morning, worth double, would give a player a reason to
+  open the app before the rent is due. Small, one sim rule.
+- **Pause should pause.** The sheet stops the player, not the clock. Holding
+  the sim while the menu is open, and saying so, would make leaving mid-day
+  feel safe rather than costly. Medium, and it is Lane A's clock.
+- **Grade lines by what actually happened.** The three lines per band read
+  well, but a line that names the day's worst moment — the burnt dinner, the
+  missed bin — would land harder. The ledger already records the events.
+  Medium.
+
+## 6 Dec 2026 — Lane C, second pass
+
+- **A compass ring for the whole flat, not just the quest.** The off-screen
+  arrows built for the opening quest could serve any "where is it" moment:
+  the bin that needs taking out, the roommate who owes you money, the event
+  that just fired in another room. One component, a list of world points
+  with a colour and a reason, and a rule for how many may show at once.
+  Medium; the arrow layer already exists.
+- **Let a nameplate carry a mood, not only a job.** The plate says
+  "Working"; it could also carry a small face or colour for how that is
+  going — fed by the roommate's needs, which the sim already tracks. It is
+  what turns three labels into three characters. Small.
+- **Speak the room, not only the raccoon.** Footstep surfaces are in; the
+  next step is a quiet room tone per room (kitchen hum, bathroom tile echo)
+  that cross-fades as you walk through a doorway, and a short reverb send on
+  the bathroom. Medium, and it would make the flat feel built rather than
+  drawn.
+- **A phone layout mode for the HUD, chosen once rather than patched.** Four
+  separate media queries now move the needs panel, the cards, the action
+  button and the quest card on narrow screens. One declared phone layout —
+  what lives in the top strip, what lives in the thumb corners, what is
+  dropped — would be easier to hold to and easier to review against the
+  boards. Medium.
+- **A screenshot test that fails on overlap.** Every HUD collision this pass
+  (pause over needs, quest card over the player, stick over actions) was
+  found by eye or by a one-off script. A Playwright test that walks a list
+  of HUD boxes at the five sizes and fails when two that must not touch do
+  would catch the next one before a human sees it. Small, and it pays for
+  itself immediately.
+- **Decide the first-load budget, then hold it.** CLAUDE.md asks for initial
+  JS under 450 KB gzipped; the build ships 460 KB, and 335 KB of that is
+  three.js plus the animation data for the rotating raccoon on the title
+  screen. I measured a fix and reverted it, because the raccoon needs that
+  code and deferring it bought nothing (the numbers are in `docs/TODO.md`).
+  Two honest ways out, and this one is yours: **raise the line to 500 KB gz**
+  and keep the raccoon — my recommendation, it is a game and the raccoon is
+  the first thing that says so — or **bake the title raccoon to a still
+  image** and get back under 450 KB with 335 KB to spare, at the cost of the
+  one moving thing on the first screen. Either is small to do; the choice is
+  what matters.

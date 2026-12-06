@@ -1,0 +1,524 @@
+/**
+ * Work, as the shell holds it.
+ *
+ * Every rule about a shift lives in `packages/sim/src/work`: whether it is
+ * open, whether you may take it, what a run of answers scored and what the
+ * whole thing is worth. This store owns none of them. It holds the state
+ * those functions take and give back, writes it to localStorage, and calls
+ * into the simulation for every movement.
+ *
+ * Two rules it keeps that are worth saying out loud:
+ *
+ * - **Nothing here works out a wage.** `payForShift` does, from the job's
+ *   own data. The store hands over how late the raccoon was and how the
+ *   beats went, and is told what it came to. A rate never travels on
+ *   anything a player could edit.
+ * - **Coins move through the Jar, which moves them through the wallet.**
+ *   `useJar.earn` writes the ledger entry and the purse in one call, so the
+ *   Trail and the balance cannot disagree about a day's work.
+ */
+
+import { useEffect } from 'react';
+import { create } from 'zustand';
+import { z } from 'zod';
+import {
+  ROSTERS,
+  WORK,
+  oddJobById,
+  rosterById,
+  shiftById,
+  tw,
+  type BeatDef,
+  type BeatGrade,
+  type OddJobDef,
+  type RosterDef,
+  type ShiftDef,
+} from '@roomate/content';
+import {
+  advanceMinutes,
+  beatsForShift,
+  canTakeOddJob,
+  canTakeShift,
+  clockPhase,
+  closeRosterDay,
+  levelFor,
+  minutesLate,
+  payForOddJob,
+  payForShift,
+  rosterCovers,
+  signOff,
+  signOn,
+  type PaySlip,
+  type RosterState,
+  type WorkRefusalId,
+  type WorkStanding,
+} from '@roomate/sim';
+import { useProfile } from '../../state/profile.ts';
+import { useJar } from '../../state/jar.ts';
+import { useGameStore } from '../../game/store.ts';
+import { usePlace } from '../../world/place/placeStore.ts';
+
+const STORAGE_KEY = 'roomate.work.v1';
+
+const rosterSchema = z
+  .object({
+    rosterId: z.string().min(1),
+    signedDay: z.number().int().nonnegative(),
+    misses: z.number().int().nonnegative(),
+    lastPaidDay: z.number().int(),
+  })
+  .nullable();
+
+/**
+ * Every field carries its own fallback, the rule the profile and the Jar
+ * both keep: one unreadable number must cost that number alone, never the
+ * standing job a player has held for a week.
+ */
+const persistedSchema = z.object({
+  roster: rosterSchema.catch(null),
+  /** The day `doneToday` and the two counts belong to. */
+  day: z.number().int().nonnegative().catch(0),
+  doneToday: z.array(z.string()).catch([]),
+  shiftsToday: z.number().int().nonnegative().catch(0),
+  oddToday: z.number().int().nonnegative().catch(0),
+  /** Days the Roster's own shift was worked, newest last. */
+  rosterWorked: z.array(z.number().int().nonnegative()).catch([]),
+  shiftsWorked: z.number().int().nonnegative().catch(0),
+  oddWorked: z.number().int().nonnegative().catch(0),
+  timesLate: z.number().int().nonnegative().catch(0),
+  timesWalkedOut: z.number().int().nonnegative().catch(0),
+  earnedMinor: z.number().int().nonnegative().catch(0),
+});
+
+export type PersistedWork = z.infer<typeof persistedSchema>;
+
+const DEFAULTS: PersistedWork = {
+  roster: null,
+  day: 0,
+  doneToday: [],
+  shiftsToday: 0,
+  oddToday: 0,
+  rosterWorked: [],
+  shiftsWorked: 0,
+  oddWorked: 0,
+  timesLate: 0,
+  timesWalkedOut: 0,
+  earnedMinor: 0,
+};
+
+/** Read one stored week of work. Exported so the save rules are testable. */
+export function parseWork(stored: unknown): PersistedWork {
+  const result = persistedSchema.safeParse(stored);
+  return result.success ? result.data : DEFAULTS;
+}
+
+function read(): PersistedWork {
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    if (raw === null) return DEFAULTS;
+    return parseWork(JSON.parse(raw) as unknown);
+  } catch {
+    return DEFAULTS;
+  }
+}
+
+function write(work: PersistedWork): void {
+  try {
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(work));
+  } catch {
+    // A blocked store costs the player their work history, not their shift.
+  }
+}
+
+/** How many Roster days are remembered. A lease week needs no more. */
+const ROSTER_DAYS_KEPT = 14;
+
+/** A shift in flight: the beats, the answers so far, how late it started. */
+export interface ShiftRun {
+  readonly shiftId: string;
+  readonly beats: readonly BeatDef[];
+  /** Which beat is on screen. */
+  readonly at: number;
+  readonly grades: readonly BeatGrade[];
+  /** The reply to the last answer, shown before the next beat. */
+  readonly reply: string | null;
+  readonly minutesLate: number;
+  readonly rostered: boolean;
+}
+
+/** What a finished job left on screen: the slip, and what it was for. */
+export interface WorkDone {
+  readonly slip: PaySlip;
+  readonly name: string;
+  readonly placeName: string;
+  readonly levelledUp: boolean;
+}
+
+export type WorkResult =
+  { readonly ok: true } | { readonly ok: false; readonly refusal: WorkRefusalId };
+
+export interface WorkStore extends PersistedWork {
+  readonly run: ShiftRun | null;
+  readonly done: WorkDone | null;
+  /** What the Roster said when it last paid, docked or ended. */
+  readonly rosterNote: string | null;
+  readonly startShift: (shiftId: string) => WorkResult;
+  readonly answer: (optionId: string) => void;
+  readonly carryOn: () => void;
+  readonly finishShift: () => void;
+  readonly walkOut: () => void;
+  readonly takeOddJob: (jobId: string) => WorkResult;
+  readonly clearDone: () => void;
+  readonly signOnTo: (rosterId: string) => WorkResult;
+  readonly handKeysBack: () => void;
+  readonly clearRosterNote: () => void;
+  /** Rolls the day over and settles any Roster days that have finished. */
+  readonly settleDay: (today: number) => void;
+  readonly reset: () => void;
+}
+
+/** The sim clock, as the rest of the shell holds it. */
+function clockNow(): { day: number; minuteOfDay: number } {
+  const clock = useGameStore.getState().clock;
+  return { day: clock.day, minuteOfDay: clock.minuteOfDay };
+}
+
+/** Where the raccoon is standing, in the world's own addresses. */
+function placeNow(): string {
+  return usePlace.getState().place;
+}
+
+/**
+ * Everything a work rule needs to know about the player, gathered once.
+ *
+ * Read fresh on every call rather than held: the clock moves, the player
+ * walks, and a decision made against a stale copy of either is a decision
+ * the player did not make.
+ */
+export function workStanding(): WorkStanding {
+  const profile = useProfile.getState();
+  const work = useWork.getState();
+  return {
+    clock: clockNow(),
+    place: placeNow(),
+    papers: useJar.getState().papers,
+    level: levelFor(profile.xp),
+    doneToday: work.doneToday,
+    shiftsToday: work.shiftsToday,
+    oddToday: work.oddToday,
+  };
+}
+
+/** The Roster the player is signed on to, and its definition. */
+export function signedRoster(roster: RosterState | null): RosterDef | undefined {
+  return roster === null ? undefined : rosterById(roster.rosterId);
+}
+
+export const useWork = create<WorkStore>((set, get) => {
+  const stored = read();
+
+  const keep = (): void => {
+    const store = get();
+    write({
+      roster: store.roster,
+      day: store.day,
+      doneToday: store.doneToday,
+      shiftsToday: store.shiftsToday,
+      oddToday: store.oddToday,
+      rosterWorked: store.rosterWorked,
+      shiftsWorked: store.shiftsWorked,
+      oddWorked: store.oddWorked,
+      timesLate: store.timesLate,
+      timesWalkedOut: store.timesWalkedOut,
+      earnedMinor: store.earnedMinor,
+    });
+  };
+
+  /**
+   * Put a wage in the Jar, award the experience, and move the counters.
+   *
+   * Both callers hand over figures a simulation function worked out —
+   * `payForShift`, `payForOddJob` or `closeRosterDay`. Nothing in this file
+   * multiplies a rate by anything.
+   *
+   * Only ever money in. Work never moves a coin out of the wallet, so it
+   * can never eat the daily send allowance that `safety.ts` counts.
+   */
+  const bank = (amountMinor: number, xp: number, note: string): boolean => {
+    if (amountMinor <= 0) return false;
+    const paid = useJar.getState().earn(amountMinor, note, clockNow());
+    if (!paid.ok) return false;
+    const levelledUp = xp > 0 ? useProfile.getState().addXp(xp) : false;
+    useProfile.getState().addCounters({ coinsEarned: amountMinor });
+    set({ earnedMinor: get().earnedMinor + amountMinor });
+    return levelledUp;
+  };
+
+  /** Spend the sim minutes the work took, the way a journey spends them. */
+  const spendMinutes = (minutes: number): void => {
+    const before = useGameStore.getState().clock;
+    const after = advanceMinutes({ day: before.day, minuteOfDay: before.minuteOfDay }, minutes);
+    useGameStore.getState().patch({ clock: after, phase: clockPhase(after) });
+  };
+
+  /** Mark one job finished today, so a day cannot be worked twice over. */
+  const markDone = (id: string, kind: 'shift' | 'odd'): void => {
+    const store = get();
+    set({
+      day: clockNow().day,
+      doneToday: [...store.doneToday, id],
+      shiftsToday: store.shiftsToday + (kind === 'shift' ? 1 : 0),
+      oddToday: store.oddToday + (kind === 'odd' ? 1 : 0),
+      shiftsWorked: store.shiftsWorked + (kind === 'shift' ? 1 : 0),
+      oddWorked: store.oddWorked + (kind === 'odd' ? 1 : 0),
+    });
+  };
+
+  return {
+    ...stored,
+    run: null,
+    done: null,
+    rosterNote: null,
+
+    startShift: (shiftId) => {
+      const shift: ShiftDef | undefined = shiftById(shiftId);
+      if (shift === undefined) return { ok: false, refusal: 'not-here' };
+      const standing = workStanding();
+      const offer = canTakeShift(shift, standing);
+      if (!offer.ok) return offer;
+      const roster = get().roster;
+      set({
+        done: null,
+        run: {
+          shiftId,
+          beats: beatsForShift(shift, standing.clock.day),
+          at: 0,
+          grades: [],
+          reply: null,
+          minutesLate: minutesLate(shift, standing.clock),
+          rostered: rosterCovers(roster, signedRoster(roster), shiftId),
+        },
+      });
+      return { ok: true };
+    },
+
+    answer: (optionId) => {
+      const run = get().run;
+      if (run === null || run.reply !== null) return;
+      const beat = run.beats[run.at];
+      if (beat === undefined) return;
+      const option = beat.options.find((candidate) => candidate.id === optionId);
+      if (option === undefined) return;
+      set({
+        run: { ...run, grades: [...run.grades, option.grade], reply: option.reply },
+      });
+    },
+
+    carryOn: () => {
+      const run = get().run;
+      if (run === null || run.reply === null) return;
+      set({ run: { ...run, at: run.at + 1, reply: null } });
+    },
+
+    finishShift: () => {
+      const run = get().run;
+      if (run === null) return;
+      const shift = shiftById(run.shiftId);
+      if (shift === undefined) {
+        set({ run: null });
+        return;
+      }
+      const slip = payForShift(shift, {
+        minutesLate: run.minutesLate,
+        grades: run.grades,
+        rostered: run.rostered,
+      });
+      spendMinutes(shift.minutes);
+      const levelledUp = bank(
+        slip.payMinor,
+        slip.xp,
+        tw('work.paid.note', { job: shift.name, place: shift.placeName }),
+      );
+      markDone(shift.id, 'shift');
+      const roster = get().roster;
+      const worked =
+        roster !== null && rosterCovers(roster, signedRoster(roster), shift.id)
+          ? [...get().rosterWorked, clockNow().day].slice(-ROSTER_DAYS_KEPT)
+          : get().rosterWorked;
+      set({
+        run: null,
+        rosterWorked: worked,
+        timesLate: get().timesLate + (slip.late ? 1 : 0),
+        done: { slip, name: shift.name, placeName: shift.placeName, levelledUp },
+      });
+      keep();
+    },
+
+    walkOut: () => {
+      if (get().run === null) return;
+      // No pay, and it is said out loud rather than quietly forgotten.
+      set({ run: null, timesWalkedOut: get().timesWalkedOut + 1, rosterNote: tw('work.left') });
+      keep();
+    },
+
+    takeOddJob: (jobId) => {
+      const job: OddJobDef | undefined = oddJobById(jobId);
+      if (job === undefined) return { ok: false, refusal: 'not-here' };
+      const offer = canTakeOddJob(job, workStanding());
+      if (!offer.ok) return offer;
+      const slip = payForOddJob(job);
+      spendMinutes(job.minutes);
+      const levelledUp = bank(slip.payMinor, slip.xp, tw('work.paid.oddnote', { job: job.name }));
+      markDone(job.id, 'odd');
+      set({ done: { slip, name: job.name, placeName: job.placeName, levelledUp } });
+      keep();
+      return { ok: true };
+    },
+
+    clearDone: () => {
+      set({ done: null });
+    },
+
+    signOnTo: (rosterId) => {
+      const roster = rosterById(rosterId);
+      if (roster === undefined) return { ok: false, refusal: 'not-here' };
+      const signing = signOn(roster, {
+        day: clockNow().day,
+        place: placeNow(),
+        papers: useJar.getState().papers,
+        current: get().roster,
+      });
+      if (!signing.ok) {
+        return {
+          ok: false,
+          refusal: signing.refusal === 'no-paper' ? 'no-paper' : 'not-here',
+        };
+      }
+      set({
+        roster: signing.state,
+        rosterWorked: [],
+        rosterNote: tw('work.roster.signed', { place: roster.placeName }),
+      });
+      keep();
+      return { ok: true };
+    },
+
+    handKeysBack: () => {
+      set({ roster: signOff(), rosterWorked: [] });
+      keep();
+    },
+
+    clearRosterNote: () => {
+      set({ rosterNote: null });
+    },
+
+    settleDay: (today) => {
+      const store = get();
+      let roster = store.roster;
+      let note: string | null = null;
+
+      /*
+       * Every day that has finished since the Roster last paid. The loop is
+       * bounded by the days remembered, so a save opened a month later
+       * settles the fortnight it can account for and not a year of days it
+       * cannot.
+       */
+      if (roster !== null) {
+        const def = signedRoster(roster);
+        if (def !== undefined) {
+          const from = Math.max(roster.lastPaidDay + 1, today - ROSTER_DAYS_KEPT);
+          for (let day = from; day < today && roster !== null; day += 1) {
+            const worked = store.rosterWorked.includes(day);
+            const closed = closeRosterDay(def, roster, day, worked);
+            roster = closed.state;
+            if (closed.day.payMinor > 0) {
+              bank(
+                closed.day.payMinor,
+                closed.day.xp,
+                tw('work.trail.roster', { place: def.placeName }),
+              );
+            }
+            if (closed.day.ended) note = tw('work.roster.ended');
+            else if (closed.day.missed) note = tw('work.roster.docked');
+            else note = tw('work.roster.paid');
+          }
+        }
+      }
+
+      const rolled = store.day === today;
+      set({
+        roster,
+        ...(note === null ? {} : { rosterNote: note }),
+        ...(rolled ? {} : { day: today, doneToday: [], shiftsToday: 0, oddToday: 0 }),
+      });
+      keep();
+    },
+
+    reset: () => {
+      set({ ...DEFAULTS, run: null, done: null, rosterNote: null });
+      write(DEFAULTS);
+    },
+  };
+});
+
+/** Every Roster, so the board can list what there is to sign on to. */
+export const ROSTER_LIST = ROSTERS;
+
+/** The misses a Roster forgives, for the line that says how many are left. */
+export const MISSES_ALLOWED = WORK.missesAllowed;
+
+/**
+ * Keep the day and the Roster in step while a work screen is open.
+ *
+ * An effect, not a render: settling a day pays coins, and money must never
+ * move in the middle of drawing a screen.
+ */
+export function useWorkDay(): void {
+  const day = useGameStore((s) => s.clock.day);
+  const settleDay = useWork((s) => s.settleDay);
+  useEffect(() => {
+    settleDay(day);
+  }, [settleDay, day]);
+}
+
+/**
+ * The development harness: stand at a site, at an hour.
+ *
+ * Time only runs in the flat and travel is another lane's screen, so without
+ * this a work screen opened from the shell is at home at midnight and every
+ * shift reads as shut — which makes the board impossible to look at, and the
+ * behaviour impossible to test. `?work=<job id>` puts the raccoon at that
+ * job's address and `?clock=<day>:<hour>:<minute>` sets the sim clock.
+ *
+ * Development builds only, the way the scene's own focus and zoom flags are
+ * gated. It changes nothing a player can reach.
+ */
+export function useWorkHarness(): void {
+  useEffect(() => {
+    if (!import.meta.env.DEV) return;
+    const query = new URLSearchParams(window.location.search);
+
+    const jobId = query.get('work');
+    if (jobId !== null) {
+      const place = shiftById(jobId)?.placeId ?? oddJobById(jobId)?.placeId;
+      if (place !== undefined) usePlace.getState().placeAt(place, { x: 0, z: 0, facing: 0 });
+    }
+
+    const clock = query.get('clock');
+    if (clock !== null) {
+      const [day, hour, minute] = clock.split(':').map((part) => Number.parseInt(part, 10));
+      if (
+        day !== undefined &&
+        hour !== undefined &&
+        Number.isFinite(day) &&
+        Number.isFinite(hour)
+      ) {
+        const next = {
+          day,
+          minuteOfDay: hour * 60 + (minute !== undefined && Number.isFinite(minute) ? minute : 0),
+        };
+        useGameStore.getState().patch({ clock: next, phase: clockPhase(next) });
+      }
+    }
+  }, []);
+}

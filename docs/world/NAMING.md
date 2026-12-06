@@ -51,8 +51,26 @@ someone editing one file.
 | **the Den** | The profile screen: who this raccoon is. | Profile, Account |
 | **the Den book** | Family and who came before. | Legacy, Family tree |
 | **Look** | The character's appearance and outfit. | Avatar, Skin |
-| **the Bag** | What the raccoon is carrying, and everything owned. | Inventory, Items |
 | **Put it down** | Choosing the corner a bought thing stands in. | Place mode, Decorate, Build |
+
+### Work
+
+| Our name | What it is | Never call it |
+| --- | --- | --- |
+| **Work** | The screen that lists what pays today. | Jobs, Careers, Employment |
+| **a shift** | One worked session at a site, at an hour, for a rate. | A gig, a task |
+| **a beat** | One small decision inside a shift. | A minigame, a round |
+| **Odd jobs** | Small one-off errands that need no paperwork. | Side hustle, Microtask |
+| **the Roster** | Standing work: signed on, paid daily, expects you. | Standing jobs, A contract |
+| **the payslip** | What a shift came to, every deduction shown. | Receipt, Summary |
+
+**Standing jobs** above are payments that repeat *out* of the Jar. **The
+Roster** is work that repeats *into* it. They are different things and they
+keep different names, so a screen cannot borrow one for the other.
+
+No employer in ROOMATE is a company with a brand. Work happens at a place
+that already exists on the Row — the market hall, a stall, the shop on the
+corner — and a job is named after the work, never after who owns it.
 
 ### The world
 
@@ -63,6 +81,9 @@ someone editing one file.
 | **the Round** | One district, walkable end to end. |
 | **the Map** | Four levels: World, City, District, Building. Choosing a place **starts travel**. |
 | **the Frame** | The camera's five stops. Not the map. See `WORLD-DIRECTIVE.md` §2. |
+| **the Larder** | The kitchen screen: what is in, what to cook, what to buy. |
+| **the Shelf** | Dry storage. Holds fourteen things. |
+| **the Chiller** | Cold storage. Holds ten, and keeps them three times as long. |
 
 ---
 

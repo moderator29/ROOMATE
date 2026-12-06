@@ -256,6 +256,17 @@ export interface JarStore extends PersistedJar {
   readonly savings: Savings;
   /** Writes whatever moved the purse behind the Jar's back into the Trail. */
   readonly sync: (purseMinor: number, at: WalletClock) => void;
+  /**
+   * Money earned in the world, with the note the Trail should carry.
+   *
+   * Wages used to arrive the long way round: whatever paid the player moved
+   * `profile.coinsMinor`, and `reconcile` later wrote the difference into
+   * the Trail as "Earned in the flat" — which is the wrong sentence for a
+   * shift at the market hall, and no sentence at all for the one after it
+   * on the same day. This moves the coins and names them in one call, so a
+   * day's work reads as a day's work.
+   */
+  readonly earn: (amountMinor: number, note: string, at: WalletClock) => Earned;
   readonly send: (to: string, amountMinor: number, note: string, at: WalletClock) => Sent;
   readonly ask: (to: string, amountMinor: number, note: string, at: WalletClock) => Asked;
   readonly pay: (requestId: number, at: WalletClock) => Settled;
@@ -271,6 +282,10 @@ export interface JarStore extends PersistedJar {
 
 /** What a send gave back: the entry it wrote, or the reason it did not happen. */
 export type Sent = { readonly ok: true; readonly txn: Txn } | { readonly ok: false; readonly reason: string };
+/** What a wage gave back: the Trail entry it wrote, or why it did not. */
+export type Earned =
+  | { readonly ok: true; readonly txn: Txn }
+  | { readonly ok: false; readonly reason: string };
 export type Asked =
   | { readonly ok: true; readonly request: MoneyRequest }
   | { readonly ok: false; readonly reason: string };
@@ -342,6 +357,13 @@ export const useJar = create<JarStore>((set, get) => {
       if (next === wallet) return;
       set({ ledger: [...next.ledger], wallet: next });
       write(snapshot(get()));
+    },
+
+    earn: (amountMinor, note, at) => {
+      const moved = credit(get().wallet, amountMinor, 'earn', note, at);
+      if (!moved.ok) return { ok: false, reason: moved.reason };
+      land(moved.wallet, amountMinor);
+      return { ok: true, txn: moved.txn };
     },
 
     send: (to, amountMinor, note, at) => {
@@ -468,11 +490,11 @@ export const useJar = create<JarStore>((set, get) => {
     /*
      * Nothing called `reachGoal`, so no goal was ever marked reached, and a
      * reached goal is what `unreached` filters on. So a finished goal stayed
-     * on the Stash and on the Jar card for ever, and once five were open the
-     * Stash refused a sixth with "Finish one of these first" — an instruction
-     * to do the one thing the game had no way of doing. The coins are
-     * deliberately left in the pot: reaching a goal and spending it are two
-     * different days in the Trail.
+     * on the Stash list and on the Jar card for ever, and once five were
+     * open the Stash refused a sixth with "Finish one of these first" — an
+     * instruction to do the one thing the game had no way of doing. The
+     * coins are deliberately left in the pot: reaching a goal and spending
+     * it are two different days in the Trail.
      */
     reachedGoal: (goalId, today) => {
       const { goals, potMinor } = get();

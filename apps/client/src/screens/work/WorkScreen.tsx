@@ -1,0 +1,390 @@
+/**
+ * Work: the board, the shift, and the payslip.
+ *
+ * One screen with three faces, because a phone has room for one thing at a
+ * time: the board of what pays today, the shift itself beat by beat, and the
+ * receipt at the end. Nothing here decides anything — every refusal, rate
+ * and standing comes from `packages/sim/src/work`.
+ *
+ * Mobile first. The board is a stack of panels at 390, two columns once
+ * there is room; every control is at least 44 pixels and nothing depends on
+ * hover.
+ */
+
+import { useState } from 'react';
+import { Clock, Hammer, MapPin, Stamp, Timer, TriangleAlert } from 'lucide-react';
+import {
+  ODD_JOBS,
+  ROSTERS,
+  SHIFTS,
+  formatNumber,
+  tw,
+  type OddJobDef,
+  type RosterDef,
+  type ShiftDef,
+} from '@roomate/content';
+import {
+  allowed,
+  canTakeOddJob,
+  canTakeShift,
+  formatClock,
+  minutesLate,
+  nextCallMinute,
+  shiftStanding,
+  type ShiftStanding,
+  type WorkRefusalId,
+} from '@roomate/sim';
+import { Badge, Button, Panel, Screen } from '../../ui/index.ts';
+import { useRouter } from '../../state/router.ts';
+import { useJar, useJarInStep } from '../../state/jar.ts';
+import { useProfile } from '../../state/profile.ts';
+import { Coins } from '../parts/Coins.tsx';
+import { SubHeader } from '../SubHeader.tsx';
+import {
+  MISSES_ALLOWED,
+  signedRoster,
+  useWork,
+  useWorkDay,
+  useWorkHarness,
+  workStanding,
+} from './workStore.ts';
+import { ShiftRunView } from './ShiftRunView.tsx';
+import { PaySlipCard } from './PaySlipCard.tsx';
+import styles from './work.module.css';
+
+const ICON = 18;
+
+/** The sentence behind each refusal. The sim gives the reason, not the words. */
+function refusalLine(refusal: WorkRefusalId, placeName: string): string {
+  switch (refusal) {
+    case 'no-paper':
+      return tw('work.no.paper');
+    case 'no-level':
+      return tw('work.no.level');
+    case 'not-here':
+      return tw('work.no.here', { place: placeName });
+    case 'not-open':
+      return tw('work.no.hours');
+    case 'gone':
+      return tw('work.no.gone');
+    case 'already-done':
+      return tw('work.no.done');
+    case 'day-full':
+      return tw('work.no.full');
+  }
+}
+
+/** The badge above a shift row: where it stands right now. */
+function standingBadge(standing: ShiftStanding, done: boolean): React.JSX.Element {
+  if (done) return <Badge tone="jade">{tw('work.status.done')}</Badge>;
+  switch (standing) {
+    case 'open':
+      return <Badge tone="jade">{tw('work.status.open')}</Badge>;
+    case 'late':
+      return <Badge tone="coral">{tw('work.status.late')}</Badge>;
+    case 'soon':
+      return <Badge tone="gold">{tw('work.status.soon')}</Badge>;
+    case 'gone':
+      return <Badge tone="coral">{tw('work.status.gone')}</Badge>;
+    case 'shut':
+      return <Badge tone="quiet">{tw('work.status.shut')}</Badge>;
+  }
+}
+
+/** An hour of the day, written the way the clock chip writes it. */
+function hourText(hour: number): string {
+  return formatClock({ day: 1, minuteOfDay: (hour % 24) * 60 });
+}
+
+export function WorkScreen(): React.JSX.Element {
+  useJarInStep();
+  useWorkHarness();
+  useWorkDay();
+  const back = useRouter((s) => s.back);
+  const go = useRouter((s) => s.go);
+  const papers = useJar((s) => s.papers);
+  const run = useWork((s) => s.run);
+  const done = useWork((s) => s.done);
+  const roster = useWork((s) => s.roster);
+  const rosterNote = useWork((s) => s.rosterNote);
+  const clearRosterNote = useWork((s) => s.clearRosterNote);
+  const startShift = useWork((s) => s.startShift);
+  const takeOddJob = useWork((s) => s.takeOddJob);
+  const signOnTo = useWork((s) => s.signOnTo);
+  const handKeysBack = useWork((s) => s.handKeysBack);
+  const purseMinor = useProfile((s) => s.coinsMinor);
+
+  const [refusal, setRefusal] = useState<string | null>(null);
+  const [busy, setBusy] = useState<string | null>(null);
+
+  const standing = workStanding();
+  const hasPermit = allowed(papers, 'take-a-job', standing.clock.day);
+  const signed = signedRoster(roster);
+
+  const header = (
+    <SubHeader
+      title={tw('work.title')}
+      onBack={() => {
+        back('home');
+      }}
+      right={<Coins amountMinor={purseMinor} size="row" testId="work-purse" />}
+    />
+  );
+
+  if (run !== null) {
+    return (
+      <Screen centred header={header} testId="work-screen">
+        <ShiftRunView run={run} />
+      </Screen>
+    );
+  }
+
+  if (done !== null) {
+    return (
+      <Screen centred header={header} testId="work-screen">
+        <PaySlipCard done={done} />
+      </Screen>
+    );
+  }
+
+  const tryShift = (shift: ShiftDef): void => {
+    setBusy(shift.id);
+    const got = startShift(shift.id);
+    setBusy(null);
+    setRefusal(got.ok ? null : refusalLine(got.refusal, shift.placeName));
+  };
+
+  const tryOdd = (job: OddJobDef): void => {
+    setBusy(job.id);
+    const got = takeOddJob(job.id);
+    setBusy(null);
+    setRefusal(got.ok ? null : refusalLine(got.refusal, job.placeName));
+  };
+
+  const trySignOn = (def: RosterDef): void => {
+    const got = signOnTo(def.id);
+    setRefusal(got.ok ? null : refusalLine(got.refusal, def.placeName));
+  };
+
+  return (
+    <Screen wide split header={header} testId="work-screen">
+      {hasPermit ? null : (
+        <Panel tone="gold" testId="work-no-permit">
+          <div className={styles.notice}>
+            <Stamp size={22} strokeWidth={2.4} aria-hidden />
+            <p className={styles.noticeLine}>{tw('work.no.paper')}</p>
+            <Button
+              size="s"
+              onClick={() => {
+                go('papers');
+              }}
+              testId="work-get-permit"
+            >
+              {tw('work.papers')}
+            </Button>
+          </div>
+        </Panel>
+      )}
+
+      {rosterNote === null ? null : (
+        <Panel testId="work-roster-note">
+          <div className={styles.notice}>
+            <Hammer size={22} strokeWidth={2.4} aria-hidden />
+            <p className={styles.noticeLine}>{rosterNote}</p>
+            <Button size="s" variant="ghost" onClick={clearRosterNote} feedback="cancel">
+              {tw('work.paid.done')}
+            </Button>
+          </div>
+        </Panel>
+      )}
+
+      {refusal === null ? null : (
+        <p className={styles.refusal} role="alert" data-testid="work-refusal">
+          <TriangleAlert size={16} strokeWidth={2.6} aria-hidden />
+          {refusal}
+        </p>
+      )}
+
+      <Panel title={tw('work.shifts.heading')} testId="work-shifts">
+        <ul className={styles.list}>
+          {SHIFTS.map((shift) => {
+            const where = shiftStanding(shift, standing.clock);
+            const offer = canTakeShift(shift, standing);
+            const callAt = nextCallMinute(shift, standing.clock);
+            const late = minutesLate(shift, standing.clock);
+            return (
+              <li key={shift.id} className={styles.row} data-testid={`shift-${shift.id}`}>
+                <div className={styles.head}>
+                  <h3 className={styles.name}>{shift.name}</h3>
+                  <Coins amountMinor={shift.payMinor} size="row" testId={`pay-${shift.id}`} />
+                </div>
+                <p className={styles.line}>{shift.line}</p>
+                <p className={styles.meta}>
+                  <MapPin size={ICON} strokeWidth={2.4} aria-hidden />
+                  {tw('work.at', { place: shift.placeName })}
+                </p>
+                <p className={styles.meta}>
+                  <Clock size={ICON} strokeWidth={2.4} aria-hidden />
+                  {tw('work.hours', {
+                    from: hourText(shift.opensHour),
+                    to: hourText(shift.closesHour - 1),
+                  })}
+                </p>
+                <p className={styles.meta}>
+                  <Timer size={ICON} strokeWidth={2.4} aria-hidden />
+                  {tw('work.takes', { minutes: formatNumber(shift.minutes) })}
+                </p>
+                <div className={styles.foot}>
+                  {standingBadge(where, standing.doneToday.includes(shift.id))}
+                  {callAt === undefined || where === 'open' || where === 'late' ? null : (
+                    <Badge tone="quiet">
+                      {formatClock({ day: standing.clock.day, minuteOfDay: callAt })}
+                    </Badge>
+                  )}
+                </div>
+                <Button
+                  block
+                  size="l"
+                  disabled={!offer.ok}
+                  loading={busy === shift.id}
+                  loadingLabel={tw('work.working')}
+                  onClick={() => {
+                    tryShift(shift);
+                  }}
+                  feedback="confirm"
+                  testId={`start-${shift.id}`}
+                >
+                  {offer.ok && late > 0 ? tw('work.status.late') : tw('work.start')}
+                </Button>
+                {offer.ok ? null : (
+                  <span className={styles.quiet} data-testid={`why-${shift.id}`}>
+                    {refusalLine(offer.refusal, shift.placeName)}
+                  </span>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      </Panel>
+
+      <Panel title={tw('work.odd.heading')} testId="work-odd">
+        <ul className={styles.list}>
+          {ODD_JOBS.map((job) => {
+            const offer = canTakeOddJob(job, standing);
+            return (
+              <li key={job.id} className={styles.row} data-testid={`odd-${job.id}`}>
+                <div className={styles.head}>
+                  <h3 className={styles.name}>{job.name}</h3>
+                  <Coins amountMinor={job.payMinor} size="row" testId={`pay-${job.id}`} />
+                </div>
+                <p className={styles.line}>{job.line}</p>
+                <p className={styles.meta}>
+                  <MapPin size={ICON} strokeWidth={2.4} aria-hidden />
+                  {tw('work.at', { place: job.placeName })}
+                </p>
+                <p className={styles.meta}>
+                  <Timer size={ICON} strokeWidth={2.4} aria-hidden />
+                  {tw('work.takes', { minutes: formatNumber(job.minutes) })}
+                </p>
+                <Button
+                  block
+                  size="l"
+                  variant="secondary"
+                  disabled={!offer.ok}
+                  loading={busy === job.id}
+                  loadingLabel={tw('work.working')}
+                  onClick={() => {
+                    tryOdd(job);
+                  }}
+                  feedback="confirm"
+                  testId={`take-${job.id}`}
+                >
+                  {tw('work.start.odd')}
+                </Button>
+                {offer.ok ? null : (
+                  <span className={styles.quiet} data-testid={`why-${job.id}`}>
+                    {refusalLine(offer.refusal, job.placeName)}
+                  </span>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      </Panel>
+      <Panel title={tw('work.roster.heading')} testId="work-roster">
+        {signed === undefined || roster === null ? (
+          <>
+            <p className={styles.line} data-testid="roster-none">
+              {tw('work.roster.none.line')}
+            </p>
+            <ul className={styles.list}>
+              {ROSTERS.map((def) => (
+                <li key={def.id} className={styles.row} data-testid={`roster-${def.id}`}>
+                  <div className={styles.head}>
+                    <h3 className={styles.name}>{def.name}</h3>
+                    <Coins amountMinor={def.dailyMinor} size="row" />
+                  </div>
+                  <p className={styles.line}>{def.line}</p>
+                  <p className={styles.meta}>
+                    <MapPin size={ICON} strokeWidth={2.4} aria-hidden />
+                    {tw('work.at', { place: def.placeName })}
+                  </p>
+                  <p className={styles.meta}>
+                    <Clock size={ICON} strokeWidth={2.4} aria-hidden />
+                    {tw('work.roster.daily')}
+                  </p>
+                  <Button
+                    block
+                    size="l"
+                    onClick={() => {
+                      trySignOn(def);
+                    }}
+                    feedback="confirm"
+                    testId={`sign-on-${def.id}`}
+                  >
+                    {tw('work.roster.signon')}
+                  </Button>
+                </li>
+              ))}
+            </ul>
+          </>
+        ) : (
+          <div className={styles.row} data-testid="roster-signed">
+            <div className={styles.head}>
+              <h3 className={styles.name}>{signed.name}</h3>
+              <Coins amountMinor={signed.dailyMinor} size="row" />
+            </div>
+            <p className={styles.line}>{signed.line}</p>
+            <p className={styles.meta}>
+              <MapPin size={ICON} strokeWidth={2.4} aria-hidden />
+              {tw('work.at', { place: signed.placeName })}
+            </p>
+            <p className={styles.meta} data-testid="roster-misses">
+              <TriangleAlert size={ICON} strokeWidth={2.4} aria-hidden />
+              {tw('work.roster.misses', {
+                misses: formatNumber(roster.misses),
+                allowed: formatNumber(MISSES_ALLOWED),
+              })}
+            </p>
+            <p className={styles.meta}>
+              <Timer size={ICON} strokeWidth={2.4} aria-hidden />
+              {tw('work.roster.expects', {
+                shift: SHIFTS.find((s) => s.id === signed.expectsShiftId)?.name ?? signed.name,
+              })}
+            </p>
+            <Button
+              block
+              size="l"
+              variant="secondary"
+              onClick={handKeysBack}
+              feedback="cancel"
+              testId="roster-sign-off"
+            >
+              {tw('work.roster.signoff')}
+            </Button>
+          </div>
+        )}
+      </Panel>
+    </Screen>
+  );
+}

@@ -1,0 +1,208 @@
+/*
+ * The work screens. Built out of the kit's tokens only: no raw duration, no
+ * cubic-bezier, no colour that is not a token, and no `:hover` rule at all,
+ * so nothing can stick after a tap on a phone.
+ */
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  padding: var(--s-3);
+  border-radius: var(--radius-m);
+  background: var(--c-night-lift);
+  border: 1px solid var(--c-night-line);
+}
+
+.head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s-2);
+}
+
+.name {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--t-heading);
+  line-height: var(--lh-heading);
+  color: var(--c-cream);
+}
+
+.line {
+  margin: 0;
+  font-size: var(--t-small);
+  line-height: var(--lh-body);
+  color: var(--c-cream-soft);
+}
+
+.meta {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  margin: 0;
+  font-size: var(--t-small);
+  line-height: var(--lh-body);
+  color: var(--c-cream-soft);
+}
+
+.meta svg,
+.quiet svg,
+.reply svg,
+.slipLine svg,
+.refusal svg,
+.notice svg {
+  flex: none;
+  color: var(--c-gold);
+}
+
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2);
+}
+
+.quiet {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-1);
+  margin: 0;
+  font-size: var(--t-small);
+  line-height: var(--lh-body);
+  color: var(--c-cream-soft);
+}
+
+.refusal {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  margin: 0;
+  font-size: var(--t-small);
+  line-height: var(--lh-body);
+  color: var(--c-coral-text);
+}
+
+.notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-3);
+}
+
+.noticeLine {
+  flex: 1 1 10rem;
+  margin: 0;
+  font-size: var(--t-small);
+  line-height: var(--lh-body);
+  color: var(--c-cream);
+}
+
+/* --------------------------------------------------------------- the shift */
+
+.runHead,
+.slipHead {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+  margin-bottom: var(--s-3);
+}
+
+.runTitle {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--t-title);
+  line-height: var(--lh-heading);
+  color: var(--c-cream);
+}
+
+.prompt {
+  margin: var(--s-4) 0 0;
+  font-size: var(--t-body);
+  line-height: var(--lh-body);
+  color: var(--c-cream);
+}
+
+.options {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  margin: var(--s-4) 0 var(--s-4);
+  padding: 0;
+  list-style: none;
+}
+
+.replyBox {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+  margin: var(--s-4) 0;
+}
+
+.reply {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  margin: 0;
+  padding: var(--s-3);
+  border-radius: var(--radius-m);
+  background: var(--c-night-lift);
+  border: 1px solid var(--c-night-line);
+  font-size: var(--t-small);
+  line-height: var(--lh-body);
+  color: var(--c-cream);
+}
+
+/* ------------------------------------------------------------ the payslip */
+
+.slip {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  margin: var(--s-4) 0;
+  padding: 0;
+  list-style: none;
+}
+
+.slipRow,
+.slipTotal {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+  font-size: var(--t-small);
+  line-height: var(--lh-body);
+  color: var(--c-cream-soft);
+}
+
+.slipTotal {
+  padding-top: var(--s-2);
+  border-top: 1px solid var(--c-gold-deep);
+  font-family: var(--font-display);
+  font-size: var(--t-heading);
+  color: var(--c-cream);
+}
+
+.slipLine {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  margin: var(--s-2) 0 0;
+  font-size: var(--t-small);
+  line-height: var(--lh-body);
+  color: var(--c-cream);
+}
+
+.share {
+  font-variant-numeric: tabular-nums;
+  color: var(--c-cream);
+}

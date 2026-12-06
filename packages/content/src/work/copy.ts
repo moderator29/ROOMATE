@@ -45,7 +45,7 @@ export const WORK_COPY = {
   /* ------------------------------------------------------------- refusals */
   'work.no.paper': 'You need a work permit. Papers sells one.',
   'work.no.level': 'They want somebody who has done this before.',
-  'work.no.here': 'You are not there. {place} is where it happens.',
+  'work.no.here': 'Not here. It happens at {place}.',
   'work.no.hours': 'Not at this hour. Come back when it opens.',
   'work.no.gone': 'Gone. Somebody turned up before you did.',
   'work.no.done': 'You did this one today. Try tomorrow.',
@@ -73,6 +73,7 @@ export const WORK_COPY = {
   'work.paid.total': 'Into the Jar',
   'work.paid.xp': 'Learned something',
   'work.paid.done': 'Done',
+  'work.paid.level': 'A level up. The work is telling.',
   'work.paid.note': '{job} at {place}',
   'work.paid.oddnote': '{job}, cash in hand',
 

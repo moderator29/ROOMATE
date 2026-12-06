@@ -1167,3 +1167,150 @@ instanced mesh for the lot of them, is still here four times over.
 whole district does. A glowing head and an additive pool with the fade in the
 vertex colour's alpha read the same from the game's camera, cost two draw
 calls and keep the district's texture count at zero.
+
+---
+
+## 2026-12-06 — The larder: food that keeps, cooks and feeds (Lane N)
+
+**The kitchen holds owned lines, not a second inventory.** Everything in the
+Shelf and the Chiller is an `OwnedItem` from `packages/sim/src/items/owned.ts`
+with `place: 'stored'`, created by `acquire` and taken away by `release`. The
+one fact the four `ItemPlace` values cannot carry — which cupboard — sits
+beside the lines, keyed by line id. What is **not** shared today is the
+container: `apps/client/src/state/things.ts` belongs to another lane this
+week and offers no way to take a `stored` line back out, which cooking has to
+do, so the kitchen keeps its own `Inventory` and shopping leaves the bag
+through the bag's own `useUp`. The seam that would merge them is one
+`consume(lineId, count)` on the things store; it is in `docs/TODO.md`.
+
+**Shopping does not stack in the kitchen.** Two bags of tomatoes bought three
+days apart are two lines, because they go off three days apart and a merged
+line would have to pick one of the two days and lie about the other. In the
+bag they still stack, which is the bag's rule and right there.
+
+**Spoilage is a function of sim days and of where a thing is now.** Age is
+`day - acquiredDay`; life is the food's own `keepsDays` times the cupboard's
+`keepFactor` (the Chiller buys three times). Moving a wilting thing into the
+cold therefore saves it, and moving a chilled thing out puts it straight into
+trouble. That is a deliberate simplification — no history of where a thing
+has been is kept — and it reads the way a player expects a fridge to work.
+
+**Every food gets a whole day of warning.** Turning starts at three quarters
+of a food's life *or* its last whole day, whichever comes first. Without the
+second half, anything that keeps two days skipped the warning entirely: three
+quarters of two is a day and a half, and a warning that only exists between
+integer days is one nobody ever sees.
+
+**A thing is one thing.** There is no half a bag of rice: a unit is put away
+whole, cooked whole or eaten whole. `portions` was tried and dropped — it
+made one unit mean two different quantities in the cupboard and in the pot,
+and every price in the economy had to be read twice to know which.
+
+**Recipes ask for kinds of food, never for named dishes.** "Something starchy,
+two vegetables and a flavour" is a Pot of plenty whether the starch is rice,
+yam or yesterday's bread. It reads the same in every country, which is
+`docs/world/NAMING.md`'s rule; it means a market run is never wasted; and it
+is what lets a recipe say what it is short of in words a player can shop with.
+
+**A meal's id carries its grade.** `meal-pot-of-plenty-fine`. Two bowls of the
+same pot stack; a good pot and a plain one do not, because they are not the
+same dinner. It keeps meals inside the one ownership model with no second
+shape to maintain.
+
+**Cooking badly gives a worse meal, never a failure screen.** A hot recipe on
+a cold counter still produces dinner — a plain one. Something on the turn
+still cooks and caps the grade at good. The one hard refusal is spoiled food,
+which is why the warning comes before the loss rather than after it.
+
+**Slots are filled tightest-first.** Found by driving the screen, not by
+reading the code: spring onions are both a vegetable and a flavour, and
+use-it-first spent the last bunch on the vegetable slot, leaving the flavour
+slot reporting a kitchen short of something it was standing in. Slots are now
+ordered by how little slack each has, and within a slot the least versatile
+food goes in first. Not a full assignment solver, and it does not need to be:
+a recipe has four slots at most.
+
+**Hunger bites through the needs model's own channel.** `stepNeeds` already
+takes `rateScale` and `gainPerHour`, and a critical need already drags sanity.
+`hungerStrain` fills those in rather than adding a third mechanism, so an
+empty stomach simply makes energy, hygiene and company drain faster and mood
+sag. Nothing new was bolted on.
+
+**`?larder=cooker` is a dev harness, as `?recap` is.** Cooking needs the
+raccoon standing at the cooker, read off the same list of things in reach that
+the flat's action button uses. A sim day is thirty-six real minutes and the
+flat's loop is another lane's file this week, so the query stands in while the
+flat is not running. It draws nothing a player can see.
+
+**The food economy, in numbers.** Hunger falls 5.5 a sim hour, so a day costs
+132 hunger points. A Pot of plenty is 68 Coins of ingredients and four
+portions at 38 each: about **59 Coins a day** to eat cooked, against **171 a
+day** of rent. Buying it hot is roughly four times the price per point, and
+eating ingredients raw is worse than either. The 250 a player starts on is
+about four days of food and no rent, which is why the week has to be worked.
+Two tests in `packages/sim/src/larder/larder.test.ts` hold those ratios, so a
+retune that stops the loop biting fails the build rather than passing quietly.
+
+## 2026-12-06 — work, and the half of the economy that was missing (Lane M)
+
+**Work pays between 160 and 260 a shift, because rent is 1200 a week.** The
+numbers were chosen against the only figure that matters: a lease week. Five
+shifts, on time, done competently, is 970; one odd job a day is 140; the
+flat's own chore money at one chore a day is 735. In: 1845 against an
+opening balance of 250, a permit at 180 and a rent of 1200, which leaves
+715. The same week with nothing done in the flat leaves 1180 against a rent
+of 1200 — twenty Coins short, covered by one more odd job. A week that
+ignores work entirely cannot pay at all. All four cases are
+`packages/sim/src/work/week.test.ts`, with the arithmetic written into the
+expectations, so a retune that breaks the week fails with the number it
+broke.
+
+**Odd jobs ask for no paperwork, and `OddJobDef` has no field for it.** The
+floor under the economy cannot be gated by somebody adding a line to a
+table. Four a day is 110 to 130, which is 840 in a week: enough to eat on,
+never enough for rent. That is the shape a floor should have.
+
+**A shift is called on the hour, every hour it runs.** Lateness needed a
+moment to be late against, and a single opening time made the rest of the
+window meaningless. Turn up within ten minutes of the hour and you are on
+time; up to forty-five and you are late and paid seven tenths; after that
+this hour's call has gone and the next is on the hour. A site with no next
+hour today is the one way a shift is missed outright.
+
+**Pay is resolved from the job's own data, server-side, and never travels on
+a client message.** The client sends how late it was and which answers were
+given; `payForShift` says what that was worth. A client that reports its own
+earnings is a client that pays itself.
+
+**A wage is rounded to a whole Coin.** Three shares multiplied together land
+off a whole Coin often — 210 at seven tenths and six fifths is 176.4 — and
+every price in the game is a whole Coin, so the remainder would arrive as
+part of a Coin the player can never see or spend. `wholeCoins` rounds the
+final figure only, so the payslip adds up to exactly what the Jar gains.
+
+**The Roster is one at a time, and losing it is the cost of missing it.** It
+pays 90 a day for being on the books and lifts its own site's shift by a
+sixth. A missed day is docked 40 and said out loud; the third miss ends it.
+Two standing jobs paying daily with no attendance between them would be a
+wage for being asleep.
+
+**The Jar gained an `earn(amount, note, at)` action.** Wages used to arrive
+the long way round: something moved the purse and `reconcile` later wrote
+the difference into the Trail as "Earned in the flat" — the wrong sentence
+for a shift at the market hall, and one line for two shifts on the same day.
+`earn` credits the wallet through `credit` and moves the purse in the same
+call, so the Trail reads "Hall porter at Market hall". Work only ever moves
+coins *in*, so it cannot touch the daily send cap.
+
+**Work's words live in `packages/content/src/work/copy.ts`, not in
+`copy.ts`.** A whole system arrived at once and its sentences belong beside
+the data they describe, so a tuning change and the line explaining it move
+together. The mechanism is the shell's — an id, a line, `{placeholders}` —
+so the two tables merge into one translation file the day the game is
+translated, with no screen changing.
+
+**`?work=<job>&clock=<day>:<hour>:<minute>` is a development harness.** Time
+only runs inside the flat and travel is another screen, so a work board
+opened from the shell is at home at midnight with every shift shut. The flag
+puts the raccoon at a job's address and sets the clock. Development builds
+only, like the scene's own focus and zoom flags.

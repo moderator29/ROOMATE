@@ -2488,6 +2488,10 @@ Left for later, with reasons:
 - [ ] **The Roster settles days on the work screen.** `settleDay` runs when a
       work screen is open, so a player who never opens it banks the missed
       days the next time they do. It belongs wherever the day turns over
+- [ ] **The floor under the economy is a floor on Market Row.** Every odd job
+      sits at an address, so a raccoon standing somewhere with no odd job near
+      it has nothing to take. One errand that happens wherever the player is
+      would make the floor real everywhere. In `docs/IDEAS.md`
 
 ---
 

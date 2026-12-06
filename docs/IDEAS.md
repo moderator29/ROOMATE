@@ -1145,6 +1145,12 @@ Five, cheapest first. None is in flight; all need a yes.
   version — both present, both paid, a small bonus for turning up together —
   is one flag on the payslip and a reason to arrange to meet. Medium, and it
   needs the server to own the shift.
+- **An errand wherever you stand.** Odd jobs are the floor under the economy
+  and every one of them is tied to an address on the Row, so a broke raccoon
+  standing anywhere else still has nothing to take. One errand with no place
+  — carry a neighbour's bags, twenty Coins, ten minutes — would make the
+  floor real everywhere it needs to be. Small: one entry and a place check
+  that allows an empty address.
 - **Work that remembers you.** Nothing records that a raccoon has worked the
   hall thirty times. A standing per site — a number that lifts the rate a
   little and unlocks the better shift instead of a bare level gate — would

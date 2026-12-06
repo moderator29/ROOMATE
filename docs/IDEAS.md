@@ -1056,3 +1056,31 @@ Five, cheapest first. None is in flight; all need a yes.
 - **Favourites on the map.** A player who goes to the market every day taps
   through three levels each time. A short "last four places" row at the top
   of the map, straight off the travel history, cuts it to one. Small.
+
+## 2026-12-06 — from the living city (Lane L)
+
+- **Lit windows at dusk.** The building kit already draws a `window` part with
+  its own per-instance colour. Pick a seeded third of them and warm them as
+  the lamps come on, and a night street stops being a dark street and becomes
+  a street where people live. No new draw call, no new geometry: it is a
+  colour on instances the renderer is already uploading. Small.
+- **The crowd as ambient sound.** `CrowdSnapshot.flows` already says how many
+  people are moving along each pavement ring, and `counts.near` says how many
+  are within earshot. One looping market murmur whose volume follows those two
+  numbers would make the street audibly busier at noon than at midnight for
+  the cost of a single Howl. Small, and it needs the audio lane's mixer.
+- **A person worth following.** Near-tier people have needs, a mood and
+  relationships that nothing shows. Giving the three or four nearest a name
+  from the same generator and letting a long press put their name and what
+  they are doing over their head turns scenery into neighbours — and it is the
+  first step towards knocking on their door. Medium.
+- **Let the crowd react to the player.** Right now a raccoon walks through the
+  crowd and nobody looks up. A near-tier person glancing at the player when
+  they pass within two metres, and stepping aside rather than being walked
+  through, is the cheapest possible "this place noticed me". Medium: it needs
+  the near tier to read the player's position, which `stepCrowd` already
+  takes.
+- **Weather that costs something.** Rain currently changes colour and
+  headcount. If it also slowed the player a little, or made a market stall
+  pack up early, it would be a thing the game does rather than a thing the
+  game shows. Small per effect, and every one of them is tuning.

@@ -2147,13 +2147,54 @@ outside it is built, instanced and measured.
 - [ ] **The floor and the lift.** Multi-storey, enterable buildings: a floor's
       interior, a landing, a stair and a lift as a portal with a delay. The
       address levels exist already.
-- [ ] **Crowd routines by the hour** — the far tier walks, but it does not yet
-      know it is morning.
+- [x] **Crowd routines by the hour** — done (Lane L). Three tiers with
+      hysteresis, routines driven by the sim clock, day and night out of
+      doors, weather as palette and density, and a queue that forms at a
+      stall. See the block below for what is proved and what is still
+      scenery.
 - [ ] **Traffic on a spline**, and a cab that pulls up rather than a fare that
       is only a number.
 - [ ] **The second district**, not before the market is genuinely finished.
 - [ ] **Airport and hotel addressing** — designed in `docs/world/SCHEMA.md`
       §9, built in their own wave, following `07-TRAVEL-SYSTEM.md`.
+
+### The living city, by Lane L
+
+- [x] **Three tiers, and the rule for moving between them.** `tierAt` uses the
+      same hysteresis shape as the street's own level of detail. Far costs a
+      span lookup and an increment; middle is the routine evaluated, which is
+      a pure function of the citizen and the clock and carries no state; near
+      is a mind on top of it, capped at ten. Promotion keeps the person: the
+      identity is the seed's, not the tier's.
+- [x] **Routines by the hour.** Six roles, each a shape of day, jittered per
+      citizen so a role is not a shift bell. Density by hour, the roles and
+      the weather are tuning in `packages/content/src/city/crowd.ts`.
+- [x] **Day and night out of doors.** `OutdoorLight` now reads the flat's own
+      `TIME_OF_DAY` keys through `skyAt`, so the street and the room are lit
+      by one set of numbers. Lamps come on at dusk as a glowing head and a
+      soft pool, and add no light to the scene.
+- [x] **Weather as palette and density.** Bright, overcast, rain: a scale on
+      the hour's own sun and fill, a tint on the sky and the fog, fewer
+      people out and those who are out walking faster. No particle, no
+      post-processing, no new dependency.
+- [x] **People you can tell apart.** Coat, fur, height and girth per citizen
+      from the seed; four instanced meshes for the whole street.
+- [x] **Something to look at.** A queue forms at a stall and shuffles
+      forward, people sit down on benches, and two near-tier neighbours stop
+      on the pavement and talk — which raises the warmth between them, so
+      they are likelier to stop again.
+- [ ] **Hand-off: `apps/client/src/world/StreetScene.tsx` is another lane's
+      uncommitted file.** It is edited to draw `CityLife` instead of the old
+      `Pedestrians` and to pass the day's weather to the light. Whoever
+      commits that file must keep those three lines or the game's street
+      loses its crowd. The harness at `/world.html` is unaffected.
+- [ ] **The far tier is built but barely exercised at Market Row's size.**
+      The district is 236 m by 150 m and the middle tier reaches 132 m, so at
+      most a dozen people are ever in the far tier. It is what makes the
+      *next* district free, and it is measured, not assumed.
+- [ ] **Nobody is drawn between about 90 m and the street's own cull line.**
+      A figure at that range is under four pixels on a phone, which is why,
+      but a wide camera stop will want a cheap silhouette there one day.
 
 ### Known gaps, stated plainly
 
@@ -2161,8 +2202,12 @@ outside it is built, instanced and measured.
   market hall has a reason to exist so far; the rest of the street is honest
   scenery until it has a loop, and the directive forbids shipping it as more
   than that.
-- Parked cars are dressing, not traffic. Pedestrians walk, but have no
-  routine, no needs and no network presence.
+- Parked cars are dressing, not traffic. The crowd now has routines, needs
+  and tiers, but **no network presence**: every client runs the same seed and
+  arrives at the same answer, which is not the same thing as the server
+  owning it. A crowd that two players can both change has to move behind the
+  Colyseus room, and nothing in `packages/sim/src/ai/crowd` stops that — it is
+  pure, and it takes its clock and its step from the caller.
 - The district is not wired into the game shell: it lives behind the
   developer harness at `/world.html`, the way the network layer lives behind
   `/net.html`. Wiring it in needs Lane A's camera and Lane C's front door.

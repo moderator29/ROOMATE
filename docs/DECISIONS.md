@@ -1113,3 +1113,57 @@ that every open place is one or the other, so a dead tile cannot appear.
 saying what they are and when they open.** That is the mechanism the world
 directive names for a world larger than the built part. They are drawn,
 dimmed, named, and never offered as somewhere to go.
+
+## 2026-12-06 — the living city (Lane L)
+
+**The middle tier holds no state, and that is what makes promotion seamless.**
+A citizen's position is a pure function of the citizen and the clock: the day
+is a ring of spans, each bounded by two stations and two sim minutes, and
+`poseInSpan` walks the span's polyline. Nothing is integrated, so nothing
+drifts, and asking where somebody is costs the same whether they were asked
+about last frame or never before. That is why a person crossing from the far
+tier to the middle tier cannot pop: there is no "spawn" to do. The near tier
+is the only tier that accumulates, and when it is dropped the person eases
+back onto the routine's own line over `CROWD.rejoinSeconds`.
+
+**The far tier is a count, not cheap people.** No position is computed for
+anybody past the middle radius. The tier test uses a circle that holds the
+whole span — a few operations and no polyline walk — so a district twice this
+size costs the same per distant citizen as this one does. What the far tier
+produces is `flows`: how many people are moving along each pavement ring,
+which is the honest version of "the next street over is busy".
+
+**The crowd is not the flat's decision loop, and could not be.** `decide.ts`
+scores `ObjectDef`s out of an `ApartmentDef` against the interaction
+catalogue; a pavement has none of those. What is shared is shared properly
+rather than copied: the need-pressure curve comes from `decide.ts`, the
+relationships from `memory.ts`, the wrapping-window rule from `schedule.ts`
+(now `coversWrapping`, which `bandCovers` also calls), movement arithmetic
+from `core/movement.ts`, and the generator and clock from the same places the
+household uses. A street's goals — queue, sit, talk, carry on — are scored
+and picked with `pickWeighted`, exactly as a roommate's are.
+
+**The density curve is a cap and a shape, not a spawner.** Roles decide who
+wants to be out; `CROWD_DENSITY_BY_HOUR` decides how many of them the street
+holds. The roll is taken once per walk, on the hour they set off, so nobody
+vanishes mid-pavement; and once an hour for somebody standing at a stall or a
+bench, so a market that is busy at noon is quiet at four. The only place a
+person can appear without walking in is a door or a stall counter, which is
+where people appear from.
+
+**Weather is colour, contrast and headcount.** Bright, overcast and rain
+scale the hour's own sun and hemisphere and tint the sky and the fog; they do
+not replace the palette, and there is no filter over the screen. Rain is
+read as half the crowd walking faster, which costs nothing and says more than
+particles would. The day's weather is rolled from the district seed and the
+day number, so two players get the same sky without a message about it.
+
+**`Pedestrians.tsx` was deleted rather than left beside the crowd.** It was
+Lane D's honest placeholder — walkers with no routine, no needs and nothing
+to do — and the rule against dead code is a rule. Its one good idea, one
+instanced mesh for the lot of them, is still here four times over.
+
+**The lamps add no light.** Seventy-odd point lights would cost more than the
+whole district does. A glowing head and an additive pool with the fade in the
+vertex colour's alpha read the same from the game's camera, cost two draw
+calls and keep the district's texture count at zero.

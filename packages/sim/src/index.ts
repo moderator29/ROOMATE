@@ -7,6 +7,7 @@ export * from './clock/stepper.js';
 export * from './needs/needs.js';
 export * from './interact/catalogue.js';
 export * from './interact/interact.js';
+export * from './interact/approach.js';
 export * from './economy/household.js';
 export * from './items/useItem.js';
 export * from './events/director.js';

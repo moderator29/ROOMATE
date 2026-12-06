@@ -25,6 +25,7 @@ import {
 } from '@roomate/content';
 import type { MoveInput } from '../core/movement.js';
 import { routeBetween, WAYPOINT_REACH, type Point } from '../ai/navigate.js';
+import { interactionsForKind } from './catalogue.js';
 import { interactSpot } from './interact.js';
 
 /** A walk towards one object, with one verb waiting at the end of it. */
@@ -107,12 +108,21 @@ function trimPath(path: readonly Point[], actor: ApproachActor): readonly Point[
   return index === 0 ? path : path.slice(index);
 }
 
-/** A full-tilt walk, or a jog when there is real distance left to cover. */
-function walkTowards(heading: Point, actor: ApproachActor, far: boolean): MoveInput {
+/**
+ * A walk towards a heading, eased down over the last metre so the raccoon
+ * arrives at the sink rather than skidding into it. A jog while there is
+ * real distance left to cover.
+ */
+function walkTowards(heading: Point, actor: ApproachActor, toSpot: number): MoveInput {
   const dx = heading.x - actor.x;
   const dz = heading.z - actor.z;
   const length = Math.hypot(dx, dz) || 1;
-  return { x: dx / length, z: dz / length, run: far };
+  const tilt = Math.min(1, Math.max(APPROACH.easeFloor, toSpot / APPROACH.easeMetres));
+  return {
+    x: (dx / length) * tilt,
+    z: (dz / length) * tilt,
+    run: toSpot > APPROACH.runBeyondMetres,
+  };
 }
 
 /**
@@ -162,7 +172,15 @@ export function stepApproach(
     };
   }
 
+  /*
+   * Progress is measured against the last distance that counted as progress,
+   * never against the previous frame: a raccoon walking at full tilt covers
+   * about `progressMetres` in one frame at 60 a second, so a frame-on-frame
+   * test reads a healthy walk as a stall and gives up half way across the
+   * living room.
+   */
   const gained = approach.best - toSpot > APPROACH.progressMetres;
+  const best = gained ? toSpot : approach.best;
   const stalledMinutes = gained ? 0 : approach.stalledMinutes + elapsedMinutes;
   if (stalledMinutes > APPROACH.giveUpMinutes) return { kind: 'stuck' };
 
@@ -173,10 +191,10 @@ export function stepApproach(
       ...approach,
       path,
       phase: 'walking',
-      best: Math.min(approach.best, toSpot),
+      best,
       stalledMinutes,
     },
-    intent: walkTowards(heading, actor, toSpot > APPROACH.runBeyondMetres),
+    intent: walkTowards(heading, actor, toSpot),
   };
 }
 
@@ -193,11 +211,10 @@ export function nearestOffering(
   apartment: ApartmentDef,
   from: ApproachActor,
   verbs: readonly InteractionVerb[],
-  interactionsFor: (object: ObjectDef) => readonly { readonly verb: InteractionVerb }[],
 ): { readonly object: ObjectDef; readonly verb: InteractionVerb } | undefined {
   let best: { object: ObjectDef; verb: InteractionVerb; distance: number } | undefined;
   for (const object of apartment.objects) {
-    const match = interactionsFor(object).find((def) => verbs.includes(def.verb));
+    const match = interactionsForKind(object.kind).find((def) => verbs.includes(def.verb));
     if (!match) continue;
     const away = distance(interactSpot(object), from);
     if (best === undefined || away < best.distance) {

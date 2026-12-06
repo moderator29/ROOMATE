@@ -154,10 +154,24 @@ describe('what is in reach', () => {
     expect(far.every((item) => item.distance <= INTERACT.reachMetres)).toBe(true);
   });
 
-  it('sorts by distance, nearest first', () => {
+  it('sorts by distance, nearest first, within a band', () => {
     const found = interactablesInRange(world({ x: 9.6, z: 1.3 }), 'p1', 4);
-    const distances = found.map((f) => f.distance);
-    expect([...distances].sort((a, b) => a - b)).toEqual(distances);
+    const real = found.filter((f) => !f.incidental).map((f) => f.distance);
+    const incidental = found.filter((f) => f.incidental).map((f) => f.distance);
+    expect([...real].sort((a, b) => a - b)).toEqual(real);
+    expect([...incidental].sort((a, b) => a - b)).toEqual(incidental);
+  });
+
+  it('never offers the rug under your feet before the thing you walked to', () => {
+    // Standing on the living-room rug, right beside the sofa. The rug's
+    // middle is nearer than the sofa's, so by distance alone it won first.
+    const found = interactablesInRange(world({ x: 4.2, z: 2.9 }), 'p1', 2.5);
+    const rug = found.findIndex((f) => f.kind === 'rug');
+    const sofa = found.findIndex((f) => f.kind === 'sofa');
+    expect(rug).toBeGreaterThan(-1);
+    expect(sofa).toBeGreaterThan(-1);
+    expect(sofa).toBeLessThan(rug);
+    expect(found[0]?.incidental).toBe(false);
   });
 
   it('knows which room a point is in', () => {

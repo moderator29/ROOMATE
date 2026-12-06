@@ -1,0 +1,126 @@
+import { describe, expect, it } from 'vitest';
+import { APPROACH, FLAT_3B, INTERACT, type ObjectDef } from '@roomate/content';
+import { stepMovement } from '../core/movement.js';
+import { buildObstacles } from '../world/obstacles.js';
+import { facingTarget, nearestOffering, planApproach, stepApproach } from './approach.js';
+import { interactSpot } from './interact.js';
+
+function object(id: string): ObjectDef {
+  const found = FLAT_3B.objects.find((o) => o.id === id);
+  if (!found) throw new Error(`No object ${id} in the test flat`);
+  return found;
+}
+
+const OBSTACLES = buildObstacles(FLAT_3B);
+const SPAWN = FLAT_3B.spawnPoints[0] ?? { x: 2, z: 2 };
+
+/**
+ * Runs the controller against the real mover until it arrives or gives up,
+ * exactly as the client does: one intent a frame, 60 frames a second.
+ */
+function walkTo(objectId: string, from = SPAWN) {
+  const target = object(objectId);
+  let mover = { x: from.x, z: from.z, facing: 0, speed: 0 };
+  let approach = planApproach(FLAT_3B, mover, target, 'open');
+  const dt = 1 / 60;
+  // Sixty seconds of frames: far longer than any walk across a 12 x 9 flat.
+  for (let frame = 0; frame < 3600; frame += 1) {
+    const step = stepApproach(approach, mover, dt * (2 / 3));
+    if (step.kind !== 'moving') return { outcome: step.kind, mover, frames: frame, approach };
+    approach = step.approach;
+    mover = stepMovement(mover, step.intent, dt, OBSTACLES);
+  }
+  return { outcome: 'timeout' as const, mover, frames: 3600, approach };
+}
+
+describe('approach', () => {
+  it('walks the whole flat to get to the front door', () => {
+    const run = walkTo('door-front');
+    expect(run.outcome).toBe('arrived');
+    const spot = interactSpot(object('door-front'));
+    expect(Math.hypot(run.mover.x - spot.x, run.mover.z - spot.z)).toBeLessThanOrEqual(
+      INTERACT.reachMetres,
+    );
+  });
+
+  it('arrives facing what it came to use', () => {
+    const run = walkTo('fridge');
+    expect(run.outcome).toBe('arrived');
+    expect(facingTarget(run.approach, run.mover)).toBe(true);
+  });
+
+  it('routes round walls rather than through them', () => {
+    // The kitchen from the far bedroom: no straight line exists, so the plan
+    // has to come back with waypoints. Standing on the bedroom rug, which is
+    // floor rather than furniture.
+    const from = { x: 2.7, z: 7.4, facing: 0 };
+    const approach = planApproach(FLAT_3B, from, object('sink'), 'wash');
+    expect(approach.path.length).toBeGreaterThan(0);
+    expect(walkTo('sink', from).outcome).toBe('arrived');
+  });
+
+  it('turns on the spot rather than walking off it', () => {
+    const fridge = object('fridge');
+    const spot = interactSpot(fridge);
+    // Standing on the spot with his back to it.
+    const away = Math.atan2(fridge.x - spot.x, fridge.z - spot.z) + Math.PI;
+    const mover = { x: spot.x, z: spot.z, facing: away, speed: 0 };
+    const approach = planApproach(FLAT_3B, mover, fridge, 'raid');
+    const step = stepApproach(approach, mover, 0);
+    expect(step.kind).toBe('moving');
+    if (step.kind !== 'moving') return;
+    expect(step.approach.phase).toBe('turning');
+    expect(Math.hypot(step.intent.x, step.intent.z)).toBeCloseTo(APPROACH.turnTilt, 5);
+  });
+
+  it('gives up when it is getting nowhere', () => {
+    const fridge = object('fridge');
+    // Pinned and never moving: no progress, so the walk has to end rather
+    // than run for ever.
+    const mover = { x: 2.7, z: 7.4, facing: 0 };
+    let approach = planApproach(FLAT_3B, mover, fridge, 'raid');
+    let outcome = 'moving';
+    for (let tick = 0; tick < 100; tick += 1) {
+      const step = stepApproach(approach, mover, 0.1);
+      if (step.kind !== 'moving') {
+        outcome = step.kind;
+        break;
+      }
+      approach = step.approach;
+    }
+    expect(outcome).toBe('stuck');
+  });
+
+  it('runs the last stretch of a long walk and strolls the short one', () => {
+    const door = object('door-front');
+    const far = planApproach(FLAT_3B, { x: 11, z: 8, facing: 0 }, door, 'open');
+    const farStep = stepApproach(far, { x: 11, z: 8, facing: 0 }, 0);
+    expect(farStep.kind === 'moving' && farStep.intent.run).toBe(true);
+
+    const spot = interactSpot(door);
+    const close = { x: spot.x + 1.8, z: spot.z, facing: 0 };
+    const near = planApproach(FLAT_3B, close, door, 'open');
+    const nearStep = stepApproach(near, close, 0);
+    expect(nearStep.kind === 'moving' && nearStep.intent.run).toBe(false);
+  });
+});
+
+describe('nearestOffering', () => {
+  it('finds the nearest thing in the flat that washes up, from anywhere', () => {
+    const bed = object('bed-a');
+    const found = nearestOffering(FLAT_3B, { x: bed.x, z: bed.z, facing: 0 }, ['wash', 'tidy']);
+    expect(found).toBeDefined();
+    expect(found?.verb === 'wash' || found?.verb === 'tidy').toBe(true);
+  });
+
+  it('answers with nothing when no object in the flat offers the verb', () => {
+    expect(nearestOffering(FLAT_3B, { x: 2, z: 2, facing: 0 }, [])).toBeUndefined();
+  });
+
+  it('prefers the nearer of two objects offering the same verb', () => {
+    const sink = object('sink');
+    const spot = interactSpot(sink);
+    const found = nearestOffering(FLAT_3B, { x: spot.x, z: spot.z, facing: 0 }, ['wash']);
+    expect(found?.object.id).toBe('sink');
+  });
+});

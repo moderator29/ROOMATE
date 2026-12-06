@@ -7,6 +7,7 @@
  */
 
 import {
+  INCIDENTAL_KINDS,
   INTERACT,
   REFUSAL,
   WORLD_TAGS,
@@ -156,6 +157,11 @@ export interface Interactable {
   readonly distance: number;
   /** Every verb the object offers, whether or not it would be allowed now. */
   readonly interactions: readonly InteractionDef[];
+  /**
+   * True for the things that are never what the player meant: the rug under
+   * their feet, the picture on the wall. Offered, but never offered first.
+   */
+  readonly incidental: boolean;
 }
 
 /**
@@ -186,9 +192,20 @@ export function interactablesInRange(
       room: object.room,
       distance,
       interactions,
+      incidental: INCIDENTAL_KINDS.includes(object.kind),
     });
   }
-  return found.sort((a, b) => a.distance - b.distance);
+  /*
+   * Nearest first, but anything incidental sorts behind everything that is
+   * not. Distance is measured to an object's middle, so a rug three metres
+   * across measured as nearer than the fridge the raccoon was standing at —
+   * and the action button, the floor ring and the world tags all read the
+   * first entry, so the whole room pointed at the carpet.
+   */
+  return found.sort((a, b) => {
+    if (a.incidental !== b.incidental) return a.incidental ? 1 : -1;
+    return a.distance - b.distance;
+  });
 }
 
 /** The room a point is in, or undefined when it is in a doorway or a wall. */

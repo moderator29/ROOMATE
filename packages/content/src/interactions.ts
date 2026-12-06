@@ -1226,6 +1226,14 @@ export const APPROACH = {
   turnTilt: 0.08,
   /** Further than this and the raccoon jogs rather than strolls over. */
   runBeyondMetres: 3.6,
+  /**
+   * The last stretch, in metres, over which he eases off. Without it he
+   * arrives at the sink at a full jog and stops dead on the spot, which
+   * reads as a skid rather than as walking up to something.
+   */
+  easeMetres: 1.1,
+  /** The slowest the ease is allowed to go, as a share of full tilt. */
+  easeFloor: 0.35,
   /** Less gain than this, in metres, is not progress worth counting. */
   progressMetres: 0.06,
   /**

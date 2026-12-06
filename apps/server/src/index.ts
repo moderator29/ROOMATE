@@ -11,7 +11,7 @@ import { Server, matchMaker } from '@colyseus/core';
 import { WebSocketTransport } from '@colyseus/ws-transport';
 import express from 'express';
 import { NET, mintRoomCode, roomCodeSchema } from '@roomate/shared';
-import { HouseRoom, MAX_ROOMS } from './rooms/HouseRoom.js';
+import { BuildingFull, HouseRoom, MAX_ROOMS } from './rooms/HouseRoom.js';
 import { release, reserve, sweepReservations } from './rooms/reservations.js';
 
 const PORT = Number(process.env['PORT'] ?? 2567);
@@ -222,7 +222,21 @@ app.post('/rooms', (req, res) => {
      * different and far rarer thing, and it gets the generic message.
      */
     res.status(500).json({ error: 'Could not find a free room code. Try again.' });
-  })().catch(() => {
+  })().catch((error: unknown) => {
+    /*
+     * The cap check above is racy on purpose — two creates in flight can
+     * both pass it — and the room's `onCreate` is the backstop. When the
+     * backstop fires it must come out of here as 503, because that is the
+     * one status the client turns into "the building is full". As a plain
+     * 500 it reached the player as "the house server did not answer, check
+     * your connection": a full building, reported as their broken wifi, in
+     * exactly the situation a full building is most likely — a busy server
+     * where creates overlap.
+     */
+    if (error instanceof BuildingFull) {
+      res.status(503).json({ error: error.message });
+      return;
+    }
     res.status(500).json({ error: 'Could not start a house just now.' });
   });
 });

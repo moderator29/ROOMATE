@@ -144,7 +144,7 @@ function toCharacterId(value: string): CharacterId {
 }
 
 /** The server declined to open a house, with the status it declined under. */
-class HouseRefused extends Error {
+export class HouseRefused extends Error {
   constructor(readonly status: number) {
     super(`The server would not open a house (${String(status)})`);
     this.name = 'HouseRefused';
@@ -163,12 +163,13 @@ function readString(body: unknown, key: string): string | null {
  *
  * 429 is the per-address create limit, which in practice means a shared
  * network or a very impatient thumb; 503 means the building is full of
- * houses. Both are worth waiting out, so both offer a retry. The screen
+ * houses. Both are worth waiting out, so both offer a retry. 403 is the
+ * server refusing this page's address, which no amount of retrying mends. The screen
  * itself is the offline one, which is not quite right for either — a
  * screen of their own is in `docs/TODO.md`, held because the kind list
  * lives in a file another lane is editing.
  */
-function houseRefused(error: unknown): Failure {
+export function houseRefused(error: unknown): Failure {
   const status = error instanceof HouseRefused ? error.status : 0;
   if (status === 429) {
     return {
@@ -176,6 +177,25 @@ function houseRefused(error: unknown): Failure {
       title: 'Too many new flats',
       message: 'This network has opened a lot of flats. Give it a minute.',
       canRetry: true,
+    };
+  }
+  if (status === 403) {
+    /*
+     * The server only opens flats for pages it has been told about. A 403
+     * means this page's address is not on that list, which is never the
+     * player's doing and never fixes itself: it is a deployment with
+     * `ALLOWED_ORIGINS` unset, stale, or missing this domain. Without this
+     * branch it fell through to "the house server did not answer, check
+     * your connection" with a Retry that can never succeed — one wrong
+     * environment variable, presented to every player as their own broken
+     * wifi. So: no retry, and words that point at the real cause for
+     * whoever is running it.
+     */
+    return {
+      kind: 'offline',
+      title: 'This page cannot open flats',
+      message: 'The game server does not know this address. Whoever set it up needs to add it.',
+      canRetry: false,
     };
   }
   if (status === 503) {

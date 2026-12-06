@@ -8,6 +8,7 @@
 import { useState } from 'react';
 import { CircleAlert, Heart, MessageCircle, Moon, Smile } from 'lucide-react';
 import type { EmoteMark } from '@roomate/shared';
+import { EMOTE_COPY, t } from '@roomate/content';
 import { feedback, vars } from '../ui/index.ts';
 import { useGameStore } from '../game/store.ts';
 import type { GameApi } from '../game/types.ts';
@@ -41,7 +42,7 @@ export function EmoteButton({ game }: EmoteButtonProps): React.JSX.Element {
                 type="button"
                 className={styles.iconButton}
                 style={vars({ '--i': String(index) })}
-                aria-label={`Emote: ${mark}`}
+                aria-label={t(EMOTE_COPY[mark])}
                 onClick={() => {
                   feedback('select');
                   game.emote(mark);

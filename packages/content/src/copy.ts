@@ -508,11 +508,27 @@ export const SHELL_COPY = {
   'hud.event.heading': 'And so',
   'hud.event.dismiss': 'Get on with it',
   'hud.roommates.alone': 'Nobody else is home. Enjoy the quiet while it lasts.',
+  'hud.roommates.title': 'Roomates ({here}/{capacity})',
+  'hud.clock.day': 'Day {day}',
+  'hud.coins.balance': '{coins} coins',
+  /** The odds under an event choice, and the name of a timed action's ring. */
+  'hud.event.chance': '{chance} it goes your way.',
+  'hud.action.progress': 'Progress',
 
   'join.name.label': 'Your name',
   'join.name.placeholder': 'Raccoon',
   'join.code.label': 'Flat code (leave empty to open a new one)',
   'join.code.placeholder': 'BCDF',
+
+  /*
+   * What each emote mark is, in words. The screen reader used to be handed
+   * the protocol's own enum — "Emote: zzz" — which is a wire value, not a
+   * sentence, and §6 bars debug text from anything a player can reach.
+   */
+  'emote.alert': 'Something is up',
+  'emote.question': 'Asking a question',
+  'emote.heart': 'Very happy',
+  'emote.zzz': 'Sleepy',
 } as const;
 
 export type CopyId = keyof typeof SHELL_COPY;

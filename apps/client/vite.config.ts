@@ -29,10 +29,19 @@ const workspaceSource = Object.fromEntries(
 /**
  * Two pages: the game shell at `/`, and the network layer's own harness at
  * `/net.html`, which is what the two-browser end-to-end test drives.
+ *
+ * The harness is a developer tool — its own header calls it a stand-in for
+ * the start screen — and it was being published with the game, so anyone
+ * with the URL could open an unfinished page on the live site. It is left
+ * out when `ROOMATE_HARNESS=off`, which `build:web` sets and which is the
+ * command Vercel runs. A plain `pnpm build` still includes it, so the
+ * end-to-end suite can drive a production build locally.
  */
+const withHarness = process.env['ROOMATE_HARNESS'] !== 'off';
+
 const input = {
   main: fileURLToPath(new URL('./index.html', import.meta.url)),
-  net: fileURLToPath(new URL('./net.html', import.meta.url)),
+  ...(withHarness ? { net: fileURLToPath(new URL('./net.html', import.meta.url)) } : {}),
 };
 
 /**

@@ -65,7 +65,16 @@
   font-size: var(--t-small);
   line-height: 1.15;
   color: var(--c-cream-soft);
-  max-width: 11ch;
+  /*
+   * Wide enough for the longest thing a roommate can be doing. At 11ch the
+   * one label that did not fit was "Hanging about" — the Freeloader's
+   * afternoon goal, and the day now starts at 14:00, so "Hanging abo..."
+   * was the first thing on screen in three of the five proof shots. The
+   * name line above is wider than this, so the plate costs nothing to
+   * widen. `goalLabels.test.ts` in packages/content fails if a new label
+   * outgrows it again.
+   */
+  max-width: 14ch;
   overflow: hidden;
   text-overflow: ellipsis;
   /* Collapses to nothing rather than reserving the row, so a far plate is a

@@ -52,6 +52,24 @@ interface PendingInput {
   seq: number;
 }
 
+/**
+ * Thrown by `onCreate` when the building filled between the route's own cap
+ * check and the room actually opening.
+ *
+ * It is a class rather than a message the route matches on, because the
+ * route has to turn it into a status code and matching an English sentence
+ * breaks the first time somebody rewords it. The status matters: 503 is
+ * what the client maps to "the building is full", and any other status
+ * reaches the player as "the house server did not answer, check your
+ * connection" — their wifi blamed for our capacity.
+ */
+export class BuildingFull extends Error {
+  constructor() {
+    super('The building is full. Try again in a minute.');
+    this.name = 'BuildingFull';
+  }
+}
+
 export class HouseRoom extends Room<{ state: HouseState }> {
   override maxClients = NET.maxPlayers;
 
@@ -122,7 +140,7 @@ export class HouseRoom extends Room<{ state: HouseState }> {
     // `>=`, not `>`: at MAX_ROOMS rooms the building is full, and `>` let
     // one more in.
     if (existing.length >= MAX_ROOMS) {
-      throw new Error('The building is full. Try again in a minute.');
+      throw new BuildingFull();
     }
 
     this.state.code = code;

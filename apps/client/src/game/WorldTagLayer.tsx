@@ -8,7 +8,7 @@
  */
 
 import { useCallback } from 'react';
-import { FLAT_3B, WORLD_TAGS } from '@roomate/content';
+import { EMOTE_COPY, FLAT_3B, t, WORLD_TAGS } from '@roomate/content';
 import { tagAnchor } from '@roomate/sim';
 import { Hand } from 'lucide-react';
 import { ActionTag, cx, useIsWide } from '../ui/index.ts';
@@ -92,7 +92,7 @@ export function WorldTagLayer({ game, focusRef }: WorldTagLayerProps): React.JSX
           <ActionTag
             label=""
             icon={<EmoteIcon size={18} aria-hidden />}
-            name={`Emote: ${emote.mark}`}
+            name={t(EMOTE_COPY[emote.mark])}
             testId="emote-mark"
           />
         </div>

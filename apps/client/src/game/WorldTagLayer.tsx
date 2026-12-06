@@ -57,19 +57,29 @@ export function WorldTagLayer({ game, focusRef }: WorldTagLayerProps): React.JSX
         const object = FLAT_3B.objects.find((o) => o.id === target.objectId);
         const first = target.interactions[0];
         if (!object || !first) return null;
-        // `nearby` arrives sorted by distance, so the first entry is the one
-        // the action button is aimed at: it is the only one that needs words.
+        /*
+         * `nearby` arrives sorted by distance, so the first entry is the one
+         * the action button is aimed at — which is exactly why it does not
+         * get words. The button in the thumb corner already reads "Water
+         * Plant, the plant"; putting the same two words on a pill over the
+         * plant said it twice on a 390-wide screen, and the long pill was
+         * also the one that had to slide to stay on screen, which pulled its
+         * tail off the plant and onto the wall behind it. It is a gold pip
+         * instead: the room marks which object the button means, and the
+         * button does the talking.
+         */
         const primary = index === 0;
         const point = tagAnchor(object);
         return (
           <div
             key={target.objectId}
-            className={cx(styles.worldAnchor, !primary && own.secondary)}
+            className={cx(styles.worldAnchor, primary ? own.primary : own.secondary)}
             ref={anchor(target.objectId, () => point)}
           >
             <ActionTag
-              label={primary ? first.tag : ''}
+              label=""
               icon={<Hand size={14} aria-hidden />}
+              name={first.tag}
               onClick={() => {
                 game.interact(target.objectId, first.verb);
               }}

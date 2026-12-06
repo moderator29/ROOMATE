@@ -15,11 +15,14 @@ import { Roommates } from '../scene/Roommates.tsx';
 import { Joystick } from '../input/Joystick.tsx';
 import { useInput } from '../input/useInput.ts';
 import { Hud } from '../hud/Hud.tsx';
+import { AdaptiveQuality } from '../perf/AdaptiveQuality.tsx';
 import { FocusRing } from './FocusRing.tsx';
 import { PropAnimator } from './PropAnimator.tsx';
 import { TagProjector } from './TagProjector.tsx';
 import { WorldTagLayer } from './WorldTagLayer.tsx';
+import { GameApiProvider } from './GameApiContext.tsx';
 import { useGame } from './useGame.ts';
+import { useProfile } from '../state/profile.ts';
 
 /** How far up the raccoon the camera aims, in metres. */
 const CAMERA_AIM_HEIGHT = 0.6;
@@ -29,10 +32,23 @@ export interface FlatGameProps {
   /** Anything stable. The same seed lives the same week of events. */
   readonly seed?: string;
   readonly onSettings?: () => void;
+  /**
+   * The screen's own overlays: the pause button, the sheet, the recap. They
+   * sit inside the flat's box and inside its provider, so a menu can send an
+   * intent without the game being drilled through every one of them.
+   */
+  readonly children?: React.ReactNode;
 }
 
-export function FlatGame({ characterId, seed, onSettings }: FlatGameProps): React.JSX.Element {
+export function FlatGame({
+  characterId,
+  seed,
+  onSettings,
+  children,
+}: FlatGameProps): React.JSX.Element {
   const input = useInput();
+  // Which thumb steers, from the player's own settings.
+  const stickSide = useProfile((s) => s.settings.stickSide);
   const obstacles = useMemo(() => buildObstacles(FLAT_3B), []);
 
   const spawn = useMemo(() => FLAT_3B.spawnPoints[0] ?? { x: 2, z: 2 }, []);
@@ -66,10 +82,20 @@ export function FlatGame({ characterId, seed, onSettings }: FlatGameProps): Reac
         <TagProjector />
         <PropAnimator />
         <FocusRing />
+        {/*
+          The pixel-ratio ladder and the hidden-tab pause. It only ran inside
+          the multiplayer harness before, so in the flat — which is the game
+          — nothing stepped the quality down on a struggling phone, nothing
+          stopped rendering when the tab went away, and the graphics choice in
+          Settings moved nothing. The ratio was capped at 2 by the canvas's
+          own static `dpr`, which is the one part of §3 that was holding.
+        */}
+        <AdaptiveQuality />
       </HouseScene>
       <WorldTagLayer game={game} focusRef={focus} />
-      <Joystick onChange={input.setStick} />
+      <Joystick onChange={input.setStick} side={stickSide} />
       <Hud game={game} {...(onSettings === undefined ? {} : { onSettings })} />
+      <GameApiProvider value={game}>{children}</GameApiProvider>
     </div>
   );
 }

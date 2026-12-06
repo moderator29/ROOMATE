@@ -28,3 +28,28 @@
     transition: none;
   }
 }
+
+/*
+ * The nearest object's pip.
+ *
+ * It is the one the action button will fire, so the room has to say which
+ * object that is — the button names the verb, this names the place. Gold,
+ * because the action button is gold, and the two reading as a pair is the
+ * whole point. Full size and full opacity against the shrunken secondaries.
+ */
+.primary {
+  transform: scale(1);
+  opacity: 1;
+}
+
+.primary button,
+.primary span {
+  border-color: var(--c-gold);
+  box-shadow: 0 0 0 2px var(--c-gold-deep, var(--c-gold));
+}
+
+@media (hover: hover) {
+  .primary button:hover {
+    transform: translateY(-1px);
+  }
+}

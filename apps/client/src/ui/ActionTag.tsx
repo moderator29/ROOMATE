@@ -10,6 +10,12 @@ export interface ActionTagProps {
   /** Shown but refused: the raccoon is too tired, the sink is already clean. */
   readonly disabled?: boolean;
   readonly testId?: string;
+  /**
+   * What a screen reader should call it when `label` is empty. An icon-only
+   * tag — a pip in the room, where the words would repeat the action button
+   * beside it — still has to say what it does out loud.
+   */
+  readonly name?: string | undefined;
 }
 
 /**
@@ -23,6 +29,7 @@ export function ActionTag({
   onClick,
   disabled = false,
   testId,
+  name,
 }: ActionTagProps): React.JSX.Element {
   const content = (
     <>
@@ -35,7 +42,7 @@ export function ActionTag({
 
   if (!onClick) {
     return (
-      <span className={styles.tag} data-testid={testId}>
+      <span className={styles.tag} data-testid={testId} aria-label={name}>
         {content}
       </span>
     );
@@ -47,6 +54,7 @@ export function ActionTag({
       className={cx(styles.tag, styles.pressable)}
       onClick={onClick}
       disabled={disabled}
+      aria-label={name}
       data-testid={testId}
     >
       {content}

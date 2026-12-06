@@ -1,0 +1,130 @@
+/**
+ * The two rules the Jar store owns that nothing in `packages/sim` can check:
+ * how a handle is chosen, and how the ledger catches up with a purse that
+ * moved behind its back.
+ *
+ * Everything else about money is the simulation's, and is tested there.
+ */
+
+import { describe, expect, it } from 'vitest';
+import { credit, ledgerBalances, openWallet, type Wallet } from '@roomate/sim';
+import { coins } from '@roomate/content';
+import { DEFAULT_HANDLE, handleFor, parseJar, reconcile } from './jar.ts';
+
+const AT = { day: 3, minuteOfDay: 540 };
+
+describe('the handle a player is paid at', () => {
+  it('uses the one they set in the Den', () => {
+    expect(handleFor('tinroof', 'Scrapper')).toBe('tinroof');
+  });
+
+  it('falls back to their name, lowercased', () => {
+    expect(handleFor('', 'Scrapper')).toBe('scrapper');
+  });
+
+  it('strips what a username may not hold', () => {
+    expect(handleFor('', 'Big Boss!')).toBe('bigboss');
+  });
+
+  it('refuses to invent one a transfer could not reach', () => {
+    // Two letters is below the wallet's floor, so this must not ship as a
+    // handle: a player would be given an address nobody can send to.
+    expect(handleFor('', 'Al')).toBe(DEFAULT_HANDLE);
+    expect(handleFor('no', '')).toBe(DEFAULT_HANDLE);
+  });
+});
+
+describe('catching up with the purse', () => {
+  const empty = openWallet('scrapper');
+
+  it('writes the first difference as an opening balance', () => {
+    const caught = reconcile(empty, coins(320), AT);
+    expect(caught.balanceMinor).toBe(coins(320));
+    expect(caught.ledger).toHaveLength(1);
+    expect(caught.ledger[0]?.note).toBe('Opening balance');
+    expect(ledgerBalances(caught)).toBe(true);
+  });
+
+  it('writes money that arrived in the flat as one line in', () => {
+    const opened = reconcile(empty, coins(320), AT);
+    const earned = reconcile(opened, coins(365), AT);
+    expect(earned.ledger).toHaveLength(2);
+    expect(earned.ledger[1]?.kind).toBe('earn');
+    expect(earned.ledger[1]?.amountMinor).toBe(coins(45));
+    expect(ledgerBalances(earned)).toBe(true);
+  });
+
+  it('writes money that left in the flat as one line out', () => {
+    const opened = reconcile(empty, coins(320), AT);
+    const spent = reconcile(opened, coins(300), AT);
+    expect(spent.ledger[1]?.kind).toBe('spend');
+    expect(spent.ledger[1]?.amountMinor).toBe(coins(20));
+    expect(spent.balanceMinor).toBe(coins(300));
+    expect(ledgerBalances(spent)).toBe(true);
+  });
+
+  it('writes nothing at all when the two already agree', () => {
+    const opened = reconcile(empty, coins(320), AT);
+    expect(reconcile(opened, coins(320), AT)).toBe(opened);
+  });
+
+  it('leaves the wallet alone rather than inventing a fractional entry', () => {
+    // A corrupt save could hand over a purse that is not whole minor units.
+    // `debit` refuses it, and the wallet must come back untouched.
+    const opened = reconcile(empty, coins(320), AT);
+    expect(reconcile(opened, coins(320) - 0.5, AT)).toBe(opened);
+  });
+
+  it('keeps the ledger adding up over a run of catch-ups', () => {
+    let wallet: Wallet = empty;
+    for (const purse of [coins(320), coins(365), coins(300), coins(901), coins(12)]) {
+      wallet = reconcile(wallet, purse, AT);
+    }
+    expect(wallet.balanceMinor).toBe(coins(12));
+    expect(ledgerBalances(wallet)).toBe(true);
+  });
+
+  it('does not take a balance below nought', () => {
+    // A purse below zero cannot happen, and if it ever did the Jar must not
+    // write a debit the wallet would refuse and then claim it had.
+    const opened = reconcile(empty, coins(10), AT);
+    expect(reconcile(opened, -coins(5), AT)).toBe(opened);
+  });
+});
+
+describe('a stored jar that cannot be trusted', () => {
+  it('reads a sound one back whole', () => {
+    const wallet = credit(openWallet('scrapper'), coins(50), 'earn', 'Chore', AT);
+    const ledger = wallet.ok ? wallet.wallet.ledger : [];
+    const read = parseJar({
+      ledger,
+      potMinor: coins(10),
+      goals: [],
+      nextGoalId: 1,
+      requests: [],
+      nextRequestId: 1,
+      papers: [{ id: 'resident-card', issuedDay: 1 }],
+    });
+    expect(read.ledger).toHaveLength(1);
+    expect(read.potMinor).toBe(coins(10));
+  });
+
+  it('costs the player one bad field, not the whole jar', () => {
+    const read = parseJar({
+      ledger: [],
+      potMinor: -5,
+      goals: 'not a list',
+      nextGoalId: 0,
+      requests: [],
+      nextRequestId: 1,
+      papers: [{ id: 'resident-card', issuedDay: 1 }],
+    });
+    expect(read.potMinor).toBe(0);
+    expect(read.goals).toEqual([]);
+    expect(read.papers).toHaveLength(1);
+  });
+
+  it('gives a fresh jar back when there is nothing readable at all', () => {
+    expect(parseJar('rubbish').papers[0]?.id).toBe('resident-card');
+  });
+});

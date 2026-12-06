@@ -1,0 +1,222 @@
+.quiet {
+  margin: 0;
+  font-size: var(--t-small);
+  line-height: var(--lh-body);
+  color: var(--c-cream-soft);
+}
+
+.people {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}
+
+.footer {
+  padding: var(--s-3) var(--s-4) calc(var(--s-3) + var(--safe-bottom));
+}
+
+.stops {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  margin: var(--s-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stop {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s-2);
+  padding: var(--s-2) var(--s-3);
+  border-radius: var(--radius-m);
+  background: var(--c-coral-fill);
+  color: var(--c-cream);
+  font-size: var(--t-small);
+  line-height: var(--lh-body);
+}
+
+.stop svg {
+  flex: none;
+  margin-top: 2px;
+}
+
+.didYouMean {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+  width: 100%;
+  min-height: var(--touch-min);
+  margin-top: var(--s-3);
+  padding: var(--s-3);
+  border: 1px solid var(--c-gold);
+  border-radius: var(--radius-m);
+  background: var(--c-night-lift);
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--dur-fast) var(--ease);
+}
+
+.didYouMean:hover {
+  background: var(--c-night);
+}
+
+.didYouMean:active {
+  box-shadow: var(--shadow-press);
+}
+
+.didYouMeanLine {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: var(--t-body);
+  color: var(--c-cream);
+  overflow-wrap: anywhere;
+}
+
+.didYouMeanAction {
+  font-size: var(--t-small);
+  color: var(--c-gold);
+  overflow-wrap: anywhere;
+}
+
+.failure {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s-2);
+  margin-top: var(--s-3);
+  padding: var(--s-3);
+  border: 1px solid var(--c-coral);
+  border-radius: var(--radius-m);
+  background: var(--c-night-lift);
+}
+
+.failureLine {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: var(--t-body);
+  color: var(--c-cream);
+}
+
+.failureReason {
+  margin: 0;
+  font-size: var(--t-small);
+  line-height: var(--lh-body);
+  color: var(--c-coral-text);
+}
+
+.guardHeading {
+  margin: 0 0 var(--s-3);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: var(--t-heading);
+  color: var(--c-cream);
+}
+
+.cares {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.care {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s-2);
+  padding: var(--s-3);
+  border-radius: var(--radius-m);
+  background: var(--c-night-lift);
+  border: 1px solid var(--c-warn);
+  color: var(--c-cream);
+  font-size: var(--t-small);
+  line-height: var(--lh-body);
+}
+
+.care svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--c-warn);
+}
+
+.about {
+  display: block;
+  margin-top: var(--s-1);
+  font-family: var(--font-display);
+  color: var(--c-gold);
+  overflow-wrap: anywhere;
+}
+
+.guardSum {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  margin: var(--s-4) 0;
+  padding: var(--s-3);
+  border-radius: var(--radius-m);
+  background: var(--c-night-deep);
+}
+
+.guardTo {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: var(--t-body);
+  color: var(--c-cream-soft);
+  overflow-wrap: anywhere;
+}
+
+.guardActions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+}
+
+.receipt {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s-2);
+  text-align: center;
+}
+
+.receiptMark {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: var(--radius-pill);
+  background: var(--c-jade-fill);
+  color: var(--c-cream);
+}
+
+.receiptTitle {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: var(--t-title);
+  line-height: var(--lh-heading);
+  color: var(--c-cream);
+}
+
+.receiptLine {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-1);
+  margin: 0;
+  font-size: var(--t-small);
+  line-height: var(--lh-body);
+  color: var(--c-cream-soft);
+  overflow-wrap: anywhere;
+}
+
+.receiptActions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  margin-top: var(--s-4);
+}

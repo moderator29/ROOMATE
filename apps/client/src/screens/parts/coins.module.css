@@ -1,0 +1,47 @@
+.coins {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-1);
+  font-family: var(--font-display);
+  font-weight: 800;
+  color: var(--c-cream);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.mark {
+  display: block;
+  flex: none;
+}
+
+.sign {
+  margin-right: calc(var(--s-1) * -1);
+  color: var(--c-cream-soft);
+}
+
+.hero {
+  font-size: var(--t-display);
+  line-height: var(--lh-heading);
+  gap: var(--s-2);
+}
+
+.row {
+  font-size: var(--t-heading);
+  line-height: var(--lh-heading);
+}
+
+.small {
+  font-size: var(--t-small);
+  line-height: var(--lh-body);
+  font-family: var(--font-text);
+  font-weight: 700;
+  color: var(--c-cream-soft);
+}
+
+.in {
+  color: var(--c-jade);
+}
+
+.in .sign {
+  color: var(--c-jade);
+}

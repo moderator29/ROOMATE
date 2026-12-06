@@ -1,4 +1,4 @@
-import { Backpack, CalendarDays, Map, Play, Shirt, Settings, Trophy } from 'lucide-react';
+import { Backpack, CalendarDays, Coins, Map, Play, Shirt, Settings, Trophy } from 'lucide-react';
 import { t } from '@roomate/content';
 import {
   Chip,
@@ -79,6 +79,11 @@ const QUICK_LINKS: readonly {
   readonly label: string;
   readonly icon: React.JSX.Element;
 }[] = [
+  {
+    route: 'jar',
+    label: t('jar.title'),
+    icon: <Coins size={16} strokeWidth={2.6} aria-hidden />,
+  },
   {
     route: 'inventory',
     label: t('tab.inventory'),

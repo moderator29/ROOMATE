@@ -13,6 +13,12 @@ import {
   LeaderboardScreen,
   MapScreen,
   ProfileScreen,
+  JarScreen,
+  SendScreen,
+  AskScreen,
+  TrailScreen,
+  StashScreen,
+  PapersScreen,
   SettingsScreen,
   ShopScreen,
   StatsScreen,
@@ -97,6 +103,18 @@ function Page({ route }: { readonly route: Route }): React.JSX.Element {
       return <EventsScreen />;
     case 'profile':
       return <ProfileScreen />;
+    case 'jar':
+      return <JarScreen />;
+    case 'send':
+      return <SendScreen />;
+    case 'ask':
+      return <AskScreen />;
+    case 'trail':
+      return <TrailScreen />;
+    case 'stash':
+      return <StashScreen />;
+    case 'papers':
+      return <PapersScreen />;
     case 'raccoon':
       return <CharacterTestScreen />;
     case 'play':

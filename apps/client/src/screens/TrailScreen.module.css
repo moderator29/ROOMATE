@@ -1,0 +1,125 @@
+.totals {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--s-2);
+  margin: var(--s-3) 0;
+  padding: var(--s-3);
+  border-radius: var(--radius-m);
+  background: var(--c-night-deep);
+}
+
+.total {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+  min-width: 0;
+}
+
+.total dt {
+  font-size: var(--t-small);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--c-cream-soft);
+}
+
+.total dd {
+  margin: 0;
+}
+
+.negative dd {
+  color: var(--c-coral-text);
+}
+
+.lines {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  width: 100%;
+  min-height: var(--touch-min);
+  padding: var(--s-2) var(--s-3);
+  border: 0;
+  border-radius: var(--radius-s);
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--dur-fast) var(--ease);
+}
+
+.line:hover {
+  background: var(--c-night-lift);
+}
+
+.line:active {
+  background: var(--c-night-lift);
+  box-shadow: var(--shadow-press);
+}
+
+.lineWhat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.lineKind {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: var(--t-small);
+  color: var(--c-cream);
+}
+
+.lineNote {
+  font-size: var(--t-small);
+  line-height: var(--lh-body);
+  color: var(--c-cream-soft);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.detail {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s-2);
+}
+
+.detailKind {
+  font-size: var(--t-small);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--c-gold);
+}
+
+.detailNote {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: var(--t-heading);
+  line-height: var(--lh-heading);
+  color: var(--c-cream);
+  overflow-wrap: anywhere;
+}
+
+.detailMeta {
+  display: flex;
+  align-items: center;
+  gap: var(--s-1);
+  margin: 0;
+  font-size: var(--t-small);
+  line-height: var(--lh-body);
+  color: var(--c-cream-soft);
+  overflow-wrap: anywhere;
+}

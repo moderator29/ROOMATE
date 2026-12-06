@@ -12,6 +12,11 @@ export interface FieldProps {
   /** Shown while there is no error. */
   readonly hint?: string;
   readonly maxLength?: number;
+  /**
+   * `numeric` brings up the digit keypad on a phone and stops the browser
+   * capitalising what is typed. A money amount is not a name.
+   */
+  readonly mode?: 'text' | 'numeric';
   readonly showCount?: boolean;
   readonly disabled?: boolean;
   readonly testId?: string;
@@ -26,6 +31,7 @@ export function Field({
   error = null,
   hint,
   maxLength,
+  mode = 'text',
   showCount = false,
   disabled = false,
   testId,
@@ -47,7 +53,8 @@ export function Field({
         maxLength={maxLength}
         disabled={disabled}
         autoComplete="off"
-        autoCapitalize="words"
+        inputMode={mode}
+        autoCapitalize={mode === 'numeric' ? 'off' : 'words'}
         spellCheck={false}
         aria-invalid={error !== null}
         aria-describedby={messageId}

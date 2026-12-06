@@ -1,0 +1,96 @@
+.rows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: var(--s-2) var(--s-3);
+  padding: var(--s-3);
+  border-radius: var(--radius-m);
+  background: var(--c-night-lift);
+  border: 1px solid var(--c-night-line);
+}
+
+.mark {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-s);
+  background: var(--c-night-deep);
+  color: var(--c-jade);
+}
+
+.name {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: var(--t-body);
+  color: var(--c-cream);
+  min-width: 0;
+}
+
+.state {
+  justify-self: end;
+}
+
+.fee {
+  display: inline-flex;
+}
+
+.body {
+  grid-column: 2 / span 2;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.line {
+  font-size: var(--t-small);
+  line-height: var(--lh-body);
+  color: var(--c-cream);
+}
+
+.quiet {
+  font-size: var(--t-small);
+  line-height: var(--lh-body);
+  color: var(--c-cream-soft);
+}
+
+.soon .mark {
+  background: var(--c-gold-deep);
+  color: var(--c-cream);
+}
+
+.gone {
+  border-color: var(--c-coral);
+}
+
+.gone .mark {
+  background: var(--c-coral-fill);
+  color: var(--c-cream);
+}
+
+.gone .name {
+  color: var(--c-coral-text);
+}
+
+.missing {
+  background: transparent;
+  border-style: dashed;
+}
+
+.missing .mark {
+  color: var(--c-cream-soft);
+}
+
+.missing .name {
+  color: var(--c-cream-soft);
+}

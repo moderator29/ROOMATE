@@ -1,0 +1,444 @@
+/**
+ * The Jar: the player's wallet, as the shell holds it.
+ *
+ * Every rule about money already exists in `packages/sim/src/economy`. This
+ * store owns none of them. It holds the state those functions take and give
+ * back — a ledger, a pot, some goals, some requests, some papers — writes it
+ * to localStorage, and calls into the simulation for every movement. There is
+ * no arithmetic on a balance anywhere in this file or in any screen above it.
+ *
+ * **One balance, not two.** `profile.coinsMinor` is what the rest of the app
+ * already reads: the coin chip, the shop, the day recap. The ledger here is
+ * the account of how that number got where it is. They are kept in step two
+ * ways:
+ *
+ * - every movement the Jar makes moves the profile by the same amount, in
+ *   the same call;
+ * - `reconcile` catches anything that moved the purse without telling the
+ *   Jar — a shop purchase, a chore wage — and writes it into the Trail as one
+ *   line, so the ledger still adds up to the balance it claims.
+ *
+ * Nothing here sells coins for real money, and nothing ever will.
+ */
+
+import { useEffect } from 'react';
+import { create } from 'zustand';
+import { z } from 'zod';
+import {
+  askFor,
+  cancelRequest,
+  credit,
+  debit,
+  declineRequest,
+  deposit,
+  isUsername,
+  normaliseUsername,
+  openGoal,
+  openWallet,
+  payRequest,
+  transfer,
+  withdraw,
+  type Goal,
+  type MoneyRequest,
+  type Savings,
+  type Txn,
+  type TxnKind,
+  type Wallet,
+  type WalletClock,
+} from '@roomate/sim';
+import { PURSE, t, type HeldDocument } from '@roomate/content';
+import { useProfile } from './profile.ts';
+import { useDayRecap } from './dayRecap.ts';
+import { useGameStore } from '../game/store.ts';
+import { reportSaveIssue } from './saveHealth.ts';
+
+const STORAGE_KEY = 'roomate.jar.v1';
+
+/** The handle a player falls back to before they have named themselves. */
+export const DEFAULT_HANDLE = 'roomate';
+
+/** The paper every raccoon has from the day they move in. */
+const FIRST_PAPER: HeldDocument = { id: 'resident-card', issuedDay: 1 };
+
+const TXN_KINDS = [
+  'earn',
+  'spend',
+  'transfer-out',
+  'transfer-in',
+  'refund',
+  'rent',
+  'bill',
+] as const satisfies readonly TxnKind[];
+
+const txnSchema: z.ZodType<Txn> = z.object({
+  id: z.number().int().positive(),
+  kind: z.enum(TXN_KINDS),
+  amountMinor: z.number().int().positive(),
+  balanceAfter: z.number().int(),
+  day: z.number().int().nonnegative(),
+  minuteOfDay: z.number().nonnegative(),
+  counterparty: z.string(),
+  note: z.string(),
+});
+
+/*
+ * Rebuilt field by field rather than passed straight through: `Goal` says
+ * `itemId?: string`, and a key that is present and undefined is not the same
+ * thing as a key that is absent. The two optional fields are therefore only
+ * spread in when they are really there.
+ */
+const goalSchema = z
+  .object({
+    id: z.number().int().positive(),
+    label: z.string().min(1),
+    targetMinor: z.number().int().positive(),
+    itemId: z.string().optional(),
+    openedDay: z.number().int().nonnegative(),
+    reachedDay: z.number().int().nonnegative().optional(),
+  })
+  .transform(
+    (raw): Goal => ({
+      id: raw.id,
+      label: raw.label,
+      targetMinor: raw.targetMinor,
+      openedDay: raw.openedDay,
+      ...(raw.itemId === undefined ? {} : { itemId: raw.itemId }),
+      ...(raw.reachedDay === undefined ? {} : { reachedDay: raw.reachedDay }),
+    }),
+  );
+
+const requestSchema: z.ZodType<MoneyRequest> = z.object({
+  id: z.number().int().positive(),
+  from: z.string(),
+  to: z.string(),
+  amountMinor: z.number().int().positive(),
+  note: z.string(),
+  day: z.number().int().nonnegative(),
+  minuteOfDay: z.number().nonnegative(),
+  status: z.enum(['pending', 'paid', 'declined', 'cancelled', 'expired']),
+});
+
+const paperSchema: z.ZodType<HeldDocument> = z.object({
+  id: z.string().min(1),
+  issuedDay: z.number().int().nonnegative(),
+});
+
+/**
+ * Every field carries its own fallback, the same rule the profile keeps: one
+ * unreadable goal must cost the player that goal and not their whole ledger.
+ */
+const persistedSchema = z.object({
+  ledger: z.array(txnSchema).catch([]),
+  potMinor: z.number().int().nonnegative().catch(0),
+  goals: z.array(goalSchema).catch([]),
+  nextGoalId: z.number().int().positive().catch(1),
+  requests: z.array(requestSchema).catch([]),
+  nextRequestId: z.number().int().positive().catch(1),
+  papers: z.array(paperSchema).catch([FIRST_PAPER]),
+});
+export type PersistedJar = z.infer<typeof persistedSchema>;
+
+const DEFAULTS: PersistedJar = {
+  ledger: [],
+  potMinor: 0,
+  goals: [],
+  nextGoalId: 1,
+  requests: [],
+  nextRequestId: 1,
+  papers: [FIRST_PAPER],
+};
+
+/** Read one stored jar. Exported so the save rules are testable without a browser. */
+export function parseJar(stored: unknown): PersistedJar {
+  const result = persistedSchema.safeParse(stored);
+  return result.success ? result.data : DEFAULTS;
+}
+
+function read(): PersistedJar {
+  let raw: string | null = null;
+  try {
+    raw = window.localStorage.getItem(STORAGE_KEY);
+  } catch {
+    reportSaveIssue('blocked');
+    return DEFAULTS;
+  }
+  if (raw === null) return DEFAULTS;
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    return parseJar(parsed);
+  } catch {
+    reportSaveIssue('unreadable');
+    return DEFAULTS;
+  }
+}
+
+function write(jar: PersistedJar): void {
+  try {
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(jar));
+  } catch {
+    reportSaveIssue('blocked');
+  }
+}
+
+/**
+ * The handle other players send coins to.
+ *
+ * The Den lets a player set one. Until they have, it is built from the name
+ * they chose, so nobody has to invent a second identity before they can be
+ * paid. Anything the wallet would not accept — too short, spaces,
+ * punctuation — falls back rather than producing a name no transfer reaches.
+ */
+export function handleFor(handle: string, name: string): string {
+  if (isUsername(handle)) return normaliseUsername(handle);
+  const stripped = normaliseUsername(name).replace(/[^a-z0-9_-]/g, '');
+  return isUsername(stripped) ? normaliseUsername(stripped) : DEFAULT_HANDLE;
+}
+
+/** The player's own handle, live. */
+function ownHandle(): string {
+  const profile = useProfile.getState();
+  return handleFor(profile.handle, profile.name);
+}
+
+/**
+ * Put the ledger back in step with the purse.
+ *
+ * The shop, a chore wage and the rent all move `profile.coinsMinor` without
+ * going through the Jar. Rather than let the Trail quietly disagree with the
+ * balance above it, the difference is written down as one line: money in, or
+ * money out, with a note saying it happened in the flat. The first one on an
+ * empty ledger is the opening balance.
+ *
+ * Pure, and the only place the two numbers are ever compared. The movement
+ * itself is `credit` and `debit` from the simulation, so a difference that
+ * cannot be written — a fraction arriving from a corrupt save — leaves the
+ * wallet exactly as it was rather than inventing an entry.
+ */
+export function reconcile(wallet: Wallet, purseMinor: number, at: WalletClock): Wallet {
+  const gap = purseMinor - wallet.balanceMinor;
+  if (gap === 0) return wallet;
+  if (gap > 0) {
+    const note = wallet.ledger.length === 0 ? t('jar.note.opening') : t('jar.note.earned');
+    const moved = credit(wallet, gap, 'earn', note, at);
+    return moved.ok ? moved.wallet : wallet;
+  }
+  const moved = debit(wallet, -gap, 'spend', t('jar.note.spent'), at);
+  return moved.ok ? moved.wallet : wallet;
+}
+
+export interface JarStore extends PersistedJar {
+  /** The wallet the simulation's functions take. Rebuilt from the ledger. */
+  readonly wallet: Wallet;
+  readonly savings: Savings;
+  /** Writes whatever moved the purse behind the Jar's back into the Trail. */
+  readonly sync: (purseMinor: number, at: WalletClock) => void;
+  readonly send: (to: string, amountMinor: number, note: string, at: WalletClock) => Sent;
+  readonly ask: (to: string, amountMinor: number, note: string, at: WalletClock) => Asked;
+  readonly pay: (requestId: number, at: WalletClock) => Settled;
+  readonly decline: (requestId: number) => void;
+  readonly cancel: (requestId: number) => void;
+  readonly putBy: (amountMinor: number, at: WalletClock) => Moved;
+  readonly takeOut: (amountMinor: number, at: WalletClock) => Moved;
+  readonly saveFor: (label: string, targetMinor: number, today: number) => Opened;
+  readonly reset: () => void;
+}
+
+/** What a send gave back: the entry it wrote, or the reason it did not happen. */
+export type Sent = { readonly ok: true; readonly txn: Txn } | { readonly ok: false; readonly reason: string };
+export type Asked =
+  | { readonly ok: true; readonly request: MoneyRequest }
+  | { readonly ok: false; readonly reason: string };
+export type Settled = { readonly ok: true } | { readonly ok: false; readonly reason: string };
+export type Moved = { readonly ok: true } | { readonly ok: false; readonly reason: string };
+export type Opened =
+  | { readonly ok: true; readonly goal: Goal }
+  | { readonly ok: false; readonly reason: string };
+
+/** Rebuild the wallet the simulation takes from what was stored. */
+function walletFrom(jar: PersistedJar, username: string): Wallet {
+  const last = jar.ledger.at(-1);
+  return {
+    username,
+    balanceMinor: last?.balanceAfter ?? 0,
+    ledger: jar.ledger,
+  };
+}
+
+export const useJar = create<JarStore>((set, get) => {
+  const stored = read();
+  const username = ownHandle();
+
+  /** Store the wallet a simulation call handed back, and mirror the purse. */
+  const land = (wallet: Wallet, purseDelta: number): void => {
+    set({ ledger: [...wallet.ledger], wallet });
+    if (purseDelta !== 0) useProfile.getState().addCoins(purseDelta);
+    write(snapshot(get()));
+  };
+
+  return {
+    ...stored,
+    wallet: walletFrom(stored, username),
+    savings: { username, potMinor: stored.potMinor },
+
+    sync: (purseMinor, at) => {
+      const wallet = get().wallet;
+      const next = reconcile(wallet, purseMinor, at);
+      if (next === wallet) return;
+      set({ ledger: [...next.ledger], wallet: next });
+      write(snapshot(get()));
+    },
+
+    send: (to, amountMinor, note, at) => {
+      const wallet = get().wallet;
+      /*
+       * The other side of the transfer is a wallet we do not hold: the
+       * server owns every other player's ledger. `transfer` is still the
+       * only way the coins move, so conservation and the refusals are the
+       * simulation's, and only the sender's half is kept.
+       */
+      const moved = transfer(wallet, openWallet(normaliseUsername(to)), amountMinor, note, at);
+      if (!moved.ok) return { ok: false, reason: moved.reason };
+      const txn = moved.from.ledger.at(-1);
+      if (txn === undefined) return { ok: false, reason: t('send.failed') };
+      land(moved.from, -amountMinor);
+      return { ok: true, txn };
+    },
+
+    ask: (to, amountMinor, note, at) => {
+      const { nextRequestId, requests, wallet } = get();
+      const made = askFor(nextRequestId, wallet.username, to, amountMinor, note, at);
+      if (!made.ok) return { ok: false, reason: made.reason };
+      set({ requests: [...requests, made.request], nextRequestId: nextRequestId + 1 });
+      write(snapshot(get()));
+      return { ok: true, request: made.request };
+    },
+
+    pay: (requestId, at) => {
+      const { requests, wallet } = get();
+      const request = requests.find((candidate) => candidate.id === requestId);
+      if (request === undefined) return { ok: false, reason: t('send.failed') };
+      const settled = payRequest(request, wallet, openWallet(request.from), at);
+      if (!settled.ok) return { ok: false, reason: settled.reason };
+      set({
+        requests: requests.map((candidate) =>
+          candidate.id === requestId ? settled.request : candidate,
+        ),
+      });
+      land(settled.payer, -request.amountMinor);
+      return { ok: true };
+    },
+
+    decline: (requestId) => {
+      const requests = get().requests;
+      const request = requests.find((candidate) => candidate.id === requestId);
+      if (request === undefined) return;
+      const turned = declineRequest(request);
+      if (!turned.ok) return;
+      set({
+        requests: requests.map((candidate) =>
+          candidate.id === requestId ? turned.request : candidate,
+        ),
+      });
+      write(snapshot(get()));
+    },
+
+    cancel: (requestId) => {
+      const requests = get().requests;
+      const request = requests.find((candidate) => candidate.id === requestId);
+      if (request === undefined) return;
+      const taken = cancelRequest(request);
+      if (!taken.ok) return;
+      set({
+        requests: requests.map((candidate) =>
+          candidate.id === requestId ? taken.request : candidate,
+        ),
+      });
+      write(snapshot(get()));
+    },
+
+    putBy: (amountMinor, at) => {
+      const { wallet, savings } = get();
+      const moved = deposit(wallet, savings, amountMinor, at);
+      if (!moved.ok) return { ok: false, reason: moved.reason };
+      set({ savings: moved.savings, potMinor: moved.savings.potMinor });
+      land(moved.wallet, -amountMinor);
+      return { ok: true };
+    },
+
+    takeOut: (amountMinor, at) => {
+      const { wallet, savings } = get();
+      const moved = withdraw(wallet, savings, amountMinor, at);
+      if (!moved.ok) return { ok: false, reason: moved.reason };
+      set({ savings: moved.savings, potMinor: moved.savings.potMinor });
+      land(moved.wallet, amountMinor);
+      return { ok: true };
+    },
+
+    saveFor: (label, targetMinor, today) => {
+      const { goals, nextGoalId } = get();
+      const made = openGoal(nextGoalId, label, targetMinor, today, goals);
+      if (!made.ok) return { ok: false, reason: made.reason };
+      set({ goals: [...goals, made.goal], nextGoalId: nextGoalId + 1 });
+      write(snapshot(get()));
+      return { ok: true, goal: made.goal };
+    },
+
+    reset: () => {
+      const fresh = ownHandle();
+      set({
+        ...DEFAULTS,
+        wallet: walletFrom(DEFAULTS, fresh),
+        savings: { username: fresh, potMinor: 0 },
+      });
+      write(DEFAULTS);
+    },
+  };
+});
+
+function snapshot(store: JarStore): PersistedJar {
+  return {
+    ledger: store.ledger,
+    potMinor: store.potMinor,
+    goals: store.goals,
+    nextGoalId: store.nextGoalId,
+    requests: store.requests,
+    nextRequestId: store.nextRequestId,
+    papers: store.papers,
+  };
+}
+
+/**
+ * The sim day and minute the Jar writes on an entry.
+ *
+ * Outside the flat there is no running clock, so the day comes from the
+ * recaps already written: the day after the last one that finished. Inside
+ * the flat the live clock is further on, and it wins.
+ */
+export function useJarClock(): WalletClock {
+  const history = useDayRecap((s) => s.history);
+  const clock = useGameStore((s) => s.clock);
+  const lastFinished = history.reduce((top, day) => Math.max(top, day.day), 0);
+  return { day: Math.max(1, clock.day, lastFinished + 1), minuteOfDay: clock.minuteOfDay };
+}
+
+/**
+ * Keep the ledger in step with the purse while a money screen is open.
+ *
+ * Run as an effect, not during the render: the shop and the flat move the
+ * purse while the Jar is not looking, and the catch-up entry has to be
+ * written once, after the screen has painted, rather than in the middle of
+ * rendering it.
+ */
+export function useJarInStep(): void {
+  const purseMinor = useProfile((s) => s.coinsMinor);
+  const at = useJarClock();
+  const sync = useJar((s) => s.sync);
+  const day = at.day;
+  const minuteOfDay = at.minuteOfDay;
+  useEffect(() => {
+    sync(purseMinor, { day, minuteOfDay });
+  }, [sync, purseMinor, day, minuteOfDay]);
+}
+
+/** What a fresh player starts with, so a first run reads as a real jar. */
+export const OPENING_BALANCE = PURSE.start;

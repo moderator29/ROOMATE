@@ -27,6 +27,12 @@ export const ROUTES = [
   'map',
   'events',
   'profile',
+  'jar',
+  'send',
+  'ask',
+  'trail',
+  'stash',
+  'papers',
   'raccoon',
   'play',
 ] as const;

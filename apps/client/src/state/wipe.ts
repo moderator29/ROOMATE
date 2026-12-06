@@ -1,0 +1,38 @@
+/**
+ * Delete one raccoon and everything they ever had.
+ *
+ * "Start again" in the Den promises, in its own words, to delete this
+ * raccoon, their coins and everything they own. It used to clear the profile
+ * and nothing else, and a save is four files rather than one: the profile,
+ * the jar, the things on the shelf and the week of finished days.
+ *
+ * What a player got instead was a new raccoon haunted by the last one — the
+ * dead player's whole Trail, their coins still in the Stash, their goals
+ * still being saved for, their papers still on file. Worse than untidy: the
+ * day is taken from the latest of the clock, the finished days and the
+ * newest ledger entry, so a new raccoon inherited the old one's calendar and
+ * opened life on day two hundred and one. Then the Jar, finding a ledger
+ * that said 799 and a purse that said 250, wrote a correcting line onto a
+ * stranger's history to make the books add up.
+ *
+ * So the wipe is one call, in one place, and every store that persists
+ * anything is named here. A store added later that forgets to join this list
+ * is the same bug again, which is why `wipe.test.ts` reads the save keys off
+ * the modules and fails when one of them is not cleared.
+ *
+ * The order matters. The profile goes first: the jar follows the profile's
+ * handle, so clearing it there means the jar's own reset recomputes the
+ * handle from a profile that has already been emptied.
+ */
+
+import { useDayRecap } from './dayRecap.ts';
+import { useJar } from './jar.ts';
+import { useProfile } from './profile.ts';
+import { useThings } from './things.ts';
+
+export function wipeSave(): void {
+  useProfile.getState().reset();
+  useJar.getState().reset();
+  useThings.getState().reset();
+  useDayRecap.getState().clear();
+}

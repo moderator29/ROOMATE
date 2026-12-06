@@ -7,7 +7,7 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import { credit, ledgerBalances, openWallet, type Wallet } from '@roomate/sim';
+import { credit, ledgerBalances, openWallet, reviewSend, type Wallet } from '@roomate/sim';
 import { coins } from '@roomate/content';
 import {
   DEFAULT_HANDLE,
@@ -201,5 +201,38 @@ describe('the rate the Stash fills at', () => {
       { day: 10, amountMinor: -coins(140) },
     ];
     expect(savedPerDay(moves, 10, 7)).toBe(0);
+  });
+});
+
+describe('the handle the wallet answers to', () => {
+  it('FOLLOWS THE PROFILE INSTEAD OF BEING SAMPLED ONCE AT BOOT', () => {
+    /*
+     * The store is built when the module is evaluated, so the handle it read
+     * then used to be the handle for the whole session. A player who named
+     * themselves after that, or changed their handle in the Den, kept a
+     * wallet answering to the old one.
+     */
+    useProfile.setState({ name: 'Scrapper', handle: '' });
+    expect(useJar.getState().wallet.username).toBe('scrapper');
+
+    useProfile.setState({ handle: 'nightowl' });
+    expect(useJar.getState().wallet.username).toBe('nightowl');
+    expect(useJar.getState().savings.username).toBe('nightowl');
+  });
+
+  it('LETS THE SELF-SEND STOP FIRE ON A NAME CHOSEN AFTER BOOT', () => {
+    // The whole point of following it. With a stale handle the guard
+    // compared a player's new name against their old one, saw a stranger,
+    // and let the coins leave a purse that nothing credits back.
+    useProfile.setState({ name: 'Scrapper', handle: 'nightowl', coinsMinor: coins(500) });
+    const wallet = useJar.getState().wallet;
+    const review = reviewSend(wallet, 'nightowl', coins(50), 'to me', AT.day);
+    expect(review.level).toBe('stop');
+    expect(review.findings.map((f) => f.code)).toContain('self');
+  });
+
+  it('refuses a name the profile cannot make a handle of', () => {
+    useProfile.setState({ name: 'Al', handle: '' });
+    expect(useJar.getState().wallet.username).toBe(DEFAULT_HANDLE);
   });
 });

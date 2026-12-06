@@ -26,15 +26,17 @@ import { levelBar, nextStop, road, streakAlive } from '@roomate/sim';
 import { Button, Meter, Panel, Screen, Sheet, cx } from '../../ui/index.ts';
 import { ProgressRing } from '../../hud/ProgressRing.tsx';
 import { useGameStore } from '../../game/store.ts';
+import { useJar } from '../../state/jar.ts';
 import { useProfile } from '../../state/profile.ts';
 import { useRouter } from '../../state/router.ts';
+import { wipeSave } from '../../state/wipe.ts';
 import { useToasts } from '../../state/toasts.ts';
 import { RaccoonPreview } from '../RaccoonPreview.tsx';
 import { SubHeader } from '../SubHeader.tsx';
 import { ChoiceRow, DoRow, OpenRow, ReadRow, SwitchRow } from './DenRows.tsx';
 import { BlurbSheet } from './BlurbSheet.tsx';
 import { HandleSheet } from './HandleSheet.tsx';
-import { milepostCounters } from './counters.ts';
+import { counted, milepostCounters } from './counters.ts';
 import {
   CHOICE_BINDINGS,
   optionIdFor,
@@ -55,14 +57,14 @@ export function DenScreen(): React.JSX.Element {
   const profile = useProfile();
   const setSetting = useProfile((s) => s.setSetting);
   const setCoached = useProfile((s) => s.setCoached);
-  const reset = useProfile((s) => s.reset);
   const day = useGameStore((s) => s.clock.day);
   const pushToast = useToasts((s) => s.push);
   const [sheet, setSheet] = useState<DenSheet | null>(null);
 
   const bar = levelBar(profile.xp);
-  const counters = milepostCounters(profile);
-  const stops = road(MILEPOSTS, counters);
+  const jar = useJar();
+  const counters = milepostCounters(profile, jar);
+  const stops = road(counted(MILEPOSTS), counters);
   const next = nextStop(stops);
   const alive = streakAlive(profile.streak, day);
   const handle = profile.handle === '' ? null : profile.handle;
@@ -160,7 +162,7 @@ export function DenScreen(): React.JSX.Element {
                 go: t('den.wipe.again.go'),
               }}
               onDo={() => {
-                reset();
+                wipeSave();
                 pushToast(t('den.wipe.done'), 'warning');
                 go('create');
               }}

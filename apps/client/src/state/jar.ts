@@ -454,6 +454,31 @@ export const useJar = create<JarStore>((set, get) => {
   };
 });
 
+/**
+ * Keep the wallet's handle in step with the one the player actually has.
+ *
+ * `useJar` is built once, when this module is evaluated, so the handle it
+ * read then would otherwise be the handle for the rest of the session. That
+ * broke every check that compares the two, and the self-send stop worst of
+ * all: a player who named themselves after the store was built, or changed
+ * their handle in the Den, could send coins to their own new name. The guard
+ * compared it against the old one, saw a stranger, and let it through — and
+ * because the client keeps only the sender's half of a transfer, the coins
+ * left the purse with nothing crediting them back.
+ *
+ * So the handle is followed, not sampled. The guard stays the thing that
+ * enforces the rule; this only makes sure it is told the truth.
+ */
+useProfile.subscribe((state) => {
+  const username = handleFor(state.handle, state.name);
+  const { wallet, savings } = useJar.getState();
+  if (wallet.username === username) return;
+  useJar.setState({
+    wallet: { ...wallet, username },
+    savings: { ...savings, username },
+  });
+});
+
 function snapshot(store: JarStore): PersistedJar {
   return {
     ledger: store.ledger,

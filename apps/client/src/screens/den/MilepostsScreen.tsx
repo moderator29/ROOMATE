@@ -11,10 +11,11 @@ import { Check, Flag, MapPin } from 'lucide-react';
 import { MILEPOSTS, formatNumber, t } from '@roomate/content';
 import { road, type RoadStop } from '@roomate/sim';
 import { EmptyState, Meter, Panel, Screen, cx, vars } from '../../ui/index.ts';
+import { useJar } from '../../state/jar.ts';
 import { useProfile } from '../../state/profile.ts';
 import { useRouter } from '../../state/router.ts';
 import { SubHeader } from '../SubHeader.tsx';
-import { milepostCounters } from './counters.ts';
+import { counted, milepostCounters } from './counters.ts';
 import styles from './MilepostsScreen.module.css';
 
 function Stop({ stop, index }: { readonly stop: RoadStop; readonly index: number }): React.JSX.Element {
@@ -52,7 +53,8 @@ function Stop({ stop, index }: { readonly stop: RoadStop; readonly index: number
 export function MilepostsScreen(): React.JSX.Element {
   const back = useRouter((s) => s.back);
   const profile = useProfile();
-  const stops = road(MILEPOSTS, milepostCounters(profile));
+  const jar = useJar();
+  const stops = road(counted(MILEPOSTS), milepostCounters(profile, jar));
   const done = stops.filter((stop) => stop.done);
   const ahead = stops.filter((stop) => !stop.done);
 

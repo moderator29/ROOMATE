@@ -1,0 +1,92 @@
+/**
+ * Every line the Kerb shows, with a stable id.
+ *
+ * Its own table rather than more rows on `SHELL_COPY`, because transit is
+ * its own area of the game and four lanes are editing that file at once.
+ * The rules are the same: twelve words or fewer on a line in game, no
+ * currency symbol anywhere, no "coming soon", no emoji, and nothing that
+ * reads as another game's screen.
+ *
+ * Amounts arrive already formatted, through `formatCoinsFull`.
+ */
+
+export const TRANSIT_COPY = {
+  // The screen itself
+  'kerb.title': 'the Kerb',
+  'kerb.note': 'Stand at the kerb. Pick somewhere. Pick how.',
+  'kerb.here': 'You are at {place}',
+  'kerb.where.heading': 'Where to',
+  'kerb.how.heading': 'How you get there',
+  'kerb.back': 'Go back',
+
+  // The three ways
+  'kerb.walk.label': 'Walk',
+  'kerb.walk.line': 'Free, always. Takes {minutes} minutes.',
+  'kerb.flag.label': 'Flag',
+  'kerb.flag.line': 'One car, door to door. Waits {wait} seconds.',
+  'kerb.loop.label': 'the Loop',
+  'kerb.loop.line': 'Shared, one fare, every {headway} minutes.',
+
+  // The quote, before anything is agreed
+  'kerb.quote.heading': 'Before you get in',
+  'kerb.quote.fare': '{fare} coins',
+  'kerb.quote.band': '{band}, so the fare is {factor} of plain',
+  'kerb.quote.plain': 'Plain fare, no busy-hour factor',
+  'kerb.quote.distance': '{metres} m, about {minutes} minutes',
+  'kerb.quote.agreed': 'This is what you pay. Nothing is added.',
+  'kerb.quote.after': 'Leaves you {left} coins',
+  'kerb.quote.free': 'Costs nothing',
+  'kerb.quote.confirm': 'Agree and hail',
+  'kerb.quote.confirmLoop': 'Agree and wait',
+  'kerb.quote.cancel': 'Not now',
+
+  // The timetable
+  'kerb.loop.timetable': 'Next three from this kerb',
+  'kerb.loop.due': 'Due in {minutes} minutes',
+  'kerb.loop.at': '{time}',
+  'kerb.loop.stops': '{count} stops from here',
+
+  // Waiting, riding, arriving
+  'kerb.wait.heading': 'On its way',
+  'kerb.wait.flag': 'A Flag car is coming. {seconds} seconds.',
+  'kerb.wait.loop': 'The Loop is coming. {seconds} seconds.',
+  'kerb.wait.cancel': 'Give up and walk',
+  'kerb.board.heading': 'It is here',
+  'kerb.board.line': 'Pulled in at the kerb. {fare} coins, as agreed.',
+  'kerb.board.action': 'Get in',
+  'kerb.ride.heading': 'Going to {place}',
+  'kerb.ride.line': 'Paid {fare} coins. Out of the window: the Row.',
+  'kerb.ride.skip': 'Skip ahead',
+  'kerb.arrived.heading': 'You are at {place}',
+  'kerb.arrived.line': 'Paid {fare} coins. {left} left in the Jar.',
+  'kerb.arrived.walked': 'You walked it. It cost you nothing.',
+  'kerb.arrived.done': 'Stay here',
+  'kerb.arrived.again': 'Go somewhere else',
+
+  // Honest refusals, each with a way forward
+  'kerb.refuse.short': 'Not enough coins for that fare. Walking is free.',
+  'kerb.refuse.hours': 'No Flag runs at this hour. The Loop or walk.',
+  'kerb.refuse.loopHours': 'The Loop has stopped for the night. Flag or walk.',
+  'kerb.refuse.near': 'That is close enough to walk. Save the coins.',
+  'kerb.refuse.nowhere': 'Nothing runs there yet. Pick another kerb.',
+  'kerb.refuse.here': 'You are already standing there.',
+  'kerb.refuse.none': 'Pick somewhere first, then pick how.',
+
+  // The traffic read-out on the harness. Developer tool, never a player.
+  'kerb.traffic.count': '{count} moving',
+} as const;
+
+export type TransitCopyId = keyof typeof TRANSIT_COPY;
+
+/** What a line's `{placeholders}` are filled with. */
+export type TransitCopyVars = Readonly<Record<string, string | number>>;
+
+/** Look up a Kerb line. The only way one of these reaches a screen. */
+export function tt(id: TransitCopyId, vars?: TransitCopyVars): string {
+  const line = TRANSIT_COPY[id];
+  if (vars === undefined) return line;
+  return line.replace(/\{(\w+)\}/g, (whole, key: string) => {
+    const value = vars[key];
+    return value === undefined ? whole : String(value);
+  });
+}

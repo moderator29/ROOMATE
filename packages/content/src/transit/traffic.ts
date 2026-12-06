@@ -1,0 +1,66 @@
+/**
+ * Traffic, as tuning: how much of it there is, and how it behaves.
+ *
+ * A city street is not a carousel. The number of vehicles out follows the
+ * hour — almost nothing at four in the morning, a thick stream at eight —
+ * and they keep a gap, slow for the vehicle in front, and stop for a raccoon
+ * in the road. The rules that do all that are pure and live in
+ * `packages/sim/src/transit/traffic.ts`; these are the only numbers.
+ *
+ * Metres, seconds and sim hours.
+ */
+
+/**
+ * How busy the road is, hour by hour, as a fraction of `maxVehicles`.
+ *
+ * Index is the sim hour, 0 to 23. Two humps: people leaving in the morning
+ * and coming back in the evening, a lull in the small hours, and never quite
+ * nothing, because a delivery van at three in the morning is a city.
+ */
+export const TRAFFIC_BY_HOUR: readonly number[] = [
+  0.1, 0.07, 0.05, 0.05, 0.08, 0.2, 0.45, 0.8, 1, 0.85, 0.65, 0.6, 0.62, 0.6, 0.58, 0.62, 0.78,
+  0.95, 1, 0.8, 0.6, 0.45, 0.3, 0.18,
+];
+
+export const TRAFFIC = {
+  /** The most vehicles in a district at the busiest hour. A draw-call budget. */
+  maxVehicles: 16,
+  /** Lanes are this far either side of a street's centre line. */
+  laneOffsetM: 2.6,
+  /** Nose to tail, at rest. A vehicle never comes closer than this. */
+  stopGapM: 1.6,
+  /** From this far back it is already braking for whatever is ahead. */
+  slowGapM: 11,
+  /** Metres a second squared. Unhurried, like everything else here. */
+  accelMps2: 2.4,
+  brakeMps2: 5.5,
+  /** Crawling rather than stopped, so a queue does not look like a car park. */
+  creepMps: 0.6,
+  /**
+   * A raccoon in the road, as a circle the traffic will not enter.
+   *
+   * Generous: a near miss at this scale reads as being run over, and nothing
+   * in ROOMATE runs anybody over.
+   */
+  walkerRadiusM: 1.9,
+  /** How far ahead a vehicle looks for a raccoon. Further than for a car. */
+  walkerLookAheadM: 13,
+  /** A vehicle stopped for a walker waits at least this long before moving. */
+  walkerHoldSeconds: 0.8,
+  /**
+   * Each street is a ring: a vehicle leaving one end comes back on at the
+   * other, which is how sixteen vehicles read as a city rather than as
+   * sixteen vehicles. This is the gap it must find before it reappears.
+   */
+  reentryGapM: 14,
+  /** Speed limit on a district street, whatever the vehicle could do. */
+  streetSpeedKph: 26,
+  /** Streets shorter than this carry no traffic: a yard is not a road. */
+  minStreetLengthM: 24,
+} as const;
+
+/** How busy the road is at a sim hour, 0 to 1. Wraps, and never negative. */
+export function trafficDensityAt(hour: number): number {
+  const wrapped = ((Math.floor(hour) % 24) + 24) % 24;
+  return TRAFFIC_BY_HOUR[wrapped] ?? 0;
+}

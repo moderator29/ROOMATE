@@ -10,11 +10,14 @@ import { useCallback, useMemo, useRef } from 'react';
 import { FLAT_3B, type CharacterId } from '@roomate/content';
 import { buildObstacles, type MoverState } from '@roomate/sim';
 import { HouseScene } from '../scene/HouseScene.tsx';
+import type { Motion } from '../scene/CharacterRig.tsx';
 import { LocalPlayer } from '../scene/LocalPlayer.tsx';
 import { Roommates } from '../scene/Roommates.tsx';
 import { Joystick } from '../input/Joystick.tsx';
 import { useInput } from '../input/useInput.ts';
 import { Hud } from '../hud/Hud.tsx';
+import { Footsteps } from '../audio/Footsteps.tsx';
+import { RoomTone } from '../audio/RoomTone.tsx';
 import { AdaptiveQuality } from '../perf/AdaptiveQuality.tsx';
 import { FocusRing } from './FocusRing.tsx';
 import { PropAnimator } from './PropAnimator.tsx';
@@ -59,10 +62,22 @@ export function FlatGame({
   // The camera and the world tags read this every frame; it must not go
   // through React state.
   const focus = useRef<[number, number, number]>([start.x, CAMERA_AIM_HEIGHT, start.z]);
+  /*
+   * Where the raccoon is and how fast, for everything that listens rather
+   * than draws: the footsteps and the room tone. `LocalPlayer` keeps a ref
+   * like this for its own rig, and the net harness keeps one here, so the
+   * flat was the only screen with nowhere for the ear to read from — which
+   * is why it had no footsteps and no room tone at all.
+   */
+  const motion = useRef<Motion>({ ...start });
   const onMove = useCallback(
     (state: MoverState): void => {
       focus.current[0] = state.x;
       focus.current[2] = state.z;
+      motion.current.x = state.x;
+      motion.current.z = state.z;
+      motion.current.facing = state.facing;
+      motion.current.speed = state.speed;
       game.onMove(state);
     },
     [game],
@@ -91,6 +106,13 @@ export function FlatGame({
           own static `dpr`, which is the one part of §3 that was holding.
         */}
         <AdaptiveQuality />
+        {/*
+          The ear. Both of these only ever ran in the multiplayer harness, so
+          the flat — which is the game the founder tests — had silent floors
+          and no change in the air between the kitchen and the bathroom.
+        */}
+        <Footsteps motion={motion} />
+        <RoomTone motion={motion} />
       </HouseScene>
       <WorldTagLayer game={game} focusRef={focus} />
       <Joystick onChange={input.setStick} side={stickSide} />

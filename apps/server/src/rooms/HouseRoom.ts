@@ -40,7 +40,7 @@ const FRIDGE_OPEN_MS = 4000;
  * so without this one script could mint rooms until the server ran out of
  * memory. The HTTP create route is rate limited per address as well.
  */
-const MAX_ROOMS = 250;
+export const MAX_ROOMS = 250;
 
 /** The only place there is in Stage 0: Flat 3B. */
 const DEMO_LOCATION_ID = 'flat-3b';
@@ -102,9 +102,6 @@ export class HouseRoom extends Room<{ state: HouseState }> {
     }
 
     this.state.code = code;
-    // locationId rides alongside the code so a later gate can filter rooms by
-    // where in the world they are without touching the protocol. Stage 0 has
-    // exactly one place to be.
     this.#code = code;
     await this.#publishMetadata();
 

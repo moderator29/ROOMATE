@@ -57,7 +57,12 @@ test('a brand new player walks the whole flow', async ({ page }) => {
   await page.getByTestId('next-step').click(); // personality
   await page.getByTestId('personality-messy').click();
   await page.getByTestId('next-step').click(); // build
-  await expect(page.getByTestId('build-preview')).toBeVisible();
+  // The build step used to be a preview pane called `build-preview`. The
+  // creator was rebuilt around two sliders beside the persistent
+  // `hero-preview`, and this assertion kept naming the pane that went —
+  // which is why it has been failing. The sliders are the step.
+  await expect(page.getByTestId('build-height')).toBeVisible();
+  await expect(page.getByTestId('build-girth')).toBeVisible();
   await page.getByTestId('next-step').click(); // name
   await page.getByTestId('name-field').fill('Scrapper');
   await page.getByTestId('start-button').click();

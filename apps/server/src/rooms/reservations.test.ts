@@ -21,17 +21,32 @@ import {
  * One module-level map backs the registry, so each test works on codes of
  * its own rather than resetting shared state. Four letters from the room
  * code alphabet, so they look like the real thing.
+ *
+ * Counted in base 19, not scrambled: the first version multiplied the
+ * counter and took it modulo the alphabet, which repeated after the
+ * nineteenth call. There are fourteen calls today, so it worked — and the
+ * twentieth test added to this file would silently have shared a code with
+ * the first and flaked against the shared map. Four letters give 130,321
+ * distinct codes, which is more tests than this file will ever hold.
  */
+const LETTERS = 'BCDFGHJKLMNPRSTVWXZ';
 let next = 0;
 function freshCode(): string {
-  const letters = 'BCDFGHJKLMNPRSTVWXZ';
   next += 1;
+  let n = next;
   let code = '';
   for (let i = 0; i < 4; i += 1) {
-    code += letters[(next * 7 + i * 3) % letters.length];
+    code = LETTERS[n % LETTERS.length] + code;
+    n = Math.floor(n / LETTERS.length);
   }
   return code;
 }
+
+it('hands out a different code every time, well past the alphabet', () => {
+  const seen = new Set<string>();
+  for (let i = 0; i < 400; i += 1) seen.add(freshCode());
+  expect(seen.size).toBe(400);
+});
 
 describe('room code reservations', () => {
   it('lets a minted code through', () => {

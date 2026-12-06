@@ -3,25 +3,23 @@
  * screen. Runs inside the canvas, because that is where the camera is.
  *
  * Two interactables a pace apart — the rug, the slippers on it, the sofa
- * beside them — project onto the same few pixels on a phone, and their tags
- * landed on top of each other and were unreadable. So a tag that would
+ * beside them — project onto the same few pixels on a phone, and their pips
+ * landed on top of each other and were unreadable. So a pip that would
  * cover one already placed steps up behind it, and only then. Nothing is
- * moved that does not have to be, which matters: a tag that drifts off its
- * object stops pointing at anything.
+ * moved that does not have to be, which matters: a pip that drifts off its
+ * object stops pointing at anything. The clearances are in
+ * `WORLD_TAGS`, measured against the pip, and the comment there says what
+ * happened when they were not.
  */
 
 import { useFrame, useThree } from '@react-three/fiber';
 import { Vector3 } from 'three';
+import { WORLD_TAGS } from '@roomate/content';
 import { eachAnchor } from './anchors.ts';
 
 const PROJECTED = new Vector3();
 
-/** Two tags closer than this on both axes are reckoned to be on top of
- *  each other. A tag is about 120px wide and 30px tall. */
-const CLEAR_X = 110;
-const CLEAR_Y = 34;
-/** Nothing is pushed further than this, so a tag stays near its object. */
-const MAX_STEPS = 2;
+const { clearX: CLEAR_X, clearY: CLEAR_Y, maxSteps: MAX_STEPS } = WORLD_TAGS;
 
 interface Placed {
   left: number;

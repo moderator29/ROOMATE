@@ -11,7 +11,7 @@ import { Server, matchMaker } from '@colyseus/core';
 import { WebSocketTransport } from '@colyseus/ws-transport';
 import express from 'express';
 import { NET, mintRoomCode, roomCodeSchema } from '@roomate/shared';
-import { HouseRoom } from './rooms/HouseRoom.js';
+import { HouseRoom, MAX_ROOMS } from './rooms/HouseRoom.js';
 import { release, reserve, sweepReservations } from './rooms/reservations.js';
 
 const PORT = Number(process.env['PORT'] ?? 2567);
@@ -153,6 +153,13 @@ setInterval(() => {
  * Matches the upgrade handler exactly, including on a request with no origin
  * — curl and native clients — which is refused in production and allowed in
  * development, where the tests are such a client.
+ *
+ * What this does not do: stop a script. A script sets whatever `Origin` it
+ * likes and walks straight through. This closes the path where a *page* on
+ * some other site opens flats in the background using a visitor's browser,
+ * which is the only case where the header cannot be forged. Against a script
+ * the bound is the per-address limit, the cap, and the reservation the room
+ * demands — not this.
  */
 function writeAllowed(origin: string | undefined): boolean {
   return typeof origin === 'string' ? originAllowed(origin) : !IS_PRODUCTION;
@@ -171,6 +178,24 @@ app.post('/rooms', (req, res) => {
   }
 
   void (async () => {
+    /*
+     * The cap, answered here rather than only inside the room.
+     *
+     * `HouseRoom.onCreate` also refuses at the cap, and it has to: it is the
+     * only check that sees two simultaneous creates. But a throw from
+     * `onCreate` arrives here as an ordinary failure and went out as a 500,
+     * which the client reads as "the house server did not answer, check your
+     * connection" — so at a full building every player was told their own
+     * network was broken and invited to retry forever. The room's check stays
+     * as the backstop for the race; this one exists so the player is told the
+     * truth. 503 is the status the client maps to "the building is full".
+     */
+    const housesNow = await matchMaker.query({ name: ROOM_NAME });
+    if (housesNow.length >= MAX_ROOMS) {
+      res.status(503).json({ error: 'The building is full. Try again in a minute.' });
+      return;
+    }
+
     for (let attempt = 0; attempt < 8; attempt += 1) {
       // crypto, not Math.random: a guessable code is a way into someone's flat.
       const code = mintRoomCode(() => randomInt(1_000_000) / 1_000_000);
@@ -194,7 +219,12 @@ app.post('/rooms', (req, res) => {
       }
       return;
     }
-    res.status(503).json({ error: 'Could not find a free room code. Try again.' });
+    /*
+     * Eight collisions in a row. Not 503: that status now means the building
+     * is full, and the client puts those words on the screen. This is a
+     * different and far rarer thing, and it gets the generic message.
+     */
+    res.status(500).json({ error: 'Could not find a free room code. Try again.' });
   })().catch(() => {
     res.status(500).json({ error: 'Could not start a house just now.' });
   });
@@ -212,12 +242,15 @@ app.get('/rooms/:code', (req, res) => {
     return;
   }
   void (async () => {
-    // Match on the room's own metadata, not on a query filter. A flat opened
-    // without a code — which is every flat, because the host does not know
-    // one yet — has nothing in the filter column for `query({ code })` to
-    // match, so that lookup always missed and every real flat answered "no
-    // house with that code". The room publishes its code in metadata the
-    // moment it has one, and the building is capped, so scanning is cheap.
+    // Match on the room's own metadata, not on a query filter.
+    //
+    // The reason used to be that a flat was created without a code and so had
+    // nothing in the filter column. That stopped being true when the server
+    // started minting codes: every flat is now created with its code, and
+    // `filterBy(['code'])` does populate the listing — the collision check
+    // above depends on exactly that. The scan stays because it reads the same
+    // metadata the lookup answers *from*, including `taken` below, so one
+    // query serves both; and the building is capped, so scanning is cheap.
     const rooms = await matchMaker.query({ name: ROOM_NAME });
     const room = rooms.find(
       (listing) => (listing.metadata as Record<string, unknown> | undefined)?.['code'] === parsed.data,

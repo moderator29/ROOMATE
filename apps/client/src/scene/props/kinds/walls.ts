@@ -10,14 +10,67 @@ import { glowOf } from '../warmth.ts';
 import { PALETTE, PROPS, type ObjectDef } from '@roomate/content';
 import { box, cylinder, lightPool, type Part } from '../shapes.tsx';
 
+/**
+ * What is inside the frames.
+ *
+ * Every picture in the flat used to be the same two bands — a pale sky over
+ * a dark hill — at whatever size the wall gave it. Two of them hang a pace
+ * apart in the living room, which is the one place a player stands and
+ * looks, and an identical picture twice over does not read as a choice. It
+ * reads as a placeholder nobody came back to.
+ *
+ * So there are four, chosen from the object's own id. No new materials: each
+ * one is bands and blocks in colours the flat already pays a draw call for,
+ * stated as fractions of the frame so a tall portrait and a wide landscape
+ * both compose. Fractions are [x, y, width, height] of the mount, measured
+ * from its centre.
+ */
+const CANVASES: readonly (readonly (readonly [string, number, number, number, number])[])[] = [
+  // The hill under a sky: the original, kept, because it suits a wide frame.
+  [
+    [PROPS.sky, 0, 0.12, 1, 0.52],
+    [PROPS.leafDeep, 0, -0.26, 1, 0.28],
+  ],
+  // A low sun over water. Three bands, warm over cool.
+  [
+    [PROPS.glowWarm, 0, 0.22, 1, 0.32],
+    [PROPS.pot, 0, -0.02, 1, 0.16],
+    [PROPS.linenBlue, 0, -0.26, 1, 0.3],
+  ],
+  // A pot plant, flat on: the one picture with a shape rather than a horizon.
+  [
+    [PROPS.linen, 0, 0, 1, 0.8],
+    [PROPS.leaf, 0, 0.12, 0.4, 0.42],
+    [PROPS.potDark, 0, -0.22, 0.26, 0.2],
+  ],
+  // Stripes. Flat graphic, no horizon, so a row of frames has one that is
+  // not a view out of a window.
+  [
+    [PROPS.linen, 0, 0, 1, 0.8],
+    [PROPS.rugStripe, -0.26, 0, 0.2, 0.74],
+    [PROPS.cushion, 0.06, 0, 0.14, 0.74],
+    [PROPS.leafDeep, 0.3, 0, 0.1, 0.74],
+  ],
+];
+
+/** Which canvas this frame holds. Stable: the same wall always hangs the same picture. */
+function canvasFor(id: string): (typeof CANVASES)[number] {
+  let hash = 0;
+  for (let i = 0; i < id.length; i += 1) hash = (hash * 31 + id.charCodeAt(i)) % 100_003;
+  return CANVASES[hash % CANVASES.length] ?? CANVASES[0] ?? [];
+}
+
 export function picture(o: ObjectDef): Part[] {
   const { width: w, depth: d, height: h } = o;
+  // The mount: what is left of the frame once its border is taken off.
+  const mw = w - 0.11;
+  const mh = h - 0.11;
   return [
     box(PALETTE.woodWarm, [0, h / 2, 0], [w, h, d]),
     box(PROPS.paper, [0, h / 2, d / 2 + 0.006], [w - 0.07, h - 0.07, 0.01]),
-    // A plain two-band picture: a sky over a hill, never a photograph.
-    box(PROPS.sky, [0, h * 0.62, d / 2 + 0.012], [w - 0.11, h * 0.38, 0.01]),
-    box(PROPS.leafDeep, [0, h * 0.33, d / 2 + 0.012], [w - 0.11, h * 0.2, 0.01]),
+    ...canvasFor(o.id).map(([colour, x, y, bw, bh]) =>
+      box(colour, [x * mw, h / 2 + y * mh, d / 2 + 0.012], [bw * mw, bh * mh, 0.01]),
+    ),
   ];
 }
 

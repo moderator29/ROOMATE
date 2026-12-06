@@ -86,11 +86,29 @@ export function NetProvider({
    */
   const house = useRef<{ readonly key: number; readonly promise: Promise<OpenHouse> } | null>(null);
 
+  /*
+   * The flat this player is actually in, as the server reported it.
+   *
+   * A host arrives with `code` null and gets a flat; the code then goes into
+   * the address bar with `history.replaceState`, which changes the address
+   * bar and nothing in React, so the `code` prop stays null for as long as
+   * they play. That made Retry open a *second* flat and walk the host into
+   * it, abandoning the friend who was still standing in the first one.
+   *
+   * So the host's retry rejoins this code instead, by the same path a friend
+   * takes. If the flat really has gone — everyone left and the server
+   * disposed it — the join comes back with the truth, and the handler below
+   * forgets the code so the next press opens a new flat rather than knocking
+   * at a door that is not there.
+   */
+  const joined = useRef<string | null>(null);
+
   useEffect(() => {
     const store = useNetStore.getState();
     const connection = new HouseConnection({
       onStatus: (status, failure) => {
         if (live.current !== connection) return;
+        if (failure?.kind === 'roomNotFound') joined.current = null;
         useNetStore.getState().setStatus(status, failure);
       },
       onState: (view, receivedAt) => {
@@ -150,7 +168,10 @@ export function NetProvider({
             isYou: player.sessionId === selfId,
           })),
         );
-        if (view.code) rememberRoomInUrl(view.code);
+        if (view.code) {
+          joined.current = view.code;
+          rememberRoomInUrl(view.code);
+        }
       },
       onSimEvent: (event) => {
         if (live.current !== connection) return;
@@ -164,7 +185,8 @@ export function NetProvider({
 
     live.current = connection;
     store.setStatus('connecting');
-    if (code === null) {
+    const rejoin = code ?? joined.current;
+    if (rejoin === null) {
       if (house.current?.key !== attempt) {
         const promise = openHouse();
         /*
@@ -178,7 +200,7 @@ export function NetProvider({
       }
       void connection.join({ create: true, house: house.current.promise, name, characterId });
     } else {
-      void connection.join({ create: false, code, name, characterId });
+      void connection.join({ create: false, code: rejoin, name, characterId });
     }
 
     return () => {

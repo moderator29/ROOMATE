@@ -20,6 +20,7 @@ import { AdaptiveQuality } from '../perf/AdaptiveQuality.tsx';
 import { perfStats } from '../perf/stats.ts';
 import { DebugOverlay } from '../perf/DebugOverlay.tsx';
 import { Footsteps } from '../audio/Footsteps.tsx';
+import { RoomTone } from '../audio/RoomTone.tsx';
 import { useGameSounds } from '../audio/useGameSounds.ts';
 import { playSound } from '../audio/bus.ts';
 import { NetProvider, useNet } from './NetProvider.tsx';
@@ -112,6 +113,7 @@ function Inside({ characterId }: { readonly characterId: CharacterId }): React.J
         />
         <RemoteRaccoons />
         <Footsteps motion={motion} />
+        <RoomTone motion={motion} />
       </HouseScene>
 
       <NetHud />

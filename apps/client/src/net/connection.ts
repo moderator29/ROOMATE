@@ -452,11 +452,24 @@ export class HouseConnection {
       });
     });
 
-    room.onError((_code, message) => {
+    /*
+     * The server's own words do not reach the screen.
+     *
+     * This used to render `message` straight into the player's error screen
+     * under the heading "Something went wrong", which put server-authored
+     * text — "The building is full. Try again in a minute." among others —
+     * on a player's screen under the wrong heading and with no one having
+     * read it. In development it goes to the console, where it is useful and
+     * nobody but us is looking; in a build it is dropped, because the client
+     * has no console of its own and §8 asks for none. The player gets a line
+     * written for them either way.
+     */
+    room.onError((code, message) => {
+      if (import.meta.env.DEV) console.warn('The flat reported an error:', code, message);
       this.#setStatus('failed', {
         kind: 'offline',
         title: 'Something went wrong',
-        message: message ?? 'The flat reported an error. Try joining again.',
+        message: 'The flat stopped answering. Try joining again.',
         canRetry: true,
       });
     });

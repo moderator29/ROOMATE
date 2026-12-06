@@ -2078,6 +2078,20 @@ outside it is built, instanced and measured.
 
 ### Next, in order
 
+- [ ] **Put the Jar, the Trail and the Den on screen.** The model landed
+      today (`economy/history.ts`, `economy/safety.ts`, `items/owned.ts`,
+      `profile/*`, `content/profile/*`) with 118 tests and no screens. Needed:
+      the Jar with Send / Ask / the Stash, the Trail with All-In-Out and day
+      groups, Papers, the Den's settings rows from `DEN`, Mileposts, and the
+      Lights Out card at the end of a day.
+- [ ] **Hook buying to owning.** `items/owned.ts` is the answer to "can
+      anything bought be shown there": a purchase should write one owned line,
+      furniture should arrive placeable in the flat, wearables should reach the
+      wardrobe through `SLOT_SOCKET`, and food should stack in the bag.
+- [ ] **Wire the safety checks into the send flow.** `reviewSend` returns
+      stop / care findings with the words already written; nothing calls it
+      yet, so today a send has no guard at all.
+
 - [ ] **The floor and the lift.** Multi-storey, enterable buildings: a floor's
       interior, a landing, a stair and a lift as a portal with a delay. The
       address levels exist already.

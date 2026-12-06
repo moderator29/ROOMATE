@@ -933,3 +933,44 @@ building has no interior until the `floor` level is built out. A façade with
 no door that opens is exactly what the directive forbids, so the market hall
 is the first interior and the rest of the street is scenery until it has a
 loop of its own.
+
+---
+
+## 2026-12-06 — our own words, and the model layer under the Jar
+
+**We name everything ourselves, and no comment names another game.** The
+reference screenshots are for feeling, camera, density and flow. A label that
+appears on a reference and then on ours is a bug. `docs/world/NAMING.md` holds
+the lexicon — the Jar, Send, Ask, the Stash, the Trail, Papers, the Den,
+Mileposts, Lights Out — and the three rules behind it. The one comment that
+credited another game as the source of a feature is gone, and so is the one
+named national dish in the base catalogue, which belongs to a country pack.
+
+**There is no top-up and there never will be.** The references all sell
+currency for real money. Nothing in ROOMATE costs real money, so there is no
+screen that sells coins, and `wallet.ts`, `banking.ts` and `shop.ts` each say
+so in their own header where someone editing one file will see it.
+
+**Papers are keys, not trophies.** Every document unlocks something a player
+cannot otherwise do, has a fee in Coins, and most lapse. The references' set
+is one country's real agencies; ours are inventions with no nationality, and
+a test fails the build on a real country, agency or currency.
+
+**A wallet screen gets its views from the ledger, never its own copy of the
+truth.** `economy/history.ts` derives every filter, group and total on
+demand, so the strip above the list cannot disagree with the balance beside
+it. A test asserts the ledger's net equals the balance.
+
+**Sending coins is guarded, and the guard that matters is the lookalike
+check.** A handle one or two characters from somebody the player has dealt
+with before is the oldest trick there is, and the check is two string
+comparisons. Refusals stop; everything softer asks a second time with the
+reason on the button.
+
+**A level is a square curve, not a table.** `XP_BASE * (n-1)^2`. One formula,
+nothing to keep in step with itself, and a test walks twenty levels in both
+directions.
+
+Trade-off accepted: all of the above is model only. None of it is on screen
+yet, which is honest — the screens are another lane's, and a model with 118
+tests behind it is a better thing to hand them than a half-built screen.

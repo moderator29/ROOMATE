@@ -930,3 +930,24 @@ Five, cheapest first. None is in flight; all need a yes.
    camera path and nothing else, and it is the cheapest way to make a
    destination feel like a destination. Half a day, and it needs Lane A's
    camera rig rather than mine.
+
+## 2026-12-06 — from the wallet and profile pass (coordinator)
+
+- **A receipt you can argue with.** Tap any line in the Trail and get the
+  thing it bought, where it was bought, and a Buy another button. It turns the
+  history from a list into a way back into the shops. Small: the owned line
+  already records what was paid.
+- **Shared standing jobs.** Rent is one bill split three ways; let a player
+  put a standing job on the flat rather than on themselves, so the Trail shows
+  "your third" and a roommate's missed share is visible to everybody. Medium,
+  and it makes the flat a real household rather than three wallets.
+- **The lookalike warning as a social moment.** When the guard catches a
+  near-miss handle, offer "did you mean tinroof?" with the trusted player's
+  look beside it. The check already knows who it thinks they meant. Small.
+- **Mileposts as a shareable card.** Lights Out and a passed Milepost both
+  already produce a small, honest summary; render either as one image a player
+  can save. It is the cheapest marketing a life sim has. Medium.
+- **Papers as the gate on the whole world.** The document model unlocks
+  permissions that nothing checks yet: make the airport desk, the job board
+  and the bank actually ask. It turns paperwork into the spine of progression
+  instead of a list. Medium, and it needs Lane D's places.

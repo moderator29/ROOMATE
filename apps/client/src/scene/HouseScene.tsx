@@ -19,7 +19,7 @@ import {
   type RoomId,
 } from '@roomate/content';
 import { Apartment } from './Apartment.tsx';
-import { CameraRig, PITCH, cameraOffset } from './CameraRig.tsx';
+import { CameraRig, cameraOffset } from './CameraRig.tsx';
 import { Cutaway } from './lighting/Cutaway.tsx';
 import { SunRig } from './lighting/SunRig.tsx';
 import { SceneLife } from './lighting/SceneLife.tsx';
@@ -119,7 +119,7 @@ export function HouseScene({
 
   // The rig settles the real distance once it knows the viewport; this is
   // only where the camera starts, so the first frame is not from the origin.
-  const start = cameraOffset(range ?? CAMERA.distanceNear, PITCH.landscape);
+  const start = cameraOffset(range ?? CAMERA.distanceNear, CAMERA.pitchLandscape);
 
   const { centre, steamAt, motesAt } = useMemo(() => {
     const shown = rooms ? FLAT_3B.rooms.filter((r) => rooms.includes(r.id)) : FLAT_3B.rooms;

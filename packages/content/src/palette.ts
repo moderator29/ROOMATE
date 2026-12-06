@@ -161,9 +161,13 @@ export const CAMERA = {
    * a tall slice of the world: at that angle most of the screen is the void
    * above the walls, so it looks further down into the room instead.
    * BUILD_SPEC first set a flat 50, which read as a plan view at every size.
+   * 33 and 42 were the first correction and still sat too high; the pair
+   * below is what shipped and what the screenshots were approved against.
+   * They lived in `scene/CameraRig.tsx` for a pass, which meant these two
+   * numbers were dead and anyone tuning them here saw nothing happen.
    */
-  pitchLandscape: 33,
-  pitchPortrait: 42,
+  pitchLandscape: 27,
+  pitchPortrait: 36,
   /** Aspect ratios those two apply at; between them the pitch is blended. */
   portraitAspect: 0.55,
   landscapeAspect: 1.3,

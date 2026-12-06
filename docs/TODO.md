@@ -1205,3 +1205,14 @@ conclusion was not, and the obvious fix would have broken something.
 in this container tells you about this container first. There is no GPU here.
 Any claim of the form "the game does X on a phone" that comes from a timing
 measurement taken here needs the mechanism read before it is believed.
+- [ ] **A host who retries after a drop abandons their flat.** Not new, and
+      not from the code-minting change — the old browser-minted path did the
+      same — but worth writing down now that the mechanism is clear.
+      `rememberRoomInUrl` writes the code with `history.replaceState`, which
+      changes the address bar and nothing in React, so the provider's `code`
+      prop stays null for the host. A retry increments `attempt`, the host
+      asks for a *new* house, and the friend is left alone in the old one.
+      The fix is to hold the house across attempts and only ask for another
+      when rejoining the old one comes back not-found — small, but it is
+      recovery logic on the multiplayer path and the drop-then-retry case
+      cannot be exercised honestly in this container. Not shipped untested.

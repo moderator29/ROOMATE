@@ -33,14 +33,7 @@ import { StudioGround } from './StudioGround.tsx';
 import { StudioLights } from './StudioLights.tsx';
 import { StudioSweep } from './StudioSweep.tsx';
 import { tuneCharacterMaterials } from './characterMaterial.ts';
-import {
-  applyPose,
-  breathAt,
-  measureTurnOffset,
-  resolvePose,
-  settleAt,
-  weightShiftAt,
-} from './idlePose.ts';
+import { applyPose, breathAt, resolvePose, settleAt, weightShiftAt } from './idlePose.ts';
 
 /** Frames to let the mixer pose the skeleton before it is measured. */
 const SEAT_AFTER_FRAMES = 3;
@@ -92,12 +85,8 @@ function Model({
   const seated = useRef(false);
   const frames = useRef(0);
   const landedAt = useRef(0);
-  /**
-   * How far the stance's stabiliser turns this rig away from the way the
-   * clip leaves it, measured off the skeleton on the frame it is seated.
-   * Null until then: every angle the stage shows is relative to it.
-   */
-  const turnOffset = useRef<number | null>(null);
+  /** False until the raccoon has taken his opening angle without easing into it. */
+  const aimed = useRef(false);
   const renderer = useThree((state) => state.gl);
   const gltf = useGLTF(url);
   // One copy per mount: three pedestals must not share a skeleton.
@@ -159,13 +148,7 @@ function Model({
     }
 
     // The character's own stance, laid over the clip the mixer has just run.
-    // The first time, the turn the stance costs is measured on the way past
-    // so the stage can give it back: see `measureTurnOffset`.
-    const known = turnOffset.current;
-    const measuring = known === null;
-    if (known === null) turnOffset.current = measureTurnOffset(pose);
-    else applyPose(pose);
-    const offset = turnOffset.current ?? 0;
+    applyPose(pose);
 
     // The turntable: a slow rock between two three-quarter views, so the four
     // angle buttons still mean what they say and his face is never away for
@@ -173,14 +156,15 @@ function Model({
     const spin = Math.sin((state.clock.elapsedTime / STAGE_SHOW.turntableSeconds) * Math.PI * 2);
     // Each file was generated facing its own way, so the angle a screen asks
     // for is measured from the raccoon, not from the file.
-    const facing = (STAGE_FACING[characterId] ?? 0) + offset;
+    const facing = STAGE_FACING[characterId] ?? 0;
     const target = turn.current.dragging
       ? turn.current.yaw + facing
       : turn.current.yaw + facing + spin * STAGE_SHOW.turntableRadians;
-    // On the frame the offset is first known the raccoon is still hidden, so
-    // he takes the new angle outright rather than swinging round into it.
-    group.rotation.y =
-      measuring || !animated ? target : MathUtils.damp(group.rotation.y, target, 8, delta);
+    // On his first frame he takes his angle outright; after that he eases, so
+    // a drag turns him smoothly instead of snapping.
+    const snap = !aimed.current || !animated;
+    aimed.current = true;
+    group.rotation.y = snap ? target : MathUtils.damp(group.rotation.y, target, 8, delta);
 
     const shown = breath.current;
     if (!shown) return;

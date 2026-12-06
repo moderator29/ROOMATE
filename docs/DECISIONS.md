@@ -360,3 +360,36 @@ and so does the demo zip, so what is tested locally is byte-for-byte what the
 host serves. Keep `sourcemap: 'hidden'` in the Vite config: the maps are still
 written locally for stack traces, and when Sentry arrives it uploads them from
 there instead of the public host.
+
+## 6 Dec 2026 — the raccoon's facing is a constant, not a measurement
+
+The founder sent a screenshot of the title with The Boss turned about fifty
+degrees off camera. The cause was not the angle: it was `measureTurnOffset`.
+
+That function sampled the hips' heading on the frame the model was seated,
+*after* the mixer had run, and froze the result as a permanent offset. The
+generated idle clip swings the hips through roughly 350 degrees, so what it
+actually measured was wherever the clip happened to be on frame three. A
+sweep of twelve angles rendered the same value facing camera on one run and
+facing the back wall on the next.
+
+It was also measuring the wrong thing. The stabiliser in `applyPose` pulls the
+spine 97% of the way back to the rest pose every frame, so the settled body
+direction is already a constant of the file — it does not need measuring at
+all, and subtracting the clip's current deviation from it only added noise.
+
+So `measureTurnOffset`, `flattestAxis` and `headingOf` are gone, and both the
+stage and the world rig now add `STAGE_FACING[characterId]` directly. With the
+turntable frozen, a sweep from -0.1 to 0.4 radians put square-to-camera at
+exactly 0, which is what `STAGE_FACING` already held: the constant was right
+all along and the measurement was overwriting it. Repeated renders of the same
+value are now identical, which they were not before.
+
+`CharacterRig` had papered over the same bug by winding the mixer to a fixed
+0.2 s before measuring. That made it repeatable but still wrong, and it is
+gone too.
+
+The turntable drops from 0.24 to 0.16 radians. The rock is there so a product
+shot has life, but at 0.24 he spent part of each cycle 14 degrees off square,
+which is where "not looking at me" starts. At 0.16 he reads as facing the
+player throughout.

@@ -695,3 +695,91 @@ Open, and honest about it:
 - [ ] **Frame rate on a real mid-range Android has never been measured** and
       cannot be from this container: there is no GPU here and everything
       renders through SwiftShader. Any number from here would be a lie.
+
+---
+
+## 6 Dec 2026 — Lane B: depth in the shell, second pass
+
+Not committed by me; the lead owns git.
+
+- [x] **Receipts in the recap.** Every move of the jar inside a day is
+      sampled by the day watcher (`state/dayRecap.ts`), capped at sixteen
+      lines, persisted with the day and shown under "The jar" behind a
+      Receipts button: clock time, what it was, signed amount.
+- [x] **The lease report card.** Seven recorded days roll into a week card
+      at rent day (`screens/parts/WeekRecap.tsx`), graded off the days that
+      were actually shown, so it cannot disagree with them.
+- [x] **"Last night" on Home.** Yesterday's grade, its line and the single
+      weakest thing to fix today; taps through to Stats.
+- [x] **Ranks tab.** The leaderboard is a fifth shell tab. The tab label is
+      "Ranks" so it holds one line at 360; the screen keeps "Leaderboard".
+- [x] **Settings, Sound.** The middle slider is "Effects", not "Sound".
+- [x] **Save-file resilience.** Every field of the profile carries its own
+      `.catch()`; one stale value no longer discards a named raccoon with
+      coins in its purse. `parseProfile` is exported and unit-tested.
+- [x] **Copy sweep finished.** "roomate" → "roommate" in events and
+      interactions; every weekday reference is gone (the game counts days,
+      it has no Fridays); the leaderboard empty state no longer promises
+      snack-stealing, which nothing counts yet.
+- [x] **No `$` glyphs.** The Lucide `Receipt` icon draws a literal dollar
+      sign; the receipts button uses `ScrollText`.
+- [x] **Dev harness.** `?recap` shows one day, `?recap=week` fills a lease
+      and opens the report card. A sim day is thirty-six real minutes, so
+      this is the only way to look at these screens.
+- [ ] **Left-handed joystick — half done, and deliberately not shipped.**
+      `settings.stickSide` is persisted and `game/FlatGame.tsx` passes it to
+      the stick, which honours it. The Settings row is written but removed
+      again: with the stick on the right it lands on top of the HUD action
+      cluster (`hud/Hud.module.css` `.actions`), which is Lane C's. Mirror
+      that cluster to the left on `stickSide === 'right'` and the row goes
+      back in; proof of the collision is in
+      `docs/screens/laneB/stick-side/`.
+- [ ] **Not mine, seen while hunting:** at 390 the pause button overlaps the
+      needs panel in the flat — the "Health" label is half covered
+      (`docs/screens/laneB/stick-side/phone-390x844-left.png`).
+
+Screens: `docs/screens/laneB/` — `home-lastnight`, `recap-receipts`,
+`week-recap`, `tabs-ranks`, `settings-sound` at all five sizes, plus
+`sweep-360-fresh` (every shell route on a fresh profile) and `flow-fresh`
+(title → create → buy → use, end to end). Console clean in all of them.
+
+## 6 Dec 2026 — Lane A: the opening quest, finished and proved
+
+- [x] **"Meet the Roommates" can now actually be completed.** Measured the
+      real flat rather than guessing: the player reached 7cm from a roommate
+      and the quest did not move, because the hysteresis gate wanted him to
+      have been 2m clear first and the closest approach after that was 2.09m.
+      Greeting is now a verb, not a distance — `greetablesInRange` offers
+      whoever is in reach, a jade "Say Hello" button names him above the gold
+      action button, and pressing it counts him. `farFrom` and the `apart`
+      set are gone. Written up in `docs/DECISIONS.md`.
+- [x] **Proved it in the browser, not just in tests.** Entered the flat,
+      the jade button read "Say Hello / The Freeloader", pressing it took the
+      quest bar from 0 to 50 and the roommate answered "Hey. Is there any
+      food left, or did you eat it?". Zero console errors.
+      Proof: `docs/screens/laneA/greet/1-offered.png` and `2-greeted.png`.
+- [x] **`net/` CSS joined the motion system.** Every raw duration in
+      `net.css` is now a `--dur-*` token with a house easing, and its only
+      `:hover` is behind `@media (hover: hover)`, which CLAUDE.md §3 requires
+      and a phone needs — an unguarded hover sticks after a tap.
+- [x] Unit tests rewritten for the new rule (7), plus an integration test
+      that walks a scripted player around the real flat under the real
+      household AI and asserts the quest can be finished — and, as a control,
+      that it never finishes if the player does not press. 336 tests green.
+
+Open, and honest about it:
+
+- [ ] **The spawn window is about two seconds.** All of the flat's spawn
+      points sit within a metre of the front door, so at second zero both
+      roommates are in reach and the quest can be finished with two taps
+      before the player has walked anywhere; three seconds later they have
+      left the hall and must be chased. Starting each roommate at their own
+      `bedObjectId` would fix both halves. It changes the first ten seconds
+      the founder sees, so it is in `docs/IDEAS.md` with a recommendation
+      rather than shipped.
+- [ ] **`PITCH` still lives in `scene/CameraRig.tsx`** instead of content,
+      because `CAMERA` sits in Lane C's `palette.ts`.
+- [ ] **Frame rate on a real mid-range Android has never been measured** and
+      cannot be from this container: there is no GPU here, everything renders
+      through SwiftShader, so any number this machine produces is worthless
+      as a promise about a phone. Needs a real device.

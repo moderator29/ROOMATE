@@ -393,3 +393,42 @@ The turntable drops from 0.24 to 0.16 radians. The rock is there so a product
 shot has life, but at 0.24 he spent part of each cycle 14 degrees off square,
 which is where "not looking at me" starts. At 0.16 he reads as facing the
 player throughout.
+
+## 6 Dec 2026 — saying hello is a button, not a distance
+
+The opening quest, "Meet the Roommates", is the first thing the game asks a
+new player to do, and it went through three broken versions in one day.
+
+First the counter behind it was never incremented at all: the quest read
+`roommatesMet` and nothing ever wrote it. Then proximity wrote it — and the
+flat's four spawn points sit within a metre of each other, because the
+entrance hall is the one place the apartment data guarantees is clear, so the
+quest finished before the player had taken a step. Then a hysteresis gate
+fixed that: a roommate could only be met once he had been more than
+`greetMetres` away, so the spawn huddle introduced nobody.
+
+That third version is the one worth writing down, because it passed its unit
+tests, passed an integration test against the real household AI, and still
+failed in the browser. Driving the real flat and logging the distances the sim
+itself sees, the player reached **7cm** from a roommate and the quest did not
+move. The closest approach *while that roommate already counted as "apart"*
+was **2.09m**, just outside the 2.0m radius. The rule needed an approach,
+separate, approach-again sequence. Over ten sim hours of wandering that
+happens on its own; in the thirty seconds a founder spends in the demo it does
+not.
+
+So greeting is no longer inferred. `greetablesInRange` answers one question —
+who could you say hello to from where you are standing — and the HUD puts the
+nearest one on a jade button above the gold action button, named. Pressing it
+is the greeting.
+
+This is better than a tuned radius for three reasons. The spawn huddle cannot
+finish the quest, because offering is not meeting, so no gate is needed and
+`farFrom` and the `apart` set are gone. The quest copy becomes literally true:
+it asks the player to say hello, and the player says it. And it matches the
+rest of the flat — everything else you do here is a verb on a button, and a
+roommate should not be the one thing that happens to you.
+
+The cost is one more button in the thumb zone. It goes above the action button
+in the same grid, in jade rather than gold, so a person never hides the kettle
+and never looks like one.

@@ -400,3 +400,62 @@ their grey capsule.
   wires sounds per component. A table mapping each `SimEvent` kind to a
   `FeedbackKind` would mean a new chore or a new prank gets its sound for
   free, and the whole game could be re-voiced from one file. Medium.
+
+## 6 Dec 2026 — Lane B, second pass
+
+- **Tap a receipt to see the thing that caused it.** The ledger now records
+  every move of the jar with a time and a label. Carrying the `SimEvent` id
+  alongside the amount would let a receipt open the event's own line — "The
+  landlord knocked. 09:12. -1,200" — and turn the recap into a diary. Medium.
+- **A season that ends.** The leaderboard holds seven days and calls it
+  Season 1. Four leases, then a closing card with the best week, the worst
+  day and a keepsake badge on the profile, gives the game a reason to come
+  back next month. Medium.
+- **Spend the lease report card.** The week card ends on "Next week" and
+  nothing else. One choice there — pay rent early, stock the kitchen, throw a
+  party — would make the week's earnings mean something before the next day
+  starts. Medium, needs a sim rule.
+- **Handedness properly, not just the stick.** The setting exists and the
+  stick honours it; the HUD action cluster does not move. Doing the whole
+  thumb zone as one mirrored layer — stick, actions, emotes, the quest card's
+  side — would be a real accessibility feature rather than a toggle. Small
+  once the HUD owner agrees the layout.
+- **An offline day.** Everything the recap needs is already persisted. A
+  short "while you were out" card on Home — what the roommates did, what the
+  flat cost — would give the game a reason to be opened at breakfast. Medium.
+
+## 6 Dec 2026 — from the greeting fix and the flat's opening minutes
+
+- **Start the roommates where they live, not in the hall.** `createAgents`
+  seats everyone on the apartment's spawn points, which all sit inside a metre
+  of the front door, so at second zero the player is standing in a huddle of
+  raccoons and can finish "Meet the Roommates" with two taps before walking
+  anywhere. `RoommateDef` already carries `bedObjectId`, so each one could
+  start at their own bed instead, and the opening quest would become what its
+  title promises: a tour of the flat where you find two strangers in their
+  rooms. I did not ship this because it changes the first ten seconds the
+  founder sees and the spec does not settle it. **I recommend it.** Small
+  change in `createAgents`, needs a look at whether an agent pathing out of a
+  bedroom at t=0 ever wedges in the doorway. Small.
+- **A "met" mark on the nameplate.** Now that greeting is a deliberate act,
+  the plates are the obvious place to show who you have already said hello to:
+  a small tick beside the name, or the name in jade once met. It would turn
+  the opening quest into something you can read off the room instead of off
+  the card. Lane C's plate, half an hour. Small.
+- **Quest progress on a phone.** `hud/QuestCard.tsx` deliberately drops the
+  progress bar below 768px — the comment is right that the flat is the game —
+  but it means the main target device shows no sign that a greeting counted
+  except the speech bubble. A "1/2" counter in the condition line costs no
+  height and no furniture. Small.
+- **Let the player start a conversation, not just a greeting.** The greet
+  button is a one-shot: say hello once and the roommate is met for good. The
+  same button could stay, becoming "Chat" afterwards, and pull from the speech
+  tables the agents already use — a cheap way to make the flat feel inhabited
+  rather than populated, and it reuses `packages/content`'s lines rather than
+  needing new ones. Medium.
+- **A reachability test in CI for every quest.** The opening quest shipped
+  three times in one day in a state where it could not be completed, and every
+  unit test passed each time. `packages/sim` can afford a test per quest that
+  drives a scripted player through the real flat and asserts the quest reaches
+  `done` — slow, deterministic, and it would have caught all three. Medium,
+  and it is the single highest-value test this project could add.

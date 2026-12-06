@@ -1,0 +1,147 @@
+/*
+ * The three raccoons you live with. One column on a phone, two once there is
+ * room: a person is a row of a face, a name, a band and a bar.
+ */
+
+.note {
+  font-size: var(--t-small);
+  color: var(--c-cream-soft);
+  line-height: var(--lh-body);
+}
+
+.folk,
+.movers {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+  list-style: none;
+  margin-top: var(--s-3);
+}
+
+.person {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  padding: var(--s-3);
+  border: var(--outline-w) solid var(--c-night-line);
+  border-radius: var(--radius-l);
+  background: rgb(18 14 38 / 35%);
+}
+
+.open {
+  display: grid;
+  grid-template-columns: auto 1fr auto auto;
+  align-items: center;
+  gap: var(--s-3);
+  min-height: var(--touch-min);
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  color: inherit;
+  cursor: pointer;
+  border-radius: var(--radius-m);
+}
+
+.open:focus-visible {
+  outline: var(--outline-w) solid var(--c-gold);
+  outline-offset: 3px;
+}
+
+@media (hover: hover) {
+  .open:hover .name {
+    color: var(--c-gold);
+  }
+}
+
+.open:active {
+  transform: translateY(1px);
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+  min-width: 0;
+}
+
+.name {
+  font-family: var(--font-display);
+  font-size: var(--t-heading);
+  font-weight: 700;
+  color: var(--c-cream);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition: color 160ms ease;
+}
+
+.chevron {
+  display: grid;
+  place-items: center;
+  color: var(--c-cream-soft);
+}
+
+.bar {
+  margin-top: var(--s-1);
+}
+
+.mover {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: var(--s-3);
+  min-height: var(--touch-min);
+  padding: var(--s-2) var(--s-3);
+  border: var(--outline-w) solid var(--c-night-line);
+  border-radius: var(--radius-m);
+}
+
+.up {
+  display: grid;
+  place-items: center;
+  color: var(--c-jade);
+}
+
+.down {
+  display: grid;
+  place-items: center;
+  color: var(--c-coral-text);
+}
+
+.moverLabel {
+  font-size: var(--t-body);
+  color: var(--c-cream);
+}
+
+.moverWay {
+  font-size: var(--t-small);
+  color: var(--c-cream-soft);
+  white-space: nowrap;
+}
+
+.sheet {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+}
+
+.sheetHead {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+}
+
+.sheetLine {
+  font-size: var(--t-body);
+  color: var(--c-cream);
+  line-height: var(--lh-body);
+}
+
+@media (min-width: 768px) {
+  .folk,
+  .movers {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

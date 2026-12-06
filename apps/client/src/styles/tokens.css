@@ -54,6 +54,20 @@
    * changed colour. Nothing in the scene reads a CSS token, so neither had.
    */
   --c-accent: #f0a92b;
+  /*
+   * The map's floor tints. The world map draws rooms from the apartment
+   * data, and a room has to read as a kitchen or a bathroom at a glance on a
+   * phone-sized plan: five flat fills, dark enough for cream labels to clear
+   * 4.5:1 on them, warm for the living half and cool for the wet rooms, with
+   * the balcony the one green thing in the flat.
+   */
+  --c-plan-living: #2f2560;
+  --c-plan-cook: #3a2a4e;
+  --c-plan-wet: #23324f;
+  --c-plan-sleep: #342554;
+  --c-plan-outside: #27432f;
+  --c-plan-shared: #241c4b;
+
   /* The sanity bar's blue. The one need colour that was a raw hex in a
      component, which §6 does not allow and no palette could see. */
   --c-sky-bar: #49b6f0;

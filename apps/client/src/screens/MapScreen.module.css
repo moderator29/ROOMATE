@@ -1,75 +1,13 @@
 /*
- * The destination list. Gate 1 has one open place and five locked ones; the
- * shape is the seed of the world map, so a later gate swaps the data array
- * and nothing here changes.
+ * The world map: one area drawn from above, its rooms numbered, and who is
+ * standing in each. The plan is an SVG in metres, so it is the apartment's
+ * own measurements rather than a picture of them.
  */
 
-.list {
-  display: flex;
-  flex-direction: column;
-  gap: var(--s-3);
-  list-style: none;
-}
-
-@media (min-width: 768px) {
-  .list {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--s-4);
-  }
-}
-
-.card {
-  display: grid;
-  grid-template-columns: auto 1fr auto;
-  align-items: center;
-  gap: var(--s-1) var(--s-3);
-  padding: var(--s-3);
-  border: var(--outline-w) solid var(--c-night-edge);
-  border-radius: var(--radius-l);
-  background: var(--c-night-lift);
-  box-shadow: var(--shadow-card);
-  animation: enter var(--dur-slow) var(--ease) backwards;
-  animation-delay: calc(var(--i) * 55ms);
-}
-
-.open {
-  border-color: var(--c-gold);
-}
-
-.crest {
-  grid-row: span 2;
-  display: grid;
-  place-items: center;
-  width: 54px;
-  height: 54px;
-  border-radius: 50%;
-  border: var(--outline-w) solid var(--c-ink);
-  background: var(--c-night-deep);
-  color: var(--c-cream-soft);
-}
-
-.open .crest {
-  background: var(--c-gold);
-  color: var(--c-ink);
-  box-shadow: var(--shadow-glow);
-}
-
-.name {
-  font-family: var(--font-display);
-  font-size: var(--t-body);
-  font-weight: 700;
-  color: var(--c-cream);
-}
-
-.line {
-  font-size: var(--t-small);
-  color: var(--c-cream-soft);
-  line-height: 1.4;
-}
-
 .action {
-  grid-row: span 2;
+  display: flex;
+  justify-content: flex-start;
+  margin-top: var(--s-3);
 }
 
 .note {
@@ -151,4 +89,152 @@
 .minutes {
   color: var(--c-cream-soft);
   font-variant-numeric: tabular-nums;
+}
+
+.plan {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: var(--s-3) 0 var(--s-2);
+  border: var(--outline-w) solid var(--c-night-edge);
+  border-radius: var(--radius-m);
+  background: var(--c-night-deep);
+}
+
+.room {
+  fill: var(--c-night-lift);
+  stroke: var(--c-night-edge);
+  stroke-width: 0.06;
+}
+
+.living {
+  fill: var(--c-plan-living);
+}
+
+.cook {
+  fill: var(--c-plan-cook);
+}
+
+.wet {
+  fill: var(--c-plan-wet);
+}
+
+.sleep {
+  fill: var(--c-plan-sleep);
+}
+
+.outside {
+  fill: var(--c-plan-outside);
+}
+
+.shared {
+  fill: var(--c-plan-shared);
+}
+
+.yours {
+  stroke: var(--c-gold);
+  stroke-width: 0.12;
+}
+
+.planNumber {
+  fill: var(--c-cream);
+  font-family: var(--font-display);
+  font-size: 0.62px;
+  font-weight: 700;
+  text-anchor: middle;
+}
+
+.planName {
+  fill: var(--c-cream-soft);
+  font-family: var(--font-text);
+  font-size: 0.4px;
+  text-anchor: middle;
+}
+
+.pin {
+  fill: var(--c-gold);
+  stroke: var(--c-ink);
+  stroke-width: 0.08;
+}
+
+.legend,
+.who {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  list-style: none;
+  margin-top: var(--s-2);
+}
+
+.legendRow,
+.whoRow {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: var(--s-2) var(--s-3);
+  min-height: var(--touch-min);
+  padding: var(--s-2) var(--s-3);
+  border: var(--outline-w) solid var(--c-night-line);
+  border-radius: var(--radius-m);
+}
+
+.legendYou {
+  border-color: var(--c-gold);
+  background: rgb(245 180 39 / 12%);
+}
+
+.legendNumber {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--c-night-deep);
+  color: var(--c-gold);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: var(--t-small);
+}
+
+.legendText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.legendName,
+.whoName {
+  font-size: var(--t-body);
+  font-weight: 700;
+  color: var(--c-cream);
+}
+
+.legendWho {
+  font-size: var(--t-small);
+  color: var(--c-gold);
+  text-align: right;
+}
+
+.whoIcon {
+  display: grid;
+  place-items: center;
+  color: var(--c-gold);
+}
+
+.whoRow {
+  grid-template-columns: auto auto 1fr auto;
+}
+
+.whoDoing {
+  font-size: var(--t-small);
+  color: var(--c-cream-soft);
+  white-space: nowrap;
+}
+
+@media (min-width: 768px) {
+  .legend,
+  .who {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }

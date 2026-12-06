@@ -1,29 +1,47 @@
-import { Bus, House, Lock, Martini, ShoppingBasket, Trees, UtensilsCrossed } from 'lucide-react';
-import type { ReactNode } from 'react';
+import { House, MapPin } from 'lucide-react';
 import {
-  DESTINATIONS,
+  CHARACTERS,
   INTERACTIONS,
   NEED_DISPLAY,
+  ROOMMATES,
+  WORLD_AREAS,
+  formatList,
+  formatNumber,
+  placeAt,
+  placeOfObject,
   t,
-  type DestinationIcon,
+  type CharacterId,
   type InteractionDef,
   type NeedKey,
+  type WorldAreaDef,
+  type WorldPlaceDef,
 } from '@roomate/content';
-import { Button, Panel, Screen, TabBar, cx, vars } from '../ui/index.ts';
+import { Badge, Button, Panel, Screen, TabBar, cx, vars } from '../ui/index.ts';
 import { SHELL_TABS } from './navigation.tsx';
+import { useGameStore } from '../game/store.ts';
+import { useProfile } from '../state/profile.ts';
 import { isRoute, useRouter } from '../state/router.ts';
-import { useToasts } from '../state/toasts.ts';
 import { SubHeader } from './SubHeader.tsx';
 import styles from './MapScreen.module.css';
 
-const ICON: Record<DestinationIcon, ReactNode> = {
-  home: <House size={24} strokeWidth={2.5} />,
-  grocery: <ShoppingBasket size={24} strokeWidth={2.5} />,
-  restaurant: <UtensilsCrossed size={24} strokeWidth={2.5} />,
-  park: <Trees size={24} strokeWidth={2.5} />,
-  transport: <Bus size={24} strokeWidth={2.5} />,
-  nightlife: <Martini size={24} strokeWidth={2.5} />,
-};
+/** Where somebody is, as the map can honestly report it. */
+interface Pin {
+  readonly id: CharacterId;
+  readonly name: string;
+  /** True for the player's own raccoon. */
+  readonly you: boolean;
+  /** The place they are in, or null when the flat is not running. */
+  readonly place: WorldPlaceDef | null;
+  /** What they are doing, while the flat is running. */
+  readonly doing: string;
+  /** Their spot on the plan, in metres, when it is known. */
+  readonly at: { readonly x: number; readonly z: number } | null;
+  /** The room their bed is in: what the map can say when nobody is home. */
+  readonly bed: WorldPlaceDef | null;
+}
+
+/** A room is labelled with its name only when the name will fit inside it. */
+const LABEL_MIN_WIDTH = 2.6;
 
 /** The need an action helps most, or null when it only cleans or costs. */
 function bestNeed(interaction: InteractionDef): NeedKey | null {
@@ -48,14 +66,29 @@ const IN_FLAT: readonly InteractionDef[] = [
   ...INTERACTIONS.filter((i) => i.chore !== true).slice(0, 4),
 ];
 
-/** Where you can go. One open place today, written lines for the rest. */
+/**
+ * The map: the building, as far as it is built.
+ *
+ * It draws the areas a player can actually reach — today that is Flat 3B,
+ * room by room, straight off the apartment data the simulation walks in —
+ * and says who is standing where. The landing and the rest of the building
+ * join the same drawing by being added to `WORLD_AREAS` in the content
+ * package, not by this screen being rewritten. Nothing is drawn that a
+ * player cannot walk to.
+ */
 export function MapScreen(): React.JSX.Element {
   const go = useRouter((s) => s.go);
   const back = useRouter((s) => s.back);
-  const pushToast = useToasts((s) => s.push);
+  const characterId = useProfile((s) => s.characterId);
+  const agents = useGameStore((s) => s.agents);
+  const mates = useGameStore((s) => s.roommates);
+  const roomName = useGameStore((s) => s.roomName);
+  const live = agents.length > 0;
 
   return (
     <Screen
+      fill
+      wide
       testId="map-screen"
       header={
         <SubHeader
@@ -75,46 +108,82 @@ export function MapScreen(): React.JSX.Element {
         />
       }
     >
-      <Panel title={t('destinations.heading')}>
-        <ul className={styles.list}>
-          {DESTINATIONS.map((destination, index) => {
-            const open = destination.state === 'open';
-            return (
-              <li
-                key={destination.id}
-                className={cx(styles.card, open && styles.open)}
-                style={vars({ '--i': String(index) })}
-                data-testid={`destination-${destination.id}`}
-              >
-                <span className={styles.crest} aria-hidden="true">
-                  {open ? ICON[destination.icon] : <Lock size={21} strokeWidth={2.6} />}
-                </span>
-                <span className={styles.name}>{destination.name}</span>
-                <span className={styles.action}>
-                  <Button
-                    size="s"
-                    variant={open ? 'primary' : 'secondary'}
-                    disabled={!open}
-                    onClick={() => {
-                      if (open) {
-                        go('play');
-                      } else {
-                        pushToast(t('destinations.locked.toast'), 'info');
-                      }
-                    }}
-                    testId={`visit-${destination.id}`}
+      {WORLD_AREAS.map((area) => {
+        const pins = pinsFor(area, characterId, agents, mates);
+        const yourPlace = area.places.find((place) => place.name === roomName) ?? null;
+        return (
+          <Panel key={area.id} title={area.name} testId={`area-${area.id}`}>
+            <p className={styles.note}>{area.line}</p>
+            <AreaPlan area={area} pins={pins} yourPlaceId={yourPlace?.id ?? null} />
+            <p className={styles.note} data-testid="map-live">
+              {live ? t('map.live.on') : t('map.live.off')}
+            </p>
+            <ol className={styles.legend}>
+              {area.places.map((place, index) => {
+                const here = pins.filter((pin) => pin.place?.id === place.id);
+                const yours = yourPlace?.id === place.id;
+                return (
+                  <li
+                    key={place.id}
+                    className={cx(styles.legendRow, yours && styles.legendYou)}
+                    data-testid={`place-${place.id}`}
                   >
-                    {destination.action}
-                  </Button>
-                </span>
-                <span className={styles.line}>{destination.line}</span>
-              </li>
-            );
-          })}
+                    <span className={styles.legendNumber}>{formatNumber(index + 1)}</span>
+                    <span className={styles.legendText}>
+                      <span className={styles.legendName}>{place.name}</span>
+                      <span className={styles.note}>{place.line}</span>
+                    </span>
+                    {yours ? (
+                      <Badge tone="gold" label={t('map.you')}>
+                        {t('map.you')}
+                      </Badge>
+                    ) : null}
+                    {here.length > 0 ? (
+                      <span className={styles.legendWho}>
+                        {formatList(here.map((pin) => pin.name))}
+                      </span>
+                    ) : null}
+                  </li>
+                );
+              })}
+            </ol>
+          </Panel>
+        );
+      })}
+
+      <Panel title={t('map.where.heading')}>
+        <ul className={styles.who}>
+          {whoFor(characterId, agents, mates).map((pin) => (
+            <li key={pin.id} className={styles.whoRow} data-testid={`who-${pin.id}`}>
+              <span className={styles.whoIcon} aria-hidden="true">
+                <MapPin size={18} strokeWidth={2.4} />
+              </span>
+              <span className={styles.whoName}>{pin.name}</span>
+              <span className={styles.note}>
+                {pin.place === null
+                  ? pin.bed === null
+                    ? t('map.room.unknown')
+                    : t('map.room.bed', { room: pin.bed.name })
+                  : t('map.room.in', { room: pin.place.name })}
+              </span>
+              {pin.doing === '' ? null : <span className={styles.whoDoing}>{pin.doing}</span>}
+            </li>
+          ))}
         </ul>
+        <div className={styles.action}>
+          <Button
+            icon={<House size={18} strokeWidth={2.6} />}
+            onClick={() => {
+              go('play');
+            }}
+            testId="map-play"
+          >
+            {t('map.action.play')}
+          </Button>
+        </div>
       </Panel>
 
-      <Panel title={t('destinations.inflat.heading')}>
+      <Panel title={t('destinations.inflat.heading')} fill>
         <p className={styles.note}>{t('destinations.inflat.note')}</p>
         <ul className={styles.doing}>
           {IN_FLAT.map((interaction) => {
@@ -148,10 +217,127 @@ export function MapScreen(): React.JSX.Element {
           })}
         </ul>
       </Panel>
-
-      <Panel title={t('destinations.beyond.heading')}>
-        <p className={styles.note}>{t('destinations.beyond.note')}</p>
-      </Panel>
     </Screen>
+  );
+}
+
+interface AgentLike {
+  readonly id: CharacterId;
+  readonly x: number;
+  readonly z: number;
+}
+
+interface MateLike {
+  readonly id: CharacterId;
+  readonly name: string;
+  readonly doing: string;
+}
+
+/** Everybody the map can place inside one area. */
+function pinsFor(
+  area: WorldAreaDef,
+  playerId: CharacterId,
+  agents: readonly AgentLike[],
+  mates: readonly MateLike[],
+): readonly Pin[] {
+  return whoFor(playerId, agents, mates).filter((pin) =>
+    pin.place === null ? false : area.places.some((place) => place.id === pin.place?.id),
+  );
+}
+
+/**
+ * The flat's raccoons, with wherever each of them honestly is: their spot on
+ * the plan while the simulation is running, their own bed when it is not.
+ */
+function whoFor(
+  playerId: CharacterId,
+  agents: readonly AgentLike[],
+  mates: readonly MateLike[],
+): readonly Pin[] {
+  const area = WORLD_AREAS[0];
+  const pins: Pin[] = [];
+  for (const mate of ROOMMATES) {
+    if (mate.id === playerId) continue;
+    const character = CHARACTERS.find((candidate) => candidate.id === mate.id);
+    const agent = agents.find((candidate) => candidate.id === mate.id);
+    const seen = mates.find((candidate) => candidate.id === mate.id);
+    pins.push({
+      id: mate.id,
+      name: character?.name ?? mate.id,
+      you: false,
+      place:
+        agent === undefined || area === undefined ? null : placeAt(area, agent.x, agent.z),
+      doing: seen?.doing ?? '',
+      at: agent === undefined ? null : { x: agent.x, z: agent.z },
+      bed: placeOfObject(mate.bedObjectId),
+    });
+  }
+  return pins;
+}
+
+interface AreaPlanProps {
+  readonly area: WorldAreaDef;
+  readonly pins: readonly Pin[];
+  readonly yourPlaceId: string | null;
+}
+
+/**
+ * One area, drawn from above.
+ *
+ * An SVG in metres, so the plan is the apartment's own measurements rather
+ * than a picture somebody drew of them: a wall moved in the data moves here.
+ */
+function AreaPlan({ area, pins, yourPlaceId }: AreaPlanProps): React.JSX.Element {
+  const padding = 0.3;
+  return (
+    <svg
+      className={styles.plan}
+      viewBox={`${-padding} ${-padding} ${area.width + padding * 2} ${area.depth + padding * 2}`}
+      role="img"
+      aria-label={area.name}
+      data-testid={`plan-${area.id}`}
+    >
+      {area.places.map((place, index) => {
+        const width = place.rect.x[1] - place.rect.x[0];
+        const depth = place.rect.z[1] - place.rect.z[0];
+        return (
+          <g key={place.id}>
+            <rect
+              x={place.rect.x[0]}
+              y={place.rect.z[0]}
+              width={width}
+              height={depth}
+              rx={0.18}
+              className={cx(
+                styles.room,
+                styles[place.kind],
+                yourPlaceId === place.id && styles.yours,
+              )}
+            />
+            <text
+              x={place.rect.x[0] + width / 2}
+              y={place.rect.z[0] + depth / 2 + 0.12}
+              className={styles.planNumber}
+            >
+              {formatNumber(index + 1)}
+            </text>
+            {width >= LABEL_MIN_WIDTH ? (
+              <text
+                x={place.rect.x[0] + width / 2}
+                y={place.rect.z[0] + depth / 2 + 0.85}
+                className={styles.planName}
+              >
+                {place.name}
+              </text>
+            ) : null}
+          </g>
+        );
+      })}
+      {pins.map((pin) =>
+        pin.at === null ? null : (
+          <circle key={pin.id} cx={pin.at.x} cy={pin.at.z} r={0.34} className={styles.pin} />
+        ),
+      )}
+    </svg>
   );
 }

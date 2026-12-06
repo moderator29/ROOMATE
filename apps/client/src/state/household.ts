@@ -1,0 +1,78 @@
+/**
+ * Who you live with, and where you stand with each of them.
+ *
+ * Built from the day recaps the simulation wrote: the days each roommate was
+ * seen in, the chores finished on those days, how clean the flat was left,
+ * and the snacks the player has taken that were not his. No bond is invented
+ * and none of it is random — a fresh save reads as civil, because moving in
+ * is not an insult.
+ *
+ * The list is data, not three hardcoded raccoons: a neighbour from the
+ * landing joins it by being appended with `kind: 'neighbour'`.
+ */
+
+import {
+  CHARACTERS,
+  ROOMMATES,
+  bandFor,
+  bondScore,
+  BOND_FOCUS,
+  strongestGoal,
+  type CharacterId,
+  type Folk,
+} from '@roomate/content';
+import { useDayRecap, type DaySummary } from './dayRecap.ts';
+import { useProfile, type PlayerStats } from './profile.ts';
+
+/** The days a given roommate was seen in, newest first. */
+function daysWith(mateId: CharacterId, history: readonly DaySummary[]): readonly DaySummary[] {
+  return history.filter((day) => day.mates.some((mate) => mate.id === mateId));
+}
+
+function mean(values: readonly number[]): number {
+  if (values.length === 0) return 0;
+  return values.reduce((sum, value) => sum + value, 0) / values.length;
+}
+
+/** The flat's people, warmest first, with the bond each one holds. */
+export function household(
+  history: readonly DaySummary[],
+  stats: PlayerStats,
+  playerId: CharacterId,
+): readonly Folk[] {
+  const folk: Folk[] = [];
+  for (const mate of ROOMMATES) {
+    // The raccoon the player chose is the player. He cannot be his own friend.
+    if (mate.id === playerId) continue;
+    const character = CHARACTERS.find((candidate) => candidate.id === mate.id);
+    const days = daysWith(mate.id, history);
+    const bond = bondScore({
+      kind: 'roommate',
+      daysShared: days.length,
+      choresDone: days.reduce((sum, day) => sum + day.choresDone, 0),
+      cleanliness: Math.round(mean(days.map((day) => day.cleanliness))),
+      tidiness: mate.tidiness,
+      snacksStolen: stats.snacksStolen,
+    });
+    folk.push({
+      id: mate.id,
+      kind: 'roommate',
+      name: character?.name ?? mate.id,
+      tagline: character?.tagline ?? '',
+      bond,
+      band: bandFor(bond),
+      focus: BOND_FOCUS[strongestGoal(mate.weights)],
+      daysShared: days.length,
+    });
+  }
+  folk.sort((a, b) => b.bond - a.bond);
+  return folk;
+}
+
+/** The flat's people, live, for a screen. */
+export function useHousehold(): readonly Folk[] {
+  const history = useDayRecap((s) => s.history);
+  const stats = useProfile((s) => s.stats);
+  const characterId = useProfile((s) => s.characterId);
+  return household(history, stats, characterId);
+}

@@ -23,3 +23,5 @@ export * from './tabs.js';
 export * from './stage.js';
 export * from './emotes.js';
 export * from './standing.js';
+export * from './relationships.js';
+export * from './world.js';

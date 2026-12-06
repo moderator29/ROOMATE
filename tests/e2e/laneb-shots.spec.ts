@@ -1,0 +1,119 @@
+/**
+ * Lane B's proof: the shell screens behind "Where to", with a played week in
+ * localStorage, at the five sizes in CLAUDE.md section 3.
+ *
+ * The profile and the week are seeded before the page loads, because a screen
+ * that only looks finished when it is empty is not finished.
+ */
+
+import { test, expect, type Page } from '@playwright/test';
+
+const OUT = 'docs/screens/laneB/shell';
+
+const PROFILE = {
+  name: 'Scrapper',
+  characterId: 'boss',
+  personality: 'chill',
+  created: true,
+  coinsMinor: 54_000,
+  level: 3,
+  xp: 320,
+  owned: {
+    'instant-noodles': 3,
+    'good-coffee': 1,
+    'house-plant': 1,
+    'hall-rug': 1,
+    'flat-cap': 2,
+    'dark-shades': 1,
+  },
+  settings: {
+    masterVolume: 0.9,
+    soundVolume: 0.8,
+    musicVolume: 0.5,
+    muted: true,
+    quality: 'auto',
+    reducedMotion: false,
+    haptics: true,
+    textSize: 'regular',
+    stickSide: 'left',
+    highContrast: false,
+  },
+  stats: { daysSurvived: 5, choresDone: 17, rentPaid: 1, snacksStolen: 2 },
+  build: { height: 1.06, girth: 1.08 },
+  welcome: { done: ['hello'], skipped: true },
+  coached: true,
+};
+
+const MATES = [
+  { id: 'billpayer', name: 'The Bill-Payer', doing: 'Tidying' },
+  { id: 'freeloader', name: 'The Freeloader', doing: 'Asleep' },
+];
+
+const GRADES = ['A', 'B', 'S', 'C', 'B'] as const;
+
+const DAYS = GRADES.map((grade, i) => ({
+  day: 5 - i,
+  score: 88 - i * 6,
+  grade,
+  line: 'The flat is still standing and so are you.',
+  choresDone: 4 - (i % 2),
+  cleanliness: 78 - i * 4,
+  balanceStart: 90_000,
+  balanceEnd: 112_000,
+  purseEarned: 2400,
+  rentPaid: i === 0,
+  daysUntilRent: 2,
+  lowestNeed: 'energy',
+  lowestNeedValue: 31,
+  mates: MATES,
+  ledger: [],
+}));
+
+const SCREENS = [
+  ['#leaderboard', 'leaderboard-screen', 'ranks'],
+  ['#friends', 'friends-screen', 'friends'],
+  ['#shop', 'shop-screen', 'shop'],
+  ['#inventory', 'inventory-screen', 'inventory'],
+  ['#map', 'map-screen', 'map'],
+  ['#events', 'events-screen', 'events'],
+] as const;
+
+async function seed(page: Page): Promise<void> {
+  const profile = JSON.stringify(JSON.stringify(PROFILE));
+  const days = JSON.stringify(JSON.stringify(DAYS));
+  await page.addInitScript(
+    `window.localStorage.setItem('roomate.profile.v2', ${profile});` +
+      `window.localStorage.setItem('roomate.days.v1', ${days});`,
+  );
+}
+
+test('the shell screens, with a week behind them', async ({ page }) => {
+  test.setTimeout(120_000);
+  const viewport = page.viewportSize();
+  if (!viewport) throw new Error('This spec needs a fixed viewport.');
+  const size = `${viewport.width}x${viewport.height}`;
+  const errors: string[] = [];
+  page.on('console', (message) => {
+    /*
+     * The game server is not running for a screenshot pass, so the Friends
+     * screen's presence check is refused. That is the failure state this
+     * spec wants a picture of, not a bug in the screen.
+     */
+    const text = message.text();
+    if (message.type() === 'error' && !text.includes('ERR_CONNECTION_REFUSED')) {
+      errors.push(text);
+    }
+  });
+  page.on('pageerror', (error) => errors.push(error.message));
+
+  await seed(page);
+
+  for (const [hash, testId, file] of SCREENS) {
+    await page.goto(`/${hash}`);
+    await expect(page.getByTestId(testId)).toBeVisible();
+    await page.waitForTimeout(700);
+    await page.screenshot({ path: `${OUT}/${file}-${size}.png`, fullPage: true });
+  }
+
+  expect(errors).toEqual([]);
+});

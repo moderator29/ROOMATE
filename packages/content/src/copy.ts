@@ -177,7 +177,7 @@ export const SHELL_COPY = {
     'Enjoy it. Rent day, power cuts and surprise visitors all land here, and the landlord keeps a calendar.',
 
   // Destinations
-  'destinations.title': 'Destinations',
+  'destinations.title': 'Map',
   'destinations.heading': 'Where to',
   'destinations.beyond.heading': 'Beyond the block',
   'destinations.beyond.note':
@@ -561,8 +561,9 @@ export const SHELL_COPY = {
   'friends.open.n': 'More about {name}',
   'friends.sheet.close': 'Close',
   'friends.sheet.about': 'About him',
-  'friends.sheet.hours': 'His hours',
-  'friends.sheet.bed': 'Sleeps on',
+  'friends.sheet.leans': 'Spends his days: {goals}',
+  'friends.sheet.bed.n': 'Sleeps in the {room}',
+  'friends.moves.heading': 'What moves them',
 
   /*
    * The map. One flat, drawn from above. Nothing here names a city, because

@@ -422,13 +422,41 @@ who could you say hello to from where you are standing — and the HUD puts the
 nearest one on a jade button above the gold action button, named. Pressing it
 is the greeting.
 
-This is better than a tuned radius for three reasons. The spawn huddle cannot
-finish the quest, because offering is not meeting, so no gate is needed and
-`farFrom` and the `apart` set are gone. The quest copy becomes literally true:
-it asks the player to say hello, and the player says it. And it matches the
-rest of the flat — everything else you do here is a verb on a button, and a
-roommate should not be the one thing that happens to you.
+This is better than a tuned radius for three reasons. Nothing happens without
+the player, so the quest can no longer complete itself and no hysteresis gate
+is needed to say so — `farFrom` and the `apart` set are gone. The quest copy
+becomes literally true: it asks the player to say hello, and the player says
+it. And it matches the rest of the flat — everything else you do here is a
+verb on a button, and a roommate should not be the one thing that happens to
+you.
 
-The cost is one more button in the thumb zone. It goes above the action button
-in the same grid, in jade rather than gold, so a person never hides the kettle
-and never looks like one.
+Be precise about what that does and does not fix, because an earlier draft of
+this entry overclaimed and a reviewer caught it. The spawn huddle can still
+finish the quest: everyone starts within a metre of the front door, so both
+roommates are on the button at second zero and two taps complete it before
+the player has walked anywhere. What has changed is that the two taps are
+his. The huddle itself is a separate open problem, recorded in `docs/TODO.md`
+and with a recommended fix in `docs/IDEAS.md` — start each roommate at their
+own bed — which is not taken here because it changes the first ten seconds
+the founder sees.
+
+One consequence worth writing down: a sleeping roommate is not offered, since
+standing over an unconscious raccoon and having him greet you brightly tells
+a player that nobody is really in there. That makes the opening quest depend
+on the cast's sleep schedule, and the Freeloader is in bed at nine, when the
+demo starts. The rule is right; the schedule needs to meet it.
+
+The cost is one more button in the thumb zone. It goes above the action
+button in the same grid, as a night pill with a jade icon, so a person never
+hides the kettle and never looks like one.
+
+It was a filled jade pill first, which was wrong twice over. Cream on
+`--c-jade` is 3.14:1 where this project holds itself to 4.5, and `tokens.css`
+already says so — `--c-jade` is an accent for a dark surface and
+`--c-jade-fill` is the one that carries cream text. It also read as bolted
+on: the concept board keeps exactly one saturated fill, gold, for the primary
+control, and distinguishes its social actions with a coloured icon on a dark
+pill. Two filled pills stacked at the same size in one corner is two
+primaries, and the newer one was the muddier. On a night surface the label
+measures 12.93 and the jade icon 4.11, over the 3.0 a non-text element needs,
+with each jade token doing the job the palette gives it.

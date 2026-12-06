@@ -1782,3 +1782,53 @@ reads as an instruction. Nothing says the quest is optional.
 room graph and no corridor.
 
 - [ ] Decide: door as passage needs a second space to pass into (Gate 2 scope)
+
+---
+
+## Prompt 03 continued: three lanes running (6 Dec)
+
+Founder's rule for this pass: **if it exists, improve it; if it works, make it
+better; if it is incomplete, finish it; if it is missing, build it.** An
+evolution of ROOMATE, not a restart. Nothing working gets replaced without a
+technical reason.
+
+### Done before the lanes started
+
+- [x] Seven action clips generated from the cached rigs (90 credits, 400 approved)
+- [x] `CharacterRig` holds an action pose standing still, drops it on movement
+- [x] Roommates read their pose from the agent view; player from the running action
+- [x] GLB contract raised from 3 clips to 10; 420 tests green
+
+### Lane A — camera and world visibility (founder's stated top priority)
+
+- [~] Pinch zoom on touch, wheel zoom on desktop, clamped and eased
+- [~] Smooth follow with a deadzone, no shoving on small steps
+- [~] Near walls fade rather than hide the player; reference 04 keeps its low cut
+- [~] No clipping through walls or props
+- [~] Gentle push-in when an interaction starts, easing out when it ends
+
+### Lane B — the shell screens behind "Where to"
+
+All six screens are placeholder jokes today, which breaks CLAUDE.md section 6.
+
+- [~] SHOP: real catalogue, prices, affordability, confirm, receipt, into inventory
+- [~] INVENTORY: real owned items, counts, honest empty state, use where supported
+- [~] RANKS: real tiers from chores, coins, days, tidiness; standing and next tier
+- [~] EVENTS: driven by the sim clock and the event system that already exists
+- [~] FRIENDS: the three roommates, relationship state, what moves it
+- [~] MAP: honest layout of the flat, who is where. One flat; no invented city
+
+### Lane C — approach, doors, action clarity
+
+- [~] Walk to the object and face it before the clip, reusing `routeBetween`
+- [~] Doors swing for real on `stand-use`; still one flat, no corridor yet
+- [~] Quest card and action ring stop competing; optional work says it is optional
+- [~] Flavour text stops reading as an instruction
+- [~] Every interaction lands: sound, animation, highlight or a mark overhead
+
+### Known compromise
+
+The Meshy library has no mop, wipe or scrub. `Scheming_Hand_Rub` is the closest
+washing motion in it; the rig's forward lean carries it over a sink. Flagged in
+`tools/meshy/make-characters.ts` to swap when a better clip appears.
+

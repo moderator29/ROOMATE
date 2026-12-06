@@ -850,7 +850,16 @@ Four things in the way, none of them in Lane C's files, all of them small:
 4. **`RoomId` is a closed union** of the flat's nine rooms, so a landing and
    a stairwell need two more ids before they can be authored at all.
 
-- **The door's leaf does not move.** `PropAnimator` has swung any prop with
+- **The door's leaf moved on 2026-12-06.** Lane A gave it the hinge group
+  with `{ node: NODE.frontDoor, pivot: [0, 0, -d / 2] }` — the thin axis is
+  x and the handle is on +z, so the hinge is the −z edge, not the
+  `[-w / 2, 0, d / 2]` first written here. The remaining half was in the
+  apartment data: `Scenery` only keeps a part out of the merge when the
+  object declares verbs, and `door-front` declared none. With
+  `verbs: ['open', 'close']` and an `interactAt` in the hall it swings.
+  Kept below for the record of what was wrong.
+
+- **The door's leaf did not move.** `PropAnimator` has swung any prop with
   a `door` child group since A2, and the fridge and the washing machine use
   it. `walls.door` builds the front door as one static slab with no such
   group, so the one door in the game that a player will try to open is the

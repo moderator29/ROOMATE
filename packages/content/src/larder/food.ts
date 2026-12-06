@@ -46,6 +46,29 @@ export const FOOD_TAG_LABEL: Readonly<Record<FoodTag, string>> = {
   drink: 'something to drink',
 };
 
+/**
+ * The same thing, counted.
+ *
+ * Two of "a vegetable" is not "2 a vegetable", and a recipe line that reads
+ * like that is the fastest way to look unfinished. Both forms are written
+ * out rather than built with a rule, because a rule for plurals is an
+ * English rule and this game ships everywhere.
+ */
+export const FOOD_TAG_PLURAL: Readonly<Record<FoodTag, string>> = {
+  starch: 'starchy things',
+  veg: 'vegetables',
+  protein: 'filling things',
+  fat: 'fats',
+  flavour: 'flavours',
+  sweet: 'sweet things',
+  drink: 'drinks',
+};
+
+/** A kind of food, counted the way a player would say it. */
+export function foodTagPhrase(tag: FoodTag, count: number): string {
+  return count === 1 ? FOOD_TAG_LABEL[tag] : `${String(count)} ${FOOD_TAG_PLURAL[tag]}`;
+}
+
 export interface FoodDef {
   /** The catalogue id. One food is one grocery. */
   readonly id: string;

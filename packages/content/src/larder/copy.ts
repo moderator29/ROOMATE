@@ -39,7 +39,7 @@ export const LARDER_COPY = {
 
   'larder.spoiled.heading': 'Something has turned',
   'larder.spoiled.line': '{count} things went off. {amount} down the drain.',
-  'larder.spoiled.one': '{name} has gone off. {amount} wasted.',
+  'larder.spoiled.one': '{name} went off. {amount} wasted.',
   'larder.spoiled.clear': 'Clear it out',
   'larder.spoiled.cleared': 'Binned. {amount} gone.',
 
@@ -55,6 +55,7 @@ export const LARDER_COPY = {
   'larder.cook.atcooker': 'Stand at the cooker to cook.',
   'larder.cook.done': '{name}, {grade}. {count} portions.',
   'larder.cook.doneone': '{name}, {grade}. One portion.',
+  'larder.cook.close': 'Lovely',
   'larder.cook.empty.title': 'Nothing to cook yet',
   'larder.cook.empty.line': 'Buy a starch and two vegetables. That is dinner.',
 

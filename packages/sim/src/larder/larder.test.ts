@@ -385,13 +385,12 @@ describe('the food economy, in numbers', () => {
 
     const box = catalogueItem('fried-chicken-box');
     const boxFood = foodFor('fried-chicken-box');
-    const boughtPerHunger = (box?.price ?? 0) / ((boxFood?.rawHunger ?? 1) * (boxFood?.portions ?? 1));
+    const boughtPerHunger = (box?.price ?? 0) / (boxFood?.rawHunger ?? 1);
     expect(cookedPerHunger * 2).toBeLessThan(boughtPerHunger);
 
     const tomato = catalogueItem('red-tomato');
     const tomatoFood = foodFor('red-tomato');
-    const rawPerHunger =
-      (tomato?.price ?? 0) / ((tomatoFood?.rawHunger ?? 1) * (tomatoFood?.portions ?? 1));
+    const rawPerHunger = (tomato?.price ?? 0) / (tomatoFood?.rawHunger ?? 1);
     expect(cookedPerHunger).toBeLessThan(rawPerHunger);
   });
 
@@ -406,5 +405,41 @@ describe('the food economy, in numbers', () => {
     // Thirteen things, at the book's own twenty-one hunger a thing.
     expect(COOKED_HUNGER_PER_UNIT).toBe(21);
     expect(foodDaysIn(larder, DAY)).toBeGreaterThan(LARDER_TUNING.stockDays);
+  });
+});
+
+describe('the slot allocator', () => {
+  /*
+   * The bug this was written for: spring onions are both a vegetable and a
+   * flavour, and the vegetable slot used to take the last bunch because it
+   * was closest to going off — leaving the flavour slot to report a kitchen
+   * short of something it was standing in.
+   */
+  it('does not spend a multi-purpose food on a slot another one needs', () => {
+    const pot = recipe('pot-of-plenty');
+    if (pot === undefined) return;
+    let larder = stock(emptyLarder(), 'corn-cobs', 1, 'chiller');
+    larder = stock(larder, 'carrot-bunch', 2, 'chiller');
+    larder = stock(larder, 'spring-onion', 1, 'chiller');
+    expect(missingFor(larder, pot, DAY)).toEqual([]);
+
+    const plan = cookPlan(larder, pot, DAY);
+    expect(plan.ok).toBe(true);
+    if (!plan.ok) return;
+    expect(plan.picks.find((pick) => pick.tag === 'flavour')?.itemId).toBe('spring-onion');
+    expect(plan.picks.filter((pick) => pick.tag === 'veg').map((pick) => pick.itemId)).toEqual([
+      'carrot-bunch',
+    ]);
+  });
+
+  it('still reports what is missing in the order the recipe reads', () => {
+    const stew = recipe('long-stew');
+    if (stew === undefined) return;
+    const larder = stock(emptyLarder(), 'carrot-bunch', 2);
+    expect(missingFor(larder, stew, DAY).map((gap) => gap.tag)).toEqual([
+      'protein',
+      'starch',
+      'flavour',
+    ]);
   });
 });

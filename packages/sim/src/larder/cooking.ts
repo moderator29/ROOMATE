@@ -85,18 +85,47 @@ export function cookPlan(larder: Larder, def: RecipeDef, day: number): CookPlan 
   const left = new Map<number, number>();
   for (const line of allContents(larder)) left.set(line.id, usable(larder, line, day));
 
-  const picks: Pick[] = [];
-  const missing: Shortfall[] = [];
-
-  for (const slot of def.needs) {
-    let wanted = slot.count;
-    const candidates = useFirst(
-      larder,
-      allContents(larder).filter(
-        (line) => foodHasTag(line.itemId, slot.tag) && (left.get(line.id) ?? 0) > 0,
-      ),
-      day,
+  /** How many usable things could fill this kind of slot. */
+  const supply = (tag: FoodTag): number =>
+    allContents(larder).reduce(
+      (sum, line) => (foodHasTag(line.itemId, tag) ? sum + (left.get(line.id) ?? 0) : sum),
+      0,
     );
+
+  /*
+   * Fill the tightest slot first.
+   *
+   * Use-it-first and multi-purpose food fight each other: a bunch of spring
+   * onions is both a vegetable and a flavour, and if the vegetable slot
+   * takes the last one because it is closest to going off, the flavour slot
+   * then reports a kitchen short of something it is standing in. So the
+   * slots are filled in order of how little slack each has, and within a
+   * slot the least versatile thing goes in first — a carrot before a spring
+   * onion, where both would do. It is not a full assignment solver, and it
+   * does not need to be: a recipe has four slots at most.
+   */
+  const order = def.needs
+    .map((slot, index) => ({ slot, index, slack: supply(slot.tag) - slot.count }))
+    .sort((a, b) => a.slack - b.slack || a.index - b.index);
+
+  /** How many of the recipe's other slots this food could also have filled. */
+  const versatility = (itemId: string, tag: FoodTag): number =>
+    def.needs.filter((slot) => slot.tag !== tag && foodHasTag(itemId, slot.tag)).length;
+
+  const picks: Pick[] = [];
+  const missing: (Shortfall & { readonly index: number })[] = [];
+
+  for (const { slot, index } of order) {
+    let wanted = slot.count;
+    const candidates = [
+      ...useFirst(
+        larder,
+        allContents(larder).filter(
+          (line) => foodHasTag(line.itemId, slot.tag) && (left.get(line.id) ?? 0) > 0,
+        ),
+        day,
+      ),
+    ].sort((a, b) => versatility(a.itemId, slot.tag) - versatility(b.itemId, slot.tag));
     for (const line of candidates) {
       if (wanted === 0) break;
       const have = left.get(line.id) ?? 0;
@@ -115,10 +144,20 @@ export function cookPlan(larder: Larder, def: RecipeDef, day: number): CookPlan 
         paidMinor: Math.round((line.paidMinor / line.count) * take),
       });
     }
-    if (wanted > 0) missing.push({ tag: slot.tag, short: wanted });
+    if (wanted > 0) missing.push({ tag: slot.tag, short: wanted, index });
   }
 
-  if (missing.length > 0) return { ok: false, reason: COOK_REFUSAL.short, missing };
+  if (missing.length > 0) {
+    return {
+      ok: false,
+      reason: COOK_REFUSAL.short,
+      // Reported in the order the recipe lists its slots, not the order they
+      // were filled: the player reads a recipe, not an allocator.
+      missing: [...missing]
+        .sort((a, b) => a.index - b.index)
+        .map(({ tag, short }) => ({ tag, short })),
+    };
+  }
 
   return {
     ok: true,

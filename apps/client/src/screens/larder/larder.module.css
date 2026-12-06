@@ -1,0 +1,327 @@
+/*
+ * The kitchen, on a phone first.
+ *
+ * Every size comes from the token scale, every duration and curve from the
+ * motion scale, so both ways of asking for less motion stop all of it. No
+ * row is under 44px and no text under 14px: the tabs, the chips and the
+ * small buttons were measured at 360 and 390, not guessed.
+ */
+
+.tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--s-2);
+  margin-bottom: var(--s-3);
+}
+
+.tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-1);
+  min-height: 52px;
+  padding: var(--s-2);
+  border: 1px solid var(--c-night-line);
+  border-radius: var(--radius-m);
+  background: var(--c-night-lift);
+  color: var(--c-cream-soft);
+  font-family: var(--font-display);
+  font-size: var(--t-small);
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    background var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out),
+    transform var(--dur-fast) var(--ease-out);
+}
+
+.tab[aria-current='true'] {
+  background: var(--c-gold);
+  border-color: var(--c-gold-deep);
+  color: var(--c-gold-ink);
+}
+
+@media (hover: hover) {
+  .tab:hover {
+    color: var(--c-cream);
+  }
+
+  .tab[aria-current='true']:hover {
+    color: var(--c-gold-ink);
+  }
+}
+
+.tab:active {
+  transform: translateY(1px);
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+}
+
+.note {
+  margin: 0 0 var(--s-2);
+  font-size: var(--t-small);
+  line-height: var(--lh-body);
+  color: var(--c-cream-soft);
+}
+
+.hunger {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  margin-bottom: var(--s-3);
+}
+
+.slots {
+  font-size: var(--t-small);
+  font-weight: 700;
+  color: var(--c-cream-soft);
+}
+
+.rows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--s-2) var(--s-3);
+  min-height: 56px;
+  padding: var(--s-3);
+  border: 1px solid var(--c-night-line);
+  border-radius: var(--radius-m);
+  background: var(--c-night-lift);
+  transition: border-color var(--dur-fast) var(--ease-out);
+}
+
+.row[data-state='turning'] {
+  border-color: var(--c-warn);
+}
+
+.row[data-state='spoiled'] {
+  border-color: var(--c-coral);
+}
+
+.rowIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-s);
+  background: var(--c-night);
+  color: var(--c-gold);
+}
+
+.rowBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+  min-width: 0;
+}
+
+.rowName {
+  font-family: var(--font-display);
+  font-size: var(--t-body);
+  font-weight: 700;
+  color: var(--c-cream);
+}
+
+.rowMeta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-1);
+  font-size: var(--t-small);
+  color: var(--c-cream-soft);
+}
+
+.rowActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+  grid-column: 1 / -1;
+}
+
+/* From a tablet up there is room for the actions beside the name. */
+@media (min-width: 768px) {
+  .row {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+
+  .rowActions {
+    grid-column: auto;
+    flex-wrap: nowrap;
+  }
+}
+
+.alert {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--s-2) var(--s-3);
+  align-items: start;
+}
+
+.alertIcon {
+  display: inline-flex;
+  width: 36px;
+  height: 36px;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-s);
+  background: var(--c-coral-fill);
+  color: var(--c-cream);
+}
+
+.alert > :last-child {
+  grid-column: 1 / -1;
+}
+
+.recipes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+}
+
+@media (min-width: 768px) {
+  .recipes {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.recipe {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+}
+
+.recipeName {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--t-heading);
+  line-height: var(--lh-heading);
+  color: var(--c-cream);
+}
+
+.recipeLine,
+.recipeNeeds,
+.recipeShort,
+.recipeWarn {
+  margin: 0;
+  font-size: var(--t-small);
+  line-height: var(--lh-body);
+}
+
+.recipeLine {
+  color: var(--c-cream-soft);
+}
+
+.recipeNeeds {
+  color: var(--c-cream);
+  font-weight: 700;
+}
+
+.recipeShort {
+  color: var(--c-coral-text);
+  font-weight: 700;
+}
+
+.recipeWarn {
+  color: var(--c-gold);
+  font-weight: 700;
+}
+
+.recipeMeta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}
+
+.buy {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+}
+
+.picks {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pick {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: 48px;
+}
+
+.pickName {
+  flex: 1 1 auto;
+  min-width: 40%;
+  font-size: var(--t-body);
+  font-weight: 700;
+  color: var(--c-cream);
+}
+
+/* ---------------------------------------------------------------- */
+/* The pot on the hob                                                */
+/* ---------------------------------------------------------------- */
+
+.cook {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s-3);
+  padding: var(--s-3) 0;
+  text-align: center;
+}
+
+.pot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 35%, var(--c-gold) 0%, var(--c-gold-deep) 70%);
+  color: var(--c-gold-ink);
+  box-shadow: 0 10px 24px rgb(18 14 38 / 45%);
+}
+
+.pot[data-running='true'] {
+  animation: simmer var(--dur-pulse) var(--ease-io) infinite;
+}
+
+.cookLine {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--t-heading);
+  line-height: var(--lh-heading);
+  color: var(--c-cream);
+}
+
+@keyframes simmer {
+  0%,
+  100% {
+    transform: translateY(0) scale(1);
+  }
+
+  50% {
+    transform: translateY(-4px) scale(1.04);
+  }
+}

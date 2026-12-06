@@ -88,7 +88,16 @@ export default defineConfig({
     ? {}
     : {
         webServer: {
-          command: 'pnpm --filter @roomate/client dev',
+          /*
+           * `--bypass-lock` because Vite refuses to start a second dev
+           * server for the same project and tells you to pass it. On a CI
+           * runner there is never another one, so the flag changes nothing
+           * there; on a machine where somebody is already working it is the
+           * difference between this config running and this config failing
+           * before the first test. The CI job was unverifiable locally
+           * without it.
+           */
+          command: 'pnpm --filter @roomate/client exec vite --port 5173 --strictPort --bypass-lock',
           url: 'http://localhost:5173',
           reuseExistingServer: !process.env['CI'],
           timeout: 120_000,

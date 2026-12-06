@@ -1472,3 +1472,59 @@ Open, and for the founder rather than for me:
       transform. Until it lands the arrows do not draw; the reader side is
       proved by publishing from the page, in the report.
 - [ ] **Not mine: `input/Joystick.tsx` contrast.** See above.
+
+### The four-raccoon test, measured properly
+
+`tests/e2e/resilience.spec.ts` "four raccoons fit, the fifth is turned away
+kindly" fails, and I got part of the way to why. Written down because the
+next person should start from the measurements, not from the symptom.
+
+- [x] **Half of it was the seat reservation.** The server log carried
+      `ServerError 524: seat reservation expired` twice per run. Colyseus
+      holds a reserved seat for 15 seconds between the matchmaker handing it
+      out and the websocket arriving to claim it, and two of the four pages
+      took longer than that to get there. `HouseRoom.seatReservationTimeout`
+      is 30 now, with the cost written beside it, and the error is gone from
+      the log.
+- [x] **One client is one player.** Checked on both a `vite dev` client and
+      a production build served by `vite preview`, against a freshly started
+      server: one page joining adds exactly one room and one player, and the
+      roster reads "1 in the flat". So there is no phantom seat and the
+      StrictMode double-mount is not leaving a ghost behind — which was my
+      first theory and was wrong.
+- [ ] **The rest is not explained.** With four pages, `/health` reaches one
+      room with four players, then drops to three, then a second room
+      appears. The fourth page logs a 521 from the matchmaker and its roster
+      never fills. I could not get a clean four-client measurement in this
+      container: each page holds a software-rendered WebGL context on a
+      machine with no GPU, runs interfere with each other, and rooms from a
+      previous run were still standing in two of my attempts, which
+      confounded the numbers I first believed. What is needed is one run on
+      a machine with a GPU, or four real devices. Until then this is a known
+      failing test with a measured first half, not a mystery and not a pass.
+- [x] **Rooms are not outliving their players.** I thought they were:
+      `/health` kept reporting rooms and players after every browser context
+      had closed, and I wrote that down as a cap-filling leak. It is
+      `allowReconnection(client, 60)` in `onLeave` — a player who drops keeps
+      their seat for a minute so a tunnel or a lift does not cost them the
+      flat, which is the behaviour we want. Checked again four minutes after
+      the last context closed: zero rooms, zero players. The grace window is
+      also why two of my four-client measurements were confounded, so it is
+      worth knowing before measuring anything about occupancy: wait a minute
+      first.
+
+- [x] **The CI end-to-end job is verified, not just written.** The config's
+      `webServer` ran `pnpm --filter @roomate/client dev`, which Vite refuses
+      when another dev server for the same project is already up — so the job
+      I had just added to CI could not be run locally at all, and the first
+      attempt died before the first test. It passes `--bypass-lock` now,
+      which changes nothing on a runner and makes the config work on a
+      machine somebody is working on. The exact CI command,
+      `playwright test hud-layout opening-quest --project=phone`, now passes
+      five tests in 22.6 seconds with Playwright starting its own server.
+- [x] **The `THREE.Clock is deprecated` warning is not ours.**
+      `@react-three/fiber` 9.8.2 constructs it against three 0.187. It is in
+      every dev console and in the e2e logs; §9's "zero warnings you caused"
+      is satisfied, and chasing it means moving r3f or three, neither of
+      which is a dated-decision-free change. Written down so nobody hunts it
+      again.

@@ -783,3 +783,63 @@ Open, and honest about it:
       cannot be from this container: there is no GPU here, everything renders
       through SwiftShader, so any number this machine produces is worthless
       as a promise about a phone. Needs a real device.
+
+## 6 Dec 2026 — Lane A: the server, audited and actually exercised
+
+The backend had never been run against in this project. It is in good shape:
+zod on every client message, server-authoritative movement re-stepped through
+the same deterministic function the client predicts with, per-player message
+budgets with strikes, per-action cooldowns, a room cap, crypto room codes, an
+error handler that leaks nothing, and graceful shutdown.
+
+Fixed:
+
+- [x] **The server refused at 1.2m what the client offered at 1.3m.** The
+      interact range check hardcoded 1.2 while `INTERACT.reachMetres` is 1.3,
+      so between the two the client started an action optimistically and the
+      server dropped it in silence. Also a tuning number in system code,
+      which §8 puts in `packages/content`.
+- [x] **`taken` in the room metadata went stale on disconnect and on
+      reconnect** — neither path republished it, so a joiner's picker steered
+      them away from a raccoon nobody was wearing.
+
+Verified by running it, not by reading it (production mode, `ALLOWED_ORIGINS`
+set to one host):
+
+- [x] `POST /rooms`, `GET /rooms/:code` (case-insensitive), 404 for an unknown
+      code, `/health` counting rooms — all correct.
+- [x] **CORS**: the listed origin is echoed; a stranger gets
+      `Access-Control-Allow-Origin: null`, on the Colyseus matchmaker routes
+      too. The claimable `roomate-<anything>.vercel.app` hole the comments
+      describe is genuinely closed — `roomate-evil.vercel.app` is refused.
+- [x] **Websocket upgrade**, which CORS does not cover: allowed origin gets
+      `101 Switching Protocols`, a stranger gets `403`, and a client with no
+      Origin header at all — curl, a native client — gets `403` in
+      production. The ordering this depends on is load-bearing: the upgrade
+      listener is attached before `WebSocketTransport` takes the server, and
+      it must stay that way.
+- [x] **Create rate limit**: exactly 20 per minute per address, the 21st
+      onward `429`.
+
+Open:
+
+- [ ] **The server has no automated tests at all** — 680 lines, zero. The
+      logic worth covering is pure enough to test without a live room:
+      the message budget and its strikes, the action cooldowns, passing the
+      crown, and the interact range and verb check. This is the biggest
+      untested surface in the project.
+- [ ] **`MAX_ROOMS` is checked then acted on**, so two concurrent creates can
+      both pass it. The cap is 250 and the create route is rate limited, so
+      the window is narrow, but it is a real one.
+- [ ] **Flood strikes never decay.** Five over-budget windows ever, however
+      far apart, and the client is shown the door. A long session on a bad
+      train line could reach that honestly.
+- [ ] **Unsettled, flagged rather than claimed:** `POST /rooms` checks for a
+      code collision with `matchMaker.query({ name, code })`, but the comment
+      on `GET /rooms/:code` says that exact query always misses, which is why
+      the lookup scans metadata instead. If that is true of POST too, a
+      collision would never be detected and two hosts could share a code. I
+      could not settle it without standing up a second room on a chosen code,
+      which the create route will not let me do. At 250 rooms in 160,000
+      codes the odds are about one in six hundred per create. Worth ten
+      minutes from whoever picks up the server tests above.

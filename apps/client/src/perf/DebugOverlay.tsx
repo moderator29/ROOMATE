@@ -32,7 +32,7 @@ export function DebugOverlay(): React.JSX.Element | null {
     drawCalls: 0,
     triangles: 0,
     where: '0.0, 0.0',
-    camera: '0.0',
+    camera: 'room 0.0',
   });
 
   useEffect(() => {
@@ -44,7 +44,7 @@ export function DebugOverlay(): React.JSX.Element | null {
         drawCalls: perfStats.drawCalls,
         triangles: perfStats.triangles,
         where: `${perfStats.x.toFixed(1)}, ${perfStats.z.toFixed(1)}`,
-        camera: perfStats.cameraDistance.toFixed(1),
+        camera: `${perfStats.cameraLevel} ${perfStats.cameraDistance.toFixed(1)}`,
       });
     }, 500);
     return () => clearInterval(timer);

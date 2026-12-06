@@ -207,6 +207,7 @@ export function CameraRig({
     cameraView.x = look.current.x;
     cameraView.z = look.current.z;
     perfStats.cameraDistance = framed;
+    perfStats.cameraLevel = cameraView.level;
   });
 
   return null;

@@ -36,6 +36,19 @@ const SHADOW_OPACITY = 0.26;
 /** Translucent patches on the floor: contact shadows and painted light. */
 const isDecal = (surface: Surface): boolean => surface === 'soft' || surface === 'pool';
 
+/**
+ * Whether a surface takes shadows onto itself.
+ *
+ * Decals never do — they are painted light. Nor do leaves and curtain hems:
+ * they are thin plates, tilted every which way, and their vertices are moved
+ * by the sway in the shader, so the shadow map and the surface never quite
+ * agree about where they are. The result is shadow acne — a regular grid of
+ * dark pinpricks across every leaf in the flat, which is what the plants in
+ * the first camera screenshots of this lane were covered in. They still cast
+ * their own shadows; they only stop catching them.
+ */
+const takesShadow = (surface: Surface): boolean => !isDecal(surface) && surface !== 'leaf';
+
 const ORIGIN: Vec3 = [0, 0, 0];
 const UNIT: Vec3 = [1, 1, 1];
 
@@ -128,7 +141,7 @@ export function Scenery({ objects, structure }: SceneryProps): React.JSX.Element
           // The shadow has to dissolve with the prop, or the player stands
           // in the shade of a wardrobe the camera has cleared away.
           customDepthMaterial={cutDepthMaterial(mesh.surface === 'leaf')}
-          receiveShadow={!isDecal(mesh.surface)}
+          receiveShadow={takesShadow(mesh.surface)}
           renderOrder={isDecal(mesh.surface) ? 2 : 0}
         />
       ))}
@@ -183,7 +196,7 @@ function PartMesh({
       scale={part.scale ?? UNIT}
       castShadow={surface === 'solid'}
       customDepthMaterial={cutDepthMaterial(surface === 'leaf')}
-      receiveShadow={!isDecal(surface)}
+      receiveShadow={takesShadow(surface)}
     />
   );
 }

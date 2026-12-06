@@ -179,6 +179,20 @@ function cut(shader: { vertexShader: string; fragmentShader: string }, sway: boo
     );
 }
 
+/**
+ * Which compiled program a material wants.
+ *
+ * three.js keys its program cache on the material's own properties, and a
+ * shader edited in `onBeforeCompile` is invisible to that key: two Lambert
+ * materials that differ only in the source injected here are handed the same
+ * compiled program, whichever compiled first. That is exactly the leaf and
+ * the solid pair — so every plant in the flat was drawn with the solid
+ * shader, dithered into a sieve by the cutaway instead of going cleanly, and
+ * no amount of tuning the leaf branch changed anything because the leaf
+ * branch was never running. Naming the two keys apart is the whole fix.
+ */
+const cacheKey = (sway: boolean): string => (sway ? 'roomate-leaf' : 'roomate-solid');
+
 const depthCache = new Map<string, MeshDepthMaterial>();
 
 /**
@@ -199,6 +213,7 @@ export function cutDepthMaterial(sway: boolean): MeshDepthMaterial {
     if (sway) shader.uniforms['uSwayTime'] = swayTime;
     cut(shader, sway);
   };
+  material.customProgramCacheKey = () => cacheKey(sway);
   depthCache.set(key, material);
   return material;
 }
@@ -210,6 +225,7 @@ function light(colour: string, sway: boolean): MeshLambertMaterial {
     if (sway) shader.uniforms['uSwayTime'] = swayTime;
     cut(shader, sway);
   };
+  material.customProgramCacheKey = () => cacheKey(sway);
   return material;
 }
 

@@ -15,13 +15,10 @@ import { mkdir } from 'node:fs/promises';
 import { test, expect, type Page } from '@playwright/test';
 
 /**
- * Mirrored from `CAMERA_FEEL` in `packages/content`: this project's tsconfig
- * does not resolve the workspace packages, and the camera's own unit tests
- * already check the rig against the real constants. If those bounds change,
- * these three numbers change with them.
+ * Mirrored from `packages/content`: this project's tsconfig does not resolve
+ * the workspace packages, and the camera's own unit tests already check the
+ * rig against the real constants. If these change there, they change here.
  */
-const ZOOM_SCALE_MIN = 0.62;
-const ZOOM_SCALE_MAX = 1.9;
 const CLEAR_HEIGHT = 2.95;
 
 const SHOTS = 'docs/screens/laneA/camera';
@@ -56,13 +53,42 @@ async function distance(page: Page): Promise<number> {
 /** Waits for the eased distance to stop moving, then reports it. */
 async function settled(page: Page): Promise<number> {
   let last = await distance(page);
-  for (let i = 0; i < 20; i += 1) {
-    await page.waitForTimeout(150);
+  for (let i = 0; i < 14; i += 1) {
+    await page.waitForTimeout(120);
     const now = await distance(page);
     if (Math.abs(now - last) < 0.01) return now;
     last = now;
   }
   return last;
+}
+
+/** The stop the camera counts itself at. */
+async function level(page: Page): Promise<string> {
+  return page.evaluate<string>('window.__roomatePerf?.cameraLevel ?? ""');
+}
+
+/** How visible the marks over the world are: nameplates and the reach pips. */
+async function marks(page: Page): Promise<number> {
+  return page.evaluate<number>(
+    'Number(getComputedStyle(document.documentElement).getPropertyValue("--world-marks") || 1)',
+  );
+}
+
+/**
+ * Move the camera along the ladder: phones pinch, and a desktop or an iPad
+ * in Playwright's desktop profile has no touch, so it uses the wheel.
+ */
+async function zoom(page: Page, way: 'in' | 'out', times: number): Promise<void> {
+  const view = page.viewportSize();
+  if (!view) throw new Error('This spec needs a fixed viewport.');
+  if (view.width < 500) {
+    for (let i = 0; i < times; i += 1) {
+      await (way === 'in' ? pinch(page, 90, 330) : pinch(page, 330, 90));
+    }
+    return;
+  }
+  await page.locator('canvas').first().hover();
+  for (let i = 0; i < times; i += 1) await page.mouse.wheel(0, way === 'in' ? -600 : 600);
 }
 
 /** A two-finger pinch on the canvas, through the raw touch protocol. */
@@ -82,7 +108,7 @@ async function pinch(page: Page, from: number, to: number): Promise<void> {
     type: 'touchStart',
     touchPoints: points(from),
   });
-  const steps = 8;
+  const steps = 5;
   for (let i = 1; i <= steps; i += 1) {
     await cdp.send('Input.dispatchTouchEvent', {
       type: 'touchMove',
@@ -97,59 +123,51 @@ async function pinch(page: Page, from: number, to: number): Promise<void> {
 test.describe('camera', () => {
   test.setTimeout(180_000);
 
-  test('frames the flat, and the player can zoom it', async ({ page }, info) => {
+  test('climbs its ladder, one stop at a time, with no jumps', async ({ page }, info) => {
     const view = page.viewportSize();
     if (!view) throw new Error('This spec needs a fixed viewport.');
     const size = `${view.width}x${view.height}`;
     await mkdir(SHOTS, { recursive: true });
     await openFlat(page);
 
+    // The game rests at the room stop: the framing the screenshots were
+    // approved against, a room rather than a plan view or a corner.
     const resting = await settled(page);
-    // A room, not a plan view and not a corner: the framing the screenshots
-    // were approved against, give or take the player's own zoom.
+    expect(await level(page)).toBe('room');
     expect(resting).toBeGreaterThan(6);
     expect(resting).toBeLessThan(30);
-    await page.screenshot({ path: `${SHOTS}/${info.project.name}-${size}-resting.png` });
+    await page.screenshot({ path: `${SHOTS}/${info.project.name}-${size}-room.png` });
 
-    // Phones pinch; a desktop or an iPad in Playwright's desktop profile has
-    // no touch, so it uses the wheel. Both end in the same number.
-    const canvas = page.locator('canvas').first();
-    if (view.width < 500) {
-      await pinch(page, 120, 320);
-    } else {
-      await canvas.hover();
-      await page.mouse.wheel(0, -1200);
-    }
-    const zoomedIn = await settled(page);
-    expect(zoomedIn).toBeLessThan(resting - 0.5);
-    expect(zoomedIn).toBeGreaterThanOrEqual(resting * ZOOM_SCALE_MIN - 0.1);
-    await page.screenshot({ path: `${SHOTS}/${info.project.name}-${size}-zoomed-in.png` });
+    // All the way down to the character stop, where a clip has to read.
+    await zoom(page, 'in', 2);
+    const character = await settled(page);
+    expect(await level(page)).toBe('character');
+    expect(character).toBeLessThan(resting - 0.5);
+    await page.screenshot({ path: `${SHOTS}/${info.project.name}-${size}-character.png` });
 
-    // And back out, past the far end of the zoom, to prove the clamp holds.
-    if (view.width < 500) {
-      for (let i = 0; i < 4; i += 1) await pinch(page, 320, 90);
-    } else {
-      await page.mouse.wheel(0, 4000);
-    }
-    const zoomedOut = await settled(page);
-    expect(zoomedOut).toBeGreaterThan(zoomedIn + 0.5);
-    expect(zoomedOut).toBeLessThanOrEqual(resting * ZOOM_SCALE_MAX + 0.1);
-    await page.screenshot({ path: `${SHOTS}/${info.project.name}-${size}-zoomed-out.png` });
+    // And all the way up. With no world registered the flat is the ceiling,
+    // so this stops at the building however hard the player pulls.
+    await zoom(page, 'out', 3);
+    const building = await settled(page);
+    expect(await level(page)).toBe('building');
+    expect(building).toBeGreaterThan(resting + 0.5);
+    await page.screenshot({ path: `${SHOTS}/${info.project.name}-${size}-building.png` });
+
+    // The marks over the world are gone by the room stop and back at the
+    // character stop: on a phone they all land in one band when the camera
+    // is wide, and overlap each other and the toasts.
+    expect(await marks(page)).toBeLessThan(0.05);
+    await zoom(page, 'in', 3);
+    await settled(page);
+    expect(await marks(page)).toBeGreaterThan(0.9);
   });
 
   test('never lets the zoom put the lens inside the flat', async ({ page }) => {
     const view = page.viewportSize();
     if (!view) throw new Error('This spec needs a fixed viewport.');
     await openFlat(page);
-    const canvas = page.locator('canvas').first();
-
     // Everything a player can do to come closer, several times over.
-    if (view.width < 500) {
-      for (let i = 0; i < 6; i += 1) await pinch(page, 80, 360);
-    } else {
-      await canvas.hover();
-      for (let i = 0; i < 6; i += 1) await page.mouse.wheel(0, -4000);
-    }
+    await zoom(page, 'in', 3);
     const closest = await settled(page);
     // The camera's height is sin(pitch) times its distance, and the pitch is
     // never shallower than the landscape one, so this is the whole test: at

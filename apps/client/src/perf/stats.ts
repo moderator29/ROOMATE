@@ -27,6 +27,13 @@ export interface PerfStats {
    * framing, and it is how the camera spec checks them from outside.
    */
   cameraDistance: number;
+  /**
+   * The stop on the zoom ladder the camera counts itself at: character,
+   * room, building, and the two above them once there is a world to see
+   * from up there. The camera spec reads it to check the ladder from
+   * outside, and the debug read-out shows it.
+   */
+  cameraLevel: string;
 }
 
 export const perfStats: PerfStats = {
@@ -40,6 +47,7 @@ export const perfStats: PerfStats = {
   x: 0,
   z: 0,
   cameraDistance: 0,
+  cameraLevel: 'room',
 };
 
 /**

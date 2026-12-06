@@ -55,8 +55,8 @@ export const LARDER_PLACES: readonly LarderPlaceDef[] = [
 export function larderPlace(id: LarderPlaceId): LarderPlaceDef {
   const found = LARDER_PLACES.find((place) => place.id === id);
   /*
-   * Safe: `LarderPlaceId` is a closed union and both members are in the list
-   * above, which `larderPlacesCoverTheUnion` in the content test holds true.
+   * Safe: `LarderPlaceId` is a closed union and both members are in the
+   * list above, which `larder.test.ts` holds true for every member.
    */
   return found ?? LARDER_PLACES[0]!;
 }
@@ -82,6 +82,6 @@ export const APPLIANCES: readonly ApplianceDef[] = [
 
 export function appliance(id: ApplianceId): ApplianceDef {
   const found = APPLIANCES.find((entry) => entry.id === id);
-  /* Safe: closed union, both members listed, held by the content test. */
+  /* Safe: closed union, both members listed, held by `larder.test.ts`. */
   return found ?? APPLIANCES[0]!;
 }

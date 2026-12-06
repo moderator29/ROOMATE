@@ -186,6 +186,18 @@
   grid-column: 1 / -1;
 }
 
+/* From a tablet up the warning's button sits beside its words. */
+@media (min-width: 768px) {
+  .alert {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+  }
+
+  .alert > :last-child {
+    grid-column: auto;
+  }
+}
+
 .recipes {
   display: flex;
   flex-direction: column;

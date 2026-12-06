@@ -1172,3 +1172,36 @@ The per-address create limit on `POST /rooms` was the only limit, and
       rasteriser. A test that cannot finish in the only environment we have
       is not a gate, so the cap is ten minutes with the measurement written
       next to it.
+
+## 6 Dec 2026 — Lane A: the clock is fine, and the record needed correcting
+
+Lane C measured 90 real seconds advancing the flat's clock by 2 sim minutes
+instead of 60, and concluded the sim steps per frame, so a ROOMATE day would
+be as long as the player's phone made it. The measurement was real. The
+conclusion was not, and the obvious fix would have broken something.
+
+- [x] **Read the loop rather than the symptom.** `localGame.ts:403` already
+      steps the sim with real elapsed time: `Math.min((nowMs - lastFrameMs) /
+      1000, MAX_STEP_SECONDS)`, with the cap at `1/10` on line 94. The sim is
+      frame-rate independent at every rate above 10 fps — correct at 60,
+      correct at 30, which is our own floor. It runs slow only below 10 fps,
+      where a frame can contribute at most 0.1s of sim time. This container
+      renders the flat at a fraction of a frame per second under SwiftShader
+      with a second browser alongside, which is the whole of the 90-to-2.
+      A day is 36 real minutes on any phone that meets our frame-rate floor.
+- [x] **Told both lanes before the clamp was removed.** It is the only thing
+      stopping a tab that has been hidden for ten minutes from handing the
+      sim a 600-second step and fast-forwarding the day in one frame.
+- [ ] **One constant is doing two jobs.** `MAX_STEP_SECONDS` protects against
+      the tab-return jump *and* sets the frame rate below which the clock
+      slows, and the second is an accident of the first. The clean split is a
+      generous per-frame clamp plus resetting `lastFrameMs` on
+      `visibilitychange`. Lane B has it, to do only if it is cheap.
+- [ ] **Nothing tests frame-rate independence.** Two cadences, same
+      wall-clock span, same hour. Lane B is writing it; it is the guard that
+      would have made this a five-minute question.
+
+**The lesson, written down because it will happen again:** a number measured
+in this container tells you about this container first. There is no GPU here.
+Any claim of the form "the game does X on a phone" that comes from a timing
+measurement taken here needs the mechanism read before it is believed.

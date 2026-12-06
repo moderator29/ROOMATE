@@ -1732,3 +1732,54 @@ stretched underneath. Three changes, phone untouched.
 - [ ] **Not fixed.** The vertical emptiness on Stats, Leaderboard and
       Inventory at desktop is content, not layout: at day zero there is
       nothing to put there. A first-run panel on those three would close it.
+
+---
+
+## Prompt 03: Living World — Phase 1 (make the flat genuinely alive)
+
+Founder directive of 2026-12-06. Ground truth from code inspection is in the
+report; the short version is that the interaction *rules* are real and the
+missing piece is motion, not logic.
+
+### 03.1 The root cause: three animation clips
+
+Every shipped raccoon GLB contains exactly `idle`, `walk`, `run`. Interactions
+already carry an `anim` hint (`scrub`, `sit`, `lie`, `stand-use`, `reach`,
+`lean`, `eat`) and nothing plays them, so every action is a progress ring over
+an idle pose. This is an asset gap, not a code bug.
+
+- [ ] **BLOCKED ON FOUNDER**: Meshy credit budget for action animations
+- [ ] Generate `scrub`, `sit`, `lie`, `stand-use`, `reach`, `lean`, `eat`
+- [ ] Merge the new clips into the three GLBs, keep each under 12k tris / 3 MB
+- [ ] Bind `anim` hints to clips in `CharacterRig`, with blended transitions
+- [ ] Re-verify first-load budget stays under 8 MB
+
+### 03.2 Walk to the thing before using it (unblocked, starting now)
+
+`beginInteraction` refuses with `outOfRange` instead of walking there. The
+player must park themselves on a spot by hand. Auto-approach is the single
+biggest feel win that costs no credits.
+
+- [ ] Intent queue: an action out of reach routes the actor, then fires
+- [ ] Reuse `routeBetween` from `ai/navigate.ts`; do not write a second pathfinder
+- [ ] Face the object on arrival before the clip starts
+- [ ] Cancel cleanly if the player steers away mid-approach
+- [ ] Same path for the player and for agents, one implementation
+
+### 03.3 Tell the player what is optional (unblocked)
+
+Two unrelated percentages sit on screen at once: a quest at 87% and an action
+ring at 58%. The ring's flavour line ("Carry six mugs in two hands. Expert.")
+reads as an instruction. Nothing says the quest is optional.
+
+- [ ] Separate the quest card from the action ring visually and in wording
+- [ ] Label optional work as optional
+- [ ] Flavour text must not look like a command
+
+### 03.4 Doors
+
+`door-peek` / "Open The Door" exists and is a peek, not a passage. There is one
+room graph and no corridor.
+
+- [ ] Decide: door as passage needs a second space to pass into (Gate 2 scope)
+

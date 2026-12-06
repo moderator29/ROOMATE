@@ -423,7 +423,7 @@ export function Gallery(): React.JSX.Element {
           <Toggle label="Reduced motion" checked={false} onChange={() => {}} />
           <Toggle
             label="Cloud save"
-            hint="Not in the demo"
+            hint="Not in this build yet"
             checked={false}
             disabled
             onChange={() => {}}

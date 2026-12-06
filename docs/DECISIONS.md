@@ -894,3 +894,42 @@ the founder should look at first, and it is one number to put back.
 Renderer exposure now lives at `LIGHTING.exposure` in `packages/content`
 rather than as a bare const in `HouseScene`, because §8 puts tuning
 numbers there and its old comment already said so.
+
+## 2026-12-06 — The world is addressed as a path, and a district is grown from a seed
+
+A new package, `packages/world`: pure, no I/O, no three.js, and no imports
+from `apps/`. It depends on `packages/sim` for one thing only, the seeded
+mulberry32 RNG, because a district has to grow identically on every device
+or two players are not standing on the same pavement. `packages/content` is
+a dev dependency, for the tests, and never a runtime one — content may not
+import the world, or the two make a cycle, so the seed city's data declares
+its ids as plain strings and `worldGraphFrom` validates them on the way in.
+No third-party dependency was added.
+
+Three decisions inside it worth recording, because they will look arbitrary
+later.
+
+**The address is nine levels and the depth decides the kind.** `world →
+country → city → district → block → building → floor → unit → room`, written
+as a slash path. `parentOf` is a string operation; there is no lookup table
+and no registry to keep in step. The alternative, a four-field `PlaceKey` as
+`01-ARCHITECTURE.md` proposes, is this with five levels left out, and the
+founder's directive asks for the deeper hierarchy.
+
+**A district is data, not art.** Four kilobytes of description — a grid, lot
+sizes, a weighted building mix, a palette, landmarks and dressing densities —
+grow 119 buildings. Measured: 21 draw calls, about 40,000 triangles, four
+geometries, zero textures and zero downloaded bytes, because the kit is
+procedural boxes built at runtime exactly as the flat's props are. Hand-placed
+art could not hold the 8 MB first load with a city in it, let alone a world.
+
+**Level of detail runs on the block grid with hysteresis, not per building.**
+A cell's instance buffers are rebuilt only when it changes tier. Without the
+hysteresis a player standing on a tier boundary rebuilds a block every frame,
+which is the stall the whole design exists to avoid.
+
+Trade-off accepted: the generated street is honest low-poly massing, and a
+building has no interior until the `floor` level is built out. A façade with
+no door that opens is exactly what the directive forbids, so the market hall
+is the first interior and the rest of the street is scenery until it has a
+loop of its own.

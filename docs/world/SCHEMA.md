@@ -344,3 +344,23 @@ solid. Inter-city travel is the airport, designed in
 - The flat's own scene, materials and camera (Lane A).
 - The screens and the shop panel (Lane B).
 - Rent, needs, items and the purse (they exist; the world reads them).
+
+---
+
+## 9. What the world directive adds, and where it lands
+
+`docs/world/WORLD-DIRECTIVE.md` extends this lane without redirecting it.
+Where each addition lands in the schema above:
+
+| Directive                         | Where it goes                                                                                                                                                                                                                        | When                                        |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------- |
+| Five districts in the first city  | `DistrictDef.kind` already covers all five. A district is a new data file, not new code                                                                                                                                              | After the market loop closes. One at a time |
+| Multi-storey, enterable buildings | The `floor` and `unit` levels of §2, which already exist and already hold Flat 3B. What is missing is a floor's interior and the vertical portal                                                                                     | Next, after the market                      |
+| A lift or a stair                 | A portal in Lane C's sense: an object in `from`, a destination place, and the destination's own `arrival`. Nothing new is needed from this schema                                                                                    | With the floors                             |
+| Tiered NPC simulation             | The far tier is `apps/client/src/world/Pedestrians.tsx`: ambient walkers, one draw call, no needs and no network. The near tier stays `packages/sim/src/ai`                                                                          | Far tier shipped; routines by hour next     |
+| Day and night                     | The hour already drives `OutdoorLight`; what the crowd does with the hour is this lane's and is not built                                                                                                                            | With the routines                           |
+| Traffic that moves                | Parked cars are dressing today. Moving traffic is the same instanced path with a spline per street and a vehicle that stops at a kerb                                                                                                | After the districts                         |
+| Airport and hotel                 | Addressed today without a line of new schema: an airport is a `building` with a `venue`, its concourses are `floor`s, a hotel room is a `unit`. The fifteen stages are `docs/global/07-TRAVEL-SYSTEM.md` and are not reinvented here | Their own wave                              |
+
+The one rule that governs all of it: **nothing moves to the next step while
+the previous one is an empty shell.** The market loop closes first.

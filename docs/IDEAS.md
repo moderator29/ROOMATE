@@ -887,3 +887,37 @@ Five, cheapest first. None is in flight; all need a yes.
    tier and nothing reads it. Unlocking a shelf in the shop at each tier
    gives the ladder a point and gives the catalogue a shape. A day, and it
    needs a decision on which items sit behind which tier.
+
+## 2026-12-06 — Lane D, the world
+
+1. **Shopfront signage that says what a shop is, without a word.** Each
+   generated shophouse already rolls a sign colour; give the sign a small
+   emblem from a dozen shapes (loaf, cup, shirt, spanner) tinted by trade, so
+   a player reads a street at a glance and remembers where the baker is. One
+   instanced quad per sign, no text, no language, no download. Half a day.
+
+2. **A district minimap drawn from the layout, not from an image.** The
+   generator already knows every street, block and landmark; a canvas drawing
+   of them is a few hundred lines and is always correct, where a drawn map
+   goes stale the moment a seed changes. It also gives the map screen
+   something real to show for the first time. One day.
+
+3. **Traffic on a spline, and a cab that actually arrives.** Streets are
+   already centre-lines. A vehicle that drives one, stops at a kerb and waits
+   for a raccoon turns the cab fare from a menu choice into a thing that pulls
+   up — and it is the same instanced mesh the parked cars already use. Two to
+   three days, and it should wait until the market loop closes.
+
+4. **Weather as a palette and a density, not a particle system.** Rain on a
+   phone is expensive; a wet street is not. Darkening the road colour, cutting
+   the pedestrian count, moving the crowd under the awnings and putting a
+   sheen band on the pavement reads as rain for almost nothing, and it makes
+   the park genuinely worse in bad weather, which the world areas document
+   already asks for. One day.
+
+5. **A "stand here and look" camera for arrival moments.** The first seconds
+   in a new district are the payoff of travelling to it. A short, scripted
+   framing on arrival — the street, the market hall, the crowd — costs a
+   camera path and nothing else, and it is the cheapest way to make a
+   destination feel like a destination. Half a day, and it needs Lane A's
+   camera rig rather than mine.

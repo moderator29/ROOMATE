@@ -1985,15 +1985,15 @@ and the fourth is now a named field rather than a convention.
       `position`, `size`, `status`. `status: 'open' | 'closed' | 'listed'` is
       how a hundred cities sit on the map with ten built and no "coming soon"
       string anywhere.
-- [x] **B <-> D** The market is a *place*, the shop panel is a *screen*.
+- [x] **B <-> D** The market is a _place_, the shop panel is a _screen_.
       `packages/world/src/market.ts` is a pure function returning a coin delta;
       whoever owns the balance applies it. No second wallet. The economy that
       exists is the economy.
 - [~] **C <-> D** `PlaceNode.arrival { x, z, facing }` — where you appear when
-      you enter, in the place's own metres, radians to match `MoverState`.
-      Asked for; Lane D's generated buildings already compute it per building
-      (`district/types.ts:148`), it needed lifting onto the graph node. Lane C
-      is building the transition against it.
+  you enter, in the place's own metres, radians to match `MoverState`.
+  Asked for; Lane D's generated buildings already compute it per building
+  (`district/types.ts:148`), it needed lifting onto the graph node. Lane C
+  is building the transition against it.
 
 Relayed and off Lane C's blocked list:
 
@@ -2028,3 +2028,73 @@ Relayed and off Lane C's blocked list:
       control is used. One slot, one hint, gone for good once performed.
       (Lane C)
 - [ ] The emote bubble anchors at head centre and covers an eye. (Lane C)
+
+---
+
+## 2026-12-06 — Lane D: the world gets an address, and the first district
+
+The flat was the whole world. It is now a unit on the third floor of Number
+14, on a block of Market Row, in Riverside, on the Mainland — and the street
+outside it is built, instanced and measured.
+
+### Done
+
+- [x] **`docs/world/SCHEMA.md`**, written before the code: the address, the
+      district description, the kit, the LOD and streaming rules, the loop
+      test every place has to pass, and where the world directive's additions
+      land.
+- [x] **`packages/world`** (new, pure, no imports from `apps/`): the nine-level
+      address as a path with no lookup table; the world graph the map, travel,
+      spawning and rooms all key off; seeded district generation; the building
+      kit; LOD and streaming; the market's purchase rules; travel costs.
+- [x] **Flat 3B slots in unchanged** as a unit, with its nine rooms as the
+      level below it. Not a line of the apartment data changed.
+- [x] **`PlaceNode.arrival`** — `{ x, z, facing }` in the place's own metres,
+      facing in radians. The seam Lane C walks a raccoon through a door on;
+      agreed with Lane C directly.
+- [x] **Seed city data in `packages/content/src/city/`**: the places, the
+      Market Row district, the market's stalls and the travel fares. Tuning
+      numbers are in content, never in the engine.
+- [x] **The district renders**: `apps/client/src/world/`, one `InstancedMesh`
+      per kit part, three levels of detail on the block grid with hysteresis.
+- [x] **Measured, at `/world.html`**: 119 buildings, **21 draw calls**,
+      **≈40,000 triangles**, 4 geometries, **0 textures**, 0 downloaded bytes.
+      Screenshots at all five sizes at three framings in `docs/screens/world/`.
+      No GPU on this machine, so a frame rate would be a lie and is not quoted.
+- [x] **The market loop closes in the simulation**: `marketLoop.test.ts` walks
+      it — browse, buy at the stall's marked-down price, the household purse
+      updates, carry it home, use it and the need moves. One wallet.
+- [x] **Country-neutral, enforced**: `neutrality.test.ts` fails the build on a
+      real country, city, landmark, currency symbol, carrier, transit brand or
+      another studio's game name anywhere in the world engine or the seed city.
+
+### In progress
+
+- [ ] **The market as a place a player walks into.** The stalls are drawn and
+      the rules are written; standing at one and tapping a verb is Lane C's
+      portal path and Lane B's panel. Boundary agreed, wiring not built.
+
+### Next, in order
+
+- [ ] **The floor and the lift.** Multi-storey, enterable buildings: a floor's
+      interior, a landing, a stair and a lift as a portal with a delay. The
+      address levels exist already.
+- [ ] **Crowd routines by the hour** — the far tier walks, but it does not yet
+      know it is morning.
+- [ ] **Traffic on a spline**, and a cab that pulls up rather than a fare that
+      is only a number.
+- [ ] **The second district**, not before the market is genuinely finished.
+- [ ] **Airport and hotel addressing** — designed in `docs/world/SCHEMA.md`
+      §9, built in their own wave, following `07-TRAVEL-SYSTEM.md`.
+
+### Known gaps, stated plainly
+
+- A generated building is massing with a door that does not open. Only the
+  market hall has a reason to exist so far; the rest of the street is honest
+  scenery until it has a loop, and the directive forbids shipping it as more
+  than that.
+- Parked cars are dressing, not traffic. Pedestrians walk, but have no
+  routine, no needs and no network presence.
+- The district is not wired into the game shell: it lives behind the
+  developer harness at `/world.html`, the way the network layer lives behind
+  `/net.html`. Wiring it in needs Lane A's camera and Lane C's front door.

@@ -5,12 +5,13 @@
   "type": "module",
   "packageManager": "pnpm@10.28.0",
   "engines": {
-    "node": ">=22"
+    "node": "22.x"
   },
   "scripts": {
     "dev": "concurrently -n server,client -c cyan,green \"pnpm --filter @roomate/server dev\" \"pnpm --filter @roomate/client dev\"",
     "build": "pnpm --filter @roomate/shared build && pnpm --filter @roomate/content build && pnpm --filter @roomate/sim build && pnpm --filter @roomate/server build && pnpm --filter @roomate/client build",
     "build:web": "ROOMATE_HARNESS=off pnpm build && find apps/client/dist -name '*.map' -delete",
+    "build:client": "ROOMATE_HARNESS=off pnpm --filter @roomate/client... build && find apps/client/dist -name '*.map' -delete",
     "typecheck": "tsc --build --force",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",

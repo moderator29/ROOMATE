@@ -46,6 +46,8 @@ export function FlatTips({ hidden }: FlatTipsProps): React.JSX.Element | null {
   const [moved, setMoved] = useState(false);
   const [acted, setActed] = useState(false);
   const [gone, setGone] = useState(false);
+  /** The move line has finished fading and is off screen for good. */
+  const [moveGone, setMoveGone] = useState(false);
 
   useEffect(() => {
     if (coached || hidden || moved) return;
@@ -79,6 +81,24 @@ export function FlatTips({ hidden }: FlatTipsProps): React.JSX.Element | null {
     if (action !== null) setActed(true);
   }, [action]);
 
+  /*
+   * The first lesson landed: fade that line out and then take it off screen.
+   *
+   * Without this it kept rendering, merely styled as `done`, while the second
+   * line came up — so the flat gave two instructions at once on a 390px
+   * screen, which is the "what am I meant to do" confusion the founder
+   * called out. One teacher, one line at a time.
+   */
+  useEffect(() => {
+    if (coached || !moved) return;
+    const timer = window.setTimeout(() => {
+      setMoveGone(true);
+    }, FADE_MS);
+    return () => {
+      window.clearTimeout(timer);
+    };
+  }, [coached, moved]);
+
   // Both lessons landed: remember it, then let the last line fade out.
   useEffect(() => {
     if (coached || !moved || !acted) return;
@@ -95,7 +115,7 @@ export function FlatTips({ hidden }: FlatTipsProps): React.JSX.Element | null {
 
   return (
     <div className={styles.layer} data-testid="flat-tips" aria-live="polite">
-      {acted && !moved ? null : (
+      {moveGone ? null : (
         <p
           className={cx(styles.tip, styles.move, styles[stickSide], moved && styles.done)}
           data-testid="flat-tip-move"

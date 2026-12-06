@@ -1084,3 +1084,69 @@ Five, cheapest first. None is in flight; all need a yes.
   headcount. If it also slowed the player a little, or made a market stall
   pack up early, it would be a thing the game does rather than a thing the
   game shows. Small per effect, and every one of them is tuning.
+- **Call the inventory the Bag.** Every other screen in the game has a
+  raccoon's word for it — the Jar, the Trail, the Stash, the Den — and this
+  one says "Inventory". "The Bag" is what a raccoon would call it and it is
+  one copy key plus a lexicon row. Small, but it is the founder's word to
+  choose, so it is here rather than done.
+
+## From Lane N — the larder (2026-12-06)
+
+- **A flatmate who eats your pot.** The kitchen is shared and the roommates
+  already have schedules and hunger. Letting a hungry roommate take a portion
+  out of the chiller — and say so afterwards — is the funniest material in
+  this game and the rules are already there: it is one goal in
+  `packages/sim/src/ai/decide.ts` that calls `eat`. The honest blocker is that
+  the larder is one player's save today; a shared kitchen is the multiplayer
+  lane's. Medium.
+- **Write your name on it.** The counter to the above, and the better half of
+  the joke: a portion marked as yours, which a roommate will still take if he
+  is desperate enough, and which costs him the relationship when he does.
+  Small once the first one exists.
+- **Cooking at the cooker, in the flat.** The screen is ready and gated on the
+  cooker being in reach; what it needs is a way in from the flat — a Cook verb
+  on the cooker's action sheet opening the same sheet. One line in the flat's
+  verb list and one in the HUD. Small, and it is the difference between a menu
+  and a kitchen.
+- **Leftovers on the counter.** A cooked pot is a line in the chiller and
+  nothing in the world. Standing a pot prop on the counter while portions
+  remain would make a well-fed week visible from the camera, and the placement
+  model already does this for furniture. Medium, and it needs the kitchen
+  props lane.
+- **A weekly shop.** The list knows what every recipe is short of. One button
+  that buys the whole list at the nearest market, priced from the venue and
+  refused if the bag will not take it, turns six taps into one and gives the
+  week a rhythm. Small, and it belongs with the shops lane because the venue
+  rules are theirs.
+
+## Work, after the first pass (Lane M, 6 Dec)
+
+- **A shift should cost something.** Ninety sim minutes of hauling crates
+  takes the clock and nothing else: the raccoon comes home as rested and as
+  fed as he left. Energy and hunger per worked minute, read from the job's
+  own length, would make a double shift a decision rather than a free second
+  wage — and it is what makes food, the chiller and the larder matter. The
+  needs live in the flat's loop, so it needs the gameplay lane. Medium.
+- **Chore pay against shift pay.** `PURSE.choreWage` is 45 and the day bonus
+  is 60, so four chores a day pays 240 — more than a worked shift, for never
+  leaving the flat, and 1680 in a week against a rent of 1200. It predates
+  work and it now outpaces it. Dropping the wage to 20 and the bonus to 40
+  puts a full day of chores at 120, half a shift, which is the right shape:
+  the flat's money keeps you fed, the job pays the rent. One line each in
+  `economy.ts`, but it changes what the founder sees on the day recap, so it
+  is here and not done. Small.
+- **Work the player can see.** A shift is a screen today. The raccoon should
+  walk to the site, the beats should happen over the shoulder of the real
+  world with the clock running, and the payslip should land as he leaves. The
+  rules already take a place and a time; what is missing is the staging.
+  Large, and it wants the venue and world lanes.
+- **A second raccoon on the same shift.** The beats are decisions, which means
+  two players could take different ones and split the result. The simplest
+  version — both present, both paid, a small bonus for turning up together —
+  is one flag on the payslip and a reason to arrange to meet. Medium, and it
+  needs the server to own the shift.
+- **Work that remembers you.** Nothing records that a raccoon has worked the
+  hall thirty times. A standing per site — a number that lifts the rate a
+  little and unlocks the better shift instead of a bare level gate — would
+  make a week of the same job feel like a career rather than a loop. Small in
+  the data, and it would replace the level gate on the showroom.

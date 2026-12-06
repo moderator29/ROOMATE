@@ -2272,6 +2272,26 @@ This closes that loop, end to end, on one purchase path.
 - [x] Screenshots in `docs/screens/laneG/`, including the flat with and
       without the bought lamp standing in it.
 
+### What looking at it on a phone found, and fixed
+
+- [x] The worn things were never actually on the raccoon: glTF strips the
+      colon from `mixamorig:Head`, so every socket lookup missed and a cap
+      hung at the fallback height. The crown joint is the right one for a
+      hat, and the lookup now retries until the model is out of its Suspense
+      boundary.
+- [x] A bone's axes are the rigger's business: anything worn on a body stays
+      level with the raccoon now, and only a thing held in a paw takes the
+      paw's turn.
+- [x] Offsets in metres only fit one size of raccoon. The body is measured
+      and the offsets and the piece scale by what comes back.
+- [x] The wardrobe's preview never showed what you were wearing. It does.
+- [x] The plan did not fit a phone (the kit's 44px minimum applied to every
+      square). Squares are drawn to the shape of the room, and the commit
+      lives in the fixed footer with the four nudges.
+- [x] Kit fix: `Screen` with both a side rail and a footer put the footer
+      under the rail from 1000px up. It has its own grid row now. Any screen
+      with a rail and a footer was affected, not only this one.
+
 ### Still open
 
 - [ ] The Trail line for a purchase reads the Jar's catch-up note, not the
@@ -2376,3 +2396,147 @@ What the re-audit found, and what was done about it:
 - [x] Dead code: the `leaving` phase no journey was ever in, `planJourney`,
       and a second copy of the map source's walk.
 
+
+---
+
+## 6 Dec 2026 — Lane N: the larder
+
+Branch `demo-wallet-profile`. Content, rules, screen, tests and shots.
+
+- [x] **Food is a thing now.** `packages/content/src/larder/`: how long each
+      grocery keeps, what it gives eaten raw, what it brings to a pot; two
+      cupboards with real sizes (Shelf 14, Chiller 10, three times the life);
+      eight recipes that ask for kinds of food rather than named dishes;
+      cooked meals with a grade; the kitchen's own copy table.
+- [x] **Pure rules** in `packages/sim/src/larder/`: putting away, going off,
+      cooking with a grade, eating, the hunger strain, the shopping list, and
+      whether the raccoon is standing at an appliance. No `Math.random`, no
+      `Date.now`, no timers: spoilage is a function of sim days.
+- [x] **The Larder screen** at `#larder`: Stock, Cook, List. Freshness chips,
+      a spoiled-food warning that owns the loss in Coins, put-away per
+      cupboard, cook with a watchable pot, eat, and a shopping list that says
+      what every recipe is short of and what would do.
+- [x] 31 unit tests, including the food economy priced against rent.
+- [x] Five end-to-end tests driving the real buttons
+      (`tests/e2e/laneN-larder.spec.ts`), shots at the five sizes
+      (`docs/screens/laneN/`).
+
+### What the larder needs from other lanes
+
+- [ ] **The owning lane**: one `consume(lineId, count)` on
+      `apps/client/src/state/things.ts`. Until then the kitchen keeps its own
+      container of `OwnedItem` lines, because the bag offers no way to take a
+      `stored` line back out and cooking has to.
+- [ ] **The gameplay lane**: an eat intent on `GameApi`, or `useItem` in the
+      sim consulting `portionOf` from the larder. Eating writes the needs the
+      HUD reads, and while the flat's own loop is ticking it will write over
+      them on its next frame — `game/localGame.ts` owns `needs`.
+- [ ] **The flat lane**: a Cook verb on the cooker that opens the larder's
+      cook sheet, so the kitchen is reached by walking rather than by menu.
+- [ ] **The shops lane**: nothing needed to work. Wanted: `fresh-milk`,
+      `eggs-dozen` and `block-cheese` stocked at a market near home, and a
+      cheap `fat` on the same stall as the vegetables — the shopping list
+      currently sends a player to two places for one pot.
+- [ ] **The multiplayer lane**: the kitchen is one player's save. A shared
+      chiller, and a flatmate who eats your pot, is theirs.
+
+## 6 Dec 2026 — Lane M: work, the other half of the economy
+
+Branch `demo-wallet-profile`. Two commits: the rules, then the screens.
+
+- [x] **Six shifts on Market Row**, each at an address that already exists —
+      the hall, the grocer, the corner shop, two stalls and the showroom —
+      with hours, a length, a rate, the paper it asks to see and, for the one
+      that pays best, a level. `packages/content/src/work/jobs.ts`
+- [x] **Five odd jobs**, always there, no paperwork at all. `OddJobDef` has no
+      field for a document, so the floor under the economy cannot be gated by
+      somebody adding a line to a table
+- [x] **Two Rosters**: standing work, signed on, 90 a day whether worked or
+      not, a sixth more on its own site's shift, docked 40 for a missed day
+      and ended on the third miss
+- [x] **A shift is three beats**, a prompt and three answers each, graded
+      good, fine or poor. Quality sets a share between 80 and 120 per cent
+- [x] **The rules are pure and the pay is resolved server-side**:
+      `packages/sim/src/work/shifts.ts` and `roster.ts`. A rate never travels
+      on a client message
+- [x] **The week is a test.** `week.test.ts` plays four weeks through the
+      wallet model: sensible leaves 715 over, work with no chores is twenty
+      short, odd jobs alone cannot pay, a planned week is comfortable
+- [x] **The Work screen**: board, shift and payslip, shifts first on a phone,
+      every deduction shown
+- [x] **The Jar's `earn(amount, note, at)`**, so the Trail reads "Hall porter
+      at Market hall" instead of "Earned in the flat"
+- [x] Reachable from Home, beside the Jar
+- [x] 7 behaviour specs at 390 and shots at all five sizes in
+      `docs/screens/laneM/`; console clean; 1238 unit tests green
+
+Left for later, with reasons:
+
+- [ ] **A shift costs no energy and no hunger.** It takes the clock and
+      nothing else, so a double shift is a free second wage. The needs are the
+      flat's loop, which is another lane's. In `docs/IDEAS.md`
+- [ ] **Chores out-earn work.** Four a day pays 240 against a shift's ~210,
+      for never leaving the flat — `PURSE.choreWage` predates work. The fix is
+      two numbers in `economy.ts`, but it changes the day recap the founder
+      reads, so it is a recommendation and not a change
+- [ ] **Work happens on a screen, not in the world.** The raccoon does not
+      walk anywhere; the board is reached from Home and the site is checked,
+      not shown. Staging it wants the venue and world lanes
+- [ ] **Time only runs inside the flat**, so the board is unusable from the
+      shell without `?work=&clock=` — a development flag. The real fix is the
+      simulation moving off the client, which is already on this list
+- [ ] **The Roster settles days on the work screen.** `settleDay` runs when a
+      work screen is open, so a player who never opens it banks the missed
+      days the next time they do. It belongs wherever the day turns over
+
+---
+
+## 6 Dec 2026 — Lane I: traffic, and a ride you can pay for
+
+Branch `demo-wallet-profile`. Everything in this section is done unless it
+says otherwise.
+
+### The rules (`packages/sim/src/transit`, pure)
+
+- [x] `fare.ts` — fare bands by the hour, the Flag's flag-fall-plus-distance
+      fare, the Loop's flat fare, walking's free quote, and the window
+      arithmetic that lets a service run past midnight
+- [x] `ride.ts` — one ride, four phases, and the only place coins move:
+      `boardRide` debits `quote.fareMinor` through the wallet's own `debit`
+- [x] `timetable.ts` — departures from any kerb, ride minutes round the ring,
+      the clock a player reads
+- [x] `traffic.ts` — lanes as rings, gap keeping, junction right of way, and
+      a circle around a raccoon that nothing drives into
+- [x] 38 unit tests, including the quote-equals-debit case for a long trip, a
+      short trip, and the same trip in three different hours
+
+### The tuning (`packages/content/src/transit`)
+
+- [x] `vehicles.ts` six invented vehicle kinds, `fares.ts`, `routes.ts` (the
+      Loop: seven kerbs, every twenty minutes), `traffic.ts` (density by
+      hour), `copy.ts` (the Kerb's own words)
+
+### What the player sees
+
+- [x] `the Kerb` (`#kerb`, linked from Home's quick links): where to, how,
+      the quote before anything is agreed, an honest countdown, a vehicle
+      visibly pulling in, a ride that can be skipped, and an arrival
+- [x] Traffic on Market Row, instanced: three draw calls for the whole fleet
+- [x] Traffic harness at `/transit.html` with the measurement read-out
+- [x] Playwright: the ride is quoted, paid and landed; a fare nobody can
+      afford is refused with the purse untouched; walking is free; traffic
+      thins at three in the morning; a vehicle stops for a raccoon
+- [x] Screenshots at the five sizes in `docs/screens/laneI/`
+
+### Open, and not mine to close
+
+- [ ] **The street's traffic is not in the game yet.** `StreetScene.tsx`
+      belongs to the living-city lane, so `Traffic` is proved on the harness
+      and needs one line in that file to reach the street the player walks on
+- [ ] **The Kerb and the Map's travel are two doors to one idea.** The travel
+      lane's cab in `travelStore.ts` and the Kerb's Flag both move coins out
+      of the purse. They should become one path, and the Jar's daily cap
+      should sit where both can see it
+- [ ] **Arrival is the Kerb's own.** Landing changes the kerb you stand at,
+      not the world's place: joining it to `travel.ts`'s journeys needs the
+      travel lane

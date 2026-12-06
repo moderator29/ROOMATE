@@ -36,10 +36,14 @@ import {
   buyable,
   slotFor,
   type ObjectDef,
+  VENUE_REFUSAL,
+  venueById,
+  venueStockLines,
   type Outfit,
   type RoomId,
   type WearSlot,
 } from '@roomate/content';
+import { buyAtVenue } from '@roomate/world';
 import {
   buildObstacles,
   buyItem,
@@ -212,6 +216,18 @@ export type Bought =
     }
   | { readonly ok: false; readonly reason: string };
 
+/** A purchase at a counter: the till's receipt, plus what one actually cost. */
+export type BoughtAtVenue =
+  | {
+      readonly ok: true;
+      readonly line: OwnedItem;
+      readonly paidMinor: number;
+      readonly leftMinor: number;
+      readonly place: ItemPlace;
+      readonly unitPriceMinor: number;
+    }
+  | { readonly ok: false; readonly reason: string };
+
 /** A sale, with what it fetched. */
 export type Sold =
   | { readonly ok: true; readonly paidMinor: number; readonly leftMinor: number }
@@ -222,6 +238,20 @@ export interface ThingsStore extends PersistedThings {
   readonly inventory: Inventory;
   /** Buy one, or several. The coins and the line move together or not at all. */
   readonly buy: (itemId: string, at: WalletClock, count?: number) => Bought;
+  /**
+   * Buy at a named venue, at that venue's own price.
+   *
+   * The same purchase, with the counter's gates in front of it: the door's
+   * hours, the shelf, and what a raccoon can carry out. The price is looked
+   * up from the venue's data on this side and never passed in, so nothing a
+   * screen holds can name what a thing costs.
+   */
+  readonly buyAt: (
+    venueId: string,
+    itemId: string,
+    at: WalletClock,
+    count?: number,
+  ) => BoughtAtVenue;
   /** Sell one back at the resale price, through the wallet. */
   readonly sell: (lineId: number, at: WalletClock, count?: number) => Sold;
   /** Eat or drink one off a stack. The last one leaves no empty row behind. */
@@ -286,6 +316,45 @@ export const useThings = create<ThingsStore>((set, get) => {
         paidMinor: done.paidMinor,
         leftMinor: done.leftMinor,
         place: done.place,
+      };
+    },
+
+    buyAt: (venueId, itemId, at, count = 1) => {
+      const { inventory, placements } = get();
+      const venue = venueById(venueId);
+      if (venue === undefined) return { ok: false, reason: VENUE_REFUSAL['not-stocked'] };
+
+      /*
+       * `buyAtVenue` gates on the venue and then calls the one purchase path.
+       * Nothing here works out a price or a balance: the venue's multiplier is
+       * applied inside the rules, and what the wallet lost comes back on the
+       * receipt.
+       */
+      const profile = useProfile.getState();
+      const wallet = openWallet(profile.name === '' ? 'player' : profile.name, profile.coinsMinor);
+      const done = buyAtVenue(
+        { wallet, inventory },
+        {
+          venue,
+          stock: venueStockLines(venue),
+          itemId,
+          count,
+          at,
+          carrying: itemsIn(inventory, 'carried').length,
+        },
+      );
+      if (!done.ok) {
+        return { ok: false, reason: done.line ?? VENUE_REFUSAL[done.code] };
+      }
+      land(done.holdings.inventory, placements);
+      profile.addCoins(-done.paidMinor);
+      return {
+        ok: true,
+        line: done.item,
+        paidMinor: done.paidMinor,
+        leftMinor: done.leftMinor,
+        place: done.place,
+        unitPriceMinor: done.unitPriceMinor,
       };
     },
 

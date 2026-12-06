@@ -1314,3 +1314,59 @@ only runs inside the flat and travel is another screen, so a work board
 opened from the shell is at home at midnight with every shift shut. The flag
 puts the raccoon at a job's address and sets the clock. Development builds
 only, like the scene's own focus and zoom flags.
+
+---
+
+## 2026-12-06 — Lane I: traffic, and a ride with a price on it
+
+**The quote is the price, and the factor never leaves the deciding side.** A
+fare is made in `packages/sim/src/transit/fare.ts` from the route data and
+the sim clock: flag fall, distance by the hundred metres, the hour's band
+factor in basis points, rounded to a whole Coin, never below the minimum.
+The screen shows that figure, and `boardRide` debits `quote.fareMinor` —
+the same object — through `economy/wallet.ts`'s `debit`. There is no second
+sum anywhere, and no price travels on a message from a client. Tested three
+ways: a long trip, a short trip, and the same trip in three hours with
+three different factors.
+
+**The fare is paid getting in, not getting out.** A meter that settles at the
+end is a number the player has not agreed to. Paying on boarding means the
+figure on the card and the figure in the ledger are the same figure, and a
+ride that is skipped or watched costs exactly the same.
+
+**Three ways out, and walking is the floor.** The Flag is one vehicle, door
+to door, priced by distance, with a busy-hour factor. The Loop is shared, a
+fixed ring of seven kerbs with a readable timetable, one flat fare, and
+slower. Walking is free, always offered, never refused — every refusal in
+this lane names it as the way forward.
+
+**A lane is a ring, and a crossing has a priority.** Each street gets two
+lanes and each lane is closed, so spacing is one piece of arithmetic and a
+vehicle leaving one end returns at the other. Where two lanes cross, right
+of way is the lane's own priority (its length, so the through-streets are
+the main roads), fixed rather than decided as two vehicles close — a rule
+that changes while they are closing makes both brake too late. A vehicle
+already in the box clears it and yields to nobody, which is what stops two
+vehicles waiting for each other. Measured over five minutes of traffic: the
+closest two bodies came was 2.74 m, and no pair ever overlapped.
+
+**Traffic is three draw calls.** A body box, a cabin box and four wheels,
+instanced, so the whole fleet costs three draw calls whatever its size.
+Market Row with fourteen vehicles on it measured 23 draw calls against the
+street's budget of 40, with the district's own 21 inside that number.
+
+**The Kerb prices at the hour a day starts, until the clock has run.** The
+sim clock only ticks inside the flat; before it has ever run it reads
+midnight on day one, which would have priced a first journey at the late
+factor for no reason the player could see. `kerbMinute` falls back to
+`CLOCK.startHour`, which is exactly what the flat will say when they walk in.
+
+**Transit's words live in `packages/content/src/transit/copy.ts`.** The same
+mechanism as the shell's table — an id, a line, `{placeholders}` — beside the
+data they describe, as work's copy already does. Singular lines are separate
+ids (`kerb.wait.flag.one`), because "1 seconds" is not English and building a
+plural in a screen is not translatable.
+
+**Names are ours: the Kerb, a Flag, the Loop, and seven invented stops.** No
+real operator, network, carrier or landmark is named, and the lexicon in
+`docs/world/NAMING.md` gains them.

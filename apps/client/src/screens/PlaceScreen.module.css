@@ -137,8 +137,10 @@
   cursor: pointer;
 }
 
+/* A pointer over a free square lifts it rather than recolouring it: a
+   different colour here read as a different kind of square. */
 .free:hover {
-  background: var(--c-plan-sleep);
+  filter: brightness(1.18);
 }
 
 .chosen {

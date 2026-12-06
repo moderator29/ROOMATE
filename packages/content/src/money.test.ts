@@ -1,3 +1,4 @@
+// guard: this file names forbidden words in order to forbid them.
 import { describe, expect, it } from 'vitest';
 import { COIN_CODE, COIN_MINOR, coins, formatCoins, formatCoinsFull, money } from './money.js';
 

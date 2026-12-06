@@ -9,17 +9,30 @@
  * live in, as they do on the in-game board.
  */
 
-import { FLAT_3B, PROPS, type ObjectDef, type RoomId, type RoomWarmth } from '@roomate/content';
+import {
+  INTERIORS,
+  PROPS,
+  type InteriorObjectDef,
+  type RoomWarmth,
+} from '@roomate/content';
 
-/** One flat, read once: the builders only ever see an object, not a room. */
-const BY_ROOM = new Map<RoomId, RoomWarmth>(
-  FLAT_3B.rooms.map((room) => [room.id, room.warmth ?? 'warm']),
+/**
+ * Every interior the game can draw, read once: the builders only ever see an
+ * object, not the room it stands in. A landing's rooms are keyed by place id
+ * rather than by the flat's closed union, so this reads the whole registry
+ * rather than one apartment — otherwise a stairwell would be lit like a
+ * living room and the floors would all read the same.
+ */
+const BY_ROOM = new Map<string, RoomWarmth>(
+  Object.values(INTERIORS).flatMap((interior) =>
+    interior.rooms.map((room) => [room.id, room.warmth ?? 'warm'] as const),
+  ),
 );
 
-export const warmthOf = (room: RoomId): RoomWarmth => BY_ROOM.get(room) ?? 'warm';
+export const warmthOf = (room: string): RoomWarmth => BY_ROOM.get(room) ?? 'warm';
 
 /** The colour light takes in the room this object stands in. */
-export const glowOf = (object: ObjectDef): string =>
+export const glowOf = (object: InteriorObjectDef): string =>
   warmthOf(object.room) === 'cool' ? PROPS.glowCool : PROPS.glowWarm;
 
 /** How much of that colour is washed over the room's floor. */

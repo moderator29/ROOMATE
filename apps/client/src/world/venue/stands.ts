@@ -1,0 +1,113 @@
+/**
+ * Where you stand to be served, worked out once.
+ *
+ * A counter's position is never typed into a component. The generator put
+ * the building on the street and the building knows where its own entrance
+ * is, so the counter is a pace out from that entrance, facing the pavement —
+ * which means the seed, the lot widths or the district's grid can all change
+ * and the stall is still in front of its own shop.
+ *
+ * The same values feed the props and the reach test, so what a raccoon walks
+ * up to is exactly what is drawn.
+ */
+
+import {
+  VENUES,
+  interiorAt,
+  venueAt,
+  type InteriorObjectDef,
+  type VenueDef,
+} from '@roomate/content';
+import { facingRadians, type BuildingRecord, type DistrictLayout } from '@roomate/world';
+
+/**
+ * How far a counter sits out from the entrance, in metres.
+ *
+ * The generator already puts an entrance a little over a metre clear of the
+ * building face, so this is measured from there, out towards the road.
+ */
+const COUNTER_OUT = 0.95;
+/** And how far out again the raccoon stands to be served. */
+const STAND_OUT = 2.3;
+/** How close a raccoon has to be before a counter offers itself, in metres. */
+export const COUNTER_REACH = 2.4;
+
+export interface Counter {
+  readonly venue: VenueDef;
+  /** The counter itself, in district metres. */
+  readonly x: number;
+  readonly z: number;
+  /** Radians about Y: the way the keeper looks, out over the counter. */
+  readonly facing: number;
+  /** Where the raccoon stands to be served. */
+  readonly stand: { readonly x: number; readonly z: number };
+  /**
+   * The shop's own door, and the unit vector from it towards the road.
+   *
+   * Everything a stall is made of hangs off these two: the signboard goes
+   * back onto the facade, the canopy reaches from the facade out over the
+   * counter, the keeper stands between them. Without them each part had to
+   * guess where the wall was, and they floated apart.
+   */
+  readonly entrance: { readonly x: number; readonly z: number };
+  readonly out: { readonly x: number; readonly z: number };
+}
+
+function buildingFor(layout: DistrictLayout, venue: VenueDef): BuildingRecord | undefined {
+  return layout.buildings.find((building) => building.venue?.ref === venue.id);
+}
+
+/**
+ * Every counter that trades from the pavement.
+ *
+ * A venue with an interior is left out on purpose: you do not buy from the
+ * grocer through the window, you walk in. Its counter is an object in its
+ * own interior and the reach test finds it there.
+ */
+export function streetCounters(layout: DistrictLayout): readonly Counter[] {
+  return VENUES.flatMap((venue) => {
+    if (interiorAt(venue.place) !== null) return [];
+    const building = buildingFor(layout, venue);
+    if (building === undefined) return [];
+    /*
+     * `entrance.facing` is the way somebody standing at the door looks: back
+     * at the building. The pavement, and therefore the counter, is the other
+     * way — so everything here is measured along the opposite vector, and
+     * the keeper faces out along it at whoever walks up.
+     */
+    const inward = facingRadians(building.entrance.facing);
+    const out = { x: -Math.sin(inward), z: -Math.cos(inward) };
+    return [
+      {
+        venue,
+        x: building.entrance.x + out.x * COUNTER_OUT,
+        z: building.entrance.z + out.z * COUNTER_OUT,
+        facing: inward + Math.PI,
+        stand: {
+          x: building.entrance.x + out.x * STAND_OUT,
+          z: building.entrance.z + out.z * STAND_OUT,
+        },
+        entrance: { x: building.entrance.x, z: building.entrance.z },
+        out,
+      },
+    ];
+  });
+}
+
+/**
+ * The counter inside a venue's own interior, if the player is standing in one.
+ *
+ * Found by kind rather than by a hard-coded id, so a second shop interior
+ * needs no change here: a shop has a counter, and that is what you stand at.
+ */
+export function interiorCounter(
+  place: string,
+): { readonly venue: VenueDef; readonly object: InteriorObjectDef } | null {
+  const venue = venueAt(place);
+  const interior = interiorAt(place);
+  if (venue === undefined || interior === null) return null;
+  const object = interior.objects.find(
+    (candidate) => candidate.kind === 'counter' && candidate.interactAt !== undefined,
+  );
+  return object === undefined ? null : { venue, object };
+}

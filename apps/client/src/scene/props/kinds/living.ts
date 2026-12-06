@@ -7,7 +7,7 @@
  * pool a lamp throws on the floor.
  */
 
-import { PALETTE, PROPS, type ObjectDef } from '@roomate/content';
+import { PALETTE, PROPS, type InteriorObjectDef } from '@roomate/content';
 import { ball, box, cylinder, decal, lightPool, round, type Part, type Vec3 } from '../shapes.tsx';
 import { NODE } from './kitchen.ts';
 import { glowOf } from '../warmth.ts';
@@ -19,7 +19,7 @@ function leg(colour: string, at: Vec3, height: number, radius: number, tilt = 0)
   });
 }
 
-export function sofa(o: ObjectDef): Part[] {
+export function sofa(o: InteriorObjectDef): Part[] {
   const { width: w, depth: d, height: h } = o;
   const seat = 0.36;
   return [
@@ -43,7 +43,7 @@ export function sofa(o: ObjectDef): Part[] {
   ];
 }
 
-export function tvStand(o: ObjectDef): Part[] {
+export function tvStand(o: InteriorObjectDef): Part[] {
   const { width: w, depth: d, height: h } = o;
   const body = h - 0.16;
   return [
@@ -60,7 +60,7 @@ export function tvStand(o: ObjectDef): Part[] {
 
 export const sideboard = tvStand;
 
-export function tv(o: ObjectDef): Part[] {
+export function tv(o: InteriorObjectDef): Part[] {
   const { width: w, depth: d, height: h } = o;
   return [
     box(PROPS.screen, [0, h / 2, 0], [w, h, d]),
@@ -76,7 +76,7 @@ export function tv(o: ObjectDef): Part[] {
   ];
 }
 
-export function coffeeTable(o: ObjectDef): Part[] {
+export function coffeeTable(o: InteriorObjectDef): Part[] {
   const { width: w, depth: d, height: h } = o;
   return [
     round(PALETTE.woodWarm, [0, h - 0.03, 0], [w, 0.06, d]),
@@ -90,7 +90,7 @@ export function coffeeTable(o: ObjectDef): Part[] {
   ];
 }
 
-export function table(o: ObjectDef): Part[] {
+export function table(o: InteriorObjectDef): Part[] {
   const { width: w, depth: d, height: h } = o;
   return [
     round(PROPS.applianceWhite, [0, h - 0.03, 0], [w, 0.06, d]),
@@ -104,7 +104,7 @@ export function table(o: ObjectDef): Part[] {
   ];
 }
 
-export function chair(o: ObjectDef): Part[] {
+export function chair(o: InteriorObjectDef): Part[] {
   const { width: w, depth: d, height: h } = o;
   const seat = 0.42;
   return [
@@ -123,7 +123,7 @@ export function chair(o: ObjectDef): Part[] {
   ];
 }
 
-export function stool(o: ObjectDef): Part[] {
+export function stool(o: InteriorObjectDef): Part[] {
   const { width: w, height: h } = o;
   return [
     cylinder(PALETTE.woodWarm, [0, h - 0.025, 0], [w * 0.45, w * 0.45, 0.05]),
@@ -136,7 +136,7 @@ export function stool(o: ObjectDef): Part[] {
   ];
 }
 
-export function rug(o: ObjectDef): Part[] {
+export function rug(o: InteriorObjectDef): Part[] {
   const { width: w, depth: d } = o;
   return [
     decal(PROPS.rug, [0, 0.006, 0], [w, d], { surface: 'floor' }),
@@ -145,7 +145,7 @@ export function rug(o: ObjectDef): Part[] {
   ];
 }
 
-export function plant(o: ObjectDef): Part[] {
+export function plant(o: InteriorObjectDef): Part[] {
   const { width: w, height: h } = o;
   const potH = Math.min(0.3, h * 0.32);
   const canopy = h - potH;
@@ -186,7 +186,7 @@ export function plant(o: ObjectDef): Part[] {
   ];
 }
 
-export function lamp(o: ObjectDef): Part[] {
+export function lamp(o: InteriorObjectDef): Part[] {
   const { width: w, height: h } = o;
   const shade = Math.min(0.28, h * 0.4);
   return [

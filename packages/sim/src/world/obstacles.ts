@@ -4,7 +4,7 @@
  * validation, so both see exactly the same walls.
  */
 
-import type { ApartmentDef, WallDef } from '@roomate/content';
+import type { InteriorDef, WallDef } from '@roomate/content';
 import { boxBounds, type Bounds, type Obstacles } from './collision.js';
 
 /** A wall becomes a thin box along its run. Collision uses the full footprint. */
@@ -38,7 +38,15 @@ function wallBounds(wall: WallDef): Bounds[] {
   );
 }
 
-export function buildObstacles(apartment: ApartmentDef): Obstacles {
+/**
+ * The walls and solid props of any interior, as boxes.
+ *
+ * It takes an `InteriorDef` rather than an `ApartmentDef` because a landing
+ * is walked about in exactly the same way a flat is, and a second collision
+ * builder for the building's shared parts would be two places for the same
+ * bug to live.
+ */
+export function buildObstacles(apartment: InteriorDef): Obstacles {
   const boxes: Bounds[] = [];
 
   for (const wall of apartment.walls) {

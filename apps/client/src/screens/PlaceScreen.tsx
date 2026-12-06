@@ -232,7 +232,16 @@ export function PlaceScreen(): React.JSX.Element {
               />
             </div>
 
-            {chosen === null ? null : (
+            {/*
+              What is picked, or why it will not go there — beside the button
+              that was pressed, not back up the page where the refusal would
+              be off the screen on a phone.
+            */}
+            {refusal !== null ? (
+              <p className={styles.refusal} data-testid="place-refusal">
+                {refusal}
+              </p>
+            ) : chosen === null ? null : (
               <p className={styles.note} data-testid="place-chosen">
                 {t('place.chosen', {
                   x: formatNumber(Math.round(chosen.x * 10) / 10),
@@ -379,11 +388,6 @@ export function PlaceScreen(): React.JSX.Element {
                 {t('place.nospot')}
               </p>
             ) : null}
-            {refusal === null ? null : (
-              <p className={styles.refusal} data-testid="place-refusal">
-                {refusal}
-              </p>
-            )}
 
             <div className={styles.actions}>
               <Button

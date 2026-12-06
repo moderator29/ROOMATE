@@ -1,0 +1,129 @@
+/*
+ * The crossing.
+ *
+ * Not a black screen with a word on it. A warm panel slides up over the
+ * scene in the game's own colours, says where you are going and — in a lift,
+ * where the wait is real — which floor, then slides away as the next place
+ * finishes mounting behind it. The hold is the portal's own honest time, so
+ * a door is a step and the lift makes you wait for it.
+ */
+
+.scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  background: var(--c-night-deep);
+  animation:
+    crossIn var(--dur-base) var(--ease) both,
+    crossOut var(--dur-base) var(--ease) forwards;
+  animation-delay: 0ms, var(--hold);
+}
+
+.card {
+  display: grid;
+  gap: var(--s-2);
+  justify-items: center;
+  padding: var(--s-4) var(--s-5);
+  text-align: center;
+}
+
+.where {
+  color: var(--c-cream);
+  font-family: var(--font-display);
+  font-size: var(--t-title);
+  font-weight: 800;
+  line-height: var(--lh-heading);
+}
+
+/* The lift's own indicator: the one place a number is worth reading. */
+.plate {
+  display: inline-flex;
+  gap: var(--s-2);
+  align-items: center;
+  padding: var(--s-2) var(--s-4);
+  border: var(--outline-w) solid var(--c-gold-deep);
+  border-radius: var(--radius-m);
+  background: var(--c-night);
+  color: var(--c-gold);
+  font-family: var(--font-display);
+  font-size: var(--t-heading);
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+.arrow {
+  display: grid;
+  place-items: center;
+  animation: nudge 900ms var(--ease-io) infinite;
+}
+
+/* How far through the wait we are, so nothing stands still with no sign. */
+.bar {
+  width: min(180px, 48vw);
+  height: 6px;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: var(--c-night-lift);
+}
+
+.fill {
+  height: 100%;
+  border-radius: var(--radius-pill);
+  background: var(--c-gold);
+  animation: fill linear forwards;
+  animation-duration: var(--hold);
+}
+
+@keyframes crossIn {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes crossOut {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes fill {
+  from {
+    width: 6%;
+  }
+
+  to {
+    width: 100%;
+  }
+}
+
+@keyframes nudge {
+  0%,
+  100% {
+    transform: translateY(-2px);
+  }
+
+  50% {
+    transform: translateY(2px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scrim {
+    animation:
+      crossIn 1ms linear both,
+      crossOut 1ms linear forwards;
+    animation-delay: 0ms, var(--hold);
+  }
+
+  .arrow {
+    animation: none;
+  }
+}

@@ -38,18 +38,29 @@ export interface LiftPanelProps {
   readonly onTake: (portal: PortalDef) => void;
 }
 
+/**
+ * One floor button.
+ *
+ * Plate and name only, on one line each. The reason a floor is shut used to
+ * sit under its name, and six two-line rows pushed the ground floor off the
+ * bottom of a 390x844 phone — the one button a player most wants. The reason
+ * is a thing you are told when you press, which is what the banner is for,
+ * so only the floor you are standing on carries a line of its own.
+ */
 function Row({
   row,
+  refused,
   onPress,
 }: {
   readonly row: LiftRow;
+  readonly refused: boolean;
   readonly onPress: (row: LiftRow) => void;
 }): React.JSX.Element {
   const open = row.state === 'open';
   return (
     <button
       type="button"
-      className={cx(styles.floor, styles[row.state])}
+      className={cx(styles.floor, styles[row.state], refused ? styles.refusedRow : undefined)}
       data-testid={`lift-floor-${row.stop.plate}`}
       data-state={row.state}
       aria-current={row.state === 'here' ? 'true' : undefined}
@@ -63,7 +74,7 @@ function Row({
       </span>
       <span className={styles.text}>
         <span className={styles.name}>{row.stop.name}</span>
-        {row.line === null ? null : <span className={styles.line}>{row.line}</span>}
+        {row.state === 'here' ? <span className={styles.line}>{row.line}</span> : null}
       </span>
       {open ? <ChevronUp className={styles.chevron} size={18} strokeWidth={3} aria-hidden /> : null}
     </button>
@@ -78,7 +89,9 @@ export function LiftPanel({
   onTake,
 }: LiftPanelProps): React.JSX.Element | null {
   const [open, setOpen] = useState(false);
-  const [refused, setRefused] = useState<string | null>(null);
+  const [refused, setRefused] = useState<{ readonly plate: string; readonly line: string } | null>(
+    null,
+  );
   const near = portals.length > 0;
 
   /* Walk away from the lift and the panel closes with you. */
@@ -99,7 +112,7 @@ export function LiftPanel({
       onTake(row.portal);
       return;
     }
-    setRefused(row.line);
+    setRefused({ plate: row.stop.plate, line: row.line ?? LIFT_COPY.notStopping });
   };
 
   return (
@@ -131,12 +144,17 @@ export function LiftPanel({
         <div className={styles.car}>
           {refused === null ? null : (
             <p className={styles.refusal} data-testid="lift-refused" role="status">
-              {refused}
+              {refused.line}
             </p>
           )}
           <div className={styles.plateGrid}>
             {rows.map((row) => (
-              <Row key={row.stop.plate} row={row} onPress={press} />
+              <Row
+                key={row.stop.plate}
+                row={row}
+                refused={refused?.plate === row.stop.plate}
+                onPress={press}
+              />
             ))}
           </div>
         </div>

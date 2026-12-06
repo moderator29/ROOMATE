@@ -34,6 +34,14 @@ export interface TrafficSample {
   readonly onRoad: number;
   /** Vehicles standing still: queued, or waiting for a raccoon to cross. */
   readonly waiting: number;
+  /**
+   * Whole metres the fleet has covered since the street came into view.
+   *
+   * A number that only goes up, so "is the traffic actually moving" is a
+   * question that can be answered from outside without comparing pictures —
+   * which on a software renderer compares the renderer as much as the road.
+   */
+  readonly movedM: number;
 }
 
 export interface TrafficProps {
@@ -61,6 +69,7 @@ export function Traffic({
   const wheel = useRef<InstancedMesh>(null);
   const hoursRef = useRef(hours);
   const sampled = useRef(0);
+  const movedM = useRef(0);
   const drawn = useRef<DrawnVehicle[]>([]);
 
   /*
@@ -106,6 +115,7 @@ export function Traffic({
         colour: vehicle.colour,
       });
       if (vehicle.speedMps > 0.4) moving += 1;
+      movedM.current += vehicle.speedMps * delta;
       if (vehicle.speedMps < 0.2) waiting += 1;
     }
     drawn.current = fleet;
@@ -119,7 +129,7 @@ export function Traffic({
     sampled.current += delta;
     if (sampled.current < 0.5) return;
     sampled.current = 0;
-    onSample({ moving, waiting, onRoad: fleet.length });
+    onSample({ moving, waiting, onRoad: fleet.length, movedM: Math.round(movedM.current) });
   });
 
   return (

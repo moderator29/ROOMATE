@@ -6,10 +6,10 @@
  * through a pile of books rather than getting stuck on a mug.
  */
 
-import { PALETTE, PROPS, type ObjectDef } from '@roomate/content';
+import { PALETTE, PROPS, type InteriorObjectDef } from '@roomate/content';
 import { box, cylinder, round, type Part } from '../shapes.tsx';
 
-export function mug(o: ObjectDef): Part[] {
+export function mug(o: InteriorObjectDef): Part[] {
   const { width: w, height: h } = o;
   return [
     cylinder(PROPS.applianceWhite, [0, h / 2, 0], [w * 0.42, w * 0.36, h]),
@@ -18,7 +18,7 @@ export function mug(o: ObjectDef): Part[] {
   ];
 }
 
-export function books(o: ObjectDef): Part[] {
+export function books(o: InteriorObjectDef): Part[] {
   const { width: w, depth: d, height: h } = o;
   const colours = [PROPS.bookA, PROPS.bookB, PROPS.bookC];
   const count = 3;
@@ -32,7 +32,7 @@ export function books(o: ObjectDef): Part[] {
   );
 }
 
-export function bowl(o: ObjectDef): Part[] {
+export function bowl(o: InteriorObjectDef): Part[] {
   const { width: w, height: h } = o;
   const fruit: readonly (readonly [number, number, string])[] = [
     [-w * 0.14, 0, PROPS.buntingA],
@@ -48,7 +48,7 @@ export function bowl(o: ObjectDef): Part[] {
   ];
 }
 
-export function bottle(o: ObjectDef): Part[] {
+export function bottle(o: InteriorObjectDef): Part[] {
   const { width: w, height: h } = o;
   return [
     cylinder(PROPS.leafDeep, [0, h * 0.34, 0], [w * 0.34, w * 0.36, h * 0.68]),
@@ -57,7 +57,7 @@ export function bottle(o: ObjectDef): Part[] {
   ];
 }
 
-export function laptop(o: ObjectDef): Part[] {
+export function laptop(o: InteriorObjectDef): Part[] {
   const { width: w, depth: d, height: h } = o;
   return [
     box(PROPS.steel, [0, 0.012, 0], [w, 0.024, d]),
@@ -70,7 +70,7 @@ export function laptop(o: ObjectDef): Part[] {
   ];
 }
 
-export function slippers(o: ObjectDef): Part[] {
+export function slippers(o: InteriorObjectDef): Part[] {
   const { width: w, depth: d, height: h } = o;
   return [-1, 1].flatMap((side) => [
     round(PROPS.cushion, [(side * w) / 4, h / 2, 0], [w * 0.4, h, d], {
@@ -82,7 +82,7 @@ export function slippers(o: ObjectDef): Part[] {
   ]);
 }
 
-export function basket(o: ObjectDef): Part[] {
+export function basket(o: InteriorObjectDef): Part[] {
   const { width: w, depth: d, height: h } = o;
   return [
     round(PROPS.applianceWhite, [0, h / 2, 0], [w, h, d]),

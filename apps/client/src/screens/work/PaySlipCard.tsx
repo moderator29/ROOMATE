@@ -98,7 +98,7 @@ export function PaySlipCard({ done }: PaySlipCardProps): React.JSX.Element {
       >
         {tw('work.paid.done')}
       </Button>
-      <p className={styles.quiet}>
+      <p className={`${styles.quiet} ${styles.slipFoot}`}>
         <Hammer size={16} strokeWidth={2.4} aria-hidden />
         {done.name}
       </p>

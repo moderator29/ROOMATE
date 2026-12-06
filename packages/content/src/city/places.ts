@@ -85,13 +85,48 @@ export const SHOWROOM_BLOCK = `${SEED_DISTRICT}/block-g`;
 export const SHOWROOM = `${SHOWROOM_BLOCK}/long-room`;
 
 /** Where each shop stands on the street, in district metres. */
+/**
+ * Where each shop stands on the street, in district metres.
+ *
+ * Laid along one stretch on purpose. Scattered across the district, the
+ * shops were each a separate expedition and the street outside the front
+ * door read as housing; in a parade — the clothes stall, the corner shop,
+ * Number 14, the hardware stall and the market hall along one kerb, the
+ * grocer and the showroom across the road — the Row reads as a shopping
+ * street the moment the player steps outside, which is what reference 07
+ * teaches about density: variety of silhouette along one run.
+ */
 export const SHOP_ANCHORS = {
+  clothingStall: { x: -44, z: 14 },
   cornerShop: { x: -26, z: 14 },
+  hardwareStall: { x: -2, z: 14 },
   grocer: { x: -4, z: 18 },
-  clothingStall: { x: 22, z: -6 },
-  hardwareStall: { x: 6, z: -20 },
-  showroom: { x: -20, z: -18 },
+  showroom: { x: 24, z: 32 },
 } as const;
+
+/**
+ * The lot each shop actually stands on, in district metres.
+ *
+ * `SHOP_ANCHORS` above is a wish: it tells the street generator roughly where
+ * along the Row a shop belongs, and the generator then lays the parade out
+ * and snaps each shopfront to a real lot. Those two are not the same number,
+ * and declaring a block as a 44 by 34 slab at its anchor — which is what the
+ * home block is — made five of them overlap each other on the map, with the
+ * plan drawing shops through each other.
+ *
+ * So a shop block is its own shopfront's footprint and nothing more: these
+ * five rectangles are measured from the generated layout, and
+ * `packages/world/src/shopLots.test.ts` fails if the generator ever moves a
+ * shopfront out of the lot declared for it, or if two lots touch.
+ */
+export const SHOP_LOTS = {
+  cornerShop: { x: -29.1, z: 11.5, width: 8.1, depth: 10.3 },
+  grocer: { x: -13.0, z: 34.5, width: 13.3, depth: 10.3 },
+  clothingStall: { x: -38.2, z: 11.5, width: 8.8, depth: 10.3 },
+  hardwareStall: { x: -11.5, z: 0, width: 11.3, depth: 10.3 },
+  showroom: { x: 97.6, z: 11.5, width: 19.3, depth: 10.3 },
+} as const;
+
 /**
  * The rest of the city, and the next city.
  *
@@ -319,9 +354,9 @@ export const SEED_PLACES: readonly SeedPlace[] = [
     id: CORNER_SHOP_BLOCK,
     name: 'The near corner',
     line: 'One shop, one lamp, one argument about parking.',
-    position: { x: SHOP_ANCHORS.cornerShop.x, y: 0, z: SHOP_ANCHORS.cornerShop.z },
-    size: { width: 44, depth: 34 },
-    arrival: { x: 0, z: 12, facing: NORTH },
+    position: { x: SHOP_LOTS.cornerShop.x, y: 0, z: SHOP_LOTS.cornerShop.z },
+    size: { width: SHOP_LOTS.cornerShop.width, depth: SHOP_LOTS.cornerShop.depth },
+    arrival: { x: SHOP_LOTS.cornerShop.x, z: SHOP_LOTS.cornerShop.z + 7, facing: NORTH },
     status: 'open',
   },
   {
@@ -338,9 +373,9 @@ export const SEED_PLACES: readonly SeedPlace[] = [
     id: GROCER_BLOCK,
     name: 'The middle block',
     line: 'Crates on the pavement from eight every morning.',
-    position: { x: SHOP_ANCHORS.grocer.x, y: 0, z: SHOP_ANCHORS.grocer.z },
-    size: { width: 44, depth: 34 },
-    arrival: { x: 0, z: 12, facing: NORTH },
+    position: { x: SHOP_LOTS.grocer.x, y: 0, z: SHOP_LOTS.grocer.z },
+    size: { width: SHOP_LOTS.grocer.width, depth: SHOP_LOTS.grocer.depth },
+    arrival: { x: SHOP_LOTS.grocer.x, z: SHOP_LOTS.grocer.z + 7, facing: NORTH },
     status: 'open',
   },
   {
@@ -357,9 +392,9 @@ export const SEED_PLACES: readonly SeedPlace[] = [
     id: CLOTHING_BLOCK,
     name: 'The east corner',
     line: 'Rails outside, mirror inside, nothing matching.',
-    position: { x: SHOP_ANCHORS.clothingStall.x, y: 0, z: SHOP_ANCHORS.clothingStall.z },
-    size: { width: 44, depth: 34 },
-    arrival: { x: 0, z: 12, facing: NORTH },
+    position: { x: SHOP_LOTS.clothingStall.x, y: 0, z: SHOP_LOTS.clothingStall.z },
+    size: { width: SHOP_LOTS.clothingStall.width, depth: SHOP_LOTS.clothingStall.depth },
+    arrival: { x: SHOP_LOTS.clothingStall.x, z: SHOP_LOTS.clothingStall.z + 7, facing: NORTH },
     status: 'open',
   },
   {
@@ -376,9 +411,9 @@ export const SEED_PLACES: readonly SeedPlace[] = [
     id: HARDWARE_BLOCK,
     name: 'The works corner',
     line: 'Buckets stacked to the awning, every single day.',
-    position: { x: SHOP_ANCHORS.hardwareStall.x, y: 0, z: SHOP_ANCHORS.hardwareStall.z },
-    size: { width: 44, depth: 34 },
-    arrival: { x: 0, z: 12, facing: NORTH },
+    position: { x: SHOP_LOTS.hardwareStall.x, y: 0, z: SHOP_LOTS.hardwareStall.z },
+    size: { width: SHOP_LOTS.hardwareStall.width, depth: SHOP_LOTS.hardwareStall.depth },
+    arrival: { x: SHOP_LOTS.hardwareStall.x, z: SHOP_LOTS.hardwareStall.z + 7, facing: NORTH },
     status: 'open',
   },
   {
@@ -395,9 +430,9 @@ export const SEED_PLACES: readonly SeedPlace[] = [
     id: SHOWROOM_BLOCK,
     name: 'The quiet block',
     line: 'Wide windows, warm lamps, prices in the window.',
-    position: { x: SHOP_ANCHORS.showroom.x, y: 0, z: SHOP_ANCHORS.showroom.z },
-    size: { width: 44, depth: 34 },
-    arrival: { x: 0, z: 12, facing: NORTH },
+    position: { x: SHOP_LOTS.showroom.x, y: 0, z: SHOP_LOTS.showroom.z },
+    size: { width: SHOP_LOTS.showroom.width, depth: SHOP_LOTS.showroom.depth },
+    arrival: { x: SHOP_LOTS.showroom.x, z: SHOP_LOTS.showroom.z + 7, facing: NORTH },
     status: 'open',
   },
   {

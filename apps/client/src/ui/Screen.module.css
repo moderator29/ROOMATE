@@ -124,10 +124,22 @@
   .hasNav {
     display: grid;
     grid-template-columns: var(--shell-rail-w) minmax(0, 1fr);
-    grid-template-rows: auto minmax(0, 1fr);
+    /*
+     * Three rows, so a screen with both a rail and a fixed footer puts the
+     * footer under its own content. Without the row and the area below, the
+     * footer had no place in this grid and fell into the next free cell,
+     * which is under the rail: the Put it down screen's commit button came
+     * out squashed into the sidebar on a tablet turned sideways.
+     */
+    grid-template-rows: auto minmax(0, 1fr) auto;
     grid-template-areas:
       'nav header'
-      'nav main';
+      'nav main'
+      'nav footer';
+  }
+
+  .hasNav .footer {
+    grid-area: footer;
   }
 
   .hasNav .header {

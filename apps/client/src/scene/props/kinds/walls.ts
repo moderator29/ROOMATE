@@ -7,7 +7,7 @@
  */
 
 import { glowOf } from '../warmth.ts';
-import { PALETTE, PROPS, type ObjectDef } from '@roomate/content';
+import { PALETTE, PROPS, type InteriorObjectDef } from '@roomate/content';
 import { box, cylinder, lightPool, type Part } from '../shapes.tsx';
 import { NODE } from './kitchen.ts';
 
@@ -73,7 +73,7 @@ function canvasFor(id: string): (typeof CANVASES)[number] {
   return CANVASES[canvasIndexFor(id)] ?? CANVASES[0] ?? [];
 }
 
-export function picture(o: ObjectDef): Part[] {
+export function picture(o: InteriorObjectDef): Part[] {
   const { width: w, depth: d, height: h } = o;
   // The mount: what is left of the frame once its border is taken off.
   const mw = w - 0.11;
@@ -87,7 +87,7 @@ export function picture(o: ObjectDef): Part[] {
   ];
 }
 
-export function clock(o: ObjectDef): Part[] {
+export function clock(o: InteriorObjectDef): Part[] {
   const { width: w, depth: d, height: h } = o;
   const r = Math.min(w, h) / 2;
   return [
@@ -100,7 +100,7 @@ export function clock(o: ObjectDef): Part[] {
   ];
 }
 
-export function shelf(o: ObjectDef): Part[] {
+export function shelf(o: InteriorObjectDef): Part[] {
   const { width: w, depth: d, height: h } = o;
   const top = 0.035;
   return [
@@ -123,7 +123,7 @@ export function shelf(o: ObjectDef): Part[] {
   ];
 }
 
-export function pinboard(o: ObjectDef): Part[] {
+export function pinboard(o: InteriorObjectDef): Part[] {
   const { width: w, depth: d, height: h } = o;
   const notes: readonly (readonly [number, number, number, string])[] = [
     [-w * 0.26, h * 0.62, 0.22, PROPS.paper],
@@ -143,7 +143,7 @@ export function pinboard(o: ObjectDef): Part[] {
   ];
 }
 
-export function bunting(o: ObjectDef): Part[] {
+export function bunting(o: InteriorObjectDef): Part[] {
   const { width: w, depth: d, height: h } = o;
   const flags = Math.max(4, Math.round(w / 0.3));
   const colours = [PROPS.buntingA, PROPS.buntingB, PROPS.buntingC, PROPS.buntingD];
@@ -188,7 +188,7 @@ const SIGN_LINES = ['GOOD', 'VIBES'] as const;
  * little blocks rather than a font, so there is no typeface to download and
  * nothing to go wrong at 40 px tall on a phone.
  */
-export function sign(o: ObjectDef): Part[] {
+export function sign(o: InteriorObjectDef): Part[] {
   const { width: w, depth: d } = o;
   const widest = Math.max(...SIGN_LINES.map((line) => line.length * 4 - 1));
   const cell = w / (widest + 1);
@@ -217,7 +217,7 @@ export function sign(o: ObjectDef): Part[] {
   return parts;
 }
 
-export function window(o: ObjectDef): Part[] {
+export function window(o: InteriorObjectDef): Part[] {
   const { width: w, depth: d, height: h } = o;
   // Thin bars on deep glass: with the pale `sky` behind a thick white
   // frame the whole window read as one blank rectangle at phone size.
@@ -251,7 +251,7 @@ export function window(o: ObjectDef): Part[] {
   ];
 }
 
-export function door(o: ObjectDef): Part[] {
+export function door(o: InteriorObjectDef): Part[] {
   const { width: w, depth: d, height: h } = o;
   /*
    * The leaf swings as one piece: frame, both panels and the handle.
@@ -274,7 +274,7 @@ export function door(o: ObjectDef): Part[] {
   ];
 }
 
-export function rail(o: ObjectDef): Part[] {
+export function rail(o: InteriorObjectDef): Part[] {
   const { width: w, depth: d, height: h } = o;
   const posts = Math.max(3, Math.round(w / 0.18));
   return [

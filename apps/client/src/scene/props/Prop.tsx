@@ -13,7 +13,7 @@
 
 import { useEffect, useMemo } from 'react';
 
-import { PALETTE, type ObjectDef } from '@roomate/content';
+import { PALETTE, type InteriorObjectDef } from '@roomate/content';
 import {
   composeMatrix,
   decal,
@@ -52,11 +52,11 @@ const takesShadow = (surface: Surface): boolean => !isDecal(surface) && surface 
 const ORIGIN: Vec3 = [0, 0, 0];
 const UNIT: Vec3 = [1, 1, 1];
 
-const objectMatrix = (object: ObjectDef) =>
+const objectMatrix = (object: InteriorObjectDef) =>
   composeMatrix([object.x, object.elevation ?? 0, object.z], [0, object.rotation * DEG, 0]);
 
 /** The soft patch of shade a solid prop drops on the floor it stands on. */
-function contactShadow(object: ObjectDef): Part | null {
+function contactShadow(object: InteriorObjectDef): Part | null {
   if (!object.solid || (object.elevation ?? 0) > 0.01) return null;
   const area = object.width * object.depth;
   if (area < SHADOW_AREA) return null;
@@ -82,7 +82,7 @@ interface MovingObject {
 }
 
 export interface SceneryProps {
-  readonly objects: readonly ObjectDef[];
+  readonly objects: readonly InteriorObjectDef[];
   /** Parts already in world space: the floor slab and the walls. */
   readonly structure: readonly PlacedPart[];
 }

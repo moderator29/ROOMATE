@@ -29,10 +29,20 @@ function buildDay(day: number, began: ReturnType<typeof reading>): DaySummary {
     daysUntilRent: ECONOMY.rentEveryDays - (day % ECONOMY.rentEveryDays),
     mates: MATES,
     ledger: [
-      { minute: 7 * 60 + 40, label: 'A chore, done', amount: coins(45) },
-      { minute: 11 * 60 + 15, label: 'Something that happened', amount: coins(-120) },
-      { minute: 14 * 60, label: 'A chore, done', amount: coins(45) },
-      { minute: 18 * 60 + 30, label: 'Somebody in the flat', amount: coins(60) },
+      { minute: 7 * 60 + 40, label: 'A chore, done', kind: 'chore', amount: coins(45) },
+      {
+        minute: 11 * 60 + 15,
+        label: 'Something that happened',
+        kind: 'event',
+        amount: coins(-120),
+      },
+      { minute: 14 * 60, label: 'A chore, done', kind: 'chore', amount: coins(45) },
+      {
+        minute: 18 * 60 + 30,
+        label: 'Somebody in the flat',
+        kind: 'household',
+        amount: coins(60),
+      },
     ],
   });
 }

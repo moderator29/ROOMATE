@@ -7,10 +7,10 @@
  * glass screen, a mirror over the basin.
  */
 
-import { FLOOR, PALETTE, PROPS, type ObjectDef } from '@roomate/content';
+import { FLOOR, PALETTE, PROPS, type InteriorObjectDef } from '@roomate/content';
 import { box, cylinder, round, type Part } from '../shapes.tsx';
 
-export function bed(o: ObjectDef): Part[] {
+export function bed(o: InteriorObjectDef): Part[] {
   const { width: w, depth: d, height: h } = o;
   const mattress = h * 0.55;
   return [
@@ -32,7 +32,7 @@ export function bed(o: ObjectDef): Part[] {
   ];
 }
 
-export function wardrobe(o: ObjectDef): Part[] {
+export function wardrobe(o: InteriorObjectDef): Part[] {
   const { width: w, depth: d, height: h } = o;
   const front = d / 2;
   return [
@@ -54,7 +54,7 @@ export function wardrobe(o: ObjectDef): Part[] {
   ];
 }
 
-export function desk(o: ObjectDef): Part[] {
+export function desk(o: InteriorObjectDef): Part[] {
   const { width: w, depth: d, height: h } = o;
   return [
     round(PROPS.woodPale, [0, h - 0.03, 0], [w, 0.06, d]),
@@ -67,7 +67,7 @@ export function desk(o: ObjectDef): Part[] {
   ];
 }
 
-export function toilet(o: ObjectDef): Part[] {
+export function toilet(o: InteriorObjectDef): Part[] {
   const { width: w, depth: d, height: h } = o;
   return [
     round(PROPS.porcelain, [0, h * 0.22, d * 0.1], [w, h * 0.44, d * 0.72]),
@@ -77,7 +77,7 @@ export function toilet(o: ObjectDef): Part[] {
   ];
 }
 
-export function basin(o: ObjectDef): Part[] {
+export function basin(o: InteriorObjectDef): Part[] {
   const { width: w, depth: d, height: h } = o;
   return [
     cylinder(PROPS.porcelain, [0, h * 0.4, 0], [w * 0.16, w * 0.24, h * 0.8]),
@@ -88,7 +88,7 @@ export function basin(o: ObjectDef): Part[] {
   ];
 }
 
-export function mirror(o: ObjectDef): Part[] {
+export function mirror(o: InteriorObjectDef): Part[] {
   const { width: w, depth: d, height: h } = o;
   return [
     box(PALETTE.woodWarm, [0, h / 2, 0], [w, h, d]),
@@ -97,7 +97,7 @@ export function mirror(o: ObjectDef): Part[] {
   ];
 }
 
-export function shower(o: ObjectDef): Part[] {
+export function shower(o: InteriorObjectDef): Part[] {
   const { width: w, depth: d, height: h } = o;
   // The camera is fixed to the south-east, so the east panel is always the
   // face we see. At full height and plain white it read as a blank slab, so

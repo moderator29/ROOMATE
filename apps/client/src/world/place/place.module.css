@@ -1,0 +1,58 @@
+/*
+ * Where you are, when you are not at home.
+ *
+ * In the flat the HUD's own room title does this job. Out on a landing or in
+ * the street there is no HUD, so the place names itself the same way: a short
+ * line at the top, once, then out of the way. It is never a loading screen
+ * and it never sits there for a player to read twice.
+ */
+
+.title {
+  position: absolute;
+  top: calc(var(--safe-top) + var(--s-5));
+  right: 0;
+  left: 0;
+  z-index: 5;
+  display: grid;
+  gap: 2px;
+  justify-items: center;
+  pointer-events: none;
+  text-align: center;
+  animation: placeIn var(--dur-slow) var(--ease);
+}
+
+.name {
+  padding: var(--s-1) var(--s-4);
+  border-radius: var(--radius-pill);
+  background: rgb(23 18 51 / 72%);
+  color: var(--c-cream);
+  font-family: var(--font-display);
+  font-size: var(--t-heading);
+  font-weight: 800;
+}
+
+.line {
+  max-width: min(320px, 82vw);
+  color: var(--c-cream-soft);
+  font-family: var(--font-text);
+  font-size: var(--t-small);
+  text-shadow: 0 1px 3px rgb(10 7 24 / 80%);
+}
+
+@keyframes placeIn {
+  from {
+    transform: translateY(-8px);
+    opacity: 0;
+  }
+
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .title {
+    animation: none;
+  }
+}

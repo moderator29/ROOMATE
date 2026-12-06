@@ -233,7 +233,9 @@ export function KerbScreen(): React.JSX.Element {
                 <button
                   type="button"
                   className={styles.way}
-                  disabled={riding || offer.quote === null}
+                  /* A way that cannot be taken is still pressable: tapping
+                     it is how the player is told why, and what to do. */
+                  disabled={riding}
                   data-testid={`kerb-way-${offer.service}`}
                   onClick={() => {
                     open(offer.quote, offer.refusal);

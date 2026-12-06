@@ -188,7 +188,7 @@ test.describe('the larder', () => {
 
     const warning = page.getByTestId('larder-spoiled');
     await expect(warning).toBeVisible();
-    await expect(warning).toContainText(/gone off/i);
+    await expect(warning).toContainText(/went off/i);
     await expect(page.getByTestId('larder-line-1')).toContainText(/gone off/i);
     await expect(page.getByTestId('larder-line-2')).toContainText(/use today/i);
 

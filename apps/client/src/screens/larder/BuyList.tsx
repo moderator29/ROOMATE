@@ -10,13 +10,12 @@ import { ShoppingBasket } from 'lucide-react';
 import {
   catalogueItem,
   foodTagPhrase,
-  formatCoins,
   formatList,
   larderText,
   recipe,
 } from '@roomate/content';
 import type { ShoppingList } from '@roomate/sim';
-import { Button, Chip, EmptyState, Panel } from '../../ui/index.ts';
+import { Button, CoinChip, EmptyState, Panel } from '../../ui/index.ts';
 import { kitchenName } from './larderStore.ts';
 import styles from './larder.module.css';
 
@@ -63,7 +62,7 @@ export function BuyList({ list, onBuy }: BuyListProps): React.JSX.Element {
               {entry.picks.map((itemId) => (
                 <li key={itemId} className={styles.pick}>
                   <span className={styles.pickName}>{kitchenName(itemId)}</span>
-                  <Chip>{formatCoins(catalogueItem(itemId)?.price ?? 0)}</Chip>
+                  <CoinChip amountMinor={catalogueItem(itemId)?.price ?? 0} />
                   <Button
                     size="s"
                     onClick={() => {

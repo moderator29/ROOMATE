@@ -157,6 +157,10 @@ export function TrafficHarness(): React.JSX.Element {
               <dd data-testid="harness-waiting">{sample?.waiting ?? 0}</dd>
             </div>
             <div>
+              <dt>Metres covered</dt>
+              <dd data-testid="harness-moved">{sample?.movedM ?? 0}</dd>
+            </div>
+            <div>
               <dt>Draw calls</dt>
               <dd data-testid="harness-calls">{cost?.calls ?? 0}</dd>
             </div>

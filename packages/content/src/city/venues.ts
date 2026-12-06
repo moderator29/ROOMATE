@@ -143,7 +143,7 @@ export const VENUES: readonly VenueDef[] = [
   {
     id: 'clothing-stall',
     name: 'Second Thread',
-    line: 'Worn once by somebody. Priced for somebody else.',
+    line: 'Mornings only. Worn once by somebody, priced for you.',
     kind: 'stall',
     place: CLOTHING_STALL,
     shelves: [
@@ -153,7 +153,13 @@ export const VENUES: readonly VenueDef[] = [
       { category: 'accessory', depth: 6, end: 'cheap' },
     ],
     priceMultiplier: 0.86,
-    hours: { opens: at(10), closes: at(19) },
+    /*
+     * A half day, and it is the lesson the street teaches first: hours are
+     * real. Tam sets up at eight and is packed away by one, so a raccoon
+     * who strolls down in the afternoon finds a shut stall with the hour on
+     * it, learns something, and comes back earlier.
+     */
+    hours: { opens: at(8), closes: at(13) },
     carryLimit: 6,
     keeper: KEEPERS.tam,
     stand: { x: 4.5, z: 5.6, facing: FACING_STREET },

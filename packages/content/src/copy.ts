@@ -676,7 +676,7 @@ export const SHELL_COPY = {
   'travel.ways': 'Ways to {place}',
   'travel.distance': '{metres} m away',
   'travel.minutes': '{minutes} min',
-  'travel.wait': 'Turns up in {minutes} min',
+  'travel.wait': 'includes {minutes} min waiting',
   'travel.free': 'Free',
   'travel.fare': 'Fare {coins}',
   'travel.depart': 'Set off',

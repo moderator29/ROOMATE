@@ -6,7 +6,7 @@
  * rings and a lit oven window, and a front-loading washer in the nook.
  */
 
-import { PALETTE, PROPS, type ObjectDef } from '@roomate/content';
+import { PALETTE, PROPS, type InteriorObjectDef } from '@roomate/content';
 import { ball, box, cone, cylinder, round, type Part } from '../shapes.tsx';
 
 /** Named child groups other systems animate. Kept in one place, documented. */
@@ -27,7 +27,7 @@ export const NODE = {
   lamp: 'light',
 } as const;
 
-export function fridge(o: ObjectDef): Part[] {
+export function fridge(o: InteriorObjectDef): Part[] {
   const { width: w, depth: d, height: h } = o;
   const front = d / 2;
   const doorTop = h * 0.64;
@@ -61,7 +61,7 @@ export function fridge(o: ObjectDef): Part[] {
   ];
 }
 
-export function cooker(o: ObjectDef): Part[] {
+export function cooker(o: InteriorObjectDef): Part[] {
   const { width: w, depth: d, height: h } = o;
   const rings: Part[] = [
     [-w * 0.21, -d * 0.19],
@@ -104,7 +104,7 @@ function doorFronts(depth: number, height: number, faceX: number, base: number):
   return parts;
 }
 
-export function counter(o: ObjectDef): Part[] {
+export function counter(o: InteriorObjectDef): Part[] {
   const { width: w, depth: d, height: h } = o;
   return [
     round(PROPS.applianceWhite, [0, (h - 0.05) / 2, 0], [w, h - 0.05, d]),
@@ -115,7 +115,7 @@ export function counter(o: ObjectDef): Part[] {
   ];
 }
 
-export function sink(o: ObjectDef): Part[] {
+export function sink(o: InteriorObjectDef): Part[] {
   const { width: w, depth: d, height: h } = o;
   return [
     round(PROPS.applianceWhite, [0, (h - 0.05) / 2, 0], [w, h - 0.05, d]),
@@ -127,7 +127,7 @@ export function sink(o: ObjectDef): Part[] {
   ];
 }
 
-export function cupboard(o: ObjectDef): Part[] {
+export function cupboard(o: InteriorObjectDef): Part[] {
   const { width: w, depth: d, height: h } = o;
   return [
     round(PROPS.applianceWhite, [0, h / 2, 0], [w, h, d]),
@@ -140,7 +140,7 @@ export function cupboard(o: ObjectDef): Part[] {
   ];
 }
 
-export function kettle(o: ObjectDef): Part[] {
+export function kettle(o: InteriorObjectDef): Part[] {
   const { width: w, height: h } = o;
   return [
     cylinder(PROPS.applianceWhite, [0, h * 0.45, 0], [w * 0.42, w * 0.48, h * 0.9]),
@@ -152,7 +152,7 @@ export function kettle(o: ObjectDef): Part[] {
   ];
 }
 
-export function washer(o: ObjectDef): Part[] {
+export function washer(o: InteriorObjectDef): Part[] {
   const { width: w, depth: d, height: h } = o;
   const front = d / 2;
   return [
@@ -180,7 +180,7 @@ export function washer(o: ObjectDef): Part[] {
   ];
 }
 
-export function dryingRack(o: ObjectDef): Part[] {
+export function dryingRack(o: InteriorObjectDef): Part[] {
   const { width: w, depth: d, height: h } = o;
   const parts: Part[] = [];
   for (const side of [-1, 1]) {
@@ -207,7 +207,7 @@ export function dryingRack(o: ObjectDef): Part[] {
   return parts;
 }
 
-export function binBag(o: ObjectDef): Part[] {
+export function binBag(o: InteriorObjectDef): Part[] {
   const { width: w, height: h } = o;
   return [
     cylinder(PROPS.charcoal, [0, h * 0.42, 0], [w * 0.46, w * 0.34, h * 0.84]),

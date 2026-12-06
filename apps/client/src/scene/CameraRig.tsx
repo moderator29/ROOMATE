@@ -23,6 +23,7 @@ import {
 } from '@roomate/content';
 import { useZoomGesture } from '../input/useZoomGesture.ts';
 import { useGameStore } from '../game/store.ts';
+import { perfStats } from '../perf/stats.ts';
 import { useProfile } from '../state/profile.ts';
 
 const DEG = Math.PI / 180;
@@ -173,6 +174,8 @@ export function CameraRig({
     const framed = manual
       ? eased.current
       : clampDistance(eased.current * easedGesture.current * easedPush.current, pitch, t[1]);
+    // The debug read-out and the camera spec both read this.
+    perfStats.cameraDistance = framed;
 
     // Frame-rate independent easing: the same smoothing time whether the
     // phone is managing 30 fps or 60.

@@ -20,6 +20,13 @@ export interface PerfStats {
   /** Where the local raccoon is standing, in metres. */
   x: number;
   z: number;
+  /**
+   * How far back the camera is sitting, in metres. The rig writes it every
+   * frame: it is the one number that says whether the viewport, the zoom
+   * toggle, the player's pinch and the chore push-in added up to a sensible
+   * framing, and it is how the camera spec checks them from outside.
+   */
+  cameraDistance: number;
 }
 
 export const perfStats: PerfStats = {
@@ -32,6 +39,7 @@ export const perfStats: PerfStats = {
   deviceDpr: 1,
   x: 0,
   z: 0,
+  cameraDistance: 0,
 };
 
 /**

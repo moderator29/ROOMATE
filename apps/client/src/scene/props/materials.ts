@@ -130,7 +130,11 @@ const cutBody = (thin: boolean): string => `
           : `gone *= 1.0 - uCutKeep *
                smoothstep(${CUTAWAY_FOREGROUND_END}, ${CUTAWAY_MIDGROUND}, along / max(cutSpan, 0.001));`
       }
-      if (gone > roomateDither(gl_FragCoord.xy)) discard;
+      // A solid surface breaks up into a fine screen of holes; a leaf goes
+      // or stays. The leaf branch had the dither too, so a plant anywhere
+      // near the edge of the tube came out as a stippled green blob — which
+      // is the broken-renderer look the comment above was written to avoid.
+      if (gone > ${thin ? '0.5' : 'roomateDither(gl_FragCoord.xy)'}) discard;
     }
   }
 `;

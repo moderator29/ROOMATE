@@ -2354,3 +2354,25 @@ Still open, and why:
 - [ ] Travel as a server intent. There is no server travel message yet: the
       rules live in `packages/sim` so the server can adopt them unchanged,
       and the client holds the journey meanwhile.
+
+What the re-audit found, and what was done about it:
+
+- [x] Travel landed the raccoon a metre inside the market hall, because the
+      doorstep was measured along the way the entrance faces and an entrance
+      faces its own door. Subtracted now, and the pavement coordinate is
+      asserted in the spec.
+- [x] The flat threw that landing away and forced every street arrival to
+      Number 14's doorstep.
+- [x] The flat rebuilt its clock when it was drawn, handing back every minute
+      a journey had just spent.
+- [x] Leaving the map mid-journey froze a paid journey. It is settled on the
+      way out and the arrival waits on the map.
+- [x] The wrapped level well's pill radius curved through the gold key on a
+      phone.
+- [x] Block names printed over one another on the district plan, because the
+      shops' blocks lie on top of each other. A shared box carries its number
+      only. The overlapping blocks themselves are content, not the map: see
+      the report.
+- [x] Dead code: the `leaving` phase no journey was ever in, `planJourney`,
+      and a second copy of the map source's walk.
+

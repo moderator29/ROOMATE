@@ -116,3 +116,175 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/*
+ * The tier, the four counts, the flat's table and the ladder. Phone first:
+ * every block is one column at 390px and only widens where there is room.
+ */
+
+.tierName {
+  font-family: var(--font-display);
+  font-size: var(--t-body);
+  font-weight: 700;
+  color: var(--c-gold);
+}
+
+.criteria {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+  list-style: none;
+}
+
+.criterion {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  grid-template-areas:
+    'icon label count'
+    'bar bar bar'
+    'note note note';
+  align-items: center;
+  gap: var(--s-1) var(--s-2);
+  padding: var(--s-3);
+  border: var(--outline-w) solid var(--c-night-line);
+  border-radius: var(--radius-m);
+  background: rgb(18 14 38 / 35%);
+}
+
+.criterionIcon {
+  grid-area: icon;
+  display: grid;
+  place-items: center;
+  color: var(--c-gold);
+}
+
+.criterionLabel {
+  grid-area: label;
+  font-size: var(--t-body);
+  font-weight: 700;
+  color: var(--c-cream);
+}
+
+.criterionCount {
+  grid-area: count;
+  font-size: var(--t-small);
+  color: var(--c-cream-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.criterionBar {
+  grid-area: bar;
+  margin-top: var(--s-1);
+}
+
+.criterion .note {
+  grid-area: note;
+}
+
+.table,
+.ladder {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  list-style: none;
+  margin-top: var(--s-3);
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 2ch auto 1fr auto auto;
+  align-items: center;
+  gap: var(--s-2);
+  padding: var(--s-2) var(--s-3);
+  min-height: var(--touch-min);
+  border: var(--outline-w) solid var(--c-night-line);
+  border-radius: var(--radius-m);
+  background: rgb(18 14 38 / 35%);
+}
+
+.rowYou {
+  border-color: var(--c-gold);
+  background: rgb(245 180 39 / 12%);
+}
+
+.place {
+  display: grid;
+  place-items: center;
+  font-family: var(--font-display);
+  font-weight: 700;
+  color: var(--c-gold);
+  font-variant-numeric: tabular-nums;
+}
+
+.rowText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.rowName {
+  font-size: var(--t-body);
+  font-weight: 700;
+  color: var(--c-cream);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rowScore {
+  font-family: var(--font-display);
+  font-size: var(--t-heading);
+  font-weight: 700;
+  color: var(--c-cream);
+  font-variant-numeric: tabular-nums;
+  min-width: 3ch;
+  text-align: right;
+}
+
+.tier {
+  display: grid;
+  grid-template-columns: 3ch 1fr;
+  align-items: center;
+  gap: var(--s-3);
+  padding: var(--s-2) var(--s-3);
+  min-height: var(--touch-min);
+  border: var(--outline-w) solid var(--c-night-line);
+  border-radius: var(--radius-m);
+}
+
+.tierHere {
+  border-color: var(--c-gold);
+  background: rgb(245 180 39 / 12%);
+}
+
+.tierAt {
+  font-family: var(--font-display);
+  font-weight: 700;
+  color: var(--c-gold);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.tierText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.tierTitle {
+  font-size: var(--t-body);
+  font-weight: 700;
+  color: var(--c-cream);
+}
+
+@media (min-width: 768px) {
+  .criteria {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .ladder {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

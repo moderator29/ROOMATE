@@ -1,54 +1,105 @@
-import { Medal, Trophy } from 'lucide-react';
-import { formatNumber, t } from '@roomate/content';
+import type { ReactNode } from 'react';
+import {
+  Brush,
+  CalendarCheck,
+  Coins,
+  Crown,
+  Medal,
+  SprayCan,
+  Trophy,
+} from 'lucide-react';
+import {
+  RANK_TIERS,
+  STANDING_CRITERIA,
+  criterionShare,
+  criterionValue,
+  formatCoinsFull,
+  formatNumber,
+  formatPercent,
+  nextTier,
+  pointsToNext,
+  tierProgress,
+  t,
+  type StandingCriterionDef,
+  type StandingCriterionId,
+  type StandingInput,
+} from '@roomate/content';
 import {
   Avatar,
   Badge,
   Button,
+  Chip,
   EmptyState,
   Meter,
   Panel,
   Screen,
   TabBar,
+  cx,
   useCountUp,
+  vars,
 } from '../ui/index.ts';
 import { SHELL_TABS } from './navigation.tsx';
 import { useProfile } from '../state/profile.ts';
 import { useDayRecap } from '../state/dayRecap.ts';
+import { useHouseholdTable } from '../state/standing.ts';
 import { isRoute, useRouter } from '../state/router.ts';
 import { SubHeader } from './SubHeader.tsx';
 import styles from './LeaderboardScreen.module.css';
 
+const CRITERION_ICON: Record<StandingCriterionId, ReactNode> = {
+  chores: <Brush size={18} strokeWidth={2.4} />,
+  coins: <Coins size={18} strokeWidth={2.4} />,
+  days: <CalendarCheck size={18} strokeWidth={2.4} />,
+  tidiness: <SprayCan size={18} strokeWidth={2.4} />,
+};
+
+/** How a criterion's count reads: coins as coins, tidiness as a share. */
+function countText(criterion: StandingCriterionDef, input: StandingInput): string {
+  const value = criterionValue(criterion.id, input);
+  if (criterion.id === 'coins') {
+    return t('ranks.of.n', {
+      value: formatCoinsFull(value),
+      target: formatCoinsFull(criterion.target),
+    });
+  }
+  if (criterion.id === 'tidiness') {
+    return t('ranks.of.n', {
+      value: formatPercent(value),
+      target: formatPercent(criterion.target),
+    });
+  }
+  return t('ranks.of.n', {
+    value: formatNumber(value),
+    target: formatNumber(criterion.target),
+  });
+}
+
 /**
- * Season 1's table, with one honest entry in it: yours.
+ * Ranks: the tier you have earned, what earned it, and the three raccoons
+ * you are measured against.
  *
- * There is no server scoreboard yet, so this shows the player's own season
- * score — the mean of every day they have finished, as the recap scored it —
- * and says plainly that other flats join later. It never invents a rival.
+ * Every number on this screen comes out of the day recaps the simulation
+ * wrote — chores finished, the wage they paid, days survived and how clean
+ * the flat was left. The tiers and the weights live in `packages/content`,
+ * so nothing here is tuned inside a component and nothing is invented: with
+ * no days played the screen says so and shows the ladder instead.
  */
 export function LeaderboardScreen(): React.JSX.Element {
   const go = useRouter((s) => s.go);
   const back = useRouter((s) => s.back);
   const history = useDayRecap((s) => s.history);
   const name = useProfile((s) => s.name);
-  const characterId = useProfile((s) => s.characterId);
-  const stats = useProfile((s) => s.stats);
-
-  const score =
-    history.length === 0
-      ? 0
-      : Math.round(history.reduce((sum, day) => sum + day.score, 0) / history.length);
-  const rolling = useCountUp(score);
   const shownName = name === '' ? t('home.player.unnamed') : name;
+  const table = useHouseholdTable(shownName);
+  const you = table.you;
+  const rolling = useCountUp(you.score);
+  const above = nextTier(you.score);
+  const played = history.length > 0;
 
   return (
-    /*
-     * With a season behind you this is two panels — where you stand, and the
-     * days — which belong beside each other once there is room. Empty it is
-     * one card, and a card alone in a half-width column reads as a mistake.
-     */
     <Screen
       fill
-      split={history.length > 0}
+      wide={played}
       testId="leaderboard-screen"
       header={
         <SubHeader
@@ -56,6 +107,7 @@ export function LeaderboardScreen(): React.JSX.Element {
           onBack={() => {
             back('home');
           }}
+          right={<Chip icon={<Trophy size={16} strokeWidth={2.6} aria-hidden />}>{you.tier.name}</Chip>}
         />
       }
       nav={
@@ -68,60 +120,125 @@ export function LeaderboardScreen(): React.JSX.Element {
         />
       }
     >
-      {history.length === 0 ? (
-        /*
-         * A short card, not a filled panel. Empty, this screen used to be a
-         * trophy adrift in a violet rectangle two thirds of a phone tall,
-         * which reads as a page that failed to load rather than a season
-         * nobody has played yet. It also now offers the way out of being
-         * empty.
-         */
-        <Panel title={t('leaderboard.season')}>
-          <EmptyState
-            icon={<Trophy size={40} strokeWidth={2} />}
-            title={t('leaderboard.empty.title')}
-            line={t('leaderboard.empty.line')}
-            action={
-              <Button
-                onClick={() => {
-                  go('play');
-                }}
-                testId="leaderboard-play"
-              >
-                {t('leaderboard.empty.action')}
-              </Button>
-            }
-            testId="leaderboard-empty"
-          />
-        </Panel>
-      ) : (
+      {played ? (
         <>
-          <Panel title={t('leaderboard.you.heading')}>
+          <Panel title={t('ranks.you.heading')}>
             <div className={styles.you} data-testid="leaderboard-you">
-              <Avatar characterId={characterId} size={64} />
+              <Avatar characterId={you.id} size={64} />
               <div className={styles.youText}>
-                <span className={styles.name}>{shownName}</span>
-                <span className={styles.note}>
-                  {t('stats.daysSurvived.n', { days: formatNumber(stats.daysSurvived) })}
-                </span>
+                <span className={styles.name}>{you.name}</span>
+                <span className={styles.tierName}>{you.tier.name}</span>
+                <span className={styles.note}>{you.tier.line}</span>
               </div>
               <div className={styles.score}>
                 <span className={styles.scoreValue}>{rolling}</span>
-                <span className={styles.note}>{t('leaderboard.score')}</span>
+                <span className={styles.note}>{t('ranks.score')}</span>
               </div>
             </div>
             <div className={styles.meter}>
-              <Meter label={t('leaderboard.average')} value={score / 100} tone="gold" showValue />
+              <Meter
+                label={above === null ? you.tier.name : above.name}
+                value={tierProgress(you.score)}
+                tone="gold"
+                testId="rank-progress"
+              />
             </div>
             <div className={styles.rank}>
-              <Badge tone="quiet" label={t('leaderboard.rank')}>
-                {t('leaderboard.unranked')}
+              <Badge tone="gold" label={t('ranks.tier')}>
+                {t('ranks.place.n', { place: you.place, total: table.rows.length })}
               </Badge>
-              <span className={styles.note}>{t('leaderboard.you.note')}</span>
+              <span className={styles.note}>
+                {above === null
+                  ? t('ranks.next.top')
+                  : t('ranks.next.n', {
+                      points: formatNumber(pointsToNext(you.score)),
+                      tier: above.name,
+                    })}
+              </span>
             </div>
           </Panel>
 
-          <Panel title={t('leaderboard.season')} fill>
+          <Panel title={t('ranks.criteria.heading')}>
+            <p className={styles.note}>{t('ranks.criteria.note')}</p>
+            <ul className={styles.criteria}>
+              {STANDING_CRITERIA.map((criterion, index) => (
+                <li
+                  key={criterion.id}
+                  className={styles.criterion}
+                  style={vars({ '--i': String(index) })}
+                  data-testid={`rank-criterion-${criterion.id}`}
+                >
+                  <span className={styles.criterionIcon} aria-hidden="true">
+                    {CRITERION_ICON[criterion.id]}
+                  </span>
+                  <span className={styles.criterionLabel}>{criterion.label}</span>
+                  <span className={styles.criterionCount}>{countText(criterion, you.input)}</span>
+                  <span className={styles.criterionBar}>
+                    <Meter
+                      label={criterion.label}
+                      value={criterionShare(criterion, you.input)}
+                      tone={criterion.id === 'coins' ? 'gold' : 'jade'}
+                      slim
+                    />
+                  </span>
+                  <span className={styles.note}>{criterion.line}</span>
+                </li>
+              ))}
+            </ul>
+          </Panel>
+
+          <Panel title={t('ranks.flat.heading')}>
+            <p className={styles.note}>{t('ranks.flat.note')}</p>
+            <ol className={styles.table}>
+              {table.rows.map((row) => (
+                <li
+                  key={row.id}
+                  className={cx(styles.row, row.you && styles.rowYou)}
+                  data-testid={`rank-row-${row.id}`}
+                >
+                  <span className={styles.place}>
+                    {row.place === 1 ? (
+                      <Crown size={18} strokeWidth={2.6} aria-hidden />
+                    ) : (
+                      formatNumber(row.place)
+                    )}
+                  </span>
+                  <Avatar characterId={row.id} size={40} />
+                  <span className={styles.rowText}>
+                    <span className={styles.rowName}>{row.name}</span>
+                    <span className={styles.note}>{row.tier.name}</span>
+                  </span>
+                  {row.you ? (
+                    <Badge tone="jade" label={t('ranks.you')}>
+                      {t('ranks.you')}
+                    </Badge>
+                  ) : null}
+                  <span className={styles.rowScore}>{formatNumber(row.score)}</span>
+                </li>
+              ))}
+            </ol>
+          </Panel>
+
+          <Panel title={t('ranks.ladder.heading')}>
+            <p className={styles.note}>{t('ranks.ladder.note')}</p>
+            <ol className={styles.ladder}>
+              {[...RANK_TIERS].reverse().map((tier) => (
+                <li
+                  key={tier.id}
+                  className={cx(styles.tier, tier.id === you.tier.id && styles.tierHere)}
+                  data-testid={`rank-tier-${tier.id}`}
+                >
+                  <span className={styles.tierAt}>{formatNumber(tier.atLeast)}</span>
+                  <span className={styles.tierText}>
+                    <span className={styles.tierTitle}>{tier.name}</span>
+                    <span className={styles.note}>{tier.earns}</span>
+                  </span>
+                </li>
+              ))}
+            </ol>
+          </Panel>
+
+          <Panel title={t('ranks.week.heading')} fill>
             <ul className={styles.days}>
               {[...history].reverse().map((day) => (
                 <li
@@ -138,6 +255,42 @@ export function LeaderboardScreen(): React.JSX.Element {
                 </li>
               ))}
             </ul>
+          </Panel>
+        </>
+      ) : (
+        <>
+          <Panel title={t('leaderboard.season')}>
+            <EmptyState
+              icon={<Trophy size={40} strokeWidth={2} />}
+              title={t('leaderboard.empty.title')}
+              line={t('leaderboard.empty.line')}
+              action={
+                <Button
+                  onClick={() => {
+                    go('play');
+                  }}
+                  testId="leaderboard-play"
+                >
+                  {t('leaderboard.empty.action')}
+                </Button>
+              }
+              testId="leaderboard-empty"
+            />
+          </Panel>
+
+          <Panel title={t('ranks.ladder.heading')}>
+            <p className={styles.note}>{t('ranks.ladder.note')}</p>
+            <ol className={styles.ladder}>
+              {[...RANK_TIERS].reverse().map((tier) => (
+                <li key={tier.id} className={styles.tier} data-testid={`rank-tier-${tier.id}`}>
+                  <span className={styles.tierAt}>{formatNumber(tier.atLeast)}</span>
+                  <span className={styles.tierText}>
+                    <span className={styles.tierTitle}>{tier.name}</span>
+                    <span className={styles.note}>{tier.earns}</span>
+                  </span>
+                </li>
+              ))}
+            </ol>
           </Panel>
         </>
       )}

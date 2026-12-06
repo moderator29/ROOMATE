@@ -460,3 +460,36 @@ pill. Two filled pills stacked at the same size in one corner is two
 primaries, and the newer one was the muddier. On a night surface the label
 measures 12.93 and the jade icon 4.11, over the 3.0 a non-text element needs,
 with each jade token doing the job the palette gives it.
+
+## 6 Dec 2026 — the server mints room codes, and only opens houses under its own
+
+**Decided:** `POST /rooms` is the only way a house comes into being. The
+server mints the code there, holds a short-lived reservation for it, and
+`HouseRoom.onCreate` refuses any code it cannot claim. The browser no longer
+mints codes, and the client opens a flat by asking for one and walking in by
+room id rather than calling `joinOrCreate`.
+
+**Why:** the per-address create limit on `POST /rooms` was guarding a door
+that was not the only door. A client can reach Colyseus's matchmaker
+directly, and `joinOrCreate` with any well-formed code made a house under it.
+Measured against the running server: eight varied codes in eight requests
+produced eight live houses, and the limit was never consulted. The room cap
+bounds that at 250 houses, each ticking a simulation at 20 Hz, after which
+real players are told the building is full. One script, one second.
+
+Verified after the change on the same server: the same eight requests
+produce nought houses, a host opens exactly one flat, a friend still joins it
+by code, the lookup still answers, and the per-address limit still bites at
+twenty creates a minute.
+
+**The cost:** opening a flat is two round trips instead of one, and the
+client needs the server reachable over HTTP as well as WebSocket — it already
+did, for the code lookup. A second server process would mint codes its
+neighbour would refuse, so going multi-process means moving the reservation
+into Colyseus's presence store. That is recorded in `docs/TODO.md`.
+
+**Also decided:** one house per attempt is held in a ref, not a `useMemo`.
+StrictMode re-runs a memo in development, which was harmless for the pure
+mint this replaced and not harmless for a POST: measured, the host opened two
+flats and abandoned one for the server to dispose. A ref survives the
+double-mount.

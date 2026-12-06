@@ -11,7 +11,7 @@ import { createContext, useContext, useEffect, useMemo, useRef, useState } from 
 import type { CharacterId } from '@roomate/content';
 import type { MoverState } from '@roomate/sim';
 import type { EmoteMark, InteractVerb, SimEvent } from '@roomate/shared';
-import { HouseConnection, mintCodeInBrowser, type NetPlayer } from './connection.ts';
+import { HouseConnection, openHouse, type NetPlayer, type OpenHouse } from './connection.ts';
 import { SnapshotBuffer } from './snapshots.ts';
 import type { PendingInput } from './reconcile.ts';
 import { useNetStore } from './store.ts';
@@ -73,9 +73,18 @@ export function NetProvider({
   const live = useRef<HouseConnection | null>(null);
   const [attempt, setAttempt] = useState(0);
 
-  // Minted once per attempt, so React's double-mount in development joins the
-  // same flat twice instead of opening two.
-  const targetCode = useMemo(() => code ?? mintCodeInBrowser(), [code, attempt]);
+  /*
+   * One house per attempt.
+   *
+   * Opening a flat is a request to the server now, not a roll of a die in
+   * the browser, so it must happen exactly once however many times React
+   * runs this component. A ref, not `useMemo`: StrictMode re-runs a memo in
+   * development, which is harmless for the pure mint this replaced and not
+   * harmless at all for a POST — measured, it opened two flats and left one
+   * empty for the server to dispose. A ref survives the double-mount, so
+   * both halves walk into the same flat.
+   */
+  const house = useRef<{ readonly key: number; readonly promise: Promise<OpenHouse> } | null>(null);
 
   useEffect(() => {
     const store = useNetStore.getState();
@@ -155,7 +164,22 @@ export function NetProvider({
 
     live.current = connection;
     store.setStatus('connecting');
-    void connection.join({ code: targetCode, create: code === null, name, characterId });
+    if (code === null) {
+      if (house.current?.key !== attempt) {
+        const promise = openHouse();
+        /*
+         * Parked, not awaited: the connection reports the failure and the
+         * player gets a screen with a retry. Without this an unhandled
+         * rejection would also shout in the console about a failure that is
+         * already handled.
+         */
+        promise.catch(() => undefined);
+        house.current = { key: attempt, promise };
+      }
+      void connection.join({ create: true, house: house.current.promise, name, characterId });
+    } else {
+      void connection.join({ create: false, code, name, characterId });
+    }
 
     return () => {
       // Each mount owns its own connection, so React's development
@@ -167,7 +191,7 @@ export function NetProvider({
       useNetStore.getState().setRoommates([]);
       void connection.leave();
     };
-  }, [targetCode, code, name, characterId]);
+  }, [attempt, code, name, characterId]);
 
   const handle = useMemo<NetHandle>(
     () => ({

@@ -688,6 +688,47 @@ Left for later, with reasons:
 - [ ] **World action tags hang over walls when their object is occluded.**
       `game/WorldTagLayer.tsx`, Lane A's.
 
+### Lane C, third pass — a test that stops it happening again
+
+- [x] **`tests/e2e/hud-layout.spec.ts`.** The pairs that must never touch are
+      written as data — pause against the needs panel, the stick against the
+      action cluster, the cards against the middle of the screen where the
+      player stands, the quest card against both thumb corners, the clock
+      against the money — and measured at all five sizes with the stick
+      seeded on either thumb. A failure prints both boxes, the overlap in
+      pixels and why the rule exists. Two more tests ride along: no
+      nameplate standing still may be cut by the edge of the screen, and
+      nothing pressable in the HUD may be under 44px. Seen failing on
+      purpose before it was believed.
+- [x] **A label no longer trails its raccoon.** `anchorFit` gained
+      `applyAnchorFit`, which both works the clamp out and writes it, so the
+      canvas can do it in the frame it places the point. The HUD's own loop
+      still calls it, so nothing depends on that landing first. The plate's
+      slide and the bubble's slide are no longer eased — they are rewritten
+      every frame, and easing them only meant arriving at the screen edge
+      late and hanging over it.
+- [x] **Speech bubbles are placed every frame** instead of five times a
+      second; only the decision to give up and move to the centre is still
+      sampled slowly, because that one changes React state.
+- [x] **`HudFlags` moved up to `Hud.tsx`**, where it belongs.
+- [x] **Waits say what they are waiting for.** New `ui/LoadingState`: a ring,
+      a line naming the thing, and an optional second line. `Button` keeps
+      its label while it waits rather than replacing it with a bare ring,
+      and takes an optional `loadingLabel` ("Saving") for the wait's own
+      word.
+- [x] **Two empty lists now say something**: a flat with nobody in it, and
+      the roommate sheet with nobody home.
+- [x] **Hover, pressed and disabled, photographed rather than asserted.**
+      Every component in the kit that can be disabled styles it; every
+      pressable has a pressed state. Contact sheet at 390 in
+      `docs/screens/laneC/states/`, captured by forcing the real pseudo
+      states rather than faking them with extra classes.
+- [x] **The hour turns out loud.** The one thing in the HUD that happened in
+      silence was time passing. The clock pill now lifts, its icon rolls
+      over to the new one, the name of the phase arrives from below, and a
+      soft bell rings a step lower with each phase — one generated file at
+      four pitches. Off under reduced motion, silent when muted.
+
 ---
 
 ## 6 Dec 2026 — Lane A: the world, the characters and the rules
@@ -1003,3 +1044,131 @@ Screens: `docs/screens/laneB/flat-tips/` (five sizes, plus after-drag and the
 leave dialog at 390 and 1440), `friends-states/` (loading, failed, ready) and
 `q3-map|friends|profile|settings|events/` at all five sizes. Console clean
 except the expected network error in the deliberate server-down case.
+
+## 6 Dec 2026 — Lane B: queue 4, the first quest can be finished
+
+Not committed by me; the lead owns git.
+
+- [x] **The content decision: the day starts at two in the afternoon.**
+      `CLOCK.startHour` was 9, and at nine the Freeloader is asleep until
+      noon — a sleeping raccoon cannot be greeted, so "Meet the Roommates"
+      could not be finished in a demo sitting. Two is the first hour all
+      three are up, it reads in character (a new raccoon moves in after
+      lunch), and it still leaves ten sim hours before the day turns. The
+      alternative, a morning band for the Freeloader, broke two schedule
+      tests in `packages/sim` and was reverted: the fix belongs in content.
+- [x] **The quest counts two, not three.** The player is one of the flat's
+      three slots, so the target was unreachable by one. `quests.ts` now
+      asks for two and says "Say hello to the other two. Both are home."
+- [x] **Saying hello is reachable.** `INTERACT.greetMetres` 2.0 to 3.0: at
+      two metres the button appeared for about a second as a roommate walked
+      past. At three, both greetings land inside the first five real minutes
+      — measured in the browser at 2.4s and 4.5s from spawn.
+- [x] **A committed end-to-end test for it.** `tests/e2e/opening-quest.spec.ts`,
+      phone project only: seeds a profile, enters the flat, waits for
+      `greet-button`, presses it (a retry loop, because the roommate keeps
+      walking and the button can detach between the wait and the click), and
+      asserts the quest card gains a percentage inside ten seconds with zero
+      page errors. Passed five runs out of five, 3.9-6.3s each.
+- [x] **The three worst frames, fixed.**
+      1. *Stats on a fresh profile* — four zeroes, one of them "Snacks
+         stolen", a counter nothing in the game increments. Replaced with
+         "Coins earned", read off the recap history; the explainer no longer
+         promises snack-stealing either, and the screen no longer centres
+         itself, which had left a third of a phone blank above the tiles.
+      2. *Leaderboard, empty* — a trophy adrift in a filled panel two thirds
+         of a phone tall, which read as a page that failed to load. Now a
+         compact card with "Play a day" on it.
+      3. *Shop stock at 360* — the price and BUY shared a line that is about
+         150px wide, so the button wrapped under the price in some tiles and
+         not others. Below 480px they always stack and the button takes the
+         tile's width; the rows line up and the target got bigger.
+- [x] **The unwinnable achievement is gone.** "Snack thief" could never be
+      earned; "Model roommate" (finish a day graded A or better) and "Home
+      maker" (own five shop things at once) replace it.
+- [x] **The left-handed stick row is back in Settings**, now that Lane C's
+      `HudFlags.tsx` mirrors the thumb corners, and the control copy no
+      longer names a corner, so it reads correctly either way.
+- [ ] **Shop items are a placeholder in the flat.** Buying, owning, using up
+      and the purse are all real and persist; nothing you own changes the
+      simulation. Wiring a consumable to a need needs an intent in
+      `packages/sim` and a hook in `game/localGame.ts`, neither of which is
+      mine. The one real consequence of owning things today is the "Home
+      maker" achievement.
+- [ ] **Not mine:** `ui/CoinChip.tsx`'s "Get more coins" button takes
+      keyboard focus with no visible ring (1440x900, Home). Lane C.
+
+Screens: `docs/screens/laneB/q4-fixes/{leaderboard,shop,stats,profile,settings,map}/`
+at all five sizes. Console clean.
+
+## 6 Dec 2026 — Lane A: the room-creation hole, found by attacking the server
+
+The per-address create limit on `POST /rooms` was the only limit, and
+`POST /rooms` was not the only way to make a house. Full reasoning in
+`docs/DECISIONS.md`; what was done and what is left:
+
+- [x] **Verified the hole.** Eight varied codes sent straight at
+      `/matchmake/joinOrCreate/house` produced eight live houses, with the
+      per-address limit never consulted. The cap is 250 houses, each ticking
+      at 20 Hz, after which real players are told the building is full.
+- [x] **Closed it.** `apps/server/src/rooms/reservations.ts`: the server
+      mints a code in `POST /rooms`, reserves it, and `HouseRoom.onCreate`
+      refuses any code it cannot claim. One code, one house, sixty seconds.
+      Eleven tests, clock injected, no server needed.
+- [x] **Verified it closed, on the running server.** The same eight requests
+      now make nought houses. A host opens exactly one flat; a friend joins
+      it by code; `GET /rooms/:code` still answers with `clients`, `full` and
+      `taken`; the per-address limit still bites on the twenty-first create
+      in a minute.
+- [x] **The client asks for a flat instead of inventing one.**
+      `mintCodeInBrowser` is gone. Opening a flat is `POST /rooms` then
+      `joinById`; joining one is unchanged. A 429 or a 503 now gets its own
+      words rather than a bare connection error.
+- [x] **One house per attempt, in a ref.** A `useMemo` re-runs under
+      StrictMode, so the first version opened two flats per host and left one
+      for the server to dispose. Measured before and after: two POSTs, then
+      one.
+- [x] **Fixed the e2e assertion that measured the wrong thing.** "The guest
+      should see the host move" compared the left edge of a nameplate across
+      a walk — and the plate grows when the raccoon starts walking, which
+      moves its left edge the opposite way. It came out at 27.99px of travel
+      against a 30px threshold while the raccoon had plainly crossed the
+      room. It measures the plate's centre now, which cancels the resize.
+      Probed directly on both builds: the same spawn points, the same walk,
+      49px before the change and 84px after, so the old number was the
+      measurement and not the game.
+- [ ] **A reservation lives in one process only.** Two server processes would
+      mint codes each other would refuse. Moving to more than one process
+      means putting reservations in Colyseus's presence store. Not a problem
+      today — one process, one building — and a trap for whoever scales it.
+- [ ] **429 and 503 deserve their own screen, not the offline one.** The
+      copy is right ("This network has opened a lot of flats. Give it a
+      minute.") but the icon and title come from `ErrorKind`, and that list
+      lives in `apps/client/src/app/App.tsx`, which another lane is editing.
+      One new kind, three files, when the tree is quiet.
+- [ ] **`/matchmake` has no per-address limit of its own, and express cannot
+      give it one.** Creation is bounded now, but a prober can still ask the
+      matchmaker about codes as fast as it likes, which is the enumeration
+      route for a four-letter code space of about 130,000.
+
+      I tried the obvious fix and took it back out rather than ship a limiter
+      that does not limit. `app.use('/matchmake', ...)` with a per-address
+      budget, mounted before every route of ours: 95 probes against the
+      running server, and not one 429 — all 95 came back as Colyseus's own
+      521. The transport registers its own handler on the HTTP server and
+      answers before express ever sees the path, so a middleware there is
+      decoration. Two real options, neither done: wrap
+      `matchMaker.controller`'s invoke path, which is where the request
+      actually lands but which is not handed the address; or put the limit in
+      front of the process, which on Railway means its own edge rules. Worth
+      noting the exposure is already narrowed by the origin check on both the
+      CORS and the websocket-upgrade halves, so this is a prober with a real
+      browser page, not curl.
+- [x] **Raised the multiplayer e2e's own timeout from five minutes to ten.**
+      It could not finish here: measured twice on this build and twice on the
+      one before it, the walk to the kitchen was still going at the
+      five-minute mark, two thirds of the way through the spec. There is no
+      GPU in this container and two WebGL contexts share a software
+      rasteriser. A test that cannot finish in the only environment we have
+      is not a gate, so the cap is ten minutes with the measurement written
+      next to it.

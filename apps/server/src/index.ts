@@ -12,6 +12,7 @@ import { WebSocketTransport } from '@colyseus/ws-transport';
 import express from 'express';
 import { NET, mintRoomCode, roomCodeSchema } from '@roomate/shared';
 import { HouseRoom } from './rooms/HouseRoom.js';
+import { release, reserve, sweepReservations } from './rooms/reservations.js';
 
 const PORT = Number(process.env['PORT'] ?? 2567);
 const ROOM_NAME = 'house';
@@ -114,6 +115,7 @@ const createBudget: Budget = new Map();
  */
 const lookupBudget: Budget = new Map();
 
+
 function withinRate(budget: Budget, ip: string, maxPerIp: number): boolean {
   const now = Date.now();
   const entry = budget.get(ip);
@@ -133,6 +135,7 @@ setInterval(() => {
       if (now - entry.windowStart > RATE.windowMs) budget.delete(ip);
     }
   }
+  sweepReservations(now);
 }, RATE.windowMs).unref();
 
 /** Create a house and return its code. Rate limited per address. */
@@ -149,8 +152,22 @@ app.post('/rooms', (req, res) => {
       const code = mintRoomCode(() => randomInt(1_000_000) / 1_000_000);
       const existing = await matchMaker.query({ name: ROOM_NAME, code });
       if (existing.length > 0) continue;
-      const room = await matchMaker.createRoom(ROOM_NAME, { code });
-      res.json({ code, roomId: room.roomId });
+      /*
+       * Reserve before creating: `createRoom` runs the room's `onCreate`,
+       * which refuses any code the server has not just minted. That is what
+       * stops a client talking to the matchmaker directly and opening houses
+       * under codes of its own, which bypassed the per-address limit above
+       * entirely until this existed.
+       */
+      reserve(code, Date.now());
+      try {
+        const room = await matchMaker.createRoom(ROOM_NAME, { code });
+        res.json({ code, roomId: room.roomId });
+      } catch (error) {
+        // Give the code back rather than leaving it claimable for a minute.
+        release(code);
+        throw error;
+      }
       return;
     }
     res.status(503).json({ error: 'Could not find a free room code. Try again.' });

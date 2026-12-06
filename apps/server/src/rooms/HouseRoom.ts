@@ -27,6 +27,7 @@ import {
 } from '@roomate/shared';
 import { HouseState, PlayerState } from './schema.js';
 import { offCooldown, spend, type ActionKind, type Budget } from './budget.js';
+import { claim } from './reservations.js';
 
 /** Server tick, from BUILD_SPEC "Architecture". */
 const TICK_MS = 1000 / NET.tickHz;
@@ -75,6 +76,23 @@ export class HouseRoom extends Room<{ state: HouseState }> {
       throw new Error('That is not a room code this server issues.');
     }
     const code = parsed.data;
+
+    /*
+     * The code must be one this server minted through `POST /rooms` moments
+     * ago, and each is good for one house. Without this a client could reach
+     * the matchmaker directly and `joinOrCreate` a house under any
+     * well-formed code: measured against the running server, eight requests
+     * made eight houses while the per-address create limit on the HTTP route
+     * was never consulted, so filling the building to its 250-house cap and
+     * holding it full cost one script and a second.
+     *
+     * The message is the same one a malformed code gets, so a prober cannot
+     * tell "not mine" from "not a code" and learns nothing about which
+     * houses exist.
+     */
+    if (!claim(code, Date.now())) {
+      throw new Error('That is not a room code this server issues.');
+    }
 
     const existing = await matchMaker.query({ name: 'house' });
     // `>=`, not `>`: at MAX_ROOMS rooms the building is full, and `>` let

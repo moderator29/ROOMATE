@@ -521,3 +521,67 @@ their grey capsule.
   image** and get back under 450 KB with 335 KB to spare, at the cost of the
   one moving thing on the first screen. Either is small to do; the choice is
   what matters.
+
+## 6 Dec 2026 — Lane C, third pass
+
+- **Put the overlap test on every HUD change, not only the flat.** The same
+  data-driven rules would cover the shop, the map and the settings sheet: a
+  list of pairs per screen, one spec. Small, now that the first one exists.
+- **A layout contract instead of media queries.** The HUD now has rules in
+  CSS and matching numbers in the test (thumb corners, the stage). Those
+  numbers should be tokens both sides read, so moving a corner moves the
+  test with it. Small.
+- **Name every wait in the game, not just the kit.** `LoadingState` exists;
+  the places that still show a bare ring are outside this lane. A pass over
+  them would make slow connections feel handled rather than broken. Small.
+- **The day's turn deserves more than the pill.** The bell and the icon roll
+  are in; the room's light changing with it — warmer at dusk, blue at night
+  — is the other half, and it is the single biggest thing left for how the
+  flat feels. Medium, and it is Lane A's lighting.
+
+## 6 Dec 2026 — Lane B, queue 4
+
+- **Make a bought thing do something.** A consumable should move a need:
+  noodles fill hunger, coffee buys back energy, the biscuit tin is a slow
+  snack. That needs a `use item` intent in `packages/sim` and a line in
+  `localGame.ts` to apply it, so it is somebody else's lane — but it is the
+  difference between a shop and a shop screen. Small in code, large in how
+  the economy reads.
+- **Keepsakes should appear in the flat.** The plant, the rug, the lamp and
+  the speaker are props the room already knows how to draw. Owning one
+  putting it in the room is the strongest reason to spend coins we could
+  ship this week. Medium, and it is Lane A's scene.
+- **Let the player pick the start hour on a new save.** Two in the afternoon
+  is right for a demo; a player starting a real week might want the morning.
+  One segmented control on the create screen, one field on the profile.
+  Small.
+- **A second e2e like the greeting one, for the day's end.** Finish a day,
+  assert the recap appears with a grade and the jar's receipts add up. The
+  opening-quest spec proved the pattern works; the recap is the other thing
+  a founder will click. Small.
+- **Say what an item does before it is bought.** Each tile shows a joke and a
+  price; once items have effects, the effect belongs on the tile beside the
+  price, in the same place every time. Small, and it should land with the
+  effects themselves.
+- **Attack the server on purpose, in a committed test.** The room-creation
+  hole this session was found by sending eight requests at the matchmaker by
+  hand, and the reservation registry that closes it is unit tested — but
+  nothing in CI sends the attack itself. A small suite that boots the server
+  on a spare port and tries the things an unfriendly client would (houses
+  under invented codes, a code claimed twice, the create limit, a flood of
+  messages, a message from a strange origin) would turn a one-off afternoon
+  into a standing guarantee. Medium, and it is the difference between "we
+  fixed it" and "it stays fixed".
+- **A rate limit the matchmaker actually sees.** Express cannot gate
+  `/matchmake`: Colyseus answers it first, measured. Either wrap the
+  controller's invoke path or put the limit in front of the process. Worth
+  deciding before launch, because it is the only unbounded route left and a
+  four-letter code space is small enough to walk. Small once the approach is
+  chosen.
+- **Say the room code out loud, once.** The server mints it now, so the host
+  learns their code from the server rather than from their own browser. That
+  is the moment to make something of it: the code arriving as a little
+  stamped-on-the-door animation, read aloud by the HUD, copyable in one tap.
+  It is the one piece of text a player has to give to a friend, and right now
+  it appears in the address bar. Small, and it is the first thing two people
+  playing together will touch.

@@ -1,0 +1,457 @@
+/**
+ * Your things: what you own, where each one is, and what is standing in the flat.
+ *
+ * The founder asked whether anything bought can be shown in the world. Until
+ * now a purchase added a row to a list and the world never heard about it, for
+ * one reason: owning a thing was a number in a record — `noodles: 3` — and a
+ * number cannot stand in a corner. This store holds the line-based model from
+ * `packages/sim/src/items/owned.ts` instead, where every thing is its own line
+ * with its own place, and from a line the flat knows there is a lamp to put
+ * down and the wardrobe knows there are slippers to wear.
+ *
+ * It owns no rules. Every movement is a call into `packages/sim`:
+ *
+ * - `buyItem` takes the coins and writes the line, together or not at all.
+ * - `useItem` decides whether eating one would do anything.
+ * - `canPlace` decides whether a spot in the flat will do.
+ * - `sellItem` pays `resaleMinor` back through the wallet.
+ *
+ * **One balance, not two.** `profile.coinsMinor` stays the purse the whole app
+ * reads, and the Jar's ledger stays the account of it. A purchase here never
+ * computes a balance: it hands the wallet to `buyItem`, which debits or
+ * refuses, and the amount that moved comes back from that call. The Jar's own
+ * `sync` then writes the movement into the Trail.
+ *
+ * Nothing here sells coins for real money, and nothing ever will.
+ */
+
+import { create } from 'zustand';
+import { z } from 'zod';
+import {
+  BARE,
+  FLAT_3B,
+  PLACEMENT,
+  SLOT_SOCKET,
+  WEAR_SLOTS,
+  buyable,
+  slotFor,
+  type ObjectDef,
+  type Outfit,
+  type RoomId,
+  type WearSlot,
+} from '@roomate/content';
+import {
+  buildObstacles,
+  buyItem,
+  canPlace,
+  emptyInventory,
+  itemsIn,
+  liftPlacement,
+  moveItem,
+  openWallet,
+  place,
+  placedObjects,
+  release,
+  sellItem,
+  sellPriceMinor,
+  snapPlacement,
+  type Inventory,
+  type ItemPlace,
+  type OwnedItem,
+  type Placement,
+  type WalletClock,
+} from '@roomate/sim';
+import { useProfile } from './profile.ts';
+import { reportSaveIssue } from './saveHealth.ts';
+
+const STORAGE_KEY = 'roomate.things.v1';
+
+/**
+ * The flat's walls and furniture, as boxes, worked out once.
+ *
+ * The flat is data and never changes while the game is running, so this is
+ * the same set the walking code builds. A placement is checked against the
+ * flat the player actually walks around, not a copy of it.
+ */
+const FLAT_OBSTACLES = buildObstacles(FLAT_3B);
+
+/*
+ * Every field carries its own fallback, the same rule the profile and the Jar
+ * keep: one unreadable line must cost the player that line and not their
+ * whole collection.
+ */
+const PLACES = ['carried', 'worn', 'flat', 'stored'] as const satisfies readonly ItemPlace[];
+
+const lineSchema: z.ZodType<OwnedItem> = z.object({
+  id: z.number().int().positive(),
+  itemId: z.string().min(1),
+  count: z.number().int().positive(),
+  place: z.enum(PLACES),
+  acquiredDay: z.number().int().nonnegative(),
+  paidMinor: z.number().int().nonnegative(),
+  stacks: z.boolean(),
+});
+
+const placementSchema: z.ZodType<Placement> = z.object({
+  lineId: z.number().int().positive(),
+  itemId: z.string().min(1),
+  x: z.number(),
+  z: z.number(),
+  rotation: z.number(),
+});
+
+const persistedSchema = z.object({
+  items: z.array(lineSchema).catch([]),
+  nextId: z.number().int().positive().catch(1),
+  placements: z.array(placementSchema).catch([]),
+});
+export type PersistedThings = z.infer<typeof persistedSchema>;
+
+const DEFAULTS: PersistedThings = { items: [], nextId: 1, placements: [] };
+
+/** Read one stored collection. Exported so the save rules are testable. */
+export function parseThings(stored: unknown): PersistedThings {
+  const result = persistedSchema.safeParse(stored);
+  if (!result.success) return DEFAULTS;
+  // A line id that two lines share, or a next id below the highest line, is a
+  // save that would write over itself on the very next purchase.
+  const highest = result.data.items.reduce((top, line) => Math.max(top, line.id), 0);
+  const ids = new Set(result.data.items.map((line) => line.id));
+  const items = ids.size === result.data.items.length ? result.data.items : [];
+  return {
+    items,
+    nextId: Math.max(result.data.nextId, highest + 1),
+    // A spot belonging to a line that is gone is a prop with no owner.
+    placements: result.data.placements.filter((spot) => ids.has(spot.lineId)),
+  };
+}
+
+/**
+ * The record the old save kept, turned into lines.
+ *
+ * A player who has already bought three tins and a cap keeps them. The place
+ * each one lands is the same decision a purchase makes, so a migrated cap is
+ * in the bag and a migrated lamp is owned by the flat, waiting to be put
+ * down. What they paid is the catalogue price, which is the best the old
+ * shape can tell us and is honest about resale.
+ */
+export function linesFromCounts(counts: Readonly<Record<string, number>>): PersistedThings {
+  let inventory: Inventory = emptyInventory();
+  let held: Holdings = { wallet: openWallet('migration', 0), inventory };
+  for (const [itemId, count] of Object.entries(counts)) {
+    if (!Number.isInteger(count) || count <= 0) continue;
+    const item = buyable(itemId);
+    if (item === undefined) continue;
+    // Bought with a wallet that can afford it, so the one purchase path is
+    // the only thing that ever writes a line. The wallet is thrown away:
+    // the coins were spent in the save we are reading.
+    held = { wallet: openWallet('migration', item.priceMinor * count), inventory: held.inventory };
+    const done = buyItem(held, itemId, { day: 0, minuteOfDay: 0 }, count);
+    if (done.ok) held = done.holdings;
+  }
+  inventory = held.inventory;
+  return { items: [...inventory.items], nextId: inventory.nextId, placements: [] };
+}
+
+interface Holdings {
+  readonly wallet: ReturnType<typeof openWallet>;
+  readonly inventory: Inventory;
+}
+
+function read(): PersistedThings {
+  let raw: string | null = null;
+  try {
+    raw = window.localStorage.getItem(STORAGE_KEY);
+  } catch {
+    reportSaveIssue('blocked');
+    return DEFAULTS;
+  }
+  if (raw !== null) {
+    try {
+      const parsed: unknown = JSON.parse(raw);
+      return parseThings(parsed);
+    } catch {
+      reportSaveIssue('unreadable');
+      return DEFAULTS;
+    }
+  }
+  // Nothing here yet. An older save kept what was bought as a record of
+  // counts on the profile; bring it across rather than taking it away.
+  try {
+    const old: unknown = JSON.parse(window.localStorage.getItem('roomate.profile.v2') ?? 'null');
+    const counts = z
+      .object({ owned: z.record(z.string(), z.number().int().positive()) })
+      .safeParse(old);
+    if (counts.success) return linesFromCounts(counts.data.owned);
+  } catch {
+    // An unreadable profile is the profile store's problem to report, and it
+    // does. There is simply nothing to bring across.
+  }
+  return DEFAULTS;
+}
+
+function write(things: PersistedThings): void {
+  try {
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(things));
+  } catch {
+    reportSaveIssue('blocked');
+  }
+}
+
+/** What a movement gave back: nothing more than it went, or why it did not. */
+export type Moved = { readonly ok: true } | { readonly ok: false; readonly reason: string };
+
+/** A purchase, with the receipt the till prints. */
+export type Bought =
+  | {
+      readonly ok: true;
+      readonly line: OwnedItem;
+      readonly paidMinor: number;
+      readonly leftMinor: number;
+      readonly place: ItemPlace;
+    }
+  | { readonly ok: false; readonly reason: string };
+
+/** A sale, with what it fetched. */
+export type Sold =
+  | { readonly ok: true; readonly paidMinor: number; readonly leftMinor: number }
+  | { readonly ok: false; readonly reason: string };
+
+export interface ThingsStore extends PersistedThings {
+  /** The model every rule in `packages/sim` takes. */
+  readonly inventory: Inventory;
+  /** Buy one, or several. The coins and the line move together or not at all. */
+  readonly buy: (itemId: string, at: WalletClock, count?: number) => Bought;
+  /** Sell one back at the resale price, through the wallet. */
+  readonly sell: (lineId: number, at: WalletClock, count?: number) => Sold;
+  /** Eat or drink one off a stack. The last one leaves no empty row behind. */
+  readonly useUp: (itemId: string) => Moved;
+  /** Put a line on the raccoon. One thing per slot. */
+  readonly putOn: (lineId: number) => Moved;
+  /** Take whatever is in a slot off, back into the bag. */
+  readonly takeOff: (slot: WearSlot) => Moved;
+  /** Move a line to the cupboard, out of the bag. */
+  readonly putAway: (lineId: number) => Moved;
+  /** Stand a line somewhere in the flat, or say why that spot will not do. */
+  readonly putDown: (lineId: number, x: number, z: number, rotation?: number) => Moved;
+  /** Pick one back up: still owned, no longer standing anywhere. */
+  readonly pickUp: (lineId: number) => void;
+  readonly reset: () => void;
+}
+
+/** The inventory value the sim takes, from what is stored. */
+function inventoryFrom(things: PersistedThings): Inventory {
+  return { items: things.items, nextId: things.nextId };
+}
+
+export const useThings = create<ThingsStore>((set, get) => {
+  const stored = read();
+
+  /** Store what a sim call handed back, and keep the save in step. */
+  const land = (inventory: Inventory, placements: readonly Placement[]): void => {
+    const next: PersistedThings = {
+      items: [...inventory.items],
+      nextId: inventory.nextId,
+      placements: [...placements],
+    };
+    set({ ...next, inventory });
+    write(next);
+    // The profile keeps a count-per-item mirror of this, because that is the
+    // shape the shop badge, the wardrobe, the Den's counters and the
+    // achievements already read. It is written here and nowhere else.
+    useProfile.getState().setOwned(countsOf(next));
+  };
+
+  return {
+    ...stored,
+    inventory: inventoryFrom(stored),
+
+    buy: (itemId, at, count = 1) => {
+      const { inventory, placements } = get();
+      /*
+       * The wallet handed to `buyItem` is the purse the whole app reads. The
+       * debit, the affordability check and the refusal are all its — this
+       * store never subtracts a price from a balance, which is the rule the
+       * purchase path exists to keep.
+       */
+      const profile = useProfile.getState();
+      const wallet = openWallet(profile.name === '' ? 'player' : profile.name, profile.coinsMinor);
+      const done = buyItem({ wallet, inventory }, itemId, at, count);
+      if (!done.ok) return { ok: false, reason: done.reason };
+      land(done.holdings.inventory, placements);
+      profile.addCoins(-done.paidMinor);
+      return {
+        ok: true,
+        line: done.item,
+        paidMinor: done.paidMinor,
+        leftMinor: done.leftMinor,
+        place: done.place,
+      };
+    },
+
+    sell: (lineId, at, count = 1) => {
+      const { inventory, placements } = get();
+      const profile = useProfile.getState();
+      const wallet = openWallet(profile.name === '' ? 'player' : profile.name, profile.coinsMinor);
+      const done = sellItem({ wallet, inventory }, lineId, at, count);
+      if (!done.ok) return { ok: false, reason: done.reason };
+      // Sold, so it is not standing in the flat any more either.
+      land(done.holdings.inventory, liftPlacement(placements, lineId));
+      profile.addCoins(done.paidMinor);
+      return { ok: true, paidMinor: done.paidMinor, leftMinor: done.leftMinor };
+    },
+
+    useUp: (itemId) => {
+      const { inventory, placements } = get();
+      const line = itemsIn(inventory, 'carried').find((entry) => entry.itemId === itemId);
+      if (line === undefined) return { ok: false, reason: NOT_HELD };
+      const gone = release(inventory, line.id, 1);
+      if (!gone.ok) return { ok: false, reason: gone.reason };
+      land(gone.inventory, placements);
+      return { ok: true };
+    },
+
+    putOn: (lineId) => {
+      const { inventory, placements } = get();
+      const line = inventory.items.find((entry) => entry.id === lineId);
+      if (line === undefined) return { ok: false, reason: NOT_HELD };
+      const slot = slotFor(line.itemId);
+      if (slot === undefined) return { ok: false, reason: NOT_WORN };
+
+      /*
+       * One thing per slot. Whatever is on comes off first and goes back in
+       * the bag, so putting on a second cap leaves you holding the first
+       * rather than quietly losing it.
+       */
+      let next = inventory;
+      const wearing = next.items.find(
+        (entry) => entry.place === 'worn' && slotFor(entry.itemId) === slot,
+      );
+      if (wearing !== undefined && wearing.id !== lineId) {
+        const off = moveItem(next, wearing.id, 'carried');
+        if (off.ok) next = off.inventory;
+      }
+      const on = moveItem(next, lineId, 'worn');
+      if (on.ok) next = on.inventory;
+      land(next, liftPlacement(placements, lineId));
+      useProfile.getState().wear(line.itemId);
+      return { ok: true };
+    },
+
+    takeOff: (slot) => {
+      const { inventory, placements } = get();
+      const wearing = inventory.items.find(
+        (entry) => entry.place === 'worn' && slotFor(entry.itemId) === slot,
+      );
+      useProfile.getState().takeOff(slot);
+      if (wearing === undefined) return { ok: true };
+      const off = moveItem(inventory, wearing.id, 'carried');
+      if (!off.ok) return { ok: false, reason: off.reason };
+      land(off.inventory, placements);
+      return { ok: true };
+    },
+
+    putAway: (lineId) => {
+      const { inventory, placements } = get();
+      const away = moveItem(inventory, lineId, 'stored');
+      if (!away.ok) return { ok: false, reason: away.reason };
+      land(away.inventory, liftPlacement(placements, lineId));
+      return { ok: true };
+    },
+
+    putDown: (lineId, x, z, rotation = 0) => {
+      const { inventory, placements } = get();
+      const line = inventory.items.find((entry) => entry.id === lineId);
+      if (line === undefined) return { ok: false, reason: NOT_HELD };
+      const spot = snapPlacement(lineId, line.itemId, x, z, rotation);
+      const down = place(
+        { apartment: FLAT_3B, obstacles: FLAT_OBSTACLES, placed: placements },
+        spot,
+      );
+      if (!down.ok) return { ok: false, reason: down.reason };
+      // Standing in the flat, so it belongs to the flat and not to the bag.
+      const moved = line.place === 'flat' ? { ok: true as const, inventory } : moveItem(inventory, lineId, 'flat');
+      land(moved.ok ? moved.inventory : inventory, down.placed);
+      return { ok: true };
+    },
+
+    pickUp: (lineId) => {
+      const { inventory, placements } = get();
+      land(inventory, liftPlacement(placements, lineId));
+    },
+
+    reset: () => {
+      set({ ...DEFAULTS, inventory: inventoryFrom(DEFAULTS) });
+      write(DEFAULTS);
+    },
+  };
+});
+
+/*
+ * Two refusals this store answers on its own, because they are about a line
+ * that is not there rather than about a rule. Every other sentence a player
+ * reads here comes back from `packages/sim`.
+ */
+const NOT_HELD = 'You do not own that.';
+const NOT_WORN = 'That is not something you put on.';
+
+/**
+ * How many of each thing the player is carrying, by item id.
+ *
+ * The shape the shop's "owned" badge, the wardrobe and the pocket sheet have
+ * always read. It is derived from the lines now rather than stored, so there
+ * is one answer to what is owned and it cannot drift from the lines it
+ * counts. Things standing in the flat and things worn count too: the shop
+ * should not offer you a second cap as though you had none.
+ */
+export function countsOf(things: PersistedThings): Readonly<Record<string, number>> {
+  const counts: Record<string, number> = {};
+  for (const line of things.items) {
+    counts[line.itemId] = (counts[line.itemId] ?? 0) + line.count;
+  }
+  return counts;
+}
+
+/** What is standing in the flat, as objects the scene can build. */
+export function placedInFlat(things: PersistedThings): readonly ObjectDef[] {
+  return placedObjects(FLAT_3B, things.placements);
+}
+
+/** The rooms a thing may be put down in, in the order the flat lists them. */
+export const PLACEABLE_ROOMS: readonly RoomId[] = FLAT_3B.rooms.map((room) => room.id);
+
+/** Whether this exact spot would take this line, for a plan that shades it. */
+export function spotTakes(
+  things: PersistedThings,
+  lineId: number,
+  itemId: string,
+  x: number,
+  z: number,
+  rotation = 0,
+): boolean {
+  return canPlace(
+    { apartment: FLAT_3B, obstacles: FLAT_OBSTACLES, placed: things.placements },
+    snapPlacement(lineId, itemId, x, z, rotation),
+  ).ok;
+}
+
+/** The outfit the scene hangs models from, built from the lines marked worn. */
+export function outfitFrom(things: PersistedThings): Outfit {
+  const outfit: Partial<Record<WearSlot, string>> = {};
+  for (const line of things.items) {
+    if (line.place !== 'worn') continue;
+    const slot = slotFor(line.itemId);
+    if (slot !== undefined) outfit[slot] = line.itemId;
+  }
+  return Object.keys(outfit).length === 0 ? BARE : outfit;
+}
+
+export { PLACEMENT, SLOT_SOCKET, WEAR_SLOTS, sellPriceMinor };
+
+/*
+ * Seed the profile's mirror from whatever was loaded, once, as this module is
+ * evaluated. Without it a screen that reads `profile.owned` before anything
+ * has been bought in this session would see an empty collection and tell the
+ * player they own nothing.
+ */
+useProfile.getState().setOwned(countsOf(useThings.getState()));

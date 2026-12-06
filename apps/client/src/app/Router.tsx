@@ -9,6 +9,7 @@ import {
   FriendsScreen,
   HomeScreen,
   InventoryScreen,
+  PlaceScreen,
   WardrobeScreen,
   LeaderboardScreen,
   MapScreen,
@@ -25,6 +26,7 @@ import {
   TitleScreen,
   WelcomeScreen,
 } from '../screens/index.ts';
+import { DenScreen, LightsOut, MilepostsScreen } from '../screens/den/index.ts';
 import { SceneLoading } from './SceneLoading.tsx';
 import { useProfile } from '../state/profile.ts';
 import { useSettingsEffects } from '../state/settings.ts';
@@ -97,12 +99,18 @@ function Page({ route }: { readonly route: Route }): React.JSX.Element {
       return <InventoryScreen />;
     case 'wardrobe':
       return <WardrobeScreen />;
+    case 'place':
+      return <PlaceScreen />;
     case 'map':
       return <MapScreen />;
     case 'events':
       return <EventsScreen />;
     case 'profile':
       return <ProfileScreen />;
+    case 'den':
+      return <DenScreen />;
+    case 'mileposts':
+      return <MilepostsScreen />;
     case 'jar':
       return <JarScreen />;
     case 'send':
@@ -208,6 +216,8 @@ export function Router(): React.JSX.Element {
         <Page route={route} />
       </div>
       <SaveNotice />
+      {/* The card at the end of a sim day, over whatever screen is up. */}
+      <LightsOut />
       <ToastHost />
     </div>
   );

@@ -27,6 +27,7 @@ import {
 } from '../ui/index.ts';
 import { SHELL_TABS } from './navigation.tsx';
 import { useProfile } from '../state/profile.ts';
+import { useThings } from '../state/things.ts';
 import { isRoute, useRouter } from '../state/router.ts';
 import { ItemIcon } from './parts/itemIcons.tsx';
 import { RaccoonPreview } from './RaccoonPreview.tsx';
@@ -53,8 +54,19 @@ export function WardrobeScreen(): React.JSX.Element {
   const build = useProfile((s) => s.build);
   const owned = useProfile((s) => s.owned);
   const outfit = useProfile((s) => s.outfit);
-  const wear = useProfile((s) => s.wear);
-  const takeOff = useProfile((s) => s.takeOff);
+  /*
+   * Putting something on moves the owned line to `worn`, which is what the
+   * scene reads to hang a model on the rig's socket, and what makes it still
+   * be on after a reload. The outfit record the preview reads is written by
+   * the same call, so the two cannot disagree.
+   */
+  const lines = useThings((s) => s.items);
+  const putOn = useThings((s) => s.putOn);
+  const takeOff = useThings((s) => s.takeOff);
+  const wear = (itemId: string): void => {
+    const line = lines.find((entry) => entry.itemId === itemId && entry.place !== 'worn');
+    if (line !== undefined) putOn(line.id);
+  };
   const [slot, setSlot] = useState<WearSlot>('head');
 
   /** What the player owns for the slot in front of them. */

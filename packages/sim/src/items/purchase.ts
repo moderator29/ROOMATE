@@ -62,8 +62,10 @@ export interface PurchaseDone {
   readonly holdings: Holdings;
   /** The line that was written or added to: the "that went in your bag" toast. */
   readonly item: OwnedItem;
-  /** What it cost, for the receipt. */
+  /** What it cost in all, for the receipt. */
   readonly paidMinor: number;
+  /** What one cost, which is not always the catalogue's price: see `buyItem`. */
+  readonly unitPriceMinor: number;
   /** What is left, so a receipt never recomputes a balance. */
   readonly leftMinor: number;
   /** Where it landed, so the screen knows which way to point the player. */
@@ -90,6 +92,7 @@ export type SaleResult = SaleDone | PurchaseRefusal;
 export const PURCHASE_REFUSAL = {
   unknown: 'Nobody sells that.',
   notPositive: 'That is not an amount of things.',
+  notAPrice: 'That is not a price.',
   short: 'Not enough coins in the jar.',
   notOwned: 'You do not own that.',
 } as const;
@@ -121,12 +124,26 @@ export function stacksInBag(item: Buyable): boolean {
  * inventory call that follows cannot fail for an amount that has already
  * been checked — and if it ever could, the refusal is returned with the
  * original holdings, not with the debited wallet.
+ *
+ * `unitPriceMinor` is what one actually costs here, which is not always what
+ * the catalogue says: a market sells under the list price and a corner shop
+ * over it, and the tag on the shelf has to be the amount the wallet loses or
+ * the shelf is lying. Left out, it is the catalogue price, so no existing
+ * caller changes.
+ *
+ * **It is worked out from venue data on the server and never read off a
+ * client message.** A client that can name the price it pays is a client that
+ * buys a sofa for one coin, so the intent carries the venue and the item and
+ * the server looks the multiplier up itself. Nothing in
+ * `packages/shared/src/protocol.ts` should ever gain a price field for this;
+ * if that seems necessary, the venue lookup has been put in the wrong place.
  */
 export function buyItem(
   holdings: Holdings,
   itemId: string,
   at: WalletClock,
   count = 1,
+  unitPriceMinor?: number,
 ): PurchaseResult {
   if (!Number.isInteger(count) || count <= 0) {
     return { ok: false, reason: PURCHASE_REFUSAL.notPositive };
@@ -134,7 +151,14 @@ export function buyItem(
   const item = buyable(itemId);
   if (item === undefined) return { ok: false, reason: PURCHASE_REFUSAL.unknown };
 
-  const total = item.priceMinor * count;
+  const unit = unitPriceMinor ?? item.priceMinor;
+  // Checked like any other amount of money: whole, above zero, finite. A
+  // fraction of a coin would put a balance out of step with its own ledger.
+  if (!Number.isInteger(unit) || unit <= 0) {
+    return { ok: false, reason: PURCHASE_REFUSAL.notAPrice };
+  }
+
+  const total = unit * count;
   if (!canAfford(holdings.wallet, total)) {
     return { ok: false, reason: PURCHASE_REFUSAL.short };
   }
@@ -156,7 +180,7 @@ export function buyItem(
     const got = acquire(inventory, itemId, at.day, {
       place,
       count: each,
-      paidMinor: item.priceMinor * each,
+      paidMinor: unit * each,
       stack,
     });
     if (!got.ok) return { ok: false, reason: got.reason };
@@ -180,6 +204,7 @@ export function buyItem(
     holdings: { wallet: paid.wallet, inventory },
     item: written,
     paidMinor: total,
+    unitPriceMinor: unit,
     leftMinor: paid.wallet.balanceMinor,
     place,
   };

@@ -17,6 +17,7 @@ import {
   type ShopItemDef,
   type WearSlot,
 } from '@roomate/content';
+import type { ItemPlace } from '@roomate/sim';
 import {
   Badge,
   Button,
@@ -33,6 +34,8 @@ import {
 } from '../ui/index.ts';
 import { SHELL_TABS } from './navigation.tsx';
 import { useProfile } from '../state/profile.ts';
+import { useThings } from '../state/things.ts';
+import { useJarClock } from '../state/jar.ts';
 import { isRoute, useRouter } from '../state/router.ts';
 import { useToasts } from '../state/toasts.ts';
 import { ItemIcon } from './parts/itemIcons.tsx';
@@ -67,7 +70,13 @@ const FILTERS: readonly { readonly id: Filter; readonly label: string }[] = [
  */
 type Till =
   | { readonly stage: 'ask'; readonly item: ShopItemDef }
-  | { readonly stage: 'receipt'; readonly item: ShopItemDef; readonly leftMinor: number };
+  | {
+      readonly stage: 'receipt';
+      readonly item: ShopItemDef;
+      readonly leftMinor: number;
+      /** Where it went, so the receipt points at the right screen. */
+      readonly place: ItemPlace;
+    };
 
 /**
  * The corner shop.
@@ -85,23 +94,31 @@ export function ShopScreen(): React.JSX.Element {
   const characterId = useProfile((s) => s.characterId);
   const playerBuild = useProfile((s) => s.build);
   const outfit = useProfile((s) => s.outfit);
-  const wear = useProfile((s) => s.wear);
-  const buy = useProfile((s) => s.buy);
+  const buy = useThings((s) => s.buy);
+  const at = useJarClock();
   const pushToast = useToasts((s) => s.push);
   const [filter, setFilter] = useState<Filter>('all');
   const [till, setTill] = useState<Till | null>(null);
 
   const shown = SHOP_ITEMS.filter((item) => filter === 'all' || item.category === filter);
 
+  /*
+   * One purchase path, and the screen does none of the maths.
+   *
+   * `buy` goes through `buyItem` in `packages/sim`: the wallet is debited and
+   * the line is written together or not at all, the place the thing lands is
+   * decided off the catalogue, and what is left comes back from the wallet
+   * rather than being worked out here. A refusal is the wallet's own sentence.
+   */
   const confirm = (item: ShopItemDef): void => {
-    const done = buy(item.id);
-    if (done) {
+    const done = buy(item.id, at);
+    if (done.ok) {
       feedback('coin');
-      setTill({ stage: 'receipt', item, leftMinor: Math.max(0, coinsMinor - item.price) });
+      setTill({ stage: 'receipt', item, leftMinor: done.leftMinor, place: done.place });
     } else {
       setTill(null);
       feedback('error');
-      pushToast(t('shop.short.toast'), 'warning');
+      pushToast(done.reason, 'warning');
     }
   };
 
@@ -240,7 +257,17 @@ export function ShopScreen(): React.JSX.Element {
               >
                 {t('shop.receipt.keep')}
               </Button>
-              {wearableFor(till.item.id) === undefined ? (
+              {till.place === 'flat' ? (
+                <Button
+                  onClick={() => {
+                    setTill(null);
+                    go('place');
+                  }}
+                  testId="shop-receipt-place"
+                >
+                  {t('inventory.sheet.place')}
+                </Button>
+              ) : wearableFor(till.item.id) === undefined ? (
                 <Button
                   onClick={() => {
                     setTill(null);
@@ -253,9 +280,8 @@ export function ShopScreen(): React.JSX.Element {
               ) : (
                 <Button
                   onClick={() => {
-                    wear(till.item.id);
                     setTill(null);
-                    go('wardrobe');
+                    go('inventory');
                   }}
                   testId="shop-receipt-wear"
                 >

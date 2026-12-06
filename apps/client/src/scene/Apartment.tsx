@@ -16,9 +16,9 @@ import {
   PALETTE,
   PROPS,
   WALL_TRIM,
-  type ApartmentDef,
-  type RoomDef,
-  type RoomId,
+  type InteriorDef,
+  type InteriorObjectDef,
+  type InteriorRoomDef,
   type WallDef,
 } from '@roomate/content';
 import { Scenery } from './props/Prop.tsx';
@@ -131,7 +131,7 @@ function occludes(wall: WallDef, bounds: Bounds): boolean {
 }
 
 /** The floor of one room: its surface, then the joints painted on it. */
-function roomFloor(room: RoomDef): Part[] {
+function roomFloor(room: InteriorRoomDef): Part[] {
   const w = room.x[1] - room.x[0];
   const d = room.z[1] - room.z[0];
   const cx = room.x[0] + w / 2;
@@ -144,7 +144,7 @@ function roomFloor(room: RoomDef): Part[] {
     // A breath of the room's own warmth over its floor. One sun and one
     // fill light the whole flat, so this is the only way a kitchen can read
     // cooler than a living room without costing a light.
-    decal(warmthOf(room.id) === 'cool' ? PROPS.glowCool : PROPS.glowWarm, [cx, 0.006, cz], [w, d], {
+    decal((room.warmth ?? warmthOf(room.id)) === 'cool' ? PROPS.glowCool : PROPS.glowWarm, [cx, 0.006, cz], [w, d], {
       surface: 'soft',
       opacity: WASH_OPACITY,
     }),
@@ -260,12 +260,23 @@ function wallParts(run: WallRun): Part[] {
 }
 
 export interface ApartmentProps {
-  readonly apartment: ApartmentDef;
-  /** Which rooms to build. Left out, the whole flat is drawn. */
-  readonly rooms?: readonly RoomId[] | undefined;
+  /** The interior to build: the flat, a landing, anything with rooms. */
+  readonly apartment: InteriorDef;
+  /** Which rooms to build. Left out, the whole interior is drawn. */
+  readonly rooms?: readonly string[] | undefined;
+  /**
+   * Objects the interior's own data does not hold: the things the player
+   * bought and put down.
+   *
+   * They go through exactly the path the flat's own furniture goes through —
+   * one builder per kind, then merged by material — so a bought lamp costs no
+   * draw call of its own. That is the whole reason a placement is turned into
+   * an ordinary `InteriorObjectDef` before it ever reaches the scene.
+   */
+  readonly extras?: readonly InteriorObjectDef[] | undefined;
 }
 
-export function Apartment({ apartment, rooms }: ApartmentProps): React.JSX.Element {
+export function Apartment({ apartment, rooms, extras }: ApartmentProps): React.JSX.Element {
   const visible = useMemo(
     () => (rooms ? apartment.rooms.filter((r) => rooms.includes(r.id)) : apartment.rooms),
     [apartment.rooms, rooms],
@@ -314,8 +325,10 @@ export function Apartment({ apartment, rooms }: ApartmentProps): React.JSX.Eleme
 
   const objects = useMemo(() => {
     const ids = new Set(visible.map((r) => r.id));
-    return apartment.objects.filter((object) => ids.has(object.room));
-  }, [apartment.objects, visible]);
+    const own = apartment.objects.filter((object) => ids.has(object.room));
+    const bought = (extras ?? []).filter((object) => ids.has(object.room));
+    return bought.length === 0 ? own : [...own, ...bought];
+  }, [apartment.objects, extras, visible]);
 
   return <Scenery objects={objects} structure={structure} />;
 }

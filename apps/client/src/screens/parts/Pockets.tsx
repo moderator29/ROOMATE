@@ -14,6 +14,7 @@ import { Button, feedback, vars } from '../../ui/index.ts';
 import { useGameApi } from '../../game/GameApiContext.tsx';
 import { useGameStore } from '../../game/store.ts';
 import { useProfile } from '../../state/profile.ts';
+import { useThings } from '../../state/things.ts';
 import { useToasts } from '../../state/toasts.ts';
 import { ItemIcon } from './itemIcons.tsx';
 import styles from './pockets.module.css';
@@ -35,7 +36,7 @@ function fills(deltas: Partial<Record<NeedKey, number>>): string {
 export function Pockets({ onUsed }: PocketsProps): React.JSX.Element {
   const api = useGameApi();
   const owned = useProfile((s) => s.owned);
-  const consume = useProfile((s) => s.consume);
+  const useUp = useThings((s) => s.useUp);
   const pushToast = useToasts((s) => s.push);
   const itemUse = useGameStore((s) => s.itemUse);
   /*
@@ -50,14 +51,20 @@ export function Pockets({ onUsed }: PocketsProps): React.JSX.Element {
     if (itemUse === null || itemUse.at <= seen.current) return;
     seen.current = itemUse.at;
     if (itemUse.ok) {
-      consume(itemUse.itemId);
+      /*
+       * The flat decided the use was allowed; this takes one off the stack.
+       * `useUp` releases one from the carried line, and the line goes
+       * entirely when the last one is taken — so the bag never keeps an
+       * empty row for a tin that has been eaten.
+       */
+      useUp(itemUse.itemId);
       feedback('confirm');
       onUsed();
     } else {
       feedback('error');
       pushToast(itemUse.reason, 'info');
     }
-  }, [itemUse, consume, pushToast, onUsed]);
+  }, [itemUse, useUp, pushToast, onUsed]);
 
   const held = SHOP_ITEMS.filter((item) => item.use !== undefined && (owned[item.id] ?? 0) > 0).map(
     (item) => ({ item, count: owned[item.id] ?? 0 }),

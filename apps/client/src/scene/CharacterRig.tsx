@@ -8,7 +8,7 @@
  * invisible and the scene never blocks on art.
  */
 
-import { Suspense, useEffect, useMemo, useRef } from 'react';
+import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { useAnimations, useGLTF } from '@react-three/drei';
 import { MathUtils, Mesh, type AnimationAction, type Group } from 'three';
@@ -31,7 +31,8 @@ import {
 import { ROOM_ENV_INTENSITY, createRoomEnvironment } from './lighting/roomEnvironment.ts';
 import { tuneCharacterMaterials } from './studio/characterMaterial.ts';
 import { applyPose, resolvePose } from './studio/idlePose.ts';
-import type { AnimHint } from '@roomate/content';
+import type { AnimHint, Outfit } from '@roomate/content';
+import { WornItems } from './WornItems.tsx';
 
 export type Gait = 'idle' | 'walk' | 'run';
 
@@ -343,13 +344,36 @@ export interface CharacterRigProps {
    * height and build sliders write to.
    */
   readonly build?: CharacterBuild | undefined;
+  /**
+   * What this raccoon has on, by slot.
+   *
+   * The models hang off the rig's sockets inside the build wrapper, so a
+   * bought cap is on the head at the right size whatever height the player
+   * chose, and it rides the walk clip rather than floating beside it.
+   */
+  readonly worn?: Outfit | undefined;
 }
 
-export function CharacterRig({ characterId, motion, build }: CharacterRigProps): React.JSX.Element {
+export function CharacterRig({
+  characterId,
+  motion,
+  build,
+  worn,
+}: CharacterRigProps): React.JSX.Element {
   const group = useRef<Group>(null);
+  const seat = useRef<Group>(null);
   const character = getCharacter(characterId);
   const model = character?.model ?? null;
   const scale = useMemo(() => buildScale(build ?? character?.build), [build, character?.build]);
+  /*
+   * Worn things look their socket up in the rig, which does not exist on the
+   * first render. One flag after mount is cheaper than a callback ref that
+   * would re-run the lookup every time the group is touched.
+   */
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   useFrame(() => {
     const g = group.current;
@@ -361,7 +385,7 @@ export function CharacterRig({ characterId, motion, build }: CharacterRigProps):
   return (
     <group ref={group}>
       {/* Build scales this wrapper, whose origin is the floor under the feet. */}
-      <group scale={scale}>
+      <group ref={seat} scale={scale}>
         <Suspense fallback={<CapsuleRig characterId={characterId} />}>
           {model ? (
             <GlbRig url={model} motion={motion} characterId={characterId} />
@@ -369,6 +393,17 @@ export function CharacterRig({ characterId, motion, build }: CharacterRigProps):
             <CapsuleRig characterId={characterId} />
           )}
         </Suspense>
+        {/*
+          Inside the build wrapper, beside the model rather than parented to
+          its bones: a metre here is a metre on the raccoon, and the piece
+          grows with the player's own height instead of being authored per
+          model. It is outside the Suspense boundary on purpose, so a cap
+          bought a second ago is on the head while the model is still loading
+          rather than appearing a beat later than the receipt said it would.
+        */}
+        {worn === undefined || !mounted ? null : (
+          <WornItems outfit={worn} root={seat.current} />
+        )}
       </group>
     </group>
   );

@@ -156,6 +156,75 @@ describe('buying something', () => {
   });
 });
 
+describe('a venue that charges its own price', () => {
+  /*
+   * A market sells under the list price and a corner shop over it. The tag on
+   * the shelf has to be the amount the wallet loses, so the price one costs
+   * can be passed in. It is worked out from venue data on the server and
+   * never read off a client message: see the note on `buyItem`.
+   */
+  it('charges what the venue asks rather than the list price', () => {
+    const before = holdings();
+    const list = buyable(LAMP)?.priceMinor ?? 0;
+    const cheaper = Math.round(list * 0.72);
+    const done = buyItem(before, LAMP, AT, 1, cheaper);
+    expect(done.ok).toBe(true);
+    if (!done.ok) return;
+    expect(done.unitPriceMinor).toBe(cheaper);
+    expect(done.paidMinor).toBe(cheaper);
+    expect(done.item.paidMinor).toBe(cheaper);
+    expect(done.holdings.wallet.balanceMinor).toBe(before.wallet.balanceMinor - cheaper);
+  });
+
+  it('charges it per thing when several are bought', () => {
+    const dearer = 500;
+    const done = buyItem(holdings(), FOOD, AT, 3, dearer);
+    expect(done.ok).toBe(true);
+    if (!done.ok) return;
+    expect(done.paidMinor).toBe(1_500);
+    expect(done.item.paidMinor).toBe(1_500);
+  });
+
+  it('falls back to the list price when no venue price is given', () => {
+    const done = buyItem(holdings(), LAMP, AT);
+    expect(done.ok).toBe(true);
+    if (!done.ok) return;
+    expect(done.unitPriceMinor).toBe(buyable(LAMP)?.priceMinor);
+  });
+
+  it('REFUSES A PRICE THAT IS NOT A PRICE, AND CHARGES NOTHING', () => {
+    for (const price of [0, -100, 12.5, Number.NaN, Number.POSITIVE_INFINITY]) {
+      const before = holdings();
+      const refused = buyItem(before, LAMP, AT, 1, price);
+      expect(refused.ok, `${String(price)} was accepted as a price`).toBe(false);
+      if (refused.ok) continue;
+      expect(refused.reason).toBe(PURCHASE_REFUSAL.notAPrice);
+      expect(before.wallet.balanceMinor).toBe(500_000);
+      expect(before.inventory.items).toEqual([]);
+    }
+  });
+
+  it('still refuses a venue price the player cannot afford', () => {
+    const before = holdings(100);
+    const refused = buyItem(before, FOOD, AT, 1, 5_000);
+    expect(refused.ok).toBe(false);
+    if (refused.ok) return;
+    expect(refused.reason).toBe(PURCHASE_REFUSAL.short);
+    expect(before.wallet.balanceMinor).toBe(100);
+  });
+
+  it('pays resale off the catalogue, not off what a venue charged', () => {
+    // Otherwise a cheap market plus a resale is a coin printer.
+    const bought = buyItem(holdings(), LAMP, AT, 1, 1);
+    expect(bought.ok).toBe(true);
+    if (!bought.ok) return;
+    const sold = sellItem(bought.holdings, bought.item.id, AT);
+    expect(sold.ok).toBe(true);
+    if (!sold.ok) return;
+    expect(sold.paidMinor).toBe(resaleMinor(buyable(LAMP)?.priceMinor ?? 0));
+  });
+});
+
 describe('a purchase that is refused', () => {
   it('LEAVES THE MONEY AND THE THINGS BOTH UNTOUCHED', () => {
     const before = holdings(1);

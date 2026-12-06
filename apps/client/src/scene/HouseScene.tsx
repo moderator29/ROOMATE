@@ -1,10 +1,17 @@
 /**
- * The flat as the player sees it: the whole cutaway box, the light rig, the
- * camera and the small motions that keep it alive.
+ * An interior as the player sees it: the whole cutaway box, the light rig,
+ * the camera and the small motions that keep it alive.
  *
- * The founder's in-game board shows every room at once — kitchen, living,
- * dining, bathroom, bedrooms, laundry nook and balcony — so that is what is
- * built by default. Pass `rooms` to draw a subset.
+ * It used to be the flat and only the flat — `FLAT_3B` was read straight out
+ * of `packages/content` inside this file, which is why the front door opened
+ * onto nothing. It now draws whatever interior it is handed, keyed by place
+ * id, so the third-floor landing, the ground floor and the top floor are the
+ * same renderer with different data. The flat is the default, so a caller
+ * that says nothing gets exactly what it got before.
+ *
+ * The founder's in-game board shows every room of the flat at once — kitchen,
+ * living, dining, bathroom, bedrooms, laundry nook and balcony — so that is
+ * what is built by default. Pass `rooms` to draw a subset.
  */
 
 import { Suspense, useMemo } from 'react';
@@ -16,8 +23,8 @@ import {
   FLAT_3B,
   LIGHTING,
   type CameraZoom,
-  type ObjectDef,
-  type RoomId,
+  type InteriorDef,
+  type InteriorObjectDef,
 } from '@roomate/content';
 import { Apartment } from './Apartment.tsx';
 import { CameraRig } from './CameraRig.tsx';
@@ -30,7 +37,7 @@ import { SceneLife } from './lighting/SceneLife.tsx';
 
 interface HouseSceneProps {
   /** The point the camera follows; the player's raccoon once there is one. */
-  readonly focus?: readonly [number, number, number];
+  readonly focus?: readonly [number, number, number] | undefined;
   /** A moving focus, read each frame: the player's raccoon. Wins over `focus`. */
   readonly focusRef?: { readonly current: readonly [number, number, number] };
   readonly distance?: number;
@@ -44,8 +51,16 @@ interface HouseSceneProps {
    * Agent A3's clock owns the number; this is the seam it drives.
    */
   readonly hours?: number | undefined;
-  /** Which rooms to build. Left out, the whole flat is drawn. */
-  readonly rooms?: readonly RoomId[];
+  /** Which rooms to build. Left out, the whole interior is drawn. */
+  readonly rooms?: readonly string[];
+  /** The things the player bought and put down, as flat objects. */
+  readonly extras?: readonly InteriorObjectDef[];
+  /**
+   * The interior to draw. Left out, the flat. This is the one change that
+   * turns the scene from "the flat" into "wherever the player is": the
+   * caller holds the place, looks its interior up, and hands it over.
+   */
+  readonly interior?: InteriorDef;
 }
 
 /**
@@ -87,19 +102,20 @@ function devZoom(): CameraZoom | null {
 
 /**
  * Where the camera looks before a raccoon exists to follow: the middle of the
- * living room, as reference 04 frames it.
+ * flat's living room, as reference 04 frames it. Another interior falls back
+ * to the middle of its own plan.
  */
 const DEFAULT_FOCUS: readonly [number, number, number] = [5.2, 0, 2.5];
 
 /** The top of a mug, where the steam leaves it. */
-const topOf = (object: ObjectDef): readonly [number, number, number] => [
+const topOf = (object: InteriorObjectDef): readonly [number, number, number] => [
   object.x,
   (object.elevation ?? 0) + object.height,
   object.z,
 ];
 
 export function HouseScene({
-  focus = DEFAULT_FOCUS,
+  focus,
   distance,
   zoom,
   children,
@@ -107,29 +123,35 @@ export function HouseScene({
   focusRef,
   hours,
   rooms,
+  extras,
+  interior = FLAT_3B,
 }: HouseSceneProps): React.JSX.Element {
   const hour = hours ?? devNumber('hours') ?? DEFAULT_HOUR;
-  const aim = devPoint() ?? focus;
+  const fallback =
+    interior.id === FLAT_3B.id
+      ? DEFAULT_FOCUS
+      : ([interior.width / 2, 0, interior.depth / 2] as const);
+  const aim = devPoint() ?? focus ?? fallback;
   // A caller's zoom wins; `?zoom=` is the dev override behind it.
   const activeZoom = zoom ?? devZoom() ?? 'close';
   const range = distance ?? devNumber('distance') ?? undefined;
   // Which stop the camera has climbed to. It changes a handful of times in a
   // session, so a render on each is nothing.
-  const interior = isInterior(useCameraLevel());
+  const lookingIn = isInterior(useCameraLevel());
 
   // The rig settles the real distance once it knows the viewport; this is
   // only where the camera starts, so the first frame is not from the origin.
   const start = cameraOffset(range ?? CAMERA.distanceNear, CAMERA.pitchLandscape);
 
   const { centre, steamAt, motesAt } = useMemo(() => {
-    const shown = rooms ? FLAT_3B.rooms.filter((r) => rooms.includes(r.id)) : FLAT_3B.rooms;
+    const shown = rooms ? interior.rooms.filter((r) => rooms.includes(r.id)) : interior.rooms;
     const mid: readonly [number, number] = [
       (Math.min(...shown.map((r) => r.x[0])) + Math.max(...shown.map((r) => r.x[1]))) / 2,
       (Math.min(...shown.map((r) => r.z[0])) + Math.max(...shown.map((r) => r.z[1]))) / 2,
     ];
     const ids = new Set(shown.map((r) => r.id));
-    const mug = FLAT_3B.objects.find((o) => o.kind === 'mug' && ids.has(o.room));
-    const window = FLAT_3B.objects.find((o) => o.kind === 'window' && ids.has(o.room));
+    const mug = interior.objects.find((o) => o.kind === 'mug' && ids.has(o.room));
+    const window = interior.objects.find((o) => o.kind === 'window' && ids.has(o.room));
     return {
       centre: mid,
       steamAt: mug ? topOf(mug) : undefined,
@@ -138,7 +160,7 @@ export function HouseScene({
         ? ([window.x, (window.elevation ?? 0) - 0.2, window.z + 0.9] as const)
         : undefined,
     };
-  }, [rooms]);
+  }, [interior, rooms]);
 
   return (
     <Canvas
@@ -175,9 +197,9 @@ export function HouseScene({
         of dissolved geometry punched through the middle of it would read as
         damage, so the cutaway eases shut on the way up.
       */}
-      <Cutaway focus={aim} focusRef={focusRef} enabled={!plan && interior} />
+      <Cutaway focus={aim} focusRef={focusRef} enabled={!plan && lookingIn} />
       <Suspense fallback={null}>
-        <Apartment apartment={FLAT_3B} rooms={rooms} />
+        <Apartment apartment={interior} rooms={rooms} extras={extras} />
         <SceneLife steamAt={steamAt} motesAt={motesAt} />
         {children}
       </Suspense>

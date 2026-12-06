@@ -23,7 +23,6 @@ import {
   DEFAULT_PERSONALITY_ID,
   PERSONALITIES,
   PURSE,
-  SHOP_ITEMS,
   WEAR_SLOTS,
   equip,
   t,
@@ -34,6 +33,14 @@ import {
   type PersonalityId,
   type WearSlot,
 } from '@roomate/content';
+import {
+  addXp,
+  isUsername,
+  levelFor,
+  normaliseUsername,
+  touchStreak,
+  type Streak,
+} from '@roomate/sim';
 import { WELCOME_STEP_IDS, type WelcomeStepId } from './welcomeSteps.ts';
 import { reportSaveIssue } from './saveHealth.ts';
 
@@ -46,6 +53,25 @@ export type GraphicsQuality = (typeof GRAPHICS_QUALITIES)[number];
 /** Three steps of root font size. Every token is in rem, so this scales all. */
 export const TEXT_SIZES = ['regular', 'large', 'larger'] as const;
 export type TextSize = (typeof TEXT_SIZES)[number];
+
+/**
+ * Light, as the Den offers it: follow the flat, or pin it one way.
+ *
+ * The ids match the options on the `theme` row in `DEN`, so the picker is a
+ * map over content and this file is the only place that knows the shape.
+ */
+export const THEME_CHOICES = ['flat', 'day', 'night'] as const;
+export type ThemeChoice = (typeof THEME_CHOICES)[number];
+
+/** Which bottom corner the thumb stick sits in. */
+export const STICK_SIDES = ['left', 'right'] as const;
+
+/** Who may reach the player about coins. Same three on both Den rows. */
+export const REACH_CHOICES = ['anyone', 'friends', 'nobody'] as const;
+export type ReachChoice = (typeof REACH_CHOICES)[number];
+
+/** The line about the player in the Den. Twelve words fit in this. */
+export const BLURB_MAX = 70;
 
 /** The player's chosen name. Stricter than the wire schema, deliberately. */
 export const DISPLAY_NAME_MIN = 2;
@@ -89,8 +115,22 @@ const settingsSchema = z
     haptics: z.boolean().catch(true),
     textSize: z.enum(TEXT_SIZES).catch('regular'),
     /** Which bottom corner the thumb stick sits in. */
-    stickSide: z.enum(['left', 'right']).catch('left'),
+    stickSide: z.enum(STICK_SIDES).catch('left'),
     highContrast: z.boolean().catch(false),
+    /**
+     * Light. `flat` follows the sim clock, so the interface is dark once the
+     * lamps are on; the other two pin it. See `state/theme.ts`.
+     */
+    theme: z.enum(THEME_CHOICES).catch('flat'),
+    /** The two audio switches behind the volumes. Off means silent, not quiet. */
+    music: z.boolean().catch(true),
+    sound: z.boolean().catch(true),
+    /** Names over the heads of everyone else in the flat. */
+    nameplates: z.boolean().catch(true),
+    /** Whether the Lights Out card lands at the end of a sim day. */
+    lightsOut: z.boolean().catch(true),
+    whoCanSend: z.enum(REACH_CHOICES).catch('anyone'),
+    whoCanAsk: z.enum(REACH_CHOICES).catch('friends'),
   })
   .catch({
     masterVolume: 0.9,
@@ -103,10 +143,30 @@ const settingsSchema = z
     textSize: 'regular',
     stickSide: 'left',
     highContrast: false,
+    theme: 'flat',
+    music: true,
+    sound: true,
+    nameplates: true,
+    lightsOut: true,
+    whoCanSend: 'anyone',
+    whoCanAsk: 'friends',
   });
 export type Settings = z.infer<typeof settingsSchema>;
 
 const countSchema = z.number().int().nonnegative().catch(0);
+
+/**
+ * What the player owns, item id to how many. Missing means none.
+ *
+ * Derived, not stored. The register of what is owned is the line-based
+ * inventory in `state/things.ts`, where a thing has a place as well as a
+ * count — that is what lets a bought lamp stand in a corner. This record is
+ * the shape the shop's badge, the wardrobe, the Den's counters and the
+ * achievements have always read, so the things store writes it here on every
+ * movement and nothing above has to change. It is never written to disk: it
+ * is recomputed from the lines, so the two cannot drift.
+ */
+export type Owned = Readonly<Record<string, number>>;
 
 const statsSchema = z
   .object({
@@ -118,9 +178,6 @@ const statsSchema = z
   .catch({ daysSurvived: 0, choresDone: 0, rentPaid: 0, snacksStolen: 0 });
 export type PlayerStats = z.infer<typeof statsSchema>;
 
-/** What the player owns, item id to how many. Missing means none. */
-const ownedSchema = z.record(z.string(), z.number().int().positive()).catch({});
-export type Owned = z.infer<typeof ownedSchema>;
 
 /**
  * What the raccoon has on.
@@ -160,6 +217,31 @@ const buildSchema = z
   })
   .catch(DEFAULT_BUILD);
 
+/**
+ * Nights in, as the sim keeps it. The shape is `Streak` in
+ * `packages/sim/src/profile/progress.ts`; this is the save-file copy of it,
+ * validated like every other field so one bad number costs the streak alone.
+ */
+const streakSchema = z
+  .object({
+    days: z.number().int().nonnegative().catch(0),
+    best: z.number().int().nonnegative().catch(0),
+    lastDay: z.number().int().min(-1).catch(-1),
+  })
+  .catch({ days: 0, best: 0, lastDay: -1 });
+
+const FRESH_STREAK: Streak = { days: 0, best: 0, lastDay: -1 };
+
+/**
+ * The Milepost counters the rest of the profile does not already hold.
+ *
+ * A record rather than named fields: `MILEPOST_METRICS` is content, and a
+ * new Milepost should need a number added to a bag, never a save-file
+ * migration. Anything unknown is read as nought by `road()`.
+ */
+const countersSchema = z.record(z.string(), z.number().nonnegative()).catch({});
+export type Counters = z.infer<typeof countersSchema>;
+
 const persistedSchema = z.object({
   name: z.string().catch(''),
   characterId: characterIdSchema.catch(DEFAULT_CHARACTER_ID),
@@ -168,7 +250,15 @@ const persistedSchema = z.object({
   created: z.boolean().catch(false),
   /** Balance in minor units. 100 minor units is one Coin. */
   coinsMinor: z.number().int().nonnegative().catch(PURSE.start),
-  level: z.number().int().min(1).catch(1),
+  /**
+   * Experience, and only experience.
+   *
+   * A level is not stored: `levelFor` in `packages/sim` works it out from
+   * this number, so there is one progression curve in the game instead of
+   * two that can disagree. A save written before that decision carries a
+   * `level` field; it is ignored, and the level it named is recomputed from
+   * the experience beside it. See docs/DECISIONS.md, 2026-12-06.
+   */
   xp: z.number().int().nonnegative().catch(0),
   settings: settingsSchema,
   stats: statsSchema,
@@ -176,17 +266,25 @@ const persistedSchema = z.object({
   welcome: welcomeSchema.default(WELCOME_FRESH),
   /** True once the in-flat control tips have been seen through. */
   coached: z.boolean().default(false),
-  /** Everything bought from the corner shop, by item id. */
-  owned: ownedSchema.default({}),
   /** The player's own height and build, seeded from the character they pick. */
   build: buildSchema.default(DEFAULT_BUILD),
   /** What they are wearing, by slot. Defaulted so an older save still loads. */
   outfit: outfitSchema.default(BARE),
+  /**
+   * The handle other players send coins to. Lowercase, and the wallet's
+   * rules decide what is acceptable: `isUsername` in `packages/sim`.
+   */
+  handle: z.string().catch('').default(''),
+  /** The line under the name in the Den. Twelve words, the player's own. */
+  blurb: z.string().catch('').default(''),
+  /** Nights in: the run of sim days played in a row. */
+  streak: streakSchema.default(FRESH_STREAK),
+  /** The counters the Mileposts read, beyond the ones `stats` already keeps. */
+  counters: countersSchema.default({}),
+  /** The last sim day whose Lights Out card was shown. Nought means none. */
+  lightsOutDay: z.number().int().nonnegative().catch(0).default(0),
 });
 export type PersistedProfile = z.infer<typeof persistedSchema>;
-
-/** XP needed to clear a level. Flat for now; the curve lands with progression. */
-export const XP_PER_LEVEL = 1000;
 
 const DEFAULTS: PersistedProfile = {
   name: '',
@@ -194,7 +292,6 @@ const DEFAULTS: PersistedProfile = {
   personality: DEFAULT_PERSONALITY_ID,
   created: false,
   coinsMinor: PURSE.start,
-  level: 1,
   xp: 0,
   settings: {
     masterVolume: 0.9,
@@ -207,13 +304,24 @@ const DEFAULTS: PersistedProfile = {
     textSize: 'regular',
     stickSide: 'left',
     highContrast: false,
+    theme: 'flat',
+    music: true,
+    sound: true,
+    nameplates: true,
+    lightsOut: true,
+    whoCanSend: 'anyone',
+    whoCanAsk: 'friends',
   },
   stats: { daysSurvived: 0, choresDone: 0, rentPaid: 0, snacksStolen: 0 },
   welcome: WELCOME_FRESH,
   coached: false,
-  owned: {},
   build: DEFAULT_BUILD,
   outfit: BARE,
+  handle: '',
+  blurb: '',
+  streak: FRESH_STREAK,
+  counters: {},
+  lightsOutDay: 0,
 };
 
 /**
@@ -268,19 +376,51 @@ export interface ProfileStore extends PersistedProfile {
   }) => void;
   readonly setSetting: <K extends keyof Settings>(key: K, value: Settings[K]) => void;
   readonly addCoins: (amountMinor: number) => void;
-  /** Spends, and says whether it went through. The screen never does the maths. */
-  readonly buy: (itemId: string) => boolean;
-  /** Uses one up. Nothing happens if the player does not have it. */
-  readonly consume: (itemId: string) => void;
+  /** What is owned, by item id: a mirror of the lines in `state/things.ts`. */
+  readonly owned: Owned;
+  /** Called by the things store whenever a line moves. Nothing else may call it. */
+  readonly setOwned: (owned: Owned) => void;
   /**
-   * Puts an owned wearable on. Anything already in that slot comes off, and
-   * an item the player does not own, or cannot wear, changes nothing.
+   * Records what the raccoon has on, by slot. Anything already in that slot
+   * comes off: a raccoon has one head.
+   *
+   * Whether the player owns the thing is `state/things.ts`'s question, and it
+   * is asked there before this is called — the outfit is what the scene reads
+   * to hang a model, and it must be able to say "the cap, on the head"
+   * without also being the register of what is owned.
    */
   readonly wear: (itemId: string) => void;
   /** Takes whatever is in a slot off. */
   readonly takeOff: (slot: WearSlot) => void;
   /** Adds to the lifetime counters the stats screen reads. */
   readonly addStats: (delta: Partial<PlayerStats>) => void;
+  /** Adds to the counters the Mileposts read. Unknown names are allowed. */
+  readonly addCounters: (delta: Readonly<Record<string, number>>) => void;
+  /**
+   * Awards experience, and says whether it crossed a level.
+   *
+   * The curve is the sim's: `addXp` and `levelFor` in
+   * `packages/sim/src/profile/progress.ts`. The level is never stored, so
+   * the answer here is the only chance to celebrate it once.
+   */
+  readonly addXp: (amount: number) => boolean;
+  /**
+   * Sets the handle other players send coins to.
+   *
+   * Returns false and changes nothing when the wallet would not accept it,
+   * so the sheet shows one refusal and the save never holds a handle a
+   * transfer could not reach.
+   */
+  readonly setHandle: (handle: string) => boolean;
+  /** Sets the line under the name in the Den. */
+  readonly setBlurb: (blurb: string) => void;
+  /**
+   * Marks a sim day played. Safe to call twice on the same day: the second
+   * call changes nothing, which is what lets a screen call it on mount.
+   */
+  readonly touchDay: (day: number) => void;
+  /** Remembers that this sim day's Lights Out card has been read. */
+  readonly markLightsOut: (day: number) => void;
   /** Remembers whether the in-flat control tips have been seen. */
   readonly setCoached: (value: boolean) => void;
   /** Marks one welcome step cleared. Clearing the same step twice is harmless. */
@@ -308,30 +448,13 @@ export const useProfile = create<ProfileStore>((set, get) => ({
     write(snapshot(get()));
   },
 
-  buy: (itemId) => {
-    const item = SHOP_ITEMS.find((candidate) => candidate.id === itemId);
-    if (item === undefined) return false;
-    const { coinsMinor, owned } = get();
-    if (coinsMinor < item.price) return false;
-    const held = owned[itemId] ?? 0;
-    set({ coinsMinor: coinsMinor - item.price, owned: { ...owned, [itemId]: held + 1 } });
-    write(snapshot(get()));
-    return true;
-  },
+  owned: {},
 
-  consume: (itemId) => {
-    const owned = get().owned;
-    const held = owned[itemId] ?? 0;
-    if (held <= 0) return;
-    const next = { ...owned };
-    if (held === 1) delete next[itemId];
-    else next[itemId] = held - 1;
-    set({ owned: next });
-    write(snapshot(get()));
+  setOwned: (owned) => {
+    set({ owned });
   },
 
   wear: (itemId) => {
-    if ((get().owned[itemId] ?? 0) <= 0) return;
     const next = equip(get().outfit, itemId);
     if (next === get().outfit) return;
     set({ outfit: next });
@@ -355,6 +478,50 @@ export const useProfile = create<ProfileStore>((set, get) => ({
         snacksStolen: stats.snacksStolen + (delta.snacksStolen ?? 0),
       },
     });
+    write(snapshot(get()));
+  },
+
+  addCounters: (delta) => {
+    const counters = { ...get().counters };
+    for (const [key, amount] of Object.entries(delta)) {
+      if (!Number.isFinite(amount) || amount <= 0) continue;
+      counters[key] = (counters[key] ?? 0) + amount;
+    }
+    set({ counters });
+    write(snapshot(get()));
+  },
+
+  addXp: (amount) => {
+    const xp = get().xp;
+    const change = addXp({ xp, shownLevel: levelFor(xp) }, amount);
+    if (change.progress.xp === xp) return false;
+    set({ xp: change.progress.xp });
+    write(snapshot(get()));
+    return change.levelledTo !== undefined;
+  },
+
+  setHandle: (handle) => {
+    if (!isUsername(handle)) return false;
+    set({ handle: normaliseUsername(handle) });
+    write(snapshot(get()));
+    return true;
+  },
+
+  setBlurb: (blurb) => {
+    set({ blurb: blurb.trim().slice(0, BLURB_MAX) });
+    write(snapshot(get()));
+  },
+
+  touchDay: (day) => {
+    const { streak } = touchStreak(get().streak, day);
+    if (streak === get().streak) return;
+    set({ streak });
+    write(snapshot(get()));
+  },
+
+  markLightsOut: (day) => {
+    if (get().lightsOutDay === day) return;
+    set({ lightsOutDay: day });
     write(snapshot(get()));
   },
 
@@ -393,15 +560,18 @@ function snapshot(store: ProfileStore): PersistedProfile {
     personality: store.personality,
     created: store.created,
     coinsMinor: store.coinsMinor,
-    level: store.level,
     xp: store.xp,
     settings: store.settings,
     stats: store.stats,
     welcome: store.welcome,
     coached: store.coached,
-    owned: store.owned,
-    build: store.build,
+      build: store.build,
     outfit: store.outfit,
+    handle: store.handle,
+    blurb: store.blurb,
+    streak: store.streak,
+    counters: store.counters,
+    lightsOutDay: store.lightsOutDay,
   };
 }
 

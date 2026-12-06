@@ -1,9 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { DEFAULT_BUILD, PURSE, getShopItem } from '@roomate/content';
+import { DEFAULT_BUILD, PURSE } from '@roomate/content';
 import { parseProfile, useProfile } from './profile.ts';
-
-const NOODLES = 'instant-noodles';
-const CHAIN = 'gold-chain';
 
 describe('the purse and the shop', () => {
   beforeEach(() => {
@@ -14,45 +11,13 @@ describe('the purse and the shop', () => {
     expect(useProfile.getState().coinsMinor).toBe(PURSE.start);
   });
 
-  it('buys something affordable and takes the price out of the purse', () => {
-    const item = getShopItem(NOODLES);
-    expect(item).toBeDefined();
-    const price = item?.price ?? 0;
-    expect(useProfile.getState().buy(NOODLES)).toBe(true);
-    expect(useProfile.getState().coinsMinor).toBe(PURSE.start - price);
-    expect(useProfile.getState().owned[NOODLES]).toBe(1);
-  });
-
-  it('refuses what the player cannot afford and changes nothing', () => {
-    expect(useProfile.getState().buy(CHAIN)).toBe(false);
-    expect(useProfile.getState().coinsMinor).toBe(PURSE.start);
-    expect(useProfile.getState().owned[CHAIN]).toBeUndefined();
-  });
-
-  it('refuses an item that is not in the shop', () => {
-    expect(useProfile.getState().buy('a-flat-of-ones-own')).toBe(false);
-  });
-
-  it('stacks a second helping of the same food', () => {
-    useProfile.getState().buy(NOODLES);
-    useProfile.getState().buy(NOODLES);
-    expect(useProfile.getState().owned[NOODLES]).toBe(2);
-  });
-
-  it('uses one up, and drops the entry when the last one goes', () => {
-    useProfile.getState().buy(NOODLES);
-    useProfile.getState().buy(NOODLES);
-    useProfile.getState().consume(NOODLES);
-    expect(useProfile.getState().owned[NOODLES]).toBe(1);
-    useProfile.getState().consume(NOODLES);
-    expect(useProfile.getState().owned[NOODLES]).toBeUndefined();
-  });
-
-  it('ignores using something the player does not have', () => {
-    useProfile.getState().consume(NOODLES);
-    expect(useProfile.getState().owned[NOODLES]).toBeUndefined();
-  });
-
+  /*
+   * Buying, using, wearing and selling moved to `state/things.ts`, which
+   * holds the line-based inventory and calls the one purchase path in
+   * `packages/sim`. Those rules are tested in `things.test.ts`; what is left
+   * here is what the profile still owns: the purse, the counters and the
+   * save file.
+   */
   it('adds up the lifetime counters the stats screen reads', () => {
     useProfile.getState().addStats({ daysSurvived: 1, choresDone: 3 });
     useProfile.getState().addStats({ daysSurvived: 1, rentPaid: 1 });
@@ -88,7 +53,6 @@ describe('reading an older or damaged save', () => {
     },
     stats: { daysSurvived: 3, choresDone: 9, rentPaid: 1, snacksStolen: 4 },
     welcome: { done: [], skipped: true },
-    owned: { 'instant-noodles': 2 },
     build: { height: 1, girth: 1 },
   };
 
@@ -117,10 +81,10 @@ describe('reading an older or damaged save', () => {
   });
 
   it('fills in a field an older build never wrote', () => {
-    const { owned, ...older } = GOOD;
-    expect(owned).toBeDefined();
+    const { welcome, ...older } = GOOD;
+    expect(welcome).toBeDefined();
     const profile = parseProfile(older);
-    expect(profile.owned).toEqual({});
+    expect(profile.welcome).toEqual({ done: [], skipped: false });
     expect(profile.name).toBe('Pebble');
   });
 

@@ -1,37 +1,54 @@
 import { useState } from 'react';
-import { Backpack, BadgeCheck, Shirt, Utensils } from 'lucide-react';
+import { Backpack, BadgeCheck, Coins, Home, Package, Shirt, Utensils } from 'lucide-react';
 import {
+  buyable,
   formatCoinsFull,
   formatList,
   formatNumber,
   getShopItem,
-  isWearable,
-  isWearing,
-  wearableFor,
-  NEED_DISPLAY,
-  SHOP_CATEGORY_LABEL,
-  SHOP_ITEMS,
+  isPlaceable,
+  slotFor,
   t,
+  NEED_DISPLAY,
+  type Buyable,
   type NeedKey,
-  type WearSlot,
-  type ShopCategory,
-  type ShopItemDef,
 } from '@roomate/content';
-import { Badge, Button, EmptyState, Panel, Screen, Sheet, TabBar, vars } from '../ui/index.ts';
+import { ITEM_PLACES, type ItemPlace, type OwnedItem } from '@roomate/sim';
+import {
+  Badge,
+  Button,
+  EmptyState,
+  Modal,
+  Panel,
+  Screen,
+  Sheet,
+  TabBar,
+  vars,
+} from '../ui/index.ts';
+import { feedback } from '../ui/index.ts';
 import { SHELL_TABS } from './navigation.tsx';
-import { useProfile } from '../state/profile.ts';
 import { isRoute, useRouter } from '../state/router.ts';
+import { useJarClock } from '../state/jar.ts';
+import { useThings, sellPriceMinor } from '../state/things.ts';
+import { useToasts } from '../state/toasts.ts';
 import { ItemIcon } from './parts/itemIcons.tsx';
 import { SubHeader } from './SubHeader.tsx';
 import styles from './parts/itemGrid.module.css';
 
 /**
- * What the player is carrying.
+ * The bag: every thing the player owns, and where each one is.
  *
- * Driven by the same stock list as the shop, so an item can only be here if
- * it was bought. Food can be used up; a keepsake stays. The empty state is
- * honest and takes you to the shop rather than apologising.
+ * This used to be a grid of counts, which could tell you that you had three
+ * tins and nothing else. A thing has a place now — in the bag, on the
+ * raccoon, standing in the flat, or in the cupboard — so this is four
+ * shelves, and tapping one opens the three things you can actually do with
+ * it: use it, wear it, or put it away. Furniture gets a fourth: put it down
+ * in the flat.
+ *
+ * Every movement is a call into `packages/sim` through the things store. No
+ * count is incremented here and no coin is counted here.
  */
+
 /** "Hunger and Sanity" — the needs an item fills, in the player's words. */
 function fills(deltas: Partial<Record<NeedKey, number>>): string {
   return formatList(
@@ -41,25 +58,54 @@ function fills(deltas: Partial<Record<NeedKey, number>>): string {
   );
 }
 
+/** What each shelf is called, and the icon on its heading. */
+const SHELF: Readonly<Record<ItemPlace, { readonly label: string; readonly icon: React.JSX.Element }>> =
+  {
+    carried: {
+      label: t('inventory.shelf.carried'),
+      icon: <Backpack size={16} strokeWidth={2.6} aria-hidden />,
+    },
+    worn: {
+      label: t('inventory.shelf.worn'),
+      icon: <Shirt size={16} strokeWidth={2.6} aria-hidden />,
+    },
+    flat: {
+      label: t('inventory.shelf.flat'),
+      icon: <Home size={16} strokeWidth={2.6} aria-hidden />,
+    },
+    stored: {
+      label: t('inventory.shelf.stored'),
+      icon: <Package size={16} strokeWidth={2.6} aria-hidden />,
+    },
+  };
+
 export function InventoryScreen(): React.JSX.Element {
   const go = useRouter((s) => s.go);
   const back = useRouter((s) => s.back);
-  const owned = useProfile((s) => s.owned);
-  const outfit = useProfile((s) => s.outfit);
-  const wear = useProfile((s) => s.wear);
-  const takeOff = useProfile((s) => s.takeOff);
-  const [open, setOpen] = useState<string | null>(null);
-  const shown: ShopItemDef | undefined = open === null ? undefined : getShopItem(open);
+  const lines = useThings((s) => s.items);
+  const placements = useThings((s) => s.placements);
+  const putOn = useThings((s) => s.putOn);
+  const takeOff = useThings((s) => s.takeOff);
+  const putAway = useThings((s) => s.putAway);
+  const sell = useThings((s) => s.sell);
+  const pickUp = useThings((s) => s.pickUp);
+  const pushToast = useToasts((s) => s.push);
+  const at = useJarClock();
+  const [openId, setOpenId] = useState<number | null>(null);
+  const [selling, setSelling] = useState<OwnedItem | null>(null);
 
-  const held = SHOP_ITEMS.map((item) => ({ item, count: owned[item.id] ?? 0 })).filter(
-    (entry) => entry.count > 0,
-  );
-  const total = held.reduce((sum, entry) => sum + entry.count, 0);
-  /* Grouped by shelf, in the order the catalogue lists them. */
-  const shelves: readonly [ShopCategory, typeof held][] = [
-    ...new Set(held.map((entry) => entry.item.category)),
-  ].map((category) => [category, held.filter((entry) => entry.item.category === category)]);
-  const worth = held.reduce((sum, entry) => sum + entry.count * entry.item.price, 0);
+  const open = openId === null ? undefined : lines.find((line) => line.id === openId);
+  const shown = open === undefined ? undefined : buyable(open.itemId);
+
+  const total = lines.reduce((sum, line) => sum + line.count, 0);
+  const worth = lines.reduce((sum, line) => sum + line.paidMinor, 0);
+  const shelves = ITEM_PLACES.map(
+    (place) => [place, lines.filter((line) => line.place === place)] as const,
+  ).filter(([, held]) => held.length > 0);
+
+  const close = (): void => {
+    setOpenId(null);
+  };
 
   return (
     /*
@@ -68,7 +114,7 @@ export function InventoryScreen(): React.JSX.Element {
      */
     <Screen
       fill
-      wide={held.length > 0}
+      wide={lines.length > 0}
       testId="inventory-screen"
       header={
         <SubHeader
@@ -88,7 +134,7 @@ export function InventoryScreen(): React.JSX.Element {
         />
       }
     >
-      {held.length === 0 ? null : (
+      {lines.length === 0 ? null : (
         <Panel>
           <div className={styles.summary}>
             <div>
@@ -120,7 +166,7 @@ export function InventoryScreen(): React.JSX.Element {
       )}
 
       <Panel title={t('inventory.heading')} fill>
-        {held.length === 0 ? (
+        {lines.length === 0 ? (
           <div className={styles.centre}>
             <EmptyState
               icon={<Backpack size={40} strokeWidth={2} />}
@@ -141,75 +187,54 @@ export function InventoryScreen(): React.JSX.Element {
             />
           </div>
         ) : (
-          shelves.map(([category, entries]) => (
-            <section key={category} className={styles.shelf}>
-              <h3 className={styles.shelfName}>{SHOP_CATEGORY_LABEL[category]}</h3>
+          shelves.map(([place, held]) => (
+            <section key={place} className={styles.shelf} data-testid={`inventory-shelf-${place}`}>
+              <h3 className={styles.shelfName}>{SHELF[place].label}</h3>
               <ul className={styles.grid}>
-                {entries.map(({ item, count }, index) => (
-                  <li
-                    key={item.id}
-                    className={styles.tile}
-                    style={vars({ '--i': String(index) })}
-                    data-testid={`inventory-item-${item.id}`}
-                  >
-                    <button
-                      type="button"
-                      className={styles.tileOpen}
-                      onClick={() => {
-                        setOpen(item.id);
-                      }}
-                      aria-label={t('inventory.open.n', { name: item.name })}
-                      data-testid={`inventory-open-${item.id}`}
+                {held.map((line, index) => {
+                  const item = buyable(line.itemId);
+                  if (item === undefined) return null;
+                  const standing = placements.some((spot) => spot.lineId === line.id);
+                  return (
+                    <li
+                      key={line.id}
+                      className={styles.tile}
+                      style={vars({ '--i': String(index) })}
+                      data-testid={`inventory-item-${line.itemId}`}
                     >
-                      <span className={styles.art} aria-hidden="true">
-                        <ItemIcon icon={item.icon} />
-                      </span>
-                      <span className={styles.name}>{item.name}</span>
-                      <span className={styles.line}>{item.line}</span>
-                    </button>
-                    <div className={styles.foot}>
-                      {isWearable(item.id) ? (
-                        <span
-                          className={styles.ownedTag}
-                          data-testid={`inventory-wear-tag-${item.id}`}
-                        >
-                          <Shirt size={16} strokeWidth={2.6} aria-hidden />
-                          {isWearing(outfit, item.id)
-                            ? t('inventory.wearing')
-                            : t('inventory.sheet.wear')}
+                      <button
+                        type="button"
+                        className={styles.tileOpen}
+                        onClick={() => {
+                          setOpenId(line.id);
+                        }}
+                        aria-label={t('inventory.open.n', { name: item.name })}
+                        data-testid={`inventory-open-${line.itemId}`}
+                      >
+                        <span className={styles.art} aria-hidden="true">
+                          <ItemIcon icon={getShopItem(line.itemId)?.icon ?? 'key'} />
                         </span>
-                      ) : item.use !== undefined ? (
-                        /*
-                         * Not a use button. Using a thing changes how the
-                         * raccoon feels, and that only means something while
-                         * a day is running — so the sheet behind this tile
-                         * offers the way into the flat, where the bar moves
-                         * in front of you. A Use button out here would only
-                         * delete the item.
-                         */
-                        <span className={styles.ownedTag} data-testid={`inventory-use-${item.id}`}>
-                          <Utensils size={16} strokeWidth={2.6} aria-hidden />
-                          {t('inventory.use')}
+                        <span className={styles.name}>{item.name}</span>
+                        <span className={styles.line}>{item.line}</span>
+                      </button>
+                      <div className={styles.foot}>
+                        <TileTag item={item} place={line.place} standing={standing} />
+                      </div>
+                      {line.count > 1 ? (
+                        <span className={styles.badge}>
+                          <Badge
+                            tone="jade"
+                            label={t('inventory.carried.n', {
+                              count: formatNumber(line.count),
+                            })}
+                          >
+                            {line.count}
+                          </Badge>
                         </span>
-                      ) : (
-                        <span className={styles.ownedTag}>
-                          <BadgeCheck size={16} strokeWidth={2.6} aria-hidden />
-                          {t('inventory.keep')}
-                        </span>
-                      )}
-                    </div>
-                    {count > 1 ? (
-                      <span className={styles.badge}>
-                        <Badge
-                          tone="jade"
-                          label={t('inventory.carried.n', { count: formatNumber(count) })}
-                        >
-                          {count}
-                        </Badge>
-                      </span>
-                    ) : null}
-                  </li>
-                ))}
+                      ) : null}
+                    </li>
+                  );
+                })}
               </ul>
             </section>
           ))
@@ -219,16 +244,14 @@ export function InventoryScreen(): React.JSX.Element {
       <Sheet
         open={shown !== undefined}
         title={shown?.name ?? t('inventory.title')}
-        onClose={() => {
-          setOpen(null);
-        }}
+        onClose={close}
         testId="inventory-sheet"
       >
-        {shown === undefined ? null : (
+        {shown === undefined || open === undefined ? null : (
           <div className={styles.sheet}>
             <div className={styles.sheetHead}>
               <span className={styles.art} aria-hidden="true">
-                <ItemIcon icon={shown.icon} size={34} />
+                <ItemIcon icon={getShopItem(open.itemId)?.icon ?? 'key'} size={34} />
               </span>
               <div className={styles.sheetText}>
                 <span className={styles.name}>{shown.name}</span>
@@ -237,37 +260,84 @@ export function InventoryScreen(): React.JSX.Element {
             </div>
             <dl className={styles.receipt}>
               <dt className={styles.receiptLabel}>{t('inventory.count')}</dt>
-              <dd className={styles.receiptValue}>
-                {formatNumber(owned[shown.id] ?? 0)}
-              </dd>
-              <dt className={styles.receiptLabel}>{t('inventory.sheet.worth')}</dt>
+              <dd className={styles.receiptValue}>{formatNumber(open.count)}</dd>
+              <dt className={styles.receiptLabel}>{t('inventory.paid')}</dt>
               <dd className={styles.receiptValue}>
                 <img className={styles.coin} src="/brand/coin.svg" alt="" width={16} height={16} />
-                {formatCoinsFull(shown.price)}
+                {formatCoinsFull(open.paidMinor)}
+              </dd>
+              <dt className={styles.receiptLabel}>{SHELF[open.place].label}</dt>
+              <dd className={styles.receiptValue}>
+                {open.place === 'flat'
+                  ? placements.some((spot) => spot.lineId === open.id)
+                    ? t('inventory.standing')
+                    : t('inventory.nowhere')
+                  : formatNumber(open.count)}
               </dd>
             </dl>
-            {isWearable(shown.id) ? (
-              <WearActions
-                itemId={shown.id}
-                outfit={outfit}
-                onWear={wear}
-                onTakeOff={takeOff}
-                onWardrobe={() => {
-                  setOpen(null);
-                  go('wardrobe');
+
+            {slotFor(open.itemId) !== undefined ? (
+              <Button
+                block
+                variant={open.place === 'worn' ? 'secondary' : 'primary'}
+                onClick={() => {
+                  const slot = slotFor(open.itemId);
+                  if (open.place === 'worn' && slot !== undefined) takeOff(slot);
+                  else {
+                    putOn(open.id);
+                    pushToast(t('inventory.worn.toast'), 'info');
+                  }
+                  feedback('confirm');
+                  close();
                 }}
-              />
-            ) : shown.use === undefined ? (
-              <p className={styles.line}>{t('inventory.sheet.keeponly')}</p>
-            ) : (
+                testId={`inventory-sheet-wear-${open.itemId}`}
+              >
+                {open.place === 'worn' ? t('inventory.sheet.takeoff') : t('inventory.sheet.wear')}
+              </Button>
+            ) : null}
+
+            {isPlaceable(open.itemId) ? (
+              <>
+                <Button
+                  block
+                  onClick={() => {
+                    close();
+                    go('place');
+                  }}
+                  testId={`inventory-sheet-place-${open.itemId}`}
+                >
+                  {placements.some((spot) => spot.lineId === open.id)
+                    ? t('inventory.sheet.move')
+                    : t('inventory.sheet.place')}
+                </Button>
+                {placements.some((spot) => spot.lineId === open.id) ? (
+                  <Button
+                    block
+                    variant="secondary"
+                    onClick={() => {
+                      pickUp(open.id);
+                      feedback('cancel');
+                      close();
+                    }}
+                    testId={`inventory-sheet-lift-${open.itemId}`}
+                  >
+                    {t('inventory.sheet.lift')}
+                  </Button>
+                ) : null}
+              </>
+            ) : null}
+
+            {getShopItem(open.itemId)?.use !== undefined ? (
               <>
                 <p className={styles.line}>
-                  {t('inventory.sheet.fills', { needs: fills(shown.use.needDeltas) })}
+                  {t('inventory.sheet.fills', {
+                    needs: fills(getShopItem(open.itemId)?.use?.needDeltas ?? {}),
+                  })}
                 </p>
                 <Button
                   block
                   onClick={() => {
-                    setOpen(null);
+                    close();
                     go('play');
                   }}
                   testId="inventory-sheet-use"
@@ -275,54 +345,143 @@ export function InventoryScreen(): React.JSX.Element {
                   {t('inventory.sheet.use')}
                 </Button>
               </>
+            ) : null}
+
+            {open.place === 'stored' || open.place === 'worn' ? null : (
+              <Button
+                block
+                variant="secondary"
+                onClick={() => {
+                  putAway(open.id);
+                  pushToast(t('inventory.stored.toast'), 'info');
+                  close();
+                }}
+                testId={`inventory-sheet-putaway-${open.itemId}`}
+              >
+                {t('inventory.sheet.putaway')}
+              </Button>
             )}
+
+            <Button
+              block
+              variant="secondary"
+              icon={<Coins size={18} strokeWidth={2.6} />}
+              onClick={() => {
+                setSelling(open);
+                close();
+              }}
+              testId={`inventory-sheet-sell-${open.itemId}`}
+            >
+              {t('inventory.sheet.sell')}
+            </Button>
           </div>
         )}
       </Sheet>
+
+      <Modal
+        open={selling !== null}
+        title={t('inventory.sell.title')}
+        onClose={() => {
+          setSelling(null);
+        }}
+        actions={
+          <>
+            <Button
+              variant="secondary"
+              onClick={() => {
+                setSelling(null);
+              }}
+              testId="inventory-sell-keep"
+            >
+              {t('inventory.sell.keep')}
+            </Button>
+            <Button
+              feedback="none"
+              onClick={() => {
+                if (selling === null) return;
+                const done = sell(selling.id, at);
+                setSelling(null);
+                if (done.ok) {
+                  feedback('coin');
+                  pushToast(t('inventory.sold.toast'), 'info');
+                } else {
+                  feedback('error');
+                  pushToast(done.reason, 'warning');
+                }
+              }}
+              testId="inventory-sell-go"
+            >
+              {t('inventory.sell.go')}
+            </Button>
+          </>
+        }
+        testId="inventory-sell-modal"
+      >
+        {selling === null ? null : (
+          <div className={styles.confirm}>
+            <span className={styles.name}>{buyable(selling.itemId)?.name ?? ''}</span>
+            <span className={styles.line}>{t('inventory.sell.line')}</span>
+            <span className={styles.price}>
+              <img className={styles.coin} src="/brand/coin.svg" alt="" width={18} height={18} />
+              {formatCoinsFull(sellPriceMinor(selling.itemId))}
+            </span>
+          </div>
+        )}
+      </Modal>
     </Screen>
   );
 }
 
-interface WearActionsProps {
-  readonly itemId: string;
-  readonly outfit: Readonly<Partial<Record<WearSlot, string>>>;
-  readonly onWear: (itemId: string) => void;
-  readonly onTakeOff: (slot: WearSlot) => void;
-  readonly onWardrobe: () => void;
+interface TileTagProps {
+  readonly item: Buyable;
+  readonly place: ItemPlace;
+  readonly standing: boolean;
 }
 
-/**
- * Putting a thing on, from the inventory.
- *
- * The slot rules live in `packages/content` and the outfit lives in the
- * profile; this only asks. The wardrobe is one tap away because that is
- * where the raccoon is standing there wearing it.
- */
-function WearActions({
-  itemId,
-  outfit,
-  onWear,
-  onTakeOff,
-  onWardrobe,
-}: WearActionsProps): React.JSX.Element {
-  const wearable = wearableFor(itemId);
-  const on = isWearing(outfit, itemId);
+/** The one line along the bottom of a tile: what this thing is for. */
+function TileTag({ item, place, standing }: TileTagProps): React.JSX.Element {
+  if (place === 'worn') {
+    return (
+      <span className={styles.ownedTag}>
+        <Shirt size={16} strokeWidth={2.6} aria-hidden />
+        {t('inventory.wearing')}
+      </span>
+    );
+  }
+  if (place === 'flat') {
+    return (
+      <span className={styles.ownedTag}>
+        <Home size={16} strokeWidth={2.6} aria-hidden />
+        {standing ? t('inventory.standing') : t('inventory.nowhere')}
+      </span>
+    );
+  }
+  if (item.wearSlot !== undefined) {
+    return (
+      <span className={styles.ownedTag}>
+        <Shirt size={16} strokeWidth={2.6} aria-hidden />
+        {t('inventory.sheet.wear')}
+      </span>
+    );
+  }
+  if (item.consumable) {
+    /*
+     * Not a use button. Using a thing changes how the raccoon feels, and that
+     * only means something while a day is running — so the sheet behind this
+     * tile offers the way into the flat, where the bar moves in front of you.
+     * A Use button out here would only delete the item.
+     */
+    return (
+      <span className={styles.ownedTag}>
+        <Utensils size={16} strokeWidth={2.6} aria-hidden />
+        {t('inventory.use')}
+      </span>
+    );
+  }
   return (
-    <>
-      <Button
-        block
-        variant={on ? 'secondary' : 'primary'}
-        onClick={() => {
-          if (on && wearable !== undefined) onTakeOff(wearable.slot);
-          else onWear(itemId);
-        }}
-        testId={`inventory-sheet-wear-${itemId}`}
-      >
-        {on ? t('inventory.sheet.takeoff') : t('inventory.sheet.wear')}
-      </Button>
-      <Button block variant="secondary" onClick={onWardrobe} testId="inventory-sheet-wardrobe">
-        {t('inventory.wardrobe')}
-      </Button>
-    </>
+    <span className={styles.ownedTag}>
+      <BadgeCheck size={16} strokeWidth={2.6} aria-hidden />
+      {t('inventory.keep')}
+    </span>
   );
 }

@@ -1,0 +1,168 @@
+/*
+ * Put it down. Phone first: a rail of the things waiting for a corner, the
+ * room picker, then the plan at the width of the screen with one action under
+ * it. Everything that is tapped sits in the lower half, inside the thumb
+ * zone, and nothing needs a second hand or a hover.
+ */
+
+.picker {
+  display: flex;
+  gap: var(--s-2);
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-bottom: var(--s-1);
+  -webkit-overflow-scrolling: touch;
+}
+
+.picker::-webkit-scrollbar {
+  display: none;
+}
+
+.thing {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s-1);
+  width: 6.5rem;
+  min-height: var(--touch-min);
+  padding: var(--s-2);
+  border: var(--outline-w) solid var(--c-night-line);
+  border-radius: var(--radius-m);
+  background: var(--c-night-lift);
+  color: var(--c-cream);
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+  transition:
+    transform var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out),
+    background var(--dur-fast) var(--ease-out);
+}
+
+.thing:hover {
+  border-color: var(--c-gold);
+}
+
+.thing:active {
+  transform: scale(0.97);
+  box-shadow: var(--shadow-press);
+}
+
+.thingOn {
+  border-color: var(--c-gold);
+  background: rgb(245 180 39 / 12%);
+}
+
+.thingName {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: var(--t-small);
+  line-height: var(--lh-heading);
+}
+
+.thingWhere {
+  font-size: var(--t-small);
+  color: var(--c-ink-soft);
+}
+
+.rooms {
+  display: flex;
+  gap: var(--s-2);
+  overflow-x: auto;
+  scrollbar-width: none;
+  margin-top: var(--s-3);
+  padding-bottom: var(--s-1);
+}
+
+.rooms::-webkit-scrollbar {
+  display: none;
+}
+
+/* The plan: one square per quarter metre of the room being looked at. */
+.plan {
+  display: grid;
+  grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+  gap: 1px;
+  width: 100%;
+  margin: var(--s-3) 0 var(--s-2);
+  padding: var(--s-1);
+  border: var(--outline-w) solid var(--c-night-line);
+  border-radius: var(--radius-m);
+  background: var(--c-night-deep);
+  touch-action: manipulation;
+}
+
+.cell {
+  aspect-ratio: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 2px;
+  background: var(--c-plan-living);
+  cursor: pointer;
+  transition:
+    background var(--dur-fast) var(--ease-out),
+    outline-color var(--dur-fast) var(--ease-out);
+}
+
+/* A square this thing will not stand on. Pale, not red: nothing is wrong yet. */
+.blocked {
+  background: var(--c-night-edge);
+  cursor: not-allowed;
+}
+
+/* Where something of the player's own is already standing. */
+.taken {
+  background: var(--c-jade-deep);
+  cursor: pointer;
+}
+
+.free:hover {
+  background: var(--c-plan-sleep);
+}
+
+.chosen {
+  background: var(--c-gold);
+  outline: var(--outline-w) solid var(--c-cream);
+  outline-offset: -2px;
+}
+
+.note {
+  margin: 0;
+  font-size: var(--t-small);
+  color: var(--c-ink-soft);
+}
+
+.refusal {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--t-small);
+  font-weight: 700;
+  color: var(--c-coral-text);
+}
+
+.actions {
+  display: flex;
+  gap: var(--s-2);
+  margin-top: var(--s-2);
+}
+
+.actions > * {
+  flex: 1;
+}
+
+.centre {
+  display: grid;
+  place-items: center;
+  min-height: 14rem;
+}
+
+/* From the tablet up the plan gets the room it is given, side by side with
+   the rail, rather than growing into a wall of squares. */
+@media (min-width: 48rem) {
+  .plan {
+    max-width: 34rem;
+    margin-inline: auto;
+  }
+}

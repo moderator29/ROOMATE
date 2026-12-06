@@ -14,7 +14,7 @@
  * replaces rendered the model a second time into a depth target every frame.
  */
 
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { useAnimations, useGLTF } from '@react-three/drei';
 import { BufferAttribute, BufferGeometry, MathUtils, Mesh, type Group } from 'three';
@@ -26,6 +26,7 @@ import {
   getCharacter,
   type CharacterBuild,
   type CharacterId,
+  type Outfit,
 } from '@roomate/content';
 import {
   CHARACTER_HEIGHT_M,
@@ -33,6 +34,7 @@ import {
   measureNormalisation,
 } from '../normaliseCharacter.ts';
 import { useRouter } from '../../state/router.ts';
+import { WornItems } from '../WornItems.tsx';
 import { StudioGround } from './StudioGround.tsx';
 import { StudioLights } from './StudioLights.tsx';
 import { StudioSweep } from './StudioSweep.tsx';
@@ -70,6 +72,8 @@ interface ModelProps {
   readonly clip: StageClip;
   readonly turn: { readonly current: StageTurn };
   readonly build: CharacterBuild;
+  /** What the raccoon has on, for the wardrobe and the shop's try-on. */
+  readonly worn?: Outfit | undefined;
   readonly settle: Settle;
   readonly onStats?: ((stats: StageStats) => void) | undefined;
 }
@@ -81,12 +85,20 @@ function Model({
   clip,
   turn,
   build,
+  worn,
   settle,
   onStats,
 }: ModelProps): React.JSX.Element {
   const wrapper = useRef<Group>(null);
   const breath = useRef<Group>(null);
+  const seat = useRef<Group>(null);
   const seated = useRef(false);
+  /* Worn things look their socket up in the rig, which the first render has
+   * not built yet. One flag after mount, as the world rig does it. */
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => {
+    setMounted(true);
+  }, []);
   const frames = useRef(0);
   const landedAt = useRef(0);
   /** False until the raccoon has taken his opening angle without easing into it. */
@@ -193,10 +205,16 @@ function Model({
   // Height and build scale the whole raccoon, outside the group the
   // normalisation seats, so the two never fight over one transform.
   return (
-    <group scale={[build.girth, build.height, build.girth]}>
+    <group ref={seat} scale={[build.girth, build.height, build.girth]}>
       <group ref={breath}>
         <primitive ref={wrapper} object={scene} />
       </group>
+      {/*
+        The same sockets the flat uses, so the cap the wardrobe shows you is
+        the cap that walks around the living room. Inside the build wrapper,
+        where a metre is a metre on this raccoon.
+      */}
+      {worn === undefined || !mounted ? null : <WornItems outfit={worn} root={seat.current} />}
     </group>
   );
 }
@@ -233,6 +251,8 @@ export interface RaccoonStageProps {
   readonly turn: { readonly current: StageTurn };
   /** Height and build. Defaults to the raccoon exactly as it was generated. */
   readonly build?: CharacterBuild;
+  /** What the raccoon has on, by slot. */
+  readonly worn?: Outfit | undefined;
   /** Called once the model is in, for the character test's read-out. */
   readonly onStats?: ((stats: StageStats) => void) | undefined;
 }
@@ -244,6 +264,7 @@ export function RaccoonStage({
   clip = 'idle',
   turn,
   build = DEFAULT_BUILD,
+  worn,
   onStats,
 }: RaccoonStageProps): React.JSX.Element | null {
   const model = getCharacter(characterId).model;
@@ -269,6 +290,7 @@ export function RaccoonStage({
         clip={clip}
         turn={turn}
         build={build}
+        worn={worn}
         settle={settle}
         onStats={onStats}
       />

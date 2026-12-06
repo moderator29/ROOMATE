@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { MARKET_ROW_MARKET, getShopItem } from '@roomate/content';
-import { priceAt, purchase, stallOf, stallSelling } from './market.js';
+import { MARKET_REFUSAL, MARKET_ROW_MARKET, getShopItem } from '@roomate/content';
+import { priceAt, purchase, stallOf, stallSelling, type PurchaseRefusal } from './market.js';
 
 const market = MARKET_ROW_MARKET;
 const noodles = getShopItem('instant-noodles');
@@ -78,5 +78,17 @@ describe('buying at the market', () => {
     const stall = stallOf(market, 'stall-secondhand');
     if (stall === null) throw new Error('no stall');
     expect(priceAt(market, stall, 30_000) % 100).toBe(0);
+  });
+
+  it('has a line to say for every way a purchase can fail', () => {
+    const reasons: PurchaseRefusal[] = [
+      'not-stocked',
+      'not-enough-coins',
+      'hands-full',
+      'bad-quantity',
+    ];
+    for (const reason of reasons) {
+      expect(MARKET_REFUSAL[reason].length).toBeGreaterThan(0);
+    }
   });
 });

@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { TRAVEL_MODES } from '@roomate/content';
-import { canAfford, travelCost, travelOptions } from './travel.js';
+import { HOME_UNIT, MARKET_BUILDING, SEED_PLACES, TRAVEL_MODES } from '@roomate/content';
+import { placeId } from './address.js';
+import { worldGraphFrom } from './graph.js';
+import { canAfford, travelBetween, travelCost, travelOptions } from './travel.js';
 
 const walk = TRAVEL_MODES[0];
 const cab = TRAVEL_MODES[1];
@@ -36,5 +38,20 @@ describe('getting around', () => {
   it('puts the quickest way first', () => {
     const options = travelOptions(2000, TRAVEL_MODES);
     expect(options[0]?.mode.id).toBe('cab');
+  });
+
+  it('prices a real journey across the world graph', () => {
+    const graph = worldGraphFrom(SEED_PLACES);
+    const options = travelBetween(
+      graph,
+      placeId(...HOME_UNIT.split('/')),
+      placeId(...MARKET_BUILDING.split('/')),
+      TRAVEL_MODES,
+    );
+    const walk = options.find((option) => option.mode.id === 'walk');
+    // Market Row is a walk across the neighbourhood, not a fare.
+    expect(walk?.offered).toBe(true);
+    expect(walk?.coins).toBe(0);
+    expect(options.find((option) => option.mode.id === 'cab')?.offered).toBe(false);
   });
 });

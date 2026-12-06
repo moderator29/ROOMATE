@@ -35,10 +35,3 @@ export const TRAVEL_MODES = [
     minDistanceM: 150,
   },
 ] as const;
-
-/** What the cab says when it is not worth it. Twelve words or fewer. */
-export const TRAVEL_COPY = {
-  tooClose: 'That is a walk, not a fare.',
-  cannotAfford: 'The meter wants more than you have.',
-  walking: 'You walk. It is free and it is slow.',
-} as const;

@@ -59,9 +59,3 @@ export function materialFor(part: KitPart): Material {
   cache.set(kind, made);
   return made;
 }
-
-/** Drops every cached material. The preview harness calls this on teardown. */
-export function disposeDistrictMaterials(): void {
-  for (const material of cache.values()) material.dispose();
-  cache.clear();
-}

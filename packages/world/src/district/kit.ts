@@ -37,29 +37,6 @@ export type KitPart =
   | 'planter'
   | 'stall';
 
-export const KIT_PARTS: readonly KitPart[] = [
-  'road',
-  'pavement',
-  'base',
-  'band',
-  'window',
-  'door',
-  'shopfront',
-  'awning',
-  'sign',
-  'balcony',
-  'roof',
-  'stair',
-  'trunk',
-  'crown',
-  'post',
-  'bench',
-  'bin',
-  'car',
-  'planter',
-  'stall',
-];
-
 /** One box. The renderer turns a list of these into instanced meshes. */
 export interface KitInstance {
   readonly part: KitPart;

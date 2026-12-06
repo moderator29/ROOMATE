@@ -98,32 +98,29 @@
   }
 }
 
-/*
- * Two columns, from the ROOM_QUERY in ui/useMediaQuery.ts up.
- *
- * For a screen that is a short stack of panels: side by side they fill the
- * frame and both are read without scrolling, where stacked they were a ribbon
- * down the middle of a laptop. Panels sit at the top of their column rather
- * than stretching, so a two-line panel never becomes a tall empty box next to
- * a full one.
- */
+/* From the ROOM_QUERY in ui/useMediaQuery.ts up: a tablet turned sideways,
+   or a laptop. */
 @media (min-width: 1000px) {
+  /*
+   * Two columns, for a screen that is a short stack of panels: side by side
+   * they fill the frame and both are read without scrolling, where stacked
+   * they were a ribbon down the middle of a laptop. Panels sit at the top of
+   * their column rather than stretching, so a two-line panel never becomes a
+   * tall empty box beside a full one.
+   */
   .split .inner {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     align-items: start;
     max-width: var(--shell-max-room);
   }
-}
 
-/*
- * The navigation moves off the bottom edge and down the left side once the
- * window is wide: a thumb bar is for thumbs, and a laptop has none. The
- * header sits beside the rail, so the rail is the full height of the window
- * and the content keeps its own top bar. Width: the ROOM_QUERY in
- * ui/useMediaQuery.ts.
- */
-@media (min-width: 1000px) {
+  /*
+   * The navigation moves off the bottom edge and down the left side: a thumb
+   * bar is for thumbs, and a laptop has none. The header sits beside the
+   * rail, so the rail is the full height of the window and the content keeps
+   * its own top bar.
+   */
   .hasNav {
     display: grid;
     grid-template-columns: var(--shell-rail-w) minmax(0, 1fr);

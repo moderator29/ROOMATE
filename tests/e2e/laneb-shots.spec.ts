@@ -112,7 +112,16 @@ test('the shell screens, with a week behind them', async ({ page }) => {
     await page.goto(`/${hash}`);
     await expect(page.getByTestId(testId)).toBeVisible();
     await page.waitForTimeout(700);
-    await page.screenshot({ path: `${OUT}/${file}-${size}.png`, fullPage: true });
+    await page.screenshot({ path: `${OUT}/${file}-${size}.png` });
+    /*
+     * The screen is its own scroll container, so a full-page shot stops at
+     * the fold. The panels below it are the new ones, so they get a shutter
+     * of their own rather than going unreviewed.
+     */
+    await page.mouse.move(viewport.width / 2, viewport.height / 2);
+    await page.mouse.wheel(0, 1800);
+    await page.waitForTimeout(400);
+    await page.screenshot({ path: `${OUT}/${file}-lower-${size}.png` });
   }
 
   expect(errors).toEqual([]);

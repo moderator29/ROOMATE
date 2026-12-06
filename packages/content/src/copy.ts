@@ -580,6 +580,8 @@ export const SHELL_COPY = {
   'map.room.bed': 'Sleeps in the {room}',
   'map.legend.rooms': 'Rooms of the flat',
   'map.action.play': 'Walk in',
+  'map.level.label': 'How close to look',
+  'map.none': 'Nothing to show at this level yet.',
 
   /*
    * Events. The house events the director can roll, read off the same table
@@ -587,7 +589,7 @@ export const SHELL_COPY = {
    */
   'events.house.heading': 'What the flat can throw at you',
   'events.house.note': 'Every one is a choice with a price. These can land now.',
-  'events.house.later': 'Later today',
+  'events.house.now': 'Could land now',
   'events.house.anytime': 'Any hour',
   'events.house.choices.n': '{count} ways out',
   'events.phase.now': 'It is {phase} in the flat',

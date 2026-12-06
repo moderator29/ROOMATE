@@ -1,22 +1,36 @@
+import { useState } from 'react';
 import { House, MapPin } from 'lucide-react';
 import {
   CHARACTERS,
   INTERACTIONS,
   NEED_DISPLAY,
   ROOMMATES,
+  MAP_LEVEL_LABEL,
   WORLD_AREAS,
   formatList,
   formatNumber,
   placeAt,
   placeOfObject,
   t,
+  worldMapSource,
   type CharacterId,
   type InteractionDef,
   type NeedKey,
-  type WorldAreaDef,
+  type MapLevel,
+  type MapPlace,
+  type MapView,
   type WorldPlaceDef,
 } from '@roomate/content';
-import { Badge, Button, Panel, Screen, TabBar, cx, vars } from '../ui/index.ts';
+import {
+  Badge,
+  Button,
+  Panel,
+  Screen,
+  SegmentedControl,
+  TabBar,
+  cx,
+  vars,
+} from '../ui/index.ts';
 import { SHELL_TABS } from './navigation.tsx';
 import { useGameStore } from '../game/store.ts';
 import { useProfile } from '../state/profile.ts';
@@ -84,6 +98,16 @@ export function MapScreen(): React.JSX.Element {
   const mates = useGameStore((s) => s.roommates);
   const roomName = useGameStore((s) => s.roomName);
   const live = agents.length > 0;
+  const levels = worldMapSource.levels();
+  const [level, setLevel] = useState<MapLevel>(levels[0] ?? 'building');
+  /*
+   * Whatever the source hands over. Today that is the flat's rooms; when a
+   * world graph implements the same two methods, the same view draws its
+   * districts and streets without a line changing here.
+   */
+  const view = worldMapSource.view(level);
+  const pins = pinsFor(view?.places ?? [], characterId, agents, mates);
+  const yourPlace = view?.places.find((place) => place.name === roomName) ?? null;
 
   return (
     <Screen
@@ -108,48 +132,61 @@ export function MapScreen(): React.JSX.Element {
         />
       }
     >
-      {WORLD_AREAS.map((area) => {
-        const pins = pinsFor(area, characterId, agents, mates);
-        const yourPlace = area.places.find((place) => place.name === roomName) ?? null;
-        return (
-          <Panel key={area.id} title={area.name} testId={`area-${area.id}`}>
-            <p className={styles.note}>{area.line}</p>
-            <AreaPlan area={area} pins={pins} yourPlaceId={yourPlace?.id ?? null} />
-            <p className={styles.note} data-testid="map-live">
-              {live ? t('map.live.on') : t('map.live.off')}
-            </p>
-            <ol className={styles.legend}>
-              {area.places.map((place, index) => {
-                const here = pins.filter((pin) => pin.place?.id === place.id);
-                const yours = yourPlace?.id === place.id;
-                return (
-                  <li
-                    key={place.id}
-                    className={cx(styles.legendRow, yours && styles.legendYou)}
-                    data-testid={`place-${place.id}`}
-                  >
-                    <span className={styles.legendNumber}>{formatNumber(index + 1)}</span>
-                    <span className={styles.legendText}>
-                      <span className={styles.legendName}>{place.name}</span>
-                      <span className={styles.note}>{place.line}</span>
+      {levels.length > 1 ? (
+        <div className={styles.levels}>
+          <SegmentedControl
+            label={t('map.level.label')}
+            options={levels.map((one) => ({ id: one, label: MAP_LEVEL_LABEL[one] }))}
+            value={level}
+            onChange={setLevel}
+            block
+            testId="map-levels"
+          />
+        </div>
+      ) : null}
+
+      {view === null ? (
+        <Panel title={t('map.plan.heading')}>
+          <p className={styles.note}>{t('map.none')}</p>
+        </Panel>
+      ) : (
+        <Panel title={view.parent?.name ?? t('map.plan.heading')} testId={`area-${view.level}`}>
+          <p className={styles.note}>{view.parent?.line ?? t('map.plan.note')}</p>
+          <AreaPlan view={view} pins={pins} yourPlaceId={yourPlace?.id ?? null} />
+          <p className={styles.note} data-testid="map-live">
+            {live ? t('map.live.on') : t('map.live.off')}
+          </p>
+          <ol className={styles.legend}>
+            {view.places.map((place, index) => {
+              const here = pins.filter((pin) => pin.place?.id === place.id);
+              const yours = yourPlace?.id === place.id;
+              return (
+                <li
+                  key={place.id}
+                  className={cx(styles.legendRow, yours && styles.legendYou)}
+                  data-testid={`place-${place.id}`}
+                >
+                  <span className={styles.legendNumber}>{formatNumber(index + 1)}</span>
+                  <span className={styles.legendText}>
+                    <span className={styles.legendName}>{place.name}</span>
+                    <span className={styles.note}>{place.line}</span>
+                  </span>
+                  {yours ? (
+                    <Badge tone="gold" label={t('map.you')}>
+                      {t('map.you')}
+                    </Badge>
+                  ) : null}
+                  {here.length > 0 ? (
+                    <span className={styles.legendWho}>
+                      {formatList(here.map((pin) => pin.name))}
                     </span>
-                    {yours ? (
-                      <Badge tone="gold" label={t('map.you')}>
-                        {t('map.you')}
-                      </Badge>
-                    ) : null}
-                    {here.length > 0 ? (
-                      <span className={styles.legendWho}>
-                        {formatList(here.map((pin) => pin.name))}
-                      </span>
-                    ) : null}
-                  </li>
-                );
-              })}
-            </ol>
-          </Panel>
-        );
-      })}
+                  ) : null}
+                </li>
+              );
+            })}
+          </ol>
+        </Panel>
+      )}
 
       <Panel title={t('map.where.heading')}>
         <ul className={styles.who}>
@@ -233,15 +270,15 @@ interface MateLike {
   readonly doing: string;
 }
 
-/** Everybody the map can place inside one area. */
+/** Everybody the map can place inside the view it is drawing. */
 function pinsFor(
-  area: WorldAreaDef,
+  places: readonly MapPlace[],
   playerId: CharacterId,
   agents: readonly AgentLike[],
   mates: readonly MateLike[],
 ): readonly Pin[] {
   return whoFor(playerId, agents, mates).filter((pin) =>
-    pin.place === null ? false : area.places.some((place) => place.id === pin.place?.id),
+    pin.place === null ? false : places.some((place) => place.id === pin.place?.id),
   );
 }
 
@@ -276,28 +313,30 @@ function whoFor(
 }
 
 interface AreaPlanProps {
-  readonly area: WorldAreaDef;
+  readonly view: MapView;
   readonly pins: readonly Pin[];
   readonly yourPlaceId: string | null;
 }
 
 /**
- * One area, drawn from above.
+ * Whatever the source handed over, drawn from above.
  *
- * An SVG in metres, so the plan is the apartment's own measurements rather
- * than a picture somebody drew of them: a wall moved in the data moves here.
+ * An SVG in the plan's own units, so a flat is its real measurements and a
+ * district would be its real block sizes. The component knows nothing about
+ * what it is drawing beyond the rectangles it was given.
  */
-function AreaPlan({ area, pins, yourPlaceId }: AreaPlanProps): React.JSX.Element {
-  const padding = 0.3;
+function AreaPlan({ view, pins, yourPlaceId }: AreaPlanProps): React.JSX.Element {
+  const padding = Math.max(0.3, view.width * 0.025);
   return (
     <svg
       className={styles.plan}
-      viewBox={`${-padding} ${-padding} ${area.width + padding * 2} ${area.depth + padding * 2}`}
+      viewBox={`${-padding} ${-padding} ${view.width + padding * 2} ${view.depth + padding * 2}`}
       role="img"
-      aria-label={area.name}
-      data-testid={`plan-${area.id}`}
+      aria-label={view.parent?.name ?? t('map.plan.heading')}
+      data-testid={`plan-${view.parent?.id ?? view.level}`}
     >
-      {area.places.map((place, index) => {
+      {view.places.map((place, index) => {
+        if (place.rect === null) return null;
         const width = place.rect.x[1] - place.rect.x[0];
         const depth = place.rect.z[1] - place.rect.z[0];
         return (
@@ -311,6 +350,7 @@ function AreaPlan({ area, pins, yourPlaceId }: AreaPlanProps): React.JSX.Element
               className={cx(
                 styles.room,
                 styles[place.kind],
+                !place.reachable && styles.scenery,
                 yourPlaceId === place.id && styles.yours,
               )}
             />
@@ -321,7 +361,7 @@ function AreaPlan({ area, pins, yourPlaceId }: AreaPlanProps): React.JSX.Element
             >
               {formatNumber(index + 1)}
             </text>
-            {width >= LABEL_MIN_WIDTH ? (
+            {width >= LABEL_MIN_WIDTH * (view.width / 12) ? (
               <text
                 x={place.rect.x[0] + width / 2}
                 y={place.rect.z[0] + depth / 2 + 0.85}

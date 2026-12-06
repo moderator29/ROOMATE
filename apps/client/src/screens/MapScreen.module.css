@@ -238,3 +238,15 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+.levels {
+  margin-bottom: var(--s-3);
+}
+
+/*
+ * A place a player cannot reach is drawn as scenery and never offered as a
+ * destination: dimmed, no number, no row in the legend.
+ */
+.scenery {
+  opacity: 0.45;
+}

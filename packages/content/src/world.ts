@@ -138,3 +138,128 @@ export function placeOfObject(objectId: string): WorldPlaceDef | null {
   if (object === undefined) return null;
   return findPlace(object.room);
 }
+
+/**
+ * The map's read interface.
+ *
+ * The founder wants four views of one connected world — world, city,
+ * district, and the building with its interiors — drawn by one component
+ * that knows nothing about where the places came from. So the screen asks a
+ * `MapSource` for a view and renders whatever it is handed; a world graph
+ * from another package implements the same two methods and the map grows by
+ * data arriving rather than by the view being rewritten.
+ *
+ * One rule governs every implementation: a place is only listed when a
+ * player can actually reach it. `reachable` false means draw it as scenery
+ * and never offer it as a destination.
+ *
+ * The contract is written up in `docs/contracts/MAP-READ-CONTRACT.md`.
+ */
+export type MapLevel = 'world' | 'city' | 'district' | 'building';
+
+/** Coarsest first. A source lists the ones it can honestly populate. */
+export const MAP_LEVELS: readonly MapLevel[] = ['world', 'city', 'district', 'building'];
+
+/** What each level is called on the level picker. Two words at most. */
+export const MAP_LEVEL_LABEL: Readonly<Record<MapLevel, string>> = {
+  world: 'World',
+  city: 'City',
+  district: 'District',
+  building: 'Building',
+};
+
+/** One place a map can draw, whoever produced it. */
+export interface MapPlace {
+  readonly id: string;
+  /** How it is tinted and what it is. Unknown kinds draw as a plain place. */
+  readonly kind: string;
+  readonly level: MapLevel;
+  /** The place this one sits inside, or null at the top of its level. */
+  readonly parentId: string | null;
+  readonly name: string;
+  /** What happens there. Twelve words or fewer. */
+  readonly line: string;
+  /** False means scenery: drawn, never offered as a destination. */
+  readonly reachable: boolean;
+  /** Footprint on the parent's plan, in that plan's own units. */
+  readonly rect: Rect | null;
+  /** A point, for a place with no footprint. */
+  readonly at: { readonly x: number; readonly z: number } | null;
+  /** True when this place can be opened to show what is inside it. */
+  readonly hasInside: boolean;
+}
+
+/** One drawable plan: what is inside one parent, at one level. */
+export interface MapView {
+  readonly level: MapLevel;
+  /** The place being looked inside, or null at the top. */
+  readonly parent: MapPlace | null;
+  /** Plan extents, in the units the places' rects are given in. */
+  readonly width: number;
+  readonly depth: number;
+  readonly places: readonly MapPlace[];
+}
+
+/** Where a map gets its places. Implemented by content today, by the world
+ * graph tomorrow; the screen never knows which. */
+export interface MapSource {
+  /** The levels this source can honestly populate, coarsest first. */
+  readonly levels: () => readonly MapLevel[];
+  /** A view at a level, inside a parent place when one is given. */
+  readonly view: (level: MapLevel, parentId?: string | null) => MapView | null;
+}
+
+/** One area of the world, as a place on the level above it. */
+function areaAsPlace(area: WorldAreaDef): MapPlace {
+  return {
+    id: area.id,
+    kind: 'unit',
+    level: 'building',
+    parentId: null,
+    name: area.name,
+    line: area.line,
+    reachable: true,
+    rect: null,
+    at: null,
+    hasInside: true,
+  };
+}
+
+function placeOf(area: WorldAreaDef, place: WorldPlaceDef): MapPlace {
+  return {
+    id: place.id,
+    kind: place.kind,
+    level: 'building',
+    parentId: area.id,
+    name: place.name,
+    line: place.line,
+    reachable: true,
+    rect: place.rect,
+    at: null,
+    hasInside: false,
+  };
+}
+
+/**
+ * The map source the shell ships with: the areas a player can reach today,
+ * drawn at the building level. It populates no other level, so the map shows
+ * no picker until something else can fill one.
+ */
+export const worldMapSource: MapSource = {
+  levels: () => (WORLD_AREAS.length > 0 ? ['building'] : []),
+  view: (level, parentId) => {
+    if (level !== 'building') return null;
+    const area =
+      parentId === undefined || parentId === null
+        ? WORLD_AREAS[0]
+        : WORLD_AREAS.find((candidate) => candidate.id === parentId);
+    if (area === undefined) return null;
+    return {
+      level: 'building',
+      parent: areaAsPlace(area),
+      width: area.width,
+      depth: area.depth,
+      places: area.places.map((place) => placeOf(area, place)),
+    };
+  },
+};

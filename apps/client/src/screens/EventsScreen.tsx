@@ -1,14 +1,21 @@
-import { CalendarClock, CalendarDays, Check, ListChecks } from 'lucide-react';
+import { CalendarClock, CalendarDays, Check, ListChecks, Zap } from 'lucide-react';
 import {
   DAY_CHORE_TARGET,
   ECONOMY,
+  HOUSE_EVENTS,
+  PHASE_LABEL,
   QUESTS,
   formatCoinsFull,
+  formatList,
+  formatNumber,
   t,
+  type DayPhase,
+  type HouseEventDef,
   type QuestDef,
 } from '@roomate/content';
 import { Badge, Button, Chip, EmptyState, Panel, Screen, TabBar, cx, vars } from '../ui/index.ts';
 import { SHELL_TABS } from './navigation.tsx';
+import { useGameStore } from '../game/store.ts';
 import { useProfile } from '../state/profile.ts';
 import { useDayRecap, type DaySummary } from '../state/dayRecap.ts';
 import { isRoute, useRouter } from '../state/router.ts';
@@ -17,6 +24,17 @@ import styles from './EventsScreen.module.css';
 
 /** The lease is one week, so the calendar is one week long. */
 const WEEK = Array.from({ length: ECONOMY.rentEveryDays }, (_, index) => index + 1);
+
+/** When an event can land, in the player's words. */
+function whenText(event: HouseEventDef): string {
+  if (event.phases.length === 0) return t('events.house.anytime');
+  return formatList(event.phases.map((phase) => PHASE_LABEL[phase]));
+}
+
+/** True when this one can land in the hour the flat is in now. */
+function canLandNow(event: HouseEventDef, phase: DayPhase): boolean {
+  return event.phases.length === 0 || event.phases.includes(phase);
+}
 
 /**
  * Whether a quest can be called finished from what the shell actually knows:
@@ -54,6 +72,9 @@ export function EventsScreen(): React.JSX.Element {
   const back = useRouter((s) => s.back);
   const history = useDayRecap((s) => s.history);
   const stats = useProfile((s) => s.stats);
+  const phase = useGameStore((s) => s.phase);
+  // The clock only means something once the flat has been walked in.
+  const live = useGameStore((s) => s.roommates).length > 0;
 
   const lastDay = history[0]?.day ?? 0;
   const today = Math.min(lastDay + 1, ECONOMY.rentEveryDays);
@@ -160,6 +181,41 @@ export function EventsScreen(): React.JSX.Element {
               </li>
             );
           })}
+        </ul>
+      </Panel>
+
+      <Panel title={t('events.house.heading')}>
+        <p className={styles.note}>{t('events.house.note')}</p>
+        <ul className={styles.quests}>
+          {[...HOUSE_EVENTS]
+            .sort(
+              (a, b) =>
+                Number(live && canLandNow(b, phase)) - Number(live && canLandNow(a, phase)) ||
+                b.weight - a.weight,
+            )
+            .map((event, index) => {
+              const now = live && canLandNow(event, phase);
+              return (
+                <li
+                  key={event.id}
+                  className={styles.quest}
+                  style={vars({ '--i': String(index) })}
+                  data-testid={`events-house-${event.id}`}
+                >
+                  <span className={styles.questIcon} aria-hidden="true">
+                    <Zap size={18} strokeWidth={2.4} />
+                  </span>
+                  <span className={styles.questName}>{event.title}</span>
+                  <Badge tone={now ? 'gold' : 'quiet'} label={event.title}>
+                    {now ? t('events.house.now') : whenText(event)}
+                  </Badge>
+                  <span className={styles.questLine}>{event.line}</span>
+                  <span className={styles.note}>
+                    {t('events.house.choices.n', { count: formatNumber(event.choices.length) })}
+                  </span>
+                </li>
+              );
+            })}
         </ul>
       </Panel>
 

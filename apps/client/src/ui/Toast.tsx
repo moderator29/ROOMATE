@@ -1,3 +1,4 @@
+import { t } from '@roomate/content';
 import { useEffect, useRef, useState } from 'react';
 import { CircleAlert, CircleCheck, Info, X } from 'lucide-react';
 import { cx } from './cx.ts';
@@ -100,7 +101,7 @@ export function Toast({
           onClick={() => {
             onDismiss?.();
           }}
-          aria-label="Dismiss"
+          aria-label={t('kit.toast.dismiss')}
         >
           <X size={16} strokeWidth={3} />
         </button>

@@ -480,6 +480,39 @@ export const SHELL_COPY = {
   'leaderboard.average': 'Season average',
   'leaderboard.rank': 'Rank',
   'leaderboard.unranked': 'Unranked',
+
+  /*
+   * The interface kit, the HUD and the multiplayer gate.
+   *
+   * These were the last twenty-one player-facing strings written into
+   * components rather than looked up here. Most are attributes — an
+   * `aria-label`, a `placeholder`, a `title` — which are easy to miss
+   * because they are not visible on the page, and which a screen reader
+   * reads out in English to a player using the game in any other language.
+   */
+  'kit.wordmark.full': 'ROOMATE, Life in the Trenches',
+  'kit.wordmark.tagline': 'Life in the Trenches',
+  'kit.sheet.close': 'Close',
+  'kit.toast.dismiss': 'Dismiss',
+  'kit.tile.locked': 'Locked',
+  'kit.tabs.main': 'Main',
+  'kit.tabs.more': 'More',
+  'kit.players.host': 'Host',
+  'kit.players.empty': 'Nobody has moved in yet. The flat is all yours for now.',
+
+  'hud.action.stop': 'Stop',
+  'hud.tabs.menu': 'Menu',
+  'hud.tabs.where': 'Where to',
+  'hud.settings': 'Settings',
+  'hud.emote': 'Emote',
+  'hud.event.heading': 'And so',
+  'hud.event.dismiss': 'Get on with it',
+  'hud.roommates.alone': 'Nobody else is home. Enjoy the quiet while it lasts.',
+
+  'join.name.label': 'Your name',
+  'join.name.placeholder': 'Raccoon',
+  'join.code.label': 'Flat code (leave empty to open a new one)',
+  'join.code.placeholder': 'BCDF',
 } as const;
 
 export type CopyId = keyof typeof SHELL_COPY;

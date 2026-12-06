@@ -6,6 +6,7 @@
  * sheet, which is what VISION section 7 asks for.
  */
 
+import { t } from '@roomate/content';
 import { useState } from 'react';
 import { PlayerListPanel, Sheet, type PlayerEntry } from '../ui/index.ts';
 import { useGameStore } from '../game/store.ts';
@@ -51,7 +52,7 @@ export function RoommatePanel(): React.JSX.Element {
 
         {roommates.length === 0 ? (
           <p className={styles.doingNone} data-testid="roommate-doing-empty">
-            Nobody else is home. Enjoy the quiet while it lasts.
+            {t('hud.roommates.alone')}
           </p>
         ) : null}
 

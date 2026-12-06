@@ -1597,3 +1597,37 @@ next person should start from the measurements, not from the symptom.
       the Retry button rebuilds the connection the same way, so a retry
       into a flat of three can be refused as full. The fix is in
       `net/NetProvider.tsx`, which is not my lane: handed to the lead.
+
+## Lane C, seventh pass (6 Dec) — the founder's morning pack
+
+- [x] **Three decisions, as pictures.** `docs/screens/founder/decide-1-the-sky-band.png`,
+      `decide-2-the-cap-rail.png`, `decide-3-the-camera.png`. Each is the
+      game beside the references at one scale, with the question written on
+      it in the founder's words.
+- [x] **The rail is not measurable from the references, and the picture says
+      so.** I tried: classifying wall colour down ten columns of reference 05
+      never once gave a clean floor-to-ceiling stack — every column is broken
+      by the bench, the door frame or the turn of the corridor — and
+      reference 04 shows no ceiling at all, so there is no wall height to
+      measure a rail against. Our own number is exact and comes from the room
+      rather than from a pixel: 1.60 m of a 2.60 m wall, 62 per cent, with a
+      5 cm cap.
+- [x] **Two frames at a shallower camera, and nothing left changed.**
+      `pitchPortrait` 36 to 26 and `pitchLandscape` 27 to 19, rendered, then
+      restored. `packages/content/src/palette.ts` has the same sha256 before
+      and after: `ed38044f…74ea7f71`.
+- [x] **One contact sheet per size**, nineteen screens on each, at all five
+      sizes in section 3. Ninety-five captures, zero console errors at every
+      size. The raw frames were deleted after the sheets were built: they
+      were 22 MB and the sheets are the thing anyone reads.
+- [x] **`docs/screens/founder/README.md`**: the three questions in plain
+      words, then what is finished, what is a placeholder, and the eight
+      things that have never been seen on real hardware.
+- [x] **Corrected one of my own numbers before the founder saw it.** Queue
+      four's report said the sky band takes the top fifth of a phone frame.
+      Counted in pixels of what a player actually sees, it is about a
+      twentieth on a phone and a seventh on a laptop. The pack carries the
+      measured figure.
+- [ ] **Not a task, a standing warning.** Nothing in this product has been
+      run on a phone, a tablet or a Mac. The frame-rate promise in section 3
+      is still a promise, not a measurement.

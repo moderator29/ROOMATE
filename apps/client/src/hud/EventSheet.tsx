@@ -7,6 +7,7 @@
  * it is dismissed.
  */
 
+import { t } from '@roomate/content';
 import { Button, Sheet, tap } from '../ui/index.ts';
 import { useGameStore } from '../game/store.ts';
 import type { GameApi } from '../game/types.ts';
@@ -55,10 +56,10 @@ export function EventSheet({ game }: EventSheetProps): React.JSX.Element | null 
 
   if (outcome !== null) {
     return (
-      <Sheet open title="And so" onClose={game.dismissEvent} testId="event-outcome">
+      <Sheet open title={t('hud.event.heading')} onClose={game.dismissEvent} testId="event-outcome">
         <p className={styles.sheetLine}>{outcome}</p>
         <Button onClick={game.dismissEvent} block testId="event-outcome-ok">
-          Get on with it
+          {t('hud.event.dismiss')}
         </Button>
       </Sheet>
     );

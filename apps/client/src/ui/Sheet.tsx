@@ -1,3 +1,4 @@
+import { t } from '@roomate/content';
 import type { ReactNode } from 'react';
 import { X } from 'lucide-react';
 import { cx } from './cx.ts';
@@ -64,7 +65,7 @@ export function Sheet({
               feedback('none');
               onClose();
             }}
-            aria-label="Close"
+            aria-label={t('kit.sheet.close')}
           >
             <X size={20} strokeWidth={2.6} />
           </button>

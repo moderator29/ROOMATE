@@ -1,5 +1,5 @@
 import { Crown } from 'lucide-react';
-import type { CharacterId } from '@roomate/content';
+import { t, type CharacterId } from '@roomate/content';
 import { Avatar } from './Avatar.tsx';
 import { cx } from './cx.ts';
 import { vars } from './style.ts';
@@ -63,7 +63,7 @@ export function PlayerListPanel({
       <h2 className={styles.title}>{title}</h2>
       {players.length === 0 ? (
         <p className={styles.nobody} data-testid="player-list-empty">
-          Nobody has moved in yet. The flat is all yours for now.
+          {t('kit.players.empty')}
         </p>
       ) : null}
       <ul className={styles.list}>
@@ -75,7 +75,7 @@ export function PlayerListPanel({
               <span className={styles.name}>{player.name}</span>
             </span>
             {player.host ? (
-              <span className={styles.crown} aria-label="Host">
+              <span className={styles.crown} aria-label={t('kit.players.host')}>
                 <Crown size={16} strokeWidth={2.6} />
               </span>
             ) : (

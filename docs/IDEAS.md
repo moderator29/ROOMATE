@@ -760,3 +760,30 @@ their grey capsule.
   against the matchmaker and it takes a second, where the browser version
   takes four software-rendered pages and two minutes. Keep the browser test
   for the message the fifth player sees; measure the seats in Node.
+
+## From Lane C's seventh pass — the thing in the pack that embarrasses me most
+
+Open `contact-desktop-1440x900.png` and look at eight tiles in a row:
+Leaderboard, Friends, Inventory, Stats, Settings, Profile, Events, Shop.
+Every one is a phone-width column parked in the middle of a 1440px window
+with a third of the screen empty on each side, and a tab bar stretched the
+full width underneath it like a shelf nobody put anything on. It is the
+single clearest sign in the pack that this was built on a phone and then
+let out at other sizes, and section 3 asks for the opposite: use the extra
+room, do not centre a phone in it.
+
+It is not a hard fix and it does not need new screens. Three changes would
+carry most of it:
+
+- **Two columns past 1000px.** The list on the left, the detail or the
+  empty state on the right. Friends, Leaderboard and Events are already
+  shaped like that; they just never split.
+- **A side rail instead of a bottom bar** on wide screens, which also fixes
+  the in-flat bar still lying across the floor of the room.
+- **A width for the reading column**, so Settings and Profile stop at a
+  comfortable measure instead of a phone's 390px, and the cards grow into
+  the space they are given.
+
+Half a day each, no new art, and it is the difference between a demo that
+looks like a phone game someone opened on a laptop and one that looks made
+for the screen it is on.

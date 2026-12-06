@@ -52,6 +52,22 @@ function deClick(samples: Float32Array, ms = 4): Float32Array {
   return samples;
 }
 
+/**
+ * Make a loop join itself. The shape is rendered a little long, then the
+ * overhang is cross-faded back over the opening, so the last sample runs
+ * into the first with nothing to hear at the seam.
+ */
+function loopFold(samples: Float32Array, seconds: number): Float32Array {
+  const length = Math.round(seconds * RATE);
+  const overlap = samples.length - length;
+  const out = samples.slice(0, length);
+  for (let i = 0; i < overlap; i += 1) {
+    const k = i / overlap;
+    out[i] = (out[i] ?? 0) * k + (samples[length + i] ?? 0) * (1 - k);
+  }
+  return out;
+}
+
 function normalise(samples: Float32Array, peak = 0.82): Float32Array {
   let max = 0;
   for (const value of samples) max = Math.max(max, Math.abs(value));
@@ -87,12 +103,32 @@ function toWav(samples: Float32Array): Buffer {
 const decay = (t: number, rate: number): number => Math.exp(-t * rate);
 const sine = (t: number, hz: number): number => Math.sin(2 * Math.PI * hz * t);
 
+/**
+ * A one-pole filter, as a closure. `render` walks a sound in time order, so
+ * state carried between calls stays deterministic. `lowPass` keeps the body
+ * of a noise and throws the fizz away; subtracting it leaves the fizz.
+ */
+function lowPass(hz: number): (value: number) => number {
+  const k = 1 - Math.exp((-2 * Math.PI * hz) / RATE);
+  let held = 0;
+  return (value) => {
+    held += k * (value - held);
+    return held;
+  };
+}
+
 interface Recipe {
   readonly id: string;
   readonly seconds: number;
   readonly seed: number;
   readonly bitrate: string;
   readonly shape: Shape;
+  /**
+   * A bed that plays on a loop. The ends are not faded, because a fade is a
+   * dip you hear once a second; instead the shape is written so that every
+   * partial divides into the length and the noise is cross-faded end to end.
+   */
+  readonly seamless?: boolean;
 }
 
 const RECIPES: readonly Recipe[] = [
@@ -179,6 +215,25 @@ const RECIPES: readonly Recipe[] = [
     shape: (t, random) => {
       const swell = decay(t, 9) * Math.min(1, t * 24);
       return (random() * 2 - 1) * swell * 0.45 + sine(t, 420 - t * 700) * swell * 0.25;
+    },
+  },
+  {
+    /*
+     * The hour turning. Two notes a fifth apart on a soft bell, long enough
+     * to be noticed and quiet enough to live under the room. The HUD plays
+     * it at four pitches, one per phase, so the morning rings higher than
+     * the night.
+     */
+    id: 'hour',
+    seconds: 1.1,
+    seed: 118,
+    bitrate: '80k',
+    shape: (t) => {
+      const bell = (start: number, hz: number, gain: number): number =>
+        t > start
+          ? (sine(t - start, hz) + sine(t - start, hz * 2.01) * 0.3) * decay(t - start, 3.2) * gain
+          : 0;
+      return (bell(0, 587.33, 0.5) + bell(0.16, 880, 0.38)) * 0.75;
     },
   },
   {
@@ -272,6 +327,55 @@ const RECIPES: readonly Recipe[] = [
     },
   },
   {
+    /*
+     * A rug. The same scuff with the top taken off it and a softer body: a
+     * step on wool is mostly the thud you feel and barely a click.
+     */
+    id: 'step-rug',
+    seconds: 0.14,
+    seed: 111,
+    bitrate: '56k',
+    shape: (t, random) => {
+      const body = sine(t, 112) * decay(t, 30) * 0.6;
+      const fibre = (random() * 2 - 1) * decay(t, 70) * 0.18;
+      return body + fibre;
+    },
+  },
+  {
+    id: 'step-rug-run',
+    seconds: 0.16,
+    seed: 112,
+    bitrate: '56k',
+    shape: (t, random) => {
+      const body = sine(t, 98) * decay(t, 22) * 0.75;
+      const fibre = (random() * 2 - 1) * decay(t, 54) * 0.22;
+      return body + fibre;
+    },
+  },
+  {
+    /* Tile. Hard, bright and a little ring to it. */
+    id: 'step-tile',
+    seconds: 0.12,
+    seed: 113,
+    bitrate: '56k',
+    shape: (t, random) => {
+      const tap = (random() * 2 - 1) * decay(t, 90) * 0.55;
+      const ring = sine(t, 2100) * decay(t, 38) * 0.22 + sine(t, 320) * decay(t, 26) * 0.3;
+      return tap + ring;
+    },
+  },
+  {
+    id: 'step-tile-run',
+    seconds: 0.14,
+    seed: 114,
+    bitrate: '56k',
+    shape: (t, random) => {
+      const tap = (random() * 2 - 1) * decay(t, 70) * 0.65;
+      const ring = sine(t, 1860) * decay(t, 30) * 0.26 + sine(t, 290) * decay(t, 20) * 0.34;
+      return tap + ring;
+    },
+  },
+  {
     id: 'room-tone',
     seconds: 8,
     seed: 99,
@@ -287,6 +391,148 @@ const RECIPES: readonly Recipe[] = [
       return (padA + padB + padC + air) * 0.5;
     },
   },
+  {
+    /*
+     * The day landing well. Three notes up, rounded and unhurried: this is
+     * the last sound before a tester decides whether the demo was good.
+     */
+    id: 'day-good',
+    seconds: 0.95,
+    seed: 220,
+    bitrate: '64k',
+    shape: (t) => {
+      const note = (at: number, hz: number, level: number): number =>
+        t > at
+          ? (sine(t - at, hz) * 0.8 + sine(t - at, hz * 2) * 0.2) * decay(t - at, 4.4) * level
+          : 0;
+      return (note(0, 392, 0.5) + note(0.12, 523.25, 0.5) + note(0.26, 659.25, 0.55)) * 0.62;
+    },
+  },
+  {
+    /*
+     * The day landing badly. The same shape, walked down instead of up, and
+     * softer: the flat is still standing, so this is a shrug, not a buzzer.
+     * A cheerful flourish over a failed day reads as mockery.
+     */
+    id: 'day-soft',
+    seconds: 0.95,
+    seed: 221,
+    bitrate: '64k',
+    shape: (t) => {
+      const note = (at: number, hz: number, level: number): number =>
+        t > at
+          ? (sine(t - at, hz) * 0.85 + sine(t - at, hz * 2) * 0.1) * decay(t - at, 3.6) * level
+          : 0;
+      return (note(0, 349.23, 0.46) + note(0.15, 293.66, 0.44) + note(0.32, 261.63, 0.4)) * 0.6;
+    },
+  },
+  {
+    /*
+     * A need slipping into trouble. Two notes falling a tone, soft-edged and
+     * short: a nudge, not an alarm. It plays once as the bar crosses, never
+     * on a loop, and the critical crossing plays the same figure lower.
+     */
+    id: 'need-low',
+    seconds: 0.5,
+    seed: 207,
+    bitrate: '64k',
+    shape: (t) => {
+      const first = (sine(t, 392) * 0.6 + sine(t, 784) * 0.12) * decay(t, 9);
+      const second = t > 0.13 ? sine(t - 0.13, 330) * 0.55 * decay(t - 0.13, 7) : 0;
+      return (first + second) * 0.5;
+    },
+  },
+  {
+    /*
+     * The flat's own quiet. Rooms with boards under them: a low hum off the
+     * building, a breath of air, and a sway so it is never quite still. Every
+     * partial divides into 8 s. This sits under the music bed, not beside it.
+     */
+    id: 'tone-room',
+    seconds: 8,
+    seed: 210,
+    bitrate: '40k',
+    seamless: true,
+    shape: (() => {
+      const body = lowPass(420);
+      return (t: number, random: () => number): number => {
+        const sway = 0.5 + 0.5 * sine(t, 0.125);
+        const hum = sine(t, 48) * 0.3 + sine(t, 96) * 0.06;
+        const air = body(random() * 2 - 1) * 0.5;
+        return (hum * (0.7 + 0.3 * sway) + air) * 0.5;
+      };
+    })(),
+  },
+  {
+    /*
+     * The kitchen. A fridge, mostly: a mains hum and its second harmonic,
+     * with a slow cycle on top so the compressor seems to breathe, and a
+     * thin hiss off the tiles.
+     */
+    id: 'tone-kitchen',
+    seconds: 8,
+    seed: 211,
+    bitrate: '40k',
+    seamless: true,
+    shape: (() => {
+      const body = lowPass(900);
+      const fizz = lowPass(4200);
+      return (t: number, random: () => number): number => {
+        const cycle = 0.6 + 0.4 * sine(t, 0.25);
+        const noise = random() * 2 - 1;
+        const hum = (sine(t, 100) * 0.34 + sine(t, 200) * 0.16 + sine(t, 300) * 0.05) * cycle;
+        const hiss = (fizz(noise) - body(noise)) * 0.25;
+        return (hum + hiss) * 0.5;
+      };
+    })(),
+  },
+  {
+    /*
+     * The bathroom. Hard tile and nothing soft in the room, so the air is
+     * bright and hollow rather than warm, and a tap drips twice a loop. The
+     * drips are deliberately dry here: the room's reverb send is what makes
+     * them ring, so they ring only when the raccoon is actually in there.
+     */
+    id: 'tone-bathroom',
+    seconds: 8,
+    seed: 212,
+    bitrate: '40k',
+    seamless: true,
+    shape: (() => {
+      const hollow = lowPass(1800);
+      const floor = lowPass(260);
+      const drip = (t: number, at: number): number =>
+        t > at && t < at + 0.3 ? sine(t - at, 1460 - (t - at) * 900) * decay(t - at, 26) * 0.5 : 0;
+      return (t: number, random: () => number): number => {
+        const noise = random() * 2 - 1;
+        const air = (hollow(noise) - floor(noise)) * 0.5;
+        const pipe = sine(t, 62.5) * 0.08;
+        return (air + pipe + drip(t, 1.7) + drip(t, 5.75)) * 0.55;
+      };
+    })(),
+  },
+  {
+    /*
+     * The balcony. The only place in the flat that is outdoors: wider air, a
+     * breeze that swells and falls, and a city rumble too low to name.
+     */
+    id: 'tone-balcony',
+    seconds: 8,
+    seed: 213,
+    bitrate: '40k',
+    seamless: true,
+    shape: (() => {
+      const breeze = lowPass(2600);
+      const rumble = lowPass(120);
+      return (t: number, random: () => number): number => {
+        const swell = 0.45 + 0.55 * (0.5 + 0.5 * sine(t, 0.125));
+        const noise = random() * 2 - 1;
+        const wind = breeze(noise) * 0.45 * swell;
+        const city = rumble(noise) * 1.6 + sine(t, 37.5) * 0.08;
+        return (wind + city) * 0.5;
+      };
+    })(),
+  },
 ];
 
 function main(): void {
@@ -295,7 +541,14 @@ function main(): void {
 
   const report: string[] = [];
   for (const recipe of RECIPES) {
-    const samples = normalise(deClick(render(recipe.seconds, recipe.shape, recipe.seed)));
+    const overlap = 0.6;
+    const samples =
+      recipe.seamless === true
+        ? normalise(
+            loopFold(render(recipe.seconds + overlap, recipe.shape, recipe.seed), recipe.seconds),
+            0.7,
+          )
+        : normalise(deClick(render(recipe.seconds, recipe.shape, recipe.seed)));
     const wav = join(TEMP, `${recipe.id}.wav`);
     const mp3 = join(OUT, `${recipe.id}.mp3`);
     writeFileSync(wav, toWav(samples));

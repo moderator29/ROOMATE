@@ -47,7 +47,7 @@ export function TabBar({ items, activeId, onSelect, testId }: TabBarProps): Reac
 
   return (
     <>
-      <nav className={styles.bar} aria-label="Main" data-testid={testId}>
+      <nav className={styles.bar} aria-label={t('kit.tabs.main')} data-testid={testId}>
         {visible.map((item) => (
           <button
             key={item.id}
@@ -85,7 +85,7 @@ export function TabBar({ items, activeId, onSelect, testId }: TabBarProps): Reac
 
       <Sheet
         open={moreOpen}
-        title="More"
+        title={t('kit.tabs.more')}
         onClose={() => {
           setMoreOpen(false);
         }}

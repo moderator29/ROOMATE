@@ -1,3 +1,4 @@
+import { t } from '@roomate/content';
 import type { ReactNode } from 'react';
 import { Check, Lock } from 'lucide-react';
 import { cx } from './cx.ts';
@@ -59,7 +60,7 @@ export function OptionTile({
         </span>
       ) : null}
       {locked ? (
-        <span className={styles.lock} aria-label="Locked">
+        <span className={styles.lock} aria-label={t('kit.tile.locked')}>
           <Lock size={14} strokeWidth={3} />
         </span>
       ) : null}

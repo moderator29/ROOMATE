@@ -1,3 +1,4 @@
+import { t } from '@roomate/content';
 import { cx } from './cx.ts';
 import styles from './Wordmark.module.css';
 
@@ -31,7 +32,7 @@ export function Wordmark({
       width={width}
       height={height}
       role="img"
-      aria-label="ROOMATE, Life in the Trenches"
+      aria-label={t('kit.wordmark.full')}
       data-testid={testId}
     >
       {/* Crown on the first O */}
@@ -97,7 +98,7 @@ export function Wordmark({
             fontWeight="700"
             fill="var(--c-cream)"
           >
-            Life in the Trenches
+            {t('kit.wordmark.tagline')}
           </text>
         </g>
       )}

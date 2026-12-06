@@ -10,7 +10,7 @@
 
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { Hand, Megaphone } from 'lucide-react';
-import { FLAT_3B, type CharacterId } from '@roomate/content';
+import { FLAT_3B, type CharacterId, t } from '@roomate/content';
 import { buildObstacles, type MoverState } from '@roomate/sim';
 import { HouseScene } from '../scene/HouseScene.tsx';
 import { Joystick } from '../input/Joystick.tsx';
@@ -125,7 +125,7 @@ function Inside({ characterId }: { readonly characterId: CharacterId }): React.J
           className="net-button net-action"
           onClick={emote}
           data-testid="emote"
-          aria-label="Emote"
+          aria-label={t('hud.emote')}
         >
           <Megaphone size={20} aria-hidden />
         </button>

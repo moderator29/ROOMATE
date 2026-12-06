@@ -11,6 +11,7 @@
  * through `GameApi`. It knows no rules.
  */
 
+import { t } from '@roomate/content';
 import {
   Brush,
   ChefHat,
@@ -123,7 +124,7 @@ export function Hud({ game, onSettings }: HudProps): React.JSX.Element {
             <button
               type="button"
               className={cx(styles.iconButton, styles.settingsButton)}
-              aria-label="Settings"
+              aria-label={t('hud.settings')}
               onClick={onSettings}
               disabled={onSettings === undefined}
             >

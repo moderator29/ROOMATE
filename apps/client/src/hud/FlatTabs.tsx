@@ -13,7 +13,7 @@
 
 import { useState } from 'react';
 import { LayoutGrid } from 'lucide-react';
-import { FLAT_TAB_LINES } from '@roomate/content';
+import { FLAT_TAB_LINES, t } from '@roomate/content';
 import { MenuRow, Sheet, TabBar, useMediaQuery, tap } from '../ui/index.ts';
 import { FLAT_TABS } from '../screens/navigation.tsx';
 import { cx } from '../ui/cx.ts';
@@ -71,7 +71,7 @@ export function FlatTabs({ place }: FlatTabsProps): React.JSX.Element | null {
         <button
           type="button"
           className={cx(styles.iconButton, styles.tabsButton)}
-          aria-label="Menu"
+          aria-label={t('hud.tabs.menu')}
           onClick={() => {
             tap();
             setMenu(true);
@@ -84,7 +84,7 @@ export function FlatTabs({ place }: FlatTabsProps): React.JSX.Element | null {
 
       <Sheet
         open={menu}
-        title="Where to"
+        title={t('hud.tabs.where')}
         onClose={() => {
           setMenu(false);
         }}

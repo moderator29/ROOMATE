@@ -24,7 +24,7 @@
 
 import { Fragment, useState } from 'react';
 import { Hand, UserRound, X } from 'lucide-react';
-import { VERB_LABEL, getCharacter, objectLabel, type InteractionVerb } from '@roomate/content';
+import { VERB_LABEL, getCharacter, objectLabel, type InteractionVerb, t } from '@roomate/content';
 import { Sheet, tap } from '../ui/index.ts';
 import { cx } from '../ui/cx.ts';
 import { ProgressRing } from './ProgressRing.tsx';
@@ -86,7 +86,7 @@ export function ActionPrompt({ game }: ActionPromptProps): React.JSX.Element | n
             tap();
             game.cancelAction();
           }}
-          aria-label="Stop"
+          aria-label={t('hud.action.stop')}
           data-testid="action-cancel"
         >
           <X size={20} aria-hidden />

@@ -13,19 +13,25 @@
  * plenty to offer. The reach test already returns all of them; the sheet
  * was throwing the rest away.
  *
+ * A roommate in reach gets his own button above it, in jade: saying hello is
+ * the opening quest and a person should never be buried under the kettle's
+ * verb sheet. It is a button and not a proximity test on purpose — the quest
+ * asks the player to say hello, so the player says it.
+ *
  * While a timed action runs, the button becomes a progress ring with a
  * cancel.
  */
 
 import { Fragment, useState } from 'react';
-import { Hand, X } from 'lucide-react';
-import { VERB_LABEL, objectLabel, type InteractionVerb } from '@roomate/content';
+import { Hand, UserRound, X } from 'lucide-react';
+import { CHARACTERS, VERB_LABEL, objectLabel, type InteractionVerb } from '@roomate/content';
 import { Sheet, tap } from '../ui/index.ts';
 import { cx } from '../ui/cx.ts';
 import { ProgressRing } from './ProgressRing.tsx';
 import { useGameStore } from '../game/store.ts';
 import type { GameApi } from '../game/types.ts';
 import styles from './hud.module.css';
+import own from './greetPrompt.module.css';
 
 export interface ActionPromptProps {
   readonly game: GameApi;
@@ -33,6 +39,7 @@ export interface ActionPromptProps {
 
 export function ActionPrompt({ game }: ActionPromptProps): React.JSX.Element | null {
   const nearby = useGameStore((s) => s.nearby);
+  const greetable = useGameStore((s) => s.greetable);
   const action = useGameStore((s) => s.action);
   const [sheetOpen, setSheetOpen] = useState(false);
 
@@ -57,10 +64,32 @@ export function ActionPrompt({ game }: ActionPromptProps): React.JSX.Element | n
     );
   }
 
+  const stranger = greetable[0];
+  const strangerName =
+    stranger === undefined ? undefined : CHARACTERS.find((c) => c.id === stranger)?.name;
+  const hello =
+    stranger === undefined ? null : (
+      <button
+        type="button"
+        className={cx(styles.actionButton, own.greet)}
+        data-testid="greet-button"
+        onClick={() => {
+          tap();
+          game.greet(stranger);
+        }}
+      >
+        <UserRound size={20} aria-hidden />
+        <span>
+          Say Hello
+          {strangerName === undefined ? null : <span className={own.who}>{strangerName}</span>}
+        </span>
+      </button>
+    );
+
   const target = nearby[0];
-  if (!target) return null;
+  if (!target) return hello;
   const first = target.interactions[0];
-  if (!first) return null;
+  if (!first) return hello;
   const name = objectLabel(target.kind);
 
   /** Everything reachable, nearest first, with its verbs. */
@@ -76,6 +105,7 @@ export function ActionPrompt({ game }: ActionPromptProps): React.JSX.Element | n
 
   return (
     <>
+      {hello}
       <button
         type="button"
         className={styles.actionButton}

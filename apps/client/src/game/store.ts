@@ -73,6 +73,8 @@ export interface GameState {
   /** The room the player is standing in, or null in a doorway. */
   readonly roomName: string | null;
   readonly nearby: readonly Interactable[];
+  /** Roommates within saying-hello distance who have not been met yet. */
+  readonly greetable: readonly CharacterId[];
   readonly action: RunningAction | null;
   readonly bubbles: readonly Bubble[];
   readonly pendingEvent: EventInstance | null;
@@ -101,6 +103,7 @@ const INITIAL_GAME_STATE: GameState = {
   household: { balance: 0, cleanliness: 0, rentPaidThroughDay: 0, choresDone: 0 },
   roomName: null,
   nearby: [],
+  greetable: [],
   action: null,
   bubbles: [],
   pendingEvent: null,

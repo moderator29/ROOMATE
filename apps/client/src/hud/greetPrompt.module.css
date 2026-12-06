@@ -1,0 +1,32 @@
+/*
+ * The "Say Hello" button.
+ *
+ * It borrows the action button's shape from `hud.module.css` and changes
+ * only its colour, because a person is not a kettle: furniture is gold, a
+ * roommate is jade, and the difference is readable at a glance with a thumb
+ * over half the screen. It sits above the action button in the same grid, so
+ * meeting somebody never costs you the thing you were about to use.
+ */
+
+.greet {
+  background: var(--c-jade);
+  color: var(--c-cream);
+  box-shadow: 0 var(--bevel-h) 0 var(--c-jade-deep);
+}
+
+.greet:active {
+  box-shadow: none;
+}
+
+.greet:focus-visible {
+  outline: 3px solid var(--c-jade);
+}
+
+/* The roommate's name, under the verb, the way the object label sits. */
+.who {
+  display: block;
+  font-family: var(--font-text);
+  font-size: var(--t-small);
+  font-weight: 600;
+  opacity: 0.85;
+}

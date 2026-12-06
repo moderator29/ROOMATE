@@ -9,7 +9,7 @@
  */
 
 import type { MoverState } from '@roomate/sim';
-import type { InteractionVerb } from '@roomate/content';
+import type { CharacterId, InteractionVerb } from '@roomate/content';
 import type { EmoteMark } from '@roomate/shared';
 
 export interface GameApi {
@@ -17,6 +17,8 @@ export interface GameApi {
   readonly onMove: (state: MoverState) => void;
   /** Ask to start an interaction. The HUD shows it at once, optimistically. */
   readonly interact: (objectId: string, verb: InteractionVerb) => void;
+  /** Say hello to a roommate standing within reach. Counts him as met. */
+  readonly greet: (characterId: CharacterId) => void;
   readonly cancelAction: () => void;
   readonly emote: (mark: EmoteMark) => void;
   /** Answer the open event with one of its numbered choices. */

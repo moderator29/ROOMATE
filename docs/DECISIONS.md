@@ -345,3 +345,18 @@ for ever. With 28 interactions that was obvious by eye; with 76 it is not,
 so `interactions.test.ts` enforces it. The practical effect is good: the
 fridge reads open / raid / eat / check / tidy rather than five shades of
 eat, and the player is never offered the same idea twice.
+
+## 6 Dec 2026 — the deployed build carries no source maps
+
+`vite.config.ts` has always built maps with `sourcemap: 'hidden'`, so a browser
+never asks for one. They still landed in `dist`, though, which meant every
+deploy shipped 8.2 MB of readable source that anyone could fetch by guessing a
+filename, for a 12 MB upload instead of 3.7 MB. Nothing consumes those maps
+yet: Sentry is a later stage.
+
+So `pnpm build:web` is now the single command that produces a deployable tree.
+It runs `pnpm build` and then deletes `dist/**/*.map`. `vercel.json` calls it,
+and so does the demo zip, so what is tested locally is byte-for-byte what the
+host serves. Keep `sourcemap: 'hidden'` in the Vite config: the maps are still
+written locally for stack traces, and when Sentry arrives it uploads them from
+there instead of the public host.

@@ -163,6 +163,16 @@ export const DOCUMENTS: readonly DocumentDef[] = [
 
 const DOCS_BY_ID = new Map(DOCUMENTS.map((doc) => [doc.id, doc]));
 
+/**
+ * How many days before a paper lapses the game starts saying so.
+ *
+ * Tuning, so it lives here: `expiringSoon` in the simulation takes it as its
+ * default and the Papers screen reads it for the badge on the row. Both used
+ * to hold their own 14, which meant changing one made a row and the badge
+ * above it disagree about the same paper.
+ */
+export const PAPER_WARNING_DAYS = 14;
+
 export function documentById(id: string): DocumentDef | undefined {
   return DOCS_BY_ID.get(id);
 }

@@ -28,9 +28,9 @@ const DAY: DaySummary = {
   lowestNeedValue: 44,
   mates: [],
   ledger: [
-    { minute: 540, label: 'A chore, done', amount: 1200 },
-    { minute: 900, label: 'Instant noodles', amount: -300 },
-    { minute: 1100, label: 'Rent', amount: -500 },
+    { minute: 540, label: 'A chore, done', kind: 'chore' as const, amount: 1200 },
+    { minute: 900, label: 'Instant noodles', kind: 'household' as const, amount: -300 },
+    { minute: 1100, label: 'Rent', kind: 'rent' as const, amount: -500 },
   ],
 };
 
@@ -101,5 +101,32 @@ describe('the card a day produces', () => {
     );
     expect(tight.mood).toBe('tight');
     expect(tight.lines.map((line) => line.kind)).toContain('rent-short');
+  });
+});
+
+describe('what the card calls a movement', () => {
+  it('READS THE KIND, NOT THE LABEL ON SCREEN', () => {
+    /*
+     * The rule used to be `line.label === 'Rent'`. A reworded or translated
+     * label would then have turned every rent payment into ordinary
+     * spending, silently, and changed what this card says to the player.
+     * Here the label says something else entirely and the kind still wins.
+     */
+    const lines = [
+      { minute: 1100, label: 'The landlord came round', kind: 'rent' as const, amount: -500 },
+    ];
+    expect(txnsFor(4, lines)[0]?.kind).toBe('rent');
+  });
+
+  it('does not call a movement rent because its label happens to say so', () => {
+    const lines = [
+      { minute: 1100, label: 'Rent', kind: 'household' as const, amount: -500 },
+    ];
+    expect(txnsFor(4, lines)[0]?.kind).toBe('spend');
+  });
+
+  it('still calls money coming in earned, whatever the kind', () => {
+    const lines = [{ minute: 540, label: 'A chore, done', kind: 'chore' as const, amount: 900 }];
+    expect(txnsFor(4, lines)[0]?.kind).toBe('earn');
   });
 });

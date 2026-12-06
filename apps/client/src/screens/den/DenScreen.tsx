@@ -231,9 +231,15 @@ export function DenScreen(): React.JSX.Element {
                     span: formatNumber(bar.span),
                   })}
                 />
+                {/*
+                  * The number alone. The word under it was 11px — below the
+                  * 14px floor CLAUDE.md sets — and a 72px ring has no room
+                  * for both at a legible size. Nothing is lost: the ring
+                  * carries "Level N" as its own label for a screen reader,
+                  * and the bar beneath it is labelled in full.
+                  */}
                 <span className={styles.ringNumber} aria-hidden="true">
                   {formatNumber(bar.level)}
-                  <span className={styles.ringWord}>{t('den.level.word')}</span>
                 </span>
               </div>
               <div className={styles.xp}>

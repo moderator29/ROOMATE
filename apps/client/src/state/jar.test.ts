@@ -7,7 +7,14 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import { credit, ledgerBalances, openWallet, reviewSend, type Wallet } from '@roomate/sim';
+import {
+  credit,
+  ledgerBalances,
+  openWallet,
+  reviewSend,
+  unreached,
+  type Wallet,
+} from '@roomate/sim';
 import { coins } from '@roomate/content';
 import {
   DEFAULT_HANDLE,
@@ -234,5 +241,71 @@ describe('the handle the wallet answers to', () => {
   it('refuses a name the profile cannot make a handle of', () => {
     useProfile.setState({ name: 'Al', handle: '' });
     expect(useJar.getState().wallet.username).toBe(DEFAULT_HANDLE);
+  });
+});
+
+describe('a goal can actually be finished', () => {
+  it('MARKS A GOAL REACHED, SO IT LEAVES THE OPEN LIST', () => {
+    /*
+     * Nothing ever called `reachGoal`, so `reachedDay` was never set on any
+     * goal — and that is what `unreached` filters on. A finished goal stayed
+     * on the Stash and on the Jar card for ever, and the sixth goal was
+     * refused with "Finish one of these first".
+     */
+    useProfile.setState({ name: 'Scrapper', handle: 'scrapper' });
+    const jar = useJar.getState();
+    jar.reset();
+    useJar.setState({ potMinor: coins(300) });
+    const opened = useJar.getState().saveFor('A better chair', coins(300), 12);
+    expect(opened.ok).toBe(true);
+
+    useJar.getState().reachedGoal(1, 14);
+    const goal = useJar.getState().goals.find((g) => g.id === 1);
+    expect(goal?.reachedDay).toBe(14);
+    expect(unreached(useJar.getState().goals)).toHaveLength(0);
+  });
+
+  it('REFUSES TO MARK ONE THE POT HAS NOT COVERED', () => {
+    useProfile.setState({ name: 'Scrapper', handle: 'scrapper' });
+    useJar.getState().reset();
+    useJar.setState({ potMinor: coins(10) });
+    useJar.getState().saveFor('A better chair', coins(300), 12);
+
+    useJar.getState().reachedGoal(1, 14);
+    expect(useJar.getState().goals[0]?.reachedDay).toBeUndefined();
+  });
+
+  it('marks it once, so a second press cannot move the day', () => {
+    useProfile.setState({ name: 'Scrapper', handle: 'scrapper' });
+    useJar.getState().reset();
+    useJar.setState({ potMinor: coins(300) });
+    useJar.getState().saveFor('A better chair', coins(300), 12);
+
+    useJar.getState().reachedGoal(1, 14);
+    useJar.getState().reachedGoal(1, 20);
+    expect(useJar.getState().goals[0]?.reachedDay).toBe(14);
+  });
+
+  it('LEAVES THE COINS IN THE POT: REACHING IS NOT SPENDING', () => {
+    useProfile.setState({ name: 'Scrapper', handle: 'scrapper' });
+    useJar.getState().reset();
+    useJar.setState({ potMinor: coins(300) });
+    useJar.getState().saveFor('A better chair', coins(300), 12);
+
+    useJar.getState().reachedGoal(1, 14);
+    expect(useJar.getState().potMinor).toBe(coins(300));
+  });
+
+  it('FREES THE FIFTH SLOT, SO THE STASH STOPS WALLING ITSELF OFF', () => {
+    useProfile.setState({ name: 'Scrapper', handle: 'scrapper' });
+    useJar.getState().reset();
+    useJar.setState({ potMinor: coins(500) });
+    for (let i = 0; i < 5; i += 1) {
+      expect(useJar.getState().saveFor(`Goal ${String(i)}`, coins(1), 12).ok).toBe(true);
+    }
+    expect(useJar.getState().saveFor('One more', coins(1), 12).ok).toBe(false);
+
+    useJar.getState().reachedGoal(1, 13);
+    expect(useJar.getState().saveFor('One more', coins(1), 13).ok).toBe(true);
   });
 });

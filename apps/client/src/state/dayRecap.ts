@@ -46,6 +46,20 @@ const ledgerSchema = z.object({
   minute: z.number().int().min(0),
   /** What the flat was doing at the time. Never a guess dressed as a fact. */
   label: z.string(),
+  /**
+   * What kind of movement it was, for anything that has to act on it.
+   *
+   * The label is for a player to read and may be reworded or translated at
+   * any time; this is for code. Lights Out used to work out whether a line
+   * was the rent by comparing its label against the English string `Rent`,
+   * so rewording the label would have quietly reclassified every rent
+   * payment in the game as ordinary spending.
+   *
+   * Defaulted, because saves written before this field existed are still
+   * read: an older line comes back as `household`, which is what the recap
+   * says when it does not know.
+   */
+  kind: z.enum(['rent', 'chore', 'event', 'household']).default('household'),
   /** Signed, in minor units. */
   amount: z.number().int(),
 });
@@ -388,12 +402,18 @@ function ledgerLabel(
   now: Reading,
   lastAction: string | null,
   outcomeChanged: boolean,
-): string {
-  if (now.rentPaidThroughDay > previous.rentPaidThroughDay) return LEDGER_LABEL.rent;
-  if (now.choresDone > previous.choresDone) return lastAction ?? LEDGER_LABEL.chore;
-  if (outcomeChanged && state.eventOutcome !== null) return LEDGER_LABEL.event;
-  if (lastAction !== null) return lastAction;
-  return LEDGER_LABEL.household;
+): Pick<LedgerLine, 'label' | 'kind'> {
+  if (now.rentPaidThroughDay > previous.rentPaidThroughDay) {
+    return { label: LEDGER_LABEL.rent, kind: 'rent' };
+  }
+  if (now.choresDone > previous.choresDone) {
+    return { label: lastAction ?? LEDGER_LABEL.chore, kind: 'chore' };
+  }
+  if (outcomeChanged && state.eventOutcome !== null) {
+    return { label: LEDGER_LABEL.event, kind: 'event' };
+  }
+  if (lastAction !== null) return { label: lastAction, kind: 'household' };
+  return { label: LEDGER_LABEL.household, kind: 'household' };
 }
 
 /** The four things a jar movement can honestly be called. */
@@ -427,7 +447,7 @@ export function useDayWatch(): void {
           ...ledger.current,
           {
             minute: Math.round(state.clock.minuteOfDay),
-            label: ledgerLabel(state, seen.current, sample, lastAction.current, outcomeChanged),
+            ...ledgerLabel(state, seen.current, sample, lastAction.current, outcomeChanged),
             amount: sample.balance - seen.current.balance,
           },
         ].slice(-LEDGER_MAX);

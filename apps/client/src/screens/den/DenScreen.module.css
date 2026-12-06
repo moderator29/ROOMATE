@@ -109,15 +109,6 @@
   pointer-events: none;
 }
 
-.ringWord {
-  font-family: var(--font-text);
-  font-size: 0.6875rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--c-cream-soft);
-}
-
 .heroFoot {
   display: flex;
   align-items: center;

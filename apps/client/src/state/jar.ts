@@ -33,7 +33,10 @@ import {
   deposit,
   isUsername,
   normaliseUsername,
+  canSend,
   openGoal,
+  reachGoal,
+  reviewSend,
   openWallet,
   payRequest,
   transfer,
@@ -261,6 +264,8 @@ export interface JarStore extends PersistedJar {
   readonly putBy: (amountMinor: number, at: WalletClock) => Moved;
   readonly takeOut: (amountMinor: number, at: WalletClock) => Moved;
   readonly saveFor: (label: string, targetMinor: number, today: number) => Opened;
+  /** Mark a goal reached. The coins stay in the Stash; this closes the goal. */
+  readonly reachedGoal: (goalId: number, today: number) => void;
   readonly reset: () => void;
 }
 
@@ -368,6 +373,24 @@ export const useJar = create<JarStore>((set, get) => {
       const { requests, wallet } = get();
       const request = requests.find((candidate) => candidate.id === requestId);
       if (request === undefined) return { ok: false, reason: t('send.failed') };
+      /*
+       * Settling a request is coins going to another player, so it answers to
+       * the same guard a typed send does. It used to answer to none: the cap
+       * lives in the Send screen, and `sentOnDay` counts every transfer out —
+       * so paying a 5,000 request with one tap was never checked, and then
+       * silently spent the whole day's allowance. The next 1-coin send died
+       * with "That is more than you can send in one day", for a reason the
+       * player was never shown and a payment nothing had warned them about.
+       *
+       * Only the refusals apply here. A lookalike or a stranger is a worry
+       * about a name the player typed; this name came off a request they were
+       * sent, and there is no second name to confuse it with.
+       */
+      const review = reviewSend(wallet, request.from, request.amountMinor, request.note, at.day);
+      if (!canSend(review)) {
+        const stop = review.findings.find((finding) => finding.level === 'stop');
+        return { ok: false, reason: stop?.reason ?? t('send.failed') };
+      }
       const settled = payRequest(request, wallet, openWallet(request.from), at);
       if (!settled.ok) return { ok: false, reason: settled.reason };
       set({
@@ -440,6 +463,25 @@ export const useJar = create<JarStore>((set, get) => {
       set({ goals: [...goals, made.goal], nextGoalId: nextGoalId + 1 });
       write(snapshot(get()));
       return { ok: true, goal: made.goal };
+    },
+
+    /*
+     * Nothing called `reachGoal`, so no goal was ever marked reached, and a
+     * reached goal is what `unreached` filters on. So a finished goal stayed
+     * on the Stash and on the Jar card for ever, and once five were open the
+     * Stash refused a sixth with "Finish one of these first" — an instruction
+     * to do the one thing the game had no way of doing. The coins are
+     * deliberately left in the pot: reaching a goal and spending it are two
+     * different days in the Trail.
+     */
+    reachedGoal: (goalId, today) => {
+      const { goals, potMinor } = get();
+      const next = goals.map((goal) =>
+        goal.id === goalId ? reachGoal(goal, potMinor, today) : goal,
+      );
+      if (next.every((goal, i) => goal === goals[i])) return;
+      set({ goals: next });
+      write(snapshot(get()));
     },
 
     reset: () => {

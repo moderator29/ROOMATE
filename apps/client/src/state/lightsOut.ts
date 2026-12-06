@@ -34,9 +34,14 @@ export interface DayPlayer {
  * The day's jar movements, as ledger entries the sim can read.
  *
  * The flat keeps one household jar and reports its movements as a signed
- * amount and the label the recap worked out at the time. A movement in is
- * money earned and a movement out is money spent, except the rent, which
- * the flat names and which the card is allowed to call rent.
+ * amount, a label for the player and a kind for us. A movement in is money
+ * earned and a movement out is money spent, except the rent, which the card
+ * is allowed to call rent.
+ *
+ * It reads the kind, never the label: the label is a sentence a player sees
+ * and may be reworded or translated, and keying a rule on it meant any such
+ * wording change would silently turn every rent payment into ordinary
+ * spending and change what this card says.
  */
 export function txnsFor(day: number, lines: readonly LedgerLine[]): readonly Txn[] {
   let balance = 0;
@@ -45,7 +50,7 @@ export function txnsFor(day: number, lines: readonly LedgerLine[]): readonly Txn
     const incoming = line.amount > 0;
     return {
       id: index + 1,
-      kind: incoming ? 'earn' : line.label === 'Rent' ? 'rent' : 'spend',
+      kind: incoming ? 'earn' : line.kind === 'rent' ? 'rent' : 'spend',
       amountMinor: Math.abs(line.amount),
       balanceAfter: balance,
       day,

@@ -139,6 +139,15 @@ export const TARGETS: Readonly<Record<string, DenTarget>> = {
   credits: { kind: 'sheet', sheet: 'credits' },
   wardrobe: { kind: 'route', route: 'wardrobe' },
   mileposts: { kind: 'route', route: 'mileposts' },
+  /*
+   * The money screens. These sat in `NOT_YET` as "the money lane's screen"
+   * while that lane landed in the same tree, so the Den quietly removed four
+   * rows that led somewhere the whole time.
+   */
+  jar: { kind: 'route', route: 'jar' },
+  trail: { kind: 'route', route: 'trail' },
+  stash: { kind: 'route', route: 'stash' },
+  papers: { kind: 'route', route: 'papers' },
 };
 
 export function targetFor(goes: string | undefined): DenTarget | undefined {
@@ -175,11 +184,7 @@ export function isReadable(reads: string | undefined): reads is Readable {
  * gains a screen must leave this map in the same change.
  */
 export const NOT_YET: Readonly<Record<string, string>> = {
-  jar: 'The Jar is the money lane’s screen.',
-  trail: 'The Trail is the money lane’s screen.',
-  stash: 'The Stash is the money lane’s screen.',
-  standing: 'Standing jobs are the money lane’s screen.',
-  papers: 'Papers are the money lane’s screen.',
+  standing: 'Standing work arrives with the lane that makes a raccoon earn.',
   blocked: 'Blocking arrives with the send flow that can block somebody.',
   'den-book': 'Nobody came before yet. The den book arrives with lineage.',
   whatsNew: 'There is no shipped version to have changed since.',

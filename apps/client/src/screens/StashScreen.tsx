@@ -35,6 +35,7 @@ export function StashScreen(): React.JSX.Element {
   const putBy = useJar((s) => s.putBy);
   const takeOut = useJar((s) => s.takeOut);
   const saveFor = useJar((s) => s.saveFor);
+  const reachedGoal = useJar((s) => s.reachedGoal);
 
   const [amountText, setAmountText] = useState('');
   const [moving, setMoving] = useState<'in' | 'out' | null>(null);
@@ -187,10 +188,32 @@ export function StashScreen(): React.JSX.Element {
                     )}
                   </span>
                   <span className={styles.goalLine} data-testid={`goal-days-${String(goal.id)}`}>
-                    {progress.reached || !Number.isFinite(progress.daysAway)
-                      ? t('stash.goal.days.never')
-                      : t('stash.goal.days', { days: formatNumber(progress.daysAway) })}
+                    {/*
+                      * Three states, not two. A reached goal says the day it
+                      * was reached; one with nothing going in says so; only a
+                      * goal actually being saved for gets a rate. These used
+                      * to share a line, so "Reached" sat directly above "Put
+                      * something by and this says how long."
+                      */}
+                    {goal.reachedDay !== undefined
+                      ? t('stash.goal.reached.day', { day: formatNumber(goal.reachedDay) })
+                      : !Number.isFinite(progress.daysAway)
+                        ? t('stash.goal.days.never')
+                        : t('stash.goal.days', { days: formatNumber(progress.daysAway) })}
                   </span>
+                  {progress.reached && goal.reachedDay === undefined ? (
+                    <Button
+                      variant="secondary"
+                      size="s"
+                      onClick={() => {
+                        reachedGoal(goal.id, at.day);
+                        toast(t('stash.goal.took'), 'success');
+                      }}
+                      testId={`goal-take-${String(goal.id)}`}
+                    >
+                      {t('stash.goal.take')}
+                    </Button>
+                  ) : null}
                 </li>
               );
             })}

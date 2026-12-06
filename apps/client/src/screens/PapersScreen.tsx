@@ -11,7 +11,7 @@
 
 import { useMemo } from 'react';
 import { FileText, FileWarning, Lock } from 'lucide-react';
-import { DOCUMENTS, documentById, formatList, formatNumber, t, type CopyId } from '@roomate/content';
+import { DOCUMENTS, PAPER_WARNING_DAYS, documentById, formatList, formatNumber, t, type CopyId } from '@roomate/content';
 import { daysLeft, documentValid, expiringSoon, lapsed } from '@roomate/sim';
 import type { DocumentDef, HeldDocument, Permission } from '@roomate/content';
 import { Badge, EmptyState, Panel, Screen, cx } from '../ui/index.ts';
@@ -54,7 +54,7 @@ function HeldRow({
   const valid = documentValid(held, today);
   const left = daysLeft(held, today);
   const forever = !Number.isFinite(left);
-  const soon = valid && !forever && left <= 14;
+  const soon = valid && !forever && left <= PAPER_WARNING_DAYS;
 
   return (
     <li

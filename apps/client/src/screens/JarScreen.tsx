@@ -286,14 +286,22 @@ function papersNote(
   gone: readonly { readonly id: string; readonly issuedDay: number }[],
   today: number,
 ): string {
-  const first = gone[0];
+  /*
+   * A paper this build no longer knows is skipped, not named.
+   * `documentById` can miss — an older save, a paper dropped between
+   * builds — and the fallback was the raw id, so a player's own sentence
+   * could read "Your resident-card has lapsed". An internal id on a screen
+   * is debug text, which CLAUDE.md §6 does not allow; the Papers screen
+   * already filters unknown ids out of the list rather than printing them.
+   */
+  const first = gone.find((paper) => documentById(paper.id) !== undefined);
   if (first !== undefined) {
-    return t('jar.papers.lapsed', { name: documentById(first.id)?.name ?? first.id });
+    return t('jar.papers.lapsed', { name: documentById(first.id)?.name ?? '' });
   }
-  const next = soon[0];
+  const next = soon.find((paper) => documentById(paper.id) !== undefined);
   if (next !== undefined) {
     return t('jar.papers.soon', {
-      name: documentById(next.id)?.name ?? next.id,
+      name: documentById(next.id)?.name ?? '',
       days: formatNumber(daysLeft(next, today)),
     });
   }

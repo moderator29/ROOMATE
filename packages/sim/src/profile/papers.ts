@@ -8,11 +8,7 @@
  * Nothing reads a clock: every answer is against a sim day handed in.
  */
 
-import {
-  documentById,
-  type HeldDocument,
-  type Permission,
-} from '@roomate/content';
+import { PAPER_WARNING_DAYS, documentById, type HeldDocument, type Permission } from '@roomate/content';
 
 /** Days left before a paper must be renewed. Infinite for the ones that never lapse. */
 export function daysLeft(held: HeldDocument, today: number): number {
@@ -53,7 +49,7 @@ export function allowed(
 export function expiringSoon(
   held: readonly HeldDocument[],
   today: number,
-  withinDays = 14,
+  withinDays = PAPER_WARNING_DAYS,
 ): readonly HeldDocument[] {
   return held
     .filter((doc) => {

@@ -676,6 +676,19 @@ export const FLAT_3B: ApartmentDef = {
       height: 2.1,
       rotation: 0,
       solid: true,
+      /*
+       * The one door in the game a player will try to open, and the only
+       * way out of the flat. Without these the scene merges the leaf into
+       * the static mesh, so the named group never reaches `PropAnimator`
+       * and the door it has been able to swing since A2 stands still.
+       */
+      verbs: ['open', 'close'],
+      /*
+       * In the hall, an arm's length back from the leaf and looking at it,
+       * so the swing has somewhere to go. Facing is degrees from +Z, and
+       * the door is due west of this spot.
+       */
+      interactAt: { x: 0.9, z: 2.7, facing: -90 },
     },
     {
       id: 'mat-hall',

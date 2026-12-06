@@ -77,6 +77,19 @@ function tintOf(node: PlaceNode): string {
   return findPlace(leafOf(node.id))?.kind ?? node.kind;
 }
 
+/**
+ * What a place says about itself.
+ *
+ * The world graph builds the flat's rooms off the apartment data and gives
+ * them all the same placeholder line, which on a list of nine rooms reads as
+ * filler. The apartment's own one-liners exist and are better, so a room
+ * borrows its line the same way it borrows its tint.
+ */
+function lineOf(node: PlaceNode): string {
+  if (node.kind !== 'room') return node.line;
+  return findPlace(leafOf(node.id))?.line ?? node.line;
+}
+
 /** One place, as the map draws it. The contract's table, in code. */
 export function mapPlaceOf(graph: WorldGraph, node: PlaceNode): MapPlace {
   const parent = node.parent === null ? null : graph.nodes.get(node.parent);
@@ -88,7 +101,7 @@ export function mapPlaceOf(graph: WorldGraph, node: PlaceNode): MapPlace {
     level,
     parentId: node.parent,
     name: node.name,
-    line: node.line,
+    line: lineOf(node),
     reachable: node.status === 'open',
     rect: footprint
       ? {

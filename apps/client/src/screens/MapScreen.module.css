@@ -4,9 +4,20 @@
  * chooser bring their own styles, in `map/map.module.css`.
  */
 
-/* The anchor the journey and arrival cards are scrolled to. */
+/* The journey and arrival cards, and the anchor they are scrolled to. */
 .top {
-  height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+  scroll-margin-top: var(--s-3);
+}
+
+.top:empty {
+  display: none;
+}
+
+/* The plan's own wrapper, so a new view can be scrolled to the top. */
+.planTop {
   scroll-margin-top: var(--s-3);
 }
 

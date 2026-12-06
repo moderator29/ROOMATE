@@ -115,6 +115,10 @@
   stroke: var(--c-cream);
 }
 
+.planLabel {
+  pointer-events: none;
+}
+
 .planNumber {
   fill: var(--c-cream);
   font-family: var(--font-display);

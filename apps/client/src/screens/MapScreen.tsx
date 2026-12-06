@@ -131,6 +131,7 @@ export function MapScreen(): React.JSX.Element {
    * Carry them to it rather than leaving the news off screen.
    */
   const top = useRef<HTMLDivElement>(null);
+  const plan = useRef<HTMLDivElement>(null);
   const reduced = useReducedMotion();
   const arrived = arrival !== null;
   useEffect(() => {
@@ -138,25 +139,39 @@ export function MapScreen(): React.JSX.Element {
     top.current?.scrollIntoView({ block: 'start', behavior: reduced ? 'auto' : 'smooth' });
   }, [travelling, arrived, reduced]);
 
+  /*
+   * Moving between views puts the new plan at the top of the screen. Without
+   * it, opening a building from halfway down the list leaves the player
+   * looking at the middle of a plan they have not seen yet.
+   */
+  const jumpToPlan = useCallback(() => {
+    plan.current?.scrollIntoView({ block: 'start', behavior: reduced ? 'auto' : 'smooth' });
+  }, [reduced]);
+
   /** Changing level keeps the player's own address, not the first city. */
   const pickLevel = useCallback(
     (next: MapLevel) => {
       setNotice(null);
       setLevel(next);
       setParentId(parentForLevel(WORLD, next, here)?.id ?? null);
+      jumpToPlan();
     },
-    [here],
+    [here, jumpToPlan],
   );
 
   /** Opening a place: the view moves inside it, at whatever level it is. */
-  const lookInside = useCallback((place: MapPlace) => {
-    const node = nodeOf(place.id);
-    if (node === null || node.children.length === 0) return;
-    const inside = planViewAt(WORLD, insideLevel(place.kind), place.id);
-    if (inside === null) return;
-    setLevel(inside.level);
-    setParentId(place.id);
-  }, []);
+  const lookInside = useCallback(
+    (place: MapPlace) => {
+      const node = nodeOf(place.id);
+      if (node === null || node.children.length === 0) return;
+      const inside = planViewAt(WORLD, insideLevel(node.kind), place.id);
+      if (inside === null) return;
+      setLevel(inside.level);
+      setParentId(place.id);
+      jumpToPlan();
+    },
+    [jumpToPlan],
+  );
 
   const outOne = useCallback(() => {
     const parent = view?.parent?.parentId ?? null;
@@ -167,7 +182,8 @@ export function MapScreen(): React.JSX.Element {
     if (up === null) return;
     setLevel(up.level);
     setParentId(parent);
-  }, [view]);
+    jumpToPlan();
+  }, [view, jumpToPlan]);
 
   const everybody = useMemo(
     () => flatPins(characterId, agents, mates),
@@ -212,89 +228,92 @@ export function MapScreen(): React.JSX.Element {
         />
       }
     >
-      <div ref={top} className={styles.top} aria-hidden="true" />
-
-      {arrival === null ? null : (
-        <ArrivalCard
-          arrival={arrival}
-          onWalkIn={() => {
-            acknowledge();
-            go('play');
-          }}
-          onStay={acknowledge}
-        />
-      )}
-
-      {travelling && journey !== null ? (
-        <JourneyCard journey={journey} placeName={journeyName} />
-      ) : null}
-
-      <Panel
-        title={view?.parent?.name ?? t('map.plan.heading')}
-        testId={`area-${level}`}
-        action={
-          canGoUp ? (
-            <IconButton
-              icon={<ArrowUp size={18} strokeWidth={2.6} />}
-              label={t('map.up')}
-              onClick={outOne}
-              testId="map-up"
-            />
-          ) : undefined
-        }
-      >
-        {levels.length > 1 ? (
-          <div className={styles.levels}>
-            <SegmentedControl
-              label={t('map.level.label')}
-              options={levels.map((one) => ({ id: one, label: MAP_LEVEL_LABEL[one] }))}
-              value={level}
-              onChange={pickLevel}
-              block
-              testId="map-levels"
-            />
-          </div>
-        ) : null}
-        {view === null ? (
-          <p className={styles.note}>{t('map.none')}</p>
-        ) : (
-          <>
-            <p className={styles.note}>{view.parent?.line ?? t('map.plan.note')}</p>
-            <MapPlan
-              view={view}
-              hereId={here}
-              pickedId={destination}
-              pins={pins}
-              onPick={(place) => {
-                setNotice(null);
-                if (place.reachable && place.id !== here && !travelling) {
-                  choose(place.id);
-                  return;
-                }
-                if (place.hasInside) {
-                  lookInside(place);
-                  return;
-                }
-                // Nothing to open and nowhere to go: say what the place is,
-                // which is the only honest answer and never "coming soon".
-                setNotice(place.id === here ? t('map.here') : place.line);
-              }}
-            />
-            {notice === null ? null : (
-              <p className={styles.notice} role="status" data-testid="map-notice">
-                {notice}
-              </p>
-            )}
-            {/* The roommates only move inside the flat, so the line about
-                them only belongs on the flat's own plan. */}
-            {view.parent?.id === HOME_UNIT ? (
-              <p className={styles.note} data-testid="map-live">
-                {live ? t('map.live.on') : t('map.live.off')}
-              </p>
-            ) : null}
-          </>
+      {/* The news: where you are going, or where you have arrived. Empty
+          most of the time, and then it takes no room at all. */}
+      <div ref={top} className={styles.top}>
+        {arrival === null ? null : (
+          <ArrivalCard
+            arrival={arrival}
+            onWalkIn={() => {
+              acknowledge();
+              go('play');
+            }}
+            onStay={acknowledge}
+          />
         )}
-      </Panel>
+        {travelling && journey !== null ? (
+          <JourneyCard journey={journey} placeName={journeyName} />
+        ) : null}
+      </div>
+
+      <div ref={plan} className={styles.planTop}>
+        <Panel
+          title={view?.parent?.name ?? t('map.plan.heading')}
+          testId={`area-${level}`}
+          action={
+            canGoUp ? (
+              <IconButton
+                icon={<ArrowUp size={18} strokeWidth={2.6} />}
+                label={t('map.up')}
+                onClick={outOne}
+                testId="map-up"
+              />
+            ) : undefined
+          }
+        >
+          {levels.length > 1 ? (
+            <div className={styles.levels}>
+              <SegmentedControl
+                label={t('map.level.label')}
+                options={levels.map((one) => ({ id: one, label: MAP_LEVEL_LABEL[one] }))}
+                value={level}
+                onChange={pickLevel}
+                block
+                testId="map-levels"
+              />
+            </div>
+          ) : null}
+          {view === null ? (
+            <p className={styles.note}>{t('map.none')}</p>
+          ) : (
+            <>
+              <p className={styles.note}>{view.parent?.line ?? t('map.plan.note')}</p>
+              <MapPlan
+                view={view}
+                hereId={here}
+                pickedId={destination}
+                pins={pins}
+                onPick={(place) => {
+                  setNotice(null);
+                  if (place.reachable && place.id !== here && !travelling) {
+                    choose(place.id);
+                    return;
+                  }
+                  if (place.hasInside) {
+                    lookInside(place);
+                    return;
+                  }
+                  // Nothing to open and nowhere to go: say what the place is,
+                  // which is the only honest answer and never "coming soon".
+                  setNotice(place.id === here ? t('map.here') : place.line);
+                }}
+              />
+              {notice === null ? null : (
+                <p className={styles.notice} role="status" data-testid="map-notice">
+                  {notice}
+                </p>
+              )}
+              {/* The roommates only move inside the flat, so the line about
+                them only belongs on the flat's own plan. */}
+              {view.parent?.id === HOME_UNIT ? (
+                <p className={styles.note} data-testid="map-live">
+                  {live ? t('map.live.on') : t('map.live.off')}
+                </p>
+              ) : null}
+            </>
+          )}
+        </Panel>
+      </div>
 
       {view === null ? null : (
         <Panel title={t('map.open.heading')} testId="map-places">

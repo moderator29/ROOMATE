@@ -23,15 +23,25 @@ export interface MapPlanProps {
   readonly pins: readonly { readonly id: string; readonly x: number; readonly z: number }[];
 }
 
-/** A label is drawn inside a place only when the place is wide enough. */
-const LABEL_SHARE = 0.17;
+/**
+ * How wide a letter is, as a share of the label's own size.
+ *
+ * The plan is drawn in the world's units, so a name is only written inside a
+ * place when the name really fits inside it — a city on a country plan and a
+ * block on a district plan are wildly different sizes, and a label that
+ * spills across its neighbour is worse than no label at all. The list under
+ * the plan carries every name in real text, so nothing is lost either way.
+ */
+const LETTER_SHARE = 0.54;
 
-function boundsOf(place: MapPlace): {
-  readonly x: number;
-  readonly z: number;
-  readonly width: number;
-  readonly depth: number;
-} | null {
+/**
+ * The box a place is drawn in, in the plan's own units. A place with no
+ * footprint is given a small square of its own so it can still be tapped.
+ */
+function boxOf(
+  place: MapPlace,
+  unit: number,
+): { readonly x: number; readonly z: number; readonly width: number; readonly depth: number } | null {
   if (place.rect !== null) {
     return {
       x: place.rect.x[0],
@@ -41,7 +51,8 @@ function boundsOf(place: MapPlace): {
     };
   }
   if (place.at === null) return null;
-  return { x: place.at.x, z: place.at.z, width: 0, depth: 0 };
+  const side = unit * 0.06;
+  return { x: place.at.x - side / 2, z: place.at.z - side / 2, width: side, depth: side };
 }
 
 export function MapPlan({
@@ -53,6 +64,8 @@ export function MapPlan({
 }: MapPlanProps): React.JSX.Element {
   const unit = Math.max(view.width, view.depth);
   const stroke = unit / 400;
+  const numberSize = unit * 0.042;
+  const labelSize = unit * 0.028;
   return (
     <svg
       className={styles.plan}
@@ -61,14 +74,15 @@ export function MapPlan({
       aria-label={view.parent?.name ?? t('map.plan.heading')}
       data-testid={`plan-${view.parent?.id ?? view.level}`}
     >
-      {view.places.map((place, index) => {
-        const box = boundsOf(place);
+      {/*
+        Two passes, rects then labels, because places can overlap on a plan
+        and a name half under a neighbour is a name nobody can read. The
+        labels take no pointer events, so the box underneath is still what a
+        tap finds.
+      */}
+      {view.places.map((place) => {
+        const box = boxOf(place, unit);
         if (box === null) return null;
-        const width = box.width === 0 ? unit * 0.06 : box.width;
-        const depth = box.depth === 0 ? unit * 0.06 : box.depth;
-        const x = box.width === 0 ? box.x - width / 2 : box.x;
-        const z = box.depth === 0 ? box.z - depth / 2 : box.z;
-        const centreX = x + width / 2;
         return (
           <g
             key={place.id}
@@ -87,10 +101,10 @@ export function MapPlan({
             }}
           >
             <rect
-              x={x}
-              y={z}
-              width={width}
-              height={depth}
+              x={box.x}
+              y={box.z}
+              width={box.width}
+              height={box.depth}
               rx={unit / 160}
               strokeWidth={stroke}
               className={cx(
@@ -101,20 +115,36 @@ export function MapPlan({
                 pickedId === place.id && styles.planPicked,
               )}
             />
+          </g>
+        );
+      })}
+      {view.places.map((place, index) => {
+        const box = boxOf(place, unit);
+        if (box === null) return null;
+        const centreX = box.x + box.width / 2;
+        const centreZ = box.z + box.depth / 2;
+        // The name goes under the number, and only when both fit inside the
+        // place with room to spare. Everything has its name in the list
+        // below the plan, so a tight box simply carries its number.
+        const named =
+          place.name.length * labelSize * LETTER_SHARE <= box.width * 0.94 &&
+          box.depth >= numberSize + labelSize * 2;
+        return (
+          <g key={`${place.id}-label`} className={styles.planLabel}>
             <text
               x={centreX}
-              y={z + depth / 2 + unit * 0.012}
+              y={named ? centreZ - labelSize * 0.2 : centreZ + numberSize * 0.35}
               className={styles.planNumber}
-              style={{ fontSize: `${unit * 0.042}px` }}
+              style={{ fontSize: `${numberSize}px` }}
             >
               {formatNumber(index + 1)}
             </text>
-            {width >= unit * LABEL_SHARE ? (
+            {named ? (
               <text
                 x={centreX}
-                y={z + depth / 2 + unit * 0.062}
+                y={centreZ + labelSize * 1.1}
                 className={styles.planName}
-                style={{ fontSize: `${unit * 0.028}px` }}
+                style={{ fontSize: `${labelSize}px` }}
               >
                 {place.name}
               </text>

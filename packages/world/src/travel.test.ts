@@ -22,7 +22,9 @@ describe('getting around', () => {
   });
 
   it('does not offer a cab for a journey you can see the end of', () => {
-    const options = travelOptions(60, TRAVEL_MODES);
+    // Under the fare table's floor, which is 60 m: room to room, or across
+    // a landing. Nobody takes a cab to the kitchen.
+    const options = travelOptions(40, TRAVEL_MODES);
     const offer = options.find((option) => option.mode.id === 'cab');
     expect(offer?.offered).toBe(false);
     expect(options.find((option) => option.mode.id === 'walk')?.offered).toBe(true);
@@ -49,9 +51,14 @@ describe('getting around', () => {
       TRAVEL_MODES,
     );
     const walk = options.find((option) => option.mode.id === 'walk');
-    // Market Row is a walk across the neighbourhood, not a fare.
+    const cab = options.find((option) => option.mode.id === 'cab');
+    // Market Row is a walk across the neighbourhood. The cab is offered,
+    // because the player is allowed to make a bad decision, and it is a bad
+    // decision: it costs coins and, once the wait is counted, more minutes.
     expect(walk?.offered).toBe(true);
     expect(walk?.coins).toBe(0);
-    expect(options.find((option) => option.mode.id === 'cab')?.offered).toBe(false);
+    expect(cab?.offered).toBe(true);
+    expect(cab?.coins).toBeGreaterThan(0);
+    expect(cab?.minutes).toBeGreaterThan(walk?.minutes ?? 0);
   });
 });

@@ -26,6 +26,32 @@ export interface GreetPoint {
 }
 
 /**
+ * Which roommates are standing far enough away to be approached later.
+ *
+ * All four of the flat's spawn points sit within a metre of each other in
+ * the entrance hall — they are the one place the apartment data guarantees
+ * is clear — so at the first tick every roommate is already inside greeting
+ * distance and the opening quest completed itself before the player had
+ * moved. You meet someone by going to them, which means you have to have
+ * been apart from them first. A caller remembers who has been apart and only
+ * greets those.
+ */
+export function farFrom(
+  agents: readonly GreetableAgent[],
+  player: GreetPoint,
+  radiusMetres: number = INTERACT.greetMetres,
+): readonly CharacterId[] {
+  const reach = radiusMetres * radiusMetres;
+  const out: CharacterId[] = [];
+  for (const agent of agents) {
+    const dx = agent.mover.x - player.x;
+    const dz = agent.mover.z - player.z;
+    if (dx * dx + dz * dz > reach) out.push(agent.id);
+  }
+  return out;
+}
+
+/**
  * Which roommates the player has just met, nearest first.
  *
  * `met` is everyone greeted so far; anyone in it is skipped, so a roommate

@@ -582,3 +582,116 @@ Still open, and honestly so:
 - [ ] **The frame rate on a real mid-range Android has never been measured.**
       This container has no GPU. It cannot be measured here, at all, ever.
       It is the one number that could still change the plan.
+
+## 6 Dec 2026 — Lane C: interface polish and game feel
+
+Done this pass (all in `apps/client/src/ui`, `hud`, `audio`, `styles`):
+
+- [x] **A motion scale.** `tokens.css` now carries five interaction durations
+      (`--dur-instant` to `--dur-slower`), five named curves
+      (`--ease-out/-in/-io/-back/-pop`), four loop durations and one
+      `--stagger` step. Both ways of asking for less motion — the operating
+      system and the in-game toggle — collapse every one of them to zero.
+      Swept the kit: no CSS file outside `tokens.css` writes a raw duration
+      or a cubic-bezier any more.
+- [x] `useReducedMotion` / `prefersReducedMotion`, and `usePresence`, so a
+      panel can animate out before React unmounts it.
+- [x] **Sheet and Modal now leave the way they arrived**, and are `inert`
+      while they do. Reduced motion skips the wait rather than lingering.
+- [x] **Press feedback.** Every pressable in the kit takes an optional
+      `feedback` prop; the default answers a touch with a sound and a buzz.
+      Every `:hover` rule in `ui/` and `hud/` is behind
+      `@media (hover: hover)` — two in `hud.module.css` were not.
+- [x] **The sound set doubled**: confirm, cancel, coin, goal, sheet open,
+      sheet close and toast, all synthesised by `pnpm audio:sounds` (the
+      script existed only in a comment) and logged in `ASSETS.csv`. The bus
+      gained a master volume on top of music and effects.
+- [x] **Haptics are mapped, not guessed.** Ten interaction classes, one
+      pattern table, a persisted on/off switch, silent where unsupported.
+- [x] **HUD answers back**: the money chip counts up, bumps and floats a
+      signed delta; a need that falls flinches; a quest finishing plays the
+      one celebratory sound and flourish.
+- [x] **Toasts stack properly**: three at a time, a draining countdown bar,
+      swipe or cross to dismiss, an exit animation, a static bar under
+      reduced motion.
+- [x] Touch targets and text measured, not guessed, at 390 and 360: nothing
+      under 44px, nothing under 14px. The toast's cross was 28px and now
+      carries a 44px hit area around a 28px disc.
+- [x] Gallery extended: motion and feedback, the toast stack, the money chip
+      and a real error-and-retry, with proof shots in `docs/screens/laneC/`.
+
+Left for later, with reasons:
+
+- [ ] **Toast priority.** Ordering by importance belongs in
+      `state/toasts.ts`, which Lane B owns. The host caps and animates; it
+      does not re-order.
+- [ ] **A settings row for haptics.** `setHapticsEnabled` is wired and
+      persisted; the Settings screen that should call it is Lane B's.
+- [ ] **The HUD could not be screenshot in the running app** this pass — the
+      shell was mid-edit by another lane. Verified through the gallery
+      instead, which renders the same components against the same store.
+
+---
+
+## 6 Dec 2026 — Lane A: the world, the characters and the rules
+
+Branch `claude/great-fermi-wobbgh`. Nothing on `main`.
+
+- [x] **The raccoon faces the camera, and does it the same way every time.**
+      The founder's title screenshot had The Boss turned about fifty degrees
+      off. The angle constant was never the problem: `measureTurnOffset`
+      sampled the hips on the frame the model was seated, *after* the mixer
+      had run, and froze that as a permanent offset. The idle clip swings
+      the hips through roughly 350 degrees, so it was recording the clip's
+      phase, not the rig — twelve renders of one angle came back facing the
+      camera on some runs and the back wall on others. It also measured the
+      wrong quantity: `applyPose` already pulls the spine 97% back to the
+      rest pose, so the settled direction is a constant of the file.
+      Removed it, along with `flattestAxis` and `headingOf` and
+      `CharacterRig`'s mixer-rewind workaround. Measured with the turntable
+      frozen: square-to-camera is 0 radians, which is what `STAGE_FACING`
+      already held. Turntable narrowed 0.24 → 0.16 so the rock never reads
+      as looking away.
+- [x] **The roommates live in the flat.** The household AI has always run —
+      schedules, goals, routes, clips, all published to the store every
+      tick — and nothing drew it. The only reader was `PropAnimator`, which
+      opened the fridge for a raccoon who was not there. `Roommates` now
+      mounts a rig per agent and eases it towards the simulation rather than
+      snapping, as §13 asks.
+- [x] **The player stopped being simulated twice.** He takes one of the three
+      roommate slots, so the flat was about to run an AI copy of the raccoon
+      he drives. `createAgents` takes an optional `playerId` and leaves that
+      one out; optional, so every existing caller keeps the whole cast.
+- [x] **The opening quest can be finished.** "Say hello to all three
+      roomates" was impossible twice over: `roommatesMet` was initialised to
+      zero and incremented by nothing anywhere, and once the player stopped
+      being duplicated the flat held two roommates, not three. Added
+      `greetNearby` in the sim — pure, nearest-first, each roommate counted
+      once, greeting distance wider than reach — and `questTarget`, which
+      stops a `roommates-met` quest asking for more roommates than the flat
+      contains.
+- [x] **Action tags tiered.** Three equal pills sat across the raccoon on a
+      390-wide phone and none read as the one the button would fire. The
+      nearest keeps its label, the rest shrink to their icon; the cap rises
+      from three to five above the shell's existing breakpoint.
+- [x] **The deployed build stopped shipping its source.** `sourcemap:
+      'hidden'` kept browsers from asking for a map, but the `.map` files
+      still went to the host: 8.2 MB of readable source behind a guessable
+      URL, and a 12 MB upload instead of 3.7 MB. `pnpm build:web` builds and
+      strips them; `vercel.json` calls it.
+
+Open, and honest about it:
+
+- [ ] **"Meet the Roomates" still says "all three".** The count is wrong now
+      and "roomates" as a plain noun reads as a typo. Whether the player is
+      one of the three or a fourth raccoon is the founder's call, so the
+      copy is flagged for Lane B rather than guessed at here.
+- [ ] **`PITCH` still lives in `scene/CameraRig.tsx`.** It belongs beside
+      `CAMERA` in content, but that sits in `palette.ts`, which another lane
+      holds this pass.
+- [ ] **`net/` CSS is outside the motion system**: raw durations, raw
+      cubic-beziers, and `:hover` rules with no `@media (hover: hover)`
+      anywhere in the file. That page is also still unlinked from the shell.
+- [ ] **Frame rate on a real mid-range Android has never been measured** and
+      cannot be from this container: there is no GPU here and everything
+      renders through SwiftShader. Any number from here would be a lie.

@@ -24,6 +24,7 @@ import {
   buildObstacles,
   addMess,
   createAgents,
+  farFrom,
   greetNearby,
   stepAgents,
   type AgentsState,
@@ -118,6 +119,11 @@ interface LocalState {
   daysFed: number;
   /** Who the player has walked up to. The opening quest counts these. */
   met: Set<CharacterId>;
+  /**
+   * Who has been out of greeting range at least once. Everyone spawns in the
+   * same corner of the hall, so without this they are all met on tick one.
+   */
+  apart: Set<CharacterId>;
   roommatesMet: number;
   lastPhase: string;
   nextBubbleId: number;
@@ -182,6 +188,7 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
     emote: null,
     daysFed: 0,
     met: new Set<CharacterId>(),
+    apart: new Set<CharacterId>(),
     roommatesMet: 0,
     lastPhase: clockPhase(createClock()),
     nextBubbleId: 1,
@@ -327,8 +334,13 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
 
     // Walking up to a roommate is how you meet one. Counted here rather than
     // in the agent step so the rule stays pure and the greeting is the
-    // player's, not the simulation's.
-    for (const id of greetNearby(state.agents.agents, { x: state.x, z: state.z }, state.met)) {
+    // player's, not the simulation's. You can only approach someone you have
+    // been away from, or the shared spawn corner would introduce everybody
+    // before the player had taken a step.
+    const here = { x: state.x, z: state.z };
+    for (const id of farFrom(state.agents.agents, here)) state.apart.add(id);
+    const reachable = state.agents.agents.filter((agent) => state.apart.has(agent.id));
+    for (const id of greetNearby(reachable, here, state.met)) {
       state.met.add(id);
       state.roommatesMet = state.met.size;
       say(GREETING[id] ?? GREETING.default, nowMs, id);

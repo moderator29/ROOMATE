@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { INTERACT } from '@roomate/content';
-import { greetNearby, type GreetableAgent } from './greet.js';
+import { farFrom, greetNearby, type GreetableAgent } from './greet.js';
 
 function at(id: 'boss' | 'billpayer' | 'freeloader', x: number, z: number): GreetableAgent {
   return { id, mover: { x, z } };
@@ -40,5 +40,38 @@ describe('greeting a roommate', () => {
     const corner = INTERACT.greetMetres * 0.75;
     const cast = [at('boss', corner, corner)];
     expect(greetNearby(cast, { x: 0, z: 0 }, new Set())).toEqual([]);
+  });
+});
+
+describe('being apart before being met', () => {
+  it('reports whoever is outside greeting distance', () => {
+    const cast = [at('boss', 0.5, 0), at('billpayer', 9, 9)];
+    expect(farFrom(cast, { x: 0, z: 0 })).toEqual(['billpayer']);
+  });
+
+  it('reports nobody when the whole flat is huddled together', () => {
+    // This is the flat's real spawn corner: all four points inside a metre.
+    const cast = [at('billpayer', 2, 3.4), at('freeloader', 1.4, 1.9)];
+    expect(farFrom(cast, { x: 1.4, z: 2.7 })).toEqual([]);
+  });
+
+  it('stops the opening quest completing itself at spawn', () => {
+    // Nobody has been apart yet, so nobody is a candidate to be greeted.
+    const cast = [at('billpayer', 2, 3.4), at('freeloader', 1.4, 1.9)];
+    const player = { x: 1.4, z: 2.7 };
+    const apart = new Set(farFrom(cast, player));
+    const reachable = cast.filter((agent) => apart.has(agent.id));
+    expect(greetNearby(reachable, player, new Set())).toEqual([]);
+  });
+
+  it('meets him once he has walked off and come back', () => {
+    const cast = [at('billpayer', 2, 3.4)];
+    const player = { x: 1.4, z: 2.7 };
+    const apart = new Set<string>();
+    // He wanders to the kitchen...
+    for (const id of farFrom([at('billpayer', 10, 2)], player)) apart.add(id);
+    // ...and then comes back.
+    const reachable = cast.filter((agent) => apart.has(agent.id));
+    expect(greetNearby(reachable, player, new Set())).toEqual(['billpayer']);
   });
 });

@@ -56,25 +56,25 @@ here to prove the schema and the protocol can carry real research.
 
 ## The files
 
-| File | What it settles |
-| --- | --- |
-| `01-ARCHITECTURE.md` | How the global layer fits the repo as it stands; the fourteen concerns; the short list of things Gate 1 must get right now |
-| `02-COUNTRY-PACK-SCHEMA.md` | The nineteen-section pack, as versioned zod types, with structural provenance |
-| `03-RESEARCH-PROTOCOL.md` | Sixteen dimensions, source hierarchy, confidence grading, review, and the anti-stereotype guard |
-| `04-PACK-EXAMPLE-NIGERIA.md` | Worked pack, researched and cited |
-| `05-PACK-EXAMPLE-UNITED-KINGDOM.md` | Worked pack, researched and cited |
-| `06-PACK-EXAMPLE-JAPAN.md` | Worked pack, researched and cited |
-| `07-TRAVEL-SYSTEM.md` | The journey as a gameplay loop: fifteen stages, four cabins, delays, baggage, retail |
-| `08-EMBASSY-AND-IMMIGRATION.md` | The documentation simulation, and why it is the most sensitive system here |
-| `09-SOCIAL-AND-MULTIPLAYER.md` | Invitations, hosting, group travel, presence across countries, and the home-progression guarantee |
-| `10-ECONOMY-AND-RANKINGS.md` | Money, local prices, careers, property, eleven leaderboards, anti-cheat |
-| `11-ADMIN-PANEL.md` | Twenty-two areas, roles, and draft → review → publish → rollback |
-| `12-WORLD-AREAS.md` | Twenty location types, each with a loop |
-| `13-VISUAL-PROGRAMME.md` | Fifteen surfaces, held to ROOMATE's identity |
-| `14-BEYOND-THE-BRIEF.md` | Twenty-two systems the founder did not list, ranked |
-| `15-GATE-PLAN.md` | Gates 2 to 9, each with the eight things the brief demands |
-| `16-RISKS.md` | Seven honest risks and what to do about each |
-| `17-ADDENDUM-THIRD-BRIEF.md` | Reconciliation with the founder's third brief (`01-MISSING-SYSTEMS-BRIEF.md`): four new gameplay areas, the living-world AI layer, onboarding, and where these files belong in the wider docs tree |
+| File                                | What it settles                                                                                                                                                                                    |
+| ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `01-ARCHITECTURE.md`                | How the global layer fits the repo as it stands; the fourteen concerns; the short list of things Gate 1 must get right now                                                                         |
+| `02-COUNTRY-PACK-SCHEMA.md`         | The nineteen-section pack, as versioned zod types, with structural provenance                                                                                                                      |
+| `03-RESEARCH-PROTOCOL.md`           | Sixteen dimensions, source hierarchy, confidence grading, review, and the anti-stereotype guard                                                                                                    |
+| `04-PACK-EXAMPLE-NIGERIA.md`        | Worked pack, researched and cited                                                                                                                                                                  |
+| `05-PACK-EXAMPLE-UNITED-KINGDOM.md` | Worked pack, researched and cited                                                                                                                                                                  |
+| `06-PACK-EXAMPLE-JAPAN.md`          | Worked pack, researched and cited                                                                                                                                                                  |
+| `07-TRAVEL-SYSTEM.md`               | The journey as a gameplay loop: fifteen stages, four cabins, delays, baggage, retail                                                                                                               |
+| `08-EMBASSY-AND-IMMIGRATION.md`     | The documentation simulation, and why it is the most sensitive system here                                                                                                                         |
+| `09-SOCIAL-AND-MULTIPLAYER.md`      | Invitations, hosting, group travel, presence across countries, and the home-progression guarantee                                                                                                  |
+| `10-ECONOMY-AND-RANKINGS.md`        | Money, local prices, careers, property, eleven leaderboards, anti-cheat                                                                                                                            |
+| `11-ADMIN-PANEL.md`                 | Twenty-two areas, roles, and draft → review → publish → rollback                                                                                                                                   |
+| `12-WORLD-AREAS.md`                 | Twenty location types, each with a loop                                                                                                                                                            |
+| `13-VISUAL-PROGRAMME.md`            | Fifteen surfaces, held to ROOMATE's identity                                                                                                                                                       |
+| `14-BEYOND-THE-BRIEF.md`            | Twenty-two systems the founder did not list, ranked                                                                                                                                                |
+| `15-GATE-PLAN.md`                   | Gates 2 to 9, each with the eight things the brief demands                                                                                                                                         |
+| `16-RISKS.md`                       | Seven honest risks and what to do about each                                                                                                                                                       |
+| `17-ADDENDUM-THIRD-BRIEF.md`        | Reconciliation with the founder's third brief (`01-MISSING-SYSTEMS-BRIEF.md`): four new gameplay areas, the living-world AI layer, onboarding, and where these files belong in the wider docs tree |
 
 A note on numbering: `00-FOUNDER-BRIEF.md` and `01-MISSING-SYSTEMS-BRIEF.md`
 are the founder's own briefs, placed here by others. This design set is `01`

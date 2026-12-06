@@ -37,12 +37,12 @@ exists, and it is the cheapest way to make the game feel structured.
 
 `Gate 1`. Partly built; the pressure exists, the shape is emergent.
 
-| Phase | Hours | What the game pushes you toward | What the flat does |
-| --- | --- | --- | --- |
-| Morning | 06-12 | Hunger and hygiene, chores before anyone is up | Light is cool and low, flat is quietest |
-| Afternoon | 12-18 | Work, errands, quests | Busiest, most roommates awake |
-| Evening | 18-22 | Social, the sofa, shared meals | Lamps on, warm light, events weight social |
-| Night | 22-06 | Sleep, or the Night Owl's whole life | Dark, noise matters, sneaking is viable |
+| Phase     | Hours | What the game pushes you toward                | What the flat does                         |
+| --------- | ----- | ---------------------------------------------- | ------------------------------------------ |
+| Morning   | 06-12 | Hunger and hygiene, chores before anyone is up | Light is cool and low, flat is quietest    |
+| Afternoon | 12-18 | Work, errands, quests                          | Busiest, most roommates awake              |
+| Evening   | 18-22 | Social, the sofa, shared meals                 | Lamps on, warm light, events weight social |
+| Night     | 22-06 | Sleep, or the Night Owl's whole life           | Dark, noise matters, sneaking is viable    |
 
 ### The loop
 
@@ -70,15 +70,15 @@ hall, living, kitchen, corridor, laundry, bedroom-a, bedroom-b, balcony,
 bathroom. Fifty-odd object kinds. Interaction points, tag anchors and
 footprints are all already in the data, which is exactly right.
 
-| Room | Its job in the loop | Contested? |
-| --- | --- | --- |
-| Kitchen | Hunger, cooking, the fridge, the washing up | Heavily — one cooker |
-| Living | Social, sanity, the TV, the sofa | Heavily — the good seat |
-| Bathroom | Hygiene | Heavily — one shower, one toilet |
-| Bedrooms | Energy, the wardrobe, private storage | Owned, not shared |
-| Laundry | Hygiene via clothes, a chore | Lightly |
-| Balcony | Sanity, quiet conversation, parties | Lightly |
-| Hall, corridor | Encounters, arguments | Transit |
+| Room           | Its job in the loop                         | Contested?                       |
+| -------------- | ------------------------------------------- | -------------------------------- |
+| Kitchen        | Hunger, cooking, the fridge, the washing up | Heavily — one cooker             |
+| Living         | Social, sanity, the TV, the sofa            | Heavily — the good seat          |
+| Bathroom       | Hygiene                                     | Heavily — one shower, one toilet |
+| Bedrooms       | Energy, the wardrobe, private storage       | Owned, not shared                |
+| Laundry        | Hygiene via clothes, a chore                | Lightly                          |
+| Balcony        | Sanity, quiet conversation, parties         | Lightly                          |
+| Hall, corridor | Encounters, arguments                       | Transit                          |
 
 ### Contention is the design
 
@@ -269,7 +269,7 @@ activity with a timer: every box carried before the van leaves is kept.
 
 **Cost:** L, about five weeks, and it depends on multiple venues, persistent
 inventory, vehicles and the property tier list. Everything it needs is
-elsewhere, which is why it is `later` and why it is also cheap *when* it
+elsewhere, which is why it is `later` and why it is also cheap _when_ it
 arrives — it is mostly glue.
 
 ### 6.3 Storage units — `later`, cost S.
@@ -282,19 +282,19 @@ earning. Build it with moving home; alone it is a backdrop.
 
 ## 7. Summary table
 
-| Item | Gate | Cost | Status |
-| --- | --- | --- | --- |
-| Sim clock, phases, light tint | Gate 1 | done | Built |
-| End-of-day summary screen | Gate 1 | XS | Proposal |
-| Phase-dependent rewards | Gate 1 | S | Proposal |
-| Nine rooms, object data, interaction points | Gate 1 | done | Built |
-| Object occupancy and queueing | Gate 1 | S | Proposal |
-| Four chores, cleanliness decay | Gate 1 | done | Built |
-| The chore board (rota, credit, memory) | Gate 1 | S | Proposal |
-| Pantry with ownership and spoilage | Gate 2 | M | Proposal |
-| Repairs and object condition | Gate 2 | S | Proposal |
-| Shared shopping list | Gate 2 | XS | Proposal |
-| Personal storage, breakable chest | Gate 2 | S | Proposal |
-| Moving home | later | L | Proposal |
-| Storage units | later | S | Proposal |
-| A budgeting UI | never | — | Proposed against |
+| Item                                        | Gate   | Cost | Status           |
+| ------------------------------------------- | ------ | ---- | ---------------- |
+| Sim clock, phases, light tint               | Gate 1 | done | Built            |
+| End-of-day summary screen                   | Gate 1 | XS   | Proposal         |
+| Phase-dependent rewards                     | Gate 1 | S    | Proposal         |
+| Nine rooms, object data, interaction points | Gate 1 | done | Built            |
+| Object occupancy and queueing               | Gate 1 | S    | Proposal         |
+| Four chores, cleanliness decay              | Gate 1 | done | Built            |
+| The chore board (rota, credit, memory)      | Gate 1 | S    | Proposal         |
+| Pantry with ownership and spoilage          | Gate 2 | M    | Proposal         |
+| Repairs and object condition                | Gate 2 | S    | Proposal         |
+| Shared shopping list                        | Gate 2 | XS   | Proposal         |
+| Personal storage, breakable chest           | Gate 2 | S    | Proposal         |
+| Moving home                                 | later  | L    | Proposal         |
+| Storage units                               | later  | S    | Proposal         |
+| A budgeting UI                              | never  | —    | Proposed against |

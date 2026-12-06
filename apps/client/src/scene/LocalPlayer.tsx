@@ -13,6 +13,7 @@ import { stepMovement, type MoverState, type Obstacles } from '@roomate/sim';
 import type { CharacterId } from '@roomate/content';
 import { CharacterRig, type Motion } from './CharacterRig.tsx';
 import type { InputSource } from '../input/useInput.ts';
+import type { AnimHint } from '@roomate/content';
 
 /** Never step the sim with a huge delta after a tab has been in the background. */
 const MAX_STEP_SECONDS = 1 / 15;
@@ -24,6 +25,11 @@ export interface LocalPlayerProps {
   readonly input: InputSource;
   /** Called every frame with the predicted state, for the camera and the network. */
   readonly onMove?: (state: MoverState) => void;
+  /**
+   * The clip to hold while the player is part way through an interaction.
+   * Null when they are free; movement overrides it either way.
+   */
+  readonly action?: AnimHint | null;
 }
 
 export function LocalPlayer({
@@ -32,6 +38,7 @@ export function LocalPlayer({
   obstacles,
   input,
   onMove,
+  action = null,
 }: LocalPlayerProps): React.JSX.Element {
   const state = useRef<MoverState>(start);
   const motion = useRef<Motion>({
@@ -39,6 +46,7 @@ export function LocalPlayer({
     z: start.z,
     facing: start.facing,
     speed: start.speed,
+    action: null,
   });
 
   useFrame((_, delta) => {
@@ -49,6 +57,7 @@ export function LocalPlayer({
     motion.current.z = next.z;
     motion.current.facing = next.facing;
     motion.current.speed = next.speed;
+    motion.current.action = action;
     onMove?.(next);
   });
 

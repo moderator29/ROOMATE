@@ -23,6 +23,7 @@ Country-configurable**.
 ### 1. Home (apartment, house, room, share)
 
 The game's centre; it already exists as Flat 3B.
+
 - **Loop** Needs, chores, cooking, sleep, furniture, roommates, rent.
 - **Connects to** Economy (rent, bills), social (hosting), travel (packing),
   property (ownership), seasons (decoration).
@@ -34,6 +35,7 @@ The game's centre; it already exists as Flat 3B.
 ### 2. Residential building and its shared parts
 
 Stair, landing, lift, bin store, roof, courtyard, laundry room.
+
 - **Loop** Encounters you did not choose: a neighbour, a parcel, a noise
   complaint, a notice on the board.
 - **Connects to** Social (reputation with neighbours), events (outages),
@@ -46,6 +48,7 @@ Stair, landing, lift, bin store, roof, courtyard, laundry room.
 ### 3. Short-let and hostel
 
 Where you sleep when you are abroad and have no friend to stay with.
+
 - **Loop** Book, check in, a small bare room, restore needs, check out.
 - **Connects to** Travel (the night after arrival), economy (cheaper than a
   hotel, worse rest), social (a dorm has other players in it).
@@ -60,6 +63,7 @@ Where you sleep when you are abroad and have no friend to stay with.
 ### 4. Market
 
 Open-air stalls, chalk prices, haggling.
+
 - **Loop** Browse → haggle → buy ingredients and goods cheaply but slowly.
 - **Connects to** Cooking, economy (cheapest food, most time), jobs (trader),
   festivals.
@@ -82,6 +86,7 @@ Open-air stalls, chalk prices, haggling.
 ### 6. Restaurant, café and street-food stall
 
 Three forms of one venue type, distinguished by price, speed and sociability.
+
 - **Loop** Order → wait → eat → need restored → a conversation.
 - **Connects to** Needs, social (meeting place), jobs (work here), dates,
   hosting, festivals.
@@ -120,6 +125,7 @@ Three forms of one venue type, distinguished by price, speed and sociability.
 ### 9. Workplace
 
 Office, kitchen, shop floor, depot, site, studio.
+
 - **Loop** Arrive on time → a shift of small interactions → get paid →
   progress a career tier.
 - **Connects to** Economy, careers, documents (work abroad), transport (being
@@ -155,6 +161,7 @@ Office, kitchen, shop floor, depot, site, studio.
 ### 12. Transport hub
 
 Bus stop, station, ferry pier, rank.
+
 - **Loop** Choose a mode → pay in that country's way → wait → travel.
 - **Connects to** Everything, because it is how you get anywhere; economy
   (fares), travel (to the airport), events (delays).
@@ -168,6 +175,7 @@ Bus stop, station, ferry pier, rank.
 ### 13. Airport
 
 See `07 §6`. Counted as one of the twenty because it is a full venue.
+
 - **Loop** The fifteen-stage journey.
 - **Connects to** Travel, documents, baggage, retail, social (group travel).
 - **Return** Every trip.
@@ -177,6 +185,7 @@ See `07 §6`. Counted as one of the twenty because it is a full venue.
 ### 14. Embassy, consulate and visa centre
 
 See `08 §2`. Three places, one kit.
+
 - **Loop** The documentation loop.
 - **Connects to** Travel, invitations, social (embassy events).
 - **Return** Every new country, every extension.
@@ -227,6 +236,7 @@ different countries that this design contains.
 ### 18. Nightlife venue
 
 Pub, bar, club, late café — the form differs sharply by pack.
+
 - **Loop** Go out → spend → mood and social reward → a cost in energy and
   money the next morning.
 - **Connects to** Social, economy, needs, reputation, the last-train mechanic
@@ -249,6 +259,7 @@ Pub, bar, club, late café — the form differs sharply by pack.
 
 The civic room: a residents' meeting, a class, a fair, a rehearsal, an
 election of a building representative, a festival's indoor venue.
+
 - **Loop** A scheduled gathering → a group activity → a shared outcome.
 - **Connects to** Festivals, neighbourhood reputation, events, hosting at
   scale, the household board.
@@ -267,12 +278,12 @@ election of a building representative, a festival's indoor venue.
 Not all twenty in one gate. The order, by how much loop they deliver per week
 of work:
 
-| Wave | Venues |
-| --- | --- |
-| First (Gate 3) | Home (1), Market or shop (4/5), Restaurant (6), Transport hub (12), Park (17) |
-| Second (Gates 4–5) | Airport (13), Embassy and visa centre (14), Bank (7), Short-let (3) |
-| Third (Gate 6) | Workplace (9), Job centre (10), Community hall (20), Post office (16), Residential building (2) |
-| Fourth (Gate 7+) | School (11), Clothing shop (8), Nightlife (18), Gym (19), Clinic (15) |
+| Wave               | Venues                                                                                          |
+| ------------------ | ----------------------------------------------------------------------------------------------- |
+| First (Gate 3)     | Home (1), Market or shop (4/5), Restaurant (6), Transport hub (12), Park (17)                   |
+| Second (Gates 4–5) | Airport (13), Embassy and visa centre (14), Bank (7), Short-let (3)                             |
+| Third (Gate 6)     | Workplace (9), Job centre (10), Community hall (20), Post office (16), Residential building (2) |
+| Fourth (Gate 7+)   | School (11), Clothing shop (8), Nightlife (18), Gym (19), Clinic (15)                           |
 
 A city is **playable** with the first five. Everything after that deepens it.
 A pack author should be able to open a city with five venues and add the rest

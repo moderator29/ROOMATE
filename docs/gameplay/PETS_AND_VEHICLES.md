@@ -46,11 +46,11 @@ read.
 
 Three, not five. A pet with five needs is a second job.
 
-| Need | Filled by | If it empties |
-| --- | --- | --- |
-| Fed | Food from the pantry, a Coin cost | Noise, mess, sanity drain for everyone |
-| Played with | The Play verb, or a toy object | Mischief: knocks things over, raises mess |
-| Clean | The Clean up verb | Cleanliness penalty, the `disgusted` mood |
+| Need        | Filled by                         | If it empties                             |
+| ----------- | --------------------------------- | ----------------------------------------- |
+| Fed         | Food from the pantry, a Coin cost | Noise, mess, sanity drain for everyone    |
+| Played with | The Play verb, or a toy object    | Mischief: knocks things over, raises mess |
+| Clean       | The Clean up verb                 | Cleanliness penalty, the `disgusted` mood |
 
 All three decay on the sim clock at a content-tuned rate, folded into the
 existing `stepNeeds` pattern. A neglected pet is **never harmed and never
@@ -72,16 +72,16 @@ exactly the kind of thing that should require asking them.
 
 ## 6. Connections
 
-| System | Connection |
-| --- | --- |
-| Needs | Stroking restores social and sanity; the pet's state drains sanity |
-| Cleanliness | A pet raises the decay rate; cleaning after it is a fifth chore |
-| Pantry | Pet food is a pantry item with a real cost |
-| Memory | "Fed my pet", "left the mess" are memory kinds |
-| Events | A dedicated pet event family: escaped, sick, brought something in |
-| Jobs | Dog walking is a job variant at low skill |
-| Housing | The garden at house tier allows a larger pet |
-| AI | Runs the same utility decision loop with three needs |
+| System      | Connection                                                         |
+| ----------- | ------------------------------------------------------------------ |
+| Needs       | Stroking restores social and sanity; the pet's state drains sanity |
+| Cleanliness | A pet raises the decay rate; cleaning after it is a fifth chore    |
+| Pantry      | Pet food is a pantry item with a real cost                         |
+| Memory      | "Fed my pet", "left the mess" are memory kinds                     |
+| Events      | A dedicated pet event family: escaped, sick, brought something in  |
+| Jobs        | Dog walking is a job variant at low skill                          |
+| Housing     | The garden at house tier allows a larger pet                       |
+| AI          | Runs the same utility decision loop with three needs               |
 
 ## 7. Data
 
@@ -99,13 +99,13 @@ idle, walk and one action clip.
 
 ## 8. Cost
 
-| Part | Cost |
-| --- | --- |
-| Pet entity, needs, verbs, replication | S, about 1 week |
-| Reusing the AI loop for pet behaviour | XS, if the AI loop exists |
-| Three species of art, rigged, three clips each | about 2 weeks of art |
-| Content, events, speech, adoption vote | S |
-| **Total** | **M, about 4 weeks including art** |
+| Part                                           | Cost                               |
+| ---------------------------------------------- | ---------------------------------- |
+| Pet entity, needs, verbs, replication          | S, about 1 week                    |
+| Reusing the AI loop for pet behaviour          | XS, if the AI loop exists          |
+| Three species of art, rigged, three clips each | about 2 weeks of art               |
+| Content, events, speech, adoption vote         | S                                  |
+| **Total**                                      | **M, about 4 weeks including art** |
 
 Verdict: **high value, low cost, build it in Gate 2.** It is the best value
 item in the founder's entire missing-systems list.
@@ -144,13 +144,13 @@ stays close to characters in rooms.
 When the player travels between venues (`Gate 2`'s neighbourhood), a sheet
 offers the transport they own or can afford:
 
-| Mode | Owned | Time | Coin cost | Energy | Other effect |
-| --- | --- | --- | --- | --- | --- |
-| Walk | always | 60 sim min | 0 | -6 | Chance of a street encounter event |
-| Bicycle | buy | 25 min | 0 | -10 | Upkeep: occasional repair |
-| Scooter | buy | 15 min | small fuel | -2 | Upkeep, can be stolen if left out |
-| Shared ride | pay | 10 min | medium | 0 | None |
-| Public transport | pay | 30 min | small | -2 | Encounter events, runs on a timetable |
+| Mode             | Owned  | Time       | Coin cost  | Energy | Other effect                          |
+| ---------------- | ------ | ---------- | ---------- | ------ | ------------------------------------- |
+| Walk             | always | 60 sim min | 0          | -6     | Chance of a street encounter event    |
+| Bicycle          | buy    | 25 min     | 0          | -10    | Upkeep: occasional repair             |
+| Scooter          | buy    | 15 min     | small fuel | -2     | Upkeep, can be stolen if left out     |
+| Shared ride      | pay    | 10 min     | medium     | 0      | None                                  |
+| Public transport | pay    | 30 min     | small      | -2     | Encounter events, runs on a timetable |
 
 **The loop:** every trip is a three-way trade between time, Coins and energy,
 and which one you can afford to spend changes hour by hour. Late for a shift
@@ -207,15 +207,15 @@ there are a hundred thousand players asking for it.
 
 ## 13. Summary table
 
-| Item | Gate | Cost | Status |
-| --- | --- | --- | --- |
-| Pet entity, three needs, five verbs | Gate 2 | S | Proposal |
-| Three species, art and clips | Gate 2 | 2 wk art | Proposal |
-| Household adoption vote, per-player affection | Gate 2 | XS | Proposal |
-| Pet event family | Gate 2 | S | Proposal |
-| Transport as a choice, five modes | Gate 2 | S | Proposal |
-| Vehicle ownership, upkeep, parking, prank target | Gate 2 | S | Proposal |
-| Group travel | Gate 2 | XS | Proposal |
-| On-rails drive sequence | later | M | Proposal, not recommended yet |
-| Open-world driving | never | XL | Proposed against |
-| Pet breeding, training, competitions | never | — | Proposed against |
+| Item                                             | Gate   | Cost     | Status                        |
+| ------------------------------------------------ | ------ | -------- | ----------------------------- |
+| Pet entity, three needs, five verbs              | Gate 2 | S        | Proposal                      |
+| Three species, art and clips                     | Gate 2 | 2 wk art | Proposal                      |
+| Household adoption vote, per-player affection    | Gate 2 | XS       | Proposal                      |
+| Pet event family                                 | Gate 2 | S        | Proposal                      |
+| Transport as a choice, five modes                | Gate 2 | S        | Proposal                      |
+| Vehicle ownership, upkeep, parking, prank target | Gate 2 | S        | Proposal                      |
+| Group travel                                     | Gate 2 | XS       | Proposal                      |
+| On-rails drive sequence                          | later  | M        | Proposal, not recommended yet |
+| Open-world driving                               | never  | XL       | Proposed against              |
+| Pet breeding, training, competitions             | never  | —        | Proposed against              |

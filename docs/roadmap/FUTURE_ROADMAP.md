@@ -14,7 +14,7 @@ one open. Each gate below opens one and makes it worth the trip.
 
 ---
 
-## Gate 1 — the Clean Demo *(built; blocked on deploy)*
+## Gate 1 — the Clean Demo _(built; blocked on deploy)_
 
 One flat, three roommates, one week, two devices. See `CLEAN_DEMO_SCOPE.md`.
 
@@ -65,14 +65,14 @@ more than one place at a time on a phone — against the smallest new content.
 It is worth naming, because the phrase can mean "crime game" and that is not
 what this is. What makes that genre feel the way it does, and what each costs:
 
-| The feeling | What produces it | Gate |
-|---|---|---|
-| The world is bigger than you | Places you can see but not yet reach | 2 |
-| It carries on without you | NPCs with somewhere to be | 3 |
-| Going somewhere is a moment | Travel with a camera, not a loading bar | 2 |
-| You own a piece of it | Furniture, upgrades, a flat that is yours | 5 |
-| It has a voice | Radio, ambient sound per place | 3 |
-| Freedom to ignore the plot | Quests that wait rather than block | 2 |
+| The feeling                  | What produces it                          | Gate |
+| ---------------------------- | ----------------------------------------- | ---- |
+| The world is bigger than you | Places you can see but not yet reach      | 2    |
+| It carries on without you    | NPCs with somewhere to be                 | 3    |
+| Going somewhere is a moment  | Travel with a camera, not a loading bar   | 2    |
+| You own a piece of it        | Furniture, upgrades, a flat that is yours | 5    |
+| It has a voice               | Radio, ambient sound per place            | 3    |
+| Freedom to ignore the plot   | Quests that wait rather than block        | 2    |
 
 The one that buys the most feeling per unit of work is the third: **travel as
 a moment**. It is a camera move and a sound, not a new system.

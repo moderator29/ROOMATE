@@ -31,22 +31,22 @@ Fourteen routes, each with exactly one screen and no fallback (the `switch`
 in `Router.tsx` is exhaustive over the `Route` union, so an unknown hash is
 simply ignored and the player stays put).
 
-| Route | Deep link | Screen | Gate |
-| --- | --- | --- | --- |
-| `boot` | — (never linkable) | `BootScreen` | 1 |
-| `title` | `#title` | `TitleScreen` | 1 |
-| `create` | `#create` | `CreateCharacterScreen` | 1 |
-| `home` | `#home` | `HomeScreen` | 1 |
-| `play` | `#play` | the flat | 1 |
-| `settings` | `#settings` | `SettingsScreen` | 1 |
-| `profile` | `#profile` | `ProfileScreen` | 1 |
-| `stats` | `#stats` | `StatsScreen` | 1 |
-| `friends` | `#friends` | `FriendsScreen` | 1 shell, Gate 2 content |
-| `shop` | `#shop` | `ShopScreen` | 1 shell, Season 1 content |
-| `inventory` | `#inventory` | `InventoryScreen` | 1 shell, Gate 2 content |
-| `map` | `#map` | `MapScreen` | 1 shell, one open destination |
-| `events` | `#events` | `EventsScreen` | 1 |
-| `leaderboard` | `#leaderboard` | `LeaderboardScreen` | 1 shell, Gate 2 data |
+| Route         | Deep link          | Screen                  | Gate                          |
+| ------------- | ------------------ | ----------------------- | ----------------------------- |
+| `boot`        | — (never linkable) | `BootScreen`            | 1                             |
+| `title`       | `#title`           | `TitleScreen`           | 1                             |
+| `create`      | `#create`          | `CreateCharacterScreen` | 1                             |
+| `home`        | `#home`            | `HomeScreen`            | 1                             |
+| `play`        | `#play`            | the flat                | 1                             |
+| `settings`    | `#settings`        | `SettingsScreen`        | 1                             |
+| `profile`     | `#profile`         | `ProfileScreen`         | 1                             |
+| `stats`       | `#stats`           | `StatsScreen`           | 1                             |
+| `friends`     | `#friends`         | `FriendsScreen`         | 1 shell, Gate 2 content       |
+| `shop`        | `#shop`            | `ShopScreen`            | 1 shell, Season 1 content     |
+| `inventory`   | `#inventory`       | `InventoryScreen`       | 1 shell, Gate 2 content       |
+| `map`         | `#map`             | `MapScreen`             | 1 shell, one open destination |
+| `events`      | `#events`          | `EventsScreen`          | 1                             |
+| `leaderboard` | `#leaderboard`     | `LeaderboardScreen`     | 1 shell, Gate 2 data          |
 
 Multiplayer has a **second page**, `/net.html`, served from the same build
 (`apps/client/vite.config.ts` declares two inputs). It runs `NetApp`: a join
@@ -82,14 +82,14 @@ correct behaviour and it is the one branch in the whole map.
 
 ## 4. Back behaviour
 
-| From | Back goes to | How |
-| --- | --- | --- |
-| `title` | nowhere — it is the root of the player-visible stack | — |
-| `create` | `home` | `SubHeader` back arrow → `back('home')` |
-| `settings` | `home` | same |
-| `profile`, `stats`, `leaderboard`, `shop`, `friends`, `inventory`, `map`, `events` | the previous screen, or `home` | `back('home')` |
-| `play` | **nothing** | **GAP — see below** |
-| any screen | the previous screen | browser or Android system back, via `popstate` |
+| From                                                                               | Back goes to                                         | How                                            |
+| ---------------------------------------------------------------------------------- | ---------------------------------------------------- | ---------------------------------------------- |
+| `title`                                                                            | nowhere — it is the root of the player-visible stack | —                                              |
+| `create`                                                                           | `home`                                               | `SubHeader` back arrow → `back('home')`        |
+| `settings`                                                                         | `home`                                               | same                                           |
+| `profile`, `stats`, `leaderboard`, `shop`, `friends`, `inventory`, `map`, `events` | the previous screen, or `home`                       | `back('home')`                                 |
+| `play`                                                                             | **nothing**                                          | **GAP — see below**                            |
+| any screen                                                                         | the previous screen                                  | browser or Android system back, via `popstate` |
 
 **GAP 1.** `PlayScreen` has no back affordance and no settings entry. Once a
 player is in the flat the only ways out are the browser back button and the
@@ -153,13 +153,13 @@ whenever `onSettings` is undefined, which is always, in the shell.
 
 ## 8. Deep links
 
-| Link | Lands on | Notes |
-| --- | --- | --- |
-| `/` | boot → title | the normal entry |
-| `/#home` … `/#events` | that screen | skips boot |
-| `/#play` | the flat | skips boot; a player with no raccoon still gets in, because `PlayScreen` falls back to `DEFAULT_CHARACTER_ID`. **GAP:** it should redirect to `create`. |
-| `/net.html?flat=ABCD` | the join gate, code prefilled | the share link from `shareLink()` |
-| `/?viewer`, `/?room`, `/?play`, `/?error=…` | development previews | gated behind `import.meta.env.DEV`, so they do not exist in a production build |
+| Link                                        | Lands on                      | Notes                                                                                                                                                   |
+| ------------------------------------------- | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/`                                         | boot → title                  | the normal entry                                                                                                                                        |
+| `/#home` … `/#events`                       | that screen                   | skips boot                                                                                                                                              |
+| `/#play`                                    | the flat                      | skips boot; a player with no raccoon still gets in, because `PlayScreen` falls back to `DEFAULT_CHARACTER_ID`. **GAP:** it should redirect to `create`. |
+| `/net.html?flat=ABCD`                       | the join gate, code prefilled | the share link from `shareLink()`                                                                                                                       |
+| `/?viewer`, `/?room`, `/?play`, `/?error=…` | development previews          | gated behind `import.meta.env.DEV`, so they do not exist in a production build                                                                          |
 
 The room code is four letters, validated by `isUsableRoomCode`; a malformed
 code is ignored and the gate opens empty rather than erroring.

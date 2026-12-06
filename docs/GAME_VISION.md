@@ -85,16 +85,16 @@ other design folders, so that building it is addition rather than rewrite.
 The founder's rule, and the reason this plan is credible: **finish one thing,
 get it approved, then expand incrementally.**
 
-| Gate | What it delivers | State |
-| --- | --- | --- |
+| Gate               | What it delivers                                                                                         | State            |
+| ------------------ | -------------------------------------------------------------------------------------------------------- | ---------------- |
 | **1 — Clean Demo** | One flat, four raccoons, needs, a clock, an economy, real multiplayer, a full shell of screens around it | **In build now** |
-| 2 | The foundations the wider world needs: persistent identity, configurable world data, localisation keys | Designed |
-| 3 | A second country, end to end, as proof the architecture holds | Designed |
-| 4 | The travel journey | Designed |
-| 5 | The documentation and embassy simulation | Designed |
-| 6 | International social life: invitations, hosting, group travel | Designed |
-| 7 | The global economy and the eleven leaderboards | Designed |
-| 8 | The administration platform that makes a hundred countries an authoring job | Designed |
+| 2                  | The foundations the wider world needs: persistent identity, configurable world data, localisation keys   | Designed         |
+| 3                  | A second country, end to end, as proof the architecture holds                                            | Designed         |
+| 4                  | The travel journey                                                                                       | Designed         |
+| 5                  | The documentation and embassy simulation                                                                 | Designed         |
+| 6                  | International social life: invitations, hosting, group travel                                            | Designed         |
+| 7                  | The global economy and the eleven leaderboards                                                           | Designed         |
+| 8                  | The administration platform that makes a hundred countries an authoring job                              | Designed         |
 
 Gate 1 is approved by the founder before Gate 2 is started. The gate plan, with
 scope, dependencies, acceptance criteria and honest cost for each, is in

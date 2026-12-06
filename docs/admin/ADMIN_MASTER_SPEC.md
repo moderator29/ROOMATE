@@ -436,17 +436,17 @@ The full matrix — twenty-eight capabilities against seven roles — is in
 
 The repository already uses Supabase and Vercel. Nothing here invents a new one.
 
-| Layer | Choice | Why |
-| --- | --- | --- |
-| Database | Supabase Postgres | Already the planned backend (`CLAUDE.md` section 7). Admin tables live in a separate `admin` schema in the same project, so a change set and the game data it touches commit in one transaction. |
-| Authentication | Supabase Auth, email plus mandatory second factor, staff accounts only | The game uses anonymous auth; staff accounts are a different provider configuration in the same project. No shared credentials, no service-account logins. |
-| Authorisation | Row-level security plus one server-side capability check | RLS is the floor, not the ceiling: scope columns on every admin table, and a capability middleware in front of every mutation. |
-| Admin web app | Vite plus React, deployed to Vercel as a separate project on a separate domain | Same stack as the client, so there is one toolchain to maintain, but a separate deployment so the admin bundle can never reach a player. |
-| Server actions | Supabase Edge Functions for mutations and approvals | Keeps the write path and the audit write in one place. The Colyseus game server stays out of the admin path entirely; it reads published configuration, it never serves the admin panel. |
-| Asset storage | Supabase Storage, with the existing glTF-Transform pipeline for processing | Already the asset toolchain. |
-| Published configuration | Immutable, versioned JSON written to storage and served through the CDN; game servers pin a version | A publish is a new version plus a pointer move; a rollback is a pointer move back. No live game process is edited in place. |
-| Analytics | PostHog, already named in `CLAUDE.md` section 7 | Aggregates only in the panel; raw export restricted. |
-| Error tracking | Sentry, already named | Admin project separate from the game project. |
+| Layer                   | Choice                                                                                              | Why                                                                                                                                                                                              |
+| ----------------------- | --------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Database                | Supabase Postgres                                                                                   | Already the planned backend (`CLAUDE.md` section 7). Admin tables live in a separate `admin` schema in the same project, so a change set and the game data it touches commit in one transaction. |
+| Authentication          | Supabase Auth, email plus mandatory second factor, staff accounts only                              | The game uses anonymous auth; staff accounts are a different provider configuration in the same project. No shared credentials, no service-account logins.                                       |
+| Authorisation           | Row-level security plus one server-side capability check                                            | RLS is the floor, not the ceiling: scope columns on every admin table, and a capability middleware in front of every mutation.                                                                   |
+| Admin web app           | Vite plus React, deployed to Vercel as a separate project on a separate domain                      | Same stack as the client, so there is one toolchain to maintain, but a separate deployment so the admin bundle can never reach a player.                                                         |
+| Server actions          | Supabase Edge Functions for mutations and approvals                                                 | Keeps the write path and the audit write in one place. The Colyseus game server stays out of the admin path entirely; it reads published configuration, it never serves the admin panel.         |
+| Asset storage           | Supabase Storage, with the existing glTF-Transform pipeline for processing                          | Already the asset toolchain.                                                                                                                                                                     |
+| Published configuration | Immutable, versioned JSON written to storage and served through the CDN; game servers pin a version | A publish is a new version plus a pointer move; a rollback is a pointer move back. No live game process is edited in place.                                                                      |
+| Analytics               | PostHog, already named in `CLAUDE.md` section 7                                                     | Aggregates only in the panel; raw export restricted.                                                                                                                                             |
+| Error tracking          | Sentry, already named                                                                               | Admin project separate from the game project.                                                                                                                                                    |
 
 New dependencies this would add, each needing a dated line in
 `docs/DECISIONS.md` at the time, not now: a table and form library for the panel,

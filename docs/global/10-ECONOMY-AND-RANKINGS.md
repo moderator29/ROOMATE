@@ -14,9 +14,9 @@ rates.**
 
 ```ts
 export interface CityEconomy {
-  readonly priceIndex: number;   // 1.00 is the global baseline
-  readonly wageIndex: number;    // moves with it, so the ratio is designed
-  readonly rentIndex: number;    // may diverge: this is where cities bite
+  readonly priceIndex: number; // 1.00 is the global baseline
+  readonly wageIndex: number; // moves with it, so the ratio is designed
+  readonly rentIndex: number; // may diverge: this is where cities bite
 }
 ```
 
@@ -38,7 +38,7 @@ that makes the cities feel different in the wallet.
 ### The flavour layer
 
 A pack declares a `localUnit` — naira, pound, yen — and the world uses it
-*visually*: a market stall's chalk price board, a shop's price tag, a rent
+_visually_: a market stall's chalk price board, a shop's price tag, a rent
 letter. The player's ledger, wallet and every number in the interface is
 coins. The fiction of local money is there; the accounting complexity is not.
 
@@ -57,23 +57,23 @@ want to know what it adds that a price index does not.
 
 ## 2. Earning
 
-| Source | Cadence | Scales with |
-| --- | --- | --- |
-| Jobs and shifts | Per shift | City wage index, skill, job tier |
-| Chores and household | Daily | The existing household system in `packages/sim` |
-| Quests and events | Occasional | Difficulty |
-| Hosting | Per visit | Preparation quality, number of guests |
-| Festivals and competitions | Seasonal | Placement |
-| Businesses | Passive, late game | Investment, staff, location |
-| Property | Passive, late game | Rent received, maintenance |
+| Source                     | Cadence            | Scales with                                     |
+| -------------------------- | ------------------ | ----------------------------------------------- |
+| Jobs and shifts            | Per shift          | City wage index, skill, job tier                |
+| Chores and household       | Daily              | The existing household system in `packages/sim` |
+| Quests and events          | Occasional         | Difficulty                                      |
+| Hosting                    | Per visit          | Preparation quality, number of guests           |
+| Festivals and competitions | Seasonal           | Placement                                       |
+| Businesses                 | Passive, late game | Investment, staff, location                     |
+| Property                   | Passive, late game | Rent received, maintenance                      |
 
 ### Careers, including abroad
 
 A career is a ladder of job tiers within a sector. A player's progress is
 **global**, not per-country: skill earned waiting tables in Lagos counts
-toward waiting tables in Tokyo. What differs by country is the *entry
-requirement* (a work document, `08 §6`), the *pay* (the wage index) and the
-*workplace* (the pack's venue).
+toward waiting tables in Tokyo. What differs by country is the _entry
+requirement_ (a work document, `08 §6`), the _pay_ (the wage index) and the
+_workplace_ (the pack's venue).
 
 That is the design answer to "work abroad": not a separate career system, but
 the same ladder in a different place with different money and a document
@@ -124,19 +124,19 @@ The brief asks for eleven. Each one here answers three questions: what does
 it measure, can it be cheated, and does it make someone want to play
 differently tomorrow? A leaderboard that fails the third is cut.
 
-| # | Board | Measures | Period | Scope |
-| --- | --- | --- | --- | --- |
-| 1 | Wealth | Net worth: coins plus property plus inventory value | Season | Global, country, city, friends |
-| 2 | Career | Highest job tier reached, weighted by sector breadth | Season | Global, country |
-| 3 | Property | Dwellings owned, weighted by value and condition | Season | Global, country |
-| 4 | Traveller | Countries visited, weighted so the first visit counts most | All-time | Global, friends |
-| 5 | Host | Guests hosted, weighted by distinct visitors and preparation | Season | Global, country, friends |
-| 6 | Household | Flat cleanliness and rent paid on time, as a household not an individual | Season | City, friends |
-| 7 | Style | Cosmetic sets completed and outfits rated by other players' likes | Season | Global, country |
-| 8 | Festival | Points in the current seasonal event | Season | Global, country, city |
-| 9 | Skill | Best score in a chosen activity: cooking, cleaning, dancing | Season | Per activity, global |
-| 10 | Social | Reputation: friendships maintained, invitations honoured, reports **not** received | Season | Friends and country only — see below |
-| 11 | Country | The aggregate of a country's players' scores, normalised by player count | Season | Global |
+| #   | Board     | Measures                                                                           | Period   | Scope                                |
+| --- | --------- | ---------------------------------------------------------------------------------- | -------- | ------------------------------------ |
+| 1   | Wealth    | Net worth: coins plus property plus inventory value                                | Season   | Global, country, city, friends       |
+| 2   | Career    | Highest job tier reached, weighted by sector breadth                               | Season   | Global, country                      |
+| 3   | Property  | Dwellings owned, weighted by value and condition                                   | Season   | Global, country                      |
+| 4   | Traveller | Countries visited, weighted so the first visit counts most                         | All-time | Global, friends                      |
+| 5   | Host      | Guests hosted, weighted by distinct visitors and preparation                       | Season   | Global, country, friends             |
+| 6   | Household | Flat cleanliness and rent paid on time, as a household not an individual           | Season   | City, friends                        |
+| 7   | Style     | Cosmetic sets completed and outfits rated by other players' likes                  | Season   | Global, country                      |
+| 8   | Festival  | Points in the current seasonal event                                               | Season   | Global, country, city                |
+| 9   | Skill     | Best score in a chosen activity: cooking, cleaning, dancing                        | Season   | Per activity, global                 |
+| 10  | Social    | Reputation: friendships maintained, invitations honoured, reports **not** received | Season   | Friends and country only — see below |
+| 11  | Country   | The aggregate of a country's players' scores, normalised by player count           | Season   | Global                               |
 
 **Board 10 is friends-and-country only, deliberately.** A global "most
 popular raccoon" board rewards mass friend-adding and punishes people who
@@ -146,7 +146,7 @@ with a friends comparison.
 **Board 11 needs care.** A country leaderboard is the most engaging idea here
 and the most dangerous: it can become a nationalist scoreboard. Mitigations:
 normalise by active player count so a large country does not simply win;
-score only *in-game* behaviour, never anything about the real country; rotate
+score only _in-game_ behaviour, never anything about the real country; rotate
 the metric by season (this season it is hosting, next it is festivals) so
 nobody's country is permanently bottom; and show a band ("top quarter")
 rather than a rank for the lower half.
@@ -189,18 +189,18 @@ replacing it.
 
 ### The threat model
 
-| Threat | Mitigation |
-| --- | --- |
-| **Modified client sends false results** | It cannot. The client sends intents; the server computes outcomes. This is already true in `HouseRoom` and must stay true for every new system. Nothing in travel, documents, economy or scoring accepts a client-computed value |
-| **Speed or teleport to farm time-gated things** | Movement is re-simulated against the same deterministic step; positions that do not follow are rejected. Already built |
-| **Macro / bot farming shifts and chores** | Rate limits per action per sim day; diminishing returns on repetition; a shift requires a sequence of interactions at the right places, which is expensive to automate; behavioural flags on perfectly regular timing |
-| **Multi-accounting to farm social scores** | Hosting and reputation scores count **distinct** visitors, weighted by the visitor's own account age and activity. A new account is worth almost nothing to a host's score for its first days |
-| **Coin transfer between accounts (RMT)** | **There is no free coin transfer.** The only player-to-player value movement is gifting an item, capped per day, with value limits, bound items excluded, and a server-side log. This single rule removes most of the real-money-trading surface before it exists |
-| **Market manipulation** | There is no player-to-player market in this design, for the same reason |
-| **Collusion on competitive boards** | Score only on verifiable server events; cap how much of a score can come from interactions with the same small set of players |
-| **Scraping leaderboards for harassment** | Boards show display names and a frame, never a location finer than country, never a route, never a schedule |
-| **Pack tampering** | Packs are fetched over HTTPS with a content digest checked against the registry; the **server never trusts a client-supplied pack** and computes every price from its own copy |
-| **Clock manipulation** | The sim clock is server-authoritative and already does not read a wall clock in the sim package. Client-side time is never an input to a reward |
+| Threat                                          | Mitigation                                                                                                                                                                                                                                                        |
+| ----------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Modified client sends false results**         | It cannot. The client sends intents; the server computes outcomes. This is already true in `HouseRoom` and must stay true for every new system. Nothing in travel, documents, economy or scoring accepts a client-computed value                                  |
+| **Speed or teleport to farm time-gated things** | Movement is re-simulated against the same deterministic step; positions that do not follow are rejected. Already built                                                                                                                                            |
+| **Macro / bot farming shifts and chores**       | Rate limits per action per sim day; diminishing returns on repetition; a shift requires a sequence of interactions at the right places, which is expensive to automate; behavioural flags on perfectly regular timing                                             |
+| **Multi-accounting to farm social scores**      | Hosting and reputation scores count **distinct** visitors, weighted by the visitor's own account age and activity. A new account is worth almost nothing to a host's score for its first days                                                                     |
+| **Coin transfer between accounts (RMT)**        | **There is no free coin transfer.** The only player-to-player value movement is gifting an item, capped per day, with value limits, bound items excluded, and a server-side log. This single rule removes most of the real-money-trading surface before it exists |
+| **Market manipulation**                         | There is no player-to-player market in this design, for the same reason                                                                                                                                                                                           |
+| **Collusion on competitive boards**             | Score only on verifiable server events; cap how much of a score can come from interactions with the same small set of players                                                                                                                                     |
+| **Scraping leaderboards for harassment**        | Boards show display names and a frame, never a location finer than country, never a route, never a schedule                                                                                                                                                       |
+| **Pack tampering**                              | Packs are fetched over HTTPS with a content digest checked against the registry; the **server never trusts a client-supplied pack** and computes every price from its own copy                                                                                    |
+| **Clock manipulation**                          | The sim clock is server-authoritative and already does not read a wall clock in the sim package. Client-side time is never an input to a reward                                                                                                                   |
 
 ### Ranking integrity
 

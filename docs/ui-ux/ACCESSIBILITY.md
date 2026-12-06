@@ -18,37 +18,37 @@ graphical objects (1.4.11).
 
 ### Text on night surfaces — all pass comfortably
 
-| Foreground | Background | Ratio | Needs | Verdict |
-| --- | --- | --- | --- | --- |
-| cream `#fff6e4` | night-deep `#171233` | **16.70** | 4.5 | pass |
-| cream | night `#221a4a` | **14.87** | 4.5 | pass |
-| cream | night-lift `#2e2459` | **12.93** | 4.5 | pass |
-| cream-soft `#cfc3e8` | night-deep | **10.78** | 4.5 | pass |
-| cream-soft | night | **9.60** | 4.5 | pass |
-| cream-soft | night-lift | **8.35** | 4.5 | pass |
-| gold `#f5b427` | night-deep | **9.77** | 4.5 | pass |
-| gold | night | **8.70** | 4.5 | pass |
-| gold | night-lift | **7.56** | 4.5 | pass |
-| gold-deep `#c8830d` | night-deep | **5.73** | 4.5 | pass |
-| ink `#120e26` | gold | **10.25** | 4.5 | pass |
-| ink | gold-deep | **6.01** | 4.5 | pass |
-| ink | cream | **17.51** | 4.5 | pass |
-| ink | cream-soft | **11.31** | 4.5 | pass |
+| Foreground           | Background           | Ratio     | Needs | Verdict |
+| -------------------- | -------------------- | --------- | ----- | ------- |
+| cream `#fff6e4`      | night-deep `#171233` | **16.70** | 4.5   | pass    |
+| cream                | night `#221a4a`      | **14.87** | 4.5   | pass    |
+| cream                | night-lift `#2e2459` | **12.93** | 4.5   | pass    |
+| cream-soft `#cfc3e8` | night-deep           | **10.78** | 4.5   | pass    |
+| cream-soft           | night                | **9.60**  | 4.5   | pass    |
+| cream-soft           | night-lift           | **8.35**  | 4.5   | pass    |
+| gold `#f5b427`       | night-deep           | **9.77**  | 4.5   | pass    |
+| gold                 | night                | **8.70**  | 4.5   | pass    |
+| gold                 | night-lift           | **7.56**  | 4.5   | pass    |
+| gold-deep `#c8830d`  | night-deep           | **5.73**  | 4.5   | pass    |
+| ink `#120e26`        | gold                 | **10.25** | 4.5   | pass    |
+| ink                  | gold-deep            | **6.01**  | 4.5   | pass    |
+| ink                  | cream                | **17.51** | 4.5   | pass    |
+| ink                  | cream-soft           | **11.31** | 4.5   | pass    |
 
 The dark chrome is in excellent shape. Every failure below is on a
 **category colour**.
 
 ### Text on category colours — five failures
 
-| Foreground | Background | Ratio | Needs | Verdict |
-| --- | --- | --- | --- | --- |
-| cream | violet `#7c4ddb` | **4.96** | 4.5 | pass |
-| cream | coral `#e0533f` | **3.57** | 4.5 | **FAIL** |
-| cream | jade `#2f9e6a` | **3.14** | 4.5 | **FAIL** |
-| cream | gold-deep | **2.92** | 4.5 | **FAIL** |
-| cream-soft | violet | **3.20** | 4.5 | **FAIL** |
-| cream-soft | coral | **2.30** | 4.5 | **FAIL** |
-| cream-soft | jade | **2.03** | 4.5 | **FAIL** |
+| Foreground | Background       | Ratio    | Needs | Verdict  |
+| ---------- | ---------------- | -------- | ----- | -------- |
+| cream      | violet `#7c4ddb` | **4.96** | 4.5   | pass     |
+| cream      | coral `#e0533f`  | **3.57** | 4.5   | **FAIL** |
+| cream      | jade `#2f9e6a`   | **3.14** | 4.5   | **FAIL** |
+| cream      | gold-deep        | **2.92** | 4.5   | **FAIL** |
+| cream-soft | violet           | **3.20** | 4.5   | **FAIL** |
+| cream-soft | coral            | **2.30** | 4.5   | **FAIL** |
+| cream-soft | jade             | **2.03** | 4.5   | **FAIL** |
 
 Where these land in the real build:
 
@@ -62,12 +62,12 @@ Where these land in the real build:
 
 ### `MenuRow` subtitles (14px, cream at 92% opacity)
 
-| Row | Composited colour | Ratio | Needs | Verdict |
-| --- | --- | --- | --- | --- |
-| Gold (ink at 80%) `#3f2f26` on gold | | **6.95** | 4.5 | pass |
-| Violet, cream 92% `#f5e8e3` on violet | | **4.45** | 4.5 | **FAIL by 0.05** |
-| Coral, cream 92% `#fde9d7` on coral | | **3.25** | 4.5 | **FAIL** |
-| Jade, cream 92% `#eeefda` on jade | | **2.89** | 4.5 | **FAIL** |
+| Row                                   | Composited colour | Ratio    | Needs | Verdict          |
+| ------------------------------------- | ----------------- | -------- | ----- | ---------------- |
+| Gold (ink at 80%) `#3f2f26` on gold   |                   | **6.95** | 4.5   | pass             |
+| Violet, cream 92% `#f5e8e3` on violet |                   | **4.45** | 4.5   | **FAIL by 0.05** |
+| Coral, cream 92% `#fde9d7` on coral   |                   | **3.25** | 4.5   | **FAIL**         |
+| Jade, cream 92% `#eeefda` on jade     |                   | **2.89** | 4.5   | **FAIL**         |
 
 On the Home screen this is "Be who you want" under CREATE CHARACTER (violet),
 "Adjust your game" under SETTINGS (jade) and "See who's the best" under
@@ -76,20 +76,20 @@ sees are below AA.
 
 ### Non-text: borders, dividers, meters
 
-| Element | Ratio | Needs | Verdict |
-| --- | --- | --- | --- |
-| night-edge `#4b3d86` border on night-lift | **1.53** | 3.0 | **FAIL** |
-| night-edge border on night-deep | **1.97** | 3.0 | **FAIL** |
-| ink-soft `#3a3060` on night-deep | **1.51** | 3.0 | **FAIL** |
-| `Meter` gold fill on its track (`#1c1638`) | **9.37** | 3.0 | pass |
-| `Meter` jade fill on its track | **5.09** | 3.0 | pass |
-| `Meter` coral fill on its track | **4.49** | 3.0 | pass |
-| `Meter` violet fill on its track | **3.23** | 3.0 | pass, narrowly |
-| `ui/NeedBar` jade fill on its track (`#16112e`) | **5.39** | 3.0 | pass |
-| jade on night-deep (icon) | **5.31** | 3.0 | pass |
-| coral on night-deep (icon) | **4.68** | 3.0 | pass |
-| coral on night-lift (icon) | **3.62** | 3.0 | pass |
-| violet on night-deep (icon) | **3.37** | 3.0 | pass, narrowly |
+| Element                                         | Ratio    | Needs | Verdict        |
+| ----------------------------------------------- | -------- | ----- | -------------- |
+| night-edge `#4b3d86` border on night-lift       | **1.53** | 3.0   | **FAIL**       |
+| night-edge border on night-deep                 | **1.97** | 3.0   | **FAIL**       |
+| ink-soft `#3a3060` on night-deep                | **1.51** | 3.0   | **FAIL**       |
+| `Meter` gold fill on its track (`#1c1638`)      | **9.37** | 3.0   | pass           |
+| `Meter` jade fill on its track                  | **5.09** | 3.0   | pass           |
+| `Meter` coral fill on its track                 | **4.49** | 3.0   | pass           |
+| `Meter` violet fill on its track                | **3.23** | 3.0   | pass, narrowly |
+| `ui/NeedBar` jade fill on its track (`#16112e`) | **5.39** | 3.0   | pass           |
+| jade on night-deep (icon)                       | **5.31** | 3.0   | pass           |
+| coral on night-deep (icon)                      | **4.68** | 3.0   | pass           |
+| coral on night-lift (icon)                      | **3.62** | 3.0   | pass           |
+| violet on night-deep (icon)                     | **3.37** | 3.0   | pass, narrowly |
 
 `--c-night-edge` is the token VISION names for "card borders, dividers". At
 1.53:1 on a card it is decoration, not a boundary. Where a border is the only
@@ -97,10 +97,10 @@ thing separating two regions, that is a 1.4.11 failure.
 
 ### Disabled states (informational — WCAG exempts them)
 
-| Element | Ratio |
-| --- | --- |
+| Element                                                      | Ratio    |
+| ------------------------------------------------------------ | -------- |
 | Disabled primary button face (gold at 55%) `#916b2c` vs page | **3.71** |
-| Disabled primary label (ink at 55%) on that face | **2.29** |
+| Disabled primary label (ink at 55%) on that face             | **2.29** |
 
 Exempt from 1.4.3, but 2.29:1 is illegible. A disabled button a player cannot
 read is a button they will tap anyway. Raise it.
@@ -163,6 +163,7 @@ roughly `#7d6cc0` and re-measure. Do not do both: the board's language is a
 dark outline plus a bevel, not a pale hairline.
 
 ### E. Focus ring is invisible on gold — **1.4.11 and 2.4.13 Focus
+
 Appearance**
 
 `global.css` gives one ring to everything:
@@ -200,6 +201,7 @@ you are in, who is in the flat and what just happened are all conveyed
 visually or inside the canvas.
 
 **Fix, in rising order of effort.**
+
 1. Give the canvas `role="img"` and an `aria-label` that names the room and
    the flat, updated as the player moves. One line of work.
 2. Add a visually hidden `aria-live="polite"` region beside the HUD that
@@ -305,18 +307,18 @@ has neither.
 
 ## 3. Summary of failures
 
-| # | Issue | Criterion | Severity |
-| --- | --- | --- | --- |
-| A | `user-scalable=no` in the viewport | 1.4.4 | high, one-line fix |
-| B | No reflow or scroll at 200% text | 1.4.4, 1.4.10 | high |
-| C | Text on jade (3.14), coral (3.57), subtitles 2.89–4.45 | 1.4.3 | high |
-| D | `--c-night-edge` borders at 1.53 | 1.4.11 | medium |
-| E | Gold focus ring invisible on gold | 1.4.11, 2.4.13 | medium |
-| F | No focus trap, no focus restore, page behind not inert | 2.4.3, 4.1.2 | medium |
-| G | Canvas has no text alternative, no live region | 1.1.1, 4.1.3 | high |
-| H | Needs readable by colour alone; screenshots stale | 1.4.1 | medium |
-| L | Focus will be obscured by the tab bar once screens scroll | 2.4.11 | low, do it with B |
-| P | Back is top-left only, no gesture, no browser chrome in PWA | usability | medium |
+| #   | Issue                                                       | Criterion      | Severity           |
+| --- | ----------------------------------------------------------- | -------------- | ------------------ |
+| A   | `user-scalable=no` in the viewport                          | 1.4.4          | high, one-line fix |
+| B   | No reflow or scroll at 200% text                            | 1.4.4, 1.4.10  | high               |
+| C   | Text on jade (3.14), coral (3.57), subtitles 2.89–4.45      | 1.4.3          | high               |
+| D   | `--c-night-edge` borders at 1.53                            | 1.4.11         | medium             |
+| E   | Gold focus ring invisible on gold                           | 1.4.11, 2.4.13 | medium             |
+| F   | No focus trap, no focus restore, page behind not inert      | 2.4.3, 4.1.2   | medium             |
+| G   | Canvas has no text alternative, no live region              | 1.1.1, 4.1.3   | high               |
+| H   | Needs readable by colour alone; screenshots stale           | 1.4.1          | medium             |
+| L   | Focus will be obscured by the tab bar once screens scroll   | 2.4.11         | low, do it with B  |
+| P   | Back is top-left only, no gesture, no browser chrome in PWA | usability      | medium             |
 
 Passing and worth protecting: reduced motion, target size, keyboard
 movement, dialog Escape, live-region toasts, `lang`, progressbar semantics on

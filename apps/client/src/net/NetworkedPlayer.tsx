@@ -37,7 +37,7 @@ export function NetworkedPlayer({
 }: NetworkedPlayerProps): React.JSX.Element {
   const net = useNet();
   const state = useRef<MoverState>(start);
-  const motion = useRef<Motion>({ ...start });
+  const motion = useRef<Motion>({ ...start, action: null });
   const sinceSend = useRef(0);
   const seq = useRef(0);
   const spawned = useRef(false);

@@ -62,12 +62,12 @@ The brief asks that embassy, consulate, immigration and visa centre be
 distinct. They are, and the distinction is a gameplay distinction, not a
 label.
 
-| Place | Where it is | What it is for in game | Who you meet |
-| --- | --- | --- | --- |
-| **Embassy** | In the capital city of the *origin* country, representing another country | Events, invitations, cultural evenings, the place a "country of the month" festival is announced, and where an official invitation letter can be countersigned | An ambassador raccoon, a cultural officer, other players |
-| **Consulate** | In a non-capital city of the origin country | A smaller office doing a subset of the embassy's work, closer to home. A player in Kano does not need to travel to Abuja | A consul raccoon, a short queue |
-| **Visa centre** | A commercial-feeling office in the origin city | Where the documentation loop actually happens: submit, biometrics, appointment, wait, collect | Counter staff, a photo booth, other applicants |
-| **Immigration** | Inside the arrival terminal of the *destination* | The arrival check: present the document, answer questions, receive a stamp | An officer raccoon at a desk |
+| Place           | Where it is                                                               | What it is for in game                                                                                                                                         | Who you meet                                             |
+| --------------- | ------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
+| **Embassy**     | In the capital city of the _origin_ country, representing another country | Events, invitations, cultural evenings, the place a "country of the month" festival is announced, and where an official invitation letter can be countersigned | An ambassador raccoon, a cultural officer, other players |
+| **Consulate**   | In a non-capital city of the origin country                               | A smaller office doing a subset of the embassy's work, closer to home. A player in Kano does not need to travel to Abuja                                       | A consul raccoon, a short queue                          |
+| **Visa centre** | A commercial-feeling office in the origin city                            | Where the documentation loop actually happens: submit, biometrics, appointment, wait, collect                                                                  | Counter staff, a photo booth, other applicants           |
+| **Immigration** | Inside the arrival terminal of the _destination_                          | The arrival check: present the document, answer questions, receive a stamp                                                                                     | An officer raccoon at a desk                             |
 
 The split gives four different room types with four different pacings: the
 embassy is social, the consulate is quick, the visa centre is a queue and a
@@ -120,28 +120,29 @@ stay clock runs. extend at a consulate, or leave before it expires
   best accidental-social venues in the game and it costs very little.
 - **The interview at immigration** is two to four questions from a
   pack-written set, answered by picking from three options. Answers are
-  *flavour*, not a test — see §5 on why nothing the player says can cause a
+  _flavour_, not a test — see §5 on why nothing the player says can cause a
   refusal.
 
 ---
 
 ## 4. **This is a simplified game mechanic, never real-world legal advice.**
+
 ### How the design makes that structurally true
 
 Nine rules. Each one is checkable, and five of them are enforced by the
 validator in `02 §5`.
 
-| # | Rule | Enforced by |
-| --- | --- | --- |
-| 1 | **Invented category names only.** The game's documents are `Visitor's Stamp`, `Long Stay Token`, `Work Placement Seal`, `Study Placement Seal`, `Family Visit Token`, `Transit Pass`. No real visa category name, code or number appears anywhere. | Validator: a deny-list of real category names and codes, matched case- and space-insensitively, fails the build |
-| 2 | **No real body is named.** No ministry, department, agency, border force or commercial visa partner. The in-game body is "the Office", with a per-pack invented name in the pack's own language style. | Validator deny-list of real body names |
-| 3 | **No real form is reproduced.** Not its layout, its question order, its field names, its numbering or its look. The in-game document is a card with a raccoon photo, a stamp, a stay length and a motif — a fictional object style used in all hundred countries. | Design review, and a single shared document component so there is one place it could go wrong |
-| 4 | **The document style is unmistakably a game object.** Rounded, chunky, gold-and-ink, with the game's own wordmark on it, and a raccoon paw stamp. It must never photograph as a real document. | Art direction, `13` |
-| 5 | **No real requirements, fees, timelines or eligibility.** Not researched (`03 §6`), not stored, not shown. The wait is 1–4 sim days because that is good pacing. | Research protocol forbids the dimension entirely |
-| 6 | **Refusal is never about who you are.** See §5. | Code: the refusal function takes no identity input |
-| 7 | **No country is modelled as harder than another on the basis of anything real.** A pack's `arrival.strictness` controls how many *questions* are asked and how long the queue is. It does not touch the outcome. | Code: `strictness` is not an input to the outcome function |
-| 8 | **The notice is always present.** §0. | A standing component that cannot be removed from the document screens |
-| 9 | **No real-world legal, migration or travel content, ever, including links.** The game never links out to a government site, a law firm or an advice service, because the moment it does it is in the business of advising. | Policy; checked at review |
+| #   | Rule                                                                                                                                                                                                                                                              | Enforced by                                                                                                     |
+| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| 1   | **Invented category names only.** The game's documents are `Visitor's Stamp`, `Long Stay Token`, `Work Placement Seal`, `Study Placement Seal`, `Family Visit Token`, `Transit Pass`. No real visa category name, code or number appears anywhere.                | Validator: a deny-list of real category names and codes, matched case- and space-insensitively, fails the build |
+| 2   | **No real body is named.** No ministry, department, agency, border force or commercial visa partner. The in-game body is "the Office", with a per-pack invented name in the pack's own language style.                                                            | Validator deny-list of real body names                                                                          |
+| 3   | **No real form is reproduced.** Not its layout, its question order, its field names, its numbering or its look. The in-game document is a card with a raccoon photo, a stamp, a stay length and a motif — a fictional object style used in all hundred countries. | Design review, and a single shared document component so there is one place it could go wrong                   |
+| 4   | **The document style is unmistakably a game object.** Rounded, chunky, gold-and-ink, with the game's own wordmark on it, and a raccoon paw stamp. It must never photograph as a real document.                                                                    | Art direction, `13`                                                                                             |
+| 5   | **No real requirements, fees, timelines or eligibility.** Not researched (`03 §6`), not stored, not shown. The wait is 1–4 sim days because that is good pacing.                                                                                                  | Research protocol forbids the dimension entirely                                                                |
+| 6   | **Refusal is never about who you are.** See §5.                                                                                                                                                                                                                   | Code: the refusal function takes no identity input                                                              |
+| 7   | **No country is modelled as harder than another on the basis of anything real.** A pack's `arrival.strictness` controls how many _questions_ are asked and how long the queue is. It does not touch the outcome.                                                  | Code: `strictness` is not an input to the outcome function                                                      |
+| 8   | **The notice is always present.** §0.                                                                                                                                                                                                                             | A standing component that cannot be removed from the document screens                                           |
+| 9   | **No real-world legal, migration or travel content, ever, including links.** The game never links out to a government site, a law firm or an advice service, because the moment it does it is in the business of advising.                                        | Policy; checked at review                                                                                       |
 
 Rule 9 deserves a note, because the instinct is the opposite. It feels
 responsible to add "for real information, see...". It is not: a link makes the
@@ -164,11 +165,11 @@ and of nothing else.**
 // packages/world/src/documents.ts  (proposal)
 export interface ApplicationFacts {
   readonly purpose: Purpose;
-  readonly itemsSupplied: readonly string[];  // which in-game items are in the folder
-  readonly requiredItems: readonly string[];  // from the destination pack
+  readonly itemsSupplied: readonly string[]; // which in-game items are in the folder
+  readonly requiredItems: readonly string[]; // from the destination pack
   readonly feePaid: boolean;
   readonly appointmentAttended: boolean;
-  readonly previousOverstays: number;         // the player's own prior behaviour
+  readonly previousOverstays: number; // the player's own prior behaviour
 }
 
 /**
@@ -201,13 +202,13 @@ without the game ever implying anything about anyone.
 
 ## 6. Stay, extension and overstay
 
-| Concept | Design |
-| --- | --- |
-| Stay length | In sim days, from the document. Visible as a card with days remaining |
-| Warnings | At 5 days, 2 days and 1 day, as in-game letters and a phone notification |
-| Extension | At a consulate in the destination, before expiry: a fee, a short wait, one extension per document |
-| Pathways | A `Study Placement Seal` or `Work Placement Seal` can be applied for from inside the country if the player has an in-game school place or job offer. This is the "study and work pathways" the brief names, and it is a progression reward |
-| **Overstay** | The stay clock runs out. **What happens is deliberately mild**: the player cannot start a new application until they have returned home and a cooling-off period has passed, and their next stay is shorter. They are *never* detained, removed, arrested, fined into bankruptcy, or shown anything resembling enforcement |
+| Concept      | Design                                                                                                                                                                                                                                                                                                                     |
+| ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Stay length  | In sim days, from the document. Visible as a card with days remaining                                                                                                                                                                                                                                                      |
+| Warnings     | At 5 days, 2 days and 1 day, as in-game letters and a phone notification                                                                                                                                                                                                                                                   |
+| Extension    | At a consulate in the destination, before expiry: a fee, a short wait, one extension per document                                                                                                                                                                                                                          |
+| Pathways     | A `Study Placement Seal` or `Work Placement Seal` can be applied for from inside the country if the player has an in-game school place or job offer. This is the "study and work pathways" the brief names, and it is a progression reward                                                                                 |
+| **Overstay** | The stay clock runs out. **What happens is deliberately mild**: the player cannot start a new application until they have returned home and a cooling-off period has passed, and their next stay is shorter. They are _never_ detained, removed, arrested, fined into bankruptcy, or shown anything resembling enforcement |
 
 The overstay design is a values decision as much as a gameplay one.
 Enforcement imagery — a detention room, a removal, a uniformed officer taking
@@ -239,15 +240,15 @@ named job in `11-ADMIN-PANEL.md`.
 
 ## 8. What this costs
 
-| Piece | Engineering | Art |
-| --- | --- | --- |
-| Document model, outcome rules, stay clocks | 2 weeks | — |
-| Four venue types from one office kit | 2 weeks | 3 weeks |
-| Folder-assembly screen, photo booth | 1.5 weeks | 1 week |
-| Immigration desk conversation | 1 week | 1 week |
-| Notice, disclaimer plumbing, deny-lists, CI | 3 days | 2 days |
-| **Legal read before release** | — | external, budget for it |
-| **Total** | **≈7 weeks** | **≈5 weeks** |
+| Piece                                       | Engineering  | Art                     |
+| ------------------------------------------- | ------------ | ----------------------- |
+| Document model, outcome rules, stay clocks  | 2 weeks      | —                       |
+| Four venue types from one office kit        | 2 weeks      | 3 weeks                 |
+| Folder-assembly screen, photo booth         | 1.5 weeks    | 1 week                  |
+| Immigration desk conversation               | 1 week       | 1 week                  |
+| Notice, disclaimer plumbing, deny-lists, CI | 3 days       | 2 days                  |
+| **Legal read before release**               | —            | external, budget for it |
+| **Total**                                   | **≈7 weeks** | **≈5 weeks**            |
 
 The legal read is not optional and it is the cheapest risk reduction in the
 whole expansion.

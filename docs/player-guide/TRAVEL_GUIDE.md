@@ -57,13 +57,13 @@ away for a week and come back to a sink.
 
 ## What is open now
 
-| Place | State |
-| --- | --- |
-| Flat 3B | Open |
-| Corner grocery | Locked. Food you buy instead of food you steal. |
-| Noodle place | Locked. Eat out, or work the kitchen for rent. |
-| The park | Locked. Somewhere to argue that is not the hallway. |
-| Transport hub | Locked. The way out to everywhere else. |
+| Place           | State                                                |
+| --------------- | ---------------------------------------------------- |
+| Flat 3B         | Open                                                 |
+| Corner grocery  | Locked. Food you buy instead of food you steal.      |
+| Noodle place    | Locked. Eat out, or work the kitchen for rent.       |
+| The park        | Locked. Somewhere to argue that is not the hallway.  |
+| Transport hub   | Locked. The way out to everywhere else.              |
 | Nightlife strip | Locked. Late nights, worse mornings, better stories. |
 
 The transport hub is the one that matters here. When it opens, travel

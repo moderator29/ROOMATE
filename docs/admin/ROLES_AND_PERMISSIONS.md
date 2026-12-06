@@ -3,8 +3,8 @@
 Written 2026-12-05 by Agent A11. **Design only. Gate 1 first** — see
 `README.md` in this folder.
 
-The founder's rule: *every administrative change should have permissions, audit
-history and approval controls.* This file is the permissions half. It is also
+The founder's rule: _every administrative change should have permissions, audit
+history and approval controls._ This file is the permissions half. It is also
 the file the other admin documents defer to: where any of them describes who may
 do something, the matrix here is the authority.
 
@@ -12,15 +12,15 @@ do something, the matrix here is the authority.
 
 ## 1. The seven roles
 
-| Role | Short | Scope | Headcount we expect |
-| --- | --- | --- | --- |
-| Super Admin | SA | Everything | 2 to 3 |
-| World Administrator | WA | All countries, global systems | 1 to 3 |
-| Country Administrator | CA | Assigned countries only | 1 per active region, growing |
-| Content Manager | CM | All countries, assets and strings | 1 to 4 |
-| Economy Administrator | EA | All countries, money | 1 to 2 |
-| Community Moderator | MOD | All countries, players | 2 or more, in shifts |
-| Events Manager | EM | All countries, calendar | 1 to 2 |
+| Role                  | Short | Scope                             | Headcount we expect          |
+| --------------------- | ----- | --------------------------------- | ---------------------------- |
+| Super Admin           | SA    | Everything                        | 2 to 3                       |
+| World Administrator   | WA    | All countries, global systems     | 1 to 3                       |
+| Country Administrator | CA    | Assigned countries only           | 1 per active region, growing |
+| Content Manager       | CM    | All countries, assets and strings | 1 to 4                       |
+| Economy Administrator | EA    | All countries, money              | 1 to 2                       |
+| Community Moderator   | MOD   | All countries, players            | 2 or more, in shifts         |
+| Events Manager        | EM    | All countries, calendar           | 1 to 2                       |
 
 A person holds one role. Where someone genuinely needs two, they get two
 accounts, because an audit entry must say which hat was worn. Temporary
@@ -45,90 +45,90 @@ Capabilities down, roles across. Read the symbols as:
 
 ### Content and world
 
-| Capability | SA | WA | CA | CM | EA | MOD | EM |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| View global overview | Y | Y | S | Y | Y | Y | Y |
-| Create or retire a country | 2 | 2 | - | - | - | - | - |
-| Edit a country pack draft | Y | Y | S | Y | - | - | - |
-| Submit a change set for review | Y | Y | S | Y | Y | Y | Y |
-| Approve a content change set | Y | Y | - | - | - | - | - |
-| Publish an approved change set | Y | Y | - | - | - | - | - |
-| Roll back a published change set | 2 | 2 | - | - | - | - | - |
-| Edit city and neighbourhood data | Y | Y | S | P | - | - | - |
-| Edit world map configuration | Y | Y | - | P | - | - | - |
-| Edit culture content | Y | Y | S | Y | - | - | - |
-| Upload assets | Y | Y | S | Y | - | - | - |
-| Publish an asset bundle | Y | Y | - | P | - | - | - |
-| Edit localisation strings | Y | Y | S | Y | - | - | - |
-| Approve a language for release | Y | Y | - | P | - | - | - |
+| Capability                       | SA  | WA  | CA  | CM  | EA  | MOD | EM  |
+| -------------------------------- | --- | --- | --- | --- | --- | --- | --- |
+| View global overview             | Y   | Y   | S   | Y   | Y   | Y   | Y   |
+| Create or retire a country       | 2   | 2   | -   | -   | -   | -   | -   |
+| Edit a country pack draft        | Y   | Y   | S   | Y   | -   | -   | -   |
+| Submit a change set for review   | Y   | Y   | S   | Y   | Y   | Y   | Y   |
+| Approve a content change set     | Y   | Y   | -   | -   | -   | -   | -   |
+| Publish an approved change set   | Y   | Y   | -   | -   | -   | -   | -   |
+| Roll back a published change set | 2   | 2   | -   | -   | -   | -   | -   |
+| Edit city and neighbourhood data | Y   | Y   | S   | P   | -   | -   | -   |
+| Edit world map configuration     | Y   | Y   | -   | P   | -   | -   | -   |
+| Edit culture content             | Y   | Y   | S   | Y   | -   | -   | -   |
+| Upload assets                    | Y   | Y   | S   | Y   | -   | -   | -   |
+| Publish an asset bundle          | Y   | Y   | -   | P   | -   | -   | -   |
+| Edit localisation strings        | Y   | Y   | S   | Y   | -   | -   | -   |
+| Approve a language for release   | Y   | Y   | -   | P   | -   | -   | -   |
 
 ### Systems configuration
 
-| Capability | SA | WA | CA | CM | EA | MOD | EM |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| Edit travel routes and schedules | Y | Y | P | - | P | - | - |
-| Edit cabin pricing and fees | 2 | 2 | - | - | 2 | - | - |
-| Suspend a travel route | Y | Y | P | - | - | - | - |
-| Edit airport stage configuration | Y | Y | S | P | - | - | - |
-| Edit embassy and visa configuration | 2 | 2 | P | - | - | - | - |
-| Edit job catalogue | Y | Y | S | P | P | - | - |
-| Edit housing catalogue | Y | Y | S | P | P | - | - |
-| Edit leaderboard configuration | Y | Y | - | - | - | - | - |
-| Start or end a leaderboard season | 2 | 2 | - | - | - | - | - |
-| Edit invitation quotas and abuse rules | Y | Y | - | - | - | P | - |
+| Capability                             | SA  | WA  | CA  | CM  | EA  | MOD | EM  |
+| -------------------------------------- | --- | --- | --- | --- | --- | --- | --- |
+| Edit travel routes and schedules       | Y   | Y   | P   | -   | P   | -   | -   |
+| Edit cabin pricing and fees            | 2   | 2   | -   | -   | 2   | -   | -   |
+| Suspend a travel route                 | Y   | Y   | P   | -   | -   | -   | -   |
+| Edit airport stage configuration       | Y   | Y   | S   | P   | -   | -   | -   |
+| Edit embassy and visa configuration    | 2   | 2   | P   | -   | -   | -   | -   |
+| Edit job catalogue                     | Y   | Y   | S   | P   | P   | -   | -   |
+| Edit housing catalogue                 | Y   | Y   | S   | P   | P   | -   | -   |
+| Edit leaderboard configuration         | Y   | Y   | -   | -   | -   | -   | -   |
+| Start or end a leaderboard season      | 2   | 2   | -   | -   | -   | -   | -   |
+| Edit invitation quotas and abuse rules | Y   | Y   | -   | -   | -   | P   | -   |
 
 ### Economy
 
-| Capability | SA | WA | CA | CM | EA | MOD | EM |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| View economy dashboard | Y | Y | S | R | Y | R | R |
-| Edit prices, wages, rents and bills | 2 | P | P | - | 2 | - | - |
-| Edit cost-of-living multipliers | 2 | P | P | - | 2 | - | - |
-| Grant currency to one player | 2 | - | - | - | 2 | - | - |
-| Grant currency to a cohort | 2 | 2 | - | - | 2 | - | - |
-| Claw back currency | 2 | 2 | - | - | 2 | - | - |
-| Emergency price freeze | Y | Y | - | - | Y | - | - |
+| Capability                          | SA  | WA  | CA  | CM  | EA  | MOD | EM  |
+| ----------------------------------- | --- | --- | --- | --- | --- | --- | --- |
+| View economy dashboard              | Y   | Y   | S   | R   | Y   | R   | R   |
+| Edit prices, wages, rents and bills | 2   | P   | P   | -   | 2   | -   | -   |
+| Edit cost-of-living multipliers     | 2   | P   | P   | -   | 2   | -   | -   |
+| Grant currency to one player        | 2   | -   | -   | -   | 2   | -   | -   |
+| Grant currency to a cohort          | 2   | 2   | -   | -   | 2   | -   | -   |
+| Claw back currency                  | 2   | 2   | -   | -   | 2   | -   | -   |
+| Emergency price freeze              | Y   | Y   | -   | -   | Y   | -   | -   |
 
 ### Players and safety
 
-| Capability | SA | WA | CA | CM | EA | MOD | EM |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| Look up a player account (redacted) | Y | Y | S | - | Y | Y | - |
-| View a player's full record | Y | Y | - | - | - | Y | - |
-| Reset a display name | Y | Y | - | - | - | Y | - |
-| Suspend an account, time-bounded | Y | Y | - | - | - | Y | - |
-| Ban an account permanently | 2 | P | - | - | - | P | - |
-| Restore lost items or progress | Y | Y | - | - | 2 | P | - |
-| Remove a leaderboard entry | Y | Y | - | - | - | Y | - |
-| Handle a moderation report | Y | Y | - | - | - | Y | - |
-| Decide an appeal | Y | Y | - | - | - | - | - |
-| Export a player's data on request | 2 | - | - | - | - | - | - |
-| Erase a player's data on request | 2 | - | - | - | - | - | - |
+| Capability                          | SA  | WA  | CA  | CM  | EA  | MOD | EM  |
+| ----------------------------------- | --- | --- | --- | --- | --- | --- | --- |
+| Look up a player account (redacted) | Y   | Y   | S   | -   | Y   | Y   | -   |
+| View a player's full record         | Y   | Y   | -   | -   | -   | Y   | -   |
+| Reset a display name                | Y   | Y   | -   | -   | -   | Y   | -   |
+| Suspend an account, time-bounded    | Y   | Y   | -   | -   | -   | Y   | -   |
+| Ban an account permanently          | 2   | P   | -   | -   | -   | P   | -   |
+| Restore lost items or progress      | Y   | Y   | -   | -   | 2   | P   | -   |
+| Remove a leaderboard entry          | Y   | Y   | -   | -   | -   | Y   | -   |
+| Handle a moderation report          | Y   | Y   | -   | -   | -   | Y   | -   |
+| Decide an appeal                    | Y   | Y   | -   | -   | -   | -   | -   |
+| Export a player's data on request   | 2   | -   | -   | -   | -   | -   | -   |
+| Erase a player's data on request    | 2   | -   | -   | -   | -   | -   | -   |
 
 ### Events
 
-| Capability | SA | WA | CA | CM | EA | MOD | EM |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| Author an event | Y | Y | P | P | - | Y | Y |
-| Attach rewards to an event | 2 | 2 | - | - | 2 | - | 2 |
-| Schedule an event | Y | Y | P | - | - | - | Y |
-| Start, pause or stop a live event | Y | Y | - | - | - | - | Y |
+| Capability                        | SA  | WA  | CA  | CM  | EA  | MOD | EM  |
+| --------------------------------- | --- | --- | --- | --- | --- | --- | --- |
+| Author an event                   | Y   | Y   | P   | P   | -   | Y   | Y   |
+| Attach rewards to an event        | 2   | 2   | -   | -   | 2   | -   | 2   |
+| Schedule an event                 | Y   | Y   | P   | -   | -   | -   | Y   |
+| Start, pause or stop a live event | Y   | Y   | -   | -   | -   | -   | Y   |
 
 ### Platform
 
-| Capability | SA | WA | CA | CM | EA | MOD | EM |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| View analytics dashboards | Y | Y | S | Y | Y | Y | Y |
-| Export analytics containing identifiers | 2 | - | - | - | - | - | - |
-| Manage administrator accounts | 2 | - | - | - | - | - | - |
-| Grant or revoke a role | 2 | - | - | - | - | - | - |
-| Grant temporary elevation (max 24h) | 2 | - | - | - | - | - | - |
-| Read the audit log, all actions | Y | Y | S | R | R | R | R |
-| Read own actions in the audit log | Y | Y | Y | Y | Y | Y | Y |
-| Export the audit log | 2 | - | - | - | - | - | - |
-| Edit or delete an audit entry | - | - | - | - | - | - | - |
-| Toggle a feature flag | Y | Y | - | - | - | - | - |
-| Enter maintenance mode | 2 | 2 | - | - | - | - | - |
+| Capability                              | SA  | WA  | CA  | CM  | EA  | MOD | EM  |
+| --------------------------------------- | --- | --- | --- | --- | --- | --- | --- |
+| View analytics dashboards               | Y   | Y   | S   | Y   | Y   | Y   | Y   |
+| Export analytics containing identifiers | 2   | -   | -   | -   | -   | -   | -   |
+| Manage administrator accounts           | 2   | -   | -   | -   | -   | -   | -   |
+| Grant or revoke a role                  | 2   | -   | -   | -   | -   | -   | -   |
+| Grant temporary elevation (max 24h)     | 2   | -   | -   | -   | -   | -   | -   |
+| Read the audit log, all actions         | Y   | Y   | S   | R   | R   | R   | R   |
+| Read own actions in the audit log       | Y   | Y   | Y   | Y   | Y   | Y   | Y   |
+| Export the audit log                    | 2   | -   | -   | -   | -   | -   | -   |
+| Edit or delete an audit entry           | -   | -   | -   | -   | -   | -   | -   |
+| Toggle a feature flag                   | Y   | Y   | -   | -   | -   | -   | -   |
+| Enter maintenance mode                  | 2   | 2   | -   | -   | -   | -   | -   |
 
 The last row of the platform block is the important one. **No role, including
 Super Admin, may alter the audit log.** The application has no code path for it

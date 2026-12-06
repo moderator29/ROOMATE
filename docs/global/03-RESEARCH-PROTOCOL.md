@@ -14,24 +14,24 @@ confidence grades, and honest gaps.
 One country is researched along sixteen dimensions. They map onto the pack
 sections in `02`; the pack is the output, this is the work.
 
-| # | Dimension | The question it answers | Pack section |
-| --- | --- | --- | --- |
-| 1 | Cities and settlement | Which cities, how big, how they differ from each other | `cities` |
-| 2 | Neighbourhoods | What a district is like to stand in | `neighbourhoods` |
-| 3 | Housing | What people live in, with whom, at what cost, on what terms | `housing` |
-| 4 | Food and drink | What is eaten, when, where bought, at what price | `food` |
-| 5 | Clothing | What people actually wear on a Tuesday, not on a festival day | `clothing` |
-| 6 | Transport | How people get to work, how they pay, how reliable it is | `transport` |
-| 7 | Work | What jobs are common, what hours, what a shift is worth | `work` |
-| 8 | Money and prices | What a basket of everyday things costs, how people pay | `money` |
-| 9 | Language | Which languages, where, how people greet each other | `language` |
-| 10 | Social life | Where people meet, what is polite, what is rude | `social` |
-| 11 | Calendar | Public holidays, festivals, the school and work year | `calendar` |
-| 12 | Architecture | Building forms, materials, street furniture, colour | `architecture` |
-| 13 | Daily rhythm | The shape of an ordinary day, hour by hour | `rhythm` |
-| 14 | Regional diversity | How the country differs from itself | `regions` |
-| 15 | Climate and seasons | What the weather does to daily life | `cities.climate` |
-| 16 | Soundscape | What a street sounds like | `sound` |
+| #   | Dimension             | The question it answers                                       | Pack section     |
+| --- | --------------------- | ------------------------------------------------------------- | ---------------- |
+| 1   | Cities and settlement | Which cities, how big, how they differ from each other        | `cities`         |
+| 2   | Neighbourhoods        | What a district is like to stand in                           | `neighbourhoods` |
+| 3   | Housing               | What people live in, with whom, at what cost, on what terms   | `housing`        |
+| 4   | Food and drink        | What is eaten, when, where bought, at what price              | `food`           |
+| 5   | Clothing              | What people actually wear on a Tuesday, not on a festival day | `clothing`       |
+| 6   | Transport             | How people get to work, how they pay, how reliable it is      | `transport`      |
+| 7   | Work                  | What jobs are common, what hours, what a shift is worth       | `work`           |
+| 8   | Money and prices      | What a basket of everyday things costs, how people pay        | `money`          |
+| 9   | Language              | Which languages, where, how people greet each other           | `language`       |
+| 10  | Social life           | Where people meet, what is polite, what is rude               | `social`         |
+| 11  | Calendar              | Public holidays, festivals, the school and work year          | `calendar`       |
+| 12  | Architecture          | Building forms, materials, street furniture, colour           | `architecture`   |
+| 13  | Daily rhythm          | The shape of an ordinary day, hour by hour                    | `rhythm`         |
+| 14  | Regional diversity    | How the country differs from itself                           | `regions`        |
+| 15  | Climate and seasons   | What the weather does to daily life                           | `cities.climate` |
+| 16  | Soundscape            | What a street sounds like                                     | `sound`          |
 
 A dimension is **complete** when every required field in its pack section has
 a value, a basis, a confidence and at least one source — or a recorded open
@@ -44,21 +44,21 @@ question saying why it does not.
 The founder named the hierarchy. This is it, operationalised, with what each
 tier is good for and where it fails.
 
-| Tier | Examples | Good for | Fails at |
-| --- | --- | --- | --- |
-| **1. Official — statistics** | National statistics agency; central bank; labour ministry | Population, wages, prices, inflation, housing stock | Everyday texture; often two years behind |
-| **1. Official — operational** | Transport authority, city government, civil aviation body | Fares, networks, timetables, airport layout | Anything cultural |
-| **1. Official — promotional** | National tourism board | Festivals, landmarks, regional character | Systematic optimism; never use for prices or problems |
-| **2. Institution** | Universities, national libraries, museums, broadcasters' archives | History, architecture, language, regional variation | Currency of information |
-| **3. Multilateral** | World Bank, UN Tourism, ILO, UNESCO, WHO | Cross-country comparability, income bands | National detail, and figures often lag by 2–3 years |
-| **4. Press** | Established national and international news organisations | What changed this year; what things cost now | Single-source claims; headline framing |
-| **5. Community** | Local blogs, forums, enthusiast references, agency guides | Lived texture: what renting is actually like, what a commute feels like | Verification; commercial motive |
+| Tier                          | Examples                                                          | Good for                                                                | Fails at                                              |
+| ----------------------------- | ----------------------------------------------------------------- | ----------------------------------------------------------------------- | ----------------------------------------------------- |
+| **1. Official — statistics**  | National statistics agency; central bank; labour ministry         | Population, wages, prices, inflation, housing stock                     | Everyday texture; often two years behind              |
+| **1. Official — operational** | Transport authority, city government, civil aviation body         | Fares, networks, timetables, airport layout                             | Anything cultural                                     |
+| **1. Official — promotional** | National tourism board                                            | Festivals, landmarks, regional character                                | Systematic optimism; never use for prices or problems |
+| **2. Institution**            | Universities, national libraries, museums, broadcasters' archives | History, architecture, language, regional variation                     | Currency of information                               |
+| **3. Multilateral**           | World Bank, UN Tourism, ILO, UNESCO, WHO                          | Cross-country comparability, income bands                               | National detail, and figures often lag by 2–3 years   |
+| **4. Press**                  | Established national and international news organisations         | What changed this year; what things cost now                            | Single-source claims; headline framing                |
+| **5. Community**              | Local blogs, forums, enthusiast references, agency guides         | Lived texture: what renting is actually like, what a commute feels like | Verification; commercial motive                       |
 
 **Rules.**
 
 - A tier-1 source is required for anything numeric that a player will see as a
   claim about the real world (population, a public holiday date, a wage band).
-- A tier-5 source may *only* support texture, and only at `medium` confidence
+- A tier-5 source may _only_ support texture, and only at `medium` confidence
   at best, and only when at least one other independent source agrees.
 - A tourism board is tier 1 for "what festivals exist" and tier 5 for "what
   life is like".
@@ -69,25 +69,25 @@ tier is good for and where it fails.
 
 ### How many sources per claim
 
-| Claim type | Minimum | For `high` confidence |
-| --- | --- | --- |
-| A number shown to the player as fact | 1 tier-1 | 2 independent, ≥1 tier-1, agreeing within 10 % |
-| A date (holiday, season) | 1 tier-1 | 2 independent, exact agreement |
-| A cultural practice | 2 independent | 3, including one authored from within the country |
-| Regional difference | 2 independent | 3, at least one from that region |
-| Texture (what a street smells like) | 1 | Not available — texture caps at `medium` |
-| Anything about law, immigration, health | — | **Not researched for gameplay at all.** See §6. |
+| Claim type                              | Minimum       | For `high` confidence                             |
+| --------------------------------------- | ------------- | ------------------------------------------------- |
+| A number shown to the player as fact    | 1 tier-1      | 2 independent, ≥1 tier-1, agreeing within 10 %    |
+| A date (holiday, season)                | 1 tier-1      | 2 independent, exact agreement                    |
+| A cultural practice                     | 2 independent | 3, including one authored from within the country |
+| Regional difference                     | 2 independent | 3, at least one from that region                  |
+| Texture (what a street smells like)     | 1             | Not available — texture caps at `medium`          |
+| Anything about law, immigration, health | —             | **Not researched for gameplay at all.** See §6.   |
 
 ---
 
 ## 3. Confidence grading
 
-| Grade | Rule | What the game may do with it |
-| --- | --- | --- |
-| `high` | ≥2 independent sources, ≥1 tier 1, agreeing | State it plainly; show it on the country card |
-| `medium` | 1 tier-1 source, or 2 agreeing lower-tier | Use it; show it without emphasis |
-| `low` | 1 lower-tier source, or sources disagree | Use it only as flavour; must carry a caveat; never on a card |
-| `unknown` | Could not verify | **Must not ship as fact.** Becomes an open question. The field either takes the global default or the pack stays at `preview` |
+| Grade     | Rule                                        | What the game may do with it                                                                                                  |
+| --------- | ------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `high`    | ≥2 independent sources, ≥1 tier 1, agreeing | State it plainly; show it on the country card                                                                                 |
+| `medium`  | 1 tier-1 source, or 2 agreeing lower-tier   | Use it; show it without emphasis                                                                                              |
+| `low`     | 1 lower-tier source, or sources disagree    | Use it only as flavour; must carry a caveat; never on a card                                                                  |
+| `unknown` | Could not verify                            | **Must not ship as fact.** Becomes an open question. The field either takes the global default or the pack stays at `preview` |
 
 "Independent" means different organisations with different methods. Three
 news sites all quoting the same ministry release is **one** source.
@@ -110,8 +110,8 @@ Four steps. A pack cannot reach status `open` without all four.
    random sourced fields from the cited sources. If two of ten fail, the whole
    pack goes back. This is the cheapest real quality control there is.
 3. **Country reviewer.** At least one reviewer who lives in the country or is
-   from it, reading for the question *"would someone from here recognise
-   this, and would they wince?"* Their verdict per section is recorded in the
+   from it, reading for the question _"would someone from here recognise
+   this, and would they wince?"_ Their verdict per section is recorded in the
    pack. This is a paid engagement, not a favour. Budget in `16`.
 4. **Editorial pass.** One person reads every pack for tone consistency,
    twelve-words-or-fewer in-game lines, and the house voice.
@@ -132,8 +132,8 @@ Six concrete mechanisms, all enforceable.
 The pack schema **requires** at least two `regions` entries, each listing what
 it genuinely differs by, and the validator rejects a pack where every region
 differs only on one axis. A country described as one thing cannot be
-published. This directly answers the founder's note that *"countries also
-contain different regions, cities, communities and lifestyles."*
+published. This directly answers the founder's note that _"countries also
+contain different regions, cities, communities and lifestyles."_
 
 Nigeria is researched as six zones, not as Lagos. The United Kingdom is
 researched as four nations and distinct English regions, not as London. Japan
@@ -207,7 +207,7 @@ Hard stop. These are not in the protocol at any confidence level:
 - **Current political situations, conflicts, elections, leaders.**
 - **Crime rates, safety ratings, travel warnings.** A game that tells players
   which countries are dangerous is making a claim it cannot stand behind.
-- **Religious practice as a mechanic.** Religious *festivals* appear in the
+- **Religious practice as a mechanic.** Religious _festivals_ appear in the
   calendar because they shape the public year; religious observance is never a
   need bar, a quest objective or a scored behaviour.
 
@@ -217,14 +217,14 @@ Hard stop. These are not in the protocol at any confidence level:
 
 Measured on the three packs in this set, researched to the standard above.
 
-| Stage | Hours per country |
-| --- | --- |
-| Desk research across sixteen dimensions | 14–22 |
-| Writing the pack and sourcing every field | 8–12 |
-| Second-researcher verification | 3–4 |
-| Country reviewer engagement | 3–6 (paid) |
-| Editorial pass and fixes | 2–3 |
-| **Total per country** | **30–47 hours** |
+| Stage                                     | Hours per country |
+| ----------------------------------------- | ----------------- |
+| Desk research across sixteen dimensions   | 14–22             |
+| Writing the pack and sourcing every field | 8–12              |
+| Second-researcher verification            | 3–4               |
+| Country reviewer engagement               | 3–6 (paid)        |
+| Editorial pass and fixes                  | 2–3               |
+| **Total per country**                     | **30–47 hours**   |
 
 A hundred countries is therefore **3,000 to 4,700 hours of research alone**,
 before any art or engineering. At one full-time researcher that is roughly two
@@ -239,11 +239,11 @@ is why `15-GATE-PLAN.md` ships ten open countries and ninety listed, and why
 
 ## 8. The three worked packs
 
-| Pack | Overall confidence | Where it is weak |
-| --- | --- | --- |
-| `04` Nigeria | Medium | Population figures contested by a factor of three; no reliable 2026 price basket from a tier-1 source; no country reviewer yet |
-| `05` United Kingdom | Medium-high | Strongest statistics of the three (ONS, GOV.UK); weak on non-London regional texture; no reviewer yet |
-| `06` Japan | Medium | Strong on wages and holidays; rents only from commercial portals, which disagree by 40 %; no reviewer yet |
+| Pack                | Overall confidence | Where it is weak                                                                                                               |
+| ------------------- | ------------------ | ------------------------------------------------------------------------------------------------------------------------------ |
+| `04` Nigeria        | Medium             | Population figures contested by a factor of three; no reliable 2026 price basket from a tier-1 source; no country reviewer yet |
+| `05` United Kingdom | Medium-high        | Strongest statistics of the three (ONS, GOV.UK); weak on non-London regional texture; no reviewer yet                          |
+| `06` Japan          | Medium             | Strong on wages and holidays; rents only from commercial portals, which disagree by 40 %; no reviewer yet                      |
 
 **None of the three has had a country reviewer.** Under this protocol all
 three are therefore at `preview`, not `open`. That is the protocol working,

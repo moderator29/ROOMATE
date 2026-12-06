@@ -10,13 +10,13 @@ approves the Clean Demo".
 
 **Built.**
 
-| Thing | Where |
-| --- | --- |
-| Four cast members, role-named, with fur and accent colours | `packages/content/src/characters.ts` |
-| Four personalities with per-hour need drift | `packages/content/src/personalities.ts` |
-| One `CharacterRig` interface, a capsule placeholder and a GLB rig | `docs/BUILD_SPEC.md` "Character system"; `apps/client/src/scene` |
-| Rig normalisation at load, measured not trusted | `apps/client/src/scene/normaliseCharacter.ts`, `docs/DECISIONS.md` |
-| Speech lines and chitter voice | `packages/sim/src/speech/speech.ts`, `packages/content/src/speech.ts` |
+| Thing                                                             | Where                                                                 |
+| ----------------------------------------------------------------- | --------------------------------------------------------------------- |
+| Four cast members, role-named, with fur and accent colours        | `packages/content/src/characters.ts`                                  |
+| Four personalities with per-hour need drift                       | `packages/content/src/personalities.ts`                               |
+| One `CharacterRig` interface, a capsule placeholder and a GLB rig | `docs/BUILD_SPEC.md` "Character system"; `apps/client/src/scene`      |
+| Rig normalisation at load, measured not trusted                   | `apps/client/src/scene/normaliseCharacter.ts`, `docs/DECISIONS.md`    |
+| Speech lines and chitter voice                                    | `packages/sim/src/speech/speech.ts`, `packages/content/src/speech.ts` |
 
 **Decided.** Names stay role names (The Boss, The Bill-Payer, The Freeloader,
 The Landlord) in one file until the founder supplies real ones. Meshy library
@@ -89,7 +89,7 @@ Three additions, none of which needs new art:
    burns an hour). Messy gets `Shove it in a cupboard` (cleanliness up fast,
    and a trace that another player can find). Hustler gets `One more job`
    (an extra shift slot per day at an energy cost). Night Owl gets `Second
-   wind` (energy restored, usable only between 22:00 and 04:00).
+wind` (energy restored, usable only between 22:00 and 04:00).
 2. **A personality reaction.** Each one has its own line in the speech pool for
    the same event, so the flat sounds like four different raccoons.
 3. **A personality cost.** Each has one thing it is visibly bad at, announced
@@ -166,14 +166,14 @@ to 25, and the meal restores more hunger.
 Six, each attached to a system that already exists or is planned, and no more.
 A seventh skill nobody levels is a backdrop.
 
-| Skill | Levelled by | What it changes | Attaches to |
-| --- | --- | --- | --- |
-| Cooking | Using the cooker | Duration down, hunger restored up, chance of a shareable meal | Needs, social |
-| Tidying | Chores | Cleanliness per chore up, duration down | Household |
-| Charm | Conversations, resolved arguments | Social restored up, better argument outcomes | Social |
-| Graft | Completed job shifts | Shift pay up, shift energy cost down | Jobs |
-| Handiness | Repairs, assembly | Repair cost down, furniture assembly unlocked | Housing, events |
-| Composure | Surviving events with sanity intact | Sanity decay down, event choices with better odds | Events |
+| Skill     | Levelled by                         | What it changes                                               | Attaches to     |
+| --------- | ----------------------------------- | ------------------------------------------------------------- | --------------- |
+| Cooking   | Using the cooker                    | Duration down, hunger restored up, chance of a shareable meal | Needs, social   |
+| Tidying   | Chores                              | Cleanliness per chore up, duration down                       | Household       |
+| Charm     | Conversations, resolved arguments   | Social restored up, better argument outcomes                  | Social          |
+| Graft     | Completed job shifts                | Shift pay up, shift energy cost down                          | Jobs            |
+| Handiness | Repairs, assembly                   | Repair cost down, furniture assembly unlocked                 | Housing, events |
+| Composure | Surviving events with sanity intact | Sanity decay down, event choices with better odds             | Events          |
 
 ### The loop and why it rewards
 
@@ -273,14 +273,14 @@ biggest missing piece. What belongs here is the character side:
 
 ## 8. Summary table
 
-| Item | Gate | Cost | Status |
-| --- | --- | --- | --- |
-| Cast, looks, rigs, speech | Gate 1 | done | Built |
-| Personality verbs, reactions, penalties | Gate 1 | S | Proposal |
-| Personality visible to other players | Gate 1 | XS | Proposal |
-| AI roommate walks out on join | Gate 1 | XS | Proposal |
-| Persistent identity and save | Gate 2 | M + 1 wk | Proposal |
-| Wardrobe and accessory slots | Gate 2 | M | Decided shape, unbuilt |
-| Six skills | Gate 2 | M-L, 3 wk | Proposal |
-| Progression record | Gate 2 | S | Proposal |
-| Face and body sliders | never | — | Proposed against |
+| Item                                    | Gate   | Cost      | Status                 |
+| --------------------------------------- | ------ | --------- | ---------------------- |
+| Cast, looks, rigs, speech               | Gate 1 | done      | Built                  |
+| Personality verbs, reactions, penalties | Gate 1 | S         | Proposal               |
+| Personality visible to other players    | Gate 1 | XS        | Proposal               |
+| AI roommate walks out on join           | Gate 1 | XS        | Proposal               |
+| Persistent identity and save            | Gate 2 | M + 1 wk  | Proposal               |
+| Wardrobe and accessory slots            | Gate 2 | M         | Decided shape, unbuilt |
+| Six skills                              | Gate 2 | M-L, 3 wk | Proposal               |
+| Progression record                      | Gate 2 | S         | Proposal               |
+| Face and body sliders                   | never  | —         | Proposed against       |

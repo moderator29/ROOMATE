@@ -47,6 +47,7 @@ function Roommate({
     z: seed?.z ?? 0,
     facing: seed?.facing ?? 0,
     speed: 0,
+    action: seed?.anim ?? null,
   });
 
   useFrame((_, delta) => {
@@ -59,6 +60,9 @@ function Roommate({
     // The rig picks its gait from speed, so it has to be the speed he is
     // being drawn at, not the speed the sim wishes he had.
     here.speed = agent.speed;
+    // The chore they are actually doing. The sim has published this all
+    // along; until the action clips existed there was nothing to play.
+    here.action = agent.anim;
   });
 
   if (!seed) return null;

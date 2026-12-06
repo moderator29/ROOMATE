@@ -154,15 +154,15 @@ always true.
 
 ## When things go wrong
 
-| Situation | Do this first |
-| --- | --- |
-| An event is handing out far too much | Stop the event |
-| A country is crashing players | Pause the country |
-| Prices look wrong everywhere | Freeze prices |
-| A route strands people mid-journey | Suspend the route |
-| A player is being harassed right now | Mute the other player, then handle the report properly |
-| You published the wrong thing | Roll it back, then tell someone |
-| You are not sure | Stop the thing and ask. Nobody has ever been in trouble for stopping something |
+| Situation                            | Do this first                                                                  |
+| ------------------------------------ | ------------------------------------------------------------------------------ |
+| An event is handing out far too much | Stop the event                                                                 |
+| A country is crashing players        | Pause the country                                                              |
+| Prices look wrong everywhere         | Freeze prices                                                                  |
+| A route strands people mid-journey   | Suspend the route                                                              |
+| A player is being harassed right now | Mute the other player, then handle the report properly                         |
+| You published the wrong thing        | Roll it back, then tell someone                                                |
+| You are not sure                     | Stop the thing and ask. Nobody has ever been in trouble for stopping something |
 
 ---
 
@@ -186,15 +186,15 @@ with a Super Admin and a written decision, not a setting.
 
 ## Words you will see
 
-| Word | Means |
-| --- | --- |
-| **Change set** | A bundle of edits that travel together and go live together |
-| **Draft** | Your work in progress. Nobody but staff can see it |
-| **In review** | Submitted and waiting for someone to check it |
-| **Published** | Live in the game |
-| **Rolled back** | Put back to how it was before |
-| **Country pack** | Everything that makes one country itself: cities, food, jobs, housing, language |
-| **Provenance** | Where a fact came from, when, and how sure we are |
-| **Scope** | Which countries your account is responsible for |
-| **Second approver** | A different person who must also agree before something happens |
-| **Coin** | The game's only currency. Never a real one |
+| Word                | Means                                                                           |
+| ------------------- | ------------------------------------------------------------------------------- |
+| **Change set**      | A bundle of edits that travel together and go live together                     |
+| **Draft**           | Your work in progress. Nobody but staff can see it                              |
+| **In review**       | Submitted and waiting for someone to check it                                   |
+| **Published**       | Live in the game                                                                |
+| **Rolled back**     | Put back to how it was before                                                   |
+| **Country pack**    | Everything that makes one country itself: cities, food, jobs, housing, language |
+| **Provenance**      | Where a fact came from, when, and how sure we are                               |
+| **Scope**           | Which countries your account is responsible for                                 |
+| **Second approver** | A different person who must also agree before something happens                 |
+| **Coin**            | The game's only currency. Never a real one                                      |

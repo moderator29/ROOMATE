@@ -7,16 +7,16 @@ be half-built where a player can see it.
 
 ## IN
 
-| Area | What "finished" means |
-|---|---|
-| Boot | Determinate bar, the game's own voice, no flash of the wrong colour |
-| Title | Wordmark over a real view of the flat, live raccoon, Play / Create |
-| Create | Four steps: raccoon, personality, build, name. Undo and randomise |
-| Character test | Three raccoons, idle/walk/run, four angles, drag to turn |
-| The flat | One apartment, walk it, use objects, needs, chores, rent, quests |
-| Roommates | Three AI raccoons on their own daily schedules, who speak and react |
-| Two devices | Host a flat, share a code, both raccoons visible and interpolated |
-| Shell screens | Home, map, shop, inventory, friends, events, stats, profile, settings |
+| Area           | What "finished" means                                                 |
+| -------------- | --------------------------------------------------------------------- |
+| Boot           | Determinate bar, the game's own voice, no flash of the wrong colour   |
+| Title          | Wordmark over a real view of the flat, live raccoon, Play / Create    |
+| Create         | Four steps: raccoon, personality, build, name. Undo and randomise     |
+| Character test | Three raccoons, idle/walk/run, four angles, drag to turn              |
+| The flat       | One apartment, walk it, use objects, needs, chores, rent, quests      |
+| Roommates      | Three AI raccoons on their own daily schedules, who speak and react   |
+| Two devices    | Host a flat, share a code, both raccoons visible and interpolated     |
+| Shell screens  | Home, map, shop, inventory, friends, events, stats, profile, settings |
 
 ## OUT — deliberately, until a later gate
 

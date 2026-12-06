@@ -8,16 +8,16 @@ sizes and looked at; the console is clean; the budgets hold.
 
 ## 1. What exists
 
-| Layer | Tool | Reality |
-| --- | --- | --- |
-| Types | `tsc --build --force` | Strict everywhere: `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`, `noUnusedLocals`, `verbatimModuleSyntax`. This is a genuinely strict configuration and it catches more than most test suites. |
-| Lint | ESLint 9 + typescript-eslint 8, typed rules, prettier | Runs in CI, plus a format check |
-| Unit | vitest, node environment | 19 `*.test.ts`. `packages/sim` has a test beside nearly every module; `packages/shared` covers the protocol and room codes; `packages/content` covers money and the flat data; the client covers reconciliation, snapshots and time-of-day; `tools/meshy` covers the GLB contract |
-| End to end | Playwright, five viewport projects, one shared Chromium | Two specs: `character-shots`, `shell-shots`. Both are screenshot specs |
-| Performance | — | none |
-| Server | — | none: no test joins a Colyseus room |
-| Visual regression | — | screenshots are saved and looked at by a person, never compared |
-| Accessibility | — | none |
+| Layer             | Tool                                                    | Reality                                                                                                                                                                                                                                                                           |
+| ----------------- | ------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Types             | `tsc --build --force`                                   | Strict everywhere: `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`, `noUnusedLocals`, `verbatimModuleSyntax`. This is a genuinely strict configuration and it catches more than most test suites.                                                                        |
+| Lint              | ESLint 9 + typescript-eslint 8, typed rules, prettier   | Runs in CI, plus a format check                                                                                                                                                                                                                                                   |
+| Unit              | vitest, node environment                                | 19 `*.test.ts`. `packages/sim` has a test beside nearly every module; `packages/shared` covers the protocol and room codes; `packages/content` covers money and the flat data; the client covers reconciliation, snapshots and time-of-day; `tools/meshy` covers the GLB contract |
+| End to end        | Playwright, five viewport projects, one shared Chromium | Two specs: `character-shots`, `shell-shots`. Both are screenshot specs                                                                                                                                                                                                            |
+| Performance       | —                                                       | none                                                                                                                                                                                                                                                                              |
+| Server            | —                                                       | none: no test joins a Colyseus room                                                                                                                                                                                                                                               |
+| Visual regression | —                                                       | screenshots are saved and looked at by a person, never compared                                                                                                                                                                                                                   |
+| Accessibility     | —                                                       | none                                                                                                                                                                                                                                                                              |
 
 The strongest part is the sim's unit coverage and the GLB contract test; the
 weakest is that **nothing tests the server or the network end to end**, which
@@ -69,14 +69,14 @@ Five viewport projects already configured (390×844, 360×780, 820×1180,
 1180×820, 1440×900), phone first, with the mid-tier mobile profile standing in
 for the reference Android.
 
-| Spec | Covers | State |
-| --- | --- | --- |
-| `character-shots` | the three raccoons, every clip, turntable stopped before capture | exists |
-| `shell-shots` | every shell screen at five sizes | exists |
-| `journey` | Boot → Title → Create → Flat → interact → quest card | **to write** |
-| `two-browser` | two contexts, one room: join, see each other move, both agree on the clock and balance | **to write**, and it is the Gate 1 acceptance test |
-| `failure` | server down: reconnecting, countdown, retry | **to write** |
-| `perf` | frame deltas, draw calls, triangles, bundle report | **to write** |
+| Spec              | Covers                                                                                 | State                                              |
+| ----------------- | -------------------------------------------------------------------------------------- | -------------------------------------------------- |
+| `character-shots` | the three raccoons, every clip, turntable stopped before capture                       | exists                                             |
+| `shell-shots`     | every shell screen at five sizes                                                       | exists                                             |
+| `journey`         | Boot → Title → Create → Flat → interact → quest card                                   | **to write**                                       |
+| `two-browser`     | two contexts, one room: join, see each other move, both agree on the clock and balance | **to write**, and it is the Gate 1 acceptance test |
+| `failure`         | server down: reconnecting, countdown, retry                                            | **to write**                                       |
+| `perf`            | frame deltas, draw calls, triangles, bundle report                                     | **to write**                                       |
 
 ### Manual
 
@@ -110,13 +110,13 @@ Non-negotiable at each gate and not replaceable by emulation:
 Not a percentage across the repo — that rewards testing the UI kit and
 ignoring the rules. Per package:
 
-| Package | Target | Rationale |
-| --- | --- | --- |
-| `packages/sim` | every exported function, plus a determinism test per stateful system | this is the game |
-| `packages/shared` | every schema accepts a valid value and rejects at least three invalid shapes | it is the trust boundary |
-| `packages/content` | data-shape tests and formatting (`money`, `flat-3b`) | catches a bad edit to tuning |
-| `apps/server` | every message handler, every limit, join and leave | untested today |
-| `apps/client` | pure logic only (reconcile, snapshots, save, time of day). Components are covered by Playwright, not by unit tests | component unit tests on an R3F tree cost more than they catch |
+| Package            | Target                                                                                                             | Rationale                                                     |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------- |
+| `packages/sim`     | every exported function, plus a determinism test per stateful system                                               | this is the game                                              |
+| `packages/shared`  | every schema accepts a valid value and rejects at least three invalid shapes                                       | it is the trust boundary                                      |
+| `packages/content` | data-shape tests and formatting (`money`, `flat-3b`)                                                               | catches a bad edit to tuning                                  |
+| `apps/server`      | every message handler, every limit, join and leave                                                                 | untested today                                                |
+| `apps/client`      | pure logic only (reconcile, snapshots, save, time of day). Components are covered by Playwright, not by unit tests | component unit tests on an R3F tree cost more than they catch |
 
 ---
 
@@ -128,13 +128,13 @@ lockfile.
 
 To add:
 
-| Job | Gate | Notes |
-| --- | --- | --- |
-| Playwright end to end | 1 | the five projects; upload screenshots as artefacts |
-| `pnpm perf` with thresholds | 1 | `PERFORMANCE.md` §5 |
-| Server integration tests | 1 | part of `pnpm test` once they exist |
-| Supabase migration + RLS tests on a branch database | 2 | `DATABASE.md` §7 |
-| AI determinism hash + tick benchmark | 2 | `AI_SIMULATION.md` §8 |
+| Job                                                 | Gate | Notes                                              |
+| --------------------------------------------------- | ---- | -------------------------------------------------- |
+| Playwright end to end                               | 1    | the five projects; upload screenshots as artefacts |
+| `pnpm perf` with thresholds                         | 1    | `PERFORMANCE.md` §5                                |
+| Server integration tests                            | 1    | part of `pnpm test` once they exist                |
+| Supabase migration + RLS tests on a branch database | 2    | `DATABASE.md` §7                                   |
+| AI determinism hash + tick benchmark                | 2    | `AI_SIMULATION.md` §8                              |
 
 ---
 

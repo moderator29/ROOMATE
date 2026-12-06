@@ -36,6 +36,8 @@ export interface RunningAction {
   readonly verb: InteractionVerb;
   readonly label: string;
   readonly verbLabel: string;
+  /** The clip the player's own rig should hold while this runs. */
+  readonly anim: AnimHint | null;
   /** 0 to 1. */
   readonly progress: number;
 }

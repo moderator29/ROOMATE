@@ -8,12 +8,12 @@ Agent A8, 2026-12-05. Gates and provenance tags per `CORE_GAMEPLAY.md`.
 
 **Built**, `Gate 1`.
 
-| Thing | Where |
-| --- | --- |
-| Event definitions with weighted choices, phases, cooldowns, odds and failure branches | `packages/content/src/events.ts` |
-| A director that rolls the seeded RNG and resolves choices | `packages/sim/src/events/director.ts` |
-| Quests with a condition kind, a target, a due day and a reward | `packages/content/src/quests.ts` |
-| Quest scoring | `packages/sim/src/quests/quests.ts` |
+| Thing                                                                                 | Where                                 |
+| ------------------------------------------------------------------------------------- | ------------------------------------- |
+| Event definitions with weighted choices, phases, cooldowns, odds and failure branches | `packages/content/src/events.ts`      |
+| A director that rolls the seeded RNG and resolves choices                             | `packages/sim/src/events/director.ts` |
+| Quests with a condition kind, a target, a due day and a reward                        | `packages/content/src/quests.ts`      |
+| Quest scoring                                                                         | `packages/sim/src/quests/quests.ts`   |
 
 **Decided**, and it is the founder's own rule, enforced by the type: an event
 is never only a toast. `HouseEventDef.choices` is typed as **at least two**
@@ -69,17 +69,17 @@ Four optional fields. It is the highest-value change in this document.
 `Gate 1` for the flat families; `Gate 2` onwards as the world grows. Each
 family is content against the existing schema, so each costs days not weeks.
 
-| Family | Examples | Gate |
-| --- | --- | --- |
-| The flat | Landlord knocks, power cut, water off, broken appliance, missing food | Gate 1, partly built |
-| Roommates | Argument, accusation, a favour asked, a confession | Gate 1 |
-| Money | Unexpected bill, a windfall, a scam call on the phone, rent rise | Gate 2 |
-| The building | Noisy neighbour, a parcel for 4A, a leak from upstairs, a fire alarm | Gate 2 |
-| Street | Encounters while travelling, found Coins, a chancer | Gate 2 |
-| Pets | Escaped, sick, brought something in, chewed the sofa | Gate 2 |
-| Weather | Heatwave, cold snap, storm, the washing was out | later |
-| Calendar | Birthdays, festivals, a visit announced | later |
-| Job | Shift cancelled, a promotion offered, a difficult customer | Gate 2 |
+| Family       | Examples                                                              | Gate                 |
+| ------------ | --------------------------------------------------------------------- | -------------------- |
+| The flat     | Landlord knocks, power cut, water off, broken appliance, missing food | Gate 1, partly built |
+| Roommates    | Argument, accusation, a favour asked, a confession                    | Gate 1               |
+| Money        | Unexpected bill, a windfall, a scam call on the phone, rent rise      | Gate 2               |
+| The building | Noisy neighbour, a parcel for 4A, a leak from upstairs, a fire alarm  | Gate 2               |
+| Street       | Encounters while travelling, found Coins, a chancer                   | Gate 2               |
+| Pets         | Escaped, sick, brought something in, chewed the sofa                  | Gate 2               |
+| Weather      | Heatwave, cold snap, storm, the washing was out                       | later                |
+| Calendar     | Birthdays, festivals, a visit announced                               | later                |
+| Job          | Shift cancelled, a promotion offered, a difficult customer            | Gate 2               |
 
 Nine families and the engine is unchanged for all of them. That is the payoff
 of the existing data design.
@@ -103,9 +103,9 @@ the game's actual problem, stated.
 every quest is a household quest, so four players see four copies of the same
 goal and only one of them needs to act. Add `scope: 'house' | 'player'`:
 
-| Scope | Example | Reward goes to |
-| --- | --- | --- |
-| House | Pay the rent by Day 7 | The jar |
+| Scope  | Example                                 | Reward goes to       |
+| ------ | --------------------------------------- | -------------------- |
+| House  | Pay the rent by Day 7                   | The jar              |
 | Player | Do three chores before anyone else does | That player's wallet |
 
 A personal quest is the only thing in the game that makes a player act
@@ -114,14 +114,14 @@ is free. Mix them roughly two house to one personal.
 
 ### Quest kinds worth adding later
 
-| Kind | Gate | Notes |
-| --- | --- | --- |
-| `relationship-at-least` | Gate 2 | Needs relationships |
-| `skill-level-at-least` | Gate 2 | Needs skills |
-| `shifts-worked` | Gate 2 | Needs jobs |
-| `item-owned` | Gate 2 | Needs inventory |
-| `venue-visited` | Gate 2 | Needs the neighbourhood |
-| `pet-affection-at-least` | Gate 2 | Needs pets |
+| Kind                     | Gate   | Notes                   |
+| ------------------------ | ------ | ----------------------- |
+| `relationship-at-least`  | Gate 2 | Needs relationships     |
+| `skill-level-at-least`   | Gate 2 | Needs skills            |
+| `shifts-worked`          | Gate 2 | Needs jobs              |
+| `item-owned`             | Gate 2 | Needs inventory         |
+| `venue-visited`          | Gate 2 | Needs the neighbourhood |
+| `pet-affection-at-least` | Gate 2 | Needs pets              |
 
 All are one line in a union type and one case in the scorer. The pattern
 scales; do not invent a quest scripting language.
@@ -226,20 +226,20 @@ needs a second profile and a selector.
 
 ## 8. Summary table
 
-| Item | Gate | Cost | Status |
-| --- | --- | --- | --- |
-| Event schema with compulsory choices | Gate 1 | done | Built |
-| Director with phase, weight, cooldown | Gate 1 | done | Built |
-| Context weighting (room, mess, grudges) | Gate 1 | XS | Proposal |
-| Events addressed to a person | Gate 1 | XS | Proposal |
-| Consequences that outlive the card | Gate 1 | S | Proposal |
-| Quests with five condition kinds | Gate 1 | done | Built |
-| Personal-scope quests | Gate 1 | S | Proposal |
-| Six more quest condition kinds | Gate 2 | S | Proposal |
-| Quest chains | Gate 2 | S | Proposal |
-| Six more event families | Gate 2 | content | Proposal |
-| Weather with three real consequences | Gate 2 | S | Proposal |
-| Difficulty by tuning profile | Gate 2 | S | Proposal |
-| Seasons | later | M | Proposal |
-| Invented festivals and live events | later | M | Proposal |
-| Snow, puddles, wet shaders | never | — | Proposed against |
+| Item                                    | Gate   | Cost    | Status           |
+| --------------------------------------- | ------ | ------- | ---------------- |
+| Event schema with compulsory choices    | Gate 1 | done    | Built            |
+| Director with phase, weight, cooldown   | Gate 1 | done    | Built            |
+| Context weighting (room, mess, grudges) | Gate 1 | XS      | Proposal         |
+| Events addressed to a person            | Gate 1 | XS      | Proposal         |
+| Consequences that outlive the card      | Gate 1 | S       | Proposal         |
+| Quests with five condition kinds        | Gate 1 | done    | Built            |
+| Personal-scope quests                   | Gate 1 | S       | Proposal         |
+| Six more quest condition kinds          | Gate 2 | S       | Proposal         |
+| Quest chains                            | Gate 2 | S       | Proposal         |
+| Six more event families                 | Gate 2 | content | Proposal         |
+| Weather with three real consequences    | Gate 2 | S       | Proposal         |
+| Difficulty by tuning profile            | Gate 2 | S       | Proposal         |
+| Seasons                                 | later  | M       | Proposal         |
+| Invented festivals and live events      | later  | M       | Proposal         |
+| Snow, puddles, wet shaders              | never  | —       | Proposed against |

@@ -25,6 +25,7 @@ import { TagProjector } from './TagProjector.tsx';
 import { WorldTagLayer } from './WorldTagLayer.tsx';
 import { GameApiProvider } from './GameApiContext.tsx';
 import { useGame } from './useGame.ts';
+import { useGameStore } from './store.ts';
 import { useProfile } from '../state/profile.ts';
 
 /** How far up the raccoon the camera aims, in metres. */
@@ -69,7 +70,13 @@ export function FlatGame({
    * flat was the only screen with nowhere for the ear to read from — which
    * is why it had no footsteps and no room tone at all.
    */
-  const motion = useRef<Motion>({ ...start });
+  const motion = useRef<Motion>({ ...start, action: null });
+  /*
+   * The clip the player's own rig holds while a chore runs. Subscribing to
+   * the hint alone keeps this to one re-render when an action starts and one
+   * when it ends, rather than one per progress tick.
+   */
+  const playerAction = useGameStore((s) => s.action?.anim ?? null);
   const onMove = useCallback(
     (state: MoverState): void => {
       focus.current[0] = state.x;
@@ -92,6 +99,7 @@ export function FlatGame({
           obstacles={obstacles}
           input={input}
           onMove={onMove}
+          action={playerAction}
         />
         <Roommates />
         <TagProjector />

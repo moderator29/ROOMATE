@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "characters": {
     "boss": {
       "stages": {
@@ -26,11 +26,17 @@
           "status": "SUCCEEDED",
           "createdAt": "2026-12-05T14:39:56.156Z",
           "creditsSpent": 9
+        },
+        "animationFull": {
+          "taskId": "01a24b10-26f6-73c0-9848-5a9a1519c224",
+          "status": "SUCCEEDED",
+          "createdAt": "2026-12-06T11:14:39.699Z",
+          "creditsSpent": 30
         }
       },
       "outputFile": "apps/client/public/assets/raccoon/boss.glb",
       "triangles": 10550,
-      "fileSizeBytes": 354328
+      "fileSizeBytes": 602572
     },
     "billpayer": {
       "stages": {
@@ -57,11 +63,17 @@
           "status": "SUCCEEDED",
           "createdAt": "2026-12-05T14:53:19.491Z",
           "creditsSpent": 9
+        },
+        "animationFull": {
+          "taskId": "01a24b12-d8a9-7629-bc11-2e5f0491a706",
+          "status": "SUCCEEDED",
+          "createdAt": "2026-12-06T11:17:36.342Z",
+          "creditsSpent": 30
         }
       },
       "outputFile": "apps/client/public/assets/raccoon/billpayer.glb",
       "triangles": 10321,
-      "fileSizeBytes": 332712
+      "fileSizeBytes": 582016
     },
     "freeloader": {
       "stages": {
@@ -88,11 +100,124 @@
           "status": "SUCCEEDED",
           "createdAt": "2026-12-05T14:55:22.465Z",
           "creditsSpent": 9
+        },
+        "animationFull": {
+          "taskId": "01a24b15-9e4e-77ff-90d8-a23fc38ab886",
+          "status": "SUCCEEDED",
+          "createdAt": "2026-12-06T11:20:37.956Z",
+          "creditsSpent": 30
         }
       },
       "outputFile": "apps/client/public/assets/raccoon/freeloader.glb",
       "triangles": 10285,
-      "fileSizeBytes": 354492
+      "fileSizeBytes": 603848
     }
-  }
+  },
+  "spendLog": [
+    {
+      "characterId": "boss",
+      "stage": "mesh",
+      "credits": 15,
+      "committedAt": "2026-12-05T14:38:17.273Z",
+      "taskId": "01a246a4-30b6-754c-ae41-3e8366b74511"
+    },
+    {
+      "characterId": "boss",
+      "stage": "rigCheck",
+      "credits": 1,
+      "committedAt": "2026-12-05T14:39:34.703Z",
+      "taskId": "01a246a5-66d6-71c4-9376-3bd129fe0a15"
+    },
+    {
+      "characterId": "boss",
+      "stage": "rig",
+      "credits": 5,
+      "committedAt": "2026-12-05T14:39:40.402Z",
+      "taskId": "01a246a5-7bdd-70c8-9be9-309d99125f5b"
+    },
+    {
+      "characterId": "boss",
+      "stage": "animation",
+      "credits": 9,
+      "committedAt": "2026-12-05T14:39:56.156Z",
+      "taskId": "01a246a5-ba4a-72bd-a599-8b6685770b61"
+    },
+    {
+      "characterId": "billpayer",
+      "stage": "mesh",
+      "credits": 15,
+      "committedAt": "2026-12-05T14:51:14.705Z",
+      "taskId": "01a246b0-0c90-7635-8008-c70a50284396"
+    },
+    {
+      "characterId": "billpayer",
+      "stage": "rigCheck",
+      "credits": 1,
+      "committedAt": "2026-12-05T14:52:52.656Z",
+      "taskId": "01a246b1-93dd-701f-a168-657fba5cf8e5"
+    },
+    {
+      "characterId": "billpayer",
+      "stage": "rig",
+      "credits": 5,
+      "committedAt": "2026-12-05T14:52:58.554Z",
+      "taskId": "01a246b1-a9a5-750c-b720-9f4cfbd0c1e7"
+    },
+    {
+      "characterId": "billpayer",
+      "stage": "animation",
+      "credits": 9,
+      "committedAt": "2026-12-05T14:53:19.491Z",
+      "taskId": "01a246b1-fc5f-71e0-ac9b-739ea7730cd8"
+    },
+    {
+      "characterId": "freeloader",
+      "stage": "mesh",
+      "credits": 15,
+      "committedAt": "2026-12-05T14:53:59.029Z",
+      "taskId": "01a246b2-8de1-7469-a2eb-df5cf956cefb"
+    },
+    {
+      "characterId": "freeloader",
+      "stage": "rigCheck",
+      "credits": 1,
+      "committedAt": "2026-12-05T14:55:00.999Z",
+      "taskId": "01a246b3-8936-75b6-b32f-bfd6601dffab"
+    },
+    {
+      "characterId": "freeloader",
+      "stage": "rig",
+      "credits": 5,
+      "committedAt": "2026-12-05T14:55:06.673Z",
+      "taskId": "01a246b3-9e4e-7495-8e29-dab6ff18c0f7"
+    },
+    {
+      "characterId": "freeloader",
+      "stage": "animation",
+      "credits": 9,
+      "committedAt": "2026-12-05T14:55:22.465Z",
+      "taskId": "01a246b3-dca7-715a-8870-789d85e13390"
+    },
+    {
+      "characterId": "boss",
+      "stage": "animationFull",
+      "credits": 30,
+      "committedAt": "2026-12-06T11:14:39.417Z",
+      "taskId": "01a24b10-26f6-73c0-9848-5a9a1519c224"
+    },
+    {
+      "characterId": "billpayer",
+      "stage": "animationFull",
+      "credits": 30,
+      "committedAt": "2026-12-06T11:17:35.963Z",
+      "taskId": "01a24b12-d8a9-7629-bc11-2e5f0491a706"
+    },
+    {
+      "characterId": "freeloader",
+      "stage": "animationFull",
+      "credits": 30,
+      "committedAt": "2026-12-06T11:20:37.651Z",
+      "taskId": "01a24b15-9e4e-77ff-90d8-a23fc38ab886"
+    }
+  ]
 }

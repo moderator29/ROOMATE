@@ -8,14 +8,14 @@ Agent A8, 2026-12-05. Gates and provenance tags per `CORE_GAMEPLAY.md`.
 
 **Built**, `Gate 1`.
 
-| Thing | Where |
-| --- | --- |
-| The Coin, integer minor units, compact formatting | `packages/content/src/money.ts` |
-| One shared household balance, starting 1,600 Coins | `packages/content/src/economy.ts` |
-| Rent: 1,200 Coins every 7 sim days, 180 late fee | same |
-| Four chores paying 30-50 Coins | same |
-| Interactions that cost and pay Coins | `packages/content/src/interactions.ts` |
-| Rent charging, late fees, chore crediting | `packages/sim/src/economy/household.ts` |
+| Thing                                              | Where                                   |
+| -------------------------------------------------- | --------------------------------------- |
+| The Coin, integer minor units, compact formatting  | `packages/content/src/money.ts`         |
+| One shared household balance, starting 1,600 Coins | `packages/content/src/economy.ts`       |
+| Rent: 1,200 Coins every 7 sim days, 180 late fee   | same                                    |
+| Four chores paying 30-50 Coins                     | same                                    |
+| Interactions that cost and pay Coins               | `packages/content/src/interactions.ts`  |
+| Rent charging, late fees, chore crediting          | `packages/sim/src/economy/household.ts` |
 
 **Decided** (`docs/DECISIONS.md`, 2026-12-05): one invented currency, the Coin,
 code `RMC`, never written with a real currency symbol, always a gold coin icon
@@ -30,7 +30,7 @@ so a flat that does every chore every day earns 1,190 a week. **The demo
 economy is balanced to within ten Coins of impossible, and there is no other
 income.** That is a tense demo and a dead game.
 
-So the Gate 1 economy is a *pressure device*, not an economy, and that is
+So the Gate 1 economy is a _pressure device_, not an economy, and that is
 fine — but it means every statement about jobs below is `Gate 2`, because
 jobs need somewhere to work, persistence to be worth doing, and a rebalance of
 rent against wages. Attempting jobs inside Gate 1 would require the
@@ -52,10 +52,10 @@ demo's arithmetic, and it is the seed of the whole jobs system.
 
 Both are true, so there are two wallets:
 
-| Wallet | Owner | Pays for | Filled by |
-| --- | --- | --- | --- |
-| Personal | One player | Your food, your clothes, your pet, your transport | Wages, your share of chore pay |
-| Household jar | The flat | Rent, bills, repairs, shared groceries, furniture | Contributions, shared quest rewards |
+| Wallet        | Owner      | Pays for                                          | Filled by                           |
+| ------------- | ---------- | ------------------------------------------------- | ----------------------------------- |
+| Personal      | One player | Your food, your clothes, your pet, your transport | Wages, your share of chore pay      |
+| Household jar | The flat   | Rent, bills, repairs, shared groceries, furniture | Contributions, shared quest rewards |
 
 **The loop this creates is the best one in the game.** Every payday you decide
 how much goes in the jar. Contribute too little and rent fails and everybody
@@ -87,11 +87,11 @@ food delivery, restaurant, office assistant, cleaner, retail, freelance.
 This is the part that decides whether jobs are good or filler. Three options,
 and the choice matters:
 
-| Model | What it is | Verdict |
-| --- | --- | --- |
-| **Idle shift** | Tap "work", wait 4 sim hours, collect Coins | Cheap, but it is a timer, not a game. It also takes the player out of the flat, which is where the game is. |
-| **Mini-game shift** | A bespoke small game per job | Expensive (one small game per job), and mini-games age badly |
-| **Interaction shift** | A shift is a short sequence of the same tap-an-object interactions the flat uses, in a job venue, under a timer | **This one.** Reuses the entire interaction system, no new mechanic, and it reads as the same game |
+| Model                 | What it is                                                                                                      | Verdict                                                                                                     |
+| --------------------- | --------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| **Idle shift**        | Tap "work", wait 4 sim hours, collect Coins                                                                     | Cheap, but it is a timer, not a game. It also takes the player out of the flat, which is where the game is. |
+| **Mini-game shift**   | A bespoke small game per job                                                                                    | Expensive (one small game per job), and mini-games age badly                                                |
+| **Interaction shift** | A shift is a short sequence of the same tap-an-object interactions the flat uses, in a job venue, under a timer | **This one.** Reuses the entire interaction system, no new mechanic, and it reads as the same game          |
 
 Go with the third. A restaurant shift is: carry a plate to table 3, wash up,
 take an order, repeat, with the clock running and a quality score. Every verb
@@ -116,14 +116,14 @@ and a promotion changes the shift itself, not just the number.
 
 ### The job list
 
-| Job | Venue | Shift verbs | Skill gate | Pay band |
-| --- | --- | --- | --- | --- |
-| Freelance | The flat, laptop | Type, rest, type | none | low, flexible |
-| Cleaner | Any venue | Scrub, tidy, bins | Tidying 1 | low |
-| Delivery | Street, needs transport | Collect, travel, hand over | none | low, faster with a vehicle |
-| Retail | Shop | Stock, serve, till | Charm 1 | medium |
-| Restaurant | Restaurant | Carry, wash, serve, cook | Cooking 2 | medium |
-| Office | Office | Sort, type, meeting | Composure 2 | high, rigid hours |
+| Job        | Venue                   | Shift verbs                | Skill gate  | Pay band                   |
+| ---------- | ----------------------- | -------------------------- | ----------- | -------------------------- |
+| Freelance  | The flat, laptop        | Type, rest, type           | none        | low, flexible              |
+| Cleaner    | Any venue               | Scrub, tidy, bins          | Tidying 1   | low                        |
+| Delivery   | Street, needs transport | Collect, travel, hand over | none        | low, faster with a vehicle |
+| Retail     | Shop                    | Stock, serve, till         | Charm 1     | medium                     |
+| Restaurant | Restaurant              | Carry, wash, serve, cook   | Cooking 2   | medium                     |
+| Office     | Office                  | Sort, type, meeting        | Composure 2 | high, rigid hours          |
 
 Six jobs, each attaching to a different skill, each a different shape of
 schedule. That is enough. A seventh job is content, not design.
@@ -165,11 +165,11 @@ Rent exists. Bills do not, and bills are better than rent for one reason:
 **they are caused by behaviour.** Rent is a fixed tax; the electricity bill is
 the TV nobody turned off.
 
-| Bill | Driven by | Due |
-| --- | --- | --- |
+| Bill        | Driven by                                | Due                            |
+| ----------- | ---------------------------------------- | ------------------------------ |
 | Electricity | Appliance-hours used since the last bill | Every 7 days, offset from rent |
-| Water | Showers, laundry, washing up | Every 7 days |
-| Internet | Flat, fixed | Every 14 days |
+| Water       | Showers, laundry, washing up             | Every 7 days                   |
+| Internet    | Flat, fixed                              | Every 14 days                  |
 
 Each is metered by the sim as usage accrues, and each is visible as a running
 number on the phone **before** it is charged. Now turning off the lamp is a
@@ -286,15 +286,15 @@ Applies to every proposal here, `Gate 2` onwards.
 
 ## 9. Summary table
 
-| Item | Gate | Cost | Status |
-| --- | --- | --- | --- |
-| Coin, household balance, rent, late fee | Gate 1 | done | Built |
-| One in-flat income verb (freelance laptop) | Gate 1 | XS | Proposal |
-| Personal wallet, jar, visible ledger | Gate 2 | S | Proposal |
-| Shift system and one job | Gate 2 | M | Proposal |
-| Six jobs with venues | Gate 2 | L, 7 wk | Proposal |
-| Behaviour-driven bills | Gate 2 | S | Proposal |
-| Shop, stock rotation, carrying it home | Gate 2 | M | Proposal |
-| Market stall | later | M | Proposal |
-| Full personal businesses | later | XL | Proposed against |
-| Player-to-player Coin transfer | later | — | Proposed against until moderation exists |
+| Item                                       | Gate   | Cost    | Status                                   |
+| ------------------------------------------ | ------ | ------- | ---------------------------------------- |
+| Coin, household balance, rent, late fee    | Gate 1 | done    | Built                                    |
+| One in-flat income verb (freelance laptop) | Gate 1 | XS      | Proposal                                 |
+| Personal wallet, jar, visible ledger       | Gate 2 | S       | Proposal                                 |
+| Shift system and one job                   | Gate 2 | M       | Proposal                                 |
+| Six jobs with venues                       | Gate 2 | L, 7 wk | Proposal                                 |
+| Behaviour-driven bills                     | Gate 2 | S       | Proposal                                 |
+| Shop, stock rotation, carrying it home     | Gate 2 | M       | Proposal                                 |
+| Market stall                               | later  | M       | Proposal                                 |
+| Full personal businesses                   | later  | XL      | Proposed against                         |
+| Player-to-player Coin transfer             | later  | —       | Proposed against until moderation exists |

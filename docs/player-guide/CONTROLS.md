@@ -9,36 +9,36 @@ top of that.
 
 ### Moving
 
-| Control | What it does |
-| --- | --- |
+| Control                             | What it does                               |
+| ----------------------------------- | ------------------------------------------ |
 | Drag inside the circle, bottom left | Walk. Your raccoon faces the way you push. |
-| Push the stick all the way out | Run. |
-| Let go | Stop. |
+| Push the stick all the way out      | Run.                                       |
+| Let go                              | Stop.                                      |
 
 The stick is a floating one: put your thumb down anywhere inside the circle
 and that becomes the centre. You never have to look down to find it.
 
 ### Doing things
 
-| Control | What it does |
-| --- | --- |
-| Tap the gold button, bottom right | Use the nearest thing. |
-| Tap it when there is more than one option | Opens a short list. Pick one. |
-| Tap the cross while something is running | Stop early. |
-| Tap the small round button beside it | Emotes. Pick a mark to raise over your head. |
-| Tap the round gold button in the middle | The action wheel: Cook, Chores, Prank, Chat, Invite. |
-| Tap a tag floating over an object | Same as walking over and using it. |
+| Control                                   | What it does                                         |
+| ----------------------------------------- | ---------------------------------------------------- |
+| Tap the gold button, bottom right         | Use the nearest thing.                               |
+| Tap it when there is more than one option | Opens a short list. Pick one.                        |
+| Tap the cross while something is running  | Stop early.                                          |
+| Tap the small round button beside it      | Emotes. Pick a mark to raise over your head.         |
+| Tap the round gold button in the middle   | The action wheel: Cook, Chores, Prank, Chat, Invite. |
+| Tap a tag floating over an object         | Same as walking over and using it.                   |
 
 ### Everything else
 
-| Control | What it does |
-| --- | --- |
-| Tap your name or avatar | Your profile. |
-| Tap the money | Add coins. |
-| Tap the gear | Settings. |
-| Tap the roommate list | The full list of who is here. |
-| Tap the alert card's button | Look at what it is warning you about. |
-| Tap outside a panel, or its cross | Close it. |
+| Control                           | What it does                          |
+| --------------------------------- | ------------------------------------- |
+| Tap your name or avatar           | Your profile.                         |
+| Tap the money                     | Add coins.                            |
+| Tap the gear                      | Settings.                             |
+| Tap the roommate list             | The full list of who is here.         |
+| Tap the alert card's button       | Look at what it is warning you about. |
+| Tap outside a panel, or its cross | Close it.                             |
 
 ### What the game will not do
 
@@ -50,14 +50,14 @@ happens, it is a bug — tell us.
 
 ## Keyboard — desktop and laptop
 
-| Key | What it does |
-| --- | --- |
-| W A S D | Move |
-| Arrow keys | Move |
-| Shift (held) | Run |
-| Tab | Move between buttons on screen |
-| Enter or Space | Press the focused button |
-| Escape | Close a panel or a dialog |
+| Key            | What it does                   |
+| -------------- | ------------------------------ |
+| W A S D        | Move                           |
+| Arrow keys     | Move                           |
+| Shift (held)   | Run                            |
+| Tab            | Move between buttons on screen |
+| Enter or Space | Press the focused button       |
+| Escape         | Close a panel or a dialog      |
 
 Diagonals are not faster than straight lines, so there is no trick to going
 quickly.
@@ -72,10 +72,10 @@ reach them with Tab and Enter. Shortcuts are on the list.
 
 ## Mouse
 
-| Action | What it does |
-| --- | --- |
-| Click | Everything a tap does |
-| Hover | Highlights a button. Never required — nothing is hidden behind a hover. |
+| Action | What it does                                                            |
+| ------ | ----------------------------------------------------------------------- |
+| Click  | Everything a tap does                                                   |
+| Hover  | Highlights a button. Never required — nothing is hidden behind a hover. |
 
 ---
 

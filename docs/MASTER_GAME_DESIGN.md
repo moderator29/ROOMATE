@@ -160,20 +160,20 @@ The founder calls this one of the biggest missing pieces, and he is right. A
 beautiful room with characters standing in it is a screensaver. What turns it
 into a world is twelve systems:
 
-| System | What it must do |
-| --- | --- |
-| Character AI | Make independent decisions, not wait to be told |
-| Daily schedules | A different routine per character, coherent across a day |
-| Memory | Remember what you did to them, and for how long it matters |
-| Emotions | React to the situation and to the relationship, visibly |
-| Navigation | Walk around furniture and each other without clipping |
+| System              | What it must do                                                |
+| ------------------- | -------------------------------------------------------------- |
+| Character AI        | Make independent decisions, not wait to be told                |
+| Daily schedules     | A different routine per character, coherent across a day       |
+| Memory              | Remember what you did to them, and for how long it matters     |
+| Emotions            | React to the situation and to the relationship, visibly        |
+| Navigation          | Walk around furniture and each other without clipping          |
 | Object intelligence | Each object advertises the verbs it supports and what it costs |
-| Social AI | Start conversations, answer naturally, give up gracefully |
-| Relationship AI | Let trust and friendship build and decay over time |
-| Event engine | Generate incidents that fit the moment, not random noise |
-| World simulation | Change the environment across the day — light, mess, stock |
-| Autonomy | Keep acting with no player input at all |
-| Context awareness | Respond differently by room, hour and situation |
+| Social AI           | Start conversations, answer naturally, give up gracefully      |
+| Relationship AI     | Let trust and friendship build and decay over time             |
+| Event engine        | Generate incidents that fit the moment, not random noise       |
+| World simulation    | Change the environment across the day — light, mess, stock     |
+| Autonomy            | Keep acting with no player input at all                        |
+| Context awareness   | Respond differently by room, hour and situation                |
 
 The worked example the founder gave is the whole specification in miniature:
 you leave dirty dishes; a roommate complains; they wash them, ignore them, or
@@ -380,16 +380,16 @@ Detail: `admin/ADMIN_MASTER_SPEC.md` and the rest of `admin/`;
 
 ## 10. Production: gates, cost and risk
 
-| Gate | Delivers | Can it earn? |
-| --- | --- | --- |
-| **1 Clean Demo** | One flat, four raccoons, needs, clock, economy, multiplayer, full shell | No |
-| 2 Foundations | Persistent identity, loadable world data, localisation keys | No |
-| 3 Second country | One more country end to end, proving the architecture | No |
-| 4 Travel | The journey as gameplay | No |
-| 5 Documents | The embassy and immigration simulation | No |
-| 6 International social | Invitations, hosting, group travel, cross-border presence | No |
-| 7 Economy and rankings | Global economy, eleven leaderboards, anti-cheat | First gate that can |
-| 8 Administration | The panel and the content pipeline | No, but it is what makes 100 countries possible |
+| Gate                   | Delivers                                                                | Can it earn?                                    |
+| ---------------------- | ----------------------------------------------------------------------- | ----------------------------------------------- |
+| **1 Clean Demo**       | One flat, four raccoons, needs, clock, economy, multiplayer, full shell | No                                              |
+| 2 Foundations          | Persistent identity, loadable world data, localisation keys             | No                                              |
+| 3 Second country       | One more country end to end, proving the architecture                   | No                                              |
+| 4 Travel               | The journey as gameplay                                                 | No                                              |
+| 5 Documents            | The embassy and immigration simulation                                  | No                                              |
+| 6 International social | Invitations, hosting, group travel, cross-border presence               | No                                              |
+| 7 Economy and rankings | Global economy, eleven leaderboards, anti-cheat                         | First gate that can                             |
+| 8 Administration       | The panel and the content pipeline                                      | No, but it is what makes 100 countries possible |
 
 Gate 1 is approved by the founder before Gate 2 begins, and each later gate is
 planned and approved before it is implemented. Every stage carries scope,

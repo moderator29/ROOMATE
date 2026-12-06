@@ -16,17 +16,17 @@ players' hands. Every money action therefore carries a second approver.
 
 ## 1. What the panel controls
 
-| Table | Contents | Who proposes | Who approves |
-| --- | --- | --- | --- |
-| Prices | Items, food, furniture, clothing, transport, airport retail | EA, CA for local overrides | EA plus WA or SA |
-| Wages | Pay bands per job, per level, per country | EA, CA proposes | EA plus WA or SA |
-| Rents and bills | Per property type, per city, plus utilities | EA, CA proposes | EA plus WA or SA |
-| Travel | Cabin class prices, fees, refund rules | EA, WA | EA plus WA or SA |
-| Cost of living | One multiplier per country, one per city | EA | EA plus WA or SA |
-| Rewards | Quest, event and achievement payouts | EM proposes | EA plus WA or SA |
-| Sinks | Repairs, fines, taxes, consumables, decay | EA | EA plus WA or SA |
-| Grants | Currency created for a player or a cohort | EA or SA | A second SA |
-| Clawbacks | Currency removed after an exploit | EA or SA | A second SA |
+| Table           | Contents                                                    | Who proposes               | Who approves     |
+| --------------- | ----------------------------------------------------------- | -------------------------- | ---------------- |
+| Prices          | Items, food, furniture, clothing, transport, airport retail | EA, CA for local overrides | EA plus WA or SA |
+| Wages           | Pay bands per job, per level, per country                   | EA, CA proposes            | EA plus WA or SA |
+| Rents and bills | Per property type, per city, plus utilities                 | EA, CA proposes            | EA plus WA or SA |
+| Travel          | Cabin class prices, fees, refund rules                      | EA, WA                     | EA plus WA or SA |
+| Cost of living  | One multiplier per country, one per city                    | EA                         | EA plus WA or SA |
+| Rewards         | Quest, event and achievement payouts                        | EM proposes                | EA plus WA or SA |
+| Sinks           | Repairs, fines, taxes, consumables, decay                   | EA                         | EA plus WA or SA |
+| Grants          | Currency created for a player or a cohort                   | EA or SA                   | A second SA      |
+| Clawbacks       | Currency removed after an exploit                           | EA or SA                   | A second SA      |
 
 Tuning numbers live in `packages/content`, per `CLAUDE.md` section 8. The panel
 is a front end onto those values; it is not a second home for them. A published
@@ -53,14 +53,14 @@ nobody noticing until the weekend.
 
 The read-only half, and the half that is worth building before the editing half.
 
-| Signal | Why it is there |
-| --- | --- |
-| Coins created and destroyed per day, by source | The faucets and sinks, side by side. If creation outruns destruction for a week, something is wrong |
-| Median and 90th-percentile balance, by level and country | A median that climbs while the 90th stays flat is fine; both climbing together is inflation |
-| Time to afford the standard basket | One rent, one week of food, one mid-tier furniture item. The clearest single number of whether the game is getting easier |
-| Top earning activities | Where an exploit shows up first |
-| Transfer volume between players | The other place an exploit shows up |
-| Per-country deviation from the model | Whether a cost-of-living multiplier is doing what it was meant to |
+| Signal                                                   | Why it is there                                                                                                           |
+| -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| Coins created and destroyed per day, by source           | The faucets and sinks, side by side. If creation outruns destruction for a week, something is wrong                       |
+| Median and 90th-percentile balance, by level and country | A median that climbs while the 90th stays flat is fine; both climbing together is inflation                               |
+| Time to afford the standard basket                       | One rent, one week of food, one mid-tier furniture item. The clearest single number of whether the game is getting easier |
+| Top earning activities                                   | Where an exploit shows up first                                                                                           |
+| Transfer volume between players                          | The other place an exploit shows up                                                                                       |
+| Per-country deviation from the model                     | Whether a cost-of-living multiplier is doing what it was meant to                                                         |
 
 Alerts fire automatically on a sustained faucet-to-sink ratio outside its range,
 on an activity whose earnings jump beyond a threshold, and on a transfer pattern

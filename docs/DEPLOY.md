@@ -48,14 +48,14 @@ is the short version, and it is the whole job.
 
 Not claimed — run:
 
-| Checked | Result |
-|---|---|
-| `pnpm install --frozen-lockfile --filter @roomate/server...` | "Lockfile is up to date." The commonest first-build failure on Railway cannot happen. |
-| pnpm version in `apps/server/Dockerfile` vs the repo's `packageManager` | Both `pnpm@10.28.0`. A mismatch would fail corepack on Railway. |
-| Every path the Dockerfile `COPY`s | All present. |
-| `pnpm --filter @roomate/server build` | Produces `apps/server/dist/index.js`, which is exactly the path `railway.json` starts. |
-| The server running with `NODE_ENV=production` | `/health` answers; `POST /rooms` mints a code; `GET /rooms/:code` finds it; a wrong code is a 404; a websocket upgrade from a hostile origin is refused with 403. |
-| The **production-built client**, served from a plain static host, pointed at that live server | Two browsers joined one flat. The guest saw the host's raccoon and nameplate, "2 in the flat". **Zero console errors.** |
+| Checked                                                                                       | Result                                                                                                                                                            |
+| --------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pnpm install --frozen-lockfile --filter @roomate/server...`                                  | "Lockfile is up to date." The commonest first-build failure on Railway cannot happen.                                                                             |
+| pnpm version in `apps/server/Dockerfile` vs the repo's `packageManager`                       | Both `pnpm@10.28.0`. A mismatch would fail corepack on Railway.                                                                                                   |
+| Every path the Dockerfile `COPY`s                                                             | All present.                                                                                                                                                      |
+| `pnpm --filter @roomate/server build`                                                         | Produces `apps/server/dist/index.js`, which is exactly the path `railway.json` starts.                                                                            |
+| The server running with `NODE_ENV=production`                                                 | `/health` answers; `POST /rooms` mints a code; `GET /rooms/:code` finds it; a wrong code is a 404; a websocket upgrade from a hostile origin is refused with 403. |
+| The **production-built client**, served from a plain static host, pointed at that live server | Two browsers joined one flat. The guest saw the host's raccoon and nameplate, "2 in the flat". **Zero console errors.**                                           |
 
 Still unbuildable here: the Docker image itself. There is no Docker daemon in
 this container. Every step inside the Dockerfile has been run natively, which
@@ -79,6 +79,7 @@ is as close as this environment gets.
    If the game loads but cannot reach the flat, this is almost certainly why:
    the browser console will show the websocket refused, and the server will
    have answered the upgrade with 403.
+
 3. Railway gives the service a public domain. Copy it.
 4. Open `server.json` next to the deployed `index.html` and paste it in:
 
@@ -257,7 +258,7 @@ Three things to know before you press deploy.
 
 It used to gate the websocket only. It now also gates `POST /rooms`, the
 route that opens a flat, because the CORS header never protected that route:
-it tells a *browser* not to let a page read the reply, and says nothing about
+it tells a _browser_ not to let a page read the reply, and says nothing about
 the side effect, and opening a flat is a side effect. Measured against a
 production build before the change: a stranger's `Origin`, and no `Origin` at
 all, both got 200 and left a live flat behind.

@@ -8,14 +8,14 @@ a shared attack surface.
 
 ## 1. What we are protecting
 
-| Asset | Why it matters |
-| --- | --- |
-| A player's session in a flat | Being kicked, impersonated or griefed is the whole experience going wrong |
-| Progression and Coins | Worthless today; the moment there is a leaderboard or a shop, they are the game |
-| The room pool | 250 rooms per process is the resource a vandal can exhaust |
-| The server process | An unhandled throw inside a room handler can take down everyone's game |
-| Player-supplied text | Names are shown to strangers |
-| Our keys | Meshy, Supabase service role, Railway, Vercel (`CLAUDE.md` §11) |
+| Asset                        | Why it matters                                                                  |
+| ---------------------------- | ------------------------------------------------------------------------------- |
+| A player's session in a flat | Being kicked, impersonated or griefed is the whole experience going wrong       |
+| Progression and Coins        | Worthless today; the moment there is a leaderboard or a shop, they are the game |
+| The room pool                | 250 rooms per process is the resource a vandal can exhaust                      |
+| The server process           | An unhandled throw inside a room handler can take down everyone's game          |
+| Player-supplied text         | Names are shown to strangers                                                    |
+| Our keys                     | Meshy, Supabase service role, Railway, Vercel (`CLAUDE.md` §11)                 |
 
 Not in scope at Gate 1: payments, personal data (none is collected), age
 verification, moderation at scale.
@@ -40,21 +40,21 @@ verification, moderation at scale.
 
 ## 3. What a hand-written client could try, and what stops it
 
-| Attempt | Current defence | Verdict |
-| --- | --- | --- |
-| Move faster than everyone | `stepMovement` clamps stick length to 1 and the server re-runs the same step with its own `dt`; one input is consumed per tick, surplus discarded | **Solid** |
-| Teleport | Position is never sent by the client, only a direction and a `seq`. The server also re-checks `isWalkable` after stepping | **Solid** |
-| Walk through walls | Obstacles are built server-side from `ApartmentDef`; the client's copy is only for prediction | **Solid** |
-| Rewind with an old packet | `seq <= lastSeq` is dropped | **Solid** |
-| Interact with something across the flat | 1.2 m range check against the object's `interactAt`, and the verb must be in the object's own `verbs` list | **Solid** |
-| Flood the room | 40 messages/second, 5 strikes, then `client.leave(4290)` | **Good** |
-| Spam emotes to make the screen flicker | 700 ms cooldown | **Good** |
-| Send malformed payloads to crash a handler | Every message parsed with zod `safeParse`; a failure returns silently | **Solid** |
-| Create a room under a chosen code | `onCreate` validates the code against `roomCodeSchema` **and** `isUsableRoomCode`, so a client cannot mint a code the server would never issue | **Solid, and a good catch** |
-| Mint rooms until memory runs out | 250-room ceiling, plus 20 creates per IP per minute | **Weak: see §4** |
-| **Edit their needs, money, clock, quests** | **Nothing.** That state lives in the client's own tab (`localGame.ts`) | **Open. The biggest hole.** |
-| Claim to be the host | `isHost` is server-assigned and never read from a client message | **Solid** |
-| Join with a name full of markup | `playerNameSchema`: 1–16 chars, `\p{L}\p{N} '-` only | **Good for injection; see §6 for profanity** |
+| Attempt                                    | Current defence                                                                                                                                   | Verdict                                      |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------- |
+| Move faster than everyone                  | `stepMovement` clamps stick length to 1 and the server re-runs the same step with its own `dt`; one input is consumed per tick, surplus discarded | **Solid**                                    |
+| Teleport                                   | Position is never sent by the client, only a direction and a `seq`. The server also re-checks `isWalkable` after stepping                         | **Solid**                                    |
+| Walk through walls                         | Obstacles are built server-side from `ApartmentDef`; the client's copy is only for prediction                                                     | **Solid**                                    |
+| Rewind with an old packet                  | `seq <= lastSeq` is dropped                                                                                                                       | **Solid**                                    |
+| Interact with something across the flat    | 1.2 m range check against the object's `interactAt`, and the verb must be in the object's own `verbs` list                                        | **Solid**                                    |
+| Flood the room                             | 40 messages/second, 5 strikes, then `client.leave(4290)`                                                                                          | **Good**                                     |
+| Spam emotes to make the screen flicker     | 700 ms cooldown                                                                                                                                   | **Good**                                     |
+| Send malformed payloads to crash a handler | Every message parsed with zod `safeParse`; a failure returns silently                                                                             | **Solid**                                    |
+| Create a room under a chosen code          | `onCreate` validates the code against `roomCodeSchema` **and** `isUsableRoomCode`, so a client cannot mint a code the server would never issue    | **Solid, and a good catch**                  |
+| Mint rooms until memory runs out           | 250-room ceiling, plus 20 creates per IP per minute                                                                                               | **Weak: see §4**                             |
+| **Edit their needs, money, clock, quests** | **Nothing.** That state lives in the client's own tab (`localGame.ts`)                                                                            | **Open. The biggest hole.**                  |
+| Claim to be the host                       | `isHost` is server-assigned and never read from a client message                                                                                  | **Solid**                                    |
+| Join with a name full of markup            | `playerNameSchema`: 1–16 chars, `\p{L}\p{N} '-` only                                                                                              | **Good for injection; see §6 for profanity** |
 
 ---
 
@@ -97,7 +97,7 @@ the per-IP budget should move to a shared counter at the same time.
 
 ### 4.5 Room codes are capability tokens (`Gate 2`)
 
-130,321 codes with no rate limit on *joining* means a scanner could enumerate
+130,321 codes with no rate limit on _joining_ means a scanner could enumerate
 the occupied ones in minutes and walk into strangers' flats. Mitigations, in
 increasing cost:
 
@@ -135,12 +135,12 @@ Current state is correct and should stay that way:
 
 Rules going forward:
 
-| Key | Lives | Never |
-| --- | --- | --- |
-| `MESHY_API_KEY` | local `.env`, cloud secret | in the repo, in a log, in a screenshot |
-| `SUPABASE_SERVICE_ROLE_KEY` | Railway environment only | in any `VITE_*` variable, in the client bundle, in CI logs |
-| `VITE_SUPABASE_ANON_KEY` | client build | relied on as a secret — it is public by design, which is why RLS is mandatory (`DATABASE.md` §6) |
-| `RAILWAY_TOKEN`, Vercel tokens | CI secrets | printed by a workflow |
+| Key                            | Lives                      | Never                                                                                            |
+| ------------------------------ | -------------------------- | ------------------------------------------------------------------------------------------------ |
+| `MESHY_API_KEY`                | local `.env`, cloud secret | in the repo, in a log, in a screenshot                                                           |
+| `SUPABASE_SERVICE_ROLE_KEY`    | Railway environment only   | in any `VITE_*` variable, in the client bundle, in CI logs                                       |
+| `VITE_SUPABASE_ANON_KEY`       | client build               | relied on as a secret — it is public by design, which is why RLS is mandatory (`DATABASE.md` §6) |
+| `RAILWAY_TOKEN`, Vercel tokens | CI secrets                 | printed by a workflow                                                                            |
 
 Anything prefixed `VITE_` is **in the bundle**. Treat the prefix as the word
 "public".
@@ -149,11 +149,11 @@ Anything prefixed `VITE_` is **in the bundle**. Treat the prefix as the word
 
 ## 6. Player-supplied content
 
-| Field | Rule | Where |
-| --- | --- | --- |
-| Display name | 1–16 chars (wire), 2–14 (client), letters/numbers/space/apostrophe/hyphen only, Unicode-aware | `protocol.ts`, `profile.ts` |
-| Room code | 4 chars from a 19-letter alphabet, deny-list applied at mint | `roomCode.ts` |
-| Everything else | There is no free text in the game. Speech lines are chosen from `packages/content` by id | by design |
+| Field           | Rule                                                                                          | Where                       |
+| --------------- | --------------------------------------------------------------------------------------------- | --------------------------- |
+| Display name    | 1–16 chars (wire), 2–14 (client), letters/numbers/space/apostrophe/hyphen only, Unicode-aware | `protocol.ts`, `profile.ts` |
+| Room code       | 4 chars from a 19-letter alphabet, deny-list applied at mint                                  | `roomCode.ts`               |
+| Everything else | There is no free text in the game. Speech lines are chosen from `packages/content` by id      | by design                   |
 
 Keep it that way for as long as possible. The day a chat box ships is the day
 this document needs a moderation section with teeth, and it is worth asking

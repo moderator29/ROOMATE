@@ -31,8 +31,16 @@ import {
 import { ROOM_ENV_INTENSITY, createRoomEnvironment } from './lighting/roomEnvironment.ts';
 import { tuneCharacterMaterials } from './studio/characterMaterial.ts';
 import { applyPose, resolvePose } from './studio/idlePose.ts';
+import type { AnimHint } from '@roomate/content';
 
 export type Gait = 'idle' | 'walk' | 'run';
+
+/**
+ * A clip the rig can play: the three locomotion gaits, plus the action poses
+ * the interaction catalogue names in its `anim` field. The action names are
+ * `AnimHint` exactly, so a hint is a clip name with no lookup table.
+ */
+export type Pose = Gait | AnimHint;
 
 /** Frames to let the mixer pose the skeleton before measuring it. */
 const SEAT_AFTER_FRAMES = 3;
@@ -51,6 +59,13 @@ export interface Motion {
   facing: number;
   /** Metres a second. */
   speed: number;
+  /**
+   * The action this character is in the middle of, or null when they are
+   * only standing or moving. Standing still with an action plays that clip
+   * instead of the idle; moving always wins, so walking away from a chore
+   * looks like walking away rather than scrubbing across the floor.
+   */
+  action: AnimHint | null;
 }
 
 export type MotionRef = { readonly current: Motion };
@@ -69,6 +84,14 @@ export function gaitForSpeed(speed: number, from: Gait = 'idle'): Gait {
   const run = (MOVEMENT.walkSpeed + MOVEMENT.runSpeed) / 2;
   const threshold = from === 'run' ? run - GAIT.runHysteresis : run + GAIT.runHysteresis;
   return speed > threshold ? 'run' : 'walk';
+}
+
+/**
+ * The gait a pose counts as for hysteresis. An action pose is something you
+ * do standing still, so it reads as an idle to `gaitForSpeed`.
+ */
+export function poseGait(pose: Pose): Gait {
+  return pose === 'walk' || pose === 'run' ? pose : 'idle';
 }
 
 /**
@@ -134,7 +157,7 @@ function GlbRig({
   const renderer = useThree((state) => state.gl);
   const gltf = useGLTF(url);
   const { actions } = useAnimations(gltf.animations, wrapper);
-  const current = useRef<Gait>('idle');
+  const current = useRef<Pose>('idle');
   const lastFacing = useRef(motion.current.facing);
   /**
    * How much of the standing stance is in force, 0 to 1. See `STANCE` below.
@@ -214,12 +237,18 @@ function GlbRig({
      * fighting a stance authored for standing.
      */
     if (seated.current) {
-      const wanted = speed < GAIT.start ? 1 : 0;
+      // The standing stabiliser is authored for the idle pose. An action clip
+      // poses the whole body itself, so the stance fades out of its way.
+      const wanted = speed < GAIT.start && motion.current.action === null ? 1 : 0;
       stance.current += (wanted - stance.current) * (1 - Math.exp(-STANCE.fade * delta));
       applyPose(pose, stance.current);
     }
 
-    const want = gaitForSpeed(speed, current.current);
+    const gait = gaitForSpeed(speed, poseGait(current.current));
+    const action = motion.current.action;
+    // An action only holds while they are standing on the spot. The moment
+    // they move it drops, so no clip plays over a walk.
+    const want: Pose = gait === 'idle' && action !== null ? action : gait;
     if (want !== current.current) {
       const from: AnimationAction | null = actions[current.current] ?? null;
       const to: AnimationAction | null = actions[want] ?? null;
@@ -231,8 +260,9 @@ function GlbRig({
     }
 
     // Match the clip's pace to the real speed so the feet do not skate.
-    const action = actions[current.current];
-    if (action) {
+    // Action clips are not locomotion and keep their authored pace.
+    const playing = actions[current.current];
+    if (playing) {
       const authored =
         current.current === 'run'
           ? MOVEMENT.runClipSpeed
@@ -240,7 +270,7 @@ function GlbRig({
             ? MOVEMENT.walkClipSpeed
             : 0;
       const [min, max] = MOVEMENT.clipRateRange;
-      action.timeScale = authored > 0 ? MathUtils.clamp(speed / authored, min, max) : 1;
+      playing.timeScale = authored > 0 ? MathUtils.clamp(speed / authored, min, max) : 1;
     }
 
     // Weight. He leans into the run and banks into a turn, and both settle
@@ -346,5 +376,5 @@ export function CharacterRig({ characterId, motion, build }: CharacterRigProps):
 
 /** A raccoon that does not move: the start screen, and anything decorative. */
 export function useStaticMotion(x: number, z: number, facingDegrees: number): MotionRef {
-  return useRef<Motion>({ x, z, facing: (facingDegrees * Math.PI) / 180, speed: 0 });
+  return useRef<Motion>({ x, z, facing: (facingDegrees * Math.PI) / 180, speed: 0, action: null });
 }

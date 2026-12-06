@@ -17,7 +17,23 @@ export const CONTRACT = {
   maxTextureSize: 1024,
   maxTextures: 1,
   maxMaterials: 1,
-  clips: ['idle', 'walk', 'run'] as const,
+  /**
+   * Every clip the rig can blend to: three gaits, then one per `AnimHint` in
+   * the interaction catalogue. A model missing one of these plays a chore as
+   * a progress ring over a standing idle, which is what shipped before.
+   */
+  clips: [
+    'idle',
+    'walk',
+    'run',
+    'sit',
+    'lie',
+    'scrub',
+    'reach',
+    'stand-use',
+    'lean',
+    'eat',
+  ] as const,
   /** Degrees of yaw away from +Z we accept before calling the model mis-facing. */
   facingToleranceDeg: 5,
 } as const;

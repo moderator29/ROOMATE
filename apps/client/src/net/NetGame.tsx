@@ -55,7 +55,7 @@ function Inside({ characterId }: { readonly characterId: CharacterId }): React.J
   const start: MoverState = { x: spawn.x, z: spawn.z, facing: 0, speed: 0 };
 
   const focus = useRef<[number, number, number]>([start.x, CAMERA_AIM_HEIGHT, start.z]);
-  const motion = useRef<Motion>({ ...start });
+  const motion = useRef<Motion>({ ...start, action: null });
   const nearFridge = useRef(false);
   // Only the change crosses into React: this is read every frame.
   const [inReach, setInReach] = useState(false);

@@ -23,13 +23,13 @@ work and a checklist for review.
 On 390x844 held in one hand, the comfortable arc is the bottom 45% of the
 screen and the 60% of the width nearest the holding thumb. Our layout:
 
-| Zone | Owner | Rule |
-| --- | --- | --- |
-| Bottom left, 160x160 from the corner | **the joystick** | nothing else may be drawn here, ever |
-| Bottom right, 160x200 from the corner | **the action button and the emote button** | nothing else may be drawn here, ever |
-| Bottom centre strip between them | quest and alert cards, bottom bar | must not extend into either corner box |
-| Top row | clock pill, coin chip, settings gear, roommates | read-only or rarely tapped; a two-handed reach is acceptable |
-| Top right needs card | status only | never make it the only way to do something |
+| Zone                                  | Owner                                           | Rule                                                         |
+| ------------------------------------- | ----------------------------------------------- | ------------------------------------------------------------ |
+| Bottom left, 160x160 from the corner  | **the joystick**                                | nothing else may be drawn here, ever                         |
+| Bottom right, 160x200 from the corner | **the action button and the emote button**      | nothing else may be drawn here, ever                         |
+| Bottom centre strip between them      | quest and alert cards, bottom bar               | must not extend into either corner box                       |
+| Top row                               | clock pill, coin chip, settings gear, roommates | read-only or rarely tapped; a two-handed reach is acceptable |
+| Top right needs card                  | status only                                     | never make it the only way to do something                   |
 
 The joystick (`apps/client/src/input/Joystick.tsx`) is a floating stick: the
 pad is 142px across (`(RADIUS 44 + KNOB 54 / 2) * 2`) and the knob appears
@@ -48,14 +48,14 @@ quest card must be clipped or moved, not layered.
 
 Keep it short. A player should never need to be taught a gesture.
 
-| Gesture | Meaning | Where |
-| --- | --- | --- |
-| Tap | activate | everywhere |
-| Press and hold on the pad | steer | joystick only |
-| Long press on your raccoon | open the radial wheel | planned by VISION section 7; **not implemented** — the wheel opens only from its centre button |
-| Swipe down on a sheet | close it | `Sheet` has a grabber; **the drag is not implemented**, only the scrim tap and Escape |
-| Swipe sideways on the stacked quest/alert card | next card | specified by VISION section 7 for phones; **not implemented** |
-| Pinch, double tap, two-finger anything | nothing | disabled by `touch-action` and the viewport meta |
+| Gesture                                        | Meaning               | Where                                                                                          |
+| ---------------------------------------------- | --------------------- | ---------------------------------------------------------------------------------------------- |
+| Tap                                            | activate              | everywhere                                                                                     |
+| Press and hold on the pad                      | steer                 | joystick only                                                                                  |
+| Long press on your raccoon                     | open the radial wheel | planned by VISION section 7; **not implemented** — the wheel opens only from its centre button |
+| Swipe down on a sheet                          | close it              | `Sheet` has a grabber; **the drag is not implemented**, only the scrim tap and Escape          |
+| Swipe sideways on the stacked quest/alert card | next card             | specified by VISION section 7 for phones; **not implemented**                                  |
+| Pinch, double tap, two-finger anything         | nothing               | disabled by `touch-action` and the viewport meta                                               |
 
 Everything reachable by a gesture must also be reachable by a tap. No gesture
 is the only route to anything today, and it must stay that way.
@@ -67,7 +67,7 @@ Enforced in `apps/client/src/styles/global.css` and `apps/client/index.html`:
 - `html, body, #root { overflow: hidden; overscroll-behavior: none; }` — no
   scroll, no rubber band.
 - `body { touch-action: manipulation; user-select: none;
-  -webkit-tap-highlight-color: transparent; }` — no double-tap zoom, no text
+-webkit-tap-highlight-color: transparent; }` — no double-tap zoom, no text
   selection, no grey flash.
 - `canvas { touch-action: none; }` — the joystick owns its pointer.
 - `input { user-select: text; }` — typing a name still works.
@@ -82,16 +82,16 @@ pinch zoom, and it also breaks a player's own text scaling. See
 **Rule.** Every player action produces at least two of: a sound, a motion, a
 visible state change, a mark in the world, a haptic.
 
-| Action | Sound | Motion | Visible | Haptic |
-| --- | --- | --- | --- | --- |
-| Any button press | yes | drops 4px onto its bevel | fill brightens | `tap()` where wired |
-| Tab change | yes | icon lifts 2px | tab turns gold | yes |
-| Start an interaction | yes | button becomes a progress ring | ring fills, label names the verb | yes |
-| Cancel an interaction | yes | ring collapses | returns to the action button | yes |
-| Emote | yes | mark rises over the head | mark in world | yes |
-| Need crosses critical | yes | the bar throbs, the icon pulses | label turns coral | no |
-| Coins change | yes | counts up, never snaps (`useCountUp`) | chip number moves | no |
-| Error | yes | toast springs in | coral toast, polite live region | no |
+| Action                | Sound | Motion                                | Visible                          | Haptic              |
+| --------------------- | ----- | ------------------------------------- | -------------------------------- | ------------------- |
+| Any button press      | yes   | drops 4px onto its bevel              | fill brightens                   | `tap()` where wired |
+| Tab change            | yes   | icon lifts 2px                        | tab turns gold                   | yes                 |
+| Start an interaction  | yes   | button becomes a progress ring        | ring fills, label names the verb | yes                 |
+| Cancel an interaction | yes   | ring collapses                        | returns to the action button     | yes                 |
+| Emote                 | yes   | mark rises over the head              | mark in world                    | yes                 |
+| Need crosses critical | yes   | the bar throbs, the icon pulses       | label turns coral                | no                  |
+| Coins change          | yes   | counts up, never snaps (`useCountUp`) | chip number moves                | no                  |
+| Error                 | yes   | toast springs in                      | coral toast, polite live region  | no                  |
 
 `tap()` in `apps/client/src/ui/haptics.ts` is the only haptic entry point; it
 is a no-op where `navigator.vibrate` is absent. It is called from the HUD's
@@ -107,11 +107,11 @@ should be checked one by one against it before Gate 1 sign-off.
 
 Use the tokens. Do not type a duration.
 
-| Thing | Token | ms |
-| --- | --- | --- |
-| Press, hover, colour change | `--dur-fast` | 120 |
+| Thing                                 | Token        | ms  |
+| ------------------------------------- | ------------ | --- |
+| Press, hover, colour change           | `--dur-fast` | 120 |
 | Element enters or leaves, meter fills | `--dur-base` | 220 |
-| Screen transition, need bar settling | `--dur-slow` | 380 |
+| Screen transition, need bar settling  | `--dur-slow` | 380 |
 
 Easing is always `--ease`, `cubic-bezier(0.22, 0.61, 0.36, 1)`: quick out,
 soft landing. An entrance may overshoot; an exit never should.

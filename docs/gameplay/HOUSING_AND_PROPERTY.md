@@ -96,14 +96,14 @@ position. A better cooker cooks faster and unlocks recipes. A second shower
 head halves the bathroom queue. A bigger fridge holds more pantry items. A
 better bed restores more energy per sim hour.
 
-| Upgrade | Fixes | Costs |
-| --- | --- | --- |
+| Upgrade       | Fixes                          | Costs              |
+| ------------- | ------------------------------ | ------------------ |
 | Cooker tier 2 | Cooking duration, recipe range | Coins, Handiness 2 |
-| Second shower | The bathroom queue | Coins, a lot |
-| Fridge tier 2 | Pantry slots | Coins |
-| Bed tier 2 | Energy per hour asleep | Coins |
-| Washer tier 2 | Laundry chore duration | Coins |
-| Soundproofing | Night noise penalties | Coins |
+| Second shower | The bathroom queue             | Coins, a lot       |
+| Fridge tier 2 | Pantry slots                   | Coins              |
+| Bed tier 2    | Energy per hour asleep         | Coins              |
+| Washer tier 2 | Laundry chore duration         | Coins              |
+| Soundproofing | Night noise penalties          | Coins              |
 
 **The design rule:** every upgrade must remove a specific, felt friction the
 player has already complained about. An upgrade that improves a number the
@@ -117,12 +117,12 @@ must be expensive enough to be a genuine choice against moving home.
 
 `later`. **Proposal**, cost M once moving home exists (`DAILY_LIFE.md` 6.2).
 
-| Tier | Rooms | Beds | Rent/week | Unlocked by |
-| --- | --- | --- | --- | --- |
-| Bedsit | 3 | 1 | 400 | start, solo |
-| Flat 3B | 9 | 2-4 | 1,200 | the demo default |
-| Big flat | 12 | 4 | 2,400 | weeks survived + jar balance |
-| House | 16, plus a garden | 4-6 | 4,200 | the long game |
+| Tier     | Rooms             | Beds | Rent/week | Unlocked by                  |
+| -------- | ----------------- | ---- | --------- | ---------------------------- |
+| Bedsit   | 3                 | 1    | 400       | start, solo                  |
+| Flat 3B  | 9                 | 2-4  | 1,200     | the demo default             |
+| Big flat | 12                | 4    | 2,400     | weeks survived + jar balance |
+| House    | 16, plus a garden | 4-6  | 4,200     | the long game                |
 
 Each tier is a data file in the same shape as `flat-3b.ts`. That is the whole
 implementation: the engine does not learn about tiers, the content does.
@@ -220,15 +220,15 @@ people stop playing.
 
 ## 8. Summary table
 
-| Item | Gate | Cost | Status |
-| --- | --- | --- | --- |
-| Flat as data, nine rooms, 50 object kinds | Gate 1 | done | Built |
-| Clutter, lamps, washing-up pile | Gate 1 | S | Proposal |
-| Furnishing and place mode | Gate 2 | M | Decided shape, unbuilt |
-| Furniture catalogue, 40 items | Gate 2 | art-led | Proposal |
-| Object upgrades | Gate 2 | S | Proposal |
-| Eviction lands in the bedsit | Gate 2 | S | Proposal |
-| Property tiers | later | M | Proposal |
-| Renovation: variants and redecoration | later | M | Proposal |
-| Property ownership and rental income | later | M | Proposal |
-| Free-form construction and development | never | XL | Proposed against |
+| Item                                      | Gate   | Cost    | Status                 |
+| ----------------------------------------- | ------ | ------- | ---------------------- |
+| Flat as data, nine rooms, 50 object kinds | Gate 1 | done    | Built                  |
+| Clutter, lamps, washing-up pile           | Gate 1 | S       | Proposal               |
+| Furnishing and place mode                 | Gate 2 | M       | Decided shape, unbuilt |
+| Furniture catalogue, 40 items             | Gate 2 | art-led | Proposal               |
+| Object upgrades                           | Gate 2 | S       | Proposal               |
+| Eviction lands in the bedsit              | Gate 2 | S       | Proposal               |
+| Property tiers                            | later  | M       | Proposal               |
+| Renovation: variants and redecoration     | later  | M       | Proposal               |
+| Property ownership and rental income      | later  | M       | Proposal               |
+| Free-form construction and development    | never  | XL      | Proposed against       |

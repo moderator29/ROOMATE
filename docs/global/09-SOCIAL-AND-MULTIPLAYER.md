@@ -129,13 +129,13 @@ Up to six players book the same flight and arrive together.
 
 ## 5. Parties, competitions and festivals
 
-| Kind | Where | Scale | Scheduling |
-| --- | --- | --- | --- |
-| House party | a player's flat | 4–12 | Player-scheduled; invitations |
-| Street event | a neighbourhood | 20–40 per shard | Admin-scheduled or calendar-driven |
-| Festival | a city | many shards | From the pack's `calendar.festivals`, so each country's festivals are its own |
-| Seasonal competition | global | everyone | Admin-scheduled seasons (`10 §5`) |
-| Embassy evening | an embassy venue | 10–25 | Admin-scheduled, "country of the month" |
+| Kind                 | Where            | Scale           | Scheduling                                                                    |
+| -------------------- | ---------------- | --------------- | ----------------------------------------------------------------------------- |
+| House party          | a player's flat  | 4–12            | Player-scheduled; invitations                                                 |
+| Street event         | a neighbourhood  | 20–40 per shard | Admin-scheduled or calendar-driven                                            |
+| Festival             | a city           | many shards     | From the pack's `calendar.festivals`, so each country's festivals are its own |
+| Seasonal competition | global           | everyone        | Admin-scheduled seasons (`10 §5`)                                             |
+| Embassy evening      | an embassy venue | 10–25           | Admin-scheduled, "country of the month"                                       |
 
 **Festivals come from the packs, which is the best argument in this document
 for the pack system.** A festival is not content the studio writes a hundred
@@ -153,14 +153,14 @@ mechanics.
 
 ## 6. Study abroad, work abroad, relocation, multiple homes
 
-| Stage | What it is | Requires |
-| --- | --- | --- |
-| Visit | Days. Keep your home. | A visitor document |
-| Extended stay | Weeks. Rent a short-let in the destination. Home still runs. | An extension |
-| Study abroad | A school place in the destination; a term; a skill gained; new friends | A study document, a place, fees |
-| Work abroad | A job in the destination; wages in coins at the local index | A work document, a job offer |
-| **Second home** | Rent or buy a dwelling in the destination. **Both homes persist.** | Money, and a stay long enough to be allowed to hold one |
-| Relocation | Change which home is "home": the default spawn, where your rent clock runs, where your household lives | A deliberate, confirmed, reversible action |
+| Stage           | What it is                                                                                             | Requires                                                |
+| --------------- | ------------------------------------------------------------------------------------------------------ | ------------------------------------------------------- |
+| Visit           | Days. Keep your home.                                                                                  | A visitor document                                      |
+| Extended stay   | Weeks. Rent a short-let in the destination. Home still runs.                                           | An extension                                            |
+| Study abroad    | A school place in the destination; a term; a skill gained; new friends                                 | A study document, a place, fees                         |
+| Work abroad     | A job in the destination; wages in coins at the local index                                            | A work document, a job offer                            |
+| **Second home** | Rent or buy a dwelling in the destination. **Both homes persist.**                                     | Money, and a stay long enough to be allowed to hold one |
+| Relocation      | Change which home is "home": the default spawn, where your rent clock runs, where your household lives | A deliberate, confirmed, reversible action              |
 
 **Multiple homes is the hard one.** The design: a player has N homes, each
 with its own rent clock, bills and furniture, and exactly one is `primary`.
@@ -196,8 +196,8 @@ Players can request a specific shard from the people-here list.
 export interface Presence {
   readonly playerId: string;
   readonly status: 'offline' | 'at-home' | 'out' | 'travelling' | 'abroad';
-  readonly place: PlaceKey | null;    // visible to friends only
-  readonly localTime: string;          // the player's in-game local time
+  readonly place: PlaceKey | null; // visible to friends only
+  readonly localTime: string; // the player's in-game local time
   readonly canBeInvited: boolean;
 }
 ```
@@ -219,7 +219,7 @@ in `01 §4.9`), fans out to friends only, and is rate-limited.
 Players cluster by region. The topology: process groups per geographic region
 (at minimum Europe and one other to begin with), with a player's rooms
 preferring their home region and a travel session preferring the
-*destination's* region so that the people in a Tokyo street are near the Tokyo
+_destination's_ region so that the people in a Tokyo street are near the Tokyo
 server. Cross-region friend presence goes through the shared Redis, which is
 one cheap global component rather than a mesh.
 
@@ -229,16 +229,16 @@ This is a real cost increase over one server and it is in `16-RISKS.md`.
 
 ## 8. Safety, which a cross-border social game cannot leave until later
 
-| Surface | Design |
-| --- | --- |
-| Friend requests | Opt-in; a cap; blockable; no requests from brand-new accounts to many players |
-| Chat | Server-side filter; per-pack allowances for the filter so a harmless word in one language is not blocked; rate limits; no links, ever |
-| Phrase wheel | The default way to talk: curated per pack, translated, impossible to abuse. A genuinely better experience than free text for most interactions |
-| Voice | **Not built.** `01 §7` |
-| Reporting | One button, everywhere, with a context snapshot attached automatically |
-| Blocking | Total and symmetric: no presence, no invitations, no shard-sharing, no leaderboard adjacency |
-| Minors | Treat every player as possibly a minor. No free-text profile fields, no external links, no real-world meeting mechanics, no gifting of real value |
-| Moderation across languages | This is the hard one. A hundred countries means many languages and the studio cannot moderate all of them. See `16` |
+| Surface                     | Design                                                                                                                                            |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Friend requests             | Opt-in; a cap; blockable; no requests from brand-new accounts to many players                                                                     |
+| Chat                        | Server-side filter; per-pack allowances for the filter so a harmless word in one language is not blocked; rate limits; no links, ever             |
+| Phrase wheel                | The default way to talk: curated per pack, translated, impossible to abuse. A genuinely better experience than free text for most interactions    |
+| Voice                       | **Not built.** `01 §7`                                                                                                                            |
+| Reporting                   | One button, everywhere, with a context snapshot attached automatically                                                                            |
+| Blocking                    | Total and symmetric: no presence, no invitations, no shard-sharing, no leaderboard adjacency                                                      |
+| Minors                      | Treat every player as possibly a minor. No free-text profile fields, no external links, no real-world meeting mechanics, no gifting of real value |
+| Moderation across languages | This is the hard one. A hundred countries means many languages and the studio cannot moderate all of them. See `16`                               |
 
 The phrase wheel deserves emphasis: a curated, per-pack, translated set of
 things a raccoon can say is cheaper to moderate, more expressive across a
@@ -249,17 +249,17 @@ should be the default, with text chat a friends-only opt-in.
 
 ## 9. What this costs
 
-| Piece | Engineering |
-| --- | --- |
-| Persistence of identity, home state, inventory | 3 weeks |
-| Invitations, hosting, guest permissions | 3 weeks |
-| Visiting another player's home across packs | 2 weeks |
-| Group travel | 2 weeks |
-| Presence, friends, local time, sharding | 3 weeks |
-| Festivals and event templates | 3 weeks |
-| Safety: filter, reporting, blocking, phrase wheel | 4 weeks |
-| Redis, multi-process, regional topology | 2 weeks |
-| **Total** | **≈22 weeks** |
+| Piece                                             | Engineering   |
+| ------------------------------------------------- | ------------- |
+| Persistence of identity, home state, inventory    | 3 weeks       |
+| Invitations, hosting, guest permissions           | 3 weeks       |
+| Visiting another player's home across packs       | 2 weeks       |
+| Group travel                                      | 2 weeks       |
+| Presence, friends, local time, sharding           | 3 weeks       |
+| Festivals and event templates                     | 3 weeks       |
+| Safety: filter, reporting, blocking, phrase wheel | 4 weeks       |
+| Redis, multi-process, regional topology           | 2 weeks       |
+| **Total**                                         | **≈22 weeks** |
 
 Safety is four of those weeks and it is not reducible. A cross-border social
 game that ships without reporting and blocking is a liability from the first

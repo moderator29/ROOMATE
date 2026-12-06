@@ -88,7 +88,6 @@ function devZoom(): CameraZoom | null {
  */
 const DEFAULT_FOCUS: readonly [number, number, number] = [5.2, 0, 2.5];
 
-
 /** The top of a mug, where the steam leaves it. */
 const topOf = (object: ObjectDef): readonly [number, number, number] => [
   object.x,

@@ -15,14 +15,14 @@ minors. That single fact decides most of what follows.
 
 ## 1. What an account is
 
-| Element | Ownership | Notes |
-| --- | --- | --- |
-| Identity | Personal | Display name, avatar, created date, country of residence in the fiction |
-| Progression | Personal | Level, skills, achievements, travel history |
-| Possessions | Personal | Inventory, wardrobe, furniture, property deeds |
-| Money | Personal | Balance in Coins, transaction history |
-| Relationships | Shared | Friendships, invitations, household membership |
-| Households | Shared | The flats a player belongs to, and their shared finances |
+| Element       | Ownership | Notes                                                                   |
+| ------------- | --------- | ----------------------------------------------------------------------- |
+| Identity      | Personal  | Display name, avatar, created date, country of residence in the fiction |
+| Progression   | Personal  | Level, skills, achievements, travel history                             |
+| Possessions   | Personal  | Inventory, wardrobe, furniture, property deeds                          |
+| Money         | Personal  | Balance in Coins, transaction history                                   |
+| Relationships | Shared    | Friendships, invitations, household membership                          |
+| Households    | Shared    | The flats a player belongs to, and their shared finances                |
 
 The personal and shared split is the founder's, from `docs/VISION.md` section 4.
 It matters here because an administrative action on a shared object affects
@@ -53,14 +53,14 @@ that will eventually be used to do that.
 
 ## 3. Support actions
 
-| Action | Who | Second approver | Reason required | Player told |
-| --- | --- | --- | --- | --- |
-| Reset a display name | MOD, WA, SA | No | Yes | Yes |
-| Restore lost items or progress | MOD proposes, WA or SA acts | Yes, if it involves currency | Yes | Yes |
-| Correct a balance after a bug | EA proposes | Yes | Yes | Yes |
-| Unstick a session or location | MOD, WA, SA | No | Yes | No, unless it changed something |
-| Re-send an invitation | MOD | No | No | No |
-| Merge duplicate accounts | SA | Yes | Yes | Yes |
+| Action                         | Who                         | Second approver              | Reason required | Player told                     |
+| ------------------------------ | --------------------------- | ---------------------------- | --------------- | ------------------------------- |
+| Reset a display name           | MOD, WA, SA                 | No                           | Yes             | Yes                             |
+| Restore lost items or progress | MOD proposes, WA or SA acts | Yes, if it involves currency | Yes             | Yes                             |
+| Correct a balance after a bug  | EA proposes                 | Yes                          | Yes             | Yes                             |
+| Unstick a session or location  | MOD, WA, SA                 | No                           | Yes             | No, unless it changed something |
+| Re-send an invitation          | MOD                         | No                           | No              | No                              |
+| Merge duplicate accounts       | SA                          | Yes                          | Yes             | Yes                             |
 
 **Restoring and granting are different things.** A restoration puts back what a
 bug took; it is evidenced by the transaction log and it is capped at what the
@@ -72,16 +72,16 @@ does not let one be filed as the other.
 
 ## 4. Safety actions
 
-| Action | Who | Second approver | Appealable | Expiry |
-| --- | --- | --- | --- | --- |
-| Warn | MOD | No | No | n/a |
-| Mute from chat | MOD | No | Yes | Always time-bounded |
-| Remove offensive display name | MOD | No | Yes | n/a |
-| Remove offensive built content | MOD | No | Yes | n/a |
-| Remove a leaderboard entry | MOD | No | Yes | n/a |
-| Suspend an account | MOD | No | Yes | Always time-bounded, maximum 30 days |
-| Suspend hosting or invitations | MOD | No | Yes | Time-bounded |
-| Ban permanently | SA | Yes | Yes | n/a |
+| Action                         | Who | Second approver | Appealable | Expiry                               |
+| ------------------------------ | --- | --------------- | ---------- | ------------------------------------ |
+| Warn                           | MOD | No              | No         | n/a                                  |
+| Mute from chat                 | MOD | No              | Yes        | Always time-bounded                  |
+| Remove offensive display name  | MOD | No              | Yes        | n/a                                  |
+| Remove offensive built content | MOD | No              | Yes        | n/a                                  |
+| Remove a leaderboard entry     | MOD | No              | Yes        | n/a                                  |
+| Suspend an account             | MOD | No              | Yes        | Always time-bounded, maximum 30 days |
+| Suspend hosting or invitations | MOD | No              | Yes        | Time-bounded                         |
+| Ban permanently                | SA  | Yes             | Yes        | n/a                                  |
 
 Every action: a reason the player is shown in plain language, an appeal route,
 and an audit entry with the evidence attached. A player who is suspended learns
@@ -113,11 +113,11 @@ anyone finds out.
 
 ## 6. Data requests
 
-| Request | Who may act | Second approver | What happens |
-| --- | --- | --- | --- |
-| Export my data | SA | Yes | A machine-readable file of the account's own data, delivered to the verified contact |
-| Delete my account | SA | Yes | Identity and contact erased; shared records tombstoned, not deleted |
-| Correct my data | SA | No | Through the normal support actions |
+| Request           | Who may act | Second approver | What happens                                                                         |
+| ----------------- | ----------- | --------------- | ------------------------------------------------------------------------------------ |
+| Export my data    | SA          | Yes             | A machine-readable file of the account's own data, delivered to the verified contact |
+| Delete my account | SA          | Yes             | Identity and contact erased; shared records tombstoned, not deleted                  |
+| Correct my data   | SA          | No              | Through the normal support actions                                                   |
 
 Erasure tombstones rather than deletes where other people's records depend on
 the row: a household's rent history, an audit entry, another player's friend

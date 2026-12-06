@@ -20,14 +20,14 @@ question. Everything below follows from that.
 The repository already uses Vercel for the client and Supabase is named in
 the fixed stack for a later stage. So:
 
-| Layer | Choice | Why |
-| --- | --- | --- |
-| App | **Next.js on Vercel**, a new workspace package `apps/admin` | Already the deploy target; same pnpm monorepo; can import `packages/packs` so the panel validates with the *same* zod schema the game parses with. That shared schema is the single most valuable property of this choice |
-| Auth | **Supabase Auth**, email with enforced MFA for publishers | Already in the stack. No new vendor |
-| Data | **Supabase Postgres** with row-level security | Already in the stack. RLS is how country-scoped roles are enforced at the database, not in application code |
-| Published output | **Immutable JSON on a CDN** — Supabase Storage or Vercel Blob | The game never reads the authoring database (`01 §4.13`) |
-| Asset pipeline | The existing `tools/` glTF-Transform and sharp setup, run in CI on upload | Already built and already proven for the raccoons |
-| Audit log | An append-only Postgres table, no update or delete grant to anyone | Cheap, and the only way a rollback is trustworthy |
+| Layer            | Choice                                                                    | Why                                                                                                                                                                                                                       |
+| ---------------- | ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| App              | **Next.js on Vercel**, a new workspace package `apps/admin`               | Already the deploy target; same pnpm monorepo; can import `packages/packs` so the panel validates with the _same_ zod schema the game parses with. That shared schema is the single most valuable property of this choice |
+| Auth             | **Supabase Auth**, email with enforced MFA for publishers                 | Already in the stack. No new vendor                                                                                                                                                                                       |
+| Data             | **Supabase Postgres** with row-level security                             | Already in the stack. RLS is how country-scoped roles are enforced at the database, not in application code                                                                                                               |
+| Published output | **Immutable JSON on a CDN** — Supabase Storage or Vercel Blob             | The game never reads the authoring database (`01 §4.13`)                                                                                                                                                                  |
+| Asset pipeline   | The existing `tools/` glTF-Transform and sharp setup, run in CI on upload | Already built and already proven for the raccoons                                                                                                                                                                         |
+| Audit log        | An append-only Postgres table, no update or delete grant to anyone        | Cheap, and the only way a rollback is trustworthy                                                                                                                                                                         |
 
 **No new vendor, no new framework, no CMS product.** A headless CMS was the
 obvious alternative and it is the wrong one here: the pack schema is deep,
@@ -44,13 +44,13 @@ highest-leverage engineering in the expansion.
 
 Five roles. Scope is global or a list of countries.
 
-| Role | Can | Cannot |
-| --- | --- | --- |
-| **Viewer** | Read everything in scope, export | Change anything |
-| **Author** | Create and edit drafts in scope; upload assets; run validation | Approve, publish, touch players |
-| **Reviewer** | Everything an Author can, plus approve or reject a draft in scope, and record a country-reviewer verdict | Publish |
-| **Publisher** | Publish an approved draft in scope; roll back; schedule | Change roles; edit audit history |
-| **Owner** | Everything, including roles, feature flags and emergency controls | Edit the audit log (nobody can) |
+| Role          | Can                                                                                                      | Cannot                           |
+| ------------- | -------------------------------------------------------------------------------------------------------- | -------------------------------- |
+| **Viewer**    | Read everything in scope, export                                                                         | Change anything                  |
+| **Author**    | Create and edit drafts in scope; upload assets; run validation                                           | Approve, publish, touch players  |
+| **Reviewer**  | Everything an Author can, plus approve or reject a draft in scope, and record a country-reviewer verdict | Publish                          |
+| **Publisher** | Publish an approved draft in scope; roll back; schedule                                                  | Change roles; edit audit history |
+| **Owner**     | Everything, including roles, feature flags and emergency controls                                        | Edit the audit log (nobody can)  |
 
 **Country scoping is real, not cosmetic.** A reviewer for Nigeria can approve
 the Nigeria pack and nothing else. It is enforced by Postgres row-level
@@ -73,15 +73,15 @@ rights. That is the control that makes "we approved this" mean something.
                                      rollback (pointer flip) ──────┘
 ```
 
-| Step | What happens |
-| --- | --- |
-| **Draft** | Edited freely. Validation runs on every save and shows failures inline, but does not block saving — a half-written pack is a normal state |
-| **Submit** | Full validation must pass, including the eight checks in `02 §5`. A draft that fails cannot be submitted |
-| **Review** | A reviewer sees a **diff against live**, not a form. Field-level comments. Approve, approve-with-comment, or reject with a reason |
-| **Approve** | Freezes the draft. Any further edit returns it to draft and clears the approval |
-| **Publish** | Writes a new immutable version to the CDN and flips one pointer in `registry.json`. Takes seconds. The game picks it up on next pack load; running sessions keep their pinned version (`02 §6`) |
-| **Schedule** | A publish set to a time, for a festival or a season start |
-| **Rollback** | Flips the pointer back to any previous version, with one click and a confirmation naming the version. Because nothing is overwritten, rollback cannot fail or race a download |
+| Step         | What happens                                                                                                                                                                                    |
+| ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Draft**    | Edited freely. Validation runs on every save and shows failures inline, but does not block saving — a half-written pack is a normal state                                                       |
+| **Submit**   | Full validation must pass, including the eight checks in `02 §5`. A draft that fails cannot be submitted                                                                                        |
+| **Review**   | A reviewer sees a **diff against live**, not a form. Field-level comments. Approve, approve-with-comment, or reject with a reason                                                               |
+| **Approve**  | Freezes the draft. Any further edit returns it to draft and clears the approval                                                                                                                 |
+| **Publish**  | Writes a new immutable version to the CDN and flips one pointer in `registry.json`. Takes seconds. The game picks it up on next pack load; running sessions keep their pinned version (`02 §6`) |
+| **Schedule** | A publish set to a time, for a festival or a season start                                                                                                                                       |
+| **Rollback** | Flips the pointer back to any previous version, with one click and a confirmation naming the version. Because nothing is overwritten, rollback cannot fail or race a download                   |
 
 **Rollback is the feature that makes everything else safe to use.** A
 publisher who knows they can undo in five seconds will publish; one who does
@@ -91,30 +91,30 @@ not will escalate every change to an engineer.
 
 ## 5. The twenty-two areas
 
-| # | Area | What it does | Risk |
-| --- | --- | --- | --- |
-| 1 | **Countries** | Create, edit identity, set status listed/preview/open, retire | High — status changes what players can reach |
-| 2 | **Cities** | Per country: add, set status, climate, indices, map pin | High |
-| 3 | **Neighbourhoods** | Character, density, rent multiplier, venue list, palette | Medium |
-| 4 | **Venues** | Interior layouts (the `ApartmentDef` shape), object placement, interaction points | Medium |
-| 5 | **Country Packs** | The nineteen-section editor, with the provenance box on every field | High |
-| 6 | **Pack versions** | History, diff, pin, publish, roll back | Critical |
-| 7 | **Provenance and research** | Open questions, confidence summary, stale-source report, reviewer assignments | Medium — this is the research manager's home screen |
-| 8 | **Localisation** | Interface strings by key and locale; coverage report; missing-key alarm | Medium |
-| 9 | **Assets** | Upload, compress, preview in 3D, licence and author, budget meter per city | Medium |
-| 10 | **Item catalogue** | Global items and their per-pack skins, names and prices | Medium |
-| 11 | **Economy tuning** | Global defaults and per-city indices; a simulator that shows the effect on a week of play before publishing | **Critical** — a wrong number here breaks every player's economy |
-| 12 | **Jobs and careers** | Ladders, tiers, entry requirements, pay bands | Medium |
-| 13 | **Events and festivals** | Calendar entries bound to event templates; schedule, preview, cancel | Medium |
-| 14 | **Routes and carriers** | Which countries connect, frequency, invented carriers and their personalities | Medium |
-| 15 | **Documents** | The fictional document types per pack, the question pools. **Carries the §0 notice from `08` on the screen itself** | **Critical** — legal exposure |
-| 16 | **Quests and copy** | Quest definitions, all player-facing text, with a twelve-word checker | Medium |
-| 17 | **Leaderboards and seasons** | Board configuration, season scheduling, extend a live season, freeze a board | High |
-| 18 | **Players** | Look up by id, see state, restore lost progress, grant a compensation item | **Critical** — and the most abusable screen in the panel |
-| 19 | **Moderation** | Report queue, context snapshots, actions, appeals, the chat filter word lists per language | **Critical** |
-| 20 | **Roles and access** | Who can do what, where. Owner only | **Critical** |
-| 21 | **Feature flags and kill switches** | Turn a system off globally or per country without a deploy: travel, documents, chat, a leaderboard, a whole country | **Critical**, and the most valuable screen on a bad day |
-| 22 | **Analytics and health** | Per-country play, retention, journey completion, error rate, asset budget compliance, pack version distribution | Low |
+| #   | Area                                | What it does                                                                                                        | Risk                                                             |
+| --- | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| 1   | **Countries**                       | Create, edit identity, set status listed/preview/open, retire                                                       | High — status changes what players can reach                     |
+| 2   | **Cities**                          | Per country: add, set status, climate, indices, map pin                                                             | High                                                             |
+| 3   | **Neighbourhoods**                  | Character, density, rent multiplier, venue list, palette                                                            | Medium                                                           |
+| 4   | **Venues**                          | Interior layouts (the `ApartmentDef` shape), object placement, interaction points                                   | Medium                                                           |
+| 5   | **Country Packs**                   | The nineteen-section editor, with the provenance box on every field                                                 | High                                                             |
+| 6   | **Pack versions**                   | History, diff, pin, publish, roll back                                                                              | Critical                                                         |
+| 7   | **Provenance and research**         | Open questions, confidence summary, stale-source report, reviewer assignments                                       | Medium — this is the research manager's home screen              |
+| 8   | **Localisation**                    | Interface strings by key and locale; coverage report; missing-key alarm                                             | Medium                                                           |
+| 9   | **Assets**                          | Upload, compress, preview in 3D, licence and author, budget meter per city                                          | Medium                                                           |
+| 10  | **Item catalogue**                  | Global items and their per-pack skins, names and prices                                                             | Medium                                                           |
+| 11  | **Economy tuning**                  | Global defaults and per-city indices; a simulator that shows the effect on a week of play before publishing         | **Critical** — a wrong number here breaks every player's economy |
+| 12  | **Jobs and careers**                | Ladders, tiers, entry requirements, pay bands                                                                       | Medium                                                           |
+| 13  | **Events and festivals**            | Calendar entries bound to event templates; schedule, preview, cancel                                                | Medium                                                           |
+| 14  | **Routes and carriers**             | Which countries connect, frequency, invented carriers and their personalities                                       | Medium                                                           |
+| 15  | **Documents**                       | The fictional document types per pack, the question pools. **Carries the §0 notice from `08` on the screen itself** | **Critical** — legal exposure                                    |
+| 16  | **Quests and copy**                 | Quest definitions, all player-facing text, with a twelve-word checker                                               | Medium                                                           |
+| 17  | **Leaderboards and seasons**        | Board configuration, season scheduling, extend a live season, freeze a board                                        | High                                                             |
+| 18  | **Players**                         | Look up by id, see state, restore lost progress, grant a compensation item                                          | **Critical** — and the most abusable screen in the panel         |
+| 19  | **Moderation**                      | Report queue, context snapshots, actions, appeals, the chat filter word lists per language                          | **Critical**                                                     |
+| 20  | **Roles and access**                | Who can do what, where. Owner only                                                                                  | **Critical**                                                     |
+| 21  | **Feature flags and kill switches** | Turn a system off globally or per country without a deploy: travel, documents, chat, a leaderboard, a whole country | **Critical**, and the most valuable screen on a bad day          |
+| 22  | **Analytics and health**            | Per-country play, retention, journey completion, error rate, asset budget compliance, pack version distribution     | Low                                                              |
 
 ### Controls on the critical screens
 
@@ -145,7 +145,7 @@ The panel succeeds or fails on four workflows. Everything else is secondary.
 4. **Turn something off right now.** The kill switch is one screen deep from
    the home page.
 
-Explicitly *not* a goal: making the panel pretty. It is an internal tool.
+Explicitly _not_ a goal: making the panel pretty. It is an internal tool.
 Give it the game's tokens so it is not ugly, and spend the time on the diff
 view.
 

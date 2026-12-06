@@ -21,10 +21,10 @@ No project is provisioned, no client is installed (`@supabase/supabase-js` is
 not in any `package.json`), no migration directory exists. The only durable
 state is browser `localStorage`:
 
-| Key | Written by | Validated |
-| --- | --- | --- |
+| Key                  | Written by                         | Validated                                                             |
+| -------------------- | ---------------------------------- | --------------------------------------------------------------------- |
 | `roomate.profile.v2` | `apps/client/src/state/profile.ts` | zod on read; a profile from an older build is discarded, not migrated |
-| audio settings | `apps/client/src/audio/bus.ts` | JSON parse inside try/catch |
+| audio settings       | `apps/client/src/audio/bus.ts`     | JSON parse inside try/catch                                           |
 
 Server state is per-process and dies with the room: `HouseState` holds a code,
 a `MapSchema<PlayerState>` and a fridge flag. `level` and `xp` are tracked in
@@ -113,10 +113,10 @@ check is a courtesy.
 
 ### 4.2 Households and membership
 
-| Table | Columns (abridged) | Why |
-| --- | --- | --- |
-| `household` | `id uuid pk`, `location_id text not null`, `room_code text`, `seed bigint not null`, `balance_minor bigint not null`, `cleanliness int check (0..100)`, `rent_paid_through_day int`, `chores_done int`, `sim_day int`, `sim_minute int`, `created_at`, `updated_at` | One flat. `seed` is the RNG seed so the same house replays the same week (`packages/sim/src/core/rng.ts`). |
-| `household_member` | `household_id`, `player_id`, `role text check (role in ('host','member'))`, `joined_at`, pk `(household_id, player_id)` | Who lives here. The crown in the Roommates panel. |
+| Table              | Columns (abridged)                                                                                                                                                                                                                                                  | Why                                                                                                        |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `household`        | `id uuid pk`, `location_id text not null`, `room_code text`, `seed bigint not null`, `balance_minor bigint not null`, `cleanliness int check (0..100)`, `rent_paid_through_day int`, `chores_done int`, `sim_day int`, `sim_minute int`, `created_at`, `updated_at` | One flat. `seed` is the RNG seed so the same house replays the same week (`packages/sim/src/core/rng.ts`). |
+| `household_member` | `household_id`, `player_id`, `role text check (role in ('host','member'))`, `joined_at`, pk `(household_id, player_id)`                                                                                                                                             | Who lives here. The crown in the Roommates panel.                                                          |
 
 RLS: a player may read a `household` row only if a `household_member` row
 joins them to it. Written as a `security definer` helper function to avoid a
@@ -124,13 +124,13 @@ recursive policy.
 
 ### 4.3 Per-player world state
 
-| Table | Purpose |
-| --- | --- |
-| `player_state` | Needs (five smallints, 0–100), position, `busy_until_minute`, `location_id`, `household_id`. One row per player per household. |
-| `inventory_item` | `player_id`, `item_id text`, `qty int check (qty > 0)`, `acquired_at`. Item definitions stay in content/packs, never in the database. |
-| `ledger` | Append-only money: `id`, `household_id`, `player_id null`, `delta_minor bigint`, `currency`, `reason text`, `sim_day int`, `created_at`. **Never updated, never deleted.** The balance on `household` is a cache of `sum(delta_minor)`; a nightly job asserts they agree. |
-| `quest_state` | `player_id`, `household_id`, `quest_id text`, `status text check (status in ('open','done','failed'))`, `claimed_at`. Mirrors `QuestState` in `packages/sim/src/quests`. |
-| `event_log` | Director output: `household_id`, `event_id text`, `sim_day`, `choice_id text null`, `outcome text`, `created_at`. Feeds both the Events screen and AI memory. |
+| Table            | Purpose                                                                                                                                                                                                                                                                   |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `player_state`   | Needs (five smallints, 0–100), position, `busy_until_minute`, `location_id`, `household_id`. One row per player per household.                                                                                                                                            |
+| `inventory_item` | `player_id`, `item_id text`, `qty int check (qty > 0)`, `acquired_at`. Item definitions stay in content/packs, never in the database.                                                                                                                                     |
+| `ledger`         | Append-only money: `id`, `household_id`, `player_id null`, `delta_minor bigint`, `currency`, `reason text`, `sim_day int`, `created_at`. **Never updated, never deleted.** The balance on `household` is a cache of `sum(delta_minor)`; a nightly job asserts they agree. |
+| `quest_state`    | `player_id`, `household_id`, `quest_id text`, `status text check (status in ('open','done','failed'))`, `claimed_at`. Mirrors `QuestState` in `packages/sim/src/quests`.                                                                                                  |
+| `event_log`      | Director output: `household_id`, `event_id text`, `sim_day`, `choice_id text null`, `outcome text`, `created_at`. Feeds both the Events screen and AI memory.                                                                                                             |
 
 ### 4.4 Indexes
 
@@ -149,16 +149,16 @@ create index player_state_household_idx on public.player_state (household_id, lo
 
 Additive to §4, nothing rewritten.
 
-| Table | Purpose |
-| --- | --- |
-| `country_pack` | `country_id`, `version` (immutable once published), `digest`, `asset_base`, `status text check (status in ('draft','review','published','rolled_back'))`, `published_at`, `published_by`. The pack JSON itself lives in object storage; the row is the index. |
-| `pack_revision` | Draft → review → approval audit trail, one row per transition, with the reviewer and the note. The founder's workflow requirement. |
-| `place` | `location_id pk`, `country_id`, `city`, `neighbourhood`, `venue`, `status text check (status in ('listed','preview','open'))`. The authority behind the `location_id` guard. |
-| `travel_document` | Fictional documents only: `player_id`, `kind`, `issued_day`, `expires_day`, `status`. Never real visa categories, never advice. |
-| `journey` | A trip in progress: origin place, destination place, cabin class, price paid (minor units), state machine position, timestamps. |
-| `relationship` | `player_id`, `other_id` (player **or** AI character), `trust smallint`, `warmth smallint`, `last_interaction_day`. See `AI_SIMULATION.md` §6. |
-| `ai_memory` | `household_id`, `subject_id`, `about_id`, `kind`, `weight smallint`, `sim_day`, `decays_at_day`. Bounded: at most N rows per pair, oldest pruned. |
-| `leaderboard_entry` | `board_id`, `season_id`, `player_id`, `score bigint`, `computed_at`. Written only by a server job from `ledger` and `event_log`, never by a client. Read through a view that exposes rank and display name and nothing else. |
+| Table               | Purpose                                                                                                                                                                                                                                                       |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `country_pack`      | `country_id`, `version` (immutable once published), `digest`, `asset_base`, `status text check (status in ('draft','review','published','rolled_back'))`, `published_at`, `published_by`. The pack JSON itself lives in object storage; the row is the index. |
+| `pack_revision`     | Draft → review → approval audit trail, one row per transition, with the reviewer and the note. The founder's workflow requirement.                                                                                                                            |
+| `place`             | `location_id pk`, `country_id`, `city`, `neighbourhood`, `venue`, `status text check (status in ('listed','preview','open'))`. The authority behind the `location_id` guard.                                                                                  |
+| `travel_document`   | Fictional documents only: `player_id`, `kind`, `issued_day`, `expires_day`, `status`. Never real visa categories, never advice.                                                                                                                               |
+| `journey`           | A trip in progress: origin place, destination place, cabin class, price paid (minor units), state machine position, timestamps.                                                                                                                               |
+| `relationship`      | `player_id`, `other_id` (player **or** AI character), `trust smallint`, `warmth smallint`, `last_interaction_day`. See `AI_SIMULATION.md` §6.                                                                                                                 |
+| `ai_memory`         | `household_id`, `subject_id`, `about_id`, `kind`, `weight smallint`, `sim_day`, `decays_at_day`. Bounded: at most N rows per pair, oldest pruned.                                                                                                             |
+| `leaderboard_entry` | `board_id`, `season_id`, `player_id`, `score bigint`, `computed_at`. Written only by a server job from `ledger` and `event_log`, never by a client. Read through a view that exposes rank and display name and nothing else.                                  |
 
 Multi-currency arrives as `currency` already being on every money column plus
 a `fx_rate` table keyed by `(currency, sim_day)`; no column changes.
@@ -186,15 +186,15 @@ development". If a table needs that, it needs a view instead.
 
 ## 7. Migrations and how they are reviewed
 
-| Rule | Detail |
-| --- | --- |
-| Format | Plain SQL in `supabase/migrations/<timestamp>_<slug>.sql`. No ORM, no migration framework beyond the Supabase CLI. |
-| Direction | Forward-only. A mistake is fixed by a new migration, never by editing a published one. |
-| Review | A migration is a pull request of its own where possible, with the RLS checklist in §6 ticked in the description. |
-| CI | Applied to a Supabase branch database, then the RLS tests run against it. A migration that cannot be applied to a copy of production does not merge. |
-| Destructive changes | Dropping or renaming a column is two releases: add the new one and write both, then stop writing the old one and drop it. Never in one step. |
-| Data backfills | A separate script, idempotent, logged, run once and recorded in `docs/DECISIONS.md`. |
-| Secrets | Only `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` are ever exposed to the client build. The service-role key lives in the Railway environment and nowhere else (`CLAUDE.md` §11). |
+| Rule                | Detail                                                                                                                                                                                |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Format              | Plain SQL in `supabase/migrations/<timestamp>_<slug>.sql`. No ORM, no migration framework beyond the Supabase CLI.                                                                    |
+| Direction           | Forward-only. A mistake is fixed by a new migration, never by editing a published one.                                                                                                |
+| Review              | A migration is a pull request of its own where possible, with the RLS checklist in §6 ticked in the description.                                                                      |
+| CI                  | Applied to a Supabase branch database, then the RLS tests run against it. A migration that cannot be applied to a copy of production does not merge.                                  |
+| Destructive changes | Dropping or renaming a column is two releases: add the new one and write both, then stop writing the old one and drop it. Never in one step.                                          |
+| Data backfills      | A separate script, idempotent, logged, run once and recorded in `docs/DECISIONS.md`.                                                                                                  |
+| Secrets             | Only `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` are ever exposed to the client build. The service-role key lives in the Railway environment and nowhere else (`CLAUDE.md` §11). |
 
 ---
 

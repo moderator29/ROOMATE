@@ -12,13 +12,13 @@ makes the flat feel inhabited rather than decorated.
 **Built**, `Gate 1`. `packages/content/src/needs.ts` and
 `packages/sim/src/needs/needs.ts`.
 
-| Need | Starts | Decay per sim hour | Empties in |
-| --- | --- | --- | --- |
-| Hunger | 82 | 5.5 | ~15 h |
-| Energy | 76 | 4.0 | ~19 h |
-| Hygiene | 70 | 3.2 | ~22 h |
-| Social | 58 | 2.6 | ~22 h |
-| Sanity | 80 | 1.8, plus 3 per critical need | ~44 h alone, much faster under pressure |
+| Need    | Starts | Decay per sim hour            | Empties in                              |
+| ------- | ------ | ----------------------------- | --------------------------------------- |
+| Hunger  | 82     | 5.5                           | ~15 h                                   |
+| Energy  | 76     | 4.0                           | ~19 h                                   |
+| Hygiene | 70     | 3.2                           | ~22 h                                   |
+| Social  | 58     | 2.6                           | ~22 h                                   |
+| Sanity  | 80     | 1.8, plus 3 per critical need | ~44 h alone, much faster under pressure |
 
 All five run 0-100 and **higher is always better**, which is a good decision
 already made: one direction keeps every bar, threshold and complaint line
@@ -113,13 +113,13 @@ Rules:
 
 ### Where it is read
 
-| Reader | Effect |
-| --- | --- |
-| Speech | Picks a line that names the memory |
-| Relationship | Sum of weights is the relationship score |
-| AI decision | A roommate with a grudge is likelier to pick the confrontational branch |
-| Events | The director prefers events that involve a pair with a live grudge |
-| Household vote | A grudge-holder votes against |
+| Reader         | Effect                                                                  |
+| -------------- | ----------------------------------------------------------------------- |
+| Speech         | Picks a line that names the memory                                      |
+| Relationship   | Sum of weights is the relationship score                                |
+| AI decision    | A roommate with a grudge is likelier to pick the confrontational branch |
+| Events         | The director prefers events that involve a pair with a live grudge      |
+| Household vote | A grudge-holder votes against                                           |
 
 ### Cost
 
@@ -159,12 +159,12 @@ with the three heaviest memories. That answerability is the feature.
 
 Bands, and what each unlocks:
 
-| Score | Band | What changes |
-| --- | --- | --- |
-| -100..-40 | Feuding | They refuse favours, vote against you, take your chores off the board out of spite |
-| -39..-10 | Cold | Short speech lines, no shared activities offered |
-| -9..+9 | Flatmates | The default. Civil. |
-| +10..+39 | Friends | Will cover a chore, will lend from personal wallet, shared activities offered |
+| Score     | Band        | What changes                                                                                  |
+| --------- | ----------- | --------------------------------------------------------------------------------------------- |
+| -100..-40 | Feuding     | They refuse favours, vote against you, take your chores off the board out of spite            |
+| -39..-10  | Cold        | Short speech lines, no shared activities offered                                              |
+| -9..+9    | Flatmates   | The default. Civil.                                                                           |
+| +10..+39  | Friends     | Will cover a chore, will lend from personal wallet, shared activities offered                 |
 | +40..+100 | Ride or die | Will cover your rent share, defends you in a house meeting, unlocks the two-player activities |
 
 ### The loop
@@ -245,20 +245,20 @@ founder's instruction stretched — the founder's instruction as written.
 and it is twelve systems in the brief's table. Here is each one, honestly
 costed, with what the Clean Demo already has.
 
-| # | Founder's system | Status now | Gate | Cost |
-| --- | --- | --- | --- | --- |
-| 1 | Character AI: independent decisions | None | Gate 2 | L |
-| 2 | Daily schedules | None | Gate 2 | S |
-| 3 | Memory | None | Gate 2 | M |
-| 4 | Emotions | Specified, partly built | Gate 1 | — |
-| 5 | Navigation: walk around objects | Collision built, pathfinding not | Gate 1 | M |
-| 6 | Object intelligence | **Built** (`interactablesInRange`) | Gate 1 | — |
-| 7 | Social AI: initiate and respond | Speech built, initiation not | Gate 2 | M |
-| 8 | Relationship AI | None | Gate 2 | S |
-| 9 | Event engine | **Built** (`events/director.ts`) | Gate 1 | — |
-| 10 | World simulation: environments change | Clock built, world response not | Gate 1 | S |
-| 11 | Autonomy: continue without commands | None | Gate 2 | — (falls out of 1) |
-| 12 | Context awareness | Partly (`roomAt`, phases) | Gate 2 | S |
+| #   | Founder's system                      | Status now                         | Gate   | Cost               |
+| --- | ------------------------------------- | ---------------------------------- | ------ | ------------------ |
+| 1   | Character AI: independent decisions   | None                               | Gate 2 | L                  |
+| 2   | Daily schedules                       | None                               | Gate 2 | S                  |
+| 3   | Memory                                | None                               | Gate 2 | M                  |
+| 4   | Emotions                              | Specified, partly built            | Gate 1 | —                  |
+| 5   | Navigation: walk around objects       | Collision built, pathfinding not   | Gate 1 | M                  |
+| 6   | Object intelligence                   | **Built** (`interactablesInRange`) | Gate 1 | —                  |
+| 7   | Social AI: initiate and respond       | Speech built, initiation not       | Gate 2 | M                  |
+| 8   | Relationship AI                       | None                               | Gate 2 | S                  |
+| 9   | Event engine                          | **Built** (`events/director.ts`)   | Gate 1 | —                  |
+| 10  | World simulation: environments change | Clock built, world response not    | Gate 1 | S                  |
+| 11  | Autonomy: continue without commands   | None                               | Gate 2 | — (falls out of 1) |
+| 12  | Context awareness                     | Partly (`roomAt`, phases)          | Gate 2 | S                  |
 
 Four of the twelve are already built or specified. That is worth saying to the
 founder: the gap is real but it is not twelve systems, it is about five.
@@ -304,12 +304,12 @@ badly tuned utility AI looks worse than no AI.
 
 Each personality has a day shape: a weight per phase per action category.
 
-| Personality | Morning | Afternoon | Evening | Night |
-| --- | --- | --- | --- | --- |
-| Chill | sleep, slow | sofa, TV | social | sleep |
-| Messy | eat | mess-making | social | mess-making |
-| Hustler | work | work | chores | sleep |
-| Night Owl | sleep | sleep | social | everything |
+| Personality | Morning     | Afternoon   | Evening | Night       |
+| ----------- | ----------- | ----------- | ------- | ----------- |
+| Chill       | sleep, slow | sofa, TV    | social  | sleep       |
+| Messy       | eat         | mess-making | social  | mess-making |
+| Hustler     | work        | work        | chores  | sleep       |
+| Night Owl   | sleep       | sleep       | social  | everything  |
 
 That table is the whole system: a multiplier table in `packages/content`. It
 is what turns "random behaviour" into "coherent routine", which is the
@@ -318,7 +318,7 @@ founder's exact phrasing, and it costs almost nothing.
 ### 6.3 Navigation
 
 `Gate 1`, cost M. **Partly built**: circle-vs-grid collision with sliding
-exists. What is missing is A\* on the room grid so a raccoon walks *around*
+exists. What is missing is A\* on the room grid so a raccoon walks _around_
 the sofa rather than into it. `BUILD_SPEC.md` already names A\* for floor taps.
 
 The budget: a 0.25 m grid over a flat of about 12 x 9 m is 48 x 36 = 1,728
@@ -384,19 +384,19 @@ it. Three readers, cheap:
 
 ## 8. Summary table
 
-| Item | Gate | Cost | Status |
-| --- | --- | --- | --- |
-| Five needs, decay, thresholds, complaints | Gate 1 | done | Built |
-| Compounding warning, diminishing returns, social cap | Gate 1 | S | Proposal |
-| Reactions | Gate 1 | in spec | Decided |
-| Ten-mood ladder | Gate 2 | in spec | Decided, may slip |
-| A\* navigation | Gate 1 | M | Partly built |
-| World responds to the clock | Gate 1 | S | Proposal |
-| Utility decision loop | Gate 2 | L, 4 wk | Proposal |
-| Daily schedules | Gate 2 | S | Proposal |
-| Memory | Gate 2 | M | Proposal |
-| Relationships | Gate 2 | S | Proposal |
-| Social initiation | Gate 2 | M | Proposal |
-| Context awareness readers | Gate 2 | S | Proposal |
-| Visits, birthdays, celebrations | later | M | Proposal |
-| Runtime LLM dialogue | never | — | Proposed against |
+| Item                                                 | Gate   | Cost    | Status            |
+| ---------------------------------------------------- | ------ | ------- | ----------------- |
+| Five needs, decay, thresholds, complaints            | Gate 1 | done    | Built             |
+| Compounding warning, diminishing returns, social cap | Gate 1 | S       | Proposal          |
+| Reactions                                            | Gate 1 | in spec | Decided           |
+| Ten-mood ladder                                      | Gate 2 | in spec | Decided, may slip |
+| A\* navigation                                       | Gate 1 | M       | Partly built      |
+| World responds to the clock                          | Gate 1 | S       | Proposal          |
+| Utility decision loop                                | Gate 2 | L, 4 wk | Proposal          |
+| Daily schedules                                      | Gate 2 | S       | Proposal          |
+| Memory                                               | Gate 2 | M       | Proposal          |
+| Relationships                                        | Gate 2 | S       | Proposal          |
+| Social initiation                                    | Gate 2 | M       | Proposal          |
+| Context awareness readers                            | Gate 2 | S       | Proposal          |
+| Visits, birthdays, celebrations                      | later  | M       | Proposal          |
+| Runtime LLM dialogue                                 | never  | —       | Proposed against  |

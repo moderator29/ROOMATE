@@ -29,7 +29,7 @@ assets and animation, and how to build it.
   open it with an animation, and can keep it on a shelf.
 - **Multiplayer.** Asynchronous, which is its whole point. Visible to anyone
   in the flat, so roommates see you got post.
-- **Connects to** Post office, inventory, invitations (an invitation *is* a
+- **Connects to** Post office, inventory, invitations (an invitation _is_ a
   letter), documents (a letter is a folder item), hosting, home decoration.
 - **Admin** Phrase sets per pack; postage cost and delivery time by distance;
   a report route on any letter; the curated phrase list is the moderation
@@ -43,7 +43,7 @@ assets and animation, and how to build it.
 
 ---
 
-## Rank 2 — Souvenirs and *omiyage*
+## Rank 2 — Souvenirs and _omiyage_
 
 **Things you bring back, that other people can see.**
 
@@ -89,7 +89,7 @@ operating system of the global layer, not a menu.**
 - **Country data** Which apps exist where; the carrier/connectivity feel.
 - **Assets** One phone model, an app grid, per-app UI; a raise-phone
   animation.
-- **Build** Medium up front, then it *saves* time on every later system.
+- **Build** Medium up front, then it _saves_ time on every later system.
   **Five weeks**, and it should be built early for that reason.
 
 ---
@@ -149,7 +149,7 @@ operating system of the global layer, not a menu.**
   Right register, warmer reaction and a small reputation gain; wrong one, a
   cooler reaction and a funny line. Learn phrases at a language school or by
   repetition, and the wheel gains options.
-- **Multiplayer** Greeting another *player* in their home country's register
+- **Multiplayer** Greeting another _player_ in their home country's register
   is a genuinely lovely small courtesy.
 - **Connects to** Language section, school, reputation, social customs,
   the phrase wheel in `09 §8`.
@@ -189,7 +189,7 @@ operating system of the global layer, not a menu.**
 ## Rank 8 — The sketchbook and the stamp page
 
 - **Why.** The brief's eleven leaderboards are all competitive. A game about
-  travel needs a *private*, non-competitive record too: the thing you look at
+  travel needs a _private_, non-competitive record too: the thing you look at
   when you have no one to beat.
 - **Interaction.** An in-game book that fills itself: a page per country
   visited, with the immigration stamp, the date, the dishes you ate, the
@@ -233,7 +233,7 @@ operating system of the global layer, not a menu.**
 - **Interaction.** Opt in to be matched with a player in another country,
   by language and play time. You exchange letters first (rank 1), then
   perhaps visit. Deliberately slow, which filters for people who mean it.
-- **Multiplayer** It *is* the multiplayer onboarding.
+- **Multiplayer** It _is_ the multiplayer onboarding.
 - **Connects to** Letters, invitations, travel, presence, safety.
 - **Admin** Matching parameters, opt-out, age-band separation, a report route
   on every match.
@@ -280,7 +280,7 @@ operating system of the global layer, not a menu.**
 - **Connects to** Food, markets, cooking, hosting, careers, souvenirs.
 - **Admin** Recipe catalogue; which are teachable.
 - **Country data** Already in `food.dishes`, including the regional field —
-  so learning a dish teaches a *region*, not a country.
+  so learning a dish teaches a _region_, not a country.
 - **Assets** Already planned: cook animations, dish meshes.
 - **Build** Small-to-medium. **Three weeks.**
 
@@ -308,7 +308,7 @@ operating system of the global layer, not a menu.**
 
 - **Why.** The Landlord already exists in `packages/content/src/characters.ts`
   as the fourth raccoon, with no model and no role. The global layer gives
-  them one: every country has a landlord, and what a landlord *is* differs
+  them one: every country has a landlord, and what a landlord _is_ differs
   sharply — a year's rent up front in Lagos, a letting agent and a deposit
   scheme in London, key money and a guarantor company in Tokyo (`04`, `05`,
   `06` all found this independently).
@@ -366,7 +366,7 @@ operating system of the global layer, not a menu.**
 - **Why.** The late-game ambition beyond property. A player who has a flat, a
   job and a passport needs something bigger to want.
 - **Interaction.** Buy or found a small business in a venue slot: a stall, a
-  café, a shop, a delivery firm. Set prices, stock it, hire NPCs *or players*,
+  café, a shop, a delivery firm. Set prices, stock it, hire NPCs _or players_,
   take takings, pay rent on the unit.
 - **Multiplayer** Hiring players is a real job in the job centre; customers
   are players; a business abroad needs a work document.
@@ -383,7 +383,7 @@ operating system of the global layer, not a menu.**
 
 ## Rank 18 — Public transport as a scene, not a teleport
 
-- **Why.** `05` and `06` both found that *how you pay* differs sharply by
+- **Why.** `05` and `06` both found that _how you pay_ differs sharply by
   country and is one of the first things a traveller notices. A teleport-style
   "travel to district" button throws that away.
 - **Interaction.** Board a vehicle, sit, the city passes the window, arrive.

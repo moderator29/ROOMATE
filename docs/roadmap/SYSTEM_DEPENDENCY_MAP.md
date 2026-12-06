@@ -41,10 +41,10 @@ largest single piece of architectural work on the roadmap and it belongs
 
 ## Change-impact quick reference
 
-| Change this | Re-check these |
-|---|---|
-| An interaction verb | `shared/protocol.ts` verb list, server gating, HUD copy |
-| The apartment layout | Nav reachability test, spawn points, camera framing |
-| A character's build | Nav radius assumptions, stage framing, card layout |
-| A palette or type token | Every screenshot at all five viewports |
-| A protocol schema | Both sides, and an older client that will not know it |
+| Change this             | Re-check these                                          |
+| ----------------------- | ------------------------------------------------------- |
+| An interaction verb     | `shared/protocol.ts` verb list, server gating, HUD copy |
+| The apartment layout    | Nav reachability test, spawn points, camera framing     |
+| A character's build     | Nav radius assumptions, stage framing, card layout      |
+| A palette or type token | Every screenshot at all five viewports                  |
+| A protocol schema       | Both sides, and an older client that will not know it   |

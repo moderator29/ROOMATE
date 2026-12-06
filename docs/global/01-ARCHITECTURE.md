@@ -104,17 +104,17 @@ admin tool, rather than crashing or needing a code change.
 
 ## 3. Packages: what changes, what is new
 
-| Package | Status | Change |
-| --- | --- | --- |
-| `packages/shared` | exists | New message kinds (travel, booking, invitation, presence). New `PlaceKey` type. Protocol version negotiation. |
-| `packages/content` | exists | Becomes **global defaults and tuning only**. Flat-3B moves out to being the seed pack's home venue. Copy keys replace inline strings. |
-| `packages/sim` | exists | Takes a `Ruleset` argument instead of importing tuning. No other change in kind. |
-| `packages/packs` | **new** | The Country Pack zod schema, versioning, validation, the provenance types, and a pure loader/merger. No I/O. |
-| `packages/world` | **new** | Place addressing, venue/graph definitions, travel state machine types, the fictional document model. Pure. |
-| `apps/server` | exists | Room types beyond `house`; Redis presence and driver; Supabase-backed persistence; pack fetch and cache; zod validation of every new intent. |
-| `apps/client` | exists | Pack provider, world map, travel flow screens, city scenes, asset URL resolution. |
-| `apps/admin` | **new** | The content panel. Next.js on Vercel, Supabase auth and Postgres. See `11-ADMIN-PANEL.md`. |
-| `tools/packs` | **new** | CLI: validate, lint, diff, publish, and a provenance report. Runs in CI. |
+| Package            | Status  | Change                                                                                                                                       |
+| ------------------ | ------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `packages/shared`  | exists  | New message kinds (travel, booking, invitation, presence). New `PlaceKey` type. Protocol version negotiation.                                |
+| `packages/content` | exists  | Becomes **global defaults and tuning only**. Flat-3B moves out to being the seed pack's home venue. Copy keys replace inline strings.        |
+| `packages/sim`     | exists  | Takes a `Ruleset` argument instead of importing tuning. No other change in kind.                                                             |
+| `packages/packs`   | **new** | The Country Pack zod schema, versioning, validation, the provenance types, and a pure loader/merger. No I/O.                                 |
+| `packages/world`   | **new** | Place addressing, venue/graph definitions, travel state machine types, the fictional document model. Pure.                                   |
+| `apps/server`      | exists  | Room types beyond `house`; Redis presence and driver; Supabase-backed persistence; pack fetch and cache; zod validation of every new intent. |
+| `apps/client`      | exists  | Pack provider, world map, travel flow screens, city scenes, asset URL resolution.                                                            |
+| `apps/admin`       | **new** | The content panel. Next.js on Vercel, Supabase auth and Postgres. See `11-ADMIN-PANEL.md`.                                                   |
+| `tools/packs`      | **new** | CLI: validate, lint, diff, publish, and a provenance report. Runs in CI.                                                                     |
 
 Nothing is deleted. Nothing working is overwritten. `FLAT_3B` survives as the
 canonical home venue of the seed pack, loaded through the pack loader rather
@@ -156,10 +156,10 @@ Country → City → Neighbourhood → Venue, four levels, addressed by one key.
 ```ts
 // packages/world/src/place.ts  (proposal)
 export interface PlaceKey {
-  readonly country: CountryId;   // 'ng'
-  readonly city: string;         // 'lagos'
-  readonly neighbourhood: string;// 'yaba'
-  readonly venue: string;        // 'flat-3b'
+  readonly country: CountryId; // 'ng'
+  readonly city: string; // 'lagos'
+  readonly neighbourhood: string; // 'yaba'
+  readonly venue: string; // 'flat-3b'
 }
 /** 'ng/lagos/yaba/flat-3b' — the Colyseus filter key and the analytics key. */
 export function placeKeyString(p: PlaceKey): string;
@@ -187,7 +187,7 @@ player-visible string in `packages/content` behind a key. It costs nothing now
 and it is a week of work later.
 
 **In-world language** is a country's own languages, greetings and dialogue
-flavour, and it is *content, not localisation*. It lives in the pack, it shows
+flavour, and it is _content, not localisation_. It lives in the pack, it shows
 regardless of the player's interface language, and it always appears with a
 translation. A raccoon in Lagos greets you in a language the pack names; the
 subtitle is in your interface language. Never machine-translate in-world
@@ -207,10 +207,10 @@ losing anything.
 // packages/shared/src/identity.ts  (proposal)
 export const playerIdSchema = z.uuid();
 export interface PlayerIdentity {
-  readonly playerId: string;      // survives disconnects, devices, countries
+  readonly playerId: string; // survives disconnects, devices, countries
   readonly displayName: string;
-  readonly homeCountry: CountryId;// set once at character creation
-  readonly createdAt: string;     // ISO
+  readonly homeCountry: CountryId; // set once at character creation
+  readonly createdAt: string; // ISO
 }
 ```
 
@@ -225,9 +225,21 @@ A server-owned state machine, one per player, persisted. Never client-owned.
 
 ```ts
 export type TravelStage =
-  | 'at-home' | 'invited' | 'documents' | 'searching' | 'booked'
-  | 'to-airport' | 'check-in' | 'security' | 'airside' | 'boarding'
-  | 'in-flight' | 'arrival' | 'immigration' | 'baggage' | 'ground'
+  | 'at-home'
+  | 'invited'
+  | 'documents'
+  | 'searching'
+  | 'booked'
+  | 'to-airport'
+  | 'check-in'
+  | 'security'
+  | 'airside'
+  | 'boarding'
+  | 'in-flight'
+  | 'arrival'
+  | 'immigration'
+  | 'baggage'
+  | 'ground'
   | 'arrived';
 
 export interface TravelState {
@@ -261,10 +273,10 @@ spends in another must not be punished or enriched by a number nobody in the
 studio controls.
 
 What the player sees instead: prices in a city are quoted in coins and
-*feel* local because the price index and the wage index move together. A
+_feel_ local because the price index and the wage index move together. A
 country pack declares a `localName` and a `symbol` for flavour — the market
 stall sign shows a local-looking price tag — but the ledger is coins. A
-"Bureau de Change" venue exists for the *fiction* of exchange and for an
+"Bureau de Change" venue exists for the _fiction_ of exchange and for an
 optional fee-taking minigame, not for an FX model.
 
 If the founder wants true multi-currency, it is buildable: a `Money` type of
@@ -282,7 +294,7 @@ come from the pack's price index rather than `ECONOMY` constants.
 ```ts
 export interface Ruleset {
   readonly needs: NeedsTuning;
-  readonly economy: EconomyTuning;   // rent, bills, late fee, wage band
+  readonly economy: EconomyTuning; // rent, bills, late fee, wage band
   readonly clock: ClockTuning;
   readonly chores: readonly ChoreDef[];
 }
@@ -299,11 +311,11 @@ One inventory per player, global, server-owned, persisted.
 
 ```ts
 export interface InventoryItem {
-  readonly itemId: string;       // from the global catalogue
-  readonly packOrigin: CountryId;// where it was acquired, for the souvenir case
+  readonly itemId: string; // from the global catalogue
+  readonly packOrigin: CountryId; // where it was acquired, for the souvenir case
   readonly qty: number;
   readonly acquiredAt: string;
-  readonly bound: boolean;       // bound items cannot be traded
+  readonly bound: boolean; // bound items cannot be traded
 }
 ```
 
@@ -318,7 +330,7 @@ home stay at home and are not lost.
 
 ### 4.9 Multiplayer
 
-Keep Colyseus, keep one room per place. The change is the room *types* and
+Keep Colyseus, keep one room per place. The change is the room _types_ and
 multi-process scaling.
 
 Colyseus's current scalability guidance (docs.colyseus.io/scalability, read
@@ -330,13 +342,13 @@ since 0.15. That maps cleanly onto Railway with a Redis add-on.
 
 Room types:
 
-| Room | Capacity | Lifetime | Notes |
-| --- | --- | --- | --- |
-| `home` | 4–8 | while occupied | today's `HouseRoom`, generalised to any residence |
-| `venue` | 8–24 | while occupied | shops, cafés, offices, embassies |
-| `street` | 24–40 | persistent per neighbourhood | the shared outdoor space; soft-sharded |
-| `transit` | 4–60 | duration of a flight | one cabin, one room |
-| `lobby` | n/a | per player | presence-only, no scene |
+| Room      | Capacity | Lifetime                     | Notes                                             |
+| --------- | -------- | ---------------------------- | ------------------------------------------------- |
+| `home`    | 4–8      | while occupied               | today's `HouseRoom`, generalised to any residence |
+| `venue`   | 8–24     | while occupied               | shops, cafés, offices, embassies                  |
+| `street`  | 24–40    | persistent per neighbourhood | the shared outdoor space; soft-sharded            |
+| `transit` | 4–60     | duration of a flight         | one cabin, one room                               |
+| `lobby`   | n/a      | per player                   | presence-only, no scene                           |
 
 **Sharding:** a street room over capacity spawns `street#2`. Friends are kept
 together by seating a joining player into the shard where the most of their
@@ -379,14 +391,14 @@ A **booking** is stored, because it is a commitment.
 export interface Booking {
   readonly id: string;
   readonly playerId: string;
-  readonly routeId: string;        // 'ng.lagos->gb.london'
+  readonly routeId: string; // 'ng.lagos->gb.london'
   readonly departsAtSimMinute: number;
   readonly cabin: 'economy' | 'premium' | 'business' | 'first';
-  readonly pricePaid: number;      // coins
+  readonly pricePaid: number; // coins
   readonly refundable: boolean;
   readonly baggageAllowanceKg: number;
   readonly status: 'held' | 'confirmed' | 'flown' | 'missed' | 'refunded' | 'rebooked';
-  readonly carrierId: string;      // fictional, from the pack
+  readonly carrierId: string; // fictional, from the pack
 }
 ```
 
@@ -400,9 +412,9 @@ The hard problem on a phone. Three rules.
 1. **Nothing country-specific is in the main bundle.** The client ships the
    engine, the UI kit, the raccoons and the loader. First load target stays
    under 8 MB and does not grow with the catalogue.
-2. **A pack is fetched in two parts.** The *card* (≈8 KB: name, cities,
+2. **A pack is fetched in two parts.** The _card_ (≈8 KB: name, cities,
    palette, one thumbnail) is what the world map needs, and all hundred cards
-   together are a single ≈400 KB index file, cached. The *body* (the full
+   together are a single ≈400 KB index file, cached. The _body_ (the full
    pack plus the city's asset bundle) is fetched only when the player commits
    to travelling there, and the flight is the loading screen — a two to four
    minute window in which to download a 10–20 MB city, with a real progress
@@ -470,16 +482,16 @@ movement.
 Short and cheap, as asked. Every item is under an hour, none changes what the
 founder sees, and each one is a multi-week rewrite if it is skipped.
 
-| # | Do this during Gate 1 | Cost | Cost of not doing it |
-| --- | --- | --- | --- |
-| 1 | Add `playerId: string` to `PlayerState` and to `joinOptionsSchema`, generated client-side and stored in `localStorage` for now. | 20 min | Every persisted system later needs a migration and a re-login. |
-| 2 | Funnel sim tuning through one object. Give each sim entry point a `ruleset` parameter defaulting to the current constants. | 2 h | Touching twelve sim modules and their tests later, with determinism to re-prove. |
-| 3 | Add `placeKey: string` to join options and room metadata. Hard-code `'seed/home/flat-3b/flat-3b'` for now. | 15 min | The matchmaker keys on `code` only; adding a second dimension later rewrites room creation, the HTTP routes and the client net layer. |
-| 4 | Add `schemaVersion: number` and `id` to `ApartmentDef`. | 10 min | No way to tell an old venue from a new one when packs start versioning. |
-| 5 | Replace inline player-visible strings in components with keys from `packages/content/src/copy.ts`. | 3 h | Localisation becomes a sweep of every screen, and it is the sweep that introduces bugs. |
-| 6 | Call money `coins` everywhere, store it as an integer, and never format it with a hard-coded symbol — use one `formatCoins()`. | 30 min | A currency symbol baked into thirty components. |
-| 7 | Resolve every asset path through `assetUrl()`. | 1 h | Every mesh and sound reference has to be found and changed to load from a CDN. |
-| 8 | Keep `apps/client` from importing `FLAT_3B` directly — put it behind a `useVenue()` hook that today returns the constant. | 45 min | The scene is wired to one hard-coded world. |
+| #   | Do this during Gate 1                                                                                                           | Cost   | Cost of not doing it                                                                                                                  |
+| --- | ------------------------------------------------------------------------------------------------------------------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Add `playerId: string` to `PlayerState` and to `joinOptionsSchema`, generated client-side and stored in `localStorage` for now. | 20 min | Every persisted system later needs a migration and a re-login.                                                                        |
+| 2   | Funnel sim tuning through one object. Give each sim entry point a `ruleset` parameter defaulting to the current constants.      | 2 h    | Touching twelve sim modules and their tests later, with determinism to re-prove.                                                      |
+| 3   | Add `placeKey: string` to join options and room metadata. Hard-code `'seed/home/flat-3b/flat-3b'` for now.                      | 15 min | The matchmaker keys on `code` only; adding a second dimension later rewrites room creation, the HTTP routes and the client net layer. |
+| 4   | Add `schemaVersion: number` and `id` to `ApartmentDef`.                                                                         | 10 min | No way to tell an old venue from a new one when packs start versioning.                                                               |
+| 5   | Replace inline player-visible strings in components with keys from `packages/content/src/copy.ts`.                              | 3 h    | Localisation becomes a sweep of every screen, and it is the sweep that introduces bugs.                                               |
+| 6   | Call money `coins` everywhere, store it as an integer, and never format it with a hard-coded symbol — use one `formatCoins()`.  | 30 min | A currency symbol baked into thirty components.                                                                                       |
+| 7   | Resolve every asset path through `assetUrl()`.                                                                                  | 1 h    | Every mesh and sound reference has to be found and changed to load from a CDN.                                                        |
+| 8   | Keep `apps/client` from importing `FLAT_3B` directly — put it behind a `useVenue()` hook that today returns the constant.       | 45 min | The scene is wired to one hard-coded world.                                                                                           |
 
 Total: about one working day. Everything else in this document can wait.
 
@@ -493,13 +505,13 @@ during Gate 1 would break the founder's own rule and risk the demo.
 
 Honesty, as asked.
 
-| Wanted | Why it does not fit | Nearest buildable thing |
-| --- | --- | --- |
-| Seamless streaming open-world cities | Three.js with no physics engine and a 30 fps floor on a 2021 mid-range Android. A streamed city needs an LOD and occlusion pipeline the stack has not got. | Discrete blocks with a short load between them, like the founder's reference 04. A neighbourhood is three to six blocks, each its own scene. |
-| Real-time voice chat between countries | Not in the stack, and moderation across borders is a serious liability (`16`). | Emotes, a curated phrase wheel per pack, and text chat with a server-side filter. |
-| True physics for vehicles, crowds, luggage | "No physics engine" is fixed in CLAUDE.md section 7. | Scripted motion on splines, kinematic colliders, and the existing grid collision. It reads fine at this art scale. |
-| Hundreds of players in one city scene | Colyseus state size and the phone's draw-call budget. | 24–40 per street shard with friend-aware seating (4.9), plus a "busy" crowd of non-networked ambient raccoons. |
-| Live real-world exchange rates | A research and operations burden with no end, and no studio control. | One coin plus a per-city price index (4.6). |
+| Wanted                                     | Why it does not fit                                                                                                                                        | Nearest buildable thing                                                                                                                      |
+| ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| Seamless streaming open-world cities       | Three.js with no physics engine and a 30 fps floor on a 2021 mid-range Android. A streamed city needs an LOD and occlusion pipeline the stack has not got. | Discrete blocks with a short load between them, like the founder's reference 04. A neighbourhood is three to six blocks, each its own scene. |
+| Real-time voice chat between countries     | Not in the stack, and moderation across borders is a serious liability (`16`).                                                                             | Emotes, a curated phrase wheel per pack, and text chat with a server-side filter.                                                            |
+| True physics for vehicles, crowds, luggage | "No physics engine" is fixed in CLAUDE.md section 7.                                                                                                       | Scripted motion on splines, kinematic colliders, and the existing grid collision. It reads fine at this art scale.                           |
+| Hundreds of players in one city scene      | Colyseus state size and the phone's draw-call budget.                                                                                                      | 24–40 per street shard with friend-aware seating (4.9), plus a "busy" crowd of non-networked ambient raccoons.                               |
+| Live real-world exchange rates             | A research and operations burden with no end, and no studio control.                                                                                       | One coin plus a per-city price index (4.6).                                                                                                  |
 
 ---
 
@@ -509,10 +521,10 @@ These change what the founder sees and the spec does not settle them.
 
 1. **One coin or true multi-currency?** Section 4.6 recommends one coin. This
    is the biggest single economy decision in the expansion.
-2. **How many countries are *open* at launch?** The recommendation is ten open
+2. **How many countries are _open_ at launch?** The recommendation is ten open
    and ninety listed. A hundred open is not reachable (`16`).
 3. **Does a player have one home, or can they change it?** Relocation is in
-   the brief; whether the *first* home is permanent changes identity design.
+   the brief; whether the _first_ home is permanent changes identity design.
 4. **Is travel real-time or compressed?** A compressed six-minute flight is a
    good loading screen. A real-time eleven-hour flight is a different game and
    some players would love it. The design assumes compressed with an opt-in

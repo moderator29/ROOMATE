@@ -1738,7 +1738,7 @@ stretched underneath. Three changes, phone untouched.
 ## Prompt 03: Living World — Phase 1 (make the flat genuinely alive)
 
 Founder directive of 2026-12-06. Ground truth from code inspection is in the
-report; the short version is that the interaction *rules* are real and the
+report; the short version is that the interaction _rules_ are real and the
 missing piece is motion, not logic.
 
 ### 03.1 The root cause: three animation clips
@@ -1782,4 +1782,3 @@ reads as an instruction. Nothing says the quest is optional.
 room graph and no corridor.
 
 - [ ] Decide: door as passage needs a second space to pass into (Gate 2 scope)
-

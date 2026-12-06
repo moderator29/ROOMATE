@@ -8,10 +8,10 @@ What survives a refresh, a reconnection and a release.
 
 Two `localStorage` keys and nothing else.
 
-| Key | Owner | Shape | Validation |
-| --- | --- | --- | --- |
+| Key                  | Owner                              | Shape                                                                                                                                                                                   | Validation                                                                         |
+| -------------------- | ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
 | `roomate.profile.v2` | `apps/client/src/state/profile.ts` | name, `characterId`, `personality`, `created`, `coinsMinor`, `level`, `xp`, settings (volumes, muted, quality, reduced motion), stats (days survived, chores, rent paid, snacks stolen) | zod `persistedSchema` on read; on failure the whole profile falls back to defaults |
-| audio settings | `apps/client/src/audio/bus.ts` | volumes and mute | JSON parse in a try/catch |
+| audio settings       | `apps/client/src/audio/bus.ts`     | volumes and mute                                                                                                                                                                        | JSON parse in a try/catch                                                          |
 
 Properties worth keeping:
 
@@ -24,13 +24,13 @@ Properties worth keeping:
 
 Properties that are wrong:
 
-| Problem | Consequence |
-| --- | --- |
-| A failed parse discards *everything* | One new required field in a future build wipes a player's name, character and coins. Silently. |
-| No migration path, only a version bump in the key | Every shape change is a data loss event, and `.v2` already implies `.v1` was abandoned. |
-| Two separate keys, written independently | Audio settings and profile settings can disagree; `profile.settings` already holds volumes too. |
-| Nothing in the flat is saved | Needs, clock, household balance, cleanliness, quest state and director state all die on refresh. A player who reloads mid-demo starts the week again. |
-| No save on the server | Nothing to restore from if the browser is cleared. |
+| Problem                                           | Consequence                                                                                                                                           |
+| ------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A failed parse discards _everything_              | One new required field in a future build wipes a player's name, character and coins. Silently.                                                        |
+| No migration path, only a version bump in the key | Every shape change is a data loss event, and `.v2` already implies `.v1` was abandoned.                                                               |
+| Two separate keys, written independently          | Audio settings and profile settings can disagree; `profile.settings` already holds volumes too.                                                       |
+| Nothing in the flat is saved                      | Needs, clock, household balance, cleanliness, quest state and director state all die on refresh. A player who reloads mid-demo starts the week again. |
+| No save on the server                             | Nothing to restore from if the browser is cleared.                                                                                                    |
 
 ---
 
@@ -79,10 +79,10 @@ No server, no database. Three changes:
 
    ```ts
    interface SaveEnvelope {
-     readonly schema: 3;           // integer, bumped only by a migration
-     readonly savedAt: string;     // ISO, for the player's benefit only
+     readonly schema: 3; // integer, bumped only by a migration
+     readonly savedAt: string; // ISO, for the player's benefit only
      readonly personal: PersonalSave;
-     readonly household: HouseholdSave | null;   // null before the first session
+     readonly household: HouseholdSave | null; // null before the first session
    }
    ```
 
@@ -98,7 +98,7 @@ No server, no database. Three changes:
 
    ```ts
    const MIGRATIONS: Record<number, (v: unknown) => unknown> = {
-     2: fromV2,   // the current roomate.profile.v2 shape
+     2: fromV2, // the current roomate.profile.v2 shape
    };
    ```
 
@@ -117,12 +117,12 @@ not on every change.** Every 10 real seconds, plus on hide, plus on the
 Once the simulation runs in `HouseRoom` (`MULTIPLAYER.md` §3), a client-side
 household save is a lie — it is one tab's opinion. The authority moves:
 
-| Save | Written by | Where | When |
-| --- | --- | --- | --- |
-| Personal | game server, service role | `player`, `inventory_item` | on change, debounced to at most once per 5 s per player |
+| Save      | Written by                | Where                                                   | When                                                                                          |
+| --------- | ------------------------- | ------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| Personal  | game server, service role | `player`, `inventory_item`                              | on change, debounced to at most once per 5 s per player                                       |
 | Household | game server, service role | `household`, `player_state`, `quest_state`, `event_log` | every 30 sim minutes, on every rent day, on the last player leaving, and on graceful shutdown |
-| Settings | client | `localStorage` only | immediately; these are device preferences, not game state |
-| Ledger | game server | `ledger`, append-only | every money movement |
+| Settings  | client                    | `localStorage` only                                     | immediately; these are device preferences, not game state                                     |
+| Ledger    | game server               | `ledger`, append-only                                   | every money movement                                                                          |
 
 The client keeps a **local mirror** of its personal save so the app opens
 instantly offline and so a Supabase outage degrades to the Gate 1 behaviour
@@ -142,13 +142,13 @@ buys us testing and anti-cheat, not storage.
 
 ## 5. Autosave, shutdown and crash
 
-| Trigger | Behaviour |
-| --- | --- |
-| Interval | Household every 30 sim minutes (about 45 real seconds at the demo clock). |
-| Significant moment | Rent charged, quest completed, event resolved, level gained: write immediately. These are the things a player would be upset to lose. |
-| Last player leaves | Final write, then the room disposes. |
-| `SIGTERM` (Railway deploy) | The existing `gracefullyShutdown` handler flushes every room's save before exiting. **Not implemented today** — the handler exists, the flush does not. |
-| Crash | Lose at most 30 sim minutes. Acceptable. The ledger is append-only and written synchronously with money movements, so a crash cannot create or destroy coins. |
+| Trigger                    | Behaviour                                                                                                                                                     |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Interval                   | Household every 30 sim minutes (about 45 real seconds at the demo clock).                                                                                     |
+| Significant moment         | Rent charged, quest completed, event resolved, level gained: write immediately. These are the things a player would be upset to lose.                         |
+| Last player leaves         | Final write, then the room disposes.                                                                                                                          |
+| `SIGTERM` (Railway deploy) | The existing `gracefullyShutdown` handler flushes every room's save before exiting. **Not implemented today** — the handler exists, the flush does not.       |
+| Crash                      | Lose at most 30 sim minutes. Acceptable. The ledger is append-only and written synchronously with money movements, so a crash cannot create or destroy coins. |
 
 ---
 
@@ -159,7 +159,7 @@ buys us testing and anti-cheat, not storage.
 3. Every schema version has a migration and a fixture test of the real
    previous payload.
 4. A save is validated with zod before it is trusted — from `localStorage`
-   *and* from the database. A row can be stale or hand-edited too.
+   _and_ from the database. A row can be stale or hand-edited too.
 5. Never silently discard a whole save. Recover what parses, log what did not.
 6. The seed is part of the save. Without it the same house would live a
    different week after a restore, and the determinism guarantee is void.

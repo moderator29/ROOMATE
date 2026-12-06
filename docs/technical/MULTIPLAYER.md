@@ -10,11 +10,11 @@ owes, then how the shape survives a hundred destinations.
 
 `apps/server/src/index.ts`
 
-| Route | Behaviour |
-| --- | --- |
-| `GET /health` | `{ ok, rooms, players, maxPlayersPerRoom, uptimeSeconds, at }`. Railway's probe and the client's reachability check. |
-| `POST /rooms` | Mints a room code with `crypto.randomInt` (never `Math.random` — a guessable code is a way into someone's flat), retries up to 8 times on collision, creates the room, returns `{ code, roomId }`. Rate limited to 20 per IP per minute, with a sweep so the budget map cannot grow for ever. |
-| `GET /rooms/:code` | Lets the client tell "no such house" from "house is full". |
+| Route              | Behaviour                                                                                                                                                                                                                                                                                     |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /health`      | `{ ok, rooms, players, maxPlayersPerRoom, uptimeSeconds, at }`. Railway's probe and the client's reachability check.                                                                                                                                                                          |
+| `POST /rooms`      | Mints a room code with `crypto.randomInt` (never `Math.random` — a guessable code is a way into someone's flat), retries up to 8 times on collision, creates the room, returns `{ code, roomId }`. Rate limited to 20 per IP per minute, with a sweep so the budget map cannot grow for ever. |
+| `GET /rooms/:code` | Lets the client tell "no such house" from "house is full".                                                                                                                                                                                                                                    |
 
 CORS is allow-listed from `ALLOWED_ORIGINS`, plus localhost and
 `*.vercel.app` previews. The websocket itself is not subject to CORS, which is
@@ -24,17 +24,17 @@ One room type: `gameServer.define('house', HouseRoom).filterBy(['code'])`.
 
 ### `HouseRoom`
 
-| Constant | Value | Source |
-| --- | --- | --- |
-| Tick | 100 ms (`NET.tickHz = 10`) | `packages/shared/src/protocol.ts` |
-| Patch rate | 100 ms, deliberately equal to the tick | a patch between ticks carries nothing new |
-| Max clients | 4 (`NET.maxPlayers`) | the demo cast |
-| Message budget | 40 messages per client per second | `RATE_LIMIT` |
-| Flood strikes | 5 over-budget windows, then `client.leave(4290)` | a client hammering past its allowance is a rewritten client, not a bad network |
-| Cooldowns | emote 700 ms, interact 400 ms | broadcast actions cost everyone |
-| Room ceiling | 250 concurrent houses per process | `MAX_ROOMS`, checked via `matchMaker.query` |
-| Fridge | opens for 4000 ms then shuts itself | `FRIDGE_OPEN_MS` |
-| Reconnection | 60 seconds, unless the client left with `CloseCode.CONSENTED` | `allowReconnection(client, 60)` |
+| Constant       | Value                                                         | Source                                                                         |
+| -------------- | ------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| Tick           | 100 ms (`NET.tickHz = 10`)                                    | `packages/shared/src/protocol.ts`                                              |
+| Patch rate     | 100 ms, deliberately equal to the tick                        | a patch between ticks carries nothing new                                      |
+| Max clients    | 4 (`NET.maxPlayers`)                                          | the demo cast                                                                  |
+| Message budget | 40 messages per client per second                             | `RATE_LIMIT`                                                                   |
+| Flood strikes  | 5 over-budget windows, then `client.leave(4290)`              | a client hammering past its allowance is a rewritten client, not a bad network |
+| Cooldowns      | emote 700 ms, interact 400 ms                                 | broadcast actions cost everyone                                                |
+| Room ceiling   | 250 concurrent houses per process                             | `MAX_ROOMS`, checked via `matchMaker.query`                                    |
+| Fridge         | opens for 4000 ms then shuts itself                           | `FRIDGE_OPEN_MS`                                                               |
+| Reconnection   | 60 seconds, unless the client left with `CloseCode.CONSENTED` | `allowReconnection(client, 60)`                                                |
 
 State (`apps/server/src/rooms/schema.ts`):
 
@@ -54,15 +54,15 @@ hands it to the longest-standing player when the host leaves.
 `packages/shared/src/protocol.ts` is the only place either side learns the
 wire format, so they cannot drift.
 
-| Direction | Name | Payload | Validation |
-| --- | --- | --- | --- |
-| C→S | `move` | `{ seq, x: -1..1, z: -1..1, run }` | `moveIntentSchema`, then `seq <= lastSeq` is dropped so a reordered packet cannot rewind a raccoon |
-| C→S | `interact` | `{ objectId (<=48 chars), verb: open/close/use }` | `interactIntentSchema` + cooldown + a 1.2 m range check against the object's `interactAt` |
-| C→S | `emote` | `{ mark: alert/question/heart/zzz }` | `emoteIntentSchema` + cooldown |
-| C→S | `ping` | `{ t }` | echoed verbatim in `pong`, so the two clocks never have to agree |
-| S→C | `simEvents` | `SimEvent[]` | a discriminated union on `kind`: `fridgeOpen`, `fridgeClose`, `emote`, `need`, `clock`, `interaction` |
-| S→C | `toast` | `{ text (<=120), tone }` | |
-| S→C | `pong` | `{ t }` | |
+| Direction | Name        | Payload                                           | Validation                                                                                            |
+| --------- | ----------- | ------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| C→S       | `move`      | `{ seq, x: -1..1, z: -1..1, run }`                | `moveIntentSchema`, then `seq <= lastSeq` is dropped so a reordered packet cannot rewind a raccoon    |
+| C→S       | `interact`  | `{ objectId (<=48 chars), verb: open/close/use }` | `interactIntentSchema` + cooldown + a 1.2 m range check against the object's `interactAt`             |
+| C→S       | `emote`     | `{ mark: alert/question/heart/zzz }`              | `emoteIntentSchema` + cooldown                                                                        |
+| C→S       | `ping`      | `{ t }`                                           | echoed verbatim in `pong`, so the two clocks never have to agree                                      |
+| S→C       | `simEvents` | `SimEvent[]`                                      | a discriminated union on `kind`: `fridgeOpen`, `fridgeClose`, `emote`, `need`, `clock`, `interaction` |
+| S→C       | `toast`     | `{ text (<=120), tone }`                          |                                                                                                       |
+| S→C       | `pong`      | `{ t }`                                           |                                                                                                       |
 
 `simEventSchema` is batched as an array so one tick can carry several events,
 and an unknown `kind` is dropped by an older client rather than breaking it.
@@ -171,11 +171,11 @@ host-approved join (`SECURITY.md` §5).
 
 Current behaviour is good and should be kept:
 
-| Case | Behaviour |
-| --- | --- |
-| Deliberate leave (`CloseCode.CONSENTED`) | Removed immediately, crown passes. |
-| Dropped connection | `connected = false`, pending input cleared so the raccoon stops rather than walking into a wall, 60 s window via `allowReconnection`. On return, same `PlayerState`. |
-| Window expires | Removed, crown passes, fridge released if they left it open. |
+| Case                                     | Behaviour                                                                                                                                                            |
+| ---------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Deliberate leave (`CloseCode.CONSENTED`) | Removed immediately, crown passes.                                                                                                                                   |
+| Dropped connection                       | `connected = false`, pending input cleared so the raccoon stops rather than walking into a wall, 60 s window via `allowReconnection`. On return, same `PlayerState`. |
+| Window expires                           | Removed, crown passes, fridge released if they left it open.                                                                                                         |
 
 Missing, `Gate 1`: the client does not yet distinguish "reconnecting" from
 "disconnected" in a way the player can read in every case, and there is no
@@ -191,14 +191,14 @@ a short-lived reconnection token lets a player reload and keep their raccoon.
 
 ## 6. Rate limiting, summarised
 
-| Layer | Limit | Where |
-| --- | --- | --- |
-| HTTP room creation | 20 per IP per minute | `index.ts`, in-process map |
-| Per-client messages | 40 per second, 5 strikes then kick | `HouseRoom.#allow` |
-| Emote | 1 per 700 ms | `HouseRoom.#offCooldown` |
-| Interact | 1 per 400 ms | same |
-| Movement | 1 input applied per 100 ms tick, surplus discarded | `#tick` |
-| Rooms per process | 250 | `MAX_ROOMS` |
+| Layer               | Limit                                              | Where                      |
+| ------------------- | -------------------------------------------------- | -------------------------- |
+| HTTP room creation  | 20 per IP per minute                               | `index.ts`, in-process map |
+| Per-client messages | 40 per second, 5 strikes then kick                 | `HouseRoom.#allow`         |
+| Emote               | 1 per 700 ms                                       | `HouseRoom.#offCooldown`   |
+| Interact            | 1 per 400 ms                                       | same                       |
+| Movement            | 1 input applied per 100 ms tick, surplus discarded | `#tick`                    |
+| Rooms per process   | 250                                                | `MAX_ROOMS`                |
 
 Known weaknesses, all in `SECURITY.md`: the budgets are per process so they
 reset on deploy and do not compose across instances; the IP map is keyed on
@@ -225,14 +225,14 @@ The shape already anticipates it: the room carries
 `setMetadata({ code, locationId })`, with `locationId` fixed to `'flat-3b'`
 today and a comment saying a later gate can filter by it.
 
-| Step | Gate | Change |
-| --- | --- | --- |
-| Room types beyond `house` | 2 | `define('venue', VenueRoom).filterBy(['placeKey'])`. A venue is an `ApartmentDef`-shaped interior or an exterior block; `HouseRoom` becomes one configuration of it. |
-| Shared room registry | 2 | Redis presence and driver, so `matchMaker.query` and the 250-room ceiling are cluster-wide rather than per process. Today two instances cannot see each other's rooms. |
-| Place addressing | 2 | `placeKey = 'ng/lagos/yaba/flat-3b'` as the filter key and the analytics key. |
-| Travel between rooms | later | A hand-off: the origin room writes the player's state, issues a short-lived signed token naming the destination `placeKey`, and the client joins the destination with it. The travel state machine itself is pure and lives in `packages/world`. |
-| Presence across places | later | A lightweight presence room per player, so a friend list can show "in Lagos" without joining their venue. |
-| Region pinning | later | Players travelling together must land on the same region; route by the destination's home region, not the player's. |
+| Step                      | Gate  | Change                                                                                                                                                                                                                                           |
+| ------------------------- | ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Room types beyond `house` | 2     | `define('venue', VenueRoom).filterBy(['placeKey'])`. A venue is an `ApartmentDef`-shaped interior or an exterior block; `HouseRoom` becomes one configuration of it.                                                                             |
+| Shared room registry      | 2     | Redis presence and driver, so `matchMaker.query` and the 250-room ceiling are cluster-wide rather than per process. Today two instances cannot see each other's rooms.                                                                           |
+| Place addressing          | 2     | `placeKey = 'ng/lagos/yaba/flat-3b'` as the filter key and the analytics key.                                                                                                                                                                    |
+| Travel between rooms      | later | A hand-off: the origin room writes the player's state, issues a short-lived signed token naming the destination `placeKey`, and the client joins the destination with it. The travel state machine itself is pure and lives in `packages/world`. |
+| Presence across places    | later | A lightweight presence room per player, so a friend list can show "in Lagos" without joining their venue.                                                                                                                                        |
+| Region pinning            | later | Players travelling together must land on the same region; route by the destination's home region, not the player's.                                                                                                                              |
 
 The constraint that keeps this cheap: a venue room never loads a country pack
 as code. It receives a validated pack fragment (ruleset + venue definition) at

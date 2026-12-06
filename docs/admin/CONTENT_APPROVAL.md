@@ -18,18 +18,18 @@ and it is the thing that is reviewed, approved, published and rolled back.
 
 A change set carries:
 
-| Field | Notes |
-| --- | --- |
-| Identifier | Stable, short, quotable in a conversation |
-| Title and description | Written by the author, for a human reviewer |
-| Area | Country, economy, events, localisation, assets, systems |
-| Scope | The countries it touches, for permission checks |
-| Entries | The individual record edits, each with before and after |
-| Provenance | For country-specific values: source, source date, confidence, and researched-fact or gameplay-adaptation |
-| State | One of the seven below |
-| History | Every transition, who made it, when, and why |
-| Approvals | Who approved, when, and any note |
-| Published version | Set on publish; the thing a rollback points back to |
+| Field                 | Notes                                                                                                    |
+| --------------------- | -------------------------------------------------------------------------------------------------------- |
+| Identifier            | Stable, short, quotable in a conversation                                                                |
+| Title and description | Written by the author, for a human reviewer                                                              |
+| Area                  | Country, economy, events, localisation, assets, systems                                                  |
+| Scope                 | The countries it touches, for permission checks                                                          |
+| Entries               | The individual record edits, each with before and after                                                  |
+| Provenance            | For country-specific values: source, source date, confidence, and researched-fact or gameplay-adaptation |
+| State                 | One of the seven below                                                                                   |
+| History               | Every transition, who made it, when, and why                                                             |
+| Approvals             | Who approved, when, and any note                                                                         |
+| Published version     | Set on publish; the thing a rollback points back to                                                      |
 
 A change set that touches money, a country's existence, or a player's
 irreversible state needs a second approver. The list is in
@@ -80,18 +80,18 @@ are the complete set; there is no manual state override.
 
 ## 3. Who may make each transition
 
-| Transition | Who |
-| --- | --- |
-| Create draft | Anyone with an edit capability in that area |
-| Submit | The author, or anyone with the same edit capability |
-| Request changes | An approver for the area |
-| Reject | An approver for the area |
-| Approve | An approver for the area, who is not the author |
-| Second approval | A different approver again, for the actions listed in `ROLES_AND_PERMISSIONS.md` section 3 |
-| Publish | World Administrator or Super Admin |
-| Schedule a publish | Same as publish; Events Manager for events |
-| Roll back | World Administrator or Super Admin, with a second approver |
-| Discard a draft | The author, or Super Admin |
+| Transition         | Who                                                                                        |
+| ------------------ | ------------------------------------------------------------------------------------------ |
+| Create draft       | Anyone with an edit capability in that area                                                |
+| Submit             | The author, or anyone with the same edit capability                                        |
+| Request changes    | An approver for the area                                                                   |
+| Reject             | An approver for the area                                                                   |
+| Approve            | An approver for the area, who is not the author                                            |
+| Second approval    | A different approver again, for the actions listed in `ROLES_AND_PERMISSIONS.md` section 3 |
+| Publish            | World Administrator or Super Admin                                                         |
+| Schedule a publish | Same as publish; Events Manager for events                                                 |
+| Roll back          | World Administrator or Super Admin, with a second approver                                 |
+| Discard a draft    | The author, or Super Admin                                                                 |
 
 **An author can never approve their own change set.** Not by holding two roles,
 not by a flag, not in an emergency. The emergency path is a different thing —
@@ -182,16 +182,16 @@ feels at the time.
 Every transition writes one entry, in the same database transaction as the
 change itself. If the audit write fails, the transition fails.
 
-| Field | Why |
-| --- | --- |
-| Actor, role and scope at the time | A later change of role must not rewrite history |
-| Action and change set identifier | What happened, to what |
-| Timestamp, server-side | Not the client's clock |
-| Before and after values | The whole point |
-| Reason | Required on reject, rollback, override, grant, ban and erasure |
-| Approval chain | Who approved, when, with what note |
-| Request origin | Address and session, for incident review |
-| Hash of the previous entry | Makes deletion at the database level detectable |
+| Field                             | Why                                                            |
+| --------------------------------- | -------------------------------------------------------------- |
+| Actor, role and scope at the time | A later change of role must not rewrite history                |
+| Action and change set identifier  | What happened, to what                                         |
+| Timestamp, server-side            | Not the client's clock                                         |
+| Before and after values           | The whole point                                                |
+| Reason                            | Required on reject, rollback, override, grant, ban and erasure |
+| Approval chain                    | Who approved, when, with what note                             |
+| Request origin                    | Address and session, for incident review                       |
+| Hash of the previous entry        | Makes deletion at the database level detectable                |
 
 Nobody may edit or delete an entry. There is no code path and no grant. A
 request to remove personal data from the audit log is handled by tombstoning the

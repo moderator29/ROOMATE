@@ -3,9 +3,9 @@
 Written 2026-12-05 by Agent A11. **Design only. Gate 1 first** — see
 `README.md` in this folder.
 
-The founder's architectural instruction is the one this file serves: *do not
+The founder's architectural instruction is the one this file serves: _do not
 build a hundred separate games; build one ROOMATE engine with a hundred
-configurable country worlds.* Country management is the tool that makes adding a
+configurable country worlds._ Country management is the tool that makes adding a
 country a day of authoring rather than a sprint of engineering.
 
 The pack's schema and the research protocol are not defined here. They live in
@@ -25,16 +25,16 @@ Listed ──> In research ──> Draft ──> In review ──> Approved ─�
                                                         Paused ────┘──> Retired
 ```
 
-| State | What it means for a player | Who moves it |
-| --- | --- | --- |
-| **Listed** | Appears on the world map as a future destination, with a short written line and no date. Never "coming soon" filler, per `CLAUDE.md` section 6. | WA creates |
-| **In research** | Unchanged for the player. A researcher is filling the sixteen dimensions. | CA or CM |
-| **Draft** | Unchanged for the player. The pack exists and validates but has not been reviewed. | CA or CM |
-| **In review** | Unchanged for the player. A reviewer is checking sources, confidence and tone. | Submitted by author |
-| **Approved** | Unchanged for the player, until published. | WA |
-| **Playable** | Travellable, with at least one open city. | WA publishes |
-| **Paused** | Visible, not travellable; players already there can finish and leave. Used for a live problem. | WA, single action |
-| **Retired** | Removed from the map. Players with property or progress there keep it, and the records stay. | SA plus second approver |
+| State           | What it means for a player                                                                                                                      | Who moves it            |
+| --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------- |
+| **Listed**      | Appears on the world map as a future destination, with a short written line and no date. Never "coming soon" filler, per `CLAUDE.md` section 6. | WA creates              |
+| **In research** | Unchanged for the player. A researcher is filling the sixteen dimensions.                                                                       | CA or CM                |
+| **Draft**       | Unchanged for the player. The pack exists and validates but has not been reviewed.                                                              | CA or CM                |
+| **In review**   | Unchanged for the player. A reviewer is checking sources, confidence and tone.                                                                  | Submitted by author     |
+| **Approved**    | Unchanged for the player, until published.                                                                                                      | WA                      |
+| **Playable**    | Travellable, with at least one open city.                                                                                                       | WA publishes            |
+| **Paused**      | Visible, not travellable; players already there can finish and leave. Used for a live problem.                                                  | WA, single action       |
+| **Retired**     | Removed from the map. Players with property or progress there keep it, and the records stay.                                                    | SA plus second approver |
 
 **A country is never deleted.** Retiring hides it; the pack, its research and
 its audit history remain. A player who lived there keeps their history, their
@@ -76,21 +76,21 @@ population. This is the screen a World Administrator lives in.
 
 **The country record.** One country, with tabs:
 
-| Tab | Contents |
-| --- | --- |
-| Overview | State, administrators, population, open cities, last published |
-| Research | The sixteen dimensions, each with its sources, dates, confidence and notes |
-| Pack | The nineteen pack sections, edited as forms, not as raw JSON |
-| Cities | City and neighbourhood records; open and closed; capacity |
-| Culture | Food, clothing, festivals, greetings, music, décor, etiquette |
-| Economy | Cost-of-living multiplier, local price overrides, wage bands |
-| Jobs | The employment catalogue for this country |
-| Housing | Property types, rent and purchase bands, availability |
-| Airport | Stages present, their tuning, terminal variant, retail slots |
-| Documents | Invented visa categories, eligibility, processing tuning |
-| Assets | The bundle, its size against budget, its licence records |
-| Strings | Localisation status for this country's content |
-| History | Every change set that has touched this country |
+| Tab       | Contents                                                                   |
+| --------- | -------------------------------------------------------------------------- |
+| Overview  | State, administrators, population, open cities, last published             |
+| Research  | The sixteen dimensions, each with its sources, dates, confidence and notes |
+| Pack      | The nineteen pack sections, edited as forms, not as raw JSON               |
+| Cities    | City and neighbourhood records; open and closed; capacity                  |
+| Culture   | Food, clothing, festivals, greetings, music, décor, etiquette              |
+| Economy   | Cost-of-living multiplier, local price overrides, wage bands               |
+| Jobs      | The employment catalogue for this country                                  |
+| Housing   | Property types, rent and purchase bands, availability                      |
+| Airport   | Stages present, their tuning, terminal variant, retail slots               |
+| Documents | Invented visa categories, eligibility, processing tuning                   |
+| Assets    | The bundle, its size against budget, its licence records                   |
+| Strings   | Localisation status for this country's content                             |
+| History   | Every change set that has touched this country                             |
 
 **The provenance panel.** Beside every country-specific value: its source, the
 date of that source, its confidence grade, and whether it is a researched fact
@@ -152,12 +152,12 @@ ratio is the whole argument for the pipeline in section 2.
 
 ## 6. The things that go wrong, and what the tool does about them
 
-| Problem | Control |
-| --- | --- |
-| A stereotype ships as a fact | Provenance is a required field; a cultural reviewer is a required approver for culture sections |
-| A pack goes stale | Oldest-source date is a column on the country list and a scheduled re-check |
-| A country is published with a broken economy | Price bands, and a fortnight of watched metrics |
-| A city fills up | Soft capacity, instance routing, an over-capacity alert |
-| A country has to be pulled | Pause is one action and does not need a second approver; nobody loses anything |
-| A retired country's players are stranded | Retirement keeps records, property and history; the player is relocated with their possessions intact |
-| One administrator quietly rewrites a country | Every edit is a change set, reviewed by someone else, in the audit log |
+| Problem                                      | Control                                                                                               |
+| -------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| A stereotype ships as a fact                 | Provenance is a required field; a cultural reviewer is a required approver for culture sections       |
+| A pack goes stale                            | Oldest-source date is a column on the country list and a scheduled re-check                           |
+| A country is published with a broken economy | Price bands, and a fortnight of watched metrics                                                       |
+| A city fills up                              | Soft capacity, instance routing, an over-capacity alert                                               |
+| A country has to be pulled                   | Pause is one action and does not need a second approver; nobody loses anything                        |
+| A retired country's players are stranded     | Retirement keeps records, property and history; the player is relocated with their possessions intact |
+| One administrator quietly rewrites a country | Every edit is a change set, reviewed by someone else, in the audit log                                |

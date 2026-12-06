@@ -8,13 +8,13 @@ Nothing beyond Gate 1 is built without approval.
 
 ## The gates
 
-| Gate | Name | Scope in one line | State |
-| --- | --- | --- | --- |
-| **1** | **Clean Demo** | One flat, four raccoons, a real shell around a real game, multiplayer that agrees with itself | in progress |
-| **2** | Living flat | Server-authoritative simulation, persistence, identity, character AI, the `Ruleset` seam | designed, not approved |
-| **3** | The building and the street | A second and third venue, travel between rooms, jobs loop v1 | outlined |
-| **4** | One country pack | The pack schema, the loader, the admin panel's authoring path, one country end to end | outlined |
-| **5+** | The global world | More destinations, travel journey, embassy simulation, rankings, seasons | brief only |
+| Gate   | Name                        | Scope in one line                                                                             | State                  |
+| ------ | --------------------------- | --------------------------------------------------------------------------------------------- | ---------------------- |
+| **1**  | **Clean Demo**              | One flat, four raccoons, a real shell around a real game, multiplayer that agrees with itself | in progress            |
+| **2**  | Living flat                 | Server-authoritative simulation, persistence, identity, character AI, the `Ruleset` seam      | designed, not approved |
+| **3**  | The building and the street | A second and third venue, travel between rooms, jobs loop v1                                  | outlined               |
+| **4**  | One country pack            | The pack schema, the loader, the admin panel's authoring path, one country end to end         | outlined               |
+| **5+** | The global world            | More destinations, travel journey, embassy simulation, rankings, seasons                      | brief only             |
 
 Gates 3 and beyond are shaped by `docs/global/`; this roadmap does not
 duplicate them.
@@ -42,16 +42,16 @@ Create → Flat 3B → live with other people and never thinks "prototype".
 
 ### Remaining, in priority order
 
-| # | Item | Why it is Gate 1 | Owner doc |
-| --- | --- | --- | --- |
-| 1 | Move the simulation into `HouseRoom` | Four players currently see four different clocks and four different balances. A demo that disagrees with itself fails in front of the founder | `MULTIPLAYER.md` §3 |
-| 2 | `trust proxy`, websocket origin check, join rate limit | The rate limits do not currently work behind Railway's proxy | `SECURITY.md` §4 |
-| 3 | Save envelope with migrations | A refresh restarts the week; a future field wipes the profile | `SAVE_SYSTEM.md` §3 |
-| 4 | Performance measurement and CI gate | Every budget is unenforced | `PERFORMANCE.md` §5 |
-| 5 | Reconnection UI with the 60-second budget and a retry | `CLAUDE.md` §6 | `MULTIPLAYER.md` §5 |
-| 6 | Determinism lint rule on `packages/sim` | Cheap, permanent | `ARCHITECTURE.md` §7 |
-| 7 | Screenshots at all five sizes, deploy, proof pack | The founder's evidence | `RELEASE_CHECKLIST.md` |
-| 8 | Repo hygiene: remove `*.tmp.*` and committed `dist/` | Nothing half-finished in the pull request | `RELEASE_CHECKLIST.md` |
+| #   | Item                                                   | Why it is Gate 1                                                                                                                              | Owner doc              |
+| --- | ------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------- |
+| 1   | Move the simulation into `HouseRoom`                   | Four players currently see four different clocks and four different balances. A demo that disagrees with itself fails in front of the founder | `MULTIPLAYER.md` §3    |
+| 2   | `trust proxy`, websocket origin check, join rate limit | The rate limits do not currently work behind Railway's proxy                                                                                  | `SECURITY.md` §4       |
+| 3   | Save envelope with migrations                          | A refresh restarts the week; a future field wipes the profile                                                                                 | `SAVE_SYSTEM.md` §3    |
+| 4   | Performance measurement and CI gate                    | Every budget is unenforced                                                                                                                    | `PERFORMANCE.md` §5    |
+| 5   | Reconnection UI with the 60-second budget and a retry  | `CLAUDE.md` §6                                                                                                                                | `MULTIPLAYER.md` §5    |
+| 6   | Determinism lint rule on `packages/sim`                | Cheap, permanent                                                                                                                              | `ARCHITECTURE.md` §7   |
+| 7   | Screenshots at all five sizes, deploy, proof pack      | The founder's evidence                                                                                                                        | `RELEASE_CHECKLIST.md` |
+| 8   | Repo hygiene: remove `*.tmp.*` and committed `dist/`   | Nothing half-finished in the pull request                                                                                                     | `RELEASE_CHECKLIST.md` |
 
 **Exit criteria:** every item above closed, all five screenshot sizes
 captured and compared against the references, budgets measured and recorded,

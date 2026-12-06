@@ -16,7 +16,7 @@ least built.
 There is no AI in the repository. Not a stub, not a placeholder.
 
 - `packages/sim` has twelve modules; none of them decides anything on behalf
-  of a character. The event director rolls *incidents*, not *intentions*.
+  of a character. The event director rolls _incidents_, not _intentions_.
 - `apps/client/src/game/localGame.ts` fabricates the other three roommates
   from `DEMO_CHARACTERS` as static rows — a name, a level, an online dot.
   They do not exist in the 3D scene as agents.
@@ -47,7 +47,7 @@ under the same purity rules as the rest of the package.
 4. **Coherent, not random.** The founder's words: "Characters have coherent
    routines, not random behaviour." A roommate who washes up at 09:00 on
    Monday should be the sort of raccoon who washes up.
-5. **Legible.** A player must be able to tell *why* something happened within
+5. **Legible.** A player must be able to tell _why_ something happened within
    a few seconds: a speech bubble, a mark above the head, a visible walk to
    the sink.
 
@@ -59,13 +59,13 @@ under the same purity rules as the rest of the package.
 
 Why, concretely:
 
-| | Behaviour tree | Utility |
-| --- | --- | --- |
-| Adding a tenth need or a new object | a new branch in every tree, hand-ordered | a new scorer; everything re-ranks itself |
-| Personality | a different tree per personality, or a thicket of conditions | a weight vector per personality — exactly the `drift` shape that already exists |
-| Determinism | easy either way | easy either way |
-| Explaining a choice to the player | "it reached this node" | "hunger scored 0.81, and that is the line it says" — the score *is* the explanation |
-| Country packs varying behaviour | new trees shipped as data = code in a pack, which is forbidden | new weights and new action definitions, which are just numbers |
+|                                     | Behaviour tree                                                 | Utility                                                                             |
+| ----------------------------------- | -------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| Adding a tenth need or a new object | a new branch in every tree, hand-ordered                       | a new scorer; everything re-ranks itself                                            |
+| Personality                         | a different tree per personality, or a thicket of conditions   | a weight vector per personality — exactly the `drift` shape that already exists     |
+| Determinism                         | easy either way                                                | easy either way                                                                     |
+| Explaining a choice to the player   | "it reached this node"                                         | "hunger scored 0.81, and that is the line it says" — the score _is_ the explanation |
+| Country packs varying behaviour     | new trees shipped as data = code in a pack, which is forbidden | new weights and new action definitions, which are just numbers                      |
 
 Utility also matches the content model already in the repository:
 `INTERACTIONS` is a list of actions with `needDeltas`, `durationMinutes`,
@@ -97,8 +97,8 @@ All of it immutable, all of it part of the save.
 
 export interface Agent {
   readonly id: string;
-  readonly personality: PersonalityId;   // reuses packages/content
-  readonly needs: Needs;                 // reuses packages/sim/src/needs
+  readonly personality: PersonalityId; // reuses packages/content
+  readonly needs: Needs; // reuses packages/sim/src/needs
   readonly mood: Mood;
   readonly goal: ActiveGoal | undefined;
   readonly plan: readonly Step[];
@@ -119,17 +119,17 @@ export interface Mood {
 }
 
 export interface MemoryItem {
-  readonly aboutId: string;              // a player or another agent
-  readonly kind: MemoryKind;             // 'left-dishes' | 'did-my-chore' | 'ate-my-food' | 'cheered-me-up' | ...
-  readonly weight: number;               // 1..10, how much it mattered
-  readonly day: number;                  // sim day it happened
+  readonly aboutId: string; // a player or another agent
+  readonly kind: MemoryKind; // 'left-dishes' | 'did-my-chore' | 'ate-my-food' | 'cheered-me-up' | ...
+  readonly weight: number; // 1..10, how much it mattered
+  readonly day: number; // sim day it happened
   readonly decaysAtDay: number;
 }
 
 export interface Relationship {
   readonly withId: string;
-  readonly trust: number;                // -100..100, slow
-  readonly warmth: number;               // -100..100, fast
+  readonly trust: number; // -100..100, slow
+  readonly warmth: number; // -100..100, fast
   readonly lastInteractionDay: number;
 }
 ```
@@ -142,20 +142,20 @@ That is what keeps the save small and the scoring loop O(small).
 
 ## 5. The twelve systems, mapped to real work
 
-| Founder's system | How it is built | Gate |
-| --- | --- | --- |
-| **Character AI** | Utility scoring over goals, §6. | 2 |
-| **Daily schedules** | A `ScheduleDef` in `packages/content`: ordered `(fromMinute, toMinute, goalBias)` bands per personality. A night owl's "sleep" bias peaks at 04:00, a hustler's at 23:00. The schedule biases the score; it never forces a goal, so a starving night owl still eats at noon. | 2 |
-| **Memory** | §4. Written by the interaction resolver and the event director, read by the social and relationship scorers. Decays on a day boundary. | 2 |
-| **Emotions** | `Mood` in §4. Needs crossing a band, an event outcome and a social exchange move it; it drifts to baseline at a rate the personality sets. Mood multiplies goal scores (a low-valence raccoon weights `fun` up and `tidy` down) and gates speech tone. | 2 |
-| **Navigation** | §9. A navigation grid baked from `ApartmentDef`, A* on it, then the existing `moveWithCollision` for the final metre and for avoiding other agents. | 2 |
-| **Object intelligence** | Already half-built and better than most: `INTERACTIONS` is keyed by `ObjectKind`, each object carries `interactAt`, `verbs` and a tag anchor, and `interactionsForKind` indexes them. The AI asks the *same catalogue* the player's radial menu asks. Add per-object runtime state (occupied-by, dirty, broken) to the room state, and a reservation so two raccoons do not claim one sink. | 2 |
-| **Social AI** | A `converse` goal whose score rises with the `social` need, proximity and relationship warmth. Produces a short exchange of lines drawn from `SPEECH` via the seeded `pickLine`, with turn-taking on a fixed cadence. | 2 |
-| **Relationship AI** | §4 `Relationship`. Trust moves slowly and only on consequential acts (a chore done for you, rent covered, food stolen); warmth moves fast and decays. Both are inputs to the social scorer and to whether a complaint becomes an argument. | 2 |
-| **Event engine** | Exists: `packages/sim/src/events/director.ts`, seeded, at most 2 per day, per-event cooldowns, weighted pick, every event ends in a choice with a consequence. Extend it to take agent state as context so it can fire "the flat argues about the washing up" only when there is something to argue about. | 1 (exists) → 2 (context) |
-| **World simulation** | Partly exists: the sim clock drives phases and the light (`timeOfDay.ts`), household cleanliness decays per occupant-hour. Add per-object decay (dishes pile, bins fill, laundry accumulates) so the flat changes shape through the day rather than only changing colour. | 2 |
-| **Autonomy** | The plan-runner: an agent with no new decision due keeps executing its plan, including across a player leaving. Agents continue while no player is watching, simulated at a reduced rate (§8, coarse ticking). | 2 |
-| **Context awareness** | The scorers read room (`roomAt`), phase (`clockPhase`), who else is present, and object state. "Context" is not a system; it is the argument list every scorer already takes. | 2 |
+| Founder's system        | How it is built                                                                                                                                                                                                                                                                                                                                                                             | Gate                     |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------ |
+| **Character AI**        | Utility scoring over goals, §6.                                                                                                                                                                                                                                                                                                                                                             | 2                        |
+| **Daily schedules**     | A `ScheduleDef` in `packages/content`: ordered `(fromMinute, toMinute, goalBias)` bands per personality. A night owl's "sleep" bias peaks at 04:00, a hustler's at 23:00. The schedule biases the score; it never forces a goal, so a starving night owl still eats at noon.                                                                                                                | 2                        |
+| **Memory**              | §4. Written by the interaction resolver and the event director, read by the social and relationship scorers. Decays on a day boundary.                                                                                                                                                                                                                                                      | 2                        |
+| **Emotions**            | `Mood` in §4. Needs crossing a band, an event outcome and a social exchange move it; it drifts to baseline at a rate the personality sets. Mood multiplies goal scores (a low-valence raccoon weights `fun` up and `tidy` down) and gates speech tone.                                                                                                                                      | 2                        |
+| **Navigation**          | §9. A navigation grid baked from `ApartmentDef`, A* on it, then the existing `moveWithCollision` for the final metre and for avoiding other agents.                                                                                                                                                                                                                                         | 2                        |
+| **Object intelligence** | Already half-built and better than most: `INTERACTIONS` is keyed by `ObjectKind`, each object carries `interactAt`, `verbs` and a tag anchor, and `interactionsForKind` indexes them. The AI asks the _same catalogue_ the player's radial menu asks. Add per-object runtime state (occupied-by, dirty, broken) to the room state, and a reservation so two raccoons do not claim one sink. | 2                        |
+| **Social AI**           | A `converse` goal whose score rises with the `social` need, proximity and relationship warmth. Produces a short exchange of lines drawn from `SPEECH` via the seeded `pickLine`, with turn-taking on a fixed cadence.                                                                                                                                                                       | 2                        |
+| **Relationship AI**     | §4 `Relationship`. Trust moves slowly and only on consequential acts (a chore done for you, rent covered, food stolen); warmth moves fast and decays. Both are inputs to the social scorer and to whether a complaint becomes an argument.                                                                                                                                                  | 2                        |
+| **Event engine**        | Exists: `packages/sim/src/events/director.ts`, seeded, at most 2 per day, per-event cooldowns, weighted pick, every event ends in a choice with a consequence. Extend it to take agent state as context so it can fire "the flat argues about the washing up" only when there is something to argue about.                                                                                  | 1 (exists) → 2 (context) |
+| **World simulation**    | Partly exists: the sim clock drives phases and the light (`timeOfDay.ts`), household cleanliness decays per occupant-hour. Add per-object decay (dishes pile, bins fill, laundry accumulates) so the flat changes shape through the day rather than only changing colour.                                                                                                                   | 2                        |
+| **Autonomy**            | The plan-runner: an agent with no new decision due keeps executing its plan, including across a player leaving. Agents continue while no player is watching, simulated at a reduced rate (§8, coarse ticking).                                                                                                                                                                              | 2                        |
+| **Context awareness**   | The scorers read room (`roomAt`), phase (`clockPhase`), who else is present, and object state. "Context" is not a system; it is the argument list every scorer already takes.                                                                                                                                                                                                               | 2                        |
 
 ---
 
@@ -167,7 +167,7 @@ One function, pure, in `packages/sim/src/ai/decide.ts`:
 export function decide(
   rules: Ruleset,
   agent: Agent,
-  world: AiWorld,          // clock, apartment, objects, other agents, players, household
+  world: AiWorld, // clock, apartment, objects, other agents, players, household
   rng: RngState,
 ): { readonly goal: ActiveGoal; readonly rng: RngState };
 ```
@@ -206,20 +206,20 @@ A player leaves dirty dishes. What happens, step by step:
    person — the second time is worse than the first.
 3. **At the agent's next decision point**, three goals compete:
 
-   | Goal | Score drivers |
-   | --- | --- |
-   | `tidy` | cleanliness below `messyBelow` (50) raises need pressure; `messy` personality weight 0.6, `chill` 0.9, `hustler` 1.2; mood valence below zero multiplies it down — a miserable raccoon does not do your washing up |
-   | `complain` | the `left-dishes` memory, weighted by relationship warmth: high warmth produces a line and nothing more; low warmth plus high arousal escalates |
-   | `ignore` | i.e. any other goal scoring higher — fun, food, sleep. This is not a special case; it is what losing looks like |
+   | Goal       | Score drivers                                                                                                                                                                                                      |
+   | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+   | `tidy`     | cleanliness below `messyBelow` (50) raises need pressure; `messy` personality weight 0.6, `chill` 0.9, `hustler` 1.2; mood valence below zero multiplies it down — a miserable raccoon does not do your washing up |
+   | `complain` | the `left-dishes` memory, weighted by relationship warmth: high warmth produces a line and nothing more; low warmth plus high arousal escalates                                                                    |
+   | `ignore`   | i.e. any other goal scoring higher — fun, food, sleep. This is not a special case; it is what losing looks like                                                                                                    |
 
 4. **The outcome falls out of the numbers.**
-   - *The Hustler, warm relationship, morning:* `tidy` wins. Walks to the
+   - _The Hustler, warm relationship, morning:_ `tidy` wins. Walks to the
      sink, plays `scrub`, says a line from `SPEECH`, `choresDone` increments,
      a memory `{ aboutId: self, kind: 'did-your-chore' }` is written against
      the player. The player's trust with that agent rises by a little.
-   - *The Messy one, late evening, low energy:* `sleep` outscores everything.
+   - _The Messy one, late evening, low energy:_ `sleep` outscores everything.
      The dishes stay. A low-weight grumble bubble may fire on the way past.
-   - *Low warmth, high arousal, second offence:* `complain` wins and escalates
+   - _Low warmth, high arousal, second offence:_ `complain` wins and escalates
      to an **argument**, which is not a bespoke system — it is the event
      director being offered a context-gated event (`flat-argument`) whose
      eligibility requires an undecayed grievance memory. It then does what
@@ -257,13 +257,13 @@ and movement run every tick.
 Reference device: Galaxy A52 class, 30 fps floor; recent iPhone, 60 fps.
 Four characters in Flat 3B.
 
-| Where | Budget | What runs |
-| --- | --- | --- |
-| **Server, per 100 ms tick, whole house** | **4 ms** | movement for all actors, plan steps, path following, object state, and at most one `decide()` call |
-| `decide()` | ≤ 0.5 ms | ~12 goals × ~6 multiplications, plus a bounded memory scan (≤ 24 items) |
-| A* on the nav grid | ≤ 1 ms, amortised | ~40×30 cells; paths cached per (from-cell, to-cell) and invalidated only when the obstacle set changes, which in a flat is almost never |
-| Memory maintenance | ≤ 0.1 ms, once per sim day | prune and decay |
-| **Client, per frame** | **0 ms of AI logic** | the client receives positions and a `state` enum per agent and blends animation; it never scores anything |
+| Where                                    | Budget                     | What runs                                                                                                                               |
+| ---------------------------------------- | -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| **Server, per 100 ms tick, whole house** | **4 ms**                   | movement for all actors, plan steps, path following, object state, and at most one `decide()` call                                      |
+| `decide()`                               | ≤ 0.5 ms                   | ~12 goals × ~6 multiplications, plus a bounded memory scan (≤ 24 items)                                                                 |
+| A* on the nav grid                       | ≤ 1 ms, amortised          | ~40×30 cells; paths cached per (from-cell, to-cell) and invalidated only when the obstacle set changes, which in a flat is almost never |
+| Memory maintenance                       | ≤ 0.1 ms, once per sim day | prune and decay                                                                                                                         |
+| **Client, per frame**                    | **0 ms of AI logic**       | the client receives positions and a `state` enum per agent and blends animation; it never scores anything                               |
 
 Why the client budget is zero: the phone's frame time is spent on draw calls
 and skinning. Four skinned raccoons at 12,000 triangles each is already the
@@ -315,15 +315,15 @@ tie-break explicitly and test it.
 
 ## 10. Server versus client, drawn precisely
 
-| Thing | Server | Client |
-| --- | --- | --- |
-| Goal selection, planning | yes | never |
-| Pathfinding | yes | never |
-| Agent position each tick | authoritative | interpolated at 150 ms delay, via the existing `SnapshotBuffer` |
-| Which line a raccoon says | chosen by seeded RNG on the server, sent as an id | renders the text from `packages/content` by id |
-| Animation state (idle/walk/run/scrub/sit) | sends an enum | blends clips, chooses timing and foot placement |
-| Mood as a face or a mark | sends a mood bucket (5 values) | draws it |
-| Memory, relationships | yes | shows a relationship summary only |
+| Thing                                     | Server                                            | Client                                                          |
+| ----------------------------------------- | ------------------------------------------------- | --------------------------------------------------------------- |
+| Goal selection, planning                  | yes                                               | never                                                           |
+| Pathfinding                               | yes                                               | never                                                           |
+| Agent position each tick                  | authoritative                                     | interpolated at 150 ms delay, via the existing `SnapshotBuffer` |
+| Which line a raccoon says                 | chosen by seeded RNG on the server, sent as an id | renders the text from `packages/content` by id                  |
+| Animation state (idle/walk/run/scrub/sit) | sends an enum                                     | blends clips, chooses timing and foot placement                 |
+| Mood as a face or a mark                  | sends a mood bucket (5 values)                    | draws it                                                        |
+| Memory, relationships                     | yes                                               | shows a relationship summary only                               |
 
 Agents join `HouseState.players` as entries with `isAgent: true` so the
 existing nameplate, interpolation and Roommates-panel code works unchanged.
@@ -362,16 +362,16 @@ four are what make the flat look lived in; everything else is depth on top.
 
 ## 12. Build order
 
-| Stage | Content | Gate |
-| --- | --- | --- |
-| A0 | `Ruleset` threading (`ARCHITECTURE.md` §4) — prerequisite | 2 |
-| A1 | Agent state in `HouseState`, agents walking author-placed waypoints, idle/walk animation, nameplates | 2 |
-| A2 | Goal scoring with needs + personality weights; agents use objects through the existing resolver; object reservation | 2 |
-| A3 | Daily schedules per personality | 2 |
-| A4 | Speech, reaction bubbles, mood bucket | 2 |
-| A5 | Memory and relationships; the dishes chain end to end | 2 |
-| A6 | Nav grid and A\*; local avoidance | 2 |
-| A7 | Context-gated events (arguments), object decay, coarse ticking when empty | later |
+| Stage | Content                                                                                                             | Gate  |
+| ----- | ------------------------------------------------------------------------------------------------------------------- | ----- |
+| A0    | `Ruleset` threading (`ARCHITECTURE.md` §4) — prerequisite                                                           | 2     |
+| A1    | Agent state in `HouseState`, agents walking author-placed waypoints, idle/walk animation, nameplates                | 2     |
+| A2    | Goal scoring with needs + personality weights; agents use objects through the existing resolver; object reservation | 2     |
+| A3    | Daily schedules per personality                                                                                     | 2     |
+| A4    | Speech, reaction bubbles, mood bucket                                                                               | 2     |
+| A5    | Memory and relationships; the dishes chain end to end                                                               | 2     |
+| A6    | Nav grid and A\*; local avoidance                                                                                   | 2     |
+| A7    | Context-gated events (arguments), object decay, coarse ticking when empty                                           | later |
 
 Every stage ships with a determinism test and a tick-budget benchmark, or it
 does not ship.

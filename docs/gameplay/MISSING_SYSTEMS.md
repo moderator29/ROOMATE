@@ -16,12 +16,12 @@ file carries the verdict and the pointer.
 ## Cost scale used throughout
 
 | Tag | Meaning, at one experienced full-time developer, art excluded |
-| --- | --- |
-| XS | under a day |
-| S | 1 day to 1 week |
-| M | 2 to 4 weeks |
-| L | 5 to 10 weeks |
-| XL | 3 months or more |
+| --- | ------------------------------------------------------------- |
+| XS  | under a day                                                   |
+| S   | 1 day to 1 week                                               |
+| M   | 2 to 4 weeks                                                  |
+| L   | 5 to 10 weeks                                                 |
+| XL  | 3 months or more                                              |
 
 ---
 
@@ -115,14 +115,14 @@ bills. A player who hates the rent treadmill can be the one who makes things.
 
 ### The hobbies
 
-| Hobby | Object | Produces | Skill | Gate |
-| --- | --- | --- | --- | --- |
-| Drawing | Desk, sketchbook | A framed picture for the wall | Creativity | Gate 2 |
-| Plants | Pot, windowsill | A plant that grows over sim days, raises sanity | Patience | Gate 2 |
-| Music | Instrument | A tune: raises sanity in earshot, raises noise at night | Creativity | later |
-| Baking | Cooker | A cake: a shareable food item, a party requirement | Cooking | later |
-| Collecting | Shelf | A set with a completion bonus | — | later |
-| Writing | Laptop | A publishable piece, which is also a freelance job | Creativity | later |
+| Hobby      | Object           | Produces                                                | Skill      | Gate   |
+| ---------- | ---------------- | ------------------------------------------------------- | ---------- | ------ |
+| Drawing    | Desk, sketchbook | A framed picture for the wall                           | Creativity | Gate 2 |
+| Plants     | Pot, windowsill  | A plant that grows over sim days, raises sanity         | Patience   | Gate 2 |
+| Music      | Instrument       | A tune: raises sanity in earshot, raises noise at night | Creativity | later  |
+| Baking     | Cooker           | A cake: a shareable food item, a party requirement      | Cooking    | later  |
+| Collecting | Shelf            | A set with a completion bonus                           | —          | later  |
+| Writing    | Laptop           | A publishable piece, which is also a freelance job      | Creativity | later  |
 
 ### Multiplayer
 
@@ -280,12 +280,12 @@ funny. An ambulance is not.
 Keep emergencies **inside the flat**, comic, recoverable, and resolved by the
 players present.
 
-| Emergency | Trigger | The loop |
-| --- | --- | --- |
-| Kitchen fire | Cooking unattended past a timer | Grab the extinguisher object, or it spreads and costs a repair |
-| Flood | Washer broken and used, or a tap left on | Mop it, or cleanliness crashes and the floor needs replacing |
-| Power cut | An event, or too many appliances at once | Find the fuse box in the hall, or the evening is dark |
-| Lockout | A prank, or nobody has the key | Wait, call a locksmith for Coins, or climb the balcony |
+| Emergency    | Trigger                                  | The loop                                                       |
+| ------------ | ---------------------------------------- | -------------------------------------------------------------- |
+| Kitchen fire | Cooking unattended past a timer          | Grab the extinguisher object, or it spreads and costs a repair |
+| Flood        | Washer broken and used, or a tap left on | Mop it, or cleanliness crashes and the floor needs replacing   |
+| Power cut    | An event, or too many appliances at once | Find the fuse box in the hall, or the evening is dark          |
+| Lockout      | A prank, or nobody has the key           | Wait, call a locksmith for Coins, or climb the balcony         |
 
 **What the player does:** an alarm, a visible hazard in the room, a timer, and
 one or two objects that fix it. Everybody present can help; helping is
@@ -371,12 +371,12 @@ The in-flat version costs a fraction and is used every session.
 The sofa, the TV and the console already exist as object kinds. What is
 missing is that they are **single-player timers**. Make them shared:
 
-| Activity | Shape | Reward |
-| --- | --- | --- |
-| Film night | Everyone on the sofa for an hour, blocks the living room | High sanity for all, a shared memory |
-| Couch co-op | Two players, a shared score on the TV | Social and sanity, a bragging title |
-| Music on | Anyone can start it, everyone in earshot gains sanity, raises night noise | Cheap, ambient, and a source of argument |
-| Balcony sit | Two players, quiet, long | The highest sanity-per-minute in the game, but it costs the most time |
+| Activity    | Shape                                                                     | Reward                                                                |
+| ----------- | ------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| Film night  | Everyone on the sofa for an hour, blocks the living room                  | High sanity for all, a shared memory                                  |
+| Couch co-op | Two players, a shared score on the TV                                     | Social and sanity, a bragging title                                   |
+| Music on    | Anyone can start it, everyone in earshot gains sanity, raises night noise | Cheap, ambient, and a source of argument                              |
+| Balcony sit | Two players, quiet, long                                                  | The highest sanity-per-minute in the game, but it costs the most time |
 
 The pattern is the shared-activity pattern from
 `SOCIAL_AND_MULTIPLAYER.md` section 7: a shared object, a participant list, a
@@ -469,41 +469,41 @@ the full version.
 
 Highest first. This is the build order recommendation.
 
-| Rank | System | Gate | Cost | Why here |
-| --- | --- | --- | --- | --- |
-| 1 | Pantry and food ownership | Gate 2 | M | Makes the game's central joke mechanical |
-| 2 | House rules and voting | Gate 2 | S | Players change the rules; almost free |
-| 3 | Household competitions | Gate 2 | S | Stakes on existing verbs, zero new mechanics |
-| 4 | Pets | Gate 2 | M | Shared responsibility, visible favouritism, cheap NPC |
-| 5 | Household emergencies | Gate 2 | S | The game's only forced-co-operation beat |
-| 6 | Collections | Gate 2 | S | Gaps retain players; shelves already exist |
-| 7 | Transport as a choice | Gate 2 | S | A real trade-off made many times a session |
-| 8 | Personal storage, breakable chest | Gate 2 | S | Makes "mine" a decision |
-| 9 | In-flat shared leisure | Gate 2 | S | The release valve in a game made of friction |
-| 10 | Repairs and object condition | Gate 2 | S | Behaviour-caused costs; gives Handiness a job |
-| 11 | Photo album | Gate 2 | S | Pays for furnishing; low risk without the feed |
-| 12 | Weather, three consequences | Gate 2 | S | Only if the three consequences ship with it |
-| 13 | Hobbies and artefacts | Gate 2 | M | Time becomes a permanent visible object |
-| 14 | Visits, birthdays, celebrations | later | M | Gives the flat's state an outside audience |
-| 15 | Renovation | later | M | "I changed my home" without runtime geometry |
-| 16 | Moving home | later | L | Mostly glue; strong progression beat |
-| 17 | Market stall | later | M | The cheap version of the business fantasy |
-| 18 | Three venues (cinema, arcade, park) | later | L | Group outings schedule real sessions |
-| 19 | Seasons and festivals | later | M | Build when there is a live game to run them for |
-| 20 | The social feed | later | M + staff | Needs moderation before it can exist |
+| Rank | System                              | Gate   | Cost      | Why here                                              |
+| ---- | ----------------------------------- | ------ | --------- | ----------------------------------------------------- |
+| 1    | Pantry and food ownership           | Gate 2 | M         | Makes the game's central joke mechanical              |
+| 2    | House rules and voting              | Gate 2 | S         | Players change the rules; almost free                 |
+| 3    | Household competitions              | Gate 2 | S         | Stakes on existing verbs, zero new mechanics          |
+| 4    | Pets                                | Gate 2 | M         | Shared responsibility, visible favouritism, cheap NPC |
+| 5    | Household emergencies               | Gate 2 | S         | The game's only forced-co-operation beat              |
+| 6    | Collections                         | Gate 2 | S         | Gaps retain players; shelves already exist            |
+| 7    | Transport as a choice               | Gate 2 | S         | A real trade-off made many times a session            |
+| 8    | Personal storage, breakable chest   | Gate 2 | S         | Makes "mine" a decision                               |
+| 9    | In-flat shared leisure              | Gate 2 | S         | The release valve in a game made of friction          |
+| 10   | Repairs and object condition        | Gate 2 | S         | Behaviour-caused costs; gives Handiness a job         |
+| 11   | Photo album                         | Gate 2 | S         | Pays for furnishing; low risk without the feed        |
+| 12   | Weather, three consequences         | Gate 2 | S         | Only if the three consequences ship with it           |
+| 13   | Hobbies and artefacts               | Gate 2 | M         | Time becomes a permanent visible object               |
+| 14   | Visits, birthdays, celebrations     | later  | M         | Gives the flat's state an outside audience            |
+| 15   | Renovation                          | later  | M         | "I changed my home" without runtime geometry          |
+| 16   | Moving home                         | later  | L         | Mostly glue; strong progression beat                  |
+| 17   | Market stall                        | later  | M         | The cheap version of the business fantasy             |
+| 18   | Three venues (cinema, arcade, park) | later  | L         | Group outings schedule real sessions                  |
+| 19   | Seasons and festivals               | later  | M         | Build when there is a live game to run them for       |
+| 20   | The social feed                     | later  | M + staff | Needs moderation before it can exist                  |
 
 ---
 
 ## 17. What each system needs before it can start
 
-| Prerequisite | Blocks |
-| --- | --- |
-| Persistent identity and save (Gate 2) | Everything in this file, without exception |
-| The AI decision loop (Gate 2) | Pets, visits, social initiation, emergencies with AI help |
-| Memory and relationships (Gate 2) | House rules, competitions, gifts, visits |
-| A second venue (Gate 2) | Transport, jobs, shops, collections found abroad, outings |
-| Inventory (Gate 2) | Pantry, collections, hobbies, storage, moving |
-| Moderation (unstaffed today) | The feed, free text, player-to-player transfers |
+| Prerequisite                          | Blocks                                                    |
+| ------------------------------------- | --------------------------------------------------------- |
+| Persistent identity and save (Gate 2) | Everything in this file, without exception                |
+| The AI decision loop (Gate 2)         | Pets, visits, social initiation, emergencies with AI help |
+| Memory and relationships (Gate 2)     | House rules, competitions, gifts, visits                  |
+| A second venue (Gate 2)               | Transport, jobs, shops, collections found abroad, outings |
+| Inventory (Gate 2)                    | Pantry, collections, hobbies, storage, moving             |
+| Moderation (unstaffed today)          | The feed, free text, player-to-player transfers           |
 
 The first row is the whole message of this document set: **Gate 2 is not a
 feature gate, it is a prerequisite gate**, and the right next prompt after the

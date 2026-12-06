@@ -10,15 +10,15 @@ before a single line of anything described here is written. That is the
 founder's own rule 11 in `docs/global/00-FOUNDER-BRIEF.md`, and this folder does
 not loosen it.
 
-| File | What it settles |
-| --- | --- |
-| `ADMIN_MASTER_SPEC.md` | The twenty-two admin areas, what each does, who may use it, what it reads and writes, and which gate it belongs to. Also the proposed stack. |
-| `ROLES_AND_PERMISSIONS.md` | The seven roles and the full capability matrix. The permission, audit and approval model that every other file depends on. |
-| `COUNTRY_MANAGEMENT.md` | Creating, researching, editing, publishing and retiring a country and its cities. |
-| `PLAYER_MANAGEMENT.md` | Accounts, progression, support actions, moderation and the limits on touching a player's save. |
-| `ECONOMY_CONTROL.md` | Prices, wages, rents, sinks and faucets, currency grants, and the two-person rule that guards them. |
-| `CONTENT_APPROVAL.md` | The draft to review to approval to publish to rollback workflow, with states, transitions and who may make each one. |
-| `ADMIN_USER_GUIDE.md` | Written for a non-technical administrator. How to do the twelve things people actually do. |
+| File                       | What it settles                                                                                                                              |
+| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ADMIN_MASTER_SPEC.md`     | The twenty-two admin areas, what each does, who may use it, what it reads and writes, and which gate it belongs to. Also the proposed stack. |
+| `ROLES_AND_PERMISSIONS.md` | The seven roles and the full capability matrix. The permission, audit and approval model that every other file depends on.                   |
+| `COUNTRY_MANAGEMENT.md`    | Creating, researching, editing, publishing and retiring a country and its cities.                                                            |
+| `PLAYER_MANAGEMENT.md`     | Accounts, progression, support actions, moderation and the limits on touching a player's save.                                               |
+| `ECONOMY_CONTROL.md`       | Prices, wages, rents, sinks and faucets, currency grants, and the two-person rule that guards them.                                          |
+| `CONTENT_APPROVAL.md`      | The draft to review to approval to publish to rollback workflow, with states, transitions and who may make each one.                         |
+| `ADMIN_USER_GUIDE.md`      | Written for a non-technical administrator. How to do the twelve things people actually do.                                                   |
 
 ## Where this sits in the wider documentation
 

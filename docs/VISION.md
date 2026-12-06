@@ -4,8 +4,8 @@ Written 2026-12-05 from the founder's newest direction (the ROOMATE app board,
 the isometric room references in `docs/refs/brand/`, and the batch 1–10
 development blueprint). **Every agent on this build reads this file first.**
 
-Where this file and `docs/VISUAL_TARGET.md` disagree on the *interface*, this
-file wins and the older file is corrected. Where they disagree on the *world*,
+Where this file and `docs/VISUAL_TARGET.md` disagree on the _interface_, this
+file wins and the older file is corrected. Where they disagree on the _world_,
 the green apartment references (03–06) still win.
 
 ---
@@ -55,23 +55,23 @@ a gold swash.
 
 ### Interface palette (dark chrome, gold brand)
 
-| Role | Hex | Use |
-| --- | --- | --- |
-| Night deep | `#171233` | App background, lowest layer |
-| Night | `#221a4a` | Screen background gradient top |
-| Night lift | `#2e2459` | Raised surface, cards, sheets |
-| Night edge | `#4b3d86` | Card borders, dividers |
-| Gold | `#f5b427` | Primary action, wordmark face, highlights |
-| Gold deep | `#c8830d` | Bevel under gold, pressed state |
-| Violet | `#7c4ddb` | Create / customise category |
-| Jade | `#2f9e6a` | Settings / confirm / success |
-| Coral | `#e0533f` | Leaderboard / danger / alert |
-| Cream | `#fff6e4` | Text on dark, in-world dialogue panels |
-| Cream soft | `#cfc3e8` | Secondary text on dark |
-| Ink | `#120e26` | Outlines, text on gold |
+| Role       | Hex       | Use                                       |
+| ---------- | --------- | ----------------------------------------- |
+| Night deep | `#171233` | App background, lowest layer              |
+| Night      | `#221a4a` | Screen background gradient top            |
+| Night lift | `#2e2459` | Raised surface, cards, sheets             |
+| Night edge | `#4b3d86` | Card borders, dividers                    |
+| Gold       | `#f5b427` | Primary action, wordmark face, highlights |
+| Gold deep  | `#c8830d` | Bevel under gold, pressed state           |
+| Violet     | `#7c4ddb` | Create / customise category               |
+| Jade       | `#2f9e6a` | Settings / confirm / success              |
+| Coral      | `#e0533f` | Leaderboard / danger / alert              |
+| Cream      | `#fff6e4` | Text on dark, in-world dialogue panels    |
+| Cream soft | `#cfc3e8` | Secondary text on dark                    |
+| Ink        | `#120e26` | Outlines, text on gold                    |
 
 Nothing is pure white or pure black. No purple **gradient web-app** look — the
-violet here is a *category colour on a flat card*, not a hero gradient.
+violet here is a _category colour on a flat card_, not a hero gradient.
 
 ### Component language
 
@@ -125,15 +125,15 @@ Commercial district → Entertainment → Workplaces → Social spaces.
 
 Apartment areas and what they are for:
 
-| Area | Activities |
-| --- | --- |
-| Living room | TV, gaming, conversations, relaxing |
-| Kitchen | Cooking, eating, stealing food, washing dishes |
-| Bedrooms | Sleep, wardrobe, personal storage |
-| Bathroom | Shower, toilet, brushing teeth |
-| Balcony | Conversations, relaxation, parties |
-| Hallways | Roommate encounters, arguments |
-| Laundry | Washing, drying, folding |
+| Area        | Activities                                     |
+| ----------- | ---------------------------------------------- |
+| Living room | TV, gaming, conversations, relaxing            |
+| Kitchen     | Cooking, eating, stealing food, washing dishes |
+| Bedrooms    | Sleep, wardrobe, personal storage              |
+| Bathroom    | Shower, toilet, brushing teeth                 |
+| Balcony     | Conversations, relaxation, parties             |
+| Hallways    | Roommate encounters, arguments                 |
+| Laundry     | Washing, drying, folding                       |
 
 Mechanics the blueprint commits to: every major object has interactions;
 characters move independently; roommates can interrupt each other; furniture
@@ -152,7 +152,7 @@ These are in scope now, because they are what separates a demo from a game:
 
 1. A boot and title sequence with the wordmark, not a white flash.
 2. A Home screen with a profile, a coin balance and real menu rows.
-3. Character creation that is a *screen*, not a dropdown: three raccoons on
+3. Character creation that is a _screen_, not a dropdown: three raccoons on
    pedestals, turning, a name field, a personality pick.
 4. A HUD in the flat: needs meters, the day and clock, the room you are in.
 5. Needs that actually tick, and objects that actually change them.

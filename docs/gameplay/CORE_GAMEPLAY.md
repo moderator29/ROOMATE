@@ -16,19 +16,19 @@ documents do not loosen it.
 
 Everything here carries a gate:
 
-| Tag | Meaning |
-| --- | --- |
+| Tag      | Meaning                                                                                                                                      |
+| -------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
 | `Gate 1` | In the Clean Demo. Either already in `packages/sim` and `packages/content`, or a small addition to it that the demo needs to read as a game. |
-| `Gate 2` | The first expansion gate: persistence, identity, pack loading, the neighbourhood. Designed now so it is additive, never a rewrite. |
-| `later` | Gate 3 and beyond. Shaped now so the data models do not have to move. |
+| `Gate 2` | The first expansion gate: persistence, identity, pack loading, the neighbourhood. Designed now so it is additive, never a rewrite.           |
+| `later`  | Gate 3 and beyond. Shaped now so the data models do not have to move.                                                                        |
 
 And a provenance tag:
 
-| Tag | Meaning |
-| --- | --- |
-| **Decided** | Already settled in code, `docs/DECISIONS.md`, `docs/BUILD_SPEC.md` or `docs/VISION.md`. Repeated here, not re-decided. |
-| **Built** | Exists in the repository today. Named with its file. |
-| **Proposal** | Invented by this document set. Not approved. Marked every time. |
+| Tag          | Meaning                                                                                                                |
+| ------------ | ---------------------------------------------------------------------------------------------------------------------- |
+| **Decided**  | Already settled in code, `docs/DECISIONS.md`, `docs/BUILD_SPEC.md` or `docs/VISION.md`. Repeated here, not re-decided. |
+| **Built**    | Exists in the repository today. Named with its file.                                                                   |
+| **Proposal** | Invented by this document set. Not approved. Marked every time.                                                        |
 
 ---
 
@@ -99,16 +99,16 @@ player's spending is your problem.
 immediately understand what to do, and start enjoying yourself without feeling
 lost.
 
-| Minute | What happens | What it teaches |
-| --- | --- | --- |
-| 0:00 | Boot, wordmark, Title. One gold button: Play. | The game has a face. |
-| 0:20 | Create your raccoon: three on pedestals, a name, a personality. | You are somebody specific. |
-| 1:00 | The flat loads. The camera settles on your raccoon. One action tag glows: the fridge. | Objects are the verbs. |
-| 1:30 | You eat. Hunger jumps, a mark pops, a coin leaves the jar. | Actions cost and pay. |
-| 2:30 | The quest card appears bottom left: Pay the Rent, 2,000 Coins by Day 7. | There is a clock on this. |
-| 4:00 | A roommate walks in and says something about the washing up. | The flat is populated and it has opinions. |
-| 6:00 | A house event fires with two choices. | Events are decisions, not toasts. |
-| 9:00 | The clock tints to evening. Energy is low. The bed has a tag. | The day is a shape. |
+| Minute | What happens                                                                          | What it teaches                            |
+| ------ | ------------------------------------------------------------------------------------- | ------------------------------------------ |
+| 0:00   | Boot, wordmark, Title. One gold button: Play.                                         | The game has a face.                       |
+| 0:20   | Create your raccoon: three on pedestals, a name, a personality.                       | You are somebody specific.                 |
+| 1:00   | The flat loads. The camera settles on your raccoon. One action tag glows: the fridge. | Objects are the verbs.                     |
+| 1:30   | You eat. Hunger jumps, a mark pops, a coin leaves the jar.                            | Actions cost and pay.                      |
+| 2:30   | The quest card appears bottom left: Pay the Rent, 2,000 Coins by Day 7.               | There is a clock on this.                  |
+| 4:00   | A roommate walks in and says something about the washing up.                          | The flat is populated and it has opinions. |
+| 6:00   | A house event fires with two choices.                                                 | Events are decisions, not toasts.          |
+| 9:00   | The clock tints to evening. Energy is low. The bed has a tag.                         | The day is a shape.                        |
 
 Nothing in that ten minutes is a tutorial overlay. The teaching is in the order
 things appear. **Proposal:** a single first-session director in
@@ -190,18 +190,18 @@ section 2 explains why nothing economic is worth building before it.
 
 ## 6. The documents
 
-| File | What it covers |
-| --- | --- |
-| `CORE_GAMEPLAY.md` | This file. Loops, rules, gates, the system map. |
-| `CHARACTER_SYSTEM.md` | Identity, personality, skills, progression, appearance. |
-| `NEEDS_AND_EMOTIONS.md` | The five needs, moods, memory, relationships, the simulation intelligence layer. |
-| `DAILY_LIFE.md` | The clock, routines, rooms, chores, household management, moving and storage. |
-| `JOBS_AND_ECONOMY.md` | Work, money, rent, bills, shops, personal businesses. |
-| `SOCIAL_AND_MULTIPLAYER.md` | Sessions, presence, friendship, pranks, arguments, parties, governance. |
-| `HOUSING_AND_PROPERTY.md` | Flats, furnishing, upgrades, construction and property development. |
-| `PETS_AND_VEHICLES.md` | Animal companions and personal transport. |
-| `EVENTS_AND_QUESTS.md` | The event director, quest kinds, seasons, weather, festivals. |
-| `MISSING_SYSTEMS.md` | All fifteen areas from the founder's brief, each with a loop, a cost and a gate. |
+| File                        | What it covers                                                                   |
+| --------------------------- | -------------------------------------------------------------------------------- |
+| `CORE_GAMEPLAY.md`          | This file. Loops, rules, gates, the system map.                                  |
+| `CHARACTER_SYSTEM.md`       | Identity, personality, skills, progression, appearance.                          |
+| `NEEDS_AND_EMOTIONS.md`     | The five needs, moods, memory, relationships, the simulation intelligence layer. |
+| `DAILY_LIFE.md`             | The clock, routines, rooms, chores, household management, moving and storage.    |
+| `JOBS_AND_ECONOMY.md`       | Work, money, rent, bills, shops, personal businesses.                            |
+| `SOCIAL_AND_MULTIPLAYER.md` | Sessions, presence, friendship, pranks, arguments, parties, governance.          |
+| `HOUSING_AND_PROPERTY.md`   | Flats, furnishing, upgrades, construction and property development.              |
+| `PETS_AND_VEHICLES.md`      | Animal companions and personal transport.                                        |
+| `EVENTS_AND_QUESTS.md`      | The event director, quest kinds, seasons, weather, festivals.                    |
+| `MISSING_SYSTEMS.md`        | All fifteen areas from the founder's brief, each with a loop, a cost and a gate. |
 
 ---
 
@@ -210,13 +210,13 @@ section 2 explains why nothing economic is worth building before it.
 Summed from the per-system costs in the other nine documents, at one
 experienced full-time developer, with art excluded.
 
-| Block | Cost | Gate |
-| --- | --- | --- |
-| Finishing the Clean Demo as specified | — (in flight) | Gate 1 |
-| Gate 1 additions proposed here | about 3 weeks | Gate 1 |
-| Identity, save and the simulation intelligence layer | about 10 weeks | Gate 2 |
+| Block                                                 | Cost           | Gate   |
+| ----------------------------------------------------- | -------------- | ------ |
+| Finishing the Clean Demo as specified                 | — (in flight)  | Gate 1 |
+| Gate 1 additions proposed here                        | about 3 weeks  | Gate 1 |
+| Identity, save and the simulation intelligence layer  | about 10 weeks | Gate 2 |
 | Neighbourhood, jobs, housing, pets, vehicles, weather | about 26 weeks | Gate 2 |
-| The ten `later` systems in `MISSING_SYSTEMS.md` | about 60 weeks | later |
+| The ten `later` systems in `MISSING_SYSTEMS.md`       | about 60 weeks | later  |
 
 That last line is the honest one. The fifteen missing systems in the founder's
 brief are **more than a year of full-time engineering on top of the global

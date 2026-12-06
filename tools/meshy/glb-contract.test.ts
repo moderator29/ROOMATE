@@ -47,7 +47,7 @@ describe.each(MODELS)('$id.glb honours the model contract', ({ path }) => {
     expect(r.joints).toBeGreaterThan(0);
   });
 
-  it('carries exactly the three clips the controller blends, each with keyframes', async () => {
+  it('carries exactly the clips the controller blends, each with keyframes', async () => {
     const r = await report();
     expect([...r.clips].sort()).toEqual([...CONTRACT.clips].sort());
     expect(r.emptyClips).toEqual([]);

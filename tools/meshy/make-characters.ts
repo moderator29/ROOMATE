@@ -30,21 +30,40 @@ const COST: Record<Stage, number> = {
   mesh: 15, // Image to 3D, Smart Topology + meshy-n1 2K texture
   rigCheck: 1,
   rig: 5,
-  animation: 9, // 3 credits per action, three actions
+  animation: 9, // the first three-clip run, kept for the audit trail
+  animationFull: 30, // 3 credits per action, ten actions
 };
-const COST_PER_CHARACTER = COST.mesh + COST.rigCheck + COST.rig + COST.animation;
 
-/** Hard ceiling set by prompt 01. Going past it needs Stainless to say yes. */
-const CREDIT_BUDGET = 600;
+/** Credits per action on /animations, from the pricing page. */
+const CREDITS_PER_ACTION = 3;
+
+const COST_PER_CHARACTER = COST.mesh + COST.rigCheck + COST.rig + COST.animationFull;
+
+/** Hard ceiling set by prompt 01, raised to 1000 for the action clips (6 Dec). */
+const CREDIT_BUDGET = 1000;
 
 /**
  * Library animations, from GET /openapi/v2/animations/library.
- * A relaxed idle, a casual walk and a light jog, the same three for everyone.
+ *
+ * The first three are locomotion. The rest are the poses the interaction
+ * catalogue has always named in its `anim` field and never had: without them
+ * every chore in the flat plays as a progress ring over a standing idle.
+ *
+ * The library has no mop, wipe or scrub. `Scheming_Hand_Rub` is the closest
+ * washing motion in it, and the rig's forward lean carries it over a sink.
+ * Replace it the day a better one appears.
  */
 const ACTIONS = [
   { actionId: 0, key: 'Idle', clip: 'idle' },
   { actionId: 30, key: 'Casual_Walk', clip: 'walk' },
   { actionId: 14, key: 'Run_02', clip: 'run' },
+  { actionId: 33, key: 'Chair_Sit_Idle_M', clip: 'sit' },
+  { actionId: 267, key: 'Sleep_Normally', clip: 'lie' },
+  { actionId: 318, key: 'Scheming_Hand_Rub', clip: 'scrub' },
+  { actionId: 276, key: 'Male_Bend_Over_Pick_Up', clip: 'reach' },
+  { actionId: 285, key: 'open_door', clip: 'stand-use' },
+  { actionId: 315, key: 'Hand_on_Hip_Gesture', clip: 'lean' },
+  { actionId: 342, key: 'Stand_and_Drink', clip: 'eat' },
 ] as const;
 
 const CLIP_MAPPING: Record<string, string> = Object.fromEntries(
@@ -207,10 +226,17 @@ async function makeCharacter(
   });
 
   // 4. Join idle, walk and run into one GLB.
-  const anim = await runStage<AnimationOutput>(client, store, job.id, 'animation', '/animations', {
-    rig_task_id: rig.taskId,
-    action_ids: ACTIONS.map((a) => a.actionId),
-  });
+  const anim = await runStage<AnimationOutput>(
+    client,
+    store,
+    job.id,
+    'animationFull',
+    '/animations',
+    {
+      rig_task_id: rig.taskId,
+      action_ids: ACTIONS.map((a) => a.actionId),
+    },
+  );
 
   const glbUrl = anim.output.animation_glb_url;
   if (!glbUrl) throw new Error('Animation task produced no GLB');
@@ -285,7 +311,7 @@ async function main(): Promise<void> {
   const alreadySpent = store.totalCreditsSpent;
   const toSpend = jobs.reduce((sum, job) => {
     let cost = 0;
-    for (const stage of ['mesh', 'rigCheck', 'rig', 'animation'] as const) {
+    for (const stage of ['mesh', 'rigCheck', 'rig', 'animationFull'] as const) {
       if (!store.succeededTaskId(job.id, stage) && !store.pendingTaskId(job.id, stage)) {
         cost += COST[stage];
       }
@@ -296,7 +322,8 @@ async function main(): Promise<void> {
   console.log('Plan');
   console.log(`  characters         ${jobs.map((j) => j.id).join(', ')}`);
   console.log(
-    `  cost per character ${COST_PER_CHARACTER} credits (mesh 15, check 1, rig 5, animation 9)`,
+    `  cost per character ${COST_PER_CHARACTER} credits ` +
+      `(mesh 15, check 1, rig 5, animation ${ACTIONS.length} x ${CREDITS_PER_ACTION})`,
   );
   console.log(`  already spent      ${alreadySpent} credits, all time (never reset by --force)`);
   console.log(`  still to spend     ${toSpend} credits`);

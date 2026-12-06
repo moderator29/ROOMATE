@@ -13,17 +13,17 @@ eight.
 
 ## The shape of it
 
-| Gate | Name | Length | First time it is worth money | Risk |
-| --- | --- | --- | --- | --- |
-| 1 | **Clean Demo** — in flight | — | no | low |
-| 2 | Foundations: identity, persistence, packs | 8–10 weeks | no | medium |
-| 3 | One second country, end to end | 10–12 weeks | no | medium |
-| 4 | The travel journey | 12–14 weeks | no | medium |
-| 5 | Documents and immigration | 8–10 weeks | no | **highest** |
-| 6 | Social across borders | 14–16 weeks | indirectly | high |
-| 7 | Economy, property, leaderboards, seasons | 14–16 weeks | **yes** | high |
-| 8 | Admin panel and the content pipeline | 12–14 weeks | no | medium |
-| 9 | Scale to the catalogue: ten open, ninety listed | ongoing | yes | medium |
+| Gate | Name                                            | Length      | First time it is worth money | Risk        |
+| ---- | ----------------------------------------------- | ----------- | ---------------------------- | ----------- |
+| 1    | **Clean Demo** — in flight                      | —           | no                           | low         |
+| 2    | Foundations: identity, persistence, packs       | 8–10 weeks  | no                           | medium      |
+| 3    | One second country, end to end                  | 10–12 weeks | no                           | medium      |
+| 4    | The travel journey                              | 12–14 weeks | no                           | medium      |
+| 5    | Documents and immigration                       | 8–10 weeks  | no                           | **highest** |
+| 6    | Social across borders                           | 14–16 weeks | indirectly                   | high        |
+| 7    | Economy, property, leaderboards, seasons        | 14–16 weeks | **yes**                      | high        |
+| 8    | Admin panel and the content pipeline            | 12–14 weeks | no                           | medium      |
+| 9    | Scale to the catalogue: ten open, ninety listed | ongoing     | yes                          | medium      |
 
 Roughly **eighteen to twenty-four months** of a small team from the end of
 Gate 1 to Gate 9, excluding the research line, which runs in parallel from
@@ -36,7 +36,7 @@ which is a real possibility worth watching for.
 
 ---
 
-## Gate 1 — Clean Demo *(in flight, not this document's work)*
+## Gate 1 — Clean Demo _(in flight, not this document's work)_
 
 The only thing this document adds to Gate 1 is the eight cheap items in
 `01 §6`, about one working day in total, none of which changes what the
@@ -68,6 +68,7 @@ and `rooms/*`; `apps/client/src/net/*`, `state/profile.ts`,
 `scene/Apartment.tsx`; new `packages/packs`, `packages/world`, `tools/packs`.
 
 **Acceptance criteria.**
+
 1. The demo plays identically to approved Gate 1, from a seed pack loaded at
    runtime rather than imported.
 2. A player closing the browser and returning keeps their raccoon, name,
@@ -115,6 +116,7 @@ and `VenueRoom`; new world map and country card screens; `packages/world`
 place graph.
 
 **Acceptance criteria.**
+
 1. A player reaches a second country's street, walks it, enters five venues
    and does something in each.
 2. The city bundle downloads inside the budget in `01 §4.12` and the street
@@ -154,6 +156,7 @@ room; the flight as the download window.
 `apps/client/src/packs/loader.ts`.
 
 **Acceptance criteria.**
+
 1. A complete first journey takes 12–18 minutes and a repeat 3–5.
 2. Every failure state is survivable: missed flight, failed download,
    disconnection mid-flight, delayed bag. Tested explicitly, each one.
@@ -190,6 +193,7 @@ with the deliberately identity-free signature in `08 §5`. Deny-lists in
 (`arrival` section), four venue scenes, five screens, the notice component.
 
 **Acceptance criteria.**
+
 1. A complete folder, fee paid, appointment attended, no overstay is
    **always** granted. Asserted as a property test over the whole input space.
 2. `decideApplication` takes no identity input. Asserted by the type
@@ -219,9 +223,10 @@ festivals from the pack calendars, second homes, and the full safety
 apparatus — filter, reporting, blocking, phrase wheel.
 
 **Dependencies.** Gates 2–5. A moderation operating model and at least one
-person to run it. Moderation is a *staffing* dependency, not a code one.
+person to run it. Moderation is a _staffing_ dependency, not a code one.
 
 **Acceptance criteria.**
+
 1. The home-progression guarantee holds under every tested interruption.
 2. A visitor in a host's flat cannot take, enter or change anything the
    permission model forbids — enforced server-side, tested hostilely.
@@ -250,6 +255,7 @@ and — if confirmed — the cosmetic and seasonal-pass monetisation.
 (`01 §8`, question 5).
 
 **Acceptance criteria.**
+
 1. Every board score is recomputable from an event log.
 2. Each board ran a full shadow season before going live (`10 §6`).
 3. No purchasable item affects any board, any document outcome or any
@@ -278,6 +284,7 @@ pulled forward to run alongside Gate 6 if the research team is staffed first,
 and that is the single most useful schedule change available.
 
 **Acceptance criteria.**
+
 1. A non-engineer authors a pack from blank to submitted in a day.
 2. A publish and a rollback each take under a minute with no engineer.
 3. Country-scoped roles are enforced at the database, proven by a test that

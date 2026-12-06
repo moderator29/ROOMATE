@@ -248,6 +248,7 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
             verb: state.action.effects.verb,
             label: state.action.label,
             verbLabel: state.action.verbLabel,
+            anim: state.action.effects.anim,
             progress: 1 - state.action.remainingMinutes / Math.max(1, state.action.totalMinutes),
           }
         : null,

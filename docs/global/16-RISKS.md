@@ -211,7 +211,7 @@ do is agree with that rule rather than erode it.
 **What I would do.**
 
 1. **Do not start Gate 2 until Gate 1 is approved** and has been put in front
-   of people who are not in the studio. Not just approved — *played*.
+   of people who are not in the studio. Not just approved — _played_.
 2. **Do the eight cheap items in `01 §6` and nothing else** from this set
    during Gate 1. One day, no visible change, no risk to the demo.
 3. **Treat Gate 3 as the real decision point.** One second country, end to
@@ -230,17 +230,17 @@ do is agree with that rule rather than erode it.
 
 ## One thing in the brief I think is a mistake
 
-The brief's requirement 1 asks to *"research all 100 countries individually"*
-and requirement 2 for *"100 Country Packs"* before launch. Those two
+The brief's requirement 1 asks to _"research all 100 countries individually"_
+and requirement 2 for _"100 Country Packs"_ before launch. Those two
 requirements, taken together and taken literally, are not achievable at the
 quality standard the same requirement sets, by roughly an order of magnitude
 of effort (`03 §7`).
 
-They do not need to be. The requirement that *matters* — that no country is a
+They do not need to be. The requirement that _matters_ — that no country is a
 template with a flag swapped — is fully satisfied by ten researched countries
 and a visible, honest ladder for the rest. A hundred `listed` destinations on
 the world map gives the founder the global scale they are after on day one.
-Promising a hundred *researched* destinations on day one risks delivering
+Promising a hundred _researched_ destinations on day one risks delivering
 neither the scale nor the quality.
 
 The second, smaller thing: **the flag-and-landmark visual direction in

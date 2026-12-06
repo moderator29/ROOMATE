@@ -28,23 +28,23 @@ documents agree, which is worth saying plainly before listing the gaps.
 
 ## 1. The fifteen gameplay areas, mapped
 
-| Area (third brief §1) | Covered? | Where |
-| --- | --- | --- |
-| Pets and animal companions | **No** | New, below |
-| Vehicles and personal transport | Partly | `12 §12`, `14` rank 18 — public transport is designed, personal vehicles are not |
-| Weather, seasons and environment | Yes | `14` rank 5; `02` `cities.climate` |
-| Family and life relationships | **No** | New, below |
-| Construction and property development | Partly | `10 §2` property tier 3; development is not designed |
-| Creativity and hobbies | Partly | `14` ranks 9, 12, 15 |
-| Sports and competition | Yes | `12 §19`, `10 §4` board 9 |
-| Media and content creation | Partly | `14` rank 9 (photo mode) |
-| Emergency and public services | Partly | `12 §15` clinic; wider services not designed |
-| Community and neighbourhood governance | Yes | `12 §20`, `14` ranks 7, 13 |
-| Moving and storage | Partly | `09 §6` relocation; storage is not designed |
-| Household management | Yes | Exists already in `packages/sim/src/economy` |
-| Entertainment and leisure | Yes | `12 §17`, `§18`, `§19` |
-| Knowledge and discovery | Yes | `12 §11`, `14` ranks 6, 8, 21 |
-| Personal businesses and entrepreneurship | Yes | `14` rank 17 |
+| Area (third brief §1)                    | Covered? | Where                                                                            |
+| ---------------------------------------- | -------- | -------------------------------------------------------------------------------- |
+| Pets and animal companions               | **No**   | New, below                                                                       |
+| Vehicles and personal transport          | Partly   | `12 §12`, `14` rank 18 — public transport is designed, personal vehicles are not |
+| Weather, seasons and environment         | Yes      | `14` rank 5; `02` `cities.climate`                                               |
+| Family and life relationships            | **No**   | New, below                                                                       |
+| Construction and property development    | Partly   | `10 §2` property tier 3; development is not designed                             |
+| Creativity and hobbies                   | Partly   | `14` ranks 9, 12, 15                                                             |
+| Sports and competition                   | Yes      | `12 §19`, `10 §4` board 9                                                        |
+| Media and content creation               | Partly   | `14` rank 9 (photo mode)                                                         |
+| Emergency and public services            | Partly   | `12 §15` clinic; wider services not designed                                     |
+| Community and neighbourhood governance   | Yes      | `12 §20`, `14` ranks 7, 13                                                       |
+| Moving and storage                       | Partly   | `09 §6` relocation; storage is not designed                                      |
+| Household management                     | Yes      | Exists already in `packages/sim/src/economy`                                     |
+| Entertainment and leisure                | Yes      | `12 §17`, `§18`, `§19`                                                           |
+| Knowledge and discovery                  | Yes      | `12 §11`, `14` ranks 6, 8, 21                                                    |
+| Personal businesses and entrepreneurship | Yes      | `14` rank 17                                                                     |
 
 **Four genuinely new, with the eight-question treatment.**
 
@@ -74,7 +74,7 @@ documents agree, which is worth saying plainly before listing the gaps.
   a bed, a lead.
 - **Build.** Medium. **Four weeks**, and it is a strong candidate for Gate 7.
 
-### Family and life relationships *(kept appropriate to the rating)*
+### Family and life relationships _(kept appropriate to the rating)_
 
 - **Why.** The brief's own framing is right: appropriate to the audience. The
   version that fits ROOMATE is **chosen family and relationships of
@@ -137,7 +137,7 @@ The third brief's section 2 asks for twelve behaviours: independent decisions,
 daily schedules, memory, emotions, navigation, object intelligence, social AI,
 relationship AI, an event engine, world simulation, autonomy and context
 awareness. The worked example is the dishes: a roommate notices, and
-*depending on personality and relationship* washes them, ignores them, or
+_depending on personality and relationship_ washes them, ignores them, or
 starts an argument.
 
 **This is correctly identified as the biggest gap, and it is not a global
@@ -158,16 +158,19 @@ perfectly; a system with internal timers and `Math.random` would not.
 ```ts
 // packages/sim/src/agents/  (proposal, core engine, not global)
 export interface AgentState {
-  readonly personality: PersonalityId;        // exists: packages/content/src/personalities.ts
-  readonly needs: Needs;                      // exists
+  readonly personality: PersonalityId; // exists: packages/content/src/personalities.ts
+  readonly needs: Needs; // exists
   readonly mood: Mood;
-  readonly memory: readonly MemoryEntry[];    // bounded, decaying
+  readonly memory: readonly MemoryEntry[]; // bounded, decaying
   readonly relationships: Readonly<Record<string, Relationship>>;
-  readonly schedule: DailySchedule;           // from the pack's rhythm section
+  readonly schedule: DailySchedule; // from the pack's rhythm section
   readonly current: ActionId | null;
 }
 export function chooseAction(
-  agent: AgentState, world: WorldView, ruleset: Ruleset, rng: RngState
+  agent: AgentState,
+  world: WorldView,
+  ruleset: Ruleset,
+  rng: RngState,
 ): { action: ActionId; state: AgentState; rng: RngState };
 ```
 
@@ -181,7 +184,7 @@ invariant as everything else here.
 
 **3. Feed its reactions from the pack's social section.** `02`'s
 `social.frictions` is literally a list of "action → reaction": things a player
-can do that would be rude *here*. That is the lookup table for context-aware
+can do that would be rude _here_. That is the lookup table for context-aware
 reactions, and it means shoes-on-indoors reads differently in Tokyo than in
 London from one data field rather than a branch in the code.
 
@@ -234,14 +237,14 @@ top-level files). Another agent is building that out.
 
 How this set maps into it, when someone comes to file it:
 
-| This set | Destination |
-| --- | --- |
-| `01-ARCHITECTURE.md` | `docs/technical/` |
-| `02-COUNTRY-PACK-SCHEMA.md`, `03-RESEARCH-PROTOCOL.md`, `04`–`06` | `docs/world/` |
-| `07`, `08`, `09`, `10`, `12`, `14` | `docs/gameplay/` |
-| `11-ADMIN-PANEL.md` | `docs/admin/` |
-| `13-VISUAL-PROGRAMME.md` | `docs/ui-ux/` |
-| `15-GATE-PLAN.md`, `16-RISKS.md` | `docs/production/` |
+| This set                                                          | Destination        |
+| ----------------------------------------------------------------- | ------------------ |
+| `01-ARCHITECTURE.md`                                              | `docs/technical/`  |
+| `02-COUNTRY-PACK-SCHEMA.md`, `03-RESEARCH-PROTOCOL.md`, `04`–`06` | `docs/world/`      |
+| `07`, `08`, `09`, `10`, `12`, `14`                                | `docs/gameplay/`   |
+| `11-ADMIN-PANEL.md`                                               | `docs/admin/`      |
+| `13-VISUAL-PROGRAMME.md`                                          | `docs/ui-ux/`      |
+| `15-GATE-PLAN.md`, `16-RISKS.md`                                  | `docs/production/` |
 
 I have left them in `docs/global/` because that is where the commission put
 them and because moving files while four agents are working in the same tree
@@ -265,5 +268,5 @@ programme to it:
 
 Nothing in `01`–`17` serves the first half of that sentence. Gate 1 does.
 The living-world layer in §2 above is the cheapest, highest-value thing that
-serves *both* halves, and I would build it before anything else in this
+serves _both_ halves, and I would build it before anything else in this
 folder.

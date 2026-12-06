@@ -28,39 +28,39 @@ custom property in an inline `style` object. Use it rather than casting.
 
 ### World palette (owned by the scene work, sampled from reference 04)
 
-| Token | Hex | Use |
-| --- | --- | --- |
-| `--c-wall-green` | `#7ba169` | Lower wall panelling |
-| `--c-wall-upper` | `#e8ead9` | Upper wall |
-| `--c-floor-wood` | `#c49a6e` | Board floor |
-| `--c-floor-pale` | `#ddc9a8` | Tile floor |
-| `--c-trim-white` | `#f4f2e9` | Skirting, cornice |
-| `--c-wood-warm` | `#8a5a3b` | Doors, furniture frames |
-| `--c-fabric` | `#cf5a44` | Sofa, soft goods |
-| `--c-plant` | `#4f9a4a` | Planting |
-| `--c-shadow` | `#46503f` | Contact shadow tint |
+| Token            | Hex       | Use                     |
+| ---------------- | --------- | ----------------------- |
+| `--c-wall-green` | `#7ba169` | Lower wall panelling    |
+| `--c-wall-upper` | `#e8ead9` | Upper wall              |
+| `--c-floor-wood` | `#c49a6e` | Board floor             |
+| `--c-floor-pale` | `#ddc9a8` | Tile floor              |
+| `--c-trim-white` | `#f4f2e9` | Skirting, cornice       |
+| `--c-wood-warm`  | `#8a5a3b` | Doors, furniture frames |
+| `--c-fabric`     | `#cf5a44` | Sofa, soft goods        |
+| `--c-plant`      | `#4f9a4a` | Planting                |
+| `--c-shadow`     | `#46503f` | Contact shadow tint     |
 
 ### Interface palette (from the app board)
 
-| Token | Hex | Use |
-| --- | --- | --- |
-| `--c-night-deep` | `#171233` | App background, lowest layer |
-| `--c-night` | `#221a4a` | Screen gradient top |
-| `--c-night-lift` | `#2e2459` | Cards, sheets, raised surfaces |
-| `--c-night-edge` | `#4b3d86` | Card borders, dividers |
-| `--c-gold` | `#f5b427` | Primary action, brand, active state |
-| `--c-gold-deep` | `#c8830d` | Bevel under gold, pressed |
-| `--c-accent` | `#f2821a` | A need bar's warning state, and nothing else |
-| `--c-violet` | `#7c4ddb` | Create / customise category |
-| `--c-violet-deep` | `#4f2d94` | Violet bevel |
-| `--c-jade` | `#2f9e6a` | Settings / confirm / success |
-| `--c-jade-deep` | `#1b6945` | Jade bevel |
-| `--c-coral` | `#e0533f` | Leaderboard / danger / alert |
-| `--c-coral-deep` | `#9d3022` | Coral bevel |
-| `--c-cream` | `#fff6e4` | Text on dark, in-world dialogue |
-| `--c-cream-soft` | `#cfc3e8` | Secondary text on dark |
-| `--c-ink` | `#120e26` | Outlines, text on gold |
-| `--c-ink-soft` | `#3a3060` | Legacy alias, low-contrast fills |
+| Token             | Hex       | Use                                          |
+| ----------------- | --------- | -------------------------------------------- |
+| `--c-night-deep`  | `#171233` | App background, lowest layer                 |
+| `--c-night`       | `#221a4a` | Screen gradient top                          |
+| `--c-night-lift`  | `#2e2459` | Cards, sheets, raised surfaces               |
+| `--c-night-edge`  | `#4b3d86` | Card borders, dividers                       |
+| `--c-gold`        | `#f5b427` | Primary action, brand, active state          |
+| `--c-gold-deep`   | `#c8830d` | Bevel under gold, pressed                    |
+| `--c-accent`      | `#f2821a` | A need bar's warning state, and nothing else |
+| `--c-violet`      | `#7c4ddb` | Create / customise category                  |
+| `--c-violet-deep` | `#4f2d94` | Violet bevel                                 |
+| `--c-jade`        | `#2f9e6a` | Settings / confirm / success                 |
+| `--c-jade-deep`   | `#1b6945` | Jade bevel                                   |
+| `--c-coral`       | `#e0533f` | Leaderboard / danger / alert                 |
+| `--c-coral-deep`  | `#9d3022` | Coral bevel                                  |
+| `--c-cream`       | `#fff6e4` | Text on dark, in-world dialogue              |
+| `--c-cream-soft`  | `#cfc3e8` | Secondary text on dark                       |
+| `--c-ink`         | `#120e26` | Outlines, text on gold                       |
+| `--c-ink-soft`    | `#3a3060` | Legacy alias, low-contrast fills             |
 
 ### Aliases kept for files other agents own
 
@@ -85,13 +85,13 @@ fail**. Do not put small text on jade, coral or violet without checking.
 
 ## 3. Type
 
-| Token | Value | Use |
-| --- | --- | --- |
-| `--t-display` | 2.5rem / 40px | Wordmark-adjacent headings |
-| `--t-title` | 1.75rem / 28px | Screen titles |
-| `--t-heading` | 1.25rem / 20px | Panel titles, menu-row titles |
-| `--t-body` | 1rem / 16px | Body, buttons at size `m` |
-| `--t-small` | 0.875rem / 14px | Labels, tab labels, hints — the floor |
+| Token         | Value           | Use                                   |
+| ------------- | --------------- | ------------------------------------- |
+| `--t-display` | 2.5rem / 40px   | Wordmark-adjacent headings            |
+| `--t-title`   | 1.75rem / 28px  | Screen titles                         |
+| `--t-heading` | 1.25rem / 20px  | Panel titles, menu-row titles         |
+| `--t-body`    | 1rem / 16px     | Body, buttons at size `m`             |
+| `--t-small`   | 0.875rem / 14px | Labels, tab labels, hints — the floor |
 
 Families: `--font-display` is Baloo 2 (display, buttons, headings, tab
 labels), `--font-text` is Nunito (body, data). Both fall back to `system-ui`.
@@ -129,15 +129,15 @@ element adds them rather than calling `env()` again.
 
 ## 5. Elevation and motion
 
-| Token | Value | Use |
-| --- | --- | --- |
-| `--shadow-card` | `0 4px 0 rgb(18 14 38 / 55%)` | The hard bevel under a card |
-| `--shadow-lift` | `0 14px 34px rgb(10 7 24 / 55%)` | Sheets, modals |
-| `--shadow-glow` | `0 0 28px rgb(245 180 39 / 28%)` | Gold focus glow, wordmark |
-| `--ease` | `cubic-bezier(0.22, 0.61, 0.36, 1)` | Everything |
-| `--dur-fast` | 120ms | Press, hover, colour |
-| `--dur-base` | 220ms | Enter, exit, meter fill |
-| `--dur-slow` | 380ms | Screen transition, need bars |
+| Token           | Value                               | Use                          |
+| --------------- | ----------------------------------- | ---------------------------- |
+| `--shadow-card` | `0 4px 0 rgb(18 14 38 / 55%)`       | The hard bevel under a card  |
+| `--shadow-lift` | `0 14px 34px rgb(10 7 24 / 55%)`    | Sheets, modals               |
+| `--shadow-glow` | `0 0 28px rgb(245 180 39 / 28%)`    | Gold focus glow, wordmark    |
+| `--ease`        | `cubic-bezier(0.22, 0.61, 0.36, 1)` | Everything                   |
+| `--dur-fast`    | 120ms                               | Press, hover, colour         |
+| `--dur-base`    | 220ms                               | Enter, exit, meter fill      |
+| `--dur-slow`    | 380ms                               | Screen transition, need bars |
 
 All three durations collapse to `0ms` under
 `@media (prefers-reduced-motion: reduce)`, and `global.css` additionally
@@ -281,16 +281,16 @@ dialog behaviour.
 
 ## 7. State coverage matrix
 
-| State | Covered by | Gaps |
-| --- | --- | --- |
-| Rest | every component | — |
-| Hover | `Button`, `MenuRow`, `TabBar`, `Chip` | `ActionTag`, `AlertCard` action, `RadialMenu` items |
-| Pressed | `Button`, `MenuRow`, `TabBar` | `Chip`, `Avatar`, `CoinChip` `+` |
-| Disabled | `Button`, `MenuRow`, `Chip`, `Slider`, `Toggle` | `RadialMenu` accepts `disabled` on an action but draws no distinct style |
-| Focus | one global `:focus-visible` rule in `global.css` | no component-level ring; gold ring on a gold surface is invisible |
-| Loading | `Button` (`loading`), `Spinner`, `Skeleton` | **`Skeleton` is exported but used by no screen and no HUD panel.** Every list currently appears fully formed or not at all |
-| Empty | `EmptyState`, used by `Inventory`, `Events`, `Leaderboard`, `Friends`, `Shop` | good coverage |
-| Error | `Field` (`error`), `Toast` (`error` tone), `ErrorScreen` (`roomNotFound`, `roomFull`, `offline`) | no inline error on `Slider`, `Toggle`, `Sheet` |
+| State    | Covered by                                                                                       | Gaps                                                                                                                       |
+| -------- | ------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------- |
+| Rest     | every component                                                                                  | —                                                                                                                          |
+| Hover    | `Button`, `MenuRow`, `TabBar`, `Chip`                                                            | `ActionTag`, `AlertCard` action, `RadialMenu` items                                                                        |
+| Pressed  | `Button`, `MenuRow`, `TabBar`                                                                    | `Chip`, `Avatar`, `CoinChip` `+`                                                                                           |
+| Disabled | `Button`, `MenuRow`, `Chip`, `Slider`, `Toggle`                                                  | `RadialMenu` accepts `disabled` on an action but draws no distinct style                                                   |
+| Focus    | one global `:focus-visible` rule in `global.css`                                                 | no component-level ring; gold ring on a gold surface is invisible                                                          |
+| Loading  | `Button` (`loading`), `Spinner`, `Skeleton`                                                      | **`Skeleton` is exported but used by no screen and no HUD panel.** Every list currently appears fully formed or not at all |
+| Empty    | `EmptyState`, used by `Inventory`, `Events`, `Leaderboard`, `Friends`, `Shop`                    | good coverage                                                                                                              |
+| Error    | `Field` (`error`), `Toast` (`error` tone), `ErrorScreen` (`roomNotFound`, `roomFull`, `offline`) | no inline error on `Slider`, `Toggle`, `Sheet`                                                                             |
 
 ---
 

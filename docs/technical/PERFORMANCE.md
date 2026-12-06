@@ -13,18 +13,18 @@ on real hardware at each gate.
 
 ## 1. The budgets
 
-| # | Budget | Limit | Scope |
-| --- | --- | --- | --- |
-| B1 | Initial JavaScript, gzipped | 450 KB | the entry chunk plus anything it imports eagerly |
-| B2 | Initial total download | 8 MB | everything fetched before the flat is playable |
-| B3 | Frame rate, reference Android | 30 fps minimum | in the flat, four raccoons, moving |
-| B4 | Frame rate, recent iPhone | 60 fps | same |
-| B5 | Draw calls | 100 | steady state in the flat |
-| B6 | Triangles on screen | 150,000 | steady state |
-| B7 | Per character | 12,000 triangles, one material, one 1024 px texture | each raccoon GLB |
-| B8 | Server tick | p95 under 10 ms at 10 Hz; AI share ≤ 4 ms | per room |
-| B9 | Time to playable, 4G | under 5 seconds | cold load |
-| B10 | Memory | no growth over a 10-minute session | client heap |
+| #   | Budget                        | Limit                                               | Scope                                            |
+| --- | ----------------------------- | --------------------------------------------------- | ------------------------------------------------ |
+| B1  | Initial JavaScript, gzipped   | 450 KB                                              | the entry chunk plus anything it imports eagerly |
+| B2  | Initial total download        | 8 MB                                                | everything fetched before the flat is playable   |
+| B3  | Frame rate, reference Android | 30 fps minimum                                      | in the flat, four raccoons, moving               |
+| B4  | Frame rate, recent iPhone     | 60 fps                                              | same                                             |
+| B5  | Draw calls                    | 100                                                 | steady state in the flat                         |
+| B6  | Triangles on screen           | 150,000                                             | steady state                                     |
+| B7  | Per character                 | 12,000 triangles, one material, one 1024 px texture | each raccoon GLB                                 |
+| B8  | Server tick                   | p95 under 10 ms at 10 Hz; AI share ≤ 4 ms           | per room                                         |
+| B9  | Time to playable, 4G          | under 5 seconds                                     | cold load                                        |
+| B10 | Memory                        | no growth over a 10-minute session                  | client heap                                      |
 
 B1–B7 and B9 come from `BUILD_SPEC.md`. B8 and B10 are added here: B8 because
 the AI layer needs a number to be held to (`AI_SIMULATION.md` §8), B10 because
@@ -37,15 +37,15 @@ hot rather than as an error.
 
 Honest answer: **partly measured, nowhere enforced.**
 
-| Budget | Status |
-| --- | --- |
-| B7 | Met and *proved*. `tools/meshy/glb-contract.test.ts` asserts the triangle count, material count, texture size and facing of each raccoon GLB. This is the model for how every other budget should be handled. |
+| Budget | Status                                                                                                                                                                                                                                              |
+| ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| B7     | Met and _proved_. `tools/meshy/glb-contract.test.ts` asserts the triangle count, material count, texture size and facing of each raccoon GLB. This is the model for how every other budget should be handled.                                       |
 | B1, B2 | Unmeasured in CI. `vite.config.ts` splits `three` and `react` into their own chunks, which is the right first move, but nothing fails a build when the entry chunk grows. three.js alone is ~170 KB gzipped, so B1 has real headroom but not a lot. |
-| B3, B4 | Sampled ad hoc. `apps/client/src/perf/stats.ts` and `AdaptiveQuality.tsx` exist and the debug overlay shows fps, but there is no automated assertion and no recorded run on the reference phone. |
-| B5, B6 | Not measured. The prop registry draws many small meshes; with no instancing or merging this is the budget most likely to be quietly broken. |
-| B8 | Not measured. The server does almost nothing yet, so it passes by default — and will stop passing the moment the simulation moves server-side. |
-| B9 | Not measured. |
-| B10 | Not measured. |
+| B3, B4 | Sampled ad hoc. `apps/client/src/perf/stats.ts` and `AdaptiveQuality.tsx` exist and the debug overlay shows fps, but there is no automated assertion and no recorded run on the reference phone.                                                    |
+| B5, B6 | Not measured. The prop registry draws many small meshes; with no instancing or merging this is the budget most likely to be quietly broken.                                                                                                         |
+| B8     | Not measured. The server does almost nothing yet, so it passes by default — and will stop passing the moment the simulation moves server-side.                                                                                                      |
+| B9     | Not measured.                                                                                                                                                                                                                                       |
+| B10    | Not measured.                                                                                                                                                                                                                                       |
 
 Also relevant: a committed `dist/` directory and five `*.tmp.*` scripts sit at
 the repo root. They do not affect the shipped bundle but they confuse any
@@ -120,18 +120,18 @@ geometries, which is the usual cause.
 
 Techniques, in the order they pay off:
 
-| Technique | Budget | Status |
-| --- | --- | --- |
-| Manual chunking of `three` and `react` | B1 | done |
-| Route-level code splitting for shell screens (Shop, Leaderboard, Events are never needed at boot) | B1, B9 | **not done** — thirteen screens are in the main graph |
-| Lazy-load the 3D scene behind the Play button | B1, B9 | partly: the game is a separate route, but verify the R3F graph is not pulled into the entry chunk |
-| Instanced or merged meshes for repeated props (mugs, books, chairs) | B5, B6 | not done |
-| One material per prop family, shared geometry from the registry | B5 | registry exists; sharing not verified |
-| `devicePixelRatio` capped at 2, lowered when fps drops | B3 | `AdaptiveQuality.tsx` exists; assert it actually reduces |
-| Pause rendering when the tab is hidden | B3, B10 | required by `CLAUDE.md` §3; verify |
-| KTX2/WebP textures, meshopt compression | B2, B7 | done for characters (WebP at 1024, meshopt; see `DECISIONS.md`) |
-| No shadow maps on low quality; baked contact shadows instead | B3, B5 | decide at the quality-tier pass |
-| Coarse AI ticking when no player is present | B8 | designed, `AI_SIMULATION.md` §8 |
+| Technique                                                                                         | Budget  | Status                                                                                            |
+| ------------------------------------------------------------------------------------------------- | ------- | ------------------------------------------------------------------------------------------------- |
+| Manual chunking of `three` and `react`                                                            | B1      | done                                                                                              |
+| Route-level code splitting for shell screens (Shop, Leaderboard, Events are never needed at boot) | B1, B9  | **not done** — thirteen screens are in the main graph                                             |
+| Lazy-load the 3D scene behind the Play button                                                     | B1, B9  | partly: the game is a separate route, but verify the R3F graph is not pulled into the entry chunk |
+| Instanced or merged meshes for repeated props (mugs, books, chairs)                               | B5, B6  | not done                                                                                          |
+| One material per prop family, shared geometry from the registry                                   | B5      | registry exists; sharing not verified                                                             |
+| `devicePixelRatio` capped at 2, lowered when fps drops                                            | B3      | `AdaptiveQuality.tsx` exists; assert it actually reduces                                          |
+| Pause rendering when the tab is hidden                                                            | B3, B10 | required by `CLAUDE.md` §3; verify                                                                |
+| KTX2/WebP textures, meshopt compression                                                           | B2, B7  | done for characters (WebP at 1024, meshopt; see `DECISIONS.md`)                                   |
+| No shadow maps on low quality; baked contact shadows instead                                      | B3, B5  | decide at the quality-tier pass                                                                   |
+| Coarse AI ticking when no player is present                                                       | B8      | designed, `AI_SIMULATION.md` §8                                                                   |
 
 ---
 

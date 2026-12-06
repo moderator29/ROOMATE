@@ -25,20 +25,20 @@ Knowledge and discovery · Personal businesses and entrepreneurship.
 **The founder calls this one of the biggest missing pieces.** The game needs a
 simulation layer, not characters standing in attractive environments.
 
-| System | Expected behaviour |
-| --- | --- |
-| Character AI | Characters make independent decisions |
-| Daily schedules | Different routines for each character |
-| Memory | Remember meaningful player interactions |
-| Emotions | Reactions to situations and relationships |
-| Navigation | Walk around objects and avoid collisions |
-| Object intelligence | Objects expose appropriate interactions |
-| Social AI | Initiate conversations and respond naturally |
-| Relationship AI | Friendship and trust develop over time |
-| Event engine | Generates context-appropriate incidents |
-| World simulation | Environments change throughout the day |
-| Autonomy | Characters continue activities without commands |
-| Context awareness | Reactions depend on location, time and situation |
+| System              | Expected behaviour                               |
+| ------------------- | ------------------------------------------------ |
+| Character AI        | Characters make independent decisions            |
+| Daily schedules     | Different routines for each character            |
+| Memory              | Remember meaningful player interactions          |
+| Emotions            | Reactions to situations and relationships        |
+| Navigation          | Walk around objects and avoid collisions         |
+| Object intelligence | Objects expose appropriate interactions          |
+| Social AI           | Initiate conversations and respond naturally     |
+| Relationship AI     | Friendship and trust develop over time           |
+| Event engine        | Generates context-appropriate incidents          |
+| World simulation    | Environments change throughout the day           |
+| Autonomy            | Characters continue activities without commands  |
+| Context awareness   | Reactions depend on location, time and situation |
 
 Worked example: you leave dirty dishes. A roommate complains. They might wash
 them, ignore them, or start an argument — depending on their personality and

@@ -23,6 +23,9 @@ function RemoteRaccoonView({ raccoon }: { readonly raccoon: RemoteRaccoon }): Re
     z: latest?.z ?? 0,
     facing: latest?.facing ?? 0,
     speed: 0,
+    // The movement snapshot carries no action yet, so a remote raccoon
+    // stands and walks. Added with the networked interaction state.
+    action: null,
   });
 
   useFrame(() => {

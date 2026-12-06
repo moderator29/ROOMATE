@@ -2,7 +2,7 @@
 
 **Design only. Gate 1 completes and is approved first.**
 
-The founder's rule: *"This should be an actual gameplay journey."* So the test
+The founder's rule: _"This should be an actual gameplay journey."_ So the test
 applied to every stage below is: **what does the player physically do, and
 what can go wrong?** A stage that is only a confirmation button is cut or
 merged. A stage that is a form is redesigned until it is a place.
@@ -16,23 +16,23 @@ immigration, because that is where the destination's character lands.
 
 ## 1. The fifteen stages
 
-| # | Stage | Where the player stands | What they do | What can go wrong |
-| --- | --- | --- | --- | --- |
-| 1 | Invitation | the flat | Read a letter that arrived; accept, decline or hold | It expires |
-| 2 | Documents | the visa centre | The documentation loop (`08`) | Refusal, delay, missing paper |
-| 3 | Search | the flat, on the in-game phone | Compare flights on price, time and cabin | The cheap one is at 05:00 |
-| 4 | Booking | the phone | Choose a cabin, pay, choose baggage | Not enough coins |
-| 5 | Packing | the bedroom | Choose what goes in the bag, by weight | Over the allowance |
-| 6 | To the airport | the city | Get there by the city's own transport | Traffic; missing the train |
-| 7 | Check-in | the terminal | Find the desk or the kiosk, drop the bag | Bag overweight; queue |
-| 8 | Security | the terminal | Put things in trays; some items are refused | Losing an item |
-| 9 | Airside | the terminal | Shops, food, seating, the board, the gate walk | Losing track of time |
-| 10 | Boarding | the gate | Queue by group, scan, walk the jetway | Last call; being left |
-| 11 | In flight | the cabin | Seat, service, sleep, a neighbour, a window | Turbulence; a crying kit |
-| 12 | Arrival | the arrival hall | Follow the signs; the destination's light and sound land here | — |
-| 13 | Immigration | the desk | Present the document; answer questions (`08`) | Secondary questions; refusal |
-| 14 | Baggage and customs | the hall | Find the belt, collect the bag, the red/green choice | Bag delayed or lost; declaration |
-| 15 | Ground transport | the forecourt | Choose a way into the city by the pack's own modes | Overcharged; long wait |
+| #   | Stage               | Where the player stands        | What they do                                                  | What can go wrong                |
+| --- | ------------------- | ------------------------------ | ------------------------------------------------------------- | -------------------------------- |
+| 1   | Invitation          | the flat                       | Read a letter that arrived; accept, decline or hold           | It expires                       |
+| 2   | Documents           | the visa centre                | The documentation loop (`08`)                                 | Refusal, delay, missing paper    |
+| 3   | Search              | the flat, on the in-game phone | Compare flights on price, time and cabin                      | The cheap one is at 05:00        |
+| 4   | Booking             | the phone                      | Choose a cabin, pay, choose baggage                           | Not enough coins                 |
+| 5   | Packing             | the bedroom                    | Choose what goes in the bag, by weight                        | Over the allowance               |
+| 6   | To the airport      | the city                       | Get there by the city's own transport                         | Traffic; missing the train       |
+| 7   | Check-in            | the terminal                   | Find the desk or the kiosk, drop the bag                      | Bag overweight; queue            |
+| 8   | Security            | the terminal                   | Put things in trays; some items are refused                   | Losing an item                   |
+| 9   | Airside             | the terminal                   | Shops, food, seating, the board, the gate walk                | Losing track of time             |
+| 10  | Boarding            | the gate                       | Queue by group, scan, walk the jetway                         | Last call; being left            |
+| 11  | In flight           | the cabin                      | Seat, service, sleep, a neighbour, a window                   | Turbulence; a crying kit         |
+| 12  | Arrival             | the arrival hall               | Follow the signs; the destination's light and sound land here | —                                |
+| 13  | Immigration         | the desk                       | Present the document; answer questions (`08`)                 | Secondary questions; refusal     |
+| 14  | Baggage and customs | the hall                       | Find the belt, collect the bag, the red/green choice          | Bag delayed or lost; declaration |
+| 15  | Ground transport    | the forecourt                  | Choose a way into the city by the pack's own modes            | Overcharged; long wait           |
 
 Stage 12 is where the money is. **The first thirty seconds in the arrival
 hall is the entire payoff of the journey**, and every budget decision should
@@ -67,12 +67,12 @@ and collect the intent.
 
 Four, as the brief specifies.
 
-| Cabin | Price × | Seat | Baggage | Boarding | What you get in gameplay |
-| --- | --- | --- | --- | --- | --- |
-| Economy | 1.0 | upright, 3-across | 1 bag, low allowance | last group | Shortest sleep, noisiest neighbour, highest chance of a middle seat |
-| Premium | 1.8 | wider, 2-across | 1 bag, higher allowance | mid group | A better rest; a small lounge pass chance |
-| Business | 3.5 | reclining pod | 2 bags | second group | Full rest: arrive with energy near full; lounge access; fast-track at security |
-| First | 7.0 | suite | 3 bags | first | Arrive fully rested with a mood bonus; a cabin cosmetic; a story beat |
+| Cabin    | Price × | Seat              | Baggage                 | Boarding     | What you get in gameplay                                                       |
+| -------- | ------- | ----------------- | ----------------------- | ------------ | ------------------------------------------------------------------------------ |
+| Economy  | 1.0     | upright, 3-across | 1 bag, low allowance    | last group   | Shortest sleep, noisiest neighbour, highest chance of a middle seat            |
+| Premium  | 1.8     | wider, 2-across   | 1 bag, higher allowance | mid group    | A better rest; a small lounge pass chance                                      |
+| Business | 3.5     | reclining pod     | 2 bags                  | second group | Full rest: arrive with energy near full; lounge access; fast-track at security |
+| First    | 7.0     | suite             | 3 bags                  | first        | Arrive fully rested with a mood bonus; a cabin cosmetic; a story beat          |
 
 **The cabin must change the simulation, not just the mesh.** The hook is
 `needs`: a long flight drains energy and mood, and the cabin determines how
@@ -134,12 +134,12 @@ section of a pack real teeth.
 
 ### Refunds, rebooking, delays, missed flights
 
-| Event | Rule |
-| --- | --- |
-| Cancel, > 24 sim hours before | Full refund if the fare was refundable; 50 % if not |
-| Cancel, < 24 sim hours | 25 %, or free with the "flexible" add-on bought at booking |
-| Delay | A `delayMinutes` roll per flight, weighted by carrier. Short delays are flavour; a long one can make the player miss an event they were invited to, which is a real consequence |
-| Carrier cancellation | The carrier rebooks you free onto the next flight and gives a voucher. Never leaves a player stranded |
+| Event                              | Rule                                                                                                                                                                                                                            |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Cancel, > 24 sim hours before      | Full refund if the fare was refundable; 50 % if not                                                                                                                                                                             |
+| Cancel, < 24 sim hours             | 25 %, or free with the "flexible" add-on bought at booking                                                                                                                                                                      |
+| Delay                              | A `delayMinutes` roll per flight, weighted by carrier. Short delays are flavour; a long one can make the player miss an event they were invited to, which is a real consequence                                                 |
+| Carrier cancellation               | The carrier rebooks you free onto the next flight and gives a voucher. Never leaves a player stranded                                                                                                                           |
 | **Missed flight** (player's fault) | The ticket is lost. The player is at the airport with a choice: buy a walk-up fare at a penalty, wait for a standby seat, or go home and rebook. **Never a soft-lock and never a total loss** — standby always eventually works |
 
 The missed flight is the most important failure state in the system and it is
@@ -157,7 +157,7 @@ One manifest per journey.
 export interface BaggageManifest {
   readonly cabinBag: readonly { itemId: string; qty: number; weightKg: number }[];
   readonly holdBag: readonly { itemId: string; qty: number; weightKg: number }[];
-  readonly allowanceKg: number;   // from the cabin and the carrier
+  readonly allowanceKg: number; // from the cabin and the carrier
 }
 ```
 
@@ -189,7 +189,7 @@ export interface AirportFlow {
   readonly departureSteps: readonly DepartureStep[];
   readonly arrivalSteps: readonly ArrivalStep[];
   readonly retailSlots: number;
-  readonly kitRef: string;          // the mesh kit from the pack
+  readonly kitRef: string; // the mesh kit from the pack
   readonly signageMotif: string;
   readonly queueStyle: 'orderly' | 'dense' | 'rope-maze';
 }
@@ -207,7 +207,7 @@ Not decoration. Four reasons for it to exist:
 2. **The last chance.** Forgot a charger, a coat, a gift? Buy it here at a
    markup. Players will learn to pack better, which is the loop working.
 3. **Duty-free as a souvenir pipeline.** Items bought airside carry a
-   `packOrigin`, which feeds the souvenir case (`14`, idea 2) and *omiyage*
+   `packOrigin`, which feeds the souvenir case (`14`, idea 2) and _omiyage_
    (`06 §11`).
 4. **Somewhere to be while the city downloads.** `01 §4.12` makes the flight
    the loading screen; the terminal is the warm-up.
@@ -262,15 +262,15 @@ money in thirty seconds of play rather than a tutorial.
 New client intents, every one zod-validated on the server exactly as
 `HouseRoom` validates `move` today:
 
-| Intent | Payload | Server decides |
-| --- | --- | --- |
-| `travel.search` | route, date | Returns the generated schedule |
-| `travel.book` | flightId, cabin, extras | Price, affordability, seat, booking id |
-| `travel.cancel` | bookingId | Refund amount by the rules above |
-| `travel.pack` | manifest | Weight, legality, what is refused |
-| `travel.checkIn` | bookingId | Bag drop, boarding group, overweight fee |
-| `travel.board` | bookingId | Whether the gate is still open |
-| `travel.advanceStage` | — | The next stage, only if the current one is complete |
+| Intent                | Payload                 | Server decides                                      |
+| --------------------- | ----------------------- | --------------------------------------------------- |
+| `travel.search`       | route, date             | Returns the generated schedule                      |
+| `travel.book`         | flightId, cabin, extras | Price, affordability, seat, booking id              |
+| `travel.cancel`       | bookingId               | Refund amount by the rules above                    |
+| `travel.pack`         | manifest                | Weight, legality, what is refused                   |
+| `travel.checkIn`      | bookingId               | Bag drop, boarding group, overweight fee            |
+| `travel.board`        | bookingId               | Whether the gate is still open                      |
+| `travel.advanceStage` | —                       | The next stage, only if the current one is complete |
 
 The client **never** sends "I have arrived". It sends "I walked through the
 gate" and the server decides what that means.
@@ -281,16 +281,16 @@ gate" and the server decides what that means.
 
 Honest estimates, for `15-GATE-PLAN.md`.
 
-| Piece | Engineering | Art |
-| --- | --- | --- |
-| Travel state machine, server-side, persisted | 2 weeks | — |
-| Search, booking, refunds, rewards | 2 weeks | 1 week UI |
-| Airport venue, configurable flow, queues | 3 weeks | 3 weeks kit |
-| Packing and baggage | 1 week | 3 days |
-| Cabin room, four classes, in-flight activity | 2 weeks | 2 weeks |
-| Ground transport | 1 week | 1 week |
-| Arrival moment: lighting, sound, reveal | 1 week | 2 weeks |
-| **Total** | **≈12 weeks** | **≈10 weeks** |
+| Piece                                        | Engineering   | Art           |
+| -------------------------------------------- | ------------- | ------------- |
+| Travel state machine, server-side, persisted | 2 weeks       | —             |
+| Search, booking, refunds, rewards            | 2 weeks       | 1 week UI     |
+| Airport venue, configurable flow, queues     | 3 weeks       | 3 weeks kit   |
+| Packing and baggage                          | 1 week        | 3 days        |
+| Cabin room, four classes, in-flight activity | 2 weeks       | 2 weeks       |
+| Ground transport                             | 1 week        | 1 week        |
+| Arrival moment: lighting, sound, reveal      | 1 week        | 2 weeks       |
+| **Total**                                    | **≈12 weeks** | **≈10 weeks** |
 
 The airport kit is reused by every country; only the signage motif, the
 palette and the crowd clothing change. That is the whole argument of the pack

@@ -53,16 +53,16 @@ Household { id, code, venueId, members: playerId[],
 
 The things that do this, in order of effect per unit of work:
 
-| Thing | Status | Cost | Gate |
-| --- | --- | --- | --- |
-| Smooth interpolation of other players | Built | — | Gate 1 |
-| Nameplates with level and status | Built | — | Gate 1 |
-| Speech bubbles | Built | — | Gate 1 |
-| Emotes | Built | — | Gate 1 |
-| Mood visible above the head | In spec | — | Gate 1 |
-| Seeing what someone is **doing** (an action tag over them, not just over objects) | **Proposal** | XS | Gate 1 |
-| Footstep audio positioned in 3D | **Proposal** | XS | Gate 1 |
-| A raccoon turning to look at you when you walk past | **Proposal** | S | Gate 1 |
+| Thing                                                                             | Status       | Cost | Gate   |
+| --------------------------------------------------------------------------------- | ------------ | ---- | ------ |
+| Smooth interpolation of other players                                             | Built        | —    | Gate 1 |
+| Nameplates with level and status                                                  | Built        | —    | Gate 1 |
+| Speech bubbles                                                                    | Built        | —    | Gate 1 |
+| Emotes                                                                            | Built        | —    | Gate 1 |
+| Mood visible above the head                                                       | In spec      | —    | Gate 1 |
+| Seeing what someone is **doing** (an action tag over them, not just over objects) | **Proposal** | XS   | Gate 1 |
+| Footstep audio positioned in 3D                                                   | **Proposal** | XS   | Gate 1 |
+| A raccoon turning to look at you when you walk past                               | **Proposal** | S    | Gate 1 |
 
 The last three are a day's work between them and they do more for the feeling
 of company than any system in this folder. The look-at especially: a character
@@ -128,14 +128,14 @@ flat, taps Visit, and arrives at their front door as a guest.
 
 **Guest rules**, which are the design:
 
-| | Resident | Guest |
-| --- | --- | --- |
-| Use shared objects | yes | yes |
-| Open the fridge | yes | **only with permission** |
-| Enter a bedroom | own only | no |
-| Do chores | yes | yes, and it earns big relationship credit |
-| Take anything | own only | no |
-| Leave a trace | yes | yes |
+|                    | Resident | Guest                                     |
+| ------------------ | -------- | ----------------------------------------- |
+| Use shared objects | yes      | yes                                       |
+| Open the fridge    | yes      | **only with permission**                  |
+| Enter a bedroom    | own only | no                                        |
+| Do chores          | yes      | yes, and it earns big relationship credit |
+| Take anything      | own only | no                                        |
+| Leave a trace      | yes      | yes                                       |
 
 A guest who is given fridge permission and abuses it is the most natural
 relationship test the game can offer, and it needs no new mechanic.
@@ -170,13 +170,13 @@ be the most-used reason to schedule a session with friends.
 
 **Shared activities**, smaller, `Gate 2`, cost S each once the pattern exists:
 
-| Activity | Players | Shape |
-| --- | --- | --- |
-| Shared meal | 2-4 | Everyone who sits within a sim hour gets the cook's bonus |
-| Couch co-op game | 2 | A shared score on the TV, pure social and sanity |
-| Household meeting | 3-4 | See section 8 |
-| Big clean | 2-4 | Cleanliness restored faster per extra participant |
-| Film night | 2-4 | Long, cheap, high sanity, blocks the living room |
+| Activity          | Players | Shape                                                     |
+| ----------------- | ------- | --------------------------------------------------------- |
+| Shared meal       | 2-4     | Everyone who sits within a sim hour gets the cook's bonus |
+| Couch co-op game  | 2       | A shared score on the TV, pure social and sanity          |
+| Household meeting | 3-4     | See section 8                                             |
+| Big clean         | 2-4     | Cleanliness restored faster per extra participant         |
+| Film night        | 2-4     | Long, cheap, high sanity, blocks the living room          |
 
 The pattern is the same each time: a shared object, a participant list, a
 duration, and a reward that is **better per person the more people join**.
@@ -208,13 +208,13 @@ is nearly free**, because the house meeting already exists.
 A flat can vote rules into existence. Each rule is a content-defined flag with
 a mechanical effect.
 
-| Rule | Effect if passed |
-| --- | --- |
-| Quiet hours | Noise above level 1 between 23:00 and 07:00 writes a `woke-me` memory for everyone asleep |
-| Fridge is shared | Taking anyone's food stops writing an `ate-my-food` memory |
-| Rota enforced | Skipping your assigned chore costs you 50 Coins into the jar |
-| No guests after 22:00 | Guests arriving late get no welcome and cost sanity |
-| Equal shares | Rent is split evenly and auto-debited from personal wallets |
+| Rule                  | Effect if passed                                                                          |
+| --------------------- | ----------------------------------------------------------------------------------------- |
+| Quiet hours           | Noise above level 1 between 23:00 and 07:00 writes a `woke-me` memory for everyone asleep |
+| Fridge is shared      | Taking anyone's food stops writing an `ate-my-food` memory                                |
+| Rota enforced         | Skipping your assigned chore costs you 50 Coins into the jar                              |
+| No guests after 22:00 | Guests arriving late get no welcome and cost sanity                                       |
+| Equal shares          | Rent is split evenly and auto-debited from personal wallets                               |
 
 **The loop:** a conflict happens → someone calls a meeting → the flat votes →
 the rule changes the simulation → a week later the rule is a problem for
@@ -268,14 +268,14 @@ arrears.
 
 `Gate 2` minimum, before any public launch.
 
-| Risk | Mitigation | Gate |
-| --- | --- | --- |
-| Free-text abuse | No free text. Authored phrase pool and emotes only | Gate 1 |
-| Names | Server-side screen on `displayName`, length limit, rename cooldown | Gate 2 |
-| Griefing | Harm caps per victim per day; every move leaves a trace; kick by household vote | Gate 2 |
-| Stalking | Visiting requires an accepted friendship; presence is friends-only | Gate 2 |
-| Scams | No player-to-player transfers (`JOBS_AND_ECONOMY.md` section 8) | Gate 2 |
-| Reporting | A report button on the inspect card that files a server-side record with the last 60 seconds of that player's public actions | Gate 2, cost S |
+| Risk            | Mitigation                                                                                                                   | Gate           |
+| --------------- | ---------------------------------------------------------------------------------------------------------------------------- | -------------- |
+| Free-text abuse | No free text. Authored phrase pool and emotes only                                                                           | Gate 1         |
+| Names           | Server-side screen on `displayName`, length limit, rename cooldown                                                           | Gate 2         |
+| Griefing        | Harm caps per victim per day; every move leaves a trace; kick by household vote                                              | Gate 2         |
+| Stalking        | Visiting requires an accepted friendship; presence is friends-only                                                           | Gate 2         |
+| Scams           | No player-to-player transfers (`JOBS_AND_ECONOMY.md` section 8)                                                              | Gate 2         |
+| Reporting       | A report button on the inspect card that files a server-side record with the last 60 seconds of that player's public actions | Gate 2, cost S |
 
 The report button is cheap and it should exist before the first public build.
 A global game without one is not shippable.
@@ -284,20 +284,20 @@ A global game without one is not shippable.
 
 ## 11. Summary table
 
-| Item | Gate | Cost | Status |
-| --- | --- | --- | --- |
-| Colyseus room, prediction, nameplates, emotes | Gate 1 | done | Built |
-| Action tag over other players, 3D footsteps, look-at | Gate 1 | S | Proposal |
-| Harm caps and a verb for the victim | Gate 1 | XS | Proposal |
-| Residency argument in the interaction resolver | Gate 1 | XS | Proposal, do it now |
-| Moves, pranks, traces | Gate 1 | in spec | Decided |
-| Persistent household | Gate 2 | M | Proposal |
-| Friends list, in-world adding | Gate 2 | S | Proposal |
-| Visiting with guest permissions | Gate 2 | M | Proposal |
-| Parties and the shared-activity pattern | Gate 2 | M | Proposal |
-| House rules and voting | Gate 2 | S | Proposal |
-| Offline simulation and away mode | Gate 2 | M | Proposal |
-| Reporting and moderation basics | Gate 2 | S | Proposal |
-| Building-level shared facilities | later | L | Proposal |
-| Neighbourhood associations | later | L | Proposed against |
-| Free-text chat | never, without staffed moderation | — | Proposed against |
+| Item                                                 | Gate                              | Cost    | Status              |
+| ---------------------------------------------------- | --------------------------------- | ------- | ------------------- |
+| Colyseus room, prediction, nameplates, emotes        | Gate 1                            | done    | Built               |
+| Action tag over other players, 3D footsteps, look-at | Gate 1                            | S       | Proposal            |
+| Harm caps and a verb for the victim                  | Gate 1                            | XS      | Proposal            |
+| Residency argument in the interaction resolver       | Gate 1                            | XS      | Proposal, do it now |
+| Moves, pranks, traces                                | Gate 1                            | in spec | Decided             |
+| Persistent household                                 | Gate 2                            | M       | Proposal            |
+| Friends list, in-world adding                        | Gate 2                            | S       | Proposal            |
+| Visiting with guest permissions                      | Gate 2                            | M       | Proposal            |
+| Parties and the shared-activity pattern              | Gate 2                            | M       | Proposal            |
+| House rules and voting                               | Gate 2                            | S       | Proposal            |
+| Offline simulation and away mode                     | Gate 2                            | M       | Proposal            |
+| Reporting and moderation basics                      | Gate 2                            | S       | Proposal            |
+| Building-level shared facilities                     | later                             | L       | Proposal            |
+| Neighbourhood associations                           | later                             | L       | Proposed against    |
+| Free-text chat                                       | never, without staffed moderation | —       | Proposed against    |

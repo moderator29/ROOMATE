@@ -6,7 +6,7 @@
   padding: var(--s-3) var(--s-4);
   border: var(--outline-w) solid var(--c-ink);
   border-radius: var(--radius-l);
-  background: rgb(23 18 51 / 94%);
+  background: color-mix(in srgb, var(--c-night-deep) 94%, transparent);
   box-shadow: var(--shadow-card);
   max-width: 320px;
 }

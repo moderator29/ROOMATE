@@ -105,18 +105,26 @@ export function Joystick({ onChange, side = 'left' }: JoystickProps): React.JSX.
         display: 'grid',
         placeItems: 'center',
         /*
-         * Readable over the floor, not just over a dark scene.
+         * Readable over the floor, and in the HUD's own colours.
          *
          * It was 34% panel behind a 14% ink border, which over Flat 3B's
-         * pale amber floor is almost nothing — in the five-size captures the
-         * pad read as a smudge rather than as a control, and a player who
+         * pale amber floor is almost nothing: in the five-size captures the
+         * pad read as a smudge rather than a control, and a player who
          * cannot see the stick does not know the game has one. A review
-         * called it clipped; it is not, it sits 16px from both edges at
+         * called it clipped; it is not — it sits 16px from both edges at
          * every one of the five sizes. It was invisible, which is worse,
-         * because nothing looks broken.
+         * because nothing about it looks broken.
+         *
+         * Raising the cream panel to 55% fixed the contrast and made it
+         * wrong in the other direction: a large pale disc over a pale floor,
+         * which looked like spilled milk in the corner and belonged to no
+         * part of the interface. Every other panel in the HUD is
+         * `--c-night-lift` with a cream mark on it, so the pad is too. The
+         * knob stays cream, which is now the brightest thing in the control
+         * and reads as the part that moves.
          */
-        background: 'color-mix(in srgb, var(--c-panel) 55%, transparent)',
-        border: '2px solid color-mix(in srgb, var(--c-ink) 40%, transparent)',
+        background: 'color-mix(in srgb, var(--c-night-lift) 62%, transparent)',
+        border: '2px solid color-mix(in srgb, var(--c-cream) 34%, transparent)',
         backdropFilter: 'blur(2px)',
       }}
     >

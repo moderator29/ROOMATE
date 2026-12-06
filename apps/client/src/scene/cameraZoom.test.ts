@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { CAMERA_ZOOM } from '@roomate/content';
-import { distanceForAspect } from './CameraRig.tsx';
+import { CAMERA, CAMERA_FEEL, CAMERA_ZOOM } from '@roomate/content';
+import {
+  clampDistance,
+  clearDistance,
+  distanceForAspect,
+  followFraction,
+  pitchForAspect,
+} from './CameraRig.tsx';
 
 /** A phone in portrait, and a desktop window. */
 const PHONE = 390 / 844;
@@ -31,5 +37,72 @@ describe('distanceForAspect', () => {
 
   it('pulls back on a narrow screen and comes in on a wide one', () => {
     expect(distanceForAspect(PHONE)).toBeGreaterThan(distanceForAspect(DESKTOP));
+  });
+});
+
+describe('clearDistance', () => {
+  it('keeps the lens above everything in the flat, at every pitch', () => {
+    for (const pitch of [CAMERA.pitchLandscape, CAMERA.pitchPortrait, 89]) {
+      const d = clearDistance(pitch, 0.6);
+      const height = 0.6 + Math.sin((pitch * Math.PI) / 180) * d;
+      expect(height, `${pitch} degrees`).toBeGreaterThanOrEqual(CAMERA_FEEL.clearHeight - 1e-6);
+    }
+  });
+
+  it('needs more room the shallower the angle', () => {
+    expect(clearDistance(CAMERA.pitchLandscape, 0.6)).toBeGreaterThan(
+      clearDistance(CAMERA.pitchPortrait, 0.6),
+    );
+  });
+});
+
+describe('clampDistance', () => {
+  it('never lets the player pinch the camera into a wall', () => {
+    for (const aspect of [PHONE, DESKTOP]) {
+      const pitch = pitchForAspect(aspect);
+      const closest = distanceForAspect(aspect) * CAMERA_FEEL.zoomScaleMin;
+      const held = clampDistance(closest, pitch, 0.6);
+      const height = 0.6 + Math.sin((pitch * Math.PI) / 180) * held;
+      expect(height).toBeGreaterThan(CAMERA_FEEL.clearHeight - 1e-6);
+    }
+  });
+
+  it('leaves a sensible distance alone', () => {
+    const pitch = pitchForAspect(PHONE);
+    const d = distanceForAspect(PHONE);
+    expect(clampDistance(d, pitch, 0.6)).toBe(d);
+  });
+
+  it('stops the widest pinch from leaving the building', () => {
+    expect(clampDistance(1e4, pitchForAspect(DESKTOP), 0.6)).toBeLessThanOrEqual(
+      CAMERA_ZOOM.wide.distanceMid * CAMERA_FEEL.zoomScaleMax,
+    );
+  });
+});
+
+describe('followFraction', () => {
+  const { deadzone, deadzoneFalloff } = CAMERA_FEEL;
+
+  it('ignores a step inside the slack, so small moves do not shove the room', () => {
+    expect(followFraction(0, deadzone, deadzoneFalloff)).toBe(0);
+    expect(followFraction(deadzone * 0.5, deadzone, deadzoneFalloff)).toBe(0);
+    expect(followFraction(deadzone, deadzone, deadzoneFalloff)).toBe(0);
+  });
+
+  it('eases in rather than switching on at the edge of the slack', () => {
+    const justOut = followFraction(deadzone + 0.01, deadzone, deadzoneFalloff);
+    expect(justOut).toBeGreaterThan(0);
+    expect(justOut).toBeLessThan(0.1);
+  });
+
+  it('rises with the gap and ends up centring the raccoon', () => {
+    let previous = 0;
+    for (let gap = deadzone; gap < deadzone + deadzoneFalloff * 2; gap += 0.05) {
+      const f = followFraction(gap, deadzone, deadzoneFalloff);
+      expect(f).toBeGreaterThanOrEqual(previous - 1e-9);
+      expect(f).toBeLessThanOrEqual(1);
+      previous = f;
+    }
+    expect(followFraction(6, deadzone, deadzoneFalloff)).toBe(1);
   });
 });

@@ -989,11 +989,21 @@ export const INTERACTIONS: readonly InteractionDef[] = [
     verb: 'open',
     label: 'Open it. Nobody. Close it. Again.',
     kinds: ['door'],
-    durationMinutes: 3,
+    /*
+     * Four minutes, not three: the beat is the handle, the swing, the look
+     * at an empty landing and the shove to close it again. At three the
+     * clip was cut off before the door had finished opening.
+     */
+    durationMinutes: 4,
     needDeltas: { social: 2, sanity: -1 },
     moneyDelta: 0,
     cleanlinessDelta: 0,
-    anim: 'reach',
+    /*
+     * `stand-use` is the clip pulled from the library's door-opening
+     * animation: planted feet, one arm working at waist height. `reach`
+     * is an overhead grab, which is what it was doing to a door handle.
+     */
+    anim: 'stand-use',
   },
   {
     id: 'collect-crockery',
@@ -1191,4 +1201,68 @@ export const REFUSAL = {
   busy: 'One thing at a time.',
   broke: 'Not enough coins in the jar.',
   guest: 'Not yours to touch. You are a guest here.',
+} as const;
+
+/**
+ * Walking to the thing before using it.
+ *
+ * An action is a whole beat — approach, turn, do, finish — and these are the
+ * numbers that beat is cut to. Metres, degrees, sim minutes and stick tilt.
+ */
+export const APPROACH = {
+  /**
+   * Degrees of slack before the raccoon counts as facing what he is about
+   * to use. He turns at 720 degrees a second, so this is about a frame and
+   * a half of turn: tight enough to read as deliberate, loose enough that
+   * he never hunts for the last half-degree.
+   */
+  faceToleranceDeg: 16,
+  /**
+   * The tilt the walk-and-turn sends the mover while it is only turning.
+   * Just over the mover's own 0.05 dead band — below it nothing turns at
+   * all — and far under a walk, so turning on the spot creeps a centimetre
+   * rather than overshooting the spot it just reached.
+   */
+  turnTilt: 0.08,
+  /** Further than this and the raccoon jogs rather than strolls over. */
+  runBeyondMetres: 3.6,
+  /** Less gain than this, in metres, is not progress worth counting. */
+  progressMetres: 0.06,
+  /**
+   * Sim minutes of no progress before the walk gives up. The day runs at
+   * two thirds of a sim minute a real second, so this is about three real
+   * seconds of getting nowhere — a raccoon wedged behind the sofa, not one
+   * taking the long way round the table.
+   */
+  giveUpMinutes: 2,
+  /** How hard the player has to push the stick to take the wheel back. */
+  cancelTilt: 0.22,
+} as const;
+
+/**
+ * Kinds that are never what the player meant.
+ *
+ * The prompt points at the nearest thing in reach, and distance is measured
+ * to an object's middle — so a rug three metres across, with the raccoon
+ * standing in the middle of it, measured as the closest thing in the flat
+ * and took the action button hostage in every room. These sort last: still
+ * offered, never offered first.
+ */
+export const INCIDENTAL_KINDS: readonly ObjectKind[] = ['rug', 'picture', 'clock', 'sign'];
+
+/** Copy for the action cards. Short, plain, and never an instruction. */
+export const ACTION_COPY = {
+  /** Over the ring while a timed action runs. */
+  doingKicker: 'Doing now',
+  /** Over the ring while the raccoon is still walking over. */
+  goingKicker: 'On the way',
+  walkingTo: 'Walking over',
+  turningTo: 'Getting into position',
+  /** Under the Stop button, and the sheet's own subtitle. */
+  stopAnyTime: 'Stop any time',
+  optionalSheet: 'Optional. Pick one, or walk away.',
+  /** When an automatic walk cannot get there. */
+  cannotReach: 'Cannot get to it from here.',
+  /** When the player takes the stick back mid-walk. */
+  walkCancelled: 'Changed your mind. Fair enough.',
 } as const;

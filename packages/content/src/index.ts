@@ -22,3 +22,4 @@ export * from './roommates.js';
 export * from './tabs.js';
 export * from './stage.js';
 export * from './emotes.js';
+export * from './standing.js';

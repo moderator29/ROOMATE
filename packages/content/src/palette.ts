@@ -271,6 +271,61 @@ export const CAMERA_ZOOM: Record<CameraZoom, ZoomTuning> = {
   },
 };
 
+/**
+ * How the camera feels: the player's own zoom, the slack in the follow, the
+ * push-in while a chore runs, and the height it has to keep to stay out of
+ * the flat's walls. The rig reads every number from here, so the feel can be
+ * tuned without opening `scene/CameraRig.tsx`.
+ */
+export const CAMERA_FEEL = {
+  /**
+   * How far the player's pinch or wheel may push the framing, as a multiple
+   * of the distance the viewport asked for. Below 0.62 a raccoon fills the
+   * phone and the room stops reading; above 1.9 the flat is a doll's house
+   * even at the close framing, which is what the `wide` toggle is for.
+   */
+  zoomScaleMin: 0.62,
+  zoomScaleMax: 1.9,
+  /**
+   * Wheel sensitivity, per pixel of `deltaY`, applied in log space so a
+   * notch changes the framing by the same proportion wherever it starts.
+   * The second value is for a trackpad pinch, which arrives as a ctrl-wheel
+   * with much smaller deltas.
+   */
+  wheelPerPixel: 0.0014,
+  pinchWheelPerPixel: 0.009,
+  /** How quickly the framing catches up with the gesture, in milliseconds. */
+  zoomGestureEaseMs: 90,
+  /** Two fingers closer together than this are treated as one: no pinch. */
+  minPinchSpan: 24,
+  /**
+   * Slack in the follow, in metres. A step, a turn on the spot or a nudge
+   * against the sofa moves the raccoon without shoving the whole room: the
+   * camera only takes up the walk once it is clearly a walk.
+   */
+  deadzone: 0.34,
+  /**
+   * How far past the slack the raccoon has to get before the camera closes
+   * the gap completely, in metres. Inside this band the follow eases in, so
+   * there is no edge where the room suddenly starts moving.
+   */
+  deadzoneFalloff: 0.75,
+  /**
+   * The push-in while an interaction runs, as a multiple of the framing's
+   * distance, and how long it takes each way. Seasoning: a hand's breadth
+   * closer, not a cutscene.
+   */
+  interactionPush: 0.9,
+  interactionPushMs: 420,
+  /**
+   * Nothing in the flat stands taller than this, in metres: the exterior
+   * walls are 2.6 and the tallest prop 2.1. The rig keeps the camera above
+   * it, so however far the player zooms in, the lens never ends up inside a
+   * wall, a wardrobe or the fridge.
+   */
+  clearHeight: 2.95,
+} as const;
+
 /** Movement, from BUILD_SPEC "Player controller, camera and input". */
 export const MOVEMENT = {
   sneakSpeed: 1.0,

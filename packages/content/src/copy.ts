@@ -525,6 +525,73 @@ export const SHELL_COPY = {
    * the protocol's own enum — "Emote: zzz" — which is a wire value, not a
    * sentence, and §6 bars debug text from anything a player can reach.
    */
+
+  /*
+   * Ranks. A tier is earned by the four things the flat counts, and the
+   * table has four raccoons in it, so every line here is a label on a
+   * number rather than a sentence about one.
+   */
+  'ranks.you.heading': 'Where you stand',
+  'ranks.place.n': 'Place {place} of {total}',
+  'ranks.next.n': '{points} points to {tier}',
+  'ranks.next.top': 'Top of the ladder. Nothing above this.',
+  'ranks.criteria.heading': 'What earns it',
+  'ranks.criteria.note': 'Four counts, one score. A full lease week is one hundred.',
+  'ranks.flat.heading': 'The flat',
+  'ranks.flat.note': 'Scored from the days the flat saw. Four raccoons, one sink.',
+  'ranks.ladder.heading': 'The ladder',
+  'ranks.ladder.note': 'Six tiers. You climb by living here properly.',
+  'ranks.week.heading': 'Your days',
+  'ranks.you': 'You',
+  'ranks.of.n': '{value} of {target}',
+  'ranks.tier': 'Tier',
+  'ranks.score': 'Score',
+
+  /*
+   * Friends. The three who live here, what they make of you, and what moves
+   * it. Driven by the days already played, never by a guess.
+   */
+  'friends.flat.heading': 'Who you live with',
+  'friends.flat.note': 'What they make of you, from the days you have shared.',
+  'friends.days.n': '{days} days shared',
+  'friends.days.none': 'No shared days yet',
+  'friends.standing': 'Standing',
+  'friends.moves.up': 'Wins you over',
+  'friends.moves.down': 'Costs you',
+  'friends.open.n': 'More about {name}',
+  'friends.sheet.close': 'Close',
+  'friends.sheet.about': 'About him',
+  'friends.sheet.hours': 'His hours',
+  'friends.sheet.bed': 'Sleeps on',
+
+  /*
+   * The map. One flat, drawn from above. Nothing here names a city, because
+   * there is not one.
+   */
+  'map.plan.heading': 'Flat 3B, from above',
+  'map.plan.note': 'Nine rooms, four raccoons and one sink.',
+  'map.you': 'You',
+  'map.live.on': 'Live from the flat.',
+  'map.live.off': 'Nobody moves while you are out here. Walk in and they will.',
+  'map.where.heading': 'Who is where',
+  'map.room.in': 'In the {room}',
+  'map.room.unknown': 'Somewhere in the flat',
+  'map.room.bed': 'Sleeps in the {room}',
+  'map.legend.rooms': 'Rooms of the flat',
+  'map.action.play': 'Walk in',
+
+  /*
+   * Events. The house events the director can roll, read off the same table
+   * the simulation rolls from.
+   */
+  'events.house.heading': 'What the flat can throw at you',
+  'events.house.note': 'Every one is a choice with a price. These can land now.',
+  'events.house.later': 'Later today',
+  'events.house.anytime': 'Any hour',
+  'events.house.choices.n': '{count} ways out',
+  'events.phase.now': 'It is {phase} in the flat',
+  'events.phase.next': 'Day {day} has not started yet',
+
   'emote.alert': 'Something is up',
   'emote.question': 'Asking a question',
   'emote.heart': 'Very happy',

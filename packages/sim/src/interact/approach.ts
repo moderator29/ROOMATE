@@ -1,0 +1,209 @@
+/**
+ * Walking up to the thing you are about to use.
+ *
+ * An action is a whole beat: approach, turn, do, finish. Until now the
+ * resolver refused anything the raccoon was not already standing on, so the
+ * player had to park themselves by hand and the first two beats were theirs
+ * to perform. This is those two beats, as rules.
+ *
+ * It is a steering controller, not a pathfinder: the route comes from
+ * `routeBetween`, the one grid search the roommates already walk on. What is
+ * here is the part the roommates do inline — eat the waypoints you are past,
+ * head for the next one, stop when the spot is in reach — plus the turn, and
+ * a give-up test for a raccoon wedged behind the sofa.
+ *
+ * Pure, like everything in `packages/sim`: no clock, no randomness. Progress
+ * is measured in sim minutes handed in by the caller.
+ */
+
+import {
+  APPROACH,
+  INTERACT,
+  type ApartmentDef,
+  type InteractionVerb,
+  type ObjectDef,
+} from '@roomate/content';
+import type { MoveInput } from '../core/movement.js';
+import { routeBetween, WAYPOINT_REACH, type Point } from '../ai/navigate.js';
+import { interactSpot } from './interact.js';
+
+/** A walk towards one object, with one verb waiting at the end of it. */
+export interface ApproachState {
+  readonly objectId: string;
+  readonly verb: InteractionVerb;
+  /** Where the raccoon has to stand. */
+  readonly spot: Point;
+  /** What he has to be looking at once he is there. */
+  readonly aim: Point;
+  /** Waypoints still to walk through. The spot itself is not in here. */
+  readonly path: readonly Point[];
+  readonly phase: ApproachPhase;
+  /** The closest he has been to the spot so far, in metres. */
+  readonly best: number;
+  /** Sim minutes since that number last improved. */
+  readonly stalledMinutes: number;
+}
+
+export type ApproachPhase = 'walking' | 'turning';
+
+/** Just enough of a mover for the controller to steer it. */
+export interface ApproachActor {
+  readonly x: number;
+  readonly z: number;
+  /** Radians, 0 is +Z, as the mover reports it. */
+  readonly facing: number;
+}
+
+export type ApproachStep =
+  /** Keep going, and feed the mover this. */
+  | { readonly kind: 'moving'; readonly approach: ApproachState; readonly intent: MoveInput }
+  /** Standing on the spot, facing the object: run the verb. */
+  | { readonly kind: 'arrived' }
+  /** Getting nowhere. Give up and say so. */
+  | { readonly kind: 'stuck' };
+
+/** Shortest signed angle from `a` to `b`, in radians. */
+function angleDelta(a: number, b: number): number {
+  const tau = Math.PI * 2;
+  return ((((b - a) % tau) + tau + Math.PI) % tau) - Math.PI;
+}
+
+function distance(a: Point, b: ApproachActor): number {
+  return Math.hypot(a.x - b.x, a.z - b.z);
+}
+
+/**
+ * Plan the walk. The route is empty when the spot is already in a straight
+ * line — and also when there is no route at all, which `routeBetween`
+ * cannot tell apart; a walk that goes nowhere ends in `stuck` instead.
+ */
+export function planApproach(
+  apartment: ApartmentDef,
+  from: ApproachActor,
+  object: ObjectDef,
+  verb: InteractionVerb,
+): ApproachState {
+  const spot = interactSpot(object);
+  return {
+    objectId: object.id,
+    verb,
+    spot,
+    aim: { x: object.x, z: object.z },
+    path: routeBetween(apartment, { x: from.x, z: from.z }, spot),
+    phase: 'walking',
+    best: distance(spot, from),
+    stalledMinutes: 0,
+  };
+}
+
+/** Drops every waypoint the raccoon is already standing on top of. */
+function trimPath(path: readonly Point[], actor: ApproachActor): readonly Point[] {
+  let index = 0;
+  while (index < path.length) {
+    const next = path[index];
+    if (next === undefined || distance(next, actor) > WAYPOINT_REACH) break;
+    index += 1;
+  }
+  return index === 0 ? path : path.slice(index);
+}
+
+/** A full-tilt walk, or a jog when there is real distance left to cover. */
+function walkTowards(heading: Point, actor: ApproachActor, far: boolean): MoveInput {
+  const dx = heading.x - actor.x;
+  const dz = heading.z - actor.z;
+  const length = Math.hypot(dx, dz) || 1;
+  return { x: dx / length, z: dz / length, run: far };
+}
+
+/**
+ * Turning on the spot: the same direction, at a tilt the mover will turn on
+ * but barely walk on. The mover has no turn-in-place input of its own, and
+ * giving it one would be a change to the movement every client predicts.
+ */
+function turnTowards(aim: Point, actor: ApproachActor): MoveInput {
+  const dx = aim.x - actor.x;
+  const dz = aim.z - actor.z;
+  const length = Math.hypot(dx, dz) || 1;
+  return {
+    x: (dx / length) * APPROACH.turnTilt,
+    z: (dz / length) * APPROACH.turnTilt,
+    run: false,
+  };
+}
+
+/** True when the raccoon is looking at what he is about to use. */
+export function facingTarget(approach: ApproachState, actor: ApproachActor): boolean {
+  const wanted = Math.atan2(approach.aim.x - actor.x, approach.aim.z - actor.z);
+  const slack = (APPROACH.faceToleranceDeg * Math.PI) / 180;
+  return Math.abs(angleDelta(actor.facing, wanted)) <= slack;
+}
+
+/**
+ * One step of the walk.
+ *
+ * `elapsedMinutes` is sim minutes since the last step, and is only used to
+ * decide when a raccoon who is making no headway should give up.
+ */
+export function stepApproach(
+  approach: ApproachState,
+  actor: ApproachActor,
+  elapsedMinutes: number,
+): ApproachStep {
+  const path = trimPath(approach.path, actor);
+  const toSpot = distance(approach.spot, actor);
+
+  // In reach with nothing left to walk: turn to face it, then go.
+  if (path.length === 0 && toSpot <= INTERACT.reachMetres) {
+    if (facingTarget(approach, actor)) return { kind: 'arrived' };
+    return {
+      kind: 'moving',
+      approach: { ...approach, path, phase: 'turning', best: Math.min(approach.best, toSpot) },
+      intent: turnTowards(approach.aim, actor),
+    };
+  }
+
+  const gained = approach.best - toSpot > APPROACH.progressMetres;
+  const stalledMinutes = gained ? 0 : approach.stalledMinutes + elapsedMinutes;
+  if (stalledMinutes > APPROACH.giveUpMinutes) return { kind: 'stuck' };
+
+  const heading = path[0] ?? approach.spot;
+  return {
+    kind: 'moving',
+    approach: {
+      ...approach,
+      path,
+      phase: 'walking',
+      best: Math.min(approach.best, toSpot),
+      stalledMinutes,
+    },
+    intent: walkTowards(heading, actor, toSpot > APPROACH.runBeyondMetres),
+  };
+}
+
+/**
+ * The nearest object in the flat offering any of these verbs, whether or not
+ * it is in reach.
+ *
+ * The action wheel used to search only what was already within arm's length,
+ * so "Chores" in the bedroom answered with a shrug while the sink stood four
+ * metres away with washing up in it. With a walk-up, the whole flat is in
+ * range of a tap.
+ */
+export function nearestOffering(
+  apartment: ApartmentDef,
+  from: ApproachActor,
+  verbs: readonly InteractionVerb[],
+  interactionsFor: (object: ObjectDef) => readonly { readonly verb: InteractionVerb }[],
+): { readonly object: ObjectDef; readonly verb: InteractionVerb } | undefined {
+  let best: { object: ObjectDef; verb: InteractionVerb; distance: number } | undefined;
+  for (const object of apartment.objects) {
+    const match = interactionsFor(object).find((def) => verbs.includes(def.verb));
+    if (!match) continue;
+    const away = distance(interactSpot(object), from);
+    if (best === undefined || away < best.distance) {
+      best = { object, verb: match.verb, distance: away };
+    }
+  }
+  if (best === undefined) return undefined;
+  return { object: best.object, verb: best.verb };
+}

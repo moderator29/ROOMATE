@@ -1,9 +1,10 @@
-import { t } from '@roomate/content';
-import { Brush, CalendarCheck, Cookie, Receipt } from 'lucide-react';
+import { DAY_CHORE_TARGET, formatCoinsFull, t } from '@roomate/content';
+import { Brush, CalendarCheck, Cookie, HandCoins } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Panel, Screen, TabBar, useCountUp, vars } from '../ui/index.ts';
 import { SHELL_TABS } from './navigation.tsx';
 import { useProfile, type PlayerStats } from '../state/profile.ts';
+import { useDayRecap } from '../state/dayRecap.ts';
 import { isRoute, useRouter } from '../state/router.ts';
 import { SubHeader } from './SubHeader.tsx';
 import styles from './StatsScreen.module.css';
@@ -21,7 +22,7 @@ const TILES: readonly Tile[] = [
     icon: <CalendarCheck size={22} strokeWidth={2.4} />,
   },
   { key: 'choresDone', name: t('stats.choresDone'), icon: <Brush size={22} strokeWidth={2.4} /> },
-  { key: 'rentPaid', name: t('stats.rentPaid'), icon: <Receipt size={22} strokeWidth={2.4} /> },
+  { key: 'rentPaid', name: t('stats.rentPaid'), icon: <HandCoins size={22} strokeWidth={2.4} /> },
   {
     key: 'snacksStolen',
     name: t('stats.snacksStolen'),
@@ -55,6 +56,8 @@ export function StatsScreen(): React.JSX.Element {
   const go = useRouter((s) => s.go);
   const back = useRouter((s) => s.back);
   const stats = useProfile((s) => s.stats);
+  const history = useDayRecap((s) => s.history);
+  const best = history.reduce<number>((top, day) => Math.max(top, day.score), 0);
 
   return (
     <Screen
@@ -83,6 +86,35 @@ export function StatsScreen(): React.JSX.Element {
           <StatTile key={tile.key} tile={tile} value={stats[tile.key]} index={index} />
         ))}
       </div>
+      {history.length === 0 ? null : (
+        <Panel title={t('stats.week.heading')}>
+          <ol className={styles.days}>
+            {[...history].reverse().map((day) => (
+              <li key={day.day} className={styles.day} data-testid={`stats-day-${String(day.day)}`}>
+                <span className={styles.dayGrade}>{day.grade}</span>
+                <span className={styles.dayLabel}>
+                  {t('events.day')} {day.day}
+                </span>
+                <span className={styles.dayNote}>
+                  {day.choresDone} / {DAY_CHORE_TARGET} ·{' '}
+                  <img
+                    className={styles.coin}
+                    src="/brand/coin.svg"
+                    alt=""
+                    width={14}
+                    height={14}
+                  />
+                  {formatCoinsFull(day.balanceEnd)}
+                </span>
+              </li>
+            ))}
+          </ol>
+          <p className={styles.note}>
+            {t('stats.week.best')} {best}
+          </p>
+        </Panel>
+      )}
+
       <Panel title={t('stats.note.heading')}>
         <p className={styles.note}>{t('stats.note.body')}</p>
       </Panel>

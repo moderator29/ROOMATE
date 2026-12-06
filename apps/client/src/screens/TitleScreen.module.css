@@ -183,8 +183,11 @@
     color var(--dur-fast) var(--ease);
 }
 
-.iconButton:hover {
-  color: var(--c-gold);
+/* Hover is a pointer affordance only: on a phone it would stick after a tap. */
+@media (hover: hover) {
+  .iconButton:hover {
+    color: var(--c-gold);
+  }
 }
 
 .iconButton:active {

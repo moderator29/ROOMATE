@@ -10,8 +10,9 @@
 
 import { Heart, Smile, Soup } from 'lucide-react';
 import { HUD_METERS, type HudMeterKey } from '@roomate/content';
-import { NeedBar, useCountUp, useIsWide } from '../ui/index.ts';
+import { NeedBar, useCountUp, useFlashOnChange, useIsWide } from '../ui/index.ts';
 import { cx } from '../ui/cx.ts';
+import { vars } from '../ui/index.ts';
 import { useGameStore } from '../game/store.ts';
 import styles from './hud.module.css';
 
@@ -36,7 +37,7 @@ export function NeedsPanel(): React.JSX.Element {
           meterKey={meter.key}
           label={meter.label}
           value={meters[meter.key]}
-          delayMs={index * 60}
+          step={index}
         />
       ))}
     </div>
@@ -48,22 +49,19 @@ interface CountedNeedBarProps {
   readonly label: string;
   /** 0 to 100. */
   readonly value: number;
-  readonly delayMs: number;
+  /** Which step of the staggered entrance this row is. */
+  readonly step: number;
 }
 
-function CountedNeedBar({
-  meterKey,
-  label,
-  value,
-  delayMs,
-}: CountedNeedBarProps): React.JSX.Element {
+function CountedNeedBar({ meterKey, label, value, step }: CountedNeedBarProps): React.JSX.Element {
   const shown = useCountUp(Math.round(value), 420);
+  const moved = useFlashOnChange(Math.round(value), 520);
   const Icon = ICON[meterKey];
 
   return (
     <div
-      className={styles.needRow}
-      style={{ animationDelay: `${delayMs}ms` }}
+      className={cx(styles.needRow, moved === 'down' && styles.needFell)}
+      style={vars({ '--i': String(step) })}
       data-testid={`need-${meterKey}`}
     >
       <NeedBar

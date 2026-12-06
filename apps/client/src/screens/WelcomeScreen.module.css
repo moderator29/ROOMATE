@@ -204,8 +204,11 @@
   cursor: pointer;
 }
 
-.skip:hover {
-  color: var(--c-cream);
+/* Hover is a pointer affordance only: on a phone it would stick after a tap. */
+@media (hover: hover) {
+  .skip:hover {
+    color: var(--c-cream);
+  }
 }
 
 @media (min-width: 768px) {

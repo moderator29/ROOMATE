@@ -11,23 +11,15 @@
  * through `GameApi`. It knows no rules.
  */
 
-import {
-  Brush,
-  ChefHat,
-  Coins,
-  Drama,
-  House,
-  MessageCircle,
-  Settings,
-  UserRoundPlus,
-} from 'lucide-react';
-import { formatCoins } from '@roomate/content';
+import { Brush, ChefHat, Drama, House, MessageCircle, Settings, UserRoundPlus } from 'lucide-react';
 import { ActionPrompt } from './ActionPrompt.tsx';
 import { AlertCard } from './AlertCard.tsx';
 import { ClockPill } from './ClockPill.tsx';
+import { CoinPill } from './CoinPill.tsx';
 import { FlatTabs } from './FlatTabs.tsx';
 import { EmoteButton } from './EmoteButton.tsx';
 import { EventSheet } from './EventSheet.tsx';
+import { Nameplates } from './Nameplates.tsx';
 import { NeedsPanel } from './NeedsPanel.tsx';
 import { RoommatePanel } from './RoommatePanel.tsx';
 import { QuestCard } from './QuestCard.tsx';
@@ -47,7 +39,6 @@ export interface HudProps {
 }
 
 export function Hud({ game, onSettings }: HudProps): React.JSX.Element {
-  const balance = useGameStore((s) => s.household.balance);
   const nearby = useGameStore((s) => s.nearby);
 
   /** The wheel runs the nearest matching verb, or says why it cannot. */
@@ -110,10 +101,7 @@ export function Hud({ game, onSettings }: HudProps): React.JSX.Element {
         <ClockPill />
         <div className={styles.topRight}>
           <div className={styles.topRightRow}>
-            <span className={cx(styles.pill, styles.coinChip)} data-testid="coin-chip">
-              <Coins size={16} aria-hidden color="var(--c-gold)" />
-              <span aria-label={`${formatCoins(balance)} coins`}>{formatCoins(balance)}</span>
-            </span>
+            <CoinPill />
             <FlatTabs place="top" />
             <button
               type="button"
@@ -127,6 +115,8 @@ export function Hud({ game, onSettings }: HudProps): React.JSX.Element {
           </div>
         </div>
       </div>
+
+      <Nameplates />
 
       <NeedsPanel />
 

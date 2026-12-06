@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { Check, Lock } from 'lucide-react';
 import { cx } from './cx.ts';
-import { tap } from './haptics.ts';
+import { feedback } from './feedback.ts';
 import styles from './OptionTile.module.css';
 
 export interface OptionTileProps {
@@ -43,7 +43,7 @@ export function OptionTile({
       aria-pressed={selected}
       disabled={disabled || locked}
       onClick={() => {
-        tap();
+        feedback('select');
         onClick();
       }}
       data-testid={testId}

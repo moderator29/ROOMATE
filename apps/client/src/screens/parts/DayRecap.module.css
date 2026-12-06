@@ -1,0 +1,253 @@
+/*
+ * The day-end recap, over the flat.
+ *
+ * Phone first: one column that owns the screen, scrolls if the day was a
+ * busy one, and keeps both buttons in the thumb zone above the home bar. On
+ * a tablet and up it becomes a centred card.
+ */
+
+.scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  place-items: end stretch;
+  background: var(--c-overlay);
+  backdrop-filter: blur(3px);
+  animation: fade var(--dur-base) var(--ease);
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+  max-height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--s-4);
+  padding-top: var(--s-5);
+  padding-bottom: calc(var(--safe-bottom) + var(--s-4));
+  padding-left: calc(var(--safe-left) + var(--s-4));
+  padding-right: calc(var(--safe-right) + var(--s-4));
+  background: var(--c-night);
+  border-top: var(--outline-w) solid var(--c-night-edge);
+  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+  box-shadow: var(--shadow-lift);
+  animation: rise var(--dur-slow) var(--ease-back) both;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-4);
+}
+
+.headText {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+  min-width: 0;
+}
+
+.day {
+  font-family: var(--font-display);
+  font-size: var(--t-title);
+  font-weight: 700;
+  color: var(--c-cream);
+  line-height: var(--lh-heading);
+}
+
+.sub {
+  font-size: var(--t-small);
+  color: var(--c-cream-soft);
+}
+
+.grade {
+  display: grid;
+  place-items: center;
+  width: 74px;
+  height: 74px;
+  flex: 0 0 auto;
+  border-radius: var(--radius-xl);
+  border: var(--outline-w) solid var(--grade-tone);
+  background: var(--c-night-lift);
+  box-shadow: var(--shadow-card);
+  opacity: 0;
+  transform: scale(0.82);
+  transition:
+    opacity var(--dur-base) var(--ease),
+    transform var(--dur-slow) var(--ease-back);
+}
+
+.gradeIn {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.gradeLetter {
+  font-family: var(--font-display);
+  font-size: var(--t-display);
+  font-weight: 700;
+  line-height: 1;
+  color: var(--grade-tone);
+}
+
+.gradeScore {
+  font-size: var(--t-small);
+  color: var(--c-cream-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.line {
+  font-size: var(--t-body);
+  color: var(--c-cream);
+  line-height: var(--lh-body);
+  opacity: 0;
+  transform: translateY(6px);
+  transition:
+    opacity var(--dur-base) var(--ease),
+    transform var(--dur-base) var(--ease);
+}
+
+.bands {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+}
+
+.band {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  padding: var(--s-3);
+  border: var(--outline-w) solid var(--c-night-line);
+  border-radius: var(--radius-l);
+  background: var(--c-night-lift);
+  opacity: 0;
+  transform: translateY(10px);
+  transition:
+    opacity var(--dur-base) var(--ease),
+    transform var(--dur-base) var(--ease);
+}
+
+.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.bandTitle {
+  font-family: var(--font-display);
+  font-size: var(--t-small);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--c-gold);
+}
+
+.row {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: var(--s-1) var(--s-3);
+}
+
+.rowIcon {
+  display: grid;
+  place-items: center;
+  color: var(--c-cream-soft);
+}
+
+.rowLabel {
+  font-size: var(--t-small);
+  color: var(--c-cream-soft);
+}
+
+.rowValue {
+  font-family: var(--font-display);
+  font-weight: 700;
+  color: var(--c-cream);
+  font-variant-numeric: tabular-nums;
+}
+
+.rowHint {
+  grid-column: 2 / -1;
+  font-size: var(--t-small);
+  color: var(--c-cream-soft);
+}
+
+.rent {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+}
+
+.foot {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  margin-top: var(--s-1);
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(14%);
+  }
+
+  to {
+    transform: translateY(0);
+  }
+}
+
+@media (min-width: 768px) {
+  .scrim {
+    place-items: center;
+    padding: var(--s-5);
+  }
+
+  .card {
+    width: min(560px, 100%);
+    max-height: min(88%, 760px);
+    border: var(--outline-w) solid var(--c-night-edge);
+    border-radius: var(--radius-xl);
+  }
+
+  .bands {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+
+  .foot {
+    flex-direction: row;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scrim,
+  .card {
+    animation: none;
+  }
+
+  .grade,
+  .line,
+  .band {
+    transition: none;
+  }
+}
+
+.coin {
+  display: inline-block;
+  vertical-align: -3px;
+  margin-right: var(--s-1);
+}

@@ -147,3 +147,12 @@
     max-width: 920px;
   }
 }
+
+/* A line of explanation in the workshop. Never shown to a player. */
+.note {
+  margin: 0;
+  max-width: 52ch;
+  font-size: var(--t-small);
+  line-height: var(--lh-body);
+  color: var(--c-cream-soft);
+}

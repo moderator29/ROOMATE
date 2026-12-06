@@ -1,0 +1,222 @@
+import { useEffect, useState } from 'react';
+import { Brush, Coins, Moon, Sparkles, Users } from 'lucide-react';
+import {
+  DAY_CHORE_TARGET,
+  ECONOMY,
+  NEED_DISPLAY,
+  formatCoinsFull,
+  t,
+  type DayGrade,
+} from '@roomate/content';
+import { Button, Meter, cx, feedback, useCountUp, useReducedMotion, vars } from '../../ui/index.ts';
+import { useDayRecap, type DaySummary } from '../../state/dayRecap.ts';
+import styles from './DayRecap.module.css';
+
+export interface DayRecapProps {
+  /** Leaves the flat for the shell. The recap is the natural place to stop. */
+  readonly onLeave: () => void;
+}
+
+/** How a grade is coloured. S and A are a good night; D is not. */
+const GRADE_TONE: Record<DayGrade, string> = {
+  S: 'gold',
+  A: 'jade',
+  B: 'jade',
+  C: 'gold',
+  D: 'coral',
+};
+
+/** How long each band waits before it arrives, in milliseconds. */
+const STAGE_MS = 420;
+const STAGES = 4;
+
+function Row({
+  icon,
+  label,
+  value,
+  hint,
+  coin = false,
+}: {
+  readonly icon: React.ReactNode;
+  readonly label: string;
+  readonly value: string;
+  readonly hint?: string;
+  /** Draws the gold coin mark before the number, as money always does. */
+  readonly coin?: boolean;
+}): React.JSX.Element {
+  return (
+    <div className={styles.row}>
+      <span className={styles.rowIcon} aria-hidden="true">
+        {icon}
+      </span>
+      <span className={styles.rowLabel}>{label}</span>
+      <span className={styles.rowValue}>
+        {coin ? (
+          <img className={styles.coin} src="/brand/coin.svg" alt="" width={18} height={18} />
+        ) : null}
+        {value}
+      </span>
+      {hint === undefined ? null : <span className={styles.rowHint}>{hint}</span>}
+    </div>
+  );
+}
+
+function Recap({ summary, onLeave }: { summary: DaySummary; onLeave: () => void }): React.JSX.Element {
+  const dismiss = useDayRecap((s) => s.dismiss);
+  const reduced = useReducedMotion();
+  const [stage, setStage] = useState(reduced ? STAGES : 0);
+  const score = useCountUp(stage > 0 ? summary.score : 0);
+  const earned = useCountUp(stage > 2 ? summary.purseEarned : 0);
+
+  useEffect(() => {
+    feedback('goal');
+  }, []);
+
+  useEffect(() => {
+    if (reduced) {
+      setStage(STAGES);
+      return;
+    }
+    const timers = Array.from({ length: STAGES }, (_, index) =>
+      window.setTimeout(
+        () => {
+          setStage(index + 1);
+        },
+        STAGE_MS * (index + 1),
+      ),
+    );
+    return () => {
+      for (const timer of timers) window.clearTimeout(timer);
+    };
+  }, [reduced]);
+
+  const jarDelta = summary.balanceEnd - summary.balanceStart;
+  const needLabel = NEED_DISPLAY[summary.lowestNeed].label;
+
+  return (
+    <div className={styles.scrim} data-testid="day-recap">
+      <section
+        className={styles.card}
+        role="dialog"
+        aria-modal="true"
+        aria-label={`${t('recap.title')} ${String(summary.day)}`}
+      >
+        <header className={styles.head}>
+          <div className={styles.headText}>
+            <span className={styles.day}>
+              {t('recap.title')} {summary.day}
+            </span>
+            <span className={styles.sub}>{t('recap.subtitle')}</span>
+          </div>
+          <div
+            className={cx(styles.grade, stage > 0 && styles.gradeIn)}
+            style={vars({ '--grade-tone': `var(--c-${GRADE_TONE[summary.grade]})` })}
+            data-testid="recap-grade"
+          >
+            <span className={styles.gradeLetter}>{summary.grade}</span>
+            <span className={styles.gradeScore}>{score}</span>
+          </div>
+        </header>
+
+        <p className={cx(styles.line, stage > 0 && styles.visible)}>{summary.line}</p>
+
+        <div className={styles.bands}>
+          <div className={cx(styles.band, stage > 1 && styles.visible)}>
+            <span className={styles.bandTitle}>{t('recap.flat.heading')}</span>
+            <Row
+              icon={<Brush size={18} strokeWidth={2.4} />}
+              label={t('recap.chores.done')}
+              value={`${String(summary.choresDone)} / ${String(DAY_CHORE_TARGET)}`}
+            />
+            <Row
+              icon={<Sparkles size={18} strokeWidth={2.4} />}
+              label={t('recap.flat.clean')}
+              value={`${String(summary.cleanliness)}%`}
+            />
+            <Row
+              icon={<Moon size={18} strokeWidth={2.4} />}
+              label={t('recap.needs.heading')}
+              value={`${needLabel} ${String(summary.lowestNeedValue)}%`}
+            />
+          </div>
+
+          <div className={cx(styles.band, stage > 2 && styles.visible)}>
+            <span className={styles.bandTitle}>{t('recap.money.heading')}</span>
+            <Row
+              icon={<Coins size={18} strokeWidth={2.4} />}
+              label={jarDelta >= 0 ? t('recap.money.earned') : t('recap.money.spent')}
+              value={formatCoinsFull(Math.abs(jarDelta))}
+              coin
+            />
+            <Row
+              icon={<Coins size={18} strokeWidth={2.4} />}
+              label={t('recap.purse.earned')}
+              value={formatCoinsFull(earned)}
+              coin
+            />
+            <div className={styles.rent}>
+              <Meter
+                label={t('recap.rent.heading')}
+                value={summary.balanceEnd / ECONOMY.rentAmount}
+                tone="gold"
+                showValue
+                testId="recap-rent"
+              />
+              <span className={styles.rowHint}>
+                {formatCoinsFull(summary.balanceEnd)} {t('recap.rent.of')}{' '}
+                {formatCoinsFull(ECONOMY.rentAmount)} · {summary.daysUntilRent}{' '}
+                {t('recap.rent.days')}
+              </span>
+            </div>
+          </div>
+
+          <div className={cx(styles.band, stage > 3 && styles.visible)}>
+            <span className={styles.bandTitle}>{t('recap.mates.heading')}</span>
+            {summary.mates.length === 0 ? (
+              <p className={styles.rowHint}>{t('recap.mates.none')}</p>
+            ) : (
+              summary.mates.map((mate) => (
+                <Row
+                  key={mate.id}
+                  icon={<Users size={18} strokeWidth={2.4} />}
+                  label={mate.name}
+                  value={mate.doing}
+                />
+              ))
+            )}
+          </div>
+        </div>
+
+        <footer className={styles.foot}>
+          <Button block onClick={dismiss} testId="recap-continue">
+            {t('recap.continue')}
+          </Button>
+          <Button
+            variant="secondary"
+            block
+            onClick={() => {
+              dismiss();
+              onLeave();
+            }}
+            testId="recap-leave"
+          >
+            {t('recap.leave')}
+          </Button>
+        </footer>
+      </section>
+    </div>
+  );
+}
+
+/**
+ * The day-end recap, over the flat.
+ *
+ * Mounted for as long as the flat is: it draws nothing until the sim turns a
+ * day over, then comes up with the day's figures and stages them in. Every
+ * number on it was read off the simulation, never invented here.
+ */
+export function DayRecap({ onLeave }: DayRecapProps): React.JSX.Element | null {
+  const pending = useDayRecap((s) => s.pending);
+  if (pending === null) return null;
+  return <Recap summary={pending} onLeave={onLeave} />;
+}

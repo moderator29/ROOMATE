@@ -122,6 +122,7 @@
 /* Bars assemble rather than appear all at once. */
 .needRow {
   animation: rise var(--dur-base) var(--ease) backwards;
+  animation-delay: calc(var(--i, 0) * var(--stagger));
 }
 
 /* --- room name ---------------------------------------------------------- */
@@ -200,6 +201,17 @@
   justify-items: end;
 }
 
+/*
+ * The four marks fan out one after another rather than appearing as a block.
+ * `backwards` holds each one invisible until its turn, which is what makes
+ * the stagger read; the reduced-motion rule in global.css flattens both the
+ * delay and the fill.
+ */
+.emoteWrap .iconButton {
+  animation: pop var(--dur-base) var(--ease-back) backwards;
+  animation-delay: calc(var(--i, 0) * var(--stagger));
+}
+
 .iconButton {
   width: var(--touch-min);
   height: var(--touch-min);
@@ -216,8 +228,11 @@
     box-shadow var(--dur-fast) var(--ease);
 }
 
-.iconButton:hover {
-  background: var(--c-night-edge);
+/* Gated: a phone has no hover, and an ungated rule sticks after a tap. */
+@media (hover: hover) {
+  .iconButton:hover:not(:disabled) {
+    background: var(--c-night-edge);
+  }
 }
 
 .iconButton:active {
@@ -366,8 +381,10 @@
   transition: transform var(--dur-fast) var(--ease);
 }
 
-.choice:hover {
-  background: var(--c-night-line);
+@media (hover: hover) {
+  .choice:hover {
+    background: var(--c-night-line);
+  }
 }
 
 .choice:active {
@@ -639,4 +656,278 @@
   border-radius: var(--radius-m);
   background: var(--c-night);
   color: var(--c-cream-soft);
+}
+
+/* --- the money chip answering back --------------------------------------- */
+
+/*
+ * Coins arriving: the chip bumps and its edge lights gold. Spending: the
+ * same bump, coral, no sound. The delta floats up and out, which is the only
+ * way a player who was looking at the flat rather than at the chip finds out
+ * the number moved.
+ */
+.coinChip {
+  position: relative;
+  transition:
+    transform var(--dur-base) var(--ease-back),
+    border-color var(--dur-base) var(--ease),
+    box-shadow var(--dur-base) var(--ease);
+}
+
+.coinUp {
+  transform: scale(1.1);
+  border-color: var(--c-gold);
+  box-shadow: var(--shadow-card), var(--shadow-glow);
+}
+
+.coinDown {
+  transform: scale(0.96);
+  border-color: var(--c-coral-fill);
+}
+
+.coinDelta {
+  position: absolute;
+  /* Above the chip, not across it: the figure underneath is still counting
+     and the delta must not sit on top of the digits it is explaining. */
+  bottom: calc(100% - 4px);
+  right: var(--s-3);
+  white-space: nowrap;
+  padding: 2px var(--s-2);
+  border: 2px solid var(--c-ink);
+  border-radius: var(--radius-pill);
+  background: var(--c-night-deep);
+  font-family: var(--font-display);
+  font-size: var(--t-small);
+  font-weight: 800;
+  line-height: 1.2;
+  color: var(--c-gold);
+  pointer-events: none;
+  animation: floatUp var(--dur-slower) var(--ease-out) forwards;
+}
+
+.coinDeltaDown {
+  color: var(--c-coral-text);
+}
+
+@keyframes floatUp {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.9);
+  }
+
+  18% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+
+  70% {
+    opacity: 1;
+    transform: translateY(-12px) scale(1);
+  }
+
+  to {
+    opacity: 0;
+    transform: translateY(-22px) scale(0.98);
+  }
+}
+
+/* --- a need falling ------------------------------------------------------ */
+
+/*
+ * A meter dropping is the flat's warning shot. The row flinches once, so the
+ * change is caught out of the corner of the eye; the shared NeedBar's own
+ * throb takes over once the need is actually critical.
+ */
+.needFell {
+  animation: nudge var(--dur-slow) var(--ease-io);
+}
+
+@keyframes nudge {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+
+  30% {
+    transform: translateX(-3px);
+  }
+
+  65% {
+    transform: translateX(2px);
+  }
+}
+
+/* --- a quest finishing --------------------------------------------------- */
+
+.questDone {
+  animation: celebrate var(--dur-slower) var(--ease-pop);
+}
+
+@keyframes celebrate {
+  0% {
+    transform: scale(1);
+  }
+
+  35% {
+    transform: scale(1.06) rotate(-0.6deg);
+  }
+
+  70% {
+    transform: scale(0.99) rotate(0.3deg);
+  }
+
+  100% {
+    transform: scale(1) rotate(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .coinDelta,
+  .needFell,
+  .questDone {
+    animation: none;
+  }
+
+  .coinUp,
+  .coinDown {
+    transform: none;
+  }
+}
+
+/* --- who that raccoon is -------------------------------------------------- */
+
+/*
+ * The nameplate layer sits under the action tags: a tag is something you can
+ * press, a plate is something you read, and when the two meet the pressable
+ * one wins.
+ */
+/*
+ * Spelled as a child selector on purpose: `.hud > *` turns pointer events
+ * back on for every direct child, and a full-screen layer that takes touches
+ * would swallow the joystick. This has to out-specify that rule.
+ */
+.hud > .plateLayer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/*
+ * `--near` is 0 across the room and 1 at your elbow; `--thumb` is 1 while the
+ * plate is over a thumb zone. Both are written each frame by Nameplates, so
+ * everything below is one custom property away from the fade.
+ */
+.plateAnchor {
+  --plate-open: calc(var(--near, 0) * (1 - var(--thumb, 0)));
+
+  opacity: calc((0.3 + 0.7 * var(--plate-open)) * (1 - var(--off, 0)));
+  transition: opacity var(--dur-fast) var(--ease);
+}
+
+/* He is talking: the bubble takes the spot and says his name for him. */
+.plateQuiet {
+  opacity: 0;
+}
+
+.plate {
+  display: grid;
+  justify-items: center;
+  gap: 1px;
+  padding: var(--s-1) var(--s-2);
+  border: var(--outline-w) solid var(--c-ink);
+  border-radius: var(--radius-pill);
+  background: rgb(23 18 51 / 92%);
+  box-shadow: var(--shadow-card);
+  white-space: nowrap;
+  /* Grows a little as you come close, so the nearest plate is the one the
+     eye lands on without reading any of them. */
+  transform: translateX(var(--shift, 0)) scale(calc(0.88 + 0.12 * var(--plate-open)));
+  transform-origin: bottom center;
+  transition: transform var(--dur-base) var(--ease);
+}
+
+.plateName {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-1);
+  font-family: var(--font-display);
+  font-size: var(--t-small);
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--c-cream);
+}
+
+/* The character's own accent, so the plate is identifiable before it is read. */
+.plateDot {
+  width: 8px;
+  height: 8px;
+  flex: none;
+  border-radius: 50%;
+  border: 1px solid var(--c-ink);
+  background: var(--accent, var(--c-gold));
+}
+
+/*
+ * What he is doing. Only once you are close: at a distance it is three words
+ * of noise across the room, and 14px is the floor, so it cannot be shrunk
+ * into a hint instead.
+ */
+.plateDoing {
+  font-size: var(--t-small);
+  line-height: 1.15;
+  color: var(--c-cream-soft);
+  max-width: 11ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  /* Collapses to nothing rather than reserving the row, so a far plate is a
+     name-sized pill and not a name with a gap under it. */
+  max-height: calc(var(--plate-open) * 1.4em);
+  opacity: calc(var(--plate-open) * var(--plate-open));
+  transition:
+    max-height var(--dur-base) var(--ease),
+    opacity var(--dur-base) var(--ease);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .plate,
+  .plateAnchor,
+  .plateDoing {
+    transition: none;
+  }
+}
+
+/* --- what a roommate just said ------------------------------------------- */
+
+/*
+ * A roommate's line hangs over his own head rather than in the middle of the
+ * screen. Same child-selector reason as the plate layer: `.hud > *` would
+ * otherwise make this full-screen layer swallow every touch.
+ */
+.hud > .sayLayer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  /* Over the plates and the action tags: somebody talking is the most
+     interesting thing in the room. */
+  z-index: 5;
+}
+
+.sayAnchor {
+  animation: pop var(--dur-base) var(--ease-back);
+}
+
+/*
+ * Narrow on purpose. A bubble over a raccoon's head is read in a glance at
+ * the room, not in a paragraph, and a wide one covers the flat behind it.
+ */
+.sayAnchor > * {
+  max-width: 190px;
+  text-align: left;
+}
+
+@media (max-width: 430px) {
+  .sayAnchor > * {
+    max-width: 164px;
+  }
 }

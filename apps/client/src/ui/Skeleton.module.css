@@ -13,7 +13,7 @@
     rgb(12 9 26 / 72%) 64%
   );
   background-size: 260% 100%;
-  animation: shimmer 1500ms linear infinite;
+  animation: shimmer var(--dur-shimmer) linear infinite;
   animation-delay: var(--delay, 0ms);
 }
 

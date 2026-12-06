@@ -19,9 +19,15 @@ import {
 } from '../screens/index.ts';
 import { SceneLoading } from './SceneLoading.tsx';
 import { useProfile } from '../state/profile.ts';
+import { useSettingsEffects } from '../state/settings.ts';
 import { useStartRoute } from '../state/welcome.ts';
 import { initialRouteFromHash, startRouteSync, useRouter, type Route } from '../state/router.ts';
 import styles from './Router.module.css';
+/*
+ * Imported for its side effect: the global rules behind the text-size and
+ * high-contrast settings. It exports no class names.
+ */
+import '../screens/parts/accessibility.module.css';
 
 /** The flat pulls in three.js, so it only loads once a player asks for it. */
 const FlatScreen = lazy(async () => {
@@ -135,6 +141,9 @@ export function Router(): React.JSX.Element {
   const route = useRouter((s) => s.route);
   const direction = useRouter((s) => s.direction);
   const reducedMotion = useProfile((s) => s.settings.reducedMotion);
+
+  // The sound bus and the document element follow the player's settings.
+  useSettingsEffects();
   const [leaving, setLeaving] = useState<Route | null>(null);
   const shown = useRef(route);
 
@@ -145,10 +154,6 @@ export function Router(): React.JSX.Element {
     const asked = initialRouteFromHash();
     if (asked !== null) useRouter.setState({ route: asked, direction: 'forward' });
   }, []);
-
-  useEffect(() => {
-    document.documentElement.dataset['motion'] = reducedMotion ? 'reduced' : 'full';
-  }, [reducedMotion]);
 
   useEffect(() => {
     const previous = shown.current;

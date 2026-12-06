@@ -2,6 +2,7 @@ import { lazy, Suspense } from 'react';
 import { characterIdSchema } from '@roomate/shared';
 import { DEFAULT_CHARACTER_ID } from '@roomate/content';
 import { Router } from './Router.tsx';
+import { DevRecap } from './DevRecap.tsx';
 import { CharacterTestScreen, ErrorScreen, type ErrorKind } from '../screens/index.ts';
 import { SceneLoading } from './SceneLoading.tsx';
 
@@ -15,7 +16,8 @@ import { SceneLoading } from './SceneLoading.tsx';
  * `?viewer` is the one query flag that ships: the character test is a screen
  * players can reach from their profile, and the flag is the link the founder
  * sends someone to look at the raccoons without walking the shell. The rest
- * — `room`, `error`, `play` — are development only and are gated on it.
+ * — `room`, `error`, `play`, `recap` — are development only and are gated
+ * on it.
  */
 const RoomPreview = lazy(async () => {
   const module = await import('../dev/RoomPreview.tsx');
@@ -41,6 +43,10 @@ export function App(): React.JSX.Element {
         <RoomPreview query={query} />
       </Suspense>
     );
+  }
+
+  if (isDev && query.has('recap')) {
+    return <DevRecap />;
   }
 
   if (isDev && query.has('error')) {

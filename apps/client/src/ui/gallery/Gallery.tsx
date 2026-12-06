@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import {
   Bell,
   Brush,
+  CircleAlert,
   ChefHat,
   Coffee,
   Drama,
@@ -53,11 +54,56 @@ import {
   Spinner,
   TabBar,
   Toast,
+  ToastHost,
   Toggle,
   TopBar,
   Wordmark,
+  ErrorBoundary,
+  EmptyState as EmptyStateView,
+  feedback,
+  hapticsEnabled,
+  hapticsSupported,
+  setHapticsEnabled,
+  useReducedMotion,
+  type FeedbackKind,
 } from '../index.ts';
+import { useToasts } from '../../state/toasts.ts';
+import { useGameStore } from '../../game/store.ts';
+import { CoinPill } from '../../hud/CoinPill.tsx';
 import styles from './gallery.module.css';
+
+/** Every class of feedback the kit can fire, for listening to in one place. */
+const FEEDBACK_KINDS: readonly FeedbackKind[] = [
+  'tap',
+  'select',
+  'confirm',
+  'cancel',
+  'error',
+  'warning',
+  'coin',
+  'goal',
+  'open',
+  'close',
+  'toast',
+];
+
+/**
+ * A component that fails on demand, so the boundary below it can be seen.
+ *
+ * On demand rather than always: a panel that throws on every render fills the
+ * console with errors nobody caused, and a clean console is how a real one
+ * gets noticed.
+ */
+function Breakable({ broken }: { broken: boolean }): React.JSX.Element {
+  if (broken) throw new Error('This panel was built to fail.');
+  return (
+    <Panel title="Working panel">
+      <p className={styles.note}>
+        Nothing wrong here yet. Break it to see what a player would get instead.
+      </p>
+    </Panel>
+  );
+}
 
 /**
  * Every component in the kit, in every state, on one page.
@@ -117,6 +163,16 @@ export function Gallery(): React.JSX.Element {
   const [volume, setVolume] = useState(0.6);
   const [sheet, setSheet] = useState(false);
   const [modal, setModal] = useState(false);
+  const [haptics, setHaptics] = useState(hapticsEnabled);
+  const [attempt, setAttempt] = useState(0);
+  const [broken, setBroken] = useState(false);
+  const reduced = useReducedMotion();
+  const push = useToasts((s) => s.push);
+  const household = useGameStore((s) => s.household);
+  const patch = useGameStore((s) => s.patch);
+  const earn = (minor: number): void => {
+    patch({ household: { ...household, balance: Math.max(0, household.balance + minor) } });
+  };
 
   return (
     <div className={styles.page}>
@@ -429,6 +485,12 @@ export function Gallery(): React.JSX.Element {
           <Toast message="Saved" tone="success" />
           <Toast message="That flat is full" tone="warning" />
           <Toast message="Rent goes up on Friday" tone="info" />
+          <Toast
+            message="Swipe me, or tap the cross"
+            tone="info"
+            lifetimeMs={8000}
+            onDismiss={() => {}}
+          />
         </div>
         <div className={styles.wrap}>
           <Button
@@ -463,6 +525,147 @@ export function Gallery(): React.JSX.Element {
             onSkip={() => {}}
           />
         </div>
+      </Row>
+
+      <Row title="Motion, sound and touch">
+        <p className={styles.note}>
+          Every press answers back. The kinds below are the whole vocabulary: a sound from the
+          generated set, a haptic pattern, or deliberately neither. Sound needs one tap anywhere
+          first, which is what Safari on iPhone requires.
+        </p>
+        <div className={styles.wrap}>
+          {FEEDBACK_KINDS.map((kind) => (
+            <Chip
+              key={kind}
+              feedback="none"
+              onClick={() => {
+                feedback(kind);
+              }}
+            >
+              {kind}
+            </Chip>
+          ))}
+        </div>
+        <Panel title="Settings this kit reads">
+          <div className={styles.stack}>
+            <Toggle
+              label="Haptics"
+              hint={
+                hapticsSupported()
+                  ? 'Remembered between visits'
+                  : 'This browser has no vibration, so nothing will buzz'
+              }
+              checked={haptics}
+              onChange={(next) => {
+                setHapticsEnabled(next);
+                setHaptics(next);
+                feedback('select');
+              }}
+            />
+            <p className={styles.note}>
+              Reduced motion is currently {reduced ? 'on' : 'off'}. Turn it on in the operating
+              system, or set data-motion=&quot;reduced&quot; on the html element, and every duration
+              token collapses to zero.
+            </p>
+          </div>
+        </Panel>
+        <div className={styles.wrap}>
+          <Button
+            feedback="none"
+            onClick={() => {
+              push('Chore done. The sink is yours.', 'success');
+            }}
+            testId="push-toast"
+          >
+            Push a toast
+          </Button>
+          <Button
+            variant="secondary"
+            feedback="none"
+            onClick={() => {
+              push('Rent goes up on Friday', 'warning');
+            }}
+          >
+            Push a warning
+          </Button>
+          <Button
+            variant="ghost"
+            onClick={() => {
+              for (const line of ['One', 'Two', 'Three', 'Four']) push(line, 'info');
+            }}
+          >
+            Push four: three show
+          </Button>
+        </div>
+      </Row>
+
+      <Row title="Money answering back">
+        <p className={styles.note}>
+          The in-flat money chip. Earning counts the figure up, bumps the chip, floats a gold delta
+          and chimes once. Spending does the same in coral, without the chime: paying rent is not a
+          reward.
+        </p>
+        <div className={styles.wrap}>
+          <CoinPill />
+          <Button
+            feedback="none"
+            onClick={() => {
+              earn(26000);
+            }}
+            testId="earn-coins"
+          >
+            Earn 260
+          </Button>
+          <Button
+            variant="secondary"
+            feedback="none"
+            onClick={() => {
+              earn(-12000);
+            }}
+          >
+            Spend 120
+          </Button>
+        </div>
+      </Row>
+
+      <Row title="When it breaks">
+        <div className={styles.wrap}>
+          <Button
+            variant="danger"
+            onClick={() => {
+              setBroken(true);
+            }}
+            testId="break-panel"
+          >
+            Break it
+          </Button>
+        </div>
+        <ErrorBoundary
+          resetKey={String(attempt)}
+          fallback={
+            <Panel flush>
+              <EmptyStateView
+                icon={<CircleAlert size={40} strokeWidth={2} />}
+                title="That did not load"
+                line="The flat is fine. This panel is not. Try it again."
+                action={
+                  <Button
+                    size="s"
+                    feedback="confirm"
+                    onClick={() => {
+                      setBroken(false);
+                      setAttempt(attempt + 1);
+                    }}
+                  >
+                    Try again
+                  </Button>
+                }
+              />
+            </Panel>
+          }
+        >
+          <Breakable broken={broken} />
+        </ErrorBoundary>
       </Row>
 
       <Row title="Backdrop and navigation">
@@ -524,6 +727,10 @@ export function Gallery(): React.JSX.Element {
       >
         Your roommates carry on without you. The rent does too.
       </Modal>
+
+      {/* The real host, so the stack, the countdown and the swipe can be
+          reviewed here rather than only in the game. */}
+      <ToastHost />
     </div>
   );
 }

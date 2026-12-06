@@ -1,0 +1,87 @@
+/*
+ * Yesterday, on the home screen: a grade block, two lines and a chevron.
+ * The whole card is the target, so it clears the 44px minimum on its own.
+ */
+
+.card {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: var(--s-3);
+  width: 100%;
+  min-height: var(--touch-min);
+  padding: var(--s-3);
+  text-align: left;
+  border: var(--outline-w) solid var(--grade-tone);
+  border-radius: var(--radius-l);
+  background: var(--c-night-lift);
+  box-shadow: var(--shadow-card);
+  transition:
+    transform var(--dur-fast) var(--ease),
+    background var(--dur-fast) var(--ease);
+}
+
+@media (hover: hover) {
+  .card:hover {
+    background: var(--c-night-line);
+  }
+}
+
+.card:active {
+  transform: translateY(2px);
+}
+
+.grade {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: var(--radius-m);
+  border: var(--outline-w) solid var(--grade-tone);
+  background: rgb(18 14 38 / 45%);
+  font-family: var(--font-display);
+  font-size: var(--t-heading);
+  font-weight: 700;
+  color: var(--grade-tone);
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.heading {
+  font-size: var(--t-small);
+  color: var(--c-cream-soft);
+}
+
+.line {
+  font-family: var(--font-display);
+  font-weight: 700;
+  color: var(--c-cream);
+  line-height: var(--lh-heading);
+}
+
+.today {
+  font-size: var(--t-small);
+  color: var(--c-gold);
+  line-height: var(--lh-body);
+}
+
+.chevron {
+  display: grid;
+  place-items: center;
+  color: var(--c-cream-soft);
+}
+
+/* Named for a screen reader without repeating the whole card out loud. */
+.reader {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

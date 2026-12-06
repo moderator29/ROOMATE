@@ -46,7 +46,7 @@
 }
 
 .critical .fill {
-  animation: throb 1100ms ease-in-out infinite;
+  animation: throb var(--dur-pulse) var(--ease-io) infinite;
 }
 
 .critical .label {

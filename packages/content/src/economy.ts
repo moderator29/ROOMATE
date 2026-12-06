@@ -90,3 +90,219 @@ export const ECONOMY_COPY = {
   flatMessy: 'The flat is turning. You can see the turning.',
   flatGrimy: 'This is no longer a flat. It is a situation.',
 } as const;
+
+/**
+ * What a roommate is paid for pulling their weight.
+ *
+ * Chores pay the household jar (see `CHORES` above), and the roommate who
+ * actually did one keeps a small cut in their own pocket. That cut is the
+ * only money the shell's purse earns, which is why it is a single number
+ * here rather than a rule hidden in a screen.
+ */
+export const PURSE = {
+  /** What a new player has in their pocket on the first run. */
+  start: coins(320),
+  /** Kept by whoever finishes a chore, per chore. */
+  choreWage: coins(45),
+  /** Paid once for finishing a sim day without the flat going grimy. */
+  dayBonus: coins(60),
+} as const;
+
+/** One letter for a day's work, read off the numbers the sim reported. */
+export type DayGrade = 'S' | 'A' | 'B' | 'C' | 'D';
+
+export interface DayGradeBand {
+  readonly grade: DayGrade;
+  /** Lowest score, out of 100, that earns this grade. */
+  readonly atLeast: number;
+  /** One line, twelve words or fewer, said to the player. */
+  readonly line: string;
+}
+
+/**
+ * How a day is scored, and what each band is called.
+ *
+ * The weights add up to 100 and every one of them is something the sim
+ * already counts, so a recap never invents a number: chores finished, the
+ * state of the flat, the lowest need left standing, and how the rent fund
+ * is doing against the next bill.
+ */
+export const DAY_SCORE_WEIGHTS = {
+  chores: 30,
+  cleanliness: 25,
+  needs: 25,
+  rentFund: 20,
+} as const;
+
+/** Chores in one day that count as a full house. */
+export const DAY_CHORE_TARGET = 4;
+
+export const DAY_GRADES: readonly DayGradeBand[] = [
+  { grade: 'S', atLeast: 90, line: 'A perfect day in a flat that does not do perfect.' },
+  { grade: 'A', atLeast: 75, line: 'Strong day. Somebody even said thank you.' },
+  { grade: 'B', atLeast: 58, line: 'Fine. The flat is still standing and so are you.' },
+  { grade: 'C', atLeast: 40, line: 'Scraped through. The sink has opinions.' },
+  { grade: 'D', atLeast: 0, line: 'Rough one. Tomorrow is a fresh pile of dishes.' },
+];
+
+/** Which shelf an item sits on in the corner shop. */
+export type ShopCategory = 'food' | 'home' | 'style' | 'kit';
+
+export interface ShopItemDef {
+  readonly id: string;
+  /** Three or four words at most: it sits on a tile. */
+  readonly name: string;
+  /** What it does for you. Twelve words or fewer. */
+  readonly line: string;
+  readonly category: ShopCategory;
+  /** Price in minor units. */
+  readonly price: number;
+  /**
+   * The icon the shop draws, by name. Content never holds a drawing, so the
+   * screen maps this to a Lucide glyph.
+   */
+  readonly icon:
+    | 'noodles'
+    | 'coffee'
+    | 'snack'
+    | 'lamp'
+    | 'plant'
+    | 'rug'
+    | 'cap'
+    | 'shades'
+    | 'chain'
+    | 'gloves'
+    | 'speaker'
+    | 'toolbox';
+  /** True for a thing you use up, false for a thing you keep. */
+  readonly consumable: boolean;
+}
+
+export const SHOP_CATEGORY_LABEL: Readonly<Record<ShopCategory, string>> = {
+  food: 'Food',
+  home: 'Home',
+  style: 'Style',
+  kit: 'Kit',
+};
+
+/**
+ * The corner shop's stock for Gate 1.
+ *
+ * Prices are set against the purse: a snack is pocket change, a hero item is
+ * two or three good days. Nothing here is a loot box and nothing costs real
+ * money.
+ */
+export const SHOP_ITEMS: readonly ShopItemDef[] = [
+  {
+    id: 'instant-noodles',
+    name: 'Instant noodles',
+    line: 'Three minutes, one pan, no questions.',
+    category: 'food',
+    price: coins(35),
+    icon: 'noodles',
+    consumable: true,
+  },
+  {
+    id: 'good-coffee',
+    name: 'Proper coffee',
+    line: 'The bag you hide behind the cereal.',
+    category: 'food',
+    price: coins(70),
+    icon: 'coffee',
+    consumable: true,
+  },
+  {
+    id: 'biscuit-tin',
+    name: 'Biscuit tin',
+    line: 'Lockable. The others will find a way.',
+    category: 'food',
+    price: coins(95),
+    icon: 'snack',
+    consumable: true,
+  },
+  {
+    id: 'desk-lamp',
+    name: 'Desk lamp',
+    line: 'Warm light for the corner you work in.',
+    category: 'home',
+    price: coins(180),
+    icon: 'lamp',
+    consumable: false,
+  },
+  {
+    id: 'house-plant',
+    name: 'House plant',
+    line: 'Hard to kill. You will try anyway.',
+    category: 'home',
+    price: coins(140),
+    icon: 'plant',
+    consumable: false,
+  },
+  {
+    id: 'hall-rug',
+    name: 'Hall rug',
+    line: 'Hides the floor and most of the evidence.',
+    category: 'home',
+    price: coins(260),
+    icon: 'rug',
+    consumable: false,
+  },
+  {
+    id: 'flat-cap',
+    name: 'Flat cap',
+    line: 'For looking like you have a plan.',
+    category: 'style',
+    price: coins(120),
+    icon: 'cap',
+    consumable: false,
+  },
+  {
+    id: 'dark-shades',
+    name: 'Dark shades',
+    line: 'Indoors, at night. Nobody asks twice.',
+    category: 'style',
+    price: coins(160),
+    icon: 'shades',
+    consumable: false,
+  },
+  {
+    id: 'gold-chain',
+    name: 'Gold chain',
+    line: 'Rent money, worn around the neck.',
+    category: 'style',
+    price: coins(420),
+    icon: 'chain',
+    consumable: false,
+  },
+  {
+    id: 'rubber-gloves',
+    name: 'Rubber gloves',
+    line: 'Washing up stops being a tragedy.',
+    category: 'kit',
+    price: coins(110),
+    icon: 'gloves',
+    consumable: false,
+  },
+  {
+    id: 'bluetooth-speaker',
+    name: 'Small speaker',
+    line: 'Loud enough to start a conversation.',
+    category: 'kit',
+    price: coins(240),
+    icon: 'speaker',
+    consumable: false,
+  },
+  {
+    id: 'tool-box',
+    name: 'Tool box',
+    line: 'Mostly a hammer and some hope.',
+    category: 'kit',
+    price: coins(300),
+    icon: 'toolbox',
+    consumable: false,
+  },
+];
+
+export function getShopItem(id: string): ShopItemDef | undefined {
+  return SHOP_ITEMS.find((item) => item.id === id);
+}

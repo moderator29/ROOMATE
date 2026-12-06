@@ -52,7 +52,18 @@ export { TopBar, type TopBarProps } from './TopBar.tsx';
 export { Wordmark, type WordmarkProps } from './Wordmark.tsx';
 
 export { cx } from './cx.ts';
-export { tap } from './haptics.ts';
+export { feedback, useOpenCloseFeedback, type FeedbackKind } from './feedback.ts';
+export {
+  haptic,
+  hapticsEnabled,
+  hapticsSupported,
+  setHapticsEnabled,
+  tap,
+  type HapticKind,
+} from './haptics.ts';
 export { useCountUp } from './useCountUp.ts';
+export { useFlashOnChange, type FlashDirection } from './useFlashOnChange.ts';
 export { useIsWide, useMediaQuery, WIDE_QUERY } from './useMediaQuery.ts';
+export { prefersReducedMotion, useReducedMotion } from './useReducedMotion.ts';
+export { usePresence, type Presence, type PresenceState } from './usePresence.ts';
 export { vars } from './style.ts';

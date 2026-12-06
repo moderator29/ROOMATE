@@ -8,8 +8,15 @@
 
 export type SoundId =
   | 'tap'
+  | 'confirm'
+  | 'cancel'
   | 'success'
   | 'error'
+  | 'coin'
+  | 'goal'
+  | 'sheetOpen'
+  | 'sheetClose'
+  | 'toast'
   | 'emote'
   | 'fridgeOpen'
   | 'fridgeClose'
@@ -31,6 +38,13 @@ const BASE = '/assets/audio';
 
 export const SOUNDS: Readonly<Record<SoundId, SoundDef>> = {
   tap: { src: `${BASE}/tap.mp3`, volume: 0.45, channel: 'sfx', pitchSpread: 0.05 },
+  confirm: { src: `${BASE}/confirm.mp3`, volume: 0.5, channel: 'sfx' },
+  cancel: { src: `${BASE}/cancel.mp3`, volume: 0.4, channel: 'sfx' },
+  coin: { src: `${BASE}/coin.mp3`, volume: 0.42, channel: 'sfx', pitchSpread: 0.06 },
+  goal: { src: `${BASE}/goal.mp3`, volume: 0.55, channel: 'sfx' },
+  sheetOpen: { src: `${BASE}/sheet-open.mp3`, volume: 0.34, channel: 'sfx' },
+  sheetClose: { src: `${BASE}/sheet-close.mp3`, volume: 0.3, channel: 'sfx' },
+  toast: { src: `${BASE}/toast.mp3`, volume: 0.32, channel: 'sfx' },
   success: { src: `${BASE}/success.mp3`, volume: 0.5, channel: 'sfx' },
   error: { src: `${BASE}/error.mp3`, volume: 0.5, channel: 'sfx' },
   emote: { src: `${BASE}/emote.mp3`, volume: 0.5, channel: 'sfx', pitchSpread: 0.08 },

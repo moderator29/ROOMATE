@@ -1,0 +1,167 @@
+/*
+ * The tile grid the shop and the inventory are both built from.
+ *
+ * Two columns on a phone, because a 360px screen fits two 44px-plus targets
+ * and a line of readable text; three from 768px and four on a desktop. The
+ * card shape, the icon well and the gold price are the app board's.
+ */
+
+.filters {
+  display: flex;
+  gap: var(--s-2);
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-bottom: var(--s-1);
+}
+
+.filters::-webkit-scrollbar {
+  display: none;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s-3);
+  list-style: none;
+}
+
+@media (min-width: 768px) {
+  .grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1100px) {
+  .grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+  padding: var(--s-3);
+  border: var(--outline-w) solid var(--c-night-edge);
+  border-radius: var(--radius-l);
+  background: var(--c-night-lift);
+  box-shadow: var(--shadow-card);
+  animation: enter var(--dur-base) var(--ease) backwards;
+  animation-delay: calc(var(--i) * 40ms);
+}
+
+.art {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: var(--radius-m);
+  border: var(--outline-w) solid var(--c-night-line);
+  background: rgb(18 14 38 / 45%);
+  color: var(--c-gold);
+}
+
+.name {
+  font-family: var(--font-display);
+  font-size: var(--t-body);
+  font-weight: 700;
+  color: var(--c-cream);
+  line-height: var(--lh-heading);
+}
+
+.line {
+  font-size: var(--t-small);
+  color: var(--c-cream-soft);
+  line-height: var(--lh-body);
+  flex: 1 1 auto;
+}
+
+.foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+  flex-wrap: wrap;
+  margin-top: var(--s-1);
+}
+
+.price {
+  font-family: var(--font-display);
+  font-weight: 700;
+  color: var(--c-gold);
+  font-variant-numeric: tabular-nums;
+}
+
+.short {
+  color: var(--c-cream-soft);
+}
+
+.ownedTag {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-1);
+  font-size: var(--t-small);
+  font-weight: 700;
+  color: var(--c-jade);
+}
+
+.badge {
+  position: absolute;
+  top: calc(var(--s-2) * -1);
+  right: calc(var(--s-2) * -1);
+}
+
+.centre {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+}
+
+.summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  flex-wrap: wrap;
+}
+
+.summaryLabel {
+  font-size: var(--t-small);
+  color: var(--c-cream-soft);
+}
+
+.summaryValue {
+  font-family: var(--font-display);
+  font-size: var(--t-heading);
+  font-weight: 700;
+  color: var(--c-cream);
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes enter {
+  from {
+    transform: translateY(10px);
+    opacity: 0;
+  }
+
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+/* A price is a gold coin mark and a number, never a currency symbol. */
+.coin {
+  display: inline-block;
+  vertical-align: -3px;
+  margin-right: var(--s-1);
+}
+
+/* The buy confirmation: the same three pieces as the tile, stacked. */
+.confirm {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+}

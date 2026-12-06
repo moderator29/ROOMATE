@@ -42,8 +42,9 @@ export function Skeleton({
           key={index}
           className={styles.skeleton}
           /* Each bar starts its shimmer a beat later, so the block reads as
-             one sweep of light rather than several bars flashing together. */
-          style={vars({ '--delay': `${String(index * 110)}ms` }, { height })}
+             one sweep of light rather than several bars flashing together.
+             One stagger step, the same one the rest of the kit uses. */
+          style={vars({ '--delay': `calc(var(--stagger) * ${String(index)})` }, { height })}
         />
       ))}
     </span>

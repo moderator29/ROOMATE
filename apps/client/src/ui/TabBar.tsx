@@ -3,7 +3,7 @@ import { useState } from 'react';
 import type { ReactNode } from 'react';
 import { MoreHorizontal } from 'lucide-react';
 import { cx } from './cx.ts';
-import { tap } from './haptics.ts';
+import { feedback } from './feedback.ts';
 import { useIsWide } from './useMediaQuery.ts';
 import { Sheet } from './Sheet.tsx';
 import { MenuRow } from './MenuRow.tsx';
@@ -40,7 +40,7 @@ export function TabBar({ items, activeId, onSelect, testId }: TabBarProps): Reac
   const hiddenIsActive = hidden.some((item) => item.id === activeId);
 
   const choose = (id: string): void => {
-    tap();
+    feedback('select');
     setMoreOpen(false);
     onSelect(id);
   };
@@ -71,7 +71,6 @@ export function TabBar({ items, activeId, onSelect, testId }: TabBarProps): Reac
             type="button"
             className={cx(styles.tab, hiddenIsActive && styles.active)}
             onClick={() => {
-              tap();
               setMoreOpen(true);
             }}
             data-testid="tab-more"

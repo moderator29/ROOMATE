@@ -64,3 +64,33 @@
     opacity: 1;
   }
 }
+
+/*
+ * Leaving. A dialog that vanishes on the frame the button is released reads
+ * as a crash; it shrinks back the way it came instead. `forwards` holds the
+ * last frame, so nothing flickers before React unmounts it.
+ */
+.scrimOut,
+.panelOut {
+  pointer-events: none;
+}
+
+.scrimOut {
+  animation: fade var(--dur-fast) var(--ease-in) reverse forwards;
+}
+
+.panelOut {
+  animation: sink var(--dur-fast) var(--ease-in) forwards;
+}
+
+@keyframes sink {
+  from {
+    transform: scale(1);
+    opacity: 1;
+  }
+
+  to {
+    transform: scale(0.94);
+    opacity: 0;
+  }
+}

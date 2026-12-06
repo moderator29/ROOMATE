@@ -1,6 +1,7 @@
-import { Play, Shirt, Settings, Trophy } from 'lucide-react';
+import { Backpack, CalendarDays, Map, Play, Shirt, Settings, Trophy } from 'lucide-react';
 import { t } from '@roomate/content';
 import {
+  Chip,
   MenuRow,
   NightCity,
   RaccoonMark,
@@ -15,6 +16,7 @@ import { SHELL_TABS } from './navigation.tsx';
 import { useProfile, XP_PER_LEVEL } from '../state/profile.ts';
 import { isRoute, useRouter, type Route } from '../state/router.ts';
 import { useStartRoute } from '../state/welcome.ts';
+import { LastNight } from './parts/LastNight.tsx';
 import styles from './HomeScreen.module.css';
 
 interface HomeRow {
@@ -67,6 +69,33 @@ const ROWS: readonly HomeRow[] = [
   },
 ];
 
+/**
+ * The three screens that are not on the board's four rows and not in the
+ * bottom bar either. Without this strip they are only reachable from inside
+ * the flat, which leaves three finished screens behind a door.
+ */
+const QUICK_LINKS: readonly {
+  readonly route: Route;
+  readonly label: string;
+  readonly icon: React.JSX.Element;
+}[] = [
+  {
+    route: 'inventory',
+    label: t('tab.inventory'),
+    icon: <Backpack size={16} strokeWidth={2.6} aria-hidden />,
+  },
+  {
+    route: 'events',
+    label: t('tab.events'),
+    icon: <CalendarDays size={16} strokeWidth={2.6} aria-hidden />,
+  },
+  {
+    route: 'map',
+    label: t('destinations.title'),
+    icon: <Map size={16} strokeWidth={2.6} aria-hidden />,
+  },
+];
+
 /** The app board's right-hand phone: profile, four rows, bottom bar. */
 export function HomeScreen(): React.JSX.Element {
   const go = useRouter((s) => s.go);
@@ -115,6 +144,14 @@ export function HomeScreen(): React.JSX.Element {
         </span>
       </div>
 
+      <div className={styles.lastNight}>
+        <LastNight
+          onOpen={() => {
+            go('stats');
+          }}
+        />
+      </div>
+
       <div className={styles.rows}>
         {ROWS.map((row, index) => (
           <div key={row.route} style={vars({ '--i': String(index) })}>
@@ -138,6 +175,21 @@ export function HomeScreen(): React.JSX.Element {
               testId={`menu-${row.route}`}
             />
           </div>
+        ))}
+      </div>
+
+      <div className={styles.quick} role="group" aria-label={t('tab.more')}>
+        {QUICK_LINKS.map((link) => (
+          <Chip
+            key={link.route}
+            icon={link.icon}
+            onClick={() => {
+              go(link.route);
+            }}
+            testId={`quick-${link.route}`}
+          >
+            {link.label}
+          </Chip>
         ))}
       </div>
     </Screen>

@@ -105,6 +105,95 @@ const RECIPES: readonly Recipe[] = [
       (sine(t, 1180) * 0.7 + (random() * 2 - 1) * 0.3) * decay(t, 55) * (t < 0.002 ? t / 0.002 : 1),
   },
   {
+    /*
+     * The interface confirm: a clean two-note lift, shorter and drier than
+     * `success`, which is the room's own "you are connected" chime. This one
+     * answers a button, so it has to be out of the way inside 300ms.
+     */
+    id: 'confirm',
+    seconds: 0.28,
+    seed: 101,
+    bitrate: '64k',
+    shape: (t) => {
+      const first = sine(t, 740) * decay(t, 16);
+      const second = t > 0.07 ? sine(t - 0.07, 1108) * decay(t - 0.07, 13) : 0;
+      return (first + second) * 0.5;
+    },
+  },
+  {
+    /* Backing out: the confirm's two notes, the other way up. */
+    id: 'cancel',
+    seconds: 0.2,
+    seed: 102,
+    bitrate: '56k',
+    shape: (t) => {
+      const first = sine(t, 620) * decay(t, 22);
+      const second = t > 0.05 ? sine(t - 0.05, 440) * decay(t - 0.05, 18) : 0;
+      return (first + second) * 0.5;
+    },
+  },
+  {
+    /* Coins. Two bright partials a hair apart, so it chinks rather than beeps. */
+    id: 'coin',
+    seconds: 0.26,
+    seed: 103,
+    bitrate: '64k',
+    shape: (t) => {
+      const strike = (sine(t, 1760) + sine(t, 2637) * 0.6) * decay(t, 26);
+      const tail = t > 0.04 ? sine(t - 0.04, 2093) * decay(t - 0.04, 9) * 0.45 : 0;
+      return (strike + tail) * 0.45;
+    },
+  },
+  {
+    /* A goal landing: a three-note arpeggio with a little shimmer on top. */
+    id: 'goal',
+    seconds: 0.78,
+    seed: 104,
+    bitrate: '80k',
+    shape: (t) => {
+      const note = (start: number, hz: number): number =>
+        t > start ? sine(t - start, hz) * decay(t - start, 5.5) : 0;
+      const chord = note(0, 523.25) + note(0.1, 659.25) + note(0.2, 783.99);
+      const shimmer = t > 0.2 ? sine(t - 0.2, 1567.98) * decay(t - 0.2, 4) * 0.18 : 0;
+      return (chord * 0.33 + shimmer) * 0.9;
+    },
+  },
+  {
+    /* A sheet coming up: a soft swept whoosh, no pitch to it. */
+    id: 'sheet-open',
+    seconds: 0.3,
+    seed: 105,
+    bitrate: '56k',
+    shape: (t, random) => {
+      const swell = Math.min(1, t * 9) * decay(t, 7);
+      // A one-pole low pass that opens as the panel arrives.
+      return (random() * 2 - 1) * swell * 0.5 + sine(t, 180 + t * 420) * swell * 0.25;
+    },
+  },
+  {
+    /* And going down again: the same breath, falling. */
+    id: 'sheet-close',
+    seconds: 0.26,
+    seed: 106,
+    bitrate: '56k',
+    shape: (t, random) => {
+      const swell = decay(t, 9) * Math.min(1, t * 24);
+      return (random() * 2 - 1) * swell * 0.45 + sine(t, 420 - t * 700) * swell * 0.25;
+    },
+  },
+  {
+    /* A toast arriving. The quietest thing in the set: a wooden tick. */
+    id: 'toast',
+    seconds: 0.11,
+    seed: 107,
+    bitrate: '56k',
+    shape: (t, random) => {
+      const body = sine(t, 880) * decay(t, 42) * 0.6;
+      const click = (random() * 2 - 1) * decay(t, 90) * 0.25;
+      return body + click;
+    },
+  },
+  {
     id: 'success',
     seconds: 0.5,
     seed: 22,

@@ -15,12 +15,14 @@ import { SOUNDS, type SoundId } from './sounds.ts';
 const STORAGE_KEY = 'roomate.audio';
 
 export interface AudioSettings {
+  /** The master bus: every channel is multiplied by this. */
+  readonly master: number;
   readonly music: number;
   readonly sfx: number;
   readonly muted: boolean;
 }
 
-const DEFAULTS: AudioSettings = { music: 0.7, sfx: 0.9, muted: false };
+const DEFAULTS: AudioSettings = { master: 1, music: 0.7, sfx: 0.9, muted: false };
 
 function readSettings(): AudioSettings {
   try {
@@ -30,6 +32,7 @@ function readSettings(): AudioSettings {
     if (typeof parsed !== 'object' || parsed === null) return DEFAULTS;
     const candidate = parsed as Partial<AudioSettings>;
     return {
+      master: clamp01(candidate.master ?? DEFAULTS.master),
       music: clamp01(candidate.music ?? DEFAULTS.music),
       sfx: clamp01(candidate.sfx ?? DEFAULTS.sfx),
       muted: candidate.muted === true,
@@ -82,7 +85,7 @@ function channelVolume(id: SoundId, ducking = false): number {
   if (settings.muted) return 0;
   const slider = def.channel === 'music' ? settings.music : settings.sfx;
   const duck = def.channel === 'music' && ducking ? DUCK_TO : 1;
-  return def.volume * slider * duck;
+  return def.volume * slider * settings.master * duck;
 }
 
 function applyVolumes(ducking = duckUntil > Date.now()): void {
@@ -150,6 +153,7 @@ export function getAudioSettings(): AudioSettings {
 
 export function setAudioSettings(next: Partial<AudioSettings>): void {
   settings = {
+    master: clamp01(next.master ?? settings.master),
     music: clamp01(next.music ?? settings.music),
     sfx: clamp01(next.sfx ?? settings.sfx),
     muted: next.muted ?? settings.muted,

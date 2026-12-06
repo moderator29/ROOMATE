@@ -34,6 +34,16 @@
   right: 18px;
 }
 
+/*
+ * The tail of a bubble that hangs over a raccoon's head: under the middle,
+ * pointing at him. The world layer anchors the bubble by its bottom centre,
+ * so this is the point that lands on his ears.
+ */
+.centre::after {
+  left: 50%;
+  margin-left: -7px;
+}
+
 .speaker {
   display: block;
   font-family: var(--font-display);

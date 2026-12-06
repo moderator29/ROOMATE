@@ -1,0 +1,73 @@
+/**
+ * The money chip, top right.
+ *
+ * A balance that swaps one number for another is a label. Coins arriving
+ * should feel like coins arriving, so the figure counts up, the chip takes a
+ * small bump, and a signed delta floats off it. Spending reads the same way
+ * in reverse, in coral, with no chime: paying rent is not a reward.
+ */
+
+import { Coins } from 'lucide-react';
+import { formatCoins } from '@roomate/content';
+import { useEffect, useRef, useState } from 'react';
+import { cx } from '../ui/cx.ts';
+import { feedback, prefersReducedMotion, useCountUp } from '../ui/index.ts';
+import { useGameStore } from '../game/store.ts';
+import styles from './hud.module.css';
+
+/** How long the bump and the floating figure stay up. */
+const FLASH_MS = 700;
+
+export function CoinPill(): React.JSX.Element {
+  const balance = useGameStore((s) => s.household.balance);
+  const shown = useCountUp(balance, 520);
+  const previous = useRef(balance);
+  // The change and its direction have to be held together in one piece of
+  // state: by the time an effect has noticed the balance moved, the figure
+  // it moved from is already gone.
+  const [change, setChange] = useState(0);
+
+  useEffect(() => {
+    const before = previous.current;
+    previous.current = balance;
+    if (balance === before) return;
+    // Only earning gets a sound. A deduction the player chose already had
+    // its own confirmation, and rent going out is an alert, not a chime.
+    if (balance > before) feedback('coin');
+    if (prefersReducedMotion()) return;
+
+    setChange(balance - before);
+    const timer = window.setTimeout(() => {
+      setChange(0);
+    }, FLASH_MS);
+    return () => {
+      window.clearTimeout(timer);
+    };
+  }, [balance]);
+
+  const direction = change === 0 ? null : change > 0 ? 'up' : 'down';
+
+  return (
+    <span
+      className={cx(
+        styles.pill,
+        styles.coinChip,
+        direction === 'up' && styles.coinUp,
+        direction === 'down' && styles.coinDown,
+      )}
+      data-testid="coin-chip"
+    >
+      <Coins size={16} aria-hidden color="var(--c-gold)" />
+      <span aria-label={`${formatCoins(balance)} coins`}>{formatCoins(shown)}</span>
+      {direction === null ? null : (
+        <span
+          className={cx(styles.coinDelta, direction === 'down' && styles.coinDeltaDown)}
+          aria-hidden="true"
+        >
+          {change > 0 ? '+' : '-'}
+          {formatCoins(Math.abs(change))}
+        </span>
+      )}
+    </span>
+  );
+}

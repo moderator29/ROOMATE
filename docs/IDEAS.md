@@ -377,3 +377,26 @@ their grey capsule.
 - **A `/health` page on the client.** One route that prints the commit SHA and
   whether `server.json` resolved. Makes "is the founder on the new build, and
   is Railway wired?" a glance instead of a conversation. Small.
+
+## 6 Dec 2026 — from the interface and game-feel pass
+
+- **A sound for the fridge is not the same as a sound for a win.** The set is
+  now eleven generated sounds and they all come from the same two oscillators.
+  A short pass with a proper synthesis recipe per family — wooden for the
+  flat, glassy for money, brassy for goals — would make the game sound like
+  somebody designed it. Medium.
+- **Reduce-motion and haptics belong on the Settings screen.** The plumbing
+  is in (`setHapticsEnabled`, `data-motion="reduced"`); it needs two rows and
+  a line of copy. Lane B's screen, ten minutes. Small.
+- **A `useSpring` for numbers that matter.** `useCountUp` eases linearly to a
+  target; a reward would land harder with a spring that overshoots and
+  settles, matching `--ease-pop`. One hook, used by coins, XP and meters.
+  Small.
+- **Toast priority and a queue.** Three show at a time and the rest are
+  dropped from view. A priority field in the store would let "Rent is due" cut
+  ahead of "Saved", and a queue would show the overflow rather than lose it.
+  Small, but it is Lane B's store.
+- **A single `feedback` call on the sim's own events.** Right now the HUD
+  wires sounds per component. A table mapping each `SimEvent` kind to a
+  `FeedbackKind` would mean a new chore or a new prank gets its sound for
+  free, and the whole game could be re-voiced from one file. Medium.

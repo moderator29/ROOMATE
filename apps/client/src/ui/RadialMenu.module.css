@@ -80,7 +80,7 @@
   box-shadow: var(--shadow-card);
   transform: translate(calc(-50% + var(--x)), calc(-50% + var(--y)));
   animation: fly var(--dur-base) var(--ease) backwards;
-  animation-delay: calc(var(--i) * 45ms);
+  animation-delay: calc(var(--i) * var(--stagger));
   transition:
     filter var(--dur-fast) var(--ease),
     box-shadow var(--dur-fast) var(--ease);

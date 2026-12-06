@@ -14,9 +14,21 @@
 import { useEffect, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { perfStats } from './stats.ts';
+import { useProfile, type GraphicsQuality } from '../state/profile.ts';
 
 /** The steps the renderer is allowed to use, best first. */
 const LADDER = [2, 1.5, 1] as const;
+
+/**
+ * What the Settings screen's graphics choice pins the pixel ratio to. `auto`
+ * is the ladder below; the other three take the decision off the game and
+ * give it to the player, which is what a settings screen is for.
+ */
+const PINNED: Readonly<Record<Exclude<GraphicsQuality, 'auto'>, number>> = {
+  low: 1,
+  medium: 1.5,
+  high: 2,
+};
 
 /** Below this for a whole sample the renderer steps down; above it, up. */
 const DROP_BELOW_FPS = 45;
@@ -27,6 +39,7 @@ const SAMPLE_MS = 1000;
 const HOLD_MS = 4000;
 
 export function AdaptiveQuality(): null {
+  const quality = useProfile((state) => state.settings.quality);
   const gl = useThree((state) => state.gl);
   const setDpr = useThree((state) => state.setDpr);
   const setFrameloop = useThree((state) => state.setFrameloop);
@@ -38,10 +51,12 @@ export function AdaptiveQuality(): null {
   const changedAt = useRef(0);
 
   useEffect(() => {
-    const ceiling = Math.min(window.devicePixelRatio || 1, LADDER[0]);
+    const asked = quality === 'auto' ? LADDER[0] : PINNED[quality];
+    const ceiling = Math.min(window.devicePixelRatio || 1, asked);
+    step.current = 0;
     setDpr(ceiling);
     perfStats.dpr = ceiling;
-  }, [setDpr]);
+  }, [setDpr, quality]);
 
   useEffect(() => {
     const onVisibility = (): void => {
@@ -74,6 +89,9 @@ export function AdaptiveQuality(): null {
     perfStats.drawCalls = gl.info.render.calls;
     perfStats.triangles = gl.info.render.triangles;
 
+    // A player who picked a step wants that step. Only `auto` is allowed to
+    // move the ratio under their feet.
+    if (quality !== 'auto') return;
     if (now - changedAt.current < HOLD_MS) return;
 
     const device = window.devicePixelRatio || 1;

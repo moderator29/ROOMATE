@@ -7,7 +7,7 @@
 
 /* A slow breath, so the logo is never a dead sticker. */
 .breathing {
-  animation: breathe 6s ease-in-out infinite;
+  animation: breathe var(--dur-breathe) var(--ease-io) infinite;
   transform-origin: 50% 40%;
 }
 

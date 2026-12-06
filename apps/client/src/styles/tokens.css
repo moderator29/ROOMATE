@@ -159,20 +159,71 @@
    */
   --focus-ring: 0 0 0 5px var(--c-gold);
 
+  /*
+   * Motion. One scale, five durations and five curves, and every transition
+   * or keyframe in the app picks from it. Nothing in the kit writes a raw
+   * millisecond value or an inline cubic-bezier.
+   *
+   *   instant  a press answering under the thumb
+   *   fast     a hover, a colour, a state swapping
+   *   base     something appearing or leaving: a card, a toast, a sheet
+   *   slow     a whole panel, a scrim, a count that wants to be watched
+   *   slower   a celebration: a goal landing, a reward counting up
+   *
+   *   ease     the house curve: quick out, soft landing (= --ease-out)
+   *   ease-in  for something leaving, which should accelerate away
+   *   ease-io  for something that moves and comes back: a slider, a sway
+   *   ease-back  overshoot, for arrival
+   *   ease-pop   a harder overshoot, for a reward or a tick
+   */
   --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --ease-out: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --ease-in: cubic-bezier(0.5, 0, 0.9, 0.3);
+  --ease-io: cubic-bezier(0.65, 0, 0.35, 1);
   /* Overshoot, for something arriving rather than something changing. */
   --ease-back: cubic-bezier(0.34, 1.4, 0.5, 1);
+  --ease-pop: cubic-bezier(0.2, 1.7, 0.4, 1);
+  --dur-instant: 70ms;
   --dur-fast: 120ms;
   --dur-base: 220ms;
   --dur-slow: 380ms;
+  --dur-slower: 620ms;
+
+  /*
+   * Loops and stagger. A repeating animation is not on the interaction
+   * scale — it has its own cadence and it must not collapse to zero, or a
+   * spinner would stop spinning — so each is named for its job and defined
+   * once here. `--stagger` is one step of a staggered entrance: a list of
+   * rows, a fan of pills, a block of skeleton bars.
+   */
+  --dur-spin: 760ms;
+  --dur-pulse: 1100ms;
+  --dur-shimmer: 1500ms;
+  --dur-breathe: 6s;
+  --stagger: 45ms;
 }
 
+/*
+ * A player who asked for less motion gets none: every duration collapses, so
+ * a transition written against these tokens needs no second rule. global.css
+ * stops the keyframes that run on their own clock.
+ */
 @media (prefers-reduced-motion: reduce) {
   :root {
+    --dur-instant: 0ms;
     --dur-fast: 0ms;
     --dur-base: 0ms;
     --dur-slow: 0ms;
+    --dur-slower: 0ms;
   }
+}
+
+html[data-motion='reduced'] {
+  --dur-instant: 0ms;
+  --dur-fast: 0ms;
+  --dur-base: 0ms;
+  --dur-slow: 0ms;
+  --dur-slower: 0ms;
 }
 
 /* iPad and desktop have the room for the larger step. */

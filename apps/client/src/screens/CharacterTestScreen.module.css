@@ -60,9 +60,12 @@
     background var(--dur-base) var(--ease);
 }
 
-.castCard:hover:not(:disabled) {
-  border-color: var(--c-gold-deep);
-  color: var(--c-cream);
+/* Hover is a pointer affordance only: on a phone it would stick after a tap. */
+@media (hover: hover) {
+  .castCard:hover:not(:disabled) {
+    border-color: var(--c-gold-deep);
+    color: var(--c-cream);
+  }
 }
 
 .castCard:active:not(:disabled) {

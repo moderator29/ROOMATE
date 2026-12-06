@@ -1,0 +1,136 @@
+import { describe, expect, it } from 'vitest';
+import { DAY_CHORE_TARGET, ECONOMY, PURSE, coins } from '@roomate/content';
+import { gradeFor, lowestNeed, scoreDay, summariseDay } from './dayRecap.ts';
+
+const PERFECT = {
+  choresDone: DAY_CHORE_TARGET,
+  cleanliness: ECONOMY.cleanlinessMax,
+  lowestNeedValue: 100,
+  balanceEnd: ECONOMY.rentAmount,
+};
+
+describe('scoreDay', () => {
+  it('gives a perfect day a hundred', () => {
+    expect(scoreDay(PERFECT)).toBe(100);
+  });
+
+  it('gives a wasted day nothing', () => {
+    expect(scoreDay({ choresDone: 0, cleanliness: 0, lowestNeedValue: 0, balanceEnd: 0 })).toBe(0);
+  });
+
+  it('never goes over a hundred, however much is in the jar', () => {
+    expect(scoreDay({ ...PERFECT, balanceEnd: ECONOMY.rentAmount * 4, choresDone: 40 })).toBe(100);
+  });
+
+  it('never goes under zero on a negative balance', () => {
+    const score = scoreDay({
+      choresDone: 0,
+      cleanliness: 0,
+      lowestNeedValue: 0,
+      balanceEnd: -ECONOMY.rentAmount,
+    });
+    expect(score).toBe(0);
+  });
+
+  it('rewards chores more than the rent fund, as the weights say', () => {
+    const chores = scoreDay({
+      choresDone: DAY_CHORE_TARGET,
+      cleanliness: 0,
+      lowestNeedValue: 0,
+      balanceEnd: 0,
+    });
+    const fund = scoreDay({
+      choresDone: 0,
+      cleanliness: 0,
+      lowestNeedValue: 0,
+      balanceEnd: ECONOMY.rentAmount,
+    });
+    expect(chores).toBeGreaterThan(fund);
+  });
+});
+
+describe('gradeFor', () => {
+  it('bands the top and the bottom', () => {
+    expect(gradeFor(100).grade).toBe('S');
+    expect(gradeFor(0).grade).toBe('D');
+  });
+
+  it('never leaves a score ungraded', () => {
+    for (let score = 0; score <= 100; score += 1) {
+      expect(gradeFor(score).line.length).toBeGreaterThan(0);
+    }
+  });
+});
+
+describe('lowestNeed', () => {
+  it('finds the worst meter and names it as the player sees it', () => {
+    const worst = lowestNeed({ hunger: 80, energy: 40, hygiene: 12, social: 60, sanity: 55 });
+    expect(worst.key).toBe('hygiene');
+    expect(worst.value).toBe(12);
+    expect(worst.label).toBe('Clean');
+  });
+
+  it('is stable when every meter is equal', () => {
+    const worst = lowestNeed({ hunger: 50, energy: 50, hygiene: 50, social: 50, sanity: 50 });
+    expect(worst.value).toBe(50);
+  });
+});
+
+describe('summariseDay', () => {
+  const MATES = [{ id: 'boss', name: 'The Boss', doing: 'Tidying' }];
+
+  it('reports the difference between the two readings, never a total', () => {
+    const summary = summariseDay({
+      began: { day: 3, choresDone: 5, balance: coins(400), rentPaidThroughDay: 0 },
+      now: { day: 4, choresDone: 7, balance: coins(640), rentPaidThroughDay: 0 },
+      cleanliness: 68,
+      needs: { hunger: 44, energy: 61, hygiene: 52, social: 40, sanity: 70 },
+      daysUntilRent: 4,
+      mates: MATES,
+    });
+    expect(summary.day).toBe(3);
+    expect(summary.choresDone).toBe(2);
+    expect(summary.balanceStart).toBe(coins(400));
+    expect(summary.balanceEnd).toBe(coins(640));
+    expect(summary.lowestNeed).toBe('social');
+    expect(summary.rentPaid).toBe(false);
+    expect(summary.purseEarned).toBe(2 * PURSE.choreWage + PURSE.dayBonus);
+    expect(summary.mates).toEqual(MATES);
+  });
+
+  it('pays no day bonus when the flat went grimy', () => {
+    const summary = summariseDay({
+      began: { day: 1, choresDone: 0, balance: 0, rentPaidThroughDay: 0 },
+      now: { day: 2, choresDone: 0, balance: 0, rentPaidThroughDay: 0 },
+      cleanliness: ECONOMY.grimyBelow - 1,
+      needs: { hunger: 10, energy: 10, hygiene: 10, social: 10, sanity: 10 },
+      daysUntilRent: 6,
+      mates: [],
+    });
+    expect(summary.purseEarned).toBe(0);
+  });
+
+  it('notices the rent being settled during the day', () => {
+    const summary = summariseDay({
+      began: { day: 7, choresDone: 2, balance: coins(1300), rentPaidThroughDay: 0 },
+      now: { day: 8, choresDone: 2, balance: coins(100), rentPaidThroughDay: 7 },
+      cleanliness: 80,
+      needs: { hunger: 50, energy: 50, hygiene: 50, social: 50, sanity: 50 },
+      daysUntilRent: 7,
+      mates: [],
+    });
+    expect(summary.rentPaid).toBe(true);
+  });
+
+  it('never reports negative chores if the counter is reset mid-day', () => {
+    const summary = summariseDay({
+      began: { day: 2, choresDone: 9, balance: 0, rentPaidThroughDay: 0 },
+      now: { day: 3, choresDone: 0, balance: 0, rentPaidThroughDay: 0 },
+      cleanliness: 50,
+      needs: { hunger: 50, energy: 50, hygiene: 50, social: 50, sanity: 50 },
+      daysUntilRent: 5,
+      mates: [],
+    });
+    expect(summary.choresDone).toBe(0);
+  });
+});

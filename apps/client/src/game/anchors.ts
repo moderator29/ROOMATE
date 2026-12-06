@@ -27,6 +27,6 @@ export function clearAnchor(id: string): void {
   anchors.delete(id);
 }
 
-export function eachAnchor(visit: (anchor: Anchor) => void): void {
-  for (const anchor of anchors.values()) visit(anchor);
+export function eachAnchor(visit: (anchor: Anchor, id: string) => void): void {
+  for (const [id, anchor] of anchors) visit(anchor, id);
 }

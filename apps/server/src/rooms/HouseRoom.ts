@@ -54,6 +54,30 @@ interface PendingInput {
 
 export class HouseRoom extends Room<{ state: HouseState }> {
   override maxClients = NET.maxPlayers;
+
+  /**
+   * How long a reserved seat is held before the server gives it away.
+   *
+   * Colyseus defaults to 15 seconds between reserving a seat and the
+   * websocket arriving to claim it. Four browsers joining one flat in the
+   * test container lost two seats to `ServerError 524: seat reservation
+   * expired`, and the room then read "3 in the flat" with four players in
+   * it — which is what a player would see too, with no way to understand
+   * it.
+   *
+   * Stated plainly: that measurement comes from a container with no GPU,
+   * where four WebGL pages share one software renderer, so it is not a
+   * claim about phones. But the mechanism is not container-specific. A cold
+   * load on a slow connection spends that window fetching three.js, three
+   * raccoon meshes and the fonts, and losing the seat at the end of it is
+   * the worst possible moment to fail.
+   *
+   * Thirty seconds, and the cost is stated rather than hidden: a seat held
+   * by someone who never arrives blocks one of four slots for twice as
+   * long. In a four-person flat that is a real cost, and it is still the
+   * better trade than turning away a player who was only slow.
+   */
+  override seatReservationTimeout = 30;
   override state = new HouseState();
 
   readonly #obstacles: Obstacles = buildObstacles(FLAT_3B);

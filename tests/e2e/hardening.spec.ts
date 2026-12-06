@@ -81,7 +81,11 @@ test('a brand new player walks the whole flow', async ({ page }) => {
   await page.goBack();
   await expect(page.getByTestId('flat-screen')).toBeVisible({ timeout: 60_000 });
   await page.getByTestId('pause-button').click();
+  // Leaving asks first now, which is right — a day is ten sim hours and a
+  // mis-tap used to end it — so the walk-through has to answer.
   await page.getByTestId('pause-leave').click();
+  await expect(page.getByTestId('leave-modal')).toBeVisible();
+  await page.getByTestId('leave-confirm').click();
   await expect(page.getByTestId('home-screen')).toBeVisible();
   await page.getByTestId('menu-play').click();
   await expect(page.getByTestId('flat-screen')).toBeVisible({ timeout: 60_000 });

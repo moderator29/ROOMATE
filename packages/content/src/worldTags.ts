@@ -30,3 +30,25 @@ export const WORLD_TAGS = {
   /** Nothing is pushed further than this, so a pip stays near its object. */
   maxSteps: 2,
 } as const;
+
+/**
+ * The arrows that point at a roommate who has walked out of shot.
+ *
+ * All in CSS pixels, and all of them measured against the HUD rather than
+ * chosen: the top is clear of the clock pill and the needs card, the bottom
+ * is clear of the thumb zone, and on a narrow screen the quest card and the
+ * action cluster own so much of the lower frame that an arrow is kept to
+ * the upper part of it instead.
+ */
+export const OFFSCREEN_MARKS = {
+  /** How far inside the frame an arrow parks. */
+  inset: 26,
+  /** The band at the top the arrows stay out of: clock, coins, needs. */
+  topSafe: 120,
+  /** The band at the bottom the thumbs own. */
+  thumbHeight: 200,
+  /** At or below this width the lower frame belongs to the cards. */
+  narrowWidth: 480,
+  /** On a narrow screen, how far down the frame an arrow may go. */
+  narrowFloor: 0.56,
+} as const;

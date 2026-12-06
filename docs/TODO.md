@@ -782,7 +782,7 @@ Branch `claude/great-fermi-wobbgh`. Nothing on `main`.
       nearest keeps its label, the rest shrink to their icon; the cap rises
       from three to five above the shell's existing breakpoint.
 - [x] **The deployed build stopped shipping its source.** `sourcemap:
-  'hidden'` kept browsers from asking for a map, but the `.map` files
+'hidden'` kept browsers from asking for a map, but the `.map` files
       still went to the host: 8.2 MB of readable source behind a guessable
       URL, and a 12 MB upload instead of 3.7 MB. `pnpm build:web` builds and
       strips them; `vercel.json` calls it.
@@ -1190,7 +1190,7 @@ conclusion was not, and the obvious fix would have broken something.
 
 - [x] **Read the loop rather than the symptom.** `localGame.ts:403` already
       steps the sim with real elapsed time: `Math.min((nowMs - lastFrameMs) /
-  1000, MAX_STEP_SECONDS)`, with the cap at `1/10` on line 94. The sim is
+1000, MAX_STEP_SECONDS)`, with the cap at `1/10` on line 94. The sim is
       frame-rate independent at every rate above 10 fps — correct at 60,
       correct at 30, which is our own floor. It runs slow only below 10 fps,
       where a frame can contribute at most 0.1s of sim time. This container
@@ -1389,7 +1389,7 @@ the work around it. These are mine; the rest went to the lanes that own them.
 - [x] **Three comments described code that no longer exists**, including one
       explaining the room lookup by a fact this branch deleted.
 - [x] **`writeAllowed`'s comment overclaimed.** An Origin check stops a
-      hostile *page*, not a script. Said so.
+      hostile _page_, not a script. Said so.
 - [x] **The server's words no longer reach a player's screen** from
       `room.onError`.
 - [x] **Every picture in the flat was the same picture.** Four canvases,
@@ -1430,3 +1430,45 @@ Open, and for the founder rather than for me:
       `packages/content`.
 - [ ] **The Boss wears one gold chain; `boss.png` has two.** Regenerating the
       mesh spends Meshy credits, which §2 says to stop for.
+
+## Lane C, sixth pass (6 Dec)
+
+- [x] **The in-flat tab bar is no longer cut off.** `bottom: 0` became
+      `calc(var(--safe-bottom) + var(--s-3))`. Measured at 1180x820 and
+      1440x900: 0px below the bar before, 12px after. The bar stays where it
+      is and why is in `docs/DECISIONS.md`.
+- [x] **The joystick is not clipped — the reviewer's finding was wrong, and
+      the real one is worse.** Measured at all five sizes: the 142px pad sits
+      16px from the left and 16px from the bottom at every one, inside its
+      safe insets. What makes it read as a smudge is contrast: the pad is
+      `--c-panel` at 34% over a 14% ink border, which over the pale floor is
+      almost nothing. `input/Joystick.tsx` is not mine; the numbers and the
+      suggestion are in the report.
+- [x] **The wheel's centre says "actions", and there is one gold.**
+      `Sparkles` instead of `House`, and a new additive `centreTone="night"`
+      on `RadialMenu`. Default unchanged for every other caller.
+- [x] **The arrows stopped reading the DOM.** New
+      `overlay/placements.ts`, five tests, one seen failing on purpose.
+      Measured in the flat: 58 `plate-` `document.querySelector` calls over
+      29 frames before, 0 after.
+- [x] **The curtain filmed at 360x780, 1180x820 and 1440x900.**
+      `docs/screens/laneC/q6-curtain/`. The 360 strip caught a real bug: the
+      pause button is a sibling of the HUD at `z-index: 3` and the HUD is a
+      layer at 2, so one button floated on the dark while everything else
+      was covered. The curtain is now drawn in a portal on the body.
+- [x] **Game-feel numbers out of components.** `OFFSCREEN_MARKS` in
+      `packages/content/src/worldTags.ts` and a new
+      `packages/content/src/performance.ts` for `RENDER_QUALITY` (the
+      ladder, the pinned ratios, the two frame-rate edges, the sample and
+      the hold).
+- [ ] **Not mine: three lines in `game/`, to make the arrows live again.**
+      `anchors.ts`: `eachAnchor` passes the id —
+      `export function eachAnchor(visit: (anchor: Anchor, id: string) => void): void`
+      with `for (const [id, anchor] of anchors) visit(anchor, id);`.
+      `TagProjector.tsx`: import `beginPlacementFrame` and `publishPlacement`
+      from `../overlay/placements.ts`, call `beginPlacementFrame()` at the
+      top of the frame, `publishPlacement(id, 0, 0, true)` on the `behind`
+      path, and `publishPlacement(id, left, top, false)` beside the
+      transform. Until it lands the arrows do not draw; the reader side is
+      proved by publishing from the page, in the report.
+- [ ] **Not mine: `input/Joystick.tsx` contrast.** See above.

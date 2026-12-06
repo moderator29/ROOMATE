@@ -659,7 +659,14 @@
  */
 .tabs {
   position: absolute;
-  bottom: 0;
+  /*
+   * A real gap below, not `bottom: 0`. The bar is only ever drawn at 1000px
+   * and wider, which in practice means a tablet or a desktop in landscape,
+   * and there `--safe-bottom` is zero: the row ran flush to the viewport
+   * edge, so the panel behind the pills lost its bottom corners and each
+   * pill's chunky under-edge was cut off by the window.
+   */
+  bottom: calc(var(--safe-bottom) + var(--s-3));
   /* Clear of the 142px joystick pad and of the action cluster. */
   left: calc(var(--safe-left) + 170px);
   right: calc(var(--safe-right) + 180px);
@@ -1141,14 +1148,15 @@
 }
 
 /*
- * The arrival curtain. It covers the canvas as well as the interface, so it
- * sits outside the HUD's own stacking of cards, and it is painted in the
- * same night the loading screen uses so the hand-over is invisible.
+ * The arrival curtain. It is drawn in a portal on the body, so this number
+ * is measured against the page rather than against the HUD's own layer, and
+ * it is painted in the same night the loading screen uses so the hand-over
+ * from one to the other is invisible.
  */
 .curtain {
   position: fixed;
   inset: 0;
-  z-index: 60;
+  z-index: 90;
   background: var(--c-night-deep);
   opacity: 1;
   pointer-events: none;

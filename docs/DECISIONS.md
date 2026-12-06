@@ -743,3 +743,49 @@ fractions of the mount, in colours the flat already pays a draw call for, so
 the merge is untouched. With four ids and four canvases the living room's two
 differ; the bedroom's repeats the living room's, which no camera sees at
 once.
+
+## 2026-12-06 — One gold per screen in the flat, and the wheel is not a house
+
+The action wheel's centre button carried the **House** icon, which is the
+icon for going home and sits six pills away from a tab called Home. It also
+made a second saturated gold circle next to the gold contextual action pill,
+against the 5 Dec decision that a screen has one primary.
+
+The icon is now `Sparkles` — "what can I do here" — and the centre takes a
+new `centreTone="night"` on `RadialMenu`, which keeps the shape, the bevel
+and the press travel and gives up the colour. The gold stays on the action
+pill, because that is the thing the game is asking for: it changes with
+where the raccoon is standing, and the wheel is a menu of other verbs.
+`centreTone` defaults to gold, so no other caller changes.
+
+## 2026-12-06 — The projector publishes, the interface reads
+
+The off-screen arrows found out where a roommate was by running
+`document.querySelector` for the nameplate and a regular expression over its
+inline `transform`, once per roommate per frame. Measured in the flat over
+three seconds: **58 `plate-` queries across 29 frames, two a frame, forever**.
+Worse than the cost, it was silent: change how `TagProjector` writes that
+string and the arrows stop, with nothing thrown and nothing logged.
+
+`apps/client/src/overlay/placements.ts` is now the one number the two ends
+share — the projector has the camera and already works it out, the interface
+owns the elements, and `overlay/` belongs to neither. A reader gets null
+rather than a stale point, because an element that has gone is not an
+element at 0,0. One mutable record per id, reused every frame, so sixty
+frames a second allocate nothing. After the change the same measurement
+reads **0**.
+
+## 2026-12-06 — The in-flat tab bar keeps its place and gains its gap
+
+A reviewer found the bottom tab bar cut off at iPad landscape and desktop
+and asked whether a horizontal strip is wrong at those sizes. It is not: the
+bar is only ever drawn at 1000px and wider, it is where the founder's HUD
+board puts it, and at 1180px it has 830px of clear room between the thumb
+stick and the action cluster.
+
+The bug was `bottom: 0`. Portrait never showed it because the bar is not
+drawn at portrait widths at all, so the row had only ever been seen in
+landscape, where `--safe-bottom` is zero and the panel ran flush into the
+window: no bottom corners, and each pill's chunky under-edge clipped. It now
+sits at `calc(var(--safe-bottom) + var(--s-3))`. Measured before and after at
+both sizes: 0px below the bar, then 12px.

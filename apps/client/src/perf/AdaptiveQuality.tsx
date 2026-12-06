@@ -13,30 +13,23 @@
 
 import { useEffect, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
+import { RENDER_QUALITY } from '@roomate/content';
 import { exposeStatsForDebug, perfStats } from './stats.ts';
 import { useProfile, type GraphicsQuality } from '../state/profile.ts';
 
-/** The steps the renderer is allowed to use, best first. */
-const LADDER = [2, 1.5, 1] as const;
-
-/**
- * What the Settings screen's graphics choice pins the pixel ratio to. `auto`
- * is the ladder below; the other three take the decision off the game and
- * give it to the player, which is what a settings screen is for.
+/*
+ * Every number this component works to is a product decision — the frame
+ * rate the game is held to, and what it is allowed to give up to get there
+ * — so they live in `packages/content` and this reads them.
  */
-const PINNED: Readonly<Record<Exclude<GraphicsQuality, 'auto'>, number>> = {
-  low: 1,
-  medium: 1.5,
-  high: 2,
-};
-
-/** Below this for a whole sample the renderer steps down; above it, up. */
-const DROP_BELOW_FPS = 45;
-const RAISE_ABOVE_FPS = 58;
-
-/** How long a sample is, and how long to wait before changing step again. */
-const SAMPLE_MS = 1000;
-const HOLD_MS = 4000;
+const LADDER = RENDER_QUALITY.ladder;
+const PINNED: Readonly<Record<Exclude<GraphicsQuality, 'auto'>, number>> = RENDER_QUALITY.pinned;
+const {
+  dropBelowFps: DROP_BELOW_FPS,
+  raiseAboveFps: RAISE_ABOVE_FPS,
+  sampleMs: SAMPLE_MS,
+  holdMs: HOLD_MS,
+} = RENDER_QUALITY;
 
 export function AdaptiveQuality(): null {
   const quality = useProfile((state) => state.settings.quality);

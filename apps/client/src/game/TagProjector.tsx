@@ -15,6 +15,7 @@
 import { useFrame, useThree } from '@react-three/fiber';
 import { Vector3 } from 'three';
 import { WORLD_TAGS } from '@roomate/content';
+import { beginPlacementFrame, publishPlacement } from '../overlay/placements.ts';
 import { eachAnchor } from './anchors.ts';
 
 const PROJECTED = new Vector3();
@@ -34,12 +35,26 @@ export function TagProjector(): null {
 
   useFrame(() => {
     placed.length = 0;
-    eachAnchor(({ element, point }) => {
+    /*
+     * The projector publishes where each anchor landed, because it is the
+     * one place that has the camera and has already done the arithmetic.
+     * `OffscreenMarkers` used to get these numbers by running
+     * `document.querySelector` and a regex over this component's own inline
+     * `transform` string, twice per roommate per frame — needless work
+     * against the 30fps floor, and silently fragile, because a change to
+     * the string's format would have killed the arrows with no error
+     * anywhere.
+     */
+    beginPlacementFrame();
+    eachAnchor(({ element, point }, id) => {
       const [x, y, z] = point();
       PROJECTED.set(x, y, z).project(camera);
       const behind = PROJECTED.z > 1;
       element.style.visibility = behind ? 'hidden' : 'visible';
-      if (behind) return;
+      if (behind) {
+        publishPlacement(id, 0, 0, true);
+        return;
+      }
       const left = (PROJECTED.x * 0.5 + 0.5) * size.width;
       let top = (-PROJECTED.y * 0.5 + 0.5) * size.height;
 
@@ -53,6 +68,7 @@ export function TagProjector(): null {
       placed.push({ left, top });
 
       element.style.transform = `translate3d(${Math.round(left)}px, ${Math.round(top)}px, 0) translate(-50%, -100%)`;
+      publishPlacement(id, left, top, false);
     });
   });
 

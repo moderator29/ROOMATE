@@ -15,9 +15,16 @@
  *
  * It cannot trap anyone. Whatever happens to the scene, it is gone inside
  * `MAX_MS`.
+ *
+ * It is drawn in a portal on the body rather than inside the HUD, because
+ * the HUD is a layer at `z-index: 2` inside the flat screen and the pause
+ * button is its sibling at 3. Filmed at 360x780, that one button was left
+ * floating on the dark while everything else was covered — a stacking
+ * context cannot be escaped from the inside, however high the number is.
  */
 
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { prefersReducedMotion } from '../ui/index.ts';
 import styles from './hud.module.css';
 
@@ -71,12 +78,13 @@ export function Curtain(): React.JSX.Element | null {
 
   if (!up) return null;
 
-  return (
+  return createPortal(
     <div
       className={lifting ? `${styles.curtain} ${styles.curtainLifting}` : styles.curtain}
       style={prefersReducedMotion() ? { transition: 'none' } : undefined}
       aria-hidden="true"
       data-testid="flat-curtain"
-    />
+    />,
+    document.body,
   );
 }

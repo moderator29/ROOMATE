@@ -11,13 +11,19 @@
  * for good the first time he says something to you: a greeting is the quest
  * being answered, and an arrow to somebody you have already met is noise.
  *
- * The arrows read the same anchors the nameplates use, so they cost no
- * extra projection work and never disagree with the plates about where a
- * raccoon is.
+ * The arrows use the same projection the nameplates do, so they cost no
+ * extra work and never disagree with the plates about where a raccoon is.
+ * They read it from `overlay/placements`, which the projector writes: this
+ * used to be a `document.querySelector` and a regular expression over the
+ * plate's inline transform, once per roommate per frame, which was both
+ * needless work against the 30 fps floor and quietly fragile — a change to
+ * how the transform is written would have stopped the arrows with nothing
+ * thrown and nothing logged.
  */
 
 import { useEffect, useRef } from 'react';
-import { CHARACTERS, type CharacterId } from '@roomate/content';
+import { CHARACTERS, OFFSCREEN_MARKS, type CharacterId } from '@roomate/content';
+import { readPlacement } from '../overlay/placements.ts';
 import { useGameStore } from '../game/store.ts';
 import { vars } from '../ui/index.ts';
 import styles from './hud.module.css';
@@ -25,20 +31,13 @@ import styles from './hud.module.css';
 /** The quest the arrows belong to. Outside it they would be clutter. */
 const MEET_QUEST = 'meet-the-roommates';
 
-/** How far inside the frame an arrow sits, and the room the thumbs own. */
-const INSET = 26;
-const TOP_SAFE = 120;
-const THUMB_H = 200;
-
-/**
- * On a phone the quest card fills the bottom left and the action cluster the
- * bottom right, so an arrow is kept to the upper part of the frame rather
- * than parked on top of either.
- */
-const NARROW = 480;
-const NARROW_FLOOR = 0.56;
-
-const TRANSLATE = /translate3d\((-?[\d.]+)px,\s*(-?[\d.]+)px/;
+const {
+  inset: INSET,
+  topSafe: TOP_SAFE,
+  thumbHeight: THUMB_H,
+  narrowWidth: NARROW,
+  narrowFloor: NARROW_FLOOR,
+} = OFFSCREEN_MARKS;
 
 export function OffscreenMarkers(): React.JSX.Element | null {
   const quest = useGameStore((s) => s.quest?.id ?? null);
@@ -60,13 +59,10 @@ export function OffscreenMarkers(): React.JSX.Element | null {
       const height = window.innerHeight;
 
       for (const [id, element] of marks.current) {
-        const anchor = document.querySelector<HTMLElement>(`[data-anchor="plate-${id}"]`);
-        const match = anchor ? TRANSLATE.exec(anchor.style.transform) : null;
-        if (!match) continue;
-        const x = Number(match[1]);
-        const y = Number(match[2]);
-        const inShot =
-          anchor?.style.visibility !== 'hidden' && x > 0 && x < width && y > 0 && y < height;
+        const at = readPlacement(`plate-${id}`);
+        if (at === null) continue;
+        const { x, y } = at;
+        const inShot = !at.hidden && x > 0 && x < width && y > 0 && y < height;
         if (inShot || found.current.has(id)) {
           element.style.setProperty('--mark', '0');
           continue;

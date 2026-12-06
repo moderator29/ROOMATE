@@ -710,3 +710,28 @@ their grey capsule.
   worked (an invented code, a code claimed twice, a stale reservation, a
   create from a stranger's origin, the cap) would. Medium, and it needs the
   server in the e2e harness, which the item above also wants.
+
+## From Lane C's sixth pass
+
+- **The joystick should look like a control.** It is a 34% panel wash with a
+  14% border over a pale wooden floor. A darker ring, or a thin gold arc that
+  fills as the stick is pushed, would make it read as a thing you hold rather
+  than a smudge. Tiny, and it is the first thing a player touches.
+- **A side rail at desktop, not a bottom bar.** The tab bar is correct now,
+  but at 1440x900 it still lies across the floor of the room. A vertical rail
+  down the right edge would hand the room back and use the landscape width
+  the way section 3 asks for. Half a day, and it changes the founder's board,
+  so it is a proposal.
+- **Publish every projected point, not just plates.** `overlay/placements.ts`
+  now carries the numbers for one kind of anchor. If the projector published
+  all of them, the de-clutter pass, the off-screen arrows and anything later
+  that needs to know where a thing is on screen would share one source and
+  the HUD would never touch the DOM for geometry again.
+- **A frame budget in content, beside `RENDER_QUALITY`.** The ladder now
+  lives in content. The next number that belongs beside it is the triangle
+  and texture budget per raccoon, so the asset pipeline and the renderer are
+  held to the same figure written in one place.
+- **Film at the small phone first.** The 360x780 strip found the stranded
+  pause button that the 390 strip did not. The smallest target is where a
+  layering mistake shows first; it should lead the screenshot pass, not
+  follow it.

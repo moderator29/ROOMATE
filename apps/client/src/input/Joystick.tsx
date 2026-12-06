@@ -104,8 +104,19 @@ export function Joystick({ onChange, side = 'left' }: JoystickProps): React.JSX.
         touchAction: 'none',
         display: 'grid',
         placeItems: 'center',
-        background: 'color-mix(in srgb, var(--c-panel) 34%, transparent)',
-        border: '2px solid color-mix(in srgb, var(--c-ink) 14%, transparent)',
+        /*
+         * Readable over the floor, not just over a dark scene.
+         *
+         * It was 34% panel behind a 14% ink border, which over Flat 3B's
+         * pale amber floor is almost nothing — in the five-size captures the
+         * pad read as a smudge rather than as a control, and a player who
+         * cannot see the stick does not know the game has one. A review
+         * called it clipped; it is not, it sits 16px from both edges at
+         * every one of the five sizes. It was invisible, which is worse,
+         * because nothing looks broken.
+         */
+        background: 'color-mix(in srgb, var(--c-panel) 55%, transparent)',
+        border: '2px solid color-mix(in srgb, var(--c-ink) 40%, transparent)',
         backdropFilter: 'blur(2px)',
       }}
     >

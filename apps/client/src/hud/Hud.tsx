@@ -11,7 +11,15 @@
  * through `GameApi`. It knows no rules.
  */
 
-import { Brush, ChefHat, Drama, House, MessageCircle, Settings, UserRoundPlus } from 'lucide-react';
+import {
+  Brush,
+  ChefHat,
+  Drama,
+  MessageCircle,
+  Settings,
+  Sparkles,
+  UserRoundPlus,
+} from 'lucide-react';
 import { ActionPrompt } from './ActionPrompt.tsx';
 import { AlertCard } from './AlertCard.tsx';
 import { ClockPill } from './ClockPill.tsx';
@@ -151,8 +159,11 @@ export function Hud({ game, onSettings }: HudProps): React.JSX.Element {
           arcFrom={260}
           arcTo={100}
           radius={140}
-          centreIcon={<House size={26} aria-hidden />}
+          centreIcon={<Sparkles size={26} aria-hidden />}
           centreLabel="Actions"
+          /* One gold per screen: the contextual action pill beside this is
+             the primary, so the wheel steps back to the panel colours. */
+          centreTone="night"
           testId="radial-menu"
         />
       </div>

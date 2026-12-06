@@ -1,0 +1,30 @@
+/**
+ * What the renderer is allowed to do to keep the frame rate up.
+ *
+ * Game-feel numbers, so they live here rather than in the component that
+ * reads them: the floor the game is held to is a product decision (30 fps
+ * on a mid-range phone, 60 on a recent one), and the step the renderer
+ * drops to in order to meet it is the same decision seen from the other
+ * side. CLAUDE.md section 8 is about where a number lives, not which
+ * package reads it.
+ */
+export const RENDER_QUALITY = {
+  /** The pixel ratios the renderer may use on `auto`, best first. */
+  ladder: [2, 1.5, 1],
+  /**
+   * What the Settings screen's graphics choice pins the pixel ratio to.
+   * `auto` walks the ladder; the other three take the decision off the game
+   * and give it to the player, which is what a settings screen is for.
+   */
+  pinned: { low: 1, medium: 1.5, high: 2 },
+  /**
+   * Below this for a whole sample the renderer steps down the ladder; above
+   * it, back up. The gap between them is deliberate: a single threshold
+   * makes a device sitting near it flicker between two pixel ratios.
+   */
+  dropBelowFps: 45,
+  raiseAboveFps: 58,
+  /** How long a sample is, and how long to wait before moving again. */
+  sampleMs: 1000,
+  holdMs: 4000,
+} as const;

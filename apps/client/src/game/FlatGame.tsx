@@ -21,7 +21,7 @@
  * HUD; that still holds.
  */
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
 import {
   APPROACH,
   FLAT_3B,
@@ -30,7 +30,6 @@ import {
   interiorAt,
   type CharacterId,
   type PortalDef,
-  type VenueDef,
 } from '@roomate/content';
 import { buildObstacles, type MoverState } from '@roomate/sim';
 import { HouseScene } from '../scene/HouseScene.tsx';
@@ -44,7 +43,6 @@ import { Footsteps } from '../audio/Footsteps.tsx';
 import { RoomTone } from '../audio/RoomTone.tsx';
 import { playSound } from '../audio/index.ts';
 import { AdaptiveQuality } from '../perf/AdaptiveQuality.tsx';
-import { perfStats } from '../perf/stats.ts';
 import { StreetScene } from '../world/StreetScene.tsx';
 import { streetDoorstep } from '../world/marketRow.ts';
 import { PlaceTitle } from '../world/place/PlaceTitle.tsx';
@@ -52,11 +50,6 @@ import { PlaceTransition } from '../world/place/PlaceTransition.tsx';
 import { PortalPrompt } from '../world/place/PortalPrompt.tsx';
 import { usePlace } from '../world/place/placeStore.ts';
 import { usePortals } from '../world/place/usePortals.ts';
-import { LiftPanel } from '../world/building/LiftPanel.tsx';
-import { CounterPanel } from '../world/venue/CounterPanel.tsx';
-import { CounterPrompt } from '../world/venue/CounterPrompt.tsx';
-import { useCounter } from '../world/venue/useCounter.ts';
-import { MARKET_ROW_LAYOUT } from '../world/marketRow.ts';
 import { landingFor } from '../world/place/arrive.ts';
 import { ActionFeedback } from './ActionFeedback.tsx';
 import { FocusRing } from './FocusRing.tsx';
@@ -71,9 +64,6 @@ import { outfitFrom, placedInFlat, useThings } from '../state/things.ts';
 
 /** How far up the raccoon the camera aims, in metres. */
 const CAMERA_AIM_HEIGHT = 0.6;
-
-/** How many door-and-stair pills the prompt shows at once. Matches `MOST`. */
-const PILLS_SHOWN = 3;
 
 export interface FlatGameProps {
   readonly characterId: CharacterId;
@@ -200,83 +190,12 @@ export function FlatGame({
       motion.current.z = state.z;
       motion.current.facing = state.facing;
       motion.current.speed = state.speed;
-      /*
-       * Where the raccoon is, for the debug read-out and for the walk-through
-       * tests that have to know when it has arrived. The multiplayer harness
-       * already wrote these; the game itself did not, so the overlay read
-       * 0.0, 0.0 wherever the player stood. Behind `?debug=1` like the rest
-       * of that record: nothing is attached to a player's window.
-       */
-      perfStats.x = state.x;
-      perfStats.z = state.z;
       game.onMove(state);
     },
     [game],
   );
 
   const portals = usePortals({ place, at: motion, enabled: crossing === null });
-
-  /*
-   * The lift is taken out of the row of pills and given its own panel.
-   *
-   * A stair is two directions and fits on two pills; a lift is a building.
-   * Six floors in the thumb column would bury the way out under a list, and
-   * three of those floors have to be shown and refused rather than hidden,
-   * which a pill cannot do. So the lift gets one pill and a plate behind it,
-   * and the pills keep the doors and the stairs.
-   */
-  const liftPortals = useMemo(
-    () => portals.filter((item) => item.portal.kind === 'lift').map((item) => item.portal),
-    [portals],
-  );
-  const walkThrough = useMemo(
-    () => portals.filter((item) => item.portal.kind !== 'lift'),
-    [portals],
-  );
-
-  /*
-   * The counter the raccoon is standing at, and the panel it opens.
-   *
-   * The reach test runs wherever the player is: on the pavement it measures
-   * to the counters in front of the shops, and inside a venue to that shop's
-   * own counter. Walking away closes the panel, because a raccoon that has
-   * left the stall is no longer being served.
-   */
-  const counter = useCounter({
-    place,
-    layout: MARKET_ROW_LAYOUT,
-    at: motion,
-    enabled: crossing === null,
-  });
-  const [atCounter, setAtCounter] = useState<VenueDef | null>(null);
-  const clock = useGameStore((s) => s.clock);
-  const coinsMinor = useProfile((s) => s.coinsMinor);
-  const buyAt = useThings((s) => s.buyAt);
-
-  useEffect(() => {
-    if (counter === null) setAtCounter(null);
-  }, [counter]);
-
-  /**
-   * One purchase, sent as an intent.
-   *
-   * The venue and the item go into the call and a price never does: what a
-   * thing costs here is worked out from the venue's own data inside
-   * `buyAtVenue`, which then takes the coins and writes the line through the
-   * one purchase path.
-   */
-  const onBuyHere = useCallback(
-    (venueId: string, itemId: string, count: number) => {
-      const done = buyAt(venueId, itemId, { day: clock.day, minuteOfDay: clock.minuteOfDay }, count);
-      if (!done.ok) {
-        playSound('cancel');
-        return { ok: false as const, reason: done.reason };
-      }
-      playSound('confirm');
-      return { ok: true as const, paidMinor: done.paidMinor };
-    },
-    [buyAt, clock.day, clock.minuteOfDay],
-  );
 
   /** Taking a portal: the sound, then the store, which mounts the far side. */
   const onTake = useCallback(
@@ -369,26 +288,7 @@ export function FlatGame({
       ) : (
         <PlaceTitle place={place} />
       )}
-      <PortalPrompt portals={walkThrough} raised={inFlat} onTake={onTake} />
-      <LiftPanel
-        place={place}
-        portals={liftPortals}
-        below={Math.min(walkThrough.length, PILLS_SHOWN)}
-        busy={crossing !== null}
-        onTake={onTake}
-      />
-      {atCounter === null ? (
-        <CounterPrompt venue={counter} clock={clock} raised={inFlat} onOpen={setAtCounter} />
-      ) : null}
-      <CounterPanel
-        venue={atCounter}
-        clock={clock}
-        balanceMinor={coinsMinor}
-        onClose={() => {
-          setAtCounter(null);
-        }}
-        onBuy={onBuyHere}
-      />
+      <PortalPrompt portals={portals} raised={inFlat} onTake={onTake} />
       <Joystick onChange={input.setStick} side={stickSide} />
       {inFlat ? <Hud game={game} {...(onSettings === undefined ? {} : { onSettings })} /> : null}
       <GameApiProvider value={game}>{children}</GameApiProvider>

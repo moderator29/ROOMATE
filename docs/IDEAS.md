@@ -801,3 +801,59 @@ for the screen it is on.
   Inventory are honest but bare on a laptop at day zero: one card that shows
   what the first day will put there would fill the frame with the promise
   instead of the void. Small, copy only.
+
+## 2026-12-06 — the transition seam, for Lane D to agree before either of us builds (Lane C)
+
+This is the proposal the brief asked for: how a place is addressed and how
+a transition is requested. Nothing below is built yet — it is written down
+rather than coded because building either half against a guess is how two
+lanes end up with two seams.
+
+- **A place is a `PlaceDef`, addressed by an opaque `PlaceId`.** `PlaceDef`
+  is the shape `ApartmentDef` already has: width, depth, cellSize, rooms,
+  walls, objects, spawn points. The flat is `flat-3b` today, so the type is
+  a rename, not a rewrite, and Lane D's graph can mint whatever ids it
+  likes as long as they are strings.
+- **A boundary is data, not code.** `{ id, from: PlaceId, objectId, to:
+PlaceId, arriveAt: { x, z, facing } }`. The door in the flat and the
+  flat's door on the landing are two boundaries, declared as a pair. A
+  stair, a street corner and a lift are the same record with different
+  ids — which is the generality the brief asks for.
+- **A transition is requested by the ordinary interaction path.** The verb
+  on the boundary object routes through the walk-up that now exists:
+  approach, turn, the clip, and on completion the travel effect. No second
+  input path, no special-cased door.
+- **Two modes, and the mode is a property of the pair.** `contiguous`: both
+  places are in one coordinate space, so walking through the doorway is the
+  whole transition and nothing is repositioned — this is the honest one and
+  the one the landing wants. `jump`: the places are separate spaces, so the
+  world under the player is swapped and they are placed at `arriveAt`,
+  still walking, camera still following. Streaming needs the second; a
+  building's own floors can use the first.
+
+Four things in the way, none of them in Lane C's files, all of them small:
+
+1. **The front door blocks its own doorway.** `door-front` is `solid` and
+   sits across half of the 1m opening in `wall-west`; the clear gap left is
+   0.5m against a 0.6m body. Nobody can walk out of Flat 3B today. The door
+   has to stop colliding while it is open, which means the obstacle set has
+   to be rebuilt when it swings.
+2. **The arena is 0-based.** `buildObstacles` fixes the arena at
+   `0..width, 0..depth` and `buildNavGrid` samples from the origin, so a
+   contiguous place _outside_ the flat's west wall sits at negative x and
+   cannot be walked or pathed. Either those two learn an origin, or joined
+   places are translated into one 0-based space.
+3. **The scene draws one hardcoded flat.** `HouseScene` names `FLAT_3B` for
+   its rooms, its lighting anchors and its camera; `warmth.ts` builds its
+   table from the flat's rooms. A second place needs that to come from the
+   current place instead. Lane A's files.
+4. **`RoomId` is a closed union** of the flat's nine rooms, so a landing and
+   a stairwell need two more ids before they can be authored at all.
+
+- **The door's leaf does not move.** `PropAnimator` has swung any prop with
+  a `door` child group since A2, and the fridge and the washing machine use
+  it. `walls.door` builds the front door as one static slab with no such
+  group, so the one door in the game that a player will try to open is the
+  one that cannot. One line in Lane A's `kinds/walls.ts` — the leaf and its
+  handle given `{ node: 'door', pivot: [-w / 2, 0, d / 2] }` — and the
+  swing works with no further change anywhere.

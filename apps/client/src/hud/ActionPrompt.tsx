@@ -124,7 +124,7 @@ function DoingCard({
       </span>
       <button
         type="button"
-        className={cx(styles.stopButton, walking === true && styles.stopWalk)}
+        className={styles.stopButton}
         onClick={() => {
           tap();
           onStop();

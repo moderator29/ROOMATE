@@ -32,6 +32,21 @@ export const WORLD_TAGS = {
    */
   markCeiling: 1.9,
   /**
+   * The floor for an object's own mark, in metres.
+   *
+   * The ceiling fixed the tall things; the short things were worse. A mark
+   * hangs a little above the thing it points at, so a doormat at 0.01m and a
+   * pair of slippers at 0.1m hung their marks at about 0.3m — and the camera
+   * looks down from 45 degrees, so a mark that low on an object the raccoon
+   * is standing on projects onto his chest and his face. In the phone frame
+   * the hall mat's mark sat over The Boss's eye.
+   *
+   * 1.45 clears the top of a raccoon (CHARACTER_HEIGHT_M is 1.1) with room
+   * for the pip's own height, and stays well under the ceiling, so a mark is
+   * never confused with the emote at 1.9.
+   */
+  markFloor: 1.45,
+  /**
    * Two pips closer than this on both axes are reckoned to be on top of one
    * another, and the second steps up behind the first.
    *

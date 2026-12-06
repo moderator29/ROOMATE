@@ -309,10 +309,22 @@
 
 /* --- the timed action: a ring and a way out ------------------------------ */
 
+/*
+ * Ring on the left, words beside it, the way out under both.
+ *
+ * Stacked, the card grew tall enough to run into the action wheel's own
+ * button above it, which on a 390px screen put the gold circle straight
+ * through the word it was announcing.
+ */
 .running {
   display: grid;
-  gap: var(--s-2);
-  justify-items: center;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas:
+    'mark text'
+    'stop stop';
+  align-items: center;
+  gap: var(--s-2) var(--s-3);
+  max-width: 236px;
   padding: var(--s-3);
   background: var(--c-night-lift);
   border: var(--outline-w) solid var(--c-ink);
@@ -324,8 +336,13 @@
 .runningLabel {
   font-size: var(--t-small);
   color: var(--c-cream-soft);
-  max-width: 180px;
-  text-align: center;
+}
+
+.doingText {
+  grid-area: text;
+  display: grid;
+  gap: 2px;
+  min-width: 0;
 }
 
 /*
@@ -342,7 +359,9 @@
   font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--c-gold);
+  /* Cream, not gold: the quest card's kicker is the gold one, and two gold
+     kickers on one screen is what made the two cards read as one pair. */
+  color: var(--c-cream-soft);
 }
 
 .doingName {
@@ -350,13 +369,12 @@
   font-size: var(--t-body);
   font-weight: 800;
   color: var(--c-cream);
-  max-width: 180px;
-  text-align: center;
-  line-height: 1.1;
+  line-height: 1.15;
 }
 
 /* The walk has no percentage to show, so it gets a mark instead of a ring. */
 .walkMark {
+  grid-area: mark;
   display: grid;
   place-items: center;
   width: 44px;
@@ -381,6 +399,7 @@
 /* The way out, in words: an unlabelled cross on a card that has just taken
    the controls away is not a friendly answer. */
 .stopButton {
+  grid-area: stop;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -421,6 +440,9 @@
 }
 
 .ring {
+  /* Named, because the action card lays its ring, its words and its way out
+     out by area; everywhere else the name is simply unused. */
+  grid-area: mark;
   display: grid;
   place-items: center;
   position: relative;

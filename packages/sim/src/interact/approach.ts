@@ -18,6 +18,7 @@
 
 import {
   APPROACH,
+  INCIDENTAL_KINDS,
   INTERACT,
   type ApartmentDef,
   type InteractionVerb,
@@ -39,10 +40,14 @@ export interface ApproachState {
   /** Waypoints still to walk through. The spot itself is not in here. */
   readonly path: readonly Point[];
   readonly phase: ApproachPhase;
-  /** The closest he has been to the spot so far, in metres. */
-  readonly best: number;
-  /** Sim minutes since that number last improved. */
+  /** Where he was when the walk was last stepped, to see whether he moved. */
+  readonly was: Point;
+  /** Metres walked since the last step that counted as progress. */
+  readonly movedSinceCheck: number;
+  /** Sim minutes since he last made that progress. */
   readonly stalledMinutes: number;
+  /** Sim minutes the whole walk has taken, as its own budget. */
+  readonly walkedMinutes: number;
 }
 
 export type ApproachPhase = 'walking' | 'turning';
@@ -92,8 +97,10 @@ export function planApproach(
     aim: { x: object.x, z: object.z },
     path: routeBetween(apartment, { x: from.x, z: from.z }, spot),
     phase: 'walking',
-    best: distance(spot, from),
+    was: { x: from.x, z: from.z },
+    movedSinceCheck: 0,
     stalledMinutes: 0,
+    walkedMinutes: 0,
   };
 }
 
@@ -167,22 +174,28 @@ export function stepApproach(
     if (facingTarget(approach, actor)) return { kind: 'arrived' };
     return {
       kind: 'moving',
-      approach: { ...approach, path, phase: 'turning', best: Math.min(approach.best, toSpot) },
+      approach: { ...approach, path, phase: 'turning', was: { x: actor.x, z: actor.z } },
       intent: turnTowards(approach.aim, actor),
     };
   }
 
   /*
-   * Progress is measured against the last distance that counted as progress,
-   * never against the previous frame: a raccoon walking at full tilt covers
-   * about `progressMetres` in one frame at 60 a second, so a frame-on-frame
-   * test reads a healthy walk as a stall and gives up half way across the
-   * living room.
+   * Progress is ground covered, not distance to the target.
+   *
+   * Measuring the gap to the spot reads a detour as a stall: the route out
+   * of the hall to the laundry basket goes away from it for a second or two,
+   * and a raccoon who walks the long way round the table was giving up on
+   * the way. It also has to accumulate over frames rather than be tested
+   * frame on frame, because one frame at walking pace covers about the
+   * threshold and the answer would come down to the frame rate.
    */
-  const gained = approach.best - toSpot > APPROACH.progressMetres;
-  const best = gained ? toSpot : approach.best;
-  const stalledMinutes = gained ? 0 : approach.stalledMinutes + elapsedMinutes;
+  const walked =
+    approach.movedSinceCheck + Math.hypot(actor.x - approach.was.x, actor.z - approach.was.z);
+  const moving = walked > APPROACH.progressMetres;
+  const stalledMinutes = moving ? 0 : approach.stalledMinutes + elapsedMinutes;
+  const walkedMinutes = approach.walkedMinutes + elapsedMinutes;
   if (stalledMinutes > APPROACH.giveUpMinutes) return { kind: 'stuck' };
+  if (walkedMinutes > APPROACH.maxWalkMinutes) return { kind: 'stuck' };
 
   const heading = path[0] ?? approach.spot;
   return {
@@ -191,8 +204,10 @@ export function stepApproach(
       ...approach,
       path,
       phase: 'walking',
-      best,
+      was: { x: actor.x, z: actor.z },
+      movedSinceCheck: moving ? 0 : walked,
       stalledMinutes,
+      walkedMinutes,
     },
     intent: walkTowards(heading, actor, toSpot),
   };
@@ -206,20 +221,29 @@ export function stepApproach(
  * so "Chores" in the bedroom answered with a shrug while the sink stood four
  * metres away with washing up in it. With a walk-up, the whole flat is in
  * range of a tap.
+ *
+ * Incidental kinds lose to everything else, however close they are. The
+ * player lands on the hall rug, and the rug takes `tidy`: without this,
+ * "Chores" answered with Shake The Rug every single time, from a spot two
+ * rooms from the washing up.
  */
 export function nearestOffering(
   apartment: ApartmentDef,
   from: ApproachActor,
   verbs: readonly InteractionVerb[],
 ): { readonly object: ObjectDef; readonly verb: InteractionVerb } | undefined {
-  let best: { object: ObjectDef; verb: InteractionVerb; distance: number } | undefined;
+  let best:
+    { object: ObjectDef; verb: InteractionVerb; distance: number; incidental: boolean } | undefined;
   for (const object of apartment.objects) {
     const match = interactionsForKind(object.kind).find((def) => verbs.includes(def.verb));
     if (!match) continue;
+    const incidental = INCIDENTAL_KINDS.includes(object.kind);
     const away = distance(interactSpot(object), from);
-    if (best === undefined || away < best.distance) {
-      best = { object, verb: match.verb, distance: away };
-    }
+    const better =
+      best === undefined ||
+      (best.incidental && !incidental) ||
+      (best.incidental === incidental && away < best.distance);
+    if (better) best = { object, verb: match.verb, distance: away, incidental };
   }
   if (best === undefined) return undefined;
   return { object: best.object, verb: best.verb };

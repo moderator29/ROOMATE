@@ -434,7 +434,12 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
     const approach = state.approach;
     if (!approach) return;
     const minute = simMinute();
-    const elapsed = Math.max(0, minute - state.approachMinute);
+    // Clamped: one long frame is one step's worth of standing still, not
+    // three sim minutes of it. See APPROACH.maxStallStepMinutes.
+    const elapsed = Math.min(
+      Math.max(0, minute - state.approachMinute),
+      APPROACH.maxStallStepMinutes,
+    );
     state.approachMinute = minute;
 
     const step = stepApproach(approach, here(), elapsed);

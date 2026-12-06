@@ -232,5 +232,6 @@ export function roomAt(
  * nothing a player could see.
  */
 export function tagAnchor(object: ObjectDef): readonly [number, number, number] {
-  return [object.x, Math.min(object.height + 0.28, WORLD_TAGS.markCeiling), object.z];
+  const above = Math.min(object.height + 0.28, WORLD_TAGS.markCeiling);
+  return [object.x, Math.max(above, WORLD_TAGS.markFloor), object.z];
 }

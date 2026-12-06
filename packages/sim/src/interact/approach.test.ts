@@ -73,6 +73,14 @@ describe('approach', () => {
     expect(Math.hypot(step.intent.x, step.intent.z)).toBeCloseTo(APPROACH.turnTilt, 5);
   });
 
+  it('keeps walking on a route that goes away from the target first', () => {
+    // Out of the far bedroom, the laundry basket is reached by heading away
+    // from it down the corridor. Measured as "distance to the spot", that
+    // first stretch reads as a stall.
+    const run = walkTo('basket-laundry', { x: 2.7, z: 7.4 });
+    expect(run.outcome).toBe('arrived');
+  });
+
   it('gives up when it is getting nowhere', () => {
     const fridge = object('fridge');
     // Pinned and never moving: no progress, so the walk has to end rather
@@ -82,6 +90,24 @@ describe('approach', () => {
     let outcome = 'moving';
     for (let tick = 0; tick < 100; tick += 1) {
       const step = stepApproach(approach, mover, 0.1);
+      if (step.kind !== 'moving') {
+        outcome = step.kind;
+        break;
+      }
+      approach = step.approach;
+    }
+    expect(outcome).toBe('stuck');
+  });
+
+  it('gives the whole walk a budget, however well it looks to be going', () => {
+    const fridge = object('fridge');
+    // Moving every step, so the no-progress test never fires, but never
+    // arriving: a raccoon sliding along a wall for ever.
+    let approach = planApproach(FLAT_3B, { x: 2.7, z: 7.4, facing: 0 }, fridge, 'raid');
+    let outcome = 'moving';
+    for (let tick = 0; tick < 500; tick += 1) {
+      const actor = { x: 2.7 + (tick % 2) * 0.5, z: 7.4, facing: 0 };
+      const step = stepApproach(approach, actor, 0.2);
       if (step.kind !== 'moving') {
         outcome = step.kind;
         break;
@@ -111,6 +137,19 @@ describe('nearestOffering', () => {
     const found = nearestOffering(FLAT_3B, { x: bed.x, z: bed.z, facing: 0 }, ['wash', 'tidy']);
     expect(found).toBeDefined();
     expect(found?.verb === 'wash' || found?.verb === 'tidy').toBe(true);
+  });
+
+  it('never answers a chore with the rug the player is standing on', () => {
+    // The hall rug, which takes `tidy`, and the spawn point is on it.
+    const rug = FLAT_3B.objects.find((o) => o.kind === 'rug');
+    expect(rug).toBeDefined();
+    const found = nearestOffering(FLAT_3B, { x: rug?.x ?? 1, z: rug?.z ?? 2.7, facing: 0 }, [
+      'wash',
+      'tidy',
+      'fold',
+      'dry',
+    ]);
+    expect(found?.object.kind).not.toBe('rug');
   });
 
   it('answers with nothing when no object in the flat offers the verb', () => {

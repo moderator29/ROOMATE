@@ -1243,6 +1243,28 @@ export const APPROACH = {
    * taking the long way round the table.
    */
   giveUpMinutes: 2,
+  /**
+   * The most sim time one step of the walk may count towards giving up.
+   *
+   * The give-up test asks "how long since any progress", and the honest
+   * clock for that is the sim's. But a single frame can be seconds long
+   * while a model decodes or a shader compiles, and on a cold desktop
+   * canvas the frame after the walk begins arrived four real seconds later
+   * — three sim minutes, past the limit, so the raccoon gave up before he
+   * had taken a step. A stall is time spent getting nowhere while the game
+   * is running, so one hitch counts for one step's worth and no more. The
+   * sim clamps its own frame for the same reason.
+   */
+  maxStallStepMinutes: 0.25,
+  /**
+   * The whole walk's budget, in sim minutes, however well it is going.
+   *
+   * A raccoon wedged in a corner slides along the wall rather than standing
+   * still, so he covers ground for ever and the no-progress test never
+   * fires. Nothing in a twelve-by-nine flat is a thirty-second walk, so a
+   * walk that long has failed whatever it looks like.
+   */
+  maxWalkMinutes: 20,
   /** How hard the player has to push the stick to take the wheel back. */
   cancelTilt: 0.22,
   /**

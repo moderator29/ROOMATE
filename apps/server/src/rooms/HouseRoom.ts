@@ -26,27 +26,13 @@ import {
   type SimEvent,
 } from '@roomate/shared';
 import { HouseState, PlayerState } from './schema.js';
+import { offCooldown, spend, type ActionKind, type Budget } from './budget.js';
 
 /** Server tick, from BUILD_SPEC "Architecture". */
 const TICK_MS = 1000 / NET.tickHz;
 
 /** How long the fridge stays open before it swings shut. */
 const FRIDGE_OPEN_MS = 4000;
-
-/** Per-player message allowance, so one client cannot flood the room. */
-const RATE_LIMIT = { windowMs: 1000, maxMessages: 40 } as const;
-
-/**
- * A client that keeps hammering past its allowance is not a bad network, it is
- * a rewritten client. After this many over-budget windows it is shown the door.
- */
-const FLOOD_STRIKES = 5;
-
-/**
- * Broadcast actions cost everyone in the room, so they get their own cooldowns
- * on top of the message allowance.
- */
-const COOLDOWN_MS = { emote: 700, interact: 400 } as const;
 
 /**
  * A ceiling on concurrent houses. A client can reach the matchmaker directly,
@@ -65,12 +51,6 @@ interface PendingInput {
   seq: number;
 }
 
-interface Budget {
-  windowStart: number;
-  count: number;
-  strikes: number;
-}
-
 export class HouseRoom extends Room<{ state: HouseState }> {
   override maxClients = NET.maxPlayers;
   override state = new HouseState();
@@ -78,7 +58,7 @@ export class HouseRoom extends Room<{ state: HouseState }> {
   readonly #obstacles: Obstacles = buildObstacles(FLAT_3B);
   readonly #pending = new Map<string, PendingInput>();
   readonly #budgets = new Map<string, Budget>();
-  readonly #lastAction = new Map<string, { emote: number; interact: number }>();
+  readonly #lastAction = new Map<string, Partial<Record<ActionKind, number>>>();
   #nextSpawn = 0;
   /** Set once the code is validated in `onCreate`; null before that. */
   #code: string | null = null;
@@ -263,35 +243,19 @@ export class HouseRoom extends Room<{ state: HouseState }> {
 
   /** True when this client is inside its message allowance. */
   #allow(client: Client): boolean {
-    const now = Date.now();
-    const budget = this.#budgets.get(client.sessionId);
-    if (!budget || now - budget.windowStart > RATE_LIMIT.windowMs) {
-      this.#budgets.set(client.sessionId, {
-        windowStart: now,
-        count: 1,
-        strikes: budget?.strikes ?? 0,
-      });
-      return true;
-    }
-    budget.count += 1;
-    if (budget.count <= RATE_LIMIT.maxMessages) return true;
-    if (budget.count === RATE_LIMIT.maxMessages + 1) {
-      budget.strikes += 1;
-      if (budget.strikes >= FLOOD_STRIKES) {
-        // 4290: our own "too many messages". The client shows a friendly line.
-        client.leave(4290);
-      }
-    }
-    return false;
+    const verdict = spend(this.#budgets.get(client.sessionId), Date.now());
+    this.#budgets.set(client.sessionId, verdict.budget);
+    // 4290: our own "too many messages". The client shows a friendly line.
+    if (verdict.kick) client.leave(4290);
+    return verdict.allowed;
   }
 
   /** True when this player's action is off cooldown; stamps it when it is. */
-  #offCooldown(sessionId: string, action: keyof typeof COOLDOWN_MS): boolean {
+  #offCooldown(sessionId: string, action: ActionKind): boolean {
     const now = Date.now();
-    const last = this.#lastAction.get(sessionId) ?? { emote: 0, interact: 0 };
-    if (now - last[action] < COOLDOWN_MS[action]) return false;
-    last[action] = now;
-    this.#lastAction.set(sessionId, last);
+    const last = this.#lastAction.get(sessionId);
+    if (!offCooldown(last, action, now)) return false;
+    this.#lastAction.set(sessionId, { ...last, [action]: now });
     return true;
   }
 

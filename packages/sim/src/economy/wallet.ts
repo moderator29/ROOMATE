@@ -34,6 +34,20 @@ export type TxnKind =
   | 'rent'
   | 'bill';
 
+/** Which kinds put coins in rather than taking them out. */
+const INCOMING: ReadonlySet<TxnKind> = new Set<TxnKind>(['earn', 'transfer-in', 'refund']);
+
+/**
+ * Whether this kind of movement puts coins in.
+ *
+ * One answer, used by the audit below, by the history's filters and by the
+ * nightly card. Spelling it out in each place meant an eighth `TxnKind`
+ * would have been signed off as valid by an audit that did not know it.
+ */
+export function isIncoming(kind: TxnKind): boolean {
+  return INCOMING.has(kind);
+}
+
 /** One line in the history. Written once and never edited. */
 export interface Txn {
   /** Unique within a wallet, and ordered: 1, 2, 3. Not random. */
@@ -262,7 +276,7 @@ export function ledgerBalances(wallet: Wallet): boolean {
   let running = 0;
   for (const txn of wallet.ledger) {
     const signed =
-      txn.kind === 'earn' || txn.kind === 'refund' || txn.kind === 'transfer-in'
+      isIncoming(txn.kind)
         ? txn.amountMinor
         : -txn.amountMinor;
     running += signed;

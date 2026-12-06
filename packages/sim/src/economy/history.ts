@@ -14,18 +14,12 @@
  * game's words live.
  */
 
-import type { Txn, TxnKind } from './wallet.js';
+import { isIncoming, type Txn, type TxnKind } from './wallet.js';
 
 /** The three tabs above the list. */
 export type HistoryFilter = 'all' | 'in' | 'out';
 
-/** Which way a kind of movement goes. */
-const INCOMING: ReadonlySet<TxnKind> = new Set<TxnKind>(['earn', 'transfer-in', 'refund']);
-
-/** Whether this entry put coins in rather than taking them out. */
-export function isIncoming(kind: TxnKind): boolean {
-  return INCOMING.has(kind);
-}
+export { isIncoming };
 
 /** One tab's worth of the ledger, in the order it was written. */
 export function filterLedger(
@@ -117,9 +111,33 @@ export function ledgerSince(
   return ledger.filter((txn) => today - txn.day < days);
 }
 
-/** How much went out today. The send screen uses this for the daily cap. */
+/** How much went out today, of every kind: rent, shopping, sends. */
 export function spentOnDay(ledger: readonly Txn[], day: number): number {
   return totals(ledgerForDay(ledger, day)).outMinor;
+}
+
+/**
+ * How much was *sent to other players* today.
+ *
+ * The daily cap in `safety.ts` uses this rather than `spentOnDay`: a cap that
+ * counted rent and the week's shopping refused a five-coin send on rent day
+ * and blamed the player for sending too much.
+ */
+export function sentOnDay(ledger: readonly Txn[], day: number): number {
+  return ledgerForDay(ledger, day)
+    .filter((txn) => txn.kind === 'transfer-out')
+    .reduce((sum, txn) => sum + txn.amountMinor, 0);
+}
+
+/**
+ * The ledger with the newest entry first.
+ *
+ * `filterLedger` keeps the order the ledger was written in, because that is
+ * the order a balance is derived in. Every list a player reads runs the other
+ * way, so the screen reverses once, here, rather than in each tab.
+ */
+export function newestFirst(ledger: readonly Txn[]): readonly Txn[] {
+  return [...ledger].sort((a, b) => b.day - a.day || b.minuteOfDay - a.minuteOfDay || b.id - a.id);
 }
 
 /** One person the player deals with, and how much has passed between them. */

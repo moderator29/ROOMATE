@@ -23,6 +23,8 @@
  * owns, and `acquiredDay` comes from the sim clock.
  */
 
+import { RESALE_SHARE } from '@roomate/content';
+
 /** Where a thing is. */
 export type ItemPlace = 'carried' | 'worn' | 'flat' | 'stored';
 
@@ -39,8 +41,10 @@ export interface OwnedItem {
   readonly place: ItemPlace;
   /** The sim day it was bought or given. Sorts the "new" shelf. */
   readonly acquiredDay: number;
-  /** What was actually paid, so resale is honest about a sale price. */
+  /** What was paid for the whole line, so resale is honest about a price. */
   readonly paidMinor: number;
+  /** Whether identical copies join this line. Food does; lamps do not. */
+  readonly stacks: boolean;
 }
 
 export interface Inventory {
@@ -102,14 +106,20 @@ export function acquire(
   const paidMinor = options.paidMinor ?? 0;
 
   if (options.stack === true) {
+    // Only a line that was itself opened as a stack absorbs a later buy.
+    // Without `stacks`, one unstackable lamp quietly swallowed the next
+    // stackable purchase of the same id.
     const existing = inventory.items.find(
-      (item) => item.itemId === itemId && item.place === place,
+      (item) => item.itemId === itemId && item.place === place && item.stacks,
     );
     if (existing !== undefined) {
       const merged: OwnedItem = {
         ...existing,
         count: existing.count + count,
         paidMinor: existing.paidMinor + paidMinor,
+        // The newest buy sets the day, or the "just bought" shelf would never
+        // show a stack again after its first apple.
+        acquiredDay: Math.max(existing.acquiredDay, day),
       };
       return {
         ok: true,
@@ -129,6 +139,7 @@ export function acquire(
     place,
     acquiredDay: day,
     paidMinor,
+    stacks: options.stack === true,
   };
   return {
     ok: true,
@@ -157,7 +168,14 @@ export function release(
       item: { ...found, count: 0 },
     };
   }
-  const left: OwnedItem = { ...found, count: found.count - count };
+  // The price goes with the things. Keeping the whole stack's price on the
+  // remainder made "spent on your things" climb as the player ate.
+  const perThing = found.paidMinor / found.count;
+  const left: OwnedItem = {
+    ...found,
+    count: found.count - count,
+    paidMinor: Math.round(perThing * (found.count - count)),
+  };
   return {
     ok: true,
     inventory: {
@@ -218,15 +236,16 @@ export function spentOnOwned(inventory: Inventory): number {
   return inventory.items.reduce((sum, item) => sum + item.paidMinor, 0);
 }
 
-/** Share of a price that comes back on a resale. Second-hand is second-hand. */
-export const RESALE_SHARE = 0.6;
-
-/** What a shop pays for a thing. Rounded down, never below one coin's worth. */
+/**
+ * What a shop pays for a thing, rounded down and never nothing.
+ *
+ * The share is tuning and lives in `packages/content` as `RESALE_SHARE`.
+ */
 export function resaleMinor(priceMinor: number): number {
   return Math.max(1, Math.floor(priceMinor * RESALE_SHARE));
 }
 
-/** The newest things first: the "just bought" shelf on the profile. */
-export function newestFirst(inventory: Inventory): readonly OwnedItem[] {
+/** The newest things first: the "just bought" shelf on the Den. */
+export function newestOwnedFirst(inventory: Inventory): readonly OwnedItem[] {
   return [...inventory.items].sort((a, b) => b.acquiredDay - a.acquiredDay || b.id - a.id);
 }

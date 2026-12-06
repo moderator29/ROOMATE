@@ -1,3 +1,4 @@
+// guard: this file names forbidden words in order to forbid them.
 import { describe, expect, it } from 'vitest';
 import {
   CATALOGUE,

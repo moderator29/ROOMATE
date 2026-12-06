@@ -2,7 +2,7 @@
  * Money in ROOMATE.
  *
  * One invented currency, the Coin, so the game reads the same in every
- * country: no dollar, no euro, no naira, and never a real symbol in a string.
+ * country: no real currency anywhere, and never a real symbol in a string.
  * On screen a Coin is a gold coin icon followed by a number.
  *
  * Amounts are integers in minor units, like pennies, so nothing ever lands

@@ -196,3 +196,34 @@ export const DAY_GRADES: readonly DayGradeBand[] = [
   },
 ];
 
+
+/**
+ * The numbers the send guard uses before coins leave a wallet.
+ *
+ * Tuning, so it lives here: a designer deciding that a fifth of the jar is
+ * "most of it" should not have to open a file in `packages/sim`. The rules
+ * that read these are in `packages/sim/src/economy/safety.ts`.
+ *
+ * `sendCapMinor` counts only coins **sent to other players** in one day, not
+ * rent and not shopping, which is why it can be this low without ever
+ * standing in the way of ordinary life.
+ */
+export const SEND_GUARD = {
+  /** Sending more than this share of the balance asks twice. */
+  mostOfItShare: 0.75,
+  /** The most that may be sent to other players in one sim day. */
+  sendCapMinor: coins(5_000),
+  /** Above this, a send to a stranger is worth a second look. */
+  strangerCareMinor: coins(50),
+  /** Above this, an unexplained send asks for a note. */
+  noteWantedMinor: coins(200),
+} as const;
+
+/** How many days before rent the nightly card starts mentioning it. */
+export const RENT_WARNING_DAYS = 2;
+
+/** What a shop pays for something second-hand, as a share of its price. */
+export const RESALE_SHARE = 0.6;
+
+/** The first level costs this much experience; each one after costs more. */
+export const XP_BASE = 120;

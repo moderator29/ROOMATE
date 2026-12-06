@@ -172,51 +172,14 @@ export function documentsGranting(permission: Permission): readonly DocumentDef[
   return DOCUMENTS.filter((doc) => doc.unlocks.includes(permission));
 }
 
-/** One the player holds, with the day it was issued. */
+/**
+ * One the player holds, with the day it was issued.
+ *
+ * Whether it is still valid, what it allows and what is about to lapse are
+ * rules, so they live in `packages/sim/src/profile/papers.ts`. This file is
+ * the paperwork itself.
+ */
 export interface HeldDocument {
   readonly id: string;
   readonly issuedDay: number;
-}
-
-/** Whether a held document is still in date on a given day. */
-export function documentValid(held: HeldDocument, today: number): boolean {
-  const def = documentById(held.id);
-  if (def === undefined) return false;
-  if (def.validDays === 0) return true;
-  return today - held.issuedDay < def.validDays;
-}
-
-/** Days left before it must be renewed. Infinite for the ones that never lapse. */
-export function daysLeft(held: HeldDocument, today: number): number {
-  const def = documentById(held.id);
-  if (def === undefined) return 0;
-  if (def.validDays === 0) return Number.POSITIVE_INFINITY;
-  return Math.max(0, def.validDays - (today - held.issuedDay));
-}
-
-/** Whether the player may do a thing, on the strength of their papers. */
-export function allowed(
-  held: readonly HeldDocument[],
-  permission: Permission,
-  today: number,
-): boolean {
-  return held.some(
-    (doc) =>
-      documentValid(doc, today) &&
-      (documentById(doc.id)?.unlocks.includes(permission) ?? false),
-  );
-}
-
-/** Documents about to lapse, soonest first: the nudge on the profile. */
-export function expiringSoon(
-  held: readonly HeldDocument[],
-  today: number,
-  withinDays = 14,
-): readonly HeldDocument[] {
-  return held
-    .filter((doc) => {
-      const left = daysLeft(doc, today);
-      return Number.isFinite(left) && left <= withinDays;
-    })
-    .sort((a, b) => daysLeft(a, today) - daysLeft(b, today));
 }

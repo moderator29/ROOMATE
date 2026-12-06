@@ -18,15 +18,14 @@
  *   on day nine does not make it day ten.
  */
 
+import { XP_BASE } from '@roomate/content';
+
 /** Experience, and what it has bought. */
 export interface Progress {
   readonly xp: number;
   /** How many levels have been celebrated, so a level-up fires exactly once. */
   readonly shownLevel: number;
 }
-
-/** The first level costs this much; each one after costs more. */
-export const XP_BASE = 120;
 
 export function newProgress(): Progress {
   return { xp: 0, shownLevel: 1 };
@@ -61,9 +60,11 @@ export function levelBar(xp: number): LevelBar {
   const level = levelFor(xp);
   const floor = xpForLevel(level);
   const ceiling = xpForLevel(level + 1);
+  // Each level's span is wider than the last, so it is never zero and the
+  // division needs no guard.
   const span = ceiling - floor;
   const into = Math.max(0, xp - floor);
-  return { level, into, span, fraction: span <= 0 ? 1 : into / span };
+  return { level, into, span, fraction: into / span };
 }
 
 export interface ProgressChange {
@@ -104,7 +105,12 @@ export function newStreak(): Streak {
 
 export interface StreakChange {
   readonly streak: Streak;
-  /** True when this call extended the run, so the toast fires once a day. */
+  /**
+   * True when this call made the run longer.
+   *
+   * False on the day a run is lost and starts again at one, so a "+1 night"
+   * toast cannot fire on the night the player actually broke their streak.
+   */
   readonly grew: boolean;
   /** True when a run ended and started over, so the screen can be gentle. */
   readonly broke: boolean;
@@ -127,10 +133,12 @@ export function touchStreak(streak: Streak, today: number): StreakChange {
       broke: false,
     };
   }
-  const broke = streak.days > 1;
+  // A run that existed at all and is now back to one was broken, including
+  // a run of one: the player still missed a day.
+  const broke = streak.days >= 1;
   return {
     streak: { days: 1, best: Math.max(1, streak.best), lastDay: today },
-    grew: true,
+    grew: !broke,
     broke,
   };
 }

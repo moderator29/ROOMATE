@@ -1,3 +1,4 @@
+// guard: this file names forbidden words in order to forbid them.
 /**
  * The engine may not know what country it is in.
  *
@@ -12,9 +13,16 @@ import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
+/**
+ * The whole world engine and the whole of content.
+ *
+ * It used to scan `content/src/city` only, which is how one named national
+ * dish sat on the base catalogue's shelf until a human noticed. Content is
+ * where the game's data lives, so content is what has to be neutral.
+ */
 const ROOTS = [
   fileURLToPath(new URL('.', import.meta.url)),
-  fileURLToPath(new URL('../../content/src/city', import.meta.url)),
+  fileURLToPath(new URL('../../content/src', import.meta.url)),
 ];
 
 function filesUnder(dir: string): string[] {
@@ -73,18 +81,35 @@ const FORBIDDEN = [
  */
 const SYMBOLS = /[£€¥₦₹]|\$\s?\d/;
 
+/** The exact line a file uses to declare itself a guard. */
+const GUARD_MARK = '// guard: this file names forbidden words in order to forbid them.';
+
 describe('the world engine is country-neutral', () => {
-  const files = ROOTS.flatMap(filesUnder).filter((path) => !path.endsWith('neutrality.test.ts'));
+  /*
+   * A guard has to name the word it forbids, so a guard says so in one
+   * exact line and this test skips it. Nothing else is exempt, and an
+   * exemption is visible in the file it applies to rather than in a list
+   * somewhere else that nobody reads.
+   */
+  const files = ROOTS.flatMap(filesUnder).filter(
+    (path) => !readFileSync(path, 'utf8').includes(GUARD_MARK),
+  );
 
   it('reads every file it is guarding', () => {
     expect(files.length).toBeGreaterThan(8);
   });
 
-  it('names no real country, city or landmark', () => {
+  it('names no real country, city, landmark, carrier or other studio', () => {
+    // Whole words only. A plain substring search called `aubergine` and
+    // `yam-tuber` carriers, which is the kind of false alarm that gets a
+    // guard switched off.
+    const patterns = FORBIDDEN.map(
+      (word) => [word, new RegExp(`\\b${word.replace(/ /g, '\\s+')}\\b`, 'i')] as const,
+    );
     for (const file of files) {
       const text = readFileSync(file, 'utf8');
-      for (const word of FORBIDDEN) {
-        expect(text.toLowerCase().includes(word.toLowerCase()), `${file}: ${word}`).toBe(false);
+      for (const [word, pattern] of patterns) {
+        expect(pattern.test(text), `${file}: ${word}`).toBe(false);
       }
     }
   });

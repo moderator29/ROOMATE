@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { SAFETY, canSend, editsApart, lookalikeContact, reviewSend } from './safety.js';
+import { CAP, canSend, editsApart, lookalikeContact, reviewSend } from './safety.js';
+import { SEND_GUARD } from '@roomate/content';
 import { contacts } from './history.js';
 import { openWallet, transfer, type Wallet } from './wallet.js';
 
@@ -45,6 +46,57 @@ describe('the lookalike check', () => {
   it('says nothing about an unrelated stranger', () => {
     expect(lookalikeContact(contacts(known().ledger), 'hatch')).toBeUndefined();
   });
+
+  it('NEVER ACCUSES A NAME THAT IS ITSELF A CONTACT', () => {
+    // With a busier near-miss earlier in the list, the check named the
+    // player's actual roommate every time they paid them.
+    let wallet = openWallet('pebble', 500_000, AT);
+    for (let i = 0; i < 5; i += 1) {
+      const sent = transfer(wallet, openWallet('tinroof'), 100, 'Share', AT);
+      if (!sent.ok) throw new Error('should have sent');
+      wallet = sent.from;
+    }
+    const other = transfer(wallet, openWallet('tinroofs'), 100, 'Share', AT);
+    if (!other.ok) throw new Error('should have sent');
+
+    const list = contacts(other.from.ledger);
+    expect(list[0]?.username).toBe('tinroof');
+    expect(lookalikeContact(list, 'tinroofs')).toBeUndefined();
+    expect(codes(other.from, 'tinroofs', 1_000)).not.toContain('lookalike');
+  });
+
+  it('SURVIVES A HANDLE WITH AN ODD CHARACTER IN IT', () => {
+    // `editsApart` counted UTF-16 units in one place and code points in
+    // another, so a handle holding one wide character threw and took the
+    // whole Send sheet down with it.
+    const wide = transfer(openWallet('pebble', 9_000, AT), openWallet('a-roof'), 100, 'x', AT);
+    if (!wide.ok) throw new Error('should have sent');
+    expect(() => editsApart('\u{1F600}roof', 'tinroof')).not.toThrow();
+    expect(() => reviewSend(wide.from, 'tinroof', 100, 'x', AT.day)).not.toThrow();
+  });
+
+  it('measures two edits as two, and three or more as the cap', () => {
+    expect(editsApart('tinroof', 'tinr00f')).toBe(2);
+    expect(editsApart('tinroof', 'tin')).toBe(CAP);
+  });
+});
+
+describe('amounts that are not money', () => {
+  it('REFUSES ZERO, A NEGATIVE AND A FRACTION', () => {
+    // The guard is the gate before coins leave. If it waves a negative
+    // through, a caller that trusts it and writes its own debit pays the
+    // sender instead of charging them.
+    for (const amount of [0, -5_000, 10.5, Number.NaN]) {
+      const review = reviewSend(known(), 'tinroof', amount, 'Here', AT.day);
+      expect(review.level, `${amount} was allowed`).toBe('stop');
+      expect(canSend(review)).toBe(false);
+      expect(review.findings.map((f) => f.code)).toContain('bad-amount');
+    }
+  });
+
+  it('says nothing about the amount when it is ordinary', () => {
+    expect(codes(known(), 'tinroof', 1_000)).not.toContain('bad-amount');
+  });
 });
 
 describe('sends that cannot go at all', () => {
@@ -66,15 +118,15 @@ describe('sends that cannot go at all', () => {
     expect(codes(openWallet('pebble', 100, AT), 'tinroof', 5_000)).toContain('short');
   });
 
-  it('refuses more than a day may carry', () => {
-    expect(codes(known(2_000_000), 'tinroof', SAFETY.dayCapMinor + 1)).toContain('day-cap');
+  it('refuses more than a day of sending may carry', () => {
+    expect(codes(known(2_000_000), 'tinroof', SEND_GUARD.sendCapMinor + 1)).toContain('day-cap');
   });
 
   it('counts what has already gone today against the cap', () => {
     const first = transfer(
       openWallet('pebble', 2_000_000, AT),
       openWallet('tinroof'),
-      SAFETY.dayCapMinor - 100,
+      SEND_GUARD.sendCapMinor - 100,
       'Earlier',
       AT,
     );
@@ -85,7 +137,7 @@ describe('sends that cannot go at all', () => {
 
 describe('sends that go, but ask twice', () => {
   it('warns about a stranger once the amount is worth warning about', () => {
-    expect(codes(known(), 'hatch', SAFETY.strangerCareMinor)).toContain('unknown');
+    expect(codes(known(), 'hatch', SEND_GUARD.strangerCareMinor)).toContain('unknown');
   });
 
   it('stays quiet about a stranger over small change', () => {
@@ -101,7 +153,7 @@ describe('sends that go, but ask twice', () => {
   });
 
   it('asks for a note on a large unexplained send', () => {
-    expect(codes(known(), 'tinroof', SAFETY.noteWantedMinor, '')).toContain('no-note');
+    expect(codes(known(), 'tinroof', SEND_GUARD.noteWantedMinor, '')).toContain('no-note');
   });
 
   it('does not nag for a note on small change', () => {

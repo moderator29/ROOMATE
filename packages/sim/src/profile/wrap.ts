@@ -13,6 +13,7 @@
 
 import { biggestSpend, ledgerForDay, totals, type Totals } from '../economy/history.js';
 import type { Txn } from '../economy/wallet.js';
+import { RENT_WARNING_DAYS } from '@roomate/content';
 import { levelBar, type Progress, type Streak } from './progress.js';
 
 /** How the day went, in one word. The card's colour comes from this. */
@@ -30,6 +31,7 @@ export type WrapLine =
   | { readonly kind: 'streak'; readonly days: number }
   | { readonly kind: 'level'; readonly level: number }
   | { readonly kind: 'rent-near'; readonly days: number; readonly amountMinor: number }
+  | { readonly kind: 'rent-today'; readonly amountMinor: number }
   | { readonly kind: 'rent-short'; readonly amountMinor: number };
 
 /** What happened today, gathered by whoever owns the day. */
@@ -42,6 +44,8 @@ export interface DayFacts {
   readonly friendsSeen: number;
   readonly xpGained: number;
   readonly progress: Progress;
+  /** True when a level was crossed today, from `addXp`'s own answer. */
+  readonly levelledUp?: boolean;
   readonly streak: Streak;
   /** The next rent, and how many days until it is taken. */
   readonly rentMinor: number;
@@ -55,9 +59,6 @@ export interface DayWrap {
   /** The order they appear on the card, best news first. */
   readonly lines: readonly WrapLine[];
 }
-
-/** Rent inside this many days is close enough to mention. */
-export const RENT_WARNING_DAYS = 2;
 
 /**
  * Sum up a day.
@@ -79,19 +80,27 @@ export function wrapDay(facts: DayFacts): DayWrap {
   if (money.netMinor > 0) lines.push({ kind: 'saved', amountMinor: money.netMinor });
   else if (money.netMinor < 0) lines.push({ kind: 'overspent', amountMinor: -money.netMinor });
 
+  // The dearest thing of the day is worth a line even when nobody wrote a
+  // note for it: the amount is the interesting half.
   const worst = biggestSpend(today);
-  if (worst !== undefined && worst.note !== '') {
+  if (worst !== undefined) {
     lines.push({ kind: 'biggest', amountMinor: worst.amountMinor, note: worst.note });
   }
 
-  if (facts.xpGained > 0) {
-    lines.push({ kind: 'level', level: levelBar(facts.progress.xp).level });
-  }
+  // Only on the day a level is actually crossed. `shownLevel` is bumped by
+  // `addXp` when it celebrates, so comparing it to the level the experience
+  // now buys says whether today was that day.
+  const level = levelBar(facts.progress.xp).level;
+  if (facts.levelledUp === true) lines.push({ kind: 'level', level });
   if (facts.streak.days > 1) lines.push({ kind: 'streak', days: facts.streak.days });
 
   if (facts.rentInDays <= RENT_WARNING_DAYS && facts.rentMinor > 0) {
     if (facts.balanceMinor < facts.rentMinor) {
       lines.push({ kind: 'rent-short', amountMinor: facts.rentMinor - facts.balanceMinor });
+    } else if (facts.rentInDays <= 0) {
+      // Rent today, or rent already overdue. "Rent in 0 days" and "Rent in
+      // -3 days" were both reachable, on the one card read every night.
+      lines.push({ kind: 'rent-today', amountMinor: facts.rentMinor });
     } else {
       lines.push({ kind: 'rent-near', days: facts.rentInDays, amountMinor: facts.rentMinor });
     }

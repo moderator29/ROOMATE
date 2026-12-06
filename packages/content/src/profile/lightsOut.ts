@@ -24,6 +24,7 @@ export const LIGHTS_OUT_KINDS = [
   'streak',
   'level',
   'rent-near',
+  'rent-today',
   'rent-short',
 ] as const;
 
@@ -43,7 +44,10 @@ const PLAIN: Readonly<Record<LightsOutKind, (facts: LightsOutFacts) => string>> 
   spent: (f) => `Spent ${formatCoins(f.amountMinor ?? 0)}.`,
   saved: (f) => `Ahead by ${formatCoins(f.amountMinor ?? 0)}. Keep it there.`,
   overspent: (f) => `Down ${formatCoins(f.amountMinor ?? 0)}. Tomorrow is a work day.`,
-  biggest: (f) => `The dearest thing today: ${f.note ?? 'something'}.`,
+  biggest: (f) =>
+    f.note === undefined || f.note === ''
+      ? `The dearest thing today cost ${formatCoins(f.amountMinor ?? 0)}.`
+      : `${f.note}, at ${formatCoins(f.amountMinor ?? 0)}, was the day's dearest.`,
   chores: (f) => (f.count === 1 ? 'One chore done. It counts.' : `${f.count ?? 0} chores done.`),
   friends: (f) =>
     f.count === 1 ? 'Spoke to one of the others.' : `Spoke to ${f.count ?? 0} of the others.`,
@@ -53,6 +57,7 @@ const PLAIN: Readonly<Record<LightsOutKind, (facts: LightsOutFacts) => string>> 
     f.days === 1
       ? `Rent tomorrow: ${formatCoins(f.amountMinor ?? 0)}. You have it.`
       : `Rent in ${f.days ?? 0} days: ${formatCoins(f.amountMinor ?? 0)}. You have it.`,
+  'rent-today': (f) => `Rent today: ${formatCoins(f.amountMinor ?? 0)}. You have it.`,
   'rent-short': (f) => `Rent is close and you are ${formatCoins(f.amountMinor ?? 0)} short.`,
 };
 

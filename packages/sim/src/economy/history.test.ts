@@ -9,7 +9,9 @@ import {
   isIncoming,
   isKnownContact,
   ledgerSince,
+  newestFirst,
   searchLedger,
+  sentOnDay,
   spendByKind,
   spentOnDay,
   totals,
@@ -66,6 +68,16 @@ describe('the three tabs', () => {
     const outside = filterLedger(ledger, 'out').length;
     expect(inside + outside).toBe(ledger.length);
   });
+
+  it('PUTS EACH LINE ON THE RIGHT SIDE, not merely on one side', () => {
+    // A count that only adds up passes for an inverted `isIncoming` too.
+    for (const txn of filterLedger(ledger, 'in')) {
+      expect(isIncoming(txn.kind), `${txn.note} is not money coming in`).toBe(true);
+    }
+    for (const txn of filterLedger(ledger, 'out')) {
+      expect(isIncoming(txn.kind), `${txn.note} is not money going out`).toBe(false);
+    }
+  });
 });
 
 describe('the totals strip', () => {
@@ -110,9 +122,34 @@ describe('days', () => {
     expect(groups.find((g) => g.day === 2)?.totals.netMinor).toBe(4_800);
   });
 
-  it('knows what left the wallet on one day, for the daily cap', () => {
+  it('knows what left the wallet on one day', () => {
     expect(spentOnDay(lived().ledger, 2)).toBe(1_200);
     expect(spentOnDay(lived().ledger, 9)).toBe(0);
+  });
+
+  it('COUNTS ONLY SENDS FOR THE DAILY CAP, not rent and shopping', () => {
+    // The cap is about sending coins to other players. Counting the week's
+    // shopping refused a five-coin send on rent day and blamed the player.
+    const wallet = lived();
+    expect(spentOnDay(wallet.ledger, 3)).toBe(42_000);
+    expect(sentOnDay(wallet.ledger, 3)).toBe(0);
+
+    const sent = transfer(wallet, openWallet('tinroof'), 900, 'Taxi', { day: 3, minuteOfDay: 800 });
+    if (!sent.ok) throw new Error('should have sent');
+    expect(sentOnDay(sent.from.ledger, 3)).toBe(900);
+  });
+
+  it('reads the ledger backwards for a list a player scrolls', () => {
+    const newest = newestFirst(lived().ledger);
+    expect(newest[0]?.note).toBe('A very good lamp');
+    for (let i = 1; i < newest.length; i += 1) {
+      const before = newest[i - 1];
+      const after = newest[i];
+      if (before === undefined || after === undefined) continue;
+      expect(before.day * 10_000 + before.minuteOfDay).toBeGreaterThanOrEqual(
+        after.day * 10_000 + after.minuteOfDay,
+      );
+    }
   });
 });
 

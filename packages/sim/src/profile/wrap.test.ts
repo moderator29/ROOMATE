@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { RENT_WARNING_DAYS, wrapDay, type DayFacts } from './wrap.js';
+import { wrapDay, type DayFacts } from './wrap.js';
+import { RENT_WARNING_DAYS } from '@roomate/content';
 import { newProgress, newStreak, touchStreak } from './progress.js';
 import { LIGHTS_OUT_KINDS, lightsOutLine, type LightsOutKind } from '@roomate/content';
 import { credit, debit, openWallet, type Wallet } from '../economy/wallet.js';
@@ -72,6 +73,13 @@ describe('the card', () => {
     expect(kinds(facts({ choresDone: 0, friendsSeen: 0 }))).not.toContain('chores');
   });
 
+  it('MENTIONS A LEVEL ONLY ON THE DAY IT WAS CROSSED', () => {
+    // Keyed off "any experience gained", the card said "Level 3." every
+    // night, which teaches a player to stop reading it.
+    expect(kinds(facts({ xpGained: 40 }))).not.toContain('level');
+    expect(kinds(facts({ xpGained: 40, levelledUp: true }))).toContain('level');
+  });
+
   it('keeps quiet about a streak of one', () => {
     expect(kinds(facts())).not.toContain('streak');
   });
@@ -100,6 +108,22 @@ describe('rent, which is the only number that can end a game', () => {
       (l) => l.kind === 'rent-short',
     );
     expect(line).toEqual({ kind: 'rent-short', amountMinor: 20_000 });
+  });
+
+  it('SAYS "RENT TODAY" RATHER THAN "RENT IN 0 DAYS"', () => {
+    // Both "Rent in 0 days" and "Rent in -3 days" were reachable, on the one
+    // card a player reads every single night.
+    for (const days of [0, -3]) {
+      const card = wrapDay(facts({ rentInDays: days, balanceMinor: 900_000 }));
+      const kinds = card.lines.map((l) => l.kind);
+      expect(kinds, `rentInDays ${days}`).toContain('rent-today');
+      expect(kinds).not.toContain('rent-near');
+    }
+  });
+
+  it('still says how short they are when rent is overdue', () => {
+    const card = wrapDay(facts({ rentInDays: -1, balanceMinor: 1, rentMinor: 120_000 }));
+    expect(card.lines.map((l) => l.kind)).toContain('rent-short');
   });
 
   it('WILL NOT CALL A DAY GOOD WHEN RENT CANNOT BE PAID', () => {

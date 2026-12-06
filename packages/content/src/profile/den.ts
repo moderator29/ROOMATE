@@ -49,6 +49,14 @@ export interface DenRow {
   readonly options?: readonly { readonly id: string; readonly label: string }[];
   /** For an `open`: where it goes. A screen name the router knows. */
   readonly goes?: string;
+  /**
+   * For a `read`: which fact it shows.
+   *
+   * The screen resolves it — a version comes from the build, not from
+   * content — but the row still has to say which one, or it is a label with
+   * nothing beside it.
+   */
+  readonly reads?: 'version' | 'handle' | 'daysPlayed' | 'level';
 }
 
 export interface DenSection {
@@ -107,10 +115,14 @@ export const DEN: readonly DenSection[] = [
         id: 'textSize',
         label: 'Text size',
         kind: 'choice',
+        // These ids are the ones the save file accepts
+        // (`TEXT_SIZES` in `apps/client/src/state/profile.ts`). A row that
+        // offered its own spelling wrote a value the schema rejected, and
+        // the player's choice silently did not stick.
         options: [
-          { id: 'normal', label: 'Normal' },
+          { id: 'regular', label: 'Normal' },
           { id: 'large', label: 'Large' },
-          { id: 'largest', label: 'Largest' },
+          { id: 'larger', label: 'Largest' },
         ],
       },
       { id: 'music', label: 'Music', kind: 'switch' },
@@ -139,9 +151,11 @@ export const DEN: readonly DenSection[] = [
         label: 'Picture',
         hint: 'Drop it if the game feels heavy on this phone.',
         kind: 'choice',
+        // `GRAPHICS_QUALITIES` in `apps/client/src/state/profile.ts`.
         options: [
           { id: 'auto', label: 'Decide for me' },
           { id: 'high', label: 'Sharp' },
+          { id: 'medium', label: 'Even' },
           { id: 'low', label: 'Smooth' },
         ],
       },
@@ -166,7 +180,7 @@ export const DEN: readonly DenSection[] = [
       },
       {
         id: 'whoCanAsk',
-        label: 'Who may ask you for coins',
+        label: 'Who may ask for coins',
         kind: 'choice',
         options: [
           { id: 'friends', label: 'Friends only' },
@@ -185,7 +199,7 @@ export const DEN: readonly DenSection[] = [
       { id: 'mileposts', label: 'Mileposts', hint: 'How far you have come.', kind: 'open', goes: 'mileposts' },
       { id: 'whatsNew', label: 'What changed', hint: 'What we added since you last looked.', kind: 'open', goes: 'whatsnew' },
       { id: 'credits', label: 'Who made this', kind: 'open', goes: 'credits' },
-      { id: 'version', label: 'Version', kind: 'read' },
+      { id: 'version', label: 'Version', kind: 'read', reads: 'version' },
     ],
   },
   {

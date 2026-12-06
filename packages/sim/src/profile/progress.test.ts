@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import {
-  XP_BASE,
   addXp,
   levelBar,
   levelFor,
@@ -13,6 +12,7 @@ import {
   xpForLevel,
   type Milestone,
 } from './progress.js';
+import { XP_BASE } from '@roomate/content';
 
 describe('levels', () => {
   it('starts everybody at one', () => {
@@ -76,7 +76,7 @@ describe('nights in a row', () => {
     expect(streakAlive(newStreak(), 1)).toBe(false);
   });
 
-  it('counts the first day as one', () => {
+  it('counts the first day as one, and that is growth', () => {
     const first = touchStreak(newStreak(), 5);
     expect(first.streak.days).toBe(1);
     expect(first.grew).toBe(true);
@@ -97,6 +97,21 @@ describe('nights in a row', () => {
     const again = touchStreak(first.streak, 9);
     expect(again.streak.days).toBe(1);
     expect(again.grew).toBe(false);
+  });
+
+  it('DOES NOT CALL A BROKEN RUN A GROWN ONE', () => {
+    // `grew` drives a "+1 night" toast. Firing it on the night a run is lost
+    // congratulates the player for missing a day.
+    let streak = touchStreak(newStreak(), 1).streak;
+    streak = touchStreak(streak, 2).streak;
+    const broken = touchStreak(streak, 9);
+    expect(broken.grew).toBe(false);
+    expect(broken.broke).toBe(true);
+  });
+
+  it('counts a lost run of one as broken too', () => {
+    const one = touchStreak(newStreak(), 1).streak;
+    expect(touchStreak(one, 5).broke).toBe(true);
   });
 
   it('starts over after a gap, and says so', () => {

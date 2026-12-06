@@ -41,7 +41,7 @@ describe('asking for coins', () => {
   it('refuses asking yourself', () => {
     const r = askFor(1, 'pebble', 'Pebble', 100, '', AT);
     expect(r.ok).toBe(false);
-    if (r.ok) return;
+    if (r.ok) throw new Error('should have been refused');
     expect(r.reason).toBe(BANK_REFUSAL.toSelf);
   });
 
@@ -56,7 +56,7 @@ describe('paying a request', () => {
   it('moves the coins and marks it paid', () => {
     const r = payRequest(pending(500), openWallet('tinroof', 2_000, AT), openWallet('pebble', 0), AT);
     expect(r.ok).toBe(true);
-    if (!r.ok) return;
+    if (!r.ok) throw new Error(r.reason);
     expect(r.payer.balanceMinor).toBe(1_500);
     expect(r.asker.balanceMinor).toBe(500);
     expect(r.request.status).toBe('paid');
@@ -67,11 +67,11 @@ describe('paying a request', () => {
     // that double-fires must not pay twice.
     const first = payRequest(pending(500), openWallet('tinroof', 2_000, AT), openWallet('pebble', 0), AT);
     expect(first.ok).toBe(true);
-    if (!first.ok) return;
+    if (!first.ok) throw new Error(first.reason);
 
     const again = payRequest(first.request, first.payer, first.asker, AT);
     expect(again.ok).toBe(false);
-    if (again.ok) return;
+    if (again.ok) throw new Error('should have been refused');
     expect(again.reason).toBe(BANK_REFUSAL.notPending);
     // And nothing moved on the second attempt.
     expect(first.payer.balanceMinor).toBe(1_500);
@@ -82,7 +82,7 @@ describe('paying a request', () => {
     const asker = openWallet('pebble', 300, AT);
     const before = payer.balanceMinor + asker.balanceMinor;
     const r = payRequest(pending(500), payer, asker, AT);
-    if (!r.ok) return;
+    if (!r.ok) throw new Error(r.reason);
     expect(r.payer.balanceMinor + r.asker.balanceMinor).toBe(before);
   });
 
@@ -98,7 +98,7 @@ describe('paying a request', () => {
   it('refuses when the wallets are not the ones named on it', () => {
     const r = payRequest(pending(500), openWallet('nobody_here', 9_000, AT), openWallet('pebble', 0), AT);
     expect(r.ok).toBe(false);
-    if (r.ok) return;
+    if (r.ok) throw new Error('should have been refused');
     expect(r.reason).toBe(BANK_REFUSAL.notYours);
   });
 });
@@ -106,7 +106,7 @@ describe('paying a request', () => {
 describe('turning a request down and taking it back', () => {
   it('declines, and cannot then be paid', () => {
     const declined = declineRequest(pending());
-    if (!declined.ok) return;
+    if (!declined.ok) throw new Error(declined.reason);
     expect(declined.request.status).toBe('declined');
     const after = payRequest(declined.request, openWallet('tinroof', 9_000, AT), openWallet('pebble', 0), AT);
     expect(after.ok).toBe(false);
@@ -114,7 +114,7 @@ describe('turning a request down and taking it back', () => {
 
   it('cancels, and cannot then be paid', () => {
     const cancelled = cancelRequest(pending());
-    if (!cancelled.ok) return;
+    if (!cancelled.ok) throw new Error(cancelled.reason);
     expect(cancelled.request.status).toBe('cancelled');
     expect(payRequest(cancelled.request, openWallet('tinroof', 9_000, AT), openWallet('pebble', 0), AT).ok).toBe(false);
   });
@@ -127,7 +127,7 @@ describe('turning a request down and taking it back', () => {
 
   it('leaves a settled request alone when it lapses', () => {
     const declined = declineRequest(pending());
-    if (!declined.ok) return;
+    if (!declined.ok) throw new Error(declined.reason);
     expect(expireRequest(declined.request, 999).status).toBe('declined');
   });
 });
@@ -136,7 +136,7 @@ describe('the two lists a wallet screen shows', () => {
   it('separates what you owe from what you are waiting on', () => {
     const mine = pending();
     const theirs = askFor(2, 'tinroof', 'pebble', 200, 'Taxi', AT);
-    if (!theirs.ok) return;
+    if (!theirs.ok) throw new Error(theirs.reason);
     const all = [mine, theirs.request];
     expect(requestsToPay(all, 'tinroof')).toHaveLength(1);
     expect(requestsAwaiting(all, 'pebble')).toHaveLength(1);
@@ -144,7 +144,7 @@ describe('the two lists a wallet screen shows', () => {
 
   it('hides anything already dealt with', () => {
     const declined = declineRequest(pending());
-    if (!declined.ok) return;
+    if (!declined.ok) throw new Error(declined.reason);
     expect(requestsToPay([declined.request], 'tinroof')).toHaveLength(0);
   });
 });
@@ -152,12 +152,12 @@ describe('the two lists a wallet screen shows', () => {
 describe('savings', () => {
   it('moves coins out of reach and back again', () => {
     const put = deposit(openWallet('pebble', 1_000, AT), openSavings('pebble'), 400, AT);
-    if (!put.ok) return;
+    if (!put.ok) throw new Error(put.reason);
     expect(put.wallet.balanceMinor).toBe(600);
     expect(put.savings.potMinor).toBe(400);
 
     const back = withdraw(put.wallet, put.savings, 150, AT);
-    if (!back.ok) return;
+    if (!back.ok) throw new Error(back.reason);
     expect(back.wallet.balanceMinor).toBe(750);
     expect(back.savings.potMinor).toBe(250);
   });
@@ -167,7 +167,7 @@ describe('savings', () => {
     const savings = openSavings('pebble');
     const before = netWorth(wallet, savings);
     const put = deposit(wallet, savings, 400, AT);
-    if (!put.ok) return;
+    if (!put.ok) throw new Error(put.reason);
     expect(netWorth(put.wallet, put.savings)).toBe(before);
   });
 
@@ -179,7 +179,7 @@ describe('savings', () => {
   it('refuses to take out more than was put by', () => {
     const r = withdraw(openWallet('pebble', 1_000, AT), openSavings('pebble'), 10, AT);
     expect(r.ok).toBe(false);
-    if (r.ok) return;
+    if (r.ok) throw new Error('should have been refused');
     expect(r.reason).toBe(BANK_REFUSAL.potShort);
   });
 });
@@ -212,7 +212,7 @@ describe('standing orders', () => {
 
   it('pays, and records the day it paid', () => {
     const r = payOrder(openWallet('pebble', 200_000, AT), rent, 7, AT);
-    if (!r.ok) return;
+    if (!r.ok) throw new Error(r.reason);
     expect(r.wallet.balanceMinor).toBe(80_000);
     expect(r.order.lastPaidDay).toBe(7);
     expect(r.wallet.ledger.at(-1)?.kind).toBe('rent');

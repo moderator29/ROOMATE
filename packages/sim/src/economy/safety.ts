@@ -23,7 +23,8 @@
  * earned in it.
  */
 
-import { contacts, isKnownContact, spentOnDay, type Contact } from './history.js';
+import { contacts, isKnownContact, sentOnDay, type Contact } from './history.js';
+import { SEND_GUARD } from '@roomate/content';
 import { isUsername, normaliseUsername, type Wallet } from './wallet.js';
 
 /** How loudly the screen should object. */
@@ -32,6 +33,7 @@ export type SafetyLevel = 'ok' | 'care' | 'stop';
 /** What was found. The code is for the interface; the reason is for the player. */
 export type SafetyCode =
   | 'bad-name'
+  | 'bad-amount'
   | 'self'
   | 'unknown'
   | 'lookalike'
@@ -50,16 +52,25 @@ export interface SafetyFinding {
   readonly about?: string;
 }
 
-/** The numbers the checks use. They live here, not in the screen. */
-export const SAFETY = {
-  /** Sending more than this share of the balance asks twice. */
-  mostOfItShare: 0.75,
-  /** The most that may leave a wallet in one sim day. */
-  dayCapMinor: 500_000,
-  /** Above this, a send to a stranger is worth a second look. */
-  strangerCareMinor: 5_000,
-  /** Above this, an unexplained send asks for a note. */
-  noteWantedMinor: 20_000,
+/**
+ * What each finding says, in one table.
+ *
+ * The numbers these thresholds use are tuning and live in
+ * `packages/content/src/economy.ts` as `SEND_GUARD`; only the words and the
+ * rules are here.
+ */
+export const SAFETY_COPY = {
+  notWhole: 'That is not an amount of money.',
+  notPositive: 'Enter an amount above zero.',
+  badName: 'That is not a username.',
+  toSelf: 'You cannot send coins to yourself.',
+  blocked: 'You blocked this player. Unblock them first.',
+  short: 'Not enough coins in the jar.',
+  dayCap: 'That is more than you can send in one day. Try tomorrow.',
+  lookalike: 'This name is almost one you know. Check every letter.',
+  stranger: 'You have never sent to this player. Coins sent do not come back.',
+  mostOfIt: 'This is most of what you have. Rent still comes.',
+  noNote: 'Say what it is for, so you both remember later.',
 } as const;
 
 /**
@@ -68,24 +79,32 @@ export const SAFETY = {
  * Bounded at two, because that is all the question needs: `tinroof` against
  * `tinr0of` is a trap, and `tinroof` against `ada` is just another player.
  */
+/** Anything this many edits apart or more is reported, not measured. */
+export const CAP = 3;
+
 export function editsApart(a: string, b: string): number {
   if (a === b) return 0;
-  if (Math.abs(a.length - b.length) > 2) return 3;
-  const rows = [...a].map(() => new Array<number>(b.length + 1).fill(0));
-  const grid = [new Array<number>(b.length + 1).fill(0), ...rows];
-  for (let i = 0; i <= a.length; i += 1) grid[i]![0] = i;
-  for (let j = 0; j <= b.length; j += 1) grid[0]![j] = j;
-  for (let i = 1; i <= a.length; i += 1) {
-    for (let j = 1; j <= b.length; j += 1) {
-      const same = a[i - 1] === b[j - 1] ? 0 : 1;
-      grid[i]![j] = Math.min(
-        grid[i - 1]![j]! + 1,
-        grid[i]![j - 1]! + 1,
-        grid[i - 1]![j - 1]! + same,
+  // Code points throughout, not UTF-16 units: a handle can hold a character
+  // that takes two units, and mixing the two counts crashed the Send sheet
+  // for everybody who had ever dealt with that player.
+  const left = [...a];
+  const right = [...b];
+  if (Math.abs(left.length - right.length) > 2) return CAP;
+
+  let previous = right.map((_, j) => j);
+  for (let i = 1; i <= left.length; i += 1) {
+    const row = [i, ...right.map(() => 0)];
+    for (let j = 1; j <= right.length; j += 1) {
+      const same = left[i - 1] === right[j - 1] ? 0 : 1;
+      row[j] = Math.min(
+        (previous[j] ?? 0) + 1,
+        (row[j - 1] ?? 0) + 1,
+        (previous[j - 1] ?? 0) + same,
       );
     }
+    previous = row;
   }
-  return Math.min(grid[a.length]![b.length]!, 3);
+  return Math.min(previous[right.length] ?? CAP, CAP);
 }
 
 /**
@@ -99,10 +118,13 @@ export function lookalikeContact(
   typed: string,
 ): Contact | undefined {
   const name = normaliseUsername(typed);
+  // The exact match is checked across the whole list first. Checking it
+  // inside the loop meant a busier near-miss earlier in the list accused a
+  // player's actual roommate every time they paid them.
+  if (known.some((contact) => contact.username === name)) return undefined;
   for (const contact of known) {
-    if (contact.username === name) return undefined;
     const apart = editsApart(contact.username, name);
-    if (apart > 0 && apart <= 2) return contact;
+    if (apart > 0 && apart < CAP) return contact;
   }
   return undefined;
 }
@@ -134,28 +156,38 @@ export function reviewSend(
   const name = normaliseUsername(to);
 
   if (!isUsername(name)) {
-    findings.push({ code: 'bad-name', level: 'stop', reason: 'That is not a username.' });
+    findings.push({ code: 'bad-name', level: 'stop', reason: SAFETY_COPY.badName });
   } else if (name === wallet.username) {
-    findings.push({ code: 'self', level: 'stop', reason: 'You cannot send coins to yourself.' });
+    findings.push({ code: 'self', level: 'stop', reason: SAFETY_COPY.toSelf });
   } else if (blocked.map(normaliseUsername).includes(name)) {
     findings.push({
       code: 'blocked',
       level: 'stop',
-      reason: 'You blocked this player. Unblock them first.',
+      reason: SAFETY_COPY.blocked,
       about: name,
     });
   }
 
-  if (amountMinor > wallet.balanceMinor) {
-    findings.push({ code: 'short', level: 'stop', reason: 'Not enough coins in the jar.' });
+  // An amount that is not money stops here. The guard is the gate before
+  // coins leave, so it may not wave a negative or a fraction through and
+  // leave the refusal to whoever writes the debit.
+  if (!Number.isFinite(amountMinor) || !Number.isInteger(amountMinor)) {
+    findings.push({ code: 'bad-amount', level: 'stop', reason: SAFETY_COPY.notWhole });
+  } else if (amountMinor <= 0) {
+    findings.push({ code: 'bad-amount', level: 'stop', reason: SAFETY_COPY.notPositive });
+  } else if (amountMinor > wallet.balanceMinor) {
+    findings.push({ code: 'short', level: 'stop', reason: SAFETY_COPY.short });
   }
 
-  const alreadyOut = spentOnDay(wallet.ledger, today);
-  if (alreadyOut + amountMinor > SAFETY.dayCapMinor) {
+  // Only what has been *sent* today counts against the cap. Counting rent
+  // and the week's shopping meant a five-coin send was refused on rent day
+  // with a message about sending too much.
+  const alreadyOut = sentOnDay(wallet.ledger, today);
+  if (alreadyOut + amountMinor > SEND_GUARD.sendCapMinor) {
     findings.push({
       code: 'day-cap',
       level: 'stop',
-      reason: 'That is more than you can send in one day. Try tomorrow.',
+      reason: SAFETY_COPY.dayCap,
     });
   }
 
@@ -165,35 +197,35 @@ export function reviewSend(
     findings.push({
       code: 'lookalike',
       level: 'care',
-      reason: 'This name is almost one you know. Check every letter.',
+      reason: SAFETY_COPY.lookalike,
       about: lookalike.username,
     });
-  } else if (!isKnownContact(wallet.ledger, name) && amountMinor >= SAFETY.strangerCareMinor) {
+  } else if (!isKnownContact(wallet.ledger, name) && amountMinor >= SEND_GUARD.strangerCareMinor) {
     findings.push({
       code: 'unknown',
       level: 'care',
-      reason: 'You have never sent to this player. Coins sent do not come back.',
+      reason: SAFETY_COPY.stranger,
       about: name,
     });
   }
 
   if (
     wallet.balanceMinor > 0 &&
-    amountMinor >= wallet.balanceMinor * SAFETY.mostOfItShare &&
+    amountMinor >= wallet.balanceMinor * SEND_GUARD.mostOfItShare &&
     amountMinor <= wallet.balanceMinor
   ) {
     findings.push({
       code: 'most-of-it',
       level: 'care',
-      reason: 'This is most of what you have. Rent still comes.',
+      reason: SAFETY_COPY.mostOfIt,
     });
   }
 
-  if (note.trim() === '' && amountMinor >= SAFETY.noteWantedMinor) {
+  if (note.trim() === '' && amountMinor >= SEND_GUARD.noteWantedMinor) {
     findings.push({
       code: 'no-note',
       level: 'care',
-      reason: 'Say what it is for, so you both remember later.',
+      reason: SAFETY_COPY.noNote,
     });
   }
 

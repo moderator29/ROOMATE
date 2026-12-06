@@ -1,12 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import {
-  RESALE_SHARE,
   acquire,
   countOf,
   emptyInventory,
   itemsIn,
   moveItem,
-  newestFirst,
+  newestOwnedFirst,
   owns,
   release,
   resaleMinor,
@@ -14,6 +13,7 @@ import {
   totalThings,
   type Inventory,
 } from './owned.js';
+import { RESALE_SHARE } from '@roomate/content';
 
 function withOne(itemId = 'house-slippers'): Inventory {
   const got = acquire(emptyInventory(), itemId, 3, { paidMinor: 2_400 });
@@ -61,12 +61,16 @@ describe('stacks', () => {
   it('merges identical stackable things in the same place', () => {
     const first = acquire(emptyInventory(), 'apple', 1, { stack: true, paidMinor: 800 });
     if (!first.ok) throw new Error(first.reason);
-    const second = acquire(first.inventory, 'apple', 2, { stack: true, paidMinor: 800 });
+    const second = acquire(first.inventory, 'apple', 2, {
+      stack: true,
+      count: 2,
+      paidMinor: 1_600,
+    });
     if (!second.ok) throw new Error(second.reason);
 
     expect(second.inventory.items).toHaveLength(1);
-    expect(second.item.count).toBe(2);
-    expect(second.item.paidMinor).toBe(1_600);
+    expect(second.item.count).toBe(3);
+    expect(second.item.paidMinor).toBe(2_400);
   });
 
   it('keeps two of an unstackable thing as two things', () => {
@@ -147,16 +151,78 @@ describe('what the screens ask', () => {
   it('shows the newest thing first', () => {
     const later = acquire(withOne(), 'floor-lamp', 9);
     if (!later.ok) throw new Error(later.reason);
-    expect(newestFirst(later.inventory)[0]?.itemId).toBe('floor-lamp');
+    expect(newestOwnedFirst(later.inventory)[0]?.itemId).toBe('floor-lamp');
   });
 });
 
 describe('selling something on', () => {
-  it('pays a share of the price, rounded down', () => {
-    expect(resaleMinor(1_000)).toBe(Math.floor(1_000 * RESALE_SHARE));
+  it('pays a real, stated share of the price', () => {
+    // Against the number, not against the implementation: comparing it to
+    // `price * RESALE_SHARE` passes for a share of 0.01 or of 50.
+    expect(RESALE_SHARE).toBe(0.6);
+    expect(resaleMinor(1_000)).toBe(600);
+    expect(resaleMinor(999)).toBe(599);
+  });
+
+  it('never pays more than the thing cost', () => {
+    for (const price of [1, 5, 99, 1_000, 42_000, 999_999]) {
+      expect(resaleMinor(price), `${price}`).toBeLessThanOrEqual(price);
+    }
   });
 
   it('never pays nothing at all', () => {
     expect(resaleMinor(1)).toBe(1);
+  });
+});
+
+describe('what the player actually paid', () => {
+  it('SPLITS THE PRICE WHEN A STACK IS SPLIT', () => {
+    // The whole stack's price stayed on the remainder, so "spent on your
+    // things" climbed as the player ate.
+    const got = acquire(emptyInventory(), 'apple', 1, { stack: true, count: 3, paidMinor: 900 });
+    if (!got.ok) throw new Error(got.reason);
+    const eaten = release(got.inventory, 1, 2);
+    if (!eaten.ok) throw new Error(eaten.reason);
+    expect(eaten.item.count).toBe(1);
+    expect(eaten.item.paidMinor).toBe(300);
+    expect(spentOnOwned(eaten.inventory)).toBe(300);
+  });
+
+  it('never reports more spent than was spent', () => {
+    let inv = emptyInventory();
+    const got = acquire(inv, 'apple', 1, { stack: true, count: 4, paidMinor: 1_000 });
+    if (!got.ok) throw new Error(got.reason);
+    inv = got.inventory;
+    for (let i = 0; i < 4; i += 1) {
+      const eaten = release(inv, 1, 1);
+      if (!eaten.ok) break;
+      inv = eaten.inventory;
+      expect(spentOnOwned(inv)).toBeLessThanOrEqual(1_000);
+    }
+    expect(spentOnOwned(inv)).toBe(0);
+  });
+
+  it('DATES A MERGED STACK BY THE NEWEST BUY', () => {
+    // Keeping the first day meant a stack never appeared on the "just
+    // bought" shelf again after its first apple.
+    const first = acquire(emptyInventory(), 'apple', 1, { stack: true });
+    if (!first.ok) throw new Error(first.reason);
+    const later = acquire(first.inventory, 'apple', 9, { stack: true });
+    if (!later.ok) throw new Error(later.reason);
+    expect(later.item.acquiredDay).toBe(9);
+
+    const lamp = acquire(later.inventory, 'floor-lamp', 5);
+    if (!lamp.ok) throw new Error(lamp.reason);
+    expect(newestOwnedFirst(lamp.inventory)[0]?.itemId).toBe('apple');
+  });
+
+  it('WILL NOT MERGE INTO A LINE THAT IS NOT A STACK', () => {
+    // One unstackable lamp quietly swallowed the next stackable purchase of
+    // the same id.
+    const lamp = acquire(emptyInventory(), 'floor-lamp', 1);
+    if (!lamp.ok) throw new Error(lamp.reason);
+    const again = acquire(lamp.inventory, 'floor-lamp', 2, { stack: true });
+    if (!again.ok) throw new Error(again.reason);
+    expect(again.inventory.items).toHaveLength(2);
   });
 });

@@ -83,11 +83,43 @@ describe('meeting the roommates in the real flat', () => {
     expect([...met].sort()).toEqual(['billpayer', 'freeloader']);
   });
 
-  it('cannot introduce you to somebody who is still in bed', () => {
-    // The same walk, stopped at half past nine. The Bill-Payer is up and is
-    // met; the Freeloader is not, and the quest is honestly unfinished.
-    const { met } = visit(true, 90);
-    expect([...met]).toEqual(['billpayer']);
+  it('never offers anybody who is asleep, at any hour of the day', () => {
+    // The invariant, not the timetable. An earlier version of this test
+    // asserted that only the Bill-Payer is greetable at half past nine,
+    // which was really an assertion about the Freeloader's schedule — and
+    // it broke the moment somebody improved that schedule, which is not
+    // what a test is for. This walks the whole day and checks the one thing
+    // the rule actually promises.
+    let state = createAgents(FLAT_3B, createRng(7), 'boss');
+    let household = createHousehold();
+    let clock = createClock(1, 8);
+    const spawn = FLAT_3B.spawnPoints[0] ?? { x: 1.4, z: 2.7 };
+    let offers = 0;
+
+    for (let i = 0; i < 60 * 20; i += 1) {
+      const previous = clock;
+      clock = tickClock(clock, STEP_SECONDS);
+      const out = stepAgents(state, {
+        clock,
+        previousClock: previous,
+        household,
+        obstacles: OBSTACLES,
+        apartment: FLAT_3B,
+        player: { id: 'local', x: spawn.x, z: spawn.z },
+        dtSeconds: STEP_SECONDS,
+        dtMinutes: 1,
+      });
+      state = out.state;
+      household = out.household;
+
+      for (const id of greetablesInRange(state.agents, spawn, new Set())) {
+        offers += 1;
+        expect(state.agents.find((a) => a.id === id)?.goal).not.toBe('sleep');
+      }
+    }
+    // And the walk has to have offered somebody, or the assertion above is
+    // checking nothing at all.
+    expect(offers).toBeGreaterThan(0);
   });
 
   it('never offers a roommate who has already been met', () => {

@@ -666,7 +666,7 @@ Branch `claude/great-fermi-wobbgh`. Nothing on `main`.
       roomates" was impossible twice over: `roommatesMet` was initialised to
       zero and incremented by nothing anywhere, and once the player stopped
       being duplicated the flat held two roommates, not three. Added
-      `greetNearby` in the sim — pure, nearest-first, each roommate counted
+      `greetNearby` (since replaced by `greetablesInRange`; see 6 Dec) in the sim — pure, nearest-first, each roommate counted
       once, greeting distance wider than reach — and `questTarget`, which
       stops a `roommates-met` quest asking for more roommates than the flat
       contains.
@@ -843,3 +843,50 @@ Open:
       which the create route will not let me do. At 250 rooms in 160,000
       codes the odds are about one in six hundred per create. Worth ten
       minutes from whoever picks up the server tests above.
+
+## 6 Dec 2026 — Lane B: queue 3, the shell stops feeling thin
+
+Not committed by me; the lead owns git.
+
+- [x] **First-run coaching in the flat.** `screens/FlatTips.tsx` with its own
+      CSS module. One line at a time: "Drag to walk." beside the stick, and
+      once the player has actually dragged (or pressed a movement key),
+      "Walk up to something and tap." above the action button. Each clears on
+      the deed, not a timer; the layer never takes a touch. A `coached` flag
+      on the profile means it shows once, and Settings has a Controls panel
+      that brings it back. It stands down while the welcome tour is running,
+      so the player is never taught the same thing twice.
+- [x] **The pause flow.** Resume / Settings / How to play / Leave was there;
+      leaving now asks first — "Today stops here" — because the in-flat day
+      does not survive the trip home. Escape closes the sheet and the dialog,
+      verified in the running app.
+- [x] **Destinations has content.** Under the places list, "What is in the
+      flat": four chores and four things that are not work, read off the
+      interaction table, each with what it helps, how long it takes, and a
+      Chore mark. Nothing there can go stale.
+- [x] **Profile.** The personality's own line sits under the name, and the
+      character-test button — a development tool — no longer renders outside
+      a dev build.
+- [x] **Events reads like somebody wrote it.** Each grade band now carries
+      three lines and the recap picks one by day number, so a week no longer
+      repeats "Fine. The flat is still standing" five times.
+- [x] **Friends has three states.** It asks the game server's `/health`:
+      loading with a spinner, the real count of open flats and raccoons, or a
+      friendly failure with Try again. `state/presence.ts`, zod-validated,
+      six-second timeout, aborts on unmount.
+- [x] **Keyboard and focus at 1440x900.** Tabbed 24 stops through twelve
+      routes: focus order is sane, every control takes a visible ring except
+      one (below), and Escape closes the pause sheet, the leave dialog, the
+      shop confirm, About and Reset.
+- [x] **Save robustness.** A week now loses only the days that are broken,
+      not the week (`parseHistory`). New `state/saveFile.test.ts` boots the
+      stores against a fake localStorage holding half-written JSON, a string
+      instead of an object, a hand-edited stat, a file from a later build,
+      and a browser that refuses storage outright. 358 tests green.
+- [ ] **Not mine:** `ui/CoinChip.tsx`'s "Get more coins" button takes keyboard
+      focus with no visible ring (1440x900, Home). Lane C.
+
+Screens: `docs/screens/laneB/flat-tips/` (five sizes, plus after-drag and the
+leave dialog at 390 and 1440), `friends-states/` (loading, failed, ready) and
+`q3-map|friends|profile|settings|events/` at all five sizes. Console clean
+except the expected network error in the deliberate server-down case.

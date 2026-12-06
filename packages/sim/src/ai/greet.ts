@@ -48,9 +48,8 @@ export function greetablesInRange(
   agents: readonly GreetableAgent[],
   player: GreetPoint,
   met: ReadonlySet<CharacterId>,
-  radiusMetres: number = INTERACT.greetMetres,
 ): readonly CharacterId[] {
-  const reach = radiusMetres * radiusMetres;
+  const reach = INTERACT.greetMetres * INTERACT.greetMetres;
   const found: { id: CharacterId; distance: number }[] = [];
   for (const agent of agents) {
     if (met.has(agent.id)) continue;

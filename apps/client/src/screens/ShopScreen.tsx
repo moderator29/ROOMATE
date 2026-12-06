@@ -1,14 +1,21 @@
 import { useState } from 'react';
 import { BadgeCheck, Store } from 'lucide-react';
 import {
+  SLOT_EMPTY,
+  SLOT_LABEL,
   formatCoinsFull,
   formatNumber,
   SHOP_CATEGORY_LABEL,
   SHOP_CATEGORY_LINE,
   SHOP_ITEMS,
+  getShopItem,
   t,
+  wearableFor,
+  type CharacterBuild,
+  type CharacterId,
   type ShopCategory,
   type ShopItemDef,
+  type WearSlot,
 } from '@roomate/content';
 import {
   Badge,
@@ -29,10 +36,14 @@ import { useProfile } from '../state/profile.ts';
 import { isRoute, useRouter } from '../state/router.ts';
 import { useToasts } from '../state/toasts.ts';
 import { ItemIcon } from './parts/itemIcons.tsx';
+import { RaccoonPreview } from './RaccoonPreview.tsx';
 import { SubHeader } from './SubHeader.tsx';
 import styles from './parts/itemGrid.module.css';
 
 type Filter = ShopCategory | 'all';
+
+/** How tall the raccoon stands inside the till card on a phone. */
+const TRY_ON_HEIGHT = 170;
 
 /**
  * The shelves, read off the catalogue rather than typed out here: a new
@@ -71,6 +82,10 @@ export function ShopScreen(): React.JSX.Element {
   const back = useRouter((s) => s.back);
   const coinsMinor = useProfile((s) => s.coinsMinor);
   const owned = useProfile((s) => s.owned);
+  const characterId = useProfile((s) => s.characterId);
+  const playerBuild = useProfile((s) => s.build);
+  const outfit = useProfile((s) => s.outfit);
+  const wear = useProfile((s) => s.wear);
   const buy = useProfile((s) => s.buy);
   const pushToast = useToasts((s) => s.push);
   const [filter, setFilter] = useState<Filter>('all');
@@ -225,15 +240,28 @@ export function ShopScreen(): React.JSX.Element {
               >
                 {t('shop.receipt.keep')}
               </Button>
-              <Button
-                onClick={() => {
-                  setTill(null);
-                  go('inventory');
-                }}
-                testId="shop-receipt-bag"
-              >
-                {t('shop.receipt.bag')}
-              </Button>
+              {wearableFor(till.item.id) === undefined ? (
+                <Button
+                  onClick={() => {
+                    setTill(null);
+                    go('inventory');
+                  }}
+                  testId="shop-receipt-bag"
+                >
+                  {t('shop.receipt.bag')}
+                </Button>
+              ) : (
+                <Button
+                  onClick={() => {
+                    wear(till.item.id);
+                    setTill(null);
+                    go('wardrobe');
+                  }}
+                  testId="shop-receipt-wear"
+                >
+                  {t('shop.receipt.wear')}
+                </Button>
+              )}
             </>
           ) : (
             <>
@@ -268,6 +296,14 @@ export function ShopScreen(): React.JSX.Element {
             <span className={styles.line}>
               {till.stage === 'receipt' ? t('shop.receipt.line') : till.item.line}
             </span>
+            {till.stage === 'ask' && wearableFor(till.item.id) !== undefined ? (
+              <TryOn
+                slot={wearableFor(till.item.id)?.slot ?? 'head'}
+                wearingId={outfit[wearableFor(till.item.id)?.slot ?? 'head']}
+                characterId={characterId}
+                build={playerBuild}
+              />
+            ) : null}
             {till.stage === 'ask' ? (
               <span className={styles.price}>
                 <img className={styles.coin} src="/brand/coin.svg" alt="" width={18} height={18} />
@@ -304,5 +340,42 @@ export function ShopScreen(): React.JSX.Element {
       </Modal>
 
     </Screen>
+  );
+}
+
+interface TryOnProps {
+  readonly slot: WearSlot;
+  /** What is in that slot now, so the player knows what comes off. */
+  readonly wearingId: string | undefined;
+  readonly characterId: CharacterId;
+  readonly build: CharacterBuild;
+}
+
+/**
+ * The raccoon you are buying it for, and what the slot already holds.
+ *
+ * The preview is your own character, live: the worn model itself hangs off
+ * the rig's sockets, which the scene owns, so this says in words which slot
+ * the thing fills and what it would take off rather than pretending to draw
+ * something that is not on the skeleton yet.
+ */
+function TryOn({ slot, wearingId, characterId, build }: TryOnProps): React.JSX.Element {
+  const wearing = wearingId === undefined ? undefined : getShopItem(wearingId);
+  return (
+    <div className={styles.tryOn}>
+      <RaccoonPreview
+        characterId={characterId}
+        height={TRY_ON_HEIGHT}
+        build={build}
+        testId="shop-try-on"
+      />
+      <span className={styles.line}>{t('shop.try.on', { slot: SLOT_LABEL[slot] })}</span>
+      <span className={styles.line}>
+        {wearing === undefined
+          ? t('shop.try.free')
+          : t('shop.try.replaces', { what: wearing.name })}
+      </span>
+      <span className={styles.line}>{SLOT_EMPTY[slot]}</span>
+    </div>
   );
 }

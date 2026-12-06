@@ -15,6 +15,7 @@ export { ProfileScreen } from './ProfileScreen.tsx';
 export { SettingsScreen } from './SettingsScreen.tsx';
 export { ShopScreen } from './ShopScreen.tsx';
 export { StatsScreen } from './StatsScreen.tsx';
+export { WardrobeScreen } from './WardrobeScreen.tsx';
 export { SubHeader, type SubHeaderProps } from './SubHeader.tsx';
 export { TitleScreen, type TitleScreenProps } from './TitleScreen.tsx';
 export { WelcomeScreen } from './WelcomeScreen.tsx';

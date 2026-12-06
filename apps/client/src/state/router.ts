@@ -23,6 +23,7 @@ export const ROUTES = [
   'shop',
   'stats',
   'inventory',
+  'wardrobe',
   'map',
   'events',
   'profile',

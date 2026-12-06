@@ -88,6 +88,7 @@ export const WEARABLES: readonly WearableDef[] = [
   { itemId: 'rubber-gloves', slot: 'hands' },
   { itemId: 'good-headphones', slot: 'head' },
   { itemId: 'rain-umbrella', slot: 'hands' },
+  { itemId: 'house-slippers', slot: 'feet' },
 ];
 
 /** What is in each slot right now. A missing key is an empty slot. */

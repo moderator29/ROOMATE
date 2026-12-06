@@ -69,6 +69,9 @@ const DAYS = GRADES.map((grade, i) => ({
   ledger: [],
 }));
 
+/** A screen that draws a live raccoon waits for its model before the shutter. */
+const LIVE = new Set(['wardrobe']);
+
 const SCREENS = [
   ['#leaderboard', 'leaderboard-screen', 'ranks'],
   ['#friends', 'friends-screen', 'friends'],
@@ -76,6 +79,7 @@ const SCREENS = [
   ['#inventory', 'inventory-screen', 'inventory'],
   ['#map', 'map-screen', 'map'],
   ['#events', 'events-screen', 'events'],
+  ['#wardrobe', 'wardrobe-screen', 'wardrobe'],
 ] as const;
 
 async function seed(page: Page): Promise<void> {
@@ -111,7 +115,7 @@ test('the shell screens, with a week behind them', async ({ page }) => {
   for (const [hash, testId, file] of SCREENS) {
     await page.goto(`/${hash}`);
     await expect(page.getByTestId(testId)).toBeVisible();
-    await page.waitForTimeout(700);
+    await page.waitForTimeout(LIVE.has(file) ? 4500 : 700);
     await page.screenshot({ path: `${OUT}/${file}-${size}.png` });
     /*
      * The screen is its own scroll container, so a full-page shot stops at
@@ -160,4 +164,35 @@ test('buying lands in the inventory, with a receipt on the way', async ({ page }
   await page.waitForTimeout(500);
   await page.screenshot({ path: `${OUT}/inventory-sheet-${size}.png` });
   await expect(page.getByTestId('inventory-sheet-use')).toBeVisible();
+});
+
+test('a bought cap can be put on and taken off again', async ({ page }) => {
+  test.setTimeout(120_000);
+  const viewport = page.viewportSize();
+  if (!viewport) throw new Error('This spec needs a fixed viewport.');
+  const size = `${viewport.width}x${viewport.height}`;
+  await seed(page);
+
+  // The seeded player owns two flat caps and is wearing nothing.
+  await page.goto('/#wardrobe');
+  await expect(page.getByTestId('wardrobe-screen')).toBeVisible();
+  await expect(page.getByTestId('wardrobe-slot-head')).toContainText('Nothing on your head');
+
+  await page.getByTestId('wardrobe-wear-flat-cap').click();
+  await expect(page.getByTestId('wardrobe-slot-head')).toContainText('Flat cap');
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: `${OUT}/wardrobe-worn-${size}.png` });
+
+  /*
+   * And it is in the save file, not only on the screen. A reload cannot
+   * prove it here: this spec seeds the profile before every page load, so a
+   * reload would overwrite the very thing it was checking.
+   */
+  // Written as a source string, as the seeding is: this package compiles
+  // against node types only and has no DOM in scope.
+  const saved = String(await page.evaluate("window.localStorage.getItem('roomate.profile.v2')"));
+  expect(saved).toContain('"outfit":{"head":"flat-cap"}');
+
+  await page.getByTestId('wardrobe-off-head').click();
+  await expect(page.getByTestId('wardrobe-slot-head')).toContainText('Nothing on your head');
 });

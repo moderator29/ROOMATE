@@ -67,7 +67,8 @@ export interface ShopItemDef {
     | 'bottle'
     | 'cheese'
     | 'pizza'
-    | 'icecream';
+    | 'icecream'
+    | 'slippers';
   /** True for a thing you use up, false for a thing you keep. */
   readonly consumable: boolean;
   /**
@@ -303,6 +304,15 @@ export const SHOP_ITEMS: readonly ShopItemDef[] = [
     category: 'home',
     price: coins(70),
     icon: 'bulb',
+    consumable: false,
+  },
+  {
+    id: 'house-slippers',
+    name: 'House slippers',
+    line: 'The floor is cold and you have given up.',
+    category: 'style',
+    price: coins(75),
+    icon: 'slippers',
     consumable: false,
   },
   {

@@ -9,6 +9,7 @@ import {
   FriendsScreen,
   HomeScreen,
   InventoryScreen,
+  WardrobeScreen,
   LeaderboardScreen,
   MapScreen,
   ProfileScreen,
@@ -88,6 +89,8 @@ function Page({ route }: { readonly route: Route }): React.JSX.Element {
       return <StatsScreen />;
     case 'inventory':
       return <InventoryScreen />;
+    case 'wardrobe':
+      return <WardrobeScreen />;
     case 'map':
       return <MapScreen />;
     case 'events':

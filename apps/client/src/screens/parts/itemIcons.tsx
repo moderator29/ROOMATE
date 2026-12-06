@@ -24,6 +24,7 @@ import {
   Rows3,
   Sandwich,
   Shirt,
+  Footprints,
   Soup,
   Speaker,
   Sprout,
@@ -79,6 +80,7 @@ const GLYPH: Record<
   cheese: Sandwich,
   pizza: Pizza,
   icecream: IceCreamCone,
+  slippers: Footprints,
 };
 
 export function ItemIcon({

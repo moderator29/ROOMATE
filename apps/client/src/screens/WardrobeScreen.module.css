@@ -1,0 +1,131 @@
+/*
+ * The wardrobe. Phone first: the raccoon on top, the slots under him, and a
+ * rail of what you own for the slot you are looking at. Two columns once a
+ * laptop has the room, so the animal and the rail are read together.
+ */
+
+.stage {
+  display: flex;
+  justify-content: center;
+  padding: var(--s-2) 0;
+}
+
+.summary {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  list-style: none;
+  margin-top: var(--s-3);
+}
+
+.slotRow {
+  display: grid;
+  grid-template-columns: 5.5rem 1fr auto;
+  align-items: center;
+  gap: var(--s-3);
+  min-height: var(--touch-min);
+  padding: var(--s-2) var(--s-3);
+  border: var(--outline-w) solid var(--c-night-line);
+  border-radius: var(--radius-m);
+}
+
+.slotFull {
+  border-color: var(--c-gold);
+  background: rgb(245 180 39 / 12%);
+}
+
+.slotName {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: var(--t-small);
+  color: var(--c-gold);
+}
+
+.slotWhat {
+  font-size: var(--t-body);
+  color: var(--c-cream);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tabs {
+  display: flex;
+  gap: var(--s-2);
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-bottom: var(--s-1);
+}
+
+.tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.note {
+  font-size: var(--t-small);
+  color: var(--c-cream-soft);
+  line-height: var(--lh-body);
+  margin-top: var(--s-3);
+}
+
+.rail {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s-3);
+  list-style: none;
+  margin-top: var(--s-3);
+}
+
+.piece {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+  padding: var(--s-3);
+  border: var(--outline-w) solid var(--c-night-edge);
+  border-radius: var(--radius-l);
+  background: var(--c-night-lift);
+  box-shadow: var(--shadow-card);
+  animation: enter var(--dur-base) var(--ease) backwards;
+  animation-delay: calc(var(--i) * 40ms);
+}
+
+.pieceOn {
+  border-color: var(--c-gold);
+}
+
+.art {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: var(--radius-m);
+  border: var(--outline-w) solid var(--c-night-line);
+  background: rgb(18 14 38 / 45%);
+  color: var(--c-gold);
+}
+
+.pieceName {
+  font-family: var(--font-display);
+  font-size: var(--t-body);
+  font-weight: 700;
+  color: var(--c-cream);
+  line-height: var(--lh-heading);
+}
+
+.piece .note {
+  flex: 1 1 auto;
+  margin-top: 0;
+  margin-bottom: var(--s-2);
+}
+
+.centre {
+  display: grid;
+  place-items: center;
+  flex: 1 1 auto;
+}
+
+@media (min-width: 768px) {
+  .rail {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

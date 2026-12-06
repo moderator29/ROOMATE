@@ -468,6 +468,31 @@ export const SHELL_COPY = {
   'inventory.sheet.keeponly': 'Nothing to use here. It just has to be yours.',
   'inventory.sheet.held.n': 'You have {count}',
   'inventory.sheet.worth': 'Cost new',
+  'inventory.sheet.wear': 'Put it on',
+  'inventory.sheet.takeoff': 'Take it off',
+  'inventory.wearing': 'Worn',
+  'inventory.wardrobe': 'Open the wardrobe',
+
+  /*
+   * The wardrobe. One slot per row, what is in it, and the raccoon wearing
+   * it, so a player can see the thing on the animal rather than in a list.
+   */
+  'wardrobe.title': 'Wardrobe',
+  'wardrobe.heading': 'What you have on',
+  'wardrobe.note': 'One thing per slot. Putting one on takes the last one off.',
+  'wardrobe.slot.heading': 'The {slot} slot',
+  'wardrobe.empty.title': 'Nothing to wear yet',
+  'wardrobe.empty.line': 'The shop sells caps, shades, gloves and slippers.',
+  'wardrobe.empty.action': 'Go to the shop',
+  'wardrobe.bare': 'Bare as the day you moved in.',
+  'wardrobe.wearing.n': 'Wearing {count}',
+  'wardrobe.owned.none': 'You own nothing for this slot yet.',
+  'wardrobe.takeoff.all': 'Take it all off',
+  'wardrobe.preview': 'You, right now',
+  'shop.try.on': 'Goes on your {slot}',
+  'shop.try.replaces': 'Takes off: {what}',
+  'shop.try.free': 'That slot is empty.',
+  'shop.receipt.wear': 'Put it on',
 
   // Events and quests
   'events.week.heading': 'The week ahead',

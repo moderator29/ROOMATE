@@ -1,15 +1,19 @@
 import { useState } from 'react';
-import { Backpack, BadgeCheck, Utensils } from 'lucide-react';
+import { Backpack, BadgeCheck, Shirt, Utensils } from 'lucide-react';
 import {
   formatCoinsFull,
   formatList,
   formatNumber,
   getShopItem,
+  isWearable,
+  isWearing,
+  wearableFor,
   NEED_DISPLAY,
   SHOP_CATEGORY_LABEL,
   SHOP_ITEMS,
   t,
   type NeedKey,
+  type WearSlot,
   type ShopCategory,
   type ShopItemDef,
 } from '@roomate/content';
@@ -41,6 +45,9 @@ export function InventoryScreen(): React.JSX.Element {
   const go = useRouter((s) => s.go);
   const back = useRouter((s) => s.back);
   const owned = useProfile((s) => s.owned);
+  const outfit = useProfile((s) => s.outfit);
+  const wear = useProfile((s) => s.wear);
+  const takeOff = useProfile((s) => s.takeOff);
   const [open, setOpen] = useState<string | null>(null);
   const shown: ShopItemDef | undefined = open === null ? undefined : getShopItem(open);
 
@@ -97,6 +104,17 @@ export function InventoryScreen(): React.JSX.Element {
                 {formatCoinsFull(worth)}
               </div>
             </div>
+            <Button
+              size="s"
+              variant="secondary"
+              icon={<Shirt size={16} strokeWidth={2.6} />}
+              onClick={() => {
+                go('wardrobe');
+              }}
+              testId="inventory-wardrobe"
+            >
+              {t('inventory.wardrobe')}
+            </Button>
           </div>
         </Panel>
       )}
@@ -150,7 +168,17 @@ export function InventoryScreen(): React.JSX.Element {
                       <span className={styles.line}>{item.line}</span>
                     </button>
                     <div className={styles.foot}>
-                      {item.use !== undefined ? (
+                      {isWearable(item.id) ? (
+                        <span
+                          className={styles.ownedTag}
+                          data-testid={`inventory-wear-tag-${item.id}`}
+                        >
+                          <Shirt size={16} strokeWidth={2.6} aria-hidden />
+                          {isWearing(outfit, item.id)
+                            ? t('inventory.wearing')
+                            : t('inventory.sheet.wear')}
+                        </span>
+                      ) : item.use !== undefined ? (
                         /*
                          * Not a use button. Using a thing changes how the
                          * raccoon feels, and that only means something while
@@ -218,7 +246,18 @@ export function InventoryScreen(): React.JSX.Element {
                 {formatCoinsFull(shown.price)}
               </dd>
             </dl>
-            {shown.use === undefined ? (
+            {isWearable(shown.id) ? (
+              <WearActions
+                itemId={shown.id}
+                outfit={outfit}
+                onWear={wear}
+                onTakeOff={takeOff}
+                onWardrobe={() => {
+                  setOpen(null);
+                  go('wardrobe');
+                }}
+              />
+            ) : shown.use === undefined ? (
               <p className={styles.line}>{t('inventory.sheet.keeponly')}</p>
             ) : (
               <>
@@ -241,5 +280,49 @@ export function InventoryScreen(): React.JSX.Element {
         )}
       </Sheet>
     </Screen>
+  );
+}
+
+interface WearActionsProps {
+  readonly itemId: string;
+  readonly outfit: Readonly<Partial<Record<WearSlot, string>>>;
+  readonly onWear: (itemId: string) => void;
+  readonly onTakeOff: (slot: WearSlot) => void;
+  readonly onWardrobe: () => void;
+}
+
+/**
+ * Putting a thing on, from the inventory.
+ *
+ * The slot rules live in `packages/content` and the outfit lives in the
+ * profile; this only asks. The wardrobe is one tap away because that is
+ * where the raccoon is standing there wearing it.
+ */
+function WearActions({
+  itemId,
+  outfit,
+  onWear,
+  onTakeOff,
+  onWardrobe,
+}: WearActionsProps): React.JSX.Element {
+  const wearable = wearableFor(itemId);
+  const on = isWearing(outfit, itemId);
+  return (
+    <>
+      <Button
+        block
+        variant={on ? 'secondary' : 'primary'}
+        onClick={() => {
+          if (on && wearable !== undefined) onTakeOff(wearable.slot);
+          else onWear(itemId);
+        }}
+        testId={`inventory-sheet-wear-${itemId}`}
+      >
+        {on ? t('inventory.sheet.takeoff') : t('inventory.sheet.wear')}
+      </Button>
+      <Button block variant="secondary" onClick={onWardrobe} testId="inventory-sheet-wardrobe">
+        {t('inventory.wardrobe')}
+      </Button>
+    </>
   );
 }

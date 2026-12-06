@@ -16,6 +16,7 @@ import { create } from 'zustand';
 import { z } from 'zod';
 import { characterIdSchema } from '@roomate/shared';
 import {
+  BARE,
   BUILD_RANGE,
   DEFAULT_BUILD,
   DEFAULT_CHARACTER_ID,
@@ -23,10 +24,15 @@ import {
   PERSONALITIES,
   PURSE,
   SHOP_ITEMS,
+  WEAR_SLOTS,
+  equip,
   t,
+  unequip,
   type CharacterBuild,
   type CharacterId,
+  type Outfit,
   type PersonalityId,
+  type WearSlot,
 } from '@roomate/content';
 import { WELCOME_STEP_IDS, type WelcomeStepId } from './welcomeSteps.ts';
 import { reportSaveIssue } from './saveHealth.ts';
@@ -116,6 +122,17 @@ export type PlayerStats = z.infer<typeof statsSchema>;
 const ownedSchema = z.record(z.string(), z.number().int().positive()).catch({});
 export type Owned = z.infer<typeof ownedSchema>;
 
+/**
+ * What the raccoon has on.
+ *
+ * A slot the build no longer has, or an item that is no longer sold, costs
+ * the player that slot and nothing else — the same rule every other field in
+ * this save file keeps.
+ */
+const outfitSchema: z.ZodType<Outfit> = z
+  .partialRecord(z.enum(WEAR_SLOTS as [WearSlot, ...WearSlot[]]), z.string())
+  .catch({});
+
 const welcomeSchema = z
   .object({
     /** Step ids the player has cleared, in no particular order. */
@@ -163,6 +180,8 @@ const persistedSchema = z.object({
   owned: ownedSchema.default({}),
   /** The player's own height and build, seeded from the character they pick. */
   build: buildSchema.default(DEFAULT_BUILD),
+  /** What they are wearing, by slot. Defaulted so an older save still loads. */
+  outfit: outfitSchema.default(BARE),
 });
 export type PersistedProfile = z.infer<typeof persistedSchema>;
 
@@ -194,6 +213,7 @@ const DEFAULTS: PersistedProfile = {
   coached: false,
   owned: {},
   build: DEFAULT_BUILD,
+  outfit: BARE,
 };
 
 /**
@@ -252,6 +272,13 @@ export interface ProfileStore extends PersistedProfile {
   readonly buy: (itemId: string) => boolean;
   /** Uses one up. Nothing happens if the player does not have it. */
   readonly consume: (itemId: string) => void;
+  /**
+   * Puts an owned wearable on. Anything already in that slot comes off, and
+   * an item the player does not own, or cannot wear, changes nothing.
+   */
+  readonly wear: (itemId: string) => void;
+  /** Takes whatever is in a slot off. */
+  readonly takeOff: (slot: WearSlot) => void;
   /** Adds to the lifetime counters the stats screen reads. */
   readonly addStats: (delta: Partial<PlayerStats>) => void;
   /** Remembers whether the in-flat control tips have been seen. */
@@ -300,6 +327,21 @@ export const useProfile = create<ProfileStore>((set, get) => ({
     if (held === 1) delete next[itemId];
     else next[itemId] = held - 1;
     set({ owned: next });
+    write(snapshot(get()));
+  },
+
+  wear: (itemId) => {
+    if ((get().owned[itemId] ?? 0) <= 0) return;
+    const next = equip(get().outfit, itemId);
+    if (next === get().outfit) return;
+    set({ outfit: next });
+    write(snapshot(get()));
+  },
+
+  takeOff: (slot) => {
+    const next = unequip(get().outfit, slot);
+    if (next === get().outfit) return;
+    set({ outfit: next });
     write(snapshot(get()));
   },
 
@@ -359,6 +401,7 @@ function snapshot(store: ProfileStore): PersistedProfile {
     coached: store.coached,
     owned: store.owned,
     build: store.build,
+    outfit: store.outfit,
   };
 }
 

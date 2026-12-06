@@ -89,3 +89,66 @@
     opacity: 1;
   }
 }
+
+/* --- what the flat holds ------------------------------------------------ */
+
+.doing {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  margin-top: var(--s-3);
+  list-style: none;
+}
+
+.doingRow {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--s-1) var(--s-2);
+  padding: var(--s-2) var(--s-3);
+  border: 1px solid var(--c-night-line);
+  border-radius: var(--radius-m);
+  background: var(--c-night-lift);
+}
+
+.doingName {
+  font-family: var(--font-display);
+  font-size: var(--t-body);
+  font-weight: 700;
+  color: var(--c-cream);
+}
+
+.doingMeta {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+}
+
+.doingLine {
+  grid-column: 1 / -1;
+  font-size: var(--t-small);
+  color: var(--c-cream-soft);
+}
+
+.chore,
+.need,
+.minutes {
+  font-size: var(--t-small);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.chore {
+  padding: 0 var(--s-2);
+  border-radius: var(--radius-pill);
+  background: var(--c-gold);
+  color: var(--c-ink);
+}
+
+.need {
+  color: var(--need-tone);
+}
+
+.minutes {
+  color: var(--c-cream-soft);
+  font-variant-numeric: tabular-nums;
+}

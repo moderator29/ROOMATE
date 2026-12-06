@@ -51,6 +51,7 @@ export function SettingsScreen(): React.JSX.Element {
   const setSetting = useProfile((s) => s.setSetting);
   const reset = useProfile((s) => s.reset);
   const resetWelcome = useProfile((s) => s.resetWelcome);
+  const setCoached = useProfile((s) => s.setCoached);
   const pushToast = useToasts((s) => s.push);
   const [confirming, setConfirming] = useState(false);
   const [about, setAbout] = useState(false);
@@ -196,6 +197,24 @@ export function SettingsScreen(): React.JSX.Element {
       <div className={styles.columns}>
         <Panel title={t('settings.feel.heading')}>
           <div className={styles.group}>
+            <span className={styles.label}>{t('settings.stick.heading')}</span>
+            <div className={styles.segments}>
+              <SegmentedControl
+                label={t('settings.stick.heading')}
+                options={[
+                  { id: 'left', label: t('settings.stick.left') },
+                  { id: 'right', label: t('settings.stick.right') },
+                ]}
+                value={settings.stickSide}
+                onChange={(stickSide) => {
+                  setSetting('stickSide', stickSide);
+                }}
+                block
+                testId="stick-side-control"
+              />
+            </div>
+            <p className={styles.note}>{t('settings.stick.note')}</p>
+            <div className={styles.divider} />
             <Toggle
               label={t('settings.haptics.label')}
               hint={vibration ? t('settings.haptics.hint') : t('settings.haptics.unsupported')}
@@ -207,6 +226,22 @@ export function SettingsScreen(): React.JSX.Element {
               }}
               testId="haptics-toggle"
             />
+          </div>
+        </Panel>
+
+        <Panel title={t('settings.coach.heading')}>
+          <p className={styles.note}>{t('settings.coach.note')}</p>
+          <div className={styles.danger}>
+            <Button
+              variant="secondary"
+              onClick={() => {
+                setCoached(false);
+                pushToast(t('settings.coach.toast'));
+              }}
+              testId="replay-tips-button"
+            >
+              {t('settings.coach.action')}
+            </Button>
           </div>
         </Panel>
 

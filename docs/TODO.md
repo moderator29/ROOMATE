@@ -1223,3 +1223,57 @@ measurement taken here needs the mechanism read before it is believed.
       the landscape layout, and the phone in landscape must not be a mess.
       If the phone is a mess, the answer is a landscape phone layout, not
       the lock back on. Cannot be checked from this container at all.
+
+## 6 Dec 2026 — Lane B: queue 5, the economy lands and the day is measured
+
+Not committed by me; the lead owns git. `packages/sim/src` and
+`game/localGame.ts` were lent to me for this round and are handed back.
+
+- [x] **Owning something means something.** Three consumables now change the
+      simulation: noodles (+34 hunger, -2 sanity), coffee (+26 energy, +4
+      sanity), biscuit tin (+16 hunger, +9 sanity). Numbers in
+      `packages/content` (`SHOP_ITEMS[].use`), rule in
+      `packages/sim/src/items/useItem.ts`, 11 tests including the last one,
+      a full need, a keepsake and an item the shop has never heard of.
+- [x] **They are used in the flat, where a need exists.** A "In your
+      pockets" block in the pause sheet (`screens/parts/Pockets.tsx`): one
+      row per thing, what it fills, one button. Using one closes the sheet,
+      the raccoon says a line, the bar moves and a confirm sound plays.
+      The shell Inventory no longer has a Use button that only deleted the
+      item; it says what each thing fills and where it is used.
+- [x] **The seam held.** New intent `GameApi.useItem(itemId, held)`; the
+      flat answers through the store (`GameState.itemUse`), not a return
+      value, so a server implementation needs no new shape. `FlatGame` now
+      provides the running game to the screen's own overlays through
+      `game/GameApiContext.tsx` rather than drilling it.
+- [x] **The clock: the clamp was doing two jobs.** The loop always used real
+      elapsed time, so the day was never frame-count driven — but the
+      stall guard was 0.1 s, which also capped the clock below 10 fps. Now
+      `CLOCK.maxFrameSeconds` (0.25 s) guards stalls only and the loop
+      resets its stopwatch on `visibilitychange`. Measured here at ~8 fps:
+      before 92.5 real s = 46 sim minutes (75% of correct), after 92.2 real
+      s = 61 sim minutes (99.3%). Guard:
+      `packages/sim/src/clock/stepper.test.ts` — 60 fps and 30 fps over the
+      same wall clock must land on the same hour.
+- [x] **A second committed e2e: `tests/e2e/day-recap.spec.ts`.** The recap
+      screen (grade, receipts folded away then itemised with a time and a
+      signed amount, a way on) and where a finished day goes afterwards
+      (Events log, the Stats week, the season table stops being empty). It
+      does not sit through a 36-minute day and says so in its header; the
+      day's length is covered by the stepper test.
+- [x] **The placeholder sweep, all 13 reachable routes.** Findings and fixes
+      in the report. Fixed here: the brand spelling (nine player-facing
+      strings said "roommate" against the 5 Dec decision), the Friends
+      invite button that only toasted "Invites open when the flat does",
+      the Inventory empty line promising stolen snacks, and the Inventory
+      Use button.
+- [x] **Decisions written down.** Three dated entries in `docs/DECISIONS.md`:
+      the 14:00 start (with what was tried first and the consequence that
+      nobody sees the flat in morning light), greet reach and the quest
+      target; the item-use design; the clock clamp.
+- [ ] **Keepsakes in the room: scoped, not built.** What is needed is in
+      `docs/IDEAS.md` and in my report. It needs one thing from `scene/`
+      that I cannot write: a prop that can be placed from data at runtime.
+- [ ] **Not mine:** `ui/CoinChip.tsx` — the "Get more coins" button has no
+      visible focus ring, and its label promises coins the shop cannot
+      give; it goes to the shop, which spends them. Lane C.

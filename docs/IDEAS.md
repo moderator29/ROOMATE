@@ -585,3 +585,35 @@ their grey capsule.
   It is the one piece of text a player has to give to a friend, and right now
   it appears in the address bar. Small, and it is the first thing two people
   playing together will touch.
+
+## 6 Dec 2026 — Lane B, queue 5
+
+- **Keepsakes standing in the flat (scoped).** The plant, the rug, the lamp
+  and the speaker should appear in the room once bought. The data and the
+  state are small and mine: a `KEEPSAKE_SPOT` table in `packages/content`
+  giving each keepsake item id a room, a position and a facing in Flat 3B,
+  and `profile.owned` already says what is owned, so nothing new has to be
+  persisted for a first pass. What I cannot write is the other half, in
+  `scene/`: a component that reads the owned list and draws those props at
+  those spots, using the prop meshes the room already has. Two further
+  steps once that exists, in order: an interaction on the ones that deserve
+  one (the lamp is a light, the speaker lifts social), and letting the
+  player choose the spot instead of the table. Medium, and it is the
+  strongest reason to spend coins we could ship this week.
+- **A need the shop cannot reach.** Hygiene has no consumable. A bar of soap
+  or a dry shampoo would complete the set and make the shower less of a
+  chore gate. Tiny: one entry in `SHOP_ITEMS` with a `use`.
+- **Show the effect before the coins are spent.** The shop tile says a joke
+  and a price; now that items do something, it should say what, in the same
+  place on every tile, the way the pocket rows do. Small.
+- **A fast-forward for demos, not for players.** The e2e cannot watch a day
+  turn because a day is 36 real minutes. A dev-only time scale on the loop
+  (behind `import.meta.env.DEV`, off in any build a player sees) would let
+  the suite test the rollover, the recap and the rent falling due for real.
+  Small, and it would retire the biggest untested chain in the project.
+- **One honest spelling sweep.** The 5 Dec decision makes the in-world word
+  "roomate". Nine player-facing strings had drifted back to "roommate" and
+  are fixed, but the internal identifiers (`roommatesMet`, `roommates-met`,
+  `roommate-stack`) still use the ordinary spelling, as that decision
+  allows. Worth one rename pass when the fleet is idle, so a new engineer
+  does not re-learn which spelling goes where. Small but wide.

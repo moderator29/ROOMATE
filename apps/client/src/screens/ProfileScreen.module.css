@@ -103,3 +103,10 @@
   border-color: var(--c-jade);
   color: var(--c-jade);
 }
+
+/* The personality in the player's own words, under the name. */
+.blurb {
+  margin-top: var(--s-1);
+  font-size: var(--t-small);
+  color: var(--c-gold);
+}

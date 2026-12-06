@@ -34,7 +34,7 @@ export const DESTINATIONS: readonly DestinationDef[] = [
     nameId: 'destination.flat3b.name',
     name: 'Flat 3B',
     lineId: 'destination.flat3b.line',
-    line: 'Home. Four raccoons, one kitchen, rent on Friday.',
+    line: 'Home. Four raccoons, one kitchen, rent every week.',
     icon: 'home',
     state: 'open',
     actionId: 'destination.action.enter',

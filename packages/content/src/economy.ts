@@ -7,6 +7,7 @@
  */
 
 import { coins } from './money.js';
+import type { NeedKey } from './needs.js';
 
 export const ECONOMY = {
   /**
@@ -117,6 +118,12 @@ export interface DayGradeBand {
   readonly atLeast: number;
   /** One line, twelve words or fewer, said to the player. */
   readonly line: string;
+  /**
+   * Other ways of saying the same thing. A player finishing seven days in a
+   * row should not read the same sentence seven times, so the recap picks
+   * one by day number and the whole week reads as if somebody wrote it.
+   */
+  readonly lines: readonly string[];
 }
 
 /**
@@ -138,11 +145,56 @@ export const DAY_SCORE_WEIGHTS = {
 export const DAY_CHORE_TARGET = 4;
 
 export const DAY_GRADES: readonly DayGradeBand[] = [
-  { grade: 'S', atLeast: 90, line: 'A perfect day in a flat that does not do perfect.' },
-  { grade: 'A', atLeast: 75, line: 'Strong day. Somebody even said thank you.' },
-  { grade: 'B', atLeast: 58, line: 'Fine. The flat is still standing and so are you.' },
-  { grade: 'C', atLeast: 40, line: 'Scraped through. The sink has opinions.' },
-  { grade: 'D', atLeast: 0, line: 'Rough one. Tomorrow is a fresh pile of dishes.' },
+  {
+    grade: 'S',
+    atLeast: 90,
+    line: 'A perfect day in a flat that does not do perfect.',
+    lines: [
+      'A perfect day in a flat that does not do perfect.',
+      'Nothing broke. Nobody argued. Suspicious.',
+      'The flat has never looked like this. Enjoy it.',
+    ],
+  },
+  {
+    grade: 'A',
+    atLeast: 75,
+    line: 'Strong day. Somebody even said thank you.',
+    lines: [
+      'Strong day. Somebody even said thank you.',
+      'Good work. The bins went out on their own schedule.',
+      'Clean flat, full fridge, nobody crying. A win.',
+    ],
+  },
+  {
+    grade: 'B',
+    atLeast: 58,
+    line: 'Fine. The flat is still standing and so are you.',
+    lines: [
+      'Fine. The flat is still standing and so are you.',
+      'Not bad. The washing up is only a little behind.',
+      'Solid day. One mug remains unexplained.',
+    ],
+  },
+  {
+    grade: 'C',
+    atLeast: 40,
+    line: 'Scraped through. The sink has opinions.',
+    lines: [
+      'Scraped through. The sink has opinions.',
+      'Close one. The bin is starting to take up space.',
+      'You got away with it. Again.',
+    ],
+  },
+  {
+    grade: 'D',
+    atLeast: 0,
+    line: 'Rough one. Tomorrow is a fresh pile of dishes.',
+    lines: [
+      'Rough one. Tomorrow is a fresh pile of dishes.',
+      'Hard day. Even the plant looks disappointed.',
+      'That went badly. The flat noticed.',
+    ],
+  },
 ];
 
 /** Which shelf an item sits on in the corner shop. */
@@ -176,7 +228,27 @@ export interface ShopItemDef {
     | 'toolbox';
   /** True for a thing you use up, false for a thing you keep. */
   readonly consumable: boolean;
+  /**
+   * What using one does to the raccoon holding it, and what he says about
+   * it. Only consumables carry this; a rug does nothing when you "use" it.
+   *
+   * The numbers are deliberately smaller than the flat's own interactions:
+   * cooking a proper meal is worth more than a pot of noodles, so the shop
+   * is a convenience, never the efficient way to live.
+   */
+  readonly use?: {
+    readonly needDeltas: Partial<Record<NeedKey, number>>;
+    /** Twelve words or fewer: it is a speech bubble. */
+    readonly line: string;
+  };
 }
+
+/** What the game says when using an item cannot do anything. */
+export const ITEM_USE_REFUSAL = {
+  none: 'You have none left.',
+  noEffect: 'That is for keeping, not for using.',
+  full: 'No point. You are fine as you are.',
+} as const;
 
 export const SHOP_CATEGORY_LABEL: Readonly<Record<ShopCategory, string>> = {
   food: 'Food',
@@ -201,6 +273,10 @@ export const SHOP_ITEMS: readonly ShopItemDef[] = [
     price: coins(35),
     icon: 'noodles',
     consumable: true,
+    use: {
+      needDeltas: { hunger: 34, sanity: -2 },
+      line: 'Noodles. Not dinner, but it stops the growling.',
+    },
   },
   {
     id: 'good-coffee',
@@ -210,6 +286,10 @@ export const SHOP_ITEMS: readonly ShopItemDef[] = [
     price: coins(70),
     icon: 'coffee',
     consumable: true,
+    use: {
+      needDeltas: { energy: 26, sanity: 4 },
+      line: 'That is better. The day can start now.',
+    },
   },
   {
     id: 'biscuit-tin',
@@ -219,6 +299,10 @@ export const SHOP_ITEMS: readonly ShopItemDef[] = [
     price: coins(95),
     icon: 'snack',
     consumable: true,
+    use: {
+      needDeltas: { hunger: 16, sanity: 9 },
+      line: 'One biscuit. Fine, three. Nobody was counting.',
+    },
   },
   {
     id: 'desk-lamp',

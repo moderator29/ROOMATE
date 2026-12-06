@@ -16,9 +16,39 @@ export const CLOCK = {
   secondsPerSimHour: 90,
   /** Minutes in a sim day. Real minutes, so the clock chip reads like a clock. */
   minutesPerDay: 1440,
-  /** A new raccoon arrives mid-morning, with the whole day in front of it. */
+  /**
+   * The most real time one frame may hand the simulation, in seconds.
+   *
+   * Two different jobs used to share one number, and it was set for the
+   * first: a tab that has been hidden for ten minutes must not come back
+   * and fast-forward the whole day in a single step. The loop now resets
+   * its stopwatch when the tab becomes visible again, so the clamp is only
+   * a guard against a stall, and it can be the generous number instead of
+   * the tight one.
+   *
+   * What it costs: any real time beyond this in one frame is dropped, never
+   * replayed, so below about four frames a second the clock runs slow. That
+   * is a deliberate trade. Our floor is 30 fps on a mid-range Android, where
+   * a frame is 33ms and nothing is clamped at all; only a software renderer
+   * or a device far under the floor ever reaches this number, and on one of
+   * those a day that runs slow is better than a day that jumps.
+   */
+  maxFrameSeconds: 0.25,
+  /**
+   * A new raccoon moves in after lunch.
+   *
+   * It used to be nine in the morning, which looked right on the clock chip
+   * and was wrong for the game: the Freeloader sleeps until noon, a sleeping
+   * raccoon cannot be greeted, and the opening quest — say hello to everyone
+   * who lives here — was therefore impossible for the first twenty real
+   * minutes of a session. Two in the afternoon is the first hour all three
+   * are up: the Boss is working, the Bill-Payer is about, and the Freeloader
+   * is awake and doing nothing, which is exactly who he is. It also leaves
+   * ten sim hours before the day turns, so a first session still reaches the
+   * evening and the day's recap.
+   */
   startDay: 1,
-  startHour: 9,
+  startHour: 14,
   /**
    * Phase boundaries, as the hour each phase begins. Night wraps midnight,
    * which is why it is last and why `nightStart` is the largest number.

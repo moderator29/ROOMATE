@@ -78,11 +78,17 @@ export const QUESTS: readonly QuestDef[] = [
   },
   {
     id: 'meet-the-roommates',
-    title: 'Meet the Roommates',
-    condition: 'Say hello to everyone who lives here.',
+    title: 'Meet the Roomates',
+    condition: 'Say hello to the other two. Both are home.',
     done: 'You know everyone here now. For better or worse.',
     kind: 'roommates-met',
-    target: 3,
+    /*
+     * Two, not three. The player takes one of the flat's slots, so two
+     * roommates are drawn in the room with him, and a target of three left
+     * the quest at two thirds for a player who had met everybody there was
+     * to meet.
+     */
+    target: 2,
     dueDay: 2,
     reward: coins(80),
     order: 5,

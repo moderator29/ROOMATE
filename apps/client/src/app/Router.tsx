@@ -27,7 +27,6 @@ import styles from './Router.module.css';
  * Imported for its side effect: the global rules behind the text-size and
  * high-contrast settings. It exports no class names.
  */
-import '../screens/parts/accessibility.module.css';
 
 /** The flat pulls in three.js, so it only loads once a player asks for it. */
 const FlatScreen = lazy(async () => {

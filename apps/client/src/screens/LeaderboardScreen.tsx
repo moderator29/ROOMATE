@@ -1,6 +1,16 @@
 import { Medal, Trophy } from 'lucide-react';
 import { t } from '@roomate/content';
-import { Avatar, Badge, EmptyState, Meter, Panel, Screen, TabBar, useCountUp } from '../ui/index.ts';
+import {
+  Avatar,
+  Badge,
+  Button,
+  EmptyState,
+  Meter,
+  Panel,
+  Screen,
+  TabBar,
+  useCountUp,
+} from '../ui/index.ts';
 import { SHELL_TABS } from './navigation.tsx';
 import { useProfile } from '../state/profile.ts';
 import { useDayRecap } from '../state/dayRecap.ts';
@@ -53,15 +63,30 @@ export function LeaderboardScreen(): React.JSX.Element {
       }
     >
       {history.length === 0 ? (
-        <Panel title={t('leaderboard.season')} fill>
-          <div className={styles.centre}>
-            <EmptyState
-              icon={<Trophy size={40} strokeWidth={2} />}
-              title={t('leaderboard.empty.title')}
-              line={t('leaderboard.empty.line')}
-              testId="leaderboard-empty"
-            />
-          </div>
+        /*
+         * A short card, not a filled panel. Empty, this screen used to be a
+         * trophy adrift in a violet rectangle two thirds of a phone tall,
+         * which reads as a page that failed to load rather than a season
+         * nobody has played yet. It also now offers the way out of being
+         * empty.
+         */
+        <Panel title={t('leaderboard.season')}>
+          <EmptyState
+            icon={<Trophy size={40} strokeWidth={2} />}
+            title={t('leaderboard.empty.title')}
+            line={t('leaderboard.empty.line')}
+            action={
+              <Button
+                onClick={() => {
+                  go('play');
+                }}
+                testId="leaderboard-play"
+              >
+                {t('leaderboard.empty.action')}
+              </Button>
+            }
+            testId="leaderboard-empty"
+          />
         </Panel>
       ) : (
         <>

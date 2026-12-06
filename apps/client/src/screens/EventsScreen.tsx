@@ -7,17 +7,7 @@ import {
   t,
   type QuestDef,
 } from '@roomate/content';
-import {
-  Badge,
-  Button,
-  Chip,
-  EmptyState,
-  Panel,
-  Screen,
-  TabBar,
-  cx,
-  vars,
-} from '../ui/index.ts';
+import { Badge, Button, Chip, EmptyState, Panel, Screen, TabBar, cx, vars } from '../ui/index.ts';
 import { SHELL_TABS } from './navigation.tsx';
 import { useProfile } from '../state/profile.ts';
 import { useDayRecap, type DaySummary } from '../state/dayRecap.ts';
@@ -157,7 +147,13 @@ export function EventsScreen(): React.JSX.Element {
                 <span className={styles.questLine}>{done ? quest.done : quest.condition}</span>
                 <span className={styles.note}>
                   {t('events.quest.due')} {quest.dueDay} ·{' '}
-                  <img className={styles.coin} src="/brand/coin.svg" alt="" width={16} height={16} />
+                  <img
+                    className={styles.coin}
+                    src="/brand/coin.svg"
+                    alt=""
+                    width={16}
+                    height={16}
+                  />
                   {formatCoinsFull(quest.reward)}
                 </span>
               </li>
@@ -201,7 +197,13 @@ export function EventsScreen(): React.JSX.Element {
                 </span>
                 <span className={styles.note}>
                   {day.choresDone} / {DAY_CHORE_TARGET} · {day.cleanliness}% ·{' '}
-                  <img className={styles.coin} src="/brand/coin.svg" alt="" width={16} height={16} />
+                  <img
+                    className={styles.coin}
+                    src="/brand/coin.svg"
+                    alt=""
+                    width={16}
+                    height={16}
+                  />
                   {formatCoinsFull(day.balanceEnd)}
                 </span>
                 <span className={styles.logLine}>{day.line}</span>

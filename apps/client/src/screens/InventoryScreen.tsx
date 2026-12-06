@@ -1,19 +1,9 @@
-import { Backpack, BadgeCheck } from 'lucide-react';
+import { Backpack, BadgeCheck, Utensils } from 'lucide-react';
 import { SHOP_ITEMS, formatCoinsFull, t } from '@roomate/content';
-import {
-  Badge,
-  Button,
-  EmptyState,
-  Panel,
-  Screen,
-  TabBar,
-  feedback,
-  vars,
-} from '../ui/index.ts';
+import { Badge, Button, EmptyState, Panel, Screen, TabBar, vars } from '../ui/index.ts';
 import { SHELL_TABS } from './navigation.tsx';
 import { useProfile } from '../state/profile.ts';
 import { isRoute, useRouter } from '../state/router.ts';
-import { useToasts } from '../state/toasts.ts';
 import { ItemIcon } from './parts/itemIcons.tsx';
 import { SubHeader } from './SubHeader.tsx';
 import styles from './parts/itemGrid.module.css';
@@ -29,8 +19,6 @@ export function InventoryScreen(): React.JSX.Element {
   const go = useRouter((s) => s.go);
   const back = useRouter((s) => s.back);
   const owned = useProfile((s) => s.owned);
-  const consume = useProfile((s) => s.consume);
-  const pushToast = useToasts((s) => s.push);
 
   const held = SHOP_ITEMS.map((item) => ({ item, count: owned[item.id] ?? 0 })).filter(
     (entry) => entry.count > 0,
@@ -116,20 +104,18 @@ export function InventoryScreen(): React.JSX.Element {
                 <span className={styles.name}>{item.name}</span>
                 <span className={styles.line}>{item.line}</span>
                 <div className={styles.foot}>
-                  {item.consumable ? (
-                    <Button
-                      size="s"
-                      variant="secondary"
-                      feedback="none"
-                      onClick={() => {
-                        consume(item.id);
-                        feedback('confirm');
-                        pushToast(t('inventory.used.toast'), 'success');
-                      }}
-                      testId={`inventory-use-${item.id}`}
-                    >
+                  {item.use !== undefined ? (
+                    /*
+                     * Not a button. Using a thing changes how the raccoon
+                     * feels, and that only means something while a day is
+                     * running — so it happens in the flat's pause sheet,
+                     * where the bar moves in front of you. A Use button out
+                     * here would only delete the item.
+                     */
+                    <span className={styles.ownedTag} data-testid={`inventory-use-${item.id}`}>
+                      <Utensils size={16} strokeWidth={2.6} aria-hidden />
                       {t('inventory.use')}
-                    </Button>
+                    </span>
                   ) : (
                     <span className={styles.ownedTag}>
                       <BadgeCheck size={16} strokeWidth={2.6} aria-hidden />

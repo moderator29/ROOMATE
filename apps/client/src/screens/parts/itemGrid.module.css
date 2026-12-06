@@ -152,6 +152,28 @@
   }
 }
 
+/*
+ * On a phone the price and the action never share a line.
+ *
+ * Two columns at 360px leave about 150px inside a tile, which a price and a
+ * BUY button do not both fit on, so `flex-wrap` dropped the button under the
+ * price in some tiles and not others and the stock read as a ragged wall.
+ * Stacked below 480px, every tile in a row puts its action at the same
+ * height, and the button gets the full tile width to be pressed with.
+ */
+@media (max-width: 479px) {
+  .foot {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s-2);
+    justify-items: stretch;
+  }
+
+  .foot button {
+    width: 100%;
+  }
+}
+
 /* A price is a gold coin mark and a number, never a currency symbol. */
 .coin {
   display: inline-block;

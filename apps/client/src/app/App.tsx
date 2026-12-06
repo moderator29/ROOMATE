@@ -46,7 +46,7 @@ export function App(): React.JSX.Element {
   }
 
   if (isDev && query.has('recap')) {
-    return <DevRecap />;
+    return <DevRecap mode={query.get('recap') ?? undefined} />;
   }
 
   if (isDev && query.has('error')) {

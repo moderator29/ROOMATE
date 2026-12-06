@@ -516,3 +516,92 @@ requirement broken.
 device behaviour and this container has no device. This needs ten seconds on
 a real tablet and a real phone before launch, and it is in `docs/TODO.md` as
 such.
+
+## 2026-12-06 — The day starts at two in the afternoon, and saying hello reaches three metres
+
+Three changes, one problem: the first thing ROOMATE asks a player to do could
+not be done.
+
+**The start hour moves from 09:00 to 14:00** (`CLOCK.startHour`). The opening
+quest is "Meet the Roomates", greeting is a verb the player presses, and a
+sleeping raccoon is deliberately not greetable. The Freeloader sleeps until
+noon. At a nine o'clock start the quest was therefore impossible for the
+first twenty real minutes of a session — longer than any demo. Two in the
+afternoon is the first hour all three are awake and the first hour the
+Freeloader is up and doing nothing, which is exactly who he is.
+
+What was tried first and rejected: giving the Freeloader a short morning
+band so he is up at nine. It broke two tests in `packages/sim`
+(`agents.test.ts` "keeps the three on their own hours" and `schedule.test.ts`
+"keeps the three roommates on different hours"), because the cast's hours are
+deliberately staggered and the morning is the Bill-Payer's. The schedule was
+right; the start hour was wrong.
+
+The consequence, and it is a real one: **nobody now sees Flat 3B in the
+morning light at the start of a session.** A session begins in flat
+afternoon sun, reaches dusk after about six real minutes and night after
+twelve. The morning only arrives if a player stays through a whole day. If
+the founder wants the first frame to be morning, the fix is the Freeloader's
+schedule plus the two sim tests, not this line.
+
+Ten sim hours are left before the day turns, which is twelve to fifteen real
+minutes of play — unchanged by the frame-rate work below, because the day is
+real-time driven and was never frame-count driven.
+
+**Greet reach moves from 2.0 m to 3.0 m** (`INTERACT.greetMetres`). At two
+metres a roommate crossing the room put the Say Hello button on screen for
+about a second, which is not a button, it is a reflex test. Measured in the
+browser at three metres, both greetings land 2.4 s and 4.5 s after spawn.
+
+**The quest target moves from 3 to 2** (`quests.ts`, `meet-the-roommates`).
+The flat holds three raccoons and the player is one of them, so three was
+unreachable by exactly one. The condition line says "the other two" now, so
+the number on screen and the number in the data agree.
+
+All three are proved by `tests/e2e/opening-quest.spec.ts`, which presses the
+real button in a real browser.
+
+## 2026-12-06 — Shop items change the simulation, and the rules live in the sim
+
+Owning a thing did nothing: the shop took coins and the inventory counted
+tins. Three consumables now have effects — noodles fill hunger, coffee gives
+energy back and a little sanity, the biscuit tin is mostly comfort — and the
+decision is where each piece lives.
+
+The numbers are in `packages/content` (`SHOP_ITEMS[].use`), the rule is in
+`packages/sim` (`items/useItem.ts`), and neither knows about React. The rule
+refuses three things on purpose: nothing held, a keepsake rather than a
+consumable, and a need that is already full — spending your last pot of
+noodles for no change is the kind of thing a player does not forgive.
+
+They are used **in the flat**, from the pause sheet, not from the Inventory
+screen in the shell. A need only exists while a day is running, so a Use
+button in the shell could only delete the item; the Inventory now says what
+each thing fills and where it is used instead. The effects are deliberately
+smaller than the flat's own interactions, so the shop is a convenience and
+never the efficient way to live.
+
+The intent goes through `GameApi` like every other intent, and the flat
+answers through the store (`GameState.itemUse`) rather than returning a
+value, so a server-backed implementation needs no new shape.
+
+## 2026-12-06 — The per-frame clamp is a stall guard, not a speed limit
+
+`localGame`'s loop has always driven the sim with real elapsed seconds, so a
+ROOMATE day is 36 real minutes at any frame rate above the clamp. The clamp
+itself was `1/10` of a second and was doing two jobs: guarding against a tab
+that had been hidden for ten minutes handing the sim a 600-second step, and,
+accidentally, capping the clock below 10 fps.
+
+Split in two. The loop resets its stopwatch on `visibilitychange`, so coming
+back from a hidden tab costs nothing, and the clamp moves to
+`CLOCK.maxFrameSeconds` (0.25 s) as a stall guard only. Time past the clamp
+in one frame is dropped and never replayed, so below about four frames a
+second the clock still runs slow — a chosen trade, written where the number
+is. Our floor is 30 fps, where a frame is 33 ms and nothing is clamped.
+
+Measured in this container under software rendering, at about 8 fps: before,
+92.5 real seconds advanced the clock 46 sim minutes (75% of the 61.7 it
+should be); after, 92.2 real seconds advanced it 61 sim minutes (99.3% of
+61.4). `packages/sim/src/clock/stepper.test.ts` is the guard: the same wall
+clock at 60 fps and at 30 fps must land on the same hour.

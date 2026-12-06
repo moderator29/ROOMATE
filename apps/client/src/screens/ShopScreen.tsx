@@ -172,7 +172,7 @@ export function ShopScreen(): React.JSX.Element {
                   </div>
                   {item.consumable && held > 0 ? (
                     <span className={styles.badge}>
-                      <Badge tone="jade" label={`${String(held)} in your inventory`}>
+                      <Badge tone="jade" label={`${String(held)} ${t('shop.held').toLowerCase()}`}>
                         {held}
                       </Badge>
                     </span>

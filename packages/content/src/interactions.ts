@@ -161,7 +161,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
     residentsOnly: true,
     tag: 'Take Food',
     verb: 'raid',
-    label: "Eat a roommate's leftovers. Deny everything.",
+    label: "Eat a roomate's leftovers. Deny everything.",
     kinds: ['fridge'],
     durationMinutes: 10,
     needDeltas: { hunger: 18, sanity: 2, social: -4 },
@@ -211,7 +211,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
     id: 'make-coffee',
     tag: 'Make Coffee',
     verb: 'brew',
-    label: 'Coffee: the one roommate that never lets you down.',
+    label: 'Coffee: the one roomate that never lets you down.',
     kinds: ['kettle', 'counter'],
     durationMinutes: 8,
     needDeltas: { energy: 12, sanity: 4, hunger: 3 },
@@ -1173,8 +1173,14 @@ export const INTERACT = {
    * Wider than the reach: you greet someone by walking up to them, not by
    * standing on their feet, and a raccoon who is busy at the sink should
    * still count when you come over to him.
+   *
+   * Three metres, not two. At two, a roommate crossing the room put the
+   * Say Hello button on screen for about a second before walking out of
+   * range again, which measured as a quest a player could not reliably
+   * finish. Across a small flat, calling hello from three metres is what a
+   * person would actually do.
    */
-  greetMetres: 2.0,
+  greetMetres: 3.0,
 } as const;
 
 /** Lines the resolver gives back when a verb cannot run. Real copy, not codes. */

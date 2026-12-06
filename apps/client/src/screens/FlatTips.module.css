@@ -1,0 +1,72 @@
+/*
+ * The two control tips, sitting just clear of the thumb zone.
+ *
+ * The layer never takes a touch: a line explaining the stick must not be the
+ * thing that swallows the first drag at it. One tip shows at a time, so the
+ * room is never buried under instructions.
+ */
+
+.layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 6;
+}
+
+.tip {
+  position: absolute;
+  max-width: 11rem;
+  padding: var(--s-2) var(--s-3);
+  border: 2px solid var(--c-violet);
+  border-radius: var(--radius-m);
+  background: rgb(18 14 38 / 92%);
+  box-shadow: var(--shadow-card);
+  color: var(--c-cream);
+  font-family: var(--font-display);
+  font-size: var(--t-small);
+  font-weight: 700;
+  line-height: 1.25;
+  text-wrap: balance;
+  animation: tipIn var(--dur-slow) var(--ease-back) backwards;
+  transition:
+    opacity var(--dur-base) var(--ease-out),
+    transform var(--dur-base) var(--ease-out);
+}
+
+/* Beside the stick, clear of the pad the thumb lands in. */
+.move {
+  bottom: calc(var(--safe-bottom) + 11.5rem);
+}
+
+/* Above the action cluster, clear of the prompt chip under it. */
+.act {
+  bottom: calc(var(--safe-bottom) + 19rem);
+}
+
+.left {
+  left: calc(var(--safe-left) + var(--s-4));
+}
+
+.right {
+  right: calc(var(--safe-right) + var(--s-4));
+  text-align: right;
+}
+
+/* Done: the line steps back rather than sitting under the thumb. */
+.done {
+  opacity: 0;
+  transform: translateY(-0.5rem) scale(0.96);
+}
+
+@keyframes tipIn {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem) scale(0.94);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tip {
+    animation: none;
+  }
+}

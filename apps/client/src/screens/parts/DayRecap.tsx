@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Brush, Coins, Moon, Sparkles, Users } from 'lucide-react';
+import { Brush, Coins, Moon, ScrollText, Sparkles, Users } from 'lucide-react';
 import {
   DAY_CHORE_TARGET,
   ECONOMY,
@@ -8,8 +8,15 @@ import {
   t,
   type DayGrade,
 } from '@roomate/content';
+import { formatClock } from '@roomate/sim';
 import { Button, Meter, cx, feedback, useCountUp, useReducedMotion, vars } from '../../ui/index.ts';
-import { useDayRecap, type DaySummary } from '../../state/dayRecap.ts';
+import {
+  endsLeaseWeek,
+  summariseWeek,
+  useDayRecap,
+  type DaySummary,
+} from '../../state/dayRecap.ts';
+import { WeekRecap } from './WeekRecap.tsx';
 import styles from './DayRecap.module.css';
 
 export interface DayRecapProps {
@@ -61,9 +68,18 @@ function Row({
   );
 }
 
-function Recap({ summary, onLeave }: { summary: DaySummary; onLeave: () => void }): React.JSX.Element {
+function Recap({
+  summary,
+  onContinue,
+  onLeave,
+}: {
+  summary: DaySummary;
+  onContinue: () => void;
+  onLeave: () => void;
+}): React.JSX.Element {
   const dismiss = useDayRecap((s) => s.dismiss);
   const reduced = useReducedMotion();
+  const [receipts, setReceipts] = useState(false);
   const [stage, setStage] = useState(reduced ? STAGES : 0);
   const score = useCountUp(stage > 0 ? summary.score : 0);
   const earned = useCountUp(stage > 2 ? summary.purseEarned : 0);
@@ -154,6 +170,45 @@ function Recap({ summary, onLeave }: { summary: DaySummary; onLeave: () => void 
               value={formatCoinsFull(earned)}
               coin
             />
+            <div className={styles.receipts}>
+              <Button
+                size="s"
+                variant="secondary"
+                icon={<ScrollText size={16} strokeWidth={2.6} />}
+                onClick={() => {
+                  setReceipts(!receipts);
+                }}
+                testId="recap-receipts"
+              >
+                {receipts ? t('recap.receipts.close') : t('recap.receipts.open')}
+              </Button>
+              {receipts ? (
+                <ul className={styles.ledger} data-testid="recap-ledger">
+                  {summary.ledger.length === 0 ? (
+                    <li className={styles.rowHint}>{t('recap.receipts.empty')}</li>
+                  ) : (
+                    summary.ledger.map((entry, index) => (
+                      <li key={`${String(entry.minute)}-${String(index)}`} className={styles.entry}>
+                        <span className={styles.entryTime}>
+                          {formatClock({ day: 0, minuteOfDay: entry.minute })}
+                        </span>
+                        <span className={styles.entryLabel}>{entry.label}</span>
+                        <span
+                          className={cx(
+                            styles.entryAmount,
+                            entry.amount < 0 ? styles.out : styles.in,
+                          )}
+                        >
+                          {entry.amount < 0 ? '-' : '+'}
+                          {formatCoinsFull(Math.abs(entry.amount))}
+                        </span>
+                      </li>
+                    ))
+                  )}
+                </ul>
+              ) : null}
+            </div>
+
             <div className={styles.rent}>
               <Meter
                 label={t('recap.rent.heading')}
@@ -188,7 +243,7 @@ function Recap({ summary, onLeave }: { summary: DaySummary; onLeave: () => void 
         </div>
 
         <footer className={styles.foot}>
-          <Button block onClick={dismiss} testId="recap-continue">
+          <Button block onClick={onContinue} testId="recap-continue">
             {t('recap.continue')}
           </Button>
           <Button
@@ -217,6 +272,39 @@ function Recap({ summary, onLeave }: { summary: DaySummary; onLeave: () => void 
  */
 export function DayRecap({ onLeave }: DayRecapProps): React.JSX.Element | null {
   const pending = useDayRecap((s) => s.pending);
+  const history = useDayRecap((s) => s.history);
+  const dismiss = useDayRecap((s) => s.dismiss);
+  const [showingWeek, setShowingWeek] = useState(false);
+
+  // A new recap always opens on the day, never on last week's report card.
+  useEffect(() => {
+    setShowingWeek(false);
+  }, [pending?.day]);
+
   if (pending === null) return null;
-  return <Recap summary={pending} onLeave={onLeave} />;
+
+  // Rent day closes a lease: the day is read first, then the week it ends.
+  if (showingWeek && endsLeaseWeek(pending.day)) {
+    return (
+      <WeekRecap
+        week={summariseWeek(history, pending.day)}
+        onContinue={dismiss}
+        onLeave={() => {
+          dismiss();
+          onLeave();
+        }}
+      />
+    );
+  }
+
+  return (
+    <Recap
+      summary={pending}
+      onContinue={() => {
+        if (endsLeaseWeek(pending.day)) setShowingWeek(true);
+        else dismiss();
+      }}
+      onLeave={onLeave}
+    />
+  );
 }

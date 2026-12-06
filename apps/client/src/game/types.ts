@@ -19,6 +19,12 @@ export interface GameApi {
   readonly interact: (objectId: string, verb: InteractionVerb) => void;
   /** Say hello to a roommate standing within reach. Counts him as met. */
   readonly greet: (characterId: CharacterId) => void;
+  /**
+   * Use one of something carried. `held` comes with the intent because the
+   * pockets live in the player's profile, not in the flat; the flat decides
+   * whether it does anything and reports back through the store.
+   */
+  readonly useItem: (itemId: string, held: number) => void;
   readonly cancelAction: () => void;
   readonly emote: (mark: EmoteMark) => void;
   /** Answer the open event with one of its numbered choices. */

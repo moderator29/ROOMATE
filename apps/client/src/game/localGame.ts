@@ -53,8 +53,10 @@ import {
   seedFromString,
   stepHousehold,
   stepNeeds,
+  frameStepSeconds,
   stepQuests,
   tickClock,
+  useItem,
   daysUntilRent,
   type DirectorState,
   type EventInstance,
@@ -73,6 +75,7 @@ import {
   type AgentView,
   type Bubble,
   type GameState,
+  type ItemUse,
   type Roommate,
 } from './store.ts';
 
@@ -88,8 +91,15 @@ const MESS_OBJECT: Readonly<Record<string, string>> = {
   counter: 'sink',
 };
 
-/** Never step the sim with a huge delta after a tab has been in the background. */
-const MAX_STEP_SECONDS = 1 / 10;
+/*
+ * The per-frame clamp lives in `packages/content` as `CLOCK.maxFrameSeconds`
+ * and is only a guard against a stall: coming back from a hidden tab costs
+ * nothing, because the loop resets its stopwatch on `visibilitychange`
+ * below. Real elapsed time drives the sim, so the day takes the same 36 real
+ * minutes at 30 frames a second as at 60. Below about four frames a second
+ * the clamp starts dropping time and the clock runs slow; that is a chosen
+ * trade, explained where the number is.
+ */
 /** How often the HUD is refreshed. 8 a second is smooth and cheap. */
 const PUSH_INTERVAL_MS = 125;
 /** The chance the director takes its shot at each phase change. */
@@ -116,6 +126,8 @@ interface LocalState {
   eventOutcome: string | null;
   bubbles: Bubble[];
   emote: { mark: EmoteMark; at: number } | null;
+  /** The answer to the last use-this intent, for the screen that sent it. */
+  itemUse: ItemUse | null;
   daysFed: number;
   /** Who the player has said hello to. The opening quest counts these. */
   met: Set<CharacterId>;
@@ -180,6 +192,7 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
     eventOutcome: null,
     bubbles: [],
     emote: null,
+    itemUse: null,
     daysFed: 0,
     met: new Set<CharacterId>(),
     lastPhase: clockPhase(createClock()),
@@ -259,6 +272,7 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
         verb: agent.activity === 'using' ? agent.verb : null,
       })),
       emote: state.emote,
+      itemUse: state.itemUse,
     };
     useGameStore.getState().patch(next);
   }
@@ -391,10 +405,14 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
     if (state.emote && state.emote.at < nowMs - 2200) state.emote = null;
   }
 
+  function onVisible(): void {
+    if (!document.hidden) lastFrameMs = performance.now();
+  }
+
   function loop(nowMs: number): void {
     if (!running) return;
     frame = requestAnimationFrame(loop);
-    const dt = Math.min((nowMs - lastFrameMs) / 1000, MAX_STEP_SECONDS);
+    const dt = frameStepSeconds((nowMs - lastFrameMs) / 1000);
     lastFrameMs = nowMs;
     if (dt <= 0) return;
 
@@ -412,11 +430,15 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
       running = true;
       lastFrameMs = performance.now();
       lastPushMs = 0;
+      // Time spent away is not time in the flat: whatever happened to this
+      // tab while it was hidden, the next frame measures from now.
+      document.addEventListener('visibilitychange', onVisible);
       push();
       frame = requestAnimationFrame(loop);
     },
     stop: () => {
       running = false;
+      document.removeEventListener('visibilitychange', onVisible);
       cancelAnimationFrame(frame);
     },
     onMove: (mover: MoverState) => {
@@ -465,6 +487,21 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
       }
       state.met.add(characterId);
       say(GREETING[characterId] ?? GREETING.default, nowMs, characterId);
+      push();
+    },
+    useItem: (itemId: string, held: number) => {
+      // The flat decides, not the menu: a full raccoon keeps his noodles.
+      const nowMs = performance.now();
+      const result = useItem(state.needs, { [itemId]: held }, itemId);
+      if (!result.ok) {
+        state.itemUse = { itemId, ok: false, reason: result.reason, at: nowMs };
+        say(result.reason, nowMs);
+        push();
+        return;
+      }
+      state.needs = result.effects.needs;
+      state.itemUse = { itemId, ok: true, reason: '', at: nowMs };
+      say(result.effects.line, nowMs);
       push();
     },
     cancelAction: () => {

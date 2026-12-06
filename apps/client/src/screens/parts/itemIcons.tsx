@@ -21,21 +21,23 @@ import type { ShopItemDef } from '@roomate/content';
  * one place a stock item is turned into a glyph. One icon set, Lucide, as
  * the house rules require.
  */
-const GLYPH: Record<ShopItemDef['icon'], React.ComponentType<{ size: number; strokeWidth: number }>> =
-  {
-    noodles: Soup,
-    coffee: Coffee,
-    snack: Cookie,
-    lamp: Lamp,
-    plant: Sprout,
-    rug: Rows3,
-    cap: Shirt,
-    shades: Glasses,
-    chain: Link,
-    gloves: Hand,
-    speaker: Speaker,
-    toolbox: Wrench,
-  };
+const GLYPH: Record<
+  ShopItemDef['icon'],
+  React.ComponentType<{ size: number; strokeWidth: number }>
+> = {
+  noodles: Soup,
+  coffee: Coffee,
+  snack: Cookie,
+  lamp: Lamp,
+  plant: Sprout,
+  rug: Rows3,
+  cap: Shirt,
+  shades: Glasses,
+  chain: Link,
+  gloves: Hand,
+  speaker: Speaker,
+  toolbox: Wrench,
+};
 
 export function ItemIcon({
   icon,

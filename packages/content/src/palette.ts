@@ -4,11 +4,21 @@
  * Tuning values live here, never inside system or component code.
  */
 
+/*
+ * Measured against reference 04, not eyeballed. Sampling the lit areas of
+ * that image gives a floor at hue 19-25 and 15% saturation, a wainscot at
+ * hue 104 and 62% lightness, and an upper wall at hue 113 and 9-13%
+ * saturation. The first pass of this palette had the floor at 42%
+ * saturation and the upper wall at hue 67 — an orange floor under cream
+ * walls, where the reference has a near-neutral warm floor under a pale
+ * grey-green one. These are the reference's own numbers, warmed by a few
+ * points so the flat is ROOMATE's and not a copy.
+ */
 export const PALETTE = {
-  wallGreen: '#7ba169',
-  wallUpper: '#e8ead9',
-  floorWood: '#c49a6e',
-  floorPale: '#ddc9a8',
+  wallGreen: '#90b082',
+  wallUpper: '#d5ded4',
+  floorWood: '#b3a498',
+  floorPale: '#cdc5bc',
   trimWhite: '#f4f2e9',
   woodWarm: '#8a5a3b',
   fabric: '#cf5a44',

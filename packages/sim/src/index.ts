@@ -16,3 +16,4 @@ export * from './ai/reservations.js';
 export * from './ai/memory.js';
 export * from './ai/decide.js';
 export * from './ai/agents.js';
+export * from './ai/greet.js';

@@ -20,6 +20,15 @@ export interface QuestContext {
   readonly daysFed: number;
   /** Roommates this player has greeted. */
   readonly roommatesMet: number;
+  /**
+   * How many roommates the flat is actually running, when the caller knows.
+   *
+   * The player takes one of the three roommate slots, so a flat with a human
+   * in it has two raccoons left to meet, not three. Without this the opening
+   * quest asks for a greeting that has nobody to give it. Left out, the
+   * quest's own target stands, which is what a test or a spectator wants.
+   */
+  readonly roommatesTotal?: number;
 }
 
 export interface QuestState {
@@ -33,10 +42,23 @@ export function createQuestState(): QuestState {
   return { completed: [], failed: [] };
 }
 
+/**
+ * What this quest is actually asking for.
+ *
+ * Only `roommates-met` differs from the number written in the content: it
+ * can never ask for more roommates than the flat contains.
+ */
+export function questTarget(def: QuestDef, context: QuestContext): number {
+  if (def.kind !== 'roommates-met') return def.target;
+  const total = context.roommatesTotal;
+  return total === undefined ? def.target : Math.min(def.target, total);
+}
+
 /** How far along a quest is, 0 to 1. */
 export function questProgress(def: QuestDef, context: QuestContext): number {
-  if (def.target <= 0) return 1;
-  return Math.min(1, Math.max(0, questValue(def, context) / def.target));
+  const target = questTarget(def, context);
+  if (target <= 0) return 1;
+  return Math.min(1, Math.max(0, questValue(def, context) / target));
 }
 
 /** The number the quest's condition compares against its target. */
@@ -58,7 +80,7 @@ export function questValue(def: QuestDef, context: QuestContext): number {
 export function questStatus(def: QuestDef, state: QuestState, context: QuestContext): QuestStatus {
   if (state.completed.includes(def.id)) return 'done';
   if (state.failed.includes(def.id)) return 'failed';
-  if (questValue(def, context) >= def.target) return 'done';
+  if (questValue(def, context) >= questTarget(def, context)) return 'done';
   if (context.clock.day > def.dueDay) return 'failed';
   return 'open';
 }

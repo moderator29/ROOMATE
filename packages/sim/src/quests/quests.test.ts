@@ -8,6 +8,7 @@ import {
   createQuestState,
   questProgress,
   questStatus,
+  questTarget,
   stepQuests,
   type QuestContext,
 } from './quests.js';
@@ -95,5 +96,38 @@ describe('quests', () => {
       expect(def.dueDay).toBeGreaterThan(0);
       expect(def.reward).toBeGreaterThan(0);
     }
+  });
+});
+
+describe('a quest cannot ask for roommates the flat has not got', () => {
+  const meet = QUESTS.find((q) => q.kind === 'roommates-met');
+  if (!meet) throw new Error('no roommates-met quest to test');
+
+  it('keeps the written target when the caller does not say', () => {
+    const ctx = context({ roommatesMet: 0 });
+    expect(questTarget(meet, ctx)).toBe(meet.target);
+  });
+
+  it('asks only for the roommates that exist', () => {
+    const ctx = context({ roommatesMet: 0, roommatesTotal: 2 });
+    expect(questTarget(meet, ctx)).toBe(2);
+  });
+
+  it('completes once every roommate in the flat has been met', () => {
+    const ctx = context({ roommatesMet: 2, roommatesTotal: 2 });
+    expect(questStatus(meet, createQuestState(), ctx)).toBe('done');
+    expect(questProgress(meet, ctx)).toBe(1);
+  });
+
+  it('never asks for more than the content does', () => {
+    const ctx = context({ roommatesMet: 0, roommatesTotal: 99 });
+    expect(questTarget(meet, ctx)).toBe(meet.target);
+  });
+
+  it('leaves other quests alone', () => {
+    const fed = QUESTS.find((q) => q.kind === 'days-fed');
+    if (!fed) throw new Error('no days-fed quest to test');
+    const ctx = context({ roommatesMet: 0, roommatesTotal: 1 });
+    expect(questTarget(fed, ctx)).toBe(fed.target);
   });
 });

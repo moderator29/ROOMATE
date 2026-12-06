@@ -1167,6 +1167,14 @@ export const INTERACT = {
   reachMetres: 1.3,
   /** A tick finer than the reach, so a prompt does not flicker on the edge. */
   releaseMetres: 1.6,
+  /**
+   * How close counts as having said hello to a roommate.
+   *
+   * Wider than the reach: you greet someone by walking up to them, not by
+   * standing on their feet, and a raccoon who is busy at the sink should
+   * still count when you come over to him.
+   */
+  greetMetres: 2.0,
 } as const;
 
 /** Lines the resolver gives back when a verb cannot run. Real copy, not codes. */

@@ -13,6 +13,7 @@ import {
   FLAT_3B,
   FLAT_ARGUMENT,
   GOAL_LABEL,
+  GREETING,
   SPEECH_TIMING,
   VERB_LABEL,
   type CharacterId,
@@ -23,6 +24,7 @@ import {
   buildObstacles,
   addMess,
   createAgents,
+  greetNearby,
   stepAgents,
   type AgentsState,
   activeQuest,
@@ -114,6 +116,8 @@ interface LocalState {
   bubbles: Bubble[];
   emote: { mark: EmoteMark; at: number } | null;
   daysFed: number;
+  /** Who the player has walked up to. The opening quest counts these. */
+  met: Set<CharacterId>;
   roommatesMet: number;
   lastPhase: string;
   nextBubbleId: number;
@@ -177,6 +181,7 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
     bubbles: [],
     emote: null,
     daysFed: 0,
+    met: new Set<CharacterId>(),
     roommatesMet: 0,
     lastPhase: clockPhase(createClock()),
     nextBubbleId: 1,
@@ -264,6 +269,7 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
       clock: state.clock,
       daysFed: state.daysFed,
       roommatesMet: state.roommatesMet,
+      roommatesTotal: state.agents.agents.length,
     };
   }
 
@@ -318,6 +324,15 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
     state.agents = flat.state;
     state.household = flat.household;
     for (const line of flat.speech) say(line.text, nowMs, line.agentId);
+
+    // Walking up to a roommate is how you meet one. Counted here rather than
+    // in the agent step so the rule stays pure and the greeting is the
+    // player's, not the simulation's.
+    for (const id of greetNearby(state.agents.agents, { x: state.x, z: state.z }, state.met)) {
+      state.met.add(id);
+      state.roommatesMet = state.met.size;
+      say(GREETING[id] ?? GREETING.default, nowMs, id);
+    }
     if (flat.argument && !state.pendingEvent) {
       const roll = rollEvent(state.director, nextClock, 1, [FLAT_ARGUMENT]);
       state.director = roll.state;

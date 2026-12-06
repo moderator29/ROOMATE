@@ -1,0 +1,77 @@
+# ROOMATE — our own words
+
+**Rule.** The reference screenshots in `docs/refs/` are references for feeling,
+camera, density and flow. They are not a source of names. Every screen, tab,
+tool and button in ROOMATE carries a name we invented, in the game's own
+voice, and reads the same in any country.
+
+Three things follow from that, and they are not negotiable:
+
+1. **No label is lifted from a reference.** If a word appears on a reference
+   screenshot and then on ours, that is a bug, not a shortcut.
+2. **No comment, commit or doc names another game as the source of a
+   feature.** We learn techniques. We do not advertise where we looked.
+3. **No country in the engine.** No real city, currency, dish, slang, brand,
+   flag or landmark in base content. Those arrive later, as country packs,
+   as data. `packages/world/src/neutrality.test.ts` enforces it.
+
+---
+
+## The lexicon
+
+These are the names. Code, copy and screens all use them, so the same thing
+is never called two things.
+
+### Money
+
+| Our name | What it is | Never call it |
+| --- | --- | --- |
+| **the Jar** | The wallet screen. The balance lives here. | Wallet, Purse, Balance |
+| **Send** | Coins to another player, by username. | Transfer, Pay |
+| **Ask** | A request for coins from another player. | Request |
+| **the Stash** | Money put by, out of reach of impulse. | Bank, Savings |
+| **the Trail** | The history of every movement, by day. | History, Transactions |
+| **Standing jobs** | Payments that repeat: rent, subscriptions. | Standing orders, Bills |
+| **Papers** | The documents a life needs. | Documents, ID |
+| **Coin** | The currency. Invented, global, no symbol. | Any real currency |
+
+There is no **top-up** and there never will be. Nothing in ROOMATE costs real
+money, so there is no screen that sells coins. The Jar only ever fills with
+coins somebody earned in the world. `wallet.ts`, `banking.ts` and `shop.ts`
+each say so in their own header, so the rule cannot be quietly dropped by
+someone editing one file.
+
+### The player
+
+| Our name | What it is | Never call it |
+| --- | --- | --- |
+| **Lights Out** | The card that sums up a day, read before bed. | Wrap the day, Daily summary |
+| **Mileposts** | The milestones already passed, in order. | Your road, Journey |
+| **Nights in** | The run of days played in a row. | Streak |
+| **the Den** | The profile screen: who this raccoon is. | Profile, Account |
+| **the Den book** | Family and who came before. | Legacy, Family tree |
+| **Look** | The character's appearance and outfit. | Avatar, Skin |
+
+### The world
+
+| Our name | What it is |
+| --- | --- |
+| **the Flat** | Where the player lives. Flat 3B to start. |
+| **the Block** | The building the flat is in, with its neighbours. |
+| **the Round** | One district, walkable end to end. |
+| **the Map** | Four levels: World, City, District, Building. Choosing a place **starts travel**. |
+| **the Frame** | The camera's five stops. Not the map. See `WORLD-DIRECTIVE.md` §2. |
+
+---
+
+## When a new thing needs a name
+
+Ask three questions, in order.
+
+1. **Would a raccoon in this flat say it?** The voice is plain, short and dry.
+   `the Jar` beats `Wallet` because somebody actually keeps coins in a jar.
+2. **Does it read the same everywhere?** A word that needs a country to make
+   sense is the wrong word.
+3. **Is it already on somebody else's screen?** Then it is not ours.
+
+Add it to the table above in the same commit as the code that uses it.

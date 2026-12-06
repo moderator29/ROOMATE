@@ -97,7 +97,7 @@ export const PANTRY: readonly CatalogueItem[] = [
 
 /** Food you do not have to cook. Dearer, faster, and the reason rent is late. */
 export const READYMADE: readonly CatalogueItem[] = [
-  item('hot-jollof', 'Plate of jollof', 'readymade', 38, 'Smoky at the bottom. The best part.'),
+  item('rice-plate', 'Plate of rice', 'readymade', 38, 'Smoky at the bottom. The best part.'),
   item('fried-rice-plate', 'Fried rice', 'readymade', 36, 'Yesterday’s rice, improved.'),
   item('grilled-skewer', 'Grilled skewers', 'readymade', 29, 'Spiced hard. Eaten standing up.'),
   item('meat-pie', 'Meat pie', 'readymade', 18, 'Hot enough to hurt. Eat it anyway.'),

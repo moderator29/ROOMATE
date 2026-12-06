@@ -1,10 +1,10 @@
 /**
  * The wallet: a balance, a ledger, and transfers between players.
  *
- * The founder asked for "a wallet like the Lagos Life with history, transfer
- * etc by username". Today the flat has a single `balance` number on the
- * household and nothing remembers how it got there, so money appears and
- * disappears with no account of itself.
+ * The founder asked for a wallet with a history and transfers by username.
+ * Until now the flat had a single `balance` number on the household and
+ * nothing remembered how it got there, so money appeared and disappeared
+ * with no account of itself.
  *
  * Rules this file keeps, and tests:
  *
@@ -249,20 +249,6 @@ export function historyOfKind(wallet: Wallet, kind: TxnKind): readonly Txn[] {
 export function historyWith(wallet: Wallet, username: string): readonly Txn[] {
   const who = normaliseUsername(username);
   return history(wallet).filter((txn) => txn.counterparty === who);
-}
-
-/** What went in and what went out over the whole ledger. */
-export function totals(wallet: Wallet): { readonly inMinor: number; readonly outMinor: number } {
-  let inMinor = 0;
-  let outMinor = 0;
-  for (const txn of wallet.ledger) {
-    if (txn.kind === 'earn' || txn.kind === 'refund' || txn.kind === 'transfer-in') {
-      inMinor += txn.amountMinor;
-    } else {
-      outMinor += txn.amountMinor;
-    }
-  }
-  return { inMinor, outMinor };
 }
 
 /**

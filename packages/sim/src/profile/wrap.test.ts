@@ -1,0 +1,148 @@
+import { describe, expect, it } from 'vitest';
+import { RENT_WARNING_DAYS, wrapDay, type DayFacts } from './wrap.js';
+import { newProgress, newStreak, touchStreak } from './progress.js';
+import { LIGHTS_OUT_KINDS, lightsOutLine, type LightsOutKind } from '@roomate/content';
+import { credit, debit, openWallet, type Wallet } from '../economy/wallet.js';
+
+const DAY = 7;
+
+function spentAndEarned(): Wallet {
+  let wallet = openWallet('pebble', 50_000);
+  const earned = credit(wallet, 9_000, 'earn', 'Swept the stairs', { day: DAY, minuteOfDay: 600 });
+  if (!earned.ok) throw new Error(earned.reason);
+  wallet = earned.wallet;
+  const spent = debit(wallet, 4_000, 'spend', 'A very good lamp', { day: DAY, minuteOfDay: 700 });
+  if (!spent.ok) throw new Error(spent.reason);
+  return spent.wallet;
+}
+
+function facts(over: Partial<DayFacts> = {}): DayFacts {
+  const wallet = spentAndEarned();
+  return {
+    day: DAY,
+    ledger: wallet.ledger,
+    balanceMinor: wallet.balanceMinor,
+    choresDone: 2,
+    friendsSeen: 1,
+    xpGained: 40,
+    progress: newProgress(),
+    streak: touchStreak(newStreak(), DAY).streak,
+    rentMinor: 120_000,
+    rentInDays: 5,
+    ...over,
+  };
+}
+
+function kinds(f: DayFacts): readonly string[] {
+  return wrapDay(f).lines.map((line) => line.kind);
+}
+
+describe('the card', () => {
+  it('only counts today, not the whole ledger', () => {
+    const card = wrapDay(facts());
+    expect(card.money.inMinor).toBe(9_000);
+    expect(card.money.outMinor).toBe(4_000);
+  });
+
+  it('leads with what the player did, not what it cost', () => {
+    const order = kinds(facts());
+    expect(order.indexOf('chores')).toBeLessThan(order.indexOf('spent'));
+  });
+
+  it('says what was put by on a day in the black', () => {
+    expect(kinds(facts())).toContain('saved');
+    expect(kinds(facts())).not.toContain('overspent');
+  });
+
+  it('says what was overspent on a day in the red', () => {
+    const broke = facts({ choresDone: 0 });
+    const card = wrapDay({
+      ...broke,
+      ledger: broke.ledger.filter((txn) => txn.kind !== 'earn'),
+    });
+    expect(card.lines.map((l) => l.kind)).toContain('overspent');
+  });
+
+  it('names the dearest thing of the day', () => {
+    const biggest = wrapDay(facts()).lines.find((line) => line.kind === 'biggest');
+    expect(biggest).toEqual({ kind: 'biggest', amountMinor: 4_000, note: 'A very good lamp' });
+  });
+
+  it('leaves out a line there is nothing to say about', () => {
+    expect(kinds(facts({ choresDone: 0, friendsSeen: 0 }))).not.toContain('chores');
+  });
+
+  it('keeps quiet about a streak of one', () => {
+    expect(kinds(facts())).not.toContain('streak');
+  });
+
+  it('mentions a streak worth mentioning', () => {
+    const run = touchStreak(touchStreak(newStreak(), DAY - 1).streak, DAY).streak;
+    expect(kinds(facts({ streak: run }))).toContain('streak');
+  });
+});
+
+describe('rent, which is the only number that can end a game', () => {
+  it('stays silent while rent is far off', () => {
+    const quiet = kinds(facts({ rentInDays: 6 }));
+    expect(quiet).not.toContain('rent-near');
+    expect(quiet).not.toContain('rent-short');
+  });
+
+  it('warns when rent is close and the coins are there', () => {
+    expect(kinds(facts({ rentInDays: RENT_WARNING_DAYS, balanceMinor: 500_000 }))).toContain(
+      'rent-near',
+    );
+  });
+
+  it('says how short the player is when they cannot pay', () => {
+    const line = wrapDay(facts({ rentInDays: 1, balanceMinor: 100_000, rentMinor: 120_000 })).lines.find(
+      (l) => l.kind === 'rent-short',
+    );
+    expect(line).toEqual({ kind: 'rent-short', amountMinor: 20_000 });
+  });
+
+  it('WILL NOT CALL A DAY GOOD WHEN RENT CANNOT BE PAID', () => {
+    // A profitable day that still cannot pay the rent is not a good day, and
+    // a card that says it is has lied to the player about the one number
+    // that can end their game.
+    const card = wrapDay(facts({ rentInDays: 1, balanceMinor: 100, rentMinor: 120_000 }));
+    expect(card.mood).toBe('tight');
+  });
+
+  it('calls a day good when coins were put by and work was done', () => {
+    expect(wrapDay(facts()).mood).toBe('good');
+  });
+
+  it('calls a quiet day steady', () => {
+    const nothing = facts({ choresDone: 0, friendsSeen: 0, xpGained: 0 });
+    expect(wrapDay({ ...nothing, ledger: [] }).mood).toBe('steady');
+  });
+});
+
+describe('the card can actually be read out', () => {
+  it('HAS WORDS FOR EVERY LINE THE SIM CAN PRODUCE', () => {
+    // The sim decides what the card says and content says it. Nothing but a
+    // test keeps the two lists in step, and a line with no copy is a blank
+    // row on the one screen a player sees every single day.
+    const every: DayFacts = facts({
+      choresDone: 3,
+      friendsSeen: 2,
+      xpGained: 10,
+      streak: { days: 4, best: 4, lastDay: DAY },
+      rentInDays: 1,
+      balanceMinor: 1,
+      rentMinor: 120_000,
+    });
+    const short = wrapDay(every).lines.map((line) => line.kind);
+    const flush = wrapDay(facts({ rentInDays: 1, balanceMinor: 900_000 })).lines.map((l) => l.kind);
+    const poor = wrapDay({ ...facts(), ledger: facts().ledger.filter((t) => t.kind !== 'earn') });
+
+    const seen = new Set<string>([...short, ...flush, ...poor.lines.map((l) => l.kind)]);
+    expect(seen.size).toBeGreaterThan(8);
+    for (const kind of seen) {
+      expect(LIGHTS_OUT_KINDS, `no copy for "${kind}"`).toContain(kind);
+      expect(lightsOutLine(kind as LightsOutKind, { amountMinor: 100, count: 1, days: 2, level: 3, note: 'a lamp' }).length).toBeGreaterThan(4);
+    }
+  });
+});

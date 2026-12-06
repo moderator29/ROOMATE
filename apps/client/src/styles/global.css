@@ -1,6 +1,7 @@
 @import './fonts.css';
 @import './tokens.css';
 @import './accessibility.css';
+@import './theme.css';
 
 /*
  * The game screen never scrolls, bounces, pinch-zooms or selects text, and a

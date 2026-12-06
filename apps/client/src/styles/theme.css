@@ -1,0 +1,50 @@
+/*
+ * Light: the interface by day, and the interface once the lamps are on.
+ *
+ * A token swap and nothing else. Every rule below moves a value that
+ * tokens.css already defined, so no component has a second stylesheet, a
+ * second class or a second anything — a card is the same card, lit
+ * differently. `state/theme.ts` writes `data-theme` on the document element;
+ * `flat` is not a value here, because following the flat resolves to one of
+ * these two before it is written.
+ *
+ * Night is the default and lives in tokens.css, so only day is spelled out.
+ *
+ * Day is the flat's own daylight, from references 03 to 06: green walls,
+ * warm wood, sun coming in. It is lighter and greener than night rather
+ * than being paper white, because cream text sits on every surface in this
+ * game and one on-colour cannot serve both a page and a gold key. Measured
+ * against the lifted surface #4b5c43: cream 6.8:1, soft cream 5.2:1, gold
+ * 4.7:1, and the edge 3.5:1 — the same floors night clears.
+ */
+
+html[data-theme='day'] {
+  --c-night-deep: #33402f;
+  --c-night: #3e4e38;
+  --c-night-lift: #4b5c43;
+  --c-night-edge: #a8c196;
+  --c-night-line: #5f7355;
+  --c-cream-soft: #ded5c0;
+  --c-gold: #ffc947;
+  --c-gold-deep: #d98f12;
+  --c-violet: #8f6ae0;
+  --c-violet-deep: #5c3aa8;
+  --c-jade: #5fd194;
+  --c-coral: #ff8168;
+  --c-coral-text: #ffa793;
+  --c-overlay: rgb(24 32 20 / 70%);
+  --shadow-glow: 0 0 28px rgb(255 201 71 / 30%);
+}
+
+/*
+ * High contrast on top of day. The night block in accessibility.css would
+ * otherwise put the indigo surfaces back under a player who asked for both.
+ */
+html[data-theme='day'][data-contrast='high'] {
+  --c-night-deep: #222c1f;
+  --c-night: #303d2b;
+  --c-night-lift: #3d4c36;
+  --c-night-edge: #c6dcb6;
+  --c-night-line: #8aa17e;
+  --c-cream-soft: #f1ecdc;
+}

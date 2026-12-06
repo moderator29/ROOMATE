@@ -10,6 +10,7 @@
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { PURSE } from '@roomate/content';
+import { levelFor } from '@roomate/sim';
 import type * as ProfileModule from './profile.ts';
 import type * as RecapModule from './dayRecap.ts';
 import type * as HealthModule from './saveHealth.ts';
@@ -98,7 +99,6 @@ describe('a profile that cannot be read', () => {
       personality: 'chill',
       created: true,
       coinsMinor: 4200,
-      level: 'three',
       xp: 0,
       settings: { masterVolume: 9 },
       stats: { daysSurvived: -4, choresDone: 7, rentPaid: 1, snacksStolen: 0 },
@@ -107,7 +107,7 @@ describe('a profile that cannot be read', () => {
     const state = profile.useProfile.getState();
     expect(state.name).toBe('Maple');
     expect(state.coinsMinor).toBe(4200);
-    expect(state.level).toBe(1);
+    expect(levelFor(state.xp)).toBe(1);
     expect(state.settings.masterVolume).toBe(0.9);
     expect(state.stats.daysSurvived).toBe(0);
     expect(state.stats.choresDone).toBe(7);

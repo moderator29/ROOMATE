@@ -19,12 +19,17 @@ import { useEffect } from 'react';
 import { setAudioSettings } from '../audio/index.ts';
 import { setHapticsEnabled } from '../ui/index.ts';
 import { useProfile, type Settings } from './profile.ts';
+import { useThemeEffect } from './theme.ts';
 
-/** The sliders are a chain: master scales both channels. */
+/**
+ * The sliders are a chain: master scales both channels, and the Den's two
+ * switches cut them. Off is silent, not quiet — a switch that only turned
+ * the music down would be a switch that did not work.
+ */
 function channels(settings: Settings): { music: number; sfx: number; muted: boolean } {
   return {
-    music: settings.masterVolume * settings.musicVolume,
-    sfx: settings.masterVolume * settings.soundVolume,
+    music: settings.music ? settings.masterVolume * settings.musicVolume : 0,
+    sfx: settings.sound ? settings.masterVolume * settings.soundVolume : 0,
     muted: settings.muted,
   };
 }
@@ -49,4 +54,7 @@ export function useSettingsEffects(): void {
   useEffect(() => {
     applySettings(settings);
   }, [settings]);
+  // Light is the one setting that is not a stored value alone: it can follow
+  // the sim clock, so it needs the clock as well as the choice.
+  useThemeEffect();
 }

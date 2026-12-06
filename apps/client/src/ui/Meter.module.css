@@ -30,7 +30,7 @@
   height: 12px;
   border: var(--outline-w) solid var(--c-ink);
   border-radius: var(--radius-pill);
-  background: rgb(18 14 38 / 65%);
+  background: color-mix(in srgb, var(--c-night-deep) 70%, transparent);
   box-shadow: var(--shadow-press);
   overflow: hidden;
 }

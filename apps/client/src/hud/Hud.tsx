@@ -41,6 +41,7 @@ import { SpeechLayer } from './SpeechLayer.tsx';
 import { RadialMenu, type RadialAction } from '../ui/index.ts';
 import { cx } from '../ui/cx.ts';
 import { useGameStore } from '../game/store.ts';
+import { useProfile } from '../state/profile.ts';
 import type { GameApi } from '../game/types.ts';
 import styles from './hud.module.css';
 
@@ -54,6 +55,7 @@ export function Hud({ game, onSettings }: HudProps): React.JSX.Element {
   // The time of day reaches the whole HUD from here: one attribute, and the
   // stylesheet tints every card and pill off it.
   const phase = useGameStore((s) => s.phase);
+  const nameplates = useProfile((s) => s.settings.nameplates);
 
   /**
    * The wheel asks the flat for the nearest thing that answers to these
@@ -136,7 +138,8 @@ export function Hud({ game, onSettings }: HudProps): React.JSX.Element {
       {/* No markup: it mirrors player settings the stylesheet needs. */}
       <HudFlags />
 
-      <Nameplates />
+      {/* Names over heads, which the Den can switch off. */}
+      {nameplates ? <Nameplates /> : null}
       <OffscreenMarkers />
 
       <NeedsPanel />

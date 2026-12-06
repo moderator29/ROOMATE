@@ -13,7 +13,8 @@ import {
   type MenuRowTone,
 } from '../ui/index.ts';
 import { SHELL_TABS } from './navigation.tsx';
-import { useProfile, XP_PER_LEVEL } from '../state/profile.ts';
+import { levelBar } from '@roomate/sim';
+import { useProfile } from '../state/profile.ts';
 import { isRoute, useRouter, type Route } from '../state/router.ts';
 import { useStartRoute } from '../state/welcome.ts';
 import { LastNight } from './parts/LastNight.tsx';
@@ -107,6 +108,7 @@ export function HomeScreen(): React.JSX.Element {
   const startRoute = useStartRoute();
   const profile = useProfile();
   const name = profile.name === '' ? t('home.player.unnamed') : profile.name;
+  const bar = levelBar(profile.xp);
 
   return (
     <Screen
@@ -116,11 +118,13 @@ export function HomeScreen(): React.JSX.Element {
         <TopBar
           name={name}
           characterId={profile.characterId}
-          level={profile.level}
-          xpFraction={(profile.xp % XP_PER_LEVEL) / XP_PER_LEVEL}
+          level={bar.level}
+          xpFraction={bar.fraction}
           coinsMinor={profile.coinsMinor}
           onAvatar={() => {
-            go('profile');
+            // The Den is the profile screen: who this raccoon is, and
+            // everything they can change. See docs/world/NAMING.md.
+            go('den');
           }}
           onAddCoins={() => {
             go('shop');

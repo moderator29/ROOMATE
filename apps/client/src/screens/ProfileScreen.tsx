@@ -2,7 +2,8 @@ import { Check, Lock } from 'lucide-react';
 import { DAY_CHORE_TARGET, formatNumber, getCharacter, getPersonality, t } from '@roomate/content';
 import { Avatar, Badge, Button, Meter, Panel, Screen, cx, vars } from '../ui/index.ts';
 import { useDayRecap, type DaySummary } from '../state/dayRecap.ts';
-import { useProfile, XP_PER_LEVEL, type Owned, type PlayerStats } from '../state/profile.ts';
+import { levelBar } from '@roomate/sim';
+import { useProfile, type Owned, type PlayerStats } from '../state/profile.ts';
 import { useRouter } from '../state/router.ts';
 import { SubHeader } from './SubHeader.tsx';
 import styles from './ProfileScreen.module.css';
@@ -63,6 +64,7 @@ export function ProfileScreen(): React.JSX.Element {
   const won = ACHIEVEMENTS.filter((achievement) =>
     achievement.won(profile.stats, history, profile.owned),
   ).length;
+  const bar = levelBar(profile.xp);
   const character = getCharacter(profile.characterId);
   const personality = getPersonality(profile.personality);
   const name = profile.name === '' ? t('home.player.unnamed') : profile.name;
@@ -88,14 +90,14 @@ export function ProfileScreen(): React.JSX.Element {
             <span className={styles.sub}>
               {character.name} · {personality.name}
             </span>
-            <span className={styles.sub}>Level {profile.level}</span>
+            <span className={styles.sub}>{t('den.level', { level: bar.level })}</span>
             <span className={styles.blurb}>{personality.blurb}</span>
           </div>
         </div>
         <div className={styles.xp}>
           <Meter
             label="Experience"
-            value={(profile.xp % XP_PER_LEVEL) / XP_PER_LEVEL}
+            value={bar.fraction}
             showValue
             tone="gold"
           />

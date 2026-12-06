@@ -1,0 +1,114 @@
+/*
+ * Mileposts: the road walked, then the road ahead.
+ *
+ * One column on a phone, two from 768px — passed on the left, ahead on the
+ * right — because the two halves are read for different reasons and side by
+ * side is what the extra width is for.
+ */
+
+.columns {
+  display: grid;
+  gap: var(--s-4);
+}
+
+@media (min-width: 768px) {
+  .columns {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: var(--s-5);
+  }
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  list-style: none;
+}
+
+.stop {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  min-height: var(--touch-min);
+  padding: var(--s-2) var(--s-3);
+  background: var(--c-night-lift);
+  border: var(--outline-w) solid var(--c-night-line);
+  border-radius: var(--radius-l);
+  animation: arrive var(--dur-base) var(--ease) backwards;
+  animation-delay: calc(var(--i) * var(--stagger));
+}
+
+.passed {
+  border-color: var(--c-jade);
+  background: color-mix(in srgb, var(--c-night-lift) 82%, var(--c-jade-deep));
+}
+
+.mark {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-pill);
+  background: var(--c-night-deep);
+  border: var(--outline-w) solid var(--c-night-edge);
+  color: var(--c-cream-soft);
+}
+
+.passed .mark {
+  background: var(--c-jade-fill);
+  border-color: var(--c-jade);
+  color: var(--c-cream);
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+  flex: 1;
+  min-width: 0;
+}
+
+.label {
+  font-family: var(--font-display);
+  font-size: var(--t-body);
+  font-weight: 700;
+  line-height: var(--lh-heading);
+}
+
+.count {
+  font-size: var(--t-small);
+  color: var(--c-cream-soft);
+}
+
+.bar {
+  margin-top: 2px;
+}
+
+.walked {
+  display: block;
+  margin-top: var(--s-1);
+  font-size: var(--t-small);
+  font-weight: 700;
+  color: var(--c-gold);
+}
+
+.note {
+  font-size: var(--t-small);
+  color: var(--c-cream-soft);
+  line-height: var(--lh-body);
+  margin-bottom: var(--s-3);
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

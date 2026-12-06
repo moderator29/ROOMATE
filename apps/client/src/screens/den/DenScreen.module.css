@@ -1,0 +1,220 @@
+/*
+ * The Den: who this raccoon is, then everything they can change.
+ *
+ * Phone first, one column: the raccoon and their name, the nearest
+ * Milepost, then the settings tree. From 768px the identity becomes a side
+ * panel that stays put while the tree scrolls beside it, which is what the
+ * extra room is for — not a phone sheet stretched wide.
+ */
+
+.columns {
+  display: grid;
+  gap: var(--s-4);
+}
+
+@media (min-width: 768px) {
+  .columns {
+    grid-template-columns: minmax(300px, 360px) minmax(0, 1fr);
+    align-items: start;
+    gap: var(--s-5);
+  }
+
+  .side {
+    position: sticky;
+    top: var(--s-2);
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-4);
+  }
+}
+
+/* ------------------------------------------------------------ who this is */
+
+.hero {
+  display: flex;
+  align-items: center;
+  gap: var(--s-4);
+}
+
+.stage {
+  flex: none;
+  width: 116px;
+  border-radius: var(--radius-l);
+  background: linear-gradient(var(--c-night), var(--c-night-deep));
+  border: var(--outline-w) solid var(--c-night-line);
+  overflow: hidden;
+}
+
+.who {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+  min-width: 0;
+}
+
+.handle {
+  font-family: var(--font-display);
+  font-size: var(--t-title);
+  font-weight: 800;
+  line-height: var(--lh-heading);
+  overflow-wrap: anywhere;
+}
+
+.unnamed {
+  color: var(--c-cream-soft);
+}
+
+.nights {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-1);
+  align-self: flex-start;
+  padding: 2px var(--s-2);
+  border-radius: var(--radius-pill);
+  background: var(--c-night-deep);
+  border: 1px solid var(--c-night-edge);
+  font-size: var(--t-small);
+  font-weight: 700;
+  color: var(--c-gold);
+}
+
+.lapsed {
+  color: var(--c-cream-soft);
+}
+
+.blurb {
+  font-size: var(--t-small);
+  color: var(--c-cream-soft);
+  line-height: var(--lh-body);
+}
+
+/* The level ring, with the level in the hole. */
+.ring {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+
+.ringNumber {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-family: var(--font-display);
+  font-weight: 800;
+  line-height: 1;
+  color: var(--c-gold);
+  font-size: var(--t-heading);
+  pointer-events: none;
+}
+
+.ringWord {
+  font-family: var(--font-text);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--c-cream-soft);
+}
+
+.heroFoot {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  margin-top: var(--s-3);
+}
+
+.xp {
+  flex: 1;
+  min-width: 0;
+}
+
+/* --------------------------------------------------------- next milepost */
+
+.next {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+}
+
+.nextLabel {
+  font-family: var(--font-display);
+  font-size: var(--t-body);
+  font-weight: 700;
+}
+
+.nextCount {
+  font-size: var(--t-small);
+  color: var(--c-cream-soft);
+}
+
+/* ---------------------------------------------------------- the settings */
+
+.sections {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-4);
+  /* A row whose switch is half a metre from its label is not a row. */
+  max-width: 760px;
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+}
+
+.sectionTitle {
+  font-family: var(--font-display);
+  font-size: var(--t-heading);
+  font-weight: 800;
+  padding-left: var(--s-1);
+}
+
+.sectionNote {
+  font-size: var(--t-small);
+  color: var(--c-cream-soft);
+  padding-left: var(--s-1);
+  line-height: var(--lh-body);
+}
+
+/* ------------------------------------------------------------- the sheets */
+
+.sheet {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-4);
+}
+
+.sheetActions {
+  display: flex;
+  gap: var(--s-2);
+}
+
+.lines {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+  list-style: none;
+}
+
+.line {
+  display: flex;
+  gap: var(--s-3);
+  align-items: flex-start;
+  font-size: var(--t-body);
+  line-height: var(--lh-body);
+}
+
+.lineMark {
+  flex: none;
+  margin-top: 2px;
+  color: var(--c-gold);
+}
+
+.note {
+  font-size: var(--t-small);
+  color: var(--c-cream-soft);
+  line-height: var(--lh-body);
+}

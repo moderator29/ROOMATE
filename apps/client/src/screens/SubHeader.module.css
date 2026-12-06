@@ -7,7 +7,7 @@
   padding-left: calc(var(--s-4) + var(--safe-left));
   padding-right: calc(var(--s-4) + var(--safe-right));
   border-bottom: var(--outline-w) solid var(--c-night-edge);
-  background: rgb(23 18 51 / 88%);
+  background: color-mix(in srgb, var(--c-night-deep) 88%, transparent);
 }
 
 .back {

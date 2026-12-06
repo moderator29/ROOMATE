@@ -504,7 +504,7 @@ export const SHELL_COPY = {
   'place.lift': 'Pick it up',
   'place.moved': 'Down it goes.',
   'place.lifted': 'Back in your hands.',
-  'place.spot': 'Tap a free square. The pale ones will not take it.',
+  'place.spot': 'Tap a square, nudge it straight, then put it down. Pale ones will not take it.',
   'place.nospot': 'No room for this in here. Try another room.',
   'place.standing.n': '{count} standing in the flat',
   'place.waiting.n': '{count} waiting for a corner',
@@ -512,6 +512,11 @@ export const SHELL_COPY = {
   'place.empty.line': 'Buy a lamp or a rug and it waits here until you find it a corner.',
   'place.empty.action': 'Go to the shop',
   'place.cell': 'Square at {x} across, {z} back',
+  'place.nudge.left': 'Nudge it left',
+  'place.nudge.right': 'Nudge it right',
+  'place.nudge.up': 'Nudge it back',
+  'place.nudge.down': 'Nudge it forward',
+  'place.chosen': 'Square at {x} across, {z} back is picked.',
 
   /*
    * The wardrobe. One slot per row, what is in it, and the raccoon wearing
@@ -646,8 +651,55 @@ export const SHELL_COPY = {
   'map.room.unknown': 'Somewhere in the flat',
   'map.room.bed': 'Sleeps in the {room}',
   'map.action.play': 'Walk in',
-  'map.level.label': 'How close to look',
+  /*
+   * The map's four levels. Not the camera's five stops: the map answers
+   * "where could I go", and choosing a place starts a journey.
+   * `docs/world/WORLD-DIRECTIVE.md` section 2 keeps the two apart, and so
+   * does this wording — nothing here talks about looking closer.
+   */
+  'map.level.label': 'Which level',
   'map.none': 'Nothing to show at this level yet.',
+  'map.up': 'Out one level',
+  'map.here': 'You are here',
+  'map.shut': 'Shut',
+  'map.listed': 'Not open yet',
+  'map.inside': 'Look inside',
+  'map.go': 'Go here',
+  'map.open.heading': 'Where you can go',
+  'map.open.none': 'Everything here is somewhere you already are.',
+
+  /*
+   * Travel. One fare table, one clock, one purse: the lines below say what
+   * a journey costs before it starts and what it cost after it ended.
+   */
+  'travel.title': 'Getting there',
+  'travel.ways': 'Ways to {place}',
+  'travel.distance': '{metres} m away',
+  'travel.minutes': '{minutes} min',
+  'travel.wait': 'Turns up in {minutes} min',
+  'travel.free': 'Free',
+  'travel.fare': 'Fare {coins}',
+  'travel.depart': 'Set off',
+  'travel.cancel': 'Not now',
+  'travel.cancel.note': 'Nothing is charged until you set off.',
+  'travel.none': 'Nothing runs from here to there yet.',
+  'travel.going': 'On the way to {place}',
+  'travel.left': '{minutes} min left',
+  'travel.nocancel': 'No getting out halfway. Sit tight.',
+  'travel.riding': 'Riding',
+  'travel.walking': 'Walking',
+  'travel.arrived': 'You are at {place}',
+  'travel.arrived.door': 'You are at the door of {place}',
+  'travel.arrived.took': 'Took {minutes} min',
+  'travel.arrived.free': 'Cost you nothing but time',
+  'travel.arrived.time': 'Day {day}, {time}',
+  'travel.arrived.walkin': 'Walk in',
+  'travel.arrived.stay': 'Stay on the map',
+  'travel.refuse.here': 'You are already here.',
+  'travel.refuse.shut': 'Not open to visitors yet.',
+  'travel.refuse.mode': 'That way does not run from here.',
+  'travel.refuse.coins': 'Not enough coins for that fare.',
+  'travel.refuse.retry': 'Pick another way',
 
   /*
    * Events. The house events the director can roll, read off the same table
@@ -839,6 +891,8 @@ export const SHELL_COPY = {
   'den.unnamed': 'No handle yet',
   'den.level': 'Level {level}',
   'den.level.ring': 'Level {level}, {into} of {span} to the next',
+  'den.level.word': 'Level',
+  'den.level.toNext': '{into} of {span} to the next',
   'den.nights.n': '{days} nights in',
   'den.nights.one': 'First night in',
   'den.nights.none': 'No nights in yet',

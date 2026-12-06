@@ -27,7 +27,11 @@ import {
   type CharacterBuild,
   type CharacterId,
 } from '@roomate/content';
-import { CHARACTER_HEIGHT_M, applyNormalisation, measureNormalisation } from '../normaliseCharacter.ts';
+import {
+  CHARACTER_HEIGHT_M,
+  applyNormalisation,
+  measureNormalisation,
+} from '../normaliseCharacter.ts';
 import { useRouter } from '../../state/router.ts';
 import { StudioGround } from './StudioGround.tsx';
 import { StudioLights } from './StudioLights.tsx';

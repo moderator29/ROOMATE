@@ -69,7 +69,12 @@ export function spend(budget: Budget | undefined, now: number): Verdict {
     return {
       allowed: true,
       kick: false,
-      budget: { windowStart: now, count: 1, strikes: aged?.strikes ?? 0, lastStrikeAt: aged?.lastStrikeAt ?? 0 },
+      budget: {
+        windowStart: now,
+        count: 1,
+        strikes: aged?.strikes ?? 0,
+        lastStrikeAt: aged?.lastStrikeAt ?? 0,
+      },
     };
   }
 

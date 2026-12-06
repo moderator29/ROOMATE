@@ -28,9 +28,7 @@ function stubWindow(): void {
 function respondWith(body: unknown, ok = true): void {
   vi.stubGlobal(
     'fetch',
-    vi.fn(() =>
-      Promise.resolve({ ok, json: () => Promise.resolve(body) } as unknown as Response),
-    ),
+    vi.fn(() => Promise.resolve({ ok, json: () => Promise.resolve(body) } as unknown as Response)),
   );
 }
 
@@ -41,7 +39,10 @@ afterEach(() => {
 describe('serverUrl', () => {
   it('falls back to this host when there is no server.json', async () => {
     stubWindow();
-    vi.stubGlobal('fetch', vi.fn(() => Promise.reject(new Error('not found'))));
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => Promise.reject(new Error('not found'))),
+    );
     await primeServerUrl();
     expect(serverUrl()).toBe(`http://${HOST}:2567`);
   });

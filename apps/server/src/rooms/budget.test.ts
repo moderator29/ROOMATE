@@ -10,7 +10,11 @@ import {
 } from './budget.js';
 
 /** Send `n` messages at `now`, threading the budget through. */
-function burst(n: number, now: number, from?: Budget): { budget: Budget; allowed: number; kicks: number } {
+function burst(
+  n: number,
+  now: number,
+  from?: Budget,
+): { budget: Budget; allowed: number; kicks: number } {
   let budget = spend(from, now);
   let allowed = budget.allowed ? 1 : 0;
   let kicks = budget.kick ? 1 : 0;
@@ -58,7 +62,11 @@ describe('the per-player message allowance', () => {
     // has done nothing wrong.
     let budget: Budget | undefined;
     for (let w = 0; w < FLOOD_STRIKES - 1; w += 1) {
-      budget = burst(RATE_LIMIT.maxMessages + 5, 1000 + w * (RATE_LIMIT.windowMs + 1), budget).budget;
+      budget = burst(
+        RATE_LIMIT.maxMessages + 5,
+        1000 + w * (RATE_LIMIT.windowMs + 1),
+        budget,
+      ).budget;
     }
     expect(budget?.strikes).toBe(FLOOD_STRIKES - 1);
     const later = burst(RATE_LIMIT.maxMessages + 5, 1000 + STRIKE_TTL_MS * 2, budget);

@@ -3,6 +3,5 @@
   position: relative;
   height: 100%;
   width: 100%;
-  background:
-    radial-gradient(120% 90% at 50% 0%, var(--c-night) 0%, var(--c-night-deep) 70%);
+  background: radial-gradient(120% 90% at 50% 0%, var(--c-night) 0%, var(--c-night-deep) 70%);
 }

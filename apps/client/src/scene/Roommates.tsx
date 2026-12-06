@@ -34,12 +34,14 @@ function shortestTurn(from: number, to: number): number {
   return Math.atan2(Math.sin(to - from), Math.cos(to - from));
 }
 
-function Roommate({ characterId }: { readonly characterId: CharacterId }): React.JSX.Element | null {
+function Roommate({
+  characterId,
+}: {
+  readonly characterId: CharacterId;
+}): React.JSX.Element | null {
   // Seeded from the agent's first published position, so he is never born at
   // the origin and slid across the floor into the room on his first frame.
-  const seed = useGameStore
-    .getState()
-    .agents.find((agent) => agent.id === characterId);
+  const seed = useGameStore.getState().agents.find((agent) => agent.id === characterId);
   const motion = useRef<Motion>({
     x: seed?.x ?? 0,
     z: seed?.z ?? 0,

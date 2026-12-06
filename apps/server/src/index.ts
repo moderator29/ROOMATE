@@ -61,9 +61,7 @@ const IS_PRODUCTION = process.env['NODE_ENV'] === 'production';
 function originAllowed(origin: string): boolean {
   if (ALLOWED_ORIGINS.includes(origin)) return true;
   if (ALLOWED_ORIGINS.includes('*')) return true;
-  return (
-    !IS_PRODUCTION && /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(origin)
-  );
+  return !IS_PRODUCTION && /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(origin);
 }
 
 app.use((req, res, next) => {
@@ -114,7 +112,6 @@ const createBudget: Budget = new Map();
  * may retry a few times and must never be turned away for it.
  */
 const lookupBudget: Budget = new Map();
-
 
 function withinRate(budget: Budget, ip: string, maxPerIp: number): boolean {
   const now = Date.now();
@@ -253,7 +250,8 @@ app.get('/rooms/:code', (req, res) => {
     // query serves both; and the building is capped, so scanning is cheap.
     const rooms = await matchMaker.query({ name: ROOM_NAME });
     const room = rooms.find(
-      (listing) => (listing.metadata as Record<string, unknown> | undefined)?.['code'] === parsed.data,
+      (listing) =>
+        (listing.metadata as Record<string, unknown> | undefined)?.['code'] === parsed.data,
     );
     if (!room) {
       res.status(404).json({ error: 'No house with that code.' });

@@ -1,5 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { ToastHost, cx } from '../ui/index.ts';
+import { SaveNotice } from '../screens/parts/SaveNotice.tsx';
 import {
   BootScreen,
   CharacterTestScreen,
@@ -185,6 +186,7 @@ export function Router(): React.JSX.Element {
       <div key={route} className={cx(styles.page, back ? styles.inBack : styles.inForward)}>
         <Page route={route} />
       </div>
+      <SaveNotice />
       <ToastHost />
     </div>
   );

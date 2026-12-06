@@ -76,6 +76,58 @@ returns `null` for every other level. The landing Lane C is building becomes
 an area in `WORLD_AREAS` with an exit through the front door; nothing in the
 screen changes when it lands.
 
+## How Lane D's graph maps onto this, concretely
+
+`packages/world` landed its graph and its travel arithmetic while this was
+being written, so the adapter is now a known, small piece of work rather than
+a guess. The mapping, field by field:
+
+| `MapPlace` | from `PlaceNode` |
+| --- | --- |
+| `id` | `id` (the full path) |
+| `kind` | `kind` — `city`, `district`, `block`, `building`, `floor`, `unit`, `room` |
+| `parentId` | `parent` |
+| `name`, `line` | `name`, `line` |
+| `reachable` | `status === 'open'` |
+| `rect` | `position` and `size`: `x: [position.x - size.width / 2, position.x + size.width / 2]`, same for `z` with `size.depth` |
+| `at` | `position`, for a place with no footprint |
+| `hasInside` | `children.length > 0` |
+
+`status: 'listed'` is drawn, dimmed, with its own line, and is never offered
+as a destination: that is how a hundred destinations exist with ten built.
+`status: 'closed'` is drawn and named, and says it is shut rather than
+missing.
+
+The view's level comes from the **parent's** kind, because a view is the
+inside of one place:
+
+| parent kind | `MapLevel` | what the view holds |
+| --- | --- | --- |
+| `country` | `world` | cities |
+| `city` | `city` | districts |
+| `district`, `block` | `district` | blocks, buildings, businesses |
+| `building`, `floor`, `unit` | `building` | floors, units, rooms |
+
+`levels()` returns only the levels whose parents actually exist in the graph,
+so an empty City view can never be offered.
+
+## Travel, when a destination is chosen
+
+`travelOptions(distanceM, modes)` and `travelBetween(graph, from, to, modes)`
+already return, per mode: `distanceM`, `coins` in minor units, `minutes` of
+sim time, and `offered`. The map renders exactly those — distance, time,
+fare, and whether the purse can take it (`canAfford`) — and never computes a
+fare of its own. What Lane B still needs from Lane D:
+
+- where `TRAVEL_MODES` lives, so the screen can ask for the modes available
+  at the place the player is standing in;
+- the call that actually starts a journey, and what it does to the sim clock
+  and the household balance. The map triggers it; it implements none of it.
+
+Until a world with more than one place exists, the map offers the one
+destination that exists — the flat — and shows no fares, because inventing
+one would be the "empty destination marker" the directive forbids.
+
 ## What Lane B needs from Lane D, in order
 
 1. Confirmation of this shape, or an amended version in this file.

@@ -358,3 +358,22 @@ their grey capsule.
    the cooker the order is decided by centimetres. Worth trying: order by
    what the player's raccoon is facing, not by distance. Small, and it is
    the kind of thing nobody notices until it is right.
+
+## 6 Dec 2026 — from the deploy pass
+
+- **A deploy smoke test in CI.** The script written for this pass (serve `dist`
+  on a static port, load all five viewports, fail on any console error) took
+  ten minutes and caught the source-map leak. Run it on every push so a broken
+  or bloated build never reaches the founder. Small.
+- **A build-size budget that fails the build.** CLAUDE.md sets 8 MB for first
+  load, but nothing enforces it. Fail `build:web` when `dist` grows past a
+  number in `packages/content`. The 12 MB build sat there unnoticed. Small.
+- **Draco or meshopt on the three raccoons.** They are 1.04 MB of the 3.7 MB
+  deploy, uncompressed. glTF-Transform is already in the stack per §7, and
+  this typically cuts them by 70%. Medium.
+- **Split the `three` chunk.** 818 KB minified is the single biggest file and
+  it blocks first paint. Loading the loaders and controls on demand would get
+  the title screen up noticeably sooner on a phone. Medium.
+- **A `/health` page on the client.** One route that prints the commit SHA and
+  whether `server.json` resolved. Makes "is the founder on the new build, and
+  is Railway wired?" a glance instead of a conversation. Small.

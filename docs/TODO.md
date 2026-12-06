@@ -1853,3 +1853,71 @@ The Meshy library has no mop, wipe or scrub. `Scheming_Hand_Rub` is the closest
 washing motion in it; the rig's forward lean carries it over a sink. Flagged in
 `tools/meshy/make-characters.ts` to swap when a better clip appears.
 
+
+---
+
+## Prompt 03 extended: the world (6 Dec)
+
+Founder: "this is not a room/flat it's a worldwide and entire world scope."
+Walk out of the door, see the surroundings, go to a market, buy things, earn
+money, take a cab, own a car. Apartments inside buildings inside neighbourhoods
+inside districts inside cities inside countries. Airports.
+
+### Lane D — world structure (new)
+
+Owns `packages/world/`, `apps/client/src/world/`, `docs/world/`. Touches no
+other lane's files.
+
+- [~] `docs/world/SCHEMA.md` written before any code
+- [~] World graph: world > country > city > district > block > building > floor > unit > room
+- [~] Flat 3B slots in as a unit inside a building without breaking what exists
+- [~] Seeded district generation; same seed, same district, every device
+- [~] Modular building kit, instanced, one atlas, variety from colour and silhouette
+- [~] One district end to end, with a real loop
+- [~] The market: walk in, browse real prices, buy, carry home, use
+- [~] Walking, then a cab that costs money and minutes. Cars later, if walking is solid
+- [~] Streaming and LOD, measured not guessed
+- [ ] Airport and inter-city travel: design first, build after a district works
+
+### The engineering truth this hangs on
+
+A world this size cannot be hand-placed art and still load in 8 MB or hold 30fps
+on a mid-range phone. Density has to come from **data plus instancing plus
+streaming plus LOD**. A district is a seeded description that builds itself from
+a small shared kit. Buildings repeat with varied colour, trim, signage and
+footprint. If the budget cannot be held, the world is a screenshot, not a game,
+and it does not ship until it can be.
+
+The rule from `docs/global/12-WORLD-AREAS.md` governs every place: **a location
+with no loop is a backdrop.** Enter, do, get, leave changed; connects to two
+other systems; a reason to come back; a multiplayer reason to be there. Anything
+that cannot have all four is cut rather than shipped as scenery.
+
+### Lane A — the camera becomes a zoom ladder
+
+Five named stops, one continuous world, never a cut between them:
+
+- [~] Close-up (interaction detail) · Room (the flat) · Building · Neighbourhood · City
+- [~] Reads from the world graph rather than hardcoding the flat's bounds
+- [~] Each stop has its own framing and near-wall rules; reference 04 governs Room
+
+### Lane B — the map becomes four levels of one graph
+
+- [~] World, City, District, and Building-and-interior: one component, one data source
+- [~] Only reachable places are listed as destinations
+- [~] FRIENDS and RANKS stop being hardwired to exactly three roommates
+
+### Lane C — the landing is now the first link in the chain
+
+- [~] Transition mechanism must be general: door, stair, street corner, all one thing
+- [~] Lane D reuses that seam for every boundary in the world
+- [~] Sim, clock, needs and roommates keep running wherever the player is
+
+### Seams to agree in writing, before anyone builds against a guess
+
+- A <-> D: camera level and position out, what exists around the player in
+- B <-> D: places with id, kind, parent, position, name, reachability
+- B <-> D: the market is a place (D), the shopping interface is a screen (B).
+  One catalogue, one wallet
+- C <-> D: how a place is addressed and how a transition is requested
+

@@ -25,7 +25,7 @@ import {
   requestsAwaiting,
   requestsToPay,
 } from '@roomate/sim';
-import { Badge, Button, EmptyState, Meter, Panel, Screen, cx } from '../ui/index.ts';
+import { Badge, Button, Meter, Panel, Screen, cx } from '../ui/index.ts';
 import { useJar, useJarClock, useJarInStep } from '../state/jar.ts';
 import { useRouter, type Route } from '../state/router.ts';
 import { SubHeader } from './SubHeader.tsx';
@@ -154,22 +154,26 @@ export function JarScreen(): React.JSX.Element {
 
       <Panel title={t('jar.goal.heading')} testId="jar-goal">
         {goal === undefined ? (
-          <EmptyState
-            icon={<Target size={40} strokeWidth={2} />}
-            title={t('jar.goal.none.title')}
-            line={t('jar.goal.none.line')}
-            action={
-              <Button
-                variant="secondary"
-                onClick={() => {
-                  go('stash');
-                }}
-                testId="jar-open-goal"
-              >
-                {t('jar.goal.none.action')}
-              </Button>
-            }
-          />
+          /*
+           * A line and a button, not a drawing. On a phone the full empty
+           * state took the whole screen below the balance to say that
+           * nothing had happened yet, and pushed what the player owes off
+           * the bottom.
+           */
+          <div className={styles.noGoal}>
+            <p className={styles.quiet}>{t('jar.goal.none.line')}</p>
+            <Button
+              variant="secondary"
+              size="s"
+              icon={<Target size={18} strokeWidth={2.6} />}
+              onClick={() => {
+                go('stash');
+              }}
+              testId="jar-open-goal"
+            >
+              {t('jar.goal.none.action')}
+            </Button>
+          </div>
         ) : (
           <button
             type="button"

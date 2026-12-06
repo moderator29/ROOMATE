@@ -707,7 +707,6 @@ export const SHELL_COPY = {
   'send.note.placeholder': 'the pizza',
   'send.action': 'Send it',
   'send.working': 'Sending',
-  'send.guard.heading': 'Read this first',
   'send.guard.confirm': 'I have read it. Send.',
   'send.guard.back': 'Not now',
   'send.guard.title': 'Before it goes',
@@ -723,6 +722,7 @@ export const SHELL_COPY = {
 
   // Ask: a request out, and the two lists it lands in.
   'ask.title': 'Ask',
+  'ask.form.heading': 'Ask someone',
   'ask.who.label': 'Who owes you',
   'ask.amount.label': 'How much',
   'ask.note.label': 'What it is for',

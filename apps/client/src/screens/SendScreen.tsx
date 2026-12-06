@@ -225,35 +225,37 @@ export function SendScreen(): React.JSX.Element {
       </Panel>
 
       <Panel>
-        <Field
-          label={t('send.who.label')}
-          value={to}
-          onChange={setTo}
-          placeholder={t('send.who.placeholder')}
-          hint={t('send.who.hint')}
-          maxLength={20}
-          testId="send-to"
-        />
-        <Field
-          label={t('send.amount.label')}
-          value={amountText}
-          onChange={(value) => {
-            setAmountText(value.replace(/[^0-9]/g, ''));
-          }}
-          placeholder={t('send.amount.placeholder')}
-          mode="numeric"
-          maxLength={AMOUNT_MAX_DIGITS}
-          testId="send-amount"
-        />
-        <Field
-          label={t('send.note.label')}
-          value={note}
-          onChange={setNote}
-          placeholder={t('send.note.placeholder')}
-          maxLength={40}
-          showCount
-          testId="send-note"
-        />
+        <div className={styles.form}>
+  <Field
+            label={t('send.who.label')}
+            value={to}
+            onChange={setTo}
+            placeholder={t('send.who.placeholder')}
+            hint={t('send.who.hint')}
+            maxLength={20}
+            testId="send-to"
+          />
+          <Field
+            label={t('send.amount.label')}
+            value={amountText}
+            onChange={(value) => {
+              setAmountText(value.replace(/[^0-9]/g, ''));
+            }}
+            placeholder={t('send.amount.placeholder')}
+            mode="numeric"
+            maxLength={AMOUNT_MAX_DIGITS}
+            testId="send-amount"
+          />
+          <Field
+            label={t('send.note.label')}
+            value={note}
+            onChange={setNote}
+            placeholder={t('send.note.placeholder')}
+            maxLength={40}
+            showCount
+            testId="send-note"
+          />
+        </div>
 
         {stops.length === 0 || !started ? null : (
           <ul className={styles.stops} data-testid="send-stops">
@@ -310,7 +312,6 @@ export function SendScreen(): React.JSX.Element {
         }}
         testId="send-guard"
       >
-        <p className={styles.guardHeading}>{t('send.guard.heading')}</p>
         <ul className={styles.cares}>
           {cares.map((finding) => (
             <li key={finding.code} className={styles.care} data-testid={`care-${finding.code}`}>

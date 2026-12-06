@@ -118,6 +118,17 @@ const requestSchema: z.ZodType<MoneyRequest> = z.object({
   status: z.enum(['pending', 'paid', 'declined', 'cancelled', 'expired']),
 });
 
+/** One movement of the Stash: positive in, negative out. */
+export interface StashMove {
+  readonly day: number;
+  readonly amountMinor: number;
+}
+
+const stashMoveSchema: z.ZodType<StashMove> = z.object({
+  day: z.number().int().nonnegative(),
+  amountMinor: z.number().int(),
+});
+
 const paperSchema: z.ZodType<HeldDocument> = z.object({
   id: z.string().min(1),
   issuedDay: z.number().int().nonnegative(),
@@ -134,6 +145,15 @@ const persistedSchema = z.object({
   nextGoalId: z.number().int().positive().catch(1),
   requests: z.array(requestSchema).catch([]),
   nextRequestId: z.number().int().positive().catch(1),
+  /**
+   * What has gone in and out of the Stash, newest last.
+   *
+   * Kept because a goal's "n days at this rate" has to be measured against
+   * saving, not against spending: the two are both money leaving the wallet
+   * and quoting one as the other told the player a number that was not true.
+   * Capped, because this is a rate over a week and not a second history.
+   */
+  stashMoves: z.array(stashMoveSchema).catch([]).default([]),
   papers: z.array(paperSchema).catch([FIRST_PAPER]),
 });
 export type PersistedJar = z.infer<typeof persistedSchema>;
@@ -145,6 +165,7 @@ const DEFAULTS: PersistedJar = {
   nextGoalId: 1,
   requests: [],
   nextRequestId: 1,
+  stashMoves: [],
   papers: [FIRST_PAPER],
 };
 
@@ -264,6 +285,36 @@ function walletFrom(jar: PersistedJar, username: string): Wallet {
   };
 }
 
+/** How many Stash movements are kept. A rate over a week needs no more. */
+export const STASH_MOVES_KEPT = 60;
+
+/** Add one movement, dropping the oldest once the list is full. */
+function noteMove(
+  moves: readonly StashMove[],
+  day: number,
+  amountMinor: number,
+): StashMove[] {
+  return [...moves, { day, amountMinor }].slice(-STASH_MOVES_KEPT);
+}
+
+/**
+ * What goes into the Stash on an average day, over the last `days` days.
+ *
+ * Never below nought: a week where more came out than went in is a week
+ * with no saving rate, not a negative one, and a goal cannot be further
+ * away than never.
+ */
+export function savedPerDay(
+  moves: readonly StashMove[],
+  today: number,
+  days: number,
+): number {
+  if (days <= 0) return 0;
+  const recent = moves.filter((move) => today - move.day < days);
+  const net = recent.reduce((sum, move) => sum + move.amountMinor, 0);
+  return Math.max(0, Math.floor(net / days));
+}
+
 export const useJar = create<JarStore>((set, get) => {
   const stored = read();
   const username = ownHandle();
@@ -360,7 +411,11 @@ export const useJar = create<JarStore>((set, get) => {
       const { wallet, savings } = get();
       const moved = deposit(wallet, savings, amountMinor, at);
       if (!moved.ok) return { ok: false, reason: moved.reason };
-      set({ savings: moved.savings, potMinor: moved.savings.potMinor });
+      set({
+        savings: moved.savings,
+        potMinor: moved.savings.potMinor,
+        stashMoves: noteMove(get().stashMoves, at.day, amountMinor),
+      });
       land(moved.wallet, -amountMinor);
       return { ok: true };
     },
@@ -369,7 +424,11 @@ export const useJar = create<JarStore>((set, get) => {
       const { wallet, savings } = get();
       const moved = withdraw(wallet, savings, amountMinor, at);
       if (!moved.ok) return { ok: false, reason: moved.reason };
-      set({ savings: moved.savings, potMinor: moved.savings.potMinor });
+      set({
+        savings: moved.savings,
+        potMinor: moved.savings.potMinor,
+        stashMoves: noteMove(get().stashMoves, at.day, -amountMinor),
+      });
       land(moved.wallet, amountMinor);
       return { ok: true };
     },
@@ -403,6 +462,7 @@ function snapshot(store: JarStore): PersistedJar {
     nextGoalId: store.nextGoalId,
     requests: store.requests,
     nextRequestId: store.nextRequestId,
+    stashMoves: store.stashMoves,
     papers: store.papers,
   };
 }
@@ -410,15 +470,22 @@ function snapshot(store: JarStore): PersistedJar {
 /**
  * The sim day and minute the Jar writes on an entry.
  *
- * Outside the flat there is no running clock, so the day comes from the
- * recaps already written: the day after the last one that finished. Inside
- * the flat the live clock is further on, and it wins.
+ * Three things know what day it is and the latest of them wins. The live
+ * clock is only running inside the flat. The recaps say which days have
+ * already finished, so the day after the last of them is the one being
+ * lived. And the ledger itself is evidence: a jar holding an entry written
+ * on day four cannot be on day three, however quiet the other two are.
  */
 export function useJarClock(): WalletClock {
   const history = useDayRecap((s) => s.history);
   const clock = useGameStore((s) => s.clock);
+  const ledger = useJar((s) => s.ledger);
   const lastFinished = history.reduce((top, day) => Math.max(top, day.day), 0);
-  return { day: Math.max(1, clock.day, lastFinished + 1), minuteOfDay: clock.minuteOfDay };
+  const lastWritten = ledger.reduce((top, txn) => Math.max(top, txn.day), 0);
+  return {
+    day: Math.max(1, clock.day, lastFinished + 1, lastWritten),
+    minuteOfDay: clock.minuteOfDay,
+  };
 }
 
 /**

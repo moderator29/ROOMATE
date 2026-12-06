@@ -1,3 +1,4 @@
+import { createPortal } from 'react-dom';
 import { t } from '@roomate/content';
 import type { ReactNode } from 'react';
 import { X } from 'lucide-react';
@@ -21,6 +22,13 @@ export interface SheetProps {
 /**
  * Secondary content that slides in over the screen: a bottom sheet on a
  * phone, a side panel from 768px up, where there is room beside the game.
+ *
+ * Drawn into the document body rather than where it is written. `Screen`
+ * puts its scrolling middle and its fixed footer in two stacking contexts,
+ * and a sheet written inside a screen's content is therefore inside the
+ * middle one — so on a phone the screen's own action bar sat on top of the
+ * sheet, over the sheet's buttons, and the player could not press them. A
+ * portal takes the sheet out of that argument entirely.
  */
 export function Sheet({
   open,
@@ -36,7 +44,7 @@ export function Sheet({
 
   const leaving = state === 'leaving';
 
-  return (
+  return createPortal(
     <>
       <div
         className={cx(styles.scrim, leaving && styles.scrimOut)}
@@ -72,6 +80,7 @@ export function Sheet({
         </header>
         <div className={styles.body}>{children}</div>
       </div>
-    </>
+    </>,
+    document.body,
   );
 }

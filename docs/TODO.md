@@ -2078,19 +2078,68 @@ outside it is built, instanced and measured.
 
 ### Next, in order
 
-- [ ] **Put the Jar, the Trail and the Den on screen.** The model landed
-      today (`economy/history.ts`, `economy/safety.ts`, `items/owned.ts`,
-      `profile/*`, `content/profile/*`) with 118 tests and no screens. Needed:
-      the Jar with Send / Ask / the Stash, the Trail with All-In-Out and day
-      groups, Papers, the Den's settings rows from `DEN`, Mileposts, and the
-      Lights Out card at the end of a day.
+- [~] **Put the Jar, the Trail and the Den on screen.** The money half is
+      built (Lane E); the Den half is another lane's.
+  - [x] **The Jar** — balance, runway, the nearest goal as a bar, the four
+        keys (Send, Ask, the Stash, the Trail), what is owed and what is
+        waiting as rows that can be acted on, and a Papers row that turns
+        coral when something has lapsed.
+  - [x] **Send** — contacts from `contacts()` or a typed handle, amount, note.
+        `reviewSend` runs before anything moves: a stop finding disables the
+        button and prints its own reason, a care finding opens a sheet that
+        must be read and confirmed again, and the lookalike finding names the
+        handle it thinks is being imitated with a "did you mean" row. Then a
+        receipt.
+  - [x] **Ask** — a request out, and the two lists. Paying goes through
+        `payRequest` and nothing else, so a second tap pays nothing.
+  - [x] **The Trail** — three tabs from `filterLedger`, day groups from
+        `groupByDay` with each day's own total, a totals strip, a search, and
+        a tap on any line opening what it was.
+  - [x] **The Stash** — put by, take out, and named goals with their bar and
+        "n days at this rate" from `goalProgress`.
+  - [x] **Papers** — what is held with its office, what it unlocks and how
+        long it has; what has lapsed as its own state; what is still to get.
+  - [x] **One balance, not two.** `state/jar.ts` holds the ledger and
+        reconciles it with `profile.coinsMinor`, so a shop purchase or a chore
+        wage lands in the Trail as one honest line.
+  - [x] **The Den** — the profile screen at `#den`, reached from the avatar
+        on Home: the live raccoon, the handle, the level ring from
+        `levelBar`, Nights in from the streak, the player's own line, and the
+        nearest Milepost with its bar.
+  - [x] **The settings tree, rendered from `DEN`** — five components, one per
+        row kind, and a bindings table that says what each row holds. No
+        screen holds a list of settings. A row nothing can answer for yet is
+        named in `NOT_YET` with its reason and is not drawn; a test fails if a
+        row is in neither list.
+  - [x] **The settings that needed real wiring** — Light (follows the sim
+        clock, or pinned day or night, as a token swap in `styles/theme.css`),
+        text size as a root type scale, less movement, stick side, picture,
+        music and sound through the audio bus, buzz on touch, names over
+        heads, and "show the hints again", which makes `FlatTips` teach again.
+  - [x] **Mileposts** — the road from `road(MILEPOSTS, counters)`, passed
+        first, each unfinished one with its own bar, at `#mileposts`.
+  - [x] **Lights Out** — the card at the end of a sim day: title, note and
+        lines from `wrapDay` and `lightsOutLine`, once a day, dismissible,
+        switchable off from the Den. It waits for the flat's own recap card
+        rather than landing on top of it.
+  - [x] **Your handle** — changed in a sheet, validated with `isUsername`,
+        refused in one friendly line, kept through a reload.
+  - [ ] **The old Profile and Settings screens still exist.** The Den is the
+        profile screen in the lexicon and now holds every setting that does
+        something. Retiring `ProfileScreen` and `SettingsScreen`, and moving
+        their achievements panel into the Den, is a founder-visible call and
+        is not taken by a lane.
+  - [ ] **Incoming requests have no source yet.** A roommate cannot ask the
+        player for coins until the server can post one; the list is honestly
+        empty until then, and the screenshots seed one to show the design.
 - [ ] **Hook buying to owning.** `items/owned.ts` is the answer to "can
       anything bought be shown there": a purchase should write one owned line,
       furniture should arrive placeable in the flat, wearables should reach the
       wardrobe through `SLOT_SOCKET`, and food should stack in the bag.
-- [ ] **Wire the safety checks into the send flow.** `reviewSend` returns
-      stop / care findings with the words already written; nothing calls it
-      yet, so today a send has no guard at all.
+- [x] **Wire the safety checks into the send flow.** Done: `SendScreen`
+      asks `reviewSend` on every keystroke and again at commit time, and the
+      commit-time check is the only thing that applies the daily send cap —
+      nothing downstream of the screen knows about it.
 
 - [ ] **The floor and the lift.** Multi-storey, enterable buildings: a floor's
       interior, a landing, a stair and a lift as a portal with a delay. The

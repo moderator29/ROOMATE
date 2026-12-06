@@ -95,36 +95,39 @@ export function AskScreen(): React.JSX.Element {
         />
       }
     >
-      <Panel title={t('ask.title')} testId="ask-form">
-        <Field
-          label={t('ask.who.label')}
-          value={who}
-          onChange={setWho}
-          placeholder={t('send.who.placeholder')}
-          hint={t('send.who.hint')}
-          maxLength={20}
-          testId="ask-to"
-        />
-        <Field
-          label={t('ask.amount.label')}
-          value={amountText}
-          onChange={(value) => {
-            setAmountText(value.replace(/[^0-9]/g, ''));
-          }}
-          placeholder={t('send.amount.placeholder')}
-          mode="numeric"
-          maxLength={9}
-          testId="ask-amount"
-        />
-        <Field
-          label={t('ask.note.label')}
-          value={note}
-          onChange={setNote}
-          placeholder={t('send.note.placeholder')}
-          maxLength={40}
-          showCount
-          testId="ask-note"
-        />
+      <Panel title={t('ask.form.heading')} testId="ask-form">
+        <div className={styles.form}>
+  <Field
+            label={t('ask.who.label')}
+            value={who}
+            onChange={setWho}
+            placeholder={t('send.who.placeholder')}
+            hint={t('send.who.hint')}
+            maxLength={20}
+            testId="ask-to"
+          />
+          <Field
+            label={t('ask.amount.label')}
+            value={amountText}
+            onChange={(value) => {
+              setAmountText(value.replace(/[^0-9]/g, ''));
+            }}
+            placeholder={t('send.amount.placeholder')}
+            mode="numeric"
+            maxLength={9}
+            testId="ask-amount"
+          />
+          <Field
+            label={t('ask.note.label')}
+            value={note}
+            onChange={setNote}
+            placeholder={t('send.note.placeholder')}
+            maxLength={40}
+            showCount
+            testId="ask-note"
+          />
+        </div>
+
         {refusal === null ? null : (
           <p className={styles.refusal} role="alert" data-testid="ask-refusal">
             {refusal}

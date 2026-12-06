@@ -951,3 +951,54 @@ Five, cheapest first. None is in flight; all need a yes.
   permissions that nothing checks yet: make the airport desk, the job board
   and the bank actually ask. It turns paperwork into the spine of progression
   instead of a list. Medium, and it needs Lane D's places.
+
+## 2026-12-06 — from the money screens (Lane E)
+
+- **Split a bill straight into three Asks.** `splitEven` and `splitByWeight`
+  are built and tested and nothing on screen calls them. A "split it" sheet on
+  the Ask screen — pick the flat, type the total, send one request each — turns
+  the most common argument in a shared flat into three taps. Small: the rules
+  exist, it is one sheet and a loop over `askFor`.
+- **The Trail as the way back into the shops.** Every `spend` line knows what
+  it bought. Put "buy another" on the line sheet when the note matches a
+  catalogue item, and the history stops being a list and becomes a shortcut.
+  Small.
+- **A goal you can see in the flat.** A named goal with an `itemId` already
+  points at a real object. Show its ghost in the room it would stand in, filling
+  in as the Stash fills, and saving stops being a number. Medium, and it needs
+  the placement work.
+- **Standing jobs on the Jar.** `StandingOrder` is written, tested and
+  invisible. A "what goes out on its own" panel under the balance — rent, the
+  transit pass, anything repeating — with the next one due is the single
+  clearest thing a money screen can tell a player. Small.
+- **A guard that learns the flat.** `reviewSend` takes a blocked list the
+  client always passes empty. Wire it to the friends list, and add the three
+  roommates as known contacts on move-in so a first send to a roommate is not
+  treated as a stranger. Small, and it makes the stranger warning mean
+  something the first time it fires.
+
+## 2026-12-06 — from the Den (Lane F)
+
+- **One card at the end of a day, not two.** The flat's grade card and Lights
+  Out both land when a day turns, and they say overlapping things. Lights Out
+  is the name the lexicon gives that moment; folding the grade, the week's
+  report card and the night's lines into it would make the end of a day feel
+  like one beat instead of two. Medium, and it is the founder's call because
+  it retires a screen he has already seen.
+- **A semantic text token, so a true light interface is possible.** `--c-cream`
+  is the page's text and the on-colour of every saturated fill. Split it into
+  `--c-text` and `--c-on-fill` across the kit — a mechanical pass over about a
+  hundred declarations — and the day theme can become a paper interface rather
+  than a warm green one. Medium, and it pays for itself the first time
+  anything else needs two themes.
+- **Mileposts that hand out something.** Passing one is currently a tick. A
+  small reward — coins, a wearable, a line from a roommate who noticed — turns
+  the road into a reason to keep going. Small, once the purchase path lands.
+- **A search box over the settings.** `searchDen` is written and tested in
+  content and nothing calls it. One field above the tree, filtering rows as
+  the player types, is the difference between twenty-six rows and a settings
+  screen that answers a question. Small.
+- **Greetings counted, so the card can say who you spoke to.** `wrapDay` has a
+  "spoke to two of the others" line that can never fire, because the flat
+  counts who was in the room and not who was greeted. Count a greeting in the
+  game store and the line lights up. Small.

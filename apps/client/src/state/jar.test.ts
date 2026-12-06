@@ -9,7 +9,15 @@
 import { describe, expect, it } from 'vitest';
 import { credit, ledgerBalances, openWallet, type Wallet } from '@roomate/sim';
 import { coins } from '@roomate/content';
-import { DEFAULT_HANDLE, handleFor, parseJar, reconcile } from './jar.ts';
+import {
+  DEFAULT_HANDLE,
+  handleFor,
+  parseJar,
+  reconcile,
+  savedPerDay,
+  useJar,
+} from './jar.ts';
+import { useProfile } from './profile.ts';
 
 const AT = { day: 3, minuteOfDay: 540 };
 
@@ -126,5 +134,72 @@ describe('a stored jar that cannot be trusted', () => {
 
   it('gives a fresh jar back when there is nothing readable at all', () => {
     expect(parseJar('rubbish').papers[0]?.id).toBe('resident-card');
+  });
+});
+
+describe('a request is paid once', () => {
+  it('refuses the second attempt and moves the coins only once', () => {
+    useProfile.setState({ name: 'Scrapper', handle: 'scrapper', coinsMinor: coins(500) });
+    const jar = useJar.getState();
+    jar.reset();
+    const opened = reconcile(openWallet('scrapper'), coins(500), AT);
+    useJar.setState({
+      wallet: opened,
+      ledger: [...opened.ledger],
+      requests: [
+        {
+          id: 1,
+          from: 'pebble',
+          to: 'scrapper',
+          amountMinor: coins(40),
+          note: 'The taxi',
+          day: AT.day,
+          minuteOfDay: AT.minuteOfDay,
+          status: 'pending',
+        },
+      ],
+      nextRequestId: 2,
+    });
+
+    const first = useJar.getState().pay(1, AT);
+    expect(first.ok).toBe(true);
+    expect(useJar.getState().wallet.balanceMinor).toBe(coins(460));
+
+    const second = useJar.getState().pay(1, AT);
+    expect(second.ok).toBe(false);
+    expect(second.ok ? '' : second.reason).toBe('This request has already been dealt with.');
+    // The refusal is not advice: nothing moved the second time.
+    expect(useJar.getState().wallet.balanceMinor).toBe(coins(460));
+    expect(ledgerBalances(useJar.getState().wallet)).toBe(true);
+  });
+});
+
+describe('the rate the Stash fills at', () => {
+  it('is nought when nothing has gone in', () => {
+    expect(savedPerDay([], 10, 7)).toBe(0);
+  });
+
+  it('averages what went in over the window, not what was spent', () => {
+    const moves = [
+      { day: 8, amountMinor: coins(70) },
+      { day: 9, amountMinor: coins(70) },
+    ];
+    expect(savedPerDay(moves, 10, 7)).toBe(coins(20));
+  });
+
+  it('forgets what went in before the window', () => {
+    const moves = [
+      { day: 1, amountMinor: coins(700) },
+      { day: 10, amountMinor: coins(7) },
+    ];
+    expect(savedPerDay(moves, 10, 7)).toBe(coins(1));
+  });
+
+  it('counts a withdrawal against it, and never goes below nought', () => {
+    const moves = [
+      { day: 9, amountMinor: coins(70) },
+      { day: 10, amountMinor: -coins(140) },
+    ];
+    expect(savedPerDay(moves, 10, 7)).toBe(0);
   });
 });

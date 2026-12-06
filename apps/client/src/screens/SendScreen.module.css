@@ -1,3 +1,9 @@
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+}
+
 .quiet {
   margin: 0;
   font-size: var(--t-small);
@@ -104,14 +110,6 @@
   font-size: var(--t-small);
   line-height: var(--lh-body);
   color: var(--c-coral-text);
-}
-
-.guardHeading {
-  margin: 0 0 var(--s-3);
-  font-family: var(--font-display);
-  font-weight: 800;
-  font-size: var(--t-heading);
-  color: var(--c-cream);
 }
 
 .cares {

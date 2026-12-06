@@ -39,6 +39,17 @@ import { SubHeader } from './SubHeader.tsx';
 import { Coins } from './parts/Coins.tsx';
 import styles from './TrailScreen.module.css';
 
+/**
+ * Which way a net figure went, as a prop for `Coins`.
+ *
+ * A net of nought went neither way, and a plus in front of it would be a
+ * claim the day did not make. So it carries no sign at all.
+ */
+function way(netMinor: number): { readonly sign?: 'in' | 'out' } {
+  if (netMinor === 0) return {};
+  return { sign: netMinor < 0 ? 'out' : 'in' };
+}
+
 const TABS: readonly { readonly id: HistoryFilter; readonly label: string }[] = [
   { id: 'all', label: t('trail.tab.all') },
   { id: 'in', label: t('trail.tab.in') },
@@ -139,7 +150,7 @@ export function TrailScreen(): React.JSX.Element {
           <div className={cx(styles.total, sum.netMinor < 0 && styles.negative)}>
             <dt>{t('trail.totals.net')}</dt>
             <dd>
-              <Coins amountMinor={Math.abs(sum.netMinor)} size="small" />
+              <Coins amountMinor={Math.abs(sum.netMinor)} size="small" {...way(sum.netMinor)} />
             </dd>
           </div>
         </dl>
@@ -196,7 +207,7 @@ export function TrailScreen(): React.JSX.Element {
               <Coins
                 amountMinor={Math.abs(group.totals.netMinor)}
                 size="small"
-                sign={group.totals.netMinor < 0 ? 'out' : 'in'}
+                {...way(group.totals.netMinor)}
               />
             }
             testId={`trail-day-${String(group.day)}`}

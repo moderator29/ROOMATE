@@ -11,9 +11,9 @@
 import { useMemo, useState } from 'react';
 import { PiggyBank, Target } from 'lucide-react';
 import { formatCoins, formatNumber, t } from '@roomate/content';
-import { dailyBurn, goalProgress, unreached } from '@roomate/sim';
+import { goalProgress, unreached } from '@roomate/sim';
 import { Button, EmptyState, Field, Meter, Panel, Screen } from '../ui/index.ts';
-import { useJar, useJarClock, useJarInStep } from '../state/jar.ts';
+import { savedPerDay, useJar, useJarClock, useJarInStep } from '../state/jar.ts';
 import { useRouter } from '../state/router.ts';
 import { useToasts } from '../state/toasts.ts';
 import { SubHeader } from './SubHeader.tsx';
@@ -21,12 +21,7 @@ import { Coins } from './parts/Coins.tsx';
 import { amountFromText } from './SendScreen.tsx';
 import styles from './StashScreen.module.css';
 
-/**
- * How many days of putting by the "n days at this rate" line looks back over.
- *
- * The same window the Jar's runway uses, so the two numbers on the two
- * screens are measured the same way and cannot quietly disagree.
- */
+/** How many days of putting by the "n days at this rate" line averages over. */
 const SAVING_WINDOW_DAYS = 7;
 
 export function StashScreen(): React.JSX.Element {
@@ -34,8 +29,8 @@ export function StashScreen(): React.JSX.Element {
   const back = useRouter((s) => s.back);
   const at = useJarClock();
   const toast = useToasts((s) => s.push);
-  const wallet = useJar((s) => s.wallet);
   const potMinor = useJar((s) => s.potMinor);
+  const stashMoves = useJar((s) => s.stashMoves);
   const goals = useJar((s) => s.goals);
   const putBy = useJar((s) => s.putBy);
   const takeOut = useJar((s) => s.takeOut);
@@ -53,11 +48,12 @@ export function StashScreen(): React.JSX.Element {
   const open = useMemo(() => unreached(goals), [goals]);
 
   /*
-   * What goes into the Stash leaves the wallet as a `spend` line with the
-   * savings note on it, so the rate it is filling at is simply the outgoing
-   * burn over the same window the Jar quotes.
+   * The rate the pot is filling at, measured from the Stash's own movements
+   * and nothing else. The wallet's outgoing burn is not this number: rent
+   * and the week's shopping also leave the wallet, and quoting them as
+   * saving told the player a goal was days away when it was months.
    */
-  const perDay = dailyBurn(wallet.ledger, at.day, SAVING_WINDOW_DAYS);
+  const perDay = savedPerDay(stashMoves, at.day, SAVING_WINDOW_DAYS);
 
   const move = (way: 'in' | 'out'): void => {
     setMoving(way);
@@ -203,26 +199,28 @@ export function StashScreen(): React.JSX.Element {
       </Panel>
 
       <Panel title={t('stash.goal.new.heading')} testId="stash-new-goal">
-        <Field
-          label={t('stash.goal.label')}
+        <div className={styles.form}>
+          <Field
+            label={t('stash.goal.label')}
           value={label}
-          onChange={setLabel}
-          placeholder={t('stash.goal.label.placeholder')}
-          maxLength={24}
-          showCount
-          testId="goal-label"
-        />
-        <Field
-          label={t('stash.goal.target')}
-          value={targetText}
-          onChange={(value) => {
-            setTargetText(value.replace(/[^0-9]/g, ''));
-          }}
-          placeholder={t('send.amount.placeholder')}
-          mode="numeric"
-          maxLength={9}
-          testId="goal-target"
-        />
+            onChange={setLabel}
+            placeholder={t('stash.goal.label.placeholder')}
+            maxLength={24}
+            showCount
+            testId="goal-label"
+          />
+          <Field
+            label={t('stash.goal.target')}
+            value={targetText}
+            onChange={(value) => {
+              setTargetText(value.replace(/[^0-9]/g, ''));
+            }}
+            placeholder={t('send.amount.placeholder')}
+            mode="numeric"
+            maxLength={9}
+            testId="goal-target"
+          />
+        </div>
         {goalRefusal === null ? null : (
           <p className={styles.refusal} role="alert" data-testid="goal-refusal">
             {goalRefusal}

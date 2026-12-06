@@ -974,3 +974,82 @@ directions.
 Trade-off accepted: all of the above is model only. None of it is on screen
 yet, which is honest — the screens are another lane's, and a model with 118
 tests behind it is a better thing to hand them than a half-built screen.
+
+
+## 2026-12-06 — the money screens (Lane E)
+
+**One balance, and the Trail explains it.** `profile.coinsMinor` was already
+what the coin chip, the shop and the day recap read. Rather than put a second
+balance beside it, `apps/client/src/state/jar.ts` holds the ledger and
+reconciles: anything that moved the purse without going through the Jar — a
+purchase, a chore wage, the rent — is written into the Trail as one line, so
+the history can never disagree with the number above it. `reconcile` is pure
+and tested, and the movement itself is `credit` and `debit` from the
+simulation, so a difference that cannot be written leaves the wallet alone.
+
+**The daily send cap is applied in the Send screen, at commit time.**
+`reviewSend` is advisory: nothing downstream of it refuses a transfer for
+being over the day's cap. The screen therefore asks the guard twice — once per
+keystroke, to decide what it says, and once more immediately before the coins
+move, to decide whether they move at all. When the server owns transfers this
+belongs there too; until then this is the only gate and the code says so.
+
+**A send to another player keeps only the sender's half.** `transfer` needs
+both wallets and the client holds one. The other side is opened fresh and
+discarded, so conservation, the refusals and the ledger entry are all still the
+simulation's; what is missing is the recipient's copy, which is the server's to
+hold. No screen moves coins by hand.
+
+**The Jar's day comes from three places, latest wins.** The live clock only
+runs inside the flat, so outside it the day is the one after the last finished
+recap — and a ledger holding an entry written on day four is itself evidence
+that it is at least day four. That last rule is what lets a save be seeded for
+a test or a screenshot without also seeding a week of recaps.
+
+## 2026-12-06 — the Den (Lane F)
+
+**One progression curve, and it is the simulation's.** The client persisted
+`level` and `xp` against a flat `XP_PER_LEVEL = 1000` while
+`packages/sim/src/profile/progress.ts` held a tested square curve. Two curves
+that can disagree is a bug waiting for the first screen that reads the other
+one, so the stored `level` is gone: experience is the only thing saved, and
+`levelFor(xp)` answers every question about levels. A save written by an older
+build keeps its experience and has its level recomputed, which is the whole
+migration. `XP_PER_LEVEL` is deleted, and `HomeScreen`, `ProfileScreen` and
+the save-file tests read `levelBar(xp)`.
+
+**Nothing awarded experience, so the end of a day does.** The curve existed
+and no code ever called `addXp`, which left the level ring at zero for ever.
+A finished day pays its own score as experience, once, in the same place the
+day is closed — so the number comes from the simulation's reading of the day
+rather than from a new rule invented for the profile.
+
+**Light is a token swap, and day is the flat's daylight rather than paper.**
+`styles/theme.css` moves the surface, edge and accent tokens under
+`html[data-theme='day']` and nothing else: no component has a second
+stylesheet or a second class. It is a warm green daylight, not a white
+interface, because `--c-cream` is both the page's text and the on-colour of
+every gold and jade fill in the kit; inverting it would have left cream text
+on cream fills across ninety-nine call sites. A true light interface needs a
+semantic text token through the kit first, which is logged in IDEAS.md.
+
+**"Follow the flat" reads the sim clock, never the device.** Evening and
+night are dark, because that is when the lamps go on in Flat 3B. A device
+that went dark at its own sunset would disagree with the room on screen.
+
+**A choice row opens a picker sheet, not a segmented control.** Four options
+and a label like "Decide for me" cannot fit across 390 pixels without
+dropping under the 14px floor. The sheet is already a side panel from 768px
+up, so the tablet layout comes free.
+
+**A row the game cannot answer for yet is not drawn.** `DEN` holds rows for
+screens other lanes own (the Jar, the Trail, Papers) and for features that do
+not exist (the den book, signing out). They stay in the tree and are listed in
+`NOT_YET` in `screens/den/denBindings.ts` with the reason; the screen renders
+neither a dead row nor a "coming soon". A test fails if a row is in neither
+list, so one cannot be added to the tree and quietly ignored.
+
+**Lights Out waits for the flat's own recap card.** Both land when a sim day
+turns, and two cards at once on a 390px screen is one too many, so Lights Out
+renders only once the recap has been dismissed. Whether the two should be one
+card is a founder-visible call and is in IDEAS.md rather than taken here.

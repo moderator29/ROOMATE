@@ -24,6 +24,7 @@ import { NUMBER_14_FIFTH, NUMBER_14_GROUND, NUMBER_14_THIRD } from './number-14.
 import type { PortalDef } from './types.js';
 
 export * from './types.js';
+export * from './lift.js';
 export { NUMBER_14_FIFTH, NUMBER_14_GROUND, NUMBER_14_THIRD } from './number-14.js';
 
 /** The interior standing at a place, if the place has one built. */

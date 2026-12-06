@@ -1281,3 +1281,20 @@ export const ACTION_COPY = {
   /** When the player takes the stick back mid-walk. */
   walkCancelled: 'Changed your mind. Fair enough.',
 } as const;
+
+/**
+ * The object name to show under an action's own name, or undefined when it
+ * would only repeat it.
+ *
+ * The action button stacks the verb's tag over the thing it acts on, which
+ * reads well for `Wash Dishes` over `the sink` and badly for `Slippers On`
+ * over `your slippers` — one broken sentence rather than two lines. A tag
+ * that already names the object says it once, so the second line is dropped.
+ */
+export function objectSubtitle(tag: string, kind: ObjectKind): string | undefined {
+  const label = objectLabel(kind);
+  if (label === undefined) return undefined;
+  // `your slippers` and `the sink` both reduce to the noun they are about.
+  const noun = label.replace(/^(the|your|a|an)\s+/i, '').toLowerCase();
+  return tag.toLowerCase().includes(noun) ? undefined : label;
+}

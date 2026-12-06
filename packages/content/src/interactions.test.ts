@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { INTERACTIONS, OBJECT_LABEL, VERB_LABEL } from './interactions.js';
+import { INTERACTIONS, OBJECT_LABEL, VERB_LABEL, objectSubtitle } from './interactions.js';
 import type { InteractionTargetKind, InteractionVerb } from './interactions.js';
 
 /**
@@ -77,5 +77,36 @@ describe('object names', () => {
     // The action sheet groups what is in reach by object, so a kind with a
     // verb and no name shows a group with no heading.
     expect(unnamed).toEqual([]);
+  });
+});
+
+/**
+ * The button stacks an action's tag over the thing it acts on. That reads
+ * as two lines for `Wash Dishes` / `the sink` and as one severed sentence
+ * for `Slippers On` / `your slippers`, which is what shipped.
+ */
+describe('the object subtitle under an action name', () => {
+  it('drops the name when the tag already says it', () => {
+    expect(objectSubtitle('Slippers On', 'slippers')).toBeUndefined();
+  });
+
+  it('keeps the name when the tag does not say it', () => {
+    expect(objectSubtitle('Wash Dishes', 'sink')).toBe('the sink');
+  });
+
+  it('ignores the article in front of the name', () => {
+    // `the bins` reduces to `bins`, which `Take Out The Bins` contains.
+    expect(objectSubtitle('Take Out The Bins', 'bin-bag')).toBeUndefined();
+  });
+
+  it('never repeats a word already on the button', () => {
+    for (const def of INTERACTIONS) {
+      for (const kind of def.kinds) {
+        const sub = objectSubtitle(def.tag, kind);
+        if (sub === undefined) continue;
+        const noun = sub.replace(/^(the|your|a|an)\s+/i, '').toLowerCase();
+        expect(def.tag.toLowerCase()).not.toContain(noun);
+      }
+    }
   });
 });

@@ -29,6 +29,7 @@ import {
   VERB_LABEL,
   getCharacter,
   objectLabel,
+  objectSubtitle,
   type InteractionVerb,
   t,
 } from '@roomate/content';
@@ -109,7 +110,6 @@ function DoingCard({
 }): React.JSX.Element {
   return (
     <div className={cx(styles.card, styles.running)} data-testid={testId}>
-      <span className={styles.doingKicker}>{kicker}</span>
       {progress === null ? (
         <span className={styles.walkMark} aria-hidden>
           <Footprints size={22} />
@@ -117,8 +117,11 @@ function DoingCard({
       ) : (
         <ProgressRing value={progress} label={name} showValue={false} />
       )}
-      <span className={styles.doingName}>{name}</span>
-      {about === null ? null : <span className={styles.runningLabel}>{about}</span>}
+      <span className={styles.doingText}>
+        <span className={styles.doingKicker}>{kicker}</span>
+        <span className={styles.doingName}>{name}</span>
+        {about === null ? null : <span className={styles.runningLabel}>{about}</span>}
+      </span>
       <button
         type="button"
         className={cx(styles.stopButton, walking === true && styles.stopWalk)}
@@ -179,6 +182,13 @@ export function ActionPrompt({ game }: ActionPromptProps): React.JSX.Element | n
   const first = target.interactions[0];
   if (!first) return hello;
   const name = objectLabel(target.kind);
+  /*
+   * The second line of the button, when there is one to add. `Slippers On`
+   * over `your slippers` read as a single sentence that had been cut in
+   * half; a tag that already names the thing does not need it said twice.
+   * The sheet's title below still wants the full name.
+   */
+  const sub = objectSubtitle(first.tag, target.kind);
 
   /** Everything reachable, nearest first, with its verbs. */
   const groups = nearby
@@ -209,7 +219,7 @@ export function ActionPrompt({ game }: ActionPromptProps): React.JSX.Element | n
         <Hand size={20} aria-hidden />
         <span>
           {first.tag}
-          {name === undefined ? null : <span className={styles.actionSub}>{name}</span>}
+          {sub === undefined ? null : <span className={styles.actionSub}>{sub}</span>}
         </span>
       </button>
 

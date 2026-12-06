@@ -1,5 +1,5 @@
 import { Crown } from 'lucide-react';
-import { t, type CharacterId } from '@roomate/content';
+import { formatNumber, t, type CharacterId } from '@roomate/content';
 import { Avatar } from './Avatar.tsx';
 import { cx } from './cx.ts';
 import { vars } from './style.ts';
@@ -35,7 +35,12 @@ export function PlayerListPanel({
   testId,
 }: PlayerListPanelProps): React.JSX.Element {
   const wide = useIsWide();
-  const title = `Roomates (${players.length}/${capacity})`;
+  // The same sentence the flat's own roommate sheet shows, from the same
+  // id and the same number formatter, so the two cannot drift apart.
+  const title = t('hud.roommates.title', {
+    here: formatNumber(players.length),
+    capacity: formatNumber(capacity),
+  });
 
   if (compact || !wide) {
     return (

@@ -1631,3 +1631,104 @@ next person should start from the measurements, not from the symptom.
 - [ ] **Not a task, a standing warning.** Nothing in this product has been
       run on a phone, a tablet or a Mac. The frame-rate promise in section 3
       is still a promise, not a measurement.
+
+## Lane B, reviewer sweep (6 Dec) — seven findings, outside `ui/` and `screens/`
+
+- [x] **The dead colour scheme is gone, not adopted.** `HUD_METERS[].tone`
+      declared jade/gold/violet, nothing read it, and the bars on screen are
+      coral/gold/blue. Making it the source would have meant editing
+      `ui/NeedBar.tsx`, which is another lane's; and the bar keying its fill
+      off the meter's own name is the better design anyway. The field and the
+      type are deleted, with a note in `packages/content/src/needs.ts` saying
+      where a meter's colour does live.
+- [x] **The warning colour is now a colour you can see.** Measured in the
+      browser, not guessed: Hunger went `#f5b427` to `#f0a92b`, 6.4 units of
+      CIELAB — gold to gold. `--c-accent` is `#f2821a`, 28 from gold, 34 from
+      the coral a Health bar rests at, 39 from the coral-fill it goes
+      critical at, 5.28:1 on a night card. Its only consumer in the whole
+      client is the need bar's low state, so nothing else moved.
+      `docs/screens/laneB/q7-needbar/need-bar-three-states.png` is all three
+      tones in all three states, rendered from the real component.
+- [x] **Tuning numbers moved out of components.** `HUD_CURTAIN` in the new
+      `packages/content/src/hud.ts`, `NEED_ALERT.criticalRate` in `needs.ts`,
+      `MEET_QUEST_ID` in `quests.ts` beside the quest it names, and
+      `FLAT_3B.sleeps` for the roommate panel's capacity, with a test tying
+      it to the spawn points.
+- [x] **The dead item API is gone.** `effects.owned`, `effects.wasLast`,
+      `effects.needDeltas` and `spend()` had no production reader, and
+      `usableItems` had no caller at all; the tests that only covered them
+      went with them. The spend itself stays where it is for now — moving it
+      into the sim is an inventory-ownership change, not a cleanup.
+- [x] **All four pictures are hung.** No id in the flat hashed to the striped
+      canvas. `picture-hall-2` does, on the clear stretch of the hall's west
+      wall, and nothing already hanging moved. `registry.test.ts` now fails
+      if a canvas is painted by nothing.
+- [x] **The copy scan covers the rest of the client.** `ROOTS` adds `hud/`,
+      `net/`, `overlay/` and `perf/` and reads `.ts` as well as `.tsx`.
+      Fixed what it found and what it nearly found: `DebugOverlay` uses
+      `formatNumber`, `QuestCard` and `ProgressRing` and `EventSheet` use
+      `formatPercent`, and `hud.roommates.title`, `hud.clock.day`,
+      `hud.coins.balance`, `hud.event.chance` and `hud.action.progress` are
+      copy ids now. The coin figure is a `role="img"` named from the same
+      number the eye reads, so the label and the count-up cannot disagree.
+- [x] **The frozen arrow.** `OffscreenMarkers` skipped the element on a null
+      placement, so `--mark` stayed at 1 and the arrow hung mid-screen
+      pointing at where a roommate used to be. It is set to 0 now.
+      `clearAnchor` also clears the placement, and `placements.ts` no longer
+      claims a staleness guarantee it does not give.
+- [ ] **For the lead.** Three things I could not do from this lane: the
+      `--c-accent` token wants renaming to `--c-warn` (one line in
+      `ui/NeedBar.module.css`); `ui/PlayerListPanel.tsx` types
+      `Roomates (n/capacity)` and `ui/NeedBar.tsx` carries a raw `#49b6f0`;
+      and `BootScreen.tsx` and `EventsScreen.tsx` still stick a `%` onto a
+      number, which is why the copy scan's percent rule was not widened to
+      catch `}%` in JSX text.
+
+## 2026-12-06 — Queue 8, Lane C: the shell uses the room it has
+
+CLAUDE.md §3 asks for side panels and a wider frame on iPad and desktop. Eight
+screens were a phone-width column centred in the window with the tab bar
+stretched underneath. Three changes, phone untouched.
+
+- [x] **A reading column that grows.** `--shell-max-room: 1240px` and
+      `--shell-rail-w: 216px` in `styles/tokens.css`; `Screen`'s existing
+      `wide` prop, which nothing used, now means "this screen is a grid or
+      two columns, give it the room" and is set on Shop, Stats, Events,
+      Settings, Profile and on Inventory when it holds anything. The cap is
+      deliberately NOT global: a 1240px band with one empty state in the
+      middle of it reads worse than the 920px one, which is what the first
+      pass looked like, so single columns of prose keep `--shell-max-wide`.
+- [x] **Two columns past 1000px.** New `split` prop on `Screen`, a grid of
+      two with the panels sitting at the top of their column. On Friends,
+      and on Leaderboard once a season exists. The leaderboard's day list
+      goes back to one column inside its half-width panel.
+- [x] **A side rail instead of the bottom bar.** New `nav` slot on `Screen`,
+      separate from `footer`, which Home, Friends, Stats, Shop, Leaderboard,
+      Inventory, Events and Map pass their `TabBar` through. Past 1000px the
+      screen becomes a grid with the rail down the left and the header
+      beside it; below that nothing changes. `TabBar` grew a `layout` prop
+      (`auto` | `bar`); the flat HUD and the kit gallery pin theirs to `bar`.
+      Same destinations, same order, same icons, same testids.
+- [x] **One breakpoint scheme.** `ROOM_QUERY` (1000px) lives beside
+      `WIDE_QUERY` in `ui/useMediaQuery.ts` and is the only new breakpoint.
+      `hud/FlatTabs.tsx` had its own hardcoded copy of the same width; it
+      imports the shared one now.
+- [x] **Proof.** `pnpm typecheck`, `pnpm lint`, `pnpm test` (420) green, the
+      e2e suite green, console clean at all five sizes. Before shots in
+      `docs/screens/laneC/queue8/before/`, after shots in
+      `docs/screens/shell/`, and the list screens with data in them in
+      `docs/screens/laneC/queue8/`. Phone 390x844 and 360x780 differ from
+      the baseline only in the spinning dashed empty-state ring and the
+      Friends presence panel, which differ run to run with no code change —
+      measured, same bounding boxes both ways.
+- [ ] **Left alone, on purpose.** Stats, Events, Shop and Inventory already
+      two-column their own content, so they were widened rather than split.
+      Settings and Profile read better as the two columns they already are
+      and keep their back-arrow navigation rather than gaining a rail with
+      nothing lit in it — worth a founder's eye, because the frame shifts
+      216px when you walk from Home into Settings. Map is not in the eight
+      and keeps the 920px cap, so it sits narrower than Shop beside the same
+      rail.
+- [ ] **Not fixed.** The vertical emptiness on Stats, Leaderboard and
+      Inventory at desktop is content, not layout: at day zero there is
+      nothing to put there. A first-run panel on those three would close it.

@@ -10,7 +10,7 @@ export type NeedTone = 'health' | 'hunger' | 'sanity' | 'energy';
 const TONE_COLOUR: Record<NeedTone, string> = {
   health: 'var(--c-coral)',
   hunger: 'var(--c-gold)',
-  sanity: '#49b6f0',
+  sanity: 'var(--c-sky-bar)',
   energy: 'var(--c-jade)',
 };
 

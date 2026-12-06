@@ -117,24 +117,26 @@ export const PROPS = {
 /**
  * Light rig, from docs/VISUAL_TARGET.md. One directional and one hemisphere.
  *
- * Measured against reference 04, which §5 names as the main target: the
- * room renders about a fifth darker than the reference. Sampled modal
- * colours, lit surfaces, same scale — our pale upper wall `#93957f`
- * (luma 146) and cap rail `#a6a78d` (164) against 04's wall greens
- * `#99b48b`-`#a4bd95` (167-177). 04 is high-key with shallow shadows and
- * ours is not.
+ * The exposure was 1.08 and the room came out about a fifth darker than
+ * both reference 04 — which §5 names as the main target — and its own
+ * authored colours. That second half is the part that made it a bug rather
+ * than a taste: `wallGreen` is `#90b082` (luma 161) and `floorWood` is
+ * `#b3a498` (167), which sit within a few points of 04's own `#99b48b`-
+ * `#a4bd95` and `#b8a499`. The room was painted to match the reference and
+ * then rendered too dark to show it.
  *
- * These numbers are deliberately unchanged. Raising the fill to 1.45, the
- * sun to 1.35 and the shadow to 0.30 was tried and measured: it lifted
- * every surface by about 3.5 per cent, which is invisible beside a 20 per
- * cent gap and would have reshot every screenshot for nothing. Closing the
- * gap properly means lifting the authored greens themselves — the token
- * `#7ba169` really was sampled from 04 (nearest pixel distance 2) but from
- * a shaded instance, so it starts below the reference's dominant wall
- * green before the renderer takes anything off. That is a palette change,
- * the palette is a recorded decision, and it changes every frame the
- * founder has seen. It is in docs/TODO.md as a question for him, with
- * renders, rather than decided here at four in the morning.
+ * Found by way of a false claim in docs/DECISIONS.md that these values
+ * were mirrored in `tokens.css`. They are not — the CSS carries `#7ba169`
+ * and `#c49a6e`, nothing in the scene reads a CSS token, and the earlier
+ * reading that the palette itself was too dark came from measuring the
+ * wrong file.
+ *
+ * Tuned by rendering the flat at 1.08, 1.25, 1.40 and 1.55 and measuring
+ * modal colours on the same surfaces each time. At 1.40 the cap rail reads
+ * 186 and the pale upper wall 166, inside the band 04 occupies; at 1.55 the
+ * floor goes chalky and the greens lose their warmth. The sun, fill and
+ * contact shadow are untouched: moving them lifted everything by 3.5 per
+ * cent, which is not what a fifth of a stop looks like.
  */
 export const LIGHTING = {
   hemisphere: { sky: '#eef1e4', ground: '#8d8c76', intensity: 1.1 },
@@ -146,11 +148,11 @@ export const LIGHTING = {
   },
   contactShadow: { colour: '#46503f', opacity: 0.42, blur: 2.6 },
   /**
-   * Tone-mapping exposure for the flat's renderer. A tuning number, so §8
-   * puts it here rather than in `HouseScene`, where it sat as a bare const
-   * with a comment saying it belonged in this package.
+   * Tone-mapping exposure for the flat's renderer. §8 puts tuning numbers
+   * here rather than in `HouseScene`, where this sat as a bare const with a
+   * comment saying it belonged in this package.
    */
-  exposure: 1.08,
+  exposure: 1.4,
 } as const;
 
 /**

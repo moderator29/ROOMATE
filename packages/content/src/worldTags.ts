@@ -17,6 +17,21 @@ export const WORLD_TAGS = {
   /** How far above the raccoon's feet its emote mark floats, in metres. */
   emoteHeight: 1.9,
   /**
+   * The ceiling for an object's own mark, in metres.
+   *
+   * A mark hangs a little above the thing it points at, which is right for
+   * a rug or a sofa and wrong for a door. The front door is two metres
+   * tall, so its mark sat at 2.28m — above the cut-down wall, against the
+   * sky, apparently attached to nothing. It is the first thing your eye
+   * finds in the iPad and desktop frames.
+   *
+   * 1.9 is deliberately the same as `emoteHeight`: a mark over a door and
+   * a mark over a raccoon's head then hang at one height, which reads as a
+   * rule rather than an accident. Nothing short is affected — the tallest
+   * object this touches is the shower at 2.1m.
+   */
+  markCeiling: 1.9,
+  /**
    * Two pips closer than this on both axes are reckoned to be on top of one
    * another, and the second steps up behind the first.
    *

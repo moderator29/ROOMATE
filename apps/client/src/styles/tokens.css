@@ -45,7 +45,18 @@
    * every bar visibly moves. 5.28:1 on a night-lift card, so the label and
    * the mark that turn with it still clear 4.5:1.
    */
-  --c-accent: #f2821a;
+  --c-warn: #f2821a;
+  /*
+   * The world's accent, as `packages/content/src/palette.ts` paints it. It
+   * is not the need bar's warning colour: that is `--c-warn` above, which
+   * took this name while it was the only thing using it and made both the
+   * palette decision and VISUAL_TARGET.md read as though the scene had
+   * changed colour. Nothing in the scene reads a CSS token, so neither had.
+   */
+  --c-accent: #f0a92b;
+  /* The sanity bar's blue. The one need colour that was a raw hex in a
+     component, which §6 does not allow and no palette could see. */
+  --c-sky-bar: #49b6f0;
   --c-violet: #7c4ddb;
   --c-violet-deep: #4f2d94;
   --c-jade: #2f9e6a;

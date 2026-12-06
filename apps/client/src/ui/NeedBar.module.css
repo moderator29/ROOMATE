@@ -60,12 +60,12 @@
 
 /* Low: the raccoon has started complaining, and it is about to cost. */
 .low .fill {
-  background: var(--c-accent);
+  background: var(--c-warn);
 }
 
 .low .label,
 .low .icon {
-  color: var(--c-accent);
+  color: var(--c-warn);
 }
 
 /* Empty: it is costing sanity every hour now. */

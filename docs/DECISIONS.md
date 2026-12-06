@@ -10,7 +10,7 @@ One dated line per decision the spec does not cover.
 - 2026-12-05 — Reference devices: a 2021 mid-range Android (Samsung Galaxy A52 class) for the 30 fps floor, and a recent iPhone for the 60 fps target. Both approximated in Playwright with mid-tier mobile emulation. Settled by Stainless, kickoff answer 6.
 - 2026-12-05 — TypeScript pinned to 5.9.3, not the newer 7.0.2, because typescript-eslint 8.74.0 supports `>=4.8.4 <6.1.0`. Upgrading TypeScript past 6 would mean dropping typed linting, which CLAUDE.md section 8 depends on.
 - 2026-12-05 — Meshy pipeline per character, from the v2 API docs read on 5 December 2026: Image to 3D (`ai_model: meshy-t2.5` smart topology, `target_polycount: 10000`, `texture_model: meshy-n1`, `pose_mode: t-pose`) 15 credits, Rigging Check 1, Rigging (`biped`, `skeleton_template: mixamo`, `height_meters: 1.1`) 5, Animation with `action_ids` joining Idle (0), Casual_Walk (30) and Run_02 (14) into one GLB 9. Total 30 credits per character, 90 for the three, against a 600 budget.
-- 2026-12-05 — World palette fixed and recorded in docs/VISUAL_TARGET.md, mirrored in `packages/content/src/palette.ts` and `apps/client/src/styles/tokens.css`: wall green `#7ba169`, wall upper `#e8ead9`, floor wood `#c49a6e`, floor pale `#ddc9a8`, trim white `#f4f2e9`, wood warm `#8a5a3b`, fabric `#cf5a44`, plant `#4f9a4a`, accent `#f0a92b`, shadow `#46503f`. Sampled from apartment reference 04.
+- 2026-12-05 — World palette fixed and recorded in docs/VISUAL_TARGET.md: wall green `#7ba169`, wall upper `#e8ead9`, floor wood `#c49a6e`, floor pale `#ddc9a8`, trim white `#f4f2e9`, wood warm `#8a5a3b`, fabric `#cf5a44`, plant `#4f9a4a`, accent `#f0a92b`, shadow `#46503f`. Sampled from apartment reference 04. **Corrected 2026-12-06:** this line said the values were "mirrored in `packages/content/src/palette.ts` and `apps/client/src/styles/tokens.css`". They are not, and had not been for some time — `palette.ts` carries wall green `#90b082` and floor wood `#b3a498` against the CSS tokens' `#7ba169` and `#c49a6e`. Only `palette.ts` paints the 3D view; a CSS token has never reached the scene. The `palette.ts` values are the ones to read, and they sit within a few points of reference 04's own (`#99b48b`-`#a4bd95` wall, `#b8a499` floor), so the authored room really does match the reference. What did not was the render.
 - 2026-12-05 — A generated rig is seated at load time by `apps/client/src/scene/normaliseCharacter.ts` rather than trusting the file to honour the model contract. It measures a skinning-aware bounding box, so a clip that moves the hips is accounted for, then scales to 1.1 m and puts the feet on the floor. This is a real correction, not a safety net: measured with `tools/meshy/glb-contract.ts`, the shipped files stand 1.443 m (boss), 1.336 m (billpayer) and 1.375 m (freeloader) with the origin at the body centre, not the feet. Meshy's `height_meters: 1.1` request is advisory and the delivered mesh ignores it. Any consumer that loads a raccoon GLB must go through `normaliseCharacter`; `tools/meshy/glb-contract.test.ts` holds the rest of the contract. Corrected 2026-12-05 after an earlier line here claimed the output already measured 1.109 m — it does not, and the claim was not reproducible with the repo's own tooling.
 - 2026-12-05 — Prettier does not touch CLAUDE.md, START-HERE.md, docs/BUILD_SPEC.md, docs/NETWORK.md, docs/SOURCES.md or docs/refs/. Reformatting them produced hundreds of lines of table churn that hid real edits in review.
 - 2026-12-05 — Character facing is verified from the rig, not by eye: `headfront` relative to `mixamorig:Head` gives the forward axis and the right-to-left shoulder axis cross-checks it. All three raccoons measure 0.0 deg (facing +Z) with shoulders at 89.1-89.9 deg, so no yaw correction is applied anywhere. A prompt-01 re-audit reported the models were mis-facing; that was wrong. The real fault was the proof-pack screenshots, taken while the viewer turntable was still spinning, which froze each shot at an arbitrary yaw and made "front" look like a three-quarter view. The shot test now stops the turntable before it captures, and `glb-contract.test.ts` asserts facing so a genuine regression is caught.
@@ -860,28 +860,37 @@ suite can drive a real production build locally. The deployed output is
 The cost is that the locally tested production build is not byte-identical
 to the deployed one. It differs by one page that the game never links to.
 
-## 2026-12-06 — The flat is a fifth darker than reference 04, and that stays a question
+## 2026-12-06 — The flat was rendered a fifth darker than the palette it was painted with
 
-Measured, not guessed: modal colours on lit surfaces, our pale upper wall
-`#93957f` (luma 146) and cap rail `#a6a78d` (164) against 04's wall
-greens `#99b48b` to `#a4bd95` (167-177). §5 names 04 as the main target
-and asks for "soft even daylight"; 04 is high-key with shallow shadows
-and ours is not.
+Measured, not guessed. Modal colours on lit surfaces: the pale upper wall
+came out `#93957f` (luma 146) and the cap rail `#a6a78d` (164) against
+reference 04's wall greens `#99b48b` to `#a4bd95` (167-177).
 
-The light rig was not changed. Raising the fill to 1.45, the sun to 1.35
-and the contact shadow to 0.30 was tried, rendered and measured: a 3.5
-per cent lift across every surface. Invisible against a 20 per cent gap,
-and it would have invalidated every screenshot in the proof pack to buy
-nothing.
+The first reading of this was that the palette itself was too dark, and
+it was wrong. It came from measuring `apps/client/src/styles/tokens.css`,
+which an older decision line claimed mirrored the scene palette. It does
+not, and nothing in the 3D view has ever read a CSS token. The file that
+paints the room is `packages/content/src/palette.ts`, and its
+`wallGreen` `#90b082` (161) and `floorWood` `#b3a498` (167) sit within a
+few points of 04's own. The room was painted to match the reference and
+then rendered too dark to show it. The stale line has been corrected
+where it sits.
 
-Closing it properly means lifting the authored greens. `#7ba169` really
-was sampled from 04 — nearest pixel distance 2 — but from a shaded
-instance, so the token starts below the reference's dominant wall green
-before the renderer takes its share. That is a palette change, the
-palette is already a recorded decision, and it changes every frame the
-founder has seen. It goes to him with renders rather than being settled
-here.
+So this was a render bug, not a palette question, and it is fixed rather
+than deferred: `LIGHTING.exposure` 1.08 to 1.4. Tuned by rendering the
+flat at 1.08, 1.25, 1.40 and 1.55 and measuring the same surfaces each
+time — at 1.4 the cap rail reads 186 and the pale wall 166, inside the
+band 04 occupies; at 1.55 the floor goes chalky and the greens lose their
+warmth. Looked at, not only measured.
 
-Renderer exposure moved to `LIGHTING.exposure` in `packages/content` in
-the same pass, same value, because §8 puts tuning numbers there and its
-old comment already said so.
+The sun, fill and contact shadow are deliberately untouched. Raising them
+(fill 1.45, sun 1.35, shadow 0.30) was tried first and measured at a 3.5
+per cent lift across every surface, which is not what a fifth of a stop
+looks like, so it was thrown away.
+
+This changes every frame of the game. It is the one change tonight that
+the founder should look at first, and it is one number to put back.
+
+Renderer exposure now lives at `LIGHTING.exposure` in `packages/content`
+rather than as a bare const in `HouseScene`, because §8 puts tuning
+numbers there and its old comment already said so.

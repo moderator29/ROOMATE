@@ -787,3 +787,17 @@ carry most of it:
 Half a day each, no new art, and it is the difference between a demo that
 looks like a phone game someone opened on a laptop and one that looks made
 for the screen it is on.
+
+## 2026-12-06 — from the wide-layout queue (Lane C)
+
+- **The rail should carry the wordmark and the coin chip.** It is 216px of
+  night with five items in it and a lot of nothing under them; the brand at
+  the top and the purse at the bottom would make it a frame rather than a
+  list. Small.
+- **Settings and Profile keep their rail.** They are the only wide screens
+  with no navigation, so the whole frame jumps 216px when you open them from
+  Home. Same rail with nothing lit, or a "Back to Home" item above it. Small.
+- **A first-run panel for the three empty screens.** Stats, Leaderboard and
+  Inventory are honest but bare on a laptop at day zero: one card that shows
+  what the first day will put there would fill the frame with the promise
+  instead of the void. Small, copy only.

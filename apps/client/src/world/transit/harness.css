@@ -1,0 +1,53 @@
+/* The traffic harness's own shell. A developer tool, not a game screen. */
+
+.harness {
+  position: fixed;
+  inset: 0;
+  background: #b9cfd6;
+}
+
+.harness canvas {
+  display: block;
+  touch-action: none;
+}
+
+.harness__panel {
+  position: absolute;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  left: max(12px, env(safe-area-inset-left));
+  max-width: 258px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: rgb(23 24 22 / 78%);
+  color: #f4f2e9;
+  font:
+    14px/1.35 system-ui,
+    sans-serif;
+}
+
+.harness__title {
+  margin: 0 0 8px;
+  font-size: 18px;
+  letter-spacing: 0.01em;
+}
+
+.harness__stats {
+  display: grid;
+  gap: 2px 10px;
+  margin: 0;
+}
+
+.harness__stats > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.harness__stats dt {
+  opacity: 0.72;
+}
+
+.harness__stats dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}

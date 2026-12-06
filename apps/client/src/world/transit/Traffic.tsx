@@ -1,0 +1,144 @@
+/**
+ * The traffic on a district's streets, drawn.
+ *
+ * All the behaviour is in `packages/sim/src/transit/traffic.ts` — lanes,
+ * gaps, junctions, stopping for a raccoon — and this does two things with
+ * it: step it by the frame's own elapsed time, and write the result into
+ * three instanced meshes. Nothing here decides anything, which is why the
+ * same seed gives the same street whatever device is drawing it.
+ */
+
+import { useEffect, useMemo, useRef } from 'react';
+import { useFrame } from '@react-three/fiber';
+import type { InstancedMesh } from 'three';
+import { TRAFFIC } from '@roomate/content';
+import {
+  createTraffic,
+  seedTraffic,
+  stepTraffic,
+  vehiclePose,
+  type TrafficLane,
+  type TrafficState,
+} from '@roomate/sim';
+import {
+  VEHICLE_GEOMETRY,
+  VEHICLE_MATERIAL,
+  WHEELS_PER_VEHICLE,
+  WHEEL_MATERIAL,
+  writeFleet,
+  type DrawnVehicle,
+} from './fleet.ts';
+
+export interface TrafficSample {
+  readonly moving: number;
+  readonly onRoad: number;
+  /** Vehicles standing still: queued, or waiting for a raccoon to cross. */
+  readonly waiting: number;
+}
+
+export interface TrafficProps {
+  readonly lanes: readonly TrafficLane[];
+  /** The district's seed, so traffic replays with the street it runs on. */
+  readonly seed: string;
+  /** Sim hour, 0 to 24. How much traffic is out follows it. */
+  readonly hours: number;
+  /** Raccoons the traffic must not hit, read every frame. */
+  readonly walkersRef?: { readonly current: readonly { readonly x: number; readonly z: number }[] };
+  /** For the harness read-out. Called at most a few times a second. */
+  readonly onSample?: (sample: TrafficSample) => void;
+}
+
+export function Traffic({
+  lanes,
+  seed,
+  hours,
+  walkersRef,
+  onSample,
+}: TrafficProps): React.JSX.Element {
+  const capacity = TRAFFIC.maxVehicles;
+  const body = useRef<InstancedMesh>(null);
+  const cabin = useRef<InstancedMesh>(null);
+  const wheel = useRef<InstancedMesh>(null);
+  const hoursRef = useRef(hours);
+  const sampled = useRef(0);
+  const drawn = useRef<DrawnVehicle[]>([]);
+
+  /*
+   * The road is filled once, for the hour it is, so the player does not
+   * watch traffic trickle on from one end of the street. After that the
+   * step keeps the number right as the hour moves, and the fleet is only
+   * started again if the district itself changes.
+   */
+  const openingHour = useRef(hours);
+  const first = useMemo(
+    () => seedTraffic(createTraffic(seed), lanes, openingHour.current),
+    [seed, lanes],
+  );
+  const state = useRef<TrafficState>(first);
+  useEffect(() => {
+    state.current = first;
+  }, [first]);
+
+  /* The hour moves while the player stands there; the fleet does not restart. */
+  useEffect(() => {
+    hoursRef.current = hours;
+  }, [hours]);
+
+  useFrame((_, delta) => {
+    const walkers = walkersRef?.current ?? [];
+    state.current = stepTraffic(state.current, lanes, delta, {
+      hour: hoursRef.current,
+      walkers,
+    });
+
+    const fleet: DrawnVehicle[] = [];
+    let moving = 0;
+    let waiting = 0;
+    for (const vehicle of state.current.vehicles) {
+      const lane = lanes.find((candidate) => candidate.id === vehicle.laneId);
+      if (lane === undefined) continue;
+      const pose = vehiclePose(lane, vehicle);
+      fleet.push({
+        x: pose.x,
+        z: pose.z,
+        facing: pose.facing,
+        kindId: vehicle.kindId,
+        colour: vehicle.colour,
+      });
+      if (vehicle.speedMps > 0.4) moving += 1;
+      if (vehicle.speedMps < 0.2) waiting += 1;
+    }
+    drawn.current = fleet;
+    writeFleet(
+      { body: body.current, cabin: cabin.current, wheel: wheel.current },
+      fleet,
+      capacity,
+    );
+
+    if (onSample === undefined) return;
+    sampled.current += delta;
+    if (sampled.current < 0.5) return;
+    sampled.current = 0;
+    onSample({ moving, waiting, onRoad: fleet.length });
+  });
+
+  return (
+    <group>
+      <instancedMesh
+        ref={body}
+        args={[VEHICLE_GEOMETRY, VEHICLE_MATERIAL, capacity]}
+        frustumCulled={false}
+      />
+      <instancedMesh
+        ref={cabin}
+        args={[VEHICLE_GEOMETRY, VEHICLE_MATERIAL, capacity]}
+        frustumCulled={false}
+      />
+      <instancedMesh
+        ref={wheel}
+        args={[VEHICLE_GEOMETRY, WHEEL_MATERIAL, capacity * WHEELS_PER_VEHICLE]}
+        frustumCulled={false}
+      />
+    </group>
+  );
+}

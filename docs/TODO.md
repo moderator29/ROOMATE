@@ -1816,15 +1816,36 @@ All six screens are placeholder jokes today, which breaks CLAUDE.md section 6.
 - [~] RANKS: real tiers from chores, coins, days, tidiness; standing and next tier
 - [~] EVENTS: driven by the sim clock and the event system that already exists
 - [~] FRIENDS: the three roommates, relationship state, what moves it
-- [~] MAP: honest layout of the flat, who is where. One flat; no invented city
+- [~] MAP: the building as a world graph, not one flat's floorplan
 
 ### Lane C — approach, doors, action clarity
 
 - [~] Walk to the object and face it before the clip, reusing `routeBetween`
-- [~] Doors swing for real on `stand-use`; still one flat, no corridor yet
+- [~] **The front door becomes a real passage onto the building's landing**
 - [~] Quest card and action ring stop competing; optional work says it is optional
 - [~] Flavour text stops reading as an instruction
 - [~] Every interaction lands: sound, animation, highlight or a mark overhead
+
+### Correction, 6 Dec: the world is not one flat
+
+I briefed two lanes to treat Flat 3B as the whole world. That was my mistake and
+the founder caught it. `docs/global/12-WORLD-AREAS.md` lists twenty areas; area
+2 is the residential building and its shared parts, whose stated reason to exist
+is that it **is the only route in and out**. `docs/BUILD_SPEC.md` line 509 gives
+the bathroom an exit "Door to the corridor". A flat the player can never leave
+was never the design.
+
+So the landing beyond the front door is now Lane C's highest-value item, and the
+map is a growing world graph rather than one floorplan.
+
+Rules that hold while the world grows:
+
+- Only reachable places go on the map. A pin to nothing breaks section 6 as
+  surely as "Coming soon" does.
+- A neighbour's door the player cannot open yet is honest to draw in the world.
+  It is not honest to list as a destination.
+- Transitions are walked, not faded. No teleports.
+- The sim, the clock and the roommates keep running while the player is out.
 
 ### Known compromise
 

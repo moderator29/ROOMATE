@@ -38,10 +38,7 @@ const LETTER_SHARE = 0.54;
  * The box a place is drawn in, in the plan's own units. A place with no
  * footprint is given a small square of its own so it can still be tapped.
  */
-function boxOf(
-  place: MapPlace,
-  unit: number,
-): { readonly x: number; readonly z: number; readonly width: number; readonly depth: number } | null {
+function boxOf(place: MapPlace, unit: number): Box | null {
   if (place.rect !== null) {
     return {
       x: place.rect.x[0],
@@ -55,6 +52,20 @@ function boxOf(
   return { x: place.at.x - side / 2, z: place.at.z - side / 2, width: side, depth: side };
 }
 
+interface Box {
+  readonly x: number;
+  readonly z: number;
+  readonly width: number;
+  readonly depth: number;
+}
+
+/** Whether two boxes share any ground at all. */
+function overlap(a: Box, b: Box): boolean {
+  return (
+    a.x < b.x + b.width && b.x < a.x + a.width && a.z < b.z + b.depth && b.z < a.z + a.depth
+  );
+}
+
 export function MapPlan({
   view,
   hereId,
@@ -63,6 +74,7 @@ export function MapPlan({
   pins,
 }: MapPlanProps): React.JSX.Element {
   const unit = Math.max(view.width, view.depth);
+  const boxes = view.places.map((place) => boxOf(place, unit));
   const stroke = unit / 400;
   const numberSize = unit * 0.042;
   const labelSize = unit * 0.028;
@@ -121,20 +133,37 @@ export function MapPlan({
       {view.places.map((place, index) => {
         const box = boxOf(place, unit);
         if (box === null) return null;
+        /*
+         * Two places can stand on the same ground — a row of shops is
+         * anchored along one stretch of street, and their blocks were drawn
+         * wide enough to lie over each other. Centred writing on boxes like
+         * that lands in the same spot twice, so a shared box keeps only its
+         * number and takes it to the top left, where two boxes differ.
+         */
+        const shared = boxes.some(
+          (other, otherIndex) => otherIndex !== index && other !== null && overlap(box, other),
+        );
         const centreX = box.x + box.width / 2;
         const centreZ = box.z + box.depth / 2;
         // The name goes under the number, and only when both fit inside the
         // place with room to spare. Everything has its name in the list
         // below the plan, so a tight box simply carries its number.
         const named =
+          !shared &&
           place.name.length * labelSize * LETTER_SHARE <= box.width * 0.94 &&
           box.depth >= numberSize + labelSize * 2;
         return (
           <g key={`${place.id}-label`} className={styles.planLabel}>
             <text
-              x={centreX}
-              y={named ? centreZ - labelSize * 0.2 : centreZ + numberSize * 0.35}
-              className={styles.planNumber}
+              x={shared ? box.x + numberSize * 0.6 : centreX}
+              y={
+                shared
+                  ? box.z + numberSize
+                  : named
+                    ? centreZ - labelSize * 0.2
+                    : centreZ + numberSize * 0.35
+              }
+              className={cx(styles.planNumber, shared && styles.planNumberCorner)}
               style={{ fontSize: `${numberSize}px` }}
             >
               {formatNumber(index + 1)}

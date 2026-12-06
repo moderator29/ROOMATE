@@ -246,9 +246,16 @@
 @media (max-width: 430px) {
   .levels > * {
     flex-wrap: wrap;
+    /*
+     * A pill's radius is half its height, so a well two rows tall curves its
+     * own corners straight through the gold key sitting in them. Two rows
+     * take a card's corner instead, and the keys follow it.
+     */
+    border-radius: var(--radius-m);
   }
 
   .levels button {
     flex: 1 1 40%;
+    border-radius: var(--radius-s);
   }
 }

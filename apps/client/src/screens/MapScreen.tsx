@@ -496,6 +496,17 @@ function parentKindOf(parent: string | null): string {
 function usePlayback(): void {
   const travelling = useTravel((s) => s.journey?.phase === 'travelling');
   const tick = useTravel((s) => s.tick);
+  /*
+   * Leaving the map does not cancel a journey — the fare is already gone and
+   * the raccoon is already on its way — so the journey is settled on the way
+   * out and the arrival is waiting when the map is opened again.
+   */
+  useEffect(
+    () => () => {
+      useTravel.getState().settle();
+    },
+    [],
+  );
   useEffect(() => {
     if (!travelling) return;
     let last = performance.now();

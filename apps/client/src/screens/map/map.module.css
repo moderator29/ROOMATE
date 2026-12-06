@@ -127,6 +127,10 @@
   pointer-events: none;
 }
 
+.planNumberCorner {
+  text-anchor: start;
+}
+
 .planName {
   fill: var(--c-cream-soft);
   font-family: var(--font-text);

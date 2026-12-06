@@ -1,0 +1,30 @@
+/*
+ * The secondary action tags.
+ *
+ * Everything in reach used to hang in the room at the same weight, so on a
+ * 390-wide phone three identical pills sat across the raccoon and none of
+ * them read as the one the action button would fire. The nearest object now
+ * keeps its full tag and everything else behind it shrinks to its icon: the
+ * room still shows what it can do, without three labels shouting at once.
+ */
+.secondary {
+  transform: scale(0.82);
+  opacity: 0.72;
+  transition:
+    transform var(--motion-quick, 160ms) var(--ease-out, ease-out),
+    opacity var(--motion-quick, 160ms) var(--ease-out, ease-out);
+}
+
+/* Touch has no hover, so the pips lift only where a pointer can rest on them. */
+@media (hover: hover) {
+  .secondary:hover {
+    transform: scale(0.92);
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .secondary {
+    transition: none;
+  }
+}

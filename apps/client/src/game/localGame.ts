@@ -15,6 +15,7 @@ import {
   GOAL_LABEL,
   SPEECH_TIMING,
   VERB_LABEL,
+  type CharacterId,
   type InteractionVerb,
 } from '@roomate/content';
 import type { EmoteMark } from '@roomate/shared';
@@ -134,6 +135,11 @@ export interface LocalGameOptions {
   /** Anything stable: a room code, a house id. Same seed, same week. */
   readonly seed?: string;
   readonly spawn: { readonly x: number; readonly z: number };
+  /**
+   * Which roommate the player has taken over. That one is left out of the
+   * household AI, so the flat does not also run a copy of him.
+   */
+  readonly playerId?: CharacterId;
 }
 
 /** The clip a roommate should be blending to, read from the catalogue. */
@@ -153,7 +159,11 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
   const obstacles = buildObstacles(FLAT_3B);
   const state: LocalState = {
     clock: createClock(),
-    agents: createAgents(FLAT_3B, createRng(seedFromString(`${options.seed ?? FLAT_3B.id}-flat`))),
+    agents: createAgents(
+      FLAT_3B,
+      createRng(seedFromString(`${options.seed ?? FLAT_3B.id}-flat`)),
+      options.playerId,
+    ),
     needs: createNeeds(),
     household: createHousehold(),
     director: createDirector(rng),

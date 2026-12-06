@@ -11,6 +11,7 @@ import { FLAT_3B, type CharacterId } from '@roomate/content';
 import { buildObstacles, type MoverState } from '@roomate/sim';
 import { HouseScene } from '../scene/HouseScene.tsx';
 import { LocalPlayer } from '../scene/LocalPlayer.tsx';
+import { Roommates } from '../scene/Roommates.tsx';
 import { Joystick } from '../input/Joystick.tsx';
 import { useInput } from '../input/useInput.ts';
 import { Hud } from '../hud/Hud.tsx';
@@ -37,7 +38,7 @@ export function FlatGame({ characterId, seed, onSettings }: FlatGameProps): Reac
   const spawn = useMemo(() => FLAT_3B.spawnPoints[0] ?? { x: 2, z: 2 }, []);
   const start: MoverState = { x: spawn.x, z: spawn.z, facing: 0, speed: 0 };
 
-  const game = useGame({ spawn, ...(seed === undefined ? {} : { seed }) });
+  const game = useGame({ spawn, playerId: characterId, ...(seed === undefined ? {} : { seed }) });
 
   // The camera and the world tags read this every frame; it must not go
   // through React state.
@@ -61,6 +62,7 @@ export function FlatGame({ characterId, seed, onSettings }: FlatGameProps): Reac
           input={input}
           onMove={onMove}
         />
+        <Roommates />
         <TagProjector />
         <PropAnimator />
         <FocusRing />

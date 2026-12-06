@@ -11,15 +11,22 @@ import { useCallback } from 'react';
 import { FLAT_3B } from '@roomate/content';
 import { tagAnchor } from '@roomate/sim';
 import { Hand } from 'lucide-react';
-import { ActionTag } from '../ui/index.ts';
+import { ActionTag, cx, useIsWide } from '../ui/index.ts';
 import { EMOTE_ICON } from '../hud/EmoteButton.tsx';
 import { clearAnchor, setAnchor, type WorldPoint } from './anchors.ts';
 import { useGameStore } from './store.ts';
 import type { GameApi } from './types.ts';
 import styles from '../hud/hud.module.css';
+import own from './worldTags.module.css';
 
-/** How many tags can hang at once before the room reads as cluttered. */
-const MAX_TAGS = 3;
+/**
+ * How many tags can hang at once before the room reads as cluttered.
+ *
+ * Only the nearest carries its label; the rest shrink to their icon, so the
+ * count is how many objects the room admits to, not how many labels it
+ * shows. A phone has about a third of the width to spend on this.
+ */
+const MAX_TAGS = { narrow: 3, wide: 5 } as const;
 /** How far above the raccoon's feet its emote mark floats, in metres. */
 const EMOTE_HEIGHT = 1.9;
 
@@ -32,6 +39,8 @@ export interface WorldTagLayerProps {
 export function WorldTagLayer({ game, focusRef }: WorldTagLayerProps): React.JSX.Element {
   const nearby = useGameStore((s) => s.nearby);
   const emote = useGameStore((s) => s.emote);
+  const wide = useIsWide();
+  const limit = wide ? MAX_TAGS.wide : MAX_TAGS.narrow;
   const EmoteIcon = emote ? EMOTE_ICON[emote.mark] : null;
 
   const anchor = useCallback(
@@ -44,19 +53,22 @@ export function WorldTagLayer({ game, focusRef }: WorldTagLayerProps): React.JSX
 
   return (
     <div className={styles.worldLayer} data-testid="world-tags">
-      {nearby.slice(0, MAX_TAGS).map((target) => {
+      {nearby.slice(0, limit).map((target, index) => {
         const object = FLAT_3B.objects.find((o) => o.id === target.objectId);
         const first = target.interactions[0];
         if (!object || !first) return null;
+        // `nearby` arrives sorted by distance, so the first entry is the one
+        // the action button is aimed at: it is the only one that needs words.
+        const primary = index === 0;
         const point = tagAnchor(object);
         return (
           <div
             key={target.objectId}
-            className={styles.worldAnchor}
+            className={cx(styles.worldAnchor, !primary && own.secondary)}
             ref={anchor(target.objectId, () => point)}
           >
             <ActionTag
-              label={first.tag}
+              label={primary ? first.tag : ''}
               icon={<Hand size={14} aria-hidden />}
               onClick={() => {
                 game.interact(target.objectId, first.verb);

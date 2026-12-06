@@ -10,7 +10,7 @@
  */
 
 import { test, expect, type Page } from '@playwright/test';
-import { seed } from './jarSeed.ts';
+import { seed } from './jarSeed';
 
 /**
  * Go to a screen and wait until the shell has finished crossing to it.

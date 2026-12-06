@@ -8,7 +8,7 @@
  */
 
 import { test, expect } from '@playwright/test';
-import { seed } from './jarSeed.ts';
+import { seed } from './jarSeed';
 
 const OUT = 'docs/screens/laneE';
 

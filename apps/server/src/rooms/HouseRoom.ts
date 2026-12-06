@@ -8,7 +8,7 @@
  */
 
 import { CloseCode, Room, matchMaker, type Client } from '@colyseus/core';
-import { FLAT_3B, MOVEMENT } from '@roomate/content';
+import { FLAT_3B, INTERACT, MOVEMENT } from '@roomate/content';
 import { buildObstacles, stepMovement, isWalkable, type Obstacles } from '@roomate/sim';
 import {
   CLIENT_MESSAGE,
@@ -203,10 +203,15 @@ export class HouseRoom extends Room<{ state: HouseState }> {
     // A dropped player is not steering, so their raccoon stops rather than
     // walking on into a wall.
     this.#pending.delete(client.sessionId);
+    // `taken` counts connected players only, so it is wrong the moment one
+    // drops: republish, or the next joiner's picker steers them away from a
+    // raccoon nobody is wearing.
+    void this.#publishMetadata();
 
     try {
       await this.allowReconnection(client, 60);
       player.connected = true;
+      void this.#publishMetadata();
     } catch {
       this.#remove(client.sessionId);
     }
@@ -297,11 +302,15 @@ export class HouseRoom extends Room<{ state: HouseState }> {
     const object = FLAT_3B.objects.find((o) => o.id === objectId);
     if (!object?.verbs?.some((allowed) => allowed === verb)) return;
 
-    // Range check: the raccoon must actually be standing at the object.
+    // Range check: the raccoon must actually be standing at the object. The
+    // reach is the one in content, the same number the client offered the
+    // verb with — hardcoding it here once meant the server refused at 1.2m
+    // what the client had already shown the player at 1.3m, so the action
+    // started on their screen and then quietly did nothing.
     const point = object.interactAt;
     if (!point) return;
     const distance = Math.hypot(player.x - point.x, player.z - point.z);
-    if (distance > 1.2) return;
+    if (distance > INTERACT.reachMetres) return;
 
     if (objectId === 'fridge') {
       if (verb === 'open' && !this.state.fridge.open) {

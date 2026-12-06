@@ -12,6 +12,7 @@ export * from './interactions.js';
 export * from './economy.js';
 export * from './shop.js';
 export * from './wearables.js';
+export * from './catalogue/index.js';
 export * from './events.js';
 export * from './speech.js';
 export * from './quests.js';

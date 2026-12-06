@@ -22,9 +22,9 @@
 
 import { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { MeshLambertMaterial, type Group, type Object3D } from 'three';
+import { MeshLambertMaterial, Vector3, type Group, type Object3D } from 'three';
 import { PROPS, SLOT_SOCKET, worn, type Outfit, type WearSlot } from '@roomate/content';
-import { followJoint, mountFor, type SocketMount } from './wearSockets.ts';
+import { characterFit, followJoint, mountFor, type SocketMount } from './wearSockets.ts';
 
 /**
  * The colours worn things are made of.
@@ -59,11 +59,13 @@ function matte(colour: string): MeshLambertMaterial {
 function FlatCap(): React.JSX.Element {
   return (
     <group>
+      {/* Sized against the raccoon's head, which is wide and full of fur,
+          not against a human one. */}
       <mesh material={matte(WEAR.wool)} castShadow>
-        <sphereGeometry args={[0.13, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2]} />
+        <sphereGeometry args={[0.18, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2]} />
       </mesh>
-      <mesh material={matte(WEAR.woolDark)} position={[0, 0.005, 0.12]} castShadow>
-        <boxGeometry args={[0.2, 0.02, 0.11]} />
+      <mesh material={matte(WEAR.woolDark)} position={[0, 0.008, 0.16]} castShadow>
+        <boxGeometry args={[0.26, 0.025, 0.14]} />
       </mesh>
     </group>
   );
@@ -209,19 +211,53 @@ interface PieceProps {
  */
 function WornPiece({ itemId, slot, root }: PieceProps): React.JSX.Element {
   const holder = useRef<Group>(null);
-  const mount = useMemo<SocketMount>(() => mountFor(root, SLOT_SOCKET[slot]), [root, slot]);
+  const socket = SLOT_SOCKET[slot];
+  /*
+   * Looked up again until a joint answers.
+   *
+   * The model arrives behind a Suspense boundary, so on the frame this
+   * mounts the rig can still be an empty group — and a lookup done once
+   * there left the cap hanging at the fallback height for the whole
+   * session, which is exactly what it did in the flat. The walk stops as
+   * soon as a joint is found.
+   */
+  const mount = useRef<SocketMount>(mountFor(root, socket));
   const Model = PIECES[itemId] ?? Unknown;
+  /*
+   * How big the body is drawn here, against the raccoon these offsets were
+   * written for. Measured rather than assumed, because a preview stage seats
+   * its raccoon a few frames after it mounts and to its own framing. Checked
+   * twice a second: it is a tree walk, and the answer only moves when the
+   * model is seated or the player changes their build.
+   */
+  const fit = useRef(1);
+  const since = useRef(99);
+  const away = useRef(new Vector3());
 
   useFrame(() => {
     const piece = holder.current;
     if (!piece) return;
-    if (mount.joint === null) {
+    since.current += 1;
+    if (since.current >= 30) {
+      since.current = 0;
+      fit.current = characterFit(root);
+      piece.scale.setScalar(fit.current);
+      if (mount.current.joint === null) mount.current = mountFor(root, socket);
+    }
+    const offset = away.current.set(...mount.current.offset).multiplyScalar(fit.current);
+    if (mount.current.joint === null) {
       // No joint answered, so it hangs at a measured height instead and does
       // not animate. Still worn, still visible, still obviously bought.
-      piece.position.set(mount.offset[0], mount.offset[1], mount.offset[2]);
+      piece.position.copy(offset);
       return;
     }
-    followJoint(mount.joint, root, piece, mount.offset);
+    followJoint(
+      mount.current.joint,
+      root,
+      piece,
+      [offset.x, offset.y, offset.z],
+      mount.current.upright,
+    );
   });
 
   return (

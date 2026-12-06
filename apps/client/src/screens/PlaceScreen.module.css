@@ -79,13 +79,25 @@
   display: none;
 }
 
+/* A room keeps its whole name: a rail that shrinks its chips clips them. */
+.rooms > * {
+  flex: 0 0 auto;
+}
+
 /* The plan: one square per quarter metre of the room being looked at. */
 .plan {
   display: grid;
   grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+  grid-template-rows: repeat(var(--rows), minmax(0, 1fr));
   gap: 1px;
-  width: 100%;
-  margin: var(--s-3) 0 var(--s-2);
+  /*
+   * The whole room on screen with the button under it. A plan is drawn to
+   * the shape of the room it is drawing, and never taller than half the
+   * screen — a corridor is forty squares long, and a phone is not.
+   */
+  aspect-ratio: var(--columns) / var(--rows);
+  width: min(100%, calc(42vh * var(--ratio)));
+  margin: var(--s-3) auto var(--s-2);
   padding: var(--s-1);
   border: var(--outline-w) solid var(--c-night-line);
   border-radius: var(--radius-m);
@@ -93,9 +105,16 @@
   touch-action: manipulation;
 }
 
+/*
+ * One square per quarter metre, sized by the room rather than by the thumb:
+ * the plan has to fit the width of a phone, and a tap here chooses a square
+ * rather than committing to it. The nudges and the button under the plan are
+ * the full-sized targets. `min-height` is zeroed because the global button
+ * rule sets it to the 44px minimum, which would push the plan off the screen.
+ */
 .cell {
-  aspect-ratio: 1;
   min-width: 0;
+  min-height: 0;
   padding: 0;
   border: 0;
   border-radius: 2px;
@@ -126,6 +145,24 @@
   background: var(--c-gold);
   outline: var(--outline-w) solid var(--c-cream);
   outline-offset: -2px;
+}
+
+/* The fixed footer: the nudges, what is picked, and the one commit. */
+.foot {
+  display: grid;
+  gap: var(--s-2);
+  justify-items: center;
+}
+
+.foot > :last-child {
+  width: 100%;
+}
+
+/* The four nudges, in a row under the plan, inside the thumb zone. */
+.nudges {
+  display: flex;
+  gap: var(--s-2);
+  justify-content: center;
 }
 
 .note {

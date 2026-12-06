@@ -51,6 +51,8 @@ someone editing one file.
 | **the Den** | The profile screen: who this raccoon is. | Profile, Account |
 | **the Den book** | Family and who came before. | Legacy, Family tree |
 | **Look** | The character's appearance and outfit. | Avatar, Skin |
+| **the Bag** | What the raccoon is carrying, and everything owned. | Inventory, Items |
+| **Put it down** | Choosing the corner a bought thing stands in. | Place mode, Decorate, Build |
 
 ### The world
 

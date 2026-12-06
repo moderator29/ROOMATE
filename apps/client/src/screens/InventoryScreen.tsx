@@ -59,25 +59,26 @@ function fills(deltas: Partial<Record<NeedKey, number>>): string {
 }
 
 /** What each shelf is called, and the icon on its heading. */
-const SHELF: Readonly<Record<ItemPlace, { readonly label: string; readonly icon: React.JSX.Element }>> =
-  {
-    carried: {
-      label: t('inventory.shelf.carried'),
-      icon: <Backpack size={16} strokeWidth={2.6} aria-hidden />,
-    },
-    worn: {
-      label: t('inventory.shelf.worn'),
-      icon: <Shirt size={16} strokeWidth={2.6} aria-hidden />,
-    },
-    flat: {
-      label: t('inventory.shelf.flat'),
-      icon: <Home size={16} strokeWidth={2.6} aria-hidden />,
-    },
-    stored: {
-      label: t('inventory.shelf.stored'),
-      icon: <Package size={16} strokeWidth={2.6} aria-hidden />,
-    },
-  };
+const SHELF: Readonly<
+  Record<ItemPlace, { readonly label: string; readonly icon: React.JSX.Element }>
+> = {
+  carried: {
+    label: t('inventory.shelf.carried'),
+    icon: <Backpack size={16} strokeWidth={2.6} aria-hidden />,
+  },
+  worn: {
+    label: t('inventory.shelf.worn'),
+    icon: <Shirt size={16} strokeWidth={2.6} aria-hidden />,
+  },
+  flat: {
+    label: t('inventory.shelf.flat'),
+    icon: <Home size={16} strokeWidth={2.6} aria-hidden />,
+  },
+  stored: {
+    label: t('inventory.shelf.stored'),
+    icon: <Package size={16} strokeWidth={2.6} aria-hidden />,
+  },
+};
 
 export function InventoryScreen(): React.JSX.Element {
   const go = useRouter((s) => s.go);
@@ -200,7 +201,7 @@ export function InventoryScreen(): React.JSX.Element {
                       key={line.id}
                       className={styles.tile}
                       style={vars({ '--i': String(index) })}
-                      data-testid={`inventory-item-${line.itemId}`}
+                      data-testid={`inventory-item-${line.itemId}-${String(line.id)}`}
                     >
                       <button
                         type="button"
@@ -209,7 +210,7 @@ export function InventoryScreen(): React.JSX.Element {
                           setOpenId(line.id);
                         }}
                         aria-label={t('inventory.open.n', { name: item.name })}
-                        data-testid={`inventory-open-${line.itemId}`}
+                        data-testid={`inventory-open-${line.itemId}-${String(line.id)}`}
                       >
                         <span className={styles.art} aria-hidden="true">
                           <ItemIcon icon={getShopItem(line.itemId)?.icon ?? 'key'} />

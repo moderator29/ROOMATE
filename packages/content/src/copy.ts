@@ -504,7 +504,7 @@ export const SHELL_COPY = {
   'place.lift': 'Pick it up',
   'place.moved': 'Down it goes.',
   'place.lifted': 'Back in your hands.',
-  'place.spot': 'Tap a square, nudge it straight, then put it down. Pale ones will not take it.',
+  'place.spot': 'Tap a free square, nudge it straight, then put it down.',
   'place.nospot': 'No room for this in here. Try another room.',
   'place.standing.n': '{count} standing in the flat',
   'place.waiting.n': '{count} waiting for a corner',

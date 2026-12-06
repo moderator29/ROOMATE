@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useRef } from 'react';
-import type { CharacterBuild, CharacterId } from '@roomate/content';
+import type { CharacterBuild, CharacterId, Outfit } from '@roomate/content';
 import { cx, ErrorBoundary, RaccoonMark, Skeleton } from '../ui/index.ts';
 import type { StageClip, StageStats, StageTurn } from '../scene/studio/RaccoonStage.tsx';
 import styles from './RaccoonPreview.module.css';
@@ -32,6 +32,11 @@ export interface RaccoonPreviewProps {
   readonly turnTo?: number;
   /** Height and build, as the player has set them. */
   readonly build?: CharacterBuild | undefined;
+  /**
+   * What the raccoon has on, so a preview shows the cap the player just
+   * bought rather than a bare head while the screen claims otherwise.
+   */
+  readonly worn?: Outfit | undefined;
   readonly onStats?: ((stats: StageStats) => void) | undefined;
   readonly testId?: string;
 }
@@ -49,6 +54,7 @@ export function RaccoonPreview({
   clip = 'idle',
   turnTo,
   build,
+  worn,
   onStats,
   testId,
 }: RaccoonPreviewProps): React.JSX.Element {
@@ -109,6 +115,7 @@ export function RaccoonPreview({
                 clip={clip}
                 turn={turn}
                 {...(build === undefined ? {} : { build })}
+                {...(worn === undefined ? {} : { worn })}
                 onStats={onStats}
               />
             </div>

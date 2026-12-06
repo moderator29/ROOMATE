@@ -115,6 +115,7 @@ export function WardrobeScreen(): React.JSX.Element {
             height={STAGE_HEIGHT}
             interactive
             build={build}
+            worn={outfit}
             testId="wardrobe-raccoon"
           />
         </div>

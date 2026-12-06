@@ -1,5 +1,14 @@
 import { useMemo, useState } from 'react';
-import { Hand, RotateCw, Sofa } from 'lucide-react';
+import {
+  ArrowDown,
+  ArrowLeft,
+  ArrowRight,
+  ArrowUp,
+  Check,
+  Hand,
+  RotateCw,
+  Sofa,
+} from 'lucide-react';
 import {
   FLAT_3B,
   PLACEMENT,
@@ -10,7 +19,18 @@ import {
   t,
   type RoomId,
 } from '@roomate/content';
-import { Button, Chip, EmptyState, Panel, Screen, TabBar, cx, feedback, vars } from '../ui/index.ts';
+import {
+  Button,
+  Chip,
+  EmptyState,
+  IconButton,
+  Panel,
+  Screen,
+  TabBar,
+  cx,
+  feedback,
+  vars,
+} from '../ui/index.ts';
 import { SHELL_TABS } from './navigation.tsx';
 import { isRoute, useRouter } from '../state/router.ts';
 import { spotTakes, useThings } from '../state/things.ts';
@@ -67,6 +87,16 @@ export function PlaceScreen(): React.JSX.Element {
   const [room, setRoom] = useState<RoomId>('living');
   const [turn, setTurn] = useState(0);
   const [refusal, setRefusal] = useState<string | null>(null);
+  /*
+   * The square the player has picked, before anything is put anywhere.
+   *
+   * A square is a quarter of a metre, which on a phone is smaller than a
+   * thumb. So a tap chooses rather than commits: the four nudges move the
+   * choice one square at a time with a proper target each, and the one
+   * button that actually puts the thing down is a full-width one. A
+   * mis-tap costs a correction, never a sofa in the wrong corner.
+   */
+  const [chosen, setChosen] = useState<{ readonly x: number; readonly z: number } | null>(null);
 
   /* Whatever the player picked, or the first thing with no corner yet. */
   const holding =
@@ -114,6 +144,22 @@ export function PlaceScreen(): React.JSX.Element {
     return { columns, rows, cells, free: cells.filter((cell) => cell.free).length };
   }, [holding, lines, placements, room, turn]);
 
+  /**
+   * Move the chosen square one along, without leaving the room on screen.
+   *
+   * Clamped to the room the plan is drawing, because a choice the player
+   * cannot see is a choice they cannot check before they commit it.
+   */
+  const nudge = (dx: number, dz: number): void => {
+    const def = FLAT_3B.rooms.find((entry) => entry.id === room);
+    if (chosen === null || def === undefined) return;
+    const half = PLACEMENT.grid / 2;
+    const x = clamp(chosen.x + dx * PLACEMENT.grid, def.x[0] + half, def.x[1] - half);
+    const z = clamp(chosen.z + dz * PLACEMENT.grid, def.z[0] + half, def.z[1] - half);
+    setChosen({ x, z });
+    setRefusal(null);
+  };
+
   const standing = placements.length;
 
   return (
@@ -137,6 +183,86 @@ export function PlaceScreen(): React.JSX.Element {
             if (isRoute(id)) go(id);
           }}
         />
+      }
+      /*
+       * The nudges and the one button that commits sit in the fixed footer,
+       * in the thumb zone, while the plan scrolls above them. On a phone the
+       * room is taller than the screen, and a button you have to scroll to
+       * is a button you press twice.
+       */
+      footer={
+        waiting.length === 0 ? undefined : (
+          <div className={styles.foot}>
+            <div className={styles.nudges} role="group" aria-label={t('place.plan')}>
+              <IconButton
+                icon={<ArrowLeft size={20} strokeWidth={2.6} />}
+                label={t('place.nudge.left')}
+                disabled={chosen === null}
+                onClick={() => {
+                  nudge(-1, 0);
+                }}
+                testId="place-nudge-left"
+              />
+              <IconButton
+                icon={<ArrowUp size={20} strokeWidth={2.6} />}
+                label={t('place.nudge.up')}
+                disabled={chosen === null}
+                onClick={() => {
+                  nudge(0, -1);
+                }}
+                testId="place-nudge-up"
+              />
+              <IconButton
+                icon={<ArrowDown size={20} strokeWidth={2.6} />}
+                label={t('place.nudge.down')}
+                disabled={chosen === null}
+                onClick={() => {
+                  nudge(0, 1);
+                }}
+                testId="place-nudge-down"
+              />
+              <IconButton
+                icon={<ArrowRight size={20} strokeWidth={2.6} />}
+                label={t('place.nudge.right')}
+                disabled={chosen === null}
+                onClick={() => {
+                  nudge(1, 0);
+                }}
+                testId="place-nudge-right"
+              />
+            </div>
+
+            {chosen === null ? null : (
+              <p className={styles.note} data-testid="place-chosen">
+                {t('place.chosen', {
+                  x: formatNumber(Math.round(chosen.x * 10) / 10),
+                  z: formatNumber(Math.round(chosen.z * 10) / 10),
+                })}
+              </p>
+            )}
+
+            <Button
+              block
+              icon={<Check size={18} strokeWidth={2.6} />}
+              disabled={chosen === null || holding === undefined}
+              onClick={() => {
+                if (holding === undefined || chosen === null) return;
+                const done = putDown(holding.lineId, chosen.x, chosen.z, turn);
+                if (done.ok) {
+                  setRefusal(null);
+                  feedback('confirm');
+                  pushToast(t('place.moved'), 'info');
+                } else {
+                  setRefusal(done.reason);
+                  feedback('error');
+                }
+              }}
+              testId="place-go"
+            >
+              {t('place.go')}
+            </Button>
+          </div>
+        )
       }
     >
       {waiting.length === 0 ? (
@@ -169,16 +295,14 @@ export function PlaceScreen(): React.JSX.Element {
                 <li key={entry.lineId} style={vars({ '--i': String(index) })}>
                   <button
                     type="button"
-                    className={cx(
-                      styles.thing,
-                      holding?.lineId === entry.lineId && styles.thingOn,
-                    )}
+                    className={cx(styles.thing, holding?.lineId === entry.lineId && styles.thingOn)}
                     onClick={() => {
                       setHoldingId(entry.lineId);
+                      setChosen(null);
                       setRefusal(null);
                       feedback('select');
                     }}
-                    data-testid={`place-thing-${entry.itemId}`}
+                    data-testid={`place-thing-${entry.itemId}-${String(entry.lineId)}`}
                   >
                     <span className={styles.thingName}>{entry.name}</span>
                     <span className={styles.thingWhere}>
@@ -201,6 +325,7 @@ export function PlaceScreen(): React.JSX.Element {
                   selected={room === entry.id}
                   onClick={() => {
                     setRoom(entry.id);
+                    setChosen(null);
                     setRefusal(null);
                   }}
                   testId={`place-room-${entry.id}`}
@@ -215,7 +340,12 @@ export function PlaceScreen(): React.JSX.Element {
             {plan === null ? null : (
               <div
                 className={styles.plan}
-                style={vars({ '--columns': String(plan.columns) })}
+                style={vars({
+                  '--columns': String(plan.columns),
+                  '--rows': String(plan.rows),
+                  /* How wide the plan may be for its height: see the CSS. */
+                  '--ratio': (plan.columns / plan.rows).toFixed(3),
+                })}
                 data-testid="place-plan"
               >
                 {plan.cells.map((cell) => (
@@ -226,6 +356,7 @@ export function PlaceScreen(): React.JSX.Element {
                       styles.cell,
                       cell.free ? styles.free : styles.blocked,
                       cell.taken && styles.taken,
+                      isChosen(chosen, cell) && styles.chosen,
                     )}
                     disabled={!cell.free}
                     aria-label={t('place.cell', {
@@ -233,16 +364,9 @@ export function PlaceScreen(): React.JSX.Element {
                       z: formatNumber(Math.round(cell.z * 10) / 10),
                     })}
                     onClick={() => {
-                      if (holding === undefined) return;
-                      const done = putDown(holding.lineId, cell.x, cell.z, turn);
-                      if (done.ok) {
-                        setRefusal(null);
-                        feedback('confirm');
-                        pushToast(t('place.moved'), 'info');
-                      } else {
-                        setRefusal(done.reason);
-                        feedback('error');
-                      }
+                      setChosen({ x: cell.x, z: cell.z });
+                      setRefusal(null);
+                      feedback('select');
                     }}
                     data-testid={`place-cell-${cell.key}`}
                   />
@@ -295,6 +419,21 @@ export function PlaceScreen(): React.JSX.Element {
       )}
     </Screen>
   );
+}
+
+/** Keep a number inside a room's own edges. */
+function clamp(value: number, low: number, high: number): number {
+  return Math.min(high, Math.max(low, value));
+}
+
+/** Whether this square is the one the player has picked. */
+function isChosen(
+  chosen: { readonly x: number; readonly z: number } | null,
+  cell: { readonly x: number; readonly z: number },
+): boolean {
+  if (chosen === null) return false;
+  const half = PLACEMENT.grid / 2;
+  return Math.abs(chosen.x - cell.x) < half && Math.abs(chosen.z - cell.z) < half;
 }
 
 /**

@@ -11,6 +11,7 @@ export default defineConfig({
       '@roomate/shared': src('./packages/shared/src/index.ts'),
       '@roomate/content': src('./packages/content/src/index.ts'),
       '@roomate/sim': src('./packages/sim/src/index.ts'),
+      '@roomate/world': src('./packages/world/src/index.ts'),
     },
   },
   test: {

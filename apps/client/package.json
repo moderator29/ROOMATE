@@ -16,6 +16,7 @@
     "@roomate/content": "workspace:*",
     "@roomate/shared": "workspace:*",
     "@roomate/sim": "workspace:*",
+    "@roomate/world": "workspace:*",
     "howler": "2.2.4",
     "lucide-react": "1.88.0",
     "react": "19.3.1",

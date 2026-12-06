@@ -1,0 +1,130 @@
+import { describe, expect, it } from 'vitest';
+import { MARKET_ROW } from '@roomate/content';
+import { generateDistrict } from './generate.js';
+import { buildingParts, type KitInstance } from './kit.js';
+import { cellInstances, groupByPart, planDistrict, planInstances } from './streaming.js';
+import type { DistrictDef } from './types.js';
+
+const def: DistrictDef = MARKET_ROW;
+const layout = generateDistrict(def);
+
+/** Every box is twelve triangles. The only honest count on a machine with no GPU. */
+const TRIANGLES_PER_BOX = 12;
+
+function triangles(instances: readonly KitInstance[]): number {
+  return instances.length * TRIANGLES_PER_BOX;
+}
+
+describe('district generation', () => {
+  it('is the same district every time, on every device', () => {
+    expect(generateDistrict(def)).toEqual(layout);
+  });
+
+  it('is a different district from a different seed', () => {
+    const other = generateDistrict({ ...def, seed: 'market-row-02' });
+    expect(other.buildings).not.toEqual(layout.buildings);
+    expect(other.blocks).toEqual(layout.blocks);
+  });
+
+  it('grows a street of buildings from four kilobytes of data', () => {
+    expect(JSON.stringify(def).length).toBeLessThan(4096);
+    expect(layout.buildings.length).toBeGreaterThan(60);
+  });
+
+  it('puts the landmarks where the data says, whatever the dice roll', () => {
+    const hall = layout.buildings.find((building) => building.landmarkId === 'market-hall');
+    const home = layout.buildings.find((building) => building.landmarkId === 'number-14');
+    expect(hall?.archetype).toBe('hall');
+    // The lot is widened to 24 m and the building insets 0.35 m each side.
+    expect(hall?.width).toBeGreaterThanOrEqual(23.3);
+    expect(hall?.venue?.kind).toBe('market');
+    expect(home?.floors).toBe(6);
+    expect(home?.place).toContain('number-14');
+    expect(Math.hypot(hall!.x - 36, hall!.z + 16)).toBeLessThan(40); // near its anchor
+  });
+
+  it('leaves no two buildings standing in the same place', () => {
+    const boxes = layout.obstacles.boxes;
+    for (let i = 0; i < boxes.length; i += 1) {
+      for (let j = i + 1; j < boxes.length; j += 1) {
+        const a = boxes[i];
+        const b = boxes[j];
+        if (a === undefined || b === undefined) continue;
+        const overlapX = Math.min(a.maxX, b.maxX) - Math.max(a.minX, b.minX);
+        const overlapZ = Math.min(a.maxZ, b.maxZ) - Math.max(a.minZ, b.minZ);
+        expect(Math.min(overlapX, overlapZ)).toBeLessThan(0.01);
+      }
+    }
+  });
+
+  it('puts every entrance outside its own building', () => {
+    for (const building of layout.buildings) {
+      const dx = Math.abs(building.entrance.x - building.x);
+      const dz = Math.abs(building.entrance.z - building.z);
+      expect(Math.max(dx, dz)).toBeGreaterThan(Math.min(building.width, building.depth) / 2);
+    }
+  });
+
+  it('keeps everything inside the district it describes', () => {
+    for (const building of layout.buildings) {
+      expect(building.x).toBeGreaterThan(layout.bounds.minX);
+      expect(building.x).toBeLessThan(layout.bounds.maxX);
+      expect(building.z).toBeGreaterThan(layout.bounds.minZ);
+      expect(building.z).toBeLessThan(layout.bounds.maxZ);
+    }
+  });
+});
+
+describe('level of detail', () => {
+  const building = layout.buildings[0];
+
+  it('draws less of a building the further away it is', () => {
+    if (building === undefined) throw new Error('no building');
+    const near = buildingParts(building, 'near', '#fff').length;
+    const mid = buildingParts(building, 'mid', '#fff').length;
+    const far = buildingParts(building, 'far', '#fff').length;
+    expect(near).toBeGreaterThan(mid);
+    expect(mid).toBeGreaterThan(far);
+    expect(far).toBe(2);
+  });
+
+  it('rebuilds nothing while the player stands still, or shuffles about', () => {
+    const first = planDistrict(layout, { x: 0, z: 0 }, TUNING);
+    expect(first.changed).toBe(true);
+    const again = planDistrict(layout, { x: 0, z: 0 }, TUNING, first);
+    expect(again.changed).toBe(false);
+    const step = planDistrict(layout, { x: 1, z: 0 }, TUNING, again);
+    expect(step.changed).toBe(false);
+  });
+
+  it('does rebuild when the player walks a street away', () => {
+    const first = planDistrict(layout, { x: -100, z: 0 }, TUNING);
+    const moved = planDistrict(layout, { x: 60, z: 0 }, TUNING, first);
+    expect(moved.changed).toBe(true);
+  });
+
+  it('only loads one cell per block, and drops the far ones', () => {
+    const plan = planDistrict(layout, { x: 0, z: 0 }, TUNING);
+    expect(plan.cells).toHaveLength(layout.blocks.length);
+    expect(plan.cells.some((cell) => cell.tier === 'near')).toBe(true);
+  });
+});
+
+const TUNING = { near: 45, mid: 110, cull: 260, hysteresis: 12 };
+
+describe('the budget, measured', () => {
+  it('draws the whole visible district in under forty draw calls', () => {
+    const plan = planDistrict(layout, { x: 0, z: -10 }, TUNING);
+    const instances = planInstances(layout, plan);
+    const groups = groupByPart(instances);
+    // One InstancedMesh per part type, whatever the number of buildings.
+    expect(groups.size).toBeLessThanOrEqual(20);
+    expect(triangles(instances)).toBeLessThan(150_000);
+  });
+
+  it('keeps a cell cost small enough to rebuild mid-walk', () => {
+    const block = layout.blocks[0];
+    if (block === undefined) throw new Error('no block');
+    expect(cellInstances(layout, block.id, 'near').length).toBeLessThan(2000);
+  });
+});

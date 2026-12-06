@@ -20,7 +20,7 @@ function manualChunks(id: string): string | undefined {
  * tuning numbers. vitest.config.ts does the same for the same reason.
  */
 const workspaceSource = Object.fromEntries(
-  ['shared', 'content', 'sim'].map((name) => [
+  ['shared', 'content', 'sim', 'world'].map((name) => [
     `@roomate/${name}`,
     fileURLToPath(new URL(`../../packages/${name}/src/index.ts`, import.meta.url)),
   ]),

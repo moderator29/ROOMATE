@@ -1,0 +1,514 @@
+/**
+ * Growing a district from its description.
+ *
+ * Deterministic from first line to last: every roll comes from the seeded
+ * mulberry32 in `packages/sim`, threaded through by hand, so the same seed
+ * gives the same street on every device. That is not tidiness, it is the
+ * condition for multiplayer — two players standing on one pavement have to
+ * be standing on the same pavement.
+ *
+ * Nothing here knows about three.js or about a country.
+ */
+
+import { createRng, nextRandom, seedFromString, type RngState } from '@roomate/sim';
+import type {
+  Bounds,
+  BuildingArchetype,
+  BuildingRecord,
+  DistrictDef,
+  DistrictLayout,
+  DressingKind,
+  DressingRecord,
+  Facing,
+  LandmarkDef,
+  LotRecord,
+  Rect,
+  StreetSegment,
+} from './types.js';
+
+/** How tall each family stands, and how many floors it is allowed. */
+const ARCHETYPE = {
+  shophouse: { minFloors: 2, maxFloors: 4, floorHeight: 3.3 },
+  tenement: { minFloors: 3, maxFloors: 6, floorHeight: 3.1 },
+  tower: { minFloors: 6, maxFloors: 12, floorHeight: 3.0 },
+  kiosk: { minFloors: 1, maxFloors: 1, floorHeight: 3.0 },
+  hall: { minFloors: 1, maxFloors: 2, floorHeight: 5.0 },
+  yard: { minFloors: 0, maxFloors: 0, floorHeight: 0 },
+} as const satisfies Record<
+  BuildingArchetype,
+  { minFloors: number; maxFloors: number; floorHeight: number }
+>;
+
+interface Roll {
+  state: RngState;
+  value: number;
+}
+
+function roll(state: RngState): Roll {
+  const next = nextRandom(state);
+  return { state: next.state, value: next.value };
+}
+
+function between(state: RngState, min: number, max: number): Roll {
+  const next = roll(state);
+  return { state: next.state, value: min + next.value * (max - min) };
+}
+
+function intBetween(state: RngState, min: number, max: number): Roll {
+  const next = between(state, min, max + 1);
+  return { state: next.state, value: Math.min(max, Math.floor(next.value)) };
+}
+
+function choose<T>(
+  state: RngState,
+  items: readonly T[],
+  fallback: T,
+): { state: RngState; value: T } {
+  if (items.length === 0) return { state, value: fallback };
+  const next = roll(state);
+  const index = Math.min(items.length - 1, Math.floor(next.value * items.length));
+  return { state: next.state, value: items[index] ?? fallback };
+}
+
+function chance(state: RngState, probability: number): { state: RngState; value: boolean } {
+  const next = roll(state);
+  return { state: next.state, value: next.value < probability };
+}
+
+function pickArchetype(
+  state: RngState,
+  mix: DistrictDef['mix'],
+): { state: RngState; value: BuildingArchetype } {
+  let total = 0;
+  for (const entry of mix) total += Math.max(0, entry.weight);
+  if (total <= 0) return { state, value: 'shophouse' };
+  const next = roll(state);
+  let cursor = next.value * total;
+  for (const entry of mix) {
+    cursor -= Math.max(0, entry.weight);
+    if (cursor < 0) return { state: next.state, value: entry.archetype };
+  }
+  return { state: next.state, value: mix[mix.length - 1]?.archetype ?? 'shophouse' };
+}
+
+/** Local +Z is a building's front, so a facing is a quarter turn about Y. */
+export function rotationOf(facing: Facing): number {
+  return (facing * Math.PI) / 2;
+}
+
+/** The unit vector a building of this facing looks along. */
+export function frontOf(facing: Facing): { x: number; z: number } {
+  const angle = rotationOf(facing);
+  return { x: Math.sin(angle), z: Math.cos(angle) };
+}
+
+function districtSize(def: DistrictDef): { width: number; depth: number } {
+  const { blocksX, blocksZ, blockWidth, blockDepth, streetWidth } = def.grid;
+  return {
+    width: blocksX * blockWidth + (blocksX + 1) * streetWidth,
+    depth: blocksZ * blockDepth + (blocksZ + 1) * streetWidth,
+  };
+}
+
+function buildStreets(def: DistrictDef, bounds: Bounds): StreetSegment[] {
+  const { blocksX, blocksZ, blockWidth, blockDepth, streetWidth } = def.grid;
+  const streets: StreetSegment[] = [];
+  for (let i = 0; i <= blocksX; i += 1) {
+    const x = bounds.minX + streetWidth / 2 + i * (blockWidth + streetWidth);
+    streets.push({
+      id: `street-n${i}`,
+      axis: 'z',
+      from: { x, z: bounds.minZ },
+      to: { x, z: bounds.maxZ },
+      width: streetWidth,
+    });
+  }
+  for (let j = 0; j <= blocksZ; j += 1) {
+    const z = bounds.minZ + streetWidth / 2 + j * (blockDepth + streetWidth);
+    streets.push({
+      id: `street-e${j}`,
+      axis: 'x',
+      from: { x: bounds.minX, z },
+      to: { x: bounds.maxX, z },
+      width: streetWidth,
+    });
+  }
+  return streets;
+}
+
+function buildBlocks(def: DistrictDef, bounds: Bounds): (Rect & { id: string })[] {
+  const { blocksX, blocksZ, blockWidth, blockDepth, streetWidth } = def.grid;
+  const blocks: (Rect & { id: string })[] = [];
+  for (let j = 0; j < blocksZ; j += 1) {
+    for (let i = 0; i < blocksX; i += 1) {
+      blocks.push({
+        id: `block-${i}-${j}`,
+        x: bounds.minX + streetWidth + i * (blockWidth + streetWidth),
+        z: bounds.minZ + streetWidth + j * (blockDepth + streetWidth),
+        width: blockWidth,
+        depth: blockDepth,
+      });
+    }
+  }
+  return blocks;
+}
+
+/** Splits one block edge into lots of random width, the remainder absorbed. */
+function splitEdge(
+  state: RngState,
+  length: number,
+  min: number,
+  max: number,
+): { state: RngState; value: readonly { offset: number; width: number }[] } {
+  const parts: { offset: number; width: number }[] = [];
+  let cursor = 0;
+  let rng = state;
+  while (length - cursor >= min) {
+    const next = between(rng, min, max);
+    rng = next.state;
+    let width = next.value;
+    if (length - cursor - width < min) width = length - cursor;
+    parts.push({ offset: cursor, width });
+    cursor += width;
+  }
+  return { state: rng, value: parts };
+}
+
+function lotsOfBlock(
+  state: RngState,
+  block: Rect & { id: string },
+  def: DistrictDef,
+): { state: RngState; value: LotRecord[] } {
+  const depth = Math.min(def.lots.depth, Math.min(block.width, block.depth) / 2 - 0.5);
+  const lots: LotRecord[] = [];
+  let rng = state;
+
+  const sides: readonly { facing: Facing; along: 'x' | 'z'; start: number; length: number }[] = [
+    { facing: 0, along: 'x', start: block.x, length: block.width },
+    { facing: 2, along: 'x', start: block.x, length: block.width },
+    { facing: 1, along: 'z', start: block.z + depth, length: block.depth - depth * 2 },
+    { facing: 3, along: 'z', start: block.z + depth, length: block.depth - depth * 2 },
+  ];
+
+  for (const side of sides) {
+    if (side.length < def.lots.minWidth) continue;
+    const split = splitEdge(rng, side.length, def.lots.minWidth, def.lots.maxWidth);
+    rng = split.state;
+    split.value.forEach((part, index) => {
+      const id = `${block.id}-s${side.facing}-l${index}`;
+      if (side.along === 'x') {
+        lots.push({
+          id,
+          blockId: block.id,
+          facing: side.facing,
+          x: side.start + part.offset,
+          width: part.width,
+          z: side.facing === 0 ? block.z + block.depth - depth : block.z,
+          depth,
+        });
+      } else {
+        lots.push({
+          id,
+          blockId: block.id,
+          facing: side.facing,
+          z: side.start + part.offset,
+          depth: part.width,
+          x: side.facing === 1 ? block.x + block.width - depth : block.x,
+          width: depth,
+        });
+      }
+    });
+  }
+
+  return { state: rng, value: lots };
+}
+
+function lotCentre(lot: LotRecord): { x: number; z: number } {
+  return { x: lot.x + lot.width / 2, z: lot.z + lot.depth / 2 };
+}
+
+/** The lot a landmark claims: the nearest one wide enough to hold it. */
+function claimLot(lots: readonly LotRecord[], landmark: LandmarkDef): LotRecord | null {
+  const want = landmark.minWidth ?? 0;
+  let best: LotRecord | null = null;
+  let bestScore = Number.POSITIVE_INFINITY;
+  for (const lot of lots) {
+    const along = lot.facing === 0 || lot.facing === 2 ? lot.width : lot.depth;
+    const centre = lotCentre(lot);
+    const distance = Math.hypot(centre.x - landmark.anchor.x, centre.z - landmark.anchor.z);
+    const penalty = along < want ? (want - along) * 20 : 0;
+    const score = distance + penalty;
+    if (score < bestScore) {
+      bestScore = score;
+      best = lot;
+    }
+  }
+  return best;
+}
+
+/** Widens a lot along its own edge, swallowing the neighbours it covers. */
+function widenLot(lots: LotRecord[], lot: LotRecord, want: number): LotRecord {
+  const alongX = lot.facing === 0 || lot.facing === 2;
+  const have = alongX ? lot.width : lot.depth;
+  if (have >= want) return lot;
+  const grow = (want - have) / 2;
+  const widened: LotRecord = alongX
+    ? { ...lot, x: lot.x - grow, width: want }
+    : { ...lot, z: lot.z - grow, depth: want };
+
+  for (let i = lots.length - 1; i >= 0; i -= 1) {
+    const other = lots[i];
+    if (other === undefined || other.id === lot.id) continue;
+    if (other.blockId !== lot.blockId || other.facing !== lot.facing) continue;
+    const overlaps = alongX
+      ? other.x < widened.x + widened.width && other.x + other.width > widened.x
+      : other.z < widened.z + widened.depth && other.z + other.depth > widened.z;
+    if (overlaps) lots.splice(i, 1);
+  }
+  return widened;
+}
+
+const INSET = 0.35;
+
+function buildingOnLot(
+  state: RngState,
+  lot: LotRecord,
+  def: DistrictDef,
+  landmark: LandmarkDef | null,
+): { state: RngState; value: BuildingRecord } {
+  let rng = state;
+
+  let archetype: BuildingArchetype;
+  if (landmark !== null) {
+    archetype = landmark.archetype;
+  } else {
+    const picked = pickArchetype(rng, def.mix);
+    rng = picked.state;
+    archetype = picked.value;
+  }
+
+  const shape = ARCHETYPE[archetype];
+  let floors = landmark?.floors ?? 0;
+  if (landmark === null) {
+    const picked = intBetween(rng, shape.minFloors, shape.maxFloors);
+    rng = picked.state;
+    floors = picked.value;
+  }
+
+  const facadePick = choose(rng, def.palette.facades, def.palette.trim);
+  rng = facadePick.state;
+  const roofPick = choose(rng, def.palette.roofs, def.palette.trim);
+  rng = roofPick.state;
+
+  const wantsAwning = archetype === 'shophouse' || archetype === 'kiosk' || archetype === 'hall';
+  const awningRoll = chance(rng, wantsAwning ? 0.72 : 0);
+  rng = awningRoll.state;
+  const awningPick = choose(rng, def.palette.awnings, def.palette.trim);
+  rng = awningPick.state;
+
+  const signRoll = chance(rng, wantsAwning ? 0.85 : 0.12);
+  rng = signRoll.state;
+  const signPick = choose(rng, def.palette.awnings, def.palette.trim);
+  rng = signPick.state;
+
+  const balconyRoll = chance(
+    rng,
+    archetype === 'tenement' ? 0.65 : archetype === 'tower' ? 0.3 : 0,
+  );
+  rng = balconyRoll.state;
+
+  const width = Math.max(
+    1.5,
+    (lot.facing === 0 || lot.facing === 2 ? lot.width : lot.depth) - INSET * 2,
+  );
+  const depth = Math.max(
+    1.5,
+    (lot.facing === 0 || lot.facing === 2 ? lot.depth : lot.width) - INSET * 2,
+  );
+  const centre = lotCentre(lot);
+  const front = frontOf(lot.facing);
+
+  return {
+    state: rng,
+    value: {
+      id: landmark?.id ?? `b-${lot.id}`,
+      lotId: lot.id,
+      archetype,
+      x: centre.x,
+      z: centre.z,
+      width,
+      depth,
+      facing: lot.facing,
+      floors,
+      floorHeight: shape.floorHeight,
+      facade: landmark?.facade ?? facadePick.value,
+      roof: landmark?.roof ?? roofPick.value,
+      trim: def.palette.trim,
+      awning: awningRoll.value ? awningPick.value : null,
+      sign: signRoll.value ? signPick.value : null,
+      balconies: balconyRoll.value,
+      windowCols: Math.max(1, Math.round(width / 2.4)),
+      entrance: {
+        x: centre.x + front.x * (depth / 2 + 1.1),
+        z: centre.z + front.z * (depth / 2 + 1.1),
+        facing: ((lot.facing + 2) % 4) as Facing,
+      },
+      landmarkId: landmark?.id ?? null,
+      name: landmark?.name ?? null,
+      place: landmark?.place ?? null,
+      venue: landmark?.venue ?? null,
+    },
+  };
+}
+
+/** Points all the way round a block, `offset` metres outside its edge. */
+function perimeter(block: Rect, offset: number, step: number): { x: number; z: number }[] {
+  const minX = block.x - offset;
+  const maxX = block.x + block.width + offset;
+  const minZ = block.z - offset;
+  const maxZ = block.z + block.depth + offset;
+  const points: { x: number; z: number }[] = [];
+  for (let x = minX; x < maxX; x += step) points.push({ x, z: minZ });
+  for (let z = minZ; z < maxZ; z += step) points.push({ x: maxX, z });
+  for (let x = maxX; x > minX; x -= step) points.push({ x, z: maxZ });
+  for (let z = maxZ; z > minZ; z -= step) points.push({ x: minX, z });
+  return points;
+}
+
+function dressBlocks(
+  state: RngState,
+  blocks: readonly (Rect & { id: string })[],
+  def: DistrictDef,
+): { state: RngState; value: DressingRecord[] } {
+  const out: DressingRecord[] = [];
+  let rng = state;
+  const pavementOffset = def.grid.pavement * 0.55;
+  const kerbOffset = def.grid.pavement + 1.7;
+
+  const kinds: readonly { kind: DressingKind; per100m: number; offset: number }[] = [
+    { kind: 'tree', per100m: def.dressing.trees, offset: pavementOffset },
+    { kind: 'lamp', per100m: def.dressing.lamps, offset: pavementOffset },
+    { kind: 'bench', per100m: def.dressing.benches, offset: pavementOffset * 0.6 },
+    { kind: 'bin', per100m: def.dressing.bins, offset: pavementOffset * 0.6 },
+    { kind: 'planter', per100m: def.dressing.planters, offset: pavementOffset * 0.6 },
+    { kind: 'car', per100m: def.dressing.cars, offset: kerbOffset },
+  ];
+
+  for (const block of blocks) {
+    const run = (block.width + block.depth) * 2;
+    for (const entry of kinds) {
+      const count = Math.round((run / 100) * entry.per100m);
+      if (count <= 0) continue;
+      const step = run / count;
+      const ring = perimeter(block, entry.offset, step);
+      for (let i = 0; i < Math.min(count, ring.length); i += 1) {
+        const point = ring[i];
+        if (point === undefined) continue;
+        const jitter = between(rng, -0.6, 0.6);
+        rng = jitter.state;
+        const scale = between(rng, 0.85, 1.2);
+        rng = scale.state;
+        const colourPick = choose(
+          rng,
+          entry.kind === 'tree' || entry.kind === 'planter'
+            ? def.palette.foliage
+            : def.palette.awnings,
+          def.palette.trim,
+        );
+        rng = colourPick.state;
+        const onX = point.z === ring[0]?.z || true;
+        out.push({
+          id: `${block.id}-${entry.kind}-${i}`,
+          kind: entry.kind,
+          x: point.x + (onX ? jitter.value : 0),
+          z: point.z + (onX ? 0 : jitter.value),
+          rotationY: Math.atan2(
+            point.x - (block.x + block.width / 2),
+            point.z - (block.z + block.depth / 2),
+          ),
+          scale: entry.kind === 'car' ? 1 : scale.value,
+          colour: colourPick.value,
+        });
+      }
+    }
+  }
+
+  return { state: rng, value: out };
+}
+
+/**
+ * The whole district, from its description. Pure, seeded, and the same on
+ * every device that runs it.
+ */
+export function generateDistrict(def: DistrictDef): DistrictLayout {
+  const size = districtSize(def);
+  const bounds: Bounds = {
+    minX: -size.width / 2,
+    maxX: size.width / 2,
+    minZ: -size.depth / 2,
+    maxZ: size.depth / 2,
+  };
+
+  let rng = createRng(seedFromString(`${def.id}:${def.seed}`));
+
+  const streets = buildStreets(def, bounds);
+  const blocks = buildBlocks(def, bounds);
+
+  const lots: LotRecord[] = [];
+  for (const block of blocks) {
+    const split = lotsOfBlock(rng, block, def);
+    rng = split.state;
+    lots.push(...split.value);
+  }
+
+  // Landmarks take their lots first, so the dice never move the market hall.
+  const claimed = new Map<string, LandmarkDef>();
+  for (const landmark of def.landmarks) {
+    const free = lots.filter((lot) => !claimed.has(lot.id));
+    const lot = claimLot(free, landmark);
+    if (lot === null) continue;
+    const widened = widenLot(lots, lot, landmark.minWidth ?? 0);
+    const index = lots.findIndex((candidate) => candidate.id === lot.id);
+    if (index >= 0) lots[index] = widened;
+    claimed.set(widened.id, landmark);
+  }
+
+  const buildings: BuildingRecord[] = [];
+  for (const lot of lots) {
+    const built = buildingOnLot(rng, lot, def, claimed.get(lot.id) ?? null);
+    rng = built.state;
+    if (built.value.floors <= 0) continue;
+    buildings.push(built.value);
+  }
+
+  const dressed = dressBlocks(rng, blocks, def);
+  rng = dressed.state;
+
+  const boxes: Bounds[] = buildings.map((building) => {
+    const alongX = building.facing === 0 || building.facing === 2;
+    const halfX = (alongX ? building.width : building.depth) / 2;
+    const halfZ = (alongX ? building.depth : building.width) / 2;
+    return {
+      minX: building.x - halfX,
+      maxX: building.x + halfX,
+      minZ: building.z - halfZ,
+      maxZ: building.z + halfZ,
+    };
+  });
+
+  const pedestrianPath = blocks.flatMap((block) =>
+    perimeter(block, def.grid.pavement * 0.5, 7).map((point) => ({ x: point.x, z: point.z })),
+  );
+
+  return {
+    def,
+    bounds,
+    streets,
+    blocks,
+    lots,
+    buildings,
+    dressing: dressed.value,
+    obstacles: { boxes, arena: bounds },
+    pedestrianPath,
+  };
+}

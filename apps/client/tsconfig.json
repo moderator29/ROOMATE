@@ -20,6 +20,9 @@
     },
     {
       "path": "../../packages/sim"
+    },
+    {
+      "path": "../../packages/world"
     }
   ]
 }

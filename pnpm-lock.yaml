@@ -77,6 +77,9 @@ importers:
       '@roomate/sim':
         specifier: workspace:*
         version: link:../../packages/sim
+      '@roomate/world':
+        specifier: workspace:*
+        version: link:../../packages/world
       howler:
         specifier: 2.2.4
         version: 2.2.4
@@ -175,6 +178,16 @@ importers:
       '@roomate/shared':
         specifier: workspace:*
         version: link:../shared
+
+  packages/world:
+    dependencies:
+      '@roomate/sim':
+        specifier: workspace:*
+        version: link:../sim
+    devDependencies:
+      '@roomate/content':
+        specifier: workspace:*
+        version: link:../content
 
 packages:
 

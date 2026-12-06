@@ -52,9 +52,10 @@ export default tseslint.config(
       eqeqeq: ['error', 'always'],
     },
   },
-  // The sim must stay deterministic: no wall-clock, no randomness, no timers.
+  // The sim and the world must stay deterministic: a district is generated
+  // from a seed and every device has to grow the same one.
   {
-    files: ['packages/sim/**/*.ts'],
+    files: ['packages/sim/**/*.ts', 'packages/world/**/*.ts'],
     rules: {
       'no-restricted-properties': [
         'error',

@@ -11,6 +11,9 @@
       "path": "./packages/sim"
     },
     {
+      "path": "./packages/world"
+    },
+    {
       "path": "./apps/server"
     },
     {

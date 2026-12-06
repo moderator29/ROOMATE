@@ -13,6 +13,8 @@ export * from './economy/wallet.js';
 export * from './economy/banking.js';
 export * from './economy/history.js';
 export * from './economy/safety.js';
+export * from './economy/split.js';
+export * from './economy/goals.js';
 export * from './items/owned.js';
 export * from './profile/progress.js';
 export * from './profile/wrap.js';

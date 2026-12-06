@@ -136,6 +136,12 @@
   stroke-width: 0.12;
 }
 
+/*
+ * The plan's text is sized in the source's own units, not in screen pixels:
+ * the SVG viewBox is the floorplan in metres, so 0.62 here is 0.62 of a
+ * metre and lands near 24px on a phone. The 14px floor is kept by the
+ * legend under the plan, which is real text at --t-body.
+ */
 .planNumber {
   fill: var(--c-cream);
   font-family: var(--font-display);

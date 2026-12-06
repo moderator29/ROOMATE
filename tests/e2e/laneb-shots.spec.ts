@@ -51,11 +51,21 @@ const MATES = [
 
 const GRADES = ['A', 'B', 'S', 'C', 'B'] as const;
 
+/* One line per day, as a real week writes them: the screenshots should not
+ * show the same sentence five times and read as filler. */
+const LINES = [
+  'The flat is still standing and so are you.',
+  'Rent paid, sink empty, nobody shouted.',
+  'Two chores short and the washer is full.',
+  'Somebody ate the cheese. No witnesses.',
+  'A quiet one. The plants were watered.',
+];
+
 const DAYS = GRADES.map((grade, i) => ({
   day: 5 - i,
   score: 88 - i * 6,
   grade,
-  line: 'The flat is still standing and so are you.',
+  line: LINES[i] ?? LINES[0],
   choresDone: 4 - (i % 2),
   cleanliness: 78 - i * 4,
   balanceStart: 90_000,

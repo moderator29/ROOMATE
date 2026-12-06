@@ -8,6 +8,7 @@ import {
   formatCoinsFull,
   formatList,
   formatNumber,
+  formatPercent,
   t,
   type DayPhase,
   type HouseEventDef,
@@ -251,7 +252,11 @@ export function EventsScreen(): React.JSX.Element {
                 <span className={styles.logGrade}>{day.grade}</span>
                 <span className={styles.logDay}>{t('events.day.n', { day: day.day })}</span>
                 <span className={styles.note}>
-                  {day.choresDone} / {DAY_CHORE_TARGET} · {day.cleanliness}% ·{' '}
+                  {t('ranks.of.n', {
+                    value: formatNumber(day.choresDone),
+                    target: formatNumber(DAY_CHORE_TARGET),
+                  })}{' · '}
+                  {formatPercent(day.cleanliness)} ·{' '}
                   <img
                     className={styles.coin}
                     src="/brand/coin.svg"

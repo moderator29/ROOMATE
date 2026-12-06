@@ -178,11 +178,6 @@ export const SHELL_COPY = {
 
   // Destinations
   'destinations.title': 'Map',
-  'destinations.heading': 'Where to',
-  'destinations.beyond.heading': 'Beyond the block',
-  'destinations.beyond.note':
-    'More places open as the flat grows. Nothing here is a promise of a date.',
-  'destinations.locked.toast': 'That one opens later.',
 
   // Stats and profile
   'stats.title': 'Stats',
@@ -441,7 +436,6 @@ export const SHELL_COPY = {
   'shop.confirm.go': 'Buy it',
   'shop.bought.toast': 'Bought. It is in your inventory.',
   'shop.short.toast': 'Short on coins. Finish a chore or two.',
-  'shop.held': 'In your inventory',
   'shop.held.n': '{count} in your inventory',
   'flat.pockets.title': 'In your pockets',
   'flat.pockets.use': 'Use',
@@ -466,7 +460,6 @@ export const SHELL_COPY = {
   'inventory.sheet.fills': 'Fills {needs}',
   'inventory.sheet.use': 'Use it in the flat',
   'inventory.sheet.keeponly': 'Nothing to use here. It just has to be yours.',
-  'inventory.sheet.held.n': 'You have {count}',
   'inventory.sheet.worth': 'Cost new',
   'inventory.sheet.wear': 'Put it on',
   'inventory.sheet.takeoff': 'Take it off',
@@ -480,14 +473,11 @@ export const SHELL_COPY = {
   'wardrobe.title': 'Wardrobe',
   'wardrobe.heading': 'What you have on',
   'wardrobe.note': 'One thing per slot. Putting one on takes the last one off.',
-  'wardrobe.slot.heading': 'The {slot} slot',
   'wardrobe.empty.title': 'Nothing to wear yet',
   'wardrobe.empty.line': 'The shop sells caps, shades, gloves and slippers.',
   'wardrobe.empty.action': 'Go to the shop',
-  'wardrobe.bare': 'Bare as the day you moved in.',
   'wardrobe.wearing.n': 'Wearing {count}',
   'wardrobe.owned.none': 'You own nothing for this slot yet.',
-  'wardrobe.takeoff.all': 'Take it all off',
   'wardrobe.preview': 'You, right now',
   'shop.try.on': 'Goes on your {slot}',
   'shop.try.replaces': 'Takes off: {what}',
@@ -512,12 +502,6 @@ export const SHELL_COPY = {
   'events.start.action': 'Into the flat',
 
   // Leaderboard
-  'leaderboard.you.heading': 'Your standing',
-  'leaderboard.you.note': 'Only your own numbers so far. Flats join the table in Season 1.',
-  'leaderboard.score': 'Score',
-  'leaderboard.average': 'Season average',
-  'leaderboard.rank': 'Rank',
-  'leaderboard.unranked': 'Unranked',
 
   /*
    * The interface kit, the HUD and the multiplayer gate.
@@ -597,8 +581,6 @@ export const SHELL_COPY = {
   'friends.moves.up': 'Wins you over',
   'friends.moves.down': 'Costs you',
   'friends.open.n': 'More about {name}',
-  'friends.sheet.close': 'Close',
-  'friends.sheet.about': 'About him',
   'friends.sheet.leans': 'Spends his days: {goals}',
   'friends.sheet.bed.n': 'Sleeps in the {room}',
   'friends.moves.heading': 'What moves them',
@@ -616,7 +598,6 @@ export const SHELL_COPY = {
   'map.room.in': 'In the {room}',
   'map.room.unknown': 'Somewhere in the flat',
   'map.room.bed': 'Sleeps in the {room}',
-  'map.legend.rooms': 'Rooms of the flat',
   'map.action.play': 'Walk in',
   'map.level.label': 'How close to look',
   'map.none': 'Nothing to show at this level yet.',

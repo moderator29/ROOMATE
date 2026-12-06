@@ -15,6 +15,7 @@ import {
   LIGHTING,
   MARKET_ROW,
   MARKET_ROW_MARKET,
+  type WeatherId,
   SEED_PLACES,
   TRAVEL_MODES,
   formatCoinsFull,
@@ -28,15 +29,16 @@ import {
   worldGraphFrom,
   type DistrictPlan,
 } from '@roomate/world';
+import { weatherOnDay } from '@roomate/sim';
 import { DistrictView } from '../DistrictView.tsx';
 import { MarketStalls } from '../MarketStalls.tsx';
 import { OutdoorLight } from '../OutdoorLight.tsx';
-import { Pedestrians } from '../Pedestrians.tsx';
+import { CityLife, type CityLifeSample } from '../life/CityLife.tsx';
 import { Measure, type RenderCost } from './Measure.tsx';
 import './preview.css';
 
 /** How far back the camera sits at each framing, in metres. */
-const FRAMING = { street: 30, market: 52, block: 78, district: 200 } as const;
+const FRAMING = { street: 30, crowd: 26, market: 52, block: 78, district: 200 } as const;
 type Framing = keyof typeof FRAMING;
 
 function query(name: string): string | null {
@@ -49,6 +51,19 @@ export function DistrictPreview(): React.JSX.Element {
   const graph = useMemo(() => worldGraphFrom(SEED_PLACES), []);
   const framing = (query('view') as Framing | null) ?? 'street';
   const hours = Number(query('hours') ?? '11');
+  const day = Number(query('day') ?? '1');
+  /* The day rolls its own sky; the harness can ask for a particular one. */
+  const sky = useMemo<WeatherId>(() => {
+    const asked = query('weather');
+    const known: readonly WeatherId[] = ['bright', 'overcast', 'rain'];
+    const found = known.find((id) => id === asked);
+    return found ?? weatherOnDay(MARKET_ROW.seed, Number.isFinite(day) ? day : 1).id;
+  }, [day]);
+  const [life, setLife] = useState<CityLifeSample | null>(null);
+  /* The measurement panel is a tool. A picture of the street does not want it. */
+  const showPanel = query('panel') !== 'off';
+  /* With the crowd and the lamps off, so the layer's own cost can be read. */
+  const showLife = query('life') !== 'off';
 
   /*
    * Where a raccoon walking out of Number 14's front door actually stands.
@@ -66,7 +81,7 @@ export function DistrictPreview(): React.JSX.Element {
     [layout],
   );
   const start = useMemo(() => {
-    if (framing === 'market' && hall !== undefined) {
+    if ((framing === 'market' || framing === 'crowd') && hall !== undefined) {
       return { x: hall.entrance.x, z: hall.entrance.z };
     }
     if (home !== undefined) return { x: home.entrance.x, z: home.entrance.z };
@@ -75,7 +90,7 @@ export function DistrictPreview(): React.JSX.Element {
   }, [framing, graph, hall, home]);
   /** Away from the front of the building being looked at: out across the street. */
   const outward = useMemo(() => {
-    const front = framing === 'market' ? hall : home;
+    const front = framing === 'market' || framing === 'crowd' ? hall : home;
     const angle = front === undefined ? 0 : facingRadians(front.facing);
     return { x: Math.sin(angle), z: Math.cos(angle) };
   }, [framing, hall, home]);
@@ -139,25 +154,39 @@ export function DistrictPreview(): React.JSX.Element {
           distance * 0.72,
           start.z + outward.z * kerb + along.z * distance * 0.9,
         ]
-      : framing === 'market'
+      : framing === 'crowd'
         ? [
-            // Three-quarters on to the hall, so the stalls and the front are
-            // both in frame rather than one behind the other.
-            start.x + outward.x * distance * 0.34 + along.x * distance * 0.46,
-            distance * 0.56,
-            start.z + outward.z * distance * 0.34 + along.z * distance * 0.46,
+            // In the carriageway, a little down the street from the stalls
+            // and no higher than a first floor: the framing that answers
+            // "is this street busy", which a roof-height shot cannot,
+            // because people are small and roofs are large. Any further out
+            // and the camera is inside the building opposite: the street is
+            // twelve metres wide.
+            start.x + outward.x * 6.5 + along.x * 13,
+            3.4,
+            start.z + outward.z * 6.5 + along.z * 13,
           ]
-        : [
-            start.x + outward.x * distance * 0.62 + along.x * distance * 0.3,
-            distance * 0.82,
-            start.z + outward.z * distance * 0.62 + along.z * distance * 0.3,
-          ];
+        : framing === 'market'
+          ? [
+              // Three-quarters on to the hall, so the stalls and the front are
+              // both in frame rather than one behind the other.
+              start.x + outward.x * distance * 0.34 + along.x * distance * 0.46,
+              distance * 0.56,
+              start.z + outward.z * distance * 0.34 + along.z * distance * 0.46,
+            ]
+          : [
+              start.x + outward.x * distance * 0.62 + along.x * distance * 0.3,
+              distance * 0.82,
+              start.z + outward.z * distance * 0.62 + along.z * distance * 0.3,
+            ];
   const aim: [number, number, number] =
     framing === 'street'
       ? [start.x + outward.x * kerb, 5, start.z + outward.z * kerb]
-      : framing === 'market'
-        ? [start.x + outward.x * 1.5, 2.5, start.z + outward.z * 1.5]
-        : [start.x, 0, start.z];
+      : framing === 'crowd'
+        ? [start.x + outward.x * 3.5 + along.x * 3, 1.3, start.z + outward.z * 3.5 + along.z * 3]
+        : framing === 'market'
+          ? [start.x + outward.x * 1.5, 2.5, start.z + outward.z * 1.5]
+          : [start.x, 0, start.z];
 
   const noodles = MARKET_ROW_MARKET.stalls[0];
   const cab = travelOptions(320, TRAVEL_MODES).find((option) => option.mode.id === 'cab');
@@ -175,63 +204,112 @@ export function DistrictPreview(): React.JSX.Element {
         camera={{ fov: 42, near: 0.5, far: 900, position: camera }}
         onCreated={({ camera: cam }) => cam.lookAt(aim[0], aim[1], aim[2])}
       >
-        <OutdoorLight hours={Number.isFinite(hours) ? hours : 11} />
+        <OutdoorLight hours={Number.isFinite(hours) ? hours : 11} weather={sky} />
         <DistrictView layout={layout} viewer={start} viewerRef={viewerRef} onPlan={onPlan} />
         <MarketStalls layout={layout} market={MARKET_ROW_MARKET} />
-        <Pedestrians layout={layout} />
+        {showLife ? (
+          <CityLife
+            layout={layout}
+            market={MARKET_ROW_MARKET}
+            viewerRef={viewerRef}
+            hours={Number.isFinite(hours) ? hours : 11}
+            day={Number.isFinite(day) ? day : 1}
+            weather={sky}
+            onSample={setLife}
+          />
+        ) : null}
         <Measure onSample={setCost} />
       </Canvas>
 
-      <div className="preview__panel">
-        <h1 className="preview__title">Market Row</h1>
-        <dl className="preview__stats">
-          <div>
-            <dt>Framing</dt>
-            <dd>{framing}</dd>
-          </div>
-          <div>
-            <dt>Draw calls</dt>
-            <dd>{cost?.calls ?? '—'}</dd>
-          </div>
-          <div>
-            <dt>Triangles</dt>
-            <dd>{cost ? cost.triangles.toLocaleString('en') : '—'}</dd>
-          </div>
-          <div>
-            <dt>Geometries</dt>
-            <dd>{cost?.geometries ?? '—'}</dd>
-          </div>
-          <div>
-            <dt>Textures</dt>
-            <dd>{cost?.textures ?? '—'}</dd>
-          </div>
-          <div>
-            <dt>Buildings</dt>
-            <dd>{layout.buildings.length}</dd>
-          </div>
-          <div>
-            <dt>Blocks loaded</dt>
-            <dd>
-              {plan.cells} of {layout.blocks.length}, {plan.near} close
-            </dd>
-          </div>
-          <div>
-            <dt>Boxes</dt>
-            <dd>{plan.instances.toLocaleString('en')}</dd>
-          </div>
-          <div>
-            <dt>Noodles at the stall</dt>
-            <dd>{formatCoinsFull(Math.round(3500 * noodles.priceMultiplier))} coins</dd>
-          </div>
-          <div>
-            <dt>Cab, 320 m</dt>
-            <dd>
-              {cab ? `${formatCoinsFull(cab.coins)} coins, ${cab.minutes} min` : 'not offered'}
-            </dd>
-          </div>
-        </dl>
-        <p className="preview__hint">Arrow keys or WASD walk the viewer; the street streams in.</p>
-      </div>
+      {showPanel ? (
+        <div className="preview__panel">
+          <h1 className="preview__title">Market Row</h1>
+          <dl className="preview__stats">
+            <div>
+              <dt>Framing</dt>
+              <dd>{framing}</dd>
+            </div>
+            <div>
+              <dt>Draw calls</dt>
+              <dd>{cost?.calls ?? '—'}</dd>
+            </div>
+            <div>
+              <dt>Triangles</dt>
+              <dd>{cost ? cost.triangles.toLocaleString('en') : '—'}</dd>
+            </div>
+            <div>
+              <dt>Geometries</dt>
+              <dd>{cost?.geometries ?? '—'}</dd>
+            </div>
+            <div>
+              <dt>Textures</dt>
+              <dd>{cost?.textures ?? '—'}</dd>
+            </div>
+            <div>
+              <dt>Buildings</dt>
+              <dd>{layout.buildings.length}</dd>
+            </div>
+            <div>
+              <dt>Blocks loaded</dt>
+              <dd>
+                {plan.cells} of {layout.blocks.length}, {plan.near} close
+              </dd>
+            </div>
+            <div>
+              <dt>Boxes</dt>
+              <dd>{plan.instances.toLocaleString('en')}</dd>
+            </div>
+            <div>
+              <dt>Clock</dt>
+              <dd data-testid="harness-clock">
+                {life
+                  ? `${Math.floor(life.hour).toString().padStart(2, '0')}:${Math.floor(
+                      (life.hour % 1) * 60,
+                    )
+                      .toString()
+                      .padStart(2, '0')}`
+                  : '—'}
+                , {life?.weather.name ?? '—'}
+              </dd>
+            </div>
+            <div>
+              <dt>Crowd</dt>
+              <dd data-testid="harness-crowd">
+                {life
+                  ? `${life.counts.near} near, ${life.counts.middle} mid, ${life.counts.far} far, ${life.counts.indoors} in`
+                  : '—'}
+              </dd>
+            </div>
+            <div>
+              <dt>Lamps</dt>
+              <dd data-testid="harness-lamps">
+                {life === null
+                  ? '—'
+                  : life.lamps > 0.02
+                    ? `on ${Math.round(life.lamps * 100)}`
+                    : 'off'}
+              </dd>
+            </div>
+            <div>
+              <dt>Sim per tick</dt>
+              <dd data-testid="harness-simms">{life ? `${life.simMs.toFixed(2)} ms` : '—'}</dd>
+            </div>
+            <div>
+              <dt>Noodles at the stall</dt>
+              <dd>{formatCoinsFull(Math.round(3500 * noodles.priceMultiplier))} coins</dd>
+            </div>
+            <div>
+              <dt>Cab, 320 m</dt>
+              <dd>
+                {cab ? `${formatCoinsFull(cab.coins)} coins, ${cab.minutes} min` : 'not offered'}
+              </dd>
+            </div>
+          </dl>
+          <p className="preview__hint">
+            Arrow keys or WASD walk the viewer; the street streams in.
+          </p>
+        </div>
+      ) : null}
     </div>
   );
 }

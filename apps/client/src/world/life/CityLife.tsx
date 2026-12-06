@@ -1,0 +1,125 @@
+/**
+ * The city, living.
+ *
+ * One component owns the whole of it: the district's ground, its people, the
+ * clock they keep and the lamps that come on when they are losing the light.
+ * It steps the simulation once a frame with the time the renderer measured —
+ * the same contract the flat's own loop has — and writes the result into a
+ * plain array the instanced crowd reads. Nothing here decides anything about
+ * a person: that is `packages/sim`, which has no renderer in it.
+ *
+ * The clock runs forward from the hour it was given, so a street left alone
+ * goes from the morning rush to an empty pavement at two without anybody
+ * touching it.
+ */
+
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useFrame } from '@react-three/fiber';
+import { CLOCK, CROWD, LAMPS, type WeatherId } from '@roomate/content';
+import {
+  clockHour,
+  createClock,
+  createCrowd,
+  lampGlow,
+  stepCrowd,
+  tickClock,
+  type CrowdPerson,
+  type CrowdSnapshot,
+  type SimClock,
+} from '@roomate/sim';
+import { crowdGroundFor, type DistrictLayout, type MarketDef } from '@roomate/world';
+import { Crowd } from './Crowd.tsx';
+import { Lamps } from './Lamps.tsx';
+
+export interface CityLifeSample extends CrowdSnapshot {
+  /** Milliseconds the last simulation tick took. Measured, never guessed. */
+  readonly simMs: number;
+  readonly hour: number;
+  /** How far up the street lamps are, 0 to 1. */
+  readonly lamps: number;
+}
+
+interface CityLifeProps {
+  readonly layout: DistrictLayout;
+  readonly market?: MarketDef;
+  /** Where the player is standing, read every frame. */
+  readonly viewerRef: { readonly current: { readonly x: number; readonly z: number } };
+  /** The hour the street starts at. */
+  readonly hours: number;
+  readonly day?: number;
+  /** Holds the clock still, for a screenshot that has to be the same twice. */
+  readonly frozen?: boolean;
+  /** The day's sky. The scene owns it, so the light and the crowd agree. */
+  readonly weather: WeatherId;
+  readonly onSample?: (sample: CityLifeSample) => void;
+}
+
+export function CityLife({
+  layout,
+  market,
+  viewerRef,
+  hours,
+  day = 1,
+  frozen = false,
+  weather,
+  onSample,
+}: CityLifeProps): React.JSX.Element {
+  const ground = useMemo(() => crowdGroundFor(layout, market), [layout, market]);
+  const start = useMemo<SimClock>(() => createClock(day, hours), [day, hours]);
+  const crowd = useRef(createCrowd(layout.def.seed, ground, start));
+  const clock = useRef<SimClock>(start);
+  const people = useRef<readonly CrowdPerson[]>([]);
+  const [glow, setGlow] = useState(0);
+  const lastSample = useRef(0);
+  /* Averaged over the window: one tick is noise, not a measurement. */
+  const cost = useRef({ total: 0, ticks: 0 });
+
+  // A new district, or a new hour from the harness, starts the street again.
+  useEffect(() => {
+    clock.current = start;
+    crowd.current = createCrowd(layout.def.seed, ground, start);
+    people.current = [];
+  }, [ground, layout.def.seed, start]);
+
+  useFrame(({ clock: three }, delta) => {
+    const dt = Math.min(delta, CLOCK.maxFrameSeconds);
+    const previous = clock.current;
+    const now = frozen ? previous : tickClock(previous, dt);
+    clock.current = now;
+
+    const began = performance.now();
+    const stepped = stepCrowd(crowd.current, {
+      clock: now,
+      previousClock: previous,
+      viewer: viewerRef.current,
+      dtSeconds: dt,
+      weather,
+    });
+    const simMs = performance.now() - began;
+    cost.current.total += simMs;
+    cost.current.ticks += 1;
+    crowd.current = stepped.state;
+    people.current = stepped.snapshot.people;
+
+    const hour = clockHour(now) + (now.minuteOfDay % 60) / 60;
+    const strength = lampGlow(hour, stepped.snapshot.weather, LAMPS.onHour, LAMPS.offHour);
+    // A state write a frame would re-render the scene sixty times a second;
+    // the lamps only have to know when the light has actually moved.
+    if (Math.abs(strength - glow) > 0.02) setGlow(strength);
+
+    const elapsed = three.getElapsedTime();
+    if (onSample !== undefined && elapsed - lastSample.current > 0.5) {
+      lastSample.current = elapsed;
+      const mean = cost.current.ticks === 0 ? simMs : cost.current.total / cost.current.ticks;
+      cost.current = { total: 0, ticks: 0 };
+      onSample({ ...stepped.snapshot, simMs: mean, hour, lamps: strength });
+    }
+  });
+
+  return (
+    <group>
+      <Crowd peopleRef={people} capacity={CROWD.population} />
+      <Lamps layout={layout} strength={glow} />
+    </group>
+  );
+}

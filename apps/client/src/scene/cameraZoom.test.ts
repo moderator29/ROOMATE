@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { CAMERA, CAMERA_FEEL, CAMERA_ZOOM } from '@roomate/content';
+import { CAMERA, CAMERA_FEEL, CAMERA_LADDER, CAMERA_ZOOM } from '@roomate/content';
 import {
   clampDistance,
   clearDistance,
   distanceForAspect,
   followFraction,
   pitchForAspect,
-} from './CameraRig.tsx';
+} from './cameraFraming.ts';
 
 /** A phone in portrait, and a desktop window. */
 const PHONE = 390 / 844;
@@ -60,7 +60,7 @@ describe('clampDistance', () => {
   it('never lets the player pinch the camera into a wall', () => {
     for (const aspect of [PHONE, DESKTOP]) {
       const pitch = pitchForAspect(aspect);
-      const closest = distanceForAspect(aspect) * CAMERA_FEEL.zoomScaleMin;
+      const closest = distanceForAspect(aspect, CAMERA_LADDER[0]);
       const held = clampDistance(closest, pitch, 0.6);
       const height = 0.6 + Math.sin((pitch * Math.PI) / 180) * held;
       expect(height).toBeGreaterThan(CAMERA_FEEL.clearHeight - 1e-6);
@@ -73,10 +73,9 @@ describe('clampDistance', () => {
     expect(clampDistance(d, pitch, 0.6)).toBe(d);
   });
 
-  it('stops the widest pinch from leaving the building', () => {
-    expect(clampDistance(1e4, pitchForAspect(DESKTOP), 0.6)).toBeLessThanOrEqual(
-      CAMERA_ZOOM.wide.distanceMid * CAMERA_FEEL.zoomScaleMax,
-    );
+  it('stops the widest pinch from leaving the ladder', () => {
+    const top = Math.max(...CAMERA_LADDER.map((stop) => stop.distanceMid));
+    expect(clampDistance(1e6, pitchForAspect(DESKTOP), 0.6)).toBeLessThanOrEqual(top);
   });
 });
 

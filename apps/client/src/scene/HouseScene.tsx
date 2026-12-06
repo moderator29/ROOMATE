@@ -20,7 +20,10 @@ import {
   type RoomId,
 } from '@roomate/content';
 import { Apartment } from './Apartment.tsx';
-import { CameraRig, cameraOffset } from './CameraRig.tsx';
+import { CameraRig } from './CameraRig.tsx';
+import { cameraOffset } from './cameraFraming.ts';
+import { isInterior } from './cameraLadder.ts';
+import { useCameraLevel } from './cameraView.ts';
 import { Cutaway } from './lighting/Cutaway.tsx';
 import { SunRig } from './lighting/SunRig.tsx';
 import { SceneLife } from './lighting/SceneLife.tsx';
@@ -110,6 +113,9 @@ export function HouseScene({
   // A caller's zoom wins; `?zoom=` is the dev override behind it.
   const activeZoom = zoom ?? devZoom() ?? 'close';
   const range = distance ?? devNumber('distance') ?? undefined;
+  // Which stop the camera has climbed to. It changes a handful of times in a
+  // session, so a render on each is nothing.
+  const interior = isInterior(useCameraLevel());
 
   // The rig settles the real distance once it knows the viewport; this is
   // only where the camera starts, so the first frame is not from the origin.
@@ -162,8 +168,14 @@ export function HouseScene({
     >
       <SunRig hours={hour} centre={centre} />
       <CameraRig target={aim} targetRef={focusRef} distance={range} zoom={activeZoom} plan={plan} />
-      {/* Nothing tall is allowed to stand between the camera and the player. */}
-      <Cutaway focus={aim} focusRef={focusRef} enabled={!plan} />
+      {/*
+        Nothing tall is allowed to stand between the camera and the player —
+        while the camera is still looking into the flat. From the building
+        stop up it is looking at a world rather than into a room, and a tube
+        of dissolved geometry punched through the middle of it would read as
+        damage, so the cutaway eases shut on the way up.
+      */}
+      <Cutaway focus={aim} focusRef={focusRef} enabled={!plan && interior} />
       <Suspense fallback={null}>
         <Apartment apartment={FLAT_3B} rooms={rooms} />
         <SceneLife steamAt={steamAt} motesAt={motesAt} />

@@ -272,6 +272,123 @@ export const CAMERA_ZOOM: Record<CameraZoom, ZoomTuning> = {
 };
 
 /**
+ * The zoom ladder: one world seen from five heights.
+ *
+ * The founder's rule is that these are levels of one connected world, not
+ * five screens. So they are one list, the pinch moves through it
+ * continuously, and the camera only ever eases along it — there is no cut
+ * and no loading screen between two stops.
+ *
+ * Three of the five have something behind them today. `character` is close
+ * enough that an expression and the beats of a clip read, which is what the
+ * level is for. `room` is the camera the game rests at, the one the
+ * screenshots were approved against. `building` is the whole flat at once,
+ * as the in-game board draws it, and it is where the world lane's building
+ * shell will arrive.
+ *
+ * `neighbourhood` and `city` are framings of a world that is still being
+ * built, so they are marked `needsWorld`: the rig will not climb to them
+ * until something registers a world to see from up there, which is what
+ * stops a pinch ending in an empty sky.
+ *
+ * This ladder is the camera's alone. It answers "what am I looking at". The
+ * map answers "where am I and where could I go" and starts travel; the two
+ * are parallel ladders over the same address and never the same system.
+ */
+export type CameraLevel = 'character' | 'room' | 'building' | 'neighbourhood' | 'city';
+
+/** What the near walls do at a given height. */
+export type NearWalls =
+  /** Walls between the camera and the player are cut to a lip, as in reference 04. */
+  | 'cut'
+  /** The roof and anything above the floor in view comes off, so the flat still reads. */
+  | 'roof-off'
+  /** Looking down at a world rather than into a room: nothing is taken away. */
+  | 'none';
+
+export interface CameraStop extends ZoomTuning {
+  readonly level: CameraLevel;
+  /**
+   * Degrees above the horizon. `null` keeps the aspect blend between
+   * `pitchPortrait` and `pitchLandscape`, which is what the two interior
+   * stops want; the outdoor stops look further down the higher they go.
+   */
+  readonly pitch: number | null;
+  readonly nearWalls: NearWalls;
+  /** True until Lane D's world graph can show something at this height. */
+  readonly needsWorld: boolean;
+}
+
+export const CAMERA_LADDER: readonly CameraStop[] = [
+  {
+    level: 'character',
+    /**
+     * Close enough to read a face and the beats of a clip: a raccoon stands
+     * about 0.9 m tall, so a framed width of 3.4 m puts him across a third
+     * of a phone in portrait rather than a tenth of it.
+     */
+    framedWidth: 3.4,
+    distanceNear: 6.4,
+    distanceMid: 8,
+    pitch: null,
+    nearWalls: 'cut',
+    needsWorld: false,
+  },
+  {
+    level: 'room',
+    framedWidth: CAMERA.framedWidth,
+    distanceNear: CAMERA.distanceNear,
+    distanceMid: CAMERA.distanceMid,
+    pitch: null,
+    nearWalls: 'cut',
+    needsWorld: false,
+  },
+  {
+    level: 'building',
+    framedWidth: CAMERA.framedWidthWide,
+    distanceNear: CAMERA.distanceNearWide,
+    distanceMid: CAMERA.distanceMidWide,
+    pitch: null,
+    nearWalls: 'roof-off',
+    needsWorld: false,
+  },
+  {
+    level: 'neighbourhood',
+    framedWidth: 120,
+    distanceNear: 150,
+    distanceMid: 240,
+    pitch: 48,
+    nearWalls: 'none',
+    needsWorld: true,
+  },
+  {
+    level: 'city',
+    framedWidth: 420,
+    distanceNear: 520,
+    distanceMid: 820,
+    pitch: 58,
+    nearWalls: 'none',
+    needsWorld: true,
+  },
+];
+
+/**
+ * The two framings a caller can still name. They are the bottom two stops of
+ * the ladder, so the screens that ask for "close" or "wide" and the player
+ * who pinches are moving the same camera.
+ */
+export const ZOOM_LEVEL: Record<CameraZoom, CameraLevel> = {
+  close: 'room',
+  wide: 'building',
+};
+
+/** Where a named level sits on the ladder. */
+export function ladderIndexOf(level: CameraLevel): number {
+  const found = CAMERA_LADDER.findIndex((stop) => stop.level === level);
+  return found < 0 ? 0 : found;
+}
+
+/**
  * How the camera feels: the player's own zoom, the slack in the follow, the
  * push-in while a chore runs, and the height it has to keep to stay out of
  * the flat's walls. The rig reads every number from here, so the feel can be
@@ -279,23 +396,28 @@ export const CAMERA_ZOOM: Record<CameraZoom, ZoomTuning> = {
  */
 export const CAMERA_FEEL = {
   /**
-   * How far the player's pinch or wheel may push the framing, as a multiple
-   * of the distance the viewport asked for. Below 0.62 a raccoon fills the
-   * phone and the room stops reading; above 1.9 the flat is a doll's house
-   * even at the close framing, which is what the `wide` toggle is for.
+   * Wheel and trackpad sensitivity, in ladder levels per pixel of `deltaY`.
+   * A notch of a mouse wheel is about 120 pixels, so it moves roughly a
+   * third of a level: four notches climb from the flat to the building. A
+   * trackpad pinch arrives as a ctrl-wheel with much smaller deltas, so it
+   * gets its own number.
    */
-  zoomScaleMin: 0.62,
-  zoomScaleMax: 1.9,
+  wheelPerLevel: 0.0028,
+  pinchWheelPerLevel: 0.018,
   /**
-   * Wheel sensitivity, per pixel of `deltaY`, applied in log space so a
-   * notch changes the framing by the same proportion wherever it starts.
-   * The second value is for a trackpad pinch, which arrives as a ctrl-wheel
-   * with much smaller deltas.
+   * How far the fingers have to spread to come down one level: a span two
+   * and a half times wider is one level closer, measured in log space so the
+   * same spread moves the same distance wherever it starts.
    */
-  wheelPerPixel: 0.0014,
-  pinchWheelPerPixel: 0.009,
+  pinchSpanPerLevel: 2.5,
   /** How quickly the framing catches up with the gesture, in milliseconds. */
   zoomGestureEaseMs: 90,
+  /**
+   * How long the camera takes to settle onto the nearest stop once the
+   * fingers come off, in milliseconds. Long enough to read as the world
+   * choosing a height rather than the gesture snapping back.
+   */
+  ladderSettleMs: 420,
   /** Two fingers closer together than this are treated as one: no pinch. */
   minPinchSpan: 24,
   /**

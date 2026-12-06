@@ -1,53 +1,91 @@
 /**
- * Listens for the zoom gesture on the canvas and keeps a multiplier in a ref.
+ * Listens for the zoom gesture on the canvas and keeps the ladder position
+ * in a ref.
  *
  * A ref, not state: the camera reads it every frame, and a pinch would
  * otherwise re-render the whole scene sixty times a second.
  *
  * The listeners sit on the canvas itself, so a thumb on the joystick — which
  * is a DOM overlay beside the canvas, not inside it — is never seen here. A
- * single touch on the canvas is ignored too: only two fingers are a pinch.
+ * single touch on the canvas is ignored too: only two fingers are a pinch,
+ * which is what keeps the camera and the stick out of each other's way.
+ *
+ * Desktop adds the wheel, a trackpad pinch, and the plus and minus keys,
+ * which step a whole level at a time.
  */
 
 import { useEffect, useRef } from 'react';
-import { scaleFromPinch, scaleFromWheel, touchSpan } from './zoomGesture.ts';
+import { clampPosition, positionFromPinch, positionFromWheel, touchSpan } from './zoomGesture.ts';
 
-/** The live multiplier on the camera's distance. 1 is the framing as given. */
-export type ZoomScaleRef = { readonly current: number };
+/** Where the player has put the camera on the ladder, and whether they are moving it. */
+export interface ZoomGesture {
+  /** The live position: 0 is the close-up, 1 the whole flat, up from there. */
+  position: number;
+  /** True while fingers are down, so the rig knows not to settle yet. */
+  gesturing: boolean;
+  /** Bumped whenever the player moves it, so the rig can settle afterwards. */
+  movedAt: number;
+}
 
-export function useZoomGesture(element: HTMLElement | null, enabled = true): ZoomScaleRef {
-  const scale = useRef(1);
+/**
+ * @param element the canvas to listen on
+ * @param topIndex how far up the ladder the world can currently be seen
+ * @param enabled off for the dev views, which frame themselves
+ */
+export function useZoomGesture(
+  element: HTMLElement | null,
+  topIndex: () => number,
+  enabled = true,
+): { readonly current: ZoomGesture } {
+  const gesture = useRef<ZoomGesture>({ position: 0, gesturing: false, movedAt: 0 });
 
   useEffect(() => {
     if (element === null || !enabled) return;
+    const state = gesture.current;
 
-    /** The span and the multiplier the pinch in flight started from. */
+    /** The span and the position the pinch in flight started from. */
     let startSpan = 0;
-    let startScale = 1;
+    let startPosition = 0;
+
+    const moved = (position: number): void => {
+      state.position = position;
+      state.movedAt = performance.now();
+    };
 
     const onWheel = (event: WheelEvent): void => {
       // The game screen never scrolls or page-zooms (CLAUDE.md section 3).
       event.preventDefault();
-      scale.current = scaleFromWheel(scale.current, event.deltaY, event.ctrlKey);
+      moved(positionFromWheel(state.position, event.deltaY, event.ctrlKey, topIndex()));
     };
 
     const onTouchStart = (event: TouchEvent): void => {
       if (event.touches.length !== 2) {
         startSpan = 0;
+        state.gesturing = false;
         return;
       }
       startSpan = touchSpan([...event.touches]);
-      startScale = scale.current;
+      startPosition = state.position;
+      state.gesturing = true;
     };
 
     const onTouchMove = (event: TouchEvent): void => {
       if (event.touches.length !== 2 || startSpan === 0) return;
       event.preventDefault();
-      scale.current = scaleFromPinch(startScale, startSpan, touchSpan([...event.touches]));
+      moved(positionFromPinch(startPosition, startSpan, touchSpan([...event.touches]), topIndex()));
     };
 
     const onTouchEnd = (): void => {
       startSpan = 0;
+      state.gesturing = false;
+    };
+
+    /** A whole level at a time, for a keyboard. */
+    const onKey = (event: KeyboardEvent): void => {
+      if (event.metaKey || event.ctrlKey || event.altKey) return;
+      const step = event.key === '+' || event.key === '=' ? -1 : event.key === '-' ? 1 : 0;
+      if (step === 0) return;
+      moved(clampPosition(Math.round(state.position) + step, topIndex()));
     };
 
     element.addEventListener('wheel', onWheel, { passive: false });
@@ -55,14 +93,16 @@ export function useZoomGesture(element: HTMLElement | null, enabled = true): Zoo
     element.addEventListener('touchmove', onTouchMove, { passive: false });
     element.addEventListener('touchend', onTouchEnd, { passive: true });
     element.addEventListener('touchcancel', onTouchEnd, { passive: true });
+    window.addEventListener('keydown', onKey);
     return () => {
       element.removeEventListener('wheel', onWheel);
       element.removeEventListener('touchstart', onTouchStart);
       element.removeEventListener('touchmove', onTouchMove);
       element.removeEventListener('touchend', onTouchEnd);
       element.removeEventListener('touchcancel', onTouchEnd);
+      window.removeEventListener('keydown', onKey);
     };
-  }, [element, enabled]);
+  }, [element, enabled, topIndex]);
 
-  return scale;
+  return gesture;
 }

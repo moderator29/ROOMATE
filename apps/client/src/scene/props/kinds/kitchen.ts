@@ -15,6 +15,12 @@ export const NODE = {
   fridgeDoor: 'door',
   /** The washing machine door, hinged on its left edge. */
   washerDoor: 'door',
+  /**
+   * The front door's leaf, hinged on its far edge. It is the one door in the
+   * flat a raccoon walks through, and it was the only one with no node at
+   * all: the open-door clip played and the leaf stayed rigid.
+   */
+  frontDoor: 'door',
   /** The television's picture. */
   screen: 'screen',
   /** A lamp's shade and bulb. */

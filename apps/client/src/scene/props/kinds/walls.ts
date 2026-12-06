@@ -9,6 +9,7 @@
 import { glowOf } from '../warmth.ts';
 import { PALETTE, PROPS, type ObjectDef } from '@roomate/content';
 import { box, cylinder, lightPool, type Part } from '../shapes.tsx';
+import { NODE } from './kitchen.ts';
 
 /**
  * What is inside the frames.
@@ -252,12 +253,23 @@ export function window(o: ObjectDef): Part[] {
 
 export function door(o: ObjectDef): Part[] {
   const { width: w, depth: d, height: h } = o;
+  /*
+   * The leaf swings as one piece: frame, both panels and the handle.
+   *
+   * This door is laid out the other way round from the fridge's: `w` is the
+   * leaf's thickness and `d` is its width, so the hinge is an edge in z, not
+   * in x. The handle sits at z = +0.3d, which puts the hinge at the far
+   * edge — a handle on the hinge side would be a door you cannot open.
+   */
+  const hinge: readonly [number, number, number] = [0, 0, -d / 2];
+  const swings = { node: NODE.frontDoor, pivot: hinge } as const;
   return [
-    box(PALETTE.woodWarm, [0, h / 2, 0], [w, h, d]),
-    box(PROPS.woodPale, [w * 0.6, h * 0.62, 0], [0.012, h * 0.3, d * 0.56]),
-    box(PROPS.woodPale, [w * 0.6, h * 0.26, 0], [0.012, h * 0.3, d * 0.56]),
+    box(PALETTE.woodWarm, [0, h / 2, 0], [w, h, d], swings),
+    box(PROPS.woodPale, [w * 0.6, h * 0.62, 0], [0.012, h * 0.3, d * 0.56], swings),
+    box(PROPS.woodPale, [w * 0.6, h * 0.26, 0], [0.012, h * 0.3, d * 0.56], swings),
     cylinder(PROPS.gold, [w * 0.9, h * 0.46, d * 0.3], [0.03, 0.03, 0.05], {
       turn: [0, 0, Math.PI / 2],
+      ...swings,
     }),
   ];
 }

@@ -2,42 +2,63 @@
  * The player's own zoom: a two-finger pinch on a phone, the wheel or a
  * trackpad pinch on a desktop.
  *
- * The maths lives here, apart from the listeners, so it can be tested
- * without a browser. Everything is a multiplier on the distance the viewport
- * already asked for, in log space, so a notch of the wheel changes the
- * framing by the same proportion whether the camera is close or wide.
+ * Everything here works in ladder space. A position of 0 is the character
+ * stop, where an expression and the beats of a clip read; 1 is the room the
+ * game rests at; 2 is the whole flat; and above those are the neighbourhood
+ * and the city, in `CAMERA_LADDER`. Position is a float, so the pinch moves
+ * through the ladder continuously; the stops are only where it settles when
+ * the fingers come off.
  *
- * Two fingers are the camera; one finger is the joystick. Nothing in this
- * file reacts to a single touch, which is what keeps the two apart.
+ * The maths lives here, apart from the listeners, so it can be tested
+ * without a browser. Two fingers are the camera; one finger is the joystick,
+ * and nothing in this file reacts to a single touch.
  */
 
 import { CAMERA_FEEL } from '@roomate/content';
 
-/** Keeps a zoom multiplier inside the bounds in `CAMERA_FEEL`. */
-export function clampZoomScale(scale: number): number {
-  if (!Number.isFinite(scale)) return 1;
-  return Math.min(Math.max(scale, CAMERA_FEEL.zoomScaleMin), CAMERA_FEEL.zoomScaleMax);
+/** Holds a ladder position between the detail range and the world's ceiling. */
+export function clampPosition(position: number, top: number): number {
+  if (!Number.isFinite(position)) return 0;
+  return Math.min(Math.max(position, 0), Math.max(top, 0));
 }
 
 /**
- * The multiplier after one wheel event. Scrolling down (positive `deltaY`)
- * pulls back, which is what every map and every editor does. A trackpad
- * pinch arrives as a ctrl-wheel with much smaller deltas, so it gets its own
- * sensitivity.
+ * The position after one wheel event. Scrolling down climbs the ladder,
+ * which is what every map does. A trackpad pinch arrives as a ctrl-wheel
+ * with much smaller deltas, so it gets its own sensitivity.
  */
-export function scaleFromWheel(scale: number, deltaY: number, pinch: boolean): number {
-  const per = pinch ? CAMERA_FEEL.pinchWheelPerPixel : CAMERA_FEEL.wheelPerPixel;
-  return clampZoomScale(scale * Math.exp(deltaY * per));
+export function positionFromWheel(
+  position: number,
+  deltaY: number,
+  pinch: boolean,
+  top: number,
+): number {
+  const per = pinch ? CAMERA_FEEL.pinchWheelPerLevel : CAMERA_FEEL.wheelPerLevel;
+  return clampPosition(position + deltaY * per, top);
 }
 
 /**
- * The multiplier for a pinch in flight: fingers spreading apart zoom in, so
- * the multiplier falls. The gesture is measured against the span the fingers
- * started at, not the previous frame, so a pinch cannot drift.
+ * The position for a pinch in flight: fingers spreading apart come down the
+ * ladder. The gesture is measured against the span the fingers started at,
+ * not the previous frame, so a pinch cannot drift, and the span is read in
+ * log space, so the same spread moves the same distance wherever it starts.
  */
-export function scaleFromPinch(startScale: number, startSpan: number, span: number): number {
-  if (startSpan < CAMERA_FEEL.minPinchSpan || span < CAMERA_FEEL.minPinchSpan) return startScale;
-  return clampZoomScale((startScale * startSpan) / span);
+export function positionFromPinch(
+  startPosition: number,
+  startSpan: number,
+  span: number,
+  top: number,
+): number {
+  if (startSpan < CAMERA_FEEL.minPinchSpan || span < CAMERA_FEEL.minPinchSpan) {
+    return clampPosition(startPosition, top);
+  }
+  const levels = Math.log(startSpan / span) / Math.log(CAMERA_FEEL.pinchSpanPerLevel);
+  return clampPosition(startPosition + levels, top);
+}
+
+/** Where a position settles once the fingers come off: the nearest stop. */
+export function settleAt(position: number, top: number): number {
+  return Math.min(Math.round(clampPosition(position, top)), Math.max(top, 0));
 }
 
 /** The distance in pixels between the first two touches of an event. */

@@ -1,0 +1,30 @@
+/*
+ * What the marks over the world do as the camera climbs.
+ *
+ * Nameplates and the pips over things in reach are written for the close-up,
+ * where a raccoon is a character and a name fits over his head. By the room
+ * stop the whole flat is in frame on a 390-wide phone, every mark in the
+ * place lands in the same band across the middle, and they overlap each
+ * other and the hint toasts: in the first zoomed-out screenshot of this lane
+ * the nameplate "The Bill-Payer" was half-covered by the toast beside it and
+ * neither read. Above the room stop it only gets worse — a name over every
+ * raccoon in a neighbourhood is noise.
+ *
+ * So they fade out as the camera leaves the close-up and are gone by the
+ * room stop. The camera rig writes `--world-marks` every frame it changes;
+ * it is 1 at the close-up and below, 0 at the room stop and above. This is a
+ * camera decision, so it lives with the camera rather than in the HUD, and
+ * it reaches the HUD through the two layers' test ids, which are the stable
+ * handle both lanes already use.
+ */
+
+[data-testid='nameplates'],
+[data-testid='world-tags'] {
+  opacity: var(--world-marks, 1);
+}
+
+/* Once they are faded out they must not swallow a tap either. */
+:root[data-world-marks='off'] [data-testid='nameplates'],
+:root[data-world-marks='off'] [data-testid='world-tags'] {
+  pointer-events: none;
+}

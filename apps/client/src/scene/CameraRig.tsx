@@ -1,112 +1,76 @@
 /**
- * The fixed three-quarter camera from BUILD_SPEC "Player controller, camera
- * and input", matching the references: well above head height, looking down
- * at the flat from one corner so the near walls fall away and the room reads
- * at a glance.
+ * The three-quarter camera from BUILD_SPEC "Player controller, camera and
+ * input", matching the references: well above head height, looking down at
+ * the flat from one corner so the near walls fall away and the room reads at
+ * a glance.
  *
- * The angle never changes. Only the point it looks at and how far back it
- * sits do, and both ease rather than snap. Four things move the distance:
- * the viewport, the close/wide toggle, the player's own pinch or wheel, and
- * a small push-in while a chore runs. They multiply, and the result is held
- * above the flat's walls so the lens never ends up inside one.
+ * The camera never cuts. It sits somewhere on the zoom ladder in
+ * `cameraLadder.ts` — close-up, room, and the building, neighbourhood and
+ * city above them once there is a world to see from up there — and a pinch
+ * or a wheel moves it along that ladder continuously. When the fingers come
+ * off it eases onto the nearest stop. Below the close-up is the detail
+ * range, which has no stop: a player who pinches right in to watch a chore
+ * keeps the framing they chose.
+ *
+ * On top of that sit two smaller moves: a soft deadzone, so a step does not
+ * shove the whole room, and a hand's breadth of push-in while a chore runs.
+ * Whatever they add up to, the distance is held above the flat's walls, so
+ * the lens never ends up inside one.
  */
 
-import { useRef } from 'react';
+import { useCallback, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { Vector3 } from 'three';
 import {
   CAMERA,
   CAMERA_FEEL,
   CAMERA_ZOOM,
+  ladderIndexOf,
+  ZOOM_LEVEL,
   type CameraZoom,
-  type ZoomTuning,
 } from '@roomate/content';
 import { useZoomGesture } from '../input/useZoomGesture.ts';
+import { settleAt } from '../input/zoomGesture.ts';
 import { useGameStore } from '../game/store.ts';
 import { perfStats } from '../perf/stats.ts';
 import { useProfile } from '../state/profile.ts';
-
-const DEG = Math.PI / 180;
-
-/**
- * How far above the horizon the camera sits, in degrees.
- *
- * Reference 04 looks into the room from a little above standing height: you
- * read the wall panelling as wall, the floor is foreshortened, and a raccoon
- * standing on it is a character rather than a shape seen from above. Steeper
- * than that and the flat reads as a plan view, which was the one real gap
- * between what we draw and what the reference shows.
- *
- * Both angles live in `packages/content` with the rest of `CAMERA`, and the
- * blend between them is here.
- */
-
-/** Where the camera sits for a given focus point and distance. */
-export function pitchForAspect(aspect: number): number {
-  const { portraitAspect, landscapeAspect, pitchPortrait, pitchLandscape } = CAMERA;
-  const t = (aspect - portraitAspect) / (landscapeAspect - portraitAspect);
-  const clamped = Math.min(Math.max(t, 0), 1);
-  return pitchPortrait + (pitchLandscape - pitchPortrait) * clamped;
-}
-
-export function cameraOffset(distance: number, pitchDegrees: number): Vector3 {
-  const pitch = pitchDegrees * DEG;
-  const yaw = CAMERA.yaw * DEG;
-  const horizontal = Math.cos(pitch) * distance;
-  return new Vector3(
-    Math.sin(yaw) * horizontal,
-    Math.sin(pitch) * distance,
-    Math.cos(yaw) * horizontal,
-  );
-}
+import {
+  cameraOffset,
+  clampDistance,
+  distanceForAspect,
+  farPlaneFor,
+  followFraction,
+  pitchForAspect,
+} from './cameraFraming.ts';
+import { framingAt } from './cameraLadder.ts';
+import { cameraView, setCameraLevel, topReachableIndex } from './cameraView.ts';
+import './worldMarks.css';
 
 /**
- * How far back the camera has to sit to keep a zoom's framed width in frame at
- * this viewport, clamped so a very tall or very wide window still looks like a
- * room. A phone in portrait has little horizontal field, so it pulls back; a
- * wide desktop window comes in closer.
+ * How long after the last pinch or notch the camera waits before easing onto
+ * the nearest stop, in milliseconds. Long enough that a wheel spun in steps
+ * reads as one gesture.
  */
-export function distanceForAspect(aspect: number, tuning: ZoomTuning = CAMERA_ZOOM.close): number {
-  const halfFov = (CAMERA.fov / 2) * DEG;
-  const ideal = tuning.framedWidth / (2 * aspect * Math.tan(halfFov));
-  return Math.min(Math.max(ideal, tuning.distanceNear), tuning.distanceMid);
-}
+const SETTLE_AFTER_MS = 220;
 
 /**
- * The shortest distance that still keeps the lens above everything in the
- * flat. The camera rises as it pulls back — its height is `sin(pitch)` times
- * the distance — so one division is the whole collision test: above
- * `CAMERA_FEEL.clearHeight` there is no wall, no wardrobe and no fridge left
- * to clip through, whatever the player pinches to and wherever they walk.
+ * How visible the marks over the world — nameplates, the pips on things in
+ * reach — are at a given point on the ladder. Full at the close-up, gone by
+ * the room stop, where the whole flat is in frame and every mark in it lands
+ * in the same band of a phone screen. `worldMarks.css` is the other half.
  */
-export function clearDistance(pitchDegrees: number, focusY: number): number {
-  const rise = Math.sin(pitchDegrees * DEG);
-  if (rise <= 0.001) return 0;
-  return Math.max(0, (CAMERA_FEEL.clearHeight - focusY) / rise);
+export function worldMarkOpacity(position: number): number {
+  const fade = Math.min(Math.max(position, 0), 1);
+  return 1 - fade * fade * (3 - 2 * fade);
 }
 
-/** Holds a distance inside the zoom bounds and above the flat's walls. */
-export function clampDistance(distance: number, pitchDegrees: number, focusY: number): number {
-  const floor = clearDistance(pitchDegrees, focusY);
-  const ceiling = CAMERA_ZOOM.wide.distanceMid * CAMERA_FEEL.zoomScaleMax;
-  return Math.min(Math.max(distance, floor), ceiling);
-}
-
-/**
- * How much of the gap to the raccoon the camera closes, given how far it has
- * drifted. Zero inside the slack, so a step, a turn or a nudge against the
- * sofa leaves the room still; rising smoothly through the falloff band, so
- * there is no edge where the camera suddenly starts moving; and one once the
- * raccoon is clearly walking, so a walk ends with them centred rather than
- * permanently off to one side.
- */
-export function followFraction(gap: number, deadzone: number, falloff: number): number {
-  if (gap <= 1e-6) return 0;
-  const over = gap - deadzone;
-  if (over <= 0) return 0;
-  const relax = Math.min(1, over / Math.max(falloff, 1e-6));
-  const trail = deadzone * (1 - relax);
-  return Math.min(1, Math.max(0, (gap - trail) / gap));
+/** Writes that opacity to the document, but only when it really changes. */
+function publishWorldMarks(opacity: number, last: number): number {
+  if (Math.abs(opacity - last) < 0.02 && opacity !== 0 && opacity !== 1) return last;
+  const root = document.documentElement;
+  root.style.setProperty('--world-marks', opacity.toFixed(2));
+  root.dataset['worldMarks'] = opacity < 0.02 ? 'off' : 'on';
+  return opacity;
 }
 
 interface CameraRigProps {
@@ -117,8 +81,9 @@ interface CameraRigProps {
   /** Overrides the distance worked out from the viewport. */
   readonly distance?: number | undefined;
   /**
-   * Close for playing, wide for reading the whole flat. Changing it eases the
-   * camera out or in over `CAMERA.zoomEaseMs`; it never cuts.
+   * Close for playing, wide for reading the whole flat: the first two stops
+   * of the ladder, named. Changing it eases the camera out or in; it never
+   * cuts, and the player can pinch away from it afterwards.
    */
   readonly zoom?: CameraZoom;
   /** Dev only: look straight down, to check the plan against the data. */
@@ -136,17 +101,23 @@ export function CameraRig({
   const look = useRef(new Vector3(target[0], target[1], target[2]));
   const desired = useRef(new Vector3());
   const wantedPoint = useRef(new Vector3());
-  /**
-   * The distance actually in use. It chases the zoom's target rather than
-   * jumping to it, so switching between the dollhouse and the close view
-   * reads as the camera pulling back rather than as a cut.
-   */
-  const eased = useRef<number | null>(null);
-  /** The pinch and wheel multiplier, and the eased value the camera uses. */
-  const gesture = useZoomGesture(gl.domElement, !plan);
-  const easedGesture = useRef(1);
+
+  // The dev views frame themselves and must not drift: a fixed distance or
+  // the plan view turns the ladder, the slack and the push-in off.
+  const manual = distance !== undefined || plan;
+
+  const top = useCallback(() => (manual ? 0 : topReachableIndex()), [manual]);
+  const gesture = useZoomGesture(gl.domElement, top, !manual);
+  /** Where the camera actually is on the ladder, easing towards the player's. */
+  const easedPosition = useRef(ladderIndexOf(ZOOM_LEVEL[zoom]));
+  /** The `zoom` prop as it was last seen, so a change commands a move. */
+  const lastZoom = useRef<CameraZoom | null>(null);
+  /** The distance in use while a caller overrides it. */
+  const easedDistance = useRef<number | null>(null);
   /** The push-in while a chore runs, eased in and out. */
   const easedPush = useRef(1);
+  /** The last world-mark opacity written to the document. */
+  const marks = useRef(1);
 
   const reducedMotion = useProfile((s) => s.settings.reducedMotion);
   // One re-render when a chore starts and one when it ends, not one a tick.
@@ -154,28 +125,53 @@ export function CameraRig({
 
   useFrame((_, delta) => {
     const aspect = size.width / size.height;
-    const wanted = distance ?? distanceForAspect(aspect, CAMERA_ZOOM[zoom]);
-    if (eased.current === null) eased.current = wanted;
-    const zoomEase = 1 - Math.exp((-delta * 1000) / CAMERA.zoomEaseMs);
-    eased.current += (wanted - eased.current) * zoomEase;
-
-    // The player's own zoom, then the chore push-in, both eased so neither
-    // arrives as a jump. A `distance` override and the plan view are
-    // screenshot tools: they stay exactly where the caller put them.
-    const manual = distance !== undefined || plan;
-    const gestureEase = 1 - Math.exp((-delta * 1000) / CAMERA_FEEL.zoomGestureEaseMs);
-    easedGesture.current += ((manual ? 1 : gesture.current) - easedGesture.current) * gestureEase;
-    const pushWanted = interacting && !reducedMotion && !manual ? CAMERA_FEEL.interactionPush : 1;
-    const pushEase = 1 - Math.exp((-delta * 1000) / CAMERA_FEEL.interactionPushMs);
-    easedPush.current += (pushWanted - easedPush.current) * pushEase;
-
-    const pitch = plan ? 89 : pitchForAspect(aspect);
     const t = targetRef?.current ?? target;
-    const framed = manual
-      ? eased.current
-      : clampDistance(eased.current * easedGesture.current * easedPush.current, pitch, t[1]);
-    // The debug read-out and the camera spec both read this.
-    perfStats.cameraDistance = framed;
+
+    // A caller naming close or wide is commanding a stop: the player's own
+    // position follows it, and they can pinch away from it afterwards.
+    if (lastZoom.current !== zoom) {
+      lastZoom.current = zoom;
+      gesture.current.position = ladderIndexOf(ZOOM_LEVEL[zoom]);
+      gesture.current.movedAt = 0;
+    }
+
+    let framed: number;
+    let pitch: number;
+    if (manual) {
+      const wanted = distance ?? distanceForAspect(aspect, CAMERA_ZOOM[zoom]);
+      if (easedDistance.current === null) easedDistance.current = wanted;
+      const ease = 1 - Math.exp((-delta * 1000) / CAMERA.zoomEaseMs);
+      easedDistance.current += (wanted - easedDistance.current) * ease;
+      framed = easedDistance.current;
+      pitch = plan ? 89 : pitchForAspect(aspect);
+    } else {
+      // Settle onto the nearest stop a moment after the player stops moving,
+      // unless they have pinched into the detail range, which has no stop.
+      const held = gesture.current;
+      const resting = !held.gesturing && performance.now() - held.movedAt > SETTLE_AFTER_MS;
+      const wantedPosition = resting ? settleAt(held.position, top()) : held.position;
+      const easeMs =
+        resting && !reducedMotion ? CAMERA_FEEL.ladderSettleMs : CAMERA_FEEL.zoomGestureEaseMs;
+      const ease = 1 - Math.exp((-delta * 1000) / easeMs);
+      easedPosition.current += (wantedPosition - easedPosition.current) * ease;
+      // Once it has arrived, the player's own position is the stop, so the
+      // next pinch starts from where the camera really is.
+      if (resting && Math.abs(easedPosition.current - wantedPosition) < 0.005) {
+        easedPosition.current = wantedPosition;
+        held.position = wantedPosition;
+      }
+
+      const framing = framingAt(easedPosition.current, aspect);
+      setCameraLevel(framing.level);
+      marks.current = publishWorldMarks(worldMarkOpacity(easedPosition.current), marks.current);
+
+      const pushWanted = interacting && !reducedMotion ? CAMERA_FEEL.interactionPush : 1;
+      const pushEase = 1 - Math.exp((-delta * 1000) / CAMERA_FEEL.interactionPushMs);
+      easedPush.current += (pushWanted - easedPush.current) * pushEase;
+
+      pitch = framing.pitch;
+      framed = clampDistance(framing.distance * easedPush.current, pitch, t[1]);
+    }
 
     // Frame-rate independent easing: the same smoothing time whether the
     // phone is managing 30 fps or 60.
@@ -191,10 +187,26 @@ export function CameraRig({
           CAMERA_FEEL.deadzone,
           CAMERA_FEEL.deadzoneFalloff,
         );
+    // The far plane follows the ladder, so climbing above the building does
+    // not clip the world off. It never moves while the camera is in the flat.
+    const far = farPlaneFor(framed);
+    if ('isPerspectiveCamera' in camera && camera.far !== far) {
+      camera.far = far;
+      camera.updateProjectionMatrix();
+    }
+
     look.current.lerp(wantedPoint.current, ease * slack);
     desired.current.copy(look.current).add(cameraOffset(framed, pitch));
     camera.position.lerp(desired.current, ease);
     camera.lookAt(look.current);
+
+    // What the world lane reads to decide what to stream, and what the debug
+    // read-out and the camera spec check.
+    cameraView.position = manual ? 0 : easedPosition.current;
+    cameraView.distance = framed;
+    cameraView.x = look.current.x;
+    cameraView.z = look.current.z;
+    perfStats.cameraDistance = framed;
   });
 
   return null;

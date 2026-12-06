@@ -36,6 +36,8 @@ describe('prop builders', () => {
   it('exposes the moving parts other systems animate', () => {
     expect(nodesOf(build('fridge').parts)).toContain('door');
     expect(nodesOf(build('washer').parts)).toContain('door');
+    // The one door a raccoon walks through, and the last one to get a node.
+    expect(nodesOf(build('door-front').parts)).toContain('door');
     expect(nodesOf(build('tv').parts)).toContain('screen');
     expect(nodesOf(build('lamp').parts)).toContain('light');
   });
@@ -46,6 +48,16 @@ describe('prop builders', () => {
     expect(door?.pivot).toBeDefined();
     expect(door?.pivot?.[0]).toBeCloseTo(-object.width / 2, 5);
     expect(door?.pivot?.[2]).toBeCloseTo(object.depth / 2, 5);
+  });
+
+  it('hinges the front door on the edge away from its handle', () => {
+    const { object, parts } = build('door-front');
+    // This leaf is thin in x and wide in z, so its hinge is an edge in z.
+    for (const part of parts.filter((p) => p.node === 'door')) {
+      expect(part.pivot?.[2]).toBeCloseTo(-object.depth / 2, 5);
+    }
+    // Every piece of the leaf swings, handle included.
+    expect(parts.every((p) => p.node === 'door')).toBe(true);
   });
 
   it('paints only with colours from the palette', () => {

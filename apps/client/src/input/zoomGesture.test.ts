@@ -1,65 +1,99 @@
 import { describe, expect, it } from 'vitest';
 import { CAMERA_FEEL } from '@roomate/content';
-import { clampZoomScale, scaleFromPinch, scaleFromWheel, touchSpan } from './zoomGesture.ts';
+import {
+  clampPosition,
+  positionFromPinch,
+  positionFromWheel,
+  settleAt,
+  touchSpan,
+} from './zoomGesture.ts';
 
-const { zoomScaleMin, zoomScaleMax, minPinchSpan } = CAMERA_FEEL;
+const { minPinchSpan, pinchSpanPerLevel } = CAMERA_FEEL;
+/** A world that can only show two stops, for the clamping tests. */
+const FLAT_TOP = 1;
 
-describe('clampZoomScale', () => {
-  it('holds the multiplier inside the bounds', () => {
-    expect(clampZoomScale(0.01)).toBe(zoomScaleMin);
-    expect(clampZoomScale(99)).toBe(zoomScaleMax);
-    expect(clampZoomScale(1)).toBe(1);
+describe('clampPosition', () => {
+  it('holds the player between the bottom stop and what the world can show', () => {
+    expect(clampPosition(-9, FLAT_TOP)).toBe(0);
+    expect(clampPosition(9, FLAT_TOP)).toBe(FLAT_TOP);
+    expect(clampPosition(0.4, FLAT_TOP)).toBe(0.4);
   });
 
-  it('falls back to the framing as given when handed nonsense', () => {
-    expect(clampZoomScale(Number.NaN)).toBe(1);
+  it('lets the ladder grow as the world does', () => {
+    expect(clampPosition(9, 4)).toBe(4);
+  });
+
+  it('falls back to the close-up when handed nonsense', () => {
+    expect(clampPosition(Number.NaN, FLAT_TOP)).toBe(0);
   });
 });
 
-describe('scaleFromWheel', () => {
-  it('pulls back on a scroll down and comes in on a scroll up', () => {
-    expect(scaleFromWheel(1, 120, false)).toBeGreaterThan(1);
-    expect(scaleFromWheel(1, -120, false)).toBeLessThan(1);
+describe('positionFromWheel', () => {
+  it('climbs on a scroll down and comes in on a scroll up', () => {
+    expect(positionFromWheel(0.5, 120, false, FLAT_TOP)).toBeGreaterThan(0.5);
+    expect(positionFromWheel(0.5, -120, false, FLAT_TOP)).toBeLessThan(0.5);
   });
 
-  it('changes the framing by the same proportion wherever it starts', () => {
-    const fromClose = scaleFromWheel(0.8, 120, false) / 0.8;
-    const fromWide = scaleFromWheel(1.2, 120, false) / 1.2;
-    expect(fromClose).toBeCloseTo(fromWide, 6);
+  it('moves the same amount wherever on the ladder it starts', () => {
+    const low = positionFromWheel(0.2, 100, false, 4) - 0.2;
+    const high = positionFromWheel(2.2, 100, false, 4) - 2.2;
+    expect(low).toBeCloseTo(high, 9);
   });
 
   it('reads a trackpad pinch as a bigger move than the same wheel delta', () => {
-    expect(scaleFromWheel(1, 20, true)).toBeGreaterThan(scaleFromWheel(1, 20, false));
+    expect(positionFromWheel(0, 20, true, FLAT_TOP)).toBeGreaterThan(
+      positionFromWheel(0, 20, false, FLAT_TOP),
+    );
   });
 
-  it('never leaves the bounds, however hard the wheel is spun', () => {
-    let scale = 1;
-    for (let i = 0; i < 200; i += 1) scale = scaleFromWheel(scale, 400, false);
-    expect(scale).toBe(zoomScaleMax);
-    for (let i = 0; i < 400; i += 1) scale = scaleFromWheel(scale, -400, false);
-    expect(scale).toBe(zoomScaleMin);
+  it('never leaves the ladder, however hard the wheel is spun', () => {
+    let position = 0;
+    for (let i = 0; i < 200; i += 1) position = positionFromWheel(position, 400, false, FLAT_TOP);
+    expect(position).toBe(FLAT_TOP);
+    for (let i = 0; i < 400; i += 1) position = positionFromWheel(position, -400, false, FLAT_TOP);
+    expect(position).toBe(0);
   });
 });
 
-describe('scaleFromPinch', () => {
-  it('zooms in as the fingers spread and out as they close', () => {
-    expect(scaleFromPinch(1, 200, 400)).toBeLessThan(1);
-    expect(scaleFromPinch(1, 400, 200)).toBeGreaterThan(1);
+describe('positionFromPinch', () => {
+  it('comes down the ladder as the fingers spread and up as they close', () => {
+    expect(positionFromPinch(1, 200, 400, 4)).toBeLessThan(1);
+    expect(positionFromPinch(1, 400, 200, 4)).toBeGreaterThan(1);
+  });
+
+  it('spreads one level for the span the tuning asks for', () => {
+    expect(positionFromPinch(1, 200, 200 * pinchSpanPerLevel, 4)).toBeCloseTo(0, 6);
   });
 
   it('is measured from the span the pinch started at, so it cannot drift', () => {
-    expect(scaleFromPinch(1, 200, 200)).toBe(1);
-    expect(scaleFromPinch(1, 200, 250)).toBe(scaleFromPinch(1, 400, 500));
+    expect(positionFromPinch(1, 200, 200, 4)).toBe(1);
+    expect(positionFromPinch(1, 200, 250, 4)).toBeCloseTo(positionFromPinch(1, 400, 500, 4), 9);
   });
 
   it('ignores two fingers too close together to read a direction from', () => {
-    expect(scaleFromPinch(1.2, minPinchSpan - 1, 400)).toBe(1.2);
-    expect(scaleFromPinch(1.2, 400, minPinchSpan - 1)).toBe(1.2);
+    expect(positionFromPinch(0.8, minPinchSpan - 1, 400, 4)).toBe(0.8);
+    expect(positionFromPinch(0.8, 400, minPinchSpan - 1, 4)).toBe(0.8);
   });
 
-  it('stays inside the bounds at any span', () => {
-    expect(scaleFromPinch(1, 1000, 30)).toBeLessThanOrEqual(zoomScaleMax);
-    expect(scaleFromPinch(1, 30, 1000)).toBeGreaterThanOrEqual(zoomScaleMin);
+  it('stays on the ladder at any span', () => {
+    expect(positionFromPinch(1, 1000, 30, FLAT_TOP)).toBeLessThanOrEqual(FLAT_TOP);
+    expect(positionFromPinch(1, 30, 1000, FLAT_TOP)).toBeGreaterThanOrEqual(0);
+  });
+});
+
+describe('settleAt', () => {
+  it('rests on the nearest stop', () => {
+    expect(settleAt(0.4, FLAT_TOP)).toBe(0);
+    expect(settleAt(0.6, FLAT_TOP)).toBe(1);
+    expect(settleAt(2.4, 4)).toBe(2);
+  });
+
+  it('never settles below the bottom stop', () => {
+    expect(settleAt(-0.4, FLAT_TOP)).toBe(0);
+  });
+
+  it('never settles above what the world can show', () => {
+    expect(settleAt(4, FLAT_TOP)).toBe(FLAT_TOP);
   });
 });
 

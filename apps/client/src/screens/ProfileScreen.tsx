@@ -69,6 +69,7 @@ export function ProfileScreen(): React.JSX.Element {
 
   return (
     <Screen
+      wide
       testId="profile-screen"
       header={
         <SubHeader

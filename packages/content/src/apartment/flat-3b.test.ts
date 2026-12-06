@@ -98,6 +98,10 @@ describe('Flat 3B', () => {
     expect(fridge?.interactAt).toBeDefined();
   });
 
+  it('seats as many raccoons as it has places to appear', () => {
+    expect(FLAT_3B.sleeps).toBe(FLAT_3B.spawnPoints.length);
+  });
+
   it('gives one spawn point per bed in the flat', () => {
     expect(FLAT_3B.spawnPoints).toHaveLength(4);
     for (const p of FLAT_3B.spawnPoints) {

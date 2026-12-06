@@ -41,8 +41,14 @@ export function LeaderboardScreen(): React.JSX.Element {
   const shownName = name === '' ? t('home.player.unnamed') : name;
 
   return (
+    /*
+     * With a season behind you this is two panels — where you stand, and the
+     * days — which belong beside each other once there is room. Empty it is
+     * one card, and a card alone in a half-width column reads as a mistake.
+     */
     <Screen
       fill
+      split={history.length > 0}
       testId="leaderboard-screen"
       header={
         <SubHeader
@@ -52,7 +58,7 @@ export function LeaderboardScreen(): React.JSX.Element {
           }}
         />
       }
-      footer={
+      nav={
         <TabBar
           items={SHELL_TABS}
           activeId="leaderboard"

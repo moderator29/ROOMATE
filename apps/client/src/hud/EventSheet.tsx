@@ -7,7 +7,7 @@
  * it is dismissed.
  */
 
-import { t } from '@roomate/content';
+import { formatPercent, t } from '@roomate/content';
 import { Button, Sheet, tap } from '../ui/index.ts';
 import { useGameStore } from '../game/store.ts';
 import type { GameApi } from '../game/types.ts';
@@ -43,7 +43,9 @@ export function EventSheet({ game }: EventSheetProps): React.JSX.Element | null 
                 <>
                   <br />
                   <span className={styles.cardLine}>
-                    {Math.round(choice.chance * 100)}% it goes your way.
+                    {t('hud.event.chance', {
+                      chance: formatPercent(choice.chance * 100),
+                    })}
                   </span>
                 </>
               )}

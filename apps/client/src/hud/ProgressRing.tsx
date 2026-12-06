@@ -5,12 +5,14 @@
  * pushes a few times a second and a stepping ring reads as a stutter.
  */
 
+import { formatPercent, t } from '@roomate/content';
 import styles from './hud.module.css';
 
 export interface ProgressRingProps {
   /** 0 to 1. */
   readonly value: number;
   readonly size?: number;
+  /** What the ring is counting, for a screen reader. */
   readonly label?: string;
 }
 
@@ -22,7 +24,7 @@ export function ProgressRing({ value, size = 56, label }: ProgressRingProps): Re
 
   return (
     <div className={styles.ring} style={{ width: size, height: size }}>
-      <svg width={size} height={size} role="img" aria-label={label ?? 'Progress'}>
+      <svg width={size} height={size} role="img" aria-label={label ?? t('hud.action.progress')}>
         <circle
           className={styles.ringTrack}
           cx={size / 2}
@@ -44,7 +46,7 @@ export function ProgressRing({ value, size = 56, label }: ProgressRingProps): Re
           transform={`rotate(-90 ${size / 2} ${size / 2})`}
         />
       </svg>
-      <span className={styles.ringLabel}>{Math.round(clamped * 100)}%</span>
+      <span className={styles.ringLabel}>{formatPercent(clamped * 100)}</span>
     </div>
   );
 }

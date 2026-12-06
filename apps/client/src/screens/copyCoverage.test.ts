@@ -17,13 +17,28 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
 const HERE = fileURLToPath(new URL('.', import.meta.url));
-const ROOTS = [HERE, join(HERE, 'parts'), join(HERE, '..', 'game')];
+/*
+ * Every folder of the client that draws something a player reads, except
+ * `ui/`, the shared kit, which is covered by its own pass. `overlay/` and
+ * `perf/` hold `.ts` as well as `.tsx`, so both extensions are read: a
+ * locale named in a plain module is the same bug as one named in a screen.
+ */
+const ROOTS = [
+  HERE,
+  join(HERE, 'parts'),
+  join(HERE, '..', 'game'),
+  join(HERE, '..', 'hud'),
+  join(HERE, '..', 'net'),
+  join(HERE, '..', 'overlay'),
+  join(HERE, '..', 'perf'),
+];
 
 function sources(): readonly { readonly name: string; readonly text: string }[] {
   const out: { name: string; text: string }[] = [];
   for (const root of ROOTS) {
     for (const file of readdirSync(root)) {
-      if (!file.endsWith('.tsx')) continue;
+      if (!file.endsWith('.tsx') && !file.endsWith('.ts')) continue;
+      if (file.endsWith('.test.ts') || file.endsWith('.test.tsx')) continue;
       out.push({ name: file, text: readFileSync(join(root, file), 'utf8') });
     }
   }

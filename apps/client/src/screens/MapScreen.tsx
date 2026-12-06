@@ -65,7 +65,7 @@ export function MapScreen(): React.JSX.Element {
           }}
         />
       }
-      footer={
+      nav={
         <TabBar
           items={SHELL_TABS}
           activeId="home"

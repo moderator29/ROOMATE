@@ -53,11 +53,23 @@ const CANVASES: readonly (readonly (readonly [string, number, number, number, nu
   ],
 ];
 
-/** Which canvas this frame holds. Stable: the same wall always hangs the same picture. */
-function canvasFor(id: string): (typeof CANVASES)[number] {
+/** How many pictures there are to hang. */
+export const CANVAS_COUNT = CANVASES.length;
+
+/**
+ * Which canvas a frame holds. Stable: the same wall always hangs the same
+ * picture. Exported so a test can check the flat's own ids reach all four —
+ * three of the first four hashed to the same three pictures, and the striped
+ * one was painted by nothing in the flat until `picture-hall-2` was hung.
+ */
+export function canvasIndexFor(id: string): number {
   let hash = 0;
   for (let i = 0; i < id.length; i += 1) hash = (hash * 31 + id.charCodeAt(i)) % 100_003;
-  return CANVASES[hash % CANVASES.length] ?? CANVASES[0] ?? [];
+  return hash % CANVASES.length;
+}
+
+function canvasFor(id: string): (typeof CANVASES)[number] {
+  return CANVASES[canvasIndexFor(id)] ?? CANVASES[0] ?? [];
 }
 
 export function picture(o: ObjectDef): Part[] {

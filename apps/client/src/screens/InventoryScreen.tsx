@@ -27,8 +27,13 @@ export function InventoryScreen(): React.JSX.Element {
   const worth = held.reduce((sum, entry) => sum + entry.count * entry.item.price, 0);
 
   return (
+    /*
+     * Full of things this is a grid of tiles and wants the room; empty it is
+     * one apology, which should not be stretched across a whole laptop.
+     */
     <Screen
       fill
+      wide={held.length > 0}
       testId="inventory-screen"
       header={
         <SubHeader
@@ -38,7 +43,7 @@ export function InventoryScreen(): React.JSX.Element {
           }}
         />
       }
-      footer={
+      nav={
         <TabBar
           items={SHELL_TABS}
           activeId="home"

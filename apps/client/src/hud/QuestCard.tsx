@@ -6,6 +6,7 @@
  */
 
 import { useEffect, useRef, useState } from 'react';
+import { formatPercent } from '@roomate/content';
 import { QuestCard as QuestCardView, feedback, useIsWide } from '../ui/index.ts';
 import { cx } from '../ui/cx.ts';
 import { useGameStore } from '../game/store.ts';
@@ -50,7 +51,7 @@ export function QuestCard(): React.JSX.Element | null {
           : // Nothing done yet needs no chip: it would be a zero sitting on
             // the card from the moment the quest opens.
             progress > 0
-            ? { progressLabel: `${String(Math.round(progress * 100))}%` }
+            ? { progressLabel: formatPercent(progress * 100) }
             : {})}
         testId="quest-card"
       />

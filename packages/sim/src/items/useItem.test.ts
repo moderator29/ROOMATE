@@ -1,24 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { NEEDS } from '@roomate/content';
-import { useItem, usableItems } from './useItem.js';
+import { useItem } from './useItem.js';
 import { createNeeds } from '../needs/needs.js';
 
 describe('using something you bought', () => {
-  it('fills the need the item is for and spends one', () => {
+  it('fills the need the item is for', () => {
     const needs = createNeeds({ hunger: 20 });
     const result = useItem(needs, { 'instant-noodles': 2 }, 'instant-noodles');
     if (!result.ok) throw new Error(result.reason);
     expect(result.effects.needs.hunger).toBe(54);
-    expect(result.effects.owned['instant-noodles']).toBe(1);
-    expect(result.effects.wasLast).toBe(false);
     expect(result.effects.line.split(' ').length).toBeLessThanOrEqual(12);
-  });
-
-  it('removes the entry when the last one goes, rather than leaving a zero', () => {
-    const result = useItem(createNeeds({ energy: 30 }), { 'good-coffee': 1 }, 'good-coffee');
-    if (!result.ok) throw new Error(result.reason);
-    expect(result.effects.wasLast).toBe(true);
-    expect('good-coffee' in result.effects.owned).toBe(false);
   });
 
   it('refuses when you are carrying none', () => {
@@ -80,11 +71,5 @@ describe('using something you bought', () => {
     useItem(needs, owned, 'instant-noodles');
     expect(needs.hunger).toBe(10);
     expect(owned['instant-noodles']).toBe(2);
-  });
-
-  it('lists only what can actually be used', () => {
-    expect(usableItems({ 'instant-noodles': 1, 'hall-rug': 1, 'good-coffee': 0 })).toEqual([
-      'instant-noodles',
-    ]);
   });
 });

@@ -51,7 +51,16 @@ export function publishPlacement(id: string, x: number, y: number, hidden: boole
 
 /**
  * The latest placement for an id, or null if there is none or it was not
- * written this frame — an element that has gone is not an element at 0,0.
+ * published while the projector last ran — an element that has gone is not
+ * an element at 0,0.
+ *
+ * That is the whole of the guarantee, and it is worth being exact about:
+ * `frame` only moves inside `beginPlacementFrame`, which only the projector
+ * calls, so if the projector stops every stamp still matches and the last
+ * point reads as fresh. The check catches an id that stopped being
+ * published, not a projector that stopped publishing. Nothing needs the
+ * second case today — the projector only stops with the canvas, and a
+ * hidden tab throttles the readers' own frames too.
  */
 export function readPlacement(id: string): Placement | null {
   const found = placements.get(id);
@@ -59,6 +68,10 @@ export function readPlacement(id: string): Placement | null {
   return found;
 }
 
+/**
+ * Forget an id's point. Called when its anchor goes, so the record cannot
+ * outlive the element it belongs to.
+ */
 export function clearPlacement(id: string): void {
   placements.delete(id);
 }

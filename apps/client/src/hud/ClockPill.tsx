@@ -11,7 +11,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { Moon, Sun, Sunrise, Sunset } from 'lucide-react';
-import { PHASE_LABEL, type DayPhase } from '@roomate/content';
+import { formatNumber, PHASE_LABEL, t, type DayPhase } from '@roomate/content';
 import { formatClock } from '@roomate/sim';
 import { cx } from '../ui/cx.ts';
 import { haptic, prefersReducedMotion } from '../ui/index.ts';
@@ -71,7 +71,7 @@ export function ClockPill(): React.JSX.Element {
       <span className={styles.phaseIcon} title={PHASE_LABEL[phase]}>
         <Icon size={16} aria-hidden />
       </span>
-      <span>Day {clock.day}</span>
+      <span>{t('hud.clock.day', { day: formatNumber(clock.day) })}</span>
       <span className={styles.clockDivider} aria-hidden />
       <span>{formatClock(clock)}</span>
       {/* The hour has a name as well as a number, where there is room for

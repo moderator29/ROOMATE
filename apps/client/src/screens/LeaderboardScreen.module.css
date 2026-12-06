@@ -105,3 +105,14 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+/*
+ * Past the room breakpoint the screen itself splits in two and this panel
+ * holds half the frame, so the days go back to one unhurried column rather
+ * than two cramped ones. The width is the ROOM_QUERY in ui/useMediaQuery.ts.
+ */
+@media (min-width: 1000px) {
+  .days {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

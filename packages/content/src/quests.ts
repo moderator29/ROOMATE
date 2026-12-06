@@ -31,6 +31,14 @@ export interface QuestDef {
   readonly order: number;
 }
 
+/**
+ * The quest the offscreen arrows belong to: outside it, an arrow pointing at
+ * a roommate is clutter. The id is named here because the interface has to
+ * name it, and an id typed into a component is a content id in the wrong
+ * package.
+ */
+export const MEET_QUEST_ID = 'meet-the-roommates';
+
 export const QUESTS: readonly QuestDef[] = [
   {
     id: 'pay-the-rent',
@@ -77,7 +85,7 @@ export const QUESTS: readonly QuestDef[] = [
     order: 4,
   },
   {
-    id: 'meet-the-roommates',
+    id: MEET_QUEST_ID,
     title: 'Meet the Roomates',
     condition: 'Say hello to the other two. Both are home.',
     done: 'You know everyone here now. For better or worse.',

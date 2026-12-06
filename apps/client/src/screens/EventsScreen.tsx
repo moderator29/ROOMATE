@@ -61,6 +61,7 @@ export function EventsScreen(): React.JSX.Element {
   return (
     <Screen
       fill
+      wide
       testId="events-screen"
       header={
         <SubHeader
@@ -75,7 +76,7 @@ export function EventsScreen(): React.JSX.Element {
           }
         />
       }
-      footer={
+      nav={
         <TabBar
           items={SHELL_TABS}
           activeId="home"

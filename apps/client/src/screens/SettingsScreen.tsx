@@ -66,6 +66,7 @@ export function SettingsScreen(): React.JSX.Element {
 
   return (
     <Screen
+      wide
       testId="settings-screen"
       header={
         <SubHeader

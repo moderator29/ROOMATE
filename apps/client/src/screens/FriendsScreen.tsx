@@ -13,8 +13,13 @@ export function FriendsScreen(): React.JSX.Element {
   const { state, retry } = usePresenceCheck();
 
   return (
+    /*
+     * Two short panels. Side by side on a laptop they are both read at a
+     * glance; stacked they were a ribbon down the middle of the window.
+     */
     <Screen
       fill
+      split
       testId="friends-screen"
       header={
         <SubHeader
@@ -24,7 +29,7 @@ export function FriendsScreen(): React.JSX.Element {
           }}
         />
       }
-      footer={
+      nav={
         <TabBar
           items={SHELL_TABS}
           activeId="friends"

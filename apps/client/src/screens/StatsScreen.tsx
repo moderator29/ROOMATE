@@ -84,6 +84,7 @@ export function StatsScreen(): React.JSX.Element {
 
   return (
     <Screen
+      wide
       testId="stats-screen"
       header={
         <SubHeader
@@ -93,7 +94,7 @@ export function StatsScreen(): React.JSX.Element {
           }}
         />
       }
-      footer={
+      nav={
         <TabBar
           items={SHELL_TABS}
           activeId="stats"

@@ -744,7 +744,7 @@ export function Gallery(): React.JSX.Element {
             <span className={styles.bannerSub}>Survive. Decide. Repeat.</span>
           </div>
         </div>
-        <TabBar items={TABS} activeId={tab} onSelect={setTab} />
+        <TabBar items={TABS} activeId={tab} onSelect={setTab} layout="bar" />
       </Row>
 
       <Sheet

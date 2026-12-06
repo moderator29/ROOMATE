@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 import { MoreHorizontal } from 'lucide-react';
 import { cx } from './cx.ts';
 import { feedback } from './feedback.ts';
-import { useIsWide } from './useMediaQuery.ts';
+import { useIsRoomy, useIsWide } from './useMediaQuery.ts';
 import { Sheet } from './Sheet.tsx';
 import { MenuRow } from './MenuRow.tsx';
 import styles from './TabBar.module.css';
@@ -19,6 +19,12 @@ export interface TabBarProps {
   readonly items: readonly TabItem[];
   readonly activeId: string;
   readonly onSelect: (id: string) => void;
+  /**
+   * `auto` lets the bar become a side rail once the window is wide, which is
+   * what the shell wants. `bar` keeps it a horizontal bar at every size, for
+   * a page that shows the component inside its own layout.
+   */
+  readonly layout?: 'auto' | 'bar';
   readonly testId?: string;
 }
 
@@ -30,8 +36,15 @@ const PHONE_TAB_LIMIT = 5;
  * on a phone anything past the fifth moves into a More sheet so no label is
  * ever squeezed below the readable size.
  */
-export function TabBar({ items, activeId, onSelect, testId }: TabBarProps): React.JSX.Element {
+export function TabBar({
+  items,
+  activeId,
+  onSelect,
+  layout = 'auto',
+  testId,
+}: TabBarProps): React.JSX.Element {
   const wide = useIsWide();
+  const rail = useIsRoomy() && layout === 'auto';
   const [moreOpen, setMoreOpen] = useState(false);
 
   const overflows = !wide && items.length > PHONE_TAB_LIMIT;
@@ -47,7 +60,11 @@ export function TabBar({ items, activeId, onSelect, testId }: TabBarProps): Reac
 
   return (
     <>
-      <nav className={styles.bar} aria-label={t('kit.tabs.main')} data-testid={testId}>
+      <nav
+        className={cx(styles.bar, rail && styles.rail)}
+        aria-label={t('kit.tabs.main')}
+        data-testid={testId}
+      >
         {visible.map((item) => (
           <button
             key={item.id}

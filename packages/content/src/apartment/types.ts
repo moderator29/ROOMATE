@@ -173,6 +173,12 @@ export interface ApartmentDef {
   readonly objects: readonly ObjectDef[];
   /** Where a raccoon appears when it joins. */
   readonly spawnPoints: readonly { readonly x: number; readonly z: number }[];
+  /**
+   * How many raccoons the flat sleeps: one per bed, and the figure the
+   * roommate panel counts against. It belongs to the apartment rather than
+   * to a component, because it is the flat that has the beds.
+   */
+  readonly sleeps: number;
 }
 
 /** How far above an object's top its action tag floats, in metres. */

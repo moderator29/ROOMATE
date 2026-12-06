@@ -8,7 +8,7 @@
  */
 
 import { Coins } from 'lucide-react';
-import { formatCoins } from '@roomate/content';
+import { formatCoins, t } from '@roomate/content';
 import { useEffect, useRef, useState } from 'react';
 import { cx } from '../ui/cx.ts';
 import { feedback, prefersReducedMotion, useCountUp } from '../ui/index.ts';
@@ -64,7 +64,15 @@ export function CoinPill(): React.JSX.Element {
       data-testid="flat-coins"
     >
       <Coins size={16} aria-hidden color="var(--c-gold)" />
-      <span aria-label={`${formatCoins(balance)} coins`}>{formatCoins(shown)}</span>
+      {/*
+        The figure is one thing to a screen reader, not a label stuck on a
+        plain span: `aria-label` on a span with no role is ignored by most of
+        them. `role="img"` gives it one, and the name is built from the same
+        `shown` the eye reads, so the two can never disagree mid count-up.
+      */}
+      <span role="img" aria-label={t('hud.coins.balance', { coins: formatCoins(shown) })}>
+        {formatCoins(shown)}
+      </span>
       {direction === null ? null : (
         <span
           className={cx(styles.coinDelta, direction === 'down' && styles.coinDeltaDown)}

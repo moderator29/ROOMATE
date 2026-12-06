@@ -6,14 +6,14 @@
  * sheet, which is what VISION section 7 asks for.
  */
 
-import { t } from '@roomate/content';
+import { FLAT_3B, formatNumber, t } from '@roomate/content';
 import { useState } from 'react';
 import { PlayerListPanel, Sheet, type PlayerEntry } from '../ui/index.ts';
 import { useGameStore } from '../game/store.ts';
 import styles from './hud.module.css';
 
-/** How many Flat 3B sleeps. */
-const CAPACITY = 4;
+/** How many Flat 3B sleeps. The flat owns the figure, not this panel. */
+const CAPACITY = FLAT_3B.sleeps;
 
 export function RoommatePanel(): React.JSX.Element {
   const roommates = useGameStore((s) => s.roommates);
@@ -42,7 +42,10 @@ export function RoommatePanel(): React.JSX.Element {
 
       <Sheet
         open={open}
-        title={`Roomates (${players.length}/${CAPACITY})`}
+        title={t('hud.roommates.title', {
+          here: formatNumber(players.length),
+          capacity: formatNumber(CAPACITY),
+        })}
         onClose={() => {
           setOpen(false);
         }}

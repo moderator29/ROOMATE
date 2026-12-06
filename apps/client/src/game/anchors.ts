@@ -9,6 +9,8 @@
  * element. Nothing re-renders: this is a transform on an existing node.
  */
 
+import { clearPlacement } from '../overlay/placements.ts';
+
 export type WorldPoint = readonly [number, number, number];
 
 interface Anchor {
@@ -23,8 +25,14 @@ export function setAnchor(id: string, element: HTMLElement, point: () => WorldPo
   anchors.set(id, { element, point });
 }
 
+/**
+ * An anchor and the point the projector last published for it are one thing,
+ * so they go together: an element that has been taken off the screen must
+ * not leave a point behind for a reader to find.
+ */
 export function clearAnchor(id: string): void {
   anchors.delete(id);
+  clearPlacement(id);
 }
 
 export function eachAnchor(visit: (anchor: Anchor, id: string) => void): void {

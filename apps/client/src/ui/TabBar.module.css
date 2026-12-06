@@ -98,3 +98,44 @@
   flex-direction: column;
   gap: var(--s-2);
 }
+
+/*
+ * The side rail. Past the ROOM_QUERY in ui/useMediaQuery.ts the same list of
+ * destinations stands down the left of the window instead of lying along the
+ * bottom: a thumb bar is aimed at a thumb, and a laptop has none. Same
+ * items, same order, same icons — a row each, with the label beside it.
+ */
+.rail {
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  height: 100%;
+  gap: var(--s-2);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--s-4) var(--s-3);
+  padding-left: calc(var(--s-3) + var(--safe-left));
+  padding-bottom: calc(var(--s-4) + var(--safe-bottom));
+  background: rgb(18 14 38 / 92%);
+  border-right: var(--outline-w) solid var(--c-night-lift);
+}
+
+.rail .tab {
+  flex: 0 0 auto;
+  flex-direction: row;
+  justify-content: flex-start;
+  gap: var(--s-3);
+  min-height: var(--touch-min);
+  padding: var(--s-3);
+}
+
+.rail .label {
+  font-size: var(--t-body);
+  text-align: left;
+}
+
+/* The lift under the icon is a bottom-bar flourish; sideways it only shifts
+   the label's baseline out of line with its neighbours. */
+.rail .active .icon {
+  transform: none;
+}

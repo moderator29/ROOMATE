@@ -6,6 +6,7 @@
  */
 
 import { useEffect, useState } from 'react';
+import { formatNumber } from '@roomate/content';
 import { useNetStore } from '../net/store.ts';
 import { debugEnabled, perfStats } from './stats.ts';
 import './debug.css';
@@ -67,7 +68,7 @@ export function DebugOverlay(): React.JSX.Element | null {
       </div>
       <div>
         <dt>tris</dt>
-        <dd>{reading.triangles.toLocaleString('en')}</dd>
+        <dd>{formatNumber(reading.triangles)}</dd>
       </div>
       <div>
         <dt>dpr</dt>

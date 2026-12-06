@@ -16,32 +16,25 @@ import { applyNeedDeltas, type Needs } from '../needs/needs.js';
 /** How many of each item the raccoon is carrying, by item id. */
 export type Owned = Readonly<Record<string, number>>;
 
+/*
+ * Only what a caller actually reads. There used to be three more fields —
+ * the inventory after the use, the deltas applied and a "that was the last
+ * one" flag — and nothing outside this file's own test ever read any of
+ * them: the flat takes `needs` and `line`, and the pocket sheet does the
+ * decrement itself. Dead fields that tests keep warm are worse than no
+ * fields, because the next reader trusts them.
+ */
 export interface ItemUseEffects {
   readonly itemId: string;
   /** What he feels afterwards. */
   readonly needs: Needs;
-  /** What he is carrying afterwards: the one used is gone. */
-  readonly owned: Owned;
-  /** The deltas that were actually applied, for the HUD to flash. */
-  readonly needDeltas: Partial<Record<NeedKey, number>>;
   /** What he says about it. */
   readonly line: string;
-  /** True when that was the last one. The screen closes on it. */
-  readonly wasLast: boolean;
 }
 
 export type ItemUseResult =
   | { readonly ok: true; readonly effects: ItemUseEffects }
   | { readonly ok: false; readonly reason: string };
-
-/** One fewer of `itemId`, with the entry removed when it runs out. */
-function spend(owned: Owned, itemId: string): Owned {
-  const held = owned[itemId] ?? 0;
-  const next: Record<string, number> = { ...owned };
-  if (held <= 1) delete next[itemId];
-  else next[itemId] = held - 1;
-  return next;
-}
 
 /**
  * Whether anything this item gives has room to land.
@@ -84,17 +77,7 @@ export function useItem(needs: Needs, owned: Owned, itemId: string): ItemUseResu
     effects: {
       itemId,
       needs: applyNeedDeltas(needs, use.needDeltas),
-      owned: spend(owned, itemId),
-      needDeltas: use.needDeltas,
       line: use.line,
-      wasLast: held === 1,
     },
   };
-}
-
-/** Everything held that could be used right now, in shop order. */
-export function usableItems(owned: Owned): readonly string[] {
-  return Object.keys(owned)
-    .filter((id) => (owned[id] ?? 0) > 0 && getShopItem(id)?.use !== undefined)
-    .sort();
 }

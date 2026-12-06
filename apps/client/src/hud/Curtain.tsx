@@ -25,15 +25,11 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { HUD_CURTAIN } from '@roomate/content';
 import { prefersReducedMotion } from '../ui/index.ts';
 import styles from './hud.module.css';
 
-/** The shortest the curtain is ever up. Below this it reads as a flash. */
-const MIN_MS = 260;
-/** The longest, however slow the scene is. A curtain is not a cage. */
-const MAX_MS = 2600;
-/** How long the room takes to fade up once the curtain starts lifting. */
-const LIFT_MS = 420;
+const { minMs: MIN_MS, maxMs: MAX_MS, liftMs: LIFT_MS } = HUD_CURTAIN;
 
 function canvasPresent(): boolean {
   return document.querySelector('canvas') !== null;

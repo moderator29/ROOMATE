@@ -78,6 +78,7 @@ export function ShopScreen(): React.JSX.Element {
   return (
     <Screen
       fill
+      wide
       testId="shop-screen"
       header={
         <SubHeader
@@ -88,7 +89,7 @@ export function ShopScreen(): React.JSX.Element {
           right={<CoinChip amountMinor={coinsMinor} testId="shop-purse" />}
         />
       }
-      footer={
+      nav={
         <TabBar
           items={SHELL_TABS}
           activeId="shop"

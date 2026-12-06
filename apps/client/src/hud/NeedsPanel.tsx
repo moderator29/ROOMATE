@@ -18,7 +18,7 @@
 
 import { useEffect, useRef } from 'react';
 import { Heart, Smile, Soup } from 'lucide-react';
-import { HUD_METERS, type HudMeterKey } from '@roomate/content';
+import { HUD_METERS, NEED_ALERT, type HudMeterKey } from '@roomate/content';
 import {
   haptic,
   NeedBar,
@@ -39,9 +39,6 @@ const ICON = {
   sanity: Smile,
 } as const satisfies Record<HudMeterKey, unknown>;
 
-/** How much lower the critical crossing rings than the complaint one. */
-const CRITICAL_RATE = 0.74;
-
 function useCrossingSound(meterKey: HudMeterKey, value: number): void {
   const was = useRef<ReturnType<typeof needLevel> | null>(null);
 
@@ -52,7 +49,7 @@ function useCrossingSound(meterKey: HudMeterKey, value: number): void {
     // Not on the first paint: arriving in a bad state is not falling into one.
     if (before === null || level === before) return;
     if (level === 'ok' || (before === 'empty' && level === 'low')) return;
-    playSound('needLow', level === 'empty' ? { rate: CRITICAL_RATE } : {});
+    playSound('needLow', level === 'empty' ? { rate: NEED_ALERT.criticalRate } : {});
     haptic('tick');
   }, [meterKey, value]);
 }

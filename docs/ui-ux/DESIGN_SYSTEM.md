@@ -38,7 +38,6 @@ custom property in an inline `style` object. Use it rather than casting.
 | `--c-wood-warm` | `#8a5a3b` | Doors, furniture frames |
 | `--c-fabric` | `#cf5a44` | Sofa, soft goods |
 | `--c-plant` | `#4f9a4a` | Planting |
-| `--c-accent` | `#f0a92b` | World highlight |
 | `--c-shadow` | `#46503f` | Contact shadow tint |
 
 ### Interface palette (from the app board)
@@ -51,6 +50,7 @@ custom property in an inline `style` object. Use it rather than casting.
 | `--c-night-edge` | `#4b3d86` | Card borders, dividers |
 | `--c-gold` | `#f5b427` | Primary action, brand, active state |
 | `--c-gold-deep` | `#c8830d` | Bevel under gold, pressed |
+| `--c-accent` | `#f2821a` | A need bar's warning state, and nothing else |
 | `--c-violet` | `#7c4ddb` | Create / customise category |
 | `--c-violet-deep` | `#4f2d94` | Violet bevel |
 | `--c-jade` | `#2f9e6a` | Settings / confirm / success |

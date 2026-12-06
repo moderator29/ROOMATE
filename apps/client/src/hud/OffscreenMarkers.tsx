@@ -22,14 +22,11 @@
  */
 
 import { useEffect, useRef } from 'react';
-import { CHARACTERS, OFFSCREEN_MARKS, type CharacterId } from '@roomate/content';
+import { CHARACTERS, MEET_QUEST_ID, OFFSCREEN_MARKS, type CharacterId } from '@roomate/content';
 import { readPlacement } from '../overlay/placements.ts';
 import { useGameStore } from '../game/store.ts';
 import { vars } from '../ui/index.ts';
 import styles from './hud.module.css';
-
-/** The quest the arrows belong to. Outside it they would be clutter. */
-const MEET_QUEST = 'meet-the-roommates';
 
 const {
   inset: INSET,
@@ -60,7 +57,14 @@ export function OffscreenMarkers(): React.JSX.Element | null {
 
       for (const [id, element] of marks.current) {
         const at = readPlacement(`plate-${id}`);
-        if (at === null) continue;
+        // No fresh point this frame: the roommate's plate has gone, or the
+        // projector has not published it. Either way the arrow goes away.
+        // Skipping the element instead left `--mark` at 1, and the arrow
+        // froze mid-screen pointing at where he used to be.
+        if (at === null) {
+          element.style.setProperty('--mark', '0');
+          continue;
+        }
         const { x, y } = at;
         const inShot = !at.hidden && x > 0 && x < width && y > 0 && y < height;
         if (inShot || found.current.has(id)) {
@@ -84,7 +88,7 @@ export function OffscreenMarkers(): React.JSX.Element | null {
     };
   }, []);
 
-  if (quest !== MEET_QUEST || ids === '') return null;
+  if (quest !== MEET_QUEST_ID || ids === '') return null;
 
   return (
     <div className={styles.markLayer} aria-hidden="true" data-testid="offscreen-markers">

@@ -27,6 +27,9 @@ import {
   WelcomeScreen,
 } from '../screens/index.ts';
 import { DenScreen, LightsOut, MilepostsScreen } from '../screens/den/index.ts';
+import { KerbScreen } from '../screens/transit/index.ts';
+import { WorkScreen } from '../screens/work/index.ts';
+import { LarderScreen } from '../screens/larder/index.ts';
 import { SceneLoading } from './SceneLoading.tsx';
 import { useProfile } from '../state/profile.ts';
 import { useSettingsEffects } from '../state/settings.ts';
@@ -121,8 +124,14 @@ function Page({ route }: { readonly route: Route }): React.JSX.Element {
       return <TrailScreen />;
     case 'stash':
       return <StashScreen />;
+    case 'larder':
+      return <LarderScreen />;
     case 'papers':
       return <PapersScreen />;
+    case 'work':
+      return <WorkScreen />;
+    case 'kerb':
+      return <KerbScreen />;
     case 'raccoon':
       return <CharacterTestScreen />;
     case 'play':

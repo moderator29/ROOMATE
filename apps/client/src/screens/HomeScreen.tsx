@@ -1,5 +1,16 @@
-import { Backpack, CalendarDays, Coins, Map, Play, Shirt, Settings, Trophy } from 'lucide-react';
-import { t } from '@roomate/content';
+import {
+  Backpack,
+  CalendarDays,
+  Car,
+  Coins,
+  Hammer,
+  Map,
+  Play,
+  Shirt,
+  Settings,
+  Trophy,
+} from 'lucide-react';
+import { t, tt, tw } from '@roomate/content';
 import {
   Chip,
   MenuRow,
@@ -81,6 +92,11 @@ const QUICK_LINKS: readonly {
   readonly icon: React.JSX.Element;
 }[] = [
   {
+    route: 'work',
+    label: tw('work.door'),
+    icon: <Hammer size={16} strokeWidth={2.6} aria-hidden />,
+  },
+  {
     route: 'jar',
     label: t('jar.title'),
     icon: <Coins size={16} strokeWidth={2.6} aria-hidden />,
@@ -99,6 +115,11 @@ const QUICK_LINKS: readonly {
     route: 'map',
     label: t('destinations.title'),
     icon: <Map size={16} strokeWidth={2.6} aria-hidden />,
+  },
+  {
+    route: 'kerb',
+    label: tt('kerb.title'),
+    icon: <Car size={16} strokeWidth={2.6} aria-hidden />,
   },
 ];
 

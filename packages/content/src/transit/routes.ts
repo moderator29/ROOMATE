@@ -159,12 +159,22 @@ export interface KerbDestination {
  * The Green are `listed` in `city/places.ts` — real pins, named, with a line
  * saying what they are — and no service reaches them until they are built.
  */
+/** What is at each kerb, in twelve words or fewer. One line each, no filler. */
+const KERB_LINES: Readonly<Record<string, string>> = {
+  'late-corner': 'The late shop, open when nothing else is.',
+  'crate-steps': 'The grocer. Vegetables, and a queue.',
+  'thread-corner': 'Second-hand clothes, on a rail, out front.',
+  'hall-steps': 'The market hall, and everything inside it.',
+  'works-end': 'Hardware. Buckets, nails, and a kettle.',
+  'long-room-gate': 'Furniture nobody could carry home.',
+};
+
 export const KERB_DESTINATIONS: readonly KerbDestination[] = [
   ...LOOP_ROUTE.stops.slice(1).map(
     (stop): KerbDestination => ({
       id: stop.id,
       name: stop.name,
-      line: 'A kerb on the Loop, outside the door.',
+      line: KERB_LINES[stop.id] ?? stop.name,
       placeId: stop.placeId,
       x: stop.x,
       z: stop.z,

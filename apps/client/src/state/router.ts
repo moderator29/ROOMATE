@@ -36,6 +36,9 @@ export const ROUTES = [
   'trail',
   'stash',
   'papers',
+  'larder',
+  'work',
+  'kerb',
   'raccoon',
   'play',
 ] as const;

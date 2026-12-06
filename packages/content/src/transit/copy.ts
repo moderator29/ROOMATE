@@ -22,6 +22,7 @@ export const TRANSIT_COPY = {
   // The three ways
   'kerb.walk.label': 'Walk',
   'kerb.walk.line': 'Free, always. Takes {minutes} minutes.',
+  'kerb.walk.line.one': 'Free, always. Takes a minute.',
   'kerb.flag.label': 'Flag',
   'kerb.flag.line': 'One car, door to door. Waits {wait} seconds.',
   'kerb.loop.label': 'the Loop',
@@ -33,6 +34,7 @@ export const TRANSIT_COPY = {
   'kerb.quote.band': '{band}, so the fare is {factor} of plain',
   'kerb.quote.plain': 'Plain fare, no busy-hour factor',
   'kerb.quote.distance': '{metres} m, about {minutes} minutes',
+  'kerb.quote.distance.one': '{metres} m, about a minute',
   'kerb.quote.agreed': 'This is what you pay. Nothing is added.',
   'kerb.quote.after': 'Leaves you {left} coins',
   'kerb.quote.free': 'Costs nothing',
@@ -45,11 +47,14 @@ export const TRANSIT_COPY = {
   'kerb.loop.due': 'Due in {minutes} minutes',
   'kerb.loop.at': '{time}',
   'kerb.loop.stops': '{count} stops from here',
+  'kerb.loop.stops.one': 'The next kerb along',
 
   // Waiting, riding, arriving
   'kerb.wait.heading': 'On its way',
   'kerb.wait.flag': 'A Flag car is coming. {seconds} seconds.',
+  'kerb.wait.flag.one': 'A Flag car is coming. One second.',
   'kerb.wait.loop': 'The Loop is coming. {seconds} seconds.',
+  'kerb.wait.loop.one': 'The Loop is coming. One second.',
   'kerb.wait.cancel': 'Give up and walk',
   'kerb.board.heading': 'It is here',
   'kerb.board.line': 'Pulled in at the kerb. {fare} coins, as agreed.',
@@ -71,6 +76,9 @@ export const TRANSIT_COPY = {
   'kerb.refuse.nowhere': 'Nothing runs there yet. Pick another kerb.',
   'kerb.refuse.here': 'You are already standing there.',
   'kerb.refuse.none': 'Pick somewhere first, then pick how.',
+
+  // What the Jar's Trail calls a fare, once it is paid.
+  'kerb.ledger': '{service} to {place}',
 
   // The traffic read-out on the harness. Developer tool, never a player.
   'kerb.traffic.count': '{count} moving',

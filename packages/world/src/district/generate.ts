@@ -369,7 +369,7 @@ interface RingPoint {
 }
 
 /** Points all the way round a block, `offset` metres outside its edge. */
-function perimeter(block: Rect, offset: number, step: number): RingPoint[] {
+export function perimeter(block: Rect, offset: number, step: number): RingPoint[] {
   const minX = block.x - offset;
   const maxX = block.x + block.width + offset;
   const minZ = block.z - offset;

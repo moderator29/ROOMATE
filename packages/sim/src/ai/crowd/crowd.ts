@@ -1,0 +1,725 @@
+/**
+ * The crowd, in three tiers.
+ *
+ * The founder's rule, stated plainly: do not simulate every distant person at
+ * full detail. So a district's people live at one of three costs, and which
+ * one is decided by how far away the player is standing.
+ *
+ * - **Far.** A span lookup and an increment. No position is computed, no
+ *   instance is drawn, no mind is thought. What exists at this range is a
+ *   flow: how many people are moving along each pavement ring.
+ * - **Middle.** The routine, evaluated. `poseInSpan` is a pure function of
+ *   the citizen and the clock, so a middle person costs about thirty
+ *   operations and carries no state at all — which is also why they can be
+ *   promoted without a seam.
+ * - **Near.** A mind on top of the routine: needs that decay, a mood, a
+ *   utility choice every few sim minutes, a queue they can join, a bench
+ *   they can sit on and a neighbour they can stop and talk to. Capped at
+ *   `CROWD.tiers.nearBudget` people, because that is the whole point.
+ *
+ * Promotion and demotion use the same hysteresis the street's own level of
+ * detail uses (`packages/world/src/district/streaming.ts`), and identity is
+ * a property of the seed rather than of the tier: a person who walks in from
+ * the far distance is not born when they arrive, they are the same citizen
+ * with the same coat, standing where the routine already said they were.
+ *
+ * Pure: seeded RNG, the sim clock, no `Math.random`, no `Date.now`, no timer.
+ */
+
+import {
+  AI,
+  CROWD,
+  NEEDS,
+  getPersonality,
+  getWeather,
+  type WeatherDef,
+  type WeatherId,
+} from '@roomate/content';
+import { absoluteMinute } from '../agents.js';
+import { hoursBetween, type SimClock } from '../../clock/clock.js';
+import { createRng, pickWeighted, seedFromString, type RngState } from '../../core/rng.js';
+import { createNeeds, stepNeeds, type Needs } from '../../needs/needs.js';
+import { needPressure } from '../decide.js';
+import { adjustRelationship, relationshipWith } from '../memory.js';
+import type { Relationship } from '../types.js';
+import { makeCitizens, type Citizen, type CitizenLook } from './citizens.js';
+import type { CrowdGround, CrowdStation } from './ground.js';
+import {
+  buildDayPlan,
+  isOutdoors,
+  paceOf,
+  poseInSpan,
+  spanAt,
+  type DayPlan,
+  type RoutinePose,
+} from './routine.js';
+import { weatherOnDay } from './weather.js';
+
+export type CrowdTier = 'near' | 'middle' | 'far';
+export type CrowdActivity = 'walking' | 'standing' | 'queuing' | 'talking' | 'sitting';
+
+/** One person, ready to be drawn. The renderer needs nothing else. */
+export interface CrowdPerson {
+  readonly id: string;
+  readonly index: number;
+  readonly tier: 'near' | 'middle';
+  readonly x: number;
+  readonly z: number;
+  readonly facing: number;
+  /** Metres a second, for the walk cycle. Zero when standing. */
+  readonly speed: number;
+  readonly activity: CrowdActivity;
+  readonly look: CitizenLook;
+}
+
+/** What the far tier is: people per pavement ring, and nobody in particular. */
+export interface CrowdFlow {
+  readonly wayId: string;
+  readonly people: number;
+}
+
+export interface CrowdCounts {
+  readonly near: number;
+  readonly middle: number;
+  readonly far: number;
+  readonly indoors: number;
+}
+
+export interface CrowdSnapshot {
+  readonly people: readonly CrowdPerson[];
+  readonly flows: readonly CrowdFlow[];
+  readonly counts: CrowdCounts;
+  readonly weather: WeatherDef;
+}
+
+/** A near-tier person: the routine, plus somebody thinking about it. */
+interface Mind {
+  readonly id: string;
+  readonly x: number;
+  readonly z: number;
+  readonly facing: number;
+  readonly speed: number;
+  readonly activity: CrowdActivity;
+  /** Absolute sim minute the current pause ends. */
+  readonly untilMinute: number;
+  readonly stationId: string | null;
+  readonly partnerId: string | null;
+  readonly needs: Needs;
+  readonly relationships: readonly Relationship[];
+  readonly nextDecisionMinute: number;
+}
+
+/** Somebody who has just been demoted, easing back onto their own routine. */
+interface Rejoin {
+  readonly id: string;
+  readonly x: number;
+  readonly z: number;
+  readonly facing: number;
+  readonly secondsLeft: number;
+}
+
+export interface CrowdState {
+  readonly seed: string;
+  readonly ground: CrowdGround;
+  readonly citizens: readonly Citizen[];
+  readonly plans: readonly DayPlan[];
+  readonly weather: WeatherDef;
+  readonly weatherDay: number;
+  readonly tiers: Readonly<Record<string, CrowdTier>>;
+  readonly minds: readonly Mind[];
+  /** Citizen ids waiting at a station, front of the queue first. */
+  readonly queues: Readonly<Record<string, readonly string[]>>;
+  readonly rejoining: readonly Rejoin[];
+  readonly rng: RngState;
+}
+
+export interface CrowdStepInput {
+  readonly clock: SimClock;
+  readonly previousClock: SimClock;
+  /** Where the player is standing, in district metres. */
+  readonly viewer: { readonly x: number; readonly z: number };
+  readonly dtSeconds: number;
+  /**
+   * Forces the sky, instead of the one the day rolled. The harness uses it
+   * to photograph the same street in three weathers; the game does not.
+   */
+  readonly weather?: WeatherId;
+}
+
+export function createCrowd(
+  seed: string,
+  ground: CrowdGround,
+  clock: SimClock,
+  population: number = CROWD.population,
+): CrowdState {
+  const citizens = makeCitizens(seed, ground, population);
+  return {
+    seed,
+    ground,
+    citizens,
+    plans: citizens.map((citizen) => buildDayPlan(citizen, ground)),
+    weather: weatherOnDay(seed, clock.day),
+    weatherDay: clock.day,
+    tiers: {},
+    minds: [],
+    queues: {},
+    rejoining: [],
+    rng: createRng(seedFromString(`${seed}:crowd`)),
+  };
+}
+
+/**
+ * Which tier a distance belongs to, given the tier it was in.
+ *
+ * The same shape as the district's own `tierFor`: a boundary is only crossed
+ * outwards once you are a good way past it, so a player standing on the line
+ * does not promote and demote the same person sixty times a second.
+ */
+export function tierAt(distance: number, previous: CrowdTier | undefined): CrowdTier {
+  const { nearMetres, middleMetres, hysteresisMetres } = CROWD.tiers;
+  const near = previous === 'near' ? nearMetres + hysteresisMetres : nearMetres;
+  const middle =
+    previous === 'near' || previous === 'middle' ? middleMetres + hysteresisMetres : middleMetres;
+  if (distance <= near) return 'near';
+  if (distance <= middle) return 'middle';
+  return 'far';
+}
+
+function stationById(ground: CrowdGround, id: string | null): CrowdStation | undefined {
+  return id === null ? undefined : ground.stations.find((station) => station.id === id);
+}
+
+/** Where the nth person in a queue stands: behind the one in front. */
+export function queueSpot(station: CrowdStation, place: number): { x: number; z: number } {
+  const back = place * CROWD.queue.spacingMetres;
+  return {
+    x: station.x - Math.sin(station.facing) * back,
+    z: station.z - Math.cos(station.facing) * back,
+  };
+}
+
+function driftFor(personality: Citizen['personality']): Partial<Record<keyof Needs, number>> {
+  const drift = getPersonality(personality).drift;
+  return { energy: drift.energy, hygiene: drift.hygiene, sanity: drift.fun, social: drift.social };
+}
+
+/**
+ * A step towards somewhere, at a pace, never past it.
+ *
+ * Everything a near-tier person does moves them this way — walking their
+ * routine, joining the back of a queue, crossing to a bench — because
+ * anything that sets a position directly is a person who teleports, and the
+ * player is standing close enough to see it.
+ */
+function moveToward(
+  from: { readonly x: number; readonly z: number },
+  to: { readonly x: number; readonly z: number },
+  metresPerSecond: number,
+  dtSeconds: number,
+): { x: number; z: number; speed: number } {
+  const distance = Math.hypot(to.x - from.x, to.z - from.z);
+  if (distance < 0.001 || dtSeconds <= 0) return { x: to.x, z: to.z, speed: 0 };
+  const step = Math.min(distance, metresPerSecond * dtSeconds);
+  return {
+    x: from.x + ((to.x - from.x) / distance) * step,
+    z: from.z + ((to.z - from.z) / distance) * step,
+    speed: step / dtSeconds,
+  };
+}
+
+function faceTowards(x: number, z: number, toX: number, toZ: number, fallback: number): number {
+  const dx = toX - x;
+  const dz = toZ - z;
+  return Math.hypot(dx, dz) < 0.05 ? fallback : Math.atan2(dx, dz);
+}
+
+interface NearContext {
+  readonly citizen: Citizen;
+  readonly pose: RoutinePose;
+  readonly minute: number;
+  readonly weather: WeatherDef;
+}
+
+/** Stations of a kind this person could reach without leaving their errand. */
+function stationNear(
+  ground: CrowdGround,
+  kind: CrowdStation['kind'],
+  x: number,
+  z: number,
+  within: number,
+): CrowdStation | undefined {
+  let best: CrowdStation | undefined;
+  let bestDistance = within;
+  for (const station of ground.stations) {
+    if (station.kind !== kind) continue;
+    const distance = Math.hypot(station.x - x, station.z - z);
+    if (distance <= bestDistance) {
+      bestDistance = distance;
+      best = station;
+    }
+  }
+  return best;
+}
+
+interface Choice {
+  readonly id: 'carry-on' | 'queue' | 'sit' | 'talk';
+  readonly weight: number;
+  readonly station: CrowdStation | null;
+  readonly partnerId: string | null;
+}
+
+/**
+ * What a near-tier person does next.
+ *
+ * The same shape as the flat's own decision: pressure from a need, weighted
+ * by what is actually reachable, picked with the seeded generator rather
+ * than taken as a maximum — three people at one stall is a market, three
+ * people who all queue the instant they are hungry is a machine. The need
+ * curve is `decide.ts`'s own, so a hungry stranger and a hungry roommate
+ * feel the same thing.
+ */
+function chooseFor(
+  state: CrowdState,
+  mind: Mind,
+  neighbours: readonly Mind[],
+  rng: RngState,
+): { choice: Choice; rng: RngState } {
+  const { ground } = state;
+  const stall = stationNear(ground, 'market', mind.x, mind.z, CROWD.queue.joinMetres);
+  const bench = stationNear(ground, 'green', mind.x, mind.z, CROWD.rest.metres);
+  const queueLength = stall === undefined ? 0 : (state.queues[stall.id] ?? []).length;
+
+  const partner = neighbours.find(
+    (other) =>
+      other.id !== mind.id &&
+      other.activity === 'walking' &&
+      Math.hypot(other.x - mind.x, other.z - mind.z) <= CROWD.talk.metres,
+  );
+  const warmth = partner === undefined ? 0 : relationshipWith(mind.relationships, partner.id).warmth;
+
+  const options: Choice[] = [
+    { id: 'carry-on', weight: 0.5, station: null, partnerId: null },
+  ];
+  if (stall !== undefined && queueLength < CROWD.queue.maxLength) {
+    options.push({
+      id: 'queue',
+      weight: needPressure(mind.needs.hunger) * 1.6,
+      station: stall,
+      partnerId: null,
+    });
+  }
+  if (bench !== undefined) {
+    options.push({
+      id: 'sit',
+      weight: needPressure(mind.needs.energy) * 1.2,
+      station: bench,
+      partnerId: null,
+    });
+  }
+  if (partner !== undefined) {
+    options.push({
+      id: 'talk',
+      weight: needPressure(mind.needs.social) * (1 + warmth / 150),
+      station: null,
+      partnerId: partner.id,
+    });
+  }
+
+  const picked = pickWeighted(rng, options, (option) => Math.max(0, option.weight));
+  return {
+    choice: picked.value ?? { id: 'carry-on', weight: 1, station: null, partnerId: null },
+    rng: picked.state,
+  };
+}
+
+/** Takes one id out of every queue. Used when somebody is served or leaves. */
+function leaveQueues(
+  queues: Readonly<Record<string, readonly string[]>>,
+  id: string,
+): Record<string, readonly string[]> {
+  const out: Record<string, readonly string[]> = {};
+  for (const [stationId, waiting] of Object.entries(queues)) {
+    out[stationId] = waiting.filter((waitingId) => waitingId !== id);
+  }
+  return out;
+}
+
+interface StepWork {
+  queues: Record<string, readonly string[]>;
+  rng: RngState;
+}
+
+function advanceMind(
+  state: CrowdState,
+  work: StepWork,
+  mind: Mind,
+  context: NearContext,
+  neighbours: readonly Mind[],
+  dtSeconds: number,
+  dtHours: number,
+): Mind {
+  const { pose, citizen, minute } = context;
+  let next: Mind = {
+    ...mind,
+    needs: stepNeeds(mind.needs, dtHours, { gainPerHour: driftFor(citizen.personality) }),
+  };
+
+  // Waiting, sitting and talking are all the same thing to the clock: stay
+  // where you are until the minute you said you would.
+  if (next.activity !== 'walking') {
+    if (minute < next.untilMinute) {
+      const station = stationById(state.ground, next.stationId);
+      const partner = neighbours.find((other) => other.id === next.partnerId);
+      const place =
+        next.activity === 'queuing' && station !== undefined
+          ? queueSpot(station, Math.max(0, (work.queues[station.id] ?? []).indexOf(next.id)))
+          : next.activity === 'sitting' && station !== undefined
+            ? { x: station.x, z: station.z }
+            : { x: next.x, z: next.z };
+      // The queue shuffles forward; nobody jumps to their place in it.
+      const walked = moveToward(next, place, CROWD.pace.stroll * 1.2, dtSeconds);
+      const facing =
+        next.activity === 'talking' && partner !== undefined
+          ? faceTowards(walked.x, walked.z, partner.x, partner.z, next.facing)
+          : walked.speed > 0.05
+            ? faceTowards(next.x, next.z, place.x, place.z, next.facing)
+            : (station?.facing ?? next.facing);
+      return { ...next, x: walked.x, z: walked.z, facing, speed: walked.speed };
+    }
+
+    // Done. Whatever they were waiting for, they got some of it.
+    const filled: Partial<Record<keyof Needs, number>> =
+      next.activity === 'queuing'
+        ? { hunger: 26 }
+        : next.activity === 'sitting'
+          ? { energy: 18 }
+          : { social: 22 };
+    work.queues = leaveQueues(work.queues, next.id);
+    next = {
+      ...next,
+      activity: 'walking',
+      stationId: null,
+      partnerId: null,
+      untilMinute: minute,
+      nextDecisionMinute: minute + CROWD.decideEveryMinutes,
+      needs: stepNeeds(next.needs, 1, { gainPerHour: filled, rateScale: freeze() }),
+    };
+  }
+
+  // Walking means walking back onto your own routine, which is the line the
+  // middle tier would have drawn. A little faster than the routine itself,
+  // so somebody who stopped for a chat catches up rather than lagging all day.
+  const pace = paceOf(citizen, pose, context.weather.pace);
+  const moved = moveToward(next, pose, Math.max(pace, CROWD.pace.stroll) * 1.35, dtSeconds);
+  next = {
+    ...next,
+    x: moved.x,
+    z: moved.z,
+    speed: pose.activity === 'walking' ? Math.max(moved.speed, pace * 0.4) : moved.speed,
+    facing:
+      moved.speed > 0.05 ? faceTowards(next.x, next.z, pose.x, pose.z, next.facing) : pose.facing,
+  };
+
+  if (minute < next.nextDecisionMinute) return next;
+
+  const chosen = chooseFor(state, next, neighbours, work.rng);
+  work.rng = chosen.rng;
+  const choice = chosen.choice;
+  const decided: Mind = { ...next, nextDecisionMinute: minute + CROWD.decideEveryMinutes };
+
+  if (choice.id === 'queue' && choice.station !== null) {
+    const waiting = work.queues[choice.station.id] ?? [];
+    const place = waiting.length;
+    work.queues = { ...work.queues, [choice.station.id]: [...waiting, decided.id] };
+    return {
+      ...decided,
+      activity: 'queuing',
+      stationId: choice.station.id,
+      // Everybody ahead of you is served before you are.
+      untilMinute: minute + CROWD.queue.serveMinutes * (place + 1),
+    };
+  }
+  if (choice.id === 'sit' && choice.station !== null) {
+    return {
+      ...decided,
+      activity: 'sitting',
+      stationId: choice.station.id,
+      untilMinute: minute + CROWD.rest.minutes,
+    };
+  }
+  if (choice.id === 'talk' && choice.partnerId !== null) {
+    return {
+      ...decided,
+      activity: 'talking',
+      partnerId: choice.partnerId,
+      untilMinute: minute + CROWD.talk.minutes,
+      relationships: adjustRelationship(decided.relationships, choice.partnerId, {
+        warmth: CROWD.talk.warmth,
+      }),
+    };
+  }
+  return decided;
+}
+
+/** Fills a need without letting the hour's decay run twice. */
+function freeze(): Partial<Record<keyof Needs, number>> {
+  return { hunger: 0, energy: 0, hygiene: 0, social: 0, sanity: 0 };
+}
+
+function newMind(citizen: Citizen, pose: RoutinePose, minute: number): Mind {
+  /*
+   * A promoted person keeps everything that was already true of them: their
+   * id, their coat, and the spot on the pavement the routine had them on.
+   * Only the mind is new, and it starts on needs that match the hour rather
+   * than on a full set of bars, so somebody promoted at eight in the evening
+   * is plausibly hungry.
+   */
+  const hunger = NEEDS.start.hunger - ((citizen.index * 7) % 40);
+  return {
+    id: citizen.id,
+    x: pose.x,
+    z: pose.z,
+    facing: pose.facing,
+    speed: 0,
+    activity: 'walking',
+    untilMinute: minute,
+    stationId: null,
+    partnerId: null,
+    needs: createNeeds({
+      hunger,
+      energy: NEEDS.start.energy - ((citizen.index * 11) % 35),
+      social: NEEDS.start.social - ((citizen.index * 13) % 30),
+    }),
+    relationships: [],
+    nextDecisionMinute: minute + (citizen.index % AI.staggerMinutes),
+  };
+}
+
+/**
+ * Who a near-tier person can see: everybody already advanced this tick, then
+ * everybody still holding last tick's position. One list, no duplicates, in a
+ * fixed order, because a chat that depends on iteration order is a chat that
+ * happens on one machine and not the other.
+ */
+function neighboursFor(
+  advanced: readonly Mind[],
+  previous: readonly Mind[],
+  nearIds: ReadonlySet<string>,
+): readonly Mind[] {
+  const seen = new Set(advanced.map((mind) => mind.id));
+  return [
+    ...advanced,
+    ...previous.filter((mind) => nearIds.has(mind.id) && !seen.has(mind.id)),
+  ];
+}
+
+interface Candidate {
+  readonly citizen: Citizen;
+  readonly pose: RoutinePose;
+  readonly distance: number;
+  tier: CrowdTier;
+}
+
+/**
+ * One tick of the whole district's population.
+ *
+ * Deterministic: the only inputs are the state, the clock and the step, and
+ * citizens are always visited in index order, so two machines stepping the
+ * same seed with the same steps hold the same crowd.
+ */
+export function stepCrowd(
+  state: CrowdState,
+  input: CrowdStepInput,
+): { state: CrowdState; snapshot: CrowdSnapshot } {
+  const minute = absoluteMinute(input.clock);
+  const dtHours = Math.max(0, hoursBetween(input.previousClock, input.clock));
+  const weather =
+    input.weather !== undefined
+      ? getWeather(input.weather)
+      : input.clock.day === state.weatherDay
+        ? state.weather
+        : weatherOnDay(state.seed, input.clock.day);
+
+  const flows = new Map<string, number>();
+  const candidates: Candidate[] = [];
+  let far = 0;
+  let indoors = 0;
+
+  state.citizens.forEach((citizen, index) => {
+    const plan = state.plans[index];
+    if (plan === undefined) return;
+    const found = spanAt(plan, input.clock.minuteOfDay);
+    if (found === null) {
+      indoors += 1;
+      return;
+    }
+    if (!isOutdoors(citizen, found.span, found.walking, input.clock, weather.density)) {
+      indoors += 1;
+      return;
+    }
+
+    const previous = state.tiers[citizen.id];
+    const slack = previous === 'far' || previous === undefined ? 0 : CROWD.tiers.hysteresisMetres;
+    const coarse =
+      Math.hypot(found.span.centre.x - input.viewer.x, found.span.centre.z - input.viewer.z) -
+      found.span.radius;
+    if (coarse > CROWD.tiers.middleMetres + slack) {
+      // The far tier, and all it ever costs: a count on a pavement.
+      const way = state.ground.ways[found.span.to.way];
+      const wayId = way?.id ?? 'way';
+      flows.set(wayId, (flows.get(wayId) ?? 0) + 1);
+      far += 1;
+      return;
+    }
+
+    const pose = poseInSpan(citizen, found.span, found.walking, input.clock.minuteOfDay);
+    const distance = Math.hypot(pose.x - input.viewer.x, pose.z - input.viewer.z);
+    const tier = tierAt(distance, previous);
+    if (tier === 'far') {
+      const way = state.ground.ways[found.span.to.way];
+      const wayId = way?.id ?? 'way';
+      flows.set(wayId, (flows.get(wayId) ?? 0) + 1);
+      far += 1;
+      return;
+    }
+    candidates.push({ citizen, pose, distance, tier });
+  });
+
+  // The near tier is a budget, not a radius: the nearest few get a mind and
+  // everybody else walks their routine, however close the line says they are.
+  const nearOrder = candidates
+    .filter((candidate) => candidate.tier === 'near')
+    .sort((a, b) =>
+      a.distance === b.distance ? a.citizen.index - b.citizen.index : a.distance - b.distance,
+    );
+  nearOrder.slice(CROWD.tiers.nearBudget).forEach((candidate) => {
+    candidate.tier = 'middle';
+  });
+
+  const tiers: Record<string, CrowdTier> = {};
+  for (const candidate of candidates) tiers[candidate.citizen.id] = candidate.tier;
+
+  const work: StepWork = { queues: { ...state.queues }, rng: state.rng };
+  const nearIds = new Set(
+    candidates.filter((c) => c.tier === 'near').map((c) => c.citizen.id),
+  );
+
+  // Demotions first, so a mind that is going away releases its place in the
+  // queue before anybody behind it is moved up.
+  const rejoining: Rejoin[] = [];
+  for (const mind of state.minds) {
+    if (nearIds.has(mind.id)) continue;
+    work.queues = leaveQueues(work.queues, mind.id);
+    rejoining.push({
+      id: mind.id,
+      x: mind.x,
+      z: mind.z,
+      facing: mind.facing,
+      secondsLeft: CROWD.rejoinSeconds,
+    });
+  }
+
+  const kept = new Map(state.minds.filter((mind) => nearIds.has(mind.id)).map((m) => [m.id, m]));
+  const minds: Mind[] = [];
+  const nearCandidates = candidates
+    .filter((candidate) => candidate.tier === 'near')
+    .sort((a, b) => a.citizen.index - b.citizen.index);
+
+  for (const candidate of nearCandidates) {
+    const existing = kept.get(candidate.citizen.id);
+    const mind = existing ?? newMind(candidate.citizen, candidate.pose, minute);
+    const context: NearContext = {
+      citizen: candidate.citizen,
+      pose: candidate.pose,
+      minute,
+      weather,
+    };
+    minds.push(
+      advanceMind(state, work, mind, context, neighboursFor(minds, state.minds, nearIds), input.dtSeconds, dtHours),
+    );
+  }
+
+  // Somebody who has just lost their mind eases back onto the routine's own
+  // line rather than snapping to it, which is the only place a demotion
+  // could otherwise be seen.
+  const byId = new Map(candidates.map((candidate) => [candidate.citizen.id, candidate]));
+  const stillRejoining: Rejoin[] = [];
+  const blended = new Map<string, Rejoin>();
+  for (const entry of [...state.rejoining, ...rejoining]) {
+    const candidate = byId.get(entry.id);
+    if (candidate === undefined || entry.secondsLeft <= 0) continue;
+    const k = Math.min(1, input.dtSeconds / entry.secondsLeft);
+    const next: Rejoin = {
+      id: entry.id,
+      x: entry.x + (candidate.pose.x - entry.x) * k,
+      z: entry.z + (candidate.pose.z - entry.z) * k,
+      facing: candidate.pose.facing,
+      secondsLeft: entry.secondsLeft - input.dtSeconds,
+    };
+    if (next.secondsLeft > 0) stillRejoining.push(next);
+    blended.set(next.id, next);
+  }
+
+  const people: CrowdPerson[] = [];
+  for (const mind of minds) {
+    const candidate = byId.get(mind.id);
+    if (candidate === undefined) continue;
+    people.push({
+      id: mind.id,
+      index: candidate.citizen.index,
+      tier: 'near',
+      x: mind.x,
+      z: mind.z,
+      facing: mind.facing,
+      speed: mind.speed,
+      activity: mind.activity,
+      look: candidate.citizen.look,
+    });
+  }
+  for (const candidate of candidates) {
+    if (candidate.tier === 'near' && nearIds.has(candidate.citizen.id)) continue;
+    const easing = blended.get(candidate.citizen.id);
+    people.push({
+      id: candidate.citizen.id,
+      index: candidate.citizen.index,
+      tier: 'middle',
+      x: easing?.x ?? candidate.pose.x,
+      z: easing?.z ?? candidate.pose.z,
+      facing: easing?.facing ?? candidate.pose.facing,
+      speed:
+        candidate.pose.activity === 'walking'
+          ? paceOf(candidate.citizen, candidate.pose, weather.pace)
+          : 0,
+      activity: candidate.pose.activity === 'walking' ? 'walking' : 'standing',
+      look: candidate.citizen.look,
+    });
+  }
+
+  const snapshot: CrowdSnapshot = {
+    people,
+    flows: [...flows.entries()]
+      .map(([wayId, count]) => ({ wayId, people: count }))
+      .sort((a, b) => (a.wayId < b.wayId ? -1 : 1)),
+    counts: {
+      near: minds.length,
+      middle: people.length - minds.length,
+      far,
+      indoors,
+    },
+    weather,
+  };
+
+  return {
+    state: {
+      ...state,
+      weather,
+      weatherDay: input.clock.day,
+      tiers,
+      minds,
+      queues: work.queues,
+      rejoining: stillRejoining,
+      rng: work.rng,
+    },
+    snapshot,
+  };
+}

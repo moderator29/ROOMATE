@@ -9,10 +9,22 @@
 import type { GoalId, RoommateDef, ScheduleBand } from '@roomate/content';
 import { clockHour, type SimClock } from '../clock/clock.js';
 
+/**
+ * True when `value` is inside the half-open window `[from, to)` on a dial
+ * that wraps — a clock, whether it is counted in hours or in minutes. A
+ * window whose end is the smaller number runs through midnight.
+ *
+ * One function rather than two: the roommates' bands and the city's routines
+ * both have to agree about what "22:00 to 06:00" means.
+ */
+export function coversWrapping(from: number, to: number, value: number): boolean {
+  if (from <= to) return value >= from && value < to;
+  return value >= from || value < to;
+}
+
 /** Bands wrap past midnight when `toHour` is the smaller number. */
 export function bandCovers(band: ScheduleBand, hour: number): boolean {
-  if (band.fromHour <= band.toHour) return hour >= band.fromHour && hour < band.toHour;
-  return hour >= band.fromHour || hour < band.toHour;
+  return coversWrapping(band.fromHour, band.toHour, hour);
 }
 
 export function bandAt(def: RoommateDef, clock: SimClock): ScheduleBand | undefined {

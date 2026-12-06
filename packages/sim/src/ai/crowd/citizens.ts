@@ -1,0 +1,152 @@
+/**
+ * Who the people on the street are.
+ *
+ * A citizen is an identity, not a simulation: a role, a personality, a look
+ * and five places they have reason to be. All of it is a pure function of
+ * the district's seed and the citizen's index, which is the property the
+ * whole tiered design leans on — a person walking in from the far tier is
+ * not created when they come near, they were always this person, and the
+ * near tier simply starts thinking for them.
+ *
+ * Seeded throughout: no `Math.random`, no clock.
+ */
+
+import {
+  CITIZEN_ROLES,
+  CROWD_LOOKS,
+  PERSONALITIES,
+  type CitizenRole,
+  type PersonalityId,
+  type StopKind,
+} from '@roomate/content';
+import { createRng, nextInt, nextRandom, pickWeighted, seedFromString } from '../../core/rng.js';
+import type { CrowdGround, CrowdStation } from './ground.js';
+
+export interface CitizenLook {
+  readonly fur: string;
+  readonly coat: string;
+  readonly height: number;
+  readonly girth: number;
+}
+
+export interface Citizen {
+  readonly id: string;
+  readonly index: number;
+  readonly role: CitizenRole;
+  readonly personality: PersonalityId;
+  readonly look: CitizenLook;
+  /** Metres a second, before the weather has its say. */
+  readonly pace: number;
+  /** The station this person uses for each kind of stop. */
+  readonly stops: Readonly<Record<StopKind, CrowdStation>>;
+  /**
+   * Minutes this person's whole day runs late or early against their role's
+   * timetable, and the small per-stop drift on top of it. Without these a
+   * role is a shift bell: forty people step out of forty doors on the same
+   * minute, and the street is empty again by five past.
+   */
+  readonly shiftMinutes: number;
+  /**
+   * A stable order over the whole population. The hour's outdoor cap keeps
+   * the lowest ranks out and sends the rest home, and a queue forms in this
+   * order when two people arrive on the same tick.
+   */
+  readonly rank: number;
+}
+
+const STOP_KINDS: readonly StopKind[] = ['home', 'work', 'market', 'green', 'errand'];
+
+function lerp(a: number, b: number, t: number): number {
+  return a + (b - a) * t;
+}
+
+/** A citizen's own station of each kind, or their home when there is none. */
+function stopsFor(
+  ground: CrowdGround,
+  index: number,
+  seed: string,
+  home: CrowdStation,
+): Record<StopKind, CrowdStation> {
+  const stops = {} as Record<StopKind, CrowdStation>;
+  for (const kind of STOP_KINDS) {
+    const options = ground.stations.filter((station) => station.kind === kind);
+    if (options.length === 0) {
+      stops[kind] = home;
+      continue;
+    }
+    const roll = nextInt(createRng(seedFromString(`${seed}:${kind}:${index}`)), options.length);
+    stops[kind] = options[roll.value] ?? home;
+  }
+  return stops;
+}
+
+/**
+ * The district's people, generated once.
+ *
+ * The same seed and the same ground give the same crowd on every device, so
+ * two players standing on the same pavement see the same raccoon in the same
+ * coat walking to the same stall.
+ */
+export function makeCitizens(seed: string, ground: CrowdGround, count: number): readonly Citizen[] {
+  const homes = ground.stations.filter((station) => station.kind === 'home');
+  const fallback = ground.stations[0];
+  if (fallback === undefined || count <= 0) return [];
+
+  const out: Citizen[] = [];
+  for (let index = 0; index < count; index += 1) {
+    let rng = createRng(seedFromString(`${seed}:citizen:${index}`));
+
+    const rolePick = pickWeighted(rng, CITIZEN_ROLES, (role) => role.weight);
+    rng = rolePick.state;
+    const role = rolePick.value ?? CITIZEN_ROLES[0];
+    if (role === undefined) break;
+
+    const homeRoll = nextInt(rng, Math.max(1, homes.length));
+    rng = homeRoll.state;
+    const home = homes[homeRoll.value] ?? fallback;
+
+    const furRoll = nextInt(rng, CROWD_LOOKS.fur.length);
+    rng = furRoll.state;
+    const coatRoll = nextInt(rng, CROWD_LOOKS.coats.length);
+    rng = coatRoll.state;
+    const heightRoll = nextRandom(rng);
+    rng = heightRoll.state;
+    const girthRoll = nextRandom(rng);
+    rng = girthRoll.state;
+    const paceRoll = nextRandom(rng);
+    rng = paceRoll.state;
+    const personRoll = nextInt(rng, PERSONALITIES.length);
+    rng = personRoll.state;
+    const shiftRoll = nextRandom(rng);
+    rng = shiftRoll.state;
+    const rankRoll = nextRandom(rng);
+
+    const look: CitizenLook = {
+      fur: CROWD_LOOKS.fur[furRoll.value] ?? CROWD_LOOKS.fur[0] ?? '#6b4330',
+      coat: CROWD_LOOKS.coats[coatRoll.value] ?? CROWD_LOOKS.coats[0] ?? '#c86f52',
+      height: lerp(CROWD_LOOKS.height.min, CROWD_LOOKS.height.max, heightRoll.value),
+      girth: lerp(CROWD_LOOKS.girth.min, CROWD_LOOKS.girth.max, girthRoll.value),
+    };
+
+    out.push({
+      id: `citizen-${index.toString().padStart(3, '0')}`,
+      index,
+      role,
+      personality: PERSONALITIES[personRoll.value]?.id ?? 'chill',
+      look,
+      // A person's own walk, within a tenth either side of their role's pace.
+      pace: role.pace * lerp(0.9, 1.1, paceRoll.value),
+      shiftMinutes: lerp(-55, 55, shiftRoll.value),
+      stops: stopsFor(ground, index, seed, home),
+      rank: rankRoll.value,
+    });
+  }
+
+  /*
+   * Rank is a stable order over the population, not the generation order:
+   * ordering by index would put the hour's cap on the same faces every time
+   * and leave one half of the district permanently indoors.
+   */
+  const ordered = [...out].sort((a, b) => (a.rank === b.rank ? a.index - b.index : a.rank - b.rank));
+  return ordered.map((citizen, position) => ({ ...citizen, rank: position }));
+}

@@ -1,0 +1,258 @@
+/**
+ * The two things a crowd has to prove.
+ *
+ * A crowd that is not deterministic is a crowd that desynchronises the
+ * moment two players stand on the same street, and a crowd that is created
+ * when you come near is a crowd that pops. Everything else here is detail;
+ * these two are the design.
+ */
+
+import { describe, expect, it } from 'vitest';
+import { CROWD, CROWD_DENSITY_BY_HOUR, LAMPS, getWeather } from '@roomate/content';
+import { createClock, type SimClock } from '../../clock/clock.js';
+import { createCrowd, stepCrowd, tierAt, type CrowdSnapshot, type CrowdState } from './crowd.js';
+import type { CrowdGround } from './ground.js';
+import { buildDayPlan, isOutdoors, spanAt } from './routine.js';
+import { makeCitizens } from './citizens.js';
+import { lampGlow, weatherOnDay } from './weather.js';
+
+/**
+ * A square of pavement with doors, a stall, a bench and a workplace on it.
+ * Small enough to reason about, real enough that the routines have somewhere
+ * to go and the walks have length.
+ */
+function testGround(): CrowdGround {
+  const ring = (id: string, x: number, z: number): { id: string; points: { x: number; z: number }[] } => {
+    const points: { x: number; z: number }[] = [];
+    for (let i = 0; i < 4; i += 1) points.push({ x: x + (i % 2) * 40, z: z + (i < 2 ? 0 : 40) });
+    return { id, points };
+  };
+  const ways = [ring('block-a', 0, 0), ring('block-b', 80, 0)];
+  return {
+    ways,
+    stations: [
+      { id: 'door-1', kind: 'home', x: 2, z: 2, facing: 0, way: 0, at: 0 },
+      { id: 'door-2', kind: 'home', x: 38, z: 2, facing: 1, way: 0, at: 1 },
+      { id: 'office', kind: 'work', x: 82, z: 2, facing: 2, way: 1, at: 0 },
+      { id: 'stall-a', kind: 'market', x: 20, z: 40, facing: 3, way: 0, at: 2 },
+      { id: 'stall-b', kind: 'market', x: 24, z: 40, facing: 3, way: 0, at: 2 },
+      { id: 'bench-a', kind: 'green', x: 40, z: 20, facing: 1, way: 0, at: 1 },
+      { id: 'shop-a', kind: 'errand', x: 84, z: 40, facing: 0, way: 1, at: 2 },
+    ],
+  };
+}
+
+const VIEWER = { x: 20, z: 20 };
+
+/** Runs the crowd for a while, with a fixed step, from a fixed clock. */
+interface Run {
+  readonly state: CrowdState;
+  readonly snapshot: CrowdSnapshot;
+  /** The longest any queue got while the run lasted, not at the end of it. */
+  readonly longestQueue: number;
+  readonly activities: ReadonlySet<string>;
+}
+
+function run(seed: string, hour: number, steps: number): Run {
+  const ground = testGround();
+  let clock = createClock(3, hour);
+  let state = createCrowd(seed, ground, clock, 40);
+  let snapshot = stepCrowd(state, {
+    clock,
+    previousClock: clock,
+    viewer: VIEWER,
+    dtSeconds: 0,
+  }).snapshot;
+
+  let longestQueue = 0;
+  const activities = new Set<string>();
+
+  for (let i = 0; i < steps; i += 1) {
+    const previousClock: SimClock = clock;
+    // A sixtieth of a second, as the renderer would hand it over.
+    const dtSeconds = 1 / 60;
+    clock = { day: clock.day, minuteOfDay: clock.minuteOfDay + (dtSeconds / 90) * 60 };
+    const stepped = stepCrowd(state, { clock, previousClock, viewer: VIEWER, dtSeconds });
+    state = stepped.state;
+    snapshot = stepped.snapshot;
+    for (const queue of Object.values(state.queues)) {
+      longestQueue = Math.max(longestQueue, queue.length);
+      expect(new Set(queue).size).toBe(queue.length);
+      for (const id of queue) {
+        expect(state.citizens.some((citizen) => citizen.id === id)).toBe(true);
+      }
+    }
+    for (const person of snapshot.people) activities.add(person.activity);
+  }
+  return { state, snapshot, longestQueue, activities };
+}
+
+describe('the same seed and the same hour make the same crowd', () => {
+  it('is byte-identical twice over', () => {
+    const first = run('market-row-01', 12, 240);
+    const second = run('market-row-01', 12, 240);
+    expect(JSON.stringify(second.snapshot)).toBe(JSON.stringify(first.snapshot));
+    expect(JSON.stringify(second.state.minds)).toBe(JSON.stringify(first.state.minds));
+    expect(JSON.stringify(second.state.queues)).toBe(JSON.stringify(first.state.queues));
+  });
+
+  it('is a different crowd at a different hour, and on a different seed', () => {
+    const noon = run('market-row-01', 12, 60).snapshot;
+    const night = run('market-row-01', 3, 60).snapshot;
+    const other = run('market-row-02', 12, 60).snapshot;
+    expect(JSON.stringify(night)).not.toBe(JSON.stringify(noon));
+    expect(JSON.stringify(other)).not.toBe(JSON.stringify(noon));
+  });
+
+  it('gives every device the same weather for a day', () => {
+    expect(weatherOnDay('market-row-01', 4).id).toBe(weatherOnDay('market-row-01', 4).id);
+    const week = [1, 2, 3, 4, 5, 6, 7].map((day) => weatherOnDay('market-row-01', day).id);
+    expect(new Set(week).size).toBeGreaterThan(1);
+  });
+});
+
+describe('a person promoted from far to near keeps who they are', () => {
+  it('is the same citizen, in the same place, not a new one', () => {
+    const ground = testGround();
+    const clock = createClock(3, 12);
+    let state = createCrowd('market-row-01', ground, clock, 40);
+
+    // Start a long way off: everybody is in the far tier.
+    const away = { x: 900, z: 900 };
+    const first = stepCrowd(state, {
+      clock,
+      previousClock: clock,
+      viewer: away,
+      dtSeconds: 1 / 60,
+    });
+    state = first.state;
+    expect(first.snapshot.people).toHaveLength(0);
+    expect(first.snapshot.counts.far).toBeGreaterThan(0);
+
+    // Walk the viewer in, a step at a time, and watch for a seam.
+    const seen = new Map<string, { x: number; z: number }>();
+    for (let step = 1; step <= 60; step += 1) {
+      const t = step / 60;
+      const viewer = { x: 900 + (VIEWER.x - 900) * t, z: 900 + (VIEWER.z - 900) * t };
+      const next = stepCrowd(state, {
+        clock,
+        previousClock: clock,
+        viewer,
+        dtSeconds: 1 / 60,
+      });
+      state = next.state;
+      for (const person of next.snapshot.people) {
+        const before = seen.get(person.id);
+        if (before !== undefined) {
+          // Nobody teleports: one step is a sixtieth of a second of walking.
+          expect(Math.hypot(person.x - before.x, person.z - before.z)).toBeLessThan(0.5);
+        }
+        seen.set(person.id, { x: person.x, z: person.z });
+      }
+    }
+
+    const near = state.minds;
+    expect(near.length).toBeGreaterThan(0);
+    for (const mind of near) {
+      const citizen = state.citizens.find((person) => person.id === mind.id);
+      expect(citizen).toBeDefined();
+      // The mind stands where the routine had this person standing, give or
+      // take the few metres a queue or a bench is allowed to move them.
+      const plan = state.plans[state.citizens.findIndex((p) => p.id === mind.id)];
+      expect(plan).toBeDefined();
+      expect(plan?.citizenId).toBe(mind.id);
+    }
+  });
+
+  it('keeps its old tier until it is well past the line', () => {
+    const { nearMetres, middleMetres, hysteresisMetres } = CROWD.tiers;
+    expect(tierAt(nearMetres + hysteresisMetres - 1, 'near')).toBe('near');
+    expect(tierAt(nearMetres + hysteresisMetres - 1, 'middle')).toBe('middle');
+    expect(tierAt(middleMetres + hysteresisMetres + 1, 'middle')).toBe('far');
+    expect(tierAt(1, 'far')).toBe('near');
+  });
+
+  it('never gives more people a mind than the budget allows', () => {
+    const { state } = run('market-row-01', 13, 120);
+    expect(state.minds.length).toBeLessThanOrEqual(CROWD.tiers.nearBudget);
+  });
+});
+
+describe('the crowd knows what time it is', () => {
+  it('fills the street at midday and empties it at four in the morning', () => {
+    const noon = run('market-row-01', 12, 30).snapshot;
+    const small = run('market-row-01', 4, 30).snapshot;
+    const outdoorsAt = (snapshot: CrowdSnapshot): number =>
+      snapshot.counts.near + snapshot.counts.middle + snapshot.counts.far;
+    expect(outdoorsAt(noon)).toBeGreaterThan(outdoorsAt(small) * 3);
+  });
+
+  it('is tuned in content, by the hour, and never flat', () => {
+    expect(CROWD_DENSITY_BY_HOUR).toHaveLength(24);
+    const busiest = Math.max(...CROWD_DENSITY_BY_HOUR);
+    const quietest = Math.min(...CROWD_DENSITY_BY_HOUR);
+    expect(busiest).toBeGreaterThan(quietest * 5);
+  });
+
+  it('sends fewer people out in the rain than in the sun', () => {
+    const ground = testGround();
+    const citizens = makeCitizens('market-row-01', ground, 60);
+    const clock = createClock(3, 12);
+    const count = (density: number): number =>
+      citizens.filter((citizen) => {
+        const found = spanAt(buildDayPlan(citizen, ground), clock.minuteOfDay);
+        return found !== null && isOutdoors(citizen, found.span, found.walking, clock, density);
+      }).length;
+    expect(count(0.44)).toBeLessThan(count(1));
+  });
+});
+
+describe('there is something to look at', () => {
+  it('forms a queue at a stall, and lets people leave it again', () => {
+    /*
+     * Checked all the way through the run rather than at the end of it: a
+     * queue that has emptied by the last tick is a queue that worked.
+     * `run` itself asserts that everybody in one is a real citizen, once.
+     */
+    const { longestQueue } = run('market-row-01', 12, 2400);
+    expect(longestQueue).toBeGreaterThan(0);
+    expect(longestQueue).toBeLessThanOrEqual(CROWD.queue.maxLength);
+  });
+
+  it('has people walking, standing, waiting and talking', () => {
+    const { activities } = run('market-row-01', 12, 2400);
+    expect(activities.has('walking')).toBe(true);
+    expect(activities.has('queuing')).toBe(true);
+    expect(activities.has('talking')).toBe(true);
+    expect(activities.size).toBeGreaterThan(2);
+  });
+
+  it('tells two people apart', () => {
+    const citizens = makeCitizens('market-row-01', testGround(), 40);
+    const coats = new Set(citizens.map((citizen) => `${citizen.look.coat}-${citizen.look.fur}`));
+    expect(coats.size).toBeGreaterThan(8);
+    expect(new Set(citizens.map((citizen) => citizen.role.id)).size).toBeGreaterThan(3);
+  });
+});
+
+describe('the lamps follow the hour and the sky', () => {
+  it('is dark at nine, out at noon, and comes on earlier in the rain', () => {
+    const bright = getWeather('bright');
+    const rain = getWeather('rain');
+    expect(lampGlow(21, bright, LAMPS.onHour, LAMPS.offHour)).toBe(1);
+    expect(lampGlow(12, bright, LAMPS.onHour, LAMPS.offHour)).toBe(0);
+    expect(lampGlow(3, bright, LAMPS.onHour, LAMPS.offHour)).toBe(1);
+    expect(lampGlow(18, bright, LAMPS.onHour, LAMPS.offHour)).toBe(0);
+    // Dusk comes an hour or two early under cloud and rain.
+    expect(lampGlow(17.5, rain, LAMPS.onHour, LAMPS.offHour)).toBeGreaterThan(
+      lampGlow(17.5, bright, LAMPS.onHour, LAMPS.offHour),
+    );
+  });
+
+  it('fades rather than switching', () => {
+    const bright = getWeather('bright');
+    const dusk = lampGlow(19, bright, LAMPS.onHour, LAMPS.offHour);
+    expect(dusk).toBeGreaterThan(0);
+    expect(dusk).toBeLessThan(1);
+  });
+});

@@ -1,0 +1,295 @@
+/**
+ * The city's crowd, as tuning.
+ *
+ * None of this is engine. It is the shape of a day on a street — how many
+ * people are out at seven in the morning against how many at midnight, what
+ * a role's hours look like, how far away a person stops being simulated
+ * properly, and what the weather does to all three. `packages/sim` reads
+ * these numbers and never holds any of its own (`CLAUDE.md` section 8).
+ *
+ * Every hour here is a sim hour and every distance a metre.
+ */
+
+/** Where a person can be, in a routine. `home` and `work` are indoors. */
+export type StopKind = 'home' | 'work' | 'market' | 'green' | 'errand';
+
+/** One stop in a role's day: where they are, from this hour until the next. */
+export interface RoutineStop {
+  /** Sim hour the stop begins, 0 to 24. Stops are in order and may wrap. */
+  readonly fromHour: number;
+  readonly at: StopKind;
+}
+
+/**
+ * A role is a shape of day, not a person. The seed gives a citizen a role,
+ * and the role gives them somewhere to be at every hour, which is what makes
+ * the street know it is morning.
+ */
+export interface CitizenRole {
+  readonly id: string;
+  /** How common this role is in the crowd. */
+  readonly weight: number;
+  /** Metres a second on the flat, before personality and weather. */
+  readonly pace: number;
+  readonly stops: readonly RoutineStop[];
+}
+
+export const CITIZEN_ROLES: readonly CitizenRole[] = [
+  {
+    id: 'early-shift',
+    weight: 18,
+    pace: 1.35,
+    stops: [
+      { fromHour: 5, at: 'work' },
+      { fromHour: 13.5, at: 'market' },
+      { fromHour: 14.5, at: 'home' },
+      { fromHour: 17, at: 'green' },
+      { fromHour: 18, at: 'errand' },
+      { fromHour: 19, at: 'home' },
+      { fromHour: 21, at: 'green' },
+      { fromHour: 22, at: 'home' },
+    ],
+  },
+  {
+    id: 'stall-trade',
+    weight: 22,
+    pace: 1.15,
+    stops: [
+      { fromHour: 6.5, at: 'market' },
+      { fromHour: 10, at: 'errand' },
+      { fromHour: 10.75, at: 'market' },
+      { fromHour: 13, at: 'home' },
+      { fromHour: 14.5, at: 'market' },
+      { fromHour: 18.5, at: 'errand' },
+      { fromHour: 19.5, at: 'home' },
+    ],
+  },
+  {
+    id: 'desk-hours',
+    weight: 26,
+    pace: 1.3,
+    stops: [
+      { fromHour: 8, at: 'work' },
+      { fromHour: 12.5, at: 'errand' },
+      { fromHour: 13, at: 'green' },
+      { fromHour: 14, at: 'work' },
+      { fromHour: 17.5, at: 'market' },
+      { fromHour: 18.5, at: 'errand' },
+      { fromHour: 19.5, at: 'home' },
+      { fromHour: 21, at: 'green' },
+      { fromHour: 22, at: 'home' },
+    ],
+  },
+  {
+    id: 'odd-jobs',
+    weight: 16,
+    pace: 1.2,
+    stops: [
+      { fromHour: 9, at: 'errand' },
+      { fromHour: 10, at: 'work' },
+      { fromHour: 13, at: 'market' },
+      { fromHour: 14, at: 'work' },
+      { fromHour: 16, at: 'green' },
+      { fromHour: 17, at: 'errand' },
+      { fromHour: 18, at: 'market' },
+      { fromHour: 20, at: 'home' },
+      { fromHour: 22, at: 'errand' },
+      { fromHour: 23, at: 'home' },
+    ],
+  },
+  {
+    id: 'late-trade',
+    weight: 12,
+    pace: 1.1,
+    stops: [
+      { fromHour: 11, at: 'errand' },
+      { fromHour: 12, at: 'home' },
+      { fromHour: 17, at: 'market' },
+      { fromHour: 19, at: 'errand' },
+      { fromHour: 21, at: 'green' },
+      { fromHour: 23, at: 'market' },
+      /* Home at half past midnight: somebody is always coming home late. */
+      { fromHour: 0.5, at: 'home' },
+    ],
+  },
+  {
+    id: 'long-shift',
+    weight: 6,
+    pace: 1.4,
+    stops: [
+      { fromHour: 7.5, at: 'work' },
+      { fromHour: 12.5, at: 'market' },
+      { fromHour: 13.5, at: 'work' },
+      { fromHour: 20.5, at: 'market' },
+      { fromHour: 21.5, at: 'errand' },
+      { fromHour: 22.5, at: 'home' },
+    ],
+  },
+] as const;
+
+/**
+ * How full the pavements get, hour by hour: the share of the district's
+ * people who may be out of doors at once. It is a cap and a shape, not a
+ * spawner — the roles decide who wants to be out, and this decides how many
+ * of them the street can hold before the rest stay in.
+ */
+export const CROWD_DENSITY_BY_HOUR: readonly number[] = [
+  0.05, 0.03, 0.02, 0.02, 0.03, 0.1, 0.26, 0.5, 0.74, 0.6, 0.54, 0.68, 0.9, 0.92, 0.72, 0.6, 0.66,
+  0.84, 0.9, 0.7, 0.5, 0.36, 0.2, 0.11,
+];
+
+export const CROWD = {
+  /** People the district knows about. Most of them are indoors most of the day. */
+  population: 140,
+  /**
+   * The three tiers, by metres from the player. Near is a handful of people
+   * with a mind; middle is everyone you can make out, walking their routine;
+   * past `middleMetres` a person is a number in a flow count and nothing else.
+   * `hysteresisMetres` is how far past a line a person keeps their old tier,
+   * so standing on a boundary does not promote and demote them every frame.
+   */
+  tiers: {
+    nearMetres: 34,
+    middleMetres: 88,
+    hysteresisMetres: 9,
+    /** Most people with a full mind at once. The near tier is deliberately small. */
+    nearBudget: 10,
+  },
+  /** Seconds a demoted person takes to rejoin their routine's own line. */
+  rejoinSeconds: 1.6,
+  /** Paces, metres a second, multiplied by the role and the weather. */
+  pace: { stroll: 0.82, hurry: 1.42 },
+  /** Standing at a stall, waiting your turn. */
+  queue: {
+    maxLength: 5,
+    spacingMetres: 0.9,
+    serveMinutes: 7,
+    /** How near a stall a near-tier person has to be to join the back. */
+    joinMetres: 9,
+  },
+  /** Two people who know each other, stopping on the pavement. */
+  talk: {
+    metres: 2.6,
+    minutes: 6,
+    /** Warmth a chat is worth, so the same two stop again another day. */
+    warmth: 3,
+  },
+  /** Sitting down on a bench, when the legs have had enough. */
+  rest: { minutes: 11, metres: 7 },
+  /** Sim minutes between a near-tier person's decisions. */
+  decideEveryMinutes: 9,
+  /** How far apart two people on the same pavement keep, in metres. */
+  personalSpace: 0.55,
+} as const;
+
+export type WeatherId = 'bright' | 'overcast' | 'rain';
+
+/**
+ * Weather is palette and density, never particles.
+ *
+ * `sky` and `sun` scale the hour's own light rather than replacing it, so a
+ * wet midday is still midday and the street never leaves the flat's palette.
+ * `density` and `pace` are the half a player actually feels: fewer people
+ * out in the rain, and the ones who are out are getting on with it.
+ */
+export interface WeatherDef {
+  readonly id: WeatherId;
+  /** Shown nowhere yet; the HUD lane can read it when it wants it. */
+  readonly name: string;
+  readonly weight: number;
+  readonly sunScale: number;
+  readonly hemisphereScale: number;
+  /** Pulled towards this, by `tint`, on the sky and the fog. */
+  readonly tint: string;
+  readonly tintStrength: number;
+  /** How much of the hour's crowd comes out. */
+  readonly density: number;
+  readonly pace: number;
+  /** Lamps come on this many hours earlier than on a bright day. */
+  readonly lampHoursEarly: number;
+  /** How far the fog starts and ends, as a share of the bright-day distance. */
+  readonly fogScale: number;
+}
+
+export const WEATHERS: readonly WeatherDef[] = [
+  {
+    id: 'bright',
+    name: 'Bright',
+    weight: 52,
+    sunScale: 1,
+    hemisphereScale: 1,
+    tint: '#eef1e4',
+    tintStrength: 0,
+    density: 1,
+    pace: 1,
+    lampHoursEarly: 0,
+    fogScale: 1,
+  },
+  {
+    id: 'overcast',
+    name: 'Overcast',
+    weight: 32,
+    sunScale: 0.58,
+    hemisphereScale: 1.12,
+    tint: '#c3c8c4',
+    tintStrength: 0.45,
+    density: 0.82,
+    pace: 1.05,
+    lampHoursEarly: 0.8,
+    fogScale: 0.78,
+  },
+  {
+    id: 'rain',
+    name: 'Rain',
+    weight: 16,
+    sunScale: 0.4,
+    hemisphereScale: 1.05,
+    tint: '#8f9ba3',
+    tintStrength: 0.62,
+    density: 0.44,
+    pace: 1.28,
+    lampHoursEarly: 2.2,
+    fogScale: 0.56,
+  },
+] as const;
+
+export function getWeather(id: WeatherId): WeatherDef {
+  const found = WEATHERS.find((w) => w.id === id);
+  if (!found) throw new Error(`Unknown weather: ${id}`);
+  return found;
+}
+
+/** When the lamps come on and go off again, on a bright day. */
+export const LAMPS = {
+  onHour: 18.7,
+  offHour: 6.2,
+  /** The lamp head itself, and the warmer pool it throws on the pavement. */
+  warm: '#ffcf84',
+  pool: '#ffae44',
+  radiusMetres: 3.1,
+} as const;
+
+/**
+ * What a passer-by is made of. Variety along a street comes from colour and
+ * build, not from models: one instanced body, one head, one mask band, and a
+ * seed that picks from these.
+ */
+export const CROWD_LOOKS = {
+  fur: ['#6b4330', '#8c8189', '#8a5a37', '#7d7a78', '#5c4535', '#9a8b7a', '#6f6257'],
+  coats: [
+    '#c86f52',
+    '#e0a53f',
+    '#6f9f8c',
+    '#8aa8c4',
+    '#b8577f',
+    '#7f9a5a',
+    '#d9cdbc',
+    '#5d6f8c',
+    '#c4a98f',
+    '#4e6470',
+  ],
+  mask: '#3b3029',
+  /** Height and girth multipliers, the same narrow range the cast uses. */
+  height: { min: 0.88, max: 1.14 },
+  girth: { min: 0.9, max: 1.12 },
+} as const;

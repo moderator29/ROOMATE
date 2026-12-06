@@ -1,0 +1,162 @@
+/**
+ * The ground a crowd walks on, as plain data.
+ *
+ * A district knows about buildings and kerbs; the crowd only needs two
+ * things from it — rings of pavement to walk along, and places worth walking
+ * to. `packages/world` builds this out of a generated district
+ * (`crowdGroundFor`); this file knows nothing about districts, three.js or
+ * React, which is what lets the routines be tested without a renderer.
+ *
+ * Everything here is pure geometry: no clock, no randomness, no state.
+ */
+
+import type { StopKind } from '@roomate/content';
+import type { Point } from '../navigate.js';
+
+/** A closed ring of pavement. Walking off the end wraps to the start. */
+export interface CrowdWay {
+  readonly id: string;
+  readonly points: readonly Point[];
+}
+
+/** Somewhere a person has a reason to be. */
+export interface CrowdStation {
+  readonly id: string;
+  readonly kind: StopKind;
+  readonly x: number;
+  readonly z: number;
+  /** Which way they face when they stand here. Radians, 0 is +Z. */
+  readonly facing: number;
+  /** Which ring this station hangs off, and the point on it nearest the door. */
+  readonly way: number;
+  readonly at: number;
+}
+
+export interface CrowdGround {
+  readonly ways: readonly CrowdWay[];
+  readonly stations: readonly CrowdStation[];
+}
+
+export function distanceBetween(a: Point, b: Point): number {
+  return Math.hypot(a.x - b.x, a.z - b.z);
+}
+
+/** Total length of a polyline, in metres. */
+export function pathLength(path: readonly Point[]): number {
+  let total = 0;
+  for (let i = 1; i < path.length; i += 1) {
+    const from = path[i - 1];
+    const to = path[i];
+    if (from === undefined || to === undefined) continue;
+    total += distanceBetween(from, to);
+  }
+  return total;
+}
+
+export interface PathPose {
+  readonly x: number;
+  readonly z: number;
+  /** Radians about Y, 0 is +Z, facing along the path. */
+  readonly facing: number;
+}
+
+/**
+ * Where you are after walking `metres` along a polyline, and which way you
+ * are pointing. Past the end you stand at the end, facing the last leg.
+ */
+export function poseAlong(path: readonly Point[], metres: number): PathPose {
+  const first = path[0];
+  if (first === undefined) return { x: 0, z: 0, facing: 0 };
+  if (path.length === 1) return { x: first.x, z: first.z, facing: 0 };
+
+  let left = Math.max(0, metres);
+  for (let i = 1; i < path.length; i += 1) {
+    const from = path[i - 1];
+    const to = path[i];
+    if (from === undefined || to === undefined) continue;
+    const leg = distanceBetween(from, to);
+    const facing = Math.atan2(to.x - from.x, to.z - from.z);
+    if (left <= leg || i === path.length - 1) {
+      const t = leg === 0 ? 1 : Math.min(1, left / leg);
+      return { x: from.x + (to.x - from.x) * t, z: from.z + (to.z - from.z) * t, facing };
+    }
+    left -= leg;
+  }
+  const last = path[path.length - 1] ?? first;
+  return { x: last.x, z: last.z, facing: 0 };
+}
+
+/** The index of the ring point nearest a position. Ties take the lower index. */
+export function nearestPointOn(way: CrowdWay, x: number, z: number): number {
+  let best = 0;
+  let bestDistance = Number.POSITIVE_INFINITY;
+  way.points.forEach((point, index) => {
+    const distance = Math.hypot(point.x - x, point.z - z);
+    if (distance < bestDistance) {
+      bestDistance = distance;
+      best = index;
+    }
+  });
+  return best;
+}
+
+/**
+ * The shorter way round a ring, from one point index to another.
+ *
+ * Deterministic to the last tie: an exact half-ring always goes forwards, so
+ * two machines never walk the same person round opposite sides of a block.
+ */
+export function arcPath(way: CrowdWay, from: number, to: number): readonly Point[] {
+  const count = way.points.length;
+  if (count === 0) return [];
+  const forwards = (to - from + count) % count;
+  const backwards = (from - to + count) % count;
+  const step = forwards <= backwards ? 1 : -1;
+  const steps = forwards <= backwards ? forwards : backwards;
+  const out: Point[] = [];
+  for (let i = 0; i <= steps; i += 1) {
+    const point = way.points[(from + step * i + count * (steps + 1)) % count];
+    if (point !== undefined) out.push(point);
+  }
+  return out;
+}
+
+/**
+ * A walk from one station to another: along the pavement, across the road at
+ * the narrowest point, along the next pavement. Three segments at most, which
+ * is what a person on a grid of streets actually does, and cheap enough to
+ * build once for every citizen's whole day.
+ */
+export function routeBetween(
+  ground: CrowdGround,
+  from: CrowdStation,
+  to: CrowdStation,
+): readonly Point[] {
+  const fromWay = ground.ways[from.way];
+  const toWay = ground.ways[to.way];
+  if (fromWay === undefined || toWay === undefined) {
+    return [
+      { x: from.x, z: from.z },
+      { x: to.x, z: to.z },
+    ];
+  }
+
+  const start: Point = { x: from.x, z: from.z };
+  const end: Point = { x: to.x, z: to.z };
+
+  if (from.way === to.way) {
+    return [start, ...arcPath(fromWay, from.at, to.at), end];
+  }
+
+  // Cross where the two pavements come nearest each other, so the crossing
+  // reads as a crossing rather than a walk through a building.
+  const leaveAt = nearestPointOn(fromWay, to.x, to.z);
+  const leave = fromWay.points[leaveAt];
+  const joinAt = leave === undefined ? to.at : nearestPointOn(toWay, leave.x, leave.z);
+  return [
+    start,
+    ...arcPath(fromWay, from.at, leaveAt),
+    ...arcPath(toWay, joinAt, to.at),
+    end,
+  ];
+}

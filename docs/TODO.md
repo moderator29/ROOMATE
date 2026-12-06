@@ -1853,7 +1853,6 @@ The Meshy library has no mop, wipe or scrub. `Scheming_Hand_Rub` is the closest
 washing motion in it; the rig's forward lean carries it over a sink. Flagged in
 `tools/meshy/make-characters.ts` to swap when a better clip appears.
 
-
 ---
 
 ## Prompt 03 extended: the world (6 Dec)
@@ -1913,6 +1912,37 @@ Five named stops, one continuous world, never a cut between them:
 - [~] Lane D reuses that seam for every boundary in the world
 - [~] Sim, clock, needs and roommates keep running wherever the player is
 
+#### Lane C, 2026-12-06: what landed and what the landing is waiting on
+
+Done and proved in a browser:
+
+- [x] Walk to the thing before using it. `planApproach` / `stepApproach` in
+      `packages/sim/src/interact/approach.ts`, routed by the same
+      `routeBetween` the roommates walk on. No second pathfinder.
+- [x] Turn to face the object before the clip starts.
+- [x] A push on the stick drops the walk; the action it was for is dropped too.
+- [x] The action wheel asks the whole flat, not arm's length: Chores in the
+      bedroom now walks to the washing up.
+- [x] The prompt stops pointing at the rug under the player's feet.
+- [x] Quest card and action card no longer count in the same units: the ring
+      has no figure on it, the kickers differ, and the catalogue's flavour
+      line is off the action card entirely.
+- [x] Every beat answers back: start, finish, cancel and refusal each have
+      their own sound and buzz, and a finished chore leaves a mark overhead.
+- [x] The door holds the door-opening clip rather than an overhead reach.
+
+Blocked, and the reason is in another lane's file. Written up in full in
+`docs/IDEAS.md` under "the transition seam":
+
+- [!] **The landing itself.** Needs Lane D's addressing agreed first (no
+  channel to Lane D from this lane: please relay), plus four changes
+  outside Lane C's files — the front door's own collision blocks the
+  only doorway out, the arena and nav grid are 0-based, `HouseScene`
+  hardcodes `FLAT_3B`, and `RoomId` is a closed union of nine rooms.
+- [!] **The door leaf does not swing.** `PropAnimator` has animated any prop
+  with a `door` child group since A2; `walls.door` gives the front door
+  no such group. One line in Lane A's `kinds/walls.ts`.
+
 ### Seams to agree in writing, before anyone builds against a guess
 
 - A <-> D: camera level and position out, what exists around the player in
@@ -1921,3 +1951,59 @@ Five named stops, one continuous world, never a cut between them:
   One catalogue, one wallet
 - C <-> D: how a place is addressed and how a transition is requested
 
+### Lead review, 2026-12-06: the seams are closed
+
+The four seams above are no longer guesses. `docs/world/SCHEMA.md` (Lane D,
+326 lines, reviewed and approved in full) settles three of them in writing,
+and the fourth is now a named field rather than a convention.
+
+- [x] **A <-> D** Camera reads the place graph; five stops map onto
+      `unit -> building -> block -> district -> city`, which are levels of the
+      same address, not five bespoke modes.
+- [x] **B <-> D** Places carry `id`, `kind`, `name`, `line`, `parent`,
+      `position`, `size`, `status`. `status: 'open' | 'closed' | 'listed'` is
+      how a hundred cities sit on the map with ten built and no "coming soon"
+      string anywhere.
+- [x] **B <-> D** The market is a *place*, the shop panel is a *screen*.
+      `packages/world/src/market.ts` is a pure function returning a coin delta;
+      whoever owns the balance applies it. No second wallet. The economy that
+      exists is the economy.
+- [~] **C <-> D** `PlaceNode.arrival { x, z, facing }` — where you appear when
+      you enter, in the place's own metres, radians to match `MoverState`.
+      Asked for; Lane D's generated buildings already compute it per building
+      (`district/types.ts:148`), it needed lifting onto the graph node. Lane C
+      is building the transition against it.
+
+Relayed and off Lane C's blocked list:
+
+- [x] Addressing agreed, so the landing is unblocked. The transition is
+      general — leave A through a portal, arrive at B's `arrival` — and the
+      landing is only the first B. Special-casing it would cost a code path
+      per entrance, per venue, and eventually per airport.
+- [x] The front door's swing sent to Lane A with the hinge worked out: the
+      leaf is thin in X and wide in Z, handle at `z = +0.3d`, so the pivot is
+      `[0, 0, -d / 2]` and all four parts share one `door` node.
+
+### Fixed by the lead, 2026-12-06
+
+- [x] **The action button said the thing's name twice.** It stacks an
+      action's tag over the object, which reads as two lines for `Wash Dishes`
+      over `the sink` and as one severed sentence for `Slippers On` over
+      `your slippers` — visible on the resting camera in the phone shots.
+      A tag that already names the object now drops the second line
+      (`objectSubtitle` in `packages/content`). The test sweeps the whole
+      catalogue, so the next entry written that way cannot reintroduce it.
+      Commit `f158909`.
+
+### Open, found by reading Lane A's own screenshots
+
+- [ ] World nameplates collide at the wide camera stops: "The Bill-Payer /
+      Working" is half-covered by a hint toast. Fade them out past the room
+      stop. (Lane A)
+- [ ] The player raccoon reads as a black silhouette when zoomed out and as
+      brown fur at rest — the wide stops are moving the light, not just the
+      camera. (Lane A)
+- [ ] Two teaching toasts on screen at once; hints do not retire after the
+      control is used. One slot, one hint, gone for good once performed.
+      (Lane C)
+- [ ] The emote bubble anchors at head centre and covers an eye. (Lane C)

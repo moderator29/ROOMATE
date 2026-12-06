@@ -68,6 +68,15 @@ export interface TravelStore {
   readonly depart: (modeId: string) => void;
   /** Real seconds of playback. The journey spends sim minutes for them. */
   readonly tick: (realSeconds: number) => void;
+  /**
+   * Finish a journey nobody is watching any more, at once.
+   *
+   * The fare is paid on departure and there is no getting out halfway, so
+   * closing the map mid-journey cannot cancel it. The minutes still owed are
+   * spent in one go and the arrival waits on the map. Without this a paid
+   * journey freezes for the rest of the session.
+   */
+  readonly settle: () => void;
   /** Put the arrival card away. */
   readonly acknowledge: () => void;
   readonly clearRefusal: () => void;
@@ -111,8 +120,7 @@ export const useTravel = create<TravelStore>((set, get) => ({
   },
 
   clearDestination: () => {
-    const journey = get().journey;
-    if (journey !== null && !canCancel(journey)) return;
+    if (!canCancel(get().journey)) return;
     set({ destination: null, journey: null, refusal: null });
   },
 
@@ -165,6 +173,14 @@ export const useTravel = create<TravelStore>((set, get) => ({
     const next = advanceJourney(journey, realSeconds * perSecond);
     set({ journey: next });
     if (next.phase === 'arrived') land(next);
+  },
+
+  settle: () => {
+    const journey = get().journey;
+    if (journey === null || journey.phase === 'arrived') return;
+    const done = advanceJourney(journey, journey.plan.minutes);
+    set({ journey: done });
+    land(done);
   },
 
   acknowledge: () => {

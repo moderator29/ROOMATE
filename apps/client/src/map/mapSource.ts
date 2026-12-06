@@ -243,36 +243,12 @@ export function parentViewId(id: string): string | null {
   return up === null ? null : up;
 }
 
-/** A map source over any world graph. The screen is given one of these. */
-export function graphMapSource(graph: WorldGraph): MapSource {
-  return {
-    levels: () => MAP_LEVELS.filter((level) => parentsAtLevel(graph, level).length > 0),
-    view: (level, parentId) => {
-      if (parentId !== undefined && parentId !== null) {
-        const id = asPlaceId(parentId);
-        const node = id === null ? undefined : graph.nodes.get(id);
-        if (node === undefined) return null;
-        if (levelOf(node) !== level) return null;
-        return planViewOf(graph, node);
-      }
-      for (const candidate of parentsAtLevel(graph, level)) {
-        const view = planViewOf(graph, candidate);
-        if (view !== null) return view;
-      }
-      return null;
-    },
-  };
-}
-
-/** The one the shell ships with: the seed world, four levels of it. */
-export const worldGraphMapSource: MapSource = graphMapSource(WORLD);
-
 /**
  * The view the screen draws: the inside of one place, at one level.
  *
- * Same answer as the `MapSource`'s own `view`, with the plan's origin
- * carried along. The source is the contract; this is the contract plus the
- * one number an SVG needs to put a city on screen.
+ * The `MapSource`'s own `view` is this, with the plan's origin carried
+ * along: the source is the contract, and this is the contract plus the one
+ * number an SVG needs to put a city on screen.
  */
 export function planViewAt(
   graph: WorldGraph,
@@ -291,3 +267,17 @@ export function planViewAt(
   }
   return null;
 }
+
+/** A map source over any world graph. The screen is given one of these. */
+export function graphMapSource(graph: WorldGraph): MapSource {
+  return {
+    levels: () => MAP_LEVELS.filter((level) => parentsAtLevel(graph, level).length > 0),
+    // A `PlanView` is a `MapView` with the plan's origin on it, so the
+    // contract's own answer is the screen's answer with one field ignored.
+    // Two copies of this walk would be two places for it to drift.
+    view: (level, parentId) => planViewAt(graph, level, parentId),
+  };
+}
+
+/** The one the shell ships with: the seed world, four levels of it. */
+export const worldGraphMapSource: MapSource = graphMapSource(WORLD);

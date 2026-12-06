@@ -4,7 +4,6 @@ import {
   canCancel,
   journeyProgress,
   minutesLeft,
-  planJourney,
   startJourney,
   type JourneyPlan,
 } from './journey.js';
@@ -103,14 +102,12 @@ describe('travelling', () => {
   it('cannot be cancelled once it has left', () => {
     expect(canCancel(journey)).toBe(false);
     expect(canCancel(advanceJourney(journey, 1))).toBe(false);
+    expect(canCancel(advanceJourney(journey, 99))).toBe(false);
   });
 });
 
 describe('before departure', () => {
-  it('is free to drop, because nothing has been charged', () => {
-    const held = planJourney(HOME, CAB);
-    expect(held.phase).toBe('leaving');
-    expect(held.elapsedMinutes).toBe(0);
-    expect(canCancel(held)).toBe(true);
+  it('is free to drop, because there is no journey yet', () => {
+    expect(canCancel(null)).toBe(true);
   });
 });

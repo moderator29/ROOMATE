@@ -9,16 +9,23 @@
  *
  * Two rules the screens must not be allowed to soften:
  *
- * 1. **Before departure, cancelling is free.** Nothing has been charged and
- *    no minute has passed, so `null` is the whole of it.
+ * 1. **Before departure, cancelling is free.** There is no journey yet:
+ *    nothing has been charged and no minute has passed, so dropping the
+ *    chosen destination is the whole of it.
  * 2. **After departure, there is no cancelling.** A journey that could be
  *    unwound would make the fare and the clock optional, and a cab you can
  *    step out of mid-street is not a cost. `canCancel` says so, and there is
  *    no function that abandons a journey in flight.
  */
 
-/** What the player is looking at, which is also what the screen must say. */
-export type JourneyPhase = 'leaving' | 'travelling' | 'arrived';
+/**
+ * What the player is looking at, which is also what the screen must say.
+ *
+ * Leaving is not one of these: before departure there is no journey, only a
+ * destination the chooser is open on, and giving that a phase would mean a
+ * journey that exists without having been paid for.
+ */
+export type JourneyPhase = 'travelling' | 'arrived';
 
 /** One chosen journey, priced and timed before a coin moves. */
 export interface JourneyPlan {
@@ -111,12 +118,13 @@ export function advanceJourney(journey: Journey, minutes: number): Journey {
   };
 }
 
-/** True only before the wheels turn. There is no cancelling after that. */
-export function canCancel(journey: Journey): boolean {
-  return journey.phase === 'leaving';
-}
-
-/** A journey held before departure: priced, timed, and charging nothing yet. */
-export function planJourney(from: string, plan: JourneyPlan): Journey {
-  return { plan, from, phase: 'leaving', elapsedMinutes: 0 };
+/**
+ * Whether what the player has in hand can still be dropped for nothing.
+ *
+ * Only a destination with no journey behind it can: once a journey exists
+ * the fare has left the purse and the minutes are being spent, and there is
+ * no function here that unwinds either.
+ */
+export function canCancel(journey: Journey | null): boolean {
+  return journey === null;
 }

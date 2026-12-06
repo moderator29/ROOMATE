@@ -1,0 +1,167 @@
+/**
+ * What a raccoon is wearing, and which shop items can be worn.
+ *
+ * The founder's complaint, in his words: *"wearing a slippers should be
+ * wearing it not just stuffs"*. The shop has sold a flat cap, dark shades, a
+ * gold chain and rubber gloves since the catalogue was written, and buying
+ * one has never changed what anybody looks like — it added a row to a list.
+ *
+ * This is the seam that fixes that, and it is deliberately the smallest
+ * thing that can sit between three lanes without any of them owning it:
+ *
+ * - `packages/content` (here) says which slots exist and what fills them.
+ * - The scene puts a model on the socket a slot names. It never reads prices.
+ * - The screens show a wardrobe and a shop preview. They never read bones.
+ *
+ * Content holds no drawing and no three.js, so a slot names a **socket** in
+ * plain language — `eyes`, `neck`, `feet` — and the rig decides which joint
+ * that is. That keeps this file true whatever the skeleton turns out to be.
+ */
+
+import { SHOP_ITEMS } from './shop.js';
+
+/** Where a worn thing sits. One item per slot: putting one on takes the last one off. */
+export type WearSlot = 'head' | 'face' | 'neck' | 'body' | 'hands' | 'feet';
+
+/** Every slot, in the order a wardrobe screen should list them: top down. */
+export const WEAR_SLOTS: readonly WearSlot[] = [
+  'head',
+  'face',
+  'neck',
+  'body',
+  'hands',
+  'feet',
+] as const;
+
+/** What a wardrobe calls each slot. Short: these are tabs on a phone. */
+export const SLOT_LABEL: Readonly<Record<WearSlot, string>> = {
+  head: 'Head',
+  face: 'Face',
+  neck: 'Neck',
+  body: 'Body',
+  hands: 'Hands',
+  feet: 'Feet',
+};
+
+/** The empty state for each slot, so a wardrobe never shows a blank tile. */
+export const SLOT_EMPTY: Readonly<Record<WearSlot, string>> = {
+  head: 'Nothing on your head',
+  face: 'Nothing on your face',
+  neck: 'Nothing round your neck',
+  body: 'Nothing over your fur',
+  hands: 'Bare paws',
+  feet: 'Barefoot',
+};
+
+/**
+ * The socket on the rig a slot hangs from, named for a part of the animal
+ * rather than a joint in a file. The scene maps these to the skeleton once,
+ * in one place, so a re-rigged character costs one lookup table and not a
+ * rewrite of the catalogue.
+ */
+export const SLOT_SOCKET: Readonly<Record<WearSlot, string>> = {
+  head: 'head-top',
+  face: 'eyes',
+  neck: 'neck',
+  body: 'chest',
+  hands: 'hand-right',
+  feet: 'feet',
+};
+
+export interface WearableDef {
+  /** The shop item this is. Wearables are not a second catalogue. */
+  readonly itemId: string;
+  readonly slot: WearSlot;
+}
+
+/**
+ * Which shop items can be worn.
+ *
+ * Only things the shop already sells. Adding a wearable is one line here plus
+ * its shop entry, never a parallel catalogue — there is one list of things
+ * that exist in the game and one wallet that buys them.
+ */
+export const WEARABLES: readonly WearableDef[] = [
+  { itemId: 'flat-cap', slot: 'head' },
+  { itemId: 'dark-shades', slot: 'face' },
+  { itemId: 'gold-chain', slot: 'neck' },
+  { itemId: 'rubber-gloves', slot: 'hands' },
+  { itemId: 'good-headphones', slot: 'head' },
+  { itemId: 'rain-umbrella', slot: 'hands' },
+];
+
+/** What is in each slot right now. A missing key is an empty slot. */
+export type Outfit = Readonly<Partial<Record<WearSlot, string>>>;
+
+/** Nothing on. The starting outfit, and what a wardrobe's "take it all off" gives. */
+export const BARE: Outfit = {};
+
+/** The wearable an item is, or undefined when it is not something you put on. */
+export function wearableFor(itemId: string): WearableDef | undefined {
+  return WEARABLES.find((w) => w.itemId === itemId);
+}
+
+/** Whether the shop item can be worn at all. */
+export function isWearable(itemId: string): boolean {
+  return wearableFor(itemId) !== undefined;
+}
+
+/** Everything that can go in one slot, for a wardrobe's tab. */
+export function wearablesForSlot(slot: WearSlot): readonly WearableDef[] {
+  return WEARABLES.filter((w) => w.slot === slot);
+}
+
+/**
+ * Put an item on.
+ *
+ * Returns the outfit unchanged when the item is not wearable, so a caller can
+ * route every "use this" through here without testing first. Whatever was in
+ * the slot comes off: a raccoon has one head.
+ */
+export function equip(outfit: Outfit, itemId: string): Outfit {
+  const wearable = wearableFor(itemId);
+  if (wearable === undefined) return outfit;
+  return { ...outfit, [wearable.slot]: itemId };
+}
+
+/** Take whatever is in a slot off. Taking off an empty slot is not an error. */
+export function unequip(outfit: Outfit, slot: WearSlot): Outfit {
+  if (outfit[slot] === undefined) return outfit;
+  const next = { ...outfit };
+  delete next[slot];
+  return next;
+}
+
+/** Whether this exact item is being worn right now. */
+export function isWearing(outfit: Outfit, itemId: string): boolean {
+  const wearable = wearableFor(itemId);
+  if (wearable === undefined) return false;
+  return outfit[wearable.slot] === itemId;
+}
+
+/**
+ * Every slot that is filled, top down, with what fills it.
+ *
+ * The scene walks this to decide what to hang on the rig, and the wardrobe
+ * walks it to draw the summary. One order, so the two never disagree.
+ */
+export function worn(outfit: Outfit): readonly { slot: WearSlot; itemId: string }[] {
+  const out: { slot: WearSlot; itemId: string }[] = [];
+  for (const slot of WEAR_SLOTS) {
+    const itemId = outfit[slot];
+    if (itemId !== undefined) out.push({ slot, itemId });
+  }
+  return out;
+}
+
+/**
+ * The name of what is in a slot, for a screen to print.
+ *
+ * Reads the shop's own name so a wearable is never named twice and the two
+ * spellings can never drift apart.
+ */
+export function slotSummary(outfit: Outfit, slot: WearSlot): string {
+  const itemId = outfit[slot];
+  if (itemId === undefined) return SLOT_EMPTY[slot];
+  return SHOP_ITEMS.find((item) => item.id === itemId)?.name ?? SLOT_EMPTY[slot];
+}

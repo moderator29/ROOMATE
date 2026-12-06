@@ -5,6 +5,7 @@ import {
   formatNumber,
   getShopItem,
   SHOP_CATEGORY_LABEL,
+  SHOP_CATEGORY_LINE,
   SHOP_ITEMS,
   t,
   type ShopCategory,
@@ -34,13 +35,24 @@ import styles from './parts/itemGrid.module.css';
 
 type Filter = ShopCategory | 'all';
 
+/**
+ * The shelves, read off the catalogue rather than typed out here: a new
+ * category in `packages/content` puts a new chip on the shop by itself.
+ */
+const CATEGORIES: readonly ShopCategory[] = [
+  ...new Set(SHOP_ITEMS.map((item) => item.category)),
+];
+
 const FILTERS: readonly { readonly id: Filter; readonly label: string }[] = [
   { id: 'all', label: t('shop.filter.all') },
-  { id: 'food', label: SHOP_CATEGORY_LABEL.food },
-  { id: 'home', label: SHOP_CATEGORY_LABEL.home },
-  { id: 'style', label: SHOP_CATEGORY_LABEL.style },
-  { id: 'kit', label: SHOP_CATEGORY_LABEL.kit },
+  ...CATEGORIES.map((id) => ({ id, label: SHOP_CATEGORY_LABEL[id] })),
 ];
+
+/** What one purchase left behind, for the receipt. */
+interface Receipt {
+  readonly item: ShopItemDef;
+  readonly leftMinor: number;
+}
 
 /**
  * The corner shop.
@@ -59,6 +71,7 @@ export function ShopScreen(): React.JSX.Element {
   const pushToast = useToasts((s) => s.push);
   const [filter, setFilter] = useState<Filter>('all');
   const [asking, setAsking] = useState<string | null>(null);
+  const [receipt, setReceipt] = useState<Receipt | null>(null);
 
   const shown = SHOP_ITEMS.filter((item) => filter === 'all' || item.category === filter);
   const pending = asking === null ? undefined : getShopItem(asking);
@@ -68,7 +81,7 @@ export function ShopScreen(): React.JSX.Element {
     setAsking(null);
     if (done) {
       feedback('coin');
-      pushToast(t('shop.bought.toast'), 'success');
+      setReceipt({ item, leftMinor: Math.max(0, coinsMinor - item.price) });
     } else {
       feedback('error');
       pushToast(t('shop.short.toast'), 'warning');
@@ -114,7 +127,13 @@ export function ShopScreen(): React.JSX.Element {
         ))}
       </div>
 
-      <Panel title={t('shop.heading')} fill>
+      <Panel
+        title={filter === 'all' ? t('shop.heading') : SHOP_CATEGORY_LABEL[filter]}
+        fill
+      >
+        <p className={styles.shelfLine}>
+          {filter === 'all' ? t('shop.count.n', { count: formatNumber(shown.length) }) : SHOP_CATEGORY_LINE[filter]}
+        </p>
         {shown.length === 0 ? (
           <div className={styles.centre}>
             <EmptyState
@@ -223,6 +242,59 @@ export function ShopScreen(): React.JSX.Element {
               <img className={styles.coin} src="/brand/coin.svg" alt="" width={18} height={18} />
               {formatCoinsFull(pending.price)}
             </span>
+          </div>
+        )}
+      </Modal>
+
+      <Modal
+        open={receipt !== null}
+        title={t('shop.receipt.title')}
+        onClose={() => {
+          setReceipt(null);
+        }}
+        actions={
+          <>
+            <Button
+              variant="secondary"
+              onClick={() => {
+                setReceipt(null);
+              }}
+              testId="shop-receipt-keep"
+            >
+              {t('shop.receipt.keep')}
+            </Button>
+            <Button
+              onClick={() => {
+                setReceipt(null);
+                go('inventory');
+              }}
+              testId="shop-receipt-bag"
+            >
+              {t('shop.receipt.bag')}
+            </Button>
+          </>
+        }
+        testId="shop-receipt"
+      >
+        {receipt === null ? null : (
+          <div className={styles.confirm}>
+            <span className={styles.art} aria-hidden="true">
+              <ItemIcon icon={receipt.item.icon} />
+            </span>
+            <span className={styles.name}>{receipt.item.name}</span>
+            <span className={styles.line}>{t('shop.receipt.line')}</span>
+            <dl className={styles.receipt}>
+              <dt className={styles.receiptLabel}>{t('shop.receipt.paid')}</dt>
+              <dd className={styles.receiptValue}>
+                <img className={styles.coin} src="/brand/coin.svg" alt="" width={16} height={16} />
+                {formatCoinsFull(receipt.item.price)}
+              </dd>
+              <dt className={styles.receiptLabel}>{t('shop.receipt.left')}</dt>
+              <dd className={styles.receiptValue}>
+                <img className={styles.coin} src="/brand/coin.svg" alt="" width={16} height={16} />
+                {formatCoinsFull(receipt.leftMinor)}
+              </dd>
+            </dl>
           </div>
         )}
       </Modal>

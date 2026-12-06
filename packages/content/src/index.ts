@@ -10,6 +10,7 @@ export * from './needs.js';
 export * from './hud.js';
 export * from './interactions.js';
 export * from './economy.js';
+export * from './shop.js';
 export * from './events.js';
 export * from './speech.js';
 export * from './quests.js';

@@ -126,3 +126,38 @@ test('the shell screens, with a week behind them', async ({ page }) => {
 
   expect(errors).toEqual([]);
 });
+
+test('buying lands in the inventory, with a receipt on the way', async ({ page }) => {
+  test.setTimeout(120_000);
+  const viewport = page.viewportSize();
+  if (!viewport) throw new Error('This spec needs a fixed viewport.');
+  const size = `${viewport.width}x${viewport.height}`;
+  await seed(page);
+
+  await page.goto('/#shop');
+  await expect(page.getByTestId('shop-screen')).toBeVisible();
+
+  // A tin of noodles: cheap enough that the seeded purse can always take it.
+  await page.getByTestId('shop-buy-instant-noodles').click();
+  await expect(page.getByTestId('shop-confirm-modal')).toBeVisible();
+  await page.waitForTimeout(500);
+  await page.screenshot({ path: `${OUT}/shop-confirm-${size}.png` });
+  await page.getByTestId('shop-confirm').click();
+
+  await expect(page.getByTestId('shop-receipt')).toBeVisible();
+  await page.waitForTimeout(500);
+  await page.screenshot({ path: `${OUT}/shop-receipt-${size}.png` });
+  await page.getByTestId('shop-receipt-bag').click();
+
+  // The purchase is in the inventory, and the count went up by one.
+  await expect(page.getByTestId('inventory-screen')).toBeVisible();
+  const tile = page.getByTestId('inventory-item-instant-noodles');
+  await expect(tile).toBeVisible();
+  await expect(page.getByTestId('inventory-count')).toHaveText('10');
+
+  await page.getByTestId('inventory-open-instant-noodles').click();
+  await expect(page.getByTestId('inventory-sheet')).toBeVisible();
+  await page.waitForTimeout(500);
+  await page.screenshot({ path: `${OUT}/inventory-sheet-${size}.png` });
+  await expect(page.getByTestId('inventory-sheet-use')).toBeVisible();
+});

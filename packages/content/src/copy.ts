@@ -447,6 +447,13 @@ export const SHELL_COPY = {
   'flat.pockets.use': 'Use',
   'flat.pockets.empty': 'Nothing to use. The shop is on the home screen.',
   'shop.filter.all': 'All',
+  'shop.receipt.title': 'Receipt',
+  'shop.receipt.line': 'Bought and in your pockets.',
+  'shop.receipt.paid': 'Paid',
+  'shop.receipt.left': 'Left in your purse',
+  'shop.receipt.keep': 'Keep shopping',
+  'shop.receipt.bag': 'See your things',
+  'shop.count.n': '{count} things on the shelves',
 
   // Inventory
   'inventory.count': 'Items',
@@ -455,6 +462,12 @@ export const SHELL_COPY = {
   'inventory.use': 'Used in the flat',
   'inventory.empty.action': 'Go to the shop',
   'inventory.worth': 'Worth',
+  'inventory.open.n': 'Look at {name}',
+  'inventory.sheet.fills': 'Fills {needs}',
+  'inventory.sheet.use': 'Use it in the flat',
+  'inventory.sheet.keeponly': 'Nothing to use here. It just has to be yours.',
+  'inventory.sheet.held.n': 'You have {count}',
+  'inventory.sheet.worth': 'Cost new',
 
   // Events and quests
   'events.week.heading': 'The week ahead',

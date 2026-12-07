@@ -1378,3 +1378,30 @@ Five, cheapest first. None is in flight; all need a yes.
   grocer, and the rigged raccoon exists and is good. Three lanes drew three
   stand-ins rather than instancing the one real thing. Medium, and it would
   make four screens better at once instead of one.
+
+## Cast lane, 2026-12-07
+
+- **Two animation tiers, not one.** A keeper behind a counter never runs,
+  never lies down and never scrubs a sink, and every clip is 3 credits and
+  more bytes on the wire. Four clips for the people you meet, ten for the
+  people you can be, halves the cost of the roster and the download. Small:
+  one list in `make-characters.ts` keyed on `playable`.
+- **The city five are the next playable tier.** The Student, the Influencer,
+  the Musician, the Tech Bro and the Banker are lifestyles, not services —
+  each is a different opening hand in a game about rent. Making them playable
+  is a data change once they are modelled, and it takes the picker from three
+  raccoons to eleven. Medium, and it is the cheapest way to make the game
+  feel like it has a cast.
+- **A crowd of met-only raccoons on the street.** Nine of these characters
+  exist only to be passed, which is the cheapest kind of life §6 asks for:
+  one instanced rig, a dozen matrices, four draw calls. Medium.
+- **Stance from `build`, in the world and not just the character screen.**
+  `STAGE_POSES` already bends bones off the shared clip to give three
+  raccoons three silhouettes. Driving the same thing from `build.girth` and
+  `build.height` would give twenty characters twenty stances for no new clips
+  and no credits. Small.
+- **The Neighbour Auntie needs a name that is not a region.** Her print and
+  headwrap are good character design and stay. "Auntie" is warm and global in
+  English but reads as a specific place to some players; a role name in the
+  shape of the rest of the cast — The Neighbour, say — would be safer under
+  CLAUDE.md §5. Tiny, but it is his call, not mine.

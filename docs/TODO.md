@@ -3155,3 +3155,68 @@ implies a bill that comes to the door.
       lecture hall, no watchhouse exists as a place. The new cast is the
       argument for building them: a Night Nurse with no clinic is a model
       standing in a void.
+
+***
+
+## Cast lane, 2026-12-07: the roster
+
+He sent eleven images and asked for them cropped, modelled in Meshy, and
+made to stand and move like people.
+
+- [x] **The three sheets are cut into fifteen single crops**, framed like
+      the approved T-poses, reproducible with `pnpm roster:crop`.
+      `tools/roster/crop-roster.ts`.
+- [x] **Brand marks are off them.** Two pairs of trainers carried a swoosh
+      on a known red and white colourway; the mark is painted out and the
+      red panels recoloured. The smiley and note patches, the hat label and
+      the chest wordmark are painted out with the fabric under them. The
+      Influencer's tonal embossing is softened. CLAUDE.md §12, done before
+      anything reached Meshy rather than after.
+- [x] **The cast is data.** Twenty entries in
+      `packages/content/src/characters.ts`, colours sampled off the images,
+      builds matched to the silhouettes.
+- [x] **`playable` means something now.** Only the cast a player may _be_
+      crosses the wire; `characters.test.ts` fails if the content list and
+      the protocol enum drift apart.
+- [x] **The flat looks up when somebody speaks.** `noticeOf` in
+      `packages/sim`, fired from the flat. The `notice` gesture had existed
+      and never fired since it went in.
+- [ ] **No model has been made.** Blocked on a spend decision, below.
+- [ ] **Batch A, the working city**: rider, shopkeeper, cook, server,
+      caretaker, meterreader. Clean T-pose inputs, no cropping needed.
+- [ ] **Batch B, the people**: nurse, landlord, auntie, student,
+      influencer, musician, techbro, cryptodegen, nightowl, gymbro, banker.
+- [ ] **The grocer still draws the player as a capsule and the keeper as
+      two boxes.** One rig, instanced, for the player, the flatmates, the
+      keepers and the passers-by. Not started.
+- [ ] **Stance per build.** `STAGE_POSES` bends a handful of bones off the
+      shared clip for the three raccoons on the character screen. Nothing
+      does it in the world, so twenty characters would share one stance.
+
+### The spend, and why it is not 510 credits
+
+`docs/DECISIONS.md` records 30 credits a character, and that line is from 5
+December. On 6 December the animation stage went from three clips to ten —
+sit, lie, scrub, reach, stand-use, lean, eat — because the interaction
+catalogue names them and every chore was playing as a ring over a standing
+idle. Ten actions at 3 credits is 30, so a character is **51 credits now**,
+not 30, and `tools/meshy/make-characters.ts` already says so.
+
+|                           | characters | at 51 | at 33 (four clips) |
+| ------------------------- | ---------- | ----- | ------------------ |
+| Batch A, the working city | 6          | 306   | 198                |
+| Batch B, the people       | 11         | 561   | —                  |
+| Both                      | 17         | 867   | —                  |
+
+Already spent, all time: 180. Account balance: 2925. The guard in
+`make-characters.ts` stops at **1000**, so both batches at the full ten
+clips would be refused at 1047 and the ceiling needs raising by hand.
+
+The cheaper row is the real question. A shopkeeper behind a counter never
+runs, never lies down and never scrubs a sink. Four clips — idle, walk,
+lean, stand-use — is 12 credits of animation and 33 a character, which is
+close to the 30 the brief assumed. The flatmates, who are playable, keep
+all ten.
+
+Recommended, pending his yes: **Batch A on the four-clip set, 198
+credits**, proved end to end in the flat and on the street, then Batch B.

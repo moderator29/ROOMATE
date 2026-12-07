@@ -58,6 +58,12 @@ export interface LocalPlayerProps {
   readonly gesture?: Gesture | null;
   /** What this raccoon has on, so a bought cap is on its head in the flat. */
   readonly worn?: Outfit | undefined;
+  /**
+   * What he has in his paws, front of the bag first. Passed straight to the
+   * rig, which hangs the first one off the hand socket: a thing taken off a
+   * shelf is visible until it is eaten, put down or stowed.
+   */
+  readonly carrying?: readonly string[] | undefined;
 }
 
 export function LocalPlayer({
@@ -71,6 +77,7 @@ export function LocalPlayer({
   rest = null,
   gesture = null,
   worn,
+  carrying,
 }: LocalPlayerProps): React.JSX.Element {
   const state = useRef<MoverState>(start);
   const motion = useRef<Motion>({
@@ -127,5 +134,13 @@ export function LocalPlayer({
     onMove?.(next);
   });
 
-  return <CharacterRig characterId={characterId} motion={motion} worn={worn} body={body} />;
+  return (
+    <CharacterRig
+      characterId={characterId}
+      motion={motion}
+      worn={worn}
+      carrying={carrying}
+      body={body}
+    />
+  );
 }

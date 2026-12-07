@@ -463,7 +463,10 @@ export const useThings = create<ThingsStore>((set, get) => {
       );
       if (!down.ok) return { ok: false, reason: down.reason };
       // Standing in the flat, so it belongs to the flat and not to the bag.
-      const moved = line.place === 'flat' ? { ok: true as const, inventory } : moveItem(inventory, lineId, 'flat');
+      const moved =
+        line.place === 'flat'
+          ? { ok: true as const, inventory }
+          : moveItem(inventory, lineId, 'flat');
       land(moved.ok ? moved.inventory : inventory, down.placed);
       return { ok: true };
     },
@@ -537,6 +540,24 @@ export function outfitFrom(things: PersistedThings): Outfit {
     if (slot !== undefined) outfit[slot] = line.itemId;
   }
   return Object.keys(outfit).length === 0 ? BARE : outfit;
+}
+
+/**
+ * What is in the raccoon's paws, newest line first.
+ *
+ * `FEEL.md` §3, in the founder's words: *"taking things should show thing in
+ * it hand"*. A line marked `carried` is one he has picked up and not yet
+ * eaten, put down or stowed, so it is a thing the rig should be holding.
+ *
+ * Newest first because the thing you just took off a shelf is the thing in
+ * your hand; the rig draws the front of this list and the Pockets screen
+ * counts the rest. A line of three tins is one tin held, not three.
+ */
+export function carriedFrom(things: PersistedThings): readonly string[] {
+  return things.items
+    .filter((line) => line.place === 'carried')
+    .sort((a, b) => b.id - a.id)
+    .map((line) => line.itemId);
 }
 
 export { PLACEMENT, SLOT_SOCKET, WEAR_SLOTS, sellPriceMinor };

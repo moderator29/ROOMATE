@@ -68,7 +68,7 @@ import { GameApiProvider } from './GameApiContext.tsx';
 import { useGame } from './useGame.ts';
 import { useGameStore } from './store.ts';
 import { useProfile } from '../state/profile.ts';
-import { outfitFrom, placedInFlat, useThings } from '../state/things.ts';
+import { carriedFrom, outfitFrom, placedInFlat, useThings } from '../state/things.ts';
 
 /** How far up the raccoon the camera aims, in metres. */
 const CAMERA_AIM_HEIGHT = 0.6;
@@ -123,6 +123,15 @@ export function FlatGame({
   const placements = useThings((s) => s.placements);
   const placed = useMemo(() => placedInFlat({ items, placements, nextId: 1 }), [items, placements]);
   const outfit = useMemo(() => outfitFrom({ items, placements, nextId: 1 }), [items, placements]);
+  /*
+   * What he is holding. `FEEL.md` §3: a thing picked up is in the paw from
+   * the moment it is taken until it is eaten, put down or stowed, and the
+   * HUD counting it is not a substitute for seeing it.
+   */
+  const carrying = useMemo(
+    () => carriedFrom({ items, placements, nextId: 1 }),
+    [items, placements],
+  );
 
   const obstacles = useMemo(() => buildObstacles(interior), [interior]);
 
@@ -342,6 +351,7 @@ export function FlatGame({
             rest={playerRest}
             gesture={playerGesture}
             worn={outfit}
+            carrying={carrying}
           />
           {inFlat ? (
             <>

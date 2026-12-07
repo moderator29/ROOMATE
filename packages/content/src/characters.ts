@@ -28,7 +28,6 @@ export type CharacterId =
   | 'caretaker'
   | 'meterreader'
   | 'nurse'
-  | 'auntie'
   // The city he drew on sheet 2: people you pass, and may one day be.
   | 'student'
   | 'influencer'
@@ -244,17 +243,6 @@ export const CHARACTERS: readonly CharacterDef[] = [
     playable: false,
     // Slight and upright, awake on nothing but tea.
     build: { height: 1.0, girth: 0.94 },
-  },
-  {
-    id: 'auntie',
-    name: 'The Neighbour Auntie',
-    tagline: 'Hears everything. Repeats most of it.',
-    model: null,
-    furColour: '#ac5e25',
-    accentColour: '#c67b30',
-    playable: false,
-    // Short and broad, and takes up a doorway on purpose.
-    build: { height: 0.95, girth: 1.16 },
   },
   {
     id: 'student',

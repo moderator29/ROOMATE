@@ -3103,7 +3103,7 @@ T-poses already in the pose the modelling pipeline wants.
 
 | Sheet | Who is on it |
 | --- | --- |
-| `sheet-01-services.png` | Night Nurse, Landlord, Delivery Rider, Meter Man, Neighbour Auntie |
+| `sheet-01-services.png` | Night Nurse, Landlord, Delivery Rider, Meter Man (the fifth figure is withdrawn) |
 | `sheet-02-city.png` | Student, Influencer, Musician, Tech Bro, Banker |
 | `sheet-03-flatmates.png` | Bill-Payer, Freeloader, Crypto Degen, Night Owl, Gym Bro |
 | `tpose-01` … `tpose-08` | billpayer, freeloader, rider, shopkeeper, cook, server, caretaker, meter reader |
@@ -3210,7 +3210,7 @@ made to stand and move like people.
 - [ ] **No model has been made.** Blocked on a spend decision, below.
 - [ ] **Batch A, the working city**: rider, shopkeeper, cook, server,
       caretaker, meterreader. Clean T-pose inputs, no cropping needed.
-- [ ] **Batch B, the people**: nurse, landlord, auntie, student,
+- [ ] **Batch B, the people**: nurse, landlord, student,
       influencer, musician, techbro, cryptodegen, nightowl, gymbro, banker.
 - [ ] **The grocer still draws the player as a capsule and the keeper as
       two boxes.** One rig, instanced, for the player, the flatmates, the

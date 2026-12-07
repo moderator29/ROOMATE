@@ -32,10 +32,13 @@ describe('the cast', () => {
   });
 
   it('gives every character a reference the art came from', () => {
-    expect(CHARACTERS.length).toBeGreaterThanOrEqual(20);
+    // Nineteen, not twenty: the founder withdrew one of sheet-01's five on
+    // 2026-12-07. A floor rather than an equality, so adding a character does
+    // not fail a test that is really about nobody being invented without art.
+    expect(CHARACTERS.length).toBeGreaterThanOrEqual(19);
   });
 
-  it('defaults to a character that is in the demo', () => {
+  it('defaults to a character a player can be', () => {
     const found = PLAYABLE_CHARACTERS.find((c) => c.id === DEFAULT_CHARACTER_ID);
     expect(found).toBeDefined();
   });

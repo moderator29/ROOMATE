@@ -892,8 +892,8 @@ Fifteen named raccoons arrived in `docs/refs/characters/roster/` on three
 sheets, plus eight single T-poses of service roles. They are the most
 valuable thing the founder has sent since the apartment boards, because each
 one implies a job, a routine, a place and a relationship. Three sheets:
-services — the Night Nurse, the Landlord, the Delivery Rider, the Meter Man,
-the Neighbour Auntie; city — the Student, the Influencer, the Musician, the
+services — the Night Nurse, the Landlord, the Delivery Rider and the Meter
+Man (the sheet's fifth figure was withdrawn by the founder); city — the Student, the Influencer, the Musician, the
 Tech Bro, the Banker; flatmates — the Bill-Payer, the Freeloader, the Crypto
 Degen, the Night Owl, the Gym Bro. The T-poses add a shopkeeper, a cook, a
 server, a caretaker, a meter reader and a rider.
@@ -931,14 +931,13 @@ that reads at a distance. What is in the build is none of that.
      badge. Same for any other lettering on clothing.
      *tiny* — character art
 
-129. **Ask the founder about the Neighbour Auntie's dress.**
-     The wax-print dress and headwrap are the most characterful thing on the
-     sheets and the most country-specific. CLAUDE.md §5 says no
-     country-specific setting in base content; `global/02-COUNTRY-PACK-SCHEMA.md`
-     says culture arrives as packs. My recommendation: keep her silhouette and
-     warmth in base, make the pattern an invented geometric print, and let a
-     pack swap it. This is his call, not ours.
-     *small* — `docs/DECISIONS.md`
+129. **Answered, 2026-12-07: that character is withdrawn.**
+     This asked whether a strongly country-specific costume could stay in base
+     content under CLAUDE.md §5. The founder's answer was to remove the
+     character rather than redraw her. The rule stands for the rest of the cast
+     and for every outfit we invent from here: a garment that names a real
+     place is his call, not ours, and we ask before we model it.
+     *small* — decided, no work
 
 130. **Everybody wears sunglasses, which kills the eyes.** ★
      Eyes are how a cartoon character acts. On the sheets, only the Student
@@ -1007,10 +1006,13 @@ that reads at a distance. What is in the build is none of that.
      stop being a number going up.
      *medium* — `packages/sim`, `world/`
 
-141. **The Neighbour Auntie is the flat's memory.**
-     She knows everything: who came in late, who the Landlord is chasing, what
-     the last tenant did. She is how a player learns the block's history and
-     she makes the landing somewhere to stop.
+141. **Somebody on the landing is the block's memory.**
+     A neighbour who knows who came in late, who the Landlord is chasing and
+     what the last tenant did is how a player learns the building has a history
+     rather than a corridor, and it gives the landing a reason to be stopped in
+     instead of walked through. The character who was to carry this was
+     withdrawn, so the role is open: it wants somebody with a door of their own
+     on your floor, and no country attached.
      *medium* — `packages/content/src/building/`
 
 142. **The Student, the Musician and the Influencer are the social layer.**

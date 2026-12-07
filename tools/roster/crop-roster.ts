@@ -94,7 +94,8 @@ const SHEETS: readonly Sheet[] = [
       { id: 'rider-alt', x0: 738, x1: 1029, y0: 96 },
       // The sheet's meter man is the same character as tpose-08. Reference only.
       { id: 'meterman-alt', x0: 1034, x1: 1385, y0: 146 },
-      { id: 'auntie', x0: 1390, x1: 1770, y0: 51 },
+      // The fifth figure on this sheet is deliberately not cropped: the
+      // founder withdrew the character on 2026-12-07. Do not add her back.
     ],
     recolour: [],
     patches: [],

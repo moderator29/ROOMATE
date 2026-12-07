@@ -164,6 +164,71 @@ screen in the game should be reachable from it.
 
 ---
 
+## 10. Nothing on screen may lie
+
+The six tabs in the flat — Shop, Inventory, Map, Friends, Ranks, Events —
+answered with a joke. *"Your pockets: one receipt, half a biscuit."* *"You
+are fourth of three."* Behind every one of them sat a real screen, between
+277 and 562 lines, reading real data. The sheet simply never opened them.
+
+The founder tapped the tiles and got the gag back. His words:
+*"nothing pull infos and flow look at the reaction when click"*.
+
+The rule, and it is absolute:
+
+- **A door that opens onto a joke is worse than no door**, because it reads
+  as the finished thing and nobody goes back for it.
+- A screen a player can reach shows **the real number**, or it is not drawn.
+  The Den already does this: a thing with nothing behind it is removed, not
+  rendered grey.
+- Filler written in the game's own voice is still filler. Writing it well
+  makes it worse, because it survives review.
+- If you are tempted to write a line standing in for a feature: don't draw
+  the entry point yet.
+
+This outranks any instinct to make a screen look complete.
+
+## 11. This is the platform, not a demo
+
+> we not building demo anymore we are building the actually platform tell all
+> the agents and make it know delete any infos saying demo
+
+A demo may have a room that is a sketch. A platform may not. When you are
+deciding whether something is finished, the question is not "is this good
+enough to show" but "would a player live in this". `docs/QUEUE.md` tracks
+what the change of standard costs us.
+
+## 12. The people around you are people
+
+> Make it possible to msg other characters can be people around it like real
+> game like Lagos life you can't interact with real people behind the
+> character as they are the character send money multiplayer and real feeling
+> flow
+
+The raccoon beside you on the street is not scenery and not a bot. It is
+somebody else playing. That changes what the game is, and it is the reason
+the server exists.
+
+- **You can talk to them.** Walk up, and a conversation is possible —
+  in-world, short, and readable on a phone.
+- **You can send them money.** The Jar already has Send and Ask, built and
+  tested, and today they only reach your flatmates. They should reach the
+  raccoon standing in front of you.
+- **Presence is felt.** You can tell a player from a passer-by at a glance.
+- **It has to be safe.** Open messaging between strangers needs a floor
+  under it: what can be said, what can be reported, what a stranger can do
+  to you. Nothing ships here without that floor. Say what you have built.
+
+**On "like Lagos life".** He is naming a feeling, not a setting: a dense
+street where everybody is doing something, where life is transacted in
+person, where the city is full of people rather than props. Build that
+feeling. **Do not build Lagos.** `CLAUDE.md` §5 is unchanged and binding —
+no country-specific setting, currency, slang, flags or landmarks. The money
+stays the Coin. A raccoon's street is its own place. The brief is the
+density and the human traffic, and those are country-neutral.
+
+---
+
 ## What this means for the gates
 
 This is a bigger scope than the Clean Demo gate carries today, and it is the

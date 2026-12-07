@@ -15,14 +15,17 @@
  * the player needs to be told to move. It goes the instant he is standing
  * on it, because then the thing itself is what he should be looking at.
  *
- * Two merged meshes, drawn unlit with no shadow and no second light: two
- * draw calls whenever it is on screen, none when it is not.
+ * Pale rather than gold on purpose: the focus ring round the object itself
+ * is gold, and two gold marks a foot apart read as one smear.
+ *
+ * Two meshes, drawn unlit with no shadow and no second light: two draw
+ * calls whenever it is on screen, none when it is not.
  */
 
 import { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { AdditiveBlending, type Group, type Mesh, type MeshBasicMaterial } from 'three';
-import { FLAT_3B, GO_TO, PROPS } from '@roomate/content';
+import { FLAT_3B, GO_TO, PALETTE } from '@roomate/content';
 import { useGameStore } from './store.ts';
 
 /** How fast it fades in and out, in reciprocal seconds. Matches the ring. */
@@ -82,7 +85,7 @@ export function StandSpot(): React.JSX.Element {
       <mesh ref={disc}>
         <ringGeometry args={[GO_TO.markRadius * 0.62, GO_TO.markRadius, 36]} />
         <meshBasicMaterial
-          color={PROPS.gold}
+          color={PALETTE.trimWhite}
           transparent
           opacity={0}
           depthWrite={false}
@@ -94,7 +97,7 @@ export function StandSpot(): React.JSX.Element {
       <mesh ref={arrow} position={[0, GO_TO.markRadius * 0.34, 0.001]}>
         <circleGeometry args={[GO_TO.markRadius * 0.3, 3]} />
         <meshBasicMaterial
-          color={PROPS.gold}
+          color={PALETTE.trimWhite}
           transparent
           opacity={0}
           depthWrite={false}

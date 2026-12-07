@@ -7,8 +7,9 @@
  * glass screen, a mirror over the basin.
  */
 
-import { FLOOR, PALETTE, PROPS, type InteriorObjectDef } from '@roomate/content';
-import { box, cylinder, round, type Part } from '../shapes.tsx';
+import { FLOOR, PALETTE, PROPS, containerFor, type InteriorObjectDef } from '@roomate/content';
+import { box, cylinder, round, type Part, type PartExtra } from '../shapes.tsx';
+import { carcass, NODE } from './kitchen.ts';
 
 export function bed(o: InteriorObjectDef): Part[] {
   const { width: w, depth: d, height: h } = o;
@@ -35,16 +36,28 @@ export function bed(o: InteriorObjectDef): Part[] {
 export function wardrobe(o: InteriorObjectDef): Part[] {
   const { width: w, depth: d, height: h } = o;
   const front = d / 2;
+  const cavity = containerFor(o.id)?.cavity;
+  /*
+   * Both panels and both handles swing as one leaf, hinged on the left edge.
+   * It was a painted-on front: the verb said Open Wardrobe, the clip played,
+   * and nothing on the wardrobe moved. `docs/FEEL.md` §2 — a door that does
+   * not swing is a button with a picture of a door on it.
+   */
+  const swings: PartExtra =
+    cavity === undefined ? {} : { node: NODE.wardrobeDoor, pivot: [-w / 2, 0, front] };
   return [
-    round(PALETTE.woodWarm, [0, h / 2, 0], [w, h, d]),
+    ...(cavity === undefined
+      ? [round(PALETTE.woodWarm, [0, h / 2, 0], [w, h, d])]
+      : carcass(o, PALETTE.woodWarm, cavity)),
     // A cornice, which is what makes a tall cupboard read as furniture.
     box(PROPS.woodPale, [0, h + 0.03, 0], [w + 0.06, 0.06, d + 0.06]),
     ...[-w * 0.24, w * 0.24].map((x) =>
-      box(PROPS.woodPale, [x, h * 0.5, front + 0.008], [w * 0.44, h * 0.84, 0.015]),
+      box(PROPS.woodPale, [x, h * 0.5, front + 0.008], [w * 0.44, h * 0.84, 0.015], swings),
     ),
     ...[-0.04, 0.04].map((x) =>
       cylinder(PROPS.steel, [x, h * 0.46, front + 0.03], [0.014, 0.014, 0.08], {
         turn: [Math.PI / 2, 0, 0],
+        ...swings,
       }),
     ),
     ...[-w / 2 + 0.08, w / 2 - 0.08].flatMap((x) => [

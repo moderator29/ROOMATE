@@ -6,8 +6,38 @@
  * rings and a lit oven window, and a front-loading washer in the nook.
  */
 
-import { PALETTE, PROPS, type InteriorObjectDef } from '@roomate/content';
+import { PALETTE, PROPS, containerFor, type CavityDef, type InteriorObjectDef } from '@roomate/content';
 import { ball, box, cone, cylinder, round, type Part } from '../shapes.tsx';
+
+/**
+ * The carcass of a container, with a real hollow in it.
+ *
+ * A fridge used to be one solid block with a lit rectangle painted on its
+ * front, so the door swung away from a white wall and the founder's reply
+ * was *"it's like it didn't open"*. Five slabs in place of the block — base,
+ * top, two sides and a back — leave the bay the shelves and the groceries
+ * stand in. It costs nothing: they share one colour, so they merge into the
+ * mesh the single block was.
+ *
+ * The hollow is the one in `packages/content`'s container table, so the
+ * geometry and the shelf that lays itself out inside it cannot drift apart.
+ */
+export function carcass(o: InteriorObjectDef, colour: string, def: CavityDef): Part[] {
+  const { width: w, depth: d, height: h } = o;
+  const side = w * def.inset;
+  const back = d * def.inset;
+  const floor = h * def.floor;
+  const ceiling = h * def.ceiling;
+  const bay = ceiling - floor;
+  return [
+    round(colour, [0, floor / 2, 0], [w, floor, d]),
+    round(colour, [0, (ceiling + h) / 2, 0], [w, h - ceiling, d]),
+    ...[-1, 1].map((edge) =>
+      box(colour, [(edge * (w - side)) / 2, floor + bay / 2, 0], [side, bay, d]),
+    ),
+    box(colour, [0, floor + bay / 2, -(d - back) / 2], [w - side * 2, bay, back]),
+  ];
+}
 
 /** Named child groups other systems animate. Kept in one place, documented. */
 export const NODE = {
@@ -15,6 +45,8 @@ export const NODE = {
   fridgeDoor: 'door',
   /** The washing machine door, hinged on its left edge. */
   washerDoor: 'door',
+  /** The wardrobe's front, both panels swinging as one leaf. */
+  wardrobeDoor: 'door',
   /**
    * The front door's leaf, hinged on its far edge. It is the one door in the
    * flat a raccoon walks through, and it was the only one with no node at
@@ -31,14 +63,15 @@ export function fridge(o: InteriorObjectDef): Part[] {
   const { width: w, depth: d, height: h } = o;
   const front = d / 2;
   const doorTop = h * 0.64;
+  const cavity = containerFor(o.id)?.cavity;
   return [
-    round(PROPS.applianceWhite, [0, h / 2, 0], [w, h, d]),
+    // Hollow where the table says there is one; a plain block otherwise, so
+    // a second fridge that nothing can open is still a fridge.
+    ...(cavity === undefined
+      ? [round(PROPS.applianceWhite, [0, h / 2, 0], [w, h, d])]
+      : carcass(o, PROPS.applianceWhite, cavity)),
     // A plinth, so the body does not look poured out of the floor.
     box(PROPS.charcoal, [0, 0.03, 0], [w * 0.86, 0.06, d * 0.86]),
-    // The lit interior, seen only once the door swings away from it.
-    box(PROPS.glowWarm, [0, doorTop / 2 + 0.05, front - 0.07], [w * 0.74, doorTop - 0.16, 0.02], {
-      surface: 'glow',
-    }),
     box(PROPS.applianceShade, [0, doorTop + 0.04, front + 0.002], [w * 0.97, 0.03, 0.01]),
     // Freezer door above the seam: static, the fresh-food door below opens.
     round(

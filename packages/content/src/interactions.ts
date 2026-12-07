@@ -220,10 +220,19 @@ export const GO_TO = {
   /**
    * How far a thing can be and still be worth offering as somewhere to
    * walk, in metres. Past this the flat is quiet and the player steers.
-   * The flat is about twelve metres across, so this reaches most of a room
-   * and never the far end of the hall.
+   *
+   * A few steps, not a room: at seven metres sixty-one things answered
+   * from the spawn point and the sheet was a scrolling catalogue of the
+   * whole flat. Three and a bit metres is the sofa from the hall.
    */
-  offerMetres: 7,
+  offerMetres: 3.2,
+  /**
+   * The most of them to offer at once. Fourteen answer within reach of the
+   * hall, which is a list nobody reads on a phone; the nearest handful is
+   * an offer. They are sorted nearest first with the incidental ones —
+   * rugs, pictures, clocks — behind, so the cut falls on the scenery.
+   */
+  offerMax: 6,
   /** The stand-here mark on the floor: radius, lift off the floor, opacity. */
   markRadius: 0.42,
   markHeight: 0.014,
@@ -233,8 +242,43 @@ export const GO_TO = {
   pulseDepth: 0.26,
 } as const;
 
+/**
+ * The verbs whose wait is the point.
+ *
+ * Length alone decides this badly. `Sit Down` runs for fifteen sim minutes,
+ * so a rule that looked only at the clock drew a filling ring over a raccoon
+ * sitting on a sofa — which is the founder's "it feels like it is buffering"
+ * exactly, on the one action in the flat where nothing is being waited for.
+ *
+ * The line that does hold: **a ring is for a task whose result arrives at
+ * the end; a dwell you are simply in gets none.** Cooking, cleaning, a wash
+ * load, a shift and a night's sleep all finish with something the player
+ * wanted and could not see coming. Sitting, leaning, reading, watching
+ * television, eating and opening a door are not waits — they are the thing
+ * itself, and they can be walked away from at any moment. The card still
+ * names what is happening either way.
+ */
+const RINGED_VERBS: readonly InteractionVerb[] = [
+  'prepare',
+  'cook',
+  'brew',
+  'wash',
+  'fold',
+  'dry',
+  'tidy',
+  'work',
+  'shower',
+  'sleep',
+  'nap',
+];
+
+/** Whether this action is one the player is waiting on, and so worth a ring. */
+export function showsRing(verb: InteractionVerb, durationMinutes: number): boolean {
+  return durationMinutes > INTERACTION_TIMING.ringAboveMinutes && RINGED_VERBS.includes(verb);
+}
+
 export const INTERACTION_TIMING = {
-  /** Longer than this and the action is worth a ring. */
+  /** Longer than this and a task is worth a ring. See `showsRing`. */
   ringAboveMinutes: 1.5,
   /**
    * What a door, a drawer, a switch or a thing off a shelf costs. Two

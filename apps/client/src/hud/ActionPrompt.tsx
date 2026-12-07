@@ -285,6 +285,7 @@ export function ActionPrompt({ game }: ActionPromptProps): React.JSX.Element | n
                 key={`${group.item.objectId}-${def.id}`}
                 type="button"
                 className={styles.choice}
+                data-testid={group.far ? 'choice-far' : 'choice-near'}
                 /* The stagger reads as one list, not one list per object, so
                    it keeps counting across the groups rather than restarting.
                    Capped so a kitchen full of things does not make the last

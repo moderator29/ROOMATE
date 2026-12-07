@@ -140,10 +140,9 @@ test('a thing across the room is offered, with the way to it', async ({ page }, 
   await page.screenshot({ path: `docs/screens/laneP/${size}-around-you.png` });
 
   // One tap on a far thing walks him there. It used to be a refusal.
-  await sheet
-    .getByRole('button', { name: /Sit Down/i })
-    .first()
-    .click();
+  // Whichever of the nearest handful the hall happens to offer: the rule
+  // is that a thing out of reach can be tapped at all, not which one.
+  await page.getByTestId('choice-far').first().click();
   await expect(page.getByTestId('action-approaching')).toBeVisible({ timeout: 15_000 });
   // The mark on the floor is drawn for whatever he is walking to, so this
   // is the shot that has it in frame.

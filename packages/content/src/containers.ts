@@ -87,6 +87,11 @@ export const CONTAINER_TIMING = {
  * The kitchen bin, the washing machine and the bedside drawers are not here
  * on purpose: nothing in the game knows what is inside them, so none of them
  * is given a door that implies it does.
+ *
+ * Nor is the kitchen wall unit, for a plainer reason: it carries no verbs in
+ * `apartment/flat-3b.ts`, so a player cannot reach it at all. A door that
+ * swings for nobody is the same lie in a quieter voice. It comes back the
+ * day the unit is something a raccoon can stand at and open.
  */
 export const CONTAINERS: readonly ContainerDef[] = [
   {
@@ -96,13 +101,6 @@ export const CONTAINERS: readonly ContainerDef[] = [
     swingDegrees: -82,
     cavity: { floor: 0.06, ceiling: 0.62, inset: 0.09, shelves: 3, boardThickness: 0.022 },
     lit: true,
-  },
-  {
-    objectId: 'cupboard',
-    stock: 'shelf',
-    swingDegrees: -95,
-    cavity: { floor: 0.04, ceiling: 0.96, inset: 0.06, shelves: 1, boardThickness: 0.02 },
-    lit: false,
   },
   {
     objectId: 'wardrobe-a',

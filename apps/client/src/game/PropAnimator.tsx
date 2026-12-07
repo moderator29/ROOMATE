@@ -6,54 +6,106 @@
  * is a rotation on a node, not a new mesh. This watches what the player and
  * the three roommates are doing and swings the right door while they do it.
  *
+ * Two things it is careful about, both from `docs/FEEL.md` §2:
+ *
+ * - **Opening and shutting are two beats.** A door that snapped shut the
+ *   instant a ring filled was the clearest tell that nothing had happened.
+ *   It swings open, stands open while he is working at it, waits
+ *   `lingerSeconds` after he has finished, and is let go of more slowly than
+ *   it was pushed.
+ * - **It says how far open it is**, through `doorSwing.ts`, so the shelf of
+ *   groceries behind the door is drawn only while there is a gap to see it
+ *   through, and never disagrees with the leaf about whether there is one.
+ *
  * It runs inside the canvas, writes straight to the object transforms and
  * keeps no React state: a door opening must not re-render the HUD.
  */
 
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import type { Group, Object3D } from 'three';
+import { CONTAINER_TIMING, OPENING_VERBS, containerFor } from '@roomate/content';
+import { playSound, type SoundId } from '../audio/index.ts';
 import { useGameStore } from './store.ts';
+import { forgetDoors, setDoorOpen } from './doorSwing.ts';
 
 /** The child group a prop hinges on, as the prop registry names it. */
 const DOOR_NODE = 'door';
 
-/** How far a door swings, in radians, and how fast it gets there. */
-const OPEN_ANGLE = -Math.PI / 2.2;
-const SWING_PER_SECOND = 5;
+/** How far a door with no container entry swings, in radians. */
+const PLAIN_ANGLE = -Math.PI / 2.2;
 
-/** Verbs that mean a door is standing open while they run. */
-const OPENS: ReadonlySet<string> = new Set(['open', 'raid', 'cook', 'wash', 'fold', 'dry']);
+/**
+ * Verbs that mean a door is standing open while they run.
+ *
+ * The container verbs are the ones a shut door makes impossible, named in
+ * `packages/content`. The rest are the appliance jobs that were already
+ * holding the washing machine open before containers existed.
+ */
+const OPENS: ReadonlySet<string> = new Set([...OPENING_VERBS, 'cook', 'wash', 'fold', 'dry']);
+
+/** Which doors are worth a sound, and which one. A wardrobe is not a fridge. */
+const DOOR_SOUNDS: Readonly<Record<string, { readonly open: SoundId; readonly shut: SoundId }>> = {
+  fridge: { open: 'fridgeOpen', shut: 'fridgeClose' },
+};
+
+/** Past this a door counts as open, for the sound and for what is behind it. */
+const AJAR = 0.02;
+
+/** One door, mid-swing. */
+interface Swing {
+  /** How far open it is, 0 to 1. */
+  open: number;
+  /** Seconds left of standing open after the raccoon has finished. */
+  linger: number;
+}
 
 export function PropAnimator(): null {
   const scene = useThree((state) => state.scene);
-  const angles = useRef(new Map<string, number>());
+  const swings = useRef(new Map<string, Swing>());
+
+  // A fridge left open in one session must not come back open in the next.
+  useEffect(() => forgetDoors, []);
 
   useFrame((_, delta) => {
     const { action, agents } = useGameStore.getState();
 
-    const open = new Set<string>();
-    if (action && OPENS.has(action.verb)) open.add(action.objectId);
+    const held = new Set<string>();
+    if (action && OPENS.has(action.verb)) held.add(action.objectId);
     for (const agent of agents) {
       if (agent.objectId !== null && agent.verb !== null && OPENS.has(agent.verb)) {
-        open.add(agent.objectId);
+        held.add(agent.objectId);
       }
     }
-
-    for (const [objectId, current] of angles.current) {
-      if (!open.has(objectId) && current === 0) angles.current.delete(objectId);
-    }
-    for (const objectId of open) {
-      if (!angles.current.has(objectId)) angles.current.set(objectId, 0);
+    for (const objectId of held) {
+      if (!swings.current.has(objectId)) swings.current.set(objectId, { open: 0, linger: 0 });
     }
 
-    for (const [objectId, current] of angles.current) {
-      const wanted = open.has(objectId) ? OPEN_ANGLE : 0;
-      const step = Math.min(1, delta * SWING_PER_SECOND);
-      const next = current + (wanted - current) * step;
-      angles.current.set(objectId, Math.abs(next - wanted) < 0.001 ? wanted : next);
+    for (const [objectId, swing] of swings.current) {
+      const wanted = held.has(objectId);
+      if (wanted) swing.linger = CONTAINER_TIMING.lingerSeconds;
+      else swing.linger = Math.max(0, swing.linger - delta);
+
+      const before = swing.open;
+      const target = wanted || swing.linger > 0 ? 1 : 0;
+      const seconds = target === 1 ? CONTAINER_TIMING.swingSeconds : CONTAINER_TIMING.shutSeconds;
+      const step = delta / Math.max(0.01, seconds);
+      swing.open = target === 1 ? Math.min(1, swing.open + step) : Math.max(0, swing.open - step);
+
+      const sounds = DOOR_SOUNDS[objectId];
+      if (sounds) {
+        if (before <= AJAR && swing.open > AJAR) playSound(sounds.open);
+        if (before > AJAR && swing.open <= AJAR) playSound(sounds.shut);
+      }
+
+      setDoorOpen(objectId, swing.open);
+      const container = containerFor(objectId);
+      const angle = container ? (container.swingDegrees * Math.PI) / 180 : PLAIN_ANGLE;
       const door = doorOf(scene, objectId);
-      if (door) door.rotation.y = next;
+      if (door) door.rotation.y = swing.open * angle;
+
+      // Shut and settled: stop paying for it until somebody opens it again.
+      if (target === 0 && swing.open === 0) swings.current.delete(objectId);
     }
   });
 

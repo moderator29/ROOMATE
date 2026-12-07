@@ -18,7 +18,7 @@ import {
   GREETING,
   GO_TO,
   GREET_MISSED,
-  INTERACTION_TIMING,
+  showsRing,
   REFUSAL,
   SPEECH_TIMING,
   VERB_LABEL,
@@ -348,9 +348,9 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
        * meant the walk-over offer and the mark on the floor would almost
        * never appear, which is the complaint rather than the fix.
        */
-      within: interactablesInRange(world(), 'local', GO_TO.offerMetres).filter(
-        (item) => !reachable.some((near) => near.objectId === item.objectId),
-      ),
+      within: interactablesInRange(world(), 'local', GO_TO.offerMetres)
+        .filter((item) => !reachable.some((near) => near.objectId === item.objectId))
+        .slice(0, GO_TO.offerMax),
       greetable: greetablesInRange(state.agents.agents, { x: state.x, z: state.z }, state.met),
       action: state.action
         ? {
@@ -363,7 +363,7 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
             objectName: state.action.objectName,
             anim: state.action.effects.anim,
             rest: state.action.rest,
-            showRing: state.action.totalMinutes > INTERACTION_TIMING.ringAboveMinutes,
+            showRing: showsRing(state.action.effects.verb, state.action.totalMinutes),
             progress: 1 - state.action.remainingMinutes / Math.max(1, state.action.totalMinutes),
           }
         : null,

@@ -176,8 +176,17 @@ test.describe('the world, as he would see it', () => {
      * carriageway, the parked cars and whoever is about are in shot.
      */
     const door = await where(page);
-    await walkTo(page, { x: door.x + 7, z: door.z + 7 }, 1.2, 40);
+    await walkTo(page, { x: door.x + 6, z: door.z + 6 }, 1.2, 36);
     await page.waitForTimeout(2500);
+    /*
+     * Checked before it is saved, not after. One run of this walked back
+     * indoors and wrote a picture of a bedroom to `street-row-390x844.png`,
+     * and a screenshot that says it is the street while showing a bed is
+     * `FEEL.md` §10 in our own proof pack.
+     */
+    await expect
+      .poll(async () => page.getAttribute('[data-testid=play-screen]', 'data-place'))
+      .toBe(PLACE.street);
     await page.screenshot({ path: `${OUT}/street-row-${size}.png` });
     const row = await costOf(page);
 

@@ -7,8 +7,8 @@ write it. It is a direction document, not a task list somebody has agreed to:
 **What this is.** The founder asked for a pass over the whole platform — the
 ideology, the stack, the flows, the characters, the flat, the street, and
 above all the front end: *"the visuals the flows the vibes the looks the
-upgrade"*. So this is 278 suggestions, weighted at roughly two to one toward
-what a player sees and feels.
+upgrade"*. So this is 295 suggestions, 206 of them on the front end — the
+look, the flows, the feel — and the rest on what sits under it.
 
 **How it was made.** Every document in `docs/` that governs the look and the
 feel: `CLAUDE.md`, `FEEL.md`, `QUEUE.md`, `TODO.md` including the full
@@ -1972,3 +1972,118 @@ arguments.
      repeating. A world of flavour on a build with no music is the wrong
      order.
      *huge* — `packages/world`, `docs/global/`
+
+---
+
+## The twenty I would do first, in order
+
+The order is not importance. It is how much a player feels it, divided by
+what it costs, with the things that unblock other things pulled forward.
+Numbers in brackets are the entries above.
+
+1. **The wall frame blink (44).** It is the oldest thing the founder has
+   reported, it is twenty minutes of depth offset, and leaving it open is
+   the clearest signal that reports go into a queue and die there.
+
+2. **Take the ring off everyday verbs (160).** He circled it himself, it
+   touches every single interaction in the game, and it is a classification
+   rule in one content file rather than a rewrite.
+
+3. **Halve the chore wage (223).** One number in `economy.ts` is currently
+   teaching every player that the optimal strategy is never to leave the
+   flat, which is the opposite of the game.
+
+4. **Make the playable raccoon look like the approved raccoons (125).** He
+   is in every frame of every screen in the first ninety seconds, and today
+   he does not resemble any image the founder has signed off.
+
+5. **Contact shadows under everything that stands on a floor (27).** Half a
+   day, one decal per prop, and the entire world stops floating a centimetre
+   above its own ground.
+
+6. **Stop drawing sky above interior walls (25).** You are indoors on the
+   third floor and you can see blue through the ceiling, in the flat, on
+   every landing, at every screen size.
+
+7. **Take wall props with the wall when it is cut (26).** A picture frame
+   hanging in mid-air at the edge of the frame undoes the work of every other
+   item on this list.
+
+8. **One tap on a far object walks you there and acts (159).** It is the
+   missing half of FEEL §1, the stand-here mark is already drawn, and it is
+   what makes the world feel directly manipulable rather than menu-driven.
+
+9. **Cut the HUD to four things and shrink the needs panel (53, 54).**
+   Fourteen controls over a 390 px frame is the reason the flat looks busy
+   and the raccoon looks small; nothing else about the phone layout can be
+   judged until this is done.
+
+10. **Settle on one interface language and stop the theme swapping identity
+    (51, 52).** Every interface item below this one is cheaper once it is
+    decided, and the day/night palette swap is why the Jar and the Work
+    screen look like two different products.
+
+11. **Give the game music (201).** Three cues — title, day, night — and the
+    build stops sounding like a prototype, whatever it looks like.
+
+12. **Make money felt: the till, the count-down, the coins leaving (62, 205).**
+    FEEL §8 is one of his clearest asks and it is a single shared component
+    plus two sounds.
+
+13. **Give a car a bonnet, a cabin and round wheels (91).** It is half a day,
+    it answers a complaint he has made twice with a photograph, and the
+    street cannot be judged while a car is a box.
+
+14. **One directional light and shadows outdoors (99).** The street is
+    flat-lit, which is why the raccoon reads as a sticker on the pavement; it
+    is the cheapest volume the city will ever get.
+
+15. **Put six people and a dog on the street (94).** FEEL §6 says a street
+    with nobody on it is a model, not a place, and instanced walkers fit the
+    four-to-six draw call living budget.
+
+16. **Wire up the Together screen and let Send reach the raccoon in front of
+    you (179, 181).** Both halves are built and tested; what is missing is a
+    route, and this is the mechanic he described at the greatest length.
+
+17. **Make presence visible (180).** Sending money to somebody you cannot
+    tell apart from scenery is a form; sending it to somebody you can see is
+    a relationship.
+
+18. **Rebuild the first ninety seconds (1, 2, 3).** It is the largest item on
+    this list and it is at eighteen rather than first because the four
+    changes above it make the destination worth arriving at quickly.
+
+19. **Get the build back under its budget and make the budget fail CI
+    (249, 250).** It is twice over, on a mobile-first game, and every item on
+    this list adds to it.
+
+20. **Make "photographed working" the definition of done (263).** It is a
+    process change rather than a feature, and it is the one that stops this
+    list being rewritten in a fortnight.
+
+---
+
+## What is in this document
+
+| Section | Entries |
+| --- | --- |
+| 1. The first ninety seconds | 24 (1–24) |
+| 2. The flat | 26 (25–50) |
+| 3. The interface | 40 (51–90) |
+| 4. The street and the city | 34 (91–124) |
+| 5. The characters | 30 (125–154) |
+| 6. Flows | 24 (155–178) |
+| 7. Multiplayer and other people | 22 (179–200) |
+| 8. Sound and feedback | 22 (201–222) |
+| 9. Systems and economy | 22 (223–244) |
+| 10. Accessibility, performance, platform | 18 (245–262) |
+| 11. Tooling, workflow and quality | 16 (263–278) |
+| 12. The big swings | 17 (279–295) |
+| **Total** | **295** |
+
+Front-end entries — sections 1 to 6 and 8 — come to 206 of the 295.
+
+Nothing here is a decision. When one of these is taken, it belongs in
+`docs/QUEUE.md` with an owner, and the decision behind it belongs in
+`docs/DECISIONS.md` on the day it is made.

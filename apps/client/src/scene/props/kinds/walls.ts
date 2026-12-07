@@ -73,6 +73,19 @@ function canvasFor(id: string): (typeof CANVASES)[number] {
   return CANVASES[canvasIndexFor(id)] ?? CANVASES[0] ?? [];
 }
 
+/**
+ * How far apart two bands of the same canvas stand, in metres.
+ *
+ * Every band used to be painted at one depth, so a stripe laid over its own
+ * backing shared a front face with it to the millimetre. Two surfaces at the
+ * same depth is a coin toss the depth buffer makes again every frame, and the
+ * camera moving re-tosses it: the picture over the sideboard blinked, which
+ * is what the founder reported. Each band now stands its own hair's breadth
+ * in front of the one before it, so the order is decided by the geometry
+ * rather than by rounding.
+ */
+const CANVAS_LAYER = 0.0015;
+
 export function picture(o: InteriorObjectDef): Part[] {
   const { width: w, depth: d, height: h } = o;
   // The mount: what is left of the frame once its border is taken off.
@@ -81,8 +94,12 @@ export function picture(o: InteriorObjectDef): Part[] {
   return [
     box(PALETTE.woodWarm, [0, h / 2, 0], [w, h, d]),
     box(PROPS.paper, [0, h / 2, d / 2 + 0.006], [w - 0.07, h - 0.07, 0.01]),
-    ...canvasFor(o.id).map(([colour, x, y, bw, bh]) =>
-      box(colour, [x * mw, h / 2 + y * mh, d / 2 + 0.012], [bw * mw, bh * mh, 0.01]),
+    ...canvasFor(o.id).map(([colour, x, y, bw, bh], layer) =>
+      box(
+        colour,
+        [x * mw, h / 2 + y * mh, d / 2 + 0.012 + layer * CANVAS_LAYER],
+        [bw * mw, bh * mh, 0.01],
+      ),
     ),
   ];
 }

@@ -21,8 +21,16 @@ const MOUNT = {
   sill: 0.95,
   /** Bottom of a framed picture on a full-height wall. */
   picture: 1.3,
-  /** Open shelf, clear of a worktop or a sideboard. */
-  shelf: 1.6,
+  /**
+   * Open shelf, clear of a worktop or a sideboard.
+   *
+   * It stood at 1.6, which is the dado rail's own height to the centimetre,
+   * so the board's underside and the rail's underside were one plane and the
+   * two fought over every pixel where they crossed. A shelf is hung above a
+   * rail, not through it: 1.68 clears the rail's 0.05 cap with a finger to
+   * spare.
+   */
+  shelf: 1.68,
   /** Clock and bunting, up near the cornice. */
   high: 2.05,
   /** Worktop surface: the counter is 0.92 with a 0.04 top. */

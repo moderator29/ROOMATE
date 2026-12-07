@@ -1,5 +1,5 @@
 /**
- * Make the three demo raccoons with the Meshy API, end to end.
+ * Make the raccoons with the Meshy API, end to end.
  *
  *   pnpm meshy:characters            # make any character not yet finished
  *   pnpm meshy:characters boss       # just one
@@ -8,6 +8,13 @@
  *
  * Task ids are written to tools/meshy/runs.json the moment a task is created,
  * so a rerun after a crash resumes instead of paying twice.
+ *
+ * Two clip tiers, because a clip costs 3 credits and more bytes on the wire
+ * and a shopkeeper behind a counter never runs, never lies down and never
+ * scrubs a sink. `full` is the ten the interaction catalogue names and goes
+ * to anyone a player can *be*. `met` is the four a person you only meet
+ * actually plays: stand there, walk, lean on the counter, use the thing in
+ * front of you. 51 credits a character against 33. Approved 7 December.
  */
 
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
@@ -37,7 +44,8 @@ const COST: Record<Stage, number> = {
 /** Credits per action on /animations, from the pricing page. */
 const CREDITS_PER_ACTION = 3;
 
-const COST_PER_CHARACTER = COST.mesh + COST.rigCheck + COST.rig + COST.animationFull;
+/** Everything but the clips, which are priced per character by its tier. */
+const COST_BEFORE_CLIPS = COST.mesh + COST.rigCheck + COST.rig;
 
 /** Hard ceiling set by prompt 01, raised to 1000 for the action clips (6 Dec). */
 const CREDIT_BUDGET = 1000;
@@ -53,7 +61,13 @@ const CREDIT_BUDGET = 1000;
  * washing motion in it, and the rig's forward lean carries it over a sink.
  * Replace it the day a better one appears.
  */
-const ACTIONS = [
+interface Action {
+  readonly actionId: number;
+  readonly key: string;
+  readonly clip: string;
+}
+
+const FULL_ACTIONS: readonly Action[] = [
   { actionId: 0, key: 'Idle', clip: 'idle' },
   { actionId: 30, key: 'Casual_Walk', clip: 'walk' },
   { actionId: 14, key: 'Run_02', clip: 'run' },
@@ -64,17 +78,43 @@ const ACTIONS = [
   { actionId: 285, key: 'open_door', clip: 'stand-use' },
   { actionId: 315, key: 'Hand_on_Hip_Gesture', clip: 'lean' },
   { actionId: 342, key: 'Stand_and_Drink', clip: 'eat' },
-] as const;
+];
 
-const CLIP_MAPPING: Record<string, string> = Object.fromEntries(
-  ACTIONS.map((a) => [a.key, a.clip]),
+/**
+ * What a raccoon you only meet actually plays. Idle and walk because it
+ * stands and crosses a pavement; `lean` because it waits on a counter;
+ * `stand-use` because it serves you. The other six would never be asked for.
+ */
+const MET_ACTIONS: readonly Action[] = FULL_ACTIONS.filter((a) =>
+  ['idle', 'walk', 'lean', 'stand-use'].includes(a.clip),
 );
+
+type ClipTier = 'full' | 'met';
+
+function actionsFor(tier: ClipTier): readonly Action[] {
+  return tier === 'full' ? FULL_ACTIONS : MET_ACTIONS;
+}
+
+function clipMappingFor(tier: ClipTier): Record<string, string> {
+  return Object.fromEntries(actionsFor(tier).map((a) => [a.key, a.clip]));
+}
+
+/** What this character's clips cost: 3 credits an action, per the pricing page. */
+function clipCost(tier: ClipTier): number {
+  return actionsFor(tier).length * CREDITS_PER_ACTION;
+}
 
 interface CharacterJob {
   readonly id: string;
   readonly name: string;
   readonly sourceImage: string;
   readonly outputFile: string;
+  /** `full` for anyone a player can be, `met` for anyone they only meet. */
+  readonly tier: ClipTier;
+}
+
+function costOf(job: CharacterJob): number {
+  return COST_BEFORE_CLIPS + clipCost(job.tier);
 }
 
 const JOBS: readonly CharacterJob[] = [
@@ -83,18 +123,69 @@ const JOBS: readonly CharacterJob[] = [
     name: 'The Boss',
     sourceImage: 'docs/refs/characters/boss.png',
     outputFile: 'apps/client/public/assets/raccoon/boss.glb',
+    tier: 'full',
   },
   {
     id: 'billpayer',
     name: 'The Bill-Payer',
     sourceImage: 'docs/refs/characters/billpayer.png',
     outputFile: 'apps/client/public/assets/raccoon/billpayer.glb',
+    tier: 'full',
   },
   {
     id: 'freeloader',
     name: 'The Freeloader',
     sourceImage: 'docs/refs/characters/freeloader.png',
     outputFile: 'apps/client/public/assets/raccoon/freeloader.glb',
+    tier: 'full',
+  },
+  /*
+   * Batch A, the working city. Six raccoons you meet rather than play, from
+   * the founder's own T-pose sheet: the cleanest input Meshy can be given,
+   * and the cast that makes a street and a shop feel inhabited. 198 credits
+   * on the four-clip tier. Approved 7 December.
+   */
+  {
+    id: 'rider',
+    name: 'The Delivery Rider',
+    sourceImage: 'docs/refs/characters/roster/tpose-03-rider.png',
+    outputFile: 'apps/client/public/assets/raccoon/rider.glb',
+    tier: 'met',
+  },
+  {
+    id: 'shopkeeper',
+    name: 'The Shopkeeper',
+    sourceImage: 'docs/refs/characters/roster/tpose-04-shopkeeper.png',
+    outputFile: 'apps/client/public/assets/raccoon/shopkeeper.glb',
+    tier: 'met',
+  },
+  {
+    id: 'cook',
+    name: 'The Cook',
+    sourceImage: 'docs/refs/characters/roster/tpose-05-cook.png',
+    outputFile: 'apps/client/public/assets/raccoon/cook.glb',
+    tier: 'met',
+  },
+  {
+    id: 'server',
+    name: 'The Server',
+    sourceImage: 'docs/refs/characters/roster/tpose-06-server.png',
+    outputFile: 'apps/client/public/assets/raccoon/server.glb',
+    tier: 'met',
+  },
+  {
+    id: 'caretaker',
+    name: 'The Caretaker',
+    sourceImage: 'docs/refs/characters/roster/tpose-07-caretaker.png',
+    outputFile: 'apps/client/public/assets/raccoon/caretaker.glb',
+    tier: 'met',
+  },
+  {
+    id: 'meterreader',
+    name: 'The Meter Man',
+    sourceImage: 'docs/refs/characters/roster/tpose-08-meterreader.png',
+    outputFile: 'apps/client/public/assets/raccoon/meterreader.glb',
+    tier: 'met',
   },
 ];
 
@@ -130,6 +221,7 @@ async function runStage<T>(
   stage: Stage,
   endpoint: string,
   payload: Record<string, unknown>,
+  credits: number,
 ): Promise<{ taskId: string; output: T }> {
   const done = store.succeededTaskId(characterId, stage);
   if (done) {
@@ -148,17 +240,17 @@ async function runStage<T>(
     // Commit the spend to the append-only log *before* the POST. If the process
     // dies in between, the credits still count against the budget and the entry
     // is flagged for a human instead of vanishing.
-    const spend = store.commitSpend(characterId, stage, COST[stage]);
+    const spend = store.commitSpend(characterId, stage, credits);
     try {
       taskId = await client.createTask(endpoint, payload);
     } catch (err) {
       store.markOrphaned(spend);
-      log(stage, `create failed; spend of ${COST[stage]} credits may have gone through`);
+      log(stage, `create failed; spend of ${credits} credits may have gone through`);
       throw err;
     }
     store.attachTaskId(spend, taskId);
-    store.recordCreated(characterId, stage, taskId, COST[stage]);
-    log(stage, `created ${taskId} (${COST[stage]} credits)`);
+    store.recordCreated(characterId, stage, taskId, credits);
+    log(stage, `created ${taskId} (${credits} credits)`);
   }
 
   let lastProgress = -1;
@@ -193,16 +285,24 @@ async function makeCharacter(
   // 1. Image to 3D. Smart Topology gives a clean triangle mesh at a set face
   // count, which is what a rigged game character needs. meshy-n1 paints flat
   // stylised colour from the reference image, which suits the cartoon look.
-  const mesh = await runStage<ImageTo3dOutput>(client, store, job.id, 'mesh', '/image-to-3d', {
-    image_url: toDataUri(imagePath),
-    ai_model: 'meshy-t2.5',
-    target_polycount: TARGET_POLYCOUNT,
-    should_texture: true,
-    texture_model: 'meshy-n1',
-    pose_mode: 't-pose',
-    target_formats: ['glb'],
-    topology: 'triangle',
-  });
+  const mesh = await runStage<ImageTo3dOutput>(
+    client,
+    store,
+    job.id,
+    'mesh',
+    '/image-to-3d',
+    {
+      image_url: toDataUri(imagePath),
+      ai_model: 'meshy-t2.5',
+      target_polycount: TARGET_POLYCOUNT,
+      should_texture: true,
+      texture_model: 'meshy-n1',
+      pose_mode: 't-pose',
+      target_formats: ['glb'],
+      topology: 'triangle',
+    },
+    COST.mesh,
+  );
   log('mesh', `polycount ${mesh.output.target_polycount ?? TARGET_POLYCOUNT}`);
 
   // 2. Rigging check first: one credit to find out whether the rig will work,
@@ -214,18 +314,28 @@ async function makeCharacter(
     'rigCheck',
     '/rigging/check',
     { input_task_id: mesh.taskId },
+    COST.rigCheck,
   );
   log('rigCheck', JSON.stringify(check.output));
 
   // 3. Rig as a humanoid on the Mixamo skeleton, scaled to the raccoon's height.
-  const rig = await runStage<Record<string, unknown>>(client, store, job.id, 'rig', '/rigging', {
-    input_task_id: mesh.taskId,
-    animation_type: 'biped',
-    skeleton_template: 'mixamo',
-    height_meters: CHARACTER_HEIGHT_M,
-  });
+  const rig = await runStage<Record<string, unknown>>(
+    client,
+    store,
+    job.id,
+    'rig',
+    '/rigging',
+    {
+      input_task_id: mesh.taskId,
+      animation_type: 'biped',
+      skeleton_template: 'mixamo',
+      height_meters: CHARACTER_HEIGHT_M,
+    },
+    COST.rig,
+  );
 
-  // 4. Join idle, walk and run into one GLB.
+  // 4. Join this character's clips into one GLB.
+  const actions = actionsFor(job.tier);
   const anim = await runStage<AnimationOutput>(
     client,
     store,
@@ -234,8 +344,9 @@ async function makeCharacter(
     '/animations',
     {
       rig_task_id: rig.taskId,
-      action_ids: ACTIONS.map((a) => a.actionId),
+      action_ids: actions.map((a) => a.actionId),
     },
+    clipCost(job.tier),
   );
 
   const glbUrl = anim.output.animation_glb_url;
@@ -248,7 +359,7 @@ async function makeCharacter(
 
   const out = resolve(REPO, job.outputFile);
   mkdirSync(dirname(out), { recursive: true });
-  const result = await optimiseGlb(raw, out, CLIP_MAPPING);
+  const result = await optimiseGlb(raw, out, clipMappingFor(job.tier));
 
   store.recordOutput(job.id, job.outputFile, result.triangles, result.fileSizeBytes);
 
@@ -259,7 +370,7 @@ async function makeCharacter(
   const problems: string[] = [];
   if (result.triangles > 12_000) problems.push(`${result.triangles} triangles is over 12,000`);
   if (result.fileSizeBytes > 3 * 1_048_576) problems.push(`${mb} MB is over 3 MB`);
-  for (const wanted of ACTIONS.map((a) => a.clip)) {
+  for (const wanted of actions.map((a) => a.clip)) {
     if (!result.clipNames.includes(wanted)) problems.push(`missing clip "${wanted}"`);
   }
   if (problems.length > 0) throw new Error(`${job.name} is out of budget: ${problems.join('; ')}`);
@@ -311,20 +422,28 @@ async function main(): Promise<void> {
   const alreadySpent = store.totalCreditsSpent;
   const toSpend = jobs.reduce((sum, job) => {
     let cost = 0;
-    for (const stage of ['mesh', 'rigCheck', 'rig', 'animationFull'] as const) {
+    for (const stage of ['mesh', 'rigCheck', 'rig'] as const) {
       if (!store.succeededTaskId(job.id, stage) && !store.pendingTaskId(job.id, stage)) {
         cost += COST[stage];
       }
+    }
+    if (
+      !store.succeededTaskId(job.id, 'animationFull') &&
+      !store.pendingTaskId(job.id, 'animationFull')
+    ) {
+      cost += clipCost(job.tier);
     }
     return sum + cost;
   }, 0);
 
   console.log('Plan');
-  console.log(`  characters         ${jobs.map((j) => j.id).join(', ')}`);
-  console.log(
-    `  cost per character ${COST_PER_CHARACTER} credits ` +
-      `(mesh 15, check 1, rig 5, animation ${ACTIONS.length} x ${CREDITS_PER_ACTION})`,
-  );
+  for (const job of jobs) {
+    const actions = actionsFor(job.tier);
+    console.log(
+      `  ${job.id.padEnd(12)} ${job.tier.padEnd(5)} ${String(costOf(job)).padStart(3)} credits ` +
+        `(mesh 15, check 1, rig 5, ${actions.length} x ${CREDITS_PER_ACTION})`,
+    );
+  }
   console.log(`  already spent      ${alreadySpent} credits, all time (never reset by --force)`);
   console.log(`  still to spend     ${toSpend} credits`);
   console.log(`  budget             ${CREDIT_BUDGET} credits`);

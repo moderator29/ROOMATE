@@ -1,23 +1,28 @@
 /**
- * The three demo raccoons are shipped assets: if one breaks the model contract
- * the game loads a mis-scaled or mis-facing character, and no other test
- * notices. These assertions run against the files that actually ship.
+ * Every raccoon with a model file is a shipped asset: if one breaks the model
+ * contract the game loads a mis-scaled or mis-facing character, and no other
+ * test notices. These assertions run against the files that actually ship.
+ *
+ * Two clip lists, because there are two kinds of raccoon. One a player can be
+ * carries all ten clips the interaction catalogue names. One a player only
+ * meets carries the four it actually plays — see `CONTRACT.metClips`.
  */
 
 import { describe, expect, it } from 'vitest';
 import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { inspectGlb, CONTRACT, type GlbReport } from './glb-contract.ts';
-import { PLAYABLE_CHARACTERS } from '../../packages/content/src/characters.ts';
+import { CHARACTERS } from '../../packages/content/src/characters.ts';
 
 const REPO = resolve(import.meta.dirname, '../..');
 
-const MODELS = PLAYABLE_CHARACTERS.map((character) => ({
+const MODELS = CHARACTERS.filter((character) => character.model !== null).map((character) => ({
   id: character.id,
-  path: resolve(REPO, 'apps/client/public', character.model.replace(/^\//, '')),
+  path: resolve(REPO, 'apps/client/public', (character.model ?? '').replace(/^\//, '')),
+  clips: character.playable ? CONTRACT.clips : CONTRACT.metClips,
 }));
 
-describe.each(MODELS)('$id.glb honours the model contract', ({ path }) => {
+describe.each(MODELS)('$id.glb honours the model contract', ({ path, clips }) => {
   // Read once per file; every assertion below reads the same report.
   const report = async (): Promise<GlbReport> => inspectGlb(path);
 
@@ -47,9 +52,9 @@ describe.each(MODELS)('$id.glb honours the model contract', ({ path }) => {
     expect(r.joints).toBeGreaterThan(0);
   });
 
-  it('carries exactly the clips the controller blends, each with keyframes', async () => {
+  it('carries exactly the clips its tier blends, each with keyframes', async () => {
     const r = await report();
-    expect([...r.clips].sort()).toEqual([...CONTRACT.clips].sort());
+    expect([...r.clips].sort()).toEqual([...clips].sort());
     expect(r.emptyClips).toEqual([]);
   });
 

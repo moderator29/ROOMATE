@@ -403,7 +403,7 @@ export class HouseConnection {
 
     // The SDK reconnects by itself, but only once a room has been up for five
     // seconds. A player who loses signal in a lift ten seconds after joining
-    // is exactly the case this demo has to survive, so the bar is one second.
+    // is exactly the case this game has to survive, so the bar is one second.
     room.reconnection.minUptime = 1000;
 
     const publish = (): boolean => {

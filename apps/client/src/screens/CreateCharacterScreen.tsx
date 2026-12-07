@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import { Crown, RotateCcw, Shuffle, Undo2 } from 'lucide-react';
 import {
   BUILD_RANGE,
-  DEMO_CHARACTERS,
+  PLAYABLE_CHARACTERS,
   PERSONALITIES,
   formatPercent,
   getCharacter,
@@ -275,7 +275,7 @@ export function CreateCharacterScreen(): React.JSX.Element {
             </h2>
 
             <div className={styles.row}>
-              {DEMO_CHARACTERS.map((character, i) => (
+              {PLAYABLE_CHARACTERS.map((character, i) => (
                 <div key={character.id} style={vars({ '--i': String(i) })} className={styles.slot}>
                   <OptionTile
                     label={character.name}

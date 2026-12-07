@@ -10,7 +10,7 @@
 
 import { useEffect, useState } from 'react';
 import { Play } from 'lucide-react';
-import { DEMO_CHARACTERS, type CharacterId, t } from '@roomate/content';
+import { PLAYABLE_CHARACTERS, type CharacterId, t } from '@roomate/content';
 import { normaliseRoomCode } from '@roomate/shared';
 import { unlockAudio, playSound } from '../audio/bus.ts';
 import { takenCharacters } from './config.ts';
@@ -30,7 +30,7 @@ export interface JoinGateProps {
 
 export function JoinGate({ initialCode, onJoin }: JoinGateProps): React.JSX.Element {
   const [name, setName] = useState('');
-  const [characterId, setCharacterId] = useState<CharacterId>(DEMO_CHARACTERS[0].id);
+  const [characterId, setCharacterId] = useState<CharacterId>(PLAYABLE_CHARACTERS[0].id);
   const [code, setCode] = useState(initialCode ?? '');
   /** True once the player has picked for themselves; we stop suggesting then. */
   const [chosen, setChosen] = useState(false);
@@ -45,7 +45,7 @@ export function JoinGate({ initialCode, onJoin }: JoinGateProps): React.JSX.Elem
     let live = true;
     void takenCharacters(initialCode).then((taken) => {
       if (!live || chosen || taken.length === 0) return;
-      const free = DEMO_CHARACTERS.find((character) => !taken.includes(character.id));
+      const free = PLAYABLE_CHARACTERS.find((character) => !taken.includes(character.id));
       if (free) setCharacterId(free.id);
     });
     return () => {
@@ -92,7 +92,7 @@ export function JoinGate({ initialCode, onJoin }: JoinGateProps): React.JSX.Elem
 
         <span className="join__label">Your raccoon</span>
         <div className="join__cast">
-          {DEMO_CHARACTERS.map((character) => (
+          {PLAYABLE_CHARACTERS.map((character) => (
             <button
               key={character.id}
               type="button"

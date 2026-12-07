@@ -11,7 +11,7 @@
 import {
   ACTION_COPY,
   APPROACH,
-  DEMO_CHARACTERS,
+  PLAYABLE_CHARACTERS,
   FLAT_3B,
   FLAT_ARGUMENT,
   GOAL_LABEL,
@@ -171,8 +171,8 @@ interface LocalState {
 }
 
 /** The other three raccoons, until the server tells us who is really here. */
-function demoRoommates(): Roommate[] {
-  return DEMO_CHARACTERS.map((character, index) => ({
+function startingRoommates(): Roommate[] {
+  return PLAYABLE_CHARACTERS.map((character, index) => ({
     id: character.id,
     name: character.name,
     level: 5 - index,
@@ -290,7 +290,7 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
     nextBubbleId: 1,
   };
 
-  const roommates = demoRoommates();
+  const roommates = startingRoommates();
   /**
    * The house seed, for the idle life. Same seed and same minute gives the
    * same raccoon the same scratch on every machine, which is what keeps the

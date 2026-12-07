@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   CHARACTERS,
-  DEMO_CHARACTERS,
+  PLAYABLE_CHARACTERS,
   DEFAULT_CHARACTER_ID,
   getCharacter,
   type CharacterId,
@@ -9,16 +9,16 @@ import {
 
 describe('the cast', () => {
   it('has three demo characters', () => {
-    expect(DEMO_CHARACTERS.map((c) => c.id)).toEqual(['boss', 'billpayer', 'freeloader']);
+    expect(PLAYABLE_CHARACTERS.map((c) => c.id)).toEqual(['boss', 'billpayer', 'freeloader']);
   });
 
   it('defaults to a character that is in the demo', () => {
-    const found = DEMO_CHARACTERS.find((c) => c.id === DEFAULT_CHARACTER_ID);
+    const found = PLAYABLE_CHARACTERS.find((c) => c.id === DEFAULT_CHARACTER_ID);
     expect(found).toBeDefined();
   });
 
   it('gives every demo character a model file', () => {
-    for (const c of DEMO_CHARACTERS) {
+    for (const c of PLAYABLE_CHARACTERS) {
       expect(c.model, `${c.id} has no model path`).toMatch(/^\/assets\/raccoon\/\w+\.glb$/);
     }
   });

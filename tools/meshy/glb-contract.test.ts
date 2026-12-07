@@ -8,11 +8,11 @@ import { describe, expect, it } from 'vitest';
 import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { inspectGlb, CONTRACT, type GlbReport } from './glb-contract.ts';
-import { DEMO_CHARACTERS } from '../../packages/content/src/characters.ts';
+import { PLAYABLE_CHARACTERS } from '../../packages/content/src/characters.ts';
 
 const REPO = resolve(import.meta.dirname, '../..');
 
-const MODELS = DEMO_CHARACTERS.map((character) => ({
+const MODELS = PLAYABLE_CHARACTERS.map((character) => ({
   id: character.id,
   path: resolve(REPO, 'apps/client/public', character.model.replace(/^\//, '')),
 }));

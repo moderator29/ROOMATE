@@ -14,7 +14,7 @@ describe('the room code alphabet', () => {
     }
   });
 
-  it('is long enough for a demo', () => {
+  it('is long enough to be unguessable', () => {
     expect(ROOM_CODE_ALPHABET.length ** ROOM_CODE_LENGTH).toBeGreaterThan(100_000);
   });
 });

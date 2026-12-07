@@ -9,7 +9,7 @@
 
 import {
   BUILD_RANGE,
-  DEMO_CHARACTERS,
+  PLAYABLE_CHARACTERS,
   PERSONALITIES,
   clampBuild,
   getCharacter,
@@ -93,7 +93,7 @@ export interface RandomDraft {
  * The name is the player's own, so randomise never touches it.
  */
 export function randomiseDraft(current: Draft, rng: RngState): RandomDraft {
-  const character = pick(rng, DEMO_CHARACTERS);
+  const character = pick(rng, PLAYABLE_CHARACTERS);
   const characterId = character.value?.id ?? current.characterId;
   const personality = pick(character.state, PERSONALITIES);
   const height = rollAxis(personality.state, BUILD_RANGE.height);

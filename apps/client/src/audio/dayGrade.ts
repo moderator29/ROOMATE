@@ -2,7 +2,7 @@
  * What the end of a day sounds like.
  *
  * The recap is the last thing a tester sees before deciding whether the
- * demo was any good, and until now it played one cheerful chime whatever
+ * build was any good, and until now it played one cheerful chime whatever
  * had happened. A flourish over a day that went badly reads as mockery, so
  * the grade picks the sound: a three-note landing that walks up for a day
  * that went well, and the same shape walked down, softer and lower, for one

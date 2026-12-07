@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { DEMO_CHARACTERS, formatList, formatNumber, t, type CharacterId } from '@roomate/content';
+import { PLAYABLE_CHARACTERS, formatList, formatNumber, t, type CharacterId } from '@roomate/content';
 import { Chip, Panel, RaccoonMark, Screen, cx, tap } from '../ui/index.ts';
 import { debugEnabled } from '../perf/stats.ts';
 import { RaccoonPreview } from './RaccoonPreview.tsx';
@@ -35,7 +35,7 @@ const ANGLES: readonly { readonly id: string; readonly label: string; readonly y
  */
 export function CharacterTestScreen(): React.JSX.Element {
   const back = useRouter((s) => s.back);
-  const [characterId, setCharacterId] = useState<CharacterId>(DEMO_CHARACTERS[0].id);
+  const [characterId, setCharacterId] = useState<CharacterId>(PLAYABLE_CHARACTERS[0].id);
   const [clip, setClip] = useState<StageClip>('idle');
   const [angleId, setAngleId] = useState('quarter');
   const [stats, setStats] = useState<StageStats | null>(null);
@@ -75,7 +75,7 @@ export function CharacterTestScreen(): React.JSX.Element {
       </div>
 
       <div className={styles.cast}>
-        {DEMO_CHARACTERS.map((character) => {
+        {PLAYABLE_CHARACTERS.map((character) => {
           const selected = character.id === characterId;
           return (
             <button

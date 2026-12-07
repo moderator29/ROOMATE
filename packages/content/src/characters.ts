@@ -55,8 +55,8 @@ export interface CharacterDef {
   readonly furColour: string;
   /** Accent used on the picker card, sampled from the character's outfit. */
   readonly accentColour: string;
-  /** Available in the Stage 0 demo picker. */
-  readonly inDemo: boolean;
+  /** Playable: has a finished model and appears in the picker. */
+  readonly playable: boolean;
   /** The character's own height and build, before the player edits them. */
   readonly build: CharacterBuild;
 }
@@ -69,7 +69,7 @@ export const CHARACTERS: readonly CharacterDef[] = [
     model: '/assets/raccoon/boss.glb',
     furColour: '#6b4330',
     accentColour: '#d9a227',
-    inDemo: true,
+    playable: true,
     // The Boss carries himself bigger than everyone else in the flat.
     build: { height: 1.06, girth: 1.08 },
   },
@@ -80,7 +80,7 @@ export const CHARACTERS: readonly CharacterDef[] = [
     model: '/assets/raccoon/billpayer.glb',
     furColour: '#8c8189',
     accentColour: '#2f3a56',
-    inDemo: true,
+    playable: true,
     // Lean and upright: the one who stands straight at the rent meeting.
     build: { height: 1.04, girth: 0.93 },
   },
@@ -91,7 +91,7 @@ export const CHARACTERS: readonly CharacterDef[] = [
     model: '/assets/raccoon/freeloader.glb',
     furColour: '#8a5a37',
     accentColour: '#f0a92b',
-    inDemo: true,
+    playable: true,
     // Shorter and heavier, which is what living off other people's food does.
     build: { height: 0.94, girth: 1.1 },
   },
@@ -102,33 +102,33 @@ export const CHARACTERS: readonly CharacterDef[] = [
     model: null,
     furColour: '#7d7a78',
     accentColour: '#8d3b34',
-    inDemo: false,
+    playable: false,
     build: { height: 1.02, girth: 1.02 },
   },
 ] as const;
 
-/** A character that is in the demo, and so is guaranteed to have a model. */
-export interface DemoCharacter extends CharacterDef {
+/** A character a player can actually be, and so is guaranteed to have a model. */
+export interface PlayableCharacter extends CharacterDef {
   readonly model: string;
 }
 
-function isDemoCharacter(character: CharacterDef): character is DemoCharacter {
-  return character.inDemo && character.model !== null;
+function isPlayableCharacter(character: CharacterDef): character is PlayableCharacter {
+  return character.playable && character.model !== null;
 }
 
-const [firstDemoCharacter, ...otherDemoCharacters] = CHARACTERS.filter(isDemoCharacter);
+const [firstPlayableCharacter, ...otherPlayableCharacters] = CHARACTERS.filter(isPlayableCharacter);
 
-if (!firstDemoCharacter) {
-  throw new Error('The demo cast is empty: no character has both inDemo and a model file.');
+if (!firstPlayableCharacter) {
+  throw new Error('No character is playable: none has both the flag and a model file.');
 }
 
 /**
  * Typed non-empty, so callers can take the first entry as a fallback without a
  * null check. characters.test.ts asserts the cast is the three raccoons.
  */
-export const DEMO_CHARACTERS: readonly [DemoCharacter, ...DemoCharacter[]] = [
-  firstDemoCharacter,
-  ...otherDemoCharacters,
+export const PLAYABLE_CHARACTERS: readonly [PlayableCharacter, ...PlayableCharacter[]] = [
+  firstPlayableCharacter,
+  ...otherPlayableCharacters,
 ];
 
 /** The pick a player gets before they choose anything. */

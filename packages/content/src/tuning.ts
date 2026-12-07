@@ -22,8 +22,8 @@ export interface TuningProfile {
 }
 
 export const DEFAULT_TUNING: TuningProfile = {
-  id: 'demo-default',
-  label: 'Flat 3B, demo lease',
+  id: 'standard-lease',
+  label: 'Flat 3B, standard lease',
   currency: 'RMC',
   clock: CLOCK,
   needs: NEEDS,

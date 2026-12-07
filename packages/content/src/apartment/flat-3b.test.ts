@@ -90,7 +90,7 @@ describe('Flat 3B', () => {
     }
   });
 
-  it('has a fridge that opens and closes, as the demo needs', () => {
+  it('has a fridge that opens and closes, as the flat needs', () => {
     const fridge = FLAT_3B.objects.find((o) => o.id === 'fridge');
     expect(fridge).toBeDefined();
     expect(fridge?.verbs).toContain('open');

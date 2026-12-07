@@ -272,7 +272,7 @@ app.get('/rooms/:code', (req, res) => {
       return;
     }
     // `taken` lets a joining player's picker default to a raccoon nobody in
-    // the flat is wearing, so a two-device demo does not show one character
+    // the flat is wearing, so two devices do not show one character
     // talking to itself. The room publishes it; we pass it through unchanged
     // and fall back to an empty list rather than guessing.
     const taken: unknown = (room.metadata as Record<string, unknown> | undefined)?.['taken'];

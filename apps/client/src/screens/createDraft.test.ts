@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BUILD_RANGE, DEMO_CHARACTERS, PERSONALITIES, clampBuild } from '@roomate/content';
+import { BUILD_RANGE, PLAYABLE_CHARACTERS, PERSONALITIES, clampBuild } from '@roomate/content';
 import { createRng } from '@roomate/sim';
 import {
   applyChange,
@@ -64,7 +64,7 @@ describe('randomise', () => {
       const rolled = randomiseDraft(named, rng);
       rng = rolled.rng;
       expect(rolled.draft.name).toBe('Bin Goblin');
-      expect(DEMO_CHARACTERS.some((c) => c.id === rolled.draft.characterId)).toBe(true);
+      expect(PLAYABLE_CHARACTERS.some((c) => c.id === rolled.draft.characterId)).toBe(true);
       expect(PERSONALITIES.some((p) => p.id === rolled.draft.personality)).toBe(true);
       expect(clampBuild(rolled.draft.build)).toEqual(rolled.draft.build);
       expect(rolled.draft.build.height).toBeGreaterThanOrEqual(BUILD_RANGE.height.min);
@@ -89,7 +89,7 @@ describe('randomise', () => {
 
 describe('a reset control', () => {
   it('goes back to the build the character was drawn with', () => {
-    for (const character of DEMO_CHARACTERS) {
+    for (const character of PLAYABLE_CHARACTERS) {
       expect(defaultBuildFor(character.id)).toEqual(character.build);
     }
   });

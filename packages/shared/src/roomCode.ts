@@ -11,7 +11,7 @@
  * - **Y is out**: it reads as a vowel in too many languages for a global game.
  *
  * That leaves 19 letters and 19^4 = 130,321 codes, which is far more than a
- * demo needs and short enough to read aloud. A small deny list removes the
+ * the game needs and short enough to read aloud. A small deny list removes the
  * handful of consonant skeletons that still read as something unpleasant.
  */
 

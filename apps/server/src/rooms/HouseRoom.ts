@@ -77,7 +77,7 @@ export const MAX_ROOMS = 250;
 const MAX_REPORTS_KEPT = 200;
 
 /** The only place there is in Stage 0: Flat 3B. */
-const DEMO_LOCATION_ID = 'flat-3b';
+const HOME_LOCATION_ID = 'flat-3b';
 
 interface PendingInput {
   x: number;
@@ -358,7 +358,7 @@ export class HouseRoom extends Room<{ state: HouseState }> {
     if (!player) return;
 
     // A deliberate leave goes straight away. A dropped connection gets a
-    // window to come back to the same raccoon, as the demo brief asks.
+    // window to come back to the same raccoon, as the brief asks.
     if (code === CloseCode.CONSENTED) {
       this.#remove(client.sessionId);
       return;
@@ -398,7 +398,7 @@ export class HouseRoom extends Room<{ state: HouseState }> {
       .map((player) => player.characterId);
     await this.setMetadata({
       code: this.#code,
-      locationId: DEMO_LOCATION_ID,
+      locationId: HOME_LOCATION_ID,
       taken: [...new Set(taken)],
     });
   }

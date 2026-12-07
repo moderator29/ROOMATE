@@ -2741,3 +2741,43 @@ the camera lane's files.
 - [ ] **Sky over the landing walls.** A band of backdrop blue sits above the
       2.6 m wall at every size. First item in this lane's `docs/IDEAS.md`
       block.
+
+## Lane K — places that sell things (2026-12-07)
+
+The retail layer on Market Row: six venues, one catalogue, one purchase path.
+
+- [x] A venue is data (`packages/world/src/venue.ts`), stocking from the one
+      catalogue by shelf rules — category, depth, which end of the price list.
+      Six venues with real, different stock: market 69 lines, corner shop 31,
+      grocer 55, clothing 36, hardware 37, showroom 62.
+- [x] Prices that make walking worth it: market ×0.72 and furthest, corner
+      shop ×1.28 and next door, grocer ×0.94 in between. The counter compares
+      the same line at three venues and says what the walk saves.
+- [x] Buying goes through the one purchase path (`buyItem`), with the venue's
+      unit price passed in. Nothing forked.
+- [x] Six keepers with names, colours, and a greeting, a haggle refusal and a
+      goodbye each, drawn from the personality and speech systems.
+- [x] The grocer has an inside: `packages/content/src/city/grocer.ts`, built
+      from the existing kit, shelves carrying the venue's own stock, counter,
+      till and door. Zero downloaded bytes.
+- [x] Opening hours on the sim clock. Second Thread trades mornings only, so
+      there is a shut shop on the street from the first minute, and a shut
+      shop says when it opens before it is touched.
+- [x] **Live bug: shops not opening.** The market had no counter at all —
+      `buildingFor` matched a building's `venue.ref`, and the market hall's
+      ref belonged to the market's own rules. It matches by address now. The
+      sim clock was proved to run outside the flat first: standing on the
+      street the market read "Open until 16:00" and shut itself at 16:00.
+- [x] The overlapping shop blocks: `SHOP_LOTS`, measured, with a guard test.
+- [x] Staples, so the kitchen's simplest meal is one stop (with Lane N).
+- [x] Walked end to end in `tests/e2e/venues.spec.ts`: out of the flat, down
+      the stair, onto the Row, up to a counter, compare, buy, own it, coins
+      gone. Three tests, green against a built client.
+- [x] Shots at the five sizes in `docs/screens/laneK/`.
+- [ ] **The keeper is two boxes and a blob.** It reads as a person behind a
+      counter at this camera distance and no further. Wants the real raccoon
+      rig when one is cheap enough to instance.
+- [ ] **The market's keeper stands at the end of the stall, not behind it.**
+      The market lane's tabletop is a low canopy and anything behind it is
+      hidden. It wants one owner for that whole stall, not two lanes drawing
+      furniture at the same spot.

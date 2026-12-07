@@ -28,7 +28,7 @@ it is on `main`, built, and visible in a screenshot somebody looked at.
 | 7 | Paying for a cab should feel like paying | Lane I | In progress — `FEEL.md` §8 |
 | 8 | The camera zooms out until the raccoon is gone | Lane R | Started today |
 | 9 | Pause should help you understand the game; more inner navigation | Lane S | Started today |
-| 10 | Shops do not open | Lane K | In progress — live bug |
+| 10 | Shops do not open | Lane K | Cause found and fixed on the branch, proved by a walked test; waiting on `main` |
 | 11 | The wall frame blinks | Lane P | Not yet started |
 | 12 | Message other characters; they are real people behind them | Lane T | Spawning — see `FEEL.md` §12 |
 | 13 | Send money to another player | Lane T | Spawning |

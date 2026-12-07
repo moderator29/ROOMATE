@@ -1234,3 +1234,271 @@ happen. Most of these flows exist as screens and not as journeys.
      Come back after a day and the flat should tell you what happened while
      you were gone, in a readable card, not silently catch up.
      *medium* — `packages/sim`, `state/`
+
+---
+
+## 7. Multiplayer and other people
+
+FEEL §12 is the founder's biggest idea: the raccoon beside you is somebody
+else playing, you can deal with them directly, and money moves between
+players. The server half is further along than the queue suggests —
+`apps/server/src/rooms/social.ts` has reach checks, daily caps, mute and
+report, a fixed gift table whose prices only the server knows, and a
+25-line phrasebook so no free text ever crosses the wire. That phrasebook
+is a genuinely good safety decision and should be defended, not replaced.
+What is missing is everything a player can see.
+
+179. **The Together screen is not reachable from anywhere.** ★
+     It compiles, it is tested, and no route reaches it. The highest-value
+     hour in this section is wiring it to the raccoon standing in front of
+     you and photographing the result.
+     *small* — `screens/together/`, `app/`
+
+180. **You cannot tell a player from a passer-by.** ★
+     FEEL §12 asks for presence to be felt. A player gets a warm nameplate
+     with a live dot and a soft rim light; an AI raccoon gets neither. One
+     glance, one answer.
+     *small* — `hud/Nameplates.tsx`, `scene/Roommates.tsx`
+
+181. **Send and Ask should reach the raccoon in front of you.** ★
+     They are built, tested, and only reach flatmates. The server already
+     resolves a gift to a nearby session. This is the mechanic he named.
+     *medium* — `screens/SendScreen.tsx`, `apps/server/src/rooms/social.ts`
+
+182. **Giving must be a visible act in the world.**
+     Not a form. The two raccoons face each other, one holds something out,
+     the coins leave one jar and land in the other, both see it. A transfer
+     that happens on a screen is a bank; a transfer that happens between two
+     bodies is a friendship.
+     *medium* — `scene/`, `screens/together/`
+
+183. **The phrasebook should be a wheel under the thumb, not a list.**
+     Five groups, five lines each, opened with one thumb and chosen with the
+     same gesture. A conversation on a phone has to be faster than typing or
+     nobody has one.
+     *medium* — `ui/RadialMenu.tsx`, `screens/together/`
+
+184. **Phrases should be said out loud, over the head.**
+     In the world, for three seconds, with the speaker's name. A chat log is
+     a different game. `SpeechLayer.tsx` already does the drawing.
+     *small* — `hud/SpeechLayer.tsx`
+
+185. **Nobody reads the reports.** ★
+     `social.ts` records them and there is no queue, no reviewer, no action.
+     Before this ships to strangers, decide who reads them, what happens, and
+     how a player is told. A report nobody reads is worse than no report
+     button, because it promises protection.
+     *medium* — `apps/server/src/`, `docs/technical/SECURITY.md`
+
+186. **Say the safety floor out loud, in the game.**
+     One short screen: what can be said here, what cannot happen to you, what
+     the buttons do. Players trust a game that explains its own limits, and
+     the limits here are unusually strong.
+     *small* — `screens/`, `packages/content/src/copy.ts`
+
+187. **A per-player daily receiving cap, not only a giving cap.**
+     Caps on what you can give stop one player being drained. They do not
+     stop many accounts funnelling into one. Cap what one player can receive
+     per day too, and log the pattern.
+     *small* — `apps/server/src/rooms/social.ts`
+
+188. **A new player cannot be a target on day one.**
+     No giving or receiving before a small amount of play. It costs nothing
+     and removes the obvious abuse of fresh accounts.
+     *small* — `apps/server/src/rooms/social.ts`
+
+189. **Other raccoons must never teleport.**
+     CLAUDE.md §13 asks for interpolation. Any remote raccoon's position
+     should be buffered and smoothed with a short delay, and a disconnection
+     should fade rather than vanish.
+     *medium* — `apps/client/src/net/`
+
+190. **A reconnect that is explained.**
+     If the room drops, say so quietly in the corner, show the attempt, and
+     say when it is back. Silent desync is the worst multiplayer bug because
+     it looks like a broken game.
+     *small* — `net/`
+
+191. **The Roommates panel needs a live presence dot.**
+     Proposed in `IDEAS.md` and still unbuilt; with real players it stops
+     being nice and starts being necessary.
+     *small* — `hud/RoommatePanel.tsx`
+
+192. **A flat you can invite somebody into.**
+     Room codes exist and are minted by the server. What is missing is the
+     social act: a code you can show a friend on one screen, large, with a
+     "they are in" moment when they arrive.
+     *small* — `net/JoinGate.tsx`
+
+193. **A visitor should be able to do something in your flat.**
+     Today a guest can walk around. Let them help: do a chore, cook, leave a
+     thing behind. Being useful in someone else's flat is the whole promise.
+     *medium* — `packages/sim`, `apps/server/src/rooms/HouseRoom.ts`
+
+194. **A trace of visitors after they leave.**
+     A note on the board, a mug they left, a line in the Trail. The flat
+     should remember people.
+     *small* — `packages/sim`
+
+195. **Show the other player's name the way they chose it.**
+     Names are player-written; they are also the one free-text surface in the
+     game. Filter at creation, keep a reserved list, and allow a rename.
+     *small* — `screens/CreateCharacterScreen.tsx`, `apps/server/src/`
+
+196. **Emotes are a language; give them a proper set.**
+     Eight, readable at distance, each with a pose and a sound: wave, nod,
+     shrug, laugh, sulk, thumbs, applaud, point. Pointing in particular lets
+     two players coordinate without words.
+     *medium* — `packages/content/src/emotes.ts`, `scene/studio/gesturePose.ts`
+
+197. **Let two raccoons do a thing together.**
+     Sit on the same sofa, cook one meal, carry one heavy thing, watch the
+     same television. Co-presence without co-action is just two people in a
+     room.
+     *large* — `packages/sim`, `apps/server/src/rooms/HouseRoom.ts`
+
+198. **A friends list that is a real list of real people.**
+     Proposed before and still owed. Who you have met, where, and when. A
+     game about flatmates whose friends list is empty is telling on itself.
+     *medium* — `screens/FriendsScreen.tsx`, `apps/server/src/`
+
+199. **A greeting should be a handshake, not a button.**
+     Both raccoons should acknowledge: one offers, the other answers, and the
+     "met" state only sets if both do. It takes the social system from
+     broadcast to exchange.
+     *medium* — `packages/sim`, `scene/`
+
+200. **Rank the week by something social.**
+     Ranks today measure survival. Add one board that measures generosity —
+     coins given, chores covered, flatmates nursed — and the game's values
+     change for the better.
+     *medium* — `screens/LeaderboardScreen.tsx`, `packages/sim`
+
+---
+
+## 8. Sound and feedback
+
+This section has no owner. `apps/client/src/audio` holds a real bus, 29
+generated sounds, a feedback table that maps intent to sound and haptic,
+footsteps by surface, and four room tones. There is no music, no street, no
+shop, no weather, no door, no till, and no reaction in the world to most
+things a player does. CLAUDE.md §13 asks that every interaction give
+feedback. Most give none.
+
+201. **Give the game music.** ★
+     There is not one musical cue in the build. Three pieces is enough to
+     change everything: a title theme, a warm daytime bed for the flat, and a
+     night version of the same. Generated or CC0, logged in `ASSETS.csv`.
+     *large* — `tools/audio/`, `apps/client/src/audio/`
+
+202. **One stinger for arriving home and one for leaving.** ★
+     Two seconds each. They are what tells a player a chapter changed, and
+     they are the cheapest production value in audio.
+     *small* — `audio/sounds.ts`
+
+203. **An ambience per place, crossfaded on transition.**
+     Flat, landing, street, shop, market, night. Room tone exists for the
+     flat's rooms; everywhere else is silent.
+     *medium* — `audio/roomTone.ts`, `world/place/`
+
+204. **Every door, drawer, fridge and cupboard makes two sounds.**
+     Open and close. `fridgeOpen` and `fridgeClose` exist and nothing else
+     does. A flat where handling objects is silent cannot feel physical.
+     *small* — `audio/sounds.ts`, `game/PropAnimator.tsx`
+
+205. **A till sound, and coins leaving.** ★
+     FEEL §8 asks that money be felt. Sound is half of feeling it: a till, a
+     coin drop, a heavier sound for a large amount.
+     *small* — `audio/sounds.ts`, `ui/CoinChip.tsx`
+
+206. **Footsteps should change outdoors.**
+     Four surfaces exist indoors. Pavement, road, gravel, stairs, puddle.
+     Stairs in particular: a climb you can hear is a climb you believe.
+     *small* — `audio/surface.ts`
+
+207. **The raccoon should make small noises.**
+     A breath on effort, a grunt sitting down, a yawn, a sigh when a need is
+     low, a noise of approval when fed. Non-verbal, country-neutral, and it
+     carries more personality than any line of text.
+     *medium* — `audio/`, `packages/content/src/`
+
+208. **Sound tells you about needs before the bar does.**
+     A stomach, a cough, a slower breath. The audio layer should be the first
+     warning system, with the bar as confirmation.
+     *small* — `audio/`, `packages/sim`
+
+209. **The hour should be audible.**
+     A distant chime or a change in the bed at dawn, noon, dusk and midnight.
+     `hour` is already a sound id and almost nothing uses it.
+     *small* — `audio/`, `packages/sim`
+
+210. **A sound budget written down, and one mixer.**
+     Named in `IDEAS.md` and still unwritten. Levels per channel, maximum
+     concurrent voices, what ducks what. Without it the first busy street
+     will be a wall of noise.
+     *small* — `docs/`, `audio/bus.ts`
+
+211. **Music ducks for speech and for money.**
+     The bus already ducks for effects. Make the rule explicit: anything the
+     player must notice lowers the bed by 6 dB for its duration.
+     *tiny* — `audio/bus.ts`
+
+212. **Haptics on the six moments that matter.**
+     Buy, receive, refuse, complete, arrive, fail. `haptics.ts` exists;
+     almost nothing calls it. On a phone, a buzz does what a sound does when
+     the room is loud.
+     *small* — `ui/haptics.ts`
+
+213. **Every refusal must answer.**
+     A tap that does nothing is the worst feedback in a game. Every refusal
+     gets a sound, a shake of the control, and one line of why.
+     *small* — `ui/feedback.ts`, `hud/ActionPrompt.tsx`
+
+214. **A sound for a chore finishing that is worth hearing twice a minute.**
+     Short, warm, rising, not a chime. The player will hear it thousands of
+     times; it should be composed, not chosen.
+     *small* — `tools/audio/make-sounds.ts`
+
+215. **Spatialise what is in the room.**
+     The television, the kettle, the fridge hum, another raccoon's steps,
+     panned and attenuated by distance. Howler supports it and the flat is
+     small enough that it will read immediately.
+     *medium* — `audio/bus.ts`
+
+216. **Weather audio before weather visuals.**
+     Rain on the window is half the effect of rain and a fraction of the
+     cost. Ship the sound first.
+     *small* — `audio/`
+
+217. **The street crowd as a sound, not as models.**
+     A murmur bed that rises with the number of nearby raccoons makes a
+     street feel populated even before the walkers are built.
+     *small* — `audio/`
+
+218. **A mute that a player can reach in one tap.**
+     Many people play with sound off because turning it off is buried.
+     A speaker glyph in the status bar, remembered.
+     *tiny* — `hud/`, `audio/bus.ts`
+
+219. **Test that sound actually plays, in CI.**
+     Count the calls, not the waveform: a Playwright test that asserts a
+     tap, a buy and a chore each triggered a sound call. Audio regressions
+     are otherwise invisible until somebody plays with headphones.
+     *small* — `tests/e2e/`
+
+220. **Give feedback a shared "answer" component.**
+     Sound, haptic, a flash on the element and a world mark should be one
+     call, not four. `ui/feedback.ts` is the right place and is only
+     half-used.
+     *small* — `ui/feedback.ts`
+
+221. **Nothing should happen in the world without a mark above the head.**
+     CLAUDE.md §13 lists four kinds of feedback; the overhead mark is the one
+     with no implementation. A small icon that rises and fades on every
+     completed action, for every raccoon, is how a busy flat stays legible.
+     *small* — `hud/SpeechLayer.tsx`, `scene/`
+
+222. **A settings page that previews what it changes.**
+     Each volume slider should play its own channel's sample as it moves.
+     It is three lines and it is how people learn what the sliders do.
+     *tiny* — `screens/SettingsScreen.tsx`

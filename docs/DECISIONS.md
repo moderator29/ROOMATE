@@ -1370,3 +1370,89 @@ plural in a screen is not translatable.
 **Names are ours: the Kerb, a Flag, the Loop, and seven invented stops.** No
 real operator, network, carrier or landmark is named, and the lexicon in
 `docs/world/NAMING.md` gains them.
+
+---
+
+## 2026-12-07 — Life beyond the flat is one system: a Spell
+
+The founder asked for six things: illness and the clinic, nights out,
+neighbour rows, being taken in and questioned, being away for a while and
+having to rebuild, and school. Six systems would have been six half
+features and no game, so they are one.
+
+**A Spell is a stretch of life that takes a raccoon out of the ordinary.**
+Every one of the six is the same shape: a raccoon leaves ordinary life for
+a while, something is at stake, sim days pass, coins and needs and bonds
+move, the other roommates feel the absence, and the raccoon comes back
+changed. So that is what was built, once, in
+`packages/content/src/life/types.ts` and `packages/sim/src/life`.
+
+A Spell is a stack of **stages**. A stage runs for a number of sim days,
+bends the needs while it runs (`needRate` and `needGain`, in exactly the
+shape `stepNeeds` already takes), says whether the raccoon is out of the
+flat, and hands on — to another stage, or to an **ending**. What it hands
+on to can depend on **care**: the points the flat put in by looking after
+them. Anyone can take an **action** on a Spell; an action is data with its
+own stage list, its own price, its own need deltas and its own bond.
+
+A seventh kind of trouble is therefore a data file, not a subsystem.
+
+**Two chapters are drawn end to end, four are laid in.** Illness and the
+Mend is the involuntary one; a night out at the Tin Lantern is the chosen
+one. Between them they exercise every part of the framework — risk-driven
+onset and quoted onset, care that changes the ending, a stage away from
+the flat and a stage at home, a bill and a ticket price. The neighbour row,
+the Watchhouse, a stretch away and the Night Class are written as data
+against the same framework and carry `drawn: false`, so `drawnSpells()`
+leaves them out and no screen can offer a button with nothing behind it —
+the Den's rule. Each carries `owedBy`, naming who owns the gap.
+
+**Nothing happens without warning and without a way to act.** Illness is
+never a dice roll: `illnessRisk` is a weighted sum of four things already
+on the player's own HUD — going hungry, not washing, never sleeping, and a
+flat nobody cleans — and it hands back every cause it counted so the screen
+can name them. One neglected need can never reach the warning line: the
+heaviest weight is 0.30 against a warning at 0.45. It takes two kinds of
+neglect. The roll is only taken when a sim day turns, so an afternoon of
+bad decisions can still be fixed by bedtime. A night out quotes its total,
+line by line, on the button that buys it.
+
+**The money, against the economy that already exists.** Rent is 1,200 every
+seven days, a tenant starts with 250, and a sensibly worked week brings in
+about 1,845 — so a day of work is worth about 264 and the weekly surplus
+after rent is about 645.
+
+- A remedy, taken while it is still a sniffle, is **60**.
+- Walking into the Mend is **420**: seven times the remedy, which is the
+  whole lesson, and a third of a rent.
+- Being carried in is **560** plus two days of work missed, about **1,088**
+  all told. That is more than half a rent and less than a week's wage: it
+  hurts, and two weeks of surplus clears it. It is not a dead end.
+- A night out is **100** alone, **175** with one roommate, **250** with
+  both: the door per head, a round for everybody who came, and one ride
+  home. The biggest possible night, with a second round bought, is 340 —
+  still inside one week's surplus. A careful raccoon goes out weekly.
+
+**A price is resolved from the definition, server-side, and never travels
+on a client message.** `actOnSpell` reads `costMinor` off the action and
+`quoteNight` builds the quote out of `LIFE.night`. The client says "I did
+this" and how many roommates came; what it cost is worked out from the
+data. The only figure that goes the other way is what is in the purse, and
+all that can do is get a player refused for something they could afford.
+
+**The others feel it.** `burdenOf` turns the days a raccoon is away into
+their share of the rent — `ECONOMY.rentAmount / rentEveryDays / 3`, about
+57 a day — and the chores nobody is doing. Looking after somebody moves the
+bond for the raccoon who turned up; a whole Spell with nobody helping takes
+bond off everybody. That is the flat share, as a rule rather than a mood.
+
+**Everything is ours and country-neutral.** The Mend is a room on the Row
+with a kettle. The Tin Lantern is a room over a shop with one good song.
+The Watchhouse is a bench and a cup of tea. No real force, agency, clinic,
+school, club, brand or place is named, nothing is topical, and
+`packages/content/src/life/life.test.ts` fails the build on a currency
+symbol, a pictograph or a line over twelve words — in the Spell data and in
+the copy table alike.
+
+**The lexicon gains:** *a Spell*, *Life* (the screen), *looking after*,
+*the Mend*, *the Tin Lantern*, *the Watchhouse*, *the Night Class*.

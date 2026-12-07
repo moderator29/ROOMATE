@@ -24,6 +24,7 @@ import { useEffect } from 'react';
 import { create } from 'zustand';
 import { z } from 'zod';
 import {
+  CHARACTERS,
   ECONOMY,
   ILLNESS,
   NIGHT_OUT,
@@ -332,6 +333,23 @@ export function useLifeInStep(): void {
   useEffect(() => {
     tick();
   }, [tick, clock.day, clock.minuteOfDay]);
+}
+
+/**
+ * A raccoon's name with the article off: "Bill-Payer", not "The Bill-Payer".
+ *
+ * Three names side by side in a segmented control are three truncated names
+ * at 360 pixels wide, and a name cut to "The Bill-Pa…" tells a player
+ * nothing. The full name is still what every other screen uses.
+ */
+export function shortName(id: string): string {
+  const full = CHARACTERS.find((one) => one.id === id)?.name ?? id;
+  return full.replace(/^The\s+/, '');
+}
+
+/** The full name, for a sentence. */
+export function fullName(id: string): string {
+  return CHARACTERS.find((one) => one.id === id)?.name ?? id;
 }
 
 /** How clean the flat is, with the opening figure before it has ever run. */

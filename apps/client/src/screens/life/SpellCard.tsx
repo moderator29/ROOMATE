@@ -14,7 +14,6 @@
 
 import { Clock, HandHeart, House, TriangleAlert, Users } from 'lucide-react';
 import {
-  CHARACTERS,
   formatNumber,
   tl,
   type CharacterId,
@@ -25,14 +24,10 @@ import {
 import { actionsFor, burdenOf, hoursLeft, stageOf, type SimClock } from '@roomate/sim';
 import { Badge, Button, Meter, Panel, SegmentedControl } from '../../ui/index.ts';
 import { Coins } from '../parts/Coins.tsx';
-import { CARERS, PLAYER } from './lifeStore.ts';
+import { CARERS, PLAYER, fullName, shortName } from './lifeStore.ts';
 import styles from './life.module.css';
 
 const ICON = 18;
-
-function nameOf(id: string): string {
-  return CHARACTERS.find((one) => one.id === id)?.name ?? id;
-}
 
 export interface SpellCardProps {
   readonly def: SpellDef;
@@ -136,7 +131,7 @@ export function SpellCard({
           <HandHeart size={ICON} strokeWidth={2.6} />
           {spell.helpers.length === 0
             ? tl('life.alone')
-            : tl('life.helpers', { names: spell.helpers.map(nameOf).join(' · ') })}
+            : tl('life.helpers', { names: spell.helpers.map(fullName).join(' · ') })}
         </p>
         {refusal === null ? null : (
           <p className={styles.refusal} data-testid="life-refusal">
@@ -146,7 +141,7 @@ export function SpellCard({
         )}
       </Panel>
 
-      <div className={styles.wide}>
+      <div className={mine.length > 0 && theirs.length > 0 ? styles.wide : undefined}>
         {mine.length === 0 ? null : (
           <Panel title={tl('life.you.heading')}>
             <ActionList actions={mine} by={PLAYER} onAct={onAct} testId="life-mine" />
@@ -158,7 +153,7 @@ export function SpellCard({
             <div className={styles.who}>
               <SegmentedControl<CharacterId>
                 label={tl('life.others.heading')}
-                options={CARERS.map((who) => ({ id: who, label: nameOf(who) }))}
+                options={CARERS.map((who) => ({ id: who, label: shortName(who) }))}
                 value={carer}
                 onChange={onCarer}
                 block

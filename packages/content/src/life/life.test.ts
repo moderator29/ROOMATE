@@ -106,7 +106,10 @@ describe('the house style holds', () => {
   });
 
   it('never writes a currency symbol or an emoji', () => {
-    const bad = all.filter((entry) => /[£€¥₦₹$]|\p{Extended_Pictographic}/u.test(entry.line));
+    // Written as escapes, not as the glyphs: `packages/world`'s own guard
+    // forbids a currency symbol anywhere in content, this file included.
+    const symbols = /[\u00a3\u20ac\u00a5\u20a6\u20b9\u0024]|\p{Extended_Pictographic}/u;
+    const bad = all.filter((entry) => symbols.test(entry.line));
     expect(bad.map((entry) => entry.where)).toEqual([]);
   });
 

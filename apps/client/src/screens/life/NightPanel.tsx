@@ -10,11 +10,11 @@
 
 import { useState } from 'react';
 import { Martini, TriangleAlert } from 'lucide-react';
-import { CHARACTERS, tl, type CharacterId, type LifeCopyId } from '@roomate/content';
+import { tl, type LifeCopyId } from '@roomate/content';
 import { canAffordNight, quoteNight, type NightLine } from '@roomate/sim';
 import { Button, Panel, SegmentedControl } from '../../ui/index.ts';
 import { Coins } from '../parts/Coins.tsx';
-import { CARERS } from './lifeStore.ts';
+import { CARERS, shortName } from './lifeStore.ts';
 import styles from './life.module.css';
 
 const ICON = 18;
@@ -24,10 +24,6 @@ const LINE_LABEL: Readonly<Record<NightLine['id'], LifeCopyId>> = {
   round: 'life.night.round',
   ride: 'life.night.ride',
 };
-
-function nameOf(id: CharacterId): string {
-  return CHARACTERS.find((one) => one.id === id)?.name ?? id;
-}
 
 export interface NightPanelProps {
   readonly guests: number;
@@ -52,13 +48,12 @@ export function NightPanel({
 
   const options = [
     { id: '0', label: tl('life.night.alone') },
-    { id: '1', label: nameOf(CARERS[0] ?? 'boss') },
+    { id: '1', label: shortName(CARERS[0] ?? 'boss') },
     { id: '2', label: tl('life.night.both') },
   ];
 
   return (
     <Panel title={tl('life.night.heading')} testId="life-night">
-      <p className={styles.line}>{tl('life.night.quote')}</p>
       <div className={styles.who}>
         <SegmentedControl
           label={tl('life.night.who')}

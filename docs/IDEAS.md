@@ -1193,3 +1193,40 @@ Five, cheapest first. None is in flight; all need a yes.
   should carry "opens at" so a player never spends a sim hour walking to a
   closed door. Small: the data is already in `venue.hours` and the pin is
   already drawn.
+
+---
+
+## Lane Q — life beyond the flat (2026-12-07)
+
+1. **Let the roommates have Spells too, not only the player.** The whole
+   framework already takes a `who`, and `actionsFor` already offers a
+   different list to whoever is looking. Today only the player falls ill.
+   Turn it round once — the Freeloader goes down with something and the
+   player is the one deciding whether to bring soup — and the flat share
+   stops being a backdrop. *Medium: a second Spell slot in the store, and a
+   roommate picker on the Life screen. No new rules.*
+
+2. **Walk to the Mend and the Tin Lantern.** Both carry a `placeKey` that
+   nothing can reach yet, so today a Spell is entered from a screen. Give
+   them addresses and the chapter becomes a journey: the walk there while
+   ill, the queue, the walk home at three in the morning. *Medium, and it
+   needs the city lane to declare two places first.*
+
+3. **Illness is catching.** One ill raccoon in a flat nobody has cleaned
+   should raise everybody else's risk a little, and a roommate who sat with
+   them should take a little more of it. It costs one term in
+   `illnessRisk`, it makes looking after somebody a real decision rather
+   than a free bond, and it is the most game-like thing on this list.
+   *Small.*
+
+4. **Lights Out should name the Spell.** The day card sums up chores, coins
+   and the flat, and says nothing about the two days a raccoon spent at the
+   Mend — which was the only thing that happened. One line, read off the
+   Spell's stage. *Small, but `state/lightsOut.ts` is Lane B's file.*
+
+5. **A night out should be a scene, not a screen.** Work already runs a
+   shift as beats, one decision at a time, and a night out is the same
+   shape: who you end up talking to, whether you stay for one more, who you
+   lose on the way home. The data is already stages and actions; it wants
+   the beats treatment and a room to stand in. *Large, and the best
+   argument for building the Tin Lantern as a place.*

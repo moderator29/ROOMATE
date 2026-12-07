@@ -85,6 +85,21 @@ corner — and a job is named after the work, never after who owns it.
 | **the Shelf** | Dry storage. Holds fourteen things. |
 | **the Chiller** | Cold storage. Holds ten, and keeps them three times as long. |
 
+### Life beyond the flat
+
+| Our name | What it is | Never call it |
+| --- | --- | --- |
+| **a Spell** | One stretch of life that takes a raccoon out of the ordinary: ill, out, away, studying. | An event, an episode, a quest |
+| **Life** | The screen: what is catching up with you, what is on tonight, and who is helping. | Status, Health, Activities |
+| **looking after** | What the others do for a raccoon in a Spell. It counts. | Caring, nursing, healing |
+| **the Mend** | Where a properly ill raccoon is seen and kept a day. | A hospital, a clinic, a surgery |
+| **the Tin Lantern** | A room over a shop, sticky floor, one good song. | A club, a bar, a venue name |
+| **the Watchhouse** | A bench, a blanket and a cup of tea, after an incident. | Any real force, station or agency |
+| **the Night Class** | Two evenings a week over the market hall, with an exam. | A school, a college, a university |
+
+No institution in ROOMATE is a real one. A place a Spell happens at is
+invented, reads international, and is named for what it does.
+
 ---
 
 ## When a new thing needs a name

@@ -47,11 +47,12 @@ export const LIFE_COPY = {
   'life.others.heading': 'What the flat can do',
   'life.ending.heading': 'How it ended',
   'life.ending.done': 'Done',
+  'life.ending.stuck': 'That stuck with: {names}',
   'life.cost': 'Costs',
   'life.free': 'Costs nothing',
   'life.away': 'Away from the flat',
   'life.burden.heading': 'While you are out of it',
-  'life.burden.rent': 'Their rent share, per day',
+  'life.burden.rent': 'Their rent share so far',
   'life.burden.chores': 'Chores nobody is doing',
 
   /* --------------------------------------------------------------- a night */

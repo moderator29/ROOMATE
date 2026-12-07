@@ -16,9 +16,9 @@
  */
 
 import { useEffect, useState } from 'react';
-import { HeartPulse } from 'lucide-react';
-import { spellById, tl, type CharacterId } from '@roomate/content';
-import { clockPhase, illnessRisk } from '@roomate/sim';
+import { HandHeart, HeartPulse } from 'lucide-react';
+import { NEED_KEYS, spellById, tl, type CharacterId } from '@roomate/content';
+import { clockPhase, createNeeds, illnessRisk } from '@roomate/sim';
 import { Button, EmptyState, Panel, Screen } from '../../ui/index.ts';
 import { useGameStore } from '../../game/store.ts';
 import { useProfile } from '../../state/profile.ts';
@@ -27,7 +27,7 @@ import { SubHeader } from '../SubHeader.tsx';
 import { NightPanel } from './NightPanel.tsx';
 import { SpellCard } from './SpellCard.tsx';
 import { WellPanel } from './WellPanel.tsx';
-import { CARERS, cleanlinessNow, useLife, useLifeInStep } from './lifeStore.ts';
+import { CARERS, cleanlinessNow, fullName, useLife, useLifeInStep } from './lifeStore.ts';
 import type { SpellRefusalId } from '@roomate/sim';
 import styles from './life.module.css';
 
@@ -77,6 +77,11 @@ function useLifeHarness(): void {
       }
     }
 
+    // A raccoon who has been living badly, for photographing the warning.
+    if (query.get('life') === 'risk') {
+      useGameStore.getState().patch({ needs: createNeeds({ hunger: 8, hygiene: 12, energy: 16 }) });
+    }
+
     if (query.get('life') === 'ill') fallIll();
   }, [fallIll]);
 }
@@ -98,6 +103,20 @@ export function LifeScreen(): React.JSX.Element {
   const act = useLife((s) => s.act);
   const clearEnding = useLife((s) => s.clearEnding);
 
+  const patch = useGameStore((s) => s.patch);
+
+  /*
+   * The flat's meters are all zero until the flat has run, which is the
+   * store's opening value and not a starving raccoon. Read as risk it would
+   * tell a player who has just arrived that they are about to go down with
+   * something, under a panel saying nothing is wrong with them. The needs
+   * model's own opening figures are written in once instead, the way the
+   * Larder already does it.
+   */
+  useEffect(() => {
+    if (NEED_KEYS.every((key) => needs[key] === 0)) patch({ needs: createNeeds() });
+  }, [needs, patch]);
+
   const [carer, setCarer] = useState<CharacterId>(CARERS[0] ?? 'boss');
   const [refusal, setRefusal] = useState<string | null>(null);
 
@@ -113,6 +132,14 @@ export function LifeScreen(): React.JSX.Element {
           <Panel title={tl('life.ending.heading')} testId="life-ending">
             <h2 className={styles.name}>{ending.outcome.name}</h2>
             <p className={styles.line}>{ending.outcome.line}</p>
+            {Object.keys(ending.outcome.bondByWho).length === 0 ? null : (
+              <p className={styles.quiet} data-testid="life-ending-stuck">
+                <HandHeart size={ICON} strokeWidth={2.6} />
+                {tl('life.ending.stuck', {
+                  names: Object.keys(ending.outcome.bondByWho).map(fullName).join(' · '),
+                })}
+              </p>
+            )}
             <Button
               block
               onClick={() => {

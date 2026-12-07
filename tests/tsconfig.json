@@ -10,6 +10,9 @@
      */
     "lib": ["ES2023", "DOM", "DOM.Iterable"],
     "types": ["node"],
+    /* A spec may import a helper by its real name: nothing is emitted from
+       this project, so the extension costs nothing and reads honestly. */
+    "allowImportingTsExtensions": true,
     "noEmit": true,
     "composite": false,
     "declaration": false,

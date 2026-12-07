@@ -62,7 +62,10 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: !!process.env['CI'],
   retries: process.env['CI'] ? 2 : 0,
-  workers: process.env['CI'] ? 1 : undefined,
+  /* One worker on CI, and the machine's own choice locally: the key is left
+     out rather than set to undefined, which this repo's strict optional
+     properties refuse. */
+  ...(process.env['CI'] ? { workers: 1 } : {}),
   reporter: process.env['CI'] ? 'github' : 'list',
   use: {
     baseURL: process.env['E2E_BASE_URL'] ?? 'http://localhost:5173',

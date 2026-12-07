@@ -53,7 +53,7 @@ async function purse(page: Page): Promise<number> {
     const parsed: unknown = JSON.parse(raw);
     const held =
       typeof parsed === 'object' && parsed !== null && 'coinsMinor' in parsed
-        ? (parsed as { coinsMinor: unknown }).coinsMinor
+        ? parsed.coinsMinor
         : 0;
     return typeof held === 'number' ? held : 0;
   });

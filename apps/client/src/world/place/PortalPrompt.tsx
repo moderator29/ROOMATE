@@ -36,6 +36,28 @@ export interface PortalPromptProps {
 /** At most this many pills at once: a lift and a stair together is three. */
 const MOST = 3;
 
+/**
+ * Whether the small line under a pill is worth printing.
+ *
+ * The door home read `Into Number 14` over `Number 14` — the same name
+ * twice, one of them in grey, which is how a label looks when nobody has
+ * read it out loud. The note is there to add the thing the label leaves
+ * out: which floor a lift stops at, which street a door opens onto. When it
+ * only repeats the label it is dropped, the way `objectSubtitle` drops a
+ * second line that says the same as the first.
+ */
+export function noteAdds(label: string, note: string): boolean {
+  const plain = (text: string): string =>
+    text
+      .toLowerCase()
+      .replace(/[^a-z0-9 ]/g, '')
+      .replace(/^(into|out to|to|the|a|an)\s+/, '')
+      .trim();
+  const a = plain(label);
+  const b = plain(note);
+  return b !== '' && !a.includes(b) && !b.includes(a);
+}
+
 export function PortalPrompt({
   portals,
   raised = false,
@@ -74,7 +96,9 @@ export function PortalPrompt({
             <span className={styles.icon}>{portal.to === null ? SHUT : ICON[portal.kind]}</span>
             <span className={styles.text}>
               <span>{portal.label}</span>
-              {portal.note === undefined || portal.to === null ? null : (
+              {portal.note === undefined ||
+              portal.to === null ||
+              !noteAdds(portal.label, portal.note) ? null : (
                 <span className={styles.note}>{portal.note}</span>
               )}
             </span>

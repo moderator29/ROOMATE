@@ -8,9 +8,20 @@
  * offering anything.
  *
  * So the nearest interactable gets a ring laid on the floor around it. It
- * eases on as you come into reach, breathes while it waits, and while a
- * timed action runs it brightens and turns. It is one ring, two triangles
- * wide, drawn unlit: no light, no second material, no shadow pass.
+ * eases on as you come into reach and breathes while it waits. It is one
+ * ring, two triangles wide, drawn unlit: no light, no second material, no
+ * shadow pass.
+ *
+ * **The mark's job ends the moment the action starts.** It is a pointer —
+ * *this is the thing you are about to use* — and once the raccoon is using
+ * it the question has been answered. A ring left turning round a sofa he is
+ * already sitting on is the founder's "it feels like it is buffering" drawn
+ * on the floor instead of in the HUD, and `docs/screens/laneP/
+ * phone-sit-sofa.png` is that exact frame. The one exception is a real task
+ * — cooking, a wash load, a shift — where the wait is the point and the
+ * turning ring is what makes it one. `showsRing` in `packages/content`
+ * already draws that line for the HUD card, and this reads the same answer,
+ * so the floor and the card can never disagree.
  *
  * The props themselves are merged by colour into a handful of meshes, so
  * highlighting one of them in its own material is not available without
@@ -57,7 +68,7 @@ export function FocusRing(): React.JSX.Element {
   const shown = useRef(0);
 
   /*
-   * The object the ring belongs to: whatever is being used, else whatever
+   * The object the ring belongs to: the task being waited on, else whatever
    * the raccoon is walking over to, else the nearest thing in reach.
    *
    * The walk matters most of the three. A player who taps Chores in the
@@ -65,6 +76,12 @@ export function FocusRing(): React.JSX.Element {
    * what tells them where he is going before he gets there.
    */
   const target = useMemo(() => {
+    /*
+     * An everyday verb takes the mark away with it. Sitting, opening a
+     * door, taking something off a shelf: he is doing it, he is the subject
+     * of the frame, and a ring round his feet is noise over the top of it.
+     */
+    if (action !== null && !action.showRing) return null;
     const id = action?.objectId ?? approachId ?? nearby[0]?.objectId;
     if (id === undefined) return null;
     const object = FLAT_3B.objects.find((o) => o.id === id);
@@ -75,7 +92,7 @@ export function FocusRing(): React.JSX.Element {
       z: object.z,
       radius: Math.min(Math.max(reach, RING.minRadius), RING.maxRadius),
     };
-  }, [action?.objectId, approachId, nearby]);
+  }, [action, approachId, nearby]);
 
   useFrame(({ clock }, delta) => {
     const mesh = ring.current;

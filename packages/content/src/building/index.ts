@@ -261,7 +261,9 @@ export const PORTALS: readonly PortalDef[] = [
     kind: 'street',
     to: GROUND_FLOOR,
     label: 'Into Number 14',
-    note: 'Number 14',
+    /* Where the door actually puts you, not the name again: the pill said
+       `Into Number 14` over `Number 14` and taught the player nothing. */
+    note: 'Ground floor',
     seconds: PORTAL_TIMING.street,
   },
   {

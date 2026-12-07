@@ -1400,8 +1400,40 @@ Five, cheapest first. None is in flight; all need a yes.
   raccoons three silhouettes. Driving the same thing from `build.girth` and
   `build.height` would give twenty characters twenty stances for no new clips
   and no credits. Small.
-- **The Neighbour Auntie needs a name that is not a region.** Her print and
-  headwrap are good character design and stay. "Auntie" is warm and global in
-  English but reads as a specific place to some players; a role name in the
-  shape of the rest of the cast — The Neighbour, say — would be safer under
-  CLAUDE.md §5. Tiny, but it is his call, not mine.
+- **Closed, 2026-12-07: that character is withdrawn.** The founder removed
+  her rather than rename her. The question of how far a costume may carry a
+  real place under CLAUDE.md §5 stays open for the rest of the cast, and the
+  answer so far is that we ask him rather than decide it ourselves.
+
+## World lane, 2026-12-07
+
+- **The coplanar guard should cover the city, not just the flat.**
+  `apps/client/src/scene/props/coplanar.test.ts` found thirteen blinking
+  surfaces in Flat 3B by asking where two visible faces share a plane. The
+  district kit, the market stalls and the vehicle fleet are built the same
+  way out of axis-aligned boxes and have never been checked. Small: the
+  detector is written; it needs the kit's instances fed through it.
+- **One contact shadow pass for the whole world.** The flat paints shade as
+  a decal baked into the merge; the street now carries a faded disc per
+  figure. Those are two answers to one question, and a vehicle, a stall, a
+  tree and a lamp post on the street still float. Making `GroundShadow` the
+  single answer — one instanced mesh, one matrix per thing that stands on
+  the ground — would ground the whole district for one draw call. Medium.
+- **The arrival spot outside Number 14 faces a blank wall.**
+  `docs/screens/world/street-390x844.png` is a pace from the door with the
+  face of the building filling the frame: no carriageway, no shopfront,
+  nobody. A player's first second on the street should look down the Row,
+  not at brickwork. Small: it is where the portal puts him and which way he
+  is turned.
+- **A shadow for the raccoon in the flat, not only on the street.** The
+  room has a real shadow map, and he is usually standing on a rug or on the
+  pale floor where it barely reads, so he floats in his own living room.
+  The same disc would settle him. Small, and it makes him the subject of
+  the frame indoors the way §7 asks for outdoors.
+- **The lift wants its own place, not a transition.** §5's seven beats need
+  a car you can stand inside — doors as an animated node, a floor
+  indicator, a camera that comes in with you. Built as a *place* like any
+  other, with portals at each landing, it reuses everything the building
+  already has instead of inventing a cutscene. Large, and worth doing in
+  one piece: `FEEL.md` is explicit that a half-built lift is worse than
+  none.

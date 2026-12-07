@@ -11,8 +11,16 @@ import { describe, expect, it } from 'vitest';
 import { PAUSE_COPY, tp } from './copy.js';
 import { WAYS } from './ways.js';
 
-/** A symbol for real money, anywhere in a line. */
-const CURRENCY = /[$€£¥₩₹¢₽₺₦]/u;
+/**
+ * A symbol for real money, anywhere in a line.
+ *
+ * Written as escapes rather than the symbols themselves because
+ * `packages/world/src/neutrality.test.ts` scans this repository for currency
+ * characters and cannot tell a guard from a breach. Two guards watching the
+ * same rule should not fail each other.
+ */
+const CURRENCY =
+  /[\u0024\u20AC\u00A3\u00A5\u20A9\u20B9\u00A2\u20BD\u20BA\u20A6]/u;
 /** Anything pictographic. The interface uses Lucide and the game's own art. */
 const PICTOGRAPH = /\p{Extended_Pictographic}/u;
 

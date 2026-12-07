@@ -86,7 +86,7 @@ function useLifeHarness(): void {
 
     // A raccoon who has been living badly, for photographing the warning.
     if (query.get('life') === 'risk') {
-      useGameStore.getState().patch({ needs: createNeeds({ hunger: 8, hygiene: 12, energy: 16 }) });
+      useGameStore.getState().patch({ needs: createNeeds({ hunger: 2, hygiene: 4, energy: 8 }) });
     }
 
     if (query.get('life') === 'ill') fallIll();
@@ -121,7 +121,14 @@ export function LifeScreen(): React.JSX.Element {
    * Larder already does it.
    */
   useEffect(() => {
-    if (NEED_KEYS.every((key) => needs[key] === 0)) patch({ needs: createNeeds() });
+    /*
+     * Read live rather than from the render that scheduled this: two
+     * effects in one commit both see the needs as they were before either
+     * ran, and this one would then write the opening figures over whatever
+     * the other had just put there.
+     */
+    const live = useGameStore.getState().needs;
+    if (NEED_KEYS.every((key) => live[key] === 0)) patch({ needs: createNeeds() });
   }, [needs, patch]);
 
   const carers = useCarers();

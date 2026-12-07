@@ -1629,3 +1629,51 @@ buying are still proved on the keys in `tests/e2e/venues.spec.ts`.
 **Second Thread trades mornings only, 08:00 to 13:00.** A session starts at
 14:00, so there is one shut shop on the street from the first minute: hours
 are taught by walking into them, not by a tooltip.
+
+## 2026-12-07 — Lane P, the body meets the world
+
+**`interactAt` is where you stand beside a thing; `restAt` is where you are
+on it.** One optional additive field on `ObjectDef`, a list of `RestAnchor`
+(x, z, `surfaceY`, facing, `sit` or `lie`). Every sit, nap and night's sleep
+used to walk to the standing point and play a sitting pose on the carpet
+0.8 m in front of the sofa, because that is the only spot the data had. A
+chair and a stool derive a single seat from their own footprint when nothing
+is authored; everything else offers nowhere to sit and falls back to the
+standing point exactly as before. `packages/sim/src/interact/rest.ts` owns
+the geometry, `REST` in `packages/content/src/interactions.ts` the numbers.
+
+**A claim on an object has a capacity, and a claim on the whole object is
+exclusive.** A 2.2 m sofa carries two sitters, so seats are keyed `sofa#0`
+and `sofa#1`; a lie-down takes the plain `sofa` key and nobody joins it.
+Without that last rule a roommate sat down on top of a sleeping one.
+
+**Lying down stops the energy drain.** `REST.drain.lie = 0`. A raccoon used
+to burn energy at the full rate through an eight-hour night and be handed it
+all back on waking, which pinned all three at zero energy all day and made
+every decision a critical-energy decision. Sitting is deliberately not
+discounted: the sofa's thin margin is what sends a roommate to bed instead
+of sitting up all night.
+
+**A sleep outside your own hours is a kip, not a night.**
+`AI.daytimeSleepMinutes = 120`. The full 420-minute block at noon was most
+of a day in bed, which is the "sleeping mostly" the founder watched.
+
+**Social is damped in the small hours.** A sit scores on company and company
+was awake, so the Boss sat on the sofa from half eight until dawn. The two
+night bands in `roommates.ts` now damp `social` to 0.5.
+
+**A raccoon wedged in a corner takes the step with the most room.**
+`clearingStep` in `packages/sim/src/world/collision.ts`, a fixed eight-point
+compass, chosen deterministically. Before it, a roommate wedged on a chair's
+inside corner stood still for the 25-minute walk timeout and blacklisted his
+own bed for the rest of the day.
+
+**Idle life is chosen in the sim and drawn in the rig.** `gestureFor` picks
+from the house seed, the raccoon's id and the slot of the sim clock, so two
+clients agree without sending a byte; `GESTURE_POSES` bends a handful of
+bones off whatever clip is playing. No new animation data and no draw call.
+
+**A ring belongs to a wait, not to a beat.** `INTERACTION_TIMING
+.ringAboveMinutes`: under about two sim seconds an action shows what it is
+doing and no progress ring at all. The founder circled the ring on a
+half-second action and said the game felt like it was buffering.

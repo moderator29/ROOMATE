@@ -340,11 +340,17 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
       roomName: room?.name ?? null,
       nearby: reachable,
       /*
-       * Only when his hands are empty of options. The reach list is what
-       * he can act on; this is what he can walk to, and offering both at
-       * once would bury the thing he is standing at under the room.
+       * What he could walk to, minus what he can already touch.
+       *
+       * Both lists, always. The flat is dense enough that something is
+       * nearly always within arm's reach — the hall mat is 40 cm from the
+       * spawn point — so publishing this only when the reach list was empty
+       * meant the walk-over offer and the mark on the floor would almost
+       * never appear, which is the complaint rather than the fix.
        */
-      within: reachable.length > 0 ? [] : interactablesInRange(world(), 'local', GO_TO.offerMetres),
+      within: interactablesInRange(world(), 'local', GO_TO.offerMetres).filter(
+        (item) => !reachable.some((near) => near.objectId === item.objectId),
+      ),
       greetable: greetablesInRange(state.agents.agents, { x: state.x, z: state.z }, state.met),
       action: state.action
         ? {

@@ -61,13 +61,21 @@ export const REST = {
   settleSeconds: 0.6,
   riseSeconds: 0.45,
   /**
-   * How far the raccoon's own origin drops below the surface it sits on, so
-   * its backside meets the cushion rather than hovering over it. The legs
-   * fold in front, which is what the drop makes room for.
+   * How far the raccoon's own origin drops below the surface it sits on.
+   *
+   * Small, because the rigs carry a real `sit` clip and that clip already
+   * folds the legs and drops the hips from the root. The first number here
+   * was 0.34, reasoned from the fold rather than measured, and the
+   * screenshot showed a raccoon buried to the chest in the cushion. This is
+   * the sliver that stops him perching on top of it.
    */
-  sitSink: 0.34,
-  /** How far the origin floats over a mattress while lying on it. */
-  lieLift: 0.14,
+  sitSink: 0.05,
+  /**
+   * How far the origin floats over a mattress while lying on it. Same
+   * reasoning as `sitSink`: the `lie` clip lays the body out from the root,
+   * so this only lifts him clear of the sheet.
+   */
+  lieLift: 0.04,
   /** Nose to tail while lying down, in metres. */
   lieLength: 0.95,
   /** Seat height as a share of a chair's or a stool's own height. */
@@ -1544,6 +1552,10 @@ export const ACTION_COPY = {
    */
   goToKicker: 'Walk over to',
   goToHint: 'Tap to go. The mark shows where to stand.',
+  /** The sheet's own title once it holds more than one thing. */
+  aroundYou: 'Around you',
+  /** Heads the half of the list he would have to walk to. */
+  aFewStepsAway: 'A few steps away',
 } as const;
 
 /**

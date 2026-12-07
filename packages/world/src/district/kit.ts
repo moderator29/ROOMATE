@@ -33,7 +33,6 @@ export type KitPart =
   | 'post'
   | 'bench'
   | 'bin'
-  | 'car'
   | 'planter'
   | 'stall';
 
@@ -337,12 +336,15 @@ export function dressingParts(
           ]
         : [];
     case 'car':
-      return [
-        box('car', item, 0.62, { sx: 1.85, sy: 0.85, sz: 4.2 }, item.colour),
-        ...(tier === 'near'
-          ? [box('car', item, 1.32, { sx: 1.65, sy: 0.72, sz: 2.1 }, '#b9cfd6')]
-          : []),
-      ];
+      /*
+       * Drawn by the fleet, not by the kit. A parked car used to be a slab
+       * with a smaller slab on it — the shape the founder circled in
+       * `docs/refs/founder/02-street-cars-wrong.png` — and it now goes
+       * through the same five instanced meshes as the moving traffic, with
+       * a bonnet, a cabin set back, glass, wheels and lamps. The layout
+       * still says where it stands; the renderer reads that directly.
+       */
+      return [];
     case 'stall':
       return [
         box('stall', item, 0.5, { sx: 2.2, sy: 1, sz: 1.4 }, metal),

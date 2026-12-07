@@ -32,7 +32,6 @@ const CLASS_OF: Readonly<Record<KitPart, MaterialClass>> = {
   post: 'solid',
   bench: 'solid',
   bin: 'solid',
-  car: 'solid',
   planter: 'solid',
   stall: 'solid',
 };

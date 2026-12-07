@@ -50,6 +50,14 @@ export interface TrafficProps {
   readonly lanes: readonly TrafficLane[];
   /** The district's seed, so traffic replays with the street it runs on. */
   readonly seed: string;
+  /**
+   * The vehicles standing at the kerb, which never move.
+   *
+   * They go into the same five meshes as the moving ones: a parked car and
+   * a driving car are the same object with the same silhouette, and the
+   * street pays for both of them once. See `parked.ts`.
+   */
+  readonly parked?: readonly DrawnVehicle[];
   /** Sim hour, 0 to 24. How much traffic is out follows it. */
   readonly hours: number;
   /** Raccoons the traffic must not hit, read every frame. */
@@ -58,14 +66,20 @@ export interface TrafficProps {
   readonly onSample?: (sample: TrafficSample) => void;
 }
 
+/** Shared, so a caller with no parked cars does not make a new array a render. */
+const EMPTY: readonly DrawnVehicle[] = [];
+
 export function Traffic({
   lanes,
   seed,
   hours,
+  parked = EMPTY,
   walkersRef,
   onSample,
 }: TrafficProps): React.JSX.Element {
-  const capacity = TRAFFIC.maxVehicles;
+  /* Room for every parked vehicle as well, so a busy hour never pushes one
+     of them out of the fleet and leaves a gap at the kerb. */
+  const capacity = TRAFFIC.maxVehicles + parked.length;
   const hull = useRef<InstancedMesh>(null);
   const cabin = useRef<InstancedMesh>(null);
   const glass = useRef<InstancedMesh>(null);
@@ -104,7 +118,7 @@ export function Traffic({
       walkers,
     });
 
-    const fleet: DrawnVehicle[] = [];
+    const fleet: DrawnVehicle[] = [...parked];
     let moving = 0;
     let waiting = 0;
     for (const vehicle of state.current.vehicles) {
@@ -139,7 +153,12 @@ export function Traffic({
     sampled.current += delta;
     if (sampled.current < 0.5) return;
     sampled.current = 0;
-    onSample({ moving, waiting, onRoad: fleet.length, movedM: Math.round(movedM.current) });
+    onSample({
+      moving,
+      waiting,
+      onRoad: fleet.length - parked.length,
+      movedM: Math.round(movedM.current),
+    });
   });
 
   return (

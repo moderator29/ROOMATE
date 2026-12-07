@@ -140,14 +140,13 @@ export interface GameState {
   readonly roomName: string | null;
   readonly nearby: readonly Interactable[];
   /**
-   * Things a few steps away, nearest first, when nothing is within arm's
-   * reach: what the button offers instead of going silent.
+   * Things a few steps away but out of arm's reach, nearest first.
    *
    * A player standing in the middle of the room used to be offered nothing
-   * at all, so the fridge four metres off said nothing and the game never
-   * told him to walk over. Tapping one of these walks him there and does
-   * the thing when he arrives — one tap, not a tap and a refusal. Empty
-   * whenever `nearby` has something in it.
+   * but whatever was under his nose: the fridge four metres off was silent,
+   * and the game never told him to walk over. These are offered under the
+   * ones in reach, and tapping one walks him there and does the thing when
+   * he arrives — one tap, not a tap and a refusal.
    */
   readonly within: readonly Interactable[];
   /** Roommates within saying-hello distance who have not been met yet. */

@@ -189,15 +189,16 @@ export function ActionPrompt({ game }: ActionPromptProps): React.JSX.Element | n
   const hello = stranger === undefined ? null : greetButton(stranger, game);
 
   /*
-   * What he can act on, or — when that is nothing — what he could walk to.
+   * What he can act on, then what he would have to walk to.
    *
-   * Standing in the middle of the room used to offer nothing at all: the
-   * fridge four metres off was silent, and the game never said to go to it.
-   * The flat publishes the second list only when the first is empty, so a
-   * raccoon at the sink is never offered the sofa across the room.
+   * Standing anywhere but on top of something used to offer nothing but
+   * that something: the fridge four metres off was silent, and the game
+   * never said to go to it. Both lists are shown, in reach first, and
+   * tapping one of the far ones walks him there and does it when he
+   * arrives — one tap, not a tap followed by a refusal.
    */
-  const walking = nearby.length === 0 && within.length > 0;
-  const around = nearby.length > 0 ? nearby : within;
+  const walking = nearby.length === 0;
+  const around = [...nearby, ...within];
 
   const target = around[0];
   if (!target) return hello;
@@ -212,11 +213,17 @@ export function ActionPrompt({ game }: ActionPromptProps): React.JSX.Element | n
    */
   const sub = objectSubtitle(first.tag, target.kind);
 
-  /** Everything on offer, nearest first, with its verbs. */
+  /** Everything on offer, in reach first, each with its verbs. */
   const groups = around
-    .map((item) => ({ item, name: objectLabel(item.kind) }))
+    .map((item) => ({
+      item,
+      name: objectLabel(item.kind),
+      far: !nearby.some((near) => near.objectId === item.objectId),
+    }))
     .filter((group) => group.item.interactions.length > 0);
   const total = groups.reduce((sum, group) => sum + group.item.interactions.length, 0);
+  /** Where the walk-over half of the list starts, so it can be headed. */
+  const firstFar = groups.findIndex((group) => group.far);
 
   const run = (objectId: string, verb: InteractionVerb): void => {
     tap();
@@ -254,7 +261,7 @@ export function ActionPrompt({ game }: ActionPromptProps): React.JSX.Element | n
 
       <Sheet
         open={sheetOpen}
-        title={groups.length > 1 ? 'Within reach' : (name ?? VERB_LABEL[first.verb])}
+        title={groups.length > 1 ? ACTION_COPY.aroundYou : (name ?? VERB_LABEL[first.verb])}
         onClose={() => {
           setSheetOpen(false);
         }}
@@ -263,10 +270,13 @@ export function ActionPrompt({ game }: ActionPromptProps): React.JSX.Element | n
         {/* With more than one object the group headings already say what
             you are choosing between, so the intro line is just clutter. */}
         <p className={styles.sheetLine}>
-          {walking ? ACTION_COPY.goToHint : ACTION_COPY.optionalSheet}
+          {firstFar >= 0 ? ACTION_COPY.goToHint : ACTION_COPY.optionalSheet}
         </p>
         {groups.map((group, groupIndex) => (
           <Fragment key={group.item.objectId}>
+            {groupIndex === firstFar && firstFar > 0 ? (
+              <h3 className={styles.sheetGroup}>{ACTION_COPY.aFewStepsAway}</h3>
+            ) : null}
             {groups.length > 1 && group.name !== undefined ? (
               <h3 className={styles.sheetGroup}>{group.name}</h3>
             ) : null}

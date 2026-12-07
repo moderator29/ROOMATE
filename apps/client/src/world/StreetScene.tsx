@@ -42,6 +42,9 @@ import { MARKET_ROW_LAYOUT } from './marketRow.ts';
 import { MarketStalls } from './MarketStalls.tsx';
 import { OutdoorLight } from './OutdoorLight.tsx';
 import { CityLife } from './life/CityLife.tsx';
+import { lanesOfDistrict } from './transit/lanes.ts';
+import { parkedVehiclesOf } from './transit/parked.ts';
+import { Traffic } from './transit/Traffic.tsx';
 import { VenueCounters } from './venue/VenueCounters.tsx';
 
 /** How far up the raccoon the camera aims, in metres. The flat uses the same. */
@@ -75,6 +78,14 @@ export function StreetScene({
   const hour = hours ?? DEFAULT_HOUR;
   const viewer = useRef({ x: start.x, z: start.z });
   /*
+   * The raccoon, as the one thing on the road the traffic must not hit. An
+   * array because a lane can carry several of them once other players walk
+   * this street; one entry is all this scene has today.
+   */
+  const walkers = useRef<readonly { x: number; z: number }[]>([{ x: start.x, z: start.z }]);
+  const lanes = useMemo(() => lanesOfDistrict(MARKET_ROW_LAYOUT), []);
+  const parked = useMemo(() => parkedVehiclesOf(MARKET_ROW_LAYOUT), []);
+  /*
    * The day's sky, rolled from the district's seed so that the light and the
    * crowd agree about the weather and so does every other device.
    */
@@ -97,6 +108,7 @@ export function StreetScene({
     focusRef.current[2] = state.z;
     viewer.current.x = state.x;
     viewer.current.z = state.z;
+    walkers.current = [{ x: state.x, z: state.z }];
     motionRef.current.x = state.x;
     motionRef.current.z = state.z;
     motionRef.current.facing = state.facing;
@@ -133,6 +145,13 @@ export function StreetScene({
       <OutdoorLight hours={hour} weather={sky.id} />
       <CameraRig target={[start.x, CAMERA_AIM_HEIGHT, start.z]} targetRef={focusRef} zoom="wide" />
       <DistrictView layout={MARKET_ROW_LAYOUT} viewer={viewer.current} viewerRef={viewer} />
+      <Traffic
+        lanes={lanes}
+        seed={MARKET_ROW_LAYOUT.def.seed}
+        hours={hour}
+        parked={parked}
+        walkersRef={walkers}
+      />
       <MarketStalls layout={MARKET_ROW_LAYOUT} market={MARKET_ROW_MARKET} />
       <VenueCounters layout={MARKET_ROW_LAYOUT} />
       <CityLife

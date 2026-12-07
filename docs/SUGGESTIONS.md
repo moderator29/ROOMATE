@@ -1633,3 +1633,117 @@ dies on: whether the fourth week feels different from the first.
      standing test that fails the build on any new screen that offers a
      random reward for a cost, before somebody builds one by accident.
      *small* — `tools/guards/`
+
+---
+
+## 10. Accessibility, performance and platform
+
+Phone first, then iPad, then desktop. Much of this is already done well —
+the pixel ratio is capped at 2, rendering stops when the tab is hidden,
+there is an adaptive quality pass, tokens carry measured contrast ratios,
+and there is a manifest with maskable icons. These are the gaps.
+
+245. **The manifest says `"orientation": "any"` and there is no landscape
+     phone layout.** ★
+     That is a decision (`DECISIONS.md`, 6 Dec) with no implementation behind
+     it, so an installed game can be rotated into a layout nobody designed.
+     Either build it or constrain it.
+     *small* — `apps/client/public/manifest.webmanifest`, `styles/global.css`
+
+246. **Nothing proves the five sizes any more.**
+     `TODO.md` admits today produced one phone shot of a sofa and two of the
+     street. Make the five-size pass a single command any lane runs, and
+     require its output in a pull request.
+     *small* — `tests/e2e/`, `package.json`
+
+247. **Prove the safe areas on a notched device, not just in CSS.**
+     The tokens resolve `env(safe-area-inset-*)` correctly. Nobody has
+     photographed the HUD with a simulated notch and a home bar, which is
+     where the bottom-right action pill is most at risk.
+     *small* — `tests/e2e/`
+
+248. **Reduced motion is a setting with no audit.**
+     `useReducedMotion` exists. Nothing proves that with it on, the camera
+     eases stop, the count-ups jump, and the parallax holds still. Photograph
+     it and test it.
+     *small* — `ui/useReducedMotion.ts`, `tests/e2e/`
+
+249. **The first load is over budget.** ★
+     CLAUDE.md §9 sets 8 MB. The built client is 16 MB of assets, of which
+     800 KB is three.js, 352 KB is worn items and 288 KB the rig, plus three
+     600 KB raccoons. Split the route chunks, compress the models with
+     meshopt and KTX2 as the stack already mandates, and lazily load any
+     character that is not the player's.
+     *medium* — `apps/client/vite.config.ts`, `tools/`
+
+250. **Make the build budget fail the build.**
+     Proposed in `IDEAS.md` and not built; the overage above is why. A size
+     check in CI that fails over the number is half a day.
+     *small* — CI, `package.json`
+
+251. **Nobody has measured frames per second on a real phone.**
+     Every performance statement in the docs is an intention. Get one
+     mid-range device, run the three heaviest scenes, and write the numbers
+     down. Without that, §3's "30 frames minimum" is a wish.
+     *small* — `docs/technical/PERFORMANCE.md`
+
+252. **Draw calls need a budget in CI, not in a note.**
+     The street budget is 40 and the only evidence is a debug overlay in a
+     screenshot. Publish the count from the scene and assert it.
+     *medium* — `perf/stats.ts`, `tests/e2e/`
+
+253. **A debug overlay is visible in a proof shot.**
+     `docs/screens/laneI/traffic-measured-390x844.png` carries a Traffic
+     panel with draw calls and triangle counts. Gate every dev overlay behind
+     the dev flag and add a test that fails if one renders in a production
+     build.
+     *small* — `perf/DebugOverlay.tsx`, `tools/guards/`
+
+254. **There is no offline story.**
+     An installable game that shows a browser error with no connection is
+     not installable in any meaningful sense. A service worker that caches
+     the shell and says "no connection, but the flat is here" is a day.
+     *medium* — `apps/client/`
+
+255. **Colour is carrying meaning on its own in three places.**
+     Need bars, the open/shut shop state and the rank deltas distinguish by
+     hue only. Add a shape or a glyph to each; the contrast work in
+     `tokens.css` is excellent and this is the remaining gap.
+     *small* — `ui/NeedBar.tsx`, `screens/`
+
+256. **Touch targets need a machine check.**
+     44 px is a token and a habit. Make it a Playwright assertion over every
+     interactive element at 360x780, where it will fail first.
+     *small* — `tests/e2e/`
+
+257. **A keyboard path through every screen.**
+     Desktop is a target from the demo onwards. Tab order, a visible focus
+     ring (the token exists), and Escape closing every sheet.
+     *medium* — `ui/`, `screens/`
+
+258. **Screen-reader labels on the world controls.**
+     The joystick, the action pill and the emote button are unlabelled to
+     assistive technology. They will never be fully usable that way, but they
+     should at least be named.
+     *small* — `input/`, `hud/`
+
+259. **A low-power mode the player can choose.**
+     Adaptive quality drops it for them; some people want to choose. One
+     toggle that halves the pixel ratio and switches off shadows, remembered.
+     *small* — `screens/SettingsScreen.tsx`, `perf/AdaptiveQuality.tsx`
+
+260. **Handle the WebGL context being lost.**
+     On a phone, backgrounding a heavy page loses the context and the canvas
+     goes black for good. Listen for the event and rebuild, with a friendly
+     card in between.
+     *small* — `scene/HouseScene.tsx`
+
+261. **An error boundary around the canvas.**
+     Proposed in `IDEAS.md` and still a real gap: one bad frame takes the
+     whole app to a white screen.
+     *small* — `ui/ErrorBoundary.tsx`, `scene/HouseScene.tsx`
+
+262. **Fonts should not block the first frame.**
+     360 KB of fonts in the critical path on a phone. Subset them, preload
+     one weight, and let the rest swap in.
+     *small* — `styles/fonts.css`, `apps/client/public/fonts`

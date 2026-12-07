@@ -8,7 +8,7 @@
  */
 
 import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import type { CharacterId } from '@roomate/content';
+import type { CharacterId } from '@roomate/shared';
 import type { MoverState } from '@roomate/sim';
 import type {
   EmoteMark,

@@ -14,13 +14,14 @@ import {
   clampBuild,
   getCharacter,
   type CharacterBuild,
-  type CharacterId,
+  type PlayableCharacterId,
   type PersonalityId,
 } from '@roomate/content';
 import { nextInt, pick, type RngState } from '@roomate/sim';
 
 export interface Draft {
-  readonly characterId: CharacterId;
+  /** A draft is what a player will *be*, so only the playable cast fits. */
+  readonly characterId: PlayableCharacterId;
   readonly personality: PersonalityId;
   readonly build: CharacterBuild;
   readonly name: string;
@@ -111,6 +112,6 @@ export function randomiseDraft(current: Draft, rng: RngState): RandomDraft {
 }
 
 /** The build a character starts life with: what a reset control goes back to. */
-export function defaultBuildFor(characterId: CharacterId): CharacterBuild {
+export function defaultBuildFor(characterId: PlayableCharacterId): CharacterBuild {
   return getCharacter(characterId).build;
 }

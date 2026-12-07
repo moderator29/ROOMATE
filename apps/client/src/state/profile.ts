@@ -14,7 +14,7 @@
 
 import { create } from 'zustand';
 import { z } from 'zod';
-import { characterIdSchema } from '@roomate/shared';
+import { characterIdSchema, type CharacterId } from '@roomate/shared';
 import {
   BARE,
   BUILD_RANGE,
@@ -28,7 +28,6 @@ import {
   t,
   unequip,
   type CharacterBuild,
-  type CharacterId,
   type Outfit,
   type PersonalityId,
   type WearSlot,
@@ -177,7 +176,6 @@ const statsSchema = z
   })
   .catch({ daysSurvived: 0, choresDone: 0, rentPaid: 0, snacksStolen: 0 });
 export type PlayerStats = z.infer<typeof statsSchema>;
-
 
 /**
  * What the raccoon has on.
@@ -565,7 +563,7 @@ function snapshot(store: ProfileStore): PersistedProfile {
     stats: store.stats,
     welcome: store.welcome,
     coached: store.coached,
-      build: store.build,
+    build: store.build,
     outfit: store.outfit,
     handle: store.handle,
     blurb: store.blurb,

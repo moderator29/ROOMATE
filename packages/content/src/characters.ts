@@ -1,12 +1,40 @@
 /**
- * The playable cast.
+ * The cast: the raccoons a player can be, and the ones they meet.
  *
  * Names are role names until the founder supplies real ones; they live here so
- * that renaming the cast is a one-file change. Every visual field is taken from
- * the approved T-pose images in docs/refs/characters/.
+ * that renaming the cast is a one-file change. Every visual field is taken
+ * from an image he approved — the T-poses in docs/refs/characters/ and
+ * docs/refs/characters/roster/, and the fifteen crops `pnpm roster:crop` cuts
+ * out of his three roster sheets. Nothing here is invented: `furColour` is the
+ * median of the tail, which is the one patch of fur no outfit ever covers, and
+ * `accentColour` is the lit part of the garment that names the character.
  */
 
-export type CharacterId = 'boss' | 'billpayer' | 'freeloader' | 'landlord';
+export type CharacterId =
+  // The flat, modelled and playable today.
+  | 'boss'
+  | 'billpayer'
+  | 'freeloader'
+  // The flatmates he drew on sheet 3: people you can be, once modelled.
+  | 'cryptodegen'
+  | 'nightowl'
+  | 'gymbro'
+  // The working city: people you meet behind a counter or at a door.
+  | 'landlord'
+  | 'rider'
+  | 'shopkeeper'
+  | 'cook'
+  | 'server'
+  | 'caretaker'
+  | 'meterreader'
+  | 'nurse'
+  | 'auntie'
+  // The city he drew on sheet 2: people you pass, and may one day be.
+  | 'student'
+  | 'influencer'
+  | 'musician'
+  | 'techbro'
+  | 'banker';
 
 /**
  * How a raccoon is built.
@@ -55,7 +83,12 @@ export interface CharacterDef {
   readonly furColour: string;
   /** Accent used on the picker card, sampled from the character's outfit. */
   readonly accentColour: string;
-  /** Playable: has a finished model and appears in the picker. */
+  /**
+   * Whether a player may choose to *be* this raccoon, rather than meet them.
+   * A keeper, a nurse or a meter reader is somebody you talk to, not somebody
+   * you are. A character only reaches the picker once `model` is set too, so
+   * flagging one playable before its GLB exists is safe and says the intent.
+   */
   readonly playable: boolean;
   /** The character's own height and build, before the player edits them. */
   readonly build: CharacterBuild;
@@ -105,15 +138,210 @@ export const CHARACTERS: readonly CharacterDef[] = [
     playable: false,
     build: { height: 1.02, girth: 1.02 },
   },
+  {
+    id: 'cryptodegen',
+    name: 'The Crypto Degen',
+    tagline: 'Up all night. Down every morning.',
+    model: null,
+    furColour: '#584342',
+    accentColour: '#4ba14c',
+    playable: true,
+    // Wiry and restless: a tracksuit with nobody much inside it.
+    build: { height: 0.99, girth: 0.97 },
+  },
+  {
+    id: 'nightowl',
+    name: 'The Night Owl',
+    tagline: 'Awake at four. Useless at ten.',
+    model: null,
+    furColour: '#997e81',
+    accentColour: '#363252',
+    playable: true,
+    // Short and soft, folded into a hoodie two sizes too big.
+    build: { height: 0.94, girth: 1.03 },
+  },
+  {
+    id: 'gymbro',
+    name: 'The Gym Bro',
+    tagline: 'Lifts the sofa. Never the dishes.',
+    model: null,
+    furColour: '#8e4326',
+    accentColour: '#db5c41',
+    playable: true,
+    // The broadest shoulders in the building, and he knows it.
+    build: { height: 1.06, girth: 1.16 },
+  },
+  {
+    id: 'rider',
+    name: 'The Delivery Rider',
+    tagline: 'Always two minutes away. Always.',
+    model: null,
+    furColour: '#bf5523',
+    accentColour: '#50b844',
+    playable: false,
+    // Light and quick, built for a saddle and a stairwell.
+    build: { height: 0.96, girth: 0.95 },
+  },
+  {
+    id: 'shopkeeper',
+    name: 'The Shopkeeper',
+    tagline: 'Knows your order. Knows your tab.',
+    model: null,
+    furColour: '#6e5a65',
+    accentColour: '#eec8a4',
+    playable: false,
+    // Round and planted, the shape of forty years behind a counter.
+    build: { height: 0.95, girth: 1.12 },
+  },
+  {
+    id: 'cook',
+    name: 'The Cook',
+    tagline: 'Feeds the street. Tastes everything first.',
+    model: null,
+    furColour: '#825137',
+    accentColour: '#fd8116',
+    playable: false,
+    build: { height: 0.98, girth: 1.08 },
+  },
+  {
+    id: 'server',
+    name: 'The Server',
+    tagline: 'Remembers every face. Forgets no bill.',
+    model: null,
+    furColour: '#8e7a7d',
+    accentColour: '#e48819',
+    playable: false,
+    // Neat and narrow, the better to slip between tables.
+    build: { height: 1.0, girth: 0.93 },
+  },
+  {
+    id: 'caretaker',
+    name: 'The Caretaker',
+    tagline: 'Fixes the lift. Eventually.',
+    model: null,
+    furColour: '#89451f',
+    accentColour: '#7b4871',
+    playable: false,
+    build: { height: 0.99, girth: 1.04 },
+  },
+  {
+    id: 'meterreader',
+    name: 'The Meter Man',
+    tagline: 'Comes for the numbers. Stays for the gossip.',
+    model: null,
+    furColour: '#8f6765',
+    accentColour: '#3d4fa8',
+    playable: false,
+    build: { height: 0.98, girth: 1.05 },
+  },
+  {
+    id: 'nurse',
+    name: 'The Night Nurse',
+    tagline: 'Off a double shift. Still kinder than you.',
+    model: null,
+    furColour: '#b0826a',
+    accentColour: '#549397',
+    playable: false,
+    // Slight and upright, awake on nothing but tea.
+    build: { height: 1.0, girth: 0.94 },
+  },
+  {
+    id: 'auntie',
+    name: 'The Neighbour Auntie',
+    tagline: 'Hears everything. Repeats most of it.',
+    model: null,
+    furColour: '#ac5e25',
+    accentColour: '#c67b30',
+    playable: false,
+    // Short and broad, and takes up a doorway on purpose.
+    build: { height: 0.95, girth: 1.16 },
+  },
+  {
+    id: 'student',
+    name: 'The Student',
+    tagline: 'Owes three essays and half the rent.',
+    model: null,
+    furColour: '#8b6c6c',
+    accentColour: '#29463d',
+    playable: false,
+    // The slightest frame in the cast.
+    build: { height: 0.92, girth: 0.89 },
+  },
+  {
+    id: 'influencer',
+    name: 'The Influencer',
+    tagline: 'Films the flat. Cleans none of it.',
+    model: null,
+    furColour: '#cc9c82',
+    accentColour: '#fd85b7',
+    playable: false,
+    build: { height: 0.91, girth: 0.95 },
+  },
+  {
+    id: 'musician',
+    name: 'The Musician',
+    tagline: 'Practises at midnight. Apologises at noon.',
+    model: null,
+    furColour: '#875740',
+    accentColour: '#f44e4f',
+    playable: false,
+    build: { height: 1.0, girth: 0.99 },
+  },
+  {
+    id: 'techbro',
+    name: 'The Tech Bro',
+    tagline: 'Has an app for the bins. It does not work.',
+    model: null,
+    furColour: '#9e807e',
+    accentColour: '#ae9593',
+    playable: false,
+    build: { height: 1.0, girth: 1.02 },
+  },
+  {
+    id: 'banker',
+    name: 'The Banker',
+    tagline: 'Counts your coins. Lends you none.',
+    model: null,
+    furColour: '#75575a',
+    accentColour: '#2d273b',
+    playable: false,
+    // Tall and squared off, the only raccoon who irons.
+    build: { height: 1.08, girth: 1.0 },
+  },
 ] as const;
+
+/**
+ * The ids a player may be. Kept in step by hand with `characterIdSchema` in
+ * `@roomate/shared`, which is what crosses the wire; `characters.test.ts`
+ * fails if the two lists drift apart.
+ */
+export type PlayableCharacterId =
+  'boss' | 'billpayer' | 'freeloader' | 'cryptodegen' | 'nightowl' | 'gymbro';
 
 /** A character a player can actually be, and so is guaranteed to have a model. */
 export interface PlayableCharacter extends CharacterDef {
+  readonly id: PlayableCharacterId;
   readonly model: string;
 }
 
+const PLAYABLE_IDS: readonly PlayableCharacterId[] = [
+  'boss',
+  'billpayer',
+  'freeloader',
+  'cryptodegen',
+  'nightowl',
+  'gymbro',
+];
+
+/** Every id this file marks playable, for the test that guards the drift. */
+export const PLAYABLE_CHARACTER_IDS = PLAYABLE_IDS;
+
 function isPlayableCharacter(character: CharacterDef): character is PlayableCharacter {
-  return character.playable && character.model !== null;
+  return (
+    character.playable &&
+    character.model !== null &&
+    PLAYABLE_IDS.includes(character.id as PlayableCharacterId)
+  );
 }
 
 const [firstPlayableCharacter, ...otherPlayableCharacters] = CHARACTERS.filter(isPlayableCharacter);
@@ -132,7 +360,7 @@ export const PLAYABLE_CHARACTERS: readonly [PlayableCharacter, ...PlayableCharac
 ];
 
 /** The pick a player gets before they choose anything. */
-export const DEFAULT_CHARACTER_ID: CharacterId = 'boss';
+export const DEFAULT_CHARACTER_ID: PlayableCharacterId = 'boss';
 
 export function getCharacter(id: CharacterId): CharacterDef {
   const found = CHARACTERS.find((c) => c.id === id);

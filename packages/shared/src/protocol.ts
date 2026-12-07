@@ -18,9 +18,23 @@ export const roomCodeSchema = z
   .length(ROOM_CODE_LENGTH)
   .regex(new RegExp(`^[${ROOM_CODE_ALPHABET}]+$`), 'Room codes use letters only');
 
-export const characterIdSchema = z.enum(['boss', 'billpayer', 'freeloader', 'landlord']);
+/**
+ * The raccoons a player may *be*. The wider cast — keepers, the nurse, the
+ * meter man, everyone you meet rather than play — lives in
+ * `packages/content/src/characters.ts` and never travels over the wire, so a
+ * client cannot claim to be the shopkeeper. Keep this list in step with
+ * `PlayableCharacterId` there; `characters.test.ts` fails if it drifts.
+ */
+export const characterIdSchema = z.enum([
+  'boss',
+  'billpayer',
+  'freeloader',
+  'cryptodegen',
+  'nightowl',
+  'gymbro',
+]);
 
-/** The cast, as a type. The client picks one and the server stores it. */
+/** The cast a player can pick from, as a type. The server stores one. */
 export type CharacterId = z.infer<typeof characterIdSchema>;
 
 export const playerNameSchema = z

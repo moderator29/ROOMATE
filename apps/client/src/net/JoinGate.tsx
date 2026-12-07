@@ -10,8 +10,8 @@
 
 import { useEffect, useState } from 'react';
 import { Play } from 'lucide-react';
-import { PLAYABLE_CHARACTERS, type CharacterId, t } from '@roomate/content';
-import { normaliseRoomCode } from '@roomate/shared';
+import { PLAYABLE_CHARACTERS, t } from '@roomate/content';
+import { normaliseRoomCode, type CharacterId } from '@roomate/shared';
 import { unlockAudio, playSound } from '../audio/bus.ts';
 import { takenCharacters } from './config.ts';
 import './net.css';

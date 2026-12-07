@@ -10,7 +10,8 @@
 
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { Hand, Megaphone } from 'lucide-react';
-import { FLAT_3B, type CharacterId, t } from '@roomate/content';
+import { FLAT_3B, t } from '@roomate/content';
+import type { CharacterId } from '@roomate/shared';
 import { buildObstacles, type MoverState } from '@roomate/sim';
 import { HouseScene } from '../scene/HouseScene.tsx';
 import { Joystick } from '../input/Joystick.tsx';

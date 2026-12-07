@@ -92,7 +92,8 @@ const SHEETS: readonly Sheet[] = [
       // The sheet's rider is the same character as tpose-03. Kept as an
       // alternative reference, never modelled twice.
       { id: 'rider-alt', x0: 738, x1: 1029, y0: 96 },
-      { id: 'meterman', x0: 1034, x1: 1385, y0: 146 },
+      // The sheet's meter man is the same character as tpose-08. Reference only.
+      { id: 'meterman-alt', x0: 1034, x1: 1385, y0: 146 },
       { id: 'auntie', x0: 1390, x1: 1770, y0: 51 },
     ],
     recolour: [],

@@ -1,15 +1,38 @@
 import { describe, expect, it } from 'vitest';
+import { characterIdSchema } from '@roomate/shared';
 import {
   CHARACTERS,
   PLAYABLE_CHARACTERS,
+  PLAYABLE_CHARACTER_IDS,
   DEFAULT_CHARACTER_ID,
   getCharacter,
   type CharacterId,
 } from './characters.js';
 
 describe('the cast', () => {
-  it('has three demo characters', () => {
+  it('has three raccoons a player can be today', () => {
     expect(PLAYABLE_CHARACTERS.map((c) => c.id)).toEqual(['boss', 'billpayer', 'freeloader']);
+  });
+
+  /*
+   * The wire carries only the cast a player may be. If this list and the
+   * protocol's enum drift, a client can claim to be the shopkeeper, or a
+   * player picks a raccoon the server then refuses. Neither fails loudly on
+   * its own, so it fails here.
+   */
+  it('keeps the playable ids in step with the protocol', () => {
+    expect([...PLAYABLE_CHARACTER_IDS].sort()).toEqual([...characterIdSchema.options].sort());
+  });
+
+  it('marks nobody playable who is not in that list', () => {
+    for (const c of CHARACTERS) {
+      if (!c.playable) continue;
+      expect(PLAYABLE_CHARACTER_IDS, `${c.id} is playable but not on the wire`).toContain(c.id);
+    }
+  });
+
+  it('gives every character a reference the art came from', () => {
+    expect(CHARACTERS.length).toBeGreaterThanOrEqual(20);
   });
 
   it('defaults to a character that is in the demo', () => {

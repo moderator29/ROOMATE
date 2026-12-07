@@ -1747,3 +1747,228 @@ and there is a manifest with maskable icons. These are the gaps.
      360 KB of fonts in the critical path on a phone. Subset them, preload
      one weight, and let the rest swap in.
      *small* — `styles/fonts.css`, `apps/client/public/fonts`
+
+---
+
+## 11. Tooling, workflow and quality
+
+Asked to be blunt, so: the process is producing a great deal of committed,
+typechecked, tested code that nobody has looked at in a browser. That is the
+central problem, and most of the items below are the same problem seen from
+different angles.
+
+263. **Code that has never been run is not done.** ★
+     The fridge door and the container contents were committed green and, by
+     our own admission in `TODO.md`, never opened in a browser or
+     photographed. The Together screen is the same. Make "a screenshot of it
+     working" the definition of done, not "typecheck passes".
+     *small* — `CLAUDE.md`, `docs/PROOF.md`
+
+264. **Three lanes drew three stand-in raccoons while the real rig sat
+     unused.** ★
+     A keeper of two boxes, a capsule player in the grocer, a blob at the
+     market. Nobody was wrong; nobody owned the character. Name an owner for
+     each shared object — the raccoon, the car, the HUD layout, the palette —
+     and make every other lane ask them.
+     *small* — `docs/QUEUE.md`
+
+265. **Two lanes drew furniture at the same spot.**
+     The market stall's canopy and its keeper come from different lanes,
+     which is why the keeper stands beside the stall. Same cause as above,
+     different symptom.
+     *small* — `docs/QUEUE.md`
+
+266. **The documentation has outgrown the game.**
+     26,600 lines across 90 files, including a 876-line country-pack schema
+     and an admin panel spec, for a build with no sound and no street. The
+     docs are good; the ratio is a warning. Freeze new specification until
+     the thing it specifies has a screenshot.
+     *small* — `docs/`
+
+267. **`IDEAS.md` has 198 entries and no triage.** ★
+     Several of the best ones — a bought thing doing something, the toast
+     queue, the error boundary, chore pay — have been sitting there for days
+     while new ideas were added above them. Mark each one taken, dropped or
+     waiting, and delete the dropped.
+     *small* — `docs/IDEAS.md`
+
+268. **The re-audit is owed and has not been run.**
+     CLAUDE.md §9 requires a fresh reviewer each prompt. `TODO.md` admits it
+     was skipped. It is the one process step that catches what a lane cannot
+     see about its own work.
+     *small* — process
+
+269. **A proof shot should be read by somebody who did not take it.**
+     Raised in `IDEAS.md`: the sofa shot proved its own fix and showed a rule
+     being broken in the same frame, and the lane did not see it. Two
+     minutes, every time.
+     *tiny* — process
+
+270. **Screenshot diffing, so visual regressions are caught by a machine.**
+     Every interface change should re-photograph the gallery and the five
+     key screens and fail on a pixel delta over a threshold. Humans will not
+     keep catching a blinking frame.
+     *medium* — `tests/e2e/`, CI
+
+271. **One command that starts the game and takes the five shots.**
+     Today every lane writes its own Playwright harness with its own seeded
+     profile. One shared helper, one command, and a shots folder per branch.
+     *small* — `tests/e2e/helpers/`
+
+272. **The dev server needed its cache cleared before it would serve.**
+     My first three attempts got 504s from the dependency optimiser, with the
+     page blank and no error in the terminal. Anyone new will hit that. Add
+     the fix to the readme or clear the cache in the dev script.
+     *tiny* — `package.json`, `docs/README.md`
+
+273. **A guard for placeholder art, as there is for names.**
+     `naming.test.ts` and `neutrality.test.ts` are excellent and have caught
+     real mistakes. Add a third: a grep for a grey-box material, a
+     `placeholder` label, or a debug overlay in a production bundle.
+     *small* — `tools/guards/`
+
+274. **Keep one list of what is actually broken.**
+     The open faults are spread across `QUEUE.md`, `TODO.md` lane sections,
+     `IDEAS.md` and lane reports. The wall frame has been open for a day
+     because it lives in four places and is owned in none.
+     *small* — `docs/QUEUE.md`
+
+275. **Decide what "done" means for a gate, in a sentence.**
+     "Would a player live in this" is the right bar from FEEL §11. Write the
+     three checks that bar implies — it runs, it is photographed, it makes a
+     sound — and put them at the top of `PROOF.md`.
+     *tiny* — `docs/PROOF.md`
+
+276. **Stop starting lanes that cannot finish.**
+     Three lanes were stopped mid-sentence and their halves are now owed
+     work. A half-built lift is worse than no lift, and FEEL says so. Fewer
+     lanes, each finishing a section.
+     *small* — process
+
+277. **Put the founder's own screenshots into the test suite.**
+     Four of his shots name specific failures. Each should have a named test
+     that fails while the failure is present and passes when it is fixed, so
+     a regression is impossible.
+     *medium* — `tests/e2e/`
+
+278. **Write down the visual target as numbers, not adjectives.**
+     "Soft even daylight" is not reproducible. Sample reference 04: key
+     intensity, ambient colour, wall value, floor value, camera pitch, field
+     of view. Then any lane can check their scene against it.
+     *small* — `docs/VISUAL_TARGET.md`
+
+---
+
+## 12. The big swings
+
+Ten to twenty ideas that would change what this game is. They are expensive
+and worth arguing about. None of them is a decision; all of them are
+arguments.
+
+279. **The flat is a stage and the city is the set, so build the city as a
+     performance.**
+     Rather than simulating a district, author one vertical slice of street —
+     four hundred metres, hand-dressed, with every shopfront, every sign and
+     every corner placed by hand — and repeat it with variation. Generated
+     cities read as generated. A hand-built street that recurs reads as a
+     neighbourhood.
+     *huge* — `packages/world`, `packages/content/src/city`
+
+280. **Make the building, not the city, the social hub.**
+     Six floors, twelve flats, each with raccoons in it, a stairwell everyone
+     passes through and a landing where things happen. A block is the right
+     scale for a game about flatmates, it is achievable, and it makes every
+     neighbour a character rather than a crowd.
+     *huge* — `packages/content/src/building`
+
+281. **Let players rent to each other.**
+     The Landlord is a character; being one is a game. A player with a flat
+     and a spare room, another player paying rent into it, and the whole
+     economy becomes player-to-player rather than player-to-system.
+     *huge* — `packages/sim`, `apps/server`
+
+282. **One continuous world instead of screens.**
+     The strongest version of FEEL is that there are no screens at all: the
+     Jar is a jar on the shelf, Work is a board by the door, the Map is on
+     the hall wall, the Shop is a shop. Every interface becomes a camera
+     move. It is the most expensive idea here and the most differentiating.
+     *huge* — everything
+
+283. **A real conversation system, still without free text.**
+     The phrasebook plus a reply tree, with the other raccoon's personality
+     deciding which replies they have. Conversations that branch, remember
+     and change a relationship, with no moderation risk at all.
+     *large* — `packages/content/src/social`, `packages/sim`
+
+284. **Give the flat a camera and let players make things with it.**
+     A photo mode: free camera, depth of field, the raccoon posed, a frame
+     and a wordmark. Players sharing pictures is the cheapest marketing a
+     game of this kind has, and the flat is already photogenic.
+     *medium* — `scene/CameraRig.tsx`, `screens/`
+
+285. **A weekly story beat, authored, for everyone at once.**
+     Every seventh day, the same thing happens to every flat in the world —
+     the power goes, the lift breaks, the block has a party. Shared events
+     are what turn a single-player loop into a community.
+     *large* — `packages/sim`, `apps/server`
+
+286. **Let the flat be customised and keep it.**
+     Paint, furniture, posters, where things stand. "Put it down" is named in
+     the lexicon and half built. A flat you arranged yourself is a flat you
+     come back to.
+     *large* — `packages/sim`, `scene/props/`
+
+287. **A character that is not a raccoon, earned.**
+     The roster suggests a world where the species is the joke. One unlockable
+     body type after the first full lease would be a progression goal with
+     real pull.
+     *large* — `packages/content/src/characters.ts`
+
+288. **Seasons of the year, not just seasons of play.**
+     Cold that costs heating, dark that comes early, a week when everything is
+     expensive. Weather and the calendar together are how a world convinces
+     you it exists without you.
+     *large* — `packages/sim`, `scene/lighting/`
+
+289. **A job that is a real minigame, done well, once.**
+     Rather than six shallow shifts, build one — the night counter, the
+     market crates — with real timing, real failure and a real rhythm. One
+     deep loop beats six lists, and it is the thing people will describe to
+     a friend.
+     *large* — `screens/work/`
+
+290. **Voice, without words.**
+     Invented non-verbal speech for every character: a pitch, a rhythm, a
+     mood. It is country-neutral by construction, it makes every line feel
+     performed, and it is a fraction of the cost of localised voice.
+     *medium* — `tools/audio/`, `audio/`
+
+291. **A replay of your week, as a thirty-second film.**
+     Record the camera and the positions cheaply, cut it on the day's events,
+     and play it at the end of a lease. It is the most shareable thing a life
+     sim can make.
+     *large* — `scene/`, `packages/sim`
+
+292. **The flat keeps running when you are not there, and you can watch.**
+     A read-only view of your flat from the title screen, flatmates moving
+     about. It costs a server tick and it is the single strongest reason to
+     open the app.
+     *large* — `apps/server`, `screens/TitleScreen.tsx`
+
+293. **Let other players knock on your door.**
+     Not a room code: a door, a knock, a decision. Being able to refuse is
+     what makes letting somebody in mean anything.
+     *large* — `apps/server/src/rooms/`, `world/building/`
+
+294. **A legacy: the next raccoon inherits.**
+     The Den book is already in the lexicon. When a lease ends, what carries
+     over — a keepsake, a contact, a debt — is what turns a four-week game
+     into a long one.
+     *large* — `packages/sim`, `screens/den/`
+
+295. **Country packs as the long game, but only after the base is alive.**
+     The schema is written and it is ambitious and good. It should not be
+     touched again until the base game has sound, a street and a week worth
+     repeating. A world of flavour on a build with no music is the wrong
+     order.
+     *huge* — `packages/world`, `docs/global/`

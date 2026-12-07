@@ -65,6 +65,20 @@ describe('the shops’ lots', () => {
     }
   });
 
+  it('gives no two buildings the same address', () => {
+    /*
+     * What `standingAt` in the client leans on: a venue finds its shopfront
+     * by place, so a place has to name one building. Only landmarks carry a
+     * place at all, so this is really a check on the landmark table — and a
+     * repeat there would hand a shop the wrong front silently.
+     */
+    const named = LAYOUT.buildings
+      .map((building) => building.place)
+      .filter((place): place is string => place !== null && place !== undefined);
+    expect(named.length).toBeGreaterThan(0);
+    expect(new Set(named).size, 'two buildings stand on one place').toBe(named.length);
+  });
+
   it('never lays two shop lots over each other', () => {
     for (const a of SHOPS) {
       for (const b of SHOPS) {

@@ -38,8 +38,18 @@ interface VenueCountersProps {
 const COUNTER_TOP = 0.86;
 const AWNING_AT = 2.2;
 const SIGN_AT = 2.74;
-const BODY_AT = 0.62;
-const HEAD_AT = 1.3;
+/*
+ * The keeper stands, and stands behind a counter: a body centred at 0.62
+ * put his shoulders level with the counter top and the camera's own angle
+ * hid the rest, so a shop read as an empty slab with a name on it. He is a
+ * head and shoulders clear of it now, which is what you see of anybody
+ * serving you.
+ */
+const BODY_AT = 0.95;
+const BODY_HIGH = 1.5;
+const HEAD_AT = 1.92;
+/** The legs that hold the canopy up, out at the kerb. */
+const LEG_HIGH = 2.2;
 
 export function VenueCounters({ layout }: VenueCountersProps): React.JSX.Element | null {
   const parts = useMemo(() => {
@@ -83,13 +93,14 @@ export function VenueCounters({ layout }: VenueCountersProps): React.JSX.Element
       });
 
       /*
-       * The canopy starts at the facade and reaches out past the counter,
-       * which is what makes the three parts read as one shopfront rather
-       * than as slabs floating on a pavement. Its depth is measured, not
-       * guessed: the wall is about a metre behind the door point and the
-       * counter's far edge about one and a half in front of it.
+       * A shallow canopy over the counter, not a roof over the whole stall.
+       * The first one reached from the facade out past the counter, and at
+       * this camera's angle it simply became a lid: the keeper stood under
+       * it and could not be seen at all, which left every shop reading as a
+       * painted slab with a name on it. It covers the goods now, and the
+       * person serving stands in daylight between it and his own shopfront.
        */
-      const canopyAt = at(-0.1);
+      const canopyAt = at(0.95);
       awnings.push({
         part: 'awning',
         x: canopyAt.x,
@@ -99,7 +110,7 @@ export function VenueCounters({ layout }: VenueCountersProps): React.JSX.Element
         tiltX: -0.16,
         sx: width + 0.5,
         sy: 0.14,
-        sz: 2.4,
+        sz: 1.1,
         colour: canopy,
       });
 
@@ -118,6 +129,29 @@ export function VenueCounters({ layout }: VenueCountersProps): React.JSX.Element
         colour: outfit,
       });
 
+      /*
+       * Two legs at the canopy's front corners. Without them the canopy was
+       * a coloured plate hanging in the air over a counter, which is what
+       * made the whole row read as slabs rather than as shops.
+       */
+      const tangent = { x: -out.z, z: out.x };
+      const legOut = at(1.42);
+      for (const side of [-1, 1]) {
+        const half = ((width + 0.5) / 2 - 0.12) * side;
+        bodies.push({
+          part: 'post',
+          x: legOut.x + tangent.x * half,
+          y: LEG_HIGH / 2,
+          z: legOut.z + tangent.z * half,
+          rotationY: facing,
+          tiltX: 0,
+          sx: 0.12,
+          sy: LEG_HIGH,
+          sz: 0.12,
+          colour: canopy,
+        });
+      }
+
       /* The keeper, between the shopfront and the counter, serving out. */
       const keeperAt = at(0.15);
       bodies.push({
@@ -128,9 +162,9 @@ export function VenueCounters({ layout }: VenueCountersProps): React.JSX.Element
         rotationY: facing,
         tiltX: 0,
         sx: 0.58,
-        sy: 1.3,
+        sy: BODY_HIGH,
         sz: 0.42,
-        colour: outfit,
+        colour: '#ff00ff',
       });
       heads.push({
         part: 'crown',

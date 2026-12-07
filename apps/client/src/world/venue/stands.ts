@@ -68,6 +68,14 @@ export interface Counter {
  * game and the one the whole walk is for, with no counter on the street and
  * nothing to buy from. An address cannot drift like that: the venue declares
  * the place it trades at, and that is the building standing on it.
+ *
+ * **This relies on one building per place in a layout.** The generator gives
+ * a place only to a landmark — every other building carries `null` — and one
+ * landmark becomes one building, so two buildings share a place only if two
+ * landmark definitions declare the same one. Adding a landmark with a place
+ * another already has would silently hand a venue the wrong shopfront, which
+ * reads as an art bug and is not one, so `packages/world/src/shopLots.test.ts`
+ * fails on a repeated place before it can happen.
  */
 function buildingFor(layout: DistrictLayout, venue: VenueDef): BuildingRecord | undefined {
   return (
@@ -149,14 +157,23 @@ export function standingAt(
   const venue = VENUES.find((candidate) => candidate.id === venueId);
   if (venue === undefined) return null;
 
+  /*
+   * Which way the raccoon ends up looking, written down once because the two
+   * branches below take their facing from data that means different things.
+   *
+   * An `InteractionPoint.facing` is degrees, and it is already the way the
+   * raccoon looks while using the thing — the apartment's own type says so —
+   * so it is converted and left alone. A `Counter.facing` is the *keeper's*
+   * look, out over the counter at whoever walks up, so the customer's is that
+   * turned around. Both end up with a raccoon facing the counter, which is
+   * the convention: you look at what you are buying from.
+   */
   const inside = interiorCounter(venue.place);
   if (inside !== null) {
     const spot = inside.object.interactAt;
     if (spot === undefined) return null;
     return {
       place: venue.place,
-      /* An interaction point's facing is in degrees, and it already looks
-       * at the thing it belongs to: standing at a counter means facing it. */
       landing: { x: spot.x, z: spot.z, facing: radiansFromDegrees(spot.facing) },
     };
   }
@@ -165,6 +182,7 @@ export function standingAt(
   if (counter === undefined) return null;
   return {
     place: layout.def.id,
+    /* The keeper's facing, turned around: the customer looks back at him. */
     landing: { x: counter.stand.x, z: counter.stand.z, facing: counter.facing + Math.PI },
   };
 }

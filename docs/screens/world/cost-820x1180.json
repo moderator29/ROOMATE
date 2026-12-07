@@ -1,0 +1,18 @@
+{
+  "size": "820x1180",
+  "resting": {
+    "drawCalls": 38,
+    "triangles": 61772,
+    "cameraDistance": 27
+  },
+  "row": {
+    "drawCalls": 38,
+    "triangles": 61772,
+    "cameraDistance": 27
+  },
+  "pulled": {
+    "drawCalls": 40,
+    "triangles": 61090,
+    "cameraDistance": 46
+  }
+}

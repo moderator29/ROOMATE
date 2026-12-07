@@ -111,6 +111,143 @@
       "outputFile": "apps/client/public/assets/raccoon/freeloader.glb",
       "triangles": 10285,
       "fileSizeBytes": 603848
+    },
+    "rider": {
+      "stages": {
+        "mesh": {
+          "taskId": "01a252b3-650d-77dd-9b09-8febcfb046bf",
+          "status": "SUCCEEDED",
+          "createdAt": "2026-12-07T22:50:20.801Z",
+          "creditsSpent": 15
+        },
+        "rigCheck": {
+          "taskId": "01a252b4-b17b-7180-8e9f-1b94752f69db",
+          "status": "SUCCEEDED",
+          "createdAt": "2026-12-07T22:51:43.441Z",
+          "creditsSpent": 1
+        },
+        "rig": {
+          "taskId": "01a252b4-dad1-7144-ba0d-980ceb38d3e7",
+          "status": "SUCCEEDED",
+          "createdAt": "2026-12-07T22:51:54.496Z",
+          "creditsSpent": 5
+        },
+        "animationFull": {
+          "taskId": "01a252b5-1a0c-7327-acdb-249803812eec",
+          "status": "SUCCEEDED",
+          "createdAt": "2026-12-07T22:52:10.278Z",
+          "creditsSpent": 12
+        }
+      },
+      "outputFile": "apps/client/public/assets/raccoon/rider.glb",
+      "triangles": 10312,
+      "fileSizeBytes": 410720
+    },
+    "shopkeeper": {
+      "stages": {
+        "mesh": {
+          "taskId": "01a252b6-402b-77a4-b12c-d054ab722f26",
+          "status": "SUCCEEDED",
+          "createdAt": "2026-12-07T22:53:27.580Z",
+          "creditsSpent": 15
+        },
+        "rigCheck": {
+          "taskId": "01a252b7-8b09-76e8-90e7-021045dda3fd",
+          "status": "SUCCEEDED",
+          "createdAt": "2026-12-07T22:54:50.241Z",
+          "creditsSpent": 1
+        },
+        "rig": {
+          "taskId": "01a252b7-b45f-76e7-ba6c-a531b6f74921",
+          "status": "SUCCEEDED",
+          "createdAt": "2026-12-07T22:55:01.155Z",
+          "creditsSpent": 5
+        },
+        "animationFull": {
+          "taskId": "01a252b7-f32a-7725-a44d-b391fc6a8c81",
+          "status": "SUCCEEDED",
+          "createdAt": "2026-12-07T22:55:16.981Z",
+          "creditsSpent": 12
+        }
+      },
+      "outputFile": "apps/client/public/assets/raccoon/shopkeeper.glb",
+      "triangles": 10498,
+      "fileSizeBytes": 398020
+    },
+    "cook": {
+      "stages": {
+        "mesh": {
+          "taskId": "01a252b8-e992-7783-865a-940a99e57355",
+          "status": "SUCCEEDED",
+          "createdAt": "2026-12-07T22:56:22.176Z",
+          "creditsSpent": 15
+        },
+        "rigCheck": {
+          "taskId": "01a252b9-d096-750c-95be-5f7f42eaefaa",
+          "status": "SUCCEEDED",
+          "createdAt": "2026-12-07T22:57:19.100Z",
+          "creditsSpent": 1
+        },
+        "rig": {
+          "taskId": "01a252b9-f9f9-7461-871e-4360507ca6e8",
+          "status": "SUCCEEDED",
+          "createdAt": "2026-12-07T22:57:30.088Z",
+          "creditsSpent": 5
+        },
+        "animationFull": {
+          "taskId": "01a252ba-38f7-7716-b23a-034b6b72b262",
+          "status": "SUCCEEDED",
+          "createdAt": "2026-12-07T22:57:45.930Z",
+          "creditsSpent": 12
+        }
+      },
+      "outputFile": "apps/client/public/assets/raccoon/cook.glb",
+      "triangles": 10108,
+      "fileSizeBytes": 381092
+    },
+    "server": {
+      "stages": {
+        "mesh": {
+          "taskId": "01a252bb-43ab-75ae-bb33-e15d4689ebb1",
+          "status": "SUCCEEDED",
+          "createdAt": "2026-12-07T22:58:56.306Z",
+          "creditsSpent": 15
+        },
+        "rigCheck": {
+          "taskId": "01a252bc-3ed1-765f-9146-319407cd02bc",
+          "status": "SUCCEEDED",
+          "createdAt": "2026-12-07T22:59:58.400Z",
+          "creditsSpent": 1
+        },
+        "rig": {
+          "taskId": "01a252bc-541d-7677-94fb-73670e1643b8",
+          "status": "SUCCEEDED",
+          "createdAt": "2026-12-07T23:00:04.044Z",
+          "creditsSpent": 5
+        },
+        "animationFull": {
+          "taskId": "01a252bc-921e-706f-a17c-be6d10baad7c",
+          "status": "SUCCEEDED",
+          "createdAt": "2026-12-07T23:00:19.766Z",
+          "creditsSpent": 12
+        }
+      },
+      "outputFile": "apps/client/public/assets/raccoon/server.glb",
+      "triangles": 10336,
+      "fileSizeBytes": 394320
+    },
+    "caretaker": {
+      "stages": {
+        "mesh": {
+          "taskId": "01a252be-146a-70cd-b52a-f63c49a7be51",
+          "status": "PENDING",
+          "createdAt": "2026-12-07T23:02:01.375Z",
+          "creditsSpent": 15
+        }
+      }
+    },
+    "meterreader": {
+      "stages": {}
     }
   },
   "spendLog": [
@@ -218,6 +355,125 @@
       "credits": 30,
       "committedAt": "2026-12-06T11:20:37.651Z",
       "taskId": "01a24b15-9e4e-77ff-90d8-a23fc38ab886"
+    },
+    {
+      "characterId": "rider",
+      "stage": "mesh",
+      "credits": 15,
+      "committedAt": "2026-12-07T22:50:18.129Z",
+      "taskId": "01a252b3-650d-77dd-9b09-8febcfb046bf"
+    },
+    {
+      "characterId": "rider",
+      "stage": "rigCheck",
+      "credits": 1,
+      "committedAt": "2026-12-07T22:51:43.277Z",
+      "taskId": "01a252b4-b17b-7180-8e9f-1b94752f69db"
+    },
+    {
+      "characterId": "rider",
+      "stage": "rig",
+      "credits": 5,
+      "committedAt": "2026-12-07T22:51:53.863Z",
+      "taskId": "01a252b4-dad1-7144-ba0d-980ceb38d3e7"
+    },
+    {
+      "characterId": "rider",
+      "stage": "animationFull",
+      "credits": 12,
+      "committedAt": "2026-12-07T22:52:10.062Z",
+      "taskId": "01a252b5-1a0c-7327-acdb-249803812eec"
+    },
+    {
+      "characterId": "shopkeeper",
+      "stage": "mesh",
+      "credits": 15,
+      "committedAt": "2026-12-07T22:53:25.311Z",
+      "taskId": "01a252b6-402b-77a4-b12c-d054ab722f26"
+    },
+    {
+      "characterId": "shopkeeper",
+      "stage": "rigCheck",
+      "credits": 1,
+      "committedAt": "2026-12-07T22:54:50.076Z",
+      "taskId": "01a252b7-8b09-76e8-90e7-021045dda3fd"
+    },
+    {
+      "characterId": "shopkeeper",
+      "stage": "rig",
+      "credits": 5,
+      "committedAt": "2026-12-07T22:55:00.647Z",
+      "taskId": "01a252b7-b45f-76e7-ba6c-a531b6f74921"
+    },
+    {
+      "characterId": "shopkeeper",
+      "stage": "animationFull",
+      "credits": 12,
+      "committedAt": "2026-12-07T22:55:16.731Z",
+      "taskId": "01a252b7-f32a-7725-a44d-b391fc6a8c81"
+    },
+    {
+      "characterId": "cook",
+      "stage": "mesh",
+      "credits": 15,
+      "committedAt": "2026-12-07T22:56:19.743Z",
+      "taskId": "01a252b8-e992-7783-865a-940a99e57355"
+    },
+    {
+      "characterId": "cook",
+      "stage": "rigCheck",
+      "credits": 1,
+      "committedAt": "2026-12-07T22:57:18.949Z",
+      "taskId": "01a252b9-d096-750c-95be-5f7f42eaefaa"
+    },
+    {
+      "characterId": "cook",
+      "stage": "rig",
+      "credits": 5,
+      "committedAt": "2026-12-07T22:57:29.552Z",
+      "taskId": "01a252b9-f9f9-7461-871e-4360507ca6e8"
+    },
+    {
+      "characterId": "cook",
+      "stage": "animationFull",
+      "credits": 12,
+      "committedAt": "2026-12-07T22:57:45.679Z",
+      "taskId": "01a252ba-38f7-7716-b23a-034b6b72b262"
+    },
+    {
+      "characterId": "server",
+      "stage": "mesh",
+      "credits": 15,
+      "committedAt": "2026-12-07T22:58:53.869Z",
+      "taskId": "01a252bb-43ab-75ae-bb33-e15d4689ebb1"
+    },
+    {
+      "characterId": "server",
+      "stage": "rigCheck",
+      "credits": 1,
+      "committedAt": "2026-12-07T22:59:58.240Z",
+      "taskId": "01a252bc-3ed1-765f-9146-319407cd02bc"
+    },
+    {
+      "characterId": "server",
+      "stage": "rig",
+      "credits": 5,
+      "committedAt": "2026-12-07T23:00:03.700Z",
+      "taskId": "01a252bc-541d-7677-94fb-73670e1643b8"
+    },
+    {
+      "characterId": "server",
+      "stage": "animationFull",
+      "credits": 12,
+      "committedAt": "2026-12-07T23:00:19.569Z",
+      "taskId": "01a252bc-921e-706f-a17c-be6d10baad7c"
+    },
+    {
+      "characterId": "caretaker",
+      "stage": "mesh",
+      "credits": 15,
+      "committedAt": "2026-12-07T23:01:58.388Z",
+      "taskId": "01a252be-146a-70cd-b52a-f63c49a7be51"
     }
   ]
 }

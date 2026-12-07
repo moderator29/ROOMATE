@@ -17,31 +17,39 @@ it is on `main`, built, and visible in a screenshot somebody looked at.
 
 ## Open, in priority order
 
-| # | What he asked for | Who has it | State |
+Three lanes, since he cut it to three. Each carries a slice of `FEEL.md`
+and the queue rows that slice answers.
+
+| # | What he asked for | Lane | State |
 | --- | --- | --- | --- |
-| 1 | The fridge does not open; no groceries inside; nothing is shown in the hand | Lane P | In progress — `FEEL.md` §2, §3 |
-| 2 | You can act from across the room; nothing tells you to walk over | Lane P | In progress — `FEEL.md` §1 |
-| 3 | Actions take too long; the ring spins on everything | Lane P | In progress — `FEEL.md` §4 |
-| 4 | Raccoon sits and sleeps on the floor, not the sofa | Lane P | Fix built (`restAt`), proving |
-| 5 | The lift should be a journey: doors, stepping in, choosing a floor | Lane H | In progress — `FEEL.md` §5 |
-| 6 | The cars do not look like cars; the street is empty | Lane I | In progress — `FEEL.md` §6 |
-| 7 | Paying for a cab should feel like paying | Lane I | In progress — `FEEL.md` §8 |
-| 8 | The camera zooms out until the raccoon is gone | Lane R | Started today |
-| 9 | Pause should help you understand the game; more inner navigation | Lane S | Started today |
-| 10 | Shops do not open | Lane K | Cause found and fixed on the branch, proved by a walked test; waiting on `main` |
-| 11 | The wall frame blinks | Lane P | Not yet started |
-| 12 | Message other characters; they are real people behind them | Lane T | Spawning — see `FEEL.md` §12 |
-| 13 | Send money to another player | Lane T | Spawning |
-| 14 | Stop calling it a demo; this is the platform | Coordinator | In progress — see below |
-| 15 | Hospital, nightlife, neighbours, police, prison, school | Lane Q | Rules built; screens have no door yet |
+| 1 | The fridge does not open; no groceries inside | Lane 1 | In progress — `FEEL.md` §2 |
+| 2 | You can act from across the room; nothing tells you to walk over | Lane 1 | In progress — `FEEL.md` §1 |
+| 3 | Actions take too long; the ring spins on everything | Lane 1 | In progress — `FEEL.md` §4. Sitting still draws a ring; raised today |
+| 11 | The wall frame blinks | Lane 1 | In progress |
+| 5 | The lift should be a journey: doors, stepping in, choosing a floor | Lane 2 | In progress — `FEEL.md` §5 |
+| 6 | The cars do not look like cars; the street is empty | Lane 2 | In progress — `FEEL.md` §6 |
+| 7 | Paying for a cab should feel like paying | Lane 2 | In progress — `FEEL.md` §8 |
+| 8 | The camera zooms out until the raccoon is gone | Lane 2 | In progress — `FEEL.md` §7 |
+| 9 | Pause should help you understand the game | Lane 3 | Screen is live; depth still owed — `FEEL.md` §9 |
+| 12 | Message other characters; they are real people behind them | Lane 3 | In progress — `FEEL.md` §12 |
+| 13 | Send money to another player | Lane 3 | In progress |
+| 15 | Hospital, nightlife, neighbours, police, prison, school | Lane 3 | Rules on `main`; the screens have a door now, the places do not |
+| 14 | Stop calling it a demo; this is the platform | Coordinator | `DEMO_CHARACTERS` is the last of it — see below |
+| — | Sound and feedback on every action | **nobody** | Unowned. Its lane died; he has not said whether to reissue it |
 
 ## Closed
 
+A row closes when it is on `main`, built, deployed, and somebody has
+looked at the shot.
+
 | What | How it was closed |
 | --- | --- |
-| Six tabs answered with a joke instead of opening their screens | Every tab now calls `go()`; the joke sheet is gone |
-| `?at=<venue>` shipped in the production bundle | Gated to dev builds; the district generator fell out of the bundle with it |
-| The Life screens were on `main` with nothing exporting their rules | Sim barrel exports them; build green |
+| Six tabs answered with a joke instead of opening their screens | Every tab calls `go()`; the joke sheet is gone. Live in `38422ed` |
+| The raccoon sat and slept on the floor, not the sofa | `restAt` seats him on the cushion; `docs/screens/laneP/phone-sit-sofa.png` |
+| Shops would not open | A shut shop is shut, and the keeper stands where he can be seen |
+| `?at=<venue>` shipped in the production bundle | Gated to dev; the district generator fell out of the bundle with it |
+| The Life screens were on `main` with nothing exporting their rules | Sim barrel exports them |
+| Nothing was ever visible in the raccoon's hands | `CarriedThing` rides the `hand-right` socket. Live in `38422ed` |
 
 ---
 

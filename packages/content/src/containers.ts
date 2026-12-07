@@ -101,7 +101,7 @@ export const CONTAINERS: readonly ContainerDef[] = [
     objectId: 'cupboard',
     stock: 'shelf',
     swingDegrees: -95,
-    cavity: { floor: 0.04, ceiling: 0.96, inset: 0.06, shelves: 2, boardThickness: 0.02 },
+    cavity: { floor: 0.04, ceiling: 0.96, inset: 0.06, shelves: 1, boardThickness: 0.02 },
     lit: false,
   },
   {

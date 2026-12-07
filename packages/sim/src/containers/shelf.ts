@@ -126,10 +126,14 @@ export function shelve(things: readonly ShelvableThing[], cavity: Cavity): Shelf
   let leftOut = 0;
 
   for (const thing of things) {
-    const [w, , d] = thing.size;
+    const [w, h, d] = thing.size;
+    // A bay is a fixed height, so a bottle too tall for one is too tall for
+    // all of them. Leaving it out is honest; standing it through the board
+    // above it is not.
+    const tooTall = h > bayHeight - cavity.boardThickness;
     for (let n = 0; n < thing.count; n += 1) {
-      // Too tall for a bay, or there are no bays left: it does not go in.
-      if (w + GAP * 2 > cavity.width || bay >= bays) {
+      // Too big for a bay, or there are no bays left: it does not go in.
+      if (tooTall || w + GAP * 2 > cavity.width || bay >= bays) {
         leftOut += 1;
         continue;
       }

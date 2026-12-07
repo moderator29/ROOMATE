@@ -36,6 +36,7 @@ import { applyGesture, gestureEnvelope, resolveGestures } from './studio/gesture
 import type { Gesture, RestFrame } from '@roomate/sim';
 import type { AnimHint, GestureKind, Outfit } from '@roomate/content';
 import { WornItems } from './WornItems.tsx';
+import { CarriedThing } from './CarriedThing.tsx';
 
 export type Gait = 'idle' | 'walk' | 'run';
 
@@ -414,6 +415,16 @@ export interface CharacterRigProps {
    * renderer used.
    */
   readonly body?: { x: number; y: number; z: number } | undefined;
+  /**
+   * What this raccoon has in its paws, by stored line.
+   *
+   * The founder asked for it in as many words: *"taking things should show
+   * thing in it hand"*. It hangs off the same body group a worn cap does,
+   * and so off the same `hand-right` socket, which means a carried thing
+   * rides the walk clip and grows with the player's own height rather than
+   * being placed per model.
+   */
+  readonly carrying?: readonly string[] | undefined;
 }
 
 export function CharacterRig({
@@ -422,6 +433,7 @@ export function CharacterRig({
   build,
   worn,
   body,
+  carrying,
 }: CharacterRigProps): React.JSX.Element {
   const group = useRef<Group>(null);
   const seat = useRef<Group>(null);
@@ -500,6 +512,9 @@ export function CharacterRig({
           rather than appearing a beat later than the receipt said it would.
         */}
         {worn === undefined || !mounted ? null : <WornItems outfit={worn} root={seat.current} />}
+        {carrying === undefined || carrying.length === 0 || !mounted ? null : (
+          <CarriedThing root={seat.current} lines={carrying} />
+        )}
       </group>
     </group>
   );

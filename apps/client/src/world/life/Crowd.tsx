@@ -144,7 +144,11 @@ export function Crowd({ peopleRef, capacity }: CrowdProps): React.JSX.Element {
 
       // The shade stays flat on the ground and square to the world: a
       // shadow does not turn with the person standing in it.
-      position.set(person.x, GROUND_SHADOW.heightMetres, person.z);
+      position.set(
+        person.x - GROUND_SHADOW.offsetMetres,
+        GROUND_SHADOW.heightMetres,
+        person.z - GROUND_SHADOW.offsetMetres,
+      );
       rotation.set(0, 0, 0, 1);
       const patch = GROUND_SHADOW.radiusMetres * wide;
       scale.set(patch, 1, patch);

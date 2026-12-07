@@ -106,7 +106,11 @@ export function GroundShadow({ atRef, scale = 1 }: GroundShadowProps): React.JSX
     const disc = mesh.current;
     if (disc === null) return;
     const at = atRef.current;
-    disc.position.set(at.x, GROUND_SHADOW.heightMetres, at.z);
+    disc.position.set(
+      at.x - GROUND_SHADOW.offsetMetres,
+      GROUND_SHADOW.heightMetres,
+      at.z - GROUND_SHADOW.offsetMetres,
+    );
   });
 
   return (

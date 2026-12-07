@@ -290,7 +290,17 @@ export const GROUND_SHADOW = {
   /** The colour, which is the flat's own shadow green rather than black. */
   colour: '#46503f',
   /** A standing raccoon's own, before their build scales it. */
-  radiusMetres: 0.42,
+  radiusMetres: 0.58,
+  /**
+   * How far the patch lies from the feet, and in which direction.
+   *
+   * Centred, it was invisible: from a camera at three quarters the figure
+   * standing on it covers nearly all of it, which is the same mistake the
+   * flat's contact decals made for months. A shadow is seen because it is
+   * *beside* what casts it. North-west, to agree with the flat and with
+   * `LIGHTING.sun.position`.
+   */
+  offsetMetres: 0.34,
   /** Darkest, at the middle, right under the feet. */
   opacity: 0.4,
   /**

@@ -29,9 +29,31 @@ import { BUILDERS } from './registry.ts';
 
 const DEG = Math.PI / 180;
 /** Footprint area, in square metres, that earns a prop a contact shadow. */
-const SHADOW_AREA = 0.16;
+const SHADOW_AREA = 0.11;
+/**
+ * How tall a thing has to be before it is standing on the floor rather than
+ * painted on it. A rug has plenty of footprint and casts nothing.
+ */
+const SHADOW_HEIGHT = 0.22;
 /** Contact shadows are tinted with the shadow colour and never pure black. */
-const SHADOW_OPACITY = 0.26;
+const SHADOW_OPACITY = 0.3;
+/**
+ * The contact shadow, as the founder's own living-room shot asks for it.
+ *
+ * It used to be the prop's own footprint, a hand's breadth wider, centred
+ * underneath it — so for every solid thing in the flat the whole patch was
+ * hidden by the thing casting it, and the sofa, the table and the plant all
+ * read as floating a finger's width over the floor. A shadow is only ever
+ * seen because it is *beside* what casts it.
+ *
+ * `LIGHTING.sun.position` puts the sun to the south-east, so the shade falls
+ * to the north-west: minus X and minus Z. How far it reaches is a fraction
+ * of the prop's own height, which is what a low sun does, and it is widened
+ * rather than only moved so that a tall thin thing still has something under
+ * it as well as behind it.
+ */
+const SHADOW_SPREAD = 1.3;
+const SHADOW_REACH = 0.28;
 
 /** Translucent patches on the floor: contact shadows and painted light. */
 const isDecal = (surface: Surface): boolean => surface === 'soft' || surface === 'pool';
@@ -55,15 +77,32 @@ const UNIT: Vec3 = [1, 1, 1];
 const objectMatrix = (object: InteriorObjectDef) =>
   composeMatrix([object.x, object.elevation ?? 0, object.z], [0, object.rotation * DEG, 0]);
 
-/** The soft patch of shade a solid prop drops on the floor it stands on. */
+/** The soft patch of shade a prop standing on the floor drops beside itself. */
 function contactShadow(object: InteriorObjectDef): Part | null {
-  if (!object.solid || (object.elevation ?? 0) > 0.01) return null;
-  const area = object.width * object.depth;
-  if (area < SHADOW_AREA) return null;
-  return decal(PALETTE.shadow, [0, 0.011, 0.04], [object.width * 1.12, object.depth * 1.12], {
-    surface: 'soft',
-    opacity: SHADOW_OPACITY,
-  });
+  if ((object.elevation ?? 0) > 0.01) return null;
+  if (object.height < SHADOW_HEIGHT) return null;
+  if (object.width * object.depth < SHADOW_AREA) return null;
+
+  /*
+   * The offset is a world direction, and the part is placed in the object's
+   * own space, so it is turned back through the object's rotation: a sofa
+   * laid along the north wall and a sofa laid along the east wall both throw
+   * their shade the same way across the room.
+   */
+  const reach = Math.min(object.height, 1.4) * SHADOW_REACH;
+  const turn = -object.rotation * DEG;
+  const cos = Math.cos(turn);
+  const sin = Math.sin(turn);
+  // `objectMatrix` rotates local to world; this is that rotation run
+  // backwards on the world offset (-reach, -reach).
+  const x = -reach * (cos + sin);
+  const z = reach * (sin - cos);
+  return decal(
+    PALETTE.shadow,
+    [x, 0.011, z],
+    [object.width * SHADOW_SPREAD, object.depth * SHADOW_SPREAD],
+    { surface: 'soft', opacity: SHADOW_OPACITY },
+  );
 }
 
 /** One animatable child group: a door, a screen, a lamp head. */

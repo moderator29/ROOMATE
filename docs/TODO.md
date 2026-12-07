@@ -2858,12 +2858,21 @@ Their work is committed green (`a3c21e2`, `ca8f7cb`, `c32351a`) but
       shut shop says when it opens instead of a keeper refusing to haggle.
 - [x] **The raccoon sat and slept on the floor.** `restAt` seats him on the
       cushion. Proof: `docs/screens/laneP/phone-sit-sofa.png`.
-- [ ] **The wall frame still blinks.** Never started by any lane. He named
-      it in his first message of the day and it has been carried in the
-      queue since without an owner picking it up. It is z-fighting between
-      the frame and the wall it hangs on, almost certainly two coplanar
-      faces at the same depth; the fix is a depth offset or a decal, and it
-      is small. **This is the oldest unaddressed thing he has reported.**
+- [x] **The wall frame blinked.** Found by asking the depth buffer rather
+      than by looking: a still frame of z-fighting shows one of the two
+      answers and looks correct, which is why nobody could point at it all
+      day. `apps/client/src/scene/props/coplanar.test.ts` builds every prop
+      in the flat into world space and looks for faces that share a plane,
+      overlap, differ in colour and **point the same way** — the last being
+      what separates a real fight from a worktop resting on a cupboard.
+      Thirteen of them, in five props. The one he was looking at: the cream
+      hem is sewn onto the sage curtain band either side of both windows at
+      exactly the band's width, so the two sets of side faces stood in the
+      same two planes and each side of the window frame flickered. Also all
+      four laundry basket rims, the television's plinth on its stand, the
+      shower's tiled panels on their own tray, and the seam between the
+      fridge's doors. Fixed with geometry, not a render flag; the test is
+      the guard and fails on the fourteenth.
 - [~] **"Add more moves flows and make it feel alive".** The rig can sit,
       rest and carry. It cannot lean, lie down, stretch, react, or idle
       differently depending on mood. No lane holds this.
@@ -2911,12 +2920,16 @@ phone are in `docs/refs/founder/`.
       Shots exist (`phone-stand-here.png`, the three around-you shots).
       Not done: **tapping a far object does not walk you there and then
       act**. FEEL §1 asks for one tap, not a tap and a refusal.
-- [ ] **§4 Actions take too long; the ring spins on everything.** Not
-      fixed. Sitting down still draws a DOING NOW ring, visible in our own
-      proof shot. FEEL §4 says an everyday verb — sit, open, take, flick a
-      switch — runs under a second with no ring, and the ring belongs to
-      cooking, cleaning and a shift. The fix is the rule that classifies
-      verbs, not a special case for sitting. **He circled this himself.**
+- [x] **§4 Actions take too long; the ring spins on everything.** Two
+      halves, and only one of them had been done. The HUD card already read
+      `showsRing` and drew a beat mark instead of a ring for an everyday
+      verb. The **floor** did not: `FocusRing` brightened and span the gold
+      ring round whatever was being used, for every verb, which is the ring
+      visible in `docs/screens/laneP/phone-sit-sofa.png`. The mark's job is
+      to point at what you are about to use, so it now ends when the action
+      starts, and only a task the player is waiting on keeps it — the same
+      `showsRing` answer the card reads, so floor and card cannot disagree.
+      That also closes the small item below about the marker lingering.
 - [ ] **§5 The lift should be a journey.** Untouched. Seven beats are
       written down in FEEL §5 — call button, indicator, doors, walk in,
       choose a floor, travel, walk out — and none is built. Stairs the same.
@@ -3034,13 +3047,26 @@ phone are in `docs/refs/founder/`.
       cheap, none owned:
       - the raccoon sinks into the sofa until only his back and ears clear
         the cushion;
-      - the floor marker stays drawn around a thing while he is already
-        using it, when the marker's job is done once the action starts;
-      - the doorway button says its name twice, "Into Number 14" above
-        "Number 14" (`docs/screens/lane2/street-390x844.png`).
-- [ ] **At street distance the raccoon reads as a flat sticker** against
-      the pavement. Same shot. It is a lighting and scale problem, not a
-      model problem, and it undercuts §7 before §7 is even started.
+      - ~~the floor marker stays drawn around a thing while he is already
+        using it~~ — done, with the §4 fix above;
+      - ~~the doorway button says its name twice, "Into Number 14" above
+        "Number 14"~~ — done. A note that only repeats its label is
+        dropped, as a rule with a test over every portal in the game, and
+        the door home now says `Ground floor`. Proof:
+        `docs/screens/world/street-390x844.png`.
+- [x] **At street distance the raccoon reads as a flat sticker** against
+      the pavement. Not lighting and not scale: `StreetScene` draws with
+      `shadows={false}`, so there is nothing darker under anybody on that
+      street — not the player, not one of the crowd. Each figure now
+      carries its own patch of shade, a disc faded with vertex alpha, one
+      mesh for the player and one instanced mesh for the whole crowd.
+      `GROUND_SHADOW` in `packages/content` holds the numbers.
+- [x] **Nothing in the flat cast a visible contact shadow.** Raised from
+      `docs/screens/world/living-room-390x844.png`. The patch was the
+      prop's own footprint centred underneath it, so the thing casting it
+      hid all of it. It is offset to the north-west, where the sun puts the
+      shade, and spread wider; and it no longer asks a prop to be `solid`,
+      so the plants and the floor lamp cast one too.
 
 ---
 

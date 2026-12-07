@@ -16,11 +16,13 @@
 import { create } from 'zustand';
 import {
   HOME_UNIT,
+  MARKET_ROW,
   portalById,
   type PortalDef,
 } from '@roomate/content';
-import type { Landing } from '@roomate/world';
+import { generateDistrict, type Landing } from '@roomate/world';
 import { landingFor } from './arrive.ts';
+import { standingAt } from '../venue/stands.ts';
 
 export interface Crossing {
   readonly portalId: string;
@@ -59,9 +61,29 @@ export interface PlaceState {
 /** Where a session starts: home, just inside the front door. */
 const START: Landing = { x: 2, z: 2.6, facing: 0 };
 
+/**
+ * `?at=<venue>` starts the session at that shop's counter.
+ *
+ * A developer instrument, in the same family as `?larder=cooker` and
+ * `?recap`: it exists because the proof pack needs the front of six shops,
+ * a counter and an interior at five screen sizes, and every one of those is
+ * a long walk that software rendering takes minutes over. It moves nobody
+ * anywhere a portal could not have taken them, buys nothing and skips no
+ * rule — the shop still has to be open to sell. The loop itself is walked on
+ * the keys in `tests/e2e/venues.spec.ts`, which is where it is proved.
+ */
+function asked(): { readonly place: string; readonly landing: Landing } | null {
+  if (typeof window === 'undefined') return null;
+  const venue = new URLSearchParams(window.location.search).get('at');
+  if (venue === null || venue === '') return null;
+  return standingAt(generateDistrict(MARKET_ROW), venue);
+}
+
+const OPENED = asked();
+
 export const usePlace = create<PlaceState>((set, get) => ({
-  place: HOME_UNIT,
-  landing: START,
+  place: OPENED?.place ?? HOME_UNIT,
+  landing: OPENED?.landing ?? START,
   arrivals: 0,
   crossing: null,
   refused: null,

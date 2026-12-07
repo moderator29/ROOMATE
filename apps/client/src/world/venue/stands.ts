@@ -18,7 +18,13 @@ import {
   type InteriorObjectDef,
   type VenueDef,
 } from '@roomate/content';
-import { facingRadians, type BuildingRecord, type DistrictLayout } from '@roomate/world';
+import {
+  facingRadians,
+  radiansFromDegrees,
+  type BuildingRecord,
+  type DistrictLayout,
+  type Landing,
+} from '@roomate/world';
 
 /**
  * How far a counter sits out from the entrance, in metres.
@@ -53,8 +59,21 @@ export interface Counter {
   readonly out: { readonly x: number; readonly z: number };
 }
 
+/**
+ * The shopfront a venue trades from, found by address.
+ *
+ * By place and not by `venue.ref`: a building's ref names whatever system
+ * trades there, and the market hall's already belonged to the market's own
+ * rules — so matching on the ref left the market, the cheapest shop in the
+ * game and the one the whole walk is for, with no counter on the street and
+ * nothing to buy from. An address cannot drift like that: the venue declares
+ * the place it trades at, and that is the building standing on it.
+ */
 function buildingFor(layout: DistrictLayout, venue: VenueDef): BuildingRecord | undefined {
-  return layout.buildings.find((building) => building.venue?.ref === venue.id);
+  return (
+    layout.buildings.find((building) => building.place === venue.place) ??
+    layout.buildings.find((building) => building.venue?.ref === venue.id)
+  );
 }
 
 /**
@@ -110,4 +129,42 @@ export function interiorCounter(
     (candidate) => candidate.kind === 'counter' && candidate.interactAt !== undefined,
   );
   return object === undefined ? null : { venue, object };
+}
+
+/**
+ * Where a raccoon stands to be served at a named venue, place and all.
+ *
+ * Only the screenshot pass uses this, through `?at=`. The founder's proof
+ * pack wants the front of six shops, a buy and an interior at five screen
+ * sizes, and every one of those is a fifteen to eighty metre walk: at the
+ * frame rate software rendering manages, shooting them by walking took
+ * hours and told nobody anything the walking test does not already prove.
+ * So the picture starts where the walk would have ended. The loop itself is
+ * still walked, on the keys, in `tests/e2e/venues.spec.ts`.
+ */
+export function standingAt(
+  layout: DistrictLayout,
+  venueId: string,
+): { readonly place: string; readonly landing: Landing } | null {
+  const venue = VENUES.find((candidate) => candidate.id === venueId);
+  if (venue === undefined) return null;
+
+  const inside = interiorCounter(venue.place);
+  if (inside !== null) {
+    const spot = inside.object.interactAt;
+    if (spot === undefined) return null;
+    return {
+      place: venue.place,
+      /* An interaction point's facing is in degrees, and it already looks
+       * at the thing it belongs to: standing at a counter means facing it. */
+      landing: { x: spot.x, z: spot.z, facing: radiansFromDegrees(spot.facing) },
+    };
+  }
+
+  const counter = streetCounters(layout).find((candidate) => candidate.venue.id === venueId);
+  if (counter === undefined) return null;
+  return {
+    place: layout.def.id,
+    landing: { x: counter.stand.x, z: counter.stand.z, facing: counter.facing + Math.PI },
+  };
 }

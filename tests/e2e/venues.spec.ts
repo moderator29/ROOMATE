@@ -256,7 +256,7 @@ test.describe('the shops on Market Row', () => {
     test.setTimeout(540_000);
 
     await toTheStreet(page);
-    await walkTo(page, WHERE.grocerDoor, 1.5, 120);
+    await arrive(page, WHERE.grocerDoor, 1.5, 160, 'the grocer’s door');
     await take(page, 'street-grocer', PLACE.grocer);
 
     // Inside, the counter is the thing you walk up to.

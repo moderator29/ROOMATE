@@ -47,6 +47,32 @@ const GROCER = venue('grocer');
 const SHOWROOM = venue('homeware-showroom');
 
 describe('a venue stocks from the one catalogue', () => {
+  it('carries every staple it declares, under the id the kitchen asks for', () => {
+    for (const shop of VENUES) {
+      const stock = venueStock(shop).map((item) => item.id);
+      for (const staple of shop.staples ?? []) {
+        expect(catalogueItem(staple), `${shop.id} declares ${staple}`).toBeDefined();
+        expect(stock, `${shop.id} declares ${staple} and does not carry it`).toContain(staple);
+      }
+    }
+  });
+
+  it('puts a simple meal on one stall: the fat next to the vegetables', () => {
+    /*
+     * What the kitchen asks of the street: milk, eggs, cheese and something
+     * to fry in, on a market near home, beside the produce. A shopping list
+     * that sends a raccoon to two shops for one pot is a chore, not a game.
+     */
+    const stock = venueStock(MARKET).map((item) => item.id);
+    for (const line of ['fresh-milk', 'eggs-dozen', 'block-cheese', 'butter-block']) {
+      expect(stock, `the market does not sell ${line}`).toContain(line);
+    }
+    expect(
+      venueStock(MARKET).some((item) => item.category === 'produce'),
+      'the fat is not on the stall with the vegetables',
+    ).toBe(true);
+  });
+
   it('sells nothing that is not in the catalogue', () => {
     for (const shop of VENUES) {
       for (const line of venueStock(shop)) {

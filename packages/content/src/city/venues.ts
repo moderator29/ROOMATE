@@ -22,7 +22,12 @@
  * is ours and reads the same everywhere.
  */
 
-import { itemsInCategory, type CatalogueCategory, type CatalogueItem } from '../catalogue/index.js';
+import {
+  catalogueItem,
+  itemsInCategory,
+  type CatalogueCategory,
+  type CatalogueItem,
+} from '../catalogue/index.js';
 import { KEEPERS, type KeeperDef } from './keepers.js';
 import {
   CLOTHING_STALL,
@@ -60,6 +65,8 @@ export interface VenueDef {
   /** The place id it trades at. */
   readonly place: string;
   readonly shelves: readonly ShelfRule[];
+  /** Lines the venue always carries, whatever the shelf rules pick. */
+  readonly staples?: readonly string[];
   readonly priceMultiplier: number;
   readonly hours: OpeningHours;
   readonly carryLimit: number;
@@ -93,6 +100,14 @@ export const VENUES: readonly VenueDef[] = [
       { category: 'readymade', depth: 12, end: 'cheap' },
       { category: 'drink', depth: 8, end: 'cheap' },
     ],
+    /*
+     * Milk, eggs, cheese and butter, because a market without them is not a
+     * market. The twenty cheapest pantry lines happen to miss all but the
+     * milk, and the kitchen's simplest recipes need every one of them — a
+     * pot of food should be one stop, next to the vegetables, not a tour of
+     * the district.
+     */
+    staples: ['fresh-milk', 'eggs-dozen', 'block-cheese', 'butter-block'],
     priceMultiplier: 0.72,
     hours: { opens: at(6), closes: at(16) },
     carryLimit: 8,
@@ -133,6 +148,9 @@ export const VENUES: readonly VenueDef[] = [
       { category: 'drink', depth: 10, end: 'spread' },
       { category: 'readymade', depth: 8, end: 'spread' },
     ],
+    /* The same four, and the oil: a grocer is where you go when the market
+     * has packed up at four and you still have a pan out. */
+    staples: ['fresh-milk', 'eggs-dozen', 'block-cheese', 'butter-block', 'cooking-oil'],
     priceMultiplier: 0.94,
     hours: { opens: at(8), closes: at(20) },
     carryLimit: 10,
@@ -251,9 +269,21 @@ export function shelfStock(rule: ShelfRule): readonly CatalogueItem[] {
   return picked;
 }
 
-/** Everything this venue has on its shelves, in shelf order. */
+/**
+ * Everything this venue has on its shelves, in shelf order.
+ *
+ * The staples come first, so what a player came in for is the first thing on
+ * the counter, and a line already picked by a shelf rule is not offered
+ * twice. An id that names nothing in the catalogue is dropped rather than
+ * invented — `venues.test.ts` fails on one, so it cannot reach a player.
+ */
 export function venueStock(venue: VenueDef): readonly CatalogueItem[] {
-  return venue.shelves.flatMap((shelf) => shelfStock(shelf));
+  const staples = (venue.staples ?? [])
+    .map((id) => catalogueItem(id))
+    .filter((item): item is CatalogueItem => item !== undefined);
+  const shelved = venue.shelves.flatMap((shelf) => shelfStock(shelf));
+  const seen = new Set(staples.map((item) => item.id));
+  return [...staples, ...shelved.filter((item) => !seen.has(item.id))];
 }
 
 /** The same, reduced to what the pricing rules need: an id and a base price. */

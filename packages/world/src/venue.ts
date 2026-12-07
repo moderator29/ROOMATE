@@ -90,6 +90,17 @@ export interface VenueDef {
   readonly place: string;
   readonly shelves: readonly ShelfRule[];
   /**
+   * Lines this venue always carries, whatever the shelf rules pick.
+   *
+   * A shelf rule is a price band, and a price band can miss a staple: the
+   * market's twenty cheapest pantry lines left it selling no eggs, no cheese
+   * and no butter, which sent a raccoon across the district for one pot of
+   * food. A staple is still a catalogue id and still priced by the venue's
+   * own multiplier — this says what a shop would be embarrassing without,
+   * not a second item list.
+   */
+  readonly staples?: readonly string[];
+  /**
    * What this venue does to a catalogue price. Under one is the reason to
    * walk; over one is the price of not walking.
    */

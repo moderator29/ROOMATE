@@ -78,7 +78,8 @@ test('a roommate who looks after you turns it around', async ({ page }) => {
 
   // The Bill-Payer brings soup and covers the chores: two acts of care, which
   // is what Off-colour asks for.
-  await page.getByTestId('life-carer').getByText('The Bill-Payer').click();
+  // The picker shows short names, so three of them fit at 360 pixels wide.
+  await page.getByTestId('life-carer').getByText('Bill-Payer').click();
   await page.getByTestId('life-do-soup').click();
   await page.getByTestId('life-do-cover-chores').click();
   await expect(page.getByTestId('life-care')).toContainText('Looked after. That is what turns it.');

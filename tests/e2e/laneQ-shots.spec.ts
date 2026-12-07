@@ -20,6 +20,14 @@ async function shot(page: Page, name: string, width: number, height: number): Pr
   });
 }
 
+/*
+ * Seven screens, each a real navigation that the development server
+ * compiles on its first visit. The default thirty seconds is for a test
+ * that does one thing; this one does seven, and the failures it produced
+ * were all the clock running out part way down the sheet.
+ */
+test.setTimeout(150_000);
+
 test('the Life screen, every face', async ({ page, viewport }) => {
   const width = viewport?.width ?? 0;
   const height = viewport?.height ?? 0;

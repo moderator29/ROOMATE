@@ -2649,3 +2649,83 @@ recorded in `docs/DECISIONS.md`, names in `docs/world/NAMING.md`.
       somebody is recorded in `roomate.life.v1` and shown on the ending
       card. Joining the two means adding a term to `bondScore`, which is
       shared ground and wanted a second opinion before being touched.
+
+---
+
+## Lane H: the building — floors, landings, the lift, walking out of the flat
+
+Branch `demo-wallet-profile`, 2026-12-07.
+
+### Done
+
+- [x] Judged and finished the earlier agent's untracked work: the portal
+      model in `packages/world/src/portal.ts`, the building data in
+      `packages/content/src/building/`, the prop meshes in
+      `apps/client/src/scene/props/kinds/building.ts`. The model was sound
+      and was kept; the data was corrected and dressed.
+- [x] Three landings drawn from `INTERIORS` rather than hard-coded: ground,
+      third, fifth. Green wainscot to the rail, pale tiled floor, near walls
+      cut, soft even daylight — reference 04's palette and camera.
+- [x] Dressing on all three landings (papers, bottles, bin bags, a runner, a
+      spare basket), so a landing is somewhere people live rather than an
+      empty corridor.
+- [x] Replaced `sign-third` with `clock-third`: the shared `sign` builder
+      paints a fixed gold slogan, which is filler text in a place a player
+      can see.
+- [x] The lift plate as content data — `packages/content/src/building/lift.ts`
+      — six floors, three of them shut with a reason of twelve words or
+      fewer, plus the indicator plates over the doors.
+- [x] `LiftPanel`, gold on charcoal, in the thumb zone above the walk-through
+      pills; one line per floor so the ground floor button stays on a
+      390x844 phone; a pressed floor that does not open answers in a banner.
+- [x] Neighbour doors that are shut and say why; the ground-floor pigeonholes.
+- [x] Lift mesh corrected four times against phone screenshots: the reveal
+      was near-black, the call panel hung off the surround, the indicator
+      read as a sticker, the plate z-fought the door leaves.
+- [x] The indicator glyph was its own mirror image. Columns now run along -x,
+      which is how a raccoon facing the doors reads them.
+- [x] Every open floor's arrow pointed up, the ground floor included. It now
+      points the way the car goes.
+- [x] 33 unit tests green: `packages/content/src/building`,
+      `packages/world/src/portal.test.ts`,
+      `apps/client/src/world/building/liftCar.test.ts`.
+- [x] `tests/e2e/building.spec.ts`: out of the flat, a neighbour's door that
+      says no, the lift panel, a floor that does not open, the ride down to
+      the ground; and the stairs down, up and home. Positions asserted in
+      metres against the portal data. Green at phone size against a frozen
+      build.
+- [x] Screenshot pass at the five sizes into `docs/screens/laneH/`.
+
+### Next: FEEL.md §5 — the lift is seven beats, not a fade
+
+The steps a person takes, written down before building, as §5 asks:
+
+1. Walk to the lift and press the call button.
+2. Wait. The indicator over the doors moves floor by floor.
+3. The doors open.
+4. Walk **in**. The car holds the raccoon; the camera is with him.
+5. Choose a floor on the panel inside the car.
+6. The doors close, the indicator moves, the doors open.
+7. Walk out onto a landing that is not the one you left.
+
+What is built today is beats 1 and 5 and a fade: the panel is on the
+landing, pressing a floor runs a crossing overlay for the honest number of
+seconds, and the raccoon is put down at the lift doors on the far floor. It
+is honest about its timing and it never leaves a player in a void, but it is
+the teleport §5 forbids.
+
+- [ ] The car as a place of its own
+      (`…/number-14/lift-car`) in `INTERIORS`, with portals landing → car at
+      each served floor and car → landing. The portal model already allows
+      this: the destination decides where you come out, so no new mechanism
+      is needed.
+- [ ] Doors that open and close on a timer driven by `PORTAL_TIMING`, not a
+      fade.
+- [ ] The indicator counting floors while the car moves.
+- [ ] The panel moves inside the car; the landing keeps only a call button.
+- [ ] Stairs the raccoon actually climbs (§5's second half).
+
+**Camera: beat 4 is not reachable with the rig as it stands.** See
+`docs/DECISIONS.md`, 2026-12-07. Seeing the raccoon inside the car is
+reachable now; putting the lens inside the car is not, and the change is in
+the camera lane's files.

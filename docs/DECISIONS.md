@@ -1544,3 +1544,50 @@ deltas. Only the difference, so it never double-counts the ordinary decay
 the needs model already does, and capped at a day so a save reopened a week
 later does not empty every meter in one step. The tables were inert before
 this — a feature that read as finished and did nothing.
+
+## 2026-12-07 — Lane H: the building
+
+**One portal mechanism for every way out.** A door, a flight of stairs, a
+lift ride and a step into the street are one `PortalDef` with a different
+`kind`, a different number of seconds and a different sound. The
+destination decides where you come out, never the portal, and
+`counterpartOf` refines it so you step out of a lift at the lift doors
+rather than in the middle of a landing. Kept from the earlier agent's
+untracked work, because it is the right shape: a new kind of crossing is
+data, not code.
+
+**The lift's floor plate is world data, not screen copy.** `LIFT_COPY` and
+the three "this floor does not open" lines live in
+`packages/content/src/building/lift.ts` next to the floors they belong to,
+not in `packages/content/src/copy.ts`. A floor's reason is a fact about the
+building — the landlord keeps the key, the carpet went in a skip — and it
+has to stay true when the building changes.
+
+**A clock on the third-floor landing, not a sign.** The shared `sign`
+builder paints a fixed slogan in gold capitals. That is filler text on a
+screen a player can see, which CLAUDE.md §6 forbids, so the landing carries
+a clock instead.
+
+**One line per floor in the lift panel.** Six two-line rows pushed the
+ground floor button off the bottom of a 390x844 phone — the one button a
+player most wants. The reason a floor is shut is what you are told when you
+press it, so it moved into a banner above the plate and the pressed row is
+outlined.
+
+**Lift indicator columns run along -x.** The plate faces the room, and a
+raccoon facing it is facing -z, so their left hand is world +x. Laid out
+the other way the 3 over the doors came out as its own mirror image.
+
+**Beat 4 of FEEL.md §5 — the camera inside the car — is not reachable with
+the camera rig as it stands.** The closest stop on the ladder frames 3.4 m
+of room from 6.4 m back; `clampDistance` holds the lens above
+`CAMERA_FEEL.clearHeight`, 2.95 m, which at the portrait pitch of 36
+degrees is a floor of about 3.3 m of distance however far a player pinches
+in. A lift car is 1.7 m wide and 2.3 m tall: the lens would have to sit
+about 1.2 m back and 2.1 m up. Seeing the raccoon standing in the car with
+the doors closing on him is reachable today, with the car's near walls cut
+the way the flat's are. Putting the camera in with him needs a ladder stop
+below `character` and a `clearHeight` that is per-place instead of one
+constant — both in `packages/content/src/palette.ts` and
+`apps/client/src/scene/camera*`, which belong to the camera lane this
+round.

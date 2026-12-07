@@ -1266,3 +1266,33 @@ Five, cheapest first. None is in flight; all need a yes.
    thins to single passes at three in the morning would make the clock
    audible from inside the flat. *Small, one howler loop and one gain
    follower, and no new art.*
+
+## Lane H, 2026-12-07 — the building
+
+1. **The sky is visible over the landing walls.** The landings' walls are
+   2.6 m and the backdrop shows above them, so standing indoors you see a
+   band of blue at the top of a phone screen. A ceiling plane, or walls
+   that run to the cut line on the far side, would close it. Small: one
+   change in the landing data, one look at the five shots. (Visible in
+   `docs/screens/laneH/landing-third-phone.png`.)
+
+2. **The place you were standing in is forgotten on reload.** `placeStore`
+   starts every session in the flat, so a player who reloads on the ground
+   floor is put back upstairs. Persisting the place id the way the profile
+   persists would fix it. Small, but it belongs to the lane that owns
+   `world/place/`.
+
+3. **A lift that is somewhere else when you call it.** The car has a floor
+   it is parked on; calling it from another floor takes the honest number
+   of seconds to arrive before the doors open. Free to model — the data is
+   already there — and it is most of beat 2 of FEEL.md §5.
+
+4. **Post for the pigeonholes.** The ground floor has them and they are
+   empty. A letter in yours, visible from the landing, is how a rent demand
+   or a neighbour's note could reach a player without a screen. Medium: it
+   needs a mailbox in the sim.
+
+5. **A landing you can hear.** Each portal kind already has its own sound;
+   the landings themselves have none. A stairwell reverb, a lift motor
+   under the floor, a door two flights down — three loops, mixed low — do
+   more for "this is a building" than any mesh. Small.

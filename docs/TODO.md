@@ -2961,11 +2961,14 @@ phone are in `docs/refs/founder/`.
 - [x] **No player-visible string says demo.** Checked again today: none
       does. `docs/DEMO.md` is `docs/PROOF.md`, with all eight references
       updated.
-- [ ] **`DEMO_CHARACTERS` is still the identifier**, in 12 files. It is not
-      player-visible, so nothing on screen lies — but it is the last thing
-      in the repository still calling this a demo, and he asked for it
-      plainly. It wants one commit at a quiet moment. **This is now that
-      moment: no lane is running and the tree is clean.**
+- [x] **`DEMO_CHARACTERS` is gone**, with every other mention in code.
+      Done in `6e1e8df`. It could not become `CHARACTERS`, as this list
+      previously assumed: `CHARACTERS` already exists and is the full
+      roster, the Landlord included, with no model. `DEMO_CHARACTERS` was
+      never the cast of a demo — it was the subset a player can be — so it
+      is `PLAYABLE_CHARACTERS`, `DemoCharacter` is `PlayableCharacter`, and
+      the `inDemo` field is `playable`. The prose went too: the demo lease,
+      the demo brief, `demoRoommates`, `DEMO_LOCATION_ID`.
 
 ---
 
@@ -3056,3 +3059,99 @@ In this order, and the reasoning is cost against how much he feels it:
    and tested; they are a system without a world attached.
 6. **FEEL §6, the street** — the biggest of them, and the one he has
    photographed twice.
+
+---
+
+# The cast, and three lanes: 2026-12-07, evening
+
+> fixe the demo characters - characters also I want you to launch 2 active
+> agent on task many many task queue it also launch a suggestion agent …
+> this are the more characters crop them each and use Meshy to 3d them …
+> the cities need to feel alive need to feel neat … i need this to be
+> fucking generational
+
+## The eleven references he sent
+
+In `docs/refs/characters/roster/`. Three sheets of five, and eight single
+T-poses already in the pose the modelling pipeline wants.
+
+| Sheet | Who is on it |
+| --- | --- |
+| `sheet-01-services.png` | Night Nurse, Landlord, Delivery Rider, Meter Man, Neighbour Auntie |
+| `sheet-02-city.png` | Student, Influencer, Musician, Tech Bro, Banker |
+| `sheet-03-flatmates.png` | Bill-Payer, Freeloader, Crypto Degen, Night Owl, Gym Bro |
+| `tpose-01` … `tpose-08` | billpayer, freeloader, rider, shopkeeper, cook, server, caretaker, meter reader |
+
+This is not a costume change. It is a cast, and a cast implies the thing
+the game has been missing: jobs, routines, places those people are found,
+and reasons to meet them. A nurse implies a clinic. A landlord implies
+rent day happening to your face instead of in a ledger. A meter reader
+implies a bill that comes to the door.
+
+- [~] **Crop the fifteen on the sheets to single figures**, matched to the
+      framing of the eight T-poses. Cast lane.
+- [~] **Model, rig and animate them.** 30 credits a character by the
+      recorded pipeline, 2925 available. Batch A is the six working
+      characters that need no cropping — rider, shopkeeper, cook, server,
+      caretaker, meter reader — at 180 credits, proved end to end before a
+      credit is spent on Batch B's eleven at 330. **510 total**, which is
+      what the original 600-credit budget had left. Cast lane.
+- [ ] **Brand marks must come off before anything is modelled.** Several
+      figures wear trainers with a swoosh-like mark and a well-known
+      red/white high-top silhouette; there are patch marks on a fleece and
+      a jacket. CLAUDE.md §12 forbids shipping anything carrying a logo.
+      Repaint at the crop step, not after modelling.
+- [ ] **Decide who is playable and who is met.** `playable` means a player
+      can BE them. Most of this cast are people you meet — a keeper, a
+      nurse, a meter reader are almost certainly not player characters, and
+      treating them as skins would waste what they are for.
+- [ ] **One raccoon, instanced everywhere.** Today a keeper is two boxes
+      and a blob, the player renders as a plain capsule inside the grocer,
+      and three lanes drew three different stand-ins while the one good rig
+      sat there. This is the single change that improves four screens at
+      once.
+- [ ] **Standing, idling and moving like people.** His words: *"make the
+      standing and looks and flows etc of the characters"*. An idle that is
+      not identical for everyone, a stance that matches the build, a head
+      that turns when something happens nearby. `notice` already exists in
+      the sim and nothing has ever fired it.
+
+## What the three lanes are holding
+
+- **Cast lane** — the roster above, end to end: crop, model, data, and the
+  one-rig-everywhere change.
+- **World lane** — the blinking wall frame first, because it is the oldest
+  thing he has reported and nobody has touched it; then FEEL §4 the ring on
+  everyday verbs, §7 the camera clamp, §6 the street, §5 the lift. Plus the
+  four small things our own screenshots caught.
+- **Suggestions lane** — `docs/SUGGESTIONS.md`, at least 250 suggestions
+  across twelve sections, weighted to the front end: the visuals, the
+  flows, the vibes, the looks. Writes no production code.
+
+## Standing rules these lanes are held to
+
+- A half-built lift is worse than no lift. FEEL.md says it and it governs
+  every item here: finish a section or leave it, do not teach the player
+  that the game's doors are fake.
+- `pnpm typecheck` before every commit. Three lanes committed importers
+  ahead of their exports today and the founder's live site was what
+  noticed, twice.
+- Commit path by path. Never `git add -A`, never a bare `git commit`, never
+  `git push` from a lane.
+- Five screenshot sizes after any visual change, looked at by the person
+  who took them and by somebody who did not.
+
+## Still nobody's, after this round
+
+- [ ] **Sound and feedback.** Most interactions in this game make no sound
+      at all. CLAUDE.md §13 asks that every interaction give feedback. The
+      suggestions lane has a section on it; nobody is building it.
+- [ ] **The safety floor under talking to strangers.** FEEL §12 says
+      nothing ships there without one, and it is not built. This blocks the
+      feature rather than polishing it.
+- [ ] **Chores out-earn work**, 240 a day against a shift's 264 for a
+      fraction of the effort. 20 and 40 is the recommendation.
+- [ ] **The six lives have nowhere to walk to.** No clinic, no club, no
+      lecture hall, no watchhouse exists as a place. The new cast is the
+      argument for building them: a Night Nurse with no clinic is a model
+      standing in a void.

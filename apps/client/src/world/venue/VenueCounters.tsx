@@ -36,7 +36,7 @@ interface VenueCountersProps {
  * keeper behind its own counter.
  */
 const COUNTER_TOP = 0.86;
-const AWNING_AT = 2.2;
+const AWNING_AT = 2.34;
 const SIGN_AT = 2.74;
 /*
  * The keeper stands, and stands behind a counter: a body centred at 0.62
@@ -70,6 +70,8 @@ export function VenueCounters({ layout }: VenueCountersProps): React.JSX.Element
        * to mud. The coat goes on the signboard instead, where it is small
        * and tells two shops apart up close.
        */
+      /** Along the shopfront, at right angles to the way out. */
+      const tangent = { x: -out.z, z: out.x };
       const canopies = layout.def.palette.awnings;
       const canopy = canopies[index % canopies.length] ?? trim;
 
@@ -79,6 +81,17 @@ export function VenueCounters({ layout }: VenueCountersProps): React.JSX.Element
         z: entrance.z + out.z * metres,
       });
 
+      /*
+       * The market already has furniture. The market lane draws real stall
+       * tables across the front of the hall, and putting a second counter,
+       * canopy and board on top of them stacked two shops in one place and
+       * buried the keeper behind a tabletop. So at the market only the
+       * keeper is added: he stands at his own stall, and the stall is
+       * theirs. Everywhere else the shopfront is drawn here.
+       */
+      const furnished = venue.kind !== 'market';
+
+      if (furnished) {
       counters.push({
         part: 'stall',
         x,
@@ -134,7 +147,6 @@ export function VenueCounters({ layout }: VenueCountersProps): React.JSX.Element
        * a coloured plate hanging in the air over a counter, which is what
        * made the whole row read as slabs rather than as shops.
        */
-      const tangent = { x: -out.z, z: out.x };
       const legOut = at(1.42);
       for (const side of [-1, 1]) {
         const half = ((width + 0.5) / 2 - 0.12) * side;
@@ -152,8 +164,18 @@ export function VenueCounters({ layout }: VenueCountersProps): React.JSX.Element
         });
       }
 
-      /* The keeper, between the shopfront and the counter, serving out. */
-      const keeperAt = at(0.15);
+      }
+
+      /*
+       * The keeper, between the shopfront and the counter, serving out. At
+       * the market he steps to the end of his stall instead: the market
+       * lane's tabletop is a low canopy, and standing him under it left a
+       * torso with no head on it.
+       */
+      const middle = at(furnished ? 0.2 : 0.5);
+      const keeperAt = furnished
+        ? middle
+        : { x: middle.x + tangent.x * 2.7, z: middle.z + tangent.z * 2.7 };
       bodies.push({
         part: 'post',
         x: keeperAt.x,
@@ -164,7 +186,7 @@ export function VenueCounters({ layout }: VenueCountersProps): React.JSX.Element
         sx: 0.58,
         sy: BODY_HIGH,
         sz: 0.42,
-        colour: '#ff00ff',
+        colour: outfit,
       });
       heads.push({
         part: 'crown',

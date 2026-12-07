@@ -1296,3 +1296,27 @@ Five, cheapest first. None is in flight; all need a yes.
    the landings themselves have none. A stairwell reverb, a lift motor
    under the floor, a door two flights down — three loops, mixed low — do
    more for "this is a building" than any mesh. Small.
+
+## Lane K — the retail street (2026-12-07)
+
+- **A basket, so a shop is one transaction.** Today each line is bought on its
+  own. A basket on the counter panel with a running total, and one Buy, would
+  make a weekly shop feel like a shop and give the keeper something to say
+  about the total. Medium: a list in the counter panel and one call per line
+  through the same purchase path.
+- **Haggling that can fail.** Every keeper already refuses a haggle in his own
+  words. A one-tap haggle with a seeded roll against the keeper's personality
+  — a few coins off, or the price held and a line about it — would make the
+  keepers people rather than price tags. Small, and it reuses the speech
+  system.
+- **A delivery van for the showroom.** The Long Room sells sofas a raccoon
+  cannot carry: carryLimit 4 is doing the refusing, which is honest but dull.
+  A paid delivery that puts the sofa in the flat next morning turns a refusal
+  into a decision. Medium.
+- **Shelf stock that runs out.** A venue line could carry a count that the day
+  resets, so the cheapest tin at the market is gone by the afternoon and the
+  corner shop's price stops being a joke. Small in the sim, large in feel.
+- **A price memory in the interface.** The counter already compares three
+  shops. Remembering the last price a player paid for a line, and marking a
+  quote as dearer or cheaper than that, would teach the street's economy
+  without a tutorial. Small.

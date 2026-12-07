@@ -1591,3 +1591,41 @@ below `character` and a `clearHeight` that is per-place instead of one
 constant — both in `packages/content/src/palette.ts` and
 `apps/client/src/scene/camera*`, which belong to the camera lane this
 round.
+
+## 2026-12-07 — Lane K, the retail street
+
+**A shop block is its own shopfront's lot, not a slab at its anchor.**
+`SHOP_ANCHORS` is a wish the street generator honours loosely, so the five
+shop blocks declared as 44 by 34 at their anchors overlapped each other and
+the map drew shops through shops. `SHOP_LOTS` in
+`packages/content/src/city/places.ts` holds the measured rectangles, and
+`packages/world/src/shopLots.test.ts` fails if the generator ever moves a
+shopfront out of the lot declared for it, or if two lots touch. The anchors
+are untouched, because the landmark layout and the bus stops read them.
+
+**A venue finds its shopfront by address, never by `venue.ref`.** A
+building's ref names whatever system trades there, and the market hall's
+already belonged to the market's own rules — matching on it left the market
+with no counter on the street at all. Only a landmark carries a place and one
+landmark is one building, so a place names one building; the same test holds
+that.
+
+**A venue may declare staples.** A shelf rule is a price band and a band can
+miss a staple: the market's twenty cheapest pantry lines held the milk but
+not the eggs, the cheese or the butter, which sent a raccoon across the
+district for one pot of food. Staples are still catalogue ids, still priced
+by the venue's multiplier, and they come first on the counter.
+
+**The market keeper stands at the end of his stall, and the market gets no
+counter of ours.** The market lane already draws stall tables across the
+front of the hall. Drawing a second counter, canopy and board on top of them
+stacked two shops in one place and buried the keeper under a tabletop.
+
+**`?at=<venue>` is a developer instrument, gated on `import.meta.env.DEV`.**
+The proof pack needs six shopfronts, a counter and an interior at five sizes,
+and each is a walk software rendering takes minutes over. The walking and the
+buying are still proved on the keys in `tests/e2e/venues.spec.ts`.
+
+**Second Thread trades mornings only, 08:00 to 13:00.** A session starts at
+14:00, so there is one shut shop on the street from the first minute: hours
+are taught by walking into them, not by a tooltip.

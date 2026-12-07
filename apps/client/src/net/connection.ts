@@ -15,9 +15,15 @@ import {
   isUsableRoomCode,
   simEventSchema,
   type CharacterId,
+  socialRefusedSchema,
   type EmoteMark,
+  type GiftId,
   type InteractVerb,
+  type PhraseId,
+  type Reach,
+  type ReportReasonId,
   type SimEvent,
+  type SocialRefused,
 } from '@roomate/shared';
 import { serverUrl } from './config.ts';
 
@@ -38,6 +44,10 @@ export interface NetPlayer {
   readonly xp: number;
   readonly isHost: boolean;
   readonly connected: boolean;
+  /** What the server says this player has to give, in minor units. */
+  readonly coinsMinor: number;
+  /** Who they will hear from, as the server holds it. */
+  readonly openTo: Reach;
 }
 
 export interface FridgeView {
@@ -70,6 +80,11 @@ export interface ConnectionHandlers {
   readonly onState: (view: HouseView, receivedAt: number) => void;
   readonly onSimEvent: (event: SimEvent) => void;
   readonly onPing: (roundTripMs: number) => void;
+  /**
+   * A social intent the server would not carry out. Private to this client:
+   * nobody else in the flat is told that somebody was refused.
+   */
+  readonly onSocialRefused: (refused: SocialRefused) => void;
 }
 
 interface JoinFields {
@@ -129,6 +144,8 @@ interface RawPlayer {
   xp: number;
   isHost: boolean;
   connected: boolean;
+  coinsMinor: number;
+  openTo: string;
 }
 
 interface RawState {
@@ -138,6 +155,13 @@ interface RawState {
 }
 
 const CHARACTER_IDS: readonly string[] = ['boss', 'billpayer', 'freeloader', 'landlord'];
+
+const REACHES: readonly string[] = ['anyone', 'friends', 'nobody'];
+
+/** Narrow the server's reach string. An unknown one reads as the tightest. */
+function toReach(value: string): Reach {
+  return (REACHES.includes(value) ? value : 'nobody') as Reach;
+}
 
 function toCharacterId(value: string): CharacterId {
   return (CHARACTER_IDS.includes(value) ? value : 'boss') as CharacterId;
@@ -402,6 +426,8 @@ export class HouseConnection {
           xp: player.xp,
           isHost: player.isHost,
           connected: player.connected,
+          coinsMinor: player.coinsMinor,
+          openTo: toReach(player.openTo),
         });
       });
       this.#handlers.onState(
@@ -435,6 +461,11 @@ export class HouseConnection {
         const parsed = simEventSchema.safeParse(raw);
         if (parsed.success) this.#handlers.onSimEvent(parsed.data);
       }
+    });
+
+    room.onMessage(SERVER_MESSAGE.socialRefused, (payload: unknown) => {
+      const parsed = socialRefusedSchema.safeParse(payload);
+      if (parsed.success) this.#handlers.onSocialRefused(parsed.data);
     });
 
     room.onMessage(SERVER_MESSAGE.pong, (payload: unknown) => {
@@ -522,6 +553,32 @@ export class HouseConnection {
 
   sendEmote(mark: EmoteMark): void {
     this.#room?.send(CLIENT_MESSAGE.emote, { mark });
+  }
+
+  /** Say one line from the phrasebook. The words never leave this build. */
+  sendSay(phraseId: PhraseId): void {
+    this.#room?.send(CLIENT_MESSAGE.say, { phraseId });
+  }
+
+  /**
+   * Ask the server to give somebody a gift.
+   *
+   * Note what is not here: an amount. The server reads the price out of its
+   * own table, which is the whole point. See `docs/FEEL.md` section 12 and
+   * `apps/server/src/rooms/social.ts`.
+   */
+  sendGift(to: string, giftId: GiftId): void {
+    this.#room?.send(CLIENT_MESSAGE.gift, { to, giftId });
+  }
+
+  /** Tell the server who this player will hear from. */
+  sendReach(openTo: Reach): void {
+    this.#room?.send(CLIENT_MESSAGE.reach, { openTo });
+  }
+
+  /** Mute somebody and say why. The mute is the server's to enforce. */
+  sendReport(about: string, reasonId: ReportReasonId): void {
+    this.#room?.send(CLIENT_MESSAGE.report, { about, reasonId });
   }
 
   async leave(): Promise<void> {

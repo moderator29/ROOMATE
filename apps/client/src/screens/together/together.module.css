@@ -1,0 +1,349 @@
+/*
+ * Out There: the flat with other people's raccoons in it.
+ *
+ * Matched to the ROOMATE concept boards (docs/refs/01, 02) the same way the
+ * rest of the shell is: dark violet plates, gold rules, chunky rounded type.
+ * The scene underneath is the green apartment (docs/refs/04); everything
+ * drawn over it is cream on night so it reads against pale floor and green
+ * wall alike.
+ *
+ * Phone portrait 390x844 is the target. The card sits above the thumb zone,
+ * never in it, and the joystick keeps the bottom-left corner it owns in
+ * every other screen in this game.
+ */
+
+.stage {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: var(--c-night-deep);
+  /* The scene must not scroll, bounce or be selected under a dragging thumb. */
+  touch-action: none;
+  user-select: none;
+}
+
+/* ------------------------------------------------------------ the strip */
+
+/* Top left, inside the notch, clear of everything a thumb reaches. */
+.strip {
+  position: absolute;
+  top: calc(var(--safe-top) + var(--s-2));
+  left: calc(var(--safe-left) + var(--s-2));
+  right: calc(var(--safe-right) + var(--s-2));
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+  align-items: center;
+  pointer-events: none;
+}
+
+.strip > * {
+  pointer-events: auto;
+}
+
+.count {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: var(--touch-min);
+  padding: 0 var(--s-3);
+  border-radius: var(--radius-pill);
+  border: var(--outline-w) solid var(--c-night-line);
+  background: var(--c-night);
+  color: var(--c-cream);
+  font-family: var(--font-display);
+  font-size: var(--t-small);
+  font-weight: 700;
+}
+
+.dot {
+  width: 9px;
+  height: 9px;
+  border-radius: var(--radius-pill);
+  background: var(--c-cream-soft);
+}
+
+.spacer {
+  flex: 1 1 auto;
+}
+
+/* ------------------------------------------------------------- the card */
+
+/*
+ * The card about whoever you are standing next to.
+ *
+ * Above the action cluster, not in it: the thumb zone at the bottom belongs
+ * to the stick and the buttons, and a card that lands under a thumb is a
+ * card that gets pressed by accident.
+ */
+.card {
+  position: absolute;
+  left: calc(var(--safe-left) + var(--s-3));
+  right: calc(var(--safe-right) + var(--s-3));
+  bottom: calc(var(--safe-bottom) + 190px);
+  padding: var(--s-3);
+  border-radius: var(--radius-l);
+  border: var(--outline-w) solid var(--c-gold-deep);
+  background: var(--c-night-lift);
+  box-shadow: var(--shadow-card);
+  color: var(--c-cream);
+  animation: rise var(--dur-slow) var(--ease) both;
+}
+
+@media (min-width: 768px) {
+  /* An iPad has room beside the game, so the card becomes a side panel. */
+  .card {
+    left: auto;
+    right: calc(var(--safe-right) + var(--s-4));
+    bottom: auto;
+    top: calc(var(--safe-top) + 84px);
+    width: 320px;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card {
+    animation: none;
+  }
+}
+
+.cardHead {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  margin-bottom: var(--s-3);
+}
+
+.who {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.name {
+  font-family: var(--font-display);
+  font-size: var(--t-heading);
+  font-weight: 800;
+  line-height: var(--lh-heading);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-1);
+  align-items: center;
+}
+
+.line {
+  font-size: var(--t-small);
+  line-height: var(--lh-body);
+  color: var(--c-cream-soft);
+  margin: 0 0 var(--s-3);
+}
+
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+}
+
+/* ------------------------------------------------------------ the sheets */
+
+.sheet {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+}
+
+.why {
+  font-size: var(--t-small);
+  line-height: var(--lh-body);
+  color: var(--c-cream-soft);
+  margin: 0;
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+}
+
+.groupTitle {
+  font-family: var(--font-display);
+  font-size: var(--t-small);
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--c-gold);
+  margin: 0;
+}
+
+.lines {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}
+
+/* A line from the phrasebook. Chunky, tappable, never smaller than 44px. */
+.phrase {
+  min-height: var(--touch-min);
+  padding: var(--s-2) var(--s-3);
+  border-radius: var(--radius-pill);
+  border: var(--outline-w) solid var(--c-night-line);
+  background: var(--c-night);
+  color: var(--c-cream);
+  font-family: var(--font-text);
+  font-size: var(--t-small);
+  font-weight: 700;
+  transition:
+    transform var(--dur-fast) var(--ease),
+    border-color var(--dur-fast) var(--ease);
+}
+
+@media (hover: hover) {
+  .phrase:hover:not(:disabled) {
+    border-color: var(--c-gold);
+  }
+}
+
+.phrase:active:not(:disabled) {
+  transform: translateY(2px);
+}
+
+.phrase:disabled {
+  opacity: 0.55;
+}
+
+/* ------------------------------------------------------------- the gifts */
+
+.gift {
+  display: flex;
+  width: 100%;
+  min-height: var(--touch-min);
+  align-items: center;
+  gap: var(--s-3);
+  padding: var(--s-3);
+  text-align: left;
+  border-radius: var(--radius-m);
+  border: var(--outline-w) solid var(--c-night-line);
+  background: var(--c-night);
+  color: var(--c-cream);
+  transition:
+    transform var(--dur-fast) var(--ease),
+    border-color var(--dur-fast) var(--ease);
+}
+
+@media (hover: hover) {
+  .gift:hover:not(:disabled) {
+    border-color: var(--c-gold);
+  }
+}
+
+.gift:active:not(:disabled) {
+  transform: translateY(2px);
+}
+
+.gift:disabled {
+  opacity: 0.55;
+}
+
+.giftText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.giftLabel {
+  font-family: var(--font-display);
+  font-size: var(--t-body);
+  font-weight: 800;
+}
+
+.giftNote {
+  font-size: var(--t-small);
+  color: var(--c-cream-soft);
+}
+
+.giftPrice {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-1);
+  font-family: var(--font-display);
+  font-size: var(--t-body);
+  font-weight: 800;
+  color: var(--c-gold);
+}
+
+.have {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s-2);
+  font-size: var(--t-small);
+  color: var(--c-cream-soft);
+}
+
+.haveFigure {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-1);
+  font-family: var(--font-display);
+  font-weight: 800;
+  color: var(--c-cream);
+}
+
+/* ---------------------------------------------------------- the gate */
+
+.gateNote {
+  font-size: var(--t-small);
+  line-height: var(--lh-body);
+  color: var(--c-cream-soft);
+  margin: 0;
+}
+
+.gateStack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-4);
+}
+
+.safety {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.safetyRow {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s-2);
+  font-size: var(--t-small);
+  line-height: var(--lh-body);
+  color: var(--c-cream);
+}
+
+.safetyMark {
+  flex: 0 0 auto;
+  color: var(--c-jade);
+  margin-top: 2px;
+}

@@ -75,6 +75,12 @@ export const LARGEST_GIFT_MINOR = GIFTS.reduce(
  * of you, which is the easier thing to regret.
  */
 export const GIFT_GUARD = {
+  /**
+   * How close two raccoons must be standing to deal with each other, in
+   * metres. One number, read by the server that enforces it and by the card
+   * that offers it, so the game can never offer what the server refuses.
+   */
+  dealReachMetres: 2.2,
   /** The most one player may give away in one day, across everybody. */
   dayCapMinor: coins(1_000),
   /** The most one player may give the same player in one day. */

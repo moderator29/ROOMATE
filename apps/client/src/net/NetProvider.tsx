@@ -10,7 +10,15 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import type { CharacterId } from '@roomate/content';
 import type { MoverState } from '@roomate/sim';
-import type { EmoteMark, InteractVerb, SimEvent } from '@roomate/shared';
+import type {
+  EmoteMark,
+  GiftId,
+  InteractVerb,
+  PhraseId,
+  Reach,
+  ReportReasonId,
+  SimEvent,
+} from '@roomate/shared';
 import { HouseConnection, openHouse, type NetPlayer, type OpenHouse } from './connection.ts';
 import { SnapshotBuffer } from './snapshots.ts';
 import type { PendingInput } from './reconcile.ts';
@@ -30,6 +38,11 @@ export interface NetSender {
   readonly sendMove: (intent: { seq: number; x: number; z: number; run: boolean }) => void;
   readonly sendInteract: (objectId: string, verb: InteractVerb) => void;
   readonly sendEmote: (mark: EmoteMark) => void;
+  readonly sendSay: (phraseId: PhraseId) => void;
+  /** Who it is for and which gift. Never how much: that is the server's. */
+  readonly sendGift: (to: string, giftId: GiftId) => void;
+  readonly sendReach: (openTo: Reach) => void;
+  readonly sendReport: (about: string, reasonId: ReportReasonId) => void;
 }
 
 export interface NetHandle {
@@ -166,6 +179,8 @@ export function NetProvider({
             isHost: player.isHost,
             connected: player.connected,
             isYou: player.sessionId === selfId,
+            coinsMinor: player.coinsMinor,
+            openTo: player.openTo,
           })),
         );
         if (view.code) {
@@ -180,6 +195,10 @@ export function NetProvider({
       onPing: (ms) => {
         if (live.current !== connection) return;
         useNetStore.getState().reportPing(ms);
+      },
+      onSocialRefused: (refused) => {
+        if (live.current !== connection) return;
+        useNetStore.getState().setRefused(refused);
       },
     });
 
@@ -221,6 +240,10 @@ export function NetProvider({
         sendMove: (intent) => live.current?.sendMove(intent),
         sendInteract: (objectId, verb) => live.current?.sendInteract(objectId, verb),
         sendEmote: (mark) => live.current?.sendEmote(mark),
+        sendSay: (phraseId) => live.current?.sendSay(phraseId),
+        sendGift: (to, giftId) => live.current?.sendGift(to, giftId),
+        sendReach: (openTo) => live.current?.sendReach(openTo),
+        sendReport: (about, reasonId) => live.current?.sendReport(about, reasonId),
       },
       authoritative,
       pending,

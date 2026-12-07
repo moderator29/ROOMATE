@@ -6,6 +6,7 @@
  */
 
 import { create } from 'zustand';
+import type { Reach, SocialRefused } from '@roomate/shared';
 import type { ConnectionStatus, Failure, NetPlayer } from './connection.ts';
 
 /** One line in the Roommates panel. */
@@ -17,6 +18,9 @@ export interface Roommate {
   readonly isHost: boolean;
   readonly connected: boolean;
   readonly isYou: boolean;
+  /** What the server says they have to give, in minor units. */
+  readonly coinsMinor: number;
+  readonly openTo: Reach;
 }
 
 export interface Toast {
@@ -35,6 +39,16 @@ interface NetStore {
   ping: number;
   fridgeOpen: boolean;
   toasts: readonly Toast[];
+  /**
+   * Who this player has muted, as the client knows it.
+   *
+   * The server holds the list that matters and enforces it in both
+   * directions; this copy is only so the interface can stop drawing their
+   * lines the instant the mute is tapped, rather than a round trip later.
+   */
+  muted: readonly string[];
+  /** The last refusal the server sent, for the sheet that asked. */
+  refused: SocialRefused | null;
   setStatus: (status: ConnectionStatus, failure?: Failure) => void;
   setRoom: (code: string, selfId: string) => void;
   setRoommates: (roommates: readonly Roommate[]) => void;
@@ -42,6 +56,9 @@ interface NetStore {
   reportPing: (ms: number) => void;
   pushToast: (text: string, tone?: Toast['tone']) => void;
   dropToast: (id: number) => void;
+  mute: (sessionId: string) => void;
+  unmute: (sessionId: string) => void;
+  setRefused: (refused: SocialRefused | null) => void;
 }
 
 let nextToastId = 1;
@@ -58,6 +75,8 @@ export const useNetStore = create<NetStore>((set) => ({
   ping: 0,
   fridgeOpen: false,
   toasts: [],
+  muted: [],
+  refused: null,
   setStatus: (status, failure) => set({ status, failure: failure ?? null }),
   setRoom: (code, selfId) => set({ code, selfId }),
   setRoommates: (roommates) => set({ roommates }),
@@ -69,4 +88,11 @@ export const useNetStore = create<NetStore>((set) => ({
   pushToast: (text, tone = 'info') =>
     set((state) => ({ toasts: [...state.toasts, { id: nextToastId++, text, tone }] })),
   dropToast: (id) => set((state) => ({ toasts: state.toasts.filter((t) => t.id !== id) })),
+  mute: (sessionId) =>
+    set((state) =>
+      state.muted.includes(sessionId) ? state : { muted: [...state.muted, sessionId] },
+    ),
+  unmute: (sessionId) =>
+    set((state) => ({ muted: state.muted.filter((id) => id !== sessionId) })),
+  setRefused: (refused) => set({ refused }),
 }));

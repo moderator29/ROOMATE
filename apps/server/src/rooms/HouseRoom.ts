@@ -8,14 +8,26 @@
  */
 
 import { CloseCode, Room, matchMaker, type Client } from '@colyseus/core';
-import { FLAT_3B, INTERACT, MOVEMENT } from '@roomate/content';
-import { buildObstacles, stepMovement, isWalkable, type Obstacles } from '@roomate/sim';
+import { FLAT_3B, INTERACT, MOVEMENT, PURSE } from '@roomate/content';
+import {
+  buildObstacles,
+  normaliseUsername,
+  openWallet,
+  stepMovement,
+  isWalkable,
+  type Obstacles,
+  type Wallet,
+} from '@roomate/sim';
 import {
   CLIENT_MESSAGE,
   NET,
   SERVER_MESSAGE,
   emoteIntentSchema,
+  giftIntentSchema,
   interactIntentSchema,
+  reachIntentSchema,
+  reportIntentSchema,
+  sayIntentSchema,
   isUsableRoomCode,
   joinOptionsSchema,
   moveIntentSchema,
@@ -24,10 +36,24 @@ import {
   type JoinOptions,
   type InteractVerb,
   type SimEvent,
+  type GiftId,
+  type SocialRefusal,
 } from '@roomate/shared';
 import { HouseState, PlayerState } from './schema.js';
 import { offCooldown, spend, type ActionKind, type Budget } from './budget.js';
 import { claim } from './reservations.js';
+import {
+  carryGift,
+  freshSocial,
+  noteGift,
+  noteReport,
+  noteSay,
+  reviewGift,
+  reviewReport,
+  reviewSay,
+  setReach,
+  type SocialState,
+} from './social.js';
 
 /** Server tick, from BUILD_SPEC "Architecture". */
 const TICK_MS = 1000 / NET.tickHz;
@@ -41,6 +67,14 @@ const FRIDGE_OPEN_MS = 4000;
  * memory. The HTTP create route is rate limited per address as well.
  */
 export const MAX_ROOMS = 250;
+
+/**
+ * How many reports one room keeps in memory.
+ *
+ * Bounded, because a list that grows for ever is a way to exhaust a server
+ * with the one message that is meant to protect people.
+ */
+const MAX_REPORTS_KEPT = 200;
 
 /** The only place there is in Stage 0: Flat 3B. */
 const DEMO_LOCATION_ID = 'flat-3b';
@@ -101,6 +135,24 @@ export class HouseRoom extends Room<{ state: HouseState }> {
   readonly #obstacles: Obstacles = buildObstacles(FLAT_3B);
   readonly #pending = new Map<string, PendingInput>();
   readonly #budgets = new Map<string, Budget>();
+  /**
+   * The wallets this server holds, one per session.
+   *
+   * The only ledger a gift ever touches. A client is never asked what it has
+   * and never told to adjust it: it draws `PlayerState.coinsMinor`, which is
+   * written from these.
+   */
+  readonly #wallets = new Map<string, Wallet>();
+  readonly #social = new Map<string, SocialState>();
+  /**
+   * Reports filed in this room, newest last and bounded.
+   *
+   * Kept in memory because there is no moderation store yet, and said so
+   * rather than dropped: a mute is what protects the player and it is
+   * instant, and this is the record that a human would read once there is
+   * somewhere to read it. `GET /health` does not expose it.
+   */
+  readonly #reports: { readonly at: number; readonly by: string; readonly about: string; readonly reasonId: string }[] = [];
   readonly #lastAction = new Map<string, Partial<Record<ActionKind, number>>>();
   #nextSpawn = 0;
   /** Set once the code is validated in `onCreate`; null before that. */
@@ -184,6 +236,73 @@ export class HouseRoom extends Room<{ state: HouseState }> {
       this.#emit([{ kind: 'emote', by: client.sessionId, mark: parsed.data.mark }]);
     });
 
+    this.onMessage(CLIENT_MESSAGE.say, (client, payload: unknown) => {
+      if (!this.#allow(client)) return;
+      const parsed = sayIntentSchema.safeParse(payload);
+      if (!parsed.success) return;
+      const speaker = this.#socialOf(client.sessionId);
+      if (speaker === undefined) return;
+      const now = Date.now();
+      const review = reviewSay(speaker, now);
+      if (!review.ok) {
+        this.#refuse(client, 'say', review.code);
+        return;
+      }
+      this.#social.set(client.sessionId, noteSay(speaker, now));
+      // The id crosses, never the words: the client draws the line itself.
+      this.#emit([{ kind: 'say', by: client.sessionId, phraseId: parsed.data.phraseId }]);
+    });
+
+    /*
+     * The gift. This is the money path, and it is worth reading slowly.
+     *
+     * What arrives: a session id and a gift id. No amount. The amount is
+     * read out of the server's own table by `reviewGift`, checked against
+     * the wallet this server holds, and moved by `carryGift`, which is
+     * `transfer` from the simulation and therefore conserves coins. The
+     * figure then goes out on the receipt so both players see the same
+     * number — outbound only, as the server's own statement of what it did.
+     */
+    this.onMessage(CLIENT_MESSAGE.gift, (client, payload: unknown) => {
+      if (!this.#allow(client)) return;
+      const parsed = giftIntentSchema.safeParse(payload);
+      if (!parsed.success) return;
+      this.#handleGift(client, parsed.data.to, parsed.data.giftId);
+    });
+
+    this.onMessage(CLIENT_MESSAGE.reach, (client, payload: unknown) => {
+      if (!this.#allow(client)) return;
+      const parsed = reachIntentSchema.safeParse(payload);
+      if (!parsed.success) return;
+      const state = this.#socialOf(client.sessionId);
+      const player = this.state.players.get(client.sessionId);
+      if (state === undefined || !player) return;
+      this.#social.set(client.sessionId, setReach(state, parsed.data.openTo));
+      player.openTo = parsed.data.openTo;
+    });
+
+    this.onMessage(CLIENT_MESSAGE.report, (client, payload: unknown) => {
+      if (!this.#allow(client)) return;
+      const parsed = reportIntentSchema.safeParse(payload);
+      if (!parsed.success) return;
+      const reporter = this.#socialOf(client.sessionId);
+      if (reporter === undefined) return;
+      const now = Date.now();
+      const review = reviewReport(reporter, client.sessionId, parsed.data.about, now);
+      if (!review.ok) {
+        this.#refuse(client, 'report', review.code);
+        return;
+      }
+      this.#social.set(client.sessionId, noteReport(reporter, parsed.data.about, now));
+      this.#reports.push({
+        at: now,
+        by: client.sessionId,
+        about: parsed.data.about,
+        reasonId: parsed.data.reasonId,
+      });
+      if (this.#reports.length > MAX_REPORTS_KEPT) this.#reports.shift();
+    });
+
     this.onMessage(CLIENT_MESSAGE.ping, (client, payload: unknown) => {
       if (!this.#allow(client)) return;
       const parsed = pingIntentSchema.safeParse(payload);
@@ -218,6 +337,17 @@ export class HouseRoom extends Room<{ state: HouseState }> {
     // The first raccoon through the door wears the crown.
     player.isHost = this.state.players.size === 0;
     player.connected = true;
+
+    /*
+     * The purse is opened here, by the server, from the server's own number.
+     * Nothing a joining client sends has any bearing on it: `joinOptions`
+     * carries a name and a raccoon and that is all the schema allows.
+     */
+    const wallet = openWallet(normaliseUsername(client.sessionId), PURSE.start);
+    this.#wallets.set(client.sessionId, wallet);
+    this.#social.set(client.sessionId, freshSocial(Date.now()));
+    player.coinsMinor = wallet.balanceMinor;
+    player.openTo = 'anyone';
 
     this.state.players.set(client.sessionId, player);
     void this.#publishMetadata();
@@ -279,6 +409,15 @@ export class HouseRoom extends Room<{ state: HouseState }> {
     this.#pending.delete(sessionId);
     this.#budgets.delete(sessionId);
     this.#lastAction.delete(sessionId);
+    /*
+     * The wallet goes with the session, because there is nowhere to keep it.
+     * Stated plainly rather than hidden: until there are accounts, coins
+     * given in a flat live as long as the flat does. The alternative — a
+     * balance that looks saved and is not — is the lie this project's own
+     * rules forbid.
+     */
+    this.#wallets.delete(sessionId);
+    this.#social.delete(sessionId);
     if (this.state.fridge.openedBy === sessionId) this.#closeFridge();
     this.#passTheCrown();
   }
@@ -351,6 +490,77 @@ export class HouseRoom extends Room<{ state: HouseState }> {
     this.state.fridge.openedBy = '';
     this.state.fridge.closesAt = 0;
     this.#emit([{ kind: 'fridgeClose' }]);
+  }
+
+  /** This player's social standing, or undefined once they have gone. */
+  #socialOf(sessionId: string): SocialState | undefined {
+    return this.#social.get(sessionId);
+  }
+
+  /** Tell one client, and only that client, that an intent was turned down. */
+  #refuse(client: Client, of: 'say' | 'gift' | 'report', code: SocialRefusal): void {
+    client.send(SERVER_MESSAGE.socialRefused, { of, code });
+  }
+
+  /**
+   * Carry one gift, or say why not.
+   *
+   * Split out of the handler so the order reads as the rules do: look, move,
+   * write down, tell everyone. The amount is never in scope until the review
+   * has handed one back.
+   */
+  #handleGift(client: Client, toId: string, giftId: GiftId): void {
+    const fromId = client.sessionId;
+    const giver = this.state.players.get(fromId);
+    const taker = this.state.players.get(toId);
+    const fromSocial = this.#socialOf(fromId);
+    const fromWallet = this.#wallets.get(fromId);
+    const toWallet = this.#wallets.get(toId);
+    if (!giver || fromSocial === undefined || fromWallet === undefined) return;
+    if (!taker || toWallet === undefined) {
+      this.#refuse(client, 'gift', 'gone');
+      return;
+    }
+
+    const now = Date.now();
+    const verdict = reviewGift({
+      giftId,
+      fromId,
+      toId,
+      from: fromSocial,
+      to: this.#socialOf(toId),
+      wallet: fromWallet,
+      apartMetres: Math.hypot(giver.x - taker.x, giver.z - taker.z),
+      now,
+    });
+    if (!verdict.ok) {
+      this.#refuse(client, 'gift', verdict.code);
+      return;
+    }
+
+    const moved = carryGift(verdict.gift, fromWallet, toWallet, now);
+    if (!moved.ok) {
+      this.#refuse(client, 'gift', moved.code);
+      return;
+    }
+
+    this.#wallets.set(fromId, moved.from);
+    this.#wallets.set(toId, moved.to);
+    this.#social.set(fromId, noteGift(fromSocial, toId, moved.amountMinor, now));
+    giver.coinsMinor = moved.from.balanceMinor;
+    taker.coinsMinor = moved.to.balanceMinor;
+
+    this.#emit([
+      {
+        kind: 'gift',
+        from: fromId,
+        to: toId,
+        giftId,
+        amountMinor: moved.amountMinor,
+        fromBalanceMinor: moved.from.balanceMinor,
+        toBalanceMinor: moved.to.balanceMinor,
+      },
+    ]);
   }
 
   #tick(dt: number): void {

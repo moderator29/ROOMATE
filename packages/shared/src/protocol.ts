@@ -94,6 +94,118 @@ export const interactIntentSchema = z.object({
 });
 export type InteractIntent = z.infer<typeof interactIntentSchema>;
 
+/**
+ * What one player may say to another: an id from the phrasebook, never words.
+ *
+ * The list is literal here because the wire contract must not depend on
+ * content data, and it is the same list `packages/content` writes the lines
+ * for. `packages/content/src/social/social.test.ts` fails the build if the
+ * two ever drift apart, so an id cannot be added on one side alone.
+ *
+ * There is no free-text message in this protocol, deliberately. See
+ * `docs/FEEL.md` section 12 and `packages/content/src/social/phrases.ts`.
+ */
+export const PHRASE_IDS = [
+  'hi',
+  'new-here',
+  'nice-flat',
+  'what-doing',
+  'need-hand',
+  'where-work',
+  'rent-day',
+  'yes',
+  'no',
+  'one-minute',
+  'thanks',
+  'no-worries',
+  'skint',
+  'can-spare',
+  'paid-you-back',
+  'see-you',
+  'off-to-work',
+] as const;
+export const phraseIdSchema = z.enum(PHRASE_IDS);
+export type PhraseId = z.infer<typeof phraseIdSchema>;
+
+export const sayIntentSchema = z.object({ phraseId: phraseIdSchema });
+export type SayIntent = z.infer<typeof sayIntentSchema>;
+
+/**
+ * What one player may give another. The id names the gift; it does not carry
+ * the price.
+ *
+ * **This is the money rule.** No amount of money ever travels on a message
+ * from a client. The client says which gift it means and who it is for; the
+ * server reads the amount out of its own copy of `GIFTS` and moves that many
+ * coins between two wallets it holds itself. A hand-written client can ask
+ * for a different gift; it cannot ask for a different number.
+ */
+export const GIFT_IDS = ['fare', 'brew', 'dinner', 'rent-hand'] as const;
+export const giftIdSchema = z.enum(GIFT_IDS);
+export type GiftId = z.infer<typeof giftIdSchema>;
+
+/** A Colyseus session id, as a client may name one. */
+export const sessionIdSchema = z.string().min(1).max(32);
+
+export const giftIntentSchema = z.object({
+  to: sessionIdSchema,
+  giftId: giftIdSchema,
+});
+export type GiftIntent = z.infer<typeof giftIntentSchema>;
+
+/** Who the player will hear from. The same three the Den offers. */
+export const REACH_IDS = ['anyone', 'friends', 'nobody'] as const;
+export const reachSchema = z.enum(REACH_IDS);
+export type Reach = z.infer<typeof reachSchema>;
+
+/**
+ * The player's own privacy, pushed to the server so it can refuse on their
+ * behalf while their screen is not even open.
+ */
+export const reachIntentSchema = z.object({ openTo: reachSchema });
+export type ReachIntent = z.infer<typeof reachIntentSchema>;
+
+export const REPORT_REASON_IDS = ['begging', 'pressure', 'spam', 'name', 'other'] as const;
+export const reportReasonSchema = z.enum(REPORT_REASON_IDS);
+export type ReportReasonId = z.infer<typeof reportReasonSchema>;
+
+/**
+ * Mute somebody and say why.
+ *
+ * One intent, not two, because a mute that needs a second tap to take effect
+ * is a mute that happens after the thing the player wanted to stop. The
+ * server mutes first and records the reason second.
+ */
+export const reportIntentSchema = z.object({
+  about: sessionIdSchema,
+  reasonId: reportReasonSchema,
+});
+export type ReportIntent = z.infer<typeof reportIntentSchema>;
+
+/** Why a social intent was refused. The client owns the words. */
+export const SOCIAL_REFUSALS = [
+  'no-gift',
+  'not-near',
+  'too-soon',
+  'day-cap',
+  'player-cap',
+  'short',
+  'closed',
+  'blocked',
+  'gone',
+  'self',
+  'failed',
+] as const;
+export const socialRefusalSchema = z.enum(SOCIAL_REFUSALS);
+export type SocialRefusal = z.infer<typeof socialRefusalSchema>;
+
+export const socialRefusedSchema = z.object({
+  /** Which intent was turned down, so the right sheet can answer. */
+  of: z.enum(['say', 'gift', 'report']),
+  code: socialRefusalSchema,
+});
+export type SocialRefused = z.infer<typeof socialRefusedSchema>;
+
 export const emoteMarkSchema = z.enum(['alert', 'question', 'heart', 'zzz']);
 export type EmoteMark = z.infer<typeof emoteMarkSchema>;
 
@@ -110,12 +222,18 @@ export const CLIENT_MESSAGE = {
   interact: 'interact',
   emote: 'emote',
   ping: 'ping',
+  say: 'say',
+  gift: 'gift',
+  reach: 'reach',
+  report: 'report',
 } as const;
 
 export const SERVER_MESSAGE = {
   simEvents: 'simEvents',
   toast: 'toast',
   pong: 'pong',
+  /** A social intent the server would not carry out, and why. */
+  socialRefused: 'socialRefused',
 } as const;
 
 export const clientMessageSchemas = {
@@ -123,6 +241,10 @@ export const clientMessageSchemas = {
   [CLIENT_MESSAGE.interact]: interactIntentSchema,
   [CLIENT_MESSAGE.emote]: emoteIntentSchema,
   [CLIENT_MESSAGE.ping]: pingIntentSchema,
+  [CLIENT_MESSAGE.say]: sayIntentSchema,
+  [CLIENT_MESSAGE.gift]: giftIntentSchema,
+  [CLIENT_MESSAGE.reach]: reachIntentSchema,
+  [CLIENT_MESSAGE.report]: reportIntentSchema,
 } as const;
 
 export type ClientMessageName = keyof typeof clientMessageSchemas;
@@ -163,6 +285,24 @@ export const simEventSchema = z.discriminatedUnion('kind', [
     minuteOfDay: z.number().int().min(0).max(1439),
     // The same four phases the sim clock names (packages/sim `clock`).
     phase: z.enum(['morning', 'afternoon', 'evening', 'night']),
+  }),
+  /** One player said a line from the phrasebook. The words are never sent. */
+  z.object({ kind: z.literal('say'), by: z.string(), phraseId: phraseIdSchema }),
+  /**
+   * Coins moved between two players.
+   *
+   * `amountMinor` is on the event because the server put it there: it is the
+   * figure the server read out of its own gift table and actually moved, and
+   * the receipt both players are shown. It never travels the other way.
+   */
+  z.object({
+    kind: z.literal('gift'),
+    from: z.string(),
+    to: z.string(),
+    giftId: giftIdSchema,
+    amountMinor: z.number().int().positive(),
+    fromBalanceMinor: z.number().int().nonnegative(),
+    toBalanceMinor: z.number().int().nonnegative(),
   }),
   /** A chore or appliance interaction finished, so the client can react. */
   z.object({

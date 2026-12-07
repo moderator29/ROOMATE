@@ -91,7 +91,7 @@ export const SOCIAL_COPY = {
   /* ---------------------------------------------------- the safety floor */
   'safety.title': 'How this is kept safe',
   'safety.text.one': 'Nobody can type at you. Every line comes from one list.',
-  'safety.text.two': 'Amounts are set by the server. A gift is never a surprise figure.',
+  'safety.text.two': 'The server sets every amount. A gift is never a surprise.',
   'safety.text.three': 'Muting is instant, and it stops coins as well as words.',
   'safety.text.four': 'Nothing here costs real money. No coin was ever bought.',
   'safety.choose': 'Who can reach you is yours to set, in the Den.',

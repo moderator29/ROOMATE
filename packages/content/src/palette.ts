@@ -504,14 +504,24 @@ export const CAMERA_READABILITY = {
  * street rather than a view of the roofs.
  */
 export const CAMERA_LOCATOR = {
-  /** Ladder positions it fades in between: nothing below, full above. */
-  from: 1.4,
-  to: 2.2,
+  /**
+   * Ladder positions it fades in between: nothing below, full above.
+   *
+   * It starts above the building stop, which is the camera the street is
+   * played at. A mark over the raccoon's head while he already fills a
+   * third of the frame is an interface element standing in front of the
+   * game; the mark is for the views he is small in, and those are the
+   * neighbourhood stop and above.
+   */
+  from: 2.35,
+  to: 3,
   /** Ring radius and pin height as fractions of the camera's distance, so
       the mark is the same size on screen however far out the camera is. */
   ringRadius: 0.024,
   ringThickness: 0.3,
-  pinHeight: 0.05,
+  /* A marker, not a balloon: at the neighbourhood stop this is about forty
+     pixels of phone screen, against the raccoon's twenty-six. */
+  pinHeight: 0.03,
   /** How far above his head the pin floats, in raccoon heights. */
   pinRise: 0.45,
   /** The brand gold, so the one thing you must find is the one gold thing. */

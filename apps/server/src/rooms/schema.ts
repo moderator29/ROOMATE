@@ -29,6 +29,19 @@ export class PlayerState extends Schema {
   @type('number') level = 1;
   @type('number') xp = 0;
 
+  /**
+   * What this player has to give, in minor units.
+   *
+   * The server's own figure, seeded from `PURSE.start` when they walk in and
+   * changed by nothing but a gift the server itself carried. It is here so
+   * every client can draw an honest "you have" beside the gift sheet without
+   * any client ever being asked how much it thinks it has.
+   */
+  @type('number') coinsMinor = 0;
+
+  /** Who this player will hear from: anyone, friends or nobody. */
+  @type('string') openTo = 'anyone';
+
   /** The host wears the crown in the Roommates panel: the first player in. */
   @type('boolean') isHost = false;
 

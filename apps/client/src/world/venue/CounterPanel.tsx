@@ -15,7 +15,7 @@
  */
 
 import { useMemo, useState } from 'react';
-import { Minus, Plus, ShoppingBasket } from 'lucide-react';
+import { Lock, Minus, Plus, ShoppingBasket } from 'lucide-react';
 import {
   VENUES,
   clockLabel,
@@ -123,16 +123,23 @@ export function CounterPanel({
     <Sheet open title={venue.name} onClose={onClose} testId="counter-panel">
       <div className={styles.counter}>
         <div className={styles.keeper} data-testid="counter-keeper">
+          {/*
+            * Nobody is behind a shut counter, so nobody speaks from one. The
+            * panel used to answer a locked stall with the keeper's haggle
+            * refusal, which read as a person standing in an empty shop
+            * turning you down. Shut, it is the shop's own line and the hour.
+            */}
           <span className={styles.face}>
-            <KeeperFace look={venue.keeper.look} name={venue.keeper.name} />
+            {open ? (
+              <KeeperFace look={venue.keeper.look} name={venue.keeper.name} />
+            ) : (
+              <Lock size={20} strokeWidth={2.5} aria-hidden />
+            )}
           </span>
           <div className={styles.who}>
-            <p className={styles.name}>{venue.keeper.name}</p>
+            <p className={styles.name}>{open ? venue.keeper.name : venue.name}</p>
             <p className={styles.said} data-testid="keeper-line">
-              {said ??
-                (open
-                  ? keeperLine(venue.keeper, 'greeting', clock.minuteOfDay)
-                  : keeperLine(venue.keeper, 'haggle', clock.minuteOfDay))}
+              {open ? (said ?? keeperLine(venue.keeper, 'greeting', clock.minuteOfDay)) : venue.line}
             </p>
           </div>
           <CoinChip amountMinor={balanceMinor} testId="counter-purse" />

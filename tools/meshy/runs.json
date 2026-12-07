@@ -240,14 +240,63 @@
       "stages": {
         "mesh": {
           "taskId": "01a252be-146a-70cd-b52a-f63c49a7be51",
-          "status": "PENDING",
+          "status": "SUCCEEDED",
           "createdAt": "2026-12-07T23:02:01.375Z",
           "creditsSpent": 15
+        },
+        "rigCheck": {
+          "taskId": "01a252be-d5b1-7046-86d9-5360f2a97e4a",
+          "status": "SUCCEEDED",
+          "createdAt": "2026-12-07T23:02:48.106Z",
+          "creditsSpent": 1
+        },
+        "rig": {
+          "taskId": "01a252be-ff61-7261-8921-933a17cef45c",
+          "status": "SUCCEEDED",
+          "createdAt": "2026-12-07T23:02:59.180Z",
+          "creditsSpent": 5
+        },
+        "animationFull": {
+          "taskId": "01a252bf-3ea4-77dd-ace5-dbdf46f4006a",
+          "status": "SUCCEEDED",
+          "createdAt": "2026-12-07T23:03:15.043Z",
+          "creditsSpent": 12
         }
-      }
+      },
+      "outputFile": "apps/client/public/assets/raccoon/caretaker.glb",
+      "triangles": 10566,
+      "fileSizeBytes": 401748
     },
     "meterreader": {
-      "stages": {}
+      "stages": {
+        "mesh": {
+          "taskId": "01a252c0-5d06-72c1-bc8c-57d5e0dcf068",
+          "status": "SUCCEEDED",
+          "createdAt": "2026-12-07T23:04:30.647Z",
+          "creditsSpent": 15
+        },
+        "rigCheck": {
+          "taskId": "01a252c1-309a-77c5-921d-c0bef9cc7872",
+          "status": "SUCCEEDED",
+          "createdAt": "2026-12-07T23:05:22.464Z",
+          "creditsSpent": 1
+        },
+        "rig": {
+          "taskId": "01a252c1-45f2-72d4-b042-370475e307a7",
+          "status": "SUCCEEDED",
+          "createdAt": "2026-12-07T23:05:28.229Z",
+          "creditsSpent": 5
+        },
+        "animationFull": {
+          "taskId": "01a252c1-84b9-74ad-9aa7-7ee3b3cbede9",
+          "status": "SUCCEEDED",
+          "createdAt": "2026-12-07T23:05:44.113Z",
+          "creditsSpent": 12
+        }
+      },
+      "outputFile": "apps/client/public/assets/raccoon/meterreader.glb",
+      "triangles": 10331,
+      "fileSizeBytes": 386496
     }
   },
   "spendLog": [
@@ -474,6 +523,55 @@
       "credits": 15,
       "committedAt": "2026-12-07T23:01:58.388Z",
       "taskId": "01a252be-146a-70cd-b52a-f63c49a7be51"
+    },
+    {
+      "characterId": "caretaker",
+      "stage": "rigCheck",
+      "credits": 1,
+      "committedAt": "2026-12-07T23:02:47.940Z",
+      "taskId": "01a252be-d5b1-7046-86d9-5360f2a97e4a"
+    },
+    {
+      "characterId": "caretaker",
+      "stage": "rig",
+      "credits": 5,
+      "committedAt": "2026-12-07T23:02:58.597Z",
+      "taskId": "01a252be-ff61-7261-8921-933a17cef45c"
+    },
+    {
+      "characterId": "caretaker",
+      "stage": "animationFull",
+      "credits": 12,
+      "committedAt": "2026-12-07T23:03:14.806Z",
+      "taskId": "01a252bf-3ea4-77dd-ace5-dbdf46f4006a"
+    },
+    {
+      "characterId": "meterreader",
+      "stage": "mesh",
+      "credits": 15,
+      "committedAt": "2026-12-07T23:04:28.053Z",
+      "taskId": "01a252c0-5d06-72c1-bc8c-57d5e0dcf068"
+    },
+    {
+      "characterId": "meterreader",
+      "stage": "rigCheck",
+      "credits": 1,
+      "committedAt": "2026-12-07T23:05:22.284Z",
+      "taskId": "01a252c1-309a-77c5-921d-c0bef9cc7872"
+    },
+    {
+      "characterId": "meterreader",
+      "stage": "rig",
+      "credits": 5,
+      "committedAt": "2026-12-07T23:05:27.748Z",
+      "taskId": "01a252c1-45f2-72d4-b042-370475e307a7"
+    },
+    {
+      "characterId": "meterreader",
+      "stage": "animationFull",
+      "credits": 12,
+      "committedAt": "2026-12-07T23:05:43.824Z",
+      "taskId": "01a252c1-84b9-74ad-9aa7-7ee3b3cbede9"
     }
   ]
 }

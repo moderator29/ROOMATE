@@ -201,9 +201,10 @@ what the change of standard costs us.
 ## 12. The people around you are people
 
 > Make it possible to msg other characters can be people around it like real
-> game like Lagos life you can't interact with real people behind the
+> game like [a reference game] you can't interact with real people behind the
 > character as they are the character send money multiplayer and real feeling
-> flow
+> flow think into this areas think deep bring many many many things around
+> this and understand it and bring it to live
 
 The raccoon beside you on the street is not scenery and not a bot. It is
 somebody else playing. That changes what the game is, and it is the reason
@@ -219,13 +220,19 @@ the server exists.
   under it: what can be said, what can be reported, what a stranger can do
   to you. Nothing ships here without that floor. Say what you have built.
 
-**On "like Lagos life".** He is naming a feeling, not a setting: a dense
-street where everybody is doing something, where life is transacted in
-person, where the city is full of people rather than props. Build that
-feeling. **Do not build Lagos.** `CLAUDE.md` §5 is unchanged and binding —
-no country-specific setting, currency, slang, flags or landmarks. The money
-stays the Coin. A raccoon's street is its own place. The brief is the
-density and the human traffic, and those are country-neutral.
+**About the game he named.** He pointed at one of the reference titles this
+project was shown at the start. The brief is its *mechanic*: that the
+characters around you are real people, that you deal with them directly, and
+that money moves between players. Build that.
+
+`CLAUDE.md` §5 governs the rest and does not bend: learn the technique,
+never copy the art, the interface, the layouts or the naming. And the game
+is never named in this repository — `tools/guards/naming.test.ts` fails the
+build on any of the reference titles appearing anywhere, which is how this
+very paragraph came to be written carefully. It caught the first draft.
+
+Country-neutral still binds: no country-specific setting, currency, slang,
+flags, landmarks or real place names. The money stays the Coin.
 
 ---
 

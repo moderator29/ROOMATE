@@ -59,6 +59,7 @@ import { useCounter } from '../world/venue/useCounter.ts';
 import { MARKET_ROW_LAYOUT } from '../world/marketRow.ts';
 import { landingFor } from '../world/place/arrive.ts';
 import { ActionFeedback } from './ActionFeedback.tsx';
+import { StandSpot } from './StandSpot.tsx';
 import { FocusRing } from './FocusRing.tsx';
 import { PropAnimator } from './PropAnimator.tsx';
 import { TagProjector } from './TagProjector.tsx';
@@ -120,10 +121,7 @@ export function FlatGame({
    */
   const items = useThings((s) => s.items);
   const placements = useThings((s) => s.placements);
-  const placed = useMemo(
-    () => placedInFlat({ items, placements, nextId: 1 }),
-    [items, placements],
-  );
+  const placed = useMemo(() => placedInFlat({ items, placements, nextId: 1 }), [items, placements]);
   const outfit = useMemo(() => outfitFrom({ items, placements, nextId: 1 }), [items, placements]);
 
   const obstacles = useMemo(() => buildObstacles(interior), [interior]);
@@ -270,7 +268,12 @@ export function FlatGame({
    */
   const onBuyHere = useCallback(
     (venueId: string, itemId: string, count: number) => {
-      const done = buyAt(venueId, itemId, { day: clock.day, minuteOfDay: clock.minuteOfDay }, count);
+      const done = buyAt(
+        venueId,
+        itemId,
+        { day: clock.day, minuteOfDay: clock.minuteOfDay },
+        count,
+      );
       if (!done.ok) {
         playSound('cancel');
         return { ok: false as const, reason: done.reason };
@@ -346,6 +349,7 @@ export function FlatGame({
               <TagProjector />
               <PropAnimator />
               <FocusRing />
+              <StandSpot />
             </>
           ) : null}
           {/*

@@ -218,11 +218,7 @@ function objectOf(objectId: string): ObjectDef | undefined {
  * a sofa has two, so two roommates sit together rather than inside each
  * other.
  */
-function restOf(
-  objectId: string | null,
-  anim: AgentView['anim'],
-  seat: number,
-): RestFrame | null {
+function restOf(objectId: string | null, anim: AgentView['anim'], seat: number): RestFrame | null {
   if (objectId === null || anim === null) return null;
   const object = objectOf(objectId);
   if (object === undefined) return null;
@@ -348,8 +344,7 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
        * he can act on; this is what he can walk to, and offering both at
        * once would bury the thing he is standing at under the room.
        */
-      within:
-        reachable.length > 0 ? [] : interactablesInRange(world(), 'local', GO_TO.offerMetres),
+      within: reachable.length > 0 ? [] : interactablesInRange(world(), 'local', GO_TO.offerMetres),
       greetable: greetablesInRange(state.agents.agents, { x: state.x, z: state.z }, state.met),
       action: state.action
         ? {

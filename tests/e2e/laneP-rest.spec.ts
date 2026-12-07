@@ -69,8 +69,7 @@ async function openFlat(page: Page): Promise<void> {
 async function body(page: Page): Promise<Body> {
   return page.evaluate(() => {
     const stats = window.__roomatePerf as
-      | { bodyX: number; bodyY: number; bodyZ: number }
-      | undefined;
+      { bodyX: number; bodyY: number; bodyZ: number } | undefined;
     return { x: stats?.bodyX ?? 0, y: stats?.bodyY ?? 0, z: stats?.bodyZ ?? 0 };
   });
 }
@@ -84,7 +83,10 @@ async function useVerb(page: Page, tag: string): Promise<void> {
     return;
   }
   await button.click();
-  await page.getByRole('button', { name: new RegExp(tag, 'i') }).first().click();
+  await page
+    .getByRole('button', { name: new RegExp(tag, 'i') })
+    .first()
+    .click();
 }
 
 test('sitting down puts the raccoon on the cushion, not on the floor', async ({

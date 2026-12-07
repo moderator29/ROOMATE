@@ -194,9 +194,12 @@ function GlbRig({
   const pose = useMemo(() => resolvePose(scene, characterId), [scene, characterId]);
   const gestures = useMemo(() => resolveGestures(scene), [scene]);
   /** The gesture being drawn, and how far through it the rig is, in seconds. */
-  const gesture = useRef<{ kind: GestureKind; key: string; elapsed: number; seconds: number } | null>(
-    null,
-  );
+  const gesture = useRef<{
+    kind: GestureKind;
+    key: string;
+    elapsed: number;
+    seconds: number;
+  } | null>(null);
 
   useEffect(() => {
     const idle = actions['idle'];
@@ -496,9 +499,7 @@ export function CharacterRig({
           bought a second ago is on the head while the model is still loading
           rather than appearing a beat later than the receipt said it would.
         */}
-        {worn === undefined || !mounted ? null : (
-          <WornItems outfit={worn} root={seat.current} />
-        )}
+        {worn === undefined || !mounted ? null : <WornItems outfit={worn} root={seat.current} />}
       </group>
     </group>
   );

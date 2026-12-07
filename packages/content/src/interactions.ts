@@ -1428,7 +1428,6 @@ export const REFUSAL = {
   guest: 'Not yours to touch. You are a guest here.',
 } as const;
 
-
 /**
  * Walking to the thing before using it.
  *

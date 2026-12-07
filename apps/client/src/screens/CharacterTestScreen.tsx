@@ -1,5 +1,12 @@
 import { useCallback, useState } from 'react';
-import { PLAYABLE_CHARACTERS, formatList, formatNumber, t, type CharacterId } from '@roomate/content';
+import {
+  CHARACTERS,
+  formatList,
+  formatNumber,
+  t,
+  type CharacterDef,
+  type CharacterId,
+} from '@roomate/content';
 import { Chip, Panel, RaccoonMark, Screen, cx, tap } from '../ui/index.ts';
 import { debugEnabled } from '../perf/stats.ts';
 import { RaccoonPreview } from './RaccoonPreview.tsx';
@@ -8,11 +15,32 @@ import { SubHeader } from './SubHeader.tsx';
 import { useRouter } from '../state/router.ts';
 import styles from './CharacterTestScreen.module.css';
 
-const CLIPS: readonly { readonly id: StageClip; readonly label: string }[] = [
-  { id: 'idle', label: t('test.clip.idle') },
-  { id: 'walk', label: t('test.clip.walk') },
-  { id: 'run', label: t('test.clip.run') },
-];
+/**
+ * Every raccoon with a model file, in the order the cast is written.
+ * Characters still waiting on a model are not drawn at all rather than drawn
+ * greyed out: FEEL.md §10, a door onto nothing is worse than no door.
+ */
+const CAST: readonly CharacterDef[] = CHARACTERS.filter((c) => c.model !== null);
+
+const FIRST_CHARACTER: CharacterId = CAST[0]?.id ?? 'boss';
+
+const CLIP_LABEL: Record<StageClip, string> = {
+  idle: t('test.clip.idle'),
+  walk: t('test.clip.walk'),
+  run: t('test.clip.run'),
+  lean: t('test.clip.lean'),
+  'stand-use': t('test.clip.stand-use'),
+};
+
+/**
+ * The moves this raccoon was actually generated with. A raccoon a player can
+ * be carries all ten clips and the three gaits are what is worth watching; a
+ * raccoon you only meet carries four and never learned to run, so offering
+ * Run would be a button that does nothing.
+ */
+function clipsFor(character: CharacterDef): readonly StageClip[] {
+  return character.playable ? ['idle', 'walk', 'run'] : ['idle', 'walk', 'lean', 'stand-use'];
+}
 
 /** Radians, measured from the raccoon facing the camera. */
 const ANGLES: readonly { readonly id: string; readonly label: string; readonly yaw: number }[] = [
@@ -35,8 +63,10 @@ const ANGLES: readonly { readonly id: string; readonly label: string; readonly y
  */
 export function CharacterTestScreen(): React.JSX.Element {
   const back = useRouter((s) => s.back);
-  const [characterId, setCharacterId] = useState<CharacterId>(PLAYABLE_CHARACTERS[0].id);
+  const [characterId, setCharacterId] = useState<CharacterId>(FIRST_CHARACTER);
   const [clip, setClip] = useState<StageClip>('idle');
+  const character = CAST.find((c) => c.id === characterId) ?? CAST[0];
+  const clips = character === undefined ? (['idle'] as const) : clipsFor(character);
   const [angleId, setAngleId] = useState('quarter');
   const [stats, setStats] = useState<StageStats | null>(null);
   const showStats = debugEnabled();
@@ -75,23 +105,25 @@ export function CharacterTestScreen(): React.JSX.Element {
       </div>
 
       <div className={styles.cast}>
-        {PLAYABLE_CHARACTERS.map((character) => {
-          const selected = character.id === characterId;
+        {CAST.map((entry) => {
+          const selected = entry.id === characterId;
           return (
             <button
-              key={character.id}
+              key={entry.id}
               type="button"
               className={cx(styles.castCard, selected && styles.castOn)}
               onClick={() => {
                 tap();
                 setStats(null);
-                setCharacterId(character.id);
+                setCharacterId(entry.id);
+                // The new raccoon may not carry the clip that was playing.
+                if (!clipsFor(entry).includes(clip)) setClip('idle');
               }}
               aria-pressed={selected}
-              data-testid={`test-character-${character.id}`}
+              data-testid={`test-character-${entry.id}`}
             >
-              <RaccoonMark characterId={character.id} size={40} />
-              <span className={styles.castName}>{character.name}</span>
+              <RaccoonMark characterId={entry.id} size={40} />
+              <span className={styles.castName}>{entry.name}</span>
             </button>
           );
         })}
@@ -101,17 +133,17 @@ export function CharacterTestScreen(): React.JSX.Element {
         <div className={styles.rail}>
           <span className={styles.railLabel}>{t('test.group.move')}</span>
           <div className={styles.group}>
-            {CLIPS.map((option) => (
+            {clips.map((option) => (
               <Chip
-                key={option.id}
-                selected={option.id === clip}
+                key={option}
+                selected={option === clip}
                 onClick={() => {
                   tap();
-                  setClip(option.id);
+                  setClip(option);
                 }}
-                testId={`test-clip-${option.id}`}
+                testId={`test-clip-${option}`}
               >
-                {option.label}
+                {CLIP_LABEL[option]}
               </Chip>
             ))}
           </div>

@@ -31,14 +31,41 @@
  * The cast: the hero choice on this screen, so it is a row of card pedestals
  * with the hero radius, not another row of pills. Selecting one lifts it onto
  * a gold bevel; pressing drops it back down, the same gesture as a button.
+ *
+ * It was three cards in one row. It is nine now, and three stacked rows ate
+ * 190px of a 390x844 phone and pushed the Angle rail off the bottom of a
+ * screen that does not scroll. So on a phone it is one rail that scrolls
+ * sideways, at the height it always was; from a tablet up there is room for
+ * the grid and it stays a grid.
  */
 .cast {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  display: flex;
   gap: var(--s-2);
+  overflow-x: auto;
+  /* The lift on the selected card must not be clipped by the scroller. */
+  padding-block: var(--bevel-h);
+  margin-block: calc(var(--bevel-h) * -1);
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.cast::-webkit-scrollbar {
+  display: none;
+}
+
+@media (min-width: 720px) {
+  .cast {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    overflow-x: visible;
+  }
 }
 
 .castCard {
+  /* In the phone rail every card is the same width and none of them shrink. */
+  flex: 0 0 104px;
+  scroll-snap-align: center;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -91,6 +118,12 @@
 .castOn:active {
   transform: translateY(var(--bevel-h));
   box-shadow: 0 0 0 var(--c-gold-deep);
+}
+
+@media (min-width: 720px) {
+  .castCard {
+    flex: 1 1 auto;
+  }
 }
 
 .castName {

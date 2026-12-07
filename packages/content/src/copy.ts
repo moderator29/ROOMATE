@@ -221,6 +221,8 @@ export const SHELL_COPY = {
   'test.clip.idle': 'Idle',
   'test.clip.walk': 'Walk',
   'test.clip.run': 'Run',
+  'test.clip.lean': 'Lean',
+  'test.clip.stand-use': 'Serve',
   'test.angle.front': 'Front',
   'test.angle.quarter': 'Three-quarter',
   'test.angle.side': 'Side',

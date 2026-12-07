@@ -53,8 +53,15 @@ export interface StageTurn {
   dragging: boolean;
 }
 
-/** The clips every generated raccoon carries. */
-export type StageClip = 'idle' | 'walk' | 'run';
+/**
+ * A clip the stage can be asked to loop.
+ *
+ * Not every raccoon carries every one: a character a player only meets is
+ * generated with four clips rather than ten, because it never runs. The
+ * stage ignores a clip the file does not hold, and the character test only
+ * offers the ones its tier was made with.
+ */
+export type StageClip = 'idle' | 'walk' | 'run' | 'lean' | 'stand-use';
 
 /** What the character test prints under the raccoon. */
 export interface StageStats {

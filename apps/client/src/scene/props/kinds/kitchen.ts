@@ -72,7 +72,10 @@ export function fridge(o: InteriorObjectDef): Part[] {
       : carcass(o, PROPS.applianceWhite, cavity)),
     // A plinth, so the body does not look poured out of the floor.
     box(PROPS.charcoal, [0, 0.03, 0], [w * 0.86, 0.06, d * 0.86]),
-    box(PROPS.applianceShade, [0, doorTop + 0.04, front + 0.002], [w * 0.97, 0.03, 0.01]),
+    /* The seam between the two doors, a shade narrower than they are: at
+       the same width its ends stood in the same two planes as theirs and
+       the edge of the fridge flickered. */
+    box(PROPS.applianceShade, [0, doorTop + 0.04, front + 0.002], [w * 0.94, 0.03, 0.01]),
     // Freezer door above the seam: static, the fresh-food door below opens.
     round(
       PROPS.applianceWhite,

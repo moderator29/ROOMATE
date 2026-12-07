@@ -116,7 +116,10 @@ export function shower(o: InteriorObjectDef): Part[] {
   // face we see. At full height and plain white it read as a blank slab, so
   // it stops below the wall rail and carries its own tile joints.
   const wall = h * 0.92;
-  const face = w / 2 - 0.04;
+  /* Inset from the tray's own edge rather than flush with it: a tiled panel
+     whose outer face shared a plane with the tray below it fought with it
+     every time the camera moved. */
+  const face = w / 2 - 0.045;
   const joints: Part[] = [];
   for (let y = 0.42; y < wall - 0.1; y += 0.42) {
     joints.push(box(FLOOR.tileJoint, [face + 0.042, y, 0], [0.004, FLOOR.jointWidth, d]));
@@ -127,8 +130,8 @@ export function shower(o: InteriorObjectDef): Part[] {
   return [
     // Tray, tiled back walls, a glass screen on the open side.
     round(PROPS.porcelain, [0, 0.05, 0], [w, 0.1, d]),
-    box(PROPS.tilePale, [face, wall / 2, 0], [0.08, wall, d]),
-    box(PROPS.tilePale, [0, wall / 2, -d / 2 + 0.04], [w, wall, 0.08]),
+    box(PROPS.tilePale, [face, wall / 2, 0], [0.08, wall, d - 0.012]),
+    box(PROPS.tilePale, [0, wall / 2, -d / 2 + 0.04], [w - 0.012, wall, 0.08]),
     // A capping rail, so the panel ends on a line rather than in mid-air.
     box(PALETTE.trimWhite, [face, wall + 0.025, 0], [0.1, 0.05, d + 0.02]),
     box(PALETTE.trimWhite, [0, wall + 0.025, -d / 2 + 0.04], [w, 0.05, 0.1]),

@@ -86,7 +86,11 @@ export function basket(o: InteriorObjectDef): Part[] {
   const { width: w, depth: d, height: h } = o;
   return [
     round(PROPS.applianceWhite, [0, h / 2, 0], [w, h, d]),
-    round(PROPS.applianceShade, [0, h - 0.02, 0], [w + 0.03, 0.04, d + 0.03]),
+    /* The rim stands a couple of millimetres proud of the weave. Flush, its
+       top face and the basket's were the same plane and the same size, and
+       two up-facing surfaces at one depth is a coin toss the depth buffer
+       re-tosses every time the camera moves — a lid that blinks. */
+    round(PROPS.applianceShade, [0, h - 0.018, 0], [w + 0.03, 0.044, d + 0.03]),
     // Washing spilling over the edge.
     round(PROPS.linenBlue, [-w * 0.12, h + 0.03, 0], [w * 0.5, 0.1, d * 0.7]),
     round(PROPS.buntingA, [w * 0.2, h + 0.05, w * 0.05], [w * 0.3, 0.09, d * 0.5]),

@@ -258,8 +258,18 @@ export function window(o: InteriorObjectDef): Part[] {
         { surface: 'leaf' },
       ),
     ),
+    /*
+     * The cream hem, narrower than the sage band it is sewn onto.
+     *
+     * It used to be the same width, so the hem's left and right faces and
+     * the band's stood in exactly the same two planes, with the hem sitting
+     * inside the band. Two surfaces at one depth is a coin toss the depth
+     * buffer makes again every frame, and the camera moving re-tosses it —
+     * which is the blinking the founder reported beside the window frame.
+     * A hair in on each side, and the geometry decides instead of rounding.
+     */
     ...[-1, 1].map((side) =>
-      box(PROPS.curtain, [(side * (w + 0.2)) / 2, h * 0.16, d * 0.62], [w * 0.26, 0.1, 0.07], {
+      box(PROPS.curtain, [(side * (w + 0.2)) / 2, h * 0.16, d * 0.62], [w * 0.24, 0.1, 0.066], {
         surface: 'leaf',
       }),
     ),

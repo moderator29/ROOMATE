@@ -70,7 +70,10 @@ export function tv(o: InteriorObjectDef): Part[] {
       node: NODE.screen,
       pivot: [0, h / 2, d / 2],
     }),
-    box(PROPS.charcoal, [0, -0.04, 0], [w * 0.28, 0.08, d + 0.14]),
+    /* The plinth, raised a hair so its top is inside the set rather than
+       exactly on the stand's surface: flush, the two up-facing faces shared
+       a plane and the shelf flickered through the foot. */
+    box(PROPS.charcoal, [0, -0.039, 0], [w * 0.28, 0.082, d + 0.14]),
     // What the screen throws on the room in front of it.
     ...lightPool(glowOf(o), [0, -(o.elevation ?? 0) + 0.013, 0.8], 1.1),
   ];

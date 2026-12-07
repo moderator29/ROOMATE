@@ -95,3 +95,32 @@ export function noticeGesture(distanceMetres: number, minute: number): Gesture |
   if (distanceMetres > GESTURES.noticeMetres) return null;
   return { kind: 'notice', startedMinute: minute, seconds: GESTURES.seconds.notice };
 }
+
+/** Something that just happened in the room, and who did it. */
+export interface Happening {
+  readonly actorId: string;
+  readonly x: number;
+  readonly z: number;
+}
+
+/**
+ * The look one raccoon gives something that just happened near it.
+ *
+ * `FEEL.md` §12: the raccoons around you are people, and a person whose
+ * flatmate speaks across the kitchen looks up. Nobody turns to watch
+ * themselves talk, and nobody hears a word from the far end of the flat, so
+ * the two rules here are: not the actor, and inside `noticeMetres`.
+ *
+ * Null means nothing worth turning for, and the caller falls back to
+ * whatever `gestureFor` had this raccoon doing.
+ */
+export function noticeOf(
+  who: string,
+  x: number,
+  z: number,
+  happening: Happening | null,
+  minute: number,
+): Gesture | null {
+  if (happening === null || happening.actorId === who) return null;
+  return noticeGesture(Math.hypot(x - happening.x, z - happening.z), minute);
+}

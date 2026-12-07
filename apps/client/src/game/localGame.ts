@@ -15,6 +15,7 @@ import {
   FLAT_3B,
   FLAT_ARGUMENT,
   GOAL_LABEL,
+  GESTURES,
   GREETING,
   GO_TO,
   GREET_MISSED,
@@ -50,6 +51,7 @@ import {
   findInteraction,
   freeSeat,
   gestureFor,
+  noticeOf,
   grimySanityDrain,
   hoursBetween,
   hudMeters,
@@ -81,6 +83,8 @@ import {
   type InteractionEffects,
   type InteractWorld,
   type MoveInput,
+  type Gesture,
+  type Happening,
   type MoverState,
   type Needs,
   type QuestState,
@@ -327,6 +331,36 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
     state.bubbles = [...state.bubbles, bubble].slice(-SPEECH_TIMING.maxVisible);
   }
 
+  /**
+   * Where the last thing worth looking at happened, and when.
+   *
+   * `FEEL.md` §12: the raccoons around you are people. A person whose
+   * flatmate says something from across the kitchen looks up. The sim has
+   * had `noticeGesture` since the gestures went in and nothing ever fired
+   * it, so every raccoon carried on breathing at the wall while the room
+   * talked. A bubble is the one event the flat already publishes with an
+   * owner and a birth time, so that is what they look at.
+   */
+  function latestHappening(): Happening | null {
+    const bubble = state.bubbles[state.bubbles.length - 1];
+    if (bubble === undefined) return null;
+    // Only while it is new: a look is a reaction, not a stare. `bornAt` and
+    // this both come from `performance.now()`, the one real clock in here.
+    if (performance.now() - bubble.bornAt > GESTURES.seconds.notice * 1000) return null;
+    if (bubble.actorId === 'local') return { x: state.x, z: state.z, actorId: 'local' };
+    const agent = state.agents.agents.find((a) => a.id === bubble.actorId);
+    if (agent === undefined) return null;
+    return { x: agent.mover.x, z: agent.mover.z, actorId: agent.id };
+  }
+
+  /**
+   * The look round, if this raccoon is near enough and is not the one who
+   * spoke. Null means carry on with whatever the dice had it doing.
+   */
+  function lookAt(who: string, x: number, z: number): Gesture | null {
+    return noticeOf(who, x, z, latestHappening(), simMinute());
+  }
+
   function push(): void {
     const quest = activeQuest(state.quests, questContext());
     const room = roomAt(FLAT_3B, state.x, state.z);
@@ -397,20 +431,18 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
           speed: agent.mover.speed,
           anim,
           rest: restOf(agent.targetObjectId, anim, agent.seat),
-          gesture: gestureFor(
-            gestureSeed,
-            agent.id,
-            simMinute(),
-            personalityOf(agent.id),
-            agent.needs,
-          ),
+          gesture:
+            lookAt(agent.id, agent.mover.x, agent.mover.z) ??
+            gestureFor(gestureSeed, agent.id, simMinute(), personalityOf(agent.id), agent.needs),
           objectId: agent.activity === 'using' ? agent.targetObjectId : null,
           verb: agent.activity === 'using' ? agent.verb : null,
         };
       }),
       emote: state.emote,
       itemUse: state.itemUse,
-      gesture: gestureFor(gestureSeed, 'local', simMinute(), playerPersonality, state.needs),
+      gesture:
+        lookAt('local', state.x, state.z) ??
+        gestureFor(gestureSeed, 'local', simMinute(), playerPersonality, state.needs),
     };
     useGameStore.getState().patch(next);
   }

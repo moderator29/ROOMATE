@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { GESTURES } from '@roomate/content';
-import { gestureFor, gestureSlot, gestureWeight, noticeGesture } from './gesture.js';
+import { gestureFor, gestureSlot, gestureWeight, noticeGesture, noticeOf } from './gesture.js';
 import { createNeeds } from '../needs/needs.js';
 import { seedFromString } from '../core/rng.js';
 
@@ -81,5 +81,25 @@ describe('idle life', () => {
   it('looks round at something close by and ignores the far side of the flat', () => {
     expect(noticeGesture(1.5, 400)?.kind).toBe('notice');
     expect(noticeGesture(GESTURES.noticeMetres + 0.1, 400)).toBeNull();
+  });
+});
+
+describe('looking round at what just happened', () => {
+  const near = { actorId: 'boss', x: 2, z: 2 };
+
+  it('turns a raccoon standing close by', () => {
+    expect(noticeOf('freeloader', 3, 2, near, 400)?.kind).toBe('notice');
+  });
+
+  it('leaves the one who spoke alone', () => {
+    expect(noticeOf('boss', 2, 2, near, 400)).toBeNull();
+  });
+
+  it('leaves a raccoon in another room alone', () => {
+    expect(noticeOf('freeloader', 2 + GESTURES.noticeMetres + 1, 2, near, 400)).toBeNull();
+  });
+
+  it('is null when nothing has happened', () => {
+    expect(noticeOf('freeloader', 2, 2, null, 400)).toBeNull();
   });
 });

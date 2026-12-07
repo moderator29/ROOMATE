@@ -19,7 +19,7 @@
 
 import { mkdir, writeFile } from 'node:fs/promises';
 import { test, expect, type Page } from '@playwright/test';
-import { walkTo } from './helpers/walk';
+import { walkTo, where } from './helpers/walk';
 
 const OUT = 'docs/screens/world';
 
@@ -169,16 +169,31 @@ test.describe('the world, as he would see it', () => {
     await page.screenshot({ path: `${OUT}/street-${size}.png` });
     const resting = await costOf(page);
 
+    /*
+     * And the Row itself. The arrival spot is a pace from the front door
+     * with the face of Number 14 filling the frame, which is a true picture
+     * of arriving and a useless one of a street. A few steps out and the
+     * carriageway, the parked cars and whoever is about are in shot.
+     */
+    const door = await where(page);
+    await walkTo(page, { x: door.x + 7, z: door.z + 7 }, 1.2, 40);
+    await page.waitForTimeout(2500);
+    await page.screenshot({ path: `${OUT}/street-row-${size}.png` });
+    const row = await costOf(page);
+
     await pullOut(page);
     await page.screenshot({ path: `${OUT}/street-pulled-out-${size}.png` });
     const pulled = await costOf(page);
 
     await writeFile(
       `${OUT}/cost-${size}.json`,
-      `${JSON.stringify({ size, resting, pulled }, null, 2)}\n`,
+      `${JSON.stringify({ size, resting, row, pulled }, null, 2)}\n`,
     );
 
     expect(resting.drawCalls, `draw calls on ${size}`).toBeLessThanOrEqual(DRAW_CALL_BUDGET);
+    expect(row.drawCalls, `draw calls out on the Row on ${size}`).toBeLessThanOrEqual(
+      DRAW_CALL_BUDGET,
+    );
     /* §7: however hard the player pulls, the camera stops while he is still
        on screen and still readable. */
     expect(pulled.cameraDistance).toBeLessThan(140);

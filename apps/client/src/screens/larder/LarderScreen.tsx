@@ -86,6 +86,7 @@ export function LarderScreen(): React.JSX.Element {
   const moveLine = useLarder((s) => s.moveLine);
   const eatLine = useLarder((s) => s.eatLine);
   const binSpoiled = useLarder((s) => s.binSpoiled);
+  const binLine = useLarder((s) => s.binLine);
   const buy = useThings((s) => s.buy);
   const bag = useCarriedFood();
 
@@ -305,13 +306,7 @@ export function LarderScreen(): React.JSX.Element {
                             );
                           }}
                           onBin={() => {
-                            const gone = binSpoiled(day);
-                            toast(
-                              larderText('larder.spoiled.cleared', {
-                                amount: formatCoins(gone.lostMinor),
-                              }),
-                              'warning',
-                            );
+                            say(binLine(line.id, day));
                           }}
                         />
                       );

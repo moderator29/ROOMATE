@@ -20,11 +20,13 @@ import { create } from 'zustand';
 import { z } from 'zod';
 import {
   catalogueItem,
+  formatCoins,
   larderPlace,
   larderText,
   mealDef,
   MEAL_GRADE,
   recipe,
+  SPOILAGE,
   type ApplianceId,
   type LarderPlaceId,
 } from '@roomate/content';
@@ -32,6 +34,9 @@ import {
   clearSpoiled,
   cook,
   eat,
+  lineById,
+  lineLife,
+  takeOut,
   LARDER_REFUSAL,
   moveToPlace,
   putAway,
@@ -148,6 +153,8 @@ export interface LarderStore {
   readonly eatLine: (lineId: number, day: number) => KitchenResult;
   readonly cookRecipe: (recipeId: string, at: ApplianceId, day: number) => CookOutcomeResult;
   readonly binSpoiled: (day: number) => SpoilClearance;
+  /** Throw out one line that has turned, and nothing else. */
+  readonly binLine: (lineId: number, day: number) => KitchenResult;
   readonly reset: () => void;
 }
 
@@ -210,10 +217,12 @@ export const useLarder = create<LarderStore>((set, get) => {
       let put = 0;
       for (const line of bag) {
         last = putOne(line.id, suggestPlace(line.itemId), day);
-        if (last.ok) put += 1;
+        // A full cupboard stops that line, not the shopping: the rest still
+        // goes away and the refusal is what the player is told about.
+        if (last.ok) put += line.count;
       }
       if (put === 0) return last;
-      return { ok: true, line: larderText('larder.putaway.done', { name: kitchenName(bag[0]?.itemId ?? '') }) };
+      return { ok: true, line: larderText('larder.putaway.all', { count: put }) };
     },
 
     moveLine: (lineId, place) => {
@@ -264,6 +273,32 @@ export const useLarder = create<LarderStore>((set, get) => {
           grade: MEAL_GRADE[done.grade].label.toLowerCase(),
           count: done.portions,
         }),
+      };
+    },
+
+    binLine: (lineId, day) => {
+      const here = get().larder;
+      const line = lineById(here, lineId);
+      if (line === undefined) return { ok: false, reason: LARDER_REFUSAL.notFound };
+      const life = lineLife(here, line, day);
+      // Only something that has actually turned goes in the bin from here.
+      // Throwing away good food is a different decision and it has no button.
+      if (life === undefined || life.state !== 'spoiled') {
+        return { ok: false, reason: LARDER_REFUSAL.notFound };
+      }
+      const gone = takeOut(here, lineId, line.count);
+      if (!gone.ok) return { ok: false, reason: gone.reason };
+      land(gone.larder);
+      const game = useGameStore.getState();
+      game.patch({
+        needs: {
+          ...game.needs,
+          sanity: Math.max(0, game.needs.sanity - SPOILAGE.sanityPerSpoiled * line.count),
+        },
+      });
+      return {
+        ok: true,
+        line: larderText('larder.spoiled.cleared', { amount: formatCoins(line.paidMinor) }),
       };
     },
 

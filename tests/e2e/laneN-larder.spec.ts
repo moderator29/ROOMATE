@@ -192,7 +192,8 @@ test.describe('the larder', () => {
     await expect(page.getByTestId('larder-line-1')).toContainText(/gone off/i);
     await expect(page.getByTestId('larder-line-2')).toContainText(/use today/i);
 
-    await page.getByTestId('larder-bin-spoiled').click();
+    // The row's own bin takes that line and nothing else.
+    await page.getByTestId('larder-line-1').getByRole('button', { name: /bin it/i }).click();
     await expect(warning).toHaveCount(0);
     const left = await larder(page);
     expect(left.items.map((line) => line.id), 'the greens are still good').toEqual([2]);

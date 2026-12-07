@@ -35,6 +35,7 @@ export const LARDER_COPY = {
   'larder.stock.move': 'Move',
   'larder.full': 'No room. Eat something or move it.',
   'larder.putaway.done': '{name} put away.',
+  'larder.putaway.all': '{count} things put away.',
   'larder.moved': '{name} moved to the {place}.',
 
   'larder.spoiled.heading': 'Something has turned',

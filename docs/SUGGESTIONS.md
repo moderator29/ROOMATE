@@ -1502,3 +1502,134 @@ feedback. Most give none.
      Each volume slider should play its own channel's sample as it moves.
      It is three lines and it is how people learn what the sliders do.
      *tiny* — `screens/SettingsScreen.tsx`
+
+---
+
+## 9. Systems and economy
+
+Money, chores, work, needs, progression, and the thing a life sim lives or
+dies on: whether the fourth week feels different from the first.
+
+223. **Chores out-earn work, and have since the economy was written.** ★
+     `PURSE.choreWage` is 45 with a 60 day bonus — about 240 a day for
+     wiping a surface, against 264 for a 90-minute shift. A player who works
+     out the maths stops leaving the flat, and leaving the flat is the game.
+     20 and 40 is the recommendation already on file.
+     *tiny* — `packages/content/src/economy.ts`
+
+224. **Rent of 1,200 against a 250 start needs a visible plan.**
+     The numbers are fine; what is missing is the game showing the player
+     how a week adds up to them. A single plan card — this many shifts, or
+     these chores and that many — turns anxiety into strategy.
+     *small* — `screens/pause/`, `packages/sim`
+
+225. **Every number on screen should be traceable to a cause.**
+     Tap any figure and see the three things that made it. It is the single
+     best anti-frustration mechanism an economy can have.
+     *medium* — `screens/TrailScreen.tsx`, `packages/sim`
+
+226. **Needs must interact, not run in parallel.** ★
+     Hunger, Health and Sanity each tick down independently. The game gets
+     interesting when they trade: being hungry drains Sanity faster, a low
+     Sanity makes you cook worse, being ill halves what a shift pays.
+     *medium* — `packages/sim`, `packages/content/src/needs.ts`
+
+227. **A Spell's modifiers never reach the flat's loop.**
+     Open in `TODO.md`: `spellModifiers` returns exactly what `stepNeeds`
+     takes, and nothing calls it, so being ill does not actually cost you
+     anything while you are playing. One hook.
+     *small* — `apps/client/src/game/localGame.ts`
+
+228. **Only the player can have a Spell.**
+     The flatmates cannot fall ill, go out or be away. Half the drama of
+     sharing a flat is somebody else's week going wrong.
+     *medium* — `packages/sim/src/life`
+
+229. **Confirm or retire the nine unchecked Life audit findings.** ★
+     A silently forgiven bill, a bond that grows quadratically, burden
+     billing, and the player being offered to themselves. A commit claims to
+     answer them and nobody has checked. An economy with an unverified
+     forgiveness bug is an economy that can be farmed.
+     *small* — `packages/sim/src/life`
+
+230. **Chores should be a rota with ownership.**
+     Proposed before and worth the weight: whose turn it is, who skipped,
+     what that does to the bond. It is the mechanic the game is named after.
+     *medium* — `packages/sim`
+
+231. **Make work a progression, not a list.**
+     The Roster already distinguishes standing work from odd jobs. Add a
+     reason to stay: trust that unlocks better shifts, a keeper who knows
+     you, a rate that rises.
+     *medium* — `packages/sim`, `packages/content/src/`
+
+232. **A bought thing must do something.** ★
+     In `IDEAS.md` and still open. If the shop is the main money sink and
+     nothing bought changes the simulation, the economy has no bottom. Every
+     catalogue line needs one effect, even a small one.
+     *medium* — `packages/content/src/catalogue/`, `packages/sim`
+
+233. **Say what a thing does before it is bought.**
+     Shop rows show a price and a joke. Show the effect. A purchase a player
+     cannot evaluate is a gamble, and this game does not do gambles.
+     *small* — `screens/ShopScreen.tsx`
+
+234. **Food should spoil, and that should hurt.**
+     The Chiller keeps things three times as long as the Shelf, which is a
+     rule with no teeth until spoiled food costs Health and coins. It also
+     makes the weekly shop a decision.
+     *small* — `packages/sim`, `packages/content/src/larder`
+
+235. **Bills, not just rent.**
+     Power, water, the internet, the thing the Meter Man reads. Four small
+     recurring costs make the week textured in a way one big cost cannot.
+     *medium* — `packages/sim`, `packages/content/src/economy.ts`
+
+236. **Let a player fall behind and recover.**
+     The interesting state in a rent game is being short. Late fees exist;
+     what is missing is the ladder out — an advance, a favour, a harder
+     shift, selling something.
+     *medium* — `packages/sim`
+
+237. **Debt between players, with a memory.**
+     The Jar has Ask. What it lacks is the social consequence: who owes whom,
+     for how long, and what the flat thinks about it.
+     *medium* — `packages/sim`, `screens/AskScreen.tsx`
+
+238. **Seasons, so the game has an end and a next.**
+     A fixed-length lease — four weeks — with an ending card and a new flat
+     to carry things into. Without a horizon, a life sim is an errand list.
+     *large* — `packages/sim`, `screens/`
+
+239. **Mileposts should hand out something.**
+     In `IDEAS.md`. A milestone that changes nothing is a receipt. Give each
+     one a thing: a wearable, a recipe, a contact, a key.
+     *small* — `packages/sim`, `packages/content/src/`
+
+240. **Randomness must be seeded and explainable.**
+     The sim already forbids `Math.random`. Extend the discipline to the
+     player-facing side: when something unlucky happens, the game should be
+     able to say why.
+     *small* — `packages/sim`
+
+241. **A difficulty that is set by the world, not a menu.**
+     A cheaper flat in a worse district, a better flat you cannot afford. Let
+     the player choose their pressure by choosing where they live.
+     *large* — `packages/sim`, `packages/content/src/city/`
+
+242. **Pets, carefully.**
+     `docs/gameplay/PETS_AND_VEHICLES.md` already scopes them. A pet is the
+     strongest retention mechanic in this genre and the strongest argument
+     for logging in tomorrow. Worth pricing properly before it is built.
+     *large* — `packages/sim`
+
+243. **Make the leaderboard local before it is global.**
+     Four raccoons in a flat is a better rivalry than ten thousand strangers,
+     and it does not need an anti-cheat story on day one.
+     *small* — `screens/LeaderboardScreen.tsx`
+
+244. **Nothing in the game may read as a purchase or a gamble.**
+     `NAMING.md` forbids selling coins and the catalogue is honest. Keep a
+     standing test that fails the build on any new screen that offers a
+     random reward for a cost, before somebody builds one by accident.
+     *small* — `tools/guards/`

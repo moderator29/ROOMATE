@@ -71,8 +71,15 @@ const START: Landing = { x: 2, z: 2.6, facing: 0 };
  * anywhere a portal could not have taken them, buys nothing and skips no
  * rule — the shop still has to be open to sell. The loop itself is walked on
  * the keys in `tests/e2e/venues.spec.ts`, which is where it is proved.
+ *
+ * It is gated on `import.meta.env.DEV` for the same reason the other two
+ * are, and `docs/DECISIONS.md` settles it: the dev-only instruments stay
+ * out of the build. The proof pack and the e2e run both use a Vite dev
+ * server, so the gate costs them nothing. Shipped, this would let anyone
+ * with the URL open a session standing at a shop counter.
  */
 function asked(): { readonly place: string; readonly landing: Landing } | null {
+  if (!import.meta.env.DEV) return null;
   if (typeof window === 'undefined') return null;
   const venue = new URLSearchParams(window.location.search).get('at');
   if (venue === null || venue === '') return null;

@@ -2304,8 +2304,9 @@ This closes that loop, end to end, on one purchase path.
 
 Twelve lanes have run on one shared tree and one branch (`demo-wallet-profile`).
 Nobody pushes but the coordinator; `main` is live and the founder has authorised
-pushes to it, so the branch now lands on `main` once the committed tip is proved
-to build in a clean worktree.
+pushes to it, so the branch lands on `main` once the committed tip is proved to
+build in a clean worktree — the **exact** commit that is pushed, re-checked if
+the tip moves, which is the lesson of 279a372.
 
 | Lane | Work | State |
 | --- | --- | --- |
@@ -2320,7 +2321,7 @@ to build in a clean worktree.
 | I | Traffic, cabs and buses, a ride you pay for | Running |
 | K | Shops you walk into | Running; owns the live "shops not opening" bug |
 | P | Bodies that use furniture: the sit, the sleep, idle motion | Running; owns the founder's floor-sitting bug |
-| Q | Life beyond the flat: illness, nights out, trouble | Rules landed, no screens yet |
+| Q | Life beyond the flat: illness, nights out, trouble | Screens landed; no way in yet, and nine findings open |
 
 Why P exists: the founder photographed a raccoon sitting on the floor beside the
 sofa. The cause was structural, not a stray number: every object carried one
@@ -2328,6 +2329,13 @@ sofa. The cause was structural, not a stray number: every object carried one
 sleep all used it. Lane P adds `restAt`, a list of places to *be* on an object,
 with a height off the floor, a facing and a pose — several per sofa, so two
 roommates sit side by side rather than inside each other.
+
+Lane Q's screens are on main and a player cannot reach them: `'life'` is in
+`ROUTES` and in `Router.tsx`, and nothing calls `go('life')` from the home
+screen, the shell tabs or the quick links. `useLifeInStep` is mounted only by
+`LifeScreen`, so the tick that starts an illness or turns a stage never runs in
+normal play. Illness, the Mend and nights out cannot happen in the shipped game
+until that door is cut. Eight more findings are with that lane.
 
 Why Q exists: the founder asked for life beyond the flat and the destinations —
 illness and the clinic, nights out, rows with the neighbours, the police,
@@ -2574,3 +2582,59 @@ says otherwise.
 - [ ] **Arrival is the Kerb's own.** Landing changes the kerb you stand at,
       not the world's place: joining it to `travel.ts`'s journeys needs the
       travel lane
+
+---
+
+## 7 Dec 2026 — Lane Q: life beyond the flat
+
+The founder's six — illness and hospital, nightlife, neighbour disputes,
+arrest and custody, being away and rebuilding, school and university — are
+one system, not six. **A Spell**: a stretch of life that takes a raccoon out
+of the ordinary, built once in `packages/content/src/life` and
+`packages/sim/src/life`, with the six written as data on top of it. Design
+recorded in `docs/DECISIONS.md`, names in `docs/world/NAMING.md`.
+
+- [x] The framework: stages on the sim clock, actions anybody in the flat
+      can take, care that changes the ending, endings that pay out in needs,
+      coins and bonds, and a burden the others carry while somebody is away
+- [x] **Illness and the Mend, end to end**: risk built from causes on the
+      player's own HUD, a warning stage that a remedy or an early night
+      shakes off, a properly-ill stage a roommate can nurse or that can be
+      walked into the Mend for a bill, and being carried in if both are
+      ignored
+- [x] **A night out at the Tin Lantern, end to end**: a quote before
+      committing, company, a stage out, a morning after a roommate can
+      soften, and two endings
+- [x] Four more laid in as data and marked `drawn: false`, each with
+      `owedBy`: the row on the landing, the Watchhouse, a stretch away, the
+      Night Class
+- [x] The Life screen at `#life`, three faces, phone first
+- [x] 70 unit tests in `packages/sim/src/life` and
+      `packages/content/src/life`, including the money against rent 1,200,
+      a 250 start and a 1,845 week
+- [x] Three Playwright behaviour tests: fall ill and come home mended, be
+      looked after and watch the bond move, go out and feel the morning
+      after
+- [x] 35 proof shots at the five sizes in `docs/screens/laneQ/`
+
+### Open, and honest about it
+
+- [ ] **The Mend, the Tin Lantern, the Watchhouse and the Night Class have
+      no address.** Each Spell carries a `placeKey` that nothing resolves,
+      so a chapter is entered from a screen rather than walked into. The
+      city lane owns `packages/content/src/city/places.ts`; the four keys
+      are in the lane's report.
+- [ ] **Only the player can have a Spell.** The rules take a `who` and
+      offer a roommate a different list already; nothing yet runs one for an
+      AI raccoon. First item in `docs/IDEAS.md` for this lane.
+- [ ] **A stage's need modifiers do not reach the flat's own loop.**
+      `spellModifiers` returns exactly what `stepNeeds` takes, and
+      `game/localGame.ts` — another lane's file — does not call it, so being
+      ill does not yet drain energy faster while the flat is running. The
+      deltas an action or an ending applies do land. One hook, in a file
+      this lane does not own.
+- [ ] **Bond points live in the life store, not in the roommate screens.**
+      `relationships.ts` scores a bond from day-recap counts; looking after
+      somebody is recorded in `roomate.life.v1` and shown on the ending
+      card. Joining the two means adding a term to `bondScore`, which is
+      shared ground and wanted a second opinion before being touched.

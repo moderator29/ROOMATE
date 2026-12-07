@@ -42,6 +42,7 @@ import { MARKET_ROW_LAYOUT } from './marketRow.ts';
 import { MarketStalls } from './MarketStalls.tsx';
 import { OutdoorLight } from './OutdoorLight.tsx';
 import { CityLife } from './life/CityLife.tsx';
+import { GroundShadow } from './life/GroundShadow.tsx';
 import { lanesOfDistrict } from './transit/lanes.ts';
 import { parkedVehiclesOf } from './transit/parked.ts';
 import { Traffic } from './transit/Traffic.tsx';
@@ -162,6 +163,13 @@ export function StreetScene({
         day={day}
         weather={sky.id}
       />
+      {/*
+        The street draws without a shadow map, so without this the raccoon
+        is a sticker laid on the pavement — the founder's own reading of
+        `docs/screens/lane2/street-390x844.png`. One disc under the feet,
+        one draw call, and he is standing on the road instead of over it.
+      */}
+      <GroundShadow atRef={viewer} />
       <LocalPlayer
         characterId={characterId}
         start={start}

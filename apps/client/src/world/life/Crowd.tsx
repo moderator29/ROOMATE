@@ -1,10 +1,16 @@
 /**
  * The crowd, drawn.
  *
- * Three instanced meshes for a whole street of people: a body, a head and
- * the band across the eyes. Colour comes from the instance, so no two
- * raccoons on the pavement have to be the same raccoon and the cost is still
- * three draw calls however many of them there are.
+ * Five instanced meshes for a whole street of people: a body, a head, the
+ * band across the eyes, a tail and the patch of shade under the feet.
+ * Colour comes from the instance, so no two raccoons on the pavement have
+ * to be the same raccoon and the cost is still five draw calls however many
+ * of them there are.
+ *
+ * The shade is not decoration. The street draws with no shadow map at all,
+ * and without something darker under them every figure on it floats a
+ * finger's width over the paving — which is the founder's "flat sticker"
+ * reading of the street, applied to the crowd rather than to the player.
  *
  * What the art is matching: reference 04's flat matte Lambert surfaces and
  * soft daylight, so a passer-by is made of the same material as the flat's
@@ -31,8 +37,9 @@ import {
   Quaternion,
   Vector3,
 } from 'three';
-import { CROWD_LOOKS } from '@roomate/content';
+import { CROWD_LOOKS, GROUND_SHADOW } from '@roomate/content';
 import type { CrowdPerson } from '@roomate/sim';
+import { shadowGeometry, shadowMaterial } from './GroundShadow.tsx';
 
 /** The raccoon, at the size reference 07 puts a figure against a shopfront. */
 const BODY = new CapsuleGeometry(0.21, 0.46, 3, 8);
@@ -63,16 +70,17 @@ export function Crowd({ peopleRef, capacity }: CrowdProps): React.JSX.Element {
   const head = useRef<InstancedMesh>(null);
   const mask = useRef<InstancedMesh>(null);
   const tail = useRef<InstancedMesh>(null);
+  const shade = useRef<InstancedMesh>(null);
   const phases = useRef(new Map<string, number>());
 
   useLayoutEffect(() => {
-    for (const mesh of [body.current, head.current, mask.current, tail.current]) {
+    for (const mesh of [body.current, head.current, mask.current, tail.current, shade.current]) {
       if (mesh !== null) mesh.count = 0;
     }
   }, []);
 
   useFrame((_, delta) => {
-    const meshes = [body.current, head.current, mask.current, tail.current];
+    const meshes = [body.current, head.current, mask.current, tail.current, shade.current];
     if (meshes.some((mesh) => mesh === null)) return;
     const people = peopleRef.current;
     const matrix = new Matrix4();
@@ -133,6 +141,15 @@ export function Crowd({ peopleRef, capacity }: CrowdProps): React.JSX.Element {
       matrix.compose(position, rotation, scale);
       tail.current?.setMatrixAt(index, matrix);
       tail.current?.setColorAt(index, colour.set(person.look.fur));
+
+      // The shade stays flat on the ground and square to the world: a
+      // shadow does not turn with the person standing in it.
+      position.set(person.x, GROUND_SHADOW.heightMetres, person.z);
+      rotation.set(0, 0, 0, 1);
+      const patch = GROUND_SHADOW.radiusMetres * wide;
+      scale.set(patch, 1, patch);
+      matrix.compose(position, rotation, scale);
+      shade.current?.setMatrixAt(index, matrix);
     });
 
     if (phases.current.size > capacity * 2) {
@@ -156,6 +173,12 @@ export function Crowd({ peopleRef, capacity }: CrowdProps): React.JSX.Element {
       <instancedMesh ref={head} args={[HEAD, FUR, capacity]} frustumCulled={false} />
       <instancedMesh ref={mask} args={[MASK, BAND, capacity]} frustumCulled={false} />
       <instancedMesh ref={tail} args={[TAIL, TAIL_FUR, capacity]} frustumCulled={false} />
+      <instancedMesh
+        ref={shade}
+        args={[shadowGeometry(), shadowMaterial(), capacity]}
+        renderOrder={1}
+        frustumCulled={false}
+      />
     </group>
   );
 }

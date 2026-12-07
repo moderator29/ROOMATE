@@ -270,6 +270,42 @@ export const LAMPS = {
 } as const;
 
 /**
+ * The patch of shade a figure drops on the pavement.
+ *
+ * The street is drawn without a shadow map — one directional light over two
+ * hundred metres of district would give every raccoon in it a shadow four
+ * pixels wide — so nothing outdoors is joined to the ground it stands on.
+ * The founder's own words for what that looks like are in `docs/TODO.md`:
+ * at street distance the raccoon reads as a flat sticker against the
+ * pavement. It is not the model. It is that nothing under him is darker.
+ *
+ * So each figure carries one: a soft disc, black at the middle and clear at
+ * the rim, lying a centimetre off the ground. No texture, no light, no
+ * second pass — the fade is vertex alpha on a sixteen-sided fan, and the
+ * whole crowd's worth of them is one instanced draw call.
+ *
+ * Metres and opacity.
+ */
+export const GROUND_SHADOW = {
+  /** The colour, which is the flat's own shadow green rather than black. */
+  colour: '#46503f',
+  /** A standing raccoon's own, before their build scales it. */
+  radiusMetres: 0.42,
+  /** Darkest, at the middle, right under the feet. */
+  opacity: 0.4,
+  /** Clear of the road and the pavement decals both. */
+  heightMetres: 0.035,
+  /** Sides on the fan. Sixteen is round at the distance it is seen from. */
+  sides: 16,
+  /**
+   * How much of the disc is solid before the fade starts, as a fraction of
+   * the radius. All fade and it reads as a smudge; none and it reads as a
+   * dinner plate.
+   */
+  core: 0.45,
+} as const;
+
+/**
  * What a passer-by is made of. Variety along a street comes from colour and
  * build, not from models: one instanced body, one head, one mask band, and a
  * seed that picks from these.

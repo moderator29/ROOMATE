@@ -8,7 +8,14 @@
  * checked by a test instead of by eye lives here.
  */
 
-import { CAMERA, CAMERA_FEEL, CAMERA_LADDER, CAMERA_ZOOM, type ZoomTuning } from '@roomate/content';
+import {
+  CAMERA,
+  CAMERA_FEEL,
+  CAMERA_LADDER,
+  CAMERA_READABILITY,
+  CAMERA_ZOOM,
+  type ZoomTuning,
+} from '@roomate/content';
 import { Vector3 } from 'three';
 
 export const DEG = Math.PI / 180;
@@ -72,10 +79,56 @@ export function clearDistance(pitchDegrees: number, focusY: number): number {
 /** The furthest the ladder can ever ask for: the top stop's own ceiling. */
 const CEILING = CAMERA_LADDER.reduce((most, stop) => Math.max(most, stop.distanceMid), 0);
 
-/** Holds a distance above the flat's walls and inside the ladder's reach. */
-export function clampDistance(distance: number, pitchDegrees: number, focusY: number): number {
+/**
+ * How tall the raccoon is on screen, in CSS pixels, from this far back.
+ *
+ * He is a vertical thing seen by a camera tilted down, so what reaches the
+ * frame is his height times the cosine of the pitch; the rest is the ordinary
+ * perspective division. This is the number the founder's screenshot was
+ * missing — on that frame it works out at under three pixels.
+ */
+export function characterPixels(
+  viewportHeightPx: number,
+  distance: number,
+  pitchDegrees: number,
+): number {
+  if (distance <= 0) return viewportHeightPx;
+  const standing = CAMERA_READABILITY.characterHeight * Math.cos(pitchDegrees * DEG);
+  const visible = 2 * distance * Math.tan((CAMERA.fov / 2) * DEG);
+  return (viewportHeightPx * standing) / visible;
+}
+
+/**
+ * The furthest back the camera may ever sit on this screen and still leave a
+ * readable raccoon in the frame. `characterPixels` rearranged for distance.
+ */
+export function readableDistance(viewportHeightPx: number, pitchDegrees: number): number {
+  const standing = CAMERA_READABILITY.characterHeight * Math.cos(pitchDegrees * DEG);
+  if (standing <= 0) return 0;
+  const perPixel = 2 * Math.tan((CAMERA.fov / 2) * DEG) * CAMERA_READABILITY.minCharacterPx;
+  return (viewportHeightPx * standing) / perPixel;
+}
+
+/**
+ * Holds a distance above the flat's walls and inside the ladder's reach, and
+ * no further out than the screen can keep the raccoon readable.
+ *
+ * The wall clearance is the hard one and wins: a lens inside a wardrobe is a
+ * broken frame, where a raccoon a few pixels short of the ideal is only a
+ * small one. The two only ever argue on a window too short to play in.
+ */
+export function clampDistance(
+  distance: number,
+  pitchDegrees: number,
+  focusY: number,
+  viewportHeightPx?: number,
+): number {
   const floor = clearDistance(pitchDegrees, focusY);
-  return Math.min(Math.max(distance, floor), CEILING);
+  const ceiling =
+    viewportHeightPx === undefined
+      ? CEILING
+      : Math.min(CEILING, readableDistance(viewportHeightPx, pitchDegrees));
+  return Math.max(Math.min(distance, ceiling), floor);
 }
 
 /**

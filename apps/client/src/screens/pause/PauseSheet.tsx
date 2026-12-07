@@ -1,0 +1,163 @@
+/**
+ * Pause.
+ *
+ * It used to be a dimmed screen with a Resume button on it, which teaches
+ * nothing: a player who opened it because they were lost closed it just as
+ * lost. The founder's note on 2026-12-07 was "pause can pause to see more
+ * ways to understand the game", and `docs/FEEL.md` section 9 turns that into
+ * the rule this screen is built to — pause is where you find out what is
+ * owed, what is due, who lives here, what each of them wants, and where
+ * everything is.
+ *
+ * So, in the order a lost player needs them: the way back in, the rent, the
+ * job the game is asking for, one sentence if you are still stuck, the
+ * people, the map of every screen, and only then the way out.
+ *
+ * Reading order is also thumb order on a phone. The sheet opens from the
+ * bottom, so the first plate sits where the thumb already is and the ways
+ * out sit furthest from an accidental press.
+ */
+
+import { useState } from 'react';
+import { ArrowLeft, Brush, CircleHelp, Gamepad2, Heart, House, HandCoins, Play, Settings } from 'lucide-react';
+import { t, tp } from '@roomate/content';
+import { Button, Sheet } from '../../ui/index.ts';
+import { Pockets } from '../parts/Pockets.tsx';
+import { FlatCard, NextCard, RentCard, TodayCard } from './PauseCards.tsx';
+import { WayMap } from './WayMap.tsx';
+import styles from './pause.module.css';
+
+/** The four things a new player has to be told, in the order they need them. */
+const HELP: readonly {
+  readonly id: string;
+  readonly icon: React.JSX.Element;
+  readonly line: string;
+}[] = [
+  { id: 'move', icon: <Gamepad2 size={18} strokeWidth={2.4} />, line: t('flat.help.move') },
+  { id: 'interact', icon: <Brush size={18} strokeWidth={2.4} />, line: t('flat.help.interact') },
+  { id: 'needs', icon: <Heart size={18} strokeWidth={2.4} />, line: t('flat.help.needs') },
+  { id: 'rent', icon: <HandCoins size={18} strokeWidth={2.4} />, line: t('flat.help.rent') },
+];
+
+export interface PauseSheetProps {
+  readonly open: boolean;
+  /** Close it and carry on playing. */
+  readonly onResume: () => void;
+  readonly onSettings: () => void;
+  /** Ask to leave the flat. The screen above owns the confirmation. */
+  readonly onLeave: () => void;
+}
+
+export function PauseSheet({
+  open,
+  onResume,
+  onSettings,
+  onLeave,
+}: PauseSheetProps): React.JSX.Element {
+  const [helping, setHelping] = useState(false);
+
+  return (
+    <Sheet
+      open={open}
+      title={helping ? t('flat.help.title') : tp('pause.title')}
+      onClose={() => {
+        setHelping(false);
+        onResume();
+      }}
+      testId="pause-sheet"
+    >
+      {helping ? (
+        <div className={styles.stack} data-testid="pause-help">
+          <ul className={styles.help}>
+            {HELP.map((item) => (
+              <li key={item.id} className={styles.helpRow}>
+                <span className={styles.helpIcon} aria-hidden="true">
+                  {item.icon}
+                </span>
+                <span>{item.line}</span>
+              </li>
+            ))}
+          </ul>
+          <Button
+            variant="secondary"
+            block
+            icon={<ArrowLeft size={18} strokeWidth={2.6} />}
+            onClick={() => {
+              setHelping(false);
+            }}
+            testId="pause-help-back"
+          >
+            {tp('pause.help.back')}
+          </Button>
+        </div>
+      ) : (
+        <div className={styles.stack}>
+          <Button
+            block
+            size="l"
+            icon={<Play size={18} strokeWidth={2.8} />}
+            onClick={onResume}
+            testId="pause-resume"
+          >
+            {tp('pause.resume')}
+          </Button>
+
+          <p className={styles.lead}>{tp('pause.lead')}</p>
+
+          <RentCard onLeave={onResume} />
+          <TodayCard onLeave={onResume} />
+          <NextCard />
+          <section className={styles.pockets}>
+            <h3 className={styles.pocketsTitle}>{t('flat.pockets.title')}</h3>
+            <Pockets onUsed={onResume} />
+          </section>
+
+          <FlatCard onLeave={onResume} />
+
+          <section className={styles.ways}>
+            <h3 className={styles.pocketsTitle}>{tp('pause.ways.title')}</h3>
+            <WayMap onLeave={onResume} />
+          </section>
+
+          <Button
+            variant="secondary"
+            block
+            icon={<Settings size={18} strokeWidth={2.6} />}
+            onClick={() => {
+              onResume();
+              onSettings();
+            }}
+            testId="pause-settings"
+          >
+            {tp('pause.settings')}
+          </Button>
+          <Button
+            variant="secondary"
+            block
+            icon={<CircleHelp size={18} strokeWidth={2.6} />}
+            onClick={() => {
+              setHelping(true);
+            }}
+            testId="pause-help-open"
+          >
+            {tp('pause.help')}
+          </Button>
+          <Button
+            variant="secondary"
+            block
+            icon={<House size={18} strokeWidth={2.6} />}
+            onClick={() => {
+              onResume();
+              onLeave();
+            }}
+            testId="pause-leave"
+          >
+            {tp('pause.leave')}
+          </Button>
+
+          <p className={styles.note}>{tp('pause.note')}</p>
+        </div>
+      )}
+    </Sheet>
+  );
+}

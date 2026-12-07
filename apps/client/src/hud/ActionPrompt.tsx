@@ -98,6 +98,7 @@ function DoingCard({
   stopLabel,
   testId,
   walking,
+  mark,
 }: {
   readonly kicker: string;
   readonly name: string;
@@ -107,12 +108,14 @@ function DoingCard({
   readonly stopLabel: string;
   readonly testId: string;
   readonly walking?: boolean;
+  /** The mark shown in place of a ring: footprints for a walk, a hand for a beat. */
+  readonly mark?: 'walk' | 'beat';
 }): React.JSX.Element {
   return (
     <div className={cx(styles.card, styles.running)} data-testid={testId}>
       {progress === null ? (
         <span className={styles.walkMark} aria-hidden>
-          <Footprints size={22} />
+          {mark === 'beat' ? <Hand size={22} /> : <Footprints size={22} />}
         </span>
       ) : (
         <ProgressRing value={progress} label={name} showValue={false} />
@@ -140,6 +143,7 @@ function DoingCard({
 
 export function ActionPrompt({ game }: ActionPromptProps): React.JSX.Element | null {
   const nearby = useGameStore((s) => s.nearby);
+  const within = useGameStore((s) => s.within);
   const greetable = useGameStore((s) => s.greetable);
   const action = useGameStore((s) => s.action);
   const approach = useGameStore((s) => s.approach);
@@ -151,7 +155,14 @@ export function ActionPrompt({ game }: ActionPromptProps): React.JSX.Element | n
         kicker={ACTION_COPY.doingKicker}
         name={action.tag}
         about={action.objectName}
-        progress={action.progress}
+        /*
+         * A ring is for a wait. Opening a door or taking something off a
+         * shelf is one beat and is over before a ring could draw its
+         * second frame; a ring on it reads as the game buffering, which is
+         * what the founder circled. The card still says what is happening.
+         */
+        progress={action.showRing ? action.progress : null}
+        mark="beat"
         onStop={game.cancelAction}
         stopLabel={t('hud.action.stop')}
         testId="action-running"
@@ -177,7 +188,18 @@ export function ActionPrompt({ game }: ActionPromptProps): React.JSX.Element | n
   const stranger = greetable[0];
   const hello = stranger === undefined ? null : greetButton(stranger, game);
 
-  const target = nearby[0];
+  /*
+   * What he can act on, or — when that is nothing — what he could walk to.
+   *
+   * Standing in the middle of the room used to offer nothing at all: the
+   * fridge four metres off was silent, and the game never said to go to it.
+   * The flat publishes the second list only when the first is empty, so a
+   * raccoon at the sink is never offered the sofa across the room.
+   */
+  const walking = nearby.length === 0 && within.length > 0;
+  const around = nearby.length > 0 ? nearby : within;
+
+  const target = around[0];
   if (!target) return hello;
   const first = target.interactions[0];
   if (!first) return hello;
@@ -190,8 +212,8 @@ export function ActionPrompt({ game }: ActionPromptProps): React.JSX.Element | n
    */
   const sub = objectSubtitle(first.tag, target.kind);
 
-  /** Everything reachable, nearest first, with its verbs. */
-  const groups = nearby
+  /** Everything on offer, nearest first, with its verbs. */
+  const groups = around
     .map((item) => ({ item, name: objectLabel(item.kind) }))
     .filter((group) => group.item.interactions.length > 0);
   const total = groups.reduce((sum, group) => sum + group.item.interactions.length, 0);
@@ -208,6 +230,7 @@ export function ActionPrompt({ game }: ActionPromptProps): React.JSX.Element | n
         type="button"
         className={styles.actionButton}
         data-testid="action-button"
+        data-walking={walking ? 'true' : undefined}
         onClick={() => {
           if (total > 1) {
             setSheetOpen(true);
@@ -216,10 +239,16 @@ export function ActionPrompt({ game }: ActionPromptProps): React.JSX.Element | n
           run(target.objectId, first.verb);
         }}
       >
-        <Hand size={20} aria-hidden />
+        {/* Footprints rather than a hand when the thing is across the room:
+            the button is an offer to walk there, and tapping it does both. */}
+        {walking ? <Footprints size={20} aria-hidden /> : <Hand size={20} aria-hidden />}
         <span>
           {first.tag}
-          {sub === undefined ? null : <span className={styles.actionSub}>{sub}</span>}
+          {walking ? (
+            <span className={styles.actionSub}>{name ?? ACTION_COPY.goToKicker}</span>
+          ) : sub === undefined ? null : (
+            <span className={styles.actionSub}>{sub}</span>
+          )}
         </span>
       </button>
 
@@ -233,7 +262,9 @@ export function ActionPrompt({ game }: ActionPromptProps): React.JSX.Element | n
       >
         {/* With more than one object the group headings already say what
             you are choosing between, so the intro line is just clutter. */}
-        <p className={styles.sheetLine}>{ACTION_COPY.optionalSheet}</p>
+        <p className={styles.sheetLine}>
+          {walking ? ACTION_COPY.goToHint : ACTION_COPY.optionalSheet}
+        </p>
         {groups.map((group, groupIndex) => (
           <Fragment key={group.item.objectId}>
             {groups.length > 1 && group.name !== undefined ? (

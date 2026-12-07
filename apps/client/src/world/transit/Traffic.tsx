@@ -4,7 +4,7 @@
  * All the behaviour is in `packages/sim/src/transit/traffic.ts` — lanes,
  * gaps, junctions, stopping for a raccoon — and this does two things with
  * it: step it by the frame's own elapsed time, and write the result into
- * three instanced meshes. Nothing here decides anything, which is why the
+ * five instanced meshes. Nothing here decides anything, which is why the
  * same seed gives the same street whatever device is drawing it.
  */
 
@@ -21,6 +21,8 @@ import {
   type TrafficState,
 } from '@roomate/sim';
 import {
+  GLASS_MATERIAL,
+  LAMPS_PER_VEHICLE,
   VEHICLE_GEOMETRY,
   VEHICLE_MATERIAL,
   WHEELS_PER_VEHICLE,
@@ -64,9 +66,11 @@ export function Traffic({
   onSample,
 }: TrafficProps): React.JSX.Element {
   const capacity = TRAFFIC.maxVehicles;
-  const body = useRef<InstancedMesh>(null);
+  const hull = useRef<InstancedMesh>(null);
   const cabin = useRef<InstancedMesh>(null);
+  const glass = useRef<InstancedMesh>(null);
   const wheel = useRef<InstancedMesh>(null);
+  const lamp = useRef<InstancedMesh>(null);
   const hoursRef = useRef(hours);
   const sampled = useRef(0);
   const movedM = useRef(0);
@@ -120,7 +124,13 @@ export function Traffic({
     }
     drawn.current = fleet;
     writeFleet(
-      { body: body.current, cabin: cabin.current, wheel: wheel.current },
+      {
+        hull: hull.current,
+        cabin: cabin.current,
+        glass: glass.current,
+        wheel: wheel.current,
+        lamp: lamp.current,
+      },
       fleet,
       capacity,
     );
@@ -135,7 +145,7 @@ export function Traffic({
   return (
     <group>
       <instancedMesh
-        ref={body}
+        ref={hull}
         args={[VEHICLE_GEOMETRY, VEHICLE_MATERIAL, capacity]}
         frustumCulled={false}
       />
@@ -145,8 +155,18 @@ export function Traffic({
         frustumCulled={false}
       />
       <instancedMesh
+        ref={glass}
+        args={[VEHICLE_GEOMETRY, GLASS_MATERIAL, capacity]}
+        frustumCulled={false}
+      />
+      <instancedMesh
         ref={wheel}
         args={[VEHICLE_GEOMETRY, WHEEL_MATERIAL, capacity * WHEELS_PER_VEHICLE]}
+        frustumCulled={false}
+      />
+      <instancedMesh
+        ref={lamp}
+        args={[VEHICLE_GEOMETRY, VEHICLE_MATERIAL, capacity * LAMPS_PER_VEHICLE]}
         frustumCulled={false}
       />
     </group>

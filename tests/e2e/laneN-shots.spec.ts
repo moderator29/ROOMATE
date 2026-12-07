@@ -24,19 +24,85 @@ const PROFILE = {
   welcome: { done: [], skipped: true },
 };
 
-/** A kitchen mid-week: a pot made, greens on the turn, strawberries gone. */
-const LARDER = {
+/**
+ * A kitchen mid-week: a pot made, greens on the turn, strawberries gone.
+ *
+ * Seeded as two saves, because that is how the kitchen is really kept: the
+ * groceries are the bag's own lines put away, and the kitchen's save holds
+ * which cupboard each is in — plus the pot, which the bag cannot yet mint
+ * and which therefore carries a negative line id.
+ */
+const THINGS = {
   items: [
-    { id: 1, itemId: 'long-rice', count: 1, place: 'stored', acquiredDay: 1, paidMinor: 4500, stacks: false },
-    { id: 2, itemId: 'garlic-bulb', count: 1, place: 'stored', acquiredDay: 1, paidMinor: 500, stacks: false },
-    { id: 3, itemId: 'dried-beans', count: 2, place: 'stored', acquiredDay: 1, paidMinor: 5600, stacks: false },
-    { id: 4, itemId: 'cooking-oil', count: 1, place: 'stored', acquiredDay: 1, paidMinor: 3400, stacks: false },
-    { id: 5, itemId: 'leafy-greens', count: 2, place: 'stored', acquiredDay: 0, paidMinor: 2000, stacks: false },
-    { id: 6, itemId: 'red-tomato', count: 3, place: 'stored', acquiredDay: 1, paidMinor: 2700, stacks: false },
-    { id: 7, itemId: 'strawberry-punnet', count: 1, place: 'stored', acquiredDay: 0, paidMinor: 2300, stacks: false },
-    { id: 8, itemId: 'meal-pot-of-plenty-fine', count: 3, place: 'stored', acquiredDay: 1, paidMinor: 6800, stacks: false },
+    {
+      id: 1,
+      itemId: 'long-rice',
+      count: 1,
+      place: 'stored',
+      acquiredDay: 1,
+      paidMinor: 4500,
+      stacks: false,
+    },
+    {
+      id: 2,
+      itemId: 'garlic-bulb',
+      count: 1,
+      place: 'stored',
+      acquiredDay: 1,
+      paidMinor: 500,
+      stacks: false,
+    },
+    {
+      id: 3,
+      itemId: 'dried-beans',
+      count: 2,
+      place: 'stored',
+      acquiredDay: 1,
+      paidMinor: 5600,
+      stacks: false,
+    },
+    {
+      id: 4,
+      itemId: 'cooking-oil',
+      count: 1,
+      place: 'stored',
+      acquiredDay: 1,
+      paidMinor: 3400,
+      stacks: false,
+    },
+    {
+      id: 5,
+      itemId: 'leafy-greens',
+      count: 2,
+      place: 'stored',
+      acquiredDay: 0,
+      paidMinor: 2000,
+      stacks: false,
+    },
+    {
+      id: 6,
+      itemId: 'red-tomato',
+      count: 3,
+      place: 'stored',
+      acquiredDay: 1,
+      paidMinor: 2700,
+      stacks: false,
+    },
+    {
+      id: 7,
+      itemId: 'strawberry-punnet',
+      count: 1,
+      place: 'stored',
+      acquiredDay: 0,
+      paidMinor: 2300,
+      stacks: false,
+    },
   ],
-  nextId: 9,
+  nextId: 8,
+  placements: [],
+};
+
+const KITCHEN = {
   places: {
     '1': 'shelf',
     '2': 'shelf',
@@ -45,8 +111,20 @@ const LARDER = {
     '5': 'chiller',
     '6': 'chiller',
     '7': 'shelf',
-    '8': 'chiller',
+    '-1': 'chiller',
   },
+  meals: [
+    {
+      id: -1,
+      itemId: 'meal-pot-of-plenty-fine',
+      count: 3,
+      place: 'stored',
+      acquiredDay: 1,
+      paidMinor: 6800,
+      stacks: false,
+    },
+  ],
+  nextMealId: -2,
 };
 
 async function open(page: Page): Promise<string[]> {
@@ -57,8 +135,8 @@ async function open(page: Page): Promise<string[]> {
   page.on('pageerror', (error) => errors.push(error.message));
   await page.addInitScript(`
     window.localStorage.setItem('roomate.profile.v2', ${JSON.stringify(JSON.stringify(PROFILE))});
-    window.localStorage.setItem('roomate.larder.v1', ${JSON.stringify(JSON.stringify(LARDER))});
-    window.localStorage.removeItem('roomate.things.v1');
+    window.localStorage.setItem('roomate.larder.v2', ${JSON.stringify(JSON.stringify(KITCHEN))});
+    window.localStorage.setItem('roomate.things.v1', ${JSON.stringify(JSON.stringify(THINGS))});
   `);
   await page.goto('/?larder=cooker#larder');
   await expect(page.getByTestId('larder-screen')).toBeVisible();

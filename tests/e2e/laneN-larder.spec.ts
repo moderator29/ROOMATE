@@ -33,40 +33,69 @@ const PROFILE = {
   welcome: { done: [], skipped: true },
 };
 
-interface SavedLarder {
-  readonly items: readonly {
-    readonly id: number;
-    readonly itemId: string;
-    readonly count: number;
-    readonly paidMinor: number;
-  }[];
+interface SavedLine {
+  readonly id: number;
+  readonly itemId: string;
+  readonly count: number;
+  readonly paidMinor: number;
+}
+
+interface SavedKitchen {
+  readonly items: readonly SavedLine[];
   readonly places: Readonly<Record<string, string>>;
 }
 
-async function larder(page: Page): Promise<SavedLarder> {
-  const raw = await page.evaluate<string | null>(
-    "window.localStorage.getItem('roomate.larder.v1')",
+/**
+ * The kitchen as two saves read as one.
+ *
+ * Groceries are the bag's own lines with `place: 'stored'`, in
+ * `roomate.things.v1`; the only thing the kitchen's own save holds is which
+ * cupboard each line is in, and a pot that has just been cooked, which the
+ * bag cannot yet mint. A player sees one cupboard, so the test reads one.
+ */
+async function larder(page: Page): Promise<SavedKitchen> {
+  const read = await page.evaluate<readonly [string | null, string | null]>(
+    "[window.localStorage.getItem('roomate.things.v1'), window.localStorage.getItem('roomate.larder.v2')]",
   );
-  return JSON.parse(raw ?? '{"items":[],"places":{}}') as SavedLarder;
+  const things = JSON.parse(read[0] ?? '{"items":[]}') as {
+    readonly items: readonly (SavedLine & { readonly place: string })[];
+  };
+  const kitchen = JSON.parse(read[1] ?? '{"places":{},"meals":[]}') as {
+    readonly places: Readonly<Record<string, string>>;
+    readonly meals: readonly SavedLine[];
+  };
+  return {
+    items: [...things.items.filter((line) => line.place === 'stored'), ...kitchen.meals],
+    places: kitchen.places,
+  };
 }
 
 /** Seed a player, watch the console, and land on the kitchen. */
-async function open(page: Page, query = '', seedLarder?: unknown): Promise<string[]> {
+async function open(
+  page: Page,
+  query = '',
+  seedThings?: unknown,
+  seedKitchen?: unknown,
+): Promise<string[]> {
   const errors: string[] = [];
   page.on('console', (message) => {
     if (message.type() === 'error') errors.push(message.text());
   });
   page.on('pageerror', (error) => errors.push(error.message));
+  const things =
+    seedThings === undefined
+      ? "window.localStorage.removeItem('roomate.things.v1');"
+      : `window.localStorage.setItem('roomate.things.v1', ${JSON.stringify(JSON.stringify(seedThings))});`;
+  const kitchen =
+    seedKitchen === undefined
+      ? "window.localStorage.removeItem('roomate.larder.v2');"
+      : `window.localStorage.setItem('roomate.larder.v2', ${JSON.stringify(JSON.stringify(seedKitchen))});`;
   await page.addInitScript(`
     if (window.localStorage.getItem('roomate.larderSeeded') !== 'yes') {
       window.localStorage.setItem('roomate.larderSeeded', 'yes');
       window.localStorage.setItem('roomate.profile.v2', ${JSON.stringify(JSON.stringify(PROFILE))});
-      window.localStorage.removeItem('roomate.things.v1');
-      ${
-        seedLarder === undefined
-          ? "window.localStorage.removeItem('roomate.larder.v1');"
-          : `window.localStorage.setItem('roomate.larder.v1', ${JSON.stringify(JSON.stringify(seedLarder))});`
-      }
+      ${kitchen}
+      ${things}
     }
   `);
   await page.goto(`/${query}#larder`);
@@ -161,30 +190,36 @@ test.describe('the larder', () => {
      * before is gone and one bought today is already asking to be used.
      * Seeded rather than waited for: a sim day is thirty-six real minutes.
      */
-    const errors = await open(page, '', {
-      items: [
-        {
-          id: 1,
-          itemId: 'strawberry-punnet',
-          count: 1,
-          place: 'stored',
-          acquiredDay: 0,
-          paidMinor: 2300,
-          stacks: false,
-        },
-        {
-          id: 2,
-          itemId: 'leafy-greens',
-          count: 2,
-          place: 'stored',
-          acquiredDay: 0,
-          paidMinor: 2000,
-          stacks: false,
-        },
-      ],
-      nextId: 3,
-      places: { '1': 'shelf', '2': 'shelf' },
-    });
+    const errors = await open(
+      page,
+      '',
+      {
+        items: [
+          {
+            id: 1,
+            itemId: 'strawberry-punnet',
+            count: 1,
+            place: 'stored',
+            acquiredDay: 0,
+            paidMinor: 2300,
+            stacks: false,
+          },
+          {
+            id: 2,
+            itemId: 'leafy-greens',
+            count: 2,
+            place: 'stored',
+            acquiredDay: 0,
+            paidMinor: 2000,
+            stacks: false,
+          },
+        ],
+        nextId: 3,
+        placements: [],
+      },
+      // On the shelf, not in the chiller: a punnet keeps a day out in the warm.
+      { places: { '1': 'shelf', '2': 'shelf' }, meals: [], nextMealId: -1 },
+    );
 
     const warning = page.getByTestId('larder-spoiled');
     await expect(warning).toBeVisible();
@@ -193,10 +228,16 @@ test.describe('the larder', () => {
     await expect(page.getByTestId('larder-line-2')).toContainText(/use today/i);
 
     // The row's own bin takes that line and nothing else.
-    await page.getByTestId('larder-line-1').getByRole('button', { name: /bin it/i }).click();
+    await page
+      .getByTestId('larder-line-1')
+      .getByRole('button', { name: /bin it/i })
+      .click();
     await expect(warning).toHaveCount(0);
     const left = await larder(page);
-    expect(left.items.map((line) => line.id), 'the greens are still good').toEqual([2]);
+    expect(
+      left.items.map((line) => line.id),
+      'the greens are still good',
+    ).toEqual([2]);
 
     expect(errors, errors.join('\n')).toEqual([]);
   });

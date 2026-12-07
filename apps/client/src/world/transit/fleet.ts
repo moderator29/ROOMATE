@@ -1,16 +1,19 @@
 /**
- * Every vehicle on screen, in three draw calls.
+ * Every vehicle on screen, in five draw calls.
  *
- * A vehicle is a body box, a cabin box and four wheels, so a street full of
- * traffic is three `InstancedMesh`es — body, cabin, wheel — however many
- * vehicles there are. That is the whole performance argument: adding a van
- * costs four matrices, not a draw call. The street's budget is 40 draw calls
- * and the district already spends 21, so traffic may not spend more than a
- * handful.
+ * The founder's note on `docs/refs/founder/02-street-cars-wrong.png` is the
+ * brief for this file: "things called car that don't look like". A slab with
+ * a smaller slab on top is furniture lying in the road. A car is read by its
+ * silhouette — a bonnet in front of a cabin that is set back, glass darker
+ * than the paint, wheels under the corners, a light at each end — and all of
+ * that is still boxes, so it still costs nothing per vehicle.
  *
- * Materials are flat Lambert and matte, like the district's own: colour
- * comes from the instance, not the material, so one material paints a
- * street of different vehicles.
+ * Five `InstancedMesh`es — hull, cabin, glass, wheel, lamp — however many
+ * vehicles there are. Adding a van costs eleven matrices, not a draw call.
+ * The street's budget is 40 draw calls and the district already spends 21.
+ *
+ * Materials are flat Lambert and matte, like the district's own: paint comes
+ * from the instance, so one material paints a street of different vehicles.
  */
 
 import {
@@ -23,7 +26,7 @@ import {
   Quaternion,
   Vector3,
 } from 'three';
-import { vehicleKind, type VehicleKindId } from '@roomate/content';
+import { VEHICLE_SHAPE, vehicleKind, type VehicleKindId } from '@roomate/content';
 
 /** One vehicle, as the renderer needs it: where, which way, what and what colour. */
 export interface DrawnVehicle {
@@ -38,13 +41,23 @@ export interface DrawnVehicle {
 /** Four wheels per vehicle. The wheel mesh is sized for that. */
 export const WHEELS_PER_VEHICLE = 4;
 
+/** One lamp at the nose and one at the tail, so the ends read apart. */
+export const LAMPS_PER_VEHICLE = 2;
+
 const UNIT_BOX = new BoxGeometry(1, 1, 1);
 
 export const VEHICLE_GEOMETRY = UNIT_BOX;
 
-/** Body and cabin take the instance colour; a wheel is always dark rubber. */
+/** Hull, cabin and lamp take the instance colour; glass and rubber do not. */
 export const VEHICLE_MATERIAL = new MeshLambertMaterial({ flatShading: true });
-export const WHEEL_MATERIAL = new MeshLambertMaterial({ flatShading: true, color: '#3a3733' });
+export const GLASS_MATERIAL = new MeshLambertMaterial({
+  flatShading: true,
+  color: VEHICLE_SHAPE.glassColour,
+});
+export const WHEEL_MATERIAL = new MeshLambertMaterial({
+  flatShading: true,
+  color: VEHICLE_SHAPE.wheelColour,
+});
 
 const matrix = new Matrix4();
 const position = new Vector3();
@@ -55,10 +68,10 @@ const tint = new Color();
 
 /** Where the wheels sit, as a fraction of the body: front and back, each side. */
 const WHEEL_SPOTS: readonly { readonly along: number; readonly across: number }[] = [
-  { along: 0.3, across: 0.52 },
-  { along: 0.3, across: -0.52 },
-  { along: -0.3, across: 0.52 },
-  { along: -0.3, across: -0.52 },
+  { along: 0.33, across: 0.5 },
+  { along: 0.33, across: -0.5 },
+  { along: -0.33, across: 0.5 },
+  { along: -0.33, across: -0.5 },
 ];
 
 function place(
@@ -86,13 +99,15 @@ function hide(mesh: InstancedMesh, index: number): void {
 }
 
 export interface FleetMeshes {
-  readonly body: InstancedMesh | null;
+  readonly hull: InstancedMesh | null;
   readonly cabin: InstancedMesh | null;
+  readonly glass: InstancedMesh | null;
   readonly wheel: InstancedMesh | null;
+  readonly lamp: InstancedMesh | null;
 }
 
 /**
- * Write a whole fleet into the three meshes.
+ * Write a whole fleet into the five meshes.
  *
  * Called once a frame while traffic is moving. Every slot up to `capacity`
  * is written, so a vehicle that has left the road is hidden rather than
@@ -103,30 +118,39 @@ export function writeFleet(
   vehicles: readonly DrawnVehicle[],
   capacity: number,
 ): void {
-  const { body, cabin, wheel } = meshes;
-  if (body === null || cabin === null || wheel === null) return;
+  const { hull, cabin, glass, wheel, lamp } = meshes;
+  if (hull === null || cabin === null || glass === null || wheel === null || lamp === null) {
+    return;
+  }
 
   for (let slot = 0; slot < capacity; slot += 1) {
     const vehicle = vehicles[slot];
     if (vehicle === undefined) {
-      hide(body, slot);
+      hide(hull, slot);
       hide(cabin, slot);
+      hide(glass, slot);
       for (let corner = 0; corner < WHEELS_PER_VEHICLE; corner += 1) {
         hide(wheel, slot * WHEELS_PER_VEHICLE + corner);
+      }
+      for (let end = 0; end < LAMPS_PER_VEHICLE; end += 1) {
+        hide(lamp, slot * LAMPS_PER_VEHICLE + end);
       }
       continue;
     }
     const kind = vehicleKind(vehicle.kindId);
     const sin = Math.sin(vehicle.facing);
     const cos = Math.cos(vehicle.facing);
+
+    /* The hull rides on the wheels rather than sitting on the road, which is
+       what lets four wheels be seen from a three-quarter camera at all. */
     const wheelY = kind.wheelRadius;
-    const bodyY = wheelY + kind.height / 2;
+    const hullY = kind.wheelRadius * VEHICLE_SHAPE.rideHeight + kind.height / 2;
 
     place(
-      body,
+      hull,
       slot,
       vehicle.x,
-      bodyY,
+      hullY,
       vehicle.z,
       vehicle.facing,
       kind.width,
@@ -134,22 +158,40 @@ export function writeFleet(
       kind.length,
     );
     tint.set(vehicle.colour);
-    body.setColorAt(slot, tint);
+    hull.setColorAt(slot, tint);
 
-    /* The cabin sits a little back from the nose, like every toy car. */
-    const cabinOffset = (kind.length - kind.cabinLength) / 2 - kind.length * 0.08;
+    /* Set back from the nose: the length in front of it is the bonnet, and
+       the bonnet is most of what tells you which way a car is pointing. */
+    const cabinBack = (kind.length - kind.cabinLength) / 2 - kind.length * VEHICLE_SHAPE.setBack;
+    const cabinY = hullY + kind.height / 2 + kind.cabinHeight / 2;
+    const cabinX = vehicle.x - sin * cabinBack;
+    const cabinZ = vehicle.z - cos * cabinBack;
     place(
       cabin,
       slot,
-      vehicle.x - sin * cabinOffset,
-      bodyY + kind.height / 2 + kind.cabinHeight / 2,
-      vehicle.z - cos * cabinOffset,
+      cabinX,
+      cabinY,
+      cabinZ,
       vehicle.facing,
-      kind.width * 0.88,
+      kind.width * VEHICLE_SHAPE.cabinWidth,
       kind.cabinHeight,
       kind.cabinLength,
     );
-    cabin.setColorAt(slot, tint.set(vehicle.colour).multiplyScalar(0.84));
+    cabin.setColorAt(slot, tint.set(vehicle.colour).multiplyScalar(VEHICLE_SHAPE.cabinShade));
+
+    /* Glass is a band around the cabin, proud of the paint on every side, so
+       a window reads from above as well as from the kerb. */
+    place(
+      glass,
+      slot,
+      cabinX,
+      cabinY - kind.cabinHeight * 0.12,
+      cabinZ,
+      vehicle.facing,
+      kind.width * VEHICLE_SHAPE.cabinWidth + VEHICLE_SHAPE.glassProudM,
+      kind.cabinHeight * VEHICLE_SHAPE.glassHeight,
+      kind.cabinLength * 0.94,
+    );
 
     WHEEL_SPOTS.forEach((spot, corner) => {
       const along = spot.along * kind.length;
@@ -161,16 +203,40 @@ export function writeFleet(
         wheelY,
         vehicle.z + cos * along - sin * across,
         vehicle.facing,
-        kind.wheelRadius * 0.9,
+        kind.wheelRadius * VEHICLE_SHAPE.wheelWidth,
         kind.wheelRadius * 2,
         kind.wheelRadius * 2,
       );
     });
+
+    /* A warm lamp at the nose, a red one at the tail. Small, but they are
+       the difference between a car stopped in front of you and a parked box. */
+    const nose = kind.length / 2 - kind.length * 0.02;
+    [
+      { along: nose, colour: VEHICLE_SHAPE.headLampColour },
+      { along: -nose, colour: VEHICLE_SHAPE.tailLampColour },
+    ].forEach((end, index) => {
+      place(
+        lamp,
+        slot * LAMPS_PER_VEHICLE + index,
+        vehicle.x + sin * end.along,
+        hullY + kind.height * 0.16,
+        vehicle.z + cos * end.along,
+        vehicle.facing,
+        kind.width * VEHICLE_SHAPE.lampWidth,
+        kind.height * 0.22,
+        kind.length * 0.04,
+      );
+      lamp.setColorAt(slot * LAMPS_PER_VEHICLE + index, tint.set(end.colour));
+    });
   }
 
-  body.instanceMatrix.needsUpdate = true;
+  hull.instanceMatrix.needsUpdate = true;
   cabin.instanceMatrix.needsUpdate = true;
+  glass.instanceMatrix.needsUpdate = true;
   wheel.instanceMatrix.needsUpdate = true;
-  if (body.instanceColor !== null) body.instanceColor.needsUpdate = true;
+  lamp.instanceMatrix.needsUpdate = true;
+  if (hull.instanceColor !== null) hull.instanceColor.needsUpdate = true;
   if (cabin.instanceColor !== null) cabin.instanceColor.needsUpdate = true;
+  if (lamp.instanceColor !== null) lamp.instanceColor.needsUpdate = true;
 }

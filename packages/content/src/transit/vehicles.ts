@@ -12,6 +12,37 @@
  * `packages/sim/src/transit`; nothing here knows how a vehicle moves.
  */
 
+/**
+ * How a vehicle is put together, as fractions of its own body.
+ *
+ * The founder's note: a flat box with a smaller box on it reads as
+ * furniture, not a car. These are the numbers that give it a silhouette —
+ * a bonnet in front of a cabin that is set back, glass darker than the
+ * paint and proud of it, wheels under the corners, a lamp at each end.
+ */
+export const VEHICLE_SHAPE = {
+  /** The hull sits this many wheel radii off the road, so wheels show. */
+  rideHeight: 0.62,
+  /** How far back the cabin slides, as a fraction of the body's length. */
+  setBack: 0.11,
+  /** Cabin width, as a fraction of the body's. Narrower reads as a cabin. */
+  cabinWidth: 0.84,
+  /** The cabin is the paint, a shade down, so the two never look welded. */
+  cabinShade: 0.88,
+  /** The glass band's height, as a fraction of the cabin's. */
+  glassHeight: 0.52,
+  /** How far the glass stands proud of the cabin's sides, in metres. */
+  glassProudM: 0.04,
+  /** Lamp width, as a fraction of the body's. */
+  lampWidth: 0.72,
+  /** Wheel width, as a fraction of its radius. */
+  wheelWidth: 0.78,
+  glassColour: '#2f3a42',
+  wheelColour: '#2a2724',
+  headLampColour: '#f2e3b8',
+  tailLampColour: '#b4463a',
+} as const;
+
 /** What a mass on the road is. The traffic mix picks between them by weight. */
 export type VehicleKindId = 'runabout' | 'wagon' | 'boxvan' | 'hauler' | 'coach' | 'flagcar';
 

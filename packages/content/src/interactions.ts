@@ -13,6 +13,7 @@
 import { coins } from './money.js';
 import type { ObjectKind } from './apartment/types.js';
 import type { NeedKey } from './needs.js';
+import type { PoseBone } from './stage.js';
 
 /** What an interaction can be aimed at. The apartment's own object kinds. */
 export type InteractionTargetKind = ObjectKind;
@@ -145,6 +146,94 @@ export const GESTURES = {
   ],
   /** How close something has to happen for a raccoon to look round, in metres. */
   noticeMetres: 4.5,
+} as const;
+
+/**
+ * What each small motion does to the body, in radians off whatever clip is
+ * playing underneath.
+ *
+ * The three rigs carry idle, walk, run and the action poses and nothing
+ * else, so a scratch is not an animation: it is a handful of bones bent off
+ * the clip and eased back again, the same trick `STAGE_POSES` uses on the
+ * picker. That is why idle life costs no draw calls and no animation data —
+ * only a few quaternion multiplies a frame.
+ *
+ * `notice` turns the other way from `look` on purpose: a raccoon who hears
+ * something behind him should not look exactly where he was already looking.
+ */
+export const GESTURE_POSES: Readonly<Record<GestureKind, readonly PoseBone[]>> = {
+  look: [
+    { bone: 'mixamorig:Spine2', y: 0.12 },
+    { bone: 'mixamorig:Neck', y: 0.45 },
+    { bone: 'mixamorig:Head', y: 0.4 },
+  ],
+  scratch: [
+    { bone: 'mixamorig:RightArm', z: 0.75 },
+    { bone: 'mixamorig:RightForeArm', z: 0.95 },
+    { bone: 'mixamorig:Neck', z: 0.12 },
+    { bone: 'mixamorig:Head', x: 0.12 },
+  ],
+  shift: [
+    { bone: 'mixamorig:Hips', z: 0.1 },
+    { bone: 'mixamorig:Spine', z: -0.06 },
+    { bone: 'mixamorig:Head', z: -0.05 },
+  ],
+  tail: [
+    { bone: 'mixamorig:Hips', y: 0.16 },
+    { bone: 'mixamorig:Spine', y: -0.1 },
+  ],
+  yawn: [
+    { bone: 'mixamorig:Spine2', x: -0.08 },
+    { bone: 'mixamorig:Neck', x: -0.2 },
+    { bone: 'mixamorig:Head', x: -0.3 },
+    { bone: 'mixamorig:LeftArm', z: -0.45 },
+    { bone: 'mixamorig:RightArm', z: 0.45 },
+  ],
+  notice: [
+    { bone: 'mixamorig:Spine2', y: -0.1 },
+    { bone: 'mixamorig:Neck', y: -0.5 },
+    { bone: 'mixamorig:Head', y: -0.45 },
+  ],
+} as const;
+
+/**
+ * How long an action reads as taking, and when that wait is worth drawing.
+ *
+ * The founder circled the progress ring on a half-second action and said
+ * the game felt like it was buffering. He is right: opening a door, taking
+ * something off a shelf or flicking a switch is one beat, and a ring filling
+ * over it turns a beat into a wait. Below the threshold the card shows what
+ * is happening and no ring at all; above it — cooking, cleaning, a shift —
+ * the wait is the point and the ring is what makes it one.
+ *
+ * Sim minutes. A sim minute is 1.5 real seconds at `CLOCK.secondsPerSimHour`.
+ */
+export const GO_TO = {
+  /**
+   * How far a thing can be and still be worth offering as somewhere to
+   * walk, in metres. Past this the flat is quiet and the player steers.
+   * The flat is about twelve metres across, so this reaches most of a room
+   * and never the far end of the hall.
+   */
+  offerMetres: 7,
+  /** The stand-here mark on the floor: radius, lift off the floor, opacity. */
+  markRadius: 0.42,
+  markHeight: 0.014,
+  markOpacity: 0.62,
+  /** Its breath, in seconds, and how deep the breath goes. */
+  pulseSeconds: 1.6,
+  pulseDepth: 0.26,
+} as const;
+
+export const INTERACTION_TIMING = {
+  /** Longer than this and the action is worth a ring. */
+  ringAboveMinutes: 1.5,
+  /**
+   * What a door, a drawer, a switch or a thing off a shelf costs. Two
+   * thirds of a real second: long enough to see the hand move, short
+   * enough that nothing is ever waiting on it.
+   */
+  quickMinutes: 0.45,
 } as const;
 
 /**
@@ -289,7 +378,8 @@ export const INTERACTIONS: readonly InteractionDef[] = [
     verb: 'raid',
     label: "Eat a roomate's leftovers. Deny everything.",
     kinds: ['fridge'],
-    durationMinutes: 10,
+    // Reaching in and taking it out. The eating is elsewhere. See INTERACTION_TIMING.
+    durationMinutes: INTERACTION_TIMING.quickMinutes,
     needDeltas: { hunger: 18, sanity: 2, social: -4 },
     moneyDelta: 0,
     cleanlinessDelta: -3,
@@ -301,7 +391,8 @@ export const INTERACTIONS: readonly InteractionDef[] = [
     verb: 'open',
     label: 'Open the fridge. Stare. Close it.',
     kinds: ['fridge'],
-    durationMinutes: 3,
+    // Opening a door is one beat. See INTERACTION_TIMING.
+    durationMinutes: INTERACTION_TIMING.quickMinutes,
     needDeltas: { sanity: 1 },
     moneyDelta: 0,
     cleanlinessDelta: 0,
@@ -381,7 +472,8 @@ export const INTERACTIONS: readonly InteractionDef[] = [
     verb: 'open',
     label: 'Stare into the wardrobe. Decide nothing.',
     kinds: ['wardrobe'],
-    durationMinutes: 4,
+    // Opening a door is one beat. See INTERACTION_TIMING.
+    durationMinutes: INTERACTION_TIMING.quickMinutes,
     needDeltas: { sanity: 1 },
     moneyDelta: 0,
     cleanlinessDelta: 0,
@@ -500,7 +592,8 @@ export const INTERACTIONS: readonly InteractionDef[] = [
     verb: 'check',
     label: 'Check the post. Bills, bills, a flyer.',
     kinds: ['door', 'sideboard'],
-    durationMinutes: 5,
+    // Picking it up off the mat. See INTERACTION_TIMING.
+    durationMinutes: INTERACTION_TIMING.quickMinutes,
     needDeltas: { sanity: -2, social: 1 },
     moneyDelta: 0,
     cleanlinessDelta: 0,
@@ -604,7 +697,8 @@ export const INTERACTIONS: readonly InteractionDef[] = [
     verb: 'check',
     label: 'Count what is left. Make a face.',
     kinds: ['fridge'],
-    durationMinutes: 4,
+    // A door and a look inside. See INTERACTION_TIMING.
+    durationMinutes: INTERACTION_TIMING.quickMinutes,
     needDeltas: { sanity: 2 },
     moneyDelta: 0,
     cleanlinessDelta: 0,
@@ -642,7 +736,8 @@ export const INTERACTIONS: readonly InteractionDef[] = [
     verb: 'check',
     label: 'Did you leave it on? You did not.',
     kinds: ['cooker'],
-    durationMinutes: 3,
+    // A glance and a knob. See INTERACTION_TIMING.
+    durationMinutes: INTERACTION_TIMING.quickMinutes,
     needDeltas: { sanity: 4 },
     moneyDelta: 0,
     cleanlinessDelta: 0,
@@ -680,7 +775,8 @@ export const INTERACTIONS: readonly InteractionDef[] = [
     verb: 'open',
     label: 'Four tins of beans. A plan forms.',
     kinds: ['cupboard'],
-    durationMinutes: 4,
+    // A door and a look inside. See INTERACTION_TIMING.
+    durationMinutes: INTERACTION_TIMING.quickMinutes,
     needDeltas: { sanity: 2 },
     moneyDelta: 0,
     cleanlinessDelta: 0,
@@ -693,7 +789,8 @@ export const INTERACTIONS: readonly InteractionDef[] = [
     label: 'Whose pasta is this now? Yours.',
     residentsOnly: true,
     kinds: ['cupboard'],
-    durationMinutes: 7,
+    // Reaching in and taking it out. See INTERACTION_TIMING.
+    durationMinutes: INTERACTION_TIMING.quickMinutes,
     needDeltas: { hunger: 12, social: -3, sanity: 2 },
     moneyDelta: 0,
     cleanlinessDelta: -2,
@@ -705,7 +802,8 @@ export const INTERACTIONS: readonly InteractionDef[] = [
     verb: 'check',
     label: 'It boiled. You forgot. Boil it again.',
     kinds: ['kettle'],
-    durationMinutes: 3,
+    // Flicking the switch. See INTERACTION_TIMING.
+    durationMinutes: INTERACTION_TIMING.quickMinutes,
     needDeltas: { sanity: -1 },
     moneyDelta: 0,
     cleanlinessDelta: 0,
@@ -1330,6 +1428,7 @@ export const REFUSAL = {
   guest: 'Not yours to touch. You are a guest here.',
 } as const;
 
+
 /**
  * Walking to the thing before using it.
  *
@@ -1438,6 +1537,14 @@ export const ACTION_COPY = {
   cannotReach: 'Cannot get to it from here.',
   /** When the player takes the stick back mid-walk. */
   walkCancelled: 'Changed your mind. Fair enough.',
+  /**
+   * The button when nothing is within arm's reach. A greyed-out verb and
+   * silence is what the founder met: the fridge was across the room and the
+   * game neither said so nor offered to go. Tapping this walks him there
+   * and does the thing when he arrives, so it is one tap and not a refusal.
+   */
+  goToKicker: 'Walk over to',
+  goToHint: 'Tap to go. The mark shows where to stand.',
 } as const;
 
 /**

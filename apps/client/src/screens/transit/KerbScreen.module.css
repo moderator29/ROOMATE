@@ -210,3 +210,55 @@
   color: var(--c-cream);
   font-variant-numeric: tabular-nums;
 }
+
+/* The Jar on the sheet: what you have, and what leaves, where you can see
+   it happen. `docs/FEEL.md` §8. */
+.jar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+  margin: 0;
+  padding: var(--s-2) var(--s-3);
+  border-radius: var(--radius-m);
+  background: var(--c-night-lift);
+}
+
+.jarLabel {
+  font-size: var(--t-small);
+  color: var(--c-cream-soft);
+}
+
+.drop {
+  position: absolute;
+  top: 50%;
+  right: var(--s-3);
+  font-family: var(--font-display);
+  font-size: var(--t-small);
+  color: var(--c-coral-text);
+  pointer-events: none;
+  animation: coinsLeave var(--dur-slow, 900ms) ease-out forwards;
+}
+
+@keyframes coinsLeave {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  25% {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+    transform: translateY(-26px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .drop {
+    animation-duration: 1ms;
+  }
+}

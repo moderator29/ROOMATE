@@ -56,6 +56,30 @@ describe('movement', () => {
     expect(stopped.speed).toBe(0);
   });
 
+  it('glides to a halt instead of freezing on the spot', () => {
+    // Letting go used to stop the raccoon dead while `speed` ran down on its
+    // own, so the walk clip played over a body going nowhere: skating. The
+    // stop is short — about a tenth of a metre — and it is a stop, not a
+    // slide, so both ends are pinned here.
+    const moving = run(still(50, 50), { x: 0, z: 1, run: true }, 120);
+    const stopped = run(moving, { x: 0, z: 0, run: false }, 60);
+    const glided = stopped.z - moving.z;
+    expect(glided).toBeGreaterThan(0.05);
+    expect(glided).toBeLessThan(0.5);
+  });
+
+  it('travels the way it is facing, so the body leads the move', () => {
+    // One step from standing, asked to go due east while facing north: the
+    // turn has barely begun, so almost none of that step may be eastward.
+    const one = stepMovement(still(50, 50), { x: 1, z: 0, run: false }, DT, open);
+    expect(Math.abs(one.x - 50)).toBeLessThan(Math.abs(one.z - 50));
+    // And once he has turned, he goes east: the quarter-second of turning
+    // leaves a small arc behind him, and nothing more.
+    const settled = run(still(50, 50), { x: 1, z: 0, run: false }, 120);
+    expect(settled.x).toBeGreaterThan(50.5);
+    expect(Math.abs(settled.z - 50)).toBeLessThan((settled.x - 50) * 0.1);
+  });
+
   it('never exceeds run speed however hard the client pushes', () => {
     // A hand-written client sending an oversized stick must gain nothing.
     const after = run(still(50, 50), { x: 0, z: 99, run: true }, 120);

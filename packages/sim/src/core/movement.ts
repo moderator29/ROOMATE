@@ -62,14 +62,26 @@ export function stepMovement(
     facing += Math.abs(delta) <= maxTurn ? delta : Math.sign(delta) * maxTurn;
   }
 
+  /*
+   * He travels the way he is facing, and he keeps travelling while he slows
+   * down.
+   *
+   * Both halves of that were missing and both read as skating. Movement used
+   * to follow the raw stick, so the body slid sideways for the fraction of a
+   * second the turn took and only then pointed the right way; and the step
+   * was skipped entirely unless the stick was held, so releasing it froze him
+   * on the spot while `speed` ran down to zero on its own — a walk clip
+   * playing over a raccoon who is not going anywhere. Facing is the heading
+   * now, so the body leads the move and a turn is an arc; and the step runs
+   * on whatever speed is left, so letting go is a short glide of about a
+   * tenth of a metre (`MOVEMENT.deceleration`) rather than a stop dead.
+   */
   let moved: Position = { x: state.x, z: state.z };
-  if (speed > 0 && tilt >= 0.05) {
-    const dirX = input.x / (rawLength || 1);
-    const dirZ = input.z / (rawLength || 1);
+  if (speed > 0) {
     moved = moveWithCollision(
       moved,
-      dirX * speed * dtSeconds,
-      dirZ * speed * dtSeconds,
+      Math.sin(facing) * speed * dtSeconds,
+      Math.cos(facing) * speed * dtSeconds,
       MOVEMENT.radius,
       obstacles,
     );

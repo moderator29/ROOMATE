@@ -192,6 +192,9 @@ export function FlatGame({
    * when it ends, rather than one per progress tick.
    */
   const playerAction = useGameStore((s) => s.action?.anim ?? null);
+  /** The cushion the action in hand puts him on, when it is one you sit for. */
+  const playerRest = useGameStore((s) => s.action?.rest ?? null);
+  const playerGesture = useGameStore((s) => s.gesture);
   const onMove = useCallback(
     (state: MoverState): void => {
       focus.current[0] = state.x;
@@ -333,6 +336,8 @@ export function FlatGame({
             input={driver}
             onMove={onMove}
             action={playerAction}
+            rest={playerRest}
+            gesture={playerGesture}
             worn={outfit}
           />
           {inFlat ? (

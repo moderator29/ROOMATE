@@ -48,6 +48,8 @@ function Roommate({
     facing: seed?.facing ?? 0,
     speed: 0,
     action: seed?.anim ?? null,
+    rest: seed?.rest ?? null,
+    gesture: null,
   });
 
   useFrame((_, delta) => {
@@ -63,6 +65,10 @@ function Roommate({
     // The chore they are actually doing. The sim has published this all
     // along; until the action clips existed there was nothing to play.
     here.action = agent.anim;
+    // Where that chore puts him: the cushion rather than the carpet in
+    // front of it. The rig eases him onto it; nothing here moves him there.
+    here.rest = agent.rest;
+    here.gesture = agent.gesture;
   });
 
   if (!seed) return null;

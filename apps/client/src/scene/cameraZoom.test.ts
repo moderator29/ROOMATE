@@ -1,11 +1,19 @@
 import { describe, expect, it } from 'vitest';
-import { CAMERA, CAMERA_FEEL, CAMERA_LADDER, CAMERA_ZOOM } from '@roomate/content';
 import {
+  CAMERA,
+  CAMERA_FEEL,
+  CAMERA_LADDER,
+  CAMERA_READABILITY,
+  CAMERA_ZOOM,
+} from '@roomate/content';
+import {
+  characterPixels,
   clampDistance,
   clearDistance,
   distanceForAspect,
   followFraction,
   pitchForAspect,
+  readableDistance,
 } from './cameraFraming.ts';
 
 /** A phone in portrait, and a desktop window. */
@@ -103,5 +111,75 @@ describe('followFraction', () => {
       previous = f;
     }
     expect(followFraction(6, deadzone, deadzoneFalloff)).toBe(1);
+  });
+});
+
+/**
+ * The founder's own complaint, as a test. `docs/refs/founder/04-camera-too-far.png`
+ * is a city of roofs with no raccoon in it; on that frame he measures under
+ * three pixels tall. Nothing the player can do may produce it again.
+ */
+describe('readability', () => {
+  /** The five sizes from CLAUDE.md §3, phone first. */
+  const SIZES = [
+    { name: 'phone', width: 390, height: 844 },
+    { name: 'phone-small', width: 360, height: 780 },
+    { name: 'ipad-portrait', width: 820, height: 1180 },
+    { name: 'ipad-landscape', width: 1180, height: 820 },
+    { name: 'desktop', width: 1440, height: 900 },
+  ] as const;
+
+  it('turns a distance into how much raccoon is on screen', () => {
+    // The shot that started this: 240 metres back at 48 degrees on a phone.
+    // Four pixels of raccoon, which is why there is no raccoon in it.
+    expect(characterPixels(844, 240, 48)).toBeLessThan(5);
+    // And the camera the game is played at, where he is a character.
+    expect(characterPixels(844, distanceForAspect(PHONE), pitchForAspect(PHONE))).toBeGreaterThan(
+      40,
+    );
+  });
+
+  it('is the exact distance at which he is as small as he may ever be', () => {
+    for (const { name, height } of SIZES) {
+      for (const pitch of [27, 36, 38, 44]) {
+        const furthest = readableDistance(height, pitch);
+        expect(characterPixels(height, furthest, pitch), `${name} at ${pitch}`).toBeCloseTo(
+          CAMERA_READABILITY.minCharacterPx,
+          6,
+        );
+      }
+    }
+  });
+
+  it('asks a short screen to stay closer than a tall one', () => {
+    expect(readableDistance(780, 38)).toBeLessThan(readableDistance(1180, 38));
+  });
+
+  it('asks a steeper angle to stay closer, because he foreshortens', () => {
+    expect(readableDistance(844, 58)).toBeLessThan(readableDistance(844, 27));
+  });
+
+  it('caps the camera at every size, however far the player pulls', () => {
+    for (const { name, height } of SIZES) {
+      const pitch = 38;
+      const held = clampDistance(1e6, pitch, 0.6, height);
+      expect(characterPixels(height, held, pitch), name).toBeGreaterThanOrEqual(
+        CAMERA_READABILITY.minCharacterPx - 1e-6,
+      );
+    }
+  });
+
+  it('still keeps the lens out of the walls when the two disagree', () => {
+    // A window too short to play in: the readable cap would pull the camera
+    // below the flat's walls, and the wall clearance has to win.
+    const pitch = CAMERA.pitchLandscape;
+    const held = clampDistance(1e6, pitch, 0.6, 80);
+    expect(held).toBeGreaterThanOrEqual(clearDistance(pitch, 0.6) - 1e-9);
+  });
+
+  it('leaves an ordinary framing alone', () => {
+    const pitch = pitchForAspect(PHONE);
+    const d = distanceForAspect(PHONE);
+    expect(clampDistance(d, pitch, 0.6, 844)).toBe(d);
   });
 });

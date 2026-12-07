@@ -16,14 +16,18 @@ import {
   FLAT_ARGUMENT,
   GOAL_LABEL,
   GREETING,
+  GO_TO,
   GREET_MISSED,
+  INTERACTION_TIMING,
   REFUSAL,
   SPEECH_TIMING,
   VERB_LABEL,
+  ROOMMATES,
   objectLabel,
   type CharacterId,
   type InteractionVerb,
   type ObjectDef,
+  type PersonalityId,
 } from '@roomate/content';
 import type { EmoteMark } from '@roomate/shared';
 import {
@@ -44,6 +48,8 @@ import {
   createQuestState,
   createRng,
   findInteraction,
+  freeSeat,
+  gestureFor,
   grimySanityDrain,
   hoursBetween,
   hudMeters,
@@ -55,6 +61,8 @@ import {
   questProgress,
   resolveChoice,
   resolveInteraction,
+  restFrameFor,
+  seatsTaken,
   roomAt,
   rollEvent,
   seedFromString,
@@ -76,6 +84,7 @@ import {
   type MoverState,
   type Needs,
   type QuestState,
+  type RestFrame,
   type RngState,
   type SimClock,
 } from '@roomate/sim';
@@ -136,6 +145,8 @@ interface LocalState {
     objectName: string | null;
     remainingMinutes: number;
     totalMinutes: number;
+    /** The cushion this action puts him on, worked out once when it starts. */
+    rest: RestFrame | null;
     /** Absolute sim minute it began, so stopping dead does not cancel it. */
     startedMinute: number;
   } | null;
@@ -199,6 +210,30 @@ function objectOf(objectId: string): ObjectDef | undefined {
   return FLAT_3B.objects.find((o) => o.id === objectId);
 }
 
+/**
+ * Where an object puts a raccoon, when the clip is one you do *on* it.
+ *
+ * Null for everything you do on your feet, which is almost everything: a
+ * cooker has nowhere to sit and never did. `seat` is the cushion claimed —
+ * a sofa has two, so two roommates sit together rather than inside each
+ * other.
+ */
+function restOf(
+  objectId: string | null,
+  anim: AgentView['anim'],
+  seat: number,
+): RestFrame | null {
+  if (objectId === null || anim === null) return null;
+  const object = objectOf(objectId);
+  if (object === undefined) return null;
+  return restFrameFor(object, anim, seat) ?? null;
+}
+
+/** The personality whose idle habits a raccoon has. The player gets one too. */
+function personalityOf(id: CharacterId | undefined): PersonalityId {
+  return ROOMMATES.find((mate) => mate.id === id)?.personality ?? 'chill';
+}
+
 /** The catalogue entry a given object and verb name, if there is one. */
 function interactionFor(objectId: string, verb: InteractionVerb) {
   const kind = objectOf(objectId)?.kind;
@@ -260,6 +295,13 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
   };
 
   const roommates = demoRoommates();
+  /**
+   * The house seed, for the idle life. Same seed and same minute gives the
+   * same raccoon the same scratch on every machine, which is what keeps the
+   * flat identical in two tabs without sending a byte about it.
+   */
+  const gestureSeed = seedFromString(options.seed ?? FLAT_3B.id);
+  const playerPersonality = personalityOf(options.playerId);
   let frame = 0;
   let lastFrameMs = 0;
   let lastPushMs = 0;
@@ -292,6 +334,7 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
   function push(): void {
     const quest = activeQuest(state.quests, questContext());
     const room = roomAt(FLAT_3B, state.x, state.z);
+    const reachable = interactablesInRange(world(), 'local');
     const next: Partial<GameState> = {
       clock: state.clock,
       phase: clockPhase(state.clock),
@@ -299,7 +342,14 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
       meters: hudMeters(state.needs),
       household: state.household,
       roomName: room?.name ?? null,
-      nearby: interactablesInRange(world(), 'local'),
+      nearby: reachable,
+      /*
+       * Only when his hands are empty of options. The reach list is what
+       * he can act on; this is what he can walk to, and offering both at
+       * once would bury the thing he is standing at under the room.
+       */
+      within:
+        reachable.length > 0 ? [] : interactablesInRange(world(), 'local', GO_TO.offerMetres),
       greetable: greetablesInRange(state.agents.agents, { x: state.x, z: state.z }, state.met),
       action: state.action
         ? {
@@ -311,6 +361,8 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
             verbLabel: state.action.verbLabel,
             objectName: state.action.objectName,
             anim: state.action.effects.anim,
+            rest: state.action.rest,
+            showRing: state.action.totalMinutes > INTERACTION_TIMING.ringAboveMinutes,
             progress: 1 - state.action.remainingMinutes / Math.max(1, state.action.totalMinutes),
           }
         : null,
@@ -334,18 +386,30 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
         const agent = state.agents.agents.find((a) => a.id === mate.id);
         return { ...mate, doing: agent?.goal ? GOAL_LABEL[agent.goal] : 'Idling' };
       }),
-      agents: state.agents.agents.map((agent): AgentView => ({
-        id: agent.id,
-        x: agent.mover.x,
-        z: agent.mover.z,
-        facing: agent.mover.facing,
-        speed: agent.mover.speed,
-        anim: agentAnim(agent.targetObjectId, agent.verb, agent.activity),
-        objectId: agent.activity === 'using' ? agent.targetObjectId : null,
-        verb: agent.activity === 'using' ? agent.verb : null,
-      })),
+      agents: state.agents.agents.map((agent): AgentView => {
+        const anim = agentAnim(agent.targetObjectId, agent.verb, agent.activity);
+        return {
+          id: agent.id,
+          x: agent.mover.x,
+          z: agent.mover.z,
+          facing: agent.mover.facing,
+          speed: agent.mover.speed,
+          anim,
+          rest: restOf(agent.targetObjectId, anim, agent.seat),
+          gesture: gestureFor(
+            gestureSeed,
+            agent.id,
+            simMinute(),
+            personalityOf(agent.id),
+            agent.needs,
+          ),
+          objectId: agent.activity === 'using' ? agent.targetObjectId : null,
+          verb: agent.activity === 'using' ? agent.verb : null,
+        };
+      }),
       emote: state.emote,
       itemUse: state.itemUse,
+      gesture: gestureFor(gestureSeed, 'local', simMinute(), playerPersonality, state.needs),
     };
     useGameStore.getState().patch(next);
   }
@@ -372,6 +436,21 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
   /** The actor as the approach controller reads it. */
   function here(): { x: number; z: number; facing: number } {
     return { x: state.x, z: state.z, facing: state.facing };
+  }
+
+  /**
+   * Which cushion the player takes.
+   *
+   * The roommates claim theirs through the reservation table; the player is
+   * not in it, so he takes the lowest one none of them is on. Two raccoons
+   * must never end up inside each other, and on a two-seater sofa that is
+   * the only thing stopping it.
+   */
+  function playerSeat(objectId: string, anim: AgentView['anim']): number {
+    const object = objectOf(objectId);
+    if (object === undefined || anim === null) return 0;
+    const taken = seatsTaken(state.agents.reservations, objectId, 'local');
+    return freeSeat(object, anim, taken) ?? 0;
   }
 
   function clearApproach(): void {
@@ -403,6 +482,7 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
       objectName: objectNameOf(objectId),
       remainingMinutes: result.effects.durationMinutes,
       totalMinutes: result.effects.durationMinutes,
+      rest: restOf(objectId, result.effects.anim, playerSeat(objectId, result.effects.anim)),
       startedMinute: simMinute(),
     };
     note('start', nowMs);

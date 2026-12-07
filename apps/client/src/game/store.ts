@@ -17,7 +17,15 @@ import type {
   InteractionVerb,
   QuestDef,
 } from '@roomate/content';
-import type { EventInstance, HouseholdState, Interactable, Needs, SimClock } from '@roomate/sim';
+import type {
+  EventInstance,
+  Gesture,
+  HouseholdState,
+  Interactable,
+  Needs,
+  RestFrame,
+  SimClock,
+} from '@roomate/sim';
 
 /** A line somebody in the flat is saying right now. */
 export interface Bubble {
@@ -47,6 +55,18 @@ export interface RunningAction {
   readonly objectName: string | null;
   /** The clip the player's own rig should hold while this runs. */
   readonly anim: AnimHint | null;
+  /**
+   * The cushion, mattress or stool this action puts the raccoon *on*, when
+   * it is one you do off your feet. Null for everything you do standing up.
+   */
+  readonly rest: RestFrame | null;
+  /**
+   * Whether this one is worth a progress ring. A tap that opens a door is
+   * over before a ring could draw its first frame, and a ring on it reads
+   * as the game buffering; a shift at work is a wait the player is meant to
+   * feel. See `INTERACTION_TIMING.ringAboveMinutes`.
+   */
+  readonly showRing: boolean;
   /** 0 to 1. */
   readonly progress: number;
 }
@@ -91,6 +111,10 @@ export interface AgentView {
   readonly speed: number;
   /** The clip the rig should blend to while they use something. */
   readonly anim: AnimHint | null;
+  /** Where they are settling onto, when that clip is a sit or a lie. */
+  readonly rest: RestFrame | null;
+  /** The small idle motion they are in the middle of, or null. */
+  readonly gesture: Gesture | null;
   /** What they are using right now, and with which verb, for the props. */
   readonly objectId: string | null;
   readonly verb: InteractionVerb | null;
@@ -115,6 +139,17 @@ export interface GameState {
   /** The room the player is standing in, or null in a doorway. */
   readonly roomName: string | null;
   readonly nearby: readonly Interactable[];
+  /**
+   * Things a few steps away, nearest first, when nothing is within arm's
+   * reach: what the button offers instead of going silent.
+   *
+   * A player standing in the middle of the room used to be offered nothing
+   * at all, so the fridge four metres off said nothing and the game never
+   * told him to walk over. Tapping one of these walks him there and does
+   * the thing when he arrives — one tap, not a tap and a refusal. Empty
+   * whenever `nearby` has something in it.
+   */
+  readonly within: readonly Interactable[];
   /** Roommates within saying-hello distance who have not been met yet. */
   readonly greetable: readonly CharacterId[];
   readonly action: RunningAction | null;
@@ -134,6 +169,8 @@ export interface GameState {
   readonly emote: { readonly mark: EmoteMark; readonly at: number } | null;
   /** The flat's answer to the last item the player tried to use. */
   readonly itemUse: ItemUse | null;
+  /** The small idle motion the player's own raccoon is in the middle of. */
+  readonly gesture: Gesture | null;
 }
 
 export interface GameStore extends GameState {
@@ -150,6 +187,7 @@ const INITIAL_GAME_STATE: GameState = {
   household: { balance: 0, cleanliness: 0, rentPaidThroughDay: 0, choresDone: 0 },
   roomName: null,
   nearby: [],
+  within: [],
   greetable: [],
   action: null,
   approach: null,
@@ -164,6 +202,7 @@ const INITIAL_GAME_STATE: GameState = {
   agents: [],
   emote: null,
   itemUse: null,
+  gesture: null,
 };
 
 export const useGameStore = create<GameStore>((set) => ({

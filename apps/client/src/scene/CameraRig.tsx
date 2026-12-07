@@ -30,7 +30,7 @@ import {
   type CameraZoom,
 } from '@roomate/content';
 import { useZoomGesture } from '../input/useZoomGesture.ts';
-import { settleAt } from '../input/zoomGesture.ts';
+import { clampPosition, settleAt } from '../input/zoomGesture.ts';
 import { useGameStore } from '../game/store.ts';
 import { perfStats } from '../perf/stats.ts';
 import { useProfile } from '../state/profile.ts';
@@ -42,8 +42,9 @@ import {
   followFraction,
   pitchForAspect,
 } from './cameraFraming.ts';
-import { framingAt } from './cameraLadder.ts';
+import { framingAt, readableCeiling } from './cameraLadder.ts';
 import { cameraView, setCameraLevel, topReachableIndex } from './cameraView.ts';
+import { PlayerLocator } from './PlayerLocator.tsx';
 import './worldMarks.css';
 
 /**
@@ -96,7 +97,7 @@ export function CameraRig({
   distance,
   zoom = 'close',
   plan = false,
-}: CameraRigProps): null {
+}: CameraRigProps): React.JSX.Element {
   const { camera, size, gl } = useThree();
   const look = useRef(new Vector3(target[0], target[1], target[2]));
   const desired = useRef(new Vector3());
@@ -106,7 +107,15 @@ export function CameraRig({
   // the plan view turns the ladder, the slack and the push-in off.
   const manual = distance !== undefined || plan;
 
-  const top = useCallback(() => (manual ? 0 : topReachableIndex()), [manual]);
+  /**
+   * The ceiling the player's pinch is held under: the lower of what the world
+   * has to show and what this screen can keep the raccoon readable at. It is
+   * recomputed every frame — the window can be resized and the ladder's pitch
+   * changes with it — and read through a ref, because the gesture listeners
+   * are set up once and must not be rebuilt on a rotation.
+   */
+  const ceiling = useRef(topReachableIndex());
+  const top = useCallback(() => (manual ? 0 : ceiling.current), [manual]);
   const gesture = useZoomGesture(gl.domElement, top, !manual);
   /** Where the camera actually is on the ladder, easing towards the player's. */
   const easedPosition = useRef(ladderIndexOf(ZOOM_LEVEL[zoom]));
@@ -145,11 +154,20 @@ export function CameraRig({
       framed = easedDistance.current;
       pitch = plan ? 89 : pitchForAspect(aspect);
     } else {
+      // Where the climb has to stop so the raccoon is never lost. Worked out
+      // before the gesture is read, so a pinch already past it is brought
+      // back rather than held out there for a frame.
+      ceiling.current = Math.min(topReachableIndex(), readableCeiling(aspect, size.height));
       // Settle onto the nearest stop a moment after the player stops moving,
       // unless they have pinched into the detail range, which has no stop.
       const held = gesture.current;
       const resting = !held.gesturing && performance.now() - held.movedAt > SETTLE_AFTER_MS;
-      const wantedPosition = resting ? settleAt(held.position, top()) : held.position;
+      // A pinch may be held anywhere under the ceiling, but it settles on a
+      // whole stop: the last one that still fits, never part way onto a
+      // framing nothing is named after.
+      const wantedPosition = resting
+        ? settleAt(held.position, Math.floor(ceiling.current))
+        : clampPosition(held.position, ceiling.current);
       const easeMs =
         resting && !reducedMotion ? CAMERA_FEEL.ladderSettleMs : CAMERA_FEEL.zoomGestureEaseMs;
       const ease = 1 - Math.exp((-delta * 1000) / easeMs);
@@ -170,7 +188,7 @@ export function CameraRig({
       easedPush.current += (pushWanted - easedPush.current) * pushEase;
 
       pitch = framing.pitch;
-      framed = clampDistance(framing.distance * easedPush.current, pitch, t[1]);
+      framed = clampDistance(framing.distance * easedPush.current, pitch, t[1], size.height);
     }
 
     // Frame-rate independent easing: the same smoothing time whether the
@@ -210,5 +228,8 @@ export function CameraRig({
     perfStats.cameraLevel = cameraView.level;
   });
 
-  return null;
+  // The locator rides with the rig rather than with the scene: it is the
+  // camera's own answer to its own distance, and mounting it here means the
+  // flat and the street both get it without either lane's file changing.
+  return <PlayerLocator />;
 }

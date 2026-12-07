@@ -12,8 +12,14 @@
  * owns the ceiling.
  */
 
-import { CAMERA_LADDER, type CameraLevel, type CameraStop, type NearWalls } from '@roomate/content';
-import { distanceForAspect, pitchForAspect } from './cameraFraming.ts';
+import {
+  CAMERA_LADDER,
+  ladderIndexOf,
+  type CameraLevel,
+  type CameraStop,
+  type NearWalls,
+} from '@roomate/content';
+import { distanceForAspect, pitchForAspect, readableDistance } from './cameraFraming.ts';
 
 /** The framing at one point on the ladder. */
 export interface Framing {
@@ -65,6 +71,43 @@ export function framingAt(position: number, aspect: number): Framing {
   const pitch = nearPitch + (farPitch - nearPitch) * t;
   const nearest = stopAt(Math.round(held));
   return { distance, pitch, level: nearest.level, nearWalls: nearest.nearWalls };
+}
+
+/**
+ * The resting framing is always reachable: however short the window, the
+ * player can get back to the camera the game is played at.
+ */
+const FLOOR = ladderIndexOf('room');
+
+/** How finely the ceiling is searched for. A fortieth of a stop is invisible. */
+const CEILING_STEPS = 24;
+
+/**
+ * The highest the player may climb on this screen before the raccoon stops
+ * being readable.
+ *
+ * Distance grows as the ladder climbs and the pitch steepens, and both of
+ * those make him smaller, so "still readable" is true at the bottom and false
+ * at the top and never flips back: a binary search finds the edge. The answer
+ * is a position rather than a stop, so a screen with room for most of the
+ * neighbourhood gets most of it instead of being sent back down to the
+ * building.
+ */
+export function readableCeiling(aspect: number, viewportHeightPx: number): number {
+  const top = CAMERA_LADDER.length - 1;
+  const readable = (position: number): boolean => {
+    const framing = framingAt(position, aspect);
+    return framing.distance <= readableDistance(viewportHeightPx, framing.pitch);
+  };
+  if (readable(top)) return top;
+  let low = FLOOR;
+  let high = top;
+  for (let i = 0; i < CEILING_STEPS; i += 1) {
+    const middle = (low + high) / 2;
+    if (readable(middle)) low = middle;
+    else high = middle;
+  }
+  return low;
 }
 
 /** The stop a position counts as, for anything that works in whole levels. */

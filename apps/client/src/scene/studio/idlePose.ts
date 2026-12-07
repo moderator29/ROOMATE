@@ -52,7 +52,7 @@ const euler = new Euler();
  * was free to walk the body round until it had its back to the camera.
  * Both spellings are tried, so the rigs work however they are exported.
  */
-function findBone(root: Object3D, name: string): Object3D | undefined {
+export function findBone(root: Object3D, name: string): Object3D | undefined {
   return root.getObjectByName(name) ?? root.getObjectByName(name.replace(/:/g, ''));
 }
 

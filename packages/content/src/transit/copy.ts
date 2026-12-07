@@ -37,6 +37,9 @@ export const TRANSIT_COPY = {
   'kerb.quote.distance.one': '{metres} m, about a minute',
   'kerb.quote.agreed': 'This is what you pay. Nothing is added.',
   'kerb.quote.after': 'Leaves you {left} coins',
+  /* The purse, on the sheet, so the coins are watched out rather than found
+     missing later. `docs/FEEL.md` §8. */
+  'kerb.jar': 'In the Jar',
   'kerb.quote.free': 'Costs nothing',
   'kerb.quote.confirm': 'Agree and hail',
   'kerb.quote.confirmLoop': 'Agree and wait',
@@ -60,12 +63,12 @@ export const TRANSIT_COPY = {
   'kerb.board.line': 'Pulled in at the kerb. {fare} coins, as agreed.',
   'kerb.board.action': 'Get in',
   'kerb.ride.heading': 'Going to {place}',
-  'kerb.ride.line': 'Paid {fare} coins. Out of the window: the Row.',
+  'kerb.ride.line': 'Door shut, {fare} coins paid. The Row goes past.',
   'kerb.ride.skip': 'Skip ahead',
   'kerb.arrived.heading': 'You are at {place}',
   'kerb.arrived.line': 'Paid {fare} coins. {left} left in the Jar.',
   'kerb.arrived.walked': 'You walked it. It cost you nothing.',
-  'kerb.arrived.done': 'Stay here',
+  'kerb.arrived.done': 'Get out here',
   'kerb.arrived.again': 'Go somewhere else',
 
   // Honest refusals, each with a way forward

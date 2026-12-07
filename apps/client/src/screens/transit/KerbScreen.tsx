@@ -37,6 +37,7 @@ import {
   offersFor,
   type Offer,
 } from './rides.ts';
+import { JarDrop } from './JarDrop.tsx';
 import { phaseOf, useKerb, type KerbPhase } from './useKerb.ts';
 import styles from './KerbScreen.module.css';
 
@@ -293,6 +294,13 @@ export function KerbScreen(): React.JSX.Element {
         onClose={close}
         testId="kerb-sheet"
       >
+        {/* One Jar for the whole sheet, mounted once: the count-down has to
+            survive the step from standing at the kerb to sitting in the car,
+            because that step is the moment the coins leave. */}
+        {quote !== null && quote.fareMinor > 0 ? (
+          <JarDrop balanceMinor={coinsMinor} testId="kerb-jar" />
+        ) : null}
+
         {refusal !== null && quote === null ? (
           <div className={styles.sheetBody}>
             <p className={styles.refusal} role="alert" data-testid="kerb-refusal">
@@ -395,6 +403,17 @@ export function KerbScreen(): React.JSX.Element {
 
         {ride !== null && ride.phase === 'riding' ? (
           <div className={styles.sheetBody}>
+            {ride.quote.service === 'walk' ? null : (
+              <div className={styles.view}>
+                <KerbCar
+                  kindId={arriving?.id ?? 'flagcar'}
+                  colour={arriving?.colour ?? '#3f6f8f'}
+                  progressRef={progress}
+                  travelling
+                  testId="kerb-moving"
+                />
+              </div>
+            )}
             <p className={styles.waiting} data-testid="kerb-riding">
               {tt('kerb.ride.line', { fare: formatCoinsFull(ride.paidMinor) })}
             </p>

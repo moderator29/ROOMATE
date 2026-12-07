@@ -7,14 +7,16 @@
  * input and the same starting state.
  */
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { stepMovement, type MoverState, type Obstacles } from '@roomate/sim';
 import type { CharacterId } from '@roomate/content';
 import type { Outfit } from '@roomate/content';
 import { CharacterRig, type Motion } from './CharacterRig.tsx';
 import type { InputSource } from '../input/useInput.ts';
+import { perfStats } from '../perf/stats.ts';
 import type { AnimHint } from '@roomate/content';
+import type { Gesture, RestFrame } from '@roomate/sim';
 
 /** Never step the sim with a huge delta after a tab has been in the background. */
 const MAX_STEP_SECONDS = 1 / 15;
@@ -47,6 +49,13 @@ export interface LocalPlayerProps {
    * Null when they are free; movement overrides it either way.
    */
   readonly action?: AnimHint | null;
+  /**
+   * The cushion, mattress or stool that action puts him on, or null when he
+   * does it on his feet. The rig eases him onto it and back off again.
+   */
+  readonly rest?: RestFrame | null;
+  /** The small idle motion the flat has him doing, if any. */
+  readonly gesture?: Gesture | null;
   /** What this raccoon has on, so a bought cap is on its head in the flat. */
   readonly worn?: Outfit | undefined;
 }
@@ -59,6 +68,8 @@ export function LocalPlayer({
   input,
   onMove,
   action = null,
+  rest = null,
+  gesture = null,
   worn,
 }: LocalPlayerProps): React.JSX.Element {
   const state = useRef<MoverState>(start);
@@ -68,7 +79,16 @@ export function LocalPlayer({
     facing: start.facing,
     speed: start.speed,
     action: null,
+    rest: null,
+    gesture: null,
   });
+  /**
+   * Where the rig drew the body, which is not where his feet are once he is
+   * sitting on something. Copied into the debug read-out below so the
+   * end-to-end specs can tell a raccoon on the cushion from one on the
+   * carpet in front of it.
+   */
+  const body = useMemo(() => ({ x: start.x, y: 0, z: start.z }), [start.x, start.z]);
   /** The arrival already honoured, so a re-render does not re-place anyone. */
   const placed = useRef(arrivals);
   const latest = useRef(start);
@@ -86,6 +106,7 @@ export function LocalPlayer({
     motion.current.facing = at.facing;
     motion.current.speed = 0;
     motion.current.action = null;
+    motion.current.rest = null;
     onMove?.(state.current);
   }, [arrivals, onMove]);
 
@@ -98,8 +119,13 @@ export function LocalPlayer({
     motion.current.facing = next.facing;
     motion.current.speed = next.speed;
     motion.current.action = action;
+    motion.current.rest = rest;
+    motion.current.gesture = gesture;
+    perfStats.bodyX = body.x;
+    perfStats.bodyY = body.y;
+    perfStats.bodyZ = body.z;
     onMove?.(next);
   });
 
-  return <CharacterRig characterId={characterId} motion={motion} worn={worn} />;
+  return <CharacterRig characterId={characterId} motion={motion} worn={worn} body={body} />;
 }

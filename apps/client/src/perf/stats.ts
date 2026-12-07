@@ -21,6 +21,14 @@ export interface PerfStats {
   x: number;
   z: number;
   /**
+   * Where his body actually is, once a settle onto a seat has been applied:
+   * on the cushion rather than on the floor in front of it. `x` and `z`
+   * above are where his feet would be; these are where he is drawn.
+   */
+  bodyX: number;
+  bodyY: number;
+  bodyZ: number;
+  /**
    * How far back the camera is sitting, in metres. The rig writes it every
    * frame: it is the one number that says whether the viewport, the zoom
    * toggle, the player's pinch and the chore push-in added up to a sensible
@@ -46,6 +54,9 @@ export const perfStats: PerfStats = {
   deviceDpr: 1,
   x: 0,
   z: 0,
+  bodyX: 0,
+  bodyY: 0,
+  bodyZ: 0,
   cameraDistance: 0,
   cameraLevel: 'room',
 };

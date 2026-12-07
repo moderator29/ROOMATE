@@ -43,6 +43,7 @@ export const LARDER_REFUSAL = {
   notFound: 'There is none of that in the kitchen.',
   turned: 'That has turned. It goes in the bin.',
   samePlace: 'It is already in there.',
+  stillGood: 'That is still good. Eat it, do not bin it.',
 } as const;
 
 export interface LarderRefusal {

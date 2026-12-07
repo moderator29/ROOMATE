@@ -1,0 +1,115 @@
+/**
+ * Sitting down, proved in a browser.
+ *
+ * The founder tapped Sit Down on the sofa and watched his raccoon sit on
+ * the carpet beside it. The anchor maths has unit tests, but what was
+ * actually broken for a player was the whole chain: a verb, a walk to the
+ * standing point, a settle onto the cushion and a rig that draws him there.
+ * This walks him over, taps the verb and reads back where the renderer
+ * actually put his body.
+ */
+
+import { test, expect, type Page } from '@playwright/test';
+import { walkTo } from './helpers/walk.ts';
+
+/** A player who has been through creation, with the tour and the sound off. */
+const PROFILE = {
+  name: 'Maple',
+  characterId: 'boss',
+  personality: 'chill',
+  created: true,
+  coinsMinor: 32000,
+  level: 1,
+  xp: 0,
+  settings: {
+    masterVolume: 0,
+    soundVolume: 0,
+    musicVolume: 0,
+    muted: true,
+    quality: 'low',
+    reducedMotion: false,
+    haptics: false,
+    textSize: 'regular',
+    stickSide: 'left',
+    highContrast: false,
+  },
+  stats: { daysSurvived: 0, choresDone: 0, rentPaid: 0, snacksStolen: 0 },
+  welcome: { done: [], skipped: true },
+  coached: true,
+  owned: {},
+  build: { height: 1, girth: 1 },
+};
+
+/** The sofa in flat 3B, and the two cushions it offers. */
+const SOFA = { x: 4.2, z: 3.9 };
+/** `surfaceY` 0.66 less `REST.sitSink` 0.34: where his own origin lands. */
+const SEAT_Y = 0.32;
+
+interface Body {
+  readonly x: number;
+  readonly y: number;
+  readonly z: number;
+}
+
+async function openFlat(page: Page): Promise<void> {
+  await page.addInitScript(
+    `window.localStorage.setItem('roomate.profile.v2', ${JSON.stringify(JSON.stringify(PROFILE))})`,
+  );
+  await page.goto('/?debug=1#play');
+  await page.waitForSelector('canvas', { timeout: 120_000 });
+  await expect(page.getByTestId('hud')).toBeVisible();
+  // The dev server re-optimises its dependencies on a cold start and
+  // reloads the page under the test. Let that happen before anything reads
+  // the world back, or the first read lands in a dead execution context.
+  await page.waitForTimeout(2500);
+  await expect(page.getByTestId('hud')).toBeVisible();
+}
+
+/** Where the renderer actually drew his body this frame. */
+async function body(page: Page): Promise<Body> {
+  return page.evaluate(() => {
+    const stats = window.__roomatePerf as
+      | { bodyX: number; bodyY: number; bodyZ: number }
+      | undefined;
+    return { x: stats?.bodyX ?? 0, y: stats?.bodyY ?? 0, z: stats?.bodyZ ?? 0 };
+  });
+}
+
+/** Taps a verb by the name it is listed under, through the sheet or button. */
+async function useVerb(page: Page, tag: string): Promise<void> {
+  const button = page.getByTestId('action-button');
+  await expect(button).toBeVisible({ timeout: 20_000 });
+  if ((await button.innerText()).includes(tag)) {
+    await button.click();
+    return;
+  }
+  await button.click();
+  await page.getByRole('button', { name: new RegExp(tag, 'i') }).first().click();
+}
+
+test('sitting down puts the raccoon on the cushion, not on the floor', async ({
+  page,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== 'phone', 'One size is enough for a rule test.');
+  test.setTimeout(240_000);
+
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(`pageerror: ${e.message}`));
+
+  await openFlat(page);
+  await walkTo(page, SOFA, 1.2);
+  await useVerb(page, 'Sit');
+
+  await expect(page.getByTestId('action-running')).toBeVisible({ timeout: 20_000 });
+  // The settle is 0.6 s of eased movement, not a jump. Give it a beat.
+  await page.waitForTimeout(1200);
+
+  const at = await body(page);
+  expect(at.y, `sat at y=${at.y}, which is the floor`).toBeGreaterThan(SEAT_Y - 0.06);
+  expect(at.y).toBeLessThan(SEAT_Y + 0.06);
+  // On one of the two cushions, which are 0.96 m apart across the sofa.
+  expect(Math.abs(at.z - 3.84)).toBeLessThan(0.3);
+  expect(Math.abs(at.x - SOFA.x)).toBeLessThan(0.7);
+
+  expect(errors, errors.join('\n')).toEqual([]);
+});

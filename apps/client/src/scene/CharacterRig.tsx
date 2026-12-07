@@ -17,6 +17,7 @@ import {
   DEFAULT_BUILD,
   MOVEMENT,
   PALETTE,
+  REST,
   STAGE_FACING,
   clampBuild,
   getCharacter,
@@ -31,7 +32,9 @@ import {
 import { ROOM_ENV_INTENSITY, createRoomEnvironment } from './lighting/roomEnvironment.ts';
 import { tuneCharacterMaterials } from './studio/characterMaterial.ts';
 import { applyPose, resolvePose } from './studio/idlePose.ts';
-import type { AnimHint, Outfit } from '@roomate/content';
+import { applyGesture, gestureEnvelope, resolveGestures } from './studio/gesturePose.ts';
+import type { Gesture, RestFrame } from '@roomate/sim';
+import type { AnimHint, GestureKind, Outfit } from '@roomate/content';
 import { WornItems } from './WornItems.tsx';
 
 export type Gait = 'idle' | 'walk' | 'run';
@@ -67,6 +70,23 @@ export interface Motion {
    * looks like walking away rather than scrubbing across the floor.
    */
   action: AnimHint | null;
+  /**
+   * The cushion, mattress or stool this raccoon is settling onto, or null
+   * when it is on its feet.
+   *
+   * `interactAt` says where a raccoon *stands* to use a thing, which is the
+   * floor beside it; this says where it ends up when the thing is one you
+   * get on. The rig walks to the standing point as it always did and then
+   * eases from there onto the anchor over `REST.settleSeconds`, so sitting
+   * down is a movement and not a jump onto the furniture.
+   */
+  rest?: RestFrame | null;
+  /**
+   * A small idle motion chosen by the simulation — a look round, a scratch,
+   * a yawn. Drawn here, over whatever clip is playing, for as long as it
+   * lasts.
+   */
+  gesture?: Gesture | null;
 }
 
 export type MotionRef = { readonly current: Motion };
@@ -172,6 +192,11 @@ function GlbRig({
   // SkeletonUtils.clone is the one that rebinds.
   const scene = useMemo(() => cloneSkeleton(gltf.scene), [gltf.scene]);
   const pose = useMemo(() => resolvePose(scene, characterId), [scene, characterId]);
+  const gestures = useMemo(() => resolveGestures(scene), [scene]);
+  /** The gesture being drawn, and how far through it the rig is, in seconds. */
+  const gesture = useRef<{ kind: GestureKind; key: string; elapsed: number; seconds: number } | null>(
+    null,
+  );
 
   useEffect(() => {
     const idle = actions['idle'];
@@ -196,6 +221,31 @@ function GlbRig({
       child.receiveShadow = true;
     });
   }, [scene, renderer, characterId]);
+
+  /**
+   * One frame of whatever small motion the simulation has this raccoon
+   * doing. The sim says which and for how long; the timing of the draw is
+   * the rig's, which is why it holds its own stopwatch rather than reading
+   * the clock — the same gesture looks the same at 30 frames a second as at
+   * 60. It fades out as he starts walking, so nothing fights the walk clip.
+   */
+  function drawGesture(delta: number): void {
+    const wanted = motion.current.gesture ?? null;
+    const key = wanted === null ? '' : `${wanted.kind}:${wanted.startedMinute}`;
+    if (wanted !== null && key !== gesture.current?.key) {
+      gesture.current = { kind: wanted.kind, key, elapsed: 0, seconds: wanted.seconds };
+    }
+    const playing = gesture.current;
+    if (playing === null) return;
+    playing.elapsed += delta;
+    const t = playing.elapsed / Math.max(0.1, playing.seconds);
+    if (t >= 1) {
+      gesture.current = null;
+      return;
+    }
+    const still = 1 - MathUtils.clamp(motion.current.speed / MOVEMENT.walkSpeed, 0, 1);
+    applyGesture(gestures, playing.kind, gestureEnvelope(t) * still);
+  }
 
   useFrame((_, delta) => {
     const group = wrapper.current;
@@ -243,6 +293,7 @@ function GlbRig({
       const wanted = speed < GAIT.start && motion.current.action === null ? 1 : 0;
       stance.current += (wanted - stance.current) * (1 - Math.exp(-STANCE.fade * delta));
       applyPose(pose, stance.current);
+      drawGesture(delta);
     }
 
     const gait = gaitForSpeed(speed, poseGait(current.current));
@@ -352,6 +403,14 @@ export interface CharacterRigProps {
    * chose, and it rides the walk clip rather than floating beside it.
    */
   readonly worn?: Outfit | undefined;
+  /**
+   * Written every frame with where the body actually ended up, once the
+   * settle onto a seat has been applied. The debug read-out and the
+   * end-to-end specs read it: it is the only honest answer to "is he on the
+   * cushion or on the floor in front of it", because it is the number the
+   * renderer used.
+   */
+  readonly body?: { x: number; y: number; z: number } | undefined;
 }
 
 export function CharacterRig({
@@ -359,9 +418,14 @@ export function CharacterRig({
   motion,
   build,
   worn,
+  body,
 }: CharacterRigProps): React.JSX.Element {
   const group = useRef<Group>(null);
   const seat = useRef<Group>(null);
+  /** How far onto the furniture the raccoon is, 0 on its feet, 1 settled. */
+  const settled = useRef(0);
+  /** The anchor being settled onto, or the one being left. */
+  const anchor = useRef<RestFrame | null>(null);
   const character = getCharacter(characterId);
   const model = character?.model ?? null;
   const scale = useMemo(() => buildScale(build ?? character?.build), [build, character?.build]);
@@ -375,11 +439,42 @@ export function CharacterRig({
     setMounted(true);
   }, []);
 
-  useFrame(() => {
+  useFrame((_, delta) => {
     const g = group.current;
     if (!g) return;
-    g.position.set(motion.current.x, 0, motion.current.z);
-    g.rotation.y = motion.current.facing;
+    const here = motion.current;
+    const wanted = here.rest ?? null;
+    // The anchor is held after the raccoon lets go of it, so getting up is
+    // the settle run backwards from where it was sitting rather than a cut
+    // back to the floor.
+    if (wanted) anchor.current = wanted;
+    const seat = anchor.current;
+    const target = wanted === null ? 0 : 1;
+    const seconds = target === 1 ? REST.settleSeconds : REST.riseSeconds;
+    // Four time constants is within a pixel of there by `seconds`, and it
+    // eases out, which a straight ramp over the same time does not.
+    settled.current = MathUtils.damp(settled.current, target, 4 / seconds, delta);
+    const k = settled.current;
+
+    if (seat === null || k <= 0.001) {
+      anchor.current = null;
+      settled.current = 0;
+      g.position.set(here.x, 0, here.z);
+      g.rotation.y = here.facing;
+    } else {
+      g.position.set(
+        MathUtils.lerp(here.x, seat.origin.x, k),
+        MathUtils.lerp(0, seat.origin.y, k),
+        MathUtils.lerp(here.z, seat.origin.z, k),
+      );
+      g.rotation.y = here.facing + shortestTurn(here.facing, seat.facing) * k;
+    }
+
+    if (body) {
+      body.x = g.position.x;
+      body.y = g.position.y;
+      body.z = g.position.z;
+    }
   });
 
   return (

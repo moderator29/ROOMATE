@@ -125,7 +125,7 @@ async function tapNearestFreeSquare(page: Page): Promise<void> {
     timeout: 20_000,
   });
   const key = await page.evaluate<string>(`(() => {
-    const want = { x: 2.9, z: 2.6 };
+    const want = { x: 4.2, z: 2.9 };
     let best = '';
     let bestGap = Infinity;
     for (const cell of document.querySelectorAll('[data-testid^="place-cell-"]:not([disabled])')) {
@@ -155,6 +155,18 @@ async function reading(
   })`);
 }
 
+/**
+ * Wait for a screen to arrive after a navigation.
+ *
+ * Five of these run side by side on a machine with no GPU, and `#play`
+ * builds a flat and a GL context from cold. That is routinely longer than
+ * the five seconds an assertion allows by default, and a timeout there says
+ * nothing about the game — so the wait is named once, generously, here.
+ */
+async function atScreen(page: Page, testId: string): Promise<void> {
+  await expect(page.getByTestId(testId)).toBeVisible({ timeout: 30_000 });
+}
+
 /** The first tile in the bag for this kind of thing: ids carry the line. */
 function bagTile(page: Page, itemId: string) {
   return page.locator(`[data-testid^="inventory-open-${itemId}-"]`).first();
@@ -167,7 +179,7 @@ function bagTile(page: Page, itemId: string) {
  */
 async function buyInShop(page: Page, itemId: string, leave = 'shop-receipt-keep'): Promise<void> {
   await page.goto('/#shop');
-  await expect(page.getByTestId('shop-screen')).toBeVisible();
+  await atScreen(page, 'shop-screen');
   const tile = page.getByTestId(`shop-item-${itemId}`);
   await tile.scrollIntoViewIfNeeded();
   await page.getByTestId(`shop-buy-${itemId}`).click();
@@ -183,7 +195,13 @@ async function buyInShop(page: Page, itemId: string, leave = 'shop-receipt-keep'
  * default half-minute is not enough on this machine, and a slow step is not
  * a failure worth reporting.
  */
-test.describe.configure({ timeout: 180_000 });
+/*
+ * Five whole loops, each buying in the shop, walking a screen or two and
+ * building the flat from cold, on a machine drawing with the CPU. Three
+ * minutes was enough against a dev server and is not against the built
+ * bundle, which loads the real models rather than a warm cache.
+ */
+test.describe.configure({ timeout: 300_000 });
 
 test.describe('buying something means owning it', () => {
   test('a lamp is bought, put in the flat, and still standing after a reload', async ({
@@ -193,7 +211,7 @@ test.describe('buying something means owning it', () => {
 
     // Before: the flat with nothing of the player's own in it.
     await page.goto('/#play');
-    await expect(page.getByTestId('play-screen')).toBeVisible();
+    await atScreen(page, 'play-screen');
     await page.waitForTimeout(2_500);
     await page.screenshot({ path: `${OUT}/${info.project.name}-flat-before.png` });
 
@@ -219,8 +237,6 @@ test.describe('buying something means owning it', () => {
     const free = page.locator('[data-testid^="place-cell-"]:not([disabled])');
     await expect(free.first()).toBeVisible();
     await tapNearestFreeSquare(page);
-    await expect(page.getByTestId('place-chosen')).toBeVisible();
-    await page.getByTestId('place-go').click();
 
     const down = await things(page);
     expect(down.placements).toHaveLength(1);
@@ -229,13 +245,13 @@ test.describe('buying something means owning it', () => {
 
     // After: the same flat, with the lamp standing in it.
     await page.goto('/#play');
-    await expect(page.getByTestId('play-screen')).toBeVisible();
+    await atScreen(page, 'play-screen');
     await page.waitForTimeout(2_500);
     await page.screenshot({ path: `${OUT}/${info.project.name}-flat-after.png` });
 
     // IT SURVIVES A RELOAD, which is the whole claim.
     await page.reload();
-    await expect(page.getByTestId('play-screen')).toBeVisible();
+    await atScreen(page, 'play-screen');
     const again = await things(page);
     expect(again.placements).toHaveLength(1);
     expect(again.placements[0]?.x).toBe(spot?.x);
@@ -259,7 +275,7 @@ test.describe('buying something means owning it', () => {
       .poll(async () => (await things(page)).placements.length, { timeout: 5_000 })
       .toBe(0);
     await page.goto('/#play');
-    await expect(page.getByTestId('play-screen')).toBeVisible();
+    await atScreen(page, 'play-screen');
     await page.waitForTimeout(2_500);
     await page.screenshot({ path: `${OUT}/${info.project.name}-flat-lifted.png` });
 
@@ -276,7 +292,7 @@ test.describe('buying something means owning it', () => {
   test('a cap is bought, worn, and on the raccoon in the save', async ({ page }, info) => {
     const errors = await open(page, '#home');
     await buyInShop(page, CAP, 'shop-receipt-wear');
-    await expect(page.getByTestId('inventory-screen')).toBeVisible();
+    await atScreen(page, 'inventory-screen');
 
     // In the bag first: buying a cap does not put it on your head by itself.
     const bought = await things(page);
@@ -299,13 +315,13 @@ test.describe('buying something means owning it', () => {
     await page.screenshot({ path: `${OUT}/${info.project.name}-wardrobe-worn.png` });
 
     await page.goto('/#play');
-    await expect(page.getByTestId('play-screen')).toBeVisible();
+    await atScreen(page, 'play-screen');
     await page.waitForTimeout(3_000);
     await page.screenshot({ path: `${OUT}/${info.project.name}-flat-worn.png` });
 
     // It is still on after a reload.
     await page.reload();
-    await expect(page.getByTestId('play-screen')).toBeVisible();
+    await atScreen(page, 'play-screen');
     expect((await things(page)).items[0]?.place).toBe('worn');
 
     expect(errors).toEqual([]);
@@ -322,7 +338,7 @@ test.describe('buying something means owning it', () => {
     expect(stacked.items[0]?.count).toBe(2);
 
     await page.goto('/#play');
-    await expect(page.getByTestId('play-screen')).toBeVisible();
+    await atScreen(page, 'play-screen');
     await page.waitForTimeout(2_000);
 
     // The pocket sheet is where a thing is used, because that is where the
@@ -360,7 +376,7 @@ test.describe('buying something means owning it', () => {
      * read-out, not from a guess.
      */
     const errors = await open(page, '?debug=1#play');
-    await expect(page.getByTestId('play-screen')).toBeVisible();
+    await atScreen(page, 'play-screen');
     const bare = await reading(page);
 
     await buyInShop(page, LAMP, 'shop-receipt-place');
@@ -368,7 +384,7 @@ test.describe('buying something means owning it', () => {
     await tapNearestFreeSquare(page);
 
     await page.goto('/?debug=1#play');
-    await expect(page.getByTestId('play-screen')).toBeVisible();
+    await atScreen(page, 'play-screen');
     const standing = await reading(page);
 
     console.log('bare', JSON.stringify(bare), 'with a lamp', JSON.stringify(standing));

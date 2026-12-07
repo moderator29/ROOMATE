@@ -353,20 +353,38 @@ export const CAMERA_LADDER: readonly CameraStop[] = [
     needsWorld: false,
   },
   {
+    /**
+     * A block and a half: enough street to choose where to go, close enough
+     * that the raccoon is still a raccoon. The first numbers here framed 120
+     * metres from 240 metres up, which is the founder's own screenshot
+     * `docs/refs/founder/04-camera-too-far.png` — a city of roofs with no
+     * character anywhere in it. At 46 metres he is about a quarter of an
+     * inch of phone screen, and the locator ring puts the eye on him.
+     *
+     * The pitch came down with the distance. Looking 48 degrees into the
+     * ground is a map; 38 keeps the fronts of the buildings in the frame,
+     * which is what a third-person camera is for.
+     */
     level: 'neighbourhood',
-    framedWidth: 120,
-    distanceNear: 150,
-    distanceMid: 240,
-    pitch: 48,
+    framedWidth: 36,
+    distanceNear: 34,
+    distanceMid: 46,
+    pitch: 38,
     nearWalls: 'none',
     needsWorld: true,
   },
   {
+    /**
+     * The highest the ladder goes, and on a phone in portrait it is out of
+     * reach: `CAMERA_READABILITY` stops the climb at the last stop where the
+     * raccoon is still readable, and on a 390-wide screen that is the
+     * neighbourhood. A tall window has the room for this one.
+     */
     level: 'city',
-    framedWidth: 420,
-    distanceNear: 520,
-    distanceMid: 820,
-    pitch: 58,
+    framedWidth: 72,
+    distanceNear: 70,
+    distanceMid: 96,
+    pitch: 44,
     nearWalls: 'none',
     needsWorld: true,
   },
@@ -446,6 +464,62 @@ export const CAMERA_FEEL = {
    * wall, a wardrobe or the fridge.
    */
   clearHeight: 2.95,
+} as const;
+
+/**
+ * The rule that says how far out the camera may ever go: the raccoon is
+ * always on screen and always readable.
+ *
+ * The founder pinched out on his phone and the raccoon was gone — a city of
+ * brown and green boxes with no character in the frame
+ * (`docs/refs/founder/04-camera-too-far.png`). There is no view in this game
+ * where losing him is correct, so the ceiling is not a distance somebody
+ * picked: it is worked out from the screen. A raccoon stands
+ * `characterHeight` metres tall; seen from a camera pitched `p` degrees
+ * below the horizon he projects `characterHeight * cos(p)` metres across the
+ * frame; at a distance `d` with the game's field of view that is
+ * `viewportHeightPx * characterHeight * cos(p) / (2 d tan(fov/2))` pixels of
+ * screen. `minCharacterPx` is the smallest that may ever be, so the
+ * ceiling falls out as a distance, differently on every viewport. A phone in
+ * portrait is the hardest case and gets the shortest leash.
+ *
+ * 22 px is a small figure but an unmistakable one: about a HUD icon tall,
+ * with his walk still reading, and the locator below puts the eye straight
+ * on him. `scene/cameraFraming.ts` does the arithmetic.
+ */
+export const CAMERA_READABILITY = {
+  /** What `normaliseCharacter` scales every raccoon to, in metres. */
+  characterHeight: 1.1,
+  /** The least of him there may ever be on screen, in CSS pixels. */
+  minCharacterPx: 22,
+} as const;
+
+/**
+ * The mark that keeps the eye on the raccoon once the camera lifts its head.
+ *
+ * Nameplates go the other way — they are written for the close-up and fade
+ * out by the room stop, because a name over every raccoon in a street is
+ * noise. This one is the opposite: it is not there while he fills the frame
+ * and comes in as the camera climbs, so a wide view is a view of him and his
+ * street rather than a view of the roofs.
+ */
+export const CAMERA_LOCATOR = {
+  /** Ladder positions it fades in between: nothing below, full above. */
+  from: 1.4,
+  to: 2.2,
+  /** Ring radius and pin height as fractions of the camera's distance, so
+      the mark is the same size on screen however far out the camera is. */
+  ringRadius: 0.024,
+  ringThickness: 0.3,
+  pinHeight: 0.05,
+  /** How far above his head the pin floats, in raccoon heights. */
+  pinRise: 0.45,
+  /** The brand gold, so the one thing you must find is the one gold thing. */
+  colour: PROPS.gold,
+  /** One breath of the ring, in milliseconds. Off with reduced motion. */
+  pulseMs: 1700,
+  /** How much the ring grows and shrinks over that breath. */
+  pulseAmount: 0.12,
 } as const;
 
 /** Movement, from BUILD_SPEC "Player controller, camera and input". */

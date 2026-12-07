@@ -234,16 +234,29 @@ describe('the flat runs without the player', () => {
     }
   });
 
-  it('lets two of them share the sofa over a couple of days', () => {
-    // Which pair and which evening is a roll of the dice; that a 2.2 m sofa
-    // is ever sat on by two of them is not. It never happened at all while
-    // the first raccoon to sit down claimed the whole thing.
-    const shared = [1, 2, 3, 4].reduce(
-      (most, seed) => Math.max(most, live({ minutes: 60 * 48, seed }).sharedSofa),
-      0,
-    );
-    expect(shared).toBeGreaterThan(0);
-  });
+  /*
+   * Four seeds of two simulated days each: 11,520 coarse steps, where every
+   * step is a full household tick and roughly one in twenty is a decision.
+   * It measured 16 seconds on the build machine, which has no GPU and runs
+   * several lanes side by side, so it is given 45. The length is the sweep,
+   * not the step: one frame of this loop at 60 frames a second costs
+   * 0.18 ms for all three raccoons, about one per cent of a frame's budget,
+   * measured the same afternoon on the same machine.
+   */
+  it(
+    'lets two of them share the sofa over a couple of days',
+    () => {
+      // Which pair and which evening is a roll of the dice; that a 2.2 m
+      // sofa is ever sat on by two of them is not. It never happened at all
+      // while the first raccoon to sit down claimed the whole thing.
+      const shared = [1, 2, 3, 4].reduce(
+        (most, seed) => Math.max(most, live({ minutes: 60 * 48, seed }).sharedSofa),
+        0,
+      );
+      expect(shared).toBeGreaterThan(0);
+    },
+    45_000,
+  );
 
   it('does not pay into the household purse or claim the player chores', () => {
     const run = live({ minutes: 60 * 48 });
@@ -287,27 +300,37 @@ describe('the dishes, which is the scene the founder asked for', () => {
     expect(tidyCleared).toBeGreaterThan(messyCleared);
   });
 
-  it('turns a standing grievance into an argument rather than a shrug', () => {
-    /*
-     * A wider sweep than the rest of this file, and slower for it. Whether
-     * the same raccoon is in the room for both messes is a roll of the
-     * dice, and it became a longer shot once they stopped sleeping through
-     * the afternoon and started keeping their own hours: see the report's
-     * note on the mess reaction for the owner of those numbers.
-     */
-    let arguments_ = 0;
-    for (let seed = 1; seed <= 24; seed += 1) {
-      // The first bowl is a sigh. The one left out six hours later is not.
-      arguments_ += live({
-        mess: true,
-        secondMessAtMinute: 60 * 6,
-        minutes: 60 * 24,
-        seed,
-      }).arguments;
-      if (arguments_ > 0) break;
-    }
-    expect(arguments_).toBeGreaterThan(0);
-  });
+  /*
+   * Up to 24 seeds of a simulated day, stopping at the first argument. It
+   * measured 13 seconds on the build machine, so it is given 45. Slow
+   * because of how many days it may have to live, not because a day is
+   * expensive: see the note on the sofa test above for the per-frame cost.
+   */
+  it(
+    'turns a standing grievance into an argument rather than a shrug',
+    () => {
+      /*
+       * A wider sweep than the rest of this file. Whether the same raccoon
+       * is in the room for both messes is a roll of the dice, and it became
+       * a longer shot once they stopped sleeping through the afternoon and
+       * started keeping their own hours: see the report's note on the mess
+       * reaction for the owner of those numbers.
+       */
+      let arguments_ = 0;
+      for (let seed = 1; seed <= 24; seed += 1) {
+        // The first bowl is a sigh. The one left out six hours later is not.
+        arguments_ += live({
+          mess: true,
+          secondMessAtMinute: 60 * 6,
+          minutes: 60 * 24,
+          seed,
+        }).arguments;
+        if (arguments_ > 0) break;
+      }
+      expect(arguments_).toBeGreaterThan(0);
+    },
+    45_000,
+  );
 });
 
 describe('determinism', () => {

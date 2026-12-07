@@ -68,25 +68,31 @@ const PROFILE = {
 };
 
 /**
- * Record every crossing overlay the page puts up, from inside the page.
+ * Record every crossing overlay and every place name the page puts up, from
+ * inside the page.
  *
- * A crossing is honest about its own length — a door is half a second — and
- * polling for a half-second element from outside the browser is a race this
- * machine loses whenever the software renderer stalls. An observer in the
- * page cannot miss it: it reports the portal each overlay named, so the test
- * can check that the crossing ran at all without having to catch it.
+ * Both are honest about their own length — a door is half a second, a name
+ * is up for under three — and polling for either from outside the browser is
+ * a race this machine loses whenever the software renderer stalls: one
+ * round trip to an iPad-sized page on a software renderer can cost most of
+ * the time the name is up. An observer in the page cannot miss them.
  */
-async function watchCrossings(page: Page): Promise<void> {
+async function watchArrivals(page: Page): Promise<void> {
   await page.addInitScript(`
     window.__crossings = [];
+    window.__titles = [];
     const seen = (node) => {
       if (!(node instanceof HTMLElement)) return;
       /* The overlay may arrive inside a subtree React mounts in one go, so
          the added node itself is checked and then everything under it. */
-      const found = node.matches('[data-testid="place-transition"]')
-        ? [node]
-        : [...node.querySelectorAll('[data-testid="place-transition"]')];
-      for (const hit of found) window.__crossings.push(hit.getAttribute('data-portal') ?? '');
+      const pick = (selector) =>
+        node.matches(selector) ? [node] : [...node.querySelectorAll(selector)];
+      for (const hit of pick('[data-testid="place-transition"]')) {
+        window.__crossings.push(hit.getAttribute('data-portal') ?? '');
+      }
+      for (const hit of pick('[data-testid="place-title"]')) {
+        window.__titles.push(hit.textContent ?? '');
+      }
     };
     new MutationObserver((records) => {
       for (const record of records) record.addedNodes.forEach(seen);
@@ -99,6 +105,19 @@ async function watchCrossings(page: Page): Promise<void> {
 /** The portals whose crossing overlay has been on screen, in order. */
 function crossings(page: Page): Promise<string[]> {
   return page.evaluate<string[]>('window.__crossings ?? []');
+}
+
+/** Wait for the game to name a place it has just arrived in. */
+async function expectNamed(page: Page, name: string): Promise<void> {
+  await expect
+    .poll(
+      async () => {
+        const seen = await page.evaluate<string[]>('window.__titles ?? []');
+        return seen.join('\n');
+      },
+      { timeout: 15_000 },
+    )
+    .toContain(name);
 }
 
 function watchConsole(page: Page): string[] {
@@ -141,7 +160,7 @@ test('out of the flat, into the lift, and down to the ground floor', async ({ pa
   test.setTimeout(420_000);
   const size = testInfo.project.name;
   const errors = watchConsole(page);
-  await watchCrossings(page);
+  await watchArrivals(page);
   await openFlat(page);
 
   // The way out is offered where the thumb is, because the raccoon starts
@@ -159,7 +178,7 @@ test('out of the flat, into the lift, and down to the ground floor', async ({ pa
    * here. Later is a race the title wins: it is only up for a few seconds,
    * and a position read on a software renderer costs most of one.
    */
-  await expect(page.getByTestId('place-title')).toContainText('Third floor');
+  await expectNamed(page, 'Third floor');
   await expect(page.getByTestId('place-transition')).toHaveCount(0, { timeout: 5_000 });
   expect(await crossings(page)).toEqual(['flat-out']);
 
@@ -201,7 +220,7 @@ test('out of the flat, into the lift, and down to the ground floor', async ({ pa
   await expect(page.getByTestId('play-screen')).toHaveAttribute('data-place', GROUND_FLOOR, {
     timeout: 10_000,
   });
-  await expect(page.getByTestId('place-title')).toContainText('Ground floor');
+  await expectNamed(page, 'Ground floor');
   await expect(page.getByTestId('place-transition')).toHaveCount(0, { timeout: 10_000 });
   // The ride showed itself, and it was the ride that was asked for.
   expect(await crossings(page)).toEqual(['flat-out', 'third-lift-ground']);
@@ -216,7 +235,7 @@ test('the stair gets you back up, and the door gets you home', async ({ page }, 
   test.skip(testInfo.project.name !== 'phone', 'One size is enough for a rule test.');
   test.setTimeout(420_000);
   const errors = watchConsole(page);
-  await watchCrossings(page);
+  await watchArrivals(page);
   await openFlat(page);
 
   await page.getByTestId('portal-flat-out').click();

@@ -1,16 +1,24 @@
 /**
- * What the in-flat tabs say while the rooms behind them are being built.
+ * What each in-flat tab is, in one line, under its name in the sheet.
  *
- * Keyed by tab id, written as the flat would say it rather than as a
- * placeholder: nothing here reads as "coming soon", because nothing a player
- * can see is allowed to. When a tab grows a real screen, its line goes.
+ * These used to be jokes standing in for rooms that were "being built" —
+ * "your pockets: one receipt, half a biscuit", "you are fourth of three".
+ * Every one of those rooms was in fact built and working; the sheet simply
+ * never opened them, so a player tapped a tab and got the joke back. The
+ * founder found it on 2026-12-07 and was right to be angry: filler that
+ * reads as finished copy is worse than filler that admits what it is,
+ * because nobody goes back for it.
+ *
+ * So the rule these lines are held to: say what is actually behind the tab,
+ * in words a player can act on. Nothing aspirational, nothing funny at the
+ * cost of being true.
  */
 
-export const FLAT_TAB_LINES: Readonly<Record<string, string>> = {
-  shop: 'The corner shop shuts at six. It is always six.',
-  inventory: 'Your pockets: one receipt, half a biscuit.',
-  map: 'The city map is on the hall wall, upside down.',
-  friends: 'Everyone you know is already in this flat.',
-  leaderboard: 'The flat league table. You are fourth of three.',
-  events: 'Nothing on tonight. The bins go out on Tuesday.',
+export const FLAT_TAB_SUBTITLES: Readonly<Record<string, string>> = {
+  shop: 'What the shops have in today.',
+  inventory: 'Everything you own, and where it is.',
+  map: 'Where you can go, and how far.',
+  friends: 'The flat, and how you stand with them.',
+  leaderboard: 'Who is pulling their weight this week.',
+  events: 'What is on, and what is owed.',
 };

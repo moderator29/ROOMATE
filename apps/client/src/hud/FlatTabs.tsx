@@ -7,15 +7,20 @@
  * open as a sheet — the founder's note was that the in-flat interface is too
  * big on a phone, and a bar across the bottom is the biggest thing there is.
  *
- * Tabs whose rooms are not built yet answer in the flat's own voice. None of
- * them says "coming soon".
+ * Every tab opens its screen. It did not use to: this component kept a
+ * sheet of its own and printed a one-line joke into it, while the Shop, the
+ * Inventory, the Map, the Friends list, the Ranks and the Events screens —
+ * all of them built, all of them on routes that worked — sat behind it
+ * unreachable. A door that opens onto a joke is worse than no door, because
+ * it reads as the finished thing.
  */
 
 import { useState } from 'react';
 import { LayoutGrid } from 'lucide-react';
-import { FLAT_TAB_LINES, t } from '@roomate/content';
+import { FLAT_TAB_SUBTITLES, t } from '@roomate/content';
 import { MenuRow, ROOM_QUERY, Sheet, TabBar, useMediaQuery, tap } from '../ui/index.ts';
 import { FLAT_TABS } from '../screens/navigation.tsx';
+import { isRoute, useRouter } from '../state/router.ts';
 import { cx } from '../ui/cx.ts';
 import styles from './hud.module.css';
 
@@ -41,15 +46,18 @@ export interface FlatTabsProps {
 
 export function FlatTabs({ place }: FlatTabsProps): React.JSX.Element | null {
   const wide = useMediaQuery(ROOM_QUERY);
-  const [open, setOpen] = useState<string | null>(null);
   const [menu, setMenu] = useState(false);
+  const go = useRouter((state) => state.go);
 
-  const line = open === null ? undefined : FLAT_TAB_LINES[open];
-  const label = FLAT_TABS.find((tab) => tab.id === open)?.label ?? '';
-
+  /*
+   * `home` is the flat itself, so it closes the sheet and leaves you where
+   * you are. Every other tab is a route; a tab whose id is not one would be
+   * a tab with nothing behind it, which this project does not draw.
+   */
   const choose = (id: string): void => {
     setMenu(false);
-    setOpen(id === 'home' ? null : id);
+    if (id === 'home') return;
+    if (isRoute(id)) go(id);
   };
 
   if (wide !== (place === 'bottom')) return null;
@@ -60,7 +68,7 @@ export function FlatTabs({ place }: FlatTabsProps): React.JSX.Element | null {
         <div className={styles.tabs}>
           <TabBar
             items={FLAT_TABS}
-            activeId={open ?? 'home'}
+            activeId="home"
             onSelect={choose}
             layout="bar"
             testId="flat-tabs"
@@ -94,7 +102,7 @@ export function FlatTabs({ place }: FlatTabsProps): React.JSX.Element | null {
             key={tab.id}
             icon={tab.icon}
             title={tab.label}
-            subtitle={FLAT_TAB_LINES[tab.id] ?? ''}
+            subtitle={FLAT_TAB_SUBTITLES[tab.id] ?? ''}
             tone={TONES[index % TONES.length] ?? 'gold'}
             onClick={() => {
               choose(tab.id);
@@ -102,17 +110,6 @@ export function FlatTabs({ place }: FlatTabsProps): React.JSX.Element | null {
             testId={`flat-tab-${tab.id}`}
           />
         ))}
-      </Sheet>
-
-      <Sheet
-        open={open !== null}
-        title={label}
-        onClose={() => {
-          setOpen(null);
-        }}
-        testId="flat-tab-sheet"
-      >
-        <p className={styles.sheetLine}>{line}</p>
       </Sheet>
     </>
   );

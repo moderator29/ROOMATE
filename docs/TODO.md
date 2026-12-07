@@ -2777,6 +2777,16 @@ The retail layer on Market Row: six venues, one catalogue, one purchase path.
 - [ ] **The keeper is two boxes and a blob.** It reads as a person behind a
       counter at this camera distance and no further. Wants the real raccoon
       rig when one is cheap enough to instance.
+- [ ] **The grocer's keeper is not in her own shop.** Orla has a face, a name
+      and three lines in the counter panel, and the room behind the counter
+      is empty: the keeper figures are drawn with the street counters, and an
+      interior draws none. It wants a keeper object in the interior data,
+      which is where the shelves and the till already are.
+- [ ] **The player is a plain capsule inside the grocer.** On the street and
+      in the flat the raccoon is rigged; in the shop interior it renders as a
+      brown capsule (`docs/screens/laneK/inside-grocer-*.png`). The scene
+      that draws an interior belongs to the floors lane, so this is theirs to
+      confirm — it is not the grocer's own data.
 - [ ] **The market's keeper stands at the end of the stall, not behind it.**
       The market lane's tabletop is a low canopy and anything behind it is
       hidden. It wants one owner for that whole stall, not two lanes drawing

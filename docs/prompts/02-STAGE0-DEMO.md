@@ -31,7 +31,7 @@ STEPS
 
 9. Ship it. Client to Vercel. Server to Railway, deployed from this GitHub repo: add a railway.json (or Dockerfile) for apps/server with the build and start commands, a /health route, and the port from Railway's PORT variable, so every push to main redeploys. If RAILWAY_TOKEN is set, use the Railway CLI to set variables and read logs; otherwise tell me the exact clicks to connect the repo in the Railway dashboard. One environment variable, VITE_SERVER_URL. Test the live link yourself with two Playwright browsers in different contexts joining the same room, moving and opening the fridge. Debug overlay behind ?debug=1 only: frames per second, ping, players, triangle count.
 
-10. Proof pack. docs/DEMO.md with: the live link, how to join from two phones in three lines, screenshots of every screen at all five sizes (phone, small phone, iPad portrait and landscape, desktop) beside the reference they match, measured load size, frame rate and ping, and an honest list of what is real and what is placeholder. Also a 20 to 30 second screen recording of two browsers in the same room, if your tools can make one.
+10. Proof pack. docs/PROOF.md with: the live link, how to join from two phones in three lines, screenshots of every screen at all five sizes (phone, small phone, iPad portrait and landscape, desktop) beside the reference they match, measured load size, frame rate and ping, and an honest list of what is real and what is placeholder. Also a 20 to 30 second screen recording of two browsers in the same room, if your tools can make one.
 
 QUALITY BAR
 - Every step ends green: typecheck, lint, tests, screenshots checked, zero console errors.

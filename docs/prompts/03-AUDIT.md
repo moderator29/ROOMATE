@@ -11,7 +11,7 @@ Areas:
 5. Game feel: movement, camera, animation blending, interpolation of other players, feedback on every interaction.
 6. Performance: load size, frame rate in mid-tier mobile emulation, draw calls, triangle counts, texture sizes, memory.
 7. Tests: what is untested that should be, and flaky tests.
-8. Docs: docs/TODO.md, docs/DECISIONS.md, ASSETS.csv and docs/DEMO.md are current and true.
+8. Docs: docs/TODO.md, docs/DECISIONS.md, ASSETS.csv and docs/PROOF.md are current and true.
 
 Write the findings to docs/AUDIT.md, grouped by area and ranked by severity. Fix every critical and major item, re-run all checks, then update docs/AUDIT.md with what was fixed and what is left, and report.
 ```

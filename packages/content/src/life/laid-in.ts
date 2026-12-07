@@ -158,7 +158,11 @@ export const THE_WATCHHOUSE: SpellDef = {
       bondIfAlone: -8,
     },
   ],
-  burden: { rentShare: true, choresPerDay: 2, line: 'Nobody in their bed, and their share still due.' },
+  burden: {
+    rentShare: true,
+    choresPerDay: 2,
+    line: 'Nobody in their bed, and their share still due.',
+  },
 };
 
 /** Away for a stretch, and the story of coming back. */

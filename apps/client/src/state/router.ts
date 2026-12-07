@@ -38,6 +38,7 @@ export const ROUTES = [
   'papers',
   'larder',
   'work',
+  'life',
   'kerb',
   'raccoon',
   'play',

@@ -1,0 +1,167 @@
+/**
+ * Life: what the week is doing to you, and who is helping.
+ *
+ * One screen with three faces, because a phone has room for one thing at a
+ * time: what is catching up with you and what is on tonight when nothing is
+ * happening; the Spell itself while one is running; and how it ended.
+ *
+ * Nothing here decides anything. Whether a night out is affordable, whether
+ * an action is allowed, when a stage turns and what an ending leaves behind
+ * all come back from `packages/sim/src/life`.
+ *
+ * A sim day is thirty-six real minutes and the clock only moves in the
+ * flat, so `?clock=day:hour:minute` seeds it the way the work and recap
+ * screens already do, and `?life=ill` starts an illness without waiting for
+ * a week of bad decisions. Both are development only.
+ */
+
+import { useEffect, useState } from 'react';
+import { HeartPulse } from 'lucide-react';
+import { spellById, tl, type CharacterId } from '@roomate/content';
+import { clockPhase, illnessRisk } from '@roomate/sim';
+import { Button, EmptyState, Panel, Screen } from '../../ui/index.ts';
+import { useGameStore } from '../../game/store.ts';
+import { useProfile } from '../../state/profile.ts';
+import { useRouter } from '../../state/router.ts';
+import { SubHeader } from '../SubHeader.tsx';
+import { NightPanel } from './NightPanel.tsx';
+import { SpellCard } from './SpellCard.tsx';
+import { WellPanel } from './WellPanel.tsx';
+import { CARERS, cleanlinessNow, useLife, useLifeInStep } from './lifeStore.ts';
+import type { SpellRefusalId } from '@roomate/sim';
+import styles from './life.module.css';
+
+const ICON = 20;
+
+/** The sentence behind each refusal. The sim gives the reason, not the words. */
+function refusalLine(reason: SpellRefusalId): string {
+  switch (reason) {
+    case 'no-money':
+      return tl('life.no.money');
+    case 'busy':
+      return tl('life.no.busy');
+    case 'wrong-stage':
+      return tl('life.no.stage');
+    case 'already-done':
+      return tl('life.no.done');
+    case 'not-yours':
+      return tl('life.no.who');
+    case 'not-drawn':
+    case 'finished':
+    case 'unknown':
+      return tl('life.failed');
+  }
+}
+
+/** The development stand-ins for a clock that only moves inside the flat. */
+function useLifeHarness(): void {
+  const fallIll = useLife((s) => s.fallIll);
+  useEffect(() => {
+    if (!import.meta.env.DEV) return;
+    const query = new URLSearchParams(window.location.search);
+
+    const clock = query.get('clock');
+    if (clock !== null) {
+      const [day, hour, minute] = clock.split(':').map((part) => Number.parseInt(part, 10));
+      if (
+        day !== undefined &&
+        hour !== undefined &&
+        Number.isFinite(day) &&
+        Number.isFinite(hour)
+      ) {
+        const next = {
+          day,
+          minuteOfDay: hour * 60 + (minute !== undefined && Number.isFinite(minute) ? minute : 0),
+        };
+        useGameStore.getState().patch({ clock: next, phase: clockPhase(next) });
+      }
+    }
+
+    if (query.get('life') === 'ill') fallIll();
+  }, [fallIll]);
+}
+
+export function LifeScreen(): React.JSX.Element {
+  useLifeHarness();
+  useLifeInStep();
+
+  const back = useRouter((s) => s.back);
+  const clock = useGameStore((s) => s.clock);
+  const needs = useGameStore((s) => s.needs);
+  const purseMinor = useProfile((s) => s.coinsMinor);
+
+  const spell = useLife((s) => s.spell);
+  const ending = useLife((s) => s.ending);
+  const guests = useLife((s) => s.guests);
+  const setGuests = useLife((s) => s.setGuests);
+  const goOut = useLife((s) => s.goOut);
+  const act = useLife((s) => s.act);
+  const clearEnding = useLife((s) => s.clearEnding);
+
+  const [carer, setCarer] = useState<CharacterId>(CARERS[0] ?? 'boss');
+  const [refusal, setRefusal] = useState<string | null>(null);
+
+  const def = spell === null ? undefined : spellById(spell.defId);
+  const { risk, causes } = illnessRisk(needs, cleanlinessNow());
+
+  const endingDef = ending === null ? undefined : spellById(ending.defId);
+
+  return (
+    <Screen header={<SubHeader title={tl('life.title')} onBack={back} />} testId="life-screen">
+      <div className={styles.stack}>
+        {ending !== null && endingDef !== undefined ? (
+          <Panel title={tl('life.ending.heading')} testId="life-ending">
+            <h2 className={styles.name}>{ending.outcome.name}</h2>
+            <p className={styles.line}>{ending.outcome.line}</p>
+            <Button
+              block
+              onClick={() => {
+                clearEnding();
+              }}
+              testId="life-ending-done"
+            >
+              {tl('life.ending.done')}
+            </Button>
+          </Panel>
+        ) : null}
+
+        {spell !== null && def !== undefined ? (
+          <SpellCard
+            def={def}
+            spell={spell}
+            clock={clock}
+            carer={carer}
+            onCarer={setCarer}
+            onAct={(actionId, by) => {
+              const done = act(actionId, by);
+              setRefusal(done.ok ? null : refusalLine(done.reason));
+            }}
+            refusal={refusal}
+          />
+        ) : (
+          <>
+            {ending === null ? (
+              <EmptyState
+                icon={<HeartPulse size={ICON} strokeWidth={2.6} />}
+                title={tl('life.well.title')}
+                line={tl('life.well.line')}
+              />
+            ) : null}
+            <WellPanel risk={risk} causes={causes} />
+            <NightPanel
+              guests={guests}
+              onGuests={setGuests}
+              purseMinor={purseMinor}
+              busy={false}
+              refusal={refusal}
+              onGo={() => {
+                const done = goOut();
+                setRefusal(done.ok ? null : refusalLine(done.reason));
+              }}
+            />
+          </>
+        )}
+      </div>
+    </Screen>
+  );
+}

@@ -58,6 +58,7 @@ export const LIFE_COPY = {
   'life.night.heading': 'Tonight',
   'life.night.who': 'Who is coming',
   'life.night.alone': 'Just you',
+  'life.night.both': 'Both of them',
   'life.night.quote': 'Tonight comes to',
   'life.night.door': 'On the door',
   'life.night.round': 'A round for everybody',

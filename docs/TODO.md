@@ -3207,11 +3207,27 @@ made to stand and move like people.
 - [x] **The flat looks up when somebody speaks.** `noticeOf` in
       `packages/sim`, fired from the flat. The `notice` gesture had existed
       and never fired since it went in.
-- [ ] **No model has been made.** Blocked on a spend decision, below.
-- [ ] **Batch A, the working city**: rider, shopkeeper, cook, server,
-      caretaker, meterreader. Clean T-pose inputs, no cropping needed.
-- [ ] **Batch B, the people**: nurse, landlord, student,
-      influencer, musician, techbro, cryptodegen, nightowl, gymbro, banker.
+- [x] **Batch A is made**: the rider, the shopkeeper, the cook, the server,
+      the caretaker and the meter man. 198 credits exactly, 33 each on the
+      four-clip tier, no orphaned spend and no failed stage. 10,108 to
+      10,566 triangles each against a 12,000 ceiling, 0.36 to 0.39 MB each
+      against 3 MB, four clips each with keyframes, one skin and one
+      material. `glb-contract.test.ts` runs over all nine shipped models
+      now, 63 assertions, green.
+- [x] **They cost the first load nothing.** Built and measured: 2.31 MB
+      against an 8 MB budget, no GLB preloaded in `index.html`. The six add
+      2.3 MB to the deploy and nothing to the first paint.
+- [x] **Proved in a browser, not from a file inspection.** All six selected
+      in the character test, each one's four clips present and Run absent;
+      the Shopkeeper played through every clip at 390x844. Zero console
+      errors. `docs/screens/cast/shopkeeper-*-phone.png`.
+- [ ] **Batch B, the people**: nurse, landlord, student, influencer,
+      musician, techbro, cryptodegen, nightowl, gymbro, banker. **His call,
+      not ours** — 561 credits at the ten-clip tier would take the total to
+      939 against the 600 the batch was budgeted under. Not run.
+- [ ] **Nothing in the world uses the six yet.** They load in the character
+      test and nowhere else. The grocer's keeper is still two boxes and a
+      blob; wiring these in is the row below.
 - [ ] **The grocer still draws the player as a capsule and the keeper as
       two boxes.** One rig, instanced, for the player, the flatmates, the
       keepers and the passers-by. Not started.
@@ -3220,6 +3236,10 @@ made to stand and move like people.
       does it in the world, so twenty characters would share one stance.
 
 ### The spend, and why it is not 510 credits
+
+**Settled 7 December.** Batch A ran on the four-clip tier for 198 credits,
+which is what the table's last column predicted. All-time spend is now 378.
+Batch B has not run and is the founder's decision.
 
 `docs/DECISIONS.md` records 30 credits a character, and that line is from 5
 December. On 6 December the animation stage went from three clips to ten —

@@ -87,6 +87,62 @@ export function moveWithCollision(
   return { x, z };
 }
 
+/** Metres from this spot to the nearest thing it would bump into. */
+export function clearanceAt(x: number, z: number, obstacles: Obstacles): number {
+  const a = obstacles.arena;
+  let least = Math.min(x - a.minX, a.maxX - x, z - a.minZ, a.maxZ - z);
+  for (const box of obstacles.boxes) {
+    const nearestX = Math.min(Math.max(x, box.minX), box.maxX);
+    const nearestZ = Math.min(Math.max(z, box.minZ), box.maxZ);
+    least = Math.min(least, Math.hypot(x - nearestX, z - nearestZ));
+  }
+  return least;
+}
+
+/** The eight headings a wedged raccoon tries, in a fixed order. */
+const COMPASS: readonly Position[] = [
+  { x: 0, z: 1 },
+  { x: 1, z: 0 },
+  { x: 0, z: -1 },
+  { x: -1, z: 0 },
+  { x: 0.7071, z: 0.7071 },
+  { x: 0.7071, z: -0.7071 },
+  { x: -0.7071, z: -0.7071 },
+  { x: -0.7071, z: 0.7071 },
+];
+
+/**
+ * Which way to step when the way the raccoon wants to go is shut.
+ *
+ * Collision slides along one axis at a time, which leaves a pocket in the
+ * inside corner of a chair: both axes are blocked, every step is refused and
+ * nothing the steering does helps. A roommate found one on the way to bed,
+ * stood in it until the walk timed out, blacklisted his own bed for the rest
+ * of the day and slept on the sofa instead.
+ *
+ * So a raccoon that is getting nowhere steps towards open floor first: of
+ * the eight compass headings, whichever legal one leaves it with the most
+ * room. Deterministic — fixed order, fixed step, no randomness — so the
+ * client's prediction and the server's answer still agree. Null when it is
+ * properly walled in, which is the caller's cue to give up.
+ */
+export function clearingStep(
+  from: Position,
+  radius: number,
+  obstacles: Obstacles,
+  step = radius,
+): Position | null {
+  let best: { dir: Position; room: number } | null = null;
+  for (const dir of COMPASS) {
+    const x = from.x + dir.x * step;
+    const z = from.z + dir.z * step;
+    if (blocked(x, z, radius, obstacles)) continue;
+    const room = clearanceAt(x, z, obstacles);
+    if (best === null || room > best.room + 1e-6) best = { dir, room };
+  }
+  return best === null ? null : best.dir;
+}
+
 /** True when a position is somewhere a raccoon could legally stand. */
 export function isWalkable(x: number, z: number, radius: number, obstacles: Obstacles): boolean {
   return !blocked(x, z, radius, obstacles);

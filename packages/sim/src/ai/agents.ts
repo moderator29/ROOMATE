@@ -14,7 +14,10 @@
 
 import {
   AI,
+  APPROACH,
   INTERACT,
+  MOVEMENT,
+  REST,
   ROOMMATES,
   getPersonality,
   type CharacterId,
@@ -24,11 +27,13 @@ import {
   type SpeechTrigger,
 } from '@roomate/content';
 import { stepMovement, type MoverState } from '../core/movement.js';
+import { clearingStep } from '../world/collision.js';
 import { pickWeighted, type RngState } from '../core/rng.js';
 import type { Obstacles } from '../world/collision.js';
 import { hoursBetween, type SimClock } from '../clock/clock.js';
 import { createNeeds, applyNeedDeltas, stepNeeds } from '../needs/needs.js';
 import { findInteraction } from '../interact/catalogue.js';
+import { freeSeat, restCapacity, restPoseFor } from '../interact/rest.js';
 import {
   gateRefusal,
   interactSpot,
@@ -52,6 +57,8 @@ import {
   isFreeFor,
   releaseAll,
   reserve,
+  seatOf,
+  seatsTaken,
   NO_RESERVATIONS,
   type Reservations,
 } from './reservations.js';
@@ -138,11 +145,14 @@ export function createAgents(
       goal: null,
       targetObjectId: null,
       verb: null,
+      seat: 0,
       activity: 'idle',
       remainingMinutes: 0,
       lastObjectId: null,
       path: [],
       walkedMinutes: 0,
+      stalledMinutes: 0,
+      wasAt: null,
       // Staggered, so the three never re-decide on the same tick.
       nextDecisionMinute: index * AI.staggerMinutes,
       grievances: [],
@@ -216,9 +226,12 @@ function abandon(work: Working, nextDecisionMinute: number): void {
     goal: null,
     targetObjectId: null,
     verb: null,
+    seat: 0,
     remainingMinutes: 0,
     path: [],
     walkedMinutes: 0,
+    stalledMinutes: 0,
+    wasAt: null,
     mover: { ...work.agent.mover, speed: 0 },
     nextDecisionMinute,
   };
@@ -263,6 +276,8 @@ function startUsing(work: Working, def: InteractionDef, minute: number, clock: S
     activity: 'using',
     remainingMinutes: sleepMinutes(work.agent.id, def, clock),
     walkedMinutes: 0,
+    stalledMinutes: 0,
+    wasAt: null,
     mover: { ...work.agent.mover, speed: 0 },
     nextDecisionMinute: minute + sleepMinutes(work.agent.id, def, clock),
   };
@@ -282,7 +297,13 @@ function startUsing(work: Working, def: InteractionDef, minute: number, clock: S
 function sleepMinutes(id: CharacterId, def: InteractionDef, clock: SimClock): number {
   if (def.verb !== 'sleep') return def.durationMinutes;
   const left = minutesLeftInNight(definitionFor(id), clock);
-  if (left === null) return def.durationMinutes;
+  /*
+   * Out of hours it is a kip, not a night. A raccoon who ran its energy
+   * down by lunchtime took the whole 420-minute block at twenty past
+   * twelve and slept until seven in the evening — the "sleeping mostly"
+   * the founder watched. See `AI.daytimeSleepMinutes`.
+   */
+  if (left === null) return Math.min(def.durationMinutes, AI.daytimeSleepMinutes);
   return Math.max(AI.decisionFloorMinutes, Math.min(def.durationMinutes, left));
 }
 
@@ -326,9 +347,19 @@ function walk(work: Working, object: ObjectDef, input: AgentsStepInput, minute: 
     const dx = heading.x - work.agent.mover.x;
     const dz = heading.z - work.agent.mover.z;
     const length = Math.hypot(dx, dz) || 1;
+    /*
+     * Wedged: collision slides one axis at a time, so the inside corner of
+     * a chair shuts both and the heading is useless. Step towards open floor
+     * for as long as that lasts. A roommate found one of these pockets on
+     * the way to bed, stood in it until the walk timed out, put his own bed
+     * on the blocklist for the day and slept on the sofa instead.
+     */
+    const wedged = work.agent.stalledMinutes > APPROACH.unwedgeMinutes;
+    const out = wedged ? clearingStep(work.agent.mover, MOVEMENT.radius, input.obstacles) : null;
+    const aim = out ?? { x: dx / length, z: dz / length };
     const mover: MoverState = stepMovement(
       work.agent.mover,
-      { x: dx / length, z: dz / length, run: false },
+      { x: aim.x, z: aim.z, run: false },
       step,
       input.obstacles,
     );
@@ -336,7 +367,15 @@ function walk(work: Working, object: ObjectDef, input: AgentsStepInput, minute: 
   }
 
   const walked = work.agent.walkedMinutes + input.dtMinutes;
-  work.agent = { ...work.agent, walkedMinutes: walked };
+  const wasAt = work.agent.wasAt ?? { x: work.agent.mover.x, z: work.agent.mover.z };
+  const gained = Math.hypot(work.agent.mover.x - wasAt.x, work.agent.mover.z - wasAt.z);
+  const moving = gained > APPROACH.progressMetres;
+  work.agent = {
+    ...work.agent,
+    walkedMinutes: walked,
+    stalledMinutes: moving ? 0 : work.agent.stalledMinutes + input.dtMinutes,
+    wasAt: moving ? { x: work.agent.mover.x, z: work.agent.mover.z } : wasAt,
+  };
   // Stuck behind the sofa for long enough is a plan that has failed. The
   // object goes on a short blocklist so the next decision does not walk the
   // same raccoon into the same corner for the rest of the day.
@@ -434,6 +473,35 @@ function noticeMesses(
   }
 }
 
+/**
+ * What the raccoon is doing to its own energy drain right now.
+ *
+ * Lying down stops it and sitting slows it. Without this a roommate burned
+ * energy at the full rate through an eight-hour night and was handed it all
+ * back on waking, so every one of them spent the day pinned at zero, every
+ * decision was a critical-energy decision, and the flat slept through the
+ * afternoon. The numbers are `REST.drain` in `packages/content`.
+ */
+function restScale(
+  agent: Agent,
+  apartment: AiWorld['apartment'],
+): Partial<Record<'energy', number>> {
+  const pose = restingPose(agent, apartment);
+  if (pose === undefined) return {};
+  return { energy: REST.drain[pose] };
+}
+
+/** The pose a raccoon is holding right now, if it is off its feet at all. */
+function restingPose(agent: Agent, apartment: AiWorld['apartment']): 'sit' | 'lie' | undefined {
+  if (agent.activity !== 'using' || agent.targetObjectId === null || agent.verb === null) {
+    return undefined;
+  }
+  const object = objectById(apartment, agent.targetObjectId);
+  if (!object) return undefined;
+  const def = findInteraction(object.kind, agent.verb);
+  return def === undefined ? undefined : restPoseFor(def.anim);
+}
+
 export function stepAgents(state: AgentsState, input: AgentsStepInput): AgentsStepResult {
   const dtHours = hoursBetween(input.previousClock, input.clock);
   const minute = absoluteMinute(input.clock);
@@ -455,11 +523,20 @@ export function stepAgents(state: AgentsState, input: AgentsStepInput): AgentsSt
 
     // Needs and mood move every tick; decisions do not.
     const newDay = input.clock.day !== input.previousClock.day;
-    const drift = driftFor(def);
+    /*
+     * A personality's own tiredness does not follow it into bed: the
+     * hustler's energy drift went on pulling through an eight-hour night,
+     * so the one thing meant to restore energy still lost it.
+     */
+    const lying = restingPose(work.agent, input.apartment) === 'lie';
+    const drift = lying ? { ...driftFor(def), energy: 0 } : driftFor(def);
     work.agent = {
       ...work.agent,
       blockedObjectIds: newDay ? [] : work.agent.blockedObjectIds,
-      needs: stepNeeds(work.agent.needs, dtHours, { gainPerHour: drift }),
+      needs: stepNeeds(work.agent.needs, dtHours, {
+        gainPerHour: drift,
+        rateScale: restScale(work.agent, input.apartment),
+      }),
       mood: {
         valence:
           work.agent.mood.valence +
@@ -505,13 +582,30 @@ export function stepAgents(state: AgentsState, input: AgentsStepInput): AgentsSt
       const chosen = decide(def, work.agent, world, work.reservations, work.rng);
       work.rng = chosen.rng;
       if (chosen.choice) {
-        work.reservations = reserve(work.reservations, chosen.choice.objectId, work.agent.id);
         const spot = objectById(input.apartment, chosen.choice.objectId);
+        /*
+         * Claim a seat, not the whole sofa: two roommates sit down together,
+         * and the one who arrives second takes the other cushion rather than
+         * the one already sat on.
+         */
+        const chosenDef = spot ? findInteraction(spot.kind, chosen.choice.verb) : undefined;
+        const capacity = spot && chosenDef ? restCapacity(spot, chosenDef.anim) : 1;
+        const seat =
+          spot && chosenDef
+            ? freeSeat(spot, chosenDef.anim, seatsTaken(work.reservations, spot.id, work.agent.id))
+            : undefined;
+        work.reservations = reserve(
+          work.reservations,
+          chosen.choice.objectId,
+          work.agent.id,
+          capacity,
+        );
         work.agent = {
           ...work.agent,
           goal: chosen.choice.goal,
           targetObjectId: chosen.choice.objectId,
           verb: chosen.choice.verb,
+          seat: seat ?? seatOf(work.reservations, chosen.choice.objectId, work.agent.id) ?? 0,
           activity: 'walking',
           path: spot
             ? trimRoute(

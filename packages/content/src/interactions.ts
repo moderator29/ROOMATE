@@ -41,10 +41,111 @@ export type InteractionVerb =
   | 'tidy'
   | 'read'
   | 'work'
-  | 'water';
+  | 'water'
+  /** Open the kitchen at an appliance you are standing at. */
+  | 'prepare';
 
 /** The clip the rig should blend to. The scene maps these to real clips. */
 export type AnimHint = 'stand-use' | 'reach' | 'sit' | 'lie' | 'scrub' | 'lean' | 'eat';
+
+/**
+ * Settling onto furniture, in metres and seconds.
+ *
+ * An object says where its cushions are (`RestAnchor`); this says what a
+ * raccoon does with one. Tuning only: the geometry is worked out in
+ * `packages/sim/src/interact/rest.ts`.
+ */
+export const REST = {
+  /** Seconds to lower onto a seat, and to get back up off one. */
+  settleSeconds: 0.6,
+  riseSeconds: 0.45,
+  /**
+   * How far the raccoon's own origin drops below the surface it sits on, so
+   * its backside meets the cushion rather than hovering over it. The legs
+   * fold in front, which is what the drop makes room for.
+   */
+  sitSink: 0.34,
+  /** How far the origin floats over a mattress while lying on it. */
+  lieLift: 0.14,
+  /** Nose to tail while lying down, in metres. */
+  lieLength: 0.95,
+  /** Seat height as a share of a chair's or a stool's own height. */
+  seatFraction: 0.78,
+  /** The least gap between two raccoons sharing one piece of furniture. */
+  seatGap: 0.8,
+  /** Degrees off the floor a sitting raccoon leans back into the cushion. */
+  sitLeanDeg: 6,
+  /**
+   * What being off your feet does to the energy drain while it lasts.
+   *
+   * A raccoon used to burn energy at the full rate through an eight-hour
+   * night and be handed it all back on waking, so every roommate spent the
+   * day pinned at zero energy, every decision was a critical-energy
+   * decision, and the flat slept its way through the afternoon. Lying down
+   * stops the drain.
+   *
+   * Sitting changes nothing on purpose. `sofa-sit` already gives back
+   * barely more energy than its own fifteen minutes cost, and that balance
+   * is what sends a roommate to bed instead of sitting up all night — put a
+   * discount on top of it and the Boss spent nine hours on the sofa and
+   * never went to bed at all.
+   */
+  drain: { sit: 1, lie: 0 },
+} as const;
+
+/** One of the small motions that keep a standing raccoon from being a statue. */
+export type GestureKind = 'look' | 'scratch' | 'shift' | 'tail' | 'yawn' | 'notice';
+
+export const GESTURE_KINDS: readonly GestureKind[] = [
+  'look',
+  'scratch',
+  'shift',
+  'tail',
+  'yawn',
+  'notice',
+];
+
+/**
+ * Idle life: how often a raccoon does something small, how long each one
+ * takes, and what makes one more likely than another.
+ *
+ * The choice is made in the simulation off the seeded RNG and the sim clock,
+ * so every machine sees the same raccoon scratch at the same minute. The
+ * drawing of it costs bone rotations and no draw call at all.
+ */
+export const GESTURES = {
+  /** A raccoon considers doing something small this often, in sim minutes. */
+  everyMinutes: 7,
+  /** Weight of doing nothing at all, against the weights below. */
+  stillWeight: 2.4,
+  /** How long each one runs, in seconds. */
+  seconds: { look: 2.2, scratch: 1.8, shift: 1.6, tail: 1.2, yawn: 2.4, notice: 1 },
+  /** Base weight of each, before personality and needs. */
+  weight: { look: 1, scratch: 0.5, shift: 0.9, tail: 0.7, yawn: 0.2, notice: 0 },
+  /**
+   * What a personality does to those weights. A night owl looks about, a
+   * messy raccoon scratches, a hustler cannot stand still.
+   */
+  byPersonality: {
+    chill: { shift: 1.4, yawn: 1.4 },
+    messy: { scratch: 2.2, tail: 1.3 },
+    hustler: { shift: 1.8, look: 1.4, yawn: 0.5 },
+    nightowl: { look: 1.8, yawn: 1.6 },
+  },
+  /**
+   * Need pressure that reads on the body. Below `whenBelow` the gesture is
+   * multiplied by `times`, so a tired raccoon yawns and a grubby one
+   * scratches without a line of dialogue saying so.
+   */
+  byNeed: [
+    { need: 'energy', whenBelow: 40, gesture: 'yawn', times: 6 },
+    { need: 'hygiene', whenBelow: 40, gesture: 'scratch', times: 3.5 },
+    { need: 'hunger', whenBelow: 35, gesture: 'look', times: 1.8 },
+    { need: 'social', whenBelow: 30, gesture: 'tail', times: 2 },
+  ],
+  /** How close something has to happen for a raccoon to look round, in metres. */
+  noticeMetres: 4.5,
+} as const;
 
 /**
  * A need the raccoon must have room for, or enough of, before the verb is
@@ -143,6 +244,31 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   },
 
   // --- Kitchen ---
+  {
+    /*
+     * The kitchen, reached by walking to the cooker instead of through a
+     * menu. It runs no timer and changes no meter of its own: the raccoon
+     * arrives at the appliance and the cupboards open, and what comes out of
+     * them is the larder's business. `cook-meal` below is the roommates'
+     * own version, which they do on their own time.
+     */
+    id: 'cooker-kitchen',
+    tag: 'Cook',
+    verb: 'prepare',
+    label: 'See what the cupboards will make.',
+    kinds: ['cooker'],
+    /*
+     * A minute, because every interaction takes time and the catalogue's
+     * own test holds that line. It is never actually spent: arriving at the
+     * cooker opens the cupboards instead of starting a timer, and the time
+     * a meal takes is the recipe's.
+     */
+    durationMinutes: 1,
+    needDeltas: {},
+    moneyDelta: 0,
+    cleanlinessDelta: 0,
+    anim: 'stand-use',
+  },
   {
     id: 'cook-meal',
     tag: 'Cook',
@@ -1108,6 +1234,7 @@ export const VERB_LABEL: Readonly<Record<InteractionVerb, string>> = {
   read: 'Read',
   work: 'Work',
   water: 'Water',
+  prepare: 'Cook',
 };
 
 /**
@@ -1236,6 +1363,15 @@ export const APPROACH = {
   easeFloor: 0.35,
   /** Less gain than this, in metres, is not progress worth counting. */
   progressMetres: 0.06,
+  /**
+   * Sim minutes of getting nowhere before the raccoon steps towards open
+   * floor instead of into whatever it is standing against.
+   *
+   * Collision slides one axis at a time, so the inside corner of a chair is
+   * a pocket where both axes are shut and the steering can do nothing. Well
+   * under `giveUpMinutes`: one try at getting out, then give up honestly.
+   */
+  unwedgeMinutes: 0.7,
   /**
    * Sim minutes of no progress before the walk gives up. The day runs at
    * two thirds of a sim minute a real second, so this is about three real

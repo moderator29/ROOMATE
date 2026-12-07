@@ -28,6 +28,7 @@ import type { SimClock } from '../clock/clock.js';
 import { daysUntilRent } from '../economy/household.js';
 import { interactionsForKind } from '../interact/catalogue.js';
 import { gateRefusal, interactSpot, type HouseholdState } from '../interact/interact.js';
+import { restCapacity } from '../interact/rest.js';
 import { scheduleBias } from './schedule.js';
 import { isFreeFor, type Reservations } from './reservations.js';
 import type { Agent, Mess } from './types.js';
@@ -120,10 +121,16 @@ export function targetFor(
   let bestCost = Number.POSITIVE_INFINITY;
 
   for (const object of world.apartment.objects) {
-    if (!isFreeFor(reservations, object.id, agent.id)) continue;
     if (agent.blockedObjectIds.includes(object.id)) continue;
     for (const def of interactionsForKind(object.kind)) {
       if (!wanted.includes(def.verb)) continue;
+      /*
+       * Room for this raccoon depends on what it means to do: a sofa seats
+       * two who want to sit and only one who wants to lie down on it.
+       * Checking the object rather than the seat had the whole sofa claimed
+       * by the first raccoon to sit on it, so the flat never sat together.
+       */
+      if (!isFreeFor(reservations, object.id, agent.id, restCapacity(object, def.anim))) continue;
       if (gateRefusal(def, agent.needs) !== undefined) continue;
       if (def.moneyDelta < 0 && world.household.balance + def.moneyDelta < 0) continue;
 

@@ -1,0 +1,171 @@
+/**
+ * Where a raccoon ends up when it sits, naps or sleeps.
+ *
+ * `interactAt` is a place to stand beside a thing: right for a fridge, wrong
+ * for a sofa. Every sit, nap and night's sleep used it, so the raccoon
+ * walked to the floor in front of the sofa and played a sitting pose on the
+ * carpet while the panel read "Sit Down, the sofa". This is the other half:
+ * the spot *on* the furniture, its height off the floor, which way the
+ * raccoon faces once it is there, and which cushion of a two-seater is free.
+ *
+ * Pure geometry. The numbers come from `REST` in `packages/content` and the
+ * anchors from the apartment data; nothing here reads a clock or a random
+ * number, so the client's prediction and the server's answer agree.
+ */
+
+import {
+  REST,
+  type AnimHint,
+  type ObjectDef,
+  type RestAnchor,
+  type RestPose,
+} from '@roomate/content';
+
+const DEG = Math.PI / 180;
+
+/** Whether this clip is something you do on a thing rather than beside it. */
+export function isRestAnim(anim: AnimHint): boolean {
+  return anim === 'sit' || anim === 'lie';
+}
+
+/** The pose a clip settles into, or undefined when it keeps the raccoon up. */
+export function restPoseFor(anim: AnimHint): RestPose | undefined {
+  return anim === 'sit' || anim === 'lie' ? anim : undefined;
+}
+
+/**
+ * The anchors an object offers for one pose.
+ *
+ * Authored anchors win. Without them a chair and a stool get one derived
+ * from the footprint — the middle of the seat, at a share of the object's
+ * own height, facing the way the object is turned, which is the way its
+ * back is drawn away from. Anything else offers nowhere to sit, and the
+ * caller falls back to the standing point it always used.
+ */
+export function restAnchorsFor(object: ObjectDef, pose: RestPose): readonly RestAnchor[] {
+  const authored = object.restAt?.filter((anchor) => anchor.pose === pose) ?? [];
+  if (authored.length > 0) return authored;
+  if (pose !== 'sit') return [];
+  if (object.kind !== 'chair' && object.kind !== 'stool') return [];
+  return [
+    {
+      x: object.x,
+      z: object.z,
+      surfaceY: (object.elevation ?? 0) + object.height * REST.seatFraction,
+      facing: object.rotation,
+      pose: 'sit',
+    },
+  ];
+}
+
+/**
+ * How many raccoons this object takes at once in this pose.
+ *
+ * A 2.2 m sofa carries two sitters and one sleeper: a sit can share, a
+ * lie-down takes the whole thing. One for everything else, which is what
+ * keeps two raccoons off one cooker.
+ */
+export function restCapacity(object: ObjectDef, anim: AnimHint): number {
+  const pose = restPoseFor(anim);
+  if (pose === undefined) return 1;
+  if (pose === 'lie') return 1;
+  return Math.max(1, restAnchorsFor(object, pose).length);
+}
+
+/** The anchor at this seat index, wrapping so a stale index is never empty. */
+export function restAnchorAt(
+  object: ObjectDef,
+  anim: AnimHint,
+  seat: number,
+): RestAnchor | undefined {
+  const pose = restPoseFor(anim);
+  if (pose === undefined) return undefined;
+  const anchors = restAnchorsFor(object, pose);
+  if (anchors.length === 0) return undefined;
+  const index = ((Math.trunc(seat) % anchors.length) + anchors.length) % anchors.length;
+  return anchors[index];
+}
+
+/** Where the body lies: its head, and the point its own origin goes. */
+export interface RestFrame {
+  /** The raccoon's own origin: its feet, or where they would be. */
+  readonly origin: { readonly x: number; readonly y: number; readonly z: number };
+  /** Where the head ends up. A pillow test is about this, not the origin. */
+  readonly head: { readonly x: number; readonly z: number };
+  /** Radians, 0 is +Z, as the mover reports facing. */
+  readonly facing: number;
+  readonly pose: RestPose;
+}
+
+/**
+ * Turn an anchor into the frame the rig draws.
+ *
+ * Sitting, the anchor is the seat itself and the origin drops below it by
+ * `REST.sitSink`, which is the room the folded legs take up in front. Lying
+ * down, the anchor is the pillow: the body runs from there along `facing`
+ * for `REST.lieLength`, so the origin — the feet — is at the far end and
+ * the head is on the pillow where it was authored.
+ */
+export function restFrame(anchor: RestAnchor): RestFrame {
+  const facing = anchor.facing * DEG;
+  if (anchor.pose === 'sit') {
+    return {
+      origin: { x: anchor.x, y: Math.max(0, anchor.surfaceY - REST.sitSink), z: anchor.z },
+      head: { x: anchor.x, z: anchor.z },
+      facing,
+      pose: 'sit',
+    };
+  }
+  const ahead = { x: Math.sin(facing), z: Math.cos(facing) };
+  return {
+    origin: {
+      x: anchor.x + ahead.x * REST.lieLength,
+      y: anchor.surfaceY + REST.lieLift,
+      z: anchor.z + ahead.z * REST.lieLength,
+    },
+    head: { x: anchor.x, z: anchor.z },
+    facing,
+    pose: 'lie',
+  };
+}
+
+/** The frame for one raccoon's seat on one object, if it has one at all. */
+export function restFrameFor(
+  object: ObjectDef,
+  anim: AnimHint,
+  seat: number,
+): RestFrame | undefined {
+  const anchor = restAnchorAt(object, anim, seat);
+  return anchor === undefined ? undefined : restFrame(anchor);
+}
+
+/**
+ * The lowest seat index nobody else is on, or undefined when they are all
+ * taken. Two raccoons must never end up inside each other.
+ */
+export function freeSeat(
+  object: ObjectDef,
+  anim: AnimHint,
+  taken: readonly number[],
+): number | undefined {
+  const capacity = restCapacity(object, anim);
+  for (let seat = 0; seat < capacity; seat += 1) {
+    if (!taken.includes(seat)) return seat;
+  }
+  return undefined;
+}
+
+/** Metres between two seats of the same object. A sofa's two must not share. */
+export function seatSpread(object: ObjectDef): number {
+  const anchors = restAnchorsFor(object, 'sit');
+  let least = Number.POSITIVE_INFINITY;
+  for (let i = 0; i < anchors.length; i += 1) {
+    for (let j = i + 1; j < anchors.length; j += 1) {
+      const a = anchors[i];
+      const b = anchors[j];
+      if (a === undefined || b === undefined) continue;
+      least = Math.min(least, Math.hypot(a.x - b.x, a.z - b.z));
+    }
+  }
+  return least;
+}

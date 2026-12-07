@@ -20,11 +20,13 @@ import {
   APPROACH,
   INCIDENTAL_KINDS,
   INTERACT,
+  MOVEMENT,
   type ApartmentDef,
   type InteractionVerb,
   type ObjectDef,
 } from '@roomate/content';
 import type { MoveInput } from '../core/movement.js';
+import { clearingStep, type Obstacles } from '../world/collision.js';
 import { routeBetween, WAYPOINT_REACH, type Point } from '../ai/navigate.js';
 import { interactionsForKind } from './catalogue.js';
 import { interactSpot } from './interact.js';
@@ -158,13 +160,16 @@ export function facingTarget(approach: ApproachState, actor: ApproachActor): boo
 /**
  * One step of the walk.
  *
- * `elapsedMinutes` is sim minutes since the last step, and is only used to
- * decide when a raccoon who is making no headway should give up.
+ * `obstacles` is optional only so the unit tests that drive the controller
+ * without a flat still compile; with it, a raccoon that has wedged itself in
+ * the inside corner of a chair steps out instead of standing there until the
+ * walk times out.
  */
 export function stepApproach(
   approach: ApproachState,
   actor: ApproachActor,
   elapsedMinutes: number,
+  obstacles?: Obstacles,
 ): ApproachStep {
   const path = trimPath(approach.path, actor);
   const toSpot = distance(approach.spot, actor);
@@ -198,19 +203,21 @@ export function stepApproach(
   if (walkedMinutes > APPROACH.maxWalkMinutes) return { kind: 'stuck' };
 
   const heading = path[0] ?? approach.spot;
-  return {
-    kind: 'moving',
-    approach: {
-      ...approach,
-      path,
-      phase: 'walking',
-      was: { x: actor.x, z: actor.z },
-      movedSinceCheck: moving ? 0 : walked,
-      stalledMinutes,
-      walkedMinutes,
-    },
-    intent: walkTowards(heading, actor, toSpot),
+  const next: ApproachState = {
+    ...approach,
+    path,
+    phase: 'walking',
+    was: { x: actor.x, z: actor.z },
+    movedSinceCheck: moving ? 0 : walked,
+    stalledMinutes,
+    walkedMinutes,
   };
+  // Getting nowhere: step towards open floor rather than on into the corner.
+  if (!moving && stalledMinutes > APPROACH.unwedgeMinutes && obstacles !== undefined) {
+    const out = clearingStep({ x: actor.x, z: actor.z }, MOVEMENT.radius, obstacles);
+    if (out !== null) return { kind: 'moving', approach: next, intent: { ...out, run: false } };
+  }
+  return { kind: 'moving', approach: next, intent: walkTowards(heading, actor, toSpot) };
 }
 
 /**

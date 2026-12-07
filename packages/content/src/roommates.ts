@@ -74,7 +74,11 @@ export const ROOMMATES: readonly RoommateDef[] = [
       { fromHour: 12, toHour: 13, bias: { eat: 1.8, social: 1.3 } },
       { fromHour: 13, toHour: 18, bias: { work: 1.6, tidy: 1.1, sleep: 0.3 } },
       { fromHour: 18, toHour: 22, bias: { social: 1.5, fun: 1.3, eat: 1.3 } },
-      { fromHour: 22, toHour: 6, bias: { sleep: 1.8, work: 0.4, fun: 0.5 } },
+      // Social is damped with the rest of it: sitting about is what a
+      // raccoon does of an evening, not at three in the morning. Without it
+      // the Boss sat on the sofa from half eight until dawn and never went
+      // to bed, because a sit scores on company and company was awake.
+      { fromHour: 22, toHour: 6, bias: { sleep: 1.8, work: 0.4, fun: 0.5, social: 0.5 } },
     ],
   },
   {
@@ -91,7 +95,7 @@ export const ROOMMATES: readonly RoommateDef[] = [
       { fromHour: 13, toHour: 14, bias: { eat: 1.8 } },
       { fromHour: 14, toHour: 19, bias: { work: 1.4, tidy: 1.3, sleep: 0.3 } },
       { fromHour: 19, toHour: 23, bias: { fun: 1.3, social: 1.2, tidy: 1.2 } },
-      { fromHour: 23, toHour: 7, bias: { sleep: 1.8, work: 0.3, fun: 0.5 } },
+      { fromHour: 23, toHour: 7, bias: { sleep: 1.8, work: 0.3, fun: 0.5, social: 0.5 } },
     ],
   },
   {
@@ -149,6 +153,17 @@ export const AI = {
    * never goes to bed, which reads as nobody living there.
    */
   bedtimePressure: 0.45,
+  /**
+   * The longest a roommate sleeps outside their own sleeping hours.
+   *
+   * A night in bed is 420 minutes and a daytime collapse used the whole
+   * block: the Boss ran his energy down by lunchtime, went to bed at
+   * twenty past twelve and slept until seven in the evening, which is
+   * exactly the "sleeping mostly" the founder watched. In the small hours
+   * that length is a night; at noon it is most of a day, so out of hours it
+   * is a kip and they are back up.
+   */
+  daytimeSleepMinutes: 120,
   /** A need past the critical band outranks any errand, by this much. */
   criticalBoost: 2,
   /** Choose among this many top-scoring goals, weighted, not the maximum. */

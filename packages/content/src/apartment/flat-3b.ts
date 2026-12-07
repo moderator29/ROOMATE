@@ -288,6 +288,19 @@ export const FLAT_3B: ApartmentDef = {
       solid: true,
       verbs: ['use'],
       interactAt: { x: 4.2, z: 3.1, facing: 0 },
+      /*
+       * Two cushions and a lie-down, measured off the sofa the scene draws:
+       * its seat cushions sit at 0.66 m, their middles 0.48 m either side of
+       * the frame's centre, and the sofa is turned to face the television.
+       * `interactAt` above is the floor in front — where a raccoon stands on
+       * the way to one of these, never where it ends up.
+       */
+      restAt: [
+        { x: 3.72, z: 3.84, surfaceY: 0.66, facing: 180, pose: 'sit' },
+        { x: 4.68, z: 3.84, surfaceY: 0.66, facing: 180, pose: 'sit' },
+        // A nap runs along the sofa, head on the left-hand arm.
+        { x: 3.35, z: 3.84, surfaceY: 0.66, facing: 90, pose: 'lie' },
+      ],
     },
     {
       id: 'coffee-table',
@@ -867,6 +880,9 @@ export const FLAT_3B: ApartmentDef = {
       solid: true,
       verbs: ['use'],
       interactAt: { x: 2.25, z: 7.5, facing: 270 },
+      // Head on the pillow, feet towards the foot of the bed. The quilt
+      // the scene lays reaches 0.56 m and the pillow sits at z 6.88.
+      restAt: [{ x: 1.2, z: 6.88, surfaceY: 0.56, facing: 0, pose: 'lie' }],
     },
     {
       id: 'rug-bedroom-a',
@@ -917,7 +933,9 @@ export const FLAT_3B: ApartmentDef = {
       width: 0.42,
       depth: 0.42,
       height: 0.85,
-      rotation: 180,
+      // A chair's back is drawn on its -Z side, so its rotation is the way
+      // whoever sits in it looks. This one was turned away from its own desk.
+      rotation: 0,
       solid: false,
     },
     {
@@ -1039,6 +1057,9 @@ export const FLAT_3B: ApartmentDef = {
       solid: true,
       verbs: ['use'],
       interactAt: { x: 5.85, z: 7.5, facing: 90 },
+      // Head on the pillow, feet towards the foot of the bed. The quilt
+      // the scene lays reaches 0.56 m and the pillow sits at z 6.88.
+      restAt: [{ x: 6.8, z: 6.88, surfaceY: 0.56, facing: 0, pose: 'lie' }],
     },
     {
       id: 'rug-bedroom-b',

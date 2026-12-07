@@ -55,6 +55,11 @@ export interface Agent {
   readonly goal: GoalId | null;
   readonly targetObjectId: string | null;
   readonly verb: InteractionVerb | null;
+  /**
+   * Which seat of the target this raccoon has claimed. Only a sofa has more
+   * than one; everything else is seat 0 and always was.
+   */
+  readonly seat: number;
   readonly activity: AgentActivity;
   /** Sim minutes left of the interaction in hand. */
   readonly remainingMinutes: number;
@@ -64,6 +69,10 @@ export interface Agent {
   readonly path: readonly Point[];
   /** Sim minutes spent walking to the current target, for the give-up timer. */
   readonly walkedMinutes: number;
+  /** Sim minutes of that walk spent getting nowhere, for the unwedge. */
+  readonly stalledMinutes: number;
+  /** Where the walk last measured him, to tell progress from standing still. */
+  readonly wasAt: Point | null;
   /** Absolute sim minute this agent may next re-decide. */
   readonly nextDecisionMinute: number;
   /** Objects this raccoon could not reach today, so it stops trying. */

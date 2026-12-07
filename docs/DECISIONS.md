@@ -1433,12 +1433,24 @@ after rent is about 645.
   home. The biggest possible night, with a second round bought, is 340 —
   still inside one week's surplus. A careful raccoon goes out weekly.
 
-**A price is resolved from the definition, server-side, and never travels
-on a client message.** `actOnSpell` reads `costMinor` off the action and
-`quoteNight` builds the quote out of `LIFE.night`. The client says "I did
-this" and how many roommates came; what it cost is worked out from the
-data. The only figure that goes the other way is what is in the purse, and
-all that can do is get a player refused for something they could afford.
+**A price is resolved from the definition and never travels on a client
+message.** `actOnSpell` reads `costMinor` off the action and `quoteNight`
+builds the quote out of `LIFE.night`. The client says "I did this" and how
+many roommates came; what it cost is worked out from the data. The only
+figure that goes the other way is what is in the purse, and all that can do
+is get a player refused for something they could afford.
+
+To be exact about what is true today, because the rest of this entry is
+precise and this part was not: there is **no server path for a Spell yet**.
+The purse, the Spell and the bonds all live in `localStorage` and the
+browser applies the deltas, the same as the rest of the shell. So the
+guarantee above is a property of *where the number comes from*, which holds,
+and not yet of *who computes it*, which does not. The standing rule — a
+venue, fare or pay multiplier is resolved server-side from its own data and
+never travels on a client message — is satisfied in shape and owed in
+substance. When the multiplayer seam reaches money, a Spell's prices move
+behind it unchanged, because they are already read from the definition
+rather than sent.
 
 **The others feel it.** `burdenOf` turns the days a raccoon is away into
 their share of the rent — `ECONOMY.rentAmount / rentEveryDays / 3`, about

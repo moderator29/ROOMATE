@@ -41,7 +41,16 @@ export const PERSONALITIES: readonly PersonalityDef[] = [
     id: 'hustler',
     name: 'Hustler',
     blurb: 'Three jobs, one nap, zero regrets.',
-    drift: { energy: -2, hygiene: 0, fun: -1, social: 1 },
+    /*
+     * Energy was -2. On top of the need's own 4 a sim hour that is a full
+     * bar in under seventeen hours, and the Boss's waking day is sixteen:
+     * he reached bedtime on empty every single day, which pinned him in the
+     * critical band, made every decision a critical-energy decision and had
+     * him sleeping through the afternoon. A personality should colour a day,
+     * not spend the whole meter. -1 leaves him the most tired of the three
+     * with about twenty points in hand at bedtime.
+     */
+    drift: { energy: -1, hygiene: 0, fun: -1, social: 1 },
   },
   {
     id: 'nightowl',

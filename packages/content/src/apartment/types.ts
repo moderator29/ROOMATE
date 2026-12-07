@@ -80,6 +80,40 @@ export interface InteractionPoint {
   readonly facing: number;
 }
 
+/** The shape a raccoon holds while it is on an object rather than beside it. */
+export type RestPose = 'sit' | 'lie';
+
+/**
+ * A place to *be* on an object, as opposed to `interactAt`, which is a place
+ * to stand beside one.
+ *
+ * `interactAt` is right for opening a fridge and wrong for sitting down: a
+ * sit, a nap and a night's sleep all used it, so the raccoon walked to the
+ * floor in front of the sofa and played a sitting pose there. A rest anchor
+ * is where the raccoon ends up once it has arrived — on the cushion, on the
+ * mattress — with the height off the floor and the way it ends up looking.
+ *
+ * Several anchors means several raccoons: a 2.2 m sofa carries one per
+ * cushion, so two roommates sit together instead of inside each other.
+ */
+export interface RestAnchor {
+  /** Where the raccoon's own origin goes, in metres. */
+  readonly x: number;
+  readonly z: number;
+  /**
+   * Metres from the floor to the surface being settled onto: a cushion top,
+   * a mattress top. How the raccoon is placed against it is the pose's
+   * business, not the data's.
+   */
+  readonly surfaceY: number;
+  /**
+   * Degrees the raccoon faces once settled, 0 is +Z. A seat faces out of
+   * the furniture; lying down it runs from the head towards the feet.
+   */
+  readonly facing: number;
+  readonly pose: RestPose;
+}
+
 /** Where a floating action tag or speech bubble hangs, in world metres. */
 export interface TagAnchor {
   readonly x: number;
@@ -168,6 +202,11 @@ export interface ObjectDef {
   readonly solid: boolean;
   readonly verbs?: readonly Verb[];
   readonly interactAt?: InteractionPoint;
+  /**
+   * Where a raccoon settles *on* this object once it has walked up to it.
+   * Left out, the rules derive one from the footprint for anything sittable.
+   */
+  readonly restAt?: readonly RestAnchor[];
   /**
    * Where the interface hangs this object's action tag. Left out, it is
    * worked out from the footprint by `tagAnchor`.

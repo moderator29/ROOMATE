@@ -883,3 +883,206 @@ layer costing 4 to 6 of them.
      outdoors and no contact shadow, so he has no volume. Fix with 99 and a
      slight camera pitch-down.
      *small* — `scene/lighting/`, `scene/CameraRig.tsx`
+
+---
+
+## 5. The characters
+
+Fifteen named raccoons arrived in `docs/refs/characters/roster/` on three
+sheets, plus eight single T-poses of service roles. They are the most
+valuable thing the founder has sent since the apartment boards, because each
+one implies a job, a routine, a place and a relationship. Three sheets:
+services — the Night Nurse, the Landlord, the Delivery Rider, the Meter Man,
+the Neighbour Auntie; city — the Student, the Influencer, the Musician, the
+Tech Bro, the Banker; flatmates — the Bill-Payer, the Freeloader, the Crypto
+Degen, the Night Owl, the Gym Bro. The T-poses add a shopkeeper, a cook, a
+server, a caretaker, a meter reader and a rider.
+
+**What I am matching.** Crisp grey and cream fur with a hard black mask,
+clean silhouettes, one strong garment colour each, chunky paws, a banded tail
+that reads at a distance. What is in the build is none of that.
+
+125. **The playable raccoon does not look like the approved raccoons.** ★
+     Side by side with any T-pose, the model in the game is a dark brown mass
+     with shell-shaped fur clumps, almost no mask contrast, no clothing, and
+     a gold chain standing in for character. Re-generate or re-shade the three
+     playable models against the sheets: light face, dark mask, grey body,
+     short even fur, and clothes. This is the highest-value art fix in the
+     project.
+     *large* — `apps/client/public/assets/raccoon/`, `scene/studio/characterMaterial.ts`
+
+126. **Clothing must be a layer, not baked into the model.** ★
+     Fifteen characters times a wardrobe is not fifteen models. One body, one
+     head, and garment meshes on sockets — `scene/WornItems.tsx` and
+     `wearSockets.ts` already do this for worn items. Every roster character
+     then becomes data: body tint, garment set, accessory.
+     *large* — `scene/WornItems.tsx`, `packages/content/src/characters.ts`
+
+127. **Redraw every garment logo-free.** ★
+     The reference sheets carry trainers with a brand-shaped swoosh, a smiley
+     patch, and a jacket badge that reads as real text. CLAUDE.md §12 forbids
+     anything with a logo and `NAMING.md` forbids lifted labels. Our versions
+     keep the silhouette and the colour and carry our own marks.
+     *small* — art direction, `docs/refs/characters/README.md`
+
+128. **The Meter Man's overall says METER MAN on it in English.**
+     A readable English word on a garment is a localisation problem in a game
+     that launches globally. Replace with a symbol — a dial glyph — on a
+     badge. Same for any other lettering on clothing.
+     *tiny* — character art
+
+129. **Ask the founder about the Neighbour Auntie's dress.**
+     The wax-print dress and headwrap are the most characterful thing on the
+     sheets and the most country-specific. CLAUDE.md §5 says no
+     country-specific setting in base content; `global/02-COUNTRY-PACK-SCHEMA.md`
+     says culture arrives as packs. My recommendation: keep her silhouette and
+     warmth in base, make the pattern an invented geometric print, and let a
+     pack swap it. This is his call, not ours.
+     *small* — `docs/DECISIONS.md`
+
+130. **Everybody wears sunglasses, which kills the eyes.** ★
+     Eyes are how a cartoon character acts. On the sheets, only the Student
+     has visible eyes and he is instantly the most readable. Make sunglasses
+     an accessory a player chooses, not the default face, and give every
+     character real eyes with a blink and a look-at.
+     *medium* — `scene/CharacterRig.tsx`, `packages/content/src/characters.ts`
+
+131. **A look-at, so characters notice you.**
+     Head and eye tracking toward the nearest raccoon within three metres,
+     with a limit and a soft return. One of the cheapest things that makes a
+     crowd feel like people rather than props.
+     *small* — `scene/CharacterRig.tsx`
+
+132. **Blink, breathe, shift weight.**
+     The idle is one clip. Three additive layers — a blink on a random timer,
+     a chest rise, a weight shift every few seconds — stop the standing pose
+     reading as paused.
+     *medium* — `scene/studio/idlePose.ts`
+
+133. **A personal idle per character.** ★
+     The Gym Bro rolls his shoulders, the Night Owl yawns, the Influencer
+     checks a phone, the Landlord taps a foot, the Student adjusts glasses.
+     One extra idle clip per character is the difference between a cast and a
+     palette swap.
+     *medium* — `scene/studio/idlePose.ts`, `packages/content/src/characters.ts`
+
+134. **A walk per body type.**
+     The Gym Bro and the Student should not share a walk. Three gait
+     variations — heavy, ordinary, light — selected by build, is cheap and
+     reads at any distance.
+     *medium* — `scene/CharacterRig.tsx`
+
+135. **The rig cannot lean, lie down, stretch or react.**
+     Noted in `TODO.md` as owned by nobody. The verbs the game already needs:
+     sit, lie, lean on a wall, reach to a shelf, carry with two arms, recoil,
+     cheer, slump. Eight poses is a week and it unlocks half the FEEL file.
+     *large* — `scene/studio/`, `packages/sim`
+
+136. **Give every character a line they always say.**
+     One greeting, one refusal, one goodbye, written in their own voice, is
+     what made the six shop keepers work. Extend to the whole cast.
+     *small* — `packages/content/src/`
+
+137. **The Landlord is the game's antagonist and should be felt weekly.** ★
+     He knocks on rent day, he is in the stairwell when you are late, he
+     leaves a notice on the door. He should never be a screen. The character
+     art already exists and is the strongest on the sheets.
+     *large* — `packages/sim`, `packages/content/src/`
+
+138. **The Night Nurse belongs at the Mend, and at your door.**
+     The illness system is built and tested with no place to happen. She is
+     the face of it: she checks you in, she tells you what it will cost, and
+     if a flatmate calls her she comes to the flat.
+     *medium* — `packages/sim/src/life`, `packages/content/src/city/places.ts`
+
+139. **The Meter Man is a bill with a doorbell.**
+     He arrives unannounced, reads the meter, and the next bill reflects what
+     the flat actually used. It turns an invisible standing job into an
+     event with a face.
+     *medium* — `packages/sim`, `packages/content/src/`
+
+140. **The Delivery Rider makes the shop physical.**
+     Order from the Larder, the moped arrives in four minutes of game time,
+     you meet him at the door, you carry the bag to the kitchen. Groceries
+     stop being a number going up.
+     *medium* — `packages/sim`, `world/`
+
+141. **The Neighbour Auntie is the flat's memory.**
+     She knows everything: who came in late, who the Landlord is chasing, what
+     the last tenant did. She is how a player learns the block's history and
+     she makes the landing somewhere to stop.
+     *medium* — `packages/content/src/building/`
+
+142. **The Student, the Musician and the Influencer are the social layer.**
+     They are the raccoons you meet out: at the Night Class, at the Tin
+     Lantern, on the step. Give each a place they are reliably found and a
+     thing they want, so going out has a point beyond a Spell.
+     *large* — `packages/sim/src/life`, `packages/content/src/city/`
+
+143. **The Banker and the Tech Bro are the money layer.**
+     One lends, one offers something that sounds too good. They give the Stash
+     and the Trail a face and make a financial decision into a conversation.
+     *medium* — `packages/sim`, `screens/StashScreen.tsx`
+
+144. **The Crypto Degen is a cautionary tale, not a feature.**
+     He is a fine character and a dangerous mechanic. Nothing in ROOMATE may
+     read as real speculation or as anything that costs real money. He should
+     lose, visibly and funnily, and never be an earn path the player is
+     nudged toward.
+     *small* — `docs/DECISIONS.md`, `packages/content/src/`
+
+145. **The Gym Bro and the Night Owl are the two halves of the clock.**
+     One is up at six, one is up at two. Use them to teach the day: whoever is
+     awake when you are tells you what hour it is without a clock.
+     *medium* — `packages/sim`
+
+146. **The Freeloader should actually take your food.**
+     He is the flat's comedy engine and currently a tagline. Let him eat what
+     you cooked, use your things, and leave the washing up — all visible, all
+     reversible, all worth an argument.
+     *medium* — `packages/sim`
+
+147. **Keepers, flatmates and the player should be one raccoon.**
+     Raised in `IDEAS.md` and still true: three lanes drew three stand-ins
+     while the real rig sat unused. One rig, instanced, everywhere.
+     *medium* — `scene/CharacterRig.tsx`
+
+148. **Nameplates should carry mood, job and relationship.**
+     Today a nameplate is a name. One small glyph for what they are doing, one
+     for how they feel about you. A crowd becomes readable at a glance.
+     *small* — `hud/Nameplates.tsx`
+
+149. **Speech bubbles over heads, for everyone.**
+     `SpeechLayer.tsx` exists. Flatmates, keepers and passers-by should all
+     use it, briefly, in the world — not in a sheet. Reference 05 shows the
+     technique: a named speaker and a short line.
+     *small* — `hud/SpeechLayer.tsx`
+
+150. **A reaction pose slot.**
+     Proposed in `IDEAS.md` as a second pose slot and still unbuilt. Without
+     it nobody can flinch, cheer, or look at a thing, and every emotional beat
+     in the game lands on a text line instead of a body.
+     *medium* — `scene/studio/gesturePose.ts`
+
+151. **Faces need three expressions, minimum.**
+     Neutral, pleased, fed up. Even as a two-texture swap on the face material
+     it transforms how a conversation reads.
+     *medium* — `scene/studio/characterMaterial.ts`
+
+152. **Characters should carry what they are about.**
+     The Rider has a bag, the Cook has a pan, the Caretaker has a bucket, the
+     Student has a folder. `CarriedThing.tsx` already parents objects to the
+     hand socket — use it for NPCs too, and the cast reads at a distance.
+     *small* — `scene/CarriedThing.tsx`
+
+153. **Write a one-page bible per character and keep it in content.**
+     Name, age-feel, job, where they are found, what they want, what they fear,
+     three lines they say, what they look like. Fifteen pages, written once,
+     and every lane stops inventing them separately.
+     *medium* — `docs/world/`, `packages/content/src/characters.ts`
+
+154. **A relationship that is visible on the body.**
+     A raccoon who likes you stands closer and turns toward you; one who does
+     not keeps a metre and turns away. Proximity and facing are free and they
+     say more than a bond number.
+     *medium* — `packages/sim`, `scene/Roommates.tsx`

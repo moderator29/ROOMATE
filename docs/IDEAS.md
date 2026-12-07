@@ -1156,3 +1156,40 @@ Five, cheapest first. None is in flight; all need a yes.
   little and unlocks the better shift instead of a bare level gate — would
   make a week of the same job feel like a career rather than a loop. Small in
   the data, and it would replace the level gate on the showroom.
+
+## Coordinator round, 2026-12-07
+
+- **A barrel guard in CI, not in a reviewer's head.** Three times this round a
+  lane committed a file that imports something whose export line was still
+  only in the working tree, and each time the first thing to notice was the
+  production build. A tiny check — build the committed tree, not the working
+  tree, and refuse the push if it fails — turns a founder-visible outage into
+  a message to one lane. Small: it is a `git worktree` of the exact SHA, a
+  clean install and `pnpm build`, which is what I now do by hand before every
+  push. Worth making it a script so it is one command and never skipped.
+- **The flat should notice an empty fridge before the raccoon faints.** The
+  larder knows what is in the house and the needs curve knows hunger falls 132
+  points a day, so the game can say "there is nothing in for tomorrow" on the
+  day recap rather than letting a player discover it at 2am with the shops
+  shut. Small: one derived line on a card that already exists, and it turns
+  the shopping trip into something you plan instead of something you panic
+  about.
+- **A Spell should be able to ruin a chore, not just add a burden.** Lane Q's
+  burden is a flat load the other roommates carry while somebody is ill or
+  inside. The funnier and more alive version is a Spell that reaches into the
+  chore board: the washing-up stays undone for three days because the raccoon
+  who always does it is in the Watchhouse, and the flat's cleanliness grade
+  carries the mark. Medium: the hook exists on both sides, it is the join that
+  is missing.
+- **One "why can't I?" line instead of a silent refusal.** Several systems now
+  return `{ ok: false, reason }` — the shops, the send guard, the kitchen, the
+  rides — and the interface mostly drops the reason on the floor. A single
+  toast that always shows the reason the rules gave, in the rules' own words,
+  would make every refusal in the game legible for the price of one component.
+  Small, and it is the cheapest way to stop the game feeling broken when it is
+  merely saying no.
+- **Shop hours should be visible before the walk, not after it.** The founder
+  hit a shut shop and got nothing. Beyond fixing the door, the map pin itself
+  should carry "opens at" so a player never spends a sim hour walking to a
+  closed door. Small: the data is already in `venue.hours` and the pin is
+  already drawn.

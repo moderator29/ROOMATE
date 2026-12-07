@@ -2826,3 +2826,233 @@ The retail layer on Market Row: six venues, one catalogue, one purchase path.
       The market lane's tabletop is a low canopy and anything behind it is
       hidden. It wants one owner for that whole stall, not two lanes drawing
       furniture at the same spot.
+
+---
+
+# Session of 2026-12-07: every message he sent, and what is not done
+
+He asked for this pass directly: *"check entire session works not done that
+need elaborations etc flow … check everything I have sent you in this
+session okay what not done and upgrade and update it in todo list"*.
+
+So this section is organised by **his messages, in the order he sent
+them**, not by our lanes. Under each is what landed, and what did not.
+Nothing is ticked because a lane said so: a `[x]` here means it is on
+`main`, it built, it deployed, and somebody looked at it.
+
+All three lanes and Lane P were stopped mid-sentence at his instruction.
+Their work is committed green (`a3c21e2`, `ca8f7cb`, `c32351a`) but
+**stopped is not finished**, and the unfinished halves are listed below.
+
+---
+
+## His message 1 — the bugs, and six new lives
+
+> Like the shops are not opening, thr wall frame blinking, character
+> sleeping mostly etc … I notice the raccoon sit and sleep on floor
+> instead on the sofa
+
+- [x] **Shops would not open.** `buildingFor` matched a building's
+      `venue.ref`; the market hall's ref belonged to the market's own rules,
+      so the market had no counter at all. It matches by address now, and a
+      shut shop says when it opens instead of a keeper refusing to haggle.
+- [x] **The raccoon sat and slept on the floor.** `restAt` seats him on the
+      cushion. Proof: `docs/screens/laneP/phone-sit-sofa.png`.
+- [ ] **The wall frame still blinks.** Never started by any lane. He named
+      it in his first message of the day and it has been carried in the
+      queue since without an owner picking it up. It is z-fighting between
+      the frame and the wall it hangs on, almost certainly two coplanar
+      faces at the same depth; the fix is a depth offset or a decal, and it
+      is small. **This is the oldest unaddressed thing he has reported.**
+- [~] **"Add more moves flows and make it feel alive".** The rig can sit,
+      rest and carry. It cannot lean, lie down, stretch, react, or idle
+      differently depending on mood. No lane holds this.
+
+### The six life experiences
+
+> 1. Hospital and sickness 2. Nightlife 3. Neighbour disputes 4. Police and
+> custody 5. Prison 6. School and university
+
+- [x] The rules are built, tested and on `main` (`packages/sim/src/life`),
+      and the Spell tick runs whether or not its screen is open.
+- [x] They have a door: the pause screen's way map wires `life`, and a tile
+      with nothing behind it is not drawn at all (`WAY_NOT_YET`). That is
+      FEEL §10 applied the right way round, and it is why this did not
+      repeat the six-tabs failure.
+- [ ] **None of the six has a place you can walk to.** There is no clinic,
+      no club, no lecture hall, no watchhouse in
+      `packages/content/src/city/places.ts`. You can be ill and pay for the
+      Mend from a screen; you cannot go to a hospital. The lane that built
+      the rules never supplied the place definitions, and that is the gap
+      between "a system exists" and "a life happens".
+- [ ] **The audit findings on the Life economy are unconfirmed.** A
+      silently forgiven bill, a bond that grows quadratically, burden
+      billing, `spellModifiers` never being called, and the player being
+      offered to themselves. A commit claims to answer nine of them; nobody
+      has checked the claim against the code.
+
+---
+
+## His message 2 — the long brief: it does not feel real
+
+This is the message `docs/FEEL.md` was written from. Four shots from his
+phone are in `docs/refs/founder/`.
+
+- [x] **§3 Taking food shows nothing in the hand.** `CarriedThing` rides
+      the `hand-right` socket; live in production in `38422ed`.
+- [~] **§2 The fridge does not open; no groceries inside.** Lane 1 built
+      `doorSwing.ts` and `ContainerContents.tsx` — a leaf that swings and a
+      hollow holding the real stored lines. Committed green and **never
+      run in a browser or photographed**. It is code that compiles, not a
+      fridge somebody has opened.
+- [~] **§1 You can act from across the room; nothing tells you to go.**
+      `StandSpot.tsx` draws the `interactAt` that has sat unused in the
+      data since the beginning, and `ActionPrompt.tsx` says where to stand.
+      Shots exist (`phone-stand-here.png`, the three around-you shots).
+      Not done: **tapping a far object does not walk you there and then
+      act**. FEEL §1 asks for one tap, not a tap and a refusal.
+- [ ] **§4 Actions take too long; the ring spins on everything.** Not
+      fixed. Sitting down still draws a DOING NOW ring, visible in our own
+      proof shot. FEEL §4 says an everyday verb — sit, open, take, flick a
+      switch — runs under a second with no ring, and the ring belongs to
+      cooking, cleaning and a shift. The fix is the rule that classifies
+      verbs, not a special case for sitting. **He circled this himself.**
+- [ ] **§5 The lift should be a journey.** Untouched. Seven beats are
+      written down in FEEL §5 — call button, indicator, doors, walk in,
+      choose a floor, travel, walk out — and none is built. Stairs the same.
+- [ ] **§6 The cars do not look like cars; the street is empty.**
+      Untouched, and now photographed by us:
+      `docs/screens/lane2/street-390x844.png` is his own complaint taken
+      again. A car is a brown box with a smaller box on it and a black
+      rectangle for glass. The buildings are extruded blocks with white
+      banding and nothing at eye level. Not one other living thing is in
+      frame. Budget for the fix is unchanged: 40 draw calls in a street
+      view, the living layer costing 4–6 of them.
+- [ ] **§7 The camera zooms out until the raccoon is gone.** Untouched. It
+      is a clamp and an afternoon, and it is the cheapest unstarted item in
+      this whole section.
+- [ ] **§8 Paying should feel like paying.** Untouched. A cab is still a
+      menu that charges you, not: hail it, it pulls up, you get in, the
+      door shuts, you travel, you pay, you get out.
+- [~] **§9 Pause, and more inner navigation.** The pause screen is live
+      with a real way map, real rent, and a next step. What it does not yet
+      do is the thing he asked for — teach a lost player what the game
+      wants from them. It lists where you can go; it does not explain.
+- [ ] **"Like COD … or GTA real feeling".** Nothing has been done against
+      this as a brief in its own right. It wants reading as: the character
+      is always the subject of the frame, movement has weight, and the
+      world reacts to you. §6 and §7 are the first two instalments of it.
+
+---
+
+## His message 3 — the tiles that answered with jokes
+
+> many many of them don't pull infos and flow look at the reaction when
+> click … delete any infos saying demo we building the actual platform
+
+- [x] **All six tabs open their real screens.** `FlatTabs.tsx` never called
+      `go()`; it printed a one-line joke into a sheet while Shop,
+      Inventory, Map, Friends, Ranks and Events — every one of them built,
+      277 to 562 lines, reading real data — sat behind routes that worked.
+      Live in `38422ed`. This was the worst bug of the session.
+- [x] **The rule that came out of it** is `docs/FEEL.md` §10: a door that
+      opens onto a joke is worse than no door, because it reads as the
+      finished thing and nobody goes back for it.
+- [x] **No player-visible string says demo.** Checked again today: none
+      does. `docs/DEMO.md` is `docs/PROOF.md`, with all eight references
+      updated.
+- [ ] **`DEMO_CHARACTERS` is still the identifier**, in 12 files. It is not
+      player-visible, so nothing on screen lies — but it is the last thing
+      in the repository still calling this a demo, and he asked for it
+      plainly. It wants one commit at a quiet moment. **This is now that
+      moment: no lane is running and the tree is clean.**
+
+---
+
+## His message 4 — the people are real people
+
+> Make it possible to msg other characters can be people around it like
+> real game … you can't interact with real people behind the character as
+> they are the character send money multiplayer and real feeling flow
+
+- [x] **The queue file he asked for** is `docs/QUEUE.md`, and it was
+      rewritten today to stop naming fourteen lanes that no longer exist.
+- [x] **The server half of talking and giving.** `apps/server/src/rooms/
+      social.ts` with its own tests, the room wiring, the schema, and the
+      protocol messages. Every message validated with zod; nothing about
+      what a gift is worth travels on a client message.
+- [~] **The screen half.** `apps/client/src/screens/together/` compiles and
+      is tested. Its CSS was exactly what Lane 3 was in the middle of when
+      it stopped. **Unfinished, unphotographed, and not reachable from
+      anywhere in the game yet.**
+- [ ] **The safety floor.** FEEL §12 says nothing ships here without one:
+      what can be said, what can be reported, what a stranger can do to
+      you. Open messaging between strangers in a game anyone can open in a
+      browser is the single highest-risk thing in this project, and it is
+      not built. **This blocks shipping §12, not merely polishing it.**
+- [ ] **Presence.** You cannot tell a player from a passer-by at a glance.
+- [ ] **Sending money to the raccoon in front of you.** The Jar's Send and
+      Ask are built and tested and still only reach your flatmates.
+
+---
+
+## His messages 5 and 6 — the lanes
+
+> More agents bro … 5 agent max … Sorry cut down to 3 agent max
+
+- [x] Fourteen lanes consolidated to three without losing work: all 239
+      files committed first against a clean typecheck, then three lanes
+      spawned carrying the split queue.
+- [x] All lanes now stopped at his instruction, their work committed green.
+- [ ] **Sound and feedback on every action has no owner.** Its lane died
+      with a tool error, not by my stopping it, and he has not said whether
+      to reissue it. CLAUDE.md §13 asks that every interaction give
+      feedback — a sound, an animation, a highlight, a mark overhead — and
+      today most give none.
+
+---
+
+## Owed by me, not by him
+
+- [ ] **The re-audit for this prompt has not been run.** CLAUDE.md §9 asks
+      for a fresh reviewer that has not seen the work, each prompt. He
+      asked me to stop the agents and pause, so spawning one now would
+      contradict him. It is owed before the next gate either way.
+- [ ] **Screenshots at the five sizes for today's work.** CLAUDE.md §3 asks
+      for 390×844, 360×780, 820×1180, 1180×820 and 1440×900 after any
+      visual change. Today produced one phone shot of the sofa, four of the
+      stand-spot work, two of the street. The flat's swinging doors and the
+      Together screen have none at any size.
+- [ ] **Chores out-earn work.** `PURSE.choreWage` is 45 with a 60 day
+      bonus, which is 240 a day against a shift's 264 for a fraction of the
+      effort. 20 and 40 is the recommendation already written in
+      `docs/IDEAS.md`. Nobody owns it.
+- [ ] **Three small things found in our own proof shots today**, each
+      cheap, none owned:
+      - the raccoon sinks into the sofa until only his back and ears clear
+        the cushion;
+      - the floor marker stays drawn around a thing while he is already
+        using it, when the marker's job is done once the action starts;
+      - the doorway button says its name twice, "Into Number 14" above
+        "Number 14" (`docs/screens/lane2/street-390x844.png`).
+- [ ] **At street distance the raccoon reads as a flat sticker** against
+      the pavement. Same shot. It is a lighting and scale problem, not a
+      model problem, and it undercuts §7 before §7 is even started.
+
+---
+
+## What I would take first, if he says go
+
+In this order, and the reasoning is cost against how much he feels it:
+
+1. **The wall frame blink** — his oldest unanswered report, and small.
+2. **FEEL §4, the ring on everyday verbs** — he circled it, it changes
+   every interaction in the game, and it is a classification rule.
+3. **FEEL §7, the camera clamp** — an afternoon, and it is the difference
+   between seeing your character and not.
+4. **`DEMO_CHARACTERS` → `CHARACTERS`** — one commit, and the tree is
+   quiet right now, which is the only time it is cheap.
+5. **The six lives need places to walk to** — the rules are already built
+   and tested; they are a system without a world attached.
+6. **FEEL §6, the street** — the biggest of them, and the one he has
+   photographed twice.

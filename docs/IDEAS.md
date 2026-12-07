@@ -1348,3 +1348,33 @@ Five, cheapest first. None is in flight; all need a yes.
   him from working to bed with nothing between. A slump on the sofa on the
   way through would read as a person rather than a state machine. Small, but
   it is the economy owner's number, not mine.
+
+## From the coordinator, closing 2026-12-07
+
+- **A lane should not be able to commit an importer ahead of its export.**
+  Three lanes did it today and the production build was what noticed, twice.
+  A pre-commit hook running `tsc --build` on the staged tree would have
+  caught all three for the cost of a few seconds a commit. Small, and it is
+  the cheapest insurance in this repo against the one failure that has
+  actually broken the founder's live site.
+- **Every proof shot should be looked at by somebody who did not take it.**
+  The sit-on-the-sofa shot proved its own fix and, in the same frame,
+  showed a ring on sitting that breaks a rule written that morning. The
+  lane that took it did not see it; I did, because I was not looking for
+  the thing it was proving. Making "a second pair of eyes on the shots"
+  part of closing a row costs minutes and keeps finding things. Small.
+- **Draw the stand-here mark only until the action starts.** Right now it
+  stays under the raccoon while he is already sitting on the thing. The
+  marker answers "where do I go"; once he has gone, it is clutter in the
+  middle of the frame. Tiny, and it is the kind of thing that separates a
+  finished interface from a working one.
+- **A "what is this screen for" line on every screen reachable from pause.**
+  He asked that pause be where a lost player understands the game. The way
+  map tells him where he can go and not what he will find. One short line
+  per destination, written once in content, would turn a menu into an
+  explanation. Small, and it is content rather than code.
+- **The keepers, the flatmates and the player should be one raccoon.** A
+  keeper is two boxes and a blob, the player is a plain capsule inside the
+  grocer, and the rigged raccoon exists and is good. Three lanes drew three
+  stand-ins rather than instancing the one real thing. Medium, and it would
+  make four screens better at once instead of one.

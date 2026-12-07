@@ -319,19 +319,6 @@ export const NUMBER_14_THIRD: InteriorDef = landing('number-14-third', 'Third fl
     rotation: 0,
     solid: false,
   },
-  {
-    id: 'bulb-third',
-    kind: 'lamp',
-    room: 'landing',
-    x: 10.8,
-    z: 2.2,
-    width: 0.34,
-    depth: 0.34,
-    height: 0.4,
-    elevation: 2.1,
-    rotation: 0,
-    solid: false,
-  },
   /* The runner somebody laid, and the recycling nobody has taken down. */
   {
     id: 'runner-third',

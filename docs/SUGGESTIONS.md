@@ -414,3 +414,257 @@ lived in.
     the drying rack, the suitcase, the things the flat does not want to look
     at. An empty sealed door is a worse answer than a cupboard.
     *medium* — `packages/content/src/apartment`
+
+---
+
+## 3. The interface
+
+The HUD, panels, sheets, type, colour, icons, spacing, motion, empty states,
+loading states, error states, the thumb zone. This is where the founder's
+word "generational" is won or lost, and it is where the build currently
+looks most like a competent web app and least like a game.
+
+51. **Decide what the interface is made of, once.** ★
+    Today there are three visual languages on screen at the same time: navy
+    pill chips at the top, olive-green cards in the middle, gold pill buttons
+    at the bottom, plus a violet tooltip. Pick one — the concept boards say
+    ink-outlined cards with a warm face and a gold accent — and let the other
+    two go. Everything below this line gets easier once this is settled.
+    *medium* — `apps/client/src/styles/tokens.css`, `ui/`
+
+52. **The day/night interface theme is costing more than it earns.** ★
+    `theme.css` swaps the whole palette on the in-game hour, so the Jar is
+    indigo at 22:00 and olive at 14:00. A player experiences it as the app
+    changing identity between screens. Keep the brand chrome fixed and let the
+    hour move one thing only — the header band, or the scrim behind a sheet.
+    *medium* — `apps/client/src/styles/theme.css`, `state/theme.ts`
+
+53. **Cut the HUD to four things.** ★
+    At phone size I counted: an avatar stack, a day/time pill, a coin pill, a
+    grid button, a settings button, a pause button, a needs panel, a quest
+    card, two gold action pills, an emote button, a sparkle button, a camera
+    arrow and a joystick. Fourteen controls over a 390 px frame. Keep clock,
+    coins, needs and the action; everything else moves into pause.
+    *medium* — `hud/Hud.tsx`, `hud/hud.module.css`
+
+54. **The needs panel is the biggest thing on screen and the least urgent.** ★
+    Three labelled bars with a heading occupy the top right quarter. Replace
+    with three thin arcs or a single 44 px ring that only expands when a need
+    crosses a threshold, with the full panel one tap away.
+    *small* — `hud/NeedsPanel.tsx`, `ui/NeedBar.tsx`
+
+55. **One action affordance, not five.**
+    "Out to the landing", "Check Post", a sparkle button, an emote button and
+    a play triangle all sit in the bottom-right thumb zone with no hierarchy.
+    One primary action button that names the nearest thing, one secondary ring
+    that opens the rest.
+    *medium* — `hud/Hud.tsx`, `ui/RadialMenu.tsx`
+
+56. **The doorway button says its name twice.**
+    "Into Number 14" above "Number 14". Already found in our own proof shots
+    and still open. The subtitle should carry what happens, not the noun again.
+    *tiny* — `hud/ActionPrompt.tsx`
+
+57. **Give the HUD a layout contract per band and test it.** ★
+    The HUD is positioned with absolute coordinates per element, which is why
+    the coach card lands on the joystick and the quest card lands on the
+    needs panel. Define four zones (status, context, world marks, controls),
+    place everything in a zone, and add a Playwright test that fails on
+    overlapping bounding boxes at all five sizes.
+    *medium* — `hud/hud.module.css`, `tests/e2e/hud-layout.spec.ts`
+
+58. **At desktop width, replace the bottom tab bar with a side rail.**
+    Seven navy tabs across the foot of a 1440 px screen is a phone layout
+    stretched. The rail already exists in the shell; the in-world HUD should
+    use it too, freeing the bottom for the world.
+    *medium* — `ui/TabBar.tsx`, `hud/FlatTabs.tsx`
+
+59. **Every screen is a stack of outlined cards, and it reads as admin.** ★
+    The Jar, Work, Map, Life, Shop, Den all share one shape: back arrow,
+    title, coin, then rounded rectangles with a label strip. Give each screen
+    one piece of art that belongs to it — the jar itself, a shift board, a
+    hand-drawn plan, a shelf — above the fold.
+    *large* — `apps/client/src/screens/`
+
+60. **The shop sells things you cannot see.** ★
+    Thirty-four items as text rows with a price. In a game about stuff, every
+    item should have its 3D model rendered as a small turntable or a baked
+    sprite. This is the highest-value art task in the whole interface.
+    *medium* — `screens/ShopScreen.tsx`, `tools/`
+
+61. **The district map draws a brown rectangle labelled "1 Market hall".**
+    That is a placeholder shipped on a screen a player can reach, which FEEL
+    §10 forbids. Either draw the real plan from the district data or do not
+    draw the District level at all until it is real.
+    *medium* — `screens/MapScreen.tsx`, `screens/map/`
+
+62. **Money should move, visibly, every time.** ★
+    FEEL §8 asks for it and nothing does it yet. One shared component: the
+    coin chip pulses, the number counts from old to new over 220 ms with an
+    ease-out, coins fly from the chip toward the thing bought, and the
+    receipt line slides into the Trail. `ui/useCountUp.ts` is already there.
+    *medium* — `ui/CoinChip.tsx`, `hud/CoinPill.tsx`, `ui/feedback.ts`
+
+63. **Nothing on screen reacts to being pressed hard enough.**
+    Buttons have states but the press has no travel. Add 2 px of downward
+    translate, the inset shadow that is already in tokens, and a 90 ms
+    release. A chunky game button must feel like a key.
+    *tiny* — `ui/Button.module.css`
+
+64. **One gold, used for one thing.**
+    Gold is currently the brand, the primary button, the coin, the action
+    pill, the quest heading, the progress bar and the selected tab. When
+    everything is the accent, nothing is. Reserve gold for money and the
+    single primary action per screen.
+    *small* — `styles/tokens.css`, `ui/`
+
+65. **Type: three sizes on a phone, not six.**
+    The HUD mixes 14, 15, 18 and 24 px in one frame. The scale in
+    `tokens.css` is good; the usage is not. Audit every component against it
+    and delete the in-between values.
+    *small* — `styles/tokens.css`, `apps/client/src/**/*.module.css`
+
+66. **The green-on-green cards do not have enough contrast.**
+    On the pause sheet, olive cards sit on an olive sheet on an olive scrim
+    with an olive border. Separate by lightness, not by hairline: lift the
+    card two steps and darken the sheet one.
+    *small* — `screens/pause/pause.module.css`
+
+67. **Sheets should come from the thing that opened them.**
+    Every sheet rises from the bottom regardless of where it was triggered.
+    Scale and fade from the origin element instead; it is a five-line change
+    in `Sheet.tsx` and it makes the interface feel physical.
+    *small* — `ui/Sheet.tsx`
+
+68. **Pause should actually pause.**
+    It dims the world and the simulation keeps running under it, which makes
+    the one screen a lost player goes to the one place they lose ground.
+    Named in `IDEAS.md`, still open, and now also a fairness problem once
+    other players are in the room.
+    *small* — `packages/sim`, `game/FlatGame.tsx`
+
+69. **Pause should teach, not list.** ★
+    FEEL §9 is explicit: pause is where a lost player understands the game.
+    The way map lists twenty-two destinations with no explanation of what any
+    of them is for. Add one line under each, and a "what now" card at the top
+    that names the single next thing.
+    *small* — `screens/pause/WayMap.tsx`, `packages/content/src/copy.ts`
+
+70. **A loading state for every wait that has a name.**
+    `ui/LoadingState.tsx` and `Skeleton.tsx` exist and most screens do not use
+    them: a screen that reads live data either pops or blanks. Name every
+    wait and give it a skeleton of the right shape.
+    *small* — `ui/LoadingState.tsx`, `screens/`
+
+71. **An empty state that offers the way out.**
+    "Nothing to use. The shop is on the home screen" is text where a button
+    should be. Every empty state gets an illustration, one line and the
+    action that fills it.
+    *small* — `ui/EmptyState.tsx`
+
+72. **A friendly failure and a retry on every network screen.**
+    Friends, Ranks and the Together screen all read from the server. There is
+    an `ErrorScreen` but no per-panel failure. One component: what broke, in
+    plain words, and a retry that works.
+    *small* — `ui/`, `screens/FriendsScreen.tsx`, `screens/LeaderboardScreen.tsx`
+
+73. **Toasts need a queue and a priority.**
+    Listed in `IDEAS.md` and still unbuilt. With sound, money and multiplayer
+    arriving, three toasts will collide within a week of real play.
+    *small* — `ui/Toast.tsx`
+
+74. **The icon set is Lucide and the coin is not.**
+    The coin glyph is a bespoke mark, which is right — but then it needs the
+    same treatment everywhere: one size ramp, one stroke weight, one optical
+    alignment to the number beside it. Today it sits high against the digits.
+    *tiny* — `ui/CoinChip.tsx`
+
+75. **The joystick does not look like a control.**
+    It is a translucent grey disc with a white dot and no ring, no notches,
+    no travel feedback. Give it a moulded outer ring, a visible knuckle and a
+    direction trail under the thumb.
+    *small* — `apps/client/src/input/`
+
+76. **Nothing between the thumb and the world highlights what it will touch.** ★
+    Walking up to an object changes a label in the corner. The object itself
+    should take a rim light and a small floating tag. The interface should
+    live in the world where it can.
+    *medium* — `scene/`, `hud/OffscreenMarkers.tsx`
+
+77. **The yellow locator pin is bigger than the raccoon on the street.**
+    In `docs/screens/lane2/street-390x844.png` the pin hides the character it
+    is pointing at. Shrink it, move it to a shoulder offset, and fade it when
+    the raccoon is already readable.
+    *tiny* — `scene/PlayerLocator.tsx`
+
+78. **Numbers that change should animate; numbers that do not should not.**
+    `useCountUp` exists and is barely used. Coins, rent, bond, stock: count.
+    Clock: do not. Make it a rule written in the kit.
+    *small* — `ui/useCountUp.ts`
+
+79. **Put the game's own art in the interface chrome.**
+    Every panel is geometry. Give the sheet handle a woven texture, the card
+    corner a taped-paper fold, the header a painted band. Four tiny textures
+    at 64 px break the vector flatness that makes an interface read as made
+    by a tool rather than a person.
+    *small* — `ui/Panel.module.css`, `apps/client/public/assets/`
+
+80. **Nothing on a card tells you it can be tapped.**
+    Rows, cards and tiles all look the same whether they lead somewhere or
+    not. One chevron, one rule: if it opens something, it ends in a chevron.
+    *tiny* — `ui/MenuRow.tsx`, `ui/Panel.tsx`
+
+81. **The gallery at `?kit` should be the contract, and a screenshot test.**
+    There is a component gallery. Photograph it at the five sizes on every
+    interface change and diff it, so drift is caught by a machine instead of
+    by the founder's phone.
+    *small* — `ui/gallery/`, `tests/e2e/`
+
+82. **A single "what is this screen" line per screen, in content.**
+    Raised in `IDEAS.md` for the way map; it belongs on every screen. One
+    twelve-word line under the title, written once in `copy.ts`.
+    *small* — `packages/content/src/copy.ts`
+
+83. **The quest card is the loudest thing on screen and the least changing.**
+    It occupies the upper-left third on a phone with three lines of static
+    text. Collapse it to a single pill with the quest name, expanding on tap.
+    *small* — `hud/QuestCard.tsx`
+
+84. **Status chips should group, not float.**
+    Day, time, phase and coins are three separate pills with three separate
+    shadows. One bar with internal dividers reads as a designed object; three
+    pills read as three decisions.
+    *small* — `hud/ClockPill.tsx`, `hud/CoinPill.tsx`
+
+85. **Motion needs a house style on entry as well as on exit.**
+    Tokens define five durations and five curves; most things appear with
+    opacity alone. Cards should arrive with 8 px of travel and a 0.98 scale,
+    on `--ease-back`, staggered 40 ms.
+    *small* — `ui/`, `styles/tokens.css`
+
+86. **Settings should be searchable and sectioned.**
+    It is a 12 KB single scroll. Group into Sound, Picture, Controls,
+    Readability, Account, and add the search box already proposed.
+    *small* — `screens/SettingsScreen.tsx`
+
+87. **Make one screen perfect and copy it.** ★
+    Rather than lifting twenty-two screens two points each, take the Jar,
+    give it art, motion, sound, empty and error states, and make it the
+    reference implementation every other screen is measured against.
+    *medium* — `screens/JarScreen.tsx`
+
+88. **The pause sheet should not leave the HUD fully drawn behind it.**
+    Fourteen controls dimmed to 40% is still fourteen controls. Blur and
+    desaturate the world, and hide the HUD entirely while pause is open.
+    *tiny* — `screens/pause/pause.module.css`
+
+89. **Decide what happens on rotate, on a phone.**
+    Portrait is the main target and the manifest does not lock orientation
+    (`DECISIONS.md`, 6 Dec). There is no landscape phone layout. Either build
+    one or show a friendly "turn me back" card; silence is the worst answer.
+    *small* — `app/`, `styles/global.css`
+
+90. **A real text-size setting, proven at the extremes.**
+    `textSize` exists in the profile. Photograph every screen at the largest
+    setting at 360x780 and fix what breaks; at present nothing proves it.
+    *small* — `styles/accessibility.css`, `tests/e2e/`

@@ -1320,3 +1320,31 @@ Five, cheapest first. None is in flight; all need a yes.
   shops. Remembering the last price a player paid for a line, and marking a
   quote as dearer or cheaper than that, would teach the street's economy
   without a tutorial. Small.
+
+## Lane P, after the sit and the sharp actions — 2026-12-07
+
+- **A raccoon who is sitting should stay sitting.** Today a sit ends when its
+  fifteen minutes are up and he stands straight back into the room. Holding
+  the pose until the player moves, or until something calls him away, would
+  make the sofa a place to be rather than an action to perform — and it is
+  the difference between a flat somebody lives in and a flat somebody uses.
+  Small: the action already knows its anchor, it is the end condition that
+  changes.
+- **A seat belongs to whoever is on it, in the interface too.** The verb
+  sheet offers Sit Down on a sofa that already has two raccoons on it, and
+  the refusal only comes after the walk. Showing a taken seat as taken —
+  with who is on it — would turn a dead end into a fact about the flat.
+  Small, and it reuses the reservation table that already knows.
+- **The stand-here mark should lead, not only mark.** It shows the spot; a
+  thin trail of two or three fading chevrons between the raccoon and the
+  spot would show the way, which is the half of the founder's *"a direction
+  stuffs on the floor"* that is still missing. Medium: the route is already
+  computed by `routeBetween`, so it is a draw, not a search.
+- **Gestures should answer each other.** `notice` exists and nothing fires
+  it. A raccoon looking up when another walks into the room, or when a plate
+  goes down, is two lines of wiring and the single cheapest thing in this
+  list for how alive the room reads.
+- **A tired raccoon should sit before it sleeps.** The energy curve sends
+  him from working to bed with nothing between. A slump on the sofa on the
+  way through would read as a person rather than a state machine. Small, but
+  it is the economy owner's number, not mine.

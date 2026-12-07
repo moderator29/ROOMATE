@@ -2345,6 +2345,41 @@ turned up, and a burden the others carry meanwhile). Illness and a night out are
 written in full. The other four are laid in as data and marked not drawn, so no
 screen can offer a button with nothing behind it.
 
+### Lane P, in detail
+
+Done and on the branch:
+
+- [x] `RestAnchor` on `ObjectDef` (`restAt`), filled in across flat 3B: two
+      cushions and a nap length on the sofa, one along each bed.
+- [x] `packages/sim/src/interact/rest.ts` — the anchor maths, 11 unit tests.
+- [x] Seat-aware reservations: `sofa#0`, `sofa#1`, and a claim on the whole
+      object stays exclusive so nobody sits on a sleeper.
+- [x] The sleep diagnosis and its four fixes (see `docs/DECISIONS.md`).
+- [x] The unwedge: a raccoon stuck in a corner takes the step with the most
+      room instead of standing still for the walk timeout.
+- [x] Idle gestures: chosen in the sim off the seed and the clock, drawn in
+      the rig as bones bent off the clip. No new clips, no draw call.
+- [x] The client settle: the body eases from the standing point onto the
+      anchor over `REST.settleSeconds` and back off again.
+- [x] `FEEL.md` §4 — a ring only above `INTERACTION_TIMING.ringAboveMinutes`;
+      open, take, check and flick are two thirds of a second with no ring.
+- [x] `FEEL.md` §1 — things a few steps away are offered rather than nothing,
+      and `interactAt` is drawn on the floor with a chevron for which way to
+      stand. Tapping walks him there and then acts.
+- [x] An optional `carrying` prop on `CharacterRig` for Lane U's held things.
+- [x] The two long tests in `agents.test.ts` given measured timeouts.
+
+Still open in this lane:
+
+- [ ] Row 11: the wall frame blinks. Not reproduced yet; the visual-fault
+      sweep is Lane V's and the geometry may be theirs.
+- [ ] The eat intent on `GameApi` and routing the Cook verb to the larder's
+      cook sheet. The `prepare` verb and the `cooker-kitchen` interaction are
+      in content; the client half is not built.
+- [ ] A browser shot of two raccoons sharing the sofa and one asleep in bed:
+      both need the household AI to reach that hour under a software
+      renderer, which is minutes a shot.
+
 ### Seams brokered this round
 
 - `consume(lineId, count)` on `things.ts` — so the kitchen spends the one

@@ -122,7 +122,7 @@ Lead engineer keeps: `CharacterRig`, `CameraRig`, `LocalPlayer`, `PlayScreen`,
 - [ ] Integrate A1's shell with A3's HUD and A4's net layer behind one play flow
 - [ ] Re-audit with fresh subagents after integration, fix every critical and major
 - [ ] Screenshots at all five sizes, each beside the reference it matches
-- [ ] `docs/DEMO.md` proof pack: live link, how to join from two phones, measurements, honest real-vs-placeholder list
+- [ ] `docs/PROOF.md` proof pack: live link, how to join from two phones, measurements, honest real-vs-placeholder list
 - [ ] Open the pull request with screenshots
 
 ## Prompt 02: Stage 0 demo (superseded in part by the fleet plan above)
@@ -214,7 +214,7 @@ Lead engineer keeps: `CharacterRig`, `CameraRig`, `LocalPlayer`, `PlayScreen`,
 - [ ] Each beside the reference it matches
 - [ ] Measure: load size, frame rate (mid-tier mobile emulation), ping
 - [ ] 20–30 s screen recording of two browsers in one room
-- [ ] `docs/DEMO.md`: live link, how to join from two phones in three lines, screenshots, measurements, honest real-vs-placeholder list
+- [ ] `docs/PROOF.md`: live link, how to join from two phones in three lines, screenshots, measurements, honest real-vs-placeholder list
 - [ ] **Re-audit #3** (fresh subagent) and fix
 - [ ] Commit, push, open PR with screenshots
 
@@ -361,7 +361,7 @@ Queued for the four, in order:
 - **A4** — two-browser end-to-end: **done, 7 of 7 passing against the
   production build** (`tests/e2e/multiplayer.spec.ts`,
   `tests/e2e/resilience.spec.ts`, shots in `docs/screens/multiplayer/`),
-  `docs/DEMO.md` written as the proof pack. The deploy itself is **blocked**:
+  `docs/PROOF.md` written as the proof pack. The deploy itself is **blocked**:
   Vercel has no GitHub login connection and there is no `VERCEL_TOKEN`;
   `RAILWAY_TOKEN` is absent. Exact clicks in `docs/DEPLOY.md`. Next after the
   tokens: deploy, then re-run the same specs against the live URL.

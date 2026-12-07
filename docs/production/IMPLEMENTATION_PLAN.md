@@ -108,10 +108,10 @@ checks pass. Gate 2 stages do not begin until the founder approves Gate 1.
 
 |                         |                                                                                                                                                                    |
 | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Scope**               | Client on Vercel, server on Railway, both from GitHub on push to main; `docs/DEMO.md` with the live link, measurements and an honest real-versus-placeholder list. |
+| **Scope**               | Client on Vercel, server on Railway, both from GitHub on push to main; `docs/PROOF.md` with the live link, measurements and an honest real-versus-placeholder list. |
 | **Dependencies**        | All of G1.                                                                                                                                                         |
 | **Technical approach**  | Per `docs/TODO.md` 02.9. One environment variable, `VITE_SERVER_URL`. Two-browser test against the live link.                                                      |
-| **Files affected**      | Deployment configuration, `docs/DEMO.md`, `docs/TODO.md`.                                                                                                          |
+| **Files affected**      | Deployment configuration, `docs/PROOF.md`, `docs/TODO.md`.                                                                                                          |
 | **Acceptance criteria** | Two phones join the same flat from the link and see each other move. Measurements recorded.                                                                        |
 | **Testing**             | Playwright against `E2E_BASE_URL` pointed at production.                                                                                                           |
 | **Regression checks**   | `/health` reachable; CORS correct from the production origin.                                                                                                      |

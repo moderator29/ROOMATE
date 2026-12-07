@@ -99,7 +99,7 @@ push to main (`CLAUDE.md` §7).
 ## 10. Evidence and handover
 
 - [ ] `docs/screens/` updated
-- [ ] `docs/DEMO.md`: live link, how to join from two phones in three lines, screenshots, measurements, an honest real-versus-placeholder list
+- [ ] `docs/PROOF.md`: live link, how to join from two phones in three lines, screenshots, measurements, an honest real-versus-placeholder list
 - [ ] `docs/TODO.md` current: done, in progress, next
 - [ ] `docs/DECISIONS.md` has a dated line for every decision made
 - [ ] `docs/IDEAS.md` has 3–5 new suggestions

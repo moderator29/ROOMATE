@@ -53,7 +53,7 @@ it is on `main`, built, and visible in a screenshot somebody looked at.
 This is a change of standard, not a word swap. A demo may have a room that
 is a sketch; a platform may not. Concretely:
 
-- **`docs/DEMO.md` and the "Clean Demo" gate framing** shape how every lane
+- **`docs/PROOF.md` and the "Clean Demo" gate framing** shape how every lane
   decides what "done" means. They are being rewritten to say platform.
 - **`DEMO_CHARACTERS`** is the identifier for the three playable raccoons,
   used across a dozen files. It becomes `CHARACTERS`. A rename that wide

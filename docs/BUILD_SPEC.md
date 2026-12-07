@@ -210,7 +210,7 @@ STEPS (stop after each one, report, and wait for my go)
 5. Two devices. A Colyseus room in apps/server. Create a room, get a 4-letter code and a link, join from a second device. The server owns positions; the client predicts its own movement and interpolates the others. Sync position, facing and animation state 10 times a second. Nameplates. Rejoin after a dropped connection.
 6. The fridge. Tap it: the door opens, light spills on the floor, the raccoon reaches in. One footstep sound and one fridge sound.
 7. Ship it. Client on Vercel, server on the host I name. One environment variable, VITE_SERVER_URL. A debug overlay behind ?debug=1 with frames per second, ping and players in the room.
-8. Proof pack. docs/DEMO.md with the link, how to join from two phones, the screenshots beside their references, the measured load size and frame rate, and a plain list of what is real and what is a placeholder.
+8. Proof pack. docs/PROOF.md with the link, how to join from two phones, the screenshots beside their references, the measured load size and frame rate, and a plain list of what is real and what is a placeholder.
 
 LEAVE OUT
 Meters, events, rent, shop, saves, accounts, Supabase, Sentry, PostHog and computer roommates. They come after the founder approves the demo. Keep every file in its final folder so nothing here is thrown away.

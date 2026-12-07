@@ -1,7 +1,12 @@
-# The two-device multiplayer demo
+# Proof: two devices, one flat, two raccoons
 
-What the founder asked to see: two devices, one flat, two raccoons, before the
-full build is committed to.
+What is actually proven about multiplayer, and how to reproduce it.
+
+This file was `docs/DEMO.md`. The founder ended the demo framing on
+2026-12-07 — *"we not building demo anymore we are building the actually
+platform"* — and the name was wrong anyway: this is a proof pack, a record
+of what has been demonstrated against a real server, not a lesser build.
+The standard it holds things to goes up with everything else.
 
 > **Honest headline, 5 December 2026: the multiplayer works and is proven on
 > two separate browsers against a real server. It is not yet on a URL you can

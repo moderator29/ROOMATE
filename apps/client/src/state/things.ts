@@ -256,6 +256,16 @@ export interface ThingsStore extends PersistedThings {
   readonly sell: (lineId: number, at: WalletClock, count?: number) => Sold;
   /** Eat or drink one off a stack. The last one leaves no empty row behind. */
   readonly useUp: (itemId: string) => Moved;
+  /**
+   * Spend some of one line, wherever it is kept.
+   *
+   * `useUp` finds a line by what it is and takes one from the bag, which
+   * is what eating a snack in the flat does. A kitchen spends out of the
+   * cupboard instead, by the line it already has in its hand, and often
+   * several at once. Both end in the same `release`, so what was paid is
+   * pro-rated the one way and the last one leaves no empty row behind.
+   */
+  readonly consume: (lineId: number, count?: number) => Moved;
   /** Put a line on the raccoon. One thing per slot. */
   readonly putOn: (lineId: number) => Moved;
   /** Take whatever is in a slot off, back into the bag. */
@@ -375,6 +385,20 @@ export const useThings = create<ThingsStore>((set, get) => {
       const line = itemsIn(inventory, 'carried').find((entry) => entry.itemId === itemId);
       if (line === undefined) return { ok: false, reason: NOT_HELD };
       const gone = release(inventory, line.id, 1);
+      if (!gone.ok) return { ok: false, reason: gone.reason };
+      land(gone.inventory, placements);
+      return { ok: true };
+    },
+
+    consume: (lineId, count = 1) => {
+      const { inventory, placements } = get();
+      if (inventory.items.find((entry) => entry.id === lineId) === undefined) {
+        return { ok: false, reason: NOT_HELD };
+      }
+      // `release` is the one place a count comes off a line: it refuses a
+      // count the line cannot cover, splits the price with the things, and
+      // drops the line altogether when nothing is left.
+      const gone = release(inventory, lineId, count);
       if (!gone.ok) return { ok: false, reason: gone.reason };
       land(gone.inventory, placements);
       return { ok: true };

@@ -173,6 +173,41 @@ describe('eating one', () => {
   });
 });
 
+describe('spending a line a kitchen is holding', () => {
+  it('takes a count off a stored line and splits what was paid with it', () => {
+    const bought = useThings.getState().buy(FOOD, AT, 4);
+    expect(bought.ok).toBe(true);
+    if (!bought.ok) return;
+    useThings.getState().putAway(bought.line.id);
+    const paid = bought.paidMinor;
+
+    expect(useThings.getState().consume(bought.line.id, 3)).toEqual({ ok: true });
+    const left = useThings.getState().items.find((line) => line.id === bought.line.id);
+    expect(left?.count).toBe(1);
+    expect(left?.place).toBe('stored');
+    expect(left?.paidMinor).toBe(Math.round(paid / 4));
+  });
+
+  it('LEAVES NO EMPTY ROW WHEN THE LAST ONE IS SPENT', () => {
+    const bought = useThings.getState().buy(FOOD, AT, 2);
+    expect(bought.ok).toBe(true);
+    if (!bought.ok) return;
+    useThings.getState().putAway(bought.line.id);
+    expect(useThings.getState().consume(bought.line.id, 2)).toEqual({ ok: true });
+    expect(useThings.getState().items).toEqual([]);
+    expect(useProfile.getState().owned[FOOD]).toBeUndefined();
+  });
+
+  it('refuses a count the line cannot cover, and a line nobody owns', () => {
+    const bought = useThings.getState().buy(FOOD, AT);
+    expect(bought.ok).toBe(true);
+    if (!bought.ok) return;
+    expect(useThings.getState().consume(bought.line.id, 2).ok).toBe(false);
+    expect(countsOf(useThings.getState())[FOOD]).toBe(1);
+    expect(useThings.getState().consume(bought.line.id + 99).ok).toBe(false);
+  });
+});
+
 describe('wearing something', () => {
   it('moves the line to worn and tells the scene what to hang', () => {
     const bought = useThings.getState().buy(CAP, AT);

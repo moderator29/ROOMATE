@@ -668,3 +668,218 @@ looks most like a competent web app and least like a game.
     `textSize` exists in the profile. Photograph every screen at the largest
     setting at 360x780 and fix what breaks; at present nothing proves it.
     *small* — `styles/accessibility.css`, `tests/e2e/`
+
+---
+
+## 4. The street and the city
+
+The founder has photographed this twice and we have photographed it once
+more. `docs/screens/lane2/street-390x844.png` is the evidence: a beige wall
+with two white bands, a grey road with no markings, a brown box with a
+smaller box on it standing in for a car, no kerb, no door, no person, no
+sound. The budget is unchanged — 40 draw calls in a street view, the living
+layer costing 4 to 6 of them.
+
+91. **A car needs a silhouette.** ★
+    Bonnet, a cabin set back, a roofline that falls, four wheels that are
+    visibly round, glass darker than the body, two lights. Eight boxes
+    instead of two, one shared mesh, three colourways, instanced. This is
+    half a day and it answers a complaint he has made twice.
+    *small* — `packages/world/src/`, `scene/props/kinds/`
+
+92. **Cars need to be on the road, in lanes, at speed.**
+    In `docs/screens/laneI/traffic-measured-390x844.png` they sit at odd
+    angles across the pavement. Whatever the traffic model says, what is
+    drawn is scattered furniture. Snap to lane centrelines and face the
+    direction of travel.
+    *medium* — `packages/world/src/`, `world/transit/`
+
+93. **Shopfronts at eye level.** ★
+    Buildings are extruded blocks with white banding and nothing a person
+    could walk into. A street reads as a street because of doors, awnings,
+    signs, steps and railings in the lowest three metres. Build one ground
+    floor kit — door, window, awning, sign board, step, shutter — and
+    instance it along every frontage.
+    *large* — `packages/world/src/`, `packages/content/src/city/`
+
+94. **Somebody must be on the street.** ★
+    Not one living thing is in frame. Six to ten instanced walkers on looped
+    spline paths, a dog, a cat on a wall, pigeons that scatter. FEEL §6 is
+    explicit that this is the difference between a model and a place.
+    *medium* — `packages/world/src/`, `scene/`
+
+95. **The pavement needs a kerb and a gutter.**
+    Road and pavement are the same plane at the same height in two greys. One
+    15 cm step and a darker gutter line, and the whole street gains depth for
+    almost nothing.
+    *tiny* — `packages/world/src/`
+
+96. **The road needs markings.**
+    A centre line, a crossing, a drain, a manhole, a patch of repair. Five
+    decals on one atlas, one draw call, and the road stops being a carpet.
+    *small* — `packages/world/src/`
+
+97. **Street furniture.**
+    Bins, bollards, a post box, a bench, a bus shelter with nothing scheduled,
+    a lamppost that lights at dusk, scaffolding on one building. These are the
+    objects that make a block feel specific.
+    *medium* — `packages/world/src/`
+
+98. **The trees are green hexagons on sticks.**
+    Three canopy shapes with two-tone shading and a slight lean, instanced
+    with a per-instance rotation and scale, instead of one blob repeated.
+    *small* — `packages/world/src/`
+
+99. **Nothing casts a shadow outdoors.** ★
+    No building shadow on the road, no car shadow, no tree shadow. One
+    directional light with a cascaded shadow on the near 30 metres, plus
+    blob decals beyond it, and the street gains all of its volume.
+    *medium* — `scene/lighting/`
+
+100. **Time of day on the street.** ★
+     Lamps on at dusk, windows lit at night, shutters down, the sky colour
+     moving through the day. The clock already runs outside the flat; nothing
+     outdoors reads it.
+     *medium* — `packages/world/src/`, `scene/lighting/`
+
+101. **Weather, starting with rain.**
+     Rain is the cheapest weather and the most felt: a particle sheet, wet
+     ground reflectance, puddles, raccoons walking faster, an umbrella in the
+     shop. It also gives the flat's window something to do.
+     *large* — `packages/sim`, `scene/`, `packages/world/src/`
+
+102. **A horizon.**
+     The street views end in fog or nothing. Put a low silhouette skyline card
+     at distance with three parallax layers, so looking down a road shows a
+     city rather than a void.
+     *small* — `packages/world/src/`
+
+103. **Shops should look shut when they are shut.**
+     The hours system works — the keeper says when he opens. The building does
+     not change. Shutter down, lights off, sign unlit, a chair stacked.
+     *small* — `packages/content/src/city/`, `world/venue/`
+
+104. **An interior for every shop the player can enter, or no door.**
+     The grocer has an inside. The other five are counters on a pavement.
+     Either reuse the grocer kit for all six or make the five explicitly
+     counter-service, with a hatch rather than a door.
+     *large* — `packages/content/src/city/`
+
+105. **The keeper is two boxes and a blob.** ★
+     Already in `TODO.md` as open. The rigged raccoon exists; instance it. One
+     keeper is worth more than ten props because it is the thing the player
+     looks at while transacting.
+     *medium* — `scene/CharacterRig.tsx`, `world/venue/`
+
+106. **The player renders as a plain capsule inside the grocer.**
+     Open in `TODO.md`. A player who walks into a shop and becomes a brown
+     pill will not trust anything else the game shows them.
+     *small* — `world/place/`, `scene/LocalPlayer.tsx`
+
+107. **Market stalls want one owner.**
+     Two lanes draw furniture at the same spot, so the keeper stands at the
+     end of the stall rather than behind it. One stall object that owns its
+     canopy, table, crates and keeper position.
+     *small* — `packages/content/src/city/`
+
+108. **The city grid is too regular.**
+     In the founder's `04-camera-too-far.png` the blocks are the same size in
+     the same arrangement in every direction. Vary block size, insert a
+     square, a park, a canal or a railway cut, and give two or three
+     buildings a distinctive roof so the city has landmarks of its own
+     invention.
+     *large* — `packages/world/src/`
+
+109. **Name the district on screen when you arrive.**
+     A place that announces itself — a card that fades in with the name and
+     one line — is how a world tells you it has parts. Our own invented names
+     only, per `NAMING.md`.
+     *small* — `world/place/PlaceTransition.tsx`
+
+110. **Walking out of the building should be a shot.**
+     Door opens, camera swings from indoor to outdoor framing over 800 ms,
+     street noise rises. Today it is a cut.
+     *small* — `world/place/PlaceTransition.tsx`, `scene/CameraRig.tsx`
+
+111. **The lift is still a fade.** ★
+     FEEL §5 writes down seven beats and the build has two and an overlay.
+     The car as a place, doors on a timer, the indicator counting, the panel
+     inside, the camera with the raccoon. The founder named the lift as the
+     test case for the whole file.
+     *large* — `packages/content/src/building/`, `world/building/`
+
+112. **The lift panel should be a panel, not a list.**
+     It is a vertical list of rows that reads like a settings menu. Make it a
+     metal plate with round buttons that light, in two columns, with the
+     floor indicator above it.
+     *small* — `world/building/`, `ui/`
+
+113. **Stairs the raccoon actually climbs.**
+     The second half of FEEL §5. Also fixes the stairwell soffit that reads
+     as a slab of debris at desktop width.
+     *large* — `world/building/`
+
+114. **Cabs: hail, arrive, get in, ride, pay, get out.**
+     FEEL §8. Today it is a quote sheet and a teleport. At minimum: the car
+     pulls up, the door opens, the raccoon walks in, and the fare leaves the
+     Jar on screen as you arrive.
+     *large* — `world/transit/`, `screens/transit/`
+
+115. **A 20-coin fare for 76 metres is not credible.**
+     That is what the Kerb quote sheet showed me. Either distances are too
+     short or the fare is too high; the player will notice before we do.
+     Price a ride against what a shift pays and what a walk costs in time.
+     *small* — `packages/content/src/economy.ts`
+
+116. **Walking somewhere should be possible and worth it.**
+     If every journey is a paid ride, the city is a menu. Make walking free,
+     slower, and occasionally rewarding: you pass a stall, you meet somebody,
+     you find a thing on the pavement.
+     *medium* — `packages/sim`, `world/transit/`
+
+117. **Street sound, in three layers.**
+     A distant traffic bed, a mid layer of footsteps and shutters, and near
+     one-shots keyed to what is close. Nothing outdoors makes any sound today.
+     *medium* — `audio/`, `packages/content/src/`
+
+118. **A crossing that makes you wait.**
+     A pedestrian crossing with a light the raccoon waits at is ten seconds of
+     enforced observation of the street, which is how a player notices a
+     street exists.
+     *small* — `packages/world/src/`
+
+119. **One alley, one rooftop, one underpass.**
+     Three places that are not a street grid, so the city has texture and the
+     night out, the delivery job and the quiet conversation have somewhere to
+     happen.
+     *large* — `packages/content/src/city/`
+
+120. **Litter, posters and wear.**
+     A clean city is a rendering. Add a decal set: a taped poster, a paint
+     patch, a stain, a scuff at door height, a bike chained to a rail.
+     *small* — `packages/world/src/`
+
+121. **The six lives have no address.** ★
+     The Mend, the Tin Lantern, the Watchhouse and the Night Class each carry
+     a `placeKey` that nothing resolves. The rules are built and tested; they
+     are a system with no world attached, which is the gap between a feature
+     and a life.
+     *large* — `packages/content/src/city/places.ts`
+
+122. **Delivery should arrive at the door.**
+     The Delivery Rider is in the roster. A moped that pulls up, a knock, a
+     bag handed over at the flat door, is one loop that uses the street, the
+     building and the flat at once.
+     *medium* — `packages/sim`, `world/`
+
+123. **The far distance needs a cheaper raccoon.**
+     Before the street gets busy, add a two-level LOD for the character and a
+     billboard beyond 25 metres. Otherwise the living layer costs the whole
+     draw budget.
+     *medium* — `scene/CharacterRig.tsx`, `perf/`
+
+124. **At street distance the raccoon reads as a flat sticker.**
+     Named in `TODO.md`. It is lighting and scale: there is no key light
+     outdoors and no contact shadow, so he has no volume. Fix with 99 and a
+     slight camera pitch-down.
+     *small* — `scene/lighting/`, `scene/CameraRig.tsx`

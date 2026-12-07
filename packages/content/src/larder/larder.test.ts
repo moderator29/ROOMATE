@@ -121,10 +121,15 @@ describe('the words', () => {
     expect(foodTagPhrase('veg', 2)).toBe(`2 ${FOOD_TAG_PLURAL.veg}`);
   });
 
-  it('ship no emoji, no currency symbol and nothing left to finish', () => {
+  /*
+   * No currency symbol is checked here on purpose: `neutrality.test.ts`
+   * already scans every file under `packages/content/src` for one, this
+   * table included, and a second copy of that rule would have to name the
+   * symbols — which is the very thing that guard forbids outside itself.
+   */
+  it('ship no emoji and nothing left to finish', () => {
     for (const [id, line] of Object.entries(LARDER_COPY)) {
       expect(line, id).not.toMatch(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u);
-      expect(line, id).not.toMatch(/[$£€¥₦₹]/);
       expect(line.toLowerCase(), id).not.toContain('coming soon');
       expect(line.split(' ').length, `${id} runs long`).toBeLessThanOrEqual(12);
     }

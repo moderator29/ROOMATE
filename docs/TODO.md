@@ -2729,3 +2729,15 @@ the teleport §5 forbids.
 `docs/DECISIONS.md`, 2026-12-07. Seeing the raccoon inside the car is
 reachable now; putting the lens inside the car is not, and the change is in
 the camera lane's files.
+
+### Open faults in this lane, seen in `docs/screens/laneH/`
+
+- [ ] **The stairwell's raked soffit reads as a slab of debris at desktop
+      width.** `landing-ground-desktop.png`, top left: the underside of the
+      flight above, its newel and its balusters hang over an empty corner
+      once the near wall is cut. The flight itself reads correctly. It wants
+      rebuilding with the stairs when FEEL.md §5's second half is taken, not
+      patching now.
+- [ ] **Sky over the landing walls.** A band of backdrop blue sits above the
+      2.6 m wall at every size. First item in this lane's `docs/IDEAS.md`
+      block.

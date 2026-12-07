@@ -17,7 +17,6 @@
 export const LIFE_COPY = {
   /* ---------------------------------------------------------- the screen */
   'life.title': 'Life',
-  'life.sub': 'What the week is doing to you',
   'life.door': 'Life',
 
   /* ------------------------------------------------------------ keeping well */
@@ -48,8 +47,7 @@ export const LIFE_COPY = {
   'life.ending.heading': 'How it ended',
   'life.ending.done': 'Done',
   'life.ending.stuck': 'That stuck with: {names}',
-  'life.cost': 'Costs',
-  'life.free': 'Costs nothing',
+  'life.ending.covered': 'The flat covered the rest. They mentioned it.',
   'life.away': 'Away from the flat',
   'life.burden.heading': 'While you are out of it',
   'life.burden.rent': 'Their rent share so far',
@@ -69,12 +67,12 @@ export const LIFE_COPY = {
 
   /* ------------------------------------------------------------- refusals */
   'life.no.money': 'Not enough in the jar for that night.',
+  'life.no.coins': 'Not enough in the jar for that.',
   'life.no.busy': 'One thing at a time. Finish this first.',
   'life.no.stage': 'Not now. That is for later in this.',
   'life.no.done': 'You have already done that one.',
   'life.no.who': 'That is not yours to do.',
   'life.failed': 'That did not take.',
-  'life.retry': 'Try again',
 } as const;
 
 export type LifeCopyId = keyof typeof LIFE_COPY;

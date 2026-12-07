@@ -7,9 +7,11 @@
  * for every head going, a round for everybody who came, and one ride home
  * between them.
  *
- * Integer minor units throughout. No rate travels on a client message: the
- * client says how many roommates are coming, and the price is worked out
- * here from the tuning.
+ * Integer minor units throughout. The caller says how many roommates are
+ * coming; the price is worked out here, from the tuning, and never passed
+ * in. Today both sides of that call are in the browser — the shell has no
+ * server yet — so this is the shape the rule wants and not yet a guarantee
+ * the code can make. See `docs/DECISIONS.md`, 7 December.
  */
 
 import { LIFE } from '@roomate/content';
@@ -54,7 +56,12 @@ export function canAffordNight(quote: NightQuote, purseMinor: number): boolean {
   return purseMinor >= quote.totalMinor;
 }
 
-/** Bond earned by taking somebody out with you, per guest. */
-export function bondForNight(quote: NightQuote): number {
-  return quote.guests * LIFE.night.bondPerGuest;
+/**
+ * Bond earned by each roommate who came out with you.
+ *
+ * Per guest, not for the night: the caller gives this to every guest, and
+ * returning the total meant two guests each banked the pair's share.
+ */
+export function bondPerGuest(quote: NightQuote): number {
+  return quote.guests > 0 ? LIFE.night.bondPerGuest : 0;
 }

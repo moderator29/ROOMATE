@@ -297,6 +297,3 @@ export const NIGHT_CLASS: SpellDef = {
   ],
   burden: { rentShare: false, choresPerDay: 1, line: 'Out two evenings a week. The sink notices.' },
 };
-
-/** What the Night Class asks for up front, in minor units. */
-export const NIGHT_CLASS_FEE = coins(300);

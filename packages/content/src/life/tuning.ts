@@ -94,6 +94,12 @@ export const LIFE = {
     bondPerAct: 5,
     /** Bond off everybody when a whole Spell passed and nobody helped. */
     bondIfAlone: -8,
+    /**
+     * Bond off every roommate when the flat had to cover a bill the raccoon
+     * could not pay. Smaller than looking after somebody is worth, so a
+     * flat that nursed you through it still ends the week ahead.
+     */
+    bondIfCovered: -4,
   },
 } as const;
 

@@ -29,6 +29,11 @@ const PLATE_GLYPHS: Readonly<Record<string, readonly string[]>> = {
 /**
  * One floor character, built out of little gold blocks, centred on the
  * origin of whatever it is handed to. Five rows tall by `cell` metres.
+ *
+ * Columns run along -x, not +x: the plate faces the room, and a raccoon
+ * standing in the room reads it facing -z, so their left hand is world +x.
+ * Laid out the other way the 3 over the lift doors came out as its own
+ * mirror image, which is what the first phone screenshot showed.
  */
 function plateGlyph(
   character: string,
@@ -44,7 +49,7 @@ function plateGlyph(
       parts.push(
         box(
           PROPS.gold,
-          [at[0] + (c - 1) * cell, at[1] + (2 - r) * cell, at[2]],
+          [at[0] + (1 - c) * cell, at[1] + (2 - r) * cell, at[2]],
           [cell, cell, 0.012],
           { surface: 'glow' },
         ),

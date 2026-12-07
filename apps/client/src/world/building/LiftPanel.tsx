@@ -17,7 +17,7 @@
  */
 
 import { useEffect, useState } from 'react';
-import { ChevronUp, MoveVertical } from 'lucide-react';
+import { ChevronDown, ChevronUp, MoveVertical } from 'lucide-react';
 import { LIFT_COPY, type PortalDef } from '@roomate/content';
 import { Sheet, cx, tap } from '../../ui/index.ts';
 import { liftRows, type LiftRow } from './liftCar.ts';
@@ -49,14 +49,18 @@ export interface LiftPanelProps {
  */
 function Row({
   row,
+  here,
   refused,
   onPress,
 }: {
   readonly row: LiftRow;
+  /** The floor the raccoon is standing on, so an arrow points the way it goes. */
+  readonly here: number;
   readonly refused: boolean;
   readonly onPress: (row: LiftRow) => void;
 }): React.JSX.Element {
   const open = row.state === 'open';
+  const Arrow = row.stop.level > here ? ChevronUp : ChevronDown;
   return (
     <button
       type="button"
@@ -76,7 +80,7 @@ function Row({
         <span className={styles.name}>{row.stop.name}</span>
         {row.state === 'here' ? <span className={styles.line}>{row.line}</span> : null}
       </span>
-      {open ? <ChevronUp className={styles.chevron} size={18} strokeWidth={3} aria-hidden /> : null}
+      {open ? <Arrow className={styles.chevron} size={18} strokeWidth={3} aria-hidden /> : null}
     </button>
   );
 }
@@ -104,6 +108,8 @@ export function LiftPanel({
   if (!near) return null;
 
   const rows = liftRows(place, portals);
+  /* The floor under the raccoon's feet; 0 if the lift does not serve it. */
+  const here = rows.find((row) => row.state === 'here')?.stop.level ?? 0;
 
   const press = (row: LiftRow): void => {
     if (row.portal !== null) {
@@ -152,6 +158,7 @@ export function LiftPanel({
               <Row
                 key={row.stop.plate}
                 row={row}
+                here={here}
                 refused={refused?.plate === row.stop.plate}
                 onPress={press}
               />

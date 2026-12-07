@@ -4,13 +4,14 @@ import {
   Car,
   Coins,
   Hammer,
+  HeartPulse,
   Map,
   Play,
   Shirt,
   Settings,
   Trophy,
 } from 'lucide-react';
-import { t, tt, tw } from '@roomate/content';
+import { t, tl, tt, tw } from '@roomate/content';
 import {
   Chip,
   MenuRow,
@@ -95,6 +96,11 @@ const QUICK_LINKS: readonly {
     route: 'work',
     label: tw('work.door'),
     icon: <Hammer size={16} strokeWidth={2.6} aria-hidden />,
+  },
+  {
+    route: 'life',
+    label: tl('life.door'),
+    icon: <HeartPulse size={16} strokeWidth={2.6} aria-hidden />,
   },
   {
     route: 'jar',

@@ -15,10 +15,14 @@
  *   `{day, minuteOfDay}` and works out how many stage lengths have passed
  *   since the stage began. No timer, no wall clock, no `Date.now`: a tab
  *   left open overnight and a tab resumed from a save reach the same stage.
- * - **A price is resolved from the definition.** An action's cost comes off
- *   `SpellActionDef.costMinor` and nothing else. A client says "I did
- *   this"; what it cost is worked out here, so a fee never travels on a
- *   message a player could edit.
+ * - **A price is resolved from the definition, never passed in.** An
+ *   action's cost comes off `SpellActionDef.costMinor` and nothing else:
+ *   the caller says "I did this" and is told what it cost. That is the
+ *   shape the standing rule wants, and it is honest to say what it is not
+ *   yet: the shell has no server, so today the caller is the browser and
+ *   the whole economy is client-authoritative, exactly as the Jar, the
+ *   shop and work already are. The seam is here for the day there is a
+ *   server; it is not a protection today. Recorded in `docs/DECISIONS.md`.
  */
 
 import {
@@ -240,7 +244,8 @@ export function actOnSpell(
 
   const mine = by === spell.who ? 'self' : 'other';
   if (action.by !== mine) return refuse('not-yours');
-  if (action.stages.length > 0 && !action.stages.includes(spell.stageId)) return refuse('wrong-stage');
+  if (action.stages.length > 0 && !action.stages.includes(spell.stageId))
+    return refuse('wrong-stage');
   if (action.once === true && spell.done.includes(action.id)) return refuse('already-done');
 
   const cost = action.costMinor ?? 0;

@@ -29,7 +29,7 @@ import {
 import { DenScreen, LightsOut, MilepostsScreen } from '../screens/den/index.ts';
 import { KerbScreen } from '../screens/transit/index.ts';
 import { WorkScreen } from '../screens/work/index.ts';
-import { LifeScreen } from '../screens/life/index.ts';
+import { LifeScreen, useLifeInStep } from '../screens/life/index.ts';
 import { LarderScreen } from '../screens/larder/index.ts';
 import { SceneLoading } from './SceneLoading.tsx';
 import { useProfile } from '../state/profile.ts';
@@ -185,6 +185,13 @@ export function Router(): React.JSX.Element {
 
   // The sound bus and the document element follow the player's settings.
   useSettingsEffects();
+  /*
+   * A Spell runs whether or not its screen is open. Mounted here rather
+   * than on the Life screen: an illness that only advanced while a player
+   * was looking at it would never start, because the only way to start one
+   * is a sim day turning inside the flat.
+   */
+  useLifeInStep();
   const [leaving, setLeaving] = useState<Route | null>(null);
   const shown = useRef(route);
 

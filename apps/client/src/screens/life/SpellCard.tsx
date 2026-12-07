@@ -21,16 +21,18 @@ import {
   type SpellActionDef,
   type SpellDef,
 } from '@roomate/content';
-import { actionsFor, burdenOf, hoursLeft, stageOf, type SimClock } from '@roomate/sim';
+import { actionsFor, burdenOf, daysAway, hoursLeft, stageOf, type SimClock } from '@roomate/sim';
 import { Badge, Button, Meter, Panel, SegmentedControl } from '../../ui/index.ts';
 import { Coins } from '../parts/Coins.tsx';
-import { CARERS, PLAYER, fullName, shortName } from './lifeStore.ts';
+import { PLAYER, fullName, shortName } from './lifeStore.ts';
 import styles from './life.module.css';
 
 const ICON = 18;
 
 export interface SpellCardProps {
   readonly def: SpellDef;
+  /** The other two raccoons in the flat: whoever the player is not. */
+  readonly carers: readonly CharacterId[];
   readonly spell: Spell;
   readonly clock: SimClock;
   readonly carer: CharacterId;
@@ -79,6 +81,7 @@ function ActionList({
 
 export function SpellCard({
   def,
+  carers,
   spell,
   clock,
   carer,
@@ -92,7 +95,8 @@ export function SpellCard({
   const mine = actionsFor(def, spell, PLAYER);
   const theirs = actionsFor(def, spell, carer);
   const away = stage?.awayFromFlat === true;
-  const burden = burdenOf(def, Math.max(1, day));
+  // Only the days somebody has actually been out of the flat are billed.
+  const burden = burdenOf(def, daysAway(def, spell, clock));
 
   return (
     <div className={styles.stack}>
@@ -153,7 +157,7 @@ export function SpellCard({
             <div className={styles.who}>
               <SegmentedControl<CharacterId>
                 label={tl('life.others.heading')}
-                options={CARERS.map((who) => ({ id: who, label: shortName(who) }))}
+                options={carers.map((who) => ({ id: who, label: shortName(who) }))}
                 value={carer}
                 onChange={onCarer}
                 block

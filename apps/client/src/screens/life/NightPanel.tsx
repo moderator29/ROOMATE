@@ -8,13 +8,12 @@
  * so the total on the button is never a number the player has to trust.
  */
 
-import { useState } from 'react';
 import { Martini, TriangleAlert } from 'lucide-react';
-import { tl, type LifeCopyId } from '@roomate/content';
+import { tl, type CharacterId, type LifeCopyId } from '@roomate/content';
 import { canAffordNight, quoteNight, type NightLine } from '@roomate/sim';
 import { Button, Panel, SegmentedControl } from '../../ui/index.ts';
 import { Coins } from '../parts/Coins.tsx';
-import { CARERS, shortName } from './lifeStore.ts';
+import { shortName } from './lifeStore.ts';
 import styles from './life.module.css';
 
 const ICON = 18;
@@ -26,29 +25,29 @@ const LINE_LABEL: Readonly<Record<NightLine['id'], LifeCopyId>> = {
 };
 
 export interface NightPanelProps {
+  /** The other two raccoons in the flat: whoever the player is not. */
+  readonly carers: readonly CharacterId[];
   readonly guests: number;
   readonly onGuests: (guests: number) => void;
   readonly purseMinor: number;
-  readonly busy: boolean;
   readonly onGo: () => void;
   readonly refusal: string | null;
 }
 
 export function NightPanel({
+  carers,
   guests,
   onGuests,
   purseMinor,
-  busy,
   onGo,
   refusal,
 }: NightPanelProps): React.JSX.Element {
-  const [going, setGoing] = useState(false);
   const quote = quoteNight(guests);
   const afford = canAffordNight(quote, purseMinor);
 
   const options = [
     { id: '0', label: tl('life.night.alone') },
-    { id: '1', label: shortName(CARERS[0] ?? 'boss') },
+    { id: '1', label: shortName(carers[0] ?? 'boss') },
     { id: '2', label: tl('life.night.both') },
   ];
 
@@ -81,14 +80,8 @@ export function NightPanel({
       <Button
         block
         icon={<Martini size={ICON} strokeWidth={2.6} />}
-        disabled={!afford || busy}
-        loading={going}
-        loadingLabel={tl('life.night.going')}
-        onClick={() => {
-          setGoing(true);
-          onGo();
-          setGoing(false);
-        }}
+        disabled={!afford}
+        onClick={onGo}
         testId="life-night-go"
       >
         {tl('life.night.go')}

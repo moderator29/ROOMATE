@@ -26,8 +26,10 @@ import {
   actionsFor,
   advanceSpell,
   beginSpell,
+  bondPerGuest,
   burdenOf,
   canAffordNight,
+  daysAway,
   hoursLeft,
   illnessDue,
   illnessRisk,
@@ -37,6 +39,8 @@ import {
   rentSharePerDayMinor,
   riskBand,
   spellModifiers,
+  spellNeedDrift,
+  splitBill,
   stageOf,
 } from './index.js';
 
@@ -265,6 +269,12 @@ describe('a night out says what it costs first', () => {
     expect(quoteNight(-3).guests).toBe(0);
   });
 
+  it('pays each guest the same, never the whole pair to each of them', () => {
+    expect(bondPerGuest(quoteNight(0))).toBe(0);
+    expect(bondPerGuest(quoteNight(1))).toBe(LIFE.night.bondPerGuest);
+    expect(bondPerGuest(quoteNight(2))).toBe(LIFE.night.bondPerGuest);
+  });
+
   it('refuses a night the jar cannot cover', () => {
     expect(canAffordNight(quoteNight(2), coins(249))).toBe(false);
     expect(canAffordNight(quoteNight(2), coins(250))).toBe(true);
@@ -306,6 +316,31 @@ describe('an absence lands on the others', () => {
     expect(two.chores).toBe(4);
   });
 
+  it('BILLS NOBODY FOR DAYS SPENT ILL IN THEIR OWN BED', () => {
+    // Three days of illness at home, then one at the Mend: one day away.
+    const athome = start();
+    expect(daysAway(ILLNESS, athome, { day: 4, minuteOfDay: 12 * 60 })).toBe(0);
+
+    const kept = {
+      ...athome,
+      stageId: 'at-the-mend',
+      stageStarted: { day: 4, minuteOfDay: 12 * 60 },
+    };
+    expect(daysAway(ILLNESS, kept, { day: 5, minuteOfDay: 12 * 60 })).toBe(1);
+    expect(
+      burdenOf(ILLNESS, daysAway(ILLNESS, kept, { day: 5, minuteOfDay: 12 * 60 })).chores,
+    ).toBe(2);
+  });
+
+  it('stops counting once it has ended', () => {
+    const over: Spell = {
+      ...start(),
+      stageId: 'at-the-mend',
+      ending: 'mended',
+    };
+    expect(daysAway(ILLNESS, over, { day: 9, minuteOfDay: 0 })).toBe(0);
+  });
+
   it('charges no rent share for a Spell that does not take them away', () => {
     expect(burdenOf(NIGHT_OUT, 1).rentShareMinor).toBe(0);
     expect(burdenOf(NIGHT_OUT, 1).chores).toBe(1);
@@ -336,6 +371,52 @@ describe('the money, against the economy that already exists', () => {
     const biggest = quoteNight(2).totalMinor + LIFE.night.round * 3;
     expect(biggest).toBeLessThan(SURPLUS);
     expect(quoteNight(0).totalMinor).toBeLessThan(ECONOMY.startBalance);
+  });
+});
+
+describe('a bill bigger than the jar is not forgiven', () => {
+  it('splits it: what the purse holds, and what the flat had to find', () => {
+    const split = splitBill(LIFE.price.carried, coins(100));
+    expect(split.paidMinor).toBe(coins(100));
+    expect(split.coveredMinor).toBe(LIFE.price.carried - coins(100));
+    expect(split.bondEach).toBe(LIFE.care.bondIfCovered);
+    // Every Coin of the bill is accounted for. Nothing vanishes.
+    expect(split.paidMinor + split.coveredMinor).toBe(LIFE.price.carried);
+  });
+
+  it('costs the flat nothing when the purse covers it', () => {
+    const split = splitBill(LIFE.price.clinic, RICH);
+    expect(split.coveredMinor).toBe(0);
+    expect(split.bondEach).toBe(0);
+  });
+
+  it('never pays out of an empty purse', () => {
+    const split = splitBill(LIFE.price.clinic, 0);
+    expect(split.paidMinor).toBe(0);
+    expect(split.coveredMinor).toBe(LIFE.price.clinic);
+  });
+});
+
+describe('a stage really does bend the needs', () => {
+  it('drains faster while a raccoon is properly ill', () => {
+    const rough = advanceSpell(ILLNESS, start(), { day: 2, minuteOfDay: 12 * 60 }).spell;
+    const drift = spellNeedDrift(ILLNESS, rough, 10);
+    // rateScale 1.8 on energy: eight tenths of the ordinary decay, again.
+    expect(drift.energy).toBeCloseTo(-0.8 * 4 * 10, 5);
+    expect(drift.hunger).toBeLessThan(0);
+  });
+
+  it('fills what a stage gains, and leaves untouched needs alone', () => {
+    const mending: Spell = { ...start(), stageId: 'mending' };
+    const drift = spellNeedDrift(ILLNESS, mending, 4);
+    expect(drift.energy).toBeCloseTo(1.5 * 4, 5);
+    expect(drift.hygiene).toBeUndefined();
+  });
+
+  it('does nothing once it has ended, and nothing over no time', () => {
+    const over: Spell = { ...start(), ending: 'shook-it' };
+    expect(spellNeedDrift(ILLNESS, over, 10)).toEqual({});
+    expect(spellNeedDrift(ILLNESS, start(), 0)).toEqual({});
   });
 });
 

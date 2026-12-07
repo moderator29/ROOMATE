@@ -24,20 +24,27 @@ import { useGameStore } from '../../game/store.ts';
 import { useProfile } from '../../state/profile.ts';
 import { useRouter } from '../../state/router.ts';
 import { SubHeader } from '../SubHeader.tsx';
+import { Coins } from '../parts/Coins.tsx';
 import { NightPanel } from './NightPanel.tsx';
 import { SpellCard } from './SpellCard.tsx';
 import { WellPanel } from './WellPanel.tsx';
-import { CARERS, cleanlinessNow, fullName, useLife, useLifeInStep } from './lifeStore.ts';
+import { cleanlinessNow, fullName, useCarers, useLife, useLifeInStep } from './lifeStore.ts';
 import type { SpellRefusalId } from '@roomate/sim';
 import styles from './life.module.css';
 
 const ICON = 20;
 
-/** The sentence behind each refusal. The sim gives the reason, not the words. */
-function refusalLine(reason: SpellRefusalId): string {
+/**
+ * The sentence behind each refusal. The sim gives the reason, not the words.
+ *
+ * `no-money` says two different things depending on what was being bought:
+ * a night out that cannot be afforded is a different sentence from a remedy
+ * in the middle of an illness, where there is no night to talk about.
+ */
+function refusalLine(reason: SpellRefusalId, buying: 'night' | 'action'): string {
   switch (reason) {
     case 'no-money':
-      return tl('life.no.money');
+      return buying === 'night' ? tl('life.no.money') : tl('life.no.coins');
     case 'busy':
       return tl('life.no.busy');
     case 'wrong-stage':
@@ -117,7 +124,8 @@ export function LifeScreen(): React.JSX.Element {
     if (NEED_KEYS.every((key) => needs[key] === 0)) patch({ needs: createNeeds() });
   }, [needs, patch]);
 
-  const [carer, setCarer] = useState<CharacterId>(CARERS[0] ?? 'boss');
+  const carers = useCarers();
+  const [carer, setCarer] = useState<CharacterId>(carers[0] ?? 'boss');
   const [refusal, setRefusal] = useState<string | null>(null);
 
   const def = spell === null ? undefined : spellById(spell.defId);
@@ -132,6 +140,13 @@ export function LifeScreen(): React.JSX.Element {
           <Panel title={tl('life.ending.heading')} testId="life-ending">
             <h2 className={styles.name}>{ending.outcome.name}</h2>
             <p className={styles.line}>{ending.outcome.line}</p>
+            {ending.coveredMinor <= 0 ? null : (
+              <p className={styles.quiet} data-testid="life-ending-covered">
+                <HandHeart size={ICON} strokeWidth={2.6} />
+                {tl('life.ending.covered')}
+                <Coins amountMinor={ending.coveredMinor} size="small" exact />
+              </p>
+            )}
             {Object.keys(ending.outcome.bondByWho).length === 0 ? null : (
               <p className={styles.quiet} data-testid="life-ending-stuck">
                 <HandHeart size={ICON} strokeWidth={2.6} />
@@ -155,13 +170,14 @@ export function LifeScreen(): React.JSX.Element {
         {spell !== null && def !== undefined ? (
           <SpellCard
             def={def}
+            carers={carers}
             spell={spell}
             clock={clock}
             carer={carer}
             onCarer={setCarer}
             onAct={(actionId, by) => {
               const done = act(actionId, by);
-              setRefusal(done.ok ? null : refusalLine(done.reason));
+              setRefusal(done.ok ? null : refusalLine(done.reason, 'action'));
             }}
             refusal={refusal}
           />
@@ -176,14 +192,14 @@ export function LifeScreen(): React.JSX.Element {
             ) : null}
             <WellPanel risk={risk} causes={causes} />
             <NightPanel
+              carers={carers}
               guests={guests}
               onGuests={setGuests}
               purseMinor={purseMinor}
-              busy={false}
               refusal={refusal}
               onGo={() => {
                 const done = goOut();
-                setRefusal(done.ok ? null : refusalLine(done.reason));
+                setRefusal(done.ok ? null : refusalLine(done.reason, 'night'));
               }}
             />
           </>

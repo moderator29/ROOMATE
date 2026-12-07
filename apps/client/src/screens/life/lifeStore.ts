@@ -38,13 +38,16 @@ import {
   advanceSpell,
   applyNeedDeltas,
   beginSpell,
-  bondForNight,
+  bondPerGuest,
   canAffordNight,
   createNeeds,
+  hoursBetween,
   illnessDue,
   illnessRisk,
   outcomeOf,
   quoteNight,
+  splitBill,
+  spellNeedDrift,
   type SpellOutcome,
   type SpellRefusalId,
 } from '@roomate/sim';
@@ -56,8 +59,25 @@ const STORAGE_KEY = 'roomate.life.v1';
 /** The raccoon the player drives, as the life rules name them. */
 export const PLAYER: CharacterId | 'player' = 'player';
 
-/** Who can look after somebody. The other two raccoons in the flat. */
-export const CARERS: readonly CharacterId[] = ['boss', 'billpayer', 'freeloader'];
+/** The three raccoons who live in Flat 3B. One of them is the player. */
+const HOUSEHOLD: readonly CharacterId[] = ['boss', 'billpayer', 'freeloader'];
+
+/**
+ * Who can look after somebody, and who can be taken out.
+ *
+ * The player drives one of the three, so the flat is the other two. Without
+ * this the picker offered the player their own raccoon: The Boss bringing
+ * The Boss soup, and taking yourself out for a drink.
+ */
+export function carersFor(mine: CharacterId | null): readonly CharacterId[] {
+  return HOUSEHOLD.filter((who) => who !== mine);
+}
+
+/** The flat around the player right now, read off the profile. */
+export function useCarers(): readonly CharacterId[] {
+  const mine = useProfile((state) => state.characterId);
+  return carersFor(mine);
+}
 
 const spellSchema = z
   .object({
@@ -92,6 +112,14 @@ const persistedSchema = z.object({
   nights: z.number().int().nonnegative().catch(0),
   /** Coins this lane has spent, for the Den's counters later. */
   spentMinor: z.number().int().nonnegative().catch(0),
+  /** The sim minute the Spell was last moved on, so drift is never doubled. */
+  seen: z
+    .object({
+      day: z.number().int().nonnegative(),
+      minuteOfDay: z.number().nonnegative(),
+    })
+    .nullable()
+    .catch(null),
 });
 
 /**
@@ -110,6 +138,7 @@ const DEFAULTS: PersistedLife = {
   illnesses: 0,
   nights: 0,
   spentMinor: 0,
+  seen: null,
 };
 
 /** Read one stored Spell. Exported so the save rules are testable. */
@@ -140,6 +169,8 @@ function write(life: PersistedLife): void {
 export interface LifeEnding {
   readonly defId: string;
   readonly outcome: SpellOutcome;
+  /** What the flat had to find because the purse would not cover the bill. */
+  readonly coveredMinor: number;
 }
 
 export type LifeResult =
@@ -194,6 +225,7 @@ export const useLife = create<LifeStore>((set, get) => {
       illnesses: store.illnesses,
       nights: store.nights,
       spentMinor: store.spentMinor,
+      seen: store.seen,
     });
   };
 
@@ -215,18 +247,36 @@ export const useLife = create<LifeStore>((set, get) => {
     set({ bonds: next });
   };
 
-  /** Settle an ending: its needs, its bill, and what it did to the bonds. */
+  /**
+   * Settle an ending: its needs, its bill, and what it did to the bonds.
+   *
+   * A bill bigger than the purse is not forgiven and never clamped away.
+   * `splitBill` says what the raccoon could pay and what the flat had to
+   * find, the difference is shown on the ending card, and it costs every
+   * roommate a little bond. Coins never vanish unrecorded.
+   */
   const settle = (def: SpellDef, spell: Spell): void => {
     const outcome = outcomeOf(def, spell);
     if (outcome === null) return;
+    const flat = carersFor(useProfile.getState().characterId);
     moveNeeds(outcome.needDeltas);
-    if (outcome.moneyDeltaMinor < 0) spend(-outcome.moneyDeltaMinor);
+
+    let coveredMinor = 0;
+    if (outcome.moneyDeltaMinor < 0) {
+      const split = splitBill(-outcome.moneyDeltaMinor, useProfile.getState().coinsMinor);
+      spend(split.paidMinor);
+      coveredMinor = split.coveredMinor;
+      if (split.bondEach !== 0) {
+        moveBonds(Object.fromEntries(flat.map((who) => [who, split.bondEach])));
+      }
+    }
     if (outcome.moneyDeltaMinor > 0) useProfile.getState().addCoins(outcome.moneyDeltaMinor);
+
     moveBonds(outcome.bondByWho);
     if (outcome.bondIfAlone !== 0) {
-      moveBonds(Object.fromEntries(CARERS.map((who) => [who, outcome.bondIfAlone])));
+      moveBonds(Object.fromEntries(flat.map((who) => [who, outcome.bondIfAlone])));
     }
-    set({ spell: null, ending: { defId: def.id, outcome } });
+    set({ spell: null, ending: { defId: def.id, outcome, coveredMinor } });
   };
 
   return {
@@ -242,19 +292,34 @@ export const useLife = create<LifeStore>((set, get) => {
       const now = clockNow();
       const spell = get().spell;
       const def = defOf(spell);
+      const seen = get().seen;
 
       if (spell !== null && def !== undefined) {
+        /*
+         * What the stage is doing to the needs, over the sim hours since
+         * this was last looked at. Only the difference a Spell makes, so it
+         * never double-counts the ordinary decay the flat already runs, and
+         * capped at a day so a save reopened a week later does not empty
+         * every meter in one step.
+         */
+        if (seen !== null) {
+          const hours = Math.min(24, hoursBetween(seen, now));
+          if (hours > 0) moveNeeds(spellNeedDrift(def, spell, hours));
+        }
+        set({ seen: now });
         const step = advanceSpell(def, spell, now);
         if (step.ended !== null) settle(def, step.spell);
         else if (step.turned) set({ spell: step.spell });
-        if (step.turned) keep();
+        keep();
         return;
       }
+
+      set({ seen: now });
 
       // Nothing running: see whether the week has caught up with them.
       if (now.day <= get().checkedDay) return;
       set({ checkedDay: now.day });
-      const risk = illnessRisk(needsNow(), useGameStore.getState().household.cleanliness).risk;
+      const risk = illnessRisk(needsNow(), cleanlinessNow()).risk;
       if (illnessDue(risk, true)) {
         const begun = beginSpell(ILLNESS, PLAYER, now, null);
         if (begun.ok) set({ spell: begun.value, illnesses: get().illnesses + 1 });
@@ -271,10 +336,9 @@ export const useLife = create<LifeStore>((set, get) => {
       const begun = beginSpell(NIGHT_OUT, PLAYER, now, get().spell);
       if (!begun.ok) return { ok: false, reason: begun.reason };
       spend(quote.totalMinor);
-      const bond = bondForNight(quote);
-      if (bond > 0) {
-        moveBonds(Object.fromEntries(CARERS.slice(0, quote.guests).map((who) => [who, bond])));
-      }
+      const each = bondPerGuest(quote);
+      const coming = carersFor(useProfile.getState().characterId).slice(0, quote.guests);
+      if (each > 0) moveBonds(Object.fromEntries(coming.map((who) => [who, each])));
       set({
         spell: { ...begun.value, spentMinor: quote.totalMinor, helpers: [] },
         nights: get().nights + 1,

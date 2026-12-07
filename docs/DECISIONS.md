@@ -1468,3 +1468,79 @@ the copy table alike.
 
 **The lexicon gains:** *a Spell*, *Life* (the screen), *looking after*,
 *the Mend*, *the Tin Lantern*, *the Watchhouse*, *the Night Class*.
+
+## 7 Dec 2026 — one cupboard, not two: the kitchen gives up its own lines
+
+The larder shipped holding its own container of `OwnedItem` lines, for one
+honest reason: `apps/client/src/state/things.ts` could put a line *into*
+`stored` and had no way to take one back out, and cooking has to. That made
+two inventories where the brief asked for one, and it was written down as a
+debt rather than hidden.
+
+`consume(lineId, count?)` landed (`363b921`), so the debt is paid for
+groceries. **A cupboard is now the bag's own lines.** Anything edible that
+the bag holds as `stored` *is* in the kitchen, however it got there —
+including a line put away from the Bag screen, which the kitchen adopts into
+the cupboard its shelf suggests rather than leaving invisible. Putting
+shopping away is `things.putAway`, so a line keeps its id, the day it was
+bought and what was paid for it, instead of being destroyed in the bag and
+recreated in the cupboard with a fresh date. Cooking, eating and binning are
+`things.consume`, which is `release` underneath: what was paid is pro-rated
+with the things taken and the line disappears at nought.
+
+The kitchen's own save therefore holds **one fact about a grocery**: which
+cupboard it is in, which is the one thing the four `ItemPlace` values cannot
+carry. The key moved to `roomate.larder.v2`, because v2 is a different kind
+of save rather than a bigger one, and a v1 file is left where it is.
+
+**The one thing still held: a pot that has just been cooked.** The bag can
+buy a line, sell one, move one and spend one, but it cannot mint one for
+something that was *made*; `buy` and `buyAt` both want a price and debit
+coins, and a meal is not for sale at any price. So a cooked pot waits in the
+larder save under a **negative line id**, where it can never collide with or
+be mistaken for one of the bag's, and every other rule about it — the
+cupboard it sits in, the two days it keeps, what a bowl does to hunger — is
+the same code path as a tomato. One call on the bag, something like
+`receive(itemId, count, { place, paidMinor, stack })`, and the last of the
+kitchen's own lines goes too. That ask is in `docs/TODO.md`.
+
+Worth recording that **not one of the 42 unit tests changed.** The rules in
+`packages/sim/src/larder/` take a `Larder` and never knew where its lines
+came from, which is what made the collapse a change to one file. The
+end-to-end spec did change, in its plumbing only: it reads the two saves and
+joins them, because a player sees one cupboard and so should the test.
+
+Also from this round's audit: `binLine` was answering "there is none of that
+in the kitchen" for food that is in the kitchen and perfectly good. Still
+good and not there are different situations and now have different lines —
+`LARDER_REFUSAL.stillGood`, "That is still good. Eat it, do not bin it."
+
+### Later the same day — two rules the first pass left implicit
+
+A fresh review found both, and both are decisions rather than repairs, so
+they belong here.
+
+**An unpayable bill is covered by the flat, and it costs you.** Being
+carried into the Mend bills 560, and a raccoon who has just missed two days
+of work may not have it. The purse used to clamp at zero and the rest
+quietly vanished, which is the one outcome that must never happen: coins
+that disappear unrecorded break the economy every other lane is balanced
+against. So `splitBill` pays what the purse holds, the flat finds the rest,
+the ending card says so and names the figure, and every roommate's bond
+drops by 4 — less than looking after somebody is worth, so a flat that
+nursed you through it still ends the week ahead. Nobody is left with a debt
+they cannot see, and no coin is unaccounted for.
+
+**A Spell runs whether or not its screen is open.** `useLifeInStep` is
+mounted in the shell's router, not on the Life screen. An illness can only
+begin when a sim day turns inside the flat, so a tick that only ran while a
+player was looking at the Life screen meant illness could never start at
+all. The screen is a window onto a Spell; it is not where one lives.
+
+**A stage's need tables are applied as drift.** `spellNeedDrift` turns a
+stage's `needRate` and `needGain` into the difference the Spell is
+responsible for over a stretch of sim hours, and the store applies it as
+deltas. Only the difference, so it never double-counts the ordinary decay
+the needs model already does, and capped at a day so a save reopened a week
+later does not empty every meter in one step. The tables were inert before
+this — a feature that read as finished and did nothing.

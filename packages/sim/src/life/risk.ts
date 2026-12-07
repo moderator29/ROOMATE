@@ -64,9 +64,7 @@ export function illnessRisk(needs: Needs, cleanliness: number): IllnessRisk {
     },
   ];
 
-  const counted = causes
-    .filter((cause) => cause.share > 0)
-    .sort((a, b) => b.share - a.share);
+  const counted = causes.filter((cause) => cause.share > 0).sort((a, b) => b.share - a.share);
   const risk = counted.reduce((sum, cause) => sum + cause.share, 0);
   return { risk: Math.min(1, risk), causes: counted };
 }

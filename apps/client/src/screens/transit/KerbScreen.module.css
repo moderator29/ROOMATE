@@ -3,14 +3,14 @@
   font-family: var(--font-display);
   font-size: var(--t-heading);
   line-height: var(--lh-heading);
-  color: var(--c-ink);
+  color: var(--c-cream);
 }
 
 .note {
   margin: var(--s-2) 0 0;
   font-size: var(--t-small);
   line-height: var(--lh-body);
-  color: var(--c-ink-soft);
+  color: var(--c-cream-soft);
 }
 
 .heading {
@@ -76,7 +76,7 @@
   transform: translateY(1px);
 }
 
-.place[data-chosen='yes'] {
+.place[data-chosen='yes']:not(:disabled) {
   border-color: var(--c-gold);
   background: var(--c-night);
 }

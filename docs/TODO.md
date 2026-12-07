@@ -2315,7 +2315,7 @@ the tip moves, which is the lesson of 279a372.
 | J | The map and real travel | Landed |
 | L | The city that lives | Landed |
 | M | Work: the ways a raccoon earns coins | Landed |
-| N | The larder: groceries, spoilage, cooking, eating | Landed; collapsing onto `consume()` |
+| N | The larder: groceries, spoilage, cooking, eating | Landed; groceries collapsed onto `consume()`, meals waiting on a `receive()` |
 | G | Buying becomes owning | Landed; screenshot pass running |
 | H | Floors, landings, the lift, leaving the flat | Running |
 | I | Traffic, cabs and buses, a ride you pay for | Running |
@@ -2461,10 +2461,18 @@ Branch `demo-wallet-profile`. Content, rules, screen, tests and shots.
 
 ### What the larder needs from other lanes
 
-- [ ] **The owning lane**: one `consume(lineId, count)` on
-      `apps/client/src/state/things.ts`. Until then the kitchen keeps its own
-      container of `OwnedItem` lines, because the bag offers no way to take a
-      `stored` line back out and cooking has to.
+- [x] **The owning lane**: one `consume(lineId, count)` on
+      `apps/client/src/state/things.ts`. Landed as `363b921`, and the kitchen's
+      own container of grocery lines is gone: a cupboard is the bag's own
+      `stored` lines, and the kitchen's save holds only which cupboard each
+      line is in.
+- [ ] **The owning lane, the half that is left**: a way to mint a line for
+      something that was *made*. `buy`/`buyAt` are the only way to create one
+      and both want a price and debit coins; a cooked pot is not for sale at
+      any price. Something like
+      `receive(itemId, count, { place, paidMinor, stack })` and the last of the
+      kitchen's own lines goes too. Until then a pot waits in the larder save
+      under a negative line id, so it can never be mistaken for the bag's.
 - [ ] **The gameplay lane**: an eat intent on `GameApi`, or `useItem` in the
       sim consulting `portionOf` from the larder. Eating writes the needs the
       HUD reads, and while the flat's own loop is ticking it will write over
@@ -2569,6 +2577,9 @@ says otherwise.
       afford is refused with the purse untouched; walking is free; traffic
       thins at three in the morning; a vehicle stops for a raccoon
 - [x] Screenshots at the five sizes in `docs/screens/laneI/`
+- [x] Looked at the shots: the Kerb's standing panel was ink on night and
+      unreadable, so it is cream now, and picking a kerb brings the ways up
+      to the thumb instead of leaving them below the fold
 
 ### Open, and not mine to close
 

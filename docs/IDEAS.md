@@ -1230,3 +1230,39 @@ Five, cheapest first. None is in flight; all need a yes.
    lose on the way home. The data is already stages and actions; it wants
    the beats treatment and a room to stand in. *Large, and the best
    argument for building the Tin Lantern as a place.*
+
+---
+
+## Lane I — vehicles and rides (2026-12-07)
+
+1. **Put the traffic on the real street.** The fleet runs on its own harness
+   page today and the street scene never sees it. One mount of `<Traffic />`
+   inside `StreetScene.tsx` with the district's lanes, and the Row stops
+   being a photograph of a city. *Small, but `StreetScene.tsx` is the city
+   lane's file, so it needs brokering.*
+
+2. **Fold the Kerb into the travel store.** `packages/world/src/travel.ts`
+   already moves a raccoon between places, and the Kerb already quotes,
+   charges and lands one. Today they are two journeys that do not know about
+   each other. Joining them makes a paid ride a real arrival — the map pin
+   moves, the place loads — instead of a sheet that says "You are at Hall
+   Steps". *Medium, and it crosses two lanes.*
+
+3. **A Loop pass.** A flat weekly price that makes every Loop ride free, so
+   a player who travels a lot has a thing worth saving for and a reason to
+   plan around the timetable rather than hail a Flag every time. The fare
+   model already resolves the price server-side; a pass is one flag on the
+   purse and one branch in `quoteLoop`. *Small, and it gives the economy its
+   first subscription-shaped decision.*
+
+4. **Let a vehicle carry a raccoon you can see.** The fleet draws bodies,
+   cabins and wheels and nothing inside them. A seated raccoon in the cabin
+   of a passing coach, drawn at the same instance cost, would do more for
+   the street feeling lived-in than another ten vehicles. *Medium: the
+   character mesh is not instanced yet.*
+
+5. **Traffic sound that follows the hour.** The density curve already knows
+   it is morning; a low distant hum that swells with `trafficDensityAt` and
+   thins to single passes at three in the morning would make the clock
+   audible from inside the flat. *Small, one howler loop and one gain
+   follower, and no new art.*

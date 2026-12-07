@@ -109,12 +109,20 @@ export function KerbScreen(): React.JSX.Element {
 
   const [sheetOpen, setSheetOpen] = useState(false);
   const progress = useRef(0);
+  const waysHeading = useRef<HTMLHeadingElement | null>(null);
 
   const destinations = useMemo(() => destinationsFrom(atId), [atId]);
   const offers = useMemo(
     () => (destinationId === null ? [] : offersFor(atId, destinationId, at.minuteOfDay)),
     [atId, destinationId, at.minuteOfDay],
   );
+
+  /* Nine kerbs push the ways below the fold on a phone, so picking one
+     brings the ways to the player rather than asking them to go looking. */
+  useEffect(() => {
+    if (destinationId === null) return;
+    waysHeading.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }, [destinationId]);
 
   const phase = phaseOf({ quote, ride });
   const riding = ride !== null;
@@ -226,7 +234,9 @@ export function KerbScreen(): React.JSX.Element {
         </p>
       ) : (
         <>
-          <h2 className={styles.heading}>{tt('kerb.how.heading')}</h2>
+          <h2 className={styles.heading} ref={waysHeading}>
+            {tt('kerb.how.heading')}
+          </h2>
           <ul className={styles.ways}>
             {offers.map((offer) => (
               <li key={offer.service}>

@@ -173,6 +173,8 @@ test('the Kerb at five sizes', async ({ page }) => {
   await page.screenshot({ path: `${OUT}/kerb-${size}.png` });
 
   await page.getByTestId('kerb-to-hall-steps').click();
+  // Picking a kerb scrolls the ways into view; let it settle before the shot.
+  await page.waitForTimeout(700);
   await page.screenshot({ path: `${OUT}/kerb-ways-${size}.png` });
 
   await page.getByTestId('kerb-way-flag').click();

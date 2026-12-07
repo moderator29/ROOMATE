@@ -290,7 +290,7 @@ export const GROUND_SHADOW = {
   /** The colour, which is the flat's own shadow green rather than black. */
   colour: '#46503f',
   /** A standing raccoon's own, before their build scales it. */
-  radiusMetres: 0.58,
+  radiusMetres: 0.9,
   /**
    * How far the patch lies from the feet, and in which direction.
    *
@@ -302,7 +302,7 @@ export const GROUND_SHADOW = {
    */
   offsetMetres: 0.34,
   /** Darkest, at the middle, right under the feet. */
-  opacity: 0.4,
+  opacity: 0.46,
   /**
    * Clear of the ground, whichever ground it is.
    *
@@ -322,7 +322,7 @@ export const GROUND_SHADOW = {
    * the radius. All fade and it reads as a smudge; none and it reads as a
    * dinner plate.
    */
-  core: 0.45,
+  core: 0.28,
 } as const;
 
 /**

@@ -2300,29 +2300,59 @@ This closes that loop, end to end, on one purchase path.
 - [ ] The shop sells one of each keepsake, so a flat cannot have two lamps.
       Logged in `docs/IDEAS.md`; it is a founder-facing change.
 
-## Lane board, 2026-12-06
+## Lane board, 2026-12-07
 
-Nine lanes, one shared tree, one branch (`demo-wallet-profile`). Nobody pushes but
-the coordinator, and nothing goes to `main` until the founder says so.
+Twelve lanes have run on one shared tree and one branch (`demo-wallet-profile`).
+Nobody pushes but the coordinator; `main` is live and the founder has authorised
+pushes to it, so the branch now lands on `main` once the committed tip is proved
+to build in a clean worktree.
 
 | Lane | Work | State |
 | --- | --- | --- |
 | E | The Jar, Send, Ask, the Trail, the Stash, Papers | Landed |
 | F | The Den, Mileposts, Lights Out, the day theme | Landed |
-| G | Buying becomes owning | Running |
-| J | The map and real travel | Running |
-| K | Shops you walk into | Running |
-| L | The city that lives | Running |
-| H | Floors, landings, the lift, leaving the flat | Running (picked up unfinished work) |
+| J | The map and real travel | Landed |
+| L | The city that lives | Landed |
+| M | Work: the ways a raccoon earns coins | Landed |
+| N | The larder: groceries, spoilage, cooking, eating | Landed; collapsing onto `consume()` |
+| G | Buying becomes owning | Landed; screenshot pass running |
+| H | Floors, landings, the lift, leaving the flat | Running |
 | I | Traffic, cabs and buses, a ride you pay for | Running |
-| M | Work: the ways a raccoon earns coins | Running |
-| N | The larder: groceries, spoilage, cooking, eating | Running |
+| K | Shops you walk into | Running; owns the live "shops not opening" bug |
+| P | Bodies that use furniture: the sit, the sleep, idle motion | Running; owns the founder's floor-sitting bug |
+| Q | Life beyond the flat: illness, nights out, trouble | Rules landed, no screens yet |
 
-Why M exists: rent is 1,200 coins every seven days, a player starts with 250, and
-until this lane lands nothing in the game puts a coin in. The economy is one-way.
+Why P exists: the founder photographed a raccoon sitting on the floor beside the
+sofa. The cause was structural, not a stray number: every object carried one
+`interactAt`, meaning "stand here to use this", and a sit, a nap and a night's
+sleep all used it. Lane P adds `restAt`, a list of places to *be* on an object,
+with a height off the floor, a facing and a pose — several per sofa, so two
+roommates sit side by side rather than inside each other.
 
-Why N exists: groceries can be bought and then nothing happens to them. The needs
-system and the grocery catalogue have never been joined up.
+Why Q exists: the founder asked for life beyond the flat and the destinations —
+illness and the clinic, nights out, rows with the neighbours, the police,
+a stretch inside, and school. Q built one framework (a Spell: stages on the sim
+clock, actions any roommate can take, an ending that turns on whether somebody
+turned up, and a burden the others carry meanwhile). Illness and a night out are
+written in full. The other four are laid in as data and marked not drawn, so no
+screen can offer a button with nothing behind it.
+
+### Seams brokered this round
+
+- `consume(lineId, count)` on `things.ts` — so the kitchen spends the one
+  container of owned things instead of keeping a second of its own. Landed.
+- The eat intent on `GameApi` — eating moved the hunger bar and the flat's loop
+  overwrote it on the next frame. With Lane P.
+- A Cook verb on the cooker, so the kitchen is reached by walking to it. With
+  Lane P.
+- Milk, eggs, cheese and a cheap fat beside the vegetables — the larder's
+  shopping list sent a player to two places for one pot. With Lane K.
+
+### Known, unassigned
+
+- Chores out-earn work: `PURSE.choreWage` 45 plus a 60 day bonus is 240 a day for
+  four chores, against a shift. 20/40 recommended in `docs/IDEAS.md`. Not changed
+  because it moves the day recap as well as the wage.
 
 ### Open questions for the founder
 

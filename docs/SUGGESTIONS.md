@@ -1086,3 +1086,151 @@ that reads at a distance. What is in the build is none of that.
      not keeps a metre and turns away. Proximity and facing are free and they
      say more than a bond number.
      *medium* — `packages/sim`, `scene/Roommates.tsx`
+
+---
+
+## 6. Flows
+
+The paths a player actually takes. FEEL's one rule governs all of them:
+every step a person would take, the raccoon takes, and you can see it
+happen. Most of these flows exist as screens and not as journeys.
+
+155. **Write the day as a shape, and build to it.** ★
+     Wake, see the state of the flat, deal with a need, leave, earn, come
+     back, deal with each other, sleep. Today the day is a clock and a list of
+     available screens. One page in content that names the beats of a day,
+     and a check that each beat has a place and a sound.
+     *medium* — `docs/`, `packages/content/src/`
+
+156. **Waking up should be a scene.**
+     The day begins with the HUD already up. Instead: eyes open, the room
+     fades in from dark, the hour appears, the first thing you hear is the
+     flat. Thirty seconds of craft that sets the whole session.
+     *small* — `game/FlatGame.tsx`, `scene/CameraRig.tsx`
+
+157. **Lights Out should be the best screen in the game.**
+     It is the one screen every player sees every day. It should be a card
+     with the raccoon on the bed, the day's numbers counting up, one line of
+     what tomorrow holds, and a sound. Make it the thing people screenshot.
+     *medium* — `screens/`, `packages/content/src/`
+
+158. **Rent day needs a build-up and a payoff.** ★
+     A week-long countdown that only lives in a pause card is not pressure.
+     Three days out the Landlord mentions it, one day out a notice appears on
+     the door, on the day he knocks, and paying is a scene with coins leaving
+     the Jar. The whole game is named after this stake.
+     *large* — `packages/sim`, `packages/content/src/`
+
+159. **Tapping a far object should walk you there and then act.** ★
+     FEEL §1 asks for one tap, not a tap and a refusal. `StandSpot` draws the
+     mark; nothing routes to it from a tap on the object. This single change
+     makes the whole world feel directly manipulable.
+     *medium* — `game/`, `input/`
+
+160. **The ring on everyday verbs has to go.** ★
+     He circled it himself. Sitting down still draws a DOING NOW ring. Classify
+     every verb in `interactions.ts` as instant or real, show no ring under a
+     second, and keep the ring for cooking, cleaning and shifts.
+     *small* — `packages/content/src/interactions.ts`, `hud/ProgressRing.tsx`
+
+161. **Eating should be six visible steps.**
+     Walk to the fridge, open it, look in, take the thing, carry it, eat it.
+     `doorSwing.ts` and `ContainerContents.tsx` are built and have never been
+     run in a browser. Run them, photograph them, finish them.
+     *medium* — `game/`, `scene/things/`
+
+162. **Shopping should end with a bag in the hands.**
+     Buying is a row and a confirmation. It should be: the thing leaves the
+     shelf, goes in the bag, coins leave the jar on screen, you carry the bag
+     home, and you put it away in the Chiller or the Shelf.
+     *large* — `world/venue/`, `screens/larder/`
+
+163. **A basket, so a shop is one transaction.**
+     In `IDEAS.md` and still right: six separate purchases with six
+     confirmations is a form, not a shop.
+     *medium* — `world/venue/`, `screens/ShopScreen.tsx`
+
+164. **Work should happen somewhere, with somebody.**
+     A shift is a screen with a start button and a timer. At minimum the
+     raccoon should stand at the place, the keeper should be there, and the
+     beats inside the shift should be decisions you watch him make.
+     *large* — `screens/work/`, `packages/sim`
+
+165. **A payslip you can argue with.**
+     Every deduction shown, with a line you can tap to ask why. It is the
+     place the economy explains itself, and it costs nothing to make funny.
+     *small* — `screens/work/`
+
+166. **Falling ill should creep, not trigger.**
+     The Spell system is good. What is missing is the warning in the world: a
+     cough, a slower walk, a colder colour grade, a flatmate noticing before
+     the screen does.
+     *medium* — `packages/sim/src/life`, `scene/`
+
+167. **Being looked after should be a scene in the flat.**
+     The strongest emotional beat the game has — a flatmate nursing you — is
+     a card. Put them in the chair beside the bed.
+     *medium* — `packages/sim/src/life`, `scene/`
+
+168. **A night out should cost you the next morning, visibly.**
+     The rules do this. The morning does not look different. Grade the
+     picture, slow the walk, make the kettle urgent.
+     *medium* — `packages/sim/src/life`, `scene/`
+
+169. **Meeting somebody should have a shape.**
+     Approach, notice, greet, talk, part. Right now there is a greet button
+     with a three-metre range. Give the whole arc beats, and let a
+     conversation leave something behind — a name you now know.
+     *medium* — `packages/sim`, `screens/together/`
+
+170. **The week should have a shape too.** ★
+     Seven days that feel identical is the failure mode of every life sim.
+     Put one fixed event per day — market day, bin day, rent day, the Night
+     Class, the Landlord's round — so a player learns the rhythm and can plan
+     against it.
+     *medium* — `packages/content/src/`, `packages/sim`
+
+171. **Leaving the flat should be a decision with a cost.**
+     Today it is a button. Make it: who is in, what is unfinished, what the
+     weather is, how long you will be. A doorway that asks one question is
+     how a game teaches planning.
+     *small* — `hud/ActionPrompt.tsx`, `packages/sim`
+
+172. **Coming home should acknowledge what changed.**
+     Four lines on arrival: who is in, what got done, what did not, what is
+     new. It is the flat telling you a story while you were out.
+     *small* — `game/FlatGame.tsx`, `packages/content/src/copy.ts`
+
+173. **Every screen should be reachable from the world as well as the menu.**
+     The Jar is in a pocket, the Larder is at the fridge, Work is at the
+     board by the door, the Map is on the hall wall. FEEL §1 generalised:
+     screens with a physical home feel like objects.
+     *medium* — `packages/content/src/apartment`, `screens/`
+
+174. **An errand wherever you stand.**
+     In `IDEAS.md` and worth repeating in flow terms: a small thing to do
+     within ten metres, always. It is what stops a player standing still
+     wondering what the game wants.
+     *medium* — `packages/sim`
+
+175. **A "what now" that is never wrong.**
+     The pause screen's next step is good. Surface it in the world as a
+     single quiet line that updates: "The bin is full." "Rent in two days."
+     Never more than one at a time.
+     *small* — `screens/pause/nextStep.ts`, `hud/`
+
+176. **Undo the dead ends.**
+     Several flows end on a screen with no forward action: an empty Bag, a
+     shut shop, a shift that is not here. Every one of them should name the
+     next thing and offer it.
+     *small* — `screens/`
+
+177. **A save that is visible and trusted.**
+     A life sim lives on the player's belief that the week persists. Show the
+     save moment at Lights Out, name it, and make the failure case loud.
+     *small* — `state/`, `screens/SettingsScreen.tsx`
+
+178. **Offline time should be accounted for, honestly.**
+     Come back after a day and the flat should tell you what happened while
+     you were gone, in a readable card, not silently catch up.
+     *medium* — `packages/sim`, `state/`

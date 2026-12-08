@@ -2160,3 +2160,9 @@ Five, with what each adds and roughly how big it is.
   high-visibility coat on a rider would be the same instanced body with a
   second colour band, and would make the street legible rather than
   merely populated. Medium, and it wants a draw-call decision first.
+- **The street now reads as a city, and that changes what the crops should
+  show.** `afternoon-844x390.png` is the first frame where the pavement is
+  people with a raccoon walking through it rather than a crowd of copies.
+  It is worth putting that frame in front of the founder beside the one
+  from this morning: it is the clearest evidence we have that §1.1 of the
+  directive has actually landed, and it costs nothing to show.

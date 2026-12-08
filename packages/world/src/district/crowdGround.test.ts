@@ -1,0 +1,62 @@
+/**
+ * The ground a crowd walks on, read off the real district.
+ *
+ * Market Row is generated here rather than hand-built, because the thing
+ * worth asserting is that the places people queue at are the places a
+ * player can buy from — and that is a property of the landmark table, the
+ * generator and this file agreeing, not of a fixture.
+ */
+
+import { describe, expect, it } from 'vitest';
+import { MARKET_ROW, MARKET_ROW_MARKET, VENUE_STOP_KIND } from '@roomate/content';
+import { generateDistrict } from './generate.js';
+import { crowdGroundFor } from './crowdGround.js';
+
+const layout = generateDistrict(MARKET_ROW);
+const ground = crowdGroundFor(layout, MARKET_ROW_MARKET);
+
+function station(id: string) {
+  return ground.stations.find((candidate) => candidate.id === id);
+}
+
+describe('the crowd ground', () => {
+  it('gives every trading door a station of its venue kind', () => {
+    for (const building of layout.buildings) {
+      const venue = building.venue;
+      if (venue === null || venue === undefined) continue;
+      const expected = VENUE_STOP_KIND[venue.kind as keyof typeof VENUE_STOP_KIND];
+      const found = station(`door-${building.id}`);
+      expect(found, `${building.id} has no door station`).toBeDefined();
+      expect(found?.kind, `${building.id} is a ${String(found?.kind)}`).toBe(expected);
+    }
+  });
+
+  it('puts the market hall and the grocer on the ground at all', () => {
+    // Both were missing or mislabelled: the hall is a `hall` archetype,
+    // which mapped to nothing, and the grocer is a shophouse, which mapped
+    // to an errand nobody queues at.
+    expect(station('door-market-hall')?.kind).toBe('market');
+    expect(station('door-green-crate')?.kind).toBe('market');
+    expect(station('door-late-shelf')?.kind).toBe('market');
+  });
+
+  it('has more counters to queue at than the hall has stalls', () => {
+    const counters = ground.stations.filter((candidate) => candidate.kind === 'market');
+    expect(counters.length).toBeGreaterThan(MARKET_ROW_MARKET.stalls.length);
+  });
+
+  it('anchors every station to a point on a real pavement', () => {
+    for (const candidate of ground.stations) {
+      const ring = ground.ways[candidate.way];
+      expect(ring, `${candidate.id} has no ring`).toBeDefined();
+      expect(ring?.points[candidate.at], `${candidate.id} has no anchor`).toBeDefined();
+    }
+  });
+
+  it('still gives homes and workplaces to walk between', () => {
+    for (const kind of ['home', 'work', 'green', 'errand'] as const) {
+      const some = ground.stations.filter((candidate) => candidate.kind === kind);
+      expect(some.length, `no ${kind} stations`).toBeGreaterThan(0);
+    }
+  });
+});

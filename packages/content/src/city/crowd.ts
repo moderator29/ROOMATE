@@ -10,8 +10,45 @@
  * Every hour here is a sim hour and every distance a metre.
  */
 
+import type { VenueKind } from './venues.js';
+
 /** Where a person can be, in a routine. `home` and `work` are indoors. */
 export type StopKind = 'home' | 'work' | 'market' | 'green' | 'errand';
+
+/**
+ * What a venue's own door is, as a place in a citizen's day.
+ *
+ * The crowd forms a queue at a `market` station and nowhere else, and until
+ * now the only `market` stations in the district were the stalls at the
+ * hall's own counters — so the grocer, the corner shop and the two street
+ * stalls were served by a keeper nobody ever walked up to, and the hall's
+ * door was not a station at all. A shop you can buy at is a shop somebody
+ * else is buying at: these are the doors with a counter behind them, and a
+ * queue falls out of code that was already written and tested.
+ *
+ * The showroom is an `errand`: nobody queues to look at a sofa.
+ *
+ * Tuning, not engine (`CLAUDE.md` §8). `packages/world` reads it to decide
+ * what a door is and owns none of it.
+ */
+export const VENUE_STOP_KIND: Readonly<Record<VenueKind, StopKind>> = {
+  market: 'market',
+  stall: 'market',
+  grocer: 'market',
+  shop: 'market',
+  showroom: 'errand',
+};
+
+/**
+ * The stop kind for a venue kind named as plain data, or null when the
+ * district carries a venue kind this table has never heard of.
+ */
+export function stopKindForVenue(kind: string): StopKind | null {
+  for (const [venueKind, stop] of Object.entries(VENUE_STOP_KIND)) {
+    if (venueKind === kind) return stop;
+  }
+  return null;
+}
 
 /** One stop in a role's day: where they are, from this hour until the next. */
 export interface RoutineStop {

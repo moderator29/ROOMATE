@@ -12,7 +12,7 @@
  */
 
 import type { CrowdGround, CrowdStation, CrowdWay } from '@roomate/sim';
-import type { StopKind } from '@roomate/content';
+import { stopKindForVenue, type StopKind } from '@roomate/content';
 import { perimeter } from './generate.js';
 import { facingRadians } from './kit.js';
 import type { DistrictLayout } from './types.js';
@@ -59,19 +59,38 @@ function kindOfBuilding(archetype: string): StopKind | null {
 }
 
 /**
+ * What the door of one building is.
+ *
+ * A building that trades is its venue first and its silhouette second: the
+ * grocer is a shophouse, which read as an `errand` nobody queued at, and
+ * the market hall is a `hall`, which read as nothing at all and left the
+ * busiest door in the district off the ground entirely. The venue table in
+ * `packages/content` decides (`VENUE_STOP_KIND`); the archetype is the
+ * fallback for the two hundred buildings that sell nothing.
+ */
+function kindOfDoor(building: DistrictLayout['buildings'][number]): StopKind | null {
+  const venue = building.venue;
+  if (venue !== null && venue !== undefined) {
+    const kind = stopKindForVenue(venue.kind);
+    if (kind !== null) return kind;
+  }
+  return kindOfBuilding(building.archetype);
+}
+
+/**
  * Everywhere a person might stand, and the pavements between them.
  *
- * Stations are doors, benches and stall counters — never a point invented
- * for the crowd's own convenience, so a queue forms at the stall a player
- * can actually buy from and somebody walking home walks to a door that is
- * really there.
+ * Stations are doors, trading counters, benches and stall counters — never
+ * a point invented for the crowd's own convenience, so a queue forms at a
+ * counter a player can actually buy from and somebody walking home walks to
+ * a door that is really there.
  */
 export function crowdGroundFor(layout: DistrictLayout, market?: MarketDef): CrowdGround {
   const ways = blockRings(layout);
   const stations: CrowdStation[] = [];
 
   for (const building of layout.buildings) {
-    const kind = kindOfBuilding(building.archetype);
+    const kind = kindOfDoor(building);
     if (kind === null) continue;
     const facing = facingRadians(building.entrance.facing);
     // A pace out from the door, facing back at it: where somebody stands

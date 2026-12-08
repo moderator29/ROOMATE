@@ -57,7 +57,9 @@ describe('the crowd ground', () => {
       if (found === undefined || hall === undefined) continue;
       const out = Math.hypot(found.x - hall.x, found.z - hall.z);
       const spot = Math.hypot(stall.stand.x, stall.stand.z);
-      expect(out, `${stall.id} queues inside the stall`).toBeGreaterThan(spot + 0.75);
+      // The counter is 1.5 m deep, centred on the spot, so its near face
+      // is 0.75 m out; a figure needs its own half-depth past that.
+      expect(out, `${stall.id} queues inside the stall`).toBeGreaterThan(spot + 1.05);
     }
   });
 

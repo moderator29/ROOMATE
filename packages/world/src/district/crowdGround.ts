@@ -11,7 +11,7 @@
  * rings, in the same order, with the same station ids.
  */
 
-import type { CrowdGround, CrowdStation, CrowdWay } from '@roomate/sim';
+import type { CrowdBlock, CrowdGround, CrowdStation, CrowdWay } from '@roomate/sim';
 import { stopKindForVenue, type StopKind } from '@roomate/content';
 import { perimeter } from './generate.js';
 import { facingRadians } from './kit.js';
@@ -24,10 +24,14 @@ const RING_STEP = 7;
 /**
  * How far in front of a trading counter somebody waiting actually stands.
  *
- * Half the width of a counter plus a little: enough that the figure is
- * clear of the stall's own box rather than buried in it.
+ * Measured off the stall the renderer actually draws rather than guessed:
+ * `apps/client/src/world/MarketStalls.tsx` puts a 3 by 1.5 metre box
+ * **centred on the serving spot**, so the counter's near face is 0.75 m
+ * out from it. A figure is about 0.3 m deep and wants its own half plus a
+ * little, which is why a metre was not enough and the second crop still
+ * found a head lying on the countertop.
  */
-const COUNTER_CLEARANCE = 1;
+const COUNTER_CLEARANCE = 1.35;
 
 /** The pavement round each block, as a closed ring of points. */
 export function blockRings(layout: DistrictLayout): readonly CrowdWay[] {
@@ -37,6 +41,70 @@ export function blockRings(layout: DistrictLayout): readonly CrowdWay[] {
       x: point.x,
       z: point.z,
     })),
+  }));
+}
+
+/**
+ * The stalls, as boxes on the pavement, in the district's own metres.
+ *
+ * `apps/client/src/world/MarketStalls.tsx` draws each one 3 m along the
+ * hall's frontage by 1.5 m through it, centred on the serving spot. The
+ * crowd's pavement rings know nothing about them, which is why eleven of
+ * ninety-seven people were standing inside a counter at one in the
+ * afternoon: not queuing in it, *walking through it*.
+ */
+function stallBoxes(
+  layout: DistrictLayout,
+  market: MarketDef,
+): { boxes: readonly { x: number; z: number }[]; sin: number; cos: number } {
+  const hall = layout.buildings.find((building) => building.venue?.ref === market.id);
+  if (hall === undefined) return { boxes: [], sin: 0, cos: 1 };
+  const angle = facingRadians(hall.facing);
+  const sin = Math.sin(angle);
+  const cos = Math.cos(angle);
+  return {
+    boxes: market.stalls.map((stall) => ({
+      x: hall.x + stall.stand.x * cos + stall.stand.z * sin,
+      z: hall.z - stall.stand.x * sin + stall.stand.z * cos,
+    })),
+    sin,
+    cos,
+  };
+}
+
+/** Half the stall's length along the frontage, plus a body's width. */
+const STALL_HALF_LENGTH = 1.6;
+
+/**
+ * Pavement rings, with any point that falls inside a stall pushed out of it.
+ *
+ * Pushed rather than dropped: a ring with a hole in it is a route that
+ * stops, and the crowd walks these points in order.
+ */
+function clearOfStalls(
+  ways: readonly CrowdWay[],
+  layout: DistrictLayout,
+  market: MarketDef,
+): readonly CrowdWay[] {
+  const { boxes, sin, cos } = stallBoxes(layout, market);
+  if (boxes.length === 0) return ways;
+  return ways.map((ring) => ({
+    id: ring.id,
+    points: ring.points.map((point) => {
+      let { x, z } = point;
+      for (const box of boxes) {
+        const dx = x - box.x;
+        const dz = z - box.z;
+        const along = dx * cos - dz * sin;
+        const through = dx * sin + dz * cos;
+        if (Math.abs(along) > STALL_HALF_LENGTH || Math.abs(through) > COUNTER_CLEARANCE) continue;
+        const side = through >= 0 ? 1 : -1;
+        const want = side * COUNTER_CLEARANCE;
+        x += (want - through) * sin;
+        z += (want - through) * cos;
+      }
+      return { x, z };
+    }),
   }));
 }
 
@@ -94,7 +162,26 @@ function kindOfDoor(building: DistrictLayout['buildings'][number]): StopKind | n
  * a door that is really there.
  */
 export function crowdGroundFor(layout: DistrictLayout, market?: MarketDef): CrowdGround {
-  const ways = blockRings(layout);
+  const ways =
+    market === undefined ? blockRings(layout) : clearOfStalls(blockRings(layout), layout, market);
+  /*
+   * The stalls, handed to the crowd as plain boxes to keep out of. The
+   * rings are moved aside above so a route does not aim through a counter;
+   * these stop somebody who stopped to talk from ending up inside one
+   * anyway.
+   */
+  const blocks: CrowdBlock[] =
+    market === undefined
+      ? []
+      : stallBoxes(layout, market).boxes.map((box) => ({
+          x: box.x,
+          z: box.z,
+          halfAlong: STALL_HALF_LENGTH,
+          halfThrough: COUNTER_CLEARANCE,
+          facing: facingRadians(
+            layout.buildings.find((building) => building.venue?.ref === market.id)?.facing ?? 0,
+          ),
+        }));
   const stations: CrowdStation[] = [];
 
   for (const building of layout.buildings) {
@@ -162,5 +249,5 @@ export function crowdGroundFor(layout: DistrictLayout, market?: MarketDef): Crow
     }
   }
 
-  return { ways, stations };
+  return { ways, stations, blocks };
 }

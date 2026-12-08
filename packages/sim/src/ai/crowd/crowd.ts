@@ -43,7 +43,7 @@ import { needPressure } from '../decide.js';
 import { adjustRelationship, relationshipWith } from '../memory.js';
 import type { Relationship } from '../types.js';
 import { makeCitizens, type Citizen, type CitizenLook } from './citizens.js';
-import type { CrowdGround, CrowdStation } from './ground.js';
+import { outOfBlocks, type CrowdGround, type CrowdStation } from './ground.js';
 import {
   buildDayPlan,
   isOutdoors,
@@ -295,11 +295,10 @@ function chooseFor(
       other.activity === 'walking' &&
       Math.hypot(other.x - mind.x, other.z - mind.z) <= CROWD.talk.metres,
   );
-  const warmth = partner === undefined ? 0 : relationshipWith(mind.relationships, partner.id).warmth;
+  const warmth =
+    partner === undefined ? 0 : relationshipWith(mind.relationships, partner.id).warmth;
 
-  const options: Choice[] = [
-    { id: 'carry-on', weight: 0.5, station: null, partnerId: null },
-  ];
+  const options: Choice[] = [{ id: 'carry-on', weight: 0.5, station: null, partnerId: null }];
   if (stall !== undefined && queueLength < CROWD.queue.maxLength) {
     options.push({
       id: 'queue',
@@ -507,10 +506,7 @@ function neighboursFor(
   nearIds: ReadonlySet<string>,
 ): readonly Mind[] {
   const seen = new Set(advanced.map((mind) => mind.id));
-  return [
-    ...advanced,
-    ...previous.filter((mind) => nearIds.has(mind.id) && !seen.has(mind.id)),
-  ];
+  return [...advanced, ...previous.filter((mind) => nearIds.has(mind.id) && !seen.has(mind.id))];
 }
 
 interface Candidate {
@@ -600,9 +596,7 @@ export function stepCrowd(
   for (const candidate of candidates) tiers[candidate.citizen.id] = candidate.tier;
 
   const work: StepWork = { queues: { ...state.queues }, rng: state.rng };
-  const nearIds = new Set(
-    candidates.filter((c) => c.tier === 'near').map((c) => c.citizen.id),
-  );
+  const nearIds = new Set(candidates.filter((c) => c.tier === 'near').map((c) => c.citizen.id));
 
   // Demotions first, so a mind that is going away releases its place in the
   // queue before anybody behind it is moved up.
@@ -635,7 +629,15 @@ export function stepCrowd(
       weather,
     };
     minds.push(
-      advanceMind(state, work, mind, context, neighboursFor(minds, state.minds, nearIds), input.dtSeconds, dtHours),
+      advanceMind(
+        state,
+        work,
+        mind,
+        context,
+        neighboursFor(minds, state.minds, nearIds),
+        input.dtSeconds,
+        dtHours,
+      ),
     );
   }
 
@@ -661,15 +663,23 @@ export function stepCrowd(
   }
 
   const people: CrowdPerson[] = [];
+  const blocks = state.ground.blocks;
   for (const mind of minds) {
     const candidate = byId.get(mind.id);
     if (candidate === undefined) continue;
+    /*
+     * Nobody stands inside a stall. A mind walks to a station, a bench or
+     * whoever it is talking to, and none of those know what is standing on
+     * the pavement between them, so the last word on where a person is
+     * drawn is this.
+     */
+    const clear = outOfBlocks(blocks, mind.x, mind.z);
     people.push({
       id: mind.id,
       index: candidate.citizen.index,
       tier: 'near',
-      x: mind.x,
-      z: mind.z,
+      x: clear.x,
+      z: clear.z,
       facing: mind.facing,
       speed: mind.speed,
       activity: mind.activity,
@@ -679,12 +689,13 @@ export function stepCrowd(
   for (const candidate of candidates) {
     if (candidate.tier === 'near' && nearIds.has(candidate.citizen.id)) continue;
     const easing = blended.get(candidate.citizen.id);
+    const clear = outOfBlocks(blocks, easing?.x ?? candidate.pose.x, easing?.z ?? candidate.pose.z);
     people.push({
       id: candidate.citizen.id,
       index: candidate.citizen.index,
       tier: 'middle',
-      x: easing?.x ?? candidate.pose.x,
-      z: easing?.z ?? candidate.pose.z,
+      x: clear.x,
+      z: clear.z,
       facing: easing?.facing ?? candidate.pose.facing,
       speed:
         candidate.pose.activity === 'walking'

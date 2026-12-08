@@ -32,9 +32,61 @@ export interface CrowdStation {
   readonly at: number;
 }
 
+/**
+ * A box on the pavement nobody may stand in.
+ *
+ * The simulation must not know what a market stall is, so a stall arrives
+ * here as four numbers. Without them the crowd walked through the
+ * counters: eleven of ninety-seven people were inside one at one in the
+ * afternoon, two of them chatting, which photographed as heads lying on
+ * the countertop.
+ */
+export interface CrowdBlock {
+  readonly x: number;
+  readonly z: number;
+  /** Half-extent along the box's own length and through its depth. */
+  readonly halfAlong: number;
+  readonly halfThrough: number;
+  /** Radians about Y, 0 is +Z: the way `through` points. */
+  readonly facing: number;
+}
+
 export interface CrowdGround {
   readonly ways: readonly CrowdWay[];
   readonly stations: readonly CrowdStation[];
+  /** Optional: ground with nothing standing on it needs none. */
+  readonly blocks?: readonly CrowdBlock[];
+}
+
+/**
+ * The nearest point outside every block, starting from where somebody is.
+ *
+ * Pushed out through the near face, so a person who ends up inside a stall
+ * steps out of the side they are closest to rather than teleporting round
+ * it. Pure: no clock, no randomness.
+ */
+export function outOfBlocks(
+  blocks: readonly CrowdBlock[] | undefined,
+  x: number,
+  z: number,
+): Point {
+  if (blocks === undefined || blocks.length === 0) return { x, z };
+  let outX = x;
+  let outZ = z;
+  for (const block of blocks) {
+    const sin = Math.sin(block.facing);
+    const cos = Math.cos(block.facing);
+    const dx = outX - block.x;
+    const dz = outZ - block.z;
+    const along = dx * cos - dz * sin;
+    const through = dx * sin + dz * cos;
+    if (Math.abs(along) > block.halfAlong || Math.abs(through) > block.halfThrough) continue;
+    const side = through >= 0 ? 1 : -1;
+    const shift = side * block.halfThrough - through;
+    outX += shift * sin;
+    outZ += shift * cos;
+  }
+  return { x: outX, z: outZ };
 }
 
 export function distanceBetween(a: Point, b: Point): number {
@@ -153,10 +205,5 @@ export function routeBetween(
   const leaveAt = nearestPointOn(fromWay, to.x, to.z);
   const leave = fromWay.points[leaveAt];
   const joinAt = leave === undefined ? to.at : nearestPointOn(toWay, leave.x, leave.z);
-  return [
-    start,
-    ...arcPath(fromWay, from.at, leaveAt),
-    ...arcPath(toWay, joinAt, to.at),
-    end,
-  ];
+  return [start, ...arcPath(fromWay, from.at, leaveAt), ...arcPath(toWay, joinAt, to.at), end];
 }

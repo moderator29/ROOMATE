@@ -689,6 +689,40 @@ export const BACKDROP = {
 } as const;
 
 /**
+ * What stands above the walls when the camera is looking *into* a room.
+ *
+ * You are on the third floor of a block of flats and there was sky over the
+ * top of a 2.6 m wall, in the flat and on every landing, with a city skyline
+ * in it. `docs/SUGGESTIONS.md` #25 and the Block lane brief both call it:
+ * indoors there is no sky, there is the rest of the building. The dollshouse
+ * reference `docs/refs/city/04-dollshouse-block-many-floors.png` puts a plain
+ * soft surround behind the cut box and lets the rooms carry the colour, so
+ * that is what these three stops are — a neutral falloff, barely warm, dark
+ * enough at the top that a pale wall reads against it and never so dark that
+ * it looks like night.
+ *
+ * Three stops to match `TIME_OF_DAY`'s own layout: low under the horizon,
+ * horizon, high above it.
+ */
+export const INDOOR_BACKDROP = {
+  /*
+   * Authored in the same space as `TIME_OF_DAY`'s own backdrop stops, which
+   * the shader hands to the renderer untone-mapped: on screen each of these
+   * lands a good deal darker than the hex reads, and they were picked by
+   * looking at the result rather than at the swatch.
+   */
+  high: '#9aa1ab',
+  horizon: '#b4b9c0',
+  low: '#c9ccd1',
+  /**
+   * How far the hour is allowed to move it. The room's own light changes
+   * through the day; the plaster behind the building barely does, so this
+   * only darkens the surround a little at night.
+   */
+  nightDepth: 0.38,
+} as const;
+
+/**
  * The city the flat stands in, drawn inside the backdrop shader so it costs
  * no draw call. Two rows of flat roof silhouettes, the near row darker and
  * moving a little faster than the far one as the camera travels, and lit

@@ -22,6 +22,7 @@ import {
   type WallDef,
 } from '@roomate/content';
 import { Scenery } from './props/Prop.tsx';
+import { hiddenOnCutWalls } from './props/wallMounts.ts';
 import { WASH_OPACITY, warmthOf } from './props/warmth.ts';
 import { box, decal, placeParts, type Part, type PlacedPart } from './props/shapes.tsx';
 
@@ -292,26 +293,38 @@ export function Apartment({ apartment, rooms, extras }: ApartmentProps): React.J
     [visible],
   );
 
+  /** The walls this view actually builds, clipped to what it can see. */
+  const walls = useMemo<WallDef[]>(
+    () =>
+      apartment.walls
+        // A wall belongs to the view if any part of it runs inside the bounds.
+        .filter((wall) => {
+          const lo = Math.min(wall.from[1], wall.to[1]);
+          const hi = Math.max(wall.from[1], wall.to[1]);
+          const left = Math.min(wall.from[0], wall.to[0]);
+          const right = Math.max(wall.from[0], wall.to[0]);
+          return (
+            lo <= bounds.maxZ + 0.01 &&
+            hi >= bounds.minZ - 0.01 &&
+            left <= bounds.maxX + 0.01 &&
+            right >= bounds.minX - 0.01
+          );
+        })
+        .map((wall) => clipToBounds(wall, bounds)),
+    [apartment.walls, bounds],
+  );
+
+  /** The ones cut down to a lip, whose fixtures have to go with them. */
+  const cutWalls = useMemo(
+    () => walls.filter((wall) => occludes(wall, bounds)),
+    [walls, bounds],
+  );
+
   const structure = useMemo<PlacedPart[]>(() => {
     const world = new Matrix4();
     const flat: Part[] = [...slab(bounds), ...visible.flatMap(roomFloor)];
     const placed = placeParts(flat, world);
-    const runs = apartment.walls
-      // A wall belongs to the view if any part of it runs inside the bounds.
-      .filter((wall) => {
-        const lo = Math.min(wall.from[1], wall.to[1]);
-        const hi = Math.max(wall.from[1], wall.to[1]);
-        const left = Math.min(wall.from[0], wall.to[0]);
-        const right = Math.max(wall.from[0], wall.to[0]);
-        return (
-          lo <= bounds.maxZ + 0.01 &&
-          hi >= bounds.minZ - 0.01 &&
-          left <= bounds.maxX + 0.01 &&
-          right >= bounds.minX - 0.01
-        );
-      })
-      .map((wall) => clipToBounds(wall, bounds))
-      .flatMap((wall) => wallRuns(wall, occludes(wall, bounds)));
+    const runs = walls.flatMap((wall) => wallRuns(wall, occludes(wall, bounds)));
     for (const run of runs) {
       placed.push(
         ...placeParts(
@@ -321,14 +334,18 @@ export function Apartment({ apartment, rooms, extras }: ApartmentProps): React.J
       );
     }
     return placed;
-  }, [apartment.walls, bounds, visible]);
+  }, [bounds, visible, walls]);
 
   const objects = useMemo(() => {
     const ids = new Set(visible.map((r) => r.id));
     const own = apartment.objects.filter((object) => ids.has(object.room));
     const bought = (extras ?? []).filter((object) => ids.has(object.room));
-    return bought.length === 0 ? own : [...own, ...bought];
-  }, [apartment.objects, extras, visible]);
+    const all = bought.length === 0 ? own : [...own, ...bought];
+    // A picture screwed to a wall the camera looks over goes when the wall
+    // does. Without this it hangs in mid-air: SUGGESTIONS #26.
+    const hidden = hiddenOnCutWalls(all, cutWalls);
+    return hidden.size === 0 ? all : all.filter((object) => !hidden.has(object.id));
+  }, [apartment.objects, cutWalls, extras, visible]);
 
   return <Scenery objects={objects} structure={structure} />;
 }

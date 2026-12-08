@@ -188,7 +188,9 @@ export function HouseScene({
         position: [aim[0] + start.x, aim[1] + start.y, aim[2] + start.z],
       }}
     >
-      <SunRig hours={hour} centre={centre} />
+      {/* Every interior this scene draws is inside Number 14 or a shop: above
+          the wall tops is building, not sky. SUGGESTIONS #25. */}
+      <SunRig hours={hour} centre={centre} indoors />
       <CameraRig target={aim} targetRef={focusRef} distance={range} zoom={activeZoom} plan={plan} />
       {/*
         Nothing tall is allowed to stand between the camera and the player —

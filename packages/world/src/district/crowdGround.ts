@@ -21,6 +21,14 @@ import type { MarketDef } from '../market.js';
 /** How far apart the points of a pavement ring sit, in metres. */
 const RING_STEP = 7;
 
+/**
+ * How far in front of a trading counter somebody waiting actually stands.
+ *
+ * Half the width of a counter plus a little: enough that the figure is
+ * clear of the stall's own box rather than buried in it.
+ */
+const COUNTER_CLEARANCE = 1;
+
 /** The pavement round each block, as a closed ring of points. */
 export function blockRings(layout: DistrictLayout): readonly CrowdWay[] {
   return layout.blocks.map((block) => ({
@@ -128,10 +136,20 @@ export function crowdGroundFor(layout: DistrictLayout, market?: MarketDef): Crow
       for (const stall of market.stalls) {
         // The stall's own local metres, turned into the district's, exactly
         // as the stalls themselves are drawn.
-        const x = hall.x + stall.stand.x * cos + stall.stand.z * sin;
-        const z = hall.z - stall.stand.x * sin + stall.stand.z * cos;
+        const standX = hall.x + stall.stand.x * cos + stall.stand.z * sin;
+        const standZ = hall.z - stall.stand.x * sin + stall.stand.z * cos;
         // Standing at the counter means facing the hall, not the street.
-        const facing = Math.atan2(hall.x - x, hall.z - z);
+        const facing = Math.atan2(hall.x - standX, hall.z - standZ);
+        /*
+         * A pace further out than the player's own serving spot. The spot
+         * in `packages/content` is the point a purchase happens at, which
+         * sits on the counter itself — a citizen written straight onto it
+         * stands inside the stall, with the counter drawn over them to the
+         * waist, which is exactly what the afternoon crop of 8 December
+         * showed. The queue belongs in front of the counter.
+         */
+        const x = standX - Math.sin(facing) * COUNTER_CLEARANCE;
+        const z = standZ - Math.cos(facing) * COUNTER_CLEARANCE;
         stations.push({
           id: `stall-${stall.id}`,
           kind: 'market',

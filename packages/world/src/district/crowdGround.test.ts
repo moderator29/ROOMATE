@@ -45,6 +45,22 @@ describe('the crowd ground', () => {
     expect(counters.length).toBeGreaterThan(MARKET_ROW_MARKET.stalls.length);
   });
 
+  it('stands the queue in front of a stall counter rather than inside it', () => {
+    // The serving spot in `packages/content` is on the counter: it is where
+    // a purchase happens, not where a body fits. Every stall station has to
+    // sit further from the hall than that spot does.
+    const hall = layout.buildings.find((building) => building.landmarkId === 'market-hall');
+    expect(hall).toBeDefined();
+    for (const stall of MARKET_ROW_MARKET.stalls) {
+      const found = station(`stall-${stall.id}`);
+      expect(found, `${stall.id} has no station`).toBeDefined();
+      if (found === undefined || hall === undefined) continue;
+      const out = Math.hypot(found.x - hall.x, found.z - hall.z);
+      const spot = Math.hypot(stall.stand.x, stall.stand.z);
+      expect(out, `${stall.id} queues inside the stall`).toBeGreaterThan(spot + 0.75);
+    }
+  });
+
   it('anchors every station to a point on a real pavement', () => {
     for (const candidate of ground.stations) {
       const ring = ground.ways[candidate.way];

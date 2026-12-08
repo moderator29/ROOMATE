@@ -30,6 +30,7 @@ import {
   type ShiftDef,
 } from '@roomate/content';
 import { createRng, nextInt, seedFromString, type RngState } from '../core/rng.js';
+import { standingAt, type Standing } from './standing.js';
 import { allowed } from '../profile/papers.js';
 import type { SimClock } from '../clock/clock.js';
 
@@ -220,6 +221,15 @@ export interface WorkedShift {
   readonly grades: readonly BeatGrade[];
   /** True when the player is on the Roster at this site. */
   readonly rostered: boolean;
+  /**
+   * Shifts already worked **at this site**, for standing.
+   *
+   * Left out on a first day, and left out by anything that does not keep
+   * the tally — a missing count pays a first day's wage rather than
+   * refusing, because a wage that cannot be worked out is a bug the player
+   * should never see.
+   */
+  readonly shiftsHere?: number;
 }
 
 /**
@@ -236,6 +246,10 @@ export interface PaySlip {
   readonly qualityPct: number;
   /** The share being on the books added, 100 when not. */
   readonly rosterPct: number;
+  /** The share standing at this site added, 100 on a first day. */
+  readonly risePct: number;
+  /** The rung that share came from, named as the employer says it. */
+  readonly standing: Standing;
   readonly payMinor: number;
   readonly xp: number;
   readonly late: boolean;
@@ -276,16 +290,23 @@ export function payForShift(shift: ShiftDef, worked: WorkedShift): PaySlip {
   const span = WORK.qualityCeilingPct - WORK.qualityFloorPct;
   const qualityPct = WORK.qualityFloorPct + Math.round(span * quality.fraction);
   const rosterPct = worked.rostered ? WORK.rosterBonusPct : 100;
+  /* Standing is last, and on top of the Roster rather than inside it: the
+     Roster is a promise to turn up, standing is the years you have put in,
+     and an employer pays both. */
+  const standing = standingAt(worked.shiftsHere ?? 0);
 
   const afterLate = share(shift.payMinor, latePct);
   const afterQuality = share(afterLate, qualityPct);
-  const payMinor = wholeCoins(share(afterQuality, rosterPct));
+  const afterRoster = share(afterQuality, rosterPct);
+  const payMinor = wholeCoins(share(afterRoster, standing.risePct));
 
   return {
     baseMinor: shift.payMinor,
     latePct,
     qualityPct,
     rosterPct,
+    risePct: standing.risePct,
+    standing,
     payMinor,
     xp: Math.max(1, Math.round((shift.xp * qualityPct) / 100)),
     late,
@@ -307,6 +328,10 @@ export function payForOddJob(job: OddJobDef): PaySlip {
     latePct: 100,
     qualityPct: 100,
     rosterPct: 100,
+    /* An odd job is a stranger handing you a job. There is nobody there to
+       know you, so there is no standing to pay. */
+    risePct: 100,
+    standing: standingAt(0),
     payMinor: job.payMinor,
     xp: job.xp,
     late: false,

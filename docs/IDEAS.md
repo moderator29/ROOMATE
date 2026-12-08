@@ -6,6 +6,45 @@ Suggestions from Claude Code. Small polish inside scope is done directly; anythi
 | ---------- | ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---- | ------- |
 | 2026-12-05 | Mixamo animations as an upgrade | Meshy's library clips are built for human proportions. Hand-picked Mixamo clips retargeted to the raccoon skeleton would read far better on a stubby body, especially idle and run. Needs Stainless to download them (Adobe login). | M    | Waiting |
 
+## 2026-12-08 — the founder's six further areas of life
+
+Asked for on 8 December and **assessed, not scheduled**: his own instruction
+was to protect the current scope and milestones. The full assessment is
+`docs/LIFE-EVENTS.md`; these are the entries, so nothing is lost if that file
+is not read.
+
+- **A scene primitive.** The one thing all six share. An event that knows
+  where it happens, who is in it, its beats in order, how long it lasts and
+  what it leaves behind. Our events today are a title, a line, buttons and
+  some numbers — they cannot say *where* or *who*, so any of the six written
+  on them becomes the text notification the founder ruled out. Designing it
+  with no content attached would also improve the twenty-five events we
+  already have. Medium, and it gates the other five. **Waiting.**
+- **Health as a state of its own.** Sickness is not a low need: you can be
+  fed, rested and clean and still be ill, and illness has to be able to stop
+  you doing things, which no need does. Unlocks hospital, recovery, and one
+  roommate caring for another — the first time one player's state gives
+  another player something to do. Medium. **Waiting.**
+- **Absence: a roommate who is not there.** Hospital, custody or prison means
+  a character exists but is elsewhere for days, their chores undone and their
+  share of the rent missing. Nothing in the code can express this, and it is
+  where the founder's own example gets its weight: *"the resulting impact on
+  the household."* Medium. **Waiting.**
+- **Named NPCs who arrive because something happened.** Crowd agents follow
+  routines; nothing can send two officers from the station to Number 14 to
+  take somebody away. Needed for his worked example to be watchable rather
+  than narrated. Small once scenes exist. **Waiting.**
+- **An invented civic system, written down before it is built.** Police,
+  custody and prison are the most country-specific things on the list, and
+  `CLAUDE.md` §5 forbids a country-specific setting — the neutrality guard
+  fails the build over it. An invented civic body with invented procedure,
+  the way the Coin is invented money. Small to write, and it has to exist
+  before any police work starts. **Waiting.**
+- **School as the pilot, if one of the six is ever opened.** The only one
+  whose cost is almost entirely content rather than architecture, so it
+  proves the scene primitive against something forgiving before that
+  primitive is asked to carry an arrest. Medium. **Waiting.**
+
 ## 2026-12-05 — from the brand and batch review
 
 - **Roommate chat bubbles over the head.** Short lines keyed off needs and events ("whose dish is this", "rent in two days"). Makes the flat feel inhabited even with one player online. Small: copy in `packages/content`, one billboard component.
@@ -2309,3 +2348,98 @@ is not done here: it changes what the founder sees and the spec does not
 settle which of the two heights is right. **Either the crowd raccoon comes
 down to 1.10 or the player's contract goes up to 1.19** — but they should
 not be two different animals.
+
+---
+
+## Lane W, 8 December: five from wiring the drive up
+
+### 1. The horn, and a car that is heard before it is seen — **small**
+
+A car now moves under a player's thumb and makes no sound at all. The street
+already has a sound layer and the fleet already knows every vehicle's speed.
+An engine note pitched to speed, a door that shuts when you get in, and a
+horn on a button would do more for "it feels like a real car" than any
+geometry would. Half a day, no draw calls, and it is the one sense the drive
+is currently missing.
+
+### 2. Traffic that reacts to the player's car, not only to raccoons on foot — **medium**
+
+`stepTraffic` gives way to `walkers`, and the driven car is written into that
+list, so other vehicles already slow for it — but as if it were a pedestrian
+in the road. A car waiting at a junction for the player, and a player who has
+to wait for a gap, is the difference between a road and a track. The rule is
+in `packages/sim/src/transit/traffic.ts` and it is a lane-occupancy test, not
+a physics problem.
+
+### 3. Park where you left it, for good — **small, needs lane F's nod**
+
+Today a parked car survives the session and not a reload: `OwnedVehicle`
+carries `keptAt: 'home-kerb'` and nothing finer. A `leftAt` pose on the
+record, its zod schema, and a `parkVehicle` rule in the sim would make it
+permanent. It touches the garage record lane F's forecourt reads, so it is a
+contract note rather than a silent change.
+
+### 4. A passenger seat, and a roommate who asks for a lift — **medium**
+
+`seatSpot` already takes a side and a two-wheeler already has none. One more
+seat is one more rest frame, no geometry at all, and it turns driving from a
+solo verb into a social one: *"drop me at the market"* is a quest, a fare and
+a reason to own the bigger car.
+
+### 5. A camera that frames the road, not only the car — **small**
+
+The drive camera runs ahead of the car in proportion to its speed, which is
+right. The next notch is a slight drop in pitch at speed, so a fast car sees
+further down the Row and a parked one sees the pavement it is parked at. It
+is two numbers in `DRIVE_VIEW` and a blend in the rig, and it is how a
+driving camera reads as a driving camera rather than a follow camera.
+
+## Lane F, 8 December — five off the back of the contextual panel
+
+### 1. An action queue, the one idea the directive singles out — **medium**
+
+`docs/DIRECTIVE.md` §2A names it: *"the single most transferable idea: an
+action queue."* The panel is now the one place verbs are chosen, so the
+queue has somewhere to live for the first time. Tapping a second row while
+one runs would add to a queue rather than be refused with "Busy right now",
+the panel would draw it as two or three small rows under the ring, and any
+of them could be dropped. It is one array in the sim's side of the seam and
+one list in the panel; today a player who taps a second thing is simply
+told no.
+
+### 2. The panel on the street: counters, the lift, and the ways out — **medium**
+
+Contract §6 steps 6 and 7. `CounterPrompt` and `LiftPanel` are lane W's own
+controls with their own shapes, and a shop counter is the most obviously
+contextual thing in the game. Once places arrive as targets with their
+hours, "Order a drink — shuts at six, opens at eight" is a dimmed row with a
+reason on it rather than a control that vanishes, which is what teaches a
+player the city has a clock.
+
+### 3. Two of a thing, named apart — **small**
+
+The flat has two plants and two pairs of slippers and the panel collapsed
+the duplicate rows, because two identical lines read as a bug. The better
+answer is upstream: a target that says *which* one — "the plant by the
+window", "the one on the sill" — the way the ways out name where a door
+leads. It is a line of data per object on lane W's side and nothing at all
+on mine.
+
+### 4. A reason you can act on, not only read — **small**
+
+A refused row carries its sentence: "You are 40 Coin short", "Too tired for
+that." The forecourt already does one better and offers *Find work and come
+back* under its refusal. The panel should do the same: a purse refusal
+offers Work, a need refusal offers the thing that fixes the need. The
+routes all exist; it is a map from refusal kind to destination, and it is
+the founder's rule about dead controls taken one step further.
+
+### 5. The wheel, honestly reconsidered — **small, needs a decision**
+
+The radial wheel finds the nearest thing that cooks, cleans or rests. The
+panel now lists those things by name, with their state and their reasons.
+The wheel is a rung of the 390-pixel ladder spent on a worse version of the
+panel's job, and the ladder is why the panel gets one row on a phone rather
+than three. I am not touching it — it changes what the founder sees — but
+it is the single biggest thing standing between the panel and the budget
+the contract wanted.

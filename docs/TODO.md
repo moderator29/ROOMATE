@@ -6,6 +6,34 @@ Status key: `[ ]` not started · `[~]` in progress · `[x]` done · `[!]` blocke
 
 ---
 
+## 8 Dec 2026 — the founder's six further areas of life: assessed, NOT scheduled
+
+Nothing in this section is a task. It is here so that a session reading this
+file does not mistake `docs/LIFE-EVENTS.md` for a work queue.
+
+On 8 December the founder asked us to consider six further areas of life:
+hospital and sickness, nightlife, neighbour disputes, police and custody,
+prison, and school and university — and closed the ask with the instruction
+that governs them: *"keep the initial development scope and delivery
+milestones protected."*
+
+- [x] Read the ask and assess it against the systems we actually have
+- [x] Write the assessment: `docs/LIFE-EVENTS.md`
+- [x] Log the six unlocks in `docs/IDEAS.md` so none is lost
+- [x] Record the decision and its two constraints in `docs/DECISIONS.md`
+- [ ] **Build nothing from it.** No gate grows. Not until the founder opens one.
+
+**The finding worth carrying forward:** his requirement that these be
+interactive rather than text notifications is about our architecture, not our
+content. `HouseEventDef` has no place, no cast, no duration and no beats, so
+the six written as events would ship as cards with buttons *while looking
+like we had followed the brief*. The places half is largely built — venues,
+doors, arrivals, travel, interaction targets, crowd routines. What is missing
+is a **scene** primitive, **health** as a state of its own, and **absence**
+(a roommate who is elsewhere for days with their chores undone). If one of
+these is ever opened, the scene primitive is designed first and school is the
+pilot.
+
 ## Waiting on Stainless
 
 Nothing blocking prompt 01. These are needed before the end of prompt 02.
@@ -4284,8 +4312,125 @@ lane W, and it is named rather than quietly skipped.
       `rosterBonusPct`, and the figure arriving in the payslip. Asked by
       name. Until then the job sheet shows the ladder and says nothing about
       pay it cannot prove.
-- [ ] **The contextual interaction panel. BLOCKED on lane W's step 3.**
-      §9 of the contract is answered and the shape is agreed; nothing of
-      mine can start until the flat's objects and roommates are targets.
-      Their `packages/sim/src/interact/targets.ts` appeared in the tree
-      while this was being written, so it is close.
+- [x] **The contextual interaction panel, step 4** (contract §6). Unblocked
+      by lane W's `3221235`, and built the same session. `hud/ActionPanel.tsx`
+      draws what `useInteractionTargets()` hands over and sends one call
+      back; `hud/actionPanel.ts` is the pure half — rank, then what you are
+      standing at, then distance — with 25 tests, three of which are bugs we
+      have already shipped once (the room that pointed at the carpet, two
+      golds on one screen, the same verb drawn twice for two plants). Every
+      state is drawn: ready, running with its ring and a way out, shut and
+      cannot with the simulation's own sentence, and the empty room says so
+      in a line. A refused row is **not a button**, so there is nothing dead
+      to press. Behind `?panel=1` until step 5. Proved at the four playing
+      sizes by `tests/e2e/panel.spec.ts`, which also measures the panel
+      against the ways out and the stick.
+      - The row budget in contract §5 was written before anyone measured the
+        right edge. Three rows do not fit at 390. The measurement and the
+        budget that replaces it are in §5, amended and signed.
+- [ ] **The contextual interaction panel, step 5.** The panel becomes the
+      flat's only contextual control and `ActionPrompt`, its verb sheet and
+      the jade greet button go. Five specs reach for `action-button`,
+      `greet-button` and `verb-sheet` and move with it: `door`, `laneP-rest`,
+      `opening-quest`, `sofa-sit`, `world-feel`. Not started.
+- [x] **The careers rung, the half that was still missing.** The job sheet
+      had it as of `e3796b7`; the payslip did not. A rise earned over five
+      shifts at one employer was being paid into the Jar without a word,
+      next to a card whose whole rule is that nothing is taken off a wage
+      without being shown. The slip now carries the rung's share as a line
+      of its own and says what the next rung costs, counted at that
+      employer. Nothing else on any screen shows a global standing number:
+      checked across the screens, the phone and the life tiles.
+- [x] **The iPad forecourt's empty right half.** At 1180x820 the look-sheet
+      is the right 420 pixels of the frame and a third of it was empty
+      purple under the button. The sheet's body now fills the sheet
+      (`ui/Sheet.module.css`), the press sits on its floor, and the room
+      between is a block of things the dealer already knows: where it would
+      stand, what it would fetch back, how much room is left on the kerb and
+      what would be left in the Jar. On a phone held sideways that block
+      stands down and the picture comes down to 96 pixels, so the whole
+      look-and-buy reads without a scroll for the first time.
+
+---
+
+## Lane W, 8 December: driving one yourself
+
+The rule for driving — `packages/sim/src/transit/driving.ts` — was complete
+and **nothing on the client read a line of it**, so a player could buy a
+car, see it at their own kerb, and never open the door. That was the gap.
+
+- [x] **A car you can get into, drive, park and get out of.** The whole of
+      the founder's third item walked end to end on Market Row: approach the
+      door of a vehicle you own, get in, the raccoon settles into the
+      driver's seat, the stick becomes throttle and steering, the wheels
+      turn and the front pair steers, the brake stops it, and getting out
+      puts him on the pavement beside it.
+      - `apps/client/src/world/transit/DriveSeat.tsx` steps
+        `stepDriveClear` each frame and writes the answer into the fleet,
+        the camera and the player's rig. It decides nothing.
+      - `apps/client/src/world/transit/DrivePrompt.tsx` is the get in, the
+        brake and the get out, on the right-edge rung ladder.
+      - `apps/client/src/state/driving.ts` holds the mode and nothing else:
+        a store written sixty times a second is a render sixty times a
+        second, so the pose lives in a ref beside the scene.
+      - `stepDriveClear` in the sim is new: the drive with the buildings in
+        the way. A car stops at a wall and can be backed off it, and the
+        steering still works while it is held against one.
+- [x] **It costs no draw call.** 33 on foot, 33 at the wheel, measured at
+      all four playing sizes: the car takes a reserved slot in the eight
+      instanced meshes the street's traffic already uses, and the driver is
+      the raccoon who was already there.
+      `docs/screens/driving/drive-844x390.json`.
+- [x] **Proved rather than described.** `tests/e2e/driving.spec.ts` walks
+      the whole flow at the four playing sizes and asserts the car moved
+      from where it was parked, at a speed, and came to rest, and that the
+      player ended up beside it. Frames in `docs/screens/driving/`.
+- [~] **Where a car is parked survives the session, not a reload.** Drive to
+      the far end of the Row, get out, and it is there; reload and it is
+      back at your own kerb. `OwnedVehicle.keptAt` is the literal
+      `'home-kerb'` and nothing finer, so making this survive means a pose
+      on the garage record, its zod schema, and a word with lane F whose
+      forecourt reads the same record. Not done, and not pretended.
+- [ ] **The dealer's own door on the Row.** Still lane W's, still open.
+
+### Priced, and waiting on the coordinator: a vehicle interior you sit in
+
+`docs/FEEL.md` §6 says price a shape before building it, and that anything
+taking the standing spend past 36 of 40 comes to the coordinator first with
+its pair count stated. Here is the count.
+
+A cabin you sit inside wants, at the least:
+
+| Part | New (shape, material) pair? |
+| --- | --- |
+| Seats, dashboard, door cards | **1** — all unit boxes, one new interior material |
+| Steering wheel, which has to turn with `steer` | **1** — a ring geometry; a new shape even on an existing dark material |
+| The glass seen from the inside | **0 or 1** — free if the existing glass goes double-sided, one more if it needs its own material |
+
+**Two pairs, or three.** Standing spend is ~34, so this lands at **36 or
+37**: at the line, or over it. It is not built and will not be built without
+an answer.
+
+Worth saying beside the number: the drive reads as *inside* already, with no
+new geometry at all — the camera takes a driving position and runs ahead of
+the car, and the raccoon is folded into the driver's seat behind the glass.
+The interior buys detail at the closest zoom, not the feeling.
+
+### Not started: the founder's item 4, buildings you can enter
+
+Honestly: not begun. What is there today is Number 14 — six floors, three
+built, three with a written reason — and the grocer, both as hand-authored
+`InteriorDef`s with hand-written portals. A second enterable building is not
+a line of data today, and that is the actual work:
+
+1. An interior **generator** in `packages/world`: a footprint and a palette
+   in, a valid `InteriorDef` out (lobby, landing, stair and lift objects).
+2. Generated `PortalDef`s to go with it, and `interiorAt`/`portalsAt`
+   consulting a registry rather than two static tables.
+3. Designated buildings as data: which of the generated 119 have a door,
+   what is behind it, how many floors.
+4. Something worth finding on each floor, or the door is a door onto an
+   empty room, which `docs/FEEL.md` §10 forbids as plainly as a joke.
+
+It is a prompt of its own, and starting it badly would leave a door that
+opens onto nothing.

@@ -186,7 +186,7 @@ Lead engineer keeps: `CharacterRig`, `CameraRig`, `LocalPlayer`, `PlayScreen`,
 ### 02.4 Characters in scene
 
 - [ ] `CharacterRig` interface; `CapsuleRig` fallback; `GlbRig` for the three models
-- [ ] Animation state machine: idle/walk/run with 150 ms crossfade
+- [x] Animation state machine: idle/walk/run with 150 ms crossfade. `CharacterRig.tsx` crossfades on every pose change with `MOVEMENT.blendMs` (150), and the thresholds that pick the gait now live in `scene/gait.ts` with tests
 - [ ] Code-made striped spring tail on the hip bone
 - [ ] Start screen in concept-board style: ROOMATE logo type, "Pick your raccoon", three raccoons turning on pedestals, name field, Play button
 - [x] Design tokens: one type scale, one spacing scale, one palette; Lucide icons only; no emoji
@@ -4591,3 +4591,200 @@ five sizes.
       and nothing can scroll to them. Loaded directly, `#title` fits.
       Lane P does not own `src/screens/`. Proof:
       `docs/screens/platform/title-844x390.png` and `title-780x360.png`.
+
+## 8 Dec 2026 — Lane G: the §13 game-feel audit, line by line
+
+Owned: `apps/client/src/scene/**` (not `scene/props/**`),
+`apps/client/src/input/**`, `packages/sim/src/core/movement.ts`. Everything
+below is either proof that a §13 line is already kept, or the fix that makes
+it kept. Frames: `docs/screens/feel/` (four playing sizes, 844x390 first).
+
+### The audit
+
+- [x] **"Quick acceleration, short smooth stop" — already good.**
+      `packages/sim/src/core/movement.ts:50` ramps on `MOVEMENT.acceleration`
+      (18 m/s²) and off on `MOVEMENT.deceleration` (22), both in
+      `packages/content`. Standing to a run is 0.2 s; a run to a stop is
+      0.16 s and about 0.14 m of glide, pinned at both ends by
+      `movement.test.ts` "glides to a halt instead of freezing on the spot".
+- [x] **"Turning that faces the direction of travel" — already good.**
+      He travels along `facing`, not along the stick (`movement.ts:79-88`),
+      turning at `MOVEMENT.turnRateDegPerSec`; `movement.test.ts` "travels
+      the way it is facing" holds it.
+- [x] **"Animation blending between idle, walk and run" — already good.**
+      `CharacterRig.tsx` crossfades every pose change over
+      `MOVEMENT.blendMs` (150 ms), which is what `02.4` above asked for, and
+      scales clip playback by real speed over the authored speed so the feet
+      do not skate.
+- [x] **The gait thresholds had no test.** Moved out of the rig into
+      `scene/gait.ts` with `scene/gait.test.ts`: eleven cases, including a
+      sweep proving no speed anywhere on the range makes the clip flicker.
+- [x] **Tuning numbers were inside system code**, which CLAUDE.md §8 forbids
+      and the rig's own comment admitted. `BODY_FEEL` in
+      `packages/content/src/palette.ts` now holds the gait dead bands, the
+      stance fade, the lean and the follow rates; `CAMERA_FEEL.settleAfterMs`
+      holds the camera's settle delay.
+- [x] **"The camera follows smoothly and never clips through walls" —
+      already good, now proved.** Indoors the rig holds the lens above
+      `CAMERA_FEEL.clearHeight`; new `scene/cameraClearance.test.ts` sweeps
+      every ladder position, every camera view in Settings, both ends of the
+      interaction push-in, at the four playing sizes, standing and seated,
+      and finds no framing that puts it lower. The clear region is a
+      half-space, which is also why the rig's `camera.position.lerp` cannot
+      dip through a wall between two clear points. Outdoors the blockers are
+      already tested in `packages/world/src/district/camera.test.ts`.
+- [x] **"Other players move smoothly: interpolated, never teleported" —
+      already good for networked raccoons.** `net/snapshots.ts` draws each
+      one `NET.interpolationDelayMs` behind the newest snapshot and
+      interpolates between the two either side, angles the short way round.
+- [x] **Fixed: roommates skated at the end of every walk.**
+      `Roommates.tsx` eased the body towards the published position but took
+      the *gait* from the speed the sim published. A path ending drops that
+      to zero on one tick while the eased body is still short, so the last
+      of every walk was an idle clip sliding across the floor. New
+      `scene/drawnFollow.ts` measures the speed off the move it just drew;
+      `drawnFollow.test.ts` pins it, including the stop case.
+- [x] **Fixed: the roommates' turn was frame-rate dependent.** It was a flat
+      fraction of the gap per frame (`TURN * delta`, clamped at 1), beside a
+      `MathUtils.damp` on the position. Now the same exponential form, and a
+      test shows 30 and 60 frames a second land in the same place.
+
+### Not mine — for the lanes that own these files
+
+- [ ] **The street is silent.** `Footsteps` and `RoomTone` are mounted in
+      `game/FlatGame.tsx` for the flat only; `world/StreetScene.tsx` mounts
+      neither, so walking on the pavement makes no sound at all. §13 line 3.
+      Owner: the world lane.
+- [ ] **Footstep cadence does not follow speed.** `audio/Footsteps.tsx` has
+      two fixed cadences (1.9 and 2.9 a second) while the rig scales the
+      clip by `speed / MOVEMENT.walkClipSpeed`, so at half tilt the feet
+      land at 0.79x the sound. It also picks walk-or-run on the bare
+      midpoint rather than `gaitForSpeed`, so a stick held near the run tilt
+      flickers the *sample* even though the clip no longer flickers.
+      One-line fix: import `gaitForSpeed` from `scene/gait.ts` and scale the
+      cadence by speed. Owner: the audio lane.
+- [ ] **Remote raccoons have no actions.** `net/RemoteRaccoons.tsx` passes
+      `action: null` and no `rest`, so another player sits down by standing
+      inside the chair. Known and commented there; needs the networked
+      interaction state. Owner: the net lane.
+- [ ] **The coach card is clipped on a landscape phone.** In every frame in
+      `docs/screens/feel/` at 844x390 and 780x360 the card's heading
+      ("Learn to move", "Learn to interact") is cut off by the top of the
+      screen, and at 780x360 the card covers the phone and settings buttons.
+      Owner: the screens lane.
+
+---
+
+## Lane M: the dirty version of the flat — 8 December
+
+Prop sheet 13, `docs/refs/props/sheet-13-mess-damage.png`. The flat has had
+a `cleanliness` number since the first week and every prop in it was drawn
+clean whatever that number said, so neglect was a bar on the HUD and
+nothing in the room. It is now visible.
+
+### The design, as decided before any geometry
+
+Separate mess objects that appear and disappear, not a grubbiness level
+passed into every prop builder. A level would have changed the
+`PropBuilder` signature and with it every file in `scene/props/kinds/` —
+including `kitchen.ts`, which another lane owns — and most of the sheet is
+not a dirty version of an existing prop anyway: a spill, a heap of washing
+and a trail of footprints are things that are *there*, not things a chair
+can be. So:
+
+- `packages/content/src/apartment/mess.ts`: the fifteen states, where each
+  one stands, and the threshold it appears at. `messObjects({ cleanliness,
+  faults })` returns ordinary `ObjectDef`s.
+- `apps/client/src/scene/props/kinds/mess.ts`: one builder per state, keyed
+  on `MessId`, so TypeScript insists all fifteen are built.
+- One new `ObjectKind`, `mess`, not fifteen; which state an object is is
+  carried in its id, as `canvasIndexFor` already does for pictures.
+- They go through the flat's own merged prop path, so the mess costs the
+  same draw calls as the furniture does — none of its own.
+
+### Done
+
+- [x] Fifteen states built from the sheet: dishes, unmade bed, pans,
+      laundry, rubbish, overflowing bin, spill, muddy footprints, split
+      upholstery, damp patch, dripping tap, cracked pane, burst pipe,
+      broken chair, blown bulb.
+- [x] Ten of them keyed to cleanliness, 70 down to 16, so the flat falls
+      apart a piece at a time rather than flipping at `messyBelow`.
+- [x] Wired in `game/FlatGame.tsx`: the scene reads the household's
+      cleanliness, so a chore that raises it clears the mess.
+- [x] **Not one new colour.** `scene/props/mess.test.ts` fails if a state
+      ever paints with a hex the clean flat is not already drawing.
+- [x] Measured in the browser: **139 draw calls clean, 139 filthy** at
+      844x390, +7,688 triangles. `docs/screens/mess/cost-*.json`.
+- [x] Screenshots at all four playing sizes, clean and neglected side by
+      side, in `docs/screens/mess/`.
+- [x] `?room&mess=<0-100>&faults` in the dev preview, which is how those
+      pairs are shot.
+
+### Not done, and whose it is
+
+- [ ] **The five faults have no cause.** A cracked pane, a burst pipe, a
+      snapped leg, a blown bulb and a dripping tap are built, placed and
+      wired to a fault list that nothing in the sim fills, because there is
+      no breakage system. The switch is there; nothing throws it. Owner:
+      whoever takes `docs/IDEAS.md` "A breakage system to switch the five
+      faults on".
+- [ ] **A chore clears the number, not the thing.** Washing up raises
+      cleanliness and the dishes go when the number crosses 70, rather than
+      because that chore was the one that was done. See `docs/IDEAS.md` 1.
+- [ ] **The surfaces themselves are still clean.** Fifteen objects is mess
+      in the flat, not a dirty flat: boards, tiles and worktops are the same
+      colour at 10 cleanliness as at 100. See `docs/IDEAS.md` 5.
+
+## Lane W — what a raccoon wears (8 December)
+
+Built against `docs/refs/props/sheet-11-wearables.png`: form from the sheet,
+colour from `packages/content/src/palette.ts`, no print on anything.
+
+### The gap, before any of it
+
+- [x] Read `wearables.ts`, `buyables.ts`, `shop.ts`, `CharacterRig.tsx`,
+      `WornItems.tsx`, `wearSockets.ts` and `WardrobeScreen.tsx`.
+- [x] **Thirteen of the fifteen garments already existed** as sellable
+      catalogue items. Two did not: the apron (there was a cleaning-aisle
+      `rubber-apron` with no slot) and the hi-vis vest.
+- [x] **None of the fifteen had a shape.** `WornItems.tsx` drew seven shop
+      accessories; every garment fell through to `Unknown`, a brown 8 cm
+      block hung on the chest.
+- [x] **The rig could not carry trousers at all.** Thirty-one garments
+      including every pair of trousers were filed under the `body` slot, so
+      a tee and a pair of jeans could not be worn together.
+
+### Built
+
+- [x] A `legs` slot and a `hips` socket; the eight leg garments moved to it.
+- [x] `packages/content/src/garments.ts`: fifteen cuts, thirty-seven
+      garments dressed from them, two hexes each out of the palette.
+- [x] `apps/client/src/scene/garmentShapes.ts`: the fifteen shapes, merged
+      by colour so a garment is one batch or two.
+- [x] `apps/client/src/scene/mergeParts.ts`, and the seven accessories
+      merged the same way — which is where the budget came from.
+- [x] Only body and legs cast a shadow; the flat draws every caster twice.
+- [x] `hi-vis-vest` added; `rubber-apron` given a slot rather than a twin.
+- [x] Sockets re-measured on a dressed raccoon: the crown and throat
+      joints on these rigs are not where their names suggest.
+- [x] Tests: `packages/content/src/garments.test.ts` (the sheet is sold,
+      slots agree, colours are reused) and
+      `apps/client/src/scene/garmentShapes.test.ts` (batches, triangles,
+      raccoon scale).
+- [x] `tests/e2e/laneW-wearables.spec.ts`: five outfits in the flat and
+      five more close up, at all four playing sizes, with the draw-call
+      cost of each written to `docs/screens/wearables/cost-*.json`.
+
+### Not done, and whose it is
+
+- [ ] **The wardrobe screen cannot list a garment.** It resolves every
+      wearable through `SHOP_ITEMS`, and garments are catalogue items. The
+      Body and Legs tabs are empty however much clothing the player owns.
+      Owner: the screens lane. `docs/IDEAS.md` "Lane W" 1.
+- [ ] **No garment can be sold in the corner shop** until five icon names
+      exist in `ShopItemDef['icon']` and `screens/parts/itemIcons.tsx`.
+      Owner: the screens lane. `docs/IDEAS.md` "Lane W" 2.
+- [ ] **Sleeves and trouser legs follow one joint.** They hang from the
+      shoulder and the hips and do not swing with the limb.
+      `docs/IDEAS.md` "Lane W" 4.

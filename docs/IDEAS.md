@@ -2583,3 +2583,138 @@ The overflow lane P found is one symptom of a general thing: screens are
 laid out as a centred column and a landscape phone is 390px tall. A
 `useIsShort()` variant of the title layout — two columns, art beside the
 buttons — would fix it properly rather than by shaving a row off.
+
+## 8 Dec 2026 — Lane G, from the §13 game-feel audit
+
+### 1. Slow him into a hard turn — **small**
+
+`stepMovement` keeps full speed through a 180°, so reversing at a run draws
+a wide arc before the body comes round. Scaling the target speed by how
+closely the heading already matches the stick (a floor of about 0.4, so he
+never stalls) tightens that into the turn a player expects. It is a feel
+change, not a bug fix: it should be judged on a phone, beside the current
+build, before it ships.
+
+### 2. The camera looks a little ahead of a run — **small**
+
+The follow is a pure deadzone today: the raccoon is always in the middle.
+Pushing the look point a fraction of a second along his heading while he is
+running gives the frame somewhere to go and is most of what makes a chase
+camera read as a chase camera. Half a metre at run speed, eased, nothing at
+a walk.
+
+### 3. Sync the stride across walk and run — **medium**
+
+Breaking into a run restarts the run clip at frame zero, so the stride jumps.
+Normalised phase sync is the usual answer, but our walk clip is 4.17 s and
+the run 0.70 s: unless each is a whole number of strides, matching fractions
+matches nothing. The honest version is to measure the stride count of each
+generated clip once, store it beside `walkClipSpeed` in `packages/content`,
+and sync on strides rather than on fractions.
+
+### 4. A step on the stairs, a scuff on a turn — **small**
+
+Footsteps are one sample per surface per gait. A scuff on a hard turn and a
+different sample for the first step out of a stand would do more for the
+sense of weight than any further work on the clips themselves.
+
+### 5. A frame-rate harness that does not need a GPU — **medium**
+
+Every ease in the client is `1 - exp(-delta / time constant)`, which is only
+frame-rate independent if nothing reads a raw delta. That is checkable
+without a GPU: drive the client's frame loop from a fake clock in a test and
+assert the same second of easing lands in the same place at 15, 30 and 60
+frames a second. `drawnFollow.test.ts` does it for one function; the camera
+rig and the rig's lean deserve the same.
+
+---
+
+## Lane M, the dirty flat — 8 December
+
+### 1. A chore that clears the thing you are standing in front of — **medium**
+
+The ten mess states are keyed to one number, so doing the washing up raises
+cleanliness and, somewhere above 70, the dishes vanish from the sink. It
+would read far better the other way round: `sink-wash-up` clears
+`mess-dishes` itself, `bins-out` clears `mess-bin` and `mess-rubbish`, and
+cleanliness is what decides when they come *back*. One field on the chore
+definition and a small set of cleared ids in the household state.
+
+### 2. A breakage system to switch the five faults on — **medium**
+
+A cracked pane, a burst pipe, a snapped chair leg, a blown bulb and a tap
+that will not stop are built and placed and wired to a set of fault ids
+nothing fills. What is missing is the thing that breaks them: an event in
+`packages/sim/src/events` that picks a fault on a bad roll, a repair
+interaction that clears it, and a cost in the jar. The art is done; the rule
+is a day's work.
+
+### 3. Mess that appears where it was made — **small**
+
+Every state stands at a fixed spot. The spill is always on the same square
+metre of rug. One line of seeded choice per state — two or three candidate
+spots in `MESS_STATES`, picked by the sim's own RNG at the start of a run —
+would stop a second playthrough looking identical without costing a frame.
+
+### 4. A chore gives the mess a shove before it goes — **small**
+
+Mess appears and disappears between two frames. A half-second scale-down and
+a puff of the existing dust motes when a state clears would make a chore
+feel like it did something. `SceneLife` already has the motes.
+
+### 5. Grubbiness on the floor itself — **medium**
+
+Fifteen objects is a flat with mess *in* it. The flat is not actually
+dirtier: the boards, the tiles and the worktops are the same colour at 10
+cleanliness as at 100. A single translucent grime decal per room, its
+opacity driven by cleanliness, would do more than another five props — at
+the cost of one draw call per surface it is painted on, which is why it is
+not in this lane.
+
+---
+
+## Lane W — what a raccoon wears, 8 December
+
+### 1. The wardrobe cannot show a single garment — **small, and blocking**
+
+`WardrobeScreen.tsx` lists `wearablesForSlot(slot)` and then resolves each
+one through `SHOP_ITEMS.find(...)`, dropping anything the corner shop does
+not stock. Every garment lives in `packages/content/src/catalogue/`, not on
+the shop's shelf, so the Body and Legs tabs are empty however much clothing
+the player owns — the Pockets screen is the only way to put a coat on. The
+fix is one line of resolution (`buyable(id)` already answers for both lists)
+plus `wearablesForSlot` reading the catalogue too. **The screen is another
+lane's file, so this was written down rather than made.**
+
+### 2. The shop has no icon for a garment — **small**
+
+`ShopItemDef['icon']` is a closed union and `screens/parts/itemIcons.tsx`
+maps it with an exhaustive `Record`, so adding `shirt`, `trousers`, `hat`,
+`scarf` or `vest` to the union fails the build inside a screen. Until those
+five names exist, no garment can be sold over the corner-shop counter — only
+through the catalogue. Lucide has `Shirt`, `Tally1`, `HardHat` and friends.
+Owner: the screens lane.
+
+### 3. The outfit is stored twice and can disagree — **small**
+
+`profile.outfit` is persisted, and `outfitFrom(things)` derives the same
+answer from the worn lines. The flat reads the second, the wardrobe's stage
+reads the first, and only `putOn` writes both — so a save written any other
+way shows a dressed raccoon in the flat and a bare one in the wardrobe. One
+of them should be derived at read time.
+
+### 4. Garments do not follow the arms or the legs — **medium**
+
+A worn thing copies one joint. A sleeve therefore hangs from the shoulder
+and stays there while the arm swings, and a trouser leg follows the hips
+rather than the knee. It reads at the game camera and it does not read in a
+close-up. Binding a garment to two or three joints — shoulder and elbow,
+hip and knee — would cost one more matrix per limb and no draw calls.
+
+### 5. Weather should choose the coat — **medium**
+
+Fifteen garments exist and nothing in the game has an opinion about which
+one. A raincoat in the rain, a puffer on a cold morning, a hi-vis on a work
+shift: a small rule in `packages/sim` that suggests a garment the player
+already owns, and a line of speech when they ignore it, would turn a
+wardrobe into a reason to own two coats.

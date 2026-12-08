@@ -577,6 +577,57 @@ export const OWNED_KERB = {
   takenM: 3.2,
 } as const;
 
+/**
+ * Driving one yourself: how it accelerates, stops and turns.
+ *
+ * `docs/FEEL.md` asks the raccoon to feel good to move — quick to get
+ * going, a short smooth stop, turning that follows where it is pointed —
+ * and a vehicle is the same promise with more mass. So these are the
+ * numbers for a car that is fun to park rather than a physics model: no
+ * engine curve, no gearbox, no slip, and a top speed that is the kind's own
+ * `topSpeedKph` because that is what the forecourt advertised.
+ *
+ * A street is 18 m wide and a block is a hundred and a bit, so the speeds
+ * that matter are the first fifteen kph. Everything is metres and seconds.
+ */
+export const DRIVING = {
+  /** Metres per second per second, forward. A van is no slower to this. */
+  accelMps2: 4.2,
+  /** On the brake. Shorter than it takes to get going, as a brake is. */
+  brakeMps2: 7.5,
+  /** Rolling to a stop with nothing pressed. */
+  coastMps2: 2.1,
+  /** Reverse tops out at this share of the forward speed. */
+  reverseShare: 0.3,
+  /**
+   * How fast the front wheels come over, in radians a second, and how much
+   * of that is left at speed.
+   *
+   * Full lock parked and a fifth of it at the top of the dial: a car that
+   * steers as hard at fifty as it does in a parking space spins on the
+   * spot, which reads as ice rather than as a car.
+   */
+  steerRateRadPerS: 2.6,
+  steerAtSpeed: 0.2,
+  /**
+   * How much of the steering becomes a turn, as radians a second per metre
+   * a second. Multiplied by the speed, so a standing car does not pivot.
+   */
+  turnPerSteer: 0.55,
+  /** Below this, in metres a second, the car counts as stopped. */
+  stoppedMps: 0.25,
+  /** How close a raccoon must be to a vehicle to get in, in metres. */
+  enterReachM: 2.6,
+  /** Where the driver's door is: out from the middle, and forward of it. */
+  doorAcrossM: 1.15,
+  doorAlongFrac: 0.1,
+  /** Where the driver sits, as a share of the body from the middle. */
+  seatAlongFrac: 0.08,
+  seatAcrossFrac: 0.26,
+  /** Sitting takes this long, in seconds, and standing up the same. */
+  seatSeconds: 0.45,
+} as const;
+
 export const GARAGE = {
   dealerName: 'The Short Lease',
   /** How many a player may keep at once. A kerb, not a collection. */

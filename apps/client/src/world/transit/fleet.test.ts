@@ -10,7 +10,7 @@
 
 import { describe, expect, it } from 'vitest';
 import { InstancedMesh, Matrix4, Quaternion, Vector3, type BufferGeometry } from 'three';
-import { VEHICLE_SHAPE, vehicleKind } from '@roomate/content';
+import { VEHICLE_KINDS, VEHICLE_SHAPE, vehicleKind } from '@roomate/content';
 import {
   ARCH_GEOMETRY,
   CABIN_GEOMETRY,
@@ -143,6 +143,59 @@ describe('the shapes a vehicle is made of', () => {
       /* The arch is a curved shell, so its inner face points at the middle
          by design; a body has no inward face at all. */
       expect(outward.length).toBeGreaterThan(faces.length * 0.6);
+    }
+  });
+});
+
+describe('the cabin sits on the body, for every kind in the catalogue', () => {
+  /*
+   * The fault the coordinator photographed in `hatchback-side.png`: a
+   * greenhouse floating above the waistline with daylight under its back
+   * edge, and set so far back that it overhung the tail. Both are facts
+   * about two matrices, so both are held here rather than by eye.
+   */
+  const fourWheeled = VEHICLE_KINDS.filter((kind) => kind.wheels === 4);
+
+  it('leaves no air between the cabin sill and the body', () => {
+    for (const kind of fourWheeled) {
+      const fleet = meshes(1);
+      writeFleet(fleet, [{ x: 0, z: 0, facing: 0, kindId: kind.id, colour: '#ffffff' }], 0, 1);
+      const hull = poseAt(fleet.hull, 0);
+      const cabin = poseAt(fleet.cabin, 0);
+      const sill = cabin.position.y - cabin.scale.y / 2;
+      const waist = hull.position.y + hull.scale.y / 2;
+      expect(sill, kind.id).toBeLessThanOrEqual(waist + 1e-6);
+      /* And not swallowed: a cabin sunk to its roof is not a cabin. */
+      expect(cabin.position.y + cabin.scale.y / 2, kind.id).toBeGreaterThan(waist);
+    }
+  });
+
+  it('keeps both ends of the cabin inside both ends of the body', () => {
+    for (const kind of fourWheeled) {
+      const fleet = meshes(1);
+      writeFleet(fleet, [{ x: 0, z: 0, facing: 0, kindId: kind.id, colour: '#ffffff' }], 0, 1);
+      const hull = poseAt(fleet.hull, 0);
+      const cabin = poseAt(fleet.cabin, 0);
+      const back = cabin.position.z - cabin.scale.z / 2;
+      const front = cabin.position.z + cabin.scale.z / 2;
+      expect(back, kind.id).toBeGreaterThan(hull.position.z - hull.scale.z / 2);
+      expect(front, kind.id).toBeLessThan(hull.position.z + hull.scale.z / 2);
+    }
+  });
+
+  it('holds the glass clear of the paint it covers, on every axis', () => {
+    for (const kind of fourWheeled) {
+      const fleet = meshes(1);
+      writeFleet(fleet, [{ x: 0, z: 0, facing: 0, kindId: kind.id, colour: '#ffffff' }], 0, 1);
+      const cabin = poseAt(fleet.cabin, 0);
+      const glass = poseAt(fleet.glass, 0);
+      /* Scaled out uniformly, so pane and paint stay parallel and can
+         never share a plane: the dark streaking across a windscreen is two
+         coplanar surfaces arguing. */
+      expect(glass.scale.x, kind.id).toBeGreaterThan(cabin.scale.x);
+      expect(glass.scale.y, kind.id).toBeGreaterThan(cabin.scale.y);
+      const step = glass.scale.x / cabin.scale.x;
+      expect(glass.scale.y / cabin.scale.y, kind.id).toBeCloseTo(step, 6);
     }
   });
 });

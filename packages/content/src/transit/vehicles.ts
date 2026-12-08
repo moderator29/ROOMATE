@@ -29,15 +29,12 @@ export const VEHICLE_SHAPE = {
   cabinWidth: 0.84,
   /** The cabin is the paint, a shade down, so the two never look welded. */
   cabinShade: 0.88,
-  /** The glass band's height, as a fraction of the cabin's. */
-  glassHeight: 0.58,
   /**
-   * How long the glasshouse is, as a fraction of the cabin's.
-   *
-   * Over one: the band has to come through the cabin's raked ends, or the
-   * windscreen is paint and the car has windows down the sides only.
+   * How far the cabin is sunk into the body, as a fraction of the body's
+   * height. The hull's roof falls away towards the tail, so a cabin seated
+   * on its centre line has air under its back edge.
    */
-  glassLength: 1.04,
+  cabinSink: 0.2,
   /** How far the glass stands proud of the cabin's sides, in metres. */
   glassProudM: 0.04,
   /** Lamp width, as a fraction of the body's. */
@@ -208,13 +205,18 @@ export interface VehicleKind {
   readonly cabinLength: number;
   readonly cabinHeight: number;
   /**
-   * How far back the cabin sits, as a fraction of the body's length.
+   * Where the middle of the cabin sits, as a fraction of the body's length
+   * behind the middle of the body. Negative puts it in front.
    *
-   * The single number that separates a saloon from a van: a long bonnet
-   * and a cabin set well back is a car, a cabin pushed to the nose with
-   * the body behind it is something that carries things.
+   * The single number that separates a saloon from a pickup: a long bonnet
+   * with the cabin set back is a car, a cabin over the front axle with the
+   * body behind it is something that carries things. Measured against
+   * `docs/refs/city/27-street-junction-traffic-crossings.jpg`, where a
+   * city car's cabin sits a tenth of its length behind the middle and a
+   * pickup's a tenth in front — our first pass pushed every cabin to the
+   * tail and the founder read it as a floating box.
    */
-  readonly cabinSet: number;
+  readonly cabinBackFrac: number;
   /** Where the axles are, as a fraction of the length from the middle. */
   readonly axleAlong: number;
   /** Wheel radius. Four of them, inset from the body corners. */
@@ -265,7 +267,7 @@ export const VEHICLE_KINDS: readonly VehicleKind[] = [
     height: 0.26,
     cabinLength: 0.44,
     cabinHeight: 0.2,
-    cabinSet: -0.02,
+    cabinBackFrac: 0.02,
     axleAlong: 0.4,
     wheelRadius: 0.34,
     glassSpan: 1,
@@ -284,7 +286,7 @@ export const VEHICLE_KINDS: readonly VehicleKind[] = [
     height: 0.38,
     cabinLength: 0.66,
     cabinHeight: 0.4,
-    cabinSet: -0.04,
+    cabinBackFrac: 0.04,
     axleAlong: 0.36,
     wheelRadius: 0.26,
     glassSpan: 1,
@@ -304,7 +306,7 @@ export const VEHICLE_KINDS: readonly VehicleKind[] = [
     height: 0.44,
     cabinLength: 0.8,
     cabinHeight: 0.36,
-    cabinSet: -0.03,
+    cabinBackFrac: 0.03,
     axleAlong: 0.38,
     wheelRadius: 0.33,
     glassSpan: 1,
@@ -324,7 +326,7 @@ export const VEHICLE_KINDS: readonly VehicleKind[] = [
     height: 0.8,
     cabinLength: 1.7,
     cabinHeight: 0.6,
-    cabinSet: 0.04,
+    cabinBackFrac: 0.08,
     axleAlong: 0.33,
     wheelRadius: 0.28,
     glassSpan: 1,
@@ -343,7 +345,7 @@ export const VEHICLE_KINDS: readonly VehicleKind[] = [
     height: 0.84,
     cabinLength: 2.1,
     cabinHeight: 0.66,
-    cabinSet: 0.02,
+    cabinBackFrac: 0.09,
     axleAlong: 0.33,
     wheelRadius: 0.3,
     glassSpan: 1,
@@ -362,7 +364,7 @@ export const VEHICLE_KINDS: readonly VehicleKind[] = [
     height: 0.82,
     cabinLength: 2.1,
     cabinHeight: 0.6,
-    cabinSet: 0.09,
+    cabinBackFrac: 0.1,
     axleAlong: 0.34,
     wheelRadius: 0.31,
     glassSpan: 1,
@@ -381,7 +383,7 @@ export const VEHICLE_KINDS: readonly VehicleKind[] = [
     height: 0.9,
     cabinLength: 2.7,
     cabinHeight: 0.72,
-    cabinSet: 0.06,
+    cabinBackFrac: 0.06,
     axleAlong: 0.34,
     wheelRadius: 0.32,
     glassSpan: 1,
@@ -400,7 +402,7 @@ export const VEHICLE_KINDS: readonly VehicleKind[] = [
     height: 1.06,
     cabinLength: 2.5,
     cabinHeight: 0.82,
-    cabinSet: 0.05,
+    cabinBackFrac: 0.06,
     axleAlong: 0.33,
     wheelRadius: 0.38,
     glassSpan: 1,
@@ -419,7 +421,7 @@ export const VEHICLE_KINDS: readonly VehicleKind[] = [
     height: 0.98,
     cabinLength: 1.9,
     cabinHeight: 0.8,
-    cabinSet: 0.19,
+    cabinBackFrac: -0.1,
     axleAlong: 0.34,
     wheelRadius: 0.38,
     glassSpan: 1,
@@ -439,7 +441,7 @@ export const VEHICLE_KINDS: readonly VehicleKind[] = [
     height: 1.15,
     cabinLength: 3.5,
     cabinHeight: 1.05,
-    cabinSet: -0.02,
+    cabinBackFrac: 0.02,
     axleAlong: 0.35,
     wheelRadius: 0.36,
     glassSpan: 0.3,
@@ -458,7 +460,7 @@ export const VEHICLE_KINDS: readonly VehicleKind[] = [
     height: 1.35,
     cabinLength: 4.6,
     cabinHeight: 1.25,
-    cabinSet: -0.04,
+    cabinBackFrac: 0.02,
     axleAlong: 0.36,
     wheelRadius: 0.42,
     glassSpan: 0.24,
@@ -477,7 +479,7 @@ export const VEHICLE_KINDS: readonly VehicleKind[] = [
     height: 1.18,
     cabinLength: 2.8,
     cabinHeight: 0.92,
-    cabinSet: 0.05,
+    cabinBackFrac: 0.05,
     axleAlong: 0.33,
     wheelRadius: 0.43,
     glassSpan: 1,
@@ -497,7 +499,7 @@ export const VEHICLE_KINDS: readonly VehicleKind[] = [
     height: 1.55,
     cabinLength: 7.2,
     cabinHeight: 1.05,
-    cabinSet: -0.02,
+    cabinBackFrac: 0,
     axleAlong: 0.36,
     wheelRadius: 0.44,
     glassSpan: 0.95,
@@ -517,7 +519,7 @@ export const VEHICLE_KINDS: readonly VehicleKind[] = [
     height: 0.86,
     cabinLength: 2.3,
     cabinHeight: 0.66,
-    cabinSet: 0.07,
+    cabinBackFrac: 0.09,
     axleAlong: 0.34,
     wheelRadius: 0.31,
     glassSpan: 1,
@@ -538,3 +540,38 @@ export function vehicleKind(id: VehicleKindId): VehicleKind {
 export const TRAFFIC_MIX: readonly VehicleKind[] = VEHICLE_KINDS.filter(
   (kind) => kind.trafficWeight > 0,
 );
+
+/**
+ * The dealer, and what owning a vehicle costs beyond the price.
+ *
+ * The founder's forecourt on Market Row. The lines are the voice the rest
+ * of the game is written in: short, plain, a little dry, twelve words or
+ * fewer, and never a word about a real place or a real make.
+ */
+export const GARAGE = {
+  dealerName: 'The Short Lease',
+  /** How many a player may keep at once. A kerb, not a collection. */
+  keptLimit: 3,
+  /** What the dealer pays to take one back, as a share of what it cost. */
+  resaleShare: 0.55,
+  /** Where the sizes fall, in metres of length. */
+  smallUnderM: 3,
+  largeOverM: 5,
+  /** One line each, for the forecourt. */
+  lines: {
+    bicycle: 'Cheap, quiet, and always where you left it.',
+    scooter: 'Faster than walking. Louder than walking.',
+    motorcycle: 'Quick everywhere. Dry nowhere.',
+    compact: 'Fits the gaps nothing else fits.',
+    hatchback: 'Room for the shopping and one friend.',
+    sedan: 'Comfortable. Nobody will notice it.',
+    family: 'The boot is the whole point.',
+    suv: 'High up, and it knows it.',
+    'large-suv': 'Enormous. Parks like a building.',
+    pickup: 'The back is for things you would rather not carry.',
+    van: 'Everything fits. Nothing is comfortable.',
+    delivery: 'A working vehicle. It works.',
+    coach: '',
+    flagcar: '',
+  } as Readonly<Record<VehicleKindId, string>>,
+} as const;

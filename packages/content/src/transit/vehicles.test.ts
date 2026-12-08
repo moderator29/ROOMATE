@@ -45,7 +45,7 @@ describe('the vehicle catalogue', () => {
         Math.round((kind.length / kind.width) * 10),
         Math.round((kind.height / kind.width) * 10),
         Math.round((kind.cabinLength / kind.length) * 10),
-        Math.round(kind.cabinSet * 20),
+        Math.round(kind.cabinBackFrac * 40),
         kind.wheels,
       ].join(':');
     };

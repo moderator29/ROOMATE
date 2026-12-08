@@ -271,10 +271,27 @@ const CABIN_STATIONS: readonly Station[] = [
 export const CABIN_GEOMETRY = bodyGeometry(CABIN_STATIONS);
 
 /**
+ * The glasshouse's own sections: the cabin's, cut down to the window band.
+ *
+ * Cut rather than scaled. Scaling the cabin's shape in two axes and not the
+ * third changes every rake on it, so the pane and the paint behind it stop
+ * being parallel and cross somewhere along the windscreen — which is the
+ * dark streaking the coordinator photographed. Cutting the stations keeps
+ * the two shapes similar, and then one uniform step outwards puts the glass
+ * clear of the paint everywhere at once.
+ */
+const GLASS_STATIONS: readonly Station[] = CABIN_STATIONS.map((station) => ({
+  z: station.z,
+  halfWidth: station.halfWidth,
+  bottom: station.bottom + (station.top - station.bottom) * 0.12,
+  top: station.bottom + (station.top - station.bottom) * 0.74,
+}));
+
+/**
  * The glasshouse: a windscreen, a rear window and a window on each flank,
  * in one draw call, raked with the cabin that carries them.
  */
-export const GLASS_GEOMETRY = glasshouseGeometry(CABIN_STATIONS);
+export const GLASS_GEOMETRY = glasshouseGeometry(GLASS_STATIONS);
 
 /**
  * The tyre: turned on a lathe, so it has a tread band, a shoulder that
@@ -775,8 +792,15 @@ export function writeFleet(
 
     /* Set back from the nose: the length in front of it is the bonnet, and
        the bonnet is most of what tells you which way a car is pointing. */
-    const cabinBack = (kind.length - kind.cabinLength) / 2 - kind.length * kind.cabinSet;
-    const cabinY = hullY + kind.height / 2 + kind.cabinHeight / 2;
+    const cabinBack = kind.length * kind.cabinBackFrac;
+    /*
+     * Sunk into the body rather than balanced on it. The hull's roof falls
+     * away towards the tail, so a cabin seated on the hull's *centre* top
+     * has daylight under its back edge — which is what the founder saw in
+     * `docs/screens/vehicles/hatchback-side.png`.
+     */
+    const cabinY =
+      hullY + kind.height / 2 + kind.cabinHeight / 2 - kind.height * VEHICLE_SHAPE.cabinSink;
     const cabinX = atX(-cabinBack, 0);
     const cabinZ = atZ(-cabinBack, 0);
     const cabinWidth = kind.width * VEHICLE_SHAPE.cabinWidth;
@@ -799,17 +823,24 @@ export function writeFleet(
      * at the front of its box and painted behind, so the glass is pushed
      * forward by whatever of the cabin it does not cover.
      */
-    const glassLength = kind.cabinLength * kind.glassSpan * VEHICLE_SHAPE.glassLength;
-    const glassForward = (kind.cabinLength - glassLength) / 2;
+    const fullyGlazed = kind.glassSpan >= 1;
+    /* One step outwards, the same on all three axes, so pane and paint stay
+       parallel. A cabin glazed only at the front has to take a bigger step,
+       because shortening the band does tilt its windscreen. */
+    const proud =
+      1 +
+      (fullyGlazed ? VEHICLE_SHAPE.glassProudM : VEHICLE_SHAPE.glassProudM * 2.6) / cabinWidth;
+    const glassLength = kind.cabinLength * kind.glassSpan * proud;
+    const glassForward = (kind.cabinLength * proud - glassLength) / 2;
     place(
       glass,
       slot,
       atX(-cabinBack + glassForward, 0),
-      cabinY - kind.cabinHeight * 0.12,
+      cabinY,
       atZ(-cabinBack + glassForward, 0),
       vehicle.facing,
-      cabinWidth + VEHICLE_SHAPE.glassProudM,
-      kind.cabinHeight * VEHICLE_SHAPE.glassHeight,
+      cabinWidth * proud,
+      kind.cabinHeight * proud,
       glassLength,
     );
 

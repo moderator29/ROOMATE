@@ -4322,3 +4322,183 @@ Four of my own earlier entries are re-priced or withdrawn below.
      needs if anyone is to dare raise it.
      *small* — `packages/content/src/performance.ts`, `tools/guards/`
      *Pillar 3.1 — moves nothing directly; makes 348, 353 and 467 safe to do.*
+
+---
+
+# Batch 25 — the played day, audited line by line (479–491)
+
+Written 2026-12-08, late. `docs/VISION.md` §2 walks one played day and ends
+*"if a build cannot do that end to end, it is not finished."* Nothing has
+been checked against it, so this batch is the check: **one entry per line, in
+the order they are written, with a plain verdict first.** Where our build
+cannot do a line, it says so.
+
+**The tally, before the detail. Of the eleven lines: three pass, five pass in
+half, three cannot be done at all.** The three that cannot are the phone, the
+room remembering last night, and waking up in a bed. Two of the three are
+already specified in batches 17 and 15; the third is in this batch and is the
+cheapest of all of them.
+
+479. **Line 1 — "you wake up in your own bed in your own room in a flat on a
+     floor of a building you can see from outside." Three clauses of four
+     pass. The bed does not.** ★
+     The flat is on a floor of a building you really can see from the street
+     and from the cutaway, and that is three of the four. But
+     `content/apartment/flat-3b.ts` ends with four `spawnPoints` at (1.4,
+     2.7), (2, 3.4), (1.4, 1.9) and (2.4, 2.2) — a cluster in the hall, all
+     within about a metre of each other, which `ai/greet.ts` has already had
+     to work around. Nobody wakes anywhere. Give each cast member a bedroom
+     and a side of a bed, spawn there, and open on the room rather than on
+     the hall: it is a per-character spawn table, not a scene system, and it
+     is the single cheapest line in §2 to go from failing to passing.
+     *small* — `packages/content/src/apartment/flat-3b.ts`, `content/characters.ts`
+     *Pillars 3.2 and 3.8 — moves 5 (consequence), 7 (reads sideways).*
+
+480. **Line 2 — "the kettle is where you left it, the washing up from last
+     night is still in the sink." Cannot. The room has no memory at all.** ★
+     `state/things.ts` persists carried items to localStorage with a zod
+     schema and a migration from the old key — that part is solid. Prop
+     *state* is not modelled anywhere: a kettle has no filled flag, a sink
+     has no washing up, and nothing in the room differs between a cold boot
+     and a reload. Entries 320 and 357 specify the fix; this entry is the
+     statement that it is one of the three lines of the acceptance test the
+     build fails outright, which is why those two should move up.
+     *medium* — `apps/client/src/scene/props/kinds/clutter.ts`, `state/things.ts`
+     *Pillar 3.1 — moves 5 (consequence).*
+
+481. **Line 3 — "your phone has messages on it." Cannot. Nothing exists.**
+     Three messages are named in §2: a flatmate about the rent, somebody met
+     last week, an offer of a shift. All three are producible today — the
+     rent cycle is in `ECONOMY`, the people met are in the bond table, and
+     the shift offers are in `work/roster.ts`. Batch 17 specifies the
+     surface. The note worth adding here is that §2 asks for the phone to
+     have messages **before the player has done anything**, on the first
+     morning — so the opening needs three seeded threads, not an empty inbox
+     that fills later.
+     *medium* — `apps/client/src/screens/phone/`, `packages/content/src/social/`
+     *Pillar 3.4 — moves 5 (consequence), 7 (reads sideways).*
+
+482. **Line 4 — "out onto a street with traffic on it, people on both
+     pavements, a shop with its lights on and a bin that is actually full."
+     Passes in half, and the smallest clause is the one that fails
+     cheapest.** ★
+     Traffic exists and is capped at sixteen (entry 467). People exist and
+     the crowd ground turns pavements into walkable rings, so both
+     directions are available. A shop with its lights on is entry 103's
+     problem — `status` is in the data and nothing shows it. And *a bin that
+     is actually full* is a **two-state prop**, named in §2 because it is the
+     detail that proves a street is used rather than built. Entry 40 asked
+     for a flat bin that fills; this asks for the street's bins, which are
+     already instanced `bin` parts: one overflowing variant, chosen by the
+     hour.
+     *small* — `packages/world/src/district/kit.ts`, `content/city/places.ts`
+     *Pillar 3.1 — moves 1 (density), 5 (consequence).*
+
+483. **Line 5 — "you buy something, money leaves your account and arrives in
+     theirs, you can see both halves." Passes in half: the leaving is built,
+     the arriving does not exist.** ★
+     The purse is debited through `economy/wallet.ts` and the ledger records
+     it with a counterparty. The keeper has no wallet, so there is no
+     "theirs" for the money to arrive in. Two ways to make the line true, and
+     the cheap one is enough: give each keeper a till total that visibly goes
+     up as yours goes down, on the same count-up component `JarDrop.tsx`
+     already proves. The expensive one — a real keeper wallet in the
+     server's state — is only worth it if keepers ever spend.
+     *medium* — `apps/client/src/world/venue/CounterPanel.tsx`, `packages/sim/src/economy/`
+     *Pillar 3.3 — moves 5 (consequence), 6 (feedback).*
+
+484. **Line 6 — "you get a cab, or you take the Loop, or you walk because you
+     are broke. The journey is a thing that happens, not a fade to black."
+     Passes, for 2.7 seconds.** All three modes exist, the walk is free and
+     always available as the floor under every refusal, and the ride is a
+     four-phase state machine. The journey is not a fade to black — it is a
+     blink, because `RIDE_PLAYBACK` is 0.45 real seconds a sim minute with a
+     1.4-second floor (entry 456). This is the one line in §2 that is one
+     **number** away from passing properly rather than one feature.
+     *tiny* — `packages/content/src/transit/fares.ts`
+     *Pillar 3.5 — moves 5 (consequence).*
+
+485. **Line 7 — "you work a shift and it is boring in a way that is funny."
+     Passes, and it is the most completely built line in §2.** ★
+     `packages/content/src/work/beats.ts` is five hundred lines holding six
+     kinds of work — haul, sort, counter, repair, press, floor — at
+     `BEATS_PER_SHIFT = 3`, with `work/shifts.ts` resolving pay server-side
+     from the job's own data and `work/roster.ts` gating on papers. Somebody
+     did this properly and it deserves saying. Its only gap is the one in
+     entry 444: the shift never asks whether you slept. Worth protecting
+     from any "simplify the work screen" instinct — this is the standard the
+     rest of the game should be measured against.
+     *Pillar 3.7 — the finding; it names our own best-built system.*
+
+486. **Line 8 — "you send a friend money by their username and they say
+     thanks." Passes in half: the sending is built and tested, and nobody can
+     say anything back.** `reviewSend`, `transfer`, the caps, the
+     did-you-mean and the receipt all exist (batch 17's opening). The reply
+     is impossible because there is no thread for it to arrive in, and
+     because an NPC has no way to send anything. The cheapest true version:
+     a flatmate or a regular you have sent to replies once, from a line in
+     content, at a latency taken from their routine (entry 381).
+     *small once the phone exists* — `apps/client/src/screens/phone/`, `content/social/phrases.ts`
+     *Pillars 3.3 and 3.4 — moves 5 (consequence), 6 (feedback).*
+
+487. **Line 9 — "something happens that nobody wrote: two people wanting the
+     same chair." Happens today, deterministically, and is invisible.**
+     `ai/reservations.ts` resolves the contention correctly and silently, as
+     entry 368 sets out. §2 naming this exact example is the strongest
+     argument yet for 368: the emergence the vision document chose to
+     illustrate itself with is **already in the build** and no player will
+     ever see it. A glance, a pause and a line is the whole fix.
+     *small* — `packages/sim/src/ai/reservations.ts`, `apps/client/src/hud/SpeechLayer.tsx`
+     *Pillars 3.6 and 3.7 — moves 5 (consequence), 6 (feedback).*
+
+488. **Line 10 — "it gets dark. The windows of the building come on one at a
+     time." Passes in half: it gets dark properly, and the windows come on
+     together.** ★
+     `districtMaterials.ts`'s `glow` batch is not drawn while the lamps are
+     off and its opacity is *"the dusk's own strength, so a window does not
+     snap on at 18:42"* — which is already better than most games manage.
+     What it cannot do is **stagger**: every window shares one opacity, so
+     they fade up as a single sheet. Give each glow instance a per-instance
+     offset of a few minutes from its own index, and "one at a time" becomes
+     true for the cost of an attribute. With entry 333 it also becomes
+     *meaningful*, because the window that lights at four in the morning is
+     the Night Nurse's.
+     *small* — `apps/client/src/world/InstancedParts.tsx`, `world/districtMaterials.ts`
+     *Pillars 3.1 and 3.2 — moves 2 (light), 5 (consequence).*
+
+489. **Line 11 — "you go home and sleep, or you do not, and tomorrow is worse
+     for it." Passes in half, by accident rather than by design.** ★
+     Energy decays at 4 points a sim hour and sleeping fills it, so a player
+     who stays up does start tomorrow tired — the arithmetic is honest.
+     Nothing *says* so, and nothing makes it a consequence you chose: Lights
+     Out closes the day, pays experience and touches the streak, and never
+     mentions the night you did not take. Make it explicit: a line on the
+     Lights Out card naming what tomorrow inherits, the mood baseline from
+     entry 443 starting lower, and the shift beats from 444 reading
+     differently. The rule exists; the telling does not.
+     *small* — `apps/client/src/screens/den/LightsOut.tsx`, `packages/sim/src/profile/wrap.ts`
+     *Pillars 3.7 and 3.8 — moves 5 (consequence).*
+
+490. **The three cheapest conversions, if §2 is the acceptance test.** ★
+     From the eleven above: **the bed** (479, a spawn table), **the ride
+     length** (484, one tuning number), and **the window stagger** (488, one
+     instance attribute). Three changes, none bigger than half a day, each
+     one turning a line of the vision document from failing to passing. The
+     three that cannot be done at all — the phone, the room's memory, and
+     *saying* that tomorrow is worse — are specified in batches 17, 15 and
+     here, and between them they are the shape of the next gate.
+     *Pillars across — moves 5 and 7 most.*
+
+491. **Make §2 an end-to-end test, one assertion per line.** ★
+     Eleven lines, eleven assertions, one spec: spawn position is in a
+     bedroom; a prop state survives a reload; the phone has three threads on
+     the first morning; a bin has a full variant on the street; a counter
+     shows both sides; the ride's playback exceeds five seconds; a shift
+     completes three beats; a sent amount produces a reply; a contention
+     produces a visible reaction; two window glows differ in opacity at dusk;
+     the Lights Out card names what tomorrow inherits. Run it nightly beside
+     entry 375's canonical frame. Then *"is this build finished"* has an
+     answer that is not an opinion, which is the whole reason §2 was written
+     as a walk-through rather than a feature list.
+     *medium* — `tests/e2e/played-day.spec.ts`
+     *Pillars across — moves nothing directly; makes all seven measurable.*

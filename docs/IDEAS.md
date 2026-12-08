@@ -1801,3 +1801,30 @@ Five, cheapest first. None is in flight; all need a yes.
   arrives; a single delivery van that leaves the ring, stops outside the
   grocer with its doors open and rejoins hides that entirely, and it makes
   the shop delivery arrive from somewhere. Medium.
+
+## Suggestions lane, 8 December, the played day audited
+
+- **Three of the eleven lines of `docs/VISION.md` §2 pass, five pass in half,
+  three cannot be done at all.** The three that cannot are the phone, the room
+  remembering last night, and waking up in a bed. That tally is worth keeping
+  current: it is the only honest answer to "is this finished".
+- **The three cheapest conversions are a spawn table, a tuning number and an
+  instance attribute.** A bed to wake in, a ride longer than 1.4 seconds, and
+  a per-window stagger so the building lights "one at a time". None is bigger
+  than half a day and each turns a line of the vision from failing to passing.
+- **§2 wants to be an end-to-end spec.** Eleven lines, eleven assertions, run
+  nightly beside the canonical frame. Spawn in a bedroom, a prop state that
+  survives a reload, three threads on the first morning, a full bin, both
+  sides of a counter, a ride over five seconds, three beats, a reply, a
+  visible contention, two window glows at different opacities, and a Lights
+  Out card that names what tomorrow inherits. Medium.
+- **`work/beats.ts` is our best-built system and nobody says so.** Five
+  hundred lines, six kinds of work, three beats a shift, pay resolved
+  server-side from the job's data. It is the only line of §2 that passes
+  completely, and it should be protected from any instinct to simplify it —
+  it is the standard the rest of the game should be measured against.
+- **The emergence §2 chose to illustrate itself with is already in the
+  build.** Two raccoons wanting the same chair is resolved by
+  `reservations.ts` every day, correctly and silently. A glance, a pause and a
+  line is the entire difference between that and the screenshot the vision
+  document is describing. Small.

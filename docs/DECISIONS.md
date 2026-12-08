@@ -1742,3 +1742,60 @@ sweep; most screens need a different layout, not a smaller one.
 
 **Portrait 390x844 stays in the screenshot set** for exactly one purpose:
 proving the rotate card appears. It is never again a layout target.
+
+## 2026-12-08: orientation is a setting, and the camera is a menu
+
+Two asks from the founder, one of which the web will not fully grant.
+
+### Camera views are a player setting
+
+*"there should be settings for camera views flows etc many options to
+select and it reflect in the game"*. A new **Camera** panel in Settings,
+sitting with Sound, Display and Feel. The options change the live game the
+moment they are picked — no reload, no "applies next time". The camera
+ladder in `scene/cameraLadder.ts` and `CAMERA_ZOOM` in `packages/content`
+already carry stops and framing; a view is a named preset over them, held
+in content as tuning, never as numbers inside a component.
+
+**This also settles the street-camera question** that was left open this
+afternoon. It is not one camera or the other. It is a choice the player
+makes, with a sensible default, and the default is ours to pick.
+
+### Orientation: landscape by default, portrait by choice
+
+*"don't make the game open when click the link only if the phone is turned
+horizontal … or when click it turns by itself … also make option in
+settings easy to access that if you turned it like you typing it would be
+able to play or instead just leave the normal side as default"*.
+
+So: **landscape is the default and portrait is an opt-in**, reachable from
+the rotate card itself as well as from Settings, because a player who wants
+it is holding the phone upright at that moment and should not have to turn
+it sideways to find the switch.
+
+This walks back part of last night's entry. Portrait is no longer only a
+prompt; it is a supported layout again, and we maintain both. That is more
+work, and it is the founder's call knowingly made.
+
+### What the web will not do, stated plainly
+
+**An iPhone cannot be made to rotate by a web page.** Checked tonight
+rather than remembered: Safari on iOS does not implement
+`screen.orientation.lock()` — it gained the orientation interface, angle,
+type and change event in 16.4 and not the lock — and it ignores the
+manifest's `orientation` member. Locking elsewhere also requires full
+screen, which iOS only partly supports. CSS-rotating the whole page is not
+a substitute: it breaks touch coordinates and the on-screen keyboard.
+
+So the honest behaviour, by platform:
+
+- **Installed to the home screen on Android**: the manifest asks for
+  landscape and gets it. Opens sideways.
+- **Android in a browser tab**: lock landscape on the first tap, when we
+  enter full screen on that gesture.
+- **iPhone, any browser, link or installed**: no lock is possible. The
+  rotate card is the answer, and it is the reason the card has to be good
+  — on the most likely phone our player owns, it *is* the opening screen.
+
+Nobody should promise the founder an iPhone that turns itself. It does not
+exist on the web today.

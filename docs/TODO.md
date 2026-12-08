@@ -3534,6 +3534,27 @@ work through in order, not a lane that gets its own agent.
    upright, controls moved to the edges, every bottom sheet turned into a
    side sheet. **Nothing else in this queue starts until this is done**,
    because every screen below would otherwise be laid out twice.
+1b. **Orientation and camera, both as settings.** Added 2026-12-08 late,
+   and part of item 1 rather than after it, because both change how the
+   screen is laid out.
+   - **Camera panel in Settings**, beside Sound, Display and Feel. Several
+     named views, each changing the live game the instant it is picked.
+     Presets live in `packages/content` as tuning over the existing camera
+     ladder and `CAMERA_ZOOM`, never as numbers inside a component. This
+     closes the street-camera question: it is a choice, not a decree.
+   - **Orientation setting**, landscape default, portrait opt-in, and
+     reachable **from the rotate card itself** as well as from Settings —
+     a player who wants portrait is holding the phone upright right then
+     and must not have to turn it sideways to find the switch.
+   - **Lock what can be locked.** Manifest asks for landscape, which
+     Android honours when installed. Lock on the first tap in an Android
+     browser tab, where full screen makes it possible.
+   - **An iPhone cannot be made to rotate by a web page** — no
+     `screen.orientation.lock`, manifest orientation ignored. Verified,
+     not remembered. On iPhone the rotate card is the whole answer, which
+     is why it has to be beautiful: on the phone most of our players own,
+     it is the first screen of the game.
+
 2. **The first screen.** *"the starting screens to select characters etc
    bro need to change upgrade"*. Boot, character select, create. The cast
    is nineteen now and the picker was built for three. Reference `25` for

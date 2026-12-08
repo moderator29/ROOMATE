@@ -125,6 +125,48 @@ export const CITIZEN_ROLES: readonly CitizenRole[] = [
       { fromHour: 22.5, at: 'home' },
     ],
   },
+  /*
+   * The two night roles.
+   *
+   * Measured, not guessed: with the six day roles above, every citizen in
+   * the district is at a `home` stop from half past midnight until half past
+   * six, so the street was empty by construction through exactly the hours
+   * the night references are about. A lamp over nobody is a car park.
+   *
+   * These two are the people a city actually has out at four in the morning
+   * — somebody doing the rounds of a block, and somebody who starts work
+   * before the rest of us wake — and they are low weight on purpose: a
+   * night street is one or two figures and long gaps, never a crowd.
+   */
+  {
+    id: 'night-round',
+    weight: 7,
+    pace: 1.25,
+    stops: [
+      /* On at half nine, and the small hours are the quiet part of the job. */
+      { fromHour: 21.5, at: 'work' },
+      { fromHour: 1, at: 'green' },
+      { fromHour: 1.5, at: 'work' },
+      /* Shutters and bins before the street wakes up. */
+      { fromHour: 4.5, at: 'errand' },
+      { fromHour: 5.5, at: 'market' },
+      { fromHour: 6.5, at: 'home' },
+    ],
+  },
+  {
+    id: 'small-hours',
+    weight: 7,
+    pace: 1.2,
+    stops: [
+      /* At the hall while everyone else is asleep: the day's first trade. */
+      { fromHour: 2, at: 'market' },
+      { fromHour: 6, at: 'errand' },
+      { fromHour: 7, at: 'market' },
+      { fromHour: 11, at: 'home' },
+      { fromHour: 16, at: 'green' },
+      { fromHour: 17.5, at: 'home' },
+    ],
+  },
 ] as const;
 
 /**
@@ -134,7 +176,16 @@ export const CITIZEN_ROLES: readonly CitizenRole[] = [
  * of them the street can hold before the rest stay in.
  */
 export const CROWD_DENSITY_BY_HOUR: readonly number[] = [
-  0.09, 0.05, 0.03, 0.03, 0.06, 0.18, 0.4, 0.68, 0.84, 0.78, 0.76, 0.82, 0.9, 0.9, 0.84, 0.78, 0.8,
+  /*
+   * One in to half past six was 0.09 down to 0.03: a share tuned when every
+   * role in the table was asleep through those hours, so it suppressed
+   * ninety-seven times in a hundred the only people who had any business
+   * being out. With `night-round` and `small-hours` in the table the share
+   * is lifted just enough that the handful who work nights are drawn — at
+   * 0.06 and about thirty night-role citizens that is one figure on a
+   * district 236 by 150 metres, which is what three in the morning is.
+   */
+  0.11, 0.08, 0.06, 0.06, 0.09, 0.22, 0.4, 0.68, 0.84, 0.78, 0.76, 0.82, 0.9, 0.9, 0.84, 0.78, 0.8,
   0.86, 0.84, 0.78, 0.7, 0.56, 0.36, 0.18,
 ];
 
@@ -404,12 +455,58 @@ export interface CrowdKind {
 export const CROWD_KINDS: readonly CrowdKind[] = [
   {
     id: 'raccoon',
-    weight: 100,
+    weight: 30,
     head: 'blob',
     mask: true,
     tail: true,
     headScale: 1,
     heightScale: 1,
+  },
+  /*
+   * The townsfolk, who are most of a street.
+   *
+   * The directive of 8 December: the raccoons are **who you can be**, and
+   * the world is everybody else — so a street with only raccoons on it is
+   * unfinished, and the raccoon's weight comes down to make room rather
+   * than the others being sprinkled on top.
+   *
+   * Each of these is the same capsule body, the same flat material and the
+   * same walk as the raccoon. What differs is the head shape, the parts and
+   * two scales: no mask band, no tail, a smaller head on a taller frame
+   * reads as a person from twenty metres, which is the distance a street is
+   * seen from. The renderer scales a part a kind does not have to nothing
+   * (`apps/client/src/world/life/Crowd.tsx`), so the mask and the tail stay
+   * one draw call each however many kinds the city holds, and the round
+   * head is the second and last head mesh the crowd ever pays for.
+   */
+  {
+    id: 'townsfolk',
+    weight: 44,
+    head: 'round',
+    mask: false,
+    tail: false,
+    headScale: 0.9,
+    heightScale: 1.1,
+  },
+  {
+    /* Shorter and broader: the silhouette that makes a group read as a group. */
+    id: 'townsfolk-stout',
+    weight: 20,
+    head: 'round',
+    mask: false,
+    tail: false,
+    headScale: 1.04,
+    heightScale: 0.9,
+  },
+  {
+    /* A long-tailed neighbour: the mask is the raccoon's alone. */
+    id: 'folk-tailed',
+    weight: 12,
+    head: 'blob',
+    mask: false,
+    tail: true,
+    headScale: 0.95,
+    heightScale: 1.04,
   },
 ] as const;
 

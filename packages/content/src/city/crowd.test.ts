@@ -1,0 +1,103 @@
+/**
+ * The crowd's tuning, checked as a shape of a day rather than as numbers.
+ *
+ * These are the two claims the street's density rests on: that somebody has
+ * a reason to be out of doors at every hour of the clock, and that the kinds
+ * of person the city holds stay inside the renderer's budget of head shapes.
+ * Both were untrue and unnoticed, which is what a tuning table without a
+ * test is for.
+ */
+
+import { describe, expect, it } from 'vitest';
+import {
+  CITIZEN_ROLES,
+  CROWD,
+  CROWD_DENSITY_BY_HOUR,
+  CROWD_KINDS,
+  CROWD_LOOKS,
+  type CitizenRole,
+  type StopKind,
+} from './crowd.js';
+
+/** A stop indoors puts nobody on the pavement: `isOutdoorStop` in the sim. */
+function isOutdoor(kind: StopKind): boolean {
+  return kind !== 'home' && kind !== 'work';
+}
+
+/** The stop a role is at on a given hour: the last one due at or before it. */
+function stopAtHour(role: CitizenRole, hour: number): StopKind {
+  const sorted = [...role.stops].sort((a, b) => a.fromHour - b.fromHour);
+  let current = sorted[sorted.length - 1];
+  for (const stop of sorted) {
+    if (stop.fromHour <= hour) current = stop;
+  }
+  if (current === undefined) throw new Error(`${role.id} has no stops`);
+  return current.at;
+}
+
+describe('the hours of the day', () => {
+  it('has somebody out of doors at every hour', () => {
+    for (let hour = 0; hour < 24; hour += 1) {
+      const out = CITIZEN_ROLES.filter((role) => isOutdoor(stopAtHour(role, hour)));
+      expect(out.length, `nobody is outdoors at ${hour}:00`).toBeGreaterThan(0);
+    }
+  });
+
+  it('never gates the night to nothing', () => {
+    expect(CROWD_DENSITY_BY_HOUR).toHaveLength(24);
+    for (const [hour, share] of CROWD_DENSITY_BY_HOUR.entries()) {
+      // A share this low is a coin a night worker loses every time.
+      expect(share, `hour ${hour} is gated to ${share}`).toBeGreaterThanOrEqual(0.05);
+      expect(share).toBeLessThanOrEqual(1);
+    }
+  });
+
+  it('keeps the night quieter than the middle of the day', () => {
+    const night = CROWD_DENSITY_BY_HOUR[3] ?? 1;
+    const noon = CROWD_DENSITY_BY_HOUR[12] ?? 0;
+    expect(night).toBeLessThan(noon / 4);
+  });
+});
+
+describe('the kinds of person a street holds', () => {
+  it('is not all raccoons', () => {
+    const raccoonWeight = CROWD_KINDS.filter((kind) => kind.id === 'raccoon').reduce(
+      (total, kind) => total + kind.weight,
+      0,
+    );
+    const total = CROWD_KINDS.reduce((sum, kind) => sum + kind.weight, 0);
+    expect(total).toBeGreaterThan(0);
+    // The directive of 8 December: the raccoons are who you can be, not the
+    // whole population. A street of nothing but the player's own species is
+    // a cast rather than a city.
+    expect(raccoonWeight / total).toBeLessThan(0.5);
+  });
+
+  it('costs at most two head meshes', () => {
+    const shapes = new Set(CROWD_KINDS.map((kind) => kind.head));
+    expect(shapes.size).toBeLessThanOrEqual(2);
+  });
+
+  it('keeps every kind on the shared body', () => {
+    for (const kind of CROWD_KINDS) {
+      expect(kind.weight, `${kind.id} has no weight`).toBeGreaterThan(0);
+      // A kind is a scale on one rig, never a second fidelity of character.
+      expect(kind.headScale).toBeGreaterThan(0.6);
+      expect(kind.headScale).toBeLessThan(1.5);
+      expect(kind.heightScale).toBeGreaterThan(0.75);
+      expect(kind.heightScale).toBeLessThan(1.3);
+    }
+  });
+
+  it('keeps the build range narrow enough to read as one cast', () => {
+    expect(CROWD_LOOKS.height.min).toBeGreaterThan(0.8);
+    expect(CROWD_LOOKS.height.max).toBeLessThan(1.25);
+  });
+});
+
+describe('the near tier', () => {
+  it('thinks for fewer people than the district holds', () => {
+    expect(CROWD.tiers.nearBudget).toBeLessThan(CROWD.population);
+    expect(CROWD.tiers.nearMetres).toBeLessThan(CROWD.tiers.middleMetres);
+  });
+});

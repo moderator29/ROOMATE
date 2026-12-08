@@ -548,6 +548,35 @@ export const TRAFFIC_MIX: readonly VehicleKind[] = VEHICLE_KINDS.filter(
  * of the game is written in: short, plain, a little dry, twelve words or
  * fewer, and never a word about a real place or a real make.
  */
+/**
+ * Where a vehicle you own stands when nobody is driving it.
+ *
+ * `docs/VEHICLE-CONTRACT.md` §8: the kerb outside Number 14, and the garage
+ * record is the truth. So the receipt can say "it is at your kerb" and a
+ * player who walks out of the street door finds it there — the one thing
+ * that must never happen is being told something that is not on the street.
+ *
+ * Measured out from the block edge the same way the generator parks its own
+ * dressing cars (`pavement + 1.2`), so an owned vehicle stands in the same
+ * gutter line as every other parked one rather than in its own invented
+ * lane.
+ */
+export const OWNED_KERB = {
+  /** Past the kerb, in metres, for the centre line of the row. */
+  pastKerbM: 1.2,
+  /**
+   * How far along the frontage the first one stands, from the street door.
+   *
+   * Clear of the doorstep itself: a raccoon steps out onto pavement, not
+   * onto its own bonnet, and the door has to stay walkable.
+   */
+  firstAlongM: 4.2,
+  /** Nose to tail, in metres. A length and a bit of room to get out. */
+  gapM: 5.6,
+  /** A dressing car this close to an owned one is not drawn: the space is taken. */
+  takenM: 3.2,
+} as const;
+
 export const GARAGE = {
   dealerName: 'The Short Lease',
   /** How many a player may keep at once. A kerb, not a collection. */

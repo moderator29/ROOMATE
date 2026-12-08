@@ -17,8 +17,9 @@
  * every device draws the same street without a seed being threaded through.
  */
 
-import { VEHICLE_KINDS, type VehicleKind } from '@roomate/content';
-import type { DistrictLayout, DressingRecord } from '@roomate/world';
+import { OWNED_KERB, VEHICLE_KINDS, type VehicleKind } from '@roomate/content';
+import { kerbSpots, type DistrictLayout, type DressingRecord } from '@roomate/world';
+import type { OwnedVehicle } from '@roomate/sim';
 import type { DrawnVehicle } from './fleet.ts';
 
 /**
@@ -83,4 +84,59 @@ export function parkedVehiclesOf(layout: DistrictLayout): readonly DrawnVehicle[
     if (vehicle !== null) out.push(vehicle);
   }
   return out;
+}
+
+/**
+ * The vehicles this player owns, standing at the kerb outside their door.
+ *
+ * `docs/VEHICLE-CONTRACT.md` §8: a bought vehicle stands at the kerb outside
+ * Number 14, and the garage record is the truth. So the record is what this
+ * reads — the order the vehicles were bought in, the colour each was bought
+ * in, nearest the door first — and `kerbSpots` works out the places from the
+ * street itself.
+ *
+ * A vehicle standing still is not a vehicle with its wheels at zero: each
+ * one is left where its own id says it stopped, exactly as a dressing car
+ * is, so the row outside the door reads like cars somebody parked.
+ */
+export function ownedVehiclesAt(
+  layout: DistrictLayout,
+  landmarkId: string,
+  owned: readonly OwnedVehicle[],
+): readonly DrawnVehicle[] {
+  const spots = kerbSpots(layout, landmarkId, owned.length);
+  const out: DrawnVehicle[] = [];
+  owned.forEach((vehicle, index) => {
+    const spot = spots[index];
+    if (spot === undefined) return;
+    const hash = hashOf(vehicle.id);
+    out.push({
+      x: spot.x,
+      z: spot.z,
+      facing: spot.facing,
+      kindId: vehicle.kindId,
+      colour: vehicle.colour,
+      spin: ((hash >>> 4) % 360) * (Math.PI / 180),
+      steer: (((hash >>> 12) % 7) - 3) * 0.055,
+    });
+  });
+  return out;
+}
+
+/**
+ * The street's own parked cars, with the player's own places left free.
+ *
+ * Without this a bought vehicle shares its space with whatever the generator
+ * parked there, and two cars in one bay is the kind of thing the founder
+ * circled in `docs/refs/founder/02-street-cars-wrong.png`. The dressing
+ * gives way: it is scenery, and the player's car is not.
+ */
+export function parkedClearOf(
+  parked: readonly DrawnVehicle[],
+  mine: readonly DrawnVehicle[],
+): readonly DrawnVehicle[] {
+  if (mine.length === 0) return parked;
+  return parked.filter((car) =>
+    mine.every((ours) => Math.hypot(ours.x - car.x, ours.z - car.z) > OWNED_KERB.takenM),
+  );
 }

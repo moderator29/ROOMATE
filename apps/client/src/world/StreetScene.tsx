@@ -35,13 +35,14 @@ import { debugEnabled } from '../perf/stats.ts';
 import { AdaptiveQuality } from '../perf/AdaptiveQuality.tsx';
 import { perfStats } from '../perf/stats.ts';
 import { DistrictView } from './DistrictView.tsx';
-import { MARKET_ROW_LAYOUT } from './marketRow.ts';
+import { HOME_LANDMARK, MARKET_ROW_LAYOUT } from './marketRow.ts';
+import { useGarage } from '../state/garage.ts';
 import { MarketStalls } from './MarketStalls.tsx';
 import { OutdoorLight } from './OutdoorLight.tsx';
 import { CityLife } from './life/CityLife.tsx';
 import { GroundShadow } from './life/GroundShadow.tsx';
 import { lanesOfDistrict } from './transit/lanes.ts';
-import { parkedVehiclesOf } from './transit/parked.ts';
+import { ownedVehiclesAt, parkedClearOf, parkedVehiclesOf } from './transit/parked.ts';
 import { Traffic } from './transit/Traffic.tsx';
 import { VenueCounters } from './venue/VenueCounters.tsx';
 
@@ -126,7 +127,21 @@ export function StreetScene({
    */
   const walkers = useRef<readonly { x: number; z: number }[]>([{ x: start.x, z: start.z }]);
   const lanes = useMemo(() => lanesOfDistrict(MARKET_ROW_LAYOUT), []);
-  const parked = useMemo(() => parkedVehiclesOf(MARKET_ROW_LAYOUT), []);
+  /*
+   * The street's parked cars, and the player's own at the kerb outside their
+   * door. One fleet: a car you own is the same object as a car the generator
+   * parked, so it costs matrix entries rather than draw calls — and the
+   * receipt that says "it is at your kerb" is now true on the street.
+   */
+  const ownGarage = useGarage((s) => s.garage);
+  const mine = useMemo(
+    () => ownedVehiclesAt(MARKET_ROW_LAYOUT, HOME_LANDMARK, ownGarage.vehicles),
+    [ownGarage],
+  );
+  const parked = useMemo(
+    () => [...parkedClearOf(parkedVehiclesOf(MARKET_ROW_LAYOUT), mine), ...mine],
+    [mine],
+  );
   /*
    * The day's sky, rolled from the district's seed so that the light and the
    * crowd agree about the weather and so does every other device.

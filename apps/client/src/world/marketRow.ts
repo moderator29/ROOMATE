@@ -13,9 +13,12 @@ import { facingRadians, generateDistrict } from '@roomate/world';
 
 export const MARKET_ROW_LAYOUT = generateDistrict(MARKET_ROW);
 
+/** The landmark id of the player's own building, written down once. */
+export const HOME_LANDMARK = 'number-14';
+
 /** The player's own building, as the generator placed it on the street. */
 export const HOME_ON_STREET =
-  MARKET_ROW_LAYOUT.buildings.find((building) => building.landmarkId === 'number-14') ?? null;
+  MARKET_ROW_LAYOUT.buildings.find((building) => building.landmarkId === HOME_LANDMARK) ?? null;
 
 /**
  * The doorstep of Number 14: a pace out from the entrance the generator gave

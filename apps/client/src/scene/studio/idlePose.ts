@@ -88,16 +88,34 @@ export function resolvePose(root: Object3D, characterId: string): Stance {
  * Lays the stance over whatever the clip has just done, and takes most of
  * the clip's turn away from the camera out of the spine on the way past. Call it after the
  * mixer has run: it reads what the mixer wrote and writes over it.
+ *
+ * **Two jobs, two strengths, and they are not the same job.**
+ *
+ * `strength` is the standing stance: bone offsets authored for a raccoon
+ * standing still, which must fade out of the way of a clip that poses the
+ * whole body itself.
+ *
+ * `spineStrength` is the stabiliser, and it corrects a fault in the rigs
+ * rather than expressing a pose: every generated clip carries a baked turn
+ * in the hips that walks the body round, which is why a raccoon left alone
+ * ends up showing you his back. That fault is in the `sit` clip too.
+ *
+ * They used to share one number, so sitting down switched the stabiliser
+ * off along with the stance and the seated raccoon rotated on his chair,
+ * for ever, which is what the founder photographed on 8 December. A clip
+ * posing the body is a reason to drop the stance. It is not a reason to let
+ * the body spin.
  */
-export function applyPose(stance: Stance, strength = 1): void {
-  if (strength <= 0.001) return;
+export function applyPose(stance: Stance, strength = 1, spineStrength = strength): void {
+  if (strength <= 0.001 && spineStrength <= 0.001) return;
   // Pull the hips and the chest back towards the pose the file was authored
   // in, keeping a fraction of whatever the clip did. A slerp rather than an
   // angle: the hips carry a large baked rotation, and taking Euler angles
   // out of it goes singular at exactly the moments the clip swings hardest,
   // which was throwing him round to face the back wall once a cycle.
-  const pull = (1 - STAGE_IDLE.bodyTurn) * strength;
-  for (const { bone, rest } of stance.spine) bone.quaternion.slerp(rest, pull);
+  const pull = (1 - STAGE_IDLE.bodyTurn) * spineStrength;
+  if (pull > 0.001) for (const { bone, rest } of stance.spine) bone.quaternion.slerp(rest, pull);
+  if (strength <= 0.001) return;
   for (const { bone, offset } of stance.bones) {
     // `strength` fades the whole stance in and out: the flat uses it to let
     // go of a standing raccoon's stance the moment he starts walking, so a

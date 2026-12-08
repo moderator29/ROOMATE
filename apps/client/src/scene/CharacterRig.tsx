@@ -190,6 +190,16 @@ function GlbRig({
    * How much of the standing stance is in force, 0 to 1. See `STANCE` below.
    */
   const stance = useRef(0);
+  /**
+   * How much of the spine stabiliser is in force, 0 to 1.
+   *
+   * Separate from `stance` because it does a different job: the stance is a
+   * standing pose and gets out of an action clip's way, while this cancels a
+   * baked turn that every generated clip carries, the `sit` clip included.
+   * Tied together, sitting down let the body spin on the chair without ever
+   * stopping.
+   */
+  const spineHold = useRef(0);
   /** Seconds the current held pose has been held. See `holdFor`. */
   const held = useRef(0);
 
@@ -315,7 +325,16 @@ function GlbRig({
       // poses the whole body itself, so the stance fades out of its way.
       const wanted = speed < GAIT.start && motion.current.action === null ? 1 : 0;
       stance.current += (wanted - stance.current) * (1 - Math.exp(-STANCE.fade * delta));
-      applyPose(pose, stance.current);
+      /*
+       * The stabiliser stays on through an action, and only a walk takes it
+       * off. A clip that poses the body is a reason to drop the standing
+       * stance; it is not a reason to let the hips' baked turn walk him
+       * round, which is precisely what a seated raccoon did — he rotated on
+       * the chair and never stopped.
+       */
+      const spineWanted = speed < GAIT.start ? 1 : 0;
+      spineHold.current += (spineWanted - spineHold.current) * (1 - Math.exp(-STANCE.fade * delta));
+      applyPose(pose, stance.current, spineHold.current);
       drawGesture(delta);
     }
 
@@ -374,7 +393,7 @@ function GlbRig({
       // Give back the turn the stance costs, in step with it: the stabiliser
       // parks the body on the rest pose, which this rig authored facing away
       // from the camera, so the correction fades in exactly as the stance does.
-      body.rotation.y = (STAGE_FACING[characterId] ?? 0) * stance.current;
+      body.rotation.y = (STAGE_FACING[characterId] ?? 0) * spineHold.current;
       const turn = delta > 0 ? shortestTurn(lastFacing.current, motion.current.facing) / delta : 0;
       lastFacing.current = motion.current.facing;
       const drive = MathUtils.clamp(speed / MOVEMENT.runSpeed, 0, 1);

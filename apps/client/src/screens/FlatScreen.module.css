@@ -17,11 +17,16 @@
   overflow: hidden;
 }
 
+/*
+ * Under the right-hand end of the HUD's one top bar, which is where the bar
+ * stopped having room for it. The left of that band belongs to the quest
+ * card, and the bar itself is a reading surface, not a place to press.
+ */
 .pause {
   position: absolute;
   z-index: 3;
-  top: calc(var(--safe-top) + 64px);
-  left: calc(var(--safe-left) + var(--s-3));
+  top: calc(var(--safe-top) + 122px);
+  right: calc(var(--safe-right) + var(--s-3));
   display: grid;
   place-items: center;
   width: var(--touch-min);

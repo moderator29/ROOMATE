@@ -312,12 +312,45 @@ html[data-motion='reduced'] {
   --dur-slower: 0ms;
 }
 
-/* iPad and desktop have the room for the larger step. */
-@media (min-width: 768px) {
+/*
+ * A tablet or a desktop has the room for the larger step. Both halves of the
+ * query matter: a phone held sideways is 844 wide and would pass a width
+ * test on its own, and it is the last screen in the game that wants bigger
+ * type. The short-screen block below is what that phone gets instead.
+ */
+@media (min-width: 768px) and (min-height: 600px) {
   :root {
     --t-display: 2.5rem;
     --t-title: 1.75rem;
     --t-heading: 1.25rem;
     --t-body: 1rem;
+  }
+}
+
+/*
+ * The short screen: a phone held sideways, which CLAUDE.md section 3 makes
+ * the main target. 390 pixels of height is less than half what the scale
+ * above was drawn against, so the type comes down a step and the three
+ * largest spacing steps tighten. 14px stays the floor it always was —
+ * --t-small and --t-body both land on it and neither goes under.
+ *
+ * Height, not width, because height is the thing that ran out. A short
+ * desktop window gets the same treatment and is better for it.
+ *
+ * Written out rather than named: a media query cannot read a custom
+ * property. The same 560px appears in ui/useMediaQuery.ts as SHORT_QUERY,
+ * and in Screen, TabBar and Sheet's stylesheets, each pointing back here.
+ */
+@media (max-height: 560px) {
+  :root {
+    --t-display: 1.5rem;
+    --t-title: 1.125rem;
+    --t-heading: 1rem;
+    --t-body: 0.875rem;
+    --s-5: 1rem;
+    --s-6: 1.25rem;
+    --s-7: 1.5rem;
+    /* The rail is icons with a word under them, not a list of rows. */
+    --shell-rail-w: 88px;
   }
 }

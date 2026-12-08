@@ -61,23 +61,46 @@
   top: calc(var(--safe-top) + var(--s-2));
   left: calc(var(--safe-left) + var(--s-3));
   right: calc(var(--safe-right) + var(--s-3));
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--s-2);
 }
 
-.topRight {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
+/*
+ * The one bar. Everything the player reads at a glance lives on this single
+ * surface, so the room behind it is never broken up by a row of competing
+ * outlines.
+ */
+.strip {
+  display: grid;
   gap: var(--s-2);
+  padding: var(--s-2);
 }
 
-.topRightRow {
+.stripRow {
   display: flex;
   align-items: center;
   gap: var(--s-2);
+  min-width: 0;
+}
+
+/* Pushes the purse and the buttons to the far end of the bar. */
+.stripGap {
+  flex: 1 1 auto;
+}
+
+/*
+ * Inside the bar a pill is a reading, not a panel: it keeps its shape and
+ * its type and gives up its own edge, shadow and wash to the bar it sits on.
+ * Things you press keep their edge, because an edge is what says press me.
+ */
+.strip .pill {
+  background: none;
+  border-color: transparent;
+  box-shadow: none;
+  padding: 0 var(--s-1);
+  min-height: 0;
+}
+
+.strip .pill::after {
+  content: none;
 }
 
 .coinChip {
@@ -104,25 +127,17 @@
 
 /* --- needs -------------------------------------------------------------- */
 
+/*
+ * The three meters, across the bar rather than down the right-hand side.
+ * Equal columns so the bars line up with each other and the eye can read
+ * all three in one sweep.
+ */
 .needs {
-  /* Under the money chip on the right, as the board has it, and out of the
-     top row's flex so a 360 px phone still fits the clock and the coins. */
-  position: absolute;
-  top: calc(var(--safe-top) + 54px);
-  right: calc(var(--safe-right) + var(--s-3));
-  width: 152px;
-  padding: var(--s-2);
   display: grid;
-  gap: var(--s-1);
-}
-
-.needsTitle {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: var(--t-small);
-  color: var(--c-cream-soft);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  /* Wider between the meters than inside one, or the next meter's icon
+     reads as belonging to the bar it is standing beside. */
+  gap: var(--s-1) var(--s-5);
 }
 
 /* Bars assemble rather than appear all at once. */
@@ -135,7 +150,7 @@
 
 .roomTitle {
   position: absolute;
-  top: calc(var(--safe-top) + 112px);
+  top: calc(var(--safe-top) + 126px);
   left: 0;
   right: 0;
   text-align: center;
@@ -652,17 +667,7 @@
     display: none;
   }
 
-  .top {
-    gap: var(--s-1);
-  }
 
-  .pill {
-    padding: var(--s-2);
-  }
-
-  .needs {
-    width: 138px;
-  }
 
   /*
    * The cards move to the top left on a phone. At the bottom they sat over
@@ -699,8 +704,10 @@
 /* --- iPad and desktop: spread out towards the board ---------------------- */
 
 @media (min-width: 760px) {
+  /* A meter three hundred pixels long says no more than one half as long,
+     and the room behind the bar is worth more than the bar. */
   .needs {
-    width: 208px;
+    max-width: 640px;
   }
 
   .cards {
@@ -718,6 +725,12 @@
 @media (min-width: 1000px) {
   .cards {
     bottom: calc(var(--safe-bottom) + 92px);
+  }
+
+  /* Room for the whole bar on one line, which is what it wanted to be. */
+  .strip {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 420px);
+    align-items: center;
   }
 }
 

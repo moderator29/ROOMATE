@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 import { MoreHorizontal } from 'lucide-react';
 import { cx } from './cx.ts';
 import { feedback } from './feedback.ts';
-import { useIsRoomy, useIsWide } from './useMediaQuery.ts';
+import { useIsRoomy, useIsShort, useIsWide } from './useMediaQuery.ts';
 import { Sheet } from './Sheet.tsx';
 import { MenuRow } from './MenuRow.tsx';
 import styles from './TabBar.module.css';
@@ -44,7 +44,13 @@ export function TabBar({
   testId,
 }: TabBarProps): React.JSX.Element {
   const wide = useIsWide();
-  const rail = useIsRoomy() && layout === 'auto';
+  /*
+   * Sideways on a phone the bar becomes a rail for the opposite reason to a
+   * laptop: not because there are no thumbs, but because 390 pixels of
+   * height cannot spare 90 of them to a bar lying across the bottom.
+   */
+  const short = useIsShort();
+  const rail = (useIsRoomy() || short) && layout === 'auto';
   const [moreOpen, setMoreOpen] = useState(false);
 
   const overflows = !wide && items.length > PHONE_TAB_LIMIT;
@@ -61,7 +67,7 @@ export function TabBar({
   return (
     <>
       <nav
-        className={cx(styles.bar, rail && styles.rail)}
+        className={cx(styles.bar, rail && styles.rail, rail && short && styles.railShort)}
         aria-label={t('kit.tabs.main')}
         data-testid={testId}
       >

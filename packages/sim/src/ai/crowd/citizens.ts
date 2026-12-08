@@ -130,9 +130,21 @@ export function makeCitizens(seed: string, ground: CrowdGround, count: number): 
     const kind = kindPick.value ?? CROWD_KINDS[0];
     if (kind === undefined) break;
 
+    /*
+     * Fur or skin, off the same roll.
+     *
+     * The browns and greys that make a raccoon read as an animal make a
+     * person read as stone, so the human-headed kinds take their colour
+     * from the skin list instead. The roll itself is untouched — the same
+     * index, folded into whichever list is shorter — so the dice, and
+     * therefore every seeded crowd, are exactly what they were.
+     */
+    const palette = kind.head === 'human' ? CROWD_LOOKS.skins : CROWD_LOOKS.fur;
+    const colour = palette[furRoll.value % palette.length];
+
     const look: CitizenLook = {
       kind,
-      fur: CROWD_LOOKS.fur[furRoll.value] ?? CROWD_LOOKS.fur[0] ?? '#6b4330',
+      fur: colour ?? CROWD_LOOKS.fur[0] ?? '#6b4330',
       coat: CROWD_LOOKS.coats[coatRoll.value] ?? CROWD_LOOKS.coats[0] ?? '#c86f52',
       /*
        * Their own build, then their kind's. `CrowdKind.heightScale` had been

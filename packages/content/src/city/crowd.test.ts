@@ -91,6 +91,27 @@ describe('the kinds of person a street holds', () => {
     expect(dog?.mask).toBe(false);
   });
 
+  it('has human residents, and gives them skin rather than fur', () => {
+    /*
+     * `docs/DIRECTIVE.md` §1.1: "a street with only raccoons on it is
+     * unfinished", and §10 names humans first among everyone else. The
+     * two heaviest kinds in the list are the human-headed ones, so the
+     * street is mostly people and the raccoons are the cast walking
+     * through it.
+     */
+    const humans = CROWD_KINDS.filter((kind) => kind.head === 'human');
+    expect(humans.length).toBeGreaterThan(0);
+    const theirs = humans.reduce((sum, kind) => sum + kind.weight, 0);
+    const all = CROWD_KINDS.reduce((sum, kind) => sum + kind.weight, 0);
+    expect(theirs / all).toBeGreaterThan(0.4);
+    /* A range of people, and no raccoon brown or grey among them. */
+    expect(CROWD_LOOKS.skins.length).toBeGreaterThanOrEqual(5);
+    for (const skin of CROWD_LOOKS.skins) {
+      expect(skin).toMatch(/^#[0-9a-f]{6}$/);
+      expect(CROWD_LOOKS.fur).not.toContain(skin);
+    }
+  });
+
   it('keeps every kind on the shared body', () => {
     for (const kind of CROWD_KINDS) {
       expect(kind.weight, `${kind.id} has no weight`).toBeGreaterThan(0);

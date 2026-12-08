@@ -29,6 +29,16 @@ export interface PerfStats {
   bodyY: number;
   bodyZ: number;
   /**
+   * How far off vertical the local raccoon's spine is, in degrees: the angle
+   * between straight up and the line from his hips to his head.
+   *
+   * A screenshot cannot prove a pose — a sitting raccoon and one folded flat
+   * across the sofa are the same brown shape from the flat's camera — so
+   * this is the number the sitting spec reads instead. Written only behind
+   * `?debug=1`, which is the only place anything reads it.
+   */
+  bodyTiltDeg: number;
+  /**
    * How far back the camera is sitting, in metres. The rig writes it every
    * frame: it is the one number that says whether the viewport, the zoom
    * toggle, the player's pinch and the chore push-in added up to a sensible
@@ -57,6 +67,7 @@ export const perfStats: PerfStats = {
   bodyX: 0,
   bodyY: 0,
   bodyZ: 0,
+  bodyTiltDeg: 0,
   cameraDistance: 0,
   cameraLevel: 'room',
 };

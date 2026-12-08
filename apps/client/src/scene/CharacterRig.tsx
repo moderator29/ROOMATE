@@ -11,7 +11,7 @@
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { useAnimations, useGLTF } from '@react-three/drei';
-import { MathUtils, Mesh, type AnimationAction, type Group } from 'three';
+import { MathUtils, Mesh, Vector3, type AnimationAction, type Group, type Object3D } from 'three';
 import { clone as cloneSkeleton } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import {
   DEFAULT_BUILD,
@@ -30,8 +30,10 @@ import {
   measureNormalisation,
 } from './normaliseCharacter.ts';
 import { ROOM_ENV_INTENSITY, createRoomEnvironment } from './lighting/roomEnvironment.ts';
+import { debugEnabled, perfStats } from '../perf/stats.ts';
 import { tuneCharacterMaterials } from './studio/characterMaterial.ts';
-import { applyPose, resolvePose } from './studio/idlePose.ts';
+import { applyPose, findBone, resolvePose } from './studio/idlePose.ts';
+import { holdFor, holdTime } from './studio/restClip.ts';
 import { applyGesture, gestureEnvelope, resolveGestures } from './studio/gesturePose.ts';
 import type { Gesture, RestFrame } from '@roomate/sim';
 import type { AnimHint, GestureKind, Outfit } from '@roomate/content';
@@ -167,10 +169,13 @@ function GlbRig({
   url,
   motion,
   characterId,
+  measured = false,
 }: {
   readonly url: string;
   readonly motion: MotionRef;
   readonly characterId: CharacterId;
+  /** Write this raccoon's spine angle to the debug read-out. See `tiltOf`. */
+  readonly measured?: boolean;
 }): React.JSX.Element {
   const wrapper = useRef<Group>(null);
   const lean = useRef<Group>(null);
@@ -185,6 +190,8 @@ function GlbRig({
    * How much of the standing stance is in force, 0 to 1. See `STANCE` below.
    */
   const stance = useRef(0);
+  /** Seconds the current held pose has been held. See `holdFor`. */
+  const held = useRef(0);
 
   // Each raccoon needs its own copy of the scene graph, or two players
   // sharing a character would share one skeleton and animate as one.
@@ -194,6 +201,18 @@ function GlbRig({
   const scene = useMemo(() => cloneSkeleton(gltf.scene), [gltf.scene]);
   const pose = useMemo(() => resolvePose(scene, characterId), [scene, characterId]);
   const gestures = useMemo(() => resolveGestures(scene), [scene]);
+  /*
+   * The two bones the debug read-out's spine angle is measured between, or
+   * null for every raccoon but the player's and whenever the read-out is
+   * off. Looked up once: a per-frame search of the skeleton for a number
+   * nothing in the game reads would be a cost paid by every player.
+   */
+  const spine = useMemo(() => {
+    if (!measured || !debugEnabled()) return null;
+    const hips = findBone(scene, 'mixamorig:Hips');
+    const head = findBone(scene, 'mixamorig:Head');
+    return hips && head ? { hips, head } : null;
+  }, [measured, scene]);
   /** The gesture being drawn, and how far through it the rig is, in seconds. */
   const gesture = useRef<{
     kind: GestureKind;
@@ -313,6 +332,7 @@ function GlbRig({
         if (from) to.crossFadeFrom(from, MOVEMENT.blendMs / 1000, false);
       }
       current.current = want;
+      held.current = 0;
     }
 
     // Match the clip's pace to the real speed so the feet do not skate.
@@ -327,6 +347,24 @@ function GlbRig({
             : 0;
       const [min, max] = MOVEMENT.clipRateRange;
       playing.timeScale = authored > 0 ? MathUtils.clamp(speed / authored, min, max) : 1;
+
+      /*
+       * A pose you hold is not a clip you play. The generated `sit` is the
+       * whole action — lower, fold most of the way to the floor, shift
+       * about, come back up — and run end to end under a card that says
+       * "Sit Down" it spends most of its length pitched far enough forward
+       * to read as lying across the cushions. `holdFor` names the span of
+       * it where the raccoon is sitting up; the mixer is taken off the
+       * clock and that span is walked round instead.
+       */
+      const hold = holdFor(current.current);
+      if (hold === undefined) {
+        held.current = 0;
+      } else {
+        held.current += delta;
+        playing.timeScale = 0;
+        playing.time = holdTime(held.current, hold, playing.getClip().duration);
+      }
     }
 
     // Weight. He leans into the run and banks into a turn, and both settle
@@ -354,6 +392,8 @@ function GlbRig({
         delta,
       );
     }
+
+    if (spine) perfStats.bodyTiltDeg = tiltOf(spine.hips, spine.head);
   });
 
   return (
@@ -361,6 +401,26 @@ function GlbRig({
       <primitive ref={wrapper} object={scene} />
     </group>
   );
+}
+
+const fromBone = new Vector3();
+const toBone = new Vector3();
+
+/**
+ * How far off vertical a raccoon's spine is, in degrees.
+ *
+ * Read off the posed skeleton after the mixer, the stance and the gesture
+ * have all had their say, so it is the body the renderer drew and not the
+ * body the clip asked for. Standing or sitting up it is small; folded
+ * forward over the arm of the sofa it is not.
+ */
+function tiltOf(hips: Object3D, head: Object3D): number {
+  hips.getWorldPosition(fromBone);
+  head.getWorldPosition(toBone);
+  const up = toBone.sub(fromBone);
+  const length = up.length();
+  if (length <= 0) return 0;
+  return (Math.acos(MathUtils.clamp(up.y / length, -1, 1)) * 180) / Math.PI;
 }
 
 /** The signed angle from `a` to `b`, never the long way round. */
@@ -498,7 +558,12 @@ export function CharacterRig({
       <group ref={seat} scale={scale}>
         <Suspense fallback={<CapsuleRig characterId={characterId} />}>
           {model ? (
-            <GlbRig url={model} motion={motion} characterId={characterId} />
+            <GlbRig
+              url={model}
+              motion={motion}
+              characterId={characterId}
+              measured={body !== undefined}
+            />
           ) : (
             <CapsuleRig characterId={characterId} />
           )}

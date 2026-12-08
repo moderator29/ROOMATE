@@ -85,6 +85,25 @@ export const REST = {
   /** Degrees off the floor a sitting raccoon leans back into the cushion. */
   sitLeanDeg: 6,
   /**
+   * The part of the generated `sit` clip that is a raccoon sitting, in
+   * seconds from the start of the clip and how long it runs.
+   *
+   * The clip is 10.67 s long and is not a seated idle: it is the whole
+   * action, a raccoon lowering himself, folding most of the way to the
+   * floor, shifting about down there and coming back up. Measured off the
+   * rig in a browser, the angle between his hips and his head swings
+   * between 7 and 40 degrees off vertical over those ten seconds, and from
+   * the flat's camera — which looks down over the back of the sofa — the
+   * deep end of that swing reads as a raccoon lying across the cushions
+   * rather than sitting on them. Which of the two a player saw was decided
+   * by when they happened to look.
+   *
+   * So the rig loops this span instead of the whole clip: the stretch where
+   * he is sitting up, which still breathes and shifts a little because it
+   * is real animation and not a frozen frame.
+   */
+  sitHold: { from: 7.95, seconds: 1.1 },
+  /**
    * What being off your feet does to the energy drain while it lasts.
    *
    * A raccoon used to burn energy at the full rate through an eight-hour

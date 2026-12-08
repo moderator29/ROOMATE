@@ -86,27 +86,6 @@ export function parkedVehiclesOf(layout: DistrictLayout): readonly DrawnVehicle[
   return out;
 }
 
-/**
- * The vehicles this player owns, standing at the kerb outside their door.
- *
- * `docs/VEHICLE-CONTRACT.md` §8: a bought vehicle stands at the kerb outside
- * Number 14, and the garage record is the truth. So the record is what this
- * reads — the order the vehicles were bought in, the colour each was bought
- * in, nearest the door first — and `kerbSpots` works out the places from the
- * street itself.
- *
- * A vehicle standing still is not a vehicle with its wheels at zero: each
- * one is left where its own id says it stopped, exactly as a dressing car
- * is, so the row outside the door reads like cars somebody parked.
- */
-export function ownedVehiclesAt(
-  layout: DistrictLayout,
-  landmarkId: string,
-  owned: readonly OwnedVehicle[],
-): readonly DrawnVehicle[] {
-  return ownedKerbVehicles(layout, landmarkId, owned).map((pair) => pair.drawn);
-}
-
 /** A garage record and the vehicle the street drew for it, as one pair. */
 export interface KerbVehicle {
   readonly record: OwnedVehicle;
@@ -114,10 +93,20 @@ export interface KerbVehicle {
 }
 
 /**
- * The same row, with the record kept beside the drawing.
+ * The vehicles this player owns, standing at the kerb outside their door.
  *
- * Walking up to your own car and getting into it needs both halves: the
- * pose, so the door can be found, and the record, so what is driven away is
+ * `docs/VEHICLE-CONTRACT.md` §8: a bought vehicle stands at the kerb outside
+ * Number 14, and the garage record is the truth. So the record is what this
+ * reads — the order the vehicles were bought in, the colour each was bought
+ * in, nearest the door first — and `kerbSpots` works out the places from the
+ * street itself. A vehicle standing still is not a vehicle with its wheels
+ * at zero: each is left where its own id says it stopped, exactly as a
+ * dressing car is, so the row outside the door reads like cars somebody
+ * parked.
+ *
+ * The record is kept beside the drawing because walking up to your own car
+ * and getting into it needs both halves: the pose, so the door can be
+ * found, and the record, so what is driven away is
  * the vehicle the garage says you own. They are worked out together here
  * rather than twice, because a drawing and a record that disagree about
  * which car is nearest the door is a player getting into the wrong one.

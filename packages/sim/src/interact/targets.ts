@@ -174,6 +174,8 @@ function greetTarget(who: GreetableTarget): InteractionTarget {
  * Incidental targets — the rug underfoot, the picture on the wall — keep
  * their place in the list and carry the flag; the panel is the half that
  * decides they are never offered first.
+ *
+ * Two things that read the same are one row: see `oneOfEachName`.
  */
 export function interactionTargets(input: TargetsInput): readonly InteractionTarget[] {
   const out: InteractionTarget[] = [];
@@ -189,7 +191,7 @@ export function interactionTargets(input: TargetsInput): readonly InteractionTar
     const target = objectTarget(thing, input, 'walk');
     if (target !== null) out.push(target);
   }
-  return out.sort((a, b) => {
+  out.sort((a, b) => {
     if (a.reach !== b.reach) return a.reach === 'now' ? -1 : 1;
     /* The same rule `interactablesInRange` already sorts by: the rug under
        the raccoon's feet is nearer than the fridge it is standing at, and
@@ -197,4 +199,43 @@ export function interactionTargets(input: TargetsInput): readonly InteractionTar
     if (a.incidental !== b.incidental) return a.incidental ? 1 : -1;
     return a.distance - b.distance;
   });
+  return oneOfEachName(out);
+}
+
+/**
+ * One row per name. The flat has two plants, two pairs of slippers and four
+ * dining chairs within a few steps of each other, and each pair arrived as
+ * two targets with the same name and the same verbs under it: "Water Plant
+ * — the plant", twice, with nothing on screen to say which plant either one
+ * was. A player cannot choose between two rows that read the same, and a
+ * panel that offers the choice is lying about having one.
+ *
+ * So the nearest keeps the name and the rest are dropped. The list is
+ * already sorted — in reach before a few steps off, wanted before
+ * incidental, nearest first — so the one kept is the one a tap meant, and
+ * tapping it walks the raccoon to that plant and waters that plant. Nothing
+ * is lost: the dropped ones carried the same verbs, in the same state, with
+ * the same gates, because all of that comes from the kind.
+ */
+function oneOfEachName(targets: readonly InteractionTarget[]): readonly InteractionTarget[] {
+  const kept = new Map<string, InteractionTarget>();
+  for (const target of targets) {
+    const name = `${target.kind}:${target.name}`;
+    const already = kept.get(name);
+    /*
+     * The nearest wins, except against the one he is actually doing
+     * something to. Sit on the far chair and the near one is nearer; drop
+     * the far one and the ring and its Stop go off the panel while the
+     * raccoon is still sitting there.
+     */
+    if (already === undefined || (isRunning(target) && !isRunning(already))) {
+      kept.set(name, target);
+    }
+  }
+  return [...kept.values()];
+}
+
+/** Whether this target is the one the player has an action running on. */
+function isRunning(target: InteractionTarget): boolean {
+  return target.actions.some((action) => action.state.kind === 'running');
 }

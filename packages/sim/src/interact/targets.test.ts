@@ -111,6 +111,78 @@ describe('the flat as interaction targets', () => {
     expect(who?.reach).toBe('now');
   });
 
+  /*
+   * The flat has two plants and two pairs of slippers within a few steps of
+   * each other, and each pair arrived as two rows reading "Water Plant —
+   * the plant", with nothing to choose between them. A choice that is not a
+   * choice is not offered.
+   */
+  it('never offers two rows that read the same', () => {
+    const plant = FLAT_3B.objects.find((o) => o.id === 'plant-balcony-1');
+    expect(plant).toBeDefined();
+    if (plant === undefined) return;
+    const actor: ActorState = { id: 'me', x: plant.x, z: plant.z, needs: WELL, busy: false };
+    const world = {
+      apartment: FLAT_3B,
+      actors: [actor],
+      household: HOUSEHOLD,
+      clock: { day: 1, minuteOfDay: 600 },
+    };
+    const nearby = interactablesInRange(world, 'me', 6);
+    /* The balcony has four of them: the test is worth nothing if the
+       fixture only ever had one. */
+    expect(nearby.filter((thing) => thing.kind === 'plant').length).toBeGreaterThan(1);
+
+    const targets = interactionTargets({
+      nearby,
+      within: [],
+      greetable: [],
+      needs: WELL,
+      busy: false,
+      household: HOUSEHOLD,
+      running: null,
+    });
+    const names = targets.map((target) => `${target.kind}:${target.name}`);
+    expect(new Set(names).size).toBe(names.length);
+    /* The nearest of them is the one kept: he is standing on it. */
+    const kept = targets.find((target) => target.name === 'the plant');
+    expect(kept?.id).toBe(plant.id);
+  });
+
+  it('keeps the thing he is busy with, even when a twin of it is nearer', () => {
+    const plant = FLAT_3B.objects.find((o) => o.id === 'plant-balcony-1');
+    expect(plant).toBeDefined();
+    if (plant === undefined) return;
+    const actor: ActorState = { id: 'me', x: plant.x, z: plant.z, needs: WELL, busy: true };
+    const world = {
+      apartment: FLAT_3B,
+      actors: [actor],
+      household: HOUSEHOLD,
+      clock: { day: 1, minuteOfDay: 600 },
+    };
+    const nearby = interactablesInRange(world, 'me', 6);
+    const far = nearby.filter((thing) => thing.kind === 'plant').at(-1);
+    expect(far).toBeDefined();
+    if (far === undefined) return;
+    expect(far.objectId).not.toBe(plant.id);
+    const action = far.interactions[0];
+    expect(action).toBeDefined();
+    if (action === undefined) return;
+
+    const targets = interactionTargets({
+      nearby,
+      within: [],
+      greetable: [],
+      needs: WELL,
+      busy: true,
+      household: HOUSEHOLD,
+      running: { targetId: far.objectId, actionId: action.id, progress: 0.5 },
+    });
+    const kept = targets.find((target) => target.name === 'the plant');
+    expect(kept?.id).toBe(far.objectId);
+    expect(kept?.actions.some((a) => a.state.kind === 'running')).toBe(true);
+  });
+
   it('never puts the rug first', () => {
     const targets = interactionTargets(standingAtSomething());
     const first = targets[0];

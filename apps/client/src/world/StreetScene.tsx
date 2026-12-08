@@ -212,6 +212,13 @@ export function StreetScene({
        is only along for the ride. */
     if (ride.current !== null) {
       motionRef.current.facing = state.facing;
+      /*
+       * And he is not walking. The mover is still stepped while he rides, so
+       * the speed it last reported stayed on the ref: get into a car at a
+       * run and the footstep bed played for the whole drive, and the rig
+       * read a walking raccoon in the driver's seat.
+       */
+      motionRef.current.speed = 0;
       return;
     }
     focusRef.current[0] = state.x;

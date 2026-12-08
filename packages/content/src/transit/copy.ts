@@ -132,6 +132,14 @@ export const TRANSIT_COPY = {
   'yard.sold.heading': 'Sold',
   'yard.sold.line': 'The dealer paid {back}. The kerb outside is empty again.',
 
+  /* The two controls on the street: walking up to your own car, and getting
+     back out of it. The note under Get out is either which car it is or the
+     one thing you have to do first. */
+  'drive.in': 'Get in',
+  'drive.out': 'Get out',
+  'drive.out.stop': 'Stop first',
+  'drive.brake': 'Brake',
+
   // The traffic read-out on the harness. Developer tool, never a player.
   'kerb.traffic.count': '{count} moving',
 } as const;

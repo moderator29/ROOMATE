@@ -10,11 +10,14 @@
  * Nothing here decides anything. Whether a car is in reach is the sim's
  * `canEnter`, polled by the street; whether it has stopped enough to be got
  * out of is `isParked`, and the refusal line it answers with is written in
- * `state/driving.ts` rather than here.
+ * `state/driving.ts` rather than here. Nor does it word anything: every line
+ * on these two buttons is a `TRANSIT_COPY` id, like every other line the
+ * Kerb shows.
  */
 
 import { useEffect } from 'react';
 import { CarFront, Hand, LogOut } from 'lucide-react';
+import { tt } from '@roomate/content';
 import { tap } from '../../ui/index.ts';
 import { cx } from '../../ui/cx.ts';
 import { useDriving } from '../../state/driving.ts';
@@ -97,8 +100,8 @@ export function DrivePrompt({ parked, enabled }: DrivePromptProps): React.JSX.El
             <LogOut size={20} strokeWidth={2.6} aria-hidden />
           </span>
           <span className={styles.text}>
-            <span>Get out</span>
-            <span className={styles.note}>{parked ? riding.label : 'Stop first'}</span>
+            <span>{tt('drive.out')}</span>
+            <span className={styles.note}>{parked ? riding.label : tt('drive.out.stop')}</span>
           </span>
         </button>
         <button
@@ -121,7 +124,7 @@ export function DrivePrompt({ parked, enabled }: DrivePromptProps): React.JSX.El
           }}
         >
           <Hand size={20} strokeWidth={2.6} aria-hidden />
-          <span>Brake</span>
+          <span>{tt('drive.brake')}</span>
         </button>
       </div>
     );
@@ -145,7 +148,7 @@ export function DrivePrompt({ parked, enabled }: DrivePromptProps): React.JSX.El
           <CarFront size={20} strokeWidth={2.6} aria-hidden />
         </span>
         <span className={styles.text}>
-          <span>Get in</span>
+          <span>{tt('drive.in')}</span>
           <span className={styles.note}>{nearby.label}</span>
         </span>
       </button>

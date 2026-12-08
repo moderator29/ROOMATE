@@ -59,6 +59,14 @@ test.describe('the journeys', () => {
     await page.screenshot({ path: `${OUT}/journey-1-boot-${size}.png` });
 
     await expect(page.getByTestId('play-button')).toBeVisible({ timeout: 30_000 });
+    /*
+     * Let the entrance finish. The title fades its wordmark, tagline and
+     * buttons up over about a second, and the button becomes visible at the
+     * start of that, not the end — a shot taken on the bare expectation
+     * catches a dim screen and reads as a washed-out design rather than an
+     * animation caught mid-step.
+     */
+    await page.waitForTimeout(1500);
     await page.screenshot({ path: `${OUT}/journey-2-title-${size}.png` });
 
     // Play goes straight into the flat: the tour no longer stands in the

@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useRef } from 'react';
 import type { CharacterBuild, CharacterId, Outfit } from '@roomate/content';
-import { cx, ErrorBoundary, RaccoonMark, Skeleton } from '../ui/index.ts';
+import { cx, ErrorBoundary, RaccoonMark } from '../ui/index.ts';
 import type { StageClip, StageStats, StageTurn } from '../scene/studio/RaccoonStage.tsx';
 import styles from './RaccoonPreview.module.css';
 
@@ -101,7 +101,16 @@ export function RaccoonPreview({
     >
       <div className={styles.layer}>
         <ErrorBoundary fallback={fallback} resetKey={characterId}>
-          <Suspense fallback={<Skeleton height={height} />}>
+          {/*
+            The same drawn raccoon the error path falls back to, rather than
+            a grey bar. On the title screen the stage stands over a dark
+            blurred flat, where a `Skeleton` is invisible: the first screen
+            of the game showed an empty pool of light with a contact shadow
+            and nothing standing in it until the model and its chunk landed.
+            Now a raccoon is there from the first frame and the lit one
+            fades up over him.
+          */}
+          <Suspense fallback={fallback}>
             {/*
               The raccoon fades up rather than appearing. The chunk and the
               model land in one frame, so without this the skeleton cuts

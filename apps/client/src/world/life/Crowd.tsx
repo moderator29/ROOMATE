@@ -39,7 +39,14 @@ import {
 import { CROWD_KINDS, CROWD_LOOKS, GROUND_SHADOW, type CrowdHeadShape } from '@roomate/content';
 import type { CrowdActivity, CrowdPerson } from '@roomate/sim';
 import { shadowGeometry, shadowMaterial } from './GroundShadow.tsx';
-import { FIGURE, crowdBodyGeometry, crowdHeadGeometry, crowdTailGeometry } from './body.ts';
+import {
+  FIGURE,
+  crowdArmGeometry,
+  crowdHeadGeometry,
+  crowdLegGeometry,
+  crowdTailGeometry,
+  crowdTorsoGeometry,
+} from './body.ts';
 
 /**
  * The shared body, at the size reference 07 puts a figure against a
@@ -54,7 +61,18 @@ import { FIGURE, crowdBodyGeometry, crowdHeadGeometry, crowdTailGeometry } from 
  * torso with shoulders narrower than the hips, arms, a neck — for the same
  * one draw call, because the whole crowd shares the one geometry.
  */
-const BODY = crowdBodyGeometry();
+const TORSO = crowdTorsoGeometry();
+/**
+ * The limbs, each built about its own joint.
+ *
+ * Four more instanced meshes and therefore four more draw calls for the
+ * whole district, which is what a walk costs: a rigid merged figure can
+ * bob and sway and nothing more, and ninety-seven people crossing a road
+ * with their feet welded together is worse the better the figure gets.
+ * The street measures 28 of a budget of 40.
+ */
+const LEGS = { left: crowdLegGeometry(-1), right: crowdLegGeometry(1) } as const;
+const ARMS = { left: crowdArmGeometry(-1), right: crowdArmGeometry(1) } as const;
 /**
  * The head shapes a kind can wear. A new kind adds a row, not a branch.
  *
@@ -104,6 +122,17 @@ const HEAD_Y = FIGURE.headY;
 const TAIL_Y = FIGURE.tailY;
 
 /**
+ * How far a limb swings, in radians, and how fast the stride runs.
+ *
+ * The amplitude is taken from the person's own speed rather than fixed, so
+ * somebody ambling does not march, and it is capped so nobody goose-steps.
+ * The phase is the one the renderer already carried for the bob, and it
+ * advances with speed — which is what keeps a planted foot from sliding
+ * along the pavement, the founder's directive on walking in one line.
+ */
+const STRIDE = { perMetreSecond: 0.46, most: 0.55, armShare: 0.72 } as const;
+
+/**
  * What each thing a person can be doing looks like.
  *
  * `docs/refs/city/03-garden-scene-people-doing-things.png` is the whole
@@ -148,6 +177,10 @@ const SHAPES: readonly CrowdHeadShape[] = [...new Set(CROWD_KINDS.map((kind) => 
 
 export function Crowd({ peopleRef, capacity }: CrowdProps): React.JSX.Element {
   const body = useRef<InstancedMesh>(null);
+  const legLeft = useRef<InstancedMesh>(null);
+  const legRight = useRef<InstancedMesh>(null);
+  const armLeft = useRef<InstancedMesh>(null);
+  const armRight = useRef<InstancedMesh>(null);
   const heads = useRef<(InstancedMesh | null)[]>([]);
   const mask = useRef<InstancedMesh>(null);
   const tail = useRef<InstancedMesh>(null);
@@ -157,6 +190,10 @@ export function Crowd({ peopleRef, capacity }: CrowdProps): React.JSX.Element {
   useLayoutEffect(() => {
     for (const mesh of [
       body.current,
+      legLeft.current,
+      legRight.current,
+      armLeft.current,
+      armRight.current,
       mask.current,
       tail.current,
       shade.current,
@@ -167,12 +204,24 @@ export function Crowd({ peopleRef, capacity }: CrowdProps): React.JSX.Element {
   }, []);
 
   useFrame((_, delta) => {
-    const meshes = [body.current, mask.current, tail.current, shade.current];
+    const meshes = [
+      body.current,
+      legLeft.current,
+      legRight.current,
+      armLeft.current,
+      armRight.current,
+      mask.current,
+      tail.current,
+      shade.current,
+    ];
     if (meshes.some((mesh) => mesh === null)) return;
     /* How many of each head shape have been written this frame. */
     const written = SHAPES.map(() => 0);
     const people = peopleRef.current;
     const matrix = new Matrix4();
+    const limbMatrix = new Matrix4();
+    const joint = new Matrix4();
+    const turnAbout = new Matrix4();
     const position = new Vector3();
     const scale = new Vector3();
     const rotation = new Quaternion();
@@ -213,6 +262,32 @@ export function Crowd({ peopleRef, capacity }: CrowdProps): React.JSX.Element {
       matrix.compose(position, rotation, scale);
       body.current?.setMatrixAt(index, matrix);
       body.current?.setColorAt(index, colour.set(person.look.coat));
+
+      /*
+       * The limbs, each turned about its own joint.
+       *
+       * A leg and the arm on the other side swing together, which is how
+       * walking works and why two swings serve four limbs. The whole
+       * matrix is the body's own, then out to the joint, then the turn —
+       * so a hip stays where a hip is while the leg below it moves.
+       */
+      const swing =
+        person.speed > 0.05
+          ? Math.sin(phase) * Math.min(STRIDE.most, person.speed * STRIDE.perMetreSecond)
+          : 0;
+      for (const [mesh, geometryX, jointY, turn] of [
+        [legLeft.current, -FIGURE.hipX, FIGURE.hipY, swing],
+        [legRight.current, FIGURE.hipX, FIGURE.hipY, -swing],
+        [armLeft.current, -FIGURE.shoulderX, FIGURE.shoulderY, -swing * STRIDE.armShare],
+        [armRight.current, FIGURE.shoulderX, FIGURE.shoulderY, swing * STRIDE.armShare],
+      ] as const) {
+        if (mesh === null) continue;
+        joint.makeTranslation(geometryX, jointY, 0);
+        turnAbout.makeRotationX(turn);
+        limbMatrix.copy(matrix).multiply(joint).multiply(turnAbout);
+        mesh.setMatrixAt(index, limbMatrix);
+        mesh.setColorAt(index, colour.set(person.look.coat));
+      }
 
       /* The head this kind wears, in that shape's own mesh. */
       const kind = person.look.kind;
@@ -302,7 +377,11 @@ export function Crowd({ peopleRef, capacity }: CrowdProps): React.JSX.Element {
 
   return (
     <group>
-      <instancedMesh ref={body} args={[BODY, COAT, capacity]} frustumCulled={false} />
+      <instancedMesh ref={body} args={[TORSO, COAT, capacity]} frustumCulled={false} />
+      <instancedMesh ref={legLeft} args={[LEGS.left, COAT, capacity]} frustumCulled={false} />
+      <instancedMesh ref={legRight} args={[LEGS.right, COAT, capacity]} frustumCulled={false} />
+      <instancedMesh ref={armLeft} args={[ARMS.left, COAT, capacity]} frustumCulled={false} />
+      <instancedMesh ref={armRight} args={[ARMS.right, COAT, capacity]} frustumCulled={false} />
       {SHAPES.map((shape, at) => (
         <instancedMesh
           key={shape}

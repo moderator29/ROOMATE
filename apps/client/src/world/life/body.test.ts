@@ -12,9 +12,11 @@ import { describe, expect, it } from 'vitest';
 import {
   FIGURE,
   HEAD_FRACTION,
-  crowdBodyGeometry,
+  crowdArmGeometry,
   crowdHeadGeometry,
+  crowdLegGeometry,
   crowdTailGeometry,
+  crowdTorsoGeometry,
 } from './body.ts';
 
 /**
@@ -25,7 +27,7 @@ import {
  */
 const HEIGHT = FIGURE.headY + FIGURE.headRadius;
 
-function span(geometry: ReturnType<typeof crowdBodyGeometry>): {
+function span(geometry: ReturnType<typeof crowdTorsoGeometry>): {
   low: number;
   high: number;
   wide: number;
@@ -45,19 +47,37 @@ describe('the crowd figure', () => {
 
   it('stands the soles on the paving, not above it', () => {
     // `bodyY` lifts the body by exactly its own drop, at every height the
-    // build roll produces, because the two are the same number.
+    // build roll produces, because the two are the same number. The leg is
+    // built about its hip, so its own bottom plus the hip is the sole.
     expect(FIGURE.bodyY).toBe(-FIGURE.soleY);
-    expect(span(crowdBodyGeometry()).low).toBeCloseTo(FIGURE.soleY, 2);
+    expect(FIGURE.hipY + span(crowdLegGeometry(1)).low).toBeCloseTo(FIGURE.soleY, 2);
+  });
+
+  it('hangs each limb from its own joint, so a swing turns about it', () => {
+    // The joint is the origin of the geometry: everything is below it, or
+    // the hip of a walking figure would travel in a circle.
+    for (const limb of [crowdLegGeometry(-1), crowdLegGeometry(1)]) {
+      const reach = span(limb);
+      expect(reach.high).toBeLessThan(0.02);
+      expect(reach.low).toBeLessThan(-0.3);
+    }
+    for (const limb of [crowdArmGeometry(-1), crowdArmGeometry(1)]) {
+      const reach = span(limb);
+      expect(reach.high).toBeLessThan(0.02);
+      expect(reach.low).toBeLessThan(-0.25);
+    }
   });
 
   it('keeps the head wider than the shoulders, as the cast does', () => {
-    const shoulders = span(crowdBodyGeometry()).wide;
+    // The torso's own widest, which is the hips: the cast's head is about
+    // 1.4 times the width of its shirt, arms not counted.
+    const shoulders = span(crowdTorsoGeometry()).wide;
     const skull = FIGURE.headRadius * 2;
     expect(skull).toBeGreaterThan(shoulders * 0.9);
   });
 
   it('leaves no daylight between the shoulders and the chin', () => {
-    const top = span(crowdBodyGeometry()).high;
+    const top = span(crowdTorsoGeometry()).high;
     const chin = FIGURE.headY - FIGURE.bodyY - FIGURE.headRadius;
     expect(top).toBeGreaterThan(chin);
   });

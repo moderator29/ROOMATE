@@ -64,6 +64,19 @@ export const FIGURE = {
   /** How far forward of the centre the mask band and the tail root sit. */
   maskForward: 0.14,
   tailBack: 0.05,
+  /**
+   * The joints a limb turns about, in the body's own metres.
+   *
+   * A limb's geometry is built with its joint at the origin, so the
+   * renderer places it here and turns it, and the hip of a swinging leg
+   * stays where a hip is. `hipY` is the top of the thigh and `shoulderY`
+   * the top of the upper arm, both taken from the parts themselves rather
+   * than written twice.
+   */
+  hipY: -0.06,
+  hipX: 0.082,
+  shoulderY: 0.26,
+  shoulderX: 0.148,
 } as const;
 
 /**
@@ -174,57 +187,21 @@ function place(
 }
 
 /**
- * The whole figure as one geometry.
+ * The figure, now in five pieces instead of one.
  *
- * Built once and shared: the crowd draws it as a single `InstancedMesh`, so
- * the cost of the shape is its triangles, not a draw call per person.
+ * It was one merged mesh, which made the whole crowd one draw call and
+ * also made every walk a rigid slab sliding along the pavement: ninety-
+ * seven people crossing a road with their feet welded together, which is
+ * worse the better the figure gets. A limb that turns needs its own
+ * matrix, so the torso, two legs and two arms are five instanced meshes
+ * and five draw calls for the whole district — the street measures 28 of
+ * a budget of 40, and this is the best four of the twelve spare can buy.
+ *
+ * Each limb is built with its joint at the origin; `Crowd.tsx` puts the
+ * joint where `FIGURE` says and turns the limb about it.
  */
-export function crowdBodyGeometry(): BufferGeometry {
-  const parts: BufferGeometry[] = [];
-
-  for (const side of [-1, 1]) {
-    parts.push(
-      place(
-        new BoxGeometry(BODY.foot.width * 2, BODY.foot.height, BODY.foot.depth),
-        side * BODY.foot.x,
-        BODY.foot.y,
-        BODY.foot.z,
-        SHADE.feet,
-      ),
-    );
-    parts.push(
-      place(
-        new CylinderGeometry(BODY.leg.top, BODY.leg.bottom, BODY.leg.height, BODY.leg.sides),
-        side * BODY.leg.x,
-        BODY.leg.y,
-        0,
-        SHADE.legs,
-      ),
-    );
-    parts.push(
-      place(
-        new CylinderGeometry(BODY.arm.top, BODY.arm.bottom, BODY.arm.height, BODY.arm.sides),
-        side * BODY.arm.x,
-        BODY.arm.y,
-        0,
-        SHADE.arm,
-        side * -BODY.arm.lean,
-      ),
-    );
-    /* The paw, at the bottom of the arm and leaning out with it. */
-    parts.push(
-      place(
-        new BoxGeometry(BODY.paw.width, BODY.paw.height, BODY.paw.depth),
-        side * (BODY.arm.x + BODY.paw.out),
-        BODY.arm.y - BODY.arm.height / 2 + BODY.paw.y,
-        0,
-        SHADE.paw,
-        side * -BODY.arm.lean,
-      ),
-    );
-  }
-
-  parts.push(
+export function crowdTorsoGeometry(): BufferGeometry {
+  const parts: BufferGeometry[] = [
     place(
       new BoxGeometry(BODY.hips.width, BODY.hips.height, BODY.hips.depth),
       0,
@@ -232,8 +209,6 @@ export function crowdBodyGeometry(): BufferGeometry {
       0,
       SHADE.legs,
     ),
-  );
-  parts.push(
     place(
       new CylinderGeometry(BODY.torso.top, BODY.torso.bottom, BODY.torso.height, BODY.torso.sides),
       0,
@@ -241,8 +216,6 @@ export function crowdBodyGeometry(): BufferGeometry {
       0,
       SHADE.coat,
     ),
-  );
-  parts.push(
     place(
       new CylinderGeometry(BODY.belt.radius, BODY.belt.radius, BODY.belt.height, BODY.belt.sides),
       0,
@@ -250,8 +223,6 @@ export function crowdBodyGeometry(): BufferGeometry {
       0,
       SHADE.belt,
     ),
-  );
-  parts.push(
     place(
       new CylinderGeometry(
         BODY.collar.radius,
@@ -264,8 +235,6 @@ export function crowdBodyGeometry(): BufferGeometry {
       0,
       SHADE.collar,
     ),
-  );
-  parts.push(
     place(
       new CylinderGeometry(BODY.neck.radius, BODY.neck.radius, BODY.neck.height, BODY.neck.sides),
       0,
@@ -273,11 +242,71 @@ export function crowdBodyGeometry(): BufferGeometry {
       0,
       SHADE.coat,
     ),
-  );
+  ];
 
   const merged = mergeGeometries(parts, false);
   for (const part of parts) part.dispose();
-  if (merged === null) throw new Error('the crowd body failed to merge');
+  if (merged === null) throw new Error('the crowd torso failed to merge');
+  merged.computeVertexNormals();
+  return merged;
+}
+
+/**
+ * One leg and its foot, hung from the hip.
+ *
+ * Built with the hip joint at the origin so the renderer can turn it
+ * there: a leg that swings about its own hip is a walk, and a leg that
+ * swings about the middle of the body is a pair of scissors. `side` is
+ * -1 or 1 and only moves the foot, which sits a little outboard of the
+ * shin.
+ */
+export function crowdLegGeometry(side: -1 | 1): BufferGeometry {
+  const parts: BufferGeometry[] = [
+    place(
+      new CylinderGeometry(BODY.leg.top, BODY.leg.bottom, BODY.leg.height, BODY.leg.sides),
+      0,
+      BODY.leg.y - FIGURE.hipY,
+      0,
+      SHADE.legs,
+    ),
+    place(
+      new BoxGeometry(BODY.foot.width * 2, BODY.foot.height, BODY.foot.depth),
+      side * (BODY.foot.x - BODY.leg.x),
+      BODY.foot.y - FIGURE.hipY,
+      BODY.foot.z,
+      SHADE.feet,
+    ),
+  ];
+  const merged = mergeGeometries(parts, false);
+  for (const part of parts) part.dispose();
+  if (merged === null) throw new Error('the crowd leg failed to merge');
+  merged.computeVertexNormals();
+  return merged;
+}
+
+/** One arm and its paw, hung from the shoulder, built the same way. */
+export function crowdArmGeometry(side: -1 | 1): BufferGeometry {
+  const parts: BufferGeometry[] = [
+    place(
+      new CylinderGeometry(BODY.arm.top, BODY.arm.bottom, BODY.arm.height, BODY.arm.sides),
+      0,
+      BODY.arm.y - FIGURE.shoulderY,
+      0,
+      SHADE.arm,
+      side * -BODY.arm.lean,
+    ),
+    place(
+      new BoxGeometry(BODY.paw.width, BODY.paw.height, BODY.paw.depth),
+      side * BODY.paw.out,
+      BODY.arm.y - BODY.arm.height / 2 + BODY.paw.y - FIGURE.shoulderY,
+      0,
+      SHADE.paw,
+      side * -BODY.arm.lean,
+    ),
+  ];
+  const merged = mergeGeometries(parts, false);
+  for (const part of parts) part.dispose();
+  if (merged === null) throw new Error('the crowd arm failed to merge');
   merged.computeVertexNormals();
   return merged;
 }

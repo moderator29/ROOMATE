@@ -1707,3 +1707,38 @@ bottom, which is not the fixed three-quarter CLAUDE.md §5 fixes for the
 apartment. §5 is about the flat. Whether the street keeps that camera or
 drops behind the shoulder is a decision, not an implementation detail, so it
 is not being made in a lane.
+
+## 2026-12-08: the game is played sideways
+
+**ROOMATE is a landscape game.** The founder: *"make it that the game need
+to be played side way like you know football games now ? Those kind of
+games that's the best experiences so screens flows etc and nav's or buttons
+or flow would be in edges or areas"*.
+
+`CLAUDE.md` §3 is rewritten. It said portrait-first since the project
+started; it now says landscape-first, and the two other places in that file
+that counted five viewports now count four. The founder wrote §3 and the
+founder has changed it, so this is not a lane overriding the rulebook.
+
+**What it costs, stated plainly so nobody is surprised later.** Every
+screen in `apps/client/src/screens` was laid out for a phone 390 wide and
+844 tall. It is now 844 wide and **390 tall**. A bottom sheet that took
+half a portrait screen takes all of a landscape one. The usable height is
+less than half what every panel was designed against. This is not a CSS
+sweep; most screens need a different layout, not a smaller one.
+
+**The rules that follow from it:**
+
+- Controls live on the **edges**. Movement bottom left, actions bottom
+  right, status along the top. The middle belongs to the game and nothing
+  sits on top of it.
+- Panels slide in from a **side**, never up from the bottom, because a
+  bottom sheet eats the horizon on a short screen.
+- Held upright, the game shows a **rotate card** in its own art, animated
+  and friendly, that leaves the moment the phone turns. Portrait is not a
+  layout we maintain; it is a prompt we show.
+- The notch is on a **side** in landscape, so the left and right safe-area
+  insets are the ones that matter, not the top.
+
+**Portrait 390x844 stays in the screenshot set** for exactly one purpose:
+proving the rotate card appears. It is never again a layout target.

@@ -3507,3 +3507,72 @@ Founder: *"make it real looks like this bro … story building"*.
 - [ ] Neighbours must not assume a neighbour is a raccoon (DECISIONS, 8 Dec).
 
 Screenshots at the five sizes in `docs/screens/block/`.
+
+---
+
+# Two agents, and a queue: 2026-12-08, late
+
+His instruction: *"reduce to 2 agents and queue does agent works by other
+agent the agent that should not stop is suggestions and the frontend flows
+etc that's attending to this references upgrade users"*.
+
+So: **two agents run, and only two.** Everything else below is a queue they
+work through in order, not a lane that gets its own agent.
+
+- **Agent 1 — Suggestions.** Never stops. Walks the whole product, the
+  references, the stack and the flows, and keeps `docs/SUGGESTIONS.md`
+  growing. It writes; it does not ship.
+- **Agent 2 — Front end and flows.** Does the building, in the order
+  below, and does not move to the next item until the one above is green,
+  screenshotted at the four playing sizes and looked at.
+
+## The queue, in order
+
+1. **Landscape.** `CLAUDE.md` §3 and `docs/DECISIONS.md` now say the game
+   is played sideways. 844x390 is the main target, 390 pixels of height to
+   work in. Orientation lock in the manifest, a rotate card when held
+   upright, controls moved to the edges, every bottom sheet turned into a
+   side sheet. **Nothing else in this queue starts until this is done**,
+   because every screen below would otherwise be laid out twice.
+2. **The first screen.** *"the starting screens to select characters etc
+   bro need to change upgrade"*. Boot, character select, create. The cast
+   is nineteen now and the picker was built for three. Reference `25` for
+   the catalogue-and-preview shape, in landscape: the raccoon large on one
+   side, the cast scrolling on the other.
+3. **The road.** Reference `27`. Marked crossings on every arm, a centre
+   line, traffic queued at uneven spacings, cars parked along the kerb,
+   lamp posts, street trees, people crossing and people on the pavement.
+   This is the single clearest gap between our street and his references.
+4. **The social fan.** Reference `31`. Named choices around the pair who
+   are talking — a joke, an apology, a compliment — each a verb with a
+   consequence, not a list in a panel.
+5. **Rooms that look lived in.** Reference `34`. Clutter at three heights,
+   a rug that is a shape, plants, things leaning on things. Reference `29`
+   for light placement after dark.
+6. **Vertical inside a building.** Reference `33`: a balcony over a lobby,
+   two floors in one shot. We have never drawn a room taller than one
+   storey.
+7. **Somewhere to go.** References `28`, `30`, `32`. Pins on a readable
+   map; a terminal that reads as a terminal because of its queue rail; a
+   leisure place furnished well enough to be worth the fare. Needs the
+   list of places agreed first — see the open question below.
+
+## Carried over, still nobody's
+
+- **Townsfolk.** Decided and dated; not built. `Crowd.tsx` was loosened so
+  a crowd member's kind is data, which was the blocking part.
+- **Looks: wardrobe, colour, glasses.** Started and stopped when the agent
+  count came down. The catalogue is still seven items with no colour.
+- **Sound.** Still has no owner. Still mostly silent.
+- **Chores out-earn work.** `PURSE.choreWage` 45 plus a 60 day bonus beats
+  a shift. Recommended 20 and 40.
+
+## Open, and his to answer
+
+- **The list of places.** Nothing in `places.ts` is a clinic, a club, a
+  lecture hall, a watchhouse or a terminal, so six life systems have
+  nowhere to walk to. The names must be our own inventions and belong to
+  no country. Needs a yes on the list before anything is modelled.
+- **The street camera.** Still open from this afternoon. Landscape makes
+  it sharper, not softer: a head-height camera behind the character suits
+  a wide short screen better than a fixed three-quarter one does.

@@ -36,23 +36,26 @@ Where a prompt in `docs/prompts/` and `docs/BUILD_SPEC.md` disagree, the prompt 
 
 ---
 
-## 3. Mobile first, then iPad, then desktop
+## 3. Landscape first: phone sideways, then tablet, then desktop
 
-ROOMATE is a mobile-first game. A phone in portrait is the main way people will play. iPad and desktop must also work well, from the demo onwards.
+ROOMATE is played **sideways**, the way a console football game is played on a phone. A phone held in landscape is the main way people will play. Tablet and desktop must also work well, from the demo onwards.
 
 - **Design and test in this order, every time:**
-  1. Phone portrait 390x844 (main target), plus a small phone at 360x780
-  2. iPad portrait 820x1180 and landscape 1180x820
+  1. Phone landscape 844x390 (main target), plus a small phone at 780x360
+  2. Tablet landscape 1180x820
   3. Desktop 1440x900
-  Save screenshots at all five sizes in `docs/screens/`.
-- **Touch is the main input.** Joystick bottom left, actions bottom right, all inside the thumb zone. Nothing may depend on hover. Desktop adds keyboard and mouse on top.
-- **Safe areas.** Respect the notch, the home bar and rounded corners (env(safe-area-inset-*)).
+  4. Phone portrait 390x844 — **only to prove the rotate prompt**, never as a layout
+  Save screenshots at all four playing sizes in `docs/screens/`.
+- **Held portrait, the game asks to be turned.** A full-screen card in the game's own art: turn your phone. It is not a broken layout squeezed upright, and it is not a dead end — it animates, it is friendly, and it goes away the moment the phone turns.
+- **Controls live on the edges, never across the middle.** Movement bottom left, actions bottom right, status along the top, everything inside the thumb arcs a held phone actually reaches. The middle of the screen is the game, and nothing is allowed to sit on top of it.
+- **Touch is the main input.** Nothing may depend on hover. Desktop adds keyboard and mouse on top.
+- **Safe areas.** Respect the notch, the home bar and rounded corners (env(safe-area-inset-*)). In landscape the notch is on a *side*, so the left and right insets are the ones that matter.
 - **No browser fighting.** The game screen never scrolls, bounces, pinch-zooms or selects text. Double-tap does not zoom.
 - **Audio on iPhone** starts only after the first tap: unlock it on the Play button.
-- **Orientation.** Portrait first on phones. On iPad and desktop the layout uses the extra room: wider camera, side panels instead of bottom sheets.
+- **Panels are side sheets, not bottom sheets.** A landscape screen is short. Anything that slid up from the bottom now slides in from a side, so it never eats the horizon.
 - **Performance on phones.** 30 frames per second minimum on a mid-range Android phone, 60 on recent phones. Cap the pixel ratio at 2, lower it when the frame rate drops, and pause rendering when the tab is hidden.
-- **Installable.** Web app manifest and icons, so it can be added to the home screen and opens full screen.
-- **Small screens first in every design decision.** If something does not fit on a phone, redesign it; do not shrink it.
+- **Installable.** Web app manifest and icons, so it can be added to the home screen and opens full screen, in landscape.
+- **Short screens first in every design decision.** A phone in landscape is 390 pixels tall. If something does not fit in that, redesign it; do not shrink it.
 
 ---
 
@@ -75,7 +78,7 @@ Act like a creative lead, not just an order-taker.
 - **Interface and tone:** the ROOMATE concept boards (01, 02).
 - **Global game:** no country-specific setting, currency, slang, flags or landmarks.
 - Images 03 to 06 are screenshots of other games. Match palette, camera, scale and prop style. Never copy their characters, logos, interface or exact layouts.
-- After any visual change: run it, save screenshots at the five sizes in section 3 in `docs/screens/`, put them beside the reference they match, look at them yourself, and fix what does not match before you report.
+- After any visual change: run it, save screenshots at the four playing sizes in section 3 in `docs/screens/`, put them beside the reference they match, look at them yourself, and fix what does not match before you report.
 
 ---
 
@@ -125,7 +128,7 @@ After every meaningful change, in this order:
 
 1. `pnpm typecheck`, `pnpm lint`, `pnpm test`. All green. Fix, do not skip.
 2. Run the app and use the feature yourself in the browser.
-3. Playwright screenshots at the five sizes in section 3, phone first. Look at them.
+3. Playwright screenshots at the four playing sizes in section 3, phone landscape first. Look at them.
 4. Check the console: zero errors, zero warnings you caused.
 5. Check the budgets: first load under 8 MB, 30 frames per second or better on a mid-range phone profile, each raccoon model under 12,000 triangles.
 

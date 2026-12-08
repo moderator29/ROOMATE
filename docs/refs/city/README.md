@@ -132,3 +132,45 @@ have a height slider and a girth slider.
 **3. Getting around is a flow, not a teleport.** `17` and `26` together:
 pick on a map, travel through a place that exists, arrive somewhere. The
 map is a placeholder rectangle today.
+
+---
+
+# Third batch: eight more, 2026-12-08 late
+
+> real sims road clean like this references proper road cars flows road
+> lights etc … we going world wide real life sims not just those rubbish
+> sims game something very big and also the starting screens to select
+> characters etc bro need to change upgrade … make it that the game need
+> to be played side way like you know football games
+
+He sent sixteen. Eight are here. **Four were not taken**: they were
+screenshots of a research board that lists other games by name, in large
+readable type. CLAUDE.md §12 and `tools/guards/naming.test.ts` keep those
+names out of this repository, and a picture of a name is still the name.
+What the board was *for* survives as the six areas it grouped — big city
+and open world, buildings and interiors, transport and terminals, hotels
+and hospitality, entertainment and public space, mobile-friendly worlds —
+and those are written into `docs/TODO.md` as work. Two more were images we
+already hold as `25` and `26`.
+
+| File | Take this |
+| --- | --- |
+| `27-street-junction-traffic-crossings.jpg` | **The road reference.** A junction that works: marked crossings on every arm, a centre line, traffic queued at different spacings rather than evenly, parked cars along the kerb, lamp posts, street trees, and pedestrians crossing *and* walking the pavement. Our street has a kerb and one vehicle. This is the difference between a road and a strip of grey. |
+| `28-neighbourhood-map-pins.jpg` | A neighbourhood read from above: homes with gardens, roads that connect, and a pin over each place you can go. Compare with `26` — same idea, closer in. The pin is the whole interface. |
+| `29-dark-modern-interior-night.jpg` | An interior lit at night from inside: warm strips, a lit screen, light spilling across a floor, deep shadow between. Nothing here is a lamp model; it is light placement. |
+| `30-terminal-topdown-queues-seating.jpg` | A terminal from straight above: a snaking queue rail, banks of seating, scattered groups waiting, service desks along one edge. The queue rail is what makes it read as a terminal rather than a car park. |
+| `31-park-social-menu-choices.jpg` | **The social interface.** Two characters at a table and a fan of named choices around them — tell a joke, apologise, mock an outfit, discuss interests. Every option is a verb with a consequence. Our social actions are a list in a panel. |
+| `32-resort-pool-loungers-beach.jpg` | Leisure as a built place: a pool, loungers in rows, umbrellas, people in the water and on the sand. A destination that is worth travelling to because it is furnished. |
+| `33-lobby-two-levels-task-panel.jpg` | Two floors in one shot, a balcony over a lobby, people standing about at human scale, and a task panel down one side. Vertical space inside a building, which we have never drawn. |
+| `34-warm-living-room-plants-records.jpg` | The warmest interior in any batch: herringbone floor, plants at three heights, records on the wall, a guitar leaning, a pouffe, a rug that is a shape and not a rectangle. **Clutter at different heights is what makes a room look lived in.** |
+
+## The instruction that changes the most
+
+> make it that the game need to be played side way
+
+**ROOMATE is now a landscape game.** `CLAUDE.md` §3 has been rewritten from
+portrait-first to landscape-first and `docs/DECISIONS.md` carries the dated
+entry. Controls on the edges, the middle of the screen left to the game, a
+rotate card when the phone is held upright. Every screen we have is built
+for a 390-wide portrait phone and has to be re-laid out for a 390-tall
+landscape one. That is the largest single piece of work in the project.

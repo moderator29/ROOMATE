@@ -55,10 +55,7 @@ export function TrafficHarness(): React.JSX.Element {
        both sides of it rather than the district's own edge. */
     const longest = [...layout.streets]
       .filter((candidate) => candidate.axis === 'x')
-      .sort(
-        (a, b) =>
-          Math.abs((a.from.z + a.to.z) / 2) - Math.abs((b.from.z + b.to.z) / 2),
-      )[0];
+      .sort((a, b) => Math.abs((a.from.z + a.to.z) / 2) - Math.abs((b.from.z + b.to.z) / 2))[0];
     if (longest === undefined) return { x: 0, z: 0, dirX: 1, dirZ: 0 };
     const dx = longest.to.x - longest.from.x;
     const dz = longest.to.z - longest.from.z;

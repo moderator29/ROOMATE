@@ -3464,3 +3464,46 @@ what the image *does*, never what it is. CLAUDE.md §12 and
 - [ ] **Sound still has no owner.** CLAUDE.md §13 asks for feedback on
       every interaction and most of ours are silent. Unchanged from this
       morning and it will keep being true until a lane is pointed at it.
+
+---
+
+## 8 Dec 2026 — Block lane: the building, and the people in it
+
+Branch `demo-wallet-profile`. Brief: `docs/refs/city/04-dollshouse-block-many-floors.png`
+and, from mid-session, `docs/refs/city/16-cutaway-block-pixel-floors.jpg`.
+Founder: *"make it real looks like this bro … story building"*.
+
+- [x] **Sky over an indoor wall, gone.** A band of backdrop blue with a city
+      skyline in it sat above every 2.6 m wall, in the flat and on all three
+      landings (SUGGESTIONS #25). `Backdrop` takes an `indoors` flag; every
+      interior `HouseScene` draws passes it. Same quad, same shader, no new
+      draw call. Indoor stops are tuning in `packages/content`.
+- [x] **Wall fixtures no longer hang on a cut wall** (SUGGESTIONS #26). A
+      pure rule, `scene/props/wallMounts.ts`, drops a wall-mounted prop when
+      its wall is cut to a lip and takes anything standing on a dropped
+      shelf with it. Seven tests.
+- [x] **The block view.** A pill inside Number 14 opens a cutaway of the
+      whole building: six floors, the stair and lift core the height of it,
+      the car at the floor you are on, Flat 3B's real contents massed into
+      it, and a card that names the floor and says who is in. A view you
+      open, not a world you walk — the reason is in the file header.
+- [x] **Neighbours with routines.** 3A, 3C, 5C. Whether they are in is
+      computed from the hour on the sim clock, and it is the same answer in
+      the block view and at the door. Knocking gives the line for that hour
+      rather than one fixed line for ever.
+- [x] **SUGGESTIONS #141, the block's memory.** The Night Nurse has 3C: a
+      door of her own on your floor, the inverse of your hours, and she is
+      the one neighbour who opens it. New door, mat and boots on the third
+      landing.
+- [x] **Flat numbers on the landing doors**, cut from blocks the way the
+      lift's indicator is — which showed up the indicator itself: it had
+      been its own mirror image in every landing screenshot ever taken.
+- [x] **Interior density** (`01-cutaway-rooms-desk.png`): Bedroom B had
+      nowhere to sit and work and the corridor held a runner and a plant.
+      A desk, chair, laptop, mug and books; post, books and slippers in the
+      corridor; detergent on the washer.
+- [ ] **From `16-cutaway-block-pixel-floors.jpg`:** glazed lift shaft as the
+      spine, and the homes made to disagree with each other.
+- [ ] Neighbours must not assume a neighbour is a raccoon (DECISIONS, 8 Dec).
+
+Screenshots at the five sizes in `docs/screens/block/`.

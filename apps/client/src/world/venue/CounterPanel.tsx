@@ -47,7 +47,9 @@ export interface CounterPanelProps {
     venueId: string,
     itemId: string,
     count: number,
-  ) => { readonly ok: true; readonly paidMinor: number } | { readonly ok: false; readonly reason: string };
+  ) =>
+    | { readonly ok: true; readonly paidMinor: number }
+    | { readonly ok: false; readonly reason: string };
 }
 
 /** The shelves this venue carries, in the order it declares them. */
@@ -75,9 +77,8 @@ export function CounterPanel({
   const open = venue !== null && isOpenAt(venue, clock.minuteOfDay);
   const stock = useMemo(() => (venue === null ? [] : venueStock(venue)), [venue]);
   const shelves = useMemo(() => (venue === null ? [] : shelvesOf(venue)), [venue]);
-  const shownShelf = shelf !== null && shelves.includes(shelf as CatalogueCategory)
-    ? shelf
-    : (shelves[0] ?? null);
+  const shownShelf =
+    shelf !== null && shelves.includes(shelf as CatalogueCategory) ? shelf : (shelves[0] ?? null);
 
   const onShelf = useMemo(
     () => stock.filter((item) => item.category === shownShelf),
@@ -124,11 +125,11 @@ export function CounterPanel({
       <div className={styles.counter}>
         <div className={styles.keeper} data-testid="counter-keeper">
           {/*
-            * Nobody is behind a shut counter, so nobody speaks from one. The
-            * panel used to answer a locked stall with the keeper's haggle
-            * refusal, which read as a person standing in an empty shop
-            * turning you down. Shut, it is the shop's own line and the hour.
-            */}
+           * Nobody is behind a shut counter, so nobody speaks from one. The
+           * panel used to answer a locked stall with the keeper's haggle
+           * refusal, which read as a person standing in an empty shop
+           * turning you down. Shut, it is the shop's own line and the hour.
+           */}
           <span className={styles.face}>
             {open ? (
               <KeeperFace look={venue.keeper.look} name={venue.keeper.name} />
@@ -139,7 +140,9 @@ export function CounterPanel({
           <div className={styles.who}>
             <p className={styles.name}>{open ? venue.keeper.name : venue.name}</p>
             <p className={styles.said} data-testid="keeper-line">
-              {open ? (said ?? keeperLine(venue.keeper, 'greeting', clock.minuteOfDay)) : venue.line}
+              {open
+                ? (said ?? keeperLine(venue.keeper, 'greeting', clock.minuteOfDay))
+                : venue.line}
             </p>
           </div>
           <CoinChip amountMinor={balanceMinor} testId="counter-purse" />
@@ -217,7 +220,8 @@ export function CounterPanel({
 
                         {cheapest !== null && here !== null && here.overCheapestMinor > 0 ? (
                           <p className={styles.saving} data-testid="counter-saving">
-                            {formatCoinsFull(here.overCheapestMinor)} more than {cheapest.venueName}.
+                            {formatCoinsFull(here.overCheapestMinor)} more than {cheapest.venueName}
+                            .
                           </p>
                         ) : (
                           <p className={styles.saving} data-testid="counter-saving">

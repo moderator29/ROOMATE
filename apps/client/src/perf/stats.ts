@@ -39,6 +39,12 @@ export interface PerfStats {
    */
   bodyTiltDeg: number;
   /**
+   * The clip the local raccoon is being drawn in: a gait, or the action
+   * pose he is holding. The sitting spec reads it so that it measures the
+   * sit itself and not the last frames of the walk that led into it.
+   */
+  bodyPose: string;
+  /**
    * How far back the camera is sitting, in metres. The rig writes it every
    * frame: it is the one number that says whether the viewport, the zoom
    * toggle, the player's pinch and the chore push-in added up to a sensible
@@ -68,6 +74,7 @@ export const perfStats: PerfStats = {
   bodyY: 0,
   bodyZ: 0,
   bodyTiltDeg: 0,
+  bodyPose: 'idle',
   cameraDistance: 0,
   cameraLevel: 'room',
 };

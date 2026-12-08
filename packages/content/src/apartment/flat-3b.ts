@@ -1357,6 +1357,147 @@ export const FLAT_3B: ApartmentDef = {
       rotation: 0,
       solid: false,
     },
+
+    // ----------------------------------------------------------------- //
+    // The second desk, the corridor, and the machine that is never empty.
+    //
+    // `docs/refs/city/01-cutaway-rooms-desk.png` is clutter on every
+    // surface and somebody sat at a desk working, and the flat read thin
+    // against it in two places: the whole corridor held a runner and a
+    // plant, and one of the two bedrooms had nowhere to sit down and work.
+    // Everything added here belongs to one of the flatmates. Nothing is
+    // ornament: a desk is somewhere to be, a basket by the door is the post
+    // nobody has opened, and the bottle on the washer is why the washing
+    // gets done.
+    // ----------------------------------------------------------------- //
+    {
+      /* Against the west wall, clear of the doorway: a desk across the
+         head of the room walled Bedroom B off, which the reachability
+         test says out loud. */
+      id: 'desk-b',
+      kind: 'desk',
+      room: 'bedroom-b',
+      x: 4.82,
+      z: 7.0,
+      width: 1.1,
+      depth: 0.55,
+      height: 0.75,
+      rotation: 90,
+      solid: true,
+      interactAt: { x: 5.6, z: 7.0, facing: -90 },
+    },
+    {
+      id: 'chair-desk-b',
+      kind: 'chair',
+      room: 'bedroom-b',
+      x: 5.5,
+      z: 7.0,
+      width: 0.45,
+      depth: 0.45,
+      height: 0.85,
+      rotation: 270,
+      solid: false,
+    },
+    {
+      id: 'laptop-desk-b',
+      kind: 'laptop',
+      room: 'bedroom-b',
+      x: 4.84,
+      z: 6.95,
+      width: 0.24,
+      depth: 0.34,
+      height: 0.22,
+      elevation: MOUNT.table,
+      rotation: 0,
+      solid: false,
+    },
+    {
+      id: 'mug-desk-b',
+      kind: 'mug',
+      room: 'bedroom-b',
+      x: 4.95,
+      z: 6.6,
+      width: 0.1,
+      depth: 0.1,
+      height: 0.11,
+      elevation: MOUNT.table,
+      rotation: 0,
+      solid: false,
+    },
+    {
+      id: 'books-desk-b',
+      kind: 'books',
+      room: 'bedroom-b',
+      x: 4.8,
+      z: 7.42,
+      width: 0.26,
+      depth: 0.2,
+      height: 0.16,
+      elevation: MOUNT.table,
+      rotation: 0,
+      solid: false,
+    },
+    {
+      id: 'post-corridor',
+      kind: 'basket',
+      room: 'corridor',
+      x: 8.6,
+      z: 5.28,
+      width: 0.46,
+      depth: 0.34,
+      height: 0.3,
+      rotation: 0,
+      solid: false,
+    },
+    {
+      id: 'books-corridor',
+      kind: 'books',
+      room: 'corridor',
+      x: 7.3,
+      z: 5.3,
+      width: 0.42,
+      depth: 0.3,
+      height: 0.26,
+      rotation: 0,
+      solid: false,
+    },
+    {
+      id: 'slippers-corridor',
+      kind: 'slippers',
+      room: 'corridor',
+      x: 2.6,
+      z: 5.62,
+      width: 0.34,
+      depth: 0.26,
+      height: 0.09,
+      rotation: 0,
+      solid: false,
+    },
+    {
+      id: 'bottle-laundry',
+      kind: 'bottle',
+      room: 'laundry',
+      x: 10.28,
+      z: 5.35,
+      width: 0.13,
+      depth: 0.13,
+      height: 0.26,
+      elevation: 0.85,
+      rotation: 0,
+      solid: false,
+    },
+    {
+      id: 'basket-corridor',
+      kind: 'basket',
+      room: 'laundry',
+      x: 11.6,
+      z: 5.22,
+      width: 0.5,
+      depth: 0.32,
+      height: 0.3,
+      rotation: 0,
+      solid: false,
+    },
   ],
 
   spawnPoints: [

@@ -52,15 +52,17 @@ interface CityLifeProps {
   /** The day's sky. The scene owns it, so the light and the crowd agree. */
   readonly weather: WeatherId;
   /**
-   * How far up the night is, 0 to 1, whenever it has actually moved.
+   * The hour, and how far up the night is, whenever either has moved.
    *
    * The clock lives in here, so nothing else in the scene knows what hour it
-   * is. The lit windows and signs do have to know, and they are drawn by the
-   * district rather than by the crowd — hence a callback rather than a prop,
-   * fired on the same threshold the lamps use so that a dusk is fifty state
-   * writes rather than one a frame.
+   * is. The sun and the lit windows do have to know, and they are drawn
+   * outside the crowd — hence a callback rather than a prop. It fires when
+   * the lamps have actually faded or the sun has moved a quarter of an
+   * hour, so a whole day is a couple of hundred state writes rather than one
+   * a frame; and because the scene never feeds this hour back in as
+   * `hours`, the crowd is never restarted by its own clock.
    */
-  readonly onNight?: (strength: number) => void;
+  readonly onSky?: (sky: { readonly hour: number; readonly night: number }) => void;
   readonly onSample?: (sample: CityLifeSample) => void;
 }
 
@@ -72,7 +74,7 @@ export function CityLife({
   day = 1,
   frozen = false,
   weather,
-  onNight,
+  onSky,
   onSample,
 }: CityLifeProps): React.JSX.Element {
   const ground = useMemo(() => crowdGroundFor(layout, market), [layout, market]);
@@ -81,6 +83,8 @@ export function CityLife({
   const clock = useRef<SimClock>(start);
   const people = useRef<readonly CrowdPerson[]>([]);
   const [glow, setGlow] = useState(0);
+  /** The hour the sky was last told about. Quarter-hours, not frames. */
+  const toldHour = useRef<number | null>(null);
   const lastSample = useRef(0);
   /* Averaged over the window: one tick is noise, not a measurement. */
   const cost = useRef({ total: 0, ticks: 0 });
@@ -116,9 +120,11 @@ export function CityLife({
     const strength = lampGlow(hour, stepped.snapshot.weather, LAMPS.onHour, LAMPS.offHour);
     // A state write a frame would re-render the scene sixty times a second;
     // the lamps only have to know when the light has actually moved.
-    if (Math.abs(strength - glow) > 0.02) {
-      setGlow(strength);
-      onNight?.(strength);
+    if (Math.abs(strength - glow) > 0.02) setGlow(strength);
+    const told = toldHour.current;
+    if (told === null || Math.abs(strength - glow) > 0.02 || Math.abs(hour - told) >= 0.25) {
+      toldHour.current = hour;
+      onSky?.({ hour, night: strength });
     }
 
     const elapsed = three.getElapsedTime();

@@ -13,9 +13,11 @@
 
 import {
   CITIZEN_ROLES,
+  CROWD_KINDS,
   CROWD_LOOKS,
   PERSONALITIES,
   type CitizenRole,
+  type CrowdKind,
   type PersonalityId,
   type StopKind,
 } from '@roomate/content';
@@ -23,6 +25,8 @@ import { createRng, nextInt, nextRandom, pickWeighted, seedFromString } from '..
 import type { CrowdGround, CrowdStation } from './ground.js';
 
 export interface CitizenLook {
+  /** Which kind of person this is. One row of `CROWD_KINDS`, never a model. */
+  readonly kind: CrowdKind;
   readonly fur: string;
   readonly coat: string;
   readonly height: number;
@@ -84,7 +88,7 @@ function stopsFor(
  * The district's people, generated once.
  *
  * The same seed and the same ground give the same crowd on every device, so
- * two players standing on the same pavement see the same raccoon in the same
+ * two players standing on the same pavement see the same person in the same
  * coat walking to the same stall.
  */
 export function makeCitizens(seed: string, ground: CrowdGround, count: number): readonly Citizen[] {
@@ -105,6 +109,8 @@ export function makeCitizens(seed: string, ground: CrowdGround, count: number): 
     rng = homeRoll.state;
     const home = homes[homeRoll.value] ?? fallback;
 
+    const kindPick = pickWeighted(rng, CROWD_KINDS, (kind) => kind.weight);
+    rng = kindPick.state;
     const furRoll = nextInt(rng, CROWD_LOOKS.fur.length);
     rng = furRoll.state;
     const coatRoll = nextInt(rng, CROWD_LOOKS.coats.length);
@@ -121,7 +127,11 @@ export function makeCitizens(seed: string, ground: CrowdGround, count: number): 
     rng = shiftRoll.state;
     const rankRoll = nextRandom(rng);
 
+    const kind = kindPick.value ?? CROWD_KINDS[0];
+    if (kind === undefined) break;
+
     const look: CitizenLook = {
+      kind,
       fur: CROWD_LOOKS.fur[furRoll.value] ?? CROWD_LOOKS.fur[0] ?? '#6b4330',
       coat: CROWD_LOOKS.coats[coatRoll.value] ?? CROWD_LOOKS.coats[0] ?? '#c86f52',
       height: lerp(CROWD_LOOKS.height.min, CROWD_LOOKS.height.max, heightRoll.value),

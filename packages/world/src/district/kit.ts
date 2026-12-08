@@ -268,12 +268,23 @@ export function buildingParts(
     building.archetype === 'hall';
 
   if (shopGround) {
+    /*
+     * A shopfront is a window, not a glass wall.
+     *
+     * Uncapped, the market hall's frontage is twenty metres of glass three
+     * metres high, and lit at night it read as a blank cream slab filling
+     * half the phone. Reference `13-plaza-stalls-playful-props.png` keeps a
+     * big frontage to a band of window over a solid stall front, which is
+     * also how a shop looks from across a road.
+     */
+    const frontWidth = Math.min(9, building.width * 0.82);
+    const frontHeight = Math.min(2.4, building.floorHeight * 0.62);
     out.push(
       place(
         'shopfront',
         building,
         { u: 0, y: building.floorHeight * 0.52, v: building.depth / 2 },
-        { sx: building.width * 0.82, sy: building.floorHeight * 0.62, sz: GLASS_THICKNESS },
+        { sx: frontWidth, sy: frontHeight, sz: GLASS_THICKNESS },
         glass,
       ),
     );
@@ -287,7 +298,7 @@ export function buildingParts(
         'glow',
         building,
         { u: 0, y: building.floorHeight * 0.52, v: building.depth / 2 + GLOW_PROUD },
-        { sx: building.width * 0.78, sy: building.floorHeight * 0.58, sz: GLOW_THICKNESS },
+        { sx: frontWidth * 0.94, sy: frontHeight * 0.9, sz: GLOW_THICKNESS },
         glowOf(nightGlow, `${building.id}:front`),
       ),
     );

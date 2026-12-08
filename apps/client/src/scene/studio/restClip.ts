@@ -23,8 +23,9 @@ export interface ClipHold {
 
 /**
  * The span to loop for this pose, or undefined when the clip is played
- * whole. Only `sit` is held: `lie` is a 1.7 s clip that is already the pose
- * it draws, and every other clip is an action with a beginning and an end.
+ * whole. Only `sit` is held, because only `sit` has been measured: `lie` is
+ * a 1.7 s clip and nobody has yet read what it does to the body, so it
+ * keeps playing as it always did until somebody does.
  */
 export function holdFor(pose: Pose): ClipHold | undefined {
   return pose === 'sit' ? REST.sitHold : undefined;

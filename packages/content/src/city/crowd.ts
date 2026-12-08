@@ -372,6 +372,48 @@ export const GROUND_SHADOW = {
 } as const;
 
 /**
+ * The kinds of person a street holds.
+ *
+ * `docs/DECISIONS.md`, 8 December: the raccoons stay the cast a player
+ * picks, and the city around them fills with other kinds — people, dogs —
+ * built from **our** body system, our proportions and our shader, with a
+ * different head on the same rig. Never imported, never at another
+ * fidelity, or the game reads as two products stapled together.
+ *
+ * So a kind is a row here, not a model path and not a branch in the
+ * renderer. `head` names which of the crowd's shared head shapes it wears;
+ * `mask` and `tail` are the parts it has, and the renderer scales a part it
+ * does not have to nothing rather than drawing a second mesh, so adding a
+ * kind costs no draw call. Only the raccoon is defined today, which is what
+ * the cast is; adding the townsfolk is adding rows and one head shape.
+ */
+export type CrowdHeadShape = 'blob' | 'round';
+
+export interface CrowdKind {
+  readonly id: string;
+  readonly weight: number;
+  readonly head: CrowdHeadShape;
+  /** The band across the eyes. A raccoon has one; a person does not. */
+  readonly mask: boolean;
+  readonly tail: boolean;
+  /** Multipliers on the shared body, so a kind is not a new rig. */
+  readonly headScale: number;
+  readonly heightScale: number;
+}
+
+export const CROWD_KINDS: readonly CrowdKind[] = [
+  {
+    id: 'raccoon',
+    weight: 100,
+    head: 'blob',
+    mask: true,
+    tail: true,
+    headScale: 1,
+    heightScale: 1,
+  },
+] as const;
+
+/**
  * What a passer-by is made of. Variety along a street comes from colour and
  * build, not from models: one instanced body, one head, one mask band, and a
  * seed that picks from these.

@@ -28,6 +28,7 @@ import { useLayoutEffect, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import {
   BoxGeometry,
+  type BufferGeometry,
   CapsuleGeometry,
   Color,
   IcosahedronGeometry,
@@ -35,15 +36,27 @@ import {
   Matrix4,
   MeshLambertMaterial,
   Quaternion,
+  SphereGeometry,
   Vector3,
 } from 'three';
-import { CROWD_LOOKS, GROUND_SHADOW } from '@roomate/content';
-import type { CrowdPerson } from '@roomate/sim';
+import { CROWD_KINDS, CROWD_LOOKS, GROUND_SHADOW, type CrowdHeadShape } from '@roomate/content';
+import type { CrowdActivity, CrowdPerson } from '@roomate/sim';
 import { shadowGeometry, shadowMaterial } from './GroundShadow.tsx';
 
-/** The raccoon, at the size reference 07 puts a figure against a shopfront. */
+/**
+ * The shared body, at the size reference 07 puts a figure against a
+ * shopfront. Every kind of townsperson is this body: `docs/DECISIONS.md`
+ * of 8 December says the city fills with other kinds of character built
+ * from our own proportions and our own shader, never imported at another
+ * fidelity, so a kind is a head and a set of parts rather than a model.
+ */
 const BODY = new CapsuleGeometry(0.21, 0.46, 3, 8);
-const HEAD = new IcosahedronGeometry(0.2, 0);
+/** The head shapes a kind can wear. A new kind adds a row, not a branch. */
+const HEADS: Readonly<Record<CrowdHeadShape, BufferGeometry>> = {
+  blob: new IcosahedronGeometry(0.2, 0),
+  round: new SphereGeometry(0.2, 8, 6),
+};
+/** The band across the eyes, for the kinds that have one. */
 const MASK = new BoxGeometry(0.33, 0.085, 0.06);
 /** The tail. Without it a raccoon at twenty metres is a bollard. */
 const TAIL = new BoxGeometry(0.15, 0.15, 0.34);
@@ -58,6 +71,32 @@ const BODY_Y = 0.52;
 const HEAD_Y = 0.9;
 const TAIL_Y = 0.42;
 
+/**
+ * What each thing a person can be doing looks like.
+ *
+ * `docs/refs/city/03-garden-scene-people-doing-things.png` is the whole
+ * argument: nobody in that frame is standing to attention, and you can read
+ * what each of them is up to from the pose alone. The simulation has
+ * decided between these five for a while — somebody really is sitting on
+ * that bench and really is fourth in that queue — and the renderer drew all
+ * five identically, so a street of people doing things looked like a street
+ * of people waiting for a bus.
+ *
+ * `drop` is how far the whole figure settles, in metres at scale 1; `lean`
+ * is a tilt about the walking axis, in radians.
+ */
+const POSE: Readonly<Record<CrowdActivity, { drop: number; lean: number }>> = {
+  /* Carried by the walk cycle itself. */
+  walking: { drop: 0, lean: 0 },
+  standing: { drop: 0, lean: 0 },
+  /* Shoulders forward, the way somebody waiting their turn stands. */
+  queuing: { drop: 0.03, lean: 0.07 },
+  /* Weight on one hip, turned a little towards whoever they are talking to. */
+  talking: { drop: 0.02, lean: -0.1 },
+  /* Sat down: knees take the height, and the tail hangs off the back. */
+  sitting: { drop: 0.3, lean: 0.16 },
+};
+
 interface CrowdProps {
   /** Rewritten in place every frame by the simulation. Never a React prop. */
   readonly peopleRef: { readonly current: readonly CrowdPerson[] };
@@ -65,29 +104,49 @@ interface CrowdProps {
   readonly capacity: number;
 }
 
+/**
+ * The head shapes actually in use, in a fixed order.
+ *
+ * One instanced mesh each, and only for shapes some kind wears — with the
+ * raccoon alone that is one mesh and one draw call, exactly as before.
+ * Adding the townsfolk adds at most one more, and only if they need a head
+ * the city has not already got.
+ */
+const SHAPES: readonly CrowdHeadShape[] = [...new Set(CROWD_KINDS.map((kind) => kind.head))];
+
 export function Crowd({ peopleRef, capacity }: CrowdProps): React.JSX.Element {
   const body = useRef<InstancedMesh>(null);
-  const head = useRef<InstancedMesh>(null);
+  const heads = useRef<(InstancedMesh | null)[]>([]);
   const mask = useRef<InstancedMesh>(null);
   const tail = useRef<InstancedMesh>(null);
   const shade = useRef<InstancedMesh>(null);
   const phases = useRef(new Map<string, number>());
 
   useLayoutEffect(() => {
-    for (const mesh of [body.current, head.current, mask.current, tail.current, shade.current]) {
-      if (mesh !== null) mesh.count = 0;
+    for (const mesh of [
+      body.current,
+      mask.current,
+      tail.current,
+      shade.current,
+      ...heads.current,
+    ]) {
+      if (mesh !== null && mesh !== undefined) mesh.count = 0;
     }
   }, []);
 
   useFrame((_, delta) => {
-    const meshes = [body.current, head.current, mask.current, tail.current, shade.current];
+    const meshes = [body.current, mask.current, tail.current, shade.current];
     if (meshes.some((mesh) => mesh === null)) return;
+    /* How many of each head shape have been written this frame. */
+    const written = SHAPES.map(() => 0);
     const people = peopleRef.current;
     const matrix = new Matrix4();
     const position = new Vector3();
     const scale = new Vector3();
     const rotation = new Quaternion();
+    const bend = new Quaternion();
     const up = new Vector3(0, 1, 0);
+    const tilt = new Vector3(1, 0, 0);
     const colour = new Color();
 
     const seen = new Set<string>();
@@ -103,44 +162,69 @@ export function Crowd({ peopleRef, capacity }: CrowdProps): React.JSX.Element {
       const phase = (phases.current.get(person.id) ?? person.index) + person.speed * delta * 5.4;
       phases.current.set(person.id, phase);
       const bob = person.speed > 0.05 ? Math.abs(Math.sin(phase)) * 0.045 : 0;
-      const lean = person.speed > 0.05 ? Math.sin(phase * 2) * 0.03 : 0;
+      const sway = person.speed > 0.05 ? Math.sin(phase * 2) * 0.03 : 0;
+      const pose = POSE[person.activity];
 
       // Each person's own build, within the narrow range the cast uses: a
       // street of one height reads as one model repeated.
       const tall = person.look.height;
       const wide = person.look.girth;
-      rotation.setFromAxisAngle(up, person.facing + lean);
+      const drop = pose.drop * tall;
+      /* The tilt is about the axis they are facing along, so a sitting
+         raccoon folds forward rather than sideways into the bench. */
+      tilt.set(Math.cos(person.facing), 0, -Math.sin(person.facing));
+      rotation.setFromAxisAngle(up, person.facing + sway);
+      if (pose.lean !== 0) rotation.multiply(bend.setFromAxisAngle(tilt, pose.lean));
       scale.set(wide, tall, wide);
 
-      position.set(person.x, BODY_Y * tall + bob, person.z);
+      position.set(person.x, BODY_Y * tall + bob - drop, person.z);
       matrix.compose(position, rotation, scale);
       body.current?.setMatrixAt(index, matrix);
       body.current?.setColorAt(index, colour.set(person.look.coat));
 
-      position.set(person.x, HEAD_Y * tall + bob, person.z);
-      matrix.compose(position, rotation, scale);
-      head.current?.setMatrixAt(index, matrix);
-      head.current?.setColorAt(index, colour.set(person.look.fur));
+      /* The head this kind wears, in that shape's own mesh. */
+      const kind = person.look.kind;
+      const shape = SHAPES.indexOf(kind.head);
+      const headMesh = heads.current[shape] ?? null;
+      if (headMesh !== null) {
+        const at = written[shape] ?? 0;
+        written[shape] = at + 1;
+        position.set(person.x, HEAD_Y * tall + bob - drop, person.z);
+        scale.set(wide * kind.headScale, tall * kind.headScale, wide * kind.headScale);
+        matrix.compose(position, rotation, scale);
+        headMesh.setMatrixAt(at, matrix);
+        headMesh.setColorAt(at, colour.set(person.look.fur));
+      }
+      scale.set(wide, tall, wide);
 
-      // The band sits on the front of the face, which is the way they walk.
+      /*
+       * The band across the eyes, on the front of the face. A kind without
+       * one is scaled away rather than branched around, so the mask mesh
+       * stays one draw call however many kinds the street holds.
+       */
       position.set(
         person.x + Math.sin(person.facing) * 0.14 * wide,
-        HEAD_Y * tall + bob,
+        HEAD_Y * tall + bob - drop,
         person.z + Math.cos(person.facing) * 0.14 * wide,
       );
+      if (!kind.mask) scale.set(0, 0, 0);
       matrix.compose(position, rotation, scale);
       mask.current?.setMatrixAt(index, matrix);
+      scale.set(wide, tall, wide);
 
       // And the tail behind, swinging a little with the walk.
       position.set(
         person.x - Math.sin(person.facing) * 0.17 * wide,
-        TAIL_Y * tall + bob * 0.5,
+        TAIL_Y * tall + bob * 0.5 - drop,
         person.z - Math.cos(person.facing) * 0.17 * wide,
       );
-      rotation.setFromAxisAngle(up, person.facing + lean * 2);
+      rotation.setFromAxisAngle(up, person.facing + sway * 2);
+      if (pose.lean !== 0) rotation.multiply(bend.setFromAxisAngle(tilt, pose.lean));
+      if (!kind.tail) scale.set(0, 0, 0);
       matrix.compose(position, rotation, scale);
       tail.current?.setMatrixAt(index, matrix);
       tail.current?.setColorAt(index, colour.set(person.look.fur));
+      scale.set(wide, tall, wide);
 
       // The shade stays flat on the ground and square to the world: a
       // shadow does not turn with the person standing in it.
@@ -169,12 +253,28 @@ export function Crowd({ peopleRef, capacity }: CrowdProps): React.JSX.Element {
       mesh.instanceMatrix.needsUpdate = true;
       if (mesh.instanceColor !== null) mesh.instanceColor.needsUpdate = true;
     }
+    SHAPES.forEach((_shape, at) => {
+      const mesh = heads.current[at];
+      if (mesh === null || mesh === undefined) return;
+      mesh.count = written[at] ?? 0;
+      mesh.instanceMatrix.needsUpdate = true;
+      if (mesh.instanceColor !== null) mesh.instanceColor.needsUpdate = true;
+    });
   });
 
   return (
     <group>
       <instancedMesh ref={body} args={[BODY, COAT, capacity]} frustumCulled={false} />
-      <instancedMesh ref={head} args={[HEAD, FUR, capacity]} frustumCulled={false} />
+      {SHAPES.map((shape, at) => (
+        <instancedMesh
+          key={shape}
+          ref={(mesh) => {
+            heads.current[at] = mesh;
+          }}
+          args={[HEADS[shape], FUR, capacity]}
+          frustumCulled={false}
+        />
+      ))}
       <instancedMesh ref={mask} args={[MASK, BAND, capacity]} frustumCulled={false} />
       <instancedMesh ref={tail} args={[TAIL, TAIL_FUR, capacity]} frustumCulled={false} />
       <instancedMesh

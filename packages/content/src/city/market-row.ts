@@ -195,7 +195,16 @@ export const MARKET_ROW = {
       minWidth: 20,
     },
   ],
-  /** Per 100 m of pavement. Tuned by looking at the street, not by theory. */
-  dressing: { trees: 5, lamps: 4, benches: 2, bins: 2, cars: 5, planters: 2 },
+  /**
+   * Per 100 m of pavement. Tuned by looking at the street, not by theory.
+   *
+   * Lifted on 8 December against references `05-busy-junction-crossings.png`
+   * and `11-pastel-city-blocks.png`, where a hundred metres of kerb carries
+   * a tree or a lamp every twelve to fifteen metres and a bench, a bin or a
+   * planter between them — ours carried one every twenty-five and read as a
+   * verge. All of it is instanced into the same mesh as the buildings, so
+   * this costs matrices and not one draw call.
+   */
+  dressing: { trees: 8, lamps: 7, benches: 4, bins: 4, cars: 5, planters: 5 },
   pedestrians: 40,
 } as const;

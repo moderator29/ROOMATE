@@ -47,9 +47,7 @@ function Road({ travelling }: { readonly travelling: boolean }): React.JSX.Eleme
   useFrame((_, delta) => {
     const group = dashes.current;
     if (group === null) return;
-    group.position.z = travelling
-      ? (group.position.z + delta * TRAVEL_MPS) % DASH_GAP_M
-      : 0;
+    group.position.z = travelling ? (group.position.z + delta * TRAVEL_MPS) % DASH_GAP_M : 0;
   });
   return (
     <group ref={dashes}>

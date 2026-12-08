@@ -393,7 +393,10 @@ function GlbRig({
       );
     }
 
-    if (spine) perfStats.bodyTiltDeg = tiltOf(spine.hips, spine.head);
+    if (spine) {
+      perfStats.bodyTiltDeg = tiltOf(spine.hips, spine.head);
+      perfStats.bodyPose = current.current;
+    }
   });
 
   return (

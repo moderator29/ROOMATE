@@ -233,7 +233,7 @@ export function DistrictPreview(): React.JSX.Element {
             hours={hour}
             day={Number.isFinite(day) ? day : 1}
             weather={sky}
-            onNight={setNight}
+            onSky={(next) => setNight(next.night)}
             onSample={setLife}
           />
         ) : null}

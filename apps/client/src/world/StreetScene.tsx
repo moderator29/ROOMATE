@@ -30,6 +30,7 @@ import { LocalPlayer } from '../scene/LocalPlayer.tsx';
 import type { Motion } from '../scene/CharacterRig.tsx';
 import type { InputSource } from '../input/useInput.ts';
 import { useGameStore } from '../game/store.ts';
+import { debugEnabled } from '../perf/stats.ts';
 import { AdaptiveQuality } from '../perf/AdaptiveQuality.tsx';
 import { perfStats } from '../perf/stats.ts';
 import { DistrictView } from './DistrictView.tsx';
@@ -80,12 +81,42 @@ export function StreetScene({
    * and half of what "night view" means in the founder's note. The flat has
    * read this clock since it had one; now the pavement does too.
    */
-  const held = useGameStore((state) => state.clock);
-  /* Day one, minute zero is the store's "no day has started" sentinel, and
-     `localGame.startClock` reads it the same way. */
-  const clock = held.day === 1 && held.minuteOfDay === 0 ? createClock() : held;
-  const hour = hours ?? clockHour(clock) + (clock.minuteOfDay % 60) / 60;
-  const today = hours === undefined ? clock.day : day;
+  /*
+   * `?debug=1&hour=21.5` holds the street at an hour, so the proof pack can
+   * photograph the same street by day and by night without waiting out a
+   * sim day. Behind the same flag as the performance read-out and read
+   * nowhere else: a player never reaches it.
+   */
+  const asked = useMemo(() => {
+    if (typeof window === 'undefined' || !debugEnabled()) return null;
+    const raw = new URLSearchParams(window.location.search).get('hour');
+    const value = raw === null ? Number.NaN : Number(raw);
+    return Number.isFinite(value) ? value : null;
+  }, []);
+  /*
+   * The hour the street opens on, read once.
+   *
+   * The game's clock is pushed into the store eight times a second, and
+   * `CityLife` restarts its whole crowd whenever the hour it is handed
+   * changes — so the street takes the clock as a *starting* time and then
+   * keeps its own, reporting back through `onSky`. Reading the store every
+   * tick instead would rebuild three hundred people eight times a second.
+   */
+  const opened = useRef<{ hour: number; day: number } | null>(null);
+  if (opened.current === null) {
+    const held = useGameStore.getState().clock;
+    /* Day one, minute zero is the store's "no day has started" sentinel, and
+       `localGame.startClock` reads it the same way. */
+    const clock = held.day === 1 && held.minuteOfDay === 0 ? createClock() : held;
+    opened.current = {
+      hour: hours ?? asked ?? clockHour(clock) + (clock.minuteOfDay % 60) / 60,
+      day: hours === undefined ? clock.day : day,
+    };
+  }
+  const hour = opened.current.hour;
+  const today = opened.current.day;
+  /* Where the street's own clock has got to since: what lights it. */
+  const [sky, setSky] = useState({ hour, night: 0 });
   const viewer = useRef({ x: start.x, z: start.z });
   /*
    * The raccoon, as the one thing on the road the traffic must not hit. An
@@ -99,14 +130,7 @@ export function StreetScene({
    * The day's sky, rolled from the district's seed so that the light and the
    * crowd agree about the weather and so does every other device.
    */
-  const sky = useMemo(() => weatherOnDay(MARKET_ROW_LAYOUT.def.seed, today), [today]);
-  /*
-   * How far up the night is. The clock lives inside `CityLife`, which raises
-   * this when it has actually moved — about fifty times over a whole dusk,
-   * not sixty times a second — and the district reads it to light its
-   * windows, its signs and its shopfronts.
-   */
-  const [night, setNight] = useState(0);
+  const weather = useMemo(() => weatherOnDay(MARKET_ROW_LAYOUT.def.seed, today), [today]);
 
   /*
    * The ceiling, while the street is on screen. Dropped again on unmount, so
@@ -159,18 +183,18 @@ export function StreetScene({
         position: [start.x + offset.x, CAMERA_AIM_HEIGHT + offset.y, start.z + offset.z],
       }}
     >
-      <OutdoorLight hours={hour} weather={sky.id} />
+      <OutdoorLight hours={sky.hour} weather={weather.id} />
       <CameraRig target={[start.x, CAMERA_AIM_HEIGHT, start.z]} targetRef={focusRef} zoom="wide" />
       <DistrictView
         layout={MARKET_ROW_LAYOUT}
         viewer={viewer.current}
         viewerRef={viewer}
-        night={night}
+        night={sky.night}
       />
       <Traffic
         lanes={lanes}
         seed={MARKET_ROW_LAYOUT.def.seed}
-        hours={hour}
+        hours={sky.hour}
         parked={parked}
         walkersRef={walkers}
       />
@@ -182,8 +206,8 @@ export function StreetScene({
         viewerRef={viewer}
         hours={hour}
         day={today}
-        weather={sky.id}
-        onNight={setNight}
+        weather={weather.id}
+        onSky={setSky}
       />
       {/*
         The street draws without a shadow map, so without this the raccoon

@@ -47,10 +47,15 @@ Last revised 2026-12-08, against the directive.
 | Traffic that brakes, queues, stops for a raccoon | Tested | W | — |
 | Vehicle silhouettes (bonnet, cabin, glass, wheels, lamps) | Implemented | W | — |
 | Vehicle count: 40, one every 85 m | Implemented | C | Was 16 on a cost that did not exist |
+| Vehicle bodies: raked hull, cylinder wheels | Tested | W | 5 instanced meshes, no new draw call |
+| Roofs with a pitch, not a lid | Tested | W | One hipped shape, one draw call for 118 roofs |
+| Chamfered shapes for 13 kit parts | Tested | W | One batch, one draw call; road and paint stay flat |
+| Camera: out of a wall, into the open quarter | Tested | W | `packages/world/src/district/camera.ts` |
+| **Materials: glass, metal, tarmac, wood apart** | Not started | W | GRAPHICS §5. Audited, not built: see the report |
 | Parked cars: 228, one every 15 m | Implemented | C | Written once, not per frame |
-| **Street furniture past the near tier** | Not started | W | `kit.ts` returns `[]` for mid distance |
+| Street furniture past the near tier | Tested | W | Bench, bin, planter at mid: +320 matrices, no draw call |
 | **Every object on a street is a verb** | Not started | W | A bench you sit on, a bin, a crossing button |
-| **Night light: lit windows, signs, streetlights** | Not started | W | Directive §14. The largest visual gap |
+| Night light: lit windows, signs, streetlights | Tested | W | Per-pane hours and warmth; 100% lit at 21:00, 5% at 04:00 |
 | Street ambience that follows the hour | Implemented | S | Out of doors had no sound at all. Gain from the crowd curve and the weather |
 | **Buildings you enter floor by floor** | Not started | W | One building has an inside today |
 | **Clutter at three heights indoors** | Not started | W | 6 of 111 objects above 1.6 m |

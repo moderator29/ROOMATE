@@ -2290,3 +2290,22 @@ we have — the fleet, the kit, the lamps. A tiny lint rule, or a shared
 `publishCounts` helper every instanced renderer calls, would close the
 class rather than the instance. Worth doing before the next lane adds a
 mesh.
+
+### 6. The raccoon in the crowd is not the raccoon you play — **small, but it is a decision**
+
+Measured, not guessed. The playable raccoon's height is fixed by the model
+contract at **1.10 m** (`CHARACTER_HEIGHT_M`,
+`apps/client/src/scene/normaliseCharacter.ts:16`). The raccoon kind in the
+crowd is the figure in `body.ts` at `heightScale: 1`
+(`packages/content/src/city/crowd.ts:631`), which is `headY + headRadius` =
+**1.19 m**. So every raccoon on the pavement stands 8% taller than the
+raccoon the player is, and they are supposed to be the same animal — the
+one comparison a player makes without being asked, because their own
+character is in the frame beside them.
+
+The fix is one number (`heightScale: 0.92` on the raccoon kind) and it
+would ripple through every ratio the crowd is measured by, which is why it
+is not done here: it changes what the founder sees and the spec does not
+settle which of the two heights is right. **Either the crowd raccoon comes
+down to 1.10 or the player's contract goes up to 1.19** — but they should
+not be two different animals.

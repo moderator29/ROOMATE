@@ -85,7 +85,24 @@ export const MARKET_ROW = {
   ],
   palette: {
     ground: PALETTE.floorPale,
-    road: '#9a9a93',
+    /*
+     * Tarmac, and it has to read as tarmac from the playing camera.
+     *
+     * This was '#9a9a93' against a '#b9bcb4' pavement: a luminance step of
+     * about a sixth, which on a 390-pixel-tall phone is no step at all. The
+     * street photographed as one continuous pale slab with white stripes
+     * painted across it, and the founder's note on 8 December was exactly
+     * that — there is no road in the picture. The centre dashes, the gutter
+     * and the crossing were all being drawn correctly onto a surface the
+     * eye could not separate from the kerb it met.
+     *
+     * A road is darker than what people walk on. That is the whole of it,
+     * and it is true in every reference we hold. This is a little under
+     * half the pavement's luminance, warm rather than blue so it still
+     * belongs to the Row's soft daylight, and never near black: worn
+     * asphalt in even light, not a night road.
+     */
+    road: '#6b6c66',
     pavement: PROPS.steel,
     facades: FACADES,
     roofs: ROOFS,

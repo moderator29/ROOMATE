@@ -35,7 +35,8 @@ export type SoundId =
   | 'toneKitchen'
   | 'toneBathroom'
   | 'toneBalcony'
-  | 'toneStreet';
+  | 'toneStreet'
+  | 'toneRain';
 
 export interface SoundDef {
   readonly src: string;
@@ -103,4 +104,11 @@ export const SOUNDS: Readonly<Record<SoundId, SoundDef>> = {
    * the hour's crowd share rather than by a position on the floor.
    */
   toneStreet: { src: `${BASE}/tone-street.mp3`, volume: 0.24, loop: true, channel: 'ambience' },
+  /*
+   * Rain, laid over the street bed rather than replacing it: a wet city is
+   * still a city, and the crowd curve already thins it out by more than
+   * half. Loud, because a downpour is the loudest thing out of doors, and
+   * ridden down to nothing by `rainGain` whenever the sky is dry.
+   */
+  toneRain: { src: `${BASE}/tone-rain.mp3`, volume: 0.3, loop: true, channel: 'ambience' },
 };

@@ -17,7 +17,7 @@
  * and no store, so the curve is tested without a browser or a speaker.
  */
 
-import { CROWD_DENSITY_BY_HOUR } from '@roomate/content';
+import { CROWD_DENSITY_BY_HOUR, type WeatherId } from '@roomate/content';
 
 /**
  * How quiet the street gets when nobody is out.
@@ -49,4 +49,39 @@ export function crowdShareAt(hour: number): number {
 export function streetGain(hour: number, weatherDensity: number): number {
   const share = Math.min(1, Math.max(0, crowdShareAt(hour) * weatherDensity));
   return STREET_QUIET + (1 - STREET_QUIET) * share;
+}
+
+/**
+ * How loud the rain is, 0 when it is not raining.
+ *
+ * The weather has been simulated end to end for days — it picks the sky,
+ * the fog, the lamps, how many people come out and how fast they walk —
+ * and it has never made a sound. A wet street that sounds exactly like a
+ * dry one is the same fault as a ride nobody ever watched: a rule that
+ * exists in the data and not in the world.
+ *
+ * Overcast gets a little, because a city under a low sky is wetter than a
+ * bright one and the bed is a hiss rather than a downpour; bright gets
+ * none at all, not a whisper, because a bed that never quite stops is a
+ * hiss the player learns to hear through.
+ */
+const RAIN_GAIN: Readonly<Record<WeatherId, number>> = {
+  bright: 0,
+  overcast: 0.12,
+  rain: 0.8,
+};
+
+/**
+ * The gain on the rain bed, 0 to 1.
+ *
+ * Indoors is the caller's business; this only answers for the sky. The
+ * hour matters a little — rain at four in the morning is the same rain,
+ * but a city asleep under it is quieter — so the night takes a fifth off.
+ */
+export function rainGain(hour: number, weather: WeatherId): number {
+  const base = RAIN_GAIN[weather];
+  if (base === 0) return 0;
+  const wrapped = ((hour % 24) + 24) % 24;
+  const night = wrapped < 6 || wrapped >= 22 ? 0.8 : 1;
+  return base * night;
 }

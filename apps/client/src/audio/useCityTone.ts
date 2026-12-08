@@ -20,7 +20,7 @@ import { clockHour, weatherOnDay } from '@roomate/sim';
 import { useGameStore } from '../game/store.ts';
 import { usePlace } from '../world/place/placeStore.ts';
 import { loopSound, setSoundGain, stopSound } from './bus.ts';
-import { streetGain } from './cityTone.ts';
+import { rainGain, streetGain } from './cityTone.ts';
 
 /** Milliseconds between readings. The curve moves over hours, not frames. */
 const INTERVAL_MS = 500;
@@ -30,15 +30,19 @@ const EASE = 0.22;
 
 export function useCityTone(): void {
   const gain = useRef(0);
+  const rain = useRef(0);
 
   useEffect(() => {
     const tick = (): void => {
       const outdoors = usePlace.getState().place === SEED_DISTRICT;
       if (!outdoors) {
-        if (gain.current === 0) return;
+        if (gain.current === 0 && rain.current === 0) return;
         gain.current = 0;
+        rain.current = 0;
         setSoundGain('toneStreet', 0);
         stopSound('toneStreet');
+        setSoundGain('toneRain', 0);
+        stopSound('toneRain');
         return;
       }
       /*
@@ -47,12 +51,16 @@ export function useCityTone(): void {
        * have begun playing at all.
        */
       loopSound('toneStreet');
+      loopSound('toneRain');
       const clock = useGameStore.getState().clock;
       const hour = clockHour(clock) + (clock.minuteOfDay % 60) / 60;
       const weather = weatherOnDay(MARKET_ROW.seed, clock.day);
       const target = streetGain(hour, weather.density);
       gain.current += (target - gain.current) * EASE;
       setSoundGain('toneStreet', gain.current);
+      const wet = rainGain(hour, weather.id);
+      rain.current += (wet - rain.current) * EASE;
+      setSoundGain('toneRain', rain.current);
     };
 
     tick();
@@ -60,8 +68,11 @@ export function useCityTone(): void {
     return () => {
       window.clearInterval(timer);
       gain.current = 0;
+      rain.current = 0;
       setSoundGain('toneStreet', 0);
       stopSound('toneStreet');
+      setSoundGain('toneRain', 0);
+      stopSound('toneRain');
     };
   }, []);
 }

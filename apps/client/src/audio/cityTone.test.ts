@@ -6,7 +6,7 @@
 
 import { describe, expect, it } from 'vitest';
 import { CROWD_DENSITY_BY_HOUR, getWeather } from '@roomate/content';
-import { crowdShareAt, streetGain, STREET_QUIET } from './cityTone.ts';
+import { crowdShareAt, rainGain, streetGain, STREET_QUIET } from './cityTone.ts';
 
 describe('the street, hour by hour', () => {
   it('reads the same curve the crowd is drawn from', () => {
@@ -49,5 +49,34 @@ describe('the street, hour by hour', () => {
     expect(streetGain(13, getWeather('rain').density)).toBeLessThan(
       streetGain(13, getWeather('bright').density),
     );
+  });
+});
+
+describe('the rain bed', () => {
+  it('is silent when the sky is dry', () => {
+    for (let hour = 0; hour < 24; hour += 0.25) {
+      expect(rainGain(hour, 'bright')).toBe(0);
+    }
+  });
+
+  it('is loudest in the rain and faint under cloud', () => {
+    expect(rainGain(13, 'rain')).toBeGreaterThan(rainGain(13, 'overcast'));
+    expect(rainGain(13, 'overcast')).toBeGreaterThan(0);
+  });
+
+  it('never clips', () => {
+    for (const weather of ['bright', 'overcast', 'rain'] as const) {
+      for (let hour = 0; hour < 24; hour += 0.25) {
+        const gain = rainGain(hour, weather);
+        expect(gain).toBeGreaterThanOrEqual(0);
+        expect(gain).toBeLessThanOrEqual(1);
+      }
+    }
+  });
+
+  it('eases off through the small hours and wraps midnight', () => {
+    expect(rainGain(3, 'rain')).toBeLessThan(rainGain(13, 'rain'));
+    expect(rainGain(24, 'rain')).toBeCloseTo(rainGain(0, 'rain'), 6);
+    expect(rainGain(-1, 'rain')).toBeCloseTo(rainGain(23, 'rain'), 6);
   });
 });

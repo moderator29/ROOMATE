@@ -309,6 +309,19 @@ describe('the street is dressed for work', () => {
     expect(changed).toBeGreaterThan(0);
   });
 
+  it('takes the apron off whoever is standing in the queue', () => {
+    /*
+     * A trader's work and a trader's shopping are the same `market` stop,
+     * so without this the queue at a stall came out half in aprons — and
+     * telling the person serving from the person being served is the one
+     * thing the garment exists to do.
+     */
+    const { snapshot } = run('dressed', 11, 600);
+    const queuing = snapshot.people.filter((person) => person.activity === 'queuing');
+    expect(queuing.length).toBeGreaterThan(0);
+    for (const person of queuing) expect(person.workwear).toBeNull();
+  });
+
   it('never dresses a role that has no garment', () => {
     /*
      * One role on this street works at a desk and wears its own coat.

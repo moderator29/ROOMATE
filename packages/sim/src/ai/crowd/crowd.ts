@@ -725,7 +725,16 @@ export function stepCrowd(
       speed: mind.speed,
       activity: mind.activity,
       look: candidate.citizen.look,
-      workwear: workwearFor(candidate.citizen.role, candidate.stop),
+      /*
+       * Somebody standing in a queue is a customer, whatever their day
+       * says. A trader's work and a trader's shopping are the same
+       * `market` stop in the routine, so without this the queue at a
+       * stall came out half in aprons — and the one thing the garment
+       * exists to do is tell the person serving from the person being
+       * served. They put it back on when they walk away.
+       */
+      workwear:
+        mind.activity === 'queuing' ? null : workwearFor(candidate.citizen.role, candidate.stop),
     });
   }
   for (const candidate of candidates) {

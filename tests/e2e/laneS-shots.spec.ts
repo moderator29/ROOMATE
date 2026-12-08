@@ -36,9 +36,20 @@ const PROFILE = JSON.stringify({
   owned: {},
 });
 
-/** The hours the night roles and the townsfolk changed. */
+/**
+ * The hours the night roles, the townsfolk and the work garment changed.
+ *
+ * Nine in the morning is the garment's hour: the hall and the stalls are
+ * open, their keepers are behind their counters, and the traders whose
+ * market stop is their job are on it. Three in the morning is still worth
+ * shooting because it is the hour that used to be empty by construction,
+ * and it is now also the hour the whole garment layer costs nothing —
+ * nobody out at three is on duty but the one trader doing the day's first
+ * trade.
+ */
 const HOURS = [
   { name: 'small-hours', hour: 3 },
+  { name: 'morning-trade', hour: 9 },
   { name: 'afternoon', hour: 13 },
 ] as const;
 

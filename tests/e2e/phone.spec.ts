@@ -88,6 +88,7 @@ test.describe('the phone', () => {
       { id: 'shop', proof: 'shop-screen' },
       { id: 'map', proof: 'map-screen' },
       { id: 'bag', proof: 'inventory-screen' },
+      { id: 'ranks', proof: 'leaderboard-screen' },
       { id: 'events', proof: 'events-screen' },
     ];
 

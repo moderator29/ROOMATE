@@ -30,6 +30,7 @@ import {
   Map as MapIcon,
   MessageSquare,
   Store,
+  Trophy,
   Users,
   X,
 } from 'lucide-react';
@@ -111,6 +112,13 @@ const APPS: readonly AppDef[] = [
     icon: <Backpack {...ICON} aria-hidden />,
     group: 'you',
     target: { route: 'inventory' },
+  },
+  {
+    id: 'ranks',
+    label: t('tab.leaderboard'),
+    icon: <Trophy {...ICON} aria-hidden />,
+    group: 'you',
+    target: { route: 'leaderboard' },
   },
   {
     id: 'events',

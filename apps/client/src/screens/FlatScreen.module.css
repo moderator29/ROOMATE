@@ -119,7 +119,9 @@
  * ladder and the reason for it. SHORT_QUERY in ui/useMediaQuery.ts.
  */
 @media (max-height: 560px) {
+  /* Tucked up under the top bar, which ends at 70px here: every pixel it
+     gives back is a pixel the wheel below it needs. */
   .pause {
-    top: calc(var(--safe-top) + 82px);
+    top: calc(var(--safe-top) + 74px);
   }
 }

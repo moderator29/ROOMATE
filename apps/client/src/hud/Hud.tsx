@@ -19,7 +19,6 @@ import { AlertCard } from './AlertCard.tsx';
 import { ClockPill } from './ClockPill.tsx';
 import { Curtain } from './Curtain.tsx';
 import { CoinPill } from './CoinPill.tsx';
-import { FlatTabs } from './FlatTabs.tsx';
 import { EmoteButton } from './EmoteButton.tsx';
 import { EventSheet } from './EventSheet.tsx';
 import { HudFlags } from './HudFlags.tsx';
@@ -190,11 +189,6 @@ export function Hud({ game, onSettings }: HudProps): React.JSX.Element {
         <EmoteButton game={game} />
         <ActionPrompt game={game} />
       </div>
-
-      {/* The seven-item bar from the board, docked where there is room for
-          it. On a narrow screen this stands down and the button above
-          takes over. */}
-      <FlatTabs place="bottom" />
 
       <Phone />
 

@@ -114,6 +114,20 @@ const RULES: readonly Rule[] = [
     because: 'the bar grew a second row and the only way out sat under it',
   },
   {
+    what: 'the pause button and the actions wheel',
+    a: el('pause-button'),
+    b: el('radial-centre'),
+    /* Found by eye on a 780x360 frame, not by this file: the two circles
+       overlapped by sixteen pixels and no rule was watching them. */
+    because: 'two round buttons touching read as one broken control',
+  },
+  {
+    what: 'the pause button and the ways out',
+    a: el('pause-button'),
+    b: el('way-out'),
+    because: 'the right edge is a ladder, and a rung may not sit on the next',
+  },
+  {
     what: 'the quest card and the top bar',
     a: el('quest-card'),
     b: el('hud-strip'),

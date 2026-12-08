@@ -742,9 +742,16 @@
  * where the camera keeps the raccoon.
  */
 @media (min-width: 600px) and (max-height: 560px) {
-  /* One line, so the band under it is as deep as it can be. */
+  /*
+   * One line, so the band under it is as deep as it can be — and the meters
+   * take a share of the width rather than a fixed 300px. On a 780px phone
+   * that fixed column left the readings beside it 450px to stand in, they
+   * needed nearer 480, and the first thing to give was the household pill:
+   * it shrank under its own contents and "3/4" slid out past its edge onto
+   * the daylight icon.
+   */
   .strip {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 300px);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 32%);
     align-items: center;
   }
 
@@ -756,12 +763,13 @@
   }
 }
 
-/* Wide enough for the docked tab bar: the cards stand on top of it. */
+/*
+ * Widest of all. The cards used to be lifted 92px here to stand clear of a
+ * docked tab bar across the bottom; the phone carries those destinations
+ * now, the bar is gone, and the cards sit down on the bottom edge with the
+ * rest of the interface.
+ */
 @media (min-width: 1000px) {
-  .cards {
-    bottom: calc(var(--safe-bottom) + 92px);
-  }
-
   /* Room for the whole bar on one line, which is what it wanted to be. */
   .strip {
     grid-template-columns: minmax(0, 1fr) minmax(0, 420px);
@@ -1359,8 +1367,20 @@
  * The 560px is SHORT_QUERY in ui/useMediaQuery.ts.
  */
 @media (max-height: 560px) {
+  /*
+   * At 360px of height the four rungs did not fit at full size: the wheel's
+   * 68px button rose into the pause button and the two circles overlapped
+   * by sixteen pixels. The button comes down to 56 here — still well over
+   * the 44px floor — and the point it is centred on drops with it, so the
+   * ladder reads as four separate controls again.
+   */
   .hud > .radial {
-    bottom: calc(var(--safe-bottom) + 216px);
+    bottom: calc(var(--safe-bottom) + 211px);
+  }
+
+  .hud > .radial [data-testid='radial-centre'] {
+    width: 56px;
+    height: 56px;
   }
 
   /*
@@ -1371,5 +1391,6 @@
     grid-auto-flow: column;
     align-items: center;
     gap: var(--s-2);
+    bottom: calc(var(--safe-bottom) + var(--s-3));
   }
 }

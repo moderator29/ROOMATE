@@ -4540,3 +4540,48 @@ on sheet 09 are rejected under `CLAUDE.md` §12 and were not built.
 - [ ] **Speakers and a chest of drawers** are on the sheets and have no
       kind in the data. See `docs/IDEAS.md` — it is content work, not
       geometry work.
+
+---
+
+## Lane P — the platform contract (`CLAUDE.md` §3), 8 December
+
+Audited every line of §3 against what the app really does, then fixed what
+was genuinely missing. Most of it was already built; the list below says
+which, and the proof is in `tests/e2e/platform.spec.ts`, which runs at all
+five sizes.
+
+- [x] **Audit written before any change.** Landscape order, rotate card,
+      safe areas, browser fighting, edge controls, touch-first, side
+      sheets, performance, installable, audio unlock, 44px, 14px.
+- [x] **Already done, left alone** — the five playing sizes
+      (`playwright.config.ts`), the rotate card (`src/overlay/RotateCard.tsx`
+      and the escape hatch on it), the safe-area tokens used in 44 places,
+      no scroll / bounce / selection / double-tap zoom (`styles/global.css`
+      and the viewport meta), controls on the edges (`hud-layout.spec.ts`
+      measures fourteen collision rules), side sheets on short screens
+      (`ui/Sheet.module.css` at `max-height: 560px`), hover only behind
+      `@media (hover: hover)`, pixel ratio capped at 2 and the tab-hidden
+      pause in the three big canvases (`perf/AdaptiveQuality.tsx`), audio
+      unlocked on the first tap (`audio/bus.ts`, called from the Play
+      button), the manifest and five icons.
+- [x] **Fixed: the game was not installable on Android.** Chrome offers no
+      install prompt without a service worker with a fetch handler. Added
+      `apps/client/public/sw.js` (hand-written, no dependency, 4 KB) and
+      `src/platform/registerServiceWorker.ts`, production builds only.
+      Dated in `docs/DECISIONS.md`.
+- [x] **Fixed: three player-facing canvases kept drawing a hidden tab.**
+      The character studio, the kerbside car and the block cutaway had the
+      pixel-ratio cap and not the pause. New `perf/PauseWhenHidden.tsx`,
+      mounted in all three.
+- [x] **Fixed: `mobile-web-app-capable` was missing**, so only Safari read
+      the install hint and Chrome logged a warning.
+- [x] **New `tests/e2e/platform.spec.ts`** — 45 checks across the five
+      sizes, all green. Frames in `docs/screens/platform/`.
+- [ ] **For the screens lane: the title screen overflows a landscape phone
+      once a session is live.** Arrive at `#title` from `#play` and the
+      session pill ("3 in the flat · Day 1, Afternoon") pushes the column
+      to 428px inside a 390px viewport (413 inside 360): the wordmark's
+      crown is cut off the top and SETTINGS / LEADERBOARD off the bottom,
+      and nothing can scroll to them. Loaded directly, `#title` fits.
+      Lane P does not own `src/screens/`. Proof:
+      `docs/screens/platform/title-844x390.png` and `title-780x360.png`.

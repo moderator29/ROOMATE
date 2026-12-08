@@ -32,6 +32,7 @@ import {
   PALETTE,
   type InteriorObjectDef,
 } from '@roomate/content';
+import { PauseWhenHidden } from '../../perf/PauseWhenHidden.tsx';
 import { IconButton, cx, tap } from '../../ui/index.ts';
 import { Scenery } from '../../scene/props/Prop.tsx';
 import { placeParts } from '../../scene/props/shapes.tsx';
@@ -193,6 +194,7 @@ export function BlockView({ hour, here, extras, onClose }: BlockViewProps): Reac
             toneMappingExposure: LIGHTING.exposure,
           }}
         >
+          <PauseWhenHidden />
           <Frame height={model.height} />
           <Lights />
           <Scenery objects={[]} structure={structure} />

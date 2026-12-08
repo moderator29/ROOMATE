@@ -33,6 +33,7 @@ import {
   applyNormalisation,
   measureNormalisation,
 } from '../normaliseCharacter.ts';
+import { PauseWhenHidden } from '../../perf/PauseWhenHidden.tsx';
 import { useRouter } from '../../state/router.ts';
 import { WornItems } from '../WornItems.tsx';
 import { StudioGround } from './StudioGround.tsx';
@@ -289,6 +290,7 @@ export function RaccoonStage({
         camera.lookAt(0, CHARACTER_HEIGHT_M * 0.5, 0);
       }}
     >
+      <PauseWhenHidden resting={animated ? 'always' : 'demand'} />
       <Studio settle={settle} />
       <Model
         characterId={characterId}

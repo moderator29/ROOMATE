@@ -12,6 +12,7 @@ import { useRef } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import type { Group } from 'three';
 import { PALETTE, vehicleKind, type VehicleKindId } from '@roomate/content';
+import { PauseWhenHidden } from '../../perf/PauseWhenHidden.tsx';
 import { FleetParts, useFleetHandle } from './FleetParts.tsx';
 import { writeFleet } from './fleet.ts';
 
@@ -112,6 +113,7 @@ export function KerbCar({
       }}
       data-testid={testId}
     >
+      <PauseWhenHidden />
       <ambientLight intensity={1.5} />
       <directionalLight position={[6, 9, 4]} intensity={1.6} />
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 0]}>

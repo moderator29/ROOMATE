@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import './styles/global.css';
 import { App } from './app/App.tsx';
 import { primeServerUrl } from './net/config.ts';
+import { registerServiceWorker } from './platform/registerServiceWorker.ts';
 
 const container = document.getElementById('root');
 if (!container) throw new Error('No #root element in the page');
@@ -13,6 +14,12 @@ if (!container) throw new Error('No #root element in the page');
  * rejects: with no `/server.json` it leaves the build-time value in charge.
  */
 await primeServerUrl();
+
+/*
+ * The service worker is what makes Chrome offer to install the game, and
+ * what lets an installed copy open offline. It does nothing in dev.
+ */
+registerServiceWorker();
 
 createRoot(container).render(
   <StrictMode>

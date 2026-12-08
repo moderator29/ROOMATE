@@ -2545,3 +2545,41 @@ without touching the backrest, whose height is the founder's open decision.
 When that decision lands, the back wants the same treatment the arms got: a
 cushion line in the lighter red, so it reads as upholstery and not as a
 painted wall.
+
+## From lane P — the platform, 8 December
+
+### 1. An offline screen in the game's own art — **small**
+
+There is now a service worker, so an installed copy opens with no network
+and gets as far as the boot screen before the server lookup fails. The
+honest next step is a card that says the flat is unreachable and offers a
+retry, in the same chrome as the rotate card. Perhaps a dozen lines, and it
+is the difference between "the game is offline" and "the game is broken".
+
+### 2. Offer the install, rather than waiting to be installed — **small**
+
+Chrome fires `beforeinstallprompt` and we drop it. Caught and stashed, the
+title screen could carry a quiet "Add to home screen" next to SETTINGS that
+only appears where the browser says it is possible. It is the single
+cheapest thing that turns a link into an app on someone's phone.
+
+### 3. A screen that keeps the phone awake — **small**
+
+`navigator.wakeLock` on entering the flat and released on leaving it. A
+life sim has long stretches where nobody touches the glass, and a phone
+that dims mid-chore is the most avoidable interruption on the list.
+
+### 4. Measure the frame rate somewhere with a GPU — **medium**
+
+Everything in `perf/` is written against a frame rate nothing in this
+container can produce, so the quality ladder's drop step has never once
+been seen to fire. A single smoke job on a runner with a real GPU, writing
+`fps` and `dpr` from `__roomatePerf` to a file, would turn §3's performance
+line from an intention into a measurement.
+
+### 5. Teach the title screen to be short — **small**
+
+The overflow lane P found is one symptom of a general thing: screens are
+laid out as a centred column and a landscape phone is 390px tall. A
+`useIsShort()` variant of the title layout — two columns, art beside the
+buttons — would fix it properly rather than by shaving a row off.

@@ -302,6 +302,81 @@ test.describe('HUD layout', () => {
     expect(cut, cut.join('\n')).toEqual([]);
   });
 
+  /*
+   * A control half off the screen is a control you cannot press, and on a
+   * phone in landscape the two thumb corners are exactly where the rounded
+   * corners and the home bar eat into the glass. Overlap rules above say
+   * nothing about this: the stick and the action cluster can be clear of
+   * each other and both be hanging off the edge.
+   *
+   * Measured against the safe area, not the viewport, because in landscape
+   * the notch is on a *side* and the inset is the only thing that knows
+   * which side. Where the browser reports no insets — every desktop and the
+   * Playwright phones — this is the viewport, which is the stricter reading.
+   */
+  test('every control the player presses is on screen whole', async ({ page }) => {
+    const viewport = page.viewportSize();
+    if (!viewport) throw new Error('This spec needs a fixed viewport.');
+    await openFlat(page, 'left');
+
+    const cut: string[] = await page.evaluate(`
+      (() => {
+        const out = [];
+        const root = getComputedStyle(document.documentElement);
+        const inset = (side) => {
+          const probe = document.createElement('div');
+          probe.style.cssText = 'position:fixed;width:0;height:0;padding-' + side +
+            ':env(safe-area-inset-' + side + ');';
+          document.body.appendChild(probe);
+          const value = parseFloat(getComputedStyle(probe)['padding' +
+            side.charAt(0).toUpperCase() + side.slice(1)]) || 0;
+          probe.remove();
+          return value;
+        };
+        const safe = {
+          left: inset('left'),
+          right: inset('right'),
+          top: inset('top'),
+          bottom: inset('bottom'),
+        };
+        const hud = document.querySelector('[data-testid="hud"]');
+        if (!hud) return out;
+        for (const el of hud.querySelectorAll('button, a, [role="button"]')) {
+          let hidden = false;
+          for (let node = el; node; node = node.parentElement) {
+            const style = getComputedStyle(node);
+            if (style.visibility === 'hidden' || style.display === 'none') hidden = true;
+            if (Number(style.opacity) < 0.05) hidden = true;
+          }
+          if (hidden) continue;
+          const r = el.getBoundingClientRect();
+          if (r.width < 1 || r.height < 1) continue;
+          const over = [];
+          if (r.left < safe.left - 0.5) over.push('left by ' + Math.round(safe.left - r.left));
+          if (r.top < safe.top - 0.5) over.push('top by ' + Math.round(safe.top - r.top));
+          if (r.right > innerWidth - safe.right + 0.5) {
+            over.push('right by ' + Math.round(r.right - (innerWidth - safe.right)));
+          }
+          if (r.bottom > innerHeight - safe.bottom + 0.5) {
+            over.push('bottom by ' + Math.round(r.bottom - (innerHeight - safe.bottom)));
+          }
+          if (!over.length) continue;
+          const name = el.getAttribute('data-testid') ?? el.getAttribute('aria-label') ?? el.tagName;
+          out.push(name + ' at ' + Math.round(r.x) + ',' + Math.round(r.y) + ' ' +
+            Math.round(r.width) + 'x' + Math.round(r.height) +
+            ' hangs off the ' + over.join(' and ') + 'px');
+        }
+        return out;
+      })()
+    `);
+
+    expect(
+      cut,
+      `${String(viewport.width)}x${String(viewport.height)}: a control you cannot press is ` +
+        `worse than one that is small\n${cut.join('\n')}`,
+    ).toEqual([]);
+  });
+
   test('every touch target in the HUD clears the floor', async ({ page }) => {
     await openFlat(page, 'left');
     const small: string[] = await page.evaluate(`

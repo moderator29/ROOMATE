@@ -18,12 +18,13 @@
  */
 
 import { useState } from 'react';
-import { Bike, Car, Truck } from 'lucide-react';
+import { Car } from 'lucide-react';
 import { formatCoinsFull, tt, type VehicleKindId } from '@roomate/content';
 import { emptyInventory, forecourt, kindOfOwned, openWallet, type VehicleOffer } from '@roomate/sim';
 import { Badge, Button, Chip, CoinChip, EmptyState, Panel, Screen, Sheet } from '../../ui/index.ts';
 import { useGarage } from '../../state/garage.ts';
 import { saleValueMinor } from './saleValue.ts';
+import { VehicleShot } from './VehicleShot.tsx';
 import { useJarClock } from '../../state/jar.ts';
 import { useProfile } from '../../state/profile.ts';
 import { useRouter } from '../../state/router.ts';
@@ -44,15 +45,6 @@ const SIZE_LABEL = {
   medium: tt('yard.size.medium'),
   large: tt('yard.size.large'),
 } as const;
-
-function groupIcon(group: VehicleOffer['kind']): React.JSX.Element {
-  if (group === 'bike') return <Bike size={20} strokeWidth={2.4} aria-hidden />;
-  return group === 'van' ? (
-    <Truck size={20} strokeWidth={2.4} aria-hidden />
-  ) : (
-    <Car size={20} strokeWidth={2.4} aria-hidden />
-  );
-}
 
 /** What the player is doing with the one they are looking at. */
 type Step =
@@ -119,7 +111,6 @@ export function ForecourtScreen(): React.JSX.Element {
   return (
     <Screen
       wide
-      split
       header={
         <SubHeader
           title={tt('yard.title')}
@@ -152,7 +143,7 @@ export function ForecourtScreen(): React.JSX.Element {
           {shown.map((offer) => (
             <li key={offer.id} className={styles.row} data-testid={`offer-${offer.id}`}>
               <div className={styles.head}>
-                <span className={styles.icon}>{groupIcon(offer.kind)}</span>
+                <VehicleShot id={offer.id} name={offer.name} group={offer.kind} />
                 <h3 className={styles.name}>{offer.name}</h3>
                 <CoinChip amountMinor={offer.priceMinor} testId={`price-${offer.id}`} />
               </div>
@@ -269,6 +260,7 @@ export function ForecourtScreen(): React.JSX.Element {
       >
         {open === null ? null : (
           <div className={styles.look}>
+            <VehicleShot id={open.id} name={open.name} group={open.kind} size="look" />
             <p className={styles.line}>{open.line}</p>
             <dl className={styles.facts} data-testid="yard-facts">
               {/* The price belongs with the facts and not only on the

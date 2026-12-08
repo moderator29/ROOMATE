@@ -25,6 +25,18 @@
   list-style: none;
 }
 
+/*
+ * A tablet held sideways is not a tall phone with air beside it. From here
+ * up the catalogue lays itself out across the room it has, so the forecourt
+ * fills the frame instead of running down one side of it.
+ */
+@media (min-width: 768px) {
+  .list {
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    align-items: start;
+  }
+}
+
 .row {
   display: grid;
   gap: var(--s-2);
@@ -40,14 +52,41 @@
   gap: var(--s-2);
 }
 
-.icon {
+/*
+ * The model preview. A render of the vehicle itself, in the paint the first
+ * one you buy arrives in, so a bicycle, a scooter and a motorcycle are three
+ * different pictures and not three copies of one glyph. The frame keeps its
+ * shape before the image has loaded, so a list never jumps as it fills.
+ */
+.shot {
   display: grid;
   place-items: center;
-  width: 32px;
-  height: 32px;
+  flex: none;
+  width: 84px;
+  height: 54px;
+  overflow: hidden;
+  border: var(--outline-w) solid var(--c-night-line);
   border-radius: var(--radius-s);
   background: var(--c-night);
   color: var(--c-gold);
+}
+
+.shotLook {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 232 / 148;
+  overflow: hidden;
+  border: var(--outline-w) solid var(--c-night-line);
+  border-radius: var(--radius-m);
+  background: var(--c-night);
+  color: var(--c-gold);
+}
+
+.shotImage {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 /* The paint it was bought in, which is the garage's own answer. */

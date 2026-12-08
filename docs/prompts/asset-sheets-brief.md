@@ -431,6 +431,12 @@ The character prompts live in `docs/prompts/civic-cast-brief.md` and are already
 written. Use that file for anyone who walks and talks; use this file for
 everything that sits still.
 
+## A mistake worth not repeating
+
+The first nine sheets came back in one message and **four of them were saved one filename out of step** — the tools image landed as `sheet-04-street-furniture.png`, the street furniture as `sheet-03-kitchen.png`, and so on down the line. Nobody noticed for an hour. A lane was briefed to rebuild the kitchen against a sheet of lamp posts and bollards, and a long argument about a postbox and a hydrant was held against a file that did not draw either.
+
+**So: when a batch of sheets arrives, open every single one and name it from what is actually in it.** Never from the order they arrived in. It costs a minute and it cost an hour.
+
 ## When the sheets come back
 
 1. Send them over. I check each sheet for text, logos and anything that places

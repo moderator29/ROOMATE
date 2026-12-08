@@ -1,7 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { MARKET_ROW } from '@roomate/content';
 import { generateDistrict } from './generate.js';
-import { cameraBlockersOf, clearCameraFraction, openCameraYaw } from './camera.js';
+import {
+  cameraBlockersOf,
+  clearCameraFraction,
+  openCameraYaw,
+  type CameraBlocker,
+} from './camera.js';
 
 const layout = generateDistrict(MARKET_ROW);
 const blockers = cameraBlockersOf(layout);
@@ -77,5 +82,26 @@ describe('the camera finds the open street', () => {
       into,
     );
     expect(chosen).not.toBe(into);
+  });
+});
+
+describe('the lens does not skim roofs', () => {
+  /*
+   * A single-storey shop: 3.1 m of wall and a shallow pitch on top. The
+   * founder's frame of 8 December has one of these a metre under the lens,
+   * filling a corner — the camera was "outside" it and still inside the
+   * architecture.
+   */
+  const shop: CameraBlocker = { minX: -6, maxX: 6, minZ: -6, maxZ: 6, top: 3.65 };
+
+  it('counts flying a metre over a shop roof as blocked', () => {
+    const clear = clearCameraFraction([shop], { x: 0, y: 0.9, z: 14 }, { x: 0, y: 3.8, z: -14 });
+    expect(clear).toBeLessThan(1);
+  });
+
+  it('still lets the high stops look down on a six-storey block', () => {
+    const block: CameraBlocker = { minX: -6, maxX: 6, minZ: -6, maxZ: 6, top: 19.2 };
+    const clear = clearCameraFraction([block], { x: 0, y: 0.9, z: 40 }, { x: 0, y: 46, z: -40 });
+    expect(clear).toBe(1);
   });
 });

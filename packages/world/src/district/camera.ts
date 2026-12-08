@@ -16,6 +16,7 @@
  * player — and no three.js, so it is a unit test rather than a screenshot.
  */
 
+import { roofPitchOf } from './kit.js';
 import type { DistrictLayout } from './types.js';
 
 /** A building, as the camera sees it: a footprint with a height on it. */
@@ -28,14 +29,23 @@ export interface CameraBlocker {
   readonly top: number;
 }
 
-/** Every building in the district, as a box the camera must stay out of. */
+/**
+ * Every building in the district, as a box the camera must stay out of.
+ *
+ * **Roof included.** The top used to be the top floor, so a lens that
+ * cleared the walls could still sit inside the pitch above them — and a
+ * roof seen from the inside is an untextured slab across a quarter of the
+ * frame, which is what the founder photographed. The eaves overhang by
+ * 45 cm in the kit, so the footprint grows by half that on each side.
+ */
 export function cameraBlockersOf(layout: DistrictLayout): readonly CameraBlocker[] {
+  const eaves = 0.23;
   return layout.buildings.map((building) => ({
-    minX: building.x - building.width / 2,
-    maxX: building.x + building.width / 2,
-    minZ: building.z - building.depth / 2,
-    maxZ: building.z + building.depth / 2,
-    top: building.floors * building.floorHeight,
+    minX: building.x - building.width / 2 - eaves,
+    maxX: building.x + building.width / 2 + eaves,
+    minZ: building.z - building.depth / 2 - eaves,
+    maxZ: building.z + building.depth / 2 + eaves,
+    top: building.floors * building.floorHeight + roofPitchOf(building),
   }));
 }
 
@@ -45,9 +55,14 @@ export interface Point3 {
   readonly z: number;
 }
 
-function inside(blocker: CameraBlocker, point: Point3, margin: number): boolean {
+function inside(
+  blocker: CameraBlocker,
+  point: Point3,
+  margin: number,
+  headroom: number,
+): boolean {
   return (
-    point.y < blocker.top + margin &&
+    point.y < blocker.top + headroom &&
     point.x > blocker.minX - margin &&
     point.x < blocker.maxX + margin &&
     point.z > blocker.minZ - margin &&
@@ -59,6 +74,26 @@ function inside(blocker: CameraBlocker, point: Point3, margin: number): boolean 
 export const CAMERA_CLEARANCE = {
   /** Metres of air between the lens and a wall. */
   margin: 0.6,
+  /**
+   * Metres of air the lens needs **above** a roof before flying over it
+   * counts as clear.
+   *
+   * Clearing a wall is not the same as clearing a building. The test used
+   * to be the same 0.6 m in every direction, so a lens a metre above a
+   * single-storey shop was "outside" it — and a roof a metre under the
+   * lens is not a roof any more, it is a brown rectangle across a quarter
+   * of the frame. That is the slab in the corners of
+   * `docs/screens/street/day-corner-shop-844x390.png`, and it is the same
+   * complaint as the facade: the camera is in the architecture.
+   *
+   * A street camera belongs over the street. Three and a half metres is
+   * taller than the gap between a shop's roof and the lens at the close
+   * stops, so over a low building the march pulls the lens back in towards
+   * the raccoon until it is over the road again — and it is far smaller
+   * than the clearance the neighbourhood and city stops have over a
+   * six-storey block, which are meant to look down on roofs and still do.
+   */
+  roofHeadroom: 3.5,
   /** Steps along the way out. Eight is a pace and a half at a wide stop. */
   samples: 10,
   /**
@@ -107,7 +142,7 @@ export function clearCameraFraction(
       y: look.y + offset.y * t,
       z: look.z + offset.z * t,
     };
-    if (near.some((blocker) => inside(blocker, at, clearance.margin))) {
+    if (near.some((blocker) => inside(blocker, at, clearance.margin, clearance.roofHeadroom))) {
       clear = (step - 1) / clearance.samples;
       break;
     }

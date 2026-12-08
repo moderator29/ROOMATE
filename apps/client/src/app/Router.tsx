@@ -32,6 +32,8 @@ import { WorkScreen } from '../screens/work/index.ts';
 import { LifeScreen, useLifeInStep } from '../screens/life/index.ts';
 import { LarderScreen } from '../screens/larder/index.ts';
 import { SceneLoading } from './SceneLoading.tsx';
+import { lockLandscape } from './orientationLock.ts';
+import { RotateCard } from '../overlay/RotateCard.tsx';
 import { useProfile } from '../state/profile.ts';
 import { useSettingsEffects } from '../state/settings.ts';
 import { useStartRoute } from '../state/welcome.ts';
@@ -194,6 +196,26 @@ export function Router(): React.JSX.Element {
   useLifeInStep();
   const [leaving, setLeaving] = useState<Route | null>(null);
   const shown = useRef(route);
+  const orientation = useProfile((s) => s.settings.orientation);
+
+  /*
+   * The one chance the web gives us to keep the phone sideways: a lock is
+   * only legal in full screen and full screen is only legal on a gesture,
+   * so it is asked for on the first tap of the session and never again.
+   * Android in a tab is the only place it does anything — an installed
+   * Android app gets it from the manifest, and no iPhone can be turned by
+   * a web page at all. Failure is the normal case and is swallowed.
+   */
+  useEffect(() => {
+    if (orientation !== 'landscape') return;
+    const ask = (): void => {
+      void lockLandscape();
+    };
+    window.addEventListener('pointerdown', ask, { once: true });
+    return () => {
+      window.removeEventListener('pointerdown', ask);
+    };
+  }, [orientation]);
 
   useEffect(() => startRouteSync(), []);
 
@@ -234,6 +256,9 @@ export function Router(): React.JSX.Element {
       <div key={route} className={cx(styles.page, back ? styles.inBack : styles.inForward)}>
         <Page route={route} />
       </div>
+      {/* Over every screen: a phone held upright is asked to turn, unless
+          its owner has said they would rather play that way. */}
+      <RotateCard />
       <SaveNotice />
       {/* The card at the end of a sim day, over whatever screen is up. */}
       <LightsOut />

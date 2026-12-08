@@ -23,11 +23,14 @@ import {
   DEFAULT_CHARACTER_ID,
   DEFAULT_PERSONALITY_ID,
   PERSONALITIES,
+  CAMERA_VIEW_ORDER,
+  DEFAULT_CAMERA_VIEW,
   PURSE,
   WEAR_SLOTS,
   equip,
   t,
   unequip,
+  type CameraViewId,
   type CharacterBuild,
   type Outfit,
   type PersonalityId,
@@ -57,6 +60,18 @@ export type TextSize = (typeof TEXT_SIZES)[number];
 /** Which bottom corner the thumb stick sits in. */
 export const STICK_SIDES = ['left', 'right'] as const;
 
+/**
+ * Which way the player holds the phone.
+ *
+ * Landscape is the default and the way the game is built; upright is an
+ * opt-in the founder asked for on 2026-12-08, reachable from the rotate
+ * card itself as well as from Settings. It does not lay a screen out — the
+ * stylesheets answer the viewport, not this — it decides whether a phone
+ * held upright is asked to turn or simply played.
+ */
+export const ORIENTATIONS = ['landscape', 'portrait'] as const;
+export type OrientationChoice = (typeof ORIENTATIONS)[number];
+
 /** Who may reach the player about coins. Same three on both Den rows. */
 export const REACH_CHOICES = ['anyone', 'friends', 'nobody'] as const;
 export type ReachChoice = (typeof REACH_CHOICES)[number];
@@ -75,6 +90,17 @@ export const displayNameSchema = z
   .min(DISPLAY_NAME_MIN)
   .max(DISPLAY_NAME_MAX)
   .regex(DISPLAY_NAME_PATTERN);
+
+/**
+ * `CAMERA_VIEW_ORDER` is a readonly array, and zod's enum wants a tuple with
+ * a first element. Same shape as the personality enum below it.
+ */
+const [firstCameraView, ...otherCameraViews] = CAMERA_VIEW_ORDER;
+if (firstCameraView === undefined) throw new Error('No camera views are defined.');
+const CAMERA_VIEW_ORDER_TUPLE: readonly [CameraViewId, ...CameraViewId[]] = [
+  firstCameraView,
+  ...otherCameraViews,
+];
 
 const personalityIds = PERSONALITIES.map((p) => p.id);
 const [firstPersonality, ...otherPersonalities] = personalityIds;
@@ -107,6 +133,10 @@ const settingsSchema = z
     textSize: z.enum(TEXT_SIZES).catch('regular'),
     /** Which bottom corner the thumb stick sits in. */
     stickSide: z.enum(STICK_SIDES).catch('left'),
+    /** Sideways or upright. Sideways is the game; upright is allowed. */
+    orientation: z.enum(ORIENTATIONS).catch('landscape'),
+    /** The named camera view, over the one ladder in `packages/content`. */
+    cameraView: z.enum(CAMERA_VIEW_ORDER_TUPLE).catch(DEFAULT_CAMERA_VIEW),
     highContrast: z.boolean().catch(false),
     /** The two audio switches behind the volumes. Off means silent, not quiet. */
     music: z.boolean().catch(true),
@@ -128,6 +158,8 @@ const settingsSchema = z
     haptics: true,
     textSize: 'regular',
     stickSide: 'left',
+    orientation: 'landscape',
+    cameraView: DEFAULT_CAMERA_VIEW,
     highContrast: false,
     music: true,
     sound: true,
@@ -287,6 +319,8 @@ const DEFAULTS: PersistedProfile = {
     haptics: true,
     textSize: 'regular',
     stickSide: 'left',
+    orientation: 'landscape',
+    cameraView: DEFAULT_CAMERA_VIEW,
     highContrast: false,
     music: true,
     sound: true,

@@ -22,14 +22,6 @@
   color: var(--c-gold);
 }
 
-/* The one instruction, before anything else on the screen. */
-.lead {
-  margin: 0 0 var(--s-3);
-  font-family: var(--font-display);
-  font-size: var(--t-body);
-  color: var(--c-cream);
-}
-
 .note {
   font-size: var(--t-small);
   color: var(--c-cream-soft);
@@ -149,10 +141,15 @@
   pointer-events: none;
 }
 
-/* The pin itself: gold where you are, cream where you are aiming. */
+/*
+ * The pin itself: gold where you are, cream where you are aiming, and ink
+ * everywhere else. Ink because the land it stands on is one of six tints
+ * and three of them are within a hair of the panel colour — a pin the
+ * colour of its own ground is not a pin.
+ */
 .planPin {
-  fill: var(--c-night-lift);
-  stroke: var(--c-cream-soft);
+  fill: var(--c-ink);
+  stroke: var(--c-cream);
   transition:
     fill 160ms ease-in-out,
     stroke 160ms ease-in-out;

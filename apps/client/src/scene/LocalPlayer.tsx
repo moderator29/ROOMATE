@@ -15,6 +15,7 @@ import type { Outfit } from '@roomate/content';
 import { CharacterRig, type Motion } from './CharacterRig.tsx';
 import type { InputSource } from '../input/useInput.ts';
 import { perfStats } from '../perf/stats.ts';
+import { playerFacing } from './cameraView.ts';
 import type { AnimHint } from '@roomate/content';
 import type { Gesture, RestFrame } from '@roomate/sim';
 
@@ -125,6 +126,9 @@ export function LocalPlayer({
     motion.current.z = next.z;
     motion.current.facing = next.facing;
     motion.current.speed = next.speed;
+    // The camera reads this when the player has chosen a view that sits
+    // behind the shoulder. One write a frame, no re-render.
+    playerFacing.radians = next.facing;
     motion.current.action = action;
     motion.current.rest = rest;
     motion.current.gesture = gesture;

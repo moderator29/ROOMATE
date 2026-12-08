@@ -24,9 +24,11 @@ import { Vector3 } from 'three';
 import {
   CAMERA,
   CAMERA_FEEL,
+  CAMERA_VIEWS,
   CAMERA_ZOOM,
   ladderIndexOf,
   ZOOM_LEVEL,
+  type CameraViewId,
   type CameraZoom,
 } from '@roomate/content';
 import { useZoomGesture } from '../input/useZoomGesture.ts';
@@ -43,7 +45,7 @@ import {
   pitchForAspect,
 } from './cameraFraming.ts';
 import { framingAt, readableCeiling } from './cameraLadder.ts';
-import { cameraView, setCameraLevel, topReachableIndex } from './cameraView.ts';
+import { cameraView, playerFacing, setCameraLevel, topReachableIndex } from './cameraView.ts';
 import { PlayerLocator } from './PlayerLocator.tsx';
 import './worldMarks.css';
 
@@ -128,7 +130,19 @@ export function CameraRig({
   /** The last world-mark opacity written to the document. */
   const marks = useRef(1);
 
+  /** The bearing the camera is actually at, easing towards the one it wants. */
+  const easedYaw = useRef<number>(CAMERA.yaw);
+  /** The chosen view as it was last seen, so a change commands a stop. */
+  const lastView = useRef<CameraViewId | null>(null);
+
   const reducedMotion = useProfile((s) => s.settings.reducedMotion);
+  /*
+   * The player's camera view, from Settings. Changing it re-renders this
+   * component once and the next frame is already shot the new way: no
+   * reload, no cut, which is what the founder asked for on 2026-12-08.
+   */
+  const viewId = useProfile((s) => s.settings.cameraView);
+  const view = CAMERA_VIEWS[viewId];
   // One re-render when a chore starts and one when it ends, not one a tick.
   const interacting = useGameStore((s) => s.action !== null);
 
@@ -142,6 +156,18 @@ export function CameraRig({
       lastZoom.current = zoom;
       gesture.current.position = ladderIndexOf(ZOOM_LEVEL[zoom]);
       gesture.current.movedAt = 0;
+    }
+
+    // Picking a view in Settings is the same kind of command: it moves the
+    // player's own position to the stop that view rests at, and they can
+    // pinch away from it immediately afterwards.
+    if (lastView.current !== viewId) {
+      const first = lastView.current === null;
+      lastView.current = viewId;
+      if (!first) {
+        gesture.current.position = ladderIndexOf(view.restLevel);
+        gesture.current.movedAt = 0;
+      }
     }
 
     let framed: number;
@@ -187,8 +213,17 @@ export function CameraRig({
       const pushEase = 1 - Math.exp((-delta * 1000) / CAMERA_FEEL.interactionPushMs);
       easedPush.current += (pushWanted - easedPush.current) * pushEase;
 
-      pitch = framing.pitch;
-      framed = clampDistance(framing.distance * easedPush.current, pitch, t[1], size.height);
+      // The chosen view is an adjustment on top of the ladder, not a second
+      // camera: the stop still decides the framing and the clamps still have
+      // the last word, so no view can put the lens inside a wall or lose the
+      // raccoon off the end of the screen.
+      pitch = Math.min(Math.max(framing.pitch + view.pitchOffset, 4), 88);
+      framed = clampDistance(
+        framing.distance * easedPush.current * view.distanceScale,
+        pitch,
+        t[1],
+        size.height,
+      );
     }
 
     // Frame-rate independent easing: the same smoothing time whether the
@@ -202,7 +237,7 @@ export function CameraRig({
       ? 1
       : followFraction(
           wantedPoint.current.distanceTo(look.current),
-          CAMERA_FEEL.deadzone,
+          CAMERA_FEEL.deadzone * view.slackScale,
           CAMERA_FEEL.deadzoneFalloff,
         );
     // The far plane follows the ladder, so climbing above the building does
@@ -213,8 +248,25 @@ export function CameraRig({
       camera.updateProjectionMatrix();
     }
 
+    /*
+     * The bearing. A fixed view keeps the house angle the apartment
+     * references are shot at; a view that follows the shoulder swings round
+     * to sit behind the raccoon — his facing plus half a turn — and eases
+     * there on its own clock, so turning on the spot does not whip the room
+     * around. `shortestTurn` is in degrees here rather than radians because
+     * everything else in this file's camera maths already is.
+     */
+    const wantedYaw =
+      manual || !view.followsFacing ? CAMERA.yaw : (playerFacing.radians * 180) / Math.PI + 180;
+    if (view.yawEaseMs <= 0 || reducedMotion) {
+      easedYaw.current = wantedYaw;
+    } else {
+      const turn = ((wantedYaw - easedYaw.current + 540) % 360) - 180;
+      easedYaw.current += turn * (1 - Math.exp((-delta * 1000) / view.yawEaseMs));
+    }
+
     look.current.lerp(wantedPoint.current, ease * slack);
-    desired.current.copy(look.current).add(cameraOffset(framed, pitch));
+    desired.current.copy(look.current).add(cameraOffset(framed, pitch, easedYaw.current));
     camera.position.lerp(desired.current, ease);
     camera.lookAt(look.current);
 

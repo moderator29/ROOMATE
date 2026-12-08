@@ -11,13 +11,15 @@ import {
   feedback,
   hapticsSupported,
 } from '../ui/index.ts';
-import { t } from '@roomate/content';
+import { CAMERA_VIEW_ORDER, t, type CameraViewId } from '@roomate/content';
 import { unlockAudio } from '../audio/index.ts';
 import {
   GRAPHICS_QUALITIES,
+  ORIENTATIONS,
   TEXT_SIZES,
   useProfile,
   type GraphicsQuality,
+  type OrientationChoice,
   type TextSize,
 } from '../state/profile.ts';
 import { useRouter } from '../state/router.ts';
@@ -36,6 +38,30 @@ const TEXT_LABEL: Record<TextSize, string> = {
   regular: t('settings.text.regular'),
   large: t('settings.text.large'),
   larger: t('settings.text.larger'),
+};
+
+const ORIENTATION_LABEL: Record<OrientationChoice, string> = {
+  landscape: t('settings.orientation.sideways'),
+  portrait: t('settings.orientation.upright'),
+};
+
+/**
+ * The named camera views, in the order `packages/content` lists them. The
+ * tuning behind each one lives there; this is only what they are called and
+ * the line that says what picking one does.
+ */
+const CAMERA_LABEL: Record<CameraViewId, string> = {
+  overRoom: t('settings.camera.overRoom'),
+  overShoulder: t('settings.camera.overShoulder'),
+  upHigh: t('settings.camera.upHigh'),
+  closeIn: t('settings.camera.closeIn'),
+};
+
+const CAMERA_HINT: Record<CameraViewId, string> = {
+  overRoom: t('settings.camera.overRoom.hint'),
+  overShoulder: t('settings.camera.overShoulder.hint'),
+  upHigh: t('settings.camera.upHigh.hint'),
+  closeIn: t('settings.camera.closeIn.hint'),
 };
 
 /**
@@ -77,6 +103,59 @@ export function SettingsScreen(): React.JSX.Element {
         />
       }
     >
+      <div className={styles.columns}>
+        {/*
+         * How you hold it, and what the camera does. Both change the live
+         * game the moment they are picked: the orientation choice decides
+         * whether a phone held upright is asked to turn, and the camera
+         * view is read every frame by the rig.
+         */}
+        <Panel title={t('settings.screen.heading')}>
+          <div className={styles.group}>
+            <span className={styles.label}>{t('settings.orientation.label')}</span>
+            <div className={styles.segments}>
+              <SegmentedControl
+                label={t('settings.orientation.label')}
+                options={ORIENTATIONS.map((how) => ({ id: how, label: ORIENTATION_LABEL[how] }))}
+                value={settings.orientation}
+                onChange={(how) => {
+                  setSetting('orientation', how);
+                }}
+                block
+                testId="orientation-control"
+              />
+            </div>
+            <p className={styles.note}>{t('settings.orientation.note')}</p>
+          </div>
+        </Panel>
+
+        <Panel title={t('settings.camera.heading')}>
+          <div className={styles.group}>
+            <span className={styles.label}>{t('settings.camera.label')}</span>
+            <div className={styles.segments}>
+              <SegmentedControl
+                label={t('settings.camera.label')}
+                options={CAMERA_VIEW_ORDER.map((view) => ({
+                  id: view,
+                  label: CAMERA_LABEL[view],
+                }))}
+                value={settings.cameraView}
+                onChange={(view) => {
+                  setSetting('cameraView', view);
+                }}
+                block
+                testId="camera-view-control"
+              />
+            </div>
+            {/* What the chosen view does, in one line that changes with it. */}
+            <p className={styles.note} data-testid="camera-view-hint">
+              {CAMERA_HINT[settings.cameraView]}
+            </p>
+            <p className={styles.note}>{t('settings.camera.note')}</p>
+          </div>
+        </Panel>
+      </div>
+
       <div className={styles.columns}>
         <Panel title={t('settings.sound.heading')}>
           <div className={styles.group}>

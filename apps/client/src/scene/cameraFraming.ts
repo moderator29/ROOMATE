@@ -39,10 +39,21 @@ export function pitchForAspect(aspect: number): number {
   return pitchPortrait + (pitchLandscape - pitchPortrait) * clamped;
 }
 
-/** Where the camera sits for a given focus point and distance. */
-export function cameraOffset(distance: number, pitchDegrees: number): Vector3 {
+/**
+ * Where the camera sits for a given focus point and distance.
+ *
+ * `yawDegrees` is the compass bearing of the offset, 0 towards +Z, turning
+ * the same way as a raccoon's facing. It defaults to the house bearing in
+ * `CAMERA.yaw`, which every apartment reference is shot at; a camera view
+ * that follows the player passes their own bearing instead.
+ */
+export function cameraOffset(
+  distance: number,
+  pitchDegrees: number,
+  yawDegrees: number = CAMERA.yaw,
+): Vector3 {
   const pitch = pitchDegrees * DEG;
-  const yaw = CAMERA.yaw * DEG;
+  const yaw = yawDegrees * DEG;
   const horizontal = Math.cos(pitch) * distance;
   return new Vector3(
     Math.sin(yaw) * horizontal,

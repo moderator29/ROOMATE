@@ -310,8 +310,15 @@ export function MapScreen(): React.JSX.Element {
         ) : null}
       </div>
 
-      {/* The instruction, once, across the top. */}
-      <p className={styles.lead}>{t('map.lead')}</p>
+      {/*
+        The instruction, once, across the top — and only where it is true.
+        Inside the flat there is no fare to see, and mid-journey the screen
+        refuses to open a place at all, so in both cases it says nothing
+        rather than asking for something that will not happen.
+      */}
+      {travelling || view?.parent?.id === HOME_UNIT ? null : (
+        <p className={styles.lead}>{t('map.lead')}</p>
+      )}
 
       <div ref={plan} className={styles.planTop}>
         <Panel

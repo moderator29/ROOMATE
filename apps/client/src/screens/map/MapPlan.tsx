@@ -146,15 +146,28 @@ export function MapPlan({
         if (box === null) return null;
         const centreX = box.x + box.width / 2;
         const centreZ = box.z + box.depth / 2;
-        const r = unit * 0.032;
-        // The point of the pin is the place; the head sits above it.
-        const tip = centreZ + Math.min(box.depth / 2, r * 1.4);
-        const head = tip - r * 2.5;
+        /*
+         * The pin never leaves the land it marks. A pin that climbed out of
+         * its own box would be clipped by the edge of the plan at the top
+         * row, and — because the markers take no pointer events — a tap on
+         * one that hung over a neighbour would open the neighbour. So it is
+         * shrunk until the whole of it, shoulder badge included, stands
+         * inside its own box.
+         */
+        const r = Math.min(unit * 0.032, box.depth / 3.6, box.width / 2.8);
+        const top = centreZ - r * 1.75;
+        const head = top + r;
+        const tip = top + r * 3.5;
         const here = counts.get(place.id) ?? 0;
-        // A name wider than the land it names is a name across its
-        // neighbour. Every place is written out in full in the list below,
-        // so a tight one simply keeps its pin.
-        const named = place.name.length * labelSize * LETTER_SHARE <= box.width * 1.5;
+        /*
+         * A name wider than the land it names is a name across its
+         * neighbour, and a name below a pin that fills its box is a name on
+         * the next place down. Every place is written out in full in the
+         * list below the plan, so a tight one simply keeps its pin.
+         */
+        const named =
+          place.name.length * labelSize * LETTER_SHARE <= box.width &&
+          box.z + box.depth - tip >= labelSize * 1.7;
         return (
           <g key={`${place.id}-pin`} className={styles.planLabel}>
             <path

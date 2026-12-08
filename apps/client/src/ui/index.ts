@@ -71,7 +71,17 @@ export {
 } from './haptics.ts';
 export { useCountUp } from './useCountUp.ts';
 export { useFlashOnChange, type FlashDirection } from './useFlashOnChange.ts';
-export { ROOM_QUERY, useIsRoomy, useIsWide, useMediaQuery, WIDE_QUERY } from './useMediaQuery.ts';
+export {
+  ROOM_QUERY,
+  SHORT_QUERY,
+  UPRIGHT_QUERY,
+  useIsRoomy,
+  useIsShort,
+  useIsUpright,
+  useIsWide,
+  useMediaQuery,
+  WIDE_QUERY,
+} from './useMediaQuery.ts';
 export { prefersReducedMotion, useReducedMotion } from './useReducedMotion.ts';
 export { usePresence, type Presence, type PresenceState } from './usePresence.ts';
 export { vars } from './style.ts';

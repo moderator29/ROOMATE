@@ -16,6 +16,19 @@
   display: none;
 }
 
+/*
+ * The one instruction, across the top of the whole screen — so it spans
+ * both columns where the screen splits in two, rather than taking a cell of
+ * its own and pushing the plan into the other one.
+ */
+.lead {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--t-body);
+  color: var(--c-cream);
+}
+
 /* The plan's own wrapper, so a new view can be scrolled to the top. */
 .planTop {
   scroll-margin-top: var(--s-3);

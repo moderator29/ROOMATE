@@ -74,3 +74,15 @@
   padding-left: var(--s-1);
   padding-right: var(--s-1);
 }
+
+/*
+ * A phone held sideways: three panels across instead of two, so the first
+ * screenful carries the whole of Screen, Camera and Sound rather than one
+ * and a half panels and a scroll bar. SHORT_QUERY, ui/useMediaQuery.ts.
+ */
+@media (max-height: 560px) and (min-width: 768px) {
+  .columns {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--s-4);
+  }
+}

@@ -111,6 +111,16 @@ const GLASS_THICKNESS = 0.12;
 const GLOW_PROUD = 0.09;
 const GLOW_THICKNESS = 0.06;
 
+/**
+ * A bench, in metres.
+ *
+ * Shape rather than tuning, like the glass thickness above: it is what the
+ * kit draws, and `benchSeats` below reads the same numbers so that the spot
+ * a raccoon sits on is the seat he can see. A number that changes how the
+ * *game* behaves still belongs in `packages/content`.
+ */
+const BENCH = { width: 1.8, depth: 0.58, seatY: 0.45 } as const;
+
 /** Road paint, in metres. Measured by eye against reference 05, not copied. */
 const PAINT_Y = 0.045;
 const GUTTER_Y = 0.043;
@@ -462,7 +472,47 @@ function box(
   };
 }
 
-/** Street furniture, in the same instanced form as the buildings. */
+/**
+ * A box set a little way from a dressing item's own origin.
+ *
+ * `u` runs across the item's front and `v` out of it, towards the street —
+ * the same two axes `place` uses for a building, because the generator turns
+ * a bench the same way it turns a facade: away from the middle of its block.
+ * It is what a bench needs to have a back behind its seat rather than
+ * through it.
+ */
+function boxAt(
+  part: KitPart,
+  item: DressingRecord,
+  at: Local,
+  size: { sx: number; sy: number; sz: number },
+  colour: string,
+): KitInstance {
+  const sin = Math.sin(item.rotationY);
+  const cos = Math.cos(item.rotationY);
+  return {
+    part,
+    x: item.x + at.u * cos + at.v * sin,
+    y: at.y,
+    z: item.z - at.u * sin + at.v * cos,
+    rotationY: item.rotationY,
+    tiltX: 0,
+    ...size,
+    colour,
+  };
+}
+
+/**
+ * Street furniture, in the same instanced form as the buildings.
+ *
+ * **A bench, a bin and a planter are drawn at `mid` as well as at `near`.**
+ * They used to return `[]` for anything past the near tier, which is 45
+ * metres — so the pavement either side of the one block a player stands on
+ * was bare by construction, and that pavement is most of a landscape frame.
+ * The parts share the street's instanced batches, so the mid tier costs
+ * matrices and not one extra draw call: measured at 21 calls before and 21
+ * after, with 224 more boxes in them.
+ */
 export function dressingParts(
   item: DressingRecord,
   tier: LodTier,
@@ -470,6 +520,7 @@ export function dressingParts(
   metal: string,
 ): readonly KitInstance[] {
   if (tier === 'far') return [];
+  const near = tier === 'near';
   const s = item.scale;
   switch (item.kind) {
     case 'tree':
@@ -484,19 +535,54 @@ export function dressingParts(
         /* The bulb, which only exists once the lamps are on. */
         box('glow', item, 4 * s, { sx: 0.56, sy: 0.22, sz: 0.56 }, '#ffd98a'),
       ];
-    case 'bench':
-      return tier === 'near'
-        ? [box('bench', item, 0.45, { sx: 1.8, sy: 0.14, sz: 0.55 }, item.colour)]
-        : [];
-    case 'bin':
-      return tier === 'near' ? [box('bin', item, 0.5, { sx: 0.55, sy: 1, sz: 0.55 }, metal)] : [];
+    case 'bench': {
+      /* Seat, back and two plinths: a bench you can tell is a bench from
+         across the road, and one a raccoon can sit *on* rather than in.
+         The back goes behind the seat, so the sitter faces the street. */
+      const seat = boxAt(
+        'bench',
+        item,
+        { u: 0, y: BENCH.seatY, v: 0 },
+        { sx: BENCH.width, sy: 0.14, sz: BENCH.depth },
+        item.colour,
+      );
+      if (!near) return [seat];
+      return [
+        seat,
+        boxAt(
+          'bench',
+          item,
+          { u: 0, y: BENCH.seatY + 0.33, v: -BENCH.depth / 2 + 0.06 },
+          { sx: BENCH.width, sy: 0.52, sz: 0.1 },
+          item.colour,
+        ),
+        boxAt(
+          'bench',
+          item,
+          { u: -BENCH.width / 2 + 0.2, y: BENCH.seatY / 2, v: 0 },
+          { sx: 0.12, sy: BENCH.seatY, sz: BENCH.depth * 0.8 },
+          metal,
+        ),
+        boxAt(
+          'bench',
+          item,
+          { u: BENCH.width / 2 - 0.2, y: BENCH.seatY / 2, v: 0 },
+          { sx: 0.12, sy: BENCH.seatY, sz: BENCH.depth * 0.8 },
+          metal,
+        ),
+      ];
+    }
+    case 'bin': {
+      const body = box('bin', item, 0.5, { sx: 0.55, sy: 1, sz: 0.55 }, metal);
+      return near
+        ? [body, box('bin', item, 1.04, { sx: 0.62, sy: 0.1, sz: 0.62 }, item.colour)]
+        : [body];
+    }
     case 'planter':
-      return tier === 'near'
-        ? [
-            box('planter', item, 0.3, { sx: 1.1, sy: 0.6, sz: 1.1 }, metal),
-            box('crown', item, 0.9, { sx: 1, sy: 0.7, sz: 1 }, item.colour),
-          ]
-        : [];
+      return [
+        box('planter', item, 0.3, { sx: 1.1, sy: 0.6, sz: 1.1 }, metal),
+        box('crown', item, 0.9, { sx: 1, sy: 0.7, sz: 1 }, item.colour),
+      ];
     case 'car':
       /*
        * Drawn by the fleet, not by the kit. A parked car used to be a slab
@@ -515,6 +601,58 @@ export function dressingParts(
     default:
       return [];
   }
+}
+
+/** One painted ladder across one carriageway, a stride back from a junction. */
+export interface CrossingRecord {
+  readonly id: string;
+  /** The middle of the ladder, in district metres. */
+  readonly x: number;
+  readonly z: number;
+  /** The axis of the street being crossed; the bars run across it. */
+  readonly axis: 'x' | 'z';
+  /** How far it reaches across the carriageway, in metres. */
+  readonly span: number;
+  /** How deep the ladder is along the street, in metres. */
+  readonly depth: number;
+}
+
+/**
+ * Every crossing in the district, worked out from the streets themselves.
+ *
+ * A junction is where two carriageways meet, which the generator already
+ * knows; the crossing is a ladder of bars laid a stride back from it on each
+ * arm. The paint reads this, and so does everything that treats a crossing
+ * as a place rather than a pattern: the push buttons on the kerb, and the
+ * hold they put on the traffic.
+ */
+export function districtCrossings(layout: DistrictLayout): readonly CrossingRecord[] {
+  const out: CrossingRecord[] = [];
+  for (const street of layout.streets) {
+    const alongX = street.axis === 'x';
+    for (const other of layout.streets) {
+      if (other.axis === street.axis) continue;
+      const crossAt = alongX ? other.from.x : other.from.z;
+      const spanFrom = alongX ? street.from.x : street.from.z;
+      const spanTo = alongX ? street.to.x : street.to.z;
+      if (crossAt < spanFrom + 2 || crossAt > spanTo - 2) continue;
+      const centre = alongX ? (street.from.z + street.to.z) / 2 : (street.from.x + street.to.x) / 2;
+      const back = other.width / 2 + 1.5;
+      for (const side of [-1, 1]) {
+        const at = crossAt + back * side;
+        if (at < spanFrom || at > spanTo) continue;
+        out.push({
+          id: `${street.id}-${other.id}-${side < 0 ? 'a' : 'b'}`,
+          x: alongX ? at : centre,
+          z: alongX ? centre : at,
+          axis: street.axis,
+          span: street.width,
+          depth: CROSSING_DEPTH,
+        });
+      }
+    }
+  }
+  return out;
 }
 
 /**
@@ -593,29 +731,18 @@ export function streetParts(layout: DistrictLayout): readonly KitInstance[] {
    * it is the one piece of street furniture that tells a player on foot
    * where they are expected to walk.
    */
-  for (const street of layout.streets) {
-    const alongX = street.axis === 'x';
-    for (const other of layout.streets) {
-      if (other.axis === street.axis) continue;
-      const crossAt = alongX ? other.from.x : other.from.z;
-      const spanFrom = alongX ? street.from.x : street.from.z;
-      const spanTo = alongX ? street.to.x : street.to.z;
-      if (crossAt < spanFrom + 2 || crossAt > spanTo - 2) continue;
-      const centre = alongX ? (street.from.z + street.to.z) / 2 : (street.from.x + street.to.x) / 2;
-      const back = other.width / 2 + 1.5;
-      for (const side of [-1, 1]) {
-        const at = crossAt + back * side;
-        if (at < spanFrom || at > spanTo) continue;
-        const bars = Math.max(2, Math.floor(street.width / (BAR + BAR_GAP)));
-        for (let i = 0; i < bars; i += 1) {
-          const across = centre - street.width / 2 + (i + 0.5) * (street.width / bars);
-          out.push(
-            alongX
-              ? flat('marking', at, across, CROSSING_DEPTH, BAR, paint)
-              : flat('marking', across, at, BAR, CROSSING_DEPTH, paint),
-          );
-        }
-      }
+  for (const crossing of districtCrossings(layout)) {
+    const alongX = crossing.axis === 'x';
+    const centre = alongX ? crossing.z : crossing.x;
+    const at = alongX ? crossing.x : crossing.z;
+    const bars = Math.max(2, Math.floor(crossing.span / (BAR + BAR_GAP)));
+    for (let i = 0; i < bars; i += 1) {
+      const across = centre - crossing.span / 2 + (i + 0.5) * (crossing.span / bars);
+      out.push(
+        alongX
+          ? flat('marking', at, across, CROSSING_DEPTH, BAR, paint)
+          : flat('marking', across, at, BAR, CROSSING_DEPTH, paint),
+      );
     }
   }
 

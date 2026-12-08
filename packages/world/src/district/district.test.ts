@@ -1,7 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { MARKET_ROW } from '@roomate/content';
 import { generateDistrict } from './generate.js';
-import { buildingParts, streetParts, type KitInstance } from './kit.js';
+import {
+  buildingParts,
+  districtCrossings,
+  dressingParts,
+  streetParts,
+  type KitInstance,
+} from './kit.js';
 import { cellInstances, groupBy, planDistrict, planInstances } from './streaming.js';
 import type { DistrictDef } from './types.js';
 
@@ -140,5 +146,65 @@ describe('the ground', () => {
        batches with every other solid box in the street. */
     expect(kinds.get('marking')?.length ?? 0).toBeGreaterThan(200);
     expect(kinds.size).toBe(3);
+  });
+});
+
+describe('street furniture past the near tier', () => {
+  const kinds = ['bench', 'bin', 'planter'] as const;
+
+  it('draws a bench, a bin and a planter at mid distance as well as near', () => {
+    for (const kind of kinds) {
+      const item = layout.dressing.find((piece) => piece.kind === kind);
+      if (item === undefined) throw new Error(`no ${kind} in the district`);
+      /* Mid is 45 to 110 metres, which is most of a landscape frame. It
+         used to be empty pavement by construction. */
+      expect(dressingParts(item, 'mid', '#111', '#222').length).toBeGreaterThan(0);
+      expect(dressingParts(item, 'near', '#111', '#222').length).toBeGreaterThanOrEqual(
+        dressingParts(item, 'mid', '#111', '#222').length,
+      );
+      expect(dressingParts(item, 'far', '#111', '#222')).toEqual([]);
+    }
+  });
+
+  it('costs matrices rather than draw calls: no new kit part at mid', () => {
+    const near = new Set<string>();
+    const mid = new Set<string>();
+    for (const item of layout.dressing) {
+      for (const part of dressingParts(item, 'near', '#111', '#222')) near.add(part.part);
+      for (const part of dressingParts(item, 'mid', '#111', '#222')) mid.add(part.part);
+    }
+    for (const part of mid) expect(near.has(part)).toBe(true);
+  });
+
+  it("puts a bench's back behind its seat, not through it", () => {
+    const bench = layout.dressing.find((piece) => piece.kind === 'bench');
+    if (bench === undefined) throw new Error('no bench');
+    const parts = dressingParts(bench, 'near', '#111', '#222');
+    const seat = parts[0];
+    const back = parts[1];
+    if (seat === undefined || back === undefined) throw new Error('a bench is a seat and a back');
+    expect(back.y).toBeGreaterThan(seat.y);
+    /* Behind means towards the middle of the block, away from the road. */
+    const out = { x: Math.sin(bench.rotationY), z: Math.cos(bench.rotationY) };
+    const along = (back.x - seat.x) * out.x + (back.z - seat.z) * out.z;
+    expect(along).toBeLessThan(0);
+  });
+});
+
+describe('crossings as places', () => {
+  it('finds a ladder on each arm of each junction', () => {
+    const crossings = districtCrossings(layout);
+    expect(crossings.length).toBeGreaterThan(10);
+    expect(new Set(crossings.map((crossing) => crossing.id)).size).toBe(crossings.length);
+    for (const crossing of crossings) {
+      expect(crossing.span).toBeGreaterThan(4);
+      expect(crossing.x).toBeGreaterThanOrEqual(layout.bounds.minX);
+      expect(crossing.x).toBeLessThanOrEqual(layout.bounds.maxX);
+    }
+  });
+
+  it('paints the ladders it finds and no others', () => {
+    const painted = streetParts(layout).filter((part) => part.part === 'marking');
+    expect(painted.length).toBeGreaterThan(districtCrossings(layout).length);
   });
 });

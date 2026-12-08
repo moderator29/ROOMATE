@@ -20,7 +20,10 @@
 
 import {
   BoxGeometry,
+  BufferAttribute,
+  BufferGeometry,
   Color,
+  CylinderGeometry,
   Euler,
   type InstancedMesh,
   Matrix4,
@@ -48,6 +51,102 @@ export const LAMPS_PER_VEHICLE = 2;
 
 const UNIT_BOX = new BoxGeometry(1, 1, 1);
 
+/**
+ * One station of a body: how wide and how tall it is at a point along it.
+ *
+ * `z` runs from the tail at -0.5 to the nose at +0.5, and everything is in
+ * a unit box, so one geometry serves a runabout and a coach alike — the
+ * instance's scale does the rest.
+ */
+interface Station {
+  readonly z: number;
+  readonly halfWidth: number;
+  readonly bottom: number;
+  readonly top: number;
+}
+
+/**
+ * A body from a handful of cross-sections.
+ *
+ * Every part of a vehicle used to be the same unit cube at a different
+ * scale, which is why the founder photographed a crate: a cube has one hard
+ * highlight edge down each corner and no amount of composition hides it.
+ * Stations give a raked nose, a tapered roof and a bevel at every edge for
+ * eight triangles a segment, and the whole fleet shares the result — a
+ * geometry is uploaded once, so this costs no draw call and no per-vehicle
+ * anything.
+ */
+function bodyGeometry(stations: readonly Station[]): BufferGeometry {
+  const positions: number[] = [];
+  const index: number[] = [];
+  for (const station of stations) {
+    /* Four corners a ring: bottom left, bottom right, top right, top left. */
+    positions.push(
+      -station.halfWidth, station.bottom, station.z,
+      station.halfWidth, station.bottom, station.z,
+      station.halfWidth, station.top, station.z,
+      -station.halfWidth, station.top, station.z,
+    );
+  }
+  for (let ring = 0; ring + 1 < stations.length; ring += 1) {
+    const a = ring * 4;
+    const b = (ring + 1) * 4;
+    for (let corner = 0; corner < 4; corner += 1) {
+      const next = (corner + 1) % 4;
+      index.push(a + corner, b + corner, b + next);
+      index.push(a + corner, b + next, a + next);
+    }
+  }
+  /* The caps: the tail and the nose, two triangles each. */
+  const last = (stations.length - 1) * 4;
+  index.push(0, 2, 1, 0, 3, 2);
+  index.push(last, last + 1, last + 2, last, last + 2, last + 3);
+
+  const geometry = new BufferGeometry();
+  geometry.setAttribute('position', new BufferAttribute(new Float32Array(positions), 3));
+  geometry.setIndex(index);
+  geometry.computeVertexNormals();
+  return geometry;
+}
+
+/**
+ * The hull: a nose that rakes, a waist that is widest at the doors, and a
+ * bevel at every edge. Measured by eye against the chunky low-poly props in
+ * `docs/refs/`, not copied from anything.
+ */
+export const HULL_GEOMETRY = bodyGeometry([
+  { z: -0.5, halfWidth: 0.4, bottom: -0.32, top: 0.3 },
+  { z: -0.44, halfWidth: 0.49, bottom: -0.46, top: 0.46 },
+  { z: -0.12, halfWidth: 0.5, bottom: -0.5, top: 0.5 },
+  { z: 0.2, halfWidth: 0.5, bottom: -0.5, top: 0.44 },
+  { z: 0.42, halfWidth: 0.47, bottom: -0.46, top: 0.24 },
+  { z: 0.5, halfWidth: 0.38, bottom: -0.3, top: 0.1 },
+]);
+
+/** The cabin: a greenhouse, narrower at the roof, raked at the windscreen. */
+export const CABIN_GEOMETRY = bodyGeometry([
+  { z: -0.5, halfWidth: 0.44, bottom: -0.5, top: 0.26 },
+  { z: -0.36, halfWidth: 0.5, bottom: -0.5, top: 0.46 },
+  { z: 0.1, halfWidth: 0.48, bottom: -0.5, top: 0.5 },
+  { z: 0.38, halfWidth: 0.45, bottom: -0.5, top: 0.3 },
+  { z: 0.5, halfWidth: 0.4, bottom: -0.5, top: 0.06 },
+]);
+
+/**
+ * The wheel: a real cylinder, lying across the vehicle.
+ *
+ * Ten sides, so it is round at the kerb and still cheap — and this is the
+ * single part that decides whether a shape at twenty metres is a car or a
+ * crate with squares painted on it. The instance scales it: `x` is the
+ * width across the vehicle, `y` and `z` the diameter.
+ */
+export const WHEEL_GEOMETRY = ((): BufferGeometry => {
+  const wheel = new CylinderGeometry(0.5, 0.5, 1, 10);
+  wheel.rotateZ(Math.PI / 2);
+  return wheel;
+})();
+
+/** Glass and lamps stay boxes: a band and a bar, which is what they are. */
 export const VEHICLE_GEOMETRY = UNIT_BOX;
 
 /** Hull, cabin and lamp take the instance colour; glass and rubber do not. */
@@ -70,10 +169,10 @@ const tint = new Color();
 
 /** Where the wheels sit, as a fraction of the body: front and back, each side. */
 const WHEEL_SPOTS: readonly { readonly along: number; readonly across: number }[] = [
-  { along: 0.33, across: 0.5 },
-  { along: 0.33, across: -0.5 },
-  { along: -0.33, across: 0.5 },
-  { along: -0.33, across: -0.5 },
+  { along: 0.31, across: 0.44 },
+  { along: 0.31, across: -0.44 },
+  { along: -0.31, across: 0.44 },
+  { along: -0.31, across: -0.44 },
 ];
 
 function place(

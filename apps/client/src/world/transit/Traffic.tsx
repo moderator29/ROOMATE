@@ -21,10 +21,13 @@ import {
   type TrafficState,
 } from '@roomate/sim';
 import {
+  CABIN_GEOMETRY,
   GLASS_MATERIAL,
+  HULL_GEOMETRY,
   LAMPS_PER_VEHICLE,
   VEHICLE_GEOMETRY,
   VEHICLE_MATERIAL,
+  WHEEL_GEOMETRY,
   WHEELS_PER_VEHICLE,
   WHEEL_MATERIAL,
   writeFleet,
@@ -194,12 +197,12 @@ export function Traffic({
     <group>
       <instancedMesh
         ref={hull}
-        args={[VEHICLE_GEOMETRY, VEHICLE_MATERIAL, capacity]}
+        args={[HULL_GEOMETRY, VEHICLE_MATERIAL, capacity]}
         frustumCulled={false}
       />
       <instancedMesh
         ref={cabin}
-        args={[VEHICLE_GEOMETRY, VEHICLE_MATERIAL, capacity]}
+        args={[CABIN_GEOMETRY, VEHICLE_MATERIAL, capacity]}
         frustumCulled={false}
       />
       <instancedMesh
@@ -209,7 +212,7 @@ export function Traffic({
       />
       <instancedMesh
         ref={wheel}
-        args={[VEHICLE_GEOMETRY, WHEEL_MATERIAL, capacity * WHEELS_PER_VEHICLE]}
+        args={[WHEEL_GEOMETRY, WHEEL_MATERIAL, capacity * WHEELS_PER_VEHICLE]}
         frustumCulled={false}
       />
       <instancedMesh

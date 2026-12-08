@@ -13,10 +13,13 @@ import { Canvas, useFrame } from '@react-three/fiber';
 import type { Group, InstancedMesh } from 'three';
 import { PALETTE, type VehicleKindId } from '@roomate/content';
 import {
+  CABIN_GEOMETRY,
   GLASS_MATERIAL,
+  HULL_GEOMETRY,
   LAMPS_PER_VEHICLE,
   VEHICLE_GEOMETRY,
   VEHICLE_MATERIAL,
+  WHEEL_GEOMETRY,
   WHEELS_PER_VEHICLE,
   WHEEL_MATERIAL,
   writeFleet,
@@ -96,12 +99,12 @@ function Arriving({ kindId, colour, progressRef }: KerbCarProps): React.JSX.Elem
     <group>
       <instancedMesh
         ref={hull}
-        args={[VEHICLE_GEOMETRY, VEHICLE_MATERIAL, 1]}
+        args={[HULL_GEOMETRY, VEHICLE_MATERIAL, 1]}
         frustumCulled={false}
       />
       <instancedMesh
         ref={cabin}
-        args={[VEHICLE_GEOMETRY, VEHICLE_MATERIAL, 1]}
+        args={[CABIN_GEOMETRY, VEHICLE_MATERIAL, 1]}
         frustumCulled={false}
       />
       <instancedMesh
@@ -111,7 +114,7 @@ function Arriving({ kindId, colour, progressRef }: KerbCarProps): React.JSX.Elem
       />
       <instancedMesh
         ref={wheel}
-        args={[VEHICLE_GEOMETRY, WHEEL_MATERIAL, WHEELS_PER_VEHICLE]}
+        args={[WHEEL_GEOMETRY, WHEEL_MATERIAL, WHEELS_PER_VEHICLE]}
         frustumCulled={false}
       />
       <instancedMesh

@@ -10,6 +10,7 @@ export * from './interact/interact.js';
 export * from './interact/approach.js';
 export * from './interact/rest.js';
 export * from './interact/gesture.js';
+export * from './interact/targets.js';
 export * from './economy/household.js';
 export * from './economy/wallet.js';
 export * from './economy/banking.js';

@@ -1,2 +1,3 @@
+export * from './interaction.js';
 export * from './protocol.js';
 export * from './roomCode.js';

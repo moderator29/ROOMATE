@@ -41,6 +41,15 @@ export interface GameApi {
   /** Say hello to a roommate standing within reach. Counts him as met. */
   readonly greet: (characterId: CharacterId) => void;
   /**
+   * The one call the contextual panel makes: do this, to this.
+   *
+   * `docs/INTERACTION-CONTRACT.md` §4 and §9.3. The ids are the ones
+   * `useInteractionTargets` handed out — an interaction's own id on an
+   * object, or `greet` on a roommate — so the panel never has to know what
+   * a verb is, and nothing but those two ids crosses the seam.
+   */
+  readonly act: (targetId: string, actionId: string) => void;
+  /**
    * Use one of something carried. `held` comes with the intent because the
    * pockets live in the player's profile, not in the flat; the flat decides
    * whether it does anything and reports back through the store.

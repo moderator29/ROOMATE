@@ -19,6 +19,7 @@ import {
   GREETING,
   GO_TO,
   GREET_MISSED,
+  INTERACTIONS,
   showsRing,
   REFUSAL,
   SPEECH_TIMING,
@@ -731,7 +732,7 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
     }
   }
 
-  return {
+  const api: GameApi = {
     start: () => {
       if (running) return;
       running = true;
@@ -789,6 +790,25 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
         return;
       }
       startAction(objectId, verb, nowMs);
+    },
+    act: (targetId: string, actionId: string) => {
+      /*
+       * The panel's one call, resolved back to the two the flat already
+       * has. A roommate takes the greeting; anything else is an object and
+       * an interaction id, and the id names its own verb — which is why
+       * nothing wider than two strings has to cross the seam.
+       */
+      if (actionId === 'greet') {
+        api.greet(targetId as CharacterId);
+        return;
+      }
+      const def = INTERACTIONS.find((candidate) => candidate.id === actionId);
+      if (def === undefined) {
+        say(REFUSAL.noSuchVerb, performance.now());
+        push();
+        return;
+      }
+      api.interact(targetId, def.verb);
     },
     interactNearest: (verbs: readonly InteractionVerb[]) => {
       const nowMs = performance.now();
@@ -889,4 +909,6 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
       push();
     },
   };
+
+  return api;
 }

@@ -380,13 +380,67 @@ export const HEAD = {
    * a dog here is one of us with a different face, not another rig.
    */
   snout: { top: 0.055, bottom: 0.075, length: 0.155, y: -0.055, z: 0.215, sides: 6 },
-  earDrop: { width: 0.05, height: 0.15, depth: 0.075, x: 0.185, y: 0.0 },
+  /*
+   * A dropped ear starts high on the skull and falls past the eye. This
+   * one used to sit at the side ears' own height, where it read as two
+   * tabs stuck on sideways rather than as anything hanging.
+   */
+  earDrop: { width: 0.052, height: 0.17, depth: 0.072, x: 0.196, y: 0.028, lean: 0.16 },
   /*
    * Up on the skull for the blob heads, out at the sides for the round.
    * The side ears sat at 0.199 against a skull of 0.2 and were therefore
    * inside it: a townsperson photographed as a bare ball.
    */
   earUp: { width: 0.085, height: 0.085, depth: 0.045, x: 0.112, y: 0.16 },
+  /*
+   * The human kinds' own parts.
+   *
+   * `docs/DIRECTIVE.md` §1.1: the raccoons are who you can *be*, and the
+   * world is everyone else — "a street with only raccoons on it is
+   * unfinished" — and §10 names humans first among the rest.
+   * `docs/DECISIONS.md`, 8 December, settles how: the same body, the same
+   * proportions and the same shader, with a different head.
+   *
+   * There is no approved human in `docs/refs/characters`: all eight
+   * T-poses, all three sheets and all four cast images are raccoons. So
+   * the authority these numbers answer to is our own head — the same 0.2
+   * skull, the same eye size, the same brow — with everything that made
+   * the last one read as an animal taken off it: no muzzle panel, no
+   * snout, no ears on top. What is added is hair, which is the one mark
+   * that says human at eight pixels of head, and small ears at the sides.
+   */
+  hair: {
+    radius: 0.207,
+    /* The crown, down to a hairline that stops just above the brow. */
+    capSweep: 0.3,
+    /* And the back and sides, from that hairline down past the ears. */
+    skirtSweep: 0.3,
+    /*
+     * How much of the way round is left bare: the face. Without this the
+     * crown is a helmet and there is no forehead at all.
+     */
+    gap: 0.58,
+  },
+  humanEar: { width: 0.028, height: 0.064, depth: 0.052, x: 0.192, y: -0.012 },
+  /*
+   * A human eye is smaller than an animal's and sits clear of the brow.
+   * At the raccoon's size, on a face with no muzzle to balance it, two
+   * square eyes under a ridge read as goggles rather than as eyes — the
+   * first render of this head showed exactly that.
+   */
+  humanEye: { width: 0.062, height: 0.046, x: 0.077, y: 0.026, depth: 0.03 },
+  /*
+   * A person's brow is hair, not bone. The shared ridge, shaded as skull
+   * and lit head-on, came out *lighter* than the face around it and read
+   * as a headband — the second render of this head showed that plainly.
+   * This one is thinner, lower, shaded as hair and in two pieces with a
+   * gap between them, so it reads as the pair of eyebrows it is. One bar
+   * across both eyes — right for an animal's ridge — reads as a visor on
+   * a face with no muzzle under it.
+   */
+  humanBrow: { width: 0.082, height: 0.022, depth: 0.05, x: 0.074, y: 0.064, z: 0.156 },
+  humanGlint: { size: 0.02, depth: 0.012, x: 0.059, y: 0.036 },
+  humanNose: { width: 0.042, height: 0.052, depth: 0.034, y: -0.016 },
   /*
    * A nose, on the end of whatever the shape has in front: the raccoon's
    * muzzle, the dog's snout, the townsperson's face panel. It is the one
@@ -411,15 +465,25 @@ export const FACE = {
   glint: 1.55,
   /* As dark as the eye: a nose and an eye are the same mark to a player. */
   nose: 0.22,
+  /*
+   * Hair, shaded down out of the skin colour rather than given a colour of
+   * its own: a second instance colour would be a second material and a
+   * second draw call for the whole crowd. Dark enough to read as hair on
+   * every tone in `CROWD_LOOKS.skins`, light to deep.
+   */
+  hair: 0.34,
 } as const;
 
 /**
  * One head, with a face on it.
  *
  * `blob` is the raccoon's: a faceted skull, a muzzle and ears up on top.
- * `round` is the townsfolk's: a smoother skull, ears at the sides and a
- * lighter face panel instead of a muzzle, because a person has neither.
- * `dog` is a longer snout and ears that hang. All three carry eyes.
+ * `human` is a person's: hair, small ears at the sides and a nose that
+ * sits on the face. It used to be a muzzle-shaped pale panel with an
+ * animal nose on it, which read as another animal rather than as one of
+ * the human residents the directive asks for.
+ * `dog` is a longer snout and ears that hang. All three carry eyes, a
+ * brow over them and a catch-light in them.
  */
 export function crowdHeadGeometry(shape: CrowdHeadShape): BufferGeometry {
   const parts: BufferGeometry[] = [
@@ -434,36 +498,75 @@ export function crowdHeadGeometry(shape: CrowdHeadShape): BufferGeometry {
     ),
   ];
 
-  parts.push(
-    place(
-      new BoxGeometry(HEAD.brow.width, HEAD.brow.height, HEAD.brow.depth),
-      0,
-      HEAD.brow.y,
-      HEAD.brow.z,
-      FACE.brow,
-    ),
-  );
-
-  for (const side of [-1, 1]) {
+  if (shape === 'human') {
+    for (const side of [-1, 1]) {
+      parts.push(
+        place(
+          new BoxGeometry(HEAD.humanBrow.width, HEAD.humanBrow.height, HEAD.humanBrow.depth),
+          side * HEAD.humanBrow.x,
+          HEAD.humanBrow.y,
+          HEAD.humanBrow.z,
+          FACE.hair,
+        ),
+      );
+    }
+  } else {
     parts.push(
       place(
-        new BoxGeometry(HEAD.eye.size, HEAD.eye.size, HEAD.eye.depth),
-        side * HEAD.eye.x,
-        HEAD.eye.y,
-        HEAD.eye.z,
+        new BoxGeometry(HEAD.brow.width, HEAD.brow.height, HEAD.brow.depth),
+        0,
+        HEAD.brow.y,
+        HEAD.brow.z,
+        FACE.brow,
+      ),
+    );
+  }
+
+  for (const side of [-1, 1]) {
+    const eye =
+      shape === 'human'
+        ? {
+            width: HEAD.humanEye.width,
+            height: HEAD.humanEye.height,
+            x: HEAD.humanEye.x,
+            y: HEAD.humanEye.y,
+            z: HEAD.eye.z,
+            depth: HEAD.humanEye.depth,
+          }
+        : {
+            width: HEAD.eye.size,
+            height: HEAD.eye.size,
+            x: HEAD.eye.x,
+            y: HEAD.eye.y,
+            z: HEAD.eye.z,
+            depth: HEAD.eye.depth,
+          };
+    parts.push(
+      place(
+        new BoxGeometry(eye.width, eye.height, eye.depth),
+        side * eye.x,
+        eye.y,
+        eye.z,
         FACE.eye,
       ),
     );
+    const glint =
+      shape === 'human'
+        ? { ...HEAD.humanGlint, z: HEAD.glint.z }
+        : { size: HEAD.glint.size, depth: HEAD.glint.depth, x: HEAD.glint.x, y: HEAD.glint.y, z: HEAD.glint.z };
     parts.push(
       place(
-        new BoxGeometry(HEAD.glint.size, HEAD.glint.size, HEAD.glint.depth),
-        side * HEAD.glint.x,
-        HEAD.glint.y,
-        HEAD.glint.z,
+        new BoxGeometry(glint.size, glint.size, glint.depth),
+        side * glint.x,
+        glint.y,
+        glint.z,
         FACE.glint,
       ),
     );
-    const ear = shape === 'blob' ? HEAD.earUp : shape === 'dog' ? HEAD.earDrop : HEAD.earSide;
+    const ear =
+      shape === 'blob' ? HEAD.earUp : shape === 'dog' ? HEAD.earDrop : HEAD.humanEar;
+    /* A hanging ear leans out as it falls; a standing one does not. */
+    const lean = 'lean' in ear ? side * ear.lean : 0;
     parts.push(
       place(
         new BoxGeometry(ear.width, ear.height, ear.depth),
@@ -471,6 +574,7 @@ export function crowdHeadGeometry(shape: CrowdHeadShape): BufferGeometry {
         ear.y,
         0,
         FACE.earOuter,
+        lean,
       ),
     );
     parts.push(
@@ -480,20 +584,34 @@ export function crowdHeadGeometry(shape: CrowdHeadShape): BufferGeometry {
         ear.y,
         ear.depth * 0.3,
         FACE.earInner,
+        lean,
       ),
     );
   }
 
-  if (shape === 'round') {
-    parts.push(
-      place(
-        new BoxGeometry(HEAD.face.width, HEAD.face.height, HEAD.face.depth),
-        0,
-        HEAD.face.y,
-        HEAD.face.z,
-        FACE.muzzle,
-      ),
+  if (shape === 'human') {
+    /*
+     * Hair in two pieces, both of them shells of the skull they sit on.
+     * The crown covers the top down to a hairline above the brow; the back
+     * and sides fall from that hairline past the ears, with the face left
+     * bare. Turned so the gap faces forward (+z), which is the convention
+     * the mask band and every muzzle already use.
+     */
+    const bare = HEAD.hair.gap * Math.PI;
+    const around = Math.PI / 2 + bare / 2;
+    const covered = Math.PI * 2 - bare;
+    const crown = new SphereGeometry(HEAD.hair.radius, 10, 3, 0, Math.PI * 2, 0, HEAD.hair.capSweep * Math.PI);
+    parts.push(place(crown, 0, 0, 0, FACE.hair));
+    const fall = new SphereGeometry(
+      HEAD.hair.radius,
+      9,
+      3,
+      around,
+      covered,
+      HEAD.hair.capSweep * Math.PI,
+      HEAD.hair.skirtSweep * Math.PI,
     );
+    parts.push(place(fall, 0, 0, 0, FACE.hair));
   }
 
   if (shape === 'dog') {
@@ -529,10 +647,19 @@ export function crowdHeadGeometry(shape: CrowdHeadShape): BufferGeometry {
       ? { y: HEAD.snout.y + HEAD.nose.lift, z: HEAD.snout.z + HEAD.snout.length / 2 }
       : shape === 'blob'
         ? { y: HEAD.muzzle.y + HEAD.nose.lift, z: HEAD.muzzle.z + HEAD.muzzle.length / 2 }
-        : { y: HEAD.face.y + HEAD.nose.lift, z: HEAD.face.z + HEAD.face.depth / 2 };
+        : /*
+           * A human nose sits *on* the face: it is placed off the skull's
+           * own surface at its own height, so it is a small thing on a
+           * flat front rather than the end of something projecting.
+           */
+          {
+            y: HEAD.humanNose.y,
+            z: Math.sqrt(Math.max(0, HEAD.radius ** 2 - HEAD.humanNose.y ** 2)),
+          };
+  const noseSize = shape === 'human' ? HEAD.humanNose : HEAD.nose;
   parts.push(
     place(
-      new BoxGeometry(HEAD.nose.width, HEAD.nose.height, HEAD.nose.depth),
+      new BoxGeometry(noseSize.width, noseSize.height, noseSize.depth),
       0,
       noseAt.y,
       noseAt.z,

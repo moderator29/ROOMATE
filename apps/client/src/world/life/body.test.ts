@@ -94,7 +94,7 @@ describe('the crowd figure', () => {
   });
 
   it('builds a head for every shape without a stray part', () => {
-    for (const shape of ['blob', 'round', 'dog'] as const) {
+    for (const shape of ['blob', 'human', 'dog'] as const) {
       const head = span(crowdHeadGeometry(shape));
       expect(head.wide).toBeGreaterThan(FIGURE.headRadius);
       expect(head.wide).toBeLessThan(FIGURE.headRadius * 3);
@@ -136,7 +136,7 @@ describe('the face', () => {
   });
 
   it('puts a dark nose on every shape, proud of its own face front', () => {
-    for (const shape of ['blob', 'round', 'dog'] as const) {
+    for (const shape of ['blob', 'human', 'dog'] as const) {
       const head = crowdHeadGeometry(shape);
       const colour = head.getAttribute('color');
       let nose = 0;
@@ -150,7 +150,7 @@ describe('the face', () => {
   });
 
   it('gives every head shape a brow and two glints', () => {
-    for (const shape of ['blob', 'round', 'dog'] as const) {
+    for (const shape of ['blob', 'human', 'dog'] as const) {
       const head = crowdHeadGeometry(shape);
       const position = head.getAttribute('position');
       const colour = head.getAttribute('color');
@@ -163,12 +163,81 @@ describe('the face', () => {
       }
       /*
        * The parts are merged non-indexed, so a box is 36 vertices: twelve
-       * triangles of three. One brow, and one glint over each eye.
+       * triangles of three. One ridge for the animals; the human's two
+       * eyebrows are hair-shaded and counted in their own test.
        */
-      expect(brow).toBe(36);
+      expect(brow).toBe(shape === 'human' ? 0 : 36);
       expect(glint).toBe(72);
       expect(position.count).toBeGreaterThan(0);
       head.dispose();
     }
+  });
+});
+
+/**
+ * The human head.
+ *
+ * `docs/DIRECTIVE.md` §1.1 and §10: the raccoons are who you can be and
+ * the world is everyone else, humans first among them. There is no
+ * approved human anywhere in `docs/refs/characters` — all eight T-poses,
+ * all three sheets and all four cast images are raccoons — so what is
+ * asserted here is not a likeness. It is the three things that decide
+ * whether a head reads as a person rather than as another animal.
+ */
+function shadeCount(shape: 'blob' | 'human' | 'dog', shade: number): number {
+  const head = crowdHeadGeometry(shape);
+  const colour = head.getAttribute('color');
+  let found = 0;
+  for (let i = 0; i < colour.count; i += 1) {
+    if (Math.abs(colour.getX(i) - shade) < 0.001) found += 1;
+  }
+  head.dispose();
+  return found;
+}
+
+describe('a head that reads as human', () => {
+  it('has no muzzle: that is what made the last one an animal', () => {
+    expect(shadeCount('human', FACE.muzzle)).toBe(0);
+    expect(shadeCount('blob', FACE.muzzle)).toBeGreaterThan(0);
+    expect(shadeCount('dog', FACE.muzzle)).toBeGreaterThan(0);
+  });
+
+  it('has hair, and the animals do not', () => {
+    /* Two shells and two eyebrows, all shaded out of the one skin colour. */
+    expect(shadeCount('human', FACE.hair)).toBeGreaterThan(72);
+    expect(shadeCount('blob', FACE.hair)).toBe(0);
+    expect(shadeCount('dog', FACE.hair)).toBe(0);
+    expect(FACE.hair).toBeLessThan(FACE.skull);
+  });
+
+  it('has a flatter face than either animal', () => {
+    const front = (shape: 'blob' | 'human' | 'dog'): number => {
+      const head = crowdHeadGeometry(shape);
+      const position = head.getAttribute('position');
+      let most = -Infinity;
+      for (let i = 0; i < position.count; i += 1) most = Math.max(most, position.getZ(i));
+      head.dispose();
+      return most;
+    };
+    expect(front('human')).toBeLessThan(front('blob'));
+    expect(front('human')).toBeLessThan(front('dog'));
+  });
+
+  it('has smaller eyes under two separate brows', () => {
+    expect(HEAD.humanEye.width).toBeLessThan(HEAD.eye.size);
+    expect(HEAD.humanEye.height).toBeLessThan(HEAD.eye.size);
+    /* A gap between them: one bar across both reads as a visor. */
+    expect(HEAD.humanBrow.x - HEAD.humanBrow.width / 2).toBeGreaterThan(0);
+    /* Above the eyes, and over them rather than out at the temples. */
+    expect(HEAD.humanBrow.y - HEAD.humanBrow.height / 2).toBeGreaterThanOrEqual(
+      HEAD.humanEye.y + HEAD.humanEye.height / 2,
+    );
+    expect(Math.abs(HEAD.humanBrow.x - HEAD.humanEye.x)).toBeLessThan(HEAD.humanEye.width / 2);
+  });
+
+  it('hangs the dog ears from high on the skull, not out at the eyes', () => {
+    expect(HEAD.earDrop.y + HEAD.earDrop.height / 2).toBeGreaterThan(HEAD.eye.y + 0.05);
+    expect(HEAD.earDrop.y - HEAD.earDrop.height / 2).toBeLessThan(HEAD.eye.y);
+    expect(HEAD.earDrop.lean).toBeGreaterThan(0);
   });
 });

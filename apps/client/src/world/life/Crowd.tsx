@@ -84,7 +84,7 @@ const ARMS = { left: crowdArmGeometry(-1), right: crowdArmGeometry(1) } as const
  */
 const HEADS: Readonly<Record<CrowdHeadShape, BufferGeometry>> = {
   blob: crowdHeadGeometry('blob'),
-  round: crowdHeadGeometry('round'),
+  human: crowdHeadGeometry('human'),
   dog: crowdHeadGeometry('dog'),
 };
 /** The band across the eyes, for the kinds that have one. */

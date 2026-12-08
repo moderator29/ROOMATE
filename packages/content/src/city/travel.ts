@@ -54,11 +54,19 @@ export const TRAVEL_MODES = [
  * the flat spends them, and the screen says the minutes, not the seconds.
  *
  * `CLOCK.secondsPerSimHour` is 90, so the flat spends a sim minute every
- * 1.5 real seconds. A journey spends one every 0.4, which puts the longest
- * walk in Market Row at about five seconds and a cab at under three.
+ * 1.5 real seconds. A journey spends one every 0.7.
+ *
+ * Re-measured on 8 December against the district that exists. Market Row is
+ * 236 m across, so a walk between the two furthest kerbs is 149 m — about
+ * two sim minutes at 4.6 kph, which at the old 0.4 and a floor of 1.2 made
+ * **every journey in the game** 1.2 real seconds long: an arrival card that
+ * appeared before the player's thumb had left the button, and the reason
+ * nobody could tell they had travelled. The floor is now four and a half
+ * seconds, which is a journey you can see happening, and the minutes spent
+ * are the same minutes as before.
  */
 export const TRAVEL_PLAYBACK = {
-  realSecondsPerSimMinute: 0.4,
+  realSecondsPerSimMinute: 0.7,
   /** Long enough to read where you are going, short enough not to wait. */
-  minRealSeconds: 1.2,
+  minRealSeconds: 4.5,
 } as const;

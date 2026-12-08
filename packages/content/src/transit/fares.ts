@@ -89,8 +89,31 @@ export const LOOP_FARE = {
  * would be a loading screen with a view.
  */
 export const RIDE_PLAYBACK = {
-  realSecondsPerSimMinute: 0.45,
+  /**
+   * Measured on 8 December, over every pair of kerbs in Market Row: the two
+   * furthest apart are 151 m, and 151 m at `speedKph` 24 rounds to **one**
+   * sim minute. So every Flag ride in the game took the floor below and
+   * this factor had never once been used. It stands at nearly a real second
+   * a sim minute for the day a ride leaves the district.
+   */
+  realSecondsPerSimMinute: 0.9,
+  /**
+   * The floor on a counted-down wait, in real seconds: time to read the
+   * line and reach for the button.
+   */
   minRealSeconds: 1.4,
+  /**
+   * The floor on the ride itself, which is a different thing from a wait.
+   *
+   * At 1.4 s the whole of the riding phase — a vehicle that drives across
+   * the card with its own travelling animation, the fare paid on it, and a
+   * skip the player is told about — was over before the car had crossed the
+   * frame. Every ride in the Row was 1.4 s, because every ride in the Row
+   * is one sim minute. Five and a half seconds is a short hop with a window
+   * to look out of; the skip is still there for anybody who disagrees, and
+   * the clock still spends exactly the minutes the fare table says.
+   */
+  minRideSeconds: 5.5,
   /** A ride can always be skipped. The fare and the clock are unchanged. */
   skippable: true,
 } as const;

@@ -2,14 +2,14 @@
   "size": "844x390",
   "small-hours": {
     "drawCalls": 35,
-    "triangles": 238172
+    "triangles": 241396
   },
   "morning-trade": {
     "drawCalls": 34,
-    "triangles": 341328
+    "triangles": 340688
   },
   "afternoon": {
     "drawCalls": 34,
-    "triangles": 409852
+    "triangles": 410612
   }
 }

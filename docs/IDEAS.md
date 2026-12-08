@@ -1203,33 +1203,33 @@ Five, cheapest first. None is in flight; all need a yes.
    different list to whoever is looking. Today only the player falls ill.
    Turn it round once — the Freeloader goes down with something and the
    player is the one deciding whether to bring soup — and the flat share
-   stops being a backdrop. *Medium: a second Spell slot in the store, and a
-   roommate picker on the Life screen. No new rules.*
+   stops being a backdrop. _Medium: a second Spell slot in the store, and a
+   roommate picker on the Life screen. No new rules._
 
 2. **Walk to the Mend and the Tin Lantern.** Both carry a `placeKey` that
    nothing can reach yet, so today a Spell is entered from a screen. Give
    them addresses and the chapter becomes a journey: the walk there while
-   ill, the queue, the walk home at three in the morning. *Medium, and it
-   needs the city lane to declare two places first.*
+   ill, the queue, the walk home at three in the morning. _Medium, and it
+   needs the city lane to declare two places first._
 
 3. **Illness is catching.** One ill raccoon in a flat nobody has cleaned
    should raise everybody else's risk a little, and a roommate who sat with
    them should take a little more of it. It costs one term in
    `illnessRisk`, it makes looking after somebody a real decision rather
    than a free bond, and it is the most game-like thing on this list.
-   *Small.*
+   _Small._
 
 4. **Lights Out should name the Spell.** The day card sums up chores, coins
    and the flat, and says nothing about the two days a raccoon spent at the
    Mend — which was the only thing that happened. One line, read off the
-   Spell's stage. *Small, but `state/lightsOut.ts` is Lane B's file.*
+   Spell's stage. _Small, but `state/lightsOut.ts` is Lane B's file._
 
 5. **A night out should be a scene, not a screen.** Work already runs a
    shift as beats, one decision at a time, and a night out is the same
    shape: who you end up talking to, whether you stay for one more, who you
    lose on the way home. The data is already stages and actions; it wants
-   the beats treatment and a room to stand in. *Large, and the best
-   argument for building the Tin Lantern as a place.*
+   the beats treatment and a room to stand in. _Large, and the best
+   argument for building the Tin Lantern as a place._
 
 ---
 
@@ -1238,34 +1238,34 @@ Five, cheapest first. None is in flight; all need a yes.
 1. **Put the traffic on the real street.** The fleet runs on its own harness
    page today and the street scene never sees it. One mount of `<Traffic />`
    inside `StreetScene.tsx` with the district's lanes, and the Row stops
-   being a photograph of a city. *Small, but `StreetScene.tsx` is the city
-   lane's file, so it needs brokering.*
+   being a photograph of a city. _Small, but `StreetScene.tsx` is the city
+   lane's file, so it needs brokering._
 
 2. **Fold the Kerb into the travel store.** `packages/world/src/travel.ts`
    already moves a raccoon between places, and the Kerb already quotes,
    charges and lands one. Today they are two journeys that do not know about
    each other. Joining them makes a paid ride a real arrival — the map pin
    moves, the place loads — instead of a sheet that says "You are at Hall
-   Steps". *Medium, and it crosses two lanes.*
+   Steps". _Medium, and it crosses two lanes._
 
 3. **A Loop pass.** A flat weekly price that makes every Loop ride free, so
    a player who travels a lot has a thing worth saving for and a reason to
    plan around the timetable rather than hail a Flag every time. The fare
    model already resolves the price server-side; a pass is one flag on the
-   purse and one branch in `quoteLoop`. *Small, and it gives the economy its
-   first subscription-shaped decision.*
+   purse and one branch in `quoteLoop`. _Small, and it gives the economy its
+   first subscription-shaped decision._
 
 4. **Let a vehicle carry a raccoon you can see.** The fleet draws bodies,
    cabins and wheels and nothing inside them. A seated raccoon in the cabin
    of a passing coach, drawn at the same instance cost, would do more for
-   the street feeling lived-in than another ten vehicles. *Medium: the
-   character mesh is not instanced yet.*
+   the street feeling lived-in than another ten vehicles. _Medium: the
+   character mesh is not instanced yet._
 
 5. **Traffic sound that follows the hour.** The density curve already knows
    it is morning; a low distant hum that swells with `trafficDensityAt` and
    thins to single passes at three in the morning would make the clock
-   audible from inside the flat. *Small, one howler loop and one gain
-   follower, and no new art.*
+   audible from inside the flat. _Small, one howler loop and one gain
+   follower, and no new art._
 
 ## Lane H, 2026-12-07 — the building
 
@@ -1337,8 +1337,8 @@ Five, cheapest first. None is in flight; all need a yes.
   Small, and it reuses the reservation table that already knows.
 - **The stand-here mark should lead, not only mark.** It shows the spot; a
   thin trail of two or three fading chevrons between the raccoon and the
-  spot would show the way, which is the half of the founder's *"a direction
-  stuffs on the floor"* that is still missing. Medium: the route is already
+  spot would show the way, which is the half of the founder's _"a direction
+  stuffs on the floor"_ that is still missing. Medium: the route is already
   computed by `routeBetween`, so it is a draw, not a search.
 - **Gestures should answer each other.** `notice` exists and nothing fires
   it. A raccoon looking up when another walks into the room, or when a plate
@@ -1432,7 +1432,7 @@ Five, cheapest first. None is in flight; all need a yes.
   the frame indoors the way §7 asks for outdoors.
 - **The lift wants its own place, not a transition.** §5's seven beats need
   a car you can stand inside — doors as an animated node, a floor
-  indicator, a camera that comes in with you. Built as a *place* like any
+  indicator, a camera that comes in with you. Built as a _place_ like any
   other, with portals at each landing, it reuses everything the building
   already has instead of inventing a cutscene. Large, and worth doing in
   one piece: `FEEL.md` is explicit that a half-built lift is worse than
@@ -1927,8 +1927,8 @@ would feel.
   it is the cheapest way to make the economy audible. Medium.
 - **The ways-out panel wants a third row: the city.** It now answers "where
   am I" and "where can I go from here", and both of its rows are a door
-  away. A quiet third row to the map — *everywhere you can go, and the fare
-  there* — would make it the whole of navigation from one control, and the
+  away. A quiet third row to the map — _everywhere you can go, and the fare
+  there_ — would make it the whole of navigation from one control, and the
   map screen already exists. Small.
 
 ## Suggestions lane, 8 December, after the body
@@ -1979,3 +1979,39 @@ From building the crowd's figure, and all of them measured here.
   the ledger; the phone could carry the shape of it — what came in, what
   went out, how many days of rent the balance covers. One sparkline-sized
   figure, no new data. Small.
+
+### Lane S, 2026-12-08: from giving the crowd a body
+
+All five measured on this machine. No frame rate is claimed; there is no
+GPU here.
+
+- **`nearBudget` is cheap enough to triple, and now there is a number.**
+  Stepped headless at the busiest stall, 600 ticks a run: the whole crowd
+  step costs 0.24 ms a tick with ten minds and 0.08 ms with none, so a
+  near-tier mind is **15 to 22 microseconds a tick**. Queueing, sitting and
+  talking are all near-tier decisions, and twenty-five people stand within
+  twenty metres at the evening peak while ten of them think. Going to 24
+  costs about 0.3 ms a tick, which is one per cent of a 30-per-second
+  frame. Small: one number.
+- **`population` 300 draws 48 figures; 600 draws 96, for 0.11 ms a tick.**
+  Measured at the same vantage. A person is 375 triangles, so doubling the
+  city costs about 18,000 triangles on a frame that currently carries
+  370,000, and **no draw call at all**. Small: one number, and it is the
+  cheapest density in the game.
+- **Opening hours still do not reach the crowd.** Every venue carries
+  `hours`; `CrowdStation` carries none, so the market queue forms at three
+  in the morning in front of a counter whose keeper went home at four in
+  the afternoon. The fix is a shut station being unpickable, not a new
+  system. Medium, and it is the same class of fault as a ride nobody ever
+  watched.
+- **A dog is one more geometry and one more draw call.** `places.json`
+  gives four of the twenty-eight regulars to dogs, so the four-legged kind
+  is wanted rather than speculative — and `CROWD_KINDS` is already a table
+  the renderer reads, so a dog is a row, a body geometry and a head, not a
+  branch. The street has 27 draw calls against 40. Medium.
+- **The player's own serving spot is inside the stall.** The crowd was
+  standing in the counter until this cycle, which the afternoon crop
+  showed as heads lying on the countertop; the crowd now steps a metre
+  clear of it, but `stand` in `packages/content` is unchanged and that is
+  where the _player_ is put to buy. Worth one look from whoever owns the
+  stall prop. Small.

@@ -2082,7 +2082,7 @@ outside it is built, instanced and measured.
 ### Next, in order
 
 - [~] **Put the Jar, the Trail and the Den on screen.** The money half is
-      built (Lane E); the Den half is another lane's.
+  built (Lane E); the Den half is another lane's.
   - [x] **The Jar** — balance, runway, the nearest goal as a bar, the four
         keys (Send, Ask, the Stash, the Trail), what is owed and what is
         waiting as rows that can be acted on, and a Papers row that turns
@@ -2191,7 +2191,7 @@ outside it is built, instanced and measured.
 - [ ] **The far tier is built but barely exercised at Market Row's size.**
       The district is 236 m by 150 m and the middle tier reaches 132 m, so at
       most a dozen people are ever in the far tier. It is what makes the
-      *next* district free, and it is measured, not assumed.
+      _next_ district free, and it is measured, not assumed.
 - [ ] **Nobody is drawn between about 90 m and the street's own cull line.**
       A figure at that range is under four pixels on a phone, which is why,
       but a wide camera stop will want a cheap silhouette there one day.
@@ -2308,25 +2308,25 @@ pushes to it, so the branch lands on `main` once the committed tip is proved to
 build in a clean worktree — the **exact** commit that is pushed, re-checked if
 the tip moves, which is the lesson of 279a372.
 
-| Lane | Work | State |
-| --- | --- | --- |
-| E | The Jar, Send, Ask, the Trail, the Stash, Papers | Landed |
-| F | The Den, Mileposts, Lights Out, the day theme | Landed |
-| J | The map and real travel | Landed |
-| L | The city that lives | Landed |
-| M | Work: the ways a raccoon earns coins | Landed |
-| N | The larder: groceries, spoilage, cooking, eating | Landed; groceries collapsed onto `consume()`, meals waiting on a `receive()` |
-| G | Buying becomes owning | Landed; screenshot pass running |
-| H | Floors, landings, the lift, leaving the flat | Running |
-| I | Traffic, cabs and buses, a ride you pay for | Running |
-| K | Shops you walk into | Running; owns the live "shops not opening" bug |
-| P | Bodies that use furniture: the sit, the sleep, idle motion | Running; owns the founder's floor-sitting bug |
-| Q | Life beyond the flat: illness, nights out, trouble | Screens landed; no way in yet, and nine findings open |
+| Lane | Work                                                       | State                                                                        |
+| ---- | ---------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| E    | The Jar, Send, Ask, the Trail, the Stash, Papers           | Landed                                                                       |
+| F    | The Den, Mileposts, Lights Out, the day theme              | Landed                                                                       |
+| J    | The map and real travel                                    | Landed                                                                       |
+| L    | The city that lives                                        | Landed                                                                       |
+| M    | Work: the ways a raccoon earns coins                       | Landed                                                                       |
+| N    | The larder: groceries, spoilage, cooking, eating           | Landed; groceries collapsed onto `consume()`, meals waiting on a `receive()` |
+| G    | Buying becomes owning                                      | Landed; screenshot pass running                                              |
+| H    | Floors, landings, the lift, leaving the flat               | Running                                                                      |
+| I    | Traffic, cabs and buses, a ride you pay for                | Running                                                                      |
+| K    | Shops you walk into                                        | Running; owns the live "shops not opening" bug                               |
+| P    | Bodies that use furniture: the sit, the sleep, idle motion | Running; owns the founder's floor-sitting bug                                |
+| Q    | Life beyond the flat: illness, nights out, trouble         | Screens landed; no way in yet, and nine findings open                        |
 
 Why P exists: the founder photographed a raccoon sitting on the floor beside the
 sofa. The cause was structural, not a stray number: every object carried one
 `interactAt`, meaning "stand here to use this", and a sit, a nap and a night's
-sleep all used it. Lane P adds `restAt`, a list of places to *be* on an object,
+sleep all used it. Lane P adds `restAt`, a list of places to _be_ on an object,
 with a height off the floor, a facing and a pose — several per sofa, so two
 roommates sit side by side rather than inside each other.
 
@@ -2403,7 +2403,6 @@ Still open in this lane:
 - The old profile/settings screen now overlaps the Den (Lane F).
 - Lights Out and the flat's day recap are two end-of-day cards (Lane F).
 
-
 ---
 
 ## Lane J, 2026-12-06 — the map, and travel that moves the player
@@ -2469,7 +2468,6 @@ What the re-audit found, and what was done about it:
 - [x] Dead code: the `leaving` phase no journey was ever in, `planJourney`,
       and a second copy of the map source's walk.
 
-
 ---
 
 ## 6 Dec 2026 — Lane N: the larder
@@ -2502,7 +2500,7 @@ Branch `demo-wallet-profile`. Content, rules, screen, tests and shots.
       `stored` lines, and the kitchen's save holds only which cupboard each
       line is in.
 - [ ] **The owning lane, the half that is left**: a way to mint a line for
-      something that was *made*. `buy`/`buyAt` are the only way to create one
+      something that was _made_. `buy`/`buyAt` are the only way to create one
       and both want a price and debit coins; a cooked pot is not for sale at
       any price. Something like
       `receive(itemId, count, { place, paidMinor, stack })` and the last of the
@@ -2831,9 +2829,9 @@ The retail layer on Market Row: six venues, one catalogue, one purchase path.
 
 # Session of 2026-12-07: every message he sent, and what is not done
 
-He asked for this pass directly: *"check entire session works not done that
+He asked for this pass directly: _"check entire session works not done that
 need elaborations etc flow … check everything I have sent you in this
-session okay what not done and upgrade and update it in todo list"*.
+session okay what not done and upgrade and update it in todo list"_.
 
 So this section is organised by **his messages, in the order he sent
 them**, not by our lanes. Under each is what landed, and what did not.
@@ -2874,13 +2872,13 @@ Their work is committed green (`a3c21e2`, `ca8f7cb`, `c32351a`) but
       fridge's doors. Fixed with geometry, not a render flag; the test is
       the guard and fails on the fourteenth.
 - [~] **"Add more moves flows and make it feel alive".** The rig can sit,
-      rest and carry. It cannot lean, lie down, stretch, react, or idle
-      differently depending on mood. No lane holds this.
+  rest and carry. It cannot lean, lie down, stretch, react, or idle
+  differently depending on mood. No lane holds this.
 
 ### The six life experiences
 
 > 1. Hospital and sickness 2. Nightlife 3. Neighbour disputes 4. Police and
-> custody 5. Prison 6. School and university
+>    custody 5. Prison 6. School and university
 
 - [x] The rules are built, tested and on `main` (`packages/sim/src/life`),
       and the Spell tick runs whether or not its screen is open.
@@ -2910,16 +2908,16 @@ phone are in `docs/refs/founder/`.
 - [x] **§3 Taking food shows nothing in the hand.** `CarriedThing` rides
       the `hand-right` socket; live in production in `38422ed`.
 - [~] **§2 The fridge does not open; no groceries inside.** Lane 1 built
-      `doorSwing.ts` and `ContainerContents.tsx` — a leaf that swings and a
-      hollow holding the real stored lines. Committed green and **never
-      run in a browser or photographed**. It is code that compiles, not a
-      fridge somebody has opened.
+  `doorSwing.ts` and `ContainerContents.tsx` — a leaf that swings and a
+  hollow holding the real stored lines. Committed green and **never
+  run in a browser or photographed**. It is code that compiles, not a
+  fridge somebody has opened.
 - [~] **§1 You can act from across the room; nothing tells you to go.**
-      `StandSpot.tsx` draws the `interactAt` that has sat unused in the
-      data since the beginning, and `ActionPrompt.tsx` says where to stand.
-      Shots exist (`phone-stand-here.png`, the three around-you shots).
-      Not done: **tapping a far object does not walk you there and then
-      act**. FEEL §1 asks for one tap, not a tap and a refusal.
+  `StandSpot.tsx` draws the `interactAt` that has sat unused in the
+  data since the beginning, and `ActionPrompt.tsx` says where to stand.
+  Shots exist (`phone-stand-here.png`, the three around-you shots).
+  Not done: **tapping a far object does not walk you there and then
+  act**. FEEL §1 asks for one tap, not a tap and a refusal.
 - [x] **§4 Actions take too long; the ring spins on everything.** Two
       halves, and only one of them had been done. The HUD card already read
       `showsRing` and drew a beat mark instead of a ring for an everyday
@@ -2948,9 +2946,9 @@ phone are in `docs/refs/founder/`.
       menu that charges you, not: hail it, it pulls up, you get in, the
       door shuts, you travel, you pay, you get out.
 - [~] **§9 Pause, and more inner navigation.** The pause screen is live
-      with a real way map, real rent, and a next step. What it does not yet
-      do is the thing he asked for — teach a lost player what the game
-      wants from them. It lists where you can go; it does not explain.
+  with a real way map, real rent, and a next step. What it does not yet
+  do is the thing he asked for — teach a lost player what the game
+  wants from them. It lists where you can go; it does not explain.
 - [ ] **"Like COD … or GTA real feeling".** Nothing has been done against
       this as a brief in its own right. It wants reading as: the character
       is always the subject of the frame, movement has weight, and the
@@ -2994,13 +2992,13 @@ phone are in `docs/refs/founder/`.
 - [x] **The queue file he asked for** is `docs/QUEUE.md`, and it was
       rewritten today to stop naming fourteen lanes that no longer exist.
 - [x] **The server half of talking and giving.** `apps/server/src/rooms/
-      social.ts` with its own tests, the room wiring, the schema, and the
+    social.ts` with its own tests, the room wiring, the schema, and the
       protocol messages. Every message validated with zod; nothing about
       what a gift is worth travels on a client message.
 - [~] **The screen half.** `apps/client/src/screens/together/` compiles and
-      is tested. Its CSS was exactly what Lane 3 was in the middle of when
-      it stopped. **Unfinished, unphotographed, and not reachable from
-      anywhere in the game yet.**
+  is tested. Its CSS was exactly what Lane 3 was in the middle of when
+  it stopped. **Unfinished, unphotographed, and not reachable from
+  anywhere in the game yet.**
 - [ ] **The safety floor.** FEEL §12 says nothing ships here without one:
       what can be said, what can be reported, what a stranger can do to
       you. Open messaging between strangers in a game anyone can open in a
@@ -3044,16 +3042,13 @@ phone are in `docs/refs/founder/`.
       effort. 20 and 40 is the recommendation already written in
       `docs/IDEAS.md`. Nobody owns it.
 - [ ] **Three small things found in our own proof shots today**, each
-      cheap, none owned:
-      - the raccoon sinks into the sofa until only his back and ears clear
-        the cushion;
-      - ~~the floor marker stays drawn around a thing while he is already
-        using it~~ — done, with the §4 fix above;
-      - ~~the doorway button says its name twice, "Into Number 14" above
-        "Number 14"~~ — done. A note that only repeats its label is
-        dropped, as a rule with a test over every portal in the game, and
-        the door home now says `Ground floor`. Proof:
-        `docs/screens/world/street-390x844.png`.
+      cheap, none owned: - the raccoon sinks into the sofa until only his back and ears clear
+      the cushion; - ~~the floor marker stays drawn around a thing while he is already
+      using it~~ — done, with the §4 fix above; - ~~the doorway button says its name twice, "Into Number 14" above
+      "Number 14"~~ — done. A note that only repeats its label is
+      dropped, as a rule with a test over every portal in the game, and
+      the door home now says `Ground floor`. Proof:
+      `docs/screens/world/street-390x844.png`.
 - [x] **At street distance the raccoon reads as a flat sticker** against
       the pavement. Not lighting and not scale: `StreetScene` draws with
       `shadows={false}`, so there is nothing darker under anybody on that
@@ -3101,12 +3096,12 @@ In this order, and the reasoning is cost against how much he feels it:
 In `docs/refs/characters/roster/`. Three sheets of five, and eight single
 T-poses already in the pose the modelling pipeline wants.
 
-| Sheet | Who is on it |
-| --- | --- |
-| `sheet-01-services.png` | Night Nurse, Landlord, Delivery Rider, Meter Man (the fifth figure is withdrawn) |
-| `sheet-02-city.png` | Student, Influencer, Musician, Tech Bro, Banker |
-| `sheet-03-flatmates.png` | Bill-Payer, Freeloader, Crypto Degen, Night Owl, Gym Bro |
-| `tpose-01` … `tpose-08` | billpayer, freeloader, rider, shopkeeper, cook, server, caretaker, meter reader |
+| Sheet                    | Who is on it                                                                     |
+| ------------------------ | -------------------------------------------------------------------------------- |
+| `sheet-01-services.png`  | Night Nurse, Landlord, Delivery Rider, Meter Man (the fifth figure is withdrawn) |
+| `sheet-02-city.png`      | Student, Influencer, Musician, Tech Bro, Banker                                  |
+| `sheet-03-flatmates.png` | Bill-Payer, Freeloader, Crypto Degen, Night Owl, Gym Bro                         |
+| `tpose-01` … `tpose-08`  | billpayer, freeloader, rider, shopkeeper, cook, server, caretaker, meter reader  |
 
 This is not a costume change. It is a cast, and a cast implies the thing
 the game has been missing: jobs, routines, places those people are found,
@@ -3115,13 +3110,13 @@ rent day happening to your face instead of in a ledger. A meter reader
 implies a bill that comes to the door.
 
 - [~] **Crop the fifteen on the sheets to single figures**, matched to the
-      framing of the eight T-poses. Cast lane.
+  framing of the eight T-poses. Cast lane.
 - [~] **Model, rig and animate them.** 30 credits a character by the
-      recorded pipeline, 2925 available. Batch A is the six working
-      characters that need no cropping — rider, shopkeeper, cook, server,
-      caretaker, meter reader — at 180 credits, proved end to end before a
-      credit is spent on Batch B's eleven at 330. **510 total**, which is
-      what the original 600-credit budget had left. Cast lane.
+  recorded pipeline, 2925 available. Batch A is the six working
+  characters that need no cropping — rider, shopkeeper, cook, server,
+  caretaker, meter reader — at 180 credits, proved end to end before a
+  credit is spent on Batch B's eleven at 330. **510 total**, which is
+  what the original 600-credit budget had left. Cast lane.
 - [ ] **Brand marks must come off before anything is modelled.** Several
       figures wear trainers with a swoosh-like mark and a well-known
       red/white high-top silhouette; there are patch marks on a fleece and
@@ -3136,8 +3131,8 @@ implies a bill that comes to the door.
       and three lanes drew three different stand-ins while the one good rig
       sat there. This is the single change that improves four screens at
       once.
-- [ ] **Standing, idling and moving like people.** His words: *"make the
-      standing and looks and flows etc of the characters"*. An idle that is
+- [ ] **Standing, idling and moving like people.** His words: _"make the
+      standing and looks and flows etc of the characters"_. An idle that is
       not identical for everyone, a stance that matches the build, a head
       that turns when something happens nearby. `notice` already exists in
       the sim and nothing has ever fired it.
@@ -3182,7 +3177,7 @@ implies a bill that comes to the door.
       argument for building them: a Night Nurse with no clinic is a model
       standing in a void.
 
-***
+---
 
 ## Cast lane, 2026-12-07: the roster
 
@@ -3280,7 +3275,7 @@ separate our street from references `05`, `06` and `11`, in this order:
 - [x] **The Row's day one rolls rain.** `weatherOnDay` is seeded per day and
       `market-row-01` day 1 is `rain`: sun at four tenths, a 62% grey wash
       over the sky and the fog, and 44% of the crowd kept indoors.
-      `StreetScene` has no clock yet, so the street is day 1 *for ever* —
+      `StreetScene` has no clock yet, so the street is day 1 _for ever_ —
       every street screenshot this project has taken was shot in the rain.
       Fixed: `FIRST_DAY_WEATHER` in content, honoured by `weatherOnDay`.
 - [x] **The crowd was real but invisibly thin.** Measured at the doorstep at
@@ -3304,8 +3299,8 @@ separate our street from references `05`, `06` and `11`, in this order:
 
 ## Sofa lane, 8 December: he sits up
 
-The founder's oldest complaint — *"I notice the raccoon sit and sleep on
-floor instead on the sofa"* — came back as a raccoon lying across the
+The founder's oldest complaint — _"I notice the raccoon sit and sleep on
+floor instead on the sofa"_ — came back as a raccoon lying across the
 cushions under a card that said "Sit Down".
 
 - [x] **Reproduced in a browser** at 390x844, and measured rather than
@@ -3337,10 +3332,11 @@ cushions under a card that said "Sit Down".
 ---
 
 ## Flows lane, 8 December: one interface, a map that says who is there,
+
 ## and a way in
 
-The founder, 2026-12-08: *"the entire frontend upgrade flows areas cities
-actions story flows etc ... don't follow our current dull flow"*. Four of
+The founder, 2026-12-08: _"the entire frontend upgrade flows areas cities
+actions story flows etc ... don't follow our current dull flow"_. Four of
 the six things this lane was given are done; the last two are named below
 with what is left of them.
 
@@ -3405,53 +3401,50 @@ His message, in his own words:
 Eleven images, cropped and stored as `docs/refs/city/16-` … `26-`, described
 one by one in `docs/refs/city/README.md`. Three of them name a real product
 in their browser chrome; that chrome is cropped off and the filenames say
-what the image *does*, never what it is. CLAUDE.md §12 and
+what the image _does_, never what it is. CLAUDE.md §12 and
 `tools/guards/naming.test.ts` both bind here.
 
 ## Taken by a lane tonight
 
 - [ ] **Looks: wardrobe, colour, glasses.** Reference `25`. Recolourable
       parts with a swatch palette per part, held in `packages/content/src/
-      wearables.ts`; the catalogue from seven items to about twenty-five,
+    wearables.ts`; the catalogue from seven items to about twenty-five,
       weighted to glasses, hats and body clothes; `WardrobeScreen` rebuilt
       to the parts-and-swatches shape, phone first. The colour a player
       picks crosses the wire as an **index into a palette the server also
-      holds**, never a free hex. *In progress.*
+      holds**, never a free hex. _In progress._
 - [ ] **Street density and night.** References `18`, `19`, `22`, `23`.
       Vertical clutter — lamps and planting — before buildings; a speech
       bubble as the cheapest sign of life; nobody in the crowd idling.
-      *In progress, briefed with the new refs.*
+      _In progress, briefed with the new refs._
 - [ ] **The block, cut open.** Reference `16`, which beats `04`: a glazed
       lift shaft the full height, and homes that disagree with each other.
-      *In progress, briefed with the new ref.*
+      _In progress, briefed with the new ref._
 - [x] **Map and arrival.** References `26`, `17`, `24`, `20`. Done tonight,
-      in three pieces:
-      - **One bar, not four panels.** The faces, the hour, the purse, the
-        way to the other screens and the three meters shared five outlines
-        stacked down the top right of a 390 px phone. They are one surface
-        now: a reading inside the bar keeps its shape and gives up its own
-        edge, shadow and hourly wash; only the things you press keep an
-        edge. At 1000 px and wider the whole bar is a single line. The
-        pause button moved out from under it to the right of the band
-        below, and `tests/e2e/hud-layout.spec.ts` gained two rules so the
-        bar can never be sat on again.
-      - **The map is a map.** Land on water with a grain, softer corners,
-        and a pin per place carrying the number the list below uses, the
-        name under its point and the head-count on its shoulder. It was
-        boxes on nothing with numbers in their corners, which is a diagram.
-      - **One instruction across the top**, as `26` has it: *Tap a place to
-        see the fare.* And the journey card names both ends, so travel
-        reads as going somewhere rather than waiting.
+      in three pieces: - **One bar, not four panels.** The faces, the hour, the purse, the
+      way to the other screens and the three meters shared five outlines
+      stacked down the top right of a 390 px phone. They are one surface
+      now: a reading inside the bar keeps its shape and gives up its own
+      edge, shadow and hourly wash; only the things you press keep an
+      edge. At 1000 px and wider the whole bar is a single line. The
+      pause button moved out from under it to the right of the band
+      below, and `tests/e2e/hud-layout.spec.ts` gained two rules so the
+      bar can never be sat on again. - **The map is a map.** Land on water with a grain, softer corners,
+      and a pin per place carrying the number the list below uses, the
+      name under its point and the head-count on its shoulder. It was
+      boxes on nothing with numbers in their corners, which is a diagram. - **One instruction across the top**, as `26` has it: _Tap a place to
+      see the fare._ And the journey card names both ends, so travel
+      reads as going somewhere rather than waiting.
 - [ ] **Travel as a place you stand in.** Reference `17`: a transit hub
       with people in it, not a progress bar. The card now names both ends
       and the fare is felt in the purse, but the journey itself is still a
-      screen, not a scene. *Medium, and it wants the street lane's crowd.*
+      screen, not a scene. _Medium, and it wants the street lane's crowd._
 - [ ] **The level control is still four abstract nouns.** World, City,
       District, Building, in a two-by-two grid on a phone. A breadcrumb of
       the real names — The Mainland, Riverside, Number 14 — would navigate
       and name in the same line. Left alone tonight because six steps in
-      `tests/e2e/travel.spec.ts` drive it by those words. *Small, once
-      the spec is rewritten with it.*
+      `tests/e2e/travel.spec.ts` drive it by those words. _Small, once
+      the spec is rewritten with it._
 
 ## Not started, and nobody is holding it
 
@@ -3463,14 +3456,14 @@ what the image *does*, never what it is. CLAUDE.md §12 and
       because `Crowd.tsx` and `CityLife.tsx` are open under another lane —
       that lane has been asked to make sure "a crowd member is a raccoon"
       is not baked into a type or a model path. Start it the moment the
-      street lane lands. *Big: a head variant set, a body-kind field in
-      content, crowd spawning weighted by place and time of day.*
+      street lane lands. _Big: a head variant set, a body-kind field in
+      content, crowd spawning weighted by place and time of day._
 - [ ] **Each townsperson has a verb.** Reference `19`: nobody idles. The
       crowd needs a small vocabulary of things to be caught doing —
       carrying, sweeping, waiting, talking in pairs, walking a dog — chosen
-      deterministically from the sim seed so two clients agree. *Medium,
+      deterministically from the sim seed so two clients agree. _Medium,
       and it is the single cheapest thing that will make the city read as
-      alive.*
+      alive._
 - [ ] **Getting around is a flow, not a teleport.** References `17` and
       `26`. Pick on a map, travel through somewhere that exists, arrive.
       The flows lane has the map and the arrival; **the destinations
@@ -3478,12 +3471,12 @@ what the image *does*, never what it is. CLAUDE.md §12 and
       no clinic, club, lecture hall, watchhouse or terminal, so the six
       life systems have nowhere to walk to. Inventing them is a content
       decision, and the names must be our own inventions, international,
-      lifted from nothing. *Large. Needs a yes on the list of places
-      before anyone models one.*
+      lifted from nothing. _Large. Needs a yes on the list of places
+      before anyone models one._
 - [ ] **The street camera.** Two of the eleven are shot from head height
       behind the character with a hotbar of verbs along the bottom. That is
       not the fixed three-quarter camera CLAUDE.md §5 fixes for the flat.
-      §5 is about the flat. Whether the *street* keeps that camera or drops
+      §5 is about the flat. Whether the _street_ keeps that camera or drops
       behind the shoulder changes what he sees, so by CLAUDE.md §2.4 it is
       his call and not a lane's. **Open question, put to him.**
 - [ ] **Sound still has no owner.** CLAUDE.md §13 asks for feedback on
@@ -3496,7 +3489,7 @@ what the image *does*, never what it is. CLAUDE.md §12 and
 
 Branch `demo-wallet-profile`. Brief: `docs/refs/city/04-dollshouse-block-many-floors.png`
 and, from mid-session, `docs/refs/city/16-cutaway-block-pixel-floors.jpg`.
-Founder: *"make it real looks like this bro … story building"*.
+Founder: _"make it real looks like this bro … story building"_.
 
 - [x] **Sky over an indoor wall, gone.** A band of backdrop blue with a city
       skyline in it sat above every 2.6 m wall, in the flat and on all three
@@ -3537,9 +3530,9 @@ Screenshots at the five sizes in `docs/screens/block/`.
 
 # Two agents, and a queue: 2026-12-08, late
 
-His instruction: *"reduce to 2 agents and queue does agent works by other
+His instruction: _"reduce to 2 agents and queue does agent works by other
 agent the agent that should not stop is suggestions and the frontend flows
-etc that's attending to this references upgrade users"*.
+etc that's attending to this references upgrade users"_.
 
 So: **two agents run, and only two.** Everything else below is a queue they
 work through in order, not a lane that gets its own agent.
@@ -3559,7 +3552,7 @@ work through in order, not a lane that gets its own agent.
    upright, controls moved to the edges, every bottom sheet turned into a
    side sheet. **Nothing else in this queue starts until this is done**,
    because every screen below would otherwise be laid out twice.
-1b. **Orientation and camera, both as settings.** Added 2026-12-08 late,
+   1b. **Orientation and camera, both as settings.** Added 2026-12-08 late,
    and part of item 1 rather than after it, because both change how the
    screen is laid out.
    - **Camera panel in Settings**, beside Sound, Display and Feel. Several
@@ -3580,8 +3573,8 @@ work through in order, not a lane that gets its own agent.
      is why it has to be beautiful: on the phone most of our players own,
      it is the first screen of the game.
 
-2. **The first screen.** *"the starting screens to select characters etc
-   bro need to change upgrade"*. Boot, character select, create. The cast
+2. **The first screen.** _"the starting screens to select characters etc
+   bro need to change upgrade"_. Boot, character select, create. The cast
    is nineteen now and the picker was built for three. Reference `25` for
    the catalogue-and-preview shape, in landscape: the raccoon large on one
    side, the cast scrolling on the other.
@@ -3703,7 +3696,7 @@ answer here.
        `tablet`, `desktop` and `phone-upright` (390x844, which exists only
        to prove the rotate card). Frames at all of them are in
        `docs/screens/landscape/` and `docs/screens/flows/`.
-2a. [x] **The thumb corners, settled.** I rejected the first landscape
+       2a. [x] **The thumb corners, settled.** I rejected the first landscape
        frame on four counts. Two were real and are fixed: the bar is one
        row, the quest card is off the middle. Two were me misreading a
        screenshot — the stick and the action cards are not clipped.
@@ -3711,7 +3704,7 @@ answer here.
        player presses is on screen whole", measured against
        `env(safe-area-inset-*)` at all five sizes, so the question is
        answered by the suite and not by anybody squinting (`2d0e8a0`).
-2b. [x] **The traffic cap was never a draw-call budget.**
+       2b. [x] **The traffic cap was never a draw-call budget.**
        `TRAFFIC.maxVehicles` was 16 and its comment said it was one. It is
        not: `apps/client/src/world/transit/fleet.ts` draws the whole fleet
        in five `InstancedMesh`es, so a vehicle costs nine matrices a frame
@@ -3729,7 +3722,7 @@ answer here.
        draw calls**. Weakest row on the scorecard, one line, biggest
        visible change available. Pillar 3.1.
 4. [ ] **Street furniture past the near tier.** `packages/world/src/
-       district/kit.ts` returns `[]` for bench, bin and planter unless the
+    district/kit.ts` returns `[]` for bench, bin and planter unless the
        tier is `near`, so the mid-distance pavement — most of a landscape
        frame — is bare by construction. Pillar 3.1.
 5. [ ] **The empty height band.** Six of 111 objects in Flat 3B sit above
@@ -3753,34 +3746,34 @@ answer here.
        product. Threads, unread marks, messages that arrive **while you
        are doing something else**, game events landing in the same place
        — rent cleared, she paid you back, the shop wants someone
-       Saturday. *Large, and the single highest-value thing not started.*
+       Saturday. _Large, and the single highest-value thing not started._
 9. [ ] **Money with two sides.** Pillar 3.3. Balance down, theirs up, a
        receipt in a ledger you can scroll. **Send by username.** Server
        decides every amount; nothing about a price travels on a client
-       message. *Large.*
+       message. _Large._
 10. [ ] **Buildings you go into.** Pillar 3.2. Street, door, lobby, stair,
         landing, flat — each a place, not a loading step. A shop with an
         inside. Reference `concepts/04` for an atrium with floors around
-        it. *Large.*
+        it. _Large._
 11. [ ] **Travel as a journey.** Pillar 3.5. Map that is drawn, a fare, a
         ticket, a wait with a queue in it, an arrival. Cab, the Loop, the
-        long walk. *Large. Still blocked on the list of places.*
+        long walk. _Large. Still blocked on the list of places._
 12. [ ] **Townsfolk, and regulars.** Pillar 3.6. Decided, dated, not
         built. Then: the same face twice is the same person, and over time
-        somebody becomes a regular the game remembers. *Large.*
+        somebody becomes a regular the game remembers. _Large._
 13. [ ] **The social fan.** Pillar 3.4. Reference `31`: named choices
-        around the pair talking, each a verb with a consequence. *Medium.*
+        around the pair talking, each a verb with a consequence. _Medium._
 14. [ ] **Mood on an action.** Pillar 3.7. A shift done exhausted is not a
-        shift done rested, and the game says so. *Medium.*
+        shift done rested, and the game says so. _Medium._
 15. [ ] **Doing nothing, well.** Pillar 3.8. A life sim where idling is
-        boring has failed. *Medium.*
+        boring has failed. _Medium._
 16. [ ] **2D as a first-class citizen.** Pillar 3.9. Portraits in a
         thread, items in an inventory, a ticket, a receipt, a poster, a
         face on a card. Cheaper, sharper on a phone, more characterful
-        than a low-poly model of the same thing. *Medium, and it unblocks
-        the phone.*
+        than a low-poly model of the same thing. _Medium, and it unblocks
+        the phone._
 17. [ ] **Sound.** Pillar 3.10. Still nobody's. Still the weakest row and
-        still the cheapest to fix. *Medium.*
+        still the cheapest to fix. _Medium._
 18. [ ] **The Loop is invisible.** Seven stops named and timetabled in
         content, nothing in the world. Four kit parts each, ~28 instances,
         zero new draw calls. Pillar 3.5.
@@ -3797,7 +3790,7 @@ answer here.
 - **The list of places.** Blocks items 11 and 12. Names must be our own
   and belong to no country.
 - **The street camera default.** Now a Settings menu rather than a decree,
-  but the *default* is still a pick.
+  but the _default_ is still a pick.
 
 ## Verified by the coordinator, 2026-12-08 02:40 — jump the queue
 
@@ -3821,7 +3814,7 @@ rather than relayed:
       the economy is invisible. Calling them **the house jar** and **your
       purse** is two lines of copy. Putting the jar on the kitchen shelf at
       a readable fill level moves four of the seven tests with one prop and
-      makes a flatmate not paying in something you can *see*. Pillar 3.3.
+      makes a flatmate not paying in something you can _see_. Pillar 3.3.
 - [ ] **Weather is fully simulated and completely invisible.**
       `packages/sim/src/ai/crowd/weather.ts` picks the day's weather from
       the seed, and `WEATHERS` already scales the sky, the sun and **how
@@ -3844,7 +3837,7 @@ server's own copy of `GIFTS`.
 So **the phone is a surface over four working systems, not a new system.**
 That makes item 8 far cheaper than it was written as, and it should move
 ahead of items 10 and 11. The protocol rule stays absolute: a client may
-send an amount *of its own money*, which the server re-reviews with
+send an amount _of its own money_, which the server re-reviews with
 `reviewSend` against its own wallet and clock; anything carrying a **price**
 travels as an **id only**, exactly as `social.ts` already does.
 
@@ -3875,8 +3868,8 @@ Checked in the code, not relayed:
 - [ ] **Name eight citizens.** `ai/crowd/citizens.ts` already says it in
       its own header: a citizen is an identity, not a simulation — role,
       personality, look and five places they have reason to be, all a pure
-      function of the district seed and the citizen's index, so *the same
-      face twice is already the same person*. Nobody has a name, a
+      function of the district seed and the citizen's index, so _the same
+      face twice is already the same person_. Nobody has a name, a
       nameplate or a record of having been met. A `name` on eight stable
       indices, a nameplate inside greeting range, and the `greet.ts` verb
       that exists. No scheduler, no new state, no save-format change.
@@ -3904,7 +3897,7 @@ Checked in the code, not relayed:
 **Pillar 3.2 was undersold in this file.** `packages/world/src/portal.ts`
 already holds "the destination decides where you land, never the portal",
 with counterparts so you step out at the lift doors facing into the room,
-and `placeStore.ts` mounts the destination *behind* the overlay rather
+and `placeStore.ts` mounts the destination _behind_ the overlay rather
 than fading to black. Street, door, landing and flat are already places.
 What is missing is vertical space, three of six floors, and something to
 watch during a crossing.
@@ -3959,23 +3952,47 @@ is no GPU here.
 - [x] **`pedestrians` deleted.** Declared on `DistrictDef`, set to 40 in
       Market Row, read by nothing. The live number is `CROWD.population`.
 
+- [x] **A face, a tail and a figure that holds up at eight times.**
+      `docs/GRAPHICS.md` §2 and §10: name what is visibly wrong first, then
+      fix it and show the frame. Named off the crops, in order — the head
+      stretched into an egg by the body's height roll; arms floating clear
+      of the shoulder; hips a belt wider than the shoulders; feet narrower
+      than the shins and so not in the picture at all; ears buried inside
+      the townsfolk's skull; the neck built and never once drawn, because
+      the chin sat below the top of the torso; the tail a box beside the
+      hip. All seven fixed: a skull with ears, eyes and a muzzle for the
+      kinds that have one, a ringed four-segment tail that hangs down and
+      back, and the figure's soles on the paving at every build the roll
+      produces. Still one draw call for the body, one per head shape, one
+      for the tail: 27 by day, 29 at night, budget 40, and a person is 375
+      triangles.
+- [x] **Nobody stands inside the counter.** The serving spot in
+      `packages/content` is where a purchase happens, not where a body
+      fits, and the crowd written straight onto it stood in the stall with
+      the counter drawn over them to the waist. The queue steps a metre
+      clear; a test holds it.
+- [x] **The per-tick cost of a mind, measured.** 600 ticks a run at the
+      busiest stall: 0.24 ms a tick with ten minds, 0.08 ms with none, so
+      a mind is 15 to 22 microseconds. `population` 300 draws 48 figures,
+      600 draws 96 for 0.11 ms more. Both numbers are in `docs/IDEAS.md`
+      for the coordinator to decide together.
+
 **Next for this lane**, in order, with the reasons in `docs/IDEAS.md`:
 
 - [ ] **Opening hours should reach the crowd.** Every venue has `hours` and
       the crowd queues at a shut counter at four in the morning. Same class
       of fault as a ride nobody ever watched: a rule that exists in the
       data and not in the world.
-- [ ] **`nearBudget` and `population` together**, with the per-tick cost of
-      a mind measured, for the coordinator to decide as one. Held until the
-      body landed; the body has landed.
-- [ ] **`nearBudget` is 10 and saturated.** 25 people within twenty metres
-      at the evening peak; ten of them have a mind, and queueing, sitting
-      and talking are all near-tier decisions. One number, after one
-      measurement of what a mind costs per tick.
+- [ ] **`nearBudget` and `population` together**, measured and waiting on
+      the coordinator's single decision: a mind is 15 to 22 microseconds a
+      tick, and doubling the population is 0.11 ms and no draw call.
+- [ ] **The regulars, with their hours.** `docs/world/places.json` names
+      twenty-eight of them. A regular is a citizen with a fixed post, a
+      name and a reason to be there, and their shift is the venue's hours
+      — which is also the answer to the item above. The five trading
+      venues that exist today already have named keepers, so those come
+      first; the other twenty-three want buildings that are not built yet.
+- [ ] **A four-legged kind.** Dogs are regulars four times in
+      `places.json`. One more geometry and one more draw call.
 - [ ] **A rain bed**, now that the street has an ear and the weather is
       already simulated end to end.
-- [ ] **Opening hours should reach the crowd.** Every venue has `hours`;
-      the crowd queues at four in the morning regardless.
-- [ ] **`pedestrians: 40` in `market-row.ts` is read by nobody.** Delete it
-      or wire it; a dead tuning number beside a live one is how two lanes
-      argue about density with two different figures.

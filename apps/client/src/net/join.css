@@ -8,8 +8,8 @@
     calc(env(safe-area-inset-bottom, 0px) + 16px);
   background: linear-gradient(
     180deg,
-    var(--c-night, #221a4a) 0%,
-    var(--c-night-deep, #171233) 100%
+    var(--c-night) 0%,
+    var(--c-night-deep) 100%
   );
   overflow: auto;
 }
@@ -18,9 +18,9 @@
   width: min(380px, 100%);
   padding: 20px;
   border-radius: 20px;
-  border: 2px solid var(--c-ink, #120e26);
-  background: var(--c-night-lift, #2e2459);
-  box-shadow: 0 6px 0 var(--c-ink, #120e26);
+  border: 2px solid var(--c-ink);
+  background: var(--c-night-lift);
+  box-shadow: 0 6px 0 var(--c-ink);
 }
 
 .join__title {
@@ -28,7 +28,7 @@
   font-family: var(--font-display, system-ui), system-ui, sans-serif;
   font-size: 34px;
   letter-spacing: 0.02em;
-  color: var(--c-gold, #f5b427);
+  color: var(--c-gold);
   text-align: center;
 }
 
@@ -37,7 +37,7 @@
   text-align: center;
   font-family: var(--font-body, system-ui), system-ui, sans-serif;
   font-size: 14px;
-  color: var(--c-cream-soft, #cfc3e8);
+  color: var(--c-cream-soft);
 }
 
 .join__label {
@@ -45,7 +45,7 @@
   margin: 14px 0 6px;
   font-family: var(--font-body, system-ui), system-ui, sans-serif;
   font-size: 13px;
-  color: var(--c-cream-soft, #cfc3e8);
+  color: var(--c-cream-soft);
 }
 
 .join__input {
@@ -53,15 +53,15 @@
   min-height: 44px;
   padding: 0 12px;
   border-radius: 12px;
-  border: 2px solid var(--c-night-edge, #4b3d86);
-  background: var(--c-night-deep, #171233);
-  color: var(--c-cream, #fff6e4);
+  border: 2px solid var(--c-night-edge);
+  background: var(--c-night-deep);
+  color: var(--c-cream);
   font-family: var(--font-body, system-ui), system-ui, sans-serif;
   font-size: 16px;
 }
 
 .join__input:focus-visible {
-  outline: 3px solid var(--c-gold, #f5b427);
+  outline: 3px solid var(--c-gold);
   outline-offset: 1px;
 }
 
@@ -82,9 +82,9 @@
   min-height: 44px;
   padding: 0 12px;
   border-radius: 12px;
-  border: 2px solid var(--c-night-edge, #4b3d86);
-  background: var(--c-night-deep, #171233);
-  color: var(--c-cream, #fff6e4);
+  border: 2px solid var(--c-night-edge);
+  background: var(--c-night-deep);
+  color: var(--c-cream);
   font-family: var(--font-body, system-ui), system-ui, sans-serif;
   font-size: 14px;
   cursor: pointer;
@@ -94,7 +94,7 @@
 }
 
 .join__pick--on {
-  background: var(--c-night-edge, #4b3d86);
+  background: var(--c-night-edge);
 }
 
 .join__pick:active {
@@ -102,7 +102,7 @@
 }
 
 .join__pick:focus-visible {
-  outline: 3px solid var(--c-gold, #f5b427);
+  outline: 3px solid var(--c-gold);
   outline-offset: 2px;
 }
 

@@ -121,7 +121,7 @@
 
 @media (hover: hover) {
   .ghost:hover:not(:disabled) {
-    background: rgb(255 246 228 / 10%);
+    background: color-mix(in srgb, var(--c-cream) 10%, transparent);
     color: var(--c-cream);
   }
 }
@@ -129,7 +129,7 @@
 .ghost:active:not(:disabled) {
   transform: translateY(1px);
   box-shadow: none;
-  background: rgb(255 246 228 / 6%);
+  background: color-mix(in srgb, var(--c-cream) 6%, transparent);
 }
 
 .ghost:focus-visible {

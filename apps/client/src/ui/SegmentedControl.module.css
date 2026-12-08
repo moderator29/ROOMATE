@@ -46,7 +46,7 @@
 
 @media (hover: hover) {
   .segment:hover:not(:disabled):not(.selected) {
-    background: rgb(255 246 228 / 9%);
+    background: color-mix(in srgb, var(--c-cream) 9%, transparent);
     color: var(--c-cream);
   }
 }

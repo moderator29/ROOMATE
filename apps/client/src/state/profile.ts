@@ -53,15 +53,6 @@ export type GraphicsQuality = (typeof GRAPHICS_QUALITIES)[number];
 export const TEXT_SIZES = ['regular', 'large', 'larger'] as const;
 export type TextSize = (typeof TEXT_SIZES)[number];
 
-/**
- * Light, as the Den offers it: follow the flat, or pin it one way.
- *
- * The ids match the options on the `theme` row in `DEN`, so the picker is a
- * map over content and this file is the only place that knows the shape.
- */
-export const THEME_CHOICES = ['flat', 'day', 'night'] as const;
-export type ThemeChoice = (typeof THEME_CHOICES)[number];
-
 /** Which bottom corner the thumb stick sits in. */
 export const STICK_SIDES = ['left', 'right'] as const;
 
@@ -116,11 +107,6 @@ const settingsSchema = z
     /** Which bottom corner the thumb stick sits in. */
     stickSide: z.enum(STICK_SIDES).catch('left'),
     highContrast: z.boolean().catch(false),
-    /**
-     * Light. `flat` follows the sim clock, so the interface is dark once the
-     * lamps are on; the other two pin it. See `state/theme.ts`.
-     */
-    theme: z.enum(THEME_CHOICES).catch('flat'),
     /** The two audio switches behind the volumes. Off means silent, not quiet. */
     music: z.boolean().catch(true),
     sound: z.boolean().catch(true),
@@ -142,7 +128,6 @@ const settingsSchema = z
     textSize: 'regular',
     stickSide: 'left',
     highContrast: false,
-    theme: 'flat',
     music: true,
     sound: true,
     nameplates: true,
@@ -302,7 +287,6 @@ const DEFAULTS: PersistedProfile = {
     textSize: 'regular',
     stickSide: 'left',
     highContrast: false,
-    theme: 'flat',
     music: true,
     sound: true,
     nameplates: true,

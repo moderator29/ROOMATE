@@ -19,7 +19,6 @@ import { useEffect } from 'react';
 import { setAudioSettings } from '../audio/index.ts';
 import { setHapticsEnabled } from '../ui/index.ts';
 import { useProfile, type Settings } from './profile.ts';
-import { useThemeEffect } from './theme.ts';
 
 /**
  * The sliders are a chain: master scales both channels, and the Den's two
@@ -54,7 +53,4 @@ export function useSettingsEffects(): void {
   useEffect(() => {
     applySettings(settings);
   }, [settings]);
-  // Light is the one setting that is not a stored value alone: it can follow
-  // the sim clock, so it needs the clock as well as the choice.
-  useThemeEffect();
 }

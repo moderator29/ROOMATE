@@ -25,7 +25,7 @@
   padding: var(--s-1) var(--s-2);
   border: var(--outline-w) solid var(--c-ink);
   border-radius: var(--radius-pill);
-  background: rgb(23 18 51 / 92%);
+  background: color-mix(in srgb, var(--c-night-deep) 92%, transparent);
   box-shadow: var(--shadow-card);
   white-space: nowrap;
   /* Grows a little as you come close, so the nearest plate is the one the

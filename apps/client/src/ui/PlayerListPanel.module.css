@@ -3,7 +3,7 @@
   padding: var(--s-3);
   border: var(--outline-w) solid var(--c-ink);
   border-radius: var(--radius-l);
-  background: rgb(23 18 51 / 92%);
+  background: color-mix(in srgb, var(--c-night-deep) 92%, transparent);
   box-shadow: var(--shadow-card);
 }
 
@@ -43,7 +43,7 @@
   height: 9px;
   border-radius: 50%;
   background: var(--c-jade);
-  box-shadow: 0 0 8px rgb(47 158 106 / 80%);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--c-jade) 80%, transparent);
   flex: none;
 }
 
@@ -81,7 +81,7 @@
   padding: var(--s-1) var(--s-3) var(--s-1) var(--s-1);
   border: var(--outline-w) solid var(--c-ink);
   border-radius: var(--radius-pill);
-  background: rgb(23 18 51 / 92%);
+  background: color-mix(in srgb, var(--c-night-deep) 92%, transparent);
   box-shadow: var(--shadow-card);
   min-height: var(--touch-min);
   transition:

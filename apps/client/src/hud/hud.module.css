@@ -1065,22 +1065,22 @@
 }
 
 .hud[data-phase='morning'] {
-  --phase-tint: #f5b427;
+  --phase-tint: var(--c-hour-morning);
   --phase-wash: 0.1;
 }
 
 .hud[data-phase='afternoon'] {
-  --phase-tint: #9fd4ff;
+  --phase-tint: var(--c-hour-afternoon);
   --phase-wash: 0.05;
 }
 
 .hud[data-phase='evening'] {
-  --phase-tint: #e0533f;
+  --phase-tint: var(--c-hour-evening);
   --phase-wash: 0.12;
 }
 
 .hud[data-phase='night'] {
-  --phase-tint: #4f2d94;
+  --phase-tint: var(--c-hour-night);
   --phase-wash: 0.18;
 }
 
@@ -1114,7 +1114,7 @@
 }
 
 .hud[data-phase='afternoon'] .phaseIcon {
-  color: #9fd4ff;
+  color: var(--c-hour-afternoon);
 }
 
 .hud[data-phase='evening'] .phaseIcon {
@@ -1122,7 +1122,7 @@
 }
 
 .hud[data-phase='night'] .phaseIcon {
-  color: #b9a7ff;
+  color: var(--c-hour-night-ink);
 }
 
 /* The phase in words, beside the clock, from the tablet up. */

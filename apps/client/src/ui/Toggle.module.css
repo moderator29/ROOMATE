@@ -13,12 +13,12 @@
 
 @media (hover: hover) {
   .row:hover:not(:disabled) {
-    background: rgb(255 246 228 / 7%);
+    background: color-mix(in srgb, var(--c-cream) 7%, transparent);
   }
 }
 
 .row:active:not(:disabled) {
-  background: rgb(255 246 228 / 4%);
+  background: color-mix(in srgb, var(--c-cream) 4%, transparent);
 }
 
 .text {

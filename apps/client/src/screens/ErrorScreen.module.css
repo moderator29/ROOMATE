@@ -28,7 +28,7 @@
   padding: var(--s-6) var(--s-5);
   border: var(--outline-w) solid var(--c-night-edge);
   border-radius: var(--radius-l);
-  background: rgb(34 26 74 / 94%);
+  background: color-mix(in srgb, var(--c-night) 94%, transparent);
   box-shadow: var(--shadow-lift);
   text-align: center;
   animation: pop var(--dur-slow) var(--ease);
@@ -40,7 +40,7 @@
   width: 84px;
   height: 84px;
   border-radius: 50%;
-  background: rgb(224 83 63 / 16%);
+  background: color-mix(in srgb, var(--c-coral) 16%, transparent);
   border: var(--outline-w) solid var(--c-coral);
   color: var(--c-coral);
 }

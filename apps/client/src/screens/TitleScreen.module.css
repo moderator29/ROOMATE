@@ -28,12 +28,12 @@
   inset: 0;
   pointer-events: none;
   background:
-    radial-gradient(ellipse 78% 34% at 50% 52%, rgb(245 180 39 / 16%), transparent 72%),
+    radial-gradient(ellipse 78% 34% at 50% 52%, color-mix(in srgb, var(--c-gold) 16%, transparent), transparent 72%),
     linear-gradient(
       180deg,
       rgb(18 14 38 / 88%) 0%,
       rgb(18 14 38 / 46%) 26%,
-      rgb(23 18 51 / 30%) 50%,
+      color-mix(in srgb, var(--c-night-deep) 30%, transparent) 50%,
       rgb(18 14 38 / 78%) 78%,
       rgb(18 14 38 / 96%) 100%
     );
@@ -74,8 +74,8 @@
   border-radius: 50%;
   background: radial-gradient(
     circle,
-    rgb(245 180 39 / 38%),
-    rgb(124 77 219 / 16%) 50%,
+    color-mix(in srgb, var(--c-gold) 38%, transparent),
+    color-mix(in srgb, var(--c-violet) 16%, transparent) 50%,
     transparent 70%
   );
 }
@@ -210,7 +210,7 @@
 .divider {
   width: 2px;
   height: 36px;
-  background: rgb(207 195 232 / 35%);
+  background: color-mix(in srgb, var(--c-cream-soft) 35%, transparent);
 }
 
 /* On a tablet or desktop the composition breathes rather than stretches. */

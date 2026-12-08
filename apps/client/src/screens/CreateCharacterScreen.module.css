@@ -113,8 +113,8 @@
   border-radius: var(--radius-l);
   box-shadow: var(--shadow-card);
   background:
-    radial-gradient(ellipse 60% 34% at 50% 78%, rgb(245 180 39 / 16%) 0%, transparent 72%),
-    radial-gradient(ellipse 96% 70% at 50% 88%, #3a2f70 0%, var(--c-night) 56%, #1b1540 100%);
+    radial-gradient(ellipse 60% 34% at 50% 78%, color-mix(in srgb, var(--c-gold) 16%, transparent) 0%, transparent 72%),
+    radial-gradient(ellipse 96% 70% at 50% 88%, var(--c-night-rise) 0%, var(--c-night) 56%, var(--c-night-floor) 100%);
 }
 
 /* The warm key light the raccoon stands in. */
@@ -128,8 +128,8 @@
   border-radius: 50%;
   background: radial-gradient(
     circle,
-    rgb(245 180 39 / 22%),
-    rgb(124 77 219 / 12%) 52%,
+    color-mix(in srgb, var(--c-gold) 22%, transparent),
+    color-mix(in srgb, var(--c-violet) 12%, transparent) 52%,
     transparent 70%
   );
   pointer-events: none;
@@ -331,7 +331,7 @@
 
 .chosen {
   border-color: var(--c-gold);
-  background: #3a2d6b;
+  background: var(--c-night-rise);
   /* Chosen is depth, not only colour: the card lifts onto a gold bevel. */
   transform: translateY(-2px);
   box-shadow: 0 var(--bevel-h) 0 var(--c-gold-deep);
@@ -401,7 +401,7 @@
   padding-left: calc(var(--s-4) + var(--safe-left));
   padding-right: calc(var(--s-4) + var(--safe-right));
   border-top: var(--outline-w) solid var(--c-night-line);
-  background: rgb(23 18 51 / 92%);
+  background: color-mix(in srgb, var(--c-night-deep) 92%, transparent);
   backdrop-filter: blur(6px);
 }
 

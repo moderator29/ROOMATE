@@ -199,7 +199,7 @@
   height: 160px;
   overflow: hidden;
   border-radius: var(--radius-l);
-  background: #b9cfd6;
+  background: var(--c-sky-pale);
 }
 
 .waiting,

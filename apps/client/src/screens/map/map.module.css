@@ -240,7 +240,7 @@
   border-radius: var(--radius-m);
   font-size: var(--t-small);
   color: var(--c-cream);
-  background: rgb(186 68 51 / 18%);
+  background: color-mix(in srgb, var(--c-coral-fill) 18%, transparent);
 }
 
 .sheetActions {

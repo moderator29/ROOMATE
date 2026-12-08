@@ -22,7 +22,7 @@
   gap: 0;
   padding: 3px 9px 4px;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--c-night-deep, #171233) 52%, transparent);
+  background: color-mix(in srgb, var(--c-night-deep) 52%, transparent);
   backdrop-filter: blur(6px);
   white-space: nowrap;
   user-select: none;
@@ -35,8 +35,8 @@
   font-weight: 600;
   line-height: 1.15;
   letter-spacing: 0.01em;
-  color: var(--c-cream, #fff6e4);
-  text-shadow: 0 1px 2px color-mix(in srgb, var(--c-ink, #120e26) 70%, transparent);
+  color: var(--c-cream);
+  text-shadow: 0 1px 2px color-mix(in srgb, var(--c-ink) 70%, transparent);
 }
 
 .nameplate__role {
@@ -44,7 +44,7 @@
   font-size: 11px;
   font-weight: 400;
   line-height: 1.25;
-  color: color-mix(in srgb, var(--c-cream-soft, #cfc3e8) 78%, transparent);
+  color: color-mix(in srgb, var(--c-cream-soft) 78%, transparent);
 }
 
 /* --- the connection banner ------------------------------------------- */
@@ -59,12 +59,12 @@
   gap: 8px;
   padding: 10px 16px;
   border-radius: 999px;
-  border: 2px solid var(--c-ink, #120e26);
-  background: var(--c-night-lift, #2e2459);
-  color: var(--c-cream, #fff6e4);
+  border: 2px solid var(--c-ink);
+  background: var(--c-night-lift);
+  color: var(--c-cream);
   font-family: var(--font-body, system-ui), system-ui, sans-serif;
   font-size: 14px;
-  box-shadow: 0 4px 0 var(--c-ink, #120e26);
+  box-shadow: 0 4px 0 var(--c-ink);
   /* Slides down and settles, rather than appearing. */
   transform: translate(-50%, -24px);
   opacity: 0;
@@ -83,7 +83,7 @@
   width: 9px;
   height: 9px;
   border-radius: 50%;
-  background: var(--c-gold, #f5b427);
+  background: var(--c-gold);
   animation: net-pulse var(--dur-pulse) ease-in-out infinite;
 }
 
@@ -118,19 +118,19 @@
   min-height: 44px;
   padding: 0 14px;
   border-radius: 999px;
-  border: 2px solid var(--c-ink, #120e26);
-  background: var(--c-night-lift, #2e2459);
-  color: var(--c-cream, #fff6e4);
+  border: 2px solid var(--c-ink);
+  background: var(--c-night-lift);
+  color: var(--c-cream);
   font-family: var(--font-display, system-ui), system-ui, sans-serif;
   font-size: 15px;
-  box-shadow: 0 4px 0 var(--c-ink, #120e26);
+  box-shadow: 0 4px 0 var(--c-ink);
 }
 
 .net-chip__dot {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: var(--c-jade, #2f9e6a);
+  background: var(--c-jade);
 }
 
 .net-button {
@@ -141,13 +141,13 @@
   min-width: 44px;
   padding: 0 16px;
   border-radius: 999px;
-  border: 2px solid var(--c-ink, #120e26);
-  background: var(--c-gold, #f5b427);
-  color: var(--c-ink, #120e26);
+  border: 2px solid var(--c-ink);
+  background: var(--c-gold);
+  color: var(--c-ink);
   font-family: var(--font-display, system-ui), system-ui, sans-serif;
   font-size: 15px;
   cursor: pointer;
-  box-shadow: 0 4px 0 var(--c-gold-deep, #c8830d);
+  box-shadow: 0 4px 0 var(--c-gold-deep);
   transition:
     transform var(--dur-fast) var(--ease-out),
     box-shadow var(--dur-fast) var(--ease-out),
@@ -163,11 +163,11 @@
 
 .net-button:active {
   transform: translateY(3px);
-  box-shadow: 0 1px 0 var(--c-gold-deep, #c8830d);
+  box-shadow: 0 1px 0 var(--c-gold-deep);
 }
 
 .net-button:focus-visible {
-  outline: 3px solid var(--c-cream, #fff6e4);
+  outline: 3px solid var(--c-cream);
   outline-offset: 2px;
 }
 
@@ -175,7 +175,7 @@
   cursor: not-allowed;
   filter: grayscale(0.6);
   opacity: 0.6;
-  box-shadow: 0 4px 0 var(--c-gold-deep, #c8830d);
+  box-shadow: 0 4px 0 var(--c-gold-deep);
   transform: none;
 }
 
@@ -199,21 +199,21 @@
   gap: 8px;
   padding: 10px 16px;
   border-radius: 999px;
-  border: 2px solid var(--c-ink, #120e26);
-  background: var(--c-night-lift, #2e2459);
-  color: var(--c-cream, #fff6e4);
+  border: 2px solid var(--c-ink);
+  background: var(--c-night-lift);
+  color: var(--c-cream);
   font-family: var(--font-body, system-ui), system-ui, sans-serif;
   font-size: 14px;
-  box-shadow: 0 4px 0 var(--c-ink, #120e26);
+  box-shadow: 0 4px 0 var(--c-ink);
   animation: net-toast-in var(--dur-slow) var(--ease-back);
 }
 
 .net-toast--good {
-  border-color: var(--c-jade, #2f9e6a);
+  border-color: var(--c-jade);
 }
 
 .net-toast--bad {
-  border-color: var(--c-coral, #e0533f);
+  border-color: var(--c-coral);
 }
 
 @keyframes net-toast-in {
@@ -236,16 +236,16 @@
   display: grid;
   place-items: center;
   padding: 24px;
-  background: color-mix(in srgb, var(--c-night-deep, #171233) 88%, transparent);
+  background: color-mix(in srgb, var(--c-night-deep) 88%, transparent);
 }
 
 .net-error__panel {
   width: min(380px, 100%);
   padding: 24px;
   border-radius: 20px;
-  border: 2px solid var(--c-ink, #120e26);
-  background: var(--c-night-lift, #2e2459);
-  box-shadow: 0 6px 0 var(--c-ink, #120e26);
+  border: 2px solid var(--c-ink);
+  background: var(--c-night-lift);
+  box-shadow: 0 6px 0 var(--c-ink);
   text-align: center;
   animation: net-toast-in var(--dur-slow) var(--ease-back);
 }
@@ -254,7 +254,7 @@
   margin: 0 0 8px;
   font-family: var(--font-display, system-ui), system-ui, sans-serif;
   font-size: 22px;
-  color: var(--c-cream, #fff6e4);
+  color: var(--c-cream);
 }
 
 .net-error__message {
@@ -262,7 +262,7 @@
   font-family: var(--font-body, system-ui), system-ui, sans-serif;
   font-size: 15px;
   line-height: 1.45;
-  color: var(--c-cream-soft, #cfc3e8);
+  color: var(--c-cream-soft);
 }
 
 /* --- the ping indicator ----------------------------------------------- */
@@ -270,13 +270,13 @@
 .net-ping {
   font-family: var(--font-body, system-ui), system-ui, sans-serif;
   font-size: 12px;
-  color: var(--c-cream-soft, #cfc3e8);
+  color: var(--c-cream-soft);
   font-variant-numeric: tabular-nums;
   transition: color var(--dur-slow) var(--ease-out);
 }
 
 .net-ping--poor {
-  color: var(--c-coral, #e0533f);
+  color: var(--c-coral);
 }
 
 @media (prefers-reduced-motion: reduce) {

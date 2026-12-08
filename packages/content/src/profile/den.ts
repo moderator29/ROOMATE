@@ -101,17 +101,6 @@ export const DEN: readonly DenSection[] = [
     title: 'Look and sound',
     rows: [
       {
-        id: 'theme',
-        label: 'Light',
-        hint: 'Follows the flat by default: dark once the lamps are on.',
-        kind: 'choice',
-        options: [
-          { id: 'flat', label: 'Follow the flat' },
-          { id: 'day', label: 'Always day' },
-          { id: 'night', label: 'Always night' },
-        ],
-      },
-      {
         id: 'textSize',
         label: 'Text size',
         kind: 'choice',

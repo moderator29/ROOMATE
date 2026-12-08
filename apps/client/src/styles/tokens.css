@@ -79,6 +79,33 @@
   --c-plan-floor: #241c4b;
   --c-plan-unit: #2f2560;
 
+  /*
+   * The night surface, two steps past the card.
+   *
+   * `--c-night-floor` is the bottom of a full-screen wash and
+   * `--c-night-rise` the lit step a chosen tile or the top of a skyline
+   * stands on. Both used to be written as raw hexes in five stylesheets,
+   * in four values close enough that nobody could tell them apart; they
+   * are two values now because two is how many the interface needs.
+   */
+  --c-night-floor: #1b1540;
+  --c-night-rise: #3a2f70;
+  /* Gold with the light on it: the centre of a brand glow. */
+  --c-gold-light: #ffd271;
+  /* Daylight behind a window or a vehicle view. The one pale sky we draw. */
+  --c-sky-pale: #b9cfd6;
+
+  /*
+   * The hour, as the HUD tints with it. One colour per phase of the sim
+   * clock, washed over a card at low opacity, plus the two that are drawn
+   * at full strength on the clock's own icon.
+   */
+  --c-hour-morning: var(--c-gold);
+  --c-hour-afternoon: #9fd4ff;
+  --c-hour-evening: var(--c-coral);
+  --c-hour-night: var(--c-violet-deep);
+  --c-hour-night-ink: #b9a7ff;
+
   /* The sanity bar's blue. The one need colour that was a raw hex in a
      component, which §6 does not allow and no palette could see. */
   --c-sky-bar: #49b6f0;

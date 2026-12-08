@@ -43,6 +43,7 @@ import { Roommates } from '../scene/Roommates.tsx';
 import { Joystick } from '../input/Joystick.tsx';
 import { useInput, type InputSource } from '../input/useInput.ts';
 import { Hud } from '../hud/Hud.tsx';
+import { WayOut } from '../hud/WayOut.tsx';
 import { Footsteps } from '../audio/Footsteps.tsx';
 import { RoomTone } from '../audio/RoomTone.tsx';
 import { playSound } from '../audio/index.ts';
@@ -52,11 +53,9 @@ import { StreetScene } from '../world/StreetScene.tsx';
 import { streetDoorstep } from '../world/marketRow.ts';
 import { PlaceTitle } from '../world/place/PlaceTitle.tsx';
 import { PlaceTransition } from '../world/place/PlaceTransition.tsx';
-import { PortalPrompt } from '../world/place/PortalPrompt.tsx';
 import { usePlace } from '../world/place/placeStore.ts';
 import { usePortals } from '../world/place/usePortals.ts';
 import { LiftPanel } from '../world/building/LiftPanel.tsx';
-import { BlockButton } from '../world/building/BlockButton.tsx';
 import { CounterPanel } from '../world/venue/CounterPanel.tsx';
 import { CounterPrompt } from '../world/venue/CounterPrompt.tsx';
 import { useCounter } from '../world/venue/useCounter.ts';
@@ -408,22 +407,23 @@ export function FlatGame({
         <PlaceTitle place={place} />
       )}
       {/*
-        The building you are standing in, cut open. Offered only inside
+        Where you are and every way out of it, in one panel. The building you
+        are standing in, cut open, is a row in it — offered only inside
         Number 14, because that is the building it shows.
       */}
-      {levelOf(place) === null ? null : (
-        <BlockButton
-          place={place}
-          hour={clock.minuteOfDay / 60}
-          extras={placed}
-          below={Math.min(walkThrough.length, PILLS_SHOWN) + (liftPortals.length > 0 ? 1 : 0)}
-        />
-      )}
-      <PortalPrompt portals={walkThrough} raised={inFlat} onTake={onTake} />
+      <WayOut
+        place={place}
+        portals={walkThrough}
+        hour={clock.minuteOfDay / 60}
+        extras={placed}
+        block={levelOf(place) !== null}
+        raised={inFlat}
+        onTake={onTake}
+      />
       <LiftPanel
         place={place}
         portals={liftPortals}
-        below={Math.min(walkThrough.length, PILLS_SHOWN)}
+        below={Math.min(walkThrough.length, PILLS_SHOWN) + (levelOf(place) === null ? 0 : 1)}
         busy={crossing !== null}
         onTake={onTake}
       />

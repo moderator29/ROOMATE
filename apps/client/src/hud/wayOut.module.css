@@ -1,0 +1,227 @@
+/*
+ * The ways out, as one panel on the right edge.
+ *
+ * Shape first: a single night surface with one outline and one shadow, its
+ * rows divided by a hairline, instead of three gold pills each floating on
+ * its own. Gold is kept for the thing you press to act on what is here —
+ * the action button on the rung below — so the only gold in this panel is
+ * the tile on the nearest way out, which is the row a thumb lands on.
+ *
+ * It is bottom-anchored and grows upward, so a landing with three doors
+ * pushes the panel up rather than down over the action cluster. The rungs
+ * of the short-screen ladder are listed in `hud.module.css`; this holds the
+ * one between the wheel and the bottom cluster.
+ */
+
+.rail {
+  position: absolute;
+  z-index: 4;
+  right: calc(var(--safe-right) + var(--s-4));
+  bottom: calc(var(--safe-bottom) + var(--s-4));
+  width: min(268px, 68vw);
+  display: grid;
+  gap: 0;
+  padding: var(--s-1);
+  border: var(--outline-w) solid var(--c-ink);
+  border-radius: var(--radius-l);
+  background: color-mix(in srgb, var(--c-night-deep) 94%, transparent);
+  box-shadow: var(--shadow-card);
+  animation: wayIn var(--dur-base) var(--ease);
+}
+
+/*
+ * In the flat this is the third rung of the right edge, and the two under it
+ * are fixed: the action cluster runs to 196 from the bottom margin (the
+ * emote button stacked over the action button) and the actions wheel to 261
+ * (a 62px button centred on a point at 230). So the panel starts above both,
+ * and `hud-layout.spec.ts` measures all three pairs and fails if any two
+ * ever touch. The short-screen ladder, where the cluster is one row and the
+ * wheel moves, is at the foot of this file.
+ */
+.raised {
+  bottom: calc(var(--safe-bottom) + 272px);
+}
+
+/* Left-handed: the stick takes the right corner, so this takes the left. */
+:global(html[data-stick='right']) .rail {
+  right: auto;
+  left: calc(var(--safe-left) + var(--s-4));
+}
+
+/* --- where you are ------------------------------------------------------ */
+
+.where {
+  display: grid;
+  gap: 1px;
+  padding: var(--s-2) var(--s-2) var(--s-2) var(--s-3);
+}
+
+.kicker {
+  font-family: var(--font-text);
+  font-size: var(--t-small);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--c-cream-soft);
+  opacity: 0.75;
+}
+
+.here {
+  font-family: var(--font-display);
+  font-size: var(--t-body);
+  font-weight: 800;
+  color: var(--c-cream);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* --- a way out ---------------------------------------------------------- */
+
+.row {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: var(--touch-min);
+  padding: var(--s-1) var(--s-2);
+  border: 0;
+  border-radius: calc(var(--radius-l) - var(--s-1));
+  background: transparent;
+  color: var(--c-cream);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color var(--dur-fast) var(--ease),
+    transform var(--dur-fast) var(--ease);
+  animation: wayIn var(--dur-base) var(--ease) backwards;
+}
+
+/* One hairline between rows, and none above the first. */
+.row + .row {
+  box-shadow: inset 0 1px 0 var(--c-night-line);
+}
+
+@media (hover: hover) {
+  .row:hover:not(:disabled) {
+    background: var(--c-night-lift);
+  }
+}
+
+.row:active:not(:disabled) {
+  background: var(--c-night-lift);
+  transform: translateY(1px);
+}
+
+.row:focus-visible {
+  outline: 3px solid var(--c-gold);
+  outline-offset: -2px;
+}
+
+.row:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.tile {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: var(--outline-w) solid var(--c-ink);
+  background: var(--c-night-lift);
+  color: var(--c-cream);
+}
+
+/* The nearest way out: the row a thumb lands on, and the only gold here. */
+.lead {
+  background: var(--c-gold);
+  color: var(--c-gold-ink);
+}
+
+/* A door that will not open keeps its row, quiet, and says why when tapped. */
+.shut .tile {
+  background: var(--c-night);
+  color: var(--c-cream-soft);
+}
+
+.shut .label {
+  color: var(--c-cream-soft);
+}
+
+.text {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+
+.label {
+  font-family: var(--font-display);
+  font-size: var(--t-body);
+  font-weight: 700;
+  line-height: 1.15;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.under {
+  font-family: var(--font-text);
+  font-size: var(--t-small);
+  font-weight: 600;
+  color: var(--c-cream-soft);
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* The one line a shut door answers with, inside the panel it belongs to. */
+.refusal {
+  padding: var(--s-1) var(--s-2) var(--s-2);
+  color: var(--c-gold);
+  font-family: var(--font-text);
+  font-size: var(--t-small);
+  line-height: var(--lh-body);
+  animation: wayIn var(--dur-fast) var(--ease);
+}
+
+/*
+ * A phone held sideways is 390 pixels tall and the room name is already over
+ * the player's head, so the header stands down and the panel is rows only.
+ * 560px is SHORT_QUERY in ui/useMediaQuery.ts.
+ */
+@media (max-height: 560px) {
+  .where {
+    display: none;
+  }
+
+  .rail {
+    width: min(236px, 62vw);
+  }
+
+  .raised {
+    bottom: calc(var(--safe-bottom) + 80px);
+  }
+}
+
+@keyframes wayIn {
+  from {
+    transform: translateY(10px);
+    opacity: 0;
+  }
+
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rail,
+  .row,
+  .refusal {
+    animation: none;
+  }
+}

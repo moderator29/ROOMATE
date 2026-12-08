@@ -120,6 +120,28 @@ const RULES: readonly Rule[] = [
     because: 'one bar, and nothing stacked on it',
   },
   {
+    what: 'the ways out and the action cluster',
+    a: el('way-out'),
+    b: el('hud-actions'),
+    because: 'the panel is read while the gold button under it is pressed',
+  },
+  {
+    what: 'the ways out and the actions wheel',
+    a: el('way-out'),
+    /* The wheel's own element is a 0x0 anchor — the button is centred on
+       it — so the rule measures the button, which is the thing you see. */
+    b: el('radial-centre'),
+    because: 'the right edge is one ladder and every rung keeps its own height',
+  },
+  {
+    what: 'the ways out and the stick',
+    a: el('way-out'),
+    b: el('joystick'),
+    /* The panel is part of the action column and shares its thumb corner on
+       purpose, so the rule is about the stick itself, not the region. */
+    because: 'whichever thumb holds the stick, the ways out belong in the other corner',
+  },
+  {
     what: 'the clock and the money',
     a: el('clock-pill'),
     b: el('flat-coins'),
@@ -339,9 +361,13 @@ test.describe('HUD layout', () => {
           top: inset('top'),
           bottom: inset('bottom'),
         };
-        const hud = document.querySelector('[data-testid="hud"]');
-        if (!hud) return out;
-        for (const el of hud.querySelectorAll('button, a, [role="button"]')) {
+        const roots = document.querySelectorAll('[data-testid="hud"], [data-testid="way-out"]');
+        if (!roots.length) return out;
+        const controls = [];
+        for (const root of roots) {
+          for (const el of root.querySelectorAll('button, a, [role="button"]')) controls.push(el);
+        }
+        for (const el of controls) {
           let hidden = false;
           for (let node = el; node; node = node.parentElement) {
             const style = getComputedStyle(node);
@@ -382,9 +408,13 @@ test.describe('HUD layout', () => {
     const small: string[] = await page.evaluate(`
       (() => {
         const out = [];
-        const hud = document.querySelector('[data-testid="hud"]');
-        if (!hud) return out;
-        for (const el of hud.querySelectorAll('button, a, [role="button"]')) {
+        const roots = document.querySelectorAll('[data-testid="hud"], [data-testid="way-out"]');
+        if (!roots.length) return out;
+        const controls = [];
+        for (const root of roots) {
+          for (const el of root.querySelectorAll('button, a, [role="button"]')) controls.push(el);
+        }
+        for (const el of controls) {
           let hidden = false;
           for (let node = el; node; node = node.parentElement) {
             const style = getComputedStyle(node);

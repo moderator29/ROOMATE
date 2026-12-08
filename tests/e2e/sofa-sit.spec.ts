@@ -50,8 +50,15 @@ const UPRIGHT_DEG = 25;
  * the rise off it, which is every frame a player ever sees him down there.
  */
 const WATCH_MS = 5_000;
-/** Below this his origin is off the cushion: mid-settle, or back on his feet. */
-const ON_THE_CUSHION_Y = 0.55;
+/**
+ * Below this his origin is off the cushion: mid-settle, or back on his feet.
+ *
+ * The cushion is at 0.66 and his origin settles `REST.sitSink` below it,
+ * which is 0.2 since the sink was measured off the rig on 8 December rather
+ * than guessed. Halfway up from the floor is clear of the settle and well
+ * under where he ends up.
+ */
+const ON_THE_CUSHION_Y = 0.4;
 
 const PROFILE = JSON.stringify({
   name: 'Maple',

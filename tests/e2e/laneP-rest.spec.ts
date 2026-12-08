@@ -42,8 +42,15 @@ const PROFILE = {
 
 /** The sofa in flat 3B, and the two cushions it offers. */
 const SOFA = { x: 4.2, z: 3.9 };
-/** `surfaceY` 0.66 less `REST.sitSink`: where his own origin lands. */
-const SEAT_Y = 0.61;
+/**
+ * `surfaceY` 0.66 less `REST.sitSink`: where his own origin lands.
+ *
+ * It was 0.61 while `sitSink` was a token 0.05 — the perch the founder
+ * photographed on 8 December, feet level with the seat. The sink is now the
+ * measured depth of a seated raccoon, 0.2, so his origin is lower and his
+ * hips are on the cushion rather than above it.
+ */
+const SEAT_Y = 0.46;
 
 interface Body {
   readonly x: number;

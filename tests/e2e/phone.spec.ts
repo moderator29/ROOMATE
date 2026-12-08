@@ -34,7 +34,14 @@ async function openFlat(page: Page): Promise<void> {
 }
 
 test.describe('the phone', () => {
-  test.setTimeout(120_000);
+  /*
+   * Nine apps, and six of them leave the flat for a screen of the game's,
+   * so the walk reloads the world six times. On a desktop viewport that is
+   * a few seconds each: the old two-minute budget ran out at the ninth app
+   * and surfaced as a click that never resolved, which read as a broken
+   * control and was a clock.
+   */
+  test.setTimeout(300_000);
 
   test('opens from the key, shows the flat thread, and puts itself away', async ({ page }, info) => {
     const view = page.viewportSize();
@@ -98,8 +105,12 @@ test.describe('the phone', () => {
       if (!(await page.getByTestId('phone').isVisible())) {
         await page.goto('/#play');
         await expect(page.getByTestId('play-screen')).toBeVisible({ timeout: 30_000 });
-        await page.waitForTimeout(2500);
-        await page.getByTestId('phone-key').click();
+        /* The key is drawn with the HUD, which waits for the room: wait for
+           the control rather than for a guessed number of milliseconds. */
+        const key = page.getByTestId('phone-key');
+        await expect(key).toBeVisible({ timeout: 30_000 });
+        await key.click();
+        await expect(page.getByTestId('phone')).toBeVisible({ timeout: 10_000 });
       }
       await page.getByTestId(`phone-app-${app.id}`).click();
       const arrived = await page

@@ -1,11 +1,12 @@
 /**
  * The in-flat HUD.
  *
- * Laid out from the founder's board, `docs/refs/brand/11-roomate-ingame-hud-board.png`:
- * roommates top left, day and clock top centre, money and needs top right,
- * quest and alert cards low, the radial wheel and the action button over the
- * right thumb. Bottom left belongs to the joystick and nothing is drawn
- * there.
+ * Laid out from the founder's board, `docs/refs/brand/11-roomate-ingame-hud-board.png`,
+ * and trimmed to one slim bar after `docs/refs/city/24-realistic-flat-interior-hud.jpg`:
+ * a single top strip carrying the household, the hour, the purse and the
+ * three meters; quest and alert cards below it; the radial wheel and the
+ * action button over the right thumb. Bottom left belongs to the joystick
+ * and nothing is drawn there.
  *
  * Everything it shows comes from `useGameStore`, and everything it does goes
  * through `GameApi`. It knows no rules.
@@ -115,11 +116,21 @@ export function Hud({ game, onSettings }: HudProps): React.JSX.Element {
       {/* Over everything, including the canvas, until the room is drawn. */}
       <Curtain />
 
+      {/*
+        One bar, not four panels. The faces, the hour, the purse, the way to
+        the other screens and the three meters used to be five separate cards
+        stacked down the top right of a 390 px phone, each with its own
+        outline and its own shadow; the founder's note on 2026-12-08 was one
+        slim bar holding the time, the mood, the household and the actions.
+        So they share a single surface, and only the things you press keep an
+        edge of their own.
+      */}
       <div className={styles.top}>
-        <RoommatePanel />
-        <ClockPill />
-        <div className={styles.topRight}>
-          <div className={styles.topRightRow}>
+        <div className={cx(styles.card, styles.strip)} data-testid="hud-strip">
+          <div className={styles.stripRow}>
+            <RoommatePanel />
+            <ClockPill />
+            <span className={styles.stripGap} />
             <CoinPill />
             <FlatTabs place="top" />
             <button
@@ -132,6 +143,7 @@ export function Hud({ game, onSettings }: HudProps): React.JSX.Element {
               <Settings size={20} aria-hidden />
             </button>
           </div>
+          <NeedsPanel />
         </div>
       </div>
 
@@ -141,8 +153,6 @@ export function Hud({ game, onSettings }: HudProps): React.JSX.Element {
       {/* Names over heads, which the Den can switch off. */}
       {nameplates ? <Nameplates /> : null}
       <OffscreenMarkers />
-
-      <NeedsPanel />
 
       <RoomTitle />
       <SpeechLayer />

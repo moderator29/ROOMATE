@@ -73,7 +73,11 @@ describe('player-facing copy', () => {
   it('never sticks a percent sign onto a number', () => {
     // `${value}%` is English punctuation. `formatPercent` is the way.
     // A CSS width is not a sentence, so a `style={{ ... }}` line is not one.
-    expect(findings(/\$\{[^}]+\}%/).filter((hit) => !hit.includes('style='))).toEqual([]);
+    //
+    // The brace is matched without its dollar, so the JSX form counts too:
+    // `<span>{percent}%</span>` on the boot screen was the same bug written
+    // another way, and the old pattern walked straight past it.
+    expect(findings(/\{[^{}]+\}%/).filter((hit) => !hit.includes('style='))).toEqual([]);
   });
 
   it('never joins a list with a comma by hand', () => {

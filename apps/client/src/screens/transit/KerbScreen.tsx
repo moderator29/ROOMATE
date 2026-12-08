@@ -16,6 +16,7 @@ import {
   HOME_KERB,
   LOOP_ROUTE,
   formatCoinsFull,
+  formatPercent,
   tt,
   vehicleKind,
   type ServiceId,
@@ -334,14 +335,14 @@ export function KerbScreen(): React.JSX.Element {
                 ? tt('kerb.quote.plain')
                 : tt('kerb.quote.band', {
                     band: quote.bandLabel,
-                    factor: `${String(Math.round(quote.factorBp / 100))}%`,
+                    factor: formatPercent(quote.factorBp / 100),
                   })}
             </p>
             {quote.service === 'loop' && destinationId !== null ? (
               <p className={styles.quoteLine}>
                 {loopStopsBetween(atId, destinationId) === 1
-                ? tt('kerb.loop.stops.one')
-                : tt('kerb.loop.stops', { count: loopStopsBetween(atId, destinationId) })}
+                  ? tt('kerb.loop.stops.one')
+                  : tt('kerb.loop.stops', { count: loopStopsBetween(atId, destinationId) })}
               </p>
             ) : null}
             <p className={styles.quoteLine} data-testid="kerb-quote-after">

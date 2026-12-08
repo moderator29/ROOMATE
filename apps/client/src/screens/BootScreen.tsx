@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { t, type CopyId } from '@roomate/content';
+import { formatPercent, t, type CopyId } from '@roomate/content';
 import { NightCity, Wordmark } from '../ui/index.ts';
 import { useBootProgress } from './useBootProgress.ts';
 import styles from './BootScreen.module.css';
@@ -69,7 +69,7 @@ export function BootScreen({ onReady }: BootScreenProps): React.JSX.Element {
         </div>
         <div className={styles.readout}>
           <span className={styles.label}>{label}</span>
-          <span className={styles.percent}>{percent}%</span>
+          <span className={styles.percent}>{formatPercent(percent)}</span>
         </div>
         <span key={line} className={styles.flavour}>
           {t(BOOT_LINES[line] ?? 'boot.line.1')}

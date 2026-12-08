@@ -110,23 +110,55 @@ function duckMusic(): void {
 }
 
 /**
- * Start the audio context. Call this from the Play button's own handler:
- * iPhone unlocks audio only inside a real tap.
+ * Start the audio context, from inside a real gesture. Returns whether it is
+ * now running, so the caller can wait for another gesture and try again.
+ *
+ * The order here is the whole point. Howler builds its AudioContext lazily,
+ * inside the first `new Howl(...)`, and every function in this file that
+ * builds one waits on `unlocked` first. So on the first tap there is no
+ * context yet: a version of this that only resumed `Howler.ctx` resumed
+ * nothing at all and set the flag anyway. The context was then created later,
+ * by the first sound we tried to play, outside any gesture — which on iPhone
+ * is exactly the case that starts it suspended and silent.
+ *
+ * So: build a Howl here, while the gesture is still live, and resume the
+ * context that creates. Only then is anything unlocked.
  */
-export async function unlockAudio(): Promise<void> {
-  if (unlocked) return;
+export async function unlockAudio(): Promise<boolean> {
+  if (unlocked) return true;
+  // Forces the context into existence, inside the gesture. The room tone
+  // because the flat wants it a moment later anyway.
+  howlFor('roomTone');
   const context: AudioContext | undefined = Howler.ctx;
-  if (context && context.state !== 'running') {
+  if (context === undefined) {
+    // No Web Audio at all: Howler has fallen back to HTML5 audio, which has
+    // no context to unlock. Nothing to wait for.
+    unlocked = true;
+    applyVolumes();
+    return true;
+  }
+  if (context.state !== 'running') {
     await context.resume().catch(() => undefined);
   }
+  // Still not running means the gesture did not count. Stay locked, so the
+  // next one gets a turn, rather than going quietly silent for the visit.
+  if (context.state !== 'running') return false;
   unlocked = true;
   applyVolumes();
+  return true;
 }
 
-/** True once the context is running: the e2e test asserts this after the tap. */
+/**
+ * True once sound can actually play: the flag AND a running context.
+ *
+ * It reads the context's own state rather than trusting the flag, because
+ * the flag is what went wrong before. If there is no context by now, nothing
+ * built a Howl, so nothing is unlocked whatever the flag says.
+ */
 export function audioIsUnlocked(): boolean {
+  if (!unlocked) return false;
   const context: AudioContext | undefined = Howler.ctx;
-  return unlocked && (context === undefined || context.state === 'running');
+  return context === undefined ? true : context.state === 'running';
 }
 
 /** Per-call shaping, for a sound that has to vary with what caused it. */

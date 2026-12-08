@@ -262,6 +262,12 @@ test.describe('sound', () => {
     // a real gesture. Chromium is not an iPhone, so what is proved here is
     // our half of it: nothing is unlocked before the tap, and the tap that
     // starts the game is the one that unlocks it.
+    //
+    // `audioIsUnlocked()` reads the AudioContext's own `state`, not a flag.
+    // That matters: an earlier version of it returned true whenever there was
+    // no context at all, which is precisely the state this test runs in, so
+    // it passed while the unlock did nothing. If no context exists by the
+    // time this asserts, it now reads false.
     test.skip(upright(page), 'The rotate card is over the title screen on an upright phone.');
     await seed(page);
     await page.goto('/?debug=1#title');

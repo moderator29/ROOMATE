@@ -14,14 +14,21 @@
  *   - Navigations go to the network first, so an installed copy picks up a
  *     new build the moment it is deployed and can never pin an old
  *     index.html. Offline, it serves the last one it saw.
- *   - Everything under /assets/ is hashed by Vite, so the bytes behind a
- *     name never change: cache first, and keep what it learns.
+ *   - A hashed bundle is cached first and kept: the bytes behind that name
+ *     can never change, so there is nothing to re-check. Only the files
+ *     Vite itself names qualify, and it names them flat in /assets/.
+ *   - Everything else is network first with the last known copy as the
+ *     fallback. That deliberately includes /assets/audio/, /assets/raccoon/,
+ *     /assets/backdrops/ and /fonts/: those are hand-named files copied
+ *     straight out of public/, so `coin.mp3` means a different sound after
+ *     anyone replaces it. Cache-first on them would pin the old bytes on
+ *     every returning player until CACHE was bumped by hand.
  *   - The shell files are put in the cache on install, so a cold start
  *     offline shows the game's own boot screen rather than the browser's
  *     dinosaur.
  *
- * Nothing else is intercepted. The game server is a WebSocket on another
- * origin and never comes through here.
+ * Every same-origin GET is answered, by one of those two routes. The game
+ * server is a WebSocket on another origin and never comes through here.
  *
  * Bump CACHE when the shell list changes; the activate step deletes every
  * other cache this worker owns.
@@ -80,6 +87,19 @@ self.addEventListener('activate', (event) => {
   );
 });
 
+/**
+ * True only for a build output Vite itself named and hashed.
+ *
+ * Vite's default `assetsDir` is flat: `/assets/FlatGame-CH-DdO0s.js`. Files
+ * in `public/` are copied through with the names we gave them, and ours sit
+ * in subdirectories — `/assets/audio/coin.mp3`. So the absence of a second
+ * slash is the test, and it needs no guess about what a hash looks like.
+ */
+function isHashedBuildAsset(pathname) {
+  if (!pathname.startsWith('/assets/')) return false;
+  return !pathname.slice('/assets/'.length).includes('/');
+}
+
 /** Fetch, and put a good copy in the cache on the way past. */
 async function fromNetwork(request) {
   const response = await fetch(request);
@@ -97,8 +117,11 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
-  // Hashed bundles and fonts: the name is the version, so cache first.
-  if (url.pathname.startsWith('/assets/') || url.pathname.startsWith('/fonts/')) {
+  // A file Vite named: the hash in the name IS the version, so cache first
+  // and never re-check. Vite writes those flat into /assets/; the nested
+  // directories under it (audio, raccoon, backdrops) are public/ copied
+  // through verbatim, hand-named, and must not take this route.
+  if (isHashedBuildAsset(url.pathname)) {
     event.respondWith(
       (async () => {
         const hit = await caches.match(request);

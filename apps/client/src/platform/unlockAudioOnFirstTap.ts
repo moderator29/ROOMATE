@@ -12,7 +12,7 @@
  * straight into the flat got a silent game, unless they happened to wander
  * into Settings and move a slider. That is the bug this fixes.
  *
- * It listens once, in the capture phase, so the unlock happens inside the
+ * It listens in the capture phase, so the unlock happens inside the
  * same gesture as the tap that caused it and before any React handler runs —
  * including the Play button's. Capture is what makes "wherever that tap
  * lands" safe: there is no ordering to get wrong and no screen to edit.
@@ -36,13 +36,23 @@ export function unlockAudioOnFirstTap(): void {
     window.__roomateAudioUnlocked = audioIsUnlocked;
   }
 
-  const start = (): void => {
-    void unlockAudio();
-  };
-
   // `once` takes the listener off after the first one of each, and `capture`
   // puts it ahead of every handler the interface has registered.
   const options: AddEventListenerOptions = { once: true, capture: true };
-  window.addEventListener('pointerdown', start, options);
-  window.addEventListener('keydown', start, options);
+
+  const arm = (): void => {
+    window.addEventListener('pointerdown', start, options);
+    window.addEventListener('keydown', start, options);
+  };
+
+  function start(): void {
+    void unlockAudio().then((running) => {
+      // A browser can refuse a gesture it does not like the look of. If the
+      // context did not come up, listen again: the next tap is another
+      // chance, and `once` has already taken this listener off.
+      if (!running) arm();
+    });
+  }
+
+  arm();
 }

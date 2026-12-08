@@ -59,6 +59,48 @@ export interface RoutineStop {
 }
 
 /**
+ * The garments people wear for work, as colours and nothing else.
+ *
+ * A street where everybody is dressed the same whatever they are doing is
+ * a street you cannot read. A trader behind a counter, somebody on the
+ * early shift walking to a site and somebody doing the rounds at four in
+ * the morning are all dressed for the job in life, and the founder's
+ * acceptance test asks whether the world looks finished — a crowd in which
+ * the person serving you is wearing the same coat as the person buying is
+ * not.
+ *
+ * The ids are occupations and the colours are the colours work clothes
+ * come in. Deliberately as neutral as `CROWD_LOOKS.skins` and
+ * `CROWD_LOOKS.hairs`, and for the same reason: a garment list is an easy
+ * place to put one country's idea of a uniform. No national dress, no
+ * insignia, no badge, nothing with a logo on it — `CLAUDE.md` §5 and §12.
+ */
+export type WorkwearId = 'hi-vis' | 'trade-apron' | 'service-coat' | 'porter-tabard' | 'night-vest';
+
+export const WORKWEAR: Readonly<Record<WorkwearId, string>> = {
+  'hi-vis': '#d8c23f',
+  'trade-apron': '#b9ae9c',
+  'service-coat': '#4f6f86',
+  'porter-tabard': '#8c9a7b',
+  'night-vest': '#e07a33',
+};
+
+/** The garment a keeper wears behind their own counter. */
+export const KEEPER_WORKWEAR: WorkwearId = 'trade-apron';
+
+/**
+ * When a role is at work, and what it wears while it is.
+ *
+ * `at` is the stop in that role's own day that is the job: a trader's work
+ * is a `market` stop, a shift worker's is a `work` stop. Everything else in
+ * their day is their own time, and they wear their own coat for it.
+ */
+export interface RoleWorkwear {
+  readonly at: StopKind;
+  readonly wear: WorkwearId;
+}
+
+/**
  * A role is a shape of day, not a person. The seed gives a citizen a role,
  * and the role gives them somewhere to be at every hour, which is what makes
  * the street know it is morning.
@@ -70,11 +112,14 @@ export interface CitizenRole {
   /** Metres a second on the flat, before personality and weather. */
   readonly pace: number;
   readonly stops: readonly RoutineStop[];
+  /** What they wear for the job, or null for a role that wears its own. */
+  readonly workwear: RoleWorkwear | null;
 }
 
 export const CITIZEN_ROLES: readonly CitizenRole[] = [
   {
     id: 'early-shift',
+    workwear: { at: 'work', wear: 'hi-vis' },
     weight: 18,
     pace: 1.35,
     stops: [
@@ -90,6 +135,7 @@ export const CITIZEN_ROLES: readonly CitizenRole[] = [
   },
   {
     id: 'stall-trade',
+    workwear: { at: 'market', wear: 'trade-apron' },
     weight: 22,
     pace: 1.15,
     stops: [
@@ -104,6 +150,8 @@ export const CITIZEN_ROLES: readonly CitizenRole[] = [
   },
   {
     id: 'desk-hours',
+    /* The one job on this street with no garment: a desk wears its own coat. */
+    workwear: null,
     weight: 26,
     pace: 1.3,
     stops: [
@@ -120,6 +168,7 @@ export const CITIZEN_ROLES: readonly CitizenRole[] = [
   },
   {
     id: 'odd-jobs',
+    workwear: { at: 'work', wear: 'porter-tabard' },
     weight: 16,
     pace: 1.2,
     stops: [
@@ -137,6 +186,7 @@ export const CITIZEN_ROLES: readonly CitizenRole[] = [
   },
   {
     id: 'late-trade',
+    workwear: { at: 'market', wear: 'trade-apron' },
     weight: 12,
     pace: 1.1,
     stops: [
@@ -152,6 +202,7 @@ export const CITIZEN_ROLES: readonly CitizenRole[] = [
   },
   {
     id: 'long-shift',
+    workwear: { at: 'work', wear: 'service-coat' },
     weight: 6,
     pace: 1.4,
     stops: [
@@ -178,6 +229,7 @@ export const CITIZEN_ROLES: readonly CitizenRole[] = [
    */
   {
     id: 'night-round',
+    workwear: { at: 'work', wear: 'night-vest' },
     weight: 7,
     pace: 1.25,
     stops: [
@@ -193,6 +245,7 @@ export const CITIZEN_ROLES: readonly CitizenRole[] = [
   },
   {
     id: 'small-hours',
+    workwear: { at: 'market', wear: 'trade-apron' },
     weight: 7,
     pace: 1.2,
     stops: [

@@ -30,9 +30,12 @@ import {
   AI,
   CROWD,
   CROWD_KINDS,
+  KEEPER_WORKWEAR,
   NEEDS,
+  WORKWEAR,
   getPersonality,
   getWeather,
+  type StopKind,
   type WeatherDef,
   type WeatherId,
 } from '@roomate/content';
@@ -43,7 +46,13 @@ import { createNeeds, stepNeeds, type Needs } from '../../needs/needs.js';
 import { needPressure } from '../decide.js';
 import { adjustRelationship, relationshipWith } from '../memory.js';
 import type { Relationship } from '../types.js';
-import { hairColour, makeCitizens, type Citizen, type CitizenLook } from './citizens.js';
+import {
+  hairColour,
+  makeCitizens,
+  workwearFor,
+  type Citizen,
+  type CitizenLook,
+} from './citizens.js';
 import { outOfBlocks, stationOpenAt, type CrowdGround, type CrowdStation } from './ground.js';
 import {
   buildDayPlan,
@@ -79,6 +88,16 @@ export interface CrowdPerson {
   readonly speed: number;
   readonly activity: CrowdActivity;
   readonly look: CitizenLook;
+  /**
+   * The work garment they have on, or null for their own coat.
+   *
+   * Not part of `look`, because it is not a property of the person: it is
+   * what this person is wearing at this hour, and it changes when their
+   * day does. The renderer draws it as one instanced tabard over the
+   * torso, so a street of garments costs one draw call and a street with
+   * nobody on duty costs none.
+   */
+  readonly workwear: string | null;
 }
 
 /** What the far tier is: people per pavement ring, and nobody in particular. */
@@ -532,6 +551,8 @@ interface Candidate {
   readonly citizen: Citizen;
   readonly pose: RoutinePose;
   readonly distance: number;
+  /** The stop this span is heading for: what decides whether they are at work. */
+  readonly stop: StopKind;
   tier: CrowdTier;
 }
 
@@ -597,7 +618,7 @@ export function stepCrowd(
       far += 1;
       return;
     }
-    candidates.push({ citizen, pose, distance, tier });
+    candidates.push({ citizen, pose, distance, stop: found.span.kind, tier });
   });
 
   // The near tier is a budget, not a radius: the nearest few get a mind and
@@ -704,6 +725,7 @@ export function stepCrowd(
       speed: mind.speed,
       activity: mind.activity,
       look: candidate.citizen.look,
+      workwear: workwearFor(candidate.citizen.role, candidate.stop),
     });
   }
   for (const candidate of candidates) {
@@ -723,6 +745,7 @@ export function stepCrowd(
           : 0,
       activity: candidate.pose.activity === 'walking' ? 'walking' : 'standing',
       look: candidate.citizen.look,
+      workwear: workwearFor(candidate.citizen.role, candidate.stop),
     });
   }
 
@@ -764,6 +787,12 @@ export function stepCrowd(
           height: 1,
           girth: 1,
         },
+        /*
+         * A keeper is at work by definition — they are standing behind
+         * their own counter during their own opening hours — so they are
+         * the one person on the street who is never out of their apron.
+         */
+        workwear: WORKWEAR[KEEPER_WORKWEAR],
       });
     }
   }

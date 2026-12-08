@@ -9,7 +9,10 @@
  */
 
 import { describe, expect, it } from 'vitest';
+import { CROWD_KINDS } from '@roomate/content';
 import {
+  CROWD_COMPACTED,
+  CROWD_MESHES,
   FACE,
   FIGURE,
   HEAD,
@@ -20,6 +23,7 @@ import {
   crowdLegGeometry,
   crowdTailGeometry,
   crowdTorsoGeometry,
+  crowdWorkGeometry,
 } from './body.ts';
 
 /**
@@ -118,9 +122,7 @@ describe('the face', () => {
   it('buries the ends of the brow in the skull', () => {
     const halfWidth = HEAD.brow.width / 2;
     /* How deep a sphere of this radius still is, out at the brow's corner. */
-    const reach = Math.sqrt(
-      Math.max(0, HEAD.radius ** 2 - HEAD.brow.y ** 2 - halfWidth ** 2),
-    );
+    const reach = Math.sqrt(Math.max(0, HEAD.radius ** 2 - HEAD.brow.y ** 2 - halfWidth ** 2));
     expect(HEAD.brow.z - HEAD.brow.depth / 2).toBeLessThan(reach);
   });
 
@@ -287,5 +289,96 @@ describe('a head that reads as human', () => {
     expect(HEAD.earDrop.y + HEAD.earDrop.height / 2).toBeGreaterThan(HEAD.eye.y + 0.05);
     expect(HEAD.earDrop.y - HEAD.earDrop.height / 2).toBeLessThan(HEAD.eye.y);
     expect(HEAD.earDrop.lean).toBeGreaterThan(0);
+  });
+});
+
+/**
+ * What the crowd costs, as arithmetic rather than as a guess.
+ *
+ * `docs/FEEL.md` §6: batching is by shape **and** material together, so a
+ * feature's price is the number of distinct (shape, material) pairs it
+ * adds and nothing else. Every figure on the pavement is drawn out of the
+ * same meshes, so these numbers do not move when the district's population
+ * does — which is the only reason a street can hold a hundred people
+ * inside a budget of forty calls.
+ */
+describe('the crowd, priced', () => {
+  it('costs one draw call per mesh, and names every mesh it draws', () => {
+    /* One instanced mesh per head shape some kind actually wears. */
+    const shapes = new Set(CROWD_KINDS.map((kind) => kind.head));
+    const calls = CROWD_MESHES.length + shapes.size;
+    /*
+     * Ten per-person meshes and three head shapes: thirteen calls for
+     * every person in the district. The street's whole budget is forty
+     * (`docs/FEEL.md` §6) and the measured district is 26 to 29 with the
+     * crowd in it.
+     */
+    expect(CROWD_MESHES.length).toBe(10);
+    expect(shapes.size).toBe(3);
+    expect(calls).toBe(13);
+    /* No duplicate name: two refs under one key is one mesh never counted. */
+    expect(new Set(CROWD_MESHES).size).toBe(CROWD_MESHES.length);
+    /* The two the hair bug was about, and the garment that followed it. */
+    expect(CROWD_MESHES).toContain('hair');
+    expect(CROWD_MESHES).toContain('work');
+  });
+
+  it('only compacts meshes that some of the street wears', () => {
+    /*
+     * A compacted mesh is written at a running index and so can sit at a
+     * count of zero, which costs no draw call at all. The body, the limbs
+     * and the shade are worn by everybody and are written at the person's
+     * own index; hair and the work garment are not.
+     */
+    for (const name of CROWD_COMPACTED) expect(CROWD_MESHES).toContain(name);
+    expect(CROWD_COMPACTED).not.toContain('body');
+    expect(CROWD_COMPACTED).not.toContain('shade');
+  });
+});
+
+/**
+ * The work garment.
+ *
+ * `docs/FEEL.md` §6 asks for a street a player can read at the distance
+ * they see it from. One coat colour per person made the trader behind the
+ * counter and the shopper in front of it the same figure.
+ */
+describe('the work garment', () => {
+  it('sits over the torso and under the head, front and back', () => {
+    const work = crowdWorkGeometry();
+    const cloth = span(work);
+    /* Below the base of the skull: a tabard is not a hood. */
+    expect(cloth.high).toBeLessThan(FIGURE.headY - FIGURE.headRadius);
+    /* Above the hips, and nowhere near the knees. */
+    expect(cloth.low).toBeGreaterThan(FIGURE.hipY - 0.1);
+    /* Clear of the torso's own surface, or it would z-fight with the coat. */
+    const position = work.getAttribute('position');
+    let front = -Infinity;
+    let back = Infinity;
+    for (let i = 0; i < position.count; i += 1) {
+      front = Math.max(front, position.getZ(i));
+      back = Math.min(back, position.getZ(i));
+    }
+    expect(front).toBeGreaterThan(0.1);
+    expect(back).toBeLessThan(-0.1);
+    /* Narrower than the shoulders are wide: cloth on a body, not a board. */
+    expect(cloth.wide).toBeLessThan(FIGURE.shoulderX * 2 + 0.2);
+    work.dispose();
+  });
+
+  it('carries two tones out of the one colour a garment is drawn in', () => {
+    /*
+     * The same vertex-colour trick the coat and the hair use: a hem band
+     * lighter than the cloth and straps darker, for one instance colour,
+     * one material and no second draw call.
+     */
+    const work = crowdWorkGeometry();
+    const colour = work.getAttribute('color');
+    const tones = new Set<number>();
+    for (let i = 0; i < colour.count; i += 1) tones.add(Math.round(colour.getX(i) * 1000));
+    expect(tones.size).toBe(3);
+    expect(Math.max(...tones)).toBeGreaterThan(1000);
+    expect(Math.min(...tones)).toBeLessThan(1000);
+    work.dispose();
   });
 });

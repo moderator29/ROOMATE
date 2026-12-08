@@ -15,6 +15,8 @@ import {
   CROWD_DENSITY_BY_HOUR,
   CROWD_KINDS,
   CROWD_LOOKS,
+  KEEPER_WORKWEAR,
+  WORKWEAR,
   type CitizenRole,
   type StopKind,
 } from './crowd.js';
@@ -132,6 +134,46 @@ describe('the kinds of person a street holds', () => {
     expect(darkest).toBeLessThan(0x40);
     expect(lightest).toBeGreaterThan(0xa0);
     for (const hair of CROWD_LOOKS.hairs) expect(CROWD_LOOKS.skins).not.toContain(hair);
+  });
+
+  it('keeps the work garment as neutral as the skin and hair lists', () => {
+    /*
+     * A garment list is the easiest place of the three to put one
+     * country's idea of a uniform, so it is held to the same rule: these
+     * are the colours work clothes come in and nothing that places the
+     * city. `CLAUDE.md` §5 and §12, and `docs/DIRECTIVE.md` §3.
+     */
+    const colours = Object.values(WORKWEAR);
+    expect(colours.length).toBeGreaterThanOrEqual(4);
+    for (const colour of colours) expect(colour).toMatch(/^#[0-9a-f]{6}$/);
+    /* Nobody's work garment is the same colour as their own coat or skin. */
+    for (const colour of colours) {
+      expect(CROWD_LOOKS.coats).not.toContain(colour);
+      expect(CROWD_LOOKS.skins).not.toContain(colour);
+      expect(CROWD_LOOKS.fur).not.toContain(colour);
+    }
+    expect(new Set(colours).size).toBe(colours.length);
+    expect(WORKWEAR[KEEPER_WORKWEAR]).toMatch(/^#[0-9a-f]{6}$/);
+  });
+
+  it('puts every role that wears a garment on a stop it is actually at', () => {
+    /*
+     * The garment is worn at one stop in the role's own day — the one that
+     * is the job. A role whose `workwear.at` is a stop its timetable never
+     * visits is a garment nobody ever wears, which is the sort of thing
+     * that reads as built and is not.
+     */
+    let wearing = 0;
+    for (const role of CITIZEN_ROLES) {
+      if (role.workwear === null) continue;
+      wearing += 1;
+      const kinds = role.stops.map((stop) => stop.at);
+      expect(kinds, `${role.id} never goes to its own work`).toContain(role.workwear.at);
+      expect(WORKWEAR[role.workwear.wear]).toMatch(/^#[0-9a-f]{6}$/);
+    }
+    /* Most of the street works for a living; not all of it is in uniform. */
+    expect(wearing).toBeGreaterThan(CITIZEN_ROLES.length / 2);
+    expect(wearing).toBeLessThan(CITIZEN_ROLES.length);
   });
 
   it('keeps every kind on the shared body', () => {

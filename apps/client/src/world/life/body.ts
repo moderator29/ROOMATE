@@ -252,6 +252,131 @@ export function crowdTorsoGeometry(): BufferGeometry {
 }
 
 /**
+ * Every mesh the crowd draws one instance of per person, in the order
+ * `Crowd.tsx` holds them.
+ *
+ * It lives here, beside the geometry, because it is the crowd's **price**
+ * and a price belongs on the record rather than in a render function. The
+ * list's length is the number of draw calls a street of people costs,
+ * however many people are standing in it: batching is by shape **and**
+ * material together, so one shape shared by three hundred figures is one
+ * `InstancedMesh` and one call. `docs/FEEL.md` §6 keeps the ledger.
+ *
+ * It also exists because it was written twice and the two copies drifted.
+ * The hair mesh was added to the component and left out of the loop that
+ * publishes instance counts, so every head of hair in the city was drawn
+ * at a count of zero — the feature shipped, typechecked, tested green and
+ * rendered nothing. `Crowd.tsx` now derives both its null check and its
+ * count loop from this one list, and its refs are `satisfies`-checked
+ * against it, so a mesh cannot be drawn without being counted.
+ */
+export const CROWD_MESHES = [
+  'body',
+  'legLeft',
+  'legRight',
+  'armLeft',
+  'armRight',
+  'mask',
+  'hair',
+  'work',
+  'tail',
+  'shade',
+] as const;
+
+export type CrowdMeshName = (typeof CROWD_MESHES)[number];
+
+/**
+ * The meshes written compactly: only the people wearing one, from index 0.
+ *
+ * The rest carry one instance per person at the person's own index, which
+ * keeps the renderer's bookkeeping trivial. These two are worn by some of
+ * the street and not the rest, and a count of zero costs no draw call at
+ * all — three.js returns before it draws an instanced mesh with nothing in
+ * it — so an hour with nobody on duty pays nothing for the garment, and a
+ * street of raccoons pays nothing for hair.
+ */
+export const CROWD_COMPACTED: readonly CrowdMeshName[] = ['hair', 'work'];
+
+/**
+ * The work garment: a tabard worn over the torso.
+ *
+ * `docs/FEEL.md` §6 is the argument. A street you cannot read is a model
+ * rather than a place, and the crowd's whole wardrobe was one coat colour
+ * per person — so the trader behind the counter, the person queueing at it
+ * and the person walking past were dressed identically, at the one
+ * distance the game is actually played from. Work clothes are the cheapest
+ * legible thing a crowd can wear: you can tell from twenty metres who is
+ * working.
+ *
+ * **Priced before it was built, which is the standing rule.** One shape,
+ * one material, one colour per instance: **one (shape, material) pair, so
+ * one draw call** for every garment in the city, and none at all at an
+ * hour when nobody is on duty, because `Crowd.tsx` writes only the people
+ * wearing one and leaves the mesh's count at zero otherwise.
+ *
+ * Panels front and back, a hem band across the front, and two straps over
+ * the shoulders — the four marks that make a tabard read as a tabard from
+ * above, which is where our three-quarter camera looks at it from. Plain
+ * cloth: no badge, no number, no insignia and no logo, per `CLAUDE.md` §12
+ * and the neutrality rule the skin and hair lists are held to.
+ *
+ * Built in the figure's own metres and centred the way the torso is, so
+ * `Crowd.tsx` puts it on the torso's own matrix and it moves with the body
+ * rather than lagging a frame behind it.
+ */
+const WORK = {
+  /*
+   * Just outside the torso, which is a cylinder of radius 0.155 to 0.16.
+   * At z 0.145 with a depth of 0.045 the panel's outer face stands clear
+   * of the coat and its inner face is buried in it — overlapping rather
+   * than flush, because two coplanar surfaces in one instanced batch is a
+   * z-fight that flickers as the camera turns.
+   */
+  panel: { width: 0.255, height: 0.3, depth: 0.045, y: 0.15, z: 0.145 },
+  /* A band near the hem: the mark that says work clothes rather than coat. */
+  hem: { width: 0.268, height: 0.05, depth: 0.054, y: 0.028, z: 0.145 },
+  /* Over the shoulders, front to back, clear of the collar at 0.175. */
+  strap: { width: 0.05, height: 0.036, depth: 0.33, y: 0.327, x: 0.093 },
+} as const;
+
+/** The garment's own two tones, out of the one colour per person. */
+const CLOTH = { panel: 1, hem: 1.3, strap: 0.82 } as const;
+
+export function crowdWorkGeometry(): BufferGeometry {
+  const parts: BufferGeometry[] = [];
+  for (const side of [1, -1]) {
+    parts.push(
+      place(
+        new BoxGeometry(WORK.panel.width, WORK.panel.height, WORK.panel.depth),
+        0,
+        WORK.panel.y,
+        side * WORK.panel.z,
+        CLOTH.panel,
+      ),
+      place(
+        new BoxGeometry(WORK.hem.width, WORK.hem.height, WORK.hem.depth),
+        0,
+        WORK.hem.y,
+        side * WORK.hem.z,
+        CLOTH.hem,
+      ),
+      place(
+        new BoxGeometry(WORK.strap.width, WORK.strap.height, WORK.strap.depth),
+        side * WORK.strap.x,
+        WORK.strap.y,
+        0,
+        CLOTH.strap,
+      ),
+    );
+  }
+  const merged = mergeGeometries(parts, false);
+  for (const part of parts) part.dispose();
+  if (merged === null) throw new Error('the crowd work garment failed to merge');
+  merged.computeVertexNormals();
+  return merged;
+}
+
+/**
  * One leg and its foot, hung from the hip.
  *
  * Built with the hip joint at the origin so the renderer can turn it
@@ -611,7 +736,13 @@ export function crowdHeadGeometry(shape: CrowdHeadShape): BufferGeometry {
     const glint =
       shape === 'human'
         ? { ...HEAD.humanGlint, z: HEAD.glint.z }
-        : { size: HEAD.glint.size, depth: HEAD.glint.depth, x: HEAD.glint.x, y: HEAD.glint.y, z: HEAD.glint.z };
+        : {
+            size: HEAD.glint.size,
+            depth: HEAD.glint.depth,
+            x: HEAD.glint.x,
+            y: HEAD.glint.y,
+            z: HEAD.glint.z,
+          };
     parts.push(
       place(
         new BoxGeometry(glint.size, glint.size, glint.depth),
@@ -621,8 +752,7 @@ export function crowdHeadGeometry(shape: CrowdHeadShape): BufferGeometry {
         FACE.glint,
       ),
     );
-    const ear =
-      shape === 'blob' ? HEAD.earUp : shape === 'dog' ? HEAD.earDrop : HEAD.humanEar;
+    const ear = shape === 'blob' ? HEAD.earUp : shape === 'dog' ? HEAD.earDrop : HEAD.humanEar;
     /* A hanging ear leans out as it falls; a standing one does not. */
     const lean = 'lean' in ear ? side * ear.lean : 0;
     parts.push(

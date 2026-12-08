@@ -9,8 +9,8 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import { CROWD_KINDS, CROWD_LOOKS } from '@roomate/content';
-import { hairColour, makeCitizens } from './citizens.js';
+import { CITIZEN_ROLES, CROWD_KINDS, CROWD_LOOKS, WORKWEAR } from '@roomate/content';
+import { hairColour, makeCitizens, workwearFor } from './citizens.js';
 import type { CrowdGround } from './ground.js';
 
 const ground: CrowdGround = {
@@ -102,5 +102,27 @@ describe('a citizen look', () => {
     const once = makeCitizens('kinds-test', ground, 40);
     const again = makeCitizens('kinds-test', ground, 40);
     expect(once).toEqual(again);
+  });
+
+  it('dresses a role for work only at the stop that is the job', () => {
+    /*
+     * The garment is a function of the role and the stop, with no roll in
+     * it — which is why adding it could not shift the seeded crowd by a
+     * single person, the fault the hair change had to work around.
+     */
+    for (const role of CITIZEN_ROLES) {
+      if (role.workwear === null) {
+        for (const stop of ['home', 'work', 'market', 'green', 'errand'] as const) {
+          expect(workwearFor(role, stop)).toBeNull();
+        }
+        continue;
+      }
+      expect(workwearFor(role, role.workwear.at)).toBe(WORKWEAR[role.workwear.wear]);
+      /* Off duty they are in their own coat, wherever they happen to be. */
+      for (const stop of ['home', 'work', 'market', 'green', 'errand'] as const) {
+        if (stop === role.workwear.at) continue;
+        expect(workwearFor(role, stop)).toBeNull();
+      }
+    }
   });
 });

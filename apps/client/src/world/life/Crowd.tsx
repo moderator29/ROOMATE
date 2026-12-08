@@ -40,6 +40,8 @@ import { CROWD_KINDS, CROWD_LOOKS, GROUND_SHADOW, type CrowdHeadShape } from '@r
 import type { CrowdActivity, CrowdPerson } from '@roomate/sim';
 import { shadowGeometry, shadowMaterial } from './GroundShadow.tsx';
 import {
+  CROWD_COMPACTED,
+  CROWD_MESHES,
   FIGURE,
   crowdArmGeometry,
   crowdHairGeometry,
@@ -47,6 +49,8 @@ import {
   crowdLegGeometry,
   crowdTailGeometry,
   crowdTorsoGeometry,
+  crowdWorkGeometry,
+  type CrowdMeshName,
 } from './body.ts';
 
 /**
@@ -101,6 +105,19 @@ const MASK = new BoxGeometry(0.33, 0.085, 0.06);
  */
 const HAIR = crowdHairGeometry();
 /**
+ * The work garment, for whoever is on duty.
+ *
+ * One more instanced mesh and therefore one more draw call for the whole
+ * district — priced before it was built, which is the rule — and nothing at
+ * all at an hour when nobody on screen is working, because only the people
+ * wearing one are written into it.
+ *
+ * `docs/FEEL.md` §6: a street you cannot read is a model, not a place. The
+ * crowd's wardrobe was one coat colour per person, so the trader behind a
+ * counter and the shopper in front of it were dressed the same.
+ */
+const WORK = crowdWorkGeometry();
+/**
  * The tail. Without it a raccoon at twenty metres is a bollard.
  *
  * It was a box hanging beside the hip, which is what the first close-up of
@@ -121,6 +138,8 @@ const FUR = new MeshLambertMaterial({ flatShading: true, vertexColors: true });
 const BAND = new MeshLambertMaterial({ flatShading: true, color: CROWD_LOOKS.mask });
 /* Two shades of the one hair colour a person is drawn in. */
 const HAIR_MAT = new MeshLambertMaterial({ flatShading: true, vertexColors: true });
+/* And of the one garment colour: a hem band lighter than the cloth. */
+const WORK_MAT = new MeshLambertMaterial({ flatShading: true, vertexColors: true });
 /* Ringed, by the same vertex colours the coat and the face use. */
 const TAIL_FUR = new MeshLambertMaterial({ flatShading: true, vertexColors: true });
 
@@ -197,41 +216,52 @@ export function Crowd({ peopleRef, capacity }: CrowdProps): React.JSX.Element {
   const heads = useRef<(InstancedMesh | null)[]>([]);
   const mask = useRef<InstancedMesh>(null);
   const hair = useRef<InstancedMesh>(null);
+  const work = useRef<InstancedMesh>(null);
   const tail = useRef<InstancedMesh>(null);
   const shade = useRef<InstancedMesh>(null);
   const phases = useRef(new Map<string, number>());
 
+  /*
+   * One place the per-person meshes are named.
+   *
+   * `satisfies` is doing real work here: the keys have to be exactly
+   * `CROWD_MESHES`, so a mesh added to the component and forgotten by the
+   * loop that publishes instance counts is a type error rather than a
+   * feature that renders nothing. That is not hypothetical — it is what
+   * happened to the crowd's hair.
+   */
+  const meshRefs = {
+    body,
+    legLeft,
+    legRight,
+    armLeft,
+    armRight,
+    mask,
+    hair,
+    work,
+    tail,
+    shade,
+  } satisfies Record<CrowdMeshName, React.RefObject<InstancedMesh | null>>;
+
   useLayoutEffect(() => {
-    for (const mesh of [
-      body.current,
-      legLeft.current,
-      legRight.current,
-      armLeft.current,
-      armRight.current,
-      mask.current,
-      hair.current,
-      tail.current,
-      shade.current,
-      ...heads.current,
-    ]) {
+    for (const name of CROWD_MESHES) {
+      const mesh = meshRefs[name].current;
+      if (mesh !== null) mesh.count = 0;
+    }
+    for (const mesh of heads.current) {
       if (mesh !== null && mesh !== undefined) mesh.count = 0;
     }
+    /* The refs are stable for the life of the component; the object around
+       them is rebuilt each render and is not a dependency. */
   }, []);
 
   useFrame((_, delta) => {
-    const meshes = [
-      body.current,
-      legLeft.current,
-      legRight.current,
-      armLeft.current,
-      armRight.current,
-      mask.current,
-      tail.current,
-      shade.current,
-    ];
-    if (meshes.some((mesh) => mesh === null)) return;
+    if (CROWD_MESHES.some((name) => meshRefs[name].current === null)) return;
     /* How many of each head shape have been written this frame. */
     const written = SHAPES.map(() => 0);
+    /* And how many garments and heads of hair: both are written compactly. */
+    let hairWritten = 0;
+    let workWritten = 0;
     const people = peopleRef.current;
     const matrix = new Matrix4();
     const limbMatrix = new Matrix4();
@@ -326,23 +356,43 @@ export function Crowd({ peopleRef, capacity }: CrowdProps): React.JSX.Element {
       scale.set(wide, tall, wide);
 
       /*
-       * Hair, at the head's own transform. A kind whose head is not human
-       * is scaled away rather than branched around, so the hair mesh stays
-       * one draw call however many kinds the street holds — and because it
-       * is its own mesh it carries its own colour, which is the whole
-       * reason it was taken out of the head.
+       * Hair, at the head's own transform, and only on the kinds that have
+       * any. Written compactly — the nth head of hair at instance n rather
+       * than at that person's own index — so a street of raccoons leaves
+       * the mesh at a count of zero and pays no draw call for it at all.
+       * Because it is its own mesh it carries its own colour, which is the
+       * whole reason it was taken out of the head.
        */
-      position.set(person.x, HEAD_Y * tall + bob - drop, person.z);
       if (kind.head === 'human') {
+        position.set(person.x, HEAD_Y * tall + bob - drop, person.z);
         const skull = ((wide + tall) / 2) * kind.headScale;
         scale.set(skull, skull, skull);
-      } else {
-        scale.set(0, 0, 0);
+        matrix.compose(position, rotation, scale);
+        hair.current?.setMatrixAt(hairWritten, matrix);
+        hair.current?.setColorAt(hairWritten, colour.set(person.look.hair));
+        hairWritten += 1;
+        scale.set(wide, tall, wide);
       }
-      matrix.compose(position, rotation, scale);
-      hair.current?.setMatrixAt(index, matrix);
-      hair.current?.setColorAt(index, colour.set(person.look.hair));
-      scale.set(wide, tall, wide);
+
+      /*
+       * The work garment, on the torso's own transform, for whoever is on
+       * duty. Written compactly for the same reason as the hair: at three
+       * in the morning the street is two people and one of them is in a
+       * vest, and at an hour when nobody on screen is working the mesh
+       * costs nothing.
+       *
+       * The simulation decides who is wearing one — it is a property of
+       * the hour and the role, not of the person (`workwearFor` in
+       * `packages/sim`) — so the renderer only has to put the cloth where
+       * the body is.
+       */
+      if (person.workwear !== null) {
+        position.set(person.x, BODY_Y * tall + bob - drop, person.z);
+        matrix.compose(position, rotation, scale);
+        work.current?.setMatrixAt(workWritten, matrix);
+        work.current?.setColorAt(workWritten, colour.set(person.workwear));
+        workWritten += 1;
+      }
 
       /*
        * The band across the eyes, on the front of the face. A kind without
@@ -394,9 +444,14 @@ export function Crowd({ peopleRef, capacity }: CrowdProps): React.JSX.Element {
     }
 
     const count = Math.min(people.length, capacity);
-    for (const mesh of meshes) {
+    const compacted: Readonly<Partial<Record<CrowdMeshName, number>>> = {
+      hair: hairWritten,
+      work: workWritten,
+    };
+    for (const name of CROWD_MESHES) {
+      const mesh = meshRefs[name].current;
       if (mesh === null) continue;
-      mesh.count = count;
+      mesh.count = CROWD_COMPACTED.includes(name) ? (compacted[name] ?? 0) : count;
       mesh.instanceMatrix.needsUpdate = true;
       if (mesh.instanceColor !== null) mesh.instanceColor.needsUpdate = true;
     }
@@ -428,6 +483,7 @@ export function Crowd({ peopleRef, capacity }: CrowdProps): React.JSX.Element {
       ))}
       <instancedMesh ref={mask} args={[MASK, BAND, capacity]} frustumCulled={false} />
       <instancedMesh ref={hair} args={[HAIR, HAIR_MAT, capacity]} frustumCulled={false} />
+      <instancedMesh ref={work} args={[WORK, WORK_MAT, capacity]} frustumCulled={false} />
       <instancedMesh ref={tail} args={[TAIL, TAIL_FUR, capacity]} frustumCulled={false} />
       <instancedMesh
         ref={shade}

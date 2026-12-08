@@ -8,7 +8,15 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import { CROWD, CROWD_DENSITY_BY_HOUR, LAMPS, getWeather } from '@roomate/content';
+import {
+  CITIZEN_ROLES,
+  CROWD,
+  CROWD_DENSITY_BY_HOUR,
+  KEEPER_WORKWEAR,
+  LAMPS,
+  WORKWEAR,
+  getWeather,
+} from '@roomate/content';
 import { createClock, type SimClock } from '../../clock/clock.js';
 import { createCrowd, stepCrowd, tierAt, type CrowdSnapshot, type CrowdState } from './crowd.js';
 import type { CrowdGround } from './ground.js';
@@ -22,7 +30,11 @@ import { lampGlow, weatherOnDay } from './weather.js';
  * to go and the walks have length.
  */
 function testGround(): CrowdGround {
-  const ring = (id: string, x: number, z: number): { id: string; points: { x: number; z: number }[] } => {
+  const ring = (
+    id: string,
+    x: number,
+    z: number,
+  ): { id: string; points: { x: number; z: number }[] } => {
     const points: { x: number; z: number }[] = [];
     for (let i = 0; i < 4; i += 1) points.push({ x: x + (i % 2) * 40, z: z + (i < 2 ? 0 : 40) });
     return { id, points };
@@ -254,5 +266,99 @@ describe('the lamps follow the hour and the sky', () => {
     const dusk = lampGlow(19, bright, LAMPS.onHour, LAMPS.offHour);
     expect(dusk).toBeGreaterThan(0);
     expect(dusk).toBeLessThan(1);
+  });
+});
+
+/**
+ * The street, dressed for work.
+ *
+ * `docs/FEEL.md` §6: a street a player cannot read is a model rather than
+ * a place. The crowd's whole wardrobe was one coat colour per person, so
+ * the trader behind the counter wore what the shopper in front of it wore.
+ * A garment is a function of the role and the hour, never of the person —
+ * the same trader is in an apron at noon and out of it walking home.
+ */
+describe('the street is dressed for work', () => {
+  const colours: readonly string[] = Object.values(WORKWEAR);
+
+  it('has some of the street on duty and some of it not', () => {
+    const { snapshot } = run('dressed', 11, 240);
+    const on = snapshot.people.filter((person) => person.workwear !== null);
+    const off = snapshot.people.filter((person) => person.workwear === null);
+    expect(on.length).toBeGreaterThan(0);
+    expect(off.length).toBeGreaterThan(0);
+    for (const person of on) expect(colours).toContain(person.workwear);
+  });
+
+  it('takes the garment off when the person is not at work', () => {
+    /*
+     * The same citizen, read at their own working hour and at an hour
+     * their role is somewhere else. If a garment ever became a property of
+     * the person this is the test that would fail.
+     */
+    const trading = run('dressed', 11, 60).snapshot.people;
+    const evening = run('dressed', 19, 60).snapshot.people;
+    const byId = new Map(evening.map((person) => [person.id, person]));
+    let changed = 0;
+    for (const person of trading) {
+      if (person.workwear === null) continue;
+      const later = byId.get(person.id);
+      if (later === undefined) continue;
+      if (later.workwear === null) changed += 1;
+    }
+    expect(changed).toBeGreaterThan(0);
+  });
+
+  it('never dresses a role that has no garment', () => {
+    /*
+     * One role on this street works at a desk and wears its own coat.
+     * Reading it off the tuning rather than naming it keeps the test
+     * honest if the table changes.
+     */
+    const bare = CITIZEN_ROLES.filter((role) => role.workwear === null).map((role) => role.id);
+    expect(bare.length).toBeGreaterThan(0);
+    const { state, snapshot } = run('dressed', 11, 120);
+    const roleOf = new Map(state.citizens.map((citizen) => [citizen.id, citizen.role.id]));
+    for (const person of snapshot.people) {
+      if (person.workwear === null) continue;
+      const role = roleOf.get(person.id);
+      /* Keepers are not citizens: they have no role and are always at work. */
+      if (role === undefined) continue;
+      expect(bare).not.toContain(role);
+    }
+  });
+
+  it('keeps a keeper in their apron for as long as the counter is open', () => {
+    const ground = testGround();
+    const withKeeper: CrowdGround = {
+      ...ground,
+      stations: ground.stations.map((station) =>
+        station.id === 'stall-a'
+          ? {
+              ...station,
+              keeper: {
+                id: 'stall-a-keeper',
+                name: 'Hollis',
+                x: station.x,
+                z: station.z + 1,
+                facing: station.facing,
+                fur: '#6b4330',
+                outfit: '#c86f52',
+              },
+            }
+          : station,
+      ),
+    };
+    const clock = createClock(3, 11);
+    const state = createCrowd('keeper', withKeeper, clock, 20);
+    const { snapshot } = stepCrowd(state, {
+      clock,
+      previousClock: clock,
+      viewer: VIEWER,
+      dtSeconds: 0,
+    });
+    const keeper = snapshot.people.find((person) => person.id.startsWith('keeper-'));
+    expect(keeper).toBeDefined();
+    expect(keeper?.workwear).toBe(WORKWEAR[KEEPER_WORKWEAR]);
   });
 });

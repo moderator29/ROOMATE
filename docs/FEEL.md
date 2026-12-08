@@ -146,9 +146,23 @@ arithmetic rather than a guess.
 | --- | --- | --- |
 | The district, measured | 26–29 | `docs/screens/street/cost-844x390.json`, day and night, two locations |
 | The whole vehicle fleet | 8 | `FLEET_PARTS` in `apps/client/src/world/transit/fleet.ts`, inside the measured figure above |
-| Crowd hair | +1 | priced before it was built |
-| Work clothes | +1 | priced before it was built |
+| Crowd hair | +1 | built, and it costs 0 on a street of raccoons |
+| Work clothes | +1 | built, and it costs 0 at an hour nobody is on duty |
 | **Standing spend** | **~34 of 40** | |
+
+The crowd's own share of that, as arithmetic rather than as memory: ten
+per-person meshes plus one per head shape in use, which is **13 draw calls
+for every person in the district**, however many of them are standing in it.
+The list is `CROWD_MESHES` in `apps/client/src/world/life/body.ts` and
+`body.test.ts` asserts the count, so the price is on the record in the code
+rather than in this table alone.
+
+Two of the thirteen are **conditional**, which is better than priced. Hair
+and the work garment are written compactly — the nth of them at instance n,
+not at that person's own index — and three.js draws nothing and counts no
+call for an instanced mesh whose count is zero. So a street with only
+raccoons on it pays nothing for hair, and three in the morning with nobody
+working pays nothing for the garment.
 
 Two things follow from the fleet's eight.
 

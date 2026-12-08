@@ -16,6 +16,7 @@ import {
   CROWD_KINDS,
   CROWD_LOOKS,
   PERSONALITIES,
+  WORKWEAR,
   type CitizenRole,
   type CrowdKind,
   type PersonalityId,
@@ -43,6 +44,25 @@ export function hairColour(mix: number): string {
   const list = CROWD_LOOKS.hairs;
   const at = ((mix % list.length) + list.length) % list.length;
   return list[at] ?? list[0] ?? '#2f2119';
+}
+
+/**
+ * The garment this person is wearing right now, or null for their own coat.
+ *
+ * It is a function of the role and the stop they are at, not a property of
+ * the citizen: the same trader is in an apron behind their stall at noon
+ * and out of it on the way home at seven, which is the whole point of
+ * dressing the crowd for work rather than for life. `docs/FEEL.md` §6 —
+ * the street has to be readable at the distance you see it from, and the
+ * person serving you should not be wearing what the person queuing wears.
+ *
+ * Pure: a lookup in two tuning tables and no roll, so it costs nothing and
+ * cannot shift the seeded crowd.
+ */
+export function workwearFor(role: CitizenRole, stop: StopKind): string | null {
+  const wear = role.workwear;
+  if (wear === null || wear.at !== stop) return null;
+  return WORKWEAR[wear.wear];
 }
 
 export interface CitizenLook {

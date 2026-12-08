@@ -63,6 +63,7 @@ Last revised 2026-12-08, against the directive.
 | Needs, decay, critical thresholds | Tested | W | — |
 | NPC goals, mood valence, grievances | Tested | W | — |
 | Townsfolk: same rig, different heads | Implemented | S | 4 kinds in `CROWD_KINDS`; raccoon is 30 of 106 weight |
+| Crowd body: a figure, not a capsule | Implemented | S | `world/life/body.ts`. Same one draw call; 24 by day, 26 at night |
 | Crowd with a 24-hour density curve | Implemented | W | Two night roles added: somebody is out at every hour |
 | Queue stations where people wait | Implemented | S | Counters to queue at: 4 to 9, measured. Queues are still rare: the near tier is 34 m |
 | **The action queue** | Not started | W | Directive §2A. Most transferable idea in the brief |

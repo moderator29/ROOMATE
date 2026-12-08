@@ -1930,3 +1930,32 @@ would feel.
   away. A quiet third row to the map — *everywhere you can go, and the fare
   there* — would make it the whole of navigation from one control, and the
   map screen already exists. Small.
+
+## Suggestions lane, 8 December, after the body
+
+From building the crowd's figure, and all of them measured here.
+
+- **The crowd has one pose and it is standing.** The body now has legs, and
+  nothing ever moves them: the walk is a bob and a sway on the whole
+  instance, which was invisible on a capsule and is now a figure sliding
+  with its feet together. Two instanced meshes for the legs, written with
+  their own small rotation per person from the walk phase that already
+  exists, would give a stride for one draw call and no animation data. It is
+  the next thing the eye will catch. Medium.
+- **The same body wants to be the roommates' body too.** Four flatmates are
+  glTF raccoons at a different fidelity to everybody outdoors, which is the
+  seam `docs/DECISIONS.md` warns about from the other side. Worth deciding
+  which way the seam closes before either lane models anything new.
+- **Vertex colours are a free second tone and nothing else uses them.** The
+  body gets trousers darker than its coat for no material and no draw call.
+  The district's cubes could have a darker underside, a vehicle a darker
+  sill, a stall a darker counter — all of it inside the batch that is
+  already drawn. It is the cheapest depth in the renderer. Small, per part.
+- **A head is still a ball, and it is the half of the figure a player looks
+  at.** A muzzle, a brow and ears are three more parts on the same merged
+  geometry, and the crowd would stop reading as mannequins. One draw call,
+  as before. Medium, and it wants the cast's own head beside it to match.
+- **The proof crop should be a standing instrument, not a one-off.** One
+  spec, one vantage, one hour, one figure cropped at eight times — it is
+  what caught the capsule, and it would catch the next pill the moment it
+  appears. Small: it is `laneS-shots.spec.ts` plus a fixed crop box.

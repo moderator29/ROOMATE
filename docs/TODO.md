@@ -3948,8 +3948,26 @@ is no GPU here.
       townsfolk were raccoon-height townsfolk. One multiplication, after the
       roll so the dice are untouched.
 
+- [x] **The body stops being a capsule.** The founder's note, through the
+      coordinator: the proof crop was honest and what it showed was a pill
+      with a ball on top. `apps/client/src/world/life/body.ts` builds a
+      figure — feet, legs that part, hips, a torso tapering to shoulders
+      narrower than the hips, arms, a neck — merged into one geometry, so
+      the whole crowd is still one draw call. Two tones from one colour per
+      person, through vertex colours. Re-shot and looked at: 24 draw calls
+      by day, 26 at night, budget 40.
+- [x] **`pedestrians` deleted.** Declared on `DistrictDef`, set to 40 in
+      Market Row, read by nothing. The live number is `CROWD.population`.
+
 **Next for this lane**, in order, with the reasons in `docs/IDEAS.md`:
 
+- [ ] **Opening hours should reach the crowd.** Every venue has `hours` and
+      the crowd queues at a shut counter at four in the morning. Same class
+      of fault as a ride nobody ever watched: a rule that exists in the
+      data and not in the world.
+- [ ] **`nearBudget` and `population` together**, with the per-tick cost of
+      a mind measured, for the coordinator to decide as one. Held until the
+      body landed; the body has landed.
 - [ ] **`nearBudget` is 10 and saturated.** 25 people within twenty metres
       at the evening peak; ten of them have a mind, and queueing, sitting
       and talking are all near-tier decisions. One number, after one

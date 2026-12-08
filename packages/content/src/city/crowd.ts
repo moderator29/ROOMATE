@@ -542,7 +542,12 @@ export const CROWD_KINDS: readonly CrowdKind[] = [
     head: 'round',
     mask: false,
     tail: false,
-    headScale: 0.9,
+    /*
+     * Smaller than the raccoon's, and measured against a frame rather than
+     * guessed: with the body a figure rather than a capsule, a head at 0.9
+     * was wider than the shoulders under it and the crop read as a bobble.
+     */
+    headScale: 0.8,
     heightScale: 1.1,
   },
   {
@@ -552,7 +557,7 @@ export const CROWD_KINDS: readonly CrowdKind[] = [
     head: 'round',
     mask: false,
     tail: false,
-    headScale: 1.04,
+    headScale: 0.92,
     heightScale: 0.9,
   },
   {
@@ -562,7 +567,7 @@ export const CROWD_KINDS: readonly CrowdKind[] = [
     head: 'blob',
     mask: false,
     tail: true,
-    headScale: 0.95,
+    headScale: 0.88,
     heightScale: 1.04,
   },
 ] as const;

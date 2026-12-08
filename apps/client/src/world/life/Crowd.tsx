@@ -29,7 +29,6 @@ import { useFrame } from '@react-three/fiber';
 import {
   BoxGeometry,
   type BufferGeometry,
-  CapsuleGeometry,
   Color,
   IcosahedronGeometry,
   type InstancedMesh,
@@ -42,6 +41,7 @@ import {
 import { CROWD_KINDS, CROWD_LOOKS, GROUND_SHADOW, type CrowdHeadShape } from '@roomate/content';
 import type { CrowdActivity, CrowdPerson } from '@roomate/sim';
 import { shadowGeometry, shadowMaterial } from './GroundShadow.tsx';
+import { crowdBodyGeometry } from './body.ts';
 
 /**
  * The shared body, at the size reference 07 puts a figure against a
@@ -49,8 +49,14 @@ import { shadowGeometry, shadowMaterial } from './GroundShadow.tsx';
  * of 8 December says the city fills with other kinds of character built
  * from our own proportions and our own shader, never imported at another
  * fidelity, so a kind is a head and a set of parts rather than a model.
+ *
+ * It was `CapsuleGeometry(0.21, 0.46)` until 8 December, which is the
+ * crowd's share of `docs/world/WHY-EVERYTHING-IS-A-BOX.md`: a pill with a
+ * ball on top. `body.ts` builds a figure instead — feet, legs that part, a
+ * torso with shoulders narrower than the hips, arms, a neck — for the same
+ * one draw call, because the whole crowd shares the one geometry.
  */
-const BODY = new CapsuleGeometry(0.21, 0.46, 3, 8);
+const BODY = crowdBodyGeometry();
 /** The head shapes a kind can wear. A new kind adds a row, not a branch. */
 const HEADS: Readonly<Record<CrowdHeadShape, BufferGeometry>> = {
   blob: new IcosahedronGeometry(0.2, 0),
@@ -61,14 +67,25 @@ const MASK = new BoxGeometry(0.33, 0.085, 0.06);
 /** The tail. Without it a raccoon at twenty metres is a bollard. */
 const TAIL = new BoxGeometry(0.15, 0.15, 0.34);
 
-const COAT = new MeshLambertMaterial({ flatShading: true });
+/*
+ * `vertexColors` is how the figure has two tones for one colour per person:
+ * the body carries a shade per part and three multiplies it by the
+ * instance's own coat colour, so trousers come out darker than the coat for
+ * no second material and no second draw call.
+ */
+const COAT = new MeshLambertMaterial({ flatShading: true, vertexColors: true });
 const FUR = new MeshLambertMaterial({ flatShading: true });
 const BAND = new MeshLambertMaterial({ flatShading: true, color: CROWD_LOOKS.mask });
 const TAIL_FUR = new MeshLambertMaterial({ flatShading: true });
 
 /** Heights of the parts above the pavement, in metres, at scale 1. */
 const BODY_Y = 0.52;
-const HEAD_Y = 0.9;
+/*
+ * Raised from 0.9 once the body had a neck: at 0.9 a head of radius 0.2 sat
+ * with its chin a hand's width inside the shoulders, which is most of why
+ * the old figure read as one lump.
+ */
+const HEAD_Y = 0.95;
 const TAIL_Y = 0.42;
 
 /**

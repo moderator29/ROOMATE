@@ -3842,3 +3842,52 @@ travels as an **id only**, exactly as `social.ts` already does.
 - [ ] **Ambience gain follows the hour curve.** `CROWD_DENSITY_BY_HOUR`
       runs 0.03 to 0.9 and the ambience bus takes a gain. One
       multiplication for a daily rhythm you can hear. Pillar 3.10.
+
+## Verified again, 2026-12-08 03:00 — the flatmates have an inner life, the player does not
+
+Checked in the code, not relayed:
+
+- [ ] **Give the player a valence.** `ai/agents.ts:144` seeds every AI
+      flatmate with `mood: { valence }`; it drifts to a baseline each hour
+      (`:541`), drops on a grievance (`:423`), and `decide.ts:91`'s
+      `moodMultiplier` weights every goal they choose. The player has five
+      needs and no valence. **One field**, same drift, baseline from the
+      personality already chosen at creation. Smallest change on this
+      list, unlocks most of pillar 3.7. `docs/DECISIONS.md` carries the
+      spec — mood is a weather, sanity is a need, and they never merge.
+- [ ] **Name eight citizens.** `ai/crowd/citizens.ts` already says it in
+      its own header: a citizen is an identity, not a simulation — role,
+      personality, look and five places they have reason to be, all a pure
+      function of the district seed and the citizen's index, so *the same
+      face twice is already the same person*. Nobody has a name, a
+      nameplate or a record of having been met. A `name` on eight stable
+      indices, a nameplate inside greeting range, and the `greet.ts` verb
+      that exists. No scheduler, no new state, no save-format change.
+      Pillar 3.6 is a **surfacing job**, not a build.
+- [ ] **A non-raccoon neighbour is a row.** `content/city/crowd.ts:404`:
+      `CROWD_KINDS` already carries the whole townsfolk schema — weight,
+      head, mask, tail, headScale, heightScale — with **one row on it**.
+      Townsfolk were priced as a medium build. They are a row plus a head
+      mesh, and the silhouette variety comes free.
+- [ ] **The double-height lobby, with numbers.** The ground landing is
+      already 16x6 with north and west at full height and south and east
+      cut to a lip. Raise those two to 5.2 m, add a mezzanine strip over
+      the stair core from z 0 to 2.4, west of `CORE_X = 4.4`, with a rail.
+      No new wall kind. The one real task: `scene/lighting/Cutaway.tsx`
+      must cut the **lower storey only** or the whole thing vanishes.
+- [ ] **Nine props make the block a building.** Flat 3B's real contents
+      are massed into the block view and every other home is empty. A
+      piano in 3A, a bath under 3C's window, 5C nearly bare. That is
+      reference 16's entire lesson as placement data.
+- [ ] **The keeper has served you forty times and has no name.** A name, a
+      greeting that changes after the fifth visit, a line when you buy the
+      same thing twice. A relationship built out of a counter that already
+      exists.
+
+**Pillar 3.2 was undersold in this file.** `packages/world/src/portal.ts`
+already holds "the destination decides where you land, never the portal",
+with counterparts so you step out at the lift doors facing into the room,
+and `placeStore.ts` mounts the destination *behind* the overlay rather
+than fading to black. Street, door, landing and flat are already places.
+What is missing is vertical space, three of six floors, and something to
+watch during a crossing.

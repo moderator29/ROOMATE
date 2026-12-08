@@ -1799,3 +1799,53 @@ So the honest behaviour, by platform:
 
 Nobody should promise the founder an iPhone that turns itself. It does not
 exist on the web today.
+
+## 2026-12-08: mood and sanity are two different things
+
+A decision made now rather than discovered later, because the next person
+to touch either of them would have merged them.
+
+**What is there today, verified:** `packages/sim/src/ai/agents.ts` gives
+every AI flatmate `mood: { valence }`, seeded from `def.baselineMood`,
+drifting back to that baseline each hour, knocked down when somebody holds
+a grievance against them. `ai/decide.ts:91` has `moodMultiplier(goal,
+valence)` — a flat mood weights comfort up and duty down — summed into
+every decision they make. **The player has five needs and no valence.**
+
+So the flatmates have an inner life and the person playing does not.
+
+**Sanity is a need. Mood is a weather.** They are not the same and must
+not be merged:
+
+- **Sanity** sags on its own at 1.8 an hour and is dragged down by every
+  other need in its critical band. It is a *consequence of neglect*. It
+  goes up by looking after yourself. It is on the needs bar.
+- **Mood** drifts back to a personality's baseline, moves on what
+  *happens* — a conversation that went well, a shift that went badly, a
+  prank that landed — and weights which goals look attractive. It is not a
+  need, it does not belong on the needs bar, and **you do not fix it by
+  eating**.
+
+The test that tells them apart: *you can have a bad morning in a good
+week, and a good morning in a bad one.* If mood and sanity are one number,
+neither sentence is expressible and the game loses most of its texture.
+
+**The player's valence is one field**, the same drift, baseline taken from
+the personality already chosen at character creation. Everything else is
+reading it.
+
+**Mood copies the contract `life/risk.ts` already sets**: never a dice
+roll; a weighted sum of what is actually on screen; returns every cause so
+the interface can name them. A player must always be able to ask why.
+
+**One more thing it fixes.** `work/shifts.ts` qualifies a shift on papers
+and level and never asks whether the raccoon slept — so `VISION.md` §3.7's
+own example sentence is false in code today. The fix does **not** touch the
+pay: pay is server-resolved by standing ruling, and docking a tired player
+punishes them twice for one mistake. It changes the *beats* — fewer
+answers at the low band, the easy one pre-selected, a different line
+afterwards.
+
+**Written down before it is built**, because this pillar touches the sim,
+the rig, the copy, the work screen and the phone. Five places is five
+different mood systems if nobody writes the spec first.

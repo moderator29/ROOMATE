@@ -1,5 +1,35 @@
 # Life beyond the flat: an assessment, not a schedule
 
+> **CORRECTED 8 December, and the corrections matter.** This document was
+> written against a reading of the code that was wrong in three places. A
+> fresh lane checked it and I confirmed all three myself. Read the
+> corrections before the assessment, because two of them remove work the
+> document says still needs doing:
+>
+> 1. **There are seven events, not twenty-five.** Six in `HOUSE_EVENTS` plus
+>    `FLAT_ARGUMENT`, held out of rotation on purpose.
+> 2. **Health and illness ARE modelled.** §4.2 below says they are not.
+>    `packages/content/src/life/illness.ts` has falling ill in full — a
+>    visible cause, a warning stage, a choice when it bites, nursing by a
+>    roommate — and **our invented clinic already exists: the Mend**, a small
+>    place on the Row with a waiting room and a kettle.
+> 3. **Absence IS expressed.** §4.3 below says nothing in the code can say
+>    "this character is elsewhere and unavailable". `awayFromFlat` says
+>    exactly that, and `packages/sim/src/life/burden.ts` and `bill.ts` turn
+>    days away into a rent share and chores nobody did.
+>
+> All three come from the **Spell framework**, built 7 December and recorded
+> in `docs/DECISIONS.md`. The neighbour row, the Watchhouse, a stretch away
+> and the Night Class are already laid in as data with `drawn: false`.
+>
+> **What survives, and it is still the finding that matters:** a Spell stage
+> is a stretch of weather, not a sequence of moments. It has no place you
+> walk to, no cast standing in it, no clip and no order. `HouseEventDef` is
+> still a title, a line, choices and number deltas. So the gap is narrower
+> and sharper than this document claims — it is the *minute*, not the arc.
+> `docs/SCENE-PRIMITIVE.md` designs for the real gap.
+
+
 > **Status: assessed, not scheduled. 8 December.** The founder asked for six
 > further areas of life to be considered, and closed the ask with the
 > instruction that matters most here: *"These are additional scenarios and
@@ -37,8 +67,8 @@ We already have an event system, and it is good at what it does. The
 incident director in `packages/sim/src/events/director.ts` carries a seeded
 RNG, caps the day at two incidents so the flat is not a game show, honours
 cooldowns and phases, and fires at most one event at a time because two at
-once reads as noise. Twenty-five events are written in
-`packages/content/src/events.ts`.
+once reads as noise. **Seven** events are written in `packages/content/src/events.ts` — this
+document originally said twenty-five, which was wrong.
 
 But look at what an event *is*. `HouseEventDef` is:
 
@@ -113,7 +143,7 @@ areas is written. It is also the piece that would make the twenty-five
 events we already have better, because the good ones among them are scenes
 pretending to be cards.
 
-### 4.2 Health is not modelled
+### 4.2 Health is not modelled — WRONG, see the correction at the top
 
 The five needs are `hunger`, `energy`, `hygiene`, `social`, `sanity`
 (`packages/content/src/needs.ts`). **There is no health and no illness.**
@@ -123,7 +153,7 @@ which no need currently does. Hospital and sickness need a new state with
 its own rules: how you catch it, what it blocks, how it clears, what
 speeds recovery, and what a roommate can do to help.
 
-### 4.3 Absence: a roommate who is not there
+### 4.3 Absence: a roommate who is not there — WRONG, see the correction at the top
 
 This is the half of his example that is easy to miss. *"the resulting
 impact on the household."* A roommate in hospital, in custody or in prison

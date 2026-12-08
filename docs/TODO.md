@@ -4022,14 +4022,35 @@ is no GPU here.
       are not built: a clinic, a bank, a library, a gym, a salon, a watch
       house, a depot. The crowd side is ready for them — a station with a
       venue behind it grows a keeper on its own.
-- [ ] **The crowd has legs and nothing moves them.** The walk is a bob and
-      a sway on one rigid mesh. Separate instanced legs and arms would
-      swing with the phase that already exists, for two more draw calls.
-- [ ] **A keeper can be seen but not heard.** Each of the six has three
-      greetings, three haggles and three farewells written, and standing
-      behind a counter is not saying any of them.
-- [ ] **A rain bed**, now that the street has an ear and the weather is
-      already simulated end to end.
+- [x] **Legs that swing, and arms that answer them.** The founder's
+      directive: "characters must not slide around when walking. Their feet
+      should make proper contact with the ground." The walk was a bob and a
+      sway on one rigid mesh, so every foot slid. Legs and arms are their
+      own instanced meshes now, each built with its joint at the origin and
+      turned about that joint by the stride phase the sim already carried;
+      the arms swing against the legs at 0.72 of the throw. Four more draw
+      calls for the whole district, no extra triangles: 32 by day, 33 at
+      night, budget 40.
+- [ ] **A keeper can be seen but not heard. BLOCKED, and the premise was
+      half wrong.** `apps/client/src/world/venue/CounterPanel.tsx:144`
+      already says a greeting, a haggle and a farewell at the counter — the
+      lines are spoken, in the panel. What is missing is a line on the
+      *street*, and that is not reachable from this lane:
+      `apps/client/src/hud/SpeechLayer.tsx:126` anchors a bubble by looking
+      its speaker up in `useGameStore`'s `agents`, so a keeper — who is a
+      crowd instance, not an agent — would anchor at the world origin and
+      flop to the middle of the screen. It needs either keepers in `agents`
+      or a bubble that can take its own point, and both files belong to
+      other lanes.
+- [x] **A rain bed.** The weather has picked the sky, the fog, the lamps,
+      the crowd size and the walking pace for days and never made a sound:
+      a downpour and a bright noon were the same eight seconds of street.
+      One more synthesised bed, 40 kB, laid over the street rather than
+      replacing it, ridden by `rainGain(hour, weather)` — zero when bright,
+      0.12 under cloud, 0.8 in rain, a fifth off through the small hours.
+      Measured, not claimed: 8.07 s, mean -14.1 dB, peak -1.9 dB so it does
+      not clip, and the loop seam steps 0.093 against a typical 0.22
+      between neighbouring samples, so the join cannot be heard.
 
 ---
 

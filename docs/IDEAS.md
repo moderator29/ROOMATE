@@ -2070,3 +2070,40 @@ GPU here.
   measured off the approved cast and now holds the crowd to it; the same
   measurement would catch any future character drifting out of our own
   proportions. Small: one shared constant and one test per figure.
+
+## Suggestions lane, 8 December — after the legs and the rain
+
+Five, with what each adds and roughly how big it is.
+
+- **Footfall on the street, from the stride phase that now exists.** The
+  legs swing off a phase the sim already carries, which means the exact
+  moment a sole lands is known for every person in shot. A soft step on the
+  nearest few, panned and ducked by distance, would make the crowd audible
+  rather than only visible — the thing that separates a street from a
+  diorama. Medium: a gain and a pan on one short sample, driven from the
+  near tier only, and a hard cap on voices so a hundred people are not a
+  hundred sounds.
+- **Puddles that only exist when it has rained.** The weather already
+  decides the sky, the fog, the lamps and now the sound; the paving is the
+  one thing that never gets wet. A handful of flat, instanced dark discs on
+  the kerb line, faded in over the hours after rain, would cost one draw
+  call and tie the whole weather system to the ground the player walks on.
+  Small.
+- **A keeper's line on the street, once a bubble can take its own point.**
+  Blocked on another lane today (see `docs/TODO.md`), but worth naming as a
+  design and not only as a blocker: a keeper should greet you as you pass
+  the counter, not only once you have opened the panel. The cheapest
+  version is one line per keeper per visit, on approach, suppressed while
+  the panel is open. Small, once the anchor can be supplied.
+- **The umbrella test.** If rain now has a sound and a tint, the crowd
+  should answer it with a silhouette: one instanced disc above a share of
+  the people drawn, only in rain, only in the near and middle tiers. It is
+  the single most legible read of "it is raining" at playing distance, and
+  it is one draw call. Small, and it needs the founder's eye on whether
+  raccoons carry umbrellas at all.
+- **A sound budget, written down like the draw-call budget.** There are
+  thirty beds and samples now and nothing says how many may play at once,
+  how loud the sum may get, or what a new one costs the first load. The
+  draw-call budget of 40 has kept the renderer honest for days; audio has
+  no equivalent and is growing. Small: a number in `docs/FEEL.md`, a test
+  over the manifest's total bytes, and a cap in the bus.

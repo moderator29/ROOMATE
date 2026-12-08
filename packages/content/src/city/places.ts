@@ -121,11 +121,11 @@ export const SHOP_ANCHORS = {
  * shopfront out of the lot declared for it, or if two lots touch.
  */
 export const SHOP_LOTS = {
-  cornerShop: { x: -29.1, z: 11.5, width: 8.1, depth: 10.3 },
-  grocer: { x: -13.0, z: 34.5, width: 13.3, depth: 10.3 },
-  clothingStall: { x: -38.2, z: 11.5, width: 8.8, depth: 10.3 },
-  hardwareStall: { x: -11.5, z: 0, width: 11.3, depth: 10.3 },
-  showroom: { x: 97.6, z: 11.5, width: 19.3, depth: 10.3 },
+  cornerShop: { x: -32.1, z: 11.5, width: 8.1, depth: 10.3 },
+  grocer: { x: -14.5, z: 0, width: 11.3, depth: 10.3 },
+  clothingStall: { x: -41.2, z: 11.5, width: 8.8, depth: 10.3 },
+  hardwareStall: { x: 14.5, z: 0, width: 11.3, depth: 10.3 },
+  showroom: { x: 45.3, z: -11.5, width: 19.3, depth: 10.3 },
 } as const;
 
 /**

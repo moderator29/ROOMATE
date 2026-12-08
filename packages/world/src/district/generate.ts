@@ -397,7 +397,14 @@ function dressBlocks(
   const out: DressingRecord[] = [];
   let rng = state;
   const pavementOffset = def.grid.pavement * 0.55;
-  const kerbOffset = def.grid.pavement + 1.7;
+  /*
+   * Where a parked car's centre line sits, measured out from the block.
+   *
+   * 1.2 m past the kerb puts a 2.2 m hauler's flank a tenth of a metre
+   * clear of the pavement — in the gutter, which is where a parked car
+   * is — and leaves the carriageway to the traffic.
+   */
+  const kerbOffset = def.grid.pavement + 1.2;
 
   const kinds: readonly { kind: DressingKind; per100m: number; offset: number }[] = [
     { kind: 'tree', per100m: def.dressing.trees, offset: pavementOffset },

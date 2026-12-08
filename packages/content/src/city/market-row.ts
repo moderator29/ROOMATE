@@ -71,7 +71,23 @@ export const MARKET_ROW = {
     blocksZ: 3,
     blockWidth: 44,
     blockDepth: 34,
-    streetWidth: 12,
+    /*
+     * Wide enough for what stands on it.
+     *
+     * At 12 the carriageway was 7.2 m between kerbs, and the two things we
+     * put on it did not fit: `lanes.ts` sets a lane centre 1.8 m either
+     * side of the middle (4.2 m from the block edge) and `generate.ts`
+     * parked cars 4.1 m from it. A tenth of a metre apart, so the traffic
+     * drove straight through the parked row — which is the pile-up in the
+     * founder's frame of 8 December, and it was never a look problem.
+     *
+     * A hauler is 2.2 m across and a coach 2.3, so a parked row and a
+     * moving lane need 2.25 m between centre lines before they touch at
+     * all. 18 gives 2.8. The arithmetic is held by a test in
+     * `apps/client/src/world/transit/lanes.test.ts` so the next person to
+     * tune either number is told rather than photographed.
+     */
+    streetWidth: 18,
     pavement: 2.4,
   },
   lots: { minWidth: 7, maxWidth: 13, depth: 11 },

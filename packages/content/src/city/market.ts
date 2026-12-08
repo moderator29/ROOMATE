@@ -18,16 +18,26 @@
  * a little more, and the spot stays where the rules already put it.
  */
 export const MARKET_STALL = {
-  /** The counter, in metres: along the front, up, and front to back. */
-  width: 3,
-  height: 1.1,
-  depth: 1.5,
+  /**
+   * The counter, in metres: along the front, up, and front to back.
+   *
+   * The height is measured against the people standing at it rather than
+   * chosen. Lane S computed the crowd off its own constants: a median
+   * townsperson is 1.31 m, and at the old 1.1 m the counter cut a keeper
+   * across the face — 16% of him stood above it — while a short citizen at
+   * 0.94 m vanished behind it altogether. A real market counter is about
+   * 0.90 m against a 1.70 m adult, which is 53%; 0.69 m is that ratio
+   * against 1.31 m, and the canopy and the width follow it down.
+   */
+  width: 2.4,
+  height: 0.69,
+  depth: 1.2,
   /** How far behind the serving spot the counter's near face stands. */
   setbackM: 0.35,
-  /** The canopy leans out over the counter. */
-  awningWidth: 3.4,
-  awningDepth: 2.2,
-  awningHeight: 2.1,
+  /** The canopy leans out over the counter, a head clear of the tallest. */
+  awningWidth: 2.9,
+  awningDepth: 1.9,
+  awningHeight: 1.9,
   awningTilt: -0.18,
 } as const;
 

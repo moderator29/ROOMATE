@@ -328,7 +328,7 @@ export function crowdArmGeometry(side: -1 | 1): BufferGeometry {
  *
  * Local +z is forward, which is the convention the mask band already uses.
  */
-const HEAD = {
+export const HEAD = {
   radius: 0.2,
   /*
    * Eyes sit forward and a little above the middle, as eyes do.
@@ -339,6 +339,32 @@ const HEAD = {
    * the close-up ever showed it had eyes at all.
    */
   eye: { size: 0.075, x: 0.083, y: 0.035, z: 0.166, depth: 0.034 },
+  /*
+   * A brow, which is what the skull was missing.
+   *
+   * Carried forward as an honest finding for two rounds: the head was
+   * twenty flat faces with two dark boxes stuck on the front, and eyes
+   * stuck on a ball read as a snowman rather than as a face. A ridge
+   * across both eyes, shaded under the skull and jutting seven
+   * millimetres past the eye fronts, sets them into a socket instead —
+   * `docs/GRAPHICS.md` §5, clear facial features and expressive eyes,
+   * without replacing the faceted low-poly skull the style asks for.
+   *
+   * It spans both eyes as one piece on purpose. Two separate brows would
+   * cost the same triangles and read, at eight pixels of head, as four
+   * dark marks rather than one line. It is deep rather than shallow so
+   * that its ends are buried in the skull: a thin plank of the same width
+   * would have its tips hanging in the air either side of the head, since
+   * a sphere of 0.2 is only 0.135 deep at the brow's own corners.
+   */
+  brow: { width: 0.245, height: 0.03, depth: 0.07, y: 0.09, z: 0.155 },
+  /*
+   * The catch-light: a small bright square at the inner top of each eye.
+   * An eye with no highlight is a hole. This is the whole of
+   * "expressive": it is fur-coloured like everything else, so it brightens
+   * without any second material and without a white dot on a brown face.
+   */
+  glint: { size: 0.026, depth: 0.012, x: 0.065, y: 0.053, z: 0.19 },
   /** The muzzle a raccoon has and a person does not. */
   muzzle: { top: 0.06, bottom: 0.08, length: 0.1, y: -0.045, z: 0.19, sides: 6 },
   /*
@@ -361,11 +387,31 @@ const HEAD = {
    * inside it: a townsperson photographed as a bare ball.
    */
   earUp: { width: 0.085, height: 0.085, depth: 0.045, x: 0.112, y: 0.16 },
+  /*
+   * A nose, on the end of whatever the shape has in front: the raccoon's
+   * muzzle, the dog's snout, the townsperson's face panel. It is the one
+   * mark that turns a pale panel into a face, and it is placed off those
+   * parts' own numbers rather than given coordinates of its own, so a
+   * muzzle that moves takes its nose with it.
+   */
+  nose: { width: 0.05, height: 0.036, depth: 0.03, lift: 0.024 },
   earSide: { width: 0.046, height: 0.094, depth: 0.066, x: 0.216, y: 0.012 },
 } as const;
 
 /** Shades of the one fur colour a person is drawn in. */
-const FACE = { skull: 1, muzzle: 1.22, eye: 0.2, earOuter: 0.92, earInner: 1.16 } as const;
+export const FACE = {
+  skull: 1,
+  muzzle: 1.22,
+  eye: 0.2,
+  earOuter: 0.92,
+  earInner: 1.16,
+  /* Under the skull, so the ridge reads as a shadow over the eyes. */
+  brow: 0.74,
+  /* Over it, so the highlight reads as light caught rather than as paint. */
+  glint: 1.55,
+  /* As dark as the eye: a nose and an eye are the same mark to a player. */
+  nose: 0.22,
+} as const;
 
 /**
  * One head, with a face on it.
@@ -388,6 +434,16 @@ export function crowdHeadGeometry(shape: CrowdHeadShape): BufferGeometry {
     ),
   ];
 
+  parts.push(
+    place(
+      new BoxGeometry(HEAD.brow.width, HEAD.brow.height, HEAD.brow.depth),
+      0,
+      HEAD.brow.y,
+      HEAD.brow.z,
+      FACE.brow,
+    ),
+  );
+
   for (const side of [-1, 1]) {
     parts.push(
       place(
@@ -396,6 +452,15 @@ export function crowdHeadGeometry(shape: CrowdHeadShape): BufferGeometry {
         HEAD.eye.y,
         HEAD.eye.z,
         FACE.eye,
+      ),
+    );
+    parts.push(
+      place(
+        new BoxGeometry(HEAD.glint.size, HEAD.glint.size, HEAD.glint.depth),
+        side * HEAD.glint.x,
+        HEAD.glint.y,
+        HEAD.glint.z,
+        FACE.glint,
       ),
     );
     const ear = shape === 'blob' ? HEAD.earUp : shape === 'dog' ? HEAD.earDrop : HEAD.earSide;
@@ -453,6 +518,27 @@ export function crowdHeadGeometry(shape: CrowdHeadShape): BufferGeometry {
     muzzle.applyMatrix4(new Matrix4().makeRotationX(Math.PI / 2));
     parts.push(place(muzzle, 0, HEAD.muzzle.y, HEAD.muzzle.z, FACE.muzzle));
   }
+
+  /*
+   * The nose, on the front of whichever face front this shape has. Each
+   * sits a nose-depth proud of that part, so it is a mark on the end of a
+   * muzzle rather than a box floating in front of one.
+   */
+  const noseAt =
+    shape === 'dog'
+      ? { y: HEAD.snout.y + HEAD.nose.lift, z: HEAD.snout.z + HEAD.snout.length / 2 }
+      : shape === 'blob'
+        ? { y: HEAD.muzzle.y + HEAD.nose.lift, z: HEAD.muzzle.z + HEAD.muzzle.length / 2 }
+        : { y: HEAD.face.y + HEAD.nose.lift, z: HEAD.face.z + HEAD.face.depth / 2 };
+  parts.push(
+    place(
+      new BoxGeometry(HEAD.nose.width, HEAD.nose.height, HEAD.nose.depth),
+      0,
+      noseAt.y,
+      noseAt.z,
+      FACE.nose,
+    ),
+  );
 
   const merged = mergeGeometries(parts, false);
   for (const part of parts) part.dispose();

@@ -10,7 +10,9 @@
 
 import { describe, expect, it } from 'vitest';
 import {
+  FACE,
   FIGURE,
+  HEAD,
   HEAD_FRACTION,
   crowdArmGeometry,
   crowdHeadGeometry,
@@ -96,6 +98,77 @@ describe('the crowd figure', () => {
       const head = span(crowdHeadGeometry(shape));
       expect(head.wide).toBeGreaterThan(FIGURE.headRadius);
       expect(head.wide).toBeLessThan(FIGURE.headRadius * 3);
+    }
+  });
+});
+
+describe('the face', () => {
+  it('sets the eyes under a brow rather than on a bare ball', () => {
+    const browFront = HEAD.brow.z + HEAD.brow.depth / 2;
+    const eyeFront = HEAD.eye.z + HEAD.eye.depth / 2;
+    expect(browFront).toBeGreaterThan(eyeFront);
+    /* Above the eyes, not over them: a brow across an eye is a blindfold. */
+    expect(HEAD.brow.y - HEAD.brow.height / 2).toBeGreaterThanOrEqual(
+      HEAD.eye.y + HEAD.eye.size / 2,
+    );
+    expect(FACE.brow).toBeLessThan(FACE.skull);
+  });
+
+  it('buries the ends of the brow in the skull', () => {
+    const halfWidth = HEAD.brow.width / 2;
+    /* How deep a sphere of this radius still is, out at the brow's corner. */
+    const reach = Math.sqrt(
+      Math.max(0, HEAD.radius ** 2 - HEAD.brow.y ** 2 - halfWidth ** 2),
+    );
+    expect(HEAD.brow.z - HEAD.brow.depth / 2).toBeLessThan(reach);
+  });
+
+  it('spans both eyes', () => {
+    expect(HEAD.brow.width / 2).toBeGreaterThanOrEqual(HEAD.eye.x);
+  });
+
+  it('catches a light in front of each eye, brighter than the skull', () => {
+    expect(HEAD.glint.z).toBeGreaterThan(HEAD.eye.z + HEAD.eye.depth / 2);
+    expect(Math.abs(HEAD.glint.x)).toBeLessThan(HEAD.eye.x + HEAD.eye.size / 2);
+    expect(HEAD.glint.y).toBeGreaterThan(HEAD.eye.y);
+    expect(HEAD.glint.y).toBeLessThan(HEAD.eye.y + HEAD.eye.size / 2);
+    expect(FACE.glint).toBeGreaterThan(FACE.skull);
+  });
+
+  it('puts a dark nose on every shape, proud of its own face front', () => {
+    for (const shape of ['blob', 'round', 'dog'] as const) {
+      const head = crowdHeadGeometry(shape);
+      const colour = head.getAttribute('color');
+      let nose = 0;
+      for (let i = 0; i < colour.count; i += 1) {
+        if (Math.abs(colour.getX(i) - FACE.nose) < 0.001) nose += 1;
+      }
+      expect(nose).toBe(36);
+      head.dispose();
+    }
+    expect(FACE.nose).toBeLessThan(FACE.skull);
+  });
+
+  it('gives every head shape a brow and two glints', () => {
+    for (const shape of ['blob', 'round', 'dog'] as const) {
+      const head = crowdHeadGeometry(shape);
+      const position = head.getAttribute('position');
+      const colour = head.getAttribute('color');
+      let brow = 0;
+      let glint = 0;
+      for (let i = 0; i < colour.count; i += 1) {
+        const shade = colour.getX(i);
+        if (Math.abs(shade - FACE.brow) < 0.001) brow += 1;
+        if (Math.abs(shade - FACE.glint) < 0.001) glint += 1;
+      }
+      /*
+       * The parts are merged non-indexed, so a box is 36 vertices: twelve
+       * triangles of three. One brow, and one glint over each eye.
+       */
+      expect(brow).toBe(36);
+      expect(glint).toBe(72);
+      expect(position.count).toBeGreaterThan(0);
+      head.dispose();
     }
   });
 });

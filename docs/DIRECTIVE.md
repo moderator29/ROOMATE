@@ -338,3 +338,223 @@ until somebody opens the file.
 > with something new on it?
 
 If it is the second one, it does not ship.
+
+---
+
+# PART TWO: execution, 8 December
+
+The founder's second message the same night. Part one says what to build.
+This says **how the work is run**, and it is just as binding.
+
+> Do not treat my messages as unrelated feature requests. Everything I have
+> sent you … forms one connected product vision.
+
+## 10. What ROOMATE is, said once more
+
+A **premium, large-scale living virtual society**. Not a room simulator,
+not a clone of anything. The experience combines:
+
+- High-end character creation and expressive 3D characters.
+- **Our own raccoons as the selectable characters**, alongside humans,
+  animals and a diverse wider population.
+- Active roads, cars, pedestrians, buildings, interiors, districts.
+- Homes, shops, hotels, restaurants, terminals, places of study,
+  entertainment, travel and social spaces.
+- Daily activities, relationships, jobs, businesses, shopping, travel.
+- A polished phone, wallet, messaging, social features, map, inventory and
+  a connected economy.
+- Landscape gameplay with the presentation of a premium console game.
+
+> Do not copy another game's assets. Learn from its presentation, visual
+> quality, interaction patterns, environment design and systems, then
+> create ROOMATE's own identity.
+
+## 11. The two agents, and what each owns
+
+**AGENT 1 — WORLD, GAMEPLAY AND SIMULATION**
+
+3D world and environment architecture · character movement, animation and
+interaction · NPC behaviour and daily routines · roads, traffic, vehicles,
+pedestrians, transport · buildings, interiors you can enter, multi-floor
+navigation · jobs, activities, shops, travel, world simulation · wiring
+world events into shared state.
+
+**AGENT 2 — FRONTEND, UX AND EXPERIENCE**
+
+Landscape interface and HUD · main menus, character selection and creation ·
+phone, wallet, bank, messaging, social · map, inventory, profiles,
+settings, navigation · transitions, feedback, animation, interface sound ·
+visual consistency, usability, **continuous improvement**.
+
+> Agent 2 must not become passive after completing assigned screens.
+
+**Shared, and non-negotiable:** both agree the data contracts, interaction
+events, component ownership and integration points **before** overlapping
+work. Neither invents a system the other already has. Agent 1 supplies
+stable functionality and events; Agent 2 finds the presentation in them.
+
+**The third lane — suggestions — now builds.** It no longer keeps a
+notebook. It writes the feature, tests it, audits it, and hands it back for
+the coordinator to commit and put on a preview.
+
+## 12. One shared architecture, agreed before parallel work
+
+Shared game state · character and NPC models · world location and building
+models · interaction and action definitions · economy and transaction
+events · inventory and purchase events · messaging and notification events ·
+API contracts and component ownership.
+
+> Build around connected systems rather than disconnected demonstrations.
+
+The television flow in §4 is the test, and the founder restated it with the
+shop display and the player's confirmation at the front. **Ten steps, one
+connected flow backed by shared persistent state — not ten screens
+pretending to work independently.** The same thinking applies to jobs,
+wages, rent, bills, shopping, lodging, transport, travel, friendship and
+social activity.
+
+## 13. A world that is actually alive
+
+> Prioritise believable execution over a long list of inactive features.
+
+A character physically does the thing: walks to the sink and washes a
+plate, walks to a chair and sits, opens a door, goes to bed, walks to a
+shop and comes back with something, travels to work and does the job,
+turns to another character to talk to them.
+
+NPCs have routines. Cars follow roads. Pedestrians use pavements. Buildings
+are places. The world answers time, weather, light, location and activity.
+
+## 14. Visual quality is assessed, never assumed
+
+Judge, with a screenshot of **our own build** beside the reference:
+
+character modelling, proportion, clothing, expression, animation ·
+materials, texture, light, shadow, reflection · night glow, lit signs,
+streetlights, lit windows · road markings, pavements, crossings,
+junctions, traffic behaviour · façades, balconies, interiors, furniture,
+detail · day-to-night, weather, particles, ambience · sound and the
+atmosphere of a particular place · landscape HUD layout, type, spacing,
+touch controls, transitions.
+
+> Do not simply tell me that something looks premium.
+
+## 15. The quality inspection: twenty checks, five groups
+
+**A feature is not finished until it passes.** A screenshot can look
+impressive while the interaction underneath is broken; **both have to pass.**
+
+**Visual** — lighting, shadows, reflections and materials are right ·
+environments are detailed and the art direction is consistent · buildings
+have convincing depth and visible interiors · characters and objects have
+polished animation.
+
+**Gameplay** — actions produce real movement and animation · interactions
+work in context · objects and places have meaningful function · players
+know what to do without guessing.
+
+**Frontend** — the landscape layout is composed · menus, buttons and panels
+have a clear hierarchy · transitions, feedback and loading states are
+polished · every control works under a thumb.
+
+**World** — NPCs have believable routines · cars and pedestrians behave
+coherently · places connect by actual navigation · day, night and ambience
+work.
+
+**Economy** — transactions are validated and persistent · purchases update
+inventory and world state · jobs and rewards explain themselves · money
+cannot be duplicated or lost through an interface error.
+
+## 16. Money: one authoritative system
+
+Every transaction carries a **unique id, a validated amount, a sender and a
+receiver (or a system account), a type, a timestamp, a status**, is
+**recorded persistently**, is **protected against duplicate payment**, and
+**updates balances correctly**.
+
+Jobs, wages, purchases, rent, bills, transfers, delivery fees and business
+income all go through the same rules.
+
+> Never rely on a frontend animation as proof that a transaction happened.
+> The UI must reflect the authoritative result.
+
+In our terms: the server decides, the client sends intents, zod validates
+every message, and a price is resolved server-side from its own data.
+
+## 17. The development order
+
+| # | What to establish |
+| --- | --- |
+| 1 | Landscape presentation, camera, character creation, world navigation |
+| 2 | A beautiful connected residential district: buildings, roads, vehicles, interiors |
+| 3 | A working interaction engine, NPC routines, social behaviour |
+| 4 | Phone, profiles, messaging, wallet, economic transactions |
+| 5 | Shops, jobs, furniture delivery, property ownership |
+| 6 | Lodging, transport, terminals, long-distance travel |
+| 7 | Multiplayer, companions, events, deeper social systems |
+
+**And the two warnings that go with it, which matter more than the order:**
+
+> Do not abandon working systems just to replace them with new-looking
+> versions. Inspect what exists, preserve what is good, and upgrade the weak
+> parts.
+
+> The biggest mistake would be making the game wider before making its
+> foundation deeper. A beautifully connected district with excellent
+> character behaviour, real interactions, convincing interiors and a working
+> economy is worth more than 30 empty locations.
+
+**This settles a live question in our own queue.** Three districts sit at
+`status: 'listed'` in `places.ts`. Deeper before wider means: finish Market
+Row, and do not open the other three to make the map look fuller.
+
+## 18. The camera is a signature
+
+> I would make the camera and presentation a signature of ROOMATE.
+
+Landscape orientation · beautiful zoom-out transitions · cinematic
+introductions to a place · HUD controls on the edges · a polished phone
+interface · smooth movement between home, street and city.
+
+> Not simply a game with lots of buildings, but a world that makes players
+> want to stay in it.
+
+## 19. The cycle, every time
+
+inspect what is there → find the highest-impact weak or missing thing →
+split genuinely independent work between the lanes → agree interfaces
+before overlapping → implement → run it → walk the actual user flow →
+capture frames → fix what the frames show → update the roadmap.
+
+Parallel only where the work is truly independent. Two lanes must not edit
+the same file or rebuild the same system.
+
+> Preserve working features. If something already works, improve it only
+> where necessary. If something is partially implemented, complete it. If
+> something is missing, build it.
+
+## 20. The roadmap
+
+`docs/ROADMAP.md` is the living master list: every major system, its
+features and sub-features, status, priority, owning lane, dependencies,
+known bugs, test results and next action.
+
+Statuses: **Not started · In progress · Blocked · Implemented · Tested ·
+Needs improvement.**
+
+> Do not mark a feature complete merely because its screen exists. It must
+> work and pass the relevant test.
+
+## 21. On tools, honestly
+
+The founder asked for a capability report and added the rule that matters
+most: **do not claim a tool is connected if it is not**, and do not ask for
+access to something that can be inspected directly. `docs/CAPABILITIES.md`
+holds that report, and it is written from what was actually run, never from
+what the stack is supposed to have.
+
+Two standing limits that belong in any such report: this container has **no
+GPU**, so a frame rate cannot be measured here and we report draw calls and
+triangle counts instead; and **no dependency is added without a dated line
+in `docs/DECISIONS.md`** saying why (`CLAUDE.md` §7), however useful a tool
+looks on a list.

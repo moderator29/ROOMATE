@@ -3372,3 +3372,159 @@ player cannot currently understand at all.
      of safety copy in the game that has to land.
      *small* — `packages/content/src/copy.ts`, `apps/client/src/screens/phone/`
      *Pillars 3.3 and 3.4 — moves 5 (consequence).*
+
+---
+
+# Batch 19 — play, surprise, and the sound row (403–415)
+
+Written 2026-12-08, late. Thirteen entries on the two rows of the scorecard
+that read "not started": **pillar 3.8** (nothing as a valid choice),
+**pillar 3.10** (it sounds like something), and `docs/STUDY.md` F.
+
+**The finding this batch opens with.** `apps/client/src/hud/Hud.tsx` builds
+the radial action menu, and three of its five actions are the same function:
+`prank` calls `game.emote('alert')`, `chat` calls `game.emote('heart')` and
+`invite` calls `game.emote('question')`. The game's own one-line pitch is
+*"rent, chores, pranks and each other"*. The prank verb is a button that
+plays a speech mark. `CLAUDE.md` §6 forbids filler on a screen a player can
+see, and this is filler with an icon on it.
+
+403. **Three of the five main actions are an emote with a different icon.** ★
+     Cook and Chores do real work — `nearestWith(['cook','brew','eat','raid'])`
+     and `nearestWith(['wash','tidy','fold','dry'])`. Prank, Chat and Invite
+     are `game.emote(...)`. Two of them have real screens that exist and are
+     unrouted (entries 179, 181), so Chat and Invite are a wiring job. Prank
+     has nothing behind it at all. Either it gets the three pranks in 404 or
+     it comes off the wheel until it does — a verb that lies is worse than
+     four verbs.
+     *small* — `apps/client/src/hud/Hud.tsx`, `ui/gallery/Gallery.tsx`
+     *Pillars 3.8 and 3.4 — moves 4 (verbs), 5 (consequence), 6 (feedback).*
+
+404. **Three pranks, named, each one prop and one flag.** ★
+     **Salt in the sugar**: the next flatmate who brews reacts, their mood
+     drops for the morning, and they say so in the flat thread. **Slippers
+     moved**: the owner spends ninety seconds hunting, visibly, because the
+     AI's object claim fails and it re-decides — which is comedy the
+     simulation generates for free. **The washer unplugged mid-cycle**: the
+     laundry chore resets and somebody has to do it twice. All three ride
+     systems that exist: two-state props (357), `reservations.ts`, the chore
+     counts, and the phone.
+     *medium* — `packages/sim/src/`, `packages/content/src/apartment/flat-3b.ts`, `screens/phone/`
+     *Pillars 3.8 and 3.6 — moves 4 (verbs), 5 (consequence).*
+
+405. **A prank is only content if the victim finds out.** ★
+     Write the rule before the first one ships: every prank produces three
+     things — a reaction in the world, a message from the victim, and a move
+     in the bond `state/household.ts` already derives — and costs no Coin,
+     ever, so it never becomes a purchase. Without the reaction a prank is a
+     no-op with a sound. With it, it is the thing a player sends to a friend,
+     which is the bar `docs/VISION.md` sets in its second paragraph.
+     *small* — `docs/DECISIONS.md`, `packages/content/src/social/`
+     *Pillars 3.8 and 3.7 — moves 5 (consequence), 6 (feedback).*
+
+406. **Weather is fully simulated and completely invisible.** ★
+     `packages/sim/src/ai/crowd/weather.ts` picks a day's weather from the
+     seed, and `WEATHERS` in `content/city/crowd.ts` already scales the sky,
+     the sun and *how many people come out* — so a rainy day genuinely has a
+     thinner street and a greyer light, and no player could tell you why.
+     Four cheap pieces finish it: umbrellas as one of the carried shapes from
+     entry 370, a rain bed on the ambience bus, a wet sheen on the road
+     material (one roughness value), and puddles reusing the lamp pool decal
+     from `world/life/Lamps.tsx`. The expensive half is done.
+     *medium* — `apps/client/src/world/districtMaterials.ts`, `world/life/`, `audio/sounds.ts`
+     *Pillars 3.1 and 3.10 — moves 1 (density), 2 (light), 6 (feedback).*
+
+407. **Indoors, the only weather that matters is rain on the balcony glass.**
+     The flat has two windows and a balcony with a drying rack on it. On a
+     wet day: rain on the pane, the rack moved inside, the washing taking
+     longer to dry, and somebody saying something about it. One prop
+     relocation and one line, off a flag the simulation already sets — and it
+     is the kind of detail that makes an interior feel connected to a world
+     rather than sealed from it.
+     *small* — `packages/content/src/apartment/flat-3b.ts`, `packages/sim/src/`
+     *Pillars 3.1 and 3.8 — moves 5 (consequence), 6 (feedback).*
+
+408. **Doing nothing needs something to be doing nothing *at*.** ★
+     `VISION.md` §3.8, made concrete: sit on the sofa and the camera eases to
+     a slower, closer framing over three seconds; the room tone comes
+     forward; the HUD fades to the clock alone after ten seconds of no input;
+     and the television is on. Four changes, none of them new systems — the
+     camera ladder, the audio bus, the HUD flags and the TV prop all exist —
+     and together they are the difference between a sandbox you stand in and
+     a place you can sit in.
+     *medium* — `apps/client/src/scene/cameraLadder.ts`, `hud/HudFlags.tsx`, `audio/bus.ts`
+     *Pillar 3.8 — moves 2 (light), 6 (feedback), 7 (reads sideways).*
+
+409. **The television is the cheapest 2D surface in the game and it has never
+     been switched on.** ★
+     Entry 28 said it; pillar 3.9 says how. Six flat cards on one small
+     atlas — a cookery show, a news desk, a shopping channel, static — eight
+     seconds each, swapped on a timer, with the light pool from entry 356
+     taking its colour from the current card so the room changes when the
+     channel does. A verb to change it. Flat art, one texture, one quad, and
+     the living room gains the only moving thing in it.
+     *small* — `apps/client/src/scene/props/kinds/living.ts`, `public/assets/`
+     *Pillars 3.9 and 3.8 — moves 2 (light), 4 (verbs), 6 (feedback).*
+
+410. **The balcony should be the place you go to do nothing, and be rewarded
+     slightly for it.** It already exists, it already has its own room tone
+     and its own warmth, and nothing is out there. A chair, the city louder
+     than indoors, a view that changes with the hour and the weather, and a
+     need that recovers slowly while you sit — slower than sleep, pleasanter
+     than a menu. It is the one place in the flat that can show the city the
+     player lives in, which is most of what `VISION.md` §2 promises.
+     *medium* — `packages/content/src/apartment/flat-3b.ts`, `scene/lighting/Backdrop.tsx`
+     *Pillars 3.8 and 3.1 — moves 1 (density), 4 (verbs), 5 (consequence).*
+
+411. **A secret needs a way to be told, or only one player ever has it.** The
+     three secrets in entry 360 are deliberately unpointed-at, and that is
+     right until they are found. After that a player wants to show somebody:
+     a line that appears in the Den book once, and only once found, is
+     enough — a record of what *you* turned up, which is also the thing that
+     makes a second player want to go looking. Nothing in any menu before the
+     fact.
+     *small* — `packages/content/src/profile/den.ts`, `packages/sim/src/`
+     *Pillars 3.8 and 3.6 — moves 5 (consequence).*
+
+412. **Reaction pairs need one table and one system, or they will be
+     scattered across six files.** ★
+     Entry 361 proposes four pairs of objects that react to each other. The
+     way that becomes forty rather than four is a tuning table in
+     `packages/content` — trigger prop, trigger state, affected prop, effect,
+     sound — read by a single rule in the sim, so adding a pair is a row and
+     never a code path. It is the same discipline that made the prop registry
+     and the fare bands work, applied to the one row of the scorecard with
+     nothing in it.
+     *medium* — `packages/content/src/`, `packages/sim/src/`
+     *Pillars 3.8 and 3.10 — moves 5 (consequence), 6 (feedback).*
+
+413. **The street should be audibly louder at the evening peak than at four
+     in the morning, and the number for it already exists.** ★
+     `CROWD_DENSITY_BY_HOUR` runs 0.03 at four in the morning to 0.9 at
+     midday and the ambience bus takes a gain. Multiply one by the other.
+     That is the whole change, and pillar 3.10 names it specifically: *"a
+     street at rush hour that is louder than at four in the morning"*. It
+     also makes the night feel like night with the screen off, which is the
+     cheapest atmosphere in the project.
+     *small* — `apps/client/src/audio/bus.ts`, `content/city/crowd.ts`
+     *Pillar 3.10 — moves 6 (feedback).*
+
+414. **Four emote marks is not a language.** `EMOTE_COPY` holds alert,
+     question, heart and zzz, and they are currently doing the work of three
+     separate verbs (403). A life sim needs about eight: yes, no, thanks,
+     sorry, laugh, eyeroll, come here, money. Drawn as **2D cards** on the
+     same atlas as the portraits rather than as poses — sharper on a phone,
+     readable at street distance, and they double as the quick replies in the
+     phone's threads, so one set of eight drawings serves three surfaces.
+     *medium* — `packages/content/src/emotes.ts`, `apps/client/src/hud/SpeechLayer.tsx`
+     *Pillars 3.9 and 3.4 — moves 6 (feedback), 7 (reads sideways).*
+
+415. **A sound page a human can run in thirty seconds.** Entry 219 asked for
+     a CI check that sound plays; this is the other half and it is the one
+     that actually gets the row filled. A dev route listing every id in
+     `SOUNDS` with a play button, its channel and its volume, so the question
+     "has this got a sound yet" is answered by ear in half a minute rather
+     than by reading a table. The gallery at `?kit` already proves the
+     pattern for components.
+     *small* — `apps/client/src/ui/gallery/`, `audio/sounds.ts`
+     *Pillar 3.10 — moves 6 (feedback).*

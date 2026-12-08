@@ -1651,3 +1651,29 @@ Five, cheapest first. None is in flight; all need a yes.
 - **Guard the no-real-money rule.** A sibling of the naming guard that fails
   on store vocabulary and on any amount with a decimal point is twenty lines
   now and impossible once a marketing page exists. Small.
+
+## Suggestions lane, 8 December, play and sound
+
+- **Three of the five radial actions are `game.emote(...)`.** Prank, Chat and
+  Invite all play a speech mark and do nothing; Chat and Invite have real
+  screens that exist and are unrouted, and Prank has nothing behind it at
+  all. The game's own pitch names pranks. Either wire the three or take Prank
+  off the wheel until it works. Small, and it is a `CLAUDE.md` §6 breach on a
+  screen every player touches.
+- **Weather is simulated and invisible.** The seed already picks a day's
+  weather and it already scales the sky, the sun and how many people come
+  out — so a rainy day genuinely looks and behaves differently and no player
+  could say why. Umbrellas on the crowd, a rain bed, one roughness value on
+  the road and puddles from the existing lamp decal finish a system that is
+  three-quarters built. Medium.
+- **One multiplication gives the city a daily rhythm you can hear.** The
+  per-hour crowd share runs 0.03 to 0.9 and the ambience bus takes a gain.
+  Pillar 3.10 asks for exactly this by name. Small.
+- **Eight emote cards, drawn flat, serving three surfaces.** The emote set is
+  four marks; a life sim needs about eight, and drawn as 2D cards on the
+  portrait atlas they work as world marks, as quick replies in the phone and
+  as the social fan's icons. Medium, and it is pillar 3.9 paying for itself
+  three times.
+- **A sound page at a dev route.** Every id with a play button, its channel
+  and its volume, so "has this got a sound yet" is a thirty-second answer by
+  ear. The component gallery already proves the pattern. Small.

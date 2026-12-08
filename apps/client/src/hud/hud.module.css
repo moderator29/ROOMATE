@@ -77,7 +77,9 @@
 .stripRow {
   display: flex;
   align-items: center;
-  gap: var(--s-2);
+  /* Readings sit in one bar now, so the space between them is the only
+     thing left saying where one ends and the next begins. */
+  gap: var(--s-3);
   min-width: 0;
 }
 

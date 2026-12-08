@@ -108,6 +108,18 @@ const RULES: readonly Rule[] = [
     because: 'the panel is read while the cluster is pressed',
   },
   {
+    what: 'the pause button and the top bar',
+    a: el('pause-button'),
+    b: el('hud-strip'),
+    because: 'the bar grew a second row and the only way out sat under it',
+  },
+  {
+    what: 'the quest card and the top bar',
+    a: el('quest-card'),
+    b: el('hud-strip'),
+    because: 'one bar, and nothing stacked on it',
+  },
+  {
     what: 'the clock and the money',
     a: el('clock-pill'),
     b: el('flat-coins'),

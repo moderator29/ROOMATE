@@ -59,3 +59,12 @@
   gap: var(--s-2);
   flex: none;
 }
+
+/* Same trim as the sub-header: a short screen cannot spare the block
+   padding. SHORT_QUERY in ui/useMediaQuery.ts. */
+@media (max-height: 560px) {
+  .bar {
+    padding-block: var(--s-2);
+    padding-top: calc(var(--s-2) + var(--safe-top));
+  }
+}

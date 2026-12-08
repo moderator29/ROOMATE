@@ -643,6 +643,10 @@ export const SHELL_COPY = {
    * The map. One flat, drawn from above. Nothing here names a city, because
    * there is not one.
    */
+  /* One instruction across the top of the map, as
+     `docs/refs/city/26-world-map-pick-a-home.jpg` has it: the player is told
+     what to do once, in a line, before anything else on the screen. */
+  'map.lead': 'Tap a place to see the fare.',
   'map.plan.heading': 'Flat 3B, from above',
   'map.plan.note': 'Nine rooms, four raccoons and one sink.',
   'map.you': 'You',

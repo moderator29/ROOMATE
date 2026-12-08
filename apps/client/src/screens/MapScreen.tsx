@@ -264,6 +264,8 @@ export function MapScreen(): React.JSX.Element {
 
   const destinationNode = destination === null ? null : nodeOf(destination);
   const journeyName = journey === null ? '' : (nodeOf(journey.plan.to)?.name ?? '');
+  /* Both ends, so the card reads as a journey rather than a wait. */
+  const journeyFrom = journey === null ? '' : (nodeOf(journey.from)?.name ?? '');
   const canGoUp = view?.parent?.parentId !== null && view?.parent?.parentId !== undefined;
 
   return (
@@ -304,9 +306,12 @@ export function MapScreen(): React.JSX.Element {
           />
         )}
         {travelling && journey !== null ? (
-          <JourneyCard journey={journey} placeName={journeyName} />
+          <JourneyCard journey={journey} placeName={journeyName} fromName={journeyFrom} />
         ) : null}
       </div>
+
+      {/* The instruction, once, across the top. */}
+      <p className={styles.lead}>{t('map.lead')}</p>
 
       <div ref={plan} className={styles.planTop}>
         <Panel

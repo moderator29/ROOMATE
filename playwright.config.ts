@@ -2,15 +2,24 @@ import { existsSync } from 'node:fs';
 import { defineConfig, devices } from '@playwright/test';
 
 /**
- * The five sizes from CLAUDE.md section 3, phone first.
+ * The four playing sizes from CLAUDE.md section 3, phone landscape first,
+ * plus the one upright size — which is not a layout, only the proof that a
+ * phone held the wrong way asks to be turned.
+ *
+ * These were five portrait sizes until the game became a landscape game on
+ * 2026-12-08. Every `*-shots.spec.ts` in this repository photographs
+ * whatever is in this list, so while it said 390x844 first, a dozen specs
+ * were photographing a game we no longer ship and nobody could see the
+ * problems they were being asked to fix.
+ *
  * The mid-tier mobile profile stands in for the 2021 Android reference phone.
  */
 export const SCREEN_SIZES = [
-  { name: 'phone', width: 390, height: 844 },
-  { name: 'phone-small', width: 360, height: 780 },
-  { name: 'ipad-portrait', width: 820, height: 1180 },
-  { name: 'ipad-landscape', width: 1180, height: 820 },
+  { name: 'phone', width: 844, height: 390 },
+  { name: 'phone-small', width: 780, height: 360 },
+  { name: 'tablet', width: 1180, height: 820 },
   { name: 'desktop', width: 1440, height: 900 },
+  { name: 'phone-upright', width: 390, height: 844 },
 ] as const;
 
 /**
@@ -72,12 +81,17 @@ export default defineConfig({
     trace: 'off',
     launchOptions: LAUNCH,
   },
-  // One project per required size, so a run covers all five and no two
+  // One project per required size, so a run covers all of them and no two
   // projects can write to the same screenshot path.
   projects: SCREEN_SIZES.map((size) => ({
     name: size.name,
     use: {
-      ...(size.width < 500 ? devices['Pixel 7'] : devices['Desktop Chrome']),
+      // A phone is a phone whichever way up it is held, and a phone held
+      // sideways is wider than a small laptop — so the touch profile is
+      // chosen on the short side, not the long one.
+      ...(Math.min(size.width, size.height) < 500
+        ? devices['Pixel 7']
+        : devices['Desktop Chrome']),
       viewport: { width: size.width, height: size.height },
       deviceScaleFactor: 2,
     },

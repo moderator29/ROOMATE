@@ -5,6 +5,11 @@
  * country is its real kilometres and the component never has to know which
  * it was handed. It draws what it is given and nothing else: a place that is
  * not somewhere to go is dimmed, and no marker stands for nothing.
+ *
+ * Land on water, with a pin and a name on each place, after
+ * `docs/refs/city/26-world-map-pick-a-home.jpg`. Boxes on an empty ground
+ * with numbers in their corners is a diagram; the same boxes pinned and
+ * named on water is a map, and a player can read one without being taught.
  */
 
 import { formatNumber, t, type MapPlace } from '@roomate/content';
@@ -65,13 +70,6 @@ interface Box {
   readonly depth: number;
 }
 
-/** Whether two boxes share any ground at all. */
-function overlap(a: Box, b: Box): boolean {
-  return (
-    a.x < b.x + b.width && b.x < a.x + a.width && a.z < b.z + b.depth && b.z < a.z + a.depth
-  );
-}
-
 export function MapPlan({
   view,
   hereId,
@@ -81,10 +79,8 @@ export function MapPlan({
   counts,
 }: MapPlanProps): React.JSX.Element {
   const unit = Math.max(view.width, view.depth);
-  const boxes = view.places.map((place) => boxOf(place, unit));
   const stroke = unit / 400;
-  const numberSize = unit * 0.042;
-  const labelSize = unit * 0.028;
+  const labelSize = unit * 0.03;
   return (
     <svg
       className={styles.plan}
@@ -94,9 +90,9 @@ export function MapPlan({
       data-testid={`plan-${view.parent?.id ?? view.level}`}
     >
       {/*
-        Two passes, rects then labels, because places can overlap on a plan
-        and a name half under a neighbour is a name nobody can read. The
-        labels take no pointer events, so the box underneath is still what a
+        Two passes, land then pins, because places can overlap on a plan and
+        a pin half under a neighbour's land is a pin nobody can read. The
+        pins take no pointer events, so the land underneath is still what a
         tap finds.
       */}
       {view.places.map((place) => {
@@ -124,7 +120,7 @@ export function MapPlan({
               y={box.z}
               width={box.width}
               height={box.depth}
-              rx={unit / 160}
+              rx={unit * 0.016}
               strokeWidth={stroke}
               className={cx(
                 styles.planRect,
@@ -137,79 +133,83 @@ export function MapPlan({
           </g>
         );
       })}
+      {/*
+        A pin per place, not a number written inside it.
+        `docs/refs/city/26-world-map-pick-a-home.jpg` is a map because the
+        places are pinned and named on the land; ours was a grid of boxes
+        with numbers in their corners, which is a diagram. The pin carries
+        the number the list below uses, the name sits under its point, and a
+        busy place wears its head-count on the shoulder of the pin.
+      */}
       {view.places.map((place, index) => {
         const box = boxOf(place, unit);
         if (box === null) return null;
-        /*
-         * Two places can stand on the same ground — a row of shops is
-         * anchored along one stretch of street, and their blocks were drawn
-         * wide enough to lie over each other. Centred writing on boxes like
-         * that lands in the same spot twice, so a shared box keeps only its
-         * number and takes it to the top left, where two boxes differ.
-         */
-        const shared = boxes.some(
-          (other, otherIndex) => otherIndex !== index && other !== null && overlap(box, other),
-        );
         const centreX = box.x + box.width / 2;
         const centreZ = box.z + box.depth / 2;
-        // The name goes under the number, and only when both fit inside the
-        // place with room to spare. Everything has its name in the list
-        // below the plan, so a tight box simply carries its number.
-        const named =
-          !shared &&
-          place.name.length * labelSize * LETTER_SHARE <= box.width * 0.94 &&
-          box.depth >= numberSize + labelSize * 2;
+        const r = unit * 0.032;
+        // The point of the pin is the place; the head sits above it.
+        const tip = centreZ + Math.min(box.depth / 2, r * 1.4);
+        const head = tip - r * 2.5;
+        const here = counts.get(place.id) ?? 0;
+        // A name wider than the land it names is a name across its
+        // neighbour. Every place is written out in full in the list below,
+        // so a tight one simply keeps its pin.
+        const named = place.name.length * labelSize * LETTER_SHARE <= box.width * 1.5;
         return (
-          <g key={`${place.id}-label`} className={styles.planLabel}>
-            <text
-              x={shared ? box.x + numberSize * 0.6 : centreX}
-              y={
-                shared
-                  ? box.z + numberSize
-                  : named
-                    ? centreZ - labelSize * 0.2
-                    : centreZ + numberSize * 0.35
+          <g key={`${place.id}-pin`} className={styles.planLabel}>
+            <path
+              d={
+                `M ${String(centreX)} ${String(tip)} ` +
+                `L ${String(centreX - r * 0.74)} ${String(head + r * 0.68)} ` +
+                `A ${String(r)} ${String(r)} 0 1 1 ${String(centreX + r * 0.74)} ` +
+                `${String(head + r * 0.68)} Z`
               }
-              className={cx(styles.planNumber, shared && styles.planNumberCorner)}
-              style={{ fontSize: `${numberSize}px` }}
+              strokeWidth={stroke}
+              className={cx(
+                styles.planPin,
+                hereId === place.id && styles.planPinHere,
+                pickedId === place.id && styles.planPinPicked,
+                !place.reachable && styles.planDim,
+              )}
+            />
+            <text
+              x={centreX}
+              y={head + r * 0.42}
+              className={styles.planNumber}
+              style={{ fontSize: `${String(r * 1.15)}px` }}
             >
               {formatNumber(index + 1)}
             </text>
+            {here > 0 ? (
+              <g>
+                <circle
+                  cx={centreX + r * 0.95}
+                  cy={head - r * 0.72}
+                  r={r * 0.62}
+                  strokeWidth={stroke}
+                  className={styles.headsDot}
+                />
+                <text
+                  x={centreX + r * 0.95}
+                  y={head - r * 0.72 + r * 0.24}
+                  className={styles.headsCount}
+                  style={{ fontSize: `${String(r * 0.7)}px` }}
+                >
+                  {formatNumber(here)}
+                </text>
+              </g>
+            ) : null}
             {named ? (
               <text
                 x={centreX}
-                y={centreZ + labelSize * 1.1}
+                y={tip + labelSize * 1.3}
                 className={styles.planName}
-                style={{ fontSize: `${labelSize}px` }}
+                style={{ fontSize: `${String(labelSize)}px` }}
+                strokeWidth={labelSize * 0.3}
               >
                 {place.name}
               </text>
             ) : null}
-          </g>
-        );
-      })}
-      {/*
-        The head-count, drawn on the place rather than beside it: a figure in
-        the top right of its own box, and nothing at all where nobody is.
-      */}
-      {view.places.map((place) => {
-        const box = boxOf(place, unit);
-        const here = counts.get(place.id) ?? 0;
-        if (box === null || here <= 0) return null;
-        const r = numberSize * 0.62;
-        const cx0 = box.x + box.width - r * 1.3;
-        const cz0 = box.z + r * 1.3;
-        return (
-          <g key={`${place.id}-heads`} className={styles.planLabel}>
-            <circle cx={cx0} cy={cz0} r={r} strokeWidth={stroke} className={styles.headsDot} />
-            <text
-              x={cx0}
-              y={cz0 + r * 0.38}
-              className={styles.headsCount}
-              style={{ fontSize: `${r * 1.1}px` }}
-            >
-              {formatNumber(here)}
-            </text>
           </g>
         );
       })}

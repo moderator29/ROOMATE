@@ -78,6 +78,13 @@
   --c-plan-building: #3a2a4e;
   --c-plan-floor: #241c4b;
   --c-plan-unit: #2f2560;
+  /*
+   * What the places stand on. A plan drawn as boxes on nothing reads as a
+   * diagram; the same boxes on water read as a map, which is what
+   * `docs/refs/city/26-world-map-pick-a-home.jpg` gets right.
+   */
+  --c-plan-water: #151037;
+  --c-plan-water-line: #1f1950;
 
   /*
    * The night surface, two steps past the card.

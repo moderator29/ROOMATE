@@ -467,6 +467,124 @@ export const CAMERA_FEEL = {
 } as const;
 
 /**
+ * The camera views a player can choose between, from Settings.
+ *
+ * The founder, 2026-12-08: *"there should be settings for camera views
+ * flows etc many options to select and it reflect in the game"*. A view is
+ * not a second camera: it is a named set of adjustments laid over the one
+ * ladder above, so every stop, every pinch and every clamp still works and
+ * picking a view changes the live game on the next frame.
+ *
+ * It is also the answer to the street-camera question that was open all of
+ * 2026-12-08. The street does not have to choose between a fixed
+ * three-quarter view and one over the shoulder; the player chooses, and
+ * `DEFAULT_CAMERA_VIEW` says which one they start with.
+ *
+ * Numbers live here, in content, and never inside the rig — CLAUDE.md §8.
+ */
+export type CameraViewId = 'overRoom' | 'overShoulder' | 'upHigh' | 'closeIn';
+
+export interface CameraViewTuning {
+  /**
+   * Degrees added to the pitch the ladder asks for. Positive looks further
+   * down at the world, negative brings the lens towards head height.
+   */
+  readonly pitchOffset: number;
+  /**
+   * Multiplies the distance the ladder asks for, before the clamps. Under
+   * one is closer in; the wall clearance still wins over it.
+   */
+  readonly distanceScale: number;
+  /**
+   * The stop the camera rests at when the player has not pinched away from
+   * it. A view that wants to be behind a shoulder rests at the close-up.
+   */
+  readonly restLevel: CameraLevel;
+  /**
+   * Whether the camera swings round to sit behind the raccoon. False keeps
+   * the fixed compass bearing in `CAMERA.yaw`, which is what the apartment
+   * references are shot at and what the flat was approved against.
+   */
+  readonly followsFacing: boolean;
+  /**
+   * How quickly the bearing swings when it does follow, in milliseconds.
+   * Slow enough that turning on the spot does not whip the room around.
+   */
+  readonly yawEaseMs: number;
+  /** Multiplies the slack in the follow. A tight camera has less of it. */
+  readonly slackScale: number;
+}
+
+export const CAMERA_VIEWS: Record<CameraViewId, CameraViewTuning> = {
+  /**
+   * The house camera, and the one every screenshot so far was approved
+   * against: fixed bearing, the room in frame, near walls cut to a lip.
+   */
+  overRoom: {
+    pitchOffset: 0,
+    distanceScale: 1,
+    restLevel: 'room',
+    followsFacing: false,
+    yawEaseMs: 0,
+    slackScale: 1,
+  },
+  /**
+   * Behind the shoulder at close to head height, turning with the raccoon.
+   * Reference `21` and `22` are shot this way: the frame fills with what is
+   * in front of you — lamps, planting, a stall, somebody waiting — instead
+   * of with the roofs a steeper angle shows. On a screen 390 pixels tall
+   * that is most of what there is to see.
+   */
+  overShoulder: {
+    pitchOffset: -15,
+    distanceScale: 0.52,
+    restLevel: 'character',
+    followsFacing: true,
+    yawEaseMs: 520,
+    slackScale: 0.35,
+  },
+  /** The dolls-house read: the whole flat or the whole block at once. */
+  upHigh: {
+    pitchOffset: 8,
+    distanceScale: 1,
+    restLevel: 'building',
+    followsFacing: false,
+    yawEaseMs: 0,
+    slackScale: 1.2,
+  },
+  /** The house bearing, but close enough to read a face and a clip. */
+  closeIn: {
+    pitchOffset: -4,
+    distanceScale: 1,
+    restLevel: 'character',
+    followsFacing: false,
+    yawEaseMs: 0,
+    slackScale: 0.6,
+  },
+};
+
+/**
+ * What a new player gets, chosen by looking at all four at 844x390.
+ *
+ * Over the room wins on a short wide screen. The over-the-shoulder view
+ * puts more of the street in frame, which is the thing a landscape phone
+ * is good for, but it also hides the raccoon behind his own head when he
+ * walks towards the camera and it turns the apartment — whose walls are
+ * cut for one fixed bearing — inside out. The fixed three-quarter view is
+ * the one the flat, the street and every reference shot in `docs/refs` are
+ * built around, so it stays the default and the shoulder is one tap away.
+ */
+export const DEFAULT_CAMERA_VIEW: CameraViewId = 'overRoom';
+
+/** The order the settings menu draws them in: house camera first. */
+export const CAMERA_VIEW_ORDER: readonly CameraViewId[] = [
+  'overRoom',
+  'overShoulder',
+  'upHigh',
+  'closeIn',
+];
+
+/**
  * The rule that says how far out the camera may ever go: the raccoon is
  * always on screen and always readable.
  *

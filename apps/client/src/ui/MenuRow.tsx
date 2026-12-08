@@ -49,9 +49,14 @@ export function MenuRow({
         <span className={styles.title}>{title}</span>
         <span className={styles.subtitle}>{subtitle}</span>
       </span>
-      <span className={styles.art} aria-hidden="true">
-        {art}
-      </span>
+      {/* Only when there is art. The slot is a fixed 64px and it used to be
+          drawn empty, so a row with no art gave 64 of its pixels to nothing
+          and the title wrapped early to pay for them. */}
+      {art === undefined ? null : (
+        <span className={styles.art} aria-hidden="true">
+          {art}
+        </span>
+      )}
     </button>
   );
 }

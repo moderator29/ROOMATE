@@ -160,6 +160,124 @@ const RADIAL = [
   },
 ];
 
+/**
+ * The four states CLAUDE.md section 6 asks every control to have.
+ *
+ * Hover and pressed cannot be drawn by a stylesheet on demand, so the proof
+ * shot forces them through the dev tools protocol on the cells below. The
+ * labels are the columns; the testid on each control is what the spec aims
+ * at.
+ */
+const STATE_COLUMNS = ['Rest', 'Hover', 'Pressed', 'Refused'] as const;
+
+const noop = (): void => {};
+
+interface StateRow {
+  readonly id: string;
+  readonly render: (refused: boolean, testId: string) => ReactNode;
+}
+
+const STATE_ROWS: readonly StateRow[] = [
+  {
+    id: 'button',
+    render: (refused, testId) => (
+      <Button disabled={refused} onClick={noop} testId={testId}>
+        Pay rent
+      </Button>
+    ),
+  },
+  {
+    id: 'secondary',
+    render: (refused, testId) => (
+      <Button variant="secondary" disabled={refused} onClick={noop} testId={testId}>
+        Later
+      </Button>
+    ),
+  },
+  {
+    id: 'icon',
+    render: (refused, testId) => (
+      <IconButton
+        icon={<Settings size={20} />}
+        label="Settings"
+        disabled={refused}
+        onClick={noop}
+        testId={testId}
+      />
+    ),
+  },
+  {
+    id: 'chip',
+    render: (refused, testId) => (
+      <Chip disabled={refused} onClick={noop} testId={testId}>
+        Walk
+      </Chip>
+    ),
+  },
+  {
+    id: 'choice',
+    render: (refused, testId) => (
+      <ChoiceButton
+        index={1}
+        disabled={refused}
+        onClick={noop}
+        {...(refused ? { hint: 'Too tired' } : {})}
+        testId={testId}
+      >
+        Share it
+      </ChoiceButton>
+    ),
+  },
+  {
+    id: 'menurow',
+    render: (refused, testId) => (
+      <MenuRow
+        /* Short words on purpose: a matrix cell is a quarter of a phone and
+           a menu row is drawn across the whole of one. The states are what
+           this cell is for; the row's own layout is two rows below. */
+        title="Map"
+        subtitle={refused ? 'Shut' : 'Open'}
+        tone="violet"
+        icon={<ShoppingBag size={24} strokeWidth={2.6} />}
+        disabled={refused}
+        onClick={noop}
+        testId={testId}
+      />
+    ),
+  },
+  {
+    id: 'tile',
+    render: (refused, testId) => (
+      <OptionTile
+        label="Hoodie"
+        art={<Shirt size={26} strokeWidth={2.4} />}
+        disabled={refused}
+        onClick={noop}
+        testId={testId}
+      />
+    ),
+  },
+  {
+    id: 'field',
+    render: (refused, testId) => (
+      <Field
+        label="Name"
+        value="Raccoon OG"
+        onChange={noop}
+        disabled={refused}
+        {...(refused ? { hint: 'Locked in' } : {})}
+        testId={testId}
+      />
+    ),
+  },
+  {
+    id: 'toggle',
+    render: (refused, testId) => (
+      <Toggle label="Sound" checked={!refused} onChange={noop} disabled={refused} testId={testId} />
+    ),
+  },
+];
+
 export function Gallery(): React.JSX.Element {
   const [name, setName] = useState('Raccoon OG');
   const [quality, setQuality] = useState('medium');
@@ -189,6 +307,27 @@ export function Gallery(): React.JSX.Element {
         </span>
         <p className={styles.kicker}>Component kit</p>
       </header>
+
+      <Row title="Pointer states">
+        <p className={styles.note}>
+          The four states section 6 asks for, on the controls a player meets most. Hover and
+          pressed are forced by tests/e2e/laneU-ui.spec.ts; by hand they want a pointer.
+        </p>
+        <div className={styles.states}>
+          {STATE_COLUMNS.map((column) => (
+            <span key={column} className={styles.stateHead}>
+              {column}
+            </span>
+          ))}
+          {STATE_ROWS.map(({ id, render }) =>
+            STATE_COLUMNS.map((column) => (
+              <span key={`${id}-${column}`} className={styles.stateCell}>
+                {render(column === 'Refused', `st-${id}-${column.toLowerCase()}`)}
+              </span>
+            )),
+          )}
+        </div>
+      </Row>
 
       <Row title="Buttons">
         <div className={styles.wrap}>

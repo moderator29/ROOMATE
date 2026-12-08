@@ -824,14 +824,25 @@ export function writeFleet(
      * forward by whatever of the cabin it does not cover.
      */
     const fullyGlazed = kind.glassSpan >= 1;
-    /* One step outwards, the same on all three axes, so pane and paint stay
-       parallel. A cabin glazed only at the front has to take a bigger step,
-       because shortening the band does tilt its windscreen. */
-    const proud =
-      1 +
-      (fullyGlazed ? VEHICLE_SHAPE.glassProudM : VEHICLE_SHAPE.glassProudM * 2.6) / cabinWidth;
-    const glassLength = kind.cabinLength * kind.glassSpan * proud;
-    const glassForward = (kind.cabinLength * proud - glassLength) / 2;
+    /* One step outwards across and up, so pane and paint stay parallel. A
+       cabin glazed only at the front has to take a bigger step, because
+       shortening the band does tilt its windscreen. */
+    const step = fullyGlazed
+      ? VEHICLE_SHAPE.glassProudM
+      : VEHICLE_SHAPE.glassProudM * VEHICLE_SHAPE.glassNarrowProud;
+    const proud = 1 + step / cabinWidth;
+    /*
+     * Along the vehicle the step is that same distance and not that same
+     * *ratio*. Scaling the band's length by `proud` stood its windscreen
+     * proud of the cabin's nose by a share of the cabin's length, which is
+     * three centimetres on a hatchback and nineteen on a coach — the dark
+     * flap hanging in front of the bodywork in `gallery-coach.png` and
+     * `gallery-delivery.png`. The band is as long as the glazing plus the
+     * step, and sits so that each cap clears the paint by half of it.
+     */
+    const band = kind.cabinLength * kind.glassSpan;
+    const glassLength = band + step;
+    const glassForward = (kind.cabinLength - band) / 2;
     place(
       glass,
       slot,
@@ -985,7 +996,10 @@ export function writeFleet(
         colour: paint,
       },
       {
-        along: -cabinBack + kind.cabinLength * VEHICLE_SHAPE.mirrorAlong,
+        /* The same station as its pair. These two read the band's front
+           corner, and one of them used to read the cabin's instead, which
+           put a van's near mirror fifteen centimetres ahead of its off one. */
+        along: -cabinBack + glassForward + glassLength * VEHICLE_SHAPE.mirrorAlong,
         across: -(
           (cabinWidth / 2) * VEHICLE_SHAPE.mirrorStation +
           VEHICLE_SHAPE.mirrorWidthM * 0.3
@@ -1007,6 +1021,47 @@ export function writeFleet(
           colour: seamColour,
         })),
       ),
+      /*
+       * Roof rails, on the estate and the four-by-fours.
+       *
+       * `docs/refs/props/sheet-06-vehicles.png` puts two dark bars along
+       * the roof of exactly those three and nothing else, and at the
+       * distance a player sees a car on the Row they are the difference
+       * between a tall family car and a tall saloon. Two boxes in the trim
+       * batch: no material, no draw call.
+       */
+      ...(kind.roofRails === true
+        ? [1, -1].map((side) => ({
+            along: -cabinBack + kind.cabinLength * VEHICLE_SHAPE.railAlong,
+            across: side * cabinWidth * VEHICLE_SHAPE.railAcross,
+            y: cabinY + kind.cabinHeight * VEHICLE_SHAPE.railSeat,
+            sx: VEHICLE_SHAPE.railWidthM,
+            sy: VEHICLE_SHAPE.railHeightM,
+            sz: kind.cabinLength * VEHICLE_SHAPE.railLength,
+            colour: tint.set(VEHICLE_SHAPE.bumperColour).getHex(),
+          }))
+        : []),
+      /*
+       * The flag car's roof lamp: the amber box on the taxi in the same
+       * sheet. A shape, never a word — it is what tells a raccoon across
+       * the street which car stops for a raised paw.
+       */
+      ...(kind.roofLamp === true
+        ? [
+            {
+              along: -cabinBack + kind.cabinLength * VEHICLE_SHAPE.railAlong,
+              across: 0,
+              y:
+                cabinY +
+                kind.cabinHeight * VEHICLE_SHAPE.roofSeat +
+                VEHICLE_SHAPE.roofLampHeightM / 2,
+              sx: cabinWidth * VEHICLE_SHAPE.roofLampWidth,
+              sy: VEHICLE_SHAPE.roofLampHeightM,
+              sz: VEHICLE_SHAPE.roofLampLengthM,
+              colour: tint.set(VEHICLE_SHAPE.roofLampColour).getHex(),
+            },
+          ]
+        : []),
       /*
        * A pickup's bed: two sides and a tailgate standing on the body
        * behind the cabin, which is the whole difference between a pickup

@@ -13,6 +13,7 @@
  */
 
 import { coins } from '../money.js';
+import { PALETTE } from '../palette.js';
 
 /**
  * How a vehicle is put together, as fractions of its own body.
@@ -136,6 +137,61 @@ export const VEHICLE_SHAPE = {
    */
   farM: 140,
 
+  /**
+   * How much further out the glass stands when only the front of a cabin
+   * is glazed. A short band's windscreen is raked harder than a long
+   * one's, so it needs a bigger step to clear the paint behind it.
+   */
+  glassNarrowProud: 2.6,
+
+  /**
+   * Roof rails: the two dark bars along the roof of an estate or a
+   * four-by-four in `docs/refs/props/sheet-06-vehicles.png`.
+   *
+   * They are the one mark on that sheet that separates a tall family car
+   * from a tall saloon at the distance a player sees one, and they are
+   * two more boxes in the trim batch — no material, no draw call. Painted
+   * `bumperColour`, which is the dark the sheet gives every piece of trim.
+   *
+   * Widths in metres, length and station as fractions of the cabin's.
+   */
+  railWidthM: 0.07,
+  railHeightM: 0.06,
+  railLength: 0.4,
+  /** How far out from the middle each rail sits, as a share of the roof. */
+  railAcross: 0.3,
+  /**
+   * How far back along the cabin the pair is centred, and how high its
+   * middle rides, as fractions of the cabin.
+   *
+   * The cabin is not a box with a flat lid: its roof crowns a little
+   * forward of the middle and falls away at both ends, so a rail hung off
+   * the box's top corner floats at its back end. Seated a hair under the
+   * crown instead, it is bedded into the paint along its whole length and
+   * still stands proud of it.
+   */
+  railAlong: -0.13,
+  railSeat: 0.48,
+  /**
+   * Where the painted roof still is at the middle of a cabin, as a
+   * fraction of the cabin's height above its centre. Anything standing on
+   * the roof is bedded to this, for the same reason.
+   */
+  roofSeat: 0.46,
+
+  /**
+   * The lamp on a flag car's roof: the amber box on the taxi in
+   * `docs/refs/props/sheet-06-vehicles.png`.
+   *
+   * It carries no word and no sign — a shape on a roof, which is what
+   * tells a raccoon across the street that the car he waved at is the one
+   * that stops. One more box in the trim batch.
+   */
+  roofLampWidth: 0.26,
+  roofLampLengthM: 0.3,
+  roofLampHeightM: 0.13,
+  roofLampColour: PALETTE.accent,
+
   /** A pickup's bed: where it stands, how high and how long. */
   bedAlong: 0.2,
   bedRise: 0.55,
@@ -234,6 +290,14 @@ export interface VehicleKind {
   readonly bed?: boolean;
   /** A two-wheeler with a guard over its front wheel. A bicycle has none. */
   readonly mudguard?: boolean;
+  /**
+   * Two bars along the roof. The estate and both four-by-fours on
+   * `docs/refs/props/sheet-06-vehicles.png` carry them and nothing else
+   * on that sheet does, which is what makes them worth drawing.
+   */
+  readonly roofRails?: boolean;
+  /** A lamp on the roof: the one thing that says a car is for hire. */
+  readonly roofLamp?: boolean;
   /** Flat out, on a clear street. Traffic rarely reaches it. */
   readonly topSpeedKph: number;
   /** How common it is in ordinary traffic. Zero keeps it out of the mix. */
@@ -387,6 +451,7 @@ export const VEHICLE_KINDS: readonly VehicleKind[] = [
     axleAlong: 0.34,
     wheelRadius: 0.32,
     glassSpan: 1,
+    roofRails: true,
     topSpeedKph: 44,
     trafficWeight: 12,
     priceMinor: coins(24_000),
@@ -406,6 +471,7 @@ export const VEHICLE_KINDS: readonly VehicleKind[] = [
     axleAlong: 0.33,
     wheelRadius: 0.38,
     glassSpan: 1,
+    roofRails: true,
     topSpeedKph: 46,
     trafficWeight: 10,
     priceMinor: coins(32_000),
@@ -483,6 +549,7 @@ export const VEHICLE_KINDS: readonly VehicleKind[] = [
     axleAlong: 0.33,
     wheelRadius: 0.43,
     glassSpan: 1,
+    roofRails: true,
     topSpeedKph: 50,
     trafficWeight: 5,
     priceMinor: coins(110_000),
@@ -523,6 +590,7 @@ export const VEHICLE_KINDS: readonly VehicleKind[] = [
     axleAlong: 0.34,
     wheelRadius: 0.31,
     glassSpan: 1,
+    roofLamp: true,
     topSpeedKph: 44,
     trafficWeight: 6,
     priceMinor: 0,

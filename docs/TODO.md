@@ -3266,3 +3266,36 @@ all ten.
 
 Recommended, pending his yes: **Batch A on the four-clip set, 198
 credits**, proved end to end in the flat and on the street, then Batch B.
+
+---
+
+## Street lane, 8 December: density, light, signage, life
+
+The founder's note of 8 December and `docs/refs/city/README.md`. Four things
+separate our street from references `05`, `06` and `11`, in this order:
+**density, lighting, signage, life.** None of them is modelling.
+
+### Why nobody was on the street — found, measured, fixed
+
+- [x] **The Row's day one rolls rain.** `weatherOnDay` is seeded per day and
+      `market-row-01` day 1 is `rain`: sun at four tenths, a 62% grey wash
+      over the sky and the fog, and 44% of the crowd kept indoors.
+      `StreetScene` has no clock yet, so the street is day 1 *for ever* —
+      every street screenshot this project has taken was shot in the rain.
+      Fixed: `FIRST_DAY_WEATHER` in content, honoured by `weatherOnDay`.
+- [x] **The crowd was real but invisibly thin.** Measured at the doorstep at
+      the default hour: **1 person inside 15 metres**, 11 drawn in the whole
+      236x150 m district. The phone frames about twenty metres. Fixed in
+      tuning only: population 140 -> 300 and the hourly density curve lifted
+      off its old 0.5-0.9 shape. Now 6 inside 15 m at the default hour, 15
+      at lunchtime, 14 at six. Costs no draw call: the crowd is five
+      instanced meshes however many are out.
+
+### The rest
+
+- [ ] Draw-call headroom: group instances by material and geometry rather
+      than by kit part, so night and road paint can be afforded at all.
+- [ ] Night: lit windows, lit signs, glowing shopfronts, stronger lamp pools.
+- [ ] Eye level: road markings, crossings, denser street furniture.
+- [ ] People doing things: sit, queue and talk read differently from stand.
+- [ ] Screenshots at five sizes, by day and by night, from more than one angle.

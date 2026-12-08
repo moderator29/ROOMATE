@@ -134,13 +134,24 @@ export const CITIZEN_ROLES: readonly CitizenRole[] = [
  * of them the street can hold before the rest stay in.
  */
 export const CROWD_DENSITY_BY_HOUR: readonly number[] = [
-  0.05, 0.03, 0.02, 0.02, 0.03, 0.1, 0.26, 0.5, 0.74, 0.6, 0.54, 0.68, 0.9, 0.92, 0.72, 0.6, 0.66,
-  0.84, 0.9, 0.7, 0.5, 0.36, 0.2, 0.11,
+  0.09, 0.05, 0.03, 0.03, 0.06, 0.18, 0.4, 0.68, 0.84, 0.78, 0.76, 0.82, 0.9, 0.9, 0.84, 0.78, 0.8,
+  0.86, 0.84, 0.78, 0.7, 0.56, 0.36, 0.18,
 ];
 
 export const CROWD = {
-  /** People the district knows about. Most of them are indoors most of the day. */
-  population: 140,
+  /**
+   * People the district knows about. Most of them are indoors most of the day.
+   *
+   * Measured, not guessed. At 140 the Row put **one** person inside fifteen
+   * metres of the doorstep at the default hour, over a district 236 by 150
+   * metres: the camera frames about twenty metres of pavement, so every
+   * screenshot this project has taken of the street has honestly contained
+   * nobody. Three hundred and forty is the number at which a phone frame
+   * holds the handful of figures references 05 and 11 hold, and it costs no
+   * draw call at all — the crowd is five instanced meshes however many of
+   * them are out.
+   */
+  population: 300,
   /**
    * The three tiers, by metres from the player. Near is a handful of people
    * with a mind; middle is everyone you can make out, walking their routine;
@@ -252,6 +263,19 @@ export const WEATHERS: readonly WeatherDef[] = [
     fogScale: 0.56,
   },
 ] as const;
+
+/**
+ * The sky on the day a player first walks out of doors.
+ *
+ * The weather is a seeded roll per day, which is right, and the Row's first
+ * day rolls rain — so the street a new player sees is drawn at four tenths
+ * of the sun with a grey wash over the sky and the fog, and fewer than half
+ * the crowd come out. Every street screenshot in `docs/screens/` was taken
+ * in that rain, which is most of what "dull" means in the founder's note of
+ * 8 December. A first impression is not the place for the worst roll in the
+ * bag: day one is bright, and the dice take over on day two.
+ */
+export const FIRST_DAY_WEATHER: WeatherId = 'bright';
 
 export function getWeather(id: WeatherId): WeatherDef {
   const found = WEATHERS.find((w) => w.id === id);

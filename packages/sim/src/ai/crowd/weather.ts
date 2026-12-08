@@ -7,10 +7,15 @@
  * they walk — never a particle, never a post-process over the whole screen.
  */
 
-import { WEATHERS, type WeatherDef } from '@roomate/content';
+import { FIRST_DAY_WEATHER, WEATHERS, type WeatherDef } from '@roomate/content';
 import { createRng, pickWeighted, seedFromString } from '../../core/rng.js';
 
 export function weatherOnDay(seed: string, day: number): WeatherDef {
+  /* Day one is the one sky nobody rolls for: `FIRST_DAY_WEATHER` says why. */
+  if (day <= 1) {
+    const first = WEATHERS.find((weather) => weather.id === FIRST_DAY_WEATHER);
+    if (first !== undefined) return first;
+  }
   const rng = createRng(seedFromString(`${seed}:weather:${day}`));
   const picked = pickWeighted(rng, WEATHERS, (weather) => weather.weight);
   const first = WEATHERS[0];

@@ -324,12 +324,23 @@ export function buildingParts(
       building.facade,
     ),
   );
+  /*
+   * A roof with a pitch on it.
+   *
+   * It was a slab 36 cm thick — a flat cap on a cube, which is the loudest
+   * box signal in a frame full of buildings
+   * (`docs/world/WHY-EVERYTHING-IS-A-BOX.md`). The renderer draws the
+   * `roof` part as a hipped shape now, so the height here is a pitch
+   * rather than a lip: shallow on a wide hall, steeper on a narrow
+   * shophouse, and never so tall it turns a tenement into a cottage.
+   */
+  const pitch = Math.min(1.5, Math.max(0.55, Math.min(building.width, building.depth) * 0.16));
   out.push(
     place(
       'roof',
       building,
-      { u: 0, y: height + 0.18, v: 0 },
-      { sx: building.width + 0.45, sy: 0.36, sz: building.depth + 0.45 },
+      { u: 0, y: height + pitch / 2, v: 0 },
+      { sx: building.width + 0.45, sy: pitch, sz: building.depth + 0.45 },
       building.roof,
     ),
   );

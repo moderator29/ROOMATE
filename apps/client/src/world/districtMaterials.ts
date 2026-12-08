@@ -20,17 +20,18 @@
 
 import {
   BoxGeometry,
+  BufferAttribute,
+  BufferGeometry,
   DoubleSide,
   IcosahedronGeometry,
   type Material,
-  type BufferGeometry,
   MeshBasicMaterial,
   MeshLambertMaterial,
 } from 'three';
 import type { KitPart } from '@roomate/world';
 
 /** One shape and one material: one `InstancedMesh`, one draw call. */
-export type Batch = 'box' | 'glass' | 'blob' | 'glow';
+export type Batch = 'box' | 'glass' | 'blob' | 'glow' | 'roof';
 
 /** Which batch each kit part goes up in. */
 const BATCH_OF: Readonly<Record<KitPart, Batch>> = {
@@ -45,7 +46,7 @@ const BATCH_OF: Readonly<Record<KitPart, Batch>> = {
   awning: 'box',
   sign: 'box',
   balcony: 'box',
-  roof: 'box',
+  roof: 'roof',
   stair: 'box',
   trunk: 'box',
   crown: 'blob',
@@ -66,8 +67,53 @@ const UNIT_BOX = new BoxGeometry(1, 1, 1);
 /** A twenty-faced blob: a tree crown, a planter's planting, a lamp fitting. */
 const BLOB = new IcosahedronGeometry(0.5, 0);
 
+/**
+ * A hipped roof: four slopes to a short ridge, and eaves that overhang.
+ *
+ * The loudest box in the frame was the one on top of every building. A
+ * district of flat-capped cubes reads as packaging however good the paint
+ * is, and `docs/world/WHY-EVERYTHING-IS-A-BOX.md` is the whole argument.
+ * It costs exactly one draw call for the district — a shape is uploaded
+ * once and the hundred and eighteen roofs are instances of it — and the
+ * ridge runs along the building's own depth, so a terrace of them is a run
+ * of pitches rather than a shelf.
+ *
+ * Unit sized like every other part: the kit's instance scale makes it the
+ * roof of a kiosk or of a six-storey tenement.
+ */
+function hippedRoof(): BufferGeometry {
+  const ridge = 0.22;
+  const positions = new Float32Array([
+    // The four eaves corners, then the two ends of the ridge.
+    -0.5, -0.5, -0.5,
+    0.5, -0.5, -0.5,
+    0.5, -0.5, 0.5,
+    -0.5, -0.5, 0.5,
+    0, 0.5, -ridge,
+    0, 0.5, ridge,
+  ]);
+  const geometry = new BufferGeometry();
+  geometry.setAttribute('position', new BufferAttribute(positions, 3));
+  geometry.setIndex([
+    // The two long slopes.
+    0, 4, 5, 0, 5, 3,
+    1, 2, 5, 1, 5, 4,
+    // The two hips, at the ends.
+    0, 1, 4,
+    3, 5, 2,
+    // The underside, so a roof seen from below is not a hole.
+    0, 3, 2, 0, 2, 1,
+  ]);
+  geometry.computeVertexNormals();
+  return geometry;
+}
+
+const ROOF = hippedRoof();
+
 export function geometryForBatch(batch: Batch): BufferGeometry {
-  return batch === 'blob' ? BLOB : UNIT_BOX;
+  if (batch === 'blob') return BLOB;
+  if (batch === 'roof') return ROOF;
+  return UNIT_BOX;
 }
 
 const cache = new Map<Batch, Material>();

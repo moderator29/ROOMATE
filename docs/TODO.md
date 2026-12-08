@@ -3781,3 +3781,64 @@ answer here.
   and belong to no country.
 - **The street camera default.** Now a Settings menu rather than a decree,
   but the *default* is still a pick.
+
+## Verified by the coordinator, 2026-12-08 02:40 — jump the queue
+
+Three findings from the suggestions lane, **checked in the code myself**
+rather than relayed:
+
+- [ ] **Three of the five radial actions are not actions.** Confirmed in
+      `apps/client/src/hud/Hud.tsx`: Cook and Chores do real work through
+      `nearestWith([...])`; **Prank** is `game.emote('alert')`, **Chat** is
+      `game.emote('heart')`, **Invite** is `game.emote('question')`. Three
+      of the five buttons on the control every player touches in the first
+      minute play a speech mark and do nothing. The game's own one-line
+      pitch is "rent, chores, pranks and each other". Chat and Invite have
+      real screens that exist and are unrouted, so two of the three are a
+      wiring job. **This is a CLAUDE.md §6 breach and it goes to the front
+      of the queue behind landscape.** Pillar 3.4. Tests: verbs,
+      consequence, feedback.
+- [ ] **Name the two balances, then make the house jar a prop.**
+      `household.balance` pays the rent and `profile.coinsMinor` is yours,
+      and nothing on screen tells them apart — the most important fact in
+      the economy is invisible. Calling them **the house jar** and **your
+      purse** is two lines of copy. Putting the jar on the kitchen shelf at
+      a readable fill level moves four of the seven tests with one prop and
+      makes a flatmate not paying in something you can *see*. Pillar 3.3.
+- [ ] **Weather is fully simulated and completely invisible.**
+      `packages/sim/src/ai/crowd/weather.ts` picks the day's weather from
+      the seed, and `WEATHERS` already scales the sky, the sun and **how
+      many people come out**. A rainy day has a thinner street and greyer
+      light right now and no player could say why. Umbrellas among the
+      carried shapes, a rain bed on the ambience bus, one roughness value
+      on the road, puddles reusing the lamp-pool decal. Three-quarters
+      built. Pillar 3.1. Tests: density, light, feedback.
+
+### The reframing that changes the plan
+
+**Pillar 3.3 is not unbuilt — it is unreachable.** Verified:
+`reviewSend` in `packages/sim/src/economy/safety.ts:147` and `transfer` in
+`wallet.ts:226` both exist and are tested; `safety.ts` holds the caps and
+the did-you-mean; `TrailScreen.tsx` is a real ledger with day groups,
+totals and search; `jar.ts` adds a savings pot, goals and requests; and
+`apps/server/src/rooms/social.ts` already resolves gift prices from the
+server's own copy of `GIFTS`.
+
+So **the phone is a surface over four working systems, not a new system.**
+That makes item 8 far cheaper than it was written as, and it should move
+ahead of items 10 and 11. The protocol rule stays absolute: a client may
+send an amount *of its own money*, which the server re-reviews with
+`reviewSend` against its own wallet and clock; anything carrying a **price**
+travels as an **id only**, exactly as `social.ts` already does.
+
+### Also queued
+
+- [ ] **Guard the no-real-money rule now.** A sibling of the naming guard,
+      failing on store vocabulary and on any amount with a decimal point.
+      Twenty lines today; impossible once a marketing page exists.
+- [ ] **One face atlas**, about thirty portraits at 160 square, one draw
+      call. First real use of pillar 3.9, and it pays for itself again in
+      ledger rows, the cast picker and the emote cards.
+- [ ] **Ambience gain follows the hour curve.** `CROWD_DENSITY_BY_HOUR`
+      runs 0.03 to 0.9 and the ambience bus takes a gain. One
+      multiplication for a daily rhythm you can hear. Pillar 3.10.

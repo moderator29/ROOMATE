@@ -2629,3 +2629,222 @@ that landscape leaves broken rather than merely cramped.
      products; do it once in `parts/` and the wardrobe grid from reference
      `25` inherits it free.
      *medium* — `apps/client/src/screens/parts/`, `InventoryScreen.tsx`, `StashScreen.tsx`, `larder/`
+
+---
+
+# Batch 15 — the four things the gap actually is (347–361)
+
+Written 2026-12-08, late, after `docs/STUDY.md` landed. Fifteen entries
+rather than twenty-five, because the brief changed: *"you are in level two to
+me while I want level 10"*, and the scorecard in that file says the distance
+is **density, light, clutter and verbs**. So this batch is aimed at the four
+weakest rows — city density, interiors, crowds and services, play and
+surprise — and every entry carries the numbers, the file and the draw-call
+cost, because an entry that says "add more props" is worth nothing.
+
+**Two of my own entries from batch 14 were wrong.** Reading the sim and the
+tuning properly rather than the screens turned up machinery I said we did not
+have. Entry 347 corrects them. I would rather this document carry a
+correction than carry two suggestions somebody spends a week discovering are
+already built.
+
+347. **Correction to 329 and 341: the queue and the hour curve are built. The
+     gap is where they are allowed to happen.** ★
+     `packages/content/src/city/crowd.ts` holds `CROWD.queue` — `maxLength:
+     5`, `spacingMetres: 0.9`, `serveMinutes: 7`, `joinMetres: 9` — and
+     `CROWD_DENSITY_BY_HOUR`, a 24-entry curve running 0.03 at four in the
+     morning to 0.9 at midday, and `packages/sim/src/ai/crowd/` reads both.
+     So the crowd already thins with the clock and already queues. What it
+     queues *at* is the problem: `packages/world/src/district/crowdGround.ts`
+     builds stations from doors, benches and stall counters only. Give the
+     grocer's till, the market hall's door and the terminal desk a station
+     kind and the whole of references `30` and `35` comes out of code that
+     already passes its tests.
+     *small* — `packages/world/src/district/crowdGround.ts`, `content/city/crowd.ts`
+
+## City density: the weakest row
+
+348. **Our street furniture is set per 100 metres, and the numbers are about a
+     third of reference 27.** ★
+     `packages/content/src/city/market-row.ts` line 208 is the whole density
+     of the city: `{ trees: 8, lamps: 7, benches: 4, bins: 4, cars: 5,
+     planters: 5 }` per 100 m of pavement. Measure `27` against that. Five
+     cars per 100 m of kerb is one car every twenty metres on a kerb that
+     holds sixteen; the reference has them nose to tail along most of one
+     side with gaps where one has pulled out. Proposed: `cars: 11, trees: 10,
+     planters: 8, bins: 6, benches: 5`, and two new kinds — `bollards: 6`,
+     `rails: 4` — for the kerb line that makes a pavement read as a pavement.
+     **It costs no draw calls.** The kit's twenty-one parts share four
+     batches (`box`, `glass`, `blob`, `glow`) in `districtMaterials.ts`, so
+     doubling the dressing adds matrix entries to four existing
+     `InstancedMesh`es. This is the single highest-value line in the
+     repository and it is one line.
+     *small* — `packages/content/src/city/market-row.ts`, `packages/world/src/district/types.ts`
+
+349. **Street furniture is deleted past the near tier, which is why the
+     street gets emptier the further you look.** ★
+     `packages/world/src/district/kit.ts`: `bench` returns `[]` unless `tier
+     === 'near'`, and so do `bin` and `planter`. The mid-distance pavement —
+     which in reference `27` is where most of the furniture visibly is, and
+     which in landscape fills twice as much of the frame as it did in
+     portrait — is bare by construction, not by budget. Give each of the
+     three a mid-tier form that drops the detail and keeps the mass: a bench
+     is one slab, a bin is one box, a planter is the box without the blob of
+     planting. Same four batches, no new material.
+     *small* — `packages/world/src/district/kit.ts`
+
+350. **The parked cars are the cheapest city in the game, and they are
+     evenly spaced.** ★
+     `apps/client/src/world/transit/parked.ts` places them along the kerb;
+     reference `27`'s cars are queued and parked *at different spacings*,
+     which is most of why it reads as a photograph of somewhere. Five changes
+     to one file, none of them art: spacing jittered from the seed rather
+     than constant, three body lengths instead of one, one bay left empty as
+     if somebody has just left, one car angled two degrees out of true, and
+     one stopped on a loading bay with its back doors open. The silhouette
+     work in 91 still matters; this is what makes eleven cars look like a
+     street rather than eleven cars.
+     *small* — `apps/client/src/world/transit/parked.ts`
+
+351. **A junction should imply four destinations, and ours implies none.** ★
+     `docs/STUDY.md` A2: a street that connects to something. Our grid ends
+     at the district edge in a flat band. The fix is signage, not geometry —
+     a plate on an arm at each arm of the junction, naming a place that
+     actually exists in `places.ts`, with a distance in metres under it. It
+     also answers entry 326: the two districts that currently sit on the map
+     at `status: 'listed'` and open onto nothing become the two arms you can
+     see and not yet reach, which is an honest promise rather than a locked
+     tile.
+     *medium* — `packages/world/src/district/generate.ts`, `content/city/places.ts`
+
+352. **Every piece of street furniture must be a verb, and all five verbs
+     already have their machinery.** ★
+     `docs/STUDY.md` A3 asks for things on a street you can use rather than
+     walk past. We have the props instanced and the interaction system built,
+     and they have never been introduced. Bench: sit — the seat anchors and
+     `freeSeat` already carry two sitters. Bin: drop what you are carrying —
+     `CarriedThing.tsx` and the inventory already model a held object. Stall:
+     buy one item without a screen — the counter prompt exists in
+     `world/venue/`. Crossing button: press, wait, cross — which is the only
+     reason entry 118's crossing is worth building. Cash point: see your
+     Coin, in the world, with the till sound. Five verbs, zero new systems,
+     and the street stops being scenery.
+     *medium* — `apps/client/src/world/venue/useCounter.ts`, `game/anchors.ts`, `content/interactions.ts`
+
+353. **`pedestrians: 40` is dead data, and the live number was measured for a
+     portrait frame.** ★
+     `DressingDensity.pedestrians` is set to 40 in `market-row.ts` and
+     nothing reads it — the crowd comes from `CROWD.population`, which is
+     300, under a comment saying the measurement came out at **340** because
+     "the camera frames about twenty metres of pavement". Two things follow.
+     Delete the dead field or wire it, so there is one answer to how many
+     people are on the street. Then re-measure: 844x390 frames roughly twice
+     that pavement, and the crowd is five instanced meshes whatever the count
+     — so the honest number is probably over 500, and it is free.
+     *small* — `packages/content/src/city/market-row.ts`, `content/city/crowd.ts`
+
+## Interiors: clutter has a height band and ours is empty
+
+354. **Six of the 111 objects in Flat 3B sit above 1.6 metres, in rooms 2.6
+     metres tall.** ★
+     The `MOUNT` table at the top of `packages/content/src/apartment/flat-3b
+     .ts` is the evidence: `coffeeTable: 0.4`, `table: 0.75`, `worktop: 0.94`,
+     `sill: 0.95`, `picture: 1.3`, `shelf: 1.68`, `high: 2.05`. Forty props
+     carry an elevation and nearly all of them land in the 0.4–1.3 band, so
+     reference `34`'s third band — above head height — is empty, which is
+     exactly the "nothing is tall" in the scorecard. Twelve objects fix it,
+     each one existing shape at a new elevation: a pendant over the table at
+     1.95, a hanging plant in the window bay at 1.9, a shelf above the
+     bedroom door at 2.1 with two boxes on it, a bike on a hall hook at 1.1
+     *on the wall*, a clothes rail with three garments, a guitar leaning
+     against the sofa arm, a towel over the bathroom door. `wallMounts.ts`
+     already drops wall props when their wall is cut, so the cutaway case is
+     solved.
+     *medium* — `packages/content/src/apartment/flat-3b.ts`, `scene/props/kinds/clutter.ts`
+
+355. **All six rugs in the flat are rectangles, and reference 34's rug is a
+     shape.** It sounds like nothing and it is the one prop in that image
+     that says somebody chose it: a round rug half under the coffee table, a
+     runner that turns the corner into the corridor. A circle and an L are
+     two geometries in `scene/props/shapes.tsx` and they cost nothing,
+     because a rug is a flat quad either way. Do it with 354 or not at all —
+     height variation and one non-rectangular floor shape are the whole
+     difference between furnished and dressed.
+     *small* — `apps/client/src/scene/props/shapes.tsx`, `content/apartment/flat-3b.ts`
+
+356. **Indoors we have four lamp props and no light placement.** ★
+     Reference `29` is warm strips, a lit screen, spill across a floor and
+     deep shadow between — none of it lamp models. We already draw exactly
+     the right thing outdoors: `world/life/Lamps.tsx` puts a pool decal under
+     each lamp and fades it with the dusk. Bring that indoors: a warm ellipse
+     under each of the four lamps, a cool rectangle in front of the
+     television when it is on, a thin strip at the fridge door while it is
+     open, and the kitchen's under-shelf run. Decals, not lights, so the
+     shadow cost is zero and the phone budget does not move.
+     *medium* — `apps/client/src/world/life/Lamps.tsx`, `scene/lighting/`, `scene/props/kinds/kitchen.ts`
+
+357. **Evidence, not props: four flags the sim already computes.** ★
+     `docs/STUDY.md` B2 — the room says what happened without a line of text.
+     Named, so somebody can start today: washing-up in the sink for an hour
+     after a flatmate eats; a bag by the front door while that flatmate is
+     out; the desk chair pulled out and askew while somebody is working at
+     it; slippers by the bed rather than by the door once somebody has gone
+     to sleep. Each is one prop with two placements, switched by state the
+     simulation already holds, so there is no new machinery and no new art.
+     This is the concrete form of entry 320, and it is the cheapest "the flat
+     lived while you were away" we will ever ship.
+     *medium* — `packages/sim/src/`, `apps/client/src/scene/props/kinds/clutter.ts`
+
+358. **Two storeys of air, in the one room where it is cheap.** ★
+     References `33` and `36` are the case for vertical interior space and
+     the scorecard says we have never drawn it. Number 14's ground-floor
+     entrance hall is the place: 5.2 m — two of our 2.6 m storeys — with the
+     first landing's rail reading as a balcony across one side, the stair
+     climbing through frame, a hanging fitting in the void, two loose groups
+     of chairs, and a rug that marks the waiting zone rather than filling the
+     floor. Every player walks through it on the way out of the building, so
+     it is the most-seen room we could add. The one real piece of work is the
+     cutaway: `Cutaway.tsx` drops walls to a lip, and a double-height room
+     needs it to drop the lower storey only.
+     *medium* — `apps/client/src/scene/lighting/Cutaway.tsx`, `content/building/number-14.ts`
+
+## Crowds and services
+
+359. **A service place has three kinds of person in it and we draw one.** ★
+     `docs/STUDY.md` E3, and it is exactly what `world/venue/VenueCounters
+     .tsx` and `KeeperFace.tsx` do: a keeper behind a counter, alone, for
+     ever. The three are the one being served, the one serving and the one
+     waiting — plus a fourth that costs nothing, the one leaving with a bag.
+     All of them are crowd members, so all of them come out of the five
+     instanced meshes already on screen; the work is three station kinds in
+     `crowdGround.ts` (counter-front, waiting-bank, door-out) and the queue
+     tuning from 347 doing what it was written for.
+     *medium* — `apps/client/src/world/venue/VenueCounters.tsx`, `packages/world/src/district/crowdGround.ts`
+
+## Play and surprise: the row that says "not started"
+
+360. **Three secrets, named, so the row stops being empty.** ★
+     *"A game with no secrets is a menu"* (`docs/STUDY.md` F2). One: a gap
+     behind the washer in the laundry that holds a thing the first time
+     anyone looks, and nothing after. Two: a loose board in Bedroom B that
+     gives up a handful of Coin once, with a creak and a puff of dust. Three:
+     on the balcony between three and four in the morning, a cat on the
+     opposite roof that is gone if you go back inside. Each is one prop, one
+     flag and one line of copy, none of them pointed at by any interface,
+     and between them they are the first thing in this game a player would
+     tell somebody else about.
+     *medium* — `packages/content/src/apartment/flat-3b.ts`, `packages/sim/src/`, `content/copy.ts`
+
+361. **Four pairs of objects that react to each other, with the sound as the
+     payload.** ★
+     `docs/STUDY.md` F1 asks for objects that react to each other rather than
+     only to the player, and it is the nearest thing to emergence we can
+     afford. The kettle boils and the window pane fogs at the sill. The
+     washer hits its spin and the mug left on top of it rattles — the mug is
+     already a prop and already placeable there. The television goes on and
+     the light pool from 356 turns blue. The bin fills past three items and
+     one fly loops above it. In each pair the thing a player actually notices
+     is the **noise**, not the motion, so none of these ships without its
+     sound; between them they are four entries in `audio/sounds.ts` and the
+     start of the row that currently reads "not started".
+     *medium* — `apps/client/src/scene/props/kinds/`, `audio/sounds.ts`, `packages/sim/src/`

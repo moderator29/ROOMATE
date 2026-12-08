@@ -1523,3 +1523,32 @@ Five, cheapest first. None is in flight; all need a yes.
   a third walking, a third at a stall. Pairs need no pathing, never walk into
   a wall, and read as more alive than walkers at the same instance cost.
   Small, and it is the cheapest item in references 18, 19, 22 and 23.
+
+## Suggestions lane, 8 December, after the study brief
+
+- **One line of tuning is the biggest visual change available to us.**
+  `MARKET_ROW.dressing` sets the whole city's density per 100 m of pavement
+  and the cars are at five where reference 27 is nearer eleven. The street
+  kit's twenty-one parts share four instanced batches, so doubling the
+  dressing costs matrix entries and not a single draw call. Before anyone
+  models anything, change the six numbers and take a screenshot. Tiny.
+- **A density screenshot ladder, so density arguments stop being opinions.**
+  One spec that captures the same street frame at 1x, 1.5x and 2x the
+  dressing numbers and at three crowd counts, with the frame rate printed on
+  each. Nine images, one afternoon, and every future argument about "is this
+  enough people" is settled by looking. Small.
+- **An elevation audit as a test, not a taste call.** Six of the 111 objects
+  in Flat 3B sit above 1.6 m in a 2.6 m room, which is the whole of the
+  scorecard's "nothing is tall". A test that counts objects per height band
+  per room and fails a room with an empty band would hold the standard for
+  every interior we add after this one. Small.
+- **Secrets want a register.** If play and surprise is to stop reading "not
+  started", the three secrets need somewhere they are written down that is
+  not an interface — a content file nothing renders a list from, so nobody is
+  ever tempted to put them in a menu. Tiny, and it is the cheap guard
+  against discovering them for the player.
+- **Every reaction pair ships with its sound or it does not ship.** The
+  kettle and the fogged pane, the spin and the rattling mug: in each one the
+  noise is what a player notices. Making the sound a condition of merge is a
+  process change rather than a feature, and it is how the sound row stops
+  being last for the fourth week running. Tiny.

@@ -101,16 +101,34 @@ export const ROAD_SIGN = {
   baseWidth: 0.26,
   baseHeight: 0.07,
   faceY: 1.5,
-  /** The round sign: an outer rim and a pale face standing proud of it. */
+  /**
+   * The round sign: an outer rim and a pale face standing proud of it.
+   *
+   * The rim showed as four and a half centimetres of the *post's own*
+   * grey-green around a cream face, which at any distance a player stands
+   * from a sign is no rim at all — a pale blob with nothing to end it.
+   * The ring is seven centimetres now and it carries the dark, so the
+   * face has an edge. Reasoned from the two colours rather than measured
+   * off a frame: the blank signs stand at the ends of streets and no
+   * vantage in `docs/screens/street/` has one close enough to judge.
+   */
   roundRim: 0.52,
-  roundFace: 0.43,
+  roundFace: 0.38,
   /** The warning triangle: a red plate with a pale one on its front. */
   triWidth: 0.58,
   triHeight: 0.5,
   triFaceScale: 0.72,
-  /** Thickness of a plate, and how far the face stands off the rim. */
-  plateDepth: 0.07,
-  faceProud: 0.045,
+  /**
+   * Thickness of a plate, and how far the face stands off the rim.
+   *
+   * Thin, because the round plate is the district's twenty-faced blob
+   * squashed: the flatter it is, the less of it bulges out of its own
+   * silhouette when a sign is seen from behind. The lamp heads on the
+   * Row are the same blob left round, and close to the camera they read
+   * as a lump of dough — which is the thing this is trying not to be.
+   */
+  plateDepth: 0.05,
+  faceProud: 0.04,
 } as const;
 
 /**

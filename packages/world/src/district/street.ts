@@ -14,12 +14,17 @@
  * because `CLAUDE.md` §5 makes the founder's palette rule one and that sheet
  * is brighter and more saturated than Market Row has ever been.
  *
- * **It costs no draw call.** A batch is a shape and a material
- * (`districtMaterials.ts`), not a part, so every piece below is built out of
- * shapes the street already uploads — the chamfered box, the blob, the
- * hipped wedge and the flat box — with its colour carried per instance.
- * Nothing here adds a material, so the whole of it goes up inside the
- * meshes the district was already drawing.
+ * **It adds no material, and it costs three draw calls.** A batch is a
+ * shape and a material (`districtMaterials.ts`), not a part, so every piece
+ * below is built out of shapes the street already uploads — the chamfered
+ * box, the blob, the hipped wedge and the flat box — with its colour
+ * carried per instance. But `DistrictView.tsx` draws the ground and the
+ * streaming kit as two separate groups, and a batch used in both is two
+ * meshes and two calls. The ground was one mesh of flat boxes; with this
+ * furniture in it, it is four. Three calls out of the fourteen the street
+ * had spare. The commit that first wrote this file said the furniture was
+ * free, and `apps/client/src/world/streetFurniture.test.ts` now holds the
+ * real number instead.
  *
  * Pure data, like the rest of the kit: no three.js, no RNG, no clock. The
  * same layout gives the same street on every device.
@@ -216,7 +221,9 @@ function roadSign(anchor: Anchor, face: SignFace): KitInstance[] {
         anchor,
         { u: 0, y: s.faceY, v: 0 },
         { sx: s.roundRim, sy: s.roundRim, sz: s.plateDepth },
-        STREET_PAINT.post,
+        /* The dark, not the post's grey-green: a ring the colour of the
+           pole it stands on is not a ring anybody sees. */
+        STREET_PAINT.dark,
       ),
       piece(
         'dome',

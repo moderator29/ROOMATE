@@ -25,6 +25,8 @@ import { describe, expect, it } from 'vitest';
 import { CROWD_KINDS, MARKET_ROW } from '@roomate/content';
 import {
   generateDistrict,
+  planDistrict,
+  planInstances,
   streetFurniture,
   streetParts,
   streetPiece,
@@ -32,10 +34,14 @@ import {
   type StreetPieceKind,
 } from '@roomate/world';
 import { batchOf } from './districtMaterials.ts';
+import { DISTRICT_LOD } from './lodTuning.ts';
 import { FIGURE } from './life/body.ts';
 
 const LAYOUT = generateDistrict(MARKET_ROW);
 const FURNITURE = streetFurniture(LAYOUT);
+
+/** Somewhere to stand, so the streaming kit hands over its nearest tier. */
+const ORIGIN = { x: 0, z: 0 };
 
 function heightOf(scale: number): number {
   return (FIGURE.headY + FIGURE.headRadius) * scale;
@@ -67,19 +73,39 @@ describe('the street furniture from the road sheet', () => {
 
   it('adds no material the district was not already drawing', () => {
     /*
-     * The whole performance argument of this work in one line. A batch is
-     * a shape and a material; a piece drawn in a batch the street already
-     * has costs matrices, not a draw call. The street measured 34 calls by
-     * day and 36 at night before this furniture existed, against a budget
-     * of 40 — so one new material would have been a call it could not pay.
+     * A batch is a shape and a material, and the whole district owns four
+     * shapes and five materials between them. Nothing here may add one.
      */
-    const already = new Set(streetParts(LAYOUT).map((part) => batchOf(part.part)));
-    /* The streaming kit draws these on the same street with or without the
-       furniture: a facade, a bench, a tree crown, a roof. */
-    for (const batch of ['chunk', 'blob', 'roof'] as const) already.add(batch);
+    const streamed = planInstances(LAYOUT, planDistrict(LAYOUT, ORIGIN, DISTRICT_LOD));
+    const kit = new Set(
+      [...streetParts(LAYOUT), ...streamed].map((part) => batchOf(part.part)),
+    );
     for (const part of FURNITURE) {
-      expect(already.has(batchOf(part.part)), `${part.part} needs a new batch`).toBe(true);
+      expect(kit.has(batchOf(part.part)), `${part.part} needs a new batch`).toBe(true);
     }
+  });
+
+  it('costs three draw calls, which is what it costs', () => {
+    /*
+     * The claim this test was written to hold was that the furniture costs
+     * none, because every batch it uses is one "the street already has".
+     * That is not what `DistrictView.tsx` does. It groups the ground —
+     * carriageways, paint, pavements and this furniture — into its own
+     * meshes, and the streaming kit into another set. Two subtrees means
+     * two `InstancedMesh`es for a batch both of them use, and two meshes
+     * are two draw calls however much they have in common.
+     *
+     * The ground was one mesh, `box`, and nothing but paint and tarmac was
+     * ever in it. The furniture puts a post, a sign plate, a dome and a
+     * wedge in there too, so the ground is four meshes now. Three calls,
+     * paid out of the fourteen the street had spare. They are affordable
+     * and they are not free, and a comment saying otherwise is how a
+     * budget stops meaning anything.
+     */
+    const ground = new Set(streetParts(LAYOUT).map((part) => batchOf(part.part)));
+    const withFurniture = new Set([...ground, ...FURNITURE.map((p) => batchOf(p.part))]);
+    expect(ground.size).toBe(1);
+    expect(withFurniture.size - ground.size).toBe(3);
   });
 
   it('builds every piece out of a handful of boxes', () => {

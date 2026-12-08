@@ -21,7 +21,7 @@
 import { SHOP_ITEMS } from './shop.js';
 
 /** Where a worn thing sits. One item per slot: putting one on takes the last one off. */
-export type WearSlot = 'head' | 'face' | 'neck' | 'body' | 'hands' | 'feet';
+export type WearSlot = 'head' | 'face' | 'neck' | 'body' | 'legs' | 'hands' | 'feet';
 
 /** Every slot, in the order a wardrobe screen should list them: top down. */
 export const WEAR_SLOTS: readonly WearSlot[] = [
@@ -29,6 +29,7 @@ export const WEAR_SLOTS: readonly WearSlot[] = [
   'face',
   'neck',
   'body',
+  'legs',
   'hands',
   'feet',
 ] as const;
@@ -39,6 +40,7 @@ export const SLOT_LABEL: Readonly<Record<WearSlot, string>> = {
   face: 'Face',
   neck: 'Neck',
   body: 'Body',
+  legs: 'Legs',
   hands: 'Hands',
   feet: 'Feet',
 };
@@ -49,6 +51,7 @@ export const SLOT_EMPTY: Readonly<Record<WearSlot, string>> = {
   face: 'Nothing on your face',
   neck: 'Nothing round your neck',
   body: 'Nothing over your fur',
+  legs: 'Nothing on your legs',
   hands: 'Bare paws',
   feet: 'Barefoot',
 };
@@ -64,6 +67,7 @@ export const SLOT_SOCKET: Readonly<Record<WearSlot, string>> = {
   face: 'eyes',
   neck: 'neck',
   body: 'chest',
+  legs: 'hips',
   hands: 'hand-right',
   feet: 'feet',
 };

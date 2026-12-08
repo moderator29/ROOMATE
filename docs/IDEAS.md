@@ -1677,3 +1677,28 @@ Five, cheapest first. None is in flight; all need a yes.
 - **A sound page at a dev route.** Every id with a play button, its channel
   and its volume, so "has this got a sound yet" is a thirty-second answer by
   ear. The component gallery already proves the pattern. Small.
+
+## Suggestions lane, 8 December, buildings floor by floor
+
+- **The place model is already better than the pillar claims.** Portals let
+  the destination decide the landing, counterparts put you at the lift doors
+  facing into the room, and a crossing mounts the new place behind the
+  overlay rather than fading to black. Pillar 3.2's cheap half is done; what
+  is missing is vertical space and three of the six floors. Worth writing
+  into `docs/DECISIONS.md` so nobody proposes rebuilding it.
+- **Four parameters on one existing function make three landings disagree.**
+  A light state, a wear level, a sound and one object at an odd height, all
+  on the `landing()` helper that already builds the ground, third and fifth.
+  Small, and it is reference 16's entire lesson for the price of a signature
+  change.
+- **The double-height lobby needs one change outside content.** Raising the
+  ground landing's north and west walls to 5.2 m and adding a mezzanine over
+  the stair core is data; the real work is making the cutaway drop the lower
+  storey only. Worth scoping that one function before anything is modelled.
+- **The block view already knows every floor's place id**, and the lift car
+  and panel are built. Tapping a floor to call the lift turns a diagram into
+  the building's navigation for almost nothing. Small.
+- **Post in the pigeonholes as the building's recurring errand.** A rent
+  demand, a letter, a parcel — each a 2D item you pick up and read, on the
+  week the economy already runs. It gives the ground floor a reason to exist
+  as a place rather than a room you cross. Medium.

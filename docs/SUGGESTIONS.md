@@ -3528,3 +3528,172 @@ see, and this is filler with an icon on it.
      pattern for components.
      *small* — `apps/client/src/ui/gallery/`, `audio/sounds.ts`
      *Pillar 3.10 — moves 6 (feedback).*
+
+---
+
+# Batch 20 — buildings floor by floor (416–428)
+
+Written 2026-12-08, late. Thirteen entries on **pillar 3.2**. I read the
+layer below first, as instructed, and it changed the batch: the place model
+is one of the strongest things in this codebase and the pillar's framing
+undersells it.
+
+416. **Correction to the pillar's own framing: street, door, landing and flat
+     are already places, not loading steps.** ★
+     `packages/world/src/portal.ts` states the rule in its header — *"the
+     destination decides where you land, never the portal"* — and refines it
+     with counterparts, so you step out of the lift **at the lift doors**
+     facing into the room, and only a place with no way back uses its own
+     `arrival`. `placeStore.ts` makes a crossing two beats with the
+     destination **already mounted behind the overlay**, not a fade to black.
+     `PortalKind` is `door | stair | lift | street` and the building declares
+     seven doors, seven lifts, five stairs and four streets. Three landings
+     are real 16-by-6-metre interiors with their own walls, props and clutter.
+     So the cheap half of pillar 3.2 is **built**. What is missing is
+     vertical space, three of the six floors, and anything to look at during
+     a crossing — not the place model. Every entry below assumes that.
+     *Pillar 3.2 — the correction itself moves nothing; it saves a rebuild.*
+
+417. **The lift serves six levels and three of them are honestly shut, so a
+     six-storey block has three floors.** ★
+     `content/building/lift.ts`: levels 5, 3 and 0 carry a place; 4, 2 and 1
+     are `place: null` with a stated reason, and the file says plainly they
+     are not placeholders. That is the right call by `docs/FEEL.md` §10 and
+     it is also the ceiling on the building. The cheapest honest growth is
+     **one** floor that is not another residential landing — the first as a
+     shared utility floor: bike store, meters, a laundry with two machines
+     and somebody else's washing in one of them. A new *kind* of shared
+     place, so the building gains variety rather than a fourth corridor.
+     *medium* — `packages/content/src/building/lift.ts`, `building/number-14.ts`
+     *Pillar 3.2 — moves 1 (density), 4 (verbs), 5 (consequence).*
+
+418. **Every landing is the same core and the floors should disagree.** ★
+     `number-14.ts` builds all three from one `landing()` function — stair
+     west, lift north, 16 by 6 — and differentiates them only by what sits on
+     the rest of the north wall. That is how a building works and it is also
+     why the three read as one room three times. Four parameters on that same
+     function fix it without new geometry: a light state (one dead bulb on the
+     fifth, so it is dimmer and colder), a wear level (the ground floor
+     scuffed, the fifth clean), a sound (the drying landing hums), and one
+     object at an unusual height per floor. Reference `16`'s whole lesson is
+     that a block reads as a building because its floors disagree.
+     *small* — `packages/content/src/building/number-14.ts`
+     *Pillar 3.2 — moves 2 (light), 3 (height), 6 (feedback).*
+
+419. **The stair is a portal everywhere, and should be a flight you climb
+     exactly once.** The five `stair` portals each hold for an honest
+     duration, which is correct for the fiftieth time you use them and wrong
+     for the first. Make one flight — ground to first, at the entrance —
+     actual walkable steps with the camera following up them, and leave every
+     other stair a portal. One climbable flight in the whole game is enough
+     to teach a player that the floors are stacked in space, and it is the
+     cheapest possible version of `docs/VISION.md` §3.2.
+     *medium* — `apps/client/src/world/building/`, `packages/content/src/building/number-14.ts`
+     *Pillar 3.2 — moves 3 (height), 5 (consequence), 7 (reads sideways).*
+
+420. **The double-height lobby, with the numbers this time.** ★
+     Deeper than entry 358, now that I have read the walls. The ground
+     landing is 16 by 6 with `landing-north` and `landing-west` at full
+     height and `landing-south` and `landing-east` low, cut to a lip for the
+     fixed south-east camera — which is exactly the right arrangement for a
+     double-height room. Raise the north and west walls alone to **5.2 m**
+     (two of our 2.6 storeys), and add a mezzanine strip over the stair core
+     from z 0 to 2.4, west of `CORE_X = 4.4`, with a rail along its edge.
+     That is the balcony over a lobby of references `33` and `36` with no new
+     wall kind. The one real piece of work is `scene/lighting/Cutaway.tsx`:
+     it must cut the **lower storey only**, or the whole thing vanishes.
+     *medium* — `apps/client/src/scene/lighting/Cutaway.tsx`, `content/building/number-14.ts`
+     *Pillar 3.2 — moves 1 (density), 2 (light), 3 (height), 7 (reads sideways).*
+
+421. **The atrium belongs to the market, not to the flat.** ★
+     `docs/refs/concepts/04-mall-cutaway-many-floors.jpg` is called the
+     strongest tile in that folder and it is not a residential building: four
+     floors, escalators crossing a void, shopfronts on every level, planting
+     hung down the middle. The market hall is already a place with a `venue`
+     and a widened lot. Two floors, one pair of escalators, an 8-by-8 void,
+     three shopfronts on the upper level and planting hanging into the
+     middle gives the entire idea at a quarter of the scale — and the crowd,
+     the queue stations and the instanced kit all already work there.
+     *large* — `apps/client/src/world/`, `packages/content/src/city/market.ts`
+     *Pillars 3.2 and 3.1 — moves 1 (density), 3 (height), 4 (verbs).*
+
+422. **A shop with no inside, with the mechanism named.** Entry 104 said a
+     shop needs an interior or no door; here is how cheaply it is true. A
+     `SeedPlace` already carries `venue: { kind, ref }`, and `INTERIORS` plus
+     `interiorAt` already turn a place into a walkable interior — the same
+     machinery the three landings use. A shop is therefore an 8-by-6
+     `InteriorDef`: a counter with the keeper behind it, three shelf runs,
+     one queue station from entry 347, a door portal back to the pavement.
+     Four of those and the market block has insides.
+     *medium* — `packages/content/src/city/venues.ts`, `content/apartment/types.ts`
+     *Pillars 3.2 and 3.1 — moves 1 (density), 4 (verbs).*
+
+423. **The block view should call the lift, not just describe the
+     building.** ★
+     `world/building/BlockView.tsx` is assembled from the lift's own plate,
+     the landings' interiors and the neighbour data — so **every floor drawn
+     in it already knows its place id**, and the lift car and its panel are
+     both built. Tapping a floor the lift serves should send the car there
+     and cross you. That turns the cutaway from a diagram into the
+     building's navigation, which is also the honest answer to why it exists.
+     *small* — `apps/client/src/world/building/BlockView.tsx`, `building/LiftPanel.tsx`
+     *Pillar 3.2 — moves 4 (verbs), 7 (reads sideways).*
+
+424. **Flat 3B's real contents are massed into the block view and every
+     other home is empty.** ★
+     That asymmetry is the one thing stopping the cutaway from doing what
+     reference `16` does. Three homes, three silhouettes, nine props of
+     placement data: 3A with an upright piano against the party wall, 3C with
+     a bath under the window because the Night Nurse keeps odd hours, 5C
+     almost bare with one mattress and a lamp. No new art — existing prop
+     kinds, massed the way 3B already is — and the block stops being one
+     furnished flat in a diagram of empty boxes.
+     *small* — `packages/content/src/building/block.ts`, `building/neighbours.ts`
+     *Pillars 3.2 and 3.6 — moves 1 (density), 3 (height), 5 (consequence).*
+
+425. **The pigeonholes are the best unused prop in the game.** ★
+     The ground floor already has a pinboard, a postbox, papers and somebody's
+     bin bags. Put the player's post in them: a rent demand before rent day,
+     a letter from a regular, a parcel when a shop order lands (entry 122).
+     Each one a **2D item** you pick up and can read (pillar 3.9), which also
+     gives the ground floor a reason to be a place you stop in rather than a
+     room you cross. It is the cheapest recurring errand in the building and
+     it uses the week the economy already has.
+     *medium* — `packages/content/src/building/number-14.ts`, `screens/phone/`, `state/things.ts`
+     *Pillars 3.2 and 3.9 — moves 4 (verbs), 5 (consequence).*
+
+426. **A landing should tell you who is in, and the answer is already
+     computed.** `content/building/neighbours.ts` decides whether 3A, 3C and
+     5C are in from the hour on the sim clock, and the block view and the
+     door-knock already agree with each other about it. Spend it three ways
+     on the landing itself: a warm line of light under the door when they are
+     in, a muffled sound through it, and the mat bare of shoes when they are
+     out. Three states off one existing boolean, and the corridor stops being
+     a corridor of identical doors.
+     *small* — `apps/client/src/world/building/`, `content/building/neighbours.ts`
+     *Pillars 3.2 and 3.6 — moves 2 (light), 6 (feedback).*
+
+427. **The crossing overlay is the right idea with nothing to look at.** ★
+     `world/place/PlaceTransition.tsx` is well judged — it holds for the
+     portal's own honest time, says nothing at all for a door, and names the
+     floor for a lift, which its header calls the only number worth reading
+     on a wait. What it shows is a panel. `world/transit/KerbCar.tsx` already
+     proves that a tiny canvas with eleven boxes in it is enough: put the
+     **lift car** on screen for a lift crossing with the floors passing, the
+     **flight** for a stair, and keep the wipe for a door. The wait is
+     already honest; this makes it watched.
+     *medium* — `apps/client/src/world/place/PlaceTransition.tsx`, `world/building/`
+     *Pillar 3.2 — moves 6 (feedback), 7 (reads sideways).*
+
+428. **One building finished beats four districts started.** ★
+     Taking 417 to 427 together, Number 14 becomes: six served floors
+     including one that is not a landing, a double-height lobby with a
+     balcony over it, one flight you climb, post in the pigeonholes,
+     neighbours you can tell are in from the corridor, a cutaway that calls
+     the lift, and every home in it furnished differently. That is a vertical
+     slice which passes **all seven tests** and which a player walks through
+     twice a day. It is also the answer to "level ten" that costs least,
+     because the place model, the lift, the cutaway and the neighbour
+     routines are all already written and tested.
+     *huge, as a gate* — `apps/client/src/world/building/`, `packages/content/src/building/`
+     *Pillar 3.2 — moves all seven.*

@@ -73,7 +73,7 @@ Last revised 2026-12-08, against the directive.
 | A crowd close-up that holds at eight times | Needs improvement | S    | The skull is twenty flat faces and there is no brow. Triangles, not draw calls                              |
 | Opening hours reaching the crowd           | Not started       | S    | Venues carry `hours`; `CrowdStation` carries none, so the queue forms at 03:00                              |
 | Regulars: a named citizen at a fixed post  | Not started       | S    | `docs/world/places.json` names 28. A regular's shift is the venue's hours                                   |
-| A four-legged kind                         | Not started       | S    | Dogs are regulars four times. One geometry, one draw call                                                   |
+| Dogs in the crowd                          | Implemented       | S    | Upright, not four-legged: `places.json` makes them bartenders and trainers. 27 draw calls to 28             |
 | Crowd with a 24-hour density curve         | Implemented       | W    | Two night roles added: somebody is out at every hour                                                        |
 | Queue stations where people wait           | Implemented       | S    | Counters to queue at: 4 to 9, measured, and the queue now stands clear of the counter rather than inside it |
 | **The action queue**                       | Not started       | W    | Directive §2A. Most transferable idea in the brief                                                          |

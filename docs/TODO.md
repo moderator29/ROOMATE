@@ -2992,7 +2992,7 @@ phone are in `docs/refs/founder/`.
 - [x] **The queue file he asked for** is `docs/QUEUE.md`, and it was
       rewritten today to stop naming fourteen lanes that no longer exist.
 - [x] **The server half of talking and giving.** `apps/server/src/rooms/
-  social.ts` with its own tests, the room wiring, the schema, and the
+social.ts` with its own tests, the room wiring, the schema, and the
       protocol messages. Every message validated with zod; nothing about
       what a gift is worth travels on a client message.
 - [~] **The screen half.** `apps/client/src/screens/together/` compiles and
@@ -3408,7 +3408,7 @@ what the image _does_, never what it is. CLAUDE.md §12 and
 
 - [ ] **Looks: wardrobe, colour, glasses.** Reference `25`. Recolourable
       parts with a swatch palette per part, held in `packages/content/src/
-  wearables.ts`; the catalogue from seven items to about twenty-five,
+wearables.ts`; the catalogue from seven items to about twenty-five,
       weighted to glasses, hats and body clothes; `WardrobeScreen` rebuilt
       to the parts-and-swatches shape, phone first. The colour a player
       picks crosses the wire as an **index into a palette the server also
@@ -4012,9 +4012,12 @@ is no GPU here.
 
 **Next for this lane**, in order, with the reasons in `docs/IDEAS.md`:
 
-- [ ] **A four-legged kind.** Dogs are regulars four times in
-      `places.json`. One more geometry and one more draw call, and 13 of
-      40 are spare.
+- [x] **The dogs.** Asked for as a four-legged kind; `places.json` makes
+      its four dogs a bartender, a trainer, an attendant and a grounds
+      worker, which are jobs done standing up, so they are people here —
+      our own body, a dog's head and a dog's tail. One head shape, one
+      draw call: 27 to 28 of 40. Twenty-two of the 288 drawn at one in the
+      afternoon.
 - [ ] **The other twenty-two regulars** in `places.json` want venues that
       are not built: a clinic, a bank, a library, a gym, a salon, a watch
       house, a depot. The crowd side is ready for them — a station with a

@@ -237,12 +237,19 @@ export const CROWD = {
    * nobody.
    *
    * Doubled from 300 on 8 December, on a measurement rather than a feeling.
-   * Stepped headless at the busiest stall, 600 ticks a run: 300 draws 48
-   * figures for 0.32 ms a tick, 450 draws 75, and **600 draws 96 for
-   * 0.43 ms** — eleven hundredths of a millisecond more, about eighteen
-   * thousand more triangles on a frame that carries three hundred and
-   * seventy thousand, and **no draw call at all**, because the crowd is a
-   * handful of instanced meshes however many of them are out.
+   * Stepped headless at the busiest stall at one in the afternoon, 600
+   * ticks a run, with `nearBudget` at 24: 300 draws **127** figures for
+   * 0.42 ms a tick, 450 draws 183 for 0.57, and **600 draws 234 for
+   * 0.78 ms**. So the whole city costs about a third of a millisecond more
+   * than half a city — a fortieth of a thirtieth of a second — for about
+   * a hundred and twelve thousand triangles and **no draw call at all**,
+   * because the crowd is a handful of instanced meshes however many of
+   * them are out.
+   *
+   * (The first pass at this measurement built its clock by hand and left
+   * `minuteOfDay` undefined, which pinned every citizen to one span and
+   * reported 48 and 96. Corrected here against the real clock: the
+   * conclusion held, the figures did not.)
    */
   population: 600,
   /**
@@ -262,10 +269,11 @@ export const CROWD = {
      * Ten, and saturated: twenty-five people stand within twenty metres at
      * the evening peak and queueing, sitting and talking are all near-tier
      * decisions, so fifteen of them were walking past a queue they could
-     * not join. Measured before it was raised — the whole crowd step costs
-     * 0.24 ms a tick with ten minds and 0.08 ms with none, so **a mind is
-     * 15 to 22 microseconds a tick** — which puts twenty-four at about
-     * 0.3 ms, one per cent of a thirtieth of a second.
+     * not join. Measured at the busiest stall, 600 ticks a run: the whole
+     * crowd step costs 0.73 ms a tick with twenty-four minds and 0.20 ms
+     * with none, so **a mind is 21 to 22 microseconds a tick** — which
+     * puts the twenty-four at about half a millisecond, under two per cent
+     * of a thirtieth of a second.
      */
     nearBudget: 24,
   },

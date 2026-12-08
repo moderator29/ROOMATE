@@ -4575,8 +4575,14 @@ five sizes.
       mounted in all three.
 - [x] **Fixed: `mobile-web-app-capable` was missing**, so only Safari read
       the install hint and Chrome logged a warning.
-- [x] **New `tests/e2e/platform.spec.ts`** — 45 checks across the five
-      sizes, all green. Frames in `docs/screens/platform/`.
+- [x] **Fixed: the game was silent on an iPhone.** `unlockAudio()` was
+      called from the network harness's gate and the Settings sliders, and
+      never from the Play button a player presses. Now armed on the first
+      pointer or key gesture, in the capture phase, from the app shell:
+      `src/platform/unlockAudioOnFirstTap.ts`.
+- [x] **New `tests/e2e/platform.spec.ts`** — 49 checks across the five
+      sizes, all green (one skipped by design: there is no Play button to
+      press behind the rotate card). Frames in `docs/screens/platform/`.
 - [ ] **For the screens lane: the title screen overflows a landscape phone
       once a session is live.** Arrive at `#title` from `#play` and the
       session pill ("3 in the flat · Day 1, Afternoon") pushes the column

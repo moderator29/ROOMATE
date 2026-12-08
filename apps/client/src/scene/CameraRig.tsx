@@ -91,6 +91,17 @@ interface CameraRigProps {
   readonly zoom?: CameraZoom;
   /** Dev only: look straight down, to check the plan against the data. */
   readonly plan?: boolean;
+  /**
+   * True inside a place with walls on it.
+   *
+   * The flat's walls are modelled and cut for one fixed compass bearing —
+   * the near two are low and the far two are full height — so a camera that
+   * swings round behind the raccoon ends up outside the building looking at
+   * the back of a wall. Out in the city there is nothing to be outside of.
+   * So the camera views that follow the player's facing only do it where
+   * this is false, and indoors they are a shallower, closer three-quarter.
+   */
+  readonly indoors?: boolean;
 }
 
 export function CameraRig({
@@ -99,6 +110,7 @@ export function CameraRig({
   distance,
   zoom = 'close',
   plan = false,
+  indoors = false,
 }: CameraRigProps): React.JSX.Element {
   const { camera, size, gl } = useThree();
   const look = useRef(new Vector3(target[0], target[1], target[2]));
@@ -253,11 +265,17 @@ export function CameraRig({
      * references are shot at; a view that follows the shoulder swings round
      * to sit behind the raccoon — his facing plus half a turn — and eases
      * there on its own clock, so turning on the spot does not whip the room
-     * around. `shortestTurn` is in degrees here rather than radians because
-     * everything else in this file's camera maths already is.
+     * around. It works in degrees, like the rest of this file's camera
+     * maths, and takes the short way round rather than unwinding.
+     *
+     * Indoors it never follows: the flat's walls are cut for one bearing,
+     * so a camera that swung behind the raccoon would be outside the
+     * building looking at the back of one.
      */
     const wantedYaw =
-      manual || !view.followsFacing ? CAMERA.yaw : (playerFacing.radians * 180) / Math.PI + 180;
+      manual || indoors || !view.followsFacing
+        ? CAMERA.yaw
+        : (playerFacing.radians * 180) / Math.PI + 180;
     if (view.yawEaseMs <= 0 || reducedMotion) {
       easedYaw.current = wantedYaw;
     } else {

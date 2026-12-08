@@ -76,13 +76,11 @@
 }
 
 /*
- * A phone held sideways: three panels across instead of two, so the first
- * screenful carries the whole of Screen, Camera and Sound rather than one
- * and a half panels and a scroll bar. SHORT_QUERY, ui/useMediaQuery.ts.
+ * A phone held sideways: the gap between the pairs of panels comes in, so
+ * more than one pair is on screen at a time. SHORT_QUERY, useMediaQuery.ts.
  */
 @media (max-height: 560px) and (min-width: 768px) {
   .columns {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: var(--s-4);
   }
 }

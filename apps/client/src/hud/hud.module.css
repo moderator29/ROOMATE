@@ -723,6 +723,28 @@
   }
 }
 
+/*
+ * A phone on its side is wide enough for the rules above and nothing like
+ * tall enough for them: 390 px of height is a top bar, a stage and two
+ * thumbs, with no spare band at the bottom for a card. So the cards go back
+ * up under the bar, on the left, narrow enough to stay clear of the middle
+ * where the camera keeps the raccoon.
+ */
+@media (min-width: 600px) and (max-height: 560px) {
+  /* One line, so the band under it is as deep as it can be. */
+  .strip {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 300px);
+    align-items: center;
+  }
+
+  .cards {
+    top: calc(var(--safe-top) + 74px);
+    bottom: auto;
+    left: calc(var(--safe-left) + var(--s-3));
+    max-width: 240px;
+  }
+}
+
 /* Wide enough for the docked tab bar: the cards stand on top of it. */
 @media (min-width: 1000px) {
   .cards {

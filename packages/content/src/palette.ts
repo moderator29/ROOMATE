@@ -536,9 +536,20 @@ export const CAMERA_VIEWS: Record<CameraViewId, CameraViewTuning> = {
    * that is most of what there is to see.
    */
   overShoulder: {
-    pitchOffset: -15,
-    distanceScale: 0.52,
-    restLevel: 'character',
+    /*
+     * Shallower and closer than the house camera, and it swings round to
+     * sit behind the raccoon rather than holding a fixed compass bearing.
+     *
+     * It is not a true behind-the-head camera and must not become one
+     * indoors: the rig holds the lens above `CAMERA_FEEL.clearHeight` so it
+     * never ends up inside a wall, and at head height that clamp pushes it
+     * right out of a five-metre room and leaves you looking at the outside
+     * of the flat. Eight degrees and four fifths of the distance keeps it
+     * over the walls, in the room, and clearly a different camera.
+     */
+    pitchOffset: -8,
+    distanceScale: 0.8,
+    restLevel: 'room',
     followsFacing: true,
     yawEaseMs: 520,
     slackScale: 0.35,

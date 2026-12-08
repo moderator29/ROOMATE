@@ -390,13 +390,13 @@ export const SHELL_COPY = {
   'settings.camera.heading': 'Camera',
   'settings.camera.label': 'View',
   'settings.camera.note': 'Changes the moment you pick it. Pinch to zoom either way.',
-  'settings.camera.overRoom': 'Over the room',
+  'settings.camera.overRoom': 'Room',
   'settings.camera.overRoom.hint': 'The house camera. The room in frame, walls cut low.',
-  'settings.camera.overShoulder': 'Over the shoulder',
-  'settings.camera.overShoulder.hint': 'Behind your raccoon, at head height. Turns with you.',
-  'settings.camera.upHigh': 'Up high',
+  'settings.camera.overShoulder': 'Shoulder',
+  'settings.camera.overShoulder.hint': 'Shallower and closer. Outdoors it swings round behind you.',
+  'settings.camera.upHigh': 'High',
   'settings.camera.upHigh.hint': 'The whole flat at once, roof off.',
-  'settings.camera.closeIn': 'Close in',
+  'settings.camera.closeIn': 'Close',
   'settings.camera.closeIn.hint': 'Near enough to read a face.',
 
   // The day recap

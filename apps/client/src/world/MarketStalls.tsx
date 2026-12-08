@@ -12,6 +12,7 @@
  */
 
 import { useMemo } from 'react';
+import { MARKET_STALL } from '@roomate/content';
 import {
   facingRadians,
   type DistrictLayout,
@@ -38,32 +39,41 @@ export function MarketStalls({ layout, market }: MarketStallsProps): React.JSX.E
     const colours = layout.def.palette.awnings;
 
     market.stalls.forEach((stall, index) => {
-      const x = hall.x + stall.stand.x * cos + stall.stand.z * sin;
-      const z = hall.z - stall.stand.x * sin + stall.stand.z * cos;
+      /*
+       * The counter stands behind the serving spot, not on it: `stand` is
+       * where a purchase happens and a raccoon written onto it is inside
+       * the stall to the waist. Half the counter's depth and a little
+       * more, measured back along the way the customer faces.
+       */
+      const back = MARKET_STALL.depth / 2 + MARKET_STALL.setbackM;
+      const localX = stall.stand.x - Math.sin(stall.stand.facing) * back;
+      const localZ = stall.stand.z - Math.cos(stall.stand.facing) * back;
+      const x = hall.x + localX * cos + localZ * sin;
+      const z = hall.z - localX * sin + localZ * cos;
       const colour = colours[index % colours.length] ?? layout.def.palette.trim;
       stalls.push({
         part: 'stall',
         x,
-        y: 0.55,
+        y: MARKET_STALL.height / 2,
         z,
         rotationY: angle,
         tiltX: 0,
-        sx: 3,
-        sy: 1.1,
-        sz: 1.5,
+        sx: MARKET_STALL.width,
+        sy: MARKET_STALL.height,
+        sz: MARKET_STALL.depth,
         colour: layout.def.palette.trim,
       });
       awnings.push({
         part: 'awning',
         x,
-        y: 2.1,
+        y: MARKET_STALL.awningHeight,
         z,
         rotationY: angle,
         /* Leaning out over the counter, the way a stall's canopy does. */
-        tiltX: -0.18,
-        sx: 3.4,
+        tiltX: MARKET_STALL.awningTilt,
+        sx: MARKET_STALL.awningWidth,
         sy: 0.14,
-        sz: 2.2,
+        sz: MARKET_STALL.awningDepth,
         colour,
       });
     });

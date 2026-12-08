@@ -31,30 +31,32 @@ import {
 import type { KitPart } from '@roomate/world';
 
 /** One shape and one material: one `InstancedMesh`, one draw call. */
-export type Batch = 'box' | 'glass' | 'blob' | 'glow' | 'roof';
+export type Batch = 'box' | 'chunk' | 'glass' | 'blob' | 'glow' | 'roof';
 
 /** Which batch each kit part goes up in. */
 const BATCH_OF: Readonly<Record<KitPart, Batch>> = {
+  /* Flat in life, and flat here: a carriageway, a kerb, a painted line. */
   road: 'box',
   pavement: 'box',
   marking: 'box',
-  base: 'box',
-  band: 'box',
+  /* Everything with a body to it, chamfered. One draw call for all of it. */
+  base: 'chunk',
+  band: 'chunk',
   window: 'glass',
-  door: 'box',
+  door: 'chunk',
   shopfront: 'glass',
-  awning: 'box',
-  sign: 'box',
-  balcony: 'box',
+  awning: 'chunk',
+  sign: 'chunk',
+  balcony: 'chunk',
   roof: 'roof',
-  stair: 'box',
-  trunk: 'box',
+  stair: 'chunk',
+  trunk: 'chunk',
   crown: 'blob',
-  post: 'box',
-  bench: 'box',
-  bin: 'box',
-  planter: 'box',
-  stall: 'box',
+  post: 'chunk',
+  bench: 'chunk',
+  bin: 'chunk',
+  planter: 'chunk',
+  stall: 'chunk',
   glow: 'glow',
 };
 
@@ -66,6 +68,162 @@ export function batchOf(part: KitPart): Batch {
 const UNIT_BOX = new BoxGeometry(1, 1, 1);
 /** A twenty-faced blob: a tree crown, a planter's planting, a lamp fitting. */
 const BLOB = new IcosahedronGeometry(0.5, 0);
+
+
+/**
+ * A box with its edges taken off.
+ *
+ * Twenty of twenty-one kit parts were the same hard-cornered cube
+ * (`docs/world/WHY-EVERYTHING-IS-A-BOX.md`), and the single loudest thing
+ * about a cube is the highlight running down a 90-degree edge: it is what
+ * makes a building read as packaging and a bench as a crate. A chamfer
+ * catches the light as a third tone between the two faces, which is what
+ * the chunky props in `docs/refs/` have and ours did not.
+ *
+ * One geometry for every part with a body to it, so the whole district's
+ * chamfering costs **one draw call**. The bevel is in unit space, so it
+ * scales with the instance: a 20 cm chamfer on a ten-metre facade, three
+ * millimetres on a floor band. 44 triangles against a box's 12.
+ *
+ * `docs/GRAPHICS.md` §0: this is the same art direction, executed. No new
+ * palette, no new camera, no new idiom.
+ */
+function chamferedBox(bevel: number): BufferGeometry {
+  const inner = 0.5 - bevel;
+  const signs = [-1, 1] as const;
+  /* Three vertices a corner: one pushed out along each axis. */
+  const positions: number[] = [];
+  const corner = new Map<string, readonly number[]>();
+  for (const i of signs) {
+    for (const j of signs) {
+      for (const k of signs) {
+        const base = positions.length / 3;
+        positions.push(
+          (i * 0.5), (j * inner), (k * inner),
+          (i * inner), (j * 0.5), (k * inner),
+          (i * inner), (j * inner), (k * 0.5),
+        );
+        corner.set(`${i},${j},${k}`, [base, base + 1, base + 2]);
+      }
+    }
+  }
+  const vertexAt = (i: number, j: number, k: number, axis: number): number => {
+    const found = corner.get(`${i},${j},${k}`);
+    if (found === undefined) throw new Error('no such corner');
+    const index = found[axis];
+    if (index === undefined) throw new Error('no such axis');
+    return index;
+  };
+
+  const index: number[] = [];
+  /** A convex face, fanned, and wound so its normal points away from centre. */
+  const face = (ring: readonly number[]): void => {
+    for (let step = 1; step + 1 < ring.length; step += 1) {
+      const a = ring[0];
+      const b = ring[step];
+      const c = ring[step + 1];
+      if (a === undefined || b === undefined || c === undefined) continue;
+      index.push(...wound(positions, a, b, c));
+    }
+  };
+
+  /* The six flats. */
+  for (let axis = 0; axis < 3; axis += 1) {
+    for (const sign of signs) {
+      const others = [0, 1, 2].filter((other) => other !== axis);
+      const [u, v] = others as [number, number];
+      const ring: number[] = [];
+      for (const [du, dv] of [
+        [-1, -1],
+        [1, -1],
+        [1, 1],
+        [-1, 1],
+      ] as const) {
+        const at = [0, 0, 0];
+        at[axis] = sign;
+        at[u] = du;
+        at[v] = dv;
+        ring.push(vertexAt(at[0] ?? 0, at[1] ?? 0, at[2] ?? 0, axis));
+      }
+      face(ring);
+    }
+  }
+
+  /* The twelve edge chamfers. */
+  for (let along = 0; along < 3; along += 1) {
+    const others = [0, 1, 2].filter((other) => other !== along);
+    const [u, v] = others as [number, number];
+    for (const du of signs) {
+      for (const dv of signs) {
+        const ends = signs.map((end) => {
+          const at = [0, 0, 0];
+          at[along] = end;
+          at[u] = du;
+          at[v] = dv;
+          return at;
+        });
+        const [first, second] = ends as [number[], number[]];
+        face([
+          vertexAt(first[0] ?? 0, first[1] ?? 0, first[2] ?? 0, u),
+          vertexAt(first[0] ?? 0, first[1] ?? 0, first[2] ?? 0, v),
+          vertexAt(second[0] ?? 0, second[1] ?? 0, second[2] ?? 0, v),
+          vertexAt(second[0] ?? 0, second[1] ?? 0, second[2] ?? 0, u),
+        ]);
+      }
+    }
+  }
+
+  /* The eight corners. */
+  for (const i of signs) {
+    for (const j of signs) {
+      for (const k of signs) {
+        face([vertexAt(i, j, k, 0), vertexAt(i, j, k, 1), vertexAt(i, j, k, 2)]);
+      }
+    }
+  }
+
+  const geometry = new BufferGeometry();
+  geometry.setAttribute('position', new BufferAttribute(new Float32Array(positions), 3));
+  geometry.setIndex(index);
+  geometry.computeVertexNormals();
+  return geometry;
+}
+
+/**
+ * Three indices, wound so the triangle faces away from the origin.
+ *
+ * The shape is convex and centred, so its outside is simply the direction
+ * its centroid lies in: no winding table to get wrong, and a face that
+ * came out inside-out cannot survive this.
+ */
+function wound(positions: readonly number[], a: number, b: number, c: number): readonly number[] {
+  const at = (index: number): readonly [number, number, number] => [
+    positions[index * 3] ?? 0,
+    positions[index * 3 + 1] ?? 0,
+    positions[index * 3 + 2] ?? 0,
+  ];
+  const [ax, ay, az] = at(a);
+  const [bx, by, bz] = at(b);
+  const [cx, cy, cz] = at(c);
+  const ux = bx - ax;
+  const uy = by - ay;
+  const uz = bz - az;
+  const vx = cx - ax;
+  const vy = cy - ay;
+  const vz = cz - az;
+  const nx = uy * vz - uz * vy;
+  const ny = uz * vx - ux * vz;
+  const nz = ux * vy - uy * vx;
+  const mx = (ax + bx + cx) / 3;
+  const my = (ay + by + cy) / 3;
+  const mz = (az + bz + cz) / 3;
+  return nx * mx + ny * my + nz * mz >= 0 ? [a, b, c] : [a, c, b];
+}
+
+/** How much of a part's own size the chamfer takes. Measured by eye. */
+const BEVEL = 0.055;
+
+const CHUNK = chamferedBox(BEVEL);
 
 /**
  * A hipped roof: four slopes to a short ridge, and eaves that overhang.
@@ -94,16 +252,23 @@ function hippedRoof(): BufferGeometry {
   ]);
   const geometry = new BufferGeometry();
   geometry.setAttribute('position', new BufferAttribute(positions, 3));
-  geometry.setIndex([
-    // The two long slopes.
-    0, 4, 5, 0, 5, 3,
-    1, 2, 5, 1, 5, 4,
-    // The two hips, at the ends.
-    0, 1, 4,
-    3, 5, 2,
-    // The underside, so a roof seen from below is not a hole.
-    0, 3, 2, 0, 2, 1,
-  ]);
+  const corners = [...positions];
+  const index: number[] = [];
+  const add = (a: number, b: number, c: number): void => {
+    index.push(...wound(corners, a, b, c));
+  };
+  // The two long slopes.
+  add(0, 4, 5);
+  add(0, 5, 3);
+  add(1, 2, 5);
+  add(1, 5, 4);
+  // The two hips, at the ends.
+  add(0, 1, 4);
+  add(3, 5, 2);
+  // The underside, so a roof seen from below is not a hole.
+  add(0, 3, 2);
+  add(0, 2, 1);
+  geometry.setIndex(index);
   geometry.computeVertexNormals();
   return geometry;
 }
@@ -113,6 +278,7 @@ const ROOF = hippedRoof();
 export function geometryForBatch(batch: Batch): BufferGeometry {
   if (batch === 'blob') return BLOB;
   if (batch === 'roof') return ROOF;
+  if (batch === 'chunk') return CHUNK;
   return UNIT_BOX;
 }
 

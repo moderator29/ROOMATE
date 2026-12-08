@@ -61,8 +61,15 @@ export const CAMERA_CLEARANCE = {
   margin: 0.6,
   /** Steps along the way out. Eight is a pace and a half at a wide stop. */
   samples: 10,
-  /** The camera never collapses onto the raccoon's head, whatever is near. */
-  leastFraction: 0.28,
+  /**
+   * The camera never collapses onto the raccoon's head, whatever is near.
+   *
+   * At 0.28 a street of parked cars filled the frame with their roofs: the
+   * lens came in so far that the nearest vehicle was most of the picture.
+   * Just under half the framed distance is close enough to clear a facade
+   * and far enough that the street is still the subject.
+   */
+  leastFraction: 0.46,
 } as const;
 
 /**

@@ -23,7 +23,9 @@
 
 import { mkdir, writeFile } from 'node:fs/promises';
 import { test, expect, type Page } from '@playwright/test';
-import { walkTo, where } from './helpers/walk';
+import { MARKET_ROW } from '../../packages/content/dist/index.js';
+import { generateDistrict } from '../../packages/world/dist/index.js';
+import { walkTo, where, type Where } from './helpers/walk';
 
 const OUT = 'docs/screens/street';
 
@@ -51,14 +53,61 @@ const PROFILE = JSON.stringify({
  * `market-stalls` is the hall at the other end of the Row, looking back
  * along the frontages. Both stand out of doors — the grocer does not, it
  * has an interior and `?at=` takes you inside it.
- *
- * Each carries the way out to the road, because the shops face different
- * ways and one vector walked the raccoon into the back of a building.
  */
-const VANTAGES = [
-  { venue: 'corner-shop', out: { x: 1, z: -1 } },
-  { venue: 'market-stalls', out: { x: 1, z: 1 } },
-] as const;
+const VANTAGES = ['corner-shop', 'market-stalls'] as const;
+
+/**
+ * Where the road is, from the district's own data.
+ *
+ * A fixed vector per shop was guesswork and it was wrong twice over: the
+ * shops face different ways, so one walk went into the back of a building
+ * and the other stopped on the pavement it started on — and a frame shot
+ * from a pavement is a frame of the building behind it, which is half of
+ * why the founder said there was no road in the picture.
+ *
+ * The generator knows where every carriageway is. The walk asks it, and
+ * goes and stands in the nearest one. Imported from the built package by
+ * path because a Playwright spec is compiled on its own and does not
+ * resolve the workspace's names.
+ */
+const LAYOUT = generateDistrict(MARKET_ROW);
+
+/**
+ * How far past the centre line to aim, in metres.
+ *
+ * Not short of it: in it. A raccoon standing on the crown of the road has
+ * both kerbs, the paint and the buildings beyond in frame, and the traffic
+ * holds for him while he is there — which is the street answering him, and
+ * the thing a frame of the pavement could never show.
+ */
+const LANE_PAST = 1.5;
+
+function roadSpotNear(at: Where): Where {
+  let best: Where = at;
+  let bestGap = Number.POSITIVE_INFINITY;
+  for (const street of LAYOUT.streets) {
+    const alongX = street.axis === 'x';
+    const from = alongX ? street.from.x : street.from.z;
+    const to = alongX ? street.to.x : street.to.z;
+    const here = alongX ? at.x : at.z;
+    const along = Math.min(Math.max(here, Math.min(from, to)), Math.max(from, to));
+    const centre = alongX ? street.from.z : street.from.x;
+    const spot: Where = alongX ? { x: along, z: centre } : { x: centre, z: along };
+    const gap = Math.hypot(spot.x - at.x, spot.z - at.z);
+    if (gap >= bestGap) continue;
+    bestGap = gap;
+    /* Towards the middle of the road, stopping a lane short of the line. */
+    const step = Math.max(0.001, gap);
+    best = {
+      x: at.x + ((spot.x - at.x) / step) * (gap + LANE_PAST),
+      z: at.z + ((spot.z - at.z) / step) * (gap + LANE_PAST),
+    };
+  }
+  return best;
+}
+
+/** How far he has to get off the shop front for the frame to be a street. */
+const WENT = 2;
 
 /** Late morning, and an hour after the lamps have come up. */
 const HOURS = [
@@ -66,15 +115,7 @@ const HOURS = [
   { name: 'night', hour: 21.5 },
 ] as const;
 
-/**
- * How far to step off the counter before the shutter.
- *
- * `?at=` puts the raccoon's nose against a shop front, and the camera sits
- * behind him — so the picture is a wall. A few paces out into the road and
- * the pavement, the crossing, the traffic and whoever is about are all in
- * shot, which is what the street has to be judged on.
- */
-const STEP_OUT = 7;
+
 
 interface Cost {
   readonly drawCalls: number;
@@ -106,7 +147,7 @@ test('Market Row, by day and by night', async ({ page }, info) => {
 
   for (const when of HOURS) {
     for (const vantage of VANTAGES) {
-      await page.goto(`/?at=${vantage.venue}&debug=1&hour=${when.hour}#play`);
+      await page.goto(`/?at=${vantage}&debug=1&hour=${when.hour}#play`);
       await page.waitForSelector('canvas', { timeout: 120_000 });
       /* Checked before the shutter: a picture that says it is the street
          while showing a bedroom is `docs/FEEL.md` §10 in our own proof. */
@@ -115,15 +156,15 @@ test('Market Row, by day and by night', async ({ page }, info) => {
           timeout: 60_000,
         })
         .toBe('mainland/riverside/market-row');
-      /* Off the shop front and out towards the road. */
+      /* Off the shop front and out into the nearest carriageway. */
       await page.waitForTimeout(1500);
-      const at = await where(page);
-      await walkTo(
-        page,
-        { x: at.x + vantage.out.x * STEP_OUT, z: at.z + vantage.out.z * STEP_OUT },
-        1.5,
-        24,
-      );
+      const start = await where(page);
+      await walkTo(page, roadSpotNear(start), 1.6, 40);
+      const reached = await where(page);
+      expect(
+        Math.hypot(reached.x - start.x, reached.z - start.z),
+        `walked off the shop front, ${vantage}`,
+      ).toBeGreaterThanOrEqual(WENT);
       /* Checked again: a walk that wandered through a door would make this
          a picture of somewhere else wearing the street's file name. */
       expect(await page.getAttribute('[data-testid=play-screen]', 'data-place')).toBe(
@@ -132,9 +173,9 @@ test('Market Row, by day and by night', async ({ page }, info) => {
       /* The crowd streams in and the district settles its instance buffers. */
       await page.waitForTimeout(5000);
 
-      const name = `${when.name}-${vantage.venue}-${size}`;
+      const name = `${when.name}-${vantage}-${size}`;
       await page.screenshot({ path: `${OUT}/${name}.png` });
-      costs[`${when.name}-${vantage.venue}`] = await costOf(page);
+      costs[`${when.name}-${vantage}`] = await costOf(page);
     }
   }
 

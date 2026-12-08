@@ -35,7 +35,7 @@ describe('the camera stays out of the walls', () => {
     };
     const fraction = clearCameraFraction(blockers, look, towards);
     expect(fraction).toBeLessThan(1);
-    expect(fraction).toBeGreaterThanOrEqual(0.28);
+    expect(fraction).toBeGreaterThanOrEqual(0.46);
   });
 
   it('lets the camera climb over the roofs from the pavement', () => {

@@ -2107,3 +2107,21 @@ Five, with what each adds and roughly how big it is.
   draw-call budget of 40 has kept the renderer honest for days; audio has
   no equivalent and is growing. Small: a number in `docs/FEEL.md`, a test
   over the manifest's total bytes, and a cap in the bus.
+
+## Suggestions lane, 8 December — after the face
+
+- **The townsperson's face panel reads as a mask, not a face.** Seen in
+  `docs/screens/laneS/head-shapes-1440x900.png` now that there is a crop
+  worth looking at: the pale front panel is a flat slab across the whole
+  lower face, and with a nose on it, it reads as something worn rather
+  than as a muzzle. Tapering it, or replacing it with the raccoon's
+  cylinder at a shorter length, would cost nothing and fix it. Small.
+- **The dog's hanging ears hang sideways.** `earDrop` is placed at the
+  same height as the raccoon's side ears and so reads as two tabs rather
+  than as ears that fall. Dropping them below the skull's widest point
+  and leaning them out is three numbers. Small.
+- **A mouth line, for the kinds with a muzzle.** The face now has a brow,
+  two eyes with highlights and a nose, and stops there. One dark slot
+  under the nose would finish it and is twelve triangles. Small, but it
+  wants the founder's eye first: a mouth is the one feature that starts
+  implying expression, and the cast's own art does not draw one.

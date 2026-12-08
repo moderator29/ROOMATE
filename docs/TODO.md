@@ -4018,6 +4018,22 @@ is no GPU here.
       our own body, a dog's head and a dog's tail. One head shape, one
       draw call: 27 to 28 of 40. Twenty-two of the 288 drawn at one in the
       afternoon.
+- [x] **The skull gets a brow, and the face a nose.** The last honest
+      finding carried forward: the head was twenty flat faces with two dark
+      boxes stuck on the front, and eyes stuck on a ball read as a snowman.
+      Three marks, all merged into the head geometry that already exists,
+      so **no new draw call**: a ridge across both eyes shaded under the
+      skull and jutting seven millimetres past the eye fronts; a catch-light
+      at the inner top of each eye, brighter than the skull, which is the
+      whole of "expressive"; and a nose on the end of whichever face front
+      the shape has — the raccoon's muzzle, the dog's snout, the
+      townsperson's panel — placed off those parts' own numbers so a muzzle
+      that moves takes its nose with it. The faceted low-poly skull is kept
+      on purpose: `docs/GRAPHICS.md` §0 says quality upgrade, never art-style
+      replacement. 32 draw calls by day and 33 at night against 40,
+      unchanged; 402,124 triangles at 844x390. Proof:
+      `docs/screens/laneS/head-shapes-1440x900.png`, the three shapes head-on
+      at eight times, rendered off `crowdHeadGeometry` itself.
 - [ ] **The other twenty-two regulars** in `places.json` want venues that
       are not built: a clinic, a bank, a library, a gym, a salon, a watch
       house, a depot. The crowd side is ready for them — a station with a

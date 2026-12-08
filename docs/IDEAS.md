@@ -2227,3 +2227,66 @@ costs an instance-matrix write per person per frame. That is CPU, not a
 draw call, and the mask has been paying it for every citizen in the city
 since the kinds were written, so the shape of that cost is already known
 and is not what moves the frame.
+
+---
+
+## Lane S, 8 December — five, off the back of the garment and the props
+
+Written after the work garment landed and after every prop on the pavement
+was measured against the crowd. Each one says what it adds and roughly how
+big it is. Nothing here is started.
+
+### 1. The whole kit measured, not just the furniture — **medium**
+
+`apps/client/src/world/streetProps.test.ts` measures the bench, the bin,
+the planter and the street stall against the cast, and all four were
+wrong, three of them badly. **Nothing has yet measured a building.** Door
+heights, shopfront glass, kerb height, the awning over a shop, the sign
+band, the railing, the step up to a door: every one of those is a number
+somebody chose, and a door a raccoon cannot walk through is the same class
+of fault as a bench nobody can sit on. The method is already written and
+costs nothing to extend — the same ratio arithmetic against a 1.70 m
+adult, read off the parts the kit actually builds. Adds: the first honest
+answer to the founder's acceptance question about whether buildings and
+characters are correctly proportioned.
+
+### 2. The crowd carries what it just bought — **+1 draw call, small**
+
+`docs/FEEL.md` §3 says a carried thing is in the hand, and it is built for
+the player. On the street it is not: somebody reaches the front of a queue,
+is served, and walks away with empty paws. One instanced mesh — a bag, the
+simplest shape that reads as carried — parented to the walk and worn only
+by people who have just been served, is **one draw call** by the same
+arithmetic as the garment, and zero when nobody is carrying. It also makes
+the queue mean something to a player watching it, which is the cheapest
+"the world is alive" there is.
+
+### 3. Compact the mask mesh too — **tiny, and it gives a call back**
+
+Hair and the work garment are written compactly, so they cost nothing at an
+hour when nobody wears one. The raccoon mask band is still written at every
+person's own index and scaled to nothing for the rest, which means it costs
+a draw call on a street with no raccoons on it and an instance-matrix write
+per citizen per frame either way. Same change, a few lines, and the
+measured budget gets the call back wherever the crowd is all townsfolk.
+
+### 4. A leg that bends, so sitting reads as sitting — **medium**
+
+The crowd's legs are rigid, which is why sitting has always been a cheat: a
+lean and a settle. Now that a seat's height travels with the person, the
+honest version is reachable — a second leg geometry with the shin split
+from the thigh, swapped in for the seated, which is **+2 draw calls and
+only while somebody is sitting** if it is written compactly like the
+garment. It would also give the walk a knee, which is the single biggest
+remaining tell that these are instanced boxes.
+
+### 5. A guard against the bug that ate the hair — **small**
+
+The hair work shipped, typechecked, tested green and rendered nothing,
+because the mesh was added to the component and left out of the loop that
+publishes instance counts. `CROWD_MESHES` and a `satisfies` check fix it
+for the crowd. The same shape of bug can happen in any instanced renderer
+we have — the fleet, the kit, the lamps. A tiny lint rule, or a shared
+`publishCounts` helper every instanced renderer calls, would close the
+class rather than the instance. Worth doing before the next lane adds a
+mesh.

@@ -4079,6 +4079,43 @@ is no GPU here.
       city can be fair-haired or grey. The numbers and the measured rule
       behind them are in `docs/IDEAS.md`. Not built: the coordinator's
       call, and the vehicle catalogue should state its number first.
+- [x] **The work garment, priced and built.** Released by the coordinator
+      once the fleet declared its eight. Priced first, as the rule asks:
+      **one (shape, material) pair** — a tabard geometry, one
+      vertex-coloured Lambert material, the colour on the instance — so
+      **one draw call for every garment in the city**, and none at an hour
+      when nobody on screen is on duty, because the mesh is written
+      compactly. A role now has a garment and a stop that is its job: an
+      apron at a market stop, hi-vis walking to an early shift, a vest on
+      the night round, a desk in its own coat. A keeper is never out of
+      their apron; somebody standing in a queue is a customer and takes it
+      off. Measured after, not claimed: **34 by day and 35 in the small
+      hours, of 40** (`docs/screens/laneS/cost-844x390.json`), which is +2
+      on the last reading — one for the garment and one for the hair,
+      which had never actually been drawn.
+- [x] **The hair shipped and rendered nothing.** Found while pricing the
+      garment. The hair mesh was added to `Crowd.tsx` and left out of the
+      loop that publishes instance counts, so every head of hair in the
+      city was drawn at a count of zero: green typecheck, green lint, 1857
+      green tests, and no hair. There is one list now, `CROWD_MESHES` in
+      `body.ts`, the component's refs are `satisfies`-checked against it,
+      and `body.test.ts` asserts the crowd's price at thirteen draw calls.
+- [x] **Every prop on the pavement, measured against the people using
+      it.** The stall was not the only one. Bench seat 0.45 m (34% of a
+      townsperson, where a real one is 26%), bin 1.09 m to the lid (83%,
+      where a real one is 59%), planter and shrub 1.25 m (95%), street
+      stall counter 1.00 m (76% — the same fault the hall's counter had,
+      in the prop nobody looked at). All four corrected, and
+      `apps/client/src/world/streetProps.test.ts` measures the parts the
+      kit actually builds so the next one is caught wherever it moves.
+- [x] **Nobody could sit on a bench, and sitting put them under the
+      pavement.** Two faults, both arithmetic. The shortest citizen this
+      city generates stands with their hip at 0.36 m and the seat was at
+      0.45 — above it. And a sitting figure settled by a flat 0.3 m
+      whatever it was sitting on, so every sitter went a third of a metre
+      below the paving with the seat slab through their waist. The seat
+      height now travels from the kit through the ground to the person,
+      and `seatLift` puts the hip on the seat and never below the ground.
 - [ ] **The market stall prop is 84% of a person.** Not this lane's file.
       Measured and sent to lane W: `MARKET_STALL.height` is 1.1 m against
       a median townsperson of 1.31 m, so a keeper is 16% visible above

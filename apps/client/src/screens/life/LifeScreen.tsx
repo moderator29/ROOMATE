@@ -141,7 +141,20 @@ export function LifeScreen(): React.JSX.Element {
   const endingDef = ending === null ? undefined : spellById(ending.defId);
 
   return (
-    <Screen header={<SubHeader title={tl('life.title')} onBack={back} />} testId="life-screen">
+    <Screen
+      header={
+        <SubHeader
+          title={tl('life.title')}
+          /* Called, not handed over: passed straight to the button, the
+             click event arrived as the fallback route and the address bar
+             read `#[object Object]`. */
+          onBack={() => {
+            back('home');
+          }}
+        />
+      }
+      testId="life-screen"
+    >
       <div className={styles.stack}>
         {ending !== null && endingDef !== undefined ? (
           <Panel title={tl('life.ending.heading')} testId="life-ending">

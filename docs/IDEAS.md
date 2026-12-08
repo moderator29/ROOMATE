@@ -1775,3 +1775,29 @@ Five, cheapest first. None is in flight; all need a yes.
 - **The Loop and the Flag should read apart from fifty metres.** Same
   instanced fleet, different box counts per kind: six wheels and a middle
   door for the Loop, a roof sign for the Flag. Small.
+
+## Suggestions lane, 8 December, traffic
+
+- **The traffic cap is mislabelled and it is the biggest density lever we
+  have.** `maxVehicles: 16` is commented "a draw-call budget"; `fleet.ts`
+  draws every vehicle in the game in five instanced meshes and says adding a
+  van costs eleven matrices, not a draw call, with 21 of a 40-call budget
+  spent. Raising sixteen to forty is a tiny change that also fixes behaviour,
+  because the queueing, braking and creeping are all already written and
+  simply never have enough cars to happen. Tiny.
+- **Move the 40-call budget out of a comment and into `performance.ts`**, with
+  a test that counts the district's batches. Every density argument after that
+  is arithmetic rather than nerve — and it is what makes raising the traffic
+  cap safe to do. Small.
+- **Mark the right of way that already exists.** Priority is the lane's
+  length, so the long streets are the main roads and nothing on the road says
+  so. A dashed centre line and a give-way bar are both existing kit parts and
+  they are most of why reference 27 reads as a junction. Small.
+- **Vehicle lamps belong in the `glow` batch.** Head and tail lamp colours
+  are in content, the lamp instances are already their own mesh, and the glow
+  batch already fades up with the dusk so a window does not snap on at 18:42.
+  Two lit dots per car at dusk for almost nothing. Small.
+- **One van with a destination.** Every lane is a ring, so nothing ever
+  arrives; a single delivery van that leaves the ring, stops outside the
+  grocer with its doors open and rejoins hides that entirely, and it makes
+  the shop delivery arrive from somewhere. Medium.

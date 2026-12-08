@@ -4161,3 +4161,164 @@ asked.
      and a mechanic becomes a courtesy.
      *tiny* — `packages/content/src/transit/copy.ts`
      *Pillar 3.5 — moves 7 (reads sideways).*
+
+---
+
+# Batch 24 — traffic, and the cap that is not a draw-call budget (467–478)
+
+Written 2026-12-08, late. Twelve entries on **pillar 3.1**, traffic
+specifically. The scorecard calls city density our weakest row. After reading
+`sim/transit/traffic.ts`, `transit/lanes.ts`, `world/transit/fleet.ts`,
+`parked.ts` and `content/transit/{traffic,vehicles}.ts`, the honest finding is
+that **the traffic behaviour is one of the best-built things in this project
+and it is capped at sixteen vehicles by a comment that is factually wrong.**
+Four of my own earlier entries are re-priced or withdrawn below.
+
+467. **`maxVehicles: 16` is labelled "a draw-call budget" and it is not a
+     draw-call budget.** ★★
+     `content/transit/traffic.ts`: `maxVehicles: 16, /** The most vehicles in
+     a district at the busiest hour. A draw-call budget. */`. Now
+     `world/transit/fleet.ts`, which actually draws them: *"Every vehicle on
+     screen, in five draw calls … Five `InstancedMesh`es — hull, cabin,
+     glass, wheel, lamp — however many vehicles there are. **Adding a van
+     costs eleven matrices, not a draw call.** The street's budget is 40 draw
+     calls and the district already spends 21."* The two files disagree, and
+     the renderer is the one telling the truth. Sixteen vehicles across a
+     district 236 by 150 metres with two lanes per street is why reference
+     `27`'s queued traffic never forms. **Raising it to forty costs matrix
+     writes and nothing else.** One number, in one file, and it is the single
+     biggest density lever in the game — bigger than entry 348, because
+     unlike dressing it also changes behaviour.
+     *tiny* — `packages/content/src/transit/traffic.ts`
+     *Pillar 3.1 — moves 1 (density), 4 (verbs), 6 (feedback).*
+
+468. **Withdrawing my own 464: the Loop and the Flag are already different
+     vehicles.** ★
+     `content/transit/vehicles.ts` declares six kinds — runabout, wagon,
+     boxvan, hauler, **coach**, **flagcar** — each with its own body box, and
+     `transit/routes.ts` pins the Loop to `vehicleKindId: 'coach'` with the
+     label *"Loop coach"*. I wrote that entry three batches ago from the
+     outside of the file. It is wrong: the services already read apart. The
+     only gap left is a route plate or number on the front of the coach, which
+     is one more instanced box.
+     *Withdraws 464. Pillar 3.1 — moves 7 (reads sideways).*
+
+469. **Re-pricing 91 and item 13 of the top twenty: the car silhouette was
+     built, and built well.** ★
+     `VEHICLE_SHAPE` is a spec: `rideHeight: 0.62` *"so wheels show"*,
+     `setBack: 0.11` for the cabin, `cabinWidth: 0.84` at `cabinShade: 0.88`
+     *"so the two never look welded"*, a glass band at `glassHeight: 0.52`
+     standing `glassProudM: 0.04` off the cabin sides, lamp and wheel widths,
+     and separate head and tail lamp colours. `parked.ts` says the kit *no
+     longer draws parked cars at all* and routes them through the same fleet,
+     so there is **one silhouette for every vehicle in the game, parked or
+     driving**. The brief for it was the founder's own `02-street-cars-wrong
+     .png`. The remaining honest gap: the wheels are boxes.
+     *Re-prices 91 from open to largely done. Pillar 3.1.*
+
+470. **Re-pricing my own 350: two of the five changes are already done.**
+     Six bodies are in the traffic mix, not one, and `parked.ts` picks which
+     model stands where **deterministically from the record's own id**, so the
+     "three body lengths" and "varied models" parts of that entry are
+     satisfied. Still open, and still worth half a day: jitter the kerb
+     spacing from the seed rather than spacing evenly, leave one bay empty as
+     if somebody has just left, angle one two degrees out of true, and put
+     one on a loading bay with its back doors open.
+     *Re-prices 350 from small-and-five-changes to small-and-three. Pillar 3.1 — moves 1 (density).*
+
+471. **The traffic behaviour already does what reference 27 shows; there are
+     just not enough cars for it to happen.** ★
+     `sim/transit/traffic.ts` holds: lanes as rings so spacing is one piece of
+     arithmetic; `stopGapM: 1.6` nose to tail; braking from `slowGapM: 11`;
+     `creepMps: 0.6` *"so a queue does not look like a car park"*;
+     `walkerRadiusM: 1.9`, `walkerLookAheadM: 13` and
+     `walkerHoldSeconds: 0.8`, because *"nothing in ROOMATE runs anybody
+     over"*; junction right of way in three numbers; `streetSpeedKph: 26`.
+     *"Traffic queued at different spacings rather than evenly"* — the thing
+     the founder has pointed at three times — is **emergent from this code
+     already**. It cannot emerge from sixteen vehicles spread over every
+     street in the district. Entry 467 is the whole fix.
+     *Pillar 3.1 — the finding; it is why 467 is tiny and not large.*
+
+472. **Right of way is decided by lane length and the road never says so.** ★
+     `transit/lanes.ts`: *"Priority — who goes first where two streets cross
+     — is the lane's length, which makes the long through-streets the main
+     roads without anybody having to mark them."* That is clever and it is
+     invisible, so a player cannot tell which arm has priority before
+     stepping into it. Mark it with parts the kit already has: a dashed
+     centre line on the through-street and a give-way bar across the mouth of
+     the shorter arm, both `marking` instances in the existing `box` batch.
+     Reference `27` reads as a junction largely because of exactly these two
+     paint marks.
+     *small* — `packages/world/src/district/kit.ts`, `district/generate.ts`
+     *Pillar 3.1 — moves 1 (density), 7 (reads sideways).*
+
+473. **The junction logic is a signal system with no signal.** ★
+     `junctionLookAheadM: 16`, `junctionGuardM: 13`, `junctionClearM: 7` —
+     vehicles already watch a crossing, yield, and clear it. A signal head on
+     a post, driven by the same priority, plus a push button and the walker
+     hold that already exists, turns entry 118's "crossing that makes you
+     wait" into a thing built out of rules that are written and tested. The
+     post and the box are both existing kit parts; what is new is one
+     emissive triple and a timer read off the sim clock.
+     *medium* — `apps/client/src/world/transit/`, `packages/sim/src/transit/traffic.ts`
+     *Pillar 3.1 — moves 2 (light), 4 (verbs), 6 (feedback).*
+
+474. **The traffic curve has two humps and nothing in the game ever mentions
+     rush hour.** `TRAFFIC_BY_HOUR` peaks at 1.0 at eight and at eighteen,
+     bottoms at 0.05 at three, and *"never quite nothing, because a delivery
+     van at three in the morning is a city"* — which is a lovely line of
+     reasoning sitting under a cap that makes 1.0 mean sixteen. With 467
+     raised, that curve becomes legible from the pavement; and because the
+     fare band from entry 460 is already dearer at those same hours, the city
+     gets **one coherent rush hour** across traffic, crowd density and price,
+     out of three tables that already exist.
+     *small* — `packages/content/src/transit/traffic.ts`, `content/transit/fares.ts`
+     *Pillars 3.1 and 3.3 — moves 1 (density), 5 (consequence).*
+
+475. **`minStreetLengthM: 24` guarantees quiet streets, so put the life
+     there.** *"Streets shorter than this carry no traffic: a yard is not a
+     road."* That is a correct rule and it is also a free gift: every short
+     street in the district is permanently, deterministically quiet. So that
+     is where the stall, the bench, the two people talking and the dog from
+     entry 319 belong — a deliberately quiet street rather than an
+     accidentally empty one, and a contrast that makes the busy road read as
+     busy.
+     *small* — `packages/world/src/district/generate.ts`, `world/life/Crowd.tsx`
+     *Pillar 3.1 — moves 1 (density), 4 (verbs).*
+
+476. **A lane is a ring, so nothing on the road ever arrives anywhere.** ★
+     The ring is the right engineering — it makes spacing one calculation and
+     sixteen masses read as a city — and its cost is that no vehicle has a
+     destination. One exception is enough to hide it: a delivery van that
+     leaves the ring, stops outside the grocer, holds for forty seconds with
+     its back doors open while somebody unloads, and rejoins. The stop
+     behaviour is the gap rule it already obeys, the loading pose is entry
+     470's open doors, and it pays for itself twice by making entry 122's
+     delivery arrive from somewhere.
+     *medium* — `packages/sim/src/transit/traffic.ts`, `apps/client/src/world/transit/`
+     *Pillars 3.1 and 3.3 — moves 4 (verbs), 5 (consequence).*
+
+477. **Every vehicle has a head lamp colour, a tail lamp colour and a lamp
+     instance, and none of them light up.** ★
+     `VEHICLE_SHAPE.headLampColour` is `#f2e3b8` and `tailLampColour` is
+     `#b4463a`; `fleet.ts` keeps `LAMPS_PER_VEHICLE` in its own instanced
+     mesh. And `districtMaterials.ts` already has a `glow` batch which *"is
+     not drawn at all while the lamps are off, and its opacity is the dusk's
+     own strength, so a window does not snap on at 18:42"*. Put the vehicle
+     lamps in that batch. Two lit dots per car at dusk, fading up with the
+     same dusk value as the windows, is the cheapest night traffic that
+     exists and it reuses a mechanism built and tuned for something else.
+     *small* — `apps/client/src/world/transit/fleet.ts`, `world/districtMaterials.ts`
+     *Pillars 3.1 and 3.10 — moves 1 (density), 2 (light).*
+
+478. **Write the draw-call budget down where a test can read it.** `fleet.ts`
+     states that the street's budget is 40 and the district spends 21. That
+     number is the reason 467 is safe, and it lives in a comment. Move it to
+     `packages/content/src/performance.ts` beside the frame-rate ladder, and
+     have a test count the district's batches and fail if the total exceeds
+     it. Then every future density argument — dressing, crowd, traffic, signs
+     — is settled by arithmetic instead of by nerve, which is what entry 467
+     needs if anyone is to dare raise it.
+     *small* — `packages/content/src/performance.ts`, `tools/guards/`
+     *Pillar 3.1 — moves nothing directly; makes 348, 353 and 467 safe to do.*

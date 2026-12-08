@@ -2125,3 +2125,16 @@ Five, with what each adds and roughly how big it is.
   under the nose would finish it and is twelve triangles. Small, but it
   wants the founder's eye first: a mouth is the one feature that starts
   implying expression, and the cast's own art does not draw one.
+
+## Lane F, 8 December — after the forecourt
+
+- **A vehicle you own should be felt in the flat, not only in the garage.**
+  The moment lane W can stand a bought bicycle at the kerb, the HUD's way-out
+  panel should name it: "Your bicycle, at the kerb". Half a day, and it is
+  the difference between owning a record and owning a thing.
+- **A rung you can save towards.** The forecourt says "Short by 1,400 Coin"
+  and offers the Work screen. It could also offer to mark one as the thing
+  you are saving for, and the Wallet could count down to it. One day, and it
+  turns a price into a goal.
+- **Sell one back.** `sellVehicle` exists in the sim and nothing calls it.
+  Two hours of screen for a flow the economy already supports.

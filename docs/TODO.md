@@ -4143,7 +4143,19 @@ lane W, and it is named rather than quietly skipped.
       permit and level you really hold, the three beats the shift will
       really run, and the rung above, derived from the real ladder rather
       than authored (`e5b4fba`).
-- [ ] **2. The vehicle marketplace. BLOCKED on lane W.**
+- [x] **2. The vehicle marketplace.** Unblocked by the coordinator's §8 and
+      lane W's `owning.ts`, and built the same session (`724dad5`): one
+      dealer, the categories as a filter, everything listed with the reason
+      rather than a dead button, inspect → confirm → pay → receipt naming
+      the kerb outside Number 14, and the garage persisted on its own key.
+      The founder's three are proved by `tests/e2e/forecourt.spec.ts`, and
+      the double-press test was watched going red with the request id
+      broken on purpose before it was kept.
+- [x] **The journey itself.** `tests/e2e/first-journey.spec.ts` walks the
+      founder's own sentence — flat, phone, a job, a shop, a purchase, home
+      — using only controls a player can see, at all four playing sizes
+      (`bfeb2d3`).
+- [ ] ~~**2. The vehicle marketplace. BLOCKED on lane W.**~~
       `docs/VEHICLE-CONTRACT.md` has been waiting since `fb91f9b` for five
       answers: the two data shapes, that `buyVehicle(vehicleId)` is the
       whole intent, whether a vehicle goes through `buyItem`, where a bought
@@ -4152,13 +4164,21 @@ lane W, and it is named rather than quietly skipped.
       reply away, not a disagreement. Nothing is built until it lands.
 - [ ] **The contextual interaction panel. BLOCKED on lane W.**
       `docs/INTERACTION-CONTRACT.md`, same shape, same wait.
-- [ ] **4. The phone as the hub.** Nine apps, all real, all walked by
+- [ ] **4. The phone as the hub.** Ten apps, all real, all walked by
       `tests/e2e/phone.spec.ts`. Next for it: the Wallet's ledger beyond the
       balance, and Work's standing on the Work tile rather than inside it.
 - [ ] **Careers, the rest.** A pay rise for a rung climbed is a rule, so it
       belongs in `packages/sim` and is lane W's to grant; the screen is ready
       to show it. Skills do not exist as data yet — nothing on screen
       pretends they do.
-- [ ] `apps/client/src/hud/FlatTabs.tsx` has no importer left. Lane F did
-      not write it and does not delete what it did not write: the
-      coordinator's call.
+- [x] `FlatTabs.tsx` and `BlockButton.tsx`: deleted by the coordinator in
+      `9885ea6`, which is where that call belonged.
+- [ ] **A bought vehicle standing at the kerb.** The receipt says it is
+      outside Number 14 because that is the rule; nothing in the world shows
+      it yet. No line was added to the HUD's way-out panel on purpose — a
+      player who walked out to an empty kerb would have been told something
+      false. Lane W has been asked; it is one commit when the garage can
+      place one.
+- [ ] **The dealer's own door on the Row.** `go('forecourt')` is the whole
+      call when it lands. Until then the forecourt is reachable from the
+      phone only.

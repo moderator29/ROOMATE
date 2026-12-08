@@ -1,0 +1,518 @@
+[
+  {
+    "id": "market-row-clinic",
+    "name": "The White Room",
+    "line": "Appointments run late. Bring patience.",
+    "kind": "clinic",
+    "district": "Market Row",
+    "opensAt": "06:00",
+    "closesAt": "23:00",
+    "verbs": [
+      "Register",
+      "See a doctor",
+      "Collect medicine",
+      "Check health"
+    ],
+    "regular": {
+      "name": "Mara",
+      "line": "Human receptionist. Knows who arrived first."
+    }
+  },
+  {
+    "id": "market-row-bank",
+    "name": "The Counting Room",
+    "line": "The numbers are checked twice.",
+    "kind": "bank",
+    "district": "Market Row",
+    "opensAt": "08:00",
+    "closesAt": "18:00",
+    "verbs": [
+      "Deposit Coins",
+      "Withdraw Coins",
+      "Transfer Coins",
+      "Check balance"
+    ],
+    "regular": {
+      "name": "Bram",
+      "line": "Raccoon clerk. Keeps every receipt."
+    }
+  },
+  {
+    "id": "market-row-library",
+    "name": "The Quiet Shelf",
+    "line": "Most books come back eventually.",
+    "kind": "library",
+    "district": "Market Row",
+    "opensAt": "08:00",
+    "closesAt": "21:00",
+    "verbs": [
+      "Borrow a book",
+      "Read",
+      "Return a book",
+      "Use a desk"
+    ],
+    "regular": {
+      "name": "Ivo",
+      "line": "Human librarian. Dislikes folded pages."
+    }
+  },
+  {
+    "id": "market-row-gym",
+    "name": "The Iron Floor",
+    "line": "The mirrors are not flattering.",
+    "kind": "gym",
+    "district": "Market Row",
+    "opensAt": "05:00",
+    "closesAt": "23:00",
+    "verbs": [
+      "Lift weights",
+      "Run on a treadmill",
+      "Stretch",
+      "Train with a coach"
+    ],
+    "regular": {
+      "name": "Kett",
+      "line": "Dog trainer. Counts every repetition."
+    }
+  },
+  {
+    "id": "market-row-salon",
+    "name": "The Good Comb",
+    "line": "The chair has seen better days.",
+    "kind": "salon",
+    "district": "Market Row",
+    "opensAt": "09:00",
+    "closesAt": "20:00",
+    "verbs": [
+      "Get a haircut",
+      "Change hairstyle",
+      "Browse styles",
+      "Book a chair"
+    ],
+    "regular": {
+      "name": "Nell",
+      "line": "Human stylist. Rarely impressed."
+    }
+  },
+  {
+    "id": "market-row-watch-house",
+    "name": "The Watch House",
+    "line": "Someone is always filing a report.",
+    "kind": "watch-house",
+    "district": "Market Row",
+    "opensAt": "07:00",
+    "closesAt": "23:00",
+    "verbs": [
+      "Report an incident",
+      "Ask for directions"
+    ],
+    "regular": {
+      "name": "Pell",
+      "line": "Human officer. Has a very small desk."
+    }
+  },
+  {
+    "id": "market-row-depot",
+    "name": "The Back Depot",
+    "line": "Deliveries rarely arrive together.",
+    "kind": "depot",
+    "district": "Market Row",
+    "opensAt": "06:00",
+    "closesAt": "22:00",
+    "verbs": [
+      "Check delivery notices",
+      "Ask about a parcel"
+    ],
+    "regular": {
+      "name": "Tuck",
+      "line": "Raccoon porter. Knows every loading bay."
+    }
+  },
+  {
+    "id": "lampside-terminal",
+    "name": "The Night Terminal",
+    "line": "The last bus is never the last bus.",
+    "kind": "terminal",
+    "district": "Lampside",
+    "opensAt": "00:00",
+    "closesAt": "23:59",
+    "verbs": [
+      "Buy a ticket",
+      "Check departures",
+      "Board a bus",
+      "Plan a journey"
+    ],
+    "regular": {
+      "name": "Orla",
+      "line": "Human dispatcher. Knows the delays."
+    }
+  },
+  {
+    "id": "lampside-bank",
+    "name": "The Coin Counter",
+    "line": "Open late. The queues are shorter.",
+    "kind": "bank",
+    "district": "Lampside",
+    "opensAt": "10:00",
+    "closesAt": "02:00",
+    "verbs": [
+      "Withdraw Coins",
+      "Deposit Coins",
+      "Transfer Coins",
+      "Check transactions"
+    ],
+    "regular": {
+      "name": "Venn",
+      "line": "Human teller. Prefers quiet customers."
+    }
+  },
+  {
+    "id": "lampside-club",
+    "name": "The Low Ceiling",
+    "line": "Nobody comes here for the ceiling.",
+    "kind": "club",
+    "district": "Lampside",
+    "opensAt": "19:00",
+    "closesAt": "05:00",
+    "verbs": [
+      "Dance",
+      "Order a drink",
+      "Meet someone",
+      "Join the crowd"
+    ],
+    "regular": {
+      "name": "Rook",
+      "line": "Raccoon DJ. Never explains the playlist."
+    }
+  },
+  {
+    "id": "lampside-bar",
+    "name": "The Last Glass",
+    "line": "The stools wobble. The drinks do not.",
+    "kind": "bar",
+    "district": "Lampside",
+    "opensAt": "17:00",
+    "closesAt": "04:00",
+    "verbs": [
+      "Order a drink",
+      "Sit at the bar",
+      "Talk to regulars",
+      "Play a bar game"
+    ],
+    "regular": {
+      "name": "Doss",
+      "line": "Dog bartender. Remembers every order."
+    }
+  },
+  {
+    "id": "lampside-cafe",
+    "name": "The Corner Cup",
+    "line": "Breakfast is served well after noon.",
+    "kind": "cafe",
+    "district": "Lampside",
+    "opensAt": "07:00",
+    "closesAt": "01:00",
+    "verbs": [
+      "Order a meal",
+      "Buy a drink",
+      "Sit by the window",
+      "Meet a friend"
+    ],
+    "regular": {
+      "name": "Sella",
+      "line": "Human cook. Keeps the place running."
+    }
+  },
+  {
+    "id": "lampside-watch-house",
+    "name": "The Night Watch",
+    "line": "The paperwork never sleeps.",
+    "kind": "watch-house",
+    "district": "Lampside",
+    "opensAt": "06:00",
+    "closesAt": "23:59",
+    "verbs": [
+      "Report a disturbance",
+      "Ask for assistance"
+    ],
+    "regular": {
+      "name": "Hobb",
+      "line": "Human officer. Has heard every excuse."
+    }
+  },
+  {
+    "id": "lampside-workshop",
+    "name": "The Bent Spanner",
+    "line": "Repairs take as long as they take.",
+    "kind": "workshop",
+    "district": "Lampside",
+    "opensAt": "10:00",
+    "closesAt": "23:00",
+    "verbs": [
+      "Ask for a repair",
+      "Check a job notice"
+    ],
+    "regular": {
+      "name": "Mott",
+      "line": "Raccoon mechanic. Keeps spare parts everywhere."
+    }
+  },
+  {
+    "id": "the-green-clinic",
+    "name": "The Field Clinic",
+    "line": "The waiting room faces the trees.",
+    "kind": "clinic",
+    "district": "The Green",
+    "opensAt": "07:00",
+    "closesAt": "22:00",
+    "verbs": [
+      "Register",
+      "See a doctor",
+      "Collect medicine",
+      "Check health"
+    ],
+    "regular": {
+      "name": "Edda",
+      "line": "Human nurse. Keeps the windows open."
+    }
+  },
+  {
+    "id": "the-green-terminal",
+    "name": "The Green Stop",
+    "line": "There is shelter when it rains.",
+    "kind": "terminal",
+    "district": "The Green",
+    "opensAt": "00:00",
+    "closesAt": "23:59",
+    "verbs": [
+      "Buy a ticket",
+      "Check departures",
+      "Board a bus",
+      "Plan a journey"
+    ],
+    "regular": {
+      "name": "Nim",
+      "line": "Dog attendant. Watches the timetable."
+    }
+  },
+  {
+    "id": "the-green-park",
+    "name": "The Long Lawn",
+    "line": "There is room if nobody spreads out.",
+    "kind": "park",
+    "district": "The Green",
+    "opensAt": "05:00",
+    "closesAt": "23:00",
+    "verbs": [
+      "Walk the paths",
+      "Sit on a bench",
+      "Feed the birds",
+      "Meet a friend"
+    ],
+    "regular": {
+      "name": "Aven",
+      "line": "Human groundskeeper. Picks up after everyone."
+    }
+  },
+  {
+    "id": "the-green-pitch",
+    "name": "The Open Pitch",
+    "line": "The goalposts are slightly uneven.",
+    "kind": "pitch",
+    "district": "The Green",
+    "opensAt": "06:00",
+    "closesAt": "22:00",
+    "verbs": [
+      "Play a match",
+      "Join a team",
+      "Practise shooting",
+      "Watch a game"
+    ],
+    "regular": {
+      "name": "Brin",
+      "line": "Raccoon coach. Takes friendly matches seriously."
+    }
+  },
+  {
+    "id": "the-green-lecture-hall",
+    "name": "The Stone Hall",
+    "line": "Hard seats. Longer lessons.",
+    "kind": "lecture-hall",
+    "district": "The Green",
+    "opensAt": "08:00",
+    "closesAt": "20:00",
+    "verbs": [
+      "Attend a lecture",
+      "Take a class",
+      "Sit an exam",
+      "Read the noticeboard"
+    ],
+    "regular": {
+      "name": "Teren",
+      "line": "Human lecturer. Uses the whole board."
+    }
+  },
+  {
+    "id": "the-green-depot",
+    "name": "The Garden Shed",
+    "line": "The tools are never where they belong.",
+    "kind": "depot",
+    "district": "The Green",
+    "opensAt": "06:00",
+    "closesAt": "19:00",
+    "verbs": [
+      "Check work notices",
+      "Ask for a tool"
+    ],
+    "regular": {
+      "name": "Pip",
+      "line": "Dog grounds worker. Guards the wheelbarrow."
+    }
+  },
+  {
+    "id": "the-green-laundrette",
+    "name": "The Spin Room",
+    "line": "One machine is always out of order.",
+    "kind": "laundrette",
+    "district": "The Green",
+    "opensAt": "06:00",
+    "closesAt": "23:00",
+    "verbs": [
+      "Wash clothes",
+      "Use a dryer"
+    ],
+    "regular": {
+      "name": "Ludo",
+      "line": "Human attendant. Knows which machine works."
+    }
+  },
+  {
+    "id": "saltmere-terminal",
+    "name": "The Ferry House",
+    "line": "The crossing depends on the water.",
+    "kind": "terminal",
+    "district": "Saltmere",
+    "opensAt": "05:00",
+    "closesAt": "01:00",
+    "verbs": [
+      "Buy a ticket",
+      "Check crossings",
+      "Board a ferry",
+      "Plan a journey"
+    ],
+    "regular": {
+      "name": "Caro",
+      "line": "Human ticket clerk. Watches the tide."
+    }
+  },
+  {
+    "id": "saltmere-bank",
+    "name": "The Harbour Bank",
+    "line": "The queue moves at its own pace.",
+    "kind": "bank",
+    "district": "Saltmere",
+    "opensAt": "08:00",
+    "closesAt": "17:00",
+    "verbs": [
+      "Deposit Coins",
+      "Withdraw Coins",
+      "Transfer Coins",
+      "Check balance"
+    ],
+    "regular": {
+      "name": "Dren",
+      "line": "Raccoon teller. Keeps the counter spotless."
+    }
+  },
+  {
+    "id": "saltmere-workshop",
+    "name": "The Rope Shed",
+    "line": "Everything here needs tying down.",
+    "kind": "workshop",
+    "district": "Saltmere",
+    "opensAt": "07:00",
+    "closesAt": "20:00",
+    "verbs": [
+      "Repair equipment",
+      "Learn a trade",
+      "Take a work order",
+      "Collect a repair"
+    ],
+    "regular": {
+      "name": "Vara",
+      "line": "Human craftworker. Measures twice."
+    }
+  },
+  {
+    "id": "saltmere-cafe",
+    "name": "The Salt Table",
+    "line": "The chairs are better than the view.",
+    "kind": "cafe",
+    "district": "Saltmere",
+    "opensAt": "06:00",
+    "closesAt": "21:00",
+    "verbs": [
+      "Order a meal",
+      "Buy a drink",
+      "Sit outside",
+      "Meet a neighbour"
+    ],
+    "regular": {
+      "name": "Oren",
+      "line": "Dog server. Knows the regulars by sound."
+    }
+  },
+  {
+    "id": "saltmere-gym",
+    "name": "The Heavy Room",
+    "line": "The floor has stopped complaining.",
+    "kind": "gym",
+    "district": "Saltmere",
+    "opensAt": "05:00",
+    "closesAt": "23:00",
+    "verbs": [
+      "Lift weights",
+      "Run on a treadmill",
+      "Stretch",
+      "Train with a coach"
+    ],
+    "regular": {
+      "name": "Kelm",
+      "line": "Human trainer. Keeps a strict timetable."
+    }
+  },
+  {
+    "id": "saltmere-watch-house",
+    "name": "The Dock Watch",
+    "line": "Lost property fills the back room.",
+    "kind": "watch-house",
+    "district": "Saltmere",
+    "opensAt": "06:00",
+    "closesAt": "23:00",
+    "verbs": [
+      "Report an incident",
+      "Claim lost property"
+    ],
+    "regular": {
+      "name": "Sorn",
+      "line": "Human officer. Labels everything."
+    }
+  },
+  {
+    "id": "saltmere-depot",
+    "name": "The Cargo Shed",
+    "line": "Some boxes have been here for weeks.",
+    "kind": "depot",
+    "district": "Saltmere",
+    "opensAt": "06:00",
+    "closesAt": "22:00",
+    "verbs": [
+      "Check cargo notices",
+      "Ask about a delivery"
+    ],
+    "regular": {
+      "name": "Rell",
+      "line": "Raccoon dockworker. Knows every crate."
+    }
+  }
+]

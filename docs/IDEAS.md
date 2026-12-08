@@ -1552,3 +1552,27 @@ Five, cheapest first. None is in flight; all need a yes.
   noise is what a player notices. Making the sound a condition of merge is a
   process change rather than a feature, and it is how the sound row stops
   being last for the fourth week running. Tiny.
+
+## Suggestions lane, 8 December, the transport and sound pass
+
+- **Seven bus stops for twenty-eight instances.** The Loop's stops are named
+  and timetabled in content and invisible in the world. A post, a plate, a
+  shelter and a bench are all existing kit parts in existing batches, so the
+  whole route becomes visible from the pavement for no new draw call. Small,
+  and it is the clearest "the city connects to something" available.
+- **A vehicle that leaves without you.** The timetable exists; nothing in
+  the game can be missed. One comparison against the sim clock turns a
+  schedule into a reason to hurry, and it is the first time the expensive
+  fare will feel like a choice. Small.
+- **Eight regulars out of three hundred citizens.** Same seed slot, same
+  hour, a name and one line each. Knowing eight faces is what makes a street
+  somebody's own, and it is eight rows in a content file on top of the crowd
+  we already simulate. Medium.
+- **Let the loser of a contention react.** The sim resolves two raccoons
+  wanting one chair silently and correctly. A glance, a pause and a line
+  before the second choice turns a scheduling detail into the moment a player
+  screenshots. Small.
+- **Hour beds for the room tone.** The flat sounds like a room and never like
+  a time of day, and the blending machinery that would carry four hour beds
+  is already written and tested. Medium, and it is most of what "sound: not
+  started" actually means indoors.

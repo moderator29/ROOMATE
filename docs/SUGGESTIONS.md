@@ -2848,3 +2848,183 @@ already built.
      sound; between them they are four entries in `audio/sounds.ts` and the
      start of the row that currently reads "not started".
      *medium* — `apps/client/src/scene/props/kinds/`, `audio/sounds.ts`, `packages/sim/src/`
+
+---
+
+# Batch 16 — transport as a place, regulars, and the sound row (362–375)
+
+Written 2026-12-08, late. Fourteen entries, still aimed at the scorecard in
+`docs/STUDY.md`: transport ("a cost and a fade"), crowds and services, and
+sound ("not started"). As with batch 15 these are read out of the transit
+data, the crowd tuning and the audio package rather than off a screenshot,
+so each one names the numbers it is arguing with.
+
+## Transport: the data is built, the place is not
+
+362. **The Loop has seven named stops and not one of them exists in the
+     world.** ★
+     `packages/content/src/transit/routes.ts` carries Late Corner, Crate
+     Steps, Thread Corner, Hall Steps, Works End, Long Room Gate and Block
+     Gate, each with a position and a timetable. On the pavement they are
+     nothing. A stop is four parts the district kit already has — a `post`, a
+     `sign` plate carrying the route name, an `awning` box for a shelter and
+     a `bench` — so seven stops is about twenty-eight instances in the four
+     batches that are already drawn, which is **zero new draw calls**. Add a
+     waiting-bank station per stop (entry 347) and the hour curve puts people
+     under the shelters at the hours the roles say they travel. The Loop goes
+     from a menu entry to a thing you can see from your own doorstep.
+     *medium* — `apps/client/src/world/transit/`, `packages/world/src/district/generate.ts`
+
+363. **You pay for a ride and then watch a panel.** ★
+     `world/transit/KerbCar.tsx` already does the hard half well: the vehicle
+     comes up the street as the wait counts down and stands at the kerb, from
+     the same eleven-box fleet geometry as the street traffic. Then the fare
+     is taken, `JarDrop.tsx` counts it out of the purse properly, and the
+     journey itself is `PlaceTransition` — a hold with a word on it. The
+     missing beat is the one the founder keeps pointing at: the door, the
+     step in, the camera settling at a window seat, the instanced street
+     sliding past at the route's own speed, and the stop name spoken as it
+     arrives. The streaming plan in `DistrictView` and the timetable in
+     `routes.ts` are both already there; what is missing is a thirty-second
+     scene that uses them.
+     *large* — `apps/client/src/world/transit/`, `screens/transit/KerbScreen.tsx`
+
+364. **A check-in hall is a row of desks each with its own queue, and that is
+     a count, not a model.** ★
+     Reference `35`, read as numbers: four desks along one edge, each with
+     `CROWD.queue.maxLength` of 5 at `spacingMetres` 0.9 — twenty people
+     waiting in four lines, which is the single densest crowd in the game and
+     needs no pathing because a queue is an array. Behind them three seating
+     banks of six, about a third occupied, with groups of two and three
+     (`docs/STUDY.md` E1) rather than evenly spread. Planting between the
+     desks, and the belt along the back as one long box. Everything here is
+     existing kit, existing crowd meshes and existing queue tuning.
+     *large* — `apps/client/src/world/venue/`, `packages/world/src/district/crowdGround.ts`
+
+365. **Nothing in ROOMATE can be missed, and the timetable is already
+     written.** ★
+     `routes.ts` holds stops and times, and the Loop runs on a headway. A
+     vehicle that leaves without you — because you stopped to do a chore, or
+     took the stairs — is the cheapest possible proof that the world is not
+     waiting for the player, and it costs one comparison against the sim
+     clock plus a line of copy and a disappointed sound. It also makes the
+     Flag's higher fare mean something for the first time: you pay it because
+     you missed the cheap one.
+     *medium* — `packages/sim/src/transit/`, `apps/client/src/screens/transit/KerbScreen.tsx`
+
+366. **A district should be identifiable from one frame, and the parameters
+     for that already exist.** ★
+     `DistrictDef` carries `palette`, `dressing`, `mix` and `lots`
+     (`packages/world/src/district/types.ts`), which is everything
+     `docs/STUDY.md` A5 asks for — palette, density, signage height, how
+     clean. Market Row is the only district that has ever had values. Give
+     the two that currently sit on the map at `status: 'listed'` their own
+     numbers — one denser, taller and grubbier; one lower, greener and
+     emptier — and the fare from entry 327 buys a visibly different place
+     rather than the same street with a different name. Generated, so the
+     cost is tuning rather than modelling.
+     *medium* — `packages/content/src/city/places.ts`, `content/city/market-row.ts`
+
+## People: regulars, contention, and binds
+
+367. **Three hundred people and not one of them is somebody you recognise.**
+     ★
+     `CROWD.population` is 300 and `CITIZEN_ROLES` gives them six shapes of
+     day, which is a genuinely good simulation of a population and a poor
+     simulation of a neighbourhood. Pick **eight** of them off the seed as
+     regulars: the same slot every day, a name, one line they say, the same
+     route at the same hour, and a face from the head variants in entry 339.
+     The woman who sweeps the step at seven. The man who is always at the
+     stall at noon. After three days a player knows them, and knowing eight
+     people is what turns a street into "my street" — for eight names in a
+     content file.
+     *medium* — `packages/content/src/city/crowd.ts`, `packages/sim/src/ai/crowd/citizens.ts`
+
+368. **Two roommates want the same chair and the game resolves it in
+     silence.** ★
+     `packages/sim/src/ai/reservations.ts` says it plainly in its own header:
+     *"anything already claimed scores zero in `decide`, so the second
+     raccoon picks something else rather than queueing in the doorway"*. That
+     is correct simulation and it throws away the exact moment
+     `docs/STUDY.md` B3 says players screenshot. Let the loser react before
+     it re-decides: a look at the chair, a half-second pause, one line over
+     the head, then off to the second choice. The contention is already
+     computed — all that is missing is that it is ever visible.
+     *small* — `packages/sim/src/ai/reservations.ts`, `apps/client/src/hud/SpeechLayer.tsx`
+
+369. **Needs that argue with each other need one line, not two bars.**
+     `docs/STUDY.md` B4: hungry and broke, tired and the bed is taken. The
+     simulation already produces both binds — the purse can be short of the
+     cheapest meal, and the bed blacklist is real enough to have caused a
+     bug. What a player sees is two meters that are both low, which reads as
+     a status screen rather than a problem. One line in the HUD that names
+     the bind — *nothing in the larder and nothing in the purse* — is the
+     difference between a simulation and a predicament, and it is a rule over
+     state we already hold.
+     *small* — `apps/client/src/hud/NeedsPanel.tsx`, `packages/content/src/needs.ts`
+
+370. **Readability at the landscape camera is a silhouette problem.** ★
+     `docs/STUDY.md` C3 and reference `20`: many people at once, and you can
+     still read what is happening. Our crowd is five instanced meshes sharing
+     one body, so twenty people in frame are twenty identical masses at
+     identical height. Two instance-level changes fix it without a new mesh:
+     a height scale from three values rather than one, and one of three
+     carried shapes — a box, a bag, a lead — on a socket. Both ride the
+     instance matrix, so the cost is nothing and the frame goes from a
+     pattern to a crowd.
+     *small* — `apps/client/src/world/life/Crowd.tsx`
+
+## Sound: the row that reads "not started"
+
+371. **The five street verbs need five sounds, and shipping them silent is
+     how the row stays empty.** ★
+     Entry 352 proposes sit, bin, buy, cross and check your Coin. Each one
+     has an obvious, cheap, generated sound: a bench creak, a lid and a
+     thump, a counter chime over the till we already have, a crossing beeper
+     that stops when the light changes, and three button taps with a receipt
+     flutter. `audio/sounds.ts` holds twenty-eight ids and the generator
+     (`pnpm audio:sounds`) makes them all, so this is five table rows and one
+     recipe each — and it is `CLAUDE.md` §13 for five of the game's most
+     repeated interactions.
+     *small* — `apps/client/src/audio/sounds.ts`, `tools/audio/make-sounds.ts`
+
+372. **The ride wants four sounds and no music.** ★
+     For entry 363: a door, an idle that pitches with the speed, the stop
+     called out, and the fare. The reason it wants no music is that a journey
+     is the one place in a game where a player's attention is deliberately
+     idle, and filling it with a tune is what makes a ride feel like a
+     loading screen. Engine, street, stop, done.
+     *small* — `apps/client/src/audio/sounds.ts`, `world/transit/`
+
+373. **The flat sounds like a room and never like an hour.** ★
+     `audio/roomTone.ts` is good work — four beds blended by where the
+     raccoon is standing, weights always summing to one, bleeding through a
+     doorway a metre early. It has no time dimension at all, so three in the
+     morning in the kitchen sounds exactly like three in the afternoon.
+     Four hour beds, crossfaded by the same machinery: a radio through a wall
+     and a kettle at breakfast; traffic hum in the afternoon; a television
+     next door in the evening; the fridge and a pipe knocking at night.
+     `dayGrade.ts` already turns the hour into a number for the picture, so
+     the input exists.
+     *medium* — `apps/client/src/audio/roomTone.ts`, `audio/dayGrade.ts`
+
+374. **You should hear somebody before you see them.** A crowd member
+     crossing into the near tier at 34 metres is currently silent until they
+     are in frame; a keeper notices you at `queue.joinMetres` of 9 and says
+     nothing. One footstep pair on tier promotion, panned by angle, and one
+     greeting line when the counter's radius is crossed, is how a street
+     stops feeling like a diorama you are alone in — and both triggers are
+     events the simulation already fires.
+     *small* — `apps/client/src/world/life/Crowd.tsx`, `world/venue/useCounter.ts`
+
+## And one way to tell whether any of this worked
+
+375. **One canonical frame, captured every night.** ★
+     "Level two" and "level ten" cannot be argued about from memory. Pick a
+     single frame — the junction at dusk, the crowd at the evening peak, the
+     lit signs on — and capture it at 844x390 into `docs/screens/bench/` with
+     the date in the filename, every night, as part of the shots run that
+     already exists. In a fortnight it is a filmstrip, and the founder can
+     see the distance travelled in one scroll instead of in a report. It is
+     the cheapest honest answer to the question he actually asked.
+     *small* — `tests/e2e/street-shots.spec.ts`, `docs/screens/bench/`

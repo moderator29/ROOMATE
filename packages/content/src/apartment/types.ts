@@ -174,7 +174,16 @@ export type ObjectKind =
   | 'laptop'
   | 'slippers'
   | 'basket'
-  | 'bin-bag';
+  | 'bin-bag'
+  /**
+   * The dirty version of the flat: the fifteen mess and damage states of
+   * `mess.ts`, each one an ordinary object placed on or beside the prop it
+   * spoils. Which state an object is is carried in its id, because fifteen
+   * members of this union for one sheet would be fifteen cases every other
+   * part of the game has to spell out; `messIdOf` reads it back and the
+   * scene's builder map is exhaustive over `MessId` instead.
+   */
+  | 'mess';
 
 export interface ObjectDef {
   readonly id: string;

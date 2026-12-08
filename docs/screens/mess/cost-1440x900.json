@@ -1,0 +1,11 @@
+{
+  "size": "1440x900",
+  "clean": {
+    "drawCalls": 139,
+    "triangles": 62614
+  },
+  "dirty": {
+    "drawCalls": 139,
+    "triangles": 70302
+  }
+}

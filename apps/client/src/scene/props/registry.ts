@@ -15,6 +15,7 @@ import * as rooms from './kinds/rooms.ts';
 import * as walls from './kinds/walls.ts';
 import * as clutter from './kinds/clutter.ts';
 import * as building from './kinds/building.ts';
+import * as mess from './kinds/mess.ts';
 
 export type PropBuilder = (object: InteriorObjectDef) => Part[];
 
@@ -70,4 +71,7 @@ export const BUILDERS: Record<ObjectKind, PropBuilder> = {
   laptop: clutter.laptop,
   slippers: clutter.slippers,
   basket: clutter.basket,
+
+  /** The fifteen mess and damage states; which one is in the object's id. */
+  mess: mess.mess,
 };

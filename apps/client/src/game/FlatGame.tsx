@@ -29,6 +29,7 @@ import {
   SEED_DISTRICT,
   interiorAt,
   levelOf,
+  messObjects,
   knockLine,
   neighbourAtDoor,
   type CharacterId,
@@ -131,6 +132,20 @@ export function FlatGame({
   const items = useThings((s) => s.items);
   const placements = useThings((s) => s.placements);
   const placed = useMemo(() => placedInFlat({ items, placements, nextId: 1 }), [items, placements]);
+  /*
+   * The dirty version of the flat.
+   *
+   * The household has had a cleanliness number since the first week and
+   * every prop in the flat was drawn clean whatever it said, so neglect was
+   * a bar on the HUD and nothing else. The washing up now piles in the
+   * sink, the bins overflow, the bed stays unmade — and a chore clears them
+   * again, because this is derived from the same number the chore moves.
+   * It goes through the flat's own merged prop path, so a filthy flat and a
+   * spotless one cost the same draw calls (`scene/props/mess.test.ts`).
+   */
+  const cleanliness = useGameStore((s) => s.household.cleanliness);
+  const mess = useMemo(() => messObjects({ cleanliness }), [cleanliness]);
+  const scenery = useMemo(() => [...placed, ...mess], [placed, mess]);
   const outfit = useMemo(() => outfitFrom({ items, placements, nextId: 1 }), [items, placements]);
   /*
    * What he is holding. `FEEL.md` §3: a thing picked up is in the paw from
@@ -382,7 +397,7 @@ export function FlatGame({
           motionRef={motion}
         />
       ) : (
-        <HouseScene focusRef={focus} interior={interior} extras={placed}>
+        <HouseScene focusRef={focus} interior={interior} extras={scenery}>
           <LocalPlayer
             characterId={characterId}
             start={start}

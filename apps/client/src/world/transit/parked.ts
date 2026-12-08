@@ -25,10 +25,13 @@ import type { DrawnVehicle } from './fleet.ts';
  * What is found parked on an ordinary street.
  *
  * The coach belongs to the Loop and the flag car turns up when a raccoon
- * raises a paw: neither is left standing at a kerb, so neither is in here.
+ * raises a paw: neither is left standing at a kerb. Two-wheelers are out
+ * for a different reason — the generator's parking bays are car-sized, and
+ * a bicycle lying in the middle of one reads as a mistake rather than as a
+ * bicycle. They want a rack, which is its own piece of work.
  */
 const PARKED_MIX: readonly VehicleKind[] = VEHICLE_KINDS.filter(
-  (kind) => kind.id !== 'coach' && kind.id !== 'flagcar',
+  (kind) => kind.class !== 'service' && kind.wheels === 4,
 );
 
 /** A small, stable hash of a string. Same answer on every device, forever. */
@@ -60,6 +63,14 @@ function parkedVehicle(record: DressingRecord): DrawnVehicle | null {
     facing: record.rotationY + ((hash >>> 16) % 2 === 0 ? 0 : Math.PI),
     kindId: kind.id,
     colour,
+    /*
+     * A parked car is not a car with the wheels indexed to zero. The hub
+     * sits where it stopped and the front pair is left a little over
+     * towards the kerb, both from the record's own id, so a row of them
+     * reads as cars somebody parked rather than as one car stamped out.
+     */
+    spin: ((hash >>> 4) % 360) * (Math.PI / 180),
+    steer: (((hash >>> 12) % 7) - 3) * 0.055,
   };
 }
 

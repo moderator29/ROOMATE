@@ -206,6 +206,7 @@ export function StreetScene({
         hours={sky.hour}
         parked={parked}
         walkersRef={walkers}
+        viewerRef={viewer}
       />
       <MarketStalls layout={MARKET_ROW_LAYOUT} market={MARKET_ROW_MARKET} />
       <VenueCounters layout={MARKET_ROW_LAYOUT} />

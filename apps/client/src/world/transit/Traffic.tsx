@@ -8,10 +8,9 @@
  * same seed gives the same street whatever device is drawing it.
  */
 
-import { useEffect, useMemo, useRef } from 'react';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
-import type { InstancedMesh } from 'three';
-import { TRAFFIC } from '@roomate/content';
+import { TRAFFIC, VEHICLE_SHAPE, vehicleKind } from '@roomate/content';
 import {
   createTraffic,
   seedTraffic,
@@ -20,19 +19,8 @@ import {
   type TrafficLane,
   type TrafficState,
 } from '@roomate/sim';
-import {
-  CABIN_GEOMETRY,
-  GLASS_MATERIAL,
-  HULL_GEOMETRY,
-  LAMPS_PER_VEHICLE,
-  VEHICLE_GEOMETRY,
-  VEHICLE_MATERIAL,
-  WHEEL_GEOMETRY,
-  WHEELS_PER_VEHICLE,
-  WHEEL_MATERIAL,
-  writeFleet,
-  type DrawnVehicle,
-} from './fleet.ts';
+import { FleetParts, useFleetHandle } from './FleetParts.tsx';
+import { setFleetCounts, writeFleet, type DrawnVehicle } from './fleet.ts';
 
 export interface TrafficSample {
   readonly moving: number;
@@ -63,10 +51,24 @@ export interface TrafficProps {
   readonly parked?: readonly DrawnVehicle[];
   /** Sim hour, 0 to 24. How much traffic is out follows it. */
   readonly hours: number;
+  /**
+   * Where the player is standing, read every frame.
+   *
+   * Only so a vehicle far down the Row can drop its bumper and its door
+   * seams: see `VEHICLE_SHAPE.detailM`. Nothing about the traffic's
+   * behaviour depends on where anybody is looking.
+   */
+  readonly viewerRef?: { readonly current: { readonly x: number; readonly z: number } };
   /** Raccoons the traffic must not hit, read every frame. */
   readonly walkersRef?: { readonly current: readonly { readonly x: number; readonly z: number }[] };
   /** For the harness read-out. Called at most a few times a second. */
   readonly onSample?: (sample: TrafficSample) => void;
+}
+
+/** The shortest way round from one heading to another, in radians. */
+function angleBetween(from: number, to: number): number {
+  const turn = (((to - from) % (Math.PI * 2)) + Math.PI * 3) % (Math.PI * 2) - Math.PI;
+  return turn;
 }
 
 /** Shared, so a caller with no parked cars does not make a new array a render. */
@@ -78,13 +80,21 @@ export function Traffic({
   hours,
   parked = EMPTY,
   walkersRef,
+  viewerRef,
   onSample,
 }: TrafficProps): React.JSX.Element {
-  /* Room for every parked vehicle as well, so a busy hour never pushes one
-     of them out of the fleet and leaves a gap at the kerb. The parked ones
-     take the first slots and are written once; the moving fleet has the
-     rest and is the only part rewritten each frame. */
+  /*
+   * Room for every parked vehicle as well, so a busy hour never pushes one
+   * of them out of the fleet and leaves a gap at the kerb.
+   *
+   * The moving fleet takes the first slots and is rewritten every frame;
+   * the parked rows take the rest, sorted by how far they are from the
+   * player and rewritten only when the player has walked a few metres.
+   * That order is what lets the renderer be told to stop part-way down the
+   * list: see `setFleetCounts`.
+   */
   const capacity = TRAFFIC.maxVehicles + parked.length;
+  const firstParked = TRAFFIC.maxVehicles;
   /* A street has eighteen lanes and the fleet is stepped every frame, so
      finding a vehicle's lane by scanning the list was forty searches of
      eighteen, sixty times a second, to answer a question that never
@@ -93,15 +103,27 @@ export function Traffic({
   /* Filled and emptied in place: a fresh array of vehicles every frame is
      rubbish for the collector to clear on a phone. */
   const moving = useRef<DrawnVehicle[]>([]);
-  const hull = useRef<InstancedMesh>(null);
-  const cabin = useRef<InstancedMesh>(null);
-  const glass = useRef<InstancedMesh>(null);
-  const wheel = useRef<InstancedMesh>(null);
-  const lamp = useRef<InstancedMesh>(null);
+  const fleetMeshes = useFleetHandle();
+  /*
+   * How far each vehicle's wheels have turned and how hard its front pair
+   * is over, kept by id between frames. Both are pictures of motion rather
+   * than part of it, so neither belongs in the sim: the wheels follow the
+   * metres covered, and the steer follows the change in heading when a
+   * vehicle takes a junction, easing back to straight on a straight road.
+   */
+  const spins = useRef(new Map<number, number>());
+  const steers = useRef(new Map<number, { facing: number; steer: number }>());
   const hoursRef = useRef(hours);
   const sampled = useRef(0);
   const movedM = useRef(0);
   const drawn = useRef<DrawnVehicle[]>([]);
+  /* Where the player stood when the parked rows were last sorted, and what
+     that sort found: how many are worth drawing at all, and how many of
+     those are near enough to wear their small parts. */
+  const sortedAt = useRef<{ readonly x: number; readonly z: number } | null>(null);
+  const parkedDrawn = useRef(parked.length);
+  const parkedNear = useRef(parked.length);
+  const byDistance = useRef<DrawnVehicle[]>([]);
 
   /*
    * The road is filled once, for the hour it is, so the player does not
@@ -124,22 +146,45 @@ export function Traffic({
     hoursRef.current = hours;
   }, [hours]);
 
-  /* The kerb, written once. Nothing parked moves, so nothing parked needs a
-     matrix composed for it sixty times a second. */
+  /*
+   * The kerb, sorted and written. Nothing parked moves, so nothing parked
+   * needs a matrix composed for it sixty times a second — only when the
+   * player has walked far enough for the order to be wrong.
+   */
+  const sortParked = useCallback(
+    (viewer: { readonly x: number; readonly z: number } | undefined): void => {
+      const order = byDistance.current;
+      order.length = 0;
+      for (const vehicle of parked) order.push(vehicle);
+      if (viewer !== undefined) {
+        order.sort(
+          (a, b) =>
+            Math.hypot(a.x - viewer.x, a.z - viewer.z) - Math.hypot(b.x - viewer.x, b.z - viewer.z),
+        );
+      }
+      let drawnCount = order.length;
+      let nearCount = order.length;
+      if (viewer !== undefined) {
+        drawnCount = 0;
+        nearCount = 0;
+        for (const vehicle of order) {
+          const away = Math.hypot(vehicle.x - viewer.x, vehicle.z - viewer.z);
+          if (away > VEHICLE_SHAPE.farM) break;
+          drawnCount += 1;
+          if (away < VEHICLE_SHAPE.detailM) nearCount += 1;
+        }
+      }
+      parkedDrawn.current = drawnCount;
+      parkedNear.current = nearCount;
+      writeFleet(fleetMeshes.current, order, firstParked, firstParked + order.length, viewer);
+      sortedAt.current = viewer === undefined ? null : { x: viewer.x, z: viewer.z };
+    },
+    [parked, firstParked, fleetMeshes],
+  );
+
   useEffect(() => {
-    writeFleet(
-      {
-        hull: hull.current,
-        cabin: cabin.current,
-        glass: glass.current,
-        wheel: wheel.current,
-        lamp: lamp.current,
-      },
-      parked,
-      0,
-      parked.length,
-    );
-  }, [parked]);
+    sortParked(viewerRef?.current);
+  }, [sortParked, viewerRef]);
 
   useFrame((_, delta) => {
     const walkers = walkersRef?.current ?? [];
@@ -156,29 +201,50 @@ export function Traffic({
       const lane = laneById.get(vehicle.laneId);
       if (lane === undefined) continue;
       const pose = vehiclePose(lane, vehicle);
+      const kind = vehicleKind(vehicle.kindId);
+      /* Radians the wheel has turned: the metres covered over its radius. */
+      const spin =
+        (spins.current.get(vehicle.id) ?? 0) + (vehicle.speedMps * delta) / kind.wheelRadius;
+      spins.current.set(vehicle.id, spin % (Math.PI * 2));
+      const was = steers.current.get(vehicle.id);
+      const turn = was === undefined ? 0 : angleBetween(was.facing, pose.facing);
+      const wanted = Math.max(-VEHICLE_SHAPE.steerMax, Math.min(VEHICLE_SHAPE.steerMax, turn * 4));
+      const eased =
+        (was?.steer ?? 0) +
+        (wanted - (was?.steer ?? 0)) * Math.min(1, delta * VEHICLE_SHAPE.steerEase);
+      steers.current.set(vehicle.id, { facing: pose.facing, steer: eased });
       fleet.push({
         x: pose.x,
         z: pose.z,
         facing: pose.facing,
         kindId: vehicle.kindId,
         colour: vehicle.colour,
+        spin,
+        steer: eased,
       });
       if (vehicle.speedMps > 0.4) going += 1;
       movedM.current += vehicle.speedMps * delta;
       if (vehicle.speedMps < 0.2) waiting += 1;
     }
     drawn.current = fleet;
-    writeFleet(
-      {
-        hull: hull.current,
-        cabin: cabin.current,
-        glass: glass.current,
-        wheel: wheel.current,
-        lamp: lamp.current,
-      },
-      fleet,
-      parked.length,
-      capacity,
+    const viewer = viewerRef?.current;
+    if (viewer !== undefined && parked.length > 0) {
+      const was = sortedAt.current;
+      if (
+        was === null ||
+        Math.hypot(viewer.x - was.x, viewer.z - was.z) > VEHICLE_SHAPE.detailStepM
+      ) {
+        sortParked(viewer);
+      }
+    }
+    writeFleet(fleetMeshes.current, fleet, 0, firstParked, viewer);
+    /* Only the slots with something near in them are drawn: the far half of
+       a hundred parked cars costs nothing, and their bumpers cost nothing
+       either. */
+    setFleetCounts(
+      fleetMeshes.current,
+      firstParked + parkedDrawn.current,
+      firstParked + parkedNear.current,
     );
 
     if (onSample === undefined) return;
@@ -193,33 +259,5 @@ export function Traffic({
     });
   });
 
-  return (
-    <group>
-      <instancedMesh
-        ref={hull}
-        args={[HULL_GEOMETRY, VEHICLE_MATERIAL, capacity]}
-        frustumCulled={false}
-      />
-      <instancedMesh
-        ref={cabin}
-        args={[CABIN_GEOMETRY, VEHICLE_MATERIAL, capacity]}
-        frustumCulled={false}
-      />
-      <instancedMesh
-        ref={glass}
-        args={[VEHICLE_GEOMETRY, GLASS_MATERIAL, capacity]}
-        frustumCulled={false}
-      />
-      <instancedMesh
-        ref={wheel}
-        args={[WHEEL_GEOMETRY, WHEEL_MATERIAL, capacity * WHEELS_PER_VEHICLE]}
-        frustumCulled={false}
-      />
-      <instancedMesh
-        ref={lamp}
-        args={[VEHICLE_GEOMETRY, VEHICLE_MATERIAL, capacity * LAMPS_PER_VEHICLE]}
-        frustumCulled={false}
-      />
-    </group>
-  );
+  return <FleetParts capacity={capacity} handle={fleetMeshes} />;
 }

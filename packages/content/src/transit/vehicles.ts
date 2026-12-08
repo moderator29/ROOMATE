@@ -12,6 +12,8 @@
  * `packages/sim/src/transit`; nothing here knows how a vehicle moves.
  */
 
+import { coins } from '../money.js';
+
 /**
  * How a vehicle is put together, as fractions of its own body.
  *
@@ -23,33 +25,181 @@
 export const VEHICLE_SHAPE = {
   /** The hull sits this many wheel radii off the road, so wheels show. */
   rideHeight: 0.62,
-  /** How far back the cabin slides, as a fraction of the body's length. */
-  setBack: 0.11,
   /** Cabin width, as a fraction of the body's. Narrower reads as a cabin. */
   cabinWidth: 0.84,
   /** The cabin is the paint, a shade down, so the two never look welded. */
   cabinShade: 0.88,
   /** The glass band's height, as a fraction of the cabin's. */
-  glassHeight: 0.52,
+  glassHeight: 0.58,
+  /**
+   * How long the glasshouse is, as a fraction of the cabin's.
+   *
+   * Over one: the band has to come through the cabin's raked ends, or the
+   * windscreen is paint and the car has windows down the sides only.
+   */
+  glassLength: 1.04,
   /** How far the glass stands proud of the cabin's sides, in metres. */
   glassProudM: 0.04,
   /** Lamp width, as a fraction of the body's. */
-  lampWidth: 0.72,
+  lampWidth: 0.17,
+  /** Lamp height, as a fraction of the body's. */
+  lampHeight: 0.15,
+  /** How far a lamp sits from the middle, as a fraction of the body's width. */
+  lampSpread: 0.27,
+  /** How far back from the very nose a lamp is set, as a fraction of length. */
+  lampInset: 0.06,
   /** Wheel width, as a fraction of its radius. */
   wheelWidth: 0.78,
   glassColour: '#2f3a42',
   wheelColour: '#2a2724',
   headLampColour: '#f2e3b8',
   tailLampColour: '#b4463a',
+
+  /**
+   * The wheel, which is the part that decides whether a shape in the road
+   * is a vehicle or a crate with squares painted on it.
+   *
+   * The tyre is turned on a lathe rather than stamped from a cylinder, so
+   * it has a tread band and a shoulder that rounds into the sidewall; the
+   * rim is a separate disc with a dozen spokes, a shade off white, which
+   * is also what makes a turning wheel read as turning rather than as a
+   * grey cylinder standing still.
+   */
+  rimRadius: 0.82,
+  /** Rim width, as a fraction of the tyre's, so a hub shows on both faces. */
+  rimWidth: 1.04,
+  rimColour: '#aaa69d',
+
+  /**
+   * The arch over each wheel: a flared fender, not a hole cut in the flank.
+   * Radii are fractions of the wheel's, width a fraction of the tyre's.
+   */
+  archInner: 1.12,
+  archOuter: 1.34,
+  archWidth: 1.5,
+  /** The fender is the paint, two shades down, so it reads as a lip. */
+  archShade: 0.84,
+
+  /** Bumpers: a bar at each end, below the lamps, proud of the paint. */
+  bumperHeight: 0.19,
+  bumperWidth: 0.82,
+  bumperDepthM: 0.09,
+  bumperDrop: 0.26,
+  bumperColour: '#4a463f',
+
+  /** The grille, between the headlamps and under them. */
+  grilleWidth: 0.34,
+  grilleHeight: 0.13,
+  /** How far under the lamps it sits, as a fraction of the body's height. */
+  grilleDrop: 0.02,
+  grilleColour: '#33302b',
+
+  /** Mirrors, at the front corners of the glasshouse. */
+  mirrorWidthM: 0.17,
+  mirrorHeightM: 0.08,
+  mirrorDepthM: 0.07,
+  /** Where along the cabin they stand, as a fraction of the cabin's length. */
+  mirrorAlong: 0.46,
+  /** How far below the middle of the cabin they hang, as a fraction of it. */
+  mirrorDrop: 0.16,
+  /**
+   * How wide the cabin is where a mirror stands, as a fraction of its
+   * widest. The glasshouse pulls in towards the windscreen, and a mirror
+   * hung off the widest point floats in the air beside the car.
+   */
+  mirrorStation: 0.8,
+
+  /**
+   * The seam between the doors: a shadow line down the flank, not a black
+   * stripe. Two a side, which is a front door and a back door.
+   */
+  doorSeamWidthM: 0.035,
+  doorSeamHeight: 0.66,
+  doorSeamShade: 0.7,
+  /** Where the two seams fall, as fractions of the body's length. */
+  doorSeams: [0.07, -0.19],
+
+  /**
+   * How far away a vehicle keeps its small parts, in metres.
+   *
+   * A rim, a fender, a bumper, a grille, a mirror and four door seams are
+   * eighteen of a vehicle's twenty-eight pieces and most of its triangles,
+   * and at thirty metres on a phone not one of them is a pixel wide. Past
+   * this the body, the glass, the wheels and the lamps carry it, which is
+   * the same trick the district plays with its own tiers.
+   */
+  detailM: 34,
+  /** How far the player walks before the parked rows are sorted again. */
+  detailStepM: 6,
+  /**
+   * How far down the Row a parked vehicle is drawn at all, in metres.
+   *
+   * Past this it is a few pixels of paint behind a row of nearer ones, and
+   * the Row is long enough to hold a hundred of them.
+   */
+  farM: 140,
+
+  /** A pickup's bed: where it stands, how high and how long. */
+  bedAlong: 0.2,
+  bedRise: 0.55,
+  bedHeight: 0.5,
+  bedLength: 0.42,
+  bedWallM: 0.09,
+
+  /** A two-wheeler's frame, as fractions of its own body. */
+  frameWidth: 0.42,
+  barWidthM: 0.62,
+  barHeight: 0.24,
+  saddleLength: 0.3,
+  /** How far a front wheel may turn, in radians. A park, not a handbrake turn. */
+  steerMax: 0.42,
+  /** How quickly the steer catches up with the road, per second. */
+  steerEase: 5,
 } as const;
 
 /** What a mass on the road is. The traffic mix picks between them by weight. */
-export type VehicleKindId = 'runabout' | 'wagon' | 'boxvan' | 'hauler' | 'coach' | 'flagcar';
+/**
+ * What a mass on the road is.
+ *
+ * The founder's categories, in his own order: a bicycle at the cheap end,
+ * a scooter, a motorcycle, then the cars from a city runabout up to a
+ * large four-by-four, then the working vehicles. Every one of them is a
+ * different set of dimensions and a different silhouette — a van is not a
+ * saloon in another colour, and the test below holds that.
+ *
+ * `flagcar` is the taxi: it is what turns up when a raccoon raises a paw,
+ * so it is the one car on the Row with a livery rather than a palette.
+ * `coach` belongs to the Loop. Neither is for sale.
+ */
+export type VehicleKindId =
+  | 'bicycle'
+  | 'scooter'
+  | 'motorcycle'
+  | 'compact'
+  | 'hatchback'
+  | 'sedan'
+  | 'family'
+  | 'suv'
+  | 'large-suv'
+  | 'pickup'
+  | 'van'
+  | 'delivery'
+  | 'coach'
+  | 'flagcar';
+
+/**
+ * What a vehicle is for, which is what decides where it is sold and who is
+ * seen in one. `service` is not for sale at any price.
+ */
+export type VehicleClass = 'cycle' | 'city' | 'family' | 'utility' | 'luxury' | 'service';
 
 export interface VehicleKind {
   readonly id: VehicleKindId;
-  /** Player-facing, two words at most. Only the hired kinds are ever shown. */
+  /** Player-facing, two words at most. */
   readonly label: string;
+  readonly class: VehicleClass;
+  /** Two wheels or four. A two-wheeler is drawn without a cabin. */
+  readonly wheels: 2 | 4;
   /** Body box, in metres: along the road, across it, and up. */
   readonly length: number;
   readonly width: number;
@@ -57,12 +207,44 @@ export interface VehicleKind {
   /** The cabin sits on top, shorter and narrower, for a cartoon silhouette. */
   readonly cabinLength: number;
   readonly cabinHeight: number;
+  /**
+   * How far back the cabin sits, as a fraction of the body's length.
+   *
+   * The single number that separates a saloon from a van: a long bonnet
+   * and a cabin set well back is a car, a cabin pushed to the nose with
+   * the body behind it is something that carries things.
+   */
+  readonly cabinSet: number;
+  /** Where the axles are, as a fraction of the length from the middle. */
+  readonly axleAlong: number;
   /** Wheel radius. Four of them, inset from the body corners. */
   readonly wheelRadius: number;
+  /**
+   * How much of the cabin is glazed, from its nose back, as a fraction.
+   *
+   * One for a car, where the whole greenhouse is windows. A fifth for a
+   * lorry, whose cabin is a tall box with a windscreen at the front of it
+   * and painted panel everywhere else — which is the difference between a
+   * van and a very tall estate.
+   */
+  readonly glassSpan: number;
+  /** An open back with sides, rather than a body all the way up. */
+  readonly bed?: boolean;
+  /** A two-wheeler with a guard over its front wheel. A bicycle has none. */
+  readonly mudguard?: boolean;
   /** Flat out, on a clear street. Traffic rarely reaches it. */
   readonly topSpeedKph: number;
   /** How common it is in ordinary traffic. Zero keeps it out of the mix. */
   readonly trafficWeight: number;
+  /**
+   * What it costs, in minor units of Coins — the only form a price ever
+   * takes in this repository, so nothing lands on a remainder.
+   *
+   * The founder's ladder: a few hundred for a bicycle, six figures for the
+   * top of the range, and nothing near the top inside a new player's
+   * reach. Zero means it is not for sale at all.
+   */
+  readonly priceMinor: number;
   /** Body colours this kind comes in. Flat Lambert, matte, no gloss. */
   readonly colours: readonly string[];
 }
@@ -74,83 +256,274 @@ export interface VehicleKind {
  */
 export const VEHICLE_KINDS: readonly VehicleKind[] = [
   {
-    id: 'runabout',
-    label: 'Runabout',
-    length: 3.5,
-    width: 1.7,
-    height: 0.82,
-    cabinLength: 1.9,
-    cabinHeight: 0.62,
-    wheelRadius: 0.3,
-    topSpeedKph: 42,
-    trafficWeight: 34,
+    id: 'bicycle',
+    label: 'Bicycle',
+    class: 'cycle',
+    wheels: 2,
+    length: 1.75,
+    width: 0.46,
+    height: 0.26,
+    cabinLength: 0.44,
+    cabinHeight: 0.2,
+    cabinSet: -0.02,
+    axleAlong: 0.4,
+    wheelRadius: 0.34,
+    glassSpan: 1,
+    topSpeedKph: 20,
+    trafficWeight: 7,
+    priceMinor: coins(300),
+    colours: ['#6f9f8c', '#c86f52', '#3f6f8f', '#e0a53f'],
+  },
+  {
+    id: 'scooter',
+    label: 'Scooter',
+    class: 'cycle',
+    wheels: 2,
+    length: 1.8,
+    width: 0.58,
+    height: 0.38,
+    cabinLength: 0.66,
+    cabinHeight: 0.4,
+    cabinSet: -0.04,
+    axleAlong: 0.36,
+    wheelRadius: 0.26,
+    glassSpan: 1,
+    mudguard: true,
+    topSpeedKph: 45,
+    trafficWeight: 6,
+    priceMinor: coins(1_200),
+    colours: ['#e4dccb', '#b8577f', '#8aa8c4'],
+  },
+  {
+    id: 'motorcycle',
+    label: 'Motorcycle',
+    class: 'cycle',
+    wheels: 2,
+    length: 2.15,
+    width: 0.66,
+    height: 0.44,
+    cabinLength: 0.8,
+    cabinHeight: 0.36,
+    cabinSet: -0.03,
+    axleAlong: 0.38,
+    wheelRadius: 0.33,
+    glassSpan: 1,
+    mudguard: true,
+    topSpeedKph: 90,
+    trafficWeight: 5,
+    priceMinor: coins(4_500),
+    colours: ['#4e6470', '#c4452f', '#2a2724'],
+  },
+  {
+    id: 'compact',
+    label: 'Compact',
+    class: 'city',
+    wheels: 4,
+    length: 3.3,
+    width: 1.6,
+    height: 0.8,
+    cabinLength: 1.7,
+    cabinHeight: 0.6,
+    cabinSet: 0.04,
+    axleAlong: 0.33,
+    wheelRadius: 0.28,
+    glassSpan: 1,
+    topSpeedKph: 40,
+    trafficWeight: 20,
+    priceMinor: coins(9_000),
     colours: ['#d9cdbc', '#8aa8c4', '#c86f52', '#6f9f8c', '#e0a53f'],
   },
   {
-    id: 'wagon',
-    label: 'Wagon',
-    length: 4.3,
-    width: 1.8,
-    height: 0.88,
-    cabinLength: 2.6,
+    id: 'hatchback',
+    label: 'Hatchback',
+    class: 'city',
+    wheels: 4,
+    length: 3.9,
+    width: 1.7,
+    height: 0.84,
+    cabinLength: 2.1,
     cabinHeight: 0.66,
-    wheelRadius: 0.32,
-    topSpeedKph: 40,
-    trafficWeight: 22,
+    cabinSet: 0.02,
+    axleAlong: 0.33,
+    wheelRadius: 0.3,
+    glassSpan: 1,
+    topSpeedKph: 44,
+    trafficWeight: 18,
+    priceMinor: coins(12_500),
     colours: ['#bfc9b4', '#7f9a5a', '#cfd6cc', '#c4a98f'],
   },
   {
-    id: 'boxvan',
-    label: 'Box van',
+    id: 'sedan',
+    label: 'Saloon',
+    class: 'family',
+    wheels: 4,
+    length: 4.5,
+    width: 1.78,
+    height: 0.82,
+    cabinLength: 2.1,
+    cabinHeight: 0.6,
+    cabinSet: 0.09,
+    axleAlong: 0.34,
+    wheelRadius: 0.31,
+    glassSpan: 1,
+    topSpeedKph: 48,
+    trafficWeight: 14,
+    priceMinor: coins(18_000),
+    colours: ['#9aa7b5', '#6f7a68', '#d9cdbc', '#4e6470'],
+  },
+  {
+    id: 'family',
+    label: 'Family estate',
+    class: 'family',
+    wheels: 4,
+    length: 4.6,
+    width: 1.82,
+    height: 0.9,
+    cabinLength: 2.7,
+    cabinHeight: 0.72,
+    cabinSet: 0.06,
+    axleAlong: 0.34,
+    wheelRadius: 0.32,
+    glassSpan: 1,
+    topSpeedKph: 44,
+    trafficWeight: 12,
+    priceMinor: coins(24_000),
+    colours: ['#c4a98f', '#7f9a5a', '#8aa8c4'],
+  },
+  {
+    id: 'suv',
+    label: 'Four-by-four',
+    class: 'family',
+    wheels: 4,
+    length: 4.6,
+    width: 1.9,
+    height: 1.06,
+    cabinLength: 2.5,
+    cabinHeight: 0.82,
+    cabinSet: 0.05,
+    axleAlong: 0.33,
+    wheelRadius: 0.38,
+    glassSpan: 1,
+    topSpeedKph: 46,
+    trafficWeight: 10,
+    priceMinor: coins(32_000),
+    colours: ['#6f7a68', '#2f3a42', '#9a7f62'],
+  },
+  {
+    id: 'pickup',
+    label: 'Pickup',
+    class: 'utility',
+    wheels: 4,
+    length: 5.2,
+    width: 1.95,
+    height: 0.98,
+    cabinLength: 1.9,
+    cabinHeight: 0.8,
+    cabinSet: 0.19,
+    axleAlong: 0.34,
+    wheelRadius: 0.38,
+    glassSpan: 1,
+    bed: true,
+    topSpeedKph: 42,
+    trafficWeight: 9,
+    priceMinor: coins(35_000),
+    colours: ['#c4452f', '#4e6470', '#d9cdbc'],
+  },
+  {
+    id: 'van',
+    label: 'Van',
+    class: 'utility',
+    wheels: 4,
     length: 5,
     width: 2,
-    height: 1.05,
-    cabinLength: 1.7,
-    cabinHeight: 0.95,
+    height: 1.15,
+    cabinLength: 3.5,
+    cabinHeight: 1.05,
+    cabinSet: -0.02,
+    axleAlong: 0.35,
     wheelRadius: 0.36,
-    topSpeedKph: 34,
-    trafficWeight: 18,
+    glassSpan: 0.3,
+    topSpeedKph: 36,
+    trafficWeight: 11,
+    priceMinor: coins(38_000),
     colours: ['#e4dccb', '#b8577f', '#5d8f6e'],
   },
   {
-    id: 'hauler',
-    label: 'Hauler',
-    length: 6.6,
-    width: 2.2,
-    height: 1.25,
-    cabinLength: 1.9,
-    cabinHeight: 1.1,
+    id: 'delivery',
+    label: 'Delivery lorry',
+    class: 'utility',
+    wheels: 4,
+    length: 6.4,
+    width: 2.15,
+    height: 1.35,
+    cabinLength: 4.6,
+    cabinHeight: 1.25,
+    cabinSet: -0.04,
+    axleAlong: 0.36,
     wheelRadius: 0.42,
-    topSpeedKph: 28,
-    trafficWeight: 8,
-    colours: ['#6f7a68', '#9a7f62', '#4e6470'],
+    glassSpan: 0.24,
+    topSpeedKph: 30,
+    trafficWeight: 7,
+    priceMinor: coins(46_000),
+    colours: ['#9a7f62', '#4e6470', '#e4dccb'],
+  },
+  {
+    id: 'large-suv',
+    label: 'Large four-by-four',
+    class: 'luxury',
+    wheels: 4,
+    length: 5.2,
+    width: 2.05,
+    height: 1.18,
+    cabinLength: 2.8,
+    cabinHeight: 0.92,
+    cabinSet: 0.05,
+    axleAlong: 0.33,
+    wheelRadius: 0.43,
+    glassSpan: 1,
+    topSpeedKph: 50,
+    trafficWeight: 5,
+    priceMinor: coins(110_000),
+    colours: ['#2a2724', '#3f4a52', '#cfd6cc'],
   },
   {
     /** The Loop's own vehicle: long, flat-sided, one colour everywhere. */
     id: 'coach',
     label: 'Loop coach',
+    class: 'service',
+    wheels: 4,
     length: 8.2,
     width: 2.3,
     height: 1.55,
-    cabinLength: 2.2,
-    cabinHeight: 0.5,
+    cabinLength: 7.2,
+    cabinHeight: 1.05,
+    cabinSet: -0.02,
+    axleAlong: 0.36,
     wheelRadius: 0.44,
+    glassSpan: 0.95,
     topSpeedKph: 30,
     trafficWeight: 4,
+    priceMinor: 0,
     colours: ['#e0a53f'],
   },
   {
-    /** What turns up when a raccoon raises a paw. One livery, so it reads. */
+    /** The taxi: what turns up when a raccoon raises a paw. One livery. */
     id: 'flagcar',
     label: 'Flag car',
-    length: 4.1,
+    class: 'service',
+    wheels: 4,
+    length: 4.4,
     width: 1.8,
     height: 0.86,
-    cabinLength: 2.2,
-    cabinHeight: 0.64,
+    cabinLength: 2.3,
+    cabinHeight: 0.66,
+    cabinSet: 0.07,
+    axleAlong: 0.34,
     wheelRadius: 0.31,
+    glassSpan: 1,
     topSpeedKph: 44,
     trafficWeight: 6,
+    priceMinor: 0,
     colours: ['#3f6f8f'],
   },
 ];

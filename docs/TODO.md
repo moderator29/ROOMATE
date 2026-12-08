@@ -3698,11 +3698,28 @@ answer here.
        Screen, Sheet, TabBar and the media query have landed (`da5e0d4`).
        Remaining: every screen usable at 844x390, rotate card, orientation
        setting on the card itself, camera panel in Settings.
-2. [ ] **The screenshot sizes are still portrait.** `playwright.config.ts`
-       exports five portrait-first sizes and **844x390 is not among
-       them**, so a dozen shot specs are photographing a game we no longer
-       ship. Nobody can see the landscape problems they are fixing.
-       *One file. Do it first of all.*
+2. [x] **The screenshot sizes are still portrait.** Done. The five
+       projects are now `phone` (844x390), `phone-small` (780x360),
+       `tablet`, `desktop` and `phone-upright` (390x844, which exists only
+       to prove the rotate card). Frames at all of them are in
+       `docs/screens/landscape/` and `docs/screens/flows/`.
+2a. [x] **The thumb corners, settled.** I rejected the first landscape
+       frame on four counts. Two were real and are fixed: the bar is one
+       row, the quest card is off the middle. Two were me misreading a
+       screenshot — the stick and the action cards are not clipped.
+       `tests/e2e/hud-layout.spec.ts` now carries "every control the
+       player presses is on screen whole", measured against
+       `env(safe-area-inset-*)` at all five sizes, so the question is
+       answered by the suite and not by anybody squinting (`2d0e8a0`).
+2b. [x] **The traffic cap was never a draw-call budget.**
+       `TRAFFIC.maxVehicles` was 16 and its comment said it was one. It is
+       not: `apps/client/src/world/transit/fleet.ts` draws the whole fleet
+       in five `InstancedMesh`es, so a vehicle costs nine matrices a frame
+       and no draw call. What caps it is road — Market Row is 3,388 lane
+       metres, so 16 was one vehicle every 212 m, which is exactly the
+       emptiness the founder flagged. Now 40, one every 85 m (`a03ef87`).
+       **Anything below that prices itself against street density should
+       price against 40, not 16.**
 3. [ ] **The density numbers.** `packages/content/src/city/market-row.ts`
        holds the entire density of our city in one line: 8 trees, 7 lamps,
        4 benches, 4 bins, **5 cars**, 5 planters per 100 m. Five cars per

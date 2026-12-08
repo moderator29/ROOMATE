@@ -3299,3 +3299,92 @@ separate our street from references `05`, `06` and `11`, in this order:
 - [ ] Eye level: road markings, crossings, denser street furniture.
 - [ ] People doing things: sit, queue and talk read differently from stand.
 - [ ] Screenshots at five sizes, by day and by night, from more than one angle.
+
+---
+
+## Sofa lane, 8 December: he sits up
+
+The founder's oldest complaint — *"I notice the raccoon sit and sleep on
+floor instead on the sofa"* — came back as a raccoon lying across the
+cushions under a card that said "Sit Down".
+
+- [x] **Reproduced in a browser** at 390x844, and measured rather than
+      looked at. The seat is right: the renderer puts his origin at exactly
+      (3.72, 0.61, 3.84), which is the sofa's first sit anchor less
+      `REST.sitSink`. The lean group's pitch and roll read 0. So neither the
+      anchor maths nor the rig's lean was tipping him.
+- [x] **Found the cause, and it is not a commit from 7 December.** The
+      generated `sit` clip is 10.67 s of the whole action — lower, fold
+      forward, shift about, stand back up. Held at fixed times and measured
+      off the posed skeleton, the angle between his hips and his head runs
+      about 20 degrees at one second into it and 31 to 44 by two. A sit
+      lasts about two seconds, so a player saw whichever of those the
+      shutter caught. The morning's screenshot caught the upright end and
+      the evening's the fold; the code between them is identical, which was
+      confirmed by re-running the same walk at `f720e58` and at `a3c21e2`.
+- [x] **Fixed:** `REST.sitHold` in `packages/content` names the span of the
+      clip where he is sitting up, and the rig loops that instead of playing
+      the clip whole (`apps/client/src/scene/studio/restClip.ts`).
+- [x] **Guarded:** `tests/e2e/sofa-sit.spec.ts` records the spine angle the
+      renderer drew on every frame he is on the cushion and fails over 25
+      degrees. A still frame cannot tell the two poses apart; this number
+      can. `restClip.test.ts` covers the wrap round the end of the clip.
+- [x] Shots at the five sizes in `docs/screens/sofa/`.
+- [ ] **The nap is unmeasured.** `lie` is a 1.7 s clip and nothing has read
+      its angle. It may be a held pose already or it may have the same
+      fault; `holdFor` is where the answer goes when somebody looks.
+
+---
+
+## Flows lane, 8 December: one interface, a map that says who is there,
+## and a way in
+
+The founder, 2026-12-08: *"the entire frontend upgrade flows areas cities
+actions story flows etc ... don't follow our current dull flow"*. Four of
+the six things this lane was given are done; the last two are named below
+with what is left of them.
+
+- [x] **One interface language.** `styles/theme.css` repainted every colour
+      token on the in-game hour, so the Jar was indigo, Work was olive and
+      the title screen disagreed with the flat behind it. Deleted. The
+      interface is the concept boards' palette, always; the sun belongs to
+      the scene.
+- [x] **The two hundred colour literals that made the swap visible.** Raw
+      hexes in fifty-four stylesheets were why the bottom bar stayed indigo
+      on a screen that had gone green. All of them read a token now, alpha
+      tints included, and four near-identical night surfaces are two.
+- [x] **Guarded:** `tools/guards/palette.test.ts` fails the build on a
+      colour written inside a component, and on any stylesheet that
+      repaints the tokens on the hour.
+- [x] **The map's empty box.** Number 14's three floors stand on the same
+      ground, so from above they were one blank rectangle with a stray
+      number in the corner. A stack is drawn as a stack now: every floor at
+      once, top floor at the top, the way reference `04` draws a block of
+      flats. `map/stacked.ts` decides which drawing a view gets.
+- [x] **Who is there.** Every place carries a real head-count, on the plan
+      and on its row, counted from the player and the flatmates the sim is
+      moving. Nobody is drawn as nothing, never as a nought.
+- [x] **What it costs, before you commit.** A row states the cheapest way
+      and its fare, and the button carries the fare rather than the word
+      "Go".
+- [x] **Play opens the flat.** No slideshow, no account prompt, no creator
+      in the doorway: two taps from cold to walking. A player who has
+      filled nothing in is the title screen's raccoon under its own name.
+      The tour is offered from pause instead, and starts again from the
+      first card when it is asked for.
+- [x] **Pause says where you can go**, one line per destination, written
+      once in `packages/content/src/pause/ways.ts` — nineteen of them.
+- [x] Shots at the five sizes in `docs/screens/flows/`.
+- [ ] **The HUD still carries too much.** Eight things sit over the flat at
+      once: the roommate stack, the clock, the purse, the tabs button,
+      pause, the quest card, the needs panel and two action clusters. The
+      coach card no longer covers the controls it describes, but it still
+      passes over the radial button, which is the crowding showing rather
+      than the card being wrong. Pause can hold most of it.
+- [ ] **A fare is priced but not yet felt.** `docs/FEEL.md` section 8 wants
+      the coins visibly leaving the purse at the moment of paying. The Kerb
+      is the ride beat and the fare is charged correctly; what is missing
+      is the purse moving on screen while you watch.
+- [ ] **The level control is four abstract nouns** in a two-by-two block at
+      the top of the map. World, City, District, Building is the shape of
+      the data, not the shape of a question.

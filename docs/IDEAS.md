@@ -1437,3 +1437,62 @@ Five, cheapest first. None is in flight; all need a yes.
   already has instead of inventing a cutscene. Large, and worth doing in
   one piece: `FEEL.md` is explicit that a half-built lift is worse than
   none.
+
+## 2026-12-08 — from the sofa lane
+
+- **A clip audit, run as a test, over every action pose.** The sit was
+  unusable as a held pose and nobody knew because nothing ever measured a
+  clip, only looked at one. The same audit the sofa fix needed — load each
+  GLB, play each clip, read the angle between hips and head frame by frame
+  — would say in one table which of the ten generated clips are poses you
+  can hold, which are actions with a beginning and an end, and which are
+  neither. Medium, and it is the difference between finding the next one by
+  screenshot and finding it by number.
+- **`REST.sitHold` wants a sibling for every action clip.** The rig now
+  loops a span of the sit. `scrub`, `eat`, `reach` and `stand-use` are the
+  same shape of problem — a chore that lasts three sim hours plays a 3.3 s
+  clip fifty times — and the same one line of tuning per clip would let each
+  one hold the part that reads. Small per clip, once the audit above says
+  which spans.
+- **Say which cushion, and sit two raccoons on one sofa on purpose.** The
+  anchors and `freeSeat` already carry two sitters; nothing in the flat ever
+  puts a roommate beside you. A roommate who comes and sits on the other
+  cushion when you do is the cheapest "other people are real" beat in the
+  game, and the geometry is built. Small.
+- **Getting up is not a beat yet.** Sitting down eases over
+  `REST.settleSeconds` and standing up runs the same ease backwards, but the
+  clip underneath cuts straight to the idle. The last half second of the sit
+  clip is a raccoon standing up; played on the rise it would cost nothing
+  and close the loop. Small.
+- **A pose read-out in the debug overlay.** `bodyTiltDeg` and `bodyPose` are
+  written every frame behind `?debug=1` and only a spec reads them. Showing
+  them beside the frame rate would have made this bug a five-second look
+  rather than an evening. Small.
+
+## Flows lane, 8 December
+
+- **A head-count the whole server can see.** The map counts the raccoons
+  the client can see — the player and the flatmates. The server already
+  answers `/health` with how many are in open flats; a `place` on the
+  player state and one endpoint that adds those up per place would turn the
+  count on a city plan into "forty-seven people are at the market right
+  now", which is the single strongest argument that this world is lived in.
+  Medium: a field, a zod-checked intent, an endpoint and a poll.
+- **The fare, leaving the purse, where you can watch it.** The number is
+  right and the moment is missing: the coin pill should count down as the
+  till takes it, with the sound, rather than being a smaller number the
+  next time you look. Small, and it is `docs/FEEL.md` section 8 in one
+  component.
+- **Trim the HUD to the thumb zone and let pause carry the rest.** The
+  clock, the purse and the roommate stack are all readable in pause, which
+  a player opens anyway. Leaving the stick, the actions and one line of
+  what-you-are-doing over the flat would give the room back to the room.
+  Medium, and it needs the founder's eye on what goes.
+- **Levels by place, not by word.** Replace World / City / District /
+  Building with the address itself — a row of the places you are inside,
+  tapped to step out — so the control is the answer rather than a legend.
+  Small, and it would give the map the top of its screen back.
+- **A place card for a place you are not in yet.** Tapping a pin on a city
+  plan opens what the place is, who is there, what it costs and one action,
+  without leaving the map. Half of it exists as the chooser; the other half
+  is the description and the head-count already being computed. Small.

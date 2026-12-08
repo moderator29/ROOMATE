@@ -1,0 +1,53 @@
+/**
+ * The street's gain curve. No audio is played: these are the numbers the
+ * bed is ridden by, and the only claims worth asserting are that they
+ * follow the crowd, never cut, and never reach silence.
+ */
+
+import { describe, expect, it } from 'vitest';
+import { CROWD_DENSITY_BY_HOUR, getWeather } from '@roomate/content';
+import { crowdShareAt, streetGain, STREET_QUIET } from './cityTone.ts';
+
+describe('the street, hour by hour', () => {
+  it('reads the same curve the crowd is drawn from', () => {
+    for (const [hour, share] of CROWD_DENSITY_BY_HOUR.entries()) {
+      expect(crowdShareAt(hour)).toBeCloseTo(share, 6);
+    }
+  });
+
+  it('crosses the turn of the hour without a step', () => {
+    const before = crowdShareAt(6.98);
+    const after = crowdShareAt(7.02);
+    // The curve climbs hardest at seven. Even there, a tenth of an hour
+    // moves the gain by a hundredth: nothing a player can hear happening.
+    expect(Math.abs(after - before)).toBeLessThan(0.02);
+  });
+
+  it('wraps midnight from both sides', () => {
+    expect(crowdShareAt(24)).toBeCloseTo(crowdShareAt(0), 6);
+    expect(crowdShareAt(-1)).toBeCloseTo(crowdShareAt(23), 6);
+  });
+
+  it('is loudest around the middle of the day and quietest before dawn', () => {
+    const bright = getWeather('bright').density;
+    expect(streetGain(13, bright)).toBeGreaterThan(streetGain(21, bright));
+    expect(streetGain(21, bright)).toBeGreaterThan(streetGain(3, bright));
+  });
+
+  it('never goes silent and never clips', () => {
+    for (const weather of ['bright', 'overcast', 'rain'] as const) {
+      const density = getWeather(weather).density;
+      for (let hour = 0; hour < 24; hour += 0.25) {
+        const gain = streetGain(hour, density);
+        expect(gain).toBeGreaterThanOrEqual(STREET_QUIET);
+        expect(gain).toBeLessThanOrEqual(1);
+      }
+    }
+  });
+
+  it('is quieter in the rain than in the sun at the same hour', () => {
+    expect(streetGain(13, getWeather('rain').density)).toBeLessThan(
+      streetGain(13, getWeather('bright').density),
+    );
+  });
+});

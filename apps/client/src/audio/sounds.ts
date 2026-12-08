@@ -34,7 +34,8 @@ export type SoundId =
   | 'toneRoom'
   | 'toneKitchen'
   | 'toneBathroom'
-  | 'toneBalcony';
+  | 'toneBalcony'
+  | 'toneStreet';
 
 export interface SoundDef {
   readonly src: string;
@@ -96,4 +97,10 @@ export const SOUNDS: Readonly<Record<SoundId, SoundDef>> = {
     channel: 'ambience',
   },
   toneBalcony: { src: `${BASE}/tone-balcony.mp3`, volume: 0.2, loop: true, channel: 'ambience' },
+  /*
+   * The street's own bed, played out of doors where there was nothing at
+   * all. Louder than a room tone because it carries further, and ridden by
+   * the hour's crowd share rather than by a position on the floor.
+   */
+  toneStreet: { src: `${BASE}/tone-street.mp3`, volume: 0.24, loop: true, channel: 'ambience' },
 };

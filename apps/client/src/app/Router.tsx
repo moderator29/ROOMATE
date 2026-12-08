@@ -34,6 +34,7 @@ import { LarderScreen } from '../screens/larder/index.ts';
 import { SceneLoading } from './SceneLoading.tsx';
 import { lockLandscape } from './orientationLock.ts';
 import { RotateCard } from '../overlay/RotateCard.tsx';
+import { useCityTone } from '../audio/useCityTone.ts';
 import { useProfile } from '../state/profile.ts';
 import { useSettingsEffects } from '../state/settings.ts';
 import { useStartRoute } from '../state/welcome.ts';
@@ -194,6 +195,11 @@ export function Router(): React.JSX.Element {
    * is a sim day turning inside the flat.
    */
   useLifeInStep();
+  /*
+   * The street's bed, for the same reason: out of doors the game had no
+   * sound at all, and the ear must not restart every time the scene does.
+   */
+  useCityTone();
   const [leaving, setLeaving] = useState<Route | null>(null);
   const shown = useRef(route);
   const orientation = useProfile((s) => s.settings.orientation);

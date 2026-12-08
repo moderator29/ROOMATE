@@ -4434,3 +4434,68 @@ a line of data today, and that is the actual work:
 
 It is a prompt of its own, and starting it badly would leave a door that
 opens onto nothing.
+
+---
+
+## Lane W, 8 December: a seated raccoon is actually seated
+
+The founder photographed his raccoon on a dining chair with the Sit Down
+card up: *"it's not looking like it's even sitting down it's like is leg is
+on top the chair not sitting down."* The other half of that report — he
+rotated on the chair and never stopped — was fixed in `09c6da2`. This is
+the half about the pose, and it was geometry, not animation.
+
+- [x] **Measured before anything was changed.** `perfStats.bodyHipY` and
+      `perfStats.bodyToeY` are new: the world height of the hip bone and of
+      the lowest toe, read off the posed skeleton every frame behind
+      `?debug=1`, which is the only honest answer to "is he on the seat or
+      on top of it". Sitting on a dining chair before the fix: seat surface
+      0.702 m, **hips 0.879 m**, **lowest toe 0.64 m**. His feet were level
+      with the seat and his hips were 18 cm above it. That is the
+      photograph.
+- [x] **A chair's seat is where the chair's seat is drawn.** It was 0.78 of
+      the object's *whole* height — and a dining chair is 0.9 m tall because
+      it has a **back**, while the slab `props/kinds/living.ts` draws is at
+      0.445 m. The same share buried a stool, whose height *is* its seat.
+      `REST.seat` now carries both, the prop reads the same number, and
+      `rest.test.ts` holds them together.
+- [x] **The sink is the depth of a seated raccoon, measured.** Through the
+      whole `sit` clip his hips are held 0.227 m above his own origin, so
+      `REST.sitSink` is 0.2 and not the token 0.05 that let him perch. Now:
+      hips 0.47 against a 0.445 seat, lowest toe 0.21 — on the seat, legs
+      hanging toward the floor.
+- [x] **The driver was uncoupled from the dining chair.** `DriveSeat` placed
+      him at `seatHeight - REST.sitSink - seatDropM`; moving `sitSink` would
+      have dropped him through his own seat. `DRIVE_VIEW.seatDropM` is now
+      the whole distance, 0.27, which is exactly the sum the driving frames
+      were proved at.
+- [x] **Proof, looked at.** `tests/e2e/laneW-sitting.spec.ts` sits him on a
+      dining chair and on the sofa, asserts his hips are within 8 cm of the
+      seat and his lowest toe at least 10 cm below it, and shoots both at
+      all four playing sizes. `docs/screens/sitting/`.
+- [ ] **The honest remainder: the `sit` clip does not bend his knees.** The
+      clip holds his feet under his hips rather than forward of them, so
+      there is no thigh and no knee in the silhouette — he reads as sitting
+      because his backside is on the seat and his legs hang, not because the
+      pose is a seated pose. Lane S has the same finding in `IDEAS.md`. A
+      real fix is a `sit-chair` clip with the legs forward; nothing in the
+      placement numbers can buy it.
+- [ ] **A sofa-sitter is hidden by the sofa's own back.** Correctly seated,
+      his shoulders are at 0.85 m and the backrest top is 0.88, so from the
+      flat's fixed camera you see his ears. Nobody should fix this by
+      floating him again. See `docs/IDEAS.md`.
+
+### Three audit findings, in this lane's code
+
+- [x] **Footstep audio played through a whole drive.** `StreetScene`'s
+      `onMove` returned early while riding without zeroing
+      `motionRef.current.speed`, so the speed he got into the car at stayed
+      on the ref: the footstep bed kept running and the rig read a walking
+      raccoon in the driver's seat.
+- [x] **`ownedVehiclesAt` was dead code**, and `DrivePrompt` had four
+      player-visible lines typed into the component. The function is gone
+      and the lines are `TRANSIT_COPY` ids.
+- [x] **Two plants, two rows, both called "the plant".** Fixed upstream in
+      `interactionTargets`: targets that read the same collapse to the
+      nearest, which is the one a tap meant. The flat has four plants on the
+      balcony alone, so no qualifier could have told them apart either.

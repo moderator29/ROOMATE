@@ -2443,3 +2443,55 @@ panel's job, and the ladder is why the panel gets one row on a phone rather
 than three. I am not touching it — it changes what the founder sees — but
 it is the single biggest thing standing between the panel and the budget
 the contract wanted.
+
+---
+
+## Lane W, 8 December: after measuring a seated raccoon
+
+### 1. A `sit-chair` clip with the knees forward — **medium, needs the rig**
+
+Measured off the rig in a browser: through the whole generated `sit` clip
+the hips are held 0.227 m above the raccoon's own origin and the toes stay
+**behind** the hips, not in front of them. That is a squat, not a sit. With
+the seat geometry corrected he now sits on the chair with his legs hanging,
+which reads right from the flat's camera and thin at the closest zoom:
+there is no thigh and no knee in the silhouette. A second clip — hips level,
+knees forward, shins down — would finish it, and `restClip.ts` already has
+the machinery to hold a named span of a clip. Lane S has the same finding
+from the other end ("these legs do not bend").
+
+### 2. The sofa's back is taller than a seated raccoon — **small**
+
+Seated correctly, his shoulders are at about 0.85 m. The sofa's backrest top
+is 0.88 m and the flat's camera looks down over it, so a raccoon sitting on
+the sofa is a pair of ears above a red wall. The honest fixes are to lower
+the backrest to about 0.72 m, or to let the camera ease a few degrees round
+when the player sits with their back to it. The fix that is **not** allowed
+is floating him up again, which is the bug the founder photographed.
+
+### 3. Seat anchors on the furniture that has none — **small**
+
+Chairs and stools get an anchor derived from their footprint; everything
+else with a `sit` verb gets nothing and falls back to the standing point in
+front of it. The sofa's three are authored by hand in `flat-3b.ts` and are
+the only authored ones in the flat. A bench, a bed edge, a balcony rail or a
+step is a line of data each, and each one is somewhere a raccoon can be seen
+to rest rather than hover.
+
+### 4. A proof page for poses, beside the references — **small**
+
+`docs/screens/sitting/` now holds eight frames nobody will ever find again.
+One markdown page per pose, with the frame, the measured numbers under it
+and the reference it is matched against, would make the next lane's "is this
+right?" a thirty-second question. The measuring is already in `perfStats`
+and the spec; only the page is missing.
+
+### 5. Name a duplicate rather than drop it — **small, revisits lane F's idea 3**
+
+Two plants in reach now collapse to one row, because the balcony alone has
+four of them and no qualifier the data can produce would tell them apart.
+If per-object names were authored — "the tall plant", "the one on the sill"
+— the collapse could keep both rows honestly. That is a line of copy per
+duplicated object in `flat-3b.ts`, and it should be a decision rather than a
+default: a choice between two rows is only worth offering if the player can
+tell what they are choosing between.

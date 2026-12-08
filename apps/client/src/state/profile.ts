@@ -19,6 +19,7 @@ import {
   BARE,
   BUILD_RANGE,
   DEFAULT_BUILD,
+  CHARACTERS,
   DEFAULT_CHARACTER_ID,
   DEFAULT_PERSONALITY_ID,
   PERSONALITIES,
@@ -356,6 +357,20 @@ export interface ProfileStore extends PersistedProfile {
     personality: PersonalityId;
     build: CharacterBuild;
   }) => void;
+  /**
+   * Start playing without filling anything in.
+   *
+   * Play used to lead to a slideshow, an account prompt and a four-step
+   * creator before the raccoon could take a step, so the first thing a new
+   * player did was fill in a form. Play now opens the flat, and this is what
+   * makes that legal: the raccoon on the title screen, under its own name,
+   * written down as the player's. The creator is still one tap away, from
+   * the title screen and from the Den, and changes everything this set.
+   *
+   * Does nothing for a player who has already made one, so it is safe to
+   * call on the way into the flat every single time.
+   */
+  readonly beginAsDefault: () => void;
   readonly setSetting: <K extends keyof Settings>(key: K, value: Settings[K]) => void;
   readonly addCoins: (amountMinor: number) => void;
   /** What is owned, by item id: a mirror of the lines in `state/things.ts`. */
@@ -417,6 +432,14 @@ export const useProfile = create<ProfileStore>((set, get) => ({
 
   setIdentity: (identity) => {
     set({ ...identity, created: true });
+    write(snapshot(get()));
+  },
+
+  beginAsDefault: () => {
+    if (get().created) return;
+    const character = CHARACTERS.find((one) => one.id === get().characterId);
+    if (character === undefined) return;
+    set({ name: character.name, created: true });
     write(snapshot(get()));
   },
 

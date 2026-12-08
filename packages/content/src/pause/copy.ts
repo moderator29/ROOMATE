@@ -57,6 +57,12 @@ export const PAUSE_COPY = {
   'pause.settings': 'Settings',
   'pause.help': 'How to play',
   'pause.help.back': 'Back to the menu',
+  /*
+   * The tour. It used to stand between Play and the flat, eleven cards
+   * deep; it is an offer now, where somebody who wants it will look.
+   */
+  'pause.tour': 'Show me around',
+  'pause.tour.note': 'The whole game, one card at a time.',
   'pause.leave': 'Leave the flat',
   'pause.note': 'The flat keeps running while you are away. So does the rent.',
 } as const;

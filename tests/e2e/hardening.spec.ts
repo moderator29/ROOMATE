@@ -42,38 +42,28 @@ test('a brand new player walks the whole flow', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByTestId('boot-screen')).toBeVisible();
   await expect(page.getByTestId('title-screen')).toBeVisible({ timeout: 20_000 });
+  /*
+   * Play opens the flat. Nothing stands in the doorway: no slideshow, no
+   * account prompt and no creator. The raccoon on the title screen is the
+   * one the player is, under its own name, until they say otherwise.
+   */
   await page.getByTestId('play-button').click();
+  await expect(page.getByTestId('flat-screen')).toBeVisible({ timeout: 60_000 });
+  await expect(page.getByTestId('flat-coach')).toContainText('Learn to move', { timeout: 60_000 });
 
-  const welcome = page.getByTestId('welcome-screen');
-  await expect(welcome).toHaveAttribute('data-step', 'hello');
-  await page.getByTestId('welcome-action').click();
-  await expect(welcome).toHaveAttribute('data-step', 'account');
-  await page.getByTestId('welcome-action').click();
-  await expect(welcome).toHaveAttribute('data-step', 'character');
-  await page.getByTestId('welcome-action').click();
-
+  // And the creator is still there, one tap from the title screen.
+  await page.goto('/#create');
   await expect(page.getByTestId('create-screen')).toBeVisible();
   await page.getByTestId('pedestal-freeloader').click();
   await page.getByTestId('next-step').click(); // personality
   await page.getByTestId('personality-messy').click();
   await page.getByTestId('next-step').click(); // build
-  // The build step used to be a preview pane called `build-preview`. The
-  // creator was rebuilt around two sliders beside the persistent
-  // `hero-preview`, and this assertion kept naming the pane that went —
-  // which is why it has been failing. The sliders are the step.
   await expect(page.getByTestId('build-height')).toBeVisible();
   await expect(page.getByTestId('build-girth')).toBeVisible();
   await page.getByTestId('next-step').click(); // name
   await page.getByTestId('name-field').fill('Scrapper');
   await page.getByTestId('start-button').click();
-
-  await expect(welcome).toHaveAttribute('data-step', 'world', { timeout: 15_000 });
-  await page.getByTestId('welcome-action').click();
-  await expect(welcome).toHaveAttribute('data-step', 'household');
-  await page.getByTestId('welcome-action').click();
-
   await expect(page.getByTestId('flat-screen')).toBeVisible({ timeout: 60_000 });
-  await expect(page.getByTestId('flat-coach')).toContainText('Learn to move', { timeout: 60_000 });
 
   await page.getByTestId('pause-button').click();
   await page.getByTestId('pause-settings').click();

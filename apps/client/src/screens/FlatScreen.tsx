@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { House, Pause } from 'lucide-react';
 import { t, tp, type CharacterId } from '@roomate/content';
 import { FlatGame } from '../game/FlatGame.tsx';
@@ -6,7 +6,8 @@ import { Button, Modal, tap } from '../ui/index.ts';
 import { FlatCoach } from './FlatCoach.tsx';
 import { FlatTips } from './FlatTips.tsx';
 import { PauseSheet } from './pause/index.ts';
-import { useWelcomeStep } from '../state/welcome.ts';
+import { useFlatCoachStep } from '../state/welcome.ts';
+import { useProfile } from '../state/profile.ts';
 import { DayRecap } from './parts/DayRecap.tsx';
 import { useDayWatch } from '../state/dayRecap.ts';
 import styles from './FlatScreen.module.css';
@@ -35,10 +36,20 @@ export function FlatScreen({
 }: FlatScreenProps): React.JSX.Element {
   const [paused, setPaused] = useState(false);
   const [leaving, setLeaving] = useState(false);
-  const step = useWelcomeStep();
   // The tour teaches the same two things while it is running. One at a time.
-  const tourInFlat = step !== null && step.phase === 'flat';
+  const tourInFlat = useFlatCoachStep() !== null;
   useDayWatch();
+
+  /*
+   * Play opens the flat, so this is where a player who has filled nothing in
+   * becomes somebody: the raccoon from the title screen, under its own name.
+   * Harmless for everyone else, and it has to be here rather than on the
+   * button, because a pasted link to the flat is a way in too.
+   */
+  const beginAsDefault = useProfile((s) => s.beginAsDefault);
+  useEffect(() => {
+    beginAsDefault();
+  }, [beginAsDefault]);
 
   return (
     <div className={styles.flat} data-testid="flat-screen">

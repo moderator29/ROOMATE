@@ -6,7 +6,7 @@
  */
 
 import { useProfile } from './profile.ts';
-import { nextWelcomeStep, type WelcomeStep } from './welcomeSteps.ts';
+import { nextWelcomeStep, nextFlatStep, type WelcomeStep } from './welcomeSteps.ts';
 import type { Route } from './router.ts';
 
 /** The live step, or null when the player is through or has skipped. */
@@ -22,13 +22,28 @@ export function useWelcomeFinished(): boolean {
 }
 
 /**
- * Where a Play button belongs: the tour while it is running, character
- * creation for a player who skipped it before naming a raccoon, else the flat.
+ * The step the flat should be teaching, or null.
+ *
+ * Only the steps that happen in the flat, and never blocked by a card the
+ * player has not read: Play goes straight into the flat now, so the tour's
+ * own cards may well be untouched for ever, and the first time somebody
+ * walks through a door they should still be told that that is the game.
+ */
+export function useFlatCoachStep(): WelcomeStep | null {
+  const welcome = useProfile((s) => s.welcome);
+  if (welcome.skipped) return null;
+  return nextFlatStep(welcome.done);
+}
+
+/**
+ * Where Play goes: into the flat.
+ *
+ * It used to go to a slideshow of eleven cards, then an account prompt, then
+ * a four-step creator, and the raccoon could not take a step until all of it
+ * was behind the player. Agency arrived last. The tour is still there and is
+ * still worth reading — it is offered from pause — and the creator is on the
+ * title screen and in the Den. Neither of them stands in the doorway.
  */
 export function useStartRoute(): Route {
-  const created = useProfile((s) => s.created);
-  const step = useWelcomeStep();
-  if (step !== null && step.phase === 'shell') return 'welcome';
-  if (!created) return 'create';
   return 'play';
 }

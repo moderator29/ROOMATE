@@ -140,8 +140,13 @@ export function CreateCharacterScreen(): React.JSX.Element {
     setIdentity({ name: name.trim(), characterId, personality, build });
     pushToast(t('create.done.toast'), 'success');
     tap([12, 40, 12]);
-    // Mid-journey, naming a raccoon is step three: go back for the rest.
-    if (welcomeStep !== null && welcomeStep.phase === 'shell') {
+    /*
+     * Naming a raccoon is the tour's third card, so somebody who came here
+     * from the tour goes back to it. Everybody else goes to the flat: the
+     * tour is no longer on the way in, and a player who opened the creator
+     * from the title screen was heading for the game, not for a slideshow.
+     */
+    if (welcomeStep?.id === 'character') {
       completeWelcomeStep('character');
       go('welcome');
       return;

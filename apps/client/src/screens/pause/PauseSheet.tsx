@@ -19,9 +19,22 @@
  */
 
 import { useState } from 'react';
-import { ArrowLeft, Brush, CircleHelp, Gamepad2, Heart, House, HandCoins, Play, Settings } from 'lucide-react';
+import {
+  ArrowLeft,
+  Brush,
+  CircleHelp,
+  Compass,
+  Gamepad2,
+  Heart,
+  House,
+  HandCoins,
+  Play,
+  Settings,
+} from 'lucide-react';
 import { t, tp } from '@roomate/content';
 import { Button, Sheet } from '../../ui/index.ts';
+import { useRouter } from '../../state/router.ts';
+import { useProfile } from '../../state/profile.ts';
 import { Pockets } from '../parts/Pockets.tsx';
 import { FlatCard, NextCard, RentCard, TodayCard } from './PauseCards.tsx';
 import { WayMap } from './WayMap.tsx';
@@ -55,6 +68,8 @@ export function PauseSheet({
   onLeave,
 }: PauseSheetProps): React.JSX.Element {
   const [helping, setHelping] = useState(false);
+  const go = useRouter((s) => s.go);
+  const resetTour = useProfile((s) => s.resetWelcome);
 
   return (
     <Sheet
@@ -78,6 +93,25 @@ export function PauseSheet({
               </li>
             ))}
           </ul>
+          {/* The tour, as an offer rather than a toll gate: it used to sit
+              between Play and the flat, eleven cards deep. */}
+          <Button
+            variant="secondary"
+            block
+            icon={<Compass size={18} strokeWidth={2.6} />}
+            onClick={() => {
+              // Asked for again, given again: a tour that opened on its own
+              // last card would be a button that does nothing.
+              resetTour();
+              setHelping(false);
+              onResume();
+              go('welcome');
+            }}
+            testId="pause-tour"
+          >
+            {tp('pause.tour')}
+          </Button>
+          <p className={styles.note}>{tp('pause.tour.note')}</p>
           <Button
             variant="secondary"
             block

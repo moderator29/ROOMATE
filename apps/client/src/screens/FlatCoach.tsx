@@ -3,12 +3,8 @@ import { t } from '@roomate/content';
 import { CoachMark, type CoachAnchor } from '../ui/index.ts';
 import { useGameStore } from '../game/store.ts';
 import { useProfile } from '../state/profile.ts';
-import { useWelcomeStep } from '../state/welcome.ts';
-import {
-  welcomeStepNumber,
-  WELCOME_STEP_COUNT,
-  type WelcomeStepId,
-} from '../state/welcomeSteps.ts';
+import { useFlatCoachStep } from '../state/welcome.ts';
+import { FLAT_STEP_COUNT, flatStepNumber, type WelcomeStepId } from '../state/welcomeSteps.ts';
 import { useToasts } from '../state/toasts.ts';
 
 /** Which control each in-flat step points at. */
@@ -32,7 +28,7 @@ export interface FlatCoachProps {
 }
 
 /**
- * The last six steps of the welcome journey, taught in the flat.
+ * The six steps of the welcome journey that are taught in the flat.
  *
  * Movement and interaction clear themselves by being done, which is the whole
  * point: the player learns the stick by walking through a door, not by reading
@@ -40,7 +36,7 @@ export interface FlatCoachProps {
  * and the quest card waits until there is actually a quest to point at.
  */
 export function FlatCoach({ paused }: FlatCoachProps): React.JSX.Element | null {
-  const step = useWelcomeStep();
+  const step = useFlatCoachStep();
   const complete = useProfile((s) => s.completeWelcomeStep);
   const skipWelcome = useProfile((s) => s.skipWelcome);
   const push = useToasts((s) => s.push);
@@ -55,45 +51,43 @@ export function FlatCoach({ paused }: FlatCoachProps): React.JSX.Element | null 
     if (spawnRoom.current === null && roomName !== null) spawnRoom.current = roomName;
   }, [roomName]);
 
-  const live = step !== null && step.phase === 'flat' ? step : null;
-
   useEffect(() => {
-    if (live?.id !== 'move') return;
+    if (step?.id !== 'move') return;
     const spawn = spawnRoom.current;
     if (spawn !== null && roomName !== null && roomName !== spawn) complete('move');
-  }, [live, roomName, complete]);
+  }, [step, roomName, complete]);
 
   useEffect(() => {
-    if (live?.id !== 'interact') return;
+    if (step?.id !== 'interact') return;
     if (action !== null) complete('interact');
-  }, [live, action, complete]);
+  }, [step, action, complete]);
 
-  if (live === null || paused) return null;
+  if (step === null || paused) return null;
   // Nothing to point at yet. The step waits rather than teaching in the dark.
-  if (live.id === 'quest' && quest === null) return null;
+  if (step.id === 'quest' && quest === null) return null;
 
   const onAction =
-    live.action === null
+    step.action === null
       ? undefined
       : (): void => {
-          complete(live.id);
-          if (live.id === 'freeplay') push(t('welcome.done.toast'), 'success');
+          complete(step.id);
+          if (step.id === 'freeplay') push(t('welcome.done.toast'), 'success');
         };
 
   return (
     <CoachMark
-      title={t(live.title)}
-      line={t(live.line)}
-      anchor={ANCHORS[live.id]}
-      {...(live.action === null ? {} : { actionLabel: t(live.action) })}
+      title={t(step.title)}
+      line={t(step.line)}
+      anchor={ANCHORS[step.id]}
+      {...(step.action === null ? {} : { actionLabel: t(step.action) })}
       {...(onAction === undefined ? {} : { onAction })}
       skipLabel={t('welcome.skip')}
       onSkip={() => {
         skipWelcome();
         push(t('welcome.skip.toast'));
       }}
-      stepNumber={welcomeStepNumber(live.id)}
-      stepCount={WELCOME_STEP_COUNT}
+      stepNumber={flatStepNumber(step.id)}
+      stepCount={FLAT_STEP_COUNT}
       progressLabel={t('welcome.progress')}
       testId="flat-coach"
     />

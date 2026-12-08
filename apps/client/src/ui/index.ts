@@ -17,6 +17,7 @@ export { CoachMark, type CoachAnchor, type CoachMarkProps } from './CoachMark.ts
 export { CoinChip, type CoinChipProps } from './CoinChip.tsx';
 export { EmptyState, type EmptyStateProps } from './EmptyState.tsx';
 export { ErrorBoundary, type ErrorBoundaryProps } from './ErrorBoundary.tsx';
+export { FailureState, type FailureStateProps } from './FailureState.tsx';
 export { Field, type FieldProps } from './Field.tsx';
 export { IconButton, type IconButtonProps, type IconButtonTone } from './IconButton.tsx';
 export { MenuRow, type MenuRowProps, type MenuRowTone } from './MenuRow.tsx';

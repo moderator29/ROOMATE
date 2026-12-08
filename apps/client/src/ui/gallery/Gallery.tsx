@@ -5,7 +5,6 @@ import { ClockPill } from '../../hud/ClockPill.tsx';
 import {
   Bell,
   Brush,
-  CircleAlert,
   ChefHat,
   Coffee,
   Drama,
@@ -35,6 +34,7 @@ import {
   CoachMark,
   CoinChip,
   EmptyState,
+  FailureState,
   Field,
   IconButton,
   LoadingState,
@@ -64,7 +64,6 @@ import {
   vars,
   Wordmark,
   ErrorBoundary,
-  EmptyState as EmptyStateView,
   feedback,
   hapticsEnabled,
   hapticsSupported,
@@ -851,22 +850,19 @@ export function Gallery(): React.JSX.Element {
           resetKey={String(attempt)}
           fallback={
             <Panel flush>
-              <EmptyStateView
-                icon={<CircleAlert size={40} strokeWidth={2} />}
+              <FailureState
                 title="That did not load"
                 line="The flat is fine. This panel is not. Try it again."
-                action={
-                  <Button
-                    size="s"
-                    feedback="confirm"
-                    onClick={() => {
-                      setBroken(false);
-                      setAttempt(attempt + 1);
-                    }}
-                  >
-                    Try again
+                onRetry={() => {
+                  setBroken(false);
+                  setAttempt(attempt + 1);
+                }}
+                escape={
+                  <Button size="s" variant="secondary" onClick={() => {}}>
+                    Go home
                   </Button>
                 }
+                testId="failure"
               />
             </Panel>
           }

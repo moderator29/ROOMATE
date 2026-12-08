@@ -606,6 +606,18 @@ export const SHELL_COPY = {
   'hud.tabs.where': 'Where to',
   'hud.settings': 'Settings',
   'hud.emote': 'Emote',
+  'hud.emote.close': 'Close emotes',
+  // The wheel over the right thumb. Five verbs, and every one of them sends
+  // the raccoon to a real thing in the flat and starts a real interaction.
+  'hud.wheel.label': 'Actions',
+  'hud.wheel.cook': 'Cook',
+  'hud.wheel.chores': 'Chores',
+  'hud.wheel.rest': 'Rest',
+  'hud.wheel.wash': 'Freshen up',
+  'hud.wheel.unwind': 'Unwind',
+  // The ways-out panel on the right edge: where you are, and what leads off it.
+  'wayout.aria': 'Ways out of here',
+  'wayout.here': 'You are in',
   'hud.event.heading': 'And so',
   'hud.event.dismiss': 'Get on with it',
   'hud.roommates.alone': 'Nobody else is home. Enjoy the quiet while it lasts.',

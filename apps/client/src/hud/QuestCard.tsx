@@ -25,7 +25,9 @@ export function QuestCard(): React.JSX.Element | null {
    * and grew a bar that made the pill half as tall again as the action
    * buttons it is meant to match. Wide *and* tall, or no bar.
    */
-  const roomy = useIsWide() && !useIsShort();
+  const wide = useIsWide();
+  const short = useIsShort();
+  const roomy = wide && !short;
   const [done, setDone] = useState(false);
   const was = useRef(progress);
 

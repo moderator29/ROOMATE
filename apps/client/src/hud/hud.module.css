@@ -177,6 +177,7 @@
   justify-items: start;
   /* Stops short of the gold wheel on the right of a 390 px screen. */
   max-width: 216px;
+  animation: rise var(--dur-base) var(--ease);
 }
 
 /*
@@ -188,7 +189,6 @@
   .cards {
     max-width: 290px;
   }
-  animation: rise var(--dur-base) var(--ease);
 }
 
 .cardLine {

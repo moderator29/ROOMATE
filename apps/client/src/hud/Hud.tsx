@@ -13,15 +13,7 @@
  */
 
 import { t, type InteractionVerb } from '@roomate/content';
-import {
-  Brush,
-  ChefHat,
-  Drama,
-  MessageCircle,
-  Settings,
-  Sparkles,
-  UserRoundPlus,
-} from 'lucide-react';
+import { Armchair, Brush, ChefHat, Settings, ShowerHead, Sparkles, Tv } from 'lucide-react';
 import { ActionPrompt } from './ActionPrompt.tsx';
 import { AlertCard } from './AlertCard.tsx';
 import { ClockPill } from './ClockPill.tsx';
@@ -72,42 +64,51 @@ export function Hud({ game, onSettings }: HudProps): React.JSX.Element {
     };
   };
 
+  /*
+   * Five verbs, and every one of them finds a real thing in the flat and
+   * starts a real interaction.
+   *
+   * Three of these used to be `game.emote(...)` — Prank raised an alert
+   * mark, Chat a heart, Invite a question — so three of the five buttons on
+   * the control every player touches in their first minute were animations
+   * with a verb written on them. CLAUDE.md §6 forbids filler a player can
+   * see, and `docs/FEEL.md` §10 says a door that opens onto nothing is
+   * worse than no door. Pranking and talking to a roommate are real systems
+   * we have not built yet, so they are off the wheel until they are, rather
+   * than drawn as though they work. Nothing is lost by it: the four marks
+   * those three raised are the emote button's own job, and it sits in the
+   * cluster beside this wheel.
+   */
   const actions: readonly RadialAction[] = [
     {
       id: 'cook',
-      label: 'Cook',
+      label: t('hud.wheel.cook'),
       icon: <ChefHat size={16} aria-hidden />,
-      onSelect: nearestWith(['cook', 'brew', 'eat', 'raid']),
+      onSelect: nearestWith(['prepare', 'cook', 'brew', 'eat', 'raid']),
     },
     {
       id: 'chores',
-      label: 'Chores',
+      label: t('hud.wheel.chores'),
       icon: <Brush size={16} aria-hidden />,
-      onSelect: nearestWith(['wash', 'tidy', 'fold', 'dry']),
+      onSelect: nearestWith(['wash', 'tidy', 'fold', 'dry', 'water']),
     },
     {
-      id: 'prank',
-      label: 'Prank',
-      icon: <Drama size={16} aria-hidden />,
-      onSelect: () => {
-        game.emote('alert');
-      },
+      id: 'rest',
+      label: t('hud.wheel.rest'),
+      icon: <Armchair size={16} aria-hidden />,
+      onSelect: nearestWith(['sit', 'chill', 'lean', 'nap', 'sleep']),
     },
     {
-      id: 'chat',
-      label: 'Chat',
-      icon: <MessageCircle size={16} aria-hidden />,
-      onSelect: () => {
-        game.emote('heart');
-      },
+      id: 'wash',
+      label: t('hud.wheel.wash'),
+      icon: <ShowerHead size={16} aria-hidden />,
+      onSelect: nearestWith(['shower', 'toilet', 'brush', 'change']),
     },
     {
-      id: 'invite',
-      label: 'Invite',
-      icon: <UserRoundPlus size={16} aria-hidden />,
-      onSelect: () => {
-        game.emote('question');
-      },
+      id: 'unwind',
+      label: t('hud.wheel.unwind'),
+      icon: <Tv size={16} aria-hidden />,
+      onSelect: nearestWith(['watch', 'play', 'read']),
     },
   ];
 
@@ -173,7 +174,7 @@ export function Hud({ game, onSettings }: HudProps): React.JSX.Element {
           arcTo={100}
           radius={140}
           centreIcon={<Sparkles size={26} aria-hidden />}
-          centreLabel="Actions"
+          centreLabel={t('hud.wheel.label')}
           /* One gold per screen: the contextual action pill beside this is
              the primary, so the wheel steps back to the panel colours. */
           centreTone="night"

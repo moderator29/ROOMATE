@@ -1677,3 +1677,33 @@ bones off whatever clip is playing. No new animation data and no draw call.
 .ringAboveMinutes`: under about two sim seconds an action shows what it is
 doing and no progress ring at all. The founder circled the ring on a
 half-second action and said the game felt like it was buffering.
+
+## 2026-12-08: the city has people in it, and they are built like us
+
+**The world's background population is not all raccoons.** The founder, with
+eleven references: *"not only raccoon that are character create high end
+characters many different kind and things they do … boy men women dogs etc
+… would be around the game roommates neighbours"*. The cast a player picks
+stays raccoon. The city around them does not.
+
+**They are built from our own body system.** A townsperson is the same rig,
+the same proportions, the same shader and the same clip set as a raccoon,
+with a different head and a different outfit. Nothing is imported at another
+fidelity and nothing is modelled to another scale. Put a realistic human
+beside a stylised raccoon and the game reads as two products; keep one body
+system and it reads as one world with more than one kind of neighbour.
+
+**Dogs and other animals use the same rule**, on a four-legged variant of
+the same rig. A dog is a prop that walks, not a new art pipeline.
+
+**Looks are a screen with parts and swatches**, not two sliders. The pattern
+is a scrolling item grid, a live preview, and a named list of recolourable
+parts — `docs/refs/city/25-build-mode-catalogue-swatches.jpg`. Clothes,
+glasses and hats hang off the wear sockets that already exist.
+
+**Still open, and his to settle:** the street camera. Two of the eleven are
+shot from head height behind the character with a hotbar of verbs along the
+bottom, which is not the fixed three-quarter CLAUDE.md §5 fixes for the
+apartment. §5 is about the flat. Whether the street keeps that camera or
+drops behind the shoulder is a decision, not an implementation detail, so it
+is not being made in a lane.

@@ -79,3 +79,56 @@ the middle of doing something.
 
 The difference is not polygons. It is **density, lighting, signage and
 life**, in that order, and all four are cheap compared with modelling.
+
+---
+
+# Second batch: eleven more, 2026-12-08 evening
+
+His words:
+
+> look at the perfect references to blend all this areas flows views … look
+> at the houses look at things options for clothes for glasses from flow …
+> also not only raccoon that are character create high end characters many
+> different kind and things they do … boy men women dogs etc … would be
+> around the game roommates neighbours … navigations to easily access other
+> areas street traveling airports etc
+
+Same rules as the fifteen above: technique only, no names, no art, no
+interface copied, nothing country-specific. These eleven are stored as JPEG
+rather than PNG — they are screenshots for looking at, and a reference
+folder has no business weighing seventeen megabytes.
+
+| File | Take this |
+| --- | --- |
+| `16-cutaway-block-pixel-floors.jpg` | The dolls-house block again, and better than `04`: five floors, a glazed lift shaft running the full height, and **every home furnished differently** — one has a piano, one has a bathtub by the window, one is nearly empty. The block reads as a building because the homes disagree with each other. |
+| `17-transit-hub-buses-crowd.jpg` | A transport hub as a **place**, not a loading screen: vehicles waiting in bays, an awning line, lit shopfronts underneath, and a crowd with somewhere to be. This is the shape our travel screen should take. |
+| `18-lowpoly-plaza-neon-crowd.jpg` | Density at a shallow angle. Chunky low-poly shapes, saturated shopfronts, an awning every few metres, and a dozen figures doing a dozen different things. Nothing here is detailed; it is just **busy**. |
+| `19-village-park-characters-busy.jpg` | Everyone on screen is mid-action — digging, fishing, carrying, running. Nobody idles. Read it as a rule: a background character without a verb is scenery. |
+| `20-cutaway-rooms-crowd-hud.jpg` | A cut-open interior seen from above with **a crowd inside it**, plus a calm interface: a task card stack top right, a tip line at the bottom, a slim bar of icon buttons. Our panels can learn the restraint. |
+| `21-overshoulder-village-hotbar.jpg` | Camera at head height behind the character, world in front, **a hotbar of verbs along the bottom**. This is a different camera from ours and it is worth a conversation, not a silent change. |
+| `22-overshoulder-street-npc-lamps.jpg` | Same camera, in a street: lamps, planting, a stall, and a character standing still waiting to be talked to. Note how much of the frame is **lamp posts and foliage** rather than buildings. |
+| `23-cosy-citybuilder-minimap-bubbles.jpg` | Speech bubbles over people's heads as the main sign of life, plus a minimap bottom left and a day-and-clock readout top. Three cheap things that make a scene feel inhabited. |
+| `24-realistic-flat-interior-hud.jpg` | A flat interior at a looser camera, two characters mid-conversation, and a **single slim bottom bar** holding time, mood, the household's faces and the actions. One bar, not four panels. |
+| `25-build-mode-catalogue-swatches.jpg` | The look-and-wardrobe pattern: a scrolling grid of items on the left, the object in the middle, and on the right a **named list of parts** — frame, sheets, blanket — each recolourable from a swatch grid. This is exactly the shape a clothes-and-glasses screen wants. |
+| `26-world-map-pick-a-home.jpg` | A world map as a readable illustration with pins on it, and a single clear instruction across the top. Our map is a placeholder rectangle. This is the target. |
+
+## What these eleven change
+
+Three things, and only the first is a decision he has not already made.
+
+**1. The world is not all raccoons.** He is explicit: the raccoons stay the
+cast a player picks, and the city around them fills with other kinds of
+character. The risk is obvious from `24` beside `19` — put a
+realistically-proportioned person next to a stylised raccoon and the game
+reads as two products stapled together. So the rule is: townsfolk are built
+from **our own body system, our own proportions, our own shader**, with the
+raccoon head swapped for another. Never imported, never a different
+fidelity. `docs/DECISIONS.md` carries this as a dated entry.
+
+**2. Looks are a screen, not a field.** `25` is the pattern: parts list,
+swatches, live preview. Clothes, glasses, hats. Our characters currently
+have a height slider and a girth slider.
+
+**3. Getting around is a flow, not a teleport.** `17` and `26` together:
+pick on a map, travel through a place that exists, arrive somewhere. The
+map is a placeholder rectangle today.

@@ -3388,3 +3388,79 @@ with what is left of them.
 - [ ] **The level control is four abstract nouns** in a two-by-two block at
       the top of the map. World, City, District, Building is the shape of
       the data, not the shape of a question.
+
+---
+
+# The eleven references, 2026-12-08 evening
+
+His message, in his own words:
+
+> look at the perfect references to blend all this areas flows views … look
+> at the houses look at things options for clothes for glasses from flow …
+> also not only raccoon that are character create high end characters many
+> different kind and things they do … boy men women dogs etc … would be
+> around the game roommates neighbours … navigations to easily access other
+> areas street traveling airports etc flow each clean
+
+Eleven images, cropped and stored as `docs/refs/city/16-` … `26-`, described
+one by one in `docs/refs/city/README.md`. Three of them name a real product
+in their browser chrome; that chrome is cropped off and the filenames say
+what the image *does*, never what it is. CLAUDE.md §12 and
+`tools/guards/naming.test.ts` both bind here.
+
+## Taken by a lane tonight
+
+- [ ] **Looks: wardrobe, colour, glasses.** Reference `25`. Recolourable
+      parts with a swatch palette per part, held in `packages/content/src/
+      wearables.ts`; the catalogue from seven items to about twenty-five,
+      weighted to glasses, hats and body clothes; `WardrobeScreen` rebuilt
+      to the parts-and-swatches shape, phone first. The colour a player
+      picks crosses the wire as an **index into a palette the server also
+      holds**, never a free hex. *In progress.*
+- [ ] **Street density and night.** References `18`, `19`, `22`, `23`.
+      Vertical clutter — lamps and planting — before buildings; a speech
+      bubble as the cheapest sign of life; nobody in the crowd idling.
+      *In progress, briefed with the new refs.*
+- [ ] **The block, cut open.** Reference `16`, which beats `04`: a glazed
+      lift shaft the full height, and homes that disagree with each other.
+      *In progress, briefed with the new ref.*
+- [ ] **Map and arrival.** References `26`, `17`, `24`, `20`. The map as a
+      drawn illustration with pins, not a placeholder rectangle; one slim
+      bottom bar instead of four stacked panels. *In progress, briefed.*
+
+## Not started, and nobody is holding it
+
+- [ ] **Townsfolk: the city is not all raccoons.** The decision is made and
+      dated in `docs/DECISIONS.md`; the build is not. A townsperson is the
+      **same rig, same proportions, same shader, same clip set** as a
+      raccoon with a different head and outfit. Dogs are a four-legged
+      variant of that rig, not a second art pipeline. Blocked tonight only
+      because `Crowd.tsx` and `CityLife.tsx` are open under another lane —
+      that lane has been asked to make sure "a crowd member is a raccoon"
+      is not baked into a type or a model path. Start it the moment the
+      street lane lands. *Big: a head variant set, a body-kind field in
+      content, crowd spawning weighted by place and time of day.*
+- [ ] **Each townsperson has a verb.** Reference `19`: nobody idles. The
+      crowd needs a small vocabulary of things to be caught doing —
+      carrying, sweeping, waiting, talking in pairs, walking a dog — chosen
+      deterministically from the sim seed so two clients agree. *Medium,
+      and it is the single cheapest thing that will make the city read as
+      alive.*
+- [ ] **Getting around is a flow, not a teleport.** References `17` and
+      `26`. Pick on a map, travel through somewhere that exists, arrive.
+      The flows lane has the map and the arrival; **the destinations
+      themselves are missing** — `packages/content/src/city/places.ts` has
+      no clinic, club, lecture hall, watchhouse or terminal, so the six
+      life systems have nowhere to walk to. Inventing them is a content
+      decision, and the names must be our own inventions, international,
+      lifted from nothing. *Large. Needs a yes on the list of places
+      before anyone models one.*
+- [ ] **The street camera.** Two of the eleven are shot from head height
+      behind the character with a hotbar of verbs along the bottom. That is
+      not the fixed three-quarter camera CLAUDE.md §5 fixes for the flat.
+      §5 is about the flat. Whether the *street* keeps that camera or drops
+      behind the shoulder changes what he sees, so by CLAUDE.md §2.4 it is
+      his call and not a lane's. **Open question, put to him.**
+- [ ] **Sound still has no owner.** CLAUDE.md §13 asks for feedback on
+      every interaction and most of ours are silent. Unchanged from this
+      morning and it will keep being true until a lane is pointed at it.

@@ -73,9 +73,22 @@ describe('the kinds of person a street holds', () => {
     expect(raccoonWeight / total).toBeLessThan(0.5);
   });
 
-  it('costs at most two head meshes', () => {
+  it('costs one draw call per head shape, and keeps the count small', () => {
+    // A head shape is one instanced mesh and therefore one draw call. The
+    // street measures 27 of a budget of 40, so a third shape for the dogs
+    // is affordable and a fourth wants a reason.
     const shapes = new Set(CROWD_KINDS.map((kind) => kind.head));
-    expect(shapes.size).toBeLessThanOrEqual(2);
+    expect(shapes.size).toBeLessThanOrEqual(3);
+  });
+
+  it('puts the dogs on the same body as everybody else', () => {
+    // `places.json` makes dogs bartenders, trainers and attendants: jobs
+    // done standing up. A dog here is one of us with a dog's head.
+    const dog = CROWD_KINDS.find((kind) => kind.id === 'dog');
+    expect(dog).toBeDefined();
+    expect(dog?.head).toBe('dog');
+    expect(dog?.tail).toBe(true);
+    expect(dog?.mask).toBe(false);
   });
 
   it('keeps every kind on the shared body', () => {

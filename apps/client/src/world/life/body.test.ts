@@ -72,7 +72,7 @@ describe('the crowd figure', () => {
   });
 
   it('builds a head for every shape without a stray part', () => {
-    for (const shape of ['blob', 'round'] as const) {
+    for (const shape of ['blob', 'round', 'dog'] as const) {
       const head = span(crowdHeadGeometry(shape));
       expect(head.wide).toBeGreaterThan(FIGURE.headRadius);
       expect(head.wide).toBeLessThan(FIGURE.headRadius * 3);

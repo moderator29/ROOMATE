@@ -552,7 +552,7 @@ export const GROUND_SHADOW = {
  * kind costs no draw call. Only the raccoon is defined today, which is what
  * the cast is; adding the townsfolk is adding rows and one head shape.
  */
-export type CrowdHeadShape = 'blob' | 'round';
+export type CrowdHeadShape = 'blob' | 'round' | 'dog';
 
 export interface CrowdKind {
   readonly id: string;
@@ -616,6 +616,26 @@ export const CROWD_KINDS: readonly CrowdKind[] = [
     tail: false,
     headScale: 0.92,
     heightScale: 0.9,
+  },
+  {
+    /*
+     * The dogs, who are people here.
+     *
+     * `docs/world/places.json` gives four of its twenty-eight regulars to
+     * dogs — a bartender, a trainer, an attendant and a grounds worker —
+     * which are jobs done standing up and holding things. So this is not a
+     * four-legged animal: it is one of us, on our own body, with a dog's
+     * head and a dog's tail, exactly as the raccoons are. One more head
+     * mesh and therefore one more draw call, out of the thirteen the
+     * street has spare.
+     */
+    id: 'dog',
+    weight: 10,
+    head: 'dog',
+    mask: false,
+    tail: true,
+    headScale: 0.92,
+    heightScale: 1.02,
   },
   {
     /* A long-tailed neighbour: the mask is the raccoon's alone. */

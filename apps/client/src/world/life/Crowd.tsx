@@ -67,6 +67,7 @@ const BODY = crowdBodyGeometry();
 const HEADS: Readonly<Record<CrowdHeadShape, BufferGeometry>> = {
   blob: crowdHeadGeometry('blob'),
   round: crowdHeadGeometry('round'),
+  dog: crowdHeadGeometry('dog'),
 };
 /** The band across the eyes, for the kinds that have one. */
 const MASK = new BoxGeometry(0.33, 0.085, 0.06);

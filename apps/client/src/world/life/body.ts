@@ -40,6 +40,7 @@ import {
   type BufferGeometry,
 } from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import type { CrowdHeadShape } from '@roomate/content';
 
 /**
  * Where the figure's parts sit above the pavement, in metres at scale 1.
@@ -319,6 +320,13 @@ const HEAD = {
    */
   face: { width: 0.17, height: 0.14, depth: 0.05, y: -0.03, z: 0.165 },
   /*
+   * A dog's own parts: a longer snout than the raccoon's and ears that
+   * hang rather than stand. Everything else is the raccoon's head, because
+   * a dog here is one of us with a different face, not another rig.
+   */
+  snout: { top: 0.055, bottom: 0.075, length: 0.155, y: -0.055, z: 0.215, sides: 6 },
+  earDrop: { width: 0.05, height: 0.15, depth: 0.075, x: 0.185, y: 0.0 },
+  /*
    * Up on the skull for the blob heads, out at the sides for the round.
    * The side ears sat at 0.199 against a skull of 0.2 and were therefore
    * inside it: a townsperson photographed as a bare ball.
@@ -334,10 +342,11 @@ const FACE = { skull: 1, muzzle: 1.22, eye: 0.2, earOuter: 0.92, earInner: 1.16 
  * One head, with a face on it.
  *
  * `blob` is the raccoon's: a faceted skull, a muzzle and ears up on top.
- * `round` is the townsfolk's: a smoother skull, ears at the sides and no
- * muzzle, because a person has neither. Both carry eyes.
+ * `round` is the townsfolk's: a smoother skull, ears at the sides and a
+ * lighter face panel instead of a muzzle, because a person has neither.
+ * `dog` is a longer snout and ears that hang. All three carry eyes.
  */
-export function crowdHeadGeometry(shape: 'blob' | 'round'): BufferGeometry {
+export function crowdHeadGeometry(shape: CrowdHeadShape): BufferGeometry {
   const parts: BufferGeometry[] = [
     place(
       shape === 'blob'
@@ -360,7 +369,7 @@ export function crowdHeadGeometry(shape: 'blob' | 'round'): BufferGeometry {
         FACE.eye,
       ),
     );
-    const ear = shape === 'blob' ? HEAD.earUp : HEAD.earSide;
+    const ear = shape === 'blob' ? HEAD.earUp : shape === 'dog' ? HEAD.earDrop : HEAD.earSide;
     parts.push(
       place(
         new BoxGeometry(ear.width, ear.height, ear.depth),
@@ -391,6 +400,17 @@ export function crowdHeadGeometry(shape: 'blob' | 'round'): BufferGeometry {
         FACE.muzzle,
       ),
     );
+  }
+
+  if (shape === 'dog') {
+    const snout = new CylinderGeometry(
+      HEAD.snout.top,
+      HEAD.snout.bottom,
+      HEAD.snout.length,
+      HEAD.snout.sides,
+    );
+    snout.applyMatrix4(new Matrix4().makeRotationX(Math.PI / 2));
+    parts.push(place(snout, 0, HEAD.snout.y, HEAD.snout.z, FACE.muzzle));
   }
 
   if (shape === 'blob') {

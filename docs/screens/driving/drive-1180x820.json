@@ -1,0 +1,37 @@
+{
+  "size": "1180x820",
+  "onFoot": {
+    "drawCalls": 33,
+    "triangles": 365332
+  },
+  "atWheel": {
+    "drawCalls": 33,
+    "triangles": 362124
+  },
+  "rolling": {
+    "drawCalls": 33,
+    "triangles": 363000
+  },
+  "seated": {
+    "x": -22.520030474103987,
+    "z": 20.6,
+    "speed": 0,
+    "parked": true
+  },
+  "moving": {
+    "x": -23.00442518103138,
+    "z": 20.60053254065139,
+    "speed": 1.877988741424961,
+    "parked": false
+  },
+  "stopped": {
+    "x": -27.06036246715077,
+    "z": 20.555582298490247,
+    "speed": 0,
+    "parked": true
+  },
+  "after": {
+    "x": -27.4889550373409,
+    "z": 22.547668744600912
+  }
+}

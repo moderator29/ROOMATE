@@ -61,13 +61,21 @@ export interface TrafficProps {
   readonly viewerRef?: { readonly current: { readonly x: number; readonly z: number } };
   /** Raccoons the traffic must not hit, read every frame. */
   readonly walkersRef?: { readonly current: readonly { readonly x: number; readonly z: number }[] };
+  /**
+   * The vehicle the player is driving, read every frame, or null.
+   *
+   * It goes into a slot of its own at the end of the moving range, so a car
+   * with a raccoon in it is drawn by the same eight meshes as everything
+   * else on the road: a drive costs no draw call. See `DriveSeat`.
+   */
+  readonly drivenRef?: { readonly current: DrawnVehicle | null };
   /** For the harness read-out. Called at most a few times a second. */
   readonly onSample?: (sample: TrafficSample) => void;
 }
 
 /** The shortest way round from one heading to another, in radians. */
 function angleBetween(from: number, to: number): number {
-  const turn = (((to - from) % (Math.PI * 2)) + Math.PI * 3) % (Math.PI * 2) - Math.PI;
+  const turn = ((((to - from) % (Math.PI * 2)) + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
   return turn;
 }
 
@@ -81,6 +89,7 @@ export function Traffic({
   parked = EMPTY,
   walkersRef,
   viewerRef,
+  drivenRef,
   onSample,
 }: TrafficProps): React.JSX.Element {
   /*
@@ -93,8 +102,11 @@ export function Traffic({
    * That order is what lets the renderer be told to stop part-way down the
    * list: see `setFleetCounts`.
    */
-  const capacity = TRAFFIC.maxVehicles + parked.length;
-  const firstParked = TRAFFIC.maxVehicles;
+  /* One slot over the road's own cap, kept for the car the player is
+     driving: it is written every frame like the moving fleet, and it must
+     not be able to push a vehicle out of the road to make room. */
+  const capacity = TRAFFIC.maxVehicles + 1 + parked.length;
+  const firstParked = TRAFFIC.maxVehicles + 1;
   /* A street has eighteen lanes and the fleet is stepped every frame, so
      finding a vehicle's lane by scanning the list was forty searches of
      eighteen, sixty times a second, to answer a question that never
@@ -226,6 +238,13 @@ export function Traffic({
       movedM.current += vehicle.speedMps * delta;
       if (vehicle.speedMps < 0.2) waiting += 1;
     }
+    /* How many of the road's own are out, counted before the player's car
+       joins the list: the read-out is about the traffic, not about them. */
+    const onRoad = fleet.length;
+    /* The player's own, last in the moving range so it lands in the spare
+       slot however busy the road is. */
+    const driven = drivenRef?.current ?? null;
+    if (driven !== null) fleet.push(driven);
     drawn.current = fleet;
     const viewer = viewerRef?.current;
     if (viewer !== undefined && parked.length > 0) {
@@ -254,7 +273,7 @@ export function Traffic({
     onSample({
       moving: going,
       waiting,
-      onRoad: fleet.length,
+      onRoad,
       movedM: Math.round(movedM.current),
     });
   });

@@ -1,0 +1,186 @@
+/*
+ * Getting in, braking, getting out: the right edge while a car is involved.
+ *
+ * The same thumb column as the counter pill and the ways out, and the same
+ * ladder of rungs — `hud/hud.module.css` holds the whole ladder and the
+ * reason for it. On foot this sits one rung above the counter pill, which
+ * can be on screen at the same time: a player standing at their own kerb is
+ * often also standing at a shopfront. Driving, the ways out and the counter
+ * pill are not drawn at all — you are in a car, and a door you cannot take
+ * is a door that should not be offered — so the cluster takes the bottom of
+ * the column, with the brake on the lowest rung because it is the control a
+ * thumb reaches for first.
+ *
+ * 44px minimum, 14px minimum, nothing depending on hover, safe areas
+ * respected, and mirrored by the left-handed setting like everything else
+ * in this corner.
+ */
+
+.cluster {
+  position: absolute;
+  z-index: 4;
+  right: calc(var(--safe-right) + var(--s-4));
+  bottom: calc(var(--safe-bottom) + var(--s-4));
+  display: grid;
+  gap: var(--s-2);
+  justify-items: end;
+  max-width: min(268px, 68vw);
+}
+
+/* On foot: clear of the counter pill, which sits on the rung below. */
+.onFoot {
+  bottom: calc(var(--safe-bottom) + var(--s-4) + 112px);
+}
+
+:global(html[data-stick='right']) .cluster {
+  right: auto;
+  left: calc(var(--safe-left) + var(--s-4));
+  justify-items: start;
+}
+
+.prompt {
+  display: inline-flex;
+  gap: var(--s-2);
+  align-items: center;
+  min-height: var(--touch-min);
+  padding: var(--s-2) var(--s-4);
+  border: var(--outline-w) solid var(--c-gold-deep);
+  border-radius: var(--radius-pill);
+  background-color: var(--c-gold);
+  background-image: var(--sheen);
+  box-shadow: var(--shadow-card);
+  color: var(--c-gold-ink);
+  font-family: var(--font-display);
+  font-size: var(--t-body);
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    transform var(--dur-fast) var(--ease),
+    box-shadow var(--dur-fast) var(--ease),
+    background-color var(--dur-fast) var(--ease);
+  animation: driveRise var(--dur-base) var(--ease) backwards;
+}
+
+@media (hover: hover) {
+  .prompt:hover {
+    background-color: color-mix(in srgb, var(--c-gold) 88%, var(--c-cream));
+  }
+}
+
+.prompt:active {
+  transform: translateY(2px);
+  box-shadow: var(--shadow-press);
+}
+
+/*
+ * Getting out of a car that is still rolling is not offered as gold. It is
+ * quiet and it says why, rather than vanishing: `docs/FEEL.md` §10, an
+ * action you cannot take still tells you the rule.
+ */
+.quiet {
+  border-color: var(--c-night-line);
+  background-color: var(--c-night-lift);
+  background-image: none;
+  color: var(--c-cream-soft);
+}
+
+.icon {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+}
+
+.text {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+
+.text > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.note {
+  font-family: var(--font-text);
+  font-size: var(--t-small);
+  font-weight: 600;
+  opacity: 0.78;
+}
+
+/* The brake: a pedal, held rather than pressed, so it reads as a pedal. */
+.pedal {
+  display: inline-flex;
+  gap: var(--s-2);
+  align-items: center;
+  min-height: var(--touch-min);
+  padding: var(--s-2) var(--s-4);
+  border: var(--outline-w) solid var(--c-ink);
+  border-radius: var(--radius-pill);
+  background: var(--c-night-lift);
+  box-shadow: var(--shadow-card);
+  color: var(--c-cream);
+  font-family: var(--font-display);
+  font-size: var(--t-body);
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: none;
+  transition:
+    transform var(--dur-fast) var(--ease),
+    background var(--dur-fast) var(--ease);
+}
+
+.held {
+  background: var(--c-coral-fill);
+  border-color: var(--c-ink);
+  color: var(--c-cream);
+  transform: translateY(2px);
+}
+
+.refusal {
+  margin: 0;
+  padding: var(--s-1) var(--s-3);
+  border: var(--outline-w) solid var(--c-ink);
+  border-radius: var(--radius-pill);
+  background: var(--c-night-deep);
+  color: var(--c-cream);
+  font-family: var(--font-text);
+  font-size: var(--t-small);
+  font-weight: 600;
+}
+
+@keyframes driveRise {
+  from {
+    transform: translateY(10px);
+    opacity: 0;
+  }
+
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@media (min-width: 768px) {
+  .cluster {
+    right: calc(var(--safe-right) + var(--s-5));
+    max-width: 320px;
+  }
+
+  :global(html[data-stick='right']) .cluster {
+    left: calc(var(--safe-left) + var(--s-5));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .prompt {
+    animation: none;
+  }
+
+  .prompt:active,
+  .held {
+    transform: none;
+  }
+}

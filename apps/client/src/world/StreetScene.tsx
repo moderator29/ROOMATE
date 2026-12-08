@@ -37,17 +37,30 @@ import { perfStats } from '../perf/stats.ts';
 import { DistrictView } from './DistrictView.tsx';
 import { HOME_LANDMARK, MARKET_ROW_LAYOUT } from './marketRow.ts';
 import { useGarage } from '../state/garage.ts';
+import { usePlace } from './place/placeStore.ts';
+import { useDriving } from '../state/driving.ts';
 import { MarketStalls } from './MarketStalls.tsx';
 import { OutdoorLight } from './OutdoorLight.tsx';
 import { CityLife } from './life/CityLife.tsx';
 import { GroundShadow } from './life/GroundShadow.tsx';
 import { lanesOfDistrict } from './transit/lanes.ts';
-import { ownedVehiclesAt, parkedClearOf, parkedVehiclesOf } from './transit/parked.ts';
+import { ownedKerbVehicles, parkedClearOf, parkedVehiclesOf } from './transit/parked.ts';
+import { drivablesOf, nearestDrivable } from './transit/drivable.ts';
+import { DriveSeat } from './transit/DriveSeat.tsx';
+import { DrivePrompt } from './transit/DrivePrompt.tsx';
+import type { DrawnVehicle } from './transit/fleet.ts';
+import type { Ride } from '../scene/LocalPlayer.tsx';
 import { Traffic } from './transit/Traffic.tsx';
 import { VenueCounters } from './venue/VenueCounters.tsx';
 
 /** How far up the raccoon the camera aims, in metres. The flat uses the same. */
 const CAMERA_AIM_HEIGHT = 0.6;
+
+/**
+ * How often the street asks whether the player is beside their own car, in
+ * milliseconds. Eight times a second, the rate the counter prompt polls at.
+ */
+const NEARBY_POLL_MS = 125;
 
 export interface StreetSceneProps {
   readonly characterId: CharacterId;
@@ -134,10 +147,29 @@ export function StreetScene({
    * receipt that says "it is at your kerb" is now true on the street.
    */
   const ownGarage = useGarage((s) => s.garage);
+  /*
+   * The player's own row, pose and record together, with anything they have
+   * driven somewhere standing where they left it rather than back at their
+   * own kerb. `state/driving.ts` says why that memory is there.
+   */
+  const left = useDriving((s) => s.left);
+  const riding = useDriving((s) => s.riding);
+  const kerb = useMemo(() => {
+    const row = ownedKerbVehicles(MARKET_ROW_LAYOUT, HOME_LANDMARK, ownGarage.vehicles);
+    return row.map((pair) => {
+      const moved = left[pair.record.id];
+      return moved === undefined
+        ? pair
+        : { record: pair.record, drawn: { ...pair.drawn, ...moved } };
+    });
+  }, [ownGarage, left]);
+  /* The one being driven is drawn by `DriveSeat` instead: a car cannot be
+     at the kerb and under the player at the same time. */
   const mine = useMemo(
-    () => ownedVehiclesAt(MARKET_ROW_LAYOUT, HOME_LANDMARK, ownGarage.vehicles),
-    [ownGarage],
+    () => kerb.filter((pair) => pair.record.id !== riding?.vehicleId).map((pair) => pair.drawn),
+    [kerb, riding],
   );
+  const drivables = useMemo(() => drivablesOf(kerb), [kerb]);
   const parked = useMemo(
     () => [...parkedClearOf(parkedVehiclesOf(MARKET_ROW_LAYOUT), mine), ...mine],
     [mine],
@@ -160,8 +192,32 @@ export function StreetScene({
     };
   }, []);
 
+  /*
+   * The three things a drive writes every frame, and the one it reads.
+   *
+   * Refs rather than state: the pose of a moving car changes sixty times a
+   * second, and the only things that change when a player gets in or out
+   * are the mode in `state/driving.ts` and these.
+   */
+  const crossing = usePlace((st) => st.crossing);
+  const driven = useRef<DrawnVehicle | null>(null);
+  const ride = useRef<Ride | null>(null);
+  const stopped = useRef(true);
+  const setNearby = useDriving((s) => s.setNearby);
+  const getOut = useDriving((s) => s.getOut);
+
   const onMove = (state: MoverState): void => {
+    /* Driving, the camera, the streaming viewer and the thing the traffic
+       gives way to are all the car: `DriveSeat` writes them, and the mover
+       is only along for the ride. */
+    if (ride.current !== null) {
+      motionRef.current.facing = state.facing;
+      return;
+    }
     focusRef.current[0] = state.x;
+    /* Back down from the cabin: a drive aims the camera higher, and a
+       raccoon back on his feet is framed at his own height again. */
+    focusRef.current[1] = CAMERA_AIM_HEIGHT;
     focusRef.current[2] = state.z;
     viewer.current.x = state.x;
     viewer.current.z = state.z;
@@ -180,77 +236,161 @@ export function StreetScene({
     perfStats.z = state.z;
   };
 
+  /*
+   * Which of the player's own vehicles is in reach, polled eight times a
+   * second — the same rate the counter prompt uses, and for the same reason:
+   * walking up to your own car happens a handful of times in a session, and
+   * a render on every frame of a walk costs more than the street does to
+   * draw.
+   */
+  useEffect(() => {
+    if (riding !== null || drivables.length === 0 || crossing !== null) {
+      setNearby(null);
+      return;
+    }
+    const tick = (): void => {
+      setNearby(nearestDrivable(drivables, viewer.current));
+    };
+    tick();
+    const timer = window.setInterval(tick, NEARBY_POLL_MS);
+    return () => {
+      window.clearInterval(timer);
+      setNearby(null);
+    };
+  }, [drivables, riding, crossing, setNearby]);
+
+  /* Has the car stopped, for the get-out pill. Polled at the same rate. */
+  const [atRest, setAtRest] = useState(true);
+  useEffect(() => {
+    if (riding === null) {
+      setAtRest(true);
+      return;
+    }
+    const timer = window.setInterval(() => {
+      setAtRest(stopped.current);
+    }, NEARBY_POLL_MS);
+    return () => {
+      window.clearInterval(timer);
+    };
+  }, [riding]);
+
+  /* Leaving the street puts the player back on their feet. The car stays
+     where it was parked: `DriveSeat` records that as it goes. */
+  useEffect(
+    () => () => {
+      getOut(true);
+    },
+    [getOut],
+  );
+
+  /*
+   * The stick. Driving, the car has it and the raccoon has none of it —
+   * `DriveSeat` reads the same source, and a mover still being fed would
+   * walk the raccoon out through the bodywork.
+   */
+  const walking = useMemo<InputSource>(
+    () => ({
+      read: () => (ride.current === null ? input.read() : { x: 0, z: 0, run: false }),
+      setStick: input.setStick,
+    }),
+    [input],
+  );
+
   const offset = useMemo(() => cameraOffset(CAMERA.distanceMidWide, CAMERA.pitchLandscape), []);
   /* The blocks, so the camera behind the raccoon never ends up inside one. */
   const blockers = useMemo(() => cameraBlockersOf(MARKET_ROW_LAYOUT), []);
 
   return (
-    <Canvas
-      shadows={false}
-      dpr={[1, 2]}
-      gl={{
-        antialias: true,
-        powerPreference: 'high-performance',
-        toneMapping: NeutralToneMapping,
-        toneMappingExposure: LIGHTING.exposure,
-      }}
-      camera={{
-        fov: CAMERA.fov,
-        near: 0.3,
-        far: 900,
-        position: [start.x + offset.x, CAMERA_AIM_HEIGHT + offset.y, start.z + offset.z],
-      }}
-    >
-      <OutdoorLight hours={sky.hour} weather={weather.id} />
-      <CameraRig
-        target={[start.x, CAMERA_AIM_HEIGHT, start.z]}
-        targetRef={focusRef}
-        zoom="wide"
-        blockers={blockers}
-      />
-      <DistrictView
-        layout={MARKET_ROW_LAYOUT}
-        viewer={viewer.current}
-        viewerRef={viewer}
-        night={sky.night}
-        hour={sky.hour}
-      />
-      <Traffic
-        lanes={lanes}
-        seed={MARKET_ROW_LAYOUT.def.seed}
-        hours={sky.hour}
-        parked={parked}
-        walkersRef={walkers}
-        viewerRef={viewer}
-      />
-      <MarketStalls layout={MARKET_ROW_LAYOUT} market={MARKET_ROW_MARKET} />
-      <VenueCounters layout={MARKET_ROW_LAYOUT} />
-      <CityLife
-        layout={MARKET_ROW_LAYOUT}
-        market={MARKET_ROW_MARKET}
-        viewerRef={viewer}
-        hours={hour}
-        day={today}
-        weather={weather.id}
-        onSky={setSky}
-      />
-      {/*
+    <>
+      <Canvas
+        shadows={false}
+        dpr={[1, 2]}
+        gl={{
+          antialias: true,
+          powerPreference: 'high-performance',
+          toneMapping: NeutralToneMapping,
+          toneMappingExposure: LIGHTING.exposure,
+        }}
+        camera={{
+          fov: CAMERA.fov,
+          near: 0.3,
+          far: 900,
+          position: [start.x + offset.x, CAMERA_AIM_HEIGHT + offset.y, start.z + offset.z],
+        }}
+      >
+        <OutdoorLight hours={sky.hour} weather={weather.id} />
+        <CameraRig
+          target={[start.x, CAMERA_AIM_HEIGHT, start.z]}
+          targetRef={focusRef}
+          zoom="wide"
+          blockers={blockers}
+        />
+        <DistrictView
+          layout={MARKET_ROW_LAYOUT}
+          viewer={viewer.current}
+          viewerRef={viewer}
+          night={sky.night}
+          hour={sky.hour}
+        />
+        <Traffic
+          drivenRef={driven}
+          lanes={lanes}
+          seed={MARKET_ROW_LAYOUT.def.seed}
+          hours={sky.hour}
+          parked={parked}
+          walkersRef={walkers}
+          viewerRef={viewer}
+        />
+        <MarketStalls layout={MARKET_ROW_LAYOUT} market={MARKET_ROW_MARKET} />
+        <VenueCounters layout={MARKET_ROW_LAYOUT} />
+        <CityLife
+          layout={MARKET_ROW_LAYOUT}
+          market={MARKET_ROW_MARKET}
+          viewerRef={viewer}
+          hours={hour}
+          day={today}
+          weather={weather.id}
+          onSky={setSky}
+        />
+        {/*
         The street draws without a shadow map, so without this the raccoon
         is a sticker laid on the pavement — the founder's own reading of
         `docs/screens/lane2/street-390x844.png`. One disc under the feet,
         one draw call, and he is standing on the road instead of over it.
       */}
-      <GroundShadow atRef={viewer} />
-      <LocalPlayer
-        characterId={characterId}
-        start={start}
-        arrivals={arrivals}
-        obstacles={MARKET_ROW_LAYOUT.obstacles}
-        input={input}
-        onMove={onMove}
-      />
-      <AdaptiveQuality />
-      {children}
-    </Canvas>
+        <GroundShadow atRef={viewer} />
+        <LocalPlayer
+          characterId={characterId}
+          start={start}
+          arrivals={arrivals}
+          obstacles={MARKET_ROW_LAYOUT.obstacles}
+          input={walking}
+          onMove={onMove}
+          rideRef={ride}
+        />
+        {/*
+        The drive. Mounted only while the player is in something, so a
+        street nobody is driving on pays nothing for it, and it draws no
+        geometry of its own: the car goes into the fleet's spare slot and
+        the driver is the raccoon above.
+      */}
+        {riding === null ? null : (
+          <DriveSeat
+            vehicle={riding}
+            input={input}
+            obstacles={MARKET_ROW_LAYOUT.obstacles}
+            drivenRef={driven}
+            rideRef={ride}
+            focusRef={focusRef}
+            viewerRef={viewer}
+            walkersRef={walkers}
+            stoppedRef={stopped}
+          />
+        )}
+        <AdaptiveQuality />
+        {children}
+      </Canvas>
+      <DrivePrompt parked={atRest} enabled={crossing === null} />
+    </>
   );
 }

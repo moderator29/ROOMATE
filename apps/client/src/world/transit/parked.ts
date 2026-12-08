@@ -104,20 +104,46 @@ export function ownedVehiclesAt(
   landmarkId: string,
   owned: readonly OwnedVehicle[],
 ): readonly DrawnVehicle[] {
+  return ownedKerbVehicles(layout, landmarkId, owned).map((pair) => pair.drawn);
+}
+
+/** A garage record and the vehicle the street drew for it, as one pair. */
+export interface KerbVehicle {
+  readonly record: OwnedVehicle;
+  readonly drawn: DrawnVehicle;
+}
+
+/**
+ * The same row, with the record kept beside the drawing.
+ *
+ * Walking up to your own car and getting into it needs both halves: the
+ * pose, so the door can be found, and the record, so what is driven away is
+ * the vehicle the garage says you own. They are worked out together here
+ * rather than twice, because a drawing and a record that disagree about
+ * which car is nearest the door is a player getting into the wrong one.
+ */
+export function ownedKerbVehicles(
+  layout: DistrictLayout,
+  landmarkId: string,
+  owned: readonly OwnedVehicle[],
+): readonly KerbVehicle[] {
   const spots = kerbSpots(layout, landmarkId, owned.length);
-  const out: DrawnVehicle[] = [];
+  const out: KerbVehicle[] = [];
   owned.forEach((vehicle, index) => {
     const spot = spots[index];
     if (spot === undefined) return;
     const hash = hashOf(vehicle.id);
     out.push({
-      x: spot.x,
-      z: spot.z,
-      facing: spot.facing,
-      kindId: vehicle.kindId,
-      colour: vehicle.colour,
-      spin: ((hash >>> 4) % 360) * (Math.PI / 180),
-      steer: (((hash >>> 12) % 7) - 3) * 0.055,
+      record: vehicle,
+      drawn: {
+        x: spot.x,
+        z: spot.z,
+        facing: spot.facing,
+        kindId: vehicle.kindId,
+        colour: vehicle.colour,
+        spin: ((hash >>> 4) % 360) * (Math.PI / 180),
+        steer: (((hash >>> 12) % 7) - 3) * 0.055,
+      },
     });
   });
   return out;

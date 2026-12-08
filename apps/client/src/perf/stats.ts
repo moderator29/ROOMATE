@@ -58,6 +58,17 @@ export interface PerfStats {
    * outside, and the debug read-out shows it.
    */
   cameraLevel: string;
+  /**
+   * How fast the vehicle the player is driving is going, in metres a second,
+   * and whether it is stopped enough to be got out of.
+   *
+   * A screenshot cannot prove a car moved: on a software renderer two
+   * frames of the same street differ by the renderer as much as by the road.
+   * These are what the walk-through spec reads instead, and like everything
+   * else in this record they are only hung off the window behind `?debug=1`.
+   */
+  driveSpeedMps: number;
+  driveParked: number;
 }
 
 export const perfStats: PerfStats = {
@@ -77,6 +88,8 @@ export const perfStats: PerfStats = {
   bodyPose: 'idle',
   cameraDistance: 0,
   cameraLevel: 'room',
+  driveSpeedMps: 0,
+  driveParked: 0,
 };
 
 /**

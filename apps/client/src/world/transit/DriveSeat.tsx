@@ -1,0 +1,211 @@
+/**
+ * The drive itself: the stick in the player's thumb, the car on the road.
+ *
+ * `packages/sim/src/transit/driving.ts` has been the whole rule of this
+ * since lane W wrote it — approach, enter, sit, drive, steer, brake,
+ * reverse, park, exit — and nothing on the client read a line of it, so a
+ * player could own a car, see it at their kerb, and never get into it. This
+ * is the wire.
+ *
+ * It decides nothing. Every frame it turns the stick into a `DriveInput`,
+ * hands it to `stepDriveClear`, and writes the answer into the three places
+ * that need it: the fleet's spare slot, so the car is drawn as a car; the
+ * camera's aim, so the lens looks up the road rather than at the roof; and
+ * the player's own rig, so the raccoon is sitting in the driver's seat
+ * rather than standing in the gutter beside it.
+ *
+ * It costs **no draw call**. The vehicle goes into the same eight instanced
+ * meshes the street's traffic is drawn from (`docs/FEEL.md` §6: a new kind
+ * is a slot, not a mesh) and the driver is the raccoon the scene already
+ * had.
+ */
+
+import { useEffect, useMemo, useRef } from 'react';
+import { useFrame } from '@react-three/fiber';
+import { DRIVE_VIEW, REST, vehicleKind } from '@roomate/content';
+import {
+  isParked,
+  parkedAt,
+  seatHeight,
+  seatSpot,
+  exitSpot,
+  stepDriveClear,
+  topSpeedOf,
+  type DriveInput,
+  type DriveState,
+  type Obstacles,
+  type RestFrame,
+} from '@roomate/sim';
+import type { InputSource } from '../../input/useInput.ts';
+import { playerFacing } from '../../scene/cameraView.ts';
+import { perfStats } from '../../perf/stats.ts';
+import { useDriving, type DrivableVehicle } from '../../state/driving.ts';
+import type { Ride } from '../../scene/LocalPlayer.tsx';
+import type { DrawnVehicle } from './fleet.ts';
+
+/** A tab that was hidden must not teleport a car down the street. */
+const MAX_STEP_SECONDS = 1 / 15;
+
+export interface DriveSeatProps {
+  readonly vehicle: DrivableVehicle;
+  /** The same stick the raccoon walks on. While driving it steers. */
+  readonly input: InputSource;
+  /** The buildings. A car cannot be driven through one. */
+  readonly obstacles: Obstacles;
+  /** The vehicle's pose, written every frame for `Traffic` to draw. */
+  readonly drivenRef: { current: DrawnVehicle | null };
+  /** Where the raccoon's body and mover go, written every frame. */
+  readonly rideRef: { current: Ride | null };
+  /** The camera's aim, which runs ahead of a moving car. */
+  readonly focusRef: { readonly current: [number, number, number] };
+  /** Where the world streams from, and what the traffic gives way to. */
+  readonly viewerRef: { current: { x: number; z: number } };
+  readonly walkersRef: { current: readonly { x: number; z: number }[] };
+  /** True while the vehicle has stopped. The prompt polls it. */
+  readonly stoppedRef: { current: boolean };
+}
+
+/**
+ * The stick, as a car reads it.
+ *
+ * The stick is already in world metres by the time it gets here — the
+ * camera's bearing is taken out of it in `useInput` — so this is two dot
+ * products: how much of the push is the way the nose points, and how much
+ * of it is to one side. Pointing where you want to go is the only scheme
+ * that works with one thumb and a camera that swings; a fixed "up is
+ * accelerate" needs a wheel and a second thumb.
+ */
+export function driveInputFrom(
+  stick: { readonly x: number; readonly z: number },
+  facing: number,
+  brake: boolean,
+): DriveInput {
+  const along = { x: Math.sin(facing), z: Math.cos(facing) };
+  const right = { x: Math.cos(facing), z: -Math.sin(facing) };
+  return {
+    throttle: stick.x * along.x + stick.z * along.z,
+    steer: stick.x * right.x + stick.z * right.z,
+    brake,
+  };
+}
+
+export function DriveSeat({
+  vehicle,
+  input,
+  obstacles,
+  drivenRef,
+  rideRef,
+  focusRef,
+  viewerRef,
+  walkersRef,
+  stoppedRef,
+}: DriveSeatProps): null {
+  const kind = useMemo(() => vehicleKind(vehicle.kindId), [vehicle.kindId]);
+  const braking = useDriving((s) => s.braking);
+  const park = useDriving((s) => s.park);
+  const state = useRef<DriveState>(parkedAt(vehicle.x, vehicle.z, vehicle.facing));
+  /* How far the wheels have turned: the metres covered over the radius. A
+     picture of the drive rather than part of it, so it is not in the sim. */
+  const spin = useRef(0);
+  /* How far ahead the camera is looking, eased, so pulling away does not
+     throw the lens up the road and stopping does not snatch it back. */
+  const lead = useRef(0);
+  /* Read in the frame loop without making the drive re-render on a press. */
+  const brakeRef = useRef(braking);
+  brakeRef.current = braking;
+
+  /* A fresh vehicle is a fresh drive: getting out of one and into another
+     must not inherit the first one's speed. */
+  useEffect(() => {
+    state.current = parkedAt(vehicle.x, vehicle.z, vehicle.facing);
+    spin.current = 0;
+    lead.current = 0;
+  }, [vehicle.vehicleId, vehicle.x, vehicle.z, vehicle.facing]);
+
+  /*
+   * Where it was left, recorded as the player steps out. In the effect's
+   * cleanup rather than in the exit handler, so a car is remembered however
+   * the drive ended — getting out, walking into a building, or the street
+   * being unmounted under it.
+   */
+  useEffect(
+    () => () => {
+      const last = state.current;
+      park(vehicle.vehicleId, { x: last.x, z: last.z, facing: last.facing });
+      drivenRef.current = null;
+      rideRef.current = null;
+    },
+    [park, vehicle.vehicleId, drivenRef, rideRef],
+  );
+
+  useFrame((_, delta) => {
+    const seconds = Math.min(delta, MAX_STEP_SECONDS);
+    const stick = input.read();
+    const asked = driveInputFrom(stick, state.current.facing, brakeRef.current);
+    const next = stepDriveClear(state.current, asked, kind, seconds, obstacles);
+    const rolled = next.coveredM - state.current.coveredM;
+    state.current = next;
+    spin.current = (spin.current + rolled / kind.wheelRadius) % (Math.PI * 2);
+
+    /* The car, in the fleet's spare slot. */
+    drivenRef.current = {
+      x: next.x,
+      z: next.z,
+      facing: next.facing,
+      kindId: vehicle.kindId,
+      colour: vehicle.colour,
+      spin: spin.current,
+      steer: next.steer,
+    };
+
+    /*
+     * The driver. The mover goes to the door he will step out of, so letting
+     * go of the car puts him beside it rather than wherever he was standing
+     * when he got in; the body is lerped onto the seat by the rig's own
+     * settle, which is the same move that sits him on a cushion.
+     */
+    const door = exitSpot(next, kind);
+    const seat = seatSpot(next, kind);
+    const rest: RestFrame = {
+      origin: { x: seat.x, y: seatHeight(kind) - REST.sitSink - DRIVE_VIEW.seatDropM, z: seat.z },
+      head: { x: seat.x, z: seat.z },
+      facing: next.facing,
+      pose: 'sit',
+    };
+    rideRef.current = { x: door.x, z: door.z, facing: next.facing, rest };
+
+    /*
+     * The camera. It aims at the cabin and runs ahead of it in proportion to
+     * the speed, which is what makes a drive read as going somewhere; the
+     * lead eases, so the lens never snaps. `docs/FEEL.md` §7: the raccoon is
+     * never lost — he is in the cabin the aim is on.
+     */
+    const share = Math.min(1, Math.abs(next.speedMps) / Math.max(topSpeedOf(kind), 0.001));
+    const wanted =
+      Math.sign(next.speedMps) *
+      Math.min(DRIVE_VIEW.leadMaxM, Math.abs(next.speedMps) * DRIVE_VIEW.leadSeconds) *
+      share;
+    lead.current +=
+      (wanted - lead.current) * (1 - Math.exp((-seconds * 1000) / DRIVE_VIEW.leadEaseMs));
+    focusRef.current[0] = next.x + Math.sin(next.facing) * lead.current;
+    focusRef.current[1] = DRIVE_VIEW.aimHeightM;
+    focusRef.current[2] = next.z + Math.cos(next.facing) * lead.current;
+    /* The over-the-shoulder view follows this; driving, the shoulder is the
+       car's. A camera still pinned to the raccoon's last heading on foot
+       would frame the side of the car all the way down the Row. */
+    playerFacing.radians = next.facing;
+
+    viewerRef.current.x = next.x;
+    viewerRef.current.z = next.z;
+    walkersRef.current = [{ x: next.x, z: next.z }];
+
+    perfStats.x = next.x;
+    perfStats.z = next.z;
+    perfStats.driveSpeedMps = next.speedMps;
+    const stopped = isParked(next);
+    stoppedRef.current = stopped;
+    perfStats.driveParked = stopped ? 1 : 0;
+  });
+
+  return null;
+}

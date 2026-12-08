@@ -54,6 +54,7 @@ import { streetDoorstep } from '../world/marketRow.ts';
 import { PlaceTitle } from '../world/place/PlaceTitle.tsx';
 import { PlaceTransition } from '../world/place/PlaceTransition.tsx';
 import { usePlace } from '../world/place/placeStore.ts';
+import { useDriving } from '../state/driving.ts';
 import { useRouter } from '../state/router.ts';
 import { usePortals } from '../world/place/usePortals.ts';
 import { LiftPanel } from '../world/building/LiftPanel.tsx';
@@ -111,6 +112,9 @@ export function FlatGame({
   const clearRefusal = usePlace((s) => s.clearRefusal);
   const refuse = usePlace((s) => s.refuse);
 
+  /* True while the player is at the wheel of their own vehicle: lane W's
+     street drive, read here only to stand the on-foot controls down. */
+  const driving = useDriving((st) => st.riding !== null);
   const inFlat = place === HOME_UNIT;
   const outside = place === SEED_DISTRICT;
   const interior = interiorAt(place) ?? FLAT_3B;
@@ -432,15 +436,24 @@ export function FlatGame({
         are standing in, cut open, is a row in it — offered only inside
         Number 14, because that is the building it shows.
       */}
-      <WayOut
-        place={place}
-        portals={walkThrough}
-        hour={clock.minuteOfDay / 60}
-        extras={placed}
-        block={levelOf(place) !== null}
-        raised={inFlat}
-        onTake={onTake}
-      />
+      {/*
+        In a car, the ways out and the counter pill are not drawn. A door
+        you cannot take and a stall you cannot be served at are exactly the
+        controls `docs/FEEL.md` §10 is about, and a player at the wheel
+        wants the brake under their thumb instead. Lane W's drive cluster
+        takes that corner while they are driving.
+      */}
+      {driving ? null : (
+        <WayOut
+          place={place}
+          portals={walkThrough}
+          hour={clock.minuteOfDay / 60}
+          extras={placed}
+          block={levelOf(place) !== null}
+          raised={inFlat}
+          onTake={onTake}
+        />
+      )}
       <LiftPanel
         place={place}
         portals={liftPortals}
@@ -448,7 +461,7 @@ export function FlatGame({
         busy={crossing !== null}
         onTake={onTake}
       />
-      {atCounter === null ? (
+      {atCounter === null && !driving ? (
         <CounterPrompt venue={counter} clock={clock} raised={inFlat} onOpen={openCounter} />
       ) : null}
       <CounterPanel

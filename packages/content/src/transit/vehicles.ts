@@ -626,6 +626,47 @@ export const DRIVING = {
   seatAcrossFrac: 0.26,
   /** Sitting takes this long, in seconds, and standing up the same. */
   seatSeconds: 0.45,
+  /**
+   * How much of the body's width is taken as the circle that bumps into
+   * things, as a share of half the width.
+   *
+   * A car is a box and the world is boxes, and a box-against-box test on a
+   * car that is also turning is a physics engine — which `CLAUDE.md` §7
+   * forbids and which this does not need. A circle a little inside the
+   * bodywork, tested at the nose and at the tail, stops a car at a wall and
+   * lets it squeeze down the Row without snagging on a kerbstone.
+   */
+  bumpRadiusFrac: 0.82,
+} as const;
+
+/**
+ * What the camera and the seat do while a player is driving.
+ *
+ * Numbers rather than feel: `docs/FEEL.md` §7 says the camera never loses
+ * the raccoon, and a car moving at thirty with the lens pinned over the
+ * roof shows the road it has already driven. So the aim point runs ahead of
+ * the car in proportion to its speed, which is what makes a drive read as
+ * going somewhere, and it comes back to the bonnet the moment it stops.
+ */
+export const DRIVE_VIEW = {
+  /** Seconds of travel the camera looks ahead by, at full speed. */
+  leadSeconds: 1.35,
+  /** The most it ever runs ahead, in metres, whatever the vehicle. */
+  leadMaxM: 9,
+  /** How quickly the lead eases in and out, in milliseconds. */
+  leadEaseMs: 420,
+  /** Metres above the road the camera aims while driving. */
+  aimHeightM: 1.1,
+  /**
+   * How far below the sim's eye line the driver's feet are put, in metres.
+   *
+   * `seatHeight` answers "how high does the driver see from", which is what
+   * a camera wants; a rig is placed by its feet. The difference is the
+   * depth of a seated raccoon, and without it he stands on the seat with
+   * his head through the roof — which is what the first frame of
+   * `docs/screens/driving/seated-844x390.png` showed.
+   */
+  seatDropM: 0.22,
 } as const;
 
 export const GARAGE = {

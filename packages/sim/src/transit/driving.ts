@@ -18,6 +18,7 @@
  */
 
 import { DRIVING, type VehicleKind } from '@roomate/content';
+import { isWalkable, type Obstacles } from '../world/collision.js';
 
 /** Where a vehicle is and what it is doing. Metres, radians, seconds. */
 export interface DriveState {
@@ -185,4 +186,68 @@ export function canEnter(state: DriveState, kind: VehicleKind, at: Spot): boolea
 /** Where a raccoon is put down when they get out: beside the door. */
 export function exitSpot(state: DriveState, kind: VehicleKind): Spot {
   return doorSpot(state, kind);
+}
+
+/**
+ * The nose and the tail of a vehicle, in world metres.
+ *
+ * The two points a car meets a wall with. The middle is no use on its own:
+ * a car half a length into a building has its centre out in the road.
+ */
+export function endsOf(state: DriveState, kind: VehicleKind): readonly [Spot, Spot] {
+  const along = { x: Math.sin(state.facing), z: Math.cos(state.facing) };
+  const reach = kind.length / 2 - bumpRadiusOf(kind);
+  return [
+    { x: state.x + along.x * reach, z: state.z + along.z * reach },
+    { x: state.x - along.x * reach, z: state.z - along.z * reach },
+  ];
+}
+
+/** The circle the bodywork bumps into things with. */
+export function bumpRadiusOf(kind: VehicleKind): number {
+  return (kind.width / 2) * DRIVING.bumpRadiusFrac;
+}
+
+/** True when a vehicle in this pose is clear of everything in `obstacles`. */
+export function driveIsClear(state: DriveState, kind: VehicleKind, obstacles: Obstacles): boolean {
+  const radius = bumpRadiusOf(kind);
+  for (const end of endsOf(state, kind)) {
+    if (!isWalkable(end.x, end.z, radius, obstacles)) return false;
+  }
+  return true;
+}
+
+/**
+ * One step of a drive that cannot be driven through a building.
+ *
+ * `stepDrive` is the rule; this is the rule with the world in the way. A
+ * step that would put either end of the vehicle inside something is not
+ * taken: the vehicle keeps the heading and the steering the player asked
+ * for — so turning the wheel while nosed against a wall still turns the
+ * wheels, and backing off a kerb works — and the speed goes to nothing,
+ * which is what hitting a wall at walking pace does.
+ */
+export function stepDriveClear(
+  state: DriveState,
+  input: DriveInput,
+  kind: VehicleKind,
+  seconds: number,
+  obstacles: Obstacles,
+): DriveState {
+  const next = stepDrive(state, input, kind, seconds);
+  if (driveIsClear(next, kind, obstacles)) return next;
+  const held: DriveState = {
+    x: state.x,
+    z: state.z,
+    facing: next.facing,
+    speedMps: 0,
+    steer: next.steer,
+    coveredM: state.coveredM,
+  };
+  /* A heading the body cannot take either — nosed into a corner with the
+     wheel over — leaves the vehicle exactly as it was rather than turning
+     it into the wall it has just been stopped by. */
+  return driveIsClear(held, kind, obstacles)
+    ? held
+    : { ...state, steer: next.steer, speedMps: 0 };
 }

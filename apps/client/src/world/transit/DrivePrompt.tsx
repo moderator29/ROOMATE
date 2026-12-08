@@ -1,0 +1,154 @@
+/**
+ * Getting in, and getting out again.
+ *
+ * Two controls on the same right-edge rung the counter pill uses, because
+ * walking up to your own car is the same kind of thing as walking up to a
+ * stall: something the thumb does without the player moving their hand.
+ * Only one of them is ever on screen — you are either beside a car or in
+ * one.
+ *
+ * Nothing here decides anything. Whether a car is in reach is the sim's
+ * `canEnter`, polled by the street; whether it has stopped enough to be got
+ * out of is `isParked`, and the refusal line it answers with is written in
+ * `state/driving.ts` rather than here.
+ */
+
+import { useEffect } from 'react';
+import { CarFront, Hand, LogOut } from 'lucide-react';
+import { tap } from '../../ui/index.ts';
+import { cx } from '../../ui/cx.ts';
+import { useDriving } from '../../state/driving.ts';
+import styles from './drive.module.css';
+
+export interface DrivePromptProps {
+  /** Whether the car has stopped. The street reads the drive; this asks it. */
+  readonly parked: boolean;
+  /** Off while a crossing runs, so nobody climbs into a car mid-step. */
+  readonly enabled: boolean;
+}
+
+/** How long a refusal stays on screen before it goes of its own accord. */
+const REFUSAL_MS = 2200;
+
+export function DrivePrompt({ parked, enabled }: DrivePromptProps): React.JSX.Element | null {
+  const nearby = useDriving((s) => s.nearby);
+  const riding = useDriving((s) => s.riding);
+  const braking = useDriving((s) => s.braking);
+  const refusal = useDriving((s) => s.refusal);
+  const getIn = useDriving((s) => s.getIn);
+  const getOut = useDriving((s) => s.getOut);
+  const setBraking = useDriving((s) => s.setBraking);
+  const clearRefusal = useDriving((s) => s.clearRefusal);
+
+  /* A refusal is read and then gone, like the way out's own. */
+  useEffect(() => {
+    if (refusal === null) return;
+    const timer = window.setTimeout(clearRefusal, REFUSAL_MS);
+    return () => {
+      window.clearTimeout(timer);
+    };
+  }, [refusal, clearRefusal]);
+
+  /* Space is the brake on a desktop keyboard, held rather than toggled. */
+  useEffect(() => {
+    if (riding === null) return;
+    const down = (e: KeyboardEvent): void => {
+      if (e.code !== 'Space' || e.repeat) return;
+      e.preventDefault();
+      setBraking(true);
+    };
+    const up = (e: KeyboardEvent): void => {
+      if (e.code !== 'Space') return;
+      setBraking(false);
+    };
+    const clear = (): void => {
+      setBraking(false);
+    };
+    window.addEventListener('keydown', down);
+    window.addEventListener('keyup', up);
+    window.addEventListener('blur', clear);
+    return () => {
+      window.removeEventListener('keydown', down);
+      window.removeEventListener('keyup', up);
+      window.removeEventListener('blur', clear);
+      setBraking(false);
+    };
+  }, [riding, setBraking]);
+
+  if (riding !== null) {
+    return (
+      <div className={styles.cluster} data-testid="drive-controls">
+        {refusal === null ? null : (
+          <p className={styles.refusal} role="status">
+            {refusal}
+          </p>
+        )}
+        <button
+          type="button"
+          className={cx(styles.prompt, !parked && styles.quiet)}
+          data-testid="drive-get-out"
+          data-parked={parked ? 'yes' : 'no'}
+          onClick={() => {
+            tap();
+            getOut(parked);
+          }}
+        >
+          <span className={styles.icon}>
+            <LogOut size={20} strokeWidth={2.6} aria-hidden />
+          </span>
+          <span className={styles.text}>
+            <span>Get out</span>
+            <span className={styles.note}>{parked ? riding.label : 'Stop first'}</span>
+          </span>
+        </button>
+        <button
+          type="button"
+          className={cx(styles.pedal, braking && styles.held)}
+          data-testid="drive-brake"
+          aria-pressed={braking}
+          onPointerDown={() => {
+            tap();
+            setBraking(true);
+          }}
+          onPointerUp={() => {
+            setBraking(false);
+          }}
+          onPointerLeave={() => {
+            setBraking(false);
+          }}
+          onPointerCancel={() => {
+            setBraking(false);
+          }}
+        >
+          <Hand size={20} strokeWidth={2.6} aria-hidden />
+          <span>Brake</span>
+        </button>
+      </div>
+    );
+  }
+
+  if (nearby === null || !enabled) return null;
+
+  return (
+    <div className={cx(styles.cluster, styles.onFoot)}>
+      <button
+        type="button"
+        className={styles.prompt}
+        data-testid="drive-get-in"
+        data-vehicle={nearby.vehicleId}
+        onClick={() => {
+          tap();
+          getIn(nearby);
+        }}
+      >
+        <span className={styles.icon}>
+          <CarFront size={20} strokeWidth={2.6} aria-hidden />
+        </span>
+        <span className={styles.text}>
+          <span>Get in</span>
+          <span className={styles.note}>{nearby.label}</span>
+        </span>
+      </button>
+    </div>
+  );
+}

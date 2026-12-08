@@ -10,7 +10,11 @@ import { describe, expect, it } from 'vitest';
 import { DRIVING, vehicleKind } from '@roomate/content';
 import {
   STOPPED,
+  bumpRadiusOf,
   canEnter,
+  driveIsClear,
+  endsOf,
+  stepDriveClear,
   doorSpot,
   exitSpot,
   isParked,
@@ -119,5 +123,58 @@ describe('driving', () => {
   it('does nothing at all on a frame of no time, however hidden the tab was', () => {
     const car = parkedAt(4, 5, 1);
     expect(stepDrive(car, FORWARD, CAR, 0)).toEqual(car);
+  });
+});
+
+describe('a wall is a wall', () => {
+  /* A room of open road with one block in the middle of it, which is the
+     shape a street is: an arena you cannot leave and buildings you cannot
+     drive through. */
+  const WALLED = {
+    boxes: [{ minX: 8, maxX: 14, minZ: -3, maxZ: 3 }],
+    arena: { minX: -30, maxX: 30, minZ: -30, maxZ: 30 },
+  };
+
+  it('measures the bumper from the ends, not from the middle', () => {
+    const [nose, tail] = endsOf(parkedAt(0, 0, 0), CAR);
+    expect(nose.z).toBeGreaterThan(0);
+    expect(tail.z).toBeLessThan(0);
+    expect(bumpRadiusOf(CAR)).toBeLessThan(CAR.width / 2);
+  });
+
+  it('knows a car in the road from a car in a building', () => {
+    expect(driveIsClear(parkedAt(0, 0, 0), CAR, WALLED)).toBe(true);
+    expect(driveIsClear(parkedAt(11, 0, 0), CAR, WALLED)).toBe(false);
+  });
+
+  it('stops at the wall instead of driving through it', () => {
+    let car = parkedAt(0, 0, Math.PI / 2);
+    for (let t = 0; t < 6; t += STEP) car = stepDriveClear(car, FORWARD, CAR, STEP, WALLED);
+    expect(car.x).toBeLessThan(8);
+    expect(car.speedMps).toBe(0);
+    expect(driveIsClear(car, CAR, WALLED)).toBe(true);
+  });
+
+  it('can be backed away from the wall it stopped at', () => {
+    let car = parkedAt(0, 0, Math.PI / 2);
+    for (let t = 0; t < 6; t += STEP) car = stepDriveClear(car, FORWARD, CAR, STEP, WALLED);
+    const stuck = car.x;
+    for (let t = 0; t < 2; t += STEP) {
+      car = stepDriveClear(car, { throttle: -1, steer: 0, brake: false }, CAR, STEP, WALLED);
+    }
+    expect(car.x).toBeLessThan(stuck - 0.5);
+  });
+
+  it('keeps the car inside the arena', () => {
+    let car = parkedAt(0, 0, 0);
+    for (let t = 0; t < 12; t += STEP) car = stepDriveClear(car, FORWARD, CAR, STEP, WALLED);
+    expect(car.z).toBeLessThan(30);
+    expect(isParked(car)).toBe(true);
+  });
+
+  it('still turns the wheels while it is held against something', () => {
+    const nosed = parkedAt(7.4, 0, Math.PI / 2);
+    const held = stepDriveClear(nosed, { throttle: 1, steer: 1, brake: false }, CAR, STEP, WALLED);
+    expect(Math.abs(held.steer)).toBeGreaterThan(0);
   });
 });

@@ -110,65 +110,69 @@ export function HomeScreen(): React.JSX.Element {
         />
       }
     >
-      <div className={styles.banner}>
-        <NightCity />
-        <span className={styles.bannerScrim} aria-hidden="true" />
-        <div className={styles.bannerText}>
-          <span className={styles.bannerLine}>{t('home.banner.line')}</span>
-          <span className={styles.bannerSub}>{t('home.banner.sub')}</span>
+      <div className={styles.board}>
+        <div className={styles.banner}>
+          <NightCity />
+          <span className={styles.bannerScrim} aria-hidden="true" />
+          <div className={styles.bannerText}>
+            <span className={styles.bannerLine}>{t('home.banner.line')}</span>
+            <span className={styles.bannerSub}>{t('home.banner.sub')}</span>
+          </div>
+          <span className={styles.bannerMark}>
+            <Wordmark width={220} compact idle={false} />
+          </span>
         </div>
-        <span className={styles.bannerMark}>
-          <Wordmark width={220} compact idle={false} />
-        </span>
-      </div>
 
-      <div className={styles.lastNight}>
-        <LastNight
-          onOpen={() => {
-            go('stats');
-          }}
-        />
-      </div>
-
-      <div className={styles.rows}>
-        {ROWS.map((row, index) => (
-          <div key={row.route} style={vars({ '--i': String(index) })}>
-            <MenuRow
-              title={row.title}
-              subtitle={row.subtitle}
-              icon={row.icon}
-              tone={row.tone}
-              onClick={() => {
-                go(row.route === 'play' ? startRoute : row.route);
+        <div className={styles.side}>
+          <div className={styles.lastNight}>
+            <LastNight
+              onOpen={() => {
+                go('stats');
               }}
-              art={
-                row.art === 'self' ? (
-                  <RaccoonMark characterId={profile.characterId} size={48} />
-                ) : row.art === 'freeloader' ? (
-                  <RaccoonMark characterId="freeloader" size={48} />
-                ) : (
-                  <span className={styles.glyph}>{row.art}</span>
-                )
-              }
-              testId={`menu-${row.route}`}
             />
           </div>
-        ))}
-      </div>
 
-      <div className={styles.quick} role="group" aria-label={t('tab.more')}>
-        {QUICK_LINKS.map((link) => (
-          <Chip
-            key={link.route}
-            icon={link.icon}
-            onClick={() => {
-              go(link.route);
-            }}
-            testId={`quick-${link.route}`}
-          >
-            {link.label}
-          </Chip>
-        ))}
+          <div className={styles.rows}>
+            {ROWS.map((row, index) => (
+              <div key={row.route} style={vars({ '--i': String(index) })}>
+                <MenuRow
+                  title={row.title}
+                  subtitle={row.subtitle}
+                  icon={row.icon}
+                  tone={row.tone}
+                  onClick={() => {
+                    go(row.route === 'play' ? startRoute : row.route);
+                  }}
+                  art={
+                    row.art === 'self' ? (
+                      <RaccoonMark characterId={profile.characterId} size={48} />
+                    ) : row.art === 'freeloader' ? (
+                      <RaccoonMark characterId="freeloader" size={48} />
+                    ) : (
+                      <span className={styles.glyph}>{row.art}</span>
+                    )
+                  }
+                  testId={`menu-${row.route}`}
+                />
+              </div>
+            ))}
+          </div>
+
+          <div className={styles.quick} role="group" aria-label={t('tab.more')}>
+            {QUICK_LINKS.map((link) => (
+              <Chip
+                key={link.route}
+                icon={link.icon}
+                onClick={() => {
+                  go(link.route);
+                }}
+                testId={`quick-${link.route}`}
+              >
+                {link.label}
+              </Chip>
+            ))}
+          </div>
+        </div>
       </div>
     </Screen>
   );

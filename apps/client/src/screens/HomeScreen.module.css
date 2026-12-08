@@ -1,3 +1,28 @@
+/*
+ * The board: the banner and everything a player picks from it.
+ *
+ * Stacked on a tall screen, side by side on the one the game is made for.
+ * A phone held sideways is 390 pixels high, and the four rows stacked under
+ * a banner put the Play button below the fold — the first thing anybody
+ * reaches for, off the bottom of the main target size. So the short screen
+ * is not the tall one squeezed: the banner takes the left half at full
+ * height and the choices stand beside it, all of it in one view.
+ */
+.board {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  gap: var(--s-3);
+  min-height: 0;
+}
+
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+  flex: none;
+}
+
 .rows {
   display: flex;
   flex-direction: column;
@@ -135,4 +160,113 @@
 /* Yesterday's card, between the banner and the four rows. */
 .lastNight {
   margin-top: var(--s-3);
+}
+
+/*
+ * A phone held sideways: the main target, and the layout this screen is
+ * composed for.
+ *
+ * SHORT_QUERY in ui/useMediaQuery.ts is 560px. The rule above it is keyed on
+ * width alone, so an 844x390 phone was dressed as a tablet — a 220px banner
+ * over two rows of menu and a wrapped strip of chips, 498px of content in
+ * 322px of room, with Play, the first thing anybody reaches for, below the
+ * fold.
+ *
+ * Sideways the screen is wide and very short, so the banner stops being a
+ * card at the top and becomes the view behind the whole board: the flat
+ * itself, with the four choices standing on it two by two and the quick
+ * links along the bottom. Nothing scrolls, and Play is the first thing the
+ * eye lands on.
+ */
+@media (max-height: 560px) and (min-width: 700px) {
+  .board {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'rows rows'
+      'last quick';
+    align-items: stretch;
+    gap: var(--s-2) var(--s-3);
+  }
+
+  .banner {
+    position: absolute;
+    inset: 0;
+    min-height: 0;
+    max-height: none;
+    padding: var(--s-3) var(--s-4);
+  }
+
+  /* The scrim is darkened: four bright rows now sit on top of this. */
+  .bannerScrim {
+    background: linear-gradient(
+      180deg,
+      rgb(18 14 38 / 30%) 0%,
+      rgb(18 14 38 / 22%) 46%,
+      rgb(18 14 38 / 82%) 100%
+    );
+  }
+
+  /* No room beside the rows for a second wordmark; the title bar has one. */
+  .bannerMark {
+    display: none;
+  }
+
+  .bannerText {
+    max-width: 52%;
+  }
+
+  .side {
+    display: contents;
+  }
+
+  .rows {
+    grid-area: rows;
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-content: center;
+    gap: var(--s-2) var(--s-3);
+  }
+
+  .lastNight {
+    grid-area: last;
+    position: relative;
+    z-index: 1;
+    margin-top: 0;
+  }
+
+  /*
+   * One strip of chips that slides sideways, rather than three rows of them
+   * pushing Play off the screen. The thumb already travels across this
+   * screen; it is not asked to travel down it as well.
+   */
+  .quick {
+    grid-area: quick;
+    position: relative;
+    z-index: 1;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    margin-top: 0;
+    /*
+     * The mask is alpha, not colour: the opaque stop is written as a
+     * greyscale `rgb()` with its alpha spelled out, so tools/guards/
+     * palette.test.ts reads it as the shade it is. A palette token here
+     * would be wrong — repainting the game must never move a mask.
+     */
+    mask-image: linear-gradient(90deg, rgb(0 0 0 / 100%) 86%, transparent 100%);
+  }
+
+  .quick::-webkit-scrollbar {
+    display: none;
+  }
+
+  .quick > * {
+    flex: none;
+  }
 }

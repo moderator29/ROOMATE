@@ -84,3 +84,20 @@ describe('the kerb outside Number 14', () => {
     expect(kerbSpots(LAYOUT, 'number-14', 3)).toEqual(kerbSpots(LAYOUT, 'number-14', 3));
   });
 });
+
+describe('the street’s own parked cars', () => {
+  it('never park across a door somebody walks out of', () => {
+    const doors = LAYOUT.buildings.filter((building) => building.place !== null);
+    expect(doors.length).toBeGreaterThan(4);
+    for (const door of doors) {
+      for (const record of LAYOUT.dressing) {
+        if (record.kind !== 'car') continue;
+        const away = Math.hypot(record.x - door.entrance.x, record.z - door.entrance.z);
+        expect(
+          away,
+          `a car is parked on ${door.place ?? door.id}'s doorstep`,
+        ).toBeGreaterThan(MARKET_ROW.grid.pavement + 3);
+      }
+    }
+  });
+});

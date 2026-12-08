@@ -393,6 +393,7 @@ function dressBlocks(
   state: RngState,
   blocks: readonly (Rect & { id: string })[],
   def: DistrictDef,
+  doors: readonly { readonly x: number; readonly z: number }[],
 ): { state: RngState; value: DressingRecord[] } {
   const out: DressingRecord[] = [];
   let rng = state;
@@ -425,6 +426,17 @@ function dressBlocks(
    * crossing it, which is what the references show.
    */
   const CORNER_CLEAR = def.grid.pavement + 5.5;
+  /*
+   * And nothing parks across a door.
+   *
+   * A shopfront's counter stands a couple of paces out from its entrance
+   * and the customer stands a pace beyond that — in the gutter line, which
+   * is exactly where the dressing parks. The first frame of the dealer on
+   * the Row had a saloon standing on the spot the player buys from, with
+   * the raccoon inside the bonnet. The pavement's width and a car's width
+   * is enough to keep the whole serving spot clear.
+   */
+  const DOOR_CLEAR = def.grid.pavement + 4;
 
   for (const block of blocks) {
     // The middle of a block is a courtyard, not an empty slab: a handful of
@@ -478,6 +490,12 @@ function dressBlocks(
          * corner; a car may not, because the corner is the crossing.
          */
         if (entry.kind === 'car' && nearCorner(block, point, CORNER_CLEAR)) continue;
+        if (
+          entry.kind === 'car' &&
+          doors.some((door) => Math.hypot(door.x - point.x, door.z - point.z) < DOOR_CLEAR)
+        ) {
+          continue;
+        }
         /*
          * Jitter runs **along** the kerb, never across it.
          *
@@ -565,7 +583,12 @@ export function generateDistrict(def: DistrictDef): DistrictLayout {
     buildings.push(built.value);
   }
 
-  const dressed = dressBlocks(rng, blocks, def);
+  /* Every door that is somebody's: a shopfront's, or the player's own. A
+     lot with nothing but a facade on it is not one you walk out of. */
+  const doors = buildings
+    .filter((building) => building.place !== null)
+    .map((building) => ({ x: building.entrance.x, z: building.entrance.z }));
+  const dressed = dressBlocks(rng, blocks, def, doors);
   rng = dressed.state;
 
   const boxes: Bounds[] = buildings.map((building) => {

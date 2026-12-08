@@ -66,8 +66,14 @@ const SOCKETS: Readonly<Record<string, SocketDef>> = {
    * `HeadTop_End` is the crown itself, which is where a hat goes.
    */
   'head-top': {
-    joints: ['mixamorigHeadTop_End', 'mixamorig:HeadTop_End', 'mixamorigHead', 'mixamorig:Head', 'Head', 'head'],
-    offset: [0, 0.02, 0.01],
+    /*
+     * The head joint with a lift, not `HeadTop_End`. The crown joint on
+     * these rigs sits behind and above the skull, so a hat hung on it rode
+     * off the back of the head; the head joint is where the shades land, and
+     * the top of the skull is a measured lift above it.
+     */
+    joints: ['mixamorigHead', 'mixamorig:Head', 'mixamorigHeadTop_End', 'Head', 'head'],
+    offset: [0, 0.32, 0],
     fallbackHeight: 0.95,
     fallbackForward: 0,
     upright: true,
@@ -80,17 +86,41 @@ const SOCKETS: Readonly<Record<string, SocketDef>> = {
     upright: true,
   },
   neck: {
-    joints: ['mixamorigNeck', 'mixamorig:Neck', 'mixamorigSpine2', 'Neck', 'neck'],
-    offset: [0, 0.02, 0.06],
+    /*
+     * The throat, measured down from the head rather than up from the neck
+     * joint: on these rigs `Neck` sits low enough that a scarf hung on it
+     * came out as a hoop round the chest.
+     */
+    joints: ['mixamorigHead', 'mixamorig:Head', 'mixamorigNeck', 'Neck', 'neck'],
+    offset: [0, -0.03, 0.04],
     fallbackHeight: 0.78,
     fallbackForward: 0.1,
     upright: true,
   },
+  /*
+   * A body garment wraps the torso rather than sitting on the front of it,
+   * so this is centred on the spine instead of pushed forward the way a
+   * pinned badge would be. Down a little from Spine2, which is the top of
+   * the chest: the shell has to cover the belly as well as the ribs.
+   */
   chest: {
     joints: ['mixamorigSpine2', 'mixamorig:Spine2', 'mixamorigSpine1', 'Spine', 'chest'],
-    offset: [0, 0.04, 0.07],
+    offset: [0, -0.08, 0.05],
     fallbackHeight: 0.62,
-    fallbackForward: 0.12,
+    fallbackForward: 0.02,
+    upright: true,
+  },
+  /*
+   * Trousers. The hips joint is the root of both legs, so a pair hung here
+   * follows the walk from the waist and the legs themselves are drawn down
+   * from it — which is as far as a rigid garment can honestly go without a
+   * second skin on the skeleton. See the report: this is the known limit.
+   */
+  hips: {
+    joints: ['mixamorigHips', 'mixamorig:Hips', 'Hips', 'hips', 'root'],
+    offset: [0, -0.02, 0],
+    fallbackHeight: 0.46,
+    fallbackForward: 0.01,
     upright: true,
   },
   'hand-right': {

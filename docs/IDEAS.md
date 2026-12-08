@@ -2015,3 +2015,28 @@ GPU here.
   clear of it, but `stand` in `packages/content` is unchanged and that is
   where the _player_ is put to buy. Worth one look from whoever owns the
   stall prop. Small.
+
+## Lane F, 8 December — after shot 12 and the job sheet
+
+- **The phone key should carry more than one badge.** It shows unread
+  messages. It could also show the one thing that is about to cost you
+  money: rent due tomorrow, a Roster shift you are late for. One dot, one
+  colour, the most urgent only. Half a day. It makes the phone the thing you
+  check rather than the thing you remember to open.
+- **A job you can plan for, not only take.** The job sheet says a shift
+  opens at 06:00. It could offer "wake me for this", which is a quest line
+  and a clock mark, not a new system. One day. It turns the board from a
+  menu into a week.
+- **The Work tile should say your standing.** The phone's Work app opens the
+  board; the tile itself could carry "on the books" or "shift at 18:00" the
+  way Messages carries unread. Two hours, all from facts that exist.
+- **The top bar is the heaviest thing between the player and the room.** It
+  is 17% of a 390px screen and it is the founder's own board, so it is not
+  being changed on my judgement — but a version that thins to the three
+  meters while you are walking and fills back in when you stop is worth a
+  look. Half a day, and `docs/screens/landscape/SHOT-12.md` has the frame.
+- **One contact sheet, every screen, one command.** The proof shots are
+  scattered across fourteen lane folders with different naming and, until
+  tonight, different sizes — the work screens had never been shot in
+  landscape at all. A single spec that walks every route at the four playing
+  sizes would have caught that months earlier. One day.

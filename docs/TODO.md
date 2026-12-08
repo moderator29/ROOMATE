@@ -3996,3 +3996,98 @@ is no GPU here.
       `places.json`. One more geometry and one more draw call.
 - [ ] **A rain bed**, now that the street has an ear and the weather is
       already simulated end to end.
+
+---
+
+## The world lane: vehicles that are vehicles (8 December)
+
+The founder's loudest item, in his words: "cars must look like complete
+vehicles from multiple angles, not just from one carefully selected camera
+angle". The fleet was five boxes and a ten-sided cylinder — a blocked-out
+prototype, not a finished vehicle.
+
+- [x] **A vehicle is eight parts, not five.** Hull, cabin, glasshouse,
+      tyre, rim, arch, lamp and trim, each one an `InstancedMesh`, so a
+      vehicle costs twenty-eight matrices and no draw call. The street went
+      from 23–26 draw calls to 26–29 against a budget of 40.
+- [x] **Round wheels with a tyre that has thickness.** The tyre is turned
+      on a lathe: a tread band, a shoulder that rounds into the sidewall
+      and a hole for the rim. The rim is a twelve-spoke disc, so a turning
+      wheel reads as turning rather than as a grey cylinder.
+- [x] **Wheels that turn, and front wheels that steer.** The spin follows
+      the metres covered over the wheel's radius; the steer follows the
+      change in heading at a junction and eases back to straight. A parked
+      car's wheels rest where they stopped, a little over towards the kerb.
+- [x] **Arches, bumpers, a grille, mirrors, door seams, lamps at both
+      ends, ground clearance.** All of it asserted in
+      `apps/client/src/world/transit/fleet.test.ts` rather than hoped for.
+- [x] **A windscreen and a rear window.** The glasshouse is the cabin's own
+      sections with the roof and the sill left out and the ends kept, so
+      the glass rakes with the body and the roof above it is paint.
+- [x] **Two detail tiers for the fleet.** Past `VEHICLE_SHAPE.detailM` a
+      vehicle drops its rim, arch and trim — eighteen of its twenty-eight
+      pieces and most of its triangles — and keeps its body, glass, wheels
+      and lamps.
+- [x] **One vehicle from five angles, including a close crop of a wheel.**
+      `docs/screens/vehicles/`, shot by `tests/e2e/vehicle-shots.spec.ts`
+      off a turntable harness at `transit.html?show=vehicle`.
+
+**Next for this lane**, in the order the founder set it:
+
+- [ ] **A catalogue with real categories.** Compact, hatchback, sedan,
+      family, SUV, large SUV, pickup, van, delivery, taxi, motorcycle,
+      scooter, bicycle — visibly different dimensions and silhouettes, not
+      a recolour. Two-wheelers need their own part layout.
+- [ ] **Prices in Coins**, integers in minor units, a bicycle at the cheap
+      end and nothing near the top affordable to a new player.
+- [ ] **Ownership and purchase**, pure and seeded in `packages/sim`, price
+      resolved server-side, zod-validated, deducted exactly once, surviving
+      a reload. Intent and refusal shapes agreed with Agent 2 first.
+- [ ] **Driving**: approach, enter, sit, drive, steer, brake, reverse,
+      park, exit, with the walk-to-drive transition animated.
+- [ ] **Buildings you can enter**, to the founder's ten points each.
+
+## Lane F — the founder's five, 8 December (interface, phone, economy, careers)
+
+Taken in the order the founder set them. One item of the five is blocked on
+lane W, and it is named rather than quietly skipped.
+
+- [x] **1. Coins and experience, separated.** The day's experience used to
+      *be* the day's score, and a fifth of that score is the rent jar — so
+      holding coins bought levels and spending them sold the levels back. A
+      raccoon buying a van paid for it twice. `DAY_XP` in
+      `packages/content/src/economy.ts` and `dayXp()` beside the untouched
+      `scoreDay()`, with six tests, the first of which is the bug itself
+      (`82a0afc`).
+- [x] **5. GRAPHICS §1, §6 and shot 12.** The landscape HUD at the four
+      playing sizes, with what was visibly wrong written down before it was
+      fixed: `docs/screens/landscape/SHOT-12.md`. Seven findings, all fixed
+      (`90fda3e`). The big one: a docked seven-item tab bar still lay across
+      the bottom of the room on tablet and desktop, duplicating the
+      destinations the phone had just taken over. It is gone, Ranks joined
+      the phone grid so nothing was lost with it, and the right edge is four
+      separate rungs again at 360px of height.
+- [x] **3. Careers, the parts not blocked.** "What the job is" on every
+      shift: who you work for, the terms, what it asks measured against the
+      permit and level you really hold, the three beats the shift will
+      really run, and the rung above, derived from the real ladder rather
+      than authored (`e5b4fba`).
+- [ ] **2. The vehicle marketplace. BLOCKED on lane W.**
+      `docs/VEHICLE-CONTRACT.md` has been waiting since `fb91f9b` for five
+      answers: the two data shapes, that `buyVehicle(vehicleId)` is the
+      whole intent, whether a vehicle goes through `buyItem`, where a bought
+      vehicle is kept, and one dealer or two. Lane W's own list says
+      "Intent and refusal shapes agreed with Agent 2 first", so this is a
+      reply away, not a disagreement. Nothing is built until it lands.
+- [ ] **The contextual interaction panel. BLOCKED on lane W.**
+      `docs/INTERACTION-CONTRACT.md`, same shape, same wait.
+- [ ] **4. The phone as the hub.** Nine apps, all real, all walked by
+      `tests/e2e/phone.spec.ts`. Next for it: the Wallet's ledger beyond the
+      balance, and Work's standing on the Work tile rather than inside it.
+- [ ] **Careers, the rest.** A pay rise for a rung climbed is a rule, so it
+      belongs in `packages/sim` and is lane W's to grant; the screen is ready
+      to show it. Skills do not exist as data yet — nothing on screen
+      pretends they do.
+- [ ] `apps/client/src/hud/FlatTabs.tsx` has no importer left. Lane F did
+      not write it and does not delete what it did not write: the
+      coordinator's call.

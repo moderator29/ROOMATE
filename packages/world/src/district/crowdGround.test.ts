@@ -9,7 +9,7 @@
 
 import { describe, expect, it } from 'vitest';
 import { MARKET_ROW, MARKET_ROW_MARKET, VENUES, VENUE_STOP_KIND } from '@roomate/content';
-import { stationOpenAt } from '@roomate/sim';
+import { createCrowd, stationOpenAt, stepCrowd, type SimClock } from '@roomate/sim';
 import { generateDistrict } from './generate.js';
 import { crowdGroundFor } from './crowdGround.js';
 
@@ -87,6 +87,40 @@ describe('the crowd ground', () => {
     if (plain === undefined) return;
     expect(plain.opens).toBeUndefined();
     expect(stationOpenAt(plain, 3 * 60)).toBe(true);
+  });
+
+  it('puts a named keeper behind every counter a player can buy from', () => {
+    const kept = ground.stations.filter((candidate) => candidate.keeper !== undefined);
+    // One per trading venue, and never one per stall: the market's four
+    // counters share a keeper, and four of the same person is a copy.
+    expect(kept.length).toBe(6);
+    expect(kept.filter((candidate) => candidate.id.startsWith('stall-')).length).toBe(0);
+    for (const candidate of kept) {
+      const keeper = candidate.keeper;
+      expect(keeper).toBeDefined();
+      if (keeper === undefined) continue;
+      expect(keeper.name.length).toBeGreaterThan(1);
+      // Behind the counter, not on the shopper's side of it.
+      expect(Math.hypot(keeper.x - candidate.x, keeper.z - candidate.z)).toBeGreaterThan(1);
+      expect(candidate.opens).toBeDefined();
+    }
+  });
+
+  it('sends the keepers home when their own counter shuts', () => {
+    const clock = (hour: number): SimClock => ({ day: 3, minuteOfDay: hour * 60 });
+    const onDutyAt = (hour: number): number => {
+      const state = createCrowd(MARKET_ROW.seed, ground, clock(hour));
+      const { snapshot } = stepCrowd(state, {
+        clock: clock(hour),
+        previousClock: clock(hour),
+        viewer: { x: 0, z: 0 },
+        dtSeconds: 1 / 30,
+      });
+      return snapshot.people.filter((person) => person.id.startsWith('keeper-')).length;
+    };
+    expect(onDutyAt(3)).toBe(0);
+    expect(onDutyAt(9)).toBeGreaterThan(3);
+    expect(onDutyAt(23)).toBe(0);
   });
 
   it('anchors every station to a point on a real pavement', () => {

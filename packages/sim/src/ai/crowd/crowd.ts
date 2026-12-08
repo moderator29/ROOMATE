@@ -29,6 +29,7 @@
 import {
   AI,
   CROWD,
+  CROWD_KINDS,
   NEEDS,
   getPersonality,
   getWeather,
@@ -57,6 +58,14 @@ import { weatherOnDay } from './weather.js';
 
 export type CrowdTier = 'near' | 'middle' | 'far';
 export type CrowdActivity = 'walking' | 'standing' | 'queuing' | 'talking' | 'sitting';
+
+/**
+ * The index a keeper is drawn under.
+ *
+ * `index` seeds the renderer's walk phase, and a keeper never walks, so it
+ * only has to be a number nobody else uses.
+ */
+const KEEPER_INDEX = -1;
 
 /** One person, ready to be drawn. The renderer needs nothing else. */
 export interface CrowdPerson {
@@ -715,6 +724,40 @@ export function stepCrowd(
       activity: candidate.pose.activity === 'walking' ? 'walking' : 'standing',
       look: candidate.citizen.look,
     });
+  }
+
+  /*
+   * The regulars: whoever keeps a counter, standing behind it while it is
+   * open. They have no mind and no routine — a keeper is where their work
+   * is, and their shift is the venue's hours, so when the counter shuts
+   * they are simply not in the snapshot and the street has one fewer
+   * person in it. They cost a matrix each and no draw call: the renderer
+   * draws them out of the same instanced meshes as everybody else.
+   */
+  const raccoon = CROWD_KINDS[0];
+  if (raccoon !== undefined) {
+    for (const station of state.ground.stations) {
+      const keeper = station.keeper;
+      if (keeper === undefined) continue;
+      if (!stationOpenAt(station, input.clock.minuteOfDay)) continue;
+      people.push({
+        id: `keeper-${keeper.id}`,
+        index: KEEPER_INDEX,
+        tier: 'near',
+        x: keeper.x,
+        z: keeper.z,
+        facing: keeper.facing,
+        speed: 0,
+        activity: 'standing',
+        look: {
+          kind: raccoon,
+          fur: keeper.fur,
+          coat: keeper.outfit,
+          height: 1,
+          girth: 1,
+        },
+      });
+    }
   }
 
   const snapshot: CrowdSnapshot = {

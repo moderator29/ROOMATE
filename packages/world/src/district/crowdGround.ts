@@ -11,7 +11,7 @@
  * rings, in the same order, with the same station ids.
  */
 
-import type { CrowdBlock, CrowdGround, CrowdStation, CrowdWay } from '@roomate/sim';
+import type { CrowdBlock, CrowdGround, CrowdKeeper, CrowdStation, CrowdWay } from '@roomate/sim';
 import { stopKindForVenue, venueAt, type StopKind, type VenueDef } from '@roomate/content';
 import { perimeter } from './generate.js';
 import { facingRadians } from './kit.js';
@@ -175,6 +175,38 @@ function hoursOf(place: string | null): Pick<CrowdStation, 'opens' | 'closes'> {
   return { opens: venue.hours.opens, closes: venue.hours.closes };
 }
 
+/**
+ * The keeper of a counter, standing behind it.
+ *
+ * `behind` is how far past the standing point the counter's own far side
+ * is: a pace for a doorway, the counter's depth and a body for a stall.
+ * The venue table already names every keeper and gives them a look, so a
+ * regular is data we have had all along and never put on the pavement.
+ */
+function keeperAt(
+  place: string | null,
+  x: number,
+  z: number,
+  facing: number,
+  behind: number,
+): { keeper?: CrowdKeeper } {
+  if (place === null) return {};
+  const venue = venueAt(place);
+  if (venue === undefined) return {};
+  return {
+    keeper: {
+      id: venue.keeper.id,
+      name: venue.keeper.name,
+      fur: venue.keeper.look.fur,
+      outfit: venue.keeper.look.outfit,
+      x: x + Math.sin(facing) * behind,
+      z: z + Math.cos(facing) * behind,
+      /* Facing back out at whoever is being served. */
+      facing: facing + Math.PI,
+    },
+  };
+}
+
 export function crowdGroundFor(layout: DistrictLayout, market?: MarketDef): CrowdGround {
   const ways =
     market === undefined ? blockRings(layout) : clearOfStalls(blockRings(layout), layout, market);
@@ -214,6 +246,8 @@ export function crowdGroundFor(layout: DistrictLayout, market?: MarketDef): Crow
       facing: facing + Math.PI,
       ...anchor(ways, x, z),
       ...hoursOf(building.place),
+      /* In the doorway, which is a pace back the way the shopper came. */
+      ...keeperAt(building.place, x, z, facing + Math.PI, 1.6),
     });
   }
 
@@ -261,6 +295,12 @@ export function crowdGroundFor(layout: DistrictLayout, market?: MarketDef): Crow
           ...anchor(ways, x, z),
           /* A stall keeps the hall's own hours: it is the hall's counter. */
           ...hoursOf(hall.place),
+          /*
+           * No keeper here. The market's four stalls share one venue and
+           * therefore one keeper, and four identical keepers at four
+           * counters is a copied man, not a regular. The hall's own door
+           * carries them.
+           */
         });
       }
     }

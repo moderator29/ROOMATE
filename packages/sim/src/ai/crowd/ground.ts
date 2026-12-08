@@ -42,6 +42,30 @@ export interface CrowdStation {
    */
   readonly opens?: number;
   readonly closes?: number;
+  /**
+   * Who is behind this counter while it is open, and where they stand.
+   *
+   * A regular, in the founder's sense: a citizen with a fixed post, a name
+   * and a reason to be there. Their shift *is* the venue's hours, so there
+   * is no second timetable — when the counter shuts they go, and the
+   * street has one fewer person in it.
+   *
+   * The position is worked out by whoever builds the ground, because only
+   * that side knows how deep a counter is.
+   */
+  readonly keeper?: CrowdKeeper;
+}
+
+/** The person who keeps a counter, as the crowd needs them. */
+export interface CrowdKeeper {
+  readonly id: string;
+  readonly name: string;
+  /** Flat Lambert colours, the same language the rest of the crowd uses. */
+  readonly fur: string;
+  readonly outfit: string;
+  readonly x: number;
+  readonly z: number;
+  readonly facing: number;
 }
 
 /**

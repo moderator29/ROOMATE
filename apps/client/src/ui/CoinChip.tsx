@@ -1,5 +1,6 @@
 import { ShoppingBag } from 'lucide-react';
 import { formatCoins, SHELL_COPY } from '@roomate/content';
+import { feedback } from './feedback.ts';
 import { useCountUp } from './useCountUp.ts';
 import styles from './CoinChip.module.css';
 
@@ -37,7 +38,10 @@ export function CoinChip({ amountMinor, onAdd, testId }: CoinChipProps): React.J
         <button
           type="button"
           className={styles.add}
-          onClick={onAdd}
+          onClick={() => {
+            feedback('tap');
+            onAdd();
+          }}
           aria-label={SHELL_COPY['coins.shop.open']}
           title={SHELL_COPY['coins.shop.open']}
         >

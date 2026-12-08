@@ -58,15 +58,15 @@
   border: var(--outline-w) solid var(--c-ink);
   border-radius: var(--radius-pill);
   background:
-    linear-gradient(rgb(255 255 255 / 22%), rgb(255 255 255 / 0%) 70%),
-    linear-gradient(to right, var(--c-gold) var(--fill), rgb(18 14 38 / 70%) var(--fill));
+    var(--sheen),
+    linear-gradient(to right, var(--c-gold) var(--fill), color-mix(in srgb, var(--c-ink) 70%, transparent) var(--fill));
 }
 
 .input::-moz-range-track {
   height: 12px;
   border: var(--outline-w) solid var(--c-ink);
   border-radius: var(--radius-pill);
-  background: linear-gradient(to right, var(--c-gold) var(--fill), rgb(18 14 38 / 70%) var(--fill));
+  background: linear-gradient(to right, var(--c-gold) var(--fill), color-mix(in srgb, var(--c-ink) 70%, transparent) var(--fill));
 }
 
 .input::-webkit-slider-thumb {
@@ -103,6 +103,37 @@
       0 2px 0 var(--c-gold-deep),
       var(--shadow-glow);
   }
+
+  .input:hover:not(:disabled)::-moz-range-thumb {
+    box-shadow:
+      0 2px 0 var(--c-gold-deep),
+      var(--shadow-glow);
+  }
+}
+
+/*
+ * The keyboard ring goes round the thumb, not round the control.
+ *
+ * The input is a transparent 44px-tall box so the track clears the touch
+ * floor, and the global ring drew a gold rectangle round all of it — a focus
+ * state that pointed at the row rather than at the handle the arrow keys
+ * move. The outline comes off and the thumb takes the ring instead.
+ */
+.input:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+.input:focus-visible::-webkit-slider-thumb {
+  box-shadow:
+    0 2px 0 var(--c-gold-deep),
+    var(--focus-ring);
+}
+
+.input:focus-visible::-moz-range-thumb {
+  box-shadow:
+    0 2px 0 var(--c-gold-deep),
+    var(--focus-ring);
 }
 
 .input:active:not(:disabled)::-webkit-slider-thumb {

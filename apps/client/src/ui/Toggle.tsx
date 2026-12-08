@@ -1,5 +1,5 @@
 import { cx } from './cx.ts';
-import { tap } from './haptics.ts';
+import { feedback } from './feedback.ts';
 import styles from './Toggle.module.css';
 
 export interface ToggleProps {
@@ -28,7 +28,7 @@ export function Toggle({
       aria-checked={checked}
       disabled={disabled}
       onClick={() => {
-        tap();
+        feedback('select');
         onChange(!checked);
       }}
       data-testid={testId}

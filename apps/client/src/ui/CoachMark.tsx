@@ -1,5 +1,5 @@
 import { cx } from './cx.ts';
-import { tap } from './haptics.ts';
+import { feedback } from './feedback.ts';
 import { Button } from './Button.tsx';
 import styles from './CoachMark.module.css';
 
@@ -60,10 +60,9 @@ export function CoachMark({
           {actionLabel === undefined || onAction === undefined ? null : (
             <Button
               size="s"
-              onClick={() => {
-                tap();
-                onAction();
-              }}
+              /* The Button answers the press itself. This used to add a
+                 second buzz of its own on top of that one. */
+              onClick={onAction}
               testId="coach-action"
             >
               {actionLabel}
@@ -71,7 +70,17 @@ export function CoachMark({
           )}
         </div>
         {skipLabel === undefined || onSkip === undefined ? null : (
-          <button type="button" className={styles.skip} onClick={onSkip} data-testid="coach-skip">
+          <button
+            type="button"
+            className={styles.skip}
+            /* Backing out of the tour is still an answer, and this control
+               was the one press in the kit that made no sound at all. */
+            onClick={() => {
+              feedback('cancel');
+              onSkip();
+            }}
+            data-testid="coach-skip"
+          >
             {skipLabel}
           </button>
         )}

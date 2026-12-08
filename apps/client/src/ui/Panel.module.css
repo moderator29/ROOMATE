@@ -18,7 +18,7 @@
   position: absolute;
   inset: 0 0 auto;
   height: 1px;
-  background: rgb(255 255 255 / 14%);
+  background: color-mix(in srgb, var(--c-cream) 14%, transparent);
   pointer-events: none;
   z-index: 1;
 }

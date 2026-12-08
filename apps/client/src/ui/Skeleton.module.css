@@ -8,9 +8,9 @@
    */
   background: linear-gradient(
     100deg,
-    rgb(12 9 26 / 72%) 20%,
+    color-mix(in srgb, var(--c-ink) 72%, transparent) 20%,
     var(--c-night-edge) 42%,
-    rgb(12 9 26 / 72%) 64%
+    color-mix(in srgb, var(--c-ink) 72%, transparent) 64%
   );
   background-size: 260% 100%;
   animation: shimmer var(--dur-shimmer) linear infinite;

@@ -13,7 +13,7 @@
   width: 96px;
   height: 96px;
   border-radius: 50%;
-  background: rgb(18 14 38 / 45%);
+  background: color-mix(in srgb, var(--c-ink) 45%, transparent);
   border: var(--outline-w) dashed var(--c-night-edge);
   color: var(--c-gold);
   animation: breathe var(--dur-breathe) var(--ease-io) infinite;

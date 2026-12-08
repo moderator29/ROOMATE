@@ -92,16 +92,16 @@
 }
 
 @media (hover: hover) {
-  .stack:hover {
+  .pressable:hover {
     border-color: var(--c-gold);
   }
 }
 
-.stack:active {
+.pressable:active {
   transform: translateY(2px);
 }
 
-.stack:focus-visible {
+.pressable:focus-visible {
   box-shadow: var(--shadow-card), var(--focus-ring);
 }
 

@@ -134,7 +134,16 @@ export function makeCitizens(seed: string, ground: CrowdGround, count: number): 
       kind,
       fur: CROWD_LOOKS.fur[furRoll.value] ?? CROWD_LOOKS.fur[0] ?? '#6b4330',
       coat: CROWD_LOOKS.coats[coatRoll.value] ?? CROWD_LOOKS.coats[0] ?? '#c86f52',
-      height: lerp(CROWD_LOOKS.height.min, CROWD_LOOKS.height.max, heightRoll.value),
+      /*
+       * Their own build, then their kind's. `CrowdKind.heightScale` had been
+       * in the schema since the kinds were written and read by nobody, so
+       * every kind of townsperson came out the same height as a raccoon and
+       * the only difference above the shoulders was the head. The roll comes
+       * first and the scale after it, so the dice are untouched and the same
+       * seed gives the same crowd it did before on every device.
+       */
+      height:
+        lerp(CROWD_LOOKS.height.min, CROWD_LOOKS.height.max, heightRoll.value) * kind.heightScale,
       girth: lerp(CROWD_LOOKS.girth.min, CROWD_LOOKS.girth.max, girthRoll.value),
     };
 
@@ -157,6 +166,8 @@ export function makeCitizens(seed: string, ground: CrowdGround, count: number): 
    * ordering by index would put the hour's cap on the same faces every time
    * and leave one half of the district permanently indoors.
    */
-  const ordered = [...out].sort((a, b) => (a.rank === b.rank ? a.index - b.index : a.rank - b.rank));
+  const ordered = [...out].sort((a, b) =>
+    a.rank === b.rank ? a.index - b.index : a.rank - b.rank,
+  );
   return ordered.map((citizen, position) => ({ ...citizen, rank: position }));
 }

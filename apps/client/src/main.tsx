@@ -4,6 +4,7 @@ import './styles/global.css';
 import { App } from './app/App.tsx';
 import { primeServerUrl } from './net/config.ts';
 import { registerServiceWorker } from './platform/registerServiceWorker.ts';
+import { unlockAudioOnFirstTap } from './platform/unlockAudioOnFirstTap.ts';
 
 const container = document.getElementById('root');
 if (!container) throw new Error('No #root element in the page');
@@ -20,6 +21,12 @@ await primeServerUrl();
  * what lets an installed copy open offline. It does nothing in dev.
  */
 registerServiceWorker();
+
+/*
+ * An iPhone drops every sound until an audio context is started inside a
+ * real gesture. This arms the first one, whichever button it lands on.
+ */
+unlockAudioOnFirstTap();
 
 createRoot(container).render(
   <StrictMode>

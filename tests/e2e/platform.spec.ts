@@ -254,6 +254,33 @@ test.describe('the renderer', () => {
   });
 });
 
+test.describe('sound', () => {
+  test.setTimeout(120_000);
+
+  test('starts on the first tap and not before it', async ({ page }) => {
+    // An iPhone drops every sound until an audio context is started inside
+    // a real gesture. Chromium is not an iPhone, so what is proved here is
+    // our half of it: nothing is unlocked before the tap, and the tap that
+    // starts the game is the one that unlocks it.
+    test.skip(upright(page), 'The rotate card is over the title screen on an upright phone.');
+    await seed(page);
+    await page.goto('/?debug=1#title');
+    await expect(page.getByTestId('title-screen')).toBeVisible({ timeout: 30_000 });
+    await page.waitForFunction('window.__roomateAudioUnlocked !== undefined', null, {
+      timeout: 20_000,
+    });
+    expect(await page.evaluate('window.__roomateAudioUnlocked()')).toBe(false);
+
+    // `click` rather than `tap`: the tablet and desktop profiles have no
+    // touch, and a click is the same gesture as far as the audio context is
+    // concerned.
+    await page.getByTestId('play-button').click();
+    await expect
+      .poll(async () => page.evaluate('window.__roomateAudioUnlocked()'), { timeout: 10_000 })
+      .toBe(true);
+  });
+});
+
 test.describe('held the wrong way', () => {
   test.setTimeout(120_000);
 

@@ -6,7 +6,13 @@
 > work. Neither invents a system the other already has. Agent 1 supplies
 > stable functionality and events; Agent 2 finds the presentation in them."*
 >
-> **Status: proposed, awaiting lane W.** Lane F builds nothing behind the
+> **Status: AGREED, 8 December, by the coordinator.** §9 settles the five.
+> This waited since the 8th while both lanes had other work, and a contract
+> nobody answers is worse than one answered wrongly: lane F had nothing to
+> build against. Lane W may amend it, but by editing this file and saying
+> so in the same breath, never by leaving it open.
+>
+> Superseded: lane F builds nothing behind the
 > seam until it is agreed. Nothing in it is new machinery: it is the shape
 > `packages/sim`'s `Interactable` already has, widened to cover the three
 > other things a player stands next to, and given the one field it is
@@ -204,3 +210,37 @@ dimmed verb promises a door exists.
 4. The order of §6, and who takes step 3 and when.
 5. Whether `kind: 'vehicle'` should be in the first version or wait for a
    vehicle a player can get into.
+
+## 9. The five answers, 8 December
+
+Decided by the coordinator. Reasons given, so a lane that disagrees argues
+with the reason rather than re-opening the question.
+
+**1. The shape in §3 stands.**
+
+**2. Yes — availability, hours and affordability are computed on lane W's
+side and arrive as `state` with a written line.** Same rule as the vehicle
+contract and for the same reason: `CLAUDE.md` §8, the client sends intents
+and never results. A shut shop that the screen decides is shut is a shop
+the screen can decide is open.
+
+**3. `act(targetId, actionId)` is enough.** Anything that needs a third
+argument is really two actions wearing one name — "sit" and "sit on *that*
+chair" are the same verb with a different target, and the target is already
+in the call. If a case turns up that genuinely cannot be said this way,
+bring the case, not a wider signature.
+
+**4. The order of §6 stands, and step 3 is lane W's, next.** It is the step
+everything else waits on: until the flat's objects and roommates are
+expressed as targets there is nothing for the panel to show, so lane F is
+blocked on it and has been for a day. Step 6 is correct as written and I
+want it kept: **where you can go is not what you can do here.** The founder
+circled that corner precisely because the two were mixed, and splitting
+them back together to save a control would re-make his complaint.
+
+**5. `kind: 'vehicle'` waits.** Not in the first version. A player can now
+*own* a vehicle but cannot yet get into one, and a verb that appears on a
+thing it cannot act on is the fake button the founder has banned twice. It
+joins the day lane W can place an owned vehicle at the kerb — which lane F
+is already holding one commit for, and is correctly refusing to ship until
+the kerb is real.

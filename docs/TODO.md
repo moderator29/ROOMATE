@@ -3424,9 +3424,34 @@ what the image *does*, never what it is. CLAUDE.md §12 and
 - [ ] **The block, cut open.** Reference `16`, which beats `04`: a glazed
       lift shaft the full height, and homes that disagree with each other.
       *In progress, briefed with the new ref.*
-- [ ] **Map and arrival.** References `26`, `17`, `24`, `20`. The map as a
-      drawn illustration with pins, not a placeholder rectangle; one slim
-      bottom bar instead of four stacked panels. *In progress, briefed.*
+- [x] **Map and arrival.** References `26`, `17`, `24`, `20`. Done tonight,
+      in three pieces:
+      - **One bar, not four panels.** The faces, the hour, the purse, the
+        way to the other screens and the three meters shared five outlines
+        stacked down the top right of a 390 px phone. They are one surface
+        now: a reading inside the bar keeps its shape and gives up its own
+        edge, shadow and hourly wash; only the things you press keep an
+        edge. At 1000 px and wider the whole bar is a single line. The
+        pause button moved out from under it to the right of the band
+        below, and `tests/e2e/hud-layout.spec.ts` gained two rules so the
+        bar can never be sat on again.
+      - **The map is a map.** Land on water with a grain, softer corners,
+        and a pin per place carrying the number the list below uses, the
+        name under its point and the head-count on its shoulder. It was
+        boxes on nothing with numbers in their corners, which is a diagram.
+      - **One instruction across the top**, as `26` has it: *Tap a place to
+        see the fare.* And the journey card names both ends, so travel
+        reads as going somewhere rather than waiting.
+- [ ] **Travel as a place you stand in.** Reference `17`: a transit hub
+      with people in it, not a progress bar. The card now names both ends
+      and the fare is felt in the purse, but the journey itself is still a
+      screen, not a scene. *Medium, and it wants the street lane's crowd.*
+- [ ] **The level control is still four abstract nouns.** World, City,
+      District, Building, in a two-by-two grid on a phone. A breadcrumb of
+      the real names — The Mainland, Riverside, Number 14 — would navigate
+      and name in the same line. Left alone tonight because six steps in
+      `tests/e2e/travel.spec.ts` drive it by those words. *Small, once
+      the spec is rewritten with it.*
 
 ## Not started, and nobody is holding it
 

@@ -10,11 +10,13 @@ You are the lead engineer. Work like a senior game developer shipping a real pro
 ## 1. Read first, every session
 
 1. This file.
-2. `docs/TODO.md`: the live task list. Pick up where it left off.
-3. `docs/BUILD_SPEC.md`: the source of truth for scope, data models and build order.
-4. `docs/refs/README.md` and `docs/refs/characters/README.md`: the art direction.
-5. `docs/SOURCES.md` and `docs/NETWORK.md`: where to get libraries, docs, assets, sounds and ideas.
-6. `docs/DECISIONS.md`: what was already decided. Do not re-decide it.
+2. **`docs/VISION.md`: what we are building and the standard it must hit.** Not optional. A new session that has not read it will build at the wrong level.
+3. **`docs/STUDY.md`: what to learn from the references, and an honest scorecard of where we stand.**
+4. `docs/TODO.md`: the live task list. Pick up where it left off.
+5. `docs/BUILD_SPEC.md`: the source of truth for scope, data models and build order.
+6. `docs/refs/README.md` and `docs/refs/characters/README.md`: the art direction.
+7. `docs/SOURCES.md` and `docs/NETWORK.md`: where to get libraries, docs, assets, sounds and ideas.
+8. `docs/DECISIONS.md`: what was already decided. Do not re-decide it.
 
 Where a prompt in `docs/prompts/` and `docs/BUILD_SPEC.md` disagree, the prompt wins. Where either disagrees with this file, this file wins.
 

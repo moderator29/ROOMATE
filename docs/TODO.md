@@ -3645,3 +3645,114 @@ space.
     door, a chair pulled out. The room says what happened without text.
 15. **Three kinds of person in a service place.** STUDY §E. The one being
     served, the one serving, the one waiting. We draw a keeper alone.
+
+---
+
+# THE LEVEL, and the queue rebuilt around it: 2026-12-08, 02:20
+
+> make it feel real real … people msg you real times send money to people
+> via usernames … can get job can sleep can just be doing nothing … can
+> travel get tickets flows … there should be story mood to some actions …
+> many 2d characters 2d items and flows … think update the entire todo
+> list all agents all things the level they should all be working at not
+> this current level … that even any new session understand the level
+
+**`docs/VISION.md` is new and it is now required reading, second only to
+`CLAUDE.md`.** It states the game in one sentence, walks a played day end
+to end, sets out ten pillars, and turns the standard into seven tests any
+piece of work must pass. Every item below names its pillar.
+
+**The seven tests.** Density · light · height · verbs · consequence ·
+feedback · reads at 844x390. Four of those seven are cheaper than
+modelling. That is why "we need better assets" is nearly always the wrong
+answer here.
+
+## Now (the front-end agent, in order)
+
+1. [ ] **Finish landscape.** Pillar: all of them. In flight — tokens,
+       Screen, Sheet, TabBar and the media query have landed (`da5e0d4`).
+       Remaining: every screen usable at 844x390, rotate card, orientation
+       setting on the card itself, camera panel in Settings.
+2. [ ] **The screenshot sizes are still portrait.** `playwright.config.ts`
+       exports five portrait-first sizes and **844x390 is not among
+       them**, so a dozen shot specs are photographing a game we no longer
+       ship. Nobody can see the landscape problems they are fixing.
+       *One file. Do it first of all.*
+3. [ ] **The density numbers.** `packages/content/src/city/market-row.ts`
+       holds the entire density of our city in one line: 8 trees, 7 lamps,
+       4 benches, 4 bins, **5 cars**, 5 planters per 100 m. Five cars per
+       100 m of kerb is one every twenty metres on a kerb that holds
+       sixteen. The street kit's twenty-one parts share four instanced
+       batches, so **doubling the dressing costs matrix entries and no
+       draw calls**. Weakest row on the scorecard, one line, biggest
+       visible change available. Pillar 3.1.
+4. [ ] **Street furniture past the near tier.** `packages/world/src/
+       district/kit.ts` returns `[]` for bench, bin and planter unless the
+       tier is `near`, so the mid-distance pavement — most of a landscape
+       frame — is bare by construction. Pillar 3.1.
+5. [ ] **The empty height band.** Six of 111 objects in Flat 3B sit above
+       1.6 m in a 2.6 m room; forty elevations cluster between 0.4 and
+       1.3. Pendant, hanging plant, shelf over the door, bike on a hook,
+       clothes rail, leaning guitar. `elevation` and `wallMounts.ts`
+       already exist, so this is data. Pillar 3.2, test 3.
+6. [ ] **Queue stations where people actually wait.** `CROWD.queue` and a
+       24-hour density curve are already built and tested;
+       `crowdGround.ts` only builds stations from doors, benches and stall
+       counters. Give the grocer's till, the hall door and a terminal desk
+       a station kind and references 30 and 35 fall out of code that
+       already passes. Pillar 3.5.
+7. [ ] **Three listed districts are a Coming Soon tile.** Lampside, The
+       Green and Saltmere sit at `status: 'listed'` in `places.ts`, which
+       `docs/FEEL.md` §10 forbids. Build one or hide all three.
+
+## Next (the level, pillar by pillar)
+
+8. [ ] **The phone.** Pillar 3.4, and the connective tissue of the whole
+       product. Threads, unread marks, messages that arrive **while you
+       are doing something else**, game events landing in the same place
+       — rent cleared, she paid you back, the shop wants someone
+       Saturday. *Large, and the single highest-value thing not started.*
+9. [ ] **Money with two sides.** Pillar 3.3. Balance down, theirs up, a
+       receipt in a ledger you can scroll. **Send by username.** Server
+       decides every amount; nothing about a price travels on a client
+       message. *Large.*
+10. [ ] **Buildings you go into.** Pillar 3.2. Street, door, lobby, stair,
+        landing, flat — each a place, not a loading step. A shop with an
+        inside. Reference `concepts/04` for an atrium with floors around
+        it. *Large.*
+11. [ ] **Travel as a journey.** Pillar 3.5. Map that is drawn, a fare, a
+        ticket, a wait with a queue in it, an arrival. Cab, the Loop, the
+        long walk. *Large. Still blocked on the list of places.*
+12. [ ] **Townsfolk, and regulars.** Pillar 3.6. Decided, dated, not
+        built. Then: the same face twice is the same person, and over time
+        somebody becomes a regular the game remembers. *Large.*
+13. [ ] **The social fan.** Pillar 3.4. Reference `31`: named choices
+        around the pair talking, each a verb with a consequence. *Medium.*
+14. [ ] **Mood on an action.** Pillar 3.7. A shift done exhausted is not a
+        shift done rested, and the game says so. *Medium.*
+15. [ ] **Doing nothing, well.** Pillar 3.8. A life sim where idling is
+        boring has failed. *Medium.*
+16. [ ] **2D as a first-class citizen.** Pillar 3.9. Portraits in a
+        thread, items in an inventory, a ticket, a receipt, a poster, a
+        face on a card. Cheaper, sharper on a phone, more characterful
+        than a low-poly model of the same thing. *Medium, and it unblocks
+        the phone.*
+17. [ ] **Sound.** Pillar 3.10. Still nobody's. Still the weakest row and
+        still the cheapest to fix. *Medium.*
+18. [ ] **The Loop is invisible.** Seven stops named and timetabled in
+        content, nothing in the world. Four kit parts each, ~28 instances,
+        zero new draw calls. Pillar 3.5.
+
+## Carried, not forgotten
+
+- **Looks: wardrobe, colour, glasses.** Started, stopped at the agent cut.
+  Catalogue still seven items, no colour. Pillar 3.9 overlaps it.
+- **Chores out-earn work.** `PURSE.choreWage` 45 + 60 bonus beats a shift.
+- **Re-audit by a fresh reviewer** (CLAUDE.md §9) has not run this round.
+
+## His to answer, still
+
+- **The list of places.** Blocks items 11 and 12. Names must be our own
+  and belong to no country.
+- **The street camera default.** Now a Settings menu rather than a decree,
+  but the *default* is still a pick.

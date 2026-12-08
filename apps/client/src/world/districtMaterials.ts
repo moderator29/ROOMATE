@@ -29,6 +29,7 @@ import {
   MeshLambertMaterial,
 } from 'three';
 import type { KitPart } from '@roomate/world';
+import { detailShaderPatch, surfaceDetailMap } from './detailMap.ts';
 
 /** One shape and one material: one `InstancedMesh`, one draw call. */
 export type Batch = 'box' | 'chunk' | 'glass' | 'blob' | 'glow' | 'roof';
@@ -284,13 +285,29 @@ export function geometryForBatch(batch: Batch): BufferGeometry {
 
 const cache = new Map<Batch, Material>();
 
+/**
+ * The grain, on every opaque surface in the street.
+ *
+ * `docs/GRAPHICS.md` §5, and the cheapest half of it: one generated tiling
+ * map multiplied into the instance's own colour, so concrete has a tooth
+ * and tarmac is rough without a single extra draw call — the material is
+ * the same material, so the batch is the same batch. Glass is left clean,
+ * because glass is clean, and the glow batch is light coming out of
+ * something rather than a surface at all.
+ */
+function grained(material: MeshLambertMaterial): MeshLambertMaterial {
+  material.map = surfaceDetailMap();
+  material.onBeforeCompile = detailShaderPatch;
+  return material;
+}
+
 function make(batch: Batch): Material {
   switch (batch) {
     case 'glass':
       // A pane is the sky seen through a hole: flat, slightly dark, no shine.
       return new MeshLambertMaterial({ transparent: true, opacity: 0.85 });
     case 'blob':
-      return new MeshLambertMaterial({ side: DoubleSide, flatShading: true });
+      return grained(new MeshLambertMaterial({ side: DoubleSide, flatShading: true }));
     case 'glow':
       /*
        * Light coming out of something, which is the one thing on a street
@@ -300,7 +317,7 @@ function make(batch: Batch): Material {
        */
       return new MeshBasicMaterial({ transparent: true, toneMapped: false, depthWrite: false });
     default:
-      return new MeshLambertMaterial({ flatShading: true });
+      return grained(new MeshLambertMaterial({ flatShading: true }));
   }
 }
 

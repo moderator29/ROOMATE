@@ -392,6 +392,40 @@ export const LAMPS = {
 } as const;
 
 /**
+ * The grain on the district's surfaces.
+ *
+ * `docs/GRAPHICS.md` §5. One tiling greyscale map is multiplied into every
+ * opaque material in the street, which costs no draw call and no download
+ * (`apps/client/src/world/detailMap.ts` generates it from a seeded
+ * lattice). These are the numbers that decide how coarse it is and how
+ * much of the palette it is allowed to move.
+ */
+export const SURFACE_DETAIL = {
+  /** The map's own size, in pixels square. */
+  size: 512,
+  /**
+   * How many times it repeats per metre of surface.
+   *
+   * A tile a little over a metre: fine enough to be tooth on a wall at
+   * twenty metres, coarse enough not to shimmer into noise on a pavement
+   * seen at a glancing angle. Measured at 844x390 against the shots in
+   * `docs/screens/street`, where half that was invisible from the road.
+   */
+  tilesPerMetre: 0.85,
+  /**
+   * How far the map may darken a colour, 0 to 1.
+   *
+   * Low on purpose. §0 of the same document says the palette the founder
+   * approved stays the palette: the darkest pixel of the grain is a sixth
+   * under the hex and the lightest is the hex itself, so a surface gains a
+   * tooth and not a tint. A tenth was honest and invisible from the road.
+   */
+  strength: 0.16,
+  /** Anisotropic filtering, for ground seen at a glancing angle. */
+  anisotropy: 4,
+} as const;
+
+/**
  * When the windows of a block go out, and how slowly.
  *
  * The lamps fade up at dusk and down at dawn together, and every lit window

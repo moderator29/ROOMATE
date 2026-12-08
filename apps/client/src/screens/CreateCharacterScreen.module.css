@@ -113,8 +113,17 @@
   border-radius: var(--radius-l);
   box-shadow: var(--shadow-card);
   background:
-    radial-gradient(ellipse 60% 34% at 50% 78%, color-mix(in srgb, var(--c-gold) 16%, transparent) 0%, transparent 72%),
-    radial-gradient(ellipse 96% 70% at 50% 88%, var(--c-night-rise) 0%, var(--c-night) 56%, var(--c-night-floor) 100%);
+    radial-gradient(
+      ellipse 60% 34% at 50% 78%,
+      color-mix(in srgb, var(--c-gold) 16%, transparent) 0%,
+      transparent 72%
+    ),
+    radial-gradient(
+      ellipse 96% 70% at 50% 88%,
+      var(--c-night-rise) 0%,
+      var(--c-night) 56%,
+      var(--c-night-floor) 100%
+    );
 }
 
 /* The warm key light the raccoon stands in. */
@@ -357,6 +366,27 @@
   display: flex;
   flex-direction: column;
   gap: var(--s-2);
+}
+
+/*
+ * Height and build, side by side on a phone held sideways.
+ *
+ * Stacked, the step called "Height and build" showed only the height on the
+ * main target size: the second slider and the line under it were below the
+ * fold of the panel's own scroll, so a player met half of a step the
+ * directive names by name.
+ */
+@media (max-height: 560px) and (min-width: 700px) {
+  .buildSliders {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: var(--s-2) var(--s-4);
+  }
+
+  .buildSliders > .tagline {
+    grid-column: 1 / -1;
+  }
 }
 
 /* The last step reads back what the player built, in their own words. */

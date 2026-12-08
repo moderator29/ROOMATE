@@ -39,11 +39,7 @@
   border-radius: var(--radius-m);
   /* Water, with a quiet grain on it, so the land has something to be on. */
   background:
-    repeating-linear-gradient(
-      135deg,
-      transparent 0 14px,
-      var(--c-plan-water-line) 14px 15px
-    ),
+    repeating-linear-gradient(135deg, transparent 0 14px, var(--c-plan-water-line) 14px 15px),
     var(--c-plan-water);
   touch-action: manipulation;
 }
@@ -271,7 +267,16 @@
   flex: 1 1 auto;
 }
 
-@media (min-width: 420px) {
+/*
+ * One row per choice once there is width for it.
+ *
+ * The height is in the query because the Map is a `split` screen, and on a
+ * phone held sideways `split` halves the width the viewport reports: 844px
+ * became a 340px column, the Go button took its own end of the row, and
+ * "Two doors, a draught" came out one word per line. Short and wide keeps
+ * the button on its own row under the text.
+ */
+@media (min-width: 420px) and (min-height: 561px) {
   .choice {
     grid-template-columns: auto minmax(0, 1fr) auto auto;
     grid-template-areas: 'icon text fare go';

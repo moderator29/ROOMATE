@@ -1,3 +1,16 @@
+/*
+ * The head of the ledger: which lines, what they come to, and the search.
+ *
+ * Stacked, the three of them filled a phone held sideways on their own —
+ * the Trail opened on a search box with no money under it, and the day's
+ * lines were below the fold on the main target size. Sideways they sit two
+ * across, so the first thing on screen is the ledger itself.
+ */
+.head {
+  display: flex;
+  flex-direction: column;
+}
+
 .totals {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -122,4 +135,30 @@
   line-height: var(--lh-body);
   color: var(--c-cream-soft);
   overflow-wrap: anywhere;
+}
+
+@media (max-height: 560px) and (min-width: 700px) {
+  .head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas:
+      'tabs search'
+      'totals totals';
+    align-items: start;
+    gap: var(--s-2) var(--s-3);
+  }
+
+  .headTabs {
+    grid-area: tabs;
+  }
+
+  .headSearch {
+    grid-area: search;
+  }
+
+  .totals {
+    grid-area: totals;
+    margin: 0;
+    padding: var(--s-2) var(--s-3);
+  }
 }

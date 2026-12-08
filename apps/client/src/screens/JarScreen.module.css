@@ -152,8 +152,15 @@
   color: var(--c-coral-text);
 }
 
-/* On a tablet the four keys sit in one row: there is room, so use it. */
-@media (min-width: 768px) {
+/*
+ * On a tablet the four keys sit in one row: there is room, so use it.
+ *
+ * The height is in the query because this screen is a `split` one, and on a
+ * phone held sideways `split` already halves the width — four keys in
+ * 380px cut their own labels in half, so The Stash read "The Stas". Short
+ * and wide keeps the two-by-two.
+ */
+@media (min-width: 768px) and (min-height: 561px) {
   .actions {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }

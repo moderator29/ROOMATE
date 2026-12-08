@@ -178,7 +178,15 @@
   background: var(--c-night-lift);
 }
 
-@media (min-width: 560px) {
+/*
+ * The Go button joins the row once there is width for it.
+ *
+ * The height is in the query because the Map is a `split` screen: on a
+ * phone held sideways the 844px viewport is a 340px column, and a row that
+ * gave its end to a button left "Two doors, a draught" to come down one
+ * word per line beside it. Short and wide keeps the button on its own row.
+ */
+@media (min-width: 560px) and (min-height: 561px) {
   .legendRow {
     grid-template-columns: auto minmax(0, 1fr) auto auto;
     grid-template-areas: 'number text marks actions';
@@ -255,8 +263,12 @@
  * one being cut to "Buildi...", and a level nobody can read is a level
  * nobody taps. Under 430px the well wraps into two rows of two: every key
  * keeps its 44px and its whole word.
+ *
+ * A phone held sideways is wide and still too narrow here: this is a
+ * `split` screen, so 844px of viewport is a 340px column, and the last key
+ * was cut to "Buildi..." on the game's main target size as well.
  */
-@media (max-width: 430px) {
+@media (max-width: 430px), (max-height: 560px) {
   .levels > * {
     flex-wrap: wrap;
     /*

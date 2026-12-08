@@ -2089,3 +2089,288 @@ Front-end entries — sections 1 to 6 and 8 — come to 206 of the 295.
 Nothing here is a decision. When one of these is taken, it belongs in
 `docs/QUEUE.md` with an owner, and the decision behind it belongs in
 `docs/DECISIONS.md` on the day it is made.
+
+---
+
+# Batch 13 — sideways, and the first ninety seconds of it (296–321)
+
+Written 2026-12-08, late, by the suggestions lane. No source file was
+touched. The brief for this batch is three things the founder said tonight —
+*"we going world wide real life sims not just those rubbish sims game
+something very big"*, *"the starting screens to select characters etc bro
+need to change upgrade"*, and *"make it that the game need to be played side
+way"* — read against all thirty-four images in `docs/refs/city/`.
+
+Numbering continues from 295. Nothing above has been renumbered. Sizes use
+the same table as the top of this file.
+
+**What changed since the last batch.** `CLAUDE.md` §3 is now landscape-first
+and `docs/DECISIONS.md` carries it dated. That makes the main target 844x390:
+the same width as an iPad portrait and **less than half the height any screen
+in this repository was designed against**. Entries 296 to 311 are what I
+found by reading the layout code against that number rather than by looking
+at a screenshot, because there are no landscape screenshots yet.
+
+## Sideways: what it breaks
+
+296. **The one breakpoint the shell switches on is width-only, so a landscape
+     phone is served the iPad layout.** ★
+     `ui/useMediaQuery.ts` defines `WIDE_QUERY = '(min-width: 768px)'` and
+     calls it "phone below, room above". An 844x390 phone is 844 wide, so it
+     matches, and so does every one of the **thirty-one CSS modules** that
+     carry that same literal. The phone now gets side panels, two columns and
+     desktop padding on 390 pixels of height. Both queries need a height
+     term — `(min-width: 768px) and (min-height: 600px)` — and a third,
+     `SHORT_QUERY = '(max-height: 460px)'`, for the layout we actually ship
+     on.
+     *medium* — `apps/client/src/ui/useMediaQuery.ts` and 31 `*.module.css`
+
+297. **Make the breakpoint rule a guard, or it will come back.** ★
+     We already fail the build on a banned name and on a currency glyph.
+     `min-width: 768px` with no height term beside it is the same class of
+     mistake and there are thirty-one of them. A test that reads every
+     `*.module.css`, finds bare width breakpoints and names the file is an
+     afternoon, and it is the only way thirty-one fixes stay fixed.
+     *small* — `tools/guards/breakpoints.test.ts`
+
+298. **The bottom sheet turns into a side panel on a landscape phone by
+     accident, and takes 42% of the screen.** ★
+     `ui/Sheet.module.css` keeps the bottom-sheet rule for phones and
+     switches to `width: min(420px, 42vw)` above 768px — which a landscape
+     phone matches, so we get the right *shape* for entirely the wrong
+     reason, at 354 of 844 pixels. It also pads `--safe-top` in that branch,
+     and in landscape the notch is on a **side**. Give the short-screen case
+     its own rule: a 300-pixel rail, full height, padded from `--safe-right`.
+     *small* — `apps/client/src/ui/Sheet.module.css`
+
+299. **A sheet capped at `78vh` is 304 pixels of a 390-pixel screen.**
+     That is the phone branch of the same file, and on the new target it
+     leaves 86 pixels of game above it. Every sheet in the game inherits it:
+     the larder, the pause ways, the lift panel, the venue counter. The cap
+     should be in viewport *width* terms or gone entirely once the rail in
+     298 exists.
+     *small* — `apps/client/src/ui/Sheet.module.css`
+
+300. **The bottom tab bar eats a seventh of the playfield and belongs on the
+     left.** ★
+     `ui/TabBar.module.css` sets `min-height: 56px` plus `--safe-bottom` on
+     each tab, and its own comment says "below 768px only five fit, so the
+     rest move behind a More tab". In landscape neither half of that holds:
+     the height is the scarce axis and the width is abundant, so all seven
+     fit — vertically, in a 72-pixel left rail, with no More tab at all.
+     Suggestion 58 asked for this rail at desktop width. Landscape makes it
+     the phone layout too.
+     *medium* — `apps/client/src/ui/TabBar.module.css`, `ui/Screen.module.css`
+
+301. **The top bar spends 390-pixel height on padding meant for a notch that
+     is now on the side.** `ui/TopBar.module.css` pads `--s-3 + --safe-top`
+     above and `--s-4 + --safe-left` beside. Rotated, `--safe-top` is near
+     zero and `--safe-left` is the real inset, so we pay for the wrong edge
+     twice: once in wasted height at the top, once in content running under
+     the notch at the side. The identity block's `max-width: 190px` is also
+     sized against a 390-wide screen.
+     *small* — `apps/client/src/ui/TopBar.module.css`
+
+302. **Write the stage rectangle into tokens and test that nothing enters
+     it.** ★
+     Suggestion 57 asked for a HUD layout contract per band. Landscape makes
+     it stronger and simpler: declare `--stage-left`, `--stage-right`,
+     `--stage-top` and `--stage-bottom` once, let the rails own the outside
+     of them, and have a test walk the rendered HUD and fail if any element's
+     box overlaps the stage. That is the mechanical form of the founder's own
+     instruction that buttons live "in edges or areas", and it is the only
+     way the middle of the screen stays the game's.
+     *medium* — `apps/client/src/styles/tokens.css`, `overlay/placements.ts`, `hud/`
+
+303. **The manifest still says the game can be held any way up.**
+     `apps/client/public/manifest.webmanifest` has `"orientation": "any"`.
+     It should say `"landscape"`, so an installed home-screen ROOMATE opens
+     sideways and never shows the rotate card at all. One word, and it is the
+     difference between a web page and a game.
+     *tiny* — `apps/client/public/manifest.webmanifest`
+
+304. **The rotate card is the first art most players will see — make it
+     art.** ★
+     `CLAUDE.md` §3 now asks for "a rotate card in its own art, animated and
+     friendly". Draw it as the Freeloader lying sideways on the sofa, upright
+     from the card's point of view and therefore wrong from the player's,
+     with one line — *turn it, we both look better this way* — and a soft
+     wooden knock the instant the phone comes round. It also happens to be
+     the perfect place to unlock audio on iOS.
+     *small* — new `apps/client/src/ui/RotateCard.tsx`, `audio/sounds.ts`
+
+305. **Of 228 media queries in the client, exactly one reads height.**
+     `(max-height: 560px)`, once. The type and spacing scales in
+     `styles/tokens.css` have one axis and it is width. A landscape phone
+     needs a compressed step of the *same* scale — the display size down one
+     notch, `--s-4` and `--s-5` down one notch, card padding halved — applied
+     from one `(max-height: 460px)` block rather than renegotiated per
+     screen. One scale, one spacing scale, two densities.
+     *medium* — `apps/client/src/styles/tokens.css`
+
+## Sideways: what it makes possible
+
+306. **844x390 is the dolls-house aspect ratio, and we have a dolls house.**
+     ★
+     References `04` and `16` are the two most important images the founder
+     has sent, and both are far wider than tall: a block cut open with every
+     floor visible at once. `world/building/BlockView.tsx` had to fit six
+     floors into 390 pixels of portrait height and is a view you open rather
+     than a place you are. In landscape the same model fits the frame it was
+     drawn for. This is the first thing landscape gives us rather than takes.
+     *medium* — `apps/client/src/world/building/BlockView.tsx`
+
+307. **Flatten the camera, do not just widen it.** ★
+     `scene/cameraFraming.ts` lerps pitch between `portraitAspect` and
+     `landscapeAspect` from `CAMERA` tuning and clamps past the end. At 2.16
+     we sit on that clamp, so a landscape phone gets the widest pitch the
+     table was ever asked for and no more. A wide short frame wants a *lower*
+     camera than a tall one — more wall, more horizon, less floor — which is
+     exactly the composition of references `18`, `22` and `34`. Extend the
+     table rather than the lerp, and add an ultra-wide row.
+     *medium* — `apps/client/src/scene/cameraFraming.ts`, `packages/content/src/stage.ts`
+
+308. **Rails make the one-slim-bar interface of references 20 and 24
+     possible, and kill the four-panel stack.** ★
+     Both of those images hold a crowd, an interior and a complete interface
+     in restraint: a task stack down one side, a tip line, a slim strip of
+     icon buttons. We have fourteen controls over the flat (TODO, tonight).
+     Landscape is the excuse to rebuild `hud/Hud.tsx` as left rail — clock,
+     purse, flatmates — right rail — verbs — and nothing else, with the quest
+     card folded into the left rail as the top item.
+     *medium* — `apps/client/src/hud/Hud.tsx`, `hud/hud.module.css`
+
+309. **The road reference is a landscape composition and only now can we
+     shoot it.** ★
+     `27-street-junction-traffic-crossings.jpg` reads as a road because you
+     can see both pavements, three arms of the junction and traffic queued at
+     uneven spacings all at once. In portrait our street camera can hold one
+     pavement and one vehicle. Re-frame `world/StreetScene.tsx` for the wide
+     short frame first: far pavement in the top third, road across the
+     middle, near pavement and the raccoon in the bottom third.
+     *medium* — `apps/client/src/world/StreetScene.tsx`, `scene/cameraFraming.ts`
+
+310. **The social fan from reference 31 needs the wide screen, and it is the
+     best screen we do not have.** ★
+     Two characters at a table, and a fan of named verbs arced around them —
+     tell a joke, apologise, mock the outfit. Ours is a list in a panel
+     (`screens/together/`, `packages/content/src/social/phrases.ts`). A fan
+     needs horizontal room either side of a pair and 390 pixels of height is
+     plenty for an arc. Six verbs, each with a consequence written in content,
+     each with its own sound.
+     *medium* — new `apps/client/src/screens/together/SocialFan.tsx`, `content/social/phrases.ts`
+
+311. **Character select becomes the two-up screen reference 25 is built
+     around.** ★
+     `25-build-mode-catalogue-swatches.jpg` is a catalogue on one side, the
+     subject large in the middle, and a named parts list with swatches on the
+     other. `screens/CreateCharacterScreen.tsx` is 448 lines of stacked
+     portrait column with a height slider and a girth slider. In landscape:
+     raccoon full-height left on a lit floor with a contact shadow, the cast
+     scrolling in a column right, parts and swatches under it. One screen
+     carries the pick, the look and the clothes.
+     *large* — `apps/client/src/screens/CreateCharacterScreen.tsx`, `screens/WardrobeScreen.tsx`
+
+## The first ninety seconds, rebuilt sideways
+
+312. **Boot to arrival should be one unbroken camera move: outside the block,
+     through the door, into 3B.** ★
+     We now have Number 14, a cutaway block, three landings and a flat, and
+     the player meets them in the order flat, menu, maybe-landing. Invert it:
+     the loading frame is the block from the street, the Play tap pushes the
+     camera to the entrance, the door opens, and the cut is hidden inside the
+     doorway. Three seconds, one tween, and the question "where am I" is
+     answered by the picture rather than by a quest title.
+     *medium* — `apps/client/src/screens/BootScreen.tsx`, `world/building/`, `scene/CameraRig.tsx`
+
+313. **Nineteen in the cast and a picker built for three: filter by kind, do
+     not scroll.** ★
+     Suggestion 11 asked for the roster. It landed as a roster and the
+     problem moved: nineteen tiles is a scroll, and a scroll with no
+     structure reads as a list of files. Give it four or five groups a player
+     recognises — who pays, who dodges, who works nights — as a segmented row
+     above the column, with the group named in our own voice. The groups also
+     tell a new player what this game is about before they have played it.
+     *small* — `apps/client/src/screens/CreateCharacterScreen.tsx`, `packages/content/src/characters.ts`
+
+314. **The loading screen should be the flat waking up, with sound, before
+     any image resolves.** ★
+     Nothing in `screens/BootScreen.tsx` makes a noise, and `audio/sounds.ts`
+     already holds `toneRoom`, `toneKitchen` and `hour`. A kettle, a distant
+     road, a neighbour's door: the bed fades in on the Play tap, under a
+     sharp held frame, and carries through without a gap into the flat's own
+     room tone. Audio arrives before geometry, which is the one thing a
+     loading screen can genuinely be good at.
+     *small* — `apps/client/src/screens/BootScreen.tsx`, `audio/RoomTone.tsx`
+
+315. **One continuous audio cue across boot, pick and arrive — the game must
+     never go silent during its own introduction.** ★
+     Today the opening is three screens with three mounts and no shared
+     transport, so even once there is music (suggestion 201) it will stop and
+     start twice before anyone has moved. Start one cue on the Play tap, hold
+     it through the picker, and resolve it on the door closing in 3B. One
+     cue, three screens, no cut: that is what makes ninety seconds feel
+     authored.
+     *medium* — `apps/client/src/audio/bus.ts`, `app/Router.tsx`, `audio/sounds.ts`
+
+316. **The first flatmate the player sees must be mid-action, not standing.**
+     ★
+     Reference `19`'s rule applied to second twenty of the game: whoever is
+     in the flat when the camera arrives is at the sink, or carrying
+     something, or asleep with the television on — never facing the door
+     waiting. `scene/Roommates.tsx` and the sim already choose gestures from
+     the house seed; what is missing is a guarantee that the *arrival* slot
+     is never an idle one. One rule, and it is the difference between a
+     diorama and a flat with people in it.
+     *small* — `packages/sim/src/`, `apps/client/src/scene/Roommates.tsx`
+
+317. **Arrival should name the flat out loud, once, in the world.**
+     We have `world/place/PlaceTitle.tsx` for districts and
+     `hud/RoomTitle.tsx` for rooms, and the one place with a name worth
+     saying — Flat 3B, Number 14 — says it in a quest card. A single typeset
+     line, our display face, held for two seconds over the first frame and
+     gone, is how every memorable opening does it, and we have the component.
+     *small* — `apps/client/src/world/place/PlaceTitle.tsx`, `screens/FlatScreen.tsx`
+
+## Life: nobody idles
+
+318. **A verb must read from silhouette at street distance, or it is not a
+     verb.** ★
+     Reference `19` says nobody idles and the TODO carries "each townsperson
+     has a verb" as unstarted. The trap is animating poses: at the distance
+     `world/life/Crowd.tsx` draws walkers, a sweeping arm is three pixels and
+     invisible. What reads is the **held object and the outline** — a broom,
+     a carried box, a dog on a lead, a bag of shopping, an umbrella. Pick the
+     vocabulary by what survives at 60 metres, then animate the ones that get
+     close.
+     *medium* — `apps/client/src/world/life/Crowd.tsx`, `packages/content/src/city/crowd.ts`
+
+319. **Two people talking is more life than four people walking, and
+     cheaper.** ★
+     References `18`, `22` and `23` are full of stationary pairs: facing each
+     other, one gesturing, a bubble over a head. A pair costs two instances
+     and no pathing, never walks into a wall, and gives the crowd somewhere
+     to be rather than somewhere to go. Spend the crowd budget as roughly a
+     third pairs, a third walkers, a third stood at a stall, chosen from the
+     sim seed so two clients agree.
+     *small* — `apps/client/src/world/life/Crowd.tsx`, `content/city/crowd.ts`
+
+320. **Props should record what just happened in the room.** ★
+     References `01`, `03` and `34` all tell a story with objects: a mug
+     left on the arm of the sofa, a towel over a chair, records half out of
+     their sleeves, a guitar leaning. Our clutter is placed once and never
+     moves. Let a handful of props carry a two-state flag the sim writes —
+     mug full or drained, cushion plumped or dented, curtain open or shut —
+     keyed to what the flatmates did overnight. It makes the flat feel
+     inhabited while you were away, which is the cheapest version of
+     suggestion 292.
+     *medium* — `apps/client/src/scene/props/kinds/clutter.ts`, `packages/sim/src/`
+
+321. **The landing and the lift should sound like concrete.** ★
+     `audio/reverb.ts` and `audio/roomTone.ts` exist and the tone set is
+     per-room inside the flat — room, kitchen, bathroom, balcony. The three
+     landings and the lift car are the hardest, most reflective spaces in the
+     game and they borrow the flat's tone, so stepping out of your own front
+     door sounds like staying in. One short impulse and a tail length per
+     space, and the block gains a floor plan you can hear.
+     *small* — `apps/client/src/audio/reverb.ts`, `audio/sounds.ts`, `world/building/`

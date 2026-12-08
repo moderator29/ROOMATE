@@ -1496,3 +1496,30 @@ Five, cheapest first. None is in flight; all need a yes.
   plan opens what the place is, who is there, what it costs and one action,
   without leaving the map. Half of it exists as the chooser; the other half
   is the description and the head-count already being computed. Small.
+
+## Suggestions lane, 8 December, late — sideways
+
+- **A landscape screenshot set, before anything is re-laid out.** There are
+  no 844x390 shots in `docs/screens/`, so every landscape judgement in
+  `docs/SUGGESTIONS.md` 296–311 is read from the CSS rather than seen. One
+  Playwright pass over the existing screens at the four playing sizes would
+  turn that reading into evidence and probably find ten more. Small, and it
+  is the first thing the front-end lane should do rather than the last.
+- **A breakpoint guard beside the naming and neutrality guards.** Thirty-one
+  CSS modules carry a bare `min-width: 768px`, which on the new main target
+  serves a phone the tablet layout. A test that reads every module and fails
+  a width breakpoint with no height term keeps those thirty-one fixes fixed.
+  Small.
+- **A short-screen density step in the token scale.** Of 228 media queries in
+  the client, exactly one reads height. One `(max-height: 460px)` block in
+  `styles/tokens.css` that steps the display size and the two largest spacing
+  tokens down a notch would re-fit most screens without touching them
+  individually. Medium, and it is cheaper than thirty screen rewrites.
+- **The stage rectangle as a tested contract.** Declare the middle of the
+  screen in tokens, let the rails own the outside, and fail a test if any HUD
+  box overlaps it. It is the founder's "buttons in edges or areas" written as
+  something a build can check. Medium.
+- **A crowd budget split by posture, not by count.** A third stood in pairs,
+  a third walking, a third at a stall. Pairs need no pathing, never walk into
+  a wall, and read as more alive than walkers at the same instance cost.
+  Small, and it is the cheapest item in references 18, 19, 22 and 23.

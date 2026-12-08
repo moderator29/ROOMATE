@@ -15,7 +15,13 @@
 import { useRef } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { NeutralToneMapping } from 'three';
-import { LIGHTING, PALETTE, VEHICLE_SHAPE, vehicleKind, type VehicleKindId } from '@roomate/content';
+import {
+  LIGHTING,
+  PALETTE,
+  VEHICLE_SHAPE,
+  vehicleKind,
+  type VehicleKindId,
+} from '@roomate/content';
 import { FleetParts, useFleetHandle } from './FleetParts.tsx';
 import { writeFleet } from './fleet.ts';
 

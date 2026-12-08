@@ -111,6 +111,15 @@ export const TRANSIT_COPY = {
   'yard.bought.left': '{left} left in the Jar.',
   'yard.bought.done': 'Back to the forecourt',
   'yard.earn': 'Find work and come back',
+  /* The half of the look-sheet a tablet has room for and a phone does not.
+     Every line is a fact the dealer already knows: where it would stand,
+     what it would be worth back, and how much room is left on the kerb. */
+  'yard.keep.heading': 'If you took it',
+  'yard.keep.kerb': 'It would stand at the kerb outside Number 14.',
+  'yard.keep.back': 'The Short Lease would buy it back for {back}.',
+  'yard.keep.room': 'You keep {kept} of {limit}. Room for one more.',
+  'yard.keep.full': 'You keep {kept} of {limit}. One would have to go.',
+  'yard.keep.left': '{left} left in the Jar after it.',
   'yard.failed': 'That did not go through. Nothing was taken.',
   'yard.retry': 'Try again',
 

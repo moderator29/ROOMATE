@@ -22,7 +22,16 @@ import {
 export type FleetHandle = { [K in FleetPart]: InstancedMesh | null };
 
 function emptyHandle(): FleetHandle {
-  return { hull: null, cabin: null, glass: null, tyre: null, rim: null, arch: null, lamp: null, trim: null };
+  return {
+    hull: null,
+    cabin: null,
+    glass: null,
+    tyre: null,
+    rim: null,
+    arch: null,
+    lamp: null,
+    trim: null,
+  };
 }
 
 /** A handle that survives re-renders, to pass to `FleetParts` and `writeFleet`. */

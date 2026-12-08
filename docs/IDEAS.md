@@ -2040,3 +2040,33 @@ GPU here.
   tonight, different sizes — the work screens had never been shot in
   landscape at all. A single spec that walks every route at the four playing
   sizes would have caught that months earlier. One day.
+
+### Lane S, 2026-12-08, second pass: from the proportion audit
+
+- **The crowd has legs and still nothing moves them.** The walk is a bob
+  and a sway applied to one rigid mesh, so ninety-six people cross the
+  road with their feet welded together. Splitting the legs and the arms
+  into their own instanced meshes would let them swing on the phase the
+  renderer already carries, for two more draw calls out of the thirteen
+  spare. Medium, and it is the largest remaining gap between our crowd and
+  anything that looks alive.
+- **The six keepers can be seen but not heard.** Each has three greetings,
+  three haggles and three farewells written in `keepers.ts`, in the game's
+  own voice, and a keeper standing behind a counter says none of them. A
+  line over the head when a player comes within a few metres would cost a
+  billboard and no new content at all. Small.
+- **Twenty-two regulars are waiting on buildings.** `places.json` names a
+  clinic, a bank, a library, a gym, a salon, a watch house and a depot in
+  Market Row alone, each with a named regular and hours. The crowd side is
+  finished for them: a station with a venue behind it grows its keeper and
+  its hours on its own. What is missing is the venues. Large, and it is
+  the district's own roadmap rather than this lane's.
+- **A person behind a counter is drawn to the waist.** A stall is a solid
+  1.5 m box and the keeper stands behind it, so from the playing camera
+  they are a head and shoulders on a countertop. Correct, and it still
+  reads oddly; a counter with a gap under it, or a keeper raised on a
+  step, would fix it. Small, and it belongs to whoever owns the prop.
+- **`HEAD_FRACTION` should govern more than the crowd.** The number is
+  measured off the approved cast and now holds the crowd to it; the same
+  measurement would catch any future character drifting out of our own
+  proportions. Small: one shared constant and one test per figure.

@@ -2992,7 +2992,7 @@ phone are in `docs/refs/founder/`.
 - [x] **The queue file he asked for** is `docs/QUEUE.md`, and it was
       rewritten today to stop naming fourteen lanes that no longer exist.
 - [x] **The server half of talking and giving.** `apps/server/src/rooms/
-    social.ts` with its own tests, the room wiring, the schema, and the
+  social.ts` with its own tests, the room wiring, the schema, and the
       protocol messages. Every message validated with zod; nothing about
       what a gift is worth travels on a client message.
 - [~] **The screen half.** `apps/client/src/screens/together/` compiles and
@@ -3408,7 +3408,7 @@ what the image _does_, never what it is. CLAUDE.md §12 and
 
 - [ ] **Looks: wardrobe, colour, glasses.** Reference `25`. Recolourable
       parts with a swatch palette per part, held in `packages/content/src/
-    wearables.ts`; the catalogue from seven items to about twenty-five,
+  wearables.ts`; the catalogue from seven items to about twenty-five,
       weighted to glasses, hats and body clothes; `WardrobeScreen` rebuilt
       to the parts-and-swatches shape, phone first. The colour a player
       picks crosses the wire as an **index into a palette the server also
@@ -3722,7 +3722,7 @@ answer here.
        draw calls**. Weakest row on the scorecard, one line, biggest
        visible change available. Pillar 3.1.
 4. [ ] **Street furniture past the near tier.** `packages/world/src/
-    district/kit.ts` returns `[]` for bench, bin and planter unless the
+ district/kit.ts` returns `[]` for bench, bin and planter unless the
        tier is `near`, so the mid-distance pavement — most of a landscape
        frame — is bare by construction. Pillar 3.1.
 5. [ ] **The empty height band.** Six of 111 objects in Flat 3B sit above
@@ -3977,23 +3977,54 @@ is no GPU here.
       600 draws 96 for 0.11 ms more. Both numbers are in `docs/IDEAS.md`
       for the coordinator to decide together.
 
+- [x] **The figure's proportion, measured off our own cast.** The
+      coordinator read the full-body crop as a head on a stick. The eight
+      T-poses in `docs/refs/characters/roster` measure 0.26 to 0.43 of the
+      figure, mean **0.33**; ours is 0.336, so the head was never the
+      fault. What was: the cast has no visible neck at all and ours
+      balanced a skull on a 0.075 post. Thick short neck, a collar and a
+      belt instead of one smooth pipe, paws on the ends of the arms, and
+      a face sized for 844x390 rather than for a close-up. `HEAD_FRACTION`
+      records the measurement and `body.test.ts` holds it.
+- [x] **Nobody walks through the market counters.** Eleven of ninety-seven
+      people were inside a stall box at one in the afternoon — walking
+      through it, not queueing in it. The rings bend round the stalls and
+      `CrowdGround` carries keep-out boxes the step applies last. 0 of 97
+      after, nearest 1.35 m.
+- [x] **`nearBudget` 24 and `population` 600**, on the coordinator's
+      decision, with the evidence in the comments.
+- [x] **The measurement corrected.** The first harness built its own
+      `SimClock` and left `minuteOfDay` undefined, pinning everyone to one
+      span — which is why two different hours both reported 48 people out.
+      A mind is 21 to 22 microseconds a tick; 300 draws 127 figures for
+      0.42 ms, 600 draws 234 for 0.78. The conclusion held, the figures
+      did not.
+- [x] **Opening hours reach the counters.** `CrowdStation` carries the
+      venue's `opens` and `closes`; `stationNear` skips a shut one. Most
+      people queuing at once: 0 at three, 8 at ten, 7 at three in the
+      afternoon, 0 at six, 0 at ten at night — the market's own hours.
+- [x] **The regulars.** Six keepers who have existed in the data since the
+      retail layer was written and never stood anywhere: Pell, Mirek,
+      Orla, Tam, Noor and Bruno, each behind their own counter while it is
+      open. No second timetable — a shift is the venue's hours. At eight
+      in the evening only Mirek is left, because The Late Shelf is the
+      only thing still open.
+
 **Next for this lane**, in order, with the reasons in `docs/IDEAS.md`:
 
-- [ ] **Opening hours should reach the crowd.** Every venue has `hours` and
-      the crowd queues at a shut counter at four in the morning. Same class
-      of fault as a ride nobody ever watched: a rule that exists in the
-      data and not in the world.
-- [ ] **`nearBudget` and `population` together**, measured and waiting on
-      the coordinator's single decision: a mind is 15 to 22 microseconds a
-      tick, and doubling the population is 0.11 ms and no draw call.
-- [ ] **The regulars, with their hours.** `docs/world/places.json` names
-      twenty-eight of them. A regular is a citizen with a fixed post, a
-      name and a reason to be there, and their shift is the venue's hours
-      — which is also the answer to the item above. The five trading
-      venues that exist today already have named keepers, so those come
-      first; the other twenty-three want buildings that are not built yet.
 - [ ] **A four-legged kind.** Dogs are regulars four times in
-      `places.json`. One more geometry and one more draw call.
+      `places.json`. One more geometry and one more draw call, and 13 of
+      40 are spare.
+- [ ] **The other twenty-two regulars** in `places.json` want venues that
+      are not built: a clinic, a bank, a library, a gym, a salon, a watch
+      house, a depot. The crowd side is ready for them — a station with a
+      venue behind it grows a keeper on its own.
+- [ ] **The crowd has legs and nothing moves them.** The walk is a bob and
+      a sway on one rigid mesh. Separate instanced legs and arms would
+      swing with the phase that already exists, for two more draw calls.
+- [ ] **A keeper can be seen but not heard.** Each of the six has three
+      greetings, three haggles and three farewells written, and standing
+      behind a counter is not saying any of them.
 - [ ] **A rain bed**, now that the street has an ear and the weather is
       already simulated end to end.
 
@@ -4053,7 +4084,7 @@ Taken in the order the founder set them. One item of the five is blocked on
 lane W, and it is named rather than quietly skipped.
 
 - [x] **1. Coins and experience, separated.** The day's experience used to
-      *be* the day's score, and a fifth of that score is the rent jar — so
+      _be_ the day's score, and a fifth of that score is the rent jar — so
       holding coins bought levels and spending them sold the levels back. A
       raccoon buying a van paid for it twice. `DAY_XP` in
       `packages/content/src/economy.ts` and `dayXp()` beside the untouched

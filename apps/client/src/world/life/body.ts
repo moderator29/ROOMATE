@@ -34,7 +34,9 @@ import {
   BoxGeometry,
   CylinderGeometry,
   Float32BufferAttribute,
+  IcosahedronGeometry,
   Matrix4,
+  SphereGeometry,
   type BufferGeometry,
 } from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
@@ -47,25 +49,41 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
  * shape. Widths are half-widths where a cylinder takes a radius.
  */
 const BODY = {
-  /** Soles to crown of the hips. */
-  foot: { width: 0.075, height: 0.07, depth: 0.23, y: -0.425, x: 0.105, z: 0.035 },
-  leg: { top: 0.075, bottom: 0.055, height: 0.33, y: -0.225, x: 0.095, sides: 6 },
-  /** The widest part of the figure, and the only square one. */
-  hips: { width: 0.34, height: 0.14, depth: 0.22, y: -0.02 },
+  /*
+   * A foot has to be wider than the leg above it or it is not in the
+   * picture: at 0.062 the half-width was under the leg's own radius and
+   * the full-body crop showed two shins cut off flat at the paving.
+   */
+  /*
+   * Measured off the first close-up rather than guessed, which is
+   * `docs/GRAPHICS.md` §10's whole method: the feet were planks, the hips
+   * a belt slab wider than the shoulders, and the arms two boards with
+   * daylight between them and the body.
+   */
+  foot: { width: 0.086, height: 0.072, depth: 0.235, y: -0.424, x: 0.09, z: 0.055 },
+  leg: { top: 0.072, bottom: 0.052, height: 0.33, y: -0.225, x: 0.082, sides: 6 },
+  /** Wider than the shoulders and no wider: a waist, not a belt. */
+  hips: { width: 0.285, height: 0.13, depth: 0.205, y: -0.02 },
   /** Shoulders narrower than the hips: the line that says this is a person. */
-  torso: { bottom: 0.165, top: 0.14, height: 0.27, y: 0.185, sides: 8 },
-  arm: { top: 0.05, bottom: 0.04, height: 0.3, y: 0.11, x: 0.15, lean: 0.07, sides: 5 },
-  neck: { radius: 0.058, height: 0.09, y: 0.33, sides: 6 },
+  torso: { bottom: 0.16, top: 0.142, height: 0.27, y: 0.185, sides: 8 },
+  /*
+   * Just clear of the torso. Tucked flush at 0.133 the arms vanished into
+   * the coat from behind, which the second close-up showed: a figure with
+   * arms you cannot see is the slab we started from.
+   */
+  arm: { top: 0.054, bottom: 0.04, height: 0.3, y: 0.11, x: 0.148, lean: 0.06, sides: 5 },
+  neck: { radius: 0.075, height: 0.13, y: 0.355, sides: 6 },
 } as const;
 
 /**
  * How much of the instance's own colour each part keeps.
  *
  * One colour per person is a uniform. Two tones out of one colour is a
- * person dressed: the legs are the darker half, the arms a shade under the
- * body so they read against it from the front, and the feet darker again.
+ * person dressed: the legs are the darker half, the arms far enough under
+ * the coat to draw their own edge against it at street distance, and the
+ * feet darker again. 0.86 for an arm was not a step the eye could find.
  */
-const SHADE = { coat: 1, arm: 0.88, legs: 0.68, feet: 0.52 } as const;
+const SHADE = { coat: 1, arm: 0.76, legs: 0.6, feet: 0.4 } as const;
 
 /** A part, shifted into place and given its shade. */
 function place(
@@ -156,6 +174,171 @@ export function crowdBodyGeometry(): BufferGeometry {
   const merged = mergeGeometries(parts, false);
   for (const part of parts) part.dispose();
   if (merged === null) throw new Error('the crowd body failed to merge');
+  merged.computeVertexNormals();
+  return merged;
+}
+
+/**
+ * The head, which is the half of a figure a player looks at.
+ *
+ * `docs/GRAPHICS.md` §2: the playable raccoons keep their own design, and
+ * **everybody else has to reach the same standard**. Ours had a raccoon
+ * with fur, a face and sunglasses standing beside a townsperson who was a
+ * sphere — in the same frame, at the same distance.
+ *
+ * So a head is a skull, ears, eyes, and a muzzle for the kinds that have
+ * one. All of it merged into the shape's own geometry, which is already
+ * one instanced mesh per shape: a face costs **no draw call at all**, and
+ * the parts are shaded out of the instance's own fur colour by the same
+ * vertex-colour trick the body uses, so one colour per person still gives
+ * a dark eye, a lighter muzzle and the inside of an ear.
+ *
+ * Local +z is forward, which is the convention the mask band already uses.
+ */
+const HEAD = {
+  radius: 0.2,
+  /** Eyes sit forward and a little above the middle, as eyes do. */
+  eye: { size: 0.058, x: 0.077, y: 0.035, z: 0.168, depth: 0.03 },
+  /** The muzzle a raccoon has and a person does not. */
+  muzzle: { top: 0.06, bottom: 0.08, length: 0.1, y: -0.045, z: 0.19, sides: 6 },
+  /*
+   * Up on the skull for the blob heads, out at the sides for the round.
+   * The side ears sat at 0.199 against a skull of 0.2 and were therefore
+   * inside it: a townsperson photographed as a bare ball.
+   */
+  earUp: { width: 0.085, height: 0.085, depth: 0.045, x: 0.112, y: 0.16 },
+  earSide: { width: 0.046, height: 0.094, depth: 0.066, x: 0.216, y: 0.012 },
+} as const;
+
+/** Shades of the one fur colour a person is drawn in. */
+const FACE = { skull: 1, muzzle: 1.22, eye: 0.2, earOuter: 0.92, earInner: 1.16 } as const;
+
+/**
+ * One head, with a face on it.
+ *
+ * `blob` is the raccoon's: a faceted skull, a muzzle and ears up on top.
+ * `round` is the townsfolk's: a smoother skull, ears at the sides and no
+ * muzzle, because a person has neither. Both carry eyes.
+ */
+export function crowdHeadGeometry(shape: 'blob' | 'round'): BufferGeometry {
+  const parts: BufferGeometry[] = [
+    place(
+      shape === 'blob'
+        ? new IcosahedronGeometry(HEAD.radius, 0)
+        : new SphereGeometry(HEAD.radius, 10, 7),
+      0,
+      0,
+      0,
+      FACE.skull,
+    ),
+  ];
+
+  for (const side of [-1, 1]) {
+    parts.push(
+      place(
+        new BoxGeometry(HEAD.eye.size, HEAD.eye.size, HEAD.eye.depth),
+        side * HEAD.eye.x,
+        HEAD.eye.y,
+        HEAD.eye.z,
+        FACE.eye,
+      ),
+    );
+    const ear = shape === 'blob' ? HEAD.earUp : HEAD.earSide;
+    parts.push(
+      place(
+        new BoxGeometry(ear.width, ear.height, ear.depth),
+        side * ear.x,
+        ear.y,
+        0,
+        FACE.earOuter,
+      ),
+    );
+    parts.push(
+      place(
+        new BoxGeometry(ear.width * 0.55, ear.height * 0.55, ear.depth * 0.6),
+        side * ear.x,
+        ear.y,
+        ear.depth * 0.3,
+        FACE.earInner,
+      ),
+    );
+  }
+
+  if (shape === 'blob') {
+    const muzzle = new CylinderGeometry(
+      HEAD.muzzle.top,
+      HEAD.muzzle.bottom,
+      HEAD.muzzle.length,
+      HEAD.muzzle.sides,
+    );
+    /* Turned to point forward out of the face rather than up out of it. */
+    muzzle.applyMatrix4(new Matrix4().makeRotationX(Math.PI / 2));
+    parts.push(place(muzzle, 0, HEAD.muzzle.y, HEAD.muzzle.z, FACE.muzzle));
+  }
+
+  const merged = mergeGeometries(parts, false);
+  for (const part of parts) part.dispose();
+  if (merged === null) throw new Error('the crowd head failed to merge');
+  merged.computeVertexNormals();
+  return merged;
+}
+
+/**
+ * The tail, which was a box floating beside the hip.
+ *
+ * A chain of five tapering segments hanging down and back, ringed by the
+ * same vertex colours the rest of the figure uses — so a raccoon tail
+ * reads as a raccoon tail at twenty metres for no draw call and no
+ * texture, which is `docs/GRAPHICS.md` §2's "fur" line answered the way
+ * this renderer can actually answer it.
+ *
+ * Built along -z, which is behind the figure, with the attachment at the
+ * origin so `Crowd.tsx` can hang it off the base of the spine.
+ */
+const TAIL = {
+  segments: 5,
+  length: 0.095,
+  root: 0.098,
+  tip: 0.044,
+  /*
+   * Where the tail starts and how much further it bends each segment, in
+   * radians below the horizontal.
+   *
+   * It was a straight run of blocks offset downwards by a growing amount,
+   * which left the last one floating clear of the one before it: a step of
+   * 0.12 between two cylinders of radius 0.05 is a gap, and the close-up
+   * showed a cube hanging in the air behind the knee. A chain bends
+   * instead — each segment is turned to the angle it is laid at and
+   * started where the one before it ended, so the parts cannot come apart
+   * whatever the curve does.
+   */
+  droop: 0.26,
+  bend: 0.22,
+  sides: 5,
+} as const;
+
+export function crowdTailGeometry(): BufferGeometry {
+  const parts: BufferGeometry[] = [];
+  /* The end of the segment laid so far: the next one starts here. */
+  let y = 0;
+  let z = 0;
+  for (let segment = 0; segment < TAIL.segments; segment += 1) {
+    const through = segment / Math.max(1, TAIL.segments - 1);
+    const radius = TAIL.root + (TAIL.tip - TAIL.root) * through;
+    const next = TAIL.root + (TAIL.tip - TAIL.root) * ((segment + 1) / TAIL.segments);
+    const angle = TAIL.droop + TAIL.bend * segment;
+    const ring = new CylinderGeometry(next, radius, TAIL.length, TAIL.sides);
+    /* Turned from standing on end to lying along the tail's own slope. */
+    ring.applyMatrix4(new Matrix4().makeRotationX(-(Math.PI / 2 + angle)));
+    const stepY = -Math.sin(angle) * TAIL.length;
+    const stepZ = -Math.cos(angle) * TAIL.length;
+    parts.push(place(ring, 0, y + stepY / 2, z + stepZ / 2, segment % 2 === 0 ? 1 : 0.58));
+    y += stepY;
+    z += stepZ;
+  }
+  const merged = mergeGeometries(parts, false);
+  for (const part of parts) part.dispose();
+  if (merged === null) throw new Error('the crowd tail failed to merge');
   merged.computeVertexNormals();
   return merged;
 }

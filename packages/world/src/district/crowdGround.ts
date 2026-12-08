@@ -12,7 +12,7 @@
  */
 
 import type { CrowdBlock, CrowdGround, CrowdStation, CrowdWay } from '@roomate/sim';
-import { stopKindForVenue, type StopKind } from '@roomate/content';
+import { stopKindForVenue, venueAt, type StopKind, type VenueDef } from '@roomate/content';
 import { perimeter } from './generate.js';
 import { facingRadians } from './kit.js';
 import type { DistrictLayout } from './types.js';
@@ -161,6 +161,20 @@ function kindOfDoor(building: DistrictLayout['buildings'][number]): StopKind | n
  * counter a player can actually buy from and somebody walking home walks to
  * a door that is really there.
  */
+/**
+ * The hours a station trades, if it trades.
+ *
+ * Every venue has carried `hours` since the retail layer was written and
+ * the crowd never read them, so a queue formed at a shut counter. A door
+ * with no venue behind it keeps none, because a door has no hours.
+ */
+function hoursOf(place: string | null): Pick<CrowdStation, 'opens' | 'closes'> {
+  if (place === null) return {};
+  const venue: VenueDef | undefined = venueAt(place);
+  if (venue === undefined) return {};
+  return { opens: venue.hours.opens, closes: venue.hours.closes };
+}
+
 export function crowdGroundFor(layout: DistrictLayout, market?: MarketDef): CrowdGround {
   const ways =
     market === undefined ? blockRings(layout) : clearOfStalls(blockRings(layout), layout, market);
@@ -199,6 +213,7 @@ export function crowdGroundFor(layout: DistrictLayout, market?: MarketDef): Crow
       z,
       facing: facing + Math.PI,
       ...anchor(ways, x, z),
+      ...hoursOf(building.place),
     });
   }
 
@@ -244,6 +259,8 @@ export function crowdGroundFor(layout: DistrictLayout, market?: MarketDef): Crow
           z,
           facing,
           ...anchor(ways, x, z),
+          /* A stall keeps the hall's own hours: it is the hall's counter. */
+          ...hoursOf(hall.place),
         });
       }
     }

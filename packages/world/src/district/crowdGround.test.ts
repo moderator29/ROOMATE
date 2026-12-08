@@ -8,7 +8,8 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import { MARKET_ROW, MARKET_ROW_MARKET, VENUE_STOP_KIND } from '@roomate/content';
+import { MARKET_ROW, MARKET_ROW_MARKET, VENUES, VENUE_STOP_KIND } from '@roomate/content';
+import { stationOpenAt } from '@roomate/sim';
 import { generateDistrict } from './generate.js';
 import { crowdGroundFor } from './crowdGround.js';
 
@@ -61,6 +62,31 @@ describe('the crowd ground', () => {
       // is 0.75 m out; a figure needs its own half-depth past that.
       expect(out, `${stall.id} queues inside the stall`).toBeGreaterThan(spot + 1.05);
     }
+  });
+
+  it('gives a trading counter the hours its venue keeps', () => {
+    // The market shuts at four in the afternoon, which is the whole reason
+    // the walk to it costs something. The crowd queued there at three in
+    // the morning until the hours reached the station.
+    const hall = station('door-market-hall');
+    expect(hall).toBeDefined();
+    if (hall === undefined) return;
+    const stalls = VENUES.find((venue) => venue.id === 'market-stalls');
+    expect(hall.opens).toBe(stalls?.hours.opens);
+    expect(hall.closes).toBe(stalls?.hours.closes);
+    for (const stall of MARKET_ROW_MARKET.stalls) {
+      expect(station(`stall-${stall.id}`)?.closes).toBe(hall.closes);
+    }
+    expect(stationOpenAt(hall, 3 * 60)).toBe(false);
+    expect(stationOpenAt(hall, 10 * 60)).toBe(true);
+  });
+
+  it('leaves a door with nothing behind it with no hours at all', () => {
+    const plain = ground.stations.find((candidate) => candidate.kind === 'home');
+    expect(plain).toBeDefined();
+    if (plain === undefined) return;
+    expect(plain.opens).toBeUndefined();
+    expect(stationOpenAt(plain, 3 * 60)).toBe(true);
   });
 
   it('anchors every station to a point on a real pavement', () => {

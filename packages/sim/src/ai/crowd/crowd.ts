@@ -43,7 +43,7 @@ import { needPressure } from '../decide.js';
 import { adjustRelationship, relationshipWith } from '../memory.js';
 import type { Relationship } from '../types.js';
 import { makeCitizens, type Citizen, type CitizenLook } from './citizens.js';
-import { outOfBlocks, type CrowdGround, type CrowdStation } from './ground.js';
+import { outOfBlocks, stationOpenAt, type CrowdGround, type CrowdStation } from './ground.js';
 import {
   buildDayPlan,
   isOutdoors,
@@ -237,21 +237,30 @@ interface NearContext {
   readonly citizen: Citizen;
   readonly pose: RoutinePose;
   readonly minute: number;
+  /** The same minute, read round the clock: what the counters go by. */
+  readonly minuteOfDay: number;
   readonly weather: WeatherDef;
 }
 
-/** Stations of a kind this person could reach without leaving their errand. */
+/**
+ * Stations of a kind this person could reach without leaving their errand.
+ *
+ * A shut counter is not one of them. `minuteOfDay` is passed rather than
+ * read, because nothing in this package is allowed to ask what time it is.
+ */
 function stationNear(
   ground: CrowdGround,
   kind: CrowdStation['kind'],
   x: number,
   z: number,
   within: number,
+  minuteOfDay: number,
 ): CrowdStation | undefined {
   let best: CrowdStation | undefined;
   let bestDistance = within;
   for (const station of ground.stations) {
     if (station.kind !== kind) continue;
+    if (!stationOpenAt(station, minuteOfDay)) continue;
     const distance = Math.hypot(station.x - x, station.z - z);
     if (distance <= bestDistance) {
       bestDistance = distance;
@@ -283,10 +292,11 @@ function chooseFor(
   mind: Mind,
   neighbours: readonly Mind[],
   rng: RngState,
+  minuteOfDay: number,
 ): { choice: Choice; rng: RngState } {
   const { ground } = state;
-  const stall = stationNear(ground, 'market', mind.x, mind.z, CROWD.queue.joinMetres);
-  const bench = stationNear(ground, 'green', mind.x, mind.z, CROWD.rest.metres);
+  const stall = stationNear(ground, 'market', mind.x, mind.z, CROWD.queue.joinMetres, minuteOfDay);
+  const bench = stationNear(ground, 'green', mind.x, mind.z, CROWD.rest.metres, minuteOfDay);
   const queueLength = stall === undefined ? 0 : (state.queues[stall.id] ?? []).length;
 
   const partner = neighbours.find(
@@ -421,7 +431,7 @@ function advanceMind(
 
   if (minute < next.nextDecisionMinute) return next;
 
-  const chosen = chooseFor(state, next, neighbours, work.rng);
+  const chosen = chooseFor(state, next, neighbours, work.rng, context.minuteOfDay);
   work.rng = chosen.rng;
   const choice = chosen.choice;
   const decided: Mind = { ...next, nextDecisionMinute: minute + CROWD.decideEveryMinutes };
@@ -626,6 +636,7 @@ export function stepCrowd(
       citizen: candidate.citizen,
       pose: candidate.pose,
       minute,
+      minuteOfDay: input.clock.minuteOfDay,
       weather,
     };
     minds.push(

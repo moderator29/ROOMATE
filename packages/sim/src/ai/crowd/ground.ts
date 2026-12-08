@@ -30,6 +30,32 @@ export interface CrowdStation {
   /** Which ring this station hangs off, and the point on it nearest the door. */
   readonly way: number;
   readonly at: number;
+  /**
+   * When this counter trades, in minutes since midnight, if it trades at
+   * all. A door, a bench and a patch of green have no hours and carry
+   * none.
+   *
+   * Every venue in `packages/content` has had `hours` since the retail
+   * layer was written and the crowd never saw them, so the market queue
+   * formed at three in the morning in front of a counter whose keeper went
+   * home at four in the afternoon.
+   */
+  readonly opens?: number;
+  readonly closes?: number;
+}
+
+/**
+ * Whether this station is trading at this minute of the day.
+ *
+ * Hours that run past midnight read the way a person reads them: a counter
+ * open 20:00 to 02:00 is open at one. A station with no hours is always
+ * available, because a bench is.
+ */
+export function stationOpenAt(station: CrowdStation, minuteOfDay: number): boolean {
+  const { opens, closes } = station;
+  if (opens === undefined || closes === undefined || opens === closes) return true;
+  const now = ((minuteOfDay % 1440) + 1440) % 1440;
+  return opens < closes ? now >= opens && now < closes : now >= opens || now < closes;
 }
 
 /**

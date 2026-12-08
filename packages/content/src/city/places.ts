@@ -84,6 +84,16 @@ export const HARDWARE_BLOCK = `${SEED_DISTRICT}/block-f`;
 export const HARDWARE_STALL = `${HARDWARE_BLOCK}/nail-and-bucket`;
 export const SHOWROOM_BLOCK = `${SEED_DISTRICT}/block-g`;
 export const SHOWROOM = `${SHOWROOM_BLOCK}/long-room`;
+/**
+ * The forecourt.
+ *
+ * One dealer for the whole catalogue, bicycles and lorries together, agreed
+ * in `docs/VEHICLE-CONTRACT.md` §8: a second door would open onto a district
+ * with one built block, and a door that opens onto nothing is the thing the
+ * founder has forbidden twice.
+ */
+export const DEALER_BLOCK = `${SEED_DISTRICT}/block-h`;
+export const DEALER = `${DEALER_BLOCK}/short-lease`;
 
 /** Where each shop stands on the street, in district metres. */
 /**
@@ -103,6 +113,7 @@ export const SHOP_ANCHORS = {
   hardwareStall: { x: -2, z: 14 },
   grocer: { x: -4, z: 18 },
   showroom: { x: 24, z: 32 },
+  dealer: { x: 24, z: 14 },
 } as const;
 
 /**
@@ -126,6 +137,7 @@ export const SHOP_LOTS = {
   clothingStall: { x: -41.2, z: 11.5, width: 8.8, depth: 10.3 },
   hardwareStall: { x: 14.5, z: 0, width: 11.3, depth: 10.3 },
   showroom: { x: 45.3, z: -11.5, width: 19.3, depth: 10.3 },
+  dealer: { x: 47.5, z: 0, width: 11.3, depth: 10.3 },
 } as const;
 
 /**
@@ -454,5 +466,24 @@ export const SEED_PLACES: readonly SeedPlace[] = [
     arrival: { x: 10.0, z: 10.4, facing: NORTH },
     status: 'open',
     venue: { kind: 'showroom', ref: 'homeware-showroom' },
+  },
+  {
+    id: DEALER_BLOCK,
+    name: 'The end of the Row',
+    line: 'Wheels along the kerb, and a kettle going inside.',
+    position: { x: SHOP_LOTS.dealer.x, y: 0, z: SHOP_LOTS.dealer.z },
+    size: { width: SHOP_LOTS.dealer.width, depth: SHOP_LOTS.dealer.depth },
+    arrival: { x: SHOP_LOTS.dealer.x, z: SHOP_LOTS.dealer.z + 7, facing: NORTH },
+    status: 'open',
+  },
+  {
+    id: DEALER,
+    name: 'The Short Lease',
+    line: 'Wheels, from a bicycle up. Nothing here bites.',
+    position: { x: 0, y: 0, z: 0 },
+    size: { width: 12, depth: 10 },
+    arrival: { x: 6.0, z: 8.4, facing: NORTH },
+    status: 'open',
+    venue: { kind: 'dealer', ref: 'market-row-dealer' },
   },
 ];

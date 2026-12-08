@@ -37,6 +37,7 @@ export const VENUE_STOP_KIND: Readonly<Record<VenueKind, StopKind>> = {
   grocer: 'market',
   shop: 'market',
   showroom: 'errand',
+  dealer: 'errand',
 };
 
 /**
@@ -552,7 +553,7 @@ export const GROUND_SHADOW = {
  * kind costs no draw call. Only the raccoon is defined today, which is what
  * the cast is; adding the townsfolk is adding rows and one head shape.
  */
-export type CrowdHeadShape = 'blob' | 'round' | 'dog';
+export type CrowdHeadShape = 'blob' | 'human' | 'dog';
 
 export interface CrowdKind {
   readonly id: string;
@@ -590,13 +591,13 @@ export const CROWD_KINDS: readonly CrowdKind[] = [
    * reads as a person from twenty metres, which is the distance a street is
    * seen from. The renderer scales a part a kind does not have to nothing
    * (`apps/client/src/world/life/Crowd.tsx`), so the mask and the tail stay
-   * one draw call each however many kinds the city holds, and the round
+   * one draw call each however many kinds the city holds, and the human
    * head is the second and last head mesh the crowd ever pays for.
    */
   {
     id: 'townsfolk',
     weight: 44,
-    head: 'round',
+    head: 'human',
     mask: false,
     tail: false,
     /*
@@ -611,7 +612,7 @@ export const CROWD_KINDS: readonly CrowdKind[] = [
     /* Shorter and broader: the silhouette that makes a group read as a group. */
     id: 'townsfolk-stout',
     weight: 20,
-    head: 'round',
+    head: 'human',
     mask: false,
     tail: false,
     headScale: 0.92,
@@ -669,6 +670,21 @@ export const CROWD_LOOKS = {
     '#4e6470',
   ],
   mask: '#3b3029',
+  /*
+   * Skin, for the kinds whose head is `human`.
+   *
+   * The fur list is browns and greys, which is right for an animal and
+   * reads as stone on a person: a townsperson drawn in `#7d7a78` looked
+   * carved rather than alive. Six tones, light to deep, chosen to be a
+   * range of people and nothing more specific than that — ROOMATE is a
+   * global game and a skin list is the easiest place to accidentally
+   * describe one country's idea of a crowd.
+   *
+   * Hair is not a second colour: the head geometry shades this one down,
+   * the same trick the muzzle and the eyes use, so a person still costs
+   * one instance colour and no extra draw call.
+   */
+  skins: ['#f0c9a6', '#e3ab80', '#c98d63', '#a66f49', '#7d5236', '#55371f'],
   /** Height and girth multipliers, the same narrow range the cast uses. */
   height: { min: 0.88, max: 1.14 },
   girth: { min: 0.9, max: 1.12 },

@@ -184,6 +184,30 @@ export const KEEPERS = {
       ],
     },
   },
+  /** The forecourt on the Row. Sells wheels, and has heard every story. */
+  dace: {
+    id: 'dace',
+    name: 'Dace',
+    personality: 'chill',
+    look: { fur: '#6f6257', outfit: '#4e6470', trim: '#d9cdbc' },
+    lines: {
+      greeting: [
+        'Everything here runs. Some of it runs quietly.',
+        'Start with the bicycle. Most people do.',
+        'Have a look. Nothing on this yard bites.',
+      ],
+      haggle: [
+        'The price is on it. It stays on it.',
+        'I can wait. The price can wait with me.',
+        'Come back with the coins and we will be friends.',
+      ],
+      farewell: [
+        'It is at your kerb before you are.',
+        'Mind the first corner. Everyone forgets the first corner.',
+        'Bring it back when it stops. Not before.',
+      ],
+    },
+  },
 } as const satisfies Record<string, KeeperDef>;
 
 export type KeeperId = keyof typeof KEEPERS;

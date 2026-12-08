@@ -54,6 +54,7 @@ import { streetDoorstep } from '../world/marketRow.ts';
 import { PlaceTitle } from '../world/place/PlaceTitle.tsx';
 import { PlaceTransition } from '../world/place/PlaceTransition.tsx';
 import { usePlace } from '../world/place/placeStore.ts';
+import { useRouter } from '../state/router.ts';
 import { usePortals } from '../world/place/usePortals.ts';
 import { LiftPanel } from '../world/building/LiftPanel.tsx';
 import { CounterPanel } from '../world/venue/CounterPanel.tsx';
@@ -263,6 +264,26 @@ export function FlatGame({
     enabled: crossing === null,
   });
   const [atCounter, setAtCounter] = useState<VenueDef | null>(null);
+  const go = useRouter((s) => s.go);
+
+  /**
+   * Opening a counter, which is not always a panel.
+   *
+   * The dealer sells nothing off a shelf — a vehicle has an ownership record
+   * and a place at the kerb rather than a line in a bag — so its door opens
+   * the forecourt screen instead of the counter sheet. `buyVehicle` is the
+   * purchase path behind it; `docs/VEHICLE-CONTRACT.md` §8.
+   */
+  const openCounter = useCallback(
+    (venue: VenueDef): void => {
+      if (venue.kind === 'dealer') {
+        go('forecourt');
+        return;
+      }
+      setAtCounter(venue);
+    },
+    [go],
+  );
   const clock = useGameStore((s) => s.clock);
   const coinsMinor = useProfile((s) => s.coinsMinor);
   const buyAt = useThings((s) => s.buyAt);
@@ -428,7 +449,7 @@ export function FlatGame({
         onTake={onTake}
       />
       {atCounter === null ? (
-        <CounterPrompt venue={counter} clock={clock} raised={inFlat} onOpen={setAtCounter} />
+        <CounterPrompt venue={counter} clock={clock} raised={inFlat} onOpen={openCounter} />
       ) : null}
       <CounterPanel
         venue={atCounter}

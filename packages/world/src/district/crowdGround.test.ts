@@ -93,7 +93,9 @@ describe('the crowd ground', () => {
     const kept = ground.stations.filter((candidate) => candidate.keeper !== undefined);
     // One per trading venue, and never one per stall: the market's four
     // counters share a keeper, and four of the same person is a copy.
-    expect(kept.length).toBe(6);
+    // Counted off the venue table rather than typed, so adding a door to
+    // the Row is one edit and not two.
+    expect(kept.length).toBe(VENUES.length);
     expect(kept.filter((candidate) => candidate.id.startsWith('stall-')).length).toBe(0);
     for (const candidate of kept) {
       const keeper = candidate.keeper;

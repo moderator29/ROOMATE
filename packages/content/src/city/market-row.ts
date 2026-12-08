@@ -13,6 +13,7 @@ import { PALETTE, PROPS } from '../palette.js';
 import {
   CLOTHING_STALL,
   CORNER_SHOP,
+  DEALER,
   GROCER,
   HARDWARE_STALL,
   HOME_BUILDING,
@@ -226,6 +227,19 @@ export const MARKET_ROW = {
       place: SHOWROOM,
       venue: { kind: 'showroom', ref: 'homeware-showroom' },
       minWidth: 20,
+    },
+    {
+      /* The forecourt: one door for the whole vehicle catalogue. */
+      id: 'short-lease',
+      name: 'The Short Lease',
+      archetype: 'hall' as const,
+      anchor: SHOP_ANCHORS.dealer,
+      floors: 1,
+      facade: '#bfc9b4',
+      roof: '#4e6470',
+      place: DEALER,
+      venue: { kind: 'dealer', ref: 'market-row-dealer' },
+      minWidth: 12,
     },
   ],
   /**

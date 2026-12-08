@@ -2374,3 +2374,258 @@ at a screenshot, because there are no landscape screenshots yet.
      door sounds like staying in. One short impulse and a tail length per
      space, and the block gains a floor plan you can hear.
      *small* — `apps/client/src/audio/reverb.ts`, `audio/sounds.ts`, `world/building/`
+
+---
+
+# Batch 14 — the city we have not drawn, and the screens that have to turn (322–346)
+
+Written 2026-12-08, late. Same lane, same rules, no source file touched.
+This batch works through the thirty-four city references for the ones nobody
+has written an entry against yet — the terminal, the leisure place, the
+signage, the lit windows, the vertical interior — and through the screens
+that landscape leaves broken rather than merely cramped.
+
+## The things that have to happen before any landscape work is judged
+
+322. **The screenshot set still captures a game we no longer ship.** ★
+     `playwright.config.ts` exports `SCREEN_SIZES` with the comment *"the
+     five sizes from CLAUDE.md section 3, phone first"* and lists 390x844,
+     360x780, 820x1180, 1180x820 and 1440x900. `CLAUDE.md` §3 now names four
+     playing sizes starting at **844x390**, which is not in that list at all.
+     Around a dozen `*-shots.spec.ts` files capture every screen in the game
+     at sizes that are no longer layout targets. Until this one line changes,
+     nobody can see the problem they are being asked to fix.
+     *tiny* — `playwright.config.ts`, `tests/e2e/*-shots.spec.ts`
+
+323. **A kit page at 844x390 is the cheapest audit of all thirty-one
+     breakpoints.** ★
+     Suggestion 81 wanted `?kit` to be the contract. Landscape gives it a
+     second job: every component in every state, captured once at the short
+     size, is one screenshot that shows which of the thirty-one `min-width:
+     768px` branches now fire on a phone. One image, thirty-one answers,
+     before a single screen is re-laid out.
+     *small* — `apps/client/src/ui/gallery/`, `tests/e2e/shell-shots.spec.ts`
+
+324. **A wide short frame draws more world, so the distance tuning is now
+     wrong.** ★
+     `world/lodTuning.ts` and the crowd and traffic budgets were set against
+     a 390-wide portrait frustum. Turned sideways at the same camera, the
+     visible horizontal span roughly doubles: more road, more shopfronts,
+     more walkers in frame, for the same frame-rate floor on the same phone.
+     Re-measure before adding density, or the street lane will tune against a
+     budget it has already blown.
+     *small* — `apps/client/src/world/lodTuning.ts`, `packages/content/src/performance.ts`
+
+## The map, and the places it should point at
+
+325. **The map is the screen landscape helps for free: plan on the left,
+     place card on the right.** ★
+     `screens/MapScreen.tsx` is 646 lines built as a plan with a two-by-two
+     level control stacked above it and the chooser below. Sideways the plan
+     takes the left two thirds and the card — what the place is, who is
+     there, the fare, one action — takes the right third and never covers the
+     plan. That is reference `15`'s mechanic in a layout that finally has
+     room for it, and it deletes the stacking rather than shrinking it.
+     *medium* — `apps/client/src/screens/MapScreen.tsx`, `screens/map/MapPlan.tsx`
+
+326. **Three districts are permanently `listed`, which is a Coming Soon tile
+     with better manners.** ★
+     `packages/content/src/city/places.ts` carries Lampside, The Green and
+     Saltmere at `status: 'listed'`. `docs/FEEL.md` §10 and
+     `docs/refs/city/README.md` both say the same thing about the competitor
+     screenshot: where they draw a locked tile, we draw nothing. Either one
+     of the three opens with a single furnished place in it, or all three come
+     off the map until they do.
+     *small* — `packages/content/src/city/places.ts`, `screens/map/MapPlan.tsx`
+
+327. **A leisure place has to be furnished before it is worth a fare.** ★
+     Reference `32` is a pool with loungers in rows, umbrellas, people in the
+     water and people on the sand — a destination that earns its journey by
+     being *full of things*. Our cab fare is 18 Coin flag fall plus 26 a
+     kilometre (`content/city/travel.ts`), which is a real cost, and
+     everywhere it can take you is a hall or a shop. One leisure place,
+     properly dressed, is worth more than three more shops.
+     *large* — `packages/content/src/city/places.ts`, `apps/client/src/world/`
+
+328. **A terminal reads as a terminal because of the queue rail, and ours is
+     a screen rather than a place.** ★
+     Reference `30` from straight above: a snaking rail, banks of seating,
+     groups waiting, desks along one edge. `screens/transit/KerbScreen.tsx`
+     is 473 lines of interface where the journey should be a place you stand
+     in. Build the rail, the seating and the desk as geometry, put the fare
+     interface on the desk, and the ride stops being a menu.
+     *large* — `apps/client/src/world/transit/`, `screens/transit/KerbScreen.tsx`
+
+329. **A queue is the cheapest crowd behaviour in the game and we have never
+     written one.** ★
+     Walkers need pathing and can walk into walls. A queue is a line of
+     positions, everyone facing the same way, each one shuffling forward when
+     the head leaves — no navigation, no collision, perfectly deterministic
+     from the sim clock. Put one at the terminal desk, one at the grocer's
+     till and one at the market stall and three places gain a crowd for the
+     cost of an array.
+     *medium* — `apps/client/src/world/life/Crowd.tsx`, `packages/sim/src/`
+
+## The city we have not drawn
+
+330. **Vertical space inside a building, and Number 14 already has the one
+     place to put it.** ★
+     Reference `33` is a balcony over a lobby: two floors in one shot, people
+     at human scale on both. We have never drawn a room taller than one
+     storey. The ground-floor entrance hall of Number 14 is the cheap
+     version — a double-height hall with the first landing's rail visible
+     above it and the stair climbing through the frame — and it is the first
+     thing a player walks through on the way out.
+     *medium* — `apps/client/src/world/building/`, `packages/content/src/building/number-14.ts`
+
+331. **Every building should say what it is from a distance, by shape, sign
+     and colour.** ★
+     References `02` and `07`: a town where each building announces itself
+     before you can read anything. Make it a system rather than modelling —
+     a sign plate on an arm, one of six silhouettes, an icon from our own
+     set, a colour per venue kind — instanced, so a hundred signs are one
+     draw call. It is the single cheapest thing that turns our block rows
+     into a city with trades in it.
+     *medium* — `apps/client/src/world/InstancedParts.tsx`, `packages/content/src/city/venues.ts`
+
+332. **Emissive signage is the cheapest night we will ever buy.** ★
+     References `06` and `10` are mostly dark: what reads is lit signs,
+     lanterns and glowing shopfronts, with warm pools on the ground. None of
+     that needs a light source — an emissive material plus a cheap ground
+     decal gets 80% of it at no shading cost, which matters on the phone
+     budget. Build night out of the signs from 331 before touching the sun.
+     *medium* — `apps/client/src/world/districtMaterials.ts`, `world/OutdoorLight.tsx`
+
+333. **Lit windows, on and off by the hour, are what makes the block a
+     building with lives in it.** ★
+     Reference `16` is a block whose homes disagree with each other;
+     reference `06` is a street whose windows are the only light. Our facade
+     windows are one material at all hours. Drive a per-window emissive flag
+     off the sim clock and the neighbour routines we already compute, so 3C
+     is lit at four in the morning and 3A is dark — the same answer the block
+     view and the door-knock already give.
+     *small* — `apps/client/src/world/building/blockModel.ts`, `packages/content/src/building/neighbours.ts`
+
+334. **A minimap in the bottom-left corner, now that the corner is a rail.**
+     Reference `23` puts three cheap things on screen — a minimap, speech
+     bubbles, a clock — and gets a city that feels inhabited. We have the
+     clock and the plan data (`map/mapSource.ts`); a 96-pixel plan of the
+     district with the player as a dot and pins for the open places costs
+     almost nothing and answers "where am I" without leaving the world. It
+     only became possible when the controls moved to the edges.
+     *medium* — new `apps/client/src/hud/MiniPlan.tsx`, `map/mapSource.ts`
+
+335. **Make the street-camera question cheap to answer instead of waiting on
+     it.** ★
+     The over-the-shoulder camera in references `21` and `22` has been an
+     open question since this afternoon and it is the right call to leave to
+     the founder (`CLAUDE.md` §2.4). What a lane *can* do without deciding
+     anything is ship both: a toggle in dev settings, `cameraLadder.ts`
+     already holds the rungs, and two screenshots of the same street at
+     844x390. He answers in a minute instead of in the abstract.
+     *small* — `apps/client/src/scene/cameraLadder.ts`, `screens/SettingsScreen.tsx`
+
+## The first ninety seconds, continued
+
+336. **The title screen sideways: the block behind, the raccoon to one side,
+     the buttons in a column on the other.** ★
+     Suggestions 5 and 6 asked for a real night city and a floor under the
+     title raccoon. Landscape changes the composition rather than the
+     content: a wide short frame is a *street-level* frame, so put Number 14
+     itself behind him, lit windows from 333, and stack PLAY, the cast and
+     settings in a right-hand column at thumb height instead of centred under
+     the wordmark.
+     *medium* — `apps/client/src/screens/TitleScreen.tsx`, `ui/NightCity.tsx`
+
+337. **The cast renders are portrait crops and the picker is now a landscape
+     column.** `tests/e2e/cast-shots.spec.ts` and `cast-models.spec.ts`
+     generate the tiles the picker uses. A column of tiles on the right of a
+     844x390 screen wants a tall narrow crop at a consistent camera, lit the
+     same way, with the contact shadow in frame — regenerate the set with the
+     final framing before anyone hand-tunes nineteen tiles.
+     *small* — `tests/e2e/cast-shots.spec.ts`, `apps/client/src/screens/RaccoonPreview.tsx`
+
+338. **Ask for the name after the first chore, not before the first step.**
+     Suggestion 3 moved the account prompt to the end of day one; the name is
+     the same mistake one screen earlier. A player who has washed one plate
+     has an opinion about who they are; a player who has seen a loading bar
+     does not. Let the game run on the cast member's own name until the first
+     quest completes, then offer the rename in the world, at the mirror.
+     *small* — `apps/client/src/screens/CreateCharacterScreen.tsx`, `packages/content/src/quests.ts`
+
+## Life: the city is not all raccoons
+
+339. **Townsfolk, cheaply: three heads by six outfits by two body kinds is
+     thirty-six people.** ★
+     `docs/DECISIONS.md` settled the rule on 8 December — same rig, same
+     proportions, same shader, a different head — and nobody has built it
+     because it sounds like a character pipeline. It is not: three head
+     meshes on the existing neck socket, the wearables catalogue we are
+     already extending, and a `kind` field in `content/city/crowd.ts`. Thirty
+     six distinguishable neighbours out of nine assets.
+     *medium* — `packages/content/src/city/crowd.ts`, `apps/client/src/scene/CharacterRig.tsx`
+
+340. **The dog is the highest-value non-raccoon in the city.** ★
+     A dog on a lead gives you two characters for one behaviour, it reads
+     instantly at street distance from silhouette alone, it justifies a
+     stationary pair standing about, and it is the one thing in reference
+     `19` that nobody mistakes for scenery. Four-legged variant of our own
+     rig, per `DECISIONS`, one walk clip, one sit.
+     *medium* — `apps/client/src/scene/CharacterRig.tsx`, `content/city/crowd.ts`
+
+341. **The crowd should thin and thicken with the clock.** A street with the
+     same twelve people at four in the morning and at six in the evening is a
+     model with a loop on it. The sim clock already drives the sun, the
+     neighbour routines and the shop hours; one curve from it into the crowd
+     count — busy at the evening turn, empty in the small hours, a trickle at
+     dawn — makes the hour something you can read off the pavement.
+     *small* — `apps/client/src/world/life/CityLife.tsx`, `packages/content/src/city/crowd.ts`
+
+## Sound
+
+342. **Give each of the cast a two-note motif, and play it when they
+     speak.** ★
+     Nineteen characters, two notes each, one instrument: the Landlord gets
+     two low ones, the Freeloader two that slide. It plays under their speech
+     bubble and under their nameplate when they arrive, and after a week a
+     player knows who walked in without looking up. It is the cheapest
+     identity work available and `audio/sounds.ts` already has the mixer to
+     hang it on.
+     *medium* — `apps/client/src/audio/sounds.ts`, `packages/content/src/characters.ts`
+
+343. **When a side rail opens, low-pass the world instead of scrimming it.**
+     ★
+     A bottom sheet covered the world, so a dark scrim made sense. A side
+     rail does not: the world is still there, still lit, still moving, and
+     the only thing that should change is attention. Roll the world bus off
+     above 900 Hz and bring it back on close — the same gesture a camera
+     focus pull makes, in audio, costing one filter node on the existing bus.
+     *small* — `apps/client/src/audio/bus.ts`, `ui/Sheet.tsx`
+
+344. **Lights Out should be the one place in the game that uses silence.**
+     Suggestion 157 says it should be the best screen in the game. The way to
+     make a quiet screen feel earned is to take the bed away rather than
+     change it: room tone out over two seconds, one single note on the day's
+     verdict, then nothing until the player taps. Every other screen in
+     ROOMATE will be noisier for it.
+     *small* — `apps/client/src/screens/den/LightsOut.tsx`, `audio/bus.ts`
+
+## Screens that are the same screen
+
+345. **Pause is a full-screen sheet on a 390-pixel screen, and it should be
+     two columns.** `screens/pause/PauseCards.tsx` is 257 lines of stacked
+     cards behind a sheet capped at `78vh` — which, sideways, is the whole
+     screen with the game invisible behind it. Suggestions 68, 69 and 88 all
+     want pause to teach and to leave the world visible. Two columns on the
+     right half, world still running on the left, is all three at once.
+     *medium* — `apps/client/src/screens/pause/`, `ui/Sheet.module.css`
+
+346. **Inventory, Stash and Larder are three screens of the same grid,
+     totalling 1,130 lines.** `InventoryScreen.tsx` (488),
+     `StashScreen.tsx` (267) and `larder/LarderScreen.tsx` (375) are a
+     titled grid of items with a detail panel. `screens/parts/itemGrid.module
+     .css` exists and is the start of the shared part. Doing the landscape
+     re-layout three times is how three screens end up looking like three
+     products; do it once in `parts/` and the wardrobe grid from reference
+     `25` inherits it free.
+     *medium* — `apps/client/src/screens/parts/`, `InventoryScreen.tsx`, `StashScreen.tsx`, `larder/`

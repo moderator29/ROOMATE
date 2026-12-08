@@ -1,0 +1,126 @@
+# THE ROADMAP
+
+> `docs/DIRECTIVE.md` §20. Every major system, its status, its owner, what
+> blocks it, and the next action. **A feature is not complete because its
+> screen exists. It must work and pass the relevant check in §15.**
+
+Statuses: `Not started` · `In progress` · `Blocked` · `Implemented` ·
+`Tested` · `Needs improvement`
+
+Lanes: **W** = World, Gameplay and Simulation · **F** = Frontend, UX and
+Experience · **S** = Suggestions, which now builds what it proposes ·
+**C** = coordinator (me: verification, commits, pushes, deploys)
+
+Last revised 2026-12-08, against the directive.
+
+---
+
+## Priority 1 — Landscape presentation, camera, character creation, navigation
+
+| Feature | Status | Lane | Next action |
+| --- | --- | --- | --- |
+| Landscape as the shipping orientation | Implemented | F | — |
+| Rotate card when held upright | Implemented | F | Frame it at 390x844 and look at it |
+| Orientation setting, portrait opt-in | Implemented | F | — |
+| HUD as one bar, controls on the edges | Tested | F | — |
+| Every HUD control inside the safe area | Tested | C | Rule lives in `hud-layout.spec.ts` |
+| Quest as a pill, not an announcement | Implemented | C | Frame it; founder's note of 8 Dec |
+| Camera settings that reflect in the game | Implemented | F | — |
+| **Cinematic introduction to a place** | Not started | F | Directive §18. Nothing like it exists |
+| **Zoom-out transition between home, street, city** | Not started | F | Directive §18 |
+| Character creation: build sliders, cast of six | Implemented | F | Needs the §15 frontend check |
+| **Character creation: clothing, glasses, accessories** | Not started | F | Directive §10. Needs art before code |
+| World navigation: map with pins | Implemented | F | — |
+| **Breadcrumb of real place names** | Not started | F | Four abstract nouns today |
+
+## Priority 2 — A connected residential district
+
+| Feature | Status | Lane | Next action |
+| --- | --- | --- | --- |
+| District generator, 9 streets, 119 buildings | Tested | W | 21 draw calls, measured |
+| Roads with lanes, junctions, right of way | Tested | W | — |
+| Traffic that brakes, queues, stops for a raccoon | Tested | W | — |
+| Vehicle silhouettes (bonnet, cabin, glass, wheels, lamps) | Implemented | W | — |
+| Vehicle count: 40, one every 85 m | Implemented | C | Was 16 on a cost that did not exist |
+| Parked cars: 228, one every 15 m | Implemented | C | Written once, not per frame |
+| **Street furniture past the near tier** | Not started | W | `kit.ts` returns `[]` for mid distance |
+| **Every object on a street is a verb** | Not started | W | A bench you sit on, a bin, a crossing button |
+| **Night light: lit windows, signs, streetlights** | Not started | W | Directive §14. The largest visual gap |
+| **Buildings you enter floor by floor** | Not started | W | One building has an inside today |
+| **Clutter at three heights indoors** | Not started | W | 6 of 111 objects above 1.6 m |
+| **Vertical interior space** | Not started | W | Never drawn one |
+
+## Priority 3 — Interaction engine, NPC routines, social behaviour
+
+| Feature | Status | Lane | Next action |
+| --- | --- | --- | --- |
+| Needs, decay, critical thresholds | Tested | W | — |
+| NPC goals, mood valence, grievances | Tested | W | — |
+| Townsfolk: same rig, different heads | Not started | W | Decided and dated, not built |
+| Crowd with a 24-hour density curve | Implemented | W | — |
+| **Queue stations where people wait** | Not started | W | `CROWD.queue` exists and is unused |
+| **The action queue** | Not started | W | Directive §2A. Most transferable idea in the brief |
+| **Prank, Chat and Invite are animations** | Needs improvement | F | `Hud.tsx:78-109`. Three of six verbs are filler |
+| **A character physically does the thing** | Needs improvement | W | Directive §13. Walk to the sink, wash the plate |
+| **Evidence, not props** | Not started | W | Washing up in the sink, a bag by the door |
+| Mood changes what an action means | Not started | W | Decided and dated, not built |
+
+## Priority 4 — Phone, profiles, messaging, wallet
+
+| Feature | Status | Lane | Next action |
+| --- | --- | --- | --- |
+| Wallet, Coin in minor units, server-side prices | Tested | W | — |
+| Transfer with review | Tested | W | `economy/wallet.ts:226`, `safety.ts:147` |
+| **The phone itself** | Not started | F | Directive §5. *The connective tissue of the product* |
+| **Threads and messages that arrive mid-action** | Not started | F | — |
+| **Send money by username** | Not started | F+W | Server decides; nothing on a client message |
+| **A ledger you can scroll** | Not started | F | — |
+| **Transaction id, type, timestamp, status** | Needs improvement | W | Directive §16. Audit what exists against those six fields |
+| Profiles | Implemented | F | — |
+
+## Priority 5 — Shops, jobs, delivery, ownership
+
+| Feature | Status | Lane | Next action |
+| --- | --- | --- | --- |
+| Shop, catalogue, buying | Implemented | W | — |
+| **The nine-step television** | Not started | W+F | Directive §4. *The test of whether the architecture is real* |
+| **Furniture arriving: notice, van, unload, placed** | Not started | W | — |
+| **The world reflects what you bought** | Not started | W | — |
+| Jobs and shifts | Implemented | W | — |
+| **Apply, interview, work, get paid** | Not started | W | — |
+| Property ownership | Not started | W | — |
+
+## Priority 6 — Travel
+
+| Feature | Status | Lane | Next action |
+| --- | --- | --- | --- |
+| Fares, journeys, arrival | Implemented | W | — |
+| Journey card naming both ends | Implemented | F | — |
+| **Travel as a place you stand in** | Not started | W+F | A card today, not a scene |
+| **A terminal with a queue in it** | Not started | W | Directive §3C |
+| **Ticket, board, transition, arrive** | Not started | W+F | — |
+| **The list of places** | **Blocked** | — | **Needs the founder.** Nothing in `places.ts` is a clinic, club, hall, watch house or terminal |
+
+## Priority 7 — Multiplayer, companions, events
+
+| Feature | Status | Lane | Next action |
+| --- | --- | --- | --- |
+| Colyseus room, presence, interpolation | Implemented | W | — |
+| **Regulars the game remembers** | Not started | W | Decided and dated |
+| **Companions you befriend** | Not started | W | — |
+| **Ranking, level by level, competitive** | Not started | F+W | Directive §6. **Needs a design first** |
+
+---
+
+## Deliberately not doing
+
+- **Three districts at `status: 'listed'`.** Lampside, The Green and
+  Saltmere. Directive §17: deeper before wider. Finish Market Row.
+- **New dependencies off the tools list** without a dated decision.
+- **Any claim of a frame rate from this container.** There is no GPU here.
+
+## Blocked on the founder
+
+1. The list of places (blocks travel, regulars, half of priority 6).
+2. A Railway token, or another way to deploy the server.
+3. Meshy batch B: 11 characters, 561 credits.

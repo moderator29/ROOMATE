@@ -4,10 +4,50 @@
  * Matching reference 04 and the in-game board: a rounded retro fridge as the
  * hero, a white counter run with a warm wood worktop, a cooker with real hob
  * rings and a lit oven window, and a front-loading washer in the nook.
+ *
+ * The forms were taken a second pass against the founder's prop reference
+ * sheet, `docs/refs/props/sheet-03-kitchen.png`: kettle, toaster,
+ * microwave, pans, board, plates, mugs, press, bowl. (For half a day that
+ * image was on disk under the name `sheet-02-cleaning.png` — the first four
+ * sheets were committed shifted by one, and the file then called
+ * `sheet-03-kitchen.png` was a sheet of street furniture. The names were
+ * corrected on 8 December; what this file was matched to did not change.)
+ *
+ * What that sheet teaches, and what this file now copies, is four things:
+ *
+ * - **A dark foot under every appliance.** Nothing on the sheet grows out of
+ *   the surface it stands on; each thing sits on a charcoal base or plinth,
+ *   and the shadow gap under it is what gives it weight.
+ * - **Handles are chunky.** The sheet's handles are fat rounded bars you
+ *   could get a paw round. Ours were four-centimetre sticks that vanished at
+ *   phone size.
+ * - **Glass is dark, and the light is small.** The microwave's window is a
+ *   near-black panel inside a lighter bezel, with the lit part a fraction of
+ *   it — not a pale slab.
+ * - **One contrast band carries the controls**, rather than details floating
+ *   on the body.
+ *
+ * The colour is ours, not the sheet's: every hex below is already in
+ * `PROPS`, and nothing here introduces a new one. Parts merge by surface,
+ * colour and opacity together, so one invented colour is one more draw call
+ * for the whole flat — see `mergeParts` in `../shapes.tsx`.
  */
 
 import { PALETTE, PROPS, containerFor, type CavityDef, type InteriorObjectDef } from '@roomate/content';
-import { ball, box, cone, cylinder, round, type Part } from '../shapes.tsx';
+import { ball, box, cone, cylinder, round, type Part, type PartExtra } from '../shapes.tsx';
+
+/**
+ * A door handle: a round bar standing proud of the front it is on.
+ *
+ * Every handle in this file used to be a two-centimetre slab. The founder's
+ * prop sheet draws handles you could get a paw round — the kettle's, the
+ * pan's, the toolbox's — and at 390 pixels tall a slab that thin is not a
+ * handle, it is a smudge. This is the upright one, for a door facing the
+ * camera; `doorFronts` lays the same bar on its side for a run of cupboards.
+ */
+function handle(x: number, y: number, front: number, length: number, extra: PartExtra = {}): Part {
+  return cylinder(PROPS.steel, [x, y, front + 0.055], [0.027, 0.027, length], extra);
+}
 
 /**
  * The carcass of a container, with a real hollow in it.
@@ -70,51 +110,127 @@ export function fridge(o: InteriorObjectDef): Part[] {
     ...(cavity === undefined
       ? [round(PROPS.applianceWhite, [0, h / 2, 0], [w, h, d])]
       : carcass(o, PROPS.applianceWhite, cavity)),
-    // A plinth, so the body does not look poured out of the floor.
-    box(PROPS.charcoal, [0, 0.03, 0], [w * 0.86, 0.06, d * 0.86]),
+    /* A dark base the fridge stands on, a shade wider than the body.
+       Every appliance on the founder's prop sheet has this foot, and the
+       kettle's and the toaster's both sit *proud* of the body rather than
+       recessed under it — which is lucky, because a recessed one is not
+       possible here. The cooker and the washer get theirs by starting
+       their bodies a few centimetres up and tucking a narrower box under,
+       but the fridge's body is `carcass`, whose base slab runs the full
+       width and depth from y=0 (the cavity table puts its floor at 0.06 of
+       1.85 m, so 11 cm of solid white). A narrower plinth sits entirely
+       inside that slab and cannot be seen — which is exactly what the
+       first photographs of this showed, a fridge growing straight out of
+       the tile. */
+    box(PROPS.charcoal, [0, 0.035, 0], [w + 0.02, 0.07, d + 0.02]),
     /* The seam between the two doors, a shade narrower than they are: at
        the same width its ends stood in the same two planes as theirs and
        the edge of the fridge flickered. */
-    box(PROPS.applianceShade, [0, doorTop + 0.04, front + 0.002], [w * 0.94, 0.03, 0.01]),
+    box(PROPS.applianceShade, [0, doorTop + 0.04, front + 0.002], [w * 0.94, 0.035, 0.012]),
+    /* A reveal down each side of the door stack.
+       The fridge is white, it stands against a white wall unit and a pale
+       wall, and its doors were within three per cent of the body's width —
+       so from the camera the whole thing was one undifferentiated slab and
+       the only thing telling you where the doors were was a horizontal
+       line. The doors are narrower now and these two shaded strips fill
+       the gap, which is what gives a door an edge. The sheet's microwave
+       gets its read the same way: a bezel a tone off the body. Our palette
+       keeps the body white, as references 03 and 04 both do, so the tone
+       change is in the reveal rather than in the door.
+
+       The strips stop a centimetre short of the body's own sides. Run out
+       to the full width and their outer faces are coplanar with the
+       carcass's, which is the same z-fight the counter's worktop had. */
+    ...[-1, 1].map((side) =>
+      box(
+        PROPS.applianceShade,
+        [side * w * 0.455, (h + 0.12) / 2, front + 0.004],
+        [w * 0.06, h - 0.14, 0.014],
+      ),
+    ),
     // Freezer door above the seam: static, the fresh-food door below opens.
     round(
       PROPS.applianceWhite,
       [0, h - (h - doorTop) / 2 - 0.04, front + 0.015],
-      [w * 0.97, h - doorTop - 0.12, 0.05],
+      [w * 0.86, h - doorTop - 0.12, 0.05],
     ),
-    box(PROPS.steel, [w * 0.33, h - 0.16, front + 0.05], [0.04, 0.2, 0.05]),
+    handle(w * 0.3, h - 0.17, front, 0.21),
     // The fresh-food door, hinged at its left edge.
     round(
       PROPS.applianceWhite,
-      [0, doorTop / 2 + 0.05, front + 0.015],
-      [w * 0.97, doorTop - 0.1, 0.05],
+      [0, (doorTop + 0.12) / 2 + 0.06, front + 0.015],
+      [w * 0.86, doorTop - 0.15, 0.05],
       { node: NODE.fridgeDoor, pivot: [-w / 2, 0, front] },
     ),
-    box(PROPS.steel, [w * 0.33, doorTop * 0.72, front + 0.05], [0.04, 0.3, 0.05], {
+    handle(w * 0.3, doorTop * 0.72, front, 0.32, {
       node: NODE.fridgeDoor,
       pivot: [-w / 2, 0, front],
     }),
+    /* Hinges on the leading edge, which every hinged thing on the sheet —
+       the toolbox, the press, the microwave door — is drawn with. Two
+       blocks is enough at this size; they also stop the door's left edge
+       dying into the reveal with nothing to explain why it turns there. */
+    ...[doorTop * 0.22, doorTop * 0.86].map((y) =>
+      box(PROPS.steel, [-w * 0.44, y, front - 0.01], [0.035, 0.05, 0.05], {
+        node: NODE.fridgeDoor,
+        pivot: [-w / 2, 0, front],
+      }),
+    ),
   ];
 }
 
+/**
+ * The cooker, with the oven door the sheet would draw.
+ *
+ * The old door was a charcoal rectangle with a `glowWarm` rectangle almost
+ * as big laid over it, which at phone size was simply a cream slab in the
+ * middle of a cream cooker — the one thing the first screenshot of this
+ * pass made unarguable. The sheet's microwave says how it should go: a
+ * near-black pane inside a lighter bezel, and the lit part a fraction of
+ * the pane. The knobs now sit on a dark control band rather than floating
+ * on the body, and the handle is a bar rather than a wire.
+ */
 export function cooker(o: InteriorObjectDef): Part[] {
   const { width: w, depth: d, height: h } = o;
+  const front = d / 2;
   const rings: Part[] = [
     [-w * 0.21, -d * 0.19],
     [w * 0.21, -d * 0.19],
     [-w * 0.21, d * 0.19],
     [w * 0.21, d * 0.19],
-  ].map(([x, z]) => cylinder(PROPS.steel, [x ?? 0, h + 0.035, z ?? 0], [0.075, 0.075, 0.012]));
+  ].map(([x, z]) => cylinder(PROPS.steel, [x ?? 0, h + 0.035, z ?? 0], [0.085, 0.085, 0.014]));
   return [
-    round(PROPS.applianceWhite, [0, h / 2, 0], [w, h, d]),
+    round(PROPS.applianceWhite, [0, h / 2 + 0.05, 0], [w, h - 0.05, d]),
+    // The dark foot every appliance on the sheet stands on.
+    box(PROPS.charcoal, [0, 0.03, 0], [w * 0.9, 0.06, d * 0.9]),
     box(PROPS.charcoal, [0, h + 0.015, 0], [w * 0.94, 0.03, d * 0.9]),
     ...rings,
-    // Oven window with a warm light behind it, and a bar handle over it.
-    box(PROPS.charcoal, [0, h * 0.48, d / 2 + 0.012], [w * 0.78, 0.3, 0.02]),
-    box(PROPS.glowWarm, [0, h * 0.48, d / 2 + 0.024], [w * 0.66, 0.2, 0.01], { surface: 'glow' }),
-    box(PROPS.steel, [0, h * 0.78, d / 2 + 0.03], [w * 0.8, 0.035, 0.05]),
-    ...[-w * 0.26, -w * 0.09, w * 0.09, w * 0.26].map((x) =>
-      cylinder(PROPS.steel, [x, h * 0.9, d / 2 + 0.02], [0.022, 0.022, 0.03], {
+    /* Oven door: bezel, dark pane, and a short warm line of light in it.
+       The bezel is `steel`, not `applianceShade`. Shade is four per cent
+       off the body's white, so photographed it was not a frame at all —
+       the door read as a black hole punched in a white cooker. The sheet's
+       microwave gets its window from a frame a clear tone darker than the
+       body with the glass darker again, and steel is the token we already
+       draw that sits in that gap. */
+    box(PROPS.steel, [0, h * 0.45, front + 0.012], [w * 0.86, 0.34, 0.02]),
+    box(PROPS.screen, [0, h * 0.45, front + 0.026], [w * 0.66, 0.22, 0.012]),
+    box(PROPS.glowWarm, [0, h * 0.39, front + 0.033], [w * 0.5, 0.055, 0.012], {
+      surface: 'glow',
+    }),
+    cylinder(PROPS.steel, [0, h * 0.74, front + 0.045], [0.026, 0.026, w * 0.82], {
+      turn: [0, 0, Math.PI / 2],
+    }),
+    /* The backguard, standing up behind the hob with the controls on it.
+       The knobs were on a dark band across the front of the body, which is
+       where a built-in oven has them — but this is a freestanding cooker
+       against a wall, and reference 03's is the shape being matched: a
+       panel rising at the back, its face carrying one dark strip and four
+       knobs. It also reads from the camera, which looks down at the hob
+       from the south-east and sees almost nothing of the front apron. */
+    round(PROPS.applianceWhite, [0, h + 0.09, -d / 2 + 0.05], [w, 0.15, 0.09]),
+    box(PROPS.charcoal, [0, h + 0.09, -d / 2 + 0.1], [w * 0.88, 0.09, 0.015]),
+    ...[-w * 0.3, -w * 0.1, w * 0.1, w * 0.3].map((x) =>
+      cylinder(PROPS.steel, [x, h + 0.09, -d / 2 + 0.12], [0.028, 0.03, 0.03], {
         turn: [Math.PI / 2, 0, 0],
       }),
     ),
@@ -128,38 +244,104 @@ export function cooker(o: InteriorObjectDef): Part[] {
 function doorFronts(depth: number, height: number, faceX: number, base: number): Part[] {
   const count = Math.max(1, Math.round(depth / 0.62));
   const pitch = depth / count;
-  const out = Math.sign(faceX) * 0.02;
+  const out = Math.sign(faceX) * 0.04;
   const parts: Part[] = [];
   for (let i = 0; i < count; i += 1) {
     const z = -depth / 2 + pitch * (i + 0.5);
+    const wide = pitch - 0.06;
+    const tall = height - 0.08;
     parts.push(
-      box(PROPS.applianceShade, [faceX, base + height / 2, z], [0.02, height - 0.08, pitch - 0.06]),
-      box(PROPS.steel, [faceX + out, base + height - 0.12, z], [0.02, 0.025, pitch * 0.4]),
+      // A rounded front, proud of the carcass, rather than a flat plate:
+      // the sheet's cupboard fronts all have a soft edge catching the light.
+      round(PROPS.applianceShade, [faceX, base + height / 2, z], [0.028, tall, wide]),
+      // The upright bar of `handle`, laid on its side along the run.
+      cylinder(
+        PROPS.steel,
+        [faceX + out, base + height - 0.13, z],
+        [0.024, 0.024, wide * 0.5],
+        { turn: [Math.PI / 2, 0, 0] },
+      ),
     );
   }
   return parts;
 }
 
+/**
+ * The counter run: three metres of it along the east wall.
+ *
+ * The toe kick is narrower than the carcass rather than flush with it, so
+ * the run stands on a shadow instead of meeting the tile in a hard line —
+ * the same dark foot the sheet gives every appliance, and what reference
+ * 03's units do along their whole length. The worktop keeps its overhang
+ * and now has a shaded line under the lip, which is what makes an overhang
+ * read as one rather than as a stripe painted on a slab.
+ *
+ * **The door fronts cannot be seen from the gameplay camera, and no amount
+ * of work on them will change that.** `CAMERA.yaw` is 45: the camera stands
+ * to the south-east and looks north-west, so the only faces in frame are
+ * the ones pointing south or east. The fridge and the cooker are against
+ * the north wall and face south, which is why they read. This run is
+ * against the *east* wall and its doors face west, into the room and away
+ * from the lens — the counter is seen as a worktop, an end cap and a blank
+ * side. That was measured, not assumed: the fronts were temporarily
+ * rebuilt in charcoal against the white carcass and photographed, and not
+ * one of them appeared.
+ *
+ * A bank of drawers was built here and then taken out again for that
+ * reason — two dozen primitives a phone would have paid for and nobody
+ * would ever have seen. The fronts that remain are the cheap ones, kept
+ * because `cupboard` shares them and wall units *are* visible, and because
+ * the data should still describe a kitchen with doors on it. If the run is
+ * ever to read as cabinetry it needs the flat's own plan to change — the
+ * run moved to the north wall, or turned — and `flat-3b.ts` is where that
+ * decision lives, not here.
+ */
 export function counter(o: InteriorObjectDef): Part[] {
   const { width: w, depth: d, height: h } = o;
   return [
-    round(PROPS.applianceWhite, [0, (h - 0.05) / 2, 0], [w, h - 0.05, d]),
+    /* The carcass stops two centimetres below the shadow line, not level
+       with it: at the same height the two top faces are coplanar and the
+       depth buffer has to choose between them every frame, which on a real
+       GPU is nearly two square metres of worktop shimmering as the camera
+       moves. There is no GPU in this container to see it on, which is
+       exactly why `coplanar.test.ts` checks it arithmetically. */
+    round(PROPS.applianceWhite, [0, (0.11 + h - 0.075) / 2, 0], [w, h - 0.185, d]),
     // Worktop with a lip that overhangs the carcass, as in ref 04.
     box(PROPS.woodPale, [0, h - 0.025, 0], [w + 0.05, 0.05, d + 0.05]),
-    box(PROPS.charcoal, [0, 0.04, 0], [w * 0.9, 0.08, d * 0.94]),
-    ...doorFronts(d, h - 0.18, -(w / 2) - 0.005, 0.1),
+    // A thin shadow line under the lip, which is what makes it an overhang.
+    box(PROPS.applianceShade, [0, h - 0.06, 0], [w + 0.03, 0.02, d + 0.03]),
+    box(PROPS.charcoal, [0, 0.05, 0], [w * 0.86, 0.1, d * 0.92]),
+    ...doorFronts(d, h - 0.21, -(w / 2) - 0.005, 0.11),
   ];
 }
 
+/**
+ * The sink, with a basin you can see into and a tap that bends.
+ *
+ * The basin was a steel slab flush with the worktop and the tap was an
+ * upright pipe with a box on top — a lollipop, from any angle the game
+ * actually uses. The sheet's saucepan and press both get their read from a
+ * dark interior under a lighter rim, so the basin is now a charcoal well
+ * inside a steel surround, and the tap is a riser, a lean and a downturned
+ * spout: three cylinders that make the swan neck a single box cannot.
+ */
 export function sink(o: InteriorObjectDef): Part[] {
   const { width: w, depth: d, height: h } = o;
+  const back = -d * 0.32;
   return [
-    round(PROPS.applianceWhite, [0, (h - 0.05) / 2, 0], [w, h - 0.05, d]),
+    round(PROPS.applianceWhite, [0, (h - 0.05) / 2 + 0.03, 0], [w, h - 0.11, d]),
+    box(PROPS.charcoal, [0, 0.03, 0], [w * 0.9, 0.06, d * 0.9]),
     box(PROPS.woodPale, [0, h - 0.025, 0], [w + 0.05, 0.05, d + 0.05]),
-    box(PROPS.steel, [0, h - 0.015, 0], [w * 0.62, 0.05, d * 0.58]),
-    box(PROPS.water, [0, h - 0.005, 0], [w * 0.54, 0.02, d * 0.5], { surface: 'solid' }),
-    cylinder(PROPS.steel, [0, h + 0.13, -d * 0.3], [0.018, 0.02, 0.26]),
-    box(PROPS.steel, [0, h + 0.25, -d * 0.18], [0.03, 0.03, 0.2]),
+    box(PROPS.steel, [0, h - 0.015, 0], [w * 0.68, 0.05, d * 0.62]),
+    // The well: dark, and set down far enough to read as a hollow.
+    box(PROPS.charcoal, [0, h - 0.055, 0], [w * 0.56, 0.07, d * 0.5]),
+    box(PROPS.water, [0, h - 0.035, 0], [w * 0.54, 0.02, d * 0.48], { surface: 'solid' }),
+    cylinder(PROPS.steel, [0, h + 0.1, back], [0.026, 0.03, 0.2]),
+    cylinder(PROPS.steel, [0, h + 0.21, back + d * 0.07], [0.023, 0.023, 0.14], {
+      turn: [-0.85, 0, 0],
+    }),
+    cylinder(PROPS.steel, [0, h + 0.22, back + d * 0.2], [0.02, 0.02, 0.07]),
+    box(PROPS.steel, [w * 0.1, h + 0.19, back], [0.09, 0.022, 0.022]),
   ];
 }
 
@@ -176,15 +358,81 @@ export function cupboard(o: InteriorObjectDef): Part[] {
   ];
 }
 
+/**
+ * The kettle, rebuilt to the shape the sheet draws.
+ *
+ * It was four parts: a straight tube, a dark cap, a cone and a flat strip
+ * for a handle. At worktop height on a phone that read as a mug with a
+ * stick glued to it. The sheet's kettle is a jug — wide at the foot,
+ * drawing in at the shoulder — standing on a dark round base, with a fat D
+ * of a handle you could get a paw round and a pale gauge down the front.
+ * That is what the nine parts below are, and they are the parts that make a
+ * kettle a kettle rather than a cylinder.
+ */
 export function kettle(o: InteriorObjectDef): Part[] {
   const { width: w, height: h } = o;
+  /** The charcoal base the body stands on, as everything on the sheet does. */
+  const foot = h * 0.1;
+  const bodyTop = foot + h * 0.62;
+  /*
+   * The spout and the handle are swung onto the diagonal the camera looks
+   * across, rather than left and right along the room's own X.
+   *
+   * `CAMERA.yaw` is 45 and never changes, so the view direction over the
+   * floor is the x = z diagonal. A kettle built with its spout on +X and
+   * its handle on -X therefore presents both of them nearly end-on: the
+   * handle hides behind the body and the spout is a bump. Photographed, it
+   * was a tapered tub with a dark lid. Turned a further 45 so the
+   * spout–handle axis runs *across* the view instead of along it, the two
+   * features sit at the silhouette's left and right edges, which is the
+   * framing the sheet draws the kettle in. The lean of the spout is
+   * unchanged; only which way it leans is.
+   */
+  const away = Math.SQRT1_2;
+  const swing = Math.PI / 4;
+  /** How far off the kettle's axis the handle's bar and struts sit. */
+  const bar = -w * 0.58 * away;
+  const strut = -w * 0.47 * away;
   return [
-    cylinder(PROPS.applianceWhite, [0, h * 0.45, 0], [w * 0.42, w * 0.48, h * 0.9]),
-    cylinder(PROPS.charcoal, [0, h * 0.93, 0], [w * 0.3, w * 0.4, h * 0.14]),
-    cone(PROPS.applianceWhite, [w * 0.42, h * 0.72, 0], [w * 0.16, w * 0.4], {
-      turn: [0, 0, -Math.PI / 2.6],
-    }),
-    box(PROPS.charcoal, [-w * 0.45, h * 0.6, 0], [0.025, h * 0.6, 0.05]),
+    cylinder(PROPS.charcoal, [0, foot / 2, 0], [w * 0.48, w * 0.44, foot]),
+    // Jug body: wider at the foot than the shoulder, which is the whole
+    // silhouette. A straight tube is a flask, not a kettle.
+    cylinder(PROPS.applianceWhite, [0, (foot + bodyTop) / 2, 0], [w * 0.38, w * 0.46, h * 0.62]),
+    // Shoulder, drawing in again to the lid.
+    cylinder(PROPS.applianceWhite, [0, bodyTop + h * 0.07, 0], [w * 0.33, w * 0.38, h * 0.14]),
+    cylinder(PROPS.charcoal, [0, bodyTop + h * 0.18, 0], [w * 0.3, w * 0.34, h * 0.09]),
+    cone(
+      PROPS.applianceWhite,
+      [w * 0.38 * away, bodyTop + h * 0.03, -w * 0.38 * away],
+      [w * 0.15, w * 0.36],
+      // Leans about Z first, then swings about Y: Euler XYZ composes in
+      // that order, so the spout keeps its tilt and only changes bearing.
+      { turn: [0, swing, -Math.PI / 2.6] },
+    ),
+    // The water gauge: one pale strip is all it takes to say "kettle". It
+    // sits on the face between the spout and the handle, which is the one
+    // turned towards the camera.
+    box(
+      PROPS.applianceShade,
+      [w * 0.42 * away, foot + h * 0.3, w * 0.42 * away],
+      [w * 0.14, h * 0.34, 0.01],
+      { turn: [0, -swing, 0] },
+    ),
+    /* A D handle: two struts off the body and a bar down the back of them.
+       The bar stands a clear centimetre off the body and the struts are
+       long enough to bridge the gap. Built tighter, the struts sat inside
+       the body entirely and the bar floated beside the kettle attached to
+       nothing, which is what the first photograph of it showed. */
+    ...[bodyTop + h * 0.1, foot + h * 0.1].map((y) =>
+      box(PROPS.charcoal, [strut, y, -strut], [w * 0.3, h * 0.075, w * 0.13], {
+        turn: [0, swing, 0],
+      }),
+    ),
+    cylinder(PROPS.charcoal, [bar, (foot + bodyTop) / 2 + h * 0.06, -bar], [
+      w * 0.065,
+      w * 0.065,
+      h * 0.52,
+    ]),
   ];
 }
 
@@ -192,10 +440,14 @@ export function washer(o: InteriorObjectDef): Part[] {
   const { width: w, depth: d, height: h } = o;
   const front = d / 2;
   return [
-    round(PROPS.applianceWhite, [0, h / 2, 0], [w, h, d]),
-    box(PROPS.applianceShade, [0, h - 0.07, front + 0.006], [w * 0.94, 0.12, 0.01]),
-    ...[-w * 0.3, -w * 0.16].map((x) =>
-      cylinder(PROPS.steel, [x, h - 0.07, front + 0.02], [0.018, 0.018, 0.02], {
+    round(PROPS.applianceWhite, [0, h / 2 + 0.03, 0], [w, h - 0.06, d]),
+    // The dark foot, as on the fridge and the cooker.
+    box(PROPS.charcoal, [0, 0.03, 0], [w * 0.88, 0.06, d * 0.88]),
+    box(PROPS.applianceShade, [0, h - 0.07, front + 0.006], [w * 0.94, 0.12, 0.012]),
+    // The detergent drawer: the one thing that says washer and not oven.
+    box(PROPS.charcoal, [-w * 0.22, h - 0.07, front + 0.018], [w * 0.4, 0.07, 0.012]),
+    ...[w * 0.22, w * 0.34].map((x) =>
+      cylinder(PROPS.steel, [x, h - 0.07, front + 0.022], [0.022, 0.022, 0.024], {
         turn: [Math.PI / 2, 0, 0],
       }),
     ),
@@ -216,15 +468,24 @@ export function washer(o: InteriorObjectDef): Part[] {
   ];
 }
 
+/**
+ * The clothes airer.
+ *
+ * Its frame was the balcony railing's green, which is what it was nearest
+ * to in the palette when it was first built. The sheet draws the same object
+ * — a folding airer — in cream, and so does every one in a real flat; the
+ * laundry on it is what carries the colour. `linen` is already a material
+ * the flat merges, so this costs nothing and reads warmer against the tile.
+ */
 export function dryingRack(o: InteriorObjectDef): Part[] {
   const { width: w, depth: d, height: h } = o;
   const parts: Part[] = [];
   for (const side of [-1, 1]) {
     parts.push(
-      box(PROPS.rail, [-w / 2 + 0.03, h / 2, (side * d) / 2], [0.025, h, 0.025], {
+      box(PROPS.linen, [-w / 2 + 0.03, h / 2, (side * d) / 2], [0.028, h, 0.028], {
         turn: [0, 0, side * 0.08],
       }),
-      box(PROPS.rail, [w / 2 - 0.03, h / 2, (side * d) / 2], [0.025, h, 0.025], {
+      box(PROPS.linen, [w / 2 - 0.03, h / 2, (side * d) / 2], [0.028, h, 0.028], {
         turn: [0, 0, -side * 0.08],
       }),
     );
@@ -232,22 +493,35 @@ export function dryingRack(o: InteriorObjectDef): Part[] {
   for (let i = 0; i < 4; i += 1) {
     parts.push(
       box(
-        PROPS.rail,
+        PROPS.linen,
         [0, h - 0.06 - i * 0.14, -d / 2 + 0.06 + (i % 2) * 0.1],
-        [w - 0.1, 0.018, 0.018],
+        [w - 0.1, 0.02, 0.02],
       ),
     );
   }
-  // A towel over the top rail: the thing that says somebody lives here.
-  parts.push(box(PROPS.linenBlue, [w * 0.18, h - 0.22, -d / 2 + 0.06], [0.3, 0.34, 0.04]));
+  /* A towel over the top rail: the thing that says somebody lives here. It
+     is hung so that its top clears the rail rather than ending level with
+     it — at the same height the two share a plane and the depth buffer has
+     to pick one, which `coplanar.test.ts` catches. */
+  parts.push(box(PROPS.linenBlue, [w * 0.18, h - 0.2, -d / 2 + 0.06], [0.3, 0.36, 0.04]));
   return parts;
 }
 
+/**
+ * The bin bag, which was the wrong way up.
+ *
+ * Its body was a cylinder wider at the top than the bottom, so the sack
+ * flared outwards as it rose and read as a waste basket. A full bag does
+ * the opposite: it bulges where the weight is and gathers at the neck,
+ * which is exactly how the sheet draws it. Bulge, taper, neck, tie.
+ */
 export function binBag(o: InteriorObjectDef): Part[] {
   const { width: w, height: h } = o;
   return [
-    cylinder(PROPS.charcoal, [0, h * 0.42, 0], [w * 0.46, w * 0.34, h * 0.84]),
-    ball(PROPS.charcoal, [0, h * 0.88, 0], w * 0.3),
-    box(PROPS.charcoal, [0, h * 0.99, 0], [w * 0.12, 0.1, w * 0.12], { turn: [0, 0.6, 0.3] }),
+    ball(PROPS.charcoal, [0, h * 0.3, 0], w * 0.5),
+    cylinder(PROPS.charcoal, [0, h * 0.52, 0], [w * 0.22, w * 0.46, h * 0.46]),
+    cylinder(PROPS.charcoal, [0, h * 0.8, 0], [w * 0.16, w * 0.22, h * 0.14]),
+    box(PROPS.charcoal, [0, h * 0.92, 0], [w * 0.34, 0.05, w * 0.1], { turn: [0, 0.5, 0.35] }),
+    box(PROPS.charcoal, [0, h * 0.93, 0], [w * 0.3, 0.05, w * 0.1], { turn: [0, -0.7, -0.3] }),
   ];
 }

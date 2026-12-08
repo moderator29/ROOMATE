@@ -78,8 +78,18 @@ export function Traffic({
   onSample,
 }: TrafficProps): React.JSX.Element {
   /* Room for every parked vehicle as well, so a busy hour never pushes one
-     of them out of the fleet and leaves a gap at the kerb. */
+     of them out of the fleet and leaves a gap at the kerb. The parked ones
+     take the first slots and are written once; the moving fleet has the
+     rest and is the only part rewritten each frame. */
   const capacity = TRAFFIC.maxVehicles + parked.length;
+  /* A street has eighteen lanes and the fleet is stepped every frame, so
+     finding a vehicle's lane by scanning the list was forty searches of
+     eighteen, sixty times a second, to answer a question that never
+     changes. */
+  const laneById = useMemo(() => new Map(lanes.map((lane) => [lane.id, lane])), [lanes]);
+  /* Filled and emptied in place: a fresh array of vehicles every frame is
+     rubbish for the collector to clear on a phone. */
+  const moving = useRef<DrawnVehicle[]>([]);
   const hull = useRef<InstancedMesh>(null);
   const cabin = useRef<InstancedMesh>(null);
   const glass = useRef<InstancedMesh>(null);
@@ -111,6 +121,23 @@ export function Traffic({
     hoursRef.current = hours;
   }, [hours]);
 
+  /* The kerb, written once. Nothing parked moves, so nothing parked needs a
+     matrix composed for it sixty times a second. */
+  useEffect(() => {
+    writeFleet(
+      {
+        hull: hull.current,
+        cabin: cabin.current,
+        glass: glass.current,
+        wheel: wheel.current,
+        lamp: lamp.current,
+      },
+      parked,
+      0,
+      parked.length,
+    );
+  }, [parked]);
+
   useFrame((_, delta) => {
     const walkers = walkersRef?.current ?? [];
     state.current = stepTraffic(state.current, lanes, delta, {
@@ -118,11 +145,12 @@ export function Traffic({
       walkers,
     });
 
-    const fleet: DrawnVehicle[] = [...parked];
-    let moving = 0;
+    const fleet = moving.current;
+    fleet.length = 0;
+    let going = 0;
     let waiting = 0;
     for (const vehicle of state.current.vehicles) {
-      const lane = lanes.find((candidate) => candidate.id === vehicle.laneId);
+      const lane = laneById.get(vehicle.laneId);
       if (lane === undefined) continue;
       const pose = vehiclePose(lane, vehicle);
       fleet.push({
@@ -132,7 +160,7 @@ export function Traffic({
         kindId: vehicle.kindId,
         colour: vehicle.colour,
       });
-      if (vehicle.speedMps > 0.4) moving += 1;
+      if (vehicle.speedMps > 0.4) going += 1;
       movedM.current += vehicle.speedMps * delta;
       if (vehicle.speedMps < 0.2) waiting += 1;
     }
@@ -146,6 +174,7 @@ export function Traffic({
         lamp: lamp.current,
       },
       fleet,
+      parked.length,
       capacity,
     );
 
@@ -154,9 +183,9 @@ export function Traffic({
     if (sampled.current < 0.5) return;
     sampled.current = 0;
     onSample({
-      moving,
+      moving: going,
       waiting,
-      onRoad: fleet.length - parked.length,
+      onRoad: fleet.length,
       movedM: Math.round(movedM.current),
     });
   });

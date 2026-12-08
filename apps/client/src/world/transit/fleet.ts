@@ -109,24 +109,31 @@ export interface FleetMeshes {
 }
 
 /**
- * Write a whole fleet into the five meshes.
+ * Write vehicles into the five meshes, starting at `firstSlot`.
  *
- * Called once a frame while traffic is moving. Every slot up to `capacity`
- * is written, so a vehicle that has left the road is hidden rather than
- * frozen where it was.
+ * Slots from `firstSlot` to `lastSlot` that no vehicle fills are hidden, so
+ * a vehicle that has left the road goes away rather than freezing where it
+ * was. `vehicles[0]` lands in `firstSlot`, not in slot 0.
+ *
+ * The range exists because most of a street's vehicles never move. A parked
+ * car is written once, when the district loads, and then costs nothing a
+ * frame; only the moving fleet is rewritten. Writing all of them every
+ * frame meant composing nine matrices each for a hundred cars standing
+ * still, which is most of the work for none of the motion.
  */
 export function writeFleet(
   meshes: FleetMeshes,
   vehicles: readonly DrawnVehicle[],
-  capacity: number,
+  firstSlot: number,
+  lastSlot: number,
 ): void {
   const { hull, cabin, glass, wheel, lamp } = meshes;
   if (hull === null || cabin === null || glass === null || wheel === null || lamp === null) {
     return;
   }
 
-  for (let slot = 0; slot < capacity; slot += 1) {
-    const vehicle = vehicles[slot];
+  for (let slot = firstSlot; slot < lastSlot; slot += 1) {
+    const vehicle = vehicles[slot - firstSlot];
     if (vehicle === undefined) {
       hide(hull, slot);
       hide(cabin, slot);

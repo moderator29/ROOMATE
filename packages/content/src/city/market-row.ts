@@ -204,7 +204,16 @@ export const MARKET_ROW = {
    * planter between them — ours carried one every twenty-five and read as a
    * verge. All of it is instanced into the same mesh as the buildings, so
    * this costs matrices and not one draw call.
+   *
+   * Cars went 5 to 12 on 8 December. At 5 the district placed 96 parked
+   * vehicles over 3,388 metres of kerb — one every 35 m, which is a street
+   * somebody has just cleared. The number was being held down by a cost
+   * that turned out not to exist: parked cars join the moving fleet's five
+   * instanced meshes (`apps/client/src/world/transit/parked.ts`), and since
+   * they never move they are now written once when the district loads
+   * rather than every frame. Twelve is one every 15 m, which is a street
+   * people live on, for no draw call and no per-frame work at all.
    */
-  dressing: { trees: 8, lamps: 7, benches: 4, bins: 4, cars: 5, planters: 5 },
+  dressing: { trees: 8, lamps: 7, benches: 4, bins: 4, cars: 12, planters: 5 },
   pedestrians: 40,
 } as const;

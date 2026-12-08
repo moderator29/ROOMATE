@@ -87,6 +87,7 @@ function Arriving({ kindId, colour, progressRef }: KerbCarProps): React.JSX.Elem
       /* It pulls in as it slows: out in the lane at first, at the kerb by
          the time it stops, which is what arriving looks like. */
       [{ x: -1.5 * eased, z: -APPROACH_M * (1 - eased), facing: 0, kindId, colour }],
+      0,
       1,
     );
   });

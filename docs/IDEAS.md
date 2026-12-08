@@ -1750,3 +1750,28 @@ Five, cheapest first. None is in flight; all need a yes.
 - **One page on mood, before five lanes invent five mood systems.** The
   number, the three bands, what moves it, what it may change, and what it
   must never change. Cheapest item in the batch and the biggest saving.
+
+## Suggestions lane, 8 December, travel re-priced
+
+- **The transport stack is nearly finished and one tuning line hides it.**
+  `RIDE_PLAYBACK.realSecondsPerSimMinute` is 0.45 with a 1.4-second floor, so
+  a six-minute cab ride is 2.7 real seconds. The four-phase ride, the fare on
+  boarding, the wait that scales with distance, the timetable with service
+  hours and the journey's cancel rules are all built and tested. Raise the one
+  number before building anything. Tiny.
+- **`arrival.ts` is covering for every missing interior.** It walks out from
+  the destination until it finds a place the game can draw, so the market
+  hall lands you on its doorstep instead of inside geometry that does not
+  exist — which is why nobody has noticed the shops have no insides. Worth
+  stating as a rule: a pin leads somewhere furnished or it is not a pin.
+- **A timetable plate at the stop, from `departuresFrom` and `clockAt`.**
+  Both functions exist and are pure; the plate is a flat panel over real
+  data, and it is the clearest evidence the city runs on a schedule rather
+  than on the player's convenience. Small.
+- **Tell the player the journey's rules at the moment of choosing.** Free to
+  cancel before it pulls away, impossible after, and a skip that still spends
+  the fare and the minutes — three good decisions, all invisible, all one
+  string each. Small.
+- **The Loop and the Flag should read apart from fifty metres.** Same
+  instanced fleet, different box counts per kind: six wheels and a middle
+  door for the Loop, a roof sign for the Flag. Small.

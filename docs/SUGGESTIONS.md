@@ -4006,3 +4006,158 @@ turned up the same pattern as the last two batches, and more sharply.
      saves the most work.
      *small* — `docs/` and a dated entry in `docs/DECISIONS.md`
      *Pillar 3.7 — moves nothing directly; protects all seven.*
+
+---
+
+# Batch 23 — travel as a journey, re-priced (455–466)
+
+Written 2026-12-08, late. Twelve entries on **pillar 3.5**. My instinct was
+right and batch 16 was wrong about the size of this: the transport stack is
+one of the most finished things in the repository. **Three of the four entries
+I wrote about it in batch 16 are re-priced downward here, two of them
+substantially.** Those re-pricings are the first three entries, loudly, as
+asked.
+
+455. **Re-pricing my own 363: the ride is a four-phase state machine with a
+     clock on it, not a fade.** ★
+     `packages/sim/src/transit/ride.ts`, from its header: *"Four phases, and
+     the player can see every one of them: waiting at the kerb while the
+     vehicle comes, getting in, riding, arrived."* `RideState` carries
+     `phase`, `secondsLeft` — commented *"counted down and shown"* — and
+     `paidMinor`. The fare is taken once, on boarding, and *"`payRide` cannot
+     charge anything else, because it has no other number to charge"*. Money
+     moves only through `economy/wallet.ts`'s `debit`. `playbackSeconds`
+     derives the watched length from the quote. I called this *large* and said
+     the journey was a panel. **It is a scene job and a tuning number.** The
+     riding phase has no world to look at; everything underneath it is built
+     and tested.
+     *Re-prices 363 from large to medium. Pillar 3.5.*
+
+456. **The number that turns a journey into a blink is one line of tuning.** ★
+     `packages/content/src/transit/fares.ts`: `RIDE_PLAYBACK = {
+     realSecondsPerSimMinute: 0.45, minRealSeconds: 1.4, skippable: true }`.
+     A six-sim-minute cab ride is **2.7 real seconds**. Pillar 3.5 asks for a
+     journey that is a thing that happens; this tuning forbids one on purpose.
+     Raise it to around 1.2 real seconds a sim minute with a ceiling of about
+     twelve seconds, and keep `skippable: true` so nobody impatient is held
+     hostage. One line, and the ride has room to be watched — which is the
+     precondition for 455's scene being worth building at all.
+     *tiny* — `packages/content/src/transit/fares.ts`
+     *Pillar 3.5 — moves 5 (consequence), 6 (feedback).*
+
+457. **Correcting my own 365: the timetable can already be missed, and the
+     waiting is already real.** ★
+     I wrote that nothing in ROOMATE can be missed. `transit/timetable.ts`
+     has `waitMinutesAt(route, stopIndex, minute)` returning the minutes
+     until the next one **or null when the route is not running**,
+     `routeRunsAt(route, minute)` gating service hours, and `departuresFrom`
+     listing them; `fare.ts` has `flagWaitSeconds(distanceM)` so even the cab
+     makes you wait longer the further it has to come, and `flagRuns(minute)`
+     can refuse you outright. The game already makes you wait and already
+     shuts the service. What is missing is one **beat**: watching a vehicle
+     pull away as you arrive. That is a KerbCar animation and a line.
+     *Re-prices 365 from medium to small. Pillar 3.5 — moves 6 (feedback).*
+
+458. **`travel/arrival.ts` is the most generous piece of engineering in the
+     stack, and it is quietly hiding a content hole.** ★
+     Its header: the market hall *"is a real building with a real doorstep and
+     no interior yet, so travelling to it has to leave the player on the
+     street outside its door rather than inside geometry that does not
+     exist"* — and it does that by walking out from the destination until it
+     finds a place the game can draw, summing offsets, from the data, with no
+     special case per building. That is excellent work. It also means **every
+     unbuilt interior silently resolves to a pavement**, which is exactly why
+     nobody has noticed that the shops have no insides (entry 422). Say it
+     out loud as a rule: a pin leads somewhere furnished, or it is not a pin.
+     *Pillar 3.5 — the finding; it re-aims 422 and 326 from "nice" to "the
+     reason travel feels thin".*
+
+459. **A ticket is the 2D object this pillar names, and `FareQuote` already
+     holds every field it needs.** ★
+     The quote carries the mode, the fare in minor units, the minutes, the
+     distance and the band it was priced in. A ticket drawn flat — route
+     name, the stop, the band's own label, the fare, the time — shown on
+     boarding and then **kept in the phone thread** beside the receipt from
+     entry 384. No new data, one drawing, and the journey leaves a trace you
+     can scroll back to.
+     *small* — new `apps/client/src/screens/transit/Ticket.tsx`, `screens/phone/`
+     *Pillars 3.5 and 3.9 — moves 5 (consequence), 7 (reads sideways).*
+
+460. **The fare band has a player-facing label of three words and nobody ever
+     reads it.** `FareBand` in `fares.ts` carries `label`, documented as
+     *"player-facing, three words at most, shown beside the quote"*, and the
+     factor is in basis points so the arithmetic stays whole. Put the label
+     on the ticket, in the fare line, and in the driver's one spoken line. A
+     fare that is dearer at a named hour teaches a player the city's clock,
+     which is the cheapest world-building in the economy.
+     *small* — `packages/content/src/transit/fares.ts`, `screens/transit/KerbScreen.tsx`
+     *Pillar 3.5 — moves 5 (consequence).*
+
+461. **The wait is already a real number of minutes, so furnish it.** ★
+     `waitMinutesAt` gives an honest wait and `KerbCar.tsx` already shows the
+     vehicle coming up the street during it. The only remaining dishonesty is
+     that you wait in a place with nothing in it. Take entry 362's seven
+     stops and dress the one you use: the shelter, a bench you can actually
+     sit on — `freeSeat` and the seat anchors carry two sitters — the
+     timetable plate from 462, and two other people also waiting from the
+     queue stations in 347. Twenty seconds of standing about becomes the most
+     characterful part of the trip.
+     *medium* — `apps/client/src/world/transit/`, `packages/world/src/district/crowdGround.ts`
+     *Pillars 3.5 and 3.1 — moves 1 (density), 4 (verbs), 7 (reads sideways).*
+
+462. **`departuresFrom` is a timetable a player could read and nothing ever
+     shows one.** ★
+     The function exists, it is pure, it is tested, and `clockAt(minute)`
+     already formats a sim minute as a clock. A plate at the stop listing the
+     next three departures is therefore a flat panel over data we hold. It is
+     the single clearest proof that the city runs on a schedule rather than
+     on the player's convenience, and it is the sort of thing a player
+     photographs because it looks like a real place.
+     *small* — `apps/client/src/world/transit/`, `packages/sim/src/transit/timetable.ts`
+     *Pillars 3.5 and 3.9 — moves 1 (density), 4 (verbs), 7 (reads sideways).*
+
+463. **The journey's two rules are well chosen and completely unstated.**
+     `travel/journey.ts` fixes that cancelling before departure is free
+     because there is no journey yet, and that cancelling after departure is
+     impossible because *"a journey that could be unwound would make the fare
+     and the clock optional"*. The player is told neither. One line on the
+     confirm — that once it pulls away, the fare and the minutes are spent —
+     turns a surprise into a commitment, which is what makes a fare feel like
+     a decision.
+     *small* — `packages/content/src/transit/copy.ts`, `screens/transit/KerbScreen.tsx`
+     *Pillar 3.5 — moves 5 (consequence).*
+
+464. **The Flag and the Loop should not be the same box.** `world/transit/
+     fleet.ts` already draws vehicles from shared geometry with
+     `LAMPS_PER_VEHICLE` and `WHEELS_PER_VEHICLE` constants, and
+     `vehicleKind` already distinguishes the services in content. Spend it:
+     the Loop is longer, has six wheels, a door in the middle and a route
+     plate on the front; the Flag is short with a sign on the roof. Same
+     instanced fleet, different box counts per kind, so a player can tell
+     from fifty metres which service is coming.
+     *small* — `apps/client/src/world/transit/fleet.ts`, `content/transit/routes.ts`
+     *Pillars 3.5 and 3.1 — moves 1 (density), 7 (reads sideways).*
+
+465. **Make the third tier of travel explicit before building a terminal for
+     it.** ★
+     Pillar 3.5 ends at *"eventually a terminal you fly out of"*, and
+     `TRAVEL_MODES` already carries `available` and `minDistanceM`, which is
+     the shape of a tier. So declare three now, in data: **within a district**
+     — the Loop and the Flag, hailed or waited for; **between districts** —
+     a long-distance service with a ticket bought *in advance* (459) and a
+     departure that can genuinely be missed (457); **the terminal**, later.
+     Declaring the tiers costs a content change and stops the terminal being
+     designed before anyone knows what it is for.
+     *small* — `packages/content/src/city/travel.ts`
+     *Pillar 3.5 — moves 5 (consequence).*
+
+466. **`skippable: true` with the fare and the clock unchanged is a good
+     decision nobody is told about.** The tuning comment says it plainly: a
+     ride can always be skipped and the money and the minutes are spent
+     either way. That is the right call — it respects a player's time without
+     making the journey free — and it is invisible, so skipping feels like
+     cheating and watching feels like being made to wait. Name it on the
+     button: *skip ahead — the fare and the time still count*. One string,
+     and a mechanic becomes a courtesy.
+     *tiny* — `packages/content/src/transit/copy.ts`
+     *Pillar 3.5 — moves 7 (reads sideways).*

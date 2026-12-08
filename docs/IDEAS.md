@@ -1896,3 +1896,37 @@ file next to the one I was changing, and each is measured here, not read.
   the station's opening hours through `crowdGroundFor` — or filtering them in
   the routine — would mean the shutters and the crowd agree, which is one of
   the twenty checks in the directive by name. Small.
+
+### Lane F, 2026-12-08: from the interface audit
+
+Measured while writing `docs/UI-AUDIT.md`, and each one is a thing a player
+would feel.
+
+- **One feature, one name.** `inventory` is "Inventory" in the flat tabs and
+  "Bag" on the pause map; `friends` is "Friends" and "The Flat";
+  `leaderboard` is "Ranks" and "Leaderboard". Three features wearing six
+  names across four navigation systems is most of why the product feels
+  bigger than it is. The pause map's names are the better ones — they are
+  written in the game's voice — so they should win everywhere. One content
+  file, one afternoon. Small.
+- **The grid button is a 44px icon standing in for seven screens.** Inside
+  the flat on a phone, the whole tab bar collapses behind one unlabelled
+  `LayoutGrid` button in the top strip. It is the only way into Shop,
+  Inventory, Map, Friends, Ranks and Events while you are playing. It should
+  be the phone key instead, with the same sheet behind it until the phone is
+  real. Small, and it is the first half of the phone anyway.
+- **The 70 raw `<button>` elements are where hierarchy goes to die.** 51
+  files hand-roll their own hover, press, disabled and focus treatment while
+  `Button` sits there with five variants and four sizes. That is exactly how
+  one corner ended up with three gold pills of equal weight. A codemod plus
+  a lint rule forbidding a bare `<button>` outside `ui/` would hold it shut.
+  Medium.
+- **Nothing can arrive while you are playing.** There is no notification
+  layer at all: no unread mark, no toast from a system, no "the rent is
+  due" that reaches you in the flat. The phone is pointless without one, and
+  it is the cheapest way to make the economy audible. Medium.
+- **The ways-out panel wants a third row: the city.** It now answers "where
+  am I" and "where can I go from here", and both of its rows are a door
+  away. A quiet third row to the map — *everywhere you can go, and the fare
+  there* — would make it the whole of navigation from one control, and the
+  map screen already exists. Small.

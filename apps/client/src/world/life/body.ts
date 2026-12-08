@@ -252,22 +252,28 @@ export function crowdTorsoGeometry(): BufferGeometry {
 }
 
 /**
- * Where a figure's base goes when it sits on a seat `seatY` metres up.
+ * How far a figure settles when it sits on a seat `seatY` metres up.
  *
- * Hips on the seat with a knuckle's clearance, and the legs hanging from
- * there — which, with a leg that does not bend, puts the feet on the
- * pavement when the seat is at the right height for this cast and never
- * through it. **Never negative**, which is the fault it replaces: a
- * sitting figure used to settle by a flat 0.3 m whatever it was sitting
- * on, so every person on a bench stood a third of a metre *under* the
- * paving with the seat slab through their waist. Nobody had measured it,
- * because nothing in the game ever asked where a seat was.
+ * Positive is down. The hip comes to rest on the seat, which for this cast
+ * is a settle of a few centimetres rather than a rise: a median townsperson
+ * stands with their hip at 0.40 m and a bench seat is 0.34 m.
  *
- * `tall` is the person's own height multiplier, so a short citizen perches
- * and a tall one sits lower against themselves, as people do.
+ * It replaces a flat 0.3 m drop applied whatever the person was sitting on,
+ * which put every sitter a third of a metre **under** the paving with the
+ * seat slab through their waist. Nobody had measured it, because nothing in
+ * the game had ever asked where a seat was.
+ *
+ * **Bounded by the foot**, which is the honest part. This cast's legs do
+ * not bend, so a figure cannot fold at the knee: the best a settle can do
+ * is put the hip on the seat and let the sole go under the paving by less
+ * than the thickness of the foot. Past that the shins would be buried, so a
+ * tall citizen perches on the edge instead — which is what a tall person
+ * does on a low bench anyway. A leg with a knee is the real fix and is
+ * costed in `docs/IDEAS.md`.
  */
-export function seatLift(seatY: number, tall: number): number {
-  return Math.max(0, seatY + 0.03 - (FIGURE.bodyY + FIGURE.hipY) * tall);
+export function seatSettle(seatY: number, tall: number): number {
+  const hip = (FIGURE.bodyY + FIGURE.hipY) * tall;
+  return Math.min(BODY.foot.height, Math.max(0, hip - seatY));
 }
 
 /**

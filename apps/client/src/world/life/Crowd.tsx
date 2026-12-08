@@ -50,7 +50,7 @@ import {
   crowdTailGeometry,
   crowdTorsoGeometry,
   crowdWorkGeometry,
-  seatLift,
+  seatSettle,
   type CrowdMeshName,
 } from './body.ts';
 
@@ -305,10 +305,12 @@ export function Crowd({ peopleRef, capacity }: CrowdProps): React.JSX.Element {
       const tall = person.look.height;
       const wide = person.look.girth;
       /*
-       * Down for a settle, up for a seat. `drop` is the small sag of
-       * somebody queuing or leaning; `seatY` is a bench, and it lifts.
+       * How far the figure settles. For somebody queuing or leaning it is
+       * the pose's own small sag; for somebody sitting it is whatever puts
+       * their hip on the seat, which is the bench's own height rather than
+       * a number the renderer made up.
        */
-      const drop = pose.drop * tall - (person.seatY === null ? 0 : seatLift(person.seatY, tall));
+      const drop = person.seatY === null ? pose.drop * tall : seatSettle(person.seatY, tall);
       /* The tilt is about the axis they are facing along, so a sitting
          raccoon folds forward rather than sideways into the bench. */
       tilt.set(Math.cos(person.facing), 0, -Math.sin(person.facing));

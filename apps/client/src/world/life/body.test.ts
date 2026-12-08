@@ -24,7 +24,7 @@ import {
   crowdTailGeometry,
   crowdTorsoGeometry,
   crowdWorkGeometry,
-  seatLift,
+  seatSettle,
 } from './body.ts';
 
 /**
@@ -390,30 +390,37 @@ describe('the work garment', () => {
  */
 describe('sitting on something', () => {
   const HIP = FIGURE.bodyY + FIGURE.hipY;
+  /* A bench, as the kit builds one. */
+  const SEAT = 0.34;
 
-  it('never puts anybody under the pavement', () => {
+  it('puts the hip on the seat for the build most of the city has', () => {
     /*
-     * The fault: a sitting figure settled by a flat 0.3 m whatever it was
-     * sitting on, so its soles ended a third of a metre below the paving.
+     * Not a rise: this cast stands with its hip at 0.40 m and a bench is
+     * 0.34, so sitting is a small settle. The first version of this clamped
+     * the settle away at zero and drew everybody standing at the bench with
+     * the slab through their shins, which the re-audit caught.
      */
-    for (const seat of [0, 0.2, 0.34, 0.5]) {
-      for (const tall of [0.88, 1, 1.14]) {
-        expect(seatLift(seat, tall)).toBeGreaterThanOrEqual(0);
-      }
+    for (const tall of [0.9, 1, 1.05]) {
+      const hip = HIP * tall - seatSettle(SEAT, tall);
+      expect(Math.abs(hip - SEAT), `hip off the seat at ${tall}`).toBeLessThan(0.01);
     }
   });
 
-  it('puts the hip on the seat when the seat is the right height', () => {
-    /* A bench at 0.34 m, and a person of this cast's own build. */
-    const tall = 0.95;
-    const hip = seatLift(0.34, tall) + HIP * tall;
-    expect(hip).toBeGreaterThanOrEqual(0.34);
-    expect(hip - 0.34).toBeLessThan(0.08);
+  it('never buries more than a foot of anybody', () => {
+    /*
+     * The legs do not bend, so the sole goes under the paving by the
+     * settle. Bounded by the thickness of the foot: past that the shins
+     * would be buried, and a tall citizen perches on the edge instead.
+     */
+    for (const tall of [0.88, 1, 1.14, 1.3]) {
+      expect(seatSettle(SEAT, tall)).toBeLessThanOrEqual(0.08);
+      expect(seatSettle(SEAT, tall)).toBeGreaterThanOrEqual(0);
+    }
+    /* The old behaviour, for the record: a flat 0.3 m, whatever the seat. */
+    expect(seatSettle(SEAT, 1)).toBeLessThan(0.3);
   });
 
-  it('perches a short citizen and seats a tall one', () => {
-    /* A taller figure's hip already clears a low seat, so it does not rise. */
-    expect(seatLift(0.34, 1.14)).toBe(0);
-    expect(seatLift(0.34, 0.8)).toBeGreaterThan(0);
+  it('settles nobody at all on a seat that is on the floor', () => {
+    expect(seatSettle(0.6, 1)).toBe(0);
   });
 });

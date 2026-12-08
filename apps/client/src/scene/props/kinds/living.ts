@@ -7,7 +7,7 @@
  * pool a lamp throws on the floor.
  */
 
-import { PALETTE, PROPS, type InteriorObjectDef } from '@roomate/content';
+import { PALETTE, PROPS, REST, type InteriorObjectDef } from '@roomate/content';
 import { ball, box, cylinder, decal, lightPool, round, type Part, type Vec3 } from '../shapes.tsx';
 import { NODE } from './kitchen.ts';
 import { glowOf } from '../warmth.ts';
@@ -109,9 +109,17 @@ export function table(o: InteriorObjectDef): Part[] {
 
 export function chair(o: InteriorObjectDef): Part[] {
   const { width: w, depth: d, height: h } = o;
-  const seat = 0.42;
+  /*
+   * The slab's centre, worked back from the surface a raccoon is seated on:
+   * `REST.seat.chairSurfaceY` is the top of it, and the sim seats him on
+   * that same number. It was a 0.42 written here and a share of the
+   * chair's height written in the sim, and the two disagreed by a quarter
+   * of a metre — the founder's raccoon perched in the air over the seat.
+   */
+  const slab = REST.seat.chairSlab;
+  const seat = REST.seat.chairSurfaceY - slab / 2;
   return [
-    round(PROPS.applianceWhite, [0, seat, 0], [w, 0.05, d]),
+    round(PROPS.applianceWhite, [0, seat, 0], [w, slab, d]),
     box(PROPS.applianceWhite, [0, seat + 0.26, -d / 2 + 0.04], [w * 0.92, 0.1, 0.04]),
     box(PROPS.applianceWhite, [0, h - 0.05, -d / 2 + 0.04], [w * 0.92, 0.09, 0.04]),
     ...[-w / 2 + 0.05, w / 2 - 0.05].map((x) =>
@@ -126,6 +134,7 @@ export function chair(o: InteriorObjectDef): Part[] {
   ];
 }
 
+/** A stool's top *is* its height, which is what the sim seats him on. */
 export function stool(o: InteriorObjectDef): Part[] {
   const { width: w, height: h } = o;
   return [

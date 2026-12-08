@@ -221,7 +221,17 @@ function GlbRig({
     if (!measured || !debugEnabled()) return null;
     const hips = findBone(scene, 'mixamorig:Hips');
     const head = findBone(scene, 'mixamorig:Head');
-    return hips && head ? { hips, head } : null;
+    /*
+     * The feet as well as the spine, because the founder's complaint about
+     * the chair was not about the spine: *"is leg is on top the chair not
+     * sitting down"*. Where a seated raccoon's hips and his toes are, in
+     * metres off the floor, is the only reading that answers it — a brown
+     * shape on a white chair proves nothing from the flat's camera.
+     */
+    const toes = ['mixamorig:LeftToeBase', 'mixamorig:RightToeBase']
+      .map((name) => findBone(scene, name))
+      .filter((bone): bone is Object3D => bone !== undefined);
+    return hips && head ? { hips, head, toes } : null;
   }, [measured, scene]);
   /** The gesture being drawn, and how far through it the rig is, in seconds. */
   const gesture = useRef<{
@@ -415,6 +425,13 @@ function GlbRig({
     if (spine) {
       perfStats.bodyTiltDeg = tiltOf(spine.hips, spine.head);
       perfStats.bodyPose = current.current;
+      perfStats.bodyHipY = worldY(spine.hips);
+      /* The hips stand in for a rig with no toe bones, so the read-out is
+         always a height off the floor and never an infinity. */
+      perfStats.bodyToeY = spine.toes.reduce(
+        (lowest, toe) => Math.min(lowest, worldY(toe)),
+        worldY(spine.hips),
+      );
     }
   });
 
@@ -427,6 +444,13 @@ function GlbRig({
 
 const fromBone = new Vector3();
 const toBone = new Vector3();
+const atBone = new Vector3();
+
+/** How high off the floor a bone ended up, in metres, after everything. */
+function worldY(bone: Object3D): number {
+  bone.getWorldPosition(atBone);
+  return atBone.y;
+}
 
 /**
  * How far off vertical a raccoon's spine is, in degrees.

@@ -45,6 +45,19 @@ export interface PerfStats {
    */
   bodyPose: string;
   /**
+   * How high his hips and his lowest toe are off the floor, in metres,
+   * read off the posed skeleton after the mixer and the stance.
+   *
+   * The founder photographed a raccoon on a dining chair on 8 December and
+   * said *"is leg is on top the chair not sitting down"*. A sitting body is
+   * hips on the seat and toes near the floor, and these two numbers are the
+   * only way to tell that from a raccoon perched on the seat with his feet
+   * folded on top of it, which from the flat's camera is the same shape.
+   * Written only behind `?debug=1`.
+   */
+  bodyHipY: number;
+  bodyToeY: number;
+  /**
    * How far back the camera is sitting, in metres. The rig writes it every
    * frame: it is the one number that says whether the viewport, the zoom
    * toggle, the player's pinch and the chore push-in added up to a sensible
@@ -86,6 +99,8 @@ export const perfStats: PerfStats = {
   bodyZ: 0,
   bodyTiltDeg: 0,
   bodyPose: 'idle',
+  bodyHipY: 0,
+  bodyToeY: 0,
   cameraDistance: 0,
   cameraLevel: 'room',
   driveSpeedMps: 0,

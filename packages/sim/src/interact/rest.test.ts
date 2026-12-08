@@ -99,6 +99,40 @@ describe('sitting down', () => {
     expect(frame?.pose).toBe('sit');
   });
 
+  /*
+   * The founder photographed a raccoon hovering over a dining chair on 8
+   * December. The chair offered a seat at 0.78 of its own height — and a
+   * chair is 0.9 m tall because it has a back, while the slab you sit on is
+   * at 0.445. These two hold the seats to the furniture as it is drawn.
+   */
+  it('seats a chair on its slab and not on the top of its back', () => {
+    const chair = objectOf('chair-1');
+    expect(chair.restAt).toBeUndefined();
+    const anchor = restAnchorsFor(chair, 'sit')[0];
+    expect(anchor?.surfaceY).toBeCloseTo(REST.seat.chairSurfaceY, 5);
+    expect(anchor?.surfaceY).toBeLessThan(chair.height / 2);
+    expect(restFrameFor(chair, 'sit', 0)?.origin.y).toBeCloseTo(
+      REST.seat.chairSurfaceY - REST.sitSink,
+      5,
+    );
+  });
+
+  it('seats a stool on its own top, which is all a stool is', () => {
+    const anchor = restAnchorsFor(stool, 'sit')[0];
+    expect(anchor?.surfaceY).toBeCloseTo(stool.height * REST.seat.stoolFraction, 5);
+  });
+
+  /*
+   * `REST.sitSink` is how far the `sit` clip holds his hips above his own
+   * origin, measured off the rig in a browser. Drop him by less and he
+   * perches with his feet level with the seat; by more and he is buried in
+   * it. Both have been shipped, so the relationship is held here.
+   */
+  it('drops him by the depth of a seated raccoon, not by a token sliver', () => {
+    expect(REST.sitSink).toBeGreaterThan(0.15);
+    expect(REST.sitSink).toBeLessThan(0.3);
+  });
+
   it('offers nowhere to sit on a fridge, so the standing point still wins', () => {
     expect(restAnchorsFor(objectOf('fridge'), 'sit')).toHaveLength(0);
     expect(restFrameFor(objectOf('fridge'), 'sit', 0)).toBeUndefined();

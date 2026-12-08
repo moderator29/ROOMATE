@@ -61,29 +61,55 @@ export const REST = {
   settleSeconds: 0.6,
   riseSeconds: 0.45,
   /**
-   * How far the raccoon's own origin drops below the surface it sits on.
+   * How far the raccoon's own origin drops below the surface he sits on.
    *
-   * Small, because the rigs carry a real `sit` clip and that clip already
-   * folds the legs and drops the hips from the root. The first number here
-   * was 0.34, reasoned from the fold rather than measured, and the
-   * screenshot showed a raccoon buried to the chest in the cushion. This is
-   * the sliver that stops him perching on top of it.
+   * Measured off the rig in a browser on 8 December, sitting on a dining
+   * chair in the flat: through the whole `sit` clip his hip bone is held
+   * 0.227 m above his own origin, and his lowest toe within four
+   * centimetres of it. So the origin that puts his backside **on** a seat
+   * is that same 0.227 m below the seat's surface, less a couple of
+   * centimetres of contact so there is no daylight under him.
+   *
+   * It was 0.05, reasoned rather than measured, and the founder
+   * photographed what 0.05 looks like: his hips 0.18 m above the surface
+   * they are meant to be resting on and his feet level with the seat, which
+   * in his own words was *"is leg is on top the chair not sitting down"*.
+   * Before that it was 0.34, also reasoned, and that buried him to the
+   * chest. The number is now a reading rather than an argument.
    */
-  sitSink: 0.05,
+  sitSink: 0.2,
   /**
-   * How far the origin floats over a mattress while lying on it. Same
-   * reasoning as `sitSink`: the `lie` clip lays the body out from the root,
-   * so this only lifts him clear of the sheet.
+   * How far the origin floats over a mattress while lying on it. The `lie`
+   * clip lays the body out from the root, so this only lifts him clear of
+   * the sheet. Not measured the way `sitSink` now is: nobody has yet read
+   * the `lie` clip off the rig.
    */
   lieLift: 0.04,
   /** Nose to tail while lying down, in metres. */
   lieLength: 0.95,
-  /** Seat height as a share of a chair's or a stool's own height. */
-  seatFraction: 0.78,
+  /**
+   * Where a seat's surface is, by the kind of thing it is.
+   *
+   * One share of the object's own height cannot answer this, and 0.78 of it
+   * answered it wrongly in both directions: a dining chair is 0.9 m tall
+   * because it has a **back**, and the slab you sit on is at 0.445 m, so
+   * the anchor was placed a quarter of a metre above the seat and the
+   * raccoon hovered over the chair. A stool has no back, and its whole
+   * height *is* its seat, so the same share buried him in it.
+   *
+   * `chairSurfaceY` is the top of the slab `props/kinds/living.ts` draws,
+   * and that file now reads this number rather than keeping its own copy,
+   * so the thing you see and the thing you are seated on cannot drift
+   * apart again. `stoolFraction` is a share of the stool's own height,
+   * which is where its top is.
+   */
+  seat: {
+    chairSurfaceY: 0.445,
+    chairSlab: 0.05,
+    stoolFraction: 1,
+  },
   /** The least gap between two raccoons sharing one piece of furniture. */
   seatGap: 0.8,
-  /** Degrees off the floor a sitting raccoon leans back into the cushion. */
-  sitLeanDeg: 6,
   /**
    * The part of the generated `sit` clip that is a raccoon sitting, in
    * seconds from the start of the clip and how long it runs.

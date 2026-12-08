@@ -22,7 +22,7 @@
 
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { DRIVE_VIEW, REST, vehicleKind } from '@roomate/content';
+import { DRIVE_VIEW, vehicleKind } from '@roomate/content';
 import {
   isParked,
   parkedAt,
@@ -167,7 +167,7 @@ export function DriveSeat({
     const door = exitSpot(next, kind);
     const seat = seatSpot(next, kind);
     const rest: RestFrame = {
-      origin: { x: seat.x, y: seatHeight(kind) - REST.sitSink - DRIVE_VIEW.seatDropM, z: seat.z },
+      origin: { x: seat.x, y: seatHeight(kind) - DRIVE_VIEW.seatDropM, z: seat.z },
       head: { x: seat.x, z: seat.z },
       facing: next.facing,
       pose: 'sit',

@@ -658,15 +658,22 @@ export const DRIVE_VIEW = {
   /** Metres above the road the camera aims while driving. */
   aimHeightM: 1.1,
   /**
-   * How far below the sim's eye line the driver's feet are put, in metres.
+   * How far below the sim's eye line the driver's own origin is put, in
+   * metres.
    *
    * `seatHeight` answers "how high does the driver see from", which is what
    * a camera wants; a rig is placed by its feet. The difference is the
    * depth of a seated raccoon, and without it he stands on the seat with
    * his head through the roof — which is what the first frame of
    * `docs/screens/driving/seated-844x390.png` showed.
+   *
+   * It is the whole distance, 0.22 of it here and 0.05 borrowed from
+   * `REST.sitSink` until 8 December. A cabin is not a dining chair and the
+   * two had no business sharing a number: measuring the flat's seats moved
+   * `sitSink` and silently dropped the driver through his own seat. The
+   * sum the driving frames were proved at is kept exactly.
    */
-  seatDropM: 0.22,
+  seatDropM: 0.27,
 } as const;
 
 export const GARAGE = {

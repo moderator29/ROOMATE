@@ -1576,3 +1576,55 @@ Five, cheapest first. None is in flight; all need a yes.
   a time of day, and the blending machinery that would carry four hour beds
   is already written and tested. Medium, and it is most of what "sound: not
   started" actually means indoors.
+
+## Flows lane, 8 December, the one-bar pass
+
+- **A breadcrumb instead of four nouns.** The map's level control still says
+  World / City / District / Building, which is a developer's word for an
+  address. `The Mainland › Riverside › Number 14`, each step tappable, would
+  navigate and say where you are in the same line, and would collapse a
+  two-by-two grid into one. Small, once the six steps in `travel.spec.ts`
+  that click those words are rewritten.
+- **Coastline, not rectangles.** The world plan now draws land on water, but
+  the land is still axis-aligned boxes. One hand-drawn path per city in
+  content — ten points each — would make the world read as a place rather
+  than a grid, and it costs nothing at runtime. Small.
+- **The hub you wait in.** Reference `17` is travel as somewhere you stand:
+  a shelter, a timetable board, a few people also waiting, and the vehicle
+  arriving. We have the fare, the minutes and the arrival; what is missing is
+  the two places a journey touches. Medium, and it needs the street lane.
+- **A fare that leaves the purse on screen.** The balance drops correctly and
+  the chip counts down, but the coins never travel. A coin arcing from the
+  purse to the fare line on the travel sheet, landing as the number changes,
+  is the one piece of `docs/FEEL.md` §8 travel still owes. Small.
+- **One bar, everywhere.** The flat now has a single top bar; the Jar, Work
+  and Shop screens still open with a panel each. Giving every screen the same
+  bar — where you are, what you hold, what time it is — would make the app
+  one product from the first second rather than from the second screen.
+  Medium.
+
+## Suggestions lane, 8 December, the phone
+
+- **The phone is mostly a view over systems that already pass their tests.**
+  `reviewSend`, `transfer`, the safety caps, the ledger with day groups and
+  search, and a server that resolves gift prices from its own content are all
+  built; none of it is reachable in the game. Framing pillar 3.4 as a surface
+  rather than a system is what makes it affordable. Medium.
+- **Toasts for what you did, the phone for what people did.** One line,
+  decided once, and it settles every future argument about which surface a
+  notice belongs on — and it gives the rule for free: a message needs an
+  author with a face, or it is a toast. Tiny, and it should go in
+  `docs/DECISIONS.md` the day somebody starts the phone.
+- **One face atlas for the whole game.** About thirty portraits at 160 square
+  in a single texture covers the cast, the regulars, the Landlord and the
+  keepers, for one draw call and a couple of hundred kilobytes — and it is
+  the first real use of pillar 3.9 rather than a 3D head posed per row.
+  Medium, and it unlocks nameplates, the picker and the social fan too.
+- **Reply latency from the routine, not from a timer.** A flatmate in the
+  kitchen answers in seconds; one on a long shift answers when the roster
+  frees them. It is a lookup against routines we already simulate, and it is
+  the cheapest evidence that the other end of a thread has a life. Small.
+- **A receipt as flat art you keep in the thread.** The ledger answers "what
+  happened to my money"; a torn paper slip with the handle, the note and the
+  amount answers "what did we do together", and it is the screenshot. Small
+  once the atlas from above exists.

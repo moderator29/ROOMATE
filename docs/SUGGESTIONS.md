@@ -3028,3 +3028,191 @@ so each one names the numbers it is arguing with.
      see the distance travelled in one scroll instead of in a report. It is
      the cheapest honest answer to the question he actually asked.
      *small* — `tests/e2e/street-shots.spec.ts`, `docs/screens/bench/`
+
+---
+
+# Batch 17 — the phone (376–389)
+
+Written 2026-12-08, late, after `docs/VISION.md`. Fourteen entries on
+**pillar 3.4** alone, because the coordinator is right that it is the
+connective tissue and right that nothing exists. From here every entry ends
+with the pillar it serves and which of the seven tests in `VISION.md` §4 it
+moves, so an entry that moves none can be spotted and dropped.
+
+**What I found before writing any of this, and it changes the shape of the
+batch.** Player-to-player money by username is *already built and tested* in
+`packages/sim/src/economy/` — `reviewSend` takes a wallet, a username, an
+amount, a note and a day and returns findings; `transfer` moves it between
+two wallets the server holds and refuses a send to yourself; `safety.ts`
+holds the caps; `TrailScreen.tsx` is a real ledger with day groups, totals
+and search over `history.ts`; `apps/server/src/rooms/social.ts` resolves gift
+prices from the server's own copy of `GIFTS` and says so in its header. None
+of it is reachable from the game (entries 179 and 181). So the phone is not a
+new system. **It is the surface that makes four built systems visible**, and
+that is why it is cheap and why it is first.
+
+376. **The phone is five thread types with five different rights of reply,
+     which is what stops it being a feed.** ★
+     Name them now, before anyone writes a component. **Flat** — a group
+     thread with every flatmate in it, replies from the phrase wheel.
+     **Friend** — one player, replies and money. **Landlord** — official,
+     *no right of reply at all*, which is the whole characterisation of him.
+     **Work** — an offer that can only be accepted or declined, never
+     answered. **Block** — the neighbours on your landing, read-often,
+     reply-rarely. A feed is one list of things that happened; threads with
+     different rights are five relationships.
+     *medium* — new `apps/client/src/screens/phone/`, `packages/content/src/social/`
+     *Pillar 3.4 — moves 4 (verbs), 5 (consequence), 7 (reads sideways).*
+
+377. **What arrives unprompted, and the one rule that keeps it from being
+     spam: never message a player about something they watched happen.** ★
+     If you are standing in the flat when the rent clears, the phone stays
+     silent — you saw it. The phone is for what happened **elsewhere, or
+     while you were away**: the rent cleared while you slept, a friend paid
+     you back, the shop wants someone Saturday, a flatmate found the sink
+     like that, a neighbour heard you at two in the morning, a regular saw
+     you at the market. One sender per beat, at most one unprompted message
+     per sim hour, and a sender who has nothing new says nothing.
+     *medium* — `packages/sim/src/`, `packages/content/src/social/`
+     *Pillar 3.4 — moves 5 (consequence), 6 (feedback).*
+
+378. **A game event becomes a message only if it has an author; otherwise it
+     is a toast.** ★
+     This is the line that divides the two surfaces we will otherwise fight
+     over for a month. *"Your rent cleared"* with no sender is a system
+     notice and belongs in `state/toasts.ts`, which already exists and
+     already queues. *"Rent's in. Don't make me ask next week."* from the
+     Landlord, with his portrait, is a character beat and belongs in the
+     phone. Rule: **toasts are for what you did, the phone is for what people
+     did.** Every message has a face or it is not a message.
+     *small* — `apps/client/src/state/toasts.ts`, `screens/phone/`
+     *Pillar 3.4 — moves 5 (consequence), 7 (reads sideways).*
+
+379. **In landscape the phone is a side rail and the game keeps running
+     behind it.** ★
+     390 pixels of height will not take a phone-shaped screen, and it should
+     not: a 64-pixel column of sender portraits with unread dots on the left
+     edge, the open thread as a 320-pixel column beside it, and the world
+     still lit, still moving and still walkable in the remaining 460. It uses
+     the side-rail form from entry 298 rather than a sheet, so opening your
+     phone is never the same as leaving the flat — which is exactly what
+     happens when you look at your phone.
+     *medium* — `apps/client/src/screens/phone/`, `ui/Sheet.module.css`
+     *Pillar 3.4 — moves 7 (reads sideways), 4 (verbs).*
+
+380. **Unread has to read from the world in one glance, without a badge on a
+     badge.** One mark, in the right-hand verb rail: the phone button lifts,
+     the newest sender's portrait peeks out from behind it, and a count
+     appears **only** when more than one person is waiting. A number beside
+     every thread and a number on the tab and a number on the button is three
+     numbers for one fact, and on a 390-pixel screen it is the difference
+     between a game and an inbox.
+     *small* — `apps/client/src/hud/Hud.tsx`, `screens/phone/`
+     *Pillar 3.4 — moves 7 (reads sideways), 6 (feedback).*
+
+381. **Typing, and the pause before a reply, taken from the routine rather
+     than from a random timer.** ★
+     A flatmate standing in the kitchen replies in four seconds. One on a
+     long shift replies when `CITIZEN_ROLES` and the roommate routines say
+     they are free, which may be two sim hours. A regular who is asleep
+     replies in the morning. The machinery is already there and deterministic
+     — this is the cheapest possible proof that the people on the other end
+     have lives of their own, and it is a lookup, not a simulation.
+     *medium* — `packages/sim/src/ai/`, `packages/content/src/roommates.ts`
+     *Pillar 3.4 — moves 5 (consequence), 6 (feedback).*
+
+382. **A reply is the social fan, not a text box.** ★
+     Reference `31` is the pattern and `packages/content/src/social/phrases
+     .ts` is already the content: three to five named choices with
+     consequences — agree, dodge, apologise, ask for more time, take the
+     shift. No free text means no moderation surface, no translation problem
+     and no keyboard over a 390-pixel screen, and it is more characterful
+     than anything a player would have typed. It also makes the phone the
+     same grammar as the in-world social fan from entry 310.
+     *medium* — `apps/client/src/screens/phone/`, `content/social/phrases.ts`
+     *Pillar 3.4 and 3.9 — moves 4 (verbs), 5 (consequence), 7 (reads sideways).*
+
+383. **Portraits are flat art, and this is the first thing that proves pillar
+     3.9.** ★
+     Nineteen cast members, eight regulars from entry 367, the Landlord and a
+     handful of keepers is about thirty faces at 160 by 160 in one atlas —
+     call it 200 KB, one texture, one draw call for every portrait in the
+     game. The alternative is posing and lighting a 3D head per thread row on
+     a phone. `VISION.md` §3.9 says 2D is cheaper, sharper and more
+     characterful, and a message thread is the exact place that stops being
+     an argument and becomes obvious.
+     *medium* — new `apps/client/public/assets/faces/`, `ui/Avatar.tsx`
+     *Pillar 3.9 — moves 2 (light), 3 (height), 7 (reads sideways).*
+
+384. **A receipt is a 2D object you keep, not a row in a table.** ★
+     `TrailScreen.tsx` is a genuinely good ledger and a ledger is not a
+     receipt. Draw one: a paper slip with a torn top edge, the handle, the
+     note, the amount, the time, and the Coin left after — shown once when
+     the send lands and then **kept in the thread**, so scrolling back
+     through a friendship scrolls back through what you paid each other for.
+     It is flat art, it is the same atlas discipline as 383, and it is the
+     thing a player screenshots.
+     *medium* — new `apps/client/src/screens/phone/Receipt.tsx`, `screens/TrailScreen.tsx`
+     *Pillars 3.3 and 3.9 — moves 5 (consequence), 6 (feedback), 7 (reads sideways).*
+
+385. **The phone is where the other side of a transfer becomes visible, and
+     the transfer is already built.** ★
+     `VISION.md` §3.3 asks that every transaction have two sides you can see.
+     `transfer` in `packages/sim/src/economy/wallet.ts` already debits one
+     wallet and credits the other with a note and a counterparty, and nothing
+     in the game ever shows the receiving end. *"paid you 40 for the pizza"*
+     arriving in their thread, with their portrait, with the purse ticking up
+     while you watch it, is the single highest-value thing the phone does —
+     and it is a view over state the server already holds.
+     *medium* — `apps/client/src/screens/phone/`, `state/jar.ts`
+     *Pillar 3.3 — moves 5 (consequence), 6 (feedback).*
+
+386. **Send belongs inside the thread; the typed handle stays for strangers.**
+     ★
+     `screens/SendScreen.tsx` is 361 lines that begin by asking a player to
+     type a handle belonging to somebody they are already looking at. In a
+     thread the recipient is known, so the flow is amount, note, confirm —
+     three fields down to two — with `SEND_GUARD` and the did-you-mean check
+     untouched, because those exist for mistyped strangers and a thread has
+     no mistyped strangers in it. Keep the full typed path on its own screen
+     for somebody you have never messaged.
+     *medium* — `apps/client/src/screens/SendScreen.tsx`, `screens/phone/`
+     *Pillar 3.3 — moves 4 (verbs), 7 (reads sideways).*
+
+387. **Write the money rule into the phone's protocol before a line of it
+     exists.** ★
+     `VISION.md` §5: a price is resolved server-side and never travels on a
+     client message. Concretely, for whoever builds this: a client may send
+     `{ threadId, kind: 'send', amountMinor, note }` — an amount **of the
+     sender's own money**, which the server re-reviews with `reviewSend`
+     against its own copy of the wallet and its own clock — and for anything
+     with a *price*, such as a shift offer's pay or a gift, it sends an **id
+     only** and the server reads the number out of content, exactly as
+     `rooms/social.ts` already does with `GIFTS`. Every message type gets a
+     zod schema in `packages/shared`. Getting this written down now is
+     cheaper than unpicking it later.
+     *small* — `packages/shared/src/`, `apps/server/src/rooms/social.ts`
+     *Pillar 3.3 — moves 5 (consequence).*
+
+388. **Coming back should be a conversation you scroll, never a "while you
+     were away" card.** ★
+     The messages that arrived while the player was gone belong in their own
+     threads, at their own real timestamps, with the phone opening on the
+     most recent — so returning to the game is reading what happened rather
+     than being briefed on it. A digest card is the admin version of the same
+     data and it throws away the one thing that made it feel like a life: who
+     said it, and when.
+     *medium* — `apps/client/src/screens/phone/`, `state/dayRecap.ts`
+     *Pillars 3.4 and 3.8 — moves 5 (consequence), 7 (reads sideways).*
+
+389. **Doing nothing is pleasant only if the phone is pleasant, and the phone
+     is what a player will open for no reason.** ★
+     `VISION.md` §3.8 says a life sim where idling is boring has failed, and
+     the sofa is where idling happens. So the phone earns an hour of polish
+     the rest of the interface does not: a thread list that scrolls with
+     weight and settles, portraits that blink on a slow random beat, the last
+     line of an opened thread fading up rather than appearing, a soft paper
+     sound on open and a lighter one on close. It is the most-opened surface
+     in the product and it should feel like the nicest one.
+     *medium* — `apps/client/src/screens/phone/`, `audio/sounds.ts`
+     *Pillars 3.8 and 3.10 — moves 6 (feedback), 7 (reads sideways).*

@@ -1,5 +1,19 @@
 # QUEUE: everything the founder has asked for, and where it stands
 
+> **STANDING ORDER, 2026-12-08: nothing is pushed to `main`.**
+>
+> His words: *"Don't push any work to main again for now until I say so
+> push them to working branch"*.
+>
+> Work still gets committed and pushed, to `demo-wallet-profile` only, as
+> often as it is green — losing a lane's work to a reclaimed container is
+> not a trade worth making. But `main` is what deploys to his live site,
+> and it stays where it is until he lifts this. `main` is currently at
+> `cfadd10`, the Batch A landing.
+>
+> This outranks any lane's judgement that something is ready, and it
+> outranks mine.
+
 He asked for this file directly:
 
 > any message I sent go back to it all and understand all flow around it and

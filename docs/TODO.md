@@ -3908,3 +3908,56 @@ and `placeStore.ts` mounts the destination *behind* the overlay rather
 than fading to black. Street, door, landing and flat are already places.
 What is missing is vertical space, three of six floors, and something to
 watch during a crossing.
+
+---
+
+## Lane S — the suggestions lane, which now builds (8 December, night)
+
+Five picked out of `docs/IDEAS.md` for the ratio of visible return to
+effort, built one at a time, each green and each committed on its own
+paths. Measured on this machine; no frame rate is claimed, because there
+is no GPU here.
+
+- [x] **The city is not all raccoons.** `CROWD_KINDS` held one row with the
+      whole townsfolk schema on it. Four rows now — raccoon at 30 of 106
+      weight, two kinds of townsfolk and one tailed neighbour — and the
+      renderer needed no change, because head shapes come from the rows
+      and a missing mask or tail is scaled to nothing. Measured at six in
+      the evening: 173 people out, of whom 32 are raccoons.
+- [x] **Somebody is out at four in the morning.** Every role was at a
+      `home` stop from 00:30 to 06:30, so the night street was empty by
+      construction. Two low-weight night roles, and the small-hours share
+      of the density curve lifted off 0.03 so the people who work nights
+      are actually drawn. Five people out at three, one of them within
+      twenty metres of the doorstep.
+- [x] **A queue at every counter.** Only the hall's four stalls were
+      `market` stations, so the grocer, the corner shop and the two street
+      stalls had keepers nobody walked to, and the hall's own door was not
+      a station at all. `VENUE_STOP_KIND` decides now: 4 counters to 9.
+- [x] **A ride and a journey you can watch.** Measured over every pair of
+      kerbs: the two furthest are 151 m, which is one sim minute, so every
+      ride in the game was the 1.4-second floor and every map journey the
+      1.2-second one. A ride's floor is now its own number, 5.5 s, and a
+      journey's is 4.5 s. No fare and no sim minute changed.
+- [x] **The street has an ear.** Out of doors there was no sound at all.
+      One synthesised bed, 40 kB, played at a gain taken from the hour's
+      crowd share and the day's weather, mounted on the shell beside
+      `useLifeInStep` and gated on standing in the district.
+- [x] **`heightScale` was read by nobody.** Found auditing the above: the
+      field had been on every kind since the kinds were written, so the new
+      townsfolk were raccoon-height townsfolk. One multiplication, after the
+      roll so the dice are untouched.
+
+**Next for this lane**, in order, with the reasons in `docs/IDEAS.md`:
+
+- [ ] **`nearBudget` is 10 and saturated.** 25 people within twenty metres
+      at the evening peak; ten of them have a mind, and queueing, sitting
+      and talking are all near-tier decisions. One number, after one
+      measurement of what a mind costs per tick.
+- [ ] **A rain bed**, now that the street has an ear and the weather is
+      already simulated end to end.
+- [ ] **Opening hours should reach the crowd.** Every venue has `hours`;
+      the crowd queues at four in the morning regardless.
+- [ ] **`pedestrians: 40` in `market-row.ts` is read by nobody.** Delete it
+      or wire it; a dead tuning number beside a live one is how two lanes
+      argue about density with two different figures.

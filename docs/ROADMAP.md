@@ -46,6 +46,7 @@ Last revised 2026-12-08, against the directive.
 | **Street furniture past the near tier** | Not started | W | `kit.ts` returns `[]` for mid distance |
 | **Every object on a street is a verb** | Not started | W | A bench you sit on, a bin, a crossing button |
 | **Night light: lit windows, signs, streetlights** | Not started | W | Directive §14. The largest visual gap |
+| Street ambience that follows the hour | Implemented | S | Out of doors had no sound at all. Gain from the crowd curve and the weather |
 | **Buildings you enter floor by floor** | Not started | W | One building has an inside today |
 | **Clutter at three heights indoors** | Not started | W | 6 of 111 objects above 1.6 m |
 | **Vertical interior space** | Not started | W | Never drawn one |
@@ -56,9 +57,9 @@ Last revised 2026-12-08, against the directive.
 | --- | --- | --- | --- |
 | Needs, decay, critical thresholds | Tested | W | — |
 | NPC goals, mood valence, grievances | Tested | W | — |
-| Townsfolk: same rig, different heads | Not started | W | Decided and dated, not built |
-| Crowd with a 24-hour density curve | Implemented | W | — |
-| **Queue stations where people wait** | Not started | W | `CROWD.queue` exists and is unused |
+| Townsfolk: same rig, different heads | Implemented | S | 4 kinds in `CROWD_KINDS`; raccoon is 30 of 106 weight |
+| Crowd with a 24-hour density curve | Implemented | W | Two night roles added: somebody is out at every hour |
+| Queue stations where people wait | Implemented | S | Counters to queue at: 4 to 9, measured. Queues are still rare: the near tier is 34 m |
 | **The action queue** | Not started | W | Directive §2A. Most transferable idea in the brief |
 | **Prank, Chat and Invite are animations** | Needs improvement | F | `Hud.tsx:78-109`. Three of six verbs are filler |
 | **A character physically does the thing** | Needs improvement | W | Directive §13. Walk to the sink, wash the plate |
@@ -95,6 +96,7 @@ Last revised 2026-12-08, against the directive.
 | Feature | Status | Lane | Next action |
 | --- | --- | --- | --- |
 | Fares, journeys, arrival | Implemented | W | — |
+| A ride and a journey you can watch | Implemented | S | Both were playing at their floor: 1.4 s and 1.2 s. Now 5.5 s and 4.5 s |
 | Journey card naming both ends | Implemented | F | — |
 | **Travel as a place you stand in** | Not started | W+F | A card today, not a scene |
 | **A terminal with a queue in it** | Not started | W | Directive §3C |

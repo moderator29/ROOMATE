@@ -1857,3 +1857,42 @@ Five, cheapest first. None is in flight; all need a yes.
   frame is population; people doing things beside you is the ten-mind near
   budget, which is already saturated at the evening peak. Today both are
   asked for with one number. Small, and worth deciding before either moves.
+
+## Suggestions lane, 8 December, the night it started building
+
+Written after building five of them. Each of these was found by opening the
+file next to the one I was changing, and each is measured here, not read.
+
+- **`nearBudget` is the cap that decides whether a player ever sees a queue.**
+  Measured on the real district at six in the evening: 173 people out, 25
+  within twenty metres of the doorstep — and ten of them at most have a mind,
+  because `CROWD.tiers.nearBudget` is 10. Queueing, sitting and talking are
+  all near-tier decisions, so the other fifteen walk past the counter they
+  are standing next to. Raising it to 18 is one number and it is the
+  difference between a street of people and a street of walkers; it wants one
+  measurement of the decision cost first, which is why it is a suggestion
+  rather than tonight's sixth commit. Small.
+- **`pedestrians: 40` in `market-row.ts` is read by nobody.** Grepped across
+  `packages`, `apps` and `tools`: the field is declared in the district's
+  dressing block and nothing anywhere reads it, while the crowd's real
+  population lives in `CROWD.population` at 300. A dead tuning number beside
+  a live one is how two lanes end up arguing about density with two different
+  figures. Delete it or wire it. Tiny.
+- **The town has nobody in it who is not bipedal.** `CROWD_KINDS` now holds
+  four kinds and all four stand upright on the same capsule, because the rig
+  is one. A dog or a cat on a street is a different silhouette entirely —
+  four short legs and a horizontal body — and it is the cheapest thing in the
+  directive's "people, animals and a diverse wider population" line that we
+  have not got. It is one more instanced body and one more pose table, not a
+  second rig. Medium.
+- **A rain bed, now that the street has an ear.** The weather already decides
+  density, pace, the sky, the fog and when the lamps come on, and the street
+  now plays a bed at a gain. Rain is one more eight-second loop and one more
+  gain taken from `WeatherDef.density`'s sibling — about forty kilobytes, and
+  the first time the weather will be audible. Small.
+- **A queue is the best evidence a shop is open, and the sim cannot see the
+  hours.** Every venue has `hours` with an opening and a closing minute, and
+  the crowd queues at its counter at four in the morning regardless. Passing
+  the station's opening hours through `crowdGroundFor` — or filtering them in
+  the routine — would mean the shutters and the crowd agree, which is one of
+  the twenty checks in the directive by name. Small.

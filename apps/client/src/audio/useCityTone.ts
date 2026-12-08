@@ -28,6 +28,13 @@ const INTERVAL_MS = 500;
 /** How much of the way to the new gain one reading travels. */
 const EASE = 0.22;
 
+/**
+ * Below this a bed is silent in practice, and an eased fade never quite
+ * reaches zero, so something has to call it. A thousandth of full scale is
+ * sixty decibels down: inaudible under anything else on the street.
+ */
+const SILENT = 0.001;
+
 export function useCityTone(): void {
   const gain = useRef(0);
   const rain = useRef(0);
@@ -51,15 +58,26 @@ export function useCityTone(): void {
        * have begun playing at all.
        */
       loopSound('toneStreet');
-      loopSound('toneRain');
       const clock = useGameStore.getState().clock;
       const hour = clockHour(clock) + (clock.minuteOfDay % 60) / 60;
       const weather = weatherOnDay(MARKET_ROW.seed, clock.day);
       const target = streetGain(hour, weather.density);
       gain.current += (target - gain.current) * EASE;
       setSoundGain('toneStreet', gain.current);
+      /*
+       * The rain is only started when there is rain to play. A dry day is
+       * most days, and a silent loop left running would hold a decoded
+       * voice open from the first tap to the last for nothing.
+       */
       const wet = rainGain(hour, weather.id);
+      if (wet > 0 || rain.current > SILENT) loopSound('toneRain');
       rain.current += (wet - rain.current) * EASE;
+      if (wet === 0 && rain.current <= SILENT) {
+        rain.current = 0;
+        setSoundGain('toneRain', 0);
+        stopSound('toneRain');
+        return;
+      }
       setSoundGain('toneRain', rain.current);
     };
 

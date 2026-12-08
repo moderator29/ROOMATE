@@ -174,3 +174,21 @@ entry. Controls on the edges, the middle of the screen left to the game, a
 rotate card when the phone is held upright. Every screen we have is built
 for a 390-wide portrait phone and has to be re-laid out for a 390-tall
 landscape one. That is the largest single piece of work in the project.
+
+---
+
+# Fourth batch: two more, 2026-12-08, and a study brief
+
+Six images. Three were a research table of studios, games and **what
+ROOMATE should study from each**. The first two columns cannot enter this
+repository; the third column is the value, and it is now `docs/STUDY.md` in
+full, grouped, with what each line means for us and an honest scorecard of
+where we stand against it. One image was a duplicate of `18`.
+
+| File | Take this |
+| --- | --- |
+| `35-checkin-hall-desks-queues.jpg` | A check-in hall from above: a row of desks each with its own small queue, groups scattered across the floor waiting, seating banks, planting between the desks, and a luggage belt along the back. **The queues are what make it a terminal.** Ours is a screen with a fare on it. |
+| `36-grand-lobby-double-height.jpg` | A double-height lobby: tall windows, a revolving door, a chandelier, armchairs in loose groups, a rug that defines a zone, luggage trolleys parked. One room, two storeys of air above it. Taken with `33`, this is the case for vertical interior space, which we have never drawn. |
+
+Read `docs/STUDY.md` beside this file. This one says what the references
+look like; that one says what to learn from them.

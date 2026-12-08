@@ -3597,3 +3597,51 @@ work through in order, not a lane that gets its own agent.
 - **The street camera.** Still open from this afternoon. Landscape makes
   it sharper, not softer: a head-height camera behind the character suits
   a wide short screen better than a fixed three-quarter one does.
+
+---
+
+# The study brief and the scorecard: 2026-12-08, latest
+
+He sent the research table and said it plainly:
+
+> you are in level two to me while I want level 10 … depth visuals matters
+> a lot so that's why frontend priority
+
+`docs/STUDY.md` is new and it is the answer to that. Two dozen things to
+study, grouped into six areas, each turned into what it means for us, and
+an honest scorecard at the bottom of where we actually stand. The studio
+and game names could not come into the repo; the study column is all of it
+that mattered and all of it is there.
+
+**The scorecard says the gap is four things: density, light, clutter and
+verbs.** None is expensive. All four are cheaper than modelling. That is
+the single most useful thing to come out of tonight.
+
+Two more references: `35` a check-in hall whose queues are what make it a
+terminal, `36` a double-height lobby making the case for vertical interior
+space.
+
+## Added to the queue, after landscape
+
+8. **Density pass on the street.** Reference `27` and STUDY §A. Parked
+   cars at uneven spacings, queued traffic, crossings on every arm, lamps,
+   trees, bins, bollards, people in both directions. The biggest single
+   visual gap in the game.
+9. **Every object on a street is a verb.** STUDY §A. A bench to sit on, a
+   bin, a cash point, a stall, a crossing button. Walking past furniture
+   is not the same as a street that answers.
+10. **Clutter at three heights, everywhere.** Reference `34` and STUDY §C.
+    Floor, waist, eye. A rug that is a shape. Plants at different sizes.
+    Nearly free and it is most of what "lived in" means.
+11. **Light placed from inside.** Reference `29`. Warm strips, a lit
+    screen, spill across a floor, deep shadow between. Placement, not lamp
+    models.
+12. **Vertical interior space.** References `33` and `36`. A double-height
+    room with a balcony over it. We have never drawn one.
+13. **A terminal with a queue in it.** References `30` and `35`. Desks,
+    their own small queues, seating banks, scattered waiting groups, a
+    belt. The queue is the whole thing.
+14. **Evidence, not props.** STUDY §B. Washing up in a sink, a bag by the
+    door, a chair pulled out. The room says what happened without text.
+15. **Three kinds of person in a service place.** STUDY §E. The one being
+    served, the one serving, the one waiting. We draw a keeper alone.

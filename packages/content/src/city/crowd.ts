@@ -290,8 +290,30 @@ export const LAMPS = {
   /** The lamp head itself, and the warmer pool it throws on the pavement. */
   warm: '#ffcf84',
   pool: '#ffae44',
-  radiusMetres: 3.1,
+  /**
+   * How wide the pool lies, and how hard.
+   *
+   * Three metres at four tenths was a smudge: reference
+   * `06-night-market-neon.png` reads because the light on the ground is the
+   * brightest thing in the lower half of the frame, not because the lamp
+   * head is visible. Measured by eye on the phone at 390x844, where the
+   * pavement is about four metres across in frame.
+   */
+  radiusMetres: 4.6,
+  poolOpacity: 0.62,
 } as const;
+
+/**
+ * The fill light out of doors, which is not the sun.
+ *
+ * A street at midnight lit only by `TIME_OF_DAY`'s moon-blue key reads as a
+ * power cut: every facade goes to near-black and the district's colours
+ * disappear, which is not what reference `06-night-market-neon.png` does.
+ * There the sky is dark, the pools are bright and the buildings are still
+ * *coloured*. So the ambient comes up as the sun goes down — it is the city
+ * glowing at itself, and it is one number rather than a post-process.
+ */
+export const OUTDOOR_FILL = { byDay: 0.18, byNight: 0.46 } as const;
 
 /**
  * The patch of shade a figure drops on the pavement.

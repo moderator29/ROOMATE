@@ -11,17 +11,17 @@
 import { useMemo, useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
 import {
-  groupByPart,
+  groupBy,
   planDistrict,
   planInstances,
   streetParts,
   type DistrictLayout,
   type DistrictPlan,
   type KitInstance,
-  type KitPart,
   type LodTuning,
 } from '@roomate/world';
-import { InstancedParts } from './InstancedParts.tsx';
+import { batchKeyOf, InstancedParts } from './InstancedParts.tsx';
+import { type Batch } from './districtMaterials.ts';
 import { DISTRICT_LOD } from './lodTuning.ts';
 
 interface DistrictViewProps {
@@ -31,6 +31,8 @@ interface DistrictViewProps {
   /** A moving viewer, read each frame. Wins over `viewer`. */
   readonly viewerRef?: { readonly current: { readonly x: number; readonly z: number } };
   readonly tuning?: LodTuning;
+  /** How far up the night is, 0 to 1. Lit windows and signs read it. */
+  readonly night?: number;
   /** Called whenever the plan changes, for the measurement overlay. */
   readonly onPlan?: (plan: DistrictPlan, instances: number) => void;
 }
@@ -40,9 +42,10 @@ export function DistrictView({
   viewer,
   viewerRef,
   tuning = DISTRICT_LOD,
+  night = 0,
   onPlan,
 }: DistrictViewProps): React.JSX.Element {
-  const ground = useMemo(() => groupByPart(streetParts(layout)), [layout]);
+  const ground = useMemo(() => groupBy(streetParts(layout), batchKeyOf), [layout]);
   const [plan, setPlan] = useState<DistrictPlan>(() => planDistrict(layout, viewer, tuning));
   const planRef = useRef(plan);
 
@@ -63,12 +66,12 @@ export function DistrictView({
   const parts = useMemo(() => {
     const instances = planInstances(layout, plan);
     onPlan?.(plan, instances.length + streetParts(layout).length);
-    return groupByPart(instances);
+    return groupBy(instances, batchKeyOf);
   }, [layout, plan, onPlan]);
 
   const draw = (groups: ReadonlyMap<string, readonly KitInstance[]>): React.JSX.Element[] =>
-    [...groups.entries()].map(([part, instances]) => (
-      <InstancedParts key={part} part={part as KitPart} instances={instances} />
+    [...groups.entries()].map(([batch, instances]) => (
+      <InstancedParts key={batch} batch={batch as Batch} instances={instances} night={night} />
     ));
 
   return (

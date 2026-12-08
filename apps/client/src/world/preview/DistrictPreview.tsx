@@ -14,7 +14,9 @@ import {
   HOME_BUILDING,
   LIGHTING,
   MARKET_ROW,
+  LAMPS,
   MARKET_ROW_MARKET,
+  getWeather,
   type WeatherId,
   SEED_PLACES,
   TRAVEL_MODES,
@@ -29,7 +31,7 @@ import {
   worldGraphFrom,
   type DistrictPlan,
 } from '@roomate/world';
-import { weatherOnDay } from '@roomate/sim';
+import { lampGlow, weatherOnDay } from '@roomate/sim';
 import { DistrictView } from '../DistrictView.tsx';
 import { MarketStalls } from '../MarketStalls.tsx';
 import { OutdoorLight } from '../OutdoorLight.tsx';
@@ -56,6 +58,7 @@ export function DistrictPreview(): React.JSX.Element {
   const graph = useMemo(() => worldGraphFrom(SEED_PLACES), []);
   const framing = (query('view') as Framing | null) ?? 'street';
   const hours = Number(query('hours') ?? '11');
+  const hour = Number.isFinite(hours) ? hours : 11;
   const day = Number(query('day') ?? '1');
   /* The day rolls its own sky; the harness can ask for a particular one. */
   const sky = useMemo<WeatherId>(() => {
@@ -65,6 +68,9 @@ export function DistrictPreview(): React.JSX.Element {
     return found ?? weatherOnDay(MARKET_ROW.seed, Number.isFinite(day) ? day : 1).id;
   }, [day]);
   const [life, setLife] = useState<CityLifeSample | null>(null);
+  /* How far up the night is; the district lights its windows and signs by it.
+     With the crowd off there is no clock, so the hour answers for itself. */
+  const [night, setNight] = useState(0);
   /* The measurement panel is a tool. A picture of the street does not want it. */
   const showPanel = query('panel') !== 'off';
   /* With the crowd and the lamps off, so the layer's own cost can be read. */
@@ -209,23 +215,25 @@ export function DistrictPreview(): React.JSX.Element {
         camera={{ fov: 42, near: 0.5, far: 900, position: camera }}
         onCreated={({ camera: cam }) => cam.lookAt(aim[0], aim[1], aim[2])}
       >
-        <OutdoorLight hours={Number.isFinite(hours) ? hours : 11} weather={sky} />
-        <DistrictView layout={layout} viewer={start} viewerRef={viewerRef} onPlan={onPlan} />
-        <MarketStalls layout={layout} market={MARKET_ROW_MARKET} />
-        <Traffic
-          lanes={lanes}
-          seed={layout.def.seed}
-          hours={Number.isFinite(hours) ? hours : 11}
-          parked={parked}
+        <OutdoorLight hours={hour} weather={sky} />
+        <DistrictView
+          layout={layout}
+          viewer={start}
+          viewerRef={viewerRef}
+          night={showLife ? night : lampGlow(hour, getWeather(sky), LAMPS.onHour, LAMPS.offHour)}
+          onPlan={onPlan}
         />
+        <MarketStalls layout={layout} market={MARKET_ROW_MARKET} />
+        <Traffic lanes={lanes} seed={layout.def.seed} hours={hour} parked={parked} />
         {showLife ? (
           <CityLife
             layout={layout}
             market={MARKET_ROW_MARKET}
             viewerRef={viewerRef}
-            hours={Number.isFinite(hours) ? hours : 11}
+            hours={hour}
             day={Number.isFinite(day) ? day : 1}
             weather={sky}
+            onNight={setNight}
             onSample={setLife}
           />
         ) : null}
@@ -290,6 +298,10 @@ export function DistrictPreview(): React.JSX.Element {
                   ? `${life.counts.near} near, ${life.counts.middle} mid, ${life.counts.far} far, ${life.counts.indoors} in`
                   : '—'}
               </dd>
+            </div>
+            <div>
+              <dt>Night</dt>
+              <dd>{night.toFixed(2)}</dd>
             </div>
             <div>
               <dt>Lamps</dt>

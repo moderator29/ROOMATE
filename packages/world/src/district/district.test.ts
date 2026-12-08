@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { MARKET_ROW } from '@roomate/content';
 import { generateDistrict } from './generate.js';
 import { buildingParts, streetParts, type KitInstance } from './kit.js';
-import { cellInstances, groupByPart, planDistrict, planInstances } from './streaming.js';
+import { cellInstances, groupBy, planDistrict, planInstances } from './streaming.js';
 import type { DistrictDef } from './types.js';
 
 const def: DistrictDef = MARKET_ROW;
@@ -116,7 +116,7 @@ describe('the budget, measured', () => {
   it('draws the whole visible district in under forty draw calls', () => {
     const plan = planDistrict(layout, { x: 0, z: -10 }, TUNING);
     const instances = planInstances(layout, plan);
-    const groups = groupByPart(instances);
+    const groups = groupBy(instances, (instance) => instance.part);
     // One InstancedMesh per part type, whatever the number of buildings.
     expect(groups.size).toBeLessThanOrEqual(20);
     expect(triangles(instances)).toBeLessThan(150_000);
@@ -130,9 +130,15 @@ describe('the budget, measured', () => {
 });
 
 describe('the ground', () => {
-  it('draws the whole street grid in two dozen boxes', () => {
+  it('lays a slab per carriageway, a kerbed pavement per block, and paint', () => {
     const ground = streetParts(layout);
-    expect(ground.length).toBe(layout.streets.length + layout.blocks.length);
-    expect(groupByPart(ground).size).toBe(2);
+    const kinds = groupBy(ground, (instance) => instance.part);
+    expect(kinds.get('road')?.length).toBe(layout.streets.length);
+    expect(kinds.get('pavement')?.length).toBe(layout.blocks.length);
+    /* Dashes, gutters and crossings: a road reads as a road from its paint
+       (`docs/refs/city/05-busy-junction-crossings.png`), and all of it
+       batches with every other solid box in the street. */
+    expect(kinds.get('marking')?.length ?? 0).toBeGreaterThan(200);
+    expect(kinds.size).toBe(3);
   });
 });

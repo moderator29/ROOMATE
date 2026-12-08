@@ -49,6 +49,14 @@ export interface DistrictPalette {
   readonly glass: string;
   readonly awnings: readonly string[];
   readonly foliage: readonly string[];
+  /** Paint on the road: centre dashes, crossings, the gutter line. */
+  readonly paint: string;
+  /**
+   * What lights up after dark: a window with somebody in, a shop sign, a
+   * lamp head. The generator spreads these over the frontages, so a street
+   * at night is a run of different warms rather than one colour repeated.
+   */
+  readonly nightGlow: readonly string[];
 }
 
 /**

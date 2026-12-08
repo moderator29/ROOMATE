@@ -18,7 +18,7 @@ import {
   type KitInstance,
   type MarketDef,
 } from '@roomate/world';
-import { InstancedParts } from './InstancedParts.tsx';
+import { InstancedKit } from './InstancedParts.tsx';
 
 interface MarketStallsProps {
   readonly layout: DistrictLayout;
@@ -75,8 +75,7 @@ export function MarketStalls({ layout, market }: MarketStallsProps): React.JSX.E
 
   return (
     <group>
-      <InstancedParts part="stall" instances={instances.stalls} />
-      <InstancedParts part="awning" instances={instances.awnings} />
+      <InstancedKit instances={[...instances.stalls, ...instances.awnings]} />
     </group>
   );
 }

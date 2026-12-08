@@ -20,7 +20,7 @@
 
 import { useMemo } from 'react';
 import type { DistrictLayout, KitInstance } from '@roomate/world';
-import { InstancedParts } from '../InstancedParts.tsx';
+import { InstancedKit } from '../InstancedParts.tsx';
 import { streetCounters } from './stands.ts';
 
 interface VenueCountersProps {
@@ -92,78 +92,77 @@ export function VenueCounters({ layout }: VenueCountersProps): React.JSX.Element
       const furnished = venue.kind !== 'market';
 
       if (furnished) {
-      counters.push({
-        part: 'stall',
-        x,
-        y: COUNTER_TOP / 2,
-        z,
-        rotationY: facing,
-        tiltX: 0,
-        sx: width,
-        sy: COUNTER_TOP,
-        sz: 0.9,
-        colour: trim,
-      });
-
-      /*
-       * A shallow canopy over the counter, not a roof over the whole stall.
-       * The first one reached from the facade out past the counter, and at
-       * this camera's angle it simply became a lid: the keeper stood under
-       * it and could not be seen at all, which left every shop reading as a
-       * painted slab with a name on it. It covers the goods now, and the
-       * person serving stands in daylight between it and his own shopfront.
-       */
-      const canopyAt = at(0.95);
-      awnings.push({
-        part: 'awning',
-        x: canopyAt.x,
-        y: AWNING_AT,
-        z: canopyAt.z,
-        rotationY: facing,
-        tiltX: -0.16,
-        sx: width + 0.5,
-        sy: 0.14,
-        sz: 1.1,
-        colour: canopy,
-      });
-
-      /* The name board, flat on the shopfront above the canopy. */
-      const boardAt = at(-1.05);
-      signs.push({
-        part: 'sign',
-        x: boardAt.x,
-        y: SIGN_AT,
-        z: boardAt.z,
-        rotationY: facing,
-        tiltX: 0,
-        sx: width - 0.2,
-        sy: 0.46,
-        sz: 0.14,
-        colour: outfit,
-      });
-
-      /*
-       * Two legs at the canopy's front corners. Without them the canopy was
-       * a coloured plate hanging in the air over a counter, which is what
-       * made the whole row read as slabs rather than as shops.
-       */
-      const legOut = at(1.42);
-      for (const side of [-1, 1]) {
-        const half = ((width + 0.5) / 2 - 0.12) * side;
-        bodies.push({
-          part: 'post',
-          x: legOut.x + tangent.x * half,
-          y: LEG_HIGH / 2,
-          z: legOut.z + tangent.z * half,
+        counters.push({
+          part: 'stall',
+          x,
+          y: COUNTER_TOP / 2,
+          z,
           rotationY: facing,
           tiltX: 0,
-          sx: 0.12,
-          sy: LEG_HIGH,
-          sz: 0.12,
+          sx: width,
+          sy: COUNTER_TOP,
+          sz: 0.9,
+          colour: trim,
+        });
+
+        /*
+         * A shallow canopy over the counter, not a roof over the whole stall.
+         * The first one reached from the facade out past the counter, and at
+         * this camera's angle it simply became a lid: the keeper stood under
+         * it and could not be seen at all, which left every shop reading as a
+         * painted slab with a name on it. It covers the goods now, and the
+         * person serving stands in daylight between it and his own shopfront.
+         */
+        const canopyAt = at(0.95);
+        awnings.push({
+          part: 'awning',
+          x: canopyAt.x,
+          y: AWNING_AT,
+          z: canopyAt.z,
+          rotationY: facing,
+          tiltX: -0.16,
+          sx: width + 0.5,
+          sy: 0.14,
+          sz: 1.1,
           colour: canopy,
         });
-      }
 
+        /* The name board, flat on the shopfront above the canopy. */
+        const boardAt = at(-1.05);
+        signs.push({
+          part: 'sign',
+          x: boardAt.x,
+          y: SIGN_AT,
+          z: boardAt.z,
+          rotationY: facing,
+          tiltX: 0,
+          sx: width - 0.2,
+          sy: 0.46,
+          sz: 0.14,
+          colour: outfit,
+        });
+
+        /*
+         * Two legs at the canopy's front corners. Without them the canopy was
+         * a coloured plate hanging in the air over a counter, which is what
+         * made the whole row read as slabs rather than as shops.
+         */
+        const legOut = at(1.42);
+        for (const side of [-1, 1]) {
+          const half = ((width + 0.5) / 2 - 0.12) * side;
+          bodies.push({
+            part: 'post',
+            x: legOut.x + tangent.x * half,
+            y: LEG_HIGH / 2,
+            z: legOut.z + tangent.z * half,
+            rotationY: facing,
+            tiltX: 0,
+            sx: 0.12,
+            sy: LEG_HIGH,
+            sz: 0.12,
+            colour: canopy,
+          });
+        }
       }
 
       /*
@@ -209,11 +208,15 @@ export function VenueCounters({ layout }: VenueCountersProps): React.JSX.Element
 
   return (
     <group name="venue-counters">
-      <InstancedParts part="stall" instances={parts.counters} />
-      <InstancedParts part="awning" instances={parts.awnings} />
-      <InstancedParts part="sign" instances={parts.signs} />
-      <InstancedParts part="post" instances={parts.bodies} />
-      <InstancedParts part="crown" instances={parts.heads} />
+      <InstancedKit
+        instances={[
+          ...parts.counters,
+          ...parts.awnings,
+          ...parts.signs,
+          ...parts.bodies,
+          ...parts.heads,
+        ]}
+      />
     </group>
   );
 }

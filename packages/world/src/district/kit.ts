@@ -34,7 +34,15 @@ export type KitPart =
   | 'bench'
   | 'bin'
   | 'planter'
-  | 'stall';
+  | 'stall'
+  /** Paint on the road: centre dashes, crossing stripes, the gutter line. */
+  | 'marking'
+  /**
+   * Anything that lights up after dark — a window with somebody behind it,
+   * a shop sign, a lamp head. Drawn unlit and only once the lamps are on,
+   * so it costs nothing at all by day and one draw call at night.
+   */
+  | 'glow';
 
 /** One box. The renderer turns a list of these into instanced meshes. */
 export interface KitInstance {
@@ -86,32 +94,124 @@ function place(
   };
 }
 
-const GLASS_INSET = 0.07;
+/**
+ * Glass sits **on** the wall, not in it.
+ *
+ * It used to be inset seven centimetres with a ten-centimetre thickness,
+ * which puts the whole pane two centimetres *behind* the facade: every
+ * window, every shopfront and every door in this district has been sealed
+ * inside its own building since the kit was written, and that — not the
+ * palette and not the polygon count — is why
+ * `docs/screens/lane2/street-390x844.png` is a wall with two white bands on
+ * it and nothing at all at eye level. A pane now straddles the surface, so
+ * half of it stands out, and a lit pane stands clear of the glass again.
+ */
+const GLASS_THICKNESS = 0.12;
+/** How far a lit pane stands proud of the glass it covers, in metres. */
+const GLOW_PROUD = 0.09;
+const GLOW_THICKNESS = 0.06;
 
-function windowsOf(building: BuildingRecord, glass: string): KitInstance[] {
+/** Road paint, in metres. Measured by eye against reference 05, not copied. */
+const PAINT_Y = 0.045;
+const GUTTER_Y = 0.043;
+const DASH = 2.2;
+const GAP = 2.6;
+const LINE = 0.22;
+const BAR = 0.52;
+const BAR_GAP = 0.46;
+const CROSSING_DEPTH = 2.4;
+
+/**
+ * A stable number in 0..1 for a named feature of a building.
+ *
+ * The kit takes no RNG — it is a pure function of the record — but a street
+ * where every window is lit reads as an office block and one where none is
+ * reads as a power cut. So which pane has somebody behind it is a hash of
+ * its own name, which is the same answer on every device and the same
+ * answer every night.
+ */
+function bitOf(name: string): number {
+  let hash = 2_166_136_261;
+  for (let i = 0; i < name.length; i += 1) {
+    hash ^= name.charCodeAt(i);
+    hash = Math.imul(hash, 16_777_619);
+  }
+  return ((hash >>> 0) % 1024) / 1024;
+}
+
+/** The warm this feature burns, picked from the district's own night palette. */
+function glowOf(palette: readonly string[], name: string): string {
+  const first = palette[0] ?? '#ffd98a';
+  const index = Math.floor(bitOf(`${name}:hue`) * palette.length);
+  return palette[Math.min(palette.length - 1, index)] ?? first;
+}
+
+/** How many of a facade's panes have somebody behind them after dark. */
+const LIT_SHARE = 0.46;
+
+function windowsOf(
+  building: BuildingRecord,
+  glass: string,
+  nightGlow: readonly string[],
+): KitInstance[] {
   const out: KitInstance[] = [];
   const shopGround =
     building.archetype === 'shophouse' ||
     building.archetype === 'kiosk' ||
     building.archetype === 'hall';
   const firstFloor = shopGround ? 1 : 0;
-  const stride = building.width / building.windowCols;
-  const windowWidth = Math.min(1.3, stride * 0.55);
   const windowHeight = Math.min(1.5, building.floorHeight * 0.5);
 
-  for (let floor = firstFloor; floor < building.floors; floor += 1) {
-    const y = floor * building.floorHeight + building.floorHeight * 0.55;
-    for (let col = 0; col < building.windowCols; col += 1) {
-      const u = -building.width / 2 + stride * (col + 0.5);
-      const size = { sx: windowWidth, sy: windowHeight, sz: 0.1 };
-      out.push(
-        place('window', building, { u, y, v: building.depth / 2 - GLASS_INSET }, size, glass),
-      );
-      out.push(
-        place('window', building, { u, y, v: -building.depth / 2 + GLASS_INSET }, size, glass),
-      );
+  /*
+   * All four walls, not two.
+   *
+   * Until today a building had panes on its front and its back and blank
+   * slabs down both sides — and looking along a street is looking at
+   * exactly those sides, so a street at night was a corridor of windowless
+   * grey. References 05, 07 and 11 all read from the flanks as much as from
+   * the frontages. A side wall costs matrices, not draw calls.
+   */
+  const faces: readonly { readonly along: number; readonly out: number; readonly turn: boolean }[] =
+    [
+      { along: building.width, out: building.depth / 2, turn: false },
+      { along: building.width, out: -building.depth / 2, turn: false },
+      { along: building.depth, out: building.width / 2, turn: true },
+      { along: building.depth, out: -building.width / 2, turn: true },
+    ];
+
+  faces.forEach((face, faceIndex) => {
+    const cols = Math.max(1, Math.round(building.windowCols * (face.along / building.width)));
+    const stride = face.along / cols;
+    const windowWidth = Math.min(1.3, stride * 0.55);
+    const sign = face.out >= 0 ? 1 : -1;
+    /* On the surface, straddling it: half the pane stands out of the wall. */
+    const onWall = face.out;
+
+    for (let floor = firstFloor; floor < building.floors; floor += 1) {
+      const y = floor * building.floorHeight + building.floorHeight * 0.55;
+      for (let col = 0; col < cols; col += 1) {
+        const along = -face.along / 2 + stride * (col + 0.5);
+        const size = face.turn
+          ? { sx: GLASS_THICKNESS, sy: windowHeight, sz: windowWidth }
+          : { sx: windowWidth, sy: windowHeight, sz: GLASS_THICKNESS };
+        const at = face.turn ? { u: onWall, y, v: along } : { u: along, y, v: onWall };
+        out.push(place('window', building, at, size, glass));
+
+        /* Somebody is in, or they are not. Reference 06 is lit windows in a
+           dark facade, never a wall of them. */
+        const name = `${building.id}:${faceIndex}:${floor}:${col}`;
+        if (bitOf(name) < LIT_SHARE) {
+          const pane = face.turn
+            ? { sx: GLOW_THICKNESS, sy: windowHeight * 0.94, sz: windowWidth * 0.94 }
+            : { sx: windowWidth * 0.94, sy: windowHeight * 0.94, sz: GLOW_THICKNESS };
+          const proud = face.turn
+            ? { u: onWall + sign * GLOW_PROUD, y, v: along }
+            : { u: along, y, v: onWall + sign * GLOW_PROUD };
+          out.push(place('glow', building, proud, pane, glowOf(nightGlow, name)));
+        }
+      }
     }
-  }
+  });
   return out;
 }
 
@@ -123,6 +223,7 @@ export function buildingParts(
   building: BuildingRecord,
   tier: LodTier,
   glass: string,
+  nightGlow: readonly string[] = [],
 ): readonly KitInstance[] {
   const height = building.floors * building.floorHeight;
   if (height <= 0) return [];
@@ -171,9 +272,23 @@ export function buildingParts(
       place(
         'shopfront',
         building,
-        { u: 0, y: building.floorHeight * 0.52, v: building.depth / 2 - GLASS_INSET },
-        { sx: building.width * 0.82, sy: building.floorHeight * 0.62, sz: 0.1 },
+        { u: 0, y: building.floorHeight * 0.52, v: building.depth / 2 },
+        { sx: building.width * 0.82, sy: building.floorHeight * 0.62, sz: GLASS_THICKNESS },
         glass,
+      ),
+    );
+    /*
+     * A shop with the lights on. This is the single thing that makes a dark
+     * street read as a place people are in rather than a street at 4 a.m.:
+     * reference 06's whole lower half is light spilling out of frontages.
+     */
+    out.push(
+      place(
+        'glow',
+        building,
+        { u: 0, y: building.floorHeight * 0.52, v: building.depth / 2 + GLOW_PROUD },
+        { sx: building.width * 0.78, sy: building.floorHeight * 0.58, sz: GLOW_THICKNESS },
+        glowOf(nightGlow, `${building.id}:front`),
       ),
     );
   }
@@ -185,9 +300,9 @@ export function buildingParts(
       {
         u: shopGround ? building.width * 0.5 - 0.75 : 0,
         y: 1.05,
-        v: building.depth / 2 - 0.04,
+        v: building.depth / 2 + 0.05,
       },
-      { sx: 1.1, sy: 2.1, sz: 0.14 },
+      { sx: 1.1, sy: 2.1, sz: 0.2 },
       building.trim,
     ),
   );
@@ -203,15 +318,39 @@ export function buildingParts(
           {
             u: 0,
             y: floor * building.floorHeight + building.floorHeight * 0.55,
-            v: building.depth / 2 - GLASS_INSET,
+            v: building.depth / 2,
           },
-          { sx: building.width * 0.72, sy: Math.min(1.4, building.floorHeight * 0.45), sz: 0.08 },
+          {
+            sx: building.width * 0.72,
+            sy: Math.min(1.4, building.floorHeight * 0.45),
+            sz: GLASS_THICKNESS,
+          },
           glass,
         ),
       );
+      const band = `${building.id}:${floor}:band`;
+      if (bitOf(band) < LIT_SHARE) {
+        out.push(
+          place(
+            'glow',
+            building,
+            {
+              u: 0,
+              y: floor * building.floorHeight + building.floorHeight * 0.55,
+              v: building.depth / 2 + GLOW_PROUD,
+            },
+            {
+              sx: building.width * 0.68,
+              sy: Math.min(1.4, building.floorHeight * 0.45) * 0.9,
+              sz: GLOW_THICKNESS,
+            },
+            glowOf(nightGlow, band),
+          ),
+        );
+      }
     }
   } else {
-    out.push(...windowsOf(building, glass));
+    out.push(...windowsOf(building, glass, nightGlow));
   }
 
   if (building.awning !== null) {
@@ -229,17 +368,27 @@ export function buildingParts(
   }
 
   if (building.sign !== null) {
+    const signWidth = Math.min(3.2, building.width * 0.55);
+    const signY = Math.min(height - 0.4, building.floorHeight * 1.12);
     out.push(
       place(
         'sign',
         building,
-        {
-          u: 0,
-          y: Math.min(height - 0.4, building.floorHeight * 1.12),
-          v: building.depth / 2 + 0.12,
-        },
-        { sx: Math.min(3.2, building.width * 0.55), sy: 0.56, sz: 0.14 },
+        { u: 0, y: signY, v: building.depth / 2 + 0.12 },
+        { sx: signWidth, sy: 0.56, sz: 0.14 },
         building.sign,
+      ),
+    );
+    /* The board's face, lit. A sign that does not light is a sign you
+       cannot read from across the road, which is reference 07's whole
+       argument for signage. */
+    out.push(
+      place(
+        'glow',
+        building,
+        { u: 0, y: signY, v: building.depth / 2 + 0.12 + 0.08 },
+        { sx: signWidth * 0.86, sy: 0.38, sz: 0.06 },
+        glowOf(nightGlow, `${building.id}:sign`),
       ),
     );
   }
@@ -321,6 +470,8 @@ export function dressingParts(
       return [
         box('post', item, 2 * s, { sx: 0.16, sy: 4 * s, sz: 0.16 }, metal),
         box('crown', item, 4 * s, { sx: 0.5, sy: 0.3, sz: 0.5 }, '#f2e2b8'),
+        /* The bulb, which only exists once the lamps are on. */
+        box('glow', item, 4 * s, { sx: 0.56, sy: 0.22, sz: 0.56 }, '#ffd98a'),
       ];
     case 'bench':
       return tier === 'near'
@@ -361,23 +512,100 @@ export function dressingParts(
  * draw calls rather than in a mesh somebody has to author.
  */
 export function streetParts(layout: DistrictLayout): readonly KitInstance[] {
-  const { road, pavement } = layout.def.palette;
+  const { road, pavement, paint } = layout.def.palette;
   const out: KitInstance[] = [];
+
+  const flat = (
+    part: KitPart,
+    x: number,
+    z: number,
+    sx: number,
+    sz: number,
+    colour: string,
+    y = PAINT_Y,
+  ): KitInstance => ({ part, x, y, z, rotationY: 0, tiltX: 0, sx, sy: 0.02, sz, colour });
 
   for (const street of layout.streets) {
     const alongX = street.axis === 'x';
+    const midX = (street.from.x + street.to.x) / 2;
+    const midZ = (street.from.z + street.to.z) / 2;
+    const length = alongX ? street.to.x - street.from.x : street.to.z - street.from.z;
     out.push({
       part: 'road',
-      x: (street.from.x + street.to.x) / 2,
+      x: midX,
       y: 0.02,
-      z: (street.from.z + street.to.z) / 2,
+      z: midZ,
       rotationY: 0,
       tiltX: 0,
-      sx: alongX ? street.to.x - street.from.x : street.width,
+      sx: alongX ? length : street.width,
       sy: 0.04,
-      sz: alongX ? street.width : street.to.z - street.from.z,
+      sz: alongX ? street.width : length,
       colour: road,
     });
+
+    /*
+     * The centre line, dashed.
+     *
+     * Reference 05's road is a road before you have looked at a single
+     * vehicle on it, and the reason is paint: a dashed centre line, stop
+     * bars and crossings. Ours was a flat grey carpet. Dashes are instanced
+     * boxes two centimetres thick lying on the tarmac, so the whole
+     * district's paint costs no draw call of its own at all — it batches
+     * with every other solid box in the street.
+     */
+    const dashes = Math.max(1, Math.floor(length / (DASH + GAP)));
+    for (let i = 0; i < dashes; i += 1) {
+      const along = street.from[alongX ? 'x' : 'z'] + (i + 0.5) * (length / dashes);
+      out.push(
+        alongX
+          ? flat('marking', along, midZ, DASH, LINE, paint)
+          : flat('marking', midX, along, LINE, DASH, paint),
+      );
+    }
+
+    /* The gutter: a darker line where the tarmac meets the kerb, both sides. */
+    const half = street.width / 2 - 0.3;
+    for (const side of [-1, 1]) {
+      out.push(
+        alongX
+          ? flat('marking', midX, midZ + half * side, length, 0.22, road, GUTTER_Y)
+          : flat('marking', midX + half * side, midZ, 0.22, length, road, GUTTER_Y),
+      );
+    }
+  }
+
+  /*
+   * Crossings, on every arm of every junction.
+   *
+   * A junction is where two carriageways meet, which the generator already
+   * knows; the crossing is a ladder of bars laid a stride back from it, and
+   * it is the one piece of street furniture that tells a player on foot
+   * where they are expected to walk.
+   */
+  for (const street of layout.streets) {
+    const alongX = street.axis === 'x';
+    for (const other of layout.streets) {
+      if (other.axis === street.axis) continue;
+      const crossAt = alongX ? other.from.x : other.from.z;
+      const spanFrom = alongX ? street.from.x : street.from.z;
+      const spanTo = alongX ? street.to.x : street.to.z;
+      if (crossAt < spanFrom + 2 || crossAt > spanTo - 2) continue;
+      const centre = alongX ? (street.from.z + street.to.z) / 2 : (street.from.x + street.to.x) / 2;
+      const back = other.width / 2 + 1.5;
+      for (const side of [-1, 1]) {
+        const at = crossAt + back * side;
+        if (at < spanFrom || at > spanTo) continue;
+        const bars = Math.max(2, Math.floor(street.width / (BAR + BAR_GAP)));
+        for (let i = 0; i < bars; i += 1) {
+          const across = centre - street.width / 2 + (i + 0.5) * (street.width / bars);
+          out.push(
+            alongX
+              ? flat('marking', at, across, CROSSING_DEPTH, BAR, paint)
+              : flat('marking', across, at, BAR, CROSSING_DEPTH, paint),
+          );
+        }
+      }
+    }
   }
 
   const kerb = layout.def.grid.pavement;
@@ -402,4 +630,49 @@ export function streetParts(layout: DistrictLayout): readonly KitInstance[] {
 /** The quarter turn a facing is, for anything outside this module. */
 export function facingRadians(facing: Facing): number {
   return rotationOf(facing);
+}
+
+/** A patch of light lying on the ground, in district metres. */
+export interface LightPool {
+  readonly id: string;
+  readonly x: number;
+  readonly z: number;
+  /** Metres. A shop throws a wider, softer patch than a lamp does. */
+  readonly radius: number;
+  readonly strength: number;
+}
+
+/**
+ * Everywhere the street is lit from, once the lamps are on.
+ *
+ * Lamps throw a round pool under themselves; a lit shopfront throws a wider
+ * one over the pavement in front of it, which is most of what reference
+ * `06-night-market-neon.png` is made of — the bright things in that frame
+ * are the ground outside the shops, not the shops. Both go into one
+ * instanced mesh, so the whole district's light costs one draw call.
+ */
+export function lightPools(layout: DistrictLayout, lampRadius: number): readonly LightPool[] {
+  const out: LightPool[] = [];
+  for (const item of layout.dressing) {
+    if (item.kind !== 'lamp') continue;
+    out.push({ id: item.id, x: item.x, z: item.z, radius: lampRadius, strength: 1 });
+  }
+  for (const building of layout.buildings) {
+    const shopGround =
+      building.archetype === 'shophouse' ||
+      building.archetype === 'kiosk' ||
+      building.archetype === 'hall';
+    if (!shopGround) continue;
+    const angle = rotationOf(building.facing);
+    /* A pace and a half out from the glass, which is where the light lands. */
+    const reach = building.depth / 2 + 1.5;
+    out.push({
+      id: `front-${building.id}`,
+      x: building.x + Math.sin(angle) * reach,
+      z: building.z + Math.cos(angle) * reach,
+      radius: Math.max(3.4, Math.min(7, building.width * 0.6)),
+      strength: 0.85,
+    });
+  }
+  return out;
 }

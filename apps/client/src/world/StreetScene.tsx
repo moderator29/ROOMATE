@@ -18,23 +18,18 @@
  * is exactly what `registerWorldFrame` exists to prevent.
  */
 
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { NeutralToneMapping } from 'three';
-import {
-  CAMERA,
-  DEFAULT_HOUR,
-  LIGHTING,
-  MARKET_ROW_MARKET,
-  type CharacterId,
-} from '@roomate/content';
-import { weatherOnDay, type MoverState } from '@roomate/sim';
+import { CAMERA, LIGHTING, MARKET_ROW_MARKET, type CharacterId } from '@roomate/content';
+import { clockHour, createClock, weatherOnDay, type MoverState } from '@roomate/sim';
 import { CameraRig } from '../scene/CameraRig.tsx';
 import { cameraOffset } from '../scene/cameraFraming.ts';
 import { registerWorldFrame } from '../scene/cameraView.ts';
 import { LocalPlayer } from '../scene/LocalPlayer.tsx';
 import type { Motion } from '../scene/CharacterRig.tsx';
 import type { InputSource } from '../input/useInput.ts';
+import { useGameStore } from '../game/store.ts';
 import { AdaptiveQuality } from '../perf/AdaptiveQuality.tsx';
 import { perfStats } from '../perf/stats.ts';
 import { DistrictView } from './DistrictView.tsx';
@@ -76,7 +71,21 @@ export function StreetScene({
   motionRef,
   children,
 }: StreetSceneProps): React.JSX.Element {
-  const hour = hours ?? DEFAULT_HOUR;
+  /*
+   * The street keeps the game's own clock.
+   *
+   * It used to be `DEFAULT_HOUR` and day one, for ever: the sun never moved,
+   * the lamps never came on and the district's windows were never lit,
+   * however long a player stayed out — which is `docs/SUGGESTIONS.md` 100
+   * and half of what "night view" means in the founder's note. The flat has
+   * read this clock since it had one; now the pavement does too.
+   */
+  const held = useGameStore((state) => state.clock);
+  /* Day one, minute zero is the store's "no day has started" sentinel, and
+     `localGame.startClock` reads it the same way. */
+  const clock = held.day === 1 && held.minuteOfDay === 0 ? createClock() : held;
+  const hour = hours ?? clockHour(clock) + (clock.minuteOfDay % 60) / 60;
+  const today = hours === undefined ? clock.day : day;
   const viewer = useRef({ x: start.x, z: start.z });
   /*
    * The raccoon, as the one thing on the road the traffic must not hit. An
@@ -90,7 +99,14 @@ export function StreetScene({
    * The day's sky, rolled from the district's seed so that the light and the
    * crowd agree about the weather and so does every other device.
    */
-  const sky = useMemo(() => weatherOnDay(MARKET_ROW_LAYOUT.def.seed, day), [day]);
+  const sky = useMemo(() => weatherOnDay(MARKET_ROW_LAYOUT.def.seed, today), [today]);
+  /*
+   * How far up the night is. The clock lives inside `CityLife`, which raises
+   * this when it has actually moved — about fifty times over a whole dusk,
+   * not sixty times a second — and the district reads it to light its
+   * windows, its signs and its shopfronts.
+   */
+  const [night, setNight] = useState(0);
 
   /*
    * The ceiling, while the street is on screen. Dropped again on unmount, so
@@ -145,7 +161,12 @@ export function StreetScene({
     >
       <OutdoorLight hours={hour} weather={sky.id} />
       <CameraRig target={[start.x, CAMERA_AIM_HEIGHT, start.z]} targetRef={focusRef} zoom="wide" />
-      <DistrictView layout={MARKET_ROW_LAYOUT} viewer={viewer.current} viewerRef={viewer} />
+      <DistrictView
+        layout={MARKET_ROW_LAYOUT}
+        viewer={viewer.current}
+        viewerRef={viewer}
+        night={night}
+      />
       <Traffic
         lanes={lanes}
         seed={MARKET_ROW_LAYOUT.def.seed}
@@ -160,8 +181,9 @@ export function StreetScene({
         market={MARKET_ROW_MARKET}
         viewerRef={viewer}
         hours={hour}
-        day={day}
+        day={today}
         weather={sky.id}
+        onNight={setNight}
       />
       {/*
         The street draws without a shadow map, so without this the raccoon

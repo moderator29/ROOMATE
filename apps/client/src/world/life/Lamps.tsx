@@ -1,21 +1,24 @@
 /**
- * The street lamps, lit.
+ * The pools the street lamps throw, and nothing else.
  *
- * A lamp that comes on at dusk is worth more than a filter over the whole
- * screen, so this is the only thing that changes about the street at night
- * apart from the sky itself: the lamp heads glow, and a soft pool lands on
- * the pavement under each one. Two instanced meshes for the whole district,
- * and nothing at all during the day.
+ * The bulbs themselves are kit now — `dressingParts` gives every lamp a
+ * `glow` box at the head, which goes up in the same instanced mesh as every
+ * lit window and shop sign in the district — so what is left here is the
+ * warm patch that lands on the pavement under each one. One draw call for
+ * the district, and none at all during the day.
  *
  * No light is added to the scene. Seventy-odd point lights would cost more
  * than the entire street does; a warm unlit disc reads the same from the
  * game's camera and costs one draw call.
+ *
+ * What the art is matching: reference `06-night-market-neon.png`, where the
+ * street is dark and what you read it by is pools — under a lantern, out of
+ * a doorway, across a shopfront — never an evenly lifted exposure.
  */
 
 import { useLayoutEffect, useMemo, useRef } from 'react';
 import {
   AdditiveBlending,
-  BoxGeometry,
   BufferAttribute,
   CircleGeometry,
   type InstancedMesh,
@@ -25,9 +28,7 @@ import {
   Vector3,
 } from 'three';
 import { LAMPS } from '@roomate/content';
-import type { DistrictLayout } from '@roomate/world';
-
-const HEAD = new BoxGeometry(0.62, 0.4, 0.62);
+import { lightPools, type DistrictLayout } from '@roomate/world';
 
 /**
  * The pool of light under a lamp: a fan of triangles, bright in the middle
@@ -50,8 +51,9 @@ function poolGeometry(radius: number, segments: number): CircleGeometry {
   return circle;
 }
 
-const POOL = poolGeometry(LAMPS.radiusMetres, 24);
-
+/* Unit radius: each pool scales itself, so a lamp and a shopfront share one
+   geometry and therefore one draw call. */
+const POOL = poolGeometry(1, 24);
 
 interface LampsProps {
   readonly layout: DistrictLayout;
@@ -60,18 +62,10 @@ interface LampsProps {
 }
 
 export function Lamps({ layout, strength }: LampsProps): React.JSX.Element | null {
-  const lamps = useMemo(
-    () => layout.dressing.filter((item) => item.kind === 'lamp'),
-    [layout.dressing],
-  );
-  const heads = useRef<InstancedMesh>(null);
+  const lamps = useMemo(() => lightPools(layout, LAMPS.radiusMetres), [layout]);
   const pools = useRef<InstancedMesh>(null);
 
-  /* Dusk is a fade, not a switch, so both materials carry the strength. */
-  const glow = useMemo(
-    () => new MeshBasicMaterial({ color: LAMPS.warm, transparent: true, toneMapped: false }),
-    [],
-  );
+  /* Dusk is a fade, not a switch, so the material carries the strength. */
   const spill = useMemo(
     () =>
       new MeshBasicMaterial({
@@ -84,8 +78,7 @@ export function Lamps({ layout, strength }: LampsProps): React.JSX.Element | nul
       }),
     [],
   );
-  glow.opacity = Math.min(1, strength);
-  spill.opacity = 0.42 * Math.min(1, strength);
+  spill.opacity = LAMPS.poolOpacity * Math.min(1, strength);
 
   const lit = strength > 0.01;
 
@@ -94,40 +87,27 @@ export function Lamps({ layout, strength }: LampsProps): React.JSX.Element | nul
     const matrix = new Matrix4();
     const position = new Vector3();
     const scale = new Vector3(1, 1, 1);
+
     const flat = new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), -Math.PI / 2);
-    const upright = new Quaternion();
 
     lamps.forEach((lamp, index) => {
-      // The head sits where the kit puts it: four metres up, times its scale.
-      position.set(lamp.x, 4 * lamp.scale, lamp.z);
-      matrix.compose(position, upright, scale);
-      heads.current?.setMatrixAt(index, matrix);
-
       position.set(lamp.x, 0.09, lamp.z);
+      scale.set(lamp.radius, lamp.radius, 1);
       matrix.compose(position, flat, scale);
       pools.current?.setMatrixAt(index, matrix);
     });
 
-    if (heads.current !== null) heads.current.instanceMatrix.needsUpdate = true;
     if (pools.current !== null) pools.current.instanceMatrix.needsUpdate = true;
   }, [lamps, lit]);
 
   if (lamps.length === 0 || !lit) return null;
 
   return (
-    <group>
-      <instancedMesh
-        ref={heads}
-        key={`heads-${lamps.length}`}
-        args={[HEAD, glow, lamps.length]}
-        frustumCulled={false}
-      />
-      <instancedMesh
-        ref={pools}
-        key={`pools-${lamps.length}`}
-        args={[POOL, spill, lamps.length]}
-        frustumCulled={false}
-      />
-    </group>
+    <instancedMesh
+      ref={pools}
+      key={`pools-${lamps.length}`}
+      args={[POOL, spill, lamps.length]}
+      frustumCulled={false}
+    />
   );
 }

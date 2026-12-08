@@ -51,6 +51,16 @@ interface CityLifeProps {
   readonly frozen?: boolean;
   /** The day's sky. The scene owns it, so the light and the crowd agree. */
   readonly weather: WeatherId;
+  /**
+   * How far up the night is, 0 to 1, whenever it has actually moved.
+   *
+   * The clock lives in here, so nothing else in the scene knows what hour it
+   * is. The lit windows and signs do have to know, and they are drawn by the
+   * district rather than by the crowd — hence a callback rather than a prop,
+   * fired on the same threshold the lamps use so that a dusk is fifty state
+   * writes rather than one a frame.
+   */
+  readonly onNight?: (strength: number) => void;
   readonly onSample?: (sample: CityLifeSample) => void;
 }
 
@@ -62,6 +72,7 @@ export function CityLife({
   day = 1,
   frozen = false,
   weather,
+  onNight,
   onSample,
 }: CityLifeProps): React.JSX.Element {
   const ground = useMemo(() => crowdGroundFor(layout, market), [layout, market]);
@@ -105,7 +116,10 @@ export function CityLife({
     const strength = lampGlow(hour, stepped.snapshot.weather, LAMPS.onHour, LAMPS.offHour);
     // A state write a frame would re-render the scene sixty times a second;
     // the lamps only have to know when the light has actually moved.
-    if (Math.abs(strength - glow) > 0.02) setGlow(strength);
+    if (Math.abs(strength - glow) > 0.02) {
+      setGlow(strength);
+      onNight?.(strength);
+    }
 
     const elapsed = three.getElapsedTime();
     if (onSample !== undefined && elapsed - lastSample.current > 0.5) {

@@ -98,7 +98,7 @@ export function cellInstances(
   const out: KitInstance[] = [];
   for (const building of layout.buildings) {
     if (!building.lotId.startsWith(`${cellId}-`)) continue;
-    out.push(...buildingParts(building, tier, palette.glass));
+    out.push(...buildingParts(building, tier, palette.glass, palette.nightGlow));
   }
   for (const item of layout.dressing) {
     if (!item.id.startsWith(`${cellId}-`)) continue;
@@ -117,14 +117,23 @@ export function planInstances(layout: DistrictLayout, plan: DistrictPlan): reado
   return out;
 }
 
-/** Instances grouped by part, which is one `InstancedMesh` each. */
-export function groupByPart(
+/**
+ * Instances grouped by whatever key the renderer says they batch under.
+ *
+ * It used to group by kit part, which is one `InstancedMesh` per part and so
+ * nineteen draw calls for a street made of three materials and two shapes.
+ * The renderer knows which parts share a material and a geometry, so it
+ * supplies the key and this stays data.
+ */
+export function groupBy(
   instances: readonly KitInstance[],
+  keyOf: (instance: KitInstance) => string,
 ): ReadonlyMap<string, readonly KitInstance[]> {
   const groups = new Map<string, KitInstance[]>();
   for (const instance of instances) {
-    const list = groups.get(instance.part);
-    if (list === undefined) groups.set(instance.part, [instance]);
+    const key = keyOf(instance);
+    const list = groups.get(key);
+    if (list === undefined) groups.set(key, [instance]);
     else list.push(instance);
   }
   return groups;

@@ -93,6 +93,15 @@ export const MARKET_ROW = {
     glass: PROPS.glass,
     awnings: AWNINGS,
     foliage: [PROPS.leaf, PROPS.leafDeep, '#6aa85f'],
+    /* Road paint: a worn off-white, never pure, like everything else here. */
+    paint: '#e4e2d4',
+    /*
+     * The warms a street turns on at dusk. Reference 06 is not one neon
+     * colour, it is a window, a sign and a lantern disagreeing slightly —
+     * so this is a handful of warms and one cool, and the generator spreads
+     * them over the frontages by seed.
+     */
+    nightGlow: ['#ffd98a', '#ffc46a', '#ffeab8', '#f6a95c', '#ffdca0', '#bfe0f0'],
   },
   landmarks: [
     {

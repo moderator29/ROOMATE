@@ -57,9 +57,29 @@ describe('how much traffic is out', () => {
     expect(morning).toBeLessThanOrEqual(TRAFFIC.maxVehicles);
   });
 
+  /*
+   * Sixty seconds, not thirty. A vehicle only comes on where it can find
+   * `reentryGapM` of clear road, so filling a street takes longer the fuller
+   * the street is meant to get. These four lanes are 720 m; Market Row's
+   * eighteen are 3,388 and reach the hour's number inside thirty. Thirty
+   * here would be testing the toy road's length, not the rule.
+   */
   it('reaches the hour’s number, from a street that starts empty', () => {
-    const settled = run(createTraffic('market-row-01'), 30, 8);
+    const settled = run(createTraffic('market-row-01'), 60, 8);
     expect(settled.vehicles.length).toBe(targetVehicleCount(8));
+  });
+
+  /*
+   * The cap used to be called a draw-call budget, which it never was: the
+   * fleet renders in five instanced meshes whatever its size. What does cap
+   * it is road, so that is what this checks. If somebody raises the cap past
+   * what the lanes can hold, the street stops being traffic and becomes a
+   * car park, and this fails before anybody sees it.
+   */
+  it('keeps the busiest hour inside what the road can hold', () => {
+    const laneMetres = LANES.reduce((total, lane) => total + lane.length, 0);
+    const perVehicle = laneMetres / TRAFFIC.maxVehicles;
+    expect(perVehicle).toBeGreaterThan(TRAFFIC.slowGapM);
   });
 
   it('sheds vehicles when the hour quietens, and keeps some', () => {

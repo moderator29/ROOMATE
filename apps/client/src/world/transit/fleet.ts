@@ -9,8 +9,10 @@
  * that is still boxes, so it still costs nothing per vehicle.
  *
  * Five `InstancedMesh`es — hull, cabin, glass, wheel, lamp — however many
- * vehicles there are. Adding a van costs eleven matrices, not a draw call.
- * The street's budget is 40 draw calls and the district already spends 21.
+ * vehicles there are. Adding a van costs nine matrices (hull, cabin, glass,
+ * four wheels, two lamps) and no draw call. The street's budget is 40 draw
+ * calls and the district already spends 21, so the fleet's size is capped by
+ * road length rather than by the renderer: see `TRAFFIC.maxVehicles`.
  *
  * Materials are flat Lambert and matte, like the district's own: paint comes
  * from the instance, so one material paints a street of different vehicles.

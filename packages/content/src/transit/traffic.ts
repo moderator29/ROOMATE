@@ -23,8 +23,21 @@ export const TRAFFIC_BY_HOUR: readonly number[] = [
 ];
 
 export const TRAFFIC = {
-  /** The most vehicles in a district at the busiest hour. A draw-call budget. */
-  maxVehicles: 16,
+  /**
+   * The most vehicles in a district at the busiest hour.
+   *
+   * Not a draw-call budget, which is what this comment used to say and what
+   * held the number down. `apps/client/src/world/transit/fleet.ts` draws the
+   * whole fleet in five `InstancedMesh`es — hull, cabin, glass, wheel, lamp —
+   * so one more van costs nine matrices a frame and no draw call at all.
+   *
+   * What really caps it is road. Market Row has nine drivable streets, two
+   * lanes each: 3,388 lane metres. Sixteen vehicles is one every 212 m, which
+   * is an empty city, and emptiness was the note. Forty is one every 85 m —
+   * still seven times `slowGapM`, so nothing queues that would not have
+   * queued before — and four times the morning stream on screen.
+   */
+  maxVehicles: 40,
   /** Lanes are this far either side of a street's centre line. */
   laneOffsetM: 2.6,
   /** Nose to tail, at rest. A vehicle never comes closer than this. */
@@ -49,8 +62,8 @@ export const TRAFFIC = {
   walkerHoldSeconds: 0.8,
   /**
    * Each street is a ring: a vehicle leaving one end comes back on at the
-   * other, which is how sixteen vehicles read as a city rather than as
-   * sixteen vehicles. This is the gap it must find before it reappears.
+   * other, which is how a fleet this size reads as a city rather than as a
+   * fleet. This is the gap it must find before it reappears.
    */
   reentryGapM: 14,
   /**

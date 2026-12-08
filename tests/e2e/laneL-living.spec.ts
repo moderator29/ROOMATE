@@ -30,12 +30,17 @@ const OUT = 'docs/screens/living';
  * The scene read 128 calls at 844x390 before this lane started and 125 with
  * the rebuilt props in — but it is the whole flat, and four lanes were
  * working in this tree at once, so it moved again to 129 on work that was
- * not this one's and not in the props at all. The ceiling therefore sits a
- * little above the highest honest reading rather than on it. The number
- * this lane actually owns is counted exactly, and with no browser, in
- * `apps/client/src/scene/props/materials.test.ts`.
+ * not this one's and not in the props at all, and then to 130 while this
+ * spec was being written.
+ *
+ * So the ceiling is deliberately wide: it is here to catch a jump — a lane
+ * that doubles the flat's cost — and not to fail four other lanes over the
+ * two or three calls their own work honestly adds. The number this lane
+ * owns is counted exactly, and with no browser, in
+ * `apps/client/src/scene/props/materials.test.ts`, and that is the one with
+ * no slack in it.
  */
-const DRAW_CALL_CEILING = 132;
+const DRAW_CALL_CEILING = 140;
 
 /** In front of the sofa, where the television, rug and table are all in shot. */
 const AT_THE_SOFA = { x: 4.2, z: 2.7 };

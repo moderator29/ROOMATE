@@ -39,7 +39,7 @@ import {
 import { CROWD_KINDS, CROWD_LOOKS, GROUND_SHADOW, type CrowdHeadShape } from '@roomate/content';
 import type { CrowdActivity, CrowdPerson } from '@roomate/sim';
 import { shadowGeometry, shadowMaterial } from './GroundShadow.tsx';
-import { crowdBodyGeometry, crowdHeadGeometry, crowdTailGeometry } from './body.ts';
+import { FIGURE, crowdBodyGeometry, crowdHeadGeometry, crowdTailGeometry } from './body.ts';
 
 /**
  * The shared body, at the size reference 07 puts a figure against a
@@ -92,26 +92,15 @@ const BAND = new MeshLambertMaterial({ flatShading: true, color: CROWD_LOOKS.mas
 /* Ringed, by the same vertex colours the coat and the face use. */
 const TAIL_FUR = new MeshLambertMaterial({ flatShading: true, vertexColors: true });
 
-/**
- * Heights of the parts above the pavement, in metres, at scale 1.
- *
- * `BODY_Y` is the body's own half-height exactly: the figure's soles sit at
- * -0.46 in `body.ts`, so 0.46 puts them on the paving at every build the
- * roll produces rather than a finger's width above it, which is
- * `docs/GRAPHICS.md` §2's "contact with the ground" for the cheapest
- * possible price.
- */
-const BODY_Y = 0.46;
 /*
- * Raised twice. At 0.9 a head of radius 0.2 sat with its chin a hand's
- * width inside the shoulders; at 0.95 the arithmetic still buried it — the
- * torso's top is 0.32 above the body's centre and the chin was at 0.23, so
- * the neck `body.ts` builds was never once drawn. 1.01 puts the chin at
- * 0.35 and leaves the neck standing where a neck stands.
+ * The figure's own proportions, read from the file that builds it.
+ *
+ * They were declared here and again there, which is how a head ends up
+ * sunk into a pair of shoulders that were moved in the other file.
  */
-const HEAD_Y = 0.99;
-/* At the base of the spine, not beside the knee. */
-const TAIL_Y = 0.5;
+const BODY_Y = FIGURE.bodyY;
+const HEAD_Y = FIGURE.headY;
+const TAIL_Y = FIGURE.tailY;
 
 /**
  * What each thing a person can be doing looks like.
@@ -251,9 +240,9 @@ export function Crowd({ peopleRef, capacity }: CrowdProps): React.JSX.Element {
        * stays one draw call however many kinds the street holds.
        */
       position.set(
-        person.x + Math.sin(person.facing) * 0.14 * wide,
+        person.x + Math.sin(person.facing) * FIGURE.maskForward * wide,
         HEAD_Y * tall + bob - drop,
-        person.z + Math.cos(person.facing) * 0.14 * wide,
+        person.z + Math.cos(person.facing) * FIGURE.maskForward * wide,
       );
       if (!kind.mask) scale.set(0, 0, 0);
       matrix.compose(position, rotation, scale);
@@ -262,9 +251,9 @@ export function Crowd({ peopleRef, capacity }: CrowdProps): React.JSX.Element {
 
       // And the tail behind, swinging a little with the walk.
       position.set(
-        person.x - Math.sin(person.facing) * 0.05 * wide,
+        person.x - Math.sin(person.facing) * FIGURE.tailBack * wide,
         TAIL_Y * tall + bob * 0.5 - drop,
-        person.z - Math.cos(person.facing) * 0.05 * wide,
+        person.z - Math.cos(person.facing) * FIGURE.tailBack * wide,
       );
       rotation.setFromAxisAngle(up, person.facing + sway * 2);
       if (pose.lean !== 0) rotation.multiply(bend.setFromAxisAngle(tilt, pose.lean));

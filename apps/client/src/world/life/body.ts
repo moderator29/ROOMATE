@@ -42,6 +42,47 @@ import {
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 /**
+ * Where the figure's parts sit above the pavement, in metres at scale 1.
+ *
+ * These are read by `Crowd.tsx` rather than declared there, so the
+ * proportion of the figure is one set of numbers in the file that builds
+ * it instead of two sets in two files that drift.
+ *
+ * `soleY` is the bottom of the foot and `bodyY` is its negative exactly,
+ * which is how the soles land on the paving at every build the height roll
+ * produces.
+ */
+export const FIGURE = {
+  soleY: -0.46,
+  bodyY: 0.46,
+  /** Centre of the skull. */
+  headY: 0.99,
+  /** Base of the spine, where the tail is hung. */
+  tailY: 0.5,
+  headRadius: 0.2,
+  /** How far forward of the centre the mask band and the tail root sit. */
+  maskForward: 0.14,
+  tailBack: 0.05,
+} as const;
+
+/**
+ * The head's share of the whole figure, measured off our own approved cast.
+ *
+ * Not a taste: the eight T-poses in `docs/refs/characters/roster` were
+ * measured row by row — the head runs from the crown to the narrowest row
+ * between a fifth and a half of the way down — and they come out at 0.26,
+ * 0.35, 0.31, 0.26, 0.39, 0.28, 0.43 and 0.30 of the full figure, a mean
+ * of **0.33**. The cast's head is also about 1.4 times the width of its
+ * own shoulders, and its neck is not visible at all: the ruff meets the
+ * collar.
+ *
+ * This is `docs/GRAPHICS.md` §0 as written — execute the art direction
+ * that was approved, do not invent one. The crowd is held to it by
+ * `body.test.ts`, so the next person to move a number is told.
+ */
+export const HEAD_FRACTION = 0.33;
+
+/**
  * The figure, in metres, at scale 1.
  *
  * Local y runs from the soles at -0.46 to the base of the skull at +0.36,
@@ -65,14 +106,34 @@ const BODY = {
   /** Wider than the shoulders and no wider: a waist, not a belt. */
   hips: { width: 0.285, height: 0.13, depth: 0.205, y: -0.02 },
   /** Shoulders narrower than the hips: the line that says this is a person. */
-  torso: { bottom: 0.16, top: 0.142, height: 0.27, y: 0.185, sides: 8 },
+  torso: { bottom: 0.16, top: 0.155, height: 0.27, y: 0.185, sides: 8 },
+  /*
+   * A belt and a collar, because the cast has both and a tube has
+   * neither. Two rings on a geometry that is already instanced: triangles,
+   * no draw call, and the torso stops being one smooth featureless pipe,
+   * which is the project directive's §5 complaint about this figure.
+   */
+  belt: { radius: 0.168, height: 0.055, y: 0.06, sides: 8 },
+  collar: { radius: 0.175, height: 0.05, y: 0.305, sides: 8 },
   /*
    * Just clear of the torso. Tucked flush at 0.133 the arms vanished into
    * the coat from behind, which the second close-up showed: a figure with
    * arms you cannot see is the slab we started from.
    */
   arm: { top: 0.054, bottom: 0.04, height: 0.3, y: 0.11, x: 0.148, lean: 0.06, sides: 5 },
-  neck: { radius: 0.075, height: 0.13, y: 0.355, sides: 6 },
+  /*
+   * A paw on the end of each arm. An arm finishing in a flat cylinder cut
+   * is the same fault as a leg finishing flat at the paving, and the cast
+   * has big paws, not stumps.
+   */
+  paw: { width: 0.078, height: 0.085, depth: 0.09, y: -0.045, out: 0.012 },
+  /*
+   * Thick and short. At radius 0.075 and 0.13 tall the head balanced on a
+   * post and the figure read as a mask on a stick; the cast has no visible
+   * neck at all, the ruff sits on the collar. This is wide enough to be a
+   * neck and short enough to be mostly covered by the two things it joins.
+   */
+  neck: { radius: 0.098, height: 0.1, y: 0.345, sides: 6 },
 } as const;
 
 /**
@@ -83,7 +144,15 @@ const BODY = {
  * the coat to draw their own edge against it at street distance, and the
  * feet darker again. 0.86 for an arm was not a step the eye could find.
  */
-const SHADE = { coat: 1, arm: 0.76, legs: 0.6, feet: 0.4 } as const;
+const SHADE = {
+  coat: 1,
+  arm: 0.76,
+  legs: 0.6,
+  feet: 0.4,
+  paw: 0.52,
+  belt: 0.44,
+  collar: 1.14,
+} as const;
 
 /** A part, shifted into place and given its shade. */
 function place(
@@ -141,6 +210,17 @@ export function crowdBodyGeometry(): BufferGeometry {
         side * -BODY.arm.lean,
       ),
     );
+    /* The paw, at the bottom of the arm and leaning out with it. */
+    parts.push(
+      place(
+        new BoxGeometry(BODY.paw.width, BODY.paw.height, BODY.paw.depth),
+        side * (BODY.arm.x + BODY.paw.out),
+        BODY.arm.y - BODY.arm.height / 2 + BODY.paw.y,
+        0,
+        SHADE.paw,
+        side * -BODY.arm.lean,
+      ),
+    );
   }
 
   parts.push(
@@ -159,6 +239,29 @@ export function crowdBodyGeometry(): BufferGeometry {
       BODY.torso.y,
       0,
       SHADE.coat,
+    ),
+  );
+  parts.push(
+    place(
+      new CylinderGeometry(BODY.belt.radius, BODY.belt.radius, BODY.belt.height, BODY.belt.sides),
+      0,
+      BODY.belt.y,
+      0,
+      SHADE.belt,
+    ),
+  );
+  parts.push(
+    place(
+      new CylinderGeometry(
+        BODY.collar.radius,
+        BODY.collar.radius,
+        BODY.collar.height,
+        BODY.collar.sides,
+      ),
+      0,
+      BODY.collar.y,
+      0,
+      SHADE.collar,
     ),
   );
   parts.push(
@@ -197,10 +300,24 @@ export function crowdBodyGeometry(): BufferGeometry {
  */
 const HEAD = {
   radius: 0.2,
-  /** Eyes sit forward and a little above the middle, as eyes do. */
-  eye: { size: 0.058, x: 0.077, y: 0.035, z: 0.168, depth: 0.03 },
+  /*
+   * Eyes sit forward and a little above the middle, as eyes do.
+   *
+   * Sized for the frame that matters. At 844 by 390 a figure's head is
+   * about eight pixels across, and an eye of 0.058 against a skull of 0.4
+   * is one of them: at playing distance the face was a blank ball and only
+   * the close-up ever showed it had eyes at all.
+   */
+  eye: { size: 0.075, x: 0.083, y: 0.035, z: 0.166, depth: 0.034 },
   /** The muzzle a raccoon has and a person does not. */
   muzzle: { top: 0.06, bottom: 0.08, length: 0.1, y: -0.045, z: 0.19, sides: 6 },
+  /*
+   * A person's own face front: a lighter panel where a muzzle would be.
+   * Without it a townsperson at street distance is a ball you cannot tell
+   * the front of, and which way somebody is facing is half of reading a
+   * crowd.
+   */
+  face: { width: 0.17, height: 0.14, depth: 0.05, y: -0.03, z: 0.165 },
   /*
    * Up on the skull for the blob heads, out at the sides for the round.
    * The side ears sat at 0.199 against a skull of 0.2 and were therefore
@@ -260,6 +377,18 @@ export function crowdHeadGeometry(shape: 'blob' | 'round'): BufferGeometry {
         ear.y,
         ear.depth * 0.3,
         FACE.earInner,
+      ),
+    );
+  }
+
+  if (shape === 'round') {
+    parts.push(
+      place(
+        new BoxGeometry(HEAD.face.width, HEAD.face.height, HEAD.face.depth),
+        0,
+        HEAD.face.y,
+        HEAD.face.z,
+        FACE.muzzle,
       ),
     );
   }

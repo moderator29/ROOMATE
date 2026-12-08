@@ -143,6 +143,38 @@ export const DAY_SCORE_WEIGHTS = {
 /** Chores in one day that count as a full house. */
 export const DAY_CHORE_TARGET = 4;
 
+/**
+ * What a day is worth in experience, and the rule behind the numbers.
+ *
+ * Coins and experience are **not the same thing**, and nothing may turn one
+ * into the other. The founder's directive of 8 December says so outright:
+ * coins are earned by work and spent on rent, goods and bills; experience
+ * comes from finishing activities, building skills and passing milestones.
+ *
+ * Until now the day's experience was the day's *score*, and a fifth of that
+ * score is how full the rent jar is — so holding money granted experience,
+ * and spending it took experience away. A player who bought a van would have
+ * paid for it twice: once in coins, and once in levels they never got. The
+ * score stays exactly as it is, because it is a judgement of the day and not
+ * a currency; experience now comes off the things the player actually did.
+ *
+ * `work` is deliberately absent: a shift already pays its own experience
+ * when it is worked, from the job's own `xp`, and counting it again here
+ * would pay twice for one afternoon.
+ */
+export const DAY_XP = {
+  /** Each chore finished. The flat's own unit of effort. */
+  perChore: 4,
+  /** Getting through the day at all, whatever it took. */
+  survived: 6,
+  /** Rent settled on the day it fell due. The week's real milestone. */
+  rentPaid: 25,
+  /** Nothing below critical when the lights went out: looking after yourself. */
+  heldTogether: 8,
+  /** The need level `heldTogether` asks for. */
+  heldTogetherAbove: 35,
+} as const;
+
 export const DAY_GRADES: readonly DayGradeBand[] = [
   {
     grade: 'S',

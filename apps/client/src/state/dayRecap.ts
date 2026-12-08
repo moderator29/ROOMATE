@@ -20,6 +20,7 @@ import {
   DAY_CHORE_TARGET,
   DAY_GRADES,
   DAY_SCORE_WEIGHTS,
+  DAY_XP,
   ECONOMY,
   NEEDS,
   NEED_DISPLAY,
@@ -198,6 +199,33 @@ export function scoreDay(input: DayScoreInput): number {
     share(input.lowestNeedValue, 100) * DAY_SCORE_WEIGHTS.needs +
     share(input.balanceEnd, ECONOMY.rentAmount) * DAY_SCORE_WEIGHTS.rentFund;
   return Math.round(score);
+}
+
+/**
+ * What the day earned in experience.
+ *
+ * Separate from `scoreDay` on purpose, and this is the whole point of it:
+ * the score is a judgement of the day and a fifth of it is how full the
+ * rent jar is, so paying experience out of the score meant **holding coins
+ * granted levels and spending coins took them away**. Buying something
+ * would have cost the player twice. Coins and experience are not the same
+ * thing (`docs/DIRECTIVE.md`, the founder's note of 8 December), and the
+ * only place they meet is a player who worked for both.
+ *
+ * So this counts what was done: chores finished, the day got through, the
+ * rent settled on the day it fell due, and nothing left at critical. A
+ * shift's own experience is paid when the shift is worked and is not
+ * counted again here. The numbers live in `packages/content`.
+ */
+export function dayXp(summary: {
+  readonly choresDone: number;
+  readonly rentPaid: boolean;
+  readonly lowestNeedValue: number;
+}): number {
+  const chores = Math.max(0, Math.floor(summary.choresDone)) * DAY_XP.perChore;
+  const rent = summary.rentPaid ? DAY_XP.rentPaid : 0;
+  const held = summary.lowestNeedValue >= DAY_XP.heldTogetherAbove ? DAY_XP.heldTogether : 0;
+  return chores + DAY_XP.survived + rent + held;
 }
 
 export function gradeFor(score: number, day = 0): { grade: DayGrade; line: string } {

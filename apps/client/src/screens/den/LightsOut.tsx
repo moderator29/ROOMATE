@@ -40,7 +40,7 @@ import {
 } from '@roomate/content';
 import type { DayMood, DayWrap, WrapLine } from '@roomate/sim';
 import { Button, vars } from '../../ui/index.ts';
-import { useDayRecap } from '../../state/dayRecap.ts';
+import { dayXp, useDayRecap } from '../../state/dayRecap.ts';
 import { wrapFor } from '../../state/lightsOut.ts';
 import { useProfile } from '../../state/profile.ts';
 import { useToasts } from '../../state/toasts.ts';
@@ -110,7 +110,11 @@ export function LightsOut(): React.JSX.Element | null {
     closed.current = newest.day;
 
     const profile = useProfile.getState();
-    const levelled = profile.addXp(newest.score);
+    /* The day's experience, not the day's score: the score counts the rent
+       jar, and paying levels out of a balance makes money and progression
+       the same thing. `dayXp` counts what was done. */
+    const earned = dayXp(newest);
+    const levelled = profile.addXp(earned);
     profile.touchDay(newest.day);
     if (newest.purseEarned > 0) profile.addCounters({ coinsEarned: newest.purseEarned });
     profile.markLightsOut(newest.day);
@@ -118,7 +122,7 @@ export function LightsOut(): React.JSX.Element | null {
     // Read the profile again: the three calls above have moved it, and the
     // card has to show the day the player just finished, not the one they
     // started it with.
-    setWrap(wrapFor(newest, useProfile.getState(), newest.score, levelled));
+    setWrap(wrapFor(newest, useProfile.getState(), earned, levelled));
   }, [newest, lastShown]);
 
   if (wrap === null || !showCard || pending !== null) return null;

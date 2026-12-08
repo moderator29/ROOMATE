@@ -684,6 +684,34 @@ export const CROWD_LOOKS = {
    * the same trick the muzzle and the eyes use, so a person still costs
    * one instance colour and no extra draw call.
    */
+  /*
+   * Hair, for the human-headed kinds.
+   *
+   * Its own list, and that is the whole point of the change that
+   * introduced it. Hair used to be merged into the head geometry and
+   * shaded out of the one instance colour, which meant hair could only
+   * ever be a darker version of that person's skin: there were no
+   * fair-haired people in this city and no grey-haired ones, and there
+   * could not be. A city whose population cannot go grey is not a
+   * population.
+   *
+   * Nine tones, from near-black to white, kept as neutral as the skin
+   * list and for the same reason: a hair list is an easy place to
+   * describe one country's idea of a crowd, and ROOMATE is global. They
+   * are hair colours people have, in no particular nation's proportions
+   * — the weighting is the renderer's business, not this list's.
+   */
+  hairs: [
+    '#1c1613',
+    '#2f2119',
+    '#4a3122',
+    '#6b452a',
+    '#8a6334',
+    '#a8763f',
+    '#c9a86e',
+    '#9a948e',
+    '#d9d4cd',
+  ],
   skins: ['#f0c9a6', '#e3ab80', '#c98d63', '#a66f49', '#7d5236', '#55371f'],
   /** Height and girth multipliers, the same narrow range the cast uses. */
   height: { min: 0.88, max: 1.14 },

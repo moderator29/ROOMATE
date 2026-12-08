@@ -24,10 +24,33 @@ import {
 import { createRng, nextInt, nextRandom, pickWeighted, seedFromString } from '../../core/rng.js';
 import type { CrowdGround, CrowdStation } from './ground.js';
 
+/**
+ * Which hair colour a person has, without spending a roll on it.
+ *
+ * Hair is a new thing about a citizen, and the obvious way to pick it —
+ * one more `nextInt` in the loop — would shift every draw after it and so
+ * change the entire seeded crowd: different builds, different coats,
+ * different people at different counters, on every device, for a haircut.
+ * So it is mixed out of draws this citizen has already made, plus their
+ * place in the queue, which keeps every existing attribute bit-for-bit
+ * what it was.
+ *
+ * Three different sources on purpose: taken from the fur roll alone, hair
+ * would track skin exactly, which is the fault this whole change exists
+ * to fix.
+ */
+export function hairColour(mix: number): string {
+  const list = CROWD_LOOKS.hairs;
+  const at = ((mix % list.length) + list.length) % list.length;
+  return list[at] ?? list[0] ?? '#2f2119';
+}
+
 export interface CitizenLook {
   /** Which kind of person this is. One row of `CROWD_KINDS`, never a model. */
   readonly kind: CrowdKind;
   readonly fur: string;
+  /** Only drawn on the human-headed kinds; everybody carries one. */
+  readonly hair: string;
   readonly coat: string;
   readonly height: number;
   readonly girth: number;
@@ -145,6 +168,7 @@ export function makeCitizens(seed: string, ground: CrowdGround, count: number): 
     const look: CitizenLook = {
       kind,
       fur: colour ?? CROWD_LOOKS.fur[0] ?? '#6b4330',
+      hair: hairColour(furRoll.value * 7 + coatRoll.value * 3 + personRoll.value + out.length),
       coat: CROWD_LOOKS.coats[coatRoll.value] ?? CROWD_LOOKS.coats[0] ?? '#c86f52',
       /*
        * Their own build, then their kind's. `CrowdKind.heightScale` had been

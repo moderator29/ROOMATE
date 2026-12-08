@@ -10,7 +10,7 @@
 
 import { describe, expect, it } from 'vitest';
 import { CROWD_KINDS, CROWD_LOOKS } from '@roomate/content';
-import { makeCitizens } from './citizens.js';
+import { hairColour, makeCitizens } from './citizens.js';
 import type { CrowdGround } from './ground.js';
 
 const ground: CrowdGround = {
@@ -70,6 +70,32 @@ describe('a citizen look', () => {
     expect(mean(byKind.get('townsfolk-stout') ?? [])).toBeLessThan(
       mean(byKind.get('townsfolk') ?? []),
     );
+  });
+
+  it('gives hair that does not track skin', () => {
+    const people = makeCitizens('kinds-test', ground, 200);
+    const hairs = new Set(people.map((person) => person.look.hair));
+    /* More than one or two tones on the street. */
+    expect(hairs.size).toBeGreaterThan(4);
+    for (const hair of hairs) expect(CROWD_LOOKS.hairs).toContain(hair);
+    /*
+     * The whole reason hair is its own mesh with its own colour: two
+     * people in the same skin do not have to share a haircut.
+     */
+    const bySkin = new Map<string, Set<string>>();
+    for (const person of people) {
+      const seen = bySkin.get(person.look.fur) ?? new Set<string>();
+      seen.add(person.look.hair);
+      bySkin.set(person.look.fur, seen);
+    }
+    const spread = [...bySkin.values()].filter((seen) => seen.size > 1);
+    expect(spread.length).toBeGreaterThan(0);
+  });
+
+  it('picks a hair colour for any mix, including a negative one', () => {
+    for (const mix of [-9, -1, 0, 1, 7, 331]) {
+      expect(CROWD_LOOKS.hairs).toContain(hairColour(mix));
+    }
   });
 
   it('is the same crowd on every device', () => {

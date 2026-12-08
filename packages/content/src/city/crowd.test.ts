@@ -112,6 +112,28 @@ describe('the kinds of person a street holds', () => {
     }
   });
 
+  it('keeps the hair list as neutral as the skin list', () => {
+    /*
+     * A hair list is an easy place to describe one country's idea of a
+     * crowd, so it is held to the same rule as the skins: a spread of
+     * tones that could be anybody, and nothing that places the city.
+     * `CLAUDE.md` §5 and `docs/DIRECTIVE.md` §3: no country-specific
+     * anything, and the game launches globally.
+     */
+    expect(CROWD_LOOKS.hairs.length).toBeGreaterThanOrEqual(6);
+    for (const hair of CROWD_LOOKS.hairs) {
+      expect(hair).toMatch(/^#[0-9a-f]{6}$/);
+    }
+    expect(new Set(CROWD_LOOKS.hairs).size).toBe(CROWD_LOOKS.hairs.length);
+    /* Darks, mid-browns and greys: nobody's hair is their own skin. */
+    const value = (hex: string): number => Number.parseInt(hex.slice(1, 3), 16);
+    const darkest = Math.min(...CROWD_LOOKS.hairs.map(value));
+    const lightest = Math.max(...CROWD_LOOKS.hairs.map(value));
+    expect(darkest).toBeLessThan(0x40);
+    expect(lightest).toBeGreaterThan(0xa0);
+    for (const hair of CROWD_LOOKS.hairs) expect(CROWD_LOOKS.skins).not.toContain(hair);
+  });
+
   it('keeps every kind on the shared body', () => {
     for (const kind of CROWD_KINDS) {
       expect(kind.weight, `${kind.id} has no weight`).toBeGreaterThan(0);

@@ -43,7 +43,7 @@ import { createNeeds, stepNeeds, type Needs } from '../../needs/needs.js';
 import { needPressure } from '../decide.js';
 import { adjustRelationship, relationshipWith } from '../memory.js';
 import type { Relationship } from '../types.js';
-import { makeCitizens, type Citizen, type CitizenLook } from './citizens.js';
+import { hairColour, makeCitizens, type Citizen, type CitizenLook } from './citizens.js';
 import { outOfBlocks, stationOpenAt, type CrowdGround, type CrowdStation } from './ground.js';
 import {
   buildDayPlan,
@@ -752,6 +752,14 @@ export function stepCrowd(
         look: {
           kind: raccoon,
           fur: keeper.fur,
+          /*
+           * Carried, not drawn: every keeper wears the raccoon head
+           * today, and the hair mesh is scaled away on any head that is
+           * not human. It is derived from the keeper's own name so that
+           * the day a keeper is a person, they do not all have the same
+           * hair.
+           */
+          hair: hairColour(seedFromString(keeper.id)),
           coat: keeper.outfit,
           height: 1,
           girth: 1,

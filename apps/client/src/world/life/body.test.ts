@@ -15,6 +15,7 @@ import {
   HEAD,
   HEAD_FRACTION,
   crowdArmGeometry,
+  crowdHairGeometry,
   crowdHeadGeometry,
   crowdLegGeometry,
   crowdTailGeometry,
@@ -202,12 +203,59 @@ describe('a head that reads as human', () => {
     expect(shadeCount('dog', FACE.muzzle)).toBeGreaterThan(0);
   });
 
-  it('has hair, and the animals do not', () => {
-    /* Two shells and two eyebrows, all shaded out of the one skin colour. */
-    expect(shadeCount('human', FACE.hair)).toBeGreaterThan(72);
-    expect(shadeCount('blob', FACE.hair)).toBe(0);
-    expect(shadeCount('dog', FACE.hair)).toBe(0);
-    expect(FACE.hair).toBeLessThan(FACE.skull);
+  it('wears its eyebrows, and the animals wear a ridge instead', () => {
+    /*
+     * Two boxes of 36 vertices each, shaded as hair rather than as skull:
+     * the shared ridge, lit head-on, came out lighter than the face and
+     * read as a headband.
+     */
+    expect(shadeCount('human', FACE.brows)).toBe(72);
+    expect(shadeCount('blob', FACE.brows)).toBe(0);
+    expect(shadeCount('dog', FACE.brows)).toBe(0);
+    expect(FACE.brows).toBeLessThan(FACE.skull);
+  });
+
+  it('keeps the hair out of the head, so it can have its own colour', () => {
+    /*
+     * Merged into the head, hair could only ever be a darker shade of that
+     * person's own skin — three browns and no fair or grey hair anywhere
+     * in the city. In its own mesh it carries its own instance colour, at
+     * a cost of one draw call for the whole crowd.
+     */
+    for (const shape of ['blob', 'human', 'dog'] as const) {
+      /*
+       * `FACE.hair` is 1, the same as `FACE.skull`, so only the darker
+       * back shade can be counted apart: no head carries it.
+       */
+      expect(shadeCount(shape, FACE.hairBack)).toBe(0);
+    }
+    const hair = crowdHairGeometry();
+    const colour = hair.getAttribute('color');
+    let crown = 0;
+    let fall = 0;
+    for (let i = 0; i < colour.count; i += 1) {
+      if (Math.abs(colour.getX(i) - FACE.hair) < 0.001) crown += 1;
+      if (Math.abs(colour.getX(i) - FACE.hairBack) < 0.001) fall += 1;
+    }
+    expect(crown).toBeGreaterThan(0);
+    expect(fall).toBeGreaterThan(0);
+    expect(crown + fall).toBe(colour.count);
+    expect(FACE.hairBack).toBeLessThan(FACE.hair);
+    hair.dispose();
+  });
+
+  it('leaves the face bare: the hair stops short of the front of the skull', () => {
+    const hair = crowdHairGeometry();
+    const position = hair.getAttribute('position');
+    const fall = hair.getAttribute('color');
+    /* The fall hangs behind and beside the head, never across the eyes. */
+    let frontOfFall = -Infinity;
+    for (let i = 0; i < position.count; i += 1) {
+      if (Math.abs(fall.getX(i) - FACE.hairBack) > 0.001) continue;
+      frontOfFall = Math.max(frontOfFall, position.getZ(i));
+    }
+    expect(frontOfFall).toBeLessThan(HEAD.radius);
+    hair.dispose();
   });
 
   it('has a flatter face than either animal', () => {

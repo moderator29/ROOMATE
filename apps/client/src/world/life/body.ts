@@ -466,13 +466,71 @@ export const FACE = {
   /* As dark as the eye: a nose and an eye are the same mark to a player. */
   nose: 0.22,
   /*
-   * Hair, shaded down out of the skin colour rather than given a colour of
-   * its own: a second instance colour would be a second material and a
-   * second draw call for the whole crowd. Dark enough to read as hair on
-   * every tone in `CROWD_LOOKS.skins`, light to deep.
+   * The eyebrows, which stay on the head and so are still shaded out of
+   * the skin colour. Dark enough to read as hair on every tone in
+   * `CROWD_LOOKS.skins`, light to deep, and deliberately not matched to
+   * the hair mesh: eyebrows that tracked dyed hair would look painted on.
    */
-  hair: 0.34,
+  brows: 0.34,
+  /*
+   * The hair mesh's own two tones. It carries a colour per person now, so
+   * these are shades of *that*, not of the skin: the crown catches the
+   * light and the fall behind it goes back a little.
+   */
+  hair: 1,
+  hairBack: 0.86,
 } as const;
+
+/**
+ * The hair, in its own geometry and therefore its own instanced mesh.
+ *
+ * It used to be merged into the human head, which cost no draw call and
+ * was wrong for a reason that has nothing to do with silhouettes: the
+ * head carries one instance colour, so hair could only ever be a darker
+ * shade of that person's skin. There were no fair-haired people in this
+ * city and no grey-haired ones, and there could not be. One draw call for
+ * the whole city buys every human their own hair colour.
+ *
+ * Two shells, both of them sitting on the skull they cover. The crown
+ * covers the top down to a hairline above the brow; the fall goes round
+ * the back and sides from that hairline, past the ears, with the face
+ * left bare. Turned so the gap faces forward (+z), the convention the
+ * mask band and every muzzle already use.
+ *
+ * Drawn at the head's own transform, so it needs no position of its own.
+ */
+export function crowdHairGeometry(): BufferGeometry {
+  const bare = HEAD.hair.gap * Math.PI;
+  const parts: BufferGeometry[] = [
+    place(
+      new SphereGeometry(HEAD.hair.radius, 10, 3, 0, Math.PI * 2, 0, HEAD.hair.capSweep * Math.PI),
+      0,
+      0,
+      0,
+      FACE.hair,
+    ),
+    place(
+      new SphereGeometry(
+        HEAD.hair.radius,
+        9,
+        3,
+        Math.PI / 2 + bare / 2,
+        Math.PI * 2 - bare,
+        HEAD.hair.capSweep * Math.PI,
+        HEAD.hair.skirtSweep * Math.PI,
+      ),
+      0,
+      0,
+      0,
+      FACE.hairBack,
+    ),
+  ];
+  const merged = mergeGeometries(parts, false);
+  for (const part of parts) part.dispose();
+  if (merged === null) throw new Error('the crowd hair failed to merge');
+  merged.computeVertexNormals();
+  return merged;
+}
 
 /**
  * One head, with a face on it.
@@ -506,7 +564,7 @@ export function crowdHeadGeometry(shape: CrowdHeadShape): BufferGeometry {
           side * HEAD.humanBrow.x,
           HEAD.humanBrow.y,
           HEAD.humanBrow.z,
-          FACE.hair,
+          FACE.brows,
         ),
       );
     }
@@ -587,31 +645,6 @@ export function crowdHeadGeometry(shape: CrowdHeadShape): BufferGeometry {
         lean,
       ),
     );
-  }
-
-  if (shape === 'human') {
-    /*
-     * Hair in two pieces, both of them shells of the skull they sit on.
-     * The crown covers the top down to a hairline above the brow; the back
-     * and sides fall from that hairline past the ears, with the face left
-     * bare. Turned so the gap faces forward (+z), which is the convention
-     * the mask band and every muzzle already use.
-     */
-    const bare = HEAD.hair.gap * Math.PI;
-    const around = Math.PI / 2 + bare / 2;
-    const covered = Math.PI * 2 - bare;
-    const crown = new SphereGeometry(HEAD.hair.radius, 10, 3, 0, Math.PI * 2, 0, HEAD.hair.capSweep * Math.PI);
-    parts.push(place(crown, 0, 0, 0, FACE.hair));
-    const fall = new SphereGeometry(
-      HEAD.hair.radius,
-      9,
-      3,
-      around,
-      covered,
-      HEAD.hair.capSweep * Math.PI,
-      HEAD.hair.skirtSweep * Math.PI,
-    );
-    parts.push(place(fall, 0, 0, 0, FACE.hair));
   }
 
   if (shape === 'dog') {

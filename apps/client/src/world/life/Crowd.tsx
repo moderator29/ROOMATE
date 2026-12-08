@@ -42,6 +42,7 @@ import { shadowGeometry, shadowMaterial } from './GroundShadow.tsx';
 import {
   FIGURE,
   crowdArmGeometry,
+  crowdHairGeometry,
   crowdHeadGeometry,
   crowdLegGeometry,
   crowdTailGeometry,
@@ -90,6 +91,16 @@ const HEADS: Readonly<Record<CrowdHeadShape, BufferGeometry>> = {
 /** The band across the eyes, for the kinds that have one. */
 const MASK = new BoxGeometry(0.33, 0.085, 0.06);
 /**
+ * Hair, for the human-headed kinds.
+ *
+ * Its own mesh, which is one draw call for the whole city, and the reason
+ * is colour rather than shape: merged into the head it could only be a
+ * darker shade of that person's skin, so nobody could be fair-haired or
+ * grey. Scaled away on any head that is not human, the way the mask band
+ * is on any kind that does not wear one.
+ */
+const HAIR = crowdHairGeometry();
+/**
  * The tail. Without it a raccoon at twenty metres is a bollard.
  *
  * It was a box hanging beside the hip, which is what the first close-up of
@@ -108,6 +119,8 @@ const COAT = new MeshLambertMaterial({ flatShading: true, vertexColors: true });
    muzzle are shades of the one fur colour a person is drawn in. */
 const FUR = new MeshLambertMaterial({ flatShading: true, vertexColors: true });
 const BAND = new MeshLambertMaterial({ flatShading: true, color: CROWD_LOOKS.mask });
+/* Two shades of the one hair colour a person is drawn in. */
+const HAIR_MAT = new MeshLambertMaterial({ flatShading: true, vertexColors: true });
 /* Ringed, by the same vertex colours the coat and the face use. */
 const TAIL_FUR = new MeshLambertMaterial({ flatShading: true, vertexColors: true });
 
@@ -183,6 +196,7 @@ export function Crowd({ peopleRef, capacity }: CrowdProps): React.JSX.Element {
   const armRight = useRef<InstancedMesh>(null);
   const heads = useRef<(InstancedMesh | null)[]>([]);
   const mask = useRef<InstancedMesh>(null);
+  const hair = useRef<InstancedMesh>(null);
   const tail = useRef<InstancedMesh>(null);
   const shade = useRef<InstancedMesh>(null);
   const phases = useRef(new Map<string, number>());
@@ -195,6 +209,7 @@ export function Crowd({ peopleRef, capacity }: CrowdProps): React.JSX.Element {
       armLeft.current,
       armRight.current,
       mask.current,
+      hair.current,
       tail.current,
       shade.current,
       ...heads.current,
@@ -311,6 +326,25 @@ export function Crowd({ peopleRef, capacity }: CrowdProps): React.JSX.Element {
       scale.set(wide, tall, wide);
 
       /*
+       * Hair, at the head's own transform. A kind whose head is not human
+       * is scaled away rather than branched around, so the hair mesh stays
+       * one draw call however many kinds the street holds — and because it
+       * is its own mesh it carries its own colour, which is the whole
+       * reason it was taken out of the head.
+       */
+      position.set(person.x, HEAD_Y * tall + bob - drop, person.z);
+      if (kind.head === 'human') {
+        const skull = ((wide + tall) / 2) * kind.headScale;
+        scale.set(skull, skull, skull);
+      } else {
+        scale.set(0, 0, 0);
+      }
+      matrix.compose(position, rotation, scale);
+      hair.current?.setMatrixAt(index, matrix);
+      hair.current?.setColorAt(index, colour.set(person.look.hair));
+      scale.set(wide, tall, wide);
+
+      /*
        * The band across the eyes, on the front of the face. A kind without
        * one is scaled away rather than branched around, so the mask mesh
        * stays one draw call however many kinds the street holds.
@@ -393,6 +427,7 @@ export function Crowd({ peopleRef, capacity }: CrowdProps): React.JSX.Element {
         />
       ))}
       <instancedMesh ref={mask} args={[MASK, BAND, capacity]} frustumCulled={false} />
+      <instancedMesh ref={hair} args={[HAIR, HAIR_MAT, capacity]} frustumCulled={false} />
       <instancedMesh ref={tail} args={[TAIL, TAIL_FUR, capacity]} frustumCulled={false} />
       <instancedMesh
         ref={shade}

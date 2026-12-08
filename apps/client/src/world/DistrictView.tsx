@@ -14,6 +14,7 @@ import {
   groupBy,
   planDistrict,
   planInstances,
+  streetFurniture,
   streetParts,
   type DistrictLayout,
   type DistrictPlan,
@@ -48,7 +49,16 @@ export function DistrictView({
   hour = 0,
   onPlan,
 }: DistrictViewProps): React.JSX.Element {
-  const ground = useMemo(() => groupBy(streetParts(layout), batchKeyOf), [layout]);
+  /*
+   * The ground and everything standing on it that does not stream: the
+   * carriageways, the paint, the pavements, and the street furniture built
+   * from `sheet-05-road.png`. All of it goes up in the batches the district
+   * already draws, so the furniture costs matrices and not draw calls.
+   */
+  const ground = useMemo(
+    () => groupBy([...streetParts(layout), ...streetFurniture(layout)], batchKeyOf),
+    [layout],
+  );
   const [plan, setPlan] = useState<DistrictPlan>(() => planDistrict(layout, viewer, tuning));
   const planRef = useRef(plan);
 
@@ -68,7 +78,10 @@ export function DistrictView({
 
   const parts = useMemo(() => {
     const instances = planInstances(layout, plan);
-    onPlan?.(plan, instances.length + streetParts(layout).length);
+    onPlan?.(
+      plan,
+      instances.length + streetParts(layout).length + streetFurniture(layout).length,
+    );
     return groupBy(instances, batchKeyOf);
   }, [layout, plan, onPlan]);
 

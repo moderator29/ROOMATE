@@ -41,6 +41,7 @@ export * from './city/market.js';
 export * from './city/keepers.js';
 export * from './city/venues.js';
 export * from './city/travel.js';
+export * from './city/street-furniture.js';
 export * from './building/index.js';
 export * from './transit/index.js';
 export * from './larder/index.js';

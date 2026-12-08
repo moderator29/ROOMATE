@@ -53,6 +53,11 @@ const BATCH_OF: Readonly<Record<KitPart, Batch>> = {
   stair: 'chunk',
   trunk: 'chunk',
   crown: 'blob',
+  /* A blank sign's disc, a postbox's cap, a hydrant's bonnet: the same
+     blob a tree crown is, so the street's furniture adds no draw call. */
+  dome: 'blob',
+  /* A warning sign's triangular face: the hipped roof shape stood on end. */
+  wedge: 'roof',
   post: 'chunk',
   bench: 'chunk',
   bin: 'chunk',

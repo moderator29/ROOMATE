@@ -36,6 +36,17 @@ export type KitPart =
   | 'bin'
   | 'planter'
   | 'stall'
+  /**
+   * A round face: a blank sign's disc, a postbox's domed cap, a hydrant's
+   * bonnet. The district's twenty-faced blob, squashed — the same shape a
+   * tree crown is, so it adds no material and no draw call.
+   */
+  | 'dome'
+  /**
+   * A triangular plate: a warning sign's face. The hipped roof shape stood
+   * on end, which is likewise a shape the street already uploads.
+   */
+  | 'wedge'
   /** Paint on the road: centre dashes, crossing stripes, the gutter line. */
   | 'marking'
   /**

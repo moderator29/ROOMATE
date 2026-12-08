@@ -4056,10 +4056,15 @@ is no GPU here.
       by the human-headed kinds only, off the same roll folded into the
       shorter list — so every seeded crowd is exactly the crowd it was.
       No new draw call: a human head replaces a head mesh that already
-      existed.
+      existed. 32 by day and 33 at night against 40, unchanged; 410,980
+      triangles at 844x390, up 8,856, which is the hair. Proof:
+      `docs/screens/laneS/human-head-close.png` and the street at
+      `afternoon-844x390.png`, which is the first frame of this district
+      that reads as a city rather than as a cast.
 - [x] **The dog's ears hang.** `earDrop` sat at the raccoon's side-ear
       height and read as two tabs stuck on sideways. It starts high on the
-      skull now, falls past the eye and leans out as it falls.
+      skull now, falls past the eye and leans out as it falls. Proof:
+      `docs/screens/laneS/dog-ears-close.png`.
 - [ ] **The other twenty-two regulars** in `places.json` want venues that
       are not built: a clinic, a bank, a library, a gym, a salon, a watch
       house, a depot. The crowd side is ready for them — a station with a

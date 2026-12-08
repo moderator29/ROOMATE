@@ -3216,3 +3216,159 @@ that is why it is cheap and why it is first.
      in the product and it should feel like the nicest one.
      *medium* — `apps/client/src/screens/phone/`, `audio/sounds.ts`
      *Pillars 3.8 and 3.10 — moves 6 (feedback), 7 (reads sideways).*
+
+---
+
+# Batch 18 — money with two sides (390–402)
+
+Written 2026-12-08, late. Thirteen entries on **pillar 3.3**, same format.
+
+**What is already there, so nobody rebuilds it.** `apps/client/src/state/jar
+.ts` holds a ledger, a savings pot, goals and *requests*, and says in its own
+header that it owns no arithmetic — every movement goes through
+`packages/sim/src/economy`. `TrailScreen.tsx` groups, totals and searches it.
+`reviewSend` and `transfer` do username transfers with caps and refusals.
+`apps/server/src/rooms/social.ts` resolves every gift price from the server's
+own copy of `GIFTS`. And `game/store.ts` carries a **second** balance:
+`household.balance`, which is what rent comes out of.
+
+That second balance is where this batch starts, because it is the thing a
+player cannot currently understand at all.
+
+390. **There are two balances in ROOMATE and the game has never told anyone
+     which is which.** ★
+     `household.balance` is the flat's money and rent comes out of it;
+     `profile.coinsMinor` is yours and travels with you. A chore pays one, a
+     shop takes the other, and nothing on screen distinguishes them, so the
+     most important fact in the economy is invisible. Name them in the
+     fiction and the confusion evaporates: the **house jar**, which lives on
+     a kitchen shelf and pays the Landlord, and **your purse**, which is
+     yours. Two lines of copy and one decision.
+     *small* — `packages/content/src/copy.ts`, `apps/client/src/game/store.ts`
+     *Pillar 3.3 — moves 5 (consequence), 7 (reads sideways).*
+
+391. **Make the house jar a prop on the kitchen shelf that visibly fills and
+     empties.** ★
+     Once it is named (390) it should be a thing in the room: a jar at
+     `MOUNT.shelf`, with a fill level you can read across the kitchen, a verb
+     to pay into it, and a glance that tells you the flat is short two days
+     before rent day. That is one prop moving four of the seven tests at
+     once, and it turns rent from a number on a card into an object in the
+     room that somebody is not filling.
+     *medium* — `packages/content/src/apartment/flat-3b.ts`, `scene/props/kinds/kitchen.ts`
+     *Pillars 3.3 and 3.1 — moves 3 (height), 4 (verbs), 5 (consequence), 6 (feedback).*
+
+392. **A request is an ask with no face on it.** The `requests` array in
+     `jar.ts` and the 221 lines of `AskScreen.tsx` are a working ask-for-money
+     flow that reads like a form. In the phone it is a message from a person
+     with a portrait and two replies — pay it, or not now — and refusing is
+     remembered, because `state/household.ts` already derives a bond from how
+     people have behaved. Same data, same server rules, a relationship
+     instead of a field.
+     *medium* — `apps/client/src/screens/AskScreen.tsx`, `screens/phone/`, `state/household.ts`
+     *Pillars 3.3 and 3.4 — moves 4 (verbs), 5 (consequence).*
+
+393. **Nothing in ROOMATE can be owed, and a shared flat is mostly owing.** ★
+     An IOU is a line in a thread that does not go away: *you owe 120 for the
+     gas*. It shows on the Jar as an outstanding line without ever pushing a
+     balance negative, it is settled by a normal transfer, and the amount is
+     read from the server's copy of the bill by its id — never from a client
+     message, per `VISION.md` §5. It is the cheapest social pressure in the
+     game and it is what makes a flatmate's good or bad behaviour into
+     something with a number on it.
+     *medium* — `packages/sim/src/economy/`, `packages/shared/src/`
+     *Pillar 3.3 — moves 5 (consequence).*
+
+394. **Earning by favour: do the chore somebody else owed, and they pay you
+     for it.** ★
+     `choresDone` is already tracked per roommate and `PURSE.choreWage`
+     already pays for a chore. Give a chore an owner for the day, and doing
+     somebody else's generates a request against *them*, which they settle
+     out of their own purse when their routine next gives them a moment. It
+     is the first money in the game that comes from another character rather
+     than from the system, and it is the mechanic the game's own premise asks
+     for.
+     *medium* — `packages/sim/src/`, `packages/content/src/economy.ts`
+     *Pillars 3.3 and 3.6 — moves 5 (consequence).*
+
+395. **You cannot sell anything you own.** ★
+     `InventoryScreen.tsx` and `StashScreen.tsx` hold items and the market
+     stalls have counters with keepers behind them
+     (`world/venue/VenueCounters.tsx`). `VISION.md` §3.3 lists a sale as one
+     of the four ways to earn and it is the only one missing. The server
+     reads the buy-back price out of content by **item id** and the client
+     sends the id alone — the same shape `rooms/social.ts` already uses for
+     gifts — so it inherits the money rule for free.
+     *medium* — `apps/client/src/world/venue/useCounter.ts`, `packages/content/src/catalogue/`
+     *Pillar 3.3 — moves 4 (verbs), 5 (consequence).*
+
+396. **Prices should move with the place and the hour, and the pattern for it
+     is already written.** ★
+     `packages/content/src/transit/fares.ts` has `FareBand` — a label, a
+     window of the day and a `factorBp` in basis points so the arithmetic
+     stays whole-number, resolved server-side from the sim clock. Apply the
+     identical shape to the grocer and the stalls: cheaper at closing,
+     dearer at the corner shop after midnight. A player who learns to shop at
+     the right hour has learned something about the city, and it costs one
+     table and no new machinery.
+     *medium* — `packages/content/src/city/grocer.ts`, `content/city/market.ts`
+     *Pillars 3.3 and 3.1 — moves 5 (consequence).*
+
+397. **Rent has two sides too, and the Landlord is the other one.** When the
+     house jar pays, the receipt from entry 384 lands in the Landlord's
+     thread and his line changes with how it went — early, on the day, or
+     late with the fee. `ECONOMY` already holds the amount, the seven-day
+     cycle and the late fee, and `copy.ts` already has his three lines. This
+     is the week's spine arriving somewhere a player will actually read it.
+     *small* — `packages/content/src/copy.ts`, `apps/client/src/screens/phone/`
+     *Pillars 3.3 and 3.4 — moves 5 (consequence), 6 (feedback).*
+
+398. **A balance should be readable without opening anything, and should tick
+     when it changes.** `ui/CoinPill.tsx` and `ui/useCountUp.ts` are both
+     built and `screens/transit/JarDrop.tsx` proves the count-down works. Put
+     the purse in the top rail at all times, show the house jar's level
+     *only* while you are in the flat, and let both tick rather than jump.
+     `docs/FEEL.md` §8 is one component away from being true everywhere
+     instead of true in one screen.
+     *small* — `apps/client/src/hud/CoinPill.tsx`, `hud/Hud.tsx`
+     *Pillar 3.3 — moves 6 (feedback), 7 (reads sideways).*
+
+399. **"Nothing is bought with real money" should be a guard, not a
+     promise.** ★
+     We already fail the build on a banned game name and on a currency glyph.
+     The same test file can fail on the vocabulary of a store — checkout, in
+     app purchase, premium, subscription, bundle, gems — and on any amount
+     formatted with a decimal point, since the Coin is an integer. It is
+     twenty lines, it protects a rule `VISION.md` §5 says never bends, and it
+     is the kind of thing that is easy now and impossible after a marketing
+     page exists.
+     *small* — `tools/guards/naming.test.ts` or a sibling guard
+     *Pillar 3.3 — moves nothing visual, protects the rule.*
+
+400. **Put a face on every ledger row.** `TrailScreen` rows are text, and
+     once the portrait atlas from entry 383 exists each row can carry the
+     counterparty's face at 32 pixels for no extra draw call. Reading your
+     money stops being an audit and becomes reading your week: four rows with
+     the same face is a friendship, and one with the Landlord's is rent.
+     *small* — `apps/client/src/screens/TrailScreen.tsx`, `ui/Avatar.tsx`
+     *Pillars 3.3 and 3.9 — moves 7 (reads sideways).*
+
+401. **A goal should end with an object in the room, not a full bar.** ★
+     `jar.ts` already holds goals and a savings pot. Today a completed goal
+     is a progress bar reaching the end. Make a goal name a *thing* — a rug,
+     a coat, a lamp — show its 2D art while you save for it, and when it
+     completes have the thing actually arrive and be placeable in the flat.
+     That is money turning into the room you live in, which is the entire
+     argument of pillar 3.3, and `placeables.ts` already exists.
+     *medium* — `apps/client/src/state/jar.ts`, `packages/content/src/placeables.ts`
+     *Pillars 3.3 and 3.9 — moves 3 (height), 5 (consequence).*
+
+402. **The safety lines are good writing sitting in a settings page.**
+     `copy.ts` already carries *"Check every letter of a handle. One is a
+     trap."* and *"Nobody here will ever ask for your handle to pay you."* in
+     `den.safety.*`, where a player will never read them. Said once, early,
+     by a character in a thread — the Landlord being unpleasant about it, or
+     a regular being kind — they are remembered, and they are the one piece
+     of safety copy in the game that has to land.
+     *small* — `packages/content/src/copy.ts`, `apps/client/src/screens/phone/`
+     *Pillars 3.3 and 3.4 — moves 5 (consequence).*

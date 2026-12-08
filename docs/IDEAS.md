@@ -1628,3 +1628,26 @@ Five, cheapest first. None is in flight; all need a yes.
   happened to my money"; a torn paper slip with the handle, the note and the
   amount answers "what did we do together", and it is the screenshot. Small
   once the atlas from above exists.
+
+## Suggestions lane, 8 December, money with two sides
+
+- **Name the two balances tonight.** `household.balance` pays the rent and
+  `profile.coinsMinor` is the player's, and nothing on screen says which is
+  which — the house jar and your purse, two lines of copy, and the most
+  confusing thing in the economy becomes the clearest. Small, and it belongs
+  in `docs/DECISIONS.md` the moment it is agreed.
+- **The house jar as a prop you can read across the kitchen.** One object at
+  shelf height with a fill level moves four of the seven tests in
+  `docs/VISION.md` §4 at once, and it turns rent into something a flatmate is
+  visibly not paying into. Medium.
+- **A chore with an owner.** Doing somebody else's chore should bill them.
+  The per-roommate chore counts and the wage both exist, so the first money
+  that comes from another character rather than from the system is a field
+  and a request. Medium.
+- **The fare band pattern is reusable.** Basis-point factors over a window of
+  the day, resolved server-side from the sim clock, is exactly what the
+  grocer and the stalls want: cheaper at closing, dearer at midnight. One
+  table, no new machinery, and it teaches a player the city's hours. Medium.
+- **Guard the no-real-money rule.** A sibling of the naming guard that fails
+  on store vocabulary and on any amount with a decimal point is twenty lines
+  now and impossible once a marketing page exists. Small.

@@ -76,6 +76,24 @@ describe('the map of the game', () => {
     }
   });
 
+  /*
+   * The line is what pause is for: a lost player reads it and knows where
+   * they can go. So it holds to the same rule as every line in the game,
+   * and it may not be left blank — an empty line on a drawn row is the
+   * filler `docs/FEEL.md` section 10 forbids.
+   */
+  it('gives every way a line of its own, inside the house rule', () => {
+    const lines = new Set<string>();
+    for (const way of ways) {
+      expect(way.line.trim().length, way.id).toBeGreaterThan(0);
+      expect(words(way.line), way.id).toBeLessThanOrEqual(12);
+      expect(CURRENCY.test(way.line), way.id).toBe(false);
+      expect(PICTOGRAPH.test(way.line), way.id).toBe(false);
+      lines.add(way.line);
+    }
+    expect(lines.size).toBe(ways.length);
+  });
+
   it('has no empty group', () => {
     for (const group of WAYS) expect(group.ways.length).toBeGreaterThan(0);
   });

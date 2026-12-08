@@ -112,3 +112,14 @@
   font-weight: 700;
   color: var(--c-cream);
 }
+
+/*
+ * The top rung of the right edge on a short screen: straight under the one
+ * bar, clear of the actions wheel below it. hud.module.css holds the whole
+ * ladder and the reason for it. SHORT_QUERY in ui/useMediaQuery.ts.
+ */
+@media (max-height: 560px) {
+  .pause {
+    top: calc(var(--safe-top) + 82px);
+  }
+}

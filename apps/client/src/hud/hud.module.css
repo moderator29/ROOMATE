@@ -1171,7 +1171,13 @@
   text-transform: uppercase;
 }
 
-@media (min-width: 768px) {
+/*
+ * Not on a short screen, which includes the phone the game is played on.
+ * "AFTERNOON" beside a clock reading 14:06 is the same fact twice, and the
+ * phase icon to the left of the day already carries it in sixteen pixels.
+ * SHORT_QUERY in ui/useMediaQuery.ts.
+ */
+@media (min-width: 768px) and (min-height: 560px) {
   .phaseWord {
     display: inline;
   }
@@ -1317,4 +1323,42 @@
 
 .curtainLifting {
   opacity: 0;
+}
+
+/*
+ * The right edge on a phone held sideways.
+ *
+ * Four different components put something in this corner, each measuring
+ * from the bottom right with its own numbers: the action cluster here, the
+ * block pill in `world/building/block.module.css`, the way out in
+ * `world/place/portals.module.css` and the pause button in
+ * `screens/FlatScreen.module.css`. On a tall screen they clear each other
+ * comfortably. At 390 the wheel sat on top of the pause button and under
+ * the way out, and the emote button sat under the block pill.
+ *
+ * So the edge becomes one ladder, read top to bottom, and each file holds
+ * its own rung at this height:
+ *
+ *   82   pause            (FlatScreen.module.css)
+ *   140  the actions wheel (here)
+ *   214  the way out       (portals.module.css)
+ *   262  the block pill    (block.module.css, already on its own rung)
+ *   318  emote and action  (here, side by side rather than stacked)
+ *
+ * The 560px is SHORT_QUERY in ui/useMediaQuery.ts.
+ */
+@media (max-height: 560px) {
+  .hud > .radial {
+    bottom: calc(var(--safe-bottom) + 216px);
+  }
+
+  /*
+   * Side by side, not stacked: the bottom rung is 56 pixels deep and two of
+   * them would be most of the thumb's reach.
+   */
+  .actions {
+    grid-auto-flow: column;
+    align-items: center;
+    gap: var(--s-2);
+  }
 }

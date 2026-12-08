@@ -439,6 +439,13 @@ export const CAMERA_FEEL = {
   /** Two fingers closer together than this are treated as one: no pinch. */
   minPinchSpan: 24,
   /**
+   * How fast the lens comes in off a wall, and how slowly it goes back out,
+   * in milliseconds. In fast, out slow: half a second inside a facade is
+   * worse than half a second taking the frame back.
+   */
+  wallPullInMs: 90,
+  wallEaseOutMs: 420,
+  /**
    * Slack in the follow, in metres. A step, a turn on the spot or a nudge
    * against the sofa moves the raccoon without shoving the whole room: the
    * camera only takes up the walk once it is clearly a walk.

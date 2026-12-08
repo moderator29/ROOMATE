@@ -31,6 +31,7 @@ import {
   type CameraViewId,
   type CameraZoom,
 } from '@roomate/content';
+import { clearCameraFraction, type CameraBlocker } from '@roomate/world';
 import { useZoomGesture } from '../input/useZoomGesture.ts';
 import { clampPosition, settleAt } from '../input/zoomGesture.ts';
 import { useGameStore } from '../game/store.ts';
@@ -102,6 +103,17 @@ interface CameraRigProps {
    * this is false, and indoors they are a shallower, closer three-quarter.
    */
   readonly indoors?: boolean;
+  /**
+   * The buildings the lens has to stay out of, outdoors.
+   *
+   * Indoors the height clamp is enough: the flat's walls are a known height
+   * and a camera above them is clear of all of them. A street is six-storey
+   * blocks on both sides at a fixed bearing, so walking to the wrong end of
+   * a pavement put the lens inside a facade and the frame became a wall.
+   * Given these, the camera comes in to the last point it can still see the
+   * raccoon from, and eases back out again the moment the way is clear.
+   */
+  readonly blockers?: readonly CameraBlocker[] | undefined;
 }
 
 export function CameraRig({
@@ -111,6 +123,7 @@ export function CameraRig({
   zoom = 'close',
   plan = false,
   indoors = false,
+  blockers,
 }: CameraRigProps): React.JSX.Element {
   const { camera, size, gl } = useThree();
   const look = useRef(new Vector3(target[0], target[1], target[2]));
@@ -141,6 +154,8 @@ export function CameraRig({
   const easedPush = useRef(1);
   /** The last world-mark opacity written to the document. */
   const marks = useRef(1);
+  /** How much of the offset was clear last frame, eased so corners glide. */
+  const easedClear = useRef(1);
 
   /** The bearing the camera is actually at, easing towards the one it wants. */
   const easedYaw = useRef<number>(CAMERA.yaw);
@@ -284,7 +299,28 @@ export function CameraRig({
     }
 
     look.current.lerp(wantedPoint.current, ease * slack);
-    desired.current.copy(look.current).add(cameraOffset(framed, pitch, easedYaw.current));
+    const offset = cameraOffset(framed, pitch, easedYaw.current);
+    /*
+     * The way back, with the buildings in it. A wanted offset that runs
+     * through a facade is shortened to the last point the raccoon is still
+     * visible from, and the shortening itself is eased — a camera that
+     * snapped in at a corner would read as a cut.
+     */
+    if (blockers !== undefined && blockers.length > 0) {
+      const wantedClear = clearCameraFraction(
+        blockers,
+        { x: look.current.x, y: look.current.y, z: look.current.z },
+        { x: offset.x, y: offset.y, z: offset.z },
+      );
+      /* In fast, out slow: being inside a wall for half a second is worse
+         than taking half a second to come back out of one. */
+      const clearMs =
+        wantedClear < easedClear.current ? CAMERA_FEEL.wallPullInMs : CAMERA_FEEL.wallEaseOutMs;
+      const clearEase = 1 - Math.exp((-delta * 1000) / clearMs);
+      easedClear.current += (wantedClear - easedClear.current) * clearEase;
+      offset.multiplyScalar(easedClear.current);
+    }
+    desired.current.copy(look.current).add(offset);
     camera.position.lerp(desired.current, ease);
     camera.lookAt(look.current);
 

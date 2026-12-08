@@ -392,6 +392,26 @@ export const LAMPS = {
 } as const;
 
 /**
+ * When the windows of a block go out, and how slowly.
+ *
+ * The lamps fade up at dusk and down at dawn together, and every lit window
+ * used to do the same — which meant four in the morning was lit exactly like
+ * nine at night. A pane now comes on within an hour or so of the lamps and
+ * goes dark at its own hour somewhere in this range, worked out from the
+ * pane's own name, so the block empties over the small hours and a few
+ * windows are still burning at four. `paneGlow` in `packages/world` is the
+ * rule; these are its numbers.
+ */
+export const NIGHT_WINDOWS = {
+  /** The earliest a window goes dark, as a sim hour. */
+  sleepFrom: 21.8,
+  /** The latest. Past midnight, so the range wraps. */
+  sleepTo: 28.5,
+  /** How long a pane takes to come on or go out, in sim hours. */
+  fadeHours: 0.35,
+} as const;
+
+/**
  * The fill light out of doors, which is not the sun.
  *
  * A street at midnight lit only by `TIME_OF_DAY`'s moon-blue key reads as a

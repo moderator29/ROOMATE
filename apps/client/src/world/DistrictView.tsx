@@ -33,6 +33,8 @@ interface DistrictViewProps {
   readonly tuning?: LodTuning;
   /** How far up the night is, 0 to 1. Lit windows and signs read it. */
   readonly night?: number;
+  /** The sim hour. A pane keeps its own hours within the night. */
+  readonly hour?: number;
   /** Called whenever the plan changes, for the measurement overlay. */
   readonly onPlan?: (plan: DistrictPlan, instances: number) => void;
 }
@@ -43,6 +45,7 @@ export function DistrictView({
   viewerRef,
   tuning = DISTRICT_LOD,
   night = 0,
+  hour = 0,
   onPlan,
 }: DistrictViewProps): React.JSX.Element {
   const ground = useMemo(() => groupBy(streetParts(layout), batchKeyOf), [layout]);
@@ -71,7 +74,13 @@ export function DistrictView({
 
   const draw = (groups: ReadonlyMap<string, readonly KitInstance[]>): React.JSX.Element[] =>
     [...groups.entries()].map(([batch, instances]) => (
-      <InstancedParts key={batch} batch={batch as Batch} instances={instances} night={night} />
+      <InstancedParts
+        key={batch}
+        batch={batch as Batch}
+        instances={instances}
+        night={night}
+        hour={hour}
+      />
     ));
 
   return (

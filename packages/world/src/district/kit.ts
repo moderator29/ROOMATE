@@ -58,6 +58,14 @@ export interface KitInstance {
   readonly sy: number;
   readonly sz: number;
   readonly colour: string;
+  /**
+   * When this light keeps its own hours, 0 to 1. Only a `glow` box carries
+   * it: it is the pane's place in the evening — how late it comes on and how
+   * early whoever is behind it goes to bed — and `paneGlow` turns it into a
+   * brightness for an hour. A hash of the pane's own name, so it is the same
+   * window on every device and the same window every night.
+   */
+  readonly glowPhase?: number;
 }
 
 /** How much of a building is drawn, by how far away it is. */
@@ -153,7 +161,75 @@ function bitOf(name: string): number {
 function glowOf(palette: readonly string[], name: string): string {
   const first = palette[0] ?? '#ffd98a';
   const index = Math.floor(bitOf(`${name}:hue`) * palette.length);
-  return palette[Math.min(palette.length - 1, index)] ?? first;
+  const picked = palette[Math.min(palette.length - 1, index)] ?? first;
+  /*
+   * And then dimmed or lifted a little, per pane.
+   *
+   * Six warms over a thousand windows still reads as a texture: the block
+   * repeats, and the eye finds the repeat. A bulb behind a curtain is not
+   * the same bulb as one behind bare glass, so each pane carries its own
+   * brightness within a quarter either way of the colour it picked. Still a
+   * hash of its own name, so it is the same window on every device.
+   */
+  return shade(picked, 0.78 + bitOf(`${name}:lux`) * 0.44);
+}
+
+/** A hex colour, multiplied. Clamped, so a lift cannot run off the end. */
+function shade(hex: string, factor: number): string {
+  const value = Number.parseInt(hex.slice(1), 16);
+  if (!Number.isFinite(value)) return hex;
+  const channel = (shift: number): number =>
+    Math.max(0, Math.min(255, Math.round(((value >> shift) & 255) * factor)));
+  const out = (channel(16) << 16) | (channel(8) << 8) | channel(0);
+  return `#${out.toString(16).padStart(6, '0')}`;
+}
+
+/** A glow box with its own evening: `glowPhase` from the light's own name. */
+function lit(instance: KitInstance, name: string): KitInstance {
+  return { ...instance, glowPhase: bitOf(`${name}:when`) };
+}
+
+/**
+ * How brightly a pane burns at this hour, 0 to 1.
+ *
+ * The street's lamps fade up at dusk and down at dawn together, and until
+ * now every lit window did exactly the same — so four in the morning looked
+ * like nine at night, which is the one thing a night street must not do.
+ * A pane has its own evening instead: it comes on within an hour or so of
+ * the lamps, and whoever is behind it goes to bed somewhere between the
+ * early hours offered here. A few are still up at four, which is what a
+ * real block looks like.
+ *
+ * Pure, and the hours come from `packages/content` through the caller: the
+ * kit holds no tuning.
+ */
+export function paneGlow(
+  phase: number,
+  hour: number,
+  hours: {
+    /** When the lamps come up. Panes follow over the next hour or so. */
+    readonly lampsOn: number;
+    /** The earliest and latest a window goes dark. */
+    readonly sleepFrom: number;
+    readonly sleepTo: number;
+    /** How long a pane takes to come on or go off, in sim hours. */
+    readonly fade: number;
+  },
+): number {
+  const spread = 1.2;
+  const wrap = (value: number): number => ((value % 24) + 24) % 24;
+  const on = wrap(hours.lampsOn + phase * spread);
+  const sleepSpan = wrap(hours.sleepTo - hours.sleepFrom);
+  /* Decorrelated from the hour it came on: a pane that lights late is not
+     the same pane that sits up late. Times seven and take the fraction. */
+  const bed = (phase * 7.3) % 1;
+  const off = wrap(hours.sleepFrom + bed * sleepSpan);
+  const now = wrap(hour);
+  const since = wrap(now - on);
+  const window = wrap(off - on);
+  if (window <= 0 || since >= window) return 0;
+  const fade = Math.max(0.01, hours.fade);
+  return Math.max(0, Math.min(1, since / fade, (window - since) / fade));
 }
 
 /** How many of a facade's panes have somebody behind them after dark. */
@@ -217,7 +293,7 @@ function windowsOf(
           const proud = face.turn
             ? { u: onWall + sign * GLOW_PROUD, y, v: along }
             : { u: along, y, v: onWall + sign * GLOW_PROUD };
-          out.push(place('glow', building, proud, pane, glowOf(nightGlow, name)));
+          out.push(lit(place('glow', building, proud, pane, glowOf(nightGlow, name)), name));
         }
       }
     }
@@ -304,12 +380,15 @@ export function buildingParts(
      * reference 06's whole lower half is light spilling out of frontages.
      */
     out.push(
-      place(
-        'glow',
-        building,
-        { u: 0, y: building.floorHeight * 0.52, v: building.depth / 2 + GLOW_PROUD },
-        { sx: frontWidth * 0.94, sy: frontHeight * 0.9, sz: GLOW_THICKNESS },
-        glowOf(nightGlow, `${building.id}:front`),
+      lit(
+        place(
+          'glow',
+          building,
+          { u: 0, y: building.floorHeight * 0.52, v: building.depth / 2 + GLOW_PROUD },
+          { sx: frontWidth * 0.94, sy: frontHeight * 0.9, sz: GLOW_THICKNESS },
+          glowOf(nightGlow, `${building.id}:front`),
+        ),
+        `${building.id}:front`,
       ),
     );
   }
@@ -352,20 +431,23 @@ export function buildingParts(
       const band = `${building.id}:${floor}:band`;
       if (bitOf(band) < LIT_SHARE) {
         out.push(
-          place(
-            'glow',
-            building,
-            {
-              u: 0,
-              y: floor * building.floorHeight + building.floorHeight * 0.55,
-              v: building.depth / 2 + GLOW_PROUD,
-            },
-            {
-              sx: building.width * 0.68,
-              sy: Math.min(1.4, building.floorHeight * 0.45) * 0.9,
-              sz: GLOW_THICKNESS,
-            },
-            glowOf(nightGlow, band),
+          lit(
+            place(
+              'glow',
+              building,
+              {
+                u: 0,
+                y: floor * building.floorHeight + building.floorHeight * 0.55,
+                v: building.depth / 2 + GLOW_PROUD,
+              },
+              {
+                sx: building.width * 0.68,
+                sy: Math.min(1.4, building.floorHeight * 0.45) * 0.9,
+                sz: GLOW_THICKNESS,
+              },
+              glowOf(nightGlow, band),
+            ),
+            band,
           ),
         );
       }
@@ -404,12 +486,15 @@ export function buildingParts(
        cannot read from across the road, which is reference 07's whole
        argument for signage. */
     out.push(
-      place(
-        'glow',
-        building,
-        { u: 0, y: signY, v: building.depth / 2 + 0.12 + 0.08 },
-        { sx: signWidth * 0.86, sy: 0.38, sz: 0.06 },
-        glowOf(nightGlow, `${building.id}:sign`),
+      lit(
+        place(
+          'glow',
+          building,
+          { u: 0, y: signY, v: building.depth / 2 + 0.12 + 0.08 },
+          { sx: signWidth * 0.86, sy: 0.38, sz: 0.06 },
+          glowOf(nightGlow, `${building.id}:sign`),
+        ),
+        `${building.id}:sign`,
       ),
     );
   }

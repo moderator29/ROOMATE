@@ -221,6 +221,7 @@ export function DistrictPreview(): React.JSX.Element {
           viewer={start}
           viewerRef={viewerRef}
           night={showLife ? night : lampGlow(hour, getWeather(sky), LAMPS.onHour, LAMPS.offHour)}
+          hour={hour}
           onPlan={onPlan}
         />
         <MarketStalls layout={layout} market={MARKET_ROW_MARKET} />

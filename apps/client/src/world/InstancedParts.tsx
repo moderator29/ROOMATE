@@ -10,11 +10,19 @@
  * The `glow` batch is the exception, and only in one direction: it is not
  * drawn at all while the lamps are off, and its opacity is the dusk's own
  * strength, so a window does not snap on at 18:42.
+ *
+ * It is also the one batch whose colours are written more than once. Each
+ * lit pane keeps its own hours — `paneGlow` in `packages/world` turns the
+ * pane's `glowPhase` and the hour into a brightness — so the instance
+ * colours are rewritten when the hour moves on by a quarter of one, which
+ * is about twenty real seconds. That is what stops four in the morning
+ * looking like nine at night.
  */
 
 import { useLayoutEffect, useMemo, useRef } from 'react';
 import { Color, Euler, type InstancedMesh, Matrix4, Quaternion, Vector3 } from 'three';
-import { groupBy, type KitInstance } from '@roomate/world';
+import { groupBy, paneGlow, type KitInstance } from '@roomate/world';
+import { LAMPS, NIGHT_WINDOWS } from '@roomate/content';
 import { batchOf, geometryForBatch, materialForBatch, type Batch } from './districtMaterials.ts';
 
 /** Which `InstancedMesh` an instance belongs in: its shape and its material. */
@@ -31,15 +39,23 @@ export const batchKeyOf = (instance: KitInstance): string => batchOf(instance.pa
 export function InstancedKit({
   instances,
   night = 0,
+  hour = 0,
 }: {
   readonly instances: readonly KitInstance[];
   readonly night?: number;
+  readonly hour?: number;
 }): React.JSX.Element {
   const groups = useMemo(() => groupBy(instances, batchKeyOf), [instances]);
   return (
     <>
       {[...groups.entries()].map(([batch, list]) => (
-        <InstancedParts key={batch} batch={batch as Batch} instances={list} night={night} />
+        <InstancedParts
+          key={batch}
+          batch={batch as Batch}
+          instances={list}
+          night={night}
+          hour={hour}
+        />
       ))}
     </>
   );
@@ -50,12 +66,15 @@ interface InstancedPartsProps {
   readonly instances: readonly KitInstance[];
   /** 0 by day, 1 once the lamps are up. Only the `glow` batch reads it. */
   readonly night?: number;
+  /** The sim hour, 0 to 24. Decides which panes are still up. */
+  readonly hour?: number;
 }
 
 export function InstancedParts({
   batch,
   instances,
   night = 0,
+  hour = 0,
 }: InstancedPartsProps): React.JSX.Element | null {
   const ref = useRef<InstancedMesh>(null);
   const geometry = useMemo(() => geometryForBatch(batch), [batch]);
@@ -69,6 +88,10 @@ export function InstancedParts({
    * stacked on the origin and not one lit window anywhere on the street.
    */
   const drawn = instances.length > 0 && (batch !== 'glow' || night > 0.01);
+  /* A quarter of a sim hour, which is about twenty seconds of real time:
+     fine enough that a window dimming is a fade, coarse enough that the
+     colours are written three or four times an hour rather than per frame. */
+  const evening = batch === 'glow' ? Math.round(hour * 4) / 4 : 0;
 
   useLayoutEffect(() => {
     const mesh = ref.current;
@@ -89,13 +112,29 @@ export function InstancedParts({
       scale.set(instance.sx, instance.sy, instance.sz);
       matrix.compose(position, rotation, scale);
       mesh.setMatrixAt(index, matrix);
-      mesh.setColorAt(index, colour.set(instance.colour));
+      colour.set(instance.colour);
+      /*
+       * Whoever is behind this pane keeps their own hours. A streetlamp's
+       * bulb carries no phase and so burns all night, which is what a
+       * streetlamp does.
+       */
+      if (instance.glowPhase !== undefined) {
+        colour.multiplyScalar(
+          paneGlow(instance.glowPhase, evening, {
+            lampsOn: LAMPS.onHour,
+            sleepFrom: NIGHT_WINDOWS.sleepFrom,
+            sleepTo: NIGHT_WINDOWS.sleepTo,
+            fade: NIGHT_WINDOWS.fadeHours,
+          }),
+        );
+      }
+      mesh.setColorAt(index, colour);
     });
 
     mesh.instanceMatrix.needsUpdate = true;
     if (mesh.instanceColor !== null) mesh.instanceColor.needsUpdate = true;
     mesh.computeBoundingSphere();
-  }, [instances, drawn]);
+  }, [instances, drawn, evening]);
 
   if (!drawn) return null;
 

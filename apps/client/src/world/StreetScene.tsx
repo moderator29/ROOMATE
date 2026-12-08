@@ -23,6 +23,7 @@ import { Canvas } from '@react-three/fiber';
 import { NeutralToneMapping } from 'three';
 import { CAMERA, LIGHTING, MARKET_ROW_MARKET, type CharacterId } from '@roomate/content';
 import { clockHour, createClock, weatherOnDay, type MoverState } from '@roomate/sim';
+import { cameraBlockersOf } from '@roomate/world';
 import { CameraRig } from '../scene/CameraRig.tsx';
 import { cameraOffset } from '../scene/cameraFraming.ts';
 import { registerWorldFrame } from '../scene/cameraView.ts';
@@ -165,6 +166,8 @@ export function StreetScene({
   };
 
   const offset = useMemo(() => cameraOffset(CAMERA.distanceMidWide, CAMERA.pitchLandscape), []);
+  /* The blocks, so the camera behind the raccoon never ends up inside one. */
+  const blockers = useMemo(() => cameraBlockersOf(MARKET_ROW_LAYOUT), []);
 
   return (
     <Canvas
@@ -184,12 +187,18 @@ export function StreetScene({
       }}
     >
       <OutdoorLight hours={sky.hour} weather={weather.id} />
-      <CameraRig target={[start.x, CAMERA_AIM_HEIGHT, start.z]} targetRef={focusRef} zoom="wide" />
+      <CameraRig
+        target={[start.x, CAMERA_AIM_HEIGHT, start.z]}
+        targetRef={focusRef}
+        zoom="wide"
+        blockers={blockers}
+      />
       <DistrictView
         layout={MARKET_ROW_LAYOUT}
         viewer={viewer.current}
         viewerRef={viewer}
         night={sky.night}
+        hour={sky.hour}
       />
       <Traffic
         lanes={lanes}

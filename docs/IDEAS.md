@@ -2718,3 +2718,45 @@ one. A raincoat in the rain, a puffer on a cold morning, a hi-vis on a work
 shift: a small rule in `packages/sim` that suggests a garment the player
 already owns, and a line of speech when they ignore it, would turn a
 wardrobe into a reason to own two coats.
+
+## Lane V, 8 December: the street's furniture and the fleet
+
+### 1. Draw the ground and the streaming kit in one group — **small**
+
+`DistrictView.tsx` builds two batch maps and renders both. Any batch used
+in both — `chunk`, `blob`, `roof` today — is two `InstancedMesh`es and two
+draw calls for one shape and one material. Grouping the ground's instances
+into the streaming map before `groupBy` would hand back three of the forty
+calls immediately, and the street is at 39 of 40 at night. It is a dozen
+lines in one file and it is the cheapest call on the board.
+
+### 2. The street lamp's head is a lump of dough — **small**
+
+The lamp fitting is the district's twenty-faced blob left round, and close
+to the camera it reads as a dumpling on a pole; the emissive pane under it
+reads as a yellow card floating in the air. Both are in
+`docs/screens/street/night-market-stalls-1180x820.png`, bottom left. A
+squashed blob and a shade that meets the pane would fix it in the batches
+that already exist.
+
+### 3. People walk through parked cars — **medium**
+
+`docs/screens/street/day-market-stalls-844x390.png` has a townsperson
+standing inside the flank of a parked saloon. The crowd's walk does not
+know the fleet is there. A parked vehicle is a rectangle the crowd could
+avoid for the cost of one test per person per step.
+
+### 4. A night fleet, for free — **small**
+
+`PER_VEHICLE.lamp` is four and all four are lit by the sun. At night the
+head lamps should carry the emissive the shop windows already use, which
+is a colour change on instances the fleet is drawing anyway. Headlamps
+coming on at dusk is the single cheapest piece of life the Row can buy.
+
+### 5. Shoot the street against a frozen client — **small**
+
+Five of nine attempts at these frames died because another lane saved a
+file and the shared dev server reloaded the page mid-walk. `?at=` is
+dev-only, so a production build cannot stand in. Making `?at=` survive a
+build behind a flag, or giving the shot specs their own Vite server on
+their own port, would make every lane's street proof repeatable.

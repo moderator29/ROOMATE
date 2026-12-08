@@ -1702,3 +1702,27 @@ Five, cheapest first. None is in flight; all need a yes.
   demand, a letter, a parcel — each a 2D item you pick up and read, on the
   week the economy already runs. It gives the ground floor a reason to exist
   as a place rather than a room you cross. Medium.
+
+## Suggestions lane, 8 December, regulars
+
+- **A citizen is already a permanent identity.** `citizens.ts` makes a role,
+  a personality, a look and five stops a pure function of the seed and the
+  index, and says so: a person walking in from the far tier was always that
+  person. Pillar 3.6's central claim is already true in the simulation and
+  invisible in the game. Naming eight of them is the whole first step. Small.
+- **`CROWD_KINDS` is one row with the full townsfolk schema on it.** Weight,
+  head, mask, tail, head scale and height scale are all there; a non-raccoon
+  neighbour is a row plus a head mesh, and three rows give the silhouette
+  variety that otherwise needed its own instance scale. Small, and it
+  re-prices the townsfolk work downward.
+- **Add `'regular'` to `FolkKind`.** The relationships file scores a bond
+  from counts and states in its header that a new kind joins by adding
+  entries rather than rewriting it. Times greeted, times served, favours
+  done. Small.
+- **The keeper is the most-met character in the game and has no name.** A
+  name, a greeting that changes after the fifth visit, and a line when you
+  buy the same thing twice is a relationship built entirely out of a counter
+  players already use. Small.
+- **"Nine people know you" is the profile stat a life sim should have.**
+  Derived from the bond table, shown with nine faces from the portrait atlas,
+  and a better thing to rank a week by than coins. Small.

@@ -3697,3 +3697,157 @@ undersells it.
      routines are all already written and tested.
      *huge, as a gate* — `apps/client/src/world/building/`, `packages/content/src/building/`
      *Pillar 3.2 — moves all seven.*
+
+---
+
+# Batch 21 — regulars the game remembers (429–441)
+
+Written 2026-12-08, late. Thirteen entries on **pillar 3.6**. The coordinator
+suspected more of this was built than it looks. It is considerably more.
+
+429. **The biggest finding in this batch: a citizen is already a permanent
+     identity, and nothing in the game admits it.** ★
+     `packages/sim/src/ai/crowd/citizens.ts`, in its own header: *"A citizen
+     is an identity, not a simulation: a role, a personality, a look and five
+     places they have reason to be. All of it is a pure function of the
+     district's seed and the citizen's index … a person walking in from the
+     far tier is not created when they come near, **they were always this
+     person**."* The personality comes from the same `PERSONALITIES` table the
+     player picks from. So pillar 3.6's central claim — the same face twice is
+     the same person — is **already true in the simulation** and completely
+     invisible, because no citizen has a name, a nameplate, or any record of
+     ever having been met. Regulars are a surfacing job, not a systems job.
+     Everything below is sized on that basis.
+     *Pillar 3.6 — the finding moves nothing; it changes the price of the pillar.*
+
+430. **Sharpening my own 339 and 370: `CROWD_KINDS` already carries the whole
+     townsfolk schema and exactly one row.** ★
+     `content/city/crowd.ts` line 404: one entry, `raccoon`, with `weight`,
+     `head`, `mask`, `tail`, `headScale` and `heightScale` already on it. A
+     non-raccoon neighbour is therefore **a row** — `mask: false`, `tail:
+     false`, a different `head` and a `heightScale` of 0.94 — plus one head
+     mesh. Which also means the silhouette variety I asked for in 370 comes
+     free with the kinds rather than needing a separate instance scale: three
+     rows give three heights. I had both of those at *medium*; the first two
+     kinds are *small*.
+     *small* — `packages/content/src/city/crowd.ts`, `apps/client/src/world/life/Crowd.tsx`
+     *Pillars 3.6 and 3.1 — moves 1 (density), 3 (height), 7 (reads sideways).*
+
+431. **Give eight citizens a name and nothing else, and the street changes.**
+     ★
+     Deeper than entry 367 now that the identity is known to be permanent:
+     the work is a `name` on the identity for eight chosen indices, a
+     nameplate when one is inside greeting range, and the `greet.ts` verb
+     that already exists. No scheduling, no new state, no save format change
+     — the indices are stable because the seed is. Three days later a player
+     knows eight people by sight, which is the whole pillar.
+     *small* — `packages/sim/src/ai/crowd/citizens.ts`, `packages/content/src/city/crowd.ts`
+     *Pillar 3.6 — moves 4 (verbs), 5 (consequence).*
+
+432. **Meeting somebody should be recorded, and the record's shape is already
+     written and says so.** ★
+     `packages/content/src/relationships.ts` has five bands — cold, wary,
+     civil, warm, thick, *"everybody starts civil and earns the rest"* — a
+     `FolkKind` of `roommate | neighbour`, and a header stating that a new
+     kind joins **by adding entries, not by rewriting this file**. So add
+     `'regular'`. The bond is scored from counts, so a regular's counts are
+     the obvious three: times greeted, times served at their counter, favours
+     done either way.
+     *small* — `packages/content/src/relationships.ts`, `apps/client/src/state/household.ts`
+     *Pillar 3.6 — moves 5 (consequence).*
+
+433. **Forgiveness is already a property of the system and only roommates
+     get it.** `packages/sim/src/ai/memory.ts` holds a bounded grievance list
+     — at most `AI.grievancesPerPerson` about one person, nothing older than
+     `AI.grievanceDecayDays` counts — and its header makes the good argument
+     that this makes forgiveness systemic rather than a feature. A regular
+     who watched you do something ought to hold it for a few days and then
+     let it go, on exactly that machinery. One `aboutId` that is a citizen
+     index rather than a roommate id.
+     *small* — `packages/sim/src/ai/memory.ts`
+     *Pillars 3.6 and 3.7 — moves 5 (consequence).*
+
+434. **A regular has to be findable, or they are only a coincidence.** ★
+     Every citizen already has five stops across the day, so a regular's
+     routine should be made deliberately *stable* — the same corner at the
+     same hour, every day, weather permitting. The sweeper at seven on the
+     near corner. That is what turns a face into an appointment a player can
+     plan around, and planning around somebody is the point at which a city
+     becomes a neighbourhood. It is a flag on the identity, not a new
+     scheduler.
+     *small* — `packages/sim/src/ai/crowd/routine.ts`, `content/city/crowd.ts`
+     *Pillar 3.6 — moves 5 (consequence).*
+
+435. **Visiting is the pillar's own word and the only door we can knock on
+     belongs to a neighbour.** ★
+     Two regulars should live at an address the district generator already
+     placed, with the knock, the hour-dependent answer and the "are they in"
+     logic built for Number 14's landings this evening
+     (`content/building/neighbours.ts`). Reusing that on two doors in the
+     district is the difference between people who appear and people who live
+     somewhere, and it is the cheapest content in this batch because the
+     entire interaction exists.
+     *medium* — `packages/content/src/building/neighbours.ts`, `apps/client/src/world/`
+     *Pillars 3.6 and 3.2 — moves 4 (verbs), 5 (consequence).*
+
+436. **The greeting is a verb, and the first one should open a thread.** ★
+     `greet.ts` is deliberately a button press rather than a proximity check,
+     and its header explains at length why — it measured a player getting to
+     7 cm from a roommate without qualifying under the old rule. That makes
+     the first greeting an unmistakable, player-chosen moment, which is
+     exactly the right trigger for a thread appearing in the phone from entry
+     376 with one line in it. One message, and pillars 3.4 and 3.6 are joined.
+     *small* — `packages/sim/src/ai/greet.ts`, `apps/client/src/screens/phone/`
+     *Pillars 3.6 and 3.4 — moves 5 (consequence), 6 (feedback).*
+
+437. **The keeper is the most-met character in the game and has no name.** ★
+     `content/city/keepers.ts` and `world/venue/KeeperFace.tsx` draw one
+     person behind a counter who will serve a player forty times a week and
+     never once recognise them. Three things, in order of cheapness: a name
+     on the nameplate, a greeting that changes after the fifth visit, and a
+     line when you buy the same thing twice running. That is a relationship
+     built out of a counter a player already uses, and it needs the visit
+     count only.
+     *small* — `packages/content/src/city/keepers.ts`, `apps/client/src/world/venue/`
+     *Pillars 3.6 and 3.4 — moves 5 (consequence), 6 (feedback).*
+
+438. **The bond bands are good writing with one place to appear.** Each of
+     the five carries *"what this band feels like from the other side"* in
+     twelve words, and they are shown on the Friends screen. They should also
+     set the nameplate under a name, the header of a thread, and **how a line
+     is phrased** — a `wary` regular is curt, a `thick` one is familiar. One
+     lookup, three surfaces, and the writing starts doing the work it was
+     written for.
+     *small* — `packages/content/src/relationships.ts`, `ui/Nameplate.tsx`, `screens/phone/`
+     *Pillars 3.6 and 3.7 — moves 5 (consequence), 7 (reads sideways).*
+
+439. **Every citizen has a personality and no player can see it.** ★
+     The identity carries one of the four `PERSONALITIES`, and the crowd pace
+     already multiplies by role. Spend it on the body rather than on a label:
+     a hustler walks at the hurry pace and overtakes, a nightowl is out at the
+     hours nobody else is, a messy one leaves something behind near a bin,
+     a chill one stops to look at things. Four behaviours over an attribute
+     the simulation already assigns, and it is `docs/STUDY.md` B5 — a
+     character who is *doing* a thing rather than standing on an animation.
+     *medium* — `packages/sim/src/ai/crowd/`, `content/personalities.ts`
+     *Pillars 3.6 and 3.7 — moves 4 (verbs), 6 (feedback).*
+
+440. **A regular who likes you should do something you did not ask for.** ★
+     One effect per band, from a table: at `warm` the stall holder puts
+     something aside for you; at `thick` they tell you a shift is going
+     before it is posted, or pay back a little more than they owe. The
+     consequence test in `docs/VISION.md` §4 asks that doing a thing change
+     something that persists — this is the version a player *notices*,
+     because it arrives without being requested, in the phone, from somebody
+     whose face they know.
+     *medium* — `packages/content/src/relationships.ts`, `screens/phone/`
+     *Pillars 3.6 and 3.3 — moves 5 (consequence).*
+
+441. **Count the people who know you, and make it the number the profile is
+     about.** The Den shows a handle, a version and days played. In a life
+     sim the stat worth having is *nine people know you*, derived from the
+     bond table that already exists, with the nine faces from the portrait
+     atlas under it. It is also a better thing to rank a week by than coins
+     (entry 200), and it is read-only arithmetic over state we hold.
+     *small* — `packages/content/src/profile/den.ts`, `apps/client/src/screens/den/`
+     *Pillars 3.6 and 3.9 — moves 5 (consequence), 7 (reads sideways).*

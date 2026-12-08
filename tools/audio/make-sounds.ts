@@ -570,6 +570,41 @@ const RECIPES: readonly Recipe[] = [
       };
     })(),
   },
+  {
+    /*
+     * Rain on a street, for the weather the simulation has been running
+     * end to end for days and that nothing has ever made a sound.
+     *
+     * Rain is not one noise: it is a hiss of drops too small and too many
+     * to count, a lower rush where it is running off something, and the
+     * odd fatter drop landing on an awning. So: a bright band for the
+     * hiss, a dark band for the gutter, and a sparse click that falls at
+     * a rate that does not divide into the loop, which is what stops the
+     * ear finding the seam.
+     */
+    id: 'tone-rain',
+    seconds: 8,
+    seed: 331,
+    bitrate: '40k',
+    seamless: true,
+    shape: (() => {
+      const hiss = lowPass(5200);
+      const dull = lowPass(1400);
+      const gutter = lowPass(260);
+      const drop = lowPass(2600);
+      return (t: number, random: () => number): number => {
+        const noise = random() * 2 - 1;
+        /* Two swells that do not divide into each other: nothing pulses. */
+        const squall = 0.78 + 0.22 * (0.5 + 0.5 * sine(t, 0.125));
+        const sheet = (hiss(noise) - dull(noise)) * 2.6 * squall;
+        const rush = gutter(noise) * 1.1;
+        /* A fatter drop now and then, on an awning rather than the road. */
+        const hit = random() < 0.0016 ? 1 : 0;
+        const splash = drop(hit * (random() * 2 - 1)) * 2.2;
+        return (sheet + rush + splash) * 0.5;
+      };
+    })(),
+  },
 ];
 
 function main(): void {

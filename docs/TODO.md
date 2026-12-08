@@ -4208,3 +4208,21 @@ lane W, and it is named rather than quietly skipped.
 - [ ] **The dealer's own door on the Row.** `go('forecourt')` is the whole
       call when it lands. Until then the forecourt is reachable from the
       phone only.
+- [x] **Sell one back** (`9bb411a`). `sellVehicle` was in the simulation
+      with nothing calling it. The quote is shown before the agreement, and
+      `saleValue.test.ts` sells one of every kind through the simulation to
+      hold the quote and the sale to each other.
+- [ ] **A quote to call rather than mirror.** The one piece of arithmetic in
+      this lane that copies a rule instead of reading it. Asked of lane W;
+      it is a two-line change here when it lands.
+- [ ] **The careers rung. BLOCKED on lane W.** A pay rise for a rung climbed
+      is a rule, so it is theirs to grant: a standing per site that rises
+      with shifts worked, a share in `packages/content` beside
+      `rosterBonusPct`, and the figure arriving in the payslip. Asked by
+      name. Until then the job sheet shows the ladder and says nothing about
+      pay it cannot prove.
+- [ ] **The contextual interaction panel. BLOCKED on lane W's step 3.**
+      §9 of the contract is answered and the shape is agreed; nothing of
+      mine can start until the flat's objects and roommates are targets.
+      Their `packages/sim/src/interact/targets.ts` appeared in the tree
+      while this was being written, so it is close.

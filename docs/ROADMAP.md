@@ -70,9 +70,12 @@ Last revised 2026-12-08, against the directive.
 | Townsfolk: same rig, different heads       | Implemented       | S    | 4 kinds in `CROWD_KINDS`; raccoon is 30 of 106 weight                                                       |
 | Crowd body: a figure, not a capsule        | Implemented       | S    | `world/life/body.ts`. Same one draw call; 27 by day, 29 at night                                            |
 | Crowd faces, necks and tails (GRAPHICS §2) | Implemented       | S    | Seven named faults fixed; a person is 396 triangles and no extra draw call                                  |
-| A crowd close-up that holds at eight times | Needs improvement | S    | The skull is twenty flat faces and there is no brow. Triangles, not draw calls                              |
-| Opening hours reaching the crowd           | Not started       | S    | Venues carry `hours`; `CrowdStation` carries none, so the queue forms at 03:00                              |
-| Regulars: a named citizen at a fixed post  | Not started       | S    | `docs/world/places.json` names 28. A regular's shift is the venue's hours                                   |
+| A crowd close-up that holds at eight times | Implemented       | S    | Brow, catch-light and nose, merged into the heads that exist. No new draw call; 32 by day, 33 at night      |
+| Opening hours reaching the crowd           | Implemented       | S    | `CrowdStation` carries the venue's hours; `stationNear` skips a shut one. 0 queuing at 03:00, 8 at 10:00    |
+| Regulars: a named citizen at a fixed post  | Implemented       | S    | Six keepers behind their own counters while open. Their lines are said in `CounterPanel`, not on the street |
+| Human residents, not only raccoons         | Implemented       | S    | Directive §1.1. `human` head shape and a skin palette; no approved human exists in `docs/refs` — flagged    |
+| Legs and arms that swing with the walk     | Implemented       | S    | Limbs turned about their own joints by the stride phase. Four more draw calls, no extra triangles           |
+| Rain you can hear                          | Implemented       | S    | `rainGain` off the day's weather; silent when dry, and the loop is not held open on a bright day            |
 | Dogs in the crowd                          | Implemented       | S    | Upright, not four-legged: `places.json` makes them bartenders and trainers. 27 draw calls to 28             |
 | Crowd with a 24-hour density curve         | Implemented       | W    | Two night roles added: somebody is out at every hour                                                        |
 | Queue stations where people wait           | Implemented       | S    | Counters to queue at: 4 to 9, measured, and the queue now stands clear of the counter rather than inside it |

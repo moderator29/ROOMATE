@@ -4034,6 +4034,32 @@ is no GPU here.
       unchanged; 402,124 triangles at 844x390. Proof:
       `docs/screens/laneS/head-shapes-1440x900.png`, the three shapes head-on
       at eight times, rendered off `crowdHeadGeometry` itself.
+- [x] **A head that reads as human.** The founder's directive, §1.1: "the
+      raccoons are selectable player characters, not the entire
+      population", and "a street with only raccoons on it is unfinished";
+      §10 names humans first among everyone else. Our townsperson was a
+      sphere with a muzzle-shaped pale panel and, once it had a nose on it,
+      read as **another animal** rather than as a person.
+      **The roster does not settle this and I checked before building.**
+      All eight T-poses, all three sheets and all four cast images in
+      `docs/refs/characters` are raccoons: there is no approved human
+      anywhere in our art. So the authority is the directive plus
+      `docs/DECISIONS.md` ("they are built like us"): the same body, the
+      same 0.2 skull, the same eye-sizing rule, with everything that made
+      the old head animal taken off it. Hair in two shells with the face
+      left bare, small ears at the sides, two eyebrows shaded as hair, a
+      smaller eye, and a nose that sits on the skull's own surface instead
+      of on the end of something projecting. The head shape is renamed
+      `round` to `human` so the data says what it is.
+      **Skin, not fur.** `CROWD_LOOKS.fur` is browns and greys; a person
+      drawn in `#7d7a78` looks carved. Six skin tones, light to deep, used
+      by the human-headed kinds only, off the same roll folded into the
+      shorter list — so every seeded crowd is exactly the crowd it was.
+      No new draw call: a human head replaces a head mesh that already
+      existed.
+- [x] **The dog's ears hang.** `earDrop` sat at the raccoon's side-ear
+      height and read as two tabs stuck on sideways. It starts high on the
+      skull now, falls past the eye and leans out as it falls.
 - [ ] **The other twenty-two regulars** in `places.json` want venues that
       are not built: a clinic, a bank, a library, a gym, a salon, a watch
       house, a depot. The crowd side is ready for them — a station with a

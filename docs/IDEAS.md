@@ -2138,3 +2138,25 @@ Five, with what each adds and roughly how big it is.
   turns a price into a goal.
 - **Sell one back.** `sellVehicle` exists in the sim and nothing calls it.
   Two hours of screen for a flow the economy already supports.
+
+## Suggestions lane, 8 December — after the human head
+
+- **The approved roster has no human in it, and the directive requires
+  humans.** All eight T-poses, all three sheets and all four cast images
+  in `docs/refs/characters` are raccoons, while `docs/DIRECTIVE.md` §10
+  names "humans, animals and a diverse wider population". Our human head
+  is therefore invented from our own body rules rather than matched to
+  approved art, and that gap should be closed by the founder, not by us:
+  one sheet of three or four human neighbours in the cast's own style
+  would give this lane the same authority `HEAD_FRACTION` has. Small for
+  him, and it unblocks every human we build after this.
+- **Hair that varies.** Every human in the city now has the same haircut,
+  because hair is one pair of shells on the shared head. Two or three
+  hair shapes, chosen by the same roll that picks skin, would cost one
+  draw call each — which the budget cannot spare today and might after
+  the vehicle catalogue lands. Worth costing before it is wanted.
+- **Clothes that say what somebody does.** The coats are ten flat colours.
+  The keepers already have names and hours; an apron on a grocer and a
+  high-visibility coat on a rider would be the same instanced body with a
+  second colour band, and would make the street legible rather than
+  merely populated. Medium, and it wants a draw-call decision first.

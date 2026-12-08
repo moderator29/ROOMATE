@@ -3324,7 +3324,7 @@ player cannot currently understand at all.
      *Pillars 3.3 and 3.4 — moves 5 (consequence), 6 (feedback).*
 
 398. **A balance should be readable without opening anything, and should tick
-     when it changes.** `ui/CoinPill.tsx` and `ui/useCountUp.ts` are both
+     when it changes.** `hud/CoinPill.tsx` and `ui/useCountUp.ts` are both
      built and `screens/transit/JarDrop.tsx` proves the count-down works. Put
      the purse in the top rail at all times, show the house jar's level
      *only* while you are in the flat, and let both tick rather than jump.
@@ -4502,3 +4502,204 @@ cheapest of all of them.
      as a walk-through rather than a feature list.
      *medium* — `tests/e2e/played-day.spec.ts`
      *Pillars across — moves nothing directly; makes all seven measurable.*
+
+---
+
+# Batch 26 — measured, not read: three more caps that cost nothing (492–505)
+
+Written 2026-12-08, late, after the coordinator caught me citing a path I had
+not opened. Fourteen entries. **Every number below was produced by running
+the real generator and counting, not by reading a comment** — the method is
+in entry 493 so anyone can repeat it — and every file path below was opened
+in the session that wrote this.
+
+492. **My own citation error, stated plainly.** ★
+     In my report on batch 24 I gave the renderer as `packages/world/src/
+     transit/fleet.ts`. **That file does not exist.** It is
+     `apps/client/src/world/transit/fleet.ts`, and the entry in this document
+     had it right while the report did not — which is worse, not better,
+     because the report is what was acted on. The finding survived; it should
+     not have had to. One other path in this document was wrong and is now
+     fixed: entry 398's prose said `ui/CoinPill.tsx` and the file is
+     `apps/client/src/hud/CoinPill.tsx`. Rule for every entry from here: a
+     path is either opened in the session that writes it or it is not cited.
+     *The correction. Costs nothing and protects every finding after it.*
+
+493. **The density harness: four lines of node that end every density
+     argument.** ★
+     `packages/world/dist` and `packages/content/dist` are built, so
+     `generateDistrict(MARKET_ROW)` and `crowdGroundFor(layout)` can be run
+     outside the browser. Doing it gives Market Row as it actually is:
+     **9 streets, 118 buildings, 12 pavement rings of 165.6 m each for 1,987
+     m of pavement, and 732 dressing records — 264 trees, 132 lamps, 72
+     benches, 72 bins, 96 planters, 96 parked cars.** Every claim in this
+     batch comes from that. Make it a script in `tools/` and the project
+     stops arguing about density from screenshots.
+     *small* — `tools/`, `packages/world/src/district/generate.ts`
+     *Pillar 3.1 — moves nothing; makes 348, 353, 467 and everything after them arithmetic.*
+
+494. **A `|| true` makes the street-furniture jitter work on one axis only,
+     which is the even spacing the founder keeps circling.** ★★
+     `packages/world/src/district/generate.ts`, in `dressBlocks`:
+     `const onX = point.z === ring[0]?.z || true;` — the `|| true` makes the
+     condition dead, so the ±0.6 m jitter is **always** applied to `x`.
+     Measured on block-1-1's parked cars: along the north edge the x values
+     are −1.42, −10.32, −17.89, −26.55, −34.75, −43.30, so gaps of 8.90,
+     7.57, 8.66, 8.20, 8.55 — properly uneven. Down the west edge the z
+     values are −4.68, 3.53, 11.74, 19.95: **exactly 8.21 m apart, every
+     time**, while x wobbles sideways into and off the road. So half of every
+     block's furniture and parked cars are mechanically even *and* drifting
+     across the pavement instead of along it. One expression, and it is the
+     direct cause of the thing reference `27` is cited for.
+     *tiny* — `packages/world/src/district/generate.ts`
+     *Re-prices 350 again: the jitter exists and is broken, not missing. Pillar 3.1 — moves 1 (density).*
+
+495. **Measured: two thirds of the street furniture inside 110 metres is
+     deliberately not drawn, and drawing it would cost no draw calls.** ★★
+     At the player's doorstep, `planDistrict` with `DISTRICT_LOD` puts **4 of
+     12 blocks at `near` and 8 at `mid`, and culls none**. In
+     `packages/world/src/district/kit.ts`, `dressingParts` returns `[]` for
+     `bench`, `bin` and `planter` unless `tier === 'near'`. So of the drawn
+     blocks, **48 benches, 48 bins and 64 planters are omitted** — 160 pieces
+     of furniture in blocks that are on screen. Trees and lamps have no such
+     gate and draw at `mid`. And the omitted parts are `box` instances in the
+     **same batch already being drawn** for those blocks' trunks and posts,
+     so the cost is matrices. My entry 349 proposed giving them a cheaper
+     mid-tier form; measured, the fix is **deleting three `tier === 'near'`
+     checks**.
+     *tiny* — `packages/world/src/district/kit.ts`
+     *Re-prices 349 from small to tiny. Pillar 3.1 — moves 1 (density), 3 (height).*
+
+496. **The compositional consequence, which is why the street reads as a
+     park.** Trees and lamps draw to `mid`; benches, bins and planters stop
+     at `near`. So the near third of frame has furniture and the far two
+     thirds is **trunks, crowns and lamp posts only** — 176 trees and 88
+     lamps with nothing at human scale between them. That is precisely the
+     difference between our street frame and reference `27`, and it is not a
+     modelling gap or a count: it is where one condition in one switch
+     statement puts the cut.
+     *Pillar 3.1 — the finding behind 495; moves 1 (density).*
+
+497. **`DISTRICT_LOD.cull` is larger than the district, so nothing is ever
+     culled.** `apps/client/src/world/lodTuning.ts` sets `near: 45, mid: 110,
+     cull: 260, hysteresis: 12`, and Market Row is 236 by 150 metres. At the
+     doorstep every one of the twelve cells is drawn. The streaming plan in
+     `packages/world/src/district/streaming.ts` — the machinery written to
+     protect the frame rate, with its carefully argued hysteresis — is
+     therefore **never exercised in the only district we have**, so nobody
+     will discover whether it works until a bigger district exists. Either
+     bring `cull` inside the district deliberately and see the plan run, or
+     write it down as untested.
+     *small* — `apps/client/src/world/lodTuning.ts`, `packages/world/src/district/streaming.ts`
+     *Pillar 3.1 — moves nothing; retires a risk.*
+
+498. **The crowd's real cap is not the hour curve. It is the role stop
+     table, and it empties the street for six hours a day.** ★★
+     `packages/sim/src/ai/crowd/routine.ts`: `isOutdoorStop` is
+     `kind !== 'home' && kind !== 'work'`, and `isOutdoors` requires an
+     outdoor span **and** a per-citizen roll under `density × weather`. Now
+     check the six roles in `packages/content/src/city/crowd.ts` hour by
+     hour: at 03:00 every one of them is at a `home` stop. So is at 04:00,
+     05:00 and 06:00. **From 00:30 until 06:30 not one citizen in Market Row
+     has an outdoor stop** — the street is empty by construction, not by
+     tuning. Meanwhile `CROWD_DENSITY_BY_HOUR[6]` is **0.4**, which reads
+     like forty per cent of the district could be out. The two tables
+     disagree and the role table wins silently.
+     *Pillar 3.1 — the finding; it re-aims 341 and every night entry.*
+
+499. **The measured effective share, hour by hour, and what it means in
+     frame.** ★
+     Weighting the six roles by their own weights and multiplying by the
+     density curve: the outdoor share peaks at **0.79 at 18:00** and averages
+     **0.204 across the day**. At `CROWD.population = 300` that is 237 people
+     out at the evening peak and **61 at a typical hour**, spread over the
+     measured 1,987 m of pavement — one person every 8.4 m at peak and every
+     32.5 m otherwise. A camera that frames about twenty metres of pavement
+     therefore holds **2.4 people at the busiest moment of the day and 0.6
+     the rest of it.** The comment above `population` says 340 was the number
+     at which a frame holds "the handful of figures references 05 and 11
+     hold"; the shipped value is 300, and neither reaches it, because the
+     measurement behind the comment appears not to have included the role
+     gate.
+     *Pillar 3.1 — moves 1 (density).*
+
+500. **Re-pricing the crowd population honestly, including the part that is
+     not free.** ★
+     The draw calls genuinely are flat: `apps/client/src/world/life/Crowd.tsx`
+     draws body, heads, mask, tail and shadow as instanced meshes sized by
+     `capacity`, so population costs matrices. **But it is not entirely
+     free, and entry 353 was too glib.** The tiers in `CROWD` are `near` 34 m
+     with a ten-mind budget, `middle` 88 m — *"everyone you can make out,
+     walking their routine"* — and beyond that a number in a flow count. The
+     middle tier simulates and draws, so raising the total raises middle-tier
+     work roughly in proportion to how much of the district sits inside 88 m.
+     So: raise `population` to around 700, which puts three people in a 20 m
+     frame at a typical hour, **and measure the middle-tier count**, exactly
+     as the traffic cap was raised with a test that keeps it inside what the
+     lanes hold.
+     *small* — `packages/content/src/city/crowd.ts`, `packages/sim/src/ai/crowd/crowd.ts`
+     *Re-prices 353. Pillar 3.1 — moves 1 (density).*
+
+501. **`tiers.nearBudget: 10` is already saturated at the evening peak, and
+     it is a different dial from population.** At 237 people over 1,987 m,
+     the pavement within the 34 m near radius holds roughly a dozen of them —
+     so the ten-mind budget is the binding constraint near the player
+     *already*, before any increase. Raising population therefore buys more
+     walkers in the middle distance and **no more behaviour near the
+     player**. Decide which is wanted: density in frame is `population`, and
+     people who do things beside you is `nearBudget`. They are not the same
+     request and today they are being asked for with one number.
+     *small* — `packages/content/src/city/crowd.ts`
+     *Pillar 3.1 — moves 1 (density), 4 (verbs).*
+
+502. **Forty-five per cent of the district's trees are courtyard trees that
+     the tuning cannot reach.** Measured: 264 trees, of which **120 are
+     `tree-yard` records** placed by `dressBlocks` on an inset ring with a
+     hard-coded 9 m step — *"the middle of a block is a courtyard, not an
+     empty slab"*, which is a good reason — and 144 come from
+     `dressing.trees`. So anyone tuning `trees` is moving 55% of the trees
+     and will be puzzled by the result. Put the courtyard's step and inset in
+     `DressingDensity` beside the rest, where `CLAUDE.md` §8 says tuning
+     numbers live.
+     *tiny* — `packages/world/src/district/generate.ts`, `district/types.ts`
+     *Pillar 3.1 — moves nothing; makes 348 predictable.*
+
+503. **Re-pricing my own 348: lamps and trees are not the gap, and I asked
+     for them to go the wrong way.** ★
+     Measured, 132 lamps over 1,987 m of pavement is **one lamp every 15
+     metres**, on both sides of every street — denser than most real streets
+     manage, and 264 trees is one every 7.5 m. I proposed raising trees to 10
+     per 100 m and leaving lamps at 7. That was wrong: whatever the right
+     number is, **vertical clutter is not what our street is short of.** What
+     it is short of is the furniture at human scale that entry 495 shows is
+     being thrown away, and parked cars. The rest of 348 stands; the tree and
+     lamp lines are withdrawn.
+     *Withdraws part of 348. Pillar 3.1.*
+
+504. **The parked-car line of 348, with the real base under it.** `cars: 5`
+     per 100 m of block perimeter yields **96 parked cars**, and
+     `apps/client/src/world/transit/parked.ts` routes every one of them
+     through the same five instanced meshes as the moving traffic — so the
+     street is **already drawing 96 vehicles** in those five calls, plus the
+     forty that now move. That is the empirical proof of the draw-call
+     argument, measured rather than quoted. It also means raising `cars` to
+     12 adds about 140 vehicles to a fleet that demonstrably carries 136, and
+     96 cars at 8.2 m spacing on a 156 m block perimeter is a car and then a
+     four-metre gap — which is a quiet side street, not the kerb in reference
+     `27`.
+     *tiny* — `packages/content/src/city/market-row.ts`
+     *Pillar 3.1 — moves 1 (density).*
+
+505. **Night is one or two rows in the role table, and it is the strongest
+     argument the night references have.** ★
+     Entry 498 measured six hours a day with literally nobody outdoors, which
+     is why we have no night and why reference `06`'s lit market has nothing
+     to light. The six roles hold 46 stops between them and two fall between
+     midnight and seven. Add two low-weight roles with outdoor stops in the
+     small hours — somebody sweeping from four, somebody coming off a night
+     shift at five, which the Night Nurse on the third landing already makes
+     canon — and the hours the density curve already allows for stop being
+     deserted. Two rows of data, and `CROWD_DENSITY_BY_HOUR` finally means
+     what it says.
+     *small* — `packages/content/src/city/crowd.ts`
+     *Pillars 3.1 and 3.6 — moves 1 (density), 2 (light), 5 (consequence).*

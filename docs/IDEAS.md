@@ -1828,3 +1828,32 @@ Five, cheapest first. None is in flight; all need a yes.
   `reservations.ts` every day, correctly and silently. A glance, a pause and a
   line is the entire difference between that and the screenshot the vision
   document is describing. Small.
+
+## Suggestions lane, 8 December, measured rather than read
+
+- **A density harness in `tools/`.** The world and content packages are
+  built, so `generateDistrict(MARKET_ROW)` and `crowdGroundFor(layout)` run
+  outside the browser and give Market Row as it is: 9 streets, 118 buildings,
+  1,987 m of pavement, 732 dressing records. Every density argument after
+  that is arithmetic instead of a screenshot. Small, and it would have caught
+  three of the things below months ago.
+- **`const onX = point.z === ring[0]?.z || true;`** in `dressBlocks` makes the
+  placement jitter one-axis: measured, cars down a block's west edge sit
+  exactly 8.21 m apart while wobbling sideways across the pavement, and only
+  the north and south edges get uneven spacing. One expression, and it is the
+  direct cause of the even spacing the founder keeps circling. Tiny.
+- **Three `tier === 'near'` checks throw away 160 pieces of street
+  furniture.** At the doorstep four blocks are near and eight are mid, none
+  culled; benches, bins and planters stop at near while trees and lamps carry
+  on, so the far two thirds of frame is posts and crowns with nothing at
+  human scale. The omitted parts are box instances in a batch already being
+  drawn. Tiny.
+- **Nobody is outdoors between half past midnight and half past six.** Every
+  one of the six citizen roles is at a `home` stop through those hours, so the
+  street is empty by construction while the density curve claims 0.4 at six.
+  Two low-weight night roles fix it, and they are what the night references
+  need before any lighting work. Small.
+- **Population and `nearBudget` are two different requests.** Density in
+  frame is population; people doing things beside you is the ten-mind near
+  budget, which is already saturated at the evening peak. Today both are
+  asked for with one number. Small, and worth deciding before either moves.

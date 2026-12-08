@@ -9,7 +9,12 @@
 > the line between them is, in the same shape as
 > `docs/INTERACTION-CONTRACT.md`, which worked.
 >
-> **Status: proposed, awaiting lane W.** Neither half gets built until it is
+> **Status: AGREED, 8 December, by the coordinator.** Both halves were
+> blocked on each other, which is worse than a wrong answer. §8 settles the
+> five questions; build to it. Lane W may counter-propose a shape, but not
+> by stopping — change it in this file and tell lane F in the same breath.
+>
+> Superseded: neither half gets built until it is
 > agreed.
 
 ---
@@ -158,3 +163,47 @@ it belongs in the Out group beside Shop — one tile, added only when the
 screen behind it is real, per the founder's rule. Landscape first, 44px
 targets, loading, empty, error and retry states, and a walk-through spec
 that buys one bike and one car and proves the balance moved.
+
+## 8. The five answers, 8 December
+
+Decided by the coordinator because both lanes were waiting on each other
+and the founder's directive names buying a vehicle as a first-class flow.
+Reasons are given so a lane that disagrees can argue with the reason rather
+than re-open the question.
+
+**1. The two shapes in §3 stand.** They are accepted as written.
+
+**2. Yes. `buyVehicle(vehicleId)` is the whole intent.** Affordability, the
+price, ownership and the dealer's hours are resolved on lane W's side and
+arrive as `state` with a written line. This is not a preference, it is
+`CLAUDE.md` §8: the server decides everything except the local player's
+predicted movement, and the client sends intents, never results. A price
+that travels on a client message is a price a client can change.
+
+**3. A vehicle gets its own call, and keeps the `PURCHASE_REFUSAL`
+vocabulary and voice.** A `Buyable` is a thing that leaves a shelf and
+enters a bag. A vehicle has an ownership record, a location in the world
+and a thing you climb into — bending it through `buyItem` would mean
+`buyItem` growing a second meaning, which is how the HUD ended up with four
+navigation systems. One refusal vocabulary, two calls.
+
+**4. A bought vehicle stands at the kerb outside Number 14, and the garage
+record is the truth.** The founder's own journey is "see the owned vehicle
+recorded in the garage ... retrieve the vehicle ... enter and drive it", so
+retrieving it has to be a walk to somewhere, and the player's own front
+door is the only somewhere that exists today. The receipt names the kerb
+outside Number 14 because that is where it really is. If a dealer ever
+holds a vehicle until collected, that is a second `state`, not a different
+truth.
+
+**5. One dealer on Market Row, with the categories inside it.** The founder
+lists bicycles, scooters and every class of car on one price ladder, and
+his journey step is a single "browse bicycles and different categories of
+cars". One forecourt with a category filter above it. Two dealers would
+also mean building a second door into a district that has one built block,
+and a door that opens onto nothing is the thing he has forbidden twice.
+
+**Not deferred, and lane F should hold the line on it:** a double press
+cannot charge twice, a player cannot buy what they cannot afford, and
+ownership survives a reload. Those are the founder's three, verbatim, and
+they are acceptance criteria rather than nice-to-haves.

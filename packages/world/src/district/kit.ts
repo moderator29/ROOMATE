@@ -302,6 +302,19 @@ function windowsOf(
 }
 
 /**
+ * How tall this building's roof stands above its top floor, in metres.
+ *
+ * A sixth of its narrow side, between 55 cm and a metre and a half: a wide
+ * hall is shallow, a shophouse is steep, and no tenement turns into a
+ * cottage. Exported because the camera has to know where a roof ends — a
+ * lens that clears the walls and then sits *inside* a pitch is the brown
+ * slab across the corner of `docs/screens/street/day-corner-shop-844x390.png`.
+ */
+export function roofPitchOf(building: BuildingRecord): number {
+  return Math.min(1.5, Math.max(0.55, Math.min(building.width, building.depth) * 0.16));
+}
+
+/**
  * Everything a building is made of at this level of detail.
  * `far` is one box and a roof; `near` is the whole kit.
  */
@@ -334,7 +347,7 @@ export function buildingParts(
    * rather than a lip: shallow on a wide hall, steeper on a narrow
    * shophouse, and never so tall it turns a tenement into a cottage.
    */
-  const pitch = Math.min(1.5, Math.max(0.55, Math.min(building.width, building.depth) * 0.16));
+  const pitch = roofPitchOf(building);
   out.push(
     place(
       'roof',

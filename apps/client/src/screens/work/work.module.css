@@ -196,7 +196,7 @@
   display: flex;
   align-items: center;
   gap: var(--s-2);
-  margin: var(--s-2) 0 0;
+  margin: var(--s-3) 0 0;
   font-size: var(--t-small);
   line-height: var(--lh-body);
   color: var(--c-cream);
@@ -210,4 +210,39 @@
 /* The Done button carries a pressed-edge shadow; the job name clears it. */
 .slipFoot {
   margin-top: var(--s-3);
+}
+
+/* --- one job, read in full ---------------------------------------------- */
+
+.job {
+  display: grid;
+  gap: var(--s-2);
+}
+
+/*
+ * A heading inside the sheet, not a panel title: small, quiet and all the
+ * way up against the lines it introduces, so four sections read as one card
+ * rather than four.
+ */
+.jobHeading {
+  margin: var(--s-3) 0 0;
+  font-family: var(--font-text);
+  font-size: var(--t-small);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--c-cream-soft);
+  opacity: 0.72;
+}
+
+.jobHeading:first-of-type {
+  margin-top: 0;
+}
+
+.jobBeats {
+  display: grid;
+  gap: var(--s-1);
+  margin: 0;
+  padding-left: var(--s-3);
+  list-style: disc;
 }

@@ -53,6 +53,27 @@ export const WORK_COPY = {
   'work.no.oddfull': 'No odd jobs left on the Row today.',
   'work.papers': 'Get the permit',
 
+  /* ------------------------------------------------------- the job itself */
+  'work.job.open': 'What the job is',
+  'work.job.employer': 'Who you work for',
+  'work.job.terms': 'The terms',
+  'work.job.asks': 'What it asks of you',
+  'work.job.doing': 'What you actually do',
+  'work.job.leads': 'Where it leads',
+  'work.job.pay': 'Pays a shift, before how it goes',
+  'work.job.xp': 'Teaches you {xp} experience a shift',
+  'work.job.permit.have': 'A work permit, and yours is in order.',
+  'work.job.permit.need': 'A work permit. Papers on the Row sells one.',
+  'work.job.level.none': 'Nothing you have not got. Turn up and work.',
+  'work.job.level.have': 'Level {needs}. You are level {level}.',
+  'work.job.level.need': 'Level {needs}. You are level {level}, so not yet.',
+  'work.job.books': 'They keep your name on the books here.',
+  'work.job.booksfree': 'You can sign on here for daily pay.',
+  'work.job.next': 'Next rung: {name} at {place}.',
+  'work.job.nextlevel': 'It asks level {level} and pays {pay} a shift.',
+  'work.job.nextopen': 'It pays {pay} a shift and asks nothing extra.',
+  'work.job.top': 'Nothing above this one on the Row yet.',
+
   /* ------------------------------------------------------------- the shift */
   'work.beat': 'Beat {n} of {count}',
   'work.beat.next': 'Carry on',

@@ -29,20 +29,19 @@ export function QuestCard({
       <span className={styles.icon} aria-hidden="true">
         <CircleAlert size={19} strokeWidth={2.8} />
       </span>
-      <span className={styles.kicker}>Current Quest</span>
-      <h3 className={styles.name}>{name}</h3>
-      <p className={styles.condition}>
-        {condition}
-        {progressLabel === undefined ? null : (
-          <span className={styles.count} data-testid="quest-count">
-            {progressLabel}
+      <span className={styles.words}>
+        <h3 className={styles.name}>{name}</h3>
+        <p className={styles.condition}>{condition}</p>
+        {progress === undefined ? null : (
+          <span className={styles.progress}>
+            <Meter label={`${name} progress`} value={progress} slim tone="gold" />
           </span>
         )}
-      </p>
-      {progress === undefined ? null : (
-        <div className={styles.progress}>
-          <Meter label={`${name} progress`} value={progress} slim tone="gold" />
-        </div>
+      </span>
+      {progressLabel === undefined ? null : (
+        <span className={styles.count} data-testid="quest-count">
+          {progressLabel}
+        </span>
       )}
     </article>
   );

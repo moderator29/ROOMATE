@@ -16,7 +16,19 @@ export interface QuestDef {
   readonly id: string;
   /** Shown as the quest name. Three or four words. */
   readonly title: string;
-  /** The condition, as the player reads it. Twelve words or fewer. */
+  /**
+   * The condition, as the player reads it. Twelve words or fewer, and
+   * **forty characters or fewer**, which is the harder limit.
+   *
+   * The quest is a pill on the HUD now, the same height and shape as the
+   * action buttons beside it, and a pill shows one line. Twelve words was
+   * a rule about reading; this is a rule about fitting. "Say hello to the
+   * other two. Both are home." was nine words and forty-two characters,
+   * and it arrived on the phone as "Say hello to the other t...".
+   *
+   * `quests.test.ts` holds the number so the next line somebody writes is
+   * caught here rather than in a screenshot.
+   */
   readonly condition: string;
   /** The line shown when it is done. */
   readonly done: string;
@@ -87,7 +99,7 @@ export const QUESTS: readonly QuestDef[] = [
   {
     id: MEET_QUEST_ID,
     title: 'Meet the Roomates',
-    condition: 'Say hello to the other two. Both are home.',
+    condition: 'Say hello to both of them.',
     done: 'You know everyone here now. For better or worse.',
     kind: 'roommates-met',
     /*

@@ -34,9 +34,9 @@ Last revised 2026-12-08, against the directive.
 | **Breadcrumb of real place names** | Not started | F | Four abstract nouns today |
 | Right edge: where you are, where you can go | Implemented | F | One panel, 8 Dec. Founder's note (b) |
 | Interface audit and navigation map | Implemented | F | `docs/UI-AUDIT.md`, 8 Dec |
-| **One feature, one name across four nav systems** | Not started | F | Bag/Inventory, The Flat/Friends, Ranks/Leaderboard |
 | **A notification layer** | Not started | F | Nothing can arrive while you play |
-| **Shared contextual interaction panel** | Not started | F+W | Contract to agree with lane W first |
+| **Shared contextual interaction panel** | **Blocked** | F+W | Contract proposed in `docs/INTERACTION-CONTRACT.md`; needs lane W |
+| One feature, one name across four nav systems | Tested | F | `navigationNames.test.ts` guards it |
 
 ## Priority 2 — A connected residential district
 
@@ -83,7 +83,9 @@ Last revised 2026-12-08, against the directive.
 | --- | --- | --- | --- |
 | Wallet, Coin in minor units, server-side prices | Tested | W | — |
 | Transfer with review | Tested | W | `economy/wallet.ts:226`, `safety.ts:147` |
-| **The phone itself** | Not started | F | Next for lane F. Audit and map in `docs/UI-AUDIT.md` |
+| **The phone itself** | Implemented | F | Shell, 8 real apps, key with unread mark, 8 Dec |
+| **Threads and messages that arrive mid-action** | Implemented | F | The flat's thread, derived from the sim; 9 unit tests |
+| **Buying a vehicle: the screen** | **Blocked** | F | Contract proposed in `docs/VEHICLE-CONTRACT.md`; needs lane W |
 | **Threads and messages that arrive mid-action** | Not started | F | — |
 | **Send money by username** | Not started | F+W | Server decides; nothing on a client message |
 | **A ledger you can scroll** | Not started | F | — |

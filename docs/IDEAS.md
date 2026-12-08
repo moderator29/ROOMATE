@@ -1959,3 +1959,23 @@ From building the crowd's figure, and all of them measured here.
   spec, one vantage, one hour, one figure cropped at eight times — it is
   what caught the capsule, and it would catch the next pill the moment it
   appears. Small: it is `laneS-shots.spec.ts` plus a fixed crop box.
+
+### Lane F, 2026-12-08: from building the phone
+
+- **Ranks is the one in-flat destination not on the phone.** Nine tiles cut
+  the last group off the bottom at 390px, so the grid holds eight and Ranks
+  stays on the pause map. If it is wanted on the phone, the honest fix is a
+  group that scrolls with a visible edge rather than a ninth tile that looks
+  like an accident. Small.
+- **The thread should be able to answer.** Every message today is from the
+  flat to the player. One reply — "On it", "Not tonight" — that the sim can
+  read would turn a notice board into a conversation, and the roommates
+  already have moods to change. Medium.
+- **A message should be able to arrive with a sound and a corner card.** The
+  unread mark is silent: you see it next time you look at the top strip. A
+  single soft note and a small card that slides in from the phone's side
+  would make the economy audible while you are mid-chore. Small.
+- **The wallet app should show the week, not just the balance.** The Jar has
+  the ledger; the phone could carry the shape of it — what came in, what
+  went out, how many days of rent the balance covers. One sparkline-sized
+  figure, no new data. Small.

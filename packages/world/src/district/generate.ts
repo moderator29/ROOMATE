@@ -382,6 +382,13 @@ export function perimeter(block: Rect, offset: number, step: number): RingPoint[
   return points;
 }
 
+/** True when a point is close enough to a block's corner to be in the junction. */
+function nearCorner(block: Rect, point: RingPoint, clear: number): boolean {
+  const fromX = Math.min(Math.abs(point.x - block.x), Math.abs(point.x - (block.x + block.width)));
+  const fromZ = Math.min(Math.abs(point.z - block.z), Math.abs(point.z - (block.z + block.depth)));
+  return fromX < clear && fromZ < clear;
+}
+
 function dressBlocks(
   state: RngState,
   blocks: readonly (Rect & { id: string })[],
@@ -400,6 +407,17 @@ function dressBlocks(
     { kind: 'planter', per100m: def.dressing.planters, offset: pavementOffset * 0.6 },
     { kind: 'car', per100m: def.dressing.cars, offset: kerbOffset },
   ];
+
+  /*
+   * How far from a block's corner nothing may park.
+   *
+   * A junction is where the crossings are, and a car standing on a zebra
+   * crossing is the single thing that made the founder's frame of
+   * 8 December read as a pile-up rather than a street. Half a car length
+   * plus the pavement's own width keeps the corner clear for the people
+   * crossing it, which is what the references show.
+   */
+  const CORNER_CLEAR = def.grid.pavement + 5.5;
 
   for (const block of blocks) {
     // The middle of a block is a courtyard, not an empty slab: a handful of
@@ -448,16 +466,43 @@ function dressBlocks(
           def.palette.trim,
         );
         rng = colourPick.state;
-        const onX = point.z === ring[0]?.z || true;
+        /*
+         * Nothing parks in a junction. Trees, lamps and bins may stand at a
+         * corner; a car may not, because the corner is the crossing.
+         */
+        if (entry.kind === 'car' && nearCorner(block, point, CORNER_CLEAR)) continue;
+        /*
+         * Jitter runs **along** the kerb, never across it.
+         *
+         * This was `point.z === ring[0]?.z || true`, which is always true,
+         * so every piece was nudged on X whichever way its pavement ran —
+         * and on the two runs where the kerb goes along Z that pushed cars
+         * sideways off the kerb and into the road.
+         */
+        const alongX = point.axis === 'x';
         out.push({
           id: `${block.id}-${entry.kind}-${i}`,
           kind: entry.kind,
-          x: point.x + (onX ? jitter.value : 0),
-          z: point.z + (onX ? 0 : jitter.value),
-          rotationY: Math.atan2(
-            point.x - (block.x + block.width / 2),
-            point.z - (block.z + block.depth / 2),
-          ),
+          x: point.x + (alongX ? jitter.value : 0),
+          z: point.z + (alongX ? 0 : jitter.value),
+          /*
+           * A bench, a bin or a lamp faces the street, which is the way out
+           * of the block. A car is the one piece that does not: it stands
+           * **along** the kerb it is parked at, and `RingPoint.axis` has
+           * said which way that is since the day the ring was written
+           * without anything ever reading it. Half of them are turned to
+           * face the other way in `parked.ts`, which is what a real row of
+           * parked cars looks like.
+           */
+          rotationY:
+            entry.kind === 'car'
+              ? alongX
+                ? Math.PI / 2
+                : 0
+              : Math.atan2(
+                  point.x - (block.x + block.width / 2),
+                  point.z - (block.z + block.depth / 2),
+                ),
           scale: entry.kind === 'car' ? 1 : scale.value,
           colour: colourPick.value,
         });

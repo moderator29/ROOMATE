@@ -191,6 +191,67 @@ describe('street furniture past the near tier', () => {
   });
 });
 
+describe('cars park like cars', () => {
+  const cars = layout.dressing.filter((piece) => piece.kind === 'car');
+
+  it('parks a useful number of them', () => {
+    expect(cars.length).toBeGreaterThan(40);
+  });
+
+  /*
+   * The founder's frame of 8 December: cars lying across the road at every
+   * angle, because the generator turned each one to the outward normal of
+   * its block — square across the kerb instead of along it.
+   */
+  it('stands every one along the kerb, never across it', () => {
+    for (const car of cars) {
+      const quarter = car.rotationY / (Math.PI / 2);
+      expect(Math.abs(quarter - Math.round(quarter))).toBeLessThan(1e-6);
+    }
+  });
+
+  it('never parks one in a junction, where the crossings are', () => {
+    const corners = layout.blocks.flatMap((block) => [
+      { x: block.x, z: block.z },
+      { x: block.x + block.width, z: block.z },
+      { x: block.x, z: block.z + block.depth },
+      { x: block.x + block.width, z: block.z + block.depth },
+    ]);
+    for (const car of cars) {
+      for (const corner of corners) {
+        const near =
+          Math.abs(car.x - corner.x) < def.grid.pavement + 3 &&
+          Math.abs(car.z - corner.z) < def.grid.pavement + 3;
+        expect(near).toBe(false);
+      }
+    }
+  });
+
+  /*
+   * Two cars in one parking space is the pile-up, measured.
+   *
+   * Only along the same kerb: two cars facing each other across a street
+   * are a couple of metres apart side to side, which is a street, not a
+   * crash. So this compares the pairs that share a run — the same facing
+   * and the same line — and asks for a car length between them.
+   */
+  it('leaves a car length between one and the next on the same kerb', () => {
+    for (let i = 0; i < cars.length; i += 1) {
+      for (let j = i + 1; j < cars.length; j += 1) {
+        const a = cars[i];
+        const b = cars[j];
+        if (a === undefined || b === undefined) continue;
+        const alongX = Math.abs(Math.abs(a.rotationY) - Math.PI / 2) < 1e-6;
+        const acrossGap = alongX ? Math.abs(a.z - b.z) : Math.abs(a.x - b.x);
+        /* Different kerb line: not the same parking space. */
+        if (a.rotationY !== b.rotationY || acrossGap > 1) continue;
+        const along = alongX ? Math.abs(a.x - b.x) : Math.abs(a.z - b.z);
+        expect(along).toBeGreaterThan(4.6);
+      }
+    }
+  });
+});
+
 describe('crossings as places', () => {
   it('finds a ladder on each arm of each junction', () => {
     const crossings = districtCrossings(layout);

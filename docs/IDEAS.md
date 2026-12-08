@@ -2166,3 +2166,64 @@ Five, with what each adds and roughly how big it is.
   It is worth putting that frame in front of the founder beside the one
   from this morning: it is the clearest evidence we have that §1.1 of the
   directive has actually landed, and it costs nothing to show.
+
+## Suggestions lane, 8 December — two things priced, not built
+
+Asked for by the coordinator: cost them first, bring the number, do not
+build. The headroom they are measured against is **32 draw calls by day
+and 33 at night, of 40** (`docs/screens/laneS/cost-844x390.json`), and
+the standing rule is that anything taking us past 36 goes to him first.
+
+**The rule these numbers come from, measured three times, not assumed.**
+Batching is by geometry *and* material together, so one `InstancedMesh`
+is one draw call however many people are in it. The townsfolk's head
+mesh cost exactly one (23 to 24), the dog's head exactly one (27 to 28),
+and the four limb meshes exactly four (28 to 32). And an *optional* part
+costs the same one call for the whole city rather than one per wearer:
+the raccoon mask is a single mesh scaled to nothing for everybody who
+does not wear it (`apps/client/src/world/life/Crowd.tsx`, the mask band
+and its `scale.set(0, 0, 0)`).
+
+### Hair that varies — **one draw call, and it buys more than a haircut**
+
+Hair is merged into the human head geometry today, so it is free and it
+is the same hair on every person in the city. Worse, and this is the
+part worth knowing: its colour is a *shade of the one instance colour*,
+so hair can only ever be a darker version of that person's skin. There
+are no fair-haired people and no grey-haired people in this city, and
+there cannot be while the hair lives in the head.
+
+Moving hair into its own instanced mesh costs **+1 draw call: 33 by day,
+34 at night**, and buys two things at once —
+
+1. **Hair colour independent of skin**, for every human, because that
+   mesh gets its own `setColorAt` per person. This is the bigger half,
+   and it is the half that is invisible in a cost table.
+2. A second silhouette costs **+1 more** (34/35), a third +1 again
+   (35/36, which is the line).
+
+So the answer to the question as asked: **one extra shape, not four** —
+and the first one is worth taking even if we never add a second style,
+because it unlocks hair colour. About 120 triangles a head, unchanged.
+
+### Clothes that say what somebody does — **one draw call for all of them**
+
+Same trick, and it prices better than it sounds. A single garment mesh —
+a tabard, the simplest shape that reads as worn — is **+1 draw call for
+the whole city**, scaled to nothing for anybody not working, and it
+carries its own per-person colour. So a grocer's apron, a rider's
+high-visibility coat and a depot worker's overall are **the same mesh in
+three colours**, not three meshes. Roughly 40 triangles a wearer.
+
+A second silhouette (a coat with sleeves, say) is +1 again.
+
+**Together, hair and one garment layer: 34 by day, 35 at night, of 40**,
+leaving five for the vehicle catalogue — inside the line, but it is the
+coordinator's call, and the catalogue should probably state its own
+number first, since fourteen kinds is the larger claim on the budget.
+
+**The caveat worth saying out loud.** A mesh scaled to nothing still
+costs an instance-matrix write per person per frame. That is CPU, not a
+draw call, and the mask has been paying it for every citizen in the city
+since the kinds were written, so the shape of that cost is already known
+and is not what moves the frame.

@@ -4065,6 +4065,27 @@ is no GPU here.
       height and read as two tabs stuck on sideways. It starts high on the
       skull now, falls past the eye and leans out as it falls. Proof:
       `docs/screens/laneS/dog-ears-close.png`.
+- [x] **The before and the after, in one image.**
+      `docs/screens/laneS/before-after-844x390.png`: the same district at
+      the same hour by the same spec, 03:52 against 06:33, with the
+      townsperson the founder complained about beside the head that
+      replaced him. Captions say exactly what each panel is, including
+      that the left crop is a whole figure and the right a head at eight
+      times, so it cannot be read as more than it is.
+- [x] **Hair and work clothes, priced rather than built.** Both come to
+      one draw call each — 34 by day and 35 at night of 40 for the pair —
+      and the hair one is worth taking on its own merit, because hair is
+      a shade of the single instance colour today and so nobody in this
+      city can be fair-haired or grey. The numbers and the measured rule
+      behind them are in `docs/IDEAS.md`. Not built: the coordinator's
+      call, and the vehicle catalogue should state its number first.
+- [ ] **The market stall prop is 84% of a person.** Not this lane's file.
+      Measured and sent to lane W: `MARKET_STALL.height` is 1.1 m against
+      a median townsperson of 1.31 m, so a keeper is 16% visible above
+      the counter — cut across the face, not at the waist as I first
+      reported — and a stout citizen at the short end of the build roll
+      is 0.94 m and hidden entirely. A real counter is about 53% of an
+      adult, which would put it near 0.69 m. Raised a third time.
 - [ ] **The other twenty-two regulars** in `places.json` want venues that
       are not built: a clinic, a bank, a library, a gym, a salon, a watch
       house, a depot. The crowd side is ready for them — a station with a

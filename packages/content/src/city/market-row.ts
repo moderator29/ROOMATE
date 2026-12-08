@@ -232,5 +232,4 @@ export const MARKET_ROW = {
    * people live on, for no draw call and no per-frame work at all.
    */
   dressing: { trees: 8, lamps: 7, benches: 4, bins: 4, cars: 12, planters: 5 },
-  pedestrians: 40,
 } as const;

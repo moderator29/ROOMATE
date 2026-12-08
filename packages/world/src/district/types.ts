@@ -103,8 +103,6 @@ export interface DistrictDef {
   readonly palette: DistrictPalette;
   readonly landmarks: readonly LandmarkDef[];
   readonly dressing: DressingDensity;
-  /** Ambient raccoons walking the pavements. Not networked. */
-  readonly pedestrians: number;
 }
 
 export interface Rect {

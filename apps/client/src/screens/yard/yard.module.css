@@ -1,0 +1,128 @@
+/*
+ * The forecourt. Two panels on a wide screen, one stack on a phone, and a
+ * side sheet for the one being looked over — a landscape screen is 390
+ * pixels tall and nothing here slides up from the bottom.
+ */
+
+.note {
+  margin: 0 0 var(--s-2);
+  font-size: var(--t-small);
+  color: var(--c-cream-soft);
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+  margin-bottom: var(--s-3);
+}
+
+.list {
+  display: grid;
+  gap: var(--s-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: grid;
+  gap: var(--s-2);
+  padding: var(--s-3);
+  border: var(--outline-w) solid var(--c-night-line);
+  border-radius: var(--radius-m);
+  background: var(--c-night-lift);
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+}
+
+.icon {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-s);
+  background: var(--c-night);
+  color: var(--c-gold);
+}
+
+/* The paint it was bought in, which is the garage's own answer. */
+.swatch {
+  width: 24px;
+  height: 24px;
+  border: var(--outline-w) solid var(--c-ink);
+  border-radius: 50%;
+}
+
+.name {
+  flex: 1;
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--t-body);
+  font-weight: 800;
+  color: var(--c-cream);
+}
+
+.line {
+  margin: 0;
+  font-size: var(--t-small);
+  color: var(--c-cream-soft);
+  line-height: 1.45;
+}
+
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2);
+}
+
+/* Why you cannot have it, in words. Never a greyed-out button on its own. */
+.why {
+  font-size: var(--t-small);
+  color: var(--c-gold);
+}
+
+.look {
+  display: grid;
+  gap: var(--s-3);
+}
+
+.facts {
+  display: grid;
+  gap: var(--s-1);
+  margin: 0;
+}
+
+.fact {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--s-3);
+  padding: var(--s-1) 0;
+  border-bottom: 1px solid var(--c-night-line);
+}
+
+.factLabel {
+  font-size: var(--t-small);
+  color: var(--c-cream-soft);
+}
+
+.factValue {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--t-small);
+  font-weight: 700;
+  color: var(--c-cream);
+}
+
+.heading {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--t-body);
+  font-weight: 800;
+  color: var(--c-cream);
+}

@@ -25,6 +25,7 @@ import {
   ArrowLeft,
   Backpack,
   CalendarDays,
+  Car,
   Coins,
   Hammer,
   Map as MapIcon,
@@ -34,7 +35,7 @@ import {
   Users,
   X,
 } from 'lucide-react';
-import { formatCoins, t } from '@roomate/content';
+import { formatCoins, t, tt } from '@roomate/content';
 import { formatClock } from '@roomate/sim';
 import { cx } from '../../ui/cx.ts';
 import { feedback, tap } from '../../ui/index.ts';
@@ -98,6 +99,13 @@ const APPS: readonly AppDef[] = [
     icon: <Store {...ICON} aria-hidden />,
     group: 'out',
     target: { route: 'shop' },
+  },
+  {
+    id: 'yard',
+    label: tt('yard.title'),
+    icon: <Car {...ICON} aria-hidden />,
+    group: 'out',
+    target: { route: 'forecourt' },
   },
   {
     id: 'map',

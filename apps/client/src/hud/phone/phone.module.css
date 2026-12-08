@@ -204,13 +204,18 @@
   color: var(--c-gold);
 }
 
+/*
+ * A name that does not fit wraps; it is never cut short. "The Short Lease"
+ * came back as "The Short…", and a place whose name the phone will not say
+ * is a place the player has to guess at. Two lines of 14px still clear the
+ * 44px tile, so nothing grows.
+ */
 .tileLabel {
   font-family: var(--font-display);
   font-size: var(--t-small);
   font-weight: 700;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
 }
 
 .badge,

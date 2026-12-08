@@ -50,6 +50,7 @@ const SCREEN_TITLE: Partial<Record<Route, string>> = {
   life: tl('life.title'),
   work: tw('work.title'),
   kerb: tt('kerb.title'),
+  forecourt: tt('yard.title'),
 };
 
 /** Every name the interface gives each route, by where it was found. */

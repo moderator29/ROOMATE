@@ -29,6 +29,7 @@ import {
 import { DenScreen, LightsOut, MilepostsScreen } from '../screens/den/index.ts';
 import { KerbScreen } from '../screens/transit/index.ts';
 import { WorkScreen } from '../screens/work/index.ts';
+import { ForecourtScreen } from '../screens/yard/index.ts';
 import { LifeScreen, useLifeInStep } from '../screens/life/index.ts';
 import { LarderScreen } from '../screens/larder/index.ts';
 import { SceneLoading } from './SceneLoading.tsx';
@@ -136,6 +137,8 @@ function Page({ route }: { readonly route: Route }): React.JSX.Element {
       return <WorkScreen />;
     case 'life':
       return <LifeScreen />;
+    case 'forecourt':
+      return <ForecourtScreen />;
     case 'kerb':
       return <KerbScreen />;
     case 'raccoon':

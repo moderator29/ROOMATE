@@ -83,6 +83,37 @@ export const TRANSIT_COPY = {
   // What the Jar's Trail calls a fare, once it is paid.
   'kerb.ledger': '{service} to {place}',
 
+  // The forecourt: browse, look one over, buy it, and where it then is.
+  'yard.title': 'The Short Lease',
+  'yard.note': 'Everything on the forecourt. Nothing is hidden from you.',
+  'yard.filter.all': 'All',
+  'yard.filter.bike': 'Bikes',
+  'yard.filter.car': 'Cars',
+  'yard.filter.van': 'Vans',
+  'yard.offers.heading': 'On the forecourt',
+  'yard.owned.heading': 'Yours',
+  'yard.owned.none': 'Nothing in your name yet.',
+  'yard.owned.noneline': 'Buy one and it waits at your own front door.',
+  'yard.owned.line': 'Bought on day {day}. At the kerb outside Number 14.',
+  'yard.look': 'Look it over',
+  'yard.price': 'Asking price',
+  'yard.size.small': 'Small',
+  'yard.size.medium': 'Middling',
+  'yard.size.large': 'Large',
+  'yard.buy': 'Buy it',
+  'yard.confirm.heading': 'Buy it?',
+  'yard.confirm.line': 'It costs {price}. You would have {left} left.',
+  'yard.confirm.yes': 'Yes, buy it',
+  'yard.confirm.no': 'Not yet',
+  'yard.buying': 'Paying',
+  'yard.bought.heading': 'It is yours',
+  'yard.bought.line': 'Paid {price}. It stands at the kerb outside Number 14.',
+  'yard.bought.left': '{left} left in the Jar.',
+  'yard.bought.done': 'Back to the forecourt',
+  'yard.earn': 'Find work and come back',
+  'yard.failed': 'That did not go through. Nothing was taken.',
+  'yard.retry': 'Try again',
+
   // The traffic read-out on the harness. Developer tool, never a player.
   'kerb.traffic.count': '{count} moving',
 } as const;

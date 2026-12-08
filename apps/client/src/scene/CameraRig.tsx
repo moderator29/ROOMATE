@@ -31,7 +31,7 @@ import {
   type CameraViewId,
   type CameraZoom,
 } from '@roomate/content';
-import { clearCameraFraction, type CameraBlocker } from '@roomate/world';
+import { clearCameraFraction, openCameraYaw, type CameraBlocker } from '@roomate/world';
 import { useZoomGesture } from '../input/useZoomGesture.ts';
 import { clampPosition, settleAt } from '../input/zoomGesture.ts';
 import { useGameStore } from '../game/store.ts';
@@ -161,6 +161,17 @@ export function CameraRig({
   const easedYaw = useRef<number>(CAMERA.yaw);
   /** The chosen view as it was last seen, so a change commands a stop. */
   const lastView = useRef<CameraViewId | null>(null);
+  /**
+   * The bearing the street has settled on, and when it was last looked at.
+   *
+   * Out of doors the house bearing can be pointed straight into a block, and
+   * no amount of pulling the lens in fixes that — so the camera takes the
+   * open quarter instead. It is a handful of box tests, four times a second
+   * rather than sixty: a bearing that is reconsidered every frame is a
+   * bearing that flickers.
+   */
+  const streetYaw = useRef<number>(CAMERA.yaw);
+  const yawCheckedAt = useRef(0);
 
   const reducedMotion = useProfile((s) => s.settings.reducedMotion);
   /*
@@ -287,15 +298,39 @@ export function CameraRig({
      * so a camera that swung behind the raccoon would be outside the
      * building looking at the back of one.
      */
-    const wantedYaw =
+    let yawEaseMs: number = view.yawEaseMs;
+    let wantedYaw: number =
       manual || indoors || !view.followsFacing
         ? CAMERA.yaw
         : (playerFacing.radians * 180) / Math.PI + 180;
-    if (view.yawEaseMs <= 0 || reducedMotion) {
+    /*
+     * Outdoors, a fixed bearing is a frame of wall as often as it is a
+     * frame of street. The quarters are the district's own grid, so taking
+     * one of them is looking along a street rather than into a building.
+     */
+    if (!manual && !indoors && blockers !== undefined && blockers.length > 0) {
+      const now = performance.now();
+      if (now - yawCheckedAt.current > CAMERA_FEEL.wallEaseOutMs / 2) {
+        yawCheckedAt.current = now;
+        streetYaw.current = openCameraYaw(
+          blockers,
+          { x: look.current.x, y: look.current.y, z: look.current.z },
+          framed,
+          pitch,
+          [wantedYaw, wantedYaw + 90, wantedYaw + 180, wantedYaw + 270],
+          streetYaw.current,
+        );
+      }
+      wantedYaw = streetYaw.current;
+      /* The house view holds its bearing with no easing at all, because
+         indoors it never changes. Out here it does. */
+      if (!view.followsFacing) yawEaseMs = CAMERA_FEEL.streetYawEaseMs;
+    }
+    if (yawEaseMs <= 0 || reducedMotion) {
       easedYaw.current = wantedYaw;
     } else {
       const turn = ((wantedYaw - easedYaw.current + 540) % 360) - 180;
-      easedYaw.current += turn * (1 - Math.exp((-delta * 1000) / view.yawEaseMs));
+      easedYaw.current += turn * (1 - Math.exp((-delta * 1000) / yawEaseMs));
     }
 
     look.current.lerp(wantedPoint.current, ease * slack);

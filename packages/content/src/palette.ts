@@ -446,6 +446,13 @@ export const CAMERA_FEEL = {
   wallPullInMs: 90,
   wallEaseOutMs: 420,
   /**
+   * How long the camera takes to swing to an open quarter out of doors, in
+   * milliseconds. The house view holds its bearing instantly indoors, where
+   * nothing ever changes it; on a street the bearing does change, and a
+   * change that is not eased is a cut.
+   */
+  streetYawEaseMs: 760,
+  /**
    * Slack in the follow, in metres. A step, a turn on the spot or a nudge
    * against the sofa moves the raccoon without shoving the whole room: the
    * camera only takes up the walk once it is clearly a walk.

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { MARKET_ROW } from '@roomate/content';
 import { generateDistrict } from './generate.js';
-import { cameraBlockersOf, clearCameraFraction } from './camera.js';
+import { cameraBlockersOf, clearCameraFraction, openCameraYaw } from './camera.js';
 
 const layout = generateDistrict(MARKET_ROW);
 const blockers = cameraBlockersOf(layout);
@@ -47,5 +47,35 @@ describe('the camera stays out of the walls', () => {
     const look = { x: building.entrance.x, y: 0.6, z: building.entrance.z };
     const over = { x: 0, y: building.floors * building.floorHeight + 40, z: 0 };
     expect(clearCameraFraction(blockers, look, over)).toBe(1);
+  });
+});
+
+describe('the camera finds the open street', () => {
+  it('keeps the bearing it has while that bearing is clear', () => {
+    const street = layout.streets[0];
+    if (street === undefined) throw new Error('no street');
+    const look = { x: (street.from.x + street.to.x) / 2, y: 0.6, z: street.from.z };
+    /* The middle of a carriageway with nothing behind the lens: the
+       bearing it has is already as open as a bearing gets. */
+    expect(openCameraYaw(blockers, look, 14, 32, [0, 90, 180, 270], 135)).toBe(135);
+  });
+
+  it('turns to an open quarter when the one it has is a wall', () => {
+    /* Hard against the front of a block, with the house bearing pointed
+       straight into it: the one case the pull-in cannot fix. */
+    const building = layout.buildings.find((item) => item.floors >= 4);
+    if (building === undefined) throw new Error('no block of flats');
+    const towards = Math.atan2(building.x - building.entrance.x, building.z - building.entrance.z);
+    const into = (towards * 180) / Math.PI;
+    const look = { x: building.entrance.x, y: 0.6, z: building.entrance.z };
+    const chosen = openCameraYaw(
+      blockers,
+      look,
+      18,
+      26,
+      [into, into + 90, into + 180, into + 270],
+      into,
+    );
+    expect(chosen).not.toBe(into);
   });
 });

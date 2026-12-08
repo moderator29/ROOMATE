@@ -3851,3 +3851,158 @@ suspected more of this was built than it looks. It is considerably more.
      (entry 200), and it is read-only arithmetic over state we hold.
      *small* — `packages/content/src/profile/den.ts`, `apps/client/src/screens/den/`
      *Pillars 3.6 and 3.9 — moves 5 (consequence), 7 (reads sideways).*
+
+---
+
+# Batch 22 — mood changing what an action means (442–454)
+
+Written 2026-12-08, late. Thirteen entries on **pillar 3.7**, the pillar with
+the least written about it anywhere in the repo. Reading the layer below
+turned up the same pattern as the last two batches, and more sharply.
+
+442. **Mood is built, it already drives roommate behaviour, and the player
+     does not have one.** ★
+     `packages/sim/src/ai/agents.ts` gives every agent `mood: { valence }`,
+     seeded from `def.baselineMood`, drifting back to that baseline each hour
+     by `AI.moodDriftPerHour`, and knocked down by `AI.grievanceMoodCost`
+     when somebody holds something against them. `ai/decide.ts` has
+     `moodMultiplier(goal, valence)` with the comment *"a flat mood weights
+     comfort up and duty down, and the other way about"*, and it is summed
+     into every decision the flatmates make. The **player** has five needs
+     and no valence at all. So pillar 3.7 is half-built, on the half of the
+     cast nobody is playing.
+     *Pillar 3.7 — the finding re-prices the pillar from "unstarted" to "one field".*
+
+443. **Give the player the same single number the roommates already have.** ★
+     One field — valence — with the same drift, and a baseline taken from the
+     personality the player picked in creation, which already carries a
+     per-need drift and so is the natural source. Every entry below this one
+     depends on it and nothing else does. It is the smallest change in this
+     batch and the one that unlocks the pillar.
+     *small* — `packages/sim/src/ai/types.ts`, `packages/sim/src/needs/needs.ts`, `content/personalities.ts`
+     *Pillar 3.7 — moves 5 (consequence).*
+
+444. **A shift does not read the player's condition at all, so the pillar's
+     own example sentence is false in code.** ★
+     `packages/sim/src/work/shifts.ts` qualifies a shift on papers and level
+     and resolves pay from the job's own data, correctly and server-side.
+     Nothing anywhere asks whether the raccoon slept. The fix must not touch
+     the pay — a player who earns less for being tired is punished twice, and
+     the rate is a server-resolved number by standing ruling. Change the
+     **beats** instead: at the low band fewer answers are available, the
+     easy answer is pre-selected, the shift takes the same time and feels
+     longer, and the line afterwards is different. Same money, different
+     experience, rule intact.
+     *medium* — `packages/sim/src/work/shifts.ts`, `packages/content/src/work/`
+     *Pillar 3.7 — moves 5 (consequence), 7 (reads sideways).*
+
+445. **The body should read the mood before any interface does.** ★
+     `docs/DECISIONS.md` records that `GESTURE_POSES` bends a handful of
+     bones off whatever clip is playing, and that `bodyTiltDeg` and
+     `bodyPose` are already written every frame. Three postures off one
+     number — shoulder drop, head angle, stride length — give a tired raccoon
+     a silhouette you can read across the room with **no new animation
+     data and no draw call**, and they are the same mechanism the idle
+     gestures already use.
+     *small* — `apps/client/src/scene/studio/gesturePose.ts`, `scene/CharacterRig.tsx`
+     *Pillar 3.7 — moves 3 (height), 6 (feedback), 7 (reads sideways).*
+
+446. **Mood belongs in the line that lands afterwards, which pillar 3.7 names
+     outright.** Every outcome line in `packages/content` — shift done, chore
+     finished, meal eaten, fare paid — gets a variant per mood band. Three
+     bands is enough, so it is three times the copy on the lines that matter
+     and no new machinery, and the phone from entry 376 is where it lands. It
+     is also the cheapest characterisation in the game: the same event
+     narrated two ways is the difference between a log and a voice.
+     *medium* — `packages/content/src/copy.ts`, `content/work/`, `screens/phone/`
+     *Pillars 3.7 and 3.4 — moves 5 (consequence).*
+
+447. **Three mood bands, named, because a number is not a feeling.** The
+     needs system already bands its meters — `complainBelow: 25`,
+     `criticalBelow: 10` — and the bond has five named bands each with a line
+     describing how it feels from the other side. Mood wants the same: three
+     names a player can be told, each with one line, so every entry in this
+     batch keys off a band rather than a float and the writing has somewhere
+     to live.
+     *small* — `packages/content/src/needs.ts` or a sibling
+     *Pillar 3.7 — moves 5 (consequence).*
+
+448. **Sanity is quietly doing mood's job and the two should be told
+     apart.** ★
+     `NEEDS` has a fifth meter, sanity, decaying at 1.8 an hour on its own
+     and dragged down 3 an hour for **every** need in the critical band. That
+     is an excellent model of long-run neglect and a poor model of a mood: it
+     cannot rise because a conversation went well. Keep sanity as the
+     week-long meter and let valence be the hours-long one, with sanity as
+     one input to it. Without that division the two will be merged by the
+     first person who implements either, and the game will lose the ability
+     to have a bad morning on a good week.
+     *medium* — `packages/content/src/needs.ts`, `packages/sim/src/needs/needs.ts`
+     *Pillar 3.7 — moves 5 (consequence).*
+
+449. **The one place mood must change an outcome rather than a line: a
+     refusal in character.** ★
+     At the lowest band some verbs should decline — you cannot face the
+     shift, you will not talk to him right now — with a reason said in the
+     character's own voice and the walk-away always available. Entry 213 and
+     `docs/FEEL.md` already require that every refusal answers, so the shape
+     exists; what makes this pillar 3.7 rather than a lockout is that the
+     refusal **names the state** and tells you what would lift it. A game
+     that lets you do everything regardless of condition has no mood, only a
+     meter.
+     *medium* — `packages/sim/src/interact/`, `packages/content/src/copy.ts`
+     *Pillar 3.7 — moves 4 (verbs), 5 (consequence).*
+
+450. **Mood must hand back its causes, and the illness code already proves
+     how.** ★
+     `packages/sim/src/life/risk.ts` opens with the founder's rule — nothing
+     may happen without warning and without a way to act — and so computes
+     illness as a weighted sum of four things already on the player's screen,
+     *returning every cause it counted so the screen can name them*. Mood
+     should be built to the same contract: a valence plus the list of what
+     moved it. Copy that file's shape rather than inventing one, and a player
+     is never told how they feel without being told why.
+     *small* — `packages/sim/src/life/risk.ts` as the pattern
+     *Pillar 3.7 — moves 5 (consequence).*
+
+451. **A roommate's mood is simulated every hour and never shown.** The
+     Roommates panel carries needs and standing; the valence that is actually
+     driving their choices is invisible. Put it on the face — three
+     expressions is enough, entry 151 — and phrase their lines through the
+     bond band from entry 438. Then a player can tell whether now is a good
+     moment to ask for rent money, which is a social skill a flat share
+     should teach and a thing no interface currently supports.
+     *small* — `apps/client/src/hud/RoommatePanel.tsx`, `ui/Nameplate.tsx`
+     *Pillars 3.7 and 3.6 — moves 6 (feedback), 7 (reads sideways).*
+
+452. **`AI.grievanceMoodCost` is the best hook in the simulation and nothing
+     watches it fire.** When a flatmate takes something personally their mood
+     drops by a tuned amount, right now, deterministically. That instant is
+     the single most showable thing in the whole relationship model: a look
+     up, a line over the head, the face changing in the panel. One event
+     already happening, three surfaces, no new state.
+     *small* — `packages/sim/src/ai/agents.ts`, `apps/client/src/hud/SpeechLayer.tsx`
+     *Pillars 3.7 and 3.6 — moves 5 (consequence), 6 (feedback).*
+
+453. **Doing something while you feel terrible should pay more in mood, not
+     less.** ★
+     If every verb is worse at the low band, the loop punishes the state and
+     a player's best move is to wait it out — which is the opposite of a life
+     sim. So give exactly one reward: an action taken at the lowest band
+     lifts mood by, say, double. Getting yourself out of a bad morning
+     becomes a real strategy with a real payoff, and it is one multiplier in
+     a tuning file.
+     *small* — `packages/content/src/needs.ts`, `packages/sim/src/needs/needs.ts`
+     *Pillar 3.7 — moves 5 (consequence).*
+
+454. **Write the mood page before anyone implements it.** ★
+     This pillar has one paragraph in `VISION.md` and nothing else, and it
+     touches the sim, the rig, the copy, the work screen and the phone — five
+     lanes, which is five different mood systems if nobody writes it down
+     first. One page: the single number, the three bands, what moves it, what
+     it is allowed to change (body, line, refusal, one multiplier), and what
+     it must **never** change — pay, prices, fares, or anything else the
+     server resolves. It is the cheapest entry in this batch and the one that
+     saves the most work.
+     *small* — `docs/` and a dated entry in `docs/DECISIONS.md`
+     *Pillar 3.7 — moves nothing directly; protects all seven.*

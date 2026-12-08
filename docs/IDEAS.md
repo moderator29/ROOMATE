@@ -1726,3 +1726,27 @@ Five, cheapest first. None is in flight; all need a yes.
 - **"Nine people know you" is the profile stat a life sim should have.**
   Derived from the bond table, shown with nine faces from the portrait atlas,
   and a better thing to rank a week by than coins. Small.
+
+## Suggestions lane, 8 December, mood
+
+- **Mood exists and the player does not have one.** Every AI agent carries a
+  valence with a baseline, an hourly drift back to it, a cost when a grievance
+  lands, and a multiplier that weights comfort against duty in every decision
+  they make. Giving the player the same single field is the whole first step
+  of pillar 3.7. Small.
+- **A shift reads papers and level and never asks whether you slept.** The
+  fix is the beats, not the pay: fewer answers at the low band, the easy one
+  pre-selected, a different line afterwards. The rate stays server-resolved,
+  so the rule holds and the experience changes. Medium.
+- **Sanity and mood must be told apart before either is implemented.** Sanity
+  is a week-long meter that cannot rise because a conversation went well;
+  mood is an hours-long one. Merge them and the game loses the ability to
+  have a bad morning on a good week. Medium, and it is a decision rather than
+  a build.
+- **Copy `risk.ts`'s contract for mood.** The illness code returns every
+  cause it counted so the screen can name them, on the founder's rule that
+  nothing happens without warning. Mood should hand back its causes the same
+  way. Small, and it is a pattern already proven in this codebase.
+- **One page on mood, before five lanes invent five mood systems.** The
+  number, the three bands, what moves it, what it may change, and what it
+  must never change. Cheapest item in the batch and the biggest saving.

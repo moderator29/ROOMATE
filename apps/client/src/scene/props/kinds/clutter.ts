@@ -6,7 +6,7 @@
  * through a pile of books rather than getting stuck on a mug.
  */
 
-import { PALETTE, PROPS, type InteriorObjectDef } from '@roomate/content';
+import { PROPS, type InteriorObjectDef } from '@roomate/content';
 import { box, cylinder, round, type Part } from '../shapes.tsx';
 
 export function mug(o: InteriorObjectDef): Part[] {
@@ -18,18 +18,35 @@ export function mug(o: InteriorObjectDef): Part[] {
   ];
 }
 
+/**
+ * A stack of books.
+ *
+ * Form from sheet 08's pile: each book is a coloured cover with a block of
+ * cream page edges sitting inside it, so the stack reads as paper rather
+ * than as three painted slabs.
+ */
 export function books(o: InteriorObjectDef): Part[] {
   const { width: w, depth: d, height: h } = o;
   const colours = [PROPS.bookA, PROPS.bookB, PROPS.bookC];
   const count = 3;
-  return Array.from({ length: count }, (_, i) =>
-    round(
-      colours[i % colours.length] ?? PROPS.bookA,
-      [0, (h / count) * (i + 0.5), 0],
-      [w - i * 0.02, h / count - 0.008, d - i * 0.015],
-      { turn: [0, i * 0.12 - 0.12, 0] },
-    ),
-  );
+  const thick = h / count;
+  return Array.from({ length: count }, (_, i) => {
+    const bw = w - i * 0.02;
+    const bd = d - i * 0.015;
+    const spin = i * 0.12 - 0.12;
+    const base = thick * i;
+    return [
+      round(
+        colours[i % colours.length] ?? PROPS.bookA,
+        [0, base + thick * 0.3, 0],
+        [bw, thick * 0.6, bd],
+        { turn: [0, spin, 0] },
+      ),
+      round(PROPS.paper, [0, base + thick * 0.77, 0], [bw - 0.016, thick * 0.34, bd - 0.012], {
+        turn: [0, spin, 0],
+      }),
+    ];
+  }).flat();
 }
 
 export function bowl(o: InteriorObjectDef): Part[] {
@@ -57,42 +74,71 @@ export function bottle(o: InteriorObjectDef): Part[] {
   ];
 }
 
+/**
+ * A laptop, open.
+ *
+ * Form from sheet 09: a rounded wedge of a base with a dark keyboard well
+ * and a pale trackpad in front of it, and a lid whose picture sits inside a
+ * dark bezel with a margin of the case showing all round. It was four flat
+ * boxes, and it is the one prop on a desk a player looks straight at.
+ */
 export function laptop(o: InteriorObjectDef): Part[] {
   const { width: w, depth: d, height: h } = o;
+  const lid = h * 0.95;
   return [
-    box(PROPS.steel, [0, 0.012, 0], [w, 0.024, d]),
-    box(PROPS.charcoal, [0, 0.026, 0], [w - 0.05, 0.004, d - 0.05]),
-    box(PROPS.steel, [0, h * 0.55, -d / 2 + 0.02], [w, h * 0.95, 0.02], { turn: [-0.22, 0, 0] }),
-    box(PROPS.glowCool, [0, h * 0.55, -d / 2 + 0.035], [w - 0.04, h * 0.8, 0.008], {
+    round(PROPS.steel, [0, 0.013, 0], [w, 0.026, d]),
+    round(PROPS.charcoal, [0, 0.0275, -d * 0.14], [w - 0.05, 0.005, d * 0.54]),
+    round(PROPS.applianceShade, [0, 0.0265, d * 0.28], [w * 0.32, 0.003, d * 0.26]),
+    box(PROPS.steel, [0, h * 0.55, -d / 2 + 0.02], [w, lid, 0.02], { turn: [-0.22, 0, 0] }),
+    box(PROPS.charcoal, [0, h * 0.55, -d / 2 + 0.031], [w - 0.028, lid - 0.028, 0.008], {
+      turn: [-0.22, 0, 0],
+    }),
+    box(PROPS.glowCool, [0, h * 0.55, -d / 2 + 0.038], [w - 0.05, lid - 0.05, 0.008], {
       turn: [-0.22, 0, 0],
       surface: 'glow',
     }),
   ];
 }
 
+/**
+ * A pair of slippers.
+ *
+ * Form from sheet 08: a pale sole with the heel open and a rounded blue
+ * vamp over the toes. Ours were two red lumps with a redder lump on top.
+ */
 export function slippers(o: InteriorObjectDef): Part[] {
   const { width: w, depth: d, height: h } = o;
   return [-1, 1].flatMap((side) => [
-    round(PROPS.cushion, [(side * w) / 4, h / 2, 0], [w * 0.4, h, d], {
+    round(PROPS.applianceWhite, [(side * w) / 4, h * 0.21, 0], [w * 0.42, h * 0.42, d], {
       turn: [0, side * 0.12, 0],
     }),
-    round(PALETTE.fabric, [(side * w) / 4, h * 0.85, -d * 0.22], [w * 0.38, h * 0.5, d * 0.4], {
+    round(PROPS.linenBlue, [(side * w) / 4, h * 0.62, -d * 0.2], [w * 0.4, h * 0.6, d * 0.46], {
       turn: [0, side * 0.12, 0],
     }),
   ]);
 }
 
+/**
+ * A laundry basket.
+ *
+ * Form from sheet 08: a cream woven box with a banded weave round its
+ * middle, a flared rim and a mound of washing in three colours heaped over
+ * the edge rather than two flat cloths lying in it.
+ */
 export function basket(o: InteriorObjectDef): Part[] {
   const { width: w, depth: d, height: h } = o;
   return [
     round(PROPS.applianceWhite, [0, h / 2, 0], [w, h, d]),
+    // The weave, proud of the sides so it catches the light on its own.
+    round(PROPS.applianceShade, [0, h * 0.42, 0], [w + 0.012, h * 0.26, d + 0.012]),
     /* The rim stands a couple of millimetres proud of the weave. Flush, its
        top face and the basket's were the same plane and the same size, and
        two up-facing surfaces at one depth is a coin toss the depth buffer
        re-tosses every time the camera moves — a lid that blinks. */
     round(PROPS.applianceShade, [0, h - 0.018, 0], [w + 0.03, 0.044, d + 0.03]),
-    // Washing spilling over the edge.
-    round(PROPS.linenBlue, [-w * 0.12, h + 0.03, 0], [w * 0.5, 0.1, d * 0.7]),
-    round(PROPS.buntingA, [w * 0.2, h + 0.05, w * 0.05], [w * 0.3, 0.09, d * 0.5]),
+    // Washing heaped over the edge, three colours deep.
+    round(PROPS.linenBlue, [-w * 0.12, h + 0.028, 0], [w * 0.56, 0.095, d * 0.72]),
+    round(PROPS.buntingA, [w * 0.18, h + 0.062, d * 0.08], [w * 0.4, 0.085, d * 0.5]),
+    round(PROPS.buntingB, [-w * 0.06, h + 0.095, -d * 0.1], [w * 0.3, 0.07, d * 0.36]),
   ];
 }

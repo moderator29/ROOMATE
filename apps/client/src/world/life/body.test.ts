@@ -24,6 +24,7 @@ import {
   crowdTailGeometry,
   crowdTorsoGeometry,
   crowdWorkGeometry,
+  seatLift,
 } from './body.ts';
 
 /**
@@ -380,5 +381,39 @@ describe('the work garment', () => {
     expect(Math.max(...tones)).toBeGreaterThan(1000);
     expect(Math.min(...tones)).toBeLessThan(1000);
     work.dispose();
+  });
+});
+
+/**
+ * Sitting down, which the crowd has done since the benches went in and
+ * which nobody had ever measured.
+ */
+describe('sitting on something', () => {
+  const HIP = FIGURE.bodyY + FIGURE.hipY;
+
+  it('never puts anybody under the pavement', () => {
+    /*
+     * The fault: a sitting figure settled by a flat 0.3 m whatever it was
+     * sitting on, so its soles ended a third of a metre below the paving.
+     */
+    for (const seat of [0, 0.2, 0.34, 0.5]) {
+      for (const tall of [0.88, 1, 1.14]) {
+        expect(seatLift(seat, tall)).toBeGreaterThanOrEqual(0);
+      }
+    }
+  });
+
+  it('puts the hip on the seat when the seat is the right height', () => {
+    /* A bench at 0.34 m, and a person of this cast's own build. */
+    const tall = 0.95;
+    const hip = seatLift(0.34, tall) + HIP * tall;
+    expect(hip).toBeGreaterThanOrEqual(0.34);
+    expect(hip - 0.34).toBeLessThan(0.08);
+  });
+
+  it('perches a short citizen and seats a tall one', () => {
+    /* A taller figure's hip already clears a low seat, so it does not rise. */
+    expect(seatLift(0.34, 1.14)).toBe(0);
+    expect(seatLift(0.34, 0.8)).toBeGreaterThan(0);
   });
 });

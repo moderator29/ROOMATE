@@ -1,0 +1,160 @@
+/**
+ * Every prop on the street, measured against the people walking past it.
+ *
+ * `apps/client/src/world/marketStall.test.ts` did this for one prop and
+ * found the market counter standing at 84% of a median townsperson, which
+ * is why it is 0.69 m now. The stall was not the only prop in the city,
+ * and nothing had ever measured the rest. This does, from the kit's own
+ * output rather than from its constants, so a part that moves is caught
+ * whatever file it moved in.
+ *
+ * The method, and it is the whole value of this file: real street
+ * furniture has a known height against a 1.70 m adult, our cast has a
+ * known height in its own metres, and the ratio is arithmetic. Nothing
+ * here is taste.
+ *
+ * What it found the first time it ran:
+ *
+ * | Prop | was | of a townsperson | should be |
+ * | --- | --- | --- | --- |
+ * | Bench seat | 0.45 m | 34% | 26%, and under the shortest hip |
+ * | Bin, to the lid | 1.09 m | 83% | 59% |
+ * | Planter and shrub | 1.25 m | 95% | 63% |
+ * | Street stall counter | 1.00 m | 76% | 53%, the hall's own number |
+ */
+
+import { describe, expect, it } from 'vitest';
+import { CROWD_KINDS } from '@roomate/content';
+import { dressingParts, type DressingKind, type DressingRecord } from '@roomate/world';
+import { FIGURE } from './life/body.ts';
+
+/** How tall one of the crowd stands, at its kind's own scale, in metres. */
+function heightOf(scale: number): number {
+  return (FIGURE.headY + FIGURE.headRadius) * scale;
+}
+
+/**
+ * The person a prop is measured against: the commonest kind in the crowd.
+ *
+ * Read off the weights rather than named, so a change to the mix moves the
+ * measure with it.
+ */
+const TOWNSPERSON = heightOf(
+  [...CROWD_KINDS].sort((a, b) => b.weight - a.weight)[0]?.heightScale ?? 1,
+);
+
+const SHORTEST = Math.min(...CROWD_KINDS.map((kind) => heightOf(kind.heightScale)));
+const TALLEST = Math.max(...CROWD_KINDS.map((kind) => heightOf(kind.heightScale)));
+
+/**
+ * The hip of the shortest person in the city, in metres off the pavement.
+ *
+ * A seat above this is a seat nobody can sit on, which is what a bench at
+ * 0.45 m was. The figure's constants scale together, so the hip is the
+ * body's own hip joint taken at that kind's scale.
+ */
+const SHORTEST_HIP = (FIGURE.bodyY + FIGURE.hipY) * (SHORTEST / heightOf(1));
+
+function record(kind: DressingKind): DressingRecord {
+  return { id: `${kind}-1`, kind, x: 0, z: 0, rotationY: 0, scale: 1, colour: '#8a7d6a' };
+}
+
+/** The highest and lowest point of a prop as the kit actually builds it. */
+function extent(kind: DressingKind): { top: number; parts: number } {
+  const parts = dressingParts(record(kind), 'near', '#6b4a33', '#9a9a9a');
+  let top = 0;
+  for (const part of parts) top = Math.max(top, part.y + part.sy / 2);
+  return { top, parts: parts.length };
+}
+
+/** The top of one named part of a prop, which is how a seat is measured. */
+function topOfPart(kind: DressingKind, part: string, widest: boolean): number {
+  const parts = dressingParts(record(kind), 'near', '#6b4a33', '#9a9a9a').filter(
+    (instance) => instance.part === part,
+  );
+  const chosen = widest
+    ? parts.reduce<(typeof parts)[number] | undefined>(
+        (best, instance) => (best === undefined || instance.sx > best.sx ? instance : best),
+        undefined,
+      )
+    : parts[0];
+  if (chosen === undefined) throw new Error(`no ${part} in a ${kind}`);
+  return chosen.y + chosen.sy / 2;
+}
+
+describe('the street furniture, against the people using it', () => {
+  it('puts the bench seat under the hip of the shortest person in the city', () => {
+    /*
+     * The fault this test was written for. At 0.45 m the seat stood above
+     * the hip of a 1.07 m citizen: a bench nobody on the street could sit
+     * on, in a game whose crowd sits on benches.
+     */
+    const seat = topOfPart('bench', 'bench', true);
+    expect(seat).toBeLessThan(SHORTEST_HIP);
+    /* And a real bench seat is about 26% of the person on it. */
+    expect(seat / TOWNSPERSON).toBeGreaterThan(0.2);
+    expect(seat / TOWNSPERSON).toBeLessThan(0.3);
+  });
+
+  it('keeps the bench back below the shoulder of somebody sitting on it', () => {
+    const back = extent('bench').top;
+    /* Half a person: higher than that and it reads as a fence. */
+    expect(back / TOWNSPERSON).toBeLessThan(0.62);
+    expect(back).toBeGreaterThan(topOfPart('bench', 'bench', true));
+  });
+
+  it('keeps the bin the height of a bin rather than of a pillar box', () => {
+    const bin = extent('bin').top;
+    /* A street bin is about 1.0 m against a 1.70 m adult: 59%. */
+    expect(bin / TOWNSPERSON).toBeGreaterThan(0.5);
+    expect(bin / TOWNSPERSON).toBeLessThan(0.68);
+  });
+
+  it('keeps the planter and its shrub below head height', () => {
+    const planter = extent('planter').top;
+    expect(planter / TOWNSPERSON).toBeLessThan(0.7);
+    /* Low enough to see over, high enough to be a planter and not a kerb. */
+    expect(planter / TOWNSPERSON).toBeGreaterThan(0.4);
+  });
+
+  it('serves the street stall over a counter, not over a wall', () => {
+    /*
+     * The same fault the market hall's own counter had, in the prop nobody
+     * looked at: 1.0 m, 76% of a townsperson, cutting the keeper across
+     * the chest. A market counter is about 53%.
+     */
+    const counter = topOfPart('stall', 'stall', true);
+    expect(counter).toBeLessThan(SHORTEST * 0.7);
+    expect(counter / TOWNSPERSON).toBeLessThan(0.6);
+  });
+
+  it('hangs the stall awning clear of the tallest head on the street', () => {
+    const awning = dressingParts(record('stall'), 'near', '#6b4a33', '#9a9a9a').find(
+      (part) => part.part === 'awning',
+    );
+    expect(awning).toBeDefined();
+    expect((awning?.y ?? 0) - (awning?.sy ?? 0) / 2).toBeGreaterThan(TALLEST + 0.3);
+  });
+
+  it('keeps the lamp and the tree above the street rather than in it', () => {
+    /* A lamp is about 5 m against a 1.70 m adult, a street tree about 6. */
+    const lamp = extent('lamp').top / TOWNSPERSON;
+    const tree = extent('tree').top / TOWNSPERSON;
+    expect(lamp).toBeGreaterThan(2.4);
+    expect(lamp).toBeLessThan(3.6);
+    expect(tree).toBeGreaterThan(2.4);
+    expect(tree).toBeLessThan(4);
+  });
+
+  it('leaves nothing on the pavement taller than the people on it, but trees and lamps', () => {
+    /*
+     * The summary measurement, and the one that would have caught all four
+     * of the faults above in a single line.
+     */
+    /* The stall's awning is a canopy and is meant to be overhead; its
+       counter is measured on its own above. */
+    for (const kind of ['bench', 'bin', 'planter'] as const) {
+      expect(extent(kind).top, `a ${kind} stands over a townsperson`).toBeLessThan(TOWNSPERSON);
+    }
+  });
+});

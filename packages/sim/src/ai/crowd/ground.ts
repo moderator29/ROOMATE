@@ -54,6 +54,17 @@ export interface CrowdStation {
    * that side knows how deep a counter is.
    */
   readonly keeper?: CrowdKeeper;
+  /**
+   * How high off the pavement somebody sits here, in metres.
+   *
+   * A bench, and nothing else so far. The simulation must not know what a
+   * bench looks like, so it arrives as one number from whoever builds the
+   * ground — the same bargain `CrowdBlock` makes. Without it the renderer
+   * had no seat to put anybody on and settled a sitting figure by a fixed
+   * 0.3 m instead, which put them a third of a metre **under** the paving
+   * with the seat slab through their waist.
+   */
+  readonly seatY?: number;
 }
 
 /** The person who keeps a counter, as the crowd needs them. */

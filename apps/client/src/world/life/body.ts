@@ -252,6 +252,25 @@ export function crowdTorsoGeometry(): BufferGeometry {
 }
 
 /**
+ * Where a figure's base goes when it sits on a seat `seatY` metres up.
+ *
+ * Hips on the seat with a knuckle's clearance, and the legs hanging from
+ * there — which, with a leg that does not bend, puts the feet on the
+ * pavement when the seat is at the right height for this cast and never
+ * through it. **Never negative**, which is the fault it replaces: a
+ * sitting figure used to settle by a flat 0.3 m whatever it was sitting
+ * on, so every person on a bench stood a third of a metre *under* the
+ * paving with the seat slab through their waist. Nobody had measured it,
+ * because nothing in the game ever asked where a seat was.
+ *
+ * `tall` is the person's own height multiplier, so a short citizen perches
+ * and a tall one sits lower against themselves, as people do.
+ */
+export function seatLift(seatY: number, tall: number): number {
+  return Math.max(0, seatY + 0.03 - (FIGURE.bodyY + FIGURE.hipY) * tall);
+}
+
+/**
  * Every mesh the crowd draws one instance of per person, in the order
  * `Crowd.tsx` holds them.
  *

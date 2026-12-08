@@ -50,6 +50,7 @@ import {
   crowdTailGeometry,
   crowdTorsoGeometry,
   crowdWorkGeometry,
+  seatLift,
   type CrowdMeshName,
 } from './body.ts';
 
@@ -186,8 +187,16 @@ const POSE: Readonly<Record<CrowdActivity, { drop: number; lean: number }>> = {
   queuing: { drop: 0.03, lean: 0.07 },
   /* Weight on one hip, turned a little towards whoever they are talking to. */
   talking: { drop: 0.02, lean: -0.1 },
-  /* Sat down: knees take the height, and the tail hangs off the back. */
-  sitting: { drop: 0.3, lean: 0.16 },
+  /*
+   * Sat down. The height is not a number here any more: a sitting figure
+   * is placed on the seat it is sitting on, which travels with the person
+   * as `seatY`. It used to settle by a flat 0.3 m, which put the soles a
+   * third of a metre *under* the paving and ran the bench's own seat slab
+   * through the sitter's waist — on a bench whose seat, measured against
+   * the crowd's own constants, stood above the hip of the shortest person
+   * in the city and so could not be sat on at all.
+   */
+  sitting: { drop: 0, lean: 0.16 },
 };
 
 interface CrowdProps {
@@ -295,7 +304,11 @@ export function Crowd({ peopleRef, capacity }: CrowdProps): React.JSX.Element {
       // street of one height reads as one model repeated.
       const tall = person.look.height;
       const wide = person.look.girth;
-      const drop = pose.drop * tall;
+      /*
+       * Down for a settle, up for a seat. `drop` is the small sag of
+       * somebody queuing or leaning; `seatY` is a bench, and it lifts.
+       */
+      const drop = pose.drop * tall - (person.seatY === null ? 0 : seatLift(person.seatY, tall));
       /* The tilt is about the axis they are facing along, so a sitting
          raccoon folds forward rather than sideways into the bench. */
       tilt.set(Math.cos(person.facing), 0, -Math.sin(person.facing));

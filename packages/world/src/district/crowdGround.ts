@@ -14,7 +14,7 @@
 import type { CrowdBlock, CrowdGround, CrowdKeeper, CrowdStation, CrowdWay } from '@roomate/sim';
 import { stopKindForVenue, venueAt, type StopKind, type VenueDef } from '@roomate/content';
 import { perimeter } from './generate.js';
-import { facingRadians } from './kit.js';
+import { BENCH, facingRadians } from './kit.js';
 import type { DistrictLayout } from './types.js';
 import type { MarketDef } from '../market.js';
 
@@ -259,6 +259,8 @@ export function crowdGroundFor(layout: DistrictLayout, market?: MarketDef): Crow
       x: item.x,
       z: item.z,
       facing: item.rotationY,
+      /* The seat itself, so somebody sitting here sits on it. */
+      seatY: BENCH.seatY,
       ...anchor(ways, item.x, item.z),
     });
   }

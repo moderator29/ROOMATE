@@ -278,6 +278,47 @@ describe('the lamps follow the hour and the sky', () => {
  * A garment is a function of the role and the hour, never of the person —
  * the same trader is in an apron at noon and out of it walking home.
  */
+describe('somebody sitting down is sitting on something', () => {
+  it('carries the seat they are on, and nothing when they are not', () => {
+    /*
+     * The renderer has no idea what a bench is. Without the seat travelling
+     * with the person it settled a sitting figure by a flat 0.3 m, which
+     * put them under the paving with the slab through their waist.
+     */
+    const ground = testGround();
+    const seated: CrowdGround = {
+      ...ground,
+      stations: [
+        ...ground.stations.map((station) =>
+          station.kind === 'green' ? { ...station, seatY: 0.34 } : station,
+        ),
+        /* A bench on the route rather than off it: nobody sits on a bench
+           they never walk past. */
+        { id: 'bench-b', kind: 'green', x: 24, z: 20, facing: 1, way: 0, at: 1, seatY: 0.34 },
+      ],
+    };
+    let clock = createClock(3, 12);
+    let state = createCrowd('sitting', seated, clock, 40);
+    let sat = 0;
+    for (let i = 0; i < 2400; i += 1) {
+      const previousClock: SimClock = clock;
+      const dtSeconds = 1 / 60;
+      clock = { day: clock.day, minuteOfDay: clock.minuteOfDay + (dtSeconds / 90) * 60 };
+      const stepped = stepCrowd(state, { clock, previousClock, viewer: VIEWER, dtSeconds });
+      state = stepped.state;
+      for (const person of stepped.snapshot.people) {
+        if (person.activity === 'sitting') {
+          expect(person.seatY).toBe(0.34);
+          sat += 1;
+        } else {
+          expect(person.seatY).toBeNull();
+        }
+      }
+    }
+    expect(sat).toBeGreaterThan(0);
+  });
+});
+
 describe('the street is dressed for work', () => {
   const colours: readonly string[] = Object.values(WORKWEAR);
 

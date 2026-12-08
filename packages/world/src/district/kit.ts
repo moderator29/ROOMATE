@@ -12,6 +12,7 @@
  * Still pure data: no three.js in this file.
  */
 
+import { MARKET_STALL } from '@roomate/content';
 import type { BuildingRecord, DistrictLayout, DressingRecord, Facing } from './types.js';
 import { rotationOf } from './generate.js';
 
@@ -120,14 +121,32 @@ const GLOW_PROUD = 0.09;
 const GLOW_THICKNESS = 0.06;
 
 /**
- * A bench, in metres.
+ * A bench, in metres, measured against the people who sit on it.
  *
  * Shape rather than tuning, like the glass thickness above: it is what the
- * kit draws, and `benchSeats` below reads the same numbers so that the spot
- * a raccoon sits on is the seat he can see. A number that changes how the
- * *game* behaves still belongs in `packages/content`.
+ * kit draws. A number that changes how the *game* behaves still belongs in
+ * `packages/content`.
+ *
+ * It was 1.8 m wide with its seat at 0.45, and both were chosen rather than
+ * measured. The crowd's own constants say what that meant: a median
+ * townsperson is 1.31 m tall and stands with their hip at 0.44 m, and the
+ * shortest person this city generates stands with their hip at **0.36 m**
+ * — *below the seat*. Nobody on this street could sit on it. Against a
+ * 1.70 m adult a real bench seat is 0.45 m, which is 26%, and a real bench
+ * is 1.8 m wide, which is 1.06 times their height. The same two ratios
+ * against 1.31 m are the numbers here, and `streetProps.test.ts` holds
+ * them to the cast rather than to my eye.
  */
-const BENCH = { width: 1.8, depth: 0.58, seatY: 0.45 } as const;
+export const BENCH = {
+  width: 1.4,
+  depth: 0.46,
+  /** The surface somebody sits on, not the middle of the slab. */
+  seatY: 0.34,
+  /** The slab itself, and how far the back stands above the seat. */
+  slab: 0.1,
+  backY: 0.2,
+  backHeight: 0.34,
+} as const;
 
 /** Road paint, in metres. Measured by eye against reference 05, not copied. */
 const PAINT_Y = 0.045;
@@ -651,8 +670,8 @@ export function dressingParts(
       const seat = boxAt(
         'bench',
         item,
-        { u: 0, y: BENCH.seatY, v: 0 },
-        { sx: BENCH.width, sy: 0.14, sz: BENCH.depth },
+        { u: 0, y: BENCH.seatY - BENCH.slab / 2, v: 0 },
+        { sx: BENCH.width, sy: BENCH.slab, sz: BENCH.depth },
         item.colour,
       );
       if (!near) return [seat];
@@ -661,36 +680,49 @@ export function dressingParts(
         boxAt(
           'bench',
           item,
-          { u: 0, y: BENCH.seatY + 0.33, v: -BENCH.depth / 2 + 0.06 },
-          { sx: BENCH.width, sy: 0.52, sz: 0.1 },
+          { u: 0, y: BENCH.seatY + BENCH.backY, v: -BENCH.depth / 2 + 0.05 },
+          { sx: BENCH.width, sy: BENCH.backHeight, sz: 0.08 },
           item.colour,
         ),
         boxAt(
           'bench',
           item,
-          { u: -BENCH.width / 2 + 0.2, y: BENCH.seatY / 2, v: 0 },
-          { sx: 0.12, sy: BENCH.seatY, sz: BENCH.depth * 0.8 },
+          { u: -BENCH.width / 2 + 0.16, y: (BENCH.seatY - BENCH.slab) / 2, v: 0 },
+          { sx: 0.1, sy: BENCH.seatY - BENCH.slab, sz: BENCH.depth * 0.8 },
           metal,
         ),
         boxAt(
           'bench',
           item,
-          { u: BENCH.width / 2 - 0.2, y: BENCH.seatY / 2, v: 0 },
-          { sx: 0.12, sy: BENCH.seatY, sz: BENCH.depth * 0.8 },
+          { u: BENCH.width / 2 - 0.16, y: (BENCH.seatY - BENCH.slab) / 2, v: 0 },
+          { sx: 0.1, sy: BENCH.seatY - BENCH.slab, sz: BENCH.depth * 0.8 },
           metal,
         ),
       ];
     }
     case 'bin': {
-      const body = box('bin', item, 0.5, { sx: 0.55, sy: 1, sz: 0.55 }, metal);
+      /*
+       * A bin, not a pillar box. It stood 1.09 m to the top of its lid,
+       * which is 83% of a median townsperson — chest height on the crowd
+       * and over the shoulder of the shortest of them. A street bin is
+       * about 1.0 m against a 1.70 m adult, which is 59%, and that ratio
+       * against 1.31 m is what is here.
+       */
+      const body = box('bin', item, 0.35, { sx: 0.44, sy: 0.7, sz: 0.44 }, metal);
       return near
-        ? [body, box('bin', item, 1.04, { sx: 0.62, sy: 0.1, sz: 0.62 }, item.colour)]
+        ? [body, box('bin', item, 0.74, { sx: 0.5, sy: 0.08, sz: 0.5 }, item.colour)]
         : [body];
     }
     case 'planter':
+      /*
+       * Tub and shrub, which together stood at 1.25 m — taller than most
+       * of the people walking past it. A planted tub is about 1.0 m
+       * against a 1.70 m adult; this is that ratio against 1.31 m, and the
+       * tub keeps its own share of it.
+       */
       return [
-        box('planter', item, 0.3, { sx: 1.1, sy: 0.6, sz: 1.1 }, metal),
-        box('crown', item, 0.9, { sx: 1, sy: 0.7, sz: 1 }, item.colour),
+        box('planter', item, 0.19, { sx: 0.72, sy: 0.38, sz: 0.72 }, metal),
+        box('crown', item, 0.6, { sx: 0.66, sy: 0.44, sz: 0.66 }, item.colour),
       ];
     case 'car':
       /*
@@ -703,9 +735,23 @@ export function dressingParts(
        */
       return [];
     case 'stall':
+      /*
+       * The *street* stall, which is not the market hall's stall and was
+       * missed when that one was measured: its counter still stood at
+       * 1.0 m, 76% of a median townsperson, where the hall's came down to
+       * 0.69 m for exactly this reason. One number, in `MARKET_STALL`,
+       * now serves both, so the next person to measure a counter moves it
+       * once.
+       */
       return [
-        box('stall', item, 0.5, { sx: 2.2, sy: 1, sz: 1.4 }, metal),
-        box('awning', item, 1.9, { sx: 2.6, sy: 0.12, sz: 1.8 }, item.colour),
+        box(
+          'stall',
+          item,
+          MARKET_STALL.height / 2,
+          { sx: 2.2, sy: MARKET_STALL.height, sz: 1.4 },
+          metal,
+        ),
+        box('awning', item, MARKET_STALL.awningHeight, { sx: 2.6, sy: 0.12, sz: 1.8 }, item.colour),
       ];
     default:
       return [];

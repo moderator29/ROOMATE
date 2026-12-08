@@ -98,6 +98,15 @@ export interface CrowdPerson {
    * nobody on duty costs none.
    */
   readonly workwear: string | null;
+  /**
+   * The seat they are sitting on, in metres above the pavement, or null.
+   *
+   * Only ever set while they are actually sitting. The renderer has no
+   * idea what a bench is and had been settling a sitting figure by a flat
+   * 0.3 m, which put them *under* the paving: the bench's own seat height
+   * travels with the person instead.
+   */
+  readonly seatY: number | null;
 }
 
 /** What the far tier is: people per pavement ring, and nobody in particular. */
@@ -735,6 +744,10 @@ export function stepCrowd(
        */
       workwear:
         mind.activity === 'queuing' ? null : workwearFor(candidate.citizen.role, candidate.stop),
+      seatY:
+        mind.activity === 'sitting'
+          ? (stationById(state.ground, mind.stationId)?.seatY ?? null)
+          : null,
     });
   }
   for (const candidate of candidates) {
@@ -755,6 +768,8 @@ export function stepCrowd(
       activity: candidate.pose.activity === 'walking' ? 'walking' : 'standing',
       look: candidate.citizen.look,
       workwear: workwearFor(candidate.citizen.role, candidate.stop),
+      /* The middle tier walks and stands; only a mind sits down. */
+      seatY: null,
     });
   }
 
@@ -802,6 +817,7 @@ export function stepCrowd(
          * the one person on the street who is never out of their apron.
          */
         workwear: WORKWEAR[KEEPER_WORKWEAR],
+        seatY: null,
       });
     }
   }

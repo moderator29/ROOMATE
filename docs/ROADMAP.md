@@ -24,7 +24,7 @@ Last revised 2026-12-08, against the directive.
 | Orientation setting, portrait opt-in | Implemented | F | — |
 | HUD as one bar, controls on the edges | Tested | F | — |
 | Every HUD control inside the safe area | Tested | C | Rule lives in `hud-layout.spec.ts` |
-| Quest as a pill, not an announcement | Implemented | C | Frame it; founder's note of 8 Dec |
+| Quest as a pill, not an announcement | Tested | F | Framed at five sizes; the bar and the lost animation fixed |
 | Camera settings that reflect in the game | Implemented | F | — |
 | **Cinematic introduction to a place** | Not started | F | Directive §18. Nothing like it exists |
 | **Zoom-out transition between home, street, city** | Not started | F | Directive §18 |
@@ -32,6 +32,11 @@ Last revised 2026-12-08, against the directive.
 | **Character creation: clothing, glasses, accessories** | Not started | F | Directive §10. Needs art before code |
 | World navigation: map with pins | Implemented | F | — |
 | **Breadcrumb of real place names** | Not started | F | Four abstract nouns today |
+| Right edge: where you are, where you can go | Implemented | F | One panel, 8 Dec. Founder's note (b) |
+| Interface audit and navigation map | Implemented | F | `docs/UI-AUDIT.md`, 8 Dec |
+| **One feature, one name across four nav systems** | Not started | F | Bag/Inventory, The Flat/Friends, Ranks/Leaderboard |
+| **A notification layer** | Not started | F | Nothing can arrive while you play |
+| **Shared contextual interaction panel** | Not started | F+W | Contract to agree with lane W first |
 
 ## Priority 2 — A connected residential district
 
@@ -61,7 +66,7 @@ Last revised 2026-12-08, against the directive.
 | Crowd with a 24-hour density curve | Implemented | W | Two night roles added: somebody is out at every hour |
 | Queue stations where people wait | Implemented | S | Counters to queue at: 4 to 9, measured. Queues are still rare: the near tier is 34 m |
 | **The action queue** | Not started | W | Directive §2A. Most transferable idea in the brief |
-| **Prank, Chat and Invite are animations** | Needs improvement | F | `Hud.tsx:78-109`. Three of six verbs are filler |
+| Prank, Chat and Invite are animations | Implemented | F | Off the wheel 8 Dec; Rest, Freshen up and Unwind do real work |
 | **A character physically does the thing** | Needs improvement | W | Directive §13. Walk to the sink, wash the plate |
 | **Evidence, not props** | Not started | W | Washing up in the sink, a bag by the door |
 | Mood changes what an action means | Not started | W | Decided and dated, not built |
@@ -72,7 +77,7 @@ Last revised 2026-12-08, against the directive.
 | --- | --- | --- | --- |
 | Wallet, Coin in minor units, server-side prices | Tested | W | — |
 | Transfer with review | Tested | W | `economy/wallet.ts:226`, `safety.ts:147` |
-| **The phone itself** | Not started | F | Directive §5. *The connective tissue of the product* |
+| **The phone itself** | Not started | F | Next for lane F. Audit and map in `docs/UI-AUDIT.md` |
 | **Threads and messages that arrive mid-action** | Not started | F | — |
 | **Send money by username** | Not started | F+W | Server decides; nothing on a client message |
 | **A ledger you can scroll** | Not started | F | — |

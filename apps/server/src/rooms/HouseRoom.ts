@@ -10,18 +10,24 @@
 import { CloseCode, Room, matchMaker, type Client } from '@colyseus/core';
 import { FLAT_3B, INTERACT, MOVEMENT, PURSE } from '@roomate/content';
 import {
+  EMPTY_GARAGE,
   buildObstacles,
+  buyVehicle,
+  emptyInventory,
   normaliseUsername,
   openWallet,
   stepMovement,
   isWalkable,
+  type Garage,
   type Obstacles,
   type Wallet,
+  type WalletClock,
 } from '@roomate/sim';
 import {
   CLIENT_MESSAGE,
   NET,
   SERVER_MESSAGE,
+  buyVehicleIntentSchema,
   emoteIntentSchema,
   giftIntentSchema,
   interactIntentSchema,
@@ -38,6 +44,8 @@ import {
   type SimEvent,
   type GiftId,
   type SocialRefusal,
+  type VehicleBoughtMessage,
+  type VehicleRefusedMessage,
 } from '@roomate/shared';
 import { HouseState, PlayerState } from './schema.js';
 import { offCooldown, spend, type ActionKind, type Budget } from './budget.js';
@@ -143,6 +151,14 @@ export class HouseRoom extends Room<{ state: HouseState }> {
    * written from these.
    */
   readonly #wallets = new Map<string, Wallet>();
+  /**
+   * What each session owns with wheels, one garage per session.
+   *
+   * Beside the wallets and for the same reason: the price of a vehicle is
+   * resolved here, from the catalogue, and a client is never asked what it
+   * costs. `docs/VEHICLE-CONTRACT.md` §4.
+   */
+  readonly #garages = new Map<string, Garage>();
   readonly #social = new Map<string, SocialState>();
   /**
    * Reports filed in this room, newest last and bounded.
@@ -268,6 +284,19 @@ export class HouseRoom extends Room<{ state: HouseState }> {
       const parsed = giftIntentSchema.safeParse(payload);
       if (!parsed.success) return;
       this.#handleGift(client, parsed.data.to, parsed.data.giftId);
+    });
+
+    /*
+     * Buying a vehicle. The money path again, and the same shape as the
+     * gift: what arrives is a name and a request id, never an amount. The
+     * price comes out of the catalogue on this side, and the request id is
+     * what makes a double tap cost one vehicle rather than two.
+     */
+    this.onMessage(CLIENT_MESSAGE.buyVehicle, (client, payload: unknown) => {
+      if (!this.#allow(client)) return;
+      const parsed = buyVehicleIntentSchema.safeParse(payload);
+      if (!parsed.success) return;
+      this.#handleBuyVehicle(client, parsed.data.kindId, parsed.data.requestId);
     });
 
     this.onMessage(CLIENT_MESSAGE.reach, (client, payload: unknown) => {
@@ -561,6 +590,68 @@ export class HouseRoom extends Room<{ state: HouseState }> {
         toBalanceMinor: moved.to.balanceMinor,
       },
     ]);
+  }
+
+  /**
+   * Buy one vehicle, with the price read here and nowhere else.
+   *
+   * `buyVehicle` is pure: it is handed this session's wallet and garage and
+   * returns both, or a refusal with a sentence in it. Nothing is written
+   * until it says yes, so a refused purchase leaves the player exactly as
+   * they were — and a repeat of the same request id returns the first
+   * result without touching the wallet.
+   */
+  #handleBuyVehicle(client: Client, kindId: string, requestId: string): void {
+    const sessionId = client.sessionId;
+    const player = this.state.players.get(sessionId);
+    const wallet = this.#wallets.get(sessionId);
+    if (!player || wallet === undefined) return;
+    const garage = this.#garages.get(sessionId) ?? EMPTY_GARAGE;
+
+    const done = buyVehicle(
+      { wallet, inventory: emptyInventory() },
+      garage,
+      kindId,
+      this.#walletClock(),
+      requestId,
+    );
+    if (!done.ok) {
+      const refused: VehicleRefusedMessage = {
+        requestId,
+        kindId,
+        reason: done.reason,
+        shortByMinor: done.shortByMinor,
+      };
+      client.send(SERVER_MESSAGE.vehicleRefused, refused);
+      return;
+    }
+
+    this.#wallets.set(sessionId, done.holdings.wallet);
+    this.#garages.set(sessionId, done.garage);
+    player.coinsMinor = done.holdings.wallet.balanceMinor;
+
+    const bought: VehicleBoughtMessage = {
+      requestId,
+      vehicleId: done.vehicle.id,
+      kindId: done.vehicle.kindId,
+      colour: done.vehicle.colour,
+      paidMinor: done.paidMinor,
+      leftMinor: done.leftMinor,
+    };
+    client.send(SERVER_MESSAGE.vehicleBought, bought);
+  }
+
+  /**
+   * The sim clock, for a ledger line.
+   *
+   * The room has no day of its own yet — the day and the hour belong to the
+   * client's world clock — so a purchase is stamped with day zero and the
+   * minute the server is on. Stated rather than hidden: when the server
+   * owns the calendar, this is the one place to change.
+   */
+  #walletClock(): WalletClock {
+    const now = new Date();
+    return { day: 0, minuteOfDay: now.getUTCHours() * 60 + now.getUTCMinutes() };
   }
 
   #tick(dt: number): void {

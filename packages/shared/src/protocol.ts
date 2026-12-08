@@ -167,6 +167,51 @@ export const giftIntentSchema = z.object({
 });
 export type GiftIntent = z.infer<typeof giftIntentSchema>;
 
+/**
+ * Buying a vehicle.
+ *
+ * The whole intent, and `docs/VEHICLE-CONTRACT.md` §4 is the reason it is
+ * this short: **no price field, ever.** The kind is a name the server looks
+ * up in its own catalogue, and the amount the wallet loses is decided
+ * there. A client that can name the price it pays is a client that buys a
+ * lorry for one coin.
+ *
+ * `requestId` is the client's own id for the press. The same id twice buys
+ * one vehicle and returns the first result, so a double tap — or a retry
+ * after a dropped connection — costs once.
+ */
+export const vehicleKindIdSchema = z
+  .string()
+  .min(1)
+  .max(32)
+  .regex(/^[a-z][a-z-]*$/u);
+
+export const buyVehicleIntentSchema = z.object({
+  kindId: vehicleKindIdSchema,
+  requestId: z.string().min(1).max(64),
+});
+export type BuyVehicleIntent = z.infer<typeof buyVehicleIntentSchema>;
+
+/** What the server says back: what was bought, what it cost, what is left. */
+export const vehicleBoughtSchema = z.object({
+  requestId: z.string(),
+  vehicleId: z.string(),
+  kindId: vehicleKindIdSchema,
+  colour: z.string(),
+  paidMinor: z.number().int().nonnegative(),
+  leftMinor: z.number().int().nonnegative(),
+});
+export type VehicleBoughtMessage = z.infer<typeof vehicleBoughtSchema>;
+
+/** A purchase the server would not carry out, with the line to show. */
+export const vehicleRefusedSchema = z.object({
+  requestId: z.string(),
+  kindId: z.string(),
+  reason: z.string(),
+  shortByMinor: z.number().int().nonnegative(),
+});
+export type VehicleRefusedMessage = z.infer<typeof vehicleRefusedSchema>;
+
 /** Who the player will hear from. The same three the Den offers. */
 export const REACH_IDS = ['anyone', 'friends', 'nobody'] as const;
 export const reachSchema = z.enum(REACH_IDS);
@@ -240,6 +285,7 @@ export const CLIENT_MESSAGE = {
   gift: 'gift',
   reach: 'reach',
   report: 'report',
+  buyVehicle: 'buyVehicle',
 } as const;
 
 export const SERVER_MESSAGE = {
@@ -248,6 +294,10 @@ export const SERVER_MESSAGE = {
   pong: 'pong',
   /** A social intent the server would not carry out, and why. */
   socialRefused: 'socialRefused',
+  /** A vehicle is in the player's name, with the figures for the receipt. */
+  vehicleBought: 'vehicleBought',
+  /** A purchase the server would not carry out, with the line to show. */
+  vehicleRefused: 'vehicleRefused',
 } as const;
 
 export const clientMessageSchemas = {
@@ -259,6 +309,7 @@ export const clientMessageSchemas = {
   [CLIENT_MESSAGE.gift]: giftIntentSchema,
   [CLIENT_MESSAGE.reach]: reachIntentSchema,
   [CLIENT_MESSAGE.report]: reportIntentSchema,
+  [CLIENT_MESSAGE.buyVehicle]: buyVehicleIntentSchema,
 } as const;
 
 export type ClientMessageName = keyof typeof clientMessageSchemas;

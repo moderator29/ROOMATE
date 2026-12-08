@@ -4499,3 +4499,44 @@ the half about the pose, and it was geometry, not animation.
       `interactionTargets`: targets that read the same collapse to the
       nearest, which is the one a tap meant. The flat has four plants on the
       balcony alone, so no qualifier could have told them apart either.
+
+---
+
+## Lane L: the living room against prop sheets 08, 09 and 10 — 8 December
+
+Two geometry files only: `apps/client/src/scene/props/kinds/living.ts` and
+`.../kinds/clutter.ts`. Form from the sheets, colour from
+`packages/content/src/palette.ts`. The games console and the game controller
+on sheet 09 are rejected under `CLAUDE.md` §12 and were not built.
+
+- [x] Read the three sheets, and reference 04 beside them.
+- [x] Measure what the flat costs before touching it: **48 prop material
+      groups**, **128 whole-scene draw calls at 844x390**, 108,466 triangles.
+- [x] **Plant** rebuilt from sheet 08: a rosette of nine broad leaves and a
+      crown springing from the soil, replacing a bare stick with six flat
+      plates floating off it. Costs one draw call *less* than it did — the
+      wooden stem was the flat's only `woodWarm` part on the swaying `leaf`
+      surface, and it is gone.
+- [x] **Television** rebuilt from sheet 09: panel lifted on a neck over a
+      wide foot, picture inside a real bezel with a deeper chin.
+- [x] **Laptop** rebuilt from sheet 09: rounded wedge, keyboard well,
+      trackpad, dark bezel inside the lid.
+- [x] **Sideboard and TV stand** from sheet 08: overhanging top, two drawer
+      fronts standing proud, a pale knob on each.
+- [x] **Lamp** from sheet 08: dished foot, turned column with a collar,
+      a shade that flares.
+- [x] **Books, slippers, basket** from sheet 08: page blocks inside the
+      covers, a cream sole under a blue vamp, a banded weave and three
+      colours of washing.
+- [x] **Coffee table** from sheet 10: a top with an edge on an apron, and
+      legs with timber in them.
+- [x] **Sofa arms** get a pad in the lighter red. The backrest height is
+      untouched — it is the founder's open decision.
+- [x] `pnpm typecheck`, `pnpm lint`, `pnpm test` green; frames at 844x390,
+      780x360, 1180x820 and 1440x900 in `docs/screens/living/`.
+- [x] Cost after: **47 prop material groups**, **125 whole-scene draw calls
+      at 844x390** (121 at tablet and desktop). Both below where they
+      started. No frame rate is claimed: this container has no GPU.
+- [ ] **Speakers and a chest of drawers** are on the sheets and have no
+      kind in the data. See `docs/IDEAS.md` — it is content work, not
+      geometry work.

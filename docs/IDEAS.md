@@ -2495,3 +2495,53 @@ If per-object names were authored — "the tall plant", "the one on the sill"
 duplicated object in `flat-3b.ts`, and it should be a decision rather than a
 default: a choice between two rows is only worth offering if the player can
 tell what they are choosing between.
+
+---
+
+## Lane L, the living room against prop sheets 08, 09 and 10 — 8 December
+
+### 1. Two prop kinds the sheets have and the flat does not — **medium**
+
+Sheet 09 draws a speaker set and sheet 08 a chest of drawers; both would
+land in a room we already own. They are not geometry work, they are data
+work: a new `ObjectKind` is a line in `packages/content`'s union, a builder,
+a registry entry and somewhere in `flat-3b.ts` to stand. Nothing on either
+sheet needs a colour the palette does not already have, so both are free in
+draw calls. I did not add them in this pass because placing furniture in
+the flat is the content lanes' call, not a geometry lane's.
+
+### 2. A material-group budget, enforced, not remembered — **small, now half done**
+
+`apps/client/src/scene/props/materials.test.ts` counts what the flat's props
+cost to draw — distinct surface/colour/opacity groups, which is exactly what
+`mergeParts` batches on — and holds it at 48. The street has no equivalent,
+and `docs/GRAPHICS.md`'s "24 by day, 26 at night" is a number somebody
+measured by hand once. The same twenty-line test over the district kit would
+stop the next lane spending a draw call by accident.
+
+### 3. The screenshot specs should record the before, not just the after — **small**
+
+Four `*-shots.spec.ts` files now write a `cost-*.json` beside their frames,
+each with a ceiling hard-coded from a measurement taken in a different week.
+If the number were written to the file as `{ before, after }` by a spec that
+reads the previous JSON, a regression would be visible in the diff instead
+of only in a failing assertion nobody can date.
+
+### 4. Leaves sway; nothing else in the flat moves — **medium**
+
+The `leaf` surface drives a sway shader, and the rebuilt plant now has nine
+leaves and a crown on it, so the flat finally has a prop with life in it.
+Curtains are on the same surface. The things that should move and do not:
+the washing heaped over the basket, the pages of an open book, a mug's
+steam. Each is an existing part moving to the `leaf` surface, which costs
+one draw call per colour that is not already on it — so it is worth doing in
+one pass rather than one prop at a time.
+
+### 5. The sofa is still the flattest thing in the room — **small, blocked**
+
+It is the largest object in the frame and the camera sees its back. The arms
+now have a pad in the lighter red, which is as far as this lane could go
+without touching the backrest, whose height is the founder's open decision.
+When that decision lands, the back wants the same treatment the arms got: a
+cushion line in the lighter red, so it reads as upholstery and not as a
+painted wall.

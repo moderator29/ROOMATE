@@ -234,12 +234,17 @@ export const CROWD = {
    * metres of the doorstep at the default hour, over a district 236 by 150
    * metres: the camera frames about twenty metres of pavement, so every
    * screenshot this project has taken of the street has honestly contained
-   * nobody. Three hundred and forty is the number at which a phone frame
-   * holds the handful of figures references 05 and 11 hold, and it costs no
-   * draw call at all — the crowd is five instanced meshes however many of
-   * them are out.
+   * nobody.
+   *
+   * Doubled from 300 on 8 December, on a measurement rather than a feeling.
+   * Stepped headless at the busiest stall, 600 ticks a run: 300 draws 48
+   * figures for 0.32 ms a tick, 450 draws 75, and **600 draws 96 for
+   * 0.43 ms** — eleven hundredths of a millisecond more, about eighteen
+   * thousand more triangles on a frame that carries three hundred and
+   * seventy thousand, and **no draw call at all**, because the crowd is a
+   * handful of instanced meshes however many of them are out.
    */
-  population: 300,
+  population: 600,
   /**
    * The three tiers, by metres from the player. Near is a handful of people
    * with a mind; middle is everyone you can make out, walking their routine;
@@ -251,8 +256,18 @@ export const CROWD = {
     nearMetres: 34,
     middleMetres: 88,
     hysteresisMetres: 9,
-    /** Most people with a full mind at once. The near tier is deliberately small. */
-    nearBudget: 10,
+    /**
+     * Most people with a full mind at once.
+     *
+     * Ten, and saturated: twenty-five people stand within twenty metres at
+     * the evening peak and queueing, sitting and talking are all near-tier
+     * decisions, so fifteen of them were walking past a queue they could
+     * not join. Measured before it was raised — the whole crowd step costs
+     * 0.24 ms a tick with ten minds and 0.08 ms with none, so **a mind is
+     * 15 to 22 microseconds a tick** — which puts twenty-four at about
+     * 0.3 ms, one per cent of a thirtieth of a second.
+     */
+    nearBudget: 24,
   },
   /** Seconds a demoted person takes to rejoin their routine's own line. */
   rejoinSeconds: 1.6,

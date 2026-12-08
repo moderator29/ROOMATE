@@ -116,17 +116,23 @@ export const REST = {
    *
    * The clip is 10.67 s long and is not a seated idle: it is the whole
    * action, a raccoon lowering himself, folding most of the way to the
-   * floor, shifting about down there and coming back up. Measured off the
-   * rig in a browser, the angle between his hips and his head swings
-   * between 7 and 40 degrees off vertical over those ten seconds, and from
-   * the flat's camera — which looks down over the back of the sofa — the
-   * deep end of that swing reads as a raccoon lying across the cushions
-   * rather than sitting on them. Which of the two a player saw was decided
-   * by when they happened to look.
+   * floor, shifting about down there and coming back up. When this window
+   * was chosen, the angle between his hips and his head was measured off
+   * the rig swinging between 7 and 40 degrees off vertical across those ten
+   * seconds, and from the flat's camera — which looks down over the back of
+   * the sofa — the deep end of that swing read as a raccoon lying across
+   * the cushions rather than sitting on them. Which of the two a player saw
+   * was decided by when they happened to look. So the rig loops this span
+   * instead of the whole clip.
    *
-   * So the rig loops this span instead of the whole clip: the stretch where
-   * he is sitting up, which still breathes and shifts a little because it
-   * is real animation and not a frozen frame.
+   * **That is no longer why it earns its place.** Swept again on 8 December,
+   * after the spine stabiliser was kept on through an action clip, the tilt
+   * never leaves 8.2 to 13.1 degrees anywhere in the clip: holding the spine
+   * flattened the deep fold this window was picked to avoid, so the window
+   * is now harmless rather than load-bearing. It is kept because a short
+   * seated span still breathes and shifts a little, which a frozen frame
+   * does not — and it is recorded here so nobody reads the paragraph above
+   * and believes the clip still folds him to the floor.
    */
   sitHold: { from: 7.95, seconds: 1.1 },
   /**

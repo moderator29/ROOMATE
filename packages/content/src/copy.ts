@@ -604,6 +604,47 @@ export const SHELL_COPY = {
   'kit.players.empty': 'Nobody has moved in yet. The flat is all yours for now.',
 
   'hud.action.stop': 'Stop',
+  // --- the phone ---------------------------------------------------------
+  // The founder's brief of 8 December: the phone is a navigation centre, not
+  // a button, and an app ships when the screen behind it is real. Every id
+  // below belongs to something a player can open and use today.
+  'phone.open': 'Phone',
+  'phone.close': 'Put the phone away',
+  'phone.unread': '{count} unread',
+  'phone.home': 'Apps',
+  'phone.back': 'Back',
+  'phone.group.social': 'Social',
+  'phone.group.money': 'Money',
+  'phone.group.out': 'Out',
+  'phone.group.you': 'You',
+  'phone.app.messages': 'Messages',
+  'phone.app.wallet': 'Wallet',
+  'phone.app.shop': 'Shop',
+  'phone.app.map': 'Map',
+  'phone.app.work': 'Work',
+  'phone.app.bag': 'Bag',
+  'phone.app.friends': 'Friends',
+  'phone.app.events': 'Events',
+  'phone.thread.flat': 'The Flat',
+  'phone.thread.flat.line': 'You, and whoever is in.',
+  'phone.thread.empty': 'Nothing from the flat yet. Quiet night.',
+  'phone.wallet.balance': 'In the jar',
+  'phone.wallet.rent': 'Rent due in {days} days',
+  'phone.wallet.rent.today': 'Rent is due today',
+  'phone.wallet.rent.one': 'Rent due tomorrow',
+  'phone.wallet.ledger': 'Every coin that moved',
+  'phone.wallet.open': 'Open the Jar',
+  // The flat's thread. Every line is true of the flat right now: the rent
+  // clock, the state of the place, the open job and the chores counter all
+  // come off the simulation, and a line is only written when its condition
+  // holds. Nothing here is flavour pretending to be a message.
+  'phone.msg.welcome': 'Keys are yours. Rent is not a suggestion.',
+  'phone.msg.rent.soon': 'Rent in {days} days. Start finding it.',
+  'phone.msg.rent.tomorrow': 'Rent tomorrow. Do not make me ask twice.',
+  'phone.msg.rent.today': 'Rent is due today. Right now, ideally.',
+  'phone.msg.mess': 'This place is a state. Someone do something.',
+  'phone.msg.quest': 'Still waiting on this: {condition}',
+  'phone.msg.chores': 'That is {count} chores done. Noted.',
   'hud.tabs.menu': 'Menu',
   'hud.tabs.where': 'Where to',
   'hud.settings': 'Settings',

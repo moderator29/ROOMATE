@@ -28,6 +28,8 @@ import { OffscreenMarkers } from './OffscreenMarkers.tsx';
 import { NeedsPanel } from './NeedsPanel.tsx';
 import { RoommatePanel } from './RoommatePanel.tsx';
 import { QuestCard } from './QuestCard.tsx';
+import { Phone } from './phone/Phone.tsx';
+import { PhoneKey } from './phone/PhoneKey.tsx';
 
 import { RoomTitle } from './RoomTitle.tsx';
 import { SpeechLayer } from './SpeechLayer.tsx';
@@ -133,7 +135,9 @@ export function Hud({ game, onSettings }: HudProps): React.JSX.Element {
             <ClockPill />
             <span className={styles.stripGap} />
             <CoinPill />
-            <FlatTabs place="top" />
+            {/* Where the unlabelled grid button stood. The phone's own grid
+                carries those destinations now, and a good deal more. */}
+            <PhoneKey />
             <button
               type="button"
               className={cx(styles.iconButton, styles.settingsButton)}
@@ -191,6 +195,8 @@ export function Hud({ game, onSettings }: HudProps): React.JSX.Element {
           it. On a narrow screen this stands down and the button above
           takes over. */}
       <FlatTabs place="bottom" />
+
+      <Phone />
 
       <EventSheet game={game} />
     </div>

@@ -12,7 +12,7 @@
 
 export const TRANSIT_COPY = {
   // The screen itself
-  'kerb.title': 'the Kerb',
+  'kerb.title': 'The Kerb',
   'kerb.note': 'Stand at the kerb. Pick somewhere. Pick how.',
   'kerb.here': 'You are at {place}',
   'kerb.where.heading': 'Where to',

@@ -1,17 +1,5 @@
-import {
-  Backpack,
-  CalendarDays,
-  Car,
-  Coins,
-  Hammer,
-  HeartPulse,
-  Map,
-  Play,
-  Shirt,
-  Settings,
-  Trophy,
-} from 'lucide-react';
-import { t, tl, tt, tw } from '@roomate/content';
+import { Play, Shirt, Settings, Trophy } from 'lucide-react';
+import { t } from '@roomate/content';
 import {
   Chip,
   MenuRow,
@@ -27,6 +15,7 @@ import {
 import { SHELL_TABS } from './navigation.tsx';
 import { levelBar } from '@roomate/sim';
 import { useProfile } from '../state/profile.ts';
+import { QUICK_LINKS } from './navigation.tsx';
 import { isRoute, useRouter, type Route } from '../state/router.ts';
 import { useStartRoute } from '../state/welcome.ts';
 import { LastNight } from './parts/LastNight.tsx';
@@ -79,53 +68,6 @@ const ROWS: readonly HomeRow[] = [
     tone: 'coral',
     icon: <Trophy size={26} strokeWidth={2.6} />,
     art: <Trophy size={46} strokeWidth={2.2} />,
-  },
-];
-
-/**
- * The three screens that are not on the board's four rows and not in the
- * bottom bar either. Without this strip they are only reachable from inside
- * the flat, which leaves three finished screens behind a door.
- */
-const QUICK_LINKS: readonly {
-  readonly route: Route;
-  readonly label: string;
-  readonly icon: React.JSX.Element;
-}[] = [
-  {
-    route: 'work',
-    label: tw('work.door'),
-    icon: <Hammer size={16} strokeWidth={2.6} aria-hidden />,
-  },
-  {
-    route: 'life',
-    label: tl('life.door'),
-    icon: <HeartPulse size={16} strokeWidth={2.6} aria-hidden />,
-  },
-  {
-    route: 'jar',
-    label: t('jar.title'),
-    icon: <Coins size={16} strokeWidth={2.6} aria-hidden />,
-  },
-  {
-    route: 'inventory',
-    label: t('tab.inventory'),
-    icon: <Backpack size={16} strokeWidth={2.6} aria-hidden />,
-  },
-  {
-    route: 'events',
-    label: t('tab.events'),
-    icon: <CalendarDays size={16} strokeWidth={2.6} aria-hidden />,
-  },
-  {
-    route: 'map',
-    label: t('destinations.title'),
-    icon: <Map size={16} strokeWidth={2.6} aria-hidden />,
-  },
-  {
-    route: 'kerb',
-    label: tt('kerb.title'),
-    icon: <Car size={16} strokeWidth={2.6} aria-hidden />,
   },
 ];
 

@@ -1,15 +1,20 @@
-import { t } from '@roomate/content';
+import { t, tl, tt, tw } from '@roomate/content';
 import {
+  Backpack,
   CalendarDays,
+  Car,
   ChartColumn,
+  Coins,
+  Hammer,
+  HeartPulse,
   House,
   Map,
-  Backpack,
   Store,
   Trophy,
   Users,
 } from 'lucide-react';
 import type { TabItem } from '../ui/index.ts';
+import type { Route } from '../state/router.ts';
 
 const ICON_SIZE = 22;
 const ICON_STROKE = 2.4;
@@ -69,5 +74,58 @@ export const FLAT_TABS: readonly TabItem[] = [
     id: 'events',
     label: t('tab.events'),
     icon: <CalendarDays size={ICON_SIZE} strokeWidth={ICON_STROKE} />,
+  },
+];
+
+/**
+ * The seven screens that are not on the board's four rows and not in the
+ * bottom bar either. Without this strip they are only reachable from inside
+ * the flat, which leaves finished screens behind a door.
+ *
+ * It lives here rather than inside the Home screen because this file is the
+ * one place every navigation system is declared, and `navigationNames.test.ts`
+ * reads all of them to prove no feature wears two names.
+ */
+export interface QuickLink {
+  readonly route: Route;
+  readonly label: string;
+  readonly icon: React.JSX.Element;
+}
+
+export const QUICK_LINKS: readonly QuickLink[] = [
+  {
+    route: 'work',
+    label: tw('work.door'),
+    icon: <Hammer size={16} strokeWidth={2.6} aria-hidden />,
+  },
+  {
+    route: 'life',
+    label: tl('life.door'),
+    icon: <HeartPulse size={16} strokeWidth={2.6} aria-hidden />,
+  },
+  {
+    route: 'jar',
+    label: t('jar.title'),
+    icon: <Coins size={16} strokeWidth={2.6} aria-hidden />,
+  },
+  {
+    route: 'inventory',
+    label: t('tab.inventory'),
+    icon: <Backpack size={16} strokeWidth={2.6} aria-hidden />,
+  },
+  {
+    route: 'events',
+    label: t('tab.events'),
+    icon: <CalendarDays size={16} strokeWidth={2.6} aria-hidden />,
+  },
+  {
+    route: 'map',
+    label: t('destinations.title'),
+    icon: <Map size={16} strokeWidth={2.6} aria-hidden />,
+  },
+  {
+    route: 'kerb',
+    label: tt('kerb.title'),
+    icon: <Car size={16} strokeWidth={2.6} aria-hidden />,
   },
 ];

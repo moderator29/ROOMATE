@@ -79,7 +79,7 @@ export const WAYS: readonly WayGroupDef[] = [
     note: 'Earning it, eating it, and how you are holding up.',
     ways: [
       { id: 'work', label: 'Work', line: 'Shifts going, where they are, what each pays.', icon: 'work' },
-      { id: 'larder', label: 'Larder', line: 'What is in the kitchen, and what it makes.', icon: 'larder' },
+      { id: 'larder', label: 'The Larder', line: 'What is in the kitchen, and what it makes.', icon: 'larder' },
       { id: 'life', label: 'Life', line: 'How you are holding up, and what would help.', icon: 'life' },
       { id: 'events', label: 'Events', line: 'The week ahead, your jobs, and what happened.', icon: 'events' },
     ],
@@ -105,7 +105,7 @@ export const WAYS: readonly WayGroupDef[] = [
       { id: 'mileposts', label: 'Mileposts', line: 'The firsts behind you, and the ones ahead.', icon: 'mileposts' },
       { id: 'badges', label: 'Badges', line: 'What you have earned, and how close the rest is.', icon: 'badges' },
       { id: 'stats', label: 'Stats', line: 'Days survived, chores done, rent paid.', icon: 'stats' },
-      { id: 'flat', label: 'The Flat', line: 'Who you live with, and what they make of you.', icon: 'flat' },
+      { id: 'flat', label: 'Friends', line: 'Who you live with, and who else is about.', icon: 'flat' },
       { id: 'ranks', label: 'Ranks', line: 'How your week scored, against everyone else.', icon: 'ranks' },
     ],
   },

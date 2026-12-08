@@ -73,7 +73,9 @@ export const SHELL_COPY = {
   'tab.friends': 'Friends',
   'tab.stats': 'Stats',
   'tab.shop': 'Shop',
-  'tab.inventory': 'Inventory',
+  // One name per feature, 8 Dec: the Bag is the Bag in the tab bar, on the
+  // pause map and at the top of its own screen. It used to be two.
+  'tab.inventory': 'Bag',
   'tab.map': 'Map',
   'tab.leaderboard': 'Ranks',
   'tab.events': 'Events',
@@ -141,7 +143,7 @@ export const SHELL_COPY = {
   'settings.reset.toast': 'Your raccoon has moved out.',
 
   // Leaderboard, friends, shop, inventory, events
-  'leaderboard.title': 'Leaderboard',
+  'leaderboard.title': 'Ranks',
   'leaderboard.season': 'Season 1',
   'leaderboard.empty.title': 'No scores yet',
   'leaderboard.empty.action': 'Play a day',
@@ -166,7 +168,7 @@ export const SHELL_COPY = {
   'shop.empty.title': 'The shelves are bare',
   'shop.empty.line':
     'Furniture, outfits and snacks arrive with Season 1. Your coins keep until then.',
-  'inventory.title': 'Inventory',
+  'inventory.title': 'Bag',
   'inventory.heading': 'Carried',
   'inventory.empty.title': 'Your pockets are empty',
   'inventory.empty.line': 'Buy something at the corner shop and it lands here, ready to use.',
@@ -191,7 +193,7 @@ export const SHELL_COPY = {
   'stats.note.heading': 'How this fills up',
   'stats.note.body':
     'Every day you finish in the flat, every chore you clear and every coin you earn lands here. Play a day and watch it move.',
-  'profile.title': 'Profile',
+  'profile.title': 'Badges',
   'profile.achievements.heading': 'Achievements',
   'profile.achievements.count': '{won} of {total}',
   'profile.achievement.won': 'Earned',

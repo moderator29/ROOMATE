@@ -28,6 +28,9 @@ import {
   HOME_UNIT,
   SEED_DISTRICT,
   interiorAt,
+  levelOf,
+  knockLine,
+  neighbourAtDoor,
   type CharacterId,
   type PortalDef,
   type VenueDef,
@@ -53,6 +56,7 @@ import { PortalPrompt } from '../world/place/PortalPrompt.tsx';
 import { usePlace } from '../world/place/placeStore.ts';
 import { usePortals } from '../world/place/usePortals.ts';
 import { LiftPanel } from '../world/building/LiftPanel.tsx';
+import { BlockButton } from '../world/building/BlockButton.tsx';
 import { CounterPanel } from '../world/venue/CounterPanel.tsx';
 import { CounterPrompt } from '../world/venue/CounterPrompt.tsx';
 import { useCounter } from '../world/venue/useCounter.ts';
@@ -105,6 +109,7 @@ export function FlatGame({
   const crossing = usePlace((s) => s.crossing);
   const take = usePlace((s) => s.take);
   const clearRefusal = usePlace((s) => s.clearRefusal);
+  const refuse = usePlace((s) => s.refuse);
 
   const inFlat = place === HOME_UNIT;
   const outside = place === SEED_DISTRICT;
@@ -297,6 +302,20 @@ export function FlatGame({
   const onTake = useCallback(
     (portal: PortalDef): void => {
       if (portal.to === null) {
+        /*
+         * A neighbour's door is a knock, not a locked door.
+         *
+         * The other shut doors in the building say one fixed thing for ever.
+         * Behind these there is somebody with a shift, so what you get back
+         * is worked out from their routine and the hour on the game's own
+         * clock: in, and they answer; out, and the landing tells you so.
+         */
+        const neighbour = neighbourAtDoor(portal.objectId);
+        if (neighbour !== null) {
+          playSound('cancel');
+          refuse(knockLine(neighbour, clock.minuteOfDay / 60));
+          return;
+        }
         playSound('cancel');
         take(portal, performance.now());
         return;
@@ -308,7 +327,7 @@ export function FlatGame({
         portal.to === SEED_DISTRICT ? streetDoorstep() : landingFor(portal),
       );
     },
-    [take],
+    [take, refuse, clock.minuteOfDay],
   );
 
   /** A refusal is read and then gone; it does not sit on screen. */
@@ -387,6 +406,18 @@ export function FlatGame({
         </>
       ) : (
         <PlaceTitle place={place} />
+      )}
+      {/*
+        The building you are standing in, cut open. Offered only inside
+        Number 14, because that is the building it shows.
+      */}
+      {levelOf(place) === null ? null : (
+        <BlockButton
+          place={place}
+          hour={clock.minuteOfDay / 60}
+          extras={placed}
+          below={Math.min(walkThrough.length, PILLS_SHOWN) + (liftPortals.length > 0 ? 1 : 0)}
+        />
       )}
       <PortalPrompt portals={walkThrough} raised={inFlat} onTake={onTake} />
       <LiftPanel

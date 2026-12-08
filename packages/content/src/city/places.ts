@@ -56,6 +56,7 @@ export const TOP_FLOOR = `${HOME_BUILDING}/f5`;
 export const HOME_UNIT = `${HOME_FLOOR}/flat-3b`;
 /** The neighbours. Drawn, addressed, and shut — each with a reason given. */
 export const NEIGHBOUR_3A = `${HOME_FLOOR}/flat-3a`;
+export const NEIGHBOUR_3C = `${HOME_FLOOR}/flat-3c`;
 export const NEIGHBOUR_5C = `${TOP_FLOOR}/flat-5c`;
 export const MARKET_BLOCK = `${SEED_DISTRICT}/block-b`;
 export const MARKET_BUILDING = `${MARKET_BLOCK}/market-hall`;
@@ -277,6 +278,15 @@ export const SEED_PLACES: readonly SeedPlace[] = [
     line: 'Somebody lives here. You have never seen them.',
     position: { x: 0, y: 0, z: 0 },
     size: { width: 11, depth: 9 },
+    arrival: { x: 1, z: 2, facing: EAST },
+    status: 'closed',
+  },
+  {
+    id: NEIGHBOUR_3C,
+    name: 'Flat 3C',
+    line: 'Works nights. Knows exactly who came in late.',
+    position: { x: 0, y: 0, z: 0 },
+    size: { width: 9, depth: 9 },
     arrival: { x: 1, z: 2, facing: EAST },
     status: 'closed',
   },

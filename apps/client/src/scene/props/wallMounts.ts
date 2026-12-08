@@ -77,7 +77,9 @@ function distanceToWall(x: number, z: number, wall: WallDef): number {
 /** True when this prop is fixed to one of the walls that has been cut away. */
 function onACutWall(object: InteriorObjectDef, cut: readonly WallDef[]): boolean {
   if (!WALL_MOUNTED.has(object.kind)) return false;
-  return cut.some((wall) => distanceToWall(object.x, object.z, wall) <= ON_WALL + wall.thickness / 2);
+  return cut.some(
+    (wall) => distanceToWall(object.x, object.z, wall) <= ON_WALL + wall.thickness / 2,
+  );
 }
 
 /** True when this prop is standing on top of one of the dropped shelves. */

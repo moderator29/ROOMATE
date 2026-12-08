@@ -15,6 +15,7 @@ import {
   HOME_FLOOR,
   HOME_UNIT,
   NEIGHBOUR_3A,
+  NEIGHBOUR_3C,
   NEIGHBOUR_5C,
   SEED_DISTRICT,
   TOP_FLOOR,
@@ -25,6 +26,8 @@ import type { PortalDef } from './types.js';
 
 export * from './types.js';
 export * from './lift.js';
+export * from './neighbours.js';
+export * from './block.js';
 export { NUMBER_14_FIFTH, NUMBER_14_GROUND, NUMBER_14_THIRD } from './number-14.js';
 
 /** The interior standing at a place, if the place has one built. */
@@ -62,8 +65,7 @@ export const PORTAL_TIMING = {
 /** How close the raccoon has to stand before a portal offers itself, in metres. */
 export const PORTAL_REACH = 2.1;
 
-const flights = (n: number): number =>
-  Number((PORTAL_TIMING.stairPerFlight * n).toFixed(2));
+const flights = (n: number): number => Number((PORTAL_TIMING.stairPerFlight * n).toFixed(2));
 const lift = (n: number): number =>
   Number((PORTAL_TIMING.liftWait + PORTAL_TIMING.liftPerFloor * n).toFixed(2));
 
@@ -104,6 +106,24 @@ export const PORTALS: readonly PortalDef[] = [
     to: null,
     label: 'Flat 3A',
     shutLine: 'Locked. 3A has never once answered the door.',
+    seconds: 0,
+  },
+  /*
+   * 3C answers, which is why its line is not written here.
+   *
+   * The other two shut doors say one fixed thing for ever. This one is a
+   * person with a shift: what knocking gets you depends on the hour, and the
+   * game works it out from her routine in `neighbours.ts`. The `shutLine`
+   * below is only what is said if nobody ever asks the clock.
+   */
+  {
+    id: 'third-3c',
+    from: HOME_FLOOR,
+    objectId: 'door-3c',
+    kind: 'door',
+    to: null,
+    label: 'Flat 3C',
+    shutLine: 'The Night Nurse lives here. She keeps her own hours.',
     seconds: 0,
   },
   {
@@ -279,7 +299,7 @@ export const PORTALS: readonly PortalDef[] = [
 ];
 
 /** The places the neighbours' shut doors address, for the map to skip. */
-export const SHUT_NEIGHBOURS: readonly string[] = [NEIGHBOUR_3A, NEIGHBOUR_5C];
+export const SHUT_NEIGHBOURS: readonly string[] = [NEIGHBOUR_3A, NEIGHBOUR_3C, NEIGHBOUR_5C];
 
 export function portalsAt(place: string): readonly PortalDef[] {
   return PORTALS.filter((portal) => portal.from === place);

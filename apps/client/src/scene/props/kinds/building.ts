@@ -10,12 +10,13 @@
  */
 
 import { LIFT_INDICATORS, PALETTE, PROPS, type InteriorObjectDef } from '@roomate/content';
-import { box, cylinder, type Part } from '../shapes.tsx';
+import { box, cylinder, type Part, type PartExtra } from '../shapes.tsx';
 
 /**
- * The glyphs the lift's indicator can show, on the chunky three-by-five grid
- * the game's own lettering uses. Only the floors Number 14 has buttons for
- * are cut, because only those can reach an indicator.
+ * The glyphs a plate in this building can show, on the chunky three-by-five
+ * grid the game's own lettering uses. The digits are the lift's floors; the
+ * three letters are the flat numbers on the landing doors, which is the only
+ * other place in the world a character is cut out of blocks.
  */
 const PLATE_GLYPHS: Readonly<Record<string, readonly string[]>> = {
   G: ['111', '100', '101', '101', '111'],
@@ -24,34 +25,61 @@ const PLATE_GLYPHS: Readonly<Record<string, readonly string[]>> = {
   '3': ['111', '001', '111', '001', '111'],
   '4': ['101', '101', '111', '001', '001'],
   '5': ['111', '100', '111', '001', '111'],
+  A: ['010', '101', '111', '101', '101'],
+  B: ['110', '101', '110', '101', '110'],
+  C: ['011', '100', '100', '100', '011'],
 };
 
 /**
  * One floor character, built out of little gold blocks, centred on the
  * origin of whatever it is handed to. Five rows tall by `cell` metres.
  *
- * Columns run along -x, not +x: the plate faces the room, and a raccoon
- * standing in the room reads it facing -z, so their left hand is world +x.
- * Laid out the other way the 3 over the lift doors came out as its own
- * mirror image, which is what the first phone screenshot showed.
+ * A plate on the north wall is read by a raccoon standing in the room and
+ * looking north, so their left hand is world -x and the first column goes
+ * there. It ran the other way until this pass, which is why the 3 over the
+ * lift doors on the third floor was its own mirror image in every landing
+ * screenshot taken since — nobody had read it as a number.
  */
-function plateGlyph(
+export interface GlyphOptions extends PartExtra {
+  /**
+   * Which way the glyph's columns run. The lift's indicator faces the room
+   * across the north wall, so its columns lie in x; a plate on a door leaf
+   * faces the same way but the leaf's width is laid out in z, so its columns
+   * lie there instead.
+   */
+  readonly axis?: 'x' | 'z';
+  /**
+   * Which way along that axis the columns run. A plate is read from the side
+   * it faces, so the face on the other side of a door leaf needs its columns
+   * the other way round or the number comes out as its own mirror image.
+   */
+  readonly reverse?: boolean;
+  readonly colour?: string;
+  /** Thickness of each little block, into the surface it is fixed to. */
+  readonly relief?: number;
+}
+
+export function plateGlyph(
   character: string,
   cell: number,
   at: readonly [number, number, number],
+  options: GlyphOptions = {},
 ): Part[] {
   const rows = PLATE_GLYPHS[character];
   if (rows === undefined) return [];
+  const { axis = 'x', colour = PROPS.gold, relief = 0.012, reverse = false, ...extra } = options;
   const parts: Part[] = [];
   rows.forEach((row, r) => {
     [...row].forEach((bit, c) => {
       if (bit !== '1') return;
+      const across = (c - 1) * cell * (reverse ? -1 : 1);
+      const y = at[1] + (2 - r) * cell;
       parts.push(
         box(
-          PROPS.gold,
-          [at[0] + (1 - c) * cell, at[1] + (2 - r) * cell, at[2]],
-          [cell, cell, 0.012],
-          { surface: 'glow' },
+          colour,
+          axis === 'x' ? [at[0] + across, y, at[2]] : [at[0], y, at[2] + across],
+          axis === 'x' ? [cell, cell, relief] : [relief, cell, cell],
+          { surface: 'glow', ...extra },
         ),
       );
     });
@@ -80,38 +108,47 @@ export function stair(o: InteriorObjectDef): Part[] {
       box(PROPS.tilePale, [-w / 2 + flightWidth / 2, y, z], [flightWidth, rise, run]),
       // A dark nosing on each tread, so a flight reads as steps rather than
       // as one pale wedge when the camera is above it.
-      box(PALETTE.shadow, [-w / 2 + flightWidth / 2, y + rise / 2 - 0.012, z + run / 2 - 0.01], [
-        flightWidth,
-        0.024,
-        0.02,
-      ]),
+      box(
+        PALETTE.shadow,
+        [-w / 2 + flightWidth / 2, y + rise / 2 - 0.012, z + run / 2 - 0.01],
+        [flightWidth, 0.024, 0.02],
+      ),
     );
   }
 
   // The newel, the handrail climbing with the flight, and the balusters.
   const railRise = 0.95;
   parts.push(
-    box(PROPS.rail, [-w / 2 + flightWidth + 0.04, h * 0.5, -d / 2 + (run * TREADS) / 2], [
-      0.07,
-      h,
-      0.07,
-    ]),
+    box(
+      PROPS.rail,
+      [-w / 2 + flightWidth + 0.04, h * 0.5, -d / 2 + (run * TREADS) / 2],
+      [0.07, h, 0.07],
+    ),
   );
   for (let i = 0; i < TREADS; i += 2) {
     const z = -d / 2 + run * (i + 0.5);
     const y = rise * (i + 0.5);
     parts.push(
       box(PROPS.rail, [-w / 2 + flightWidth - 0.05, y + railRise / 2, z], [0.03, railRise, 0.03]),
-      box(PALETTE.woodWarm, [-w / 2 + flightWidth - 0.05, y + railRise, z], [0.09, 0.05, run * 2.1]),
+      box(
+        PALETTE.woodWarm,
+        [-w / 2 + flightWidth - 0.05, y + railRise, z],
+        [0.09, 0.05, run * 2.1],
+      ),
     );
   }
 
   // The flight overhead, coming down the other way: a raked soffit, which is
   // what tells a player at a glance that the stair goes up as well as down.
   parts.push(
-    box(PROPS.applianceShade, [w / 2 - flightWidth / 2, h * 0.86, d * 0.1], [flightWidth, 0.14, d * 0.7], {
-      turn: [-0.42, 0, 0],
-    }),
+    box(
+      PROPS.applianceShade,
+      [w / 2 - flightWidth / 2, h * 0.86, d * 0.1],
+      [flightWidth, 0.14, d * 0.7],
+      {
+        turn: [-0.42, 0, 0],
+      },
+    ),
     // The half-landing the flight arrives on.
     box(PROPS.tilePale, [0, h - 0.07, d / 2 - 0.35], [w, 0.14, 0.7]),
   );
@@ -187,11 +224,11 @@ export function postbox(o: InteriorObjectDef): Part[] {
   }
   // One letter left sticking out of a hole, because it always is.
   parts.push(
-    box(PROPS.paper, [-w / 2 + 0.03 + cellW * 1.5, 0.03 + cellH * 0.5, d / 2 + 0.07], [
-      cellW * 0.5,
-      0.01,
-      0.1,
-    ]),
+    box(
+      PROPS.paper,
+      [-w / 2 + 0.03 + cellW * 1.5, 0.03 + cellH * 0.5, d / 2 + 0.07],
+      [cellW * 0.5, 0.01, 0.1],
+    ),
   );
   return parts;
 }

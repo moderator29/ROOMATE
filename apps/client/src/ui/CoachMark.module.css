@@ -103,7 +103,18 @@
   border-radius: var(--radius-m);
 }
 
-/* Over the joystick, bottom left, clear of the thumb. */
+/*
+ * Above the joystick, bottom left, clear of the thumb.
+ *
+ * Narrow as well as high: a full-width card sitting over the thumb zone
+ * covered the action cluster on the other side, so the card describing one
+ * control hid the rest of them. It keeps to its own half of the screen.
+ */
+.joystick .card,
+.actions .card {
+  width: min(260px, 66vw);
+}
+
 .joystick {
   left: calc(var(--safe-left) + var(--s-3));
   right: calc(var(--safe-right) + var(--s-3));

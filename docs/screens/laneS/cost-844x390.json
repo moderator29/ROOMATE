@@ -1,11 +1,11 @@
 {
   "size": "844x390",
   "small-hours": {
-    "drawCalls": 25,
-    "triangles": 126640
+    "drawCalls": 26,
+    "triangles": 171396
   },
   "afternoon": {
-    "drawCalls": 23,
-    "triangles": 146260
+    "drawCalls": 24,
+    "triangles": 200060
   }
 }

@@ -3,6 +3,7 @@ import { ArrowUp, House, MapPin } from 'lucide-react';
 import {
   CHARACTERS,
   HOME_UNIT,
+  formatCoins,
   INTERACTIONS,
   NEED_DISPLAY,
   ROOMMATES,
@@ -40,8 +41,13 @@ import { usePlace } from '../world/place/placeStore.ts';
 import { WORLD } from '../world/place/arrive.ts';
 import { parentForLevel, planViewAt, worldGraphMapSource } from '../map/mapSource.ts';
 import { useChoices, useTravel } from '../map/travelStore.ts';
-import { nodeOf, reachable } from '../map/travelWorld.ts';
+import { cheapestWay, nodeOf, reachable } from '../map/travelWorld.ts';
+import { countsByPlace } from '../map/whereabouts.ts';
+import { isStack } from '../map/stacked.ts';
+import { HeadCount } from './map/HeadCount.tsx';
 import { MapPlan } from './map/MapPlan.tsx';
+import { PlaceStack } from './map/PlaceStack.tsx';
+import { minutesLabel } from './map/TravelSheet.tsx';
 import { TravelSheet } from './map/TravelSheet.tsx';
 import { ArrivalCard, JourneyCard } from './map/JourneyCard.tsx';
 import { SubHeader } from './SubHeader.tsx';
@@ -99,6 +105,7 @@ export function MapScreen(): React.JSX.Element {
   const go = useRouter((s) => s.go);
   const back = useRouter((s) => s.back);
   const characterId = useProfile((s) => s.characterId);
+  const coinsMinor = useProfile((s) => s.coinsMinor);
   const agents = useGameStore((s) => s.agents);
   const mates = useGameStore((s) => s.roommates);
   const live = agents.length > 0;
@@ -200,6 +207,61 @@ export function MapScreen(): React.JSX.Element {
         : [],
     [view, everybody],
   );
+  /*
+   * The head-count, from what the game can actually see: the player, and the
+   * flatmates the simulation is moving around the flat. While the flat is
+   * not running their rooms are unknown but their address is not — they live
+   * here — so they count towards the flat rather than towards a room nobody
+   * could check. `docs/FEEL.md` section 10: the number is real or it is not
+   * drawn.
+   */
+  const counts = useMemo(() => {
+    const whereabouts = [here];
+    for (const pin of everybody) {
+      whereabouts.push(pin.place === null ? HOME_UNIT : `${HOME_UNIT}/${pin.place.id}`);
+    }
+    return countsByPlace(whereabouts);
+  }, [here, everybody]);
+
+  /*
+   * What the cheapest way there costs, worked out once for the whole view.
+   * A place states its price before the player commits to it, which is the
+   * one mechanic worth taking from the live maps in `docs/refs/city`.
+   */
+  const ways = useMemo(() => {
+    const out = new Map<string, ReturnType<typeof cheapestWay>>();
+    for (const place of view?.places ?? []) {
+      if (!place.reachable || place.id === here || !reachable(place.id)) continue;
+      out.set(place.id, cheapestWay(here, place.id, coinsMinor));
+    }
+    return out;
+  }, [view, here, coinsMinor]);
+
+  /*
+   * A building's floors stand on the same ground, so seen from above they
+   * are one rectangle with three names fighting over it — which is the empty
+   * box the map used to draw. A stack is drawn as a stack instead.
+   */
+  const stacked = isStack(view?.places ?? []);
+
+  const pickPlace = useCallback(
+    (place: MapPlace) => {
+      setNotice(null);
+      if (place.reachable && place.id !== here && !travelling) {
+        choose(place.id);
+        return;
+      }
+      if (place.hasInside) {
+        lookInside(place);
+        return;
+      }
+      // Nothing to open and nowhere to go: say what the place is, which is
+      // the only honest answer and never "coming soon".
+      setNotice(place.id === here ? t('map.here') : place.line);
+    },
+    [here, choose, lookInside, travelling],
+  );
+
   const destinationNode = destination === null ? null : nodeOf(destination);
   const journeyName = journey === null ? '' : (nodeOf(journey.plan.to)?.name ?? '');
   const canGoUp = view?.parent?.parentId !== null && view?.parent?.parentId !== undefined;
@@ -277,27 +339,27 @@ export function MapScreen(): React.JSX.Element {
             <p className={styles.note}>{t('map.none')}</p>
           ) : (
             <>
-              <p className={styles.note}>{view.parent?.line ?? t('map.plan.note')}</p>
-              <MapPlan
-                view={view}
-                hereId={here}
-                pickedId={destination}
-                pins={pins}
-                onPick={(place) => {
-                  setNotice(null);
-                  if (place.reachable && place.id !== here && !travelling) {
-                    choose(place.id);
-                    return;
-                  }
-                  if (place.hasInside) {
-                    lookInside(place);
-                    return;
-                  }
-                  // Nothing to open and nowhere to go: say what the place is,
-                  // which is the only honest answer and never "coming soon".
-                  setNotice(place.id === here ? t('map.here') : place.line);
-                }}
-              />
+              <p className={styles.note}>
+                {stacked ? t('map.stack.note') : (view.parent?.line ?? t('map.plan.note'))}
+              </p>
+              {stacked ? (
+                <PlaceStack
+                  places={view.places}
+                  hereId={here}
+                  pickedId={destination}
+                  counts={counts}
+                  onPick={pickPlace}
+                />
+              ) : (
+                <MapPlan
+                  view={view}
+                  hereId={here}
+                  pickedId={destination}
+                  pins={pins}
+                  counts={counts}
+                  onPick={pickPlace}
+                />
+              )}
               {notice === null ? null : (
                 <p className={styles.notice} role="status" data-testid="map-notice">
                   {notice}
@@ -322,6 +384,7 @@ export function MapScreen(): React.JSX.Element {
               const standing = everybody.filter((pin) => pin.place?.id === place.id);
               const yours = place.id === here;
               const canGo = place.reachable && !yours && reachable(place.id);
+              const way = ways.get(place.id) ?? null;
               return (
                 <li
                   key={place.id}
@@ -337,8 +400,27 @@ export function MapScreen(): React.JSX.Element {
                         {formatList(standing.map((pin) => pin.name))}
                       </span>
                     ) : null}
+                    {/* What getting there costs, said before the player
+                        commits to it rather than after. */}
+                    {canGo ? (
+                      <span className={styles.way} data-testid={`way-${place.id}`}>
+                        {way === null
+                          ? t('map.way.none')
+                          : way.option.coins === 0
+                            ? t('map.way.free', {
+                                mode: way.option.mode.label,
+                                minutes: minutesLabel(way.option.minutes),
+                              })
+                            : t('map.way.fare', {
+                                mode: way.option.mode.label,
+                                minutes: minutesLabel(way.option.minutes),
+                                coins: formatCoins(way.option.coins),
+                              })}
+                      </span>
+                    ) : null}
                   </span>
                   <span className={styles.legendMarks}>
+                    <HeadCount count={counts.get(place.id) ?? 0} testId={`heads-${place.id}`} />
                     {yours ? (
                       <Badge tone="gold" label={t('map.here')}>
                         {t('map.here')}
@@ -371,10 +453,12 @@ export function MapScreen(): React.JSX.Element {
                         onClick={() => {
                           choose(place.id);
                         }}
-                        disabled={travelling}
+                        disabled={travelling || way === null}
                         testId={`go-${place.id}`}
                       >
-                        {t('map.go')}
+                        {way === null || way.option.coins === 0
+                          ? t('map.go.free')
+                          : t('map.go.fare', { coins: formatCoins(way.option.coins) })}
                       </Button>
                     ) : null}
                   </span>

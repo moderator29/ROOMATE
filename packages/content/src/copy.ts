@@ -667,6 +667,18 @@ export const SHELL_COPY = {
   'map.listed': 'Not open yet',
   'map.inside': 'Look inside',
   'map.go': 'Go here',
+  /*
+   * The head-count, and the price of getting there. Both are the city
+   * references' one good idea: a place says how busy it is and what the
+   * fare is before you commit, rather than after.
+   */
+  'map.count.label': '{count} here now',
+  'map.way.free': '{mode}, {minutes} min, free',
+  'map.way.fare': '{mode}, {minutes} min, {coins}',
+  'map.way.none': 'No way there from here yet',
+  'map.go.free': 'Go, free',
+  'map.go.fare': 'Go, {coins}',
+  'map.stack.note': 'Every floor of this building, from the top down.',
   'map.open.heading': 'Where you can go',
   'map.open.none': 'Everything here is somewhere you already are.',
 

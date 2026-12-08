@@ -157,3 +157,35 @@ export function choicesFor(from: string, to: string, balanceMinor: number): read
     affordable: canAfford(option, balanceMinor),
   }));
 }
+
+/**
+ * The way the player would most likely take, with its real price.
+ *
+ * The city references' one good idea is that a place states what it costs
+ * before you commit to it, rather than after. A row on the map can carry one
+ * line, so it carries this: the cheapest fare, and among equal fares the
+ * quickest. Walking is free and therefore usually wins, which is the honest
+ * answer — the chooser still offers every way that runs.
+ *
+ * Null when nothing runs from here to there, which is a different sentence
+ * from a fare of nothing and has to stay distinguishable.
+ */
+export function cheapestWay(
+  from: string,
+  to: string,
+  balanceMinor: number,
+): TravelChoice | null {
+  let best: TravelChoice | null = null;
+  for (const choice of choicesFor(from, to, balanceMinor)) {
+    if (!choice.offered) continue;
+    if (best === null) {
+      best = choice;
+      continue;
+    }
+    const cheaper = choice.option.coins - best.option.coins;
+    if (cheaper < 0 || (cheaper === 0 && choice.option.minutes < best.option.minutes)) {
+      best = choice;
+    }
+  }
+  return best;
+}

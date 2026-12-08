@@ -21,6 +21,12 @@ export interface MapPlanProps {
   readonly onPick: (place: MapPlace) => void;
   /** Anybody standing on this plan, in the plan's own units. */
   readonly pins: readonly { readonly id: string; readonly x: number; readonly z: number }[];
+  /**
+   * Raccoons inside each place. Drawn as a figure on the place itself, so
+   * the plan says where the world is busy without anything being opened.
+   * A place nobody is in carries no mark at all.
+   */
+  readonly counts: ReadonlyMap<string, number>;
 }
 
 /**
@@ -72,6 +78,7 @@ export function MapPlan({
   pickedId,
   onPick,
   pins,
+  counts,
 }: MapPlanProps): React.JSX.Element {
   const unit = Math.max(view.width, view.depth);
   const boxes = view.places.map((place) => boxOf(place, unit));
@@ -178,6 +185,31 @@ export function MapPlan({
                 {place.name}
               </text>
             ) : null}
+          </g>
+        );
+      })}
+      {/*
+        The head-count, drawn on the place rather than beside it: a figure in
+        the top right of its own box, and nothing at all where nobody is.
+      */}
+      {view.places.map((place) => {
+        const box = boxOf(place, unit);
+        const here = counts.get(place.id) ?? 0;
+        if (box === null || here <= 0) return null;
+        const r = numberSize * 0.62;
+        const cx0 = box.x + box.width - r * 1.3;
+        const cz0 = box.z + r * 1.3;
+        return (
+          <g key={`${place.id}-heads`} className={styles.planLabel}>
+            <circle cx={cx0} cy={cz0} r={r} strokeWidth={stroke} className={styles.headsDot} />
+            <text
+              x={cx0}
+              y={cz0 + r * 0.38}
+              className={styles.headsCount}
+              style={{ fontSize: `${r * 1.1}px` }}
+            >
+              {formatNumber(here)}
+            </text>
           </g>
         );
       })}

@@ -108,9 +108,18 @@ test('the map climbs all four levels of one world', async ({ page }) => {
   await seed(page, 54_000);
   await openMap(page);
 
-  // Building: the player's own building, its floors, then the flat's rooms.
-  await expect(page.getByTestId(`plan-${HOME_BUILDING}`)).toBeVisible();
+  /*
+   * Building: the player's own building, its floors, then the flat's rooms.
+   * A building's floors stand on the same ground, so the inside of one is
+   * drawn as a section rather than as a plan from above — three floors seen
+   * from the sky are one rectangle, which is what this screen used to show.
+   */
+  await expect(page.getByTestId('place-stack')).toBeVisible();
+  await expect(page.getByTestId(`band-${HOME_FLOOR}`)).toBeVisible();
   await expect(page.getByTestId(`place-${HOME_FLOOR}`)).toBeVisible();
+  // The floor the player lives on carries a head-count, and it is real:
+  // the player and the two flatmates.
+  await expect(page.getByTestId(`count-${HOME_FLOOR}`)).toHaveText('3');
   await page.screenshot({ path: `${OUT}/level-building-${size}.png` });
 
   await page.getByTestId(`inside-${HOME_FLOOR}`).click();

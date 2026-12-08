@@ -27,7 +27,7 @@ import { Sheet } from '../../ui/index.ts';
 import { useJar } from '../../state/jar.ts';
 import { Coins } from '../parts/Coins.tsx';
 import { nextRung } from './careerPath.ts';
-import { useWork, workStanding } from './workStore.ts';
+import { standingHere, useWork, workStanding } from './workStore.ts';
 import styles from './work.module.css';
 
 export interface JobSheetProps {
@@ -46,6 +46,9 @@ export function JobSheet({ shift, onClose }: JobSheetProps): React.JSX.Element |
   const beats = BEATS[shift.kind];
   const roster = ROSTERS.find((def) => def.expectsShiftId === shift.id);
   const next = nextRung(shift, SHIFTS);
+  /* Standing is counted per site, so this is the rung at this employer and
+     not a number the player carries around with them. */
+  const here = standingHere(shift.placeId);
 
   return (
     <Sheet open title={shift.name} onClose={onClose} testId="job-sheet">
@@ -61,6 +64,36 @@ export function JobSheet({ shift, onClose }: JobSheetProps): React.JSX.Element |
               : tw('work.job.booksfree')}
           </p>
         )}
+
+        <h3 className={styles.jobHeading}>{tw('work.job.standing')}</h3>
+        <div data-testid={`job-standing-${shift.id}`}>
+          {here.shiftsWorked === 0 ? (
+            <p className={styles.meta}>
+              {tw('work.job.standing.new', { place: shift.placeName })}
+            </p>
+          ) : (
+            <p className={styles.meta}>
+              {tw('work.job.standing.at', {
+                name: here.name,
+                place: shift.placeName,
+                worked: formatNumber(here.shiftsWorked),
+              })}
+            </p>
+          )}
+          {here.risePct > 100 ? (
+            <p className={styles.meta} data-testid="job-rise">
+              {tw('work.job.standing.rise', { pct: formatNumber(here.risePct - 100) })}
+            </p>
+          ) : null}
+          <p className={styles.meta}>
+            {here.nextIn === null || here.nextName === null
+              ? tw('work.job.standing.top')
+              : tw('work.job.standing.next', {
+                  shifts: formatNumber(here.nextIn),
+                  name: here.nextName,
+                })}
+          </p>
+        </div>
 
         <h3 className={styles.jobHeading}>{tw('work.job.terms')}</h3>
         <p className={styles.meta}>

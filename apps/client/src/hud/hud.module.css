@@ -218,6 +218,24 @@
   pointer-events: auto;
 }
 
+/*
+ * With the contextual panel on the bottom rung the wheel moves up.
+ *
+ * The panel is a list where the action button was a button, so on a tablet
+ * and on a desktop it is 264 pixels deep rather than 56, and the wheel sat
+ * on top of it. Measured at 1180x820 and 1440x900: the panel runs to 280
+ * from the bottom margin, so the wheel's own button — 68 across, centred on
+ * this point — clears it at 330. A phone held sideways keeps its own rung
+ * below, where the panel is one row deep and nothing moved.
+ */
+/* Only where there is height for a list: 560px is SHORT_QUERY in
+   ui/useMediaQuery.ts, and below it the panel is one row and nothing moves. */
+@media (min-height: 561px) {
+  :global(html[data-panel='on']) .hud > .radial {
+    bottom: calc(var(--safe-bottom) + 330px);
+  }
+}
+
 /* --- bottom right action cluster ---------------------------------------- */
 
 .actions {
@@ -1342,6 +1360,38 @@
 
 .curtainLifting {
   opacity: 0;
+}
+
+/*
+ * The card that says what is happening, on a phone held sideways.
+ *
+ * Stacked — mark and words on one line, the way out under them — it is
+ * about 140 pixels deep, and the bottom rung of the 390px ladder is 56. It
+ * went straight under the ways-out panel above it, so a player walking to
+ * the slippers saw a Stop button and no words. One row: the mark, the name
+ * of the thing being done, and the way out beside it. The line naming what
+ * it is being done to stands down; the name already says it, and the panel
+ * it came from is two inches away.
+ */
+@media (max-height: 560px) {
+  .running {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas: 'mark text stop';
+    gap: var(--s-2);
+    max-width: 244px;
+    padding: var(--s-2);
+  }
+
+  .running .runningLabel {
+    display: none;
+  }
+
+  .running .doingName {
+    font-size: var(--t-small);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
 }
 
 /*

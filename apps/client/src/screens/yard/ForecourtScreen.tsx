@@ -19,7 +19,7 @@
 
 import { useState } from 'react';
 import { Car } from 'lucide-react';
-import { formatCoinsFull, tt, type VehicleKindId } from '@roomate/content';
+import { GARAGE, formatCoinsFull, formatNumber, tt, type VehicleKindId } from '@roomate/content';
 import { emptyInventory, forecourt, kindOfOwned, openWallet, type VehicleOffer } from '@roomate/sim';
 import { Badge, Button, Chip, CoinChip, EmptyState, Panel, Screen, Sheet } from '../../ui/index.ts';
 import { useGarage } from '../../state/garage.ts';
@@ -280,6 +280,45 @@ export function ForecourtScreen(): React.JSX.Element {
               ))}
             </dl>
 
+            {/*
+              What taking it would mean, which a tablet has the room to say
+              and a phone does not. The sheet is the right third of a
+              1180x820 frame and a third of it was empty purple under the
+              button; everything here is a fact the dealer already holds —
+              where it would stand, what it would fetch back, how much room
+              is left on the kerb and what would be left in the Jar.
+            */}
+            {step.at === 'looking' || step.at === 'confirming' || step.at === 'paying' ? (
+              <div className={styles.keep} data-testid="yard-keep">
+                <h4 className={styles.heading}>{tt('yard.keep.heading')}</h4>
+                <p className={styles.line}>{tt('yard.keep.kerb')}</p>
+                <p className={styles.line}>
+                  {tt('yard.keep.back', {
+                    back: formatCoinsFull(saleValueMinor(open.priceMinor)),
+                  })}
+                </p>
+                <p className={styles.line}>
+                  {tt(
+                    garage.vehicles.length + 1 >= GARAGE.keptLimit
+                      ? 'yard.keep.full'
+                      : 'yard.keep.room',
+                    {
+                      kept: formatNumber(garage.vehicles.length),
+                      limit: formatNumber(GARAGE.keptLimit),
+                    },
+                  )}
+                </p>
+                {coinsMinor < open.priceMinor ? null : (
+                  <p className={styles.line}>
+                    {tt('yard.keep.left', {
+                      left: formatCoinsFull(coinsMinor - open.priceMinor),
+                    })}
+                  </p>
+                )}
+              </div>
+            ) : null}
+
+            <div className={styles.act}>
             {step.at === 'bought' ? (
               <div data-testid="yard-receipt">
                 <h4 className={styles.heading}>{tt('yard.bought.heading')}</h4>
@@ -364,6 +403,7 @@ export function ForecourtScreen(): React.JSX.Element {
                 ) : null}
               </div>
             )}
+            </div>
           </div>
         )}
       </Sheet>

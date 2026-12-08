@@ -157,9 +157,27 @@ its own animation** (directive §16).
 - **Rank, then distance.** `primary` actions on targets in reach, then
   `secondary`, then everything else behind **More**. `incidental` targets
   are never first.
-- **Three rows on a short screen, five above it**, then More. 390px of
-  height is the budget and the panel is bottom-anchored like `WayOut`, on
-  the same right-edge ladder with the same measured rungs.
+- **As many rows as the rung has room for**, then More. The panel is
+  bottom-anchored like `WayOut`, on the same right-edge ladder.
+
+  *Amended 8 December by lane F, after measuring rather than guessing.* The
+  budget was written as three rows on a short screen and five above it.
+  Three does not exist. At 844x390 the band between the pause button and
+  the bottom of the screen is **272 pixels**, and the wheel (56), the ways
+  out (100) and a three-row panel (188) want 344 of it. Nothing could be
+  moved without pushing the wheel into the pause button.
+
+  So the measured budget is:
+
+  | Screen | Rows on the face | The ladder |
+  | --- | --- | --- |
+  | 844x390, 780x360 | **1**, with More beside it on the same rung | unchanged: the panel is exactly as deep as the action button it stands in for |
+  | 1180x820, 1440x900 | **4**, with More under them | the panel takes the bottom 280, the wheel's button clears it at 330, the ways out at 380 |
+
+  Nothing is lost on a phone: More is one tap and holds every other verb
+  with every reason written on it. The numbers are in `actionPanel.ts`,
+  `hud.module.css` and `wayOut.module.css`, each pointing at this table,
+  and `tests/e2e/panel.spec.ts` measures the three boxes at every size.
 - **Every state is drawn**: ready, shut, cannot, running, and the empty case
   — standing in the middle of a room with nothing near you says so in one
   line rather than showing a panel with nothing in it.
@@ -179,7 +197,7 @@ Nothing is replaced on day one. Each step is green and shippable.
 | 1 | Agree this document. Amend it where lane W knows better | W + F |
 | 2 | `InteractionTarget` lands in `packages/shared` with a zod schema | W |
 | 3 | The flat's objects and roommates are expressed as targets, from the data that already fills `nearby`, `within` and `greetable` | W |
-| 4 | The panel is built behind a flag and proved against the flat alone | F |
+| 4 | The panel is built behind a flag and proved against the flat alone | F — **done**, `?panel=1`, `tests/e2e/panel.spec.ts` |
 | 5 | `ActionPrompt` and the greet button become the panel | F |
 | 6 | Portals join as targets; `WayOut` keeps its own shape as the *navigation* rung and stops carrying verbs | F |
 | 7 | Counters and the lift join as targets; `CounterPrompt` and `LiftPanel` become panel content | W + F |

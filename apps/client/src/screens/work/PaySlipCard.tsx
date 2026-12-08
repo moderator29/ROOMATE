@@ -10,7 +10,7 @@
  * out of its own.
  */
 
-import { Check, Clock, Hammer, Stamp, Star } from 'lucide-react';
+import { Check, Clock, Hammer, Stamp, Star, TrendingUp } from 'lucide-react';
 import { formatNumber, formatPercent, tw } from '@roomate/content';
 import { Button, Panel } from '../../ui/index.ts';
 import { Coins } from '../parts/Coins.tsx';
@@ -71,6 +71,15 @@ export function PaySlipCard({ done }: PaySlipCardProps): React.JSX.Element {
             <span className={styles.share}>{formatPercent(slip.rosterPct)}</span>
           </li>
         )}
+        {/* The rung this site pays. A rise earned over five shifts was being
+            paid into the Jar without a word, which is the same silence the
+            deductions above were written to break. */}
+        {slip.risePct === 100 ? null : (
+          <li className={styles.slipRow} data-testid="slip-rise">
+            <span>{tw('work.paid.riseline', { name: slip.standing.name })}</span>
+            <span className={styles.share}>{formatPercent(slip.risePct)}</span>
+          </li>
+        )}
         <li className={styles.slipTotal}>
           <span>{tw('work.paid.total')}</span>
           <Coins amountMinor={slip.payMinor} size="row" exact sign="in" />
@@ -80,6 +89,19 @@ export function PaySlipCard({ done }: PaySlipCardProps): React.JSX.Element {
           <span className={styles.share}>{formatNumber(slip.xp)}</span>
         </li>
       </ul>
+
+      {/* What the next rung is worth, so a rise is a thing to work towards
+          rather than a number that turned up. Counted at this employer: the
+          sheet that offered the job says the same. */}
+      <p className={styles.slipLine} data-testid="slip-rung">
+        <TrendingUp size={18} strokeWidth={2.4} aria-hidden />
+        {slip.standing.nextIn === null || slip.standing.nextName === null
+          ? tw('work.paid.rise.top')
+          : tw('work.paid.rise.next', {
+              shifts: formatNumber(slip.standing.nextIn),
+              name: slip.standing.nextName,
+            })}
+      </p>
 
       {done.levelledUp ? (
         <p className={styles.slipLine} data-testid="slip-level">

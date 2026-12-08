@@ -1622,6 +1622,30 @@ export const ACTION_COPY = {
 } as const;
 
 /**
+ * Copy for the contextual interaction panel.
+ *
+ * `docs/INTERACTION-CONTRACT.md` §5. Every line here is the panel's own
+ * voice: what it is, what is behind More, and the one line it says when
+ * there is genuinely nothing near the player. Not one of them explains the
+ * simulation — a reason a verb cannot be taken is written on the
+ * simulation's side and arrives with the verb.
+ */
+export const PANEL_COPY = {
+  /** The panel's heading, and its own name to a screen reader. */
+  title: 'Around you',
+  aria: 'What you can do here',
+  /** Standing in the middle of a room with nothing in arm's reach. */
+  empty: 'Nothing within reach. Have a wander.',
+  /** The way to the rest of the list, and the sheet it opens. */
+  more: 'More',
+  moreTitle: 'Everything around you',
+  /** Over a row the raccoon would walk to first. */
+  walk: 'A few steps away',
+  /** Under the rows, once there is something behind More to find. */
+  moreHint: 'Everything else is behind More.',
+} as const;
+
+/**
  * The object name to show under an action's own name, or undefined when it
  * would only repeat it.
  *

@@ -97,6 +97,11 @@ export const WORK_COPY = {
   'work.paid.lateline': 'Late',
   'work.paid.qualityline': 'How it went',
   'work.paid.rosterline': 'On the books here',
+  /* The pay rise a rung carries. The slip shows every share that moved the
+     wage, and a rise that is paid silently is as wrong as a silent cut. */
+  'work.paid.riseline': '{name} here',
+  'work.paid.rise.next': '{shifts} more shifts here and you are {name}.',
+  'work.paid.rise.top': 'Nobody there is paid better for turning up.',
   'work.paid.total': 'Into the Jar',
   'work.paid.xp': 'Learned something',
   'work.paid.done': 'Done',

@@ -42,6 +42,20 @@
   bottom: calc(var(--safe-bottom) + 272px);
 }
 
+/*
+ * The ladder with the contextual panel on it: the panel takes the bottom
+ * 280 pixels, the wheel's button clears it at 330 and runs to 364, and this
+ * sits above both. Measured at 1180x820 and 1440x900, where the panel is a
+ * list; a phone held sideways has its own rung below and does not move.
+ */
+/* Only where there is height for a list: 560px is SHORT_QUERY in
+   ui/useMediaQuery.ts, and below it the panel is one row and nothing moves. */
+@media (min-height: 561px) {
+  :global(html[data-panel='on']) .raised {
+    bottom: calc(var(--safe-bottom) + 380px);
+  }
+}
+
 /* Left-handed: the stick takes the right corner, so this takes the left. */
 :global(html[data-stick='right']) .rail {
   right: auto;

@@ -12,8 +12,10 @@
  * through `GameApi`. It knows no rules.
  */
 
+import { useState } from 'react';
 import { t, type InteractionVerb } from '@roomate/content';
 import { Armchair, Brush, ChefHat, Settings, ShowerHead, Sparkles, Tv } from 'lucide-react';
+import { ActionPanel } from './ActionPanel.tsx';
 import { ActionPrompt } from './ActionPrompt.tsx';
 import { AlertCard } from './AlertCard.tsx';
 import { ClockPill } from './ClockPill.tsx';
@@ -30,6 +32,7 @@ import { QuestCard } from './QuestCard.tsx';
 import { Phone } from './phone/Phone.tsx';
 import { PhoneKey } from './phone/PhoneKey.tsx';
 
+import { panelAsked } from './panelFlag.ts';
 import { RoomTitle } from './RoomTitle.tsx';
 import { SpeechLayer } from './SpeechLayer.tsx';
 import { RadialMenu, type RadialAction } from '../ui/index.ts';
@@ -50,6 +53,9 @@ export function Hud({ game, onSettings }: HudProps): React.JSX.Element {
   // stylesheet tints every card and pill off it.
   const phase = useGameStore((s) => s.phase);
   const nameplates = useProfile((s) => s.settings.nameplates);
+  /* Read once per mount: the control the flat draws must not change under a
+     player's thumb halfway through a game. */
+  const [panel] = useState(panelAsked);
 
   /**
    * The wheel asks the flat for the nearest thing that answers to these
@@ -152,7 +158,7 @@ export function Hud({ game, onSettings }: HudProps): React.JSX.Element {
       </div>
 
       {/* No markup: it mirrors player settings the stylesheet needs. */}
-      <HudFlags />
+      <HudFlags panel={panel} />
 
       {/* Names over heads, which the Den can switch off. */}
       {nameplates ? <Nameplates /> : null}
@@ -187,7 +193,9 @@ export function Hud({ game, onSettings }: HudProps): React.JSX.Element {
 
       <div className={styles.actions} data-testid="hud-actions">
         <EmoteButton game={game} />
-        <ActionPrompt game={game} />
+        {/* The contextual panel while it is being proved against the flat,
+            the action button otherwise: INTERACTION-CONTRACT §6 step 4. */}
+        {panel ? <ActionPanel game={game} /> : <ActionPrompt game={game} />}
       </div>
 
       <Phone />

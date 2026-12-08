@@ -97,7 +97,19 @@
   background: var(--c-night-deep);
 }
 
+/*
+ * The body fills the sheet rather than ending where its words end.
+ *
+ * A side sheet is as tall as the screen, and a panel whose content stops
+ * two thirds of the way down leaves a third of a tablet frame empty. With
+ * the body filling it, a sheet that wants its action on the floor can say
+ * so with `margin-top: auto`; one that does not is unchanged, because
+ * content still starts at the top. `min-height: 0` keeps it scrollable
+ * inside the flex column.
+ */
 .body {
+  flex: 1 1 auto;
+  min-height: 0;
   padding: 0 var(--s-4) var(--s-5);
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;

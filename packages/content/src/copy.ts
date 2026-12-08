@@ -604,6 +604,10 @@ export const SHELL_COPY = {
   'kit.players.empty': 'Nobody has moved in yet. The flat is all yours for now.',
 
   'hud.action.stop': 'Stop',
+  // The contextual panel: how long a verb takes, and how much is behind More.
+  // Both carry a number, which is why they are here and not in `PANEL_COPY`.
+  'hud.panel.minutes': '{n} min',
+  'hud.panel.more': '{n} more',
   // --- the phone ---------------------------------------------------------
   // The founder's brief of 8 December: the phone is a navigation centre, not
   // a button, and an app ships when the screen behind it is real. Every id

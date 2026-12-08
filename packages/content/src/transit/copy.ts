@@ -114,6 +114,15 @@ export const TRANSIT_COPY = {
   'yard.failed': 'That did not go through. Nothing was taken.',
   'yard.retry': 'Try again',
 
+  // Selling one back. The dealer takes a share; it is said before you agree.
+  'yard.sell': 'Sell it back',
+  'yard.sell.heading': 'Sell it back?',
+  'yard.sell.line': 'The Short Lease pays {back}. You paid {paid}.',
+  'yard.sell.yes': 'Yes, sell it',
+  'yard.sell.no': 'Keep it',
+  'yard.sold.heading': 'Sold',
+  'yard.sold.line': 'The dealer paid {back}. The kerb outside is empty again.',
+
   // The traffic read-out on the harness. Developer tool, never a player.
   'kerb.traffic.count': '{count} moving',
 } as const;

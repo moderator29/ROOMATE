@@ -143,6 +143,27 @@ test('what you cannot afford says so, with the gap and a way to earn it', async 
   await expect(page.getByTestId('work-screen')).toBeVisible();
 });
 
+test('one can be sold back, for the share the dealer quoted first', async ({ page }) => {
+  await forecourt(page, 1_500_000);
+  await buy(page, 'bicycle');
+  await page.getByTestId('yard-done').click();
+  const afterBuying = await purse(page);
+
+  await page.getByTestId('sell-bicycle').click();
+  // The quote comes before the agreement, never after it.
+  const quote = page.getByTestId('sell-confirm-bicycle');
+  await expect(quote).toBeVisible();
+  await expect(quote).toContainText('165');
+  await page.getByTestId('sell-yes-bicycle').click();
+
+  await expect(page.getByTestId('yard-sold')).toBeVisible();
+  // 55 per cent of 300 Coins, which is what the sale really paid.
+  expect((await purse(page)) - afterBuying).toBe(16_500);
+  // It is out of the garage, and the forecourt is selling it again.
+  await expect(page.getByTestId('owned-bicycle')).toHaveCount(0);
+  await expect(page.getByTestId('why-bicycle')).toHaveCount(0);
+});
+
 test('a bought vehicle is still yours after a reload', async ({ page }) => {
   await forecourt(page, 1_500_000);
   await buy(page, 'bicycle');

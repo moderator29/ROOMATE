@@ -126,3 +126,14 @@
   font-weight: 800;
   color: var(--c-cream);
 }
+
+/* What a sale left behind, where the vehicle used to be listed. */
+.soldNote {
+  display: grid;
+  gap: var(--s-1);
+  margin-bottom: var(--s-3);
+  padding: var(--s-3);
+  border: var(--outline-w) solid var(--c-jade);
+  border-radius: var(--radius-m);
+  background: var(--c-night-lift);
+}

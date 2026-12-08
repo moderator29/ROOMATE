@@ -32,6 +32,7 @@ import {
   buyVehicle,
   emptyInventory,
   openWallet,
+  sellVehicle,
   type Garage,
   type OwnedVehicle,
   type VehiclePurchaseResult,
@@ -85,6 +86,14 @@ function write(garage: Garage): void {
   }
 }
 
+/**
+ * What selling one back answers with. The sim's own return type rather than
+ * a copy of it: a refusal there has no gap to report, so it is a narrower
+ * shape than a purchase's, and writing it out here would be a second
+ * version of the truth.
+ */
+export type VehicleSaleResult = ReturnType<typeof sellVehicle>;
+
 export interface GarageStore {
   readonly garage: Garage;
   /**
@@ -92,6 +101,14 @@ export interface GarageStore {
    * the first purchase and charges nothing.
    */
   readonly buy: (kindId: string, at: WalletClock, requestId: string) => VehiclePurchaseResult;
+  /**
+   * Sell one back for the dealer's share of what it cost.
+   *
+   * There is no request id here and there does not need to be: a vehicle
+   * can only be sold while it is still in the garage, and the first sale
+   * takes it out. A second press has nothing left to sell.
+   */
+  readonly sell: (vehicleId: string, at: WalletClock) => VehicleSaleResult;
   readonly reset: () => void;
 }
 
@@ -118,6 +135,19 @@ export const useGarage = create<GarageStore>((set, get) => ({
       write(done.garage);
       set({ garage: done.garage });
     }
+    return done;
+  },
+
+  sell: (vehicleId, at) => {
+    const profile = useProfile.getState();
+    const wallet = openWallet(profile.name === '' ? 'player' : profile.name, profile.coinsMinor);
+    const done = sellVehicle({ wallet, inventory: emptyInventory() }, get().garage, vehicleId, at);
+    if (!done.ok) return done;
+    /* `paidMinor` is what the dealer paid *you*, so it goes on rather than
+       off: the sim worked out the share, this only applies it. */
+    profile.addCoins(done.paidMinor);
+    write(done.garage);
+    set({ garage: done.garage });
     return done;
   },
 

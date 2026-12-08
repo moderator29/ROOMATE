@@ -23,6 +23,7 @@ import { formatCoinsFull, tt, type VehicleKindId } from '@roomate/content';
 import { emptyInventory, forecourt, kindOfOwned, openWallet, type VehicleOffer } from '@roomate/sim';
 import { Badge, Button, Chip, CoinChip, EmptyState, Panel, Screen, Sheet } from '../../ui/index.ts';
 import { useGarage } from '../../state/garage.ts';
+import { saleValueMinor } from './saleValue.ts';
 import { useJarClock } from '../../state/jar.ts';
 import { useProfile } from '../../state/profile.ts';
 import { useRouter } from '../../state/router.ts';
@@ -69,8 +70,12 @@ export function ForecourtScreen(): React.JSX.Element {
   const name = useProfile((s) => s.name);
   const garage = useGarage((s) => s.garage);
   const buy = useGarage((s) => s.buy);
+  const sellBack = useGarage((s) => s.sell);
 
   const [filter, setFilter] = useState<Filter>('all');
+  /** The owned vehicle being sold, and what the dealer paid once it is. */
+  const [selling, setSelling] = useState<string | null>(null);
+  const [sold, setSold] = useState<{ readonly id: string; readonly backMinor: number } | null>(null);
   const [looking, setLooking] = useState<VehicleKindId | null>(null);
   const [step, setStep] = useState<Step>({ at: 'looking' });
 
@@ -178,6 +183,14 @@ export function ForecourtScreen(): React.JSX.Element {
       </Panel>
 
       <Panel title={tt('yard.owned.heading')} testId="yard-owned">
+        {sold === null ? null : (
+          <div className={styles.soldNote} data-testid="yard-sold">
+            <h4 className={styles.heading}>{tt('yard.sold.heading')}</h4>
+            <p className={styles.line}>
+              {tt('yard.sold.line', { back: formatCoinsFull(sold.backMinor) })}
+            </p>
+          </div>
+        )}
         {garage.vehicles.length === 0 ? (
           <EmptyState
             icon={<Car size={40} strokeWidth={2.2} aria-hidden />}
@@ -195,6 +208,53 @@ export function ForecourtScreen(): React.JSX.Element {
                 <p className={styles.line}>
                   {tt('yard.owned.line', { day: String(vehicle.boughtOnDay) })}
                 </p>
+                {sold?.id === vehicle.id ? null : selling === vehicle.id ? (
+                  <div data-testid={`sell-confirm-${vehicle.kindId}`}>
+                    <p className={styles.line}>
+                      {tt('yard.sell.line', {
+                        back: formatCoinsFull(saleValueMinor(vehicle.paidMinor)),
+                        paid: formatCoinsFull(vehicle.paidMinor),
+                      })}
+                    </p>
+                    <Button
+                      block
+                      size="m"
+                      onClick={() => {
+                        const done = sellBack(vehicle.id, clock);
+                        setSelling(null);
+                        if (done.ok) setSold({ id: vehicle.id, backMinor: done.paidMinor });
+                      }}
+                      feedback="confirm"
+                      testId={`sell-yes-${vehicle.kindId}`}
+                    >
+                      {tt('yard.sell.yes')}
+                    </Button>
+                    <Button
+                      block
+                      size="m"
+                      variant="ghost"
+                      onClick={() => {
+                        setSelling(null);
+                      }}
+                      feedback="cancel"
+                      testId={`sell-no-${vehicle.kindId}`}
+                    >
+                      {tt('yard.sell.no')}
+                    </Button>
+                  </div>
+                ) : (
+                  <Button
+                    block
+                    size="m"
+                    variant="secondary"
+                    onClick={() => {
+                      setSelling(vehicle.id);
+                    }}
+                    testId={`sell-${vehicle.kindId}`}
+                  >
+                    {tt('yard.sell')}
+                  </Button>
+                )}
               </li>
             ))}
           </ul>

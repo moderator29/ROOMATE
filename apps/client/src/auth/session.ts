@@ -55,10 +55,26 @@ export interface SessionStore {
 const userSchema = z.object({
   id: z.string().min(1),
   email: z.string().optional(),
+  user_metadata: z.object({ display_name: z.string().optional() }).optional(),
 });
+
+/** The name a player asked for at sign-up, if they asked for one. */
+function askedName(user: unknown): string {
+  const parsed = userSchema.safeParse(user);
+  return parsed.success ? (parsed.data.user_metadata?.display_name ?? '') : '';
+}
 
 /** The name a new player is given until they choose one in the creator. */
 const NAME_MAX = 14;
+
+/**
+ * What the sign-up trigger writes on a profile before anybody has typed a
+ * name: `handle_new_user` in the database. A player who typed one at sign-up
+ * gets it put on the row the first time they sign in, because a project that
+ * asks for the address to be confirmed hands back no session to write it
+ * with. Anything else on the row is the player's own and is never touched.
+ */
+const UNNAMED = 'New Roommate';
 
 function playerFrom(user: unknown, displayName: string): SignedInPlayer | null {
   const parsed = userSchema.safeParse(user);
@@ -89,6 +105,23 @@ async function readDisplayName(profileId: string): Promise<string> {
   return parsed.success ? parsed.data.display_name : '';
 }
 
+/**
+ * The name to greet this player by, putting the one they asked for on the
+ * profile row if it is still carrying the trigger's placeholder.
+ */
+async function settleDisplayName(profileId: string, asked: string): Promise<string> {
+  const stored = await readDisplayName(profileId);
+  if (asked === '' || (stored !== '' && stored !== UNNAMED)) return stored;
+  const client = supabase();
+  if (client === null) return stored;
+  const name = asked.slice(0, NAME_MAX);
+  const { error } = await client
+    .from('profiles')
+    .update({ display_name: name })
+    .eq('id', profileId);
+  return error === null ? name : stored;
+}
+
 export const useSession = create<SessionStore>((set, get) => ({
   status: accountsConfigured ? 'starting' : 'guest',
   player: null,
@@ -112,7 +145,7 @@ export const useSession = create<SessionStore>((set, get) => ({
       set({ busy: 'none', refusal: authRefusal(error) });
       return false;
     }
-    const name = await readDisplayName(data.user.id);
+    const name = await settleDisplayName(data.user.id, askedName(data.user));
     set({
       busy: 'none',
       status: 'signedIn',

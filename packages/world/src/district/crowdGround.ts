@@ -334,17 +334,27 @@ export function crowdGroundFor(layout: DistrictLayout, market?: MarketDef): Crow
   for (const building of layout.buildings) {
     const kind = kindOfDoor(building);
     if (kind === null) continue;
-    const facing = facingRadians(building.entrance.facing);
+    /*
+     * `entrance.facing` is the way somebody at the door looks: **back at
+     * the building**. `kerb.ts` and `apps/client/src/world/venue/stands.ts`
+     * both say so and both negate it; this file did not, so a pace "out
+     * from the door" was a pace *into the facade*. All 109 door stations
+     * in Market Row stood inside a wall, and the keeper — placed a further
+     * pace along the same reversed vector — stood out on the pavement
+     * instead of in the doorway, which is the two of them swapped.
+     */
+    const inward = facingRadians(building.entrance.facing);
+    const out = { x: -Math.sin(inward), z: -Math.cos(inward) };
     // A pace out from the door, facing back at it: where somebody stands
     // when they are about to go in, or have just come out.
-    const x = building.entrance.x + Math.sin(facing) * 1.2;
-    const z = building.entrance.z + Math.cos(facing) * 1.2;
+    const x = building.entrance.x + out.x * 1.2;
+    const z = building.entrance.z + out.z * 1.2;
     stations.push({
       id: `door-${building.id}`,
       kind,
       x,
       z,
-      facing: facing + Math.PI,
+      facing: inward,
       ...anchor(ways, x, z),
       ...hoursOf(building.place),
       /*
@@ -352,7 +362,7 @@ export function crowdGroundFor(layout: DistrictLayout, market?: MarketDef): Crow
        * unless this is the market hall and its own keeper has gone out to
        * stand at a stall, which is where the trade actually happens.
        */
-      ...(manned.has(building.id) ? {} : keeperAt(building.place, x, z, facing + Math.PI, 1.6)),
+      ...(manned.has(building.id) ? {} : keeperAt(building.place, x, z, inward, 1.6)),
     });
   }
 

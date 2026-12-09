@@ -20,18 +20,19 @@
  * tone stays comic — a raccoon under a blanket, not a medical drama.
  */
 
+import { HOSPITAL } from '../city/places.js';
 import { LIFE } from './tuning.js';
 import type { SpellDef } from './types.js';
 
 /**
- * The address the Mend wants on the map.
+ * The address the Mend has on the map.
  *
- * `packages/content/src/city/places.ts` belongs to the city lane, so this
- * is the hook and not the place: the day a clinic is declared at this key,
- * the Spell's `placeKey` lines up with it and the map can walk there. The
- * chapter runs today without it.
+ * This was a hook waiting for a place — and the block it named had since
+ * been given to the vehicle dealer. The Mend is built now
+ * (`packages/content/src/city/hospital.ts`), so the Spell's `placeKey` is
+ * the hospital's own id and the chapter's clinic is a door on the Row.
  */
-export const THE_MEND_PLACE = 'mainland/riverside/market-row/block-h/the-mend';
+export const THE_MEND_PLACE = HOSPITAL;
 
 export const ILLNESS: SpellDef = {
   id: 'illness',

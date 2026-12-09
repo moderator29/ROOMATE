@@ -16,6 +16,8 @@ import {
   DEALER,
   GROCER,
   HARDWARE_STALL,
+  HOSPITAL,
+  HOSPITAL_ANCHOR,
   HOME_BUILDING,
   MARKET_BUILDING,
   MARKET_ROW_ANCHORS,
@@ -27,6 +29,7 @@ import {
   SQUARE_BLOCK,
 } from './places.js';
 import { SQUARE_PAVILION } from './square.js';
+import { MEND_COLOURS } from './hospital.js';
 
 /**
  * Facades: enough variety that a run of buildings never reads as one block.
@@ -244,6 +247,24 @@ export const MARKET_ROW = {
       place: DEALER,
       venue: { kind: 'dealer', ref: 'market-row-dealer' },
       minWidth: 12,
+    },
+    {
+      /*
+       * The Mend: the hospital. Two floors of hall on the Row's own kerb,
+       * wider than any shop so it reads as a civic building from across the
+       * road; its heart, canopy and sliding front are dressed on in
+       * `apps/client/src/world/hospital/mendFront.ts`. Last in the list, so
+       * every shop above has claimed its lot before it widens its own.
+       */
+      id: 'the-mend',
+      name: 'The Mend',
+      archetype: 'hall' as const,
+      anchor: HOSPITAL_ANCHOR,
+      floors: 2,
+      facade: MEND_COLOURS.facade,
+      roof: MEND_COLOURS.roof,
+      place: HOSPITAL,
+      minWidth: 16,
     },
   ],
   /**

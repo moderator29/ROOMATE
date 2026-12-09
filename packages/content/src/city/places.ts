@@ -97,6 +97,32 @@ export const DEALER_BLOCK = `${SEED_DISTRICT}/block-h`;
 export const DEALER = `${DEALER_BLOCK}/short-lease`;
 
 /**
+ * The Mend: the hospital on the Row.
+ *
+ * Its own block in the address scheme, the way every shop on the Row has
+ * one, and a building on it with a door and an inside.
+ *
+ * It stands on the street behind Number 14, on the north block, facing
+ * south. Two reasons, both measured rather than guessed. Every lot on the
+ * Row's own kerb is a shopfront under thirteen metres, and a hospital that
+ * claimed one either came out the width of a kiosk or swallowed a shop; the
+ * north block's front row has a lot that widens to sixteen without touching
+ * a landmark. And it faces south, which is the side the fixed south-east
+ * camera sees, so its front — the heart, the canopy, the doors — is the
+ * face a player looks at on the walk there. The illness chapter's
+ * `THE_MEND_PLACE` hook names this place.
+ */
+export const HOSPITAL_BLOCK = `${SEED_DISTRICT}/block-i`;
+export const HOSPITAL = `${HOSPITAL_BLOCK}/the-mend`;
+/** Where the Mend wants to stand, in district metres: the generator takes the nearest lot. */
+export const HOSPITAL_ANCHOR = { x: -36, z: -40 } as const;
+/**
+ * The lot it actually stands on, measured from the generated layout the way
+ * `SHOP_LOTS` is, so the map draws the block where the building is.
+ */
+export const HOSPITAL_LOT = { x: -36.2, z: -40.5, width: 16, depth: 10.3 } as const;
+
+/**
  * Fairlight Square, and the venue standing on it.
  *
  * The square is a `block` in the address scheme and the venue a `building`
@@ -516,6 +542,27 @@ export const SEED_PLACES: readonly SeedPlace[] = [
     position: { x: 0, y: 0, z: 0 },
     size: { width: 16, depth: 12 },
     arrival: { x: 4.2, z: 10.4, facing: NORTH },
+    status: 'open',
+  },
+  /*
+   * The Mend. `open` like the shops: walked to, and walked into.
+   */
+  {
+    id: HOSPITAL_BLOCK,
+    name: 'The Mend corner',
+    line: 'A heart over the door and a queue inside.',
+    position: { x: HOSPITAL_LOT.x, y: 0, z: HOSPITAL_LOT.z },
+    size: { width: HOSPITAL_LOT.width, depth: HOSPITAL_LOT.depth },
+    arrival: { x: HOSPITAL_LOT.x, z: HOSPITAL_LOT.z + 7, facing: NORTH },
+    status: 'open',
+  },
+  {
+    id: HOSPITAL,
+    name: 'The Mend',
+    line: 'Beds, a kettle, and a queue that does move.',
+    position: { x: 0, y: 0, z: 0 },
+    size: { width: 16, depth: 12 },
+    arrival: { x: 4.6, z: 10.4, facing: NORTH },
     status: 'open',
   },
   {

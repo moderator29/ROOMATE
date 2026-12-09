@@ -232,6 +232,80 @@ export type ObjectKind =
   | 'jukebox'
   | 'popcorn-machine'
   /**
+   * The rest of the games and living sheet: the back-bar shelf, the vending
+   * machine, the hanging egg chair, the soft seats, the side table, the fan,
+   * the clothes rail and the bookcase. `wall-shelf` is the sheet's planted
+   * shelf with books on it, deeper than the flat's own `shelf`.
+   */
+  | 'bottle-shelf'
+  | 'vending-machine'
+  | 'egg-chair'
+  | 'ottoman'
+  | 'pouf'
+  | 'side-table'
+  | 'desk-fan'
+  | 'clothes-rail'
+  | 'bookcase'
+  | 'wall-shelf'
+  /** The venue sheet's stage kit: the screen, the microphone, the lights. */
+  | 'projector-screen'
+  | 'mic-stand'
+  | 'stage-lights'
+  /** Electronics sheet cells 5, 12 and 14, for the venue. */
+  | 'arcade-cabinet'
+  | 'projector'
+  | 'speaker-set'
+  /**
+   * The café: `batch-2A-social-venue-kit.png` cells 1, 2, 9 and 17. The
+   * coffee machine is invented, on the sheet review's note about cell 2.
+   */
+  | 'cafe-counter'
+  | 'coffee-machine'
+  | 'table-lamp'
+  | 'cup-tray'
+  /** The four park cells the square did not have yet. */
+  | 'park-chair'
+  | 'potted-tree'
+  | 'outdoor-gym'
+  | 'round-stage'
+  /**
+   * The Mend, the hospital on the Row: `packages/content/src/city/hospital.ts`.
+   * The front desk, the pharmacy, the ward, the heart over the door, and the
+   * two members of staff who stand behind the furniture. The heart is ours;
+   * nothing here carries a cross, which is a protected emblem.
+   */
+  | 'reception-desk'
+  | 'pharmacy-counter'
+  | 'waiting-bench'
+  | 'water-cooler'
+  | 'hospital-bed'
+  | 'ward-curtain'
+  | 'drip-stand'
+  | 'bed-cabinet'
+  | 'mend-emblem'
+  | 'staff'
+  /**
+   * The rest of the founder's clinic kit, `docs/refs/sheets/2026-12-09-clinic-kit.png`,
+   * cell by cell: the exam bed and its stool, the monitor cart, the
+   * wheelchair, the glass medicine cabinet, the first-aid case, the supply
+   * trolley, the pill bottle, the thermometer (no digits), the syringe, the
+   * stethoscope, the sanitiser, the scales and the pedal bin (no symbol).
+   */
+  | 'exam-bed'
+  | 'exam-stool'
+  | 'monitor-cart'
+  | 'wheelchair'
+  | 'medicine-cabinet'
+  | 'first-aid-case'
+  | 'supply-trolley'
+  | 'pill-bottle'
+  | 'thermometer'
+  | 'syringe'
+  | 'stethoscope'
+  | 'sanitiser'
+  | 'weighing-scales'
+  | 'pedal-bin'
+  /**
    * The dirty version of the flat: the fifteen mess and damage states of
    * `mess.ts`, each one an ordinary object placed on or beside the prop it
    * spoils. Which state an object is is carried in its id, because fifteen

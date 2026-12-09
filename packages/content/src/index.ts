@@ -50,6 +50,7 @@ export * from './city/travel.js';
 export * from './city/street-furniture.js';
 export * from './city/square.js';
 export * from './city/social-venue.js';
+export * from './city/hospital.js';
 export * from './building/index.js';
 export * from './transit/index.js';
 export * from './larder/index.js';

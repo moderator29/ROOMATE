@@ -11,6 +11,7 @@ import { FLAT_3B } from '../apartment/flat-3b.js';
 import type { InteriorDef } from '../apartment/types.js';
 import {
   GROCER,
+  HOSPITAL,
   SOCIAL_VENUE,
   GROUND_FLOOR,
   HOME_FLOOR,
@@ -23,6 +24,7 @@ import {
 } from '../city/places.js';
 import { GREEN_CRATE } from '../city/grocer.js';
 import { THE_LONG_NIGHT } from '../city/social-venue.js';
+import { MEND_DOOR_ID, THE_MEND } from '../city/hospital.js';
 import { NUMBER_14_FIFTH, NUMBER_14_GROUND, NUMBER_14_THIRD } from './number-14.js';
 import type { PortalDef } from './types.js';
 
@@ -42,6 +44,8 @@ export const INTERIORS: Readonly<Record<string, InteriorDef>> = {
   [GROCER]: GREEN_CRATE,
   /* The first place that exists to be in rather than to buy from. */
   [SOCIAL_VENUE]: THE_LONG_NIGHT,
+  /* The hospital on the Row. */
+  [HOSPITAL]: THE_MEND,
 };
 
 export function interiorAt(place: string): InteriorDef | null {
@@ -289,6 +293,18 @@ export const PORTALS: readonly PortalDef[] = [
     seconds: PORTAL_TIMING.street,
   },
 
+  // ---- The Mend, the hospital on the Row ----
+  {
+    id: 'mend-out',
+    from: HOSPITAL,
+    objectId: MEND_DOOR_ID,
+    kind: 'street',
+    to: SEED_DISTRICT,
+    label: 'Out to the street',
+    note: 'Market Row',
+    seconds: PORTAL_TIMING.street,
+  },
+
   // ---- Market Row, back in through the front door ----
   {
     id: 'street-home',
@@ -310,6 +326,16 @@ export const PORTALS: readonly PortalDef[] = [
     to: SOCIAL_VENUE,
     label: 'Into The Long Night',
     note: 'Bar, stage and a games room',
+    seconds: PORTAL_TIMING.street,
+  },
+  {
+    id: 'street-mend',
+    from: SEED_DISTRICT,
+    objectId: 'the-mend',
+    kind: 'street',
+    to: HOSPITAL,
+    label: 'Into the Mend',
+    note: 'Desk, ward and pharmacy',
     seconds: PORTAL_TIMING.street,
   },
   {

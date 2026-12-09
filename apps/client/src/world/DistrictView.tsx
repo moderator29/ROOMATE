@@ -38,6 +38,13 @@ interface DistrictViewProps {
   readonly hour?: number;
   /** Called whenever the plan changes, for the measurement overlay. */
   readonly onPlan?: (plan: DistrictPlan, instances: number) => void;
+  /**
+   * Kit the scene around the district wants drawn in the district's own
+   * batches: the market's stalls, the pavement counters and whoever is
+   * standing behind them. They are the same shapes in the same materials,
+   * and a second instanced mesh for them is a second draw call for nothing.
+   */
+  readonly extra?: readonly KitInstance[];
 }
 
 export function DistrictView({
@@ -48,16 +55,18 @@ export function DistrictView({
   night = 0,
   hour = 0,
   onPlan,
+  extra,
 }: DistrictViewProps): React.JSX.Element {
   /*
    * The ground and everything standing on it that does not stream: the
-   * carriageways, the paint, the pavements, and the street furniture built
-   * from `sheet-05-road.png`. All of it goes up in the batches the district
-   * already draws, so the furniture costs matrices and not draw calls.
+   * carriageways, the paint, the pavements, the street furniture built from
+   * `sheet-05-road.png`, and whatever kit the scene handed in. All of it
+   * goes up in the batches the district already draws, so the furniture
+   * costs matrices and not draw calls.
    */
-  const ground = useMemo(
-    () => groupBy([...streetParts(layout), ...streetFurniture(layout)], batchKeyOf),
-    [layout],
+  const fixed = useMemo(
+    () => [...streetParts(layout), ...streetFurniture(layout), ...(extra ?? [])],
+    [layout, extra],
   );
   const [plan, setPlan] = useState<DistrictPlan>(() => planDistrict(layout, viewer, tuning));
   const planRef = useRef(plan);
@@ -76,14 +85,22 @@ export function DistrictView({
     setPlan(next);
   });
 
+  /*
+   * The ground and the streamed blocks go into the *same* batches.
+   *
+   * They were two `groupBy` calls and so two sets of instanced meshes, and
+   * a shape the ground and the buildings share — the chamfered chunk, the
+   * blob, the hipped roof, the lit pane — was drawn twice over for no
+   * reason. One map is three fewer draw calls by day and four at night, and
+   * the only cost is that a block changing tier rewrites the ground's
+   * matrices along with its own, which happens when a tier changes and not
+   * per frame.
+   */
   const parts = useMemo(() => {
     const instances = planInstances(layout, plan);
-    onPlan?.(
-      plan,
-      instances.length + streetParts(layout).length + streetFurniture(layout).length,
-    );
-    return groupBy(instances, batchKeyOf);
-  }, [layout, plan, onPlan]);
+    onPlan?.(plan, instances.length + fixed.length);
+    return groupBy([...fixed, ...instances], batchKeyOf);
+  }, [layout, plan, onPlan, fixed]);
 
   const draw = (groups: ReadonlyMap<string, readonly KitInstance[]>): React.JSX.Element[] =>
     [...groups.entries()].map(([batch, instances]) => (
@@ -107,7 +124,6 @@ export function DistrictView({
         />
         <meshLambertMaterial color={layout.def.palette.ground} />
       </mesh>
-      {draw(ground)}
       {draw(parts)}
     </group>
   );

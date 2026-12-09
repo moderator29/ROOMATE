@@ -40,7 +40,7 @@ import { SquareView } from './SquareView.tsx';
 import { useGarage } from '../state/garage.ts';
 import { usePlace } from './place/placeStore.ts';
 import { useDriving } from '../state/driving.ts';
-import { MarketStalls } from './MarketStalls.tsx';
+import { marketStallInstances } from './MarketStalls.tsx';
 import { OutdoorLight } from './OutdoorLight.tsx';
 import { CityLife } from './life/CityLife.tsx';
 import { GroundShadow } from './life/GroundShadow.tsx';
@@ -52,7 +52,7 @@ import { DrivePrompt } from './transit/DrivePrompt.tsx';
 import type { DrawnVehicle } from './transit/fleet.ts';
 import type { Ride } from '../scene/LocalPlayer.tsx';
 import { Traffic } from './transit/Traffic.tsx';
-import { VenueCounters } from './venue/VenueCounters.tsx';
+import { venueCounterInstances } from './venue/VenueCounters.tsx';
 import { Footsteps } from '../audio/Footsteps.tsx';
 import { streetSurfaceOf } from './streetSurface.ts';
 
@@ -316,6 +316,23 @@ export function StreetScene({
    * street had had footsteps at all, which it did not.
    */
   const underfoot = useMemo(() => streetSurfaceOf(MARKET_ROW_LAYOUT), []);
+  /*
+   * The market's stalls and the pavement counters, drawn in the district's
+   * own instanced meshes.
+   *
+   * They had an instanced mesh each, and the shapes are the district's own
+   * — a counter is a `stall`, a leg is a `post`, a keeper's head is a
+   * `crown` — so the street was paying three draw calls to draw thirty
+   * boxes in materials it had already bound. `docs/FEEL.md` §6 budgets
+   * forty calls for the whole frame; this is three of them back.
+   */
+  const kit = useMemo(
+    () => [
+      ...marketStallInstances(MARKET_ROW_LAYOUT, MARKET_ROW_MARKET),
+      ...venueCounterInstances(MARKET_ROW_LAYOUT),
+    ],
+    [],
+  );
 
   return (
     <>
@@ -348,6 +365,7 @@ export function StreetScene({
           viewerRef={viewer}
           night={sky.night}
           hour={sky.hour}
+          extra={kit}
         />
         <Traffic
           drivenRef={driven}
@@ -358,13 +376,11 @@ export function StreetScene({
           walkersRef={walkers}
           viewerRef={viewer}
         />
-        <MarketStalls layout={MARKET_ROW_LAYOUT} market={MARKET_ROW_MARKET} />
         {/*
         Fairlight Square: the park and the venue's terrace, drawn only
         while somebody is near enough to see them.
       */}
         <SquareView layout={MARKET_ROW_LAYOUT} viewerRef={viewer} />
-        <VenueCounters layout={MARKET_ROW_LAYOUT} />
         <CityLife
           layout={MARKET_ROW_LAYOUT}
           market={MARKET_ROW_MARKET}

@@ -77,7 +77,7 @@
   width: 100%;
   padding: var(--s-1) var(--s-3) var(--s-1) var(--s-2);
   border: var(--outline-w) solid var(--c-ink);
-  border-radius: 999px;
+  border-radius: var(--radius-key);
   background: var(--c-cream);
   color: var(--c-ink);
   font-family: var(--font-display);

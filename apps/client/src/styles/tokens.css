@@ -186,13 +186,18 @@
    *   xl  a chunky game control the thumb aims at: an option tile, a
    *       choice button, the pause card. The step the app board draws
    *       on its big menu rows
-   *   pill a control whose shape is its affordance: a button, a chip
+   *   pill what used to be a capsule: a chip, a tag, a badge, a coin
+   *        count. Since the founder's ruling of 9 December ("too dumb in
+   *        those capsule shape") nothing in the game is a capsule, so the
+   *        old pill is a rounded square with a tight corner. A thing small
+   *        enough that this corner makes it round — a dot, a pip — stays
+   *        round, which is what a dot is for.
    */
   --radius-s: 8px;
   --radius-m: 12px;
   --radius-l: 16px;
   --radius-xl: 22px;
-  --radius-pill: 999px;
+  --radius-pill: 10px;
 
   /* A hit area is always 44px, however small the thing drawn inside it. */
   --touch-min: 44px;

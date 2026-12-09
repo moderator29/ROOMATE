@@ -238,7 +238,14 @@
 }
 
 .whoRow {
-  grid-template-columns: auto auto 1fr auto;
+  /* The line about where they are takes what is left and wraps in it: on a
+     narrow column it ran straight out through the row's border. */
+  grid-template-columns: auto auto minmax(0, 1fr) auto;
+}
+
+.whoRow > * {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .whoDoing {

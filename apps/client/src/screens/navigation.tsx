@@ -96,36 +96,36 @@ export const QUICK_LINKS: readonly QuickLink[] = [
   {
     route: 'work',
     label: tw('work.door'),
-    icon: <Hammer size={16} strokeWidth={2.6} aria-hidden />,
+    icon: <Hammer size={20} strokeWidth={2.6} aria-hidden />,
   },
   {
     route: 'life',
     label: tl('life.door'),
-    icon: <HeartPulse size={16} strokeWidth={2.6} aria-hidden />,
+    icon: <HeartPulse size={20} strokeWidth={2.6} aria-hidden />,
   },
   {
     route: 'jar',
     label: t('jar.title'),
-    icon: <Coins size={16} strokeWidth={2.6} aria-hidden />,
+    icon: <Coins size={20} strokeWidth={2.6} aria-hidden />,
   },
   {
     route: 'inventory',
     label: t('tab.inventory'),
-    icon: <Backpack size={16} strokeWidth={2.6} aria-hidden />,
+    icon: <Backpack size={20} strokeWidth={2.6} aria-hidden />,
   },
   {
     route: 'events',
     label: t('tab.events'),
-    icon: <CalendarDays size={16} strokeWidth={2.6} aria-hidden />,
+    icon: <CalendarDays size={20} strokeWidth={2.6} aria-hidden />,
   },
   {
     route: 'map',
     label: t('destinations.title'),
-    icon: <Map size={16} strokeWidth={2.6} aria-hidden />,
+    icon: <Map size={20} strokeWidth={2.6} aria-hidden />,
   },
   {
     route: 'kerb',
     label: tt('kerb.title'),
-    icon: <Car size={16} strokeWidth={2.6} aria-hidden />,
+    icon: <Car size={20} strokeWidth={2.6} aria-hidden />,
   },
 ];

@@ -66,62 +66,102 @@ async function openFlat(page: Page, debug = false): Promise<void> {
 test('the chips stand beside the pair, and one of them is answered', async ({ page }) => {
   /*
    * Generous, because this machine renders in software at twice the pixel
-   * ratio and the wait is a roommate walking across a room rather than
-   * anything this test controls.
+   * ratio and the wait is a walk round a flat rather than anything this
+   * test controls.
    */
-  test.setTimeout(420_000);
+  test.setTimeout(900_000);
   const errors: string[] = [];
   page.on('console', (message) => {
     if (message.type() === 'error') errors.push(message.text());
   });
 
-  await openFlat(page);
+  await openFlat(page, true);
 
   /*
-   * One loop rather than a queue of waits. The roommate is walking its own
-   * day — it comes within reach, it leaves again — so the test watches for
-   * the stack, measures it the moment it is placed, photographs it, and
-   * takes a chip whenever one is under the finger. Nothing is teleported:
-   * that reach is the rule the stack lives by, and forcing it would prove
-   * nothing about whether a player ever sees the thing.
+   * The player goes looking, because that is what a player does.
    *
-   * Clicks are dispatched the way `opening-quest.spec.ts` dispatches the
-   * hello pill: a raccoon who wanders off mid-tap is a miss, not a failure.
+   * Standing on the doormat and waiting was measured first: over five
+   * minutes the stack appeared once, for less than the three and a half
+   * seconds this machine takes to photograph it. Three roommates in a
+   * twelve by nine metre flat do not walk into a statue's three-metre
+   * reach very often. So the test patrols the rooms they work in and looks
+   * for the stack at each stop — the reach is untouched, and nothing is
+   * teleported.
    */
+  const ROUND: readonly { readonly x: number; readonly z: number }[] = [
+    { x: 3.2, z: 1.8 },
+    { x: 6.0, z: 1.8 },
+    { x: 6.5, z: 2.0 },
+    { x: 9.0, z: 1.8 },
+    { x: 6.0, z: 1.8 },
+    { x: 3.0, z: 3.0 },
+    { x: 1.6, z: 2.4 },
+  ];
+
+  const hello = page.getByTestId('pair-chip-greet');
+  const shown = async (): Promise<boolean> =>
+    hello
+      .first()
+      .isVisible()
+      .catch(() => false);
+
   let tall = 0;
+  let framed = false;
   let answered = false;
-  const stop = Date.now() + 240_000;
-  while (Date.now() < stop && !answered) {
-    /*
-     * Really on the screen, not merely in the page: the projector hides the
-     * stack while the roommate it belongs to is behind the camera, which is
-     * half the time in a flat read from one fixed angle.
-     */
-    const hello = page.getByTestId('pair-chip-greet');
-    if (await hello.first().isVisible().catch(() => false)) {
-      const box = await hello.first().boundingBox().catch(() => null);
-      if ((box?.height ?? 0) > tall) {
-        tall = box?.height ?? 0;
-        if (tall >= 44) await shot(page, 'pair-chips');
-      }
-      const wind = page.getByTestId('pair-chip-prank');
-      if ((await wind.first().isVisible().catch(() => false)) && (await wind.first().isEnabled())) {
-        await wind
+  const stop = Date.now() + 780_000;
+
+  for (let lap = 0; lap < 6 && Date.now() < stop && !(framed && answered); lap += 1) {
+    for (const corner of ROUND) {
+      if (Date.now() >= stop || (framed && answered)) break;
+      await walkLeg(page, corner, 10);
+
+      /* Stand a moment at each stop and look: a roommate at the sink is
+         standing still, which is the only way the shutter beats them. */
+      for (let look = 0; look < 8 && !(framed && answered); look += 1) {
+        if (!(await shown())) {
+          await page.waitForTimeout(400);
+          continue;
+        }
+        const box = await hello
           .first()
-          .dispatchEvent('click')
-          .catch(() => undefined);
-        answered = await page
-          .getByTestId('speech-world')
-          .or(page.getByTestId('speech-layer'))
-          .first()
-          .isVisible({ timeout: 2_000 })
-          .catch(() => false);
-        if (answered) await shot(page, 'pair-answer');
+          .boundingBox()
+          .catch(() => null);
+        const height = box?.height ?? 0;
+        if (height > tall) tall = height;
+        if (!framed && height >= 44) {
+          await shot(page, 'pair-chips');
+          /*
+           * The shutter is slow here and the roommate may walk off under
+           * it, which photographs an empty room. The picture only counts
+           * when they are still there afterwards.
+           */
+          framed = await shown();
+        }
+        const wind = page.getByTestId('pair-chip-prank');
+        if (
+          (await wind.first().isVisible().catch(() => false)) &&
+          (await wind.first().isEnabled())
+        ) {
+          /* Dispatched the way `opening-quest.spec.ts` dispatches the hello
+             pill: a raccoon who wanders off mid-tap is a miss, not a fail. */
+          await wind
+            .first()
+            .dispatchEvent('click')
+            .catch(() => undefined);
+          answered = await page
+            .getByTestId('speech-world')
+            .or(page.getByTestId('speech-layer'))
+            .first()
+            .isVisible({ timeout: 2_000 })
+            .catch(() => false);
+          if (answered) await shot(page, 'pair-answer');
+        }
       }
     }
-    if (!answered) await page.waitForTimeout(250);
   }
 
+  /* The picture is of the stack, not of the room it stood in for a second. */
+  expect(framed, 'the chips were photographed with the pair still there').toBe(true);
   /* Big enough for a thumb, as `CLAUDE.md` §6 requires of every control. */
   expect(tall, 'a chip is at least 44 pixels tall').toBeGreaterThanOrEqual(44);
   expect(answered, 'the roommate answered the wind-up out loud').toBe(true);
@@ -161,7 +201,14 @@ test('a chore puts a mark on the floor under the raccoon', async ({ page }) => {
 });
 
 test('an open fridge throws light on the kitchen floor', async ({ page }) => {
-  test.setTimeout(300_000);
+  /*
+   * Ten minutes, because the walk is the long part and it is slowest where
+   * there are most pixels: this container renders in software at twice the
+   * device ratio, so a 1440x900 frame is 2880x1800 pixels drawn on a CPU,
+   * and a leg that takes twenty seconds on a phone takes minutes here. It
+   * is the machine, not the flat.
+   */
+  test.setTimeout(600_000);
   const errors: string[] = [];
   page.on('console', (message) => {
     if (message.type() === 'error') errors.push(message.text());

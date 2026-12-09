@@ -77,6 +77,11 @@
  * layer in ink, a copy of it inset by the outline width in cream, and the
  * text floating over both. That is also what gives a lumpy edge an even
  * line round it without a second stylesheet of borders.
+ *
+ * The shape is carried as `--shape` rather than as the box's own
+ * `clip-path`, and that is not a style preference: a clip on the box cuts
+ * the words too, so a long line came back with its last two words sliced
+ * off by a spike. Only the two drawn layers are clipped now.
  */
 .cloud,
 .spiky {
@@ -93,14 +98,14 @@
   position: absolute;
   inset: 0;
   background: var(--c-ink);
-  clip-path: inherit;
+  clip-path: var(--shape);
 }
 
 .fill {
   position: absolute;
   inset: var(--outline-w);
   background: var(--c-cream);
-  clip-path: inherit;
+  clip-path: var(--shape);
 }
 
 .words {
@@ -111,7 +116,7 @@
 /* Cell 4: the thought cloud. Scalloped all the way round, round ends. */
 .think {
   composes: cloud;
-  clip-path: polygon(
+  --shape: polygon(
     3% 30%, 8% 8%, 20% 10%, 26% 0%, 38% 6%, 50% 0%, 62% 6%, 74% 0%, 80% 10%,
     92% 8%, 97% 30%, 100% 50%, 97% 70%, 92% 92%, 80% 90%, 74% 100%, 62% 94%,
     50% 100%, 38% 94%, 26% 100%, 20% 90%, 8% 92%, 3% 70%, 0% 50%
@@ -159,7 +164,10 @@
 /* Cell 5: the shout. Spikes all the way round, no tail. */
 .shout {
   composes: spiky;
-  clip-path: polygon(
+  /* Deeper spikes than the cloud's scallops, so the words start further
+     in: at the cloud's padding the first word sat on a point. */
+  padding: var(--s-4) var(--s-6);
+  --shape: polygon(
     0% 50%, 7% 32%, 2% 18%, 15% 16%, 16% 2%, 29% 10%, 38% 0%, 48% 11%, 60% 1%,
     68% 12%, 81% 4%, 84% 17%, 98% 19%, 92% 33%, 100% 50%, 92% 67%, 98% 81%,
     84% 83%, 81% 96%, 68% 88%, 60% 99%, 48% 89%, 38% 100%, 29% 90%, 16% 98%,

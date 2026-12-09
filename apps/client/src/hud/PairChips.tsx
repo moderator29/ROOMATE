@@ -26,11 +26,12 @@
  *   on hover, and the stack never takes a touch that was meant for the room.
  */
 
-import { useCallback, useRef } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import { PAIR, PAIR_COPY, type PairApproachId } from '@roomate/content';
 import { ChipIcon, tap } from '../ui/index.ts';
 import { cx } from '../ui/cx.ts';
 import { clearAnchor, setAnchor } from '../game/anchors.ts';
+import { readPlacement } from '../overlay/placements.ts';
 import { useGameStore } from '../game/store.ts';
 import { useCameraLevel } from '../scene/cameraView.ts';
 import type { GameApi } from '../game/types.ts';
@@ -50,6 +51,23 @@ const STACK_HEIGHT = 0.12;
 
 /** How far onto the open floor it steps, in metres, on each camera axis. */
 const ASIDE = 0.72;
+
+/**
+ * The band of screen the stack is allowed to stand in, in pixels.
+ *
+ * It is anchored to a pair of raccoons who walk where they like, and a
+ * landscape phone is 390 pixels tall: a stack of four chips beside somebody
+ * standing near the bottom of the frame ran off the bottom of the screen,
+ * which was measured at 844x390 with only the first chip left on it. So the
+ * stack is slid back into the band between the top bar and the controls
+ * along the bottom — it still belongs to the pair and still points at them,
+ * it just never leaves the screen. `CLAUDE.md` §3: short screens first.
+ *
+ * `rail` is the right-hand edge it keeps off: the actions wheel and the
+ * primary button live there, and two controls under one thumb is a tap that
+ * does the wrong thing.
+ */
+const BAND = { top: 72, bottom: 12, left: 12, rail: 184 } as const;
 
 export interface PairChipsProps {
   readonly game: GameApi;
@@ -75,27 +93,61 @@ export function PairChips({ game }: PairChipsProps): React.JSX.Element | null {
    */
   const stood = useRef<[number, number, number] | null>(null);
 
-  const anchor = useCallback(
-    (element: HTMLDivElement | null): void => {
-      if (!element) {
-        stood.current = null;
-        clearAnchor('pair-chips');
-        return;
+  const anchor = useCallback((element: HTMLDivElement | null): void => {
+    if (!element) {
+      stood.current = null;
+      clearAnchor('pair-chips');
+      return;
+    }
+    setAnchor('pair-chips', element, () => {
+      const here = useGameStore.getState().pair;
+      if (here === null) return stood.current ?? [0, STACK_HEIGHT, 0];
+      const want: [number, number, number] = [here.x + ASIDE, STACK_HEIGHT, here.z + ASIDE];
+      const held = stood.current;
+      if (held === null || Math.hypot(held[0] - want[0], held[2] - want[2]) > PAIR.driftMetres) {
+        stood.current = want;
+        return want;
       }
-      setAnchor('pair-chips', element, () => {
-        const here = useGameStore.getState().pair;
-        if (here === null) return stood.current ?? [0, STACK_HEIGHT, 0];
-        const want: [number, number, number] = [here.x + ASIDE, STACK_HEIGHT, here.z + ASIDE];
-        const held = stood.current;
-        if (held === null || Math.hypot(held[0] - want[0], held[2] - want[2]) > PAIR.driftMetres) {
-          stood.current = want;
-          return want;
-        }
-        return held;
-      });
-    },
-    [],
-  );
+      return held;
+    });
+  }, []);
+
+  /*
+   * Slid back onto the screen, every frame, like the speech layer's bubbles.
+   * The projector hangs the element above its point, so the stack covers
+   * the band from `y - height` to `y`; this is how far it has to move for
+   * both edges to be inside the band.
+   */
+  const hold = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    let frame = 0;
+    const settle = (): void => {
+      frame = requestAnimationFrame(settle);
+      const element = hold.current;
+      if (element === null) return;
+      const at = readPlacement('pair-chips');
+      if (at === null || at.hidden) return;
+      const height = element.offsetHeight;
+      const floor = window.innerHeight - BAND.bottom;
+      let lift = 0;
+      if (at.y > floor) lift = floor - at.y;
+      if (at.y - height + lift < BAND.top) lift = BAND.top - (at.y - height);
+      element.style.setProperty('--lift', `${String(Math.round(lift))}px`);
+
+      /* The anchor is centred on its point, so the stack reaches half its
+         width either side of it. */
+      const half = element.offsetWidth / 2;
+      const right = window.innerWidth - BAND.rail;
+      let slide = 0;
+      if (at.x + half > right) slide = right - (at.x + half);
+      if (at.x - half + slide < BAND.left) slide = BAND.left - (at.x - half);
+      element.style.setProperty('--slide', `${String(Math.round(slide))}px`);
+    };
+    frame = requestAnimationFrame(settle);
+    return () => {
+      cancelAnimationFrame(frame);
+    };
+  }, []);
 
   /* Not while he is already doing something: a raccoon mid-chore is not
      standing having a conversation, and the card for that action owns the
@@ -111,37 +163,39 @@ export function PairChips({ game }: PairChipsProps): React.JSX.Element | null {
   return (
     <div className={styles.layer} data-testid="pair-chips">
       <div className={styles.anchor} ref={anchor}>
-        <p className={styles.kicker}>
-          {PAIR_COPY.kicker} <strong>{pair.name}</strong>
-        </p>
-        <ul className={styles.stack}>
-          {pair.offers.map((offer) => (
-            <li key={offer.chip.id}>
-              <button
-                type="button"
-                className={cx(styles.chip, !offer.ok && styles.shut)}
-                disabled={!offer.ok}
-                aria-label={`${offer.chip.spoken} ${pair.name}`}
-                data-testid={`pair-chip-${offer.chip.id}`}
-                onClick={() => {
-                  take(offer.chip.id);
-                }}
-              >
-                <span className={styles.mark}>
-                  <ChipIcon icon={offer.chip.icon} />
-                </span>
-                {/*
+        <div className={styles.hold} ref={hold}>
+          <p className={styles.kicker}>
+            {PAIR_COPY.kicker} <strong>{pair.name}</strong>
+          </p>
+          <ul className={styles.stack}>
+            {pair.offers.map((offer) => (
+              <li key={offer.chip.id}>
+                <button
+                  type="button"
+                  className={cx(styles.chip, !offer.ok && styles.shut)}
+                  disabled={!offer.ok}
+                  aria-label={`${offer.chip.spoken} ${pair.name}`}
+                  data-testid={`pair-chip-${offer.chip.id}`}
+                  onClick={() => {
+                    take(offer.chip.id);
+                  }}
+                >
+                  <span className={styles.mark}>
+                    <ChipIcon icon={offer.chip.icon} />
+                  </span>
+                  {/*
                   A dimmed chip says why instead of saying its own name: the
                   mark on it already says which chip it is, and the reason is
                   the only thing a dead control has left to tell anybody.
                 */}
-                <span className={cx(styles.label, !offer.ok && styles.why)}>
-                  {offer.ok ? offer.chip.label : offer.refusal}
-                </span>
-              </button>
-            </li>
-          ))}
-        </ul>
+                  <span className={cx(styles.label, !offer.ok && styles.why)}>
+                    {offer.ok ? offer.chip.label : offer.refusal}
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
       </div>
     </div>
   );

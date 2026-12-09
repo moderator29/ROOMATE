@@ -658,7 +658,14 @@ export function Gallery(): React.JSX.Element {
             tone="think"
             testId="think-bubble"
           />
-          <SpeechBubble text="That was me. Obviously." tone="shout" testId="shout-bubble" />
+          {/* A line long enough to wrap, because a short one hid the fault:
+            the spiky shape used to clip the words as well as its own
+            background, and the last two words were sliced off. */}
+          <SpeechBubble
+            text="You woke me for that. For that."
+            tone="shout"
+            testId="shout-bubble"
+          />
           <SpeechBubble
             text="Everyone is asleep. Mind the floor."
             tone="whisper"

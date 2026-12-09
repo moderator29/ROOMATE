@@ -31,6 +31,19 @@
   animation: chipsIn var(--dur-base) var(--ease);
 }
 
+/*
+ * What actually holds the chips, so the stack can be slid back onto the
+ * screen without fighting the projector, which rewrites the anchor's own
+ * transform every frame. `--lift` is written by the component.
+ */
+.hold {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+  align-items: flex-start;
+  transform: translate(var(--slide, 0px), var(--lift, 0px));
+}
+
 .kicker {
   margin: 0;
   padding: 2px var(--s-2);

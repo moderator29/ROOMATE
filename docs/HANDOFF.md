@@ -59,20 +59,14 @@ Every item below is his, and each one has an owner.
 
 Lanes commit their own files path by path. Only the coordinator pushes.
 
-| Lane | Work | Owns |
+Since 9 December, 20:00 UTC: exactly **three** lanes, on the founder's order. Each took over the
+unfinished files of the twelve narrower lanes that came before it (they died at about 18:12 UTC).
+
+| Lane | Queue, in order | Owns |
 |---|---|---|
-| Create | Create Your Raccoon redesign, preview pose, chain → accessory, square buttons | `screens/CreateCharacterScreen.*`, `createDraft.*`, `ui/Button|IconButton|OptionTile|SegmentedControl|ChoiceButton.*`, `packages/content/src/character/` |
-| Sound | Layered ambience per place and time, CC0, no UI clicks | `apps/client/src/audio/**`, `public/assets/audio/**`, `ASSETS.csv`, `CREDITS.md`, `docs/SOURCES.md` |
-| Journey | Your Journey card + confrontation flow, real sim data | `screens/journey/`, `screens/confrontation/`, `packages/content/src/journey/`, sim additions |
-| Chat | Text chat, voice notes, live proximity voice (WebRTC, Colyseus signalling), safety floor | chat/voice parts of `packages/shared/src/protocol.ts`, chat handlers in `apps/server`, `hud/chat/**`, `SpeechLayer`/`SpeechBubble` |
-| Townsfolk + motion | Box crowd → real raccoon models with LOD; **all character motion** (idle, walk, run, blends, tail), player included | `world/life/**`, `city/crowd.ts`, `scene/CharacterRig.tsx`, `scene/studio/idlePose.ts` |
-| Shell fit | All shell screens fit a landscape phone, no overflow, square tiles, overflow guard test | shell `screens/*` (not Create/account/journey/confrontation), `ui/TabBar|Chip|MenuRow|Screen|Panel|TopBar|CoinChip|Sheet` |
-| City | Roads with traffic, street furniture, dressed shops, a second district with school, public office, park and bus stops | new `world/district|school|office/**`, `city/roads|school|office|<district>.ts`, additive lines in `places.ts`, `travel.ts` |
-| Meshy | 10 new raccoons from the roster art + 6 upgraded to full clips; pilot first; cap 1100 lifetime | `tools/meshy/**`, `tools/roster/**`, new GLBs, a new character content file |
-| HUD + nav | Decluttered square-tile HUD, Go sheet with exits and destinations, self-dismissing overlays, icon family | `hud/**` (not `hud/chat`), `hud/nav/**`, in-game overlays in `game/**` |
-| Sheets | Every founder sheet built and placed: venue, games room, café, park, tools, marks. Status table first | `scene/props/kinds/**`, place layouts, `floorMarks.ts`, `docs/refs/sheets/BUILD-STATUS.md` |
-| Hospital | Hospital building, interior, nurse, treatment/pharmacy/wake-up rules, bills | `packages/content/src/city/hospital.ts`, `world/hospital/`, small registration lines |
-| Multiplayer | Shared rooms per area in the production client, invite, offline, reconnect, send-money intent, deploy checklist | room lifecycle in `apps/server`, `docs/DEPLOY.md` §0, `.env.example` |
+| Look & screens | Typecheck green → Create Your Raccoon (one dense panel, accessories, front-facing preview, all models) → every menu fits 844x390 (Home overflow, shell-fit test, outlined icons) → in-game HUD + Go sheet + self-closing overlays (fix the "9/4" counter) | `screens/**` (not journey/confrontation/account), `ui/**` (not SpeechBubble), `hud/**` (not chat), `styles/**`, character content, preview framing |
+| People & play | Typecheck green → commit server PlaceRoom/coin/HouseRoom work together → chat, voice notes, live proximity voice → multiplayer in the shipped client + DEPLOY.md §0 checklist → Your Journey + confrontations → background sound, no UI clicks | `apps/server/**`, `packages/shared/**`, `net/**`, `hud/chat/**`, SpeechBubble, journey/confrontation screens, audio, `DEPLOY.md`, `.env.example`, `ASSETS.csv` |
+| World & characters | Typecheck green → townsfolk as real raccoons, no stiff motion → **Meshy rig upgrades before 2026-12-10 22:52 UTC**, nurse pilot, then nine more (cap 1100) → hospital → every sheet kit placed → roads, second district, school, public office, park, bus stops | `world/**`, `scene/**`, `map/**`, `perf/**`, `packages/world/**`, city/building/apartment/life content, hospital sim, `tools/meshy/**`, `tools/roster/**`, raccoon GLBs |
 
 **If you are a new session and these lanes are gone:** check `git log` on the
 branch for what each lane landed, then check `git status` for half-finished

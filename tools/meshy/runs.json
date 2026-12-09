@@ -137,11 +137,17 @@
           "status": "SUCCEEDED",
           "createdAt": "2026-12-07T22:52:10.278Z",
           "creditsSpent": 12
+        },
+        "animationExtra": {
+          "taskId": "01a25c6a-0699-70f7-8e25-4ab2d8dc54f9",
+          "status": "SUCCEEDED",
+          "createdAt": "2026-12-09T20:06:22.416Z",
+          "creditsSpent": 18
         }
       },
       "outputFile": "apps/client/public/assets/raccoon/rider.glb",
       "triangles": 10312,
-      "fileSizeBytes": 410720
+      "fileSizeBytes": 608044
     },
     "shopkeeper": {
       "stages": {
@@ -168,11 +174,17 @@
           "status": "SUCCEEDED",
           "createdAt": "2026-12-07T22:55:16.981Z",
           "creditsSpent": 12
+        },
+        "animationExtra": {
+          "taskId": "01a25c6b-f637-7450-92e6-bf25b18253e9",
+          "status": "SUCCEEDED",
+          "createdAt": "2026-12-09T20:08:29.211Z",
+          "creditsSpent": 18
         }
       },
       "outputFile": "apps/client/public/assets/raccoon/shopkeeper.glb",
       "triangles": 10498,
-      "fileSizeBytes": 398020
+      "fileSizeBytes": 596232
     },
     "cook": {
       "stages": {
@@ -199,11 +211,17 @@
           "status": "SUCCEEDED",
           "createdAt": "2026-12-07T22:57:45.930Z",
           "creditsSpent": 12
+        },
+        "animationExtra": {
+          "taskId": "01a25c68-2cba-736d-8790-9e0f96035aef",
+          "status": "SUCCEEDED",
+          "createdAt": "2026-12-09T20:04:21.199Z",
+          "creditsSpent": 18
         }
       },
       "outputFile": "apps/client/public/assets/raccoon/cook.glb",
       "triangles": 10108,
-      "fileSizeBytes": 381092
+      "fileSizeBytes": 575188
     },
     "server": {
       "stages": {
@@ -230,11 +248,17 @@
           "status": "SUCCEEDED",
           "createdAt": "2026-12-07T23:00:19.766Z",
           "creditsSpent": 12
+        },
+        "animationExtra": {
+          "taskId": "01a25c6d-a57a-7786-ac49-1062f853c703",
+          "status": "SUCCEEDED",
+          "createdAt": "2026-12-09T20:10:19.640Z",
+          "creditsSpent": 18
         }
       },
       "outputFile": "apps/client/public/assets/raccoon/server.glb",
       "triangles": 10336,
-      "fileSizeBytes": 394320
+      "fileSizeBytes": 592176
     },
     "caretaker": {
       "stages": {
@@ -261,11 +285,17 @@
           "status": "SUCCEEDED",
           "createdAt": "2026-12-07T23:03:15.043Z",
           "creditsSpent": 12
+        },
+        "animationExtra": {
+          "taskId": "01a25c6f-7d31-709d-a88d-81e26d2ad860",
+          "status": "SUCCEEDED",
+          "createdAt": "2026-12-09T20:12:20.528Z",
+          "creditsSpent": 18
         }
       },
       "outputFile": "apps/client/public/assets/raccoon/caretaker.glb",
       "triangles": 10566,
-      "fileSizeBytes": 401748
+      "fileSizeBytes": 598700
     },
     "meterreader": {
       "stages": {
@@ -292,11 +322,17 @@
           "status": "SUCCEEDED",
           "createdAt": "2026-12-07T23:05:44.113Z",
           "creditsSpent": 12
+        },
+        "animationExtra": {
+          "taskId": "01a25c73-74d6-75ec-ad92-419d58832988",
+          "status": "SUCCEEDED",
+          "createdAt": "2026-12-09T20:16:40.599Z",
+          "creditsSpent": 18
         }
       },
       "outputFile": "apps/client/public/assets/raccoon/meterreader.glb",
       "triangles": 10331,
-      "fileSizeBytes": 386496
+      "fileSizeBytes": 582568
     }
   },
   "spendLog": [
@@ -572,6 +608,48 @@
       "credits": 12,
       "committedAt": "2026-12-07T23:05:43.824Z",
       "taskId": "01a252c1-84b9-74ad-9aa7-7ee3b3cbede9"
+    },
+    {
+      "characterId": "cook",
+      "stage": "animationExtra",
+      "credits": 18,
+      "committedAt": "2026-12-09T20:04:20.714Z",
+      "taskId": "01a25c68-2cba-736d-8790-9e0f96035aef"
+    },
+    {
+      "characterId": "rider",
+      "stage": "animationExtra",
+      "credits": 18,
+      "committedAt": "2026-12-09T20:06:22.040Z",
+      "taskId": "01a25c6a-0699-70f7-8e25-4ab2d8dc54f9"
+    },
+    {
+      "characterId": "shopkeeper",
+      "stage": "animationExtra",
+      "credits": 18,
+      "committedAt": "2026-12-09T20:08:28.811Z",
+      "taskId": "01a25c6b-f637-7450-92e6-bf25b18253e9"
+    },
+    {
+      "characterId": "server",
+      "stage": "animationExtra",
+      "credits": 18,
+      "committedAt": "2026-12-09T20:10:19.303Z",
+      "taskId": "01a25c6d-a57a-7786-ac49-1062f853c703"
+    },
+    {
+      "characterId": "caretaker",
+      "stage": "animationExtra",
+      "credits": 18,
+      "committedAt": "2026-12-09T20:12:20.068Z",
+      "taskId": "01a25c6f-7d31-709d-a88d-81e26d2ad860"
+    },
+    {
+      "characterId": "meterreader",
+      "stage": "animationExtra",
+      "credits": 18,
+      "committedAt": "2026-12-09T20:16:40.073Z",
+      "taskId": "01a25c73-74d6-75ec-ad92-419d58832988"
     }
   ]
 }

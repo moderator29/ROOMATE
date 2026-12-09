@@ -28,6 +28,14 @@ import {
 } from './meshy-client.ts';
 import { RunStore, type Stage } from './run-store.ts';
 import { optimiseGlb } from './optimise-glb.ts';
+import {
+  CREDITS_PER_ACTION,
+  CREDIT_BUDGET,
+  actionsFor,
+  clipCost,
+  clipMappingFor,
+  type ClipTier,
+} from './plan.ts';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const REPO = resolve(HERE, '../..');
@@ -39,70 +47,11 @@ const COST: Record<Stage, number> = {
   rig: 5,
   animation: 9, // the first three-clip run, kept for the audit trail
   animationFull: 30, // 3 credits per action, ten actions
+  animationExtra: 18, // the six clips a met-tier rig was missing, added on 9 December
 };
-
-/** Credits per action on /animations, from the pricing page. */
-const CREDITS_PER_ACTION = 3;
 
 /** Everything but the clips, which are priced per character by its tier. */
 const COST_BEFORE_CLIPS = COST.mesh + COST.rigCheck + COST.rig;
-
-/** Hard ceiling set by prompt 01, raised to 1000 for the action clips (6 Dec). */
-const CREDIT_BUDGET = 1000;
-
-/**
- * Library animations, from GET /openapi/v2/animations/library.
- *
- * The first three are locomotion. The rest are the poses the interaction
- * catalogue has always named in its `anim` field and never had: without them
- * every chore in the flat plays as a progress ring over a standing idle.
- *
- * The library has no mop, wipe or scrub. `Scheming_Hand_Rub` is the closest
- * washing motion in it, and the rig's forward lean carries it over a sink.
- * Replace it the day a better one appears.
- */
-interface Action {
-  readonly actionId: number;
-  readonly key: string;
-  readonly clip: string;
-}
-
-const FULL_ACTIONS: readonly Action[] = [
-  { actionId: 0, key: 'Idle', clip: 'idle' },
-  { actionId: 30, key: 'Casual_Walk', clip: 'walk' },
-  { actionId: 14, key: 'Run_02', clip: 'run' },
-  { actionId: 33, key: 'Chair_Sit_Idle_M', clip: 'sit' },
-  { actionId: 267, key: 'Sleep_Normally', clip: 'lie' },
-  { actionId: 318, key: 'Scheming_Hand_Rub', clip: 'scrub' },
-  { actionId: 276, key: 'Male_Bend_Over_Pick_Up', clip: 'reach' },
-  { actionId: 285, key: 'open_door', clip: 'stand-use' },
-  { actionId: 315, key: 'Hand_on_Hip_Gesture', clip: 'lean' },
-  { actionId: 342, key: 'Stand_and_Drink', clip: 'eat' },
-];
-
-/**
- * What a raccoon you only meet actually plays. Idle and walk because it
- * stands and crosses a pavement; `lean` because it waits on a counter;
- * `stand-use` because it serves you. The other six would never be asked for.
- */
-const MET_ACTIONS: readonly Action[] = FULL_ACTIONS.filter((a) =>
-  ['idle', 'walk', 'lean', 'stand-use'].includes(a.clip),
-);
-
-type ClipTier = 'full' | 'met';
-
-function actionsFor(tier: ClipTier): readonly Action[] {
-  return tier === 'full' ? FULL_ACTIONS : MET_ACTIONS;
-}
-
-function clipMappingFor(tier: ClipTier): Record<string, string> {
-  return Object.fromEntries(actionsFor(tier).map((a) => [a.key, a.clip]));
-}
-
-/** What this character's clips cost: 3 credits an action, per the pricing page. */
-function clipCost(tier: ClipTier): number {
-  return actionsFor(tier).length * CREDITS_PER_ACTION;
-}
 
 interface CharacterJob {
   readonly id: string;
@@ -121,7 +70,8 @@ const JOBS: readonly CharacterJob[] = [
   {
     id: 'boss',
     name: 'The Boss',
-    sourceImage: 'docs/refs/characters/boss.png',
+    /* The chain painted out, 9 December: the founder ruled it an accessory, not his fur. */
+    sourceImage: 'docs/refs/characters/boss-nochain.png',
     outputFile: 'apps/client/public/assets/raccoon/boss.glb',
     tier: 'full',
   },
@@ -186,6 +136,83 @@ const JOBS: readonly CharacterJob[] = [
     sourceImage: 'docs/refs/characters/roster/tpose-08-meterreader.png',
     outputFile: 'apps/client/public/assets/raccoon/meterreader.glb',
     tier: 'met',
+  },
+  /*
+   * The roster, 9 December: the ten raccoons of the founder's flatmate and
+   * city sheets, on the full tier because every raccoon in the game moves
+   * with the same ten clips. The crops stand arms-down, not in a T-pose;
+   * `pose_mode: 't-pose'` asks the generator to straighten them, and the
+   * nurse goes first to prove it does before the other nine are paid for.
+   */
+  {
+    id: 'nurse',
+    name: 'The Night Nurse',
+    sourceImage: 'docs/refs/characters/roster/crop-nurse.png',
+    outputFile: 'apps/client/public/assets/raccoon/nurse.glb',
+    tier: 'full',
+  },
+  {
+    id: 'banker',
+    name: 'The Banker',
+    sourceImage: 'docs/refs/characters/roster/crop-banker.png',
+    outputFile: 'apps/client/public/assets/raccoon/banker.glb',
+    tier: 'full',
+  },
+  {
+    id: 'cryptodegen',
+    name: 'The Crypto Degen',
+    sourceImage: 'docs/refs/characters/roster/crop-cryptodegen.png',
+    outputFile: 'apps/client/public/assets/raccoon/cryptodegen.glb',
+    tier: 'full',
+  },
+  {
+    id: 'gymbro',
+    name: 'The Gym Bro',
+    sourceImage: 'docs/refs/characters/roster/crop-gymbro.png',
+    outputFile: 'apps/client/public/assets/raccoon/gymbro.glb',
+    tier: 'full',
+  },
+  {
+    id: 'influencer',
+    name: 'The Influencer',
+    sourceImage: 'docs/refs/characters/roster/crop-influencer.png',
+    outputFile: 'apps/client/public/assets/raccoon/influencer.glb',
+    tier: 'full',
+  },
+  {
+    id: 'landlord',
+    name: 'The Landlord',
+    sourceImage: 'docs/refs/characters/roster/crop-landlord.png',
+    outputFile: 'apps/client/public/assets/raccoon/landlord.glb',
+    tier: 'full',
+  },
+  {
+    id: 'musician',
+    name: 'The Musician',
+    sourceImage: 'docs/refs/characters/roster/crop-musician.png',
+    outputFile: 'apps/client/public/assets/raccoon/musician.glb',
+    tier: 'full',
+  },
+  {
+    id: 'nightowl',
+    name: 'The Night Owl',
+    sourceImage: 'docs/refs/characters/roster/crop-nightowl.png',
+    outputFile: 'apps/client/public/assets/raccoon/nightowl.glb',
+    tier: 'full',
+  },
+  {
+    id: 'student',
+    name: 'The Student',
+    sourceImage: 'docs/refs/characters/roster/crop-student.png',
+    outputFile: 'apps/client/public/assets/raccoon/student.glb',
+    tier: 'full',
+  },
+  {
+    id: 'techbro',
+    name: 'The Tech Bro',
+    sourceImage: 'docs/refs/characters/roster/crop-techbro.png',
+    outputFile: 'apps/client/public/assets/raccoon/techbro.glb',
+    tier: 'full',
   },
 ];
 

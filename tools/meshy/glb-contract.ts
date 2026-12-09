@@ -34,13 +34,6 @@ export const CONTRACT = {
     'lean',
     'eat',
   ] as const,
-  /**
-   * What a raccoon you only *meet* carries. A shopkeeper behind a counter
-   * never runs, never lies down and never scrubs a sink, and every clip is
-   * 3 credits to make and more bytes to send. Four is what they really play:
-   * stand, cross a pavement, lean on the counter, serve you.
-   */
-  metClips: ['idle', 'walk', 'lean', 'stand-use'] as const,
   /** Degrees of yaw away from +Z we accept before calling the model mis-facing. */
   facingToleranceDeg: 5,
 } as const;

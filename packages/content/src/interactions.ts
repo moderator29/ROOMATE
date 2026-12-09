@@ -1693,3 +1693,138 @@ export function objectSubtitle(tag: string, kind: ObjectKind): string | undefine
   const noun = label.replace(/^(the|your|a|an)\s+/i, '').toLowerCase();
   return tag.toLowerCase().includes(noun) ? undefined : label;
 }
+
+/**
+ * Talking to a roommate: the chips that appear beside the pair.
+ *
+ * Lesson 8 of the experience references (reference 17): the choices are a
+ * short stack of small pills floating next to the two characters, and the
+ * world stays visible behind them. On a 390 pixel-tall screen that is the
+ * only interaction menu shape there is — a sheet would take the room with it.
+ *
+ * What a chip *does* is not new work. `ApproachKind` in `temperament.ts` has
+ * had four approaches, four personalities' worth of answers, a tone ladder,
+ * a mark, a gesture and a price in warmth and trust since the temperament
+ * pass, and **nothing in the game ever called it**: the one thing a player
+ * could do to a roommate was say hello once. These chips are the hand on
+ * that system. Everything below is the tuning and the copy; the rules are
+ * `packages/sim/src/interact/pair.ts`.
+ *
+ * The icon ids name drawn shapes in the client's chip icon set, from the
+ * interaction-chip sheet. They are never a letter, never an emoji and never
+ * a photograph of a hand: the cast is raccoons, so a paw is a mitten.
+ */
+export type PairApproachId = 'greet' | 'favour' | 'gift' | 'prank';
+
+/** The drawn marks a chip may carry. One per chip, from the chip sheet. */
+export type ChipIconId = 'paw-wave' | 'paw-lend' | 'gift-box' | 'swirl';
+
+export interface PairChipDef {
+  readonly id: PairApproachId;
+  /** What the player reads on the chip. Two words where possible. */
+  readonly label: string;
+  /** The drawn mark on it. */
+  readonly icon: ChipIconId;
+  /** What a screen reader hears, with the roommate's name appended. */
+  readonly spoken: string;
+}
+
+/**
+ * The four, in the order they stack beside the pair: warmest first, so the
+ * thumb lands on kindness and has to travel for mischief.
+ */
+export const PAIR_CHIPS: readonly PairChipDef[] = [
+  { id: 'greet', label: 'Hello', icon: 'paw-wave', spoken: 'Say hello to' },
+  { id: 'favour', label: 'Lend a paw', icon: 'paw-lend', spoken: 'Offer a hand to' },
+  { id: 'gift', label: 'Share food', icon: 'gift-box', spoken: 'Share your food with' },
+  { id: 'prank', label: 'Wind up', icon: 'swirl', spoken: 'Wind up' },
+];
+
+/** Chip tuning: reach, cooldowns and how many may stack. Metres and minutes. */
+export const PAIR = {
+  /**
+   * How close the player stands before the chips appear, in metres.
+   *
+   * The same reach as `INTERACT.greetMetres`, deliberately: a roommate you
+   * are close enough to say hello to is a roommate you are close enough to
+   * do anything else to, and two different distances for one pair would
+   * read as the game changing its mind about whether you are together.
+   */
+  reachMetres: 3.0,
+  /**
+   * How much further the roommate who already has the stack may drift before
+   * it is taken off them, in metres. Stops two raccoons standing together
+   * passing the chips back and forth as they shift their weight.
+   */
+  holdMetres: 0.9,
+  /**
+   * How long the stack is held after they have walked out of reach, in real
+   * milliseconds. A tap already on its way down lands on the chip it was
+   * aimed at; the offer is re-tested when it does.
+   */
+  lingerMs: 1_400,
+  /**
+   * How far the pair may drift before the chip stack follows them, in
+   * metres. The other half of the pair is a raccoon with somewhere to be,
+   * and a menu that slides a little every frame is a menu a thumb misses.
+   */
+  driftMetres: 0.7,
+  /** Sim minutes before the same approach may be aimed at the same raccoon. */
+  cooldownMinutes: 45,
+  /** The most chips drawn at once. Four fits a 390 px screen; five does not. */
+  maxChips: 4,
+  /** A raccoon this tired is asleep on his feet and answers nothing. */
+  asleepEnergyUnder: 8,
+} as const;
+
+/**
+ * Why a chip is dimmed, in the flat's own voice.
+ *
+ * Every one of these is a condition the simulation already holds, so none of
+ * them is a guess: he was greeted a moment ago, he is asleep, there is
+ * nothing of his to tidy, your paws are empty.
+ */
+export const PAIR_REFUSAL = {
+  justDid: 'Just did that.',
+  asleep: 'Out cold.',
+  nothingOfTheirs: 'Nothing of theirs.',
+  emptyPaws: 'Paws empty.',
+  tooSour: 'Not now.',
+} as const;
+
+/** Copy for the chip stack itself. The voice, not the rules. */
+/**
+ * The roster's own numbers: when a roommate reads as asleep, and how much
+ * banked warmth counts as a bond without a single fond memory behind it.
+ *
+ * Separate from `PAIR` on purpose. The chips ask *can I do this to them now*;
+ * the roster asks *how do we stand*, and the two answers are allowed to be
+ * read off different thresholds without one dragging the other with it.
+ */
+export const CAST = {
+  asleepEnergyUnder: 8,
+  warmEnough: 55,
+} as const;
+
+export const PAIR_COPY = {
+  /** The kicker over the stack, naming who it is about. */
+  kicker: 'With',
+} as const;
+
+/**
+ * What the player's own raccoon says as they do it.
+ *
+ * The roommate's answer is `RESPONSES`, four personalities deep. This is the
+ * other half of the exchange, which the flat has never had: the player's
+ * line. Three each, picked off the seed and the minute, so a hello is not
+ * the same six words every time and two machines still hear one flat.
+ *
+ * Twelve words or fewer, no emoji, no names: any of the four raccoons may be
+ * the one saying it.
+ */
+export const PAIR_OPENERS: Readonly<Record<PairApproachId, readonly [string, string, string]>> = {
+  greet: ['There you are.', 'Alright? You look busy.', 'Hello, you.'],
+  favour: ['Leave that. I will sort it.', 'I have got this one.', 'Go on, I will do it.'],
+  gift: ['Here. You looked hungry.', 'Take this before I eat it.', 'Saved you some.'],
+  prank: ['Look behind you. No reason.', 'That was me. Obviously.', 'You walked right into it.'],
+};

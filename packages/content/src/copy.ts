@@ -669,6 +669,12 @@ export const SHELL_COPY = {
   'hud.event.dismiss': 'Get on with it',
   'hud.roommates.alone': 'Nobody else is home. Enjoy the quiet while it lasts.',
   'hud.roommates.title': 'Roomates ({here}/{capacity})',
+  /* The roster's one mark each: what it means, for a screen reader and for
+     anyone who taps and holds it. See `castMark`. */
+  'hud.roommates.mark.heart': '{name} thinks well of you.',
+  'hud.roommates.mark.alert': '{name} is annoyed with you.',
+  'hud.roommates.mark.zzz': '{name} is out cold.',
+  'hud.roommates.mark.question': 'You barely know {name} yet.',
   'hud.clock.day': 'Day {day}',
   'hud.coins.balance': '{coins} coins',
   /** The odds under an event choice, and the name of a timed action's ring. */

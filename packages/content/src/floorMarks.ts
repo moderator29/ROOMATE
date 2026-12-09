@@ -31,6 +31,7 @@
 
 import { PALETTE, PROPS } from './palette.js';
 import type { GoalId } from './roommates.js';
+import type { InteractionVerb } from './interactions.js';
 
 /**
  * The fifteen, in the order the art sheet lists them, so a cut-out sheet and
@@ -120,3 +121,41 @@ export function floorMark(id: FloorMarkId): FloorMarkDef {
 export function floorMarkColours(): readonly string[] {
   return [...new Set(FLOOR_MARKS.map((mark) => mark.colour))];
 }
+
+/**
+ * Which mark a verb wears while it runs.
+ *
+ * The goal table above answers for a roommate the household AI is steering.
+ * This answers for anybody mid-action — the player included, who has no goal
+ * and never did. Every verb is written out rather than defaulted, because a
+ * verb with no mark should be a decision somebody made and not an omission:
+ * `check` and `open` are one beat and get nothing, because a mark that
+ * appears and goes in the same second is a flicker on the floor.
+ */
+export const VERB_FLOOR_MARK: Readonly<Record<InteractionVerb, FloorMarkId | null>> = {
+  open: null,
+  check: null,
+  watch: 'gaming',
+  play: 'gaming',
+  read: 'gaming',
+  sit: 'waiting',
+  chill: 'waiting',
+  lean: 'waiting',
+  nap: 'sleeping',
+  sleep: 'sleeping',
+  cook: 'cooking',
+  brew: 'cooking',
+  prepare: 'cooking',
+  eat: 'eating',
+  raid: 'eating',
+  wash: 'cleaning',
+  tidy: 'cleaning',
+  dry: 'cleaning',
+  fold: 'cleaning',
+  water: 'cleaning',
+  shower: 'cleaning',
+  brush: 'cleaning',
+  toilet: 'cleaning',
+  change: 'mess',
+  work: 'working',
+};

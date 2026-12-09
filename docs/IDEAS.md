@@ -2961,3 +2961,38 @@ number. It belongs in whatever runs before a visual review, the way
 a tuning done at 390x844. Both predate the move to landscape on
 2026-12-08. The comment is rewritten; the aspect constants are not, and
 until they are, a test can pass on a screen nobody plays on.
+
+## 90. A night at The Long Night (medium)
+
+The venue is built and empty. Give it an evening: the stage lights come up
+at nine, a handful of raccoons drift in from the square, the jukebox picks
+a track, and the pool table has a queue. It needs the crowd system to know
+about indoor venues, which it does not yet. This is the one thing that
+turns the room from a set into a place.
+
+## 91. Sit, play, and order (small)
+
+Forty new prop kinds landed as scenery because `interactions.ts` was being
+edited elsewhere. The bench, the banquette, the armchairs and the beanbags
+want `sit`; the pool, foosball and darts tables want a `play` verb with a
+short loop and a score; the bar wants `order`. Each is a few lines of
+content against machinery that already exists.
+
+## 92. The square as the meeting point (small)
+
+The square is seventy metres west of the front door and nothing sends you
+there. Make it the default rendezvous: the roommate who is out is "at
+Fairlight Square", chores and jobs post there, and the bandstand runs
+something on an hour. Costs one line of content per hook.
+
+## 93. A market day on the square (medium)
+
+The stalls kit already exists on the Row. Once a week, fill the square's
+apron with it: six stalls, a crowd, and prices a little better than the
+shop. Reuses the stall props and the crowd, adds a day-of-week rule.
+
+## 94. The arch means an entrance (small)
+
+The gateway arch reads well but stands on the pavement doing nothing.
+Put it on the path the player walks in on and the square gains a threshold
+— a small camera ease as you pass under it would sell the arrival.

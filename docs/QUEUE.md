@@ -1,101 +1,85 @@
-# QUEUE: everything the founder has asked for, and where it stands
+# ROOMATE work queue
 
-> **STANDING ORDER, 2026-12-08: nothing is pushed to `main`.**
->
-> His words: *"Don't push any work to main again for now until I say so
-> push them to working branch"*.
->
-> Work still gets committed and pushed, to `demo-wallet-profile` only, as
-> often as it is green — losing a lane's work to a reclaimed container is
-> not a trade worth making. But `main` is what deploys to his live site,
-> and it stays where it is until he lifts this. `main` is currently at
-> `cfadd10`, the Batch A landing.
->
-> This outranks any lane's judgement that something is ready, and it
-> outranks mine.
+**Standing rule, from the founder, 9 December:** when he says something in
+chat, it goes on this queue. It does **not** stop work already running, and it
+does **not** replace an unfinished job. Nothing is dropped to start something
+new.
 
-He asked for this file directly:
+> "if I say something in chat be adding them to queue stop ending or stopping
+> works that not finished and start the new thing"
 
-> any message I sent go back to it all and understand all flow around it and
-> how to make it work … any msg I sent don't just forget what you working on
-> rn add it to queue send to agent to understand and work on them as queue
-
-So nothing he says is handled once and dropped. It lands here, it gets a
-lane, and it stays until it is actually done and he has seen it. The
-coordinator keeps this file; lanes read it to see what is coming at them.
-
-**Nothing here is closed because a lane said it was done.** It is closed when
-it is on `main`, built, and visible in a screenshot somebody looked at.
+Three agent lanes run at a time. When a lane finishes, it takes the top
+unclaimed item on this queue.
 
 ---
 
-## Open, in priority order
+## Running now
 
-Three lanes, since he cut it to three. Each carries a slice of `FEEL.md`
-and the queue rows that slice answers.
-
-| # | What he asked for | Lane | State |
-| --- | --- | --- | --- |
-| 1 | The fridge does not open; no groceries inside | Lane 1 | In progress — `FEEL.md` §2 |
-| 2 | You can act from across the room; nothing tells you to walk over | Lane 1 | In progress — `FEEL.md` §1 |
-| 3 | Actions take too long; the ring spins on everything | Lane 1 | In progress — `FEEL.md` §4. Sitting still draws a ring; raised today |
-| 11 | The wall frame blinks | Lane 1 | In progress |
-| 5 | The lift should be a journey: doors, stepping in, choosing a floor | Lane 2 | In progress — `FEEL.md` §5 |
-| 6 | The cars do not look like cars; the street is empty | Lane 2 | In progress — `FEEL.md` §6 |
-| 7 | Paying for a cab should feel like paying | Lane 2 | In progress — `FEEL.md` §8 |
-| 8 | The camera zooms out until the raccoon is gone | Lane 2 | In progress — `FEEL.md` §7 |
-| 9 | Pause should help you understand the game | Lane 3 | Screen is live; depth still owed — `FEEL.md` §9 |
-| 12 | Message other characters; they are real people behind them | Lane 3 | In progress — `FEEL.md` §12 |
-| 13 | Send money to another player | Lane 3 | In progress |
-| 15 | Hospital, nightlife, neighbours, police, prison, school | Lane 3 | Rules on `main`; the screens have a door now, the places do not |
-| 14 | Stop calling it a demo; this is the platform | Coordinator | `DEMO_CHARACTERS` is the last of it — see below |
-| — | Sound and feedback on every action | **nobody** | Unowned. Its lane died; he has not said whether to reissue it |
-
-## Closed
-
-A row closes when it is on `main`, built, deployed, and somebody has
-looked at the shot.
-
-| What | How it was closed |
-| --- | --- |
-| Six tabs answered with a joke instead of opening their screens | Every tab calls `go()`; the joke sheet is gone. Live in `38422ed` |
-| The raccoon sat and slept on the floor, not the sofa | `restAt` seats him on the cushion; `docs/screens/laneP/phone-sit-sofa.png` |
-| Shops would not open | A shut shop is shut, and the keeper stands where he can be seen |
-| `?at=<venue>` shipped in the production bundle | Gated to dev; the district generator fell out of the bundle with it |
-| The Life screens were on `main` with nothing exporting their rules | Sim barrel exports them |
-| Nothing was ever visible in the raccoon's hands | `CarriedThing` rides the `hand-right` socket. Live in `38422ed` |
+| Lane | Work | Owns |
+|---|---|---|
+| 1 | Venues and world props built from the passed sheets: social venue kit (2A), park and square (2D), games room, venue entertainment | `packages/world`, `scene/props`, `client/src/world` |
+| 2 | Character presence: street at 9.1% to the 20-30% band, portrait-first camera test, flat furnished for a human, clipped "Doing now" card | `scene/camera*`, `normaliseCharacter.ts`, `palette.ts`, flat furniture |
+| 3 | Expression and feel: speech containers (B), floor marks (C), chip icons (D), fridge interaction, feedback on every interaction | `client/src/hud`, `interactions.ts`, `sim/interact` |
 
 ---
 
-## 14, in full: this is the platform, not a demo
+## Queued, in priority order
 
-> we not building demo anymore we are building the actually platform tell all
-> the agents and make it know delete any infos saying demo
-
-This is a change of standard, not a word swap. A demo may have a room that
-is a sketch; a platform may not. Concretely:
-
-- **`docs/PROOF.md` and the "Clean Demo" gate framing** shape how every lane
-  decides what "done" means. They are being rewritten to say platform.
-- **`DEMO_CHARACTERS`** is the identifier for the three playable raccoons,
-  used across a dozen files. It becomes `CHARACTERS`. A rename that wide
-  will collide with eight lanes mid-edit, so it lands in one commit at a
-  quiet moment, not piecemeal.
-- **No player-visible string says demo.** Checked today: none does.
-- The bar that follows from it: no screen a player can reach may contain a
-  joke standing in for a feature, a number that is not the real number, or a
-  line that reads as finished copy while carrying nothing. That is now
-  `FEEL.md` §10, and it is the rule the six tabs broke.
+1. **Migration drift is dangerous.** Nine migrations are live on the Supabase
+   project; one migration file exists in `supabase/migrations/`. The repo
+   cannot rebuild the database. Dump all nine to files, including one that
+   drops the test harness, which was dropped by hand and so would come back
+   on a replay.
+2. **Account screens do not exist.** No sign up, sign in, forgot password or
+   session restore anywhere in `apps/client/src`. Until they exist, nobody can
+   reach their own wallet.
+3. **The wallet, shop and profile screens are frontend-only.**
+   `hud/phone/Wallet.tsx`, `screens/ShopScreen.tsx`, `screens/ProfileScreen.tsx`,
+   `state/profile.ts`, `CoinPill`, `CoinChip` and `Coins` all exist and none of
+   them read the real balance. Wire them to the proven economy.
+4. **Production ships no multiplayer.** `vite.config.ts` builds `net.html` only
+   when `ROOMATE_HARNESS` is not `off`, and `build:web` sets it to `off`.
+   `NetGame` is imported nowhere outside `src/net/`. Mount it and wire it to
+   Supabase identity.
+5. **Invite links and apartment visits** — the founder's named flagship flow.
+6. **Faces.** He rejected marks-above-head. The nine rigs have zero morph
+   targets and no jaw, eye, brow, mouth, lip, tail or finger bone, so
+   expressions need swappable face plates or decals on the existing head
+   geometry. Needs a ChatGPT expression sheet first.
+7. **Meshy social clip pack**, about 144 of 622 remaining credits. Approved.
+   Six of the nine characters have only four clips (idle, walk, stand-use,
+   lean); three have ten. Every character already has a stored rig, so new
+   clips need no re-rig.
+8. **Batch A and D re-runs.** A came back twice with typographic `!` and `?`
+   instead of drawn marks. D not yet returned.
+9. **The glyph decision.** Keep door numbers (`neighbours.ts:169`) and lift
+   buttons (`lift.ts:89`), drop `GOOD VIBES` (`walls.ts:190`), add a guard,
+   write a dated line in `DECISIONS.md`.
+10. **`docs/STUDY.md` is wrong on three of seven rows,** and `CLAUDE.md` tells
+    every new session to read it first.
+11. **Branch rename.** Approved. It is still `demo-wallet-profile`; we are not
+    building a demo.
+12. **History and world memory** — the founder's second directive: player
+    timeline, per-object history, audit records kept separate from
+    notifications and from current state.
 
 ---
 
-## How a lane uses this file
+## Done and proven
 
-1. Find your row. Open the `FEEL.md` section it points at.
-2. Open the founder's own screenshot in `docs/refs/founder/`. Look at it.
-3. Play the thing as it is now, in a browser, and watch it fail.
-4. Write down the steps a person takes. Build those.
-5. Screenshot at the five sizes, look at the shots yourself, then report.
-
-If you finish a row, say so and say what proves it. The coordinator closes
-rows; lanes do not.
+- **The economy moves real money.** Starting balance 500 Coin with a welcome
+  notification, granted inside the one insert that opens the wallet, so the
+  balance can never disagree with the ledger. Buy, sell and player-to-player
+  send all work; every wallet reconciles with its ledger to the Coin. Eight
+  cases refused correctly: sending to yourself, a negative amount, more than
+  you hold, a purchase you cannot afford, selling what you do not own, buying
+  while signed out, and buying an item that does not exist.
+- **A security hole closed.** All three money functions had kept Postgres's
+  default `EXECUTE` grant to `PUBLIC`, so `anon` could reach
+  `/rest/v1/rpc/buy_item`. No Coin could move, because each refuses a caller
+  with no `auth.uid()`, but the grant was wider than reported. Revoked.
+- **Door stations stood inside the facade.** `entrance.facing` points back at
+  the building; `kerb.ts` and `venue/stands.ts` both negate it and
+  `crowdGround.ts` did not, so all 109 door stations in Market Row stood
+  inside a wall and the shopkeeper stood out in the street. The two were
+  exactly swapped. Fixed.

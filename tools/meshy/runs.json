@@ -333,6 +333,37 @@
       "outputFile": "apps/client/public/assets/raccoon/meterreader.glb",
       "triangles": 10331,
       "fileSizeBytes": 582568
+    },
+    "nurse": {
+      "stages": {
+        "mesh": {
+          "taskId": "01a25c76-ccb5-7203-8852-89d9534dd252",
+          "status": "SUCCEEDED",
+          "createdAt": "2026-12-09T20:20:20.438Z",
+          "creditsSpent": 15
+        },
+        "rigCheck": {
+          "taskId": "01a25c77-afbc-73e9-bf0a-291763194e3e",
+          "status": "SUCCEEDED",
+          "createdAt": "2026-12-09T20:21:17.501Z",
+          "creditsSpent": 1
+        },
+        "rig": {
+          "taskId": "01a25c77-d998-71f5-bb71-aefaa1496b0c",
+          "status": "SUCCEEDED",
+          "createdAt": "2026-12-09T20:21:28.625Z",
+          "creditsSpent": 5
+        },
+        "animationFull": {
+          "taskId": "01a25c78-18ea-7459-b4aa-bfcbc0ba32d4",
+          "status": "SUCCEEDED",
+          "createdAt": "2026-12-09T20:21:44.462Z",
+          "creditsSpent": 30
+        }
+      },
+      "outputFile": "apps/client/public/assets/raccoon/nurse.glb",
+      "triangles": 10513,
+      "fileSizeBytes": 593676
     }
   },
   "spendLog": [
@@ -650,6 +681,34 @@
       "credits": 18,
       "committedAt": "2026-12-09T20:16:40.073Z",
       "taskId": "01a25c73-74d6-75ec-ad92-419d58832988"
+    },
+    {
+      "characterId": "nurse",
+      "stage": "mesh",
+      "credits": 15,
+      "committedAt": "2026-12-09T20:20:19.142Z",
+      "taskId": "01a25c76-ccb5-7203-8852-89d9534dd252"
+    },
+    {
+      "characterId": "nurse",
+      "stage": "rigCheck",
+      "credits": 1,
+      "committedAt": "2026-12-09T20:21:17.293Z",
+      "taskId": "01a25c77-afbc-73e9-bf0a-291763194e3e"
+    },
+    {
+      "characterId": "nurse",
+      "stage": "rig",
+      "credits": 5,
+      "committedAt": "2026-12-09T20:21:28.013Z",
+      "taskId": "01a25c77-d998-71f5-bb71-aefaa1496b0c"
+    },
+    {
+      "characterId": "nurse",
+      "stage": "animationFull",
+      "credits": 30,
+      "committedAt": "2026-12-09T20:21:44.219Z",
+      "taskId": "01a25c78-18ea-7459-b4aa-bfcbc0ba32d4"
     }
   ]
 }

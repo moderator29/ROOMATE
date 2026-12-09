@@ -12,6 +12,7 @@
  */
 
 import {
+  HOSPITAL,
   SOCIAL_VENUE,
   VENUES,
   interiorAt,
@@ -164,6 +165,24 @@ function openPlace(
         facing: inward,
       },
     };
+  }
+  if (id === 'the-mend-front') {
+    const mend = layout.buildings.find((building) => building.landmarkId === 'the-mend');
+    if (mend === undefined) return null;
+    const inward = facingRadians(mend.entrance.facing);
+    return {
+      place: layout.def.id,
+      landing: {
+        x: mend.entrance.x - Math.sin(inward) * 6,
+        z: mend.entrance.z - Math.cos(inward) * 6,
+        facing: inward,
+      },
+    };
+  }
+  if (id === 'the-mend') {
+    const spawn = interiorAt(HOSPITAL)?.spawnPoints[0];
+    if (spawn === undefined) return null;
+    return { place: HOSPITAL, landing: { x: spawn.x, z: spawn.z, facing: Math.PI } };
   }
   if (id === 'the-long-night') {
     const interior = interiorAt(SOCIAL_VENUE);

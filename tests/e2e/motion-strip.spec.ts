@@ -17,9 +17,13 @@ const OUT = 'docs/screens/motion';
 const FRAMES = 6;
 const GAP_MS = 150;
 
+/** Whose walk: the Boss, or a new model through `MOTION_CHARACTER`. */
+const WALKER = process.env['MOTION_CHARACTER'] ?? 'boss';
+const TAG = WALKER === 'boss' ? '' : `${WALKER}-`;
+
 const PROFILE = JSON.stringify({
   name: 'Maple',
-  characterId: 'boss',
+  characterId: WALKER,
   personality: 'chill',
   created: true,
   coinsMinor: 400_000,
@@ -70,15 +74,15 @@ test('every raccoon moves: a walk and an idle, frame by frame', async ({ page },
 
   await page.goto('/?at=market-stalls&debug=1&hour=11#play');
   await page.waitForSelector('canvas', { timeout: 120_000 });
-  await page.waitForTimeout(6000);
+  await page.waitForTimeout(9000);
 
   await page.keyboard.down('ArrowLeft');
   await page.waitForTimeout(1200);
-  const walk = await strip(page, 'walk');
+  const walk = await strip(page, `${TAG}walk`);
   await page.keyboard.up('ArrowLeft');
 
   await page.waitForTimeout(2500);
-  const idle = await strip(page, 'idle');
+  const idle = await strip(page, `${TAG}idle`);
 
   info.annotations.push({ type: 'walk-ms', description: walk.join(',') });
   info.annotations.push({ type: 'idle-ms', description: idle.join(',') });

@@ -237,10 +237,10 @@ export const CHARACTERS: readonly CharacterDef[] = [
     id: 'nurse',
     name: 'The Night Nurse',
     tagline: 'Off a double shift. Still kinder than you.',
-    model: null,
+    model: '/assets/raccoon/nurse.glb',
     furColour: '#b0826a',
     accentColour: '#549397',
-    playable: false,
+    playable: true,
     // Slight and upright, awake on nothing but tea.
     build: { height: 1.0, girth: 0.94 },
   },
@@ -315,7 +315,8 @@ export type PlayableCharacterId =
   | 'server'
   | 'rider'
   | 'caretaker'
-  | 'shopkeeper';
+  | 'shopkeeper'
+  | 'nurse';
 
 /** A character a player can actually be, and so is guaranteed to have a model. */
 export interface PlayableCharacter extends CharacterDef {
@@ -336,6 +337,7 @@ const PLAYABLE_IDS: readonly PlayableCharacterId[] = [
   'rider',
   'caretaker',
   'shopkeeper',
+  'nurse',
 ];
 
 /** Every id this file marks playable, for the test that guards the drift. */

@@ -44,6 +44,7 @@ export const characterIdSchema = z.enum([
   'rider',
   'caretaker',
   'shopkeeper',
+  'nurse',
 ]);
 
 /** The cast a player can pick from, as a type. The server stores one. */

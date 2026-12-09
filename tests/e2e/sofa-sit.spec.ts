@@ -60,9 +60,12 @@ const WATCH_MS = 5_000;
  */
 const ON_THE_CUSHION_Y = 0.4;
 
+/** Which raccoon sits: the Boss, or any other through `SIT_CHARACTER` (a new model's proof). */
+const SITTER = process.env['SIT_CHARACTER'] ?? 'boss';
+
 const PROFILE = JSON.stringify({
   name: 'Maple',
-  characterId: 'boss',
+  characterId: SITTER,
   personality: 'chill',
   created: true,
   coinsMinor: 32_000,
@@ -99,8 +102,7 @@ async function watchBody(page: Page): Promise<void> {
     (globalThis as unknown as Record<string, unknown>)['__sofaWatch'] = seen;
     const tick = (): void => {
       const stats = window.__roomatePerf as
-        | { bodyTiltDeg?: number; bodyY?: number; bodyPose?: string }
-        | undefined;
+        { bodyTiltDeg?: number; bodyY?: number; bodyPose?: string } | undefined;
       if (stats !== undefined) {
         seen.push([stats.bodyTiltDeg ?? -1, stats.bodyY ?? -1, stats.bodyPose ?? '']);
       }
@@ -144,7 +146,7 @@ test('he sits up on the sofa, and stays sitting up', async ({ page }, info) => {
   await watchBody(page);
   await sitDown(page);
   await page.waitForTimeout(1200);
-  await page.screenshot({ path: `${OUT}/sit-${size}.png` });
+  await page.screenshot({ path: `${OUT}/sit-${SITTER === 'boss' ? '' : `${SITTER}-`}${size}.png` });
   await page.waitForTimeout(WATCH_MS);
 
   const frames = await watched(page);

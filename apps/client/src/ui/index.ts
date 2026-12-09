@@ -11,6 +11,7 @@ export { AlertCard, type AlertCardProps } from './AlertCard.tsx';
 export { Avatar, type AvatarProps } from './Avatar.tsx';
 export { Badge, type BadgeProps, type BadgeTone } from './Badge.tsx';
 export { Button, type ButtonProps, type ButtonSize, type ButtonVariant } from './Button.tsx';
+export { ChipIcon, type ChipIconProps } from './ChipIcon.tsx';
 export { ChoiceButton, type ChoiceButtonProps } from './ChoiceButton.tsx';
 export { Chip, type ChipProps } from './Chip.tsx';
 export { CoachMark, type CoachAnchor, type CoachMarkProps } from './CoachMark.tsx';

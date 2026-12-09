@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { ReactNode } from 'react';
-import type { DayPhase } from '@roomate/content';
+import { PAIR_CHIPS, type DayPhase } from '@roomate/content';
 import { ClockPill } from '../../hud/ClockPill.tsx';
 import {
   Bell,
@@ -28,6 +28,7 @@ import {
   AlertCard,
   Avatar,
   Badge,
+  ChipIcon,
   Button,
   ChoiceButton,
   Chip,
@@ -643,6 +644,39 @@ export function Gallery(): React.JSX.Element {
           <ReactionMark mark="question" label="Asking a question" testId="mark-question" />
           <ReactionMark mark="zzz" label="Sleepy" testId="mark-zzz" />
           <ReactionMark mark="heart" label="Very happy" size="s" testId="mark-small" />
+        </div>
+        {/*
+          The four containers, from the speech-container sheet. They are here
+          side by side because that is the only way to check the thing that
+          matters: a motive, a row and a murmur must not arrive in the same
+          shape. Cells 1, 4, 5 and 6 of the sheet, drawn in our own ink.
+        */}
+        <div className={styles.plates} data-testid="gallery-containers">
+          <SpeechBubble text="Rent is Friday. I have a plan." tail="centre" testId="say-bubble" />
+          <SpeechBubble
+            text="That sink has been there since last night."
+            tone="think"
+            testId="think-bubble"
+          />
+          <SpeechBubble text="That was me. Obviously." tone="shout" testId="shout-bubble" />
+          <SpeechBubble
+            text="Everyone is asleep. Mind the floor."
+            tone="whisper"
+            tail="centre"
+            testId="whisper-bubble"
+          />
+        </div>
+        {/*
+          The chip marks, drawn rather than photographed: the sheet came back
+          with human hands on four of its cells and the cast is raccoons, so
+          a paw here is a mitten.
+        */}
+        <div className={styles.plates} data-testid="gallery-chip-icons">
+          {PAIR_CHIPS.map((chip) => (
+            <span key={chip.id} className={styles.wrap} data-testid={`chip-icon-${chip.id}`}>
+              <ChipIcon icon={chip.icon} size={32} />
+            </span>
+          ))}
         </div>
       </Row>
 

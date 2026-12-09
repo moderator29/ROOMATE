@@ -38,6 +38,14 @@ export interface ReactionMarkProps {
   readonly leaving?: boolean;
   /** Small is the watcher's mark; the one over the player's own head is not. */
   readonly size?: 'm' | 's';
+  /**
+   * Drop the stem.
+   *
+   * The stem is what ties a mark to the head under it. In a list there is no
+   * head under it — the roster draws the plate beside a name — and the dots
+   * there read as a smudge rather than as a tie.
+   */
+  readonly plain?: boolean;
   readonly testId?: string;
 }
 
@@ -88,6 +96,7 @@ export function ReactionMark({
   label,
   leaving = false,
   size = 'm',
+  plain = false,
   testId,
 }: ReactionMarkProps): React.JSX.Element {
   return (
@@ -102,10 +111,12 @@ export function ReactionMark({
       </span>
       {/* The stem: what ties the mark to the head under it, so a crowded room
           still reads. Two dots, not a tail — a tail is the bubble's. */}
-      <span className={styles.stem} aria-hidden="true">
-        <i className={styles.dotBig} />
-        <i className={styles.dotSmall} />
-      </span>
+      {plain ? null : (
+        <span className={styles.stem} aria-hidden="true">
+          <i className={styles.dotBig} />
+          <i className={styles.dotSmall} />
+        </span>
+      )}
     </span>
   );
 }

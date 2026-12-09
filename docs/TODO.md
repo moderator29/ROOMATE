@@ -4939,3 +4939,84 @@ Built against the experience references in `docs/refs/experience/`, lessons
       relationship state yet.
 - [ ] **Forty-odd width-only media queries** still ask the window rather
       than their own column. `docs/IDEAS.md` Lane X 3.
+
+---
+
+## Lane: Market Row as a place — 9 December
+
+The founder's sequencing: Market Row first, proven end to end, before any
+entertainment system spreads to four districts. This lane owns the
+district itself — `packages/content/src/city`,
+`packages/world/src/district`, `apps/client/src/world` — not the
+personality, moments or reaction layers.
+
+### Done
+
+- [x] **The lamp was a dumpling with a yellow card under it.** Post, a
+      squashed blob and a lit pane **wider than the blob and centred on the
+      same point**, so the light stuck out all round the fitting. It is a
+      column, a collar, a bracket out over the kerb, a lantern and a lens
+      now, and the pool of light moved out under the lantern with it. Every
+      part is one the district already batches: **no draw call**.
+- [x] **The crowd could not see the parked cars.** `crowdGroundFor` handed
+      the simulation the four stalls as boxes to keep out of and nothing
+      else, so crossing routes — which go through the gutter, where the
+      fleet is — drew people inside saloons. Every parked car is a block
+      now, pushed out of the flank rather than the ends.
+- [x] **The street had no footsteps.** The claim that it had no *sound* was
+      false: `useCityTone` has played the city's bed and its rain out there
+      for a while. But nothing answered the stick. Paving borrows the
+      flat's tile step and tarmac its board — two samples the game already
+      downloads, so no new bytes.
+- [x] **The stalls did not fit the pavement they stand on.** Measured: the
+      hall's frontage has 2.4 m between wall and kerb. The counter was on
+      the street side of the serving spot, the queue on the street side of
+      the counter, and the fourth stall two metres past the end of its own
+      building — so the queue stood inside the counter and one stall stood
+      in the road. Counter behind the spot, keeper behind the counter,
+      queue along the frontage, four stalls six metres apart.
+- [x] **Four counters, one keeper, standing at none of them.** Pell comes
+      out of the hall doorway onto his crates; Juno, Rask and Vell keep the
+      other three. Keepers are matrices in the instanced crowd: **no draw
+      call**.
+- [x] **A stall looks like a stall.** Cloth across the front in the
+      canopy's colour and a canopy on two legs, rather than a white slab
+      with a coloured shelf floating over the paving beside it.
+- [x] **Seventy-two benches with one person on them.** Every `green` stop
+      in every role fell after four in the afternoon. Four roles take one
+      in daylight now, at four different hours.
+- [x] Proof: `docs/screens/street/*` reshot at all four playing sizes with
+      `cost-*.json` beside them; `crowdGround.test.ts` asserts keeper,
+      customer and the back of the longest queue are all on paving;
+      `surface.test.ts` and `streetSurface.test.ts` hold the ground
+      underfoot.
+
+### Measured, 9 December, 844x390
+
+| | draw calls | triangles |
+|---|---|---|
+| day, corner shop | 37 | 489k |
+| day, market stalls | 37 | 453k |
+| night, corner shop | 39 | 441k |
+| night, market stalls | 39 | 424k |
+
+Budget is 40 (`docs/GRAPHICS.md`). **Nothing this lane added cost a draw
+call**: the district batches by shape and material, not by colour, and the
+crowd is instanced. Triangles rose about 2% for the lamp fittings and 1%
+for the stall legs and cloth. **No frame rate is claimed: this container
+has no GPU.**
+
+### Not done, and why
+
+- [ ] **The night street has nobody on it.** Sixteen people inside thirty
+      metres at half past nine, fourteen of them walking. Every venue but
+      the corner shop has shut. It needs one venue that trades late, which
+      is content, not engine. `docs/IDEAS.md` Market Row 1.
+- [ ] **Nobody sits where the camera can see them.** Sitting is a near-tier
+      decision and the market frontage has no bench inside the near radius
+      — and no room for one on 2.4 m of pavement. `docs/IDEAS.md` 2.
+- [ ] **The three draw calls in `DistrictView`.** Offered and measured and
+      *not* taken: merging the ground's 4,086 instances into the streamed
+      7,812 before `groupBy` returns three calls, but it re-uploads the
+      ground on every block tier change — a third more upload work during a
+      walk. Nothing needs the headroom yet. `docs/IDEAS.md` 3.

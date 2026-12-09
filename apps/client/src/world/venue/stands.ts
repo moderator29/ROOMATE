@@ -13,6 +13,7 @@
 
 import {
   HOSPITAL,
+  MEND_DESK_ID,
   SOCIAL_VENUE,
   VENUES,
   interiorAt,
@@ -180,9 +181,13 @@ function openPlace(
     };
   }
   if (id === 'the-mend') {
-    const spawn = interiorAt(HOSPITAL)?.spawnPoints[0];
-    if (spawn === undefined) return null;
-    return { place: HOSPITAL, landing: { x: spawn.x, z: spawn.z, facing: Math.PI } };
+    /* At the front desk, a pace off it, with the nurse across it. */
+    const desk = interiorAt(HOSPITAL)?.objects.find((o) => o.id === MEND_DESK_ID)?.interactAt;
+    if (desk === undefined) return null;
+    return {
+      place: HOSPITAL,
+      landing: { x: desk.x, z: desk.z, facing: (desk.facing * Math.PI) / 180 },
+    };
   }
   if (id === 'the-long-night') {
     const interior = interiorAt(SOCIAL_VENUE);

@@ -113,6 +113,8 @@ const AREAS: readonly Area[] = [
   { file: '34-hardware-stall', at: 'hardware-stall' },
   { file: '35-homeware-showroom', at: 'homeware-showroom' },
   { file: '36-dealer', at: 'market-row-dealer' },
+  { file: '37-the-mend-front', at: 'the-mend-front' },
+  { file: '38-the-mend', at: 'the-mend' },
 ];
 
 /** Where each area's console errors land, so one fault cannot stop the tour. */

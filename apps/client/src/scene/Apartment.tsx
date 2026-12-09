@@ -13,6 +13,7 @@ import { useMemo } from 'react';
 import { Matrix4 } from 'three';
 import {
   FLOOR,
+  MEND_STAFF,
   PALETTE,
   PROPS,
   WALL_TRIM,
@@ -21,7 +22,9 @@ import {
   type InteriorRoomDef,
   type WallDef,
 } from '@roomate/content';
+import type { CharacterId } from '@roomate/shared';
 import { Scenery } from './props/Prop.tsx';
+import { CharacterRig, useStaticMotion } from './CharacterRig.tsx';
 import { hiddenOnCutWalls } from './props/wallMounts.ts';
 import { WASH_OPACITY, warmthOf } from './props/warmth.ts';
 import { box, decal, placeParts, type Part, type PlacedPart } from './props/shapes.tsx';
@@ -145,10 +148,15 @@ function roomFloor(room: InteriorRoomDef): Part[] {
     // A breath of the room's own warmth over its floor. One sun and one
     // fill light the whole flat, so this is the only way a kitchen can read
     // cooler than a living room without costing a light.
-    decal((room.warmth ?? warmthOf(room.id)) === 'cool' ? PROPS.glowCool : PROPS.glowWarm, [cx, 0.006, cz], [w, d], {
-      surface: 'soft',
-      opacity: WASH_OPACITY,
-    }),
+    decal(
+      (room.warmth ?? warmthOf(room.id)) === 'cool' ? PROPS.glowCool : PROPS.glowWarm,
+      [cx, 0.006, cz],
+      [w, d],
+      {
+        surface: 'soft',
+        opacity: WASH_OPACITY,
+      },
+    ),
   ];
 
   // Boards run east to west, so their long joints are lines of constant z.
@@ -315,10 +323,7 @@ export function Apartment({ apartment, rooms, extras }: ApartmentProps): React.J
   );
 
   /** The ones cut down to a lip, whose fixtures have to go with them. */
-  const cutWalls = useMemo(
-    () => walls.filter((wall) => occludes(wall, bounds)),
-    [walls, bounds],
-  );
+  const cutWalls = useMemo(() => walls.filter((wall) => occludes(wall, bounds)), [walls, bounds]);
 
   const structure = useMemo<PlacedPart[]>(() => {
     const world = new Matrix4();
@@ -347,5 +352,45 @@ export function Apartment({ apartment, rooms, extras }: ApartmentProps): React.J
     return hidden.size === 0 ? all : all.filter((object) => !hidden.has(object.id));
   }, [apartment.objects, cutWalls, extras, visible]);
 
-  return <Scenery objects={objects} structure={structure} />;
+  /* Somebody with a generated model stands there as themselves, not as a prop. */
+  const props = useMemo(() => objects.filter((o) => standingRaccoon(o) === null), [objects]);
+  const people = useMemo(
+    () =>
+      objects.flatMap((o) => {
+        const who = standingRaccoon(o);
+        return who === null ? [] : [{ object: o, characterId: who }];
+      }),
+    [objects],
+  );
+
+  return (
+    <>
+      <Scenery objects={props} structure={structure} />
+      {people.map(({ object, characterId }) => (
+        <StandingRaccoon key={object.id} object={object} characterId={characterId} />
+      ))}
+    </>
+  );
+}
+
+/**
+ * The member of staff an interior object stands for, when the cast has a
+ * model of them. The Mend's nurse is the roster nurse, so the desk is kept
+ * by the same raccoon a player can be, on the same clips; the pharmacist has
+ * no model yet and is still built from the prop kit.
+ */
+function standingRaccoon(object: InteriorObjectDef): CharacterId | null {
+  return object.kind === 'staff' && object.id === MEND_STAFF.nurse.objectId ? 'nurse' : null;
+}
+
+/** A raccoon on duty: standing where the object is, facing the way it does. */
+function StandingRaccoon({
+  object,
+  characterId,
+}: {
+  readonly object: InteriorObjectDef;
+  readonly characterId: CharacterId;
+}): React.JSX.Element {
+  const motion = useStaticMotion(object.x, object.z, object.rotation);
+  return <CharacterRig characterId={characterId} motion={motion} />;
 }

@@ -506,7 +506,7 @@ export function FlatGame({
           onTake={onTake}
         />
         {atCounter === null && !driving ? (
-          <CounterPrompt venue={counter} clock={clock} raised={inFlat} onOpen={openCounter} />
+          <CounterPrompt venue={counter} clock={clock} onOpen={openCounter} />
         ) : null}
         <CounterPanel
           venue={atCounter}

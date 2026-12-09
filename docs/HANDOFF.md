@@ -8,6 +8,8 @@ founder repeating himself.
   `origin`. **Nothing goes to `main`** without the founder's written word.
 - To paste into a new session: `docs/NEXT_SESSION.md`.
 - Live checklist: the top section of `docs/TODO.md`, "NOW".
+- **The full backlog: `docs/BACKLOG.md`.** 222 open items, numbered A (frontend and design), B (backend and database), C (features from suggestions, 78 awaiting his yes) and D (waiting on the founder), each with priority and size. 34 are P0.
+- The team for the next session: a lead frontend designer, a backend and database engineer, and a generalist. See `docs/NEXT_SESSION.md`.
 
 ---
 

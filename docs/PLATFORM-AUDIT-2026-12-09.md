@@ -204,6 +204,12 @@ copies of an existing colour are free.** The street is one call from its
 ceiling. Anything new out of doors must reuse a colour already uploaded, or
 it does not go out of doors.
 
+Triangles, since a frame rate cannot be quoted: the street draws **419k–445k
+by day and 416k–429k at night** at 844x390
+(`docs/screens/street/cost-844x390.json`). Nine raccoons at 10,550 each is
+95k, so the street's geometry is where the triangles are, and more *copies*
+of an existing shape are the cheap kind of growth.
+
 The flat measures roughly 125–139 and **has no published budget at all** —
 no file in `tests/e2e/` asserts a ceiling for it. That is a hole: the one
 scene with the most room to grow is the one nobody has written a limit for.

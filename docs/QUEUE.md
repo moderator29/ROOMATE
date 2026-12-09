@@ -18,8 +18,10 @@ unclaimed item on this queue.
 | Lane | Work | Owns |
 |---|---|---|
 | 4 | Account screens and the money screens wired to the real economy | `client/src/auth`, `screens/account`, `lib/coin.ts`, `vite.config.ts`, `tests/e2e/account*` |
-| 5 | Market Row back under its draw-call budget: 58 to under 40 | `packages/world`, `packages/content/src/city`, `client/src/world`, `scene/props`, `tests/e2e/street-shots.spec.ts` |
-| 6 | A bubble at the top right kept clear of the pause button | `client/src/overlay`, `hud/SpeechLayer.tsx`, `hud/Nameplates.tsx`, `ui/SpeechBubble.module.css` |
+Lanes 5 and 6 have reported and their work is verified and pushed: Market
+Row went 58 draws to 35 by day and 60 to 37 by night with its triangle
+count unchanged, and a bubble now stops at a measured 64px control rail
+rather than at the glass.
 
 Lanes 1 to 3 have reported and their work is landed. The two items at the top
 of the queue below are claimed by lanes 5 and 6 and are being worked now.
@@ -28,6 +30,36 @@ of the queue below are claimed by lanes 5 and 6 and are being worked now.
 
 ## Queued, in priority order
 
+0. **The speech layer clamps one frame behind the projector.** Lane 6's find,
+   9 December. `SpeechLayer` reads the `translate3d` the projector wrote last
+   frame, so with a moving camera a bubble sits at a new position wearing an
+   old slide. It is what produced 5px and 9px intrusions over the pause
+   button before the sampling was moved to a still camera. On this container
+   a frame is about a second; on a phone it is 16 to 33ms, so the real-world
+   version is small but present. `applyAnchorFit` exists for the
+   projector-side caller precisely for this: the fix is `TagProjector`
+   applying the fit in the frame it writes the transform, carrying a
+   per-anchor inset. `apps/client/src/game/`.
+0. **`docs/FEEL.md` section 6 carries numbers that are no longer true.** It
+   says the district measures 26 to 29 and the standing spend is about 34 of
+   40. After Lane 5's batching the corner shop is 35 by day and 37 by night,
+   and the composition has changed. Re-write the table from
+   `docs/screens/street/cost-844x390.json`.
+0. **The right-edge ladder below the pause button is not in the bubble's
+   inset.** The actions wheel and the ways-out panel sit lower on the same
+   edge, so a bubble over a raccoon close to the camera at the bottom right
+   can still meet them. Pre-existing, not a regression. Wants a height-aware
+   inset rather than a single rail.
+0. **A `pair-answer` proof frame is a coin flip in this container.** A line
+   holds 3.4 seconds and a screenshot costs about as long with no GPU, so
+   catching a bubble is luck: Lane 6 ran the pair test four times and caught
+   one good frame, which the next run overwrote. A debug-only longer
+   `SPEECH_TIMING.holdSeconds`, or a `?debug=1` hold-the-last-line flag,
+   would make the proof pack repeatable.
+0. **Stale comment in `Nameplates.tsx:100`.** It says the projector writes the
+   slide and the off flag in the frame it places the element. It does not:
+   `--shift` and `--off` are written nowhere in `game/TagProjector.tsx` or
+   `game/anchors.ts`, only in the two HUD loops.
 0. **Shell screens are built taller than a landscape phone.** Found by the
    tour, 9 December, at 844x390 — the main target. On `#work` the primary
    action, START THE SHIFT, is sliced in half by the bottom of the screen

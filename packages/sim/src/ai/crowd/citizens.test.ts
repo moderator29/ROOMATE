@@ -9,7 +9,7 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import { CITIZEN_ROLES, CROWD_KINDS, CROWD_LOOKS, WORKWEAR } from '@roomate/content';
+import { BUILD_SCALE, CITIZEN_ROLES, CROWD_KINDS, CROWD_LOOKS, WORKWEAR } from '@roomate/content';
 import { hairColour, makeCitizens, workwearFor } from './citizens.js';
 import type { CrowdGround } from './ground.js';
 
@@ -59,9 +59,15 @@ describe('a citizen look', () => {
     const byKind = heightsByKind();
     for (const kind of CROWD_KINDS) {
       const average = mean(byKind.get(kind.id) ?? []);
-      // The kind's scale on top of the cast's own narrow range of builds.
-      expect(average / kind.heightScale).toBeGreaterThan(CROWD_LOOKS.height.min * 0.95);
-      expect(average / kind.heightScale).toBeLessThan(CROWD_LOOKS.height.max * 1.05);
+      /*
+       * The kind's scale on top of the cast's own narrow range of builds,
+       * and the city's ruler on top of both. Taking the ruler back off is
+       * what leaves the build roll on its own, which is what this is about:
+       * a kind must vary within the band rather than sit at one height.
+       */
+      const build = average / kind.heightScale / BUILD_SCALE;
+      expect(build).toBeGreaterThan(CROWD_LOOKS.height.min * 0.95);
+      expect(build).toBeLessThan(CROWD_LOOKS.height.max * 1.05);
     }
   });
 

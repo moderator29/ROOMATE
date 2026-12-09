@@ -9,7 +9,14 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import { CROWD_KINDS } from '@roomate/content';
+import {
+  BUILD_SCALE,
+  COMMONEST_BUILD,
+  CROWD_KINDS,
+  CROWD_LOOKS,
+  FIGURE_HEIGHT_M,
+  TOWNSPERSON_HEIGHT_M,
+} from '@roomate/content';
 import {
   CROWD_COMPACTED,
   CROWD_MESHES,
@@ -47,6 +54,27 @@ function span(geometry: ReturnType<typeof crowdTorsoGeometry>): {
 }
 
 describe('the crowd figure', () => {
+  /*
+   * The city's ruler is set in `packages/content`, which is pure and cannot
+   * see this file's geometry, so it carries the figure's height as a written
+   * number (`FIGURE_HEIGHT_M`). This is what stops the two drifting: move the
+   * figure and the ruler is wrong until this is made to agree again.
+   */
+  it("stands at the height the city's ruler was set against", () => {
+    expect(HEIGHT).toBeCloseTo(FIGURE_HEIGHT_M, 2);
+  });
+
+  it('puts the commonest townsperson on the ruler, at their median build', () => {
+    const commonest = [...CROWD_KINDS].sort((a, b) => b.weight - a.weight)[0];
+    expect(commonest?.heightScale).toBeCloseTo(COMMONEST_BUILD, 3);
+    const mid = (CROWD_LOOKS.height.min + CROWD_LOOKS.height.max) / 2;
+    expect(HEIGHT * COMMONEST_BUILD * BUILD_SCALE).toBeCloseTo(TOWNSPERSON_HEIGHT_M, 2);
+    /* And the median person on the pavement is within a hand of the ruler. */
+    expect(HEIGHT * mid * COMMONEST_BUILD * BUILD_SCALE).toBeGreaterThan(
+      TOWNSPERSON_HEIGHT_M * 0.95,
+    );
+  });
+
   it('gives the head the share of the figure our own cast gives it', () => {
     const head = FIGURE.headRadius * 2;
     expect(head / HEIGHT).toBeGreaterThan(HEAD_FRACTION - 0.04);

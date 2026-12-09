@@ -22,7 +22,7 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import { CROWD_KINDS, MARKET_ROW } from '@roomate/content';
+import { BUILD_SCALE, CROWD_KINDS, MARKET_ROW } from '@roomate/content';
 import {
   generateDistrict,
   planDistrict,
@@ -43,8 +43,15 @@ const FURNITURE = streetFurniture(LAYOUT);
 /** Somewhere to stand, so the streaming kit hands over its nearest tier. */
 const ORIGIN = { x: 0, z: 0 };
 
+/*
+ * How tall somebody of that build stands on the pavement, with the city's
+ * ruler applied. `BUILD_SCALE` is the whole point: the figure is authored a
+ * little over a metre tall and the street's people are scaled up to the
+ * ruler the flat's raccoon and the architecture already use, so a prop is
+ * measured against the person who will really stand beside it.
+ */
 function heightOf(scale: number): number {
-  return (FIGURE.headY + FIGURE.headRadius) * scale;
+  return (FIGURE.headY + FIGURE.headRadius) * scale * BUILD_SCALE;
 }
 
 /** The commonest person in the crowd, which is who a street is built for. */
@@ -77,9 +84,7 @@ describe('the street furniture from the road sheet', () => {
      * shapes and five materials between them. Nothing here may add one.
      */
     const streamed = planInstances(LAYOUT, planDistrict(LAYOUT, ORIGIN, DISTRICT_LOD));
-    const kit = new Set(
-      [...streetParts(LAYOUT), ...streamed].map((part) => batchOf(part.part)),
-    );
+    const kit = new Set([...streetParts(LAYOUT), ...streamed].map((part) => batchOf(part.part)));
     for (const part of FURNITURE) {
       expect(kit.has(batchOf(part.part)), `${part.part} needs a new batch`).toBe(true);
     }
@@ -135,7 +140,9 @@ describe('the street furniture from the road sheet', () => {
 
   it('gives the signal three lenses and no more', () => {
     const head = piece('traffic-light');
-    const lenses = head.filter((part) => part.sx === part.sy && part.sx < 0.2);
+    /* A lens is a small square face. The cap is in kit metres, so it takes
+       the ruler the same way the lens it is picking out does. */
+    const lenses = head.filter((part) => part.sx === part.sy && part.sx < 0.2 * BUILD_SCALE);
     expect(lenses.length).toBe(3);
     expect(new Set(lenses.map((lens) => lens.colour)).size).toBe(3);
   });
@@ -156,9 +163,7 @@ describe('the street furniture from the road sheet', () => {
        * Nothing smaller is ever added to a face, because a glyph cut into
        * geometry is a language and a language is a country.
        */
-      const faces = piece(kind).filter(
-        (part) => part.part === 'dome' || part.part === 'wedge',
-      );
+      const faces = piece(kind).filter((part) => part.part === 'dome' || part.part === 'wedge');
       expect(faces.length).toBe(2);
       expect(piece(kind).length).toBe(4);
     }

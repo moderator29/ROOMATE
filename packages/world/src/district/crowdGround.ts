@@ -14,7 +14,8 @@
 import type { CrowdBlock, CrowdGround, CrowdKeeper, CrowdStation, CrowdWay } from '@roomate/sim';
 import {
   KEEPERS,
-  MARKET_STALL,
+  BUILD_SCALE,
+  MARKET_STALL_BUILT,
   PARKED_CAR_KEEP_OUT,
   stopKindForVenue,
   venueAt,
@@ -69,7 +70,7 @@ function stallBoxes(
    * it (`apps/client/src/world/MarketStalls.tsx`), a setback and half a
    * depth along the way the customer faces.
    */
-  const back = MARKET_STALL.setbackM + MARKET_STALL.depth / 2;
+  const back = MARKET_STALL_BUILT.setbackM + MARKET_STALL_BUILT.depth / 2;
   return {
     boxes: market.stalls.map((stall) => {
       const localX = stall.stand.x + Math.sin(stall.stand.facing) * back;
@@ -85,9 +86,9 @@ function stallBoxes(
 }
 
 /** Half the stall's length along the frontage, plus a body's width. */
-const STALL_HALF_LENGTH = MARKET_STALL.width / 2 + 0.4;
+const STALL_HALF_LENGTH = MARKET_STALL_BUILT.width / 2 + 0.4 * BUILD_SCALE;
 /** Half the counter's own depth, plus the room a body needs to clear it. */
-const STALL_HALF_DEPTH = MARKET_STALL.depth / 2 + 0.3;
+const STALL_HALF_DEPTH = MARKET_STALL_BUILT.depth / 2 + 0.3 * BUILD_SCALE;
 
 /**
  * Pavement rings, with any point that falls inside a stall pushed out of it.
@@ -282,7 +283,7 @@ function stallKeeper(
    * frontage is 2.4 m of pavement, and anything further back is inside the
    * wall.
    */
-  const behind = MARKET_STALL.setbackM + MARKET_STALL.depth + 0.25;
+  const behind = MARKET_STALL_BUILT.setbackM + MARKET_STALL_BUILT.depth + 0.25 * BUILD_SCALE;
   return {
     keeper: {
       id: keeper.id,

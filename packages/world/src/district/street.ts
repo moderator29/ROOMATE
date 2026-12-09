@@ -43,7 +43,7 @@ import {
   STREET_POSTBOX,
   TRAFFIC_LIGHT,
 } from '@roomate/content';
-import { districtCrossings, type KitInstance, type KitPart } from './kit.js';
+import { districtCrossings, onRuler, type KitInstance, type KitPart } from './kit.js';
 import type { DistrictLayout, Rect, StreetSegment } from './types.js';
 
 /** Where a piece of furniture stands and which way it looks. */
@@ -533,13 +533,7 @@ function kerbEdge(block: Rect, pavement: number, top: number): KitInstance[] {
 
 /** One nameable piece of street furniture. */
 export type StreetPieceKind =
-  | 'traffic-light'
-  | 'bollard'
-  | 'sign-round'
-  | 'sign-triangle'
-  | 'barrier'
-  | 'postbox'
-  | 'hydrant';
+  'traffic-light' | 'bollard' | 'sign-round' | 'sign-triangle' | 'barrier' | 'postbox' | 'hydrant';
 
 /**
  * One piece, built where it is told to stand.
@@ -550,6 +544,11 @@ export type StreetPieceKind =
  * `streetProps.test.ts` does for the bench and the bin.
  */
 export function streetPiece(kind: StreetPieceKind, anchor: Anchor): readonly KitInstance[] {
+  return onRuler(anchor, builtPiece(kind, anchor));
+}
+
+/** The piece in the kit's own metres, before the ruler is applied. */
+function builtPiece(kind: StreetPieceKind, anchor: Anchor): readonly KitInstance[] {
   switch (kind) {
     case 'traffic-light':
       return trafficLight(anchor);
@@ -590,11 +589,7 @@ function axesOf(street: StreetSegment): {
 }
 
 /** A point on a street, `along` metres from its start and `out` across it. */
-function onStreet(
-  street: StreetSegment,
-  along: number,
-  out: number,
-): { x: number; z: number } {
+function onStreet(street: StreetSegment, along: number, out: number): { x: number; z: number } {
   const axes = axesOf(street);
   const base = axes.from + along;
   return {
@@ -692,10 +687,10 @@ export function streetFurniture(layout: DistrictLayout): readonly KitInstance[] 
         z: axes.across.z * -side,
       };
       out.push(
-        ...streetPiece(
-          (index + endIndex) % 2 === 0 ? 'sign-round' : 'sign-triangle',
-          { ...at, rotationY: facing(outVec.x, outVec.z) },
-        ),
+        ...streetPiece((index + endIndex) % 2 === 0 ? 'sign-round' : 'sign-triangle', {
+          ...at,
+          rotationY: facing(outVec.x, outVec.z),
+        }),
       );
     });
 

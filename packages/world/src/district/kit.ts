@@ -12,7 +12,7 @@
  * Still pure data: no three.js in this file.
  */
 
-import { MARKET_STALL, STREET_LAMP } from '@roomate/content';
+import { BUILD_SCALE, MARKET_STALL, STREET_LAMP } from '@roomate/content';
 import type { BuildingRecord, DistrictLayout, DressingRecord, Facing } from './types.js';
 import { rotationOf } from './generate.js';
 
@@ -78,6 +78,29 @@ export interface KitInstance {
    * window on every device and the same window every night.
    */
   readonly glowPhase?: number;
+}
+
+/**
+ * Grow a built prop about its own base, so it stands on the city's ruler.
+ *
+ * `y` and the three sizes scale straight; `x` and `z` scale about the point
+ * the prop was placed at, so a stall's canopy stays over its own counter and
+ * a lamp's arm stays over its own post. The prop does not move.
+ */
+export function onRuler(
+  at: { readonly x: number; readonly z: number },
+  parts: readonly KitInstance[],
+): readonly KitInstance[] {
+  if (BUILD_SCALE === 1) return parts;
+  return parts.map((part) => ({
+    ...part,
+    x: at.x + (part.x - at.x) * BUILD_SCALE,
+    z: at.z + (part.z - at.z) * BUILD_SCALE,
+    y: part.y * BUILD_SCALE,
+    sx: part.sx * BUILD_SCALE,
+    sy: part.sy * BUILD_SCALE,
+    sz: part.sz * BUILD_SCALE,
+  }));
 }
 
 /** How much of a building is drawn, by how far away it is. */
@@ -753,7 +776,7 @@ function lampParts(item: DressingRecord, near: boolean, metal: string): readonly
  * matrices and not one extra draw call: measured at 21 calls before and 21
  * after, with 224 more boxes in them.
  */
-export function dressingParts(
+function builtDressing(
   item: DressingRecord,
   tier: LodTier,
   trunk: string,
@@ -863,6 +886,35 @@ export function dressingParts(
     default:
       return [];
   }
+}
+
+/**
+ * The same, stood on the city's ruler.
+ *
+ * Every dimension above is authored in the kit's own metres, which were set
+ * against a townsperson of about 1.31 m. The city now has one ruler and its
+ * commonest person stands at `TOWNSPERSON_HEIGHT_M`, so a prop is grown
+ * about its own base by `BUILD_SCALE` on the way out: taller, wider and
+ * deeper in the same proportion, standing in the same place on the same
+ * pavement.
+ *
+ * It is done here, once, rather than by multiplying a hundred authored
+ * numbers. Nothing above changes, so every ratio the prop tests hold — a
+ * counter at 53% of the keeper behind it, a bench seat at 26% of the
+ * shortest hip — comes out at the number it came out at before, which is
+ * what proves the ruler moved and the proportions did not.
+ *
+ * Only what stands on the ground is scaled. The streets, the pavements and
+ * the buildings keep their metres: a storey was already 3.0 to 3.3 m, which
+ * is a real storey, and the people were the ones out of scale with it.
+ */
+export function dressingParts(
+  item: DressingRecord,
+  tier: LodTier,
+  trunk: string,
+  metal: string,
+): readonly KitInstance[] {
+  return onRuler(item, builtDressing(item, tier, trunk, metal));
 }
 
 /** One painted ladder across one carriageway, a stride back from a junction. */

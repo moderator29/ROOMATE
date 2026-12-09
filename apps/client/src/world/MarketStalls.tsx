@@ -12,7 +12,7 @@
  */
 
 import { useMemo } from 'react';
-import { MARKET_STALL } from '@roomate/content';
+import { BUILD_SCALE, MARKET_STALL_BUILT } from '@roomate/content';
 import {
   facingRadians,
   type DistrictLayout,
@@ -57,7 +57,7 @@ export function MarketStalls({ layout, market }: MarketStallsProps): React.JSX.E
        * counter drawn through them. That is the frame at
        * `docs/screens/street/day-market-stalls-844x390.png`.
        */
-      const back = MARKET_STALL.depth / 2 + MARKET_STALL.setbackM;
+      const back = MARKET_STALL_BUILT.depth / 2 + MARKET_STALL_BUILT.setbackM;
       const localX = stall.stand.x + Math.sin(stall.stand.facing) * back;
       const localZ = stall.stand.z + Math.cos(stall.stand.facing) * back;
       const x = hall.x + localX * cos + localZ * sin;
@@ -66,26 +66,26 @@ export function MarketStalls({ layout, market }: MarketStallsProps): React.JSX.E
       stalls.push({
         part: 'stall',
         x,
-        y: MARKET_STALL.height / 2,
+        y: MARKET_STALL_BUILT.height / 2,
         z,
         rotationY: angle,
         tiltX: 0,
-        sx: MARKET_STALL.width,
-        sy: MARKET_STALL.height,
-        sz: MARKET_STALL.depth,
+        sx: MARKET_STALL_BUILT.width,
+        sy: MARKET_STALL_BUILT.height,
+        sz: MARKET_STALL_BUILT.depth,
         colour: layout.def.palette.trim,
       });
       awnings.push({
         part: 'awning',
         x,
-        y: MARKET_STALL.awningHeight,
+        y: MARKET_STALL_BUILT.awningHeight,
         z,
         rotationY: angle,
         /* Leaning out over the counter, the way a stall's canopy does. */
-        tiltX: MARKET_STALL.awningTilt,
-        sx: MARKET_STALL.awningWidth,
-        sy: 0.14,
-        sz: MARKET_STALL.awningDepth,
+        tiltX: MARKET_STALL_BUILT.awningTilt,
+        sx: MARKET_STALL_BUILT.awningWidth,
+        sy: 0.14 * BUILD_SCALE,
+        sz: MARKET_STALL_BUILT.awningDepth,
         colour,
       });
       /*
@@ -95,17 +95,17 @@ export function MarketStalls({ layout, market }: MarketStallsProps): React.JSX.E
        */
       /* Out of the stall's front, towards the street: the same convention
          the kit uses, where `v` is positive out of a building's face. */
-      const front = MARKET_STALL.depth / 2 + MARKET_STALL.valanceProud;
+      const front = MARKET_STALL_BUILT.depth / 2 + MARKET_STALL_BUILT.valanceProud;
       stalls.push({
         part: 'stall',
         x: x + Math.sin(angle) * front,
-        y: MARKET_STALL.valanceDrop / 2,
+        y: MARKET_STALL_BUILT.valanceDrop / 2,
         z: z + Math.cos(angle) * front,
         rotationY: angle,
         tiltX: 0,
-        sx: MARKET_STALL.width - 0.1,
-        sy: MARKET_STALL.valanceDrop,
-        sz: 0.06,
+        sx: MARKET_STALL_BUILT.width - 0.1 * BUILD_SCALE,
+        sy: MARKET_STALL_BUILT.valanceDrop,
+        sz: 0.06 * BUILD_SCALE,
         colour,
       });
       /*
@@ -115,18 +115,18 @@ export function MarketStalls({ layout, market }: MarketStallsProps): React.JSX.E
        * batches: two more matrices a stall and no draw call.
        */
       for (const side of [-1, 1] as const) {
-        const alongU = side * (MARKET_STALL.width / 2 - MARKET_STALL.legThick);
-        const outV = MARKET_STALL.depth / 2;
+        const alongU = side * (MARKET_STALL_BUILT.width / 2 - MARKET_STALL_BUILT.legThick);
+        const outV = MARKET_STALL_BUILT.depth / 2;
         legs.push({
           part: 'post',
           x: x + alongU * cos + Math.sin(angle) * outV,
-          y: MARKET_STALL.awningHeight / 2,
+          y: MARKET_STALL_BUILT.awningHeight / 2,
           z: z - alongU * sin + Math.cos(angle) * outV,
           rotationY: angle,
           tiltX: 0,
-          sx: MARKET_STALL.legThick,
-          sy: MARKET_STALL.awningHeight,
-          sz: MARKET_STALL.legThick,
+          sx: MARKET_STALL_BUILT.legThick,
+          sy: MARKET_STALL_BUILT.awningHeight,
+          sz: MARKET_STALL_BUILT.legThick,
           colour: layout.def.palette.trim,
         });
       }

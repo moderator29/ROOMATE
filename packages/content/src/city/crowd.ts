@@ -799,3 +799,56 @@ export const CROWD_LOOKS = {
   height: { min: 0.88, max: 1.14 },
   girth: { min: 0.9, max: 1.12 },
 } as const;
+
+/**
+ * The city's ruler: how tall its commonest person stands, in metres.
+ *
+ * One number, because the city had two. The flat's raccoon is scaled by
+ * `CAMERA_READABILITY.characterHeight`, which the founder raised to 1.6 m so
+ * he reads at the fixed three-quarter camera. The street's people were never
+ * on that ruler: the crowd figure is authored a little over a metre tall at
+ * scale 1 (`FIGURE` in `world/life/body.ts`), the commonest kind takes 1.1 of
+ * it, and the result is a townsperson of about 1.31 m. The same player walked
+ * out of his front door and became a head taller than everyone on the
+ * pavement, and met the market counter at his hip.
+ *
+ * The buildings were already on the taller ruler and nobody noticed: a storey
+ * is 3.0 to 3.3 m (`district/generate.ts`), which is a real storey for a real
+ * adult. Against 1.31 m people that is 2.5 storeys a person, which is why a
+ * street of them read as a model village. Against 1.6 it is 1.9, and a real
+ * street is 1.8.
+ *
+ * So the people come up to meet the player and the architecture, and
+ * everything they stand beside comes with them. `BUILD_SCALE` is the factor
+ * that does it, and it is arithmetic rather than taste: the figure's own
+ * height times the commonest kind's `heightScale` is what a townsperson is
+ * now, and this is what multiplies it to `TOWNSPERSON_HEIGHT_M`.
+ *
+ * Everything the street builds is scaled by it about its own base, so no
+ * authored dimension changes and every ratio a test holds a prop to — a
+ * counter at 53% of the keeper behind it, a bench seat at 26% — is the same
+ * number afterwards as before. That is the proof the ruler moved and the city
+ * did not: `streetFurniture.test.ts`, `streetProps.test.ts` and
+ * `marketStall.test.ts` all measure against the people walking past.
+ */
+export const TOWNSPERSON_HEIGHT_M = 1.6;
+
+/**
+ * What a townsperson stands at today, before the ruler is applied: the
+ * figure's own soles-to-crown at scale 1 times the commonest kind's build.
+ *
+ * Written here rather than imported because `packages/content` is pure and
+ * the figure's geometry lives in the client. `body.test.ts` holds the client
+ * to this number, so the two cannot drift apart in silence.
+ */
+export const FIGURE_HEIGHT_M = 1.19;
+
+/** The commonest kind's build, which is the one the ruler is set by. */
+export const COMMONEST_BUILD = 1.1;
+
+/**
+ * The factor every person and everything they stand beside is scaled by.
+ *
+ * 1.6 / (1.19 x 1.1) = 1.222.
+ */
+export const BUILD_SCALE = TOWNSPERSON_HEIGHT_M / (FIGURE_HEIGHT_M * COMMONEST_BUILD);

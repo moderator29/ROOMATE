@@ -17,6 +17,9 @@
  * number. So the prop is set back from the spot by half its own depth and
  * a little more, and the spot stays where the rules already put it.
  */
+
+import { BUILD_SCALE } from './crowd.js';
+
 export const MARKET_STALL = {
   /**
    * The counter, in metres: along the front, up, and front to back.
@@ -77,6 +80,39 @@ export const MARKET_STALL = {
    */
   valanceDrop: 0.42,
   valanceProud: 0.05,
+} as const;
+
+/**
+ * The stall as it really stands on the pavement, with the city's ruler on.
+ *
+ * Every number above is authored in the kit's own metres, which were set
+ * against a townsperson of about 1.31 m. The city has one ruler now
+ * (`BUILD_SCALE`), so the stall grows with the people who use it: the
+ * counter stays at the keeper's hip and the canopy stays over the tallest
+ * head, because the proportion never changed, only the metre did.
+ *
+ * It is derived once, here, because two places build a stall from these
+ * numbers and they must agree to the centimetre: the renderer
+ * (`world/MarketStalls.tsx`) and the ground the crowd stands on
+ * (`district/crowdGround.ts`), which pushes a body out of a stall's box and
+ * puts the keeper behind it. The last time those two disagreed about where
+ * a stall's face was, the keeper stood in the gutter and the shoppers
+ * queued inside the counter.
+ *
+ * `awningTilt` is an angle, so it is not scaled.
+ */
+export const MARKET_STALL_BUILT = {
+  width: MARKET_STALL.width * BUILD_SCALE,
+  height: MARKET_STALL.height * BUILD_SCALE,
+  depth: MARKET_STALL.depth * BUILD_SCALE,
+  setbackM: MARKET_STALL.setbackM * BUILD_SCALE,
+  awningWidth: MARKET_STALL.awningWidth * BUILD_SCALE,
+  awningDepth: MARKET_STALL.awningDepth * BUILD_SCALE,
+  awningHeight: MARKET_STALL.awningHeight * BUILD_SCALE,
+  awningTilt: MARKET_STALL.awningTilt,
+  legThick: MARKET_STALL.legThick * BUILD_SCALE,
+  valanceDrop: MARKET_STALL.valanceDrop * BUILD_SCALE,
+  valanceProud: MARKET_STALL.valanceProud * BUILD_SCALE,
 } as const;
 
 export const MARKET_ROW_MARKET = {

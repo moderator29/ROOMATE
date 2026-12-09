@@ -24,13 +24,20 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import { CROWD_KINDS } from '@roomate/content';
+import { BUILD_SCALE, CROWD_KINDS } from '@roomate/content';
 import { dressingParts, type DressingKind, type DressingRecord } from '@roomate/world';
 import { FIGURE } from './life/body.ts';
 
 /** How tall one of the crowd stands, at its kind's own scale, in metres. */
+/*
+ * How tall somebody of that build stands on the pavement, with the city's
+ * ruler applied. `BUILD_SCALE` is the whole point: the figure is authored a
+ * little over a metre tall and the street's people are scaled up to the
+ * ruler the flat's raccoon and the architecture already use, so a prop is
+ * measured against the person who will really stand beside it.
+ */
 function heightOf(scale: number): number {
-  return (FIGURE.headY + FIGURE.headRadius) * scale;
+  return (FIGURE.headY + FIGURE.headRadius) * scale * BUILD_SCALE;
 }
 
 /**
@@ -53,7 +60,14 @@ const TALLEST = Math.max(...CROWD_KINDS.map((kind) => heightOf(kind.heightScale)
  * 0.45 m was. The figure's constants scale together, so the hip is the
  * body's own hip joint taken at that kind's scale.
  */
-const SHORTEST_HIP = (FIGURE.bodyY + FIGURE.hipY) * (SHORTEST / heightOf(1));
+/*
+ * `SHORTEST / heightOf(1)` is a ratio of two ruler-scaled heights, so the
+ * ruler cancels out of it and the hip comes back in the figure's own metres.
+ * The seat it is compared against is a real prop on a real pavement, so the
+ * ruler goes back on here. Without it the test asks a 0.42 m seat to fit
+ * under a hip measured on the old, smaller person.
+ */
+const SHORTEST_HIP = (FIGURE.bodyY + FIGURE.hipY) * (SHORTEST / heightOf(1)) * BUILD_SCALE;
 
 function record(kind: DressingKind): DressingRecord {
   return { id: `${kind}-1`, kind, x: 0, z: 0, rotationY: 0, scale: 1, colour: '#8a7d6a' };

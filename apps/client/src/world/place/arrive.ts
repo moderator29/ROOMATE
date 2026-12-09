@@ -23,12 +23,33 @@ import {
   type Landing,
   type Mouth,
 } from '@roomate/world';
+import { MARKET_ROW_LAYOUT, streetDoorstep } from '../marketRow.ts';
 
 /** Built once. The world is data and it never changes while the tab is open. */
 export const WORLD = worldGraphFrom(SEED_PLACES);
 
 /** Every place the game can actually draw an interior for. */
 export const WALKABLE: readonly string[] = Object.keys(INTERIORS);
+
+/**
+ * The doorstep a street portal comes out on.
+ *
+ * Outdoors there is no interior and no object table, so a counterpart
+ * portal's `objectId` names a generated building instead. The building knows
+ * where its own door is, which beats anything a place file could declare —
+ * and it is why walking out of a shop now puts the player outside that shop
+ * rather than outside their own front door.
+ */
+function doorstepFor(portal: PortalDef): Landing | null {
+  const back = counterpartOf(portal);
+  if (back === null) return null;
+  if (interiorAt(back.from) !== null) return null;
+  const building = MARKET_ROW_LAYOUT.buildings.find(
+    (candidate) => candidate.landmarkId === back.objectId,
+  );
+  if (building === undefined) return null;
+  return streetDoorstep(back.objectId);
+}
 
 function mouthOf(portal: PortalDef): Mouth | null {
   const back = counterpartOf(portal);
@@ -50,6 +71,7 @@ function mouthOf(portal: PortalDef): Mouth | null {
  */
 export function landingFor(portal: PortalDef, outdoor?: Landing): Landing {
   if (portal.to === null) return { x: 0, z: 0, facing: 0 };
-  const fallback = outdoor ?? placeArrival(WORLD, placeId(...portal.to.split('/')));
+  const fallback =
+    outdoor ?? doorstepFor(portal) ?? placeArrival(WORLD, placeId(...portal.to.split('/')));
   return arriveThrough(mouthOf(portal), fallback);
 }

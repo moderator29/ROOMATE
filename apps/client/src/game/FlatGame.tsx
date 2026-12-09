@@ -51,7 +51,6 @@ import { playSound } from '../audio/index.ts';
 import { AdaptiveQuality } from '../perf/AdaptiveQuality.tsx';
 import { perfStats } from '../perf/stats.ts';
 import { StreetScene } from '../world/StreetScene.tsx';
-import { streetDoorstep } from '../world/marketRow.ts';
 import { PlaceTitle } from '../world/place/PlaceTitle.tsx';
 import { PlaceTransition } from '../world/place/PlaceTransition.tsx';
 import { usePlace } from '../world/place/placeStore.ts';
@@ -70,6 +69,8 @@ import { FocusRing } from './FocusRing.tsx';
 import { PropAnimator } from './PropAnimator.tsx';
 import { TagProjector } from './TagProjector.tsx';
 import { ReactionLayer } from '../hud/ReactionLayer.tsx';
+import { FloorMarks } from '../scene/feel/FloorMarks.tsx';
+import { DoorSpill } from '../scene/feel/DoorSpill.tsx';
 import { WorldTagLayer } from './WorldTagLayer.tsx';
 import { GameApiProvider } from './GameApiContext.tsx';
 import { useGame } from './useGame.ts';
@@ -166,10 +167,10 @@ export function FlatGame({
    * put them here worked out.
    *
    * Outside, that is still the generated building's own doorstep rather than
-   * anything a place file declares — the crossing passes `streetDoorstep()`
-   * in when it takes the street portal. It is no longer forced here, because
-   * travelling from the map arrives at a different door on the same street,
-   * and forcing it sent every street arrival to Number 14. (Lane J.)
+   * anything a place file declares — `landingFor` works it out from the
+   * portal that leads back. It is not forced here, because travelling from
+   * the map arrives at a different door on the same street, and forcing it
+   * sent every street arrival to Number 14. (Lane J.)
    */
   const here = landing;
   const start: MoverState = { x: here.x, z: here.z, facing: here.facing, speed: 0 };
@@ -361,11 +362,15 @@ export function FlatGame({
         return;
       }
       playSound('confirm');
-      take(
-        portal,
-        performance.now(),
-        portal.to === SEED_DISTRICT ? streetDoorstep() : landingFor(portal),
-      );
+      /*
+       * Where a crossing lands is `landingFor`'s business, street or not.
+       * This used to force every portal into the district onto Number 14's
+       * doormat, so walking out of the grocer — or out of the venue on
+       * Fairlight Square, sixty metres away — put the player back outside
+       * their own front door. `landingFor` now asks the counterpart portal
+       * which building it names and uses that building's own doorstep.
+       */
+      take(portal, performance.now(), landingFor(portal));
     },
     [take, refuse, clock.minuteOfDay],
   );
@@ -419,6 +424,16 @@ export function FlatGame({
               <PropAnimator />
               <FocusRing />
               <StandSpot />
+              {/*
+                Lesson 9 of the experience references: at a raised camera the
+                floor is most of what you can see, so a raccoon who is busy
+                stands in a mark. `scene/feel/FloorMarks.tsx` says what each
+                one costs.
+              */}
+              <FloorMarks focusRef={focus} />
+              {/* The warm patch an open fridge throws across the tiles:
+                  `docs/TODO.md` §02.7, the half that was never built. */}
+              <DoorSpill objects={interior.objects} />
             </>
           ) : null}
           {/*

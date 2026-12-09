@@ -35,7 +35,8 @@ import { debugEnabled } from '../perf/stats.ts';
 import { AdaptiveQuality } from '../perf/AdaptiveQuality.tsx';
 import { perfStats } from '../perf/stats.ts';
 import { DistrictView } from './DistrictView.tsx';
-import { HOME_LANDMARK, MARKET_ROW_LAYOUT } from './marketRow.ts';
+import { HOME_LANDMARK, MARKET_ROW_LAYOUT, MARKET_ROW_OBSTACLES } from './marketRow.ts';
+import { SquareView } from './SquareView.tsx';
 import { useGarage } from '../state/garage.ts';
 import { usePlace } from './place/placeStore.ts';
 import { useDriving } from '../state/driving.ts';
@@ -358,6 +359,11 @@ export function StreetScene({
           viewerRef={viewer}
         />
         <MarketStalls layout={MARKET_ROW_LAYOUT} market={MARKET_ROW_MARKET} />
+        {/*
+        Fairlight Square: the park and the venue's terrace, drawn only
+        while somebody is near enough to see them.
+      */}
+        <SquareView layout={MARKET_ROW_LAYOUT} viewerRef={viewer} />
         <VenueCounters layout={MARKET_ROW_LAYOUT} />
         <CityLife
           layout={MARKET_ROW_LAYOUT}
@@ -387,7 +393,7 @@ export function StreetScene({
           characterId={characterId}
           start={start}
           arrivals={arrivals}
-          obstacles={MARKET_ROW_LAYOUT.obstacles}
+          obstacles={MARKET_ROW_OBSTACLES}
           input={walking}
           onMove={onMove}
           rideRef={ride}
@@ -402,7 +408,7 @@ export function StreetScene({
           <DriveSeat
             vehicle={riding}
             input={input}
-            obstacles={MARKET_ROW_LAYOUT.obstacles}
+            obstacles={MARKET_ROW_OBSTACLES}
             drivenRef={driven}
             rideRef={ride}
             focusRef={focusRef}

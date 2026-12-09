@@ -82,15 +82,15 @@ founder repeating himself.
 | # | His ask | Status |
 |---|---|---|
 | 1 | Create Your Raccoon like the board: one dense panel, many options | **Done.** Name + dice, Raccoon row (18 raccoons), Accessories (two rows), Personality and Build steppers, Start game. Fits 780x360. Style and Bottoms rows were **removed**: clothes are baked into every model, so a picked top could not show. Outfit = which raccoon. |
-| 2 | Preview faces front, head visible, real pose | **Done** for 17 models. **The remade Boss turns about 70° sideways** in `docs/screens/cast/lineup.png`: fix in flight (World lane). |
-| 3 | No chain on the Boss; accessories as options | **Done.** The Boss was remade chain-free (Meshy). The accessory picks fit each model's own head (`?weargrid=` grid). **In flight:** hide eye-slot items for models with baked glasses (Boss, nurse, student). |
+| 2 | Preview faces front, head visible, real pose | **Done** for all 18. The remade Boss's neck and head are held steady and his glances damped (`c4da7de`); `docs/screens/cast/lineup.png`. |
+| 3 | No chain on the Boss; accessories as options | **Done.** The Boss was remade chain-free (Meshy). The accessory picks fit each model's own head (`?weargrid=` grid). Models with baked eyewear hide eye-slot items in the creator, never draw them in game, and the shop marks them "Won't show on your raccoon" (`c4da7de`, `55f559d`). |
 | 4 | Rounded-square buttons | **Done** across menus, HUD and creator. |
 | 5 | Your Journey card | **Done** (Day N/30, Health/Hunger/Sanity %, Aspiration, Achievements N/10). |
 | 6 | Landlord and roommate confrontations in normal play | **Done.** Pizza confrontation and eviction notice with numbered choices; specs prove they fire in play. |
 | 7–9 | Chat over the head, voice notes, live proximity voice | **Done**, proven with two browsers on production builds. Mic off by default; mute/report one tap. |
 | 10 | Background sound, many kinds, no clicks | **Done.** 121 licensed sounds, beds by place and hour, music slider. No hospital-specific bed yet. |
 | 11 | "Characters are stiff"; crowd were boxes | **Done.** Townsfolk are the cast's real raccoons with LOD; breathing idle, glances, walk with head level; crowd spaced, mixed, in groups; walking toward the camera fixed in all 8 directions. |
-| 12 | Hospital ready | **Mostly done.** The Mend: content, sim rules (treatment, pharmacy, wake-up bill), clinic props, nurse keeper, on the map and reachable. Needs a final look and screenshots. |
+| 12 | Hospital ready | **Mostly done.** The Mend: content, sim rules (treatment, pharmacy, wake-up bill), clinic props, nurse keeper, on the map and reachable; `venues.spec` green. **In flight:** street front (canopy, roundel, kerb sign), then screenshots. |
 | 13 | Send money to people | **Wired, not proven end to end.** Needs `SUPABASE_URL` and `SUPABASE_ANON_KEY` on Railway plus two signed-in accounts. |
 | 14 | Multiplayer: he only connects Railway + Vercel | **Ready.** `docs/DEPLOY.md` §0, 8 click-only steps. Nobody has deployed. **In flight:** the multiplayer flat still shows the old button layout and must use the new HUD (People lane). |
 | 15 | "Make the city real": roads, second district, school, public office, park, bus stops | **NOT STARTED.** One district only (Market Row). The client is hard-wired to `MARKET_ROW_LAYOUT` in `StreetScene.tsx`, `FlatGame.tsx`, `usePortals.ts`, `arrive.ts`, `useCounter.ts`, `map/travelWorld.ts`, so add a district-by-place lookup first. Roads kit is mostly in `packages/world/src/district/street.ts`. The public office's first job: issue a paper (document data exists; nothing issues one). |
@@ -109,7 +109,7 @@ founder repeating himself.
 |---|---|---|
 | Look & screens | **Finished.** Final report delivered. | — |
 | People & play | Finished its queue; **resumed** for one job. | Put the multiplayer flat and street on the same HUD as solo play (corners, action bar, Go), re-shoot chat and multiplayer at 4 sizes, check `hud-layout.spec` still passes. |
-| World & characters | **Running.** | Boss facing fix; eyewear flag; full `venues.spec` run; then hospital final look, every sheet kit, then **the city (item 15)**. |
+| World & characters | **Running.** | Done: Boss facing, eyewear rule, `venues.spec` green, 18 playable. Now: hospital front, then every sheet kit, then **the city (item 15)**. |
 
 **If you are a new session and these lanes are gone:** run `git log --oneline -30`
 for what landed, and `git status` for half-finished files. A lane that died

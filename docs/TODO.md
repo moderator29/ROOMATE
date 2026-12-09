@@ -12,7 +12,7 @@ Read `docs/HANDOFF.md` with this. Three lanes at most, ever.
 
 **Done on 9 Dec**
 - [x] Create Your Raccoon: one dense panel, 18 raccoons, accessories, Personality and Build, fits 780x360
-- [x] Preview faces front (17 of 18; the Boss is in flight, below)
+- [x] Preview faces front, all 18 (the Boss's neck held steady, `c4da7de`)
 - [x] The Boss was remade without the chain; chain, caps, glasses and headphones are accessories
 - [x] Rounded-square buttons everywhere; `shell-fit.spec` bans capsules
 - [x] All 25 menu screens fit a phone held sideways
@@ -26,12 +26,13 @@ Read `docs/HANDOFF.md` with this. Three lanes at most, ever.
 - [x] Townsfolk are real raccoons with LOD, spaced and mixed; no stiff motion; walking toward the camera fixed
 - [x] Meshy: 6 older models upgraded to 10 clips; 10 roster characters made; Boss remade (1047 of 1100 credits)
 - [x] Hospital "The Mend": rules, clinic props, nurse keeper, on the map
+- [x] Roster complete: 18 playable raccoons, landlord story-only (`08cb19e`, `6df4ff9`); lineup in `docs/screens/cast/lineup.png`
+- [x] Eyewear rule: creator hides eye-slot items on models with baked eyewear, the renderer never draws them, the shop says "Won't show on your raccoon" (`c4da7de`, `55f559d`)
+- [x] `venues.spec` green on phone; counters and portals read live from the layout (`5ad629e`)
 
 **In flight when the last session ended**
-- [~] The remade Boss faces about 70° sideways: re-tune his facing (World)
-- [~] Hide eye-slot accessories for models with baked glasses: Boss, nurse, student (World)
 - [~] Multiplayer flat and street on the new HUD layout (People)
-- [~] Full `venues.spec` run on a quiet tree (World)
+- [~] The Mend front: canopy, roundel with heart, kerb blade sign (World)
 
 **Next, in order**
 - [ ] CLAUDE.md §9 re-audit by a fresh reviewer over everything since `760193f`

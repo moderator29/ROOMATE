@@ -8,16 +8,25 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import { MARKET_ROW, MARKET_ROW_MARKET, VENUES, VENUE_STOP_KIND } from '@roomate/content';
+import {
+  CROWD,
+  MARKET_ROW,
+  MARKET_ROW_MARKET,
+  MARKET_STALL,
+  VENUES,
+  VENUE_STOP_KIND,
+} from '@roomate/content';
 import {
   createCrowd,
   outOfBlocks,
+  queueSpot,
   stationOpenAt,
   stepCrowd,
   type SimClock,
 } from '@roomate/sim';
 import { generateDistrict } from './generate.js';
 import { crowdGroundFor } from './crowdGround.js';
+import { districtSurfaceAt } from './surface.js';
 
 const layout = generateDistrict(MARKET_ROW);
 const ground = crowdGroundFor(layout, MARKET_ROW_MARKET);
@@ -52,21 +61,49 @@ describe('the crowd ground', () => {
     expect(counters.length).toBeGreaterThan(MARKET_ROW_MARKET.stalls.length);
   });
 
-  it('stands the queue in front of a stall counter rather than inside it', () => {
-    // The serving spot in `packages/content` is on the counter: it is where
-    // a purchase happens, not where a body fits. Every stall station has to
-    // sit further from the hall than that spot does.
-    const hall = layout.buildings.find((building) => building.landmarkId === 'market-hall');
-    expect(hall).toBeDefined();
+  /**
+   * The whole stall, on the paving it actually has.
+   *
+   * This used to assert that a stall's station stood *further from the
+   * hall* than its serving spot, which was the old arrangement and the
+   * wrong one: the renderer put the counter on the street side of the
+   * spot, so "further out" meant inside the counter and, for the fourth
+   * stall, in the road. The hall's frontage is 2.4 m of pavement, and the
+   * only thing worth asserting is that everybody the stall puts on it is
+   * standing on it — the keeper behind the counter, the customer at it,
+   * and the back of the longest queue the simulation will form.
+   */
+  it('stands a whole stall — keeper, customer and queue — on the pavement', () => {
     for (const stall of MARKET_ROW_MARKET.stalls) {
       const found = station(`stall-${stall.id}`);
       expect(found, `${stall.id} has no station`).toBeDefined();
-      if (found === undefined || hall === undefined) continue;
-      const out = Math.hypot(found.x - hall.x, found.z - hall.z);
-      const spot = Math.hypot(stall.stand.x, stall.stand.z);
-      // The counter is 1.5 m deep, centred on the spot, so its near face
-      // is 0.75 m out; a figure needs its own half-depth past that.
-      expect(out, `${stall.id} queues inside the stall`).toBeGreaterThan(spot + 1.05);
+      if (found === undefined) continue;
+      expect(districtSurfaceAt(layout, found.x, found.z), `${stall.id}: the spot`).toBe('pavement');
+      const keeper = found.keeper;
+      expect(keeper, `${stall.id} has nobody behind it`).toBeDefined();
+      if (keeper !== undefined) {
+        expect(districtSurfaceAt(layout, keeper.x, keeper.z), `${stall.id}: the keeper`).toBe(
+          'pavement',
+        );
+        /* Behind the counter, not standing in it and not inside the hall. */
+        const back = Math.hypot(keeper.x - found.x, keeper.z - found.z);
+        expect(back, `${stall.id}: the keeper is on the counter`).toBeGreaterThan(
+          MARKET_STALL.setbackM + MARKET_STALL.depth,
+        );
+      }
+      const last = queueSpot(found, CROWD.queue.maxLength - 1);
+      expect(districtSurfaceAt(layout, last.x, last.z), `${stall.id}: the back of the queue`).toBe(
+        'pavement',
+      );
+      /* And nobody in the queue is standing inside the counter. */
+      for (let place = 0; place < CROWD.queue.maxLength; place += 1) {
+        const at = queueSpot(found, place);
+        const clear = outOfBlocks(ground.blocks, at.x, at.z);
+        expect(
+          Math.hypot(clear.x - at.x, clear.z - at.z),
+          `${stall.id}: place ${place} is inside something`,
+        ).toBeLessThan(0.001);
+      }
     }
   });
 
@@ -97,12 +134,20 @@ describe('the crowd ground', () => {
 
   it('puts a named keeper behind every counter a player can buy from', () => {
     const kept = ground.stations.filter((candidate) => candidate.keeper !== undefined);
-    // One per trading venue, and never one per stall: the market's four
-    // counters share a keeper, and four of the same person is a copy.
-    // Counted off the venue table rather than typed, so adding a door to
-    // the Row is one edit and not two.
-    expect(kept.length).toBe(VENUES.length);
-    expect(kept.filter((candidate) => candidate.id.startsWith('stall-')).length).toBe(0);
+    /*
+     * One per trading door, plus one per market stall — and the market
+     * hall's own door loses its keeper, because that keeper is now out on
+     * the crates. Four counters sharing one keeper meant the keeper stood
+     * at none of them: the crowd queued at empty tables, which is what
+     * `day-market-stalls-844x390.png` of 8 December photographs.
+     */
+    expect(kept.length).toBe(VENUES.length - 1 + MARKET_ROW_MARKET.stalls.length);
+    expect(kept.filter((candidate) => candidate.id.startsWith('stall-')).length).toBe(
+      MARKET_ROW_MARKET.stalls.length,
+    );
+    /* And no raccoon is in two places at once. */
+    const faces = kept.map((candidate) => candidate.keeper?.id);
+    expect(new Set(faces).size).toBe(faces.length);
     for (const candidate of kept) {
       const keeper = candidate.keeper;
       expect(keeper).toBeDefined();

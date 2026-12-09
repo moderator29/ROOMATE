@@ -30,6 +30,14 @@ export interface MarketStall {
   readonly priceMultiplier: number;
   /** Where a raccoon stands to be served, in district metres. */
   readonly stand: { readonly x: number; readonly z: number; readonly facing: number };
+  /**
+   * Who keeps this counter, as a key into `KEEPERS` in `packages/content`.
+   *
+   * Optional, because a market is a market without one and the engine must
+   * not require a cast. `crowdGroundFor` reads it and stands them behind
+   * the counter; nothing in the purchase rules looks at it.
+   */
+  readonly keeperId?: string;
 }
 
 export interface MarketDef {

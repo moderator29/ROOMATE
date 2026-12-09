@@ -27,11 +27,16 @@ interface MarketStallsProps {
 }
 
 export function MarketStalls({ layout, market }: MarketStallsProps): React.JSX.Element | null {
-  const instances = useMemo<{ stalls: KitInstance[]; awnings: KitInstance[] }>(() => {
+  const instances = useMemo<{
+    stalls: KitInstance[];
+    awnings: KitInstance[];
+    legs: KitInstance[];
+  }>(() => {
     const hall = layout.buildings.find((building) => building.venue?.ref === market.id);
     const stalls: KitInstance[] = [];
     const awnings: KitInstance[] = [];
-    if (hall === undefined) return { stalls, awnings };
+    const legs: KitInstance[] = [];
+    if (hall === undefined) return { stalls, awnings, legs };
 
     const angle = facingRadians(hall.facing);
     const sin = Math.sin(angle);
@@ -43,11 +48,18 @@ export function MarketStalls({ layout, market }: MarketStallsProps): React.JSX.E
        * The counter stands behind the serving spot, not on it: `stand` is
        * where a purchase happens and a raccoon written onto it is inside
        * the stall to the waist. Half the counter's depth and a little
-       * more, measured back along the way the customer faces.
+       * more, measured **along the way the customer faces** — which is
+       * towards the hall, because they are facing the person serving them.
+       *
+       * The sign was the other way round until 9 December, which put the
+       * counter on the street side of the spot: the keeper then stood
+       * inside the hall and the crowd queued in the gutter, with the
+       * counter drawn through them. That is the frame at
+       * `docs/screens/street/day-market-stalls-844x390.png`.
        */
       const back = MARKET_STALL.depth / 2 + MARKET_STALL.setbackM;
-      const localX = stall.stand.x - Math.sin(stall.stand.facing) * back;
-      const localZ = stall.stand.z - Math.cos(stall.stand.facing) * back;
+      const localX = stall.stand.x + Math.sin(stall.stand.facing) * back;
+      const localZ = stall.stand.z + Math.cos(stall.stand.facing) * back;
       const x = hall.x + localX * cos + localZ * sin;
       const z = hall.z - localX * sin + localZ * cos;
       const colour = colours[index % colours.length] ?? layout.def.palette.trim;
@@ -76,16 +88,58 @@ export function MarketStalls({ layout, market }: MarketStallsProps): React.JSX.E
         sz: MARKET_STALL.awningDepth,
         colour,
       });
+      /*
+       * The cloth across the front of the counter, in the canopy's own
+       * colour, so a stall is one object rather than a white slab with a
+       * coloured shelf floating over it.
+       */
+      /* Out of the stall's front, towards the street: the same convention
+         the kit uses, where `v` is positive out of a building's face. */
+      const front = MARKET_STALL.depth / 2 + MARKET_STALL.valanceProud;
+      stalls.push({
+        part: 'stall',
+        x: x + Math.sin(angle) * front,
+        y: MARKET_STALL.valanceDrop / 2,
+        z: z + Math.cos(angle) * front,
+        rotationY: angle,
+        tiltX: 0,
+        sx: MARKET_STALL.width - 0.1,
+        sy: MARKET_STALL.valanceDrop,
+        sz: 0.06,
+        colour,
+      });
+      /*
+       * And the two legs that hold the canopy up, at the counter's front
+       * corners. A canopy on nothing is the loudest unfinished thing on
+       * the frontage, and a leg is a `post`, which the district already
+       * batches: two more matrices a stall and no draw call.
+       */
+      for (const side of [-1, 1] as const) {
+        const alongU = side * (MARKET_STALL.width / 2 - MARKET_STALL.legThick);
+        const outV = MARKET_STALL.depth / 2;
+        legs.push({
+          part: 'post',
+          x: x + alongU * cos + Math.sin(angle) * outV,
+          y: MARKET_STALL.awningHeight / 2,
+          z: z - alongU * sin + Math.cos(angle) * outV,
+          rotationY: angle,
+          tiltX: 0,
+          sx: MARKET_STALL.legThick,
+          sy: MARKET_STALL.awningHeight,
+          sz: MARKET_STALL.legThick,
+          colour: layout.def.palette.trim,
+        });
+      }
     });
 
-    return { stalls, awnings };
+    return { stalls, awnings, legs };
   }, [layout, market]);
 
   if (instances.stalls.length === 0) return null;
 
   return (
     <group>
-      <InstancedKit instances={[...instances.stalls, ...instances.awnings]} />
+      <InstancedKit instances={[...instances.stalls, ...instances.awnings, ...instances.legs]} />
     </group>
   );
 }

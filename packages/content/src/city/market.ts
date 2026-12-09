@@ -31,14 +31,52 @@ export const MARKET_STALL = {
    */
   width: 2.4,
   height: 0.69,
-  depth: 1.2,
-  /** How far behind the serving spot the counter's near face stands. */
-  setbackM: 0.35,
-  /** The canopy leans out over the counter, a head clear of the tallest. */
-  awningWidth: 2.9,
-  awningDepth: 1.9,
-  awningHeight: 1.9,
+  /**
+   * Front to back.
+   *
+   * 1.2 m until 9 December, which did not fit. Measured off the district
+   * the generator actually builds: the hall's frontage has **2.4 m** of
+   * pavement between its wall and the kerb, and into that must go a
+   * keeper, a counter and somebody being served. At 1.2 m the counter took
+   * half of it and the serving spot ended up over the kerb, which is how
+   * the queue came to be standing inside the stall in
+   * `docs/screens/street/day-market-stalls-844x390.png`.
+   */
+  depth: 0.9,
+  /**
+   * How far behind the serving spot the counter's near face stands —
+   * behind meaning **the way the customer is facing**, which is towards
+   * the hall. It used to be read the other way round, so the renderer put
+   * the counter on the street side of the spot and the crowd put the queue
+   * on the street side of the counter, in the gutter.
+   */
+  setbackM: 0.45,
+  /**
+   * The canopy over the counter.
+   *
+   * 2.9 by 1.9 m at 1.9 m up until 9 December, which on a 2.4 m pavement
+   * was a shelf: it reached a metre past the counter at both ends and
+   * floated clear of everything, because nothing held it up.
+   * `day-market-stalls-844x390.png` of 8 December shows two of them
+   * hanging over bare paving with no stall under them at all. It is the
+   * counter's own width and depth now, and it stands on two legs.
+   */
+  awningWidth: 2.6,
+  awningDepth: 1.1,
+  awningHeight: 1.8,
   awningTilt: -0.18,
+  /** The legs at the counter's front corners, which hold the canopy up. */
+  legThick: 0.08,
+  /**
+   * The cloth across the front of the counter: how deep it hangs and how
+   * far it stands proud of the boards.
+   *
+   * A market stall is a trestle with something coloured over the front of
+   * it. Without this the counters were four identical white slabs, which
+   * from the playing camera is a row of kerbstones.
+   */
+  valanceDrop: 0.42,
+  valanceProud: 0.05,
 } as const;
 
 export const MARKET_ROW_MARKET = {
@@ -49,38 +87,67 @@ export const MARKET_ROW_MARKET = {
   priceIndex: 1,
   /** What one raccoon can carry home in a single trip. */
   carryLimit: 8,
+  /*
+   * **Where the four stalls stand, along the hall's own frontage.**
+   *
+   * They were at -7.5, 0, 7.5 and **14** local metres, and the hall is
+   * 23.3 m wide: so the fourth stall stood two metres past the end of its
+   * own building and off the end of the block, which put its counter, its
+   * keeper and everybody queueing at it **in the road**. Measured off the
+   * generated district rather than read off the file — the block runs
+   * 9 to 53 and the pavement 2.4 m outside that.
+   *
+   * Six metres apart now, with the run shifted back towards the hall, so
+   * that the longest queue the simulation will form (five people, 0.9 m
+   * apart, running along the frontage) still stands on paving.
+   *
+   * Who is behind each counter.
+   *
+   * The market had one keeper for four stalls and they stood in the hall's
+   * doorway, so the four counters a player actually buys at were tables
+   * with nobody at them — a queue at an empty stall, which is the thing
+   * reference lesson 4 is against. Pell is the market's own keeper and
+   * comes out onto his crates; the other three are `KEEPERS` entries of
+   * their own, so each counter is a different person with their own lines.
+   * They cost the renderer nothing: the crowd is instanced and a keeper is
+   * a matrix in it (`apps/client/src/world/life/Crowd.tsx`).
+   */
   stalls: [
     {
       id: 'stall-produce',
+      keeperId: 'pell' as const,
       name: 'The dry goods stall',
       kind: 'dry-goods' as const,
       itemIds: ['instant-noodles', 'biscuit-tin'],
       priceMultiplier: 0.72,
-      stand: { x: -7.5, z: 6.5, facing: Math.PI },
+      stand: { x: -12, z: 7.3, facing: Math.PI },
     },
     {
       id: 'stall-coffee',
+      keeperId: 'juno' as const,
       name: 'The coffee cart',
       kind: 'street-food' as const,
       itemIds: ['good-coffee'],
       priceMultiplier: 0.84,
-      stand: { x: 0, z: 6.5, facing: Math.PI },
+      stand: { x: -6, z: 7.3, facing: Math.PI },
     },
     {
       id: 'stall-house',
+      keeperId: 'rask' as const,
       name: 'The household stall',
       kind: 'household' as const,
       itemIds: ['rubber-gloves', 'house-plant', 'hall-rug'],
       priceMultiplier: 0.78,
-      stand: { x: 7.5, z: 6.5, facing: Math.PI },
+      stand: { x: 0, z: 7.3, facing: Math.PI },
     },
     {
       id: 'stall-secondhand',
+      keeperId: 'vell' as const,
       name: 'The second-hand table',
       kind: 'secondhand' as const,
       itemIds: ['desk-lamp', 'tool-box', 'flat-cap'],
       priceMultiplier: 0.65,
-      stand: { x: 14, z: 6.5, facing: Math.PI },
+      stand: { x: 6, z: 7.3, facing: Math.PI },
     },
   ],
 } as const;

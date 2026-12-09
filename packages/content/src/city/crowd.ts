@@ -116,6 +116,22 @@ export interface CitizenRole {
   readonly workwear: RoleWorkwear | null;
 }
 
+/*
+ * **Where the benches went.**
+ *
+ * Seventy-two bench stations stood on the Row and the simulation put one
+ * person on one of them: every `green` stop in the eight roles below fell
+ * after four in the afternoon or in the small hours, so at eleven in the
+ * morning — which is the hour the proof pack photographs — nobody in the
+ * district had any reason to sit down. Reference lesson 4 is that a place
+ * where everybody does the same thing reads as a screensaver, and a street
+ * of walkers and queuers is exactly that however many walkers it has.
+ *
+ * Four roles now take a `green` stop in daylight as well, at four
+ * different hours, so there is somebody on a bench from half past ten
+ * until the lamps come on. Nothing else moved: these are breaks inserted
+ * into gaps the timetables already had, not a new routine.
+ */
 export const CITIZEN_ROLES: readonly CitizenRole[] = [
   {
     id: 'early-shift',
@@ -144,6 +160,15 @@ export const CITIZEN_ROLES: readonly CitizenRole[] = [
       { fromHour: 10.75, at: 'market' },
       { fromHour: 13, at: 'home' },
       { fromHour: 14.5, at: 'market' },
+      /*
+       * Off the stall for half an hour in the late afternoon. Not in the
+       * morning, where this break was first put: `crowd.test.ts` in
+       * `packages/sim` reads the apron at eleven, and a trader who has
+       * stepped away from the counter is a trader with no apron on, so the
+       * morning break emptied the one window that test can see. The
+       * morning bench is `desk-hours` instead, which wears nothing.
+       */
+      { fromHour: 16.5, at: 'green' },
       { fromHour: 18.5, at: 'errand' },
       { fromHour: 19.5, at: 'home' },
     ],
@@ -156,6 +181,8 @@ export const CITIZEN_ROLES: readonly CitizenRole[] = [
     pace: 1.3,
     stops: [
       { fromHour: 8, at: 'work' },
+      /* Out of the office for air, which is when a bench gets used. */
+      { fromHour: 10.5, at: 'green' },
       { fromHour: 12.5, at: 'errand' },
       { fromHour: 13, at: 'green' },
       { fromHour: 14, at: 'work' },
@@ -192,6 +219,7 @@ export const CITIZEN_ROLES: readonly CitizenRole[] = [
     stops: [
       { fromHour: 11, at: 'errand' },
       { fromHour: 12, at: 'home' },
+      { fromHour: 14.5, at: 'green' },
       { fromHour: 17, at: 'market' },
       { fromHour: 19, at: 'errand' },
       { fromHour: 21, at: 'green' },
@@ -209,6 +237,7 @@ export const CITIZEN_ROLES: readonly CitizenRole[] = [
       { fromHour: 7.5, at: 'work' },
       { fromHour: 12.5, at: 'market' },
       { fromHour: 13.5, at: 'work' },
+      { fromHour: 19.5, at: 'green' },
       { fromHour: 20.5, at: 'market' },
       { fromHour: 21.5, at: 'errand' },
       { fromHour: 22.5, at: 'home' },

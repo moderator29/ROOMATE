@@ -155,3 +155,26 @@ Treat them as a found resource, subject to the same three rules above.
 
 **Every sheet in this folder now has an owner building from it.** See
 `docs/HANDOFF.md` section 3.
+
+---
+
+## Eleven more sheets — 9 December, night
+
+The founder's instruction with them: use every one, each in its own area.
+
+| Sheet | Area it builds | Cells to change before building |
+|---|---|---|
+| `2026-12-09-clinic-kit.png` | The hospital: building, reception, exam bed, curtains, monitor, wheelchair, drip stand, medicine cabinet, first-aid case, trolley, pills, thermometer, syringe, stethoscope, sanitiser, ward bed, scales, bin, waiting seats | **The red/blue cross is a protected emblem and may not be reproduced.** Use our own heart or rounded-square plus. **"CLINIC" is baked text**, so the sign stays blank or uses runtime signage. The biohazard symbol on the bin goes. "36.6°C" on the thermometer goes. |
+| `2026-12-09-public-office-kit.png` | A civic/services office (bank-like counter, queue barrier, ticket kiosk, water cooler, noticeboard, filing, printer, desks, binders, a service window, extinguisher) | "CUSTOMER SERVICE" and "PUBLIC SERVICES" are baked text, so the signs stay blank. The pillared-building emblem goes. |
+| `2026-12-09-mess-and-repairs-kit.png` | The flat's chores and breakdowns: dirty dishes, overflowing bin, spill, rubbish pile, laundry, dripping tap, cracked window, burst pipe, damp stain, broken chair, torn sofa, blown bulb, unmade bed, dirty pans, muddy footprints | None. Every cell is a game state, a thing to clean or fix. |
+| `2026-12-09-garden-kit.png` | The square, the park, a balcony or yard: folding chair, table, parasol, planter, watering can, soil bag, hose reel, barbecue, picnic blanket, tree, bush, fountain, swing, slide, fence | None. |
+| `2026-12-09-electronics-kit.png` | The flat and the venue: TV, console, controller, headphones, speakers, laptop, tablet, phone, camera, boombox, mic, projector, remote, arcade cabinet, photo frame | The console's silhouette is close to a real branded product; make it generic. No logos. |
+| `2026-12-09-bedroom-kit.png` | Each flatmate's room: bed, bedside table, lamp, alarm clock, wardrobe, chest of drawers, laundry basket, slippers, backpack, duffel, books, picture, plant, mirror, beanbag | None. |
+| `2026-12-09-shop-and-market-kit.png` | Grocer, corner shop, market stalls: checkout, till, shelving, basket, trolley, fruit stall, crates, scales, boxes, sack truck, chest freezer, drinks fridge, A-board (blank), awning roll | None. |
+| `2026-12-09-roads-kit.png` | **Roads**: straight, curve, T, crossroads, zebra crossing, kerb, paving, manhole, speed bump, barrier, traffic lights, blank round sign, blank triangle sign, parking bay, puddle | Signs are blank, so keep them blank. |
+| `2026-12-09-street-furniture-kit.png` | Every street: lamp post, bench, bin, post box, hydrant, bus shelter, bike rack, bollard, cone, tree planter, drain, utility box, beacon, parking meter, railing | The post box shape must not read as one country's; keep it generic. |
+| `2026-12-09-kitchen-kit.png` | The flat's kitchen and the larder: kettle, toaster, microwave, frying pan, saucepan, board and knife, plates, mugs, glass, cutlery, cafetière, mixing bowl, grocery bag, milk carton, bread | None. |
+| `2026-12-09-cleaning-kit.png` | Chores: broom, mop and bucket, dustpan, spray, cloth, sponge, towels, laundry basket, drying rack, ironing board, iron, vacuum, bin bag, pedal bin, storage box | None. |
+
+The school kit (above) is now in scope too: the founder asked for a school.
+The same rule stands: none of its baked words and no real-continent globe.

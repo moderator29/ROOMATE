@@ -5020,3 +5020,49 @@ has no GPU.**
       7,812 before `groupBy` returns three calls, but it re-uploads the
       ground on every block tier change — a third more upload work during a
       walk. Nothing needs the headroom yet. `docs/IDEAS.md` 3.
+
+---
+
+## Fairlight Square and The Long Night (9 December, `demo-wallet-profile`)
+
+Built from the four reference sheets that had passed review and never been
+built: `batch-2A-social-venue-kit`, `batch-2D-park-and-square`,
+`bonus-games-room-and-living`, `bonus-venue-entertainment`. Per
+`00-SHEET-REVIEW.md`, the waste bin carries no recycling mark, the dart
+cabinet's target is invented (plain rings, no numbers, no wire), and the
+drinks machine was loosened into three juice columns over a drip tray.
+
+- [x] 40 new prop kinds, all code-built from `shapes.tsx`:
+      `kinds/park.ts` (16), `kinds/venue.ts` (19), `kinds/games.ts` (5)
+- [x] A square in the district generator: `SquareDef`/`PavilionDef`,
+      a block left unbuilt, and one building allowed to stand on it.
+      Its lots are rolled and discarded so the rest of the Row is
+      byte-identical to the street already screenshotted.
+- [x] `Fairlight Square`: 38 pieces of furniture, lawns, paths and an
+      apron, drawn by the flat's own `Scenery` and lifted to the pavement.
+- [x] `The Long Night`: a real interior behind a real portal — bar end,
+      stage, fireplace, and a games room behind the divide (40 pieces).
+- [x] Fixed: every street portal landed the player on Number 14's doormat.
+      Walking out of a shop now lands on *that* shop's doorstep.
+- [x] Proof shots at the four playing sizes in `docs/screens/square/`,
+      plus the whole square from the preview harness (`?view=square`).
+
+### Cost
+
+The square's 38 pieces merge to **29 meshes**; the venue's 40 to **32**.
+Measured in the harness at 1440x900: the square in frame is **49 draw
+calls / 354k triangles**, against **49 / 373k** for the street framing
+without it — the square's meshes land inside the budget the street
+instances free as they leave the frustum. **No frame rate is claimed:
+this container has no GPU.**
+
+### Next
+
+- [ ] The new kinds are scenery, not furniture: `packages/content/src/
+      interactions.ts` still has no labels for them, so nothing in the
+      square or the venue can be sat on, played or bought from. Deferred
+      only to keep out of another agent's edits to that file. Wants
+      `banquette`, `armchair`, `beanbag`, `bar-stool`, `park-bench`,
+      `picnic-table` on `sit`, and the pool, foosball and darts tables on
+      a `play` verb.
+- [ ] Nobody is in the square. It is furnished for a crowd and empty.

@@ -13,7 +13,7 @@
  */
 
 import { REST } from '@roomate/content';
-import type { Pose } from '../CharacterRig.tsx';
+import type { Pose } from '../gait.ts';
 
 /** A span of a clip: where it starts, and how much of it to play. */
 export interface ClipHold {

@@ -14,25 +14,10 @@
 
 import { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { MathUtils } from 'three';
 import type { CharacterId } from '@roomate/content';
 import { CharacterRig, type Motion } from './CharacterRig.tsx';
+import { followStep } from './drawnFollow.ts';
 import { useGameStore } from '../game/store.ts';
-
-/**
- * How hard a roommate is pulled towards the simulation, per second.
- *
- * High enough that he is never visibly behind where the sim says he is, low
- * enough that one slow tick does not show up as a step.
- */
-const FOLLOW = 14;
-/** The same, for the direction he faces: turning reads worse when it snaps. */
-const TURN = 10;
-
-/** The shortest way round the circle from one heading to another, in radians. */
-function shortestTurn(from: number, to: number): number {
-  return Math.atan2(Math.sin(to - from), Math.cos(to - from));
-}
 
 function Roommate({
   characterId,
@@ -56,12 +41,19 @@ function Roommate({
     const agent = useGameStore.getState().agents.find((a) => a.id === characterId);
     if (!agent) return;
     const here = motion.current;
-    here.x = MathUtils.damp(here.x, agent.x, FOLLOW, delta);
-    here.z = MathUtils.damp(here.z, agent.z, FOLLOW, delta);
-    here.facing += shortestTurn(here.facing, agent.facing) * Math.min(1, TURN * delta);
-    // The rig picks its gait from speed, so it has to be the speed he is
-    // being drawn at, not the speed the sim wishes he had.
-    here.speed = agent.speed;
+    /*
+     * The rig picks its gait from speed, so it has to be the speed he is
+     * being *drawn* at and not the one the sim wishes he had. `followStep`
+     * eases him towards the published position and measures the move it just
+     * made: a path that ends drops the sim's speed to zero on one tick while
+     * the eased body is still a hand's breadth short, and reading the sim
+     * there put an idle clip on a raccoon who was still sliding.
+     */
+    const drawn = followStep(here, agent, delta);
+    here.x = drawn.x;
+    here.z = drawn.z;
+    here.facing = drawn.facing;
+    here.speed = drawn.speed;
     // The chore they are actually doing. The sim has published this all
     // along; until the action clips existed there was nothing to play.
     here.action = agent.anim;

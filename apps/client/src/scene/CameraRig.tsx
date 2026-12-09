@@ -51,13 +51,6 @@ import { PlayerLocator } from './PlayerLocator.tsx';
 import './worldMarks.css';
 
 /**
- * How long after the last pinch or notch the camera waits before easing onto
- * the nearest stop, in milliseconds. Long enough that a wheel spun in steps
- * reads as one gesture.
- */
-const SETTLE_AFTER_MS = 220;
-
-/**
  * How visible the marks over the world — nameplates, the pips on things in
  * reach — are at a given point on the ladder. Full at the close-up, gone by
  * the room stop, where the whole flat is in frame and every mark in it lands
@@ -225,7 +218,7 @@ export function CameraRig({
       // Settle onto the nearest stop a moment after the player stops moving,
       // unless they have pinched into the detail range, which has no stop.
       const held = gesture.current;
-      const resting = !held.gesturing && performance.now() - held.movedAt > SETTLE_AFTER_MS;
+      const resting = !held.gesturing && performance.now() - held.movedAt > CAMERA_FEEL.settleAfterMs;
       // A pinch may be held anywhere under the ceiling, but it settles on a
       // whole stop: the last one that still fits, never part way onto a
       // framing nothing is named after.

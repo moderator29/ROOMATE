@@ -436,6 +436,12 @@ export const CAMERA_FEEL = {
    * choosing a height rather than the gesture snapping back.
    */
   ladderSettleMs: 420,
+  /**
+   * How long after the last pinch or wheel notch the camera waits before it
+   * eases onto the nearest stop, in milliseconds. Long enough that a wheel
+   * spun in steps reads as one gesture rather than five.
+   */
+  settleAfterMs: 220,
   /** Two fingers closer together than this are treated as one: no pinch. */
   minPinchSpan: 24,
   /**
@@ -698,6 +704,60 @@ export const MOVEMENT = {
   runClipSpeed: 3.2,
   /** Bounds on that scaling, so a crawl or a sprint still reads. */
   clipRateRange: [0.6, 1.8] as const,
+} as const;
+
+/**
+ * Game feel on the body itself: when a gait changes, how the standing stance
+ * fades, how far he leans into a run and a turn, and how hard a raccoon the
+ * simulation owns is pulled towards where the simulation has put him.
+ *
+ * These were constants inside `CharacterRig.tsx` and `Roommates.tsx`, which
+ * CLAUDE.md §8 forbids and the comment above them admitted. Numbers live
+ * here; the frame loop that reads them lives in `apps/client/src/scene`.
+ *
+ * Metres a second, radians, and reciprocal seconds.
+ */
+export const BODY_FEEL = {
+  /**
+   * The speed a standing raccoon starts to walk at, and the lower speed he
+   * stops at. The gap is a dead band: a stick resting at the edge of the
+   * deadzone otherwise flicked the idle clip on and off several times a
+   * second.
+   */
+  gaitStart: 0.12,
+  gaitStop: 0.06,
+  /**
+   * Dead band either side of the walk-to-run threshold, in metres a second.
+   * It takes a little more speed to break into a run than it does to keep
+   * one, so a stick held near the run tilt does not flicker between clips.
+   */
+  runHysteresis: 0.35,
+  /** How fast the standing stance fades in and out, in reciprocal seconds. */
+  stanceFade: 8,
+  /** Radians of forward lean at full sprint, and into a hard turn. */
+  leanPitchAtRun: 0.1,
+  leanRollAtTurn: 0.085,
+  /** Turn rate, in radians a second, that counts as a hard turn. */
+  turnForFullRoll: 5,
+  /** How fast the lean itself follows, in reciprocal seconds. */
+  leanDamping: 7,
+  /**
+   * How hard a simulated raccoon is pulled towards the position the sim
+   * published, and towards the heading it published, in reciprocal seconds.
+   * The sim ticks far slower than the screen refreshes, so he is eased there
+   * rather than moved there: high enough never to lag visibly behind, low
+   * enough that one slow tick is not a step.
+   */
+  followRate: 14,
+  followTurnRate: 10,
+  /**
+   * How fast the speed a drawn raccoon is *shown* at follows the speed he is
+   * really being drawn at, in reciprocal seconds. The gait comes off this,
+   * so it has to be the ground he is covering and not the number the sim
+   * wished for: fast enough to break into a walk on the first step, slow
+   * enough that one noisy frame is not a gait change.
+   */
+  drawnSpeedRate: 12,
 } as const;
 
 /**

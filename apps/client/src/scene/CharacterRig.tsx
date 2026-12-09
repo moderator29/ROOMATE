@@ -14,6 +14,7 @@ import { useAnimations, useGLTF } from '@react-three/drei';
 import { MathUtils, Mesh, Vector3, type AnimationAction, type Group, type Object3D } from 'three';
 import { clone as cloneSkeleton } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import {
+  BODY_FEEL,
   DEFAULT_BUILD,
   MOVEMENT,
   PALETTE,
@@ -35,19 +36,11 @@ import { tuneCharacterMaterials } from './studio/characterMaterial.ts';
 import { applyPose, findBone, resolvePose } from './studio/idlePose.ts';
 import { holdFor, holdTime } from './studio/restClip.ts';
 import { applyGesture, gestureEnvelope, resolveGestures } from './studio/gesturePose.ts';
+import { gaitForSpeed, poseGait, type Pose } from './gait.ts';
 import type { Gesture, RestFrame } from '@roomate/sim';
 import type { AnimHint, GestureKind, Outfit } from '@roomate/content';
 import { WornItems } from './WornItems.tsx';
 import { CarriedThing } from './CarriedThing.tsx';
-
-export type Gait = 'idle' | 'walk' | 'run';
-
-/**
- * A clip the rig can play: the three locomotion gaits, plus the action poses
- * the interaction catalogue names in its `anim` field. The action names are
- * `AnimHint` exactly, so a hint is a clip name with no lookup table.
- */
-export type Pose = Gait | AnimHint;
 
 /** Frames to let the mixer pose the skeleton before measuring it. */
 const SEAT_AFTER_FRAMES = 3;
@@ -93,59 +86,6 @@ export interface Motion {
 }
 
 export type MotionRef = { readonly current: Motion };
-
-/**
- * Which clip a given speed should be playing.
- *
- * The thresholds have a dead band round them, because a stick held near the
- * run tilt sits exactly on the boundary and the raccoon flickered between
- * walk and run several times a second. `from` is the gait already playing:
- * it takes a little more speed to break into a run than it does to keep one.
- */
-export function gaitForSpeed(speed: number, from: Gait = 'idle'): Gait {
-  const stopping = from !== 'idle';
-  if (speed < (stopping ? GAIT.stop : GAIT.start)) return 'idle';
-  const run = (MOVEMENT.walkSpeed + MOVEMENT.runSpeed) / 2;
-  const threshold = from === 'run' ? run - GAIT.runHysteresis : run + GAIT.runHysteresis;
-  return speed > threshold ? 'run' : 'walk';
-}
-
-/**
- * The gait a pose counts as for hysteresis. An action pose is something you
- * do standing still, so it reads as an idle to `gaitForSpeed`.
- */
-export function poseGait(pose: Pose): Gait {
-  return pose === 'walk' || pose === 'run' ? pose : 'idle';
-}
-
-/**
- * Game feel on the raccoon: the lean and the dead bands that keep a gait
- * from flickering. Tuning, and so really `packages/content` material; that
- * package belongs to another agent this pass, so these are named here and
- * flagged in the report. Seconds, metres a second and radians.
- */
-const GAIT = {
-  /** Speed at which a standing raccoon starts to walk, and stops again. */
-  start: 0.12,
-  stop: 0.06,
-  /** Dead band either side of the walk-to-run threshold. */
-  runHysteresis: 0.35,
-} as const;
-
-const STANCE = {
-  /** How fast the standing stance fades in and out, in reciprocal seconds. */
-  fade: 8,
-} as const;
-
-const LEAN = {
-  /** Radians of forward lean at full sprint, and into a hard turn. */
-  pitchAtRun: 0.1,
-  rollAtTurn: 0.085,
-  /** Turn rate, in radians a second, that counts as a hard turn. */
-  turnForFullRoll: 5,
-  /** How fast the lean itself follows, in reciprocal seconds. */
-  damping: 7,
-} as const;
 
 function CapsuleRig({ characterId }: { readonly characterId: CharacterId }): React.JSX.Element {
   const character = getCharacter(characterId);
@@ -333,8 +273,8 @@ function GlbRig({
     if (seated.current) {
       // The standing stabiliser is authored for the idle pose. An action clip
       // poses the whole body itself, so the stance fades out of its way.
-      const wanted = speed < GAIT.start && motion.current.action === null ? 1 : 0;
-      stance.current += (wanted - stance.current) * (1 - Math.exp(-STANCE.fade * delta));
+      const wanted = speed < BODY_FEEL.gaitStart && motion.current.action === null ? 1 : 0;
+      stance.current += (wanted - stance.current) * (1 - Math.exp(-BODY_FEEL.stanceFade * delta));
       /*
        * The stabiliser stays on through an action, and only a walk takes it
        * off. A clip that poses the body is a reason to drop the standing
@@ -342,8 +282,9 @@ function GlbRig({
        * round, which is precisely what a seated raccoon did — he rotated on
        * the chair and never stopped.
        */
-      const spineWanted = speed < GAIT.start ? 1 : 0;
-      spineHold.current += (spineWanted - spineHold.current) * (1 - Math.exp(-STANCE.fade * delta));
+      const spineWanted = speed < BODY_FEEL.gaitStart ? 1 : 0;
+      spineHold.current +=
+        (spineWanted - spineHold.current) * (1 - Math.exp(-BODY_FEEL.stanceFade * delta));
       applyPose(pose, stance.current, spineHold.current);
       drawGesture(delta);
     }
@@ -407,17 +348,17 @@ function GlbRig({
       const turn = delta > 0 ? shortestTurn(lastFacing.current, motion.current.facing) / delta : 0;
       lastFacing.current = motion.current.facing;
       const drive = MathUtils.clamp(speed / MOVEMENT.runSpeed, 0, 1);
-      const bank = MathUtils.clamp(turn / LEAN.turnForFullRoll, -1, 1) * drive;
+      const bank = MathUtils.clamp(turn / BODY_FEEL.turnForFullRoll, -1, 1) * drive;
       body.rotation.x = MathUtils.damp(
         body.rotation.x,
-        drive * LEAN.pitchAtRun,
-        LEAN.damping,
+        drive * BODY_FEEL.leanPitchAtRun,
+        BODY_FEEL.leanDamping,
         delta,
       );
       body.rotation.z = MathUtils.damp(
         body.rotation.z,
-        bank * LEAN.rollAtTurn,
-        LEAN.damping,
+        bank * BODY_FEEL.leanRollAtTurn,
+        BODY_FEEL.leanDamping,
         delta,
       );
     }

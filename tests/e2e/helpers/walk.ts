@@ -28,7 +28,14 @@ import type { Page } from '@playwright/test';
  */
 declare global {
   interface Window {
-    __roomatePerf?: { x: number; z: number; cameraYaw: number; facing: number };
+    __roomatePerf?: {
+      x: number;
+      z: number;
+      cameraYaw: number;
+      facing: number;
+      counters?: Record<string, { x: number; z: number }>;
+      portals?: Record<string, { x: number; z: number }>;
+    };
   }
 }
 
@@ -104,6 +111,7 @@ function keysFor(dx: number, dz: number, yaw: number): readonly string[] {
  */
 export async function walkTo(page: Page, target: Where, reach = 1.4, steps = 60): Promise<Where> {
   let at = await where(page);
+  let stuck = 0;
   for (let step = 0; step < steps; step += 1) {
     const dx = target.x - at.x;
     const dz = target.z - at.z;
@@ -112,13 +120,22 @@ export async function walkTo(page: Page, target: Where, reach = 1.4, steps = 60)
       await page.waitForTimeout(400);
       return at;
     }
-    const held = keysFor(dx, dz, await cameraYaw(page));
+    /*
+     * Wedged on a bench, a bin or a kerbside car, push round it: a quarter
+     * turn one way for a step, and the other way the next time it sticks.
+     * Straight at the target again the moment he is moving.
+     */
+    const side = stuck === 0 ? 0 : stuck % 2 === 1 ? 1 : -1;
+    const aim = { x: dx - side * dz, z: dz + side * dx };
+    const held = keysFor(side === 0 ? dx : aim.x, side === 0 ? dz : aim.z, await cameraYaw(page));
     if (held.length === 0) return at;
     for (const key of held) await page.keyboard.down(key);
     await page.waitForTimeout(STEP_MS);
     for (const key of held) await page.keyboard.up(key);
     await page.waitForTimeout(60);
-    at = await where(page);
+    const next = await where(page);
+    stuck = Math.hypot(next.x - at.x, next.z - at.z) < 0.08 ? stuck + 1 : 0;
+    at = next;
   }
   await page.waitForTimeout(400);
   return at;

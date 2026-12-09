@@ -17,7 +17,7 @@
  */
 
 import { test, expect, type Page } from '@playwright/test';
-import { walkTo } from './helpers/walk';
+import { walkTo, where } from './helpers/walk';
 import { takeWay } from './helpers/go';
 
 const PROFILE = {
@@ -65,16 +65,26 @@ const PLACE = {
   grocer: 'mainland/riverside/market-row/block-d/green-crate',
 } as const;
 
-/** Interaction points inside Number 14, and the counters out on the Row. */
-const WHERE = {
-  stairThird: { x: 5.1, z: 3.3 },
-  streetDoor: { x: 13.4, z: 1.2 },
-  cornerShop: { x: -32.05, z: 20.05 },
-  grocerDoor: { x: -13, z: 28.3 },
-  grocerCounter: { x: 9.4, z: 2.6 },
-  /* Second Thread trades mornings only, and a session starts at 14:00. */
-  clothingStall: { x: -41.21, z: 20.05 },
-} as const;
+/**
+ * Where the game stands a raccoon to use a counter or a way out, read off
+ * the running place rather than copied here: the street is re-laid now and
+ * then, and a copied point walks the raccoon to where the shop used to be.
+ * `?debug=1` publishes both on the stats record, and nothing else does.
+ */
+async function pointOf(
+  page: Page,
+  kind: 'counters' | 'portals',
+  id: string,
+): Promise<{ x: number; z: number }> {
+  const read = (): Promise<{ x: number; z: number } | null> =>
+    page.evaluate(([k, key]) => window.__roomatePerf?.[k]?.[key] ?? null, [kind, id] as const);
+  await expect
+    .poll(read, { timeout: 10_000, message: `the place never published ${kind} ${id}` })
+    .not.toBeNull();
+  const point = await read();
+  if (point === null) throw new Error(`no ${kind} ${id}`);
+  return point;
+}
 
 async function openFlat(page: Page): Promise<void> {
   await page.addInitScript(
@@ -126,9 +136,15 @@ async function take(page: Page, portalId: string, arrives: string): Promise<void
 async function toTheStreet(page: Page): Promise<void> {
   await openFlat(page);
   await take(page, 'flat-out', PLACE.thirdFloor);
-  await arrive(page, WHERE.stairThird, 0.8, 90, 'the stair on the third floor');
+  await arrive(
+    page,
+    await pointOf(page, 'portals', 'third-stair-down'),
+    0.8,
+    90,
+    'the stair on the third floor',
+  );
   await take(page, 'third-stair-down', PLACE.groundFloor);
-  await arrive(page, WHERE.streetDoor, 0.8, 90, 'the street door');
+  await arrive(page, await pointOf(page, 'portals', 'ground-street'), 0.8, 90, 'the street door');
   await take(page, 'ground-street', PLACE.street);
 }
 
@@ -159,9 +175,10 @@ test.describe('the shops on Market Row', () => {
     await toTheStreet(page);
 
     // The walk itself: the corner shop is the one next door, and dearest.
-    const got = await walkTo(page, WHERE.cornerShop, 1.4, 160);
+    const cornerShop = await pointOf(page, 'counters', 'corner-shop');
+    const got = await walkTo(page, cornerShop, 1.4, 160);
     expect(
-      Math.hypot(got.x - WHERE.cornerShop.x, got.z - WHERE.cornerShop.z),
+      Math.hypot(got.x - cornerShop.x, got.z - cornerShop.z),
       'the raccoon never reached the corner shop',
     ).toBeLessThan(2.4);
 
@@ -238,7 +255,8 @@ test.describe('the shops on Market Row', () => {
     test.skip(testInfo.project.name !== 'phone', 'One size is enough for a rule.');
     test.setTimeout(540_000);
     await toTheStreet(page);
-    await walkTo(page, WHERE.clothingStall, 1.4, 200);
+    /* Second Thread trades mornings only, and a session starts at 14:00. */
+    await walkTo(page, await pointOf(page, 'counters', 'clothing-stall'), 1.4, 200);
 
     const prompt = page.getByTestId('counter-prompt');
     await expect(prompt).toBeVisible({ timeout: 10_000 });
@@ -259,11 +277,19 @@ test.describe('the shops on Market Row', () => {
     test.setTimeout(540_000);
 
     await toTheStreet(page);
-    await arrive(page, WHERE.grocerDoor, 1.5, 160, 'the grocer’s door');
+    /*
+     * The grocer's door is round the corner on the cross street, so the walk
+     * goes along the Row to the corner first and then down to the door: a
+     * straight line runs into the block between.
+     */
+    const grocerDoor = await pointOf(page, 'portals', 'street-grocer');
+    const out = await where(page);
+    await arrive(page, { x: grocerDoor.x, z: out.z }, 0.6, 120, 'the corner by the grocer');
+    await arrive(page, grocerDoor, 1.5, 120, 'the grocer’s door');
     await take(page, 'street-grocer', PLACE.grocer);
 
     // Inside, the counter is the thing you walk up to.
-    await walkTo(page, WHERE.grocerCounter, 1.2, 60);
+    await walkTo(page, await pointOf(page, 'counters', 'grocer'), 1.2, 60);
     const prompt = page.getByTestId('counter-prompt');
     await expect(prompt).toBeVisible({ timeout: 10_000 });
     await expect(prompt).toHaveAttribute('data-venue', 'grocer');

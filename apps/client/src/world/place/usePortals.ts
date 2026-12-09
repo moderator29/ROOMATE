@@ -11,6 +11,7 @@
 import { useEffect, useState } from 'react';
 import { PORTAL_REACH, interiorAt, portalsAt, type PortalDef } from '@roomate/content';
 import { MARKET_ROW_LAYOUT } from '../marketRow.ts';
+import { perfStats } from '../../perf/stats.ts';
 
 /** How often reach is tested, in milliseconds. */
 const POLL_MS = 125;
@@ -66,6 +67,9 @@ export function usePortals({ place, at, enabled }: PortalWatch): readonly Portal
     }
     const portals = portalsAt(place);
     const mouths = portals.map((portal) => ({ portal, mouth: mouthOf(place, portal) }));
+    perfStats.portals = Object.fromEntries(
+      mouths.flatMap(({ portal, mouth }) => (mouth === null ? [] : [[portal.id, mouth]])),
+    );
 
     const tick = (): void => {
       const here = at.current;

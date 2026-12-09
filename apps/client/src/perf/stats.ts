@@ -92,6 +92,14 @@ export interface PerfStats {
   /** Triangles in one far figure, and GPU bytes the far crowd's textures hold. */
   crowdFarTriangles: number;
   crowdTextureBytes: number;
+  /**
+   * Where each counter in the current place is stood at, by venue id. The
+   * venue walk reads it so it aims at the counter the game measures to,
+   * rather than at a copy of the layout that goes stale when a street moves.
+   */
+  counters: Record<string, { readonly x: number; readonly z: number }>;
+  /** Where each way out of the current place is used, by portal id, for the same walk. */
+  portals: Record<string, { readonly x: number; readonly z: number }>;
 }
 
 export const perfStats: PerfStats = {
@@ -121,6 +129,8 @@ export const perfStats: PerfStats = {
   crowdFar: 0,
   crowdFarTriangles: 0,
   crowdTextureBytes: 0,
+  counters: {},
+  portals: {},
 };
 
 /**

@@ -570,8 +570,8 @@ function pavilionOn(square: SquareRecord, def: PavilionDef, palette: string): Bu
     facade: def.facade,
     roof: def.roof,
     trim: palette,
-    awning: null,
-    sign: null,
+    awning: def.awning,
+    sign: def.sign,
     balconies: false,
     windowCols: Math.max(1, Math.round(def.width / 2.4)),
     entrance: {

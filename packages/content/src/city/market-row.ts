@@ -265,6 +265,9 @@ export const MARKET_ROW = {
       floors: 1,
       facade: '#c86f52',
       roof: '#4e6470',
+      /* Both colours are already on the Row, so neither adds a draw call. */
+      awning: AWNINGS[2],
+      sign: PALETTE.accent,
       place: SOCIAL_VENUE,
       width: SQUARE_PAVILION.width,
       depth: SQUARE_PAVILION.depth,

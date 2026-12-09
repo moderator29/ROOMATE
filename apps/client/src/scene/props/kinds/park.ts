@@ -562,7 +562,10 @@ export function parkArch(o: InteriorObjectDef): Part[] {
     const angle = (Math.PI * (i + 0.5)) / stones;
     parts.push(
       box(
-        PROPS.charcoal,
+        /* Alternating stone, not charcoal: a dark arc over a pale square
+           read as a hole in the screenshot rather than a gateway. Both
+           colours are already in the piers, so neither costs a draw call. */
+        i % 2 === 0 ? STONE : STONE_PALE,
         [Math.cos(angle) * radius, springY + Math.sin(angle) * radius * 0.78, 0],
         [0.3, 0.26, d * 0.78],
         { turn: [0, 0, angle - Math.PI / 2] },

@@ -115,6 +115,9 @@ export interface PavilionDef {
   readonly floors: number;
   readonly facade: string;
   readonly roof: string;
+  /** Over the door, and the board above it. Both reuse district colours. */
+  readonly awning: string;
+  readonly sign: string;
   readonly place: string;
   readonly venue?: { readonly kind: string; readonly ref: string };
   /** Across the front, and out of it, in metres. */

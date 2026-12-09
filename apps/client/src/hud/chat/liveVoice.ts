@@ -94,8 +94,9 @@ export class LiveVoice {
 
   /** The audio context the game already unlocked on its Play tap. */
   #context(): AudioContext {
-    const shared: AudioContext | undefined = Howler.ctx;
-    if (shared !== undefined) return shared;
+    // Howler starts with `ctx` set to null, not undefined, until a Howl is built.
+    const shared: AudioContext | null | undefined = Howler.ctx;
+    if (shared !== null && shared !== undefined) return shared;
     // No Howl has been built yet: build the context the same way Howler would.
     return (Howler.ctx = new AudioContext());
   }
@@ -293,8 +294,16 @@ export class LiveVoice {
     ) {
       speaking.push(this.#selfId);
     }
-    const now = this.#context().currentTime;
-    for (const peer of this.#peers.values()) {
+    /*
+     * Only a voice that is playing needs the clock. Asking for it with nobody
+     * connected would build an audio context on a page that has not been
+     * tapped yet, and that is the browser's to refuse.
+     */
+    const live = [...this.#peers.values()].filter(
+      (peer) => peer.gain !== null && peer.pan !== null,
+    );
+    const now = live.length === 0 ? 0 : this.#context().currentTime;
+    for (const peer of live) {
       if (peer.gain === null || peer.pan === null) continue;
       const them = this.#deps.spotOf(peer.id);
       const metres =

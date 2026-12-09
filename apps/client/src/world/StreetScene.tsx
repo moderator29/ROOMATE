@@ -52,6 +52,8 @@ import type { DrawnVehicle } from './transit/fleet.ts';
 import type { Ride } from '../scene/LocalPlayer.tsx';
 import { Traffic } from './transit/Traffic.tsx';
 import { VenueCounters } from './venue/VenueCounters.tsx';
+import { Footsteps } from '../audio/Footsteps.tsx';
+import { streetSurfaceOf } from './streetSurface.ts';
 
 /** How far up the raccoon the camera aims, in metres. The flat uses the same. */
 const CAMERA_AIM_HEIGHT = 0.6;
@@ -306,6 +308,13 @@ export function StreetScene({
   const offset = useMemo(() => cameraOffset(CAMERA.distanceMidWide, CAMERA.pitchLandscape), []);
   /* The blocks, so the camera behind the raccoon never ends up inside one. */
   const blockers = useMemo(() => cameraBlockersOf(MARKET_ROW_LAYOUT), []);
+  /*
+   * What is under his feet out here. The flat's reader answers for the
+   * flat's rooms and `board` for everywhere else, so until now a raccoon on
+   * the Row would have sounded like a raccoon on the landing — if the
+   * street had had footsteps at all, which it did not.
+   */
+  const underfoot = useMemo(() => streetSurfaceOf(MARKET_ROW_LAYOUT), []);
 
   return (
     <>
@@ -366,6 +375,14 @@ export function StreetScene({
         one draw call, and he is standing on the road instead of over it.
       */}
         <GroundShadow atRef={viewer} />
+        {/*
+        The one sound a player makes themselves. `useCityTone` on the shell
+        has played the street's bed and its rain for a while, so out of
+        doors was never truly silent — but a bed is weather and this is a
+        body, and the stick answered with nothing until now. Paving and
+        tarmac are two samples the flat already carries.
+      */}
+        <Footsteps motion={motionRef} surface={underfoot} />
         <LocalPlayer
           characterId={characterId}
           start={start}

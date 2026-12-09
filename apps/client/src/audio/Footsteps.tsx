@@ -32,7 +32,22 @@ const STEP: Readonly<Record<Surface, { readonly walk: SoundId; readonly run: Sou
 /** How far the off foot sits from the leading one. */
 const OFF_FOOT = { gain: 0.86, rate: 0.96 } as const;
 
-export function Footsteps({ motion }: { readonly motion: MotionRef }): null {
+/**
+ * Where the flat's floors end.
+ *
+ * `surfaceAt` reads the apartment's own rooms, so out of doors it answered
+ * `board` for every step a raccoon took on a pavement — which is why this
+ * is a parameter rather than a lookup. The street passes its own reader
+ * (`apps/client/src/world/streetSurface.ts`); the flat passes nothing and
+ * gets the flat.
+ */
+export interface FootstepsProps {
+  readonly motion: MotionRef;
+  /** What is underfoot at a point. Defaults to the apartment's floors. */
+  readonly surface?: (x: number, z: number) => Surface;
+}
+
+export function Footsteps({ motion, surface: surfaceOf = surfaceAt }: FootstepsProps): null {
   const phase = useRef(0);
   const left = useRef(false);
 
@@ -49,7 +64,7 @@ export function Footsteps({ motion }: { readonly motion: MotionRef }): null {
 
     phase.current -= 1;
     left.current = !left.current;
-    const surface = surfaceAt(motion.current.x, motion.current.z);
+    const surface = surfaceOf(motion.current.x, motion.current.z);
     const sample = STEP[surface];
     playSound(running ? sample.run : sample.walk, left.current ? OFF_FOOT : {});
   });

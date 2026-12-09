@@ -12,7 +12,13 @@
  */
 
 import type { CrowdBlock, CrowdGround, CrowdKeeper, CrowdStation, CrowdWay } from '@roomate/sim';
-import { stopKindForVenue, venueAt, type StopKind, type VenueDef } from '@roomate/content';
+import {
+  PARKED_CAR_KEEP_OUT,
+  stopKindForVenue,
+  venueAt,
+  type StopKind,
+  type VenueDef,
+} from '@roomate/content';
 import { perimeter } from './generate.js';
 import { BENCH, facingRadians } from './kit.js';
 import type { DistrictLayout } from './types.js';
@@ -207,6 +213,42 @@ function keeperAt(
   };
 }
 
+/**
+ * The parked cars, as boxes nobody may stand in.
+ *
+ * The crowd's pavement rings never touch the gutter, so an ordinary walk
+ * along a frontage was never the problem; a **crossing** is. `routeBetween`
+ * leaves one ring and joins the next at the point where the two pavements
+ * come nearest, which takes a walker straight through the row of parked
+ * cars on both kerbs — and `outOfBlocks` is the last word on where anybody
+ * is drawn, so without this a person who stopped in the gutter was drawn
+ * inside a saloon. That is the frame of 8 December
+ * (`docs/screens/street/day-market-stalls-844x390.png`).
+ *
+ * The push is out of the **flank**, not out of the ends: the block's
+ * `through` axis is turned a quarter from the car's nose, so somebody
+ * inside one steps to the kerb or to the road rather than being shoved a
+ * car's length up the street. `PARKED_CAR_KEEP_OUT` in `packages/content`
+ * holds the size and says why it is the largest parked body rather than
+ * the one actually standing there.
+ *
+ * Costs the renderer nothing: a block is four numbers the simulation reads.
+ */
+function parkedCarBlocks(layout: DistrictLayout): readonly CrowdBlock[] {
+  const out: CrowdBlock[] = [];
+  for (const item of layout.dressing) {
+    if (item.kind !== 'car') continue;
+    out.push({
+      x: item.x,
+      z: item.z,
+      halfAlong: PARKED_CAR_KEEP_OUT.halfLength,
+      halfThrough: PARKED_CAR_KEEP_OUT.halfWidth,
+      facing: item.rotationY + Math.PI / 2,
+    });
+  }
+  return out;
+}
+
 export function crowdGroundFor(layout: DistrictLayout, market?: MarketDef): CrowdGround {
   const ways =
     market === undefined ? blockRings(layout) : clearOfStalls(blockRings(layout), layout, market);
@@ -228,6 +270,7 @@ export function crowdGroundFor(layout: DistrictLayout, market?: MarketDef): Crow
             layout.buildings.find((building) => building.venue?.ref === market.id)?.facing ?? 0,
           ),
         }));
+  blocks.push(...parkedCarBlocks(layout));
   const stations: CrowdStation[] = [];
 
   for (const building of layout.buildings) {

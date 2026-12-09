@@ -12,7 +12,7 @@
  * Still pure data: no three.js in this file.
  */
 
-import { MARKET_STALL } from '@roomate/content';
+import { MARKET_STALL, STREET_LAMP } from '@roomate/content';
 import type { BuildingRecord, DistrictLayout, DressingRecord, Facing } from './types.js';
 import { rotationOf } from './generate.js';
 
@@ -642,6 +642,107 @@ function boxAt(
 }
 
 /**
+ * A street lamp: column, collar, bracket, lantern, lens and light.
+ *
+ * It used to be a post with a squashed blob on top and the lit pane
+ * centred on the same point and wider than the blob, which photographed
+ * as a yellow card floating in the air. `STREET_LAMP` in
+ * `packages/content` says why, and holds every number below.
+ *
+ * Every part is one the district already batches — `post` and `sign` are
+ * chunks, `dome` is the blob a tree crown is, `glow` is the glow — so the
+ * fitting costs matrices and **no draw call**. The collar is near-tier
+ * only: twenty centimetres at the foot of a four-metre object is not
+ * worth a matrix across the whole mid tier.
+ */
+function lampParts(item: DressingRecord, near: boolean, metal: string): readonly KitInstance[] {
+  const s = item.scale;
+  const top = STREET_LAMP.postHeight * s;
+  /* Out over the kerb: `v` runs out of the item's front, and the generator
+     turns a lamp to face the street it stands beside. */
+  const reach = STREET_LAMP.armReach * s;
+  const armY = top - STREET_LAMP.armDrop * s;
+  const headY = armY - (STREET_LAMP.headHeight / 2) * s;
+  const lensY = headY - ((STREET_LAMP.headHeight + STREET_LAMP.lensDepth) / 2) * s;
+  const out: KitInstance[] = [
+    box(
+      'post',
+      item,
+      top / 2,
+      {
+        sx: STREET_LAMP.postThick * s,
+        sy: top,
+        sz: STREET_LAMP.postThick * s,
+      },
+      metal,
+    ),
+    /* The bracket, half a metre of it, reaching from the column outwards. */
+    boxAt(
+      'post',
+      item,
+      { u: 0, y: armY, v: reach / 2 },
+      {
+        sx: STREET_LAMP.armThick * s,
+        sy: STREET_LAMP.armThick * s,
+        sz: reach,
+      },
+      metal,
+    ),
+    boxAt(
+      'dome',
+      item,
+      { u: 0, y: headY, v: reach },
+      {
+        sx: STREET_LAMP.headWidth * s,
+        sy: STREET_LAMP.headHeight * s,
+        sz: STREET_LAMP.headWidth * s,
+      },
+      STREET_LAMP.headColour,
+    ),
+    boxAt(
+      'sign',
+      item,
+      { u: 0, y: lensY, v: reach },
+      {
+        sx: STREET_LAMP.lensWidth * s,
+        sy: STREET_LAMP.lensDepth * s,
+        sz: STREET_LAMP.lensWidth * s,
+      },
+      STREET_LAMP.lensColour,
+    ),
+    /* The light itself, which only exists once the lamps are on. It hangs
+       **under** the lantern now rather than through it, and it is narrower
+       than the fitting, so what glows is the lamp and not the sky. */
+    boxAt(
+      'glow',
+      item,
+      { u: 0, y: lensY - STREET_LAMP.lensDepth * s, v: reach },
+      {
+        sx: STREET_LAMP.glowWidth * s,
+        sy: STREET_LAMP.glowDepth * s,
+        sz: STREET_LAMP.glowWidth * s,
+      },
+      STREET_LAMP.glowColour,
+    ),
+  ];
+  if (!near) return out;
+  out.push(
+    box(
+      'post',
+      item,
+      (STREET_LAMP.collarHeight / 2) * s,
+      {
+        sx: STREET_LAMP.collarWidth * s,
+        sy: STREET_LAMP.collarHeight * s,
+        sz: STREET_LAMP.collarWidth * s,
+      },
+      metal,
+    ),
+  );
+  return out;
+}
+
+/**
  * Street furniture, in the same instanced form as the buildings.
  *
  * **A bench, a bin and a planter are drawn at `mid` as well as at `near`.**
@@ -668,12 +769,7 @@ export function dressingParts(
         box('crown', item, 2.7 * s, { sx: 2.2 * s, sy: 2.1 * s, sz: 2.2 * s }, item.colour),
       ];
     case 'lamp':
-      return [
-        box('post', item, 2 * s, { sx: 0.16, sy: 4 * s, sz: 0.16 }, metal),
-        box('crown', item, 4 * s, { sx: 0.5, sy: 0.3, sz: 0.5 }, '#f2e2b8'),
-        /* The bulb, which only exists once the lamps are on. */
-        box('glow', item, 4 * s, { sx: 0.56, sy: 0.22, sz: 0.56 }, '#ffd98a'),
-      ];
+      return lampParts(item, near, metal);
     case 'bench': {
       /* Seat, back and two plinths: a bench you can tell is a bench from
          across the road, and one a raccoon can sit *on* rather than in.
@@ -959,7 +1055,19 @@ export function lightPools(layout: DistrictLayout, lampRadius: number): readonly
   const out: LightPool[] = [];
   for (const item of layout.dressing) {
     if (item.kind !== 'lamp') continue;
-    out.push({ id: item.id, x: item.x, z: item.z, radius: lampRadius, strength: 1 });
+    /*
+     * Under the lantern, not under the column. The lamp leans out over the
+     * kerb on a bracket, and a pool centred on the post would put the
+     * brightest paving half a metre back from the light making it.
+     */
+    const reach = STREET_LAMP.armReach * item.scale;
+    out.push({
+      id: item.id,
+      x: item.x + Math.sin(item.rotationY) * reach,
+      z: item.z + Math.cos(item.rotationY) * reach,
+      radius: lampRadius,
+      strength: 1,
+    });
   }
   for (const building of layout.buildings) {
     const shopGround =

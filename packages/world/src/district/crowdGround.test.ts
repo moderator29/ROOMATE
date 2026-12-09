@@ -9,7 +9,13 @@
 
 import { describe, expect, it } from 'vitest';
 import { MARKET_ROW, MARKET_ROW_MARKET, VENUES, VENUE_STOP_KIND } from '@roomate/content';
-import { createCrowd, stationOpenAt, stepCrowd, type SimClock } from '@roomate/sim';
+import {
+  createCrowd,
+  outOfBlocks,
+  stationOpenAt,
+  stepCrowd,
+  type SimClock,
+} from '@roomate/sim';
 import { generateDistrict } from './generate.js';
 import { crowdGroundFor } from './crowdGround.js';
 
@@ -130,6 +136,33 @@ describe('the crowd ground', () => {
       const ring = ground.ways[candidate.way];
       expect(ring, `${candidate.id} has no ring`).toBeDefined();
       expect(ring?.points[candidate.at], `${candidate.id} has no anchor`).toBeDefined();
+    }
+  });
+
+  /**
+   * Nobody stands inside a parked car.
+   *
+   * The frame of 8 December, `day-market-stalls-844x390.png`, had a
+   * townsperson in the flank of a saloon: the crowd's crossing routes go
+   * through the gutter and the gutter is where the fleet is parked.
+   */
+  it('keeps the crowd out of the parked cars', () => {
+    const cars = layout.dressing.filter((item) => item.kind === 'car');
+    expect(cars.length).toBeGreaterThan(10);
+    for (const car of cars) {
+      const out = outOfBlocks(ground.blocks, car.x, car.z);
+      /* Pushed out of the flank, which is across the car, not up the road. */
+      const moved = Math.hypot(out.x - car.x, out.z - car.z);
+      expect(moved, `nobody moved out of ${car.id}`).toBeGreaterThan(0.9);
+    }
+  });
+
+  it('leaves somebody on the pavement exactly where they were', () => {
+    for (const ring of ground.ways.slice(0, 4)) {
+      for (const point of ring.points) {
+        const out = outOfBlocks(ground.blocks, point.x, point.z);
+        expect(Math.hypot(out.x - point.x, out.z - point.z)).toBeLessThan(0.001);
+      }
     }
   });
 

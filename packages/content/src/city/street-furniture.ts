@@ -26,6 +26,7 @@
  */
 
 import { PALETTE, PROPS } from '../palette.js';
+import { VEHICLE_KINDS } from '../transit/vehicles.js';
 
 /**
  * The paint of the street's furniture, drawn only from the flat's own
@@ -287,4 +288,84 @@ export const STREET_FURNITURE_PLACEMENT = {
   /** How far along a block's front edge each of the two stands. */
   postboxAlongShare: 0.32,
   hydrantAlongShare: 0.68,
+} as const;
+
+/**
+ * A street lamp, as a fitting rather than a lump.
+ *
+ * The lamp on the Row was three boxes stacked on one point: a 4 m post, a
+ * squashed twenty-faced blob at the very top and — centred on exactly the
+ * same point, and *wider* than the blob — the lit pane. So the lit part
+ * stuck out all round the head it was supposed to be inside, and
+ * `docs/screens/street/night-market-stalls-1180x820.png` photographs it as
+ * a pale yellow card floating in the air with a grey dumpling resting on
+ * it. The note at `STREET_SIGN.plateDepth` had already named the dumpling
+ * and left it standing.
+ *
+ * What a street lamp actually is: a column, a collar where it meets the
+ * paving, a bracket leaning out over the kerb, a lantern hanging off the
+ * end of it, and light coming out of the lantern's underside. All five
+ * are parts the district already draws — column and bracket are `post`,
+ * the lantern is the same `dome` the signs use, the lens is a `sign` and
+ * the light is a `glow` — so the whole fitting costs **no new draw call**
+ * (`apps/client/src/world/districtMaterials.ts` batches by shape and
+ * material; colour rides on the instance).
+ *
+ * Proportions are against the column, not invented: a lantern a twelfth of
+ * the column's height, on a bracket a third of its own length again.
+ */
+export const STREET_LAMP = {
+  /** The column: how tall, and how thick. */
+  postHeight: 4,
+  postThick: 0.13,
+  /** The collar at the foot, so the column meets the paving rather than
+      ending at it. Near tier only — it is 20 cm of a 4 m object. */
+  collarWidth: 0.26,
+  collarHeight: 0.2,
+  /** The bracket out over the kerb: how far it reaches and how thick. */
+  armReach: 0.5,
+  armThick: 0.08,
+  /** How far below the top of the column the bracket runs. */
+  armDrop: 0.08,
+  /** The lantern hanging off the bracket's end. */
+  headWidth: 0.34,
+  headHeight: 0.26,
+  /** The lens in its underside, and the light that comes out of it. */
+  lensWidth: 0.24,
+  lensDepth: 0.05,
+  glowWidth: 0.27,
+  glowDepth: 0.07,
+  /** The lantern's own paint, a shade warmer than the column's metal. */
+  headColour: '#6e6a62',
+  lensColour: '#f2e2b8',
+  glowColour: '#ffd98a',
+} as const;
+
+/**
+ * How much pavement a parked car takes out of the crowd's way.
+ *
+ * `packages/world`'s `crowdGroundFor` hands the simulation a list of boxes
+ * nobody may stand in. It held the four market stalls and nothing else, so
+ * the fleet of parked cars the generator puts at every kerb was invisible
+ * to the crowd — and `docs/screens/street/day-market-stalls-844x390.png` of
+ * 8 December photographs a townsperson standing inside the flank of a
+ * saloon. A crossing route goes ring to ring across the carriageway, and
+ * the gutter it crosses is exactly where the cars are.
+ *
+ * The crowd does not know which model is parked where (the renderer picks
+ * that from the record's own id), so the box is the **largest** thing that
+ * can be parked, plus half a body. Over-wide by a few centimetres on a
+ * compact, which costs a walker a short sidestep and costs the frame
+ * nothing.
+ */
+const PARKED_KINDS = VEHICLE_KINDS.filter((kind) => kind.class !== 'service' && kind.wheels === 4);
+
+/** Half a townsperson's depth, so a shoulder is clear of the paint too. */
+const BODY_HALF = 0.2;
+
+export const PARKED_CAR_KEEP_OUT = {
+  /** Half the longest parked body, along the kerb. */
+  halfLength: Math.max(...PARKED_KINDS.map((kind) => kind.length)) / 2 + BODY_HALF,
+  /** Half the widest parked body, across it. */
+  halfWidth: Math.max(...PARKED_KINDS.map((kind) => kind.width)) / 2 + BODY_HALF,
 } as const;

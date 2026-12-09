@@ -1,11 +1,12 @@
 /**
  * Talking in the flat: typed lines, voice notes and live voice, between two
- * real browsers and a real server.
+ * real browsers and a real server, in the shipped game with its own HUD.
  *
- * Run it with a server and client already up:
- *   PORT=2591 pnpm --filter @roomate/server dev
- *   VITE_SERVER_URL=http://localhost:2591 pnpm --filter @roomate/client exec vite --port 5191
- *   E2E_BASE_URL=http://localhost:5191 pnpm test:e2e chat
+ * Run it against production builds of both halves:
+ *   pnpm --filter @roomate/server build && PORT=2591 node apps/server/dist/index.js
+ *   VITE_SERVER_URL=http://localhost:2591 pnpm --filter @roomate/client exec vite build
+ *   pnpm --filter @roomate/client exec vite preview --port 5192
+ *   E2E_BASE_URL=http://localhost:5192 pnpm test:e2e chat
  *
  * The microphone is Chromium's fake device: a steady tone, granted without a
  * prompt. Two WebGL pages share one software renderer here, so the waits are
@@ -41,9 +42,22 @@ test.use({
 
 const open: BrowserContext[] = [];
 
+function profile(name: string, characterId: string): string {
+  return JSON.stringify({
+    name,
+    characterId,
+    created: true,
+    coinsMinor: 32_000,
+    welcome: { done: [], skipped: true },
+    coached: true,
+  });
+}
+
 async function player(
   browser: Browser,
   options: Parameters<Browser['newContext']>[0],
+  name: string,
+  characterId: string,
 ): Promise<Page> {
   const context = await browser.newContext({ ...options, permissions: ['microphone'] });
   open.push(context);
@@ -51,6 +65,9 @@ async function player(
   page.on('console', (message) => {
     if (message.type() === 'error') errors.push(`${message.text()}`);
   });
+  await page.addInitScript(
+    `window.localStorage.setItem('roomate.profile.v2', ${JSON.stringify(profile(name, characterId))})`,
+  );
   return page;
 }
 
@@ -61,18 +78,20 @@ test.afterEach(async () => {
   errors.length = 0;
 });
 
-async function join(page: Page, name: string, code: string | null): Promise<void> {
-  await page.goto(code === null ? '/net.html?debug=1' : `/net.html?flat=${code}&debug=1`);
-  await page.getByTestId('join-name').fill(name);
-  await page.getByTestId('play').click();
-  await expect(page.getByTestId('flat-count')).toContainText('in the flat', { timeout: SLOW });
-}
-
-async function codeOf(page: Page): Promise<string> {
+/** Ada opens her flat to play together; Bo follows her invite in. */
+async function meet(ada: Page, bo: Page, debug = false): Promise<void> {
+  await ada.goto('/#play');
+  await expect(ada.getByTestId('hud')).toBeVisible({ timeout: SLOW });
+  await ada.getByTestId('play-together').click();
+  await expect(ada.getByTestId('copy-invite')).toBeVisible({ timeout: SLOW });
   await expect
-    .poll(() => new URL(page.url()).searchParams.get('flat'), { timeout: SLOW })
+    .poll(() => new URL(ada.url()).searchParams.get('flat'), { timeout: SLOW })
     .not.toBeNull();
-  return new URL(page.url()).searchParams.get('flat') ?? '';
+  const code = new URL(ada.url()).searchParams.get('flat') ?? '';
+  // `debug` lets the page answer how its live connections are doing.
+  await bo.goto(`/?flat=${code}${debug ? '&debug=1' : ''}#play`);
+  await expect(bo.getByTestId('net-here')).toContainText('1 other here', { timeout: SLOW });
+  await expect(ada.getByTestId('net-here')).toContainText('1 other here', { timeout: SLOW });
 }
 
 /** The proof stays a picture of the game: no developer read-out in it. */
@@ -109,12 +128,9 @@ test('a typed line and a voice note land over the sender, in the other browser',
     // took longer to photograph than a bubble stays up.
     deviceScaleFactor: 1,
   };
-  const ada = await player(browser, shape);
-  const bo = await player(browser, shape);
-
-  await join(ada, 'Ada', null);
-  await join(bo, 'Bo', await codeOf(ada));
-  await expect(ada.getByTestId('flat-count')).toContainText('2 in the flat', { timeout: SLOW });
+  const ada = await player(browser, shape, 'Ada', 'boss');
+  const bo = await player(browser, shape, 'Bo', 'freeloader');
+  await meet(ada, bo);
 
   // Ada: one tap to the sheet, type, send.
   await ada.bringToFront();
@@ -190,14 +206,14 @@ test('a typed line and a voice note land over the sender, in the other browser',
   // Nothing sits under the action cluster on the right edge.
   expect(bubbleBox.x + bubbleBox.width).toBeLessThanOrEqual(viewport.width - 8);
 
-  // Ada holds the microphone for two seconds and lets go.
+  // Ada holds the microphone for six seconds and lets go: long enough to photograph it playing.
   await ada.bringToFront();
   const record = ada.getByTestId('chat-record');
   const box = await record.boundingBox();
   await ada.mouse.move(centreX(box), (box?.y ?? 0) + (box?.height ?? 0) / 2);
   await ada.mouse.down();
   await expect(ada.getByTestId('chat-recording')).toBeVisible({ timeout: SLOW });
-  await ada.waitForTimeout(2_200);
+  await ada.waitForTimeout(6_000);
   await ada.mouse.up();
   await expect(ada.getByTestId('chat-notice')).toContainText('Voice note sent', { timeout: SLOW });
 
@@ -205,8 +221,8 @@ test('a typed line and a voice note land over the sender, in the other browser',
   await bo.bringToFront();
   const voice = bo.locator('[data-testid="chat-anchor"][data-kind="voice"]');
   await expect(voice).toHaveAttribute('data-playing', 'true', { timeout: SLOW });
-  await shoot(bo, 'voice-bubble');
   await expect(voice).toContainText('Voice note');
+  await shoot(bo, 'voice-bubble');
 
   expect(errors, errors.join('\n')).toEqual([]);
 });
@@ -227,12 +243,9 @@ test('live voice: a tap on the mic, heard nearby, fainter further off', async ({
 }, info) => {
   test.skip(info.project.name !== 'phone', 'Proved once, at the main size.');
   const shape = { viewport: { width: 844, height: 390 }, deviceScaleFactor: 1 };
-  const ada = await player(browser, shape);
-  const bo = await player(browser, shape);
-
-  await join(ada, 'Ada', null);
-  await join(bo, 'Bo', await codeOf(ada));
-  await expect(ada.getByTestId('flat-count')).toContainText('2 in the flat', { timeout: SLOW });
+  const ada = await player(browser, shape, 'Ada', 'boss');
+  const bo = await player(browser, shape, 'Bo', 'freeloader');
+  await meet(ada, bo, true);
 
   // Off until tapped.
   expect(await peers(bo)).toEqual([]);
@@ -254,11 +267,18 @@ test('live voice: a tap on the mic, heard nearby, fainter further off', async ({
   const near = (await peers(bo))[0]?.gain ?? 0;
   await shoot(bo, 'live-ring');
 
-  // Bo walks off across the flat, and Ada fades.
-  // Software rendering runs the game loop slowly, so the walk is held long.
-  await bo.keyboard.down('KeyD');
-  await bo.waitForTimeout(12_000);
-  await bo.keyboard.up('KeyD');
+  /*
+   * Bo walks off across the flat, and Ada fades. Furniture stands in the
+   * way of any one heading, so he tries each in turn until she is fainter.
+   * Software rendering runs the game loop slowly, so each walk is held long.
+   */
+  for (const key of ['KeyA', 'KeyS', 'KeyD', 'KeyW']) {
+    await bo.keyboard.down(key);
+    await bo.waitForTimeout(6_000);
+    await bo.keyboard.up(key);
+    await bo.waitForTimeout(1_000);
+    if (((await peers(bo))[0]?.gain ?? 1) < near * 0.8) break;
+  }
   await expect
     .poll(async () => (await peers(bo))[0]?.gain ?? 1, { timeout: SLOW })
     .toBeLessThan(near * 0.8);

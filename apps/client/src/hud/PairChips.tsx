@@ -26,12 +26,11 @@
  *   on hover, and the stack never takes a touch that was meant for the room.
  */
 
-import { useCallback, useEffect, useRef } from 'react';
+import { useCallback, useRef } from 'react';
 import { PAIR, PAIR_COPY, type PairApproachId } from '@roomate/content';
 import { ChipIcon, tap } from '../ui/index.ts';
 import { cx } from '../ui/cx.ts';
 import { clearAnchor, setAnchor } from '../game/anchors.ts';
-import { readPlacement } from '../overlay/placements.ts';
 import { useGameStore } from '../game/store.ts';
 import { useCameraLevel } from '../scene/cameraView.ts';
 import type { GameApi } from '../game/types.ts';
@@ -83,6 +82,34 @@ export function PairChips({ game }: PairChipsProps): React.JSX.Element | null {
      pills beside one raccoon is clutter on a picture of a floor plan. */
   const level = useCameraLevel();
 
+  /*
+   * Slid back onto the screen, every frame, like the speech layer's bubbles.
+   * The projector hangs the element above its point, so the stack covers
+   * the band from `y - height` to `y`; this is how far it has to move for
+   * both edges to be inside the band. It runs inside the projector's own
+   * frame (`afterPlace`), so the slide always matches the point.
+   */
+  const hold = useRef<HTMLDivElement>(null);
+  const fit = useCallback((x: number, y: number): void => {
+    const element = hold.current;
+    if (element === null) return;
+    const height = element.offsetHeight;
+    const floor = window.innerHeight - BAND.bottom;
+    let lift = 0;
+    if (y > floor) lift = floor - y;
+    if (y - height + lift < BAND.top) lift = BAND.top - (y - height);
+    element.style.setProperty('--lift', `${String(Math.round(lift))}px`);
+
+    /* The anchor is centred on its point, so the stack reaches half its
+       width either side of it. */
+    const half = element.offsetWidth / 2;
+    const right = window.innerWidth - BAND.rail;
+    let slide = 0;
+    if (x + half > right) slide = right - (x + half);
+    if (x - half + slide < BAND.left) slide = BAND.left - (x - half);
+    element.style.setProperty('--slide', `${String(Math.round(slide))}px`);
+  }, []);
+
   /**
    * Where the stack stands, held still.
    *
@@ -95,61 +122,35 @@ export function PairChips({ game }: PairChipsProps): React.JSX.Element | null {
    */
   const stood = useRef<[number, number, number] | null>(null);
 
-  const anchor = useCallback((element: HTMLDivElement | null): void => {
-    if (!element) {
-      stood.current = null;
-      clearAnchor('pair-chips');
-      return;
-    }
-    setAnchor('pair-chips', element, () => {
-      const here = useGameStore.getState().pair;
-      if (here === null) return stood.current ?? [0, STACK_HEIGHT, 0];
-      const want: [number, number, number] = [here.x + ASIDE, STACK_HEIGHT, here.z + ASIDE];
-      const held = stood.current;
-      if (held === null || Math.hypot(held[0] - want[0], held[2] - want[2]) > PAIR.driftMetres) {
-        stood.current = want;
-        return want;
+  const anchor = useCallback(
+    (element: HTMLDivElement | null): void => {
+      if (!element) {
+        stood.current = null;
+        clearAnchor('pair-chips');
+        return;
       }
-      return held;
-    });
-  }, []);
-
-  /*
-   * Slid back onto the screen, every frame, like the speech layer's bubbles.
-   * The projector hangs the element above its point, so the stack covers
-   * the band from `y - height` to `y`; this is how far it has to move for
-   * both edges to be inside the band.
-   */
-  const hold = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    let frame = 0;
-    const settle = (): void => {
-      frame = requestAnimationFrame(settle);
-      const element = hold.current;
-      if (element === null) return;
-      const at = readPlacement('pair-chips');
-      if (at === null || at.hidden) return;
-      const height = element.offsetHeight;
-      const floor = window.innerHeight - BAND.bottom;
-      let lift = 0;
-      if (at.y > floor) lift = floor - at.y;
-      if (at.y - height + lift < BAND.top) lift = BAND.top - (at.y - height);
-      element.style.setProperty('--lift', `${String(Math.round(lift))}px`);
-
-      /* The anchor is centred on its point, so the stack reaches half its
-         width either side of it. */
-      const half = element.offsetWidth / 2;
-      const right = window.innerWidth - BAND.rail;
-      let slide = 0;
-      if (at.x + half > right) slide = right - (at.x + half);
-      if (at.x - half + slide < BAND.left) slide = BAND.left - (at.x - half);
-      element.style.setProperty('--slide', `${String(Math.round(slide))}px`);
-    };
-    frame = requestAnimationFrame(settle);
-    return () => {
-      cancelAnimationFrame(frame);
-    };
-  }, []);
+      setAnchor(
+        'pair-chips',
+        element,
+        () => {
+          const here = useGameStore.getState().pair;
+          if (here === null) return stood.current ?? [0, STACK_HEIGHT, 0];
+          const want: [number, number, number] = [here.x + ASIDE, STACK_HEIGHT, here.z + ASIDE];
+          const held = stood.current;
+          if (
+            held === null ||
+            Math.hypot(held[0] - want[0], held[2] - want[2]) > PAIR.driftMetres
+          ) {
+            stood.current = want;
+            return want;
+          }
+          return held;
+        },
+        { afterPlace: fit },
+      );
+    },
+    [fit],
+  );
 
   /* Not while he is already doing something: a raccoon mid-chore is not
      standing having a conversation, and the card for that action owns the

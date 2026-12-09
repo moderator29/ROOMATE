@@ -77,6 +77,7 @@ export function TagProjector(): null {
 
       element.style.transform = `translate3d(${Math.round(left)}px, ${Math.round(top)}px, 0) translate(-50%, -100%)`;
       publishPlacement(id, left, top, false);
+      options.afterPlace?.(left, top);
     });
   });
 

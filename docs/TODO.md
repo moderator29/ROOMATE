@@ -5382,6 +5382,10 @@ notice).
       menu, the chat sheet, the coin sheet and the action prompt)
 - [x] A chat bubble stays whole on screen and under the top bar; the
       speaker's nameplate fades while the bubble is up
+- [x] Chat and voice proven in the shipped game, on the same HUD as solo
+      play, at all four sizes (`chat.spec.ts` no longer uses `/net.html`)
+- [x] The chip stack beside a pair slides onto the screen in the
+      projector's own frame (it hung 16 px off the right at 780x360)
 - [x] No UI click sounds; ambience by place and hour; music with its own
       slider; audio unlocked on the first tap
 - [x] First load measured on a production build: 3.9 MB to the title,

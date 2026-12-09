@@ -3135,6 +3135,9 @@ with every drawn mark on it, and one test walking it, would make the
   and about 1.6 MB of it (the flat game, worn items, the net layer) is
   code the title does not draw. Loading those behind the Play button
   would cut the first load by about 40 percent. Medium. **Waiting.**
+- **Retire the `/net.html` harness.** Every multiplayer proof now drives the
+  shipped game, so the harness only keeps an old HUD alive in the repo.
+  Removing it (and its join gate) drops dead weight. Small. **Waiting.**
 
 ## 2026-12-09 — from the look and screens lane
 

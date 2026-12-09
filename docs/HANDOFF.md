@@ -92,7 +92,7 @@ founder repeating himself.
 | 11 | "Characters are stiff"; crowd were boxes | **Done.** Townsfolk are the cast's real raccoons with LOD; breathing idle, glances, walk with head level; crowd spaced, mixed, in groups; walking toward the camera fixed in all 8 directions. |
 | 12 | Hospital ready | **Mostly done.** The Mend: content, sim rules (treatment, pharmacy, wake-up bill), clinic props, nurse keeper, on the map and reachable; `venues.spec` green. **In flight:** street front (canopy, roundel, kerb sign), then screenshots. |
 | 13 | Send money to people | **Wired, not proven end to end.** Needs `SUPABASE_URL` and `SUPABASE_ANON_KEY` on Railway plus two signed-in accounts. |
-| 14 | Multiplayer: he only connects Railway + Vercel | **Ready.** `docs/DEPLOY.md` §0, 8 click-only steps. Nobody has deployed. **In flight:** the multiplayer flat still shows the old button layout and must use the new HUD (People lane). |
+| 14 | Multiplayer: he only connects Railway + Vercel | **Ready.** `docs/DEPLOY.md` §0, 8 click-only steps. Nobody has deployed. Multiplayer is the shipped game with the same HUD as solo play (corners, action bar, Go; chat, mic, invite and coin keys under the top-left column). Chat and multiplayer proofs drive the shipped game at 4 sizes on production builds. `/net.html` is a developer harness with its own old layout; `build:web` leaves it out of the live site. |
 | 15 | "Make the city real": roads, second district, school, public office, park, bus stops | **NOT STARTED.** One district only (Market Row). The client is hard-wired to `MARKET_ROW_LAYOUT` in `StreetScene.tsx`, `FlatGame.tsx`, `usePortals.ts`, `arrive.ts`, `useCounter.ts`, `map/travelWorld.ts`, so add a district-by-place lookup first. Roads kit is mostly in `packages/world/src/district/street.ts`. The public office's first job: issue a paper (document data exists; nothing issues one). |
 | 16 | "Visuals not to my taste" | Recommendations in §6, awaiting his yes. |
 | 18/20 | Every sheet kit in its area | **Partly.** Clinic kit placed. Bedroom, kitchen, cleaning, electronics, mess-as-live-chores, venue, café, park/garden, tools, shop/market dressing: **not yet**. Status table: `docs/refs/sheets/BUILD-STATUS.md`. |
@@ -108,7 +108,7 @@ founder repeating himself.
 | Lane | State | What it was doing |
 |---|---|---|
 | Look & screens | **Finished.** Final report delivered. | — |
-| People & play | Finished its queue; **resumed** for one job. | Put the multiplayer flat and street on the same HUD as solo play (corners, action bar, Go), re-shoot chat and multiplayer at 4 sizes, check `hud-layout.spec` still passes. |
+| People & play | **Finished.** Final report delivered. | Left: Send Coin end to end (needs Supabase keys on Railway and two accounts); a hospital ward sound bed; a real portrait for the roommate in a confrontation. |
 | World & characters | **Running.** | Done: Boss facing, eyewear rule, `venues.spec` green, 18 playable. Now: hospital front, then every sheet kit, then **the city (item 15)**. |
 
 **If you are a new session and these lanes are gone:** run `git log --oneline -30`

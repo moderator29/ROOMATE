@@ -29,6 +29,14 @@ export interface AnchorOptions {
    * still gets placed; it simply stops reserving the room.
    */
   readonly fadesWithMarks?: boolean;
+  /**
+   * Called by the projector straight after it moves the element, with the
+   * point it put it at. An element that keeps itself on the screen does it
+   * here, in the same frame: done in its own animation frame it could run
+   * before the projector and slide by last frame's point, which left a stack
+   * of chips hanging off the edge while the pair it belongs to walked.
+   */
+  readonly afterPlace?: (x: number, y: number) => void;
 }
 
 interface Anchor {

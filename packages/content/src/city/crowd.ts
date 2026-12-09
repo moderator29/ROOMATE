@@ -852,3 +852,152 @@ export const COMMONEST_BUILD = 1.1;
  * 1.6 / (1.19 x 1.1) = 1.222.
  */
 export const BUILD_SCALE = TOWNSPERSON_HEIGHT_M / (FIGURE_HEIGHT_M * COMMONEST_BUILD);
+
+/**
+ * The raccoon models the city's people are drawn from.
+ *
+ * The founder, 9 December: *"All the characters are just Steve … they are
+ * not raccoons."* The crowd had been a figure built out of boxes, and next
+ * to the player's own furred raccoon it read as a blocky placeholder man.
+ * Every passer-by is now one of the cast's real models, posed by the same
+ * clips the player's rig plays. A kind in `CROWD_KINDS` still sets a
+ * person's build; which raccoon they are is decided here, by what they do.
+ */
+export type CrowdModelId =
+  | 'boss'
+  | 'billpayer'
+  | 'freeloader'
+  | 'shopkeeper'
+  | 'cook'
+  | 'server'
+  | 'rider'
+  | 'caretaker'
+  | 'meterreader';
+
+/** In a fixed order: the far crowd's atlas and flipbook are laid out by it. */
+export const CROWD_MODEL_IDS: readonly CrowdModelId[] = [
+  'shopkeeper',
+  'cook',
+  'server',
+  'rider',
+  'caretaker',
+  'meterreader',
+  'billpayer',
+  'freeloader',
+  'boss',
+];
+
+export interface CrowdCasting {
+  readonly model: CrowdModelId;
+  readonly weight: number;
+}
+
+/**
+ * Who each role is drawn as.
+ *
+ * The trades wear the trade: whoever works the stalls is a shopkeeper or a
+ * cook, the early and night rounds are riders and meter readers, the odd
+ * jobs are the caretaker. The desk crowd is spread across the three flat
+ * raccoons at a low weight each, so the cast a player picks is seen on the
+ * street without one of them being everywhere.
+ */
+export const CROWD_CASTING_BY_ROLE: Readonly<Record<string, readonly CrowdCasting[]>> = {
+  'early-shift': [
+    { model: 'meterreader', weight: 3 },
+    { model: 'rider', weight: 3 },
+    { model: 'caretaker', weight: 1 },
+  ],
+  'stall-trade': [
+    { model: 'shopkeeper', weight: 3 },
+    { model: 'cook', weight: 2 },
+  ],
+  'desk-hours': [
+    { model: 'server', weight: 2 },
+    { model: 'billpayer', weight: 2 },
+    { model: 'freeloader', weight: 2 },
+    { model: 'boss', weight: 1 },
+    { model: 'meterreader', weight: 1 },
+  ],
+  'odd-jobs': [
+    { model: 'caretaker', weight: 3 },
+    { model: 'rider', weight: 2 },
+    { model: 'freeloader', weight: 1 },
+  ],
+  'late-trade': [
+    { model: 'cook', weight: 3 },
+    { model: 'shopkeeper', weight: 2 },
+  ],
+  'long-shift': [
+    { model: 'server', weight: 3 },
+    { model: 'caretaker', weight: 1 },
+  ],
+  'night-round': [
+    { model: 'rider', weight: 3 },
+    { model: 'meterreader', weight: 2 },
+  ],
+  'small-hours': [
+    { model: 'cook', weight: 2 },
+    { model: 'shopkeeper', weight: 2 },
+  ],
+};
+
+/** For anybody whose role is not listed above: the whole roster, evenly. */
+export const CROWD_CASTING_ANYONE: readonly CrowdCasting[] = CROWD_MODEL_IDS.map((model) => ({
+  model,
+  weight: 1,
+}));
+
+/**
+ * Who stands behind each counter. A keeper is a named regular, so they are
+ * always the same raccoon: the coffee stall is the cook, the hardware and
+ * house stalls the caretaker, the dealer the boss.
+ */
+export const CROWD_CASTING_KEEPERS: Readonly<Record<string, CrowdModelId>> = {
+  pell: 'shopkeeper',
+  juno: 'cook',
+  rask: 'caretaker',
+  vell: 'shopkeeper',
+  mirek: 'shopkeeper',
+  orla: 'cook',
+  tam: 'server',
+  bruno: 'caretaker',
+  noor: 'billpayer',
+  dace: 'boss',
+};
+
+/**
+ * What the crowd costs, and where it stops paying full price.
+ *
+ * The nearest `nearCount` people inside `nearRadiusMetres` of the player are
+ * the full skinned model, each its own draw call. Everybody else is the far
+ * copy (`tools/roster/make-crowd-lod.ts`), baked into a walk flipbook and
+ * drawn in one call for the whole street. A person keeps their full model
+ * until they are `nearReleaseMetres` away, so somebody walking along the
+ * edge of the circle does not flicker between the two.
+ */
+export const CROWD_LOD = {
+  nearCount: 10,
+  nearRadiusMetres: 16,
+  nearReleaseMetres: 19,
+  /** The far copy's triangle target, before meshoptimizer's own rounding. */
+  farTriangles: 1100,
+  farTexturePx: 256,
+  /** The near copy's texture is cut to this on load; the files are 1024. */
+  nearTexturePx: 512,
+  /** Frames in the far walk flipbook. Blended in pairs, so eight is smooth. */
+  walkFrames: 8,
+  /**
+   * How much of a person's coat colour is laid over their model's own
+   * texture. Enough that two shopkeepers side by side are two people, not
+   * so much that the outfit stops reading.
+   */
+  tint: 0.32,
+  /** Slack on the camera's view when deciding who is on screen, metres. */
+  cullMarginMetres: 1.5,
+} as const;
+
+/**
+ * A walk cycle, in metres of pavement. The far flipbook advances by
+ * distance rather than time, so a planted foot does not slide.
+ */
+export const CROWD_STRIDE_METRES = 1.15;

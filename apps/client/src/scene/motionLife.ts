@@ -1,0 +1,219 @@
+/**
+ * The life drawn over a raccoon's clips: breath, weight, a look round, arms
+ * that swing, a body that rises between steps and hands that move while
+ * talking. `docs/DECISIONS.md`, 9 December: the founder's word for every
+ * character on screen was *stiff*.
+ *
+ * Everything here runs after the mixer has posed the skeleton and before
+ * the frame is drawn, and turns bones about axes in the **world** — the
+ * body's own up, forward and side — rather than about each bone's local
+ * axes, because the generated rigs do not agree on which local axis is
+ * which and a world axis means the same thing on all of them.
+ *
+ * The walk's own rhythm is read off the feet rather than off a clock: how
+ * far the left foot is ahead of the right says where in the stride the
+ * body is, so the arms and the bounce are locked to whatever the clip is
+ * doing at whatever speed it is being played.
+ *
+ * The tuning is `MOTION_LIFE` and `SIT_POSE` in `packages/content`.
+ */
+
+import { MathUtils, Quaternion, Vector3, type Object3D } from 'three';
+import { MOTION_LIFE, SIT_POSE } from '@roomate/content';
+import { findBone } from './studio/idlePose.ts';
+
+export interface LifeRig {
+  /** The object the body faces with: its world turn is the body's. */
+  readonly root: Object3D;
+  readonly spine: Object3D | undefined;
+  readonly chest: Object3D | undefined;
+  readonly neck: Object3D | undefined;
+  readonly head: Object3D | undefined;
+  readonly arm: readonly [Object3D | undefined, Object3D | undefined];
+  readonly fore: readonly [Object3D | undefined, Object3D | undefined];
+  readonly thigh: readonly [Object3D | undefined, Object3D | undefined];
+  readonly shin: readonly [Object3D | undefined, Object3D | undefined];
+  readonly foot: readonly [Object3D | undefined, Object3D | undefined];
+}
+
+/** The bones the life layer turns, looked up once per skeleton. */
+export function resolveLifeRig(root: Object3D, skeleton: Object3D = root): LifeRig {
+  const bone = (name: string): Object3D | undefined => findBone(skeleton, `mixamorig:${name}`);
+  return {
+    root,
+    spine: bone('Spine'),
+    chest: bone('Spine2'),
+    neck: bone('Neck'),
+    head: bone('Head'),
+    arm: [bone('LeftArm'), bone('RightArm')],
+    fore: [bone('LeftForeArm'), bone('RightForeArm')],
+    thigh: [bone('LeftUpLeg'), bone('RightUpLeg')],
+    shin: [bone('LeftLeg'), bone('RightLeg')],
+    foot: [bone('LeftFoot'), bone('RightFoot')],
+  };
+}
+
+export interface LifeState {
+  /** Seconds this body has been alive, offset per body so no two breathe together. */
+  elapsed: number;
+  lookYaw: number;
+  lookPitch: number;
+  wantYaw: number;
+  wantPitch: number;
+  /** Seconds until the head picks somewhere new to look. */
+  nextLook: number;
+  /** The widest the feet have been apart lately, metres: the stride's scale. */
+  stride: number;
+  /** A small generator of its own, so a look is not `Math.random`. */
+  seed: number;
+}
+
+export function createLifeState(seed: number): LifeState {
+  const state: LifeState = {
+    elapsed: 0,
+    lookYaw: 0,
+    lookPitch: 0,
+    wantYaw: 0,
+    wantPitch: 0,
+    nextLook: 0,
+    stride: 0.05,
+    seed: (Math.abs(Math.floor(seed)) % 2147483646) + 1,
+  };
+  state.elapsed = next(state) * 30;
+  state.nextLook = MOTION_LIFE.look.everyMin * next(state);
+  return state;
+}
+
+/** Park–Miller: deterministic per body, and nothing to do with the sim's dice. */
+function next(state: LifeState): number {
+  state.seed = (state.seed * 48271) % 2147483647;
+  return (state.seed - 1) / 2147483646;
+}
+
+export interface LifeInput {
+  readonly delta: number;
+  /** Metres a second, as drawn. */
+  readonly speed: number;
+  /** 0 standing still, 1 at walking pace and above. */
+  readonly moving: number;
+  readonly talking?: boolean;
+}
+
+const UP = new Vector3(0, 1, 0);
+const side = new Vector3();
+const forward = new Vector3();
+const facing = new Quaternion();
+const parentTurn = new Quaternion();
+const turn = new Quaternion();
+const axis = new Vector3();
+const left = new Vector3();
+const right = new Vector3();
+
+/** Turns a bone about an axis given in the world, whatever its parents are doing. */
+function turnInWorld(bone: Object3D | undefined, worldAxis: Vector3, angle: number): void {
+  if (bone === undefined || Math.abs(angle) < 1e-5) return;
+  if (bone.parent === null) parentTurn.identity();
+  else bone.parent.getWorldQuaternion(parentTurn);
+  axis.copy(worldAxis).applyQuaternion(parentTurn.invert());
+  turn.setFromAxisAngle(axis, angle);
+  bone.quaternion.premultiply(turn);
+  bone.updateMatrixWorld(true);
+}
+
+function bodyAxes(root: Object3D): void {
+  root.getWorldQuaternion(facing);
+  forward.set(0, 0, 1).applyQuaternion(facing).setY(0).normalize();
+  side.crossVectors(UP, forward).normalize();
+}
+
+/**
+ * Where in the stride the body is, -1 to 1: positive with the left foot
+ * ahead. Read off the posed skeleton, so it is the clip's own rhythm.
+ */
+function strideOf(rig: LifeRig, state: LifeState, delta: number): number {
+  const [l, r] = rig.foot;
+  if (l === undefined || r === undefined) return 0;
+  l.getWorldPosition(left);
+  r.getWorldPosition(right);
+  const apart = left.sub(right).dot(forward);
+  state.stride = Math.max(Math.abs(apart), state.stride * Math.exp(-delta * 0.4), 0.05);
+  return MathUtils.clamp(apart / state.stride, -1, 1);
+}
+
+/**
+ * Lays the life over the pose the mixer just wrote. Returns how far the
+ * body should rise this frame, in metres of the rig's own space, for the
+ * caller to add to whatever it places the body with.
+ */
+export function applyLife(rig: LifeRig, state: LifeState, input: LifeInput): number {
+  const life = MOTION_LIFE;
+  state.elapsed += input.delta;
+  rig.root.updateMatrixWorld(true);
+  bodyAxes(rig.root);
+  const t = state.elapsed;
+  const still = 1 - MathUtils.clamp(input.moving, 0, 1);
+  const moving = 1 - still;
+
+  /* Breath on the chest, and the weight going from foot to foot. */
+  const breath = Math.sin((t / life.breathSeconds) * Math.PI * 2);
+  turnInWorld(rig.chest, side, -breath * life.breathPitch * (0.4 + 0.6 * still));
+  const shift = Math.sin((t / life.shiftSeconds) * Math.PI * 2);
+  turnInWorld(rig.spine, forward, shift * life.shiftRoll * still);
+
+  /* The walk: arms against the legs, shoulders against the hips, a rise. */
+  let lift = 0;
+  if (moving > 0.01) {
+    const s = strideOf(rig, state, input.delta);
+    turnInWorld(rig.chest, UP, -s * life.shoulderTwist * moving);
+    for (const [index, sign] of [
+      [0, 1],
+      [1, -1],
+    ] as const) {
+      const swing = s * sign * life.armSwing * moving;
+      turnInWorld(rig.arm[index], side, swing);
+      turnInWorld(rig.fore[index], side, -Math.max(0, -swing) * (life.elbowSwing / life.armSwing));
+    }
+    lift = life.bounce * moving * (1 - Math.abs(s) - 0.5);
+  }
+
+  /* A look round, now and then, mostly while standing. */
+  state.nextLook -= input.delta;
+  if (state.nextLook <= 0) {
+    const look = life.look;
+    state.nextLook = look.everyMin + (look.everyMax - look.everyMin) * next(state);
+    const away = next(state) < 0.35;
+    state.wantYaw = away ? 0 : (next(state) * 2 - 1) * look.yaw;
+    state.wantPitch = away ? 0 : (next(state) * 2 - 1) * look.pitch;
+  }
+  state.lookYaw = MathUtils.damp(state.lookYaw, state.wantYaw, life.look.rate, input.delta);
+  state.lookPitch = MathUtils.damp(state.lookPitch, state.wantPitch, life.look.rate, input.delta);
+  const looking = 0.3 + 0.7 * still;
+  turnInWorld(rig.neck, UP, state.lookYaw * 0.4 * looking);
+  turnInWorld(rig.head, UP, state.lookYaw * 0.6 * looking);
+  turnInWorld(rig.head, side, state.lookPitch * looking);
+
+  /* Somebody talking talks with their hands. */
+  if (input.talking === true) {
+    const beat = (t / life.talkSeconds) * Math.PI * 2;
+    turnInWorld(rig.fore[1], side, -life.talkGesture * (0.5 + 0.5 * Math.sin(beat)));
+    turnInWorld(rig.fore[0], side, -life.talkGesture * 0.5 * (0.5 + 0.5 * Math.sin(beat * 0.7 + 1)));
+  }
+  return lift;
+}
+
+/**
+ * Folds a standing pose into a sitting one, by `strength` from 0 to 1:
+ * thighs forward, shins down, a little lean back, hands in the lap. For
+ * the rigs whose files carry no sit clip of their own.
+ */
+export function applySit(rig: LifeRig, strength: number): void {
+  if (strength <= 0.001) return;
+  rig.root.updateMatrixWorld(true);
+  bodyAxes(rig.root);
+  turnInWorld(rig.spine, side, SIT_POSE.spine * strength);
+  for (const index of [0, 1] as const) {
+    turnInWorld(rig.thigh[index], side, -SIT_POSE.thigh * strength);
+    turnInWorld(rig.shin[index], side, SIT_POSE.shin * strength);
+    turnInWorld(rig.arm[index], side, -SIT_POSE.arm * strength);
+  }
+}

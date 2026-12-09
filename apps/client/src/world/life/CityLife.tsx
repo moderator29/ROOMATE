@@ -25,6 +25,7 @@ import {
   tickClock,
   type CrowdPerson,
   type CrowdSnapshot,
+  type CrowdState,
   type SimClock,
 } from '@roomate/sim';
 import { crowdGroundFor, type DistrictLayout, type MarketDef } from '@roomate/world';
@@ -66,6 +67,10 @@ interface CityLifeProps {
   readonly onSample?: (sample: CityLifeSample) => void;
 }
 
+function rolesOf(state: CrowdState): ReadonlyMap<string, string> {
+  return new Map(state.citizens.map((citizen) => [citizen.id, citizen.role.id]));
+}
+
 export function CityLife({
   layout,
   market,
@@ -82,6 +87,8 @@ export function CityLife({
   const crowd = useRef(createCrowd(layout.def.seed, ground, start));
   const clock = useRef<SimClock>(start);
   const people = useRef<readonly CrowdPerson[]>([]);
+  /* Each citizen's role, so the renderer can cast them as the right raccoon. */
+  const roles = useRef<ReadonlyMap<string, string>>(rolesOf(crowd.current));
   const [glow, setGlow] = useState(0);
   /** The hour the sky was last told about. Quarter-hours, not frames. */
   const toldHour = useRef<number | null>(null);
@@ -93,6 +100,7 @@ export function CityLife({
   useEffect(() => {
     clock.current = start;
     crowd.current = createCrowd(layout.def.seed, ground, start);
+    roles.current = rolesOf(crowd.current);
     people.current = [];
   }, [ground, layout.def.seed, start]);
 
@@ -138,7 +146,12 @@ export function CityLife({
 
   return (
     <group>
-      <Crowd peopleRef={people} capacity={CROWD.population} />
+      <Crowd
+        peopleRef={people}
+        capacity={CROWD.population}
+        viewerRef={viewerRef}
+        rolesRef={roles}
+      />
       <Lamps layout={layout} strength={glow} />
     </group>
   );

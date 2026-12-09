@@ -41,6 +41,7 @@ import type { Gesture, RestFrame } from '@roomate/sim';
 import type { AnimHint, GestureKind, Outfit } from '@roomate/content';
 import { WornItems } from './WornItems.tsx';
 import { CarriedThing } from './CarriedThing.tsx';
+import { applyLife, createLifeState, resolveLifeRig } from './motionLife.ts';
 
 /** Frames to let the mixer pose the skeleton before measuring it. */
 const SEAT_AFTER_FRAMES = 3;
@@ -151,6 +152,13 @@ function GlbRig({
   const scene = useMemo(() => cloneSkeleton(gltf.scene), [gltf.scene]);
   const pose = useMemo(() => resolvePose(scene, characterId), [scene, characterId]);
   const gestures = useMemo(() => resolveGestures(scene), [scene]);
+  /*
+   * Breath, weight, a look round and arms that swing, over whatever clip is
+   * playing: the founder's word for every raccoon on 9 December was stiff.
+   * See `motionLife.ts`.
+   */
+  const lifeRig = useMemo(() => resolveLifeRig(scene), [scene]);
+  const life = useRef(createLifeState(characterId.length * 7919));
   /*
    * The two bones the debug read-out's spine angle is measured between, or
    * null for every raccoon but the player's and whenever the read-out is
@@ -287,6 +295,12 @@ function GlbRig({
         (spineWanted - spineHold.current) * (1 - Math.exp(-BODY_FEEL.stanceFade * delta));
       applyPose(pose, stance.current, spineHold.current);
       drawGesture(delta);
+      const lift = applyLife(lifeRig, life.current, {
+        delta,
+        speed,
+        moving: MathUtils.clamp(speed / MOVEMENT.walkSpeed, 0, 1),
+      });
+      if (lean.current) lean.current.position.y = lift;
     }
 
     const gait = gaitForSpeed(speed, poseGait(current.current));

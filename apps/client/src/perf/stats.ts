@@ -82,6 +82,12 @@ export interface PerfStats {
    */
   driveSpeedMps: number;
   driveParked: number;
+  /** The street's people: full models drawn, flipbook figures drawn. */
+  crowdNear: number;
+  crowdFar: number;
+  /** Triangles in one far figure, and GPU bytes the far crowd's textures hold. */
+  crowdFarTriangles: number;
+  crowdTextureBytes: number;
 }
 
 export const perfStats: PerfStats = {
@@ -105,6 +111,10 @@ export const perfStats: PerfStats = {
   cameraLevel: 'room',
   driveSpeedMps: 0,
   driveParked: 0,
+  crowdNear: 0,
+  crowdFar: 0,
+  crowdFarTriangles: 0,
+  crowdTextureBytes: 0,
 };
 
 /**

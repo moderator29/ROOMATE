@@ -1,0 +1,193 @@
+/**
+ * One of the nearest few people on the street, drawn as their full model.
+ *
+ * The same pipeline as the player's own raccoon (`scene/CharacterRig.tsx`):
+ * the file through `useGLTF`, a skeleton of its own through
+ * `SkeletonUtils.clone`, the same clips blended by the same rule at the same
+ * pace, the same spine stabiliser, and the same life layer on top
+ * (`scene/motionLife.ts`) — one way of moving for every raccoon in the game.
+ *
+ * The slot it draws is chosen every frame by `Crowd.tsx`. It says it is
+ * ready only once its model is posed, and until then the far flipbook goes
+ * on drawing that person, so nobody blinks out while a file loads.
+ */
+
+import { useEffect, useMemo, useRef } from 'react';
+import { useFrame } from '@react-three/fiber';
+import { useGLTF } from '@react-three/drei';
+import {
+  AnimationMixer,
+  type Color,
+  MathUtils,
+  Mesh,
+  MeshLambertMaterial,
+  type AnimationAction,
+  type Group,
+} from 'three';
+import { clone as cloneSkeleton } from 'three/examples/jsm/utils/SkeletonUtils.js';
+import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { BODY_FEEL, MOVEMENT, STAGE_FACING, type CrowdModelId } from '@roomate/content';
+import type { CrowdActivity } from '@roomate/sim';
+import { applyPose, resolvePose } from '../../scene/studio/idlePose.ts';
+import { gaitForSpeed, poseGait, type Pose } from '../../scene/gait.ts';
+import {
+  applyLife,
+  applySit,
+  createLifeState,
+  resolveLifeRig,
+  type LifeRig,
+} from '../../scene/motionLife.ts';
+import { measureModel, nearMap } from './crowdBake.ts';
+import { hashUnit, nearUrl } from './crowdCasting.ts';
+
+/** What `Crowd.tsx` writes into a slot each frame. */
+export interface NearSlot {
+  id: string;
+  model: CrowdModelId;
+  x: number;
+  y: number;
+  z: number;
+  facing: number;
+  speed: number;
+  activity: CrowdActivity;
+  /** Metres, soles to crown. */
+  height: number;
+  girth: number;
+  tint: Color;
+}
+
+export interface NearCrowd {
+  readonly slots: (NearSlot | null)[];
+  /** The person each slot has actually drawn this frame, or null. */
+  readonly ready: (string | null)[];
+}
+
+interface CrowdNearProps {
+  readonly model: CrowdModelId;
+  readonly index: number;
+  readonly near: NearCrowd;
+}
+
+export function CrowdNear({ model, index, near }: CrowdNearProps): React.JSX.Element {
+  const outer = useRef<Group>(null);
+  const inner = useRef<Group>(null);
+  const gltf = useGLTF(nearUrl(model)) as unknown as GLTF;
+  const scene = useMemo(() => cloneSkeleton(gltf.scene), [gltf.scene]);
+  const measure = useMemo(() => measureModel(gltf), [gltf]);
+  const material = useMemo(() => new MeshLambertMaterial({ map: nearMap(gltf) }), [gltf]);
+  const mixer = useMemo(() => new AnimationMixer(scene), [scene]);
+  const actions = useMemo(() => {
+    const out = new Map<string, AnimationAction>();
+    for (const clip of gltf.animations) out.set(clip.name, mixer.clipAction(clip));
+    return out;
+  }, [gltf.animations, mixer]);
+  const stance = useMemo(() => resolvePose(scene, model), [scene, model]);
+  const lifeRig = useRef<LifeRig | null>(null);
+  const life = useRef(createLifeState(index * 7919 + 17));
+  const playing = useRef<Pose>('idle');
+  const person = useRef<string | null>(null);
+  const still = useRef(1);
+  const sat = useRef(0);
+
+  useEffect(() => {
+    scene.traverse((child) => {
+      if (!(child instanceof Mesh)) return;
+      child.material = material;
+      child.frustumCulled = false;
+    });
+    return () => {
+      material.dispose();
+      mixer.stopAllAction();
+      near.ready[index] = null;
+    };
+  }, [scene, material, mixer, near, index]);
+
+  useFrame((_, delta) => {
+    const group = outer.current;
+    const body = inner.current;
+    if (group === null || body === null) return;
+    const slot = near.slots[index] ?? null;
+    if (slot === null || slot.model !== model) {
+      group.visible = false;
+      near.ready[index] = null;
+      person.current = null;
+      return;
+    }
+
+    /* A new person in this slot starts somewhere of their own in the clip. */
+    if (person.current !== slot.id) {
+      person.current = slot.id;
+      const start = actions.get('idle');
+      mixer.stopAllAction();
+      if (start !== undefined) {
+        start.reset().play();
+        start.time = hashUnit(slot.id) * start.getClip().duration;
+      }
+      playing.current = 'idle';
+      sat.current = slot.activity === 'sitting' ? 1 : 0;
+    }
+
+    const speed = slot.speed;
+    const gait = gaitForSpeed(speed, poseGait(playing.current));
+    const want: Pose = gait === 'run' && !actions.has('run') ? 'walk' : gait;
+    if (want !== playing.current) {
+      const from = actions.get(playing.current);
+      const to = actions.get(want);
+      if (to !== undefined) {
+        to.reset().play();
+        if (from !== undefined) to.crossFadeFrom(from, MOVEMENT.blendMs / 1000, false);
+      }
+      playing.current = want;
+    }
+    const action = actions.get(playing.current);
+    if (action !== undefined) {
+      const authored =
+        playing.current === 'run'
+          ? MOVEMENT.runClipSpeed
+          : playing.current === 'walk'
+            ? MOVEMENT.walkClipSpeed
+            : 0;
+      const [min, max] = MOVEMENT.clipRateRange;
+      action.timeScale = authored > 0 ? MathUtils.clamp(speed / authored, min, max) : 1;
+    }
+    mixer.update(delta);
+
+    const standing = speed < BODY_FEEL.gaitStart ? 1 : 0;
+    still.current += (standing - still.current) * (1 - Math.exp(-BODY_FEEL.stanceFade * delta));
+    applyPose(stance, still.current, still.current);
+    body.rotation.y = (STAGE_FACING[model] ?? 0) * still.current;
+
+    group.position.set(slot.x, slot.y, slot.z);
+    group.rotation.y = slot.facing;
+    group.scale.set(slot.height * slot.girth, slot.height, slot.height * slot.girth);
+    body.scale.setScalar(1 / measure.height);
+    body.position.set(
+      -measure.centre.x / measure.height,
+      -measure.centre.y / measure.height,
+      -measure.centre.z / measure.height,
+    );
+
+    lifeRig.current ??= resolveLifeRig(group, scene);
+    sat.current = MathUtils.damp(sat.current, slot.activity === 'sitting' ? 1 : 0, 6, delta);
+    applySit(lifeRig.current, sat.current);
+    const lift = applyLife(lifeRig.current, life.current, {
+      delta,
+      speed,
+      moving: MathUtils.clamp(speed / MOVEMENT.walkSpeed, 0, 1),
+      talking: slot.activity === 'talking',
+    });
+    group.position.y += lift;
+
+    material.color.copy(slot.tint);
+    group.visible = true;
+    near.ready[index] = slot.id;
+  });
+
+  return (
+    <group ref={outer} visible={false}>
+      <group ref={inner}>
+        <primitive object={scene} />
+      </group>
+    </group>
+  );
+}

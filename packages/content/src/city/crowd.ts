@@ -997,7 +997,59 @@ export const CROWD_LOD = {
 } as const;
 
 /**
- * A walk cycle, in metres of pavement. The far flipbook advances by
- * distance rather than time, so a planted foot does not slide.
+ * The life laid over every raccoon's clips — the player, the flatmates and
+ * the street alike, one way of moving for the whole game.
+ *
+ * The founder, 9 December: *"All the characters are just stiff."* The
+ * generated clips are the skeleton of a movement; this is drawn on top of
+ * whichever clip is playing (`apps/client/src/scene/motionLife.ts`).
+ * Radians, metres and seconds.
  */
-export const CROWD_STRIDE_METRES = 1.15;
+export const MOTION_LIFE = {
+  /** The chest rises and falls: a pitch on the upper spine. */
+  breathPitch: 0.035,
+  breathSeconds: 3.8,
+  /** Weight from one foot to the other: a roll on the hips, slower than the breath. */
+  shiftRoll: 0.05,
+  shiftSeconds: 6.1,
+  /** The head looks somewhere else now and then. */
+  look: {
+    yaw: 0.55,
+    pitch: 0.16,
+    /** Seconds between one look and the next, at random inside this. */
+    everyMin: 2.2,
+    everyMax: 6.5,
+    /** How quickly the head gets there: a damping rate, per second. */
+    rate: 4,
+  },
+  /** Arms swung further than the clip does, opposite the legs. */
+  armSwing: 0.42,
+  /** Forearms bend a little more on the forward swing. */
+  elbowSwing: 0.25,
+  /** Metres the body rises between steps, at walking pace. */
+  bounce: 0.035,
+  /** How far the shoulders counter-turn against the hips while walking. */
+  shoulderTwist: 0.12,
+  /** The head stays level while the body leans: share of the lean taken back. */
+  headSteady: 0.6,
+  /** A talker's hands move: radians on the forearm, and how fast. */
+  talkGesture: 0.5,
+  talkSeconds: 1.7,
+  /** How fast the body catches up with a new heading, per second. */
+  turnRate: 9,
+} as const;
+
+/**
+ * Sitting, posed rather than played: the townsfolk files have no sit clip,
+ * so the thighs come up and the shins hang. Radians about the body's own
+ * side-to-side axis, and the fraction of the figure's height the seat sits
+ * below the hip joint.
+ */
+export const SIT_POSE = {
+  thigh: 1.45,
+  shin: 1.45,
+  /** A sitter leans back a touch and rests the hands. */
+  spine: -0.08,
+  arm: 0.35,
+  seatBelowHip: 0.05,
+} as const;

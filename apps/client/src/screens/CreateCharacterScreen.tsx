@@ -1,127 +1,398 @@
-import { useRef, useState } from 'react';
-import { Crown, RotateCcw, Shuffle, Undo2 } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
 import {
-  BUILD_RANGE,
+  ArrowLeft,
+  Ban,
+  ChevronLeft,
+  ChevronRight,
+  Dices,
+  Footprints,
+  Glasses,
+  Hand,
+  Headphones,
+  Link2,
+  Shuffle,
+  Umbrella,
+  Undo2,
+} from 'lucide-react';
+import {
+  BUILD_PRESETS,
+  CREATE_ACCESSORIES,
+  CREATE_BOTTOMS,
+  CREATE_COPY,
+  CREATE_STYLES,
+  DEFAULT_ACCESSORY_IDS,
+  DEFAULT_BOTTOMS_ID,
+  DEFAULT_STYLE_ID,
+  NO_LOOK,
   PLAYABLE_CHARACTERS,
   PERSONALITIES,
-  formatPercent,
+  WEAR_SLOTS,
+  accessoriesIn,
+  buildPresetFor,
+  formatList,
   getCharacter,
-  getPersonality,
+  lookIn,
   t,
+  toggleAccessory,
+  type GarmentCut,
+  type LookArt,
+  type LookChoice,
 } from '@roomate/content';
 import { createRng, seedFromString, type RngState } from '@roomate/sim';
 import {
   Button,
-  Field,
   IconButton,
   OptionTile,
-  Panel,
   RaccoonMark,
   Screen,
-  Slider,
   cx,
   tap,
-  vars,
 } from '../ui/index.ts';
 import { RaccoonPreview } from './RaccoonPreview.tsx';
 import { displayNameError, DISPLAY_NAME_MAX, useProfile } from '../state/profile.ts';
 import { useRouter } from '../state/router.ts';
 import { useWelcomeStep } from '../state/welcome.ts';
 import { useToasts } from '../state/toasts.ts';
-import { SubHeader } from './SubHeader.tsx';
 import {
   applyChange,
   canUndo,
   createHistory,
-  defaultBuildFor,
+  outfitFrom,
   randomiseDraft,
+  rollName,
   undo,
   type Draft,
 } from './createDraft.ts';
 import styles from './CreateCharacterScreen.module.css';
 
-/** The batch 3 flow. Gate 1 fills all four; the wardrobe grows inside step 3. */
-const STEPS = [
-  t('create.step.raccoon'),
-  t('create.step.personality'),
-  t('create.step.build'),
-  t('create.step.name'),
-] as const;
+/** The floor the hero stage never goes under, in pixels. */
+const HERO_FLOOR = 150;
 
-/**
- * The floor the shared stage never goes under. The last step gives some of
- * it back to the name field and the read-back, which need the room more.
- */
-const STAGE_FLOOR = { step: 190, name: 150 } as const;
-
-/** A build value as a 0-to-1 slider position, and back again. */
-function fraction(value: number, min: number, max: number): number {
-  return (value - min) / (max - min);
-}
-
-function fromFraction(value: number, min: number, max: number, step: number): number {
-  const raw = min + value * (max - min);
-  return Math.round(Math.round(raw / step) * step * 100) / 100;
-}
-
-/** The build echo: the raccoon's size against a stock one, in per cent. */
-function buildReadout(value: number): string {
-  return formatPercent(Math.round(value * 100));
+/** "Next {row}" with the row's own label in it. */
+function fill(template: string, row: string): string {
+  return template.replace('{row}', row.toLowerCase());
 }
 
 /**
- * Names break at spaces, never inside a word: "The Bill-Payer" wraps to two
- * lines, it does not hyphenate into "THE BILL-" and "PAYER".
+ * A garment as a thumbnail: the cut's silhouette in its own two colours.
+ *
+ * The board's style and accessory rows are pictures of clothes, not icons of
+ * clothes, so a tile draws the shape the scene will build — a long sleeve is
+ * long here and long on the raccoon.
  */
-function NameInWords({ name }: { readonly name: string }): React.JSX.Element {
-  const words = name.split(' ');
-  return (
+function GarmentThumb({
+  cut,
+  colour,
+  trim,
+}: {
+  readonly cut: GarmentCut;
+  readonly colour: string;
+  readonly trim: string;
+}): React.JSX.Element {
+  const long = cut === 'jacket' || cut === 'raincoat' || cut === 'puffer' || cut === 'jumper';
+  const sleeveless = cut === 'vest' || cut === 'apron' || cut === 'overalls';
+  const body = (
     <>
-      {words.map((word, i) => (
-        <span key={`${word}-${String(i)}`}>
-          {i > 0 ? ' ' : null}
-          <span className={styles.word}>{word}</span>
-        </span>
-      ))}
+      {sleeveless ? null : (
+        <>
+          <rect x="3" y="11" width="6" height={long ? 13 : 7} rx="2.5" fill={colour} />
+          <rect x="23" y="11" width="6" height={long ? 13 : 7} rx="2.5" fill={colour} />
+          <rect x="3" y={long ? 21 : 15} width="6" height="3" rx="1.5" fill={trim} />
+          <rect x="23" y={long ? 21 : 15} width="6" height="3" rx="1.5" fill={trim} />
+        </>
+      )}
+      <rect x="8" y="9" width="16" height="17" rx="4" fill={colour} />
+      <rect x="8" y="23" width="16" height="3" rx="1.5" fill={trim} />
     </>
+  );
+
+  switch (cut) {
+    case 'peakedCap':
+      return (
+        <svg viewBox="0 0 32 32" className={styles.thumbArt} aria-hidden="true">
+          <path d="M6 19a10 10 0 0 1 20 0z" fill={colour} />
+          <rect x="4" y="18" width="24" height="4" rx="2" fill={trim} />
+        </svg>
+      );
+    case 'bobbleHat':
+      return (
+        <svg viewBox="0 0 32 32" className={styles.thumbArt} aria-hidden="true">
+          <circle cx="16" cy="7" r="3" fill={trim} />
+          <path d="M7 21a9 9 0 0 1 18 0z" fill={colour} />
+          <rect x="5" y="20" width="22" height="5" rx="2.5" fill={trim} />
+        </svg>
+      );
+    case 'scarf':
+      return (
+        <svg viewBox="0 0 32 32" className={styles.thumbArt} aria-hidden="true">
+          <circle cx="16" cy="14" r="8" fill="none" stroke={colour} strokeWidth="5" />
+          <rect x="13" y="19" width="6" height="10" rx="3" fill={trim} />
+        </svg>
+      );
+    case 'shorts':
+    case 'trousers':
+    case 'joggers': {
+      const legs = cut === 'shorts' ? 10 : 18;
+      return (
+        <svg viewBox="0 0 32 32" className={styles.thumbArt} aria-hidden="true">
+          <rect x="8" y="5" width="16" height="4" rx="2" fill={trim} />
+          <rect x="8" y="7" width="7" height={legs} rx="3" fill={colour} />
+          <rect x="17" y="7" width="7" height={legs} rx="3" fill={colour} />
+        </svg>
+      );
+    }
+    default:
+      return (
+        <svg viewBox="0 0 32 32" className={styles.thumbArt} aria-hidden="true">
+          {body}
+          {cut === 'hooded' ? <circle cx="16" cy="9" r="5" fill={trim} /> : null}
+          {cut === 'jacket' ? (
+            <rect x="14.5" y="9" width="3" height="17" rx="1.5" fill={trim} />
+          ) : null}
+          {cut === 'puffer' ? (
+            <>
+              <rect x="9" y="13" width="14" height="2" rx="1" fill={trim} />
+              <rect x="9" y="18" width="14" height="2" rx="1" fill={trim} />
+            </>
+          ) : null}
+          {cut === 'overalls' || cut === 'apron' ? (
+            <>
+              <rect x="10" y="5" width="3" height="6" rx="1.5" fill={trim} />
+              <rect x="19" y="5" width="3" height="6" rx="1.5" fill={trim} />
+            </>
+          ) : null}
+          {cut === 'vest' ? <rect x="14.5" y="9" width="3" height="17" rx="1.5" fill={trim} /> : null}
+        </svg>
+      );
+  }
+}
+
+/** The things the scene builds out of primitives, as one Lucide glyph each. */
+function GlyphThumb({ art }: { readonly art: Extract<LookArt, { kind: 'glyph' }> }): React.JSX.Element {
+  const size = 22;
+  const stroke = 2.4;
+  const icon = (): React.JSX.Element => {
+    switch (art.glyph) {
+      case 'shades':
+        return <Glasses size={size} strokeWidth={stroke} />;
+      case 'chain':
+        return <Link2 size={size} strokeWidth={stroke} />;
+      case 'headphones':
+        return <Headphones size={size} strokeWidth={stroke} />;
+      case 'gloves':
+        return <Hand size={size} strokeWidth={stroke} />;
+      case 'umbrella':
+        return <Umbrella size={size} strokeWidth={stroke} />;
+      case 'slippers':
+        return <Footprints size={size} strokeWidth={stroke} />;
+      case 'bare':
+        return <Ban size={size} strokeWidth={stroke} />;
+    }
+  };
+  return (
+    <span className={styles.glyph} style={{ color: art.colour }} aria-hidden="true">
+      {icon()}
+    </span>
+  );
+}
+
+function LookThumb({ art }: { readonly art: LookArt }): React.JSX.Element {
+  if (art.kind === 'glyph') return <GlyphThumb art={art} />;
+  return <GarmentThumb cut={art.cut} colour={art.colour} trim={art.trim} />;
+}
+
+/**
+ * One row of square keys that scrolls sideways.
+ *
+ * A phone held sideways has room for five or six keys at a time and the
+ * rows hold up to nineteen, so the strip scrolls and brings whatever is
+ * chosen back to the middle — a rolled raccoon must never pick something a
+ * player cannot see.
+ */
+function Strip({
+  label,
+  options,
+  chosen,
+  onChange,
+  testId,
+}: {
+  readonly label: string;
+  readonly options: readonly LookChoice[];
+  /** Every id ringed in this row. One for a garment row, several for the
+      accessories, which fill a slot each. */
+  readonly chosen: readonly string[];
+  readonly onChange: (id: string) => void;
+  readonly testId: string;
+}): React.JSX.Element {
+  const strip = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const box = strip.current;
+    if (!box) return;
+    const keys = box.querySelectorAll<HTMLElement>('[aria-pressed="true"]');
+    const key = keys[keys.length - 1];
+    if (!key) return;
+    box.scrollTo({
+      left: key.offsetLeft - (box.clientWidth - key.clientWidth) / 2,
+      behavior: 'smooth',
+    });
+  }, [chosen]);
+
+  return (
+    <div className={styles.strip} ref={strip} role="group" aria-label={label} data-testid={testId}>
+      {options.map((option) => (
+        <OptionTile
+          key={option.id}
+          compact
+          label={option.name}
+          art={<LookThumb art={option.art} />}
+          selected={
+            option.id === NO_LOOK ? chosen.length === 0 : chosen.includes(option.id)
+          }
+          onClick={() => {
+            onChange(option.id);
+          }}
+          testId={`look-${option.id}`}
+        />
+      ))}
+    </div>
+  );
+}
+
+/** The board's `<` value `>` control, for the rows that are a list of words. */
+function Stepper({
+  label,
+  options,
+  value,
+  onChange,
+  testId,
+}: {
+  readonly label: string;
+  readonly options: readonly { readonly id: string; readonly name: string }[];
+  readonly value: string;
+  readonly onChange: (id: string) => void;
+  readonly testId: string;
+}): React.JSX.Element {
+  const at = Math.max(
+    0,
+    options.findIndex((option) => option.id === value),
+  );
+  const step = (by: number): void => {
+    const next = options[(at + by + options.length) % options.length];
+    if (next !== undefined) onChange(next.id);
+  };
+
+  return (
+    <div className={styles.stepper} data-testid={testId}>
+      <IconButton
+        icon={<ChevronLeft size={20} strokeWidth={3} />}
+        label={fill(CREATE_COPY.stepBack, label)}
+        feedback="select"
+        onClick={() => {
+          step(-1);
+        }}
+        testId={`${testId}-back`}
+      />
+      <span className={styles.stepperValue}>{options[at]?.name ?? ''}</span>
+      <IconButton
+        icon={<ChevronRight size={20} strokeWidth={3} />}
+        label={fill(CREATE_COPY.stepOn, label)}
+        feedback="select"
+        onClick={() => {
+          step(1);
+        }}
+        testId={`${testId}-on`}
+      />
+    </div>
+  );
+}
+
+/** A label, the chosen value in gold, and the controls under them. */
+function Row({
+  label,
+  value,
+  invalid = false,
+  children,
+}: {
+  readonly label: string;
+  /** The chosen option, named beside the label. A stepper names its own. */
+  readonly value?: string;
+  readonly invalid?: boolean;
+  readonly children: React.ReactNode;
+}): React.JSX.Element {
+  return (
+    <section className={styles.row}>
+      <p className={styles.rowHead}>
+        <span className={styles.rowLabel}>{label}</span>
+        {value === undefined ? null : (
+          <span className={cx(styles.rowValue, invalid && styles.rowInvalid)}>{value}</span>
+        )}
+      </p>
+      {children}
+    </section>
   );
 }
 
 /**
- * The character creator.
+ * What the draft starts as: the player's raccoon, or a sensible stranger.
  *
- * One stage, four steps. The raccoon you are building stands on the same lit
- * pedestal the whole way through and never unmounts, so changing a step
- * changes the controls under him and nothing else: he is the screen, and the
- * step is a drawer beneath him. That is also why there is one canvas on this
- * screen rather than four — the three choices below are the game's own flat
- * marks, and the rendered raccoon is the one you have picked.
+ * A new player arrives with a name already rolled and clothes already on, so
+ * the panel opens as a raccoon somebody made rather than as an empty form
+ * with a dead Start Game at the bottom of it. Every row is still theirs to
+ * change, and the dice rolls another name.
+ */
+function openingDraft(profile: ReturnType<typeof useProfile.getState>, rng: RngState): Draft {
+  const dressed = profile.created;
+  return {
+    characterId: profile.characterId,
+    personality: profile.personality,
+    build: profile.build,
+    name: profile.name === '' ? rollName('', rng).name : profile.name,
+    styleId: dressed
+      ? lookIn(CREATE_STYLES, profile.outfit.body ?? NO_LOOK).id
+      : DEFAULT_STYLE_ID,
+    bottomsId: dressed
+      ? lookIn(CREATE_BOTTOMS, profile.outfit.legs ?? NO_LOOK).id
+      : DEFAULT_BOTTOMS_ID,
+    accessoryIds: dressed
+      ? CREATE_ACCESSORIES.filter(
+          (look) => look.slot !== null && profile.outfit[look.slot] === look.id,
+        ).map((look) => look.id)
+      : DEFAULT_ACCESSORY_IDS,
+  };
+}
+
+/**
+ * Create Your Raccoon, as the founder's board draws it.
+ *
+ * One panel, everything on one screen: the raccoon you are building stands
+ * lit on the left, facing you, and every choice is a row beside him — name
+ * and dice, three casts, styles, bottoms, accessories, personality, build —
+ * with Start Game under them. It was four wizard steps with three options on
+ * the first until 2026-12-09; his note was "follow this thing identically in
+ * UX and make ours more dense, more many options".
+ *
+ * Nothing here is decoration: a style is a catalogue garment, the raccoon on
+ * the stage is wearing what the rows say, and Start Game dresses the player
+ * in it before the flat opens.
  */
 export function CreateCharacterScreen(): React.JSX.Element {
   const go = useRouter((s) => s.go);
   const back = useRouter((s) => s.back);
-  const profile = useProfile();
   const setIdentity = useProfile((s) => s.setIdentity);
+  const wear = useProfile((s) => s.wear);
+  const takeOff = useProfile((s) => s.takeOff);
   const completeWelcomeStep = useProfile((s) => s.completeWelcomeStep);
   const welcomeStep = useWelcomeStep();
   const pushToast = useToasts((s) => s.push);
 
-  const [step, setStep] = useState(0);
-  const [history, setHistory] = useState(() =>
-    createHistory({
-      characterId: profile.characterId,
-      personality: profile.personality,
-      build: profile.build,
-      name: profile.name,
-    }),
-  );
-  const [touched, setTouched] = useState(profile.name !== '');
-
   // Seeded, like every roll in the game. The seed is drawn once per visit so
   // two players do not get handed the same raccoon, and each tap advances it.
-  const rng = useRef<RngState>(
-    createRng(seedFromString(`${profile.characterId}:${String(Date.now())}`)),
+  const rng = useRef<RngState>(createRng(seedFromString(String(Date.now()))));
+  const [history, setHistory] = useState(() =>
+    createHistory(openingDraft(useProfile.getState(), rng.current)),
   );
+  const [touched, setTouched] = useState(false);
 
   const draft = history.current;
   const { characterId, personality, build, name } = draft;
@@ -130,21 +401,26 @@ export function CreateCharacterScreen(): React.JSX.Element {
   };
 
   const chosen = getCharacter(characterId);
-  const chosenPersonality = getPersonality(personality);
-
+  const style = lookIn(CREATE_STYLES, draft.styleId);
+  const bottoms = lookIn(CREATE_BOTTOMS, draft.bottomsId);
+  const accessories = accessoriesIn(draft.accessoryIds);
+  const preset = buildPresetFor(build);
   const nameError = touched ? displayNameError(name) : null;
   const canFinish = displayNameError(name) === null;
-  const stockBuild = defaultBuildFor(characterId);
+  const outfit = outfitFrom(draft);
 
   const finish = (): void => {
     setIdentity({ name: name.trim(), characterId, personality, build });
+    for (const slot of WEAR_SLOTS) {
+      const itemId = outfit[slot];
+      if (itemId === undefined) takeOff(slot);
+      else wear(itemId);
+    }
     pushToast(t('create.done.toast'), 'success');
     tap([12, 40, 12]);
     /*
      * Naming a raccoon is the tour's third card, so somebody who came here
-     * from the tour goes back to it. Everybody else goes to the flat: the
-     * tour is no longer on the way in, and a player who opened the creator
-     * from the title screen was heading for the game, not for a slideshow.
+     * from the tour goes back to it. Everybody else goes to the flat.
      */
     if (welcomeStep?.id === 'character') {
       completeWelcomeStep('character');
@@ -162,286 +438,204 @@ export function CreateCharacterScreen(): React.JSX.Element {
     tap([10, 24, 10]);
   };
 
-  return (
-    <Screen
-      testId="create-screen"
-      fill
-      header={
-        <SubHeader
-          title={t('create.title')}
-          onBack={() => {
-            back('home');
-          }}
-          right={
-            <>
-              <IconButton
-                icon={<Undo2 size={21} strokeWidth={2.6} />}
-                label={t('create.action.undo')}
-                disabled={!canUndo(history)}
-                onClick={() => {
-                  tap();
-                  setHistory((current) => undo(current));
-                }}
-                testId="create-undo"
-              />
-              <IconButton
-                icon={<Shuffle size={21} strokeWidth={2.6} />}
-                label={t('create.action.randomise')}
-                tone="gold"
-                onClick={roll}
-                testId="create-randomise"
-              />
-            </>
-          }
-        />
-      }
-      footer={
-        <div className={styles.actions}>
-          {step > 0 ? (
-            <Button
-              variant="secondary"
-              onClick={() => {
-                tap();
-                setStep(step - 1);
-              }}
-            >
-              {t('action.back')}
-            </Button>
-          ) : null}
-          {step < STEPS.length - 1 ? (
-            <Button
-              size="l"
-              block
-              onClick={() => {
-                tap();
-                setStep(step + 1);
-              }}
-              testId="next-step"
-            >
-              {step === 0 ? t('create.action.select') : t('action.next')}
-            </Button>
-          ) : (
-            <Button size="l" block onClick={finish} disabled={!canFinish} testId="start-button">
-              {t('action.start')}
-            </Button>
-          )}
-        </div>
-      }
-    >
-      <ol className={styles.steps} aria-label={t('create.aria.steps')}>
-        {STEPS.map((label, i) => (
-          <li
-            key={label}
-            className={cx(styles.step, i < step && styles.done, i === step && styles.current)}
-            aria-current={i === step ? 'step' : undefined}
-          >
-            <span className={styles.stepBar}>
-              <span className={styles.stepFill} />
-            </span>
-            <span className={styles.stepName}>{label}</span>
-          </li>
-        ))}
-      </ol>
+  const rollTheName = (): void => {
+    const rolled = rollName(name, rng.current);
+    rng.current = rolled.rng;
+    setTouched(true);
+    change({ name: rolled.name }, 'name');
+  };
 
-      <div className={styles.body}>
-        {/* The stage. Mounted once and shared by all four steps. */}
-        <section className={styles.stage}>
-          <span className={styles.stageGlow} aria-hidden="true" />
-          <div className={styles.stageArt}>
+  return (
+    <Screen testId="create-screen" fill wide>
+      <div className={styles.panel}>
+        <header className={styles.top}>
+          <IconButton
+            icon={<ArrowLeft size={20} strokeWidth={2.8} />}
+            label={t('nav.back')}
+            feedback="cancel"
+            onClick={() => {
+              back('home');
+            }}
+            testId="create-back"
+          />
+          <h1 className={styles.banner}>{CREATE_COPY.banner}</h1>
+          <div className={styles.topActions}>
+            <IconButton
+              icon={<Undo2 size={20} strokeWidth={2.8} />}
+              label={t('create.action.undo')}
+              disabled={!canUndo(history)}
+              onClick={() => {
+                setHistory((current) => undo(current));
+              }}
+              testId="create-undo"
+            />
+            <IconButton
+              icon={<Shuffle size={20} strokeWidth={2.8} />}
+              label={t('create.action.randomise')}
+              tone="gold"
+              onClick={roll}
+              testId="create-randomise"
+            />
+          </div>
+        </header>
+
+        <div className={styles.body}>
+          {/* The hero: lit, facing the player, whole body in frame. */}
+          <section className={styles.hero}>
+            <span className={styles.heroGlow} aria-hidden="true" />
             <RaccoonPreview
               characterId={characterId}
               animated
               interactive
               grow
-              height={step === 3 ? STAGE_FLOOR.name : STAGE_FLOOR.step}
+              height={HERO_FLOOR}
               build={build}
+              worn={outfit}
               testId="hero-preview"
             />
-            <span className={styles.stageFloor} aria-hidden="true" />
-          </div>
+            <p className={styles.heroPlate}>
+              <span className={styles.heroName}>{chosen.name}</span>
+              <span className={styles.heroHint}>{CREATE_COPY.turnHint}</span>
+            </p>
+            <div className={styles.cast} role="group" aria-label={CREATE_COPY.rowRaccoon}>
+              {PLAYABLE_CHARACTERS.map((character) => (
+                <OptionTile
+                  key={character.id}
+                  compact
+                  label={character.name}
+                  art={<RaccoonMark characterId={character.id} size={30} />}
+                  selected={character.id === characterId}
+                  onClick={() => {
+                    change({ characterId: character.id }, 'character');
+                  }}
+                  testId={`pedestal-${character.id}`}
+                />
+              ))}
+            </div>
+          </section>
 
-          <div className={styles.plate}>
-            <span className={styles.plateName}>
-              <Crown className={styles.plateCrown} size={16} strokeWidth={2.8} aria-hidden="true" />
-              <NameInWords name={chosen.name} />
-            </span>
-            <span className={styles.plateLine}>
-              {step === 0 ? chosen.tagline : chosenPersonality.name}
-            </span>
-          </div>
-          <p className={styles.hint}>{t('create.turn.hint')}</p>
-        </section>
-
-        {step === 0 ? (
-          <section className={cx(styles.chooser, styles.stepIn)}>
-            <h2 className={styles.heading}>
-              <span className={styles.headingTop}>{t('create.heading.top')}</span>
-              <span className={styles.headingBottom}>{t('create.heading.bottom')}</span>
-            </h2>
-
-            <div className={styles.row}>
-              {PLAYABLE_CHARACTERS.map((character, i) => (
-                <div key={character.id} style={vars({ '--i': String(i) })} className={styles.slot}>
-                  <OptionTile
-                    label={character.name}
-                    art={<RaccoonMark characterId={character.id} size={46} />}
-                    selected={character.id === characterId}
-                    onClick={() => {
-                      change(
-                        { characterId: character.id, build: getCharacter(character.id).build },
-                        'character',
-                      );
+          <div className={styles.rows}>
+            <div className={styles.column}>
+              <Row
+                label={CREATE_COPY.rowName}
+                value={nameError ?? t('create.name.hint')}
+                invalid={nameError !== null}
+              >
+                <div className={styles.nameRow}>
+                  <input
+                    className={styles.nameInput}
+                    type="text"
+                    value={name}
+                    maxLength={DISPLAY_NAME_MAX}
+                    placeholder={t('create.name.placeholder')}
+                    aria-label={CREATE_COPY.rowName}
+                    aria-invalid={nameError !== null}
+                    autoComplete="off"
+                    autoCapitalize="words"
+                    spellCheck={false}
+                    onChange={(event) => {
+                      setTouched(true);
+                      change({ name: event.target.value }, 'name');
                     }}
-                    testId={`pedestal-${character.id}`}
+                    data-testid="name-field"
+                  />
+                  <IconButton
+                    icon={<Dices size={20} strokeWidth={2.6} />}
+                    label={CREATE_COPY.rollName}
+                    tone="gold"
+                    feedback="select"
+                    onClick={rollTheName}
+                    testId="roll-name"
                   />
                 </div>
-              ))}
-            </div>
+              </Row>
 
-            <p className={styles.houseLine}>{t('create.house.line')}</p>
-          </section>
-        ) : null}
-
-        {step === 1 ? (
-          <Panel title={t('create.personality.heading')} className={cx(styles.stepIn)}>
-            <div className={styles.options}>
-              {PERSONALITIES.map((option, i) => (
-                <button
-                  key={option.id}
-                  type="button"
-                  className={cx(styles.option, option.id === personality && styles.chosen)}
-                  style={vars({ '--i': String(i) })}
-                  onClick={() => {
-                    tap();
-                    change({ personality: option.id }, 'personality');
+              <Row label={CREATE_COPY.rowStyle} value={style.name}>
+                <Strip
+                  label={CREATE_COPY.rowStyle}
+                  options={CREATE_STYLES}
+                  chosen={style.id === NO_LOOK ? [] : [style.id]}
+                  onChange={(id) => {
+                    change({ styleId: id }, 'look');
                   }}
-                  aria-pressed={option.id === personality}
-                  data-testid={`personality-${option.id}`}
-                >
-                  <span className={styles.optionName}>{option.name}</span>
-                  <span className={styles.optionBlurb}>{option.blurb}</span>
-                </button>
-              ))}
+                  testId="style-strip"
+                />
+              </Row>
+
+              <Row label={CREATE_COPY.rowBottoms} value={bottoms.name}>
+                <Strip
+                  label={CREATE_COPY.rowBottoms}
+                  options={CREATE_BOTTOMS}
+                  chosen={bottoms.id === NO_LOOK ? [] : [bottoms.id]}
+                  onChange={(id) => {
+                    change({ bottomsId: id }, 'look');
+                  }}
+                  testId="bottoms-strip"
+                />
+              </Row>
             </div>
-          </Panel>
-        ) : null}
 
-        {step === 2 ? (
-          <Panel title={t('create.build.heading')} className={cx(styles.stepIn)}>
-            <div className={styles.buildSliders}>
-              <Slider
-                label={t('create.build.height')}
-                value={fraction(build.height, BUILD_RANGE.height.min, BUILD_RANGE.height.max)}
-                minLabel={t('create.build.height.min')}
-                maxLabel={t('create.build.height.max')}
-                readout={buildReadout(build.height)}
-                step={1}
-                action={
-                  <IconButton
-                    icon={<RotateCcw size={18} strokeWidth={2.6} />}
-                    label={t('create.build.reset.height')}
-                    disabled={build.height === stockBuild.height}
-                    onClick={() => {
-                      tap();
-                      change({ build: { ...build, height: stockBuild.height } }, 'reset');
-                    }}
-                    testId="reset-height"
-                  />
+            <div className={styles.column}>
+              <Row
+                label={CREATE_COPY.rowAccessories}
+                value={
+                  accessories.length === 0
+                    ? lookIn(CREATE_ACCESSORIES, NO_LOOK).name
+                    : formatList(accessories.map((look) => look.name))
                 }
-                onChange={(value) => {
-                  change(
-                    {
-                      build: {
-                        ...build,
-                        height: fromFraction(
-                          value,
-                          BUILD_RANGE.height.min,
-                          BUILD_RANGE.height.max,
-                          BUILD_RANGE.height.step,
-                        ),
-                      },
-                    },
-                    'build',
-                  );
-                }}
-                testId="build-height"
-              />
-              <Slider
-                label={t('create.build.girth')}
-                value={fraction(build.girth, BUILD_RANGE.girth.min, BUILD_RANGE.girth.max)}
-                minLabel={t('create.build.girth.min')}
-                maxLabel={t('create.build.girth.max')}
-                readout={buildReadout(build.girth)}
-                step={1}
-                action={
-                  <IconButton
-                    icon={<RotateCcw size={18} strokeWidth={2.6} />}
-                    label={t('create.build.reset.girth')}
-                    disabled={build.girth === stockBuild.girth}
-                    onClick={() => {
-                      tap();
-                      change({ build: { ...build, girth: stockBuild.girth } }, 'reset');
+              >
+                <Strip
+                  label={CREATE_COPY.rowAccessories}
+                  options={CREATE_ACCESSORIES}
+                  chosen={draft.accessoryIds}
+                  onChange={(id) => {
+                    change({ accessoryIds: toggleAccessory(draft.accessoryIds, id) }, 'look');
+                  }}
+                  testId="accessory-strip"
+                />
+              </Row>
+
+              <div className={styles.pair}>
+                <Row label={CREATE_COPY.rowPersonality}>
+                  <Stepper
+                    label={CREATE_COPY.rowPersonality}
+                    options={PERSONALITIES}
+                    value={personality}
+                    onChange={(id) => {
+                      const found = PERSONALITIES.find((one) => one.id === id);
+                      if (found !== undefined) change({ personality: found.id }, 'personality');
                     }}
-                    testId="reset-girth"
+                    testId="personality-stepper"
                   />
-                }
-                onChange={(value) => {
-                  change(
-                    {
-                      build: {
-                        ...build,
-                        girth: fromFraction(
-                          value,
-                          BUILD_RANGE.girth.min,
-                          BUILD_RANGE.girth.max,
-                          BUILD_RANGE.girth.step,
-                        ),
-                      },
-                    },
-                    'build',
-                  );
-                }}
-                testId="build-girth"
-              />
-              <p className={styles.tagline}>{t('create.build.note')}</p>
+                </Row>
+
+                <Row label={CREATE_COPY.rowBuild}>
+                  <Stepper
+                    label={CREATE_COPY.rowBuild}
+                    options={BUILD_PRESETS}
+                    value={preset.id}
+                    onChange={(id) => {
+                      const found = BUILD_PRESETS.find((one) => one.id === id);
+                      if (found !== undefined) change({ build: found.build }, 'build');
+                    }}
+                    testId="build-stepper"
+                  />
+                </Row>
+              </div>
+
+              <Button
+                size="l"
+                block
+                feedback="confirm"
+                onClick={finish}
+                disabled={!canFinish}
+                testId="start-button"
+              >
+                {CREATE_COPY.start}
+              </Button>
             </div>
-          </Panel>
-        ) : null}
-
-        {step === 3 ? (
-          <Panel title={t('create.name.heading')} className={cx(styles.stepIn)}>
-            <Field
-              label={t('create.name.label')}
-              value={name}
-              onChange={(value) => {
-                setTouched(true);
-                change({ name: value }, 'name');
-              }}
-              placeholder={t('create.name.placeholder')}
-              error={nameError}
-              hint={t('create.name.hint')}
-              maxLength={DISPLAY_NAME_MAX}
-              showCount
-              testId="name-field"
-            />
-
-            {/* What the player has built, read back before they commit to it. */}
-            <dl className={styles.summary}>
-              <div className={styles.summaryItem}>
-                <dt className={styles.summaryKey}>{t('create.step.raccoon')}</dt>
-                <dd className={styles.summaryValue}>{chosen.name}</dd>
-              </div>
-              <div className={styles.summaryItem}>
-                <dt className={styles.summaryKey}>{t('create.step.personality')}</dt>
-                <dd className={styles.summaryValue}>{chosenPersonality.name}</dd>
-              </div>
-              <div className={styles.summaryItem}>
-                <dt className={styles.summaryKey}>{t('create.build.height')}</dt>
-                <dd className={styles.summaryValue}>{buildReadout(build.height)}</dd>
-              </div>
-            </dl>
-          </Panel>
-        ) : null}
+          </div>
+        </div>
       </div>
     </Screen>
   );

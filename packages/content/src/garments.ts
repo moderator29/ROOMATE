@@ -270,6 +270,33 @@ export const GARMENT_ALIKES: readonly GarmentDef[] = [
     trim: PROPS.charcoal,
   },
   { itemId: 'silk-scarf', cut: 'scarf', slot: 'neck', colour: PROPS.cushion, trim: PROPS.rug },
+  /*
+   * The worn sheet, `docs/refs/sheets/batch-2E-clothes-worn.png`: twenty
+   * outfits on a mannequin, which is the first time the catalogue's smart
+   * and sleeping clothes were drawn on a body. Each one here borrows the
+   * nearest cut already on the wearables sheet, which is what a cut is for.
+   * The dress and the chef's whites are not here: neither has a shape that
+   * an existing cut can carry honestly, and a dress drawn as a coat would
+   * be a worse answer than no dress at all.
+   */
+  {
+    itemId: 'pyjama-set',
+    cut: 'jumper',
+    slot: 'body',
+    colour: PROPS.linenBlue,
+    trim: PROPS.linen,
+  },
+  { itemId: 'full-suit', cut: 'jacket', slot: 'body', colour: PROPS.charcoal, trim: PROPS.steel },
+  {
+    itemId: 'smart-blazer',
+    cut: 'jacket',
+    slot: 'body',
+    colour: PROPS.linenDeep,
+    trim: PROPS.linen,
+  },
+  { itemId: 'waistcoat', cut: 'vest', slot: 'body', colour: PALETTE.shadow, trim: PROPS.linen },
+  { itemId: 'linen-shirt', cut: 'jacket', slot: 'body', colour: PROPS.linen, trim: PROPS.linen },
+  { itemId: 'poncho-wrap', cut: 'raincoat', slot: 'body', colour: PROPS.cork, trim: PROPS.rug },
 ];
 
 /** Everything with a shape, the sheet's fifteen first. */

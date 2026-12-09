@@ -12,7 +12,7 @@ import {
   hapticsSupported,
 } from '../ui/index.ts';
 import { CAMERA_VIEW_ORDER, t, type CameraViewId } from '@roomate/content';
-import { unlockAudio } from '../audio/index.ts';
+import { playSound, unlockAudio } from '../audio/index.ts';
 import {
   GRAPHICS_QUALITIES,
   ORIENTATIONS,
@@ -83,10 +83,16 @@ export function SettingsScreen(): React.JSX.Element {
   const [about, setAbout] = useState(false);
   const vibration = hapticsSupported();
 
-  /** A slider is only believable if you can hear what it did. */
+  /**
+   * A slider is only believable if you can hear what it did.
+   *
+   * A game sound rather than an interface one: since 9 December the
+   * interface makes no sound of its own, so the preview borrows the coin —
+   * short, friendly, and on the effects channel the slider is setting.
+   */
   const preview = (): void => {
     void unlockAudio().then(() => {
-      feedback('select');
+      playSound('coin');
     });
   };
 

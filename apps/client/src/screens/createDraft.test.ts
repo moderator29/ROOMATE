@@ -1,12 +1,25 @@
 import { describe, expect, it } from 'vitest';
-import { BUILD_RANGE, PLAYABLE_CHARACTERS, PERSONALITIES, clampBuild } from '@roomate/content';
+import {
+  BUILD_PRESETS,
+  CREATE_ACCESSORIES,
+  CREATE_BOTTOMS,
+  CREATE_STYLES,
+  NO_LOOK,
+  PLAYABLE_CHARACTERS,
+  PERSONALITIES,
+  RACCOON_NAMES,
+  clampBuild,
+  lookIn,
+} from '@roomate/content';
 import { createRng } from '@roomate/sim';
 import {
   applyChange,
   canUndo,
   createHistory,
   defaultBuildFor,
+  outfitFrom,
   randomiseDraft,
+  rollName,
   undo,
   type Draft,
 } from './createDraft.ts';
@@ -16,6 +29,9 @@ const START: Draft = {
   personality: 'chill',
   build: { height: 1, girth: 1 },
   name: '',
+  styleId: 'hooded-top',
+  bottomsId: 'jeans-blue',
+  accessoryIds: [],
 };
 
 describe('the create draft history', () => {
@@ -41,13 +57,23 @@ describe('the create draft history', () => {
     expect(canUndo(history)).toBe(false);
   });
 
-  it('collapses a slider drag into one undo step', () => {
+  it('collapses a typed name into one undo step', () => {
     let history = createHistory(START);
-    for (const height of [1.02, 1.04, 1.06, 1.08]) {
-      history = applyChange(history, 'build', { ...history.current, build: { height, girth: 1 } });
+    for (const name of ['B', 'Bi', 'Bin', 'Bin G']) {
+      history = applyChange(history, 'name', { ...history.current, name });
     }
-    expect(history.current.build.height).toBe(1.08);
-    expect(undo(history).current.build.height).toBe(1);
+    expect(history.current.name).toBe('Bin G');
+    expect(undo(history).current.name).toBe('');
+  });
+
+  it('keeps every tap on a row as its own step', () => {
+    let history = createHistory(START);
+    history = applyChange(history, 'look', { ...history.current, styleId: 'puffer-coat' });
+    history = applyChange(history, 'look', {
+      ...history.current,
+      accessoryIds: ['dark-shades'],
+    });
+    expect(undo(history).current.accessoryIds).toEqual([]);
   });
 
   it('refuses to undo past the beginning', () => {
@@ -63,14 +89,18 @@ describe('randomise', () => {
     for (let i = 0; i < 200; i += 1) {
       const rolled = randomiseDraft(named, rng);
       rng = rolled.rng;
-      expect(rolled.draft.name).toBe('Bin Goblin');
-      expect(PLAYABLE_CHARACTERS.some((c) => c.id === rolled.draft.characterId)).toBe(true);
-      expect(PERSONALITIES.some((p) => p.id === rolled.draft.personality)).toBe(true);
-      expect(clampBuild(rolled.draft.build)).toEqual(rolled.draft.build);
-      expect(rolled.draft.build.height).toBeGreaterThanOrEqual(BUILD_RANGE.height.min);
-      expect(rolled.draft.build.height).toBeLessThanOrEqual(BUILD_RANGE.height.max);
-      expect(rolled.draft.build.girth).toBeGreaterThanOrEqual(BUILD_RANGE.girth.min);
-      expect(rolled.draft.build.girth).toBeLessThanOrEqual(BUILD_RANGE.girth.max);
+      const draft = rolled.draft;
+      expect(draft.name).toBe('Bin Goblin');
+      expect(PLAYABLE_CHARACTERS.some((c) => c.id === draft.characterId)).toBe(true);
+      expect(PERSONALITIES.some((p) => p.id === draft.personality)).toBe(true);
+      expect(clampBuild(draft.build)).toEqual(draft.build);
+      expect(BUILD_PRESETS.some((b) => b.build.height === draft.build.height)).toBe(true);
+      expect(lookIn(CREATE_STYLES, draft.styleId).id).toBe(draft.styleId);
+      expect(lookIn(CREATE_BOTTOMS, draft.bottomsId).id).toBe(draft.bottomsId);
+      for (const id of draft.accessoryIds) expect(lookIn(CREATE_ACCESSORIES, id).id).toBe(id);
+      // One thing per slot: no raccoon wears two pairs of glasses.
+      const slots = draft.accessoryIds.map((id) => lookIn(CREATE_ACCESSORIES, id).slot);
+      expect(new Set(slots).size).toBe(slots.length);
     }
   });
 
@@ -84,6 +114,45 @@ describe('randomise', () => {
     const first = randomiseDraft(START, createRng(7));
     const second = randomiseDraft(first.draft, first.rng);
     expect(second.draft).not.toEqual(first.draft);
+  });
+});
+
+describe('the name dice', () => {
+  it('always rolls a name from the pool', () => {
+    let rng = createRng(3);
+    for (let i = 0; i < 50; i += 1) {
+      const rolled = rollName('', rng);
+      rng = rolled.rng;
+      expect(RACCOON_NAMES).toContain(rolled.name);
+    }
+  });
+
+  it('never hands back the name already in the field', () => {
+    let rng = createRng(11);
+    let name = '';
+    for (let i = 0; i < 50; i += 1) {
+      const rolled = rollName(name, rng);
+      rng = rolled.rng;
+      expect(rolled.name).not.toBe(name);
+      name = rolled.name;
+    }
+  });
+});
+
+describe('the outfit a draft turns into', () => {
+  it('dresses the slots the rows landed in', () => {
+    const outfit = outfitFrom({ ...START, accessoryIds: ['dark-shades'] });
+    expect(outfit).toEqual({ body: 'hooded-top', legs: 'jeans-blue', face: 'dark-shades' });
+  });
+
+  it('leaves an empty row empty rather than inventing a garment', () => {
+    expect(outfitFrom({ ...START, styleId: NO_LOOK, bottomsId: NO_LOOK })).toEqual({});
+  });
+
+  it('never dresses a raccoon in something no shelf sells', () => {
+    expect(outfitFrom({ ...START, styleId: 'a-coat-we-deleted' })).toEqual({
+      legs: 'jeans-blue',
+    });
   });
 });
 

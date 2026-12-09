@@ -177,7 +177,7 @@ export const CHARACTERS: readonly CharacterDef[] = [
     model: '/assets/raccoon/rider.glb',
     furColour: '#bf5523',
     accentColour: '#50b844',
-    playable: false,
+    playable: true,
     // Light and quick, built for a saddle and a stairwell.
     build: { height: 0.96, girth: 0.95 },
   },
@@ -188,7 +188,7 @@ export const CHARACTERS: readonly CharacterDef[] = [
     model: '/assets/raccoon/shopkeeper.glb',
     furColour: '#6e5a65',
     accentColour: '#eec8a4',
-    playable: false,
+    playable: true,
     // Round and planted, the shape of forty years behind a counter.
     build: { height: 0.95, girth: 1.12 },
   },
@@ -199,7 +199,7 @@ export const CHARACTERS: readonly CharacterDef[] = [
     model: '/assets/raccoon/cook.glb',
     furColour: '#825137',
     accentColour: '#fd8116',
-    playable: false,
+    playable: true,
     build: { height: 0.98, girth: 1.08 },
   },
   {
@@ -209,7 +209,7 @@ export const CHARACTERS: readonly CharacterDef[] = [
     model: '/assets/raccoon/server.glb',
     furColour: '#8e7a7d',
     accentColour: '#e48819',
-    playable: false,
+    playable: true,
     // Neat and narrow, the better to slip between tables.
     build: { height: 1.0, girth: 0.93 },
   },
@@ -220,7 +220,7 @@ export const CHARACTERS: readonly CharacterDef[] = [
     model: '/assets/raccoon/caretaker.glb',
     furColour: '#89451f',
     accentColour: '#7b4871',
-    playable: false,
+    playable: true,
     build: { height: 0.99, girth: 1.04 },
   },
   {
@@ -230,7 +230,7 @@ export const CHARACTERS: readonly CharacterDef[] = [
     model: '/assets/raccoon/meterreader.glb',
     furColour: '#8f6765',
     accentColour: '#3d4fa8',
-    playable: false,
+    playable: true,
     build: { height: 0.98, girth: 1.05 },
   },
   {
@@ -304,7 +304,18 @@ export const CHARACTERS: readonly CharacterDef[] = [
  * fails if the two lists drift apart.
  */
 export type PlayableCharacterId =
-  'boss' | 'billpayer' | 'freeloader' | 'cryptodegen' | 'nightowl' | 'gymbro';
+  | 'boss'
+  | 'billpayer'
+  | 'freeloader'
+  | 'cryptodegen'
+  | 'nightowl'
+  | 'gymbro'
+  | 'cook'
+  | 'meterreader'
+  | 'server'
+  | 'rider'
+  | 'caretaker'
+  | 'shopkeeper';
 
 /** A character a player can actually be, and so is guaranteed to have a model. */
 export interface PlayableCharacter extends CharacterDef {
@@ -319,6 +330,12 @@ const PLAYABLE_IDS: readonly PlayableCharacterId[] = [
   'cryptodegen',
   'nightowl',
   'gymbro',
+  'cook',
+  'meterreader',
+  'server',
+  'rider',
+  'caretaker',
+  'shopkeeper',
 ];
 
 /** Every id this file marks playable, for the test that guards the drift. */
@@ -340,7 +357,15 @@ if (!firstPlayableCharacter) {
 
 /**
  * Typed non-empty, so callers can take the first entry as a fallback without a
- * null check. characters.test.ts asserts the cast is the three raccoons.
+ * null check.
+ *
+ * This is the creator's cast, and it is data: a raccoon joins it the moment
+ * his `model` path above points at a GLB that exists. The founder's answer to
+ * three choices was "I have told you and send you more characters!!!", so the
+ * nine who are modelled are all choosable, and the ten still being made will
+ * appear here as their files land, with no screen to change. A raccoon with no
+ * model never reaches the picker: a greyed-out tile for a character nobody can
+ * be is the sort of unfinished filler CLAUDE.md forbids.
  */
 export const PLAYABLE_CHARACTERS: readonly [PlayableCharacter, ...PlayableCharacter[]] = [
   firstPlayableCharacter,

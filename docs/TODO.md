@@ -6,6 +6,26 @@ Status key: `[ ]` not started · `[~]` in progress · `[x]` done · `[!]` blocke
 
 ---
 
+## 9 Dec 2026 — Look and screens: create, menus, the HUD and Go (lane: look)
+
+- [x] Green typecheck in the lane's files; inherited character content committed (0a2f159)
+- [x] Create Your Raccoon to the board: fits 360, rows hint there is more,
+      preview faces front, only picks the preview can show (9c633b4, 999a778, 7a6d937)
+- [x] Menus fit a landscape phone: 25 routes, no capsules, `shell-fit.spec.ts`
+      proven to bite (55b61f1)
+- [x] Household is the player plus the flat's roommates, never the cast (fd2a694)
+- [x] HUD in the corners, slim key bar bottom right, nothing over the middle (d8a434c)
+- [x] Go side sheet: ways out plus town destinations off the place graph, one tap
+- [x] Street HUD layer; "Drag to walk" no longer recurs; one offer at a time
+- [x] `hud-layout.spec.ts` coverage and centre test, proven to bite
+- [ ] HUD share on a phone held sideways is 16–19%, over the founder's "about
+      15%": the next cut means removing a control (founder's call)
+- [ ] `building.spec.ts` expects "3A" in the shut-door line; the committed copy
+      in `neighbours.ts` no longer says it (World lane)
+- [ ] `itemLooks.ts` is still uncommitted and unused (World lane's to take or drop)
+
+---
+
 ## 9 Dec 2026 — The way in, and the money screens wired to the real one (lane: account)
 
 The economy was built, tested and unreachable: no sign up, no sign in, no
@@ -5272,3 +5292,58 @@ under the review's rules in `00-SHEET-REVIEW.md`.
       busy raccoons draws three; a party will want a budget.
 - [ ] The reason line is a thought cloud over a head. A roommate who is
       across the flat says it where nobody is looking.
+
+## Lane: Your Journey and the confrontation flow (branch `demo-wallet-profile`)
+
+From the founder's concept board, 9 December: the "Your Journey" card and the
+two confrontation scenes (the roommate and the landlord with the eviction
+notice).
+
+- [x] Content: the lease, aspirations, confrontations and their copy
+- [x] Sim: aspiration progress, achievement tally, journey summary
+- [x] Sim: rent arrears, the eviction ladder, confrontation resolution
+- [x] Vitest cover for every rule above, including a fortnight played
+      straight through in `packages/sim/src/journey/lease.test.ts`
+- [x] Client: the Your Journey card, as a side sheet over the flat
+- [x] Client: the confrontation layer — speaker left, numbered choices right
+- [x] Wire the landlord into the flat: arrears serve the notice, on the day
+      it turns and again whenever the player walks back in owing rent
+- [x] Typecheck and lint green on this lane's files; `pnpm test` green
+- [x] Playwright shots at 844x390 in `docs/screens/journey/`
+
+### Left for whoever picks this up
+
+- [x] The remaining three playing sizes: `journey-shots.spec.ts` and
+      `roommate-pizza.spec.ts` run at all four (People and Play lane, 9 Dec).
+- [x] The card's right column was retuned; the shots were retaken.
+- [ ] Choosing an aspiration. There are three in content and the card shows
+      the default; a picker needs somewhere to write the choice, which is
+      the aspirations lane's job.
+- [x] The roommate confrontation fires in play: a raid on the fridge may
+      be caught (`ROOMMATE_CONFRONT`, seeded, at most once in two days).
+
+## Lane: People and Play (branch `demo-wallet-profile`, 9 Dec)
+
+- [x] Server: public places by area (`PlaceRoom`), poses, Send Coin through
+      the audited `send_coin` RPC only; zod on every message
+- [x] Chat, voice notes and live proximity voice, proven in two browsers
+      with a fake microphone against a production build
+- [x] The shipped game joins the place it is in: landing, street, flat by
+      invite; nameplates, interpolation, offline chip with retry, reconnect
+- [x] Send Coin sheet, shown when someone is within reach
+- [x] `.env.example` and `docs/DEPLOY.md` §0 as a checklist anyone can follow
+- [x] Roommate and landlord confrontations fire in play; one thing on screen
+      at a time (a confrontation or the Journey sheet closes the phrase
+      menu, the chat sheet, the coin sheet and the action prompt)
+- [x] A chat bubble stays whole on screen and under the top bar; the
+      speaker's nameplate fades while the bubble is up
+- [x] No UI click sounds; ambience by place and hour; music with its own
+      slider; audio unlocked on the first tap
+- [x] First load measured on a production build: 3.9 MB to the title,
+      5.4 MB straight into the game (budget 8 MB)
+- [ ] Send Coin end to end: needs `SUPABASE_URL` and `SUPABASE_ANON_KEY`
+      on the server and two signed-in accounts
+- [ ] The hospital has no sound of its own (it uses the venue bed); a CC0
+      monitor beep would make it a ward
+- [ ] The roommate in a confrontation is the 2D mark, not a portrait
+- [ ] Deploy: the founder follows `docs/DEPLOY.md` §0

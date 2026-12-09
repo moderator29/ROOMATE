@@ -3101,3 +3101,57 @@ with every drawn mark on it, and one test walking it, would make the
 - **An account row in Settings, not only in the Den.** Signing out is
   somewhere a player looks for in Settings first. The panel is one
   component and would simply appear in both. Small. **Waiting.**
+
+## 2026-12-09 — from the chat and voice lane
+
+- **A maintained word list, server-side, per language.** `chatFilter.ts` is
+  a first floor of ~25 English stems. A maintained list (or a moderation
+  API) behind the same `carriesBlocked` call would cover other languages
+  and new spellings. Small to wire, needs a source chosen. **Waiting.**
+- **A TURN relay for live voice.** Public STUN connects most players; a
+  phone on a strict carrier network hears nobody live without TURN. A
+  managed TURN service with short-lived credentials minted by the server.
+  Small in code, needs an account. **Waiting.**
+- **Push to talk as well as an open mic.** Hold the mic button to talk,
+  release to stop, alongside the tap-to-toggle open mic. Fewer surprises
+  for players new to live voice. Small. **Waiting.**
+- **A talking clip for the raccoon.** Voice notes and live voice show a
+  waveform and a ring, but the body stands still. A short head-bob and
+  jaw/paw gesture clip in the rig, driven by `playing` and `speaking`,
+  would make the raccoon itself speak. Medium (one animation). **Waiting.**
+- **A moderation queue the reports land in.** Reports carry the last five
+  lines and sit in room memory. A Supabase table and a tiny admin view
+  would let a person read and act on them. Medium. **Waiting.**
+
+## 2026-12-09 — from the people and play lane
+
+- **A ward bed for the hospital.** A soft monitor beep and a far trolley
+  as the Mend's own ambience, instead of the general venue bed. One CC0
+  file and one content line. Small. **Waiting.**
+- **Wave to someone near you.** The coin button already appears when a
+  player is in reach; a wave beside it (an emote the other player sees
+  aimed at them) is the cheapest social hello. Small. **Waiting.**
+- **Keep the flat game's code off the title.** The title loads 3.9 MB,
+  and about 1.6 MB of it (the flat game, worn items, the net layer) is
+  code the title does not draw. Loading those behind the Play button
+  would cut the first load by about 40 percent. Medium. **Waiting.**
+
+## 2026-12-09 — from the look and screens lane
+
+- **Destinations you have visited first in Go.** The town list is
+  alphabetical after home, the street and the square. Ordering by last
+  visited (or pinning a favourite) makes the one-tap trip the one you
+  wanted. Small. **Waiting.**
+- **The trip played on the map, not just a bar.** While a Go journey runs,
+  a small route line on a corner minimap would show where you are going.
+  Medium. **Waiting.**
+- **A collapsible top-left card.** Tapping the needs card could fold it to
+  three dots, so a player who wants the whole room gets it. That cuts the
+  HUD share on a phone to about 13%. Small. **Waiting.**
+- **Draw the stick only under the thumb.** The pad is permanent today. If it
+  appeared where the thumb lands, the bottom-left corner would go back to
+  the room. Small, touches input. **Waiting.**
+- **One key-size token across every overlay.** `--bar-key` now sizes the
+  HUD bar; the counter, lift and drive clusters could use it too, so every
+  corner control is the same key. Small. **Waiting.**
+

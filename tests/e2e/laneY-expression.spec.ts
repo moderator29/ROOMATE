@@ -27,7 +27,46 @@ function tagOf(page: Page): string {
 
 async function shot(page: Page, name: string): Promise<void> {
   await mkdir(OUT, { recursive: true });
-  await page.screenshot({ path: `${OUT}/${name}-${tagOf(page)}.png` });
+  /*
+   * Animations finished rather than caught mid-ease. This machine draws in
+   * software and a shutter costs seconds, which is long enough for a line
+   * that holds for `SPEECH_TIMING.holdSeconds` to be over before the file
+   * is written: three `pair-answer` frames came back with no bubble in
+   * them. Finishing the animations is one fewer thing for the shutter to
+   * wait on, and a frame of the game at rest is the frame worth keeping.
+   */
+  await page.screenshot({ path: `${OUT}/${name}-${tagOf(page)}.png`, animations: 'disabled' });
+}
+
+/**
+ * Where a world-anchored bubble ends up against the controls on the right.
+ *
+ * `CLAUDE.md` §3: the controls live on the edges. The pause button is the
+ * top rung of the right-hand edge and a bubble floats at head height, which
+ * is the same band — at 780x360 one slid behind it and lost its last word.
+ * So every frame a bubble is up, this reads both boxes and reports how far
+ * the bubble has gone past the button's left-hand edge. Anything over zero
+ * is a word a player cannot read.
+ *
+ * It measures the container inside the anchor, not the anchor: the slide is
+ * a transform on the child, and a parent's box does not move with it.
+ */
+async function overRail(page: Page): Promise<number> {
+  return page.evaluate(() => {
+    const pause = document.querySelector('[data-testid="pause-button"]');
+    if (pause === null) return 0;
+    const rail = pause.getBoundingClientRect();
+    let worst = 0;
+    for (const anchor of document.querySelectorAll('[data-testid^="say-"]')) {
+      if (getComputedStyle(anchor).getPropertyValue('--off').trim() === '1') continue;
+      const element = anchor.querySelector('[role="note"]');
+      if (element === null) continue;
+      const box = element.getBoundingClientRect();
+      if (box.width === 0 || box.bottom < rail.top || box.top > rail.bottom) continue;
+      worst = Math.max(worst, box.right - rail.left);
+    }
+    return worst;
+  });
 }
 
 /** Where the fridge is used from, straight out of the flat's own data. */
@@ -108,16 +147,34 @@ test('the chips stand beside the pair, and one of them is answered', async ({ pa
   let tall = 0;
   let framed = false;
   let answered = false;
+  /* The worst a bubble ever did to the pause button over the whole patrol. */
+  let intruded = 0;
+  /*
+   * Whether the picture has his bubble in it. The shutter takes seconds on
+   * this machine and a line holds for `SPEECH_TIMING.holdSeconds`, so the
+   * first answer is often over before the frame is written — which is how
+   * a `pair-answer` frame with no bubble in it came back at 844x390. The
+   * patrol keeps going until one is really photographed, and the test still
+   * only insists that somebody answered, so this costs no new flake.
+   */
+  let pictured = false;
   const stop = Date.now() + 780_000;
 
-  for (let lap = 0; lap < 6 && Date.now() < stop && !(framed && answered); lap += 1) {
+  for (let lap = 0; lap < 6 && Date.now() < stop && !(framed && pictured); lap += 1) {
     for (const corner of ROUND) {
-      if (Date.now() >= stop || (framed && answered)) break;
+      if (Date.now() >= stop || (framed && pictured)) break;
       await walkLeg(page, corner, 10);
 
       /* Stand a moment at each stop and look: a roommate at the sink is
          standing still, which is the only way the shutter beats them. */
-      for (let look = 0; look < 8 && !(framed && answered); look += 1) {
+      for (let look = 0; look < 8 && !(framed && pictured); look += 1) {
+        /*
+         * Every look, whether or not the stack is up: a bubble over a
+         * roommate's head is the thing being measured, and the camera is
+         * still while the player stands at a stop, which is the only state
+         * worth measuring on a machine that draws about a frame a second.
+         */
+        intruded = Math.max(intruded, await overRail(page));
         if (!(await shown())) {
           await page.waitForTimeout(400);
           continue;
@@ -148,13 +205,36 @@ test('the chips stand beside the pair, and one of them is answered', async ({ pa
             .first()
             .dispatchEvent('click')
             .catch(() => undefined);
-          answered = await page
+          /* Kept once it is true: the patrol goes on looking for a bubble
+             to photograph, and a later chip that falls flat does not undo
+             the one that was answered. */
+          const spoke = await page
             .getByTestId('speech-world')
             .or(page.getByTestId('speech-layer'))
             .first()
             .isVisible({ timeout: 2_000 })
             .catch(() => false);
-          if (answered) await shot(page, 'pair-answer');
+          answered = answered || spoke;
+          const world = page.getByTestId('speech-world');
+          if (spoke && !pictured && (await world.isVisible().catch(() => false))) {
+            /*
+             * A step west while he is mid-sentence, which is what a player
+             * does: the camera follows, his bubble swings towards the right
+             * edge and has to slide back off the controls to stay readable.
+             * That is the frame worth having — a bubble in the middle of an
+             * empty wall proves nothing about the clamp.
+             */
+            await page.keyboard.down('ArrowLeft');
+            await page.waitForTimeout(250);
+            await page.keyboard.up('ArrowLeft');
+            /* Straight to the shutter: a line holds for
+               `SPEECH_TIMING.holdSeconds` and a frame costs most of a
+               second here, so anything between the step and the picture is
+               a picture of an empty room. */
+            await shot(page, 'pair-answer');
+            intruded = Math.max(intruded, await overRail(page));
+            pictured = await world.isVisible().catch(() => false);
+          }
         }
       }
     }
@@ -165,6 +245,15 @@ test('the chips stand beside the pair, and one of them is answered', async ({ pa
   /* Big enough for a thumb, as `CLAUDE.md` §6 requires of every control. */
   expect(tall, 'a chip is at least 44 pixels tall').toBeGreaterThanOrEqual(44);
   expect(answered, 'the roommate answered the wind-up out loud').toBe(true);
+  /*
+   * And the answer was readable: no bubble went under the way out of the
+   * flat. Sampled with the player standing still, because the layer
+   * re-clamps on its own frame and this machine draws about one a second:
+   * a bubble caught between two frames of a moving camera measures the
+   * renderer, not the clamp. The arithmetic itself is tested with no
+   * browser at all in `overlay/anchorFit.test.ts`.
+   */
+  expect(intruded, 'a bubble stayed clear of the pause button').toBeLessThanOrEqual(0);
 
   expect(errors, errors.join('\n')).toEqual([]);
 });

@@ -25,6 +25,12 @@ unclaimed item on this queue.
 
 ## Queued, in priority order
 
+0. **Market Row is over its draw-call budget: 58 against a cap of 40.**
+   `street-shots.spec.ts` fails on `day-corner-shop` at 844x390. Confirmed
+   pre-existing by stashing the ruler change and re-running: 58 either way.
+   The batch key is `surface|colour|opacity`, so the suspect is new colours,
+   not new props. Likeliest source is the forty prop kinds added for the
+   square and the venue.
 0. **A bubble at the top right slides behind the pause button.** Seen at
    780x360 in `docs/screens/expression/pair-answer-780x360.png`: the shout
    bubble's last word is covered by the pause control. `overlay/anchorFit.ts`

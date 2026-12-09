@@ -4,8 +4,8 @@
  * Its own table beside the data it describes, the way pause, work, transit
  * and life each keep theirs. Two rules are stricter here than elsewhere:
  *
- * - **Nothing promises a feature that is not built.** There is no free text
- *   field, so no line hints at one.
+ * - **Nothing promises a feature that is not built.** Typed messages and
+ *   voice notes arrived on 9 December 2026; their words are in `chatCopy.ts`.
  * - **Every refusal says what to do next.** A stranger refusing your coins
  *   with no reason is how a player decides the game is broken.
  *
@@ -49,8 +49,8 @@ export const SOCIAL_COPY = {
 
   /* ------------------------------------------------------ saying things */
   'say.title': 'Say something',
-  'say.lead': 'Pick a line. There is no typing in this game.',
-  'say.why': 'A fixed list, so nothing unkind can be written here.',
+  'say.lead': 'Pick a line, or type one in Chat.',
+  'say.why': 'Quick lines always reach people, whatever their settings.',
   'say.sent': 'Said.',
   'say.too.soon': 'Give them a moment to answer.',
 
@@ -90,7 +90,7 @@ export const SOCIAL_COPY = {
 
   /* ---------------------------------------------------- the safety floor */
   'safety.title': 'How this is kept safe',
-  'safety.text.one': 'Nobody can type at you. Every line comes from one list.',
+  'safety.text.one': 'Typed lines and voice can be turned off in Chat.',
   'safety.text.two': 'The server sets every amount. A gift is never a surprise.',
   'safety.text.three': 'Muting is instant, and it stops coins as well as words.',
   'safety.text.four': 'Nothing here costs real money. No coin was ever bought.',

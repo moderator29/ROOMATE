@@ -1,0 +1,55 @@
+/**
+ * Typed messages and voice notes between players: the tuning.
+ *
+ * The founder lifted the phrasebook-only rule on 9 December 2026 ("people
+ * you playing with can also send voice note and once sent it would talk
+ * inside the game"). Free words between people need a floor under them, and
+ * `docs/DECISIONS.md` records exactly what it is. The numbers it turns on
+ * are here, so the server that enforces them and the sheet that explains
+ * them read the same figures.
+ *
+ * The hard edges of the wire — the longest line, the biggest clip — are in
+ * `packages/shared` as `CHAT_WIRE`, because zod refuses anything past them
+ * before the room sees it. `chat.test.ts` fails if a number here ever reaches
+ * past one there.
+ */
+
+export const CHAT_GUARD = {
+  /** The longest typed line. A bubble over a head is read in a glance. */
+  textMaxChars: 80,
+  /** The gap between two typed lines from one player. */
+  textCooldownMs: 1_200,
+  /** And no more than this many lines in this window, so nobody can wall the room. */
+  textBurstMax: 6,
+  textBurstWindowMs: 20_000,
+
+  /** The longest voice note, in milliseconds. Recording stops itself here. */
+  voiceMaxMs: 10_000,
+  /** Shorter than this is a slipped thumb. Nothing is sent. */
+  voiceMinMs: 600,
+  /** What the recorder asks for. Speech in Opus is clear at 12 kbps, and small. */
+  voiceBitsPerSecond: 12_000,
+  /** The gap between two voice notes from one player. */
+  voiceCooldownMs: 4_000,
+  /** And no more than this many in this window. */
+  voiceBurstMax: 4,
+  voiceBurstWindowMs: 60_000,
+  /** A clip whose chunks have not all arrived by now is dropped. */
+  voiceAssembleMs: 15_000,
+  /** How far a finger may slide off the record button before release cancels. */
+  voiceCancelSlidePx: 72,
+
+  /** How long a typed bubble stays over a head, at the least. */
+  bubbleMinMs: 3_400,
+  /** And how much longer per character, so a long line can be read. */
+  bubblePerCharMs: 45,
+  /** How many lines the history in the sheet keeps. Older ones fall off. */
+  historyKept: 40,
+  /** How many of somebody's own recent lines a report carries with it. */
+  reportContextLines: 5,
+} as const;
+
+/** How long a typed line stays over its speaker's head. */
+export function bubbleHoldMs(text: string): number {
+  return CHAT_GUARD.bubbleMinMs + text.length * CHAT_GUARD.bubblePerCharMs;
+}

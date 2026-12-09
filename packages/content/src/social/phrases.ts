@@ -1,17 +1,13 @@
 /**
- * The phrasebook: everything one player may say to another.
+ * The phrasebook: the quick lines one player may say to another.
  *
- * There is no free text field in this game, and that is a decision, not a
- * gap. Two strangers who can type anything at each other need moderation,
- * reporting, appeals and an adult reading the queue before the first word is
- * sent; a fixed list needs none of that and still lets two raccoons have a
- * conversation. `docs/FEEL.md` section 12 asks for the safe version first,
- * said out loud. This is it.
- *
- * What that buys, concretely: nothing a player writes ever reaches another
- * player, so there is no channel for abuse, no personal detail to leak, no
- * link to follow and nothing to translate. What it costs: you cannot say
- * something that is not on the list.
+ * It was the only way to talk until 9 December 2026, when the founder
+ * asked for typed messages and voice notes as well (`docs/DECISIONS.md`,
+ * that date, records the floor that came with them). The phrasebook stays
+ * as the quick lines in the chat sheet, and it is still the one channel no
+ * setting turns off: it carries an id, never words, so nothing unkind can
+ * travel on it, nothing personal can leak through it, and it needs no
+ * translation.
  *
  * Ids go on the wire; the words never do. `packages/shared` holds the same
  * ids as a literal list, because the wire contract may not depend on content

@@ -276,6 +276,11 @@ export function noteReport(state: SocialState, aboutId: string, now: number): So
   };
 }
 
+/** Mute somebody without a report. Instant, and both ways. */
+export function mute(state: SocialState, aboutId: string): SocialState {
+  return state.muted.includes(aboutId) ? state : { ...state, muted: [...state.muted, aboutId] };
+}
+
 /** Lift a mute. The only way back, and it is the muter's own choice. */
 export function unmute(state: SocialState, aboutId: string): SocialState {
   return { ...state, muted: state.muted.filter((id) => id !== aboutId) };

@@ -34,6 +34,13 @@ import {
   reachIntentSchema,
   reportIntentSchema,
   sayIntentSchema,
+  chatIntentSchema,
+  chatPrefsIntentSchema,
+  muteIntentSchema,
+  voiceChunkIntentSchema,
+  voiceStartIntentSchema,
+  type ChatLine,
+  type VoiceNote,
   isUsableRoomCode,
   joinOptionsSchema,
   moveIntentSchema,
@@ -60,8 +67,20 @@ import {
   reviewReport,
   reviewSay,
   setReach,
+  mute,
+  unmute,
   type SocialState,
 } from './social.js';
+import {
+  addChunk,
+  freshChat,
+  mayHear,
+  noteText,
+  reviewText,
+  startClip,
+  type Carried,
+  type ChatState,
+} from './chat.js';
 
 /** Server tick, from BUILD_SPEC "Architecture". */
 const TICK_MS = 1000 / NET.tickHz;
@@ -168,7 +187,21 @@ export class HouseRoom extends Room<{ state: HouseState }> {
    * instant, and this is the record that a human would read once there is
    * somewhere to read it. `GET /health` does not expose it.
    */
-  readonly #reports: { readonly at: number; readonly by: string; readonly about: string; readonly reasonId: string }[] = [];
+  readonly #reports: {
+    readonly at: number;
+    readonly by: string;
+    readonly about: string;
+    readonly reasonId: string;
+    /** The reported player's last few typed lines, so a reader sees what was said. */
+    readonly lines: readonly string[];
+  }[] = [];
+  /**
+   * Each player's chat standing: what they will hear, their recent sends,
+   * and the one voice note they may have on its way up. See `chat.ts`.
+   */
+  readonly #chat = new Map<string, ChatState>();
+  /** Numbers each carried line and clip, so a client can key and dedupe them. */
+  #nextLineId = 1;
   readonly #lastAction = new Map<string, Partial<Record<ActionKind, number>>>();
   #nextSpawn = 0;
   /** Set once the code is validated in `onCreate`; null before that. */
@@ -266,7 +299,112 @@ export class HouseRoom extends Room<{ state: HouseState }> {
       }
       this.#social.set(client.sessionId, noteSay(speaker, now));
       // The id crosses, never the words: the client draws the line itself.
-      this.#emit([{ kind: 'say', by: client.sessionId, phraseId: parsed.data.phraseId }]);
+      // Sent person by person rather than broadcast, so a mute holds.
+      this.#deliver('say', client.sessionId, SERVER_MESSAGE.simEvents, [
+        { kind: 'say', by: client.sessionId, phraseId: parsed.data.phraseId },
+      ]);
+    });
+
+    /*
+     * A typed line. zod has refused anything past the wire's edges; the
+     * review tidies it, checks it for contact details and the word list,
+     * and then for the rate. What goes out is the tidied line the server
+     * judged — the sender's own bubble included — never what was typed.
+     */
+    this.onMessage(CLIENT_MESSAGE.chat, (client, payload: unknown) => {
+      if (!this.#allow(client)) return;
+      const parsed = chatIntentSchema.safeParse(payload);
+      if (!parsed.success) {
+        this.#refuse(client, 'chat', 'too-long');
+        return;
+      }
+      const chat = this.#chat.get(client.sessionId);
+      if (chat === undefined) return;
+      const now = Date.now();
+      const verdict = reviewText(chat, parsed.data.text, now);
+      if (!verdict.ok) {
+        this.#refuse(client, 'chat', verdict.code);
+        return;
+      }
+      this.#chat.set(client.sessionId, noteText(chat, verdict.text, now));
+      const line: ChatLine = { id: this.#nextLineId++, by: client.sessionId, text: verdict.text };
+      this.#deliver('text', client.sessionId, SERVER_MESSAGE.chat, line);
+    });
+
+    /*
+     * A voice note, in two kinds of message: a head saying what is coming,
+     * then the pieces. The transport closes any frame over 4 KB, so a clip
+     * has to come up in chunks; it goes down whole. Nothing of it is kept
+     * once it has been sent on.
+     */
+    this.onMessage(CLIENT_MESSAGE.voiceStart, (client, payload: unknown) => {
+      if (!this.#allow(client)) return;
+      const parsed = voiceStartIntentSchema.safeParse(payload);
+      if (!parsed.success) {
+        this.#refuse(client, 'voice', 'failed');
+        return;
+      }
+      const chat = this.#chat.get(client.sessionId);
+      if (chat === undefined) return;
+      const step = startClip(chat, parsed.data, Date.now());
+      if (!step.ok) {
+        this.#refuse(client, 'voice', step.code);
+        return;
+      }
+      this.#chat.set(client.sessionId, step.state);
+    });
+
+    this.onMessage(CLIENT_MESSAGE.voiceChunk, (client, payload: unknown) => {
+      if (!this.#allow(client)) return;
+      const chat = this.#chat.get(client.sessionId);
+      if (chat === undefined) return;
+      const parsed = voiceChunkIntentSchema.safeParse(payload);
+      if (!parsed.success) {
+        // A piece that is not a piece spoils the clip it claimed to be part of.
+        this.#chat.set(client.sessionId, { ...chat, clip: undefined });
+        this.#refuse(client, 'voice', 'failed');
+        return;
+      }
+      const step = addChunk(chat, parsed.data, Date.now());
+      this.#chat.set(client.sessionId, step.state);
+      if (!step.ok) {
+        this.#refuse(client, 'voice', step.code);
+        return;
+      }
+      if (step.done === null) return;
+      const note: VoiceNote = {
+        id: this.#nextLineId++,
+        by: client.sessionId,
+        mime: step.done.mime,
+        durationMs: step.done.durationMs,
+        data: step.done.data,
+      };
+      this.#deliver('voice', client.sessionId, SERVER_MESSAGE.voice, note);
+    });
+
+    this.onMessage(CLIENT_MESSAGE.chatPrefs, (client, payload: unknown) => {
+      if (!this.#allow(client)) return;
+      const parsed = chatPrefsIntentSchema.safeParse(payload);
+      if (!parsed.success) return;
+      const chat = this.#chat.get(client.sessionId);
+      if (chat === undefined) return;
+      this.#chat.set(client.sessionId, {
+        ...chat,
+        hearText: parsed.data.text,
+        hearVoice: parsed.data.voice,
+      });
+    });
+
+    this.onMessage(CLIENT_MESSAGE.mute, (client, payload: unknown) => {
+      if (!this.#allow(client)) return;
+      const parsed = muteIntentSchema.safeParse(payload);
+      if (!parsed.success) return;
+      const state = this.#socialOf(client.sessionId);
+      if (state === undefined || parsed.data.about === client.sessionId) return;
+      this.#social.set(
+        client.sessionId,
+        parsed.data.on ? mute(state, parsed.data.about) : unmute(state, parsed.data.about),
+      );
     });
 
     /*
@@ -328,6 +466,7 @@ export class HouseRoom extends Room<{ state: HouseState }> {
         by: client.sessionId,
         about: parsed.data.about,
         reasonId: parsed.data.reasonId,
+        lines: this.#chat.get(parsed.data.about)?.recent ?? [],
       });
       if (this.#reports.length > MAX_REPORTS_KEPT) this.#reports.shift();
     });
@@ -375,6 +514,7 @@ export class HouseRoom extends Room<{ state: HouseState }> {
     const wallet = openWallet(normaliseUsername(client.sessionId), PURSE.start);
     this.#wallets.set(client.sessionId, wallet);
     this.#social.set(client.sessionId, freshSocial(Date.now()));
+    this.#chat.set(client.sessionId, freshChat());
     player.coinsMinor = wallet.balanceMinor;
     player.openTo = 'anyone';
 
@@ -447,6 +587,7 @@ export class HouseRoom extends Room<{ state: HouseState }> {
      */
     this.#wallets.delete(sessionId);
     this.#social.delete(sessionId);
+    this.#chat.delete(sessionId);
     if (this.state.fridge.openedBy === sessionId) this.#closeFridge();
     this.#passTheCrown();
   }
@@ -464,6 +605,30 @@ export class HouseRoom extends Room<{ state: HouseState }> {
   #emit(events: readonly SimEvent[]): void {
     if (events.length === 0) return;
     this.broadcast(SERVER_MESSAGE.simEvents, events);
+  }
+
+  /**
+   * Send something one player said to everyone in this flat who should hear
+   * it, one client at a time.
+   *
+   * `this.clients` is this room's own list, which is the whole of the
+   * scoping: nobody in another flat is in it, so nothing said here can
+   * reach them. Each listener is then asked `mayHear`, which is where a
+   * mute and a player's own switches are honoured.
+   */
+  #deliver(kind: Carried, fromId: string, type: string, payload: unknown): void {
+    const speakerSocial = this.#social.get(fromId);
+    const speakerChat = this.#chat.get(fromId);
+    if (speakerSocial === undefined || speakerChat === undefined) return;
+    const speaker = { id: fromId, social: speakerSocial, chat: speakerChat };
+    for (const client of this.clients) {
+      const social = this.#social.get(client.sessionId);
+      const chat = this.#chat.get(client.sessionId);
+      if (social === undefined || chat === undefined) continue;
+      if (mayHear(kind, speaker, { id: client.sessionId, social, chat })) {
+        client.send(type, payload);
+      }
+    }
   }
 
   /** True when this client is inside its message allowance. */
@@ -527,7 +692,11 @@ export class HouseRoom extends Room<{ state: HouseState }> {
   }
 
   /** Tell one client, and only that client, that an intent was turned down. */
-  #refuse(client: Client, of: 'say' | 'gift' | 'report', code: SocialRefusal): void {
+  #refuse(
+    client: Client,
+    of: 'say' | 'gift' | 'report' | 'chat' | 'voice',
+    code: SocialRefusal,
+  ): void {
     client.send(SERVER_MESSAGE.socialRefused, { of, code });
   }
 

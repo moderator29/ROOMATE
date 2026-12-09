@@ -69,11 +69,11 @@ const PLACE = {
 const WHERE = {
   stairThird: { x: 5.1, z: 3.3 },
   streetDoor: { x: 13.4, z: 1.2 },
-  cornerShop: { x: -29.1, z: 20.1 },
+  cornerShop: { x: -32.05, z: 20.05 },
   grocerDoor: { x: -13, z: 28.3 },
   grocerCounter: { x: 9.4, z: 2.6 },
   /* Second Thread trades mornings only, and a session starts at 14:00. */
-  clothingStall: { x: -38.2, z: 20.1 },
+  clothingStall: { x: -41.21, z: 20.05 },
 } as const;
 
 async function openFlat(page: Page): Promise<void> {

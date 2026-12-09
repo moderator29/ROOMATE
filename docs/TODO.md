@@ -145,8 +145,38 @@ band itself was wrong.
       24% of an adult — so he perches rather than sits. The number is the
       mesh's, in `scene/props/`, and `restAt.surfaceY` in `flat-3b.ts` only
       follows it. Props lane.
-- [ ] **The "Doing now" card is clipped at the bottom edge at 844x390** —
-      see `docs/screens/presence/before-05-sitting-844x390.png`.
+- [x] **The "Doing now" card was clipped at the bottom edge at 844x390** —
+      `docs/screens/presence/before-05-sitting-844x390.png`. Found by
+      measuring rather than by looking: at a 244 px card the words column
+      came out around 90 px, which is narrower than "Doing now" standing on
+      one line, so the kicker wrapped, the card grew a third line and its
+      bottom edge went off a 390 px screen. Redrawn for the shape rather
+      than shrunk into it: wider (300 px — a landscape screen has width to
+      spare and no height at all), one rung deep (60 px, the mark's 44 plus
+      its padding), the kicker held to one line, and the object line
+      dropped, which the panel two inches away is already naming.
+      `tests/e2e/doing-card.spec.ts` measures the card's box against the
+      viewport at every playing size so it cannot come back. Measured after:
+
+      | viewport | card | sits at | clear of the bottom |
+      | --- | --- | --- | --- |
+      | phone 844x390 | 247 x 60 | y 318-378 | 12 px |
+      | phone-small 780x360 | 247 x 60 | y 288-348 | 12 px |
+      | tablet 1180x820 | 184 x 143 | y 661-804 | 16 px |
+      | desktop 1440x900 | 184 x 143 | y 741-884 | 16 px |
+
+      Frames: `docs/screens/hud/doing-action-running-*.png` and
+      `doing-action-approaching-*.png`.
+- [ ] **The ways-out rail is drawn over the actions wheel at 844x390, and
+      takes the tap meant for it.** Found while writing the spec above: a
+      click on `radial-chores` is refused for thirty seconds with *"`The
+      block` from `way-out` subtree intercepts pointer events"*. The wheel's
+      fan opens into the rail's rung. A player cannot start a chore from the
+      wheel on a phone held sideways. The rung ladder is written out in a
+      comment in `hud/hud.module.css` and the two files measure from the
+      bottom independently — `hud.module.css` puts the wheel at 211 and
+      `world/place/portals.module.css` puts the way out at 214. One of them
+      has to move and the rail is not this lane's file.
 
 ## 8 Dec 2026 — the founder's six further areas of life: assessed, NOT scheduled
 

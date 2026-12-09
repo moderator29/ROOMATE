@@ -425,6 +425,9 @@
   /* Cream, not gold: the quest card's kicker is the gold one, and two gold
      kickers on one screen is what made the two cards read as one pair. */
   color: var(--c-cream-soft);
+  /* Two words that mean one thing. Wrapped, they read as two lines of a
+     list and the card grows a row it has no height for. */
+  white-space: nowrap;
 }
 
 .doingName {
@@ -714,8 +717,6 @@
   .settingsButton {
     display: none;
   }
-
-
 
   /*
    * The cards move to the top left on a phone. At the bottom they sat over
@@ -1395,12 +1396,22 @@
     grid-template-columns: auto minmax(0, 1fr) auto;
     grid-template-areas: 'mark text stop';
     gap: var(--s-2);
-    max-width: 244px;
+    /*
+     * Wider, not taller. A landscape screen has width to spare and no
+     * height at all, and at 244 the words column came out around 90 pixels
+     * — narrower than the kicker standing on one line. So the kicker
+     * wrapped, the card grew a third line, and its bottom edge went off a
+     * 390 pixel screen: `docs/screens/presence/before-05-sitting-844x390.png`.
+     */
+    max-width: 300px;
     padding: var(--s-2);
-  }
-
-  .running .runningLabel {
-    display: none;
+    /*
+     * One rung of the right-hand ladder: the mark is 44 and the padding is
+     * 8 either side. Fixed rather than grown, so whatever words the card is
+     * handed it cannot push its own bottom edge off the screen again.
+     */
+    height: 60px;
+    align-content: center;
   }
 
   .running .doingName {
@@ -1460,5 +1471,4 @@
     gap: var(--s-2);
     bottom: calc(var(--safe-bottom) + var(--s-3));
   }
-
 }

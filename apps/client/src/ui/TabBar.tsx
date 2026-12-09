@@ -17,7 +17,15 @@ export interface TabItem {
 
 export interface TabBarProps {
   readonly items: readonly TabItem[];
-  readonly activeId: string;
+  /**
+   * The tab the player is on, or nothing when the screen is not one of them.
+   *
+   * It was required, so a screen that is not a tab — the wardrobe, the map,
+   * the pockets, the events, a place — had to name one anyway, and five of
+   * them named Home. The rail then lit Home while the player was standing in
+   * the wardrobe, which is the rail telling them where they are not.
+   */
+  readonly activeId?: string;
   readonly onSelect: (id: string) => void;
   /**
    * `auto` lets the bar become a side rail once the window is wide, which is

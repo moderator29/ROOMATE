@@ -73,6 +73,22 @@
   display: flex;
   flex-direction: column;
   gap: var(--s-3);
+  /*
+   * The column a screen's content actually stands in, named so its children
+   * can ask how wide *it* is rather than how wide the window is.
+   *
+   * This is the root of a whole class of bug. A `split` screen halves this
+   * column, and a phone held sideways is 844 pixels wide — so every
+   * `@media (min-width: 768px)` in a screen's own stylesheet fired inside a
+   * 330 pixel column and laid the content out as though it had a tablet. In
+   * the wardrobe that meant the tablet's three-across rail inside half a
+   * landscape phone: tiles 95 pixels wide, names broken over two lines and
+   * the button on each one clipped by its own tile.
+   *
+   * A child that asks `@container shell (min-width: ...)` cannot make that
+   * mistake, because the question it asks is about the room it is in.
+   */
+  container: shell / inline-size;
 }
 
 /* From 768px up the shell stops being a phone column and uses the room. */

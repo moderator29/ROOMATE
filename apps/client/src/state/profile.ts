@@ -27,8 +27,8 @@ import {
   DEFAULT_CAMERA_VIEW,
   PURSE,
   WEAR_SLOTS,
-  equip,
   t,
+  slotFor,
   unequip,
   type CameraViewId,
   type CharacterBuild,
@@ -493,10 +493,25 @@ export const useProfile = create<ProfileStore>((set, get) => ({
     set({ owned });
   },
 
+  /*
+   * `slotFor` rather than `equip`, and that is the whole bug.
+   *
+   * `equip` reads `WEARABLES`, which is the corner shop's seven wearables
+   * and nothing else. Every garment in the game — thirty-seven of them, in
+   * `packages/content/src/catalogue/wardrobe.ts` — declares its slot on its
+   * own catalogue line instead, so `equip` shrugged at all of them and this
+   * returned the outfit unchanged. Meanwhile the scene dresses the raccoon
+   * from `outfitFrom(things)`, which uses `slotFor` and knows about both
+   * lists: so a player could put a jumper on, see his raccoon wearing it,
+   * and have every screen that reads this outfit insist he was bare.
+   *
+   * `slotFor` is the seam that answers for both lists. One head, one hat:
+   * whatever was in the slot comes off, which is what `equip` did too.
+   */
   wear: (itemId) => {
-    const next = equip(get().outfit, itemId);
-    if (next === get().outfit) return;
-    set({ outfit: next });
+    const slot = slotFor(itemId);
+    if (slot === undefined || get().outfit[slot] === itemId) return;
+    set({ outfit: { ...get().outfit, [slot]: itemId } });
     write(snapshot(get()));
   },
 

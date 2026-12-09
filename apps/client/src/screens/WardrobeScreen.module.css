@@ -20,7 +20,7 @@
 
 .slotRow {
   display: grid;
-  grid-template-columns: 5.5rem 1fr auto;
+  grid-template-columns: 5.5rem minmax(0, 1fr) auto;
   align-items: center;
   gap: var(--s-3);
   min-height: var(--touch-min);
@@ -68,9 +68,15 @@
   margin-top: var(--s-3);
 }
 
+/*
+ * As many tiles across as fit, never fewer than a tile that can hold its own
+ * button. The two-then-three-at-768px version gave a half-width panel on a
+ * landscape phone three columns of 95 pixels, with every name broken over
+ * two lines and the button clipped by its own tile.
+ */
 .rail {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(164px, 1fr));
   gap: var(--s-3);
   list-style: none;
   margin-top: var(--s-3);
@@ -118,14 +124,40 @@
   margin-bottom: var(--s-2);
 }
 
+/*
+ * A narrow column — half of a phone held sideways, which is what `split`
+ * gives this panel — cannot carry a 5.5rem label, a name and a button on one
+ * line: the button was pushed through the right-hand edge of its own panel.
+ * The label goes over the name instead, and the button keeps its row.
+ */
+@container panel (max-width: 440px) {
+  .slotRow {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'name button'
+      'what button';
+    gap: 0 var(--s-2);
+    row-gap: 2px;
+  }
+
+  .slotName {
+    grid-area: name;
+  }
+
+  .slotWhat {
+    grid-area: what;
+  }
+
+  .slotRow > :global(button) {
+    grid-area: button;
+    align-self: center;
+  }
+}
+
 .centre {
   display: grid;
   place-items: center;
   flex: 1 1 auto;
 }
 
-@media (min-width: 768px) {
-  .rail {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
+

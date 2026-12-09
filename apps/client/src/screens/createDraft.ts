@@ -6,10 +6,17 @@
  * rather than seven pieces of component state, so they live here where they
  * can be tested without a browser.
  *
- * A draft is also an outfit. The style, the bottoms and the accessory a
- * player picks are real catalogue items, so `outfitFrom` turns a finished
- * draft into the thing the scene hangs on the rig — what you build here is
- * what walks into the flat.
+ * A draft is also an outfit. The accessories a player picks are real
+ * catalogue items, so `outfitFrom` turns a finished draft into the things
+ * the scene hangs on the rig — what you build here is what walks into the
+ * flat.
+ *
+ * There is no top and no bottoms here, on purpose. Every modelled raccoon
+ * wears his clothes baked into his own mesh, and the garment shells could
+ * not cover them: on the stage a hoodie came out as a collar in the Boss's
+ * fur and a lampshade on the Bill-Payer, while the panel claimed he wore
+ * one. A pick the preview ignores is a lie, so the creator offers only what
+ * it can show, and the raccoon row is where the outfit is chosen.
  */
 
 import {
@@ -17,15 +24,12 @@ import {
   CREATE_ACCESSORIES,
   accessoriesIn,
   toggleAccessory,
-  CREATE_BOTTOMS,
-  CREATE_STYLES,
   NO_LOOK,
   PLAYABLE_CHARACTERS,
   PERSONALITIES,
   RACCOON_NAMES,
   clampBuild,
   getCharacter,
-  lookIn,
   type CharacterBuild,
   type LookChoice,
   type Outfit,
@@ -40,9 +44,6 @@ export interface Draft {
   readonly personality: PersonalityId;
   readonly build: CharacterBuild;
   readonly name: string;
-  /** Item ids, or `NO_LOOK` for a slot left empty. */
-  readonly styleId: string;
-  readonly bottomsId: string;
   /** Everything else on, one per slot: shades, a cap, a chain, slippers. */
   readonly accessoryIds: readonly string[];
 }
@@ -107,7 +108,7 @@ function rollId(
 
 /**
  * One tap, one complete raccoon: a cast member, a personality, a build and a
- * whole outfit. The name is the player's own, so randomise never touches it
+ * few accessories. The name is the player's own, so randomise never touches it
  * — the dice beside the field is what rolls that.
  */
 export function randomiseDraft(current: Draft, rng: RngState): RandomDraft {
@@ -115,12 +116,10 @@ export function randomiseDraft(current: Draft, rng: RngState): RandomDraft {
   const characterId = character.value?.id ?? current.characterId;
   const personality = pick(character.state, PERSONALITIES);
   const preset = pick(personality.state, BUILD_PRESETS);
-  const style = rollId(preset.state, CREATE_STYLES, current.styleId);
-  const bottoms = rollId(style.state, CREATE_BOTTOMS, current.bottomsId);
   // Two draws from the accessories row, so a rolled raccoon can come back in
   // shades and a hat. Two of a kind cancel out, which is a bare head: the
   // roll is allowed to give you nothing as well.
-  const first = rollId(bottoms.state, CREATE_ACCESSORIES, NO_LOOK);
+  const first = rollId(preset.state, CREATE_ACCESSORIES, NO_LOOK);
   const second = rollId(first.state, CREATE_ACCESSORIES, NO_LOOK);
 
   return {
@@ -129,8 +128,6 @@ export function randomiseDraft(current: Draft, rng: RngState): RandomDraft {
       personality: personality.value?.id ?? current.personality,
       build: clampBuild(preset.value?.build ?? current.build),
       name: current.name,
-      styleId: style.value,
-      bottomsId: bottoms.value,
       accessoryIds: toggleAccessory(toggleAccessory([], first.value), second.value),
     },
     rng: second.state,
@@ -163,16 +160,11 @@ export function defaultBuildFor(characterId: PlayableCharacterId): CharacterBuil
 /**
  * What the draft is wearing, by slot.
  *
- * Three rows, three items, and whichever slots they happen to fill — an
- * accessory may be a hat, a scarf or a pair of slippers, so the row says
+ * An accessory may be a hat, a scarf or a pair of slippers, so the row says
  * which slot it lands in rather than the screen assuming one.
  */
 export function outfitFrom(draft: Draft): Outfit {
-  const chosen = [
-    lookIn(CREATE_STYLES, draft.styleId),
-    lookIn(CREATE_BOTTOMS, draft.bottomsId),
-    ...accessoriesIn(draft.accessoryIds),
-  ];
+  const chosen = accessoriesIn(draft.accessoryIds);
   const outfit: Record<string, string> = {};
   for (const look of chosen) {
     if (look.id === NO_LOOK || look.slot === null) continue;

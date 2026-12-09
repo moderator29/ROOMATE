@@ -184,9 +184,11 @@ export const STAGE_FACING: Record<string, number> = {
   /*
    * A shade off square, so the shoulders read as a three-quarter rather
    * than a passport photograph. It was 0.4 — far enough round that the
-   * showcase was showing the founder a cheek.
+   * showcase was showing the founder a cheek. Then 0.14; square since
+   * 9 December, when the founder asked for him to face front, eyes on the
+   * player — the shoulders' attitude is in his pose, not in a turn.
    */
-  boss: 0.14,
+  boss: 0,
   billpayer: 0,
   freeloader: 0,
 };
@@ -271,10 +273,12 @@ export const STAGE_POSES: Record<string, readonly PoseBone[]> = {
      * back — about forty degrees of it — so every stage in the game showed
      * the underside of his jaw. These two bring his chin down to level. The
      * fault is in the model and should be fixed at source; until then it is
-     * corrected here, where the other two characters need nothing.
+     * corrected here, where the other two characters need nothing. The
+     * head was 0.82 down, which overshot into a raccoon studying the floor;
+     * 0.5 down and 0.16 round brings his eyes level and on the camera.
      */
     { bone: 'mixamorig:Neck', x: 0.28 },
-    { bone: 'mixamorig:Head', x: 0.82 },
+    { bone: 'mixamorig:Head', x: 0.5, y: 0.16 },
     { bone: 'mixamorig:LeftShoulder', z: -0.1 },
     { bone: 'mixamorig:RightShoulder', z: 0.1 },
     { bone: 'mixamorig:LeftArm', z: -0.12 },

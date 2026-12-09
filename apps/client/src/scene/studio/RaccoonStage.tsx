@@ -130,6 +130,7 @@ interface ModelProps {
   readonly animated: boolean;
   readonly clip: StageClip;
   readonly turn: { readonly current: StageTurn };
+  readonly rock: boolean;
   readonly build: CharacterBuild;
   /** What the raccoon has on, for the wardrobe and the shop's try-on. */
   readonly worn?: Outfit | undefined;
@@ -143,6 +144,7 @@ function Model({
   animated,
   clip,
   turn,
+  rock,
   build,
   worn,
   settle,
@@ -249,9 +251,10 @@ function Model({
     // Each file was generated facing its own way, so the angle a screen asks
     // for is measured from the raccoon, not from the file.
     const facing = STAGE_FACING[characterId] ?? 0;
-    const target = turn.current.dragging
-      ? turn.current.yaw + facing
-      : turn.current.yaw + facing + spin * STAGE_SHOW.turntableRadians;
+    const target =
+      turn.current.dragging || !rock
+        ? turn.current.yaw + facing
+        : turn.current.yaw + facing + spin * STAGE_SHOW.turntableRadians;
     // On his first frame he takes his angle outright; after that he eases, so
     // a drag turns him smoothly instead of snapping.
     const snap = !aimed.current || !animated;
@@ -327,6 +330,8 @@ export interface RaccoonStageProps {
   /** Which clip loops. Idle everywhere but the character test. */
   readonly clip?: StageClip;
   readonly turn: { readonly current: StageTurn };
+  /** The slow turntable rock. Off on the creator, where he faces the player. */
+  readonly rock?: boolean;
   /** Height and build. Defaults to the raccoon exactly as it was generated. */
   readonly build?: CharacterBuild;
   /** What the raccoon has on, by slot. */
@@ -341,6 +346,7 @@ export function RaccoonStage({
   animated,
   clip = 'idle',
   turn,
+  rock = true,
   build = DEFAULT_BUILD,
   worn,
   onStats,
@@ -369,6 +375,7 @@ export function RaccoonStage({
         animated={animated}
         clip={clip}
         turn={turn}
+        rock={rock}
         build={build}
         worn={worn}
         settle={settle}

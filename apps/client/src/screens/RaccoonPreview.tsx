@@ -30,6 +30,12 @@ export interface RaccoonPreviewProps {
   readonly clip?: StageClip;
   /** Turn the raccoon to this angle, in radians. Drag overrides it. */
   readonly turnTo?: number;
+  /**
+   * Rock slowly between two three-quarter views. Off where the raccoon has to
+   * look the player in the eye — the creator, whose founder note was "face
+   * front, head visible".
+   */
+  readonly rock?: boolean;
   /** Height and build, as the player has set them. */
   readonly build?: CharacterBuild | undefined;
   /**
@@ -53,6 +59,7 @@ export function RaccoonPreview({
   grow = false,
   clip = 'idle',
   turnTo,
+  rock = true,
   build,
   worn,
   onStats,
@@ -123,6 +130,7 @@ export function RaccoonPreview({
                 animated={animated}
                 clip={clip}
                 turn={turn}
+                rock={rock}
                 {...(build === undefined ? {} : { build })}
                 {...(worn === undefined ? {} : { worn })}
                 onStats={onStats}

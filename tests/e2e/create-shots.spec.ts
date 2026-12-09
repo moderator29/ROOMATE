@@ -143,13 +143,17 @@ test.describe('the creator', () => {
     await page.getByTestId('roll-name').click();
     await expect(field).not.toHaveValue(before);
 
-    // A style tap re-dresses the hero, and the tile it came from stays ringed.
+    // A raccoon tap re-casts the hero, and the key it came from stays ringed.
     const tiles = page.getByTestId('create-screen').locator('[aria-pressed]');
     const count = await tiles.count();
     expect(count, 'the panel has no option tiles').toBeGreaterThan(20);
     await page.getByTestId('pedestal-freeloader').click();
     await expect(page.getByTestId('pedestal-freeloader')).toHaveAttribute('aria-pressed', 'true');
-    await page.waitForTimeout(2_500);
+    // An accessory tap puts it on, and the row names it.
+    await page.getByTestId('look-bucket-hat').click();
+    await expect(page.getByTestId('look-bucket-hat')).toHaveAttribute('aria-pressed', 'true');
+    // The new raccoon loads and is seated before the clothes go on.
+    await page.waitForTimeout(10_000);
     await page.screenshot({ path: `${OUT}/create-dressed.png` });
 
     expect(errors, `console errors: ${errors.join(' | ')}`).toEqual([]);

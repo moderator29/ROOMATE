@@ -2,8 +2,6 @@ import { describe, expect, it } from 'vitest';
 import {
   BUILD_PRESETS,
   CREATE_ACCESSORIES,
-  CREATE_BOTTOMS,
-  CREATE_STYLES,
   NO_LOOK,
   PLAYABLE_CHARACTERS,
   PERSONALITIES,
@@ -29,8 +27,6 @@ const START: Draft = {
   personality: 'chill',
   build: { height: 1, girth: 1 },
   name: '',
-  styleId: 'hooded-top',
-  bottomsId: 'jeans-blue',
   accessoryIds: [],
 };
 
@@ -68,12 +64,13 @@ describe('the create draft history', () => {
 
   it('keeps every tap on a row as its own step', () => {
     let history = createHistory(START);
-    history = applyChange(history, 'look', { ...history.current, styleId: 'puffer-coat' });
+    history = applyChange(history, 'look', { ...history.current, accessoryIds: ['baseball-cap'] });
     history = applyChange(history, 'look', {
       ...history.current,
       accessoryIds: ['dark-shades'],
     });
-    expect(undo(history).current.accessoryIds).toEqual([]);
+    expect(undo(history).current.accessoryIds).toEqual(['baseball-cap']);
+    expect(undo(undo(history)).current.accessoryIds).toEqual([]);
   });
 
   it('refuses to undo past the beginning', () => {
@@ -95,8 +92,6 @@ describe('randomise', () => {
       expect(PERSONALITIES.some((p) => p.id === draft.personality)).toBe(true);
       expect(clampBuild(draft.build)).toEqual(draft.build);
       expect(BUILD_PRESETS.some((b) => b.build.height === draft.build.height)).toBe(true);
-      expect(lookIn(CREATE_STYLES, draft.styleId).id).toBe(draft.styleId);
-      expect(lookIn(CREATE_BOTTOMS, draft.bottomsId).id).toBe(draft.bottomsId);
       for (const id of draft.accessoryIds) expect(lookIn(CREATE_ACCESSORIES, id).id).toBe(id);
       // One thing per slot: no raccoon wears two pairs of glasses.
       const slots = draft.accessoryIds.map((id) => lookIn(CREATE_ACCESSORIES, id).slot);
@@ -142,17 +137,28 @@ describe('the name dice', () => {
 describe('the outfit a draft turns into', () => {
   it('dresses the slots the rows landed in', () => {
     const outfit = outfitFrom({ ...START, accessoryIds: ['dark-shades'] });
-    expect(outfit).toEqual({ body: 'hooded-top', legs: 'jeans-blue', face: 'dark-shades' });
+    expect(outfit).toEqual({ face: 'dark-shades' });
   });
 
   it('leaves an empty row empty rather than inventing a garment', () => {
-    expect(outfitFrom({ ...START, styleId: NO_LOOK, bottomsId: NO_LOOK })).toEqual({});
+    expect(outfitFrom({ ...START, accessoryIds: [NO_LOOK] })).toEqual({});
   });
 
   it('never dresses a raccoon in something no shelf sells', () => {
-    expect(outfitFrom({ ...START, styleId: 'a-coat-we-deleted' })).toEqual({
-      legs: 'jeans-blue',
+    expect(outfitFrom({ ...START, accessoryIds: ['a-hat-we-deleted', 'gold-chain'] })).toEqual({
+      neck: 'gold-chain',
     });
+  });
+
+  /*
+   * The creator offers no top and no bottoms: the raccoons wear their clothes
+   * baked into their meshes and a garment shell could not cover them, so a
+   * draft never puts anything on the body or the legs.
+   */
+  it('never dresses the body or the legs', () => {
+    const outfit = outfitFrom({ ...START, accessoryIds: ['dark-shades', 'baseball-cap'] });
+    expect(outfit.body).toBeUndefined();
+    expect(outfit.legs).toBeUndefined();
   });
 });
 

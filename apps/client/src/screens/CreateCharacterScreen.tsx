@@ -17,19 +17,14 @@ import {
 import {
   BUILD_PRESETS,
   CREATE_ACCESSORIES,
-  CREATE_BOTTOMS,
   CREATE_COPY,
-  CREATE_STYLES,
   DEFAULT_ACCESSORY_IDS,
-  DEFAULT_BOTTOMS_ID,
-  DEFAULT_STYLE_ID,
   NO_LOOK,
   PLAYABLE_CHARACTERS,
   PERSONALITIES,
   WEAR_SLOTS,
   accessoriesIn,
   buildPresetFor,
-  formatList,
   getCharacter,
   lookIn,
   t,
@@ -37,6 +32,7 @@ import {
   type GarmentCut,
   type LookArt,
   type LookChoice,
+  type WearSlot,
 } from '@roomate/content';
 import { createRng, seedFromString, type RngState } from '@roomate/sim';
 import { Button, IconButton, OptionTile, RaccoonMark, Screen, cx, tap } from '../ui/index.ts';
@@ -235,9 +231,12 @@ function looksAsKeys(looks: readonly LookChoice[]): readonly StripOption[] {
   return looks.map((look) => ({ id: look.id, name: look.name, art: <LookThumb art={look.art} /> }));
 }
 
-const STYLE_KEYS = looksAsKeys(CREATE_STYLES);
-const BOTTOMS_KEYS = looksAsKeys(CREATE_BOTTOMS);
 const ACCESSORY_KEYS = looksAsKeys(CREATE_ACCESSORIES);
+
+/** Every slot the accessories row can fill, and so every slot Start sets. */
+const ACCESSORY_SLOTS: readonly WearSlot[] = WEAR_SLOTS.filter((slot) =>
+  CREATE_ACCESSORIES.some((look) => look.slot === slot),
+);
 
 /**
  * One row of square keys that scrolls sideways.
@@ -267,6 +266,25 @@ function Strip({
   readonly keyPrefix?: string;
 }): React.JSX.Element {
   const strip = useRef<HTMLDivElement>(null);
+  /** True while keys lie past the right edge: the fade and chevron say so. */
+  const [more, setMore] = useState(false);
+
+  const measure = (): void => {
+    const box = strip.current;
+    if (!box) return;
+    setMore(box.scrollLeft + box.clientWidth < box.scrollWidth - 2);
+  };
+
+  useEffect(() => {
+    measure();
+    const box = strip.current;
+    if (!box) return;
+    const watch = new ResizeObserver(measure);
+    watch.observe(box);
+    return () => {
+      watch.disconnect();
+    };
+  }, []);
 
   useEffect(() => {
     const box = strip.current;
@@ -289,20 +307,33 @@ function Strip({
   }, [chosen]);
 
   return (
-    <div className={styles.strip} ref={strip} role="group" aria-label={label} data-testid={testId}>
-      {options.map((option) => (
-        <OptionTile
-          key={option.id}
-          compact
-          label={option.name}
-          art={option.art}
-          selected={option.id === NO_LOOK ? chosen.length === 0 : chosen.includes(option.id)}
-          onClick={() => {
-            onChange(option.id);
-          }}
-          testId={`${keyPrefix}-${option.id}`}
-        />
-      ))}
+    <div className={cx(styles.stripFrame, more && styles.stripMore)}>
+      <div
+        className={styles.strip}
+        ref={strip}
+        role="group"
+        aria-label={label}
+        data-testid={testId}
+        onScroll={measure}
+      >
+        {options.map((option) => (
+          <OptionTile
+            key={option.id}
+            compact
+            label={option.name}
+            art={option.art}
+            selected={option.id === NO_LOOK ? chosen.length === 0 : chosen.includes(option.id)}
+            onClick={() => {
+              onChange(option.id);
+            }}
+            testId={`${keyPrefix}-${option.id}`}
+          />
+        ))}
+      </div>
+      {/* More keys this way: a chevron in the fade, never over a key's face. */}
+      <span className={styles.moreHint} aria-hidden="true">
+        <ChevronRight size={18} strokeWidth={3} />
+      </span>
     </div>
   );
 }
@@ -399,10 +430,6 @@ function openingDraft(profile: ReturnType<typeof useProfile.getState>, rng: RngS
     personality: profile.personality,
     build: profile.build,
     name: profile.name === '' ? rollName('', rng).name : profile.name,
-    styleId: dressed ? lookIn(CREATE_STYLES, profile.outfit.body ?? NO_LOOK).id : DEFAULT_STYLE_ID,
-    bottomsId: dressed
-      ? lookIn(CREATE_BOTTOMS, profile.outfit.legs ?? NO_LOOK).id
-      : DEFAULT_BOTTOMS_ID,
     accessoryIds: dressed
       ? CREATE_ACCESSORIES.filter(
           (look) => look.slot !== null && profile.outfit[look.slot] === look.id,
@@ -416,13 +443,13 @@ function openingDraft(profile: ReturnType<typeof useProfile.getState>, rng: RngS
  *
  * One panel, everything on one screen: the raccoon you are building stands
  * lit on the left, facing you, and every choice is a row beside him — name
- * and dice, three casts, styles, bottoms, accessories, personality, build —
- * with Start Game under them. It was four wizard steps with three options on
+ * and dice, the whole modelled cast, accessories, personality, build — with
+ * Start Game under them. It was four wizard steps with three options on
  * the first until 2026-12-09; his note was "follow this thing identically in
  * UX and make ours more dense, more many options".
  *
- * Nothing here is decoration: a style is a catalogue garment, the raccoon on
- * the stage is wearing what the rows say, and Start Game dresses the player
+ * Nothing here is decoration: an accessory is a catalogue item, the raccoon
+ * on the stage is wearing what the rows say, and Start Game dresses the player
  * in it before the flat opens.
  */
 export function CreateCharacterScreen(): React.JSX.Element {
@@ -450,8 +477,6 @@ export function CreateCharacterScreen(): React.JSX.Element {
   };
 
   const chosen = getCharacter(characterId);
-  const style = lookIn(CREATE_STYLES, draft.styleId);
-  const bottoms = lookIn(CREATE_BOTTOMS, draft.bottomsId);
   const accessories = accessoriesIn(draft.accessoryIds);
   const preset = buildPresetFor(build);
   const blurb = PERSONALITIES.find((one) => one.id === personality)?.blurb ?? '';
@@ -461,7 +486,9 @@ export function CreateCharacterScreen(): React.JSX.Element {
 
   const finish = (): void => {
     setIdentity({ name: name.trim(), characterId, personality, build });
-    for (const slot of WEAR_SLOTS) {
+    // Only the slots the accessories row dresses: the creator offers no top
+    // and no bottoms, so it never takes off what the wardrobe put on.
+    for (const slot of ACCESSORY_SLOTS) {
       const itemId = outfit[slot];
       if (itemId === undefined) takeOff(slot);
       else wear(itemId);
@@ -537,6 +564,7 @@ export function CreateCharacterScreen(): React.JSX.Element {
               characterId={characterId}
               animated
               interactive
+              rock={false}
               grow
               height={HERO_FLOOR}
               build={build}
@@ -600,38 +628,16 @@ export function CreateCharacterScreen(): React.JSX.Element {
                 />
               </Row>
 
-              <Row label={CREATE_COPY.rowStyle} value={style.name}>
-                <Strip
-                  label={CREATE_COPY.rowStyle}
-                  options={STYLE_KEYS}
-                  chosen={style.id === NO_LOOK ? [] : [style.id]}
-                  onChange={(id) => {
-                    change({ styleId: id }, 'look');
-                  }}
-                  testId="style-strip"
-                />
-              </Row>
-
-              <Row label={CREATE_COPY.rowBottoms} value={bottoms.name}>
-                <Strip
-                  label={CREATE_COPY.rowBottoms}
-                  options={BOTTOMS_KEYS}
-                  chosen={bottoms.id === NO_LOOK ? [] : [bottoms.id]}
-                  onChange={(id) => {
-                    change({ bottomsId: id }, 'look');
-                  }}
-                  testId="bottoms-strip"
-                />
-              </Row>
-            </div>
-
-            <div className={styles.column}>
               <Row
                 label={CREATE_COPY.rowAccessories}
                 value={
                   accessories.length === 0
                     ? lookIn(CREATE_ACCESSORIES, NO_LOOK).name
-                    : formatList(accessories.map((look) => look.name))
+                    : accessories.length === 1
+                      ? (accessories[0]?.name ?? '')
+                      : CREATE_COPY.andMore
+                          .replace('{first}', accessories[0]?.name ?? '')
+                          .replace('{n}', String(accessories.length - 1))
                 }
               >
                 <Strip
@@ -644,7 +650,9 @@ export function CreateCharacterScreen(): React.JSX.Element {
                   testId="accessory-strip"
                 />
               </Row>
+            </div>
 
+            <div className={styles.column}>
               <div className={styles.pair}>
                 <Row label={CREATE_COPY.rowPersonality}>
                   <Stepper

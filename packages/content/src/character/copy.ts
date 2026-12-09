@@ -23,6 +23,8 @@ export const CREATE_COPY = {
   stepBack: 'Previous {row}',
   stepOn: 'Next {row}',
   start: 'Start game',
+  /** Several accessories on, named by the first: "Cap and 2 more". */
+  andMore: '{first} and {n} more',
   /** Said once, under the hero, so the turntable is known to be draggable. */
   turnHint: 'Drag to turn',
 } as const;

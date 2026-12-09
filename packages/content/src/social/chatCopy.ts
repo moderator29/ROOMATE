@@ -41,7 +41,16 @@ export const CHAT_COPY = {
   'chat.failed': 'That did not go through. Try again.',
   'voice.too.soon': 'One voice note at a time. Try again shortly.',
   'voice.too.long': 'Ten seconds at most. Try a shorter one.',
+  'voice.too.big': 'That clip is too big to send. Try a shorter one.',
   'voice.failed': 'The voice note did not arrive. Try again.',
+
+  /* ------------------------------------------------------ live voice */
+  'live.on': 'Talk out loud to people near you',
+  'live.off': 'Stop talking out loud',
+  'live.started': 'Mic on. People near you can hear you.',
+  'live.stopped': 'Mic off.',
+  'live.denied': 'No microphone. Allow it in your browser to talk.',
+  'live.disabled': 'Live voice is off in Chat settings.',
 
   /* ---------------------------------------------------- one person */
   'person.mute': 'Mute',
@@ -58,11 +67,14 @@ export const CHAT_COPY = {
   'safety.hear.text.hint': 'Quick lines always come through.',
   'safety.hear.voice': 'Hear voice notes',
   'safety.hear.voice.hint': 'Off means clips never reach this device.',
+  'safety.hear.live': 'Live voice nearby',
+  'safety.hear.live.hint': 'Off means no live voice, in or out.',
   'safety.muted': 'Muted',
   'safety.muted.none': 'Nobody muted.',
   'safety.floor.one': 'Only people in this flat see or hear you.',
   'safety.floor.two': 'Links, emails, numbers and slurs are stopped.',
   'safety.floor.three': 'Voice notes play once. Nothing is stored.',
+  'safety.floor.live': 'Live voice is off until you tap the mic.',
   'safety.floor.four': 'Tap any bubble to mute or report.',
 } as const;
 

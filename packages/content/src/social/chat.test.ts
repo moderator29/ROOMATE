@@ -1,6 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { CHAT_WIRE } from '@roomate/shared';
-import { CHAT_BLOCKED_STEMS, CHAT_COPY, CHAT_GUARD, bubbleHoldMs, tc } from './index.js';
+import {
+  CHAT_BLOCKED_STEMS,
+  CHAT_COPY,
+  CHAT_GUARD,
+  LIVE_VOICE,
+  bubbleHoldMs,
+  liveGain,
+  livePan,
+  tc,
+} from './index.js';
 
 describe('the chat tuning sits inside the wire', () => {
   it('never allows a longer line than zod will carry', () => {
@@ -38,5 +47,19 @@ describe('the chat copy keeps the house style', () => {
 describe('the word list', () => {
   it('is lower case letters only, so the server folds both sides the same way', () => {
     for (const stem of CHAT_BLOCKED_STEMS) expect(stem).toMatch(/^[a-z]+$/);
+  });
+});
+
+describe('live voice fades with distance', () => {
+  it('is full at arm length, silent across the street, and falls in between', () => {
+    expect(liveGain(0.5)).toBe(1);
+    expect(liveGain(LIVE_VOICE.farMetres + 1)).toBe(0);
+    expect(liveGain(3)).toBeGreaterThan(liveGain(6));
+    expect(liveGain(6)).toBeGreaterThan(0);
+  });
+
+  it('never puts a voice fully in one ear', () => {
+    expect(livePan(100)).toBe(LIVE_VOICE.panMax);
+    expect(livePan(-100)).toBe(-LIVE_VOICE.panMax);
   });
 });

@@ -22,6 +22,8 @@ import {
   chatLineSchema,
   mintRoomCode,
   socialRefusedSchema,
+  rtcSignalSchema,
+  type RtcSignal,
   voiceNoteSchema,
   type ChatLine,
   type SocialRefused,
@@ -40,6 +42,7 @@ interface Ears {
   readonly lines: ChatLine[];
   readonly notes: VoiceNote[];
   readonly refused: SocialRefused[];
+  readonly signals: RtcSignal[];
 }
 
 async function openFlat(): Promise<{ roomId: string; code: string }> {
@@ -52,7 +55,10 @@ async function openFlat(): Promise<{ roomId: string; code: string }> {
 async function walkIn(flat: { roomId: string; code: string }, name: string): Promise<Ears> {
   const client = new Client(`http://localhost:${String(PORT)}`);
   const room = await client.joinById(flat.roomId, { code: flat.code, name, characterId: 'boss' });
-  const ears: Ears = { room, lines: [], notes: [], refused: [] };
+  const ears: Ears = { room, lines: [], notes: [], refused: [], signals: [] };
+  room.onMessage(SERVER_MESSAGE.rtcSignal, (payload: unknown) => {
+    ears.signals.push(rtcSignalSchema.parse(payload));
+  });
   room.onMessage(SERVER_MESSAGE.chat, (payload: unknown) => {
     ears.lines.push(chatLineSchema.parse(payload));
   });
@@ -91,7 +97,7 @@ function sendClip(ears: Ears, clipId: string, data: Uint8Array, durationMs = 2_0
   }
 }
 
-function webm(size: number): Uint8Array {
+function webm(size: number): Uint8Array<ArrayBuffer> {
   const data = new Uint8Array(size);
   data.set([0x1a, 0x45, 0xdf, 0xa3], 0);
   for (let i = 4; i < size; i += 1) data[i] = i % 251;
@@ -200,7 +206,7 @@ describe('a typed line in a real flat', () => {
     await settle();
 
     bo.room.send(CLIENT_MESSAGE.mute, { about: ada.room.sessionId, on: true });
-    cy.room.send(CLIENT_MESSAGE.chatPrefs, { text: false, voice: true });
+    cy.room.send(CLIENT_MESSAGE.chatPrefs, { text: false, voice: true, live: true });
     const said: unknown[] = [];
     cy.room.onMessage(SERVER_MESSAGE.simEvents, (events: unknown) => said.push(events));
     await settle();
@@ -285,7 +291,7 @@ describe('a voice note in a real flat', () => {
     const flat = await openFlat();
     const ada = await walkIn(flat, 'Ada');
     const bo = await walkIn(flat, 'Bo');
-    bo.room.send(CLIENT_MESSAGE.chatPrefs, { text: true, voice: false });
+    bo.room.send(CLIENT_MESSAGE.chatPrefs, { text: true, voice: false, live: true });
     await settle();
 
     sendClip(ada, 'quiet', webm(800));
@@ -294,5 +300,55 @@ describe('a voice note in a real flat', () => {
     expect(bo.notes).toEqual([]);
     expect(ada.notes).toHaveLength(1);
     for (const ears of [ada, bo]) await ears.room.leave();
+  });
+});
+
+describe('live voice signalling in a real flat', () => {
+  it('relays a signal to the one player named, in this flat only', async () => {
+    const flat = await openFlat();
+    const nextDoor = await openFlat();
+    const ada = await walkIn(flat, 'Ada');
+    const bo = await walkIn(flat, 'Bo');
+    const cy = await walkIn(flat, 'Cy');
+    const dee = await walkIn(nextDoor, 'Dee');
+    await settle();
+
+    ada.room.send(CLIENT_MESSAGE.rtcSignal, { to: bo.room.sessionId, kind: 'offer', data: 'v=0' });
+    // A player next door is not in this room, so naming them reaches nobody.
+    ada.room.send(CLIENT_MESSAGE.rtcSignal, { to: dee.room.sessionId, kind: 'offer', data: 'v=0' });
+    // Oversize and malformed signals are refused by zod.
+    ada.room.send(CLIENT_MESSAGE.rtcSignal, {
+      to: bo.room.sessionId,
+      kind: 'offer',
+      data: 'x'.repeat(3_601),
+    });
+    ada.room.send(CLIENT_MESSAGE.rtcSignal, { to: bo.room.sessionId, kind: 'shout', data: '' });
+    await settle();
+
+    expect(bo.signals).toEqual([{ from: ada.room.sessionId, kind: 'offer', data: 'v=0' }]);
+    expect(cy.signals).toEqual([]);
+    expect(dee.signals).toEqual([]);
+    for (const ears of [ada, bo, cy, dee]) await ears.room.leave();
+  });
+
+  it('stops at a mute, and at live voice switched off', async () => {
+    const flat = await openFlat();
+    const ada = await walkIn(flat, 'Ada');
+    const bo = await walkIn(flat, 'Bo');
+    const cy = await walkIn(flat, 'Cy');
+    bo.room.send(CLIENT_MESSAGE.mute, { about: ada.room.sessionId, on: true });
+    cy.room.send(CLIENT_MESSAGE.chatPrefs, { text: true, voice: true, live: false });
+    await settle();
+
+    ada.room.send(CLIENT_MESSAGE.rtcSignal, { to: bo.room.sessionId, kind: 'offer', data: 'v=0' });
+    ada.room.send(CLIENT_MESSAGE.rtcSignal, { to: cy.room.sessionId, kind: 'offer', data: 'v=0' });
+    // And the switched-off player cannot start one either.
+    cy.room.send(CLIENT_MESSAGE.rtcSignal, { to: ada.room.sessionId, kind: 'offer', data: 'v=0' });
+    await settle();
+
+    expect(bo.signals).toEqual([]);
+    expect(cy.signals).toEqual([]);
+    expect(ada.signals).toEqual([]);
+    for (const ears of [ada, bo, cy]) await ears.room.leave();
   });
 });

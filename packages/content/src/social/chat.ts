@@ -53,3 +53,45 @@ export const CHAT_GUARD = {
 export function bubbleHoldMs(text: string): number {
   return CHAT_GUARD.bubbleMinMs + text.length * CHAT_GUARD.bubblePerCharMs;
 }
+
+/**
+ * Live voice with the people near you: how loud, by how far.
+ *
+ * The founder, 9 December 2026: "turn on the speaker and they can talk to
+ * the player they are on the game together, like the people that are in the
+ * same area". So a raccoon at arm's length is heard at full volume, and the
+ * voice fades with distance until it is gone. The microphone is off until
+ * the player taps it.
+ */
+export const LIVE_VOICE = {
+  /** Within this, a voice is at full volume. */
+  nearMetres: 1.5,
+  /** Past this, it is silent. */
+  farMetres: 9,
+  /** How far to one side a voice has to be to sit fully in that ear. */
+  panMetres: 6,
+  /** How far it is allowed to move to one side at all: never fully out of one ear. */
+  panMax: 0.6,
+  /** How often the volumes follow the raccoons. */
+  gainUpdateMs: 100,
+  /** Above this level a microphone counts as somebody talking, for the ring. */
+  speakingLevel: 0.035,
+  /** Public STUN, which finds a route through most home networks. TURN is configured on the server. */
+  stunUrls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'],
+} as const;
+
+/** How loud a live voice is at this distance, 0 to 1. */
+export function liveGain(metres: number): number {
+  const { nearMetres, farMetres } = LIVE_VOICE;
+  if (metres <= nearMetres) return 1;
+  if (metres >= farMetres) return 0;
+  const t = (metres - nearMetres) / (farMetres - nearMetres);
+  // Eased, so the voice falls away gently near you and quickly far off.
+  return (1 - t) * (1 - t);
+}
+
+/** Where a voice sits between the ears, -1 left to 1 right. */
+export function livePan(dx: number): number {
+  const pan = dx / LIVE_VOICE.panMetres;
+  return Math.max(-LIVE_VOICE.panMax, Math.min(LIVE_VOICE.panMax, pan));
+}

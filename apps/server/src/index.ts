@@ -10,12 +10,18 @@ import { randomInt } from 'node:crypto';
 import { Server, matchMaker } from '@colyseus/core';
 import { WebSocketTransport } from '@colyseus/ws-transport';
 import express from 'express';
-import { NET, mintRoomCode, roomCodeSchema } from '@roomate/shared';
+import { HOUSE_ROOM, NET, PLACE_ROOM, mintRoomCode, roomCodeSchema } from '@roomate/shared';
 import { BuildingFull, HouseRoom, MAX_ROOMS } from './rooms/HouseRoom.js';
+import { PlaceRoom } from './rooms/PlaceRoom.js';
+import {
+  originAllowed as isOriginAllowed,
+  originRules,
+  writeAllowed as isWriteAllowed,
+} from './origins.js';
 import { release, reserve, sweepReservations } from './rooms/reservations.js';
 
 const PORT = Number(process.env['PORT'] ?? 2567);
-const ROOM_NAME = 'house';
+const ROOM_NAME = HOUSE_ROOM;
 
 /**
  * Railway, like most platforms, puts one proxy in front of the container.
@@ -32,36 +38,21 @@ app.set('trust proxy', Number.isFinite(TRUST_PROXY_HOPS) ? TRUST_PROXY_HOPS : 1)
 app.use(express.json({ limit: '8kb' }));
 
 /**
- * The browser talks to this server from the Vercel origin, so the two HTTP
- * routes need CORS. The allowed origins come from the environment; with none
- * set, development hosts only. The websocket itself is not subject to CORS.
+ * The browser talks to this server from the Vercel origin, so the HTTP
+ * routes need CORS and the websocket needs an origin check. Who is allowed
+ * is read from `ALLOWED_ORIGINS` and `ALLOWED_ORIGIN_PATTERNS`; see
+ * `origins.ts` for the rules a pattern has to pass.
  */
-const ALLOWED_ORIGINS = (process.env['ALLOWED_ORIGINS'] ?? '')
-  .split(',')
-  .map((o) => o.trim())
-  .filter((o) => o.length > 0);
+const ORIGINS = originRules(process.env);
+for (const { pattern, reason } of ORIGINS.refused) {
+  console.error(`ALLOWED_ORIGIN_PATTERNS: ignoring "${pattern}": ${reason}`);
+}
+if (ORIGINS.production && ORIGINS.exact.length === 0 && ORIGINS.patterns.length === 0) {
+  console.error('ALLOWED_ORIGINS is empty: no web page can join this server until it is set.');
+}
 
-/** Development hosts are allowed without being listed. */
-const IS_PRODUCTION = process.env['NODE_ENV'] === 'production';
-
-/**
- * Who may open a websocket to this server.
- *
- * Listed origins, and in development the local host. Nothing is guessed.
- *
- * There used to be a pattern here matching `roomate-<anything>.vercel.app`,
- * meant to admit this project's own preview deployments. It was narrower
- * than a blanket `*.vercel.app` but still claimable: vercel.app subdomains
- * are first-come, so anybody could create a project named `roomate-xyz`,
- * get `roomate-xyz.vercel.app`, and satisfy the check. A guess about who
- * owns a hostname is not an access check. Preview origins now go in
- * ALLOWED_ORIGINS like everything else, which is one line of configuration
- * and cannot be claimed by a stranger.
- */
 function originAllowed(origin: string): boolean {
-  if (ALLOWED_ORIGINS.includes(origin)) return true;
-  if (ALLOWED_ORIGINS.includes('*')) return true;
-  return !IS_PRODUCTION && /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(origin);
+  return isOriginAllowed(ORIGINS, origin);
 }
 
 app.use((req, res, next) => {
@@ -83,10 +74,12 @@ app.use((req, res, next) => {
 app.get('/health', (_req, res) => {
   void (async () => {
     const rooms = await matchMaker.query({ name: ROOM_NAME });
-    const players = rooms.reduce((total, room) => total + room.clients, 0);
+    const places = await matchMaker.query({ name: PLACE_ROOM });
+    const players = [...rooms, ...places].reduce((total, room) => total + room.clients, 0);
     res.json({
       ok: true,
       rooms: rooms.length,
+      places: places.length,
       players,
       maxPlayersPerRoom: NET.maxPlayers,
       uptimeSeconds: Math.round(process.uptime()),
@@ -159,7 +152,7 @@ setInterval(() => {
  * demands — not this.
  */
 function writeAllowed(origin: string | undefined): boolean {
-  return typeof origin === 'string' ? originAllowed(origin) : !IS_PRODUCTION;
+  return isWriteAllowed(ORIGINS, origin);
 }
 
 /** Create a house and return its code. Rate limited per address. */
@@ -336,6 +329,12 @@ const gameServer = new Server({
 });
 
 gameServer.define(ROOM_NAME, HouseRoom).filterBy(['code']);
+/*
+ * The shared places: one room per place id, filled to its limit and then a
+ * second copy opened beside it. Joined with `joinOrCreate`, so there is no
+ * code and no invite — anybody on the street is on the street.
+ */
+gameServer.define(PLACE_ROOM, PlaceRoom).filterBy(['area']);
 
 gameServer
   .listen(PORT)

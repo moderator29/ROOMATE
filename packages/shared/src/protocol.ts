@@ -308,9 +308,13 @@ export const CHAT_WIRE = {
   /** One chunk, under the transport's 4 KB frame with room for the envelope. */
   voiceChunkBytes: 3_072,
   /** The most chunks one clip may be split into. */
-  voiceMaxChunks: 8,
-  /** The whole clip: eight chunks. Ten seconds of speech at 12 kbps is about 15 KB. */
-  voiceMaxBytes: 3_072 * 8,
+  voiceMaxChunks: 16,
+  /**
+   * The whole clip: sixteen chunks, 48 KB. Ten seconds of Opus at 12 kbps is
+   * about 15 KB; the headroom is for browsers that record AAC and will not
+   * go below about 32 kbps, which is 40 KB for the same ten seconds.
+   */
+  voiceMaxBytes: 3_072 * 16,
 } as const;
 
 /** The containers a browser recorder produces. Nothing else is relayed. */
@@ -364,8 +368,60 @@ export type VoiceChunkIntent = z.infer<typeof voiceChunkIntentSchema>;
  * a message before it leaves, rather than the device dropping it after it
  * arrives. The phrasebook is not in here: it always works.
  */
-export const chatPrefsIntentSchema = z.object({ text: z.boolean(), voice: z.boolean() });
+export const chatPrefsIntentSchema = z.object({
+  text: z.boolean(),
+  voice: z.boolean(),
+  /** Live voice with the people near you. Off means no connection is ever made. */
+  live: z.boolean(),
+});
 export type ChatPrefsIntent = z.infer<typeof chatPrefsIntentSchema>;
+
+/**
+ * Live voice: the microphone switch. On means this player is transmitting
+ * to the people near them; the server mirrors it on `PlayerState.liveMic`
+ * so every raccoon who is talking can be drawn with the speaking ring.
+ */
+export const liveMicIntentSchema = z.object({ on: z.boolean() });
+export type LiveMicIntent = z.infer<typeof liveMicIntentSchema>;
+
+/**
+ * Live voice runs peer to peer over WebRTC. The flat's room is only the
+ * signalling channel: an offer, an answer and network candidates, relayed
+ * by the server to one named player in the same flat, never broadcast.
+ * The sound itself never touches the server.
+ *
+ * `data` is an SDP blob or one ICE candidate as JSON. Capped under the
+ * transport's 4 KB frame; an audio-only offer is about 2 KB.
+ */
+export const RTC_SIGNAL_KINDS = ['offer', 'answer', 'ice', 'bye'] as const;
+export const rtcSignalIntentSchema = z.object({
+  to: z.string().min(1).max(32),
+  kind: z.enum(RTC_SIGNAL_KINDS),
+  data: z.string().max(3_600),
+});
+export type RtcSignalIntent = z.infer<typeof rtcSignalIntentSchema>;
+
+/** A signal relayed down, naming who it came from. */
+export const rtcSignalSchema = z.object({
+  from: z.string().min(1).max(32),
+  kind: z.enum(RTC_SIGNAL_KINDS),
+  data: z.string().max(3_600),
+});
+export type RtcSignal = z.infer<typeof rtcSignalSchema>;
+
+/** The ICE servers the client should use: public STUN, plus TURN once one is configured. */
+export const iceServersSchema = z.object({
+  servers: z
+    .array(
+      z.object({
+        urls: z.array(z.string().min(1).max(256)).min(1).max(4),
+        username: z.string().max(256).optional(),
+        credential: z.string().max(256).optional(),
+      }),
+    )
+    .max(4),
+});
+export type IceServers = z.infer<typeof iceServersSchema>;
 
 /** Mute or unmute somebody, without a report. Enforced on the server, both ways. */
 export const muteIntentSchema = z.object({ about: sessionIdSchema, on: z.boolean() });
@@ -415,6 +471,8 @@ export const CLIENT_MESSAGE = {
   voiceChunk: 'voiceChunk',
   chatPrefs: 'chatPrefs',
   mute: 'mute',
+  liveMic: 'liveMic',
+  rtcSignal: 'rtcSignal',
 } as const;
 
 export const SERVER_MESSAGE = {
@@ -431,6 +489,10 @@ export const SERVER_MESSAGE = {
   chat: 'chat',
   /** A voice note from somebody in this flat. */
   voice: 'voice',
+  /** A WebRTC signal for live voice, from one named player to this one. */
+  rtcSignal: 'rtcSignal',
+  /** Which ICE servers to use, sent once on joining. */
+  iceServers: 'iceServers',
 } as const;
 
 export const clientMessageSchemas = {
@@ -448,6 +510,8 @@ export const clientMessageSchemas = {
   [CLIENT_MESSAGE.voiceChunk]: voiceChunkIntentSchema,
   [CLIENT_MESSAGE.chatPrefs]: chatPrefsIntentSchema,
   [CLIENT_MESSAGE.mute]: muteIntentSchema,
+  [CLIENT_MESSAGE.liveMic]: liveMicIntentSchema,
+  [CLIENT_MESSAGE.rtcSignal]: rtcSignalIntentSchema,
 } as const;
 
 export type ClientMessageName = keyof typeof clientMessageSchemas;

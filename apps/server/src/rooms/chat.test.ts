@@ -27,7 +27,7 @@ const NOW = 1_700_000_000_000;
 const WEBM_HEAD = [0x1a, 0x45, 0xdf, 0xa3];
 
 /** A clip of `size` bytes that opens like a WebM file. */
-function webm(size: number): Uint8Array {
+function webm(size: number): Uint8Array<ArrayBuffer> {
   const data = new Uint8Array(size);
   data.set(WEBM_HEAD, 0);
   return data;

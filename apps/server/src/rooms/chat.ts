@@ -50,6 +50,8 @@ export interface ChatState {
   readonly hearText: boolean;
   /** Whether they want voice notes from other people. */
   readonly hearVoice: boolean;
+  /** Whether they take part in live voice at all, either way. */
+  readonly hearLive: boolean;
   /** When their recent typed lines went, newest last, for the cooldown and the burst cap. */
   readonly textSent: readonly number[];
   readonly voiceSent: readonly number[];
@@ -62,6 +64,7 @@ export function freshChat(): ChatState {
   return {
     hearText: true,
     hearVoice: true,
+    hearLive: true,
     textSent: [],
     voiceSent: [],
     recent: [],
@@ -335,7 +338,8 @@ export function addChunk(state: ChatState, intent: VoiceChunkIntent, now: number
 
 /* ------------------------------------------------------------ who hears it */
 
-export type Carried = 'say' | 'text' | 'voice';
+/** `live` is a WebRTC signal: the setup of a live voice call between two players. */
+export type Carried = 'say' | 'text' | 'voice' | 'live';
 
 export interface Listener {
   readonly id: string;
@@ -361,5 +365,9 @@ export function mayHear(kind: Carried, speaker: Listener, listener: Listener): b
    * friend list, so there is nobody it could truthfully call a friend.
    */
   if (listener.social.openTo !== 'anyone') return false;
+  if (kind === 'live') {
+    // A call is two-way, so both ends must have live voice switched on.
+    return speaker.chat.hearLive && listener.chat.hearLive;
+  }
   return kind === 'text' ? listener.chat.hearText : listener.chat.hearVoice;
 }

@@ -1,8 +1,10 @@
 /*
  * The numbered choice from the concept boards. A night card with a gold
  * numbered key, wide enough for a sentence and tall enough for a thumb.
- * Chunky corners, because it is a game control the player aims at, not a
- * data row.
+ *
+ * Square-cornered since 2026-12-09, on the same radius and the same lip as
+ * every other control in the kit: the founder asked for square keys, not
+ * capsules, and a choice is the biggest key on the screen.
  */
 
 .choice {
@@ -16,11 +18,11 @@
   padding: var(--s-2) var(--s-4) var(--s-2) var(--s-2);
   text-align: left;
   border: var(--outline-w) solid var(--c-night-edge);
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-key);
   background: var(--c-night-lift);
   color: var(--c-cream);
   box-shadow:
-    0 var(--bevel-h) 0 var(--c-night-deep),
+    0 var(--lip-h) 0 var(--c-night-deep),
     var(--shadow-ambient);
   transition:
     transform var(--dur-fast) var(--ease),
@@ -33,7 +35,7 @@
   position: absolute;
   inset: 0 0 auto;
   height: 40%;
-  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+  border-radius: var(--radius-key) var(--radius-key) 0 0;
   background: var(--sheen);
   opacity: 0.35;
   pointer-events: none;
@@ -47,7 +49,7 @@
 }
 
 .choice:active:not(:disabled) {
-  transform: translateY(var(--bevel-h));
+  transform: translateY(var(--lip-h));
   box-shadow:
     0 0 0 var(--c-night-deep),
     var(--shadow-press);
@@ -55,7 +57,7 @@
 
 .choice:focus-visible {
   box-shadow:
-    0 var(--bevel-h) 0 var(--c-night-deep),
+    0 var(--lip-h) 0 var(--c-night-deep),
     var(--focus-ring);
 }
 
@@ -71,7 +73,7 @@
   width: 40px;
   height: 40px;
   flex: none;
-  border-radius: var(--radius-m);
+  border-radius: var(--radius-s);
   border: var(--outline-w) solid var(--c-ink);
   background: var(--c-gold);
   color: var(--c-ink);

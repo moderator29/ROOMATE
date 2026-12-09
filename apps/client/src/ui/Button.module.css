@@ -1,12 +1,17 @@
 /*
- * The app board's pill button: flat fill, ink outline, a moulded top light
- * and a hard bevel under it sitting on a soft ambient shadow. Pressing drops
- * the button onto its bevel rather than fading it.
+ * The game key: a chunky rounded square with a flat fill, an ink outline, a
+ * moulded top light and a solid lip under it sitting on a soft ambient
+ * shadow. Pressing drops the key onto its lip rather than fading it.
  *
- * The ink outline is load-bearing here and is not softened: it is what
- * separates a gold or coral face from a bright 3D flat behind it, and it is
- * what the app board draws. The weight the founder objected to came from the
- * bevel standing alone; --shadow-card now puts a blur under it.
+ * It was a capsule until 2026-12-09, when the founder's note was "make most
+ * button be square shapes mostly ... too dumb in those capsule shape". The
+ * references he sent are hotbars of square item keys, so the whole kit now
+ * shares one corner radius and one lip: button, icon button, option tile,
+ * choice and segmented control.
+ *
+ * The ink outline is load-bearing and is not softened: it is what separates
+ * a gold or coral face from a bright 3D flat behind it. The label is title
+ * case, not shouted caps, which is how the board writes "Start Game".
  */
 
 .button {
@@ -16,11 +21,10 @@
   justify-content: center;
   gap: var(--s-2);
   font-family: var(--font-display);
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
+  font-weight: 800;
+  letter-spacing: 0.01em;
   border: var(--outline-w) solid var(--c-ink);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-key);
   box-shadow: var(--bevel), var(--shadow-ambient);
   transform: translateY(0);
   transition:
@@ -48,7 +52,7 @@
 }
 
 .button:active:not(:disabled) {
-  transform: translateY(var(--bevel-h));
+  transform: translateY(var(--lip-h));
   box-shadow:
     0 0 0 var(--bevel-colour),
     var(--shadow-press);
@@ -89,7 +93,7 @@
 
 .primary {
   --bevel-colour: var(--c-gold-deep);
-  --bevel: 0 var(--bevel-h) 0 var(--c-gold-deep);
+  --bevel: 0 var(--lip-h) 0 var(--c-gold-deep);
 
   background: var(--c-gold);
   color: var(--c-ink);
@@ -97,7 +101,7 @@
 
 .secondary {
   --bevel-colour: var(--c-night-deep);
-  --bevel: 0 var(--bevel-h) 0 var(--c-night-deep);
+  --bevel: 0 var(--lip-h) 0 var(--c-night-deep);
 
   background: var(--c-night-lift);
   color: var(--c-cream);
@@ -138,7 +142,7 @@
 
 .danger {
   --bevel-colour: var(--c-coral-deep);
-  --bevel: 0 var(--bevel-h) 0 var(--c-coral-deep);
+  --bevel: 0 var(--lip-h) 0 var(--c-coral-deep);
 
   background: var(--c-coral-fill);
   color: var(--c-cream);
@@ -151,7 +155,7 @@
  */
 .calm {
   --bevel-colour: var(--c-jade-deep);
-  --bevel: 0 var(--bevel-h) 0 var(--c-jade-deep);
+  --bevel: 0 var(--lip-h) 0 var(--c-jade-deep);
 
   background: var(--c-jade-fill);
   color: var(--c-cream);

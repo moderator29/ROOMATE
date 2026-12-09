@@ -199,6 +199,19 @@
   --outline-w: 2px;
   --bevel-h: 3px;
 
+  /*
+   * The key: one corner and one lip for every control the thumb aims at.
+   *
+   * The founder's note, 2026-12-09: "make most button be square shapes
+   * mostly ... too dumb in those capsule shape". The references he sent are
+   * hotbars of square item keys, so a button, an icon button, an option
+   * tile, a choice and a segment are all the same rounded square now, and
+   * they all stand on the same solid lip. One value each, here, so the kit
+   * cannot drift back into five shapes.
+   */
+  --radius-key: 14px;
+  --lip-h: 4px;
+
   /* Safe areas, resolved once so every fixed element can use them. */
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-right: env(safe-area-inset-right, 0px);

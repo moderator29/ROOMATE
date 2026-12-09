@@ -1,8 +1,11 @@
 /*
- * The picker tile from the concept board's Create Your Raccoon rows: a
- * chunky rounded square with the thing in a well at the top and its name
- * underneath. Depth comes from a soft lift and a lit top edge; the ink
- * outline only appears on the chosen tile, where it carries the state.
+ * The picker key from the concept board's Create Your Raccoon rows: a chunky
+ * rounded square with the thing in a well at the top and its name underneath,
+ * standing on the kit's lip.
+ *
+ * Chosen is a gold ring rather than a gold fill. These keys hold garments and
+ * the garment is the thing being judged, so painting the key gold hid the
+ * very colour the player is choosing between.
  */
 
 .tile {
@@ -17,10 +20,12 @@
   min-height: 96px;
   padding: var(--s-2);
   border: var(--outline-w) solid var(--c-night-edge);
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-key);
   background: var(--c-night-lift);
   color: var(--c-cream-soft);
-  box-shadow: var(--shadow-ambient);
+  box-shadow:
+    0 var(--lip-h) 0 var(--c-night-deep),
+    var(--shadow-ambient);
   transition:
     transform var(--dur-fast) var(--ease),
     border-color var(--dur-fast) var(--ease),
@@ -34,11 +39,25 @@
   place-items: center;
   width: 100%;
   height: 48px;
-  border-radius: var(--radius-m);
+  border-radius: var(--radius-s);
   background: color-mix(in srgb, var(--c-ink) 45%, transparent);
   box-shadow: inset 0 1px 0 color-mix(in srgb, var(--c-cream) 10%, transparent);
   color: var(--c-cream);
   overflow: hidden;
+}
+
+/* A dense row: one square of art, the name carried by the row's header. */
+.compact {
+  min-width: 0;
+  min-height: 0;
+  width: var(--touch-min);
+  height: var(--touch-min);
+  padding: 3px;
+}
+
+.compact .art {
+  height: 100%;
+  border-radius: var(--radius-s);
 }
 
 .label {
@@ -60,40 +79,52 @@
   .tile:hover:not(:disabled) {
     border-color: var(--c-gold-deep);
     color: var(--c-cream);
-    transform: translateY(-2px);
+    background: var(--c-night-rise);
   }
 }
 
 .tile:active:not(:disabled) {
-  transform: translateY(2px);
-  box-shadow: var(--shadow-press);
+  transform: translateY(var(--lip-h));
+  box-shadow:
+    0 0 0 var(--c-night-deep),
+    var(--shadow-press);
 }
 
 .tile:focus-visible {
-  box-shadow: var(--focus-ring);
+  box-shadow:
+    0 var(--lip-h) 0 var(--c-night-deep),
+    var(--focus-ring);
 }
 
+/* Chosen: a gold ring, a lit face and a gold lip to stand on. */
 .selected {
-  border-color: var(--c-ink);
-  background: var(--c-gold);
-  color: var(--c-ink);
+  border-color: var(--c-gold);
+  background: var(--c-night-rise);
+  color: var(--c-cream);
   box-shadow:
-    0 var(--bevel-h) 0 var(--c-gold-deep),
+    0 var(--lip-h) 0 var(--c-gold-deep),
+    0 0 0 2px color-mix(in srgb, var(--c-gold) 45%, transparent),
     var(--shadow-ambient);
 }
 
 .selected .art {
-  background: color-mix(in srgb, var(--c-ink) 20%, transparent);
-  color: var(--c-ink);
+  background: color-mix(in srgb, var(--c-ink) 28%, transparent);
 }
 
 .selected .note {
-  color: var(--c-gold-ink);
+  color: var(--c-gold-light);
+}
+
+.selected:active:not(:disabled) {
+  transform: translateY(var(--lip-h));
+  box-shadow:
+    0 0 0 var(--c-gold-deep),
+    var(--shadow-press);
 }
 
 .selected:focus-visible {
   box-shadow:
-    0 var(--bevel-h) 0 var(--c-gold-deep),
+    0 var(--lip-h) 0 var(--c-gold-deep),
     var(--focus-ring);
 }
 
@@ -101,8 +132,6 @@
  * A refused tile has to look refused. This used to be the cursor alone, and
  * a cursor is the one signal a phone does not have: on touch a disabled tile
  * was indistinguishable from a live one and answered a press with nothing.
- * The dim is the same one `.locked` carries; the padlock's grey stays its
- * own, so "not yours yet" and "not now" still read differently.
  */
 .tile:disabled {
   cursor: not-allowed;
@@ -127,9 +156,16 @@
   border: var(--outline-w) solid var(--c-ink);
 }
 
+.compact .tick {
+  top: -6px;
+  right: -6px;
+  width: 18px;
+  height: 18px;
+}
+
 .tick {
-  background: var(--c-cream);
-  color: var(--c-gold-ink);
+  background: var(--c-gold);
+  color: var(--c-ink);
   animation: tickIn var(--dur-base) var(--ease-back);
 }
 

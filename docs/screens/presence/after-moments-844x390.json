@@ -1,0 +1,114 @@
+{
+  "phase": "after",
+  "size": {
+    "width": 844,
+    "height": 390
+  },
+  "shots": [
+    {
+      "name": "02 walking",
+      "status": "TESTED",
+      "note": "Arrow held, shot mid-stride.",
+      "reading": {
+        "drawCalls": 118,
+        "triangles": 111741,
+        "cameraDistance": 6.999999999999999,
+        "cameraLevel": "room"
+      },
+      "characterPx": 86.59400732597534,
+      "fractionOfHeight": 0.2220359162204496
+    },
+    {
+      "name": "03 running",
+      "status": "TESTED",
+      "note": "Sprint held; the renderer reported the run clip.",
+      "reading": {
+        "drawCalls": 120,
+        "triangles": 111857,
+        "cameraDistance": 6.999999999999999,
+        "cameraLevel": "room"
+      },
+      "characterPx": 86.59400732597534,
+      "fractionOfHeight": 0.2220359162204496
+    },
+    {
+      "name": "04 talking to another character",
+      "status": "BLOCKED",
+      "note": "No roommate came within greet range inside eight pushes of the stick.",
+      "reading": {
+        "drawCalls": 115,
+        "triangles": 101432,
+        "cameraDistance": 6.999999999999999,
+        "cameraLevel": "room"
+      },
+      "characterPx": 86.59400732597534,
+      "fractionOfHeight": 0.2220359162204496
+    },
+    {
+      "name": "09 several characters together",
+      "status": "IMPLEMENTED",
+      "note": "The flat with its roommates. Remote players in one frame are a two-page test (`multiplayer.spec.ts`) and are not photographed here.",
+      "reading": {
+        "drawCalls": 115,
+        "triangles": 101432,
+        "cameraDistance": 6.999999999999999,
+        "cameraLevel": "room"
+      },
+      "characterPx": 86.59400732597534,
+      "fractionOfHeight": 0.2220359162204496
+    },
+    {
+      "name": "05 sitting",
+      "status": "TESTED",
+      "note": "Sat down by the sofa; the clip drawn was \"sit\".",
+      "reading": {
+        "drawCalls": 117,
+        "triangles": 112329,
+        "cameraDistance": 6.3012474236383715,
+        "cameraLevel": "room"
+      },
+      "characterPx": 96.19651642433503,
+      "fractionOfHeight": 0.24665773442137187
+    },
+    {
+      "name": "08 interacting with furniture",
+      "status": "NEEDS IMPROVEMENT",
+      "note": "Walked towards the sink, but no verb there would run.",
+      "reading": {
+        "drawCalls": 121,
+        "triangles": 122770,
+        "cameraDistance": 6.999999999999999,
+        "cameraLevel": "room"
+      },
+      "characterPx": 86.59400732597534,
+      "fractionOfHeight": 0.2220359162204496
+    },
+    {
+      "name": "06 entering a building",
+      "status": "NEEDS IMPROVEMENT",
+      "note": "The front-door pill did not take him out of the flat; the frame is the flat.",
+      "reading": {
+        "drawCalls": 121,
+        "triangles": 122770,
+        "cameraDistance": 6.999999999999999,
+        "cameraLevel": "room"
+      },
+      "characterPx": 86.59400732597534,
+      "fractionOfHeight": 0.2220359162204496
+    },
+    {
+      "name": "07 beside a vehicle",
+      "status": "TESTED",
+      "note": "At the driver’s door of the seeded hatchback, on the pavement.",
+      "reading": {
+        "drawCalls": 37,
+        "triangles": 495932,
+        "cameraDistance": 17,
+        "cameraLevel": "building"
+      },
+      "characterPx": 35.65635595775455,
+      "fractionOfHeight": 0.09142655373783218
+    }
+  ],
+  "errors": []
+}

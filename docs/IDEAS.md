@@ -2907,3 +2907,57 @@ opposite the market — anything, a launderette with a keeper — would make
 the crossing a journey instead of paint, and it is the cheapest way to
 make the Row feel like two sides of a street rather than one frontage and
 a backdrop.
+
+---
+
+## 9 Dec 2026 — the presence lane, after the camera experiment
+
+Five, in the order I would take them.
+
+### 1. The street should rest where the flat rests — **small**
+
+`StreetScene.tsx` asks the rig for `zoom="wide"`, so Market Row rests at the
+building stop, 17 m, and the raccoon is **9.1%** of a landscape phone there
+— worse than the flat has ever been, and measured, not guessed
+(`docs/screens/presence/before-11-standing-street-844x390.png`). The fix is
+one number: `CAMERA.distanceLandscapeWide` 17 → 12, which still frames
+16.4 m and so still shows the whole 12 by 9 m flat at the dollhouse stop,
+and takes the street to 12.9%. Not taken in this lane because it re-frames
+every shot the street lane is taking right now.
+
+### 2. The raccoon is 1.1 m in a flat built for someone 1.75 m — **large, needs the founder**
+
+Measured off `flat-3b.ts`: door 2.1 m, wardrobe 2.0, sink 0.95, counter
+0.92, table 0.75, sofa cushion 0.66. A character those props were drawn for
+is about 1.75 m tall. Ours is 1.1, so his hip is below the cushion he is
+meant to sit on and the worktop is at his chin. That is half of why he
+reads as small, and no camera fixes it. It is an art-direction decision
+(GRAPHICS.md §0) and it is bigger than it looks: the arm of the experiment
+that raised him to 1.5 m made him visibly taller than the townspeople,
+because `CROWD_LOOKS.height` is a separate scale that would have to move
+with him. Either raise them together or lower the furniture; do not do one.
+
+### 3. A framing that keeps the roommates in it — **medium**
+
+The resting camera came in by three metres, and the price is that fewer
+characters are in one frame: `after-09-group-844x390.png` has only the
+player where `before-` had two. The offscreen markers already point at the
+others, so nothing is lost — but a social game wants its cast in shot. A
+soft widen while two or more raccoons are within a few metres, eased on the
+same clock as the chore push-in, would do it without a second camera.
+
+### 4. Make the ten moments a kept spec, not a lane's tool — **small**
+
+`tests/e2e/presence-shots.spec.ts` photographs the founder's ten moments
+with the camera distance and draw calls beside each one, and it is the only
+thing in the repository that can answer "is he big enough yet" with a
+number. It belongs in whatever runs before a visual review, the way
+`landscape-shots.spec.ts` does.
+
+### 5. Two specs still photograph a game we stopped shipping — **small**
+
+`cameraLadder.test.ts` works at 390/844 and lists its sizes portrait-first;
+`palette.test.ts` carried a comment explaining the close framing in terms of
+a tuning done at 390x844. Both predate the move to landscape on
+2026-12-08. The comment is rewritten; the aspect constants are not, and
+until they are, a test can pass on a screen nobody plays on.

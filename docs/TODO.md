@@ -6,6 +6,63 @@ Status key: `[ ]` not started · `[~]` in progress · `[x]` done · `[!]` blocke
 
 ---
 
+## 9 Dec 2026 — Character presence: the camera, not the raccoon (lane: presence)
+
+The founder, on the flat and the street at 844x390: the playable raccoon is
+*"a tiny figure lost inside an enormous environment"*, and he set the
+experiment himself — *"test a slightly taller model and a closer default
+camera SEPARATELY … we should not distort the original raccoon design to
+solve a camera problem."* Both arms were run. The camera arm won.
+
+- [x] Measure the resting framing in the running game at all five sizes:
+      `docs/screens/presence/before-*`. The flat rests at 10 m and the
+      raccoon is **15.5%** of the screen's height on every landscape size;
+      the street rests a whole rung further out, at 17 m and **9.1%**.
+- [x] Find why it is the same 15.5% on a phone and on a desktop: the
+      camera distance is a constant, not a response to the viewport.
+      `CAMERA.framedWidth` — "keep 5.5 m of room in frame" — never took
+      effect at any stop the ladder can reach, at any size this game is
+      played at. It asked for 5.5 m of room; the camera took 13.65 m,
+      which is most of a 12 by 9 m flat.
+- [x] **Arm A, camera only.** `distanceForAspect` rewritten to blend the
+      landscape and portrait distances on aspect, the way the pitch is
+      blended, so both numbers are live and the dead width is gone. The
+      room stop comes in from 10 m to **7 m** (22.2%) and the character
+      stop from 6.4 m to **5.4 m** (28%), which keeps it a rung of its own.
+- [x] **Arm B, model only.** Measured and rejected for now; it is a
+      world-scale question, not a camera one. Written up in the handback.
+- [x] `CHARACTER_HEIGHT_M` and `CAMERA_READABILITY.characterHeight` were
+      two separate copies of 1.1, one of them in `apps/`. Unified on
+      content's, CLAUDE.md §8.
+- [x] `tests/e2e/presence-shots.spec.ts`: the founder's ten moments, shot
+      before and after, with camera distance and draw calls beside each.
+- [x] The resting framing is now a test: `cameraLadder.test.ts` asserts the
+      raccoon is between a fifth and three tenths of the height of every
+      playing size at the room stop.
+
+### Found on the way, not ours to fix
+
+- [ ] **The street rests at the building stop, 17 m, and the raccoon is
+      9.1% of the screen there** — worse than the flat ever was. The fix is
+      one number, `CAMERA.distanceLandscapeWide` 17 → 12, derived from the
+      flat's own 12 by 9 m footprint (16.4 m of frame covers it at 45°).
+      Not taken: `docs/screens/street/*` is dirty under another lane right
+      now and this would re-frame every shot it is taking. Owner:
+      coordinator to schedule with the street lane.
+- [ ] **`apps/client/src/scene/cameraLadder.test.ts` still tests a portrait
+      game.** Its `PHONE` is 390/844 and its `SIZES` list is portrait-first:
+      both predate the move to landscape on 2026-12-08. The assertions about
+      the shape of the ladder still hold, so they were left; anything about
+      how big the raccoon is now uses a landscape constant.
+- [ ] **The flat is furnished for a tenant nearly twice the raccoon's
+      height.** Door 2.1 m, wardrobe 2.0, sink 0.95, counter 0.92, table
+      0.75, sofa cushion 0.66 — against a 1.1 m raccoon. A human at those
+      props is about 1.75 m. This is why he reads as a child in a grown-up
+      flat, and it is an art-direction decision (GRAPHICS.md §0), not a
+      camera one. Needs the founder.
+- [ ] **The "Doing now" card is clipped at the bottom edge at 844x390** —
+      see `docs/screens/presence/before-05-sitting-844x390.png`. HUD lane.
+
 ## 8 Dec 2026 — the founder's six further areas of life: assessed, NOT scheduled
 
 Nothing in this section is a task. It is here so that a session reading this

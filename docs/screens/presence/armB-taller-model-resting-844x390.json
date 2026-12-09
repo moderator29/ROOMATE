@@ -1,0 +1,36 @@
+{
+  "phase": "armB-taller-model",
+  "size": {
+    "width": 844,
+    "height": 390
+  },
+  "shots": [
+    {
+      "name": "01 full-body standing (flat)",
+      "status": "TESTED",
+      "note": "The camera the flat rests at.",
+      "reading": {
+        "drawCalls": 126,
+        "triangles": 123426,
+        "cameraDistance": 10.000000000000002,
+        "cameraLevel": "room"
+      },
+      "characterPx": 82.65791608388552,
+      "fractionOfHeight": 0.21194337457406545
+    },
+    {
+      "name": "11 full-body standing (Market Row)",
+      "status": "TESTED",
+      "note": "The street rests a rung further out than the flat: `zoom=\"wide\"`.",
+      "reading": {
+        "drawCalls": 38,
+        "triangles": 478346,
+        "cameraDistance": 17,
+        "cameraLevel": "building"
+      },
+      "characterPx": 48.622303578756195,
+      "fractionOfHeight": 0.12467257327886204
+    }
+  ],
+  "errors": []
+}

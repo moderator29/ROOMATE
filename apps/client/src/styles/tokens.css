@@ -201,6 +201,8 @@
 
   /* A hit area is always 44px, however small the thing drawn inside it. */
   --touch-min: 44px;
+  /* One key of the in-game action bar: Go, the wheel, emote. */
+  --bar-key: 56px;
   --outline-w: 2px;
   --bevel-h: 3px;
 
@@ -377,5 +379,6 @@ html[data-motion='reduced'] {
     --s-7: 1.5rem;
     /* The rail is icons with a word under them, not a list of rows. */
     --shell-rail-w: 88px;
+    --bar-key: 52px;
   }
 }

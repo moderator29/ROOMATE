@@ -20,6 +20,7 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import { test, expect, type Page } from '@playwright/test';
 import { walkTo, where, type Where } from './helpers/walk';
+import { inReach, takeWay } from './helpers/go';
 
 const OUT = 'docs/screens/world';
 
@@ -156,23 +157,19 @@ test.describe('the world, as he would see it', () => {
      * is what a player does when they overshoot a door.
      */
     const reach = async (portalId: string, target: Where): Promise<void> => {
-      const pill = page.getByTestId(`portal-${portalId}`);
       for (let pass = 0; pass < 3; pass += 1) {
         await walkTo(page, target, 0.8, 60);
-        if (await pill.isVisible().catch(() => false)) return;
+        if (await inReach(page, portalId)) return;
         await page.waitForTimeout(500);
       }
     };
 
     const take = async (portalId: string, arrives: string): Promise<void> => {
-      const pill = page.getByTestId(`portal-${portalId}`);
-      await expect(pill).toBeVisible({ timeout: 30_000 });
-      await pill.click();
+      await takeWay(page, portalId);
       await expect
-        .poll(
-          async () => page.getAttribute('[data-testid=play-screen]', 'data-place'),
-          { timeout: 30_000 },
-        )
+        .poll(async () => page.getAttribute('[data-testid=play-screen]', 'data-place'), {
+          timeout: 30_000,
+        })
         .toBe(arrives);
       await page.waitForTimeout(1200);
     };

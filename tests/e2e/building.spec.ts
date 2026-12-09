@@ -15,6 +15,7 @@
 
 import { test, expect, type Page } from '@playwright/test';
 import { walkTo, where } from './helpers/walk.ts';
+import { takeWay } from './helpers/go';
 
 const OUT = 'docs/screens/laneH';
 
@@ -165,9 +166,7 @@ test('out of the flat, into the lift, and down to the ground floor', async ({ pa
 
   // The way out is offered where the thumb is, because the raccoon starts
   // the day an arm's length from its own front door.
-  const out = page.getByTestId('portal-flat-out');
-  await expect(out).toBeVisible();
-  await out.click();
+  await takeWay(page, 'flat-out');
 
   // The crossing: a panel over the scene for the door's own honest time,
   // with the next place already mounted behind it.
@@ -188,8 +187,10 @@ test('out of the flat, into the lift, and down to the ground floor', async ({ pa
 
   // The neighbour's door is real, drawn, and shut, and it says why.
   await walkTo(page, { x: 8.9, z: 1.2 }, 1.2);
-  await page.getByTestId('portal-third-3a').click();
+  await takeWay(page, 'third-3a');
   await expect(page.getByTestId('portal-refused')).toContainText('3A');
+  // A shut door leaves the sheet open on its answer; the player closes it.
+  await page.keyboard.press('Escape');
   expect(await placeOf(page)).toBe(HOME_FLOOR);
   await page.screenshot({ path: `${OUT}/neighbour-shut-${size}.png` });
 
@@ -238,13 +239,13 @@ test('the stair gets you back up, and the door gets you home', async ({ page }, 
   await watchArrivals(page);
   await openFlat(page);
 
-  await page.getByTestId('portal-flat-out').click();
+  await takeWay(page, 'flat-out');
   await expect(page.getByTestId('play-screen')).toHaveAttribute('data-place', HOME_FLOOR);
   await expect(page.getByTestId('place-transition')).toHaveCount(0, { timeout: 5_000 });
 
   // Down three flights, which is quicker than the lift and noisier.
   await walkTo(page, AT_STAIR, 1.4);
-  await page.getByTestId('portal-third-stair-down').click();
+  await takeWay(page, 'third-stair-down');
   await expect(page.getByTestId('play-screen')).toHaveAttribute('data-place', GROUND_FLOOR, {
     timeout: 10_000,
   });
@@ -253,7 +254,7 @@ test('the stair gets you back up, and the door gets you home', async ({ page }, 
   await expectAt(page, AT_STAIR);
 
   // And back up it.
-  await page.getByTestId('portal-ground-stair-up').click();
+  await takeWay(page, 'ground-stair-up');
   await expect(page.getByTestId('play-screen')).toHaveAttribute('data-place', HOME_FLOOR, {
     timeout: 10_000,
   });
@@ -262,7 +263,7 @@ test('the stair gets you back up, and the door gets you home', async ({ page }, 
 
   // Home: the flat's own door, from the landing side.
   await walkTo(page, AT_FLAT_DOOR, 1.2);
-  await page.getByTestId('portal-third-home').click();
+  await takeWay(page, 'third-home');
   await expect(page.getByTestId('play-screen')).toHaveAttribute('data-place', HOME_UNIT, {
     timeout: 10_000,
   });

@@ -108,3 +108,17 @@
     max-width: 290px;
   }
 }
+
+/* A phone held sideways: one key tall, so the column above the stick fits. */
+@media (max-height: 560px) {
+  .card {
+    min-height: var(--touch-min);
+    gap: var(--s-2);
+    padding: var(--s-1) var(--s-3) var(--s-1) var(--s-1);
+  }
+
+  .icon {
+    width: 28px;
+    height: 28px;
+  }
+}

@@ -662,9 +662,12 @@ export const SHELL_COPY = {
   'hud.wheel.rest': 'Rest',
   'hud.wheel.wash': 'Freshen up',
   'hud.wheel.unwind': 'Unwind',
-  // The ways-out panel on the right edge: where you are, and what leads off it.
+  // Go: the key at the end of the action bar and the sheet behind it.
   'wayout.aria': 'Ways out of here',
-  'wayout.here': 'You are in',
+  'go.key': 'Go',
+  'go.title': 'Go somewhere',
+  'go.out': 'Ways out',
+  'go.town': 'Around town',
   'hud.event.heading': 'And so',
   'hud.event.dismiss': 'Get on with it',
   'hud.roommates.alone': 'Nobody else is home. Enjoy the quiet while it lasts.',
@@ -1187,7 +1190,6 @@ export const SHELL_COPY = {
   'shop.cat.other': 'Odds and ends',
   'shop.signedout.title': 'The till needs a name',
   'shop.signedout.line': 'Sign in and your Coin follows you between devices.',
-
 } as const;
 
 export type CopyId = keyof typeof SHELL_COPY;

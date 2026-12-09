@@ -71,8 +71,10 @@ export function ClockPill(): React.JSX.Element {
       <span className={styles.phaseIcon} title={PHASE_LABEL[phase]}>
         <Icon size={16} aria-hidden />
       </span>
-      <span>{t('hud.clock.day', { day: formatNumber(clock.day) })}</span>
-      <span className={styles.clockDivider} aria-hidden />
+      <span className={styles.clockDay}>
+        {t('hud.clock.day', { day: formatNumber(clock.day) })}
+      </span>
+      <span className={cx(styles.clockDivider, styles.clockDay)} aria-hidden />
       <span>{formatClock(clock)}</span>
       {/* The hour has a name as well as a number, where there is room for
           it. On a phone the icon says the same thing in 16 pixels. */}

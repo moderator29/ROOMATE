@@ -21,6 +21,12 @@ export interface RadialMenuProps {
   /** The fan, in degrees. 0 points right, 90 points straight up. */
   readonly arcFrom?: number;
   readonly arcTo?: number;
+  /**
+   * Stack the pills straight up from the centre, this many pixels apart,
+   * instead of fanning them. For a key standing on the bottom edge, where an
+   * arc squeezes its top pills onto each other.
+   */
+  readonly column?: number;
   readonly centreIcon?: ReactNode;
   readonly centreLabel?: string;
   /**
@@ -42,6 +48,7 @@ export function RadialMenu({
   radius = 104,
   arcFrom = 164,
   arcTo = 16,
+  column,
   centreIcon,
   centreLabel = 'Actions',
   centreTone = 'gold',
@@ -78,6 +85,8 @@ export function RadialMenu({
         ? actions.map((action, index) => {
             const degrees = arcFrom + ((arcTo - arcFrom) * index) / last;
             const radians = (degrees * Math.PI) / 180;
+            const x = column === undefined ? Math.cos(radians) * radius : 0;
+            const y = column === undefined ? -Math.sin(radians) * radius : -(index + 1) * column;
             return (
               <button
                 key={action.id}
@@ -85,8 +94,8 @@ export function RadialMenu({
                 className={styles.item}
                 disabled={action.disabled ?? false}
                 style={vars({
-                  '--x': `${(Math.cos(radians) * radius).toFixed(1)}px`,
-                  '--y': `${(-Math.sin(radians) * radius).toFixed(1)}px`,
+                  '--x': `${x.toFixed(1)}px`,
+                  '--y': `${y.toFixed(1)}px`,
                   '--i': String(index),
                 })}
                 onClick={() => {

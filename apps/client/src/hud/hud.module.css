@@ -54,46 +54,84 @@
   white-space: nowrap;
 }
 
-/* --- top row ------------------------------------------------------------ */
+/* --- the two top corners ---------------------------------------------- */
 
-.top {
+/*
+ * Top left: who is home and how you are, with the quest under it. The
+ * column is held to a quarter of the screen so it never reaches the middle
+ * band `hud-layout.spec.ts` keeps clear.
+ */
+.topLeft {
   position: absolute;
   top: calc(var(--safe-top) + var(--s-2));
   left: calc(var(--safe-left) + var(--s-3));
-  right: calc(var(--safe-right) + var(--s-3));
-}
-
-/*
- * The one bar. Everything the player reads at a glance lives on this single
- * surface, so the room behind it is never broken up by a row of competing
- * outlines.
- */
-.strip {
+  width: min(var(--corner-w), calc(25vw - var(--s-3)));
   display: grid;
   gap: var(--s-2);
-  padding: var(--s-2);
+  justify-items: start;
+  pointer-events: none;
+  --corner-w: 300px;
 }
 
-.stripRow {
-  display: flex;
-  align-items: center;
-  /* Readings sit in one bar now, so the space between them is the only
-     thing left saying where one ends and the next begins. */
-  gap: var(--s-3);
-  min-width: 0;
+.topLeft > * {
+  pointer-events: auto;
 }
 
-/* Pushes the purse and the buttons to the far end of the bar. */
-.stripGap {
-  flex: 1 1 auto;
+.status {
+  display: grid;
+  gap: var(--s-1);
+  width: 100%;
+  padding: var(--s-1) var(--s-2) var(--s-2);
+}
+
+/* The household is a reading on the card, not a card on the card. */
+.status [data-testid='roommate-stack'] {
+  justify-self: start;
+  border-color: transparent;
+  background: none;
+  box-shadow: none;
+  padding-left: 0;
+}
+
+/* On the way somewhere, the trip card stands where the action was. */
+:global(html):has([data-testid='go-trip']) .actions {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Every key on the bar is the same size, the emote key included. */
+.actions .iconButton {
+  width: var(--bar-key);
+  height: var(--bar-key);
 }
 
 /*
- * Inside the bar a pill is a reading, not a panel: it keeps its shape and
- * its type and gives up its own edge, shadow and wash to the bar it sits on.
- * Things you press keep their edge, because an edge is what says press me.
+ * Top right: the hour and the purse on one chip, then the keys to the other
+ * screens. It stops short of the corner itself, which is the pause key's
+ * (`screens/FlatScreen.module.css`): the key's width and one gap.
  */
-.strip .pill {
+.topRight {
+  position: absolute;
+  top: calc(var(--safe-top) + var(--s-2));
+  right: calc(var(--safe-right) + var(--s-3) + var(--touch-min) + var(--s-2));
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+}
+
+.chip {
+  display: flex;
+  align-items: center;
+  gap: var(--s-1);
+  min-height: var(--touch-min);
+  padding: 0 var(--s-2);
+}
+
+/*
+ * On the chip a pill is a reading, not a panel: it keeps its shape and its
+ * type and gives up its own edge, shadow and wash to the chip it sits on.
+ */
+.chip .pill {
   background: none;
   border-color: transparent;
   box-shadow: none;
@@ -101,7 +139,7 @@
   min-height: 0;
 }
 
-.strip .pill::after {
+.chip .pill::after {
   content: none;
 }
 
@@ -113,6 +151,10 @@
 .clockPill {
   font-family: var(--font-display);
   letter-spacing: 0.02em;
+}
+
+.clockDay {
+  white-space: nowrap;
 }
 
 .clockDivider {
@@ -136,10 +178,7 @@
  */
 .needs {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  /* Wider between the meters than inside one, or the next meter's icon
-     reads as belonging to the bar it is standing beside. */
-  gap: var(--s-1) var(--s-5);
+  gap: var(--s-1);
 }
 
 /* Bars assemble rather than appear all at once. */
@@ -167,28 +206,11 @@
 /* --- quest and alert cards ---------------------------------------------- */
 
 .cards {
-  position: absolute;
-  left: calc(var(--safe-left) + var(--s-3));
-  right: calc(var(--safe-right) + var(--s-3));
-  /* Clear of the joystick pad, the wheel and the action cluster below. */
-  bottom: calc(var(--safe-bottom) + 182px);
   display: grid;
   gap: var(--s-2);
   justify-items: start;
-  /* Stops short of the gold wheel on the right of a 390 px screen. */
-  max-width: 216px;
+  width: 100%;
   animation: rise var(--dur-base) var(--ease);
-}
-
-/*
- * Sideways there is width to spare and no height at all, so the quest pill
- * gets the room its one line of words needs rather than ending every
- * condition in an ellipsis. `hud-layout.spec.ts` holds it off the thumbs.
- */
-@media (min-width: 600px) and (max-height: 560px) {
-  .cards {
-    max-width: 290px;
-  }
 }
 
 .cardLine {
@@ -197,19 +219,27 @@
   color: var(--c-cream-soft);
 }
 
-/* --- the radial wheel's anchor ------------------------------------------ */
+/* --- the bottom-right bar ----------------------------------------------- */
 
 /*
- * Only the anchor. The wheel itself, its scrim, its stagger and its geometry
- * are the shared `RadialMenu`; this says where it sits: over the right thumb,
- * above the action cluster, clear of the joystick and of the quest card.
+ * One slim row of rounded-square keys along the bottom right, read from the
+ * corner inwards: Go (`wayOut.module.css`), the actions wheel, the emote key,
+ * then the action for whatever is in reach. Each slot is a fixed step from
+ * the corner, so nothing in the row can grow over its neighbour.
+ */
+.hud {
+  --bar-in: calc(var(--s-4) + var(--bar-key) + var(--s-2));
+}
+
+/*
+ * The wheel's anchor is the centre of the second slot. The wheel itself,
+ * its scrim, its stagger and its geometry are the shared `RadialMenu`; here
+ * its centre key is brought down to the bar's size.
  */
 .hud > .radial {
   position: absolute;
-  /* The wheel is a point, and the gold button is centred on it: 60px in so
-     the button's edge clears the screen. */
-  right: calc(var(--safe-right) + 60px);
-  bottom: calc(var(--safe-bottom) + 230px);
+  right: calc(var(--safe-right) + var(--bar-in) + var(--bar-key) / 2);
+  bottom: calc(var(--safe-bottom) + var(--s-4) + var(--lip-h) + var(--bar-key) / 2);
   z-index: 3;
   pointer-events: none;
 }
@@ -218,33 +248,25 @@
   pointer-events: auto;
 }
 
-/*
- * With the contextual panel on the bottom rung the wheel moves up.
- *
- * The panel is a list where the action button was a button, so on a tablet
- * and on a desktop it is 264 pixels deep rather than 56, and the wheel sat
- * on top of it. Measured at 1180x820 and 1440x900: the panel runs to 280
- * from the bottom margin, so the wheel's own button — 68 across, centred on
- * this point — clears it at 330. A phone held sideways keeps its own rung
- * below, where the panel is one row deep and nothing moved.
- */
-/* Only where there is height for a list: 560px is SHORT_QUERY in
-   ui/useMediaQuery.ts, and below it the panel is one row and nothing moves. */
-@media (min-height: 561px) {
-  :global(html[data-panel='on']) .hud > .radial {
-    bottom: calc(var(--safe-bottom) + 330px);
-  }
+.radial [data-testid='radial-centre'] {
+  width: var(--bar-key);
+  height: var(--bar-key);
+  border-radius: var(--radius-key);
 }
 
-/* --- bottom right action cluster ---------------------------------------- */
+:global(html[data-stick='right']) .hud > .radial {
+  right: auto;
+  left: calc(var(--safe-left) + var(--bar-in) + var(--bar-key) / 2);
+}
 
 .actions {
   position: absolute;
-  right: calc(var(--safe-right) + var(--s-4));
-  bottom: calc(var(--safe-bottom) + var(--s-4));
-  display: grid;
-  gap: var(--s-3);
-  justify-items: end;
+  right: calc(var(--safe-right) + var(--bar-in) + var(--bar-key) + var(--s-2));
+  bottom: calc(var(--safe-bottom) + var(--s-4) + var(--lip-h));
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: flex-end;
+  gap: var(--s-2);
 }
 
 /*
@@ -281,8 +303,8 @@
  */
 :global(html[data-stick='right']) .actions {
   right: auto;
-  left: calc(var(--safe-left) + var(--s-4));
-  justify-items: start;
+  left: calc(var(--safe-left) + var(--bar-in) + var(--bar-key) + var(--s-2));
+  flex-direction: row;
 }
 
 /*
@@ -301,7 +323,7 @@
   height: var(--touch-min);
   display: grid;
   place-items: center;
-  border-radius: 50%;
+  border-radius: var(--radius-key);
   background: var(--c-night-lift);
   border: var(--outline-w) solid var(--c-ink);
   box-shadow: var(--shadow-card);
@@ -718,18 +740,6 @@
     display: none;
   }
 
-  /*
-   * The cards move to the top left on a phone. At the bottom they sat over
-   * the middle of the room, which is where the player's own raccoon stands,
-   * and a card covering your character is worse than a card being large.
-   * The top strip is already HUD; the bottom of the screen is the stage.
-   */
-  .cards {
-    top: calc(var(--safe-top) + 118px);
-    bottom: auto;
-    max-width: 196px;
-  }
-
   /* Tighter is the point: the flat is the game, the cards are furniture. */
   .actionButton {
     min-height: 48px;
@@ -753,63 +763,60 @@
 /* --- iPad and desktop: spread out towards the board ---------------------- */
 
 @media (min-width: 760px) {
-  /* A meter three hundred pixels long says no more than one half as long,
-     and the room behind the bar is worth more than the bar. */
-  .needs {
-    max-width: 640px;
-  }
-
-  .cards {
-    bottom: calc(var(--safe-bottom) + var(--s-4));
-    left: calc(var(--safe-left) + 190px);
-    max-width: 300px;
-  }
-
   .selfBubbles {
     bottom: calc(var(--safe-bottom) + 240px);
   }
 }
 
 /*
- * A phone on its side is wide enough for the rules above and nothing like
- * tall enough for them: 390 px of height is a top bar, a stage and two
- * thumbs, with no spare band at the bottom for a card. So the cards go back
- * up under the bar, on the left, narrow enough to stay clear of the middle
- * where the camera keeps the raccoon.
+ * A phone held sideways: no gear in the top-right corner, because the pause
+ * key beside it opens a menu that carries Settings, and the corner is worth
+ * more to the room than a second way to the same screen. The column on the
+ * left narrows to what three meters and four faces need.
+ * The 560px is SHORT_QUERY in ui/useMediaQuery.ts.
  */
-@media (min-width: 600px) and (max-height: 560px) {
-  /*
-   * One line, so the band under it is as deep as it can be — and the meters
-   * take a share of the width rather than a fixed 300px. On a 780px phone
-   * that fixed column left the readings beside it 450px to stand in, they
-   * needed nearer 480, and the first thing to give was the household pill:
-   * it shrank under its own contents and "3/4" slid out past its edge onto
-   * the daylight icon.
-   */
-  .strip {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 32%);
-    align-items: center;
+@media (max-height: 560px) {
+  .settingsButton {
+    display: none;
   }
 
-  .cards {
-    top: calc(var(--safe-top) + 74px);
-    bottom: auto;
-    left: calc(var(--safe-left) + var(--s-3));
-    max-width: 240px;
+  .topLeft {
+    --corner-w: 196px;
   }
-}
 
-/*
- * Widest of all. The cards used to be lifted 92px here to stand clear of a
- * docked tab bar across the bottom; the phone carries those destinations
- * now, the bar is gone, and the cards sit down on the bottom edge with the
- * rest of the interface.
- */
-@media (min-width: 1000px) {
-  /* Room for the whole bar on one line, which is what it wanted to be. */
-  .strip {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 420px);
-    align-items: center;
+  /* The three meters side by side under the faces: icon and bar, no word,
+     and the icon pulled in tight so each bar keeps a readable length. */
+  .status .needs {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--s-2);
+  }
+
+  .status .needRow > * {
+    grid-template-columns: 16px minmax(0, 1fr) auto;
+    gap: var(--s-1);
+  }
+
+  /* The hour's colour already tints the HUD; the icon gives its room back,
+     and the day, which turns over once a sitting, waits in the phone. */
+  .chip .phaseIcon,
+  .chip .clockDay {
+    display: none;
+  }
+
+  /* One key tall and no wider than a long name needs: the rest is ellipsis. */
+  .actionButton {
+    min-height: var(--bar-key);
+  }
+
+  .actions > button {
+    max-width: 168px;
+  }
+
+  .actionButton > span {
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 }
 
@@ -1438,56 +1445,5 @@
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-  }
-}
-
-/*
- * The right edge on a phone held sideways.
- *
- * Four different components put something in this corner, each measuring
- * from the bottom right with its own numbers: the action cluster here, the
- * block pill in `world/building/block.module.css`, the way out in
- * `world/place/portals.module.css` and the pause button in
- * `screens/FlatScreen.module.css`. On a tall screen they clear each other
- * comfortably. At 390 the wheel sat on top of the pause button and under
- * the way out, and the emote button sat under the block pill.
- *
- * So the edge becomes one ladder, read top to bottom, and each file holds
- * its own rung at this height:
- *
- *   82   pause            (FlatScreen.module.css)
- *   140  the actions wheel (here)
- *   214  the way out       (portals.module.css)
- *   262  the block pill    (block.module.css, already on its own rung)
- *   318  emote and action  (here, side by side rather than stacked)
- *
- * The 560px is SHORT_QUERY in ui/useMediaQuery.ts.
- */
-@media (max-height: 560px) {
-  /*
-   * At 360px of height the four rungs did not fit at full size: the wheel's
-   * 68px button rose into the pause button and the two circles overlapped
-   * by sixteen pixels. The button comes down to 56 here — still well over
-   * the 44px floor — and the point it is centred on drops with it, so the
-   * ladder reads as four separate controls again.
-   */
-  .hud > .radial {
-    bottom: calc(var(--safe-bottom) + 211px);
-  }
-
-  .hud > .radial [data-testid='radial-centre'] {
-    width: 56px;
-    height: 56px;
-  }
-
-  /*
-   * Side by side, not stacked: the bottom rung is 56 pixels deep and two of
-   * them would be most of the thumb's reach.
-   */
-  .actions {
-    grid-auto-flow: column;
-    align-items: center;
-    gap: var(--s-2);
-    bottom: calc(var(--safe-bottom) + var(--s-3));
   }
 }

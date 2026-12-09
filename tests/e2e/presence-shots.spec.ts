@@ -21,6 +21,7 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import { test, expect, type Page } from '@playwright/test';
 import { walkTo, type Where } from './helpers/walk';
+import { inReach, takeWay } from './helpers/go';
 
 const OUT = 'docs/screens/presence';
 const PHASE = process.env['PRESENCE_PHASE'] ?? 'before';
@@ -297,12 +298,7 @@ test('the ten moments, at the main target', async ({ page }, info) => {
   const { list, add } = shots();
 
   /** Shoots the moment and files it, whatever the attempt to stage it did. */
-  const note = async (
-    name: string,
-    file: string,
-    status: string,
-    said: string,
-  ): Promise<void> => {
+  const note = async (name: string, file: string, status: string, said: string): Promise<void> => {
     const shot = await frame(page, file, size);
     add({
       name,
@@ -412,10 +408,9 @@ test('the ten moments, at the main target', async ({ page }, info) => {
   /* 6. Entering a building: out of the flat door onto the landing of Number 14. */
   await openFlat(page);
   await page.waitForTimeout(3500);
-  const out = page.getByTestId('portal-flat-out');
   let entered = false;
-  if (await out.isVisible().catch(() => false)) {
-    await out.click();
+  if (await inReach(page, 'flat-out')) {
+    await takeWay(page, 'flat-out');
     await page.waitForTimeout(4000);
     const place = await page.getAttribute('[data-testid=play-screen]', 'data-place');
     entered = place !== null && place.endsWith('/f3');

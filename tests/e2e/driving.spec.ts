@@ -19,6 +19,7 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import { test, expect, type Page } from '@playwright/test';
 import { walkTo, where } from './helpers/walk';
+import { takeWay } from './helpers/go';
 
 const OUT = 'docs/screens/driving';
 
@@ -120,9 +121,7 @@ async function placeOf(page: Page): Promise<string | null> {
 }
 
 async function take(page: Page, portalId: string, arrives: string): Promise<void> {
-  const pill = page.getByTestId(`portal-${portalId}`);
-  await expect(pill).toBeVisible({ timeout: 30_000 });
-  await pill.click();
+  await takeWay(page, portalId, 30_000);
   await expect.poll(async () => placeOf(page), { timeout: 30_000 }).toBe(arrives);
   await page.waitForTimeout(1200);
 }

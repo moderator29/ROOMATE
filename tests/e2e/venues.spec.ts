@@ -18,6 +18,7 @@
 
 import { test, expect, type Page } from '@playwright/test';
 import { walkTo } from './helpers/walk';
+import { takeWay } from './helpers/go';
 
 const PROFILE = {
   name: 'Maple',
@@ -116,12 +117,8 @@ async function arrive(
 
 /** Press a portal pill, and wait until the far side is on screen. */
 async function take(page: Page, portalId: string, arrives: string): Promise<void> {
-  const pill = page.getByTestId(`portal-${portalId}`);
-  await expect(pill).toBeVisible({ timeout: 20_000 });
-  await pill.click();
-  await expect
-    .poll(async () => placeOf(page), { timeout: 20_000 })
-    .toBe(arrives);
+  await takeWay(page, portalId, 20_000);
+  await expect.poll(async () => placeOf(page), { timeout: 20_000 }).toBe(arrives);
   await page.waitForTimeout(1200);
 }
 
@@ -200,18 +197,24 @@ test.describe('the shops on Market Row', () => {
     expect(paying).toBeGreaterThan(0);
 
     const before = await page.evaluate(
-      () => (JSON.parse(window.localStorage.getItem('roomate.profile.v2') ?? '{}') as {
-        coinsMinor?: number;
-      }).coinsMinor ?? 0,
+      () =>
+        (
+          JSON.parse(window.localStorage.getItem('roomate.profile.v2') ?? '{}') as {
+            coinsMinor?: number;
+          }
+        ).coinsMinor ?? 0,
     );
 
     await page.getByTestId('counter-buy').click();
     await page.waitForTimeout(900);
 
     const after = await page.evaluate(
-      () => (JSON.parse(window.localStorage.getItem('roomate.profile.v2') ?? '{}') as {
-        coinsMinor?: number;
-      }).coinsMinor ?? 0,
+      () =>
+        (
+          JSON.parse(window.localStorage.getItem('roomate.profile.v2') ?? '{}') as {
+            coinsMinor?: number;
+          }
+        ).coinsMinor ?? 0,
     );
     const owned = await page.evaluate(
       () =>

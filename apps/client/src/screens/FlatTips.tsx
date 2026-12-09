@@ -33,12 +33,18 @@ export interface FlatTipsProps {
  *
  * Each line clears itself the moment the player does that thing — a drag, a
  * movement key, a finished action — rather than on a timer, so it is never
- * still telling someone to walk while they are walking. Once both are done
- * the profile remembers it and they never come back, unless the player asks
- * for them again in Settings.
+ * still telling someone to walk while they are walking.
+ *
+ * The profile remembers the lesson as soon as the player has walked, not
+ * once both are done: a player who walked and never happened to press the
+ * action button was told to "drag to walk" again at the start of every
+ * session, which is the one line nobody who has played needs. Whether this
+ * session teaches at all is read once, when the flat opens, so remembering
+ * it does not take the second line away halfway through.
  */
 export function FlatTips({ hidden }: FlatTipsProps): React.JSX.Element | null {
-  const coached = useProfile((s) => s.coached);
+  /* Read once: remembering the lesson mid-session must not cut it short. */
+  const [coached] = useState(() => useProfile.getState().coached);
   const setCoached = useProfile((s) => s.setCoached);
   const stickSide = useProfile((s) => s.settings.stickSide);
   const action = useGameStore((s) => s.action);
@@ -91,25 +97,25 @@ export function FlatTips({ hidden }: FlatTipsProps): React.JSX.Element | null {
    */
   useEffect(() => {
     if (coached || !moved) return;
+    setCoached(true);
     const timer = window.setTimeout(() => {
       setMoveGone(true);
     }, FADE_MS);
     return () => {
       window.clearTimeout(timer);
     };
-  }, [coached, moved]);
+  }, [coached, moved, setCoached]);
 
-  // Both lessons landed: remember it, then let the last line fade out.
+  // Both lessons landed: let the last line fade out.
   useEffect(() => {
     if (coached || !moved || !acted) return;
-    setCoached(true);
     const timer = window.setTimeout(() => {
       setGone(true);
     }, FADE_MS);
     return () => {
       window.clearTimeout(timer);
     };
-  }, [coached, moved, acted, setCoached]);
+  }, [coached, moved, acted]);
 
   if (coached || hidden || gone) return null;
 

@@ -45,6 +45,7 @@ import { Joystick } from '../input/Joystick.tsx';
 import { useInput, type InputSource } from '../input/useInput.ts';
 import { Hud } from '../hud/Hud.tsx';
 import { WayOut } from '../hud/WayOut.tsx';
+import { StreetHud } from '../hud/StreetHud.tsx';
 import { Footsteps } from '../audio/Footsteps.tsx';
 import { RoomTone } from '../audio/RoomTone.tsx';
 import { playSound } from '../audio/index.ts';
@@ -476,9 +477,9 @@ export function FlatGame({
           <PlaceTitle place={place} />
         )}
         {/*
-        Where you are and every way out of it, in one panel. The building you
-        are standing in, cut open, is a row in it — offered only inside
-        Number 14, because that is the building it shows.
+        Go: every way out of here and every place in town, behind one key
+        at the end of the action bar. The building you are standing in, cut
+        open, is a row in it — offered only inside Number 14.
       */}
         {/*
         In a car, the ways out and the counter pill are not drawn. A door
@@ -494,7 +495,6 @@ export function FlatGame({
             hour={clock.minuteOfDay / 60}
             extras={placed}
             block={levelOf(place) !== null}
-            raised={inFlat}
             onTake={onTake}
           />
         )}
@@ -519,7 +519,11 @@ export function FlatGame({
         />
         <Joystick onChange={input.setStick} side={stickSide} />
         <PlayNetBar selfAt={focus} />
-        {inFlat ? <Hud game={game} {...(onSettings === undefined ? {} : { onSettings })} /> : null}
+        {inFlat ? (
+          <Hud game={game} {...(onSettings === undefined ? {} : { onSettings })} />
+        ) : (
+          <StreetHud />
+        )}
         <GameApiProvider value={game}>{children}</GameApiProvider>
         <PlaceTransition />
       </div>

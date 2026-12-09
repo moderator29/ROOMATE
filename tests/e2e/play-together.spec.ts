@@ -66,7 +66,12 @@ async function shoot(page: Page, name: string): Promise<void> {
 }
 
 async function walkOnto(page: Page, place: RegExp): Promise<void> {
-  await page.locator('[data-testid^="portal-"]').filter({ hasText: /landing/i }).first().click();
+  await page.getByTestId('go-key').click();
+  await page
+    .locator('[data-testid^="portal-"]')
+    .filter({ hasText: /landing/i })
+    .first()
+    .click();
   await expect(page.getByTestId('play-screen')).toHaveAttribute('data-place', place, {
     timeout: SLOW,
   });

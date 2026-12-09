@@ -2,17 +2,17 @@
  * The in-flat HUD.
  *
  * Laid out from the founder's board, `docs/refs/brand/11-roomate-ingame-hud-board.png`,
- * and trimmed to one slim bar after `docs/refs/city/24-realistic-flat-interior-hud.jpg`:
- * a single top strip carrying the household, the hour, the purse and the
- * three meters; quest and alert cards below it; the radial wheel and the
- * action button over the right thumb. Bottom left belongs to the joystick
- * and nothing is drawn there.
+ * and cut down to the corners after the 9 December ruling: the household and
+ * the three meters top left with the quest under them, the hour, the purse
+ * and the screen keys top right, one slim bar of rounded-square keys bottom
+ * right ending in Go (`WayOut.tsx`), and the stick bottom left. Nothing is
+ * drawn over the middle of the room; `hud-layout.spec.ts` measures it.
  *
  * Everything it shows comes from `useGameStore`, and everything it does goes
  * through `GameApi`. It knows no rules.
  */
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { j, t, type InteractionVerb } from '@roomate/content';
 import { Armchair, Brush, ChefHat, Route, Settings, ShowerHead, Sparkles, Tv } from 'lucide-react';
 import { ActionPanel } from './ActionPanel.tsx';
@@ -36,7 +36,9 @@ import { PhoneKey } from './phone/PhoneKey.tsx';
 import { panelAsked } from './panelFlag.ts';
 import { RoomTitle } from './RoomTitle.tsx';
 import { SpeechLayer } from './SpeechLayer.tsx';
+import { useSlotBelow } from './useSlotBelow.ts';
 import { ConfrontationLayer } from '../screens/confrontation/index.ts';
+import { useChatStore } from './chat/chatStore.ts';
 import { JourneySheet } from '../screens/journey/index.ts';
 import { RadialMenu, type RadialAction } from '../ui/index.ts';
 import { cx } from '../ui/cx.ts';
@@ -61,6 +63,23 @@ export function Hud({ game, onSettings }: HudProps): React.JSX.Element {
   const [panel] = useState(panelAsked);
   /* The Your Journey card, as a side sheet over the right thumb. */
   const [journeyOpen, setJourneyOpen] = useState(false);
+  /* The column top left; the network bar stands in the slot under it. */
+  const left = useRef<HTMLDivElement>(null);
+  useSlotBelow(left);
+  /*
+   * One thing at a time. While somebody is standing in front of you, or the
+   * Journey card is open, the floating choices in the room are put away and
+   * the chat sheet shuts, so the screen holds that one thing and nothing
+   * stacks under it.
+   */
+  const confronted = useGameStore((s) => s.confrontation !== null);
+  const focused = confronted || journeyOpen;
+  useEffect(() => {
+    if (confronted) setJourneyOpen(false);
+  }, [confronted]);
+  useEffect(() => {
+    if (focused) useChatStore.getState().closeSheet();
+  }, [focused]);
 
   /**
    * The wheel asks the flat for the nearest thing that answers to these
@@ -130,47 +149,50 @@ export function Hud({ game, onSettings }: HudProps): React.JSX.Element {
       <Curtain />
 
       {/*
-        One bar, not four panels. The faces, the hour, the purse, the way to
-        the other screens and the three meters used to be five separate cards
-        stacked down the top right of a 390 px phone, each with its own
-        outline and its own shadow; the founder's note on 2026-12-08 was one
-        slim bar holding the time, the mood, the household and the actions.
-        So they share a single surface, and only the things you press keep an
-        edge of their own.
+        Corners, not a bar. The founder's ruling is that nothing sits over the
+        middle of the room, and a strip running the width of a phone held
+        sideways was a slab over the top of it. So who is home and how the
+        player is doing sit in the top-left corner with the quest under them,
+        and the hour, the purse and the keys to the other screens sit in the
+        top-right corner beside the pause key. Everything between is room.
       */}
-      <div className={styles.top}>
-        <div className={cx(styles.card, styles.strip)} data-testid="hud-strip">
-          <div className={styles.stripRow}>
-            <RoommatePanel />
-            <ClockPill />
-            <span className={styles.stripGap} />
-            <CoinPill />
-            {/* Where the unlabelled grid button stood. The phone's own grid
-                carries those destinations now, and a good deal more. */}
-            <PhoneKey />
-            <button
-              type="button"
-              className={styles.iconButton}
-              aria-label={j('journey.open')}
-              onClick={() => {
-                setJourneyOpen(true);
-              }}
-              data-testid="journey-open"
-            >
-              <Route size={20} aria-hidden />
-            </button>
-            <button
-              type="button"
-              className={cx(styles.iconButton, styles.settingsButton)}
-              aria-label={t('hud.settings')}
-              onClick={onSettings}
-              disabled={onSettings === undefined}
-            >
-              <Settings size={20} aria-hidden />
-            </button>
-          </div>
+      <div className={styles.topLeft} ref={left} data-top-strip="">
+        <div className={cx(styles.card, styles.status)} data-testid="hud-strip">
+          <RoommatePanel />
           <NeedsPanel />
         </div>
+        <div className={styles.cards} data-testid="hud-cards">
+          <QuestCard />
+          <AlertCard />
+        </div>
+      </div>
+
+      <div className={styles.topRight} data-testid="hud-corner" data-top-strip="">
+        <div className={cx(styles.card, styles.chip)} data-testid="hud-clock">
+          <ClockPill />
+          <CoinPill />
+        </div>
+        <PhoneKey />
+        <button
+          type="button"
+          className={styles.iconButton}
+          aria-label={j('journey.open')}
+          onClick={() => {
+            setJourneyOpen(true);
+          }}
+          data-testid="journey-open"
+        >
+          <Route size={20} aria-hidden />
+        </button>
+        <button
+          type="button"
+          className={cx(styles.iconButton, styles.settingsButton)}
+          aria-label={t('hud.settings')}
+          onClick={onSettings}
+          disabled={onSettings === undefined}
+        >
+          <Settings size={20} aria-hidden />
+        </button>
       </div>
 
       {/* No markup: it mirrors player settings the stylesheet needs. */}
@@ -185,23 +207,15 @@ export function Hud({ game, onSettings }: HudProps): React.JSX.Element {
       {/* The choices, beside the pair, in the world: lesson 8 of the
           experience references. `PairChips.tsx` says why they live there
           and not in a sheet. */}
-      <PairChips game={game} />
-
-      <div className={styles.cards} data-testid="hud-cards">
-        <QuestCard />
-        <AlertCard />
-      </div>
+      {focused ? null : <PairChips game={game} />}
 
       <div className={styles.radial}>
         <RadialMenu
           actions={actions}
-          /* The fan stays in the left half of the circle: the button sits by
-             the right edge, so a pill swung rightwards would leave a 390 px
-             screen. Five pills this wide also need the full half: a shallower
-             arc stacks them on top of each other. */
-          arcFrom={260}
-          arcTo={100}
-          radius={140}
+          /* The key stands on the bottom bar, where an arc squeezes its top
+             pills together, so the five stack straight up from it instead:
+             a pill and a gap apart, and the first clear of the key. */
+          column={48}
           centreIcon={<Sparkles size={26} aria-hidden />}
           centreLabel={t('hud.wheel.label')}
           /* One gold per screen: the contextual action pill beside this is
@@ -215,7 +229,7 @@ export function Hud({ game, onSettings }: HudProps): React.JSX.Element {
         <EmoteButton game={game} />
         {/* The contextual panel while it is being proved against the flat,
             the action button otherwise: INTERACTION-CONTRACT §6 step 4. */}
-        {panel ? <ActionPanel game={game} /> : <ActionPrompt game={game} />}
+        {focused ? null : panel ? <ActionPanel game={game} /> : <ActionPrompt game={game} />}
       </div>
 
       <Phone />

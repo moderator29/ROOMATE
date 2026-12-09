@@ -1,93 +1,104 @@
 /*
- * The ways out, as one panel on the right edge.
+ * Go: the key at the right-hand end of the action bar, and the side sheet
+ * behind it.
  *
- * Shape first: a single night surface with one outline and one shadow, its
- * rows divided by a hairline, instead of three gold pills each floating on
- * its own. Gold is kept for the thing you press to act on what is here —
- * the action button on the rung below — so the only gold in this panel is
- * the tile on the nearest way out, which is the row a thumb lands on.
- *
- * It is bottom-anchored and grows upward, so a landing with three doors
- * pushes the panel up rather than down over the action cluster. The rungs
- * of the short-screen ladder are listed in `hud.module.css`; this holds the
- * one between the wheel and the bottom cluster.
+ * The key is the last slot of the bottom-right bar, so it sits on the corner
+ * and the HUD's own action cluster stands to its left (`hud.module.css`,
+ * `--bar-slot`). It is the same rounded-square hotbar key as everywhere
+ * else; while a door is in reach its edge turns gold, which says "a way out
+ * is a tap away" without a panel standing in the room to say it.
  */
 
-.rail {
+.key {
   position: absolute;
   z-index: 4;
   right: calc(var(--safe-right) + var(--s-4));
-  bottom: calc(var(--safe-bottom) + var(--s-4));
-  width: min(268px, 68vw);
-  display: grid;
-  gap: 0;
-  padding: var(--s-1);
-  border: var(--outline-w) solid var(--c-ink);
-  border-radius: var(--radius-l);
-  background: color-mix(in srgb, var(--c-night-deep) 94%, transparent);
-  box-shadow: var(--shadow-card);
-  animation: wayIn var(--dur-base) var(--ease);
+  bottom: calc(var(--safe-bottom) + var(--s-4) + var(--lip-h));
+  width: var(--bar-key);
 }
 
-/*
- * In the flat this is the third rung of the right edge, and the two under it
- * are fixed: the action cluster runs to 196 from the bottom margin (the
- * emote button stacked over the action button) and the actions wheel to 261
- * (a 62px button centred on a point at 230). So the panel starts above both,
- * and `hud-layout.spec.ts` measures all three pairs and fails if any two
- * ever touch. The short-screen ladder, where the cluster is one row and the
- * wheel moves, is at the foot of this file.
- */
-.raised {
-  bottom: calc(var(--safe-bottom) + 272px);
+.key > button {
+  width: 100%;
+  height: var(--bar-key);
 }
 
-/*
- * The ladder with the contextual panel on it: the panel takes the bottom
- * 280 pixels, the wheel's button clears it at 330 and runs to 364, and this
- * sits above both. Measured at 1180x820 and 1440x900, where the panel is a
- * list; a phone held sideways has its own rung below and does not move.
- */
-/* Only where there is height for a list: 560px is SHORT_QUERY in
-   ui/useMediaQuery.ts, and below it the panel is one row and nothing moves. */
-@media (min-height: 561px) {
-  :global(html[data-panel='on']) .raised {
-    bottom: calc(var(--safe-bottom) + 380px);
-  }
+.near > button {
+  border-color: var(--c-gold);
 }
 
-/* Left-handed: the stick takes the right corner, so this takes the left. */
-:global(html[data-stick='right']) .rail {
+/* Left-handed: the stick takes the right corner, so the bar takes the left. */
+:global(html[data-stick='right']) .key {
   right: auto;
   left: calc(var(--safe-left) + var(--s-4));
 }
 
-/* --- where you are ------------------------------------------------------ */
-
-.where {
+/* On the way: a slim card beside the key, the destination and a bar. */
+.trip {
+  position: absolute;
+  z-index: 4;
+  right: calc(var(--safe-right) + var(--s-4) + var(--bar-key) + var(--s-2));
+  bottom: calc(var(--safe-bottom) + var(--s-4) + var(--lip-h));
   display: grid;
-  gap: 1px;
-  padding: var(--s-2) var(--s-2) var(--s-2) var(--s-3);
+  gap: var(--s-1);
+  width: min(200px, 40vw);
+  padding: var(--s-2) var(--s-3);
+  border: var(--outline-w) solid var(--c-ink);
+  border-radius: var(--radius-key);
+  background: var(--c-night-lift);
+  box-shadow: var(--shadow-card);
+  animation: wayIn var(--dur-base) var(--ease);
+}
+
+:global(html[data-stick='right']) .trip {
+  right: auto;
+  left: calc(var(--safe-left) + var(--s-4) + var(--bar-key) + var(--s-2));
+}
+
+.tripName {
+  font-family: var(--font-display);
+  font-size: var(--t-small);
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tripTrack {
+  height: 6px;
+  border-radius: var(--radius-s);
+  background: var(--c-night-deep);
+  overflow: hidden;
+}
+
+.tripFill {
+  display: block;
+  height: 100%;
+  background: var(--c-gold);
+  transition: width var(--dur-fast) linear;
+}
+
+/* --- the sheet ---------------------------------------------------------- */
+
+.sheet {
+  display: grid;
+  gap: var(--s-3);
+  padding: 0 var(--s-3) var(--s-3);
+}
+
+.group {
+  display: grid;
+  gap: 0;
 }
 
 .kicker {
+  margin: 0;
+  padding: var(--s-1) var(--s-2);
   font-family: var(--font-text);
   font-size: var(--t-small);
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--c-cream-soft);
-  opacity: 0.75;
-}
-
-.here {
-  font-family: var(--font-display);
-  font-size: var(--t-body);
-  font-weight: 800;
-  color: var(--c-cream);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 /* --- a way out ---------------------------------------------------------- */
@@ -142,7 +153,7 @@
   place-items: center;
   width: 34px;
   height: 34px;
-  border-radius: 50%;
+  border-radius: var(--radius-s);
   border: var(--outline-w) solid var(--c-ink);
   background: var(--c-night-lift);
   color: var(--c-cream);
@@ -201,25 +212,6 @@
   animation: wayIn var(--dur-fast) var(--ease);
 }
 
-/*
- * A phone held sideways is 390 pixels tall and the room name is already over
- * the player's head, so the header stands down and the panel is rows only.
- * 560px is SHORT_QUERY in ui/useMediaQuery.ts.
- */
-@media (max-height: 560px) {
-  .where {
-    display: none;
-  }
-
-  .rail {
-    width: min(236px, 62vw);
-  }
-
-  .raised {
-    bottom: calc(var(--safe-bottom) + 80px);
-  }
-}
-
 @keyframes wayIn {
   from {
     transform: translateY(10px);
@@ -233,7 +225,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .rail,
+  .trip,
   .row,
   .refusal {
     animation: none;

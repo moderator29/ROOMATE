@@ -129,6 +129,12 @@ export function ActionPrompt({ game }: ActionPromptProps): React.JSX.Element | n
    */
   const stranger = greetable[0];
   const hello = stranger === undefined ? null : greetButton(stranger, game);
+  /*
+   * One offer at a time. A stranger standing in front of you outranks the
+   * post on the mat: two gold pills side by side was two primaries on a
+   * 390 pixel screen, and the bar is one slim row of keys.
+   */
+  if (hello !== null) return hello;
 
   /*
    * What he can act on, then what he would have to walk to.
@@ -143,9 +149,9 @@ export function ActionPrompt({ game }: ActionPromptProps): React.JSX.Element | n
   const around = [...nearby, ...within];
 
   const target = around[0];
-  if (!target) return hello;
+  if (!target) return null;
   const first = target.interactions[0];
-  if (!first) return hello;
+  if (!first) return null;
   const name = objectLabel(target.kind);
   /*
    * The second line of the button, when there is one to add. `Slippers On`
@@ -174,7 +180,6 @@ export function ActionPrompt({ game }: ActionPromptProps): React.JSX.Element | n
 
   return (
     <>
-      {hello}
       <button
         type="button"
         className={styles.actionButton}

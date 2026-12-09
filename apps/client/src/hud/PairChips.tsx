@@ -63,14 +63,13 @@ const ASIDE = 0.72;
  * along the bottom — it still belongs to the pair and still points at them,
  * it just never leaves the screen. `CLAUDE.md` §3: short screens first.
  *
- * `rail` is the right-hand edge it keeps off: the actions wheel, the primary
- * button and the ways-out panel all live there, and two controls under one
- * thumb is a tap that does the wrong thing. 184 cleared the wheel but not the
- * panel, so the first frames came back with "Nothing of theirs" and "Paws
- * empty" read through the block's address. The panel is `min(268px, 68vw)`
- * wide with a `--s-4` margin outside it (`wayOut.module.css`), so 268 + 16.
+ * `bottom` keeps it above the action bar and the stick: the bar's keys are
+ * 56 pixels on a 4 pixel lip, 16 up from the edge, and a chip standing on
+ * them is a tap that does the wrong thing. `rail` is the right-hand edge it
+ * keeps off, the pause key's column; nothing else stands on that edge now
+ * that the ways out live behind Go.
  */
-const BAND = { top: 72, bottom: 12, left: 12, rail: 284 } as const;
+const BAND = { top: 72, bottom: 84, left: 12, rail: 64 } as const;
 
 export interface PairChipsProps {
   readonly game: GameApi;

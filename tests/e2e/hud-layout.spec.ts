@@ -4,6 +4,9 @@
  * Every overlap found so far — the pause button over the needs panel, the
  * left-handed stick over the action cluster, the quest card over the
  * player's own raccoon — was found by a person looking at a screenshot.
+ * The last test here holds the founder's 9 December ruling as numbers: the
+ * HUD keeps to the corners, covers a small share of the screen, and leaves
+ * the middle of the room alone.
  * This spec declares the pairs that must never touch and measures them, at
  * the five sizes in CLAUDE.md section 3 and with the stick on either thumb,
  * so the next one is caught before anybody sees it.
@@ -117,43 +120,51 @@ const RULES: readonly Rule[] = [
     what: 'the pause button and the actions wheel',
     a: el('pause-button'),
     b: el('radial-centre'),
-    /* Found by eye on a 780x360 frame, not by this file: the two circles
-       overlapped by sixteen pixels and no rule was watching them. */
-    because: 'two round buttons touching read as one broken control',
+    because: 'two keys touching read as one broken control',
   },
   {
-    what: 'the pause button and the ways out',
+    what: 'the pause button and the top-right keys',
     a: el('pause-button'),
-    b: el('way-out'),
-    because: 'the right edge is a ladder, and a rung may not sit on the next',
+    b: el('hud-corner'),
+    because: 'the pause key closes the top-right row, it does not sit on it',
   },
   {
-    what: 'the quest card and the top bar',
+    what: 'the two top corners',
+    a: el('hud-strip'),
+    b: el('hud-corner'),
+    because: 'two corners, not one slab across the top of the room',
+  },
+  {
+    what: 'the quest card and the top-left card',
     a: el('quest-card'),
     b: el('hud-strip'),
-    because: 'one bar, and nothing stacked on it',
+    because: 'the column reads top to bottom, and nothing is stacked on it',
   },
   {
-    what: 'the ways out and the action cluster',
-    a: el('way-out'),
+    what: 'the Go key and the action cluster',
+    a: el('go-slot'),
     b: el('hud-actions'),
-    because: 'the panel is read while the gold button under it is pressed',
+    because: 'every key on the bar keeps its own slot',
   },
   {
-    what: 'the ways out and the actions wheel',
-    a: el('way-out'),
-    /* The wheel's own element is a 0x0 anchor — the button is centred on
-       it — so the rule measures the button, which is the thing you see. */
+    what: 'the Go key and the actions wheel',
+    a: el('go-slot'),
+    /* The wheel's own element is a 0x0 anchor — the key is centred on it —
+       so the rule measures the key, which is the thing you see. */
     b: el('radial-centre'),
-    because: 'the right edge is one ladder and every rung keeps its own height',
+    because: 'every key on the bar keeps its own slot',
   },
   {
-    what: 'the ways out and the stick',
-    a: el('way-out'),
+    what: 'the actions wheel and the action cluster',
+    a: el('radial-centre'),
+    b: el('hud-actions'),
+    because: 'every key on the bar keeps its own slot',
+  },
+  {
+    what: 'the Go key and the stick',
+    a: el('go-slot'),
     b: el('joystick'),
-    /* The panel is part of the action column and shares its thumb corner on
-       purpose, so the rule is about the stick itself, not the region. */
-    because: 'whichever thumb holds the stick, the ways out belong in the other corner',
+    because: 'whichever thumb holds the stick, Go belongs in the other corner',
   },
   {
     what: 'the clock and the money',
@@ -162,6 +173,44 @@ const RULES: readonly Rule[] = [
     because: 'the top row is the first thing read and it has to fit at 360',
   },
 ];
+
+/**
+ * The HUD's own chrome, by test id: what the coverage share counts. The
+ * stick's pad is left out of the share — it is a translucent touch zone in
+ * the thumb corner, and its size is set by the thumb, not by the layout —
+ * but it is held out of the middle with everything else.
+ */
+const HUD_PARTS: readonly string[] = [
+  'hud-strip',
+  'hud-cards',
+  'hud-corner',
+  'pause-button',
+  /* The cluster's own box is wider than what it draws, so its keys count. */
+  'greet-button',
+  'action-button',
+  'action-panel',
+  'emote-button',
+  'radial-centre',
+  'go-slot',
+];
+
+/** Everything kept out of the middle of the room: the chrome and its neighbours. */
+const EDGE_PARTS: readonly string[] = [
+  ...HUD_PARTS,
+  'hud-actions',
+  'joystick',
+  'play-net',
+  'counter-prompt',
+];
+
+/**
+ * The founder's "about 15%". A tablet and a desktop hold it with room to
+ * spare. A phone held sideways is given 19%: at 780x360 the keys alone are
+ * a 44px floor each, and six of them plus two cards is that share however
+ * they are packed. Measured on 9 December: 844x390 16.4%, 780x360 18.6%,
+ * 1180x820 11.6%, 1440x900 8.9%; the old full-width bar was over 30%.
+ */
+const MOST_COVER = { short: 0.19, tall: 0.15 } as const;
 
 const round = (box: Box): Box => ({
   x: Math.round(box.x),
@@ -375,7 +424,7 @@ test.describe('HUD layout', () => {
           top: inset('top'),
           bottom: inset('bottom'),
         };
-        const roots = document.querySelectorAll('[data-testid="hud"], [data-testid="way-out"]');
+        const roots = document.querySelectorAll('[data-testid="hud"], [data-testid="go-slot"]');
         if (!roots.length) return out;
         const controls = [];
         for (const root of roots) {
@@ -422,7 +471,7 @@ test.describe('HUD layout', () => {
     const small: string[] = await page.evaluate(`
       (() => {
         const out = [];
-        const roots = document.querySelectorAll('[data-testid="hud"], [data-testid="way-out"]');
+        const roots = document.querySelectorAll('[data-testid="hud"], [data-testid="go-slot"]');
         if (!roots.length) return out;
         const controls = [];
         for (const root of roots) {
@@ -448,5 +497,59 @@ test.describe('HUD layout', () => {
     `);
 
     expect(small, small.join('\n')).toEqual([]);
+  });
+  /*
+   * The founder's ruling, measured: the HUD lives in the corners and the
+   * room is the game. Two numbers. Nothing the HUD draws may reach into the
+   * middle half of the screen (the central box, a quarter in from each
+   * edge), and everything it draws together may cover no more than about
+   * 15% of it. The share is the union of the boxes, sampled on a 4px grid,
+   * so two keys side by side are not counted twice.
+   *
+   * Without the corner layout this fails on both counts: the old top bar
+   * ran the whole width of the screen, and the ways-out panel stood on the
+   * right edge of the middle band.
+   */
+  test('the HUD keeps to the corners and leaves the middle alone', async ({ page }) => {
+    const viewport = page.viewportSize();
+    if (!viewport) throw new Error('This spec needs a fixed viewport.');
+    await openFlat(page, 'left');
+    const boxes = await readBoxes(page);
+
+    const drawn = Object.entries(boxes).filter(([id]) => HUD_PARTS.includes(id));
+    const edges = Object.entries(boxes).filter(([id]) => EDGE_PARTS.includes(id));
+    const { width, height } = viewport;
+    const middle: Box = { x: width / 4, y: height / 4, width: width / 2, height: height / 2 };
+
+    const intrusions = edges
+      .map(([id, box]) => ({ id, box, hit: overlap(box, middle) }))
+      .filter((entry) => entry.hit !== null)
+      .map(
+        ({ id, box, hit }) =>
+          `"${id}" at ${say(box)} reaches ${String(hit?.x ?? 0)}x${String(hit?.y ?? 0)}px into ` +
+          `the middle ${say(middle)}`,
+      );
+
+    const STEP = 4;
+    let covered = 0;
+    let cells = 0;
+    for (let y = STEP / 2; y < height; y += STEP) {
+      for (let x = STEP / 2; x < width; x += STEP) {
+        cells += 1;
+        if (
+          drawn.some(([, b]) => x >= b.x && x < b.x + b.width && y >= b.y && y < b.y + b.height)
+        ) {
+          covered += 1;
+        }
+      }
+    }
+    const share = covered / cells;
+
+    expect(intrusions, intrusions.join('\n')).toEqual([]);
+    expect(
+      share,
+      `${String(width)}x${String(height)}: the HUD covers ${(share * 100).toFixed(1)}% of the ` +
+        `screen: ${drawn.map(([id, b]) => `${id} ${say(b)}`).join(', ')}`,
+    ).toBeLessThan(height <= 560 ? MOST_COVER.short : MOST_COVER.tall);
   });
 });

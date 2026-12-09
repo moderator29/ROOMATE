@@ -34,13 +34,14 @@
 }
 
 /* Beside the stick, clear of the pad the thumb lands in. */
+/* Just above the stick it is about: the pad is 122px and stands 16px up. */
 .move {
-  bottom: calc(var(--safe-bottom) + 11.5rem);
+  bottom: calc(var(--safe-bottom) + 146px);
 }
 
-/* Above the action cluster, clear of the prompt chip under it. */
+/* Just above the action bar, whose keys stand 16px up on a 4px lip. */
 .act {
-  bottom: calc(var(--safe-bottom) + 19rem);
+  bottom: calc(var(--safe-bottom) + var(--s-4) + var(--lip-h) + var(--bar-key) + var(--s-3));
 }
 
 .left {

@@ -674,8 +674,48 @@ export const CAMERA_VIEW_ORDER: readonly CameraViewId[] = [
  * on him. `scene/cameraFraming.ts` does the arithmetic.
  */
 export const CAMERA_READABILITY = {
-  /** What `normaliseCharacter` scales every raccoon to, in metres. */
-  characterHeight: 1.1,
+  /**
+   * What `normaliseCharacter` scales every raccoon to, in metres. The one
+   * number that makes the rendered raccoon bigger; the camera distances
+   * above only change how far away he is seen from.
+   *
+   * 1.1 until 9 December, and the second half of the founder's experiment:
+   * *"test a slightly taller model and a closer default camera separately
+   * … we should not distort the original raccoon design to solve a camera
+   * problem."* The camera arm ran first and brought the resting framing
+   * from 10 m to 7 m, which took him from 15.5% of a landscape phone to
+   * 22.2%. He looked at that and said it is still not enough.
+   *
+   * So this is the model arm, and it is a change of height in world
+   * metres, not a stretch: `normaliseCharacter` scales every axis by the
+   * same factor, so the proportions, the head-to-body ratio and the
+   * silhouette are exactly the ones in `docs/refs/characters/`. Everything
+   * that hangs off a raccoon is already written as a fraction of this
+   * number — the wear sockets, the nameplate, the locator's ring and pin,
+   * the capsule in `CharacterRig` — so they all grow with him.
+   *
+   * 1.6 is measured from three rulers that agree:
+   *   · the screen. At the resting 7 m and the landscape pitch of 27
+   *     degrees he is 32.3% of the height of every playing size, inside
+   *     the 28-34% band `minRestingFraction` holds the game to.
+   *   · the flat. Its fittings are drawn for a 1.75 m tenant — door 2.1,
+   *     wardrobe 2.0, sink 0.95, counter 0.92, table 0.75. At 1.1 he was
+   *     1.59 times too short for his own home; at 1.6 he is 1.09, which is
+   *     a tenant rather than a child in a grown-up flat.
+   * Raising it is safe up to about 1.68, where the band's upper edge is;
+   * past that the resting camera has to move out with him and the two arms
+   * stop being separable.
+   *
+   * **What it leaves open, so nobody finds it by looking at a frame.** The
+   * city is drawn against a different ruler from the flat: a median
+   * townsperson is 1.31 m (`MARKET_STALL`'s own note), and the street's
+   * props are sized off that — a market counter at 0.69, a bollard at 0.7.
+   * At 1.1 the player was shorter than the crowd; at 1.6 he is a head
+   * taller than it, and a market counter is at his hip rather than his
+   * waist. The flat and the street cannot both be right until one ruler
+   * wins. That is the crowd lane's number, not this one.
+   */
+  characterHeight: 1.6,
   /** The least of him there may ever be on screen, in CSS pixels. */
   minCharacterPx: 22,
   /**
@@ -690,18 +730,21 @@ export const CAMERA_READABILITY = {
    * environment"*. The flat was 15.5% of a landscape phone and the street,
    * which arrives at the building stop, was 9.1%.
    *
-   * A fifth of the screen is the floor, measured rather than picked: at the
-   * landscape pitch of 27 degrees a 1.1 m raccoon fills a fifth of the
-   * frame at 7.77 m and three tenths at 5.18 m, and the room stop's 7 m
-   * sits inside that at 22.2%. The ceiling is not written here because
-   * there is no stop below the character one; the ladder itself is the
-   * upper bound.
+   * The floor was a fifth of the screen on 9 December, measured off the
+   * camera arm alone. The founder looked at 22.2% and said it was still
+   * too small, so the band moved with the model arm: **28%**, with the
+   * ladder test holding the resting framing between 28 and 34. At the
+   * landscape pitch of 27 degrees a 1.6 m raccoon fills 28% of the frame
+   * at 8.08 m and 34% at 6.65, and the room stop's 7 m sits inside that at
+   * 32.3%. The upper edge is not written here because it is a property of
+   * the ladder rather than a rule the rig enforces; `cameraLadder.test.ts`
+   * is where it is kept.
    *
    * `scene/cameraLadder.ts` turns it into the highest rung a scene may rest
    * on, and the rule bites on the *resting* framing only: a player who
    * pinches out to read a whole street still gets the whole street.
    */
-  minRestingFraction: 0.2,
+  minRestingFraction: 0.28,
 } as const;
 
 /**

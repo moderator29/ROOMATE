@@ -279,7 +279,7 @@ export const ALL_GARMENTS: readonly GarmentDef[] = [...GARMENTS, ...GARMENT_ALIK
  * How big a garment is on a raccoon, in metres.
  *
  * Tuning, so it lives here rather than in the scene. Measured against
- * `CHARACTER_HEIGHT_M`, the 1.1 m contract every character is seated to, and
+ * `CHARACTER_HEIGHT_M`, the contract every character is seated to, and
  * then scaled by whatever that raccoon actually measures — so a player who
  * has made themselves tall gets a tee that still fits.
  *

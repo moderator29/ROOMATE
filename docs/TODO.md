@@ -37,31 +37,116 @@ solve a camera problem."* Both arms were run. The camera arm won.
 - [x] `tests/e2e/presence-shots.spec.ts`: the founder's ten moments, shot
       before and after, with camera distance and draw calls beside each.
 - [x] The resting framing is now a test: `cameraLadder.test.ts` asserts the
-      raccoon is between a fifth and three tenths of the height of every
-      playing size at the room stop.
+      raccoon is a set share of the height of every playing size at the room
+      stop. A fifth to three tenths when it was written; 28% to 34% since
+      the model arm below.
 
-### Found on the way, not ours to fix
+### 9 Dec, later the same day — the model arm: taller and bigger (lane: presence)
 
-- [ ] **The street rests at the building stop, 17 m, and the raccoon is
-      9.1% of the screen there** — worse than the flat ever was. The fix is
-      one number, `CAMERA.distanceLandscapeWide` 17 → 12, derived from the
-      flat's own 12 by 9 m footprint (16.4 m of frame covers it at 45°).
-      Not taken: `docs/screens/street/*` is dirty under another lane right
-      now and this would re-frame every shot it is taking. Owner:
-      coordinator to schedule with the street lane.
-- [ ] **`apps/client/src/scene/cameraLadder.test.ts` still tests a portrait
-      game.** Its `PHONE` is 390/844 and its `SIZES` list is portrait-first:
-      both predate the move to landscape on 2026-12-08. The assertions about
-      the shape of the ladder still hold, so they were left; anything about
-      how big the raccoon is now uses a landscape constant.
-- [ ] **The flat is furnished for a tenant nearly twice the raccoon's
-      height.** Door 2.1 m, wardrobe 2.0, sink 0.95, counter 0.92, table
-      0.75, sofa cushion 0.66 — against a 1.1 m raccoon. A human at those
-      props is about 1.75 m. This is why he reads as a child in a grown-up
-      flat, and it is an art-direction decision (GRAPHICS.md §0), not a
-      camera one. Needs the founder.
+The founder looked at the camera arm's result and said it is still not
+enough: the raccoons must be **taller and bigger, obviously so**. 22.2% of a
+landscape phone was inside the old 20-30% band and still too small, so the
+band itself was wrong.
+
+- [x] **Arm B, model only, run and taken.**
+      `CAMERA_READABILITY.characterHeight` **1.1 → 1.6 m**. One number: it is
+      what `CHARACTER_HEIGHT_M` in `scene/normaliseCharacter.ts` aliases, and
+      `normaliseCharacter` scales every axis by the same factor, so this is a
+      bigger raccoon and not a stretched one — proportions, head-to-body and
+      silhouette are untouched. Everything hanging off him is already written
+      as a fraction of that number (wear sockets, nameplate, locator ring and
+      pin, the capsule in `CharacterRig`), so it all grew with him.
+- [x] The resting band moved with the model: `minRestingFraction` 0.2 → 0.28,
+      and `cameraLadder.test.ts` now holds the resting framing between
+      **28% and 34%** at every playing size.
+- [x] Measured in the running game, camera unchanged at 7.00 m, flat and
+      street, zero console errors:
+
+      | viewport | before (1.1 m) | after (1.6 m) |
+      | --- | --- | --- |
+      | phone 844x390 | 86.6 px, 22.2% | **126.0 px, 32.3%** |
+      | phone-small 780x360 | 79.9 px, 22.2% | **116.3 px, 32.3%** |
+      | tablet 1180x820 | 182.1 px, 22.2% | **264.8 px, 32.3%** |
+      | desktop 1440x900 | 199.8 px, 22.2% | **290.7 px, 32.3%** |
+      | upright 390x844 (rotate prompt) | 99.3 px, 11.8% | 144.4 px, 17.1% |
+
+      Frames: `docs/screens/presence/tall-*`. Draw calls 119 in the flat,
+      60 on the street; triangles 122k and 484k. No frame rate is claimed —
+      this container has no GPU.
+
+- [x] `WORLD_TAGS.markFloor` 1.45 → 1.8. It was set to clear a 1.1 m
+      raccoon's head; at 1.6 it ran through his ears.
+- [x] `tools/meshy/make-characters.ts` asked the generator for a 1.1 m model.
+      Now 1.6, so the pipeline and the game agree.
+- [ ] **The crowd is still drawn against a 1.31 m townsperson.** The city's
+      props are sized off that figure — a market counter at 0.69 m, a
+      bollard at 0.7 — and at 1.6 the player is a head taller than everyone
+      in the street and meets the stall counter at his hip. Visible in
+      `docs/screens/presence/tall-11-standing-street-844x390.png`. The flat
+      and the street cannot both be right until one ruler wins: either the
+      crowd rises with the player or the street's props do. Crowd lane's
+      number (`packages/content/src/city/`), not this one.
+- [ ] **The camera still aims 0.6 m off the floor.** That was 55% of the way
+      up a 1.1 m raccoon and is 37% of the way up a 1.6 m one, so he sits a
+      little high in the frame. Three files hold their own copy of
+      `CAMERA_AIM_HEIGHT` — `game/FlatGame.tsx`, `world/StreetScene.tsx`,
+      `net/NetGame.tsx` — and none of them is this lane's. One shared number,
+      written as a fraction of the character's height.
+
+### Found on the way, picked up 9 December (lane: presence, second pass)
+
+- [x] **The street rested at the building stop, 17 m, and the raccoon was
+      9.1% of the screen there** — worse than the flat ever was. The
+      proposed fix, `CAMERA.distanceLandscapeWide` 17 → 12, was measured and
+      refused: the flat is 12 by 9 m, which is 14.85 m across the frame
+      along the camera's 45-degree bearing, and the narrowest window the
+      game is played on — a tablet sideways — needs 16.4 m of standoff to
+      hold it, while a raccoon at a fifth of the screen needs 7.77 m or
+      less. One number cannot be both.
+      So the distance stayed and the _resting rung_ moved:
+      `CAMERA_READABILITY.minRestingFraction` (0.2) and `restingRung` in
+      `scene/cameraLadder.ts` are the other end of `readableCeiling` — the
+      player may pinch out to a whole street, but a framing nobody chose may
+      not lose the character in it. Measured in the running game at all four
+      playing sizes: street **17.00 m / 9.1% → 7.00 m / 22.2%**, flat 7.00 m
+      / 22.2% unchanged, upright 12.00 m / 11.8% unchanged. Nothing in
+      `apps/client/src/world/` was touched. Frames:
+      `docs/screens/presence/rest-11-standing-street-*.png`.
+- [x] **`apps/client/src/scene/cameraLadder.test.ts` tested a portrait
+      game.** `PHONE` was 390/844 and its size list was portrait-first, both
+      older than the move to landscape on 2026-12-08. Landscape leads every
+      list now; the upright phone appears once, last, named as the
+      rotate-prompt case. Four new assertions cover the resting rung,
+      including the street's.
+- [x] **The flat was furnished for a tenant nearly twice the raccoon's
+      height — and the model arm fixed it without a prop being touched.**
+      The flat's fittings are drawn for a 1.75 m tenant, so against a 1.1 m
+      raccoon every one of them was 1.59 times too big. At 1.6 m the
+      mismatch is **1.09**, which is inside the slop of the references
+      themselves, so the right answer was to leave the furniture alone:
+      shrinking it now would be wrong in the other direction.
+
+      | fitting | metres | share of a 1.75 m human | of the 1.1 m raccoon | of the 1.6 m raccoon |
+      | --- | --- | --- | --- | --- |
+      | door head | 2.10 | 120% | 191% | **131%** |
+      | wardrobe | 2.00 | 114% | 182% | **125%** |
+      | sink | 0.95 | 54% | 86% | **59%** |
+      | counter, cooker | 0.92 | 53% | 84% | **58%** |
+      | table, desk | 0.75 | 43% | 68% | **47%** |
+      | chair | 0.90 | 51% | 82% | **56%** |
+      | bed | 0.60 | 34% | 55% | **38%** |
+
+      Looked at, not only computed:
+      `docs/screens/presence/tall-01-standing-flat-1440x900.png` beside
+      `rest-01-standing-flat-1440x900.png`.
+
+- [ ] **The sofa's seat is the one fitting still out of proportion.** Its
+      cushions are at 0.66 m — 41% of a 1.6 m raccoon, where a real seat is
+      24% of an adult — so he perches rather than sits. The number is the
+      mesh's, in `scene/props/`, and `restAt.surfaceY` in `flat-3b.ts` only
+      follows it. Props lane.
 - [ ] **The "Doing now" card is clipped at the bottom edge at 844x390** —
-      see `docs/screens/presence/before-05-sitting-844x390.png`. HUD lane.
+      see `docs/screens/presence/before-05-sitting-844x390.png`.
 
 ## 8 Dec 2026 — the founder's six further areas of life: assessed, NOT scheduled
 

@@ -189,8 +189,14 @@ const JOBS: readonly CharacterJob[] = [
   },
 ];
 
-/** The raccoon is about 1.1 m tall, per BUILD_SPEC "Character system". */
-const CHARACTER_HEIGHT_M = 1.1;
+/**
+ * How tall the generator is asked to make him, in metres. The same 1.6 as
+ * `CAMERA_READABILITY.characterHeight` — the model arm of 9 December — so a
+ * glb comes out of the pipeline at the height the game seats it to.
+ * `normaliseCharacter` re-measures every model at load anyway, so this is
+ * about the generator having the right idea rather than about the result.
+ */
+const CHARACTER_HEIGHT_M = 1.6;
 /** Smart Topology budget, left under the 12,000 limit so cleanup has room. */
 const TARGET_POLYCOUNT = 10_000;
 

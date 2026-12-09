@@ -81,15 +81,15 @@ describe('the zoom ladder', () => {
 
   it('frames a raccoon big enough to read at the character stop', () => {
     // At the character stop he has to be a real part of the frame, not a
-    // speck: more than a quarter of the height of a phone held sideways,
-    // which is the whole point of the stop. Measured off the stop rather
-    // than asserted against a framed width, which is the number that turned
-    // out never to take effect — see `cameraFraming.ts`.
+    // speck, and a clear rung closer than the one the game rests at — so
+    // more of the screen than the resting band's upper edge. Measured off
+    // the stop rather than asserted against a framed width, which is the
+    // number that turned out never to take effect — see `cameraFraming.ts`.
     const [character] = CAMERA_LADDER;
     if (character === undefined) throw new Error('The ladder has no character stop.');
     const distance = distanceForAspect(SIDEWAYS, character);
     expect(characterPixels(SIDEWAYS_HEIGHT, distance, pitchForAspect(SIDEWAYS))).toBeGreaterThan(
-      SIDEWAYS_HEIGHT * 0.25,
+      SIDEWAYS_HEIGHT * 0.34,
     );
   });
 
@@ -99,6 +99,13 @@ describe('the zoom ladder', () => {
    * used to rest at he was 15.5% of a landscape phone, and the street,
    * which arrives a whole rung further out, 9.1%.
    *
+   * The band was a fifth to three tenths when only the camera had moved.
+   * He looked at 22.2% and said it was still too small, so the model arm
+   * ran too — `CAMERA_READABILITY.characterHeight` 1.1 to 1.6 — and the
+   * band moved with it. Both edges matter: under 28% he is a figure in a
+   * room again, and over 34% the player cannot see enough of the room to
+   * walk him round it.
+   *
    * How much of the frame he fills depends only on the distance and the
    * pitch — see `characterFraction` — so one band holds at every playing
    * size, and that is asserted rather than assumed below.
@@ -107,8 +114,8 @@ describe('the zoom ladder', () => {
     for (const { name, width, height } of PLAYING) {
       const framing = framingAt(ladderIndexOf('room'), width / height);
       const fraction = characterFraction(framing.distance, framing.pitch);
-      expect(fraction, name).toBeGreaterThan(0.2);
-      expect(fraction, name).toBeLessThan(0.3);
+      expect(fraction, name).toBeGreaterThan(0.28);
+      expect(fraction, name).toBeLessThan(0.34);
       // And the same number the other way round, in pixels of real screen.
       expect(characterPixels(height, framing.distance, framing.pitch) / height, name).toBeCloseTo(
         fraction,
@@ -128,12 +135,12 @@ describe('the zoom ladder', () => {
     for (const { name, width, height } of PLAYING) {
       const aspect = width / height;
       const asked = framingAt(ladderIndexOf(ZOOM_LEVEL.wide), aspect);
-      expect(characterFraction(asked.distance, asked.pitch), `${name} asked`).toBeLessThan(0.2);
+      expect(characterFraction(asked.distance, asked.pitch), `${name} asked`).toBeLessThan(0.28);
 
       const framing = framingAt(restingRung(ZOOM_LEVEL.wide, aspect), aspect);
       const fraction = characterFraction(framing.distance, framing.pitch);
-      expect(fraction, name).toBeGreaterThan(0.2);
-      expect(fraction, name).toBeLessThan(0.3);
+      expect(fraction, name).toBeGreaterThan(0.28);
+      expect(fraction, name).toBeLessThan(0.34);
     }
   });
 

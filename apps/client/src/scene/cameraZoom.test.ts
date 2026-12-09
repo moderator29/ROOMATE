@@ -120,19 +120,24 @@ describe('followFraction', () => {
  * three pixels tall. Nothing the player can do may produce it again.
  */
 describe('readability', () => {
-  /** The five sizes from CLAUDE.md §3, phone first. */
+  /**
+   * The four playing sizes from CLAUDE.md §3, a phone held sideways first,
+   * and then the upright one — which is not a layout, only the window the
+   * rotate card is shown on.
+   */
   const SIZES = [
-    { name: 'phone', width: 390, height: 844 },
-    { name: 'phone-small', width: 360, height: 780 },
-    { name: 'ipad-portrait', width: 820, height: 1180 },
-    { name: 'ipad-landscape', width: 1180, height: 820 },
+    { name: 'phone', width: 844, height: 390 },
+    { name: 'phone-small', width: 780, height: 360 },
+    { name: 'tablet', width: 1180, height: 820 },
     { name: 'desktop', width: 1440, height: 900 },
+    { name: 'upright (rotate prompt)', width: 390, height: 844 },
   ] as const;
 
   it('turns a distance into how much raccoon is on screen', () => {
     // The shot that started this: 240 metres back at 48 degrees on a phone.
-    // Four pixels of raccoon, which is why there is no raccoon in it.
-    expect(characterPixels(844, 240, 48)).toBeLessThan(5);
+    // Six pixels of raccoon — four before he grew to 1.6 m on 9 December —
+    // which is why there is no raccoon in it.
+    expect(characterPixels(844, 240, 48)).toBeLessThan(8);
     // And the camera the game is played at, where he is a character.
     expect(characterPixels(844, distanceForAspect(PHONE), pitchForAspect(PHONE))).toBeGreaterThan(
       40,

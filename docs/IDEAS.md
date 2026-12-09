@@ -2996,3 +2996,46 @@ shop. Reuses the stall props and the crowd, adds a day-of-week rule.
 The gateway arch reads well but stands on the pavement doing nothing.
 Put it on the path the player walks in on and the square gains a threshold
 — a small camera ease as you pass under it would sell the arrival.
+
+## 95. A resting-framing rule for every scene, not just the two we have (small)
+
+`CAMERA_READABILITY.minRestingFraction` now holds any scene that names a
+zoom to a rung the raccoon is still the subject of. Three places still name
+a framing without going through it: the dev `?zoom=` override, the camera
+views in Settings, and anything a future interior passes. A single
+`restAt={...}` prop on `CameraRig`, with the rule applied inside it, would
+mean a new place cannot be built with the founder's complaint in it.
+
+## 96. The flat is furnished for a 1.75 m tenant (medium, needs the founder)
+
+Door 2.1 m, wardrobe 2.0, sink 0.95, counter 0.92, table 0.75, sofa cushion
+0.66, bed 2 m long — against a 1.1 m raccoon. The camera work of 9 December
+made him a fifth of the screen; it cannot make him the right size _against
+the room_, and the room is the ruler the eye uses. Two routes, and they are
+not equivalent: scale the flat's body-set heights by 1.1/1.75, which leaves
+the street's human NPCs taller than the doors they walk through; or raise
+the raccoon towards the world, which is a world-scale decision and re-opens
+the camera distance. The second is the one that agrees with the street.
+
+## 97. A scale ruler in the debug overlay (small)
+
+A metre stick drawn at the raccoon's feet, and his height printed beside the
+camera distance, behind `?debug=1`. Every argument about proportion in this
+repository so far has been settled by somebody re-deriving the same
+arithmetic by hand; this would settle it by looking.
+
+## 98. The HUD's right-hand ladder as one file (small)
+
+Four components measure from the bottom right with their own numbers, and a
+comment in `hud.module.css` lists the rungs — 82, 140, 211, 214, 262, 318 —
+that each of them has to keep by hand. One exported set of tokens, read by
+all four, would make the next control on that edge a one-line change instead
+of an audit.
+
+## 99. A landscape layout test that runs on the HUD, not on a screenshot (small)
+
+`doing-card.spec.ts` measures a card's box against the viewport and fails if
+it leaves the screen. Three or four more of those — the quest card, the
+block pill, the ways-out rail, the emote fan — would catch the whole class
+of fault the founder has reported twice, at the four playing sizes, without
+anybody having to look at a picture with a ruler.

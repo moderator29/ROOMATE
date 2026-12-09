@@ -294,7 +294,7 @@ function Model({
         where a metre is a metre on this raccoon.
       */}
       {worn === undefined || !mounted || !dressed ? null : (
-        <WornItems outfit={worn} root={seat.current} />
+        <WornItems outfit={worn} characterId={characterId} root={seat.current} />
       )}
     </group>
   );

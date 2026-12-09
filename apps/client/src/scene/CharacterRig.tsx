@@ -585,7 +585,7 @@ export function CharacterRig({
           bought a second ago is on the head while the model is still loading
           rather than appearing a beat later than the receipt said it would.
         */}
-        {worn === undefined || !mounted ? null : <WornItems outfit={worn} root={seat.current} />}
+        {worn === undefined || !mounted ? null : <WornItems outfit={worn} characterId={characterId} root={seat.current} />}
         {carrying === undefined || carrying.length === 0 || !mounted ? null : (
           <CarriedThing root={seat.current} lines={carrying} />
         )}

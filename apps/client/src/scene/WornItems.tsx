@@ -46,7 +46,9 @@ import {
   PROPS,
   SLOT_SOCKET,
   garmentFor,
+  showsOn,
   worn,
+  type CharacterId,
   type Outfit,
   type WearSlot,
 } from '@roomate/content';
@@ -398,9 +400,25 @@ function WornPiece({ itemId, slot, root }: PieceProps): React.JSX.Element {
  */
 const UNDRAWN: ReadonlySet<WearSlot> = new Set<WearSlot>(['body', 'legs']);
 
+/**
+ * What is drawn of an outfit on this raccoon: nothing the model cannot show.
+ * Shades on a raccoon with his own sit on his forehead, so they stay off him
+ * whether they came from the creator, the shop or another player's profile.
+ */
+export function drawnWear(
+  outfit: Outfit,
+  characterId: CharacterId,
+): readonly { readonly slot: WearSlot; readonly itemId: string }[] {
+  return worn(outfit).filter(
+    (entry) => !UNDRAWN.has(entry.slot) && showsOn(characterId, entry.slot),
+  );
+}
+
 export interface WornItemsProps {
   /** What is on, by slot. The things store builds this from the worn lines. */
   readonly outfit: Outfit;
+  /** Who is wearing it: some raccoons have eyewear of their own. */
+  readonly characterId: CharacterId;
   /**
    * The character's own group: the one whose origin is the floor under its
    * feet. Joints are looked up inside it and offsets are measured in its
@@ -415,8 +433,8 @@ export interface WornItemsProps {
  * One slot per thing, in the order `packages/content` lists them, so the
  * wardrobe's summary and what is actually drawn can never disagree.
  */
-export function WornItems({ outfit, root }: WornItemsProps): React.JSX.Element | null {
-  const on = useMemo(() => worn(outfit).filter((entry) => !UNDRAWN.has(entry.slot)), [outfit]);
+export function WornItems({ outfit, characterId, root }: WornItemsProps): React.JSX.Element | null {
+  const on = useMemo(() => drawnWear(outfit, characterId), [outfit, characterId]);
   if (root === null || on.length === 0) return null;
   return (
     <group name="worn">

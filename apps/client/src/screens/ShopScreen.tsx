@@ -10,6 +10,7 @@ import {
   SHOP_ITEMS,
   getShopItem,
   t,
+  showsOn,
   wearableFor,
   type CharacterBuild,
   type CharacterId,
@@ -54,9 +55,7 @@ const TRY_ON_HEIGHT = 170;
  * The shelves, read off the catalogue rather than typed out here: a new
  * category in `packages/content` puts a new chip on the shop by itself.
  */
-const CATEGORIES: readonly ShopCategory[] = [
-  ...new Set(SHOP_ITEMS.map((item) => item.category)),
-];
+const CATEGORIES: readonly ShopCategory[] = [...new Set(SHOP_ITEMS.map((item) => item.category))];
 
 const FILTERS: readonly { readonly id: Filter; readonly label: string }[] = [
   { id: 'all', label: t('shop.filter.all') },
@@ -178,12 +177,11 @@ function LocalShop(): React.JSX.Element {
         ))}
       </div>
 
-      <Panel
-        title={filter === 'all' ? t('shop.heading') : SHOP_CATEGORY_LABEL[filter]}
-        fill
-      >
+      <Panel title={filter === 'all' ? t('shop.heading') : SHOP_CATEGORY_LABEL[filter]} fill>
         <p className={styles.shelfLine}>
-          {filter === 'all' ? t('shop.count.n', { count: formatNumber(shown.length) }) : SHOP_CATEGORY_LINE[filter]}
+          {filter === 'all'
+            ? t('shop.count.n', { count: formatNumber(shown.length) })
+            : SHOP_CATEGORY_LINE[filter]}
         </p>
         {shown.length === 0 ? (
           <div className={styles.centre}>
@@ -212,6 +210,11 @@ function LocalShop(): React.JSX.Element {
                   </span>
                   <span className={styles.name}>{item.name}</span>
                   <span className={styles.line}>{item.line}</span>
+                  {hiddenOn(item.id, characterId) ? (
+                    <span className={styles.line} data-testid={`shop-no-show-${item.id}`}>
+                      {t('shop.noShow')}
+                    </span>
+                  ) : null}
                   <div className={styles.foot}>
                     <span className={cx(styles.price, short && !keepsakeOwned && styles.short)}>
                       <img
@@ -381,7 +384,6 @@ function LocalShop(): React.JSX.Element {
           </div>
         )}
       </Modal>
-
     </Screen>
   );
 }
@@ -402,6 +404,15 @@ interface TryOnProps {
  * the thing fills and what it would take off rather than pretending to draw
  * something that is not on the skeleton yet.
  */
+/**
+ * A wearable this raccoon cannot be drawn in: eyewear over his own. Still on
+ * sale, because the player may switch raccoons, but the tile says so.
+ */
+function hiddenOn(itemId: string, characterId: CharacterId): boolean {
+  const slot = wearableFor(itemId)?.slot;
+  return slot !== undefined && !showsOn(characterId, slot);
+}
+
 function TryOn({ slot, wearingId, characterId, build }: TryOnProps): React.JSX.Element {
   const wearing = wearingId === undefined ? undefined : getShopItem(wearingId);
   return (
@@ -412,7 +423,11 @@ function TryOn({ slot, wearingId, characterId, build }: TryOnProps): React.JSX.E
         build={build}
         testId="shop-try-on"
       />
-      <span className={styles.line}>{t('shop.try.on', { slot: SLOT_LABEL[slot] })}</span>
+      <span className={styles.line}>
+        {showsOn(characterId, slot)
+          ? t('shop.try.on', { slot: SLOT_LABEL[slot] })
+          : t('shop.noShow')}
+      </span>
       <span className={styles.line}>
         {wearing === undefined
           ? t('shop.try.free')

@@ -212,15 +212,21 @@ export function toggleAccessory(chosen: readonly string[], id: string): readonly
 const EYEWEAR_SLOT: WearSlot = 'face';
 
 /**
- * The accessories this raccoon can actually be shown in.
+ * Whether a thing in this slot can be drawn on this raccoon.
  *
  * Never a pick the model cannot show: a raccoon whose art has glasses or
  * shades on already wears his own, and a second pair drawn over them sits
- * on his forehead. So the eyewear tiles are not offered to him at all.
+ * on his forehead. The renderer asks this at the point of drawing, whatever
+ * path the thing came by, and the creator and the shop ask it before they
+ * offer one.
  */
+export function showsOn(characterId: CharacterId, slot: WearSlot): boolean {
+  return !(slot === EYEWEAR_SLOT && getCharacter(characterId).ownEyewear);
+}
+
+/** The accessories this raccoon can actually be shown in. */
 export function accessoriesFor(characterId: CharacterId): readonly LookChoice[] {
-  if (!getCharacter(characterId).ownEyewear) return CREATE_ACCESSORIES;
-  return CREATE_ACCESSORIES.filter((look) => look.slot !== EYEWEAR_SLOT);
+  return CREATE_ACCESSORIES.filter((look) => look.slot === null || showsOn(characterId, look.slot));
 }
 
 /**

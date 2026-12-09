@@ -81,8 +81,8 @@ export const NEIGHBOURS: readonly NeighbourDef[] = [
       [19, 24],
     ],
     answers: false,
-    knock: 'Something moves, then stops. Nobody comes.',
-    away: 'No light under the door. There rarely is.',
+    knock: 'Something moves behind 3A, then stops. Nobody comes.',
+    away: 'No light under 3A. There rarely is.',
   },
   {
     place: NEIGHBOUR_3C,

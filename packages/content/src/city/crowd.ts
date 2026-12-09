@@ -367,7 +367,7 @@ export const CROWD = {
   /** Standing at a stall, waiting your turn. */
   queue: {
     maxLength: 5,
-    spacingMetres: 1.5,
+    spacingMetres: 1.3,
     serveMinutes: 7,
     /** How near a stall a near-tier person has to be to join the back. */
     joinMetres: 9,

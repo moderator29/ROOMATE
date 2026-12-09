@@ -73,7 +73,7 @@ describe('what a mark costs', () => {
       const parts = floorMarkParts(mark.id);
       /* A disc is a fourteen-sided fan, a decal two triangles. */
       const triangles = parts.reduce(
-        (total, part) => total + (part.shape.kind === 'disc' ? 14 : 2),
+        (total, part) => total + (part.shape.form === 'disc' ? 14 : 2),
         0,
       );
       return { id: mark.id, triangles };

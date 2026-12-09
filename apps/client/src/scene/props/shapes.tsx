@@ -14,8 +14,10 @@
 
 import {
   BoxGeometry,
+  BufferAttribute,
   CircleGeometry,
   type BufferGeometry,
+  Color,
   ConeGeometry,
   CylinderGeometry,
   ExtrudeGeometry,
@@ -252,6 +254,96 @@ export function mergeParts(placed: readonly PlacedPart[]): MergedMesh[] {
     merged.push({ key, ...group, geometry });
   }
   return merged;
+}
+
+/**
+ * A merged mesh that carries its colours in its vertices.
+ *
+ * One mesh per *surface*, not one per colour. `mergeParts` above keys on the
+ * colour as well, which is right for the few small sets that use it — but it
+ * means a palette is a draw-call budget: every new hex a prop invents is
+ * another call, and Fairlight Square's forty prop kinds were twenty-two of
+ * them on their own, more than half of Market Row's whole frame.
+ *
+ * Baking the colour into a vertex attribute instead costs three floats a
+ * vertex and nothing per frame, and the pixels are identical: `Color` is
+ * converted to the renderer's working space on construction, which is
+ * exactly what three expects of a vertex colour, and the material's own
+ * colour is left white so the multiply is an identity.
+ */
+export interface PaintedMesh {
+  readonly key: string;
+  readonly surface: Surface;
+  /**
+   * Material-level opacity. Only `pool` uses it: the hour multiplies it, so
+   * a pool's own strength has to stay on the material rather than move into
+   * the vertices, and pools group by opacity as well as by surface.
+   */
+  readonly opacity: number;
+  readonly geometry: BufferGeometry;
+}
+
+/** `soft` is the one surface whose opacity varies part by part. */
+const paintsAlpha = (surface: Surface): boolean => surface === 'soft';
+
+const paintKeyOf = (surface: Surface, opacity: number): string =>
+  surface === 'pool' ? `pool|${opacity}` : surface;
+
+/** Fill a `color` attribute with one part's colour, and its alpha if asked. */
+function painted(geometry: BufferGeometry, colour: string, alpha: number | null): void {
+  const position = geometry.getAttribute('position');
+  const count = position === undefined ? 0 : position.count;
+  const items = alpha === null ? 3 : 4;
+  const data = new Float32Array(count * items);
+  const rgb = new Color(colour);
+  for (let vertex = 0; vertex < count; vertex += 1) {
+    const at = vertex * items;
+    data[at] = rgb.r;
+    data[at + 1] = rgb.g;
+    data[at + 2] = rgb.b;
+    if (alpha !== null) data[at + 3] = alpha;
+  }
+  geometry.setAttribute('color', new BufferAttribute(data, items));
+}
+
+/**
+ * Bake every part into world space and merge everything that shares a
+ * surface, with each part's colour written into its own vertices.
+ *
+ * One draw call per surface for a whole scene of props, whatever its palette.
+ */
+export function paintParts(placed: readonly PlacedPart[]): PaintedMesh[] {
+  const groups = new Map<string, { surface: Surface; opacity: number }>();
+  const pieces = new Map<string, BufferGeometry[]>();
+
+  for (const { part: p, matrix } of placed) {
+    const surface = p.surface ?? 'solid';
+    const opacity = p.opacity ?? 1;
+    const key = paintKeyOf(surface, opacity);
+    const built = geometryFor(p.shape);
+    // Merging mixes indexed and non-indexed geometry otherwise. Extruded
+    // shapes arrive flattened already, so only index the ones that are.
+    const geometry = built.index ? built.toNonIndexed() : built;
+    geometry.applyMatrix4(matrix);
+    painted(geometry, p.colour, paintsAlpha(surface) ? opacity : null);
+    const bucket = pieces.get(key);
+    if (bucket) bucket.push(geometry);
+    else {
+      pieces.set(key, [geometry]);
+      groups.set(key, { surface, opacity });
+    }
+  }
+
+  const meshes: PaintedMesh[] = [];
+  for (const [key, list] of pieces) {
+    const group = groups.get(key);
+    if (!group) continue;
+    const geometry = list.length === 1 ? list[0] : mergeGeometries(list, false);
+    if (!geometry) continue;
+    if (list.length > 1) for (const g of list) g.dispose();
+    meshes.push({ key, ...group, geometry });
+  }
+  return meshes;
 }
 
 /** A world transform from a position and an XYZ Euler rotation. */

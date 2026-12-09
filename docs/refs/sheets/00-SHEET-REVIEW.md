@@ -1,0 +1,130 @@
+# The returned sheets, cell by cell — 9 December
+
+Ten unique sheets came back (two arrived twice). Every cell was checked
+against the slot list that asked for it. This file records what passed,
+what did not, and why — so a lane building from a sheet knows which
+cells it may trust.
+
+**Five sheets pass and are ready to build from. Two need a re-run. Three
+cells across the set break the no-logo / no-country rule and must not be
+reproduced in geometry whatever the sheet shows.**
+
+---
+
+## Pass — build from these
+
+### `batch-B-speech-containers.png` — 15 of 15
+Every container is empty, as asked. Tails, cloud, spiky shout, dashed
+whisper, scalloped, hexagonal, notched, banner and circle all present and
+distinct. No text anywhere, interiors clear enough to set two short lines
+of Baloo 2 in at runtime. Nothing to fix.
+
+### `batch-C-floor-marks.png` — 15 of 15
+All fifteen read top-down and all but three are radially symmetric, which
+is what the fixed 45-degree yaw needs. Correct order, including #15
+`sulking`.
+
+*One qualification for whoever builds these.* The slot list asked that
+the very centre of each mark be left clear or faint, because a raccoon
+stands there. Three marks fill their centre: #4 the cleaning spiral, #5
+the mess blotch, and #11 the game lattice. Build those three with the
+centre opened out, or they will read as a puddle under the character
+rather than a mark around them.
+
+Colours on the sheet are more saturated than `PALETTE`. That is fine —
+the sheet is a drawing guide. `packages/content/src/floorMarks.ts`
+already fixes the nine real colours, every one of them already in
+`PALETTE` or `PROPS`, so the set still costs nine instanced draw calls
+once and every copy after the first is free.
+
+### `batch-2B-townsfolk.png` — 20 of 20. The strongest sheet of the set.
+No raccoons, which was the rule that mattered most here. Build, height,
+age and bearing genuinely vary, so a crowd assembled from these will not
+read as cloned — which is the whole point, given `CrowdHeadShape` has
+three kinds and `CROWD_KINDS` four with no reference art until now.
+
+Two deliberate departures from the brief, both improvements: several
+figures are mid-action rather than in the one neutral pose, which reads
+better as crowd reference; and the dog has a collar but no lead, which
+matters not at all.
+
+### `batch-2D-park-and-square.png` — 20 of 20
+All twenty jobs answered. **The noticeboard at #12 came back genuinely
+blank** — no writing, no letter-like marks — which is the cell most
+likely to have failed. `recreation` is a `DistrictKind` with no instance;
+this is the sheet that unblocks it.
+
+### `batch-2E-clothes-worn.png` — 20 of 20
+The mannequin is identical and featureless in all twenty cells, no face,
+no species, so cut, drape and length read cleanly. No writing on any
+garment. This is the first time the five workwear ids in data have been
+drawn on a body at all.
+
+---
+
+## Re-run these two
+
+### `batch-A-reaction-marks-REDO.png`
+Three faults, one of them serious.
+
+**Cells 3 and 4 came back as literal typographic characters** — an "!"
+and a "?" set in a typeface, not drawn shapes. The slot list asked
+specifically for "a tapered bar above a dot — a shape, not a typographic
+character" and "a curved hook above a dot — again a drawn shape, not a
+letter". This is not pedantry: a glyph is a language and a language is a
+country, which is the rule `CLAUDE.md` §5 exists to hold, and it is the
+same question still open on the lift buttons and door numbers.
+
+Cell 14 is wrong: a rising signal arc, where the brief asked for three
+stacked curved lines like a closed eye turned up at the ends, meaning
+laughter. Cell 10 has five stars where the brief said four.
+
+### `batch-D-chip-icons-REDO.png`
+**The hands are human** — five fingers, human skin tone, in a game whose
+entire cast is raccoons. The brief allowed "simple mitten-shaped hand
+silhouettes" and got anatomical hands at cells 1, 6, 7 and 9.
+
+Cell 11, apologise, came back as an upward signal arc; the brief asked
+for a soft downward-curving crescent above a dot, which is a lowered brow
+and reads as contrition rather than connectivity. Cells 4 and 14 are also
+near-identical to each other.
+
+---
+
+## Three cells that must not be reproduced, whatever the sheet shows
+
+1. **`batch-2A` cell 20** — the waste bin carries a **recycling symbol**.
+   That is a real standardised mark. Build the bin without it.
+2. **`bonus-games-room-and-living`** — the dartboard carries a standard
+   board face. Invent a target, or leave the cell unbuilt.
+3. **`batch-2A` cell 2** — the drinks machine closely resembles a real
+   espresso machine type, where the brief asked for an invented one.
+   Loosen it when it becomes geometry.
+
+---
+
+## A style note that applies to 2A, 2D and both bonus sheets
+
+These four came back as glossy, soft-shadowed three-dimensional renders
+— specular highlights, ambient occlusion, the mobile-game-icon look —
+where the brief asked for flat matte colour with no gloss and no
+gradients. `docs/GRAPHICS.md` §0 governs and forbids that look.
+
+For a **reference sheet** this is tolerable, because every one of these
+becomes code-built geometry from `shapes.tsx` and we choose the materials
+ourselves. It is recorded here so that no lane mistakes these sheets for
+a colour or material target. Take the silhouette, the proportion and the
+kit list. Leave the rendering.
+
+---
+
+## The two bonus sheets
+
+`bonus-games-room-and-living.png` and `bonus-venue-entertainment.png`
+were not asked for by any slot list — the image model produced them on
+its own. They are genuinely useful: pool, darts, foosball, a jukebox, a
+popcorn machine, stage lighting, a rope barrier, a fireplace, a folding
+screen, beanbags and a clothes rail all serve directive 2 §12's indoor
+entertainment, which currently has a `DistrictKind` and no instance.
+
+Treat them as a found resource, subject to the same three rules above.

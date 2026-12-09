@@ -128,3 +128,30 @@ screen, beanbags and a clothes rail all serve directive 2 §12's indoor
 entertainment, which currently has a `DistrictKind` and no instance.
 
 Treat them as a found resource, subject to the same three rules above.
+
+---
+
+## Four more sheets — 9 December, evening
+
+- `2026-12-09-clothes-items.png`: fifteen garments as loose items (tee,
+  hoodie, knit jumper, denim jacket, raincoat, puffer, dungarees, apron,
+  hi-vis vest, shorts, jeans, track pants, cap, beanie, scarf). No
+  writing. **Build from:** Create Your Raccoon's Style and Accessories
+  rows, the wardrobe, and the clothing stall's stock.
+- `2026-12-09-tools-kit.png`: fifteen tools (hammer, two screwdrivers,
+  adjustable spanner, pliers, saw, tape measure, spirit level, drill,
+  toolbox, roller, paint tin, brush, step ladder, hose). No writing.
+  **Build from:** the hardware stall's stock, and tools the player
+  carries and uses on fix-it chores.
+- `2026-12-09-school-kit.png`: **reference only, with care.** It carries
+  baked words ("SCHOOL", "SCHOOL BUS", "ERASER", "TEST", "ABC") and a
+  globe showing real continents. None of that may be reproduced in
+  geometry or texture. Cut and colour are usable for a future school
+  place; the text is not.
+- `2026-12-09-glossy-icons-render-2.png`: a second render of the glossy
+  3D icon set (`batch-A-rerun-glyphs-STILL-TYPED.png`). The same twenty
+  symbols. The question mark, exclamation mark and X are typographic
+  glyphs; see the earlier note on that sheet.
+
+**Every sheet in this folder now has an owner building from it.** See
+`docs/HANDOFF.md` section 3.

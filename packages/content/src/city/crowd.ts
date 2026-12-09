@@ -367,10 +367,27 @@ export const CROWD = {
   /** Standing at a stall, waiting your turn. */
   queue: {
     maxLength: 5,
-    spacingMetres: 0.9,
+    spacingMetres: 1.5,
     serveMinutes: 7,
     /** How near a stall a near-tier person has to be to join the back. */
     joinMetres: 9,
+  },
+  /**
+   * Room between people, the last word on where anybody is drawn.
+   *
+   * The founder's street, 9 December, was a solid queue along the kerb with
+   * bodies inside bodies. Nobody stands closer than `minGapMetres` to
+   * anybody else, centre to centre; people standing within `knotMetres` of
+   * each other turn in to talk; and anybody standing on their own looks
+   * somewhere of their own within `idleTurnRadians` of their routine's way.
+   */
+  spacing: {
+    minGapMetres: 1.5,
+    passes: 12,
+    knotMetres: 2.6,
+    idleTurnRadians: 1.4,
+    /** How fast a gap opens: no faster than a slow walk. */
+    easeMetresPerSecond: 0.9,
   },
   /** Two people who know each other, stopping on the pavement. */
   talk: {
@@ -1032,6 +1049,12 @@ export const MOTION_LIFE = {
   shoulderTwist: 0.12,
   /** The head stays level while the body leans: share of the lean taken back. */
   headSteady: 0.6,
+  /**
+   * On the move, how much of the head's forward tip is taken back so the
+   * eyes look where the body goes. The generated walk and run clips carry
+   * the head bowed, and the founder saw the Boss walk looking at his feet.
+   */
+  headLevel: 0.9,
   /** A talker's hands move: radians on the forearm, and how fast. */
   talkGesture: 0.5,
   talkSeconds: 1.7,

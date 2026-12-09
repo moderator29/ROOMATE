@@ -108,6 +108,8 @@ const turn = new Quaternion();
 const axis = new Vector3();
 const left = new Vector3();
 const right = new Vector3();
+const headUp = new Vector3();
+const headTurn = new Quaternion();
 
 /** Turns a bone about an axis given in the world, whatever its parents are doing. */
 function turnInWorld(bone: Object3D | undefined, worldAxis: Vector3, angle: number): void {
@@ -174,6 +176,18 @@ export function applyLife(rig: LifeRig, state: LifeState, input: LifeInput): num
       turnInWorld(rig.fore[index], side, -Math.max(0, -swing) * (life.elbowSwing / life.armSwing));
     }
     lift = life.bounce * moving * (1 - Math.abs(s) - 0.5);
+  }
+
+  /*
+   * Eyes forward on the move: whatever forward tip the clip and the lean
+   * have put on the head is mostly taken back, measured off the head's own
+   * up axis (a rig's bones point along +Y towards their child).
+   */
+  if (moving > 0.01 && rig.head !== undefined) {
+    rig.head.getWorldQuaternion(headTurn);
+    headUp.set(0, 1, 0).applyQuaternion(headTurn);
+    const tip = Math.atan2(headUp.dot(forward), headUp.dot(UP));
+    turnInWorld(rig.head, side, -tip * life.headLevel * moving);
   }
 
   /* A look round, now and then, mostly while standing. */

@@ -64,6 +64,7 @@ import {
   type RoutinePose,
 } from './routine.js';
 import { weatherOnDay } from './weather.js';
+import { easeSpread, spaceOut, type SpreadOffset } from './spacing.js';
 
 export type CrowdTier = 'near' | 'middle' | 'far';
 export type CrowdActivity = 'walking' | 'standing' | 'queuing' | 'talking' | 'sitting';
@@ -167,6 +168,12 @@ export interface CrowdState {
   /** Citizen ids waiting at a station, front of the queue first. */
   readonly queues: Readonly<Record<string, readonly string[]>>;
   readonly rejoining: readonly Rejoin[];
+  /**
+   * How far each person is drawn from where their routine puts them, so
+   * nobody stands inside anybody else (`spacing.ts`). Eased step by step,
+   * never jumped: a gap opens at walking pace.
+   */
+  readonly spread: Readonly<Record<string, SpreadOffset>>;
   readonly rng: RngState;
 }
 
@@ -201,6 +208,7 @@ export function createCrowd(
     minds: [],
     queues: {},
     rejoining: [],
+    spread: {},
     rng: createRng(seedFromString(`${seed}:crowd`)),
   };
 }
@@ -822,8 +830,9 @@ export function stepCrowd(
     }
   }
 
+  const spaced = easeSpread(people, spaceOut(people, blocks), state.spread, input.dtSeconds);
   const snapshot: CrowdSnapshot = {
-    people,
+    people: spaced.people,
     flows: [...flows.entries()]
       .map(([wayId, count]) => ({ wayId, people: count }))
       .sort((a, b) => (a.wayId < b.wayId ? -1 : 1)),
@@ -845,6 +854,7 @@ export function stepCrowd(
       minds,
       queues: work.queues,
       rejoining: stillRejoining,
+      spread: spaced.spread,
       rng: work.rng,
     },
     snapshot,

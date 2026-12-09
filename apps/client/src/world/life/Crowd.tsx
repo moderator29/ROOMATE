@@ -44,7 +44,7 @@ import {
 import type { CrowdPerson } from '@roomate/sim';
 import { shadowGeometry, shadowMaterial } from './GroundShadow.tsx';
 import { FRAME, bakeFar } from './crowdBake.ts';
-import { castFor, farUrl, hashUnit, modelIndex } from './crowdCasting.ts';
+import { castAvoiding, farUrl, hashUnit, modelIndex } from './crowdCasting.ts';
 import { CrowdNear, type NearCrowd, type NearSlot } from './CrowdNear.tsx';
 import { perfStats } from '../../perf/stats.ts';
 
@@ -68,6 +68,9 @@ export function Crowd(props: CrowdProps): React.JSX.Element {
 }
 
 const FAR_URLS = CROWD_MODEL_IDS.map(farUrl);
+
+/** How close another person has to be to count as a neighbour when casting, metres. */
+const NEIGHBOUR_METRES = 3;
 
 /** Below this a person is blended from standing into the walk, m/s. */
 const WALK_BLEND = 0.35;
@@ -142,10 +145,20 @@ function CrowdDrawn({ peopleRef, capacity, viewerRef, rolesRef }: CrowdProps): R
       seen.add(person.id);
       let info = drawn.current.get(person.id);
       if (info === undefined) {
+        /* Nobody is cast as the raccoon already standing next to them. */
+        const nearby = new Set<CrowdModelId>();
+        for (const other of people) {
+          if (other.id === person.id) continue;
+          const cast = drawn.current.get(other.id);
+          if (cast === undefined) continue;
+          if (Math.hypot(other.x - person.x, other.z - person.z) <= NEIGHBOUR_METRES) {
+            nearby.add(cast.model);
+          }
+        }
         info = {
           facing: person.facing,
           phase: hashUnit(person.id) * CROWD_LOD.walkFrames,
-          model: castFor(person.id, roles.get(person.id)),
+          model: castAvoiding(person.id, roles.get(person.id), nearby),
         };
         drawn.current.set(person.id, info);
       }

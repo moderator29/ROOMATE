@@ -1,0 +1,136 @@
+/**
+ * Dev only: the accessory grid. Every modelled raccoon in a row, facing the
+ * camera, all wearing the one item `?weargrid=` names.
+ *
+ * A thing that shows on the cook and sinks into the Boss's fur is found
+ * here, one look along the row, before anybody buys it. A new raccoon joins
+ * the row the day its model is set in `packages/content`, so a fresh Meshy
+ * model is checked against every accessory without anybody remembering to.
+ * `tests/e2e/wear-grid.spec.ts` photographs it once per head and face item.
+ */
+
+import { Suspense, useEffect, useRef } from 'react';
+import { Canvas, useFrame, useThree } from '@react-three/fiber';
+import { PLAYABLE_CHARACTERS, garmentFor, wearableFor, type Outfit } from '@roomate/content';
+import { Box3, SkinnedMesh, type Object3D } from 'three';
+import { CharacterRig, useStaticMotion } from '../scene/CharacterRig.tsx';
+import { exposeStatsForDebug, perfStats } from '../perf/stats.ts';
+
+/** Metres between two raccoons in the row: one fluffy head's width and a gap. */
+const SPACING = 1.25;
+
+function Standing({
+  characterId,
+  x,
+  worn,
+}: {
+  readonly characterId: (typeof PLAYABLE_CHARACTERS)[number]['id'];
+  readonly x: number;
+  readonly worn: Outfit;
+}): React.JSX.Element {
+  /* Facing the camera, which stands on +Z looking back down the row. */
+  const motion = useStaticMotion(x, 0, 0);
+  return <CharacterRig characterId={characterId} motion={motion} worn={worn} />;
+}
+
+function Meter(): null {
+  const gl = useThree((state) => state.gl);
+  useEffect(exposeStatsForDebug, []);
+  useFrame(() => {
+    perfStats.drawCalls = gl.info.render.calls;
+    perfStats.triangles = gl.info.render.triangles;
+  });
+  return null;
+}
+
+/** What the grid found, for `tests/e2e/wear-grid.spec.ts` to read. */
+export interface WearGridCheck {
+  /** Raccoons in the row. */
+  readonly cast: number;
+  /** Worn things drawn, one per raccoon when all is well. */
+  readonly pieces: number;
+  /** Of those, how many touch a raccoon's body rather than hang in the air. */
+  readonly onBody: number;
+  /** Of those, how many have a size: a thing scaled to nothing is not worn. */
+  readonly sized: number;
+}
+
+declare global {
+  interface Window {
+    __wearGridCheck?: WearGridCheck;
+  }
+}
+
+const PIECE_BOX = new Box3();
+const BODY_BOX = new Box3();
+
+/**
+ * Every half second, checks that each worn thing touches the raccoon wearing
+ * it. A cap floating off the side of a head, or sunk into nothing, fails
+ * here before a person has to spot it in a screenshot.
+ */
+function Checker({ itemId }: { readonly itemId: string }): null {
+  const scene = useThree((state) => state.scene);
+  const since = useRef(0);
+  useFrame((_, dt) => {
+    since.current += dt;
+    if (since.current < 0.5) return;
+    since.current = 0;
+    const pieces: Object3D[] = [];
+    const bodies: Box3[] = [];
+    scene.traverse((child) => {
+      if (child.name === `worn-${itemId}`) pieces.push(child);
+      if (child instanceof SkinnedMesh) {
+        /* Skinned, so the box is the pose the raccoon is in, not its bind pose. */
+        child.computeBoundingBox();
+        if (child.boundingBox !== null)
+          bodies.push(child.boundingBox.clone().applyMatrix4(child.matrixWorld));
+      }
+    });
+    let onBody = 0;
+    let sized = 0;
+    for (const piece of pieces) {
+      PIECE_BOX.setFromObject(piece);
+      if (PIECE_BOX.isEmpty()) continue;
+      if (PIECE_BOX.max.x - PIECE_BOX.min.x > 0.02) sized += 1;
+      if (bodies.some((body) => BODY_BOX.copy(body).intersectsBox(PIECE_BOX))) onBody += 1;
+    }
+    window.__wearGridCheck = {
+      cast: PLAYABLE_CHARACTERS.length,
+      pieces: pieces.length,
+      onBody,
+      sized,
+    };
+  });
+  return null;
+}
+
+export function WearGrid({ itemId }: { readonly itemId: string }): React.JSX.Element {
+  const slot = wearableFor(itemId)?.slot ?? garmentFor(itemId)?.slot;
+  const worn: Outfit = slot === undefined ? {} : { [slot]: itemId };
+  const cast = PLAYABLE_CHARACTERS;
+  const half = ((cast.length - 1) * SPACING) / 2;
+  return (
+    <div style={{ height: '100%', background: '#cfdcc4' }} data-testid="wear-grid">
+      <Canvas
+        camera={{ position: [0, 1.6, cast.length * 1.2], fov: 38 }}
+        onCreated={({ camera }) => camera.lookAt(0, 0.9, 0)}
+      >
+        <Meter />
+        <Checker itemId={itemId} />
+        <ambientLight intensity={1.4} />
+        <directionalLight position={[2, 6, 5]} intensity={1.6} />
+        <Suspense fallback={null}>
+          {cast.map((character, i) => (
+            <Standing
+              key={character.id}
+              characterId={character.id}
+              x={i * SPACING - half}
+              worn={worn}
+            />
+          ))}
+        </Suspense>
+      </Canvas>
+    </div>
+  );
+}

@@ -263,3 +263,273 @@ const LOCAL = new Matrix4();
 const POSITION = new Vector3();
 const ROTATION = new Quaternion();
 const SCALE = new Vector3();
+
+const VERTEX = new Vector3();
+const TO_ROOT = new Matrix4();
+
+function quantile(values: number[], q: number): number {
+  if (values.length === 0) return 0;
+  values.sort((a, b) => a - b);
+  return values[Math.min(values.length - 1, Math.floor(values.length * q))] ?? 0;
+}
+
+/** How much of a skin weight on the spine makes a vertex part of the torso. */
+const TORSO_WEIGHT = 0.5;
+/** How far a garment may stretch or shrink to meet a body, on any axis. */
+const TORSO_STRETCH = { min: 0.6, max: 2.6 } as const;
+/** How much a garment stands proud of the fur it is measured against. */
+const TORSO_EASE = 1.22;
+
+export interface BodyFit {
+  /** From the spine joint to the middle of the garment's barrel, in the character's space. */
+  readonly centre: Vec3;
+  /** Multipliers on the garment as it is cut, to wrap this torso. */
+  readonly scale: Vec3;
+  /** The spine joint's turn when the torso was measured. See `HeadFit.bindTurn`. */
+  readonly bindTurn: Quaternion;
+}
+
+export interface BodyShell {
+  readonly halfWidth: number;
+  readonly halfDepth: number;
+  /** From the bottom of the hem to the top of the shoulders, as cut. */
+  readonly height: number;
+  /** From the bottom of the hem to the middle of the barrel, as cut. */
+  readonly hemToCentre: number;
+}
+
+const bodyCache = new WeakMap<object, BodyFit | null>();
+
+function firstSkinned(root: Object3D): SkinnedMesh | null {
+  let body: SkinnedMesh | null = null;
+  root.traverse((child) => {
+    if (body === null && child instanceof SkinnedMesh) body = child;
+  });
+  return body;
+}
+
+/**
+ * Where this raccoon's torso really is, read off the vertices its spine
+ * bones carry.
+ *
+ * A hooded top hung a fixed drop below the top of the chest sat on the
+ * Boss's shoulders like a collar and rode behind the slimmer raccoons'
+ * necks: every model has its own build and its own spine. So each is
+ * measured once, in the pose it stands in: the top and bottom of the torso,
+ * its width and its depth, and the garment is stretched to wrap that, fur
+ * and all. Cached per model geometry; the answer is relative to the spine
+ * joint, so it holds wherever the raccoon stands.
+ */
+export function bodyFit(root: Object3D, joint: Object3D, shell: BodyShell): BodyFit | null {
+  const mesh = firstSkinned(root);
+  if (mesh === null) return null;
+  const known = bodyCache.get(mesh.geometry);
+  if (known !== undefined) return known;
+
+  /* The spine and the hips: on these rigs the belly is carried by the hips. */
+  const spine = new Set<number>();
+  mesh.skeleton.bones.forEach((bone, i) => {
+    if (/spine|hips/i.test(bone.name)) spine.add(i);
+  });
+  const position = mesh.geometry.getAttribute('position');
+  const index = mesh.geometry.getAttribute('skinIndex');
+  const weight = mesh.geometry.getAttribute('skinWeight');
+  if (spine.size === 0 || position === undefined || index === undefined || weight === undefined) {
+    bodyCache.set(mesh.geometry, null);
+    return null;
+  }
+  root.updateMatrixWorld(true);
+  TO_ROOT.copy(root.matrixWorld).invert().multiply(mesh.matrixWorld);
+  LOCAL.copy(root.matrixWorld).invert().multiply(joint.matrixWorld);
+  const bindTurn = new Quaternion();
+  LOCAL.decompose(JOINT_AT, bindTurn, SCALE);
+
+  const xs: number[] = [];
+  const ys: number[] = [];
+  const zs: number[] = [];
+  for (let i = 0; i < position.count; i += 1) {
+    let w = 0;
+    for (let k = 0; k < 4; k += 1)
+      if (spine.has(index.getComponent(i, k))) w += weight.getComponent(i, k);
+    if (w < TORSO_WEIGHT) continue;
+    VERTEX.fromBufferAttribute(position, i);
+    mesh.applyBoneTransform(i, VERTEX).applyMatrix4(TO_ROOT);
+    xs.push(VERTEX.x);
+    ys.push(VERTEX.y);
+    zs.push(VERTEX.z);
+  }
+  if (xs.length < 20) {
+    bodyCache.set(mesh.geometry, null);
+    return null;
+  }
+  const low = quantile([...ys], 0.03);
+  const high = quantile([...ys], 0.97);
+  const left = quantile([...xs], 0.02);
+  const right = quantile([...xs], 0.98);
+  const back = quantile([...zs], 0.02);
+  const front = quantile([...zs], 0.98);
+  const clamp = (v: number): number =>
+    Number.isFinite(v) ? Math.min(TORSO_STRETCH.max, Math.max(TORSO_STRETCH.min, v)) : 1;
+  const tall = clamp((high - low) / shell.height);
+  const fit: BodyFit = {
+    centre: [
+      (left + right) / 2 - JOINT_AT.x,
+      low + shell.hemToCentre * tall - JOINT_AT.y,
+      (back + front) / 2 - JOINT_AT.z,
+    ],
+    scale: [
+      clamp(((right - left) / 2 / shell.halfWidth) * TORSO_EASE),
+      tall,
+      clamp(((front - back) / 2 / shell.halfDepth) * TORSO_EASE),
+    ],
+    bindTurn,
+  };
+  bodyCache.set(mesh.geometry, fit);
+  return fit;
+}
+
+/**
+ * The face width, at eye level in the character's own space, that the hats,
+ * phones and shades in `WornItems` were drawn at scale 1 for. Measured off
+ * the grid (`?weargrid=`): the cook's face, where they always fitted.
+ */
+const REFERENCE_HEAD_WIDTH = 0.4;
+/** How much of a skin weight makes a vertex part of the head. */
+const HEAD_WEIGHT = 0.5;
+/** How far down from the crown a hat sits, as a share of the head's height. */
+const HAT_SINK = 0.18;
+/** Eye level, as a share of the head's height above the head joint. */
+const EYE_LEVEL = 0.5;
+
+export interface HeadFit {
+  /** From the head joint to where a hat sits on the crown, in the character's space. */
+  readonly top: Vec3;
+  /** From the head joint to the front of the face at eye level. */
+  readonly eyes: Vec3;
+  /** How much bigger than the drawn-for head this one is: scales head and face things. */
+  readonly scale: number;
+  /**
+   * The head joint's turn, in the character's space, in the pose the
+   * offsets were measured in. A head thing turns with the head by however
+   * far the head has turned from this, so shades stay on a face that looks
+   * round and a cap stays on a head that nods.
+   */
+  readonly bindTurn: Quaternion;
+}
+
+const headCache = new WeakMap<object, HeadFit | null>();
+const JOINT_AT = new Vector3();
+
+/**
+ * Where this raccoon's head really is, read off the vertices its head bone
+ * carries.
+ *
+ * A fixed lift above the head joint was right for the cook and wrong for
+ * everybody else: the Boss's fur stands a hand proud of his skull, so a cap
+ * at the lift sank out of sight, and the Bill-Payer's head joint sits so far
+ * below his crown that his shades and headphones were drawn inside it. So
+ * each model is measured once, in the pose it stands in: the crown, the front of
+ * the face at eye level and the width of the head, relative to the head
+ * joint and in the character's own space. Cached per model geometry.
+ */
+export function headFit(root: Object3D, joint: Object3D): HeadFit | null {
+  const mesh = firstSkinned(root);
+  if (mesh === null) return null;
+  const known = headCache.get(mesh.geometry);
+  if (known !== undefined) return known;
+
+  const bone = mesh.skeleton.bones.indexOf(joint as (typeof mesh.skeleton.bones)[number]);
+  const position = mesh.geometry.getAttribute('position');
+  const index = mesh.geometry.getAttribute('skinIndex');
+  const weight = mesh.geometry.getAttribute('skinWeight');
+  if (bone < 0 || position === undefined || index === undefined || weight === undefined) {
+    headCache.set(mesh.geometry, null);
+    return null;
+  }
+  /*
+   * Measured in the pose the raccoon is standing in now, not the bind pose:
+   * the head vertices are skinned by the skeleton as it is, and the joint's
+   * turn is read off the same skeleton, so the offsets and the turn agree by
+   * construction whatever the rigger's bind matrices say.
+   */
+  root.updateMatrixWorld(true);
+  TO_ROOT.copy(root.matrixWorld).invert().multiply(mesh.matrixWorld);
+  LOCAL.copy(root.matrixWorld).invert().multiply(joint.matrixWorld);
+  const bindTurn = new Quaternion();
+  LOCAL.decompose(JOINT_AT, bindTurn, SCALE);
+
+  const xs: number[] = [];
+  const ys: number[] = [];
+  const zs: number[] = [];
+  for (let i = 0; i < position.count; i += 1) {
+    let w = 0;
+    for (let k = 0; k < 4; k += 1)
+      if (index.getComponent(i, k) === bone) w += weight.getComponent(i, k);
+    if (w < HEAD_WEIGHT) continue;
+    VERTEX.fromBufferAttribute(position, i);
+    mesh.applyBoneTransform(i, VERTEX).applyMatrix4(TO_ROOT);
+    xs.push(VERTEX.x);
+    ys.push(VERTEX.y);
+    zs.push(VERTEX.z);
+  }
+  if (xs.length < 20) {
+    headCache.set(mesh.geometry, null);
+    return null;
+  }
+  const crown = quantile([...ys], 0.97);
+  const base = JOINT_AT.y;
+  const tall = Math.max(0.05, crown - base);
+  const centreX = (quantile([...xs], 0.05) + quantile([...xs], 0.95)) / 2;
+  const centreZ = (quantile([...zs], 0.05) + quantile([...zs], 0.95)) / 2;
+  /* The front of the face at eye level, not the tip of the snout below it. */
+  const eyeY = base + tall * EYE_LEVEL;
+  const band: number[] = [];
+  const across: number[] = [];
+  for (let i = 0; i < ys.length; i += 1) {
+    if (Math.abs((ys[i] ?? 0) - eyeY) < tall * 0.12) {
+      band.push(zs[i] ?? 0);
+      across.push(xs[i] ?? 0);
+    }
+  }
+  /* Across the face at eye level, so the ears and the cheek tufts do not count. */
+  const width =
+    across.length > 0
+      ? quantile([...across], 0.85) - quantile([...across], 0.15)
+      : quantile([...xs], 0.85) - quantile([...xs], 0.15);
+  const front = band.length > 0 ? quantile(band, 0.92) : quantile([...zs], 0.9);
+  const scale =
+    (Number.isFinite(width) && width > 0 ? width : REFERENCE_HEAD_WIDTH) / REFERENCE_HEAD_WIDTH;
+  const fit: HeadFit = {
+    top: [centreX - JOINT_AT.x, crown - tall * HAT_SINK - base, centreZ - JOINT_AT.z],
+    eyes: [centreX - JOINT_AT.x, eyeY - base, front - JOINT_AT.z],
+    scale: Math.min(2.5, Math.max(0.6, scale)),
+    bindTurn,
+  };
+  headCache.set(mesh.geometry, fit);
+  return fit;
+}
+
+const TURNED = new Quaternion();
+const SHIFT = new Vector3();
+
+/**
+ * Hang a thing on a measured head or torso: at the joint, turned by however
+ * far the joint has turned since it was measured, with the measured offset
+ * turned the same way.
+ */
+export function followHead(
+  joint: Object3D,
+  root: Object3D,
+  piece: Object3D,
+  fit: { readonly bindTurn: Quaternion },
+  offset: Vector3,
+): void {
+  joint.updateWorldMatrix(true, false);
+  root.updateWorldMatrix(true, false);
+  LOCAL.copy(root.matrixWorld).invert().multiply(joint.matrixWorld);
+  LOCAL.decompose(POSITION, ROTATION, SCALE);
+  TURNED.copy(fit.bindTurn).invert().premultiply(ROTATION);
+  piece.quaternion.copy(TURNED);
+  SHIFT.copy(offset).applyQuaternion(TURNED);
+  piece.position.copy(POSITION).add(SHIFT);
+}

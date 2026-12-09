@@ -42,6 +42,7 @@ import {
   type Object3D,
 } from 'three';
 import {
+  GARMENT_FIT,
   PROPS,
   SLOT_SOCKET,
   garmentFor,
@@ -49,7 +50,17 @@ import {
   type Outfit,
   type WearSlot,
 } from '@roomate/content';
-import { characterFit, followJoint, mountFor, type SocketMount } from './wearSockets.ts';
+import {
+  characterFit,
+  followHead,
+  followJoint,
+  headFit,
+  mountFor,
+  bodyFit,
+  type BodyFit,
+  type HeadFit,
+  type SocketMount,
+} from './wearSockets.ts';
 import { garmentGeometry } from './garmentShapes.ts';
 import { fuseGeometry } from './mergeParts.ts';
 
@@ -92,8 +103,7 @@ function matte(colour: string): MeshLambertMaterial {
 const SHAPE = {
   /* A flat cap: a shallow dome and a stubby peak over the brow. Sized
      against the raccoon's head, which is wide and full of fur. */
-  capCrown: (): BufferGeometry =>
-    new SphereGeometry(0.18, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2),
+  capCrown: (): BufferGeometry => new SphereGeometry(0.18, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2),
   capPeak: (): BufferGeometry => {
     const peak = new BoxGeometry(0.26, 0.025, 0.14);
     peak.translate(0, 0.008, 0.16);
@@ -294,6 +304,18 @@ interface PieceProps {
 }
 
 /**
+ * The body garments' shell as `garmentShapes.ts` cuts it: a barrel
+ * `halfHeight` either side of its middle and a shoulder dome on top, 0.62 of
+ * nine tenths of its half-width tall.
+ */
+const BODY_SHELL = {
+  halfWidth: GARMENT_FIT.body.halfWidth,
+  halfDepth: GARMENT_FIT.body.halfDepth,
+  height: GARMENT_FIT.body.halfHeight * 2 + GARMENT_FIT.body.halfWidth * 0.9 * 0.62,
+  hemToCentre: GARMENT_FIT.body.halfHeight,
+} as const;
+
+/**
  * One worn thing, following its socket.
  *
  * The mount is worked out once — a joint lookup is a tree walk — and then
@@ -322,6 +344,10 @@ function WornPiece({ itemId, slot, root }: PieceProps): React.JSX.Element {
    * model is seated or the player changes their build.
    */
   const fit = useRef(1);
+  /* Head and face things sit on this raccoon's own measured head, not a fixed lift. */
+  const head = useRef<HeadFit | null>(null);
+  const onHead = socket === 'head-top' || socket === 'eyes';
+  const torso = useRef<BodyFit | null>(null);
   const since = useRef(99);
   const away = useRef(new Vector3());
 
@@ -334,12 +360,49 @@ function WornPiece({ itemId, slot, root }: PieceProps): React.JSX.Element {
       fit.current = characterFit(root);
       piece.scale.setScalar(fit.current);
       if (mount.current.joint === null) mount.current = mountFor(root, socket);
+      const joint = mount.current.joint;
+      head.current = onHead && joint !== null ? headFit(root, joint) : null;
+      if (head.current !== null) piece.scale.setScalar(head.current.scale);
+      /* A top wraps the torso this raccoon really has, fur and all. */
+      torso.current =
+        slot === 'body' && Piece === undefined && joint !== null
+          ? bodyFit(root, joint, BODY_SHELL)
+          : null;
+      if (torso.current !== null) piece.scale.set(...torso.current.scale);
     }
-    const offset = away.current.set(...mount.current.offset).multiplyScalar(fit.current);
+    if (torso.current !== null && mount.current.joint !== null) {
+      followHead(
+        mount.current.joint,
+        root,
+        piece,
+        torso.current,
+        away.current.set(...torso.current.centre),
+      );
+      return;
+    }
+    const measured =
+      head.current === null ? null : socket === 'eyes' ? head.current.eyes : head.current.top;
+    const offset =
+      measured === null
+        ? away.current.set(...mount.current.offset).multiplyScalar(fit.current)
+        : away.current.set(...measured);
+    /* A cut hat is drawn sunk onto its pivot; on a measured crown it rides that sink back up. */
+    if (
+      measured !== null &&
+      socket === 'head-top' &&
+      Piece === undefined &&
+      head.current !== null
+    ) {
+      offset.y += GARMENT_FIT.hat.sink * head.current.scale;
+    }
     if (mount.current.joint === null) {
       // No joint answered, so it hangs at a measured height instead and does
       // not animate. Still worn, still visible, still obviously bought.
       piece.position.copy(offset);
+      return;
+    }
+    if (head.current !== null) {
+      followHead(mount.current.joint, root, piece, head.current, offset);
       return;
     }
     followJoint(

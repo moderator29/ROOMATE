@@ -24,6 +24,11 @@ const RoomPreview = lazy(async () => {
   return { default: module.RoomPreview };
 });
 
+const WearGrid = lazy(async () => {
+  const module = await import('../dev/WearGrid.tsx');
+  return { default: module.WearGrid };
+});
+
 const FlatGame = lazy(async () => {
   const module = await import('../game/FlatGame.tsx');
   return { default: module.FlatGame };
@@ -35,6 +40,14 @@ export function App(): React.JSX.Element {
 
   if (query.has('viewer')) {
     return <CharacterTestScreen />;
+  }
+
+  if (isDev && query.has('weargrid')) {
+    return (
+      <Suspense fallback={<SceneLoading />}>
+        <WearGrid itemId={query.get('weargrid') ?? ''} />
+      </Suspense>
+    );
   }
 
   if (isDev && query.has('room')) {

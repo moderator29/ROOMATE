@@ -32,6 +32,7 @@ import {
   CHARACTER_HEIGHT_M,
   applyNormalisation,
   measureNormalisation,
+  type Normalisation,
 } from '../normaliseCharacter.ts';
 import { PauseWhenHidden } from '../../perf/PauseWhenHidden.tsx';
 import { useRouter } from '../../state/router.ts';
@@ -44,6 +45,19 @@ import { applyPose, breathAt, resolvePose, settleAt, weightShiftAt } from './idl
 
 /** Frames to let the mixer pose the skeleton before it is measured. */
 const SEAT_AFTER_FRAMES = 3;
+/**
+ * Frames the raccoon is measured over before he is seated.
+ *
+ * One measurement was a lottery. A skinned bounding box is the pose the
+ * mixer happens to have the skeleton in on that frame, and the idle clip
+ * crouches and leans: measured mid-crouch the raccoon reads short, and the
+ * normalisation then scales him *up* to make him 1.1 m again. That is how
+ * the same model came out correctly framed in one canvas and three times
+ * life size in the next — the founder's "character showcase" note on
+ * 2026-12-09 was this bug, not the camera. Measuring over half a second and
+ * keeping the tallest reading takes the clip's crouch out of the answer.
+ */
+const SEAT_OVER_FRAMES = 18;
 const GIVE_UP_AFTER_FRAMES = 90;
 
 /** Shared between the pointer handlers and the render loop. */
@@ -69,6 +83,21 @@ export interface StageStats {
   readonly triangles: number;
   readonly clips: readonly string[];
 }
+
+/**
+ * Where the camera stands, worked out from the raccoon's own height.
+ *
+ * He fills `lens.fill` of the canvas, whatever that canvas is: the field of
+ * view is vertical, so a wide landscape panel and a narrow one frame him the
+ * same way and only the room either side of him changes.
+ */
+const LENS = {
+  eye: CHARACTER_HEIGHT_M * (STAGE_SHOW.lens.eyeLine + STAGE_SHOW.lens.lift),
+  distance:
+    CHARACTER_HEIGHT_M /
+    STAGE_SHOW.lens.fill /
+    (2 * Math.tan(((STAGE_SHOW.lens.fov / 2) * Math.PI) / 180)),
+} as const;
 
 /** How far into the settle the stage is: the ground fades up with the model. */
 type Settle = { current: number };
@@ -108,6 +137,8 @@ function Model({
     setMounted(true);
   }, []);
   const frames = useRef(0);
+  /** The tallest reading so far: the raccoon standing, not mid-crouch. */
+  const tallest = useRef<Normalisation | null>(null);
   const landedAt = useRef(0);
   /** False until the raccoon has taken his opening angle without easing into it. */
   const aimed = useRef(false);
@@ -161,8 +192,12 @@ function Model({
       frames.current += 1;
       if (frames.current >= SEAT_AFTER_FRAMES) {
         const n = measureNormalisation(group, CHARACTER_HEIGHT_M);
-        if ((n.posed && n.measuredHeight > 0.3) || frames.current > GIVE_UP_AFTER_FRAMES) {
-          applyNormalisation(group, n);
+        const usable = n.posed && n.measuredHeight > 0.3;
+        if (usable && (tallest.current === null || n.measuredHeight > tallest.current.measuredHeight))
+          tallest.current = n;
+        const enough = frames.current >= SEAT_OVER_FRAMES || frames.current > GIVE_UP_AFTER_FRAMES;
+        if (enough && (tallest.current !== null || usable)) {
+          applyNormalisation(group, tallest.current ?? n);
           seated.current = true;
           landedAt.current = state.clock.elapsedTime;
         }
@@ -282,12 +317,12 @@ export function RaccoonStage({
 
   return (
     <Canvas
-      camera={{ position: [0, 0.66, 2.7], fov: 32 }}
+      camera={{ position: [0, LENS.eye, LENS.distance], fov: STAGE_SHOW.lens.fov }}
       dpr={[1, 2]}
       gl={{ antialias: true, alpha: true }}
       frameloop={animated ? 'always' : 'demand'}
       onCreated={({ camera }) => {
-        camera.lookAt(0, CHARACTER_HEIGHT_M * 0.5, 0);
+        camera.lookAt(0, CHARACTER_HEIGHT_M * STAGE_SHOW.lens.eyeLine, 0);
       }}
     >
       <PauseWhenHidden resting={animated ? 'always' : 'demand'} />

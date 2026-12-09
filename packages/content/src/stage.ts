@@ -181,12 +181,35 @@ export const STAGE_MATERIAL = {
  * whatever angle the screen asks for.
  */
 export const STAGE_FACING: Record<string, number> = {
-  boss: 0.4,
+  /*
+   * A shade off square, so the shoulders read as a three-quarter rather
+   * than a passport photograph. It was 0.4 — far enough round that the
+   * showcase was showing the founder a cheek.
+   */
+  boss: 0.14,
   billpayer: 0,
   freeloader: 0,
 };
 
 export const STAGE_SHOW = {
+  /**
+   * The product shot's lens, as fractions of the raccoon rather than as
+   * metres.
+   *
+   * The studio camera used to be three hard numbers — a position, a target
+   * and a field of view — worked out when a raccoon was 1.1 m tall. He is
+   * `CAMERA_READABILITY.characterHeight` tall now, which is 1.6, and nobody
+   * moved the camera: the frame held 1.58 m of world, so every raccoon on
+   * every stage in the game stood taller than the picture and was cut off
+   * at the knees and the ears. The founder photographed it twice on
+   * 2026-12-09. The stage now works the lens out from the contract, so a
+   * raccoon who grows again cannot outgrow his own showcase.
+   *
+   * `fill` is how much of the canvas height he takes, `eyeLine` is where
+   * the camera looks as a fraction of his height, and `lift` is how far
+   * above that line the camera itself sits.
+   */
+  lens: { fov: 32, fill: 0.74, eyeLine: 0.5, lift: 0.06 },
   /** Canvases shorter than this are picker cards: they get no sweep. */
   sweepMinHeight: 280,
   /** The settle on entry, in milliseconds, and how far he rises into it. */
@@ -222,24 +245,43 @@ export interface PoseBone {
  * pose at all.
  */
 export const STAGE_POSES: Record<string, readonly PoseBone[]> = {
-  /** Runs the flat, pays for none of it: weight back, chest open, chin up. */
+  /**
+   * Runs the flat, pays for none of it: chest open, shoulders back.
+   *
+   * The lean used to be three times this and the head was thrown back with
+   * it. Two things went wrong on every stage he stood on. His face pointed
+   * at the ceiling, so the showcase showed the underside of a jaw — the
+   * founder circled exactly that on 2026-12-09, "why is the character
+   * showcase showing like its head is not showing, supposed to face front".
+   * And a raccoon leaning that far back *measures* shorter, so the stage's
+   * normalisation scaled him up to compensate and cropped his legs out of
+   * frame. The attitude now lives in the shoulders and the arms, where it
+   * costs neither his face nor his feet.
+   */
   boss: [
-    { bone: 'mixamorig:Hips', x: 0.1 },
-    { bone: 'mixamorig:Spine', x: -0.13 },
-    { bone: 'mixamorig:Spine1', x: -0.1 },
-    { bone: 'mixamorig:Neck', x: -0.12 },
-    { bone: 'mixamorig:Head', x: -0.16 },
-    { bone: 'mixamorig:LeftShoulder', z: -0.14 },
-    { bone: 'mixamorig:RightShoulder', z: 0.14 },
-    { bone: 'mixamorig:LeftArm', z: -0.22 },
-    { bone: 'mixamorig:RightArm', z: 0.22 },
+    { bone: 'mixamorig:Hips', x: 0.02 },
+    { bone: 'mixamorig:Spine', x: -0.03 },
+    { bone: 'mixamorig:Spine1', x: -0.02 },
+    /*
+     * The Boss's file was generated with his head thrown most of the way
+     * back — about forty degrees of it — so every stage in the game showed
+     * the underside of his jaw. These two bring his chin down to level. The
+     * fault is in the model and should be fixed at source; until then it is
+     * corrected here, where the other two characters need nothing.
+     */
+    { bone: 'mixamorig:Neck', x: 0.28 },
+    { bone: 'mixamorig:Head', x: 0.82 },
+    { bone: 'mixamorig:LeftShoulder', z: -0.1 },
+    { bone: 'mixamorig:RightShoulder', z: 0.1 },
+    { bone: 'mixamorig:LeftArm', z: -0.12 },
+    { bone: 'mixamorig:RightArm', z: 0.12 },
   ],
-  /** Carries the flat: braced, arms in, shoulders up, head a shade down. */
+  /** Carries the flat: braced, arms in, shoulders up, chin level. */
   billpayer: [
     { bone: 'mixamorig:Spine', x: 0.06 },
     { bone: 'mixamorig:Spine1', x: 0.05 },
-    { bone: 'mixamorig:Neck', x: 0.08 },
-    { bone: 'mixamorig:Head', x: 0.05 },
+    { bone: 'mixamorig:Neck', x: 0.04 },
+    { bone: 'mixamorig:Head', x: 0 },
     { bone: 'mixamorig:LeftShoulder', z: 0.16 },
     { bone: 'mixamorig:RightShoulder', z: -0.16 },
     { bone: 'mixamorig:LeftArm', z: 0.3 },
@@ -247,15 +289,21 @@ export const STAGE_POSES: Record<string, readonly PoseBone[]> = {
     { bone: 'mixamorig:LeftForeArm', y: -0.35 },
     { bone: 'mixamorig:RightForeArm', y: 0.35 },
   ],
-  /** Does nothing, ever: slouched, hips out, head lolling, arms hanging. */
+  /**
+   * Does nothing, ever: weight on one hip, arms hanging.
+   *
+   * Half the slouch it had. A lean is character; a lean this far folded him
+   * over his own belly and read, in the founder's word on 2026-12-09, as
+   * gibberish. He still stands off one hip — he is just standing.
+   */
   freeloader: [
-    { bone: 'mixamorig:Hips', z: 0.11, x: -0.08 },
-    { bone: 'mixamorig:Spine', x: 0.14, z: -0.08 },
-    { bone: 'mixamorig:Spine1', x: 0.1, z: -0.05 },
-    { bone: 'mixamorig:Neck', x: 0.12, z: 0.07 },
-    { bone: 'mixamorig:Head', x: 0.1, z: 0.1 },
-    { bone: 'mixamorig:LeftArm', z: -0.1, x: 0.18 },
-    { bone: 'mixamorig:RightArm', z: 0.1, x: 0.18 },
+    { bone: 'mixamorig:Hips', z: 0.07, x: -0.04 },
+    { bone: 'mixamorig:Spine', x: 0.06, z: -0.05 },
+    { bone: 'mixamorig:Spine1', x: 0.04, z: -0.03 },
+    { bone: 'mixamorig:Neck', x: 0.02, z: 0.05 },
+    { bone: 'mixamorig:Head', x: -0.02, z: 0.06 },
+    { bone: 'mixamorig:LeftArm', z: -0.08, x: 0.12 },
+    { bone: 'mixamorig:RightArm', z: 0.08, x: 0.12 },
   ],
 };
 

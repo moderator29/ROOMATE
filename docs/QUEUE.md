@@ -17,9 +17,12 @@ unclaimed item on this queue.
 
 | Lane | Work | Owns |
 |---|---|---|
-| 1 | Venues and world props built from the passed sheets: social venue kit (2A), park and square (2D), games room, venue entertainment | `packages/world`, `scene/props`, `client/src/world` |
-| 2 | Character presence: street at 9.1% to the 20-30% band, portrait-first camera test, flat furnished for a human, clipped "Doing now" card | `scene/camera*`, `normaliseCharacter.ts`, `palette.ts`, flat furniture |
-| 3 | Expression and feel: speech containers (B), floor marks (C), chip icons (D), fridge interaction, feedback on every interaction | `client/src/hud`, `interactions.ts`, `sim/interact` |
+| 4 | Account screens and the money screens wired to the real economy | `client/src/auth`, `screens/account`, `lib/coin.ts`, `vite.config.ts`, `tests/e2e/account*` |
+| 5 | Market Row back under its draw-call budget: 58 to under 40 | `packages/world`, `packages/content/src/city`, `client/src/world`, `scene/props`, `tests/e2e/street-shots.spec.ts` |
+| 6 | A bubble at the top right kept clear of the pause button | `client/src/overlay`, `hud/SpeechLayer.tsx`, `hud/Nameplates.tsx`, `ui/SpeechBubble.module.css` |
+
+Lanes 1 to 3 have reported and their work is landed. The two items at the top
+of the queue below are claimed by lanes 5 and 6 and are being worked now.
 
 ---
 

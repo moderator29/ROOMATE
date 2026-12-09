@@ -25,6 +25,13 @@ unclaimed item on this queue.
 
 ## Queued, in priority order
 
+0. **A bubble at the top right slides behind the pause button.** Seen at
+   780x360 in `docs/screens/expression/pair-answer-780x360.png`: the shout
+   bubble's last word is covered by the pause control. `overlay/anchorFit.ts`
+   clamps a world anchor to the screen edge only; it knows nothing of the
+   controls on the edges. The chips learned this the hard way and now keep a
+   284px rail (`hud/PairChips.tsx`). The clamp is shared with the nameplates,
+   so the fix is a per-caller inset rather than a wider `MARGIN`.
 1. **Migration drift is dangerous.** Nine migrations are live on the Supabase
    project; one migration file exists in `supabase/migrations/`. The repo
    cannot rebuild the database. Dump all nine to files, including one that

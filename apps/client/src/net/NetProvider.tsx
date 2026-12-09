@@ -17,13 +17,19 @@ import type {
   PhraseId,
   Reach,
   ReportReasonId,
+  Pose,
+  PoseIntent,
+  RtcSignalIntent,
   SimEvent,
+  VoiceMime,
 } from '@roomate/shared';
 import { HouseConnection, openHouse, type NetPlayer, type OpenHouse } from './connection.ts';
 import { SnapshotBuffer } from './snapshots.ts';
 import type { PendingInput } from './reconcile.ts';
 import { useNetStore } from './store.ts';
 import { rememberRoomInUrl } from './config.ts';
+import { forgetChat, hearLine, hearVoice } from '../hud/chat/feed.ts';
+import { liveSignals } from '../hud/chat/liveSignals.ts';
 
 export interface RemoteRaccoon {
   readonly sessionId: string;
@@ -43,6 +49,21 @@ export interface NetSender {
   readonly sendGift: (to: string, giftId: GiftId) => void;
   readonly sendReach: (openTo: Reach) => void;
   readonly sendReport: (about: string, reasonId: ReportReasonId) => void;
+  readonly sendChat: (text: string) => void;
+  readonly sendVoice: (clip: { mime: VoiceMime; durationMs: number; data: Uint8Array }) => void;
+  readonly sendChatPrefs: (prefs: { text: boolean; voice: boolean; live: boolean }) => void;
+  readonly sendMute: (about: string, on: boolean) => void;
+  readonly sendLiveMic: (on: boolean) => void;
+  readonly sendRtcSignal: (signal: RtcSignalIntent) => void;
+  /** Where this player's own raccoon is. Only the shipped game sends it. */
+  readonly sendPose: (intent: PoseIntent) => void;
+  /** Coin to the raccoon in front of you, through the server and Supabase. */
+  readonly sendCoin: (intent: {
+    requestId: string;
+    to: string;
+    amountMinor: number;
+    accessToken: string;
+  }) => void;
 }
 
 export interface NetHandle {
@@ -59,6 +80,11 @@ export interface NetHandle {
 
 const NetContext = createContext<NetHandle | null>(null);
 
+/** The connection when there is one, for pieces the offline game also draws. */
+export function useOptionalNet(): NetHandle | null {
+  return useContext(NetContext);
+}
+
 export function useNet(): NetHandle {
   const handle = useContext(NetContext);
   if (!handle) throw new Error('useNet must be used inside <NetProvider>');
@@ -68,8 +94,19 @@ export function useNet(): NetHandle {
 export interface NetProviderProps {
   readonly name: string;
   readonly characterId: CharacterId;
-  /** A code joins that flat; null opens a new one. */
+  /** A code joins that flat; null opens a new one. Ignored when `area` is set. */
   readonly code: string | null;
+  /** A shared public place to stand in, instead of a flat. */
+  readonly area?: string;
+  /** Where the raccoon stands as it walks in. */
+  readonly pose?: Pose;
+  /**
+   * No room at all: the flat played alone. The provider stays mounted, so
+   * turning it on later never remounts the game under it.
+   */
+  readonly off?: boolean;
+  /** Reads the player's Supabase token at join time, or null for a guest. */
+  readonly token?: () => Promise<string | null>;
   readonly children: React.ReactNode;
 }
 
@@ -77,8 +114,20 @@ export function NetProvider({
   name,
   characterId,
   code,
+  area,
+  pose,
+  token,
+  off = false,
   children,
 }: NetProviderProps): React.JSX.Element {
+  /*
+   * Read through a ref so a pose that changes every frame never re-runs the
+   * join: only the place, the code and the raccoon do.
+   */
+  const poseRef = useRef(pose);
+  poseRef.current = pose;
+  const tokenRef = useRef(token);
+  tokenRef.current = token;
   const authoritative = useRef({ x: 0, z: 0, facing: 0, speed: 0, seq: 0, known: false });
   const pending = useRef<PendingInput[]>([]);
   const remotes = useRef(new Map<string, RemoteRaccoon>());
@@ -118,6 +167,10 @@ export function NetProvider({
 
   useEffect(() => {
     const store = useNetStore.getState();
+    if (off) {
+      store.setStatus('idle');
+      return undefined;
+    }
     const connection = new HouseConnection({
       onStatus: (status, failure) => {
         if (live.current !== connection) return;
@@ -181,6 +234,7 @@ export function NetProvider({
             isYou: player.sessionId === selfId,
             coinsMinor: player.coinsMinor,
             openTo: player.openTo,
+            liveMic: player.liveMic,
           })),
         );
         if (view.code) {
@@ -200,27 +254,66 @@ export function NetProvider({
         if (live.current !== connection) return;
         useNetStore.getState().setRefused(refused);
       },
+      onChat: (line) => {
+        if (live.current !== connection) return;
+        hearLine(line, connection.sessionId);
+      },
+      onVoice: (note) => {
+        if (live.current !== connection) return;
+        hearVoice(note, connection.sessionId);
+      },
+      onRtcSignal: (signal) => {
+        if (live.current !== connection) return;
+        liveSignals.emit(signal);
+      },
+      onIceServers: (servers) => {
+        if (live.current !== connection) return;
+        liveSignals.setIceServers(servers);
+      },
+      onCoinResult: (result) => {
+        if (live.current !== connection) return;
+        useNetStore.getState().setCoinResult(result);
+      },
+      onCoinReceived: (received) => {
+        if (live.current !== connection) return;
+        useNetStore.getState().setCoinReceived(received);
+      },
     });
 
     live.current = connection;
     store.setStatus('connecting');
-    const rejoin = code ?? joined.current;
-    if (rejoin === null) {
-      if (house.current?.key !== attempt) {
-        const promise = openHouse();
-        /*
-         * Parked, not awaited: the connection reports the failure and the
-         * player gets a screen with a retry. Without this an unhandled
-         * rejection would also shout in the console about a failure that is
-         * already handled.
-         */
-        promise.catch(() => undefined);
-        house.current = { key: attempt, promise };
+    const begin = async (): Promise<void> => {
+      const accessToken = (await tokenRef.current?.().catch(() => null)) ?? null;
+      if (live.current !== connection) return;
+      const fields = {
+        name,
+        characterId,
+        ...(poseRef.current === undefined ? {} : { pose: poseRef.current }),
+        ...(accessToken === null ? {} : { accessToken }),
+      };
+      if (area !== undefined) {
+        await connection.join({ create: false, area, ...fields });
+        return;
       }
-      void connection.join({ create: true, house: house.current.promise, name, characterId });
-    } else {
-      void connection.join({ create: false, code: rejoin, name, characterId });
-    }
+      const rejoin = code ?? joined.current;
+      if (rejoin === null) {
+        if (house.current?.key !== attempt) {
+          const promise = openHouse();
+          /*
+           * Parked, not awaited: the connection reports the failure and the
+           * player gets a screen with a retry. Without this an unhandled
+           * rejection would also shout in the console about a failure that
+           * is already handled.
+           */
+          promise.catch(() => undefined);
+          house.current = { key: attempt, promise };
+        }
+        await connection.join({ create: true, house: house.current.promise, ...fields });
+      } else {
+        await connection.join({ create: false, code: rejoin, ...fields });
+      }
+    };
+    void begin();
 
     return () => {
       // Each mount owns its own connection, so React's development
@@ -230,9 +323,11 @@ export function NetProvider({
       pending.current = [];
       // The roster belongs to the connection that is going away.
       useNetStore.getState().setRoommates([]);
+      // And so does everything that was said in it.
+      forgetChat();
       void connection.leave();
     };
-  }, [attempt, code, name, characterId]);
+  }, [attempt, code, area, off, name, characterId]);
 
   const handle = useMemo<NetHandle>(
     () => ({
@@ -244,6 +339,14 @@ export function NetProvider({
         sendGift: (to, giftId) => live.current?.sendGift(to, giftId),
         sendReach: (openTo) => live.current?.sendReach(openTo),
         sendReport: (about, reasonId) => live.current?.sendReport(about, reasonId),
+        sendChat: (text) => live.current?.sendChat(text),
+        sendVoice: (clip) => live.current?.sendVoice(clip),
+        sendChatPrefs: (prefs) => live.current?.sendChatPrefs(prefs),
+        sendMute: (about, on) => live.current?.sendMute(about, on),
+        sendLiveMic: (on) => live.current?.sendLiveMic(on),
+        sendRtcSignal: (signal) => live.current?.sendRtcSignal(signal),
+        sendPose: (intent) => live.current?.sendPose(intent),
+        sendCoin: (intent) => live.current?.sendCoin(intent),
       },
       authoritative,
       pending,

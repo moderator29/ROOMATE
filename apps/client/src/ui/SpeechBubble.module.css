@@ -195,3 +195,95 @@
   border-right-style: dashed;
   border-bottom-style: dashed;
 }
+
+/*
+ * A voice note: five bars beside the label. They stand at rest heights until
+ * the clip plays, then rise and fall out of step with each other, which is
+ * what a voice looks like at a glance — and is the cue that the sound you
+ * are hearing is coming from this raccoon and not another.
+ */
+.voice {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+}
+
+.wave {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 20px;
+}
+
+.wave i {
+  display: block;
+  width: 4px;
+  height: 100%;
+  border-radius: var(--radius-pill);
+  background: var(--c-ink);
+  transform: scaleY(0.35);
+  transform-origin: center;
+}
+
+.wave i:nth-child(2),
+.wave i:nth-child(4) {
+  transform: scaleY(0.6);
+}
+
+.wave i:nth-child(3) {
+  transform: scaleY(0.8);
+}
+
+.waving i {
+  background: var(--c-violet);
+  animation: talk var(--dur-pulse) var(--ease-io) infinite;
+}
+
+.waving i:nth-child(2) {
+  animation-delay: calc(var(--dur-pulse) * -0.2);
+}
+
+.waving i:nth-child(3) {
+  animation-delay: calc(var(--dur-pulse) * -0.55);
+}
+
+.waving i:nth-child(4) {
+  animation-delay: calc(var(--dur-pulse) * -0.35);
+}
+
+.waving i:nth-child(5) {
+  animation-delay: calc(var(--dur-pulse) * -0.75);
+}
+
+@keyframes talk {
+  0%,
+  100% {
+    transform: scaleY(0.3);
+  }
+
+  30% {
+    transform: scaleY(1);
+  }
+
+  60% {
+    transform: scaleY(0.5);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .waving i {
+    animation: none;
+    transform: scaleY(0.8);
+  }
+}
+
+/*
+ * Cell 3 of the speech-container sheet, the oval: kept for a voice note, so
+ * a line that is being heard never looks like a line that is being read.
+ * A round box with its tail, wider padding to keep the waveform clear of
+ * the curve.
+ */
+.voiceShape {
+  border-radius: 50% / 50%;
+  padding: var(--s-2) var(--s-5);
+}

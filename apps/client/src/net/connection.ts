@@ -24,6 +24,25 @@ import {
   type ReportReasonId,
   type SimEvent,
   type SocialRefused,
+  CHAT_WIRE,
+  chatLineSchema,
+  voiceNoteSchema,
+  type ChatLine,
+  type VoiceMime,
+  type VoiceNote,
+  iceServersSchema,
+  rtcSignalSchema,
+  type IceServers,
+  type RtcSignal,
+  type RtcSignalIntent,
+  PLACE_ROOM,
+  PRESENCE_MESSAGE,
+  coinReceivedSchema,
+  coinResultSchema,
+  type CoinReceived,
+  type CoinResult,
+  type Pose,
+  type PoseIntent,
 } from '@roomate/shared';
 import { serverUrl } from './config.ts';
 
@@ -48,6 +67,8 @@ export interface NetPlayer {
   readonly coinsMinor: number;
   /** Who they will hear from, as the server holds it. */
   readonly openTo: Reach;
+  /** True while their microphone is on for live voice. */
+  readonly liveMic: boolean;
 }
 
 export interface FridgeView {
@@ -85,11 +106,27 @@ export interface ConnectionHandlers {
    * nobody else in the flat is told that somebody was refused.
    */
   readonly onSocialRefused: (refused: SocialRefused) => void;
+  /** A typed line somebody in this flat said, as the server carried it. */
+  readonly onChat: (line: ChatLine) => void;
+  /** A voice note somebody in this flat sent, whole. */
+  readonly onVoice: (note: VoiceNote) => void;
+  /** A live voice signal from one named player to this one. */
+  readonly onRtcSignal: (signal: RtcSignal) => void;
+  /** Which ICE servers live voice should use. */
+  readonly onIceServers: (servers: IceServers) => void;
+  /** The answer to this player's own Coin send. */
+  readonly onCoinResult?: (result: CoinResult) => void;
+  /** Somebody sent this player Coin. */
+  readonly onCoinReceived?: (received: CoinReceived) => void;
 }
 
 interface JoinFields {
   readonly name: string;
   readonly characterId: CharacterId;
+  /** Where the raccoon stands as it walks in, so it appears there for everyone. */
+  readonly pose?: Pose;
+  /** The player's Supabase token, so the server can tell who they are. Never stored. */
+  readonly accessToken?: string;
 }
 
 /** A house the server has opened and is holding a code for. */
@@ -112,7 +149,18 @@ export interface OpenHouse {
  */
 export type JoinRequest =
   | (JoinFields & { readonly create: true; readonly house: Promise<OpenHouse> })
-  | (JoinFields & { readonly create: false; readonly code: string });
+  | (JoinFields & { readonly create: false; readonly code: string })
+  | (JoinFields & { readonly create: false; readonly area: string });
+
+/** The join options every room reads, without the fields that are undefined. */
+function joinOptions(request: JoinFields): Record<string, unknown> {
+  return {
+    name: request.name,
+    characterId: request.characterId,
+    ...(request.pose === undefined ? {} : { pose: request.pose }),
+    ...(request.accessToken === undefined ? {} : { accessToken: request.accessToken }),
+  };
+}
 
 /**
  * Ask the server to open a house. Rejects with `HouseRefused` carrying the
@@ -146,6 +194,7 @@ interface RawPlayer {
   connected: boolean;
   coinsMinor: number;
   openTo: string;
+  liveMic: boolean;
 }
 
 interface RawState {
@@ -302,6 +351,10 @@ export class HouseConnection {
     this.#closed = false;
     this.#setStatus('connecting');
 
+    if (!request.create && 'area' in request) {
+      await this.#joinPlace(request.area, request);
+      return;
+    }
     if (!request.create) {
       const { code } = request;
       if (code.length !== ROOM_CODE_LENGTH || !isUsableRoomCode(code)) {
@@ -320,9 +373,24 @@ export class HouseConnection {
     await this.#openNew(request);
   }
 
+  /**
+   * Walk into a shared place: the street, a shop, a landing. Anybody there
+   * is in the same room, so it is `joinOrCreate` on the place id; the server
+   * refuses an id that is not a public place.
+   */
+  async #joinPlace(area: string, request: JoinFields): Promise<void> {
+    try {
+      await this.#settle(
+        await this.#client.joinOrCreate(PLACE_ROOM, { area, ...joinOptions(request) }),
+      );
+    } catch (error) {
+      this.#setStatus('failed', describe(error, false));
+    }
+  }
+
   /** Join a flat somebody else is already in. */
   async #joinExisting(code: string, request: JoinFields): Promise<void> {
-    const options = { code, name: request.name, characterId: request.characterId };
+    const options = { code, ...joinOptions(request) };
     try {
       await this.#settle(await this.#client.join(ROOM_NAME, options));
     } catch (error) {
@@ -354,11 +422,7 @@ export class HouseConnection {
       this.#setStatus('failed', houseRefused(error));
       return;
     }
-    const options = {
-      code: opened.code,
-      name: request.name,
-      characterId: request.characterId,
-    };
+    const options = { code: opened.code, ...joinOptions(request) };
     try {
       await this.#settle(await this.#client.joinById(opened.roomId, options));
     } catch (error) {
@@ -428,6 +492,7 @@ export class HouseConnection {
           connected: player.connected,
           coinsMinor: player.coinsMinor,
           openTo: toReach(player.openTo),
+          liveMic: player.liveMic === true,
         });
       });
       this.#handlers.onState(
@@ -466,6 +531,36 @@ export class HouseConnection {
     room.onMessage(SERVER_MESSAGE.socialRefused, (payload: unknown) => {
       const parsed = socialRefusedSchema.safeParse(payload);
       if (parsed.success) this.#handlers.onSocialRefused(parsed.data);
+    });
+
+    room.onMessage(SERVER_MESSAGE.chat, (payload: unknown) => {
+      const parsed = chatLineSchema.safeParse(payload);
+      if (parsed.success) this.#handlers.onChat(parsed.data);
+    });
+
+    room.onMessage(SERVER_MESSAGE.voice, (payload: unknown) => {
+      const parsed = voiceNoteSchema.safeParse(payload);
+      if (parsed.success) this.#handlers.onVoice(parsed.data);
+    });
+
+    room.onMessage(SERVER_MESSAGE.rtcSignal, (payload: unknown) => {
+      const parsed = rtcSignalSchema.safeParse(payload);
+      if (parsed.success) this.#handlers.onRtcSignal(parsed.data);
+    });
+
+    room.onMessage(SERVER_MESSAGE.iceServers, (payload: unknown) => {
+      const parsed = iceServersSchema.safeParse(payload);
+      if (parsed.success) this.#handlers.onIceServers(parsed.data);
+    });
+
+    room.onMessage(PRESENCE_MESSAGE.coinResult, (payload: unknown) => {
+      const parsed = coinResultSchema.safeParse(payload);
+      if (parsed.success) this.#handlers.onCoinResult?.(parsed.data);
+    });
+
+    room.onMessage(PRESENCE_MESSAGE.coinReceived, (payload: unknown) => {
+      const parsed = coinReceivedSchema.safeParse(payload);
+      if (parsed.success) this.#handlers.onCoinReceived?.(parsed.data);
     });
 
     room.onMessage(SERVER_MESSAGE.pong, (payload: unknown) => {
@@ -547,6 +642,27 @@ export class HouseConnection {
     this.#room?.send(CLIENT_MESSAGE.move, intent);
   }
 
+  /**
+   * Where this player's own raccoon is, as their device predicted it. The
+   * server bounds it; everyone else draws what the server kept.
+   */
+  sendPose(intent: PoseIntent): void {
+    this.#room?.send(PRESENCE_MESSAGE.pose, intent);
+  }
+
+  /**
+   * Send Coin to the raccoon in front of you: who, how much, and this
+   * player's own token. No balance and no price: Supabase moves the money.
+   */
+  sendCoin(intent: {
+    requestId: string;
+    to: string;
+    amountMinor: number;
+    accessToken: string;
+  }): void {
+    this.#room?.send(PRESENCE_MESSAGE.coinSend, intent);
+  }
+
   sendInteract(objectId: string, verb: InteractVerb): void {
     this.#room?.send(CLIENT_MESSAGE.interact, { objectId, verb });
   }
@@ -579,6 +695,57 @@ export class HouseConnection {
   /** Mute somebody and say why. The mute is the server's to enforce. */
   sendReport(about: string, reasonId: ReportReasonId): void {
     this.#room?.send(CLIENT_MESSAGE.report, { about, reasonId });
+  }
+
+  /** A typed line. The server tidies and judges it; what comes back is what is shown. */
+  sendChat(text: string): void {
+    this.#room?.send(CLIENT_MESSAGE.chat, { text });
+  }
+
+  /**
+   * A voice note, in pieces small enough for the transport's frame limit:
+   * a head saying what is coming, then the chunks in order.
+   */
+  sendVoice(clip: { mime: VoiceMime; durationMs: number; data: Uint8Array }): void {
+    const room = this.#room;
+    if (room === null) return;
+    const clipId = Math.floor(Math.random() * 36 ** 8).toString(36);
+    const chunks = Math.ceil(clip.data.byteLength / CHAT_WIRE.voiceChunkBytes);
+    room.send(CLIENT_MESSAGE.voiceStart, {
+      clipId,
+      mime: clip.mime,
+      durationMs: clip.durationMs,
+      bytes: clip.data.byteLength,
+      chunks,
+    });
+    for (let index = 0; index < chunks; index += 1) {
+      const start = index * CHAT_WIRE.voiceChunkBytes;
+      room.send(CLIENT_MESSAGE.voiceChunk, {
+        clipId,
+        index,
+        data: clip.data.slice(start, start + CHAT_WIRE.voiceChunkBytes),
+      });
+    }
+  }
+
+  /** Live voice: the microphone switch. */
+  sendLiveMic(on: boolean): void {
+    this.#room?.send(CLIENT_MESSAGE.liveMic, { on });
+  }
+
+  /** One live voice signal, relayed by the server to the one player named. */
+  sendRtcSignal(signal: RtcSignalIntent): void {
+    this.#room?.send(CLIENT_MESSAGE.rtcSignal, signal);
+  }
+
+  /** What this player will hear. The server stops what they turned off before it leaves. */
+  sendChatPrefs(prefs: { text: boolean; voice: boolean; live: boolean }): void {
+    this.#room?.send(CLIENT_MESSAGE.chatPrefs, prefs);
+  }
+
+  /** Mute or unmute somebody, without a report. */
+  sendMute(about: string, on: boolean): void {
+    this.#room?.send(CLIENT_MESSAGE.mute, { about, on });
   }
 
   async leave(): Promise<void> {

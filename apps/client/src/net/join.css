@@ -6,11 +6,7 @@
   place-items: center;
   padding: calc(env(safe-area-inset-top, 0px) + 16px) 16px
     calc(env(safe-area-inset-bottom, 0px) + 16px);
-  background: linear-gradient(
-    180deg,
-    var(--c-night) 0%,
-    var(--c-night-deep) 100%
-  );
+  background: linear-gradient(180deg, var(--c-night) 0%, var(--c-night-deep) 100%);
   overflow: auto;
 }
 

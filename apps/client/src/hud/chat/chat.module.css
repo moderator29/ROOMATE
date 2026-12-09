@@ -1,0 +1,578 @@
+/*
+ * The chat: the button, the sheet, and the bubbles over heads.
+ * Every colour, size and duration is a token from styles/tokens.css.
+ */
+
+/* --- the button, in the action cluster ---------------------------------- */
+
+.button {
+  position: relative;
+  display: inline-grid;
+}
+
+.unread {
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  width: 14px;
+  height: 14px;
+  border: var(--outline-w) solid var(--c-ink);
+  border-radius: 50%;
+  background: var(--c-gold);
+  pointer-events: none;
+  animation: dotIn var(--dur-base) var(--ease-back);
+}
+
+/* --- the sheet ----------------------------------------------------------- */
+
+.sheet {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  height: 100%;
+  min-height: 0;
+}
+
+.talk {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: var(--s-2);
+  min-height: 0;
+}
+
+.history {
+  flex: 1 1 auto;
+  min-height: 88px;
+  margin: 0;
+  padding: var(--s-1);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  list-style: none;
+  border-radius: var(--radius-m);
+  background: var(--c-night-deep);
+  box-shadow: var(--shadow-press);
+}
+
+.empty {
+  flex: 1 1 auto;
+  display: grid;
+  place-items: center;
+  min-height: 88px;
+  margin: 0;
+  padding: var(--s-3);
+  border-radius: var(--radius-m);
+  background: var(--c-night-deep);
+  color: var(--c-cream-soft);
+  font-size: var(--t-small);
+  text-align: center;
+}
+
+.line {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: var(--touch-min);
+  padding: var(--s-1) var(--s-2);
+  border-radius: var(--radius-s);
+  animation: lineIn var(--dur-base) var(--ease);
+}
+
+.line + .line {
+  margin-top: 2px;
+}
+
+.lineMine {
+  background: color-mix(in srgb, var(--c-night-lift) 70%, transparent);
+}
+
+.lineWords {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.lineName {
+  font-family: var(--font-display);
+  font-size: var(--t-small);
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--c-gold);
+}
+
+.lineText {
+  font-size: var(--t-small);
+  line-height: var(--lh-body);
+  color: var(--c-cream);
+  overflow-wrap: anywhere;
+}
+
+.line[data-kind='voice'] .lineText {
+  font-style: italic;
+  color: var(--c-cream-soft);
+}
+
+.notice {
+  margin: 0;
+  padding: var(--s-1) var(--s-2);
+  border-left: 3px solid var(--c-gold);
+  color: var(--c-cream);
+  font-size: var(--t-small);
+  line-height: 1.3;
+  animation: lineIn var(--dur-base) var(--ease);
+}
+
+/* One row of quick lines, scrolling sideways: there is no height for two. */
+.quick {
+  display: flex;
+  flex: none;
+  gap: var(--s-2);
+  overflow-x: auto;
+  overscroll-behavior: contain;
+  padding-bottom: 2px;
+  scrollbar-width: none;
+}
+
+.quick::-webkit-scrollbar {
+  display: none;
+}
+
+.quick > * {
+  flex: none;
+  white-space: nowrap;
+}
+
+/* Rounded squares, never capsules: the founder's standing ruling. */
+.quick > button {
+  border-radius: var(--radius-key);
+}
+
+/* --- recording ----------------------------------------------------------- */
+
+.strip {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: var(--touch-min);
+  padding: 0 var(--s-3);
+  overflow: hidden;
+  border: var(--outline-w) solid var(--c-coral);
+  border-radius: var(--radius-m);
+  background: var(--c-night-deep);
+  color: var(--c-cream);
+  font-size: var(--t-small);
+  animation: lineIn var(--dur-fast) var(--ease);
+}
+
+.stripCancel {
+  border-color: var(--c-night-edge);
+  color: var(--c-cream-soft);
+}
+
+.stripDot {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--c-coral);
+  animation: blink var(--dur-pulse) var(--ease-io) infinite;
+}
+
+.stripCancel .stripDot {
+  background: var(--c-night-edge);
+  animation: none;
+}
+
+.stripText {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.stripClock {
+  flex: none;
+  font-family: var(--font-display);
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+
+.stripBar {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 3px;
+  background: var(--c-coral);
+  transform-origin: left center;
+}
+
+/* --- the line you write -------------------------------------------------- */
+
+.composer {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--s-2);
+}
+
+.input {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: var(--touch-min);
+  padding: 0 var(--s-3);
+  border: var(--outline-w) solid var(--c-night-edge);
+  border-radius: var(--radius-m);
+  background: var(--c-night-deep);
+  color: var(--c-cream);
+  font-family: var(--font-text);
+  font-size: var(--t-body);
+  font-weight: 600;
+  box-shadow: var(--shadow-press);
+  user-select: text;
+  transition: border-color var(--dur-fast) var(--ease);
+}
+
+.input::placeholder {
+  color: color-mix(in srgb, var(--c-cream-soft) 60%, transparent);
+}
+
+.input:focus-visible {
+  outline: none;
+  border-color: var(--c-gold);
+}
+
+.input:disabled {
+  opacity: 0.5;
+}
+
+/* Hold to record. A rounded square, like the kit's square controls. */
+.record {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--touch-min);
+  height: var(--touch-min);
+  border: var(--outline-w) solid var(--c-night-edge);
+  border-radius: var(--radius-m);
+  background: var(--c-night-lift);
+  color: var(--c-cream);
+  box-shadow: var(--shadow-card);
+  touch-action: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  transition:
+    transform var(--dur-fast) var(--ease),
+    background var(--dur-fast) var(--ease),
+    border-color var(--dur-fast) var(--ease);
+}
+
+@media (hover: hover) {
+  .record:hover:not(:disabled) {
+    border-color: var(--c-gold);
+  }
+}
+
+.record:active:not(:disabled) {
+  transform: scale(0.94);
+  box-shadow: var(--shadow-press);
+}
+
+.record:focus-visible {
+  box-shadow: var(--focus-ring);
+}
+
+.record:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.recordLive {
+  border-color: var(--c-coral);
+  background: var(--c-coral-fill);
+  transform: scale(1.08);
+}
+
+.recordCancel {
+  border-color: var(--c-night-edge);
+  background: var(--c-night-deep);
+  color: var(--c-cream-soft);
+}
+
+/* --- one person ---------------------------------------------------------- */
+
+.person {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: var(--s-2);
+  min-height: 0;
+  overflow-y: auto;
+  animation: lineIn var(--dur-base) var(--ease);
+}
+
+.personHead {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+}
+
+.personName {
+  font-family: var(--font-display);
+  font-size: var(--t-heading);
+  font-weight: 700;
+  color: var(--c-gold);
+}
+
+.personActions,
+.reasons {
+  display: grid;
+  gap: var(--s-2);
+}
+
+.lead {
+  margin: 0;
+  color: var(--c-cream-soft);
+  font-size: var(--t-small);
+}
+
+/* --- the floor ----------------------------------------------------------- */
+
+.safety {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: var(--s-2);
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.subhead {
+  margin: var(--s-2) 0 0;
+  font-family: var(--font-display);
+  font-size: var(--t-small);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--c-cream-soft);
+}
+
+.quiet {
+  margin: 0;
+  color: var(--c-cream-soft);
+  font-size: var(--t-small);
+}
+
+.mutedList,
+.floor {
+  display: grid;
+  gap: var(--s-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mutedRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+  font-size: var(--t-small);
+}
+
+.floor {
+  margin-top: var(--s-2);
+}
+
+.floor li {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s-2);
+  color: var(--c-cream);
+  font-size: var(--t-small);
+  line-height: 1.35;
+}
+
+.floor svg {
+  flex: none;
+  color: var(--c-jade);
+}
+
+/* --- bubbles over heads -------------------------------------------------- */
+
+.worldLayer {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.anchor {
+  position: absolute;
+  top: 0;
+  left: 0;
+  will-change: transform;
+  opacity: calc(1 - var(--off, 0));
+  animation: bubbleIn var(--dur-base) var(--ease-back);
+}
+
+/* The words are in the stack while the speaker is out of shot. */
+.anchorAway {
+  pointer-events: none;
+}
+
+.anchor > * {
+  max-width: 200px;
+  transform: translate(var(--shift, 0), var(--drop, 0));
+  pointer-events: auto;
+}
+
+.anchor :global([role='note']) {
+  max-width: 200px;
+}
+
+/* A bubble that is a button looks like a bubble, not a button. */
+.bubbleButton {
+  display: block;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform var(--dur-fast) var(--ease);
+}
+
+.bubbleButton:active {
+  transform: scale(0.96);
+}
+
+.bubbleButton:focus-visible {
+  outline: none;
+  border-radius: var(--radius-m);
+  box-shadow: var(--focus-ring);
+}
+
+/* Speakers out of shot: their words under the top strip, centred. */
+.stack {
+  position: absolute;
+  top: calc(var(--safe-top) + 64px);
+  left: 50%;
+  z-index: 30;
+  display: grid;
+  gap: var(--s-2);
+  justify-items: center;
+  width: min(300px, 60%);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.stackItem {
+  pointer-events: auto;
+  animation: bubbleIn var(--dur-base) var(--ease-back);
+}
+
+@media (max-width: 430px) {
+  .anchor > *,
+  .anchor :global([role='note']) {
+    max-width: 170px;
+  }
+}
+
+/* --- motion -------------------------------------------------------------- */
+
+@keyframes lineIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+@keyframes bubbleIn {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes dotIn {
+  from {
+    transform: scale(0);
+  }
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0.3;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .line,
+  .notice,
+  .strip,
+  .stripDot,
+  .anchor,
+  .stackItem,
+  .unread {
+    animation: none;
+  }
+}
+
+/* --- the speaking ring --------------------------------------------------- */
+
+.ringAnchor {
+  position: absolute;
+  top: 0;
+  left: 0;
+  will-change: transform;
+  pointer-events: none;
+  animation: bubbleIn var(--dur-base) var(--ease);
+}
+
+.ring {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border: var(--outline-w) solid var(--c-ink);
+  border-radius: 50%;
+  background: var(--c-gold);
+  color: var(--c-ink);
+  box-shadow: var(--shadow-card);
+}
+
+/* Rings out from the head while the voice is really coming through. */
+.ringLive::after {
+  content: '';
+  position: absolute;
+  inset: -6px;
+  border: 3px solid var(--c-gold);
+  border-radius: 50%;
+  animation: ringOut var(--dur-pulse) var(--ease-out) infinite;
+}
+
+@keyframes ringOut {
+  from {
+    opacity: 0.9;
+    transform: scale(0.8);
+  }
+
+  to {
+    opacity: 0;
+    transform: scale(1.5);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ringAnchor,
+  .ringLive::after {
+    animation: none;
+  }
+}

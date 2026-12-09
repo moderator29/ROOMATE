@@ -1857,3 +1857,68 @@ different mood systems if nobody writes the spec first.
 - 2026-12-08 — The founder's six further areas of life (hospital and sickness, nightlife, neighbour disputes, police and custody, prison, school and university) are **assessed and deliberately not scheduled**, on his own instruction to protect the current scope and delivery milestones. The assessment is `docs/LIFE-EVENTS.md` and the entries are in `docs/IDEAS.md`. The finding that matters: his requirement that these be interactive experiences rather than text notifications is a statement about our architecture, not about content. `HouseEventDef` in `packages/content/src/events.ts` is a title, a line, choices with outcome strings and numeric effects — it has no place, no cast, no duration and no beats — so any of the six written as events would ship as a card with buttons while appearing to follow the brief. The places half is largely built (the world graph, `Venue` with hours and a keeper, `Mouth`/`Landing` arrivals, travel, interaction targets, crowd routines), and a hospital, station, school or club is the same shape as a shop we have already built. What is missing is a **scene** primitive (an event with a place, a cast, ordered beats and a duration), **health** as a state distinct from the five needs, and **absence** (a character who exists but is elsewhere for days with their chores undone, which is where his own arrest example gets its weight). No gate grows and no task moves because of this. Two constraints recorded for whenever it is opened: the civic system must be invented like the Coin, because police and prison are the most country-specific things on the list and `packages/world/src/neutrality.test.ts` fails the build over country-specific content; and the tone stays comic and warm — an arrest is embarrassing, expensive and leaves the washing up to somebody else, never grim or graphic.
 - 2026-12-08 — **The game registers a service worker, and it is hand-written.** `CLAUDE.md` §3 asks for the game to be installable. The manifest and the icons were already shipped, which is everything an iPhone needs for Add to Home Screen; Chrome on Android also wants a registered service worker with a fetch handler before it will offer to install a site, so without one the manifest was read and the install prompt never came. `apps/client/public/sw.js` is ~130 lines of plain JavaScript with no build step and **no new dependency** — a PWA plugin would have pulled Workbox in for a file this size, and §7 is explicit that nothing new arrives without a reason. It is deliberately conservative: navigations are network-first, so an installed copy can never pin an old `index.html`; only files Vite itself hashed are cache-first, because their names *are* their versions; the shell is cached on install so a cold start offline shows our boot screen rather than the browser's error page. **Corrected the same day, after the re-audit:** this entry first said "forty lines" (it is 129) and that `/assets/` and `/fonts/` were cache-first because they are hashed. They are not. Vite writes its hashed output flat into `/assets/`, but `public/` is copied through verbatim, and ours lands in `/assets/audio/`, `/assets/raccoon/` and `/assets/backdrops/` with hand-written names — plus ten hand-named woff2s in `/fonts/`. Cache-first on those meant a replaced sound, model or font would never reach a returning player until `CACHE` was bumped by hand, which nothing automated or tested. The rule is now `isHashedBuildAsset()`: inside `/assets/` with no second slash, which is exactly what Vite names and nothing that we name. Everything else is network-first with the cached copy as the offline fallback. It is registered only in a production build (`apps/client/src/platform/registerServiceWorker.ts`): a worker in front of the dev server caches module graphs Vite is still rewriting. Bump `CACHE` in `sw.js` when the shell list changes.
 - 2026-12-08 — **Clothing is a cut and a colour, not a model; and the raccoon has legs.** The wearables sheet (`docs/refs/props/sheet-11-wearables.png`) has fifteen garments on it. Thirteen were already in `packages/content/src/catalogue/wardrobe.ts` as sellable items and **none of them had a shape**: `WornItems.tsx` drew seven shop accessories and a brown 8 cm block for everything else, so a player who bought a puffer coat wore a wooden cube. Three things were decided fixing that. **(1) A garment names a *cut*, not a mesh.** `packages/content/src/garments.ts` gives each item one of fifteen cuts and two hexes out of `palette.ts`; `apps/client/src/scene/garmentShapes.ts` owns the primitives. Forty-odd catalogue garments are dressed by fifteen shapes, because a cardigan is a jumper in another wool. Content still holds no three.js. **(2) Primitives are merged by colour before they are mounted.** Three.js batches on a geometry *and* a material, so a tee of a body, two sleeves, two cuffs, a collar and a hem is six draw calls however well the colours are shared. `mergeGeometries` (already in `three/examples`, no new dependency) fuses them once at module scope into one buffer per colour, so a garment is one batch, or two when it has a trim. The accessories were merged the same way, which is where the budget for the clothing came from. **(3) Only what changes the silhouette casts a shadow.** The flat renders a shadow map and every casting mesh is drawn twice; a chain or a cuff casts inside the raccoon's own shadow. Body and legs cast; head, face, neck, hands and feet do not. Measured: the richest outfit the game could draw before was five slots and **+22 draw calls**; seven slots including a top and trousers now cost **+16**. **A `legs` slot was added** to `WearSlot`, because thirty-one garments including every pair of trousers were filed under `body` and a raccoon could not wear a tee and jeans at once. The eight leg garments moved; dungarees, the boiler suit and pyjamas stayed on `body`, being one garment. `rubber-apron` gained a `wearSlot` rather than a second apron being written, and `hi-vis-vest` is the one genuinely new item. **No print on any garment, ever** — the sheet has none, and a knitted band, a reflective stripe and a side stripe are shapes, not prints.
+
+## 2026-12-09: the phrasebook-only rule is lifted — typed lines, voice notes and live voice, with a floor
+
+**What changed.** Until today players could only talk in phrasebook ids
+(`packages/shared/src/protocol.ts` said "There is no free-text message in
+this protocol, deliberately"). The founder lifted that on 9 December 2026:
+"that chat button to chat users and people you playing with can also send
+voice note and once sent it would talk inside the game", and the same day
+asked for live voice with the people near you ("turn on the speaker and they
+can talk to the player they are on the game together, like the people that
+are in the same area"). The phrasebook stays, as the quick lines in the chat
+sheet, and is the one channel no setting turns off.
+
+**Why it needed a floor.** `docs/FEEL.md` §12: open messaging between
+strangers needs one, and nothing ships there without it. The phrasebook
+*was* the floor; these are the guards that replace it. All of them are on
+the server (`apps/server/src/rooms/chat.ts`, `HouseRoom.ts`), because a floor
+a client can lift is not one.
+
+- **Scope.** Text, voice notes and live-voice signalling only reach people
+  in the same flat. Delivery walks the Colyseus room's own client list one
+  by one; a signal names one player and is dropped unless they are in this
+  room. Proven against a real server with two flats side by side
+  (`chatRoom.test.ts`), and the test fails when delivery is pointed at
+  every room's clients.
+- **Shape.** zod at the edge: a line is 1–80 characters; a voice note is
+  0.3–10 s, ≤ 48 KB, in WebM, Ogg or MP4, uploaded in ≤ 3 KB pieces (the
+  websocket's 4 KB frame limit is kept, not raised); a WebRTC signal is
+  ≤ 3,600 characters. A clip's bytes must open like the container it
+  claims (magic bytes), and its pieces must arrive in one 15 s window with
+  no repeats and no more bytes than promised.
+- **Words.** A line is tidied (control, format and invisible characters
+  out, space folded) and refused, not masked, if it carries a web address,
+  an email or a phone number (personal details stay home), or a word from
+  `packages/content/src/social/chatFilter.ts` — folded against stand-in
+  digits, doubled letters and spaced-out letters. The list is a first
+  floor, said so in the file, and `docs/IDEAS.md` has replacing it.
+- **Rate.** Typed: 1.2 s apart, at most 6 per 20 s. Voice notes: 4 s apart,
+  at most 4 a minute. Signals ride the room's existing 40-a-second
+  allowance and flood kick. All in `CHAT_GUARD`.
+- **Consent.** Mute (one tap from any bubble or history line) stops
+  everything both ways, quick lines included — the quick lines used to be
+  broadcast past a mute, and now are not. Three switches in the sheet's
+  Safety tab: hear typed lines, hear voice notes, live voice at all. The
+  server stops what is switched off before it leaves, so a clip never
+  reaches a device that said no. The Den's reach setting applies too.
+  Live voice is off until the microphone is tapped, every session.
+- **Reports.** A report mutes first, then records the reason and the
+  reported player's last five typed lines in memory (bounded), so a reader
+  sees what was said. A new reason, "Said something unkind".
+- **Retention.** Voice notes are relayed and dropped; the receiving client
+  plays from memory once and revokes the URL. Live voice is peer to peer —
+  the server carries only the signalling and never the sound.
+
+**Live voice transport.** WebRTC, one connection per pair while either has
+a mic on; the lower session id offers; the mic is swapped with
+`replaceTrack`, so a tap never renegotiates. Public STUN only for now.
+**A TURN relay (an account and a secret) is needed for players behind
+strict NATs**; `TURN_URL`, `TURN_USERNAME`, `TURN_CREDENTIAL` are in
+`.env.example` and the server hands them to clients when set.
+
+**No new runtime dependency.** MediaRecorder, getUserMedia, WebRTC and Web
+Audio are browser APIs. `@colyseus/sdk` (already the client's, same pinned
+0.18.10) was added to `apps/server` *devDependencies* only, so the room
+tests can join a real room with the SDK the game ships.

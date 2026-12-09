@@ -32,6 +32,12 @@ export interface SpeechBubbleProps {
   readonly tail?: 'left' | 'right' | 'centre';
   /** Said, thought, shouted or murmured. Said is the default. */
   readonly tone?: SpeechTone;
+  /**
+   * A voice note rather than words: a small waveform beside the text, which
+   * moves while the clip is coming out of the speaker and rests when it is
+   * not. The text is then the note's own short label.
+   */
+  readonly voice?: { readonly playing: boolean };
   readonly testId?: string;
 }
 
@@ -41,13 +47,20 @@ export function SpeechBubble({
   speaker,
   tail = 'left',
   tone = 'say',
+  voice,
   testId,
 }: SpeechBubbleProps): React.JSX.Element {
   return (
     <div
-      className={cx(styles.bubble, styles[tail], styles[tone])}
+      className={cx(
+        styles.bubble,
+        styles[tail],
+        styles[tone],
+        voice !== undefined && styles.voiceShape,
+      )}
       role="note"
       data-tone={tone}
+      data-voice={voice === undefined ? undefined : voice.playing ? 'playing' : 'resting'}
       data-testid={testId}
     >
       {/*
@@ -72,7 +85,20 @@ export function SpeechBubble({
       ) : null}
       <span className={styles.words}>
         {speaker === undefined ? null : <span className={styles.speaker}>{speaker}</span>}
-        {text}
+        {voice === undefined ? (
+          text
+        ) : (
+          <span className={styles.voice}>
+            <span className={cx(styles.wave, voice.playing && styles.waving)} aria-hidden="true">
+              <i />
+              <i />
+              <i />
+              <i />
+              <i />
+            </span>
+            {text}
+          </span>
+        )}
       </span>
     </div>
   );

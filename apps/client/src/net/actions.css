@@ -12,9 +12,16 @@
   bottom: calc(env(safe-area-inset-bottom, 0px) + 24px);
   z-index: 50;
   display: flex;
-  flex-direction: column;
+  /* One row, as on the board: speech, then the verbs, the primary last and
+     nearest the thumb. */
+  flex-direction: row;
   align-items: flex-end;
   gap: 10px;
+}
+
+/* Under an open side sheet: the sheet is the thing being used now. */
+.net-actions--under {
+  z-index: 30;
 }
 
 .net-action {

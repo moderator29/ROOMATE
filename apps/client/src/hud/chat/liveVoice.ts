@@ -1,0 +1,334 @@
+/**
+ * Live voice: talking out loud to the raccoons near you.
+ *
+ * One WebRTC peer connection per pair of players, made only while at least
+ * one of the two has their microphone on, both have live voice switched on
+ * and neither has muted the other. The flat's room carries the signalling
+ * (offer, answer, candidates) to the one player named; the sound goes peer
+ * to peer and never through the server.
+ *
+ * Each pair has one audio transceiver, opened in both directions when the
+ * call is made. Turning a microphone on or off later swaps the track on it
+ * (`replaceTrack`), so a mic tap is instant and never renegotiates.
+ *
+ * What comes in plays through the game's own audio context: a gain for
+ * distance (`liveGain`: full at arm's length, gone across the room) times
+ * the player's volume settings, and a gentle pan for which side they are
+ * on. The lower-id player of a pair always makes the offer, so two players
+ * who turn their mics on in the same moment do not both call each other.
+ */
+
+import { Howler } from 'howler';
+import { LIVE_VOICE, liveGain, livePan } from '@roomate/content';
+import type { RtcSignal, RtcSignalIntent } from '@roomate/shared';
+import { getAudioSettings } from '../../audio/bus.ts';
+import { liveSignals } from './liveSignals.ts';
+
+/** Where somebody is standing, in metres on the floor. */
+export interface Spot {
+  readonly x: number;
+  readonly z: number;
+}
+
+/** What the manager is told about everyone else, each time the roster changes. */
+export interface LivePeerInfo {
+  readonly id: string;
+  readonly liveMic: boolean;
+}
+
+export interface LiveVoiceDeps {
+  readonly send: (signal: RtcSignalIntent) => void;
+  /** Where a player is now; null when they are not in the flat. */
+  readonly spotOf: (id: string) => Spot | null;
+  /** Who is audibly talking, written a few times a second. */
+  readonly onSpeaking: (ids: readonly string[]) => void;
+}
+
+interface Peer {
+  readonly id: string;
+  readonly pc: RTCPeerConnection;
+  transceiver: RTCRtpTransceiver | null;
+  /** Candidates that arrived before the remote description did. */
+  readonly early: RTCIceCandidateInit[];
+  gain: GainNode | null;
+  pan: StereoPannerNode | null;
+  analyser: AnalyserNode | null;
+  /** Holds the incoming stream: Chrome only feeds a remote stream to Web Audio while one is attached. */
+  sink: HTMLAudioElement | null;
+  /** How many audio tracks have arrived on this connection. */
+  tracks: number;
+}
+
+/** Root mean square of a time-domain buffer: how loud, 0 to about 1. */
+function levelOf(analyser: AnalyserNode, buffer: Float32Array<ArrayBuffer>): number {
+  analyser.getFloatTimeDomainData(buffer);
+  let sum = 0;
+  for (const sample of buffer) sum += sample * sample;
+  return Math.sqrt(sum / buffer.length);
+}
+
+function volume(): number {
+  const settings = getAudioSettings();
+  return settings.muted ? 0 : settings.sfx * settings.master;
+}
+
+export class LiveVoice {
+  readonly #deps: LiveVoiceDeps;
+  readonly #peers = new Map<string, Peer>();
+  #selfId = '';
+  #mic: MediaStream | null = null;
+  #micAnalyser: AnalyserNode | null = null;
+  #enabled = true;
+  #wanted = new Set<string>();
+  readonly #timer: ReturnType<typeof setInterval>;
+  readonly #unlisten: () => void;
+  readonly #buffer = new Float32Array(256);
+
+  constructor(deps: LiveVoiceDeps) {
+    this.#deps = deps;
+    this.#unlisten = liveSignals.listen((signal) => {
+      void this.#onSignal(signal);
+    });
+    this.#timer = setInterval(() => this.#follow(), LIVE_VOICE.gainUpdateMs);
+  }
+
+  /** The audio context the game already unlocked on its Play tap. */
+  #context(): AudioContext {
+    const shared: AudioContext | undefined = Howler.ctx;
+    if (shared !== undefined) return shared;
+    // No Howl has been built yet: build the context the same way Howler would.
+    return (Howler.ctx = new AudioContext());
+  }
+
+  /**
+   * Bring the connections in line with the roster.
+   *
+   * A pair is called while either end's microphone is on; it is hung up when
+   * both are off, when either is muted, or when somebody leaves.
+   */
+  sync(selfId: string, others: readonly LivePeerInfo[], muted: readonly string[]): void {
+    this.#selfId = selfId;
+    const wanted = new Set<string>();
+    if (this.#enabled && selfId !== '') {
+      for (const other of others) {
+        if (muted.includes(other.id)) continue;
+        if (this.#mic !== null || other.liveMic) wanted.add(other.id);
+      }
+    }
+    this.#wanted = wanted;
+    const present = new Set(others.map((other) => other.id));
+    for (const id of [...this.#peers.keys()]) {
+      if (wanted.has(id)) continue;
+      /*
+       * The caller of a pair decides when a call is over. The answering end
+       * only hangs up for a reason of its own — a mute, a leaver, live
+       * voice switched off — because its picture of the other mic can be a
+       * patch behind the offer that just arrived.
+       */
+      const mine = selfId < id;
+      if (mine || muted.includes(id) || !present.has(id) || !this.#enabled) this.#hangUp(id, true);
+    }
+    for (const id of wanted) {
+      if (!this.#peers.has(id) && selfId < id) void this.#call(id);
+    }
+  }
+
+  /** Live voice switched on or off in the settings. Off hangs everything up. */
+  setEnabled(enabled: boolean): void {
+    this.#enabled = enabled;
+    if (!enabled) for (const id of [...this.#peers.keys()]) this.#hangUp(id, true);
+  }
+
+  /** The microphone, or null for off. Swapped onto every call without renegotiating. */
+  setMic(stream: MediaStream | null): void {
+    this.#mic = stream;
+    const track = stream?.getAudioTracks()[0] ?? null;
+    for (const peer of this.#peers.values()) {
+      void peer.transceiver?.sender.replaceTrack(track);
+    }
+    if (stream === null) {
+      this.#micAnalyser = null;
+      return;
+    }
+    const context = this.#context();
+    const analyser = context.createAnalyser();
+    analyser.fftSize = this.#buffer.length;
+    context.createMediaStreamSource(stream).connect(analyser);
+    this.#micAnalyser = analyser;
+  }
+
+  /** What a test or the debug overlay can read. */
+  snapshot(): { id: string; state: string; tracks: number; gain: number }[] {
+    return [...this.#peers.values()].map((peer) => ({
+      id: peer.id,
+      state: peer.pc.connectionState,
+      tracks: peer.tracks,
+      gain: peer.gain?.gain.value ?? 0,
+    }));
+  }
+
+  dispose(): void {
+    clearInterval(this.#timer);
+    this.#unlisten();
+    for (const id of [...this.#peers.keys()]) this.#hangUp(id, true);
+  }
+
+  #open(id: string): Peer {
+    const pc = new RTCPeerConnection({ iceServers: liveSignals.iceServers() });
+    const peer: Peer = {
+      id,
+      pc,
+      transceiver: null,
+      early: [],
+      gain: null,
+      pan: null,
+      analyser: null,
+      sink: null,
+      tracks: 0,
+    };
+    pc.addEventListener('icecandidate', (event) => {
+      if (event.candidate === null) return;
+      this.#deps.send({ to: id, kind: 'ice', data: JSON.stringify(event.candidate.toJSON()) });
+    });
+    pc.addEventListener('track', (event) => this.#hear(peer, event));
+    pc.addEventListener('connectionstatechange', () => {
+      if (pc.connectionState === 'failed') this.#hangUp(id, false);
+    });
+    this.#peers.set(id, peer);
+    return peer;
+  }
+
+  async #call(id: string): Promise<void> {
+    const peer = this.#open(id);
+    peer.transceiver = peer.pc.addTransceiver('audio', { direction: 'sendrecv' });
+    const track = this.#mic?.getAudioTracks()[0] ?? null;
+    if (track !== null) await peer.transceiver.sender.replaceTrack(track);
+    const offer = await peer.pc.createOffer();
+    await peer.pc.setLocalDescription(offer);
+    this.#deps.send({ to: id, kind: 'offer', data: offer.sdp ?? '' });
+  }
+
+  async #onSignal(signal: RtcSignal): Promise<void> {
+    if (!this.#enabled) return;
+    try {
+      switch (signal.kind) {
+        case 'offer': {
+          // The server only relays an offer from somebody this player may hear.
+          this.#hangUp(signal.from, false);
+          const peer = this.#open(signal.from);
+          await peer.pc.setRemoteDescription({ type: 'offer', sdp: signal.data });
+          peer.transceiver = peer.pc.getTransceivers()[0] ?? null;
+          if (peer.transceiver !== null) {
+            peer.transceiver.direction = 'sendrecv';
+            const track = this.#mic?.getAudioTracks()[0] ?? null;
+            if (track !== null) await peer.transceiver.sender.replaceTrack(track);
+          }
+          const answer = await peer.pc.createAnswer();
+          await peer.pc.setLocalDescription(answer);
+          this.#deps.send({ to: signal.from, kind: 'answer', data: answer.sdp ?? '' });
+          await this.#flush(peer);
+          return;
+        }
+        case 'answer': {
+          const peer = this.#peers.get(signal.from);
+          if (peer === undefined || peer.pc.signalingState !== 'have-local-offer') return;
+          await peer.pc.setRemoteDescription({ type: 'answer', sdp: signal.data });
+          await this.#flush(peer);
+          return;
+        }
+        case 'ice': {
+          const peer = this.#peers.get(signal.from);
+          if (peer === undefined) return;
+          const candidate: unknown = JSON.parse(signal.data);
+          if (typeof candidate !== 'object' || candidate === null) return;
+          const init = candidate as RTCIceCandidateInit;
+          if (peer.pc.remoteDescription === null) peer.early.push(init);
+          else await peer.pc.addIceCandidate(init);
+          return;
+        }
+        case 'bye':
+          this.#hangUp(signal.from, false);
+          return;
+      }
+    } catch {
+      // A broken offer or candidate loses this one call; the next sync makes a new one.
+      this.#hangUp(signal.from, false);
+    }
+  }
+
+  async #flush(peer: Peer): Promise<void> {
+    for (const candidate of peer.early.splice(0)) await peer.pc.addIceCandidate(candidate);
+  }
+
+  #hear(peer: Peer, event: RTCTrackEvent): void {
+    peer.tracks += 1;
+    const stream = event.streams[0] ?? new MediaStream([event.track]);
+    const sink = new Audio();
+    sink.muted = true;
+    sink.srcObject = stream;
+    void sink.play().catch(() => undefined);
+    const context = this.#context();
+    const source = context.createMediaStreamSource(stream);
+    const analyser = context.createAnalyser();
+    analyser.fftSize = this.#buffer.length;
+    const pan = context.createStereoPanner();
+    const gain = context.createGain();
+    gain.gain.value = 0;
+    source.connect(analyser);
+    analyser.connect(pan).connect(gain).connect(context.destination);
+    peer.sink = sink;
+    peer.analyser = analyser;
+    peer.pan = pan;
+    peer.gain = gain;
+  }
+
+  /** Volumes follow the raccoons; the speaking ring follows the voices. */
+  #follow(): void {
+    const me = this.#deps.spotOf(this.#selfId);
+    const level = volume();
+    const speaking: string[] = [];
+    if (
+      this.#micAnalyser !== null &&
+      levelOf(this.#micAnalyser, this.#buffer) > LIVE_VOICE.speakingLevel
+    ) {
+      speaking.push(this.#selfId);
+    }
+    const now = this.#context().currentTime;
+    for (const peer of this.#peers.values()) {
+      if (peer.gain === null || peer.pan === null) continue;
+      const them = this.#deps.spotOf(peer.id);
+      const metres =
+        me === null || them === null ? Infinity : Math.hypot(them.x - me.x, them.z - me.z);
+      // Eased over one update, so a voice never steps as somebody walks.
+      peer.gain.gain.setTargetAtTime(liveGain(metres) * level, now, LIVE_VOICE.gainUpdateMs / 3000);
+      peer.pan.pan.setTargetAtTime(
+        me === null || them === null ? 0 : livePan(them.x - me.x),
+        now,
+        LIVE_VOICE.gainUpdateMs / 3000,
+      );
+      if (
+        peer.analyser !== null &&
+        levelOf(peer.analyser, this.#buffer) > LIVE_VOICE.speakingLevel
+      ) {
+        speaking.push(peer.id);
+      }
+    }
+    this.#deps.onSpeaking(speaking);
+  }
+
+  #hangUp(id: string, tell: boolean): void {
+    const peer = this.#peers.get(id);
+    if (peer === undefined) return;
+    this.#peers.delete(id);
+    if (tell) this.#deps.send({ to: id, kind: 'bye', data: '' });
+    peer.gain?.disconnect();
+    if (peer.sink !== null) peer.sink.srcObject = null;
+    peer.pc.close();
+    // Still wanted, and ours to call: call again (a failed route, a fresh offer).
+    if (!tell && this.#wanted.has(id) && this.#selfId < id && this.#enabled) {
+      setTimeout(() => {
+        if (this.#wanted.has(id) && !this.#peers.has(id)) void this.#call(id);
+      }, 1_000);
+    }
+  }
+}

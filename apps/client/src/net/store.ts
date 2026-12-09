@@ -6,7 +6,7 @@
  */
 
 import { create } from 'zustand';
-import type { Reach, SocialRefused } from '@roomate/shared';
+import type { CoinReceived, CoinResult, Reach, SocialRefused } from '@roomate/shared';
 import type { ConnectionStatus, Failure, NetPlayer } from './connection.ts';
 
 /** One line in the Roommates panel. */
@@ -21,6 +21,8 @@ export interface Roommate {
   /** What the server says they have to give, in minor units. */
   readonly coinsMinor: number;
   readonly openTo: Reach;
+  /** True while their microphone is on for live voice. */
+  readonly liveMic: boolean;
 }
 
 export interface Toast {
@@ -59,6 +61,12 @@ interface NetStore {
   mute: (sessionId: string) => void;
   unmute: (sessionId: string) => void;
   setRefused: (refused: SocialRefused | null) => void;
+  /** The answer to this player's last Coin send, until the sheet reads it. */
+  coinResult: CoinResult | null;
+  /** The last Coin somebody sent this player. */
+  coinReceived: CoinReceived | null;
+  setCoinResult: (result: CoinResult | null) => void;
+  setCoinReceived: (received: CoinReceived | null) => void;
 }
 
 let nextToastId = 1;
@@ -92,7 +100,10 @@ export const useNetStore = create<NetStore>((set) => ({
     set((state) =>
       state.muted.includes(sessionId) ? state : { muted: [...state.muted, sessionId] },
     ),
-  unmute: (sessionId) =>
-    set((state) => ({ muted: state.muted.filter((id) => id !== sessionId) })),
+  unmute: (sessionId) => set((state) => ({ muted: state.muted.filter((id) => id !== sessionId) })),
   setRefused: (refused) => set({ refused }),
+  coinResult: null,
+  coinReceived: null,
+  setCoinResult: (coinResult) => set({ coinResult }),
+  setCoinReceived: (coinReceived) => set({ coinReceived }),
 }));

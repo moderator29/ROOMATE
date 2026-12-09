@@ -103,7 +103,7 @@ const AREAS: readonly Area[] = [
   { file: '24-kerb', hash: 'kerb' },
   { file: '25-character', hash: 'raccoon', live: true },
   { file: '26-create', hash: 'create', live: true },
-  { file: '27-flat', at: '', place: 'home/unit-3b' },
+  { file: '27-flat', at: '', place: 'flat-3b' },
   { file: '28-square', at: 'square' },
   { file: '29-venue-the-long-night', at: 'the-long-night' },
   { file: '30-corner-shop', at: 'corner-shop' },
@@ -146,6 +146,8 @@ test.describe('the tour', () => {
 
     await seed(page);
     const notes: Note[] = [];
+    /** Areas that opened somewhere other than the place they are named for. */
+    const astray: string[] = [];
 
     for (const area of AREAS) {
       errors = [];
@@ -171,8 +173,16 @@ test.describe('the tour', () => {
           })
           .not.toBeNull();
         place = await page.getAttribute('[data-testid=play-screen]', 'data-place');
-        if (area.place !== undefined) {
-          expect(place, `${area.file} opened somewhere else`).toContain(area.place);
+        /*
+         * Recorded, not thrown. A place expectation is a line in this spec
+         * and can simply be wrong — the first run of this tour died on area
+         * twenty-seven because the flat's id was guessed from a constant's
+         * name — and a mistake of mine is no reason for the founder to lose
+         * nine photographs. Every mismatch is asserted together at the end,
+         * once the shutter has been round them all.
+         */
+        if (area.place !== undefined && (place === null || !place.includes(area.place))) {
+          astray.push(`${area.file}: wanted ${area.place}, opened ${place ?? 'nothing'}`);
         }
         /* The crowd streams in and the district settles its instance buffers. */
         await page.waitForTimeout(9000);
@@ -183,6 +193,8 @@ test.describe('the tour', () => {
     }
 
     await writeFile(`${OUT}/tour-${size}.json`, `${JSON.stringify({ size, notes }, null, 2)}\n`);
+
+    expect(astray, 'areas that opened somewhere else').toEqual([]);
 
     const faulty = notes.filter((note) => note.errors.length > 0);
     expect(

@@ -17,12 +17,23 @@
    * reacting to, and the bubble sits at 5.
    */
   z-index: 4;
-  /*
-   * Gone by the time the camera leaves the close-up, with the other marks
-   * over the world. The camera rig writes `--world-marks` every frame it
-   * changes; at the room stop a mark over every head is noise.
-   */
-  opacity: var(--world-marks, 1);
+  transition: opacity var(--dur-slow) var(--ease);
+}
+
+/*
+ * Gone once the camera is above the room — the whole flat in frame, where a
+ * mark over every head is noise and the heads are small.
+ *
+ * Deliberately *not* the `--world-marks` fade the nameplates and the action
+ * pips use. That one is full at the close-up and gone by the room stop,
+ * which is where the camera rests: a nameplate is a permanent label on every
+ * head and becomes clutter as you pull back, so it is right for them. A
+ * reaction is one transient mark on one head, and the founder's references
+ * are specifically about reading a conversation at *this* distance. Fading
+ * it out at the resting camera would mean shipping a layer nobody ever sees.
+ */
+.far {
+  opacity: 0;
 }
 
 .anchor {
@@ -31,4 +42,12 @@
   left: 0;
   will-change: transform;
   pointer-events: none;
+  /*
+   * Hidden until the projector has put it somewhere. Every world-anchored
+   * element starts at the top left corner of the screen, and the projector
+   * writes `visibility` itself on the first frame it places one — so this
+   * is the one frame where a mark would otherwise be drawn in the corner,
+   * under the top bar, instead of over a head.
+   */
+  visibility: hidden;
 }

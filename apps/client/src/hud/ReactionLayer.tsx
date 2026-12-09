@@ -28,6 +28,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { EMOTE_COPY, CHARACTERS, t } from '@roomate/content';
 import { ReactionMark } from '../ui/index.ts';
+import { cx } from '../ui/cx.ts';
+import { useCameraLevel } from '../scene/cameraView.ts';
 import { clearAnchor, setAnchor } from '../game/anchors.ts';
 import { useGameStore } from '../game/store.ts';
 import {
@@ -39,8 +41,18 @@ import {
 } from './reactions.ts';
 import styles from './reactions.module.css';
 
-/** How far above a raccoon's feet his reaction floats, in metres. */
-const MARK_HEIGHT = 2.42;
+/**
+ * How far above a raccoon's feet his reaction floats, in metres.
+ *
+ * Measured on the screen rather than guessed: the camera looks down steeply
+ * enough that a metre of height is a long way up a 390 pixel screen, and the
+ * first number tried — 2.42, picked to clear the bubble at 2.15 — put the
+ * mark level with the top bar, two hundred pixels above the head it belonged
+ * to. The projector hangs an anchored element entirely *above* its point, so
+ * this is where the stem's last dot lands, not where the plate does: a touch
+ * over the ears, with the plate floating clear above them.
+ */
+const MARK_HEIGHT = 1.32;
 
 /** The actor id the flat gives the player's own marks. */
 const LOCAL = 'local';
@@ -66,6 +78,13 @@ export interface ReactionLayerProps {
 export function ReactionLayer({ focusRef }: ReactionLayerProps): React.JSX.Element | null {
   const bubbles = useGameStore((s) => s.bubbles);
   const emote = useGameStore((s) => s.emote);
+  /*
+   * Above the room stop the whole flat is in frame and a mark over every
+   * head is noise. At the room stop and below — which is where the camera
+   * rests, and where the references are about — they are drawn.
+   */
+  const level = useCameraLevel();
+  const far = level !== 'character' && level !== 'room';
 
   /*
    * Everything held, including rows that have expired: the pruning is done
@@ -130,7 +149,15 @@ export function ReactionLayer({ focusRef }: ReactionLayerProps): React.JSX.Eleme
       ? []
       : [
           {
-            key: `own-${String(emote.at)}`,
+            /*
+             * One stable key, not one per press. With the moment in the key
+             * every re-raise mounted a new element, and a new element starts
+             * at the top left corner until the projector's next frame puts it
+             * over his head: at 60 frames a second that is invisible, and on
+             * a machine rendering in software it is a mark sitting in the
+             * corner of the screen under the top bar.
+             */
+            key: 'own',
             actorId: LOCAL,
             mark: emote.mark,
             until: emote.at + OWN_MS,
@@ -166,7 +193,7 @@ export function ReactionLayer({ focusRef }: ReactionLayerProps): React.JSX.Eleme
   if (shown.length === 0) return null;
 
   return (
-    <div className={styles.layer} data-testid="reaction-layer">
+    <div className={cx(styles.layer, far && styles.far)} data-testid="reaction-layer">
       {shown.map((one) => (
         <div key={one.key} className={styles.anchor} ref={anchorFor(one)}>
           <ReactionMark

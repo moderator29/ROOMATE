@@ -50,6 +50,7 @@ import {
   QuestCard,
   RaccoonMark,
   RadialMenu,
+  ReactionMark,
   SegmentedControl,
   Sheet,
   Skeleton,
@@ -628,6 +629,20 @@ export function Gallery(): React.JSX.Element {
             text="That is me done. Keep it down."
             tail="centre"
           />
+        </div>
+        {/*
+          The two marks side by side, which is the only way to check the thing
+          that matters about them: a spoken line and a reaction have to be
+          told apart at a glance, with no reading. The bubble keeps the
+          rounded rectangle and the tail; a reaction is a round plate with a
+          drawn glyph and a stem of dots.
+        */}
+        <div className={styles.plates} data-testid="gallery-reactions">
+          <ReactionMark mark="heart" label="Very happy" testId="mark-heart" />
+          <ReactionMark mark="alert" label="Something is up" testId="mark-alert" />
+          <ReactionMark mark="question" label="Asking a question" testId="mark-question" />
+          <ReactionMark mark="zzz" label="Sleepy" testId="mark-zzz" />
+          <ReactionMark mark="heart" label="Very happy" size="s" testId="mark-small" />
         </div>
       </Row>
 

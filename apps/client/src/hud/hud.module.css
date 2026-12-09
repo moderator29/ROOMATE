@@ -247,10 +247,31 @@
   justify-items: end;
 }
 
+/*
+ * The emote marks fan sideways, at every size.
+ *
+ * Stacked, the four of them are 200 pixels tall, and the right-hand edge of
+ * this game is a ladder of controls: on a 390 pixel phone the stack climbed
+ * through the ways out at 214 and the block pill at 262, and on a tablet it
+ * climbed into the actions wheel. Both sit over it, so on both the marks
+ * were drawn and then could not be pressed — Playwright found the ways-out
+ * rail, and then the wheel, taking the tap meant for the heart.
+ *
+ * There is always width and never height, so the fan runs along the bottom
+ * rung instead, beside the action button and clear of the stick's corner.
+ * `row` puts the toggle at the right-hand end, because it is the last child:
+ * the marks open away from the screen edge rather than off it.
+ */
 .emoteWrap {
-  display: grid;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
   gap: var(--s-2);
-  justify-items: end;
+}
+
+/* Left-handed: the cluster is bottom left, so the fan opens rightwards. */
+:global(html[data-stick='right']) .emoteWrap {
+  flex-direction: row-reverse;
 }
 
 /*
@@ -261,10 +282,6 @@
 :global(html[data-stick='right']) .actions {
   right: auto;
   left: calc(var(--safe-left) + var(--s-4));
-  justify-items: start;
-}
-
-:global(html[data-stick='right']) .emoteWrap {
   justify-items: start;
 }
 
@@ -1443,4 +1460,5 @@
     gap: var(--s-2);
     bottom: calc(var(--safe-bottom) + var(--s-3));
   }
+
 }

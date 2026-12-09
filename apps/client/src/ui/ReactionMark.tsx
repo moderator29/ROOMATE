@@ -72,10 +72,11 @@ function Glyph({ mark }: { readonly mark: EmoteMark }): React.JSX.Element {
     case 'zzz':
       return (
         <svg viewBox="0 0 24 24" className={styles.glyph} aria-hidden focusable="false">
-          <g fill="none" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round">
-            <polyline points="4.6,15.4 10.8,15.4 4.6,20.4 10.8,20.4" />
-            <polyline points="10.6,9 15.8,9 10.6,13.2 15.8,13.2" />
-            <polyline points="15.4,3.8 19.4,3.8 15.4,7.2 19.4,7.2" />
+          {/* Two, not three. Three z's inside a 34px plate merged into a
+              scribble at the size this is actually read. */}
+          <g fill="none" strokeWidth="2.7" strokeLinecap="round" strokeLinejoin="round">
+            <polyline points="4.2,13.6 11.6,13.6 4.2,20.2 11.6,20.2" />
+            <polyline points="13.2,4.4 19.6,4.4 13.2,9.8 19.6,9.8" />
           </g>
         </svg>
       );

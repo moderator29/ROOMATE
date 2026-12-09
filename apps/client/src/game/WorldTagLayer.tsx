@@ -37,7 +37,9 @@ export function WorldTagLayer({ game }: WorldTagLayerProps): React.JSX.Element {
 
   const anchor = useCallback(
     (id: string, point: () => WorldPoint) => (element: HTMLDivElement | null) => {
-      if (element) setAnchor(id, element, point);
+      /* A pip fades out with the camera, so past the room stop it is placed
+         but reserves no room: see `fadesWithMarks` in `anchors.ts`. */
+      if (element) setAnchor(id, element, point, { fadesWithMarks: true });
       else clearAnchor(id);
     },
     [],

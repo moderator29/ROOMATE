@@ -1,170 +1,230 @@
 # ROOMATE — session handoff
 
-**Last updated: 9 December 2026, evening (twelve lanes).** Keep this file current. Any
-session that stops mid-work updates it before it stops, so the next session
-can start from here without asking the founder to repeat himself.
+**Last updated: 9 December 2026, late night.** Any session that stops mid-work
+updates this file before it stops, so the next session can start without the
+founder repeating himself.
 
-Branch: **`demo-wallet-profile`** (pushed to `origin`). Nothing goes to `main`
-without the founder's word. Repo: `moderator29/ROOMATE`.
+- Repo: `moderator29/ROOMATE`. Branch: **`demo-wallet-profile`**, pushed to
+  `origin`. **Nothing goes to `main`** without the founder's written word.
+- To paste into a new session: `docs/NEXT_SESSION.md`.
+- Live checklist: the top section of `docs/TODO.md`, "NOW".
 
 ---
 
 ## 1. Read these first, in this order
 
 1. `CLAUDE.md`: the rules. It outranks everything here.
-2. This file.
+2. This file, all of it.
 3. `docs/DIRECTIVE.md` and `docs/GRAPHICS.md`: the founder's quality bar.
-4. `docs/refs/founder/2026-12-09-*`: **his newest boards, circled by him.**
-   These are the current target. Open every one with an image viewer.
-5. `docs/QUEUE.md`: the work queue (his standing rule: anything he says goes
-   on the queue; it never stops unfinished work).
-6. `docs/DEPLOY.md`: how the client (Vercel) and server (Railway) meet.
+4. `docs/refs/founder/2026-12-09-*`: his newest boards, circled by him. These
+   are the current target. Open every image.
+5. `docs/refs/sheets/00-SHEET-REVIEW.md` and `docs/refs/sheets/BUILD-STATUS.md`:
+   every ChatGPT sheet he made, which area it belongs to, and which cells must
+   change (no protected cross, no baked words, no flags, no logos).
+6. `docs/QUEUE.md`, `docs/TODO.md` (top section "NOW"), `docs/DECISIONS.md`,
+   `docs/DEPLOY.md`, `docs/IDEAS.md`.
 
 ---
 
-## 2. What the founder asked for on 9 December, in his words, summarised
+## 2. The founder's rules, as he gave them (all still in force)
 
-He is frustrated: the game is not at his level and he cannot see progress.
-Every item below is his, and each one has an owner.
+**Working rules**
+- **Exactly three agent lanes at a time.** "Reduce it to 3 ... and be 3 going
+  on all the things." Never more.
+- **Queue rule:** anything he says in chat goes on `docs/QUEUE.md`. It never
+  stops or replaces unfinished work.
+- **Show him.** He has said he "can't even see what got done". Send
+  screenshots in chat (`SendUserFile`) every time something lands, from a
+  phone held sideways (844x390) first. Look at every shot yourself before you
+  send it.
+- **Think, research, suggest.** He wants a creative lead, not an order-taker.
+  End every report with suggestions (also in `docs/IDEAS.md`).
+- Talk to him in plain words. No code names or file paths unless he asks.
+
+**His design rulings (9 Dec)**
+- **Buttons are rounded squares, never capsules.** A shell-fit test enforces
+  "no capsules".
+- **No sound on button taps.** Sound is background game sound only: many
+  kinds, layered by place and hour.
+- **Nothing over the middle of the screen.** Controls stay in the corners.
+  Panels close themselves after the player acts. One thing on screen at a time.
+- **All raccoons move the same way**: every model carries the same 10 clips.
+- **Faces front.** The create preview shows the raccoon facing the camera,
+  head up, in a real standing pose.
+- **The Boss wears no chain by default.** Chain, caps, glasses and headphones
+  are accessories the player picks.
+- **Use every sheet he generated**, each in its own area.
+- **Global game:** no real country, currency, slang, flag or landmark. Money
+  is the invented **Coin**.
+
+**Hard rules (CLAUDE.md and incidents)**
+- Never push to `main`. Never force-push, rebase or rewrite history.
+- Never print a key (`MESHY_API_KEY` is set in the environment, not `.env`).
+  Never send ZIPs of code. Never sign up for services on his behalf.
+- **Money:** a signed-in player reads their balance and ledger and writes
+  neither. Only the service role and the audited RPCs (`buy_item`,
+  `sell_item`, `send_coin`) move Coin. The service-role key never reaches the
+  client or Railway. Humour never touches money.
+- **Meshy cap: 1100 credits lifetime** (approved by him on 9 Dec: "Use more
+  credits to do this that you think is okay okay ?! Don't waste it"). **1047
+  spent.** Anything beyond 1100 needs his new written yes.
+- **No GPU in this container.** Never claim a frame rate. Report draw calls,
+  triangles and bytes.
+- Never write a reference game's name outside `docs/refs/`
+  (`tools/guards/naming.test.ts`). No raw hex outside the tokens
+  (`tools/guards/palette.test.ts`). Country neutrality:
+  `packages/world/src/neutrality.test.ts`.
+
+---
+
+## 3. What he asked for on 9 December, and where each stands
 
 | # | His ask | Status |
 |---|---|---|
-| 1 | **Create Your Raccoon** exactly like the board's panel: one dense screen with Name + dice, Style row, Accessories row, Personality `< >` stepper and Start Game, with **many more options** | Lane running |
-| 2 | Hero raccoon on the create preview must **face the camera, head visible, a real standing pose**. His word for the current pose: "gibberish" | Lane running (same) |
-| 3 | **Remove the gold chain from The Boss.** Chain, cap, glasses and headphones become accessory *options* | Lane running (same) |
-| 4 | **Buttons: rounded squares, not capsules.** "too dumb in those capsule shape" | Lane running (same; owns `ui/Button` etc.) |
-| 5 | **Your Journey** card: Day N/30, Health/Hunger/Sanity %, Aspiration, Achievements | Lane running |
-| 6 | **Landlord / roommate confrontations** with numbered choices ("You're late on rent again..." → Negotiate / Hide) that fire in normal play | Lane running (same) |
-| 7 | **Chat**: one tap, message shows **above your raccoon's head** | Lane running |
-| 8 | **Voice notes** that play from the sender's raccoon in the world | Lane running (same) |
-| 9 | **Live proximity voice**: switch the mic on and talk to players in the same area | Lane running (same) |
-| 10 | **Sound: background game sound, many kinds, layered by place and time. NO button-click sounds.** He reversed an earlier instruction; UI clicks are out | Lane running |
-| 11 | **"All the characters are just stiff"** (he first typed "Steve"; he meant stiff). Motion is rigid, and the crowd is `BoxGeometry` blocks in `world/life/Crowd.tsx` while 9 raccoon GLBs sit unused in `public/assets/raccoon/` | Lane running: real raccoon townsfolk **and all character motion**, player included |
-| 12 | **Hospital ready**, plus transactions, buying, tools, and use of the sheets he generated (`docs/refs/sheets/`, `docs/refs/characters/roster/`) | Lane running |
-| 13 | **Send money to people** (the raccoon in front of you, not only flatmates) | Lane running (multiplayer) |
-| 14 | **Multiplayer set up so he only connects Railway + Vercel** | Lane running |
-| 15 | **"Make the city real"**: road, more districts | **Not started.** The world is one district (Market Row). There is no road network as a place and no other residential district. Needs a plan he approves |
-| 16 | **"The game visuals are not to my taste at all"** | **Recommendations in §5 below, awaiting his yes** |
-| 17 | This handoff, kept updated and sent to him | This file |
-| 19 | **Menus oversized and clipped on a landscape phone.** Home cards overflow their panel, the bottom chip row is cut off at the right edge, capsules everywhere (his screenshot, 18:57) | Lane running (Shell fit): every shell screen fits 844×390 and 780×360, square tiles, plus a guard test that fails on overflow |
-| 20 | **Every kit in its area** (night of 9 Dec): clinic, public office, mess and repairs, garden, electronics, bedroom, shop and market, roads, street furniture, kitchen, cleaning, school | Hospital lane: clinic. Sheets lane: bedroom, kitchen, cleaning, electronics, mess as live chore states. City lane: roads, street furniture, shops, garden, public office, school, second district |
-| 21 | **Navigation**: buttons to go outside and to other areas from anywhere | Lane running (HUD + nav): a "Go" side sheet with exits and city destinations read live from the place graph |
-| 22 | **Clean screen**: a tapped action closes its panel; slim square-tile HUD; whole-frontend upgrade of buttons, containers, icons | HUD + nav lane (in game), Shell fit (menus), Create (shared buttons). One icon family drawn from his sheets |
-| 23 | **"More than 3 characters"** | Create lane makes all **9** on-disk models playable. **10 roster characters have 2D art only** (banker, crypto, gym, influencer, landlord, musician, night owl, nurse, student, tech). Meshy spend so far is 378 of the 600 budget; 10 more at 33–51 credits each exceeds it. **Approved 9 Dec** ("use more credits ... don't waste it ... all the characters have same movements"). Meshy lane: 10 new characters plus 6 met-tier models upgraded to the full 10-clip set, so all 19 move alike. Lifetime cap raised 1000→1100, pilot character first |
-| 18 | **Use every sheet he generated in ChatGPT** (`docs/refs/sheets/`): furniture, venue, café, park, tools, clothes, icons, speech bubbles | Lane running (Sheets). Clothes go to Create, speech bubbles to Chat. Cell-by-cell status in `docs/refs/sheets/BUILD-STATUS.md` |
+| 1 | Create Your Raccoon like the board: one dense panel, many options | **Done.** Name + dice, Raccoon row (18 raccoons), Accessories (two rows), Personality and Build steppers, Start game. Fits 780x360. Style and Bottoms rows were **removed**: clothes are baked into every model, so a picked top could not show. Outfit = which raccoon. |
+| 2 | Preview faces front, head visible, real pose | **Done** for 17 models. **The remade Boss turns about 70° sideways** in `docs/screens/cast/lineup.png`: fix in flight (World lane). |
+| 3 | No chain on the Boss; accessories as options | **Done.** The Boss was remade chain-free (Meshy). The accessory picks fit each model's own head (`?weargrid=` grid). **In flight:** hide eye-slot items for models with baked glasses (Boss, nurse, student). |
+| 4 | Rounded-square buttons | **Done** across menus, HUD and creator. |
+| 5 | Your Journey card | **Done** (Day N/30, Health/Hunger/Sanity %, Aspiration, Achievements N/10). |
+| 6 | Landlord and roommate confrontations in normal play | **Done.** Pizza confrontation and eviction notice with numbered choices; specs prove they fire in play. |
+| 7–9 | Chat over the head, voice notes, live proximity voice | **Done**, proven with two browsers on production builds. Mic off by default; mute/report one tap. |
+| 10 | Background sound, many kinds, no clicks | **Done.** 121 licensed sounds, beds by place and hour, music slider. No hospital-specific bed yet. |
+| 11 | "Characters are stiff"; crowd were boxes | **Done.** Townsfolk are the cast's real raccoons with LOD; breathing idle, glances, walk with head level; crowd spaced, mixed, in groups; walking toward the camera fixed in all 8 directions. |
+| 12 | Hospital ready | **Mostly done.** The Mend: content, sim rules (treatment, pharmacy, wake-up bill), clinic props, nurse keeper, on the map and reachable. Needs a final look and screenshots. |
+| 13 | Send money to people | **Wired, not proven end to end.** Needs `SUPABASE_URL` and `SUPABASE_ANON_KEY` on Railway plus two signed-in accounts. |
+| 14 | Multiplayer: he only connects Railway + Vercel | **Ready.** `docs/DEPLOY.md` §0, 8 click-only steps. Nobody has deployed. **In flight:** the multiplayer flat still shows the old button layout and must use the new HUD (People lane). |
+| 15 | "Make the city real": roads, second district, school, public office, park, bus stops | **NOT STARTED.** One district only (Market Row). The client is hard-wired to `MARKET_ROW_LAYOUT` in `StreetScene.tsx`, `FlatGame.tsx`, `usePortals.ts`, `arrive.ts`, `useCounter.ts`, `map/travelWorld.ts`, so add a district-by-place lookup first. Roads kit is mostly in `packages/world/src/district/street.ts`. The public office's first job: issue a paper (document data exists; nothing issues one). |
+| 16 | "Visuals not to my taste" | Recommendations in §6, awaiting his yes. |
+| 18/20 | Every sheet kit in its area | **Partly.** Clinic kit placed. Bedroom, kitchen, cleaning, electronics, mess-as-live-chores, venue, café, park/garden, tools, shop/market dressing: **not yet**. Status table: `docs/refs/sheets/BUILD-STATUS.md`. |
+| 19 | Menus fit a phone held sideways | **Done.** 25 routes, `shell-fit.spec.ts` (caught 72 faults on the old code). |
+| 21 | Go navigation | **Done.** "Go" key opens a side sheet with ways out and every open place in town; one tap travels. |
+| 22 | Clean screen | **Done**, except HUD covers 16–19% on phones vs his ~15%; removing one control is his call (§7). |
+| 23 | More than 3 characters, same movements | **Done.** 18 playable + the landlord (story only), all on 10 clips. |
 
 ---
 
-## 3. Lanes in flight (background agents in one shared working tree)
+## 4. Lanes at the moment this was written
 
-Lanes commit their own files path by path. Only the coordinator pushes.
-
-Since 9 December, 20:00 UTC: exactly **three** lanes, on the founder's order. Each took over the
-unfinished files of the twelve narrower lanes that came before it (they died at about 18:12 UTC).
-
-| Lane | Queue, in order | Owns |
+| Lane | State | What it was doing |
 |---|---|---|
-| Look & screens | Typecheck green → Create Your Raccoon (one dense panel, accessories, front-facing preview, all models) → every menu fits 844x390 (Home overflow, shell-fit test, outlined icons) → in-game HUD + Go sheet + self-closing overlays (fix the "9/4" counter) | `screens/**` (not journey/confrontation/account), `ui/**` (not SpeechBubble), `hud/**` (not chat), `styles/**`, character content, preview framing |
-| People & play | Typecheck green → commit server PlaceRoom/coin/HouseRoom work together → chat, voice notes, live proximity voice → multiplayer in the shipped client + DEPLOY.md §0 checklist → Your Journey + confrontations → background sound, no UI clicks | `apps/server/**`, `packages/shared/**`, `net/**`, `hud/chat/**`, SpeechBubble, journey/confrontation screens, audio, `DEPLOY.md`, `.env.example`, `ASSETS.csv` |
-| World & characters | Typecheck green → townsfolk as real raccoons, no stiff motion → **Meshy rig upgrades before 2026-12-10 22:52 UTC**, nurse pilot, then nine more (cap 1100) → hospital → every sheet kit placed → roads, second district, school, public office, park, bus stops | `world/**`, `scene/**`, `map/**`, `perf/**`, `packages/world/**`, city/building/apartment/life content, hospital sim, `tools/meshy/**`, `tools/roster/**`, raccoon GLBs |
+| Look & screens | **Finished.** Final report delivered. | — |
+| People & play | Finished its queue; **resumed** for one job. | Put the multiplayer flat and street on the same HUD as solo play (corners, action bar, Go), re-shoot chat and multiplayer at 4 sizes, check `hud-layout.spec` still passes. |
+| World & characters | **Running.** | Boss facing fix; eyewear flag; full `venues.spec` run; then hospital final look, every sheet kit, then **the city (item 15)**. |
 
-**If you are a new session and these lanes are gone:** check `git log` on the
-branch for what each lane landed, then check `git status` for half-finished
-files. A lane that died mid-work leaves untracked or modified files in its
-owned paths. Finish them or remove them; never commit them unread.
+**If you are a new session and these lanes are gone:** run `git log --oneline -30`
+for what landed, and `git status` for half-finished files. A lane that died
+mid-work leaves modified files in its owned paths: read them, then finish or
+discard them. Never commit them unread. Screenshots that tests re-shot
+(`docs/screens/**`) are safe to commit after you look at them.
 
----
-
-## 4. Rules that bit us. Do not relearn them
-
-- **Verify every agent claim in the code before relaying it.** Revert the fix
-  and watch the test fail; that is the only proof a test bites.
-- **`git commit -F - -- <paths>`**: everything after `--` is a pathspec. An
-  untracked file needs `git add -- <path>` first. Never `git add -A`. A lane
-  once committed files that imported an un-added module (`lib/coin.ts`); the
-  branch would not have built from a clean clone.
-- **A piped command's exit code is the pipe's** (`... | tail` exits 0 when the
-  test failed). Read the reporter output.
-- **`pnpm typecheck` runs `tsc --build --force`**. An incremental build once hid
-  a real error.
-- **No GPU in this container.** Never claim a frame rate. Report draw calls,
-  triangles, texture memory and bytes.
-- **Never write a reference game's name outside `docs/refs/`**.
-  `tools/guards/naming.test.ts` fails the build. The same goes for real
-  countries, cities and currencies (`packages/world/src/neutrality.test.ts`)
-  and for raw hex colours outside the tokens (`tools/guards/palette.test.ts`).
-- **Money:** a signed-in player reads their balance and ledger and writes
-  neither. Only the service role and the three audited RPCs (`buy_item`,
-  `sell_item`, `send_coin`) move Coin. The service-role key never reaches the
-  client. **Coin scale is split:** the local purse uses `COIN_MINOR = 100`, the
-  database counts whole Coin. `lib/coin.ts` is the one place that knows. This
-  is an open decision (§6).
-- **Never print a key.** Keys live in `.env` or the environment's secrets.
-- **Stop hooks** ask you to commit everything dirty. Check whose files they
-  are (mtime and owned paths) and commit only your own.
+Owned paths, for when you restart lanes:
+- **Look:** `screens/**` (not journey/confrontation/account), `ui/**` (not SpeechBubble), `hud/**` (not chat), `styles/**`, `packages/content/src/character/**`, `characters.ts`.
+- **People:** `apps/server/**`, `packages/shared/**`, `net/**`, `hud/chat/**`, `SpeechLayer`/`SpeechBubble`, `screens/journey|confrontation/**`, `audio/**`, `platform/**`, `docs/DEPLOY.md`, `.env.example`, `ASSETS.csv`, `CREDITS.md`.
+- **World:** `world/**`, `scene/**`, `map/**`, `perf/**`, `packages/world/**`, `packages/content/src/{city,building,apartment,life}/**`, hospital sim, `tools/meshy/**`, `tools/roster/**`, `public/assets/raccoon/**`.
 
 ---
 
-## 5. Visual recommendations, awaiting the founder's yes
+## 5. Traps that bit us. Do not relearn them
 
-Put our frames beside his references (`docs/screens/tour/27-flat`, `28-square`
-vs `docs/refs/founder/2026-12-09-ref-*-hotbar.png` and refs 03–06). Five
-things separate them, biggest first.
+- **Verify every agent's claim yourself** (open the screenshot, run the test)
+  before telling the founder. A lane once claimed a hoodie "covers the torso";
+  the grid showed a green patch behind the back.
+- **Commit path by path:** `git commit -F - -- <paths>`. An untracked file
+  needs `git add -- <path>` first. Never `git add -A`, never a bare
+  `git commit` with other lanes' work staged. When one shared file holds two
+  lanes' edits, commit only your hunk: write the HEAD version plus your change
+  to a temp file, `git hash-object -w`, `git update-index --cacheinfo`, then
+  a plain `git commit` (index only).
+- **Check HEAD in a clean worktree** before pushing:
+  `git worktree add --detach <scratch>/wt HEAD`, then `pnpm install --offline`,
+  `pnpm typecheck` and `pnpm test` there. The shared tree lies, because of
+  uncommitted files.
+- **A piped command's exit code is the pipe's.** Read the reporter output.
+- **`pnpm typecheck` = `tsc --build --force`.**
+- **Vite full reloads** ("Execution context was destroyed") happen when
+  anything edits or rebuilds `packages/content` during an e2e run. Run e2e
+  on a quiet tree.
+- **e2e walk specs:** read positions from the running game
+  (`?debug=1` → `__roomatePerf.counters`, `.portals`), never hard-coded
+  coordinates; the street re-lay moved counters 3 m once.
+- **Interrupting the coordinator kills every background lane.** After any
+  interrupt, run `ListAgents`; restart lanes from `git status` if they are gone.
+- **Stop hooks** ask you to commit everything dirty. Commit only your own
+  files; leave running lanes' files alone and say so.
+- Playwright: always `--trace off`. Never `pkill -f playwright` (other lanes
+  run it).
 
-1. **The HUD buries the game.** In the flat, the top bar, quest card, hint
-   pill, place card and capsule buttons cover close to half a 390px-tall
-   screen. His references give the room about 90% of the screen: one slim
-   bottom hotbar of square tiles, a small timer bottom right, a small exit
-   icon bottom left. **Recommend:** a HUD pass to his references. Needs bars
-   shrink to compact icons top left. Day and time become a small chip top
-   right. Quest and place cards collapse to a single line that fades. Actions
-   become a square-tile hotbar. Nothing heavy over the middle. *Size: one lane,
-   about a day.*
-2. **The raccoon's fur clashes with the world.** The player model has a noisy
-   shaggy-fur texture; every prop is clean flat-shaded low-poly. His cabin
-   reference shows a smooth, clean, stylised raccoon. **Recommend:** a clean
-   toon/flat material on the raccoon (solid colour regions, soft rim light,
-   no fur noise), so character and world read as one game. *Size: small to
-   medium; it may need the models re-textured.*
-3. **The street has no light.** It renders with shadows off, a flat grey
-   ground and no sun direction, so it reads as untextured. His references are
-   sunlit with soft contact shadows. **Recommend:** baked or cheap shadows on
-   the street, warm sun, paving and kerb texture, and a stronger time-of-day
-   grade. *Size: medium; draw-call budget permitting.*
-4. **The shell is dark navy everywhere.** The board's *menus* are purple, but
-   its *in-game* HUD is light and small. **Recommend:** keep the purple for
-   menus and title, and use a lighter, smaller treatment in play.
-5. **The camera is low and close on the street** (see `28-square`), so you see
-   pavement and a bench, not a city. **Recommend:** pull it up and back to the
+---
+
+## 6. Visual recommendations awaiting his yes
+
+1. **Fur vs world.** The models have noisy, shaggy fur textures; the props are
+   clean, flat-shaded low-poly. His cabin reference shows a clean, stylised
+   raccoon. Recommend a toon/flat material pass on the raccoons. Small to
+   medium.
+2. **The street has no light.** Shadows are off and the ground is flat grey.
+   Recommend a warm sun, cheap contact shadows, paving and kerb texture, and a
+   stronger time-of-day grade. Medium.
+3. **Camera on the street** is low and close. Recommend lifting it to the
    three-quarter view of refs 03–06.
-
-Also proposed, needing his yes because it changes scope: **"the city, real"**,
-meaning a road network with traffic as a place you walk along, a second
-residential district, and the hospital district connected by a bus or taxi
-stop. *Size: large; plan it as its own gate.*
+4. **In-game panels are dark navy.** Keep purple for menus; use a lighter,
+   smaller treatment in play.
 
 ---
 
-## 6. Open decisions only the founder can make
+## 7. Open decisions only the founder can make
 
-1. **Email confirmation on sign-up has no mail provider.** Real players are
-   told to confirm an address that never arrives. Either connect an SMTP
-   provider (an account; his) or turn confirmation off.
-2. **Coin scale.** Local purse ×100 vs database whole Coin. Pick one.
-4. **TURN server for live voice.** Players behind strict networks need one
-   (an account and secret; his). Public STUN only until then.
-5. **The visual recommendations in §5.** The HUD declutter and the city expansion are now approved by his messages and in progress.
+1. **HUD under 15% on phones:** remove one control (Play together, emote or
+   quest card), or accept 16–19%.
+2. **Clothing as a real choice again:** Meshy outfit variants (about 51
+   credits each, ~1000–1500 for the roster, over the 1100 cap) vs keep
+   outfit = character.
+3. **Email confirmation on sign-up has no mail provider.** Connect SMTP (his
+   account) or turn confirmation off.
+4. **Coin scale:** the local purse is ×100 (`COIN_MINOR`), the database counts
+   whole Coin (`lib/coin.ts` bridges them). Pick one.
+5. **TURN server** for live voice on strict networks (his account).
+6. **Deploy:** he follows `docs/DEPLOY.md` §0. That needs his Supabase URL and
+   anon key on Railway.
+7. The visual recommendations in §6.
+8. Merge `demo-wallet-profile` into `main`? Only on his word, after a PR with
+   screenshots (CLAUDE.md §10).
 
 ---
 
-## 7. How to continue
+## 8. Access and tools this project uses
+
+- **GitHub:** `gh api` (REST only) on `moderator29/ROOMATE`. Push only to the
+  session's branch.
+- **Supabase MCP** (`mcp__Supabase__*`): project tables, migrations, advisors,
+  publishable keys. Money RPCs are `buy_item`, `sell_item`, `send_coin`.
+- **Vercel MCP** (`mcp__Vercel__*`): project `roomate`, deployments, env.
+  Do not deploy production without his word.
+- **Meshy:** `MESHY_API_KEY` in the environment. `tools/meshy/make-characters.ts`
+  with spend guard `tools/meshy/runs.json` (append-only `spendLog`). Prices:
+  mesh 15, rig 5, rig check 1, 3 per animation, max 10 per request. Never
+  retry a credit-spending POST; poll.
+- **Playwright:** preinstalled Chromium. Projects: `phone` 844x390,
+  `phone-small` 780x360, `tablet` 1180x820, `desktop` 1440x900,
+  `phone-upright` 390x844 (rotate prompt only).
+- **Commit trailer:** end commit messages with the attribution lines the
+  session's system reminder gives.
+
+---
+
+## 9. How to continue
 
 1. `git fetch origin demo-wallet-profile && git checkout demo-wallet-profile`.
-2. `pnpm install`, then `pnpm typecheck && pnpm lint && pnpm test`. All must
-   pass before you build anything.
-3. Read §2 and §3. For each lane, check `git log --oneline` for its commits
-   and `docs/screens/<area>/` for its frames.
-4. Run `npx playwright test tests/e2e/tour-shots.spec.ts --project=phone
-   --trace off` to re-shoot every area at 844×390. **Send the frames to the
-   founder in chat.** He has said he cannot see what got done.
-5. Update this file's §2 and §3 tables before you stop.
+2. `pnpm install`, then `pnpm typecheck && pnpm lint && pnpm test`. Fix
+   anything red first.
+3. Read §3 and §4, and check `git status` for half-finished lane files.
+4. Run the **CLAUDE.md §9 re-audit** (it is owed): a fresh reviewer subagent
+   reads the diff since `760193f`, the screenshots and CLAUDE.md, and lists
+   bugs, rule breaks, security problems, visual mismatches and anything
+   unfinished. Fix what it finds.
+5. Start at most three lanes on what is left, in this order:
+   1. Finish the in-flight items in §4.
+   2. Every sheet kit in its area (§3 row 18/20).
+   3. The city, real (§3 row 15). Plan it as a gate and show him the plan.
+6. Send him screenshots in chat as each piece lands. Update §3 and §4 of this
+   file and the "NOW" section of `docs/TODO.md` before you stop.

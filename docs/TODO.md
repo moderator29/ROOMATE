@@ -6,6 +6,50 @@ Status key: `[ ]` not started · `[~]` in progress · `[x]` done · `[!]` blocke
 
 ---
 
+## NOW — where the whole project stands (updated 9 Dec 2026, late night)
+
+Read `docs/HANDOFF.md` with this. Three lanes at most, ever.
+
+**Done on 9 Dec**
+- [x] Create Your Raccoon: one dense panel, 18 raccoons, accessories, Personality and Build, fits 780x360
+- [x] Preview faces front (17 of 18; the Boss is in flight, below)
+- [x] The Boss was remade without the chain; chain, caps, glasses and headphones are accessories
+- [x] Rounded-square buttons everywhere; `shell-fit.spec` bans capsules
+- [x] All 25 menu screens fit a phone held sideways
+- [x] In-game HUD in the corners, action bar bottom right, Go navigation sheet, street HUD
+- [x] Roommate counter (was "10/4")
+- [x] Your Journey card; landlord and roommate confrontations firing in normal play
+- [x] One overlay at a time; speech bubble stays on screen
+- [x] Chat over the head, voice notes, live proximity voice (two-browser proof on production builds)
+- [x] Multiplayer in the shipped game; offline mode; `DEPLOY.md` §0 click-only checklist
+- [x] Background sound by place and hour, 121 licensed sounds, no button clicks; first load 5.4 MB
+- [x] Townsfolk are real raccoons with LOD, spaced and mixed; no stiff motion; walking toward the camera fixed
+- [x] Meshy: 6 older models upgraded to 10 clips; 10 roster characters made; Boss remade (1047 of 1100 credits)
+- [x] Hospital "The Mend": rules, clinic props, nurse keeper, on the map
+
+**In flight when the last session ended**
+- [~] The remade Boss faces about 70° sideways: re-tune his facing (World)
+- [~] Hide eye-slot accessories for models with baked glasses: Boss, nurse, student (World)
+- [~] Multiplayer flat and street on the new HUD layout (People)
+- [~] Full `venues.spec` run on a quiet tree (World)
+
+**Next, in order**
+- [ ] CLAUDE.md §9 re-audit by a fresh reviewer over everything since `760193f`
+- [ ] Hospital: final look, screenshots at 4 sizes, a ward sound bed
+- [ ] Every sheet kit placed in its area (`docs/refs/sheets/BUILD-STATUS.md`): bedroom, kitchen, cleaning, electronics, mess as live chores, venue, café, park and garden, tools, shop and market dressing
+- [ ] The city, real: district-by-place lookup (remove the `MARKET_ROW_LAYOUT` hard-wiring), roads and street furniture, a second district with school, public office (issues a paper), park and bus stops. Plan as a gate; show the founder
+- [ ] Send Coin proven end to end once the server has `SUPABASE_URL` and `SUPABASE_ANON_KEY`
+- [ ] Confrontation portrait: replace the 2D mark with the roommate's model
+- [ ] PR to `main` with screenshots, only on the founder's word
+
+**Waiting on the founder** (HANDOFF §7)
+- [!] HUD under 15% on phones: which control goes
+- [!] Clothing as a real choice (Meshy outfit variants, over the cap) or outfit = character
+- [!] SMTP for sign-up email, or turn confirmation off
+- [!] Coin scale; TURN server; the visual recommendations; deploy via `DEPLOY.md` §0
+
+---
+
 ## 9 Dec 2026 — Look and screens: create, menus, the HUD and Go (lane: look)
 
 - [x] Green typecheck in the lane's files; inherited character content committed (0a2f159)

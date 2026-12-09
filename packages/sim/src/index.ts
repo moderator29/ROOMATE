@@ -48,3 +48,4 @@ export * from './work/index.js';
 export * from './larder/index.js';
 export * from './life/index.js';
 export * from './containers/index.js';
+export * from './journey/index.js';

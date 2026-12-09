@@ -58,3 +58,6 @@ export * from './life/index.js';
 export * from './pause/index.js';
 export * from './social/index.js';
 export * from './containers.js';
+export * from './audio.js';
+export * from './journey/index.js';
+export * from './character/index.js';

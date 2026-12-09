@@ -79,16 +79,17 @@ Extra rules for this sheet only, paste these under the header:
 
 === COPY FROM HERE ===
 
-This sheet is CHARACTERS, so two rules above change: people ARE the subject, and
-each is drawn as a full standing figure in a neutral relaxed pose, same pose for
-all twenty, arms slightly away from the body.
+This sheet is CHARACTERS. People are the subject. Each is drawn as a full
+standing figure in a neutral relaxed pose, the same pose for all twenty, arms
+slightly away from the body, in the same three-quarter view as the rest of the
+set.
 
 These are the ordinary townsfolk of a stylised city — the people a player walks
 past. They are NOT raccoons; raccoons are the playable cast and must not appear.
 Keep them simple and friendly: rounded bodies, soft shapes, readable from a
 distance when small on screen. Faces minimal — a suggestion of features, not
 detailed portraits. No real-world species mascots, no celebrities, no uniforms
-of any real organisation.
+of any real organisation, no insignia.
 
 Vary build, height, age and bearing across the twenty so a crowd made from them
 does not look cloned. Keep the colour palette warm and coherent.
@@ -109,8 +110,12 @@ looked at. 18 Someone trying to go unnoticed. 19 A person deep in thought. 20 A
 small dog on a lead, drawn at the correct small scale beside the others — the
 dog alone in this cell, no owner.
 
-Twenty cells, five across and four down, one figure in each, white background,
-one consistent three-quarter angle, same neutral pose, no text anywhere.
+No writing anywhere on any clothing or item — no slogans, no numbers, no
+letters, no brand marks, no printed graphics that resemble text.
+
+Twenty cells, five across and four down, one figure in each, pure white
+background, one consistent three-quarter angle, the same neutral pose
+throughout, no text anywhere.
 
 === COPY TO HERE ===
 

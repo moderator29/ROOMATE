@@ -56,8 +56,6 @@ import {
   followJoint,
   headFit,
   mountFor,
-  bodyFit,
-  type BodyFit,
   type HeadFit,
   type SocketMount,
 } from './wearSockets.ts';
@@ -304,18 +302,6 @@ interface PieceProps {
 }
 
 /**
- * The body garments' shell as `garmentShapes.ts` cuts it: a barrel
- * `halfHeight` either side of its middle and a shoulder dome on top, 0.62 of
- * nine tenths of its half-width tall.
- */
-const BODY_SHELL = {
-  halfWidth: GARMENT_FIT.body.halfWidth,
-  halfDepth: GARMENT_FIT.body.halfDepth,
-  height: GARMENT_FIT.body.halfHeight * 2 + GARMENT_FIT.body.halfWidth * 0.9 * 0.62,
-  hemToCentre: GARMENT_FIT.body.halfHeight,
-} as const;
-
-/**
  * One worn thing, following its socket.
  *
  * The mount is worked out once — a joint lookup is a tree walk — and then
@@ -347,7 +333,6 @@ function WornPiece({ itemId, slot, root }: PieceProps): React.JSX.Element {
   /* Head and face things sit on this raccoon's own measured head, not a fixed lift. */
   const head = useRef<HeadFit | null>(null);
   const onHead = socket === 'head-top' || socket === 'eyes';
-  const torso = useRef<BodyFit | null>(null);
   const since = useRef(99);
   const away = useRef(new Vector3());
 
@@ -363,22 +348,6 @@ function WornPiece({ itemId, slot, root }: PieceProps): React.JSX.Element {
       const joint = mount.current.joint;
       head.current = onHead && joint !== null ? headFit(root, joint) : null;
       if (head.current !== null) piece.scale.setScalar(head.current.scale);
-      /* A top wraps the torso this raccoon really has, fur and all. */
-      torso.current =
-        slot === 'body' && Piece === undefined && joint !== null
-          ? bodyFit(root, joint, BODY_SHELL)
-          : null;
-      if (torso.current !== null) piece.scale.set(...torso.current.scale);
-    }
-    if (torso.current !== null && mount.current.joint !== null) {
-      followHead(
-        mount.current.joint,
-        root,
-        piece,
-        torso.current,
-        away.current.set(...torso.current.centre),
-      );
-      return;
     }
     const measured =
       head.current === null ? null : socket === 'eyes' ? head.current.eyes : head.current.top;
@@ -421,6 +390,14 @@ function WornPiece({ itemId, slot, root }: PieceProps): React.JSX.Element {
   );
 }
 
+/**
+ * Slots that are not drawn on the raccoon. A rigid shell round a body is
+ * not a garment: on most of the cast it read as a pack on the back, not a
+ * top. Tops and trousers stay in the data and off the raccoon until they
+ * are made as skinned clothing.
+ */
+const UNDRAWN: ReadonlySet<WearSlot> = new Set<WearSlot>(['body', 'legs']);
+
 export interface WornItemsProps {
   /** What is on, by slot. The things store builds this from the worn lines. */
   readonly outfit: Outfit;
@@ -439,7 +416,7 @@ export interface WornItemsProps {
  * wardrobe's summary and what is actually drawn can never disagree.
  */
 export function WornItems({ outfit, root }: WornItemsProps): React.JSX.Element | null {
-  const on = useMemo(() => worn(outfit), [outfit]);
+  const on = useMemo(() => worn(outfit).filter((entry) => !UNDRAWN.has(entry.slot)), [outfit]);
   if (root === null || on.length === 0) return null;
   return (
     <group name="worn">

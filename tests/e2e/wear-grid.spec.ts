@@ -1,9 +1,9 @@
 /**
- * Every head, face and body thing on every raccoon.
+ * Every head and face thing on every raccoon.
  *
  * The dev grid (`?weargrid=<item>`) stands every modelled raccoon in a row
- * wearing the one item. This walks the items a raccoon wears on its head,
- * face and body, checks in the page that each worn thing touches the raccoon
+ * wearing the one item. This walks the items a raccoon wears on its head and
+ * face, checks in the page that each worn thing touches the raccoon
  * wearing it, and keeps a photograph of each row in `docs/screens/wear/`.
  * A new Meshy model joins the row the day it is set in `packages/content`,
  * so it is held to this without anybody remembering to.
@@ -29,8 +29,6 @@ const ITEMS = [
   'wool-beanie',
   'good-headphones',
   'dark-shades',
-  'hooded-top',
-  'puffer-coat',
 ] as const;
 
 const SIZES = [

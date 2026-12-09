@@ -273,119 +273,12 @@ function quantile(values: number[], q: number): number {
   return values[Math.min(values.length - 1, Math.floor(values.length * q))] ?? 0;
 }
 
-/** How much of a skin weight on the spine makes a vertex part of the torso. */
-const TORSO_WEIGHT = 0.5;
-/** How far a garment may stretch or shrink to meet a body, on any axis. */
-const TORSO_STRETCH = { min: 0.6, max: 2.6 } as const;
-/** How much a garment stands proud of the fur it is measured against. */
-const TORSO_EASE = 1.22;
-
-export interface BodyFit {
-  /** From the spine joint to the middle of the garment's barrel, in the character's space. */
-  readonly centre: Vec3;
-  /** Multipliers on the garment as it is cut, to wrap this torso. */
-  readonly scale: Vec3;
-  /** The spine joint's turn when the torso was measured. See `HeadFit.bindTurn`. */
-  readonly bindTurn: Quaternion;
-}
-
-export interface BodyShell {
-  readonly halfWidth: number;
-  readonly halfDepth: number;
-  /** From the bottom of the hem to the top of the shoulders, as cut. */
-  readonly height: number;
-  /** From the bottom of the hem to the middle of the barrel, as cut. */
-  readonly hemToCentre: number;
-}
-
-const bodyCache = new WeakMap<object, BodyFit | null>();
-
 function firstSkinned(root: Object3D): SkinnedMesh | null {
   let body: SkinnedMesh | null = null;
   root.traverse((child) => {
     if (body === null && child instanceof SkinnedMesh) body = child;
   });
   return body;
-}
-
-/**
- * Where this raccoon's torso really is, read off the vertices its spine
- * bones carry.
- *
- * A hooded top hung a fixed drop below the top of the chest sat on the
- * Boss's shoulders like a collar and rode behind the slimmer raccoons'
- * necks: every model has its own build and its own spine. So each is
- * measured once, in the pose it stands in: the top and bottom of the torso,
- * its width and its depth, and the garment is stretched to wrap that, fur
- * and all. Cached per model geometry; the answer is relative to the spine
- * joint, so it holds wherever the raccoon stands.
- */
-export function bodyFit(root: Object3D, joint: Object3D, shell: BodyShell): BodyFit | null {
-  const mesh = firstSkinned(root);
-  if (mesh === null) return null;
-  const known = bodyCache.get(mesh.geometry);
-  if (known !== undefined) return known;
-
-  /* The spine and the hips: on these rigs the belly is carried by the hips. */
-  const spine = new Set<number>();
-  mesh.skeleton.bones.forEach((bone, i) => {
-    if (/spine|hips/i.test(bone.name)) spine.add(i);
-  });
-  const position = mesh.geometry.getAttribute('position');
-  const index = mesh.geometry.getAttribute('skinIndex');
-  const weight = mesh.geometry.getAttribute('skinWeight');
-  if (spine.size === 0 || position === undefined || index === undefined || weight === undefined) {
-    bodyCache.set(mesh.geometry, null);
-    return null;
-  }
-  root.updateMatrixWorld(true);
-  TO_ROOT.copy(root.matrixWorld).invert().multiply(mesh.matrixWorld);
-  LOCAL.copy(root.matrixWorld).invert().multiply(joint.matrixWorld);
-  const bindTurn = new Quaternion();
-  LOCAL.decompose(JOINT_AT, bindTurn, SCALE);
-
-  const xs: number[] = [];
-  const ys: number[] = [];
-  const zs: number[] = [];
-  for (let i = 0; i < position.count; i += 1) {
-    let w = 0;
-    for (let k = 0; k < 4; k += 1)
-      if (spine.has(index.getComponent(i, k))) w += weight.getComponent(i, k);
-    if (w < TORSO_WEIGHT) continue;
-    VERTEX.fromBufferAttribute(position, i);
-    mesh.applyBoneTransform(i, VERTEX).applyMatrix4(TO_ROOT);
-    xs.push(VERTEX.x);
-    ys.push(VERTEX.y);
-    zs.push(VERTEX.z);
-  }
-  if (xs.length < 20) {
-    bodyCache.set(mesh.geometry, null);
-    return null;
-  }
-  const low = quantile([...ys], 0.03);
-  const high = quantile([...ys], 0.97);
-  const left = quantile([...xs], 0.02);
-  const right = quantile([...xs], 0.98);
-  const back = quantile([...zs], 0.02);
-  const front = quantile([...zs], 0.98);
-  const clamp = (v: number): number =>
-    Number.isFinite(v) ? Math.min(TORSO_STRETCH.max, Math.max(TORSO_STRETCH.min, v)) : 1;
-  const tall = clamp((high - low) / shell.height);
-  const fit: BodyFit = {
-    centre: [
-      (left + right) / 2 - JOINT_AT.x,
-      low + shell.hemToCentre * tall - JOINT_AT.y,
-      (back + front) / 2 - JOINT_AT.z,
-    ],
-    scale: [
-      clamp(((right - left) / 2 / shell.halfWidth) * TORSO_EASE),
-      tall,
-      clamp(((front - back) / 2 / shell.halfDepth) * TORSO_EASE),
-    ],
-    bindTurn,
-  };
-  bodyCache.set(mesh.geometry, fit);
-  return fit;
 }
 
 /**
@@ -513,15 +406,15 @@ const TURNED = new Quaternion();
 const SHIFT = new Vector3();
 
 /**
- * Hang a thing on a measured head or torso: at the joint, turned by however
- * far the joint has turned since it was measured, with the measured offset
- * turned the same way.
+ * Hang a head or face thing on a measured head: at the head joint, turned by
+ * however far the head has turned since it was measured, with the measured
+ * offset turned the same way.
  */
 export function followHead(
   joint: Object3D,
   root: Object3D,
   piece: Object3D,
-  fit: { readonly bindTurn: Quaternion },
+  fit: HeadFit,
   offset: Vector3,
 ): void {
   joint.updateWorldMatrix(true, false);

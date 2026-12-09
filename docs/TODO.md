@@ -6,6 +6,54 @@ Status key: `[ ]` not started · `[~]` in progress · `[x]` done · `[!]` blocke
 
 ---
 
+## 9 Dec 2026 — The way in, and the money screens wired to the real one (lane: account)
+
+The economy was built, tested and unreachable: no sign up, no sign in, no
+session restore anywhere in `apps/client/src`, so no player could ever see
+the 500 Coin the database has been handing out since 9 December.
+
+- [x] **One Supabase client**, `lib/supabase.ts`, on the two publishable
+      variables. A build without them says so in the game's own words
+      instead of throwing.
+- [x] **`lib/economy.ts`**: the reads (balance, stock, holdings, ledger,
+      post) and the three audited functions. The client names an item or a
+      roommate; it never sends a price and never sends a balance.
+- [x] **`lib/messages.ts`**: an auth failure is mapped to our own copy so a
+      provider's wording never reaches a player; a money refusal is shown
+      exactly as the database wrote it.
+- [x] **`lib/wallet.ts`**: one store for real money, shared by the shop and
+      the Den. A purchase shows "Paying"; the balance moves only when the
+      function has answered with a new one.
+- [x] **The account card**: sign up, sign in, sign out, forgotten password,
+      a new password after a reset link, and session restore on reload. Two
+      columns, because a landscape phone is 390 pixels tall.
+- [x] **The Den** carries the account panel and, once signed in, the real
+      balance, the real ledger, the real post and what is really owned.
+- [x] **The shop is two shops**: the server's for a signed-in player, the
+      local catalogue for a guest.
+- [x] Proved against the live project with real accounts: a new account
+      opens at 500 Coin with the welcome note, a coffee takes it to 470,
+      the ledger reads 500 then -30, and a 1500 Coin sofa is refused.
+- [x] `tests/e2e/account.spec.ts` and `account-shots.spec.ts`, at the four
+      playing sizes. Frames in `docs/screens/account/`.
+
+### Next
+
+- [ ] **Email confirmation is on and the built-in mailer is rate limited.**
+      A real player signing up today is told to confirm an address that may
+      never arrive: the project has no SMTP provider, and the default sender
+      allows a couple of messages an hour. Either connect a provider or turn
+      confirmation off. Founder's call; nothing else in the account work
+      moves until it is made.
+- [ ] Reconcile the two Coin scales (`DECISIONS.md`, 9 December).
+- [ ] The session is started by the Den's account panel. It belongs in the
+      app's own boot, in `app/Router.tsx`, which another lane owns.
+- [ ] A signed-in player has two of everything — a local purse and a server
+      wallet, local things and server inventory. One of them has to become
+      the other's shadow, and `save_states` is where that lands.
+
+---
+
 ## 9 Dec 2026 — Character presence: the camera, not the raccoon (lane: presence)
 
 The founder, on the flat and the street at 844x390: the playable raccoon is

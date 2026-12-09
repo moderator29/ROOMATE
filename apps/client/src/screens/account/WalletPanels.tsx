@@ -1,6 +1,7 @@
 import { Bell, Package, Receipt } from 'lucide-react';
-import { formatCoinsFull, formatNumber, t, type CopyId } from '@roomate/content';
+import { formatNumber, t, type CopyId } from '@roomate/content';
 import { EmptyState, FailureState, LoadingState, Panel, cx } from '../../ui/index.ts';
+import { formatCoin } from '../../lib/coin.ts';
 import { useWallet } from '../../lib/wallet.ts';
 import styles from './wallet.module.css';
 
@@ -56,7 +57,7 @@ export function BalancePanel(): React.JSX.Element {
           <span className={styles.balanceRow}>
             <img src="/brand/coin.svg" alt="" width={28} height={28} />
             <span className={styles.balanceValue} data-testid="wallet-balance">
-              {formatCoinsFull(balanceMinor)}
+              {formatCoin(balanceMinor)}
             </span>
           </span>
         </div>
@@ -90,9 +91,9 @@ export function LedgerPanel(): React.JSX.Element {
                   <span className={cx(styles.amount, out ? styles.out : styles.in)}>
                     {out
                       ? t('wallet.ledger.out', {
-                          amount: formatCoinsFull(Math.abs(line.amountMinor)),
+                          amount: formatCoin(Math.abs(line.amountMinor)),
                         })
-                      : t('wallet.ledger.in', { amount: formatCoinsFull(line.amountMinor) })}
+                      : t('wallet.ledger.in', { amount: formatCoin(line.amountMinor) })}
                   </span>
                 </li>
               );

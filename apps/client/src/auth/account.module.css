@@ -83,9 +83,16 @@
 }
 
 .form {
+  display: grid;
+  gap: var(--s-2);
+  align-content: start;
+}
+
+.fields {
   display: flex;
   flex-direction: column;
   gap: var(--s-2);
+  min-width: 0;
 }
 
 /* The field: label, box, one message line. Same tokens as the kit's. */
@@ -145,7 +152,9 @@
   background: var(--c-night);
   border: var(--outline-w) solid var(--c-night-edge);
   border-radius: var(--radius-m);
-  transition: color var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease);
+  transition:
+    color var(--dur-fast) var(--ease),
+    background var(--dur-fast) var(--ease);
 }
 
 .reveal:hover {
@@ -255,11 +264,47 @@
 }
 
 /*
+ * The short screen, which is the main one: a phone held sideways is 390px
+ * tall, and sign up asks for three fields. Stacked under the button and the
+ * two links that is 400px of card, so the card scrolled and the first label
+ * sat off the top of the screen — exactly what section 3 forbids.
+ *
+ * So the form splits again: the fields in one column, the button and the
+ * links beside them. Three fields is then 290px including the card's own
+ * padding, and nothing is shrunk to make it fit.
+ */
+@media (max-height: 560px) {
+  .card {
+    grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr);
+    padding: var(--s-3);
+  }
+
+  .form {
+    grid-template-columns: minmax(0, 1fr) minmax(150px, 0.65fr);
+    gap: var(--s-3);
+    align-items: start;
+  }
+
+  .actions {
+    margin-top: 0;
+  }
+
+  .links {
+    flex-direction: column;
+    gap: 0;
+  }
+}
+
+/*
  * One column only where there is genuinely no width for two: a phone held
  * upright, where the rotate card is what a player should be reading anyway.
  */
 @media (max-width: 620px) {
   .card {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .form {
     grid-template-columns: minmax(0, 1fr);
   }
 }

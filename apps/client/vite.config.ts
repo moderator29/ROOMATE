@@ -78,6 +78,17 @@ function absoluteShareCard(): Plugin {
 
 export default defineConfig({
   plugins: [react(), absoluteShareCard()],
+  /*
+   * The repository keeps one `.env`, at its root, and `.env.example` beside
+   * it. Vite looks in the app folder by default, so every `VITE_` variable
+   * in that file — the game server's URL, the Supabase project and its
+   * publishable key — was missing from a local dev build, and the account
+   * screens correctly reported that accounts were not set up. A deploy sets
+   * them in its own environment, so this only ever showed up locally, which
+   * is the worst place for it: the thing you cannot test is the thing you
+   * ship broken.
+   */
+  envDir: fileURLToPath(new URL('../../', import.meta.url)),
   resolve: { alias: workspaceSource },
   server: { host: true, port: 5173 },
   build: {

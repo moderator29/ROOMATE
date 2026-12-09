@@ -67,14 +67,23 @@ function playerFrom(user: unknown, displayName: string): SignedInPlayer | null {
 }
 
 /**
- * The name on the profile row, so the account panel can greet a player by
- * it. A failure here costs the greeting and nothing else: the profile row
- * exists either way, written by the trigger on sign-up.
+ * The name on this player's own profile row, so the account panel can greet
+ * them by it.
+ *
+ * The id is passed in and the query filters on it. Every signed-in player
+ * may read every profile — that is what makes a friends list possible — so
+ * an unfiltered `maybeSingle` asks for one row out of all of them and fails
+ * the moment a second player exists. A failure costs the greeting and
+ * nothing else: the row is written by the trigger on sign-up either way.
  */
-async function readDisplayName(): Promise<string> {
+async function readDisplayName(profileId: string): Promise<string> {
   const client = supabase();
   if (client === null) return '';
-  const { data, error } = await client.from('profiles').select('display_name').maybeSingle();
+  const { data, error } = await client
+    .from('profiles')
+    .select('display_name')
+    .eq('id', profileId)
+    .maybeSingle();
   if (error !== null) return '';
   const parsed = z.object({ display_name: z.string() }).safeParse(data);
   return parsed.success ? parsed.data.display_name : '';
@@ -103,7 +112,7 @@ export const useSession = create<SessionStore>((set, get) => ({
       set({ busy: 'none', refusal: authRefusal(error) });
       return false;
     }
-    const name = await readDisplayName();
+    const name = await readDisplayName(data.user.id);
     set({
       busy: 'none',
       status: 'signedIn',
@@ -191,7 +200,7 @@ export const useSession = create<SessionStore>((set, get) => ({
       set({ busy: 'none', refusal: authRefusal(error) });
       return false;
     }
-    const name = await readDisplayName();
+    const name = await readDisplayName(data.user.id);
     set({
       busy: 'none',
       status: 'signedIn',
@@ -251,7 +260,7 @@ export function startSession(): void {
       return;
     }
     if (useSession.getState().status === 'recovering') return;
-    const name = await readDisplayName();
+    const name = await readDisplayName(data.session.user.id);
     useSession.setState({ status: 'signedIn', player: playerFrom(data.session.user, name) });
   })();
 }

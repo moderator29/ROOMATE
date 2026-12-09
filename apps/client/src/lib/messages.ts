@@ -57,14 +57,7 @@ export function moneyRefusal(message: string | undefined): Refusal {
 
 /** The kinds of account failure the screens tell apart. */
 type AuthFailure =
-  | 'credentials'
-  | 'exists'
-  | 'confirm'
-  | 'rate'
-  | 'network'
-  | 'email'
-  | 'password'
-  | 'generic';
+  'credentials' | 'exists' | 'confirm' | 'rate' | 'network' | 'email' | 'password' | 'generic';
 
 const FAILURE_COPY = {
   credentials: 'account.error.credentials',

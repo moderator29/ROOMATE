@@ -9,12 +9,11 @@ import {
   Ticket,
   type LucideIcon,
 } from 'lucide-react';
-import { formatCoinsFull, formatNumber, t, type CopyId } from '@roomate/content';
+import { formatNumber, t, type CopyId } from '@roomate/content';
 import {
   Badge,
   Button,
   Chip,
-  CoinChip,
   EmptyState,
   FailureState,
   LoadingState,
@@ -26,6 +25,7 @@ import {
   feedback,
   vars,
 } from '../../ui/index.ts';
+import { formatCoin } from '../../lib/coin.ts';
 import { useWallet, useWalletInStep } from '../../lib/wallet.ts';
 import type { LiveItem } from '../../lib/economy.ts';
 import { isRoute, useRouter } from '../../state/router.ts';
@@ -153,7 +153,14 @@ export function LiveShop(): React.JSX.Element {
           }}
           right={
             balanceMinor === null ? undefined : (
-              <CoinChip amountMinor={balanceMinor} testId="live-shop-purse" />
+              /*
+               * Not the kit's `CoinChip`: that reads the local purse's scale
+               * and would print a 500 Coin balance as 5. See `lib/coin.ts`.
+               */
+              <span className={styles.purse} data-testid="live-shop-purse">
+                <img src="/brand/coin.svg" alt="" width={22} height={22} />
+                {formatCoin(balanceMinor)}
+              </span>
             )
           }
         />
@@ -210,10 +217,7 @@ export function LiveShop(): React.JSX.Element {
             ))}
           </div>
 
-          <Panel
-            title={filter === 'all' ? t('shop.live.heading') : shelfLabel(filter)}
-            fill
-          >
+          <Panel title={filter === 'all' ? t('shop.live.heading') : shelfLabel(filter)} fill>
             {shown.length === 0 ? (
               <div className={grid.centre}>
                 <EmptyState
@@ -249,7 +253,7 @@ export function LiveShop(): React.JSX.Element {
                             width={18}
                             height={18}
                           />
-                          {formatCoinsFull(item.priceMinor)}
+                          {formatCoin(item.priceMinor)}
                         </span>
                         <div className={styles.buttons}>
                           {held > 0 && item.sellMinor > 0 ? (
@@ -366,17 +370,17 @@ export function LiveShop(): React.JSX.Element {
                   {till.movedMinor < 0 ? t('shop.receipt.paid') : t('shop.sell')}
                 </dt>
                 <dd className={grid.receiptValue} data-testid="live-receipt-moved">
-                  {formatCoinsFull(Math.abs(till.movedMinor))}
+                  {formatCoin(Math.abs(till.movedMinor))}
                 </dd>
                 <dt className={grid.receiptLabel}>{t('shop.receipt.left')}</dt>
                 <dd className={grid.receiptValue} data-testid="live-receipt-left">
-                  {formatCoinsFull(till.leftMinor)}
+                  {formatCoin(till.leftMinor)}
                 </dd>
               </dl>
             ) : (
               <span className={grid.price}>
                 <img className={grid.coin} src="/brand/coin.svg" alt="" width={18} height={18} />
-                {formatCoinsFull(till.stage === 'sell' ? till.item.sellMinor : till.item.priceMinor)}
+                {formatCoin(till.stage === 'sell' ? till.item.sellMinor : till.item.priceMinor)}
               </span>
             )}
           </div>

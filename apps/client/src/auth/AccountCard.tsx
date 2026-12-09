@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { ArrowLeft, MailCheck, ShieldCheck } from 'lucide-react';
 import { t } from '@roomate/content';
 import { Button, Wordmark, cx } from '../ui/index.ts';
@@ -38,7 +39,11 @@ type Form = 'signin' | 'signup' | 'forgot';
  * first thing a new player meets: the flat is playable without an account
  * and this is how you keep it.
  */
-export function AccountCard({ open, onClose, start = 'signin' }: AccountCardProps): React.JSX.Element | null {
+export function AccountCard({
+  open,
+  onClose,
+  start = 'signin',
+}: AccountCardProps): React.JSX.Element | null {
   const status = useSession((s) => s.status);
   const busy = useSession((s) => s.busy);
   const refusal = useSession((s) => s.refusal);
@@ -129,7 +134,16 @@ export function AccountCard({ open, onClose, start = 'signin' }: AccountCardProp
 
   const working = busy !== 'none';
 
-  return (
+  /*
+   * Drawn on the body rather than where it is written.
+   *
+   * The card is opened from a panel inside a screen that animates in, and a
+   * transformed ancestor makes `position: fixed` resolve against it: the
+   * card was being measured against a panel and painted under the screen's
+   * own header. A portal puts it over everything, which is what a card that
+   * owns the screen has to be.
+   */
+  return createPortal(
     <div className={cx(styles.scrim, leaving && styles.scrimOut)} data-testid="account-scrim">
       <div
         className={cx(styles.card, leaving && styles.cardOut)}
@@ -145,10 +159,13 @@ export function AccountCard({ open, onClose, start = 'signin' }: AccountCardProp
           <Wordmark width={168} compact />
           <h2 className={styles.heading}>{heading}</h2>
           <p className={styles.line}>{line}</p>
-          <p className={styles.safe}>
-            <ShieldCheck size={16} strokeWidth={2.4} aria-hidden />
-            {t('account.password.hint')}
-          </p>
+          {/* The password rule belongs where a password is being chosen. */}
+          {form === 'signup' || recovering ? (
+            <p className={styles.safe}>
+              <ShieldCheck size={16} strokeWidth={2.4} aria-hidden />
+              {t('account.password.hint')}
+            </p>
+          ) : null}
         </aside>
 
         <form
@@ -158,65 +175,67 @@ export function AccountCard({ open, onClose, start = 'signin' }: AccountCardProp
             submit();
           }}
         >
-          {awaitingConfirm && !recovering ? (
-            <div className={styles.sent} data-testid="account-confirm">
-              <MailCheck size={22} strokeWidth={2.4} aria-hidden />
-              <span>{t('account.confirm.line')}</span>
-            </div>
-          ) : (
-            <>
-              {form === 'signup' && !recovering ? (
-                <AuthField
-                  label={t('account.name.label')}
-                  value={name}
-                  onChange={setName}
-                  error={nameError}
-                  maxLength={NAME_MAX}
-                  autoComplete="nickname"
-                  disabled={working}
-                  testId="account-name"
-                />
-              ) : null}
+          <div className={styles.fields}>
+            {awaitingConfirm && !recovering ? (
+              <div className={styles.sent} data-testid="account-confirm">
+                <MailCheck size={22} strokeWidth={2.4} aria-hidden />
+                <span>{t('account.confirm.line')}</span>
+              </div>
+            ) : (
+              <>
+                {form === 'signup' && !recovering ? (
+                  <AuthField
+                    label={t('account.name.label')}
+                    value={name}
+                    onChange={setName}
+                    error={nameError}
+                    maxLength={NAME_MAX}
+                    autoComplete="nickname"
+                    disabled={working}
+                    testId="account-name"
+                  />
+                ) : null}
 
-              {recovering ? null : (
-                <AuthField
-                  label={t('account.email.label')}
-                  value={email}
-                  onChange={setEmail}
-                  kind="email"
-                  error={emailError}
-                  autoComplete={form === 'signup' ? 'email' : 'username'}
-                  disabled={working}
-                  testId="account-email"
-                />
-              )}
+                {recovering ? null : (
+                  <AuthField
+                    label={t('account.email.label')}
+                    value={email}
+                    onChange={setEmail}
+                    kind="email"
+                    error={emailError}
+                    autoComplete={form === 'signup' ? 'email' : 'username'}
+                    disabled={working}
+                    testId="account-email"
+                  />
+                )}
 
-              {form === 'forgot' && !recovering ? null : (
-                <AuthField
-                  label={t('account.password.label')}
-                  value={password}
-                  onChange={setPassword2}
-                  kind="password"
-                  error={passwordError}
-                  autoComplete={form === 'signin' ? 'current-password' : 'new-password'}
-                  disabled={working}
-                  testId="account-password"
-                />
-              )}
+                {form === 'forgot' && !recovering ? null : (
+                  <AuthField
+                    label={t('account.password.label')}
+                    value={password}
+                    onChange={setPassword2}
+                    kind="password"
+                    error={passwordError}
+                    autoComplete={form === 'signin' ? 'current-password' : 'new-password'}
+                    disabled={working}
+                    testId="account-password"
+                  />
+                )}
 
-              {resetSent ? (
-                <p className={styles.good} data-testid="account-reset-sent">
-                  {t('account.forgot.sent')}
-                </p>
-              ) : null}
-            </>
-          )}
+                {resetSent ? (
+                  <p className={styles.good} data-testid="account-reset-sent">
+                    {t('account.forgot.sent')}
+                  </p>
+                ) : null}
+              </>
+            )}
 
-          {refusal === null ? null : (
-            <p className={styles.refusal} role="alert" data-testid="account-refusal">
-              {refusal.message}
-            </p>
-          )}
+            {refusal === null ? null : (
+              <p className={styles.refusal} role="alert" data-testid="account-refusal">
+                {refusal.message}
+              </p>
+            )}
+          </div>
 
           <div className={styles.actions}>
             {awaitingConfirm && !recovering ? (
@@ -300,6 +319,7 @@ export function AccountCard({ open, onClose, start = 'signin' }: AccountCardProp
           </div>
         </form>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

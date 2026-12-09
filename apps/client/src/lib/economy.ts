@@ -24,8 +24,7 @@ import { moneyRefusal, unconfiguredRefusal, type Refusal } from './messages.ts';
 
 /** Either the thing asked for, or one line saying why not. */
 export type Result<T> =
-  | { readonly ok: true; readonly value: T }
-  | { readonly ok: false; readonly refusal: Refusal };
+  { readonly ok: true; readonly value: T } | { readonly ok: false; readonly refusal: Refusal };
 
 /** How many ledger lines and notifications a screen reads at once. */
 export const PAGE = 20;

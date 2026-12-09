@@ -3077,3 +3077,27 @@ end-to-end test that asserts they are SVG with no text node. The reaction
 marks, the floor marks and the cast marks have no such row. One gallery page
 with every drawn mark on it, and one test walking it, would make the
 "a mark is never a font character" rule impossible to break unnoticed.
+
+## 2026-12-09 — from the account lane
+
+- **Carry the local flat into the account on first sign-in.** A guest plays,
+  then signs up, and today their purse and their things stay in the browser
+  while a fresh 500 Coin wallet opens on the server. One screen — "bring
+  your flat with you?" — and a single write into `save_states` makes signing
+  up feel like a reward instead of a reset. Medium. **Waiting.**
+- **The post should ring.** `notifications` already carries a weight of
+  milestone, important, ordinary or system, and nothing in the game reads
+  it. A small count on the Den's tab and one card on arrival for anything
+  marked milestone would give the moment system its voice for a day's work.
+  Small. **Waiting.**
+- **Send Coin to a roommate, from the Den.** `send_coin` is built, audited
+  and proven, and the only thing missing is a screen: pick a friend from
+  `friendships`, type an amount, read the server's refusal if there is one.
+  The existing Send screen already has the shape. Small. **Waiting.**
+- **Sign in with a magic link as well as a password.** It removes the
+  password field, the forgotten-password flow and most support, and it
+  needs the same SMTP decision email confirmation needs. Small once the
+  mailer is settled. **Waiting.**
+- **An account row in Settings, not only in the Den.** Signing out is
+  somewhere a player looks for in Settings first. The panel is one
+  component and would simply appear in both. Small. **Waiting.**

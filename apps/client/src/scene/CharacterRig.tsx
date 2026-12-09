@@ -42,6 +42,7 @@ import type { AnimHint, GestureKind, Outfit } from '@roomate/content';
 import { WornItems } from './WornItems.tsx';
 import { CarriedThing } from './CarriedThing.tsx';
 import { applyLife, createLifeState, resolveLifeRig } from './motionLife.ts';
+import { ClipPose } from './clipPose.ts';
 
 /** Frames to let the mixer pose the skeleton before measuring it. */
 const SEAT_AFTER_FRAMES = 3;
@@ -158,6 +159,7 @@ function GlbRig({
    * See `motionLife.ts`.
    */
   const lifeRig = useMemo(() => resolveLifeRig(scene), [scene]);
+  const clipPose = useMemo(() => new ClipPose(scene), [scene]);
   const life = useRef(createLifeState(characterId.length * 7919));
   /*
    * The two bones the debug read-out's spine angle is measured between, or
@@ -293,6 +295,7 @@ function GlbRig({
       const spineWanted = speed < BODY_FEEL.gaitStart ? 1 : 0;
       spineHold.current +=
         (spineWanted - spineHold.current) * (1 - Math.exp(-BODY_FEEL.stanceFade * delta));
+      clipPose.take();
       applyPose(pose, stance.current, spineHold.current);
       drawGesture(delta);
       const lift = applyLife(lifeRig, life.current, {
@@ -300,6 +303,7 @@ function GlbRig({
         speed,
         moving: MathUtils.clamp(speed / MOVEMENT.walkSpeed, 0, 1),
       });
+      clipPose.keep();
       if (lean.current) lean.current.position.y = lift;
     }
 

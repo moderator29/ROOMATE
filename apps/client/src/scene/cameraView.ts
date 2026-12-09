@@ -19,7 +19,7 @@
  */
 
 import { useEffect, useState } from 'react';
-import { CAMERA_LADDER, ladderIndexOf, type CameraLevel } from '@roomate/content';
+import { CAMERA, CAMERA_LADDER, ladderIndexOf, type CameraLevel } from '@roomate/content';
 
 /** What the camera is doing right now, for anything streaming the world. */
 export interface CameraView {
@@ -32,6 +32,12 @@ export interface CameraView {
   /** The point on the floor it is watching, in world metres. */
   x: number;
   z: number;
+  /**
+   * The compass bearing the camera sits on, in degrees, as drawn this frame.
+   * Indoors this is always `CAMERA.yaw`; out of doors the rig turns to an
+   * open quarter, and the stick has to turn with it.
+   */
+  yaw: number;
 }
 
 export const cameraView: CameraView = {
@@ -40,6 +46,7 @@ export const cameraView: CameraView = {
   distance: 0,
   x: 0,
   z: 0,
+  yaw: CAMERA.yaw,
 };
 
 /**

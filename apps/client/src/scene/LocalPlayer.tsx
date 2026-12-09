@@ -165,6 +165,7 @@ export function LocalPlayer({
     // The camera reads this when the player has chosen a view that sits
     // behind the shoulder. One write a frame, no re-render.
     playerFacing.radians = next.facing;
+    perfStats.facing = next.facing;
     /* Riding, he is sitting: the rest frame puts him in the seat and the
        sit clip folds him into it. Without the clip he stands in the car and
        his head comes through the roof. */

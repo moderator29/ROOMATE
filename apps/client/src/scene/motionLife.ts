@@ -186,7 +186,8 @@ export function applyLife(rig: LifeRig, state: LifeState, input: LifeInput): num
   if (moving > 0.01 && rig.head !== undefined) {
     rig.head.getWorldQuaternion(headTurn);
     headUp.set(0, 1, 0).applyQuaternion(headTurn);
-    const tip = Math.atan2(headUp.dot(forward), headUp.dot(UP));
+    /* Only a nod's worth: a head read upside down must never be turned round. */
+    const tip = MathUtils.clamp(Math.atan2(headUp.dot(forward), headUp.dot(UP)), -0.35, 0.35);
     turnInWorld(rig.head, side, -tip * life.headLevel * moving);
   }
 
@@ -210,7 +211,11 @@ export function applyLife(rig: LifeRig, state: LifeState, input: LifeInput): num
   if (input.talking === true) {
     const beat = (t / life.talkSeconds) * Math.PI * 2;
     turnInWorld(rig.fore[1], side, -life.talkGesture * (0.5 + 0.5 * Math.sin(beat)));
-    turnInWorld(rig.fore[0], side, -life.talkGesture * 0.5 * (0.5 + 0.5 * Math.sin(beat * 0.7 + 1)));
+    turnInWorld(
+      rig.fore[0],
+      side,
+      -life.talkGesture * 0.5 * (0.5 + 0.5 * Math.sin(beat * 0.7 + 1)),
+    );
   }
   return lift;
 }

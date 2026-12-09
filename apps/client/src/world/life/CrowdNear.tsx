@@ -37,6 +37,7 @@ import {
   resolveLifeRig,
   type LifeRig,
 } from '../../scene/motionLife.ts';
+import { ClipPose } from '../../scene/clipPose.ts';
 import { measureModel, nearMap } from './crowdBake.ts';
 import { hashUnit, nearUrl } from './crowdCasting.ts';
 
@@ -84,6 +85,7 @@ export function CrowdNear({ model, index, near }: CrowdNearProps): React.JSX.Ele
   const stance = useMemo(() => resolvePose(scene, model), [scene, model]);
   const lifeRig = useRef<LifeRig | null>(null);
   const life = useRef(createLifeState(index * 7919 + 17));
+  const clipPose = useMemo(() => new ClipPose(scene), [scene]);
   const playing = useRef<Pose>('idle');
   const person = useRef<string | null>(null);
   const still = useRef(1);
@@ -159,6 +161,7 @@ export function CrowdNear({ model, index, near }: CrowdNearProps): React.JSX.Ele
       action.timeScale = authored > 0 ? MathUtils.clamp(speed / authored, min, max) : 1;
     }
     mixer.update(delta);
+    clipPose.take();
 
     const standing = speed < BODY_FEEL.gaitStart ? 1 : 0;
     still.current += (standing - still.current) * (1 - Math.exp(-BODY_FEEL.stanceFade * delta));
@@ -185,6 +188,7 @@ export function CrowdNear({ model, index, near }: CrowdNearProps): React.JSX.Ele
       talking: slot.activity === 'talking',
     });
     group.position.y += lift;
+    clipPose.keep();
 
     material.color.copy(slot.tint);
     group.visible = true;

@@ -71,6 +71,10 @@ export interface PerfStats {
    * outside, and the debug read-out shows it.
    */
   cameraLevel: string;
+  /** The camera's compass bearing in degrees, as drawn: the stick is read against it. */
+  cameraYaw: number;
+  /** Which way the local raccoon faces, in radians, 0 towards +Z. */
+  facing: number;
   /**
    * How fast the vehicle the player is driving is going, in metres a second,
    * and whether it is stopped enough to be got out of.
@@ -109,6 +113,8 @@ export const perfStats: PerfStats = {
   bodyToeY: 0,
   cameraDistance: 0,
   cameraLevel: 'room',
+  cameraYaw: 45,
+  facing: 0,
   driveSpeedMps: 0,
   driveParked: 0,
   crowdNear: 0,

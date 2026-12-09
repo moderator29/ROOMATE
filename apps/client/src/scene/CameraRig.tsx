@@ -366,6 +366,8 @@ export function CameraRig({
     cameraView.distance = framed;
     cameraView.x = look.current.x;
     cameraView.z = look.current.z;
+    cameraView.yaw = easedYaw.current;
+    perfStats.cameraYaw = easedYaw.current;
     perfStats.cameraDistance = framed;
     perfStats.cameraLevel = cameraView.level;
   });

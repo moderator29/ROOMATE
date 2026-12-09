@@ -47,6 +47,7 @@ import { FRAME, bakeFar } from './crowdBake.ts';
 import { castAvoiding, farUrl, hashUnit, modelIndex } from './crowdCasting.ts';
 import { CrowdNear, type NearCrowd, type NearSlot } from './CrowdNear.tsx';
 import { perfStats } from '../../perf/stats.ts';
+import { useProfile } from '../../state/profile.ts';
 
 interface CrowdProps {
   /** Rewritten in place every frame by the simulation. Never a React prop. */
@@ -72,6 +73,34 @@ const FAR_URLS = CROWD_MODEL_IDS.map(farUrl);
 /** How close another person has to be to count as a neighbour when casting, metres. */
 const NEIGHBOUR_METRES = 3;
 
+/**
+ * Where a person is drawn: where the sim put them, unless that is inside the
+ * player, in which case on the edge of `CROWD_LOD.giveWayMetres` round him.
+ * The push fades out smoothly, so somebody walking past bends round him
+ * rather than jumping. Written into `out` so a frame allocates nothing.
+ */
+function giveWay(
+  x: number,
+  z: number,
+  viewer: { readonly x: number; readonly z: number },
+  out: { x: number; z: number },
+): void {
+  const dx = x - viewer.x;
+  const dz = z - viewer.z;
+  const d = Math.hypot(dx, dz);
+  const room = CROWD_LOD.giveWayMetres;
+  if (d >= room) {
+    out.x = x;
+    out.z = z;
+    return;
+  }
+  /* Straight in front of him, step to one side rather than divide by nothing. */
+  const ux = d > 1e-4 ? dx / d : 1;
+  const uz = d > 1e-4 ? dz / d : 0;
+  out.x = viewer.x + ux * room;
+  out.z = viewer.z + uz * room;
+}
+
 /** Below this a person is blended from standing into the walk, m/s. */
 const WALK_BLEND = 0.35;
 
@@ -79,6 +108,13 @@ interface Drawn {
   facing: number;
   phase: number;
   model: CrowdModelId;
+  /** Where they are drawn this frame: see `giveWay`. */
+  readonly at: { x: number; z: number };
+}
+
+/** The crowd's model for a character id, or null when the street has no such model. */
+function crowdModelOf(id: string): CrowdModelId | null {
+  return CROWD_MODEL_IDS.find((model) => model === id) ?? null;
 }
 
 function shortestTurn(a: number, b: number): number {
@@ -93,6 +129,10 @@ function CrowdDrawn({ peopleRef, capacity, viewerRef, rolesRef }: CrowdProps): R
   const far = useRef<InstancedMesh>(null);
   const shade = useRef<InstancedMesh>(null);
   const drawn = useRef(new Map<string, Drawn>());
+  /* Nobody in the street is drawn as the raccoon the player is. */
+  const characterId = useProfile((state) => state.characterId);
+  const playerModelRef = useRef<CrowdModelId | null>(null);
+  playerModelRef.current = crowdModelOf(characterId);
   const near = useMemo<NearCrowd>(
     () => ({
       slots: Array.from({ length: CROWD_LOD.nearCount }, () => null),
@@ -136,6 +176,7 @@ function CrowdDrawn({ peopleRef, capacity, viewerRef, rolesRef }: CrowdProps): R
     s.frustum.setFromProjectionMatrix(s.view);
     const viewer = viewerRef.current;
     const people = peopleRef.current;
+    const playerModel = playerModelRef.current;
     const roles = rolesRef.current;
     const seen = new Set<string>();
     const visible: { person: CrowdPerson; d: number; info: Drawn }[] = [];
@@ -146,7 +187,7 @@ function CrowdDrawn({ peopleRef, capacity, viewerRef, rolesRef }: CrowdProps): R
       let info = drawn.current.get(person.id);
       if (info === undefined) {
         /* Nobody is cast as the raccoon already standing next to them. */
-        const nearby = new Set<CrowdModelId>();
+        const nearby = new Set<CrowdModelId>(playerModel === null ? [] : [playerModel]);
         for (const other of people) {
           if (other.id === person.id) continue;
           const cast = drawn.current.get(other.id);
@@ -159,13 +200,15 @@ function CrowdDrawn({ peopleRef, capacity, viewerRef, rolesRef }: CrowdProps): R
           facing: person.facing,
           phase: hashUnit(person.id) * CROWD_LOD.walkFrames,
           model: castAvoiding(person.id, roles.get(person.id), nearby),
+          at: { x: person.x, z: person.z },
         };
         drawn.current.set(person.id, info);
       }
-      info.facing += shortestTurn(info.facing, person.facing) *
-        (1 - Math.exp(-MOTION_LIFE.turnRate * delta));
+      info.facing +=
+        shortestTurn(info.facing, person.facing) * (1 - Math.exp(-MOTION_LIFE.turnRate * delta));
       const height = FIGURE_HEIGHT_M * person.look.height;
-      s.sphere.center.set(person.x, height / 2, person.z);
+      giveWay(person.x, person.z, viewer, info.at);
+      s.sphere.center.set(info.at.x, height / 2, info.at.z);
       s.sphere.radius = height / 2 + CROWD_LOD.cullMarginMetres;
       if (!s.frustum.intersectsSphere(s.sphere)) continue;
       visible.push({ person, d: Math.hypot(person.x - viewer.x, person.z - viewer.z), info });
@@ -234,9 +277,9 @@ function CrowdDrawn({ peopleRef, capacity, viewerRef, rolesRef }: CrowdProps): R
         };
         slot.id = person.id;
         slot.model = info.model;
-        slot.x = person.x;
+        slot.x = info.at.x;
         slot.y = y;
-        slot.z = person.z;
+        slot.z = info.at.z;
         slot.facing = info.facing;
         slot.speed = person.speed;
         slot.activity = person.activity;
@@ -274,7 +317,7 @@ function CrowdDrawn({ peopleRef, capacity, viewerRef, rolesRef }: CrowdProps): R
         const sway = Math.sin(t * 0.9) * 0.05 * idle;
         const breath = 1 + Math.sin(t * 1.7) * 0.012 * idle;
         s.rotation.setFromAxisAngle(s.up, info.facing + sway);
-        s.position.set(person.x, y, person.z);
+        s.position.set(info.at.x, y, info.at.z);
         s.scale.set(height * girth, height * breath, height * girth);
         s.matrix.compose(s.position, s.rotation, s.scale);
         farMesh.setMatrixAt(farCount, s.matrix);
@@ -288,9 +331,9 @@ function CrowdDrawn({ peopleRef, capacity, viewerRef, rolesRef }: CrowdProps): R
 
       s.rotation.identity();
       s.position.set(
-        person.x - GROUND_SHADOW.offsetMetres,
+        info.at.x - GROUND_SHADOW.offsetMetres,
         GROUND_SHADOW.heightMetres,
-        person.z - GROUND_SHADOW.offsetMetres,
+        info.at.z - GROUND_SHADOW.offsetMetres,
       );
       const patch = GROUND_SHADOW.radiusMetres * girth * (height / FIGURE_HEIGHT_M / 1.3);
       s.scale.set(patch, 1, patch);

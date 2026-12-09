@@ -1011,6 +1011,13 @@ export const CROWD_LOD = {
   tint: 0.32,
   /** Slack on the camera's view when deciding who is on screen, metres. */
   cullMarginMetres: 1.5,
+  /**
+   * How close a passer-by is drawn to the player, centre to centre. The sim
+   * spaces the crowd but does not know where the player is, so somebody
+   * walking a routine through his spot is drawn stepping round him instead
+   * of through him.
+   */
+  giveWayMetres: 1.1,
 } as const;
 
 /**

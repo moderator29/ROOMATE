@@ -28,17 +28,36 @@ import type { Page } from '@playwright/test';
  */
 declare global {
   interface Window {
-    __roomatePerf?: { x: number; z: number };
+    __roomatePerf?: { x: number; z: number; cameraYaw: number; facing: number };
   }
 }
 
-/** World direction of each arrow, before normalising. */
+/** Screen direction of each arrow: up the screen is away from the camera. */
 const KEYS: readonly { readonly key: string; readonly x: number; readonly z: number }[] = [
-  { key: 'ArrowLeft', x: -1, z: 1 },
-  { key: 'ArrowRight', x: 1, z: -1 },
-  { key: 'ArrowUp', x: -1, z: -1 },
-  { key: 'ArrowDown', x: 1, z: 1 },
+  { key: 'ArrowLeft', x: -1, z: 0 },
+  { key: 'ArrowRight', x: 1, z: 0 },
+  { key: 'ArrowUp', x: 0, z: -1 },
+  { key: 'ArrowDown', x: 0, z: 1 },
 ];
+
+/**
+ * A screen direction in world metres, for a camera on this bearing: the
+ * same turn `apps/client/src/input/useInput.ts` makes. Out of doors the
+ * camera takes whichever quarter of the street is open, so the arrows are
+ * re-read against the bearing it is on now.
+ */
+export function screenToWorld(x: number, z: number, yawDegrees: number): Where {
+  const yaw = (yawDegrees * Math.PI) / 180;
+  return {
+    x: x * Math.cos(yaw) + z * Math.sin(yaw),
+    z: -x * Math.sin(yaw) + z * Math.cos(yaw),
+  };
+}
+
+/** The bearing the camera is drawn on now, in degrees. */
+export async function cameraYaw(page: Page): Promise<number> {
+  return page.evaluate(() => window.__roomatePerf?.cameraYaw ?? 45);
+}
 
 /** How closely a key has to point the right way before it is held. */
 const ALIGNED = 0.35;
@@ -65,14 +84,14 @@ export async function where(page: Page): Promise<Where> {
   });
 }
 
-function keysFor(dx: number, dz: number): readonly string[] {
+function keysFor(dx: number, dz: number, yaw: number): readonly string[] {
   const length = Math.hypot(dx, dz);
   if (length === 0) return [];
   const ux = dx / length;
   const uz = dz / length;
   return KEYS.filter((key) => {
-    const scale = Math.SQRT1_2;
-    return key.x * scale * ux + key.z * scale * uz > ALIGNED;
+    const world = screenToWorld(key.x, key.z, yaw);
+    return world.x * ux + world.z * uz > ALIGNED;
   }).map((key) => key.key);
 }
 
@@ -83,12 +102,7 @@ function keysFor(dx: number, dz: number): readonly string[] {
  * failure worth seeing, not a hung run. Returns where it actually got to, so
  * the caller can say what went wrong in its own words.
  */
-export async function walkTo(
-  page: Page,
-  target: Where,
-  reach = 1.4,
-  steps = 60,
-): Promise<Where> {
+export async function walkTo(page: Page, target: Where, reach = 1.4, steps = 60): Promise<Where> {
   let at = await where(page);
   for (let step = 0; step < steps; step += 1) {
     const dx = target.x - at.x;
@@ -98,7 +112,7 @@ export async function walkTo(
       await page.waitForTimeout(400);
       return at;
     }
-    const held = keysFor(dx, dz);
+    const held = keysFor(dx, dz, await cameraYaw(page));
     if (held.length === 0) return at;
     for (const key of held) await page.keyboard.down(key);
     await page.waitForTimeout(STEP_MS);

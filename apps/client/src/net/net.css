@@ -28,6 +28,12 @@
   white-space: nowrap;
   user-select: none;
   text-align: center;
+  transition: opacity var(--dur-base) var(--ease);
+}
+
+/* Out of the way of a bubble over the same head. */
+.nameplate--quiet {
+  opacity: 0;
 }
 
 .nameplate__name {

@@ -63,7 +63,7 @@ export function NetHud(): React.JSX.Element {
 
   return (
     <>
-      <div className="net-strip">
+      <div className="net-strip" data-top-strip="items">
         <span className="net-chip" data-testid="flat-count">
           <Users size={18} aria-hidden />
           {inFlat} in the flat

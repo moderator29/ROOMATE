@@ -25,28 +25,67 @@ import { clearAnchor, setAnchor, type WorldPoint } from '../../game/anchors.ts';
 import { MARGIN, applyAnchorFit, fitAnchor, type AnchorInset } from '../../overlay/anchorFit.ts';
 import { rightControlRail } from '../../overlay/controlRail.ts';
 import { useNet } from '../../net/NetProvider.tsx';
+import { CHARACTER_HEIGHT_M } from '../../scene/normaliseCharacter.ts';
 import { useNetStore } from '../../net/store.ts';
 import { useChatStore, type ChatBubble } from './chatStore.ts';
 import { nameOf, voiceLabel } from './names.ts';
 import styles from './chat.module.css';
 
-/** How far above a raccoon's feet the bubble's tail lands, in metres. */
-const BUBBLE_HEIGHT = 2.15;
+/**
+ * How far above a raccoon's feet the bubble's tail lands, in metres: just
+ * over the ears. The nameplate fades while a bubble is up (the bubble names
+ * the speaker), so the tail can sit where the plate was.
+ */
+const BUBBLE_HEIGHT = CHARACTER_HEIGHT_M + 0.2;
+
+/** How far below the screen's top, or a top bar's foot, a bubble keeps. */
+const TOP_GAP = 6;
+
+interface Band {
+  readonly left: number;
+  readonly right: number;
+  readonly bottom: number;
+}
 
 /**
- * The top band a bubble may not rise into: the status strip lives there.
- * A raccoon standing high on the screen gets its bubble lowered to clear
- * it, rather than having its words cut off by the glass.
+ * What a bubble may not rise into: the screen's own top, and the top bars.
+ *
+ * Read from the page, not a fixed number, because the bar is a full-width
+ * strip in the game and two chips at the left in the test harness: a fixed
+ * band either cut a bubble off under the strip or pushed one down over its
+ * raccoon's face where nothing was in the way. A surface marks its bar with
+ * `data-top-strip`; `"items"` means each child is its own block.
  */
-const TOP_CLEAR = 64;
+function topBands(): readonly Band[] {
+  const bands: Band[] = [];
+  for (const strip of document.querySelectorAll<HTMLElement>('[data-top-strip]')) {
+    const blocks = strip.dataset['topStrip'] === 'items' ? [...strip.children] : [strip];
+    for (const block of blocks) {
+      const box = block.getBoundingClientRect();
+      if (box.height > 0) bands.push({ left: box.left, right: box.right, bottom: box.bottom });
+    }
+  }
+  return bands;
+}
 
-/** Lower a bubble just enough that its top clears the status strip. */
-function dropUnderTop(element: HTMLElement): void {
-  const body = element.firstElementChild;
-  if (!(body instanceof HTMLElement)) return;
+/**
+ * Lower a bubble just enough that its top clears whatever is above it.
+ *
+ * Measured on the anchor, which the drop never moves, and not on the bubble
+ * it moves: a bubble that eases into place reports a half-way top, and
+ * reading that back made the drop see-saw between two values every frame.
+ */
+function dropUnderTop(element: HTMLElement, bands: readonly Band[]): void {
+  const box = element.getBoundingClientRect();
+  const shift = Number.parseFloat(element.style.getPropertyValue('--shift')) || 0;
+  const left = box.left + shift;
+  const right = box.right + shift;
+  let clear = 0;
+  for (const band of bands) {
+    if (band.right > left && band.left < right) clear = Math.max(clear, band.bottom);
+  }
+  const drop = Math.max(0, clear + TOP_GAP - box.top);
   const current = Number.parseFloat(element.style.getPropertyValue('--drop')) || 0;
-  const top = body.getBoundingClientRect().top - current;
-  const drop = Math.max(0, TOP_CLEAR - top);
   if (Math.abs(drop - current) > 0.5) element.style.setProperty('--drop', `${drop.toFixed(0)}px`);
 }
 
@@ -79,6 +118,7 @@ export function NetSpeechLayer({ selfAt }: NetSpeechLayerProps): React.JSX.Eleme
       const height = window.innerHeight;
       const inset: AnchorInset = { left: MARGIN, right: rightControlRail() };
       const out: string[] = [];
+      const bands = anchors.current.size === 0 ? [] : topBands();
       for (const [key, element] of anchors.current) {
         const seen = fitAnchor(element, width, height, inset);
         if (!seen) continue;
@@ -86,7 +126,7 @@ export function NetSpeechLayer({ selfAt }: NetSpeechLayerProps): React.JSX.Eleme
           out.push(key);
           continue;
         }
-        dropUnderTop(element);
+        dropUnderTop(element, bands);
       }
       adriftNow.current = out;
     };

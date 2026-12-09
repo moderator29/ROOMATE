@@ -97,6 +97,9 @@ test('the landlord arrives when the rent does not', async ({ page }, info) => {
   await expect(page.getByTestId('confrontation-choice-hide')).toBeVisible();
   /* The jar opens short of the rent, so paying is offered and refused. */
   await expect(page.getByTestId('confrontation-choice-settle')).toBeDisabled();
+  /* One thing at a time: nothing from the room is left floating under him. */
+  await expect(page.getByTestId('pair-chips')).toHaveCount(0);
+  await expect(page.getByTestId('action-button')).toHaveCount(0);
   await page.waitForTimeout(700);
   await page.screenshot({ path: `docs/screens/journey/eviction-${size}.png` });
 

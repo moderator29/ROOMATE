@@ -149,5 +149,5 @@ test('with no server the game plays, offline, with a retry', async ({ browser },
   await expect(ada.getByTestId('net-offline')).toBeVisible({ timeout: SLOW });
   await shoot(ada, 'offline');
   // Still the game: the way back in works with nobody to play with.
-  await expect(ada.getByTestId('way-out')).toBeVisible();
+  await expect(ada.getByTestId('go-key')).toBeEnabled();
 });

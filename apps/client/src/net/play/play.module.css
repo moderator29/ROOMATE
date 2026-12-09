@@ -5,8 +5,11 @@
 
 .bar {
   position: absolute;
-  /* Under the top strip and the quest card, above the joystick's reach. */
-  top: calc(var(--safe-top) + 138px);
+  /*
+   * Under the HUD's top-left column, which publishes where it ends; the
+   * fallback is that column's height before the HUD has measured itself.
+   */
+  top: var(--hud-left-end, calc(var(--safe-top) + 138px));
   left: calc(var(--safe-left) + var(--s-3));
   z-index: 40;
   display: flex;
@@ -19,13 +22,13 @@
 /* Taller screens put the quest card at the bottom: sit under the strip. */
 @media (min-height: 600px) {
   .bar {
-    top: calc(var(--safe-top) + 92px);
+    top: var(--hud-left-end, calc(var(--safe-top) + 92px));
   }
 }
 
-/* Out of the flat there is no status strip: the row takes the top corner. */
+/* Out of the flat, with nothing published, the row takes the top corner. */
 .barHigh {
-  top: calc(var(--safe-top) + var(--s-3));
+  top: var(--hud-left-end, calc(var(--safe-top) + var(--s-3)));
 }
 
 .chip {

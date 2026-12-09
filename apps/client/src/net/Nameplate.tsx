@@ -29,9 +29,21 @@ export interface NameplateProps {
    * so it can never sit on the name.
    */
   readonly live?: 'open' | 'speaking' | undefined;
+  /**
+   * True while a bubble is over this raccoon. The bubble carries the name
+   * itself, so the plate fades out of its way rather than sitting on the
+   * bubble's tail.
+   */
+  readonly quiet?: boolean;
 }
 
-export function Nameplate({ motion, name, role, live }: NameplateProps): React.JSX.Element {
+export function Nameplate({
+  motion,
+  name,
+  role,
+  live,
+  quiet = false,
+}: NameplateProps): React.JSX.Element {
   const anchor = useRef<Group>(null);
 
   /**
@@ -73,7 +85,12 @@ export function Nameplate({ motion, name, role, live }: NameplateProps): React.J
         pointerEvents="none"
         prepend
       >
-        <div className="nameplate" data-testid="nameplate" data-name={name}>
+        <div
+          className={quiet ? 'nameplate nameplate--quiet' : 'nameplate'}
+          data-testid="nameplate"
+          data-name={name}
+          data-quiet={quiet ? 'true' : 'false'}
+        >
           <span className="nameplate__name">{name}</span>
           <span className="nameplate__role">{role}</span>
           {live === undefined ? null : (

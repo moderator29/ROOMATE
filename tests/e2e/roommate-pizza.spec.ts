@@ -69,6 +69,9 @@ test('taking his food brings the roommate into the kitchen', async ({ page }, in
   await expect(page.getByTestId('confrontation-choice-give-it-back')).toBeVisible();
   await expect(page.getByTestId('confrontation-choice-share-it')).toBeVisible();
   await expect(page.getByTestId('confrontation-choice-ignore-him')).toBeVisible();
+  // One thing at a time: the phrase menu and the action prompt are put away.
+  await expect(page.getByTestId('pair-chips')).toHaveCount(0);
+  await expect(page.getByTestId('action-button')).toHaveCount(0);
   await page.waitForTimeout(600);
   await page.screenshot({ path: 'docs/screens/journey/roommate-844x390.png' });
 

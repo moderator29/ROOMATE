@@ -20,9 +20,11 @@ import { getCharacter } from '@roomate/content';
 function RemoteRaccoonView({
   raccoon,
   live,
+  quiet,
 }: {
   readonly raccoon: RemoteRaccoon;
   readonly live: 'open' | 'speaking' | undefined;
+  readonly quiet: boolean;
 }): React.JSX.Element {
   const latest = raccoon.buffer.latest();
   const motion = useRef<Motion>({
@@ -52,6 +54,7 @@ function RemoteRaccoonView({
         name={raccoon.name}
         role={getCharacter(raccoon.characterId).name}
         live={live}
+        quiet={quiet}
       />
     </>
   );
@@ -66,6 +69,7 @@ export function RemoteRaccoons(): React.JSX.Element {
   const muted = useNetStore((state) => state.muted);
   const speaking = useChatStore((state) => state.speaking);
   const hearLive = useChatStore((state) => state.prefs.live);
+  const bubbles = useChatStore((state) => state.bubbles);
   const liveOf = (id: string, micOn: boolean): 'open' | 'speaking' | undefined => {
     if (!hearLive || !micOn || muted.includes(id)) return undefined;
     return speaking.includes(id) ? 'speaking' : 'open';
@@ -85,6 +89,7 @@ export function RemoteRaccoons(): React.JSX.Element {
               key={mate.sessionId}
               raccoon={raccoon}
               live={liveOf(mate.sessionId, mate.liveMic)}
+              quiet={bubbles.some((bubble) => bubble.by === mate.sessionId)}
             />
           ) : null;
         })}

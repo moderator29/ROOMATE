@@ -23,6 +23,7 @@ import { useNet, requestRetry } from '../NetProvider.tsx';
 import { useNetStore } from '../store.ts';
 import { shareLink } from '../config.ts';
 import { usePlace } from '../../world/place/placeStore.ts';
+import { useGameStore } from '../../game/store.ts';
 import { ChatButton } from '../../hud/chat/ChatButton.tsx';
 import { ChatSheet } from '../../hud/chat/ChatSheet.tsx';
 import { LiveMicButton } from '../../hud/chat/LiveMicButton.tsx';
@@ -134,6 +135,11 @@ export function PlayNetBar({ selfAt }: PlayNetBarProps): React.JSX.Element {
   }, [code, pushToast]);
 
   const closeCoin = useCallback(() => setCoinTo(null), []);
+  // Somebody at the door takes the whole screen: the Coin sheet shuts for them.
+  const confronted = useGameStore((s) => s.confrontation !== null);
+  useEffect(() => {
+    if (confronted) setCoinTo(null);
+  }, [confronted]);
 
   let chip: React.JSX.Element;
   if (alone) {

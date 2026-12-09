@@ -11,7 +11,6 @@
 import {
   ACTION_COPY,
   APPROACH,
-  PLAYABLE_CHARACTERS,
   FLAT_3B,
   EVICTION_NOTICE,
   PIZZA_CONFRONTATION,
@@ -126,6 +125,7 @@ import {
 } from '@roomate/sim';
 import { carriedFrom, useThings } from '../state/things.ts';
 import type { GameApi } from './types.ts';
+import { startingRoommates } from './household.ts';
 import {
   useGameStore,
   type ActionEvent,
@@ -135,7 +135,6 @@ import {
   type GameState,
   type ItemUse,
   type PairView,
-  type Roommate,
 } from './store.ts';
 
 /**
@@ -231,20 +230,6 @@ interface LocalState {
   pairLast: PairView | null;
   /** The page clock when they were last really in reach. */
   pairLeftAt: number | null;
-}
-
-/** The other three raccoons, until the server tells us who is really here. */
-function startingRoommates(): Roommate[] {
-  return PLAYABLE_CHARACTERS.map((character, index) => ({
-    id: character.id,
-    name: character.name,
-    level: 5 - index,
-    online: true,
-    host: index === 0,
-    doing: '',
-    /* A stranger until the flat has run a tick and said otherwise. */
-    mark: 'question',
-  }));
 }
 
 export interface LocalGameOptions {
@@ -368,7 +353,7 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
     pairLeftAt: null,
   };
 
-  const roommates = startingRoommates();
+  const roommates = startingRoommates(options.playerId);
   /**
    * The house seed, for the idle life. Same seed and same minute gives the
    * same raccoon the same scratch on every machine, which is what keeps the
@@ -447,7 +432,8 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
         company: state.agents.agents.filter(
           (other) =>
             other.id !== agent.id &&
-            Math.hypot(other.mover.x - agent.mover.x, other.mover.z - agent.mover.z) <= PAIR.reachMetres,
+            Math.hypot(other.mover.x - agent.mover.x, other.mover.z - agent.mover.z) <=
+              PAIR.reachMetres,
         ).length,
         housePressed: state.household.cleanliness < 50,
       });

@@ -4830,3 +4830,55 @@ Done, committed, `pnpm lint` and `pnpm test` green (177 files, 2039 tests).
 - [ ] **`apps/client/src/hud/ReactionLayer.tsx` fails `pnpm typecheck`** —
       TS6133, `agents` declared and never read. Untracked, another lane's
       work in flight. Not touched.
+
+## Lane X — the reaction layer and the wardrobe dead end (9 December)
+
+Built against the experience references in `docs/refs/experience/`, lessons
+1, 6 and 11, and the founder's directive §6, §8 and §13.
+
+### Built
+
+- [x] `apps/client/src/ui/ReactionMark.tsx`: a reaction drawn in our own art
+      — a round plate, one drawn glyph, a stem of two dots. No emoji, no
+      Lucide: lesson 11 is that a spoken line and a reaction are two marks,
+      so this borrows nothing from `SpeechBubble`.
+- [x] `apps/client/src/hud/reactions.ts`: who reacts and with what. Two
+      sources, both real events the flat already publishes — the player's
+      own `emote`, and every raccoon within earshot of a line that was
+      really said. Deterministic: no `Math.random` anywhere near it.
+- [x] `apps/client/src/hud/ReactionLayer.tsx`, world-anchored through the
+      existing projector, with its own camera rule: it is drawn at the room
+      stop, where the camera rests and where the references are about.
+- [x] The player's own mark moved off `ActionTag`, which drew a feeling in
+      the same gold pill as "the sink is in reach".
+- [x] **The emote fan could not be pressed at any size.** Stacked upwards
+      it landed under the ways out and the block pill on a phone, and under
+      the actions wheel on a tablet. It fans sideways now.
+- [x] **Invisible marks were shoving visible ones up the screen.** The
+      nameplates and pips fade to nothing at the resting camera and went on
+      reserving clearance; `setAnchor` takes `fadesWithMarks` now. Bubbles
+      were being shoved by the same thing.
+- [x] **The wardrobe could not show a garment and wearing one did not
+      stick.** Three causes, all fixed: the screen listed the corner shop's
+      seven wearables; `profile.wear` used `equip`, which knows the same
+      seven; and no catalogue item had a glyph at all.
+- [x] `TabBar`'s `activeId` is optional, so the wardrobe, map, pockets,
+      events and place screens stop lighting Home.
+- [x] `.panel` and the shell's `.inner` are container contexts, so a rule
+      can ask how wide its own column is.
+- [x] Proof: `tests/e2e/laneX-reactions.spec.ts` (five sizes, and it checks
+      *after* the shutter that the mark was still up, because the first run
+      passed with an empty room in the frame),
+      `tests/e2e/laneX-wardrobe.spec.ts`, `hud/reactions.test.ts`.
+
+### Not done, and why
+
+- [ ] **The chip stack beside a pair (lesson 8).** The shape is right and
+      the machinery is in place, but a roommate offers exactly one action,
+      "Say hello", and only until you have met them — a stack of one chip
+      that then empties is a door onto nothing. `docs/IDEAS.md` Lane X 1.
+- [ ] **The cast line-up (lesson 11, smaller).** One mark per character on
+      a roster screen. `ReactionMark` is the mark; no roster screen reads
+      relationship state yet.
+- [ ] **Forty-odd width-only media queries** still ask the window rather
+      than their own column. `docs/IDEAS.md` Lane X 3.

@@ -2802,3 +2802,52 @@ happened near it, and `watcherRing` already picks who should be watching
 and from where. Joining them is one call: the ring stands, and every
 watcher's head comes up at the moment the performer starts. Lesson 2 of the
 references is this pair of functions and nothing else.
+
+## 2026-12-09 — Lane X (frontend and social experience)
+
+### 1. The chip stack beside a pair, once there is anything to say — **medium**
+
+Lesson 8 of the experience references, and the right shape: choices as a
+short vertical stack of world-anchored pills beside the two characters,
+never a sheet. It is **not built**, and deliberately: `greetTarget` in
+`packages/sim/src/interact/targets.ts` gives a roommate exactly one action,
+"Say hello", and only until you have met them. A stack of one chip that
+then empties is a door onto nothing, which `docs/FEEL.md` §10 forbids. The
+moment a second social verb exists, this is a day's work: the projector,
+the anchor registry and the clearance rule are all already in place, and
+`hud/ReactionLayer.tsx` is the pattern to copy.
+
+### 2. Reactions should answer the sim's own events, not only speech — **small**
+
+`hud/reactions.ts` raises a watcher's mark off a spoken line, because a line
+is the only social event the store publishes. The sim lane has since landed
+`watcherRing` and `reasonFor` in `packages/sim/src/ai/`. A performer event —
+somebody starting an activity others can see — would let the ring that
+*stands* and the marks that *float* be the same moment, which is lesson 2
+and lesson 1 together rather than separately.
+
+### 3. Every screen's own stylesheet should ask its panel, not the window — **medium**
+
+`.panel` and the shell's `.inner` are container contexts now, and the
+wardrobe uses them. Forty-odd `@media (min-width: 768px)` rules remain in
+`apps/client/src/screens/**`, and every one of them fires on a phone held
+sideways, which is 844 pixels wide. They are not all wrong — some of them
+really do want the window — but each one is an unasked question. A sweep,
+screen by screen with a frame at 844x390 beside it, would close the bug
+class the coach mark and the wardrobe rail both came out of.
+
+### 4. The wool jumper swallows the head in the wardrobe preview — **small**
+
+Visible in `docs/screens/wardrobe/legs-tab-1440x900.png`: the body garment
+reads as a barrel that covers the raccoon's chin and part of his muzzle at
+preview scale. The shape is `scene/garmentShapes.ts`, which belongs to the
+wearables lane, so it is logged rather than touched.
+
+### 5. The slot chips scroll with no sign that they do — **small**
+
+The wardrobe's seven slot chips overflow a narrow panel and scroll
+sideways. Nothing says so: on a landscape phone the last chip is simply cut
+by the panel edge, which reads as a bug rather than as a rail. A fade at the
+cut edge, or the half-chip peeking that the tabs already almost do, is a
+few lines and it is the same pattern every horizontal rail in the game will
+want.

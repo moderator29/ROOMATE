@@ -74,7 +74,10 @@ export function RemoteRaccoons(): React.JSX.Element {
   return (
     <>
       {roommates
-        .filter((mate) => !mate.isYou)
+        // A dropped player keeps their place for the reconnect window, but is
+        // not drawn standing in the room while they are gone: a closed tab
+        // would otherwise leave a statue behind for a minute.
+        .filter((mate) => !mate.isYou && mate.connected)
         .map((mate) => {
           const raccoon = net.remotes.current.get(mate.sessionId);
           return raccoon ? (

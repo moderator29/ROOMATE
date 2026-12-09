@@ -14,6 +14,7 @@
 
 import {
   EVICTION,
+  ROOMMATE_CONFRONT,
   formatCoinsFull,
   type ConfrontationChoiceDef,
   type ConfrontationDef,
@@ -158,4 +159,31 @@ export function resolveConfrontation(
       succeeded,
     },
   };
+}
+
+/** What the roommate weighs before he comes into the kitchen. */
+export interface RoommateCheck {
+  /** The verb the player just finished. */
+  readonly verb: string;
+  readonly day: number;
+  /** The day he last came, or null if he never has. */
+  readonly lastDay: number | null;
+}
+
+/**
+ * Whether the roommate catches the player at it, this time.
+ *
+ * Only after a snack, only once the quiet days have passed, and then on a
+ * seeded roll: the same seed is caught on the same slice.
+ */
+export function roommateCatches(
+  rng: RngState,
+  check: RoommateCheck,
+): { readonly rng: RngState; readonly due: boolean } {
+  if (!ROOMMATE_CONFRONT.verbs.includes(check.verb)) return { rng, due: false };
+  if (check.lastDay !== null && check.day - check.lastDay < ROOMMATE_CONFRONT.minDaysBetween) {
+    return { rng, due: false };
+  }
+  const roll = chance(rng, ROOMMATE_CONFRONT.chance);
+  return { rng: roll.state, due: roll.value };
 }

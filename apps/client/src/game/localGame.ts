@@ -13,6 +13,9 @@ import {
   APPROACH,
   PLAYABLE_CHARACTERS,
   FLAT_3B,
+  EVICTION_NOTICE,
+  PIZZA_CONFRONTATION,
+  confrontation,
   FLAT_ARGUMENT,
   GOAL_LABEL,
   GESTURES,
@@ -80,7 +83,9 @@ import {
   planApproach,
   questProgress,
   resolveChoice,
+  resolveConfrontation,
   resolveInteraction,
+  roommateCatches,
   restFrameFor,
   seatsTaken,
   roomAt,
@@ -94,9 +99,16 @@ import {
   tickClock,
   useItem,
   daysUntilRent,
+  chargeArrears,
+  createLandlord,
+  noticeDue,
+  offersFor,
+  rentArrears,
+  serveNotice,
   type ApproachState,
   type DirectorState,
   type EventInstance,
+  type LandlordState,
   type HouseholdState,
   type InteractionEffects,
   type InteractWorld,
@@ -108,6 +120,7 @@ import {
   type PairHistory,
   type QuestState,
   type RestFrame,
+  type ConfrontContext,
   type RngState,
   type SimClock,
 } from '@roomate/sim';
@@ -118,6 +131,7 @@ import {
   type ActionEvent,
   type AgentView,
   type Bubble,
+  type ConfrontationView,
   type GameState,
   type ItemUse,
   type PairView,
@@ -184,6 +198,14 @@ interface LocalState {
   actionEvent: ActionEvent | null;
   pendingEvent: EventInstance | null;
   eventOutcome: string | null;
+  /** The landlord's side of the lease: patience, notices, grace. */
+  landlord: LandlordState;
+  /** The confrontation open in the room, by content id. */
+  confrontationId: string | null;
+  confrontOutcome: string | null;
+  confrontRefusal: string | null;
+  /** The day the roommate last came for his pizza, or null. */
+  roommateDay: number | null;
   bubbles: Bubble[];
   emote: { mark: EmoteMark; at: number } | null;
   /** The answer to the last use-this intent, for the screen that sent it. */
@@ -324,6 +346,11 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
     actionEvent: null,
     pendingEvent: null,
     eventOutcome: null,
+    landlord: createLandlord(),
+    confrontationId: null,
+    confrontOutcome: null,
+    confrontRefusal: null,
+    roommateDay: null,
     bubbles: [],
     emote: null,
     itemUse: null,
@@ -546,6 +573,71 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
     return held.gesture;
   }
 
+  /**
+   * What the landlord is owed, and what the flat can put against it.
+   *
+   * Read fresh every time rather than cached: the jar moves on every chore
+   * and every shift, and a notice that quoted a stale figure would be the
+   * one thing in this game that is allowed to be funny and is not.
+   */
+  function confrontContext(): ConfrontContext {
+    return {
+      day: state.clock.day,
+      balanceMinor: state.household.balance,
+      arrears: rentArrears(state.household.rentPaidThroughDay, state.clock.day),
+      landlord: state.landlord,
+    };
+  }
+
+  /** The confrontation open in the room, with its offers worked out. */
+  function confrontationView(): ConfrontationView | null {
+    if (state.confrontationId === null) return null;
+    const def = confrontation(state.confrontationId);
+    if (!def) return null;
+    const context = confrontContext();
+    return { def, offers: offersFor(def, context), owedMinor: context.arrears.owedMinor };
+  }
+
+  /**
+   * The landlord, on the day the rent did not get paid.
+   *
+   * Not rolled for and not scheduled: `noticeDue` reads the arrears the
+   * household itself recorded, so a player who pays never meets him and a
+   * player who does not meets him on the day it happens.
+   */
+  function knockForRent(): void {
+    const arrears = rentArrears(state.household.rentPaidThroughDay, state.clock.day);
+    state.landlord = chargeArrears(state.landlord, arrears);
+    if (state.confrontationId !== null || state.pendingEvent) return;
+    const check = noticeDue(state.landlord, state.household.rentPaidThroughDay, state.clock.day);
+    if (!check.due) return;
+    state.landlord = serveNotice(state.landlord, state.clock.day);
+    state.confrontationId = EVICTION_NOTICE.id;
+    state.confrontOutcome = null;
+    state.confrontRefusal = null;
+  }
+
+  /**
+   * The roommate, after a snack from his shelf.
+   *
+   * `roommateCatches` decides, on the seeded roll; this only opens the
+   * scene when nothing else is already happening in the room.
+   */
+  function catchSnacker(verb: string): void {
+    if (state.confrontationId !== null || state.pendingEvent) return;
+    const check = roommateCatches(state.rng, {
+      verb,
+      day: state.clock.day,
+      lastDay: state.roommateDay,
+    });
+    state.rng = check.rng;
+    if (!check.due) return;
+    state.roommateDay = state.clock.day;
+    state.confrontationId = PIZZA_CONFRONTATION.id;
+    state.confrontOutcome = null;
+    state.confrontRefusal = null;
+  }
+
   function push(): void {
     const quest = activeQuest(state.quests, questContext());
     const room = roomAt(FLAT_3B, state.x, state.z);
@@ -599,6 +691,10 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
       bubbles: state.bubbles,
       pendingEvent: state.pendingEvent,
       eventOutcome: state.eventOutcome,
+      confrontation: confrontationView(),
+      confrontOutcome: state.confrontOutcome,
+      confrontRefusal: state.confrontRefusal,
+      rentOwedMinor: rentArrears(state.household.rentPaidThroughDay, state.clock.day).owedMinor,
       quest: quest ?? null,
       questProgress: quest ? questProgress(quest, questContext()) : 0,
       daysUntilRent: daysUntilRent(state.clock),
@@ -819,6 +915,7 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
         day: state.clock.day,
       });
     }
+    catchSnacker(effects.verb);
     if (effects.isChore) {
       const line = pickLine(state.rng, 'chore-done');
       state.rng = line.rng;
@@ -877,6 +974,14 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
     for (const event of house.events) {
       say(event.text, nowMs);
     }
+
+    /*
+     * Rent that did not get paid has a person attached to it. `stepHousehold`
+     * has just settled whatever it could and left the rest outstanding, so
+     * this is the moment the landlord knows — and the only thing that puts
+     * him at the door.
+     */
+    if (nextClock.day > previous.day) knockForRent();
 
     // A day finished without going hungry counts towards the eating quest.
     if (nextClock.day > previous.day && previousNeeds.hunger >= 25) {
@@ -952,6 +1057,12 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
       // Time spent away is not time in the flat: whatever happened to this
       // tab while it was hidden, the next frame measures from now.
       document.addEventListener('visibilitychange', onVisible);
+      /*
+       * He is already there when you get in. A tenant who walked out of a
+       * flat with rent outstanding and walked back into silence would have
+       * learned that leaving the room is how you avoid the landlord.
+       */
+      knockForRent();
       push();
       frame = requestAnimationFrame(loop);
     },
@@ -1206,6 +1317,46 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
       state.eventOutcome = outcome.outcome;
       state.pendingEvent = null;
       say(outcome.outcome, performance.now());
+      push();
+    },
+    chooseConfrontation: (choiceId: string) => {
+      if (state.confrontationId === null) return;
+      const def = confrontation(state.confrontationId);
+      if (!def) return;
+
+      const answer = resolveConfrontation(state.rng, def, choiceId, confrontContext());
+      if (!answer.ok) {
+        state.confrontRefusal = answer.reason;
+        push();
+        return;
+      }
+
+      const result = answer.result;
+      state.rng = result.rng;
+      state.needs = applyNeedDeltas(state.needs, result.needDeltas);
+      state.household = {
+        ...state.household,
+        balance: state.household.balance + result.moneyDelta,
+        cleanliness: Math.min(
+          100,
+          Math.max(0, state.household.cleanliness + result.cleanlinessDelta),
+        ),
+        ...(result.rentPaidThroughDay === undefined
+          ? {}
+          : { rentPaidThroughDay: result.rentPaidThroughDay }),
+      };
+      state.landlord = result.landlord;
+      state.confrontRefusal = null;
+      /* The speaker stays in the room until the player closes it: the
+         outcome is said in their face, not behind their back. */
+      state.confrontOutcome = result.outcome;
+      say(result.outcome, performance.now());
+      push();
+    },
+    dismissConfrontation: () => {
+      state.confrontationId = null;
+      state.confrontOutcome = null;
+      state.confrontRefusal = null;
       push();
     },
     dismissEvent: () => {

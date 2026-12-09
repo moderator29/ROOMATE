@@ -1,0 +1,217 @@
+/*
+ * The confrontation, laid out on the edges of a landscape phone.
+ *
+ * The founder's two panels: who is speaking fills the left of the frame,
+ * their line sits bottom left on a plate with their name over it, and the
+ * numbered answers stack bottom right under the thumb. The middle of the
+ * screen stays the room — CLAUDE.md section 3 — so this draws a vignette
+ * rather than a curtain, and the flat is visible through it the whole time.
+ *
+ * Everything is sized for 390px of height, and 360 on the small phone:
+ * three answers at the kit's key height stack inside the right column with
+ * room to spare, and the line is capped at three rows.
+ */
+
+.layer {
+  position: fixed;
+  inset: 0;
+  z-index: 55;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-areas:
+    'stage answers'
+    'say answers';
+  gap: var(--s-2) var(--s-3);
+  padding: max(var(--s-3), env(safe-area-inset-top)) max(var(--s-3), env(safe-area-inset-right))
+    max(var(--s-3), env(safe-area-inset-bottom)) max(var(--s-3), env(safe-area-inset-left));
+  animation: layerIn var(--dur-base) var(--ease);
+}
+
+/*
+ * Darkens the edges and leaves the centre readable. Not a scrim: the point
+ * of a confrontation is that it happens in the room, in front of you.
+ */
+.vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  /* The room stays visible in the middle; the controls under the edges
+     go quiet while somebody is talking to you. */
+  background:
+    linear-gradient(to top, rgb(10 7 26 / 82%) 0%, rgb(10 7 26 / 0%) 55%),
+    radial-gradient(
+      120% 90% at 50% 40%,
+      rgb(10 7 26 / 48%) 0%,
+      rgb(10 7 26 / 60%) 55%,
+      rgb(10 7 26 / 85%) 100%
+    );
+}
+
+/* --------------------------------------------------------- who it is */
+
+.stage {
+  grid-area: stage;
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  gap: var(--s-3);
+  min-height: 0;
+}
+
+.portrait {
+  display: block;
+  filter: drop-shadow(0 6px 0 rgb(10 7 26 / 45%));
+  animation: step var(--dur-base) var(--ease) backwards;
+}
+
+/* The paper in his hand. Coral, outlined, and it carries the real figure. */
+.notice {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--s-2) var(--s-3);
+  border: var(--outline-w) solid var(--c-coral);
+  border-radius: var(--radius-m);
+  background: var(--c-night-lift);
+  transform: rotate(-4deg);
+  box-shadow: var(--shadow-card);
+}
+
+.noticeMark {
+  color: var(--c-coral-text);
+}
+
+.noticeTitle {
+  font-family: var(--font-display);
+  font-size: var(--t-small);
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--c-coral-text);
+}
+
+.noticeAmount {
+  font-family: var(--font-display);
+  font-size: var(--t-small);
+  font-weight: 700;
+  color: var(--c-cream);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ------------------------------------------------------- what they say */
+
+.say {
+  grid-area: say;
+  position: relative;
+  align-self: end;
+  padding: var(--s-3);
+  border: var(--outline-w) solid var(--c-night-edge);
+  border-radius: var(--radius-l);
+  background: rgb(18 14 38 / 88%);
+  box-shadow: var(--shadow-card);
+}
+
+.plate {
+  position: absolute;
+  top: calc(var(--s-3) * -1);
+  left: var(--s-3);
+  padding: 2px var(--s-3);
+  border: var(--outline-w) solid var(--c-gold);
+  border-radius: var(--radius-pill);
+  background: var(--c-night-lift);
+  font-family: var(--font-display);
+  font-size: var(--t-small);
+  font-weight: 800;
+  color: var(--c-gold-light);
+  white-space: nowrap;
+}
+
+.line {
+  margin-top: var(--s-1);
+  font-family: var(--font-display);
+  font-size: var(--t-body);
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--c-cream);
+}
+
+.refusal {
+  margin-top: var(--s-1);
+  font-size: var(--t-small);
+  line-height: var(--lh-body);
+  color: var(--c-coral-text);
+}
+
+/* ------------------------------------------------------- the answers */
+
+.answers {
+  grid-area: answers;
+  align-self: end;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: var(--s-2);
+  min-height: 0;
+}
+
+.answer {
+  animation: enter var(--dur-base) var(--ease) backwards;
+  animation-delay: calc(var(--i) * 60ms);
+}
+
+/* A tablet or a desktop has width to spare: hold the columns in from the
+   edges so the answers stay inside a thumb's reach and the line does not
+   run the width of a 1440px screen. */
+@media (min-width: 1024px) {
+  .layer {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 420px);
+    padding: var(--s-5) var(--s-6);
+  }
+
+  .line {
+    font-size: var(--t-heading);
+  }
+}
+
+@keyframes layerIn {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes step {
+  from {
+    transform: translateY(14px) scale(0.96);
+    opacity: 0;
+  }
+
+  to {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes enter {
+  from {
+    transform: translateX(16px);
+    opacity: 0;
+  }
+
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .layer,
+  .portrait,
+  .answer {
+    animation: none;
+  }
+}

@@ -12,7 +12,7 @@ import { useEffect, useState } from 'react';
 import { Play } from 'lucide-react';
 import { PLAYABLE_CHARACTERS, t } from '@roomate/content';
 import { normaliseRoomCode, type CharacterId } from '@roomate/shared';
-import { unlockAudio, playSound } from '../audio/bus.ts';
+import { unlockAudio } from '../audio/bus.ts';
 import { takenCharacters } from './config.ts';
 import './net.css';
 import './join.css';
@@ -58,7 +58,7 @@ export function JoinGate({ initialCode, onJoin }: JoinGateProps): React.JSX.Elem
 
   const play = (): void => {
     // Inside the tap: Safari on iPhone unlocks audio here and nowhere else.
-    void unlockAudio().then(() => playSound('tap'));
+    void unlockAudio();
     onJoin({
       name: trimmed,
       characterId,

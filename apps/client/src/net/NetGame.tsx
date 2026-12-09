@@ -23,7 +23,6 @@ import { DebugOverlay } from '../perf/DebugOverlay.tsx';
 import { Footsteps } from '../audio/Footsteps.tsx';
 import { RoomTone } from '../audio/RoomTone.tsx';
 import { useGameSounds } from '../audio/useGameSounds.ts';
-import { playSound } from '../audio/bus.ts';
 import { NetProvider, useNet } from './NetProvider.tsx';
 import { NetworkedPlayer } from './NetworkedPlayer.tsx';
 import { RemoteRaccoons } from './RemoteRaccoons.tsx';
@@ -98,7 +97,6 @@ function Inside({ characterId }: { readonly characterId: CharacterId }): React.J
   const useFridge = useCallback(() => {
     // Optimistic: the tap answers at once, and the server's event is what
     // actually swings the door for everyone.
-    playSound('tap');
     navigator.vibrate?.(8);
     if (!nearFridge.current) {
       // The button is disabled out of reach; this is the belt and braces.
@@ -109,7 +107,6 @@ function Inside({ characterId }: { readonly characterId: CharacterId }): React.J
   }, [net, fridgeOpen, pushToast]);
 
   const emote = useCallback(() => {
-    playSound('tap');
     navigator.vibrate?.(8);
     net.connection.sendEmote('alert');
   }, [net]);

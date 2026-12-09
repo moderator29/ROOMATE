@@ -167,6 +167,21 @@ export const PIZZA_CONFRONTATION: ConfrontationDef = {
   ],
 };
 
+/**
+ * When the roommate comes for his pizza: a player who takes somebody
+ * else's food is sometimes caught, never twice in a row of days. Eating
+ * your own is never a crime. Rolled on the seeded generator, so the same
+ * seed is caught on the same slice.
+ */
+export const ROOMMATE_CONFRONT = {
+  /** The verbs that leave somebody else's slice missing. */
+  verbs: ['raid'] as readonly string[],
+  /** The chance he notices, per raid. */
+  chance: 0.5,
+  /** Days that must pass before he can come for another one. */
+  minDaysBetween: 2,
+} as const;
+
 export const CONFRONTATIONS: readonly ConfrontationDef[] = [
   EVICTION_NOTICE,
   PIZZA_CONFRONTATION,

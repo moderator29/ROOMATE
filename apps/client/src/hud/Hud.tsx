@@ -13,8 +13,8 @@
  */
 
 import { useState } from 'react';
-import { t, type InteractionVerb } from '@roomate/content';
-import { Armchair, Brush, ChefHat, Settings, ShowerHead, Sparkles, Tv } from 'lucide-react';
+import { j, t, type InteractionVerb } from '@roomate/content';
+import { Armchair, Brush, ChefHat, Route, Settings, ShowerHead, Sparkles, Tv } from 'lucide-react';
 import { ActionPanel } from './ActionPanel.tsx';
 import { ActionPrompt } from './ActionPrompt.tsx';
 import { AlertCard } from './AlertCard.tsx';
@@ -36,6 +36,8 @@ import { PhoneKey } from './phone/PhoneKey.tsx';
 import { panelAsked } from './panelFlag.ts';
 import { RoomTitle } from './RoomTitle.tsx';
 import { SpeechLayer } from './SpeechLayer.tsx';
+import { ConfrontationLayer } from '../screens/confrontation/index.ts';
+import { JourneySheet } from '../screens/journey/index.ts';
 import { RadialMenu, type RadialAction } from '../ui/index.ts';
 import { cx } from '../ui/cx.ts';
 import { useGameStore } from '../game/store.ts';
@@ -57,6 +59,8 @@ export function Hud({ game, onSettings }: HudProps): React.JSX.Element {
   /* Read once per mount: the control the flat draws must not change under a
      player's thumb halfway through a game. */
   const [panel] = useState(panelAsked);
+  /* The Your Journey card, as a side sheet over the right thumb. */
+  const [journeyOpen, setJourneyOpen] = useState(false);
 
   /**
    * The wheel asks the flat for the nearest thing that answers to these
@@ -146,6 +150,17 @@ export function Hud({ game, onSettings }: HudProps): React.JSX.Element {
             <PhoneKey />
             <button
               type="button"
+              className={styles.iconButton}
+              aria-label={j('journey.open')}
+              onClick={() => {
+                setJourneyOpen(true);
+              }}
+              data-testid="journey-open"
+            >
+              <Route size={20} aria-hidden />
+            </button>
+            <button
+              type="button"
               className={cx(styles.iconButton, styles.settingsButton)}
               aria-label={t('hud.settings')}
               onClick={onSettings}
@@ -206,6 +221,14 @@ export function Hud({ game, onSettings }: HudProps): React.JSX.Element {
       <Phone />
 
       <EventSheet game={game} />
+      {/* Somebody at the door, over the room they are standing in. */}
+      <ConfrontationLayer game={game} />
+      <JourneySheet
+        open={journeyOpen}
+        onClose={() => {
+          setJourneyOpen(false);
+        }}
+      />
     </div>
   );
 }

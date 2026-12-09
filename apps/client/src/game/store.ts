@@ -18,8 +18,10 @@ import type {
   HudMeterKey,
   InteractionVerb,
   QuestDef,
+  ConfrontationDef,
 } from '@roomate/content';
 import type {
+  ChoiceOffer,
   EventInstance,
   Gesture,
   PairOffer,
@@ -159,6 +161,19 @@ export interface PairView {
   readonly offers: readonly PairOffer[];
 }
 
+/**
+ * Somebody standing in front of the player, waiting for an answer.
+ *
+ * The offers come with it rather than being worked out by the screen: what
+ * a player can afford is a rule, and rules live in `packages/sim`.
+ */
+export interface ConfrontationView {
+  readonly def: ConfrontationDef;
+  readonly offers: readonly ChoiceOffer[];
+  /** What is outstanding, for the paper in the landlord's hand. */
+  readonly owedMinor: number;
+}
+
 /** The last answer the flat gave to a use-this intent. */
 export interface ItemUse {
   readonly itemId: string;
@@ -198,6 +213,14 @@ export interface GameState {
   readonly pendingEvent: EventInstance | null;
   /** What the last choice did, shown under the event until dismissed. */
   readonly eventOutcome: string | null;
+  /** The person at the door, or null when nobody is. */
+  readonly confrontation: ConfrontationView | null;
+  /** What the answer did, shown in their place until it is dismissed. */
+  readonly confrontOutcome: string | null;
+  /** Why an answer was refused, shown under the line. Null when it was not. */
+  readonly confrontRefusal: string | null;
+  /** Rent outstanding, in minor units. Nought when the lease is settled. */
+  readonly rentOwedMinor: number;
   readonly quest: QuestDef | null;
   readonly questProgress: number;
   readonly daysUntilRent: number;
@@ -243,6 +266,10 @@ const INITIAL_GAME_STATE: GameState = {
   bubbles: [],
   pendingEvent: null,
   eventOutcome: null,
+  confrontation: null,
+  confrontOutcome: null,
+  confrontRefusal: null,
+  rentOwedMinor: 0,
   quest: null,
   questProgress: 0,
   daysUntilRent: 0,

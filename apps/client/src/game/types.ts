@@ -69,6 +69,13 @@ export interface GameApi {
   /** Answer the open event with one of its numbered choices. */
   readonly chooseEventOption: (choiceId: string) => void;
   readonly dismissEvent: () => void;
+  /**
+   * Answer the raccoon standing in front of you with one of their numbered
+   * choices. The flat decides what it costs, including whether the jar can
+   * cover it; a refusal comes back through the store, not as a throw.
+   */
+  readonly chooseConfrontation: (choiceId: string) => void;
+  readonly dismissConfrontation: () => void;
   /** Starts and stops the loop. The hook owns these. */
   readonly start: () => void;
   readonly stop: () => void;

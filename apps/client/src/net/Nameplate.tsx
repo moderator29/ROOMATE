@@ -66,8 +66,10 @@ export function Nameplate({ motion, name, role, live }: NameplateProps): React.J
         // on a phone. The type keeps its own scale and the whole sign
         // scales instead, so nothing drops below the type ramp.
         distanceFactor={7}
-        // Under the HUD, over the world.
-        zIndexRange={[20, 0]}
+        // Under the HUD, over the world. The HUD's own layer is 2, so the
+        // plate's band stops below it and a raccoon standing high on the
+        // screen never puts its name over the status strip.
+        zIndexRange={[1, 0]}
         pointerEvents="none"
         prepend
       >

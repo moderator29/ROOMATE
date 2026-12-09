@@ -99,6 +99,7 @@ export function CrowdNear({ model, index, near }: CrowdNearProps): React.JSX.Ele
       material.dispose();
       mixer.stopAllAction();
       near.ready[index] = null;
+      person.current = null;
     };
   }, [scene, material, mixer, near, index]);
 
@@ -140,6 +141,13 @@ export function CrowdNear({ model, index, near }: CrowdNearProps): React.JSX.Ele
       playing.current = want;
     }
     const action = actions.get(playing.current);
+    /*
+     * Never left in the bind pose: an action the mixer has let go of — the
+     * effect's cleanup stops every action, and a remount in development
+     * runs it with the slot still held — is started again here. Without
+     * this a nearby raccoon stood in a T-pose until its slot changed hands.
+     */
+    if (action !== undefined && !action.isRunning()) action.play();
     if (action !== undefined) {
       const authored =
         playing.current === 'run'

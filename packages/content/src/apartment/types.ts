@@ -176,6 +176,62 @@ export type ObjectKind =
   | 'basket'
   | 'bin-bag'
   /**
+   * The park and the square: `docs/refs/sheets/batch-2D-park-and-square.png`,
+   * cell by cell. Outdoor furniture, so none of it belongs to a room in the
+   * flat's sense — a square's objects carry the square's own place id as
+   * their room, which `InteriorObjectDef` already allows.
+   */
+  | 'park-bench'
+  | 'picnic-table'
+  | 'fountain'
+  | 'park-tree'
+  | 'flowerbed'
+  | 'park-bin'
+  | 'park-lamp'
+  | 'bandstand'
+  | 'noticeboard'
+  | 'climbing-frame'
+  | 'swing-set'
+  | 'drinking-fountain'
+  | 'bike-rack'
+  | 'park-railing'
+  | 'park-arch'
+  | 'sculpture'
+  /**
+   * The social venue kit: `docs/refs/sheets/batch-2A-social-venue-kit.png`
+   * and `docs/refs/sheets/bonus-venue-entertainment.png`. What a room people
+   * drink, sit and listen in is made of.
+   */
+  | 'bar-counter'
+  | 'bar-stool'
+  | 'banquette'
+  | 'armchair'
+  | 'cafe-table'
+  | 'barrel-table'
+  | 'pendant-lamp'
+  | 'stage'
+  | 'speaker'
+  | 'dj-booth'
+  | 'rope-barrier'
+  | 'coat-stand'
+  | 'menu-board'
+  | 'bin-station'
+  | 'drinks-machine'
+  | 'display-case'
+  | 'beanbag'
+  | 'fireplace'
+  | 'folding-screen'
+  /**
+   * The games room: `docs/refs/sheets/bonus-games-room-and-living.png`.
+   * The dartboard's face is invented rather than reproduced, on the note in
+   * `docs/refs/sheets/00-SHEET-REVIEW.md`.
+   */
+  | 'pool-table'
+  | 'foosball'
+  | 'dart-cabinet'
+  | 'jukebox'
+  | 'popcorn-machine'
+  /**
    * The dirty version of the flat: the fifteen mess and damage states of
    * `mess.ts`, each one an ordinary object placed on or beside the prop it
    * spoils. Which state an object is is carried in its id, because fifteen

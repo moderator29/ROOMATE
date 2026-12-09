@@ -16,6 +16,9 @@ import * as walls from './kinds/walls.ts';
 import * as clutter from './kinds/clutter.ts';
 import * as building from './kinds/building.ts';
 import * as mess from './kinds/mess.ts';
+import * as park from './kinds/park.ts';
+import * as venue from './kinds/venue.ts';
+import * as games from './kinds/games.ts';
 
 export type PropBuilder = (object: InteriorObjectDef) => Part[];
 
@@ -71,6 +74,53 @@ export const BUILDERS: Record<ObjectKind, PropBuilder> = {
   laptop: clutter.laptop,
   slippers: clutter.slippers,
   basket: clutter.basket,
+
+  /* The park and the square: sheet `batch-2D-park-and-square.png`. */
+  'park-bench': park.parkBench,
+  'picnic-table': park.picnicTable,
+  fountain: park.fountain,
+  'park-tree': park.parkTree,
+  flowerbed: park.flowerbed,
+  'park-bin': park.parkBin,
+  'park-lamp': park.parkLamp,
+  bandstand: park.bandstand,
+  noticeboard: park.noticeboard,
+  'climbing-frame': park.climbingFrame,
+  'swing-set': park.swingSet,
+  'drinking-fountain': park.drinkingFountain,
+  'bike-rack': park.bikeRack,
+  'park-railing': park.parkRailing,
+  'park-arch': park.parkArch,
+  sculpture: park.sculpture,
+
+  /* The social venue: sheets `batch-2A-social-venue-kit.png` and
+     `bonus-venue-entertainment.png`. */
+  'bar-counter': venue.barCounter,
+  'bar-stool': venue.barStool,
+  banquette: venue.banquette,
+  armchair: venue.armchair,
+  'cafe-table': venue.cafeTable,
+  'barrel-table': venue.barrelTable,
+  'pendant-lamp': venue.pendantLamp,
+  stage: venue.stage,
+  speaker: venue.speaker,
+  'dj-booth': venue.djBooth,
+  'rope-barrier': venue.ropeBarrier,
+  'coat-stand': venue.coatStand,
+  'menu-board': venue.menuBoard,
+  'bin-station': venue.binStation,
+  'drinks-machine': venue.drinksMachine,
+  'display-case': venue.displayCase,
+  beanbag: venue.beanbag,
+  fireplace: venue.fireplace,
+  'folding-screen': venue.foldingScreen,
+
+  /* The games room: sheet `bonus-games-room-and-living.png`. */
+  'pool-table': games.poolTable,
+  foosball: games.foosball,
+  'dart-cabinet': games.dartCabinet,
+  jukebox: games.jukebox,
+  'popcorn-machine': games.popcornMachine,
 
   /** The fifteen mess and damage states; which one is in the object's id. */
   mess: mess.mess,

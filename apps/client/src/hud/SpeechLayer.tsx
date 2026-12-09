@@ -24,7 +24,8 @@ import { SPEECH_TIMING, type CharacterId } from '@roomate/content';
 import { SpeechBubble } from '../ui/index.ts';
 import { cx } from '../ui/cx.ts';
 import { clearAnchor, setAnchor } from '../game/anchors.ts';
-import { applyAnchorFit, fitAnchor } from '../overlay/anchorFit.ts';
+import { MARGIN, applyAnchorFit, fitAnchor, type AnchorInset } from '../overlay/anchorFit.ts';
+import { rightControlRail } from '../overlay/controlRail.ts';
 import { useGameStore, type Bubble } from '../game/store.ts';
 import styles from './hud.module.css';
 
@@ -90,11 +91,19 @@ export function SpeechLayer(): React.JSX.Element | null {
       frame = requestAnimationFrame(tick);
       const width = window.innerWidth;
       const height = window.innerHeight;
+      /*
+       * A bubble stops at the controls, not at the glass. The right edge is
+       * the pause button's, measured off the button; the left edge is the
+       * screen's own margin, because nothing a raccoon can stand behind is
+       * parked up there — the quest card is a reading surface, and the
+       * stick is far below a bubble at head height.
+       */
+      const inset: AnchorInset = { left: MARGIN, right: rightControlRail() };
       const out: number[] = [];
       for (const [id, element] of anchors.current) {
-        const seen = fitAnchor(element, width, height);
+        const seen = fitAnchor(element, width, height, inset);
         if (!seen) continue;
-        const fit = applyAnchorFit(element, seen.x, seen.y, width, height);
+        const fit = applyAnchorFit(element, seen.x, seen.y, width, height, inset);
         if (fit.off) out.push(id);
       }
       adriftNow.current = out;

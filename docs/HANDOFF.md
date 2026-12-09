@@ -1,6 +1,6 @@
 # ROOMATE — session handoff
 
-**Last updated: 9 December 2026, evening (eight lanes).** Keep this file current. Any
+**Last updated: 9 December 2026, evening (nine lanes).** Keep this file current. Any
 session that stops mid-work updates it before it stops, so the next session
 can start from here without asking the founder to repeat himself.
 
@@ -46,6 +46,7 @@ Every item below is his, and each one has an owner.
 | 15 | **"Make the city real"**: road, more districts | **Not started.** The world is one district (Market Row). There is no road network as a place and no other residential district. Needs a plan he approves |
 | 16 | **"The game visuals are not to my taste at all"** | **Recommendations in §5 below, awaiting his yes** |
 | 17 | This handoff, kept updated and sent to him | This file |
+| 19 | **Menus oversized and clipped on a landscape phone.** Home cards overflow their panel, the bottom chip row is cut off at the right edge, capsules everywhere (his screenshot, 18:57) | Lane running (Shell fit): every shell screen fits 844×390 and 780×360, square tiles, plus a guard test that fails on overflow |
 | 18 | **Use every sheet he generated in ChatGPT** (`docs/refs/sheets/`): furniture, venue, café, park, tools, clothes, icons, speech bubbles | Lane running (Sheets). Clothes go to Create, speech bubbles to Chat. Cell-by-cell status in `docs/refs/sheets/BUILD-STATUS.md` |
 
 ---
@@ -61,6 +62,7 @@ Lanes commit their own files path by path. Only the coordinator pushes.
 | Journey | Your Journey card + confrontation flow, real sim data | `screens/journey/`, `screens/confrontation/`, `packages/content/src/journey/`, sim additions |
 | Chat | Text chat, voice notes, live proximity voice (WebRTC, Colyseus signalling), safety floor | chat/voice parts of `packages/shared/src/protocol.ts`, chat handlers in `apps/server`, `hud/chat/**`, `SpeechLayer`/`SpeechBubble` |
 | Townsfolk + motion | Box crowd → real raccoon models with LOD; **all character motion** (idle, walk, run, blends, tail), player included | `world/life/**`, `city/crowd.ts`, `scene/CharacterRig.tsx`, `scene/studio/idlePose.ts` |
+| Shell fit | All shell screens fit a landscape phone, no overflow, square tiles, overflow guard test | shell `screens/*` (not Create/account/journey/confrontation), `ui/TabBar|Chip|MenuRow|Screen|Panel|TopBar|CoinChip|Sheet` |
 | Sheets | Every founder sheet built and placed: venue, games room, café, park, tools, marks. Status table first | `scene/props/kinds/**`, place layouts, `floorMarks.ts`, `docs/refs/sheets/BUILD-STATUS.md` |
 | Hospital | Hospital building, interior, nurse, treatment/pharmacy/wake-up rules, bills | `packages/content/src/city/hospital.ts`, `world/hospital/`, small registration lines |
 | Multiplayer | Shared rooms per area in the production client, invite, offline, reconnect, send-money intent, deploy checklist | room lifecycle in `apps/server`, `docs/DEPLOY.md` §0, `.env.example` |

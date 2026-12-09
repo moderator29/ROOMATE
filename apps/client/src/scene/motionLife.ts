@@ -34,13 +34,16 @@ export interface LifeRig {
   readonly thigh: readonly [Object3D | undefined, Object3D | undefined];
   readonly shin: readonly [Object3D | undefined, Object3D | undefined];
   readonly foot: readonly [Object3D | undefined, Object3D | undefined];
+  /** How much of a look round this body takes: `LOOK_SCALE` in content. */
+  readonly lookScale: number;
 }
 
 /** The bones the life layer turns, looked up once per skeleton. */
-export function resolveLifeRig(root: Object3D, skeleton: Object3D = root): LifeRig {
+export function resolveLifeRig(root: Object3D, skeleton: Object3D = root, lookScale = 1): LifeRig {
   const bone = (name: string): Object3D | undefined => findBone(skeleton, `mixamorig:${name}`);
   return {
     root,
+    lookScale,
     spine: bone('Spine'),
     chest: bone('Spine2'),
     neck: bone('Neck'),
@@ -202,7 +205,7 @@ export function applyLife(rig: LifeRig, state: LifeState, input: LifeInput): num
   }
   state.lookYaw = MathUtils.damp(state.lookYaw, state.wantYaw, life.look.rate, input.delta);
   state.lookPitch = MathUtils.damp(state.lookPitch, state.wantPitch, life.look.rate, input.delta);
-  const looking = 0.3 + 0.7 * still;
+  const looking = (0.3 + 0.7 * still) * rig.lookScale;
   turnInWorld(rig.neck, UP, state.lookYaw * 0.4 * looking);
   turnInWorld(rig.head, UP, state.lookYaw * 0.6 * looking);
   turnInWorld(rig.head, side, state.lookPitch * looking);

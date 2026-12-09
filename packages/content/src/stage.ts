@@ -193,6 +193,31 @@ export const STAGE_FACING: Record<string, number> = {
   freeloader: 0,
 };
 
+/**
+ * How much of the life layer's look round a raccoon's body can take, 0 to 1.
+ *
+ * The look turns the neck and the head. On most rigs that is a head; the
+ * chain-free Boss of 9 December is one shaggy ball with no neck, his chest
+ * fur skinned to it, so a look turned his whole body to profile and back —
+ * the cast lineup caught him seventy degrees off the camera. He keeps a
+ * fifth of it: enough to glance, not enough to turn away.
+ */
+export const LOOK_SCALE: Record<string, number> = {
+  boss: 0.2,
+};
+
+/**
+ * Raccoons whose neck and head the stabiliser holds as well as the spine.
+ *
+ * The generated idle turns the neck a fifth of a turn now and then. On a
+ * raccoon with a neck that is a glance; on the Boss, whose chest fur is
+ * skinned to his neck, it swung his whole front to profile. Holding the
+ * neck to the rest pose like the spine keeps him square to the camera.
+ */
+export const STEADY_NECK: Record<string, boolean> = {
+  boss: true,
+};
+
 export const STAGE_SHOW = {
   /**
    * The product shot's lens, as fractions of the raccoon rather than as
@@ -269,16 +294,12 @@ export const STAGE_POSES: Record<string, readonly PoseBone[]> = {
     { bone: 'mixamorig:Spine', x: -0.03 },
     { bone: 'mixamorig:Spine1', x: -0.02 },
     /*
-     * The Boss's file was generated with his head thrown most of the way
-     * back — about forty degrees of it — so every stage in the game showed
-     * the underside of his jaw. These two bring his chin down to level. The
-     * fault is in the model and should be fixed at source; until then it is
-     * corrected here, where the other two characters need nothing. The
-     * head was 0.82 down, which overshot into a raccoon studying the floor;
-     * 0.5 down and 0.16 round brings his eyes level and on the camera.
+     * No neck or head bend. The first Boss file had his head thrown forty
+     * degrees back, and 0.28 on the neck with 0.5 and 0.16 on the head
+     * brought it level. The chain-free remake of 9 December stands with his
+     * chin level already, so that correction bowed his head and turned his
+     * face to profile; it is gone with the model it was for.
      */
-    { bone: 'mixamorig:Neck', x: 0.28 },
-    { bone: 'mixamorig:Head', x: 0.5, y: 0.16 },
     { bone: 'mixamorig:LeftShoulder', z: -0.1 },
     { bone: 'mixamorig:RightShoulder', z: 0.1 },
     { bone: 'mixamorig:LeftArm', z: -0.12 },

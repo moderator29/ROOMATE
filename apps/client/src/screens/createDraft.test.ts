@@ -6,7 +6,9 @@ import {
   PLAYABLE_CHARACTERS,
   PERSONALITIES,
   RACCOON_NAMES,
+  accessoriesFor,
   clampBuild,
+  getCharacter,
   lookIn,
 } from '@roomate/content';
 import { createRng } from '@roomate/sim';
@@ -19,6 +21,7 @@ import {
   randomiseDraft,
   rollName,
   undo,
+  withCharacter,
   type Draft,
 } from './createDraft.ts';
 
@@ -136,7 +139,12 @@ describe('the name dice', () => {
 
 describe('the outfit a draft turns into', () => {
   it('dresses the slots the rows landed in', () => {
-    const outfit = outfitFrom({ ...START, accessoryIds: ['dark-shades'] });
+    /* The Bill-Payer: the Boss has shades of his own, so he is never dressed in more. */
+    const outfit = outfitFrom({
+      ...START,
+      characterId: 'billpayer',
+      accessoryIds: ['dark-shades'],
+    });
     expect(outfit).toEqual({ face: 'dark-shades' });
   });
 
@@ -166,6 +174,38 @@ describe('a reset control', () => {
   it('goes back to the build the character was drawn with', () => {
     for (const character of PLAYABLE_CHARACTERS) {
       expect(defaultBuildFor(character.id)).toEqual(character.build);
+    }
+  });
+});
+
+describe('eyewear on a raccoon who has his own', () => {
+  it('is never offered to a raccoon whose art wears glasses or shades', () => {
+    for (const character of PLAYABLE_CHARACTERS) {
+      const offersShades = accessoriesFor(character.id).some((look) => look.id === 'dark-shades');
+      expect(offersShades, character.id).toBe(!getCharacter(character.id).ownEyewear);
+    }
+  });
+
+  it('comes off quietly when the player switches to one, and the rest stays on', () => {
+    const dressed: Draft = {
+      ...START,
+      characterId: 'billpayer',
+      accessoryIds: ['dark-shades', 'baseball-cap'],
+    };
+    const boss = withCharacter(dressed, 'boss');
+    expect(boss.accessoryIds).toEqual(['baseball-cap']);
+    expect(outfitFrom(boss)).toEqual({ head: 'baseball-cap' });
+    expect(withCharacter(dressed, 'rider').accessoryIds).toEqual(['dark-shades', 'baseball-cap']);
+  });
+
+  it('is never rolled for him either', () => {
+    let rng = createRng(7);
+    for (let i = 0; i < 200; i += 1) {
+      const rolled = randomiseDraft(START, rng);
+      rng = rolled.rng;
+      if (getCharacter(rolled.draft.characterId).ownEyewear) {
+        expect(rolled.draft.accessoryIds).not.toContain('dark-shades');
+      }
     }
   });
 });

@@ -12,7 +12,7 @@
  */
 
 import { Euler, Quaternion, type Object3D } from 'three';
-import { STAGE_IDLE, STAGE_POSES, type PoseBone } from '@roomate/content';
+import { STAGE_IDLE, STAGE_POSES, STEADY_NECK, type PoseBone } from '@roomate/content';
 
 interface PosedBone {
   readonly bone: Object3D;
@@ -38,6 +38,9 @@ const SPINE = [
   'mixamorig:Spine1',
   'mixamorig:Spine2',
 ] as const;
+
+/** Held as well, for a raccoon whose body is skinned to his neck. See `STEADY_NECK`. */
+const NECK = ['mixamorig:Neck', 'mixamorig:Head'] as const;
 
 const euler = new Euler();
 
@@ -77,7 +80,8 @@ export function resolvePose(root: Object3D, characterId: string): Stance {
   // Resolved before the mixer has ever run, so what each bone holds now is
   // the rotation the file was authored with: the anchor to pull back to.
   const spine: RestBone[] = [];
-  for (const name of SPINE) {
+  const held = STEADY_NECK[characterId] === true ? [...SPINE, ...NECK] : SPINE;
+  for (const name of held) {
     const bone = findBone(root, name);
     if (bone) spine.push({ bone, rest: bone.quaternion.clone() });
   }

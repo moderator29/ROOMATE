@@ -19,6 +19,7 @@ import {
   MOVEMENT,
   PALETTE,
   REST,
+  LOOK_SCALE,
   STAGE_FACING,
   clampBuild,
   getCharacter,
@@ -158,7 +159,10 @@ function GlbRig({
    * playing: the founder's word for every raccoon on 9 December was stiff.
    * See `motionLife.ts`.
    */
-  const lifeRig = useMemo(() => resolveLifeRig(scene), [scene]);
+  const lifeRig = useMemo(
+    () => resolveLifeRig(scene, scene, LOOK_SCALE[characterId] ?? 1),
+    [scene, characterId],
+  );
   const clipPose = useMemo(() => new ClipPose(scene), [scene]);
   const life = useRef(createLifeState(characterId.length * 7919));
   /*

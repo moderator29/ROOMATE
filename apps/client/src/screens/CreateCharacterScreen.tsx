@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
   Ban,
@@ -23,7 +23,9 @@ import {
   PLAYABLE_CHARACTERS,
   PERSONALITIES,
   WEAR_SLOTS,
+  accessoriesFor,
   accessoriesIn,
+  fitAccessories,
   buildPresetFor,
   getCharacter,
   lookIn,
@@ -49,6 +51,7 @@ import {
   randomiseDraft,
   rollName,
   undo,
+  withCharacter,
   type Draft,
 } from './createDraft.ts';
 import styles from './CreateCharacterScreen.module.css';
@@ -230,8 +233,6 @@ interface StripOption {
 function looksAsKeys(looks: readonly LookChoice[]): readonly StripOption[] {
   return looks.map((look) => ({ id: look.id, name: look.name, art: <LookThumb art={look.art} /> }));
 }
-
-const ACCESSORY_KEYS = looksAsKeys(CREATE_ACCESSORIES);
 
 /** Every slot the accessories row can fill, and so every slot Start sets. */
 const ACCESSORY_SLOTS: readonly WearSlot[] = WEAR_SLOTS.filter((slot) =>
@@ -430,11 +431,14 @@ function openingDraft(profile: ReturnType<typeof useProfile.getState>, rng: RngS
     personality: profile.personality,
     build: profile.build,
     name: profile.name === '' ? rollName('', rng).name : profile.name,
-    accessoryIds: dressed
-      ? CREATE_ACCESSORIES.filter(
-          (look) => look.slot !== null && profile.outfit[look.slot] === look.id,
-        ).map((look) => look.id)
-      : DEFAULT_ACCESSORY_IDS,
+    accessoryIds: fitAccessories(
+      profile.characterId,
+      dressed
+        ? CREATE_ACCESSORIES.filter(
+            (look) => look.slot !== null && profile.outfit[look.slot] === look.id,
+          ).map((look) => look.id)
+        : DEFAULT_ACCESSORY_IDS,
+    ),
   };
 }
 
@@ -483,6 +487,7 @@ export function CreateCharacterScreen(): React.JSX.Element {
   const nameError = touched ? displayNameError(name) : null;
   const canFinish = displayNameError(name) === null;
   const outfit = outfitFrom(draft);
+  const accessoryKeys = useMemo(() => looksAsKeys(accessoriesFor(characterId)), [characterId]);
 
   const finish = (): void => {
     setIdentity({ name: name.trim(), characterId, personality, build });
@@ -621,7 +626,7 @@ export function CreateCharacterScreen(): React.JSX.Element {
                   chosen={[characterId]}
                   onChange={(id) => {
                     const found = PLAYABLE_CHARACTERS.find((one) => one.id === id);
-                    if (found !== undefined) change({ characterId: found.id }, 'character');
+                    if (found !== undefined) change(withCharacter(draft, found.id), 'character');
                   }}
                   testId="cast-strip"
                   keyPrefix="pedestal"
@@ -642,7 +647,7 @@ export function CreateCharacterScreen(): React.JSX.Element {
               >
                 <Strip
                   label={CREATE_COPY.rowAccessories}
-                  options={ACCESSORY_KEYS}
+                  options={accessoryKeys}
                   chosen={draft.accessoryIds}
                   onChange={(id) => {
                     change({ accessoryIds: toggleAccessory(draft.accessoryIds, id) }, 'look');

@@ -21,6 +21,7 @@ import { buyable } from '../buyables.js';
 import { garmentFor, type GarmentCut } from '../garments.js';
 import { PALETTE, PROPS } from '../palette.js';
 import type { WearSlot } from '../wearables.js';
+import { getCharacter, type CharacterId } from '../characters.js';
 
 /** The id that means "nothing in this slot". Never an item id. */
 export const NO_LOOK = 'none';
@@ -31,13 +32,7 @@ export const NO_LOOK = 'none';
  * screen picks one icon per glyph; the colour is what it is tinted with.
  */
 export type LookGlyph =
-  | 'shades'
-  | 'chain'
-  | 'headphones'
-  | 'gloves'
-  | 'umbrella'
-  | 'slippers'
-  | 'bare';
+  'shades' | 'chain' | 'headphones' | 'gloves' | 'umbrella' | 'slippers' | 'bare';
 
 /** How a tile draws an option: a garment silhouette, or a glyph on a tint. */
 export type LookArt =
@@ -70,7 +65,12 @@ const GLYPHS: Readonly<Record<string, { readonly glyph: LookGlyph; readonly colo
 
 /** The empty tile at the head of a row that may be left empty. */
 function bare(name: string): LookChoice {
-  return { id: NO_LOOK, name, slot: null, art: { kind: 'glyph', glyph: 'bare', colour: PROPS.rail } };
+  return {
+    id: NO_LOOK,
+    name,
+    slot: null,
+    art: { kind: 'glyph', glyph: 'bare', colour: PROPS.rail },
+  };
 }
 
 /**
@@ -206,6 +206,33 @@ export function toggleAccessory(chosen: readonly string[], id: string): readonly
     return worn !== undefined && worn.slot !== look.slot;
   });
   return [...freed, id];
+}
+
+/** The slot eyewear is worn in, which a raccoon with his own cannot fill twice. */
+const EYEWEAR_SLOT: WearSlot = 'face';
+
+/**
+ * The accessories this raccoon can actually be shown in.
+ *
+ * Never a pick the model cannot show: a raccoon whose art has glasses or
+ * shades on already wears his own, and a second pair drawn over them sits
+ * on his forehead. So the eyewear tiles are not offered to him at all.
+ */
+export function accessoriesFor(characterId: CharacterId): readonly LookChoice[] {
+  if (!getCharacter(characterId).ownEyewear) return CREATE_ACCESSORIES;
+  return CREATE_ACCESSORIES.filter((look) => look.slot !== EYEWEAR_SLOT);
+}
+
+/**
+ * A pick carried over to another raccoon, less what he cannot wear: switch
+ * to the Boss in shades and the shades quietly come off, since he has his own.
+ */
+export function fitAccessories(
+  characterId: CharacterId,
+  ids: readonly string[],
+): readonly string[] {
+  const offered = accessoriesFor(characterId);
+  return ids.filter((id) => offered.some((look) => look.id === id));
 }
 
 /** The option with this id, or the row's first tile when nothing matches. */

@@ -21,8 +21,9 @@
 
 import {
   BUILD_PRESETS,
-  CREATE_ACCESSORIES,
+  accessoriesFor,
   accessoriesIn,
+  fitAccessories,
   toggleAccessory,
   NO_LOOK,
   PLAYABLE_CHARACTERS,
@@ -67,6 +68,14 @@ export function createHistory(draft: Draft): DraftHistory {
 
 export function canUndo(history: DraftHistory): boolean {
   return history.past.length > 0;
+}
+
+/**
+ * A different raccoon, keeping every pick he can wear and quietly dropping
+ * the ones he cannot: eyewear, for a raccoon whose art has his own on.
+ */
+export function withCharacter(draft: Draft, characterId: PlayableCharacterId): Draft {
+  return { ...draft, characterId, accessoryIds: fitAccessories(characterId, draft.accessoryIds) };
 }
 
 /**
@@ -119,8 +128,9 @@ export function randomiseDraft(current: Draft, rng: RngState): RandomDraft {
   // Two draws from the accessories row, so a rolled raccoon can come back in
   // shades and a hat. Two of a kind cancel out, which is a bare head: the
   // roll is allowed to give you nothing as well.
-  const first = rollId(preset.state, CREATE_ACCESSORIES, NO_LOOK);
-  const second = rollId(first.state, CREATE_ACCESSORIES, NO_LOOK);
+  const row = accessoriesFor(characterId);
+  const first = rollId(preset.state, row, NO_LOOK);
+  const second = rollId(first.state, row, NO_LOOK);
 
   return {
     draft: {
@@ -164,7 +174,7 @@ export function defaultBuildFor(characterId: PlayableCharacterId): CharacterBuil
  * which slot it lands in rather than the screen assuming one.
  */
 export function outfitFrom(draft: Draft): Outfit {
-  const chosen = accessoriesIn(draft.accessoryIds);
+  const chosen = accessoriesIn(fitAccessories(draft.characterId, draft.accessoryIds));
   const outfit: Record<string, string> = {};
   for (const look of chosen) {
     if (look.id === NO_LOOK || look.slot === null) continue;

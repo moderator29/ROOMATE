@@ -36,6 +36,8 @@ import { SceneLoading } from './SceneLoading.tsx';
 import { lockLandscape } from './orientationLock.ts';
 import { RotateCard } from '../overlay/RotateCard.tsx';
 import { useCityTone } from '../audio/useCityTone.ts';
+import { useMusicBed } from '../audio/useMusicBed.ts';
+import { useAmbientLife } from '../audio/useAmbientLife.ts';
 import { useProfile } from '../state/profile.ts';
 import { useSettingsEffects } from '../state/settings.ts';
 import { useStartRoute } from '../state/welcome.ts';
@@ -203,6 +205,18 @@ export function Router(): React.JSX.Element {
    * sound at all, and the ear must not restart every time the scene does.
    */
   useCityTone();
+  /*
+   * And the music: a bright bed over the menus, a calm one under play. On
+   * the shell for the same reason as the street's, and because the bed has
+   * to survive a screen change rather than restart on it.
+   */
+  useMusicBed();
+  /*
+   * And the life over the beds: the birds, the dogs, the crates, the
+   * neighbours. On the shell so a crossing changes the timetable rather
+   * than restarting it, and so nothing in a scene has to own it.
+   */
+  useAmbientLife();
   const [leaving, setLeaving] = useState<Route | null>(null);
   const shown = useRef(route);
   const orientation = useProfile((s) => s.settings.orientation);

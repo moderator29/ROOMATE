@@ -6,7 +6,7 @@
 
 import { describe, expect, it } from 'vitest';
 import { CROWD_DENSITY_BY_HOUR, getWeather } from '@roomate/content';
-import { crowdShareAt, rainGain, streetGain, STREET_QUIET } from './cityTone.ts';
+import { crowdShareAt, marketGain, rainGain, streetGain, STREET_QUIET } from './cityTone.ts';
 
 describe('the street, hour by hour', () => {
   it('reads the same curve the crowd is drawn from', () => {
@@ -78,5 +78,32 @@ describe('the rain bed', () => {
     expect(rainGain(3, 'rain')).toBeLessThan(rainGain(13, 'rain'));
     expect(rainGain(24, 'rain')).toBeCloseTo(rainGain(0, 'rain'), 6);
     expect(rainGain(-1, 'rain')).toBeCloseTo(rainGain(23, 'rain'), 6);
+  });
+});
+
+describe('the stalls', () => {
+  it('are at their loudest when the row is full', () => {
+    expect(marketGain(12, 1)).toBeGreaterThan(0.7);
+  });
+
+  it('are gone in the small hours, when the street is not', () => {
+    expect(marketGain(3, 1)).toBeLessThan(0.02);
+    expect(streetGain(3, 1)).toBeGreaterThan(STREET_QUIET);
+  });
+
+  it('thin out in the rain, harder than the traffic does', () => {
+    const dry = marketGain(13, 1);
+    const wet = marketGain(13, 0.44);
+    expect(wet).toBeLessThan(dry * 0.3);
+  });
+
+  it('never leaves the 0 to 1 range, at any hour or weather', () => {
+    for (let hour = 0; hour < 24; hour += 0.5) {
+      for (const density of [0, 0.44, 1]) {
+        const gain = marketGain(hour, density);
+        expect(gain).toBeGreaterThanOrEqual(0);
+        expect(gain).toBeLessThanOrEqual(1);
+      }
+    }
   });
 });

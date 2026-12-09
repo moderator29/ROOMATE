@@ -85,3 +85,21 @@ export function rainGain(hour: number, weather: WeatherId): number {
   const night = wrapped < 6 || wrapped >= 22 ? 0.8 : 1;
   return base * night;
 }
+
+/**
+ * How loud the stalls are, 0 to 1.
+ *
+ * The seed district is a market, so out of doors there are people trading
+ * as well as traffic. The street bed carries the traffic; this carries the
+ * voices, laid over it rather than replacing it, and it follows the crowd
+ * curve much harder than the traffic does — a road still has cars on it at
+ * two in the morning and a market has nobody at all.
+ *
+ * Squared, so the chatter falls away faster than the street does: at a
+ * crowd share of a half it is a quarter as loud, which is the difference
+ * between a busy row and a few traders packing up.
+ */
+export function marketGain(hour: number, weatherDensity: number): number {
+  const share = Math.min(1, Math.max(0, crowdShareAt(hour) * weatherDensity));
+  return share * share;
+}

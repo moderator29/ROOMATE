@@ -21,19 +21,27 @@
  * keyboard and a key press is a gesture too.
  */
 
-import { audioIsUnlocked, unlockAudio } from '../audio/index.ts';
+import { audioIsUnlocked, audioProbe, unlockAudio, type AudioProbe } from '../audio/index.ts';
 import { debugEnabled } from '../perf/stats.ts';
 
 declare global {
   interface Window {
     /** Behind `?debug=1` only: how the e2e spec proves the first tap worked. */
     __roomateAudioUnlocked?: () => boolean;
+    /**
+     * Behind `?debug=1` only: what the bus is actually doing — the context's
+     * state, the master gain node, how many files are decoded and which of
+     * them are sounding. A test that only asserts a file exists proves
+     * nothing about whether anybody can hear it.
+     */
+    __roomateAudio?: () => AudioProbe;
   }
 }
 
 export function unlockAudioOnFirstTap(): void {
   if (debugEnabled()) {
     window.__roomateAudioUnlocked = audioIsUnlocked;
+    window.__roomateAudio = audioProbe;
   }
 
   // `once` takes the listener off after the first one of each, and `capture`

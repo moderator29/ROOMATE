@@ -12,15 +12,14 @@
 
 import { useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { MOVEMENT } from '@roomate/content';
+import { AUDIO_MIX, MOVEMENT } from '@roomate/content';
 import type { MotionRef } from '../scene/CharacterRig.tsx';
 import { playSound } from './bus.ts';
 import { surfaceAt, type Surface } from './surface.ts';
 import type { SoundId } from './sounds.ts';
 
-/** Steps a second at walking pace, and at running pace. */
-const WALK_CADENCE = 1.9;
-const RUN_CADENCE = 2.9;
+/** Steps a second at walking pace, and at running pace. Tuning, in content. */
+const { walkCadence: WALK_CADENCE, runCadence: RUN_CADENCE } = AUDIO_MIX;
 
 /** The sample for each floor, at each gait. */
 const STEP: Readonly<Record<Surface, { readonly walk: SoundId; readonly run: SoundId }>> = {
@@ -30,7 +29,7 @@ const STEP: Readonly<Record<Surface, { readonly walk: SoundId; readonly run: Sou
 };
 
 /** How far the off foot sits from the leading one. */
-const OFF_FOOT = { gain: 0.86, rate: 0.96 } as const;
+const OFF_FOOT = AUDIO_MIX.offFoot;
 
 /**
  * Where the flat's floors end.

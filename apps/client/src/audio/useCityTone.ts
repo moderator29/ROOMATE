@@ -20,7 +20,7 @@ import { clockHour, weatherOnDay } from '@roomate/sim';
 import { useGameStore } from '../game/store.ts';
 import { usePlace } from '../world/place/placeStore.ts';
 import { loopSound, setSoundGain, stopSound } from './bus.ts';
-import { rainGain, streetGain } from './cityTone.ts';
+import { marketGain, rainGain, streetGain } from './cityTone.ts';
 
 /** Milliseconds between readings. The curve moves over hours, not frames. */
 const INTERVAL_MS = 500;
@@ -38,18 +38,22 @@ const SILENT = 0.001;
 export function useCityTone(): void {
   const gain = useRef(0);
   const rain = useRef(0);
+  const market = useRef(0);
 
   useEffect(() => {
     const tick = (): void => {
       const outdoors = usePlace.getState().place === SEED_DISTRICT;
       if (!outdoors) {
-        if (gain.current === 0 && rain.current === 0) return;
+        if (gain.current === 0 && rain.current === 0 && market.current === 0) return;
         gain.current = 0;
         rain.current = 0;
+        market.current = 0;
         setSoundGain('toneStreet', 0);
         stopSound('toneStreet');
         setSoundGain('toneRain', 0);
         stopSound('toneRain');
+        setSoundGain('toneMarket', 0);
+        stopSound('toneMarket');
         return;
       }
       /*
@@ -64,6 +68,21 @@ export function useCityTone(): void {
       const target = streetGain(hour, weather.density);
       gain.current += (target - gain.current) * EASE;
       setSoundGain('toneStreet', gain.current);
+      /*
+       * The stalls, over the traffic. Started with the street rather than
+       * on its own schedule: a market row with nobody talking on it was the
+       * emptiest thing about standing out of doors.
+       */
+      const stalls = marketGain(hour, weather.density);
+      if (stalls > SILENT || market.current > SILENT) loopSound('toneMarket');
+      market.current += (stalls - market.current) * EASE;
+      if (stalls === 0 && market.current <= SILENT) {
+        market.current = 0;
+        setSoundGain('toneMarket', 0);
+        stopSound('toneMarket');
+      } else {
+        setSoundGain('toneMarket', market.current);
+      }
       /*
        * The rain is only started when there is rain to play. A dry day is
        * most days, and a silent loop left running would hold a decoded
@@ -87,10 +106,13 @@ export function useCityTone(): void {
       window.clearInterval(timer);
       gain.current = 0;
       rain.current = 0;
+      market.current = 0;
       setSoundGain('toneStreet', 0);
       stopSound('toneStreet');
       setSoundGain('toneRain', 0);
       stopSound('toneRain');
+      setSoundGain('toneMarket', 0);
+      stopSound('toneMarket');
     };
   }, []);
 }

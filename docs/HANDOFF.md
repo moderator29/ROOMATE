@@ -1,6 +1,6 @@
 # ROOMATE — session handoff
 
-**Last updated: 9 December 2026, evening.** Keep this file current. Any
+**Last updated: 9 December 2026, evening (eight lanes).** Keep this file current. Any
 session that stops mid-work updates it before it stops, so the next session
 can start from here without asking the founder to repeat himself.
 
@@ -39,13 +39,14 @@ Every item below is his, and each one has an owner.
 | 8 | **Voice notes** that play from the sender's raccoon in the world | Lane running (same) |
 | 9 | **Live proximity voice**: switch the mic on and talk to players in the same area | Lane running (same) |
 | 10 | **Sound: background game sound, many kinds, layered by place and time. NO button-click sounds.** He reversed an earlier instruction; UI clicks are out | Lane running |
-| 11 | **Townsfolk are blocks ("all the characters are just Steve")**, not raccoons. The crowd is `BoxGeometry` in `world/life/Crowd.tsx`, while 9 raccoon GLBs sit unused in `public/assets/raccoon/` | Lane running |
+| 11 | **"All the characters are just stiff"** (he first typed "Steve"; he meant stiff). Motion is rigid, and the crowd is `BoxGeometry` blocks in `world/life/Crowd.tsx` while 9 raccoon GLBs sit unused in `public/assets/raccoon/` | Lane running: real raccoon townsfolk **and all character motion**, player included |
 | 12 | **Hospital ready**, plus transactions, buying, tools, and use of the sheets he generated (`docs/refs/sheets/`, `docs/refs/characters/roster/`) | Lane running |
 | 13 | **Send money to people** (the raccoon in front of you, not only flatmates) | Lane running (multiplayer) |
 | 14 | **Multiplayer set up so he only connects Railway + Vercel** | Lane running |
 | 15 | **"Make the city real"**: road, more districts | **Not started.** The world is one district (Market Row). There is no road network as a place and no other residential district. Needs a plan he approves |
 | 16 | **"The game visuals are not to my taste at all"** | **Recommendations in §5 below, awaiting his yes** |
 | 17 | This handoff, kept updated and sent to him | This file |
+| 18 | **Use every sheet he generated in ChatGPT** (`docs/refs/sheets/`): furniture, venue, café, park, tools, clothes, icons, speech bubbles | Lane running (Sheets). Clothes go to Create, speech bubbles to Chat. Cell-by-cell status in `docs/refs/sheets/BUILD-STATUS.md` |
 
 ---
 
@@ -59,7 +60,8 @@ Lanes commit their own files path by path. Only the coordinator pushes.
 | Sound | Layered ambience per place and time, CC0, no UI clicks | `apps/client/src/audio/**`, `public/assets/audio/**`, `ASSETS.csv`, `CREDITS.md`, `docs/SOURCES.md` |
 | Journey | Your Journey card + confrontation flow, real sim data | `screens/journey/`, `screens/confrontation/`, `packages/content/src/journey/`, sim additions |
 | Chat | Text chat, voice notes, live proximity voice (WebRTC, Colyseus signalling), safety floor | chat/voice parts of `packages/shared/src/protocol.ts`, chat handlers in `apps/server`, `hud/chat/**`, `SpeechLayer`/`SpeechBubble` |
-| Townsfolk | Box crowd → real raccoon models with LOD, under the draw budget | `world/life/**`, `packages/content/src/city/crowd.ts` |
+| Townsfolk + motion | Box crowd → real raccoon models with LOD; **all character motion** (idle, walk, run, blends, tail), player included | `world/life/**`, `city/crowd.ts`, `scene/CharacterRig.tsx`, `scene/studio/idlePose.ts` |
+| Sheets | Every founder sheet built and placed: venue, games room, café, park, tools, marks. Status table first | `scene/props/kinds/**`, place layouts, `floorMarks.ts`, `docs/refs/sheets/BUILD-STATUS.md` |
 | Hospital | Hospital building, interior, nurse, treatment/pharmacy/wake-up rules, bills | `packages/content/src/city/hospital.ts`, `world/hospital/`, small registration lines |
 | Multiplayer | Shared rooms per area in the production client, invite, offline, reconnect, send-money intent, deploy checklist | room lifecycle in `apps/server`, `docs/DEPLOY.md` §0, `.env.example` |
 

@@ -1,19 +1,19 @@
 {
   "size": "1180x820",
   "day-corner-shop": {
-    "drawCalls": 36,
-    "triangles": 488172
+    "drawCalls": 35,
+    "triangles": 495346
   },
   "day-market-stalls": {
-    "drawCalls": 37,
-    "triangles": 451308
+    "drawCalls": 31,
+    "triangles": 457152
   },
   "night-corner-shop": {
-    "drawCalls": 38,
-    "triangles": 442444
+    "drawCalls": 37,
+    "triangles": 439014
   },
   "night-market-stalls": {
-    "drawCalls": 39,
-    "triangles": 420032
+    "drawCalls": 33,
+    "triangles": 412764
   }
 }

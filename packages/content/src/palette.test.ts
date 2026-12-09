@@ -4,26 +4,30 @@ import { MARKET_ROW } from './city/market-row.js';
 
 describe('camera zoom', () => {
   /*
-   * The close framing was settled by shooting it at 390x844 and looking,
-   * three times over: 11 metres at 48 degrees made the raccoon a speck, 8 at
-   * 58 still looked down onto the top of his head, 5.5 at 42 shows him side
-   * on with his ears, tail and chain legible. These numbers are the founder's
-   * character test, so changing one means re-shooting the phone and looking
-   * at it, not editing this line.
+   * The close framing is the camera the game is played at, and it is settled
+   * by shooting `tests/e2e/presence-shots.spec.ts` at 844x390 and looking.
+   * Seven metres is where a raccoon is 22% of the height of a phone held
+   * sideways; the ten it replaced put him at 15.5%, which is the founder's
+   * note of 9 December — "a tiny figure lost inside an enormous
+   * environment". Changing one of these means re-shooting and looking, not
+   * editing this line.
+   *
+   * The comment this replaced quoted a tuning done at 390x844, which is the
+   * one size this game is not played at: it predates the move to landscape
+   * on 2026-12-08.
    */
   it('keeps the close framing the camera was tuned against by eye', () => {
-    expect(CAMERA_ZOOM.close).toEqual({ framedWidth: 5.5, distanceNear: 10, distanceMid: 12 });
+    expect(CAMERA_ZOOM.close).toEqual({ distanceLandscape: 7, distancePortrait: 12 });
   });
 
-  it('frames more of the flat when wide, and pulls further back to do it', () => {
-    expect(CAMERA_ZOOM.wide.framedWidth).toBeGreaterThan(CAMERA_ZOOM.close.framedWidth);
-    expect(CAMERA_ZOOM.wide.distanceNear).toBeGreaterThan(CAMERA_ZOOM.close.distanceNear);
-    expect(CAMERA_ZOOM.wide.distanceMid).toBeGreaterThan(CAMERA_ZOOM.close.distanceMid);
+  it('pulls further back when wide, at both shapes of window', () => {
+    expect(CAMERA_ZOOM.wide.distanceLandscape).toBeGreaterThan(CAMERA_ZOOM.close.distanceLandscape);
+    expect(CAMERA_ZOOM.wide.distancePortrait).toBeGreaterThan(CAMERA_ZOOM.close.distancePortrait);
   });
 
-  it('never lets a zoom’s near bound pass its far bound', () => {
+  it('stands further off a tall window than a wide one', () => {
     for (const zoom of Object.values(CAMERA_ZOOM)) {
-      expect(zoom.distanceNear).toBeLessThan(zoom.distanceMid);
+      expect(zoom.distanceLandscape).toBeLessThan(zoom.distancePortrait);
     }
     expect(CAMERA.zoomEaseMs).toBeGreaterThan(0);
   });

@@ -305,7 +305,7 @@ export function StreetScene({
     [input],
   );
 
-  const offset = useMemo(() => cameraOffset(CAMERA.distanceMidWide, CAMERA.pitchLandscape), []);
+  const offset = useMemo(() => cameraOffset(CAMERA.distancePortraitWide, CAMERA.pitchLandscape), []);
   /* The blocks, so the camera behind the raccoon never ends up inside one. */
   const blockers = useMemo(() => cameraBlockersOf(MARKET_ROW_LAYOUT), []);
   /*

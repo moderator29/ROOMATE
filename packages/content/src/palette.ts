@@ -219,15 +219,42 @@ export const CAMERA = {
    */
   yaw: 45,
   /**
-   * How much of the room to keep in frame, side to side, in metres. The
-   * camera distance is worked out from this and the viewport, so a phone in
-   * portrait pulls back rather than showing a single corner, and a wide
-   * desktop window does not end up staring at the far wall.
+   * How far back the camera sits at the close framing, in metres: the
+   * distance a landscape window plays at, and the one a tall window pulls
+   * back to. `distanceForAspect` blends between them on aspect, exactly the
+   * way the two pitches above are blended, so both are live at every size.
+   *
+   * They used to be bounds on a distance worked out from a `framedWidth` —
+   * "keep this many metres of room in frame, side to side". That number
+   * never once took effect at a stop the ladder can reach, on any size this
+   * game is played at: here it asked for 4.03 metres of camera on a
+   * landscape phone and 18.88 upright, and both fell outside the 10-to-12
+   * bracket, so the bracket decided every frame and the width decided none
+   * of them. The same was true at the character and building stops below.
+   * It had an effect at exactly two places — the neighbourhood and city
+   * stops on a tablet or a desktop — and both of those are `needsWorld`,
+   * which is to say nobody has ever seen them.
+   *
+   * So it was the third dead number in this file, and worse than dead: it
+   * asked for 5.5 metres of room and the camera took 13.65, which is most
+   * of a 12 by 9 metre flat. That is the founder's note of 9 December — "a
+   * tiny figure lost inside an enormous environment" — written as
+   * arithmetic, and `docs/screens/presence/before-*` is the picture of it.
+   *
+   * Seven metres is chosen from the raccoon rather than from the room: it
+   * puts him at 22% of the height of a phone held sideways, against 15.5%
+   * at the old ten, and frames 9.55 metres across — a room and a half of
+   * the flat rather than the whole of it. Changing it means re-shooting
+   * `tests/e2e/presence-shots.spec.ts` and looking, not editing this line.
    */
-  framedWidth: 5.5,
-  /** Bounds on that distance, so neither extreme viewport looks silly. */
-  distanceNear: 10,
-  distanceMid: 12,
+  distanceLandscape: 7,
+  /**
+   * Upright, unchanged at twelve. A tall window sees a narrow slice of the
+   * room and has to stand further off for it to read as a room at all — and
+   * a phone held this way is only ever shown the card asking it to be
+   * turned (CLAUDE.md §3), so this is the one framing nobody plays at.
+   */
+  distancePortrait: 12,
   smoothingMs: 150,
   /**
    * The dollhouse end of the zoom: the whole flat in frame at once, the way
@@ -236,9 +263,8 @@ export const CAMERA = {
    * is a character rather than a speck. The two framings are the same camera
    * at a different distance, so nothing else about the rig changes.
    */
-  framedWidthWide: 13,
-  distanceNearWide: 17,
-  distanceMidWide: 27,
+  distanceLandscapeWide: 17,
+  distancePortraitWide: 27,
   /** How long the ease between the two framings takes, in milliseconds. */
   zoomEaseMs: 520,
 } as const;
@@ -247,10 +273,10 @@ export const CAMERA = {
 export type CameraZoom = 'close' | 'wide';
 
 export interface ZoomTuning {
-  /** Metres of room to keep in frame, side to side. */
-  readonly framedWidth: number;
-  readonly distanceNear: number;
-  readonly distanceMid: number;
+  /** How far back the camera sits on a window wider than it is tall. */
+  readonly distanceLandscape: number;
+  /** How far back it sits on a window taller than it is wide. */
+  readonly distancePortrait: number;
 }
 
 /**
@@ -260,14 +286,12 @@ export interface ZoomTuning {
  */
 export const CAMERA_ZOOM: Record<CameraZoom, ZoomTuning> = {
   close: {
-    framedWidth: CAMERA.framedWidth,
-    distanceNear: CAMERA.distanceNear,
-    distanceMid: CAMERA.distanceMid,
+    distanceLandscape: CAMERA.distanceLandscape,
+    distancePortrait: CAMERA.distancePortrait,
   },
   wide: {
-    framedWidth: CAMERA.framedWidthWide,
-    distanceNear: CAMERA.distanceNearWide,
-    distanceMid: CAMERA.distanceMidWide,
+    distanceLandscape: CAMERA.distanceLandscapeWide,
+    distancePortrait: CAMERA.distancePortraitWide,
   },
 };
 
@@ -323,31 +347,35 @@ export const CAMERA_LADDER: readonly CameraStop[] = [
   {
     level: 'character',
     /**
-     * Close enough to read a face and the beats of a clip: a raccoon stands
-     * about 0.9 m tall, so a framed width of 3.4 m puts him across a third
-     * of a phone in portrait rather than a tenth of it.
+     * Close enough to read a face and the beats of a clip: at 5.4 metres a
+     * raccoon is 28% of the height of a phone held sideways.
+     *
+     * It came in with the room stop below. At the old 6.4 it was within a
+     * tenth of where the resting camera now sits, which is not a rung —
+     * a pinch between the two would have moved almost nothing. The floor
+     * underneath it is the wall clearance: with the camera aimed 0.6 m up
+     * and pitched 27 degrees, `clearDistance` will not let the lens inside
+     * 5.18 m, so this sits a hand's breadth above the closest the flat
+     * allows and the clamp still has the last word.
      */
-    framedWidth: 3.4,
-    distanceNear: 6.4,
-    distanceMid: 8,
+    distanceLandscape: 5.4,
+    distancePortrait: 8,
     pitch: null,
     nearWalls: 'cut',
     needsWorld: false,
   },
   {
     level: 'room',
-    framedWidth: CAMERA.framedWidth,
-    distanceNear: CAMERA.distanceNear,
-    distanceMid: CAMERA.distanceMid,
+    distanceLandscape: CAMERA.distanceLandscape,
+    distancePortrait: CAMERA.distancePortrait,
     pitch: null,
     nearWalls: 'cut',
     needsWorld: false,
   },
   {
     level: 'building',
-    framedWidth: CAMERA.framedWidthWide,
-    distanceNear: CAMERA.distanceNearWide,
-    distanceMid: CAMERA.distanceMidWide,
+    distanceLandscape: CAMERA.distanceLandscapeWide,
+    distancePortrait: CAMERA.distancePortraitWide,
     pitch: null,
     nearWalls: 'roof-off',
     needsWorld: false,
@@ -366,9 +394,8 @@ export const CAMERA_LADDER: readonly CameraStop[] = [
      * which is what a third-person camera is for.
      */
     level: 'neighbourhood',
-    framedWidth: 36,
-    distanceNear: 34,
-    distanceMid: 46,
+    distanceLandscape: 34,
+    distancePortrait: 46,
     pitch: 38,
     nearWalls: 'none',
     needsWorld: true,
@@ -381,9 +408,8 @@ export const CAMERA_LADDER: readonly CameraStop[] = [
      * neighbourhood. A tall window has the room for this one.
      */
     level: 'city',
-    framedWidth: 72,
-    distanceNear: 70,
-    distanceMid: 96,
+    distanceLandscape: 70,
+    distancePortrait: 96,
     pitch: 44,
     nearWalls: 'none',
     needsWorld: true,

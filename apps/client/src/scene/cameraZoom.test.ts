@@ -37,8 +37,8 @@ describe('distanceForAspect', () => {
     for (const [name, tuning] of Object.entries(CAMERA_ZOOM)) {
       for (const aspect of [0.2, PHONE, DESKTOP, 5]) {
         const d = distanceForAspect(aspect, tuning);
-        expect(d, name).toBeGreaterThanOrEqual(tuning.distanceNear);
-        expect(d, name).toBeLessThanOrEqual(tuning.distanceMid);
+        expect(d, name).toBeGreaterThanOrEqual(tuning.distanceLandscape);
+        expect(d, name).toBeLessThanOrEqual(tuning.distancePortrait);
       }
     }
   });
@@ -82,7 +82,7 @@ describe('clampDistance', () => {
   });
 
   it('stops the widest pinch from leaving the ladder', () => {
-    const top = Math.max(...CAMERA_LADDER.map((stop) => stop.distanceMid));
+    const top = Math.max(...CAMERA_LADDER.map((stop) => stop.distancePortrait));
     expect(clampDistance(1e6, pitchForAspect(DESKTOP), 0.6)).toBeLessThanOrEqual(top);
   });
 });

@@ -33,10 +33,22 @@ export const DEG = Math.PI / 180;
  * blend between them is here.
  */
 export function pitchForAspect(aspect: number): number {
-  const { portraitAspect, landscapeAspect, pitchPortrait, pitchLandscape } = CAMERA;
+  const { pitchPortrait, pitchLandscape } = CAMERA;
+  return pitchPortrait + (pitchLandscape - pitchPortrait) * aspectBlend(aspect);
+}
+
+/**
+ * How landscape this window is: 0 at the portrait aspect in `CAMERA` and
+ * below, 1 at the landscape one and above, and a straight line between.
+ *
+ * The pitch and the distance both answer the shape of the window, and they
+ * have to answer it the same way or the camera changes in two directions at
+ * once on a rotation. One blend, used twice.
+ */
+export function aspectBlend(aspect: number): number {
+  const { portraitAspect, landscapeAspect } = CAMERA;
   const t = (aspect - portraitAspect) / (landscapeAspect - portraitAspect);
-  const clamped = Math.min(Math.max(t, 0), 1);
-  return pitchPortrait + (pitchLandscape - pitchPortrait) * clamped;
+  return Math.min(Math.max(t, 0), 1);
 }
 
 /**
@@ -63,15 +75,24 @@ export function cameraOffset(
 }
 
 /**
- * How far back the camera has to sit to keep a framing's width in frame at
- * this viewport, clamped so a very tall or very wide window still looks like
- * a room. A phone in portrait has little horizontal field, so it pulls back;
- * a wide desktop window comes in closer.
+ * How far back the camera sits at this viewport.
+ *
+ * A window wider than it is tall plays at the framing's landscape distance;
+ * a tall one pulls back to its portrait distance, because a tall window sees
+ * a narrow slice of the room and has to stand off for it to read as a room
+ * at all. Between the two aspects it blends, on the same curve as the pitch.
+ *
+ * This used to work a distance out from a `framedWidth` — metres of room to
+ * keep in frame, side to side — and clamp it between those two distances.
+ * The clamp won at every stop on the ladder, at every size this game is
+ * played at, so the width was dead and these two numbers were already
+ * deciding the framing on their own. Now they say so. The one behaviour
+ * that changes is at the two outdoor stops on a tablet or a desktop, which
+ * the ladder cannot reach until there is a world up there to see.
  */
 export function distanceForAspect(aspect: number, tuning: ZoomTuning = CAMERA_ZOOM.close): number {
-  const halfFov = (CAMERA.fov / 2) * DEG;
-  const ideal = tuning.framedWidth / (2 * aspect * Math.tan(halfFov));
-  return Math.min(Math.max(ideal, tuning.distanceNear), tuning.distanceMid);
+  const { distancePortrait, distanceLandscape } = tuning;
+  return distancePortrait + (distanceLandscape - distancePortrait) * aspectBlend(aspect);
 }
 
 /**
@@ -88,7 +109,7 @@ export function clearDistance(pitchDegrees: number, focusY: number): number {
 }
 
 /** The furthest the ladder can ever ask for: the top stop's own ceiling. */
-const CEILING = CAMERA_LADDER.reduce((most, stop) => Math.max(most, stop.distanceMid), 0);
+const CEILING = CAMERA_LADDER.reduce((most, stop) => Math.max(most, stop.distancePortrait), 0);
 
 /**
  * How tall the raccoon is on screen, in CSS pixels, from this far back.

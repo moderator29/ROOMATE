@@ -141,7 +141,7 @@ export function HouseScene({
 
   // The rig settles the real distance once it knows the viewport; this is
   // only where the camera starts, so the first frame is not from the origin.
-  const start = cameraOffset(range ?? CAMERA.distanceNear, CAMERA.pitchLandscape);
+  const start = cameraOffset(range ?? CAMERA.distanceLandscape, CAMERA.pitchLandscape);
 
   const { centre, steamAt, motesAt } = useMemo(() => {
     const shown = rooms ? interior.rooms.filter((r) => rooms.includes(r.id)) : interior.rooms;

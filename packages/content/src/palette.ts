@@ -262,6 +262,17 @@ export const CAMERA = {
    * where wants this; playing wants the close values above, where a raccoon
    * is a character rather than a speck. The two framings are the same camera
    * at a different distance, so nothing else about the rig changes.
+   *
+   * Seventeen was questioned on 9 December and measured rather than
+   * changed, because the street was resting here and the raccoon was 9.1%
+   * of a phone screen on it. The arithmetic says this number cannot be the
+   * answer to that. Flat 3B is 12 by 9 metres; seen along the camera's own
+   * 45-degree bearing that is 14.85 metres across the frame, and the
+   * narrowest window this game is played on — a tablet held sideways, 1.44
+   * — needs 16.4 metres of standoff to hold it. A raccoon at a fifth of the
+   * screen needs 7.77 metres or less. No single number is both, so the
+   * distance stayed where the flat wants it and the *resting* rung moved
+   * instead: `CAMERA_READABILITY.minRestingFraction`.
    */
   distanceLandscapeWide: 17,
   distancePortraitWide: 27,
@@ -667,6 +678,30 @@ export const CAMERA_READABILITY = {
   characterHeight: 1.1,
   /** The least of him there may ever be on screen, in CSS pixels. */
   minCharacterPx: 22,
+  /**
+   * The least of the screen's height he may fill at a framing the game
+   * *rests* at, as a fraction. A separate, much stricter rule than
+   * `minCharacterPx` above, and it answers a different complaint.
+   *
+   * `minCharacterPx` is about the top of the climb: the player has pinched
+   * out on purpose and must not lose him. This one is about the framing
+   * nobody chose — the one the game hands you when you arrive somewhere.
+   * The founder, 9 December: *"a tiny figure lost inside an enormous
+   * environment"*. The flat was 15.5% of a landscape phone and the street,
+   * which arrives at the building stop, was 9.1%.
+   *
+   * A fifth of the screen is the floor, measured rather than picked: at the
+   * landscape pitch of 27 degrees a 1.1 m raccoon fills a fifth of the
+   * frame at 7.77 m and three tenths at 5.18 m, and the room stop's 7 m
+   * sits inside that at 22.2%. The ceiling is not written here because
+   * there is no stop below the character one; the ladder itself is the
+   * upper bound.
+   *
+   * `scene/cameraLadder.ts` turns it into the highest rung a scene may rest
+   * on, and the rule bites on the *resting* framing only: a player who
+   * pinches out to read a whole street still gets the whole street.
+   */
+  minRestingFraction: 0.2,
 } as const;
 
 /**

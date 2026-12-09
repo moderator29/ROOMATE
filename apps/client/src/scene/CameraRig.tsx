@@ -26,7 +26,6 @@ import {
   CAMERA_FEEL,
   CAMERA_VIEWS,
   CAMERA_ZOOM,
-  ladderIndexOf,
   ZOOM_LEVEL,
   type CameraViewId,
   type CameraZoom,
@@ -45,7 +44,7 @@ import {
   followFraction,
   pitchForAspect,
 } from './cameraFraming.ts';
-import { framingAt, readableCeiling } from './cameraLadder.ts';
+import { framingAt, readableCeiling, restingRung } from './cameraLadder.ts';
 import { cameraView, playerFacing, setCameraLevel, topReachableIndex } from './cameraView.ts';
 import { PlayerLocator } from './PlayerLocator.tsx';
 import './worldMarks.css';
@@ -137,8 +136,16 @@ export function CameraRig({
   const ceiling = useRef(topReachableIndex());
   const top = useCallback(() => (manual ? 0 : ceiling.current), [manual]);
   const gesture = useZoomGesture(gl.domElement, top, !manual);
-  /** Where the camera actually is on the ladder, easing towards the player's. */
-  const easedPosition = useRef(ladderIndexOf(ZOOM_LEVEL[zoom]));
+  /*
+   * Where the camera actually is on the ladder, easing towards the player's.
+   *
+   * `ZOOM_LEVEL` says which stop a named zoom means; `restingRung` holds
+   * that to the one rule a framing nobody chose has to keep, which is that
+   * the raccoon is still the subject of it. The street names the building
+   * stop and is brought down a rung by it; the flat names the room stop and
+   * is already there.
+   */
+  const easedPosition = useRef(restingRung(ZOOM_LEVEL[zoom], size.width / size.height));
   /** The `zoom` prop as it was last seen, so a change commands a move. */
   const lastZoom = useRef<CameraZoom | null>(null);
   /** The distance in use while a caller overrides it. */
@@ -185,7 +192,7 @@ export function CameraRig({
     // position follows it, and they can pinch away from it afterwards.
     if (lastZoom.current !== zoom) {
       lastZoom.current = zoom;
-      gesture.current.position = ladderIndexOf(ZOOM_LEVEL[zoom]);
+      gesture.current.position = restingRung(ZOOM_LEVEL[zoom], aspect);
       gesture.current.movedAt = 0;
     }
 
@@ -196,7 +203,7 @@ export function CameraRig({
       const first = lastView.current === null;
       lastView.current = viewId;
       if (!first) {
-        gesture.current.position = ladderIndexOf(view.restLevel);
+        gesture.current.position = restingRung(view.restLevel, aspect);
         gesture.current.movedAt = 0;
       }
     }
@@ -218,7 +225,8 @@ export function CameraRig({
       // Settle onto the nearest stop a moment after the player stops moving,
       // unless they have pinched into the detail range, which has no stop.
       const held = gesture.current;
-      const resting = !held.gesturing && performance.now() - held.movedAt > CAMERA_FEEL.settleAfterMs;
+      const resting =
+        !held.gesturing && performance.now() - held.movedAt > CAMERA_FEEL.settleAfterMs;
       // A pinch may be held anywhere under the ceiling, but it settles on a
       // whole stop: the last one that still fits, never part way onto a
       // framing nothing is named after.

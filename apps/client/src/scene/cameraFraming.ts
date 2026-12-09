@@ -131,6 +131,20 @@ export function characterPixels(
 }
 
 /**
+ * How much of the screen's height the raccoon fills, from 0 to 1.
+ *
+ * The same arithmetic as `characterPixels` with the viewport divided back
+ * out, which cancels: how big he is *as a share of the frame* depends only
+ * on how far back the camera sits and how far down it looks, never on the
+ * size of the window. That is why the founder's 15.5% was 15.5% on a phone
+ * and on a desktop alike, and it is what makes a resting framing something
+ * one number can be held to at every playing size at once.
+ */
+export function characterFraction(distance: number, pitchDegrees: number): number {
+  return characterPixels(1, distance, pitchDegrees);
+}
+
+/**
  * The furthest back the camera may ever sit on this screen and still leave a
  * readable raccoon in the frame. `characterPixels` rearranged for distance.
  */

@@ -20,6 +20,9 @@ import {
   GO_TO,
   GREET_MISSED,
   INTERACTIONS,
+  getCharacter,
+  PAIR,
+  isQuietHour,
   showsRing,
   REFUSAL,
   SPEECH_TIMING,
@@ -28,8 +31,11 @@ import {
   objectLabel,
   type CharacterId,
   type InteractionVerb,
+  type GoalId,
   type ObjectDef,
+  type PairApproachId,
   type PersonalityId,
+  type SpeechTone,
 } from '@roomate/content';
 import type { EmoteMark } from '@roomate/shared';
 import {
@@ -53,10 +59,21 @@ import {
   freeSeat,
   gestureFor,
   noticeOf,
+  adjustRelationship,
+  addFondness,
+  castMark,
+  fondnessCount,
+  grievanceCount,
+  moodAfter,
+  pairOffers,
+  reasonFor,
+  relationshipWith,
+  takePair,
   grimySanityDrain,
   hoursBetween,
   hudMeters,
   interactablesInRange,
+  isKitchenItem,
   nearestOffering,
   needCrossings,
   pickLine,
@@ -88,11 +105,13 @@ import {
   type Happening,
   type MoverState,
   type Needs,
+  type PairHistory,
   type QuestState,
   type RestFrame,
   type RngState,
   type SimClock,
 } from '@roomate/sim';
+import { carriedFrom, useThings } from '../state/things.ts';
 import type { GameApi } from './types.ts';
 import {
   useGameStore,
@@ -101,6 +120,7 @@ import {
   type Bubble,
   type GameState,
   type ItemUse,
+  type PairView,
   type Roommate,
 } from './store.ts';
 
@@ -173,6 +193,22 @@ interface LocalState {
   met: Set<CharacterId>;
   lastPhase: string;
   nextBubbleId: number;
+  /** The mark a roommate last answered an approach with, over their head. */
+  reaction: { actorId: string; mark: EmoteMark; at: number } | null;
+  /** The look an answer put on a roommate, until it has played out. */
+  answerGesture: { agentId: CharacterId; gesture: Gesture } | null;
+  /** When each approach was last aimed at each roommate, in sim minutes. */
+  pairHistory: Map<CharacterId, PairHistory>;
+  /** What each roommate was last seen deciding, so a change can be read. */
+  lastGoal: Map<CharacterId, GoalId | null>;
+  /** The sim minute each roommate last explained itself. */
+  lastReasonMinute: Map<CharacterId, number>;
+  /** Who the chip stack currently belongs to, so it does not swap about. */
+  pairWith: CharacterId | null;
+  /** The last stack drawn, held for a beat after they walk off. */
+  pairLast: PairView | null;
+  /** The page clock when they were last really in reach. */
+  pairLeftAt: number | null;
 }
 
 /** The other three raccoons, until the server tells us who is really here. */
@@ -184,6 +220,8 @@ function startingRoommates(): Roommate[] {
     online: true,
     host: index === 0,
     doing: '',
+    /* A stranger until the flat has run a tick and said otherwise. */
+    mark: 'question',
   }));
 }
 
@@ -293,6 +331,14 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
     met: new Set<CharacterId>(),
     lastPhase: clockPhase(startClock()),
     nextBubbleId: 1,
+    reaction: null,
+    answerGesture: null,
+    pairHistory: new Map<CharacterId, PairHistory>(),
+    lastGoal: new Map<CharacterId, GoalId | null>(),
+    lastReasonMinute: new Map<CharacterId, number>(),
+    pairWith: null,
+    pairLast: null,
+    pairLeftAt: null,
   };
 
   const roommates = startingRoommates();
@@ -325,11 +371,128 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
     };
   }
 
-  function say(text: string | undefined, nowMs: number, actorId = 'local'): void {
+  /**
+   * A line, in the container it belongs in.
+   *
+   * The tone is chosen by what the line is and when it is said, never for
+   * variety: a motive is thought rather than announced, and anything said
+   * while the flat is asleep is murmured. A caller that knows better — a
+   * reason, a row — passes its own.
+   */
+  function say(
+    text: string | undefined,
+    nowMs: number,
+    actorId = 'local',
+    tone?: SpeechTone,
+  ): void {
     if (text === undefined) return;
-    const bubble: Bubble = { id: state.nextBubbleId, actorId, text, bornAt: nowMs };
+    const chosen = tone ?? (isQuietHour(state.clock.minuteOfDay / 60) ? 'whisper' : 'say');
+    const bubble: Bubble = { id: state.nextBubbleId, actorId, text, tone: chosen, bornAt: nowMs };
     state.nextBubbleId += 1;
     state.bubbles = [...state.bubbles, bubble].slice(-SPEECH_TIMING.maxVisible);
+  }
+
+  /**
+   * Why a roommate just changed its mind, in its own words.
+   *
+   * Lesson 7 of the experience references, and the cheapest distinctive
+   * thing in either set: every input is state the flat computed when it
+   * chose the goal, so this simulates nothing. It fires on the change and
+   * nowhere else, it is rate limited to the same cooldown an unprompted line
+   * gets, and it is drawn as a thought — nobody announces a motive.
+   */
+  function explainDecisions(nowMs: number): void {
+    const minute = simMinute();
+    for (const agent of state.agents.agents) {
+      const before = state.lastGoal.get(agent.id) ?? null;
+      if (agent.goal === before) continue;
+      state.lastGoal.set(agent.id, agent.goal);
+      if (agent.goal === null) continue;
+      const last = state.lastReasonMinute.get(agent.id);
+      if (last !== undefined && minute - last < SPEECH_TIMING.idleCooldownMinutes) continue;
+      state.lastReasonMinute.set(agent.id, minute);
+      const reason = reasonFor({
+        goal: agent.goal,
+        personality: personalityOf(agent.id),
+        needs: agent.needs,
+        grievances: agent.grievances,
+        day: state.clock.day,
+        company: state.agents.agents.filter(
+          (other) =>
+            other.id !== agent.id &&
+            Math.hypot(other.mover.x - agent.mover.x, other.mover.z - agent.mover.z) <= PAIR.reachMetres,
+        ).length,
+        housePressed: state.household.cleanliness < 50,
+      });
+      say(reason.line, nowMs, agent.id, 'think');
+    }
+  }
+
+  /**
+   * Whether the player has something edible in their paws.
+   *
+   * Read from the one register of owned things rather than a second list, so
+   * the chip that offers to share food is offered when there is food — the
+   * same fact the raccoon is visibly holding.
+   */
+  function holdingFood(): boolean {
+    return carriedFrom(useThings.getState()).some((itemId) => isKitchenItem(itemId));
+  }
+
+  /**
+   * The roommate the player is standing with, and what may be done about it.
+   *
+   * Two pieces of stickiness, both of them about the thumb rather than the
+   * rules. Whoever is already the pair keeps it while they are anywhere near
+   * reach, so two roommates standing together do not swap the stack between
+   * them; and the stack holds for a moment after they walk off, so a chip
+   * does not vanish from under a thumb that is already on its way down.
+   * Everything the chips offer is re-tested when one is taken, so neither
+   * can let a player act on somebody who has genuinely gone.
+   */
+  function pairNow(): PairView | null {
+    const held = state.pairWith;
+    let closest: (typeof state.agents.agents)[number] | undefined;
+    let away: number = PAIR.reachMetres;
+    for (const agent of state.agents.agents) {
+      const gap = Math.hypot(agent.mover.x - state.x, agent.mover.z - state.z);
+      const reach = agent.id === held ? PAIR.reachMetres + PAIR.holdMetres : PAIR.reachMetres;
+      if (gap > reach) continue;
+      if (agent.id !== held && gap > away) continue;
+      away = gap;
+      closest = agent;
+      if (agent.id === held) break;
+    }
+    if (closest === undefined) {
+      /* Gone, but not yet: the stack is held for a beat so a tap already in
+         flight lands on the chip it was aimed at. */
+      const last = state.pairLeftAt;
+      if (held !== null && last !== null && performance.now() - last < PAIR.lingerMs) {
+        return state.pairLast;
+      }
+      state.pairWith = null;
+      state.pairLast = null;
+      return null;
+    }
+    if (closest.id !== held) state.pairWith = closest.id;
+    state.pairLeftAt = performance.now();
+    const theirMess =
+      state.agents.messes.find((mess) => mess.byId === closest.id)?.objectId ?? null;
+    const view: PairView = {
+      id: closest.id,
+      name: getCharacter(closest.id).name,
+      x: closest.mover.x,
+      z: closest.mover.z,
+      offers: pairOffers({
+        needs: closest.needs,
+        minute: simMinute(),
+        history: state.pairHistory.get(closest.id) ?? {},
+        theirMessObjectId: theirMess,
+        holdingFood: holdingFood(),
+      }),
+    };
+    state.pairLast = view;
+    return view;
   }
 
   /**
@@ -360,6 +523,27 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
    */
   function lookAt(who: string, x: number, z: number): Gesture | null {
     return noticeOf(who, x, z, latestHappening(), simMinute());
+  }
+
+  /**
+   * The look an answer put on a roommate, while it is still playing.
+   *
+   * It is the same `Gesture` shape the idle dice hand back and it runs on
+   * the same clock, so the rig needs to know nothing about where it came
+   * from: `TONE_BODY` chose it, `takePair` wrapped it, this hands it over
+   * until its seconds are up.
+   */
+  function answerGestureFor(agentId: CharacterId): Gesture | null {
+    const held = state.answerGesture;
+    if (held === null || held.agentId !== agentId) return null;
+    const overBy = simMinute() - held.gesture.startedMinute;
+    /* A sim minute is 1.5 real seconds, so a two-second look is over in
+       rather less than two sim minutes. Two is the generous rounding. */
+    if (overBy > 2) {
+      state.answerGesture = null;
+      return null;
+    }
+    return held.gesture;
   }
 
   function push(): void {
@@ -420,7 +604,23 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
       daysUntilRent: daysUntilRent(state.clock),
       roommates: roommates.map((mate) => {
         const agent = state.agents.agents.find((a) => a.id === mate.id);
-        return { ...mate, doing: agent?.goal ? GOAL_LABEL[agent.goal] : 'Idling' };
+        return {
+          ...mate,
+          doing: agent?.goal ? GOAL_LABEL[agent.goal] : 'Idling',
+          /* One mark each, off what they remember rather than off the view:
+             see `castMark`. A roommate the flat has not started yet is a
+             stranger, which is what the greet prompt already says. */
+          mark:
+            agent === undefined
+              ? 'question'
+              : castMark({
+                  met: state.met.has(mate.id),
+                  energy: agent.needs.energy,
+                  grievances: grievanceCount(agent.grievances, 'local', state.clock.day),
+                  fondnesses: fondnessCount(agent.fondness, 'local', state.clock.day),
+                  warmth: relationshipWith(agent.relationships, 'local').warmth,
+                }),
+        };
       }),
       agents: state.agents.agents.map((agent): AgentView => {
         const anim = agentAnim(agent.targetObjectId, agent.verb, agent.activity);
@@ -432,14 +632,23 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
           speed: agent.mover.speed,
           anim,
           rest: restOf(agent.targetObjectId, anim, agent.seat),
+          /*
+           * One gesture system, three sources, in order of how much they
+           * mean: the answer this raccoon just gave the player, then a look
+           * round at whatever happened near them, then the idle dice.
+           */
           gesture:
+            answerGestureFor(agent.id) ??
             lookAt(agent.id, agent.mover.x, agent.mover.z) ??
             gestureFor(gestureSeed, agent.id, simMinute(), personalityOf(agent.id), agent.needs),
           objectId: agent.activity === 'using' ? agent.targetObjectId : null,
           verb: agent.activity === 'using' ? agent.verb : null,
+          goal: agent.goal,
         };
       }),
       emote: state.emote,
+      reaction: state.reaction,
+      pair: pairNow(),
       itemUse: state.itemUse,
       gesture:
         lookAt('local', state.x, state.z) ??
@@ -646,6 +855,7 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
     state.agents = flat.state;
     state.household = flat.household;
     for (const line of flat.speech) say(line.text, nowMs, line.agentId);
+    explainDecisions(nowMs);
 
     if (flat.argument && !state.pendingEvent) {
       const roll = rollEvent(state.director, nextClock, 1, [FLAT_ARGUMENT]);
@@ -711,6 +921,7 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
       state.bubbles = state.bubbles.filter((b) => b.bornAt >= cutoff);
     }
     if (state.emote && state.emote.at < nowMs - 2200) state.emote = null;
+    if (state.reaction && state.reaction.at < nowMs - 2200) state.reaction = null;
   }
 
   function onVisible(): void {
@@ -836,6 +1047,100 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
       if (!state.approach) return;
       clearApproach();
       note('cancel', performance.now());
+      push();
+    },
+    /**
+     * One chip, taken.
+     *
+     * The whole exchange in one call, and every part of it comes from a
+     * system that already existed: the offer is re-tested here rather than
+     * trusted from the chip, because the roommate is walking and may have
+     * left; the answer is `respondTo`, four personalities deep, shifted by
+     * memory, warmth and tiredness; the mark and the look are the tone's own
+     * body language; and the warmth, the trust, the mood and the memory all
+     * land on the raccoon who answered.
+     *
+     * A favour is the one that does not end here: it hands the player the
+     * chore the roommate left, which is a walk and a real interaction, so
+     * the thanks arrives and the sink is genuinely emptied.
+     */
+    pairAct: (characterId: CharacterId, approach: PairApproachId) => {
+      const nowMs = performance.now();
+      const pair = pairNow();
+      if (pair === null || pair.id !== characterId) {
+        say(GREET_MISSED, nowMs);
+        push();
+        return;
+      }
+      const offer = pair.offers.find((one) => one.chip.id === approach);
+      if (offer === undefined || !offer.ok) {
+        say(offer?.refusal ?? REFUSAL.noSuchVerb, nowMs);
+        note('refuse', nowMs);
+        push();
+        return;
+      }
+      const agent = state.agents.agents.find((one) => one.id === characterId);
+      if (agent === undefined) return;
+
+      const minute = simMinute();
+      const result = takePair({
+        seed: gestureSeed,
+        responderId: agent.id,
+        personality: personalityOf(agent.id),
+        approacherId: 'local',
+        approach,
+        needs: agent.needs,
+        relationship: relationshipWith(agent.relationships, 'local'),
+        grievances: agent.grievances,
+        fondness: agent.fondness,
+        day: state.clock.day,
+        minute,
+        aboutObjectId: offer.objectId ?? approach,
+      });
+
+      state.pairHistory.set(characterId, {
+        ...(state.pairHistory.get(characterId) ?? {}),
+        [approach]: minute,
+      });
+      state.met.add(characterId);
+
+      state.agents = {
+        ...state.agents,
+        agents: state.agents.agents.map((one) =>
+          one.id !== characterId
+            ? one
+            : {
+                ...one,
+                mood: moodAfter(one.mood, result.response),
+                relationships: adjustRelationship(one.relationships, 'local', {
+                  warmth: result.response.warmth,
+                  trust: result.response.trust,
+                }),
+                fondness:
+                  result.fondness === null
+                    ? one.fondness
+                    : addFondness(one.fondness, result.fondness),
+              },
+        ),
+      };
+
+      /* A wind-up is said with an edge on it; everything else is said. */
+      say(result.opener, nowMs, 'local', approach === 'prank' ? 'shout' : undefined);
+      say(
+        result.response.line,
+        nowMs,
+        characterId,
+        result.response.tone === 'sharp' ? 'shout' : undefined,
+      );
+      state.reaction = { actorId: characterId, mark: result.response.mark, at: nowMs };
+      state.answerGesture = { agentId: characterId, gesture: result.gesture };
+      note('start', nowMs);
+
+      /* The favour is a promise, not a line: go and do the thing. */
+      if (approach === 'favour' && offer.objectId !== null) {
+        api.interact(offer.objectId, 'tidy');
+        return;
+      }
       push();
     },
     greet: (characterId: CharacterId) => {

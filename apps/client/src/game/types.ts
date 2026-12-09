@@ -9,7 +9,7 @@
  */
 
 import type { MoveInput, MoverState } from '@roomate/sim';
-import type { CharacterId, InteractionVerb } from '@roomate/content';
+import type { CharacterId, InteractionVerb, PairApproachId } from '@roomate/content';
 import type { EmoteMark } from '@roomate/shared';
 
 export interface GameApi {
@@ -40,6 +40,15 @@ export interface GameApi {
   readonly cancelApproach: () => void;
   /** Say hello to a roommate standing within reach. Counts him as met. */
   readonly greet: (characterId: CharacterId) => void;
+  /**
+   * Take one of the chips standing beside the pair: a hello, a hand, some
+   * food, a wind-up.
+   *
+   * The whole exchange is the flat's business — the answer, the mark, the
+   * look, the warmth and the memory — so the chip sends two ids and gets
+   * nothing back but what it sees happen in the room.
+   */
+  readonly pairAct: (characterId: CharacterId, approach: PairApproachId) => void;
   /**
    * The one call the contextual panel makes: do this, to this.
    *

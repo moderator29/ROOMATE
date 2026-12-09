@@ -78,6 +78,10 @@ export interface ReactionLayerProps {
 export function ReactionLayer({ focusRef }: ReactionLayerProps): React.JSX.Element | null {
   const bubbles = useGameStore((s) => s.bubbles);
   const emote = useGameStore((s) => s.emote);
+  /* A roommate's own answer to being approached: the mark `TONE_BODY` gave
+     the tone they replied in. Raised by something that really happened to
+     them, like everything else on this layer. */
+  const replied = useGameStore((s) => s.reaction);
   /*
    * Above the room stop the whole flat is in frame and a mark over every
    * head is noise. At the room stop and below — which is where the camera
@@ -164,7 +168,19 @@ export function ReactionLayer({ focusRef }: ReactionLayerProps): React.JSX.Eleme
           },
         ];
 
-  const shown = liveReactions([...held.current, ...own], now);
+  const theirs: readonly Reaction[] =
+    replied === null
+      ? []
+      : [
+          {
+            key: `answer-${replied.actorId}`,
+            actorId: replied.actorId,
+            mark: replied.mark,
+            until: replied.at + OWN_MS,
+          },
+        ];
+
+  const shown = liveReactions([...held.current, ...own, ...theirs], now);
 
   /*
    * Anchors are registered by key, and a key belongs to one actor for the

@@ -120,6 +120,13 @@ export function ActionPrompt({ game }: ActionPromptProps): React.JSX.Element | n
     );
   }
 
+  /*
+   * The hello pill, which only ever offers a roommate the player has not
+   * met: `greetablesInRange` drops anybody already greeted. The chips
+   * beside the pair carry the hello after that, with the rest of the
+   * approaches, so the two overlap for one roommate at most and only until
+   * the opening quest's hello has been said.
+   */
   const stranger = greetable[0];
   const hello = stranger === undefined ? null : greetButton(stranger, game);
 

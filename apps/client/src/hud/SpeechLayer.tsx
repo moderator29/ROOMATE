@@ -6,6 +6,10 @@
  * and a refused interaction all end up here, which is what stops the flat
  * reading as a silent diorama.
  *
+ * A line is drawn in the container that belongs to it — said, thought,
+ * shouted or murmured — which is the speech-container sheet's whole point:
+ * a motive and a row should not arrive in the same shape.
+ *
  * Two places a line can land. Your own raccoon talks over the middle of the
  * screen, clear of both thumbs, because the camera is already looking at
  * him. A roommate talks over his own head: his bubble is world-anchored the
@@ -142,7 +146,7 @@ export function SpeechLayer(): React.JSX.Element | null {
               key={bubble.id}
               className={cx(styles.bubbleSlot, leaving.includes(bubble.id) && styles.bubbleOut)}
             >
-              <SpeechBubble text={bubble.text} {...speakerOf(bubble.actorId)} />
+              <SpeechBubble text={bubble.text} tone={bubble.tone} {...speakerOf(bubble.actorId)} />
             </span>
           ))}
         </div>
@@ -163,7 +167,12 @@ export function SpeechLayer(): React.JSX.Element | null {
               /* Already read out from the stack copy when it is adrift. */
               aria-hidden={adrift.includes(bubble.id)}
             >
-              <SpeechBubble text={bubble.text} tail="centre" {...speakerOf(bubble.actorId)} />
+              <SpeechBubble
+                text={bubble.text}
+                tail="centre"
+                tone={bubble.tone}
+                {...speakerOf(bubble.actorId)}
+              />
             </div>
           ))}
         </div>

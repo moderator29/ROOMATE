@@ -25,6 +25,7 @@ import { EmoteButton } from './EmoteButton.tsx';
 import { EventSheet } from './EventSheet.tsx';
 import { HudFlags } from './HudFlags.tsx';
 import { Nameplates } from './Nameplates.tsx';
+import { PairChips } from './PairChips.tsx';
 import { OffscreenMarkers } from './OffscreenMarkers.tsx';
 import { NeedsPanel } from './NeedsPanel.tsx';
 import { RoommatePanel } from './RoommatePanel.tsx';
@@ -166,6 +167,10 @@ export function Hud({ game, onSettings }: HudProps): React.JSX.Element {
 
       <RoomTitle />
       <SpeechLayer />
+      {/* The choices, beside the pair, in the world: lesson 8 of the
+          experience references. `PairChips.tsx` says why they live there
+          and not in a sheet. */}
+      <PairChips game={game} />
 
       <div className={styles.cards} data-testid="hud-cards">
         <QuestCard />

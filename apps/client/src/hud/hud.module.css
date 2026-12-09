@@ -885,7 +885,15 @@
 
 /* --- who is doing what --------------------------------------------------- */
 
-.doingList {
+/*
+ * The cast line-up: a face, a name, what they are up to, and one mark for
+ * how you stand with them. Lesson 11 of the experience references.
+ *
+ * A row is a row and not a card: on a 390 pixel screen three cards with
+ * their own panels pushed the third one off the bottom of the sheet, and a
+ * line-up you have to scroll is not a line-up.
+ */
+.castList {
   display: grid;
   gap: var(--s-2);
   margin: var(--s-2) 0 0;
@@ -894,15 +902,26 @@
   font-size: var(--t-small);
 }
 
-.doingList li {
+.castList li {
   display: flex;
-  align-items: baseline;
-  justify-content: space-between;
+  align-items: center;
   gap: var(--s-3);
   padding: var(--s-2) var(--s-3);
   border-radius: var(--radius-m);
   background: var(--c-night);
   color: var(--c-cream-soft);
+}
+
+/* The name takes the slack, so the mark sits on the right edge of every row. */
+.castWho {
+  display: grid;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.castDoing {
+  color: var(--c-cream-soft);
+  opacity: 0.8;
 }
 
 /* --- the money chip answering back --------------------------------------- */

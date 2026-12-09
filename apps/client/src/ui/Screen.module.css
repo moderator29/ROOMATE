@@ -242,3 +242,16 @@
     min-height: 0;
   }
 }
+
+/*
+ * A phone held sideways, 360 to 420 pixels tall. A screen that fills the
+ * viewport with one panel of its own gives that panel the twelve pixels of
+ * air top and bottom: at this height they are the difference between the
+ * panel's last row fitting and being cut in half.
+ */
+@media (max-height: 420px) {
+  .main.fill {
+    padding-top: calc(var(--s-2) + var(--safe-top));
+    padding-bottom: calc(var(--s-2) + var(--safe-bottom));
+  }
+}

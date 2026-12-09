@@ -39,15 +39,7 @@ import {
   type LookChoice,
 } from '@roomate/content';
 import { createRng, seedFromString, type RngState } from '@roomate/sim';
-import {
-  Button,
-  IconButton,
-  OptionTile,
-  RaccoonMark,
-  Screen,
-  cx,
-  tap,
-} from '../ui/index.ts';
+import { Button, IconButton, OptionTile, RaccoonMark, Screen, cx, tap } from '../ui/index.ts';
 import { RaccoonPreview } from './RaccoonPreview.tsx';
 import { displayNameError, DISPLAY_NAME_MAX, useProfile } from '../state/profile.ts';
 import { useRouter } from '../state/router.ts';
@@ -64,6 +56,13 @@ import {
   type Draft,
 } from './createDraft.ts';
 import styles from './CreateCharacterScreen.module.css';
+
+/** Every raccoon a player can be, as keys with his face on them. */
+const CAST_KEYS: readonly StripOption[] = PLAYABLE_CHARACTERS.map((character) => ({
+  id: character.id,
+  name: character.name,
+  art: <RaccoonMark characterId={character.id} size={30} />,
+}));
 
 /** The floor the hero stage never goes under, in pixels. */
 const HERO_FLOOR = 150;
@@ -161,14 +160,33 @@ function GarmentThumb({
               <rect x="19" y="5" width="3" height="6" rx="1.5" fill={trim} />
             </>
           ) : null}
-          {cut === 'vest' ? <rect x="14.5" y="9" width="3" height="17" rx="1.5" fill={trim} /> : null}
+          {cut === 'vest' ? (
+            <rect x="14.5" y="9" width="3" height="17" rx="1.5" fill={trim} />
+          ) : null}
         </svg>
       );
   }
 }
 
 /** The things the scene builds out of primitives, as one Lucide glyph each. */
-function GlyphThumb({ art }: { readonly art: Extract<LookArt, { kind: 'glyph' }> }): React.JSX.Element {
+/**
+ * True for a tint too dark to read on a night-blue key: dark shades drawn in
+ * charcoal vanished into their own tile, chosen or not.
+ */
+function isDark(hex: string): boolean {
+  const value = Number.parseInt(hex.replace('#', '').slice(0, 6), 16);
+  if (Number.isNaN(value)) return false;
+  const r = (value >> 16) & 255;
+  const g = (value >> 8) & 255;
+  const b = value & 255;
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b < 90;
+}
+
+function GlyphThumb({
+  art,
+}: {
+  readonly art: Extract<LookArt, { kind: 'glyph' }>;
+}): React.JSX.Element {
   const size = 22;
   const stroke = 2.4;
   const icon = (): React.JSX.Element => {
@@ -190,7 +208,11 @@ function GlyphThumb({ art }: { readonly art: Extract<LookArt, { kind: 'glyph' }>
     }
   };
   return (
-    <span className={styles.glyph} style={{ color: art.colour }} aria-hidden="true">
+    <span
+      className={cx(styles.glyph, isDark(art.colour) && styles.glyphOnLight)}
+      style={{ color: art.colour }}
+      aria-hidden="true"
+    >
       {icon()}
     </span>
   );
@@ -201,13 +223,30 @@ function LookThumb({ art }: { readonly art: LookArt }): React.JSX.Element {
   return <GarmentThumb cut={art.cut} colour={art.colour} trim={art.trim} />;
 }
 
+/** One key in a strip: an id, the name it is read out by, and its picture. */
+interface StripOption {
+  readonly id: string;
+  readonly name: string;
+  readonly art: React.ReactNode;
+}
+
+/** A row of looks as strip keys, each drawn as its garment or its glyph. */
+function looksAsKeys(looks: readonly LookChoice[]): readonly StripOption[] {
+  return looks.map((look) => ({ id: look.id, name: look.name, art: <LookThumb art={look.art} /> }));
+}
+
+const STYLE_KEYS = looksAsKeys(CREATE_STYLES);
+const BOTTOMS_KEYS = looksAsKeys(CREATE_BOTTOMS);
+const ACCESSORY_KEYS = looksAsKeys(CREATE_ACCESSORIES);
+
 /**
  * One row of square keys that scrolls sideways.
  *
  * A phone held sideways has room for five or six keys at a time and the
- * rows hold up to nineteen, so the strip scrolls and brings whatever is
- * chosen back to the middle — a rolled raccoon must never pick something a
- * player cannot see.
+ * rows hold up to twenty-odd, so the strip scrolls, and a chosen key that is
+ * out of sight is brought just into it — a rolled raccoon must never wear
+ * something a player cannot see. Keys snap to the strip's left edge, so a
+ * row at rest never shows half a key at the start.
  */
 function Strip({
   label,
@@ -215,14 +254,17 @@ function Strip({
   chosen,
   onChange,
   testId,
+  keyPrefix = 'look',
 }: {
   readonly label: string;
-  readonly options: readonly LookChoice[];
+  readonly options: readonly StripOption[];
   /** Every id ringed in this row. One for a garment row, several for the
       accessories, which fill a slot each. */
   readonly chosen: readonly string[];
   readonly onChange: (id: string) => void;
   readonly testId: string;
+  /** Test ids are `<prefix>-<option id>`. */
+  readonly keyPrefix?: string;
 }): React.JSX.Element {
   const strip = useRef<HTMLDivElement>(null);
 
@@ -232,10 +274,18 @@ function Strip({
     const keys = box.querySelectorAll<HTMLElement>('[aria-pressed="true"]');
     const key = keys[keys.length - 1];
     if (!key) return;
-    box.scrollTo({
-      left: key.offsetLeft - (box.clientWidth - key.clientWidth) / 2,
-      behavior: 'smooth',
-    });
+    /*
+     * Only as far as it takes, and only when it has to. Centring the chosen
+     * key every time left the strip parked with half a key hanging off its
+     * left edge, which read as a broken row rather than as more to see.
+     */
+    const frame = box.getBoundingClientRect();
+    const at = key.getBoundingClientRect();
+    if (at.left < frame.left) {
+      box.scrollBy({ left: at.left - frame.left, behavior: 'smooth' });
+    } else if (at.right > frame.right) {
+      box.scrollBy({ left: at.right - frame.right, behavior: 'smooth' });
+    }
   }, [chosen]);
 
   return (
@@ -245,14 +295,12 @@ function Strip({
           key={option.id}
           compact
           label={option.name}
-          art={<LookThumb art={option.art} />}
-          selected={
-            option.id === NO_LOOK ? chosen.length === 0 : chosen.includes(option.id)
-          }
+          art={option.art}
+          selected={option.id === NO_LOOK ? chosen.length === 0 : chosen.includes(option.id)}
           onClick={() => {
             onChange(option.id);
           }}
-          testId={`look-${option.id}`}
+          testId={`${keyPrefix}-${option.id}`}
         />
       ))}
     </div>
@@ -312,16 +360,19 @@ function Row({
   label,
   value,
   invalid = false,
+  inline = false,
   children,
 }: {
   readonly label: string;
   /** The chosen option, named beside the label. A stepper names its own. */
   readonly value?: string;
   readonly invalid?: boolean;
+  /** Label beside the control rather than over it, where height is short. */
+  readonly inline?: boolean;
   readonly children: React.ReactNode;
 }): React.JSX.Element {
   return (
-    <section className={styles.row}>
+    <section className={cx(styles.row, inline && styles.rowInline)}>
       <p className={styles.rowHead}>
         <span className={styles.rowLabel}>{label}</span>
         {value === undefined ? null : (
@@ -348,9 +399,7 @@ function openingDraft(profile: ReturnType<typeof useProfile.getState>, rng: RngS
     personality: profile.personality,
     build: profile.build,
     name: profile.name === '' ? rollName('', rng).name : profile.name,
-    styleId: dressed
-      ? lookIn(CREATE_STYLES, profile.outfit.body ?? NO_LOOK).id
-      : DEFAULT_STYLE_ID,
+    styleId: dressed ? lookIn(CREATE_STYLES, profile.outfit.body ?? NO_LOOK).id : DEFAULT_STYLE_ID,
     bottomsId: dressed
       ? lookIn(CREATE_BOTTOMS, profile.outfit.legs ?? NO_LOOK).id
       : DEFAULT_BOTTOMS_ID,
@@ -405,6 +454,7 @@ export function CreateCharacterScreen(): React.JSX.Element {
   const bottoms = lookIn(CREATE_BOTTOMS, draft.bottomsId);
   const accessories = accessoriesIn(draft.accessoryIds);
   const preset = buildPresetFor(build);
+  const blurb = PERSONALITIES.find((one) => one.id === personality)?.blurb ?? '';
   const nameError = touched ? displayNameError(name) : null;
   const canFinish = displayNameError(name) === null;
   const outfit = outfitFrom(draft);
@@ -493,32 +543,18 @@ export function CreateCharacterScreen(): React.JSX.Element {
               worn={outfit}
               testId="hero-preview"
             />
-            <p className={styles.heroPlate}>
+            <p className={styles.heroPlate} title={CREATE_COPY.turnHint}>
               <span className={styles.heroName}>{chosen.name}</span>
-              <span className={styles.heroHint}>{CREATE_COPY.turnHint}</span>
+              <span className={styles.heroHint}>{chosen.tagline}</span>
             </p>
-            <div className={styles.cast} role="group" aria-label={CREATE_COPY.rowRaccoon}>
-              {PLAYABLE_CHARACTERS.map((character) => (
-                <OptionTile
-                  key={character.id}
-                  compact
-                  label={character.name}
-                  art={<RaccoonMark characterId={character.id} size={30} />}
-                  selected={character.id === characterId}
-                  onClick={() => {
-                    change({ characterId: character.id }, 'character');
-                  }}
-                  testId={`pedestal-${character.id}`}
-                />
-              ))}
-            </div>
           </section>
 
           <div className={styles.rows}>
             <div className={styles.column}>
               <Row
                 label={CREATE_COPY.rowName}
-                value={nameError ?? t('create.name.hint')}
+                inline={nameError === null}
+                {...(nameError === null ? {} : { value: nameError })}
                 invalid={nameError !== null}
               >
                 <div className={styles.nameRow}>
@@ -550,10 +586,24 @@ export function CreateCharacterScreen(): React.JSX.Element {
                 </div>
               </Row>
 
+              <Row label={CREATE_COPY.rowRaccoon} value={chosen.name}>
+                <Strip
+                  label={CREATE_COPY.rowRaccoon}
+                  options={CAST_KEYS}
+                  chosen={[characterId]}
+                  onChange={(id) => {
+                    const found = PLAYABLE_CHARACTERS.find((one) => one.id === id);
+                    if (found !== undefined) change({ characterId: found.id }, 'character');
+                  }}
+                  testId="cast-strip"
+                  keyPrefix="pedestal"
+                />
+              </Row>
+
               <Row label={CREATE_COPY.rowStyle} value={style.name}>
                 <Strip
                   label={CREATE_COPY.rowStyle}
-                  options={CREATE_STYLES}
+                  options={STYLE_KEYS}
                   chosen={style.id === NO_LOOK ? [] : [style.id]}
                   onChange={(id) => {
                     change({ styleId: id }, 'look');
@@ -565,7 +615,7 @@ export function CreateCharacterScreen(): React.JSX.Element {
               <Row label={CREATE_COPY.rowBottoms} value={bottoms.name}>
                 <Strip
                   label={CREATE_COPY.rowBottoms}
-                  options={CREATE_BOTTOMS}
+                  options={BOTTOMS_KEYS}
                   chosen={bottoms.id === NO_LOOK ? [] : [bottoms.id]}
                   onChange={(id) => {
                     change({ bottomsId: id }, 'look');
@@ -586,7 +636,7 @@ export function CreateCharacterScreen(): React.JSX.Element {
               >
                 <Strip
                   label={CREATE_COPY.rowAccessories}
-                  options={CREATE_ACCESSORIES}
+                  options={ACCESSORY_KEYS}
                   chosen={draft.accessoryIds}
                   onChange={(id) => {
                     change({ accessoryIds: toggleAccessory(draft.accessoryIds, id) }, 'look');
@@ -607,6 +657,7 @@ export function CreateCharacterScreen(): React.JSX.Element {
                     }}
                     testId="personality-stepper"
                   />
+                  <p className={styles.blurb}>{blurb}</p>
                 </Row>
 
                 <Row label={CREATE_COPY.rowBuild}>

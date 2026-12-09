@@ -99,6 +99,28 @@ const LENS = {
     (2 * Math.tan(((STAGE_SHOW.lens.fov / 2) * Math.PI) / 180)),
 } as const;
 
+/**
+ * Keeps the whole raccoon in a canvas of any shape.
+ *
+ * The lens above frames him by height, which is right for anything wider
+ * than he is. A tall narrow canvas — the creator's hero column on a desktop —
+ * has less horizontal view than a raccoon with his arms out, so below
+ * `minAspect` the camera steps back along its own line until he fits across
+ * as well as up.
+ */
+function Framing(): null {
+  const camera = useThree((state) => state.camera);
+  const size = useThree((state) => state.size);
+  useEffect(() => {
+    const aspect = size.height > 0 ? size.width / size.height : 1;
+    const back = Math.max(1, STAGE_SHOW.lens.minAspect / aspect);
+    const target = CHARACTER_HEIGHT_M * STAGE_SHOW.lens.eyeLine;
+    camera.position.set(0, target + (LENS.eye - target) * back, LENS.distance * back);
+    camera.lookAt(0, target, 0);
+  }, [camera, size.width, size.height]);
+  return null;
+}
+
 /** How far into the settle the stage is: the ground fades up with the model. */
 type Settle = { current: number };
 
@@ -136,6 +158,13 @@ function Model({
   useEffect(() => {
     setMounted(true);
   }, []);
+  /*
+   * Clothes wait for the body. The rig is hidden until it has been measured
+   * and seated, which on a slow phone is seconds, and the worn things used to
+   * hang in the empty pool of light for all of them: a hoodie and a pair of
+   * jeans standing up with nobody inside.
+   */
+  const [dressed, setDressed] = useState(false);
   const frames = useRef(0);
   /** The tallest reading so far: the raccoon standing, not mid-crouch. */
   const tallest = useRef<Normalisation | null>(null);
@@ -193,13 +222,17 @@ function Model({
       if (frames.current >= SEAT_AFTER_FRAMES) {
         const n = measureNormalisation(group, CHARACTER_HEIGHT_M);
         const usable = n.posed && n.measuredHeight > 0.3;
-        if (usable && (tallest.current === null || n.measuredHeight > tallest.current.measuredHeight))
+        if (
+          usable &&
+          (tallest.current === null || n.measuredHeight > tallest.current.measuredHeight)
+        )
           tallest.current = n;
         const enough = frames.current >= SEAT_OVER_FRAMES || frames.current > GIVE_UP_AFTER_FRAMES;
         if (enough && (tallest.current !== null || usable)) {
           applyNormalisation(group, tallest.current ?? n);
           seated.current = true;
           landedAt.current = state.clock.elapsedTime;
+          setDressed(true);
         }
       }
       group.visible = seated.current;
@@ -257,7 +290,9 @@ function Model({
         the cap that walks around the living room. Inside the build wrapper,
         where a metre is a metre on this raccoon.
       */}
-      {worn === undefined || !mounted ? null : <WornItems outfit={worn} root={seat.current} />}
+      {worn === undefined || !mounted || !dressed ? null : (
+        <WornItems outfit={worn} root={seat.current} />
+      )}
     </group>
   );
 }
@@ -326,6 +361,7 @@ export function RaccoonStage({
       }}
     >
       <PauseWhenHidden resting={animated ? 'always' : 'demand'} />
+      <Framing />
       <Studio settle={settle} />
       <Model
         characterId={characterId}

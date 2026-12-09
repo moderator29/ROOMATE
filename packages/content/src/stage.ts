@@ -207,9 +207,13 @@ export const STAGE_SHOW = {
    *
    * `fill` is how much of the canvas height he takes, `eyeLine` is where
    * the camera looks as a fraction of his height, and `lift` is how far
-   * above that line the camera itself sits.
+   * above that line the camera itself sits. `minAspect` is the narrowest
+   * frame, width over height, that still holds him with his arms out: a
+   * canvas narrower than that pulls the camera back until it does, because
+   * the field of view is vertical and a tall thin panel otherwise crops his
+   * shoulders and an ear (the creator's hero on a desktop, 9 December).
    */
-  lens: { fov: 32, fill: 0.74, eyeLine: 0.5, lift: 0.06 },
+  lens: { fov: 32, fill: 0.74, eyeLine: 0.5, lift: 0.06, minAspect: 0.78 },
   /** Canvases shorter than this are picker cards: they get no sweep. */
   sweepMinHeight: 280,
   /** The settle on entry, in milliseconds, and how far he rises into it. */

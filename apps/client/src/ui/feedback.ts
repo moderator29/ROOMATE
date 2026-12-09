@@ -43,19 +43,39 @@ interface FeedbackDef {
   readonly haptic: HapticKind | null;
 }
 
+/**
+ * The interface buzzes; it does not beep.
+ *
+ * The founder's instruction of 9 December, in his own words: *"No sound for
+ * button click or anything. Game sound, different kind of sound."* So every
+ * class that is a *control* answering a thumb — a tap, a choice, a panel
+ * sliding, a toast arriving, a dialog refusing — now has a haptic and no
+ * sound at all. A phone still answers the thumb; the speaker is left for
+ * the game.
+ *
+ * Two classes keep a sound, because neither is a button: coins arriving and
+ * a goal landing are things that happen *in the game*, and the money is the
+ * one number a player is counting. They are allowed by the same instruction
+ * — "coins on a buy are fine".
+ *
+ * What replaced the rest is not silence. A chore now answers in the voice of
+ * the thing it was done to (`audio/VerbSounds.tsx`), and the flat, the
+ * street and the market have beds and scattered life of their own
+ * (`audio/useAmbientLife.ts`). That is a louder game than the one with
+ * clicking buttons, not a quieter one.
+ */
 const FEEDBACK: Readonly<Record<FeedbackKind, FeedbackDef>> = {
-  tap: { sound: 'tap', haptic: 'tap' },
-  select: { sound: 'tap', haptic: 'select' },
-  confirm: { sound: 'confirm', haptic: 'confirm' },
-  cancel: { sound: 'cancel', haptic: 'cancel' },
-  error: { sound: 'error', haptic: 'error' },
-  // No sound of its own: a warning arrives with a card or a toast that has one.
-  warning: { sound: 'toast', haptic: 'warning' },
+  tap: { sound: null, haptic: 'tap' },
+  select: { sound: null, haptic: 'select' },
+  confirm: { sound: null, haptic: 'confirm' },
+  cancel: { sound: null, haptic: 'cancel' },
+  error: { sound: null, haptic: 'error' },
+  warning: { sound: null, haptic: 'warning' },
   coin: { sound: 'coin', haptic: 'coin' },
   goal: { sound: 'goal', haptic: 'goal' },
-  open: { sound: 'sheetOpen', haptic: 'open' },
-  close: { sound: 'sheetClose', haptic: 'close' },
-  toast: { sound: 'toast', haptic: null },
+  open: { sound: null, haptic: 'open' },
+  close: { sound: null, haptic: 'close' },
+  toast: { sound: null, haptic: null },
   none: { sound: null, haptic: null },
 };
 

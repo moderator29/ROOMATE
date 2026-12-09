@@ -11,15 +11,18 @@ Branch: demo-wallet-profile. Never push to main. Never force-push or rewrite his
 STEP 1 — UNDERSTAND BEFORE YOU BUILD. Do not write code until you have done all of this:
 1. Read CLAUDE.md: the rules, and they outrank everything.
 2. Read docs/HANDOFF.md, all of it: my rules, what is done, what is left, traps, open decisions, tools and access.
-3. Read docs/BACKLOG.md, the full numbered backlog split by role, and the "NOW" section at the top of docs/TODO.md.
+3. Read docs/BACKLOG.md (222 open items: A frontend 60, B backend 40, C features from suggestions 102 with 78 awaiting my yes, D waiting on me 20; 34 are P0), docs/AUDIT-2026-12-09.md (30 re-audit findings, NONE fixed yet, 1 is a P0 security hole) and the "NOW" section at the top of docs/TODO.md.
 4. Read docs/DIRECTIVE.md, docs/GRAPHICS.md, docs/VISION.md and docs/STUDY.md.
 5. Open every image in docs/refs/ (01–06), docs/refs/characters/, docs/refs/founder/2026-12-09-* (my circled boards are the current target) and docs/refs/sheets/ (my ChatGPT kits). Read docs/refs/sheets/00-SHEET-REVIEW.md and BUILD-STATUS.md.
 6. Read docs/QUEUE.md, docs/DECISIONS.md, docs/DEPLOY.md and docs/IDEAS.md.
-7. git fetch origin demo-wallet-profile, check it out, then pnpm install && pnpm typecheck && pnpm lint && pnpm test. Fix anything red first.
+7. git fetch origin demo-wallet-profile, check it out, then pnpm install && pnpm typecheck && pnpm lint && pnpm test. At the end of the last session all four passed (2438 tests). Fix anything red first.
+   The last session's agents were stopped mid-work. Their unfinished, unreviewed edits (the hospital street front, the online bar rework) are saved in docs/wip/2026-12-09-unfinished.patch. Review it and apply only what is sound (git apply), or redo it.
 8. Run the game yourself. Screenshot every area at 844x390 (tests/e2e/tour-shots.spec.ts --project=phone --trace off), look at every frame beside my references, and write down what is wrong.
 9. Send me, in one message: what you understood, what you saw is wrong, and every question you have, in one list. After I answer, work without stopping.
 
-STEP 2 — THE TEAM: EXACTLY 3 AGENTS, NEVER MORE.
+STEP 2 — FIRST JOB FOR THE TEAM: fix every finding in docs/AUDIT-2026-12-09.md, the P0 live-voice IP leak before anything else. Each security fix gets a test that fails on the old code. Tick each finding with its commit.
+
+STEP 3 — THE TEAM: EXACTLY 3 AGENTS, NEVER MORE.
 Agent 1, LEAD FRONTEND DESIGNER AND DEVELOPER (top 1% game UI/UX and frontend). Leads the other two.
 - Owns everything the player sees and feels: the look of every area and screen, matched to my references and boards; the game flow from the title to the first rent day; buttons, panels, icons, type, colour; camera, lighting, materials; character movement and animation feel; every sheet kit placed in its area; humour and copy (short, funny, global); every small visual bug.
 - Works through Section A of docs/BACKLOG.md, P0 first.

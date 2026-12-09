@@ -30,9 +30,13 @@ Read `docs/HANDOFF.md` with this. Three lanes at most, ever.
 - [x] Eyewear rule: creator hides eye-slot items on models with baked eyewear, the renderer never draws them, the shop says "Won't show on your raccoon" (`c4da7de`, `55f559d`)
 - [x] `venues.spec` green on phone; counters and portals read live from the layout (`5ad629e`)
 
-**In flight when the last session ended**
-- [~] Multiplayer flat and street on the new HUD layout (People)
-- [~] The Mend front: canopy, roundel with heart, kerb blade sign (World)
+**Stopped mid-work at the end of the 9 Dec session** (unfinished edits saved, unreviewed, in `docs/wip/2026-12-09-unfinished.patch`)
+- [~] The Mend street front: canopy, heart roundel, kerb blade sign (World)
+- [~] Online bar folded out of the middle of the screen (Look, re-audit item 6)
+
+**First, before anything else**
+- [ ] Fix all 30 findings in `docs/AUDIT-2026-12-09.md`, the P0 live-voice IP leak first
+- [ ] Then work `docs/BACKLOG.md` by role, P0 first (222 open items, 34 P0)
 
 **Next, in order**
 - [ ] CLAUDE.md §9 re-audit by a fresh reviewer over everything since `760193f`

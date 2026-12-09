@@ -1,0 +1,681 @@
+diff --git a/apps/client/src/net/play/PlayNetBar.tsx b/apps/client/src/net/play/PlayNetBar.tsx
+index d6be332..305a1d0 100644
+--- a/apps/client/src/net/play/PlayNetBar.tsx
++++ b/apps/client/src/net/play/PlayNetBar.tsx
+@@ -178,45 +178,63 @@ export function PlayNetBar({ selfAt }: PlayNetBarProps): React.JSX.Element {
+       : status === 'reconnecting'
+         ? mp('net.reconnecting')
+         : mp('net.connecting');
+-    chip = (
+-      <span className={styles.chip} data-testid="net-here" data-status={status}>
+-        <Users size={18} aria-hidden />
+-        {words}
+-        <span className={cx(styles.dot, connected ? styles.dotOn : styles.dotWait)} aria-hidden />
+-      </span>
++    const dot = (
++      <span className={cx(styles.dot, connected ? styles.dotOn : styles.dotWait)} aria-hidden />
+     );
++    /*
++     * In your own flat the chip is also the invite: who is here, and a tap
++     * copies the link that brings somebody else. One key in the left slot
++     * rather than a chip and a key side by side, which ran into the middle
++     * of a phone held sideways.
++     */
++    chip =
++      connected && inFlat ? (
++        <button
++          type="button"
++          className={cx(styles.chip, styles.chipButton)}
++          onClick={invite}
++          disabled={code === ''}
++          aria-label={`${words}. ${mp('invite.copy')}`}
++          data-testid="net-here"
++          data-status={status}
++        >
++          <Link2 size={18} aria-hidden data-testid="copy-invite" />
++          {words}
++          {dot}
++        </button>
++      ) : (
++        <span className={styles.chip} data-testid="net-here" data-status={status}>
++          <Users size={18} aria-hidden />
++          {words}
++          {dot}
++        </span>
++      );
+   }
+ 
+   return (
+     <>
+       {connected ? <Live selfAt={selfAt} /> : null}
++      {/* Who is here, in the slot under the HUD's top-left column. */}
+       <div className={cx(styles.bar, inFlat ? null : styles.barHigh)} data-testid="play-net">
+         {chip}
+-        {connected ? (
+-          <>
+-            <ChatButton />
+-            <LiveMicButton />
+-            {inFlat ? (
+-              <IconButton
+-                icon={<Link2 size={20} aria-hidden />}
+-                label={mp('invite.copy')}
+-                onClick={invite}
+-                disabled={code === ''}
+-                testId="copy-invite"
+-              />
+-            ) : null}
+-            {inFront === null ? null : (
+-              <IconButton
+-                icon={<Coins size={20} aria-hidden />}
+-                label={mp('coin.prompt', { name: frontName })}
+-                onClick={() => setCoinTo(inFront)}
+-                tone="gold"
+-                testId="coin-open"
+-              />
+-            )}
+-          </>
+-        ) : null}
+       </div>
++      {/* Talking and paying, on the right edge above Go: actions go where
++          the right thumb is, and nothing stands in the middle of the room. */}
++      {connected ? (
++        <div className={styles.keys} data-testid="play-net-keys">
++          <ChatButton />
++          <LiveMicButton />
++          {inFront === null ? null : (
++            <IconButton
++              icon={<Coins size={20} aria-hidden />}
++              label={mp('coin.prompt', { name: frontName })}
++              onClick={() => setCoinTo(inFront)}
++              tone="gold"
++              testId="coin-open"
++            />
++          )}
++        </div>
++      ) : null}
+       {connected ? (
+         <>
+           <LiveRings selfAt={selfAt} />
+diff --git a/apps/client/src/world/StreetScene.tsx b/apps/client/src/world/StreetScene.tsx
+index bbb92fa..769bc49 100644
+--- a/apps/client/src/world/StreetScene.tsx
++++ b/apps/client/src/world/StreetScene.tsx
+@@ -53,6 +53,7 @@ import type { DrawnVehicle } from './transit/fleet.ts';
+ import type { Ride } from '../scene/LocalPlayer.tsx';
+ import { Traffic } from './transit/Traffic.tsx';
+ import { venueCounterInstances } from './venue/VenueCounters.tsx';
++import { mendFrontInstances } from './hospital/mendFront.ts';
+ import { Footsteps } from '../audio/Footsteps.tsx';
+ import { streetSurfaceOf } from './streetSurface.ts';
+ 
+@@ -330,6 +331,7 @@ export function StreetScene({
+     () => [
+       ...marketStallInstances(MARKET_ROW_LAYOUT, MARKET_ROW_MARKET),
+       ...venueCounterInstances(MARKET_ROW_LAYOUT),
++      ...mendFrontInstances(MARKET_ROW_LAYOUT),
+     ],
+     [],
+   );
+diff --git a/apps/client/src/world/hospital/mendFront.ts b/apps/client/src/world/hospital/mendFront.ts
+new file mode 100644
+index 0000000..09f260c
+--- /dev/null
++++ b/apps/client/src/world/hospital/mendFront.ts
+@@ -0,0 +1,192 @@
++/**
++ * The Mend's street front: the canopy, the doors and the heart.
++ *
++ * What the art is matching, as CLAUDE.md §5 asks:
++ * - **Apartment reference 04** for the material language: flat matte colour,
++ *   chunky masses with real thickness. The front is the district's own kit
++ *   shapes, so it sits in the same light as every shop on the Row.
++ * - **The concept boards** for the sign: one bold shape in a warm colour
++ *   says what a building is from across the road. A coral heart on a pale
++ *   roundel, never a cross and never a word.
++ *
++ * No mesh of its own: a canopy is an `awning`, its legs are `post`s, the
++ * roundel and the heart's lobes are `dome`s and its point is a `wedge`
++ * turned over. All of them are shapes the district already draws, so the
++ * front costs matrix entries and not one draw call.
++ */
++
++import { MEND_COLOURS, MEND_FRONT } from '@roomate/content';
++import {
++  rotationOf,
++  type BuildingRecord,
++  type DistrictLayout,
++  type KitInstance,
++  type KitPart,
++} from '@roomate/world';
++
++/** A point on the front: `u` along the wall, `v` out from it, `y` up. */
++interface Local {
++  readonly u: number;
++  readonly y: number;
++  readonly v: number;
++}
++
++function piece(
++  part: KitPart,
++  building: BuildingRecord,
++  at: Local,
++  size: { readonly sx: number; readonly sy: number; readonly sz: number },
++  colour: string,
++  tiltX = 0,
++  turn = 0,
++): KitInstance {
++  const angle = rotationOf(building.facing) + turn;
++  const wallSin = Math.sin(angle - turn);
++  const wallCos = Math.cos(angle - turn);
++  return {
++    part,
++    x: building.x + at.u * wallCos + at.v * wallSin,
++    y: at.y,
++    z: building.z - at.u * wallSin + at.v * wallCos,
++    rotationY: angle,
++    tiltX,
++    ...size,
++    colour,
++  };
++}
++
++/** The dressed front of the hospital, or nothing in a district without one. */
++export function mendFrontInstances(layout: DistrictLayout): readonly KitInstance[] {
++  const mend = layout.buildings.find((building) => building.landmarkId === 'the-mend');
++  if (mend === undefined) return [];
++  const f = MEND_FRONT;
++  const wall = mend.depth / 2;
++  const width = Math.min(f.canopyWidth, mend.width - 1);
++
++  const canopy = piece(
++    'awning',
++    mend,
++    { u: 0, y: f.canopyAt + f.canopyThick / 2, v: wall + f.canopyReach / 2 },
++    { sx: width, sy: f.canopyThick, sz: f.canopyReach },
++    MEND_COLOURS.scrubs,
++    f.canopyTilt,
++  );
++
++  const posts = [-1, 1].map((side) =>
++    piece(
++      'post',
++      mend,
++      {
++        u: side * (width / 2 - f.postInset),
++        y: f.canopyAt / 2,
++        v: wall + f.canopyReach - f.postInset,
++      },
++      { sx: f.postThick, sy: f.canopyAt, sz: f.postThick },
++      MEND_COLOURS.scrubsDeep,
++    ),
++  );
++
++  /* The sliding front: a deep teal frame with the mint glass proud of it. */
++  const doors = [
++    piece(
++      'door',
++      mend,
++      { u: 0, y: 1.25, v: wall + 0.06 },
++      { sx: 2.6, sy: 2.5, sz: 0.16 },
++      MEND_COLOURS.scrubsDeep,
++    ),
++    piece(
++      'window',
++      mend,
++      { u: 0, y: 1.2, v: wall + 0.16 },
++      { sx: 2.2, sy: 2.2, sz: 0.04 },
++      MEND_COLOURS.curtain,
++    ),
++  ];
++
++  /*
++   * The heart: two round lobes over a triangle turned point-down, on a pale
++   * roundel. The lobes sit on the triangle's wide edge, so from the road the
++   * three read as one shape.
++   */
++  const h = f.heart;
++  const proud = wall + 0.22;
++  const mark = [
++    piece(
++      'dome',
++      mend,
++      { u: 0, y: f.roundelAt, v: wall + 0.08 },
++      { sx: f.roundel, sy: f.roundel, sz: 0.16 },
++      MEND_COLOURS.mint,
++    ),
++    piece(
++      'wedge',
++      mend,
++      { u: 0, y: f.roundelAt - h * 0.2, v: proud },
++      { sx: h * 0.98, sy: h * 0.62, sz: 0.1 },
++      MEND_COLOURS.heart,
++      Math.PI,
++    ),
++    ...[-1, 1].map((side) =>
++      piece(
++        'dome',
++        mend,
++        { u: side * h * 0.24, y: f.roundelAt + h * 0.12, v: proud },
++        { sx: h * 0.56, sy: h * 0.56, sz: 0.12 },
++        MEND_COLOURS.heart,
++      ),
++    ),
++  ];
++
++  /*
++   * The blade, past the canopy's end at the kerb: a plate turned across the
++   * pavement with a heart on each face. It is what the street camera, looking
++   * along the Row, actually has in frame.
++   */
++  const bladeU = width / 2 + f.bladePast;
++  const bladeV = wall + f.bladeOut;
++  const b = f.bladeHeart;
++  const across = Math.PI / 2;
++  const blade = [
++    piece(
++      'post',
++      mend,
++      { u: bladeU, y: f.bladePost / 2, v: bladeV },
++      { sx: 0.24, sy: f.bladePost, sz: 0.24 },
++      MEND_COLOURS.scrubsDeep,
++    ),
++    piece(
++      'dome',
++      mend,
++      { u: bladeU, y: f.bladeAt, v: bladeV },
++      { sx: f.blade, sy: f.blade, sz: 0.14 },
++      MEND_COLOURS.mint,
++      0,
++      across,
++    ),
++    ...[-1, 1].flatMap((face) => [
++      piece(
++        'wedge',
++        mend,
++        { u: bladeU + face * 0.09, y: f.bladeAt - b * 0.2, v: bladeV },
++        { sx: b * 0.98, sy: b * 0.62, sz: 0.06 },
++        MEND_COLOURS.heart,
++        Math.PI,
++        across,
++      ),
++      ...[-1, 1].map((side) =>
++        piece(
++          'dome',
++          mend,
++          { u: bladeU + face * 0.09, y: f.bladeAt + b * 0.12, v: bladeV + side * b * 0.24 },
++          { sx: b * 0.56, sy: b * 0.56, sz: 0.08 },
++          MEND_COLOURS.heart,
++          0,
++          across,
++        ),
++      ),
++    ]),
++  ];
++
++  return [canopy, ...posts, ...doors, ...mark, ...blade];
++}
+diff --git a/apps/client/src/world/venue/stands.ts b/apps/client/src/world/venue/stands.ts
+index d45bfd1..4765818 100644
+--- a/apps/client/src/world/venue/stands.ts
++++ b/apps/client/src/world/venue/stands.ts
+@@ -174,8 +174,8 @@ function openPlace(
+     return {
+       place: layout.def.id,
+       landing: {
+-        x: mend.entrance.x - Math.sin(inward) * 6,
+-        z: mend.entrance.z - Math.cos(inward) * 6,
++        x: mend.entrance.x - Math.sin(inward) * 1.6,
++        z: mend.entrance.z - Math.cos(inward) * 1.6,
+         facing: inward,
+       },
+     };
+diff --git a/packages/content/src/city/hospital.ts b/packages/content/src/city/hospital.ts
+index ae34599..d1188cd 100644
+--- a/packages/content/src/city/hospital.ts
++++ b/packages/content/src/city/hospital.ts
+@@ -75,6 +75,44 @@ export const MEND_COLOURS = {
+   roof: '#4e6470',
+ } as const;
+ 
++/**
++ * The Mend's street front, in metres against the raccoon's 1.1 m.
++ *
++ * A teal canopy over the door on two posts, a pale roundel on the wall above
++ * it and the coral heart proud of the roundel. No cross and no words: the
++ * heart is the whole sign, the way a cafe's cup is.
++ */
++export const MEND_FRONT = {
++  /** The canopy's underside height, its reach out from the wall and its width. */
++  canopyAt: 3.0,
++  canopyReach: 1.9,
++  canopyWidth: 7.2,
++  canopyThick: 0.22,
++  /** A slight fall towards the road, so it reads as a canopy and not a shelf. */
++  canopyTilt: -0.08,
++  /** The posts stand this far in from the canopy's front corners. */
++  postInset: 0.3,
++  postThick: 0.2,
++  /** The roundel's centre above the ground and its diameter. */
++  roundelAt: 4.3,
++  roundel: 1.8,
++  /** The heart's width; its lobes and point are measured from it. */
++  heart: 1.25,
++  /**
++   * The blade at the kerb: a post with the heart on both faces, standing
++   * across the pavement so a raccoon walking the Row sees it face on. The
++   * wall roundel is for across the road; this is for the street camera,
++   * which looks along the pavement and cuts the frame off at about 3 m.
++   */
++  bladePost: 1.35,
++  bladeAt: 1.95,
++  blade: 1.2,
++  bladeHeart: 0.78,
++  /** Out from the wall, and along it past the canopy's end. */
++  bladeOut: 3.0,
++  bladePast: 0.9,
++} as const;
++
+ /* ------------------------------------------------------------------ tuning */
+ 
+ /** One way of being seen at the desk. */
+@@ -496,8 +534,8 @@ const PIECES: readonly Piece[] = [
+     depth: 0.9,
+     height: 1.05,
+     solid: true,
+-    // The raccoon's side of the desk: a pace off it, looking north at it.
+-    interactAt: { x: 4.4, z: 3.25, facing: 180 },
++    // The raccoon's side of the desk, clear of it with room for a big coat of fur.
++    interactAt: { x: 4.4, z: 3.55, facing: 180 },
+   },
+   {
+     id: MEND_STAFF.nurse.objectId,
+diff --git a/packages/content/src/city/market-row.ts b/packages/content/src/city/market-row.ts
+index c69fa99..7fc2138 100644
+--- a/packages/content/src/city/market-row.ts
++++ b/packages/content/src/city/market-row.ts
+@@ -265,6 +265,7 @@ export const MARKET_ROW = {
+       roof: MEND_COLOURS.roof,
+       place: HOSPITAL,
+       minWidth: 16,
++      ownFront: true,
+     },
+   ],
+   /**
+diff --git a/packages/content/src/itemLooks.ts b/packages/content/src/itemLooks.ts
+new file mode 100644
+index 0000000..70faea3
+--- /dev/null
++++ b/packages/content/src/itemLooks.ts
+@@ -0,0 +1,147 @@
++/**
++ * Small things, by sight: the hand-sized cells of the founder's object
++ * sheets.
++ *
++ * Five sheets came back with forty-odd objects small enough to sit on a
++ * worktop, hang on a hook or ride in a paw — a hammer, a toaster, a sponge,
++ * a games controller. Each is an `ObjectDef` of kind `item`, and which one
++ * it is lives in the object's id (`item-<look>` or `item-<look>-<n>`), the
++ * same way the mess states carry theirs. The client has one builder per look
++ * and an exhaustive map over `ItemLookId`, so forgetting one fails the type
++ * check rather than drawing a grey box.
++ *
++ * The same looks are what a raccoon carries. `CATALOGUE_ITEM_LOOK` maps a
++ * catalogue item to the look of the thing itself, so a hammer bought at the
++ * hardware stall is a hammer in the paw rather than a carton.
++ *
++ * Sheets, cell by cell, in `docs/refs/sheets/BUILD-STATUS.md`.
++ */
++
++/** Every small look, grouped by the sheet it comes from. */
++export const ITEM_LOOKS = [
++  // `2026-12-09-tools-kit.png`
++  'hammer',
++  'screwdriver-flat',
++  'screwdriver-cross',
++  'spanner',
++  'pliers',
++  'saw',
++  'tape-measure',
++  'spirit-level',
++  'drill',
++  'toolbox',
++  'paint-roller',
++  'paint-tin',
++  'paintbrush',
++  'step-ladder',
++  'hose',
++  // `2026-12-09-kitchen-kit.png`
++  'toaster',
++  'frying-pan',
++  'saucepan',
++  'chopping-board',
++  'plate-stack',
++  'mug-pair',
++  'glass',
++  'cutlery',
++  'cafetiere',
++  'mixing-bowl',
++  'grocery-bag',
++  'milk-carton',
++  'bread-loaf',
++  // `2026-12-09-cleaning-kit.png`
++  'broom',
++  'mop-bucket',
++  'dustpan',
++  'spray-bottle',
++  'cloth',
++  'sponge',
++  'towel-stack',
++  'iron',
++  // `2026-12-09-electronics-kit.png`
++  'games-console',
++  'controller',
++  'headphones',
++  'tablet',
++  'phone',
++  'camera',
++  'boombox',
++  'microphone',
++  'remote',
++  'photo-frame',
++  // `2026-12-09-bedroom-kit.png`
++  'alarm-clock',
++  'backpack',
++  'duffel-bag',
++] as const;
++
++export type ItemLookId = (typeof ITEM_LOOKS)[number];
++
++const LOOKS: ReadonlySet<string> = new Set(ITEM_LOOKS);
++
++const ITEM_ID_PREFIX = 'item-';
++
++/** The object id for a look; `n` tells two of the same look apart. */
++export function itemObjectId(look: ItemLookId, n?: number): string {
++  return n === undefined ? `${ITEM_ID_PREFIX}${look}` : `${ITEM_ID_PREFIX}${look}-${n}`;
++}
++
++function isLook(value: string): value is ItemLookId {
++  return LOOKS.has(value);
++}
++
++/**
++ * Which look an object id names, or `undefined`. Accepts a bare look, a
++ * prefixed id, and either with a trailing `-<n>`, and is free to be called
++ * with an id carrying a place prefix (`venue-item-drill-3`).
++ */
++export function itemLookOf(objectId: string): ItemLookId | undefined {
++  const at = objectId.lastIndexOf(ITEM_ID_PREFIX);
++  const rest = at === -1 ? objectId : objectId.slice(at + ITEM_ID_PREFIX.length);
++  if (isLook(rest)) return rest;
++  const trimmed = rest.replace(/-\d+$/, '');
++  return isLook(trimmed) ? trimmed : undefined;
++}
++
++/**
++ * What a bought thing looks like in the paw, where the catalogue has an item
++ * that one of the sheets drew. Anything not listed keeps its generic shape.
++ */
++const CATALOGUE_ITEM_LOOK: Readonly<Record<string, ItemLookId>> = {
++  'claw-hammer': 'hammer',
++  'screwdriver-set': 'screwdriver-cross',
++  'adjustable-spanner': 'spanner',
++  'pliers-pair': 'pliers',
++  'hand-saw': 'saw',
++  'tape-measure': 'tape-measure',
++  'spirit-level': 'spirit-level',
++  'power-drill': 'drill',
++  'tool-box-basic': 'toolbox',
++  'paint-roller': 'paint-roller',
++  'paint-tin': 'paint-tin',
++  'paint-brushes': 'paintbrush',
++  'step-ladder': 'step-ladder',
++  'broom-stiff': 'broom',
++  'mop-and-bucket': 'mop-bucket',
++  'dustpan-brush': 'dustpan',
++  'surface-spray': 'spray-bottle',
++  'glass-cleaner': 'spray-bottle',
++  'cleaning-cloths': 'cloth',
++  'dish-sponges': 'sponge',
++  'iron-steam': 'iron',
++  'games-controller': 'controller',
++  'wired-headphones': 'headphones',
++  'over-ear-cans': 'headphones',
++  'tablet-screen': 'tablet',
++  'phone-handset': 'phone',
++  'digital-camera': 'camera',
++  'old-camera-film': 'camera',
++  'desk-radio-fm': 'boombox',
++  'desk-microphone': 'microphone',
++  'duffel-bag': 'duffel-bag',
++};
++
++/** The look a catalogue item is drawn as in the paw, if a sheet drew it. */
++export function lookForCatalogueItem(itemId: string): ItemLookId | undefined {
++  return CATALOGUE_ITEM_LOOK[itemId];
++}
+diff --git a/packages/world/src/district/generate.ts b/packages/world/src/district/generate.ts
+index e8d9947..0c0a8e4 100644
+--- a/packages/world/src/district/generate.ts
++++ b/packages/world/src/district/generate.ts
+@@ -346,8 +346,8 @@ function buildingOnLot(
+       facade: landmark?.facade ?? facadePick.value,
+       roof: landmark?.roof ?? roofPick.value,
+       trim: def.palette.trim,
+-      awning: awningRoll.value ? awningPick.value : null,
+-      sign: signRoll.value ? signPick.value : null,
++      awning: awningRoll.value && landmark?.ownFront !== true ? awningPick.value : null,
++      sign: signRoll.value && landmark?.ownFront !== true ? signPick.value : null,
+       balconies: balconyRoll.value,
+       windowCols: Math.max(1, Math.round(width / 2.4)),
+       entrance: {
+diff --git a/packages/world/src/district/types.ts b/packages/world/src/district/types.ts
+index 9f67d96..2dec7de 100644
+--- a/packages/world/src/district/types.ts
++++ b/packages/world/src/district/types.ts
+@@ -78,6 +78,11 @@ export interface LandmarkDef {
+   readonly venue?: { readonly kind: string; readonly ref: string };
+   /** Widen the lot to at least this, for a hall or a market. */
+   readonly minWidth?: number;
++  /**
++   * Its front is dressed by hand elsewhere, so it takes no rolled awning or
++   * sign board. The dice are still thrown, so no other building moves.
++   */
++  readonly ownFront?: boolean;
+ }
+ 
+ /**
+diff --git a/tests/e2e/sheets-shots.spec.ts b/tests/e2e/sheets-shots.spec.ts
+new file mode 100644
+index 0000000..5446063
+--- /dev/null
++++ b/tests/e2e/sheets-shots.spec.ts
+@@ -0,0 +1,88 @@
++/**
++ * Proof shots of the founder's art sheets, built into the game.
++ *
++ * Each place that builds from `docs/refs/sheets/` is photographed at the
++ * four playing sizes: the venue's games end, the flat's games corner, the
++ * café terrace, the square's park and the hardware stall. They are reached
++ * with `?at=`, the developer instrument the square and shop shots already
++ * use, because a seventy-metre walk under software rendering proves nothing
++ * the walking tests do not.
++ *
++ * Nothing is staged: every prop is the place's own data, drawn by the same
++ * merged-prop path the game uses.
++ */
++
++import { test, expect, type Page } from '@playwright/test';
++
++const OUT = 'docs/screens/sheets';
++
++/** A player past the welcome, with sound off. */
++const PROFILE = {
++  name: 'Maple',
++  characterId: 'boss',
++  personality: 'chill',
++  created: true,
++  coinsMinor: 400_000,
++  level: 1,
++  xp: 0,
++  settings: {
++    masterVolume: 0,
++    soundVolume: 0,
++    musicVolume: 0,
++    muted: true,
++    quality: 'low',
++    reducedMotion: true,
++    haptics: false,
++    textSize: 'regular',
++    stickSide: 'left',
++    highContrast: false,
++  },
++  stats: { daysSurvived: 0, choresDone: 0, rentPaid: 0, snacksStolen: 0 },
++  welcome: { done: [], skipped: true },
++  coached: true,
++  owned: {},
++  build: { height: 1, girth: 1 },
++};
++
++/** Where each sheet is built, and the `?at=` stop that stands you in it. */
++const STOPS = [
++  { name: 'venue', at: 'the-long-night', hour: 21.5 },
++  { name: 'venue-games', at: 'the-long-night-games', hour: 21.5 },
++  { name: 'flat-games-corner', at: 'flat-games-corner', hour: 13 },
++  { name: 'cafe', at: 'square-cafe', hour: 11 },
++  { name: 'park', at: 'square-park', hour: 13 },
++  { name: 'hardware-stall', at: 'hardware-stall', hour: 10 },
++] as const;
++
++async function standAt(page: Page, where: string, hour: number): Promise<void> {
++  await page.goto(`/?at=${where}&debug=1&hour=${hour}#play`);
++  await page.waitForSelector('canvas', { timeout: 120_000 });
++  /* Two beats: the arrival transition, then the first merged draw. */
++  await page.waitForTimeout(6000);
++}
++
++test('the sheets, built and placed, at every size', async ({ page }, info) => {
++  test.setTimeout(400_000);
++  const size = `${info.project.use.viewport?.width ?? 0}x${info.project.use.viewport?.height ?? 0}`;
++  const only = process.env['SHEETS_ONLY'];
++
++  const errors: string[] = [];
++  page.on('pageerror', (error) => errors.push(error.message));
++  page.on('console', (message) => {
++    if (message.type() === 'error') errors.push(message.text());
++  });
++
++  await page.addInitScript(
++    `window.localStorage.setItem('roomate.profile.v2', ${JSON.stringify(
++      JSON.stringify(PROFILE),
++    )}); window.localStorage.removeItem('roomate.things.v1');`,
++  );
++
++  for (const stop of STOPS) {
++    if (only !== undefined && only !== '' && !only.split(',').includes(stop.name)) continue;
++    await standAt(page, stop.at, stop.hour);
++    await page.screenshot({ path: `${OUT}/${stop.name}-${size}.png` });
++  }
++
++  expect(errors, `console errors:\n${errors.join('\n')}`).toEqual([]);
++});

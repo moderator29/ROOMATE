@@ -105,13 +105,14 @@ founder repeating himself.
 
 ---
 
-## 4. Lanes at the moment this was written
+## 4. Lanes at the end of the 9 December session
 
-| Lane | State | What it was doing |
-|---|---|---|
-| Look & screens | **Finished.** Final report delivered. | — |
-| People & play | **Finished.** Final report delivered. | Left: Send Coin end to end (needs Supabase keys on Railway and two accounts); a hospital ward sound bed; a real portrait for the roommate in a confrontation. |
-| World & characters | **Running.** | Done: Boss facing, eyewear rule, `venues.spec` green, 18 playable. Now: hospital front, then every sheet kit, then **the city (item 15)**. |
+**All agents are stopped.** The founder wants the next session to start the new team (see `docs/NEXT_SESSION.md`).
+- Look & screens and People & play finished their queues, then were stopped while starting re-audit fixes.
+- World & characters was stopped mid-way through the Mend's street front.
+- Their unfinished, unreviewed edits are saved in `docs/wip/2026-12-09-unfinished.patch`. The working tree was reset to the branch.
+- **The re-audit is done** (`docs/AUDIT-2026-12-09.md`, 30 findings, one P0). **None are fixed yet.** That is the new team's first job.
+- At the stop, a clean checkout passed `pnpm typecheck`, `pnpm lint`, `pnpm test` (2438 tests) and `pnpm build`.
 
 **If you are a new session and these lanes are gone:** run `git log --oneline -30`
 for what landed, and `git status` for half-finished files. A lane that died

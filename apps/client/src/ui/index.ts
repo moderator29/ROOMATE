@@ -43,6 +43,7 @@ export {
 export { QuestCard, type QuestCardProps } from './QuestCard.tsx';
 export { RaccoonMark, type RaccoonMarkProps } from './RaccoonMark.tsx';
 export { RadialMenu, type RadialAction, type RadialMenuProps } from './RadialMenu.tsx';
+export { ReactionMark, type ReactionMarkProps } from './ReactionMark.tsx';
 export { Screen, type ScreenProps } from './Screen.tsx';
 export {
   SegmentedControl,

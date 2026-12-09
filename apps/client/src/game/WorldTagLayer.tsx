@@ -1,6 +1,12 @@
 /**
  * The HUD pieces that belong over a point in the room: an action tag on each
- * interactable in reach, and the mark over your own raccoon when you emote.
+ * interactable in reach.
+ *
+ * The mark over your own raccoon when you emote used to be drawn here, in the
+ * same `ActionTag` chrome as "the sink is in reach". A feeling and an
+ * affordance looked identical, which is exactly the thing the founder's
+ * experience references are precise about, so it moved to
+ * `hud/ReactionLayer.tsx` and is drawn as a reaction.
  *
  * It is DOM, so it uses the same components and tokens as the rest of the
  * HUD. `TagProjector`, inside the canvas, is what keeps each one over its
@@ -8,31 +14,26 @@
  */
 
 import { useCallback } from 'react';
-import { EMOTE_COPY, FLAT_3B, t, WORLD_TAGS } from '@roomate/content';
+import { FLAT_3B, WORLD_TAGS } from '@roomate/content';
 import { tagAnchor } from '@roomate/sim';
 import { Hand } from 'lucide-react';
 import { ActionTag, cx, useIsWide } from '../ui/index.ts';
-import { EMOTE_ICON } from '../hud/EmoteButton.tsx';
 import { clearAnchor, setAnchor, type WorldPoint } from './anchors.ts';
 import { useGameStore } from './store.ts';
 import type { GameApi } from './types.ts';
 import styles from '../hud/hud.module.css';
 import own from './worldTags.module.css';
 
-const { maxPips: MAX_PIPS, emoteHeight: EMOTE_HEIGHT } = WORLD_TAGS;
+const { maxPips: MAX_PIPS } = WORLD_TAGS;
 
 export interface WorldTagLayerProps {
   readonly game: GameApi;
-  /** The local raccoon's live position, written every frame by the scene. */
-  readonly focusRef: { readonly current: readonly [number, number, number] };
 }
 
-export function WorldTagLayer({ game, focusRef }: WorldTagLayerProps): React.JSX.Element {
+export function WorldTagLayer({ game }: WorldTagLayerProps): React.JSX.Element {
   const nearby = useGameStore((s) => s.nearby);
-  const emote = useGameStore((s) => s.emote);
   const wide = useIsWide();
   const limit = wide ? MAX_PIPS.wide : MAX_PIPS.narrow;
-  const EmoteIcon = emote ? EMOTE_ICON[emote.mark] : null;
 
   const anchor = useCallback(
     (id: string, point: () => WorldPoint) => (element: HTMLDivElement | null) => {
@@ -84,19 +85,6 @@ export function WorldTagLayer({ game, focusRef }: WorldTagLayerProps): React.JSX
         );
       })}
 
-      {emote && EmoteIcon ? (
-        <div
-          className={styles.worldAnchor}
-          ref={anchor('emote', () => [focusRef.current[0], EMOTE_HEIGHT, focusRef.current[2]])}
-        >
-          <ActionTag
-            label=""
-            icon={<EmoteIcon size={18} aria-hidden />}
-            name={t(EMOTE_COPY[emote.mark])}
-            testId="emote-mark"
-          />
-        </div>
-      ) : null}
     </div>
   );
 }

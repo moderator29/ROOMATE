@@ -69,6 +69,7 @@ import { StandSpot } from './StandSpot.tsx';
 import { FocusRing } from './FocusRing.tsx';
 import { PropAnimator } from './PropAnimator.tsx';
 import { TagProjector } from './TagProjector.tsx';
+import { ReactionLayer } from '../hud/ReactionLayer.tsx';
 import { WorldTagLayer } from './WorldTagLayer.tsx';
 import { GameApiProvider } from './GameApiContext.tsx';
 import { useGame } from './useGame.ts';
@@ -441,7 +442,10 @@ export function FlatGame({
       {inFlat ? (
         <>
           <ActionFeedback />
-          <WorldTagLayer game={game} focusRef={focus} />
+          <WorldTagLayer game={game} />
+          {/* How the room feels about what was just said or done, over the
+              heads it happened to. `hud/ReactionLayer.tsx` says why. */}
+          <ReactionLayer focusRef={focus} />
         </>
       ) : (
         <PlaceTitle place={place} />

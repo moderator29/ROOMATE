@@ -1,0 +1,142 @@
+/*
+ * A reaction mark: a round plate, one drawn glyph, a stem of two dots.
+ *
+ * The silhouette is the whole point. A player glancing at a 844x390 phone
+ * has to tell a spoken line from a reaction without reading either, so the
+ * bubble keeps the rounded rectangle and the tail and this keeps the circle
+ * and the dots. Nothing here borrows the bubble's shape.
+ */
+
+.mark {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  pointer-events: none;
+  animation: reactionIn var(--dur-base) var(--ease-back) both;
+}
+
+.plate {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: var(--outline-w) solid var(--c-ink);
+  border-radius: var(--radius-pill);
+  background: var(--c-cream);
+  box-shadow: var(--shadow-card);
+  /* The rim is the mark's meaning at a glance, before the glyph is read. */
+  outline: 2px solid var(--reaction-rim, var(--c-gold));
+  outline-offset: -5px;
+}
+
+.glyph {
+  width: 22px;
+  height: 22px;
+  fill: var(--reaction-ink, var(--c-ink));
+  stroke: var(--reaction-ink, var(--c-ink));
+}
+
+/*
+ * The stem leans very slightly, so three marks in a row do not read as a
+ * printed row of stickers. It is drawn, not animated: a wobbling stem over a
+ * raccoon who is standing still is the sort of motion that looks cheap.
+ */
+.stem {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+}
+
+.dotBig,
+.dotSmall {
+  display: block;
+  border: var(--outline-w) solid var(--c-ink);
+  border-radius: var(--radius-pill);
+  background: var(--c-cream);
+}
+
+.dotBig {
+  width: 9px;
+  height: 9px;
+}
+
+.dotSmall {
+  width: 6px;
+  height: 6px;
+}
+
+/* The watcher's mark, where several land in one room. Still 24px of plate,
+   which is as small as a drawn glyph stays readable on a 390px-tall screen. */
+.small .plate {
+  width: 26px;
+  height: 26px;
+}
+
+.small .glyph {
+  width: 17px;
+  height: 17px;
+}
+
+.small .dotBig {
+  width: 7px;
+  height: 7px;
+}
+
+.small .dotSmall {
+  width: 5px;
+  height: 5px;
+}
+
+/* --- what each mark means, in colour ------------------------------------- */
+
+.heart {
+  --reaction-rim: var(--c-coral);
+  --reaction-ink: var(--c-coral);
+}
+
+.alert {
+  --reaction-rim: var(--c-gold);
+  --reaction-ink: var(--c-gold-ink);
+}
+
+.question {
+  --reaction-rim: var(--c-violet);
+  --reaction-ink: var(--c-violet);
+}
+
+.zzz {
+  --reaction-rim: var(--c-night-edge);
+  --reaction-ink: var(--c-night-line);
+}
+
+/* --- coming and going ---------------------------------------------------- */
+
+.out {
+  animation: reactionOut var(--dur-slow) var(--ease) forwards;
+}
+
+@keyframes reactionIn {
+  from {
+    opacity: 0;
+    transform: scale(0.6) translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes reactionOut {
+  to {
+    opacity: 0;
+    transform: scale(0.9) translateY(-6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mark,
+  .out {
+    animation: none;
+  }
+}

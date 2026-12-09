@@ -1,0 +1,34 @@
+/*
+ * The layer the reaction marks live in.
+ *
+ * Its own layer rather than a corner of the HUD, for the same reason the
+ * bubbles have theirs: these are positioned by the projector inside the
+ * canvas, over a point in the room, and a full-screen layer that took
+ * touches would swallow every tap meant for the flat.
+ */
+
+.layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  /*
+   * Over the nameplates and the action pips, under nothing: a raccoon
+   * reacting is the most interesting thing in the room after the line he is
+   * reacting to, and the bubble sits at 5.
+   */
+  z-index: 4;
+  /*
+   * Gone by the time the camera leaves the close-up, with the other marks
+   * over the world. The camera rig writes `--world-marks` every frame it
+   * changes; at the room stop a mark over every head is noise.
+   */
+  opacity: var(--world-marks, 1);
+}
+
+.anchor {
+  position: absolute;
+  top: 0;
+  left: 0;
+  will-change: transform;
+  pointer-events: none;
+}

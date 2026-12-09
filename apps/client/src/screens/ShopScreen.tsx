@@ -38,6 +38,8 @@ import { useThings } from '../state/things.ts';
 import { useJarClock } from '../state/jar.ts';
 import { isRoute, useRouter } from '../state/router.ts';
 import { useToasts } from '../state/toasts.ts';
+import { useSession } from '../auth/index.ts';
+import { LiveShop } from './account/LiveShop.tsx';
 import { ItemIcon } from './parts/itemIcons.tsx';
 import { RaccoonPreview } from './RaccoonPreview.tsx';
 import { SubHeader } from './SubHeader.tsx';
@@ -79,14 +81,29 @@ type Till =
     };
 
 /**
- * The corner shop.
+ * The corner shop: one of two, chosen by whether anybody is signed in.
  *
- * Real stock from `packages/content`, bought with the coins in the player's
- * purse. A keepsake can be owned once; food can be stocked up. Nothing here
- * costs real money and nothing is a surprise: the price is on the tile and
- * the purchase is confirmed before a coin moves.
+ * A signed-in player shops the real one — the server's stock, the server's
+ * prices, the server's balance, every purchase an audited transaction. A
+ * player with no account shops the local catalogue out of the purse their
+ * own browser keeps, which is the game ROOMATE has always been playable as
+ * and must stay playable as: an account is a way to keep a flat, never a
+ * gate in front of one.
  */
 export function ShopScreen(): React.JSX.Element {
+  const signedIn = useSession((s) => s.status) === 'signedIn';
+  return signedIn ? <LiveShop /> : <LocalShop />;
+}
+
+/**
+ * The guest shop.
+ *
+ * Stock from `packages/content`, bought with the coins in the local purse. A
+ * keepsake can be owned once; food can be stocked up. Nothing here costs
+ * real money and nothing is a surprise: the price is on the tile and the
+ * purchase is confirmed before a coin moves.
+ */
+function LocalShop(): React.JSX.Element {
   const go = useRouter((s) => s.go);
   const back = useRouter((s) => s.back);
   const coinsMinor = useProfile((s) => s.coinsMinor);

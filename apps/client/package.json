@@ -17,6 +17,7 @@
     "@roomate/shared": "workspace:*",
     "@roomate/sim": "workspace:*",
     "@roomate/world": "workspace:*",
+    "@supabase/supabase-js": "2.120.0",
     "howler": "2.2.4",
     "lucide-react": "1.88.0",
     "react": "19.3.1",

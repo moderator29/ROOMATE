@@ -1083,6 +1083,111 @@ export const SHELL_COPY = {
   'lightsout.off': 'Stop showing this',
   'lightsout.off.done': 'No more cards. The Den can bring them back.',
   'lightsout.quiet': 'Nothing much happened. That is a kind of win.',
+  /*
+   * The account: sign up, sign in, sign out, forgotten password.
+   *
+   * Two rules hold here. The humour stays in the empty states and the
+   * waiting lines; anything about money, a password or a refusal is plain
+   * and exact. And every refusal a player can read is one of these lines,
+   * never a server's own sentence, except the three money refusals the
+   * database writes in words a player can act on.
+   */
+  'account.panel.heading': 'Account',
+  'account.guest.title': 'Playing as a guest',
+  'account.guest.line': 'Your flat lives in this browser. An account keeps it.',
+  'account.guest.action': 'Sign in or sign up',
+  'account.restoring': 'Finding your flat',
+  'account.signedin.as': 'Signed in as {email}',
+  'account.signin.title': 'Welcome back',
+  'account.signin.line': 'Your flat, your Coin, your mess. All still here.',
+  'account.signup.title': 'Make an account',
+  'account.signup.line': 'One email, one password. Your wallet opens with 500 Coin.',
+  'account.forgot.title': 'Forgotten password',
+  'account.forgot.line': 'Give us the email. We send a link to set a new one.',
+  'account.forgot.sent': 'Link sent. Set a new password, then sign in.',
+  'account.name.label': 'Name in the flat',
+  'account.email.label': 'Email',
+  'account.email.hint': 'The one you can read today.',
+  'account.password.label': 'Password',
+  'account.password.hint': 'Eight characters or more.',
+  'account.password.show': 'Show password',
+  'account.password.hide': 'Hide password',
+  'account.action.signin': 'Sign in',
+  'account.action.signup': 'Sign up',
+  'account.action.signout': 'Sign out',
+  'account.action.forgot': 'Forgotten your password?',
+  'account.action.send': 'Send the link',
+  'account.action.close': 'Not now',
+  'account.switch.signup': 'No account yet? Sign up',
+  'account.switch.signin': 'Got one already? Sign in',
+  'account.busy.signin': 'Signing in',
+  'account.busy.signup': 'Opening your flat',
+  'account.busy.send': 'Sending',
+  'account.busy.signout': 'Signing out',
+  'account.error.email': 'That email does not look right.',
+  'account.error.password': 'Eight characters or more, please.',
+  'account.error.name': 'Two to fourteen letters, please.',
+  'account.error.credentials': 'Email or password is wrong.',
+  'account.error.exists': 'That email already has an account. Sign in instead.',
+  'account.error.confirm': 'Confirm the email we sent, then sign in.',
+  'account.error.rate': 'Too many tries. Wait a minute and go again.',
+  'account.error.network': 'No answer from the server. Check your connection.',
+  'account.error.generic': 'That did not work. Try again.',
+  'account.error.unconfigured': 'Accounts are not set up in this build.',
+  'account.confirm.title': 'Check your email',
+  'account.confirm.line': 'Confirm the address, then sign in and the Coin is yours.',
+  'account.retry': 'Try again',
+
+  /*
+   * The wallet, as the server keeps it. Nothing on this list is a joke: a
+   * balance, a price and a line of the ledger are exact or they are wrong.
+   */
+  'wallet.heading': 'Your wallet',
+  'wallet.balance.label': 'Balance',
+  'wallet.loading': 'Reading your wallet',
+  'wallet.failed': 'Could not read your wallet.',
+  'wallet.ledger.heading': 'Coin in and out',
+  'wallet.ledger.empty.title': 'Nothing has moved yet',
+  'wallet.ledger.empty.line': 'Buy a coffee. The line below will say so.',
+  'wallet.ledger.order': 'Newest first',
+  'wallet.ledger.in': '+{amount}',
+  'wallet.ledger.out': '-{amount}',
+  'wallet.ledger.reason.bonus': 'Starting Coin',
+  'wallet.ledger.reason.purchase': 'Bought something',
+  'wallet.ledger.reason.sale': 'Sold something',
+  'wallet.ledger.reason.gift_sent': 'Sent to a roommate',
+  'wallet.ledger.reason.gift_received': 'From a roommate',
+  'wallet.ledger.reason.other': 'Adjustment',
+  'wallet.post.heading': 'Post',
+  'wallet.post.empty.title': 'No post today',
+  'wallet.post.empty.line': 'Quiet is good. It means nobody has borrowed anything.',
+  'wallet.things.heading': 'What you own',
+  'wallet.things.empty.title': 'Nothing of your own yet',
+  'wallet.things.empty.line': 'The shop has a cap for pocket change.',
+  'wallet.things.count': '{count} of them',
+
+  /*
+   * The shop, once it is the real one: stock, prices and stock counts come
+   * off the server, and so does the balance the receipt prints.
+   */
+  'shop.live.heading': 'Stock',
+  'shop.live.loading': 'Opening the shop',
+  'shop.live.failed': 'The shop would not open.',
+  'shop.paying': 'Paying',
+  'shop.sell': 'Sell',
+  'shop.selling': 'Selling',
+  'shop.sell.for': 'Sells back for {amount}',
+  'shop.sell.none': 'No trade-in on this one',
+  'shop.cat.wearable': 'Wearable',
+  'shop.cat.furniture': 'Furniture',
+  'shop.cat.food': 'Food',
+  'shop.cat.decor': 'Decor',
+  'shop.cat.gift': 'Gifts',
+  'shop.cat.ticket': 'Tickets',
+  'shop.cat.other': 'Odds and ends',
+  'shop.signedout.title': 'The till needs a name',
+  'shop.signedout.line': 'Sign in and your Coin follows you between devices.',
+
 } as const;
 
 export type CopyId = keyof typeof SHELL_COPY;

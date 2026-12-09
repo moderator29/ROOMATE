@@ -1,0 +1,15 @@
+/* The two buttons a tile can carry, side by side, both over 44px tall. */
+.buttons {
+  display: flex;
+  gap: var(--s-2);
+}
+
+.refusal {
+  margin: var(--s-3) 0 0;
+  padding: var(--s-2) var(--s-3);
+  font-size: var(--t-small);
+  line-height: var(--lh-body);
+  color: var(--c-cream);
+  background: var(--c-coral-fill);
+  border-radius: var(--radius-m);
+}

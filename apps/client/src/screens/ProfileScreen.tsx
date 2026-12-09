@@ -5,6 +5,14 @@ import { useDayRecap, type DaySummary } from '../state/dayRecap.ts';
 import { levelBar } from '@roomate/sim';
 import { useProfile, type Owned, type PlayerStats } from '../state/profile.ts';
 import { useRouter } from '../state/router.ts';
+import { AccountPanel, useSession } from '../auth/index.ts';
+import { useWalletInStep } from '../lib/wallet.ts';
+import {
+  BalancePanel,
+  HoldingsPanel,
+  LedgerPanel,
+  PostPanel,
+} from './account/WalletPanels.tsx';
 import { SubHeader } from './SubHeader.tsx';
 import styles from './ProfileScreen.module.css';
 
@@ -59,6 +67,13 @@ const ACHIEVEMENTS: readonly Achievement[] = [
 export function ProfileScreen(): React.JSX.Element {
   const back = useRouter((s) => s.back);
   const go = useRouter((s) => s.go);
+  /*
+   * The server's money, read while this screen is open and forgotten the
+   * moment a player signs out. The local purse below is a different number
+   * and says so: it belongs to the flat this browser has been playing.
+   */
+  useWalletInStep();
+  const signedIn = useSession((s) => s.status) === 'signedIn';
   const profile = useProfile();
   const history = useDayRecap((s) => s.history);
   const won = ACHIEVEMENTS.filter((achievement) =>
@@ -105,6 +120,12 @@ export function ProfileScreen(): React.JSX.Element {
       </Panel>
 
       <div className={styles.columns}>
+        <AccountPanel />
+        {signedIn ? <BalancePanel /> : null}
+        {signedIn ? <LedgerPanel /> : null}
+        {signedIn ? <PostPanel /> : null}
+        {signedIn ? <HoldingsPanel /> : null}
+
         <Panel
           title={t('profile.achievements.heading')}
           action={

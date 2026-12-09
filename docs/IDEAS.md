@@ -2760,3 +2760,45 @@ file and the shared dev server reloaded the page mid-walk. `?at=` is
 dev-only, so a production build cannot stand in. Making `?at=` survive a
 build behind a flag, or giving the shot specs their own Vite server on
 their own port, would make every lane's street proof repeatable.
+
+## Lane 1 — world and gameplay, 9 December
+
+### 1. Wire `respondTo` into the greeting the player already has — **small**
+
+`greetablesInRange` finds who you can say hello to and the client answers
+with `GREETING[id]`, one fixed line per character forever. Replacing that
+one lookup with `respondTo` is a few lines on the server and it is the
+whole difference between a flat where three raccoons say the same thing
+every time and a flat where the Hustler gets shorter with you each time you
+leave a plate out. Everything behind it is built and tested.
+
+### 2. A favour path, so `addFondness` is ever called — **small**
+
+`agents.ts` records a grievance when somebody leaves a mess. It has no
+mirror for somebody clearing one. The same few lines, inverted, at the
+point where a raccoon finishes a `tidy` on an object another raccoon made
+dirty: that is the one write that turns fondness from a type into a
+feeling.
+
+### 3. The pair-anchor head turn wants a bone, not a facing — **small**
+
+`pairAnchors` hands back a `headTurn` in radians, and nothing reads it. The
+machinery is already there: `GESTURE_POSES` bends `mixamorig:Neck` and
+`mixamorig:Head` off whatever clip is playing, at no draw-call cost. A
+three-quarter body with the head turned to the partner is the difference
+between the reference frames and two raccoons facing a wall.
+
+### 4. A reason for the *player's* own raccoon, on the pause screen — **medium**
+
+`reasonFor` reads a goal, meters, grievances and company. The player's
+raccoon has all four. A line on the pause or recap screen — "you spent
+Tuesday avoiding the sink" — is the same function pointed the other way,
+and it is the cheapest piece of writing in the game.
+
+### 5. Watcher reactions want the `notice` gesture they already have — **small**
+
+`noticeOf` in `gesture.ts` already turns a raccoon towards something that
+happened near it, and `watcherRing` already picks who should be watching
+and from where. Joining them is one call: the ring stands, and every
+watcher's head comes up at the moment the performer starts. Lesson 2 of the
+references is this pair of functions and nothing else.

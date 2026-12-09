@@ -4788,3 +4788,45 @@ colour from `packages/content/src/palette.ts`, no print on anything.
 - [ ] **Sleeves and trouser legs follow one joint.** They hang from the
       shoulder and the hips and do not swing with the limb.
       `docs/IDEAS.md` "Lane W" 4.
+
+## Lane 1 — world and gameplay: the response layer, 9 December
+
+Done, committed, `pnpm lint` and `pnpm test` green (177 files, 2039 tests).
+
+- [x] Gap analysis of the directive Parts 4, 5, 6 and 10 against the tree,
+      with file and line. In the handback; the findings that need a decision
+      are below.
+- [x] `packages/content/src/temperament.ts`: sixteen written answers — four
+      personalities by four approaches (greet, gift, favour, prank) — a tone
+      ladder, and what each tone does to the body and to the bond.
+- [x] `packages/sim/src/ai/respond.ts`: `respondTo`, `toneShift`,
+      `responseTone`, `fondnessFrom`, `moodAfter`. Pure, seeded, no clock.
+- [x] `packages/sim/src/ai/memory.ts`: `Fondness` beside `Grievance` —
+      `liveFondness`, `fondnessCount`, `addFondness`, `hasFondness`,
+      `memoryBalance`. The flat can now remember a good moment.
+- [x] `packages/content/src/reasons.ts` + `packages/sim/src/ai/reason.ts`:
+      lesson 7, the motive beside an autonomous act. Four phrasings per
+      cause, indexed by personality, so four raccoons give four sentences.
+- [x] `staging.ts` in both packages: lesson 2's performer and watcher ring,
+      lesson 5's anchored pair, and the cost of the fixed 45-degree yaw
+      written down and asserted.
+- [x] `packages/content/src/floorMarks.ts`: the contract for lesson 9's
+      fifteen marks. Nine colours, none of them new.
+
+### Not done, and whose it is
+
+- [ ] **Nothing calls `respondTo` yet.** `greet.ts` answers with one
+      hardcoded line per character out of `GREETING` in `roommates.ts`. The
+      wiring is a server change in `apps/server/src/rooms/HouseRoom.ts` plus
+      a bubble and a mark in the client. Owner: coordinator to assign.
+- [ ] **`Agent.fondness` is written but never added to.** `agents.ts` adds
+      grievances at line 417 and has no matching favour path, so the warm
+      half of memory stays empty until something calls `addFondness`.
+- [ ] **The fifteen floor marks have no geometry.** The contract and tuning
+      are in content; `decal` in `apps/client/src/scene/props/shapes.tsx` is
+      where the fifteen patterns go. Owner: the scene lane.
+- [ ] **`reasonFor` is not surfaced.** It needs the one-line panel beside
+      the act. Owner: the frontend lane, against `Reason` as the contract.
+- [ ] **`apps/client/src/hud/ReactionLayer.tsx` fails `pnpm typecheck`** —
+      TS6133, `agents` declared and never read. Untracked, another lane's
+      work in flight. Not touched.

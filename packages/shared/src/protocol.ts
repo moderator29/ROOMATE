@@ -19,11 +19,17 @@ export const roomCodeSchema = z
   .regex(new RegExp(`^[${ROOM_CODE_ALPHABET}]+$`), 'Room codes use letters only');
 
 /**
- * The raccoons a player may *be*. The wider cast — keepers, the nurse, the
- * meter man, everyone you meet rather than play — lives in
- * `packages/content/src/characters.ts` and never travels over the wire, so a
- * client cannot claim to be the shopkeeper. Keep this list in step with
- * `PlayableCharacterId` there; `characters.test.ts` fails if it drifts.
+ * The raccoons a player may *be*.
+ *
+ * It was the three flatmates, with three more drawn and waiting for models.
+ * The founder's note on 9 December — "I'm sure it's not only the 3
+ * characters we have because I have told you and send you more characters"
+ * — is answered by the six working raccoons already on disk: the cook, the
+ * meter man, the server, the rider, the caretaker and the shopkeeper. You
+ * can be any of them. The rest of the cast — everyone drawn but not yet
+ * modelled — lives in `packages/content/src/characters.ts` and never
+ * travels over the wire. Keep this list in step with `PlayableCharacterId`
+ * there; `characters.test.ts` fails if it drifts.
  */
 export const characterIdSchema = z.enum([
   'boss',
@@ -32,6 +38,12 @@ export const characterIdSchema = z.enum([
   'cryptodegen',
   'nightowl',
   'gymbro',
+  'cook',
+  'meterreader',
+  'server',
+  'rider',
+  'caretaker',
+  'shopkeeper',
 ]);
 
 /** The cast a player can pick from, as a type. The server stores one. */

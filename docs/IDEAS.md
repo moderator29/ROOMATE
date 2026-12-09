@@ -2851,3 +2851,59 @@ by the panel edge, which reads as a bug rather than as a rail. A fade at the
 cut edge, or the half-chip peeking that the tabs already almost do, is a
 few lines and it is the same pattern every horizontal rail in the game will
 want.
+
+---
+
+## Lane: Market Row as a place, 9 December
+
+### 1. The night street has nobody on it — **medium**
+
+Measured, not felt: stepping the crowd headless at half past nine with the
+viewer at the market hall puts **sixteen** people inside thirty metres, of
+whom fourteen are walking and two are sitting. No queue, no counter, no
+pair. Every venue on the Row but the corner shop has shut, and the two
+night roles are low weight on purpose (`CROWD.population` notes), so the
+night is empty by construction. The references do show long gaps at
+night — but they also show the one lit thing with people round it. One
+venue that trades late, with its own keeper and its own reason, would
+carry the whole hour. It is content, not engine: a venue row, hours, a
+keeper and a stall.
+
+### 2. Nobody sits where the camera can see them — **small**
+
+Seventy-two bench stations stand on the Row, and sitting is a near-tier
+decision with a budget of twenty-four minds, so the number of people
+sitting in any one frame is bounded by how many benches are inside the
+near radius — which on the market frontage is none. Benches are placed by
+density round every block; the Row's own frontage has none authored. Two
+benches and a planter placed deliberately on the market frontage would
+put a sitter in the demo frame for no draw call at all.
+
+### 3. The ground's instances could hand back three draw calls — **small**
+
+`DistrictView` groups the static ground (`streetParts` + `streetFurniture`,
+**4,086 instances**, measured) separately from the streamed parts
+(**7,812**), so every batch present in both is drawn twice. Merging them
+before `groupBy` returns three calls. It is not free: the merged lists are
+rebuilt whenever a block changes tier, so the ground's 4,086 matrices and
+colours would be re-uploaded during a walk rather than once at load — a
+third more upload work at exactly the moment a player is moving. Worth
+doing when something actually needs the headroom; the street measures 37
+by day and 39 at night against 40, so nothing does yet.
+
+### 4. A stall should sell what it is selling — **small**
+
+The four counters are bare boards. Each stall already names its items, and
+the flat's prop lane has code-geometry crates, tins and jars. A handful of
+boxes on each counter, coloured from the stall's own palette, is one more
+reason to walk up to it and costs matrices only — the `stall` part is
+already a `chunk`. It is also lesson 3: a place is converted by its props.
+
+### 5. The crossing has no reason to be crossed — **medium**
+
+The Row has a zebra crossing with traffic that gives way, and nothing on
+the far pavement a player wants. The far side is facades. One venue door
+opposite the market — anything, a launderette with a keeper — would make
+the crossing a journey instead of paint, and it is the cheapest way to
+make the Row feel like two sides of a street rather than one frontage and
+a backdrop.

@@ -80,6 +80,58 @@ export interface LandmarkDef {
   readonly minWidth?: number;
 }
 
+/**
+ * A public square: a block the generator leaves unbuilt.
+ *
+ * Directive 2 §12 asks for parks and public performance space and
+ * `DistrictKind` has carried `recreation` with no instance since the
+ * district engine was written. A square is the cheap, honest way to have
+ * one inside a district that already exists: the block nearest the anchor
+ * grows no lots and therefore no buildings, and what stands on it instead
+ * is ordinary interior-object data, laid out in `packages/content`.
+ */
+export interface SquareDef {
+  /** The place id of the square itself. */
+  readonly id: string;
+  readonly name: string;
+  /** Which block it claims: the nearest one to this point. */
+  readonly anchor: { readonly x: number; readonly z: number };
+  /** The one building allowed to stand on it, if any. */
+  readonly pavilion?: PavilionDef;
+}
+
+/**
+ * A building placed on a square rather than on a lot.
+ *
+ * It is a `BuildingRecord` like any other once generated — that is the
+ * point, because the street's portal path finds a door by looking for the
+ * building whose `landmarkId` matches, and a pavilion with a door has to be
+ * reachable the same way the grocer is.
+ */
+export interface PavilionDef {
+  readonly id: string;
+  readonly name: string;
+  readonly archetype: BuildingArchetype;
+  readonly floors: number;
+  readonly facade: string;
+  readonly roof: string;
+  readonly place: string;
+  readonly venue?: { readonly kind: string; readonly ref: string };
+  /** Across the front, and out of it, in metres. */
+  readonly width: number;
+  readonly depth: number;
+  /** Which way it faces, and how far its centre sits from the square's. */
+  readonly facing: Facing;
+  readonly offset: { readonly x: number; readonly z: number };
+}
+
+/** A square, as the generator placed it. */
+export interface SquareRecord extends Rect {
+  readonly id: string;
+  readonly name: string;
+  readonly blockId: string;
+}
+
 /** How much street furniture, per 100 m of pavement. */
 export interface DressingDensity {
   readonly trees: number;
@@ -102,6 +154,8 @@ export interface DistrictDef {
   readonly mix: readonly { readonly archetype: BuildingArchetype; readonly weight: number }[];
   readonly palette: DistrictPalette;
   readonly landmarks: readonly LandmarkDef[];
+  /** One block of the grid given over to a public square, if the district has one. */
+  readonly square?: SquareDef;
   readonly dressing: DressingDensity;
 }
 
@@ -182,6 +236,8 @@ export interface DistrictLayout {
   readonly blocks: readonly (Rect & { readonly id: string })[];
   readonly lots: readonly LotRecord[];
   readonly buildings: readonly BuildingRecord[];
+  /** The square, if the district declared one. */
+  readonly square: SquareRecord | null;
   readonly dressing: readonly DressingRecord[];
   /** The same shape `packages/sim` already walks about in. */
   readonly obstacles: { readonly boxes: readonly Bounds[]; readonly arena: Bounds };

@@ -22,7 +22,11 @@ import {
   SEED_DISTRICT,
   SHOP_ANCHORS,
   SHOWROOM,
+  SOCIAL_VENUE,
+  SQUARE_ANCHOR,
+  SQUARE_BLOCK,
 } from './places.js';
+import { SQUARE_PAVILION } from './square.js';
 
 /**
  * Facades: enough variety that a run of buildings never reads as one block.
@@ -242,6 +246,32 @@ export const MARKET_ROW = {
       minWidth: 12,
     },
   ],
+  /**
+   * Fairlight Square: one block of the grid, given over to the public.
+   *
+   * The generator cuts no lots here, so nothing is built on it but the
+   * pavilion below — the first building in the game placed on a square
+   * rather than on a lot, and a full building record all the same, because
+   * the portal that opens its door finds it by `landmarkId` like any other.
+   */
+  square: {
+    id: SQUARE_BLOCK,
+    name: 'Fairlight Square',
+    anchor: SQUARE_ANCHOR,
+    pavilion: {
+      id: 'the-long-night',
+      name: 'The Long Night',
+      archetype: 'hall' as const,
+      floors: 1,
+      facade: '#c86f52',
+      roof: '#4e6470',
+      place: SOCIAL_VENUE,
+      width: SQUARE_PAVILION.width,
+      depth: SQUARE_PAVILION.depth,
+      facing: SQUARE_PAVILION.facing,
+      offset: SQUARE_PAVILION.offset,
+    },
+  },
   /**
    * Per 100 m of pavement. Tuned by looking at the street, not by theory.
    *

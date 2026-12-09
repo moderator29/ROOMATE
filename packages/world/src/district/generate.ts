@@ -22,7 +22,9 @@ import type {
   Facing,
   LandmarkDef,
   LotRecord,
+  PavilionDef,
   Rect,
+  SquareRecord,
   StreetSegment,
 } from './types.js';
 
@@ -394,6 +396,8 @@ function dressBlocks(
   blocks: readonly (Rect & { id: string })[],
   def: DistrictDef,
   doors: readonly { readonly x: number; readonly z: number }[],
+  /** The square's block, which grows its own planting and wants no yard trees. */
+  squareBlockId: string | null,
 ): { state: RngState; value: DressingRecord[] } {
   const out: DressingRecord[] = [];
   let rng = state;
@@ -441,7 +445,9 @@ function dressBlocks(
   for (const block of blocks) {
     // The middle of a block is a courtyard, not an empty slab: a handful of
     // trees in it is what stops the district reading as a model from above.
-    const courtyard = perimeter(
+    // Except on the square, where the middle is the square and the planting
+    // is laid out by hand rather than rolled.
+    const courtyard = block.id === squareBlockId ? [] : perimeter(
       { x: block.x + 9, z: block.z + 9, width: block.width - 18, depth: block.depth - 18 },
       0,
       9,
@@ -539,6 +545,48 @@ function dressBlocks(
 }
 
 /**
+ * The one building allowed to stand on a square.
+ *
+ * Built by hand rather than from a lot, because a square has no lots — and
+ * built as a full `BuildingRecord` all the same, so the portal path, the
+ * obstacle boxes and the renderer treat it as exactly what it is: a
+ * building with a door on it.
+ */
+function pavilionOn(square: SquareRecord, def: PavilionDef, palette: string): BuildingRecord {
+  const x = square.x + square.width / 2 + def.offset.x;
+  const z = square.z + square.depth / 2 + def.offset.z;
+  const front = frontOf(def.facing);
+  return {
+    id: def.id,
+    lotId: `${square.blockId}-pavilion`,
+    archetype: def.archetype,
+    x,
+    z,
+    width: def.width,
+    depth: def.depth,
+    facing: def.facing,
+    floors: def.floors,
+    floorHeight: ARCHETYPE[def.archetype].floorHeight,
+    facade: def.facade,
+    roof: def.roof,
+    trim: palette,
+    awning: null,
+    sign: null,
+    balconies: false,
+    windowCols: Math.max(1, Math.round(def.width / 2.4)),
+    entrance: {
+      x: x + front.x * (def.depth / 2 + 1.1),
+      z: z + front.z * (def.depth / 2 + 1.1),
+      facing: ((def.facing + 2) % 4) as Facing,
+    },
+    landmarkId: def.id,
+    name: def.name,
+    place: def.place,
+    venue: def.venue ?? null,
+  };
+}
+
+/**
  * The whole district, from its description. Pure, seeded, and the same on
  * every device that runs it.
  */
@@ -556,10 +604,55 @@ export function generateDistrict(def: DistrictDef): DistrictLayout {
   const streets = buildStreets(def, bounds);
   const blocks = buildBlocks(def, bounds);
 
+  /*
+   * The square takes a whole block out of the build before any lot is cut.
+   * Doing it here rather than deleting buildings afterwards keeps the
+   * generator deterministic in the only way that matters: the dice are
+   * rolled the same number of times whatever is standing where.
+   */
+  const squareDef = def.square;
+  let square: SquareRecord | null = null;
+  if (squareDef !== undefined) {
+    let best = blocks[0] ?? null;
+    let bestScore = Number.POSITIVE_INFINITY;
+    for (const block of blocks) {
+      const score = Math.hypot(
+        block.x + block.width / 2 - squareDef.anchor.x,
+        block.z + block.depth / 2 - squareDef.anchor.z,
+      );
+      if (score < bestScore) {
+        bestScore = score;
+        best = block;
+      }
+    }
+    if (best !== null) {
+      square = {
+        id: squareDef.id,
+        name: squareDef.name,
+        blockId: best.id,
+        x: best.x,
+        z: best.z,
+        width: best.width,
+        depth: best.depth,
+      };
+    }
+  }
+
   const lots: LotRecord[] = [];
   for (const block of blocks) {
     const split = lotsOfBlock(rng, block, def);
     rng = split.state;
+    /*
+     * The square's lots are rolled and thrown away rather than never rolled.
+     *
+     * That looks wasteful and is not: the generator threads one seeded
+     * stream through every block in order, so skipping a block's roll
+     * shifts every roll after it and the shops at the far end of the Row
+     * move to different lots. Rolling and discarding keeps the rest of the
+     * district byte-identical to the street that is already screenshotted,
+     * which is what `shopLots.test.ts` holds us to.
+     */
+    if (square !== null && block.id === square.blockId) continue;
     lots.push(...split.value);
   }
 
@@ -583,12 +676,18 @@ export function generateDistrict(def: DistrictDef): DistrictLayout {
     buildings.push(built.value);
   }
 
+  /* The pavilion goes on the end rather than the front, so the order of
+     everything the street already draws is untouched. */
+  if (square !== null && squareDef?.pavilion !== undefined) {
+    buildings.push(pavilionOn(square, squareDef.pavilion, def.palette.trim));
+  }
+
   /* Every door that is somebody's: a shopfront's, or the player's own. A
      lot with nothing but a facade on it is not one you walk out of. */
   const doors = buildings
     .filter((building) => building.place !== null)
     .map((building) => ({ x: building.entrance.x, z: building.entrance.z }));
-  const dressed = dressBlocks(rng, blocks, def, doors);
+  const dressed = dressBlocks(rng, blocks, def, doors, square?.blockId ?? null);
   rng = dressed.state;
 
   const boxes: Bounds[] = buildings.map((building) => {
@@ -614,6 +713,7 @@ export function generateDistrict(def: DistrictDef): DistrictLayout {
     blocks,
     lots,
     buildings,
+    square,
     dressing: dressed.value,
     obstacles: { boxes, arena: bounds },
     pedestrianPath,

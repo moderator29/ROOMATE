@@ -37,6 +37,7 @@ export interface SeedPlace {
 /** Facing the four ways, in the angle the simulation uses. */
 const NORTH = Math.PI;
 const EAST = Math.PI / 2;
+const WEST = -Math.PI / 2;
 const SOUTH = 0;
 
 /** Where the player's building and the market hall stand, in district metres. */
@@ -94,6 +95,34 @@ export const SHOWROOM = `${SHOWROOM_BLOCK}/long-room`;
  */
 export const DEALER_BLOCK = `${SEED_DISTRICT}/block-h`;
 export const DEALER = `${DEALER_BLOCK}/short-lease`;
+
+/**
+ * Fairlight Square, and the venue standing on it.
+ *
+ * The square is a `block` in the address scheme and the venue a `building`
+ * on it, which is exactly what they are: the district engine gives the
+ * square a whole block of the grid and leaves it unbuilt, and one pavilion
+ * stands in it. Directive 2 §12 asks for parks and for indoor
+ * entertainment; `DistrictKind` has carried `recreation` and
+ * `entertainment` with no instance in the world since the engine was
+ * written, and this is both of them in one place a player can walk to.
+ */
+export const SQUARE_BLOCK = `${SEED_DISTRICT}/fairlight-square`;
+export const SOCIAL_VENUE = `${SQUARE_BLOCK}/the-long-night`;
+
+/**
+ * Which block the square claims, in district metres: the generator takes
+ * the one nearest this point.
+ *
+ * West of the home block, along the Row's own axis. The camera's bearing is
+ * fixed at 45 degrees, which means it sits to the south-east and looks
+ * north-west: what is on screen is what lies at lower x and lower z than
+ * the player. A square to the *south* of Number 14 would therefore sit
+ * behind the camera the whole way there and never be seen. Walking west
+ * along the parade, it is ahead and in frame from the moment the player
+ * leaves the shops.
+ */
+export const SQUARE_ANCHOR = { x: -93, z: 0 } as const;
 
 /** Where each shop stands on the street, in district metres. */
 /**
@@ -466,6 +495,28 @@ export const SEED_PLACES: readonly SeedPlace[] = [
     arrival: { x: 10.0, z: 10.4, facing: NORTH },
     status: 'open',
     venue: { kind: 'showroom', ref: 'homeware-showroom' },
+  },
+  /*
+   * The square and its venue. `open` like the shops, and for the same
+   * reason: both are walked to, and one of them has a door.
+   */
+  {
+    id: SQUARE_BLOCK,
+    name: 'Fairlight Square',
+    line: 'Water, benches, and somebody always on the bandstand.',
+    position: { x: SQUARE_ANCHOR.x, y: 0, z: SQUARE_ANCHOR.z },
+    size: { width: 44, depth: 34 },
+    arrival: { x: SQUARE_ANCHOR.x + 16, z: SQUARE_ANCHOR.z, facing: WEST },
+    status: 'open',
+  },
+  {
+    id: SOCIAL_VENUE,
+    name: 'The Long Night',
+    line: 'Bar at one end, pool at the other, nobody leaves.',
+    position: { x: 0, y: 0, z: 0 },
+    size: { width: 16, depth: 12 },
+    arrival: { x: 4.2, z: 10.4, facing: NORTH },
+    status: 'open',
   },
   {
     id: DEALER_BLOCK,

@@ -385,7 +385,9 @@ Lead engineer keeps: `CharacterRig`, `CameraRig`, `LocalPlayer`, `PlayScreen`,
 
 ### 02.7 Fridge and emote
 
-- [ ] Tap fridge: door swings, interior light on, warm spill on floor, raccoon reach, auto-close after a few seconds
+- [x] Tap fridge: door swings, interior light on, warm spill on floor, raccoon reach, auto-close after a few seconds
+      (the warm spill was the last of the five: `scene/feel/DoorSpill.tsx`,
+      proved in `docs/screens/expression/fridge-open-*.png`)
 - [ ] Everyone in the room sees it
 - [ ] Emote button pops a "!" mark above the raccoon for everyone
 - [ ] Sounds: footsteps, fridge open/close, emote pop, one soft background loop (CC0, logged in `ASSETS.csv`)
@@ -5181,3 +5183,44 @@ this container has no GPU.**
       `picnic-table` on `sit`, and the pool, foosball and darts tables on
       a `play` verb.
 - [ ] Nobody is in the square. It is furnished for a crowd and empty.
+
+---
+
+## Lane Y — expression and interaction (9 December)
+
+What the flat does now that it did not do yesterday: it says *why* a
+roommate acted, it offers what you can do *to* a roommate as chips beside
+them, it marks the floor under whoever is busy, and the fridge throws light
+on the kitchen tiles. Built from `docs/refs/sheets/batch-B-speech-
+containers.png`, `batch-C-floor-marks.png` and `batch-D-chip-icons-REDO.png`,
+under the review's rules in `00-SHEET-REVIEW.md`.
+
+- [x] **Lesson 7 — the game says why.** `reasonFor` was written and never
+      called by any screen. A roommate whose goal changes now thinks it out
+      loud, as a thought cloud, rate-limited by `SPEECH_TIMING`.
+- [x] **Lesson 8 — choices as chips beside the pair.** `hud/PairChips.tsx`,
+      world-anchored, four approaches from `PAIR_CHIPS`, dimmed ones
+      carrying the reason. `respondTo` — also written and never called —
+      answers them, and the answer moves mood, warmth and memory.
+- [x] **Four speech containers** from batch B: say, think, shout, whisper.
+      Drawn as clip-path shapes with their own outline layer, never a
+      font character.
+- [x] **Fifteen floor marks** from batch C, as `decal`/`disc` parts, each
+      with its centre left clear because a raccoon stands in it.
+- [x] **Four chip marks** from batch D, drawn as paths: `ui/ChipIcon.tsx`.
+      Paws, not hands — the sheet drew human hands.
+- [x] **Lesson 11 — the cast line-up.** One row per roommate in the
+      roommate sheet: face, name, what they are up to, and one drawn mark
+      for how you stand, chosen by `castMark` off what they remember.
+- [x] **The fridge's warm spill.** `scene/feel/DoorSpill.tsx`, reading the
+      same `doorOpen` number the leaf and the groceries read.
+
+### Next
+
+- [ ] The chips are four approaches. A gift should be the thing you are
+      actually carrying, and the roster should say what each roommate wants
+      from you, not only how they feel.
+- [ ] Floor marks are the player's and the roommates'. A room with three
+      busy raccoons draws three; a party will want a budget.
+- [ ] The reason line is a thought cloud over a head. A roommate who is
+      across the flat says it where nobody is looking.

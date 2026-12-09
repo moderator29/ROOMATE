@@ -3039,3 +3039,41 @@ it leaves the screen. Three or four more of those — the quest card, the
 block pill, the ways-out rail, the emote fan — would catch the whole class
 of fault the founder has reported twice, at the four playing sizes, without
 anybody having to look at a picture with a ruler.
+
+## 100. The gift chip should give the thing in your paws (medium)
+
+`PAIR_CHIPS` offers "Share food" and the refusal "Paws empty." when you are
+carrying nothing, which is honest but thin: the flat already knows *what*
+you are holding. Naming it on the chip — share the cold pizza, hand over the
+mug — and having the answer mention it would turn four approaches into as
+many small scenes as there are things in the flat, with no new systems.
+
+## 101. A want on every roommate (medium)
+
+The roster now says how each roommate feels about you. The other half of a
+line-up is what they want: a line under the name, read off whichever need is
+worst or whichever grievance is live, so the cast reads as three people with
+something on their mind rather than three moods. It would also give the
+chips somewhere to point.
+
+## 102. Floor marks for the rooms, not only the raccoons (small)
+
+Fifteen marks are drawn under whoever is busy. The same decals, laid under a
+room's fixed jobs — the sink, the cooker, the desk — at a low opacity, would
+tell a player where a chore lives before they have walked to it, which is the
+wayfinding the flat currently does with a prompt that only appears in reach.
+
+## 103. A quiet-hours look, not only a quiet-hours voice (small)
+
+Speech already drops to a whisper between 23:00 and 06:00. The room does not
+change with it. Dimming the flat's lamps, cooling the daylight and slowing
+the idle gestures over the same hours would make the whisper read as the
+hour rather than as a style, and it is three numbers in `content`.
+
+## 104. One shot of every drawn mark in the gallery, as a guard (small)
+
+The chip marks and the speech containers each have a gallery row and an
+end-to-end test that asserts they are SVG with no text node. The reaction
+marks, the floor marks and the cast marks have no such row. One gallery page
+with every drawn mark on it, and one test walking it, would make the
+"a mark is never a font character" rule impossible to break unnoticed.

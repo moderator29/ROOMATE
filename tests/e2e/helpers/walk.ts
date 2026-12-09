@@ -109,3 +109,53 @@ export async function walkTo(
   await page.waitForTimeout(400);
   return at;
 }
+
+/**
+ * The four keys that move along the world's own axes, not the camera's.
+ *
+ * `walkTo` steers with the arrows, which are diagonal because the camera
+ * sits at three quarters. That is the right test for the stick, and the
+ * wrong one for a long journey: holding two diagonals to go east drifts a
+ * raccoon sideways into the dining chairs, and he arrives nowhere. WASD is
+ * the same input one layer up, square to the flat, so a leg can be aimed
+ * straight at a doorway.
+ */
+const AXIS = { east: 'KeyD', west: 'KeyA', south: 'KeyS', north: 'KeyW' } as const;
+
+/**
+ * Walk one leg of a journey on the world axes, going round whatever blocks it.
+ *
+ * Straight at the corner first; if a prop stops him, try one side and then
+ * the other, and go back to straight the moment he moves again. The route
+ * itself is the caller's job: a leg is a straight line, and the corners are
+ * what keep it out of the furniture.
+ */
+export async function walkLeg(
+  page: Page,
+  target: Where,
+  bursts = 20,
+  arrived = 0.35,
+): Promise<Where> {
+  let last = await where(page);
+  let detour = 0;
+  for (let burst = 0; burst < bursts; burst += 1) {
+    const here = await where(page);
+    const dx = target.x - here.x;
+    const dz = target.z - here.z;
+    if (Math.hypot(dx, dz) < arrived) return here;
+
+    const moved = Math.hypot(here.x - last.x, here.z - last.z);
+    last = here;
+    detour = burst > 0 && moved < 0.1 ? (detour + 1) % 3 : 0;
+
+    const alongX = Math.abs(dx) > Math.abs(dz);
+    const straight = alongX ? (dx > 0 ? AXIS.east : AXIS.west) : dz > 0 ? AXIS.south : AXIS.north;
+    const sideA = alongX ? AXIS.south : AXIS.east;
+    const sideB = alongX ? AXIS.north : AXIS.west;
+    const key = detour === 0 ? straight : detour === 1 ? sideA : sideB;
+    await page.keyboard.down(key);
+    await page.waitForTimeout(detour === 0 ? 500 : 350);
+    await page.keyboard.up(key);
+  }
+  return where(page);
+}

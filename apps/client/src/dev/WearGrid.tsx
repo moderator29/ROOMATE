@@ -18,18 +18,29 @@ import { exposeStatsForDebug, perfStats } from '../perf/stats.ts';
 
 /** Metres between two raccoons in the row: one fluffy head's width and a gap. */
 const SPACING = 1.25;
+/** The most raccoons in one row, and how far behind the first the second stands. */
+const ROW_MAX = 10;
+const ROW_GAP = 2.2;
+/** The phone's width over its height: the framing is set for it, and pulled back on squarer screens. */
+const WIDEST = 844 / 390;
+
+function aspectOf(): number {
+  return window.innerWidth / Math.max(1, window.innerHeight);
+}
 
 function Standing({
   characterId,
   x,
+  z,
   worn,
 }: {
   readonly characterId: (typeof PLAYABLE_CHARACTERS)[number]['id'];
   readonly x: number;
+  readonly z: number;
   readonly worn: Outfit;
 }): React.JSX.Element {
   /* Facing the camera, which stands on +Z looking back down the row. */
-  const motion = useStaticMotion(x, 0, 0);
+  const motion = useStaticMotion(x, z, 0);
   return <CharacterRig characterId={characterId} motion={motion} worn={worn} />;
 }
 
@@ -109,12 +120,29 @@ export function WearGrid({ itemId }: { readonly itemId: string }): React.JSX.Ele
   const slot = wearableFor(itemId)?.slot ?? garmentFor(itemId)?.slot;
   const worn: Outfit = slot === undefined ? {} : { [slot]: itemId };
   const cast = PLAYABLE_CHARACTERS;
-  const half = ((cast.length - 1) * SPACING) / 2;
+  /*
+   * Two staggered rows once the cast outgrows one: eighteen raccoons in a
+   * single file are forty pixels each on a phone, too small to judge a cap.
+   */
+  const rows = cast.length > ROW_MAX ? 2 : 1;
+  const perRow = Math.ceil(cast.length / rows);
+  const half = ((perRow - 1) * SPACING) / 2;
+  const placeOf = (i: number): { x: number; z: number } => {
+    const row = Math.floor(i / perRow);
+    return { x: (i % perRow) * SPACING - half + row * (SPACING / 2), z: -row * ROW_GAP };
+  };
   return (
     <div style={{ height: '100%', background: '#cfdcc4' }} data-testid="wear-grid">
       <Canvas
-        camera={{ position: [0, 1.6, cast.length * 1.2], fov: 38 }}
-        onCreated={({ camera }) => camera.lookAt(0, 0.9, 0)}
+        camera={{
+          position: [
+            0,
+            1.6 + (rows - 1) * 2.9,
+            (perRow * 0.9 * WIDEST) / Math.min(WIDEST, aspectOf()),
+          ],
+          fov: 38,
+        }}
+        onCreated={({ camera }) => camera.lookAt(0, 0.5, -(rows - 1) * ROW_GAP * 0.5)}
       >
         <Meter />
         <Checker itemId={itemId} />
@@ -125,7 +153,8 @@ export function WearGrid({ itemId }: { readonly itemId: string }): React.JSX.Ele
             <Standing
               key={character.id}
               characterId={character.id}
-              x={i * SPACING - half}
+              x={placeOf(i).x}
+              z={placeOf(i).z}
               worn={worn}
             />
           ))}

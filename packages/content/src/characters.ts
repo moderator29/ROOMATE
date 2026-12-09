@@ -251,7 +251,7 @@ export const CHARACTERS: readonly CharacterDef[] = [
     model: '/assets/raccoon/student.glb',
     furColour: '#8b6c6c',
     accentColour: '#29463d',
-    playable: false,
+    playable: true,
     // The slightest frame in the cast.
     build: { height: 0.92, girth: 0.89 },
   },
@@ -262,7 +262,7 @@ export const CHARACTERS: readonly CharacterDef[] = [
     model: '/assets/raccoon/influencer.glb',
     furColour: '#cc9c82',
     accentColour: '#fd85b7',
-    playable: false,
+    playable: true,
     build: { height: 0.91, girth: 0.95 },
   },
   {
@@ -272,7 +272,7 @@ export const CHARACTERS: readonly CharacterDef[] = [
     model: '/assets/raccoon/musician.glb',
     furColour: '#875740',
     accentColour: '#f44e4f',
-    playable: false,
+    playable: true,
     build: { height: 1.0, girth: 0.99 },
   },
   {
@@ -282,7 +282,7 @@ export const CHARACTERS: readonly CharacterDef[] = [
     model: '/assets/raccoon/techbro.glb',
     furColour: '#9e807e',
     accentColour: '#ae9593',
-    playable: false,
+    playable: true,
     build: { height: 1.0, girth: 1.02 },
   },
   {
@@ -292,7 +292,7 @@ export const CHARACTERS: readonly CharacterDef[] = [
     model: '/assets/raccoon/banker.glb',
     furColour: '#75575a',
     accentColour: '#2d273b',
-    playable: false,
+    playable: true,
     // Tall and squared off, the only raccoon who irons.
     build: { height: 1.08, girth: 1.0 },
   },
@@ -316,7 +316,12 @@ export type PlayableCharacterId =
   | 'rider'
   | 'caretaker'
   | 'shopkeeper'
-  | 'nurse';
+  | 'nurse'
+  | 'student'
+  | 'influencer'
+  | 'musician'
+  | 'techbro'
+  | 'banker';
 
 /** A character a player can actually be, and so is guaranteed to have a model. */
 export interface PlayableCharacter extends CharacterDef {
@@ -338,6 +343,11 @@ const PLAYABLE_IDS: readonly PlayableCharacterId[] = [
   'caretaker',
   'shopkeeper',
   'nurse',
+  'student',
+  'influencer',
+  'musician',
+  'techbro',
+  'banker',
 ];
 
 /** Every id this file marks playable, for the test that guards the drift. */

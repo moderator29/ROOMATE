@@ -57,3 +57,28 @@ describe('floorMarkParts', () => {
     }
   });
 });
+
+/*
+ * What the marks cost, as a number rather than an adjective.
+ *
+ * Reported rather than budgeted: each mark merges to one mesh, every piece
+ * of it is a flat decal or disc on the `soft` surface, and a flat piece
+ * casts no shadow, so a mark on the floor is one draw call and nothing in
+ * the shadow pass. This counts the triangles so a change that quietly
+ * doubled them would be visible in a diff.
+ */
+describe('what a mark costs', () => {
+  it('counts the triangles of the heaviest mark', () => {
+    const counts = FLOOR_MARKS.map((mark) => {
+      const parts = floorMarkParts(mark.id);
+      /* A disc is a fourteen-sided fan, a decal two triangles. */
+      const triangles = parts.reduce(
+        (total, part) => total + (part.shape.kind === 'disc' ? 14 : 2),
+        0,
+      );
+      return { id: mark.id, triangles };
+    });
+    const worst = counts.reduce((a, b) => (a.triangles >= b.triangles ? a : b));
+    expect(worst.triangles).toBeLessThanOrEqual(260);
+  });
+});

@@ -28,6 +28,19 @@ of the queue below are claimed by lanes 5 and 6 and are being worked now.
 
 ## Queued, in priority order
 
+0. **Shell screens are built taller than a landscape phone.** Found by the
+   tour, 9 December, at 844x390 — the main target. On `#work` the primary
+   action, START THE SHIFT, is sliced in half by the bottom of the screen
+   (`docs/screens/tour/15-work-844x390.png`). On `#map` both columns are cut
+   mid-card and a floating count pill sits on top of the text
+   (`docs/screens/tour/09-map-844x390.png`). On `#home` the quick-link row
+   runs off the right edge with a fourth chip half drawn
+   (`docs/screens/tour/02-home-844x390.png`). CLAUDE.md section 3 is explicit:
+   "A phone in landscape is 390 pixels tall. If something does not fit in
+   that, redesign it; do not shrink it." A primary button a thumb cannot
+   reach without scrolling is the sharp end of it. This is a redesign across
+   several screens, not a patch, so it needs the founder's yes before a lane
+   takes it.
 0. **Market Row is over its draw-call budget: 58 against a cap of 40.**
    `street-shots.spec.ts` fails on `day-corner-shop` at 844x390. Confirmed
    pre-existing by stashing the ruler change and re-running: 58 either way.

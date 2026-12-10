@@ -10,7 +10,8 @@
  * It used to carry a 2px ink outline and a hard 3px drop shadow over a
  * near-opaque fill, which read as a UI panel parked in the middle of the
  * room and pulled the eye off the raccoon it was naming. The edge is gone:
- * a soft translucent pill, the blur behind it doing the work the border
+ * a soft translucent panel at the interface's own radius — rounded square,
+ * never a capsule — with the blur behind it doing the work the border
  * used to do, and the name carried by a quiet text shadow so it still
  * reads over a pale floor. Size comes down through `distanceFactor` on the
  * `Html`, not by shrinking the type below the scale.
@@ -22,7 +23,7 @@
   align-items: center;
   gap: 0;
   padding: 3px 9px 4px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: color-mix(in srgb, var(--c-night-deep) 52%, transparent);
   backdrop-filter: blur(6px);
   white-space: nowrap;
@@ -33,6 +34,15 @@
 
 /* Out of the way of a bubble over the same head. */
 .nameplate--quiet {
+  opacity: 0;
+}
+
+/*
+ * And out of the way while the place names itself on arrival, which is the
+ * one moment a plate has something to be read through.
+ */
+html:has([data-testid='place-title']) .nameplate,
+html:has([data-testid='confrontation']) .nameplate {
   opacity: 0;
 }
 
@@ -108,7 +118,7 @@
   align-items: center;
   gap: 8px;
   padding: 10px 16px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   border: 2px solid var(--c-ink);
   background: var(--c-night-lift);
   color: var(--c-cream);
@@ -167,7 +177,7 @@
   gap: 6px;
   min-height: 44px;
   padding: 0 14px;
-  border-radius: 999px;
+  border-radius: var(--radius-key);
   border: 2px solid var(--c-ink);
   background: var(--c-night-lift);
   color: var(--c-cream);
@@ -190,7 +200,7 @@
   min-height: 44px;
   min-width: 44px;
   padding: 0 16px;
-  border-radius: 999px;
+  border-radius: var(--radius-key);
   border: 2px solid var(--c-ink);
   background: var(--c-gold);
   color: var(--c-ink);
@@ -248,7 +258,7 @@
   align-items: center;
   gap: 8px;
   padding: 10px 16px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   border: 2px solid var(--c-ink);
   background: var(--c-night-lift);
   color: var(--c-cream);

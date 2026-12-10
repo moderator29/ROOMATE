@@ -19,7 +19,7 @@
   padding: var(--s-2) var(--s-3);
   border: 2px solid var(--c-violet);
   border-radius: var(--radius-m);
-  background: rgb(18 14 38 / 92%);
+  background: color-mix(in srgb, var(--c-scrim) 92%, transparent);
   box-shadow: var(--shadow-card);
   color: var(--c-cream);
   font-family: var(--font-display);

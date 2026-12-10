@@ -1082,6 +1082,40 @@ export const LIGHT_POOL = {
  * will sooner or later stand in the way. A dither, not a fade, because the
  * flat shares one material per colour and a dither costs no draw call.
  */
+/**
+ * A raccoon between the camera and the room is thinned out rather than left
+ * to stand over the view.
+ *
+ * The flat's furniture is already dissolved by `CUTAWAY` above, but a
+ * character is not part of that mesh: a roommate who walked behind the
+ * camera's shoulder filled the bottom of the screen with the back of his
+ * head. These are the two distances from the camera, in metres, between
+ * which he fades from gone to whole.
+ *
+ * The camera's closest stop is seven metres back from whoever it is
+ * watching (`CAMERA.distanceLandscape`), so these numbers only ever catch a
+ * raccoon standing well in front of the room: the player's own is never
+ * inside the zone, and neither is anybody within two metres of him. The
+ * roommate who put the back of his head across the bottom of the flat shots
+ * stands 3.9 metres from the camera, which is three in front of the player
+ * — read off `__roomatePerf.nearestRaccoonM` rather than guessed.
+ *
+ * The one case to watch: a roommate at the far edge of greeting range
+ * (`INTERACT.greetMetres`, three metres) and directly between the player
+ * and the camera lands around four metres, so he is drawn thinned rather
+ * than whole. That is deliberate — at that distance he is a wall of fur
+ * across the bottom of the screen — but it is the number to move if a
+ * greeted roommate ever looks ghostly.
+ */
+export const NEAR_FADE = {
+  /** Nearer than this to the camera, a raccoon is not drawn at all. */
+  goneBy: 3.8,
+  /** Beyond this he is solid. Between the two he dithers out. */
+  solidBy: 5.2,
+  /** How long the fade takes to follow him, in milliseconds. */
+  easeMs: 140,
+} as const;
+
 export const CUTAWAY = {
   /** Radius of the cleared tube around the line from camera to player, in metres. */
   radius: 0.75,

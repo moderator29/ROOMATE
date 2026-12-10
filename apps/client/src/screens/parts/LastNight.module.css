@@ -38,7 +38,7 @@
   height: 46px;
   border-radius: var(--radius-m);
   border: var(--outline-w) solid var(--grade-tone);
-  background: rgb(18 14 38 / 45%);
+  background: color-mix(in srgb, var(--c-scrim) 45%, transparent);
   font-family: var(--font-display);
   font-size: var(--t-heading);
   font-weight: 700;

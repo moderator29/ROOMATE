@@ -58,6 +58,13 @@ const PROFILE = {
     ],
     skipped: false,
   },
+  /*
+   * He has played before, so the beginner's coach marks are behind him.
+   * Without this the tour photographed "Drag to walk." in every in-world
+   * frame — a first-minute tip on a day-four save, which is not the game
+   * these shots are meant to show.
+   */
+  coached: true,
 };
 
 interface Area {

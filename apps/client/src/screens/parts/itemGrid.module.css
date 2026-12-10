@@ -58,7 +58,7 @@
   height: 46px;
   border-radius: var(--radius-m);
   border: var(--outline-w) solid var(--c-night-line);
-  background: rgb(18 14 38 / 45%);
+  background: color-mix(in srgb, var(--c-scrim) 45%, transparent);
   color: var(--c-gold);
 }
 
@@ -172,6 +172,67 @@
 
   .foot button {
     width: 100%;
+  }
+}
+
+/*
+ * A phone held sideways is 390px tall, and the shop has a header, a row of
+ * filters and a shelf line above the first tile. At the sizes above, the
+ * first row's price and Buy key were below the fold — the founder's shop
+ * looked like it had no prices. So on a short screen the tile is packed
+ * down: a smaller icon well, tighter rows, and a line held to two of them.
+ * Nothing shrinks below the floors in CLAUDE.md §6 — the type stays on the
+ * scale and the Buy key keeps its 44px.
+ */
+@media (max-height: 460px) {
+  .tile {
+    gap: 2px;
+    padding: var(--s-2);
+  }
+
+  .art {
+    width: 34px;
+    height: 34px;
+  }
+
+  .line {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+  }
+
+  .shelfLine {
+    margin-bottom: var(--s-2);
+  }
+
+  .foot {
+    margin-top: 0;
+  }
+}
+
+/*
+ * A small phone sideways is 360px tall, thirty less again, and that thirty
+ * is the price row. A little more off the icon well and the tile's padding
+ * buys it back without touching the type scale or the 44px key.
+ */
+@media (max-height: 400px) {
+  .tile {
+    padding: var(--s-1) var(--s-2);
+  }
+
+  .art {
+    width: 28px;
+    height: 28px;
+  }
+
+  .shelfLine {
+    margin-bottom: var(--s-1);
+  }
+
+  .filters {
+    padding-bottom: 0;
   }
 }
 

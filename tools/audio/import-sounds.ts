@@ -111,17 +111,11 @@ interface Job {
  * is obvious: interface, money, the flat, water, the street, the beds.
  */
 const JOBS: readonly Job[] = [
-  // --- The interface answering a thumb. SFX Kit, CC0.
-  { out: 'tap', pack: 'sfxkit', from: 'interface/click-tap-soft' },
-  { out: 'select', pack: 'sfxkit', from: 'interface/click-toggle-on-soft' },
-  { out: 'confirm', pack: 'sfxkit', from: 'notifications/notification-success-soft' },
-  { out: 'cancel', pack: 'sfxkit', from: 'interface/click-toggle-off-soft' },
+  // --- The interface. SFX Kit, CC0. A button has no sound of its own, so
+  // what is left is a refusal, a need, the hour and a day being graded.
   { out: 'error', pack: 'sfxkit', from: 'notifications/notification-error-soft' },
   { out: 'success', pack: 'sfxkit', from: 'notifications/notification-success-chime' },
   { out: 'goal', pack: 'sfxkit', from: 'notifications/notification-success-fanfare' },
-  { out: 'toast', pack: 'sfxkit', from: 'notifications/notification-message-in-soft' },
-  { out: 'sheet-open', pack: 'sfxkit', from: 'interface/click-snap-soft' },
-  { out: 'sheet-close', pack: 'sfxkit', from: 'interface/click-clip-soft' },
   { out: 'need-low', pack: 'sfxkit', from: 'notifications/notification-attention-soft' },
   { out: 'emote', pack: 'sfxkit', from: 'pops/pop-medium-bubble' },
   { out: 'hour', pack: 'sfxkit', from: 'tones/tone-ding-mid' },

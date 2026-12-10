@@ -100,6 +100,27 @@ test('the landlord arrives when the rent does not', async ({ page }, info) => {
   /* One thing at a time: nothing from the room is left floating under him. */
   await expect(page.getByTestId('pair-chips')).toHaveCount(0);
   await expect(page.getByTestId('action-button')).toHaveCount(0);
+  /*
+   * And the left column with it. The rent card and "Play together" used to
+   * stay up through the whole confrontation, with the landlord's art over
+   * the card's own text — the second layer the audit of 9 December found.
+   * Measured as opacity, because the column is faded rather than unmounted:
+   * it has to come back the moment he leaves.
+   */
+  await expect
+    .poll(async () =>
+      page.evaluate(
+        `getComputedStyle(document.querySelector('[data-testid=hud-strip]').parentElement).opacity`,
+      ),
+    )
+    .toBe('0');
+  await expect
+    .poll(async () =>
+      page.evaluate(
+        `getComputedStyle(document.querySelector('[data-testid=play-net]')).opacity`,
+      ),
+    )
+    .toBe('0');
   await page.waitForTimeout(700);
   await page.screenshot({ path: `docs/screens/journey/eviction-${size}.png` });
 

@@ -20,7 +20,7 @@
   min-height: var(--touch-min);
   border: var(--outline-w) solid var(--c-night-line);
   border-radius: var(--radius-m);
-  background: rgb(18 14 38 / 35%);
+  background: color-mix(in srgb, var(--c-scrim) 35%, transparent);
 }
 
 .todayCell {
@@ -56,7 +56,7 @@
   padding: var(--s-3);
   border: var(--outline-w) solid var(--c-night-line);
   border-radius: var(--radius-m);
-  background: rgb(18 14 38 / 35%);
+  background: color-mix(in srgb, var(--c-scrim) 35%, transparent);
 }
 
 .rentTitle {
@@ -100,7 +100,7 @@
   height: 40px;
   border-radius: 50%;
   border: var(--outline-w) solid var(--c-night-line);
-  background: rgb(18 14 38 / 45%);
+  background: color-mix(in srgb, var(--c-scrim) 45%, transparent);
   color: var(--c-gold);
 }
 
@@ -130,7 +130,7 @@
   padding: var(--s-3);
   border: var(--outline-w) solid var(--c-night-line);
   border-radius: var(--radius-m);
-  background: rgb(18 14 38 / 35%);
+  background: color-mix(in srgb, var(--c-scrim) 35%, transparent);
   animation: enter var(--dur-base) var(--ease) backwards;
   animation-delay: calc(var(--i) * 40ms);
 }

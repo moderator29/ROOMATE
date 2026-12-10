@@ -35,8 +35,10 @@ export function PlaceTitle({ place }: { readonly place: string }): React.JSX.Ele
 
   return (
     <div className={styles.title} key={shown} data-testid="place-title">
-      <span className={styles.name}>{node.name}</span>
-      <span className={styles.line}>{node.line}</span>
+      <div className={styles.panel}>
+        <span className={styles.name}>{node.name}</span>
+        <span className={styles.line}>{node.line}</span>
+      </div>
     </div>
   );
 }

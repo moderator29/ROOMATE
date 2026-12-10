@@ -138,6 +138,17 @@
   --c-cream: #fff6e4;
   --c-cream-soft: #cfc3e8;
   --c-ink: #120e26;
+  /*
+   * The two scrims: the wash a panel or a card is laid over, and the deeper
+   * one a full-screen moment sits on. They are the same two near-blacks the
+   * interface was already written in — rgb(18 14 38) and rgb(10 7 24) — but
+   * they were written out by hand in two dozen stylesheets, in four values
+   * nobody could tell apart. Written once here, mixed with `transparent` at
+   * the strength each place needs. `tools/guards/palette.test.ts` is what
+   * stops them being written by hand again.
+   */
+  --c-scrim: #120e26;
+  --c-scrim-deep: #0a0718;
 
   /*
    * Names the scene, viewer and joystick already use. Kept as aliases so the

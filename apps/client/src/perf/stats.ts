@@ -65,6 +65,15 @@ export interface PerfStats {
    */
   cameraDistance: number;
   /**
+   * The nearest raccoon to the camera this frame, in metres, and how solid
+   * the near-camera fade is drawing him, 1 whole and 0 gone. Written only
+   * behind `?debug=1`, and reset each frame by `AdaptiveQuality`. They are
+   * how the fade in `scene/nearFade.ts` is checked from outside: a
+   * screenshot cannot tell a raccoon who dissolved from one who walked away.
+   */
+  nearestRaccoonM: number;
+  nearFadeMin: number;
+  /**
    * The stop on the zoom ladder the camera counts itself at: character,
    * room, building, and the two above them once there is a world to see
    * from up there. The camera spec reads it to check the ladder from
@@ -120,6 +129,8 @@ export const perfStats: PerfStats = {
   bodyHipY: 0,
   bodyToeY: 0,
   cameraDistance: 0,
+  nearestRaccoonM: Infinity,
+  nearFadeMin: 1,
   cameraLevel: 'room',
   cameraYaw: 45,
   facing: 0,

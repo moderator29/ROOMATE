@@ -19,9 +19,13 @@ import { useGameStore, type ActionEvent } from './store.ts';
 /**
  * What each beat sounds like.
  *
- * `approach` is deliberately silent: the button that started the walk has
- * already clicked, and a second sound on the same thumb press reads as a
- * double tap.
+ * `approach` is deliberately silent: the walk is the player's own press
+ * carrying on, and the raccoon's footsteps already answer it.
+ *
+ * The names here are feedback classes, not sound files. Since the founder's
+ * ruling of 9 December a control class is a buzz and no sound at all
+ * (`ui/feedback.ts`), so what a chore is heard in is the voice of the thing
+ * it was done to (`audio/VerbSounds.tsx`).
  */
 const VOICE: Readonly<Record<ActionEvent['kind'], FeedbackKind>> = {
   approach: 'none',

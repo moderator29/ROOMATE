@@ -16,10 +16,14 @@
  *    the bottom bar stayed indigo on a screen that had gone green: a token
  *    swap cannot move a value that was never a token.
  *
- * So: no colour literal in a component stylesheet. Alpha shades of black and
- * white are allowed, because a scrim is a shadow rather than a colour, and
- * `rgb(... / x%)` over the ink is allowed for the same reason. Everything
- * with a hue in it comes from `styles/tokens.css`.
+ * So: no colour literal in a component stylesheet. Alpha shades of true
+ * black and true white are allowed, because those are shadow and highlight
+ * rather than colour. The near-blacks this interface is built on are not:
+ * `rgb(18 14 38 / x%)` and `rgb(10 7 24 / x%)` were written out by hand in
+ * two dozen stylesheets, in four values nobody could tell apart, which is
+ * the same drift in a different notation. They are `--c-scrim` and
+ * `--c-scrim-deep` now, mixed with `transparent` at the strength each place
+ * needs. Everything with a hue in it comes from `styles/tokens.css`.
  */
 
 import { readdirSync, readFileSync, statSync } from 'node:fs';
@@ -64,7 +68,7 @@ const HEX = /#[0-9a-f]{3,8}\b/gi;
 /** `rgb()` or `hsl()` with numbers in it, in either notation. */
 const FUNC = /\b(?:rgba?|hsla?)\(\s*[\d.]+[\s,]/gi;
 
-/** Whether an `rgb()` call is a shade of black or white rather than a hue. */
+/** Whether an `rgb()` call is a true grey rather than a colour of its own. */
 function greyscale(call: string): boolean {
   const inside = call.slice(call.indexOf('(') + 1);
   const parts = inside.split('/')[0]?.trim().split(/[\s,]+/) ?? [];
@@ -72,14 +76,7 @@ function greyscale(call: string): boolean {
   const [r, g, b] = parts.map((n) => Number(n));
   if (r === undefined || g === undefined || b === undefined) return false;
   if (!Number.isFinite(r) || !Number.isFinite(g) || !Number.isFinite(b)) return false;
-  /*
-   * The ink and the shadow under it are the two near-blacks this game is
-   * built on, and both are written with alpha in dozens of shadows. They
-   * are depth, not identity: the same shadow falls in every palette.
-   */
-  const near = (a: number, b2: number, c: number): boolean =>
-    Math.abs(r - a) <= 2 && Math.abs(g - b2) <= 2 && Math.abs(b - c) <= 2;
-  return (r === g && g === b) || near(18, 14, 38) || near(10, 7, 24) || near(12, 9, 26);
+  return r === g && g === b;
 }
 
 /** Every colour call in a stylesheet that is not greyscale or a token. */

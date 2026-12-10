@@ -84,7 +84,7 @@
   padding: var(--s-2);
   border: var(--outline-w) solid var(--c-night-line);
   border-radius: var(--radius-m);
-  background: rgb(18 14 38 / 35%);
+  background: color-mix(in srgb, var(--c-scrim) 35%, transparent);
 }
 
 .dayGrade {

@@ -1,14 +1,16 @@
 /**
- * Other people, on the left edge of the game.
+ * Other people, on the edges of the game.
  *
- * One short row under the top strip, clear of the joystick and the
- * action cluster, so nothing sits over the middle of the screen:
+ * Two pieces, in two corners, because a reading and a control are two
+ * different things and one row of both ran into the middle of the screen:
  *
- * - **the chip** — who else is here, or "Playing offline" with a retry,
- *   or, in the flat with nobody invited, "Play together";
- * - **chat** and the **live microphone**, once there is a room;
- * - **invite**, in the flat, which copies the link to it;
- * - **Send Coin**, only while another raccoon is standing in front of you.
+ * - **the chip**, on the left under the HUD's column — who else is here, or
+ *   "Playing offline" with a retry, or, in the flat with nobody invited,
+ *   "Play together";
+ * - **the keys**, in the top-right corner under the hour — chat and the
+ *   live microphone once there is a room, **invite** in the flat, which
+ *   copies the link to it, and **Send Coin** while another raccoon is
+ *   standing in front of you.
  *
  * Bubbles over heads, the speaking rings and the chat sheet ride along,
  * because they are all part of the same thing: other people being here.
@@ -16,7 +18,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { Coins, Link2, RotateCw, Users, WifiOff } from 'lucide-react';
-import { COIN_SEND, formatCoins, isPrivateFlat, mp } from '@roomate/content';
+import { COIN_SEND, PLAY_BAR, formatCoins, isPrivateFlat, mp } from '@roomate/content';
 import { IconButton } from '../../ui/index.ts';
 import { cx } from '../../ui/cx.ts';
 import { useNet, requestRetry } from '../NetProvider.tsx';
@@ -37,11 +39,6 @@ import { nearestWithin } from './nearest.ts';
 import styles from './play.module.css';
 import '../net.css';
 
-/** How long a toast stays up. */
-const TOAST_MS = 2400;
-/** How often "who is in front of me" is asked again. */
-const NEAR_MS = 250;
-
 export interface PlayNetBarProps {
   /** The camera's focus, which is where the player's own raccoon stands. */
   readonly selfAt: { readonly current: [number, number, number] };
@@ -59,7 +56,7 @@ function useInFront(selfAt: PlayNetBarProps['selfAt']): string | null {
       });
       const [x, , z] = selfAt.current;
       setInFront(nearestWithin({ x, z }, spots, COIN_SEND.reachMetres));
-    }, NEAR_MS);
+    }, PLAY_BAR.nearMs);
     return () => clearInterval(timer);
   }, [net, selfAt]);
   return inFront;
@@ -70,7 +67,7 @@ function Toasts(): React.JSX.Element {
   const dropToast = useNetStore((s) => s.dropToast);
   useEffect(() => {
     if (toasts.length === 0) return undefined;
-    const timers = toasts.map((toast) => setTimeout(() => dropToast(toast.id), TOAST_MS));
+    const timers = toasts.map((toast) => setTimeout(() => dropToast(toast.id), PLAY_BAR.toastMs));
     return () => {
       for (const timer of timers) clearTimeout(timer);
     };
@@ -190,33 +187,39 @@ export function PlayNetBar({ selfAt }: PlayNetBarProps): React.JSX.Element {
   return (
     <>
       {connected ? <Live selfAt={selfAt} /> : null}
+      {/* Who else is here: a reading, in the left column's slot. */}
       <div className={cx(styles.bar, inFlat ? null : styles.barHigh)} data-testid="play-net">
         {chip}
-        {connected ? (
-          <>
-            <ChatButton />
-            <LiveMicButton />
-            {inFlat ? (
-              <IconButton
-                icon={<Link2 size={20} aria-hidden />}
-                label={mp('invite.copy')}
-                onClick={invite}
-                disabled={code === ''}
-                testId="copy-invite"
-              />
-            ) : null}
-            {inFront === null ? null : (
-              <IconButton
-                icon={<Coins size={20} aria-hidden />}
-                label={mp('coin.prompt', { name: frontName })}
-                onClick={() => setCoinTo(inFront)}
-                tone="gold"
-                testId="coin-open"
-              />
-            )}
-          </>
-        ) : null}
       </div>
+      {/*
+        Talking, inviting and paying, in the top-right corner under the hour:
+        controls live in the corners and nothing stands in the middle of the
+        room. Two to a row, so four keys are a block rather than a rail.
+      */}
+      {connected ? (
+        <div className={styles.keys} data-testid="play-net-keys">
+          <ChatButton />
+          <LiveMicButton />
+          {inFlat ? (
+            <IconButton
+              icon={<Link2 size={20} aria-hidden />}
+              label={mp('invite.copy')}
+              onClick={invite}
+              disabled={code === ''}
+              testId="copy-invite"
+            />
+          ) : null}
+          {inFront === null ? null : (
+            <IconButton
+              icon={<Coins size={20} aria-hidden />}
+              label={mp('coin.prompt', { name: frontName })}
+              onClick={() => setCoinTo(inFront)}
+              tone="gold"
+              testId="coin-open"
+            />
+          )}
+        </div>
+      ) : null}
       {connected ? (
         <>
           <LiveRings selfAt={selfAt} />

@@ -1,5 +1,17 @@
 /*
- * Other people, on the left edge: one row under the top strip.
+ * Other people, on the edges of the game.
+ *
+ * Two pieces, because they are two jobs and a phone held sideways has no
+ * room for one row holding both: the chip, which is a *reading* of who else
+ * is here, sits on the left under the HUD's top-left column; the keys that
+ * do something about it — chat, the microphone, the invite and Send Coin —
+ * sit in the top-right corner under the clock.
+ *
+ * They used to be one row, which at 844x390 ran to x=365 with the Coin key
+ * standing beside the player's own raccoon. The founder's ruling of 9
+ * December: controls live in the corners and nothing sits over the middle
+ * of the screen.
+ *
  * Every colour, size and duration is a token from styles/tokens.css.
  */
 
@@ -15,7 +27,9 @@
   display: flex;
   align-items: center;
   gap: var(--s-2);
-  max-width: calc(50vw - var(--s-3));
+  /* The left quarter is the HUD's; the middle half of the screen is the game. */
+  max-width: calc(25vw - var(--s-3));
+  overflow: hidden;
   animation: barIn var(--dur-base) var(--ease);
 }
 
@@ -29,6 +43,44 @@
 /* Out of the flat, with nothing published, the row takes the top corner. */
 .barHigh {
   top: var(--hud-left-end, calc(var(--safe-top) + var(--s-3)));
+}
+
+/*
+ * The keys, in the top-right corner under the hour and the purse: two to a
+ * row, filling from the screen edge inwards, so four of them are a square
+ * block in the corner rather than a rail across the top of the room. There
+ * are never more than four — chat, microphone, invite, Send Coin — so the
+ * block is 96px of the 211px corner and clear of both thumbs.
+ */
+.keys {
+  position: absolute;
+  top: calc(var(--safe-top) + var(--s-2) + var(--touch-min) + var(--s-2));
+  right: calc(var(--safe-right) + var(--s-3));
+  z-index: 40;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--s-2);
+  width: calc(var(--touch-min) * 2 + var(--s-2));
+  animation: barIn var(--dur-base) var(--ease);
+}
+
+/*
+ * One thing on screen at a time. While the place names itself on arrival,
+ * and while somebody is at the door, the row and the keys step aside rather
+ * than being read through the thing that matters.
+ */
+:global(html):has([data-testid='place-title']) .bar,
+:global(html):has([data-testid='place-title']) .keys,
+:global(html):has([data-testid='confrontation']) .bar,
+:global(html):has([data-testid='confrontation']) .keys {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.bar,
+.keys {
+  transition: opacity var(--dur-base) var(--ease);
 }
 
 .chip {
@@ -45,6 +97,7 @@
   font-family: var(--font-display);
   font-size: var(--t-small);
   white-space: nowrap;
+  overflow: hidden;
 }
 
 .chipButton {
@@ -85,7 +138,7 @@
 
 .dotWait {
   background: var(--c-gold);
-  animation: pulse 1.2s var(--ease) infinite alternate;
+  animation: pulse var(--dur-pulse) var(--ease) infinite alternate;
 }
 
 /* --- Send Coin ------------------------------------------------------------ */

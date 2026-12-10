@@ -72,7 +72,7 @@
   min-height: var(--touch-min);
   border: var(--outline-w) solid var(--c-night-line);
   border-radius: var(--radius-m);
-  background: rgb(18 14 38 / 35%);
+  background: color-mix(in srgb, var(--c-scrim) 35%, transparent);
 }
 
 .dayIcon {
@@ -148,7 +148,7 @@
   padding: var(--s-3);
   border: var(--outline-w) solid var(--c-night-line);
   border-radius: var(--radius-m);
-  background: rgb(18 14 38 / 35%);
+  background: color-mix(in srgb, var(--c-scrim) 35%, transparent);
 }
 
 .criterionIcon {
@@ -199,7 +199,7 @@
   min-height: var(--touch-min);
   border: var(--outline-w) solid var(--c-night-line);
   border-radius: var(--radius-m);
-  background: rgb(18 14 38 / 35%);
+  background: color-mix(in srgb, var(--c-scrim) 35%, transparent);
 }
 
 .rowYou {

@@ -31,11 +31,11 @@
     radial-gradient(ellipse 78% 34% at 50% 52%, color-mix(in srgb, var(--c-gold) 16%, transparent), transparent 72%),
     linear-gradient(
       180deg,
-      rgb(18 14 38 / 88%) 0%,
-      rgb(18 14 38 / 46%) 26%,
+      color-mix(in srgb, var(--c-scrim) 88%, transparent) 0%,
+      color-mix(in srgb, var(--c-scrim) 46%, transparent) 26%,
       color-mix(in srgb, var(--c-night-deep) 30%, transparent) 50%,
-      rgb(18 14 38 / 78%) 78%,
-      rgb(18 14 38 / 96%) 100%
+      color-mix(in srgb, var(--c-scrim) 78%, transparent) 78%,
+      color-mix(in srgb, var(--c-scrim) 96%, transparent) 100%
     );
 }
 
@@ -44,7 +44,7 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: radial-gradient(ellipse 86% 64% at 50% 48%, transparent 44%, rgb(10 7 24 / 72%) 100%);
+  background: radial-gradient(ellipse 86% 64% at 50% 48%, transparent 44%, color-mix(in srgb, var(--c-scrim) 72%, transparent) 100%);
 }
 
 /*
@@ -65,7 +65,7 @@
   position: relative;
   z-index: 1;
   width: min(340px, 86vw);
-  filter: drop-shadow(0 10px 22px rgb(10 7 24 / 70%));
+  filter: drop-shadow(0 10px 22px color-mix(in srgb, var(--c-scrim) 70%, transparent));
   animation: drop 700ms var(--ease) backwards;
 }
 
@@ -105,7 +105,7 @@
   flex-direction: column;
   align-self: stretch;
   width: min(360px, 92vw);
-  filter: drop-shadow(0 18px 26px rgb(10 7 24 / 62%));
+  filter: drop-shadow(0 18px 26px color-mix(in srgb, var(--c-scrim) 62%, transparent));
 }
 
 .heroFloor {
@@ -118,8 +118,8 @@
   border-radius: 50%;
   background: radial-gradient(
     ellipse at center,
-    rgb(10 7 24 / 78%) 10%,
-    rgb(10 7 24 / 34%) 46%,
+    color-mix(in srgb, var(--c-scrim) 78%, transparent) 10%,
+    color-mix(in srgb, var(--c-scrim) 34%, transparent) 46%,
     transparent 72%
   );
   pointer-events: none;
@@ -143,8 +143,8 @@
   letter-spacing: 0.06em;
   color: var(--c-cream);
   text-shadow:
-    0 2px 0 rgb(18 14 38 / 85%),
-    0 6px 18px rgb(10 7 24 / 80%);
+    0 2px 0 color-mix(in srgb, var(--c-scrim) 85%, transparent),
+    0 6px 18px color-mix(in srgb, var(--c-scrim) 80%, transparent);
   text-align: center;
 }
 
@@ -157,7 +157,7 @@
   width: 180px;
   height: 10px;
   color: var(--c-gold);
-  filter: drop-shadow(0 2px 6px rgb(10 7 24 / 70%));
+  filter: drop-shadow(0 2px 6px color-mix(in srgb, var(--c-scrim) 70%, transparent));
 }
 
 .actions {
@@ -191,7 +191,7 @@
   padding: var(--s-2);
   border-radius: var(--radius-m);
   color: var(--c-cream);
-  text-shadow: 0 2px 8px rgb(10 7 24 / 80%);
+  text-shadow: 0 2px 8px color-mix(in srgb, var(--c-scrim) 80%, transparent);
   transition:
     transform var(--dur-fast) var(--ease),
     color var(--dur-fast) var(--ease);
@@ -210,7 +210,7 @@
 
 .iconButton .glyph {
   color: var(--c-gold);
-  filter: drop-shadow(0 2px 6px rgb(10 7 24 / 70%));
+  filter: drop-shadow(0 2px 6px color-mix(in srgb, var(--c-scrim) 70%, transparent));
 }
 
 .iconLabel {

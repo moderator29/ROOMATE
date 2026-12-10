@@ -10,7 +10,7 @@
 
 import { useEffect, useState } from 'react';
 import { COIN_SEND, formatCoins, mp } from '@roomate/content';
-import { Button, Sheet } from '../../ui/index.ts';
+import { Button, Sheet, feedback } from '../../ui/index.ts';
 import { useNet } from '../NetProvider.tsx';
 import { useNetStore } from '../store.ts';
 import { supabase } from '../../lib/supabase.ts';
@@ -49,6 +49,9 @@ export function SendCoinSheet({ to, name, onClose }: SendCoinSheetProps): React.
     useNetStore.getState().setCoinResult(null);
     setWaiting(null);
     if (result.ok) {
+      // The money landing, not the button: the coin plays once the server
+      // says it moved.
+      feedback('coin');
       useNetStore
         .getState()
         .pushToast(mp('coin.sent', { amount: formatCoins(result.amountMinor), name }), 'good');
@@ -86,7 +89,13 @@ export function SendCoinSheet({ to, name, onClose }: SendCoinSheetProps): React.
               disabled={waiting !== null}
               loading={waiting !== null}
               loadingLabel={mp('coin.sending')}
-              feedback="coin"
+              /*
+               * A button answers the thumb and nothing else (the founder's
+               * ruling of 9 December). The coin is the money landing, so it
+               * is played once the server says the send went through, below,
+               * rather than on the press that might still be refused.
+               */
+              feedback="tap"
               testId={`coin-send-${String(amount)}`}
             >
               {formatCoins(amount)}

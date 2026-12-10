@@ -61,17 +61,10 @@ type Shape = {
 
 /** Which file and channel each name uses. The level comes from content. */
 const SHAPES: Readonly<Record<SoundId, Shape>> = {
-  // --- The interface.
-  tap: { file: 'tap', channel: 'sfx' },
-  select: { file: 'select', channel: 'sfx' },
-  confirm: { file: 'confirm', channel: 'sfx' },
-  cancel: { file: 'cancel', channel: 'sfx' },
+  // --- The interface: what is left of it once the buttons went quiet.
   error: { file: 'error', channel: 'sfx' },
   success: { file: 'success', channel: 'sfx' },
   goal: { file: 'goal', channel: 'sfx' },
-  toast: { file: 'toast', channel: 'sfx' },
-  sheetOpen: { file: 'sheet-open', channel: 'sfx' },
-  sheetClose: { file: 'sheet-close', channel: 'sfx' },
   needLow: { file: 'need-low', channel: 'sfx' },
   emote: { file: 'emote', channel: 'sfx' },
   hour: { file: 'hour', channel: 'sfx' },

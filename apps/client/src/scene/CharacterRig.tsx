@@ -11,12 +11,22 @@
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { useAnimations, useGLTF } from '@react-three/drei';
-import { MathUtils, Mesh, Vector3, type AnimationAction, type Group, type Object3D } from 'three';
+import {
+  MathUtils,
+  Mesh,
+  Vector3,
+  type AnimationAction,
+  type MeshStandardMaterial,
+  type Group,
+  type Object3D,
+} from 'three';
 import { clone as cloneSkeleton } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import {
   BODY_FEEL,
+  CUTAWAY,
   DEFAULT_BUILD,
   MOVEMENT,
+  NEAR_FADE,
   PALETTE,
   REST,
   LOOK_SCALE,
@@ -43,7 +53,11 @@ import type { AnimHint, GestureKind, Outfit } from '@roomate/content';
 import { WornItems } from './WornItems.tsx';
 import { CarriedThing } from './CarriedThing.tsx';
 import { applyLife, createLifeState, resolveLifeRig } from './motionLife.ts';
+import { nearFadeAt, ownMaterials } from './nearFade.ts';
 import { ClipPose } from './clipPose.ts';
+
+/** Scratch for the near-camera fade, so no frame allocates a vector. */
+const nearPoint = new Vector3();
 
 /** Frames to let the mixer pose the skeleton before measuring it. */
 const SEAT_AFTER_FRAMES = 3;
@@ -125,6 +139,7 @@ function GlbRig({
   const seated = useRef(false);
   const framesSeen = useRef(0);
   const renderer = useThree((state) => state.gl);
+  const camera = useThree((state) => state.camera);
   const gltf = useGLTF(url);
   const { actions } = useAnimations(gltf.animations, wrapper);
   const current = useRef<Pose>('idle');
@@ -145,6 +160,9 @@ function GlbRig({
   const spineHold = useRef(0);
   /** Seconds the current held pose has been held. See `holdFor`. */
   const held = useRef(0);
+  /** This raccoon's own materials, and how solid he is drawn, 0 to 1. */
+  const fading = useRef<readonly MeshStandardMaterial[]>([]);
+  const solid = useRef(1);
 
   // Each raccoon needs its own copy of the scene graph, or two players
   // sharing a character would share one skeleton and animate as one.
@@ -217,6 +235,17 @@ function GlbRig({
       child.castShadow = true;
       child.receiveShadow = true;
     });
+    /*
+     * After the tuning, because the copies inherit it: this raccoon's own
+     * materials, so walking in front of the camera fades him and not every
+     * other raccoon wearing the same model. See `nearFade.ts`.
+     */
+    const own = ownMaterials(scene);
+    fading.current = own;
+    return () => {
+      fading.current = [];
+      for (const material of own) material.dispose();
+    };
   }, [scene, renderer, characterId]);
 
   /**
@@ -247,6 +276,23 @@ function GlbRig({
   useFrame((_, delta) => {
     const group = wrapper.current;
     if (!group) return;
+
+    /*
+     * Thin him out if he is standing between the camera and the room. The
+     * chest is the measuring point, the same height the cutaway tube aims
+     * at, so a raccoon is judged by where his body is rather than by his
+     * feet. The step is eased so a walk-past dithers rather than blinks.
+     */
+    group.getWorldPosition(nearPoint);
+    nearPoint.y += CUTAWAY.eye;
+    const fromCamera = camera.position.distanceTo(nearPoint);
+    const ease = Math.min(1, (delta * 1000) / NEAR_FADE.easeMs);
+    solid.current += (nearFadeAt(fromCamera) - solid.current) * ease;
+    for (const material of fading.current) material.opacity = solid.current;
+    if (debugEnabled()) {
+      perfStats.nearestRaccoonM = Math.min(perfStats.nearestRaccoonM, fromCamera);
+      perfStats.nearFadeMin = Math.min(perfStats.nearFadeMin, solid.current);
+    }
 
     // Seat the model once the mixer has actually posed the skeleton. A
     // skinning-aware bounding box read before the first clip has been applied

@@ -39,12 +39,12 @@
   /* The room stays visible in the middle; the controls under the edges
      go quiet while somebody is talking to you. */
   background:
-    linear-gradient(to top, rgb(10 7 26 / 82%) 0%, rgb(10 7 26 / 0%) 55%),
+    linear-gradient(to top, color-mix(in srgb, var(--c-scrim) 82%, transparent) 0%, color-mix(in srgb, var(--c-scrim) 0%, transparent) 55%),
     radial-gradient(
       120% 90% at 50% 40%,
-      rgb(10 7 26 / 48%) 0%,
-      rgb(10 7 26 / 60%) 55%,
-      rgb(10 7 26 / 85%) 100%
+      color-mix(in srgb, var(--c-scrim) 48%, transparent) 0%,
+      color-mix(in srgb, var(--c-scrim) 60%, transparent) 55%,
+      color-mix(in srgb, var(--c-scrim) 85%, transparent) 100%
     );
 }
 
@@ -61,7 +61,7 @@
 
 .portrait {
   display: block;
-  filter: drop-shadow(0 6px 0 rgb(10 7 26 / 45%));
+  filter: drop-shadow(0 6px 0 color-mix(in srgb, var(--c-scrim) 45%, transparent));
   animation: step var(--dur-base) var(--ease) backwards;
 }
 
@@ -108,7 +108,7 @@
   padding: var(--s-3);
   border: var(--outline-w) solid var(--c-night-edge);
   border-radius: var(--radius-l);
-  background: rgb(18 14 38 / 88%);
+  background: color-mix(in srgb, var(--c-scrim) 88%, transparent);
   box-shadow: var(--shadow-card);
 }
 

@@ -154,14 +154,15 @@ function duckMusic(): void {
  * is exactly the case that starts it suspended and silent.
  *
  * So: build a Howl here, while the gesture is still live, and resume the
- * context that creates. Only then is anything unlocked. The tap sound,
- * because it is the smallest file in the set and the tap that unlocked the
- * audio usually wants to hear itself.
+ * context that creates. Only then is anything unlocked. The light switch,
+ * because it is the smallest file in the set; it is built, never played.
+ * (It used to be the tap sound, which went with the rest of the button
+ * noises on 10 December — a button has no sound of its own.)
  */
 export async function unlockAudio(): Promise<boolean> {
   if (unlocked) return true;
   // Forces the context into existence, inside the gesture.
-  howlFor('tap');
+  howlFor('switchFlick');
   const context = audioContext();
   if (context === null) {
     // No Web Audio at all: Howler has fallen back to HTML5 audio, which has

@@ -15,6 +15,7 @@ import { useNet, type RemoteRaccoon } from './NetProvider.tsx';
 import { useNetStore } from './store.ts';
 import { Nameplate } from './Nameplate.tsx';
 import { useChatStore } from '../hud/chat/chatStore.ts';
+import { useLiveVoiceOn } from '../hud/chat/livePrefs.ts';
 import { getCharacter } from '@roomate/content';
 
 function RemoteRaccoonView({
@@ -68,7 +69,7 @@ export function RemoteRaccoons(): React.JSX.Element {
   const roommates = useNetStore((state) => state.roommates);
   const muted = useNetStore((state) => state.muted);
   const speaking = useChatStore((state) => state.speaking);
-  const hearLive = useChatStore((state) => state.prefs.live);
+  const hearLive = useLiveVoiceOn();
   const bubbles = useChatStore((state) => state.bubbles);
   const liveOf = (id: string, micOn: boolean): 'open' | 'speaking' | undefined => {
     if (!hearLive || !micOn || muted.includes(id)) return undefined;

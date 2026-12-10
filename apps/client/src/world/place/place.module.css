@@ -5,6 +5,11 @@
  * the street there is no HUD, so the place names itself the same way: a short
  * line at the top, once, then out of the way. It is never a loading screen
  * and it never sits there for a player to read twice.
+ *
+ * One panel, both lines. The second line used to be set on nothing at all,
+ * so on arrival it was read through a nameplate and the keys in the corner.
+ * Everything else on screen stands down while this is up — see
+ * `net/play/play.module.css` and `hud/hud.module.css`.
  */
 
 .title {
@@ -14,17 +19,25 @@
   left: 0;
   z-index: 5;
   display: grid;
-  gap: 2px;
   justify-items: center;
   pointer-events: none;
   text-align: center;
   animation: placeIn var(--dur-slow) var(--ease);
 }
 
+.panel {
+  display: grid;
+  gap: 2px;
+  justify-items: center;
+  max-width: min(360px, 82vw);
+  padding: var(--s-2) var(--s-4);
+  border: var(--outline-w) solid var(--c-ink);
+  border-radius: var(--radius-l);
+  background: color-mix(in srgb, var(--c-night-deep) 86%, transparent);
+  box-shadow: 0 var(--lip-h) 0 var(--c-ink);
+}
+
 .name {
-  padding: var(--s-1) var(--s-4);
-  border-radius: var(--radius-pill);
-  background: color-mix(in srgb, var(--c-night-deep) 72%, transparent);
   color: var(--c-cream);
   font-family: var(--font-display);
   font-size: var(--t-heading);
@@ -32,11 +45,9 @@
 }
 
 .line {
-  max-width: min(320px, 82vw);
   color: var(--c-cream-soft);
   font-family: var(--font-text);
   font-size: var(--t-small);
-  text-shadow: 0 1px 3px rgb(10 7 24 / 80%);
 }
 
 @keyframes placeIn {

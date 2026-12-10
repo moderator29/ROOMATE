@@ -565,6 +565,12 @@ test.describe('HUD layout', () => {
   test('the connected bar keeps to the corners too', async ({ page }) => {
     const viewport = page.viewportSize();
     if (!viewport) throw new Error('This spec needs a fixed viewport.');
+    /*
+     * A phone held upright gets the card asking for it to be turned
+     * (CLAUDE.md §3), and that card takes the taps this test needs. There
+     * is no layout to measure behind it.
+     */
+    test.skip(viewport.height > viewport.width, 'Upright gets the rotate card.');
     await openFlat(page, 'left');
     await page.getByTestId('play-together').click();
     const chip = page.getByTestId('net-here');

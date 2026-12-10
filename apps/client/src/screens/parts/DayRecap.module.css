@@ -298,7 +298,7 @@
   gap: var(--s-2);
   padding: var(--s-1) var(--s-2);
   border-radius: var(--radius-s);
-  background: rgb(18 14 38 / 45%);
+  background: color-mix(in srgb, var(--c-scrim) 45%, transparent);
   font-size: var(--t-small);
 }
 

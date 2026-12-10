@@ -77,6 +77,29 @@
   pointer-events: auto;
 }
 
+/*
+ * One thing on screen at a time (the founder, 9 December).
+ *
+ * Somebody at the door takes the whole room, so the left column — the
+ * household card, the quest and the rent alert — stands down rather than
+ * being read through the landlord's shoulder. The same goes for the
+ * nameplates while a place is naming itself on arrival.
+ */
+:global(html):has([data-testid='confrontation']) .topLeft,
+:global(html):has([data-testid='confrontation']) .plateLayer,
+:global(html):has([data-testid='place-title']) .plateLayer {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.topLeft {
+  transition: opacity var(--dur-base) var(--ease);
+}
+
+.hud > .plateLayer {
+  transition: opacity var(--dur-base) var(--ease);
+}
+
 .status {
   display: grid;
   gap: var(--s-1);

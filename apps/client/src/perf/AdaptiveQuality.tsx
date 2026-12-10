@@ -87,6 +87,10 @@ export function AdaptiveQuality(): null {
   useFrame(() => {
     frames.current += 1;
     perfStats.frames += 1;
+    // The rigs write these as a running minimum over the frame; somebody has
+    // to open the frame for them. See `scene/nearFade.ts`.
+    perfStats.nearestRaccoonM = Infinity;
+    perfStats.nearFadeMin = 1;
     const now = performance.now();
     const elapsed = now - sampleStart.current;
     if (elapsed < SAMPLE_MS) return;

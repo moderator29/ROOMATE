@@ -16,17 +16,16 @@
 
 /** The names the game plays. One per file, or per set of takes. */
 export const AUDIO_LEVELS = {
-  // --- The interface. Quiet: it fires on every thumb press.
-  tap: 0.5,
-  select: 0.45,
-  confirm: 0.5,
-  cancel: 0.4,
+  /*
+   * The interface. Short: since the founder's ruling of 9 December a button
+   * answers the thumb with a buzz and no sound, so the clicks, the chimes
+   * and the sheet whooshes are gone. What is left here either happens in the
+   * game (a need running out, the hour turning, a day being graded) or is a
+   * refusal, which a player must hear.
+   */
   error: 0.55,
   success: 0.5,
   goal: 0.6,
-  toast: 0.35,
-  sheetOpen: 0.4,
-  sheetClose: 0.34,
   needLow: 0.4,
   emote: 0.5,
   hour: 0.34,
@@ -155,8 +154,6 @@ export type AudioLevelName = keyof typeof AUDIO_LEVELS;
  * more for the same effect than pitch alone.
  */
 export const AUDIO_PITCH_SPREAD = {
-  tap: 0.04,
-  select: 0.04,
   coin: 0.06,
   emote: 0.08,
   pickUp: 0.08,

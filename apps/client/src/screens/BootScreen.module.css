@@ -28,7 +28,7 @@
   height: 14px;
   border: var(--outline-w) solid var(--c-ink);
   border-radius: var(--radius-pill);
-  background: rgb(18 14 38 / 80%);
+  background: color-mix(in srgb, var(--c-scrim) 80%, transparent);
   overflow: hidden;
   animation: arrive 760ms var(--ease) 180ms backwards;
 }

@@ -42,10 +42,10 @@
   inset: 0;
   background: linear-gradient(
     180deg,
-    rgb(18 14 38 / 72%) 0%,
-    rgb(18 14 38 / 30%) 34%,
-    rgb(18 14 38 / 34%) 64%,
-    rgb(18 14 38 / 88%) 100%
+    color-mix(in srgb, var(--c-scrim) 72%, transparent) 0%,
+    color-mix(in srgb, var(--c-scrim) 30%, transparent) 34%,
+    color-mix(in srgb, var(--c-scrim) 34%, transparent) 64%,
+    color-mix(in srgb, var(--c-scrim) 88%, transparent) 100%
   );
 }
 
@@ -70,13 +70,13 @@
   font-size: var(--t-heading);
   font-weight: 700;
   color: var(--c-cream);
-  text-shadow: 0 2px 6px rgb(18 14 38 / 90%);
+  text-shadow: 0 2px 6px color-mix(in srgb, var(--c-scrim) 90%, transparent);
 }
 
 .bannerSub {
   font-size: var(--t-small);
   color: var(--c-cream-soft);
-  text-shadow: 0 2px 6px rgb(18 14 38 / 90%);
+  text-shadow: 0 2px 6px color-mix(in srgb, var(--c-scrim) 90%, transparent);
 }
 
 .bannerMark {
@@ -112,7 +112,7 @@
   display: grid;
   place-items: center;
   opacity: 0.9;
-  filter: drop-shadow(0 2px 0 rgb(18 14 38 / 35%));
+  filter: drop-shadow(0 2px 0 color-mix(in srgb, var(--c-scrim) 35%, transparent));
 }
 
 /*

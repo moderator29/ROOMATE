@@ -3158,3 +3158,239 @@ with every drawn mark on it, and one test walking it, would make the
   HUD bar; the counter, lift and drive clusters could use it too, so every
   corner control is the same key. Small. **Waiting.**
 
+
+## 2026-12-10 — from the generalist builder lane
+
+- **A camera cut that can see a shopfront.** The whole Mend front had to be
+  built under three metres because the fixed 27-degree pitch at seven
+  metres tops the frame out about two metres above the paving. Every
+  signed building in town will hit the same ceiling. A named vantage could
+  carry a pitch and a distance of its own (a step back and a few degrees
+  up when you stand at a door), so fronts can be built at a human scale
+  instead of crouched. Medium, touches the camera. **Waiting.**
+- **`ownFront` as the general rule for landmarks.** The Mend now keeps the
+  rolled trees, lamps, benches and parked cars off a measured box in front
+  of its door. Every landmark with a hand-drawn front wants the same box,
+  and the dice still fall the same way because the skip happens after the
+  draws. Small, and it is already written — it only needs the other
+  landmarks to declare their boxes. **Waiting.**
+- **A front-dressing audit shot per landmark.** `mend-shots.spec.ts` proves
+  one door. A loop over every `?at=` vantage, writing a frame and its
+  draw-call count, would have caught the tree in the Mend's doorway the day
+  it was rolled. Small. **Waiting.**
+- **The notice should show what is owed, broken down.** `rentArrears` now
+  returns missed days and fees separately, but the screen still shows one
+  number. Two lines ("three days of rent, one late fee") make the late-fee
+  rule legible instead of mysterious. Small. **Waiting.**
+- **A content-only lint rule.** Finding 22 keeps coming back because
+  nothing stops a tuning number being typed into a system file. An ESLint
+  rule banning bare numeric literals outside a small allowlist in
+  `packages/sim` and `apps/client/src/world` would hold the line. Medium.
+  **Waiting.**
+
+## 2026-12-10 — what to take from the founder's fifteen screens
+
+Sent on 10 December and read as **flows and interface density, never art**
+(`CLAUDE.md` §5 is unchanged, and the games are not named anywhere in this
+repo). Across the fifteen, four habits keep repeating, and all four are
+things we do not do yet:
+
+1. **Every list of people is a grid of faces, not a column of names.** A
+   face, a status dot, one line of what they are doing, and one key that
+   acts — all inside a tile a thumb can hit.
+2. **Status is a live reading, not a label.** Counts beside each group
+   heading ("Online 4", "Away 2"), so the screen tells you how busy the
+   world is before you read a single row.
+3. **Setting something up is one panel of rows, then one big confirm.** The
+   choices sit together, the commit key is the only loud thing on screen.
+4. **A world you can go to is drawn, never described.** Pins on ground, a
+   card on the pin, a rail of the places you care about.
+
+### Our Friends screen against their presence lists
+
+Today `FriendsScreen.tsx` is three stacked rows of flatmates with a bond
+meter each, and a sheet behind each one. It reads as a settings page. Their
+presence lists do four things ours does not:
+
+- **Tabs across the top that change the population, not the sort:** Nearby /
+  Flatmates / Recent / Everyone. Ours only ever shows the household, so a
+  player who just met somebody on the street has nowhere to find them again.
+  **This is the gap that matters most** — the whole "see who that is" chain
+  below dead-ends without a Recent tab.
+- **A tile, not a row.** Face, short name, status dot, one line ("At the
+  laundromat", "Asleep"), and a single key on the right (add, message,
+  invite). At 844x390 a 2-column grid of 44px-tall tiles fits six without
+  scrolling; our rows fit three.
+- **A count on every group heading.** "Nearby 3" tells you the street is
+  worth walking down.
+- **A join-by-code key living in the same screen as the list**, not behind a
+  separate sheet. Ours is in the invite sheet; theirs sits beside the people,
+  which is where a player looks for it.
+
+Size: medium. It is a rebuild of one screen plus a Recent-players store.
+
+### Our "Play together" flow against their session setup
+
+Ours is a sheet: a button that opens your flat, a four-letter code, a share
+key, and a join field. It works, and it is thin. Theirs is a **lobby**: a
+crew roster with empty "Invite a friend" slots you can see before anybody
+fills them, a settings panel of three or four rows beside it, and one big
+confirm key.
+
+What is worth taking, in order of value:
+
+- **Empty slots drawn as slots.** Three outlined raccoon-shaped slots that
+  say the flat holds four. A player understands the size of the thing
+  instantly, and the invite key stops being abstract.
+- **The code and the share key live under the roster**, so one panel answers
+  both "who is in" and "how do I get someone in".
+- **One loud confirm.** Today opening the flat and sharing the link are two
+  equally weighted keys. One of them should be the only gold key on screen.
+- **A microphone row in the setup, not a floating key.** Their lobby settles
+  the mic before the session starts; ours asks mid-game with a key in the
+  corner. Worth considering once the live-voice work lands.
+
+Size: medium, and it does not change the protocol — it is the same open /
+code / join underneath.
+
+### Our Map against their drawn map
+
+Honest reading first: **our map is already drawn.** `MapPlan.tsx` renders an
+SVG in world units, pins and names on water, with a head count on busy
+places. That is the right shape and it was built against the right
+reference. What theirs has that ours does not:
+
+- **A card that opens on the pin itself**, not a sheet over the map. Tap a
+  place, a small card unfolds beside the pin with its name, who is there,
+  what it costs to reach and one Go key. The map stays visible underneath,
+  which is the whole point of having drawn it.
+- **A rail along the bottom-left of the places you care about** — your flat,
+  where you were last, where a flatmate is now — so travelling somewhere
+  familiar is one tap and never needs the map read at all.
+- **The commit key in the bottom-right corner**, away from the card, so the
+  map's middle is never covered. (This is also `CLAUDE.md` §3: nothing over
+  the middle.)
+- **Density.** Theirs shows a dozen pins at once with pin art that differs
+  per place type. Ours shows the level you are in. A silhouette per place
+  kind (home, shop, work, transit) would let a player navigate on shape.
+
+Size: the pin card and the rail are small-to-medium each; per-place pin art
+is a content job, not a code one.
+
+### What I would do first, if asked
+
+The Recent-players tab on Friends. It is the smallest of the three and it
+unblocks everything in the next section.
+
+## 2026-12-10 — see who that is, find out, talk or bring them
+
+The founder's chat brief, 10 December, with two screens of a stranger-chat
+site. **Written as a flow, not built** — `apps/client/src/hud/chat/**` is
+held by the live-voice work, and nothing below has been coded. What the
+screens actually gave us, stripped of their art: one column of bubbles,
+other person pale on the left, your own in a warm fill on the right,
+rounded-square bubbles, a live count in the header, and a single pinned row
+at the bottom holding leave / field / send. That is the shape; the colours,
+wording and name are ours and theirs stays theirs.
+
+One chain, four parts: **see who that is → find out about them → talk to
+them or bring them with you.**
+
+### Part 1 — a short name over every raccoon
+
+The drawing is the easy half. The rule is the hard half.
+
+- **Derived, never typed.** The short name is cut from the name the player
+  already chose. A second free-text field is a second thing to moderate, and
+  we would be moderating it on a 390-pixel plate where nobody can report it.
+- **The cut.** First word of the full name; if it is longer than eight
+  characters, cut to eight. Eight is what fits a plate at 844x390 without
+  the plate growing wider than the raccoon.
+- **Rude by accident is the real risk.** Cutting a clean word can produce a
+  dirty one. So the derived string goes through the same filter the full
+  name passed at creation, and if the cut is blocked the cut steps out one
+  character at a time until it is clean. If nothing is clean, the plate
+  falls back to the first two characters and the player is asked to pick
+  another name at creation — the check belongs at creation, where it can be
+  fixed, not in the world, where it cannot.
+- **Collisions in view.** Two "Bandit"s on one street is confusing and a
+  number beside a name looks like a database. The rule I would use: while
+  both are drawn, both plates grow by one character of the full name until
+  they differ. Truly identical full names: the nearer keeps the short name
+  and the farther shows its raccoon's own colour as a dot on the plate. This
+  is the one bit I would want the founder to look at before it is built.
+- **Plates obey what we already fixed today.** Rounded square, never a
+  capsule; hidden behind a place title and during a confrontation; faded
+  with the near-camera fade so a plate never sits in the middle of the room.
+
+### Part 2 — tap a raccoon, get a card
+
+One card, two halves, and the split is the point: **facts about a character
+are not facts about a person.**
+
+- **The character half:** their raccoon drawn properly, their outfit, their
+  level, days survived, the flat they live in. True of townsfolk too.
+- **The person half:** short name, full name, player or townsperson, and
+  whether you have met before and when.
+- **A townsperson's card has no person half at all** and no message or
+  invite key. That difference is what teaches a player, in one tap, that the
+  raccoon beside them is somebody real — which is the whole brief in
+  `docs/FEEL.md` §12.
+- **Two keys across the bottom: Message and Invite.** Invite is the existing
+  flat-code flow with the code already filled in.
+- **Safety sits on the card, not in a menu three taps deep.** Mute, Block,
+  Report: one tap each, in a quieter row under the two keys.
+
+### Part 3 — the chat sheet
+
+- **A side sheet, from the right.** `CLAUDE.md` §3 — a landscape phone is
+  390 tall and a bottom sheet eats the horizon. About 320px wide at 844x390,
+  so the room stays visible beside it and the player can still see who they
+  are talking to.
+- **One column of bubbles.** Theirs pale on the left, yours in the game's
+  gold on the right, rounded squares, no tails, no avatars repeated on every
+  bubble — the plate above their head is already the avatar.
+- **Header: who, and one live reading.** Their short name, and the same
+  "3 others here" count the online chip carries, so the sheet knows the
+  world is populated.
+- **One pinned row at the bottom: leave, field, send.** Leave closes the
+  sheet (it does not block). Send is a rounded-square key, gold, and makes
+  no sound of its own.
+- **One open conversation at a time.** Opening a second replaces the first.
+
+### Part 4 — safety, which is part of the design
+
+Written now, not after. Today reports only live in room memory (audit
+findings 11 and 12 sit here).
+
+- **Block is instant and local first.** Their bubbles go, their plate goes,
+  their card is unreachable, and the server is told. A player never waits on
+  the network to stop seeing somebody.
+- **Mute is softer:** their messages stop arriving, their plate stays, so a
+  flatmate you are annoyed with is not erased from your flat.
+- **Report is one tap, then one list of reasons**, then a short thank-you.
+  No free-text — free-text reports need a human on the other end and we do
+  not have one.
+- **Guests cannot send messages.** Signing in is already the gate on sending
+  Coin; the same gate belongs here, and it means every message has an
+  account behind it.
+
+### What the founder has to decide
+
+1. **Does a chat sheet close after the player acts?** Every other panel
+   does, by his own ruling. A chat that closes after each message is unusable.
+   I would hold chat as the single exception. **Needs his yes.**
+2. **The collision rule.** Growing both plates by a character, versus a
+   colour dot, versus showing full names. **Needs his pick.**
+3. **Can strangers message strangers at all, or only after a greeting?** A
+   greeting-first rule (you must have stood next to them once) kills most
+   abuse before it starts and costs very little. **Needs his call.**
+4. **Does the card show days survived to strangers?** It is a soft score, and
+   showing it invites comparison. Harmless, probably good, but it is a tone
+   decision.
+5. **Where reports go.** Room memory is not moderation. Nothing here ships to
+   a global audience without somewhere for a report to land.
+
+Size: the plate and the card are small-to-medium each. The chat sheet is
+medium and must wait for the live-voice work to clear `hud/chat/**`. Nothing
+here is started.

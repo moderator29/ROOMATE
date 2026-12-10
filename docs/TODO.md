@@ -31,8 +31,38 @@ Read `docs/HANDOFF.md` with this. Three lanes at most, ever.
 - [x] `venues.spec` green on phone; counters and portals read live from the layout (`5ad629e`)
 
 **Stopped mid-work at the end of the 9 Dec session** (unfinished edits saved, unreviewed, in `docs/wip/2026-12-09-unfinished.patch`)
-- [~] The Mend street front: canopy, heart roundel, kerb blade sign (World)
-- [~] Online bar folded out of the middle of the screen (Look, re-audit item 6)
+- [x] The Mend street front: canopy, valance, heart on the fascia, kerb blade sign (Generalist, 10 Dec).
+  Reviewed the patch hunk by hunk, kept the hospital/world half and finished it: the whole front
+  was rebuilt under three metres, because the street camera (7 m back, pitched 27, 35 fov) cuts
+  the world off at about that height and a canopy at 3 m and a roundel at 4.3 m were simply not
+  in the picture. The block's rolled trees, lamps, benches and parked cars now keep off a
+  hand-dressed frontage (`LandmarkDef.ownFront`), and the `?at=the-mend-front` vantage stands on
+  the paving instead of the middle of the road. Shots: `docs/screens/street/the-mend-front-*.png`.
+- [x] Online bar folded out of the middle of the screen (Look, re-audit item 6, 10 Dec).
+  Reviewed the patch hunk by hunk: took its idea of lifting the keys out of the reading row,
+  rejected its chip-as-invite-button (a `data-testid` on an `aria-hidden` icon inside a button
+  that already carried another), and wrote the `.keys` CSS it referenced but never shipped.
+  The chip now reads alone at the left; chat, mic, invite and coin sit as a 2x2 block in the
+  top-right corner. Shots: `docs/screens/audit/flat-connected-*.png`.
+
+**10 Dec — Look lane: the audit findings I own (`docs/AUDIT-2026-12-09.md`)**
+- [x] 6 Online bar out of the middle (above)
+- [x] 7 Landing title gets its own panel; chip, keys and nameplates step aside while it shows
+      (`docs/screens/audit/place-title-844x390.png`)
+- [x] 8 Left HUD column and nameplates hidden during a confrontation; asserted in
+      `tests/e2e/journey-shots.spec.ts` (`docs/screens/journey/eviction-844x390.png`)
+- [x] 10 Characters fade in the camera's near zone (`scene/nearFade.ts`, `NEAR_FADE` in content,
+      measured off `__roomatePerf.nearestRaccoonM`; the blocking roommate sat at 3.9 m)
+- [x] 21 Send Coin: the button taps, the coin plays only when the server says the money moved
+- [x] 22 (my slice) `PLAY_BAR` and `--dur-pulse` out of component code into content/tokens
+- [x] 23 Scrim tokens `--c-scrim` / `--c-scrim-deep` across 22 stylesheets; `palette.test.ts`
+      tightened so only true greys pass
+- [x] 24 Capsules in `net.css` to `--radius-key` / `--radius-pill`
+- [x] 25 (my slice) seven unused UI sound files and their entries deleted; stale comment fixed
+- [x] 26 Shop at 844x390: first-row prices and Buy keys back in frame
+- [x] Tour seed carries `coached: true`, so "Drag to walk." is out of every proof frame
+- [x] Two proposals written for the founder in `docs/IDEAS.md` (the fifteen 10 Dec screens;
+      the see-who-that-is chat chain). No code: both wait on his word.
 
 **First, before anything else**
 - [ ] Fix all 30 findings in `docs/AUDIT-2026-12-09.md`, the P0 live-voice IP leak first

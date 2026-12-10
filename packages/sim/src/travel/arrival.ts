@@ -53,10 +53,7 @@ export interface TravelTarget {
  * offers such a place, because travel is only ever offered where this
  * returns a target.
  */
-export function travelTarget(
-  ancestry: readonly string[],
-  facts: PlaceFacts,
-): TravelTarget | null {
+export function travelTarget(ancestry: readonly string[], facts: PlaceFacts): TravelTarget | null {
   const to = ancestry[ancestry.length - 1];
   if (to === undefined) return null;
   const arrival = facts.arrivalOf(to) ?? { x: 0, z: 0, facing: 0 };

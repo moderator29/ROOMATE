@@ -102,6 +102,8 @@ const REFERENCE_GAMES: readonly RegExp[] = [
   /\bhabbo\b/i,
   /\bimvu\b/i,
   /second\s*life/i,
+  /dumpster\s*gang/i,
+  /denfaminicogame/i,
 ];
 
 /**

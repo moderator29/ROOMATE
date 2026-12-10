@@ -16,13 +16,14 @@
  * because they are all part of the same thing: other people being here.
  */
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Coins, Link2, RotateCw, Users, WifiOff } from 'lucide-react';
 import { COIN_SEND, PLAY_BAR, formatCoins, isPrivateFlat, mp } from '@roomate/content';
 import { IconButton } from '../../ui/index.ts';
 import { cx } from '../../ui/cx.ts';
 import { useNet, requestRetry } from '../NetProvider.tsx';
 import { useNetStore } from '../store.ts';
+import { timerWork } from './toastTimers.ts';
 import { shareLink } from '../config.ts';
 import { usePlace } from '../../world/place/placeStore.ts';
 import { useGameStore } from '../../game/store.ts';
@@ -65,13 +66,32 @@ function useInFront(selfAt: PlayNetBarProps['selfAt']): string | null {
 function Toasts(): React.JSX.Element {
   const toasts = useNetStore((s) => s.toasts);
   const dropToast = useNetStore((s) => s.dropToast);
+  const timers = useRef(new Map<number, ReturnType<typeof setTimeout>>());
   useEffect(() => {
-    if (toasts.length === 0) return undefined;
-    const timers = toasts.map((toast) => setTimeout(() => dropToast(toast.id), PLAY_BAR.toastMs));
-    return () => {
-      for (const timer of timers) clearTimeout(timer);
-    };
+    const running = timers.current;
+    const { start, forget } = timerWork(running.keys(), toasts);
+    for (const id of forget) {
+      const timer = running.get(id);
+      if (timer !== undefined) clearTimeout(timer);
+      running.delete(id);
+    }
+    for (const id of start) {
+      running.set(
+        id,
+        setTimeout(() => {
+          running.delete(id);
+          dropToast(id);
+        }, PLAY_BAR.toastMs),
+      );
+    }
   }, [toasts, dropToast]);
+  useEffect(() => {
+    const running = timers.current;
+    return () => {
+      for (const timer of running.values()) clearTimeout(timer);
+      running.clear();
+    };
+  }, []);
   return (
     <div className="net-toasts" aria-live="polite">
       {toasts.map((toast) => (

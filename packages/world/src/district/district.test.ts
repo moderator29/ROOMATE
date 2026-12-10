@@ -191,6 +191,52 @@ describe('street furniture past the near tier', () => {
   });
 });
 
+describe('no two street trees alike', () => {
+  const trees = layout.dressing.filter((piece) => piece.kind === 'tree');
+
+  const crowns = (): readonly KitInstance[] =>
+    trees.map((tree) => {
+      const crown = dressingParts(tree, 'near', '#6b4a33', '#9a9a9a').find(
+        (part) => part.part === 'crown',
+      );
+      if (crown === undefined) throw new Error('a tree is a trunk and a crown');
+      return crown;
+    });
+
+  it('grows every crown its own way', () => {
+    const grown = crowns();
+    expect(grown.length).toBeGreaterThan(20);
+    /* Width against depth, the bearing, the lean and the leaf: a run of
+       trees used to be one blob stamped out, which is the repetition
+       `docs/GRAPHICS.md` §9 names. */
+    expect(new Set(grown.map((crown) => (crown.sx / crown.sz).toFixed(4))).size).toBeGreaterThan(
+      grown.length / 2,
+    );
+    expect(new Set(grown.map((crown) => crown.rotationY.toFixed(4))).size).toBeGreaterThan(
+      grown.length / 2,
+    );
+    expect(new Set(grown.map((crown) => crown.colour)).size).toBeGreaterThan(3);
+    expect(grown.some((crown) => crown.tiltX !== 0)).toBe(true);
+  });
+
+  it('grows the same street on every device', () => {
+    /* A hash of each tree's own id, never an RNG: the second reading is
+       the first one. */
+    expect(crowns()).toEqual(crowns());
+  });
+
+  it('keeps a tree a tree', () => {
+    for (const crown of crowns()) {
+      /* Still upright, still roughly round, still in the palette's greens:
+         this is variation within the art direction, not a new shape. */
+      expect(Math.abs(crown.tiltX)).toBeLessThan(0.2);
+      expect(crown.sx / crown.sz).toBeGreaterThan(0.6);
+      expect(crown.sx / crown.sz).toBeLessThan(1.7);
+      expect(crown.y).toBeGreaterThan(crown.sy / 2);
+    }
+  });
+});
+
 describe('cars park like cars', () => {
   const cars = layout.dressing.filter((piece) => piece.kind === 'car');
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { SURFACE_DETAIL } from '@roomate/content';
-import { detailShaderPatch, surfaceDetailMap } from './detailMap.ts';
+import { detailShaderPatch, surfaceDetailMap, tiledDetailMap } from './detailMap.ts';
 
 const texture = surfaceDetailMap();
 /* `Texture.image` is `unknown` on the base class; a `DataTexture`'s is
@@ -50,5 +50,20 @@ describe('the shared surface detail map', () => {
     detailShaderPatch(shader);
     expect(shader.vertexShader).toContain('instanceMatrix');
     expect(shader.vertexShader).toContain('vMapUv *=');
+    /* And by the face's own two sides, never by the longest of the three:
+       scaling both coordinates by the long one squeezed a hundred metres
+       of grain across a twelve-metre carriageway and striped the road. */
+    expect(shader.vertexShader).toContain('abs( normal )');
+    expect(shader.vertexShader).not.toContain('max( max(');
+  });
+
+  it('shares its pixels with the ground it tiles across', () => {
+    const ground = tiledDetailMap(120);
+    expect(ground).not.toBe(texture);
+    /* A clone, so the plane past the kerbs costs no second upload. */
+    expect(ground.source).toBe(texture.source);
+    expect(ground.repeat.x).toBe(120);
+    expect(ground.repeat.y).toBe(120);
+    expect(tiledDetailMap(120)).toBe(ground);
   });
 });

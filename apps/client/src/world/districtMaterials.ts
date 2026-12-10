@@ -99,6 +99,23 @@ function chamferedBox(bevel: number): BufferGeometry {
   const signs = [-1, 1] as const;
   /* Three vertices a corner: one pushed out along each axis. */
   const positions: number[] = [];
+  /*
+   * And a texture coordinate for each of them, box-projected.
+   *
+   * Without this attribute the shape had no UVs at all, so every chamfered
+   * part in the district — every facade, bench, awning, sign and stall —
+   * sampled one texel of the shared grain and came out a flat colour,
+   * while the road, a plain box, got the grain the comment above the
+   * material promises to the whole street. A vertex belongs to one of the
+   * three faces that meet at its corner, which is the face it was pushed
+   * out along, so each is projected from that face: the six flats, which
+   * are all of a part anyone looks at, come out exactly square, and the
+   * chamfer strips between them carry the projection round the edge.
+   *
+   * The axis order matches `BoxGeometry`'s own, so one shader patch scales
+   * the grain for both shapes.
+   */
+  const uvs: number[] = [];
   const corner = new Map<string, readonly number[]>();
   for (const i of signs) {
     for (const j of signs) {
@@ -108,6 +125,14 @@ function chamferedBox(bevel: number): BufferGeometry {
           (i * 0.5), (j * inner), (k * inner),
           (i * inner), (j * 0.5), (k * inner),
           (i * inner), (j * inner), (k * 0.5),
+        );
+        uvs.push(
+          k * inner + 0.5,
+          j * inner + 0.5,
+          i * inner + 0.5,
+          k * inner + 0.5,
+          i * inner + 0.5,
+          j * inner + 0.5,
         );
         corner.set(`${i},${j},${k}`, [base, base + 1, base + 2]);
       }
@@ -190,6 +215,7 @@ function chamferedBox(bevel: number): BufferGeometry {
 
   const geometry = new BufferGeometry();
   geometry.setAttribute('position', new BufferAttribute(new Float32Array(positions), 3));
+  geometry.setAttribute('uv', new BufferAttribute(new Float32Array(uvs), 2));
   geometry.setIndex(index);
   geometry.computeVertexNormals();
   return geometry;
@@ -258,6 +284,19 @@ function hippedRoof(): BufferGeometry {
   ]);
   const geometry = new BufferGeometry();
   geometry.setAttribute('position', new BufferAttribute(positions, 3));
+  /*
+   * Projected from above, like a roof plan. The slopes take the grain a
+   * little compressed up the pitch, which is what a tiled slope does to a
+   * course anyway; the alternative is unwrapping four triangles for a
+   * shape whose whole job is to be seen from a three-quarter camera.
+   */
+  geometry.setAttribute(
+    'uv',
+    new BufferAttribute(
+      new Float32Array([0, 0, 1, 0, 1, 1, 0, 1, 0.5, 0.5 - ridge, 0.5, 0.5 + ridge]),
+      2,
+    ),
+  );
   const corners = [...positions];
   const index: number[] = [];
   const add = (a: number, b: number, c: number): void => {

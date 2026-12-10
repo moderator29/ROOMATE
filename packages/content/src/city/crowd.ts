@@ -578,6 +578,54 @@ export const SURFACE_DETAIL = {
 } as const;
 
 /**
+ * The land the district stands on, past its own kerbs.
+ *
+ * One plane three times the district's size, and until now it was the
+ * palette's pale floor colour flat — within a few percent of the colour
+ * the sky is painted behind it, so from any wide framing the Row sat on a
+ * slab that dissolved into the backdrop and the world had no horizon line
+ * at all (`docs/screens/audit/district-before/district-day-844x390.png`).
+ *
+ * The fix is not a new colour: it is the same ground colour taken down a
+ * notch, so the land reads as land under the light and the fog still
+ * carries it into the sky at distance. `docs/GRAPHICS.md` §0 — the
+ * palette the founder approved stays the palette.
+ */
+/**
+ * How far you can see down a street on a bright day, in metres.
+ *
+ * It lived as a constant inside `OutdoorLight.tsx`, which `CLAUDE.md` §8
+ * does not allow: a tuning number in system code. It is here now, and
+ * opened out while it moved. At 130 and 440 the haze began a little over
+ * half way down a 236-metre district, so the far end of the Row — the
+ * rooflines that tell a player the city carries on past the block they
+ * are standing on — washed into the sky at 844x390. Distance still reads
+ * as distance; it is a depth cue now rather than a wall of sky.
+ *
+ * The weather scales both: `fogScale` on a `WeatherDef` draws them in for
+ * overcast and further in for rain.
+ */
+export const DISTRICT_FOG = { near: 180, far: 560 } as const;
+
+export const DISTRICT_SURROUND = {
+  /** What the ground colour is multiplied by. Measured by eye at 844x390. */
+  shade: 0.88,
+  /**
+   * How far the grain is allowed to repeat across it.
+   *
+   * Capped hard, because the plane is some seven hundred metres across and
+   * the honest repeat at `tilesPerMetre` would be six hundred tiles. Two
+   * things go wrong at that count: it shimmers at a glancing angle, and
+   * from a wide framing the lattice the grain is built on reads as a
+   * regular weave across the whole plane — the texture repetition
+   * `docs/GRAPHICS.md` §9 forbids by name, which the first pass of this
+   * change photographed. At this count a tile is twenty metres or so, so
+   * what the ground gains is a soft unevenness and never a pattern.
+   */
+  maxTiles: 36,
+} as const;
+
+/**
  * When the windows of a block go out, and how slowly.
  *
  * The lamps fade up at dusk and down at dawn together, and every lit window

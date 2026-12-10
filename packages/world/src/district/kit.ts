@@ -12,7 +12,7 @@
  * Still pure data: no three.js in this file.
  */
 
-import { BUILD_SCALE, MARKET_STALL, STREET_LAMP } from '@roomate/content';
+import { BUILD_SCALE, MARKET_STALL, STREET_LAMP, STREET_TREE } from '@roomate/content';
 import type { BuildingRecord, DistrictLayout, DressingRecord, Facing } from './types.js';
 import { rotationOf } from './generate.js';
 
@@ -786,11 +786,36 @@ function builtDressing(
   const near = tier === 'near';
   const s = item.scale;
   switch (item.kind) {
-    case 'tree':
+    case 'tree': {
+      /*
+       * No two crowns alike.
+       *
+       * Same blob, same palette, same place: what differs is how this one
+       * grew. Width, depth, height, bearing, lean and leaf are each a hash
+       * of the tree's own id within the bounds `STREET_TREE` allows, so a
+       * run of trees along a kerb stops reading as one asset repeated —
+       * and it costs nothing at all, because the crown was already an
+       * instance with a matrix and a colour of its own.
+       */
+      const spread = 1 + (bitOf(`${item.id}:spread`) - 0.5) * 2 * STREET_TREE.spread;
+      const depth = 1 + (bitOf(`${item.id}:depth`) - 0.5) * 2 * STREET_TREE.spread;
+      const reach = 1 + (bitOf(`${item.id}:reach`) - 0.5) * 2 * STREET_TREE.reach;
+      const crown = box(
+        'crown',
+        item,
+        2.7 * s * reach,
+        { sx: 2.2 * s * spread, sy: 2.1 * s * reach, sz: 2.2 * s * depth },
+        shade(item.colour, 1 + (bitOf(`${item.id}:leaf`) - 0.5) * 2 * STREET_TREE.shade),
+      );
       return [
         box('trunk', item, 1.1 * s, { sx: 0.3, sy: 2.2 * s, sz: 0.3 }, trunk),
-        box('crown', item, 2.7 * s, { sx: 2.2 * s, sy: 2.1 * s, sz: 2.2 * s }, item.colour),
+        {
+          ...crown,
+          rotationY: crown.rotationY + bitOf(`${item.id}:turn`) * Math.PI * 2,
+          tiltX: (bitOf(`${item.id}:lean`) - 0.5) * 2 * STREET_TREE.lean,
+        },
       ];
+    }
     case 'lamp':
       return lampParts(item, near, metal);
     case 'bench': {

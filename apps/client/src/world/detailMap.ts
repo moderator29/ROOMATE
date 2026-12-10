@@ -117,6 +117,29 @@ export function surfaceDetailMap(): Texture {
   return texture;
 }
 
+const tiled = new Map<number, Texture>();
+
+/**
+ * The same grain, on a surface that is not an instance of the kit.
+ *
+ * The ground the district stands on is one plane the size of the whole
+ * world, drawn without `instanceMatrix`, so the shader patch below cannot
+ * reach it — and it was the one untextured surface left in a street frame,
+ * a flat slab of colour running out to the horizon. A clone shares the
+ * texture's own pixels, so this costs no memory and no upload: all it
+ * carries of its own is how many times the grain repeats across it.
+ */
+export function tiledDetailMap(repeats: number): Texture {
+  const key = Math.round(repeats);
+  const found = tiled.get(key);
+  if (found !== undefined) return found;
+  const texture = surfaceDetailMap().clone();
+  texture.repeat.set(key, key);
+  texture.needsUpdate = true;
+  tiled.set(key, texture);
+  return texture;
+}
+
 /**
  * The patch that keeps the grain the same size in the world.
  *
@@ -127,6 +150,15 @@ export function surfaceDetailMap(): Texture {
  * is in `instanceMatrix`, so the vertex shader reads it and multiplies the
  * map's coordinates by the part's size in metres. The result is one grain
  * density for the whole street, and still one draw call a batch.
+ *
+ * **Each face by its own two sides, not by the longest one.** Scaling both
+ * coordinates by the part's largest dimension is only right on a cube: a
+ * carriageway is a hundred metres long and twelve across, so its tarmac
+ * got a hundred metres of grain squeezed across twelve, and photographed
+ * as fine stripes running down the road — the stretched asset
+ * `docs/GRAPHICS.md` §1 forbids, in the biggest surface on the screen. The
+ * face a vertex belongs to is the axis its normal points down, and the two
+ * sides of that face are the two scales left over.
  */
 export function detailShaderPatch(shader: { vertexShader: string }): void {
   shader.vertexShader = shader.vertexShader.replace(
@@ -137,9 +169,13 @@ export function detailShaderPatch(shader: { vertexShader: string }): void {
     length( instanceMatrix[ 0 ].xyz ),
     length( instanceMatrix[ 1 ].xyz ),
     length( instanceMatrix[ 2 ].xyz ) );
-  vMapUv *= max( max( roomateSize.x, roomateSize.y ), roomateSize.z ) * ${SURFACE_DETAIL.tilesPerMetre.toFixed(
-    4,
-  )};
+  vec3 roomateFace = abs( normal );
+  vec2 roomateSpan = roomateFace.x > max( roomateFace.y, roomateFace.z )
+    ? vec2( roomateSize.z, roomateSize.y )
+    : roomateFace.y > roomateFace.z
+      ? vec2( roomateSize.x, roomateSize.z )
+      : vec2( roomateSize.x, roomateSize.y );
+  vMapUv *= roomateSpan * ${SURFACE_DETAIL.tilesPerMetre.toFixed(4)};
 #endif`,
   );
 }

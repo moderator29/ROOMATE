@@ -10,6 +10,8 @@
 
 import { useMemo, useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
+import { Color } from 'three';
+import { DISTRICT_SURROUND, SURFACE_DETAIL } from '@roomate/content';
 import {
   groupBy,
   planDistrict,
@@ -23,6 +25,7 @@ import {
 } from '@roomate/world';
 import { batchKeyOf, InstancedParts } from './InstancedParts.tsx';
 import { type Batch } from './districtMaterials.ts';
+import { tiledDetailMap } from './detailMap.ts';
 import { DISTRICT_LOD } from './lodTuning.ts';
 
 interface DistrictViewProps {
@@ -102,6 +105,26 @@ export function DistrictView({
     return groupBy([...fixed, ...instances], batchKeyOf);
   }, [layout, plan, onPlan, fixed]);
 
+  /*
+   * The land past the district's own kerbs: one plane, grained and taken a
+   * notch down from the pavement's own colour, so there is a horizon under
+   * the sky rather than a slab the same colour as it. `DISTRICT_SURROUND`
+   * in `packages/content` holds both numbers.
+   */
+  const ground = useMemo(() => {
+    const width = (layout.bounds.maxX - layout.bounds.minX) * 3;
+    const depth = (layout.bounds.maxZ - layout.bounds.minZ) * 3;
+    const across = Math.max(width, depth);
+    return {
+      width,
+      depth,
+      colour: new Color(layout.def.palette.ground).multiplyScalar(DISTRICT_SURROUND.shade),
+      map: tiledDetailMap(
+        Math.min(DISTRICT_SURROUND.maxTiles, across * SURFACE_DETAIL.tilesPerMetre),
+      ),
+    };
+  }, [layout]);
+
   const draw = (groups: ReadonlyMap<string, readonly KitInstance[]>): React.JSX.Element[] =>
     [...groups.entries()].map(([batch, instances]) => (
       <InstancedParts
@@ -116,13 +139,8 @@ export function DistrictView({
   return (
     <group>
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.02, 0]} receiveShadow={false}>
-        <planeGeometry
-          args={[
-            (layout.bounds.maxX - layout.bounds.minX) * 3,
-            (layout.bounds.maxZ - layout.bounds.minZ) * 3,
-          ]}
-        />
-        <meshLambertMaterial color={layout.def.palette.ground} />
+        <planeGeometry args={[ground.width, ground.depth]} />
+        <meshLambertMaterial color={ground.colour} map={ground.map} />
       </mesh>
       {draw(parts)}
     </group>

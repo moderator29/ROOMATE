@@ -17,7 +17,7 @@
 
 import { useMemo } from 'react';
 import { Color } from 'three';
-import { OUTDOOR_FILL, PALETTE, getWeather, type WeatherId } from '@roomate/content';
+import { DISTRICT_FOG, OUTDOOR_FILL, PALETTE, getWeather, type WeatherId } from '@roomate/content';
 import { skyAt } from '../scene/lighting/timeOfDay.ts';
 
 interface OutdoorLightProps {
@@ -25,9 +25,6 @@ interface OutdoorLightProps {
   readonly hours: number;
   readonly weather?: WeatherId;
 }
-
-/** How far the fog reaches on a bright day, in metres. */
-const FOG = { near: 130, far: 440 } as const;
 
 export interface OutdoorSky {
   readonly sunPosition: readonly [number, number, number];
@@ -74,8 +71,8 @@ export function outdoorSky(hours: number, weather: WeatherId): OutdoorSky {
       OUTDOOR_FILL.byDay +
       (OUTDOOR_FILL.byNight - OUTDOOR_FILL.byDay) *
         Math.max(0, Math.min(1, 1 - key.sunIntensity / 1.1)),
-    fogNear: FOG.near * sheet.fogScale,
-    fogFar: FOG.far * sheet.fogScale,
+    fogNear: DISTRICT_FOG.near * sheet.fogScale,
+    fogFar: DISTRICT_FOG.far * sheet.fogScale,
   };
 }
 

@@ -24,6 +24,30 @@ describe('the shapes a district is made of', () => {
     expect((chunk.getIndex()?.count ?? 0) / 3).toBe(44);
   });
 
+  it('gives every shape the texture coordinates the grain needs', () => {
+    /*
+     * Without these the shared detail map sampled one texel, so every
+     * chamfered part in the district — facades, benches, awnings, signs —
+     * came out a flat colour while the road, a plain box, was grained.
+     */
+    for (const batch of ['box', 'chunk', 'roof', 'blob'] as const) {
+      const geometry = geometryForBatch(batch);
+      const uv = geometry.getAttribute('uv');
+      expect(uv, `${batch} has no uv`).toBeDefined();
+      expect(uv.count).toBe(geometry.getAttribute('position').count);
+      /* Three's own sphere mapping runs a little past the seam on the
+         blob, which a repeating map does not mind; our two shapes are
+         projected by hand and stay inside the tile. */
+      if (batch === 'blob') continue;
+      for (let i = 0; i < uv.count; i += 1) {
+        expect(uv.getX(i)).toBeGreaterThanOrEqual(-1e-6);
+        expect(uv.getX(i)).toBeLessThanOrEqual(1 + 1e-6);
+        expect(uv.getY(i)).toBeGreaterThanOrEqual(-1e-6);
+        expect(uv.getY(i)).toBeLessThanOrEqual(1 + 1e-6);
+      }
+    }
+  });
+
   it('winds every face outwards, so nothing is inside out', () => {
     for (const batch of ['chunk', 'roof'] as const) {
       const geometry = geometryForBatch(batch);

@@ -5,6 +5,8 @@ Copy everything inside the box below into the new session as your first message.
 ---
 
 ```
+FIRST, BEFORE ANYTHING: a new session starts on main, and main is OLD (7 December, 360 commits behind). The current game is on branch demo-wallet-profile. Run: git fetch origin demo-wallet-profile && git checkout demo-wallet-profile && git log --oneline -1 (it must show ea0b911 or later). If you see a big quest card in the middle of the flat, a needs panel top right or a "Drag to walk" tip, you are on the old code. Every file below exists only on that branch.
+
 You are the coordinator of ROOMATE: Life in the Trenches (repo moderator29/ROOMATE): a landscape-first 3D multiplayer browser life sim where raccoon roommates share one flat and survive rent, chores, pranks and each other. Funny, warm, cosy, a little chaotic.
 Branch: demo-wallet-profile. Never push to main. Never force-push or rewrite history.
 

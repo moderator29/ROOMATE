@@ -770,11 +770,33 @@ export const CAMERA_LOCATOR = {
   to: 3,
   /** Ring radius and pin height as fractions of the camera's distance, so
       the mark is the same size on screen however far out the camera is. */
-  ringRadius: 0.024,
+  ringRadius: 0.014,
   ringThickness: 0.3,
-  /* A marker, not a balloon: at the neighbourhood stop this is about forty
-     pixels of phone screen, against the raccoon's twenty-six. */
-  pinHeight: 0.03,
+  /*
+   * A marker, not a balloon.
+   *
+   * This was 0.03, and the comment that sat here admitted the fault without
+   * naming it: about forty pixels of phone screen "against the raccoon's
+   * twenty-six". A mark half again as tall as the thing it marks is not a
+   * mark, it is a hat — and on the founder's phone on 10 December it was
+   * the loudest object in the frame, a gold wedge wider than the raccoon's
+   * shoulders. The rule it broke is the oldest one we have: nothing stands
+   * in front of the game.
+   *
+   * Measured on the phone's 390 tall, the old 0.03 drew nineteen pixels at
+   * every stop, because the mark is scaled by the camera's distance and so
+   * never changes on screen. The raccoon does: fifty-two pixels at the
+   * building stop, twenty-three at the neighbourhood, ten at the city. So
+   * the mark passed him on the way out and at the widest view was nearly
+   * twice his height. That is what the founder's phone caught.
+   *
+   * Now eleven pixels. Half the raccoon at the neighbourhood stop, a fifth
+   * of him at the building stop, and still findable at the city stop,
+   * where he is ten pixels and needs the help. It reads as a pointer
+   * rather than a balloon. The ring came down with it: a ring left wide
+   * around a smaller pin reads as a target painted on the floor.
+   */
+  pinHeight: 0.018,
   /** How far above his head the pin floats, in raccoon heights. */
   pinRise: 0.45,
   /** The brand gold, so the one thing you must find is the one gold thing. */

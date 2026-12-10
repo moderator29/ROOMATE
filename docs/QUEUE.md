@@ -65,6 +65,59 @@ has seen it. Nothing reaches `main` by any other route.
 
 ---
 
+## From the founder, 10 December — the player-to-player layer
+
+He sent two screenshots of a stranger-chat site (not a game, so it is outside
+the reference-games guard, but it is still **flow and layout only, never the
+art and never its labels** — CLAUDE.md §5 and `tools/guards/naming.test.ts`).
+
+> *"Idea inside the chat for multiplayer and msg users in game can look
+> similar in frontend and especially in ui … also in each users their name
+> like their acorn name should be short form on top of it and when click the
+> character then show infos of them … and option to invite them or msg them
+> in the game you get the idea think about it and the ideas and the flow"*
+
+Four things, and they are one chain: **see who that is → find out about them →
+talk to them or bring them with you.**
+
+**1. The chat sheet, reworked to that shape.** What the reference does well,
+and what we take: one column of bubbles, nothing else on screen; the other
+person's lines left and pale, your own right and in the game's yellow;
+rounded-square bubbles, never capsules; a single input row pinned at the
+bottom — a leave key, the field, a send key. It is plain, it is high
+contrast, and it reads at arm's length on a phone held sideways. Our chat
+today lives over the raccoon's head; this is the **sheet** you open to read
+and reply, and per CLAUDE.md §3 it is a **side sheet**, not a bottom one.
+
+**2. A short name over every raccoon.** Not the full name — the short form,
+so it fits and so a crowd stays readable. Needs a rule for shortening that
+cannot produce something rude or ambiguous, and a tie-break when two players
+in view shorten to the same thing. Nameplates exist (`hud/Nameplates.tsx`);
+this is a change to what they carry.
+
+**3. Tap a raccoon, see who they are.** A card: short name and full name,
+their raccoon, whether they are a player or a townsperson, and the honest
+things we already hold — met before, level, days survived. It must say which
+of them are facts about a *person* and which are about a *character*.
+
+**4. From that card: message them, or invite them.** Both exist in pieces
+already. Invite is the room code and `net/play`. Message is the chat lane.
+The card is what finally joins them to a raccoon you can see and point at.
+
+**Safety is not optional here and does not wait for a second pass.**
+`FEEL.md` §12 is explicit: open messaging between strangers needs a floor
+under it before it ships. Mute and report exist; the audit found reports only
+sit in room memory (B-005). The card is also where block, mute and report
+belong, one tap each, and the audit's Coin findings (11, 12) are on this same
+path — a stranger you can message is a stranger who can ask you for money.
+
+**State.** Written up as a flow by the lead frontend lane (proposal, not
+code). **He approves the scope; the lane does not.** It cannot be built yet
+regardless: `hud/chat/**` is held by the backend lane finishing the P0
+live-voice fix, and two lanes in those files at once is how work gets lost.
+
+---
+
 ## Queued, in priority order
 
 0. **The speech layer clamps one frame behind the projector.** Lane 6's find,

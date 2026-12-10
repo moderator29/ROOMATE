@@ -255,7 +255,7 @@ const INITIAL_GAME_STATE: GameState = {
   phase: 'morning',
   needs: EMPTY_NEEDS,
   meters: { health: 0, hunger: 0, sanity: 0 },
-  household: { balance: 0, cleanliness: 0, rentPaidThroughDay: 0, choresDone: 0 },
+  household: { balance: 0, cleanliness: 0, rentPaidThroughDay: 0, choresDone: 0, lateFeesMinor: 0 },
   roomName: null,
   nearby: [],
   within: [],

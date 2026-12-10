@@ -75,6 +75,88 @@ export const MEND_COLOURS = {
   roof: '#4e6470',
 } as const;
 
+/**
+ * The Mend's street front, in metres against the raccoon's 1.1 m.
+ *
+ * A teal canopy over the door on two posts, a coral heart on a pale roundel
+ * beside the door and a second heart on a blade at the kerb. No cross and no
+ * words: the heart is the whole sign, the way a cafe's cup is.
+ *
+ * **Everything is under three metres, and that is the whole design.** The
+ * street camera stands seven metres back and pitched 27 degrees down
+ * (`CAMERA.distanceLandscape`, `CAMERA.pitchLandscape`), so the top of a
+ * phone held sideways cuts the world off at about three metres above the
+ * paving at the distance a shopfront is read from. A canopy at three metres
+ * and a roundel at four — which is where a real hospital would put them —
+ * are simply not in the picture, and what is left is blank wall. So the
+ * canopy drops to a raccoon's own doorway height and the marks come down to
+ * his eye line.
+ */
+export const MEND_FRONT = {
+  /** The canopy's underside height, its reach out from the wall and its width. */
+  canopyAt: 2.1,
+  canopyReach: 1.9,
+  canopyWidth: 7.2,
+  canopyThick: 0.3,
+  /**
+   * The valance: how far the canopy's front edge drops, and how proud of
+   * it the band hangs. A canopy with nothing under its front edge reads as
+   * a shelf; the drop is what makes it a shopfront, and it is the one
+   * surface of the front at the height a phone held sideways looks at.
+   */
+  valanceDrop: 0.6,
+  valanceProud: 0.06,
+  /** A slight fall towards the road, so it reads as a canopy and not a shelf. */
+  canopyTilt: -0.08,
+  /** The posts stand this far in from the canopy's front corners. */
+  postInset: 0.3,
+  postThick: 0.2,
+  /**
+   * The roundel on the canopy's fascia, over the door: how far across, and
+   * the heart on it.
+   *
+   * It was on the wall above the door to begin with, which is where a real
+   * hospital puts it and the one place this camera cannot see: under a
+   * canopy low enough to be in frame there is no wall left, and from the
+   * road the canopy's own edge cuts it in half. On the fascia it is the
+   * same mark, in the same place, and it is never hidden by the thing
+   * standing in front of it.
+   */
+  roundel: 0.56,
+  /** The heart's width; its lobes and point are measured from it. */
+  heart: 0.4,
+  /**
+   * The blade at the kerb: a post with the heart on both faces, standing
+   * across the pavement so a raccoon walking the Row sees it face on. The
+   * roundel is for somebody at the door; this is for somebody going past.
+   */
+  bladePost: 1.1,
+  bladeAt: 1.7,
+  blade: 1.2,
+  bladeHeart: 0.78,
+  /**
+   * Out from the wall, and along it past the canopy's end.
+   *
+   * The pavement on the Row is 2.4 m wide and the building stands a little
+   * back from the kerb, so 2.3 m out is the last place a post can stand
+   * with both feet on the paving: at 3 m it was in the gutter, where a
+   * vehicle drives through it.
+   */
+  bladeOut: 2.3,
+  bladePast: 0.6,
+  standAlong: 2.0,
+  standOut: 2.4,
+  /**
+   * The paving the Mend's own front is drawn into, which the district's
+   * rolled trees, lamps, benches, bins and parked cars keep off: this far
+   * along the frontage, this far out from the wall.
+   *
+   * Wide enough for the canopy and the blade past its end, deep enough to
+   * take in the kerb the blade stands at and the gutter a car parks in.
+   */
+  clear: { width: 13.6, depth: 6.2 },
+} as const;
+
 /* ------------------------------------------------------------------ tuning */
 
 /** One way of being seen at the desk. */
@@ -496,8 +578,8 @@ const PIECES: readonly Piece[] = [
     depth: 0.9,
     height: 1.05,
     solid: true,
-    // The raccoon's side of the desk: a pace off it, looking north at it.
-    interactAt: { x: 4.4, z: 3.25, facing: 180 },
+    // The raccoon's side of the desk, clear of it with room for a big coat of fur.
+    interactAt: { x: 4.4, z: 3.55, facing: 180 },
   },
   {
     id: MEND_STAFF.nurse.objectId,

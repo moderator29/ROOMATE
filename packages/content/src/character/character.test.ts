@@ -5,26 +5,16 @@ import { BUILD_PRESETS, DEFAULT_BUILD_PRESET_ID, buildPresetFor } from './builds
 import { RACCOON_NAMES } from './names.js';
 import {
   ACCESSORY_IDS,
-  BOTTOMS_IDS,
   CREATE_ACCESSORIES,
-  CREATE_BOTTOMS,
-  CREATE_STYLES,
   DEFAULT_ACCESSORY_IDS,
-  DEFAULT_BOTTOMS_ID,
-  DEFAULT_STYLE_ID,
   accessoriesIn,
   toggleAccessory,
   NO_LOOK,
-  STYLE_IDS,
   lookIn,
 } from './looks.js';
 
 /** The creator's rows, with the ids each was asked to resolve. */
-const ROWS = [
-  { name: 'style', ids: STYLE_IDS, row: CREATE_STYLES },
-  { name: 'bottoms', ids: BOTTOMS_IDS, row: CREATE_BOTTOMS },
-  { name: 'accessories', ids: ACCESSORY_IDS, row: CREATE_ACCESSORIES },
-] as const;
+const ROWS = [{ name: 'accessories', ids: ACCESSORY_IDS, row: CREATE_ACCESSORIES }] as const;
 
 describe('the creator rows', () => {
   it('resolves every id it names: a row never loses a tile', () => {
@@ -52,13 +42,8 @@ describe('the creator rows', () => {
     }
   });
 
-  it('starts on a style and a pair of trousers that are really in the row', () => {
-    expect(lookIn(CREATE_STYLES, DEFAULT_STYLE_ID).id).toBe(DEFAULT_STYLE_ID);
-    expect(lookIn(CREATE_BOTTOMS, DEFAULT_BOTTOMS_ID).id).toBe(DEFAULT_BOTTOMS_ID);
-  });
-
   it('falls back to the empty tile when a save holds something long gone', () => {
-    expect(lookIn(CREATE_STYLES, 'a-coat-we-deleted').id).toBe(NO_LOOK);
+    expect(lookIn(CREATE_ACCESSORIES, 'a-hat-we-deleted').id).toBe(NO_LOOK);
   });
 
   it('dresses a new raccoon in things the row really holds', () => {

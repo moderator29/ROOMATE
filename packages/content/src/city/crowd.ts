@@ -388,6 +388,19 @@ export const CROWD = {
     idleTurnRadians: 1.4,
     /** How fast a gap opens: no faster than a slow walk. */
     easeMetresPerSecond: 0.9,
+    /**
+     * Below this speed, in metres a second, somebody counts as standing
+     * still and may be turned to face whoever they are standing with. A
+     * walker is never turned, because a turn that fights the walk reads as
+     * a stumble.
+     */
+    stillSpeedMps: 0.05,
+    /**
+     * How far off the line between two people they are pushed apart, in
+     * radians at the widest. A row pushed straight apart stays a row and a
+     * queue only lengthens; turned, it spreads into a loose group.
+     */
+    partSkewRadians: 1.2,
   },
   /** Two people who know each other, stopping on the pavement. */
   talk: {
@@ -402,6 +415,22 @@ export const CROWD = {
   decideEveryMinutes: 9,
   /** How far apart two people on the same pavement keep, in metres. */
   personalSpace: 0.55,
+  /** The near tier: the people drawn as full models, close to the player. */
+  near: {
+    /**
+     * How each near figure's idle life is seeded from its place in the
+     * list: a stride and an offset, so two neighbours never breathe and
+     * blink on the same frame. A prime stride, so the pattern does not
+     * repeat down a row of them.
+     */
+    seedStride: 7919,
+    seedOffset: 17,
+    /**
+     * How quickly somebody settles onto a seat or gets up off it, as a
+     * damping rate per second. Roughly a third of a second to sit.
+     */
+    sitDampPerSecond: 6,
+  },
 } as const;
 
 export type WeatherId = 'bright' | 'overcast' | 'rain';

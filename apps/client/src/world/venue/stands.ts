@@ -21,6 +21,7 @@ import {
   type InteriorObjectDef,
   type VenueDef,
 } from '@roomate/content';
+import { mendFrontStand } from '../hospital/mendFront.ts';
 import {
   facingRadians,
   radiansFromDegrees,
@@ -168,17 +169,9 @@ function openPlace(
     };
   }
   if (id === 'the-mend-front') {
-    const mend = layout.buildings.find((building) => building.landmarkId === 'the-mend');
-    if (mend === undefined) return null;
-    const inward = facingRadians(mend.entrance.facing);
-    return {
-      place: layout.def.id,
-      landing: {
-        x: mend.entrance.x - Math.sin(inward) * 6,
-        z: mend.entrance.z - Math.cos(inward) * 6,
-        facing: inward,
-      },
-    };
+    const stand = mendFrontStand(layout);
+    if (stand === null) return null;
+    return { place: layout.def.id, landing: stand };
   }
   if (id === 'the-mend') {
     /* At the front desk, a pace off it, with the nurse across it. */

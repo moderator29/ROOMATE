@@ -1,0 +1,27 @@
+{
+  "size": "844x390",
+  "seen": [
+    {
+      "at": "the-mend-front",
+      "place": "mainland/riverside/market-row",
+      "drawCalls": 20,
+      "triangles": 318480,
+      "x": -34.2,
+      "z": -32.95,
+      "cameraYaw": 45,
+      "cameraDistance": 7,
+      "errors": []
+    },
+    {
+      "at": "the-mend",
+      "place": "mainland/riverside/market-row/block-i/the-mend",
+      "drawCalls": 12,
+      "triangles": 75118,
+      "x": 4.4,
+      "z": 3.55,
+      "cameraYaw": 45,
+      "cameraDistance": 7,
+      "errors": []
+    }
+  ]
+}

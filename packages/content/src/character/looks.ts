@@ -2,9 +2,9 @@
  * What a player can put on their raccoon in Create Your Raccoon.
  *
  * The founder's board draws the creator as one dense panel: a hero raccoon
- * on the left and stacked rows on the right — name, style, accessories,
+ * on the left and stacked rows on the right — name, accessories,
  * personality — each a label with its controls inline. His note on it was
- * "ours should have more options", so these are the lists those rows read.
+ * "ours should have more options", so this is the list that row reads.
  *
  * Nothing here is a second catalogue. Every entry is an item id that already
  * exists on a shelf, so the name comes from `buyables.ts` and the shape and
@@ -111,49 +111,7 @@ function row(ids: readonly string[]): readonly LookChoice[] {
   return out;
 }
 
-/** The ids each row offers, in the order they are drawn. */
-export const STYLE_IDS = [
-  'plain-tee',
-  'striped-tee',
-  'faded-tee',
-  'gym-vest',
-  'hooded-top',
-  'zip-hoodie',
-  'wool-jumper',
-  'knit-cardigan',
-  'fleece-top',
-  'pyjama-set',
-  'work-shirt',
-  'linen-shirt',
-  'denim-shirt',
-  'track-top',
-  'denim-jacket',
-  'bomber-jacket',
-  'leather-jacket',
-  'smart-blazer',
-  'full-suit',
-  'waistcoat',
-  'puffer-coat',
-  'rain-coat',
-  'poncho-wrap',
-  'wool-overcoat',
-  'dressing-gown',
-  'dungarees',
-  'boiler-suit',
-  'hi-vis-vest',
-  'rubber-apron',
-] as const;
-
-export const BOTTOMS_IDS = [
-  'jeans-blue',
-  'jeans-black',
-  'smart-trousers',
-  'tracksuit-bottoms',
-  'cargo-trousers',
-  'cotton-shorts',
-  'swim-shorts',
-] as const;
-
+/** The ids the row offers, in the order they are drawn. */
 export const ACCESSORY_IDS = [
   'dark-shades',
   'good-headphones',
@@ -170,9 +128,18 @@ export const ACCESSORY_IDS = [
   'house-slippers',
 ] as const;
 
-/** The three rows the creator draws, each with its own empty tile first. */
-export const CREATE_STYLES: readonly LookChoice[] = [bare('No top'), ...row(STYLE_IDS)];
-export const CREATE_BOTTOMS: readonly LookChoice[] = [bare('Bare legs'), ...row(BOTTOMS_IDS)];
+/**
+ * The row the creator draws, with its own empty tile first.
+ *
+ * Accessories only. There were three rows here — a top, a pair of trousers
+ * and these — and the creator has never drawn the first two: a rigid shell
+ * round a body read as a pack on the raccoon's back, so `WornItems.tsx`
+ * leaves the body and legs slots undrawn and the screen offers neither.
+ * They sat here resolving ids nothing asked for, with a test holding them
+ * up. Whether the creator gets a Style row back is the founder's open
+ * question (`docs/AUDIT-2026-12-09.md` item 9); when it does, it wants
+ * skinned clothing and a row written for it, not this one.
+ */
 export const CREATE_ACCESSORIES: readonly LookChoice[] = [bare('None'), ...row(ACCESSORY_IDS)];
 
 /** Every accessory the row knows, by id, for a draft to resolve. */
@@ -184,9 +151,6 @@ export function accessoriesIn(ids: readonly string[]): readonly LookChoice[] {
   return out;
 }
 
-/** The look a row starts on before a player has chosen anything. */
-export const DEFAULT_STYLE_ID = 'hooded-top';
-export const DEFAULT_BOTTOMS_ID = 'jeans-blue';
 /** A new raccoon wears a pair of shades and nothing else he has to lose. */
 export const DEFAULT_ACCESSORY_IDS: readonly string[] = ['dark-shades'];
 

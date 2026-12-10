@@ -29,7 +29,7 @@ import {
   SQUARE_BLOCK,
 } from './places.js';
 import { SQUARE_PAVILION } from './square.js';
-import { MEND_COLOURS } from './hospital.js';
+import { MEND_COLOURS, MEND_FRONT } from './hospital.js';
 
 /**
  * Facades: enough variety that a run of buildings never reads as one block.
@@ -265,6 +265,7 @@ export const MARKET_ROW = {
       roof: MEND_COLOURS.roof,
       place: HOSPITAL,
       minWidth: 16,
+      ownFront: MEND_FRONT.clear,
     },
   ],
   /**

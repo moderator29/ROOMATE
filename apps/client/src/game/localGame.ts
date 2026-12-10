@@ -570,7 +570,11 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
     return {
       day: state.clock.day,
       balanceMinor: state.household.balance,
-      arrears: rentArrears(state.household.rentPaidThroughDay, state.clock.day),
+      arrears: rentArrears(
+        state.household.rentPaidThroughDay,
+        state.clock.day,
+        state.household.lateFeesMinor,
+      ),
       landlord: state.landlord,
     };
   }
@@ -592,10 +596,19 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
    * player who does not meets him on the day it happens.
    */
   function knockForRent(): void {
-    const arrears = rentArrears(state.household.rentPaidThroughDay, state.clock.day);
+    const arrears = rentArrears(
+      state.household.rentPaidThroughDay,
+      state.clock.day,
+      state.household.lateFeesMinor,
+    );
     state.landlord = chargeArrears(state.landlord, arrears);
     if (state.confrontationId !== null || state.pendingEvent) return;
-    const check = noticeDue(state.landlord, state.household.rentPaidThroughDay, state.clock.day);
+    const check = noticeDue(
+      state.landlord,
+      state.household.rentPaidThroughDay,
+      state.clock.day,
+      state.household.lateFeesMinor,
+    );
     if (!check.due) return;
     state.landlord = serveNotice(state.landlord, state.clock.day);
     state.confrontationId = EVICTION_NOTICE.id;
@@ -680,7 +693,11 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
       confrontation: confrontationView(),
       confrontOutcome: state.confrontOutcome,
       confrontRefusal: state.confrontRefusal,
-      rentOwedMinor: rentArrears(state.household.rentPaidThroughDay, state.clock.day).owedMinor,
+      rentOwedMinor: rentArrears(
+        state.household.rentPaidThroughDay,
+        state.clock.day,
+        state.household.lateFeesMinor,
+      ).owedMinor,
       quest: quest ?? null,
       questProgress: quest ? questProgress(quest, questContext()) : 0,
       daysUntilRent: daysUntilRent(state.clock),
@@ -1327,6 +1344,11 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
           100,
           Math.max(0, state.household.cleanliness + result.cleanlinessDelta),
         ),
+        /* Settling pays the fees off with the rent; failing adds one. */
+        lateFeesMinor:
+          result.settledMinor > 0
+            ? 0
+            : state.household.lateFeesMinor + result.noticeFeeMinor,
         ...(result.rentPaidThroughDay === undefined
           ? {}
           : { rentPaidThroughDay: result.rentPaidThroughDay }),

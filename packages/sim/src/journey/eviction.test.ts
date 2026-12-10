@@ -19,14 +19,21 @@ const RENT_DAY = ECONOMY.rentEveryDays;
 
 describe('what the household owes', () => {
   it('owes nothing before the first rent day', () => {
-    expect(rentArrears(0, RENT_DAY - 1)).toEqual({ missedDays: 0, owedMinor: 0 });
+    expect(rentArrears(0, RENT_DAY - 1)).toEqual({ missedDays: 0, feesMinor: 0, owedMinor: 0 });
   });
 
   it('owes one rent the day it is missed', () => {
     expect(rentArrears(0, RENT_DAY)).toEqual({
       missedDays: 1,
+      feesMinor: 0,
       owedMinor: ECONOMY.rentAmount,
     });
+  });
+
+  it('puts a late fee already run up on the notice, on top of the rent', () => {
+    const owed = rentArrears(0, RENT_DAY, ECONOMY.lateFee);
+    expect(owed.feesMinor).toBe(ECONOMY.lateFee);
+    expect(owed.owedMinor).toBe(ECONOMY.rentAmount + ECONOMY.lateFee);
   });
 
   it('owes two rents a fortnight in, and the figure is exact', () => {
@@ -130,7 +137,7 @@ describe('answering the landlord', () => {
     expect(a).toEqual(b);
   });
 
-  it('buys days when a negotiation lands, and costs the fee when it does not', () => {
+  it('buys days when a negotiation lands, and puts the fee on the notice when it does not', () => {
     const seeds = Array.from({ length: 40 }, (_, i) => i + 1);
     const answers = seeds
       .map((seed) => resolveConfrontation(createRng(seed), EVICTION_NOTICE, 'negotiate', broke))
@@ -143,7 +150,12 @@ describe('answering the landlord', () => {
       expect(answer.moneyDelta).toBe(0);
       expect(answer.landlord.graceUntilDay).toBe(RENT_DAY + 3);
     }
-    for (const answer of lost) expect(answer.moneyDelta).toBe(-ECONOMY.lateFee);
+    /* The fee goes on the notice, which is what the line on screen says:
+       the jar of a household that cannot pay its rent never goes negative. */
+    for (const answer of lost) {
+      expect(answer.moneyDelta).toBe(0);
+      expect(answer.noticeFeeMinor).toBe(ECONOMY.lateFee);
+    }
   });
 
   it('leaves the arrears standing when the player hides', () => {
@@ -167,7 +179,7 @@ describe('answering a roommate', () => {
   const context = {
     day: 3,
     balanceMinor: coins(100),
-    arrears: { missedDays: 0, owedMinor: 0 },
+    arrears: { missedDays: 0, feesMinor: 0, owedMinor: 0 },
     landlord: createLandlord(),
   };
 

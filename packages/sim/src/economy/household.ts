@@ -28,6 +28,7 @@ export function createHousehold(): HouseholdState {
     cleanliness: ECONOMY.startCleanliness,
     rentPaidThroughDay: 0,
     choresDone: 0,
+    lateFeesMinor: 0,
   };
 }
 
@@ -57,13 +58,20 @@ export interface HouseholdStep {
 
 /**
  * Charges rent for every due day between the last settled one and today.
- * A day already settled is never charged twice, and a day that cannot be paid
- * costs the late fee and stays unsettled so the arrears keep showing.
+ * A day already settled is never charged twice, and a day that cannot be
+ * paid puts the late fee **on the notice** and stays unsettled, so the
+ * arrears keep showing and the jar never goes below nothing.
+ *
+ * It used to take the fee out of the jar. The household that misses rent is
+ * by definition the one that cannot cover the rent, so that is the one case
+ * where the subtraction was certain to leave a negative balance — a jar
+ * owing coins, which no screen in this game can say out loud.
  */
 export function chargeRentThrough(household: HouseholdState, day: number): HouseholdStep {
   const events: HouseholdEvent[] = [];
   let balance = household.balance;
   let paidThrough = household.rentPaidThroughDay;
+  let fees = household.lateFeesMinor;
 
   for (let d = paidThrough + 1; d <= day; d += 1) {
     if (!isRentDay(d)) continue;
@@ -77,18 +85,21 @@ export function chargeRentThrough(household: HouseholdState, day: number): House
         moneyDelta: -ECONOMY.rentAmount,
       });
     } else {
-      balance -= ECONOMY.lateFee;
+      fees += ECONOMY.lateFee;
       events.push({
         kind: 'rent-missed',
         text: ECONOMY_COPY.rentMissed,
         day: d,
-        moneyDelta: -ECONOMY.lateFee,
+        moneyDelta: 0,
       });
       break;
     }
   }
 
-  return { household: { ...household, balance, rentPaidThroughDay: paidThrough }, events };
+  return {
+    household: { ...household, balance, rentPaidThroughDay: paidThrough, lateFeesMinor: fees },
+    events,
+  };
 }
 
 /**

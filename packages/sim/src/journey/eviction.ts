@@ -38,7 +38,9 @@ function clampPatience(value: number): number {
 export interface Arrears {
   /** Rent days that have fallen due and were never paid. */
   readonly missedDays: number;
-  /** What those days come to, in minor units. Exact. */
+  /** Late fees standing on the notice, in minor units. */
+  readonly feesMinor: number;
+  /** The rent of those days and the fees on them, in minor units. Exact. */
   readonly owedMinor: number;
 }
 
@@ -52,13 +54,15 @@ export interface Arrears {
 export function rentArrears(
   rentPaidThroughDay: number,
   day: number,
+  /** Late fees the household has already run up, carried on the notice. */
+  feesMinor = 0,
   rentAmount: number = ECONOMY.rentAmount,
 ): Arrears {
   let missedDays = 0;
   for (let d = Math.max(0, Math.floor(rentPaidThroughDay)) + 1; d <= day; d += 1) {
     if (isRentDay(d)) missedDays += 1;
   }
-  return { missedDays, owedMinor: missedDays * rentAmount };
+  return { missedDays, feesMinor, owedMinor: missedDays * rentAmount + feesMinor };
 }
 
 /** Patience, given how many rent days have gone unpaid. */
@@ -112,8 +116,9 @@ export function noticeDue(
   landlord: LandlordState,
   rentPaidThroughDay: number,
   day: number,
+  feesMinor = 0,
 ): NoticeCheck {
-  const arrears = rentArrears(rentPaidThroughDay, day);
+  const arrears = rentArrears(rentPaidThroughDay, day, feesMinor);
   const stage = evictionStage(landlord.patience);
   if (arrears.missedDays === 0) return { due: false, stage, arrears };
   if (stage === 'clear' || stage === 'warned') return { due: false, stage, arrears };

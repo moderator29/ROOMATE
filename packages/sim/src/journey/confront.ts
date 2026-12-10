@@ -79,6 +79,14 @@ export interface ConfrontOutcome {
   readonly cleanlinessDelta: number;
   /** What was paid off the notice. Nought unless the arrears were settled. */
   readonly settledMinor: number;
+  /**
+   * A late fee added to the notice, in minor units.
+   *
+   * On the notice and not out of the jar: the household this happens to is
+   * the one with nothing in the jar, and taking it from there put the
+   * balance below nothing while the line on screen said otherwise.
+   */
+  readonly noticeFeeMinor: number;
   /** The landlord after the answer: patience, grace and all. */
   readonly landlord: LandlordState;
   /** The rent day the household is now paid through, when it changed. */
@@ -138,6 +146,7 @@ export function resolveConfrontation(
 
   const settledMinor = effects.settlesArrears === true ? context.arrears.owedMinor : 0;
   const moneyDelta = (effects.moneyDelta ?? 0) - settledMinor;
+  const noticeFeeMinor = settledMinor > 0 ? 0 : (effects.noticeFeeMinor ?? 0);
 
   let landlord = movePatience(context.landlord, effects.patienceDelta ?? 0);
   landlord = grantGrace(landlord, context.day, effects.graceDays ?? 0);
@@ -154,6 +163,7 @@ export function resolveConfrontation(
       moneyDelta,
       cleanlinessDelta: effects.cleanlinessDelta ?? 0,
       settledMinor,
+      noticeFeeMinor,
       landlord,
       rentPaidThroughDay: settledMinor > 0 ? context.day : undefined,
       succeeded,

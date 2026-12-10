@@ -30,6 +30,16 @@ export interface ConfrontationEffects {
   readonly needDeltas?: Partial<Record<NeedKey, number>>;
   /** Coins in or out of the household jar, in minor units. */
   readonly moneyDelta?: number;
+  /**
+   * A fee added to what is owed, in minor units — the notice, not the jar.
+   *
+   * The late fee used to be a `moneyDelta`, which took it out of the jar and
+   * happily took the jar below nothing while the line on screen said it had
+   * gone on the notice. A household with no coins is the household this
+   * happens to, so the two have to agree: it goes on the notice, it is
+   * shown there, and it is paid when the notice is settled.
+   */
+  readonly noticeFeeMinor?: number;
   readonly cleanlinessDelta?: number;
   /** How the landlord's patience moves, in points of a hundred. */
   readonly patienceDelta?: number;
@@ -108,7 +118,7 @@ export const EVICTION_NOTICE: ConfrontationDef = {
       failure: {
         outcome: 'He has heard it. The late fee goes on the notice.',
         effects: {
-          moneyDelta: -ECONOMY.lateFee,
+          noticeFeeMinor: ECONOMY.lateFee,
           patienceDelta: -12,
           needDeltas: { sanity: -10, social: -6 },
         },
@@ -124,7 +134,7 @@ export const EVICTION_NOTICE: ConfrontationDef = {
       failure: {
         outcome: 'He saw the tail. The late fee goes on the notice.',
         effects: {
-          moneyDelta: -ECONOMY.lateFee,
+          noticeFeeMinor: ECONOMY.lateFee,
           patienceDelta: -22,
           needDeltas: { sanity: -14 },
         },

@@ -346,8 +346,8 @@ function buildingOnLot(
       facade: landmark?.facade ?? facadePick.value,
       roof: landmark?.roof ?? roofPick.value,
       trim: def.palette.trim,
-      awning: awningRoll.value ? awningPick.value : null,
-      sign: signRoll.value ? signPick.value : null,
+      awning: awningRoll.value && landmark?.ownFront === undefined ? awningPick.value : null,
+      sign: signRoll.value && landmark?.ownFront === undefined ? signPick.value : null,
       balconies: balconyRoll.value,
       windowCols: Math.max(1, Math.round(width / 2.4)),
       entrance: {
@@ -384,6 +384,16 @@ export function perimeter(block: Rect, offset: number, step: number): RingPoint[
   return points;
 }
 
+/** True when a point stands within a rectangle of the district. */
+function inside(bounds: Bounds, point: { readonly x: number; readonly z: number }): boolean {
+  return (
+    point.x >= bounds.minX &&
+    point.x <= bounds.maxX &&
+    point.z >= bounds.minZ &&
+    point.z <= bounds.maxZ
+  );
+}
+
 /** True when a point is close enough to a block's corner to be in the junction. */
 function nearCorner(block: Rect, point: RingPoint, clear: number): boolean {
   const fromX = Math.min(Math.abs(point.x - block.x), Math.abs(point.x - (block.x + block.width)));
@@ -398,6 +408,8 @@ function dressBlocks(
   doors: readonly { readonly x: number; readonly z: number }[],
   /** The square's block, which grows its own planting and wants no yard trees. */
   squareBlockId: string | null,
+  /** Frontages dressed by hand, which the rolled furniture keeps off. */
+  ownFronts: readonly Bounds[],
 ): { state: RngState; value: DressingRecord[] } {
   const out: DressingRecord[] = [];
   let rng = state;
@@ -496,6 +508,15 @@ function dressBlocks(
          * corner; a car may not, because the corner is the crossing.
          */
         if (entry.kind === 'car' && nearCorner(block, point, CORNER_CLEAR)) continue;
+        /*
+         * And nothing rolled stands on a hand-dressed front. A landmark
+         * that draws its own canopy, sign and kerb blade has had the paving
+         * in front of it measured for those; a tree two paces off its door,
+         * a bench across it and a lamp inside the canopy are what the
+         * founder's photograph of the Mend is actually full of. The block
+         * keeps its lamps, trees and benches everywhere else.
+         */
+        if (ownFronts.some((front) => inside(front, point))) continue;
         if (
           entry.kind === 'car' &&
           doors.some((door) => Math.hypot(door.x - point.x, door.z - point.z) < DOOR_CLEAR)
@@ -687,7 +708,31 @@ export function generateDistrict(def: DistrictDef): DistrictLayout {
   const doors = buildings
     .filter((building) => building.place !== null)
     .map((building) => ({ x: building.entrance.x, z: building.entrance.z }));
-  const dressed = dressBlocks(rng, blocks, def, doors, square?.blockId ?? null);
+  /*
+   * The paving a hand-dressed landmark has measured for itself: out from
+   * its own front wall, across the middle of its frontage. Its own front is
+   * drawn into this box, so nothing rolled may stand in it.
+   */
+  const ownFronts: Bounds[] = [];
+  for (const building of buildings) {
+    const landmark = def.landmarks.find((entry) => entry.id === building.landmarkId);
+    const own = landmark?.ownFront;
+    if (own === undefined) continue;
+    const front = frontOf(building.facing);
+    const alongX = building.facing === 0 || building.facing === 2;
+    const wall = (alongX ? building.depth : building.width) / 2;
+    const centreX = building.x + front.x * (wall + own.depth / 2);
+    const centreZ = building.z + front.z * (wall + own.depth / 2);
+    const halfX = (alongX ? own.width : own.depth) / 2;
+    const halfZ = (alongX ? own.depth : own.width) / 2;
+    ownFronts.push({
+      minX: centreX - halfX,
+      maxX: centreX + halfX,
+      minZ: centreZ - halfZ,
+      maxZ: centreZ + halfZ,
+    });
+  }
+  const dressed = dressBlocks(rng, blocks, def, doors, square?.blockId ?? null, ownFronts);
   rng = dressed.state;
 
   const boxes: Bounds[] = buildings.map((building) => {

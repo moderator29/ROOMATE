@@ -26,7 +26,14 @@ import {
 } from 'three';
 import { clone as cloneSkeleton } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
-import { BODY_FEEL, MOVEMENT, LOOK_SCALE, STAGE_FACING, type CrowdModelId } from '@roomate/content';
+import {
+  BODY_FEEL,
+  CROWD,
+  MOVEMENT,
+  LOOK_SCALE,
+  STAGE_FACING,
+  type CrowdModelId,
+} from '@roomate/content';
 import type { CrowdActivity } from '@roomate/sim';
 import { applyPose, resolvePose } from '../../scene/studio/idlePose.ts';
 import { gaitForSpeed, poseGait, type Pose } from '../../scene/gait.ts';
@@ -84,7 +91,7 @@ export function CrowdNear({ model, index, near }: CrowdNearProps): React.JSX.Ele
   }, [gltf.animations, mixer]);
   const stance = useMemo(() => resolvePose(scene, model), [scene, model]);
   const lifeRig = useRef<LifeRig | null>(null);
-  const life = useRef(createLifeState(index * 7919 + 17));
+  const life = useRef(createLifeState(index * CROWD.near.seedStride + CROWD.near.seedOffset));
   const clipPose = useMemo(() => new ClipPose(scene), [scene]);
   const playing = useRef<Pose>('idle');
   const person = useRef<string | null>(null);
@@ -179,7 +186,12 @@ export function CrowdNear({ model, index, near }: CrowdNearProps): React.JSX.Ele
     );
 
     lifeRig.current ??= resolveLifeRig(group, scene, LOOK_SCALE[model] ?? 1);
-    sat.current = MathUtils.damp(sat.current, slot.activity === 'sitting' ? 1 : 0, 6, delta);
+    sat.current = MathUtils.damp(
+      sat.current,
+      slot.activity === 'sitting' ? 1 : 0,
+      CROWD.near.sitDampPerSecond,
+      delta,
+    );
     applySit(lifeRig.current, sat.current);
     const lift = applyLife(lifeRig.current, life.current, {
       delta,

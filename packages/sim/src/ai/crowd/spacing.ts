@@ -39,7 +39,11 @@ function isFixed(person: CrowdPerson): boolean {
 }
 
 function standingStill(person: CrowdPerson): boolean {
-  return person.speed < 0.05 && person.activity !== 'sitting' && person.activity !== 'queuing';
+  return (
+    person.speed < CROWD.spacing.stillSpeedMps &&
+    person.activity !== 'sitting' &&
+    person.activity !== 'queuing'
+  );
 }
 
 export function spaceOut(
@@ -73,7 +77,8 @@ export function spaceOut(
            * angle: a row pushed straight apart stays a row, and a queue
            * only ever lengthens. Turned, it spreads into a loose group.
            */
-          const skew = wobble(`${people[i]?.id ?? ''}|${people[j]?.id ?? ''}`) * 1.2;
+          const skew =
+            wobble(`${people[i]?.id ?? ''}|${people[j]?.id ?? ''}`) * CROWD.spacing.partSkewRadians;
           const ux = dx / d;
           const uz = dz / d;
           dx = ux * Math.cos(skew) - uz * Math.sin(skew);

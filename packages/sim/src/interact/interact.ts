@@ -39,6 +39,13 @@ export interface HouseholdState {
   readonly rentPaidThroughDay: number;
   /** Chores finished since move-in. Quests count these. */
   readonly choresDone: number;
+  /**
+   * Late fees standing on the notice and not yet settled, in minor units.
+   *
+   * On the notice rather than out of the jar: see `chargeRentThrough`. It is
+   * cleared the moment the arrears are paid in full.
+   */
+  readonly lateFeesMinor: number;
 }
 
 export interface InteractWorld {

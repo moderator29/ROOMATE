@@ -78,6 +78,14 @@ export interface LandmarkDef {
   readonly venue?: { readonly kind: string; readonly ref: string };
   /** Widen the lot to at least this, for a hall or a market. */
   readonly minWidth?: number;
+  /**
+   * Its front is dressed by hand elsewhere, so it takes no rolled awning or
+   * sign board, and the block's rolled street furniture keeps off the
+   * paving in front of it: `width` along the frontage and `depth` out from
+   * the wall, in metres, both measured by whoever draws the front. The dice
+   * are still thrown, so no other building moves.
+   */
+  readonly ownFront?: { readonly width: number; readonly depth: number };
 }
 
 /**

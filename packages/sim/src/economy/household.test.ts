@@ -52,10 +52,13 @@ describe('rent', () => {
     expect(again.events).toEqual([]);
   });
 
-  it('charges a late fee once when the jar is short, and does not settle the day', () => {
+  it('puts a late fee on the notice when the jar is short, and does not settle the day', () => {
     const broke = { ...createHousehold(), balance: 10 };
     const missed = chargeRentThrough(broke, ECONOMY.rentEveryDays);
-    expect(missed.household.balance).toBe(10 - ECONOMY.lateFee);
+    /* On the notice, not out of the jar: a household that cannot find the
+       rent is exactly the one a subtraction would take below nothing. */
+    expect(missed.household.balance).toBe(10);
+    expect(missed.household.lateFeesMinor).toBe(ECONOMY.lateFee);
     expect(missed.household.rentPaidThroughDay).toBe(0);
     expect(missed.events[0]?.kind).toBe('rent-missed');
   });

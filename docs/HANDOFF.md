@@ -139,6 +139,17 @@ Owned paths, for when you restart lanes:
 
 ## 5. Traps that bit us. Do not relearn them
 
+**A tick is worth what the test under it is worth (10 December).** Three
+findings on `claude/audit-2026-12-09` were ticked on the strength of tests
+that could not fail, could not pass, or measured an element that is in the
+page whether or not the thing being measured is. The suite was green through
+all of it. When a lane reports a finding closed, read the assertion, not the
+run: ask what single change to the product would turn that test red, and if
+there is no answer, the finding is not closed. The same goes for a
+screenshot — `street/the-mend-front-844x390.png` was committed alongside a
+commit message saying the Mend now stands on its own pavement, and the shot
+does not show a hospital.
+
 - **Verify every agent's claim yourself** (open the screenshot, run the test)
   before telling the founder. A lane once claimed a hoodie "covers the torso";
   the grid showed a green patch behind the back.

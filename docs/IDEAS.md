@@ -3394,3 +3394,51 @@ findings 11 and 12 sit here).
 Size: the plate and the card are small-to-medium each. The chat sheet is
 medium and must wait for the live-voice work to clear `hud/chat/**`. Nothing
 here is started.
+
+---
+
+## From the coordinator, 10 December — after the re-audit
+
+The re-audit's real lesson was not any one bug: it was that a green suite had
+been standing in for a proven claim. Three of these are about closing that
+gap cheaply, two are about the game.
+
+**1. A "does this test bite?" pass over the e2e suite.** Small-to-medium.
+Three tests on this branch asserted something that could not fail, could not
+pass, or measured an element that is always present. None of that shows up in
+a green run. A short audit — for each spec, name the single change to the
+product that would turn it red, and delete or fix any spec with no answer —
+would find the rest. The two tests I replaced this session (`feedback.test.ts`
+and `quest-card-fit.spec.ts`) are the shape I would aim for: assert against
+the table or the drawn box, not against a string somebody remembered to check.
+
+**2. A layout-fit guard for every clamped line in the interface.** Small.
+The quest card cut its own sentence in half on the main target, and the
+character limit written beside it said forty when the real one was eighteen —
+derived from the pill's maximum width rather than the width it is given. There
+are a dozen more `text-overflow: ellipsis` rules in the HUD. One spec that
+walks them all and fails when `scrollWidth > clientWidth` would catch every
+one of these before a screenshot does, and would have caught this one.
+
+**3. Draw the HUD budget as a picture, not a percentage.** Small. D-001 has
+been open for days as a number — 20.5% against 19% — and a number is a hard
+thing to rule on. The layout spec already knows every box; have it write a
+flat PNG of the screen with the HUD rectangles filled in and the middle
+outlined, at all four sizes. Then the question stops being "is 20.5%
+acceptable" and becomes "look at this, which of these comes off", which is a
+question that can actually be answered in a glance.
+
+**4. Give the Mend a building before giving it a mark.** Medium. A-061 is
+written up as a mark that renders badly, but the real problem in the
+screenshot is that there is no building: a canopy beam, two posts and a blank
+wall, with half the frame empty pavement. A solid mass with a door reads as a
+hospital from the pavement even with no sign at all; a perfect heart on
+nothing still reads as nothing. Worth doing in that order, and worth checking
+whichever mark we choose is not one with legal protection on it.
+
+**5. A settle time before a newcomer is "in reach".** Small, and it would
+blunt B-041 without the server needing place geometry. A player who has just
+joined cannot be called or sent Coin until they have reported one
+speed-checked pose. An honest player never notices — they walk. A client that
+teleports in beside someone has to then stand still and actually walk to them,
+which is the thing the distance gate was always trying to mean.

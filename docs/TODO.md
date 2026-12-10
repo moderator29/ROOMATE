@@ -6,9 +6,21 @@ Status key: `[ ]` not started · `[~]` in progress · `[x]` done · `[!]` blocke
 
 ---
 
-## NOW — where the whole project stands (updated 9 Dec 2026, late night)
+## NOW — where the whole project stands (updated 10 Dec 2026)
 
 Read `docs/HANDOFF.md` with this. Three lanes at most, ever.
+
+**The 9 December audit is closed except for two items, on branch
+`claude/audit-2026-12-09`, in pull request #2 — not on main.** 28 of 30 shut,
+the live-voice P0 first. A fresh re-audit then found that three of those ticks
+rested on tests that could not bite; those are fixed and the document says so.
+
+Open and waiting on the founder: item 9 (the Style row), item 29 (the sound
+test cannot reach its button), D-001 (the small phone's HUD covers 20.5%
+alone against the 19% ruling — which control comes off), A-061 (the Mend's
+street front does not read as a hospital), B-041 (a joining client still
+chooses where it stands), and the five questions on the player-to-player
+layer in `docs/QUEUE.md`.
 
 **Done on 9 Dec**
 - [x] Create Your Raccoon: one dense panel, 18 raccoons, accessories, Personality and Build, fits 780x360

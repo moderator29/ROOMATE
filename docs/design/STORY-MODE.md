@@ -75,6 +75,27 @@ needs, so build it once.
 
 ---
 
+## 2b. Two different waits, one technique
+
+The two things he circled are not the same wait, and that matters:
+
+- **"Fairlight Square"** is a _travel_ wait. We know exactly how long it
+  lasts, because the fare screen priced it. The beats can be dealt out in
+  advance and the story is guaranteed to land on the arrival.
+- **"Finding people"** is a _network_ wait. Nobody knows how long it lasts.
+  It may be half a second or it may fail.
+
+So the chip is the same component, but the second one cannot be put on a
+timer. It plays beats that each stand on their own — out the door, down the
+steps, looking up the row — and holds on the current beat until the room
+answers. If the connection fails, the last beat is where the friendly failure
+and its retry live, in the raccoon's own voice, rather than a toast over a
+frozen scene. The one thing it must never do is tick a beat off that has not
+happened: a story that claims to have found people and then does not is worse
+than the spinner it replaced.
+
+---
+
 ## 3. The design
 
 ### 3.1 A journey is a list of beats

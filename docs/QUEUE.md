@@ -135,6 +135,45 @@ on now is only his answer to the five below.
 
 ---
 
+## From the founder, 10 December — animals, story mood, and the life stack
+
+Sent as screenshots of a conversation elsewhere, plus his own instructions.
+Recorded here in full because the standing rule is that nothing said in chat
+is lost. **Scope-changing: none of it is approved to build beyond the one
+piece named at the bottom.**
+
+**The pet, and the chaos it makes.** A roommate owns an animal and will not
+take responsibility for it, and the other raccoons suffer the consequences:
+mess nobody cleans, a bowl nobody fills, noise at night, chewed furniture,
+raided kitchen, a mess right after someone cleaned, neighbours complaining,
+and finally somebody threatening to put it out. The line he liked: *"You
+brought the dog. Why am I cleaning its poo?"* His own framing is right and
+worth keeping — this is a **roommate personality and event system, not a
+separate pet game**, and the animal must be visibly animated and interactive
+or the comedy is lost.
+
+**The cat.** His words: *"the cat should be real cat in game cat small the
+way it flows"*. A real four-legged animal, small.
+
+**Story mood.** *"some action I say it to do and then the story mood showing
+how it's doing it"* — an action is ordered and the game then shows it being
+carried out, as a told moment rather than a silent state change.
+
+**The whole life stack.** Hospital flows included, explored deep, industry
+standard, next generation. He asked for many ways and flows, and for the
+result to be clean.
+
+**A link on X, or a video.** He named one as the reference for the humour and
+the flow. **It did not arrive** — no link or video is in the message. Asked
+for; nothing can match a reference nobody has seen.
+
+**State.** One agent is building the cat's simulation and content spine
+(rules, consequences, money, bonds), pure and tested, with no 3D or HUD work,
+because a large visual brief is arriving and must not collide with it. Design
+only for everything else above; he rules on scope.
+
+---
+
 ## Queued, in priority order
 
 0. **The speech layer clamps one frame behind the projector.** Lane 6's find,

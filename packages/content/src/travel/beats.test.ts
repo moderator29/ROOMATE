@@ -44,6 +44,44 @@ describe('the words on the chip', () => {
   });
 });
 
+describe('where each stretch happens', () => {
+  const SCENES = new Set(['flat', 'street', 'market', 'venue']);
+
+  it('names a scene the background actually has a bed for', () => {
+    /* A scene with no bed would fall silent mid-journey, which reads as the
+       sound breaking rather than as a quiet street. */
+    for (const legs of ALL) {
+      for (const leg of legs) {
+        expect(SCENES.has(leg.scene), `"${leg.id}" is in "${leg.scene}"`).toBe(true);
+      }
+    }
+  });
+
+  it('starts every trip out of the flat in the flat', () => {
+    for (const [route, legs] of Object.entries(ROUTE_LEGS)) {
+      if (!route.startsWith(HOME_UNIT)) continue;
+      expect(legs[0]?.scene, route).toBe('flat');
+    }
+  });
+
+  it('ends the trip home in the flat, and the trip out somewhere else', () => {
+    const home = legsFor(SOCIAL_VENUE, HOME_UNIT);
+    expect(home[home.length - 1]?.scene).toBe('flat');
+
+    const out = legsFor(HOME_UNIT, SOCIAL_VENUE);
+    expect(out[out.length - 1]?.scene).not.toBe('flat');
+  });
+
+  it('changes scene at least once on any journey worth telling', () => {
+    /* The point of tagging a beat is that the background follows the
+       raccoon. A journey that never leaves one scene has nothing to
+       crossfade and may as well have kept the bar. */
+    for (const [route, legs] of Object.entries(ROUTE_LEGS)) {
+      expect(new Set(legs.map((leg) => leg.scene)).size, route).toBeGreaterThan(1);
+    }
+  });
+});
+
 describe('finding a route', () => {
   it('gives a written route its own beats', () => {
     const legs = legsFor(HOME_UNIT, SOCIAL_VENUE);

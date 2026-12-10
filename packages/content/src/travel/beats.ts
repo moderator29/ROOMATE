@@ -18,6 +18,7 @@
  * progress bar back, which is the thing we are removing.
  */
 
+import type { AmbientScene } from '../audio.js';
 import {
   CORNER_SHOP,
   GROCER,
@@ -33,6 +34,16 @@ export interface BeatCopy {
   readonly line: string;
   /** This leg's share of the journey, relative to the others. */
   readonly share: number;
+  /**
+   * Where this stretch happens, so the background can follow the raccoon.
+   *
+   * `docs/design/STORY-SOUND.md` layer 1: the area bed crossfades beat by
+   * beat rather than once per journey, which is what makes a trip sound
+   * travelled instead of skipped — you hear the row end and the square
+   * open up. It is also what the founder meant by the existing area sounds
+   * being "used in some parts" rather than replaced.
+   */
+  readonly scene: AmbientScene;
 }
 
 /**
@@ -44,9 +55,9 @@ export const SHORTEST_STORY_LEGS = 2;
 
 /** Used when a route has no written beats of its own. */
 export const GENERIC_LEGS: readonly BeatCopy[] = [
-  { id: 'generic/out', line: 'Out the door.', share: 1 },
-  { id: 'generic/across', line: 'Across the row.', share: 3 },
-  { id: 'generic/there', line: 'Nearly there.', share: 2 },
+  { id: 'generic/out', line: 'Out the door.', share: 1, scene: 'flat' },
+  { id: 'generic/across', line: 'Across the row.', share: 3, scene: 'street' },
+  { id: 'generic/there', line: 'Nearly there.', share: 2, scene: 'street' },
 ];
 
 /**
@@ -58,33 +69,33 @@ export const GENERIC_LEGS: readonly BeatCopy[] = [
  */
 export const ROUTE_LEGS: Readonly<Record<string, readonly BeatCopy[]>> = {
   [`${HOME_UNIT}→${SOCIAL_VENUE}`]: [
-    { id: 'square/stairs', line: 'Down three flights, past 3A.', share: 1 },
-    { id: 'square/row', line: 'Along the row, shutters coming down.', share: 3 },
-    { id: 'square/tram', line: 'Over the tram line.', share: 2 },
-    { id: 'square/arrive', line: 'Into Fairlight Square.', share: 2 },
+    { id: 'square/stairs', line: 'Down three flights, past 3A.', share: 1, scene: 'flat' },
+    { id: 'square/row', line: 'Along the row, shutters coming down.', share: 3, scene: 'street' },
+    { id: 'square/tram', line: 'Over the tram line.', share: 2, scene: 'street' },
+    { id: 'square/arrive', line: 'Into Fairlight Square.', share: 2, scene: 'venue' },
   ],
   [`${SOCIAL_VENUE}→${HOME_UNIT}`]: [
-    { id: 'home/leave', line: 'Out of the square, ears ringing.', share: 2 },
-    { id: 'home/row', line: 'Back along the row. Everything shut.', share: 3 },
-    { id: 'home/stairs', line: 'Up three flights, quietly.', share: 1 },
+    { id: 'home/leave', line: 'Out of the square, ears ringing.', share: 2, scene: 'venue' },
+    { id: 'home/row', line: 'Back along the row. Everything shut.', share: 3, scene: 'street' },
+    { id: 'home/stairs', line: 'Up three flights, quietly.', share: 1, scene: 'flat' },
   ],
   [`${HOME_UNIT}→${HOSPITAL}`]: [
-    { id: 'mend/stairs', line: 'Down the stairs, holding the rail.', share: 1 },
-    { id: 'mend/row', line: 'Along the row. Slower than usual.', share: 3 },
-    { id: 'mend/arrive', line: 'Through the doors of The Mend.', share: 2 },
+    { id: 'mend/stairs', line: 'Down the stairs, holding the rail.', share: 1, scene: 'flat' },
+    { id: 'mend/row', line: 'Along the row. Slower than usual.', share: 3, scene: 'street' },
+    { id: 'mend/arrive', line: 'Through the doors of The Mend.', share: 2, scene: 'street' },
   ],
   [`${HOME_UNIT}→${MARKET_BUILDING}`]: [
-    { id: 'market/stairs', line: 'Down three flights.', share: 1 },
-    { id: 'market/stalls', line: 'Past the stalls at the end.', share: 2 },
-    { id: 'market/arrive', line: 'Into the market hall.', share: 2 },
+    { id: 'market/stairs', line: 'Down three flights.', share: 1, scene: 'flat' },
+    { id: 'market/stalls', line: 'Past the stalls at the end.', share: 2, scene: 'market' },
+    { id: 'market/arrive', line: 'Into the market hall.', share: 2, scene: 'market' },
   ],
   [`${HOME_UNIT}→${CORNER_SHOP}`]: [
-    { id: 'shop/out', line: 'Out the door, nothing in the fridge.', share: 1 },
-    { id: 'shop/arrive', line: 'The late shelf, still open.', share: 2 },
+    { id: 'shop/out', line: 'Out the door, nothing in the fridge.', share: 1, scene: 'flat' },
+    { id: 'shop/arrive', line: 'The late shelf, still open.', share: 2, scene: 'market' },
   ],
   [`${HOME_UNIT}→${GROCER}`]: [
-    { id: 'grocer/out', line: 'Out the door with the list.', share: 1 },
-    { id: 'grocer/arrive', line: 'The green crate, round the corner.', share: 2 },
+    { id: 'grocer/out', line: 'Out the door with the list.', share: 1, scene: 'flat' },
+    { id: 'grocer/arrive', line: 'The green crate, round the corner.', share: 2, scene: 'market' },
   ],
 };
 

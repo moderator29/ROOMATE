@@ -3441,3 +3441,22 @@ joined cannot be called or sent Coin until they have reported one
 speed-checked pose. An honest player never notices — they walk. A client that
 teleports in beside someone has to then stand still and actually walk to them,
 which is the thing the distance gate was always trying to mean.
+
+---
+
+## District texture, 10 December (from the district audit)
+
+Three that only became possible now that the chamfered chunk and the hipped
+roof carry texture coordinates. All three are cheap and none of them touches
+the palette or the shape language.
+
+1. **Per-instance colour jitter of a few percent on facades and roofs.**
+   A terrace is currently several copies of one colour standing in a row.
+   A couple of percent of variation per instance would break it up and costs
+   nothing — the colour is already per-instance. Small.
+2. **A second grain map, coarser, bound to the `blob` batch only.** Foliage
+   currently shares concrete's tooth, which is why tree crowns read as stone
+   at close range. One more texture, one more material. Small.
+3. **Kerb-edge darkening along the gutter line.** One extra instanced box per
+   street. This is the thing that makes a pavement read as raised in the
+   founder's references, and the Row does not have it. Small.

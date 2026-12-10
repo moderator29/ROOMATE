@@ -8,20 +8,50 @@ new.
 > "if I say something in chat be adding them to queue stop ending or stopping
 > works that not finished and start the new thing"
 
-Three agent lanes run at a time. When a lane finishes, it takes the top
-unclaimed item on this queue.
+**Two agent lanes run at a time, maximum** — the founder cut it from three on
+10 December: _"you get only 2 agent Max with you and queue works to them
+organize it all"_. When a lane finishes, it takes the top unclaimed item on
+this queue. The coordinator holds no lane of its own: it verifies, commits and
+pushes, and does the small jobs that fall between the lanes.
 
 ---
 
-## Running now
+## Running now — 10 December
 
-| Lane                                                                      | Work                                                            | Owns                                                                                        |
-| ------------------------------------------------------------------------- | --------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| 4                                                                         | Account screens and the money screens wired to the real economy | `client/src/auth`, `screens/account`, `lib/coin.ts`, `vite.config.ts`, `tests/e2e/account*` |
+| Lane | Work                                                                                                                                                                                             | Owns                                                                                           |
+| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------- |
+| A    | **Crowd species.** Put dogs and townsfolk on the street: two head meshes on the raccoon rig we already paid for, species wired through the near tier and the far flipbook atlas, atlas re-baked. | `content/src/city/crowd.ts`, `client/src/world/life/**`, `tools/meshy/**`                      |
+| B    | **Crowd behaviour.** Stop the street being stiff: people who stop for a reason, change pace, stand and talk, queue, give way. Pure sim. Also fixes A-063, the crowd banking on one pavement.     | `sim/src/ai/crowd/**`, new `content/src/city/crowdMotion.ts`, `scene/motionLife.ts`, `gait.ts` |
+
+The two lanes have disjoint file scopes on purpose: A owns what the crowd
+**is**, B owns what it **does**, and neither may touch the other's files.
+`content/src/city/crowd.ts` is lane A's alone, which is why lane B's tuning
+goes in a new file.
+
+### Held by the coordinator, in order
+
+1. **Fog tied to district size.** Agreed with the founder: keep the opened
+   180/560 but derive it from the district's own diagonal (0.64x and 2.0x of
+   280 m, which reproduces today's numbers exactly) so the next, larger
+   district cannot wash out and need hand-tuning again. **Blocked:**
+   `DISTRICT_FOG` lives in `content/src/city/crowd.ts`, which lane A owns.
+   Do it the moment lane A reports.
+2. **Camera upgrade**, including A-066 (at street level some 60% of a
+   390-tall frame is empty tarmac). **Deliberately held** until both lanes
+   land: the camera frames the street, and the street is about to gain dogs,
+   people and motion. Tuning the composition now would be tuning against a
+   picture that is about to change.
+3. **Story mode**, on the founder's instruction, waits for his master prompt
+   and its images. The sim and the copy are built and tested
+   (`docs/design/STORY-MODE.md`); the chip, camera, arc and sound are not,
+   because his images govern them.
+
+------------------------------------------------------------------------- | --------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| 4 | Account screens and the money screens wired to the real economy | `client/src/auth`, `screens/account`, `lib/coin.ts`, `vite.config.ts`, `tests/e2e/account*` |
 | Lanes 5 and 6 have reported and their work is verified and pushed: Market |
-| Row went 58 draws to 35 by day and 60 to 37 by night with its triangle    |
-| count unchanged, and a bubble now stops at a measured 64px control rail   |
-| rather than at the glass.                                                 |
+| Row went 58 draws to 35 by day and 60 to 37 by night with its triangle |
+| count unchanged, and a bubble now stops at a measured 64px control rail |
+| rather than at the glass. |
 
 Lanes 1 to 3 have reported and their work is landed. The two items at the top
 of the queue below are claimed by lanes 5 and 6 and are being worked now.
@@ -146,17 +176,17 @@ piece named at the bottom.**
 take responsibility for it, and the other raccoons suffer the consequences:
 mess nobody cleans, a bowl nobody fills, noise at night, chewed furniture,
 raided kitchen, a mess right after someone cleaned, neighbours complaining,
-and finally somebody threatening to put it out. The line he liked: *"You
-brought the dog. Why am I cleaning its poo?"* His own framing is right and
+and finally somebody threatening to put it out. The line he liked: _"You
+brought the dog. Why am I cleaning its poo?"_ His own framing is right and
 worth keeping — this is a **roommate personality and event system, not a
 separate pet game**, and the animal must be visibly animated and interactive
 or the comedy is lost.
 
-**The cat.** His words: *"the cat should be real cat in game cat small the
-way it flows"*. A real four-legged animal, small.
+**The cat.** His words: _"the cat should be real cat in game cat small the
+way it flows"_. A real four-legged animal, small.
 
-**Story mood.** *"some action I say it to do and then the story mood showing
-how it's doing it"* — an action is ordered and the game then shows it being
+**Story mood.** _"some action I say it to do and then the story mood showing
+how it's doing it"_ — an action is ordered and the game then shows it being
 carried out, as a told moment rather than a silent state change.
 
 **The whole life stack.** Hospital flows included, explored deep, industry

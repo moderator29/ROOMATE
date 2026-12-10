@@ -55,7 +55,7 @@ export const QUESTS: readonly QuestDef[] = [
   {
     id: 'pay-the-rent',
     title: 'Pay the Rent',
-    condition: 'Have 1,200 Coins in the jar by Day 7.',
+    condition: '1,200 Coins by Day 7.',
     done: 'Rent covered. The landlord has nothing on you.',
     kind: 'balance-at-least',
     target: coins(1200),
@@ -66,7 +66,7 @@ export const QUESTS: readonly QuestDef[] = [
   {
     id: 'clean-the-flat',
     title: 'Clean the Flat',
-    condition: 'Get the flat above 85 clean by Day 3.',
+    condition: 'Flat above 85 by Day 3.',
     done: 'The flat is clean. Enjoy the four hours it lasts.',
     kind: 'cleanliness-at-least',
     target: 85,
@@ -77,7 +77,7 @@ export const QUESTS: readonly QuestDef[] = [
   {
     id: 'pull-your-weight',
     title: 'Pull Your Weight',
-    condition: 'Finish four chores by Day 5.',
+    condition: 'Four chores by Day 5.',
     done: 'Four chores. Somebody noticed. Probably.',
     kind: 'chores-done',
     target: 4,
@@ -88,7 +88,7 @@ export const QUESTS: readonly QuestDef[] = [
   {
     id: 'eat-like-an-adult',
     title: 'Eat Like an Adult',
-    condition: 'Finish three days without going hungry.',
+    condition: 'Three days, well fed.',
     done: 'Three fed days running. Look at you.',
     kind: 'days-fed',
     target: 3,
@@ -99,7 +99,7 @@ export const QUESTS: readonly QuestDef[] = [
   {
     id: MEET_QUEST_ID,
     title: 'Meet the Roomates',
-    condition: 'Say hello to both of them.',
+    condition: 'Say hello to both.',
     done: 'You know everyone here now. For better or worse.',
     kind: 'roommates-met',
     /*

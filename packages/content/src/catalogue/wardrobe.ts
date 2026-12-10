@@ -16,7 +16,13 @@
 
 import { item, type CatalogueItem } from './types.js';
 
-/** Worn on the body. */
+/**
+ * Worn on the body or the legs.
+ *
+ * One garment per slot, so a tee and a pair of jeans are worn at the same
+ * time and a boiler suit takes the place of both. Trousers, shorts and
+ * skirts name `legs`; everything that covers the chest names `body`.
+ */
 export const CLOTHING: readonly CatalogueItem[] = [
   item('plain-tee', 'Plain tee', 'clothing', 45, 'Goes with everything. Says nothing.', { wearSlot: 'body' }),
   item('striped-tee', 'Striped tee', 'clothing', 52, 'Stripes do most of the work.', { wearSlot: 'body' }),
@@ -41,23 +47,24 @@ export const CLOTHING: readonly CatalogueItem[] = [
   item('evening-dress', 'Evening dress', 'clothing', 1_150, 'Bought for one night. Worn for ten years.', { wearSlot: 'body' }),
   item('day-dress', 'Day dress', 'clothing', 290, 'One decision instead of two.', { wearSlot: 'body' }),
   item('wrap-dress', 'Wrap dress', 'clothing', 340, 'Adjusts to whatever lunch you had.', { wearSlot: 'body' }),
-  item('jeans-blue', 'Blue jeans', 'clothing', 190, 'Stiff at first. Yours by month two.', { wearSlot: 'body' }),
-  item('jeans-black', 'Black jeans', 'clothing', 200, 'Smart from a distance.', { wearSlot: 'body' }),
-  item('cargo-trousers', 'Cargo trousers', 'clothing', 170, 'Pockets you will never fill.', { wearSlot: 'body' }),
-  item('smart-trousers', 'Smart trousers', 'clothing', 230, 'Need pressing. Rarely get it.', { wearSlot: 'body' }),
-  item('tracksuit-bottoms', 'Tracksuit bottoms', 'clothing', 125, 'The correct answer most evenings.', { wearSlot: 'body' }),
-  item('cotton-shorts', 'Shorts', 'clothing', 85, 'Two months a year. Worth it.', { wearSlot: 'body' }),
-  item('pleated-skirt', 'Skirt', 'clothing', 160, 'Swings properly when you turn.', { wearSlot: 'body' }),
+  item('jeans-blue', 'Blue jeans', 'clothing', 190, 'Stiff at first. Yours by month two.', { wearSlot: 'legs' }),
+  item('jeans-black', 'Black jeans', 'clothing', 200, 'Smart from a distance.', { wearSlot: 'legs' }),
+  item('cargo-trousers', 'Cargo trousers', 'clothing', 170, 'Pockets you will never fill.', { wearSlot: 'legs' }),
+  item('smart-trousers', 'Smart trousers', 'clothing', 230, 'Need pressing. Rarely get it.', { wearSlot: 'legs' }),
+  item('tracksuit-bottoms', 'Tracksuit bottoms', 'clothing', 125, 'The correct answer most evenings.', { wearSlot: 'legs' }),
+  item('cotton-shorts', 'Shorts', 'clothing', 85, 'Two months a year. Worth it.', { wearSlot: 'legs' }),
+  item('pleated-skirt', 'Skirt', 'clothing', 160, 'Swings properly when you turn.', { wearSlot: 'legs' }),
   item('dungarees', 'Dungarees', 'clothing', 215, 'Hard to take seriously. Harder to take off.', { wearSlot: 'body' }),
   item('boiler-suit', 'Boiler suit', 'clothing', 245, 'One garment, whole problem solved.', { wearSlot: 'body' }),
   item('pyjama-set', 'Pyjamas', 'clothing', 110, 'Worn well past noon on a Sunday.', { wearSlot: 'body' }),
   item('dressing-gown', 'Dressing gown', 'clothing', 165, 'The most honest thing you own.', { wearSlot: 'body' }),
-  item('swim-shorts', 'Swim shorts', 'clothing', 95, 'Optimistic, most of the year.', { wearSlot: 'body' }),
+  item('swim-shorts', 'Swim shorts', 'clothing', 95, 'Optimistic, most of the year.', { wearSlot: 'legs' }),
   item('gym-vest', 'Gym vest', 'clothing', 65, 'Clean once a week whatever happens.', { wearSlot: 'body' }),
   item('waistcoat', 'Waistcoat', 'clothing', 270, 'Formal from the front only.', { wearSlot: 'body' }),
   item('poncho-wrap', 'Poncho', 'clothing', 190, 'Weather gear that reads as a choice.', { wearSlot: 'body' }),
   item('fleece-top', 'Fleece', 'clothing', 155, 'Unglamorous. Unbeatable.', { wearSlot: 'body' }),
   item('party-shirt', 'Party shirt', 'clothing', 225, 'Visible across a dark room.', { wearSlot: 'body' }),
+  item('hi-vis-vest', 'Hi-vis vest', 'clothing', 60, 'Seen from the far end of the street.', { wearSlot: 'body' }),
 ];
 
 /** Worn on the feet. The founder named slippers, so slippers lead. */

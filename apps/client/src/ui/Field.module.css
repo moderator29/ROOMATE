@@ -33,7 +33,7 @@
 }
 
 .input::placeholder {
-  color: rgb(207 195 232 / 55%);
+  color: color-mix(in srgb, var(--c-cream-soft) 55%, transparent);
 }
 
 @media (hover: hover) {
@@ -44,7 +44,7 @@
 
 .input:focus {
   border-color: var(--c-gold);
-  background: #1b1540;
+  background: var(--c-night-floor);
 }
 
 .input:disabled {

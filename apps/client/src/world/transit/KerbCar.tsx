@@ -10,17 +10,11 @@
 
 import { useRef } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
-import type { Group, InstancedMesh } from 'three';
-import { PALETTE, type VehicleKindId } from '@roomate/content';
-import {
-  GLASS_MATERIAL,
-  LAMPS_PER_VEHICLE,
-  VEHICLE_GEOMETRY,
-  VEHICLE_MATERIAL,
-  WHEELS_PER_VEHICLE,
-  WHEEL_MATERIAL,
-  writeFleet,
-} from './fleet.ts';
+import type { Group } from 'three';
+import { PALETTE, vehicleKind, type VehicleKindId } from '@roomate/content';
+import { PauseWhenHidden } from '../../perf/PauseWhenHidden.tsx';
+import { FleetParts, useFleetHandle } from './FleetParts.tsx';
+import { writeFleet } from './fleet.ts';
 
 export interface KerbCarProps {
   readonly kindId: VehicleKindId;
@@ -47,9 +41,7 @@ function Road({ travelling }: { readonly travelling: boolean }): React.JSX.Eleme
   useFrame((_, delta) => {
     const group = dashes.current;
     if (group === null) return;
-    group.position.z = travelling
-      ? (group.position.z + delta * TRAVEL_MPS) % DASH_GAP_M
-      : 0;
+    group.position.z = travelling ? (group.position.z + delta * TRAVEL_MPS) % DASH_GAP_M : 0;
   });
   return (
     <group ref={dashes}>
@@ -68,60 +60,39 @@ function Road({ travelling }: { readonly travelling: boolean }): React.JSX.Eleme
 }
 
 function Arriving({ kindId, colour, progressRef }: KerbCarProps): React.JSX.Element {
-  const hull = useRef<InstancedMesh>(null);
-  const cabin = useRef<InstancedMesh>(null);
-  const glass = useRef<InstancedMesh>(null);
-  const wheel = useRef<InstancedMesh>(null);
-  const lamp = useRef<InstancedMesh>(null);
+  const fleetMeshes = useFleetHandle();
+  const spin = useRef(0);
 
-  useFrame(() => {
+  useFrame((_, delta) => {
     const t = Math.min(1, Math.max(0, progressRef.current));
     /* Eases to a stop: a vehicle that arrives at full speed has not arrived. */
     const eased = 1 - (1 - t) * (1 - t);
+    const kind = vehicleKind(kindId);
+    /* The wheels turn with the ground it covers, and stop when it stops. */
+    const speed = (1 - eased) * 2 * APPROACH_M * delta;
+    spin.current = (spin.current + speed / kind.wheelRadius) % (Math.PI * 2);
     writeFleet(
-      {
-        hull: hull.current,
-        cabin: cabin.current,
-        glass: glass.current,
-        wheel: wheel.current,
-        lamp: lamp.current,
-      },
+      fleetMeshes.current,
       /* It pulls in as it slows: out in the lane at first, at the kerb by
          the time it stops, which is what arriving looks like. */
-      [{ x: -1.5 * eased, z: -APPROACH_M * (1 - eased), facing: 0, kindId, colour }],
+      [
+        {
+          x: -1.5 * eased,
+          z: -APPROACH_M * (1 - eased),
+          facing: 0,
+          kindId,
+          colour,
+          spin: spin.current,
+          /* Wheels turned into the kerb as it pulls in, straight once parked. */
+          steer: -(1 - eased) * 0.3,
+        },
+      ],
+      0,
       1,
     );
   });
 
-  return (
-    <group>
-      <instancedMesh
-        ref={hull}
-        args={[VEHICLE_GEOMETRY, VEHICLE_MATERIAL, 1]}
-        frustumCulled={false}
-      />
-      <instancedMesh
-        ref={cabin}
-        args={[VEHICLE_GEOMETRY, VEHICLE_MATERIAL, 1]}
-        frustumCulled={false}
-      />
-      <instancedMesh
-        ref={glass}
-        args={[VEHICLE_GEOMETRY, GLASS_MATERIAL, 1]}
-        frustumCulled={false}
-      />
-      <instancedMesh
-        ref={wheel}
-        args={[VEHICLE_GEOMETRY, WHEEL_MATERIAL, WHEELS_PER_VEHICLE]}
-        frustumCulled={false}
-      />
-      <instancedMesh
-        ref={lamp}
-        args={[VEHICLE_GEOMETRY, VEHICLE_MATERIAL, LAMPS_PER_VEHICLE]}
-        frustumCulled={false}
-      />
-    </group>
-  );
+  return <FleetParts capacity={1} handle={fleetMeshes} />;
 }
 
 export function KerbCar({
@@ -142,6 +113,7 @@ export function KerbCar({
       }}
       data-testid={testId}
     >
+      <PauseWhenHidden />
       <ambientLight intensity={1.5} />
       <directionalLight position={[6, 9, 4]} intensity={1.6} />
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 0]}>

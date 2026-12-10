@@ -1,188 +1,391 @@
 /**
- * The crowd, drawn.
+ * The crowd, drawn: every person on the street is one of the cast's own
+ * raccoon models.
  *
- * Five instanced meshes for a whole street of people: a body, a head, the
- * band across the eyes, a tail and the patch of shade under the feet.
- * Colour comes from the instance, so no two raccoons on the pavement have
- * to be the same raccoon and the cost is still five draw calls however many
- * of them there are.
+ * The founder, 9 December, looking at a street of figures built from boxes:
+ * *"they are not raccoons"*, and the motion was *stiff*. So the crowd is
+ * drawn in two tiers off the same models the player's raccoon comes from.
  *
- * The shade is not decoration. The street draws with no shadow map at all,
- * and without something darker under them every figure on it floats a
- * finger's width over the paving — which is the founder's "flat sticker"
- * reading of the street, applied to the crowd rather than to the player.
+ * - **Near.** The nearest `CROWD_LOD.nearCount` people within
+ *   `nearRadiusMetres` of the player, on screen, are the full skinned model
+ *   (`CrowdNear.tsx`): the player's own clips, stabiliser and life layer.
+ *   One draw call each.
+ * - **Far.** Everybody else is the far copy, baked on load into a walk
+ *   flipbook with the arm swing and bounce in it (`crowdBake.ts`), and
+ *   drawn in **one** call for the whole street.
  *
- * What the art is matching: reference 04's flat matte Lambert surfaces and
- * soft daylight, so a passer-by is made of the same material as the flat's
- * props; reference 07's density, where figures are small against the
- * buildings and gather in knots at a shopfront rather than spacing
- * themselves evenly along the kerb.
+ * Plus the patch of shade under every pair of feet, one call: the street
+ * has no shadow map, and without it every figure floats.
  *
- * The buffers are allocated once, at the district's whole population, and
- * only the count changes as people come and go — a resized `InstancedMesh`
- * is a new mesh, and a new mesh every time somebody steps indoors is a
- * stutter.
+ * Who is drawn as which raccoon is `crowdCasting.ts`: by role, by counter,
+ * then by id, so a person is the same raccoon every time they pass. Their
+ * coat colour tints the model, and their build scales it, so no two
+ * shopkeepers on the Row are the same shopkeeper.
+ *
+ * Nothing loads on the title screen: the files are fetched when a district
+ * mounts its life, the far copies first and each full model only once
+ * somebody wearing it comes near.
  */
 
-import { useLayoutEffect, useRef } from 'react';
-import { useFrame } from '@react-three/fiber';
+import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import { useFrame, useThree } from '@react-three/fiber';
+import { useGLTF } from '@react-three/drei';
+import { Color, Frustum, Matrix4, Quaternion, Sphere, Vector3, type InstancedMesh } from 'three';
+import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import {
-  BoxGeometry,
-  CapsuleGeometry,
-  Color,
-  IcosahedronGeometry,
-  type InstancedMesh,
-  Matrix4,
-  MeshLambertMaterial,
-  Quaternion,
-  Vector3,
-} from 'three';
-import { CROWD_LOOKS, GROUND_SHADOW } from '@roomate/content';
+  CROWD_LOD,
+  CROWD_MODEL_IDS,
+  GROUND_SHADOW,
+  MOTION_LIFE,
+  MOVEMENT,
+  FIGURE_HEIGHT_M,
+  type CrowdModelId,
+} from '@roomate/content';
 import type { CrowdPerson } from '@roomate/sim';
 import { shadowGeometry, shadowMaterial } from './GroundShadow.tsx';
-
-/** The raccoon, at the size reference 07 puts a figure against a shopfront. */
-const BODY = new CapsuleGeometry(0.21, 0.46, 3, 8);
-const HEAD = new IcosahedronGeometry(0.2, 0);
-const MASK = new BoxGeometry(0.33, 0.085, 0.06);
-/** The tail. Without it a raccoon at twenty metres is a bollard. */
-const TAIL = new BoxGeometry(0.15, 0.15, 0.34);
-
-const COAT = new MeshLambertMaterial({ flatShading: true });
-const FUR = new MeshLambertMaterial({ flatShading: true });
-const BAND = new MeshLambertMaterial({ flatShading: true, color: CROWD_LOOKS.mask });
-const TAIL_FUR = new MeshLambertMaterial({ flatShading: true });
-
-/** Heights of the parts above the pavement, in metres, at scale 1. */
-const BODY_Y = 0.52;
-const HEAD_Y = 0.9;
-const TAIL_Y = 0.42;
+import { FRAME, bakeFar } from './crowdBake.ts';
+import { castAvoiding, farUrl, hashUnit, modelIndex } from './crowdCasting.ts';
+import { CrowdNear, type NearCrowd, type NearSlot } from './CrowdNear.tsx';
+import { perfStats } from '../../perf/stats.ts';
+import { useProfile } from '../../state/profile.ts';
 
 interface CrowdProps {
   /** Rewritten in place every frame by the simulation. Never a React prop. */
   readonly peopleRef: { readonly current: readonly CrowdPerson[] };
   /** The most people this district can ever put on the street at once. */
   readonly capacity: number;
+  /** Where the player stands: the near tier is measured from here. */
+  readonly viewerRef: { readonly current: { readonly x: number; readonly z: number } };
+  /** Each citizen's role, by id, for casting. Keepers are cast by counter. */
+  readonly rolesRef: { readonly current: ReadonlyMap<string, string> };
 }
 
-export function Crowd({ peopleRef, capacity }: CrowdProps): React.JSX.Element {
-  const body = useRef<InstancedMesh>(null);
-  const head = useRef<InstancedMesh>(null);
-  const mask = useRef<InstancedMesh>(null);
-  const tail = useRef<InstancedMesh>(null);
+export function Crowd(props: CrowdProps): React.JSX.Element {
+  return (
+    <Suspense fallback={null}>
+      <CrowdDrawn {...props} />
+    </Suspense>
+  );
+}
+
+const FAR_URLS = CROWD_MODEL_IDS.map(farUrl);
+
+/** How close another person has to be to count as a neighbour when casting, metres. */
+const NEIGHBOUR_METRES = 3;
+
+/**
+ * Where a person is drawn: where the sim put them, unless that is inside the
+ * player, in which case on the edge of `CROWD_LOD.giveWayMetres` round him.
+ * The push fades out smoothly, so somebody walking past bends round him
+ * rather than jumping. Written into `out` so a frame allocates nothing.
+ */
+function giveWay(
+  x: number,
+  z: number,
+  viewer: { readonly x: number; readonly z: number },
+  out: { x: number; z: number },
+): void {
+  const dx = x - viewer.x;
+  const dz = z - viewer.z;
+  const d = Math.hypot(dx, dz);
+  const room = CROWD_LOD.giveWayMetres;
+  if (d >= room) {
+    out.x = x;
+    out.z = z;
+    return;
+  }
+  /* Straight in front of him, step to one side rather than divide by nothing. */
+  const ux = d > 1e-4 ? dx / d : 1;
+  const uz = d > 1e-4 ? dz / d : 0;
+  out.x = viewer.x + ux * room;
+  out.z = viewer.z + uz * room;
+}
+
+/** Below this a person is blended from standing into the walk, m/s. */
+const WALK_BLEND = 0.35;
+
+interface Drawn {
+  facing: number;
+  phase: number;
+  model: CrowdModelId;
+  /** Where they are drawn this frame: see `giveWay`. */
+  readonly at: { x: number; z: number };
+}
+
+/** The crowd's model for a character id, or null when the street has no such model. */
+function crowdModelOf(id: string): CrowdModelId | null {
+  return CROWD_MODEL_IDS.find((model) => model === id) ?? null;
+}
+
+function shortestTurn(a: number, b: number): number {
+  return Math.atan2(Math.sin(b - a), Math.cos(b - a));
+}
+
+function CrowdDrawn({ peopleRef, capacity, viewerRef, rolesRef }: CrowdProps): React.JSX.Element {
+  const gltfs = useGLTF(FAR_URLS) as unknown as GLTF[];
+  const bake = useMemo(() => bakeFar(gltfs, CROWD_MODEL_IDS, capacity), [gltfs, capacity]);
+  useEffect(() => () => bake.dispose(), [bake]);
+  const camera = useThree((state) => state.camera);
+  const far = useRef<InstancedMesh>(null);
   const shade = useRef<InstancedMesh>(null);
-  const phases = useRef(new Map<string, number>());
+  const drawn = useRef(new Map<string, Drawn>());
+  /* Nobody in the street is drawn as the raccoon the player is. */
+  const characterId = useProfile((state) => state.characterId);
+  const playerModelRef = useRef<CrowdModelId | null>(null);
+  playerModelRef.current = crowdModelOf(characterId);
+  const near = useMemo<NearCrowd>(
+    () => ({
+      slots: Array.from({ length: CROWD_LOD.nearCount }, () => null),
+      ready: Array.from({ length: CROWD_LOD.nearCount }, () => null),
+    }),
+    [],
+  );
+  const [models, setModels] = useState<readonly (CrowdModelId | null)[]>(() =>
+    Array.from({ length: CROWD_LOD.nearCount }, () => null),
+  );
+  const shown = useRef(models);
 
-  useLayoutEffect(() => {
-    for (const mesh of [body.current, head.current, mask.current, tail.current, shade.current]) {
-      if (mesh !== null) mesh.count = 0;
-    }
-  }, []);
+  useEffect(() => {
+    perfStats.crowdFarTriangles = bake.trianglesPerFigure;
+    perfStats.crowdTextureBytes = bake.textureBytes;
+  }, [bake]);
 
-  useFrame((_, delta) => {
-    const meshes = [body.current, head.current, mask.current, tail.current, shade.current];
-    if (meshes.some((mesh) => mesh === null)) return;
+  const scratch = useMemo(
+    () => ({
+      frustum: new Frustum(),
+      view: new Matrix4(),
+      sphere: new Sphere(new Vector3(), 1),
+      matrix: new Matrix4(),
+      position: new Vector3(),
+      scale: new Vector3(),
+      rotation: new Quaternion(),
+      up: new Vector3(0, 1, 0),
+      colour: new Color(),
+      white: new Color('#ffffff'),
+      coat: new Color(),
+    }),
+    [],
+  );
+
+  useFrame((state, delta) => {
+    const farMesh = far.current;
+    const shadeMesh = shade.current;
+    if (farMesh === null || shadeMesh === null) return;
+    const s = scratch;
+    s.view.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
+    s.frustum.setFromProjectionMatrix(s.view);
+    const viewer = viewerRef.current;
     const people = peopleRef.current;
-    const matrix = new Matrix4();
-    const position = new Vector3();
-    const scale = new Vector3();
-    const rotation = new Quaternion();
-    const up = new Vector3(0, 1, 0);
-    const colour = new Color();
-
+    const playerModel = playerModelRef.current;
+    const roles = rolesRef.current;
     const seen = new Set<string>();
-    people.forEach((person, index) => {
-      if (index >= capacity) return;
+    const visible: { person: CrowdPerson; d: number; info: Drawn }[] = [];
+
+    for (const person of people) {
+      if (visible.length >= capacity) break;
       seen.add(person.id);
+      let info = drawn.current.get(person.id);
+      if (info === undefined) {
+        /* Nobody is cast as the raccoon already standing next to them. */
+        const nearby = new Set<CrowdModelId>(playerModel === null ? [] : [playerModel]);
+        for (const other of people) {
+          if (other.id === person.id) continue;
+          const cast = drawn.current.get(other.id);
+          if (cast === undefined) continue;
+          if (Math.hypot(other.x - person.x, other.z - person.z) <= NEIGHBOUR_METRES) {
+            nearby.add(cast.model);
+          }
+        }
+        info = {
+          facing: person.facing,
+          phase: hashUnit(person.id) * CROWD_LOD.walkFrames,
+          model: castAvoiding(person.id, roles.get(person.id), nearby),
+          at: { x: person.x, z: person.z },
+        };
+        drawn.current.set(person.id, info);
+      }
+      info.facing +=
+        shortestTurn(info.facing, person.facing) * (1 - Math.exp(-MOTION_LIFE.turnRate * delta));
+      const height = FIGURE_HEIGHT_M * person.look.height;
+      giveWay(person.x, person.z, viewer, info.at);
+      s.sphere.center.set(info.at.x, height / 2, info.at.z);
+      s.sphere.radius = height / 2 + CROWD_LOD.cullMarginMetres;
+      if (!s.frustum.intersectsSphere(s.sphere)) continue;
+      visible.push({ person, d: Math.hypot(person.x - viewer.x, person.z - viewer.z), info });
+    }
 
-      /*
-       * The walk cycle is carried by the person rather than by the clock, so
-       * somebody who stops to talk does not resume mid-stride. It is
-       * cosmetic: nothing the simulation decides reads it.
-       */
-      const phase = (phases.current.get(person.id) ?? person.index) + person.speed * delta * 5.4;
-      phases.current.set(person.id, phase);
-      const bob = person.speed > 0.05 ? Math.abs(Math.sin(phase)) * 0.045 : 0;
-      const lean = person.speed > 0.05 ? Math.sin(phase * 2) * 0.03 : 0;
+    /* The near tier: keep whoever is still close, then fill with the nearest. */
+    const byId = new Map(visible.map((entry) => [entry.person.id, entry]));
+    const taken = new Set<string>();
+    const holders: (string | null)[] = near.slots.map((slot) => {
+      const entry = slot === null ? undefined : byId.get(slot.id);
+      if (entry === undefined || entry.d > CROWD_LOD.nearReleaseMetres) return null;
+      taken.add(entry.person.id);
+      return entry.person.id;
+    });
+    const waiting = visible
+      .filter((entry) => entry.d <= CROWD_LOD.nearRadiusMetres && !taken.has(entry.person.id))
+      .sort((a, b) => a.d - b.d);
+    for (let i = 0; i < holders.length && waiting.length > 0; i += 1) {
+      if (holders[i] === null) holders[i] = waiting.shift()?.person.id ?? null;
+    }
 
-      // Each person's own build, within the narrow range the cast uses: a
-      // street of one height reads as one model repeated.
-      const tall = person.look.height;
-      const wide = person.look.girth;
-      rotation.setFromAxisAngle(up, person.facing + lean);
-      scale.set(wide, tall, wide);
+    const wanted = holders.map((id) => (id === null ? null : (byId.get(id)?.info.model ?? null)));
+    if (wanted.some((model, i) => model !== null && model !== shown.current[i])) {
+      const next = wanted.map((model, i) => model ?? shown.current[i] ?? null);
+      shown.current = next;
+      setModels(next);
+    }
 
-      position.set(person.x, BODY_Y * tall + bob, person.z);
-      matrix.compose(position, rotation, scale);
-      body.current?.setMatrixAt(index, matrix);
-      body.current?.setColorAt(index, colour.set(person.look.coat));
-
-      position.set(person.x, HEAD_Y * tall + bob, person.z);
-      matrix.compose(position, rotation, scale);
-      head.current?.setMatrixAt(index, matrix);
-      head.current?.setColorAt(index, colour.set(person.look.fur));
-
-      // The band sits on the front of the face, which is the way they walk.
-      position.set(
-        person.x + Math.sin(person.facing) * 0.14 * wide,
-        HEAD_Y * tall + bob,
-        person.z + Math.cos(person.facing) * 0.14 * wide,
-      );
-      matrix.compose(position, rotation, scale);
-      mask.current?.setMatrixAt(index, matrix);
-
-      // And the tail behind, swinging a little with the walk.
-      position.set(
-        person.x - Math.sin(person.facing) * 0.17 * wide,
-        TAIL_Y * tall + bob * 0.5,
-        person.z - Math.cos(person.facing) * 0.17 * wide,
-      );
-      rotation.setFromAxisAngle(up, person.facing + lean * 2);
-      matrix.compose(position, rotation, scale);
-      tail.current?.setMatrixAt(index, matrix);
-      tail.current?.setColorAt(index, colour.set(person.look.fur));
-
-      // The shade stays flat on the ground and square to the world: a
-      // shadow does not turn with the person standing in it.
-      position.set(
-        person.x - GROUND_SHADOW.offsetMetres,
-        GROUND_SHADOW.heightMetres,
-        person.z - GROUND_SHADOW.offsetMetres,
-      );
-      rotation.set(0, 0, 0, 1);
-      const patch = GROUND_SHADOW.radiusMetres * wide;
-      scale.set(patch, 1, patch);
-      matrix.compose(position, rotation, scale);
-      shade.current?.setMatrixAt(index, matrix);
+    let farCount = 0;
+    let shadeCount = 0;
+    const bakeData = bake.bakeAttribute.array as Float32Array;
+    const walkFrames = CROWD_LOD.walkFrames;
+    const holderOf = new Map<string, number>();
+    holders.forEach((id, i) => {
+      if (id !== null) holderOf.set(id, i);
     });
 
-    if (phases.current.size > capacity * 2) {
-      for (const id of [...phases.current.keys()]) {
-        if (!seen.has(id)) phases.current.delete(id);
+    for (const { person, info } of visible) {
+      const m = modelIndex(info.model);
+      const height = FIGURE_HEIGHT_M * person.look.height;
+      const girth = person.look.girth;
+      const seat = bake.seat[m] ?? 0.4;
+      const y = person.seatY === null ? 0 : Math.max(0, person.seatY - seat * height);
+      s.coat.set(person.look.coat);
+      s.colour.copy(s.white).lerp(s.coat, CROWD_LOD.tint);
+
+      /* The flipbook runs on the clip's own clock, at the walker's pace. */
+      const pace = person.speed / MOVEMENT.walkClipSpeed;
+      const seconds = bake.walkSeconds[m] ?? 1;
+      info.phase = (info.phase + (delta * pace * walkFrames) / seconds) % walkFrames;
+
+      const slotIndex = holderOf.get(person.id);
+      if (slotIndex !== undefined) {
+        const slot: NearSlot = near.slots[slotIndex] ?? {
+          id: person.id,
+          model: info.model,
+          x: 0,
+          y: 0,
+          z: 0,
+          facing: 0,
+          speed: 0,
+          activity: 'standing',
+          height: 1,
+          girth: 1,
+          tint: new Color(),
+        };
+        slot.id = person.id;
+        slot.model = info.model;
+        slot.x = info.at.x;
+        slot.y = y;
+        slot.z = info.at.z;
+        slot.facing = info.facing;
+        slot.speed = person.speed;
+        slot.activity = person.activity;
+        slot.height = height;
+        slot.girth = girth;
+        slot.tint.copy(s.colour);
+        near.slots[slotIndex] = slot;
       }
+      const drawnNear = slotIndex !== undefined && near.ready[slotIndex] === person.id;
+
+      if (!drawnNear) {
+        let a: number = FRAME.idle;
+        let b: number = FRAME.idle;
+        let blend = 0;
+        if (person.activity === 'sitting') {
+          a = FRAME.sit;
+          b = FRAME.sit;
+        } else if (person.speed > 0.02) {
+          const step = Math.floor(info.phase);
+          const walkA = FRAME.walk + (step % walkFrames);
+          const walkB = FRAME.walk + ((step + 1) % walkFrames);
+          if (person.speed < WALK_BLEND) {
+            a = FRAME.idle;
+            b = walkA;
+            blend = person.speed / WALK_BLEND;
+          } else {
+            a = walkA;
+            b = walkB;
+            blend = info.phase - step;
+          }
+        }
+        /* Standing still is never frozen: a slow sway and a breath. */
+        const t = state.clock.elapsedTime + hashUnit(person.id) * 10;
+        const idle = person.speed > 0.02 ? 0 : 1;
+        const sway = Math.sin(t * 0.9) * 0.05 * idle;
+        const breath = 1 + Math.sin(t * 1.7) * 0.012 * idle;
+        s.rotation.setFromAxisAngle(s.up, info.facing + sway);
+        s.position.set(info.at.x, y, info.at.z);
+        s.scale.set(height * girth, height * breath, height * girth);
+        s.matrix.compose(s.position, s.rotation, s.scale);
+        farMesh.setMatrixAt(farCount, s.matrix);
+        farMesh.setColorAt(farCount, s.colour);
+        bakeData[farCount * 4] = m;
+        bakeData[farCount * 4 + 1] = a;
+        bakeData[farCount * 4 + 2] = b;
+        bakeData[farCount * 4 + 3] = blend;
+        farCount += 1;
+      }
+
+      s.rotation.identity();
+      s.position.set(
+        info.at.x - GROUND_SHADOW.offsetMetres,
+        GROUND_SHADOW.heightMetres,
+        info.at.z - GROUND_SHADOW.offsetMetres,
+      );
+      const patch = GROUND_SHADOW.radiusMetres * girth * (height / FIGURE_HEIGHT_M / 1.3);
+      s.scale.set(patch, 1, patch);
+      s.matrix.compose(s.position, s.rotation, s.scale);
+      shadeMesh.setMatrixAt(shadeCount, s.matrix);
+      shadeCount += 1;
     }
 
-    const count = Math.min(people.length, capacity);
-    for (const mesh of meshes) {
-      if (mesh === null) continue;
-      mesh.count = count;
-      mesh.instanceMatrix.needsUpdate = true;
-      if (mesh.instanceColor !== null) mesh.instanceColor.needsUpdate = true;
+    holders.forEach((id, i) => {
+      if (id === null) near.slots[i] = null;
+    });
+    if (drawn.current.size > capacity * 2) {
+      for (const id of [...drawn.current.keys()]) if (!seen.has(id)) drawn.current.delete(id);
     }
+
+    farMesh.count = farCount;
+    farMesh.instanceMatrix.needsUpdate = true;
+    if (farMesh.instanceColor !== null) farMesh.instanceColor.needsUpdate = true;
+    bake.bakeAttribute.needsUpdate = true;
+    shadeMesh.count = shadeCount;
+    shadeMesh.instanceMatrix.needsUpdate = true;
+    perfStats.crowdNear = near.ready.filter((id) => id !== null).length;
+    perfStats.crowdFar = farCount;
   });
 
   return (
     <group>
-      <instancedMesh ref={body} args={[BODY, COAT, capacity]} frustumCulled={false} />
-      <instancedMesh ref={head} args={[HEAD, FUR, capacity]} frustumCulled={false} />
-      <instancedMesh ref={mask} args={[MASK, BAND, capacity]} frustumCulled={false} />
-      <instancedMesh ref={tail} args={[TAIL, TAIL_FUR, capacity]} frustumCulled={false} />
+      <instancedMesh
+        ref={far}
+        args={[bake.geometry, bake.material, capacity]}
+        frustumCulled={false}
+        onUpdate={(mesh) => {
+          mesh.setColorAt(0, new Color('#ffffff'));
+          mesh.count = 0;
+        }}
+      />
       <instancedMesh
         ref={shade}
         args={[shadowGeometry(), shadowMaterial(), capacity]}
         renderOrder={1}
         frustumCulled={false}
+        onUpdate={(mesh) => {
+          mesh.count = 0;
+        }}
       />
+      {models.map((model, index) =>
+        model === null ? null : (
+          <Suspense key={`${index}-${model}`} fallback={null}>
+            <CrowdNear model={model} index={index} near={near} />
+          </Suspense>
+        ),
+      )}
     </group>
   );
 }

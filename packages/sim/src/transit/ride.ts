@@ -30,10 +30,15 @@ export interface RideState {
   readonly paidMinor: number;
 }
 
-/** How long the ride itself is watched for, in real seconds. */
+/**
+ * How long the ride itself is watched for, in real seconds.
+ *
+ * The ride's own floor, not the waiting one: a vehicle crossing the card is
+ * a longer thing to watch than a countdown is to read.
+ */
 export function playbackSeconds(quote: FareQuote): number {
   return Math.max(
-    RIDE_PLAYBACK.minRealSeconds,
+    RIDE_PLAYBACK.minRideSeconds,
     quote.rideMinutes * RIDE_PLAYBACK.realSecondsPerSimMinute,
   );
 }

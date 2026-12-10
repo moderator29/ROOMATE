@@ -24,11 +24,13 @@ import { Vector3 } from 'three';
 import {
   CAMERA,
   CAMERA_FEEL,
+  CAMERA_VIEWS,
   CAMERA_ZOOM,
-  ladderIndexOf,
   ZOOM_LEVEL,
+  type CameraViewId,
   type CameraZoom,
 } from '@roomate/content';
+import { clearCameraFraction, openCameraYaw, type CameraBlocker } from '@roomate/world';
 import { useZoomGesture } from '../input/useZoomGesture.ts';
 import { clampPosition, settleAt } from '../input/zoomGesture.ts';
 import { useGameStore } from '../game/store.ts';
@@ -42,17 +44,10 @@ import {
   followFraction,
   pitchForAspect,
 } from './cameraFraming.ts';
-import { framingAt, readableCeiling } from './cameraLadder.ts';
-import { cameraView, setCameraLevel, topReachableIndex } from './cameraView.ts';
+import { framingAt, readableCeiling, restingRung } from './cameraLadder.ts';
+import { cameraView, playerFacing, setCameraLevel, topReachableIndex } from './cameraView.ts';
 import { PlayerLocator } from './PlayerLocator.tsx';
 import './worldMarks.css';
-
-/**
- * How long after the last pinch or notch the camera waits before easing onto
- * the nearest stop, in milliseconds. Long enough that a wheel spun in steps
- * reads as one gesture.
- */
-const SETTLE_AFTER_MS = 220;
 
 /**
  * How visible the marks over the world — nameplates, the pips on things in
@@ -89,6 +84,28 @@ interface CameraRigProps {
   readonly zoom?: CameraZoom;
   /** Dev only: look straight down, to check the plan against the data. */
   readonly plan?: boolean;
+  /**
+   * True inside a place with walls on it.
+   *
+   * The flat's walls are modelled and cut for one fixed compass bearing —
+   * the near two are low and the far two are full height — so a camera that
+   * swings round behind the raccoon ends up outside the building looking at
+   * the back of a wall. Out in the city there is nothing to be outside of.
+   * So the camera views that follow the player's facing only do it where
+   * this is false, and indoors they are a shallower, closer three-quarter.
+   */
+  readonly indoors?: boolean;
+  /**
+   * The buildings the lens has to stay out of, outdoors.
+   *
+   * Indoors the height clamp is enough: the flat's walls are a known height
+   * and a camera above them is clear of all of them. A street is six-storey
+   * blocks on both sides at a fixed bearing, so walking to the wrong end of
+   * a pavement put the lens inside a facade and the frame became a wall.
+   * Given these, the camera comes in to the last point it can still see the
+   * raccoon from, and eases back out again the moment the way is clear.
+   */
+  readonly blockers?: readonly CameraBlocker[] | undefined;
 }
 
 export function CameraRig({
@@ -97,6 +114,8 @@ export function CameraRig({
   distance,
   zoom = 'close',
   plan = false,
+  indoors = false,
+  blockers,
 }: CameraRigProps): React.JSX.Element {
   const { camera, size, gl } = useThree();
   const look = useRef(new Vector3(target[0], target[1], target[2]));
@@ -117,8 +136,16 @@ export function CameraRig({
   const ceiling = useRef(topReachableIndex());
   const top = useCallback(() => (manual ? 0 : ceiling.current), [manual]);
   const gesture = useZoomGesture(gl.domElement, top, !manual);
-  /** Where the camera actually is on the ladder, easing towards the player's. */
-  const easedPosition = useRef(ladderIndexOf(ZOOM_LEVEL[zoom]));
+  /*
+   * Where the camera actually is on the ladder, easing towards the player's.
+   *
+   * `ZOOM_LEVEL` says which stop a named zoom means; `restingRung` holds
+   * that to the one rule a framing nobody chose has to keep, which is that
+   * the raccoon is still the subject of it. The street names the building
+   * stop and is brought down a rung by it; the flat names the room stop and
+   * is already there.
+   */
+  const easedPosition = useRef(restingRung(ZOOM_LEVEL[zoom], size.width / size.height));
   /** The `zoom` prop as it was last seen, so a change commands a move. */
   const lastZoom = useRef<CameraZoom | null>(null);
   /** The distance in use while a caller overrides it. */
@@ -127,8 +154,33 @@ export function CameraRig({
   const easedPush = useRef(1);
   /** The last world-mark opacity written to the document. */
   const marks = useRef(1);
+  /** How much of the offset was clear last frame, eased so corners glide. */
+  const easedClear = useRef(1);
+
+  /** The bearing the camera is actually at, easing towards the one it wants. */
+  const easedYaw = useRef<number>(CAMERA.yaw);
+  /** The chosen view as it was last seen, so a change commands a stop. */
+  const lastView = useRef<CameraViewId | null>(null);
+  /**
+   * The bearing the street has settled on, and when it was last looked at.
+   *
+   * Out of doors the house bearing can be pointed straight into a block, and
+   * no amount of pulling the lens in fixes that — so the camera takes the
+   * open quarter instead. It is a handful of box tests, four times a second
+   * rather than sixty: a bearing that is reconsidered every frame is a
+   * bearing that flickers.
+   */
+  const streetYaw = useRef<number>(CAMERA.yaw);
+  const yawCheckedAt = useRef(0);
 
   const reducedMotion = useProfile((s) => s.settings.reducedMotion);
+  /*
+   * The player's camera view, from Settings. Changing it re-renders this
+   * component once and the next frame is already shot the new way: no
+   * reload, no cut, which is what the founder asked for on 2026-12-08.
+   */
+  const viewId = useProfile((s) => s.settings.cameraView);
+  const view = CAMERA_VIEWS[viewId];
   // One re-render when a chore starts and one when it ends, not one a tick.
   const interacting = useGameStore((s) => s.action !== null);
 
@@ -140,8 +192,20 @@ export function CameraRig({
     // position follows it, and they can pinch away from it afterwards.
     if (lastZoom.current !== zoom) {
       lastZoom.current = zoom;
-      gesture.current.position = ladderIndexOf(ZOOM_LEVEL[zoom]);
+      gesture.current.position = restingRung(ZOOM_LEVEL[zoom], aspect);
       gesture.current.movedAt = 0;
+    }
+
+    // Picking a view in Settings is the same kind of command: it moves the
+    // player's own position to the stop that view rests at, and they can
+    // pinch away from it immediately afterwards.
+    if (lastView.current !== viewId) {
+      const first = lastView.current === null;
+      lastView.current = viewId;
+      if (!first) {
+        gesture.current.position = restingRung(view.restLevel, aspect);
+        gesture.current.movedAt = 0;
+      }
     }
 
     let framed: number;
@@ -161,7 +225,8 @@ export function CameraRig({
       // Settle onto the nearest stop a moment after the player stops moving,
       // unless they have pinched into the detail range, which has no stop.
       const held = gesture.current;
-      const resting = !held.gesturing && performance.now() - held.movedAt > SETTLE_AFTER_MS;
+      const resting =
+        !held.gesturing && performance.now() - held.movedAt > CAMERA_FEEL.settleAfterMs;
       // A pinch may be held anywhere under the ceiling, but it settles on a
       // whole stop: the last one that still fits, never part way onto a
       // framing nothing is named after.
@@ -187,8 +252,17 @@ export function CameraRig({
       const pushEase = 1 - Math.exp((-delta * 1000) / CAMERA_FEEL.interactionPushMs);
       easedPush.current += (pushWanted - easedPush.current) * pushEase;
 
-      pitch = framing.pitch;
-      framed = clampDistance(framing.distance * easedPush.current, pitch, t[1], size.height);
+      // The chosen view is an adjustment on top of the ladder, not a second
+      // camera: the stop still decides the framing and the clamps still have
+      // the last word, so no view can put the lens inside a wall or lose the
+      // raccoon off the end of the screen.
+      pitch = Math.min(Math.max(framing.pitch + view.pitchOffset, 4), 88);
+      framed = clampDistance(
+        framing.distance * easedPush.current * view.distanceScale,
+        pitch,
+        t[1],
+        size.height,
+      );
     }
 
     // Frame-rate independent easing: the same smoothing time whether the
@@ -202,7 +276,7 @@ export function CameraRig({
       ? 1
       : followFraction(
           wantedPoint.current.distanceTo(look.current),
-          CAMERA_FEEL.deadzone,
+          CAMERA_FEEL.deadzone * view.slackScale,
           CAMERA_FEEL.deadzoneFalloff,
         );
     // The far plane follows the ladder, so climbing above the building does
@@ -213,8 +287,76 @@ export function CameraRig({
       camera.updateProjectionMatrix();
     }
 
+    /*
+     * The bearing. A fixed view keeps the house angle the apartment
+     * references are shot at; a view that follows the shoulder swings round
+     * to sit behind the raccoon — his facing plus half a turn — and eases
+     * there on its own clock, so turning on the spot does not whip the room
+     * around. It works in degrees, like the rest of this file's camera
+     * maths, and takes the short way round rather than unwinding.
+     *
+     * Indoors it never follows: the flat's walls are cut for one bearing,
+     * so a camera that swung behind the raccoon would be outside the
+     * building looking at the back of one.
+     */
+    let yawEaseMs: number = view.yawEaseMs;
+    let wantedYaw: number =
+      manual || indoors || !view.followsFacing
+        ? CAMERA.yaw
+        : (playerFacing.radians * 180) / Math.PI + 180;
+    /*
+     * Outdoors, a fixed bearing is a frame of wall as often as it is a
+     * frame of street. The quarters are the district's own grid, so taking
+     * one of them is looking along a street rather than into a building.
+     */
+    if (!manual && !indoors && blockers !== undefined && blockers.length > 0) {
+      const now = performance.now();
+      if (now - yawCheckedAt.current > CAMERA_FEEL.wallEaseOutMs / 2) {
+        yawCheckedAt.current = now;
+        streetYaw.current = openCameraYaw(
+          blockers,
+          { x: look.current.x, y: look.current.y, z: look.current.z },
+          framed,
+          pitch,
+          [wantedYaw, wantedYaw + 90, wantedYaw + 180, wantedYaw + 270],
+          streetYaw.current,
+        );
+      }
+      wantedYaw = streetYaw.current;
+      /* The house view holds its bearing with no easing at all, because
+         indoors it never changes. Out here it does. */
+      if (!view.followsFacing) yawEaseMs = CAMERA_FEEL.streetYawEaseMs;
+    }
+    if (yawEaseMs <= 0 || reducedMotion) {
+      easedYaw.current = wantedYaw;
+    } else {
+      const turn = ((wantedYaw - easedYaw.current + 540) % 360) - 180;
+      easedYaw.current += turn * (1 - Math.exp((-delta * 1000) / yawEaseMs));
+    }
+
     look.current.lerp(wantedPoint.current, ease * slack);
-    desired.current.copy(look.current).add(cameraOffset(framed, pitch));
+    const offset = cameraOffset(framed, pitch, easedYaw.current);
+    /*
+     * The way back, with the buildings in it. A wanted offset that runs
+     * through a facade is shortened to the last point the raccoon is still
+     * visible from, and the shortening itself is eased — a camera that
+     * snapped in at a corner would read as a cut.
+     */
+    if (blockers !== undefined && blockers.length > 0) {
+      const wantedClear = clearCameraFraction(
+        blockers,
+        { x: look.current.x, y: look.current.y, z: look.current.z },
+        { x: offset.x, y: offset.y, z: offset.z },
+      );
+      /* In fast, out slow: being inside a wall for half a second is worse
+         than taking half a second to come back out of one. */
+      const clearMs =
+        wantedClear < easedClear.current ? CAMERA_FEEL.wallPullInMs : CAMERA_FEEL.wallEaseOutMs;
+      const clearEase = 1 - Math.exp((-delta * 1000) / clearMs);
+      easedClear.current += (wantedClear - easedClear.current) * clearEase;
+      offset.multiplyScalar(easedClear.current);
+    }
+    desired.current.copy(look.current).add(offset);
     camera.position.lerp(desired.current, ease);
     camera.lookAt(look.current);
 
@@ -224,6 +366,8 @@ export function CameraRig({
     cameraView.distance = framed;
     cameraView.x = look.current.x;
     cameraView.z = look.current.z;
+    cameraView.yaw = easedYaw.current;
+    perfStats.cameraYaw = easedYaw.current;
     perfStats.cameraDistance = framed;
     perfStats.cameraLevel = cameraView.level;
   });

@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { cx } from './cx.ts';
+import { feedback } from './feedback.ts';
 import styles from './ActionTag.module.css';
 
 export interface ActionTagProps {
@@ -52,7 +53,10 @@ export function ActionTag({
     <button
       type="button"
       className={cx(styles.tag, styles.pressable)}
-      onClick={onClick}
+      onClick={() => {
+        feedback('tap');
+        onClick();
+      }}
       disabled={disabled}
       aria-label={name}
       data-testid={testId}

@@ -6,6 +6,10 @@
  * and a refused interaction all end up here, which is what stops the flat
  * reading as a silent diorama.
  *
+ * A line is drawn in the container that belongs to it — said, thought,
+ * shouted or murmured — which is the speech-container sheet's whole point:
+ * a motive and a row should not arrive in the same shape.
+ *
  * Two places a line can land. Your own raccoon talks over the middle of the
  * screen, clear of both thumbs, because the camera is already looking at
  * him. A roommate talks over his own head: his bubble is world-anchored the
@@ -20,7 +24,8 @@ import { SPEECH_TIMING, type CharacterId } from '@roomate/content';
 import { SpeechBubble } from '../ui/index.ts';
 import { cx } from '../ui/cx.ts';
 import { clearAnchor, setAnchor } from '../game/anchors.ts';
-import { applyAnchorFit, fitAnchor } from '../overlay/anchorFit.ts';
+import { MARGIN, applyAnchorFit, fitAnchor, type AnchorInset } from '../overlay/anchorFit.ts';
+import { rightControlRail } from '../overlay/controlRail.ts';
 import { useGameStore, type Bubble } from '../game/store.ts';
 import styles from './hud.module.css';
 
@@ -86,11 +91,19 @@ export function SpeechLayer(): React.JSX.Element | null {
       frame = requestAnimationFrame(tick);
       const width = window.innerWidth;
       const height = window.innerHeight;
+      /*
+       * A bubble stops at the controls, not at the glass. The right edge is
+       * the pause button's, measured off the button; the left edge is the
+       * screen's own margin, because nothing a raccoon can stand behind is
+       * parked up there — the quest card is a reading surface, and the
+       * stick is far below a bubble at head height.
+       */
+      const inset: AnchorInset = { left: MARGIN, right: rightControlRail() };
       const out: number[] = [];
       for (const [id, element] of anchors.current) {
-        const seen = fitAnchor(element, width, height);
+        const seen = fitAnchor(element, width, height, inset);
         if (!seen) continue;
-        const fit = applyAnchorFit(element, seen.x, seen.y, width, height);
+        const fit = applyAnchorFit(element, seen.x, seen.y, width, height, inset);
         if (fit.off) out.push(id);
       }
       adriftNow.current = out;
@@ -142,7 +155,7 @@ export function SpeechLayer(): React.JSX.Element | null {
               key={bubble.id}
               className={cx(styles.bubbleSlot, leaving.includes(bubble.id) && styles.bubbleOut)}
             >
-              <SpeechBubble text={bubble.text} {...speakerOf(bubble.actorId)} />
+              <SpeechBubble text={bubble.text} tone={bubble.tone} {...speakerOf(bubble.actorId)} />
             </span>
           ))}
         </div>
@@ -163,7 +176,12 @@ export function SpeechLayer(): React.JSX.Element | null {
               /* Already read out from the stack copy when it is adrift. */
               aria-hidden={adrift.includes(bubble.id)}
             >
-              <SpeechBubble text={bubble.text} tail="centre" {...speakerOf(bubble.actorId)} />
+              <SpeechBubble
+                text={bubble.text}
+                tail="centre"
+                tone={bubble.tone}
+                {...speakerOf(bubble.actorId)}
+              />
             </div>
           ))}
         </div>

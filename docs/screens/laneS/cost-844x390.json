@@ -1,0 +1,15 @@
+{
+  "size": "844x390",
+  "small-hours": {
+    "drawCalls": 38,
+    "triangles": 316464
+  },
+  "morning-trade": {
+    "drawCalls": 37,
+    "triangles": 449536
+  },
+  "afternoon": {
+    "drawCalls": 37,
+    "triangles": 505048
+  }
+}

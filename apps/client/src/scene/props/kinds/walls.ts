@@ -7,9 +7,10 @@
  */
 
 import { glowOf } from '../warmth.ts';
-import { PALETTE, PROPS, type InteriorObjectDef } from '@roomate/content';
-import { box, cylinder, lightPool, type Part } from '../shapes.tsx';
+import { DOOR_PLATES, PALETTE, PROPS, type InteriorObjectDef } from '@roomate/content';
+import { box, cylinder, lightPool, type Part, type PartExtra } from '../shapes.tsx';
 import { NODE } from './kitchen.ts';
+import { plateGlyph } from './building.ts';
 
 /**
  * What is inside the frames.
@@ -298,7 +299,49 @@ export function door(o: InteriorObjectDef): Part[] {
       turn: [0, 0, Math.PI / 2],
       ...swings,
     }),
+    ...numberPlate(o, swings),
   ];
+}
+
+/** How tall one block of a flat number is, in metres. */
+const PLATE_CELL = 0.032;
+
+/**
+ * The flat number screwed to a door, where a building puts it.
+ *
+ * Three identical brown leaves on one landing tell a player nothing about
+ * which one is theirs, and the landing had exactly that. The number is the
+ * building's own, cut from blocks the way the lift's indicator is, and it
+ * swings with the leaf because that is what it is fixed to.
+ */
+function numberPlate(o: InteriorObjectDef, swings: PartExtra): Part[] {
+  const plate = DOOR_PLATES[o.id];
+  if (plate === undefined) return [];
+  const { width: w, height: h } = o;
+  const y = h * 0.76;
+  const characters = [...plate];
+  const span = PLATE_CELL * 4;
+  /*
+   * On both faces, because a door leaf does not say which way it was hung.
+   * The landing doors are laid out along the wall and turned a quarter, so
+   * which of the two faces the landing sees depends on the quarter, and a
+   * number painted on the wrong one is a blank door. Only ever one of them
+   * is in shot, and both merge into the same two meshes.
+   */
+  return [-1, 1].flatMap((side) => {
+    const face = side * w * 0.52;
+    return [
+      box(PROPS.charcoal, [face, y, 0], [0.012, PLATE_CELL * 6.4, span * characters.length + 0.03]),
+      ...characters.flatMap((character, index) =>
+        plateGlyph(
+          character,
+          PLATE_CELL,
+          [face + side * 0.012, y, side * (characters.length / 2 - index - 0.5) * span],
+          { axis: 'z', reverse: side > 0, ...swings },
+        ),
+      ),
+    ];
+  });
 }
 
 export function rail(o: InteriorObjectDef): Part[] {

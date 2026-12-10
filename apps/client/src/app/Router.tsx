@@ -29,9 +29,15 @@ import {
 import { DenScreen, LightsOut, MilepostsScreen } from '../screens/den/index.ts';
 import { KerbScreen } from '../screens/transit/index.ts';
 import { WorkScreen } from '../screens/work/index.ts';
+import { ForecourtScreen } from '../screens/yard/index.ts';
 import { LifeScreen, useLifeInStep } from '../screens/life/index.ts';
 import { LarderScreen } from '../screens/larder/index.ts';
 import { SceneLoading } from './SceneLoading.tsx';
+import { lockLandscape } from './orientationLock.ts';
+import { RotateCard } from '../overlay/RotateCard.tsx';
+import { useCityTone } from '../audio/useCityTone.ts';
+import { useMusicBed } from '../audio/useMusicBed.ts';
+import { useAmbientLife } from '../audio/useAmbientLife.ts';
 import { useProfile } from '../state/profile.ts';
 import { useSettingsEffects } from '../state/settings.ts';
 import { useStartRoute } from '../state/welcome.ts';
@@ -133,6 +139,8 @@ function Page({ route }: { readonly route: Route }): React.JSX.Element {
       return <WorkScreen />;
     case 'life':
       return <LifeScreen />;
+    case 'forecourt':
+      return <ForecourtScreen />;
     case 'kerb':
       return <KerbScreen />;
     case 'raccoon':
@@ -192,8 +200,45 @@ export function Router(): React.JSX.Element {
    * is a sim day turning inside the flat.
    */
   useLifeInStep();
+  /*
+   * The street's bed, for the same reason: out of doors the game had no
+   * sound at all, and the ear must not restart every time the scene does.
+   */
+  useCityTone();
+  /*
+   * And the music: a bright bed over the menus, a calm one under play. On
+   * the shell for the same reason as the street's, and because the bed has
+   * to survive a screen change rather than restart on it.
+   */
+  useMusicBed();
+  /*
+   * And the life over the beds: the birds, the dogs, the crates, the
+   * neighbours. On the shell so a crossing changes the timetable rather
+   * than restarting it, and so nothing in a scene has to own it.
+   */
+  useAmbientLife();
   const [leaving, setLeaving] = useState<Route | null>(null);
   const shown = useRef(route);
+  const orientation = useProfile((s) => s.settings.orientation);
+
+  /*
+   * The one chance the web gives us to keep the phone sideways: a lock is
+   * only legal in full screen and full screen is only legal on a gesture,
+   * so it is asked for on the first tap of the session and never again.
+   * Android in a tab is the only place it does anything — an installed
+   * Android app gets it from the manifest, and no iPhone can be turned by
+   * a web page at all. Failure is the normal case and is swallowed.
+   */
+  useEffect(() => {
+    if (orientation !== 'landscape') return;
+    const ask = (): void => {
+      void lockLandscape();
+    };
+    window.addEventListener('pointerdown', ask, { once: true });
+    return () => {
+      window.removeEventListener('pointerdown', ask);
+    };
+  }, [orientation]);
 
   useEffect(() => startRouteSync(), []);
 
@@ -234,6 +279,9 @@ export function Router(): React.JSX.Element {
       <div key={route} className={cx(styles.page, back ? styles.inBack : styles.inForward)}>
         <Page route={route} />
       </div>
+      {/* Over every screen: a phone held upright is asked to turn, unless
+          its owner has said they would rather play that way. */}
+      <RotateCard />
       <SaveNotice />
       {/* The card at the end of a sim day, over whatever screen is up. */}
       <LightsOut />

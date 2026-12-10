@@ -10,6 +10,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { Html } from '@react-three/drei';
+import { Mic } from 'lucide-react';
 import type { Group } from 'three';
 import { CHARACTER_HEIGHT_M } from '../scene/normaliseCharacter.ts';
 import type { MotionRef } from '../scene/CharacterRig.tsx';
@@ -22,9 +23,27 @@ export interface NameplateProps {
   readonly name: string;
   /** The character's role name, from the cast. */
   readonly role: string;
+  /**
+   * Live voice: `open` while their microphone is on, `speaking` while their
+   * voice is actually coming through. The ring hangs off the plate's side,
+   * so it can never sit on the name.
+   */
+  readonly live?: 'open' | 'speaking' | undefined;
+  /**
+   * True while a bubble is over this raccoon. The bubble carries the name
+   * itself, so the plate fades out of its way rather than sitting on the
+   * bubble's tail.
+   */
+  readonly quiet?: boolean;
 }
 
-export function Nameplate({ motion, name, role }: NameplateProps): React.JSX.Element {
+export function Nameplate({
+  motion,
+  name,
+  role,
+  live,
+  quiet = false,
+}: NameplateProps): React.JSX.Element {
   const anchor = useRef<Group>(null);
 
   /**
@@ -59,14 +78,35 @@ export function Nameplate({ motion, name, role }: NameplateProps): React.JSX.Ele
         // on a phone. The type keeps its own scale and the whole sign
         // scales instead, so nothing drops below the type ramp.
         distanceFactor={7}
-        // Under the HUD, over the world.
-        zIndexRange={[20, 0]}
+        // Under the HUD, over the world. The HUD's own layer is 2, so the
+        // plate's band stops below it and a raccoon standing high on the
+        // screen never puts its name over the status strip.
+        zIndexRange={[1, 0]}
         pointerEvents="none"
         prepend
       >
-        <div className="nameplate" data-testid="nameplate" data-name={name}>
+        <div
+          className={quiet ? 'nameplate nameplate--quiet' : 'nameplate'}
+          data-testid="nameplate"
+          data-name={name}
+          data-quiet={quiet ? 'true' : 'false'}
+        >
           <span className="nameplate__name">{name}</span>
           <span className="nameplate__role">{role}</span>
+          {live === undefined ? null : (
+            <span
+              className={
+                live === 'speaking'
+                  ? 'nameplate__live nameplate__live--speaking'
+                  : 'nameplate__live'
+              }
+              data-testid="live-ring"
+              data-speaking={live === 'speaking' ? 'true' : 'false'}
+              aria-hidden="true"
+            >
+              <Mic size={14} strokeWidth={2.6} />
+            </span>
+          )}
         </div>
       </Html>
     </group>

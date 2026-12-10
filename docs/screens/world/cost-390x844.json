@@ -6,13 +6,13 @@
     "cameraDistance": 27
   },
   "row": {
-    "drawCalls": 112,
-    "triangles": 93541,
-    "cameraDistance": 12
+    "drawCalls": 38,
+    "triangles": 61520,
+    "cameraDistance": 27
   },
   "pulled": {
-    "drawCalls": 121,
-    "triangles": 94383,
-    "cameraDistance": 27
+    "drawCalls": 40,
+    "triangles": 61594,
+    "cameraDistance": 46
   }
 }

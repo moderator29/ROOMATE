@@ -23,13 +23,21 @@ import { DebugOverlay } from '../perf/DebugOverlay.tsx';
 import { Footsteps } from '../audio/Footsteps.tsx';
 import { RoomTone } from '../audio/RoomTone.tsx';
 import { useGameSounds } from '../audio/useGameSounds.ts';
-import { playSound } from '../audio/bus.ts';
 import { NetProvider, useNet } from './NetProvider.tsx';
 import { NetworkedPlayer } from './NetworkedPlayer.tsx';
 import { RemoteRaccoons } from './RemoteRaccoons.tsx';
 import { ConnectionOverlay } from './ConnectionOverlay.tsx';
 import { NetHud } from './NetHud.tsx';
 import { useNetStore } from './store.ts';
+import { TagProjector } from '../game/TagProjector.tsx';
+import { ChatButton } from '../hud/chat/ChatButton.tsx';
+import { ChatSheet } from '../hud/chat/ChatSheet.tsx';
+import { NetSpeechLayer } from '../hud/chat/NetSpeechLayer.tsx';
+import { useChatWiring } from '../hud/chat/useChatWiring.ts';
+import { useChatStore } from '../hud/chat/chatStore.ts';
+import { LiveMicButton } from '../hud/chat/LiveMicButton.tsx';
+import { LiveRings } from '../hud/chat/LiveRings.tsx';
+import { useLiveVoice } from '../hud/chat/useLiveVoice.ts';
 import './net.css';
 import './actions.css';
 
@@ -51,11 +59,15 @@ function Inside({ characterId }: { readonly characterId: CharacterId }): React.J
   const input = useInput();
   const obstacles = useMemo(() => buildObstacles(FLAT_3B), []);
   useGameSounds();
+  useChatWiring();
+  // The cluster sits over the game at z 50; under an open sheet it steps back.
+  const chatOpen = useChatStore((s) => s.open);
 
   const spawn = FLAT_3B.spawnPoints[0] ?? { x: 2, z: 2 };
   const start: MoverState = { x: spawn.x, z: spawn.z, facing: 0, speed: 0 };
 
   const focus = useRef<[number, number, number]>([start.x, CAMERA_AIM_HEIGHT, start.z]);
+  useLiveVoice(focus);
   const motion = useRef<Motion>({ ...start, action: null });
   const nearFridge = useRef(false);
   // Only the change crosses into React: this is read every frame.
@@ -85,7 +97,6 @@ function Inside({ characterId }: { readonly characterId: CharacterId }): React.J
   const useFridge = useCallback(() => {
     // Optimistic: the tap answers at once, and the server's event is what
     // actually swings the door for everyone.
-    playSound('tap');
     navigator.vibrate?.(8);
     if (!nearFridge.current) {
       // The button is disabled out of reach; this is the belt and braces.
@@ -96,7 +107,6 @@ function Inside({ characterId }: { readonly characterId: CharacterId }): React.J
   }, [net, fridgeOpen, pushToast]);
 
   const emote = useCallback(() => {
-    playSound('tap');
     navigator.vibrate?.(8);
     net.connection.sendEmote('alert');
   }, [net]);
@@ -113,14 +123,19 @@ function Inside({ characterId }: { readonly characterId: CharacterId }): React.J
           onMove={onMove}
         />
         <RemoteRaccoons />
+        <TagProjector />
         <Footsteps motion={motion} />
         <RoomTone motion={motion} />
       </HouseScene>
 
       <NetHud />
+      <LiveRings selfAt={focus} />
+      <NetSpeechLayer selfAt={focus} />
       <Joystick onChange={input.setStick} />
 
-      <div className="net-actions">
+      <div className={chatOpen ? 'net-actions net-actions--under' : 'net-actions'}>
+        <ChatButton />
+        <LiveMicButton />
         <button
           type="button"
           className="net-button net-action"
@@ -143,6 +158,7 @@ function Inside({ characterId }: { readonly characterId: CharacterId }): React.J
         </button>
       </div>
 
+      <ChatSheet />
       <ConnectionOverlay />
       <DebugOverlay />
     </>

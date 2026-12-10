@@ -19,15 +19,12 @@ import styles from './prompt.module.css';
 export interface CounterPromptProps {
   readonly venue: VenueDef | null;
   readonly clock: SimClock;
-  /** True in the flat, where the action cluster already owns the bottom. */
-  readonly raised?: boolean;
   readonly onOpen: (venue: VenueDef) => void;
 }
 
 export function CounterPrompt({
   venue,
   clock,
-  raised = false,
   onOpen,
 }: CounterPromptProps): React.JSX.Element | null {
   if (venue === null) return null;
@@ -36,7 +33,7 @@ export function CounterPrompt({
   return (
     <button
       type="button"
-      className={cx(styles.prompt, raised && styles.raised, !open && styles.shut)}
+      className={cx(styles.prompt, !open && styles.shut)}
       data-testid="counter-prompt"
       data-venue={venue.id}
       data-open={open ? 'yes' : 'no'}

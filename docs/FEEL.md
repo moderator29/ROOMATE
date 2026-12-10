@@ -133,6 +133,51 @@ Look at `02-street-cars-wrong.png` and `03-street-empty.png`.
 Budget stays as it is: a street view is **40 draw calls**, the living layer
 costs 4–6 of them. Instanced and merged, not a thousand objects.
 
+### The ledger, 8 December
+
+Kept here because the budget was nearly spent on estimates. Batching is by
+shape **and** material together: one shape with one material is one
+`InstancedMesh`, which is one draw call however many copies of it stand in
+the street. So the cost of a feature is the number of distinct (shape,
+material) pairs it adds, and nothing else — which makes every line below
+arithmetic rather than a guess.
+
+| What | Calls | Where the number comes from |
+| --- | --- | --- |
+| The district, measured | 26–29 | `docs/screens/street/cost-844x390.json`, day and night, two locations |
+| The whole vehicle fleet | 8 | `FLEET_PARTS` in `apps/client/src/world/transit/fleet.ts`, inside the measured figure above |
+| Crowd hair | +1 | built, and it costs 0 on a street of raccoons |
+| Work clothes | +1 | built, and it costs 0 at an hour nobody is on duty |
+| **Standing spend** | **~34 of 40** | |
+
+The crowd's own share of that, as arithmetic rather than as memory: ten
+per-person meshes plus one per head shape in use, which is **13 draw calls
+for every person in the district**, however many of them are standing in it.
+The list is `CROWD_MESHES` in `apps/client/src/world/life/body.ts` and
+`body.test.ts` asserts the count, so the price is on the record in the code
+rather than in this table alone.
+
+Two of the thirteen are **conditional**, which is better than priced. Hair
+and the work garment are written compactly — the nth of them at instance n,
+not at that person's own index — and three.js draws nothing and counts no
+call for an instanced mesh whose count is zero. So a street with only
+raccoons on it pays nothing for hair, and three in the morning with nobody
+working pays nothing for the garment.
+
+Two things follow from the fleet's eight.
+
+**A new vehicle kind is free.** A kind differs from another kind by its
+per-instance transform and its per-instance colour — `setColorAt` on
+`instanceColor`, not a second material — so a bicycle, a saloon and a lorry
+are slots in the same eight meshes. Fourteen kinds and fifty kinds cost the
+same eight. Model previews on the forecourt also cost nothing: they are PNG
+stills, not a canvas per row.
+
+**Price a shape before you build it.** Anything that would take the standing
+spend past 36 comes to the coordinator first, with its pair count stated. The
+one known future spender is a vehicle interior you sit inside, which is new
+geometry rather than a new slot.
+
 ## 7. The camera never loses the raccoon
 
 `04-camera-too-far.png` is a city of boxes with no character anywhere in it.

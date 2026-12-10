@@ -1,0 +1,479 @@
+/*
+ * The phone: a side sheet shaped like a device.
+ *
+ * CLAUDE.md §3 — a landscape screen is 390 pixels tall, so this never slides
+ * up from the bottom and never eats the horizon. It comes in from the side
+ * the thumb is not steering with, it is the full height between the safe
+ * insets, and every row in it clears 44px with type at 14px or more.
+ *
+ * It borrows the game's own surfaces rather than inventing a chrome of its
+ * own: the night panel, the gold accent, the pill radius, one shadow.
+ */
+
+.scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: var(--c-overlay);
+  animation: fade var(--dur-base) var(--ease);
+}
+
+.scrimOut {
+  animation: fade var(--dur-fast) var(--ease) reverse forwards;
+}
+
+.phone {
+  position: fixed;
+  z-index: 41;
+  top: calc(var(--safe-top) + var(--s-2));
+  bottom: calc(var(--safe-bottom) + var(--s-2));
+  right: calc(var(--safe-right) + var(--s-2));
+  width: min(330px, 78vw);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: var(--outline-w) solid var(--c-ink);
+  border-radius: var(--radius-xl);
+  background: var(--c-night);
+  box-shadow: var(--shadow-lift);
+  outline: none;
+  animation: phoneIn var(--dur-base) var(--ease-back);
+}
+
+/* Left-handed: the stick is on the right, so the phone comes in on the left. */
+:global(html[data-stick='right']) .phone {
+  right: auto;
+  left: calc(var(--safe-left) + var(--s-2));
+}
+
+.leaving {
+  animation: phoneOut var(--dur-fast) var(--ease) forwards;
+}
+
+/* --- the device's own status row ---------------------------------------- */
+
+.status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--s-2) var(--s-3) 0;
+  font-family: var(--font-display);
+  font-size: var(--t-small);
+  font-weight: 700;
+  color: var(--c-cream-soft);
+}
+
+.statusCoins {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-1);
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+  padding: var(--s-1) var(--s-2) var(--s-2) var(--s-3);
+  border-bottom: 1px solid var(--c-night-line);
+}
+
+.heading {
+  font-family: var(--font-display);
+  font-size: var(--t-body);
+  font-weight: 800;
+  color: var(--c-cream);
+}
+
+.back,
+.close {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: var(--touch-min);
+  padding: 0 var(--s-2);
+  border: 0;
+  border-radius: var(--radius-m);
+  background: transparent;
+  color: var(--c-cream);
+  cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease);
+}
+
+.close {
+  min-width: var(--touch-min);
+  justify-content: center;
+}
+
+@media (hover: hover) {
+  .back:hover,
+  .close:hover {
+    background: var(--c-night-lift);
+  }
+}
+
+.back:active,
+.close:active {
+  background: var(--c-night-lift);
+  transform: translateY(1px);
+}
+
+.back:focus-visible,
+.close:focus-visible,
+.tile:focus-visible,
+.walletRow:focus-visible {
+  outline: 3px solid var(--c-gold);
+  outline-offset: -2px;
+}
+
+.screen {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  padding: var(--s-2);
+}
+
+/* --- the app grid -------------------------------------------------------- */
+
+.apps {
+  display: grid;
+  gap: var(--s-3);
+}
+
+.group {
+  display: grid;
+  gap: var(--s-2);
+}
+
+.groupName {
+  font-family: var(--font-text);
+  font-size: var(--t-small);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--c-cream-soft);
+  opacity: 0.72;
+  padding-left: var(--s-1);
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--s-2);
+}
+
+.tile {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: var(--touch-min);
+  padding: var(--s-2);
+  border: var(--outline-w) solid var(--c-ink);
+  border-radius: var(--radius-m);
+  background: var(--c-night-lift);
+  color: var(--c-cream);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color var(--dur-fast) var(--ease),
+    transform var(--dur-fast) var(--ease);
+}
+
+@media (hover: hover) {
+  .tile:hover {
+    background: var(--c-night-edge);
+  }
+}
+
+.tile:active {
+  transform: translateY(1px);
+  background: var(--c-night-edge);
+}
+
+.tileIcon {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: var(--radius-s);
+  background: var(--c-night);
+  color: var(--c-gold);
+}
+
+/*
+ * A name that does not fit wraps; it is never cut short. "The Short Lease"
+ * came back as "The Short…", and a place whose name the phone will not say
+ * is a place the player has to guess at. Two lines of 14px still clear the
+ * 44px tile, so nothing grows.
+ */
+.tileLabel {
+  font-family: var(--font-display);
+  font-size: var(--t-small);
+  font-weight: 700;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.badge,
+.keyMark {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-pill);
+  border: 2px solid var(--c-ink);
+  background: var(--c-coral);
+  color: var(--c-ink);
+  font-family: var(--font-display);
+  font-size: var(--t-small);
+  font-weight: 800;
+  line-height: 1;
+}
+
+/* --- the key in the top strip ------------------------------------------- */
+
+.key {
+  position: relative;
+}
+
+/* --- messages ------------------------------------------------------------ */
+
+.thread {
+  display: grid;
+  gap: var(--s-2);
+}
+
+.threadLine {
+  font-family: var(--font-text);
+  font-size: var(--t-small);
+  color: var(--c-cream-soft);
+  padding: 0 var(--s-1) var(--s-1);
+}
+
+.message {
+  display: grid;
+  gap: 2px;
+  justify-items: start;
+}
+
+.who {
+  font-family: var(--font-display);
+  font-size: var(--t-small);
+  font-weight: 700;
+  color: var(--c-gold);
+  padding-left: var(--s-2);
+}
+
+.bubble {
+  max-width: 92%;
+  padding: var(--s-2) var(--s-3);
+  border: var(--outline-w) solid var(--c-ink);
+  border-radius: var(--radius-l) var(--radius-l) var(--radius-l) var(--radius-s);
+  background: var(--c-night-lift);
+  color: var(--c-cream);
+  font-family: var(--font-text);
+  font-size: var(--t-small);
+  line-height: var(--lh-body);
+  animation: bubbleIn var(--dur-base) var(--ease) backwards;
+}
+
+.when {
+  font-family: var(--font-text);
+  font-size: var(--t-small);
+  color: var(--c-cream-soft);
+  opacity: 0.7;
+  padding-left: var(--s-2);
+}
+
+/* --- wallet -------------------------------------------------------------- */
+
+.wallet {
+  display: grid;
+  gap: var(--s-2);
+  padding: var(--s-2) var(--s-1);
+}
+
+.balanceLabel {
+  font-family: var(--font-text);
+  font-size: var(--t-small);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--c-cream-soft);
+  opacity: 0.72;
+}
+
+.balance {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  font-family: var(--font-display);
+  font-size: var(--t-title);
+  font-weight: 800;
+  color: var(--c-gold);
+}
+
+.rent {
+  font-family: var(--font-text);
+  font-size: var(--t-small);
+  color: var(--c-cream-soft);
+}
+
+.rent[data-rent='soon'] {
+  /* The lifted coral: plain coral on night does not clear contrast. */
+  color: var(--c-coral-text);
+  font-weight: 700;
+}
+
+.walletRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+  min-height: var(--touch-min);
+  margin-top: var(--s-2);
+  padding: var(--s-2) var(--s-3);
+  border: var(--outline-w) solid var(--c-ink);
+  border-radius: var(--radius-m);
+  background: var(--c-night-lift);
+  color: var(--c-cream);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease);
+}
+
+@media (hover: hover) {
+  .walletRow:hover {
+    background: var(--c-night-edge);
+  }
+}
+
+.walletRow:active {
+  background: var(--c-night-edge);
+  transform: translateY(1px);
+}
+
+.rowTitle {
+  display: block;
+  font-family: var(--font-display);
+  font-size: var(--t-body);
+  font-weight: 700;
+}
+
+.rowLine {
+  display: block;
+  font-family: var(--font-text);
+  font-size: var(--t-small);
+  color: var(--c-cream-soft);
+}
+
+/* --- motion -------------------------------------------------------------- */
+
+@keyframes phoneIn {
+  from {
+    transform: translateX(12%) scale(0.97);
+    opacity: 0;
+  }
+
+  to {
+    transform: translateX(0) scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes phoneOut {
+  to {
+    transform: translateX(10%);
+    opacity: 0;
+  }
+}
+
+@keyframes bubbleIn {
+  from {
+    transform: translateY(6px);
+    opacity: 0;
+  }
+
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .phone,
+  .bubble,
+  .scrim {
+    animation: none;
+  }
+}
+
+/*
+ * A phone held sideways is 390 pixels tall, and the app grid has to fit in
+ * it whole: four groups cut off at the "You" heading reads as a screen that
+ * ran out of room, whether or not it scrolls. So the rows tighten — never
+ * the type, which stays at the 14px floor, and never the targets, which
+ * stay at 44. 560px is SHORT_QUERY in ui/useMediaQuery.ts.
+ */
+@media (max-height: 560px) {
+  /*
+   * Short screens have width to spare and none to waste downwards, so the
+   * device takes a little more of it and every group lays its apps out in
+   * one row. Nine apps in four rows instead of five: the ninth, Ranks,
+   * joined the grid when the docked tab bar it used to live on came out.
+   */
+  .phone {
+    width: min(420px, 52vw);
+  }
+
+  .tiles {
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+  }
+
+  .screen {
+    padding: var(--s-1);
+  }
+
+  .apps {
+    gap: var(--s-1);
+  }
+
+  .group {
+    gap: var(--s-1);
+  }
+
+  .groupName {
+    line-height: 1.1;
+  }
+
+  .tile {
+    padding: var(--s-1) var(--s-2);
+  }
+
+  .status {
+    padding: 0 var(--s-3);
+  }
+
+  .bar {
+    padding: 0 var(--s-2) var(--s-1) var(--s-3);
+  }
+}

@@ -18,8 +18,8 @@ import { MOVEMENT } from '@roomate/content';
  * at least 2 * (RADIUS + KNOB / 2) across or the knob rides outside it at full
  * tilt. Both stay well above the 44 px minimum touch target.
  */
-const RADIUS = 44;
-const KNOB = 54;
+const RADIUS = 38;
+const KNOB = 46;
 const PAD = (RADIUS + KNOB / 2) * 2;
 
 /** Which bottom corner the stick lives in. */

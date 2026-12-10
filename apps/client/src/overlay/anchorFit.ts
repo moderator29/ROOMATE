@@ -18,10 +18,43 @@
  */
 
 /** How close to the edge of the screen a label may come. */
-const MARGIN = 8;
+export const MARGIN = 8;
+
+/**
+ * How much of each side a caller's own controls have already taken.
+ *
+ * `CLAUDE.md` §3: the controls live on the edges and the middle of the
+ * screen is the game. A label clamped to the screen edge is therefore
+ * clamped to the wrong boundary wherever a control stands on that edge —
+ * it slides until it is on the screen and then stops, under the control.
+ *
+ * It is per caller and not one wider `MARGIN` because the two callers want
+ * different clearances: a nameplate is a small pill that belongs as close
+ * to its raccoon as it can get, and a shout is a wide container whose last
+ * word went behind the pause button at 780x360. Left and right, because
+ * the game is played sideways and in landscape the notch is on a side.
+ */
+export interface AnchorInset {
+  readonly left: number;
+  readonly right: number;
+}
+
+/** The screen's own edges: what every caller got before insets existed. */
+const SCREEN: AnchorInset = { left: MARGIN, right: MARGIN };
 
 /** Pulls the two numbers out of the transform the projector wrote. */
 const TRANSLATE = /translate3d\((-?[\d.]+)px,\s*(-?[\d.]+)px/;
+
+/**
+ * All the fit asks of a label: how wide it is, and whether it is drawn.
+ *
+ * Structural rather than `HTMLElement` so the arithmetic can be tested on
+ * its own, with no DOM: an element satisfies it as it stands.
+ */
+export interface AnchorLabel {
+  readonly offsetWidth: number;
+  readonly style: { readonly visibility: string };
+}
 
 export interface AnchorFit {
   /** Where the projector put it, in CSS pixels from the top left. */
@@ -33,10 +66,15 @@ export interface AnchorFit {
   readonly off: boolean;
 }
 
-export function fitAnchor(element: HTMLElement, width: number, height: number): AnchorFit | null {
+export function fitAnchor(
+  element: HTMLElement,
+  width: number,
+  height: number,
+  inset: AnchorInset = SCREEN,
+): AnchorFit | null {
   const match = TRANSLATE.exec(element.style.transform);
   if (!match) return null;
-  return fitAnchorAt(element, Number(match[1]), Number(match[2]), width, height);
+  return fitAnchorAt(element, Number(match[1]), Number(match[2]), width, height, inset);
 }
 
 /**
@@ -48,16 +86,24 @@ export function fitAnchor(element: HTMLElement, width: number, height: number): 
  * the camera was moving.
  */
 export function fitAnchorAt(
-  element: HTMLElement,
+  element: AnchorLabel,
   x: number,
   y: number,
   width: number,
   height: number,
+  inset: AnchorInset = SCREEN,
 ): AnchorFit {
   const half = element.offsetWidth / 2;
-  const edge = MARGIN + half;
-  const low = Math.min(edge, width - edge);
-  const high = Math.max(edge, width - edge);
+  /*
+   * The two points the label's centre may stand between: its own half-width
+   * inside each inset. Swapped through min and max because a label wider
+   * than the band between the two insets has no legal centre at all, and
+   * the clamp must still hand back one number rather than an empty range.
+   */
+  const left = inset.left + half;
+  const right = width - inset.right - half;
+  const low = Math.min(left, right);
+  const high = Math.max(left, right);
   const wanted = Math.min(Math.max(x, low), high) - x;
 
   const hidden = element.style.visibility === 'hidden';
@@ -92,8 +138,9 @@ export function applyAnchorFit(
   y: number,
   width: number,
   height: number,
+  inset: AnchorInset = SCREEN,
 ): AnchorFit {
-  const fit = fitAnchorAt(element, x, y, width, height);
+  const fit = fitAnchorAt(element, x, y, width, height, inset);
   element.style.setProperty('--shift', `${fit.shift.toFixed(0)}px`);
   element.style.setProperty('--off', fit.off ? '1' : '0');
   return fit;

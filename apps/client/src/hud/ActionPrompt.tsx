@@ -23,7 +23,7 @@
  */
 
 import { Fragment, useState } from 'react';
-import { Footprints, Hand, UserRound, X } from 'lucide-react';
+import { Footprints, Hand, UserRound } from 'lucide-react';
 import {
   ACTION_COPY,
   VERB_LABEL,
@@ -35,7 +35,7 @@ import {
 } from '@roomate/content';
 import { Sheet, tap } from '../ui/index.ts';
 import { cx } from '../ui/cx.ts';
-import { ProgressRing } from './ProgressRing.tsx';
+import { DoingCard } from './DoingCard.tsx';
 import { useGameStore } from '../game/store.ts';
 import type { CharacterId } from '@roomate/content';
 import type { GameApi } from '../game/types.ts';
@@ -73,71 +73,6 @@ function greetButton(id: CharacterId, game: GameApi): React.JSX.Element {
         <span className={own.who}>{name}</span>
       </span>
     </button>
-  );
-}
-
-/**
- * The card over the right thumb while the flat is doing something.
- *
- * It names the action and nothing else. It used to show the catalogue's
- * flavour line — "Carry six mugs in two hands. Expert." — which read as an
- * instruction telling the player what to do, next to a quest card that was
- * also giving them a job. And it counted out a percentage, so two unrelated
- * percentages sat on screen at once and neither said which was which.
- *
- * So: a kicker that says which of the two this is, the action's own name,
- * what it is being done to, a ring with no number on it, and the way out
- * named in words.
- */
-function DoingCard({
-  kicker,
-  name,
-  about,
-  progress,
-  onStop,
-  stopLabel,
-  testId,
-  walking,
-  mark,
-}: {
-  readonly kicker: string;
-  readonly name: string;
-  readonly about: string | null;
-  readonly progress: number | null;
-  readonly onStop: () => void;
-  readonly stopLabel: string;
-  readonly testId: string;
-  readonly walking?: boolean;
-  /** The mark shown in place of a ring: footprints for a walk, a hand for a beat. */
-  readonly mark?: 'walk' | 'beat';
-}): React.JSX.Element {
-  return (
-    <div className={cx(styles.card, styles.running)} data-testid={testId}>
-      {progress === null ? (
-        <span className={styles.walkMark} aria-hidden>
-          {mark === 'beat' ? <Hand size={22} /> : <Footprints size={22} />}
-        </span>
-      ) : (
-        <ProgressRing value={progress} label={name} showValue={false} />
-      )}
-      <span className={styles.doingText}>
-        <span className={styles.doingKicker}>{kicker}</span>
-        <span className={styles.doingName}>{name}</span>
-        {about === null ? null : <span className={styles.runningLabel}>{about}</span>}
-      </span>
-      <button
-        type="button"
-        className={styles.stopButton}
-        onClick={() => {
-          tap();
-          onStop();
-        }}
-        data-testid={walking === true ? 'approach-cancel' : 'action-cancel'}
-      >
-        <X size={18} aria-hidden />
-        <span>{stopLabel}</span>
-      </button>
-    </div>
   );
 }
 
@@ -185,8 +120,21 @@ export function ActionPrompt({ game }: ActionPromptProps): React.JSX.Element | n
     );
   }
 
+  /*
+   * The hello pill, which only ever offers a roommate the player has not
+   * met: `greetablesInRange` drops anybody already greeted. The chips
+   * beside the pair carry the hello after that, with the rest of the
+   * approaches, so the two overlap for one roommate at most and only until
+   * the opening quest's hello has been said.
+   */
   const stranger = greetable[0];
   const hello = stranger === undefined ? null : greetButton(stranger, game);
+  /*
+   * One offer at a time. A stranger standing in front of you outranks the
+   * post on the mat: two gold pills side by side was two primaries on a
+   * 390 pixel screen, and the bar is one slim row of keys.
+   */
+  if (hello !== null) return hello;
 
   /*
    * What he can act on, then what he would have to walk to.
@@ -201,9 +149,9 @@ export function ActionPrompt({ game }: ActionPromptProps): React.JSX.Element | n
   const around = [...nearby, ...within];
 
   const target = around[0];
-  if (!target) return hello;
+  if (!target) return null;
   const first = target.interactions[0];
-  if (!first) return hello;
+  if (!first) return null;
   const name = objectLabel(target.kind);
   /*
    * The second line of the button, when there is one to add. `Slippers On`
@@ -232,7 +180,6 @@ export function ActionPrompt({ game }: ActionPromptProps): React.JSX.Element | n
 
   return (
     <>
-      {hello}
       <button
         type="button"
         className={styles.actionButton}

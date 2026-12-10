@@ -9,7 +9,7 @@
  */
 
 import type { MoveInput, MoverState } from '@roomate/sim';
-import type { CharacterId, InteractionVerb } from '@roomate/content';
+import type { CharacterId, InteractionVerb, PairApproachId } from '@roomate/content';
 import type { EmoteMark } from '@roomate/shared';
 
 export interface GameApi {
@@ -41,6 +41,24 @@ export interface GameApi {
   /** Say hello to a roommate standing within reach. Counts him as met. */
   readonly greet: (characterId: CharacterId) => void;
   /**
+   * Take one of the chips standing beside the pair: a hello, a hand, some
+   * food, a wind-up.
+   *
+   * The whole exchange is the flat's business — the answer, the mark, the
+   * look, the warmth and the memory — so the chip sends two ids and gets
+   * nothing back but what it sees happen in the room.
+   */
+  readonly pairAct: (characterId: CharacterId, approach: PairApproachId) => void;
+  /**
+   * The one call the contextual panel makes: do this, to this.
+   *
+   * `docs/INTERACTION-CONTRACT.md` §4 and §9.3. The ids are the ones
+   * `useInteractionTargets` handed out — an interaction's own id on an
+   * object, or `greet` on a roommate — so the panel never has to know what
+   * a verb is, and nothing but those two ids crosses the seam.
+   */
+  readonly act: (targetId: string, actionId: string) => void;
+  /**
    * Use one of something carried. `held` comes with the intent because the
    * pockets live in the player's profile, not in the flat; the flat decides
    * whether it does anything and reports back through the store.
@@ -51,6 +69,13 @@ export interface GameApi {
   /** Answer the open event with one of its numbered choices. */
   readonly chooseEventOption: (choiceId: string) => void;
   readonly dismissEvent: () => void;
+  /**
+   * Answer the raccoon standing in front of you with one of their numbered
+   * choices. The flat decides what it costs, including whether the jar can
+   * cover it; a refusal comes back through the store, not as a throw.
+   */
+  readonly chooseConfrontation: (choiceId: string) => void;
+  readonly dismissConfrontation: () => void;
   /** Starts and stops the loop. The hook owns these. */
   readonly start: () => void;
   readonly stop: () => void;

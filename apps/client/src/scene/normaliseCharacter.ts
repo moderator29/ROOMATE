@@ -10,10 +10,23 @@
  * can compute a skinning-aware box, so that is what is used when present.
  */
 
+import { CAMERA_READABILITY } from '@roomate/content';
 import { Box3, Matrix4, SkinnedMesh, Vector3, type Object3D } from 'three';
 
-/** Raccoon height in metres, from the model contract. */
-export const CHARACTER_HEIGHT_M = 1.1;
+/**
+ * Raccoon height in metres, from the model contract.
+ *
+ * It is `packages/content`'s number, not a copy of it. Until 9 December
+ * this file held its own `1.1` and `CAMERA_READABILITY.characterHeight`
+ * held another, and the camera's readability ceiling was worked out from
+ * content's while every raccoon in the game was scaled to this one. Nothing
+ * was visibly wrong only because the two happened to agree: raising the
+ * content number alone would have made the camera believe the raccoon was
+ * taller than he is drawn and let the player pinch further out, and raising
+ * this one alone would have left the ceiling tuned for a smaller raccoon.
+ * CLAUDE.md §8 — tuning numbers live in `packages/content`.
+ */
+export const CHARACTER_HEIGHT_M = CAMERA_READABILITY.characterHeight;
 
 export interface Normalisation {
   readonly scale: number;

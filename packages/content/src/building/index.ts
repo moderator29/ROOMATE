@@ -11,20 +11,27 @@ import { FLAT_3B } from '../apartment/flat-3b.js';
 import type { InteriorDef } from '../apartment/types.js';
 import {
   GROCER,
+  HOSPITAL,
+  SOCIAL_VENUE,
   GROUND_FLOOR,
   HOME_FLOOR,
   HOME_UNIT,
   NEIGHBOUR_3A,
+  NEIGHBOUR_3C,
   NEIGHBOUR_5C,
   SEED_DISTRICT,
   TOP_FLOOR,
 } from '../city/places.js';
 import { GREEN_CRATE } from '../city/grocer.js';
+import { THE_LONG_NIGHT } from '../city/social-venue.js';
+import { MEND_DOOR_ID, THE_MEND } from '../city/hospital.js';
 import { NUMBER_14_FIFTH, NUMBER_14_GROUND, NUMBER_14_THIRD } from './number-14.js';
 import type { PortalDef } from './types.js';
 
 export * from './types.js';
 export * from './lift.js';
+export * from './neighbours.js';
+export * from './block.js';
 export { NUMBER_14_FIFTH, NUMBER_14_GROUND, NUMBER_14_THIRD } from './number-14.js';
 
 /** The interior standing at a place, if the place has one built. */
@@ -35,6 +42,10 @@ export const INTERIORS: Readonly<Record<string, InteriorDef>> = {
   [TOP_FLOOR]: NUMBER_14_FIFTH,
   /* The first venue with an inside. Lane K. */
   [GROCER]: GREEN_CRATE,
+  /* The first place that exists to be in rather than to buy from. */
+  [SOCIAL_VENUE]: THE_LONG_NIGHT,
+  /* The hospital on the Row. */
+  [HOSPITAL]: THE_MEND,
 };
 
 export function interiorAt(place: string): InteriorDef | null {
@@ -62,8 +73,7 @@ export const PORTAL_TIMING = {
 /** How close the raccoon has to stand before a portal offers itself, in metres. */
 export const PORTAL_REACH = 2.1;
 
-const flights = (n: number): number =>
-  Number((PORTAL_TIMING.stairPerFlight * n).toFixed(2));
+const flights = (n: number): number => Number((PORTAL_TIMING.stairPerFlight * n).toFixed(2));
 const lift = (n: number): number =>
   Number((PORTAL_TIMING.liftWait + PORTAL_TIMING.liftPerFloor * n).toFixed(2));
 
@@ -104,6 +114,24 @@ export const PORTALS: readonly PortalDef[] = [
     to: null,
     label: 'Flat 3A',
     shutLine: 'Locked. 3A has never once answered the door.',
+    seconds: 0,
+  },
+  /*
+   * 3C answers, which is why its line is not written here.
+   *
+   * The other two shut doors say one fixed thing for ever. This one is a
+   * person with a shift: what knocking gets you depends on the hour, and the
+   * game works it out from her routine in `neighbours.ts`. The `shutLine`
+   * below is only what is said if nobody ever asks the clock.
+   */
+  {
+    id: 'third-3c',
+    from: HOME_FLOOR,
+    objectId: 'door-3c',
+    kind: 'door',
+    to: null,
+    label: 'Flat 3C',
+    shutLine: 'The Night Nurse lives here. She keeps her own hours.',
     seconds: 0,
   },
   {
@@ -253,6 +281,30 @@ export const PORTALS: readonly PortalDef[] = [
     seconds: PORTAL_TIMING.street,
   },
 
+  // ---- The Long Night, on Fairlight Square ----
+  {
+    id: 'venue-out',
+    from: SOCIAL_VENUE,
+    objectId: 'venue-door-square',
+    kind: 'street',
+    to: SEED_DISTRICT,
+    label: 'Out to the square',
+    note: 'Fairlight Square',
+    seconds: PORTAL_TIMING.street,
+  },
+
+  // ---- The Mend, the hospital on the Row ----
+  {
+    id: 'mend-out',
+    from: HOSPITAL,
+    objectId: MEND_DOOR_ID,
+    kind: 'street',
+    to: SEED_DISTRICT,
+    label: 'Out to the street',
+    note: 'Market Row',
+    seconds: PORTAL_TIMING.street,
+  },
+
   // ---- Market Row, back in through the front door ----
   {
     id: 'street-home',
@@ -264,6 +316,26 @@ export const PORTALS: readonly PortalDef[] = [
     /* Where the door actually puts you, not the name again: the pill said
        `Into Number 14` over `Number 14` and taught the player nothing. */
     note: 'Ground floor',
+    seconds: PORTAL_TIMING.street,
+  },
+  {
+    id: 'street-venue',
+    from: SEED_DISTRICT,
+    objectId: 'the-long-night',
+    kind: 'street',
+    to: SOCIAL_VENUE,
+    label: 'Into The Long Night',
+    note: 'Bar, stage and a games room',
+    seconds: PORTAL_TIMING.street,
+  },
+  {
+    id: 'street-mend',
+    from: SEED_DISTRICT,
+    objectId: 'the-mend',
+    kind: 'street',
+    to: HOSPITAL,
+    label: 'Into the Mend',
+    note: 'Desk, ward and pharmacy',
     seconds: PORTAL_TIMING.street,
   },
   {
@@ -279,7 +351,7 @@ export const PORTALS: readonly PortalDef[] = [
 ];
 
 /** The places the neighbours' shut doors address, for the map to skip. */
-export const SHUT_NEIGHBOURS: readonly string[] = [NEIGHBOUR_3A, NEIGHBOUR_5C];
+export const SHUT_NEIGHBOURS: readonly string[] = [NEIGHBOUR_3A, NEIGHBOUR_3C, NEIGHBOUR_5C];
 
 export function portalsAt(place: string): readonly PortalDef[] {
   return PORTALS.filter((portal) => portal.from === place);

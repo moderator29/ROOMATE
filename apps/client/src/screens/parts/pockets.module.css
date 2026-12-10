@@ -57,7 +57,7 @@
   font-weight: 700;
   color: var(--c-night);
   background: var(--c-gold);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   padding: 0 var(--s-2);
 }
 

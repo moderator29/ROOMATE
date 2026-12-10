@@ -71,6 +71,23 @@ function filesUnder(dir: string): string[] {
 
 const ALL_FILES = filesUnder(REPO);
 
+/**
+ * Every watched file, read once.
+ *
+ * Each of the checks below needs the whole repository, and reading it per
+ * check meant reading 5 MB three times. On 8 December that tipped this test
+ * past vitest's 5-second default and it failed on **time**, not on a hit —
+ * which is the worst way for a guard to go, because a red guard that is only
+ * slow teaches everyone to ignore it. Read once, and give each check a
+ * timeout with room for a repository that keeps growing.
+ */
+const CORPUS: readonly { readonly path: string; readonly text: string }[] = ALL_FILES.map(
+  (path) => ({ path: path.slice(REPO.length), text: readFileSync(path, 'utf8') }),
+);
+
+/** Long enough that growth never turns a passing guard red again. */
+const SWEEP_MS = 30_000;
+
 /** Every game we were shown as a reference, and anything that reads like it. */
 const REFERENCE_GAMES: readonly RegExp[] = [
   /lagos\s*life/i,
@@ -108,45 +125,57 @@ describe('we never echo another game', () => {
     expect(ALL_FILES.some((path) => path.endsWith('CLAUDE.md'))).toBe(true);
   });
 
-  it('NAMES NO REFERENCE GAME, ANYWHERE', () => {
-    const hits: string[] = [];
-    for (const path of ALL_FILES) {
-      const text = readFileSync(path, 'utf8');
-      for (const pattern of REFERENCE_GAMES) {
-        const found = pattern.exec(text);
-        if (found !== null) hits.push(`${path.slice(REPO.length)}: "${found[0]}"`);
-      }
-    }
-    expect(hits, `another game is named here:\n${hits.join('\n')}`).toEqual([]);
-  });
-
-  it('SHIPS NO LABEL LIFTED FROM A REFERENCE SCREEN', () => {
-    const hits: string[] = [];
-    for (const path of ALL_FILES) {
-      const text = readFileSync(path, 'utf8');
-      for (const { theirs, ours } of LIFTED) {
-        // Only where it would reach a player: a quoted string, a JSX text
-        // node, a CSS content value or a Markdown heading.
-        const quoted = new RegExp(`(['"\`>]|^#+\\s)[^'"\`\\n]{0,40}${theirs.source}`, 'im');
-        const found = quoted.exec(text);
-        if (found !== null) {
-          hits.push(`${path.slice(REPO.length)}: "${found[0].trim()}" — ours is ${ours}`);
+  it(
+    'NAMES NO REFERENCE GAME, ANYWHERE',
+    () => {
+      const hits: string[] = [];
+      for (const { path, text } of CORPUS) {
+        for (const pattern of REFERENCE_GAMES) {
+          const found = pattern.exec(text);
+          if (found !== null) hits.push(`${path}: "${found[0]}"`);
         }
       }
-    }
-    expect(hits, `lifted label:\n${hits.join('\n')}`).toEqual([]);
-  });
+      expect(hits, `another game is named here:\n${hits.join('\n')}`).toEqual([]);
+    },
+    SWEEP_MS,
+  );
 
-  it('sells no coins for real money', () => {
-    // Stated three times in the sim's own headers; this is the fourth, and
-    // the only one that fails a build.
-    const hits = ALL_FILES.filter((path) => {
-      if (!path.endsWith('.ts') && !path.endsWith('.tsx')) return false;
-      const text = readFileSync(path, 'utf8');
-      return /\b(iap|inAppPurchase|buyCoins|purchaseCoins|realMoney)\b/i.test(text);
-    });
-    expect(hits.map((p) => p.slice(REPO.length))).toEqual([]);
-  });
+  it(
+    'SHIPS NO LABEL LIFTED FROM A REFERENCE SCREEN',
+    () => {
+      const hits: string[] = [];
+      /* Built once rather than per file: the same three patterns against 825
+         files was most of this check's cost. */
+      const quoted = LIFTED.map(({ theirs, ours }) => ({
+        pattern: new RegExp(`(['"\`>]|^#+\\s)[^'"\`\\n]{0,40}${theirs.source}`, 'im'),
+        ours,
+      }));
+      for (const { path, text } of CORPUS) {
+        for (const { pattern, ours } of quoted) {
+          // Only where it would reach a player: a quoted string, a JSX text
+          // node, a CSS content value or a Markdown heading.
+          const found = pattern.exec(text);
+          if (found !== null) hits.push(`${path}: "${found[0].trim()}" — ours is ${ours}`);
+        }
+      }
+      expect(hits, `lifted label:\n${hits.join('\n')}`).toEqual([]);
+    },
+    SWEEP_MS,
+  );
+
+  it(
+    'sells no coins for real money',
+    () => {
+      // Stated three times in the sim's own headers; this is the fourth, and
+      // the only one that fails a build.
+      const hits = CORPUS.filter(({ path, text }) => {
+        if (!path.endsWith('.ts') && !path.endsWith('.tsx')) return false;
+        return /\b(iap|inAppPurchase|buyCoins|purchaseCoins|realMoney)\b/i.test(text);
+      });
+      expect(hits.map(({ path }) => path)).toEqual([]);
+    },
+    SWEEP_MS,
+  );
 });
 
 describe('our own lexicon is written down', () => {

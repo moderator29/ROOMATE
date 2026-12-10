@@ -61,29 +61,80 @@ export const REST = {
   settleSeconds: 0.6,
   riseSeconds: 0.45,
   /**
-   * How far the raccoon's own origin drops below the surface it sits on.
+   * How far the raccoon's own origin drops below the surface he sits on.
    *
-   * Small, because the rigs carry a real `sit` clip and that clip already
-   * folds the legs and drops the hips from the root. The first number here
-   * was 0.34, reasoned from the fold rather than measured, and the
-   * screenshot showed a raccoon buried to the chest in the cushion. This is
-   * the sliver that stops him perching on top of it.
+   * Measured off the rig in a browser on 8 December, sitting on a dining
+   * chair in the flat: through the whole `sit` clip his hip bone is held
+   * 0.227 m above his own origin, and his lowest toe within four
+   * centimetres of it. So the origin that puts his backside **on** a seat
+   * is that same 0.227 m below the seat's surface, less a couple of
+   * centimetres of contact so there is no daylight under him.
+   *
+   * It was 0.05, reasoned rather than measured, and the founder
+   * photographed what 0.05 looks like: his hips 0.18 m above the surface
+   * they are meant to be resting on and his feet level with the seat, which
+   * in his own words was *"is leg is on top the chair not sitting down"*.
+   * Before that it was 0.34, also reasoned, and that buried him to the
+   * chest. The number is now a reading rather than an argument.
    */
-  sitSink: 0.05,
+  sitSink: 0.2,
   /**
-   * How far the origin floats over a mattress while lying on it. Same
-   * reasoning as `sitSink`: the `lie` clip lays the body out from the root,
-   * so this only lifts him clear of the sheet.
+   * How far the origin floats over a mattress while lying on it. The `lie`
+   * clip lays the body out from the root, so this only lifts him clear of
+   * the sheet. Not measured the way `sitSink` now is: nobody has yet read
+   * the `lie` clip off the rig.
    */
   lieLift: 0.04,
   /** Nose to tail while lying down, in metres. */
   lieLength: 0.95,
-  /** Seat height as a share of a chair's or a stool's own height. */
-  seatFraction: 0.78,
+  /**
+   * Where a seat's surface is, by the kind of thing it is.
+   *
+   * One share of the object's own height cannot answer this, and 0.78 of it
+   * answered it wrongly in both directions: a dining chair is 0.9 m tall
+   * because it has a **back**, and the slab you sit on is at 0.445 m, so
+   * the anchor was placed a quarter of a metre above the seat and the
+   * raccoon hovered over the chair. A stool has no back, and its whole
+   * height *is* its seat, so the same share buried him in it.
+   *
+   * `chairSurfaceY` is the top of the slab `props/kinds/living.ts` draws,
+   * and that file now reads this number rather than keeping its own copy,
+   * so the thing you see and the thing you are seated on cannot drift
+   * apart again. `stoolFraction` is a share of the stool's own height,
+   * which is where its top is.
+   */
+  seat: {
+    chairSurfaceY: 0.445,
+    chairSlab: 0.05,
+    stoolFraction: 1,
+  },
   /** The least gap between two raccoons sharing one piece of furniture. */
   seatGap: 0.8,
-  /** Degrees off the floor a sitting raccoon leans back into the cushion. */
-  sitLeanDeg: 6,
+  /**
+   * The part of the generated `sit` clip that is a raccoon sitting, in
+   * seconds from the start of the clip and how long it runs.
+   *
+   * The clip is 10.67 s long and is not a seated idle: it is the whole
+   * action, a raccoon lowering himself, folding most of the way to the
+   * floor, shifting about down there and coming back up. When this window
+   * was chosen, the angle between his hips and his head was measured off
+   * the rig swinging between 7 and 40 degrees off vertical across those ten
+   * seconds, and from the flat's camera — which looks down over the back of
+   * the sofa — the deep end of that swing read as a raccoon lying across
+   * the cushions rather than sitting on them. Which of the two a player saw
+   * was decided by when they happened to look. So the rig loops this span
+   * instead of the whole clip.
+   *
+   * **That is no longer why it earns its place.** Swept again on 8 December,
+   * after the spine stabiliser was kept on through an action clip, the tilt
+   * never leaves 8.2 to 13.1 degrees anywhere in the clip: holding the spine
+   * flattened the deep fold this window was picked to avoid, so the window
+   * is now harmless rather than load-bearing. It is kept because a short
+   * seated span still breathes and shifts a little, which a frozen frame
+   * does not — and it is recorded here so nobody reads the paragraph above
+   * and believes the clip still folds him to the floor.
+   */
+  sitHold: { from: 7.95, seconds: 1.1 },
   /**
    * What being off your feet does to the energy drain while it lasts.
    *
@@ -1603,6 +1654,30 @@ export const ACTION_COPY = {
 } as const;
 
 /**
+ * Copy for the contextual interaction panel.
+ *
+ * `docs/INTERACTION-CONTRACT.md` §5. Every line here is the panel's own
+ * voice: what it is, what is behind More, and the one line it says when
+ * there is genuinely nothing near the player. Not one of them explains the
+ * simulation — a reason a verb cannot be taken is written on the
+ * simulation's side and arrives with the verb.
+ */
+export const PANEL_COPY = {
+  /** The panel's heading, and its own name to a screen reader. */
+  title: 'Around you',
+  aria: 'What you can do here',
+  /** Standing in the middle of a room with nothing in arm's reach. */
+  empty: 'Nothing within reach. Have a wander.',
+  /** The way to the rest of the list, and the sheet it opens. */
+  more: 'More',
+  moreTitle: 'Everything around you',
+  /** Over a row the raccoon would walk to first. */
+  walk: 'A few steps away',
+  /** Under the rows, once there is something behind More to find. */
+  moreHint: 'Everything else is behind More.',
+} as const;
+
+/**
  * The object name to show under an action's own name, or undefined when it
  * would only repeat it.
  *
@@ -1618,3 +1693,138 @@ export function objectSubtitle(tag: string, kind: ObjectKind): string | undefine
   const noun = label.replace(/^(the|your|a|an)\s+/i, '').toLowerCase();
   return tag.toLowerCase().includes(noun) ? undefined : label;
 }
+
+/**
+ * Talking to a roommate: the chips that appear beside the pair.
+ *
+ * Lesson 8 of the experience references (reference 17): the choices are a
+ * short stack of small pills floating next to the two characters, and the
+ * world stays visible behind them. On a 390 pixel-tall screen that is the
+ * only interaction menu shape there is — a sheet would take the room with it.
+ *
+ * What a chip *does* is not new work. `ApproachKind` in `temperament.ts` has
+ * had four approaches, four personalities' worth of answers, a tone ladder,
+ * a mark, a gesture and a price in warmth and trust since the temperament
+ * pass, and **nothing in the game ever called it**: the one thing a player
+ * could do to a roommate was say hello once. These chips are the hand on
+ * that system. Everything below is the tuning and the copy; the rules are
+ * `packages/sim/src/interact/pair.ts`.
+ *
+ * The icon ids name drawn shapes in the client's chip icon set, from the
+ * interaction-chip sheet. They are never a letter, never an emoji and never
+ * a photograph of a hand: the cast is raccoons, so a paw is a mitten.
+ */
+export type PairApproachId = 'greet' | 'favour' | 'gift' | 'prank';
+
+/** The drawn marks a chip may carry. One per chip, from the chip sheet. */
+export type ChipIconId = 'paw-wave' | 'paw-lend' | 'gift-box' | 'swirl';
+
+export interface PairChipDef {
+  readonly id: PairApproachId;
+  /** What the player reads on the chip. Two words where possible. */
+  readonly label: string;
+  /** The drawn mark on it. */
+  readonly icon: ChipIconId;
+  /** What a screen reader hears, with the roommate's name appended. */
+  readonly spoken: string;
+}
+
+/**
+ * The four, in the order they stack beside the pair: warmest first, so the
+ * thumb lands on kindness and has to travel for mischief.
+ */
+export const PAIR_CHIPS: readonly PairChipDef[] = [
+  { id: 'greet', label: 'Hello', icon: 'paw-wave', spoken: 'Say hello to' },
+  { id: 'favour', label: 'Lend a paw', icon: 'paw-lend', spoken: 'Offer a hand to' },
+  { id: 'gift', label: 'Share food', icon: 'gift-box', spoken: 'Share your food with' },
+  { id: 'prank', label: 'Wind up', icon: 'swirl', spoken: 'Wind up' },
+];
+
+/** Chip tuning: reach, cooldowns and how many may stack. Metres and minutes. */
+export const PAIR = {
+  /**
+   * How close the player stands before the chips appear, in metres.
+   *
+   * The same reach as `INTERACT.greetMetres`, deliberately: a roommate you
+   * are close enough to say hello to is a roommate you are close enough to
+   * do anything else to, and two different distances for one pair would
+   * read as the game changing its mind about whether you are together.
+   */
+  reachMetres: 3.0,
+  /**
+   * How much further the roommate who already has the stack may drift before
+   * it is taken off them, in metres. Stops two raccoons standing together
+   * passing the chips back and forth as they shift their weight.
+   */
+  holdMetres: 0.9,
+  /**
+   * How long the stack is held after they have walked out of reach, in real
+   * milliseconds. A tap already on its way down lands on the chip it was
+   * aimed at; the offer is re-tested when it does.
+   */
+  lingerMs: 1_400,
+  /**
+   * How far the pair may drift before the chip stack follows them, in
+   * metres. The other half of the pair is a raccoon with somewhere to be,
+   * and a menu that slides a little every frame is a menu a thumb misses.
+   */
+  driftMetres: 0.7,
+  /** Sim minutes before the same approach may be aimed at the same raccoon. */
+  cooldownMinutes: 45,
+  /** The most chips drawn at once. Four fits a 390 px screen; five does not. */
+  maxChips: 4,
+  /** A raccoon this tired is asleep on his feet and answers nothing. */
+  asleepEnergyUnder: 8,
+} as const;
+
+/**
+ * Why a chip is dimmed, in the flat's own voice.
+ *
+ * Every one of these is a condition the simulation already holds, so none of
+ * them is a guess: he was greeted a moment ago, he is asleep, there is
+ * nothing of his to tidy, your paws are empty.
+ */
+export const PAIR_REFUSAL = {
+  justDid: 'Just did that.',
+  asleep: 'Out cold.',
+  nothingOfTheirs: 'Nothing of theirs.',
+  emptyPaws: 'Paws empty.',
+  tooSour: 'Not now.',
+} as const;
+
+/** Copy for the chip stack itself. The voice, not the rules. */
+/**
+ * The roster's own numbers: when a roommate reads as asleep, and how much
+ * banked warmth counts as a bond without a single fond memory behind it.
+ *
+ * Separate from `PAIR` on purpose. The chips ask *can I do this to them now*;
+ * the roster asks *how do we stand*, and the two answers are allowed to be
+ * read off different thresholds without one dragging the other with it.
+ */
+export const CAST = {
+  asleepEnergyUnder: 8,
+  warmEnough: 55,
+} as const;
+
+export const PAIR_COPY = {
+  /** The kicker over the stack, naming who it is about. */
+  kicker: 'With',
+} as const;
+
+/**
+ * What the player's own raccoon says as they do it.
+ *
+ * The roommate's answer is `RESPONSES`, four personalities deep. This is the
+ * other half of the exchange, which the flat has never had: the player's
+ * line. Three each, picked off the seed and the minute, so a hello is not
+ * the same six words every time and two machines still hear one flat.
+ *
+ * Twelve words or fewer, no emoji, no names: any of the four raccoons may be
+ * the one saying it.
+ */
+export const PAIR_OPENERS: Readonly<Record<PairApproachId, readonly [string, string, string]>> = {
+  greet: ['There you are.', 'Alright? You look busy.', 'Hello, you.'],
+  favour: ['Leave that. I will sort it.', 'I have got this one.', 'Go on, I will do it.'],
+  gift: ['Here. You looked hungry.', 'Take this before I eat it.', 'Saved you some.'],
+  prank: ['Look behind you. No reason.', 'That was me. Obviously.', 'You walked right into it.'],
+};

@@ -1,0 +1,94 @@
+/*
+ * The wallet panels. Rows, not cards: a landscape phone is 390px tall, so a
+ * list that shows four lines beats three cards that show one.
+ */
+
+.balance {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+}
+
+.balanceLabel {
+  font-size: var(--t-small);
+  color: var(--c-cream-soft);
+}
+
+.balanceRow {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+}
+
+.balanceValue {
+  font-family: var(--font-display);
+  font-size: var(--t-title);
+  line-height: var(--lh-heading);
+  color: var(--c-cream);
+  font-variant-numeric: tabular-nums;
+}
+
+.quiet {
+  margin: 0;
+  font-size: var(--t-small);
+  line-height: var(--lh-body);
+  color: var(--c-cream-soft);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  margin: var(--s-2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s-3);
+  padding: var(--s-2) var(--s-3);
+  background: var(--c-night);
+  border-radius: var(--radius-m);
+}
+
+.rowName {
+  font-size: var(--t-body);
+  color: var(--c-cream);
+}
+
+.amount {
+  font-family: var(--font-display);
+  font-size: var(--t-body);
+  font-variant-numeric: tabular-nums;
+}
+
+.in {
+  color: var(--c-jade);
+}
+
+.out {
+  color: var(--c-coral-text);
+}
+
+.notice {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--s-2) var(--s-3);
+  background: var(--c-night);
+  border-left: 3px solid var(--c-night-edge);
+  border-radius: var(--radius-m);
+}
+
+.milestone {
+  border-left-color: var(--c-gold);
+}
+
+.noticeTitle {
+  font-family: var(--font-display);
+  font-size: var(--t-body);
+  color: var(--c-cream);
+}

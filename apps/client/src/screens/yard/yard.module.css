@@ -1,0 +1,246 @@
+/*
+ * The forecourt. Two panels on a wide screen, one stack on a phone, and a
+ * side sheet for the one being looked over — a landscape screen is 390
+ * pixels tall and nothing here slides up from the bottom.
+ */
+
+.note {
+  margin: 0 0 var(--s-2);
+  font-size: var(--t-small);
+  color: var(--c-cream-soft);
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+  margin-bottom: var(--s-3);
+}
+
+.list {
+  display: grid;
+  gap: var(--s-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/*
+ * A tablet held sideways is not a tall phone with air beside it. From here
+ * up the catalogue lays itself out across the room it has, so the forecourt
+ * fills the frame instead of running down one side of it.
+ */
+@media (min-width: 768px) {
+  .list {
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    align-items: start;
+  }
+}
+
+.row {
+  display: grid;
+  gap: var(--s-2);
+  padding: var(--s-3);
+  border: var(--outline-w) solid var(--c-night-line);
+  border-radius: var(--radius-m);
+  background: var(--c-night-lift);
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+}
+
+/*
+ * The model preview. A render of the vehicle itself, in the paint the first
+ * one you buy arrives in, so a bicycle, a scooter and a motorcycle are three
+ * different pictures and not three copies of one glyph. The frame keeps its
+ * shape before the image has loaded, so a list never jumps as it fills.
+ */
+.shot {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 84px;
+  height: 54px;
+  overflow: hidden;
+  border: var(--outline-w) solid var(--c-night-line);
+  border-radius: var(--radius-s);
+  background: var(--c-night);
+  color: var(--c-gold);
+}
+
+.shotLook {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 232 / 148;
+  overflow: hidden;
+  border: var(--outline-w) solid var(--c-night-line);
+  border-radius: var(--radius-m);
+  background: var(--c-night);
+  color: var(--c-gold);
+}
+
+.shotImage {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* The paint it was bought in, which is the garage's own answer. */
+.swatch {
+  width: 24px;
+  height: 24px;
+  border: var(--outline-w) solid var(--c-ink);
+  border-radius: 50%;
+}
+
+.name {
+  flex: 1;
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--t-body);
+  font-weight: 800;
+  color: var(--c-cream);
+}
+
+.line {
+  margin: 0;
+  font-size: var(--t-small);
+  color: var(--c-cream-soft);
+  line-height: 1.45;
+}
+
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2);
+}
+
+/* Why you cannot have it, in words. Never a greyed-out button on its own. */
+.why {
+  font-size: var(--t-small);
+  color: var(--c-gold);
+}
+
+/*
+ * The look-sheet fills the sheet it is in.
+ *
+ * On a tablet turned sideways the sheet is the right 420 pixels of an 820
+ * pixel frame, and the picture, the facts and one button left the bottom
+ * third of it empty purple. So it is a column: what is known grows, and the
+ * thing you press sits on the floor of the sheet where a thumb expects it.
+ */
+.look {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+  min-height: 100%;
+}
+
+/* What taking it would mean: the kerb, the buy-back, the room, the Jar. */
+.keep {
+  display: grid;
+  gap: var(--s-1);
+  padding: var(--s-3);
+  border: var(--outline-w) solid var(--c-night-line);
+  border-radius: var(--radius-m);
+  background: var(--c-night-deep);
+}
+
+/* The press, on the floor of the sheet however tall the sheet is. */
+.act {
+  display: grid;
+  gap: var(--s-2);
+  margin-top: auto;
+}
+
+.facts {
+  display: grid;
+  gap: var(--s-1);
+  margin: 0;
+}
+
+.fact {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--s-3);
+  padding: var(--s-1) 0;
+  border-bottom: 1px solid var(--c-night-line);
+}
+
+.factLabel {
+  font-size: var(--t-small);
+  color: var(--c-cream-soft);
+}
+
+.factValue {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--t-small);
+  font-weight: 700;
+  color: var(--c-cream);
+}
+
+.heading {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--t-body);
+  font-weight: 800;
+  color: var(--c-cream);
+}
+
+/* What a sale left behind, where the vehicle used to be listed. */
+.soldNote {
+  display: grid;
+  gap: var(--s-1);
+  margin-bottom: var(--s-3);
+  padding: var(--s-3);
+  border: var(--outline-w) solid var(--c-jade);
+  border-radius: var(--radius-m);
+  background: var(--c-night-lift);
+}
+
+/*
+ * A phone held sideways is 390 pixels tall, and the sheet is all of it.
+ *
+ * The picture had most of that height to itself, so the price, the facts
+ * and the thing you press were all below the fold — a sheet you have to
+ * scroll to find the buy button in. So the shot comes down to a third of
+ * the sheet and the block about keeping it stands down: it is the tablet's
+ * spare room, not the phone's, and every line in it is said again on the
+ * confirmation and the receipt.
+ *
+ * The 560px is SHORT_QUERY in ui/useMediaQuery.ts.
+ */
+@media (max-height: 560px) {
+  .shotLook {
+    aspect-ratio: auto;
+    height: 96px;
+  }
+
+  /* Shown whole rather than filled: a picture cropped to a letterbox showed
+     the roof of the car and none of the rest of it. */
+  .shotImage {
+    width: auto;
+    max-width: 100%;
+    height: 100%;
+    max-height: 96px;
+    object-fit: contain;
+  }
+
+  .look {
+    gap: var(--s-2);
+  }
+
+  .fact {
+    padding: 2px 0;
+  }
+
+  .keep {
+    display: none;
+  }
+}

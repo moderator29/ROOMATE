@@ -3,9 +3,9 @@
  * contract the game loads a mis-scaled or mis-facing character, and no other
  * test notices. These assertions run against the files that actually ship.
  *
- * Two clip lists, because there are two kinds of raccoon. One a player can be
- * carries all ten clips the interaction catalogue names. One a player only
- * meets carries the four it actually plays — see `CONTRACT.metClips`.
+ * One clip list for every raccoon. The founder, 9 December: every character
+ * moves with the same flow in the entire game, so a raccoon you only meet
+ * carries the same ten clips as one you play.
  */
 
 import { describe, expect, it } from 'vitest';
@@ -19,10 +19,9 @@ const REPO = resolve(import.meta.dirname, '../..');
 const MODELS = CHARACTERS.filter((character) => character.model !== null).map((character) => ({
   id: character.id,
   path: resolve(REPO, 'apps/client/public', (character.model ?? '').replace(/^\//, '')),
-  clips: character.playable ? CONTRACT.clips : CONTRACT.metClips,
 }));
 
-describe.each(MODELS)('$id.glb honours the model contract', ({ path, clips }) => {
+describe.each(MODELS)('$id honours the model contract', ({ path }) => {
   // Read once per file; every assertion below reads the same report.
   const report = async (): Promise<GlbReport> => inspectGlb(path);
 
@@ -52,9 +51,9 @@ describe.each(MODELS)('$id.glb honours the model contract', ({ path, clips }) =>
     expect(r.joints).toBeGreaterThan(0);
   });
 
-  it('carries exactly the clips its tier blends, each with keyframes', async () => {
+  it('carries all ten clips every raccoon blends, each with keyframes', async () => {
     const r = await report();
-    expect([...r.clips].sort()).toEqual([...clips].sort());
+    expect([...r.clips].sort()).toEqual([...CONTRACT.clips].sort());
     expect(r.emptyClips).toEqual([]);
   });
 

@@ -1,0 +1,231 @@
+/**
+ * Other people, on the left edge of the game.
+ *
+ * One short row under the top strip, clear of the joystick and the
+ * action cluster, so nothing sits over the middle of the screen:
+ *
+ * - **the chip** — who else is here, or "Playing offline" with a retry,
+ *   or, in the flat with nobody invited, "Play together";
+ * - **chat** and the **live microphone**, once there is a room;
+ * - **invite**, in the flat, which copies the link to it;
+ * - **Send Coin**, only while another raccoon is standing in front of you.
+ *
+ * Bubbles over heads, the speaking rings and the chat sheet ride along,
+ * because they are all part of the same thing: other people being here.
+ */
+
+import { useCallback, useEffect, useState } from 'react';
+import { Coins, Link2, RotateCw, Users, WifiOff } from 'lucide-react';
+import { COIN_SEND, formatCoins, isPrivateFlat, mp } from '@roomate/content';
+import { IconButton } from '../../ui/index.ts';
+import { cx } from '../../ui/cx.ts';
+import { useNet, requestRetry } from '../NetProvider.tsx';
+import { useNetStore } from '../store.ts';
+import { shareLink } from '../config.ts';
+import { usePlace } from '../../world/place/placeStore.ts';
+import { useGameStore } from '../../game/store.ts';
+import { ChatButton } from '../../hud/chat/ChatButton.tsx';
+import { ChatSheet } from '../../hud/chat/ChatSheet.tsx';
+import { LiveMicButton } from '../../hud/chat/LiveMicButton.tsx';
+import { LiveRings } from '../../hud/chat/LiveRings.tsx';
+import { NetSpeechLayer } from '../../hud/chat/NetSpeechLayer.tsx';
+import { useChatWiring } from '../../hud/chat/useChatWiring.ts';
+import { useLiveVoice } from '../../hud/chat/useLiveVoice.ts';
+import { SendCoinSheet } from './SendCoinSheet.tsx';
+import { usePlayNet } from './playStore.ts';
+import { nearestWithin } from './nearest.ts';
+import styles from './play.module.css';
+import '../net.css';
+
+/** How long a toast stays up. */
+const TOAST_MS = 2400;
+/** How often "who is in front of me" is asked again. */
+const NEAR_MS = 250;
+
+export interface PlayNetBarProps {
+  /** The camera's focus, which is where the player's own raccoon stands. */
+  readonly selfAt: { readonly current: [number, number, number] };
+}
+
+/** The other raccoon standing within reach, re-read a few times a second. */
+function useInFront(selfAt: PlayNetBarProps['selfAt']): string | null {
+  const net = useNet();
+  const [inFront, setInFront] = useState<string | null>(null);
+  useEffect(() => {
+    const timer = setInterval(() => {
+      const spots = [...net.remotes.current.values()].flatMap((raccoon) => {
+        const latest = raccoon.buffer.latest();
+        return latest === undefined ? [] : [{ id: raccoon.sessionId, x: latest.x, z: latest.z }];
+      });
+      const [x, , z] = selfAt.current;
+      setInFront(nearestWithin({ x, z }, spots, COIN_SEND.reachMetres));
+    }, NEAR_MS);
+    return () => clearInterval(timer);
+  }, [net, selfAt]);
+  return inFront;
+}
+
+function Toasts(): React.JSX.Element {
+  const toasts = useNetStore((s) => s.toasts);
+  const dropToast = useNetStore((s) => s.dropToast);
+  useEffect(() => {
+    if (toasts.length === 0) return undefined;
+    const timers = toasts.map((toast) => setTimeout(() => dropToast(toast.id), TOAST_MS));
+    return () => {
+      for (const timer of timers) clearTimeout(timer);
+    };
+  }, [toasts, dropToast]);
+  return (
+    <div className="net-toasts" aria-live="polite">
+      {toasts.map((toast) => (
+        <div key={toast.id} className={`net-toast net-toast--${toast.tone}`}>
+          {toast.text}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** Coin that arrived from somebody, as a toast with the coin sound. */
+function useCoinArrivals(): void {
+  const received = useNetStore((s) => s.coinReceived);
+  useEffect(() => {
+    if (received === null) return;
+    const store = useNetStore.getState();
+    store.pushToast(
+      mp('coin.received', { name: received.name, amount: formatCoins(received.amountMinor) }),
+      'good',
+    );
+    store.setCoinReceived(null);
+  }, [received]);
+}
+
+function Live({ selfAt }: PlayNetBarProps): null {
+  useChatWiring();
+  useLiveVoice(selfAt);
+  useCoinArrivals();
+  return null;
+}
+
+export function PlayNetBar({ selfAt }: PlayNetBarProps): React.JSX.Element {
+  const status = useNetStore((s) => s.status);
+  const failure = useNetStore((s) => s.failure);
+  const code = useNetStore((s) => s.code);
+  const roommates = useNetStore((s) => s.roommates);
+  const pushToast = useNetStore((s) => s.pushToast);
+  const place = usePlace((s) => s.place);
+  const hosting = usePlayNet((s) => s.hosting);
+  const flatCode = usePlayNet((s) => s.flatCode);
+  const inFront = useInFront(selfAt);
+  const [coinTo, setCoinTo] = useState<string | null>(null);
+
+  const connected = status === 'connected';
+  const others = roommates.filter((mate) => !mate.isYou && mate.connected).length;
+  const inFlat = isPrivateFlat(place);
+  const alone = inFlat && !hosting && flatCode === null;
+  const frontName = roommates.find((mate) => mate.sessionId === inFront)?.name ?? '';
+  const coinName = roommates.find((mate) => mate.sessionId === coinTo)?.name ?? '';
+
+  const invite = useCallback(() => {
+    if (code === '') return;
+    pushToast(mp('invite.copied'), 'good');
+    navigator.clipboard?.writeText(shareLink(code)).catch(() => {
+      pushToast(mp('invite.code') + ' ' + code, 'info');
+    });
+  }, [code, pushToast]);
+
+  const closeCoin = useCallback(() => setCoinTo(null), []);
+  // Somebody at the door takes the whole screen: the Coin sheet shuts for them.
+  const confronted = useGameStore((s) => s.confrontation !== null);
+  useEffect(() => {
+    if (confronted) setCoinTo(null);
+  }, [confronted]);
+
+  let chip: React.JSX.Element;
+  if (alone) {
+    chip = (
+      <button
+        type="button"
+        className={cx(styles.chip, styles.chipButton)}
+        onClick={() => usePlayNet.getState().host()}
+        data-testid="play-together"
+      >
+        <Users size={18} aria-hidden />
+        {mp('net.open')}
+      </button>
+    );
+  } else if (status === 'failed' || (status === 'idle' && failure !== null)) {
+    chip = (
+      <button
+        type="button"
+        className={cx(styles.chip, styles.chipButton, styles.offline)}
+        onClick={requestRetry}
+        aria-label={mp('net.offline.retry')}
+        data-testid="net-offline"
+      >
+        <WifiOff size={18} aria-hidden />
+        {mp('net.offline')}
+        <RotateCw size={16} aria-hidden />
+      </button>
+    );
+  } else {
+    const words = connected
+      ? others === 0
+        ? mp('net.alone')
+        : others === 1
+          ? mp('net.here.one')
+          : mp('net.here.n', { count: others })
+      : status === 'reconnecting'
+        ? mp('net.reconnecting')
+        : mp('net.connecting');
+    chip = (
+      <span className={styles.chip} data-testid="net-here" data-status={status}>
+        <Users size={18} aria-hidden />
+        {words}
+        <span className={cx(styles.dot, connected ? styles.dotOn : styles.dotWait)} aria-hidden />
+      </span>
+    );
+  }
+
+  return (
+    <>
+      {connected ? <Live selfAt={selfAt} /> : null}
+      <div className={cx(styles.bar, inFlat ? null : styles.barHigh)} data-testid="play-net">
+        {chip}
+        {connected ? (
+          <>
+            <ChatButton />
+            <LiveMicButton />
+            {inFlat ? (
+              <IconButton
+                icon={<Link2 size={20} aria-hidden />}
+                label={mp('invite.copy')}
+                onClick={invite}
+                disabled={code === ''}
+                testId="copy-invite"
+              />
+            ) : null}
+            {inFront === null ? null : (
+              <IconButton
+                icon={<Coins size={20} aria-hidden />}
+                label={mp('coin.prompt', { name: frontName })}
+                onClick={() => setCoinTo(inFront)}
+                tone="gold"
+                testId="coin-open"
+              />
+            )}
+          </>
+        ) : null}
+      </div>
+      {connected ? (
+        <>
+          <LiveRings selfAt={selfAt} />
+          <NetSpeechLayer selfAt={selfAt} />
+        </>
+      ) : null}
+      <ChatSheet />
+      <SendCoinSheet to={coinTo} name={coinName} onClose={closeCoin} />
+      <Toasts />
+    </>
+  );
+}

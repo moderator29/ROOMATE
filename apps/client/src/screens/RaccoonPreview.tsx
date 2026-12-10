@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useRef } from 'react';
 import type { CharacterBuild, CharacterId, Outfit } from '@roomate/content';
-import { cx, ErrorBoundary, RaccoonMark, Skeleton } from '../ui/index.ts';
+import { cx, ErrorBoundary, RaccoonMark } from '../ui/index.ts';
 import type { StageClip, StageStats, StageTurn } from '../scene/studio/RaccoonStage.tsx';
 import styles from './RaccoonPreview.module.css';
 
@@ -30,6 +30,12 @@ export interface RaccoonPreviewProps {
   readonly clip?: StageClip;
   /** Turn the raccoon to this angle, in radians. Drag overrides it. */
   readonly turnTo?: number;
+  /**
+   * Rock slowly between two three-quarter views. Off where the raccoon has to
+   * look the player in the eye — the creator, whose founder note was "face
+   * front, head visible".
+   */
+  readonly rock?: boolean;
   /** Height and build, as the player has set them. */
   readonly build?: CharacterBuild | undefined;
   /**
@@ -53,6 +59,7 @@ export function RaccoonPreview({
   grow = false,
   clip = 'idle',
   turnTo,
+  rock = true,
   build,
   worn,
   onStats,
@@ -101,7 +108,16 @@ export function RaccoonPreview({
     >
       <div className={styles.layer}>
         <ErrorBoundary fallback={fallback} resetKey={characterId}>
-          <Suspense fallback={<Skeleton height={height} />}>
+          {/*
+            The same drawn raccoon the error path falls back to, rather than
+            a grey bar. On the title screen the stage stands over a dark
+            blurred flat, where a `Skeleton` is invisible: the first screen
+            of the game showed an empty pool of light with a contact shadow
+            and nothing standing in it until the model and its chunk landed.
+            Now a raccoon is there from the first frame and the lit one
+            fades up over him.
+          */}
+          <Suspense fallback={fallback}>
             {/*
               The raccoon fades up rather than appearing. The chunk and the
               model land in one frame, so without this the skeleton cuts
@@ -114,6 +130,7 @@ export function RaccoonPreview({
                 animated={animated}
                 clip={clip}
                 turn={turn}
+                rock={rock}
                 {...(build === undefined ? {} : { build })}
                 {...(worn === undefined ? {} : { worn })}
                 onStats={onStats}

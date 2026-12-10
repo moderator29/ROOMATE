@@ -23,8 +23,38 @@ describe('reading a stored week of work', () => {
       timesLate: 2,
       timesWalkedOut: 1,
       earnedMinor: 125_000,
+      siteShifts: { 'hall-books': 9 },
     };
     expect(parseWork(stored)).toEqual(stored);
+  });
+
+  it('migrates a week stored before standing was counted per site', () => {
+    /*
+     * `siteShifts` arrived with the pay rise, which is counted per employer
+     * rather than per city. A device that stored a week before it existed
+     * must still read back — as a week with no site history, not as a
+     * cleared week. Losing somebody's job because we added a field is the
+     * failure this guards.
+     */
+    const before = {
+      roster: { rosterId: 'hall-books', signedDay: 3, misses: 1, lastPaidDay: 4 },
+      day: 5,
+      doneToday: ['hall-porter'],
+      shiftsToday: 1,
+      oddToday: 2,
+      rosterWorked: [3, 4],
+      shiftsWorked: 9,
+      oddWorked: 14,
+      timesLate: 2,
+      timesWalkedOut: 1,
+      earnedMinor: 125_000,
+    };
+    const parsed = parseWork(before);
+    expect(parsed.siteShifts).toEqual({});
+    /* The job and the week behind it survive the migration untouched. */
+    expect(parsed.roster?.rosterId).toBe('hall-books');
+    expect(parsed.shiftsWorked).toBe(9);
+    expect(parsed.earnedMinor).toBe(125_000);
   });
 
   it('loses one bad field, not the standing job behind it', () => {

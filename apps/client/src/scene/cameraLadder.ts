@@ -14,12 +14,18 @@
 
 import {
   CAMERA_LADDER,
+  CAMERA_READABILITY,
   ladderIndexOf,
   type CameraLevel,
   type CameraStop,
   type NearWalls,
 } from '@roomate/content';
-import { distanceForAspect, pitchForAspect, readableDistance } from './cameraFraming.ts';
+import {
+  characterFraction,
+  distanceForAspect,
+  pitchForAspect,
+  readableDistance,
+} from './cameraFraming.ts';
 
 /** The framing at one point on the ladder. */
 export interface Framing {
@@ -108,6 +114,37 @@ export function readableCeiling(aspect: number, viewportHeightPx: number): numbe
     else high = middle;
   }
   return low;
+}
+
+/**
+ * The highest *whole stop* a scene may come to rest on and still have the
+ * raccoon be the subject of the frame.
+ *
+ * The ladder is the player's: they may pinch out to a whole street, and
+ * `readableCeiling` above is the only thing that stops them. This is the
+ * other end of the same idea and applies to nobody but the game itself —
+ * the framing a scene hands the player on arrival, which they did not ask
+ * for and cannot be blamed for.
+ *
+ * The flat asks to rest at the room stop and gets it. The street asked for
+ * the building stop, 17 m, and the raccoon was 9.1% of the screen there:
+ * worse than the flat the founder complained about. This brings that
+ * arrival down to the last rung where he is still at least
+ * `CAMERA_READABILITY.minRestingFraction` of the height of the screen,
+ * without touching the scene, the rung above it, or the pinch.
+ *
+ * Never below the room stop: on a phone held upright nothing on the ladder
+ * clears the fraction, and the answer to a portrait phone is the card
+ * asking for it to be turned (CLAUDE.md §3), not a camera inside a wall.
+ */
+export function restingRung(level: CameraLevel, aspect: number): number {
+  const wanted = ladderIndexOf(level);
+  for (let index = wanted; index > FLOOR; index -= 1) {
+    const framing = framingAt(index, aspect);
+    if (characterFraction(framing.distance, framing.pitch) >= CAMERA_READABILITY.minRestingFraction)
+      return index;
+  }
+  return Math.min(wanted, FLOOR);
 }
 
 /** The stop a position counts as, for anything that works in whole levels. */

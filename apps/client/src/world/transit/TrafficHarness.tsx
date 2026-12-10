@@ -16,13 +16,21 @@
 import { useMemo, useRef, useState } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { NeutralToneMapping } from 'three';
-import { LIGHTING, MARKET_ROW, TRAFFIC, type WeatherId } from '@roomate/content';
+import {
+  LIGHTING,
+  MARKET_ROW,
+  TRAFFIC,
+  VEHICLE_KINDS,
+  type VehicleKindId,
+  type WeatherId,
+} from '@roomate/content';
 import { generateDistrict } from '@roomate/world';
 import { DistrictView } from '../DistrictView.tsx';
 import { OutdoorLight } from '../OutdoorLight.tsx';
 import { Measure, type RenderCost } from '../preview/Measure.tsx';
 import { Traffic, type TrafficSample } from './Traffic.tsx';
 import { lanesOfDistrict } from './lanes.ts';
+import { VehicleStudio, isStudioAngle } from './VehicleStudio.tsx';
 import './harness.css';
 
 function query(name: string): string | null {
@@ -30,11 +38,30 @@ function query(name: string): string | null {
   return new URLSearchParams(window.location.search).get(name);
 }
 
+function isVehicleKindId(value: string | null): value is VehicleKindId {
+  return VEHICLE_KINDS.some((kind) => kind.id === value);
+}
+
 /** Where the camera stands, in metres back from the junction it looks at. */
 const FRAMING = { street: 48, block: 110 } as const;
 type Framing = keyof typeof FRAMING;
 
 export function TrafficHarness(): React.JSX.Element {
+  /* One vehicle on a turntable, for checking it holds up from every side. */
+  const studioKind = query('kind');
+  if (query('show') === 'vehicle') {
+    const angle = query('angle');
+    return (
+      <div className="harness">
+        <VehicleStudio
+          kindId={isVehicleKindId(studioKind) ? studioKind : 'compact'}
+          colour={query('colour') ?? '#c86f52'}
+          angle={isStudioAngle(angle) ? angle : 'quarter'}
+        />
+      </div>
+    );
+  }
+
   const layout = useMemo(() => generateDistrict(MARKET_ROW), []);
   const lanes = useMemo(() => lanesOfDistrict(layout), [layout]);
   const asked = query('view');
@@ -55,10 +82,7 @@ export function TrafficHarness(): React.JSX.Element {
        both sides of it rather than the district's own edge. */
     const longest = [...layout.streets]
       .filter((candidate) => candidate.axis === 'x')
-      .sort(
-        (a, b) =>
-          Math.abs((a.from.z + a.to.z) / 2) - Math.abs((b.from.z + b.to.z) / 2),
-      )[0];
+      .sort((a, b) => Math.abs((a.from.z + a.to.z) / 2) - Math.abs((b.from.z + b.to.z) / 2))[0];
     if (longest === undefined) return { x: 0, z: 0, dirX: 1, dirZ: 0 };
     const dx = longest.to.x - longest.from.x;
     const dz = longest.to.z - longest.from.z;

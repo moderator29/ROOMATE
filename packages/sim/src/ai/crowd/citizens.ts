@@ -12,18 +12,66 @@
  */
 
 import {
+  BUILD_SCALE,
   CITIZEN_ROLES,
+  CROWD_KINDS,
   CROWD_LOOKS,
   PERSONALITIES,
+  WORKWEAR,
   type CitizenRole,
+  type CrowdKind,
   type PersonalityId,
   type StopKind,
 } from '@roomate/content';
 import { createRng, nextInt, nextRandom, pickWeighted, seedFromString } from '../../core/rng.js';
 import type { CrowdGround, CrowdStation } from './ground.js';
 
+/**
+ * Which hair colour a person has, without spending a roll on it.
+ *
+ * Hair is a new thing about a citizen, and the obvious way to pick it —
+ * one more `nextInt` in the loop — would shift every draw after it and so
+ * change the entire seeded crowd: different builds, different coats,
+ * different people at different counters, on every device, for a haircut.
+ * So it is mixed out of draws this citizen has already made, plus their
+ * place in the queue, which keeps every existing attribute bit-for-bit
+ * what it was.
+ *
+ * Three different sources on purpose: taken from the fur roll alone, hair
+ * would track skin exactly, which is the fault this whole change exists
+ * to fix.
+ */
+export function hairColour(mix: number): string {
+  const list = CROWD_LOOKS.hairs;
+  const at = ((mix % list.length) + list.length) % list.length;
+  return list[at] ?? list[0] ?? '#2f2119';
+}
+
+/**
+ * The garment this person is wearing right now, or null for their own coat.
+ *
+ * It is a function of the role and the stop they are at, not a property of
+ * the citizen: the same trader is in an apron behind their stall at noon
+ * and out of it on the way home at seven, which is the whole point of
+ * dressing the crowd for work rather than for life. `docs/FEEL.md` §6 —
+ * the street has to be readable at the distance you see it from, and the
+ * person serving you should not be wearing what the person queuing wears.
+ *
+ * Pure: a lookup in two tuning tables and no roll, so it costs nothing and
+ * cannot shift the seeded crowd.
+ */
+export function workwearFor(role: CitizenRole, stop: StopKind): string | null {
+  const wear = role.workwear;
+  if (wear === null || wear.at !== stop) return null;
+  return WORKWEAR[wear.wear];
+}
+
 export interface CitizenLook {
+  /** Which kind of person this is. One row of `CROWD_KINDS`, never a model. */
+  readonly kind: CrowdKind;
   readonly fur: string;
+  /** Only drawn on the human-headed kinds; everybody carries one. */
+  readonly hair: string;
   readonly coat: string;
   readonly height: number;
   readonly girth: number;
@@ -84,7 +132,7 @@ function stopsFor(
  * The district's people, generated once.
  *
  * The same seed and the same ground give the same crowd on every device, so
- * two players standing on the same pavement see the same raccoon in the same
+ * two players standing on the same pavement see the same person in the same
  * coat walking to the same stall.
  */
 export function makeCitizens(seed: string, ground: CrowdGround, count: number): readonly Citizen[] {
@@ -105,6 +153,8 @@ export function makeCitizens(seed: string, ground: CrowdGround, count: number): 
     rng = homeRoll.state;
     const home = homes[homeRoll.value] ?? fallback;
 
+    const kindPick = pickWeighted(rng, CROWD_KINDS, (kind) => kind.weight);
+    rng = kindPick.state;
     const furRoll = nextInt(rng, CROWD_LOOKS.fur.length);
     rng = furRoll.state;
     const coatRoll = nextInt(rng, CROWD_LOOKS.coats.length);
@@ -121,10 +171,38 @@ export function makeCitizens(seed: string, ground: CrowdGround, count: number): 
     rng = shiftRoll.state;
     const rankRoll = nextRandom(rng);
 
+    const kind = kindPick.value ?? CROWD_KINDS[0];
+    if (kind === undefined) break;
+
+    /*
+     * Fur or skin, off the same roll.
+     *
+     * The browns and greys that make a raccoon read as an animal make a
+     * person read as stone, so the human-headed kinds take their colour
+     * from the skin list instead. The roll itself is untouched — the same
+     * index, folded into whichever list is shorter — so the dice, and
+     * therefore every seeded crowd, are exactly what they were.
+     */
+    const palette = kind.head === 'human' ? CROWD_LOOKS.skins : CROWD_LOOKS.fur;
+    const colour = palette[furRoll.value % palette.length];
+
     const look: CitizenLook = {
-      fur: CROWD_LOOKS.fur[furRoll.value] ?? CROWD_LOOKS.fur[0] ?? '#6b4330',
+      kind,
+      fur: colour ?? CROWD_LOOKS.fur[0] ?? '#6b4330',
+      hair: hairColour(furRoll.value * 7 + coatRoll.value * 3 + personRoll.value + out.length),
       coat: CROWD_LOOKS.coats[coatRoll.value] ?? CROWD_LOOKS.coats[0] ?? '#c86f52',
-      height: lerp(CROWD_LOOKS.height.min, CROWD_LOOKS.height.max, heightRoll.value),
+      /*
+       * Their own build, then their kind's. `CrowdKind.heightScale` had been
+       * in the schema since the kinds were written and read by nobody, so
+       * every kind of townsperson came out the same height as a raccoon and
+       * the only difference above the shoulders was the head. The roll comes
+       * first and the scale after it, so the dice are untouched and the same
+       * seed gives the same crowd it did before on every device.
+       */
+      height:
+        lerp(CROWD_LOOKS.height.min, CROWD_LOOKS.height.max, heightRoll.value) *
+        kind.heightScale *
+        BUILD_SCALE,
       girth: lerp(CROWD_LOOKS.girth.min, CROWD_LOOKS.girth.max, girthRoll.value),
     };
 
@@ -147,6 +225,8 @@ export function makeCitizens(seed: string, ground: CrowdGround, count: number): 
    * ordering by index would put the hour's cap on the same faces every time
    * and leave one half of the district permanently indoors.
    */
-  const ordered = [...out].sort((a, b) => (a.rank === b.rank ? a.index - b.index : a.rank - b.rank));
+  const ordered = [...out].sort((a, b) =>
+    a.rank === b.rank ? a.index - b.index : a.rank - b.rank,
+  );
   return ordered.map((citizen, position) => ({ ...citizen, rank: position }));
 }

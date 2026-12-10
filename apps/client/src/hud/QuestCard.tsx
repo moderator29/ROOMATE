@@ -7,7 +7,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { formatPercent } from '@roomate/content';
-import { QuestCard as QuestCardView, feedback, useIsWide } from '../ui/index.ts';
+import { QuestCard as QuestCardView, feedback, useIsShort, useIsWide } from '../ui/index.ts';
 import { cx } from '../ui/cx.ts';
 import { useGameStore } from '../game/store.ts';
 import styles from './hud.module.css';
@@ -18,9 +18,16 @@ const CELEBRATE_MS = 620;
 export function QuestCard(): React.JSX.Element | null {
   const quest = useGameStore((s) => s.quest);
   const progress = useGameStore((s) => s.questProgress);
-  // The bar is the first thing to go on a phone: the card is furniture
-  // around the flat, and the flat is the game.
+  /*
+   * The bar is the first thing to go: the card is furniture around the
+   * flat, and the flat is the game. Width alone was not enough — a phone
+   * held sideways is 844 px wide and 390 tall, so it passed the wide test
+   * and grew a bar that made the pill half as tall again as the action
+   * buttons it is meant to match. Wide *and* tall, or no bar.
+   */
   const wide = useIsWide();
+  const short = useIsShort();
+  const roomy = wide && !short;
   const [done, setDone] = useState(false);
   const was = useRef(progress);
 
@@ -46,7 +53,7 @@ export function QuestCard(): React.JSX.Element | null {
       <QuestCardView
         name={quest.title}
         condition={quest.condition}
-        {...(wide
+        {...(roomy
           ? { progress }
           : // Nothing done yet needs no chip: it would be a zero sitting on
             // the card from the moment the quest opens.

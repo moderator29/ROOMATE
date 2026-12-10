@@ -22,6 +22,11 @@ One dated line per decision the spec does not cover.
 - 2026-12-05 — The Stage 0 demo builds the shells of the wider game (title, home, create, settings, leaderboard, friends, shop, stats, needs, clock, economy, events) and fills them with what Gate 1 needs. The founder's own rule is "the Clean Demo comes first", so nothing here widens the playable scope beyond one flat and four raccoons. A screen with nothing in it yet carries written copy, never "coming soon" filler, because CLAUDE.md section 6 forbids the filler and a founder demo cannot show it.
 - 2026-12-05 — ROOMATE has one invented in-game currency, not a real one. Unit name **Coin** (plural Coins), internal code `RMC`, stored as an integer in minor units. It is **never written with a real currency symbol**: no `$`, no `€`, no `₦`. On screen it is a gold coin glyph followed by a compact number — `◎ 2.5K` in effect, with the glyph supplied as an icon, not a character. CLAUDE.md section 3's global rule forbids a country currency, and the founder's own boards draw a gold coin rather than a named currency. Compact formatting keeps the chip small on a 390 px phone: under 1,000 show the number; 1,000 and over show one decimal and a K; a million and over, an M. `formatCoins(minor)` in `packages/content` is the only place this is decided. The three-letter code exists so the global expansion's multi-currency work is additive rather than a migration; until then every balance is `RMC`.
 
+- 2026-12-09 — `@supabase/supabase-js` pinned at 2.120.0 in `apps/client`, the only dependency this lane adds. The account work needs stored sessions, silent token refresh and a password-reset link that comes back into the app; hand-rolling those against the REST endpoints is a session bug waiting to be written. The browser is given the publishable key alone, and `apps/client/src/lib/database.types.ts` is a hand-trimmed copy of the project's generated types holding only the six tables and three functions the client may touch — a query against anything else does not compile. Row level security, not the type, is what keeps a player out of another player's wallet.
+- 2026-12-09 — `apps/client/vite.config.ts` gains `envDir` pointing at the repository root. The repo keeps one `.env` there and Vite looks in the app folder, so every `VITE_` variable — the game server's URL and the Supabase project — was absent from local dev builds while a deploy that sets its own variables was fine. The account screens correctly reported "accounts are not set up in this build" on a machine that had the keys sitting in `.env`.
+- 2026-12-09 — **The two halves of the game disagree about what a minor unit is, and the screens now say so in one place.** `packages/content/src/money.ts` sets `COIN_MINOR` to 100, so the local purse counts hundredths of a Coin. The database counts whole Coin: `economy_settings` opens a wallet at 500 and the welcome notification the same transaction writes reads "500 Coin to start", and `shop_items` runs 30 to 1500 for a coffee to a sofa. Passing a server balance through `formatCoinsFull` printed 500 as 5. Until the two are reconciled, every server amount is drawn through `formatCoin` in `apps/client/src/lib/coin.ts`, which groups the number and converts nothing, and no client-side arithmetic touches money either way. Reconciling them — seeding prices in hundredths, or setting `COIN_MINOR` to 1 — is a ledger decision and belongs to whoever owns the economy, not to a screen.
+- 2026-12-09 — The shop is two shops, chosen by whether anybody is signed in: the server's stock, prices and balance for a signed-in player, the local catalogue in `packages/content` and the browser's own purse for a guest. ROOMATE stays playable without an account; an account is how a flat is kept, never a gate in front of one. The same rule puts the account screens in a card over the Den rather than on the way in.
+
 ## 2026-12-05 — The brand is ROOMATE, and so is the word for a flatmate
 
 The game is **ROOMATE**, never "Roommate" and never "ROOMMATE". No file in the
@@ -1677,3 +1682,246 @@ bones off whatever clip is playing. No new animation data and no draw call.
 .ringAboveMinutes`: under about two sim seconds an action shows what it is
 doing and no progress ring at all. The founder circled the ring on a
 half-second action and said the game felt like it was buffering.
+
+## 2026-12-08: the city has people in it, and they are built like us
+
+**The world's background population is not all raccoons.** The founder, with
+eleven references: *"not only raccoon that are character create high end
+characters many different kind and things they do … boy men women dogs etc
+… would be around the game roommates neighbours"*. The cast a player picks
+stays raccoon. The city around them does not.
+
+**They are built from our own body system.** A townsperson is the same rig,
+the same proportions, the same shader and the same clip set as a raccoon,
+with a different head and a different outfit. Nothing is imported at another
+fidelity and nothing is modelled to another scale. Put a realistic human
+beside a stylised raccoon and the game reads as two products; keep one body
+system and it reads as one world with more than one kind of neighbour.
+
+**Dogs and other animals use the same rule**, on a four-legged variant of
+the same rig. A dog is a prop that walks, not a new art pipeline.
+
+**Looks are a screen with parts and swatches**, not two sliders. The pattern
+is a scrolling item grid, a live preview, and a named list of recolourable
+parts — `docs/refs/city/25-build-mode-catalogue-swatches.jpg`. Clothes,
+glasses and hats hang off the wear sockets that already exist.
+
+**Still open, and his to settle:** the street camera. Two of the eleven are
+shot from head height behind the character with a hotbar of verbs along the
+bottom, which is not the fixed three-quarter CLAUDE.md §5 fixes for the
+apartment. §5 is about the flat. Whether the street keeps that camera or
+drops behind the shoulder is a decision, not an implementation detail, so it
+is not being made in a lane.
+
+## 2026-12-08: the game is played sideways
+
+**ROOMATE is a landscape game.** The founder: *"make it that the game need
+to be played side way like you know football games now ? Those kind of
+games that's the best experiences so screens flows etc and nav's or buttons
+or flow would be in edges or areas"*.
+
+`CLAUDE.md` §3 is rewritten. It said portrait-first since the project
+started; it now says landscape-first, and the two other places in that file
+that counted five viewports now count four. The founder wrote §3 and the
+founder has changed it, so this is not a lane overriding the rulebook.
+
+**What it costs, stated plainly so nobody is surprised later.** Every
+screen in `apps/client/src/screens` was laid out for a phone 390 wide and
+844 tall. It is now 844 wide and **390 tall**. A bottom sheet that took
+half a portrait screen takes all of a landscape one. The usable height is
+less than half what every panel was designed against. This is not a CSS
+sweep; most screens need a different layout, not a smaller one.
+
+**The rules that follow from it:**
+
+- Controls live on the **edges**. Movement bottom left, actions bottom
+  right, status along the top. The middle belongs to the game and nothing
+  sits on top of it.
+- Panels slide in from a **side**, never up from the bottom, because a
+  bottom sheet eats the horizon on a short screen.
+- Held upright, the game shows a **rotate card** in its own art, animated
+  and friendly, that leaves the moment the phone turns. Portrait is not a
+  layout we maintain; it is a prompt we show.
+- The notch is on a **side** in landscape, so the left and right safe-area
+  insets are the ones that matter, not the top.
+
+**Portrait 390x844 stays in the screenshot set** for exactly one purpose:
+proving the rotate card appears. It is never again a layout target.
+
+## 2026-12-08: orientation is a setting, and the camera is a menu
+
+Two asks from the founder, one of which the web will not fully grant.
+
+### Camera views are a player setting
+
+*"there should be settings for camera views flows etc many options to
+select and it reflect in the game"*. A new **Camera** panel in Settings,
+sitting with Sound, Display and Feel. The options change the live game the
+moment they are picked — no reload, no "applies next time". The camera
+ladder in `scene/cameraLadder.ts` and `CAMERA_ZOOM` in `packages/content`
+already carry stops and framing; a view is a named preset over them, held
+in content as tuning, never as numbers inside a component.
+
+**This also settles the street-camera question** that was left open this
+afternoon. It is not one camera or the other. It is a choice the player
+makes, with a sensible default, and the default is ours to pick.
+
+### Orientation: landscape by default, portrait by choice
+
+*"don't make the game open when click the link only if the phone is turned
+horizontal … or when click it turns by itself … also make option in
+settings easy to access that if you turned it like you typing it would be
+able to play or instead just leave the normal side as default"*.
+
+So: **landscape is the default and portrait is an opt-in**, reachable from
+the rotate card itself as well as from Settings, because a player who wants
+it is holding the phone upright at that moment and should not have to turn
+it sideways to find the switch.
+
+This walks back part of last night's entry. Portrait is no longer only a
+prompt; it is a supported layout again, and we maintain both. That is more
+work, and it is the founder's call knowingly made.
+
+### What the web will not do, stated plainly
+
+**An iPhone cannot be made to rotate by a web page.** Checked tonight
+rather than remembered: Safari on iOS does not implement
+`screen.orientation.lock()` — it gained the orientation interface, angle,
+type and change event in 16.4 and not the lock — and it ignores the
+manifest's `orientation` member. Locking elsewhere also requires full
+screen, which iOS only partly supports. CSS-rotating the whole page is not
+a substitute: it breaks touch coordinates and the on-screen keyboard.
+
+So the honest behaviour, by platform:
+
+- **Installed to the home screen on Android**: the manifest asks for
+  landscape and gets it. Opens sideways.
+- **Android in a browser tab**: lock landscape on the first tap, when we
+  enter full screen on that gesture.
+- **iPhone, any browser, link or installed**: no lock is possible. The
+  rotate card is the answer, and it is the reason the card has to be good
+  — on the most likely phone our player owns, it *is* the opening screen.
+
+Nobody should promise the founder an iPhone that turns itself. It does not
+exist on the web today.
+
+## 2026-12-08: mood and sanity are two different things
+
+A decision made now rather than discovered later, because the next person
+to touch either of them would have merged them.
+
+**What is there today, verified:** `packages/sim/src/ai/agents.ts` gives
+every AI flatmate `mood: { valence }`, seeded from `def.baselineMood`,
+drifting back to that baseline each hour, knocked down when somebody holds
+a grievance against them. `ai/decide.ts:91` has `moodMultiplier(goal,
+valence)` — a flat mood weights comfort up and duty down — summed into
+every decision they make. **The player has five needs and no valence.**
+
+So the flatmates have an inner life and the person playing does not.
+
+**Sanity is a need. Mood is a weather.** They are not the same and must
+not be merged:
+
+- **Sanity** sags on its own at 1.8 an hour and is dragged down by every
+  other need in its critical band. It is a *consequence of neglect*. It
+  goes up by looking after yourself. It is on the needs bar.
+- **Mood** drifts back to a personality's baseline, moves on what
+  *happens* — a conversation that went well, a shift that went badly, a
+  prank that landed — and weights which goals look attractive. It is not a
+  need, it does not belong on the needs bar, and **you do not fix it by
+  eating**.
+
+The test that tells them apart: *you can have a bad morning in a good
+week, and a good morning in a bad one.* If mood and sanity are one number,
+neither sentence is expressible and the game loses most of its texture.
+
+**The player's valence is one field**, the same drift, baseline taken from
+the personality already chosen at character creation. Everything else is
+reading it.
+
+**Mood copies the contract `life/risk.ts` already sets**: never a dice
+roll; a weighted sum of what is actually on screen; returns every cause so
+the interface can name them. A player must always be able to ask why.
+
+**One more thing it fixes.** `work/shifts.ts` qualifies a shift on papers
+and level and never asks whether the raccoon slept — so `VISION.md` §3.7's
+own example sentence is false in code today. The fix does **not** touch the
+pay: pay is server-resolved by standing ruling, and docking a tired player
+punishes them twice for one mistake. It changes the *beats* — fewer
+answers at the low band, the easy one pre-selected, a different line
+afterwards.
+
+**Written down before it is built**, because this pillar touches the sim,
+the rig, the copy, the work screen and the phone. Five places is five
+different mood systems if nobody writes the spec first.
+- 2026-12-08 — The founder's six further areas of life (hospital and sickness, nightlife, neighbour disputes, police and custody, prison, school and university) are **assessed and deliberately not scheduled**, on his own instruction to protect the current scope and delivery milestones. The assessment is `docs/LIFE-EVENTS.md` and the entries are in `docs/IDEAS.md`. The finding that matters: his requirement that these be interactive experiences rather than text notifications is a statement about our architecture, not about content. `HouseEventDef` in `packages/content/src/events.ts` is a title, a line, choices with outcome strings and numeric effects — it has no place, no cast, no duration and no beats — so any of the six written as events would ship as a card with buttons while appearing to follow the brief. The places half is largely built (the world graph, `Venue` with hours and a keeper, `Mouth`/`Landing` arrivals, travel, interaction targets, crowd routines), and a hospital, station, school or club is the same shape as a shop we have already built. What is missing is a **scene** primitive (an event with a place, a cast, ordered beats and a duration), **health** as a state distinct from the five needs, and **absence** (a character who exists but is elsewhere for days with their chores undone, which is where his own arrest example gets its weight). No gate grows and no task moves because of this. Two constraints recorded for whenever it is opened: the civic system must be invented like the Coin, because police and prison are the most country-specific things on the list and `packages/world/src/neutrality.test.ts` fails the build over country-specific content; and the tone stays comic and warm — an arrest is embarrassing, expensive and leaves the washing up to somebody else, never grim or graphic.
+- 2026-12-08 — **The game registers a service worker, and it is hand-written.** `CLAUDE.md` §3 asks for the game to be installable. The manifest and the icons were already shipped, which is everything an iPhone needs for Add to Home Screen; Chrome on Android also wants a registered service worker with a fetch handler before it will offer to install a site, so without one the manifest was read and the install prompt never came. `apps/client/public/sw.js` is ~130 lines of plain JavaScript with no build step and **no new dependency** — a PWA plugin would have pulled Workbox in for a file this size, and §7 is explicit that nothing new arrives without a reason. It is deliberately conservative: navigations are network-first, so an installed copy can never pin an old `index.html`; only files Vite itself hashed are cache-first, because their names *are* their versions; the shell is cached on install so a cold start offline shows our boot screen rather than the browser's error page. **Corrected the same day, after the re-audit:** this entry first said "forty lines" (it is 129) and that `/assets/` and `/fonts/` were cache-first because they are hashed. They are not. Vite writes its hashed output flat into `/assets/`, but `public/` is copied through verbatim, and ours lands in `/assets/audio/`, `/assets/raccoon/` and `/assets/backdrops/` with hand-written names — plus ten hand-named woff2s in `/fonts/`. Cache-first on those meant a replaced sound, model or font would never reach a returning player until `CACHE` was bumped by hand, which nothing automated or tested. The rule is now `isHashedBuildAsset()`: inside `/assets/` with no second slash, which is exactly what Vite names and nothing that we name. Everything else is network-first with the cached copy as the offline fallback. It is registered only in a production build (`apps/client/src/platform/registerServiceWorker.ts`): a worker in front of the dev server caches module graphs Vite is still rewriting. Bump `CACHE` in `sw.js` when the shell list changes.
+- 2026-12-08 — **Clothing is a cut and a colour, not a model; and the raccoon has legs.** The wearables sheet (`docs/refs/props/sheet-11-wearables.png`) has fifteen garments on it. Thirteen were already in `packages/content/src/catalogue/wardrobe.ts` as sellable items and **none of them had a shape**: `WornItems.tsx` drew seven shop accessories and a brown 8 cm block for everything else, so a player who bought a puffer coat wore a wooden cube. Three things were decided fixing that. **(1) A garment names a *cut*, not a mesh.** `packages/content/src/garments.ts` gives each item one of fifteen cuts and two hexes out of `palette.ts`; `apps/client/src/scene/garmentShapes.ts` owns the primitives. Forty-odd catalogue garments are dressed by fifteen shapes, because a cardigan is a jumper in another wool. Content still holds no three.js. **(2) Primitives are merged by colour before they are mounted.** Three.js batches on a geometry *and* a material, so a tee of a body, two sleeves, two cuffs, a collar and a hem is six draw calls however well the colours are shared. `mergeGeometries` (already in `three/examples`, no new dependency) fuses them once at module scope into one buffer per colour, so a garment is one batch, or two when it has a trim. The accessories were merged the same way, which is where the budget for the clothing came from. **(3) Only what changes the silhouette casts a shadow.** The flat renders a shadow map and every casting mesh is drawn twice; a chain or a cuff casts inside the raccoon's own shadow. Body and legs cast; head, face, neck, hands and feet do not. Measured: the richest outfit the game could draw before was five slots and **+22 draw calls**; seven slots including a top and trousers now cost **+16**. **A `legs` slot was added** to `WearSlot`, because thirty-one garments including every pair of trousers were filed under `body` and a raccoon could not wear a tee and jeans at once. The eight leg garments moved; dungarees, the boiler suit and pyjamas stayed on `body`, being one garment. `rubber-apron` gained a `wearSlot` rather than a second apron being written, and `hi-vis-vest` is the one genuinely new item. **No print on any garment, ever** — the sheet has none, and a knitted band, a reflective stripe and a side stripe are shapes, not prints.
+
+## 2026-12-09: the phrasebook-only rule is lifted — typed lines, voice notes and live voice, with a floor
+
+**What changed.** Until today players could only talk in phrasebook ids
+(`packages/shared/src/protocol.ts` said "There is no free-text message in
+this protocol, deliberately"). The founder lifted that on 9 December 2026:
+"that chat button to chat users and people you playing with can also send
+voice note and once sent it would talk inside the game", and the same day
+asked for live voice with the people near you ("turn on the speaker and they
+can talk to the player they are on the game together, like the people that
+are in the same area"). The phrasebook stays, as the quick lines in the chat
+sheet, and is the one channel no setting turns off.
+
+**Why it needed a floor.** `docs/FEEL.md` §12: open messaging between
+strangers needs one, and nothing ships there without it. The phrasebook
+*was* the floor; these are the guards that replace it. All of them are on
+the server (`apps/server/src/rooms/chat.ts`, `HouseRoom.ts`), because a floor
+a client can lift is not one.
+
+- **Scope.** Text, voice notes and live-voice signalling only reach people
+  in the same flat. Delivery walks the Colyseus room's own client list one
+  by one; a signal names one player and is dropped unless they are in this
+  room. Proven against a real server with two flats side by side
+  (`chatRoom.test.ts`), and the test fails when delivery is pointed at
+  every room's clients.
+- **Shape.** zod at the edge: a line is 1–80 characters; a voice note is
+  0.3–10 s, ≤ 48 KB, in WebM, Ogg or MP4, uploaded in ≤ 3 KB pieces (the
+  websocket's 4 KB frame limit is kept, not raised); a WebRTC signal is
+  ≤ 3,600 characters. A clip's bytes must open like the container it
+  claims (magic bytes), and its pieces must arrive in one 15 s window with
+  no repeats and no more bytes than promised.
+- **Words.** A line is tidied (control, format and invisible characters
+  out, space folded) and refused, not masked, if it carries a web address,
+  an email or a phone number (personal details stay home), or a word from
+  `packages/content/src/social/chatFilter.ts` — folded against stand-in
+  digits, doubled letters and spaced-out letters. The list is a first
+  floor, said so in the file, and `docs/IDEAS.md` has replacing it.
+- **Rate.** Typed: 1.2 s apart, at most 6 per 20 s. Voice notes: 4 s apart,
+  at most 4 a minute. Signals ride the room's existing 40-a-second
+  allowance and flood kick. All in `CHAT_GUARD`.
+- **Consent.** Mute (one tap from any bubble or history line) stops
+  everything both ways, quick lines included — the quick lines used to be
+  broadcast past a mute, and now are not. Three switches in the sheet's
+  Safety tab: hear typed lines, hear voice notes, live voice at all. The
+  server stops what is switched off before it leaves, so a clip never
+  reaches a device that said no. The Den's reach setting applies too.
+  Live voice is off until the microphone is tapped, every session.
+- **Reports.** A report mutes first, then records the reason and the
+  reported player's last five typed lines in memory (bounded), so a reader
+  sees what was said. A new reason, "Said something unkind".
+- **Retention.** Voice notes are relayed and dropped; the receiving client
+  plays from memory once and revokes the URL. Live voice is peer to peer —
+  the server carries only the signalling and never the sound.
+
+**Live voice transport.** WebRTC, one connection per pair while either has
+a mic on; the lower session id offers; the mic is swapped with
+`replaceTrack`, so a tap never renegotiates. Public STUN only for now.
+**A TURN relay (an account and a secret) is needed for players behind
+strict NATs**; `TURN_URL`, `TURN_USERNAME`, `TURN_CREDENTIAL` are in
+`.env.example` and the server hands them to clients when set.
+
+**No new runtime dependency.** MediaRecorder, getUserMedia, WebRTC and Web
+Audio are browser APIs. `@colyseus/sdk` (already the client's, same pinned
+0.18.10) was added to `apps/server` *devDependencies* only, so the room
+tests can join a real room with the SDK the game ships.
+
+- 2026-12-09 — **Every raccoon carries the same ten clips; Meshy budget raised to 1100 lifetime credits.** The founder, verbatim: "Use more credits to do this that you think is okay okay ?! Don't waste it and make sure all the characters have same movements flow etc in the entire game okay ?" The met tier (four clips) is retired. The six met-tier raccoons (cook, meterreader, server, rider, caretaker, shopkeeper) were given only the six actions they lacked (`run`, `sit`, `lie`, `scrub`, `reach`, `eat`), on their existing rig tasks before Meshy's three-day rig expiry, at 6 x 3 = 18 credits each (108). `tools/meshy/extend-clips.ts` merges the new clips onto the four-clip raw by joint name (`merge-clips.ts`) and re-optimises, so nothing already paid for is bought twice. Then the ten roster raccoons (banker, cryptodegen, gymbro, influencer, landlord, musician, nightowl, nurse, student, techbro) on the full tier at 51 each, the nurse first as a pilot because the roster crops stand arms-down rather than in a T-pose. Prices re-read 9 December: mesh 15, rig check 1, rig 5, 3 per action, at most 10 actions a request. Free balance read before spending: 2727. Spent before: 378; estimate 108 + 510 = 618 more, 996 in all, under the new `CREDIT_BUDGET` of 1100 in `tools/meshy/plan.ts`. `glb-contract.test.ts` now asks all ten clips of every model.
+- 2026-12-09 — **The Boss remade without the chain, and the roster done at 1047 of 1100 credits.** The founder ruled the gold chain an accessory, not his fur, so `boss` was remade once with `--force` from `docs/refs/characters/boss-nochain.png` (the approved T-pose with the chain painted out) on the full ten-clip tier: 51 credits. The nine roster raccoons after the nurse pilot all came through first time at 51 each (459). Lifetime spend is now 1047 against the 1100 cap, read from the append-only `spendLog`; nothing was retried. Every one of the twenty models carries the same ten clips and passes `glb-contract.test.ts` (10.4k triangles, 0.55-0.62 MB each). The six city raccoons (landlord, student, influencer, musician, techbro, banker) have models now but stay unplayable until the founder says otherwise: who is in the picker is his call.

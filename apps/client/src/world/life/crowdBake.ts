@@ -1,0 +1,506 @@
+/**
+ * The far crowd, baked: every raccoon model posed once on load and played
+ * back as a flipbook, so the whole street is one draw call.
+ *
+ * A skinned raccoon costs a draw call and a skeleton of its own, and a
+ * street holds two hundred of them. So beyond the nearest few, each person
+ * is the far copy of their model (`tools/roster/make-crowd-lod.ts`: about
+ * eleven hundred triangles and a 256 px texture) posed here into a handful
+ * of frames — standing, sitting, and the walk cut into `walkFrames` — with
+ * the life layer's arm swing and bounce baked into the walk.
+ *
+ * The frames go into float textures and one `InstancedMesh` reads them in
+ * its vertex shader: each instance says which model it is and which two
+ * frames to blend, and the shader fetches its own triangle's corners. A
+ * figure with fewer triangles than the largest is padded with corners that
+ * collapse to a point, which the rasteriser discards for nothing.
+ *
+ * What the art matches: the cast's own models and textures, unchanged,
+ * lit by the same matte Lambert the street's props use.
+ */
+
+import {
+  AnimationMixer,
+  BufferAttribute,
+  BufferGeometry,
+  CanvasTexture,
+  Color,
+  DataTexture,
+  DynamicDrawUsage,
+  FloatType,
+  InstancedBufferAttribute,
+  MeshLambertMaterial,
+  NearestFilter,
+  RGBAFormat,
+  RedFormat,
+  SRGBColorSpace,
+  SkinnedMesh,
+  Vector3,
+  type AnimationClip,
+  type Material,
+  type Object3D,
+  type Texture,
+} from 'three';
+import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { clone as cloneSkeleton } from 'three/examples/jsm/utils/SkeletonUtils.js';
+import { CROWD_LOD, MOVEMENT, SIT_POSE, type CrowdModelId } from '@roomate/content';
+import { applyLife, applySit, createLifeState, resolveLifeRig } from '../../scene/motionLife.ts';
+
+/** Texels a row in every data texture. 1024 is safe on every WebGL 2 device. */
+const ROW = 1024;
+
+/** Where each pose lives in a model's run of frames. */
+export const FRAME = { idle: 0, sit: 1, walk: 2 } as const;
+
+/** A model measured standing: what makes it one unit tall with its feet at 0. */
+export interface ModelMeasure {
+  readonly centre: Vector3;
+  readonly height: number;
+  /** Where the seat meets a sitter, as a fraction of standing height. */
+  readonly seat: number;
+}
+
+export interface FarBake {
+  readonly geometry: BufferGeometry;
+  readonly material: MeshLambertMaterial;
+  /** Per instance: model, frame A, frame B, blend. Written every frame. */
+  readonly bakeAttribute: InstancedBufferAttribute;
+  readonly seat: readonly number[];
+  /** Seconds in each model's walk clip, so the flipbook plays at its pace. */
+  readonly walkSeconds: readonly number[];
+  readonly trianglesPerFigure: number;
+  /** GPU bytes held by the flipbook's data textures and the atlas. */
+  readonly textureBytes: number;
+  dispose(): void;
+}
+
+function skinnedIn(root: Object3D): SkinnedMesh | undefined {
+  let found: SkinnedMesh | undefined;
+  root.traverse((child) => {
+    if (found === undefined && child instanceof SkinnedMesh) found = child;
+  });
+  return found;
+}
+
+function clipNamed(gltf: GLTF, name: string): AnimationClip | undefined {
+  return gltf.animations.find((clip) => clip.name === name);
+}
+
+const at = new Vector3();
+
+/**
+ * Poses a model's own skeleton and reads its skinned vertices back in the
+ * model's space. `after` runs once the clip is applied, to bend whatever the
+ * clip did; it returns a rise in the same units, added to every vertex.
+ */
+function posed(
+  root: Object3D,
+  mesh: SkinnedMesh,
+  mixer: AnimationMixer,
+  clip: AnimationClip | undefined,
+  time: number,
+  after?: () => number,
+): Float32Array {
+  mixer.stopAllAction();
+  if (clip !== undefined) {
+    const action = mixer.clipAction(clip);
+    action.reset().play();
+    action.time = time;
+    mixer.update(0);
+  }
+  root.updateMatrixWorld(true);
+  const rise = after?.() ?? 0;
+  root.updateMatrixWorld(true);
+  const count = mesh.geometry.getAttribute('position').count;
+  const out = new Float32Array(count * 3);
+  for (let i = 0; i < count; i += 1) {
+    mesh.getVertexPosition(i, at).applyMatrix4(mesh.matrixWorld);
+    out[i * 3] = at.x;
+    out[i * 3 + 1] = at.y + rise;
+    out[i * 3 + 2] = at.z;
+  }
+  return out;
+}
+
+function measureOf(standing: Float32Array): { centre: Vector3; height: number } {
+  let minY = Infinity;
+  let maxY = -Infinity;
+  let minX = Infinity;
+  let maxX = -Infinity;
+  let minZ = Infinity;
+  let maxZ = -Infinity;
+  for (let i = 0; i < standing.length; i += 3) {
+    const x = standing[i] ?? 0;
+    const y = standing[i + 1] ?? 0;
+    const z = standing[i + 2] ?? 0;
+    minX = Math.min(minX, x);
+    maxX = Math.max(maxX, x);
+    minY = Math.min(minY, y);
+    maxY = Math.max(maxY, y);
+    minZ = Math.min(minZ, z);
+    maxZ = Math.max(maxZ, z);
+  }
+  return {
+    centre: new Vector3((minX + maxX) / 2, minY, (minZ + maxZ) / 2),
+    height: Math.max(1e-4, maxY - minY),
+  };
+}
+
+/** Where the hip joint is once sat, in the model's space. */
+function seatOf(root: Object3D, mesh: SkinnedMesh, mixer: AnimationMixer, idle?: AnimationClip) {
+  const rig = resolveLifeRig(root);
+  let hip = 0;
+  posed(root, mesh, mixer, idle, 0, () => {
+    applySit(rig, 1);
+    const thigh = rig.thigh[0];
+    if (thigh !== undefined) hip = thigh.getWorldPosition(at).y;
+    return 0;
+  });
+  return hip;
+}
+
+const measured = new WeakMap<GLTF, ModelMeasure>();
+
+/**
+ * A model measured standing and sitting, once per file. The near crowd
+ * uses it to stand a full model on the paving at the right height; the
+ * bake below uses its own copy for the far one.
+ */
+export function measureModel(gltf: GLTF): ModelMeasure {
+  const known = measured.get(gltf);
+  if (known !== undefined) return known;
+  /* Posed on a copy: the file's own scene is what every rig clones its rest
+     pose from, the player's included, and must not be left sitting down. */
+  const root = cloneSkeleton(gltf.scene);
+  const mesh = skinnedIn(root);
+  if (mesh === undefined) {
+    const fallback = { centre: new Vector3(), height: 1, seat: 0.4 };
+    measured.set(gltf, fallback);
+    return fallback;
+  }
+  const mixer = new AnimationMixer(root);
+  const idle = clipNamed(gltf, 'idle');
+  const { centre, height } = measureOf(posed(root, mesh, mixer, idle, 0));
+  const seat = (seatOf(root, mesh, mixer, idle) - centre.y) / height - SIT_POSE.seatBelowHip;
+  mixer.stopAllAction();
+  const result = { centre, height, seat };
+  measured.set(gltf, result);
+  return result;
+}
+
+function imageOf(texture: Texture | null | undefined): CanvasImageSource | null {
+  const image: unknown = texture?.image;
+  if (image instanceof ImageBitmap) return image;
+  if (typeof HTMLImageElement !== 'undefined' && image instanceof HTMLImageElement) return image;
+  if (typeof HTMLCanvasElement !== 'undefined' && image instanceof HTMLCanvasElement) return image;
+  return null;
+}
+
+function mapOf(mesh: SkinnedMesh): Texture | null {
+  const material: Material | Material[] = mesh.material;
+  const first = Array.isArray(material) ? material[0] : material;
+  if (first === undefined || !('map' in first)) return null;
+  const map: unknown = first.map;
+  return map !== null && typeof map === 'object' && 'isTexture' in map ? (map as Texture) : null;
+}
+
+const nearMaps = new WeakMap<GLTF, Texture>();
+
+/**
+ * A model's texture cut down for the near crowd, once per file. The files
+ * carry 1024 px; a passer-by is never more than a few hundred pixels tall,
+ * so the street uploads a quarter of the texels and the original is never
+ * sent to the GPU from here.
+ */
+export function nearMap(gltf: GLTF): Texture | null {
+  const known = nearMaps.get(gltf);
+  if (known !== undefined) return known;
+  const mesh = skinnedIn(gltf.scene);
+  const image = mesh === undefined ? null : imageOf(mapOf(mesh));
+  if (image === null) return null;
+  const size = CROWD_LOD.nearTexturePx;
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  canvas.getContext('2d')?.drawImage(image, 0, 0, size, size);
+  const texture = new CanvasTexture(canvas);
+  texture.flipY = false;
+  texture.colorSpace = SRGBColorSpace;
+  nearMaps.set(gltf, texture);
+  return texture;
+}
+
+function dataTexture(data: Float32Array, format: typeof RGBAFormat | typeof RedFormat) {
+  const channels = format === RGBAFormat ? 4 : 1;
+  const rows = Math.max(1, Math.ceil(data.length / channels / ROW));
+  const padded = new Float32Array(rows * ROW * channels);
+  padded.set(data);
+  const texture = new DataTexture(padded, ROW, rows, format, FloatType);
+  texture.minFilter = NearestFilter;
+  texture.magFilter = NearestFilter;
+  texture.generateMipmaps = false;
+  texture.needsUpdate = true;
+  return { texture, bytes: padded.byteLength };
+}
+
+interface ModelFrames {
+  readonly frames: Float32Array[];
+  readonly normals: Float32Array[];
+  readonly uv: Float32Array;
+  readonly index: ArrayLike<number>;
+  readonly seat: number;
+  readonly walkSeconds: number;
+}
+
+function normalsFor(positions: Float32Array, index: BufferAttribute | null): Float32Array {
+  const geometry = new BufferGeometry();
+  geometry.setAttribute('position', new BufferAttribute(positions, 3));
+  if (index !== null) geometry.setIndex(index);
+  geometry.computeVertexNormals();
+  const normal = geometry.getAttribute('normal').array;
+  geometry.dispose();
+  return Float32Array.from(normal);
+}
+
+function framesOf(gltf: GLTF): ModelFrames | null {
+  const root = cloneSkeleton(gltf.scene);
+  const mesh = skinnedIn(root);
+  if (mesh === undefined) return null;
+  const mixer = new AnimationMixer(root);
+  const idle = clipNamed(gltf, 'idle');
+  const walk = clipNamed(gltf, 'walk');
+  const geometry = mesh.geometry;
+  const index = geometry.getIndex();
+  const uvAttribute = geometry.getAttribute('uv');
+  const count = geometry.getAttribute('position').count;
+
+  const standing = posed(root, mesh, mixer, idle, 0);
+  const { centre, height } = measureOf(standing);
+  const rig = resolveLifeRig(root);
+  const sitting = posed(root, mesh, mixer, idle, 0, () => {
+    applySit(rig, 1);
+    return 0;
+  });
+  const seat = (seatOf(root, mesh, mixer, idle) - centre.y) / height - SIT_POSE.seatBelowHip;
+
+  /* The walk, with the life layer's arms and rise baked in. Played through
+     once first so the stride's width is known before a frame is kept. */
+  const walkSeconds = walk?.duration ?? 1;
+  const life = createLifeState(1);
+  life.nextLook = Number.POSITIVE_INFINITY;
+  const step = 1 / 30;
+  const walkInput = { delta: step, speed: MOVEMENT.walkClipSpeed, moving: 1 };
+  const walking: Float32Array[] = [];
+  for (let pass = 0; pass < 2; pass += 1) {
+    for (let f = 0; f < CROWD_LOD.walkFrames; f += 1) {
+      const frame = posed(root, mesh, mixer, walk, (f / CROWD_LOD.walkFrames) * walkSeconds, () =>
+        applyLife(rig, life, walkInput),
+      );
+      if (pass === 1) walking.push(frame);
+    }
+  }
+  mixer.stopAllAction();
+
+  const frames = [standing, sitting, ...walking].map((frame) => {
+    for (let i = 0; i < frame.length; i += 3) {
+      frame[i] = ((frame[i] ?? 0) - centre.x) / height;
+      frame[i + 1] = ((frame[i + 1] ?? 0) - centre.y) / height;
+      frame[i + 2] = ((frame[i + 2] ?? 0) - centre.z) / height;
+    }
+    return frame;
+  });
+  const uv = new Float32Array(count * 2);
+  for (let i = 0; i < count; i += 1) {
+    uv[i * 2] = uvAttribute === undefined ? 0 : uvAttribute.getX(i);
+    uv[i * 2 + 1] = uvAttribute === undefined ? 0 : uvAttribute.getY(i);
+  }
+  const corners = index === null ? Array.from({ length: count }, (_, i) => i) : index.array;
+  return {
+    frames,
+    normals: frames.map((frame) => normalsFor(frame, index)),
+    uv,
+    index: corners,
+    seat,
+    walkSeconds,
+  };
+}
+
+function atlasOf(gltfs: readonly GLTF[], cells: number): CanvasTexture {
+  const cell = CROWD_LOD.farTexturePx;
+  const canvas = document.createElement('canvas');
+  canvas.width = cell * cells;
+  canvas.height = cell * cells;
+  const context = canvas.getContext('2d');
+  gltfs.forEach((gltf, m) => {
+    const mesh = skinnedIn(gltf.scene);
+    const image = mesh === undefined ? null : imageOf(mapOf(mesh));
+    if (image === null || context === null) return;
+    context.drawImage(image, (m % cells) * cell, Math.floor(m / cells) * cell, cell, cell);
+  });
+  const texture = new CanvasTexture(canvas);
+  texture.flipY = false;
+  texture.colorSpace = SRGBColorSpace;
+  return texture;
+}
+
+const VERTEX_HEAD = /* glsl */ `
+uniform highp sampler2D uCrowdPos;
+uniform highp sampler2D uCrowdNormal;
+uniform highp sampler2D uCrowdIndex;
+uniform highp sampler2D uCrowdUv;
+uniform float uCrowdBase[CROWD_MODELS];
+uniform float uCrowdVerts[CROWD_MODELS];
+uniform float uCrowdUvBase[CROWD_MODELS];
+uniform float uCrowdCorners;
+uniform float uCrowdCells;
+attribute vec4 aBake;
+ivec2 crowdAt( float i ) {
+  int k = int( i + 0.5 );
+  return ivec2( k % ${ROW}, k / ${ROW} );
+}
+`;
+
+const VERTEX_FETCH = /* glsl */ `
+int crowdModel = int( aBake.x + 0.5 );
+float crowdVertex = texelFetch( uCrowdIndex, crowdAt( aBake.x * uCrowdCorners + position.x ), 0 ).r;
+float crowdKeep = step( 0.0, crowdVertex );
+crowdVertex = max( crowdVertex, 0.0 );
+float crowdBase = uCrowdBase[ crowdModel ];
+float crowdCount = uCrowdVerts[ crowdModel ];
+float crowdA = crowdBase + aBake.y * crowdCount + crowdVertex;
+float crowdB = crowdBase + aBake.z * crowdCount + crowdVertex;
+vec3 crowdPosition = mix(
+  texelFetch( uCrowdPos, crowdAt( crowdA ), 0 ).xyz,
+  texelFetch( uCrowdPos, crowdAt( crowdB ), 0 ).xyz,
+  aBake.w
+) * crowdKeep;
+vec3 crowdNormal = normalize( mix(
+  texelFetch( uCrowdNormal, crowdAt( crowdA ), 0 ).xyz,
+  texelFetch( uCrowdNormal, crowdAt( crowdB ), 0 ).xyz,
+  aBake.w
+) + vec3( 0.0, 1e-4, 0.0 ) );
+vec2 crowdUv = texelFetch( uCrowdUv, crowdAt( uCrowdUvBase[ crowdModel ] + crowdVertex ), 0 ).xy;
+#ifdef USE_MAP
+  vec2 crowdCell = vec2( mod( aBake.x, uCrowdCells ), floor( aBake.x / uCrowdCells ) );
+  vMapUv = ( crowdCell + clamp( crowdUv, 0.002, 0.998 ) ) / uCrowdCells;
+#endif
+`;
+
+/**
+ * Bakes the far copies of `ids`, in that order, into one instanced
+ * figure. `gltfs[i]` is the far file of `ids[i]`.
+ */
+export function bakeFar(
+  gltfs: readonly GLTF[],
+  ids: readonly CrowdModelId[],
+  capacity: number,
+): FarBake {
+  const models = gltfs.map((gltf) => framesOf(gltf));
+  const frameCount = 2 + CROWD_LOD.walkFrames;
+  const corners = Math.max(3, ...models.map((model) => model?.index.length ?? 0));
+  const cells = Math.ceil(Math.sqrt(Math.max(1, ids.length)));
+
+  const index = new Float32Array(ids.length * corners).fill(-1);
+  const base: number[] = [];
+  const verts: number[] = [];
+  const uvBase: number[] = [];
+  let positionTexels = 0;
+  let uvTexels = 0;
+  models.forEach((model) => {
+    const count = model === null ? 0 : (model.uv.length / 2);
+    base.push(positionTexels);
+    verts.push(count);
+    uvBase.push(uvTexels);
+    positionTexels += count * frameCount;
+    uvTexels += count;
+  });
+  const positions = new Float32Array(positionTexels * 4);
+  const normals = new Float32Array(positionTexels * 4);
+  const uvs = new Float32Array(uvTexels * 4);
+  models.forEach((model, m) => {
+    if (model === null) return;
+    const count = verts[m] ?? 0;
+    const start = base[m] ?? 0;
+    for (let c = 0; c < model.index.length; c += 1) index[m * corners + c] = model.index[c] ?? 0;
+    for (let f = 0; f < frameCount; f += 1) {
+      const frame = model.frames[f];
+      const normal = model.normals[f];
+      if (frame === undefined || normal === undefined) continue;
+      for (let v = 0; v < count; v += 1) {
+        const texel = (start + f * count + v) * 4;
+        positions[texel] = frame[v * 3] ?? 0;
+        positions[texel + 1] = frame[v * 3 + 1] ?? 0;
+        positions[texel + 2] = frame[v * 3 + 2] ?? 0;
+        normals[texel] = normal[v * 3] ?? 0;
+        normals[texel + 1] = normal[v * 3 + 1] ?? 1;
+        normals[texel + 2] = normal[v * 3 + 2] ?? 0;
+      }
+    }
+    const uvStart = uvBase[m] ?? 0;
+    for (let v = 0; v < count; v += 1) {
+      uvs[(uvStart + v) * 4] = model.uv[v * 2] ?? 0;
+      uvs[(uvStart + v) * 4 + 1] = model.uv[v * 2 + 1] ?? 0;
+    }
+  });
+
+  const pos = dataTexture(positions, RGBAFormat);
+  const nrm = dataTexture(normals, RGBAFormat);
+  const idx = dataTexture(index, RedFormat);
+  const uv = dataTexture(uvs, RGBAFormat);
+  const atlas = atlasOf(gltfs, cells);
+  const atlasBytes = Math.round(
+    (atlas.image).width * (atlas.image).height * 4 * (4 / 3),
+  );
+
+  /* The corner number rides in position.x; the shader fetches the rest. */
+  const geometry = new BufferGeometry();
+  const corner = new Float32Array(corners * 3);
+  for (let c = 0; c < corners; c += 1) corner[c * 3] = c;
+  geometry.setAttribute('position', new BufferAttribute(corner, 3));
+  const bakeAttribute = new InstancedBufferAttribute(new Float32Array(capacity * 4), 4);
+  bakeAttribute.setUsage(DynamicDrawUsage);
+  geometry.setAttribute('aBake', bakeAttribute);
+  geometry.boundingSphere = null;
+
+  const material = new MeshLambertMaterial({ map: atlas, color: new Color('#ffffff') });
+  material.customProgramCacheKey = () => 'roomate-crowd-far';
+  material.onBeforeCompile = (shader) => {
+    shader.defines = { ...shader.defines, CROWD_MODELS: Math.max(1, ids.length) };
+    Object.assign(shader.uniforms, {
+      uCrowdPos: { value: pos.texture },
+      uCrowdNormal: { value: nrm.texture },
+      uCrowdIndex: { value: idx.texture },
+      uCrowdUv: { value: uv.texture },
+      uCrowdBase: { value: base },
+      uCrowdVerts: { value: verts },
+      uCrowdUvBase: { value: uvBase },
+      uCrowdCorners: { value: corners },
+      uCrowdCells: { value: cells },
+    });
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', `#include <common>\n${VERTEX_HEAD}`)
+      .replace('#include <uv_vertex>', `#include <uv_vertex>\n${VERTEX_FETCH}`)
+      .replace(
+        '#include <beginnormal_vertex>',
+        'vec3 objectNormal = crowdNormal;\n#ifdef USE_TANGENT\nvec3 objectTangent = vec3( tangent.xyz );\n#endif',
+      )
+      .replace('#include <begin_vertex>', 'vec3 transformed = crowdPosition;');
+  };
+
+  return {
+    geometry,
+    material,
+    bakeAttribute,
+    seat: models.map((model) => model?.seat ?? 0.4),
+    walkSeconds: models.map((model) => model?.walkSeconds ?? 1),
+    trianglesPerFigure: corners / 3,
+    textureBytes: pos.bytes + nrm.bytes + idx.bytes + uv.bytes + atlasBytes,
+    dispose() {
+      geometry.dispose();
+      material.dispose();
+      for (const texture of [pos.texture, nrm.texture, idx.texture, uv.texture, atlas]) {
+        texture.dispose();
+      }
+    },
+  };
+}

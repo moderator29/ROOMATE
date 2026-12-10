@@ -32,13 +32,14 @@ import { KEEPERS, type KeeperDef } from './keepers.js';
 import {
   CLOTHING_STALL,
   CORNER_SHOP,
+  DEALER,
   GROCER,
   HARDWARE_STALL,
   MARKET_BUILDING,
   SHOWROOM,
 } from './places.js';
 
-export type VenueKind = 'stall' | 'shop' | 'grocer' | 'showroom' | 'market';
+export type VenueKind = 'stall' | 'shop' | 'grocer' | 'showroom' | 'market' | 'dealer';
 
 /** Which end of a price-sorted shelf a venue buys from. */
 export type ShelfEnd = 'cheap' | 'dear' | 'spread';
@@ -225,6 +226,28 @@ export const VENUES: readonly VenueDef[] = [
     carryLimit: 4,
     keeper: KEEPERS.noor,
     stand: { x: 10, z: 8.4, facing: FACING_STREET },
+  },
+
+  {
+    /*
+     * The forecourt. The one venue that sells nothing off a shelf: a
+     * vehicle has an ownership record and a place at the kerb rather than
+     * a line in a bag, so its catalogue is `VEHICLE_KINDS` and its purchase
+     * path is `buyVehicle` in `packages/sim`, not `buyAtVenue`. It is a
+     * venue all the same, because everything else about it is one — a
+     * door on the Row, a keeper, hours, and a spot to stand at.
+     */
+    id: 'market-row-dealer',
+    name: 'The Short Lease',
+    line: 'Wheels, from a bicycle up. Nothing here bites.',
+    kind: 'dealer',
+    place: DEALER,
+    shelves: [],
+    priceMultiplier: 1,
+    hours: { opens: at(9), closes: at(19) },
+    carryLimit: 1,
+    keeper: KEEPERS.dace,
+    stand: { x: 8, z: 8.4, facing: FACING_STREET },
   },
 ];
 

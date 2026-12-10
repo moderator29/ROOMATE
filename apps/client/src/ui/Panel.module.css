@@ -11,6 +11,17 @@
   border-radius: var(--radius-l);
   color: var(--c-cream);
   overflow: hidden;
+  /*
+   * A panel is the column its own contents stand in, so its contents ask how
+   * wide *it* is: `@container panel (min-width: ...)`.
+   *
+   * Width-only media queries are why a phone held sideways keeps being laid
+   * out as a tablet. It is 844 pixels wide, every `@media (min-width: 768px)`
+   * fires, and on a `split` screen the panel those rules land in is half of
+   * that. The wardrobe took the tablet's three-across rail inside a 350 pixel
+   * panel. A panel that knows its own width cannot make that mistake.
+   */
+  container: panel / inline-size;
 }
 
 .panel::before {
@@ -18,7 +29,7 @@
   position: absolute;
   inset: 0 0 auto;
   height: 1px;
-  background: rgb(255 255 255 / 14%);
+  background: color-mix(in srgb, var(--c-cream) 14%, transparent);
   pointer-events: none;
   z-index: 1;
 }

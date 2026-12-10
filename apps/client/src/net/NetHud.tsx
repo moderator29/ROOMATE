@@ -12,7 +12,6 @@ import { useCallback, useEffect } from 'react';
 import { Check, Link2, Users } from 'lucide-react';
 import { useNetStore } from './store.ts';
 import { shareLink } from './config.ts';
-import { playSound } from '../audio/bus.ts';
 import './net.css';
 
 /** How long a toast stays up. */
@@ -45,7 +44,6 @@ export function NetHud(): React.JSX.Element {
 
   const copyInvite = useCallback(() => {
     const link = shareLink(code);
-    playSound('tap');
     // Optimistic: the tick shows at once and only turns into an apology if
     // the clipboard refuses.
     pushToast('Invite link copied', 'good');
@@ -65,7 +63,7 @@ export function NetHud(): React.JSX.Element {
 
   return (
     <>
-      <div className="net-strip">
+      <div className="net-strip" data-top-strip="items">
         <span className="net-chip" data-testid="flat-count">
           <Users size={18} aria-hidden />
           {inFlat} in the flat

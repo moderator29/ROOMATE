@@ -5,89 +5,87 @@ process on Railway that holds the websockets. They find each other through one
 environment variable, `VITE_SERVER_URL`, which is baked into the client at
 build time, and one allowlist on the server, `ALLOWED_ORIGINS`.
 
-> **Status, 6 December 2026: GitHub is connected to Vercel and the first
-> production deploy is being triggered by this commit.** Railway is not
-> connected, and for the demo it does not need to be — see "Railway is not
-> required to test the demo" below.
-
-### Railway is not required to test the demo
-
-Checked against the built bundle, not assumed: there is no Colyseus, no
-WebSocket and no socket code in the shipped JavaScript. The flat, the
-raccoon, the needs, the chores, the day ending and all nineteen screens run
-entirely in the browser.
-
-The only multiplayer interface that ever existed was `net.html`, the
-two-browser test harness, and it was taken out of the production build on
-6 December because it is an unfinished developer page and was being
-published to a public URL. So a Railway service deployed today would pass
-its health check and then sit idle: nothing in the shipped game knows how
-to reach it.
-
-That is a gap, not a design. Closing it means either building a real
-"invite a roommate" entry in the shell, or republishing the harness at a
-hidden URL for testing. Until one of those exists, `VITE_SERVER_URL` and
-`ALLOWED_ORIGINS` have nothing to do.
-
-### Do not import the extra directories Vercel offers
-
-On connecting the repository Vercel detects `apps/server` and `apps/client`
-as "2 deployable directories" and offers to import them. Dismiss it. The
-`roomate` project builds the whole monorepo from the repository root, which
-is what `vercel.json` describes; importing those directories creates two
-more projects pointed at the same repository.
+> **Status, 9 December 2026: the shipped game now plays with other people.**
+> Out of the flat, every player on the same landing, street or shop is in one
+> shared room, joined by itself. In the flat, "Play together" opens it to a
+> friend with an invite link. Chat, voice notes, live voice and Send Coin ride
+> on the same rooms. Without a server the game plays exactly as before, with
+> a "Playing offline" chip and a retry. Proved against production builds of
+> both halves: `tests/e2e/play-together.spec.ts`.
 
 ---
 
-## 0. Tomorrow: connect Railway, then test
+## 0. The checklist: put the game server live
 
-Everything below section 0 is still true and still worth reading. This section
-is the short version, and it is the whole job.
+Follow these in order. Each step says what to click and what to paste. You
+will need the Railway and Vercel dashboards open, and the Supabase project's
+**Settings > API** page. Nothing here needs a terminal.
 
-### What is already proved, here, today
+1. **Railway: make the service.** railway.app > New Project > Deploy from
+   GitHub repo > pick this repository. Railway reads `railway.json` and
+   builds `apps/server/Dockerfile` by itself. Wait for the first build to go
+   green.
+2. **Railway: give it an address.** Open the service > Settings > Networking
+   > Generate Domain. Copy the address it shows, for example
+   > `https://roomate-server.up.railway.app`. You need it in step 5.
+3. **Railway: paste these variables.** Service > Variables > New Variable,
+   one at a time. Names exactly as written:
 
-Not claimed — run:
+   | Name                                           | Value                                                                                                                        |
+   | ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+   | `NODE_ENV`                                     | `production`                                                                                                                 |
+   | `ALLOWED_ORIGINS`                              | The game's own address on Vercel, no slash at the end, e.g. `https://roomate.vercel.app`. Several? Separate with commas.     |
+   | `ALLOWED_ORIGIN_PATTERNS`                      | Optional, for Vercel previews: `https://roomate-*-yourteam.vercel.app`, with your Vercel team's name. Leave empty if unsure. |
+   | `SUPABASE_URL`                                 | Supabase > Settings > API > Project URL.                                                                                     |
+   | `SUPABASE_ANON_KEY`                            | Supabase > Settings > API > the **anon / publishable** key. **Never the service_role key.**                                  |
+   | `TURN_URL`, `TURN_USERNAME`, `TURN_CREDENTIAL` | Leave unset for now. Live voice works for most players without them; a TURN account later helps players on strict networks.  |
 
-| Checked                                                                                       | Result                                                                                                                                                            |
-| --------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `pnpm install --frozen-lockfile --filter @roomate/server...`                                  | "Lockfile is up to date." The commonest first-build failure on Railway cannot happen.                                                                             |
-| pnpm version in `apps/server/Dockerfile` vs the repo's `packageManager`                       | Both `pnpm@10.28.0`. A mismatch would fail corepack on Railway.                                                                                                   |
-| Every path the Dockerfile `COPY`s                                                             | All present.                                                                                                                                                      |
-| `pnpm --filter @roomate/server build`                                                         | Produces `apps/server/dist/index.js`, which is exactly the path `railway.json` starts.                                                                            |
-| The server running with `NODE_ENV=production`                                                 | `/health` answers; `POST /rooms` mints a code; `GET /rooms/:code` finds it; a wrong code is a 404; a websocket upgrade from a hostile origin is refused with 403. |
-| The **production-built client**, served from a plain static host, pointed at that live server | Two browsers joined one flat. The guest saw the host's raccoon and nameplate, "2 in the flat". **Zero console errors.**                                           |
+   Railway redeploys by itself after variables change.
 
-Still unbuildable here: the Docker image itself. There is no Docker daemon in
-this container. Every step inside the Dockerfile has been run natively, which
-is as close as this environment gets.
+4. **Check the server is up.** Open `https://<your Railway address>/health`
+   in a browser. You should see `"ok":true`. If not, open the service's
+   Deploy Logs and look for the first red line.
+5. **Vercel: point the game at the server.** Vercel > the `roomate` project
+   > Settings > Environment Variables > Add: name `VITE_SERVER_URL`, value
+   > the Railway address from step 2 (no slash at the end), for Production
+   > and Preview.
+6. **Vercel: redeploy.** Deployments > the latest Production deployment >
+   the three dots > Redeploy. The address is baked in when the game is
+   built, so this step is required.
+7. **Test with two devices.** Open the game on two phones (or a phone and a
+   laptop). On both, tap Play, then take "Out to the landing". Each should
+   show "1 other here" and the other raccoon with its name over its head.
+   Then on one, go back in, tap "Play together", tap the link button, and
+   send the link to the other: it walks straight into the same flat.
+8. **If it says "Playing offline".** Almost always step 3: the game's
+   address is missing from `ALLOWED_ORIGINS`, or has a slash at the end.
+   Fix it on Railway; no Vercel redeploy needed. Then tap the chip to retry.
 
-### The one step
+Two things not to do: do not import the extra `apps/server` and
+`apps/client` directories Vercel offers when it detects them (the `roomate`
+project already builds everything), and never paste the Supabase
+service_role key anywhere in Railway or Vercel.
 
-1. Railway: new project, deploy from this repository. It reads `railway.json`
-   and builds `apps/server/Dockerfile` by itself.
-2. Set `ALLOWED_ORIGINS` on the Railway service to the client's origin,
-   comma separated, no trailing slash. For example
-   `https://roomate.vercel.app`. Leave `NODE_ENV=production`.
+### What is already proved, here
 
-   **This is required, and it is the step most likely to be forgotten.** The
-   server used to also admit anything matching `roomate-*.vercel.app` as "our
-   own preview". That was removed: vercel.app subdomains are first-come, so a
-   stranger could create a project called `roomate-anything`, get that
-   hostname, and pass the check. A guess about who owns a hostname is not an
-   access check. Preview origins are listed here like any other.
+Not claimed: run, on 9 December, in this container.
 
-   If the game loads but cannot reach the flat, this is almost certainly why:
-   the browser console will show the websocket refused, and the server will
-   have answered the upgrade with 403.
+| Checked                                                                                                                           | Result                                                                                                                                                                                                               |
+| --------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pnpm --filter @roomate/server build`, then `node apps/server/dist/index.js` with `NODE_ENV=production` and `ALLOWED_ORIGINS` set | `/health` answers.                                                                                                                                                                                                   |
+| Production client build pointed at it, two browsers                                                                               | Met on the landing (shared place room) and in a flat after an invite. Typed line landed over the speaker's head. Zero console errors. `tests/e2e/play-together.spec.ts`, screenshots in `docs/screens/multiplayer/`. |
+| Production client build pointed at a port with no server                                                                          | The game plays; the chip reads "Playing offline" with a retry.                                                                                                                                                       |
+| Chat, voice notes, live voice between two browsers with fake microphones                                                          | `tests/e2e/chat.spec.ts`, screenshots in `docs/screens/chat/`.                                                                                                                                                       |
 
-3. Railway gives the service a public domain. Copy it.
-4. Open `server.json` next to the deployed `index.html` and paste it in:
+Still not buildable here: the Docker image itself (no Docker daemon in this
+container). Every step inside the Dockerfile has been run natively.
 
-   ```json
-   { "url": "https://your-service.up.railway.app" }
-   ```
+### Instead of step 5 and 6: `server.json`
 
-5. Reload the page. That is all. **No rebuild, no redeploy, no toolchain.**
+If a Vercel rebuild is ever blocked, the server address can also be set
+without one: edit `apps/client/public/server.json` to
+`{ "url": "https://<your Railway address>" }`, which ships next to
+`index.html` and is read when the page loads.
 
 ### Why `server.json` exists
 

@@ -5,9 +5,9 @@
  * its settings gear for want of room, so the pause button is the only route
  * to settings and to Home, and the app is installable with no browser back.
  *
- * Position: top left, under the roommate strip. The HUD keeps the centre for
- * the clock and the room name, the right column for money and needs, and the
- * two bottom corners for the stick and the action cluster.
+ * Position: the top-right corner itself. The HUD's own top-right cluster
+ * (the hour, the purse, the screen keys) stops one key short of it, so the
+ * pause key closes that row rather than hanging under it.
  */
 
 .flat {
@@ -17,16 +17,17 @@
   overflow: hidden;
 }
 
+/* The last key of the top-right row, in the corner. */
 .pause {
   position: absolute;
   z-index: 3;
-  top: calc(var(--safe-top) + 64px);
-  left: calc(var(--safe-left) + var(--s-3));
+  top: calc(var(--safe-top) + var(--s-2));
+  right: calc(var(--safe-right) + var(--s-3));
   display: grid;
   place-items: center;
   width: var(--touch-min);
   height: var(--touch-min);
-  border-radius: 50%;
+  border-radius: var(--radius-key);
   background: var(--c-night-lift);
   border: var(--outline-w) solid var(--c-ink);
   box-shadow: var(--shadow-card);

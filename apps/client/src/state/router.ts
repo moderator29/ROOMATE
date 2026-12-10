@@ -40,6 +40,7 @@ export const ROUTES = [
   'work',
   'life',
   'kerb',
+  'forecourt',
   'raccoon',
   'play',
 ] as const;
@@ -55,6 +56,25 @@ function routeFromHash(): Route | null {
   const raw = window.location.hash.replace(/^#\/?/, '');
   if (raw === '' || raw === 'boot') return null;
   return isRoute(raw) ? raw : null;
+}
+
+/**
+ * The mark `go` leaves on every entry it pushes.
+ *
+ * `history.length` cannot answer "is there a screen of ours behind this
+ * one": a tab that was already somewhere else counts two before the game
+ * has drawn anything. So Back on a screen opened from a link — a tester's
+ * deep link, a reload, a shared URL — ran `history.back()` and left the
+ * game altogether, on all twenty-four screens that carry a back arrow. The
+ * entry this router pushed carries this mark; the one the browser arrived
+ * on does not.
+ */
+const OURS = { roomate: true } as const;
+
+/** Whether the entry showing now is one this router pushed. */
+function pushedByUs(): boolean {
+  const state: unknown = window.history.state;
+  return typeof state === 'object' && state !== null && 'roomate' in state;
 }
 
 export interface RouterStore {
@@ -73,12 +93,12 @@ export const useRouter = create<RouterStore>((set, get) => ({
     if (get().route === route) return;
     set({ route, direction: 'forward' });
     const hash = route === 'boot' ? '' : `#${route}`;
-    if (window.location.hash !== hash) window.history.pushState(null, '', hash || ' ');
+    if (window.location.hash !== hash) window.history.pushState(OURS, '', hash || ' ');
   },
 
   back: (fallback = 'home') => {
     set({ direction: 'back' });
-    if (window.history.length > 1) {
+    if (pushedByUs()) {
       window.history.back();
       return;
     }

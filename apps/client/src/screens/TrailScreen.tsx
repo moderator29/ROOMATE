@@ -24,15 +24,7 @@ import {
   type Txn,
   type TxnKind,
 } from '@roomate/sim';
-import {
-  EmptyState,
-  Field,
-  Panel,
-  Screen,
-  SegmentedControl,
-  Sheet,
-  cx,
-} from '../ui/index.ts';
+import { EmptyState, Field, Panel, Screen, SegmentedControl, Sheet, cx } from '../ui/index.ts';
 import { useJar, useJarInStep } from '../state/jar.ts';
 import { useRouter } from '../state/router.ts';
 import { SubHeader } from './SubHeader.tsx';
@@ -126,42 +118,48 @@ export function TrailScreen(): React.JSX.Element {
       }
     >
       <Panel testId="trail-head">
-        <SegmentedControl
-          label={t('trail.tabs')}
-          options={TABS}
-          value={filter}
-          onChange={setFilter}
-          block
-          testId="trail-tabs"
-        />
-        <dl className={styles.totals} data-testid="trail-totals">
-          <div className={styles.total}>
-            <dt>{t('trail.totals.in')}</dt>
-            <dd>
-              <Coins amountMinor={sum.inMinor} size="small" />
-            </dd>
+        <div className={styles.head}>
+          <div className={styles.headTabs}>
+            <SegmentedControl
+              label={t('trail.tabs')}
+              options={TABS}
+              value={filter}
+              onChange={setFilter}
+              block
+              testId="trail-tabs"
+            />
           </div>
-          <div className={styles.total}>
-            <dt>{t('trail.totals.out')}</dt>
-            <dd>
-              <Coins amountMinor={sum.outMinor} size="small" />
-            </dd>
+          <dl className={styles.totals} data-testid="trail-totals">
+            <div className={styles.total}>
+              <dt>{t('trail.totals.in')}</dt>
+              <dd>
+                <Coins amountMinor={sum.inMinor} size="small" />
+              </dd>
+            </div>
+            <div className={styles.total}>
+              <dt>{t('trail.totals.out')}</dt>
+              <dd>
+                <Coins amountMinor={sum.outMinor} size="small" />
+              </dd>
+            </div>
+            <div className={cx(styles.total, sum.netMinor < 0 && styles.negative)}>
+              <dt>{t('trail.totals.net')}</dt>
+              <dd>
+                <Coins amountMinor={Math.abs(sum.netMinor)} size="small" {...way(sum.netMinor)} />
+              </dd>
+            </div>
+          </dl>
+          <div className={styles.headSearch}>
+            <Field
+              label={t('trail.search.label')}
+              value={query}
+              onChange={setQuery}
+              placeholder={t('trail.search.placeholder')}
+              maxLength={24}
+              testId="trail-search"
+            />
           </div>
-          <div className={cx(styles.total, sum.netMinor < 0 && styles.negative)}>
-            <dt>{t('trail.totals.net')}</dt>
-            <dd>
-              <Coins amountMinor={Math.abs(sum.netMinor)} size="small" {...way(sum.netMinor)} />
-            </dd>
-          </div>
-        </dl>
-        <Field
-          label={t('trail.search.label')}
-          value={query}
-          onChange={setQuery}
-          placeholder={t('trail.search.placeholder')}
-          maxLength={24}
-          testId="trail-search"
-        />
+        </div>
       </Panel>
 
       {searching ? (
@@ -248,7 +246,9 @@ export function TrailScreen(): React.JSX.Element {
               {open.note.trim() === '' ? t('trail.line.nonote') : open.note}
             </p>
             {open.counterparty === '' ? null : (
-              <p className={styles.detailMeta}>{t('trail.line.with', { name: open.counterparty })}</p>
+              <p className={styles.detailMeta}>
+                {t('trail.line.with', { name: open.counterparty })}
+              </p>
             )}
             <p className={styles.detailMeta}>
               {t('trail.line.when', {

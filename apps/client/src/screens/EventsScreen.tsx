@@ -101,7 +101,6 @@ export function EventsScreen(): React.JSX.Element {
       nav={
         <TabBar
           items={SHELL_TABS}
-          activeId="home"
           onSelect={(id) => {
             if (isRoute(id)) go(id);
           }}

@@ -83,7 +83,12 @@ describe('a venue stocks from the one catalogue', () => {
 
   it('gives every venue real stock, and no two venues the same stock', () => {
     const signatures = new Set<string>();
-    for (const shop of VENUES) {
+    /* The forecourt sells no shelf lines at all: a vehicle has an
+       ownership record and a place at the kerb, so it goes through
+       `buyVehicle` in `packages/sim`. It is a venue for its door, its
+       keeper and its hours. */
+    const shelved = VENUES.filter((shop) => shop.kind !== 'dealer');
+    for (const shop of shelved) {
       const stock = venueStock(shop);
       expect(stock.length, `${shop.id} has an empty shop`).toBeGreaterThan(20);
       signatures.add(
@@ -93,7 +98,7 @@ describe('a venue stocks from the one catalogue', () => {
           .join(','),
       );
     }
-    expect(signatures.size).toBe(VENUES.length);
+    expect(signatures.size).toBe(shelved.length);
   });
 
   it('never lists the same line twice on one counter', () => {

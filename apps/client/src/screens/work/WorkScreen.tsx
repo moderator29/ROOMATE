@@ -48,6 +48,7 @@ import {
   useWorkHarness,
   workStanding,
 } from './workStore.ts';
+import { JobSheet } from './JobSheet.tsx';
 import { ShiftRunView } from './ShiftRunView.tsx';
 import { PaySlipCard } from './PaySlipCard.tsx';
 import styles from './work.module.css';
@@ -116,6 +117,8 @@ export function WorkScreen(): React.JSX.Element {
 
   const [refusal, setRefusal] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
+  /* Which job is open for reading. Reading one is not taking one. */
+  const [reading, setReading] = useState<ShiftDef | null>(null);
 
   const standing = workStanding();
   const hasPermit = allowed(papers, 'take-a-job', standing.clock.day);
@@ -242,6 +245,17 @@ export function WorkScreen(): React.JSX.Element {
                     </Badge>
                   )}
                 </div>
+                <Button
+                  block
+                  size="m"
+                  variant="secondary"
+                  onClick={() => {
+                    setReading(shift);
+                  }}
+                  testId={`about-${shift.id}`}
+                >
+                  {tw('work.job.open')}
+                </Button>
                 <Button
                   block
                   size="l"
@@ -385,6 +399,12 @@ export function WorkScreen(): React.JSX.Element {
           </div>
         )}
       </Panel>
+      <JobSheet
+        shift={reading}
+        onClose={() => {
+          setReading(null);
+        }}
+      />
     </Screen>
   );
 }

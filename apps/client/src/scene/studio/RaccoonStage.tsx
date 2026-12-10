@@ -32,7 +32,9 @@ import {
   CHARACTER_HEIGHT_M,
   applyNormalisation,
   measureNormalisation,
+  type Normalisation,
 } from '../normaliseCharacter.ts';
+import { PauseWhenHidden } from '../../perf/PauseWhenHidden.tsx';
 import { useRouter } from '../../state/router.ts';
 import { WornItems } from '../WornItems.tsx';
 import { StudioGround } from './StudioGround.tsx';
@@ -43,6 +45,19 @@ import { applyPose, breathAt, resolvePose, settleAt, weightShiftAt } from './idl
 
 /** Frames to let the mixer pose the skeleton before it is measured. */
 const SEAT_AFTER_FRAMES = 3;
+/**
+ * Frames the raccoon is measured over before he is seated.
+ *
+ * One measurement was a lottery. A skinned bounding box is the pose the
+ * mixer happens to have the skeleton in on that frame, and the idle clip
+ * crouches and leans: measured mid-crouch the raccoon reads short, and the
+ * normalisation then scales him *up* to make him 1.1 m again. That is how
+ * the same model came out correctly framed in one canvas and three times
+ * life size in the next — the founder's "character showcase" note on
+ * 2026-12-09 was this bug, not the camera. Measuring over half a second and
+ * keeping the tallest reading takes the clip's crouch out of the answer.
+ */
+const SEAT_OVER_FRAMES = 18;
 const GIVE_UP_AFTER_FRAMES = 90;
 
 /** Shared between the pointer handlers and the render loop. */
@@ -69,6 +84,43 @@ export interface StageStats {
   readonly clips: readonly string[];
 }
 
+/**
+ * Where the camera stands, worked out from the raccoon's own height.
+ *
+ * He fills `lens.fill` of the canvas, whatever that canvas is: the field of
+ * view is vertical, so a wide landscape panel and a narrow one frame him the
+ * same way and only the room either side of him changes.
+ */
+const LENS = {
+  eye: CHARACTER_HEIGHT_M * (STAGE_SHOW.lens.eyeLine + STAGE_SHOW.lens.lift),
+  distance:
+    CHARACTER_HEIGHT_M /
+    STAGE_SHOW.lens.fill /
+    (2 * Math.tan(((STAGE_SHOW.lens.fov / 2) * Math.PI) / 180)),
+} as const;
+
+/**
+ * Keeps the whole raccoon in a canvas of any shape.
+ *
+ * The lens above frames him by height, which is right for anything wider
+ * than he is. A tall narrow canvas — the creator's hero column on a desktop —
+ * has less horizontal view than a raccoon with his arms out, so below
+ * `minAspect` the camera steps back along its own line until he fits across
+ * as well as up.
+ */
+function Framing(): null {
+  const camera = useThree((state) => state.camera);
+  const size = useThree((state) => state.size);
+  useEffect(() => {
+    const aspect = size.height > 0 ? size.width / size.height : 1;
+    const back = Math.max(1, STAGE_SHOW.lens.minAspect / aspect);
+    const target = CHARACTER_HEIGHT_M * STAGE_SHOW.lens.eyeLine;
+    camera.position.set(0, target + (LENS.eye - target) * back, LENS.distance * back);
+    camera.lookAt(0, target, 0);
+  }, [camera, size.width, size.height]);
+  return null;
+}
+
 /** How far into the settle the stage is: the ground fades up with the model. */
 type Settle = { current: number };
 
@@ -78,6 +130,7 @@ interface ModelProps {
   readonly animated: boolean;
   readonly clip: StageClip;
   readonly turn: { readonly current: StageTurn };
+  readonly rock: boolean;
   readonly build: CharacterBuild;
   /** What the raccoon has on, for the wardrobe and the shop's try-on. */
   readonly worn?: Outfit | undefined;
@@ -91,6 +144,7 @@ function Model({
   animated,
   clip,
   turn,
+  rock,
   build,
   worn,
   settle,
@@ -106,7 +160,16 @@ function Model({
   useEffect(() => {
     setMounted(true);
   }, []);
+  /*
+   * Clothes wait for the body. The rig is hidden until it has been measured
+   * and seated, which on a slow phone is seconds, and the worn things used to
+   * hang in the empty pool of light for all of them: a hoodie and a pair of
+   * jeans standing up with nobody inside.
+   */
+  const [dressed, setDressed] = useState(false);
   const frames = useRef(0);
+  /** The tallest reading so far: the raccoon standing, not mid-crouch. */
+  const tallest = useRef<Normalisation | null>(null);
   const landedAt = useRef(0);
   /** False until the raccoon has taken his opening angle without easing into it. */
   const aimed = useRef(false);
@@ -160,10 +223,18 @@ function Model({
       frames.current += 1;
       if (frames.current >= SEAT_AFTER_FRAMES) {
         const n = measureNormalisation(group, CHARACTER_HEIGHT_M);
-        if ((n.posed && n.measuredHeight > 0.3) || frames.current > GIVE_UP_AFTER_FRAMES) {
-          applyNormalisation(group, n);
+        const usable = n.posed && n.measuredHeight > 0.3;
+        if (
+          usable &&
+          (tallest.current === null || n.measuredHeight > tallest.current.measuredHeight)
+        )
+          tallest.current = n;
+        const enough = frames.current >= SEAT_OVER_FRAMES || frames.current > GIVE_UP_AFTER_FRAMES;
+        if (enough && (tallest.current !== null || usable)) {
+          applyNormalisation(group, tallest.current ?? n);
           seated.current = true;
           landedAt.current = state.clock.elapsedTime;
+          setDressed(true);
         }
       }
       group.visible = seated.current;
@@ -180,9 +251,10 @@ function Model({
     // Each file was generated facing its own way, so the angle a screen asks
     // for is measured from the raccoon, not from the file.
     const facing = STAGE_FACING[characterId] ?? 0;
-    const target = turn.current.dragging
-      ? turn.current.yaw + facing
-      : turn.current.yaw + facing + spin * STAGE_SHOW.turntableRadians;
+    const target =
+      turn.current.dragging || !rock
+        ? turn.current.yaw + facing
+        : turn.current.yaw + facing + spin * STAGE_SHOW.turntableRadians;
     // On his first frame he takes his angle outright; after that he eases, so
     // a drag turns him smoothly instead of snapping.
     const snap = !aimed.current || !animated;
@@ -221,7 +293,9 @@ function Model({
         the cap that walks around the living room. Inside the build wrapper,
         where a metre is a metre on this raccoon.
       */}
-      {worn === undefined || !mounted ? null : <WornItems outfit={worn} root={seat.current} />}
+      {worn === undefined || !mounted || !dressed ? null : (
+        <WornItems outfit={worn} characterId={characterId} root={seat.current} />
+      )}
     </group>
   );
 }
@@ -256,6 +330,8 @@ export interface RaccoonStageProps {
   /** Which clip loops. Idle everywhere but the character test. */
   readonly clip?: StageClip;
   readonly turn: { readonly current: StageTurn };
+  /** The slow turntable rock. Off on the creator, where he faces the player. */
+  readonly rock?: boolean;
   /** Height and build. Defaults to the raccoon exactly as it was generated. */
   readonly build?: CharacterBuild;
   /** What the raccoon has on, by slot. */
@@ -270,6 +346,7 @@ export function RaccoonStage({
   animated,
   clip = 'idle',
   turn,
+  rock = true,
   build = DEFAULT_BUILD,
   worn,
   onStats,
@@ -281,14 +358,16 @@ export function RaccoonStage({
 
   return (
     <Canvas
-      camera={{ position: [0, 0.66, 2.7], fov: 32 }}
+      camera={{ position: [0, LENS.eye, LENS.distance], fov: STAGE_SHOW.lens.fov }}
       dpr={[1, 2]}
       gl={{ antialias: true, alpha: true }}
       frameloop={animated ? 'always' : 'demand'}
       onCreated={({ camera }) => {
-        camera.lookAt(0, CHARACTER_HEIGHT_M * 0.5, 0);
+        camera.lookAt(0, CHARACTER_HEIGHT_M * STAGE_SHOW.lens.eyeLine, 0);
       }}
     >
+      <PauseWhenHidden resting={animated ? 'always' : 'demand'} />
+      <Framing />
       <Studio settle={settle} />
       <Model
         characterId={characterId}
@@ -296,6 +375,7 @@ export function RaccoonStage({
         animated={animated}
         clip={clip}
         turn={turn}
+        rock={rock}
         build={build}
         worn={worn}
         settle={settle}

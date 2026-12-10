@@ -6,6 +6,45 @@ Suggestions from Claude Code. Small polish inside scope is done directly; anythi
 | ---------- | ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---- | ------- |
 | 2026-12-05 | Mixamo animations as an upgrade | Meshy's library clips are built for human proportions. Hand-picked Mixamo clips retargeted to the raccoon skeleton would read far better on a stubby body, especially idle and run. Needs Stainless to download them (Adobe login). | M    | Waiting |
 
+## 2026-12-08 — the founder's six further areas of life
+
+Asked for on 8 December and **assessed, not scheduled**: his own instruction
+was to protect the current scope and milestones. The full assessment is
+`docs/LIFE-EVENTS.md`; these are the entries, so nothing is lost if that file
+is not read.
+
+- **A scene primitive.** The one thing all six share. An event that knows
+  where it happens, who is in it, its beats in order, how long it lasts and
+  what it leaves behind. Our events today are a title, a line, buttons and
+  some numbers — they cannot say *where* or *who*, so any of the six written
+  on them becomes the text notification the founder ruled out. Designing it
+  with no content attached would also improve the twenty-five events we
+  already have. Medium, and it gates the other five. **Waiting.**
+- **Health as a state of its own.** Sickness is not a low need: you can be
+  fed, rested and clean and still be ill, and illness has to be able to stop
+  you doing things, which no need does. Unlocks hospital, recovery, and one
+  roommate caring for another — the first time one player's state gives
+  another player something to do. Medium. **Waiting.**
+- **Absence: a roommate who is not there.** Hospital, custody or prison means
+  a character exists but is elsewhere for days, their chores undone and their
+  share of the rent missing. Nothing in the code can express this, and it is
+  where the founder's own example gets its weight: *"the resulting impact on
+  the household."* Medium. **Waiting.**
+- **Named NPCs who arrive because something happened.** Crowd agents follow
+  routines; nothing can send two officers from the station to Number 14 to
+  take somebody away. Needed for his worked example to be watchable rather
+  than narrated. Small once scenes exist. **Waiting.**
+- **An invented civic system, written down before it is built.** Police,
+  custody and prison are the most country-specific things on the list, and
+  `CLAUDE.md` §5 forbids a country-specific setting — the neutrality guard
+  fails the build over it. An invented civic body with invented procedure,
+  the way the Coin is invented money. Small to write, and it has to exist
+  before any police work starts. **Waiting.**
+- **School as the pilot, if one of the six is ever opened.** The only one
+  whose cost is almost entirely content rather than architecture, so it
+  proves the scene primitive against something forgiving before that
+  primitive is asked to carry an arrest. Medium. **Waiting.**
+
 ## 2026-12-05 — from the brand and batch review
 
 - **Roommate chat bubbles over the head.** Short lines keyed off needs and events ("whose dish is this", "rent in two days"). Makes the flat feel inhabited even with one player online. Small: copy in `packages/content`, one billboard component.
@@ -1203,33 +1242,33 @@ Five, cheapest first. None is in flight; all need a yes.
    different list to whoever is looking. Today only the player falls ill.
    Turn it round once — the Freeloader goes down with something and the
    player is the one deciding whether to bring soup — and the flat share
-   stops being a backdrop. *Medium: a second Spell slot in the store, and a
-   roommate picker on the Life screen. No new rules.*
+   stops being a backdrop. _Medium: a second Spell slot in the store, and a
+   roommate picker on the Life screen. No new rules._
 
 2. **Walk to the Mend and the Tin Lantern.** Both carry a `placeKey` that
    nothing can reach yet, so today a Spell is entered from a screen. Give
    them addresses and the chapter becomes a journey: the walk there while
-   ill, the queue, the walk home at three in the morning. *Medium, and it
-   needs the city lane to declare two places first.*
+   ill, the queue, the walk home at three in the morning. _Medium, and it
+   needs the city lane to declare two places first._
 
 3. **Illness is catching.** One ill raccoon in a flat nobody has cleaned
    should raise everybody else's risk a little, and a roommate who sat with
    them should take a little more of it. It costs one term in
    `illnessRisk`, it makes looking after somebody a real decision rather
    than a free bond, and it is the most game-like thing on this list.
-   *Small.*
+   _Small._
 
 4. **Lights Out should name the Spell.** The day card sums up chores, coins
    and the flat, and says nothing about the two days a raccoon spent at the
    Mend — which was the only thing that happened. One line, read off the
-   Spell's stage. *Small, but `state/lightsOut.ts` is Lane B's file.*
+   Spell's stage. _Small, but `state/lightsOut.ts` is Lane B's file._
 
 5. **A night out should be a scene, not a screen.** Work already runs a
    shift as beats, one decision at a time, and a night out is the same
    shape: who you end up talking to, whether you stay for one more, who you
    lose on the way home. The data is already stages and actions; it wants
-   the beats treatment and a room to stand in. *Large, and the best
-   argument for building the Tin Lantern as a place.*
+   the beats treatment and a room to stand in. _Large, and the best
+   argument for building the Tin Lantern as a place._
 
 ---
 
@@ -1238,34 +1277,34 @@ Five, cheapest first. None is in flight; all need a yes.
 1. **Put the traffic on the real street.** The fleet runs on its own harness
    page today and the street scene never sees it. One mount of `<Traffic />`
    inside `StreetScene.tsx` with the district's lanes, and the Row stops
-   being a photograph of a city. *Small, but `StreetScene.tsx` is the city
-   lane's file, so it needs brokering.*
+   being a photograph of a city. _Small, but `StreetScene.tsx` is the city
+   lane's file, so it needs brokering._
 
 2. **Fold the Kerb into the travel store.** `packages/world/src/travel.ts`
    already moves a raccoon between places, and the Kerb already quotes,
    charges and lands one. Today they are two journeys that do not know about
    each other. Joining them makes a paid ride a real arrival — the map pin
    moves, the place loads — instead of a sheet that says "You are at Hall
-   Steps". *Medium, and it crosses two lanes.*
+   Steps". _Medium, and it crosses two lanes._
 
 3. **A Loop pass.** A flat weekly price that makes every Loop ride free, so
    a player who travels a lot has a thing worth saving for and a reason to
    plan around the timetable rather than hail a Flag every time. The fare
    model already resolves the price server-side; a pass is one flag on the
-   purse and one branch in `quoteLoop`. *Small, and it gives the economy its
-   first subscription-shaped decision.*
+   purse and one branch in `quoteLoop`. _Small, and it gives the economy its
+   first subscription-shaped decision._
 
 4. **Let a vehicle carry a raccoon you can see.** The fleet draws bodies,
    cabins and wheels and nothing inside them. A seated raccoon in the cabin
    of a passing coach, drawn at the same instance cost, would do more for
-   the street feeling lived-in than another ten vehicles. *Medium: the
-   character mesh is not instanced yet.*
+   the street feeling lived-in than another ten vehicles. _Medium: the
+   character mesh is not instanced yet._
 
 5. **Traffic sound that follows the hour.** The density curve already knows
    it is morning; a low distant hum that swells with `trafficDensityAt` and
    thins to single passes at three in the morning would make the clock
-   audible from inside the flat. *Small, one howler loop and one gain
-   follower, and no new art.*
+   audible from inside the flat. _Small, one howler loop and one gain
+   follower, and no new art._
 
 ## Lane H, 2026-12-07 — the building
 
@@ -1337,8 +1376,8 @@ Five, cheapest first. None is in flight; all need a yes.
   Small, and it reuses the reservation table that already knows.
 - **The stand-here mark should lead, not only mark.** It shows the spot; a
   thin trail of two or three fading chevrons between the raccoon and the
-  spot would show the way, which is the half of the founder's *"a direction
-  stuffs on the floor"* that is still missing. Medium: the route is already
+  spot would show the way, which is the half of the founder's _"a direction
+  stuffs on the floor"_ that is still missing. Medium: the route is already
   computed by `routeBetween`, so it is a draw, not a search.
 - **Gestures should answer each other.** `notice` exists and nothing fires
   it. A raccoon looking up when another walks into the room, or when a plate
@@ -1432,8 +1471,1690 @@ Five, cheapest first. None is in flight; all need a yes.
   the frame indoors the way §7 asks for outdoors.
 - **The lift wants its own place, not a transition.** §5's seven beats need
   a car you can stand inside — doors as an animated node, a floor
-  indicator, a camera that comes in with you. Built as a *place* like any
+  indicator, a camera that comes in with you. Built as a _place_ like any
   other, with portals at each landing, it reuses everything the building
   already has instead of inventing a cutscene. Large, and worth doing in
   one piece: `FEEL.md` is explicit that a half-built lift is worse than
   none.
+
+## 2026-12-08 — from the sofa lane
+
+- **A clip audit, run as a test, over every action pose.** The sit was
+  unusable as a held pose and nobody knew because nothing ever measured a
+  clip, only looked at one. The same audit the sofa fix needed — load each
+  GLB, play each clip, read the angle between hips and head frame by frame
+  — would say in one table which of the ten generated clips are poses you
+  can hold, which are actions with a beginning and an end, and which are
+  neither. Medium, and it is the difference between finding the next one by
+  screenshot and finding it by number.
+- **`REST.sitHold` wants a sibling for every action clip.** The rig now
+  loops a span of the sit. `scrub`, `eat`, `reach` and `stand-use` are the
+  same shape of problem — a chore that lasts three sim hours plays a 3.3 s
+  clip fifty times — and the same one line of tuning per clip would let each
+  one hold the part that reads. Small per clip, once the audit above says
+  which spans.
+- **Say which cushion, and sit two raccoons on one sofa on purpose.** The
+  anchors and `freeSeat` already carry two sitters; nothing in the flat ever
+  puts a roommate beside you. A roommate who comes and sits on the other
+  cushion when you do is the cheapest "other people are real" beat in the
+  game, and the geometry is built. Small.
+- **Getting up is not a beat yet.** Sitting down eases over
+  `REST.settleSeconds` and standing up runs the same ease backwards, but the
+  clip underneath cuts straight to the idle. The last half second of the sit
+  clip is a raccoon standing up; played on the rise it would cost nothing
+  and close the loop. Small.
+- **A pose read-out in the debug overlay.** `bodyTiltDeg` and `bodyPose` are
+  written every frame behind `?debug=1` and only a spec reads them. Showing
+  them beside the frame rate would have made this bug a five-second look
+  rather than an evening. Small.
+
+## Flows lane, 8 December
+
+- **A head-count the whole server can see.** The map counts the raccoons
+  the client can see — the player and the flatmates. The server already
+  answers `/health` with how many are in open flats; a `place` on the
+  player state and one endpoint that adds those up per place would turn the
+  count on a city plan into "forty-seven people are at the market right
+  now", which is the single strongest argument that this world is lived in.
+  Medium: a field, a zod-checked intent, an endpoint and a poll.
+- **The fare, leaving the purse, where you can watch it.** The number is
+  right and the moment is missing: the coin pill should count down as the
+  till takes it, with the sound, rather than being a smaller number the
+  next time you look. Small, and it is `docs/FEEL.md` section 8 in one
+  component.
+- **Trim the HUD to the thumb zone and let pause carry the rest.** The
+  clock, the purse and the roommate stack are all readable in pause, which
+  a player opens anyway. Leaving the stick, the actions and one line of
+  what-you-are-doing over the flat would give the room back to the room.
+  Medium, and it needs the founder's eye on what goes.
+- **Levels by place, not by word.** Replace World / City / District /
+  Building with the address itself — a row of the places you are inside,
+  tapped to step out — so the control is the answer rather than a legend.
+  Small, and it would give the map the top of its screen back.
+- **A place card for a place you are not in yet.** Tapping a pin on a city
+  plan opens what the place is, who is there, what it costs and one action,
+  without leaving the map. Half of it exists as the chooser; the other half
+  is the description and the head-count already being computed. Small.
+
+## Suggestions lane, 8 December, late — sideways
+
+- **A landscape screenshot set, before anything is re-laid out.** There are
+  no 844x390 shots in `docs/screens/`, so every landscape judgement in
+  `docs/SUGGESTIONS.md` 296–311 is read from the CSS rather than seen. One
+  Playwright pass over the existing screens at the four playing sizes would
+  turn that reading into evidence and probably find ten more. Small, and it
+  is the first thing the front-end lane should do rather than the last.
+- **A breakpoint guard beside the naming and neutrality guards.** Thirty-one
+  CSS modules carry a bare `min-width: 768px`, which on the new main target
+  serves a phone the tablet layout. A test that reads every module and fails
+  a width breakpoint with no height term keeps those thirty-one fixes fixed.
+  Small.
+- **A short-screen density step in the token scale.** Of 228 media queries in
+  the client, exactly one reads height. One `(max-height: 460px)` block in
+  `styles/tokens.css` that steps the display size and the two largest spacing
+  tokens down a notch would re-fit most screens without touching them
+  individually. Medium, and it is cheaper than thirty screen rewrites.
+- **The stage rectangle as a tested contract.** Declare the middle of the
+  screen in tokens, let the rails own the outside, and fail a test if any HUD
+  box overlaps it. It is the founder's "buttons in edges or areas" written as
+  something a build can check. Medium.
+- **A crowd budget split by posture, not by count.** A third stood in pairs,
+  a third walking, a third at a stall. Pairs need no pathing, never walk into
+  a wall, and read as more alive than walkers at the same instance cost.
+  Small, and it is the cheapest item in references 18, 19, 22 and 23.
+
+## Suggestions lane, 8 December, after the study brief
+
+- **One line of tuning is the biggest visual change available to us.**
+  `MARKET_ROW.dressing` sets the whole city's density per 100 m of pavement
+  and the cars are at five where reference 27 is nearer eleven. The street
+  kit's twenty-one parts share four instanced batches, so doubling the
+  dressing costs matrix entries and not a single draw call. Before anyone
+  models anything, change the six numbers and take a screenshot. Tiny.
+- **A density screenshot ladder, so density arguments stop being opinions.**
+  One spec that captures the same street frame at 1x, 1.5x and 2x the
+  dressing numbers and at three crowd counts, with the frame rate printed on
+  each. Nine images, one afternoon, and every future argument about "is this
+  enough people" is settled by looking. Small.
+- **An elevation audit as a test, not a taste call.** Six of the 111 objects
+  in Flat 3B sit above 1.6 m in a 2.6 m room, which is the whole of the
+  scorecard's "nothing is tall". A test that counts objects per height band
+  per room and fails a room with an empty band would hold the standard for
+  every interior we add after this one. Small.
+- **Secrets want a register.** If play and surprise is to stop reading "not
+  started", the three secrets need somewhere they are written down that is
+  not an interface — a content file nothing renders a list from, so nobody is
+  ever tempted to put them in a menu. Tiny, and it is the cheap guard
+  against discovering them for the player.
+- **Every reaction pair ships with its sound or it does not ship.** The
+  kettle and the fogged pane, the spin and the rattling mug: in each one the
+  noise is what a player notices. Making the sound a condition of merge is a
+  process change rather than a feature, and it is how the sound row stops
+  being last for the fourth week running. Tiny.
+
+## Suggestions lane, 8 December, the transport and sound pass
+
+- **Seven bus stops for twenty-eight instances.** The Loop's stops are named
+  and timetabled in content and invisible in the world. A post, a plate, a
+  shelter and a bench are all existing kit parts in existing batches, so the
+  whole route becomes visible from the pavement for no new draw call. Small,
+  and it is the clearest "the city connects to something" available.
+- **A vehicle that leaves without you.** The timetable exists; nothing in
+  the game can be missed. One comparison against the sim clock turns a
+  schedule into a reason to hurry, and it is the first time the expensive
+  fare will feel like a choice. Small.
+- **Eight regulars out of three hundred citizens.** Same seed slot, same
+  hour, a name and one line each. Knowing eight faces is what makes a street
+  somebody's own, and it is eight rows in a content file on top of the crowd
+  we already simulate. Medium.
+- **Let the loser of a contention react.** The sim resolves two raccoons
+  wanting one chair silently and correctly. A glance, a pause and a line
+  before the second choice turns a scheduling detail into the moment a player
+  screenshots. Small.
+- **Hour beds for the room tone.** The flat sounds like a room and never like
+  a time of day, and the blending machinery that would carry four hour beds
+  is already written and tested. Medium, and it is most of what "sound: not
+  started" actually means indoors.
+
+## Flows lane, 8 December, the one-bar pass
+
+- **A breadcrumb instead of four nouns.** The map's level control still says
+  World / City / District / Building, which is a developer's word for an
+  address. `The Mainland › Riverside › Number 14`, each step tappable, would
+  navigate and say where you are in the same line, and would collapse a
+  two-by-two grid into one. Small, once the six steps in `travel.spec.ts`
+  that click those words are rewritten.
+- **Coastline, not rectangles.** The world plan now draws land on water, but
+  the land is still axis-aligned boxes. One hand-drawn path per city in
+  content — ten points each — would make the world read as a place rather
+  than a grid, and it costs nothing at runtime. Small.
+- **The hub you wait in.** Reference `17` is travel as somewhere you stand:
+  a shelter, a timetable board, a few people also waiting, and the vehicle
+  arriving. We have the fare, the minutes and the arrival; what is missing is
+  the two places a journey touches. Medium, and it needs the street lane.
+- **A fare that leaves the purse on screen.** The balance drops correctly and
+  the chip counts down, but the coins never travel. A coin arcing from the
+  purse to the fare line on the travel sheet, landing as the number changes,
+  is the one piece of `docs/FEEL.md` §8 travel still owes. Small.
+- **One bar, everywhere.** The flat now has a single top bar; the Jar, Work
+  and Shop screens still open with a panel each. Giving every screen the same
+  bar — where you are, what you hold, what time it is — would make the app
+  one product from the first second rather than from the second screen.
+  Medium.
+
+## Suggestions lane, 8 December, the phone
+
+- **The phone is mostly a view over systems that already pass their tests.**
+  `reviewSend`, `transfer`, the safety caps, the ledger with day groups and
+  search, and a server that resolves gift prices from its own content are all
+  built; none of it is reachable in the game. Framing pillar 3.4 as a surface
+  rather than a system is what makes it affordable. Medium.
+- **Toasts for what you did, the phone for what people did.** One line,
+  decided once, and it settles every future argument about which surface a
+  notice belongs on — and it gives the rule for free: a message needs an
+  author with a face, or it is a toast. Tiny, and it should go in
+  `docs/DECISIONS.md` the day somebody starts the phone.
+- **One face atlas for the whole game.** About thirty portraits at 160 square
+  in a single texture covers the cast, the regulars, the Landlord and the
+  keepers, for one draw call and a couple of hundred kilobytes — and it is
+  the first real use of pillar 3.9 rather than a 3D head posed per row.
+  Medium, and it unlocks nameplates, the picker and the social fan too.
+- **Reply latency from the routine, not from a timer.** A flatmate in the
+  kitchen answers in seconds; one on a long shift answers when the roster
+  frees them. It is a lookup against routines we already simulate, and it is
+  the cheapest evidence that the other end of a thread has a life. Small.
+- **A receipt as flat art you keep in the thread.** The ledger answers "what
+  happened to my money"; a torn paper slip with the handle, the note and the
+  amount answers "what did we do together", and it is the screenshot. Small
+  once the atlas from above exists.
+
+## Suggestions lane, 8 December, money with two sides
+
+- **Name the two balances tonight.** `household.balance` pays the rent and
+  `profile.coinsMinor` is the player's, and nothing on screen says which is
+  which — the house jar and your purse, two lines of copy, and the most
+  confusing thing in the economy becomes the clearest. Small, and it belongs
+  in `docs/DECISIONS.md` the moment it is agreed.
+- **The house jar as a prop you can read across the kitchen.** One object at
+  shelf height with a fill level moves four of the seven tests in
+  `docs/VISION.md` §4 at once, and it turns rent into something a flatmate is
+  visibly not paying into. Medium.
+- **A chore with an owner.** Doing somebody else's chore should bill them.
+  The per-roommate chore counts and the wage both exist, so the first money
+  that comes from another character rather than from the system is a field
+  and a request. Medium.
+- **The fare band pattern is reusable.** Basis-point factors over a window of
+  the day, resolved server-side from the sim clock, is exactly what the
+  grocer and the stalls want: cheaper at closing, dearer at midnight. One
+  table, no new machinery, and it teaches a player the city's hours. Medium.
+- **Guard the no-real-money rule.** A sibling of the naming guard that fails
+  on store vocabulary and on any amount with a decimal point is twenty lines
+  now and impossible once a marketing page exists. Small.
+
+## Suggestions lane, 8 December, play and sound
+
+- **Three of the five radial actions are `game.emote(...)`.** Prank, Chat and
+  Invite all play a speech mark and do nothing; Chat and Invite have real
+  screens that exist and are unrouted, and Prank has nothing behind it at
+  all. The game's own pitch names pranks. Either wire the three or take Prank
+  off the wheel until it works. Small, and it is a `CLAUDE.md` §6 breach on a
+  screen every player touches.
+- **Weather is simulated and invisible.** The seed already picks a day's
+  weather and it already scales the sky, the sun and how many people come
+  out — so a rainy day genuinely looks and behaves differently and no player
+  could say why. Umbrellas on the crowd, a rain bed, one roughness value on
+  the road and puddles from the existing lamp decal finish a system that is
+  three-quarters built. Medium.
+- **One multiplication gives the city a daily rhythm you can hear.** The
+  per-hour crowd share runs 0.03 to 0.9 and the ambience bus takes a gain.
+  Pillar 3.10 asks for exactly this by name. Small.
+- **Eight emote cards, drawn flat, serving three surfaces.** The emote set is
+  four marks; a life sim needs about eight, and drawn as 2D cards on the
+  portrait atlas they work as world marks, as quick replies in the phone and
+  as the social fan's icons. Medium, and it is pillar 3.9 paying for itself
+  three times.
+- **A sound page at a dev route.** Every id with a play button, its channel
+  and its volume, so "has this got a sound yet" is a thirty-second answer by
+  ear. The component gallery already proves the pattern. Small.
+
+## Suggestions lane, 8 December, buildings floor by floor
+
+- **The place model is already better than the pillar claims.** Portals let
+  the destination decide the landing, counterparts put you at the lift doors
+  facing into the room, and a crossing mounts the new place behind the
+  overlay rather than fading to black. Pillar 3.2's cheap half is done; what
+  is missing is vertical space and three of the six floors. Worth writing
+  into `docs/DECISIONS.md` so nobody proposes rebuilding it.
+- **Four parameters on one existing function make three landings disagree.**
+  A light state, a wear level, a sound and one object at an odd height, all
+  on the `landing()` helper that already builds the ground, third and fifth.
+  Small, and it is reference 16's entire lesson for the price of a signature
+  change.
+- **The double-height lobby needs one change outside content.** Raising the
+  ground landing's north and west walls to 5.2 m and adding a mezzanine over
+  the stair core is data; the real work is making the cutaway drop the lower
+  storey only. Worth scoping that one function before anything is modelled.
+- **The block view already knows every floor's place id**, and the lift car
+  and panel are built. Tapping a floor to call the lift turns a diagram into
+  the building's navigation for almost nothing. Small.
+- **Post in the pigeonholes as the building's recurring errand.** A rent
+  demand, a letter, a parcel — each a 2D item you pick up and read, on the
+  week the economy already runs. It gives the ground floor a reason to exist
+  as a place rather than a room you cross. Medium.
+
+## Suggestions lane, 8 December, regulars
+
+- **A citizen is already a permanent identity.** `citizens.ts` makes a role,
+  a personality, a look and five stops a pure function of the seed and the
+  index, and says so: a person walking in from the far tier was always that
+  person. Pillar 3.6's central claim is already true in the simulation and
+  invisible in the game. Naming eight of them is the whole first step. Small.
+- **`CROWD_KINDS` is one row with the full townsfolk schema on it.** Weight,
+  head, mask, tail, head scale and height scale are all there; a non-raccoon
+  neighbour is a row plus a head mesh, and three rows give the silhouette
+  variety that otherwise needed its own instance scale. Small, and it
+  re-prices the townsfolk work downward.
+- **Add `'regular'` to `FolkKind`.** The relationships file scores a bond
+  from counts and states in its header that a new kind joins by adding
+  entries rather than rewriting it. Times greeted, times served, favours
+  done. Small.
+- **The keeper is the most-met character in the game and has no name.** A
+  name, a greeting that changes after the fifth visit, and a line when you
+  buy the same thing twice is a relationship built entirely out of a counter
+  players already use. Small.
+- **"Nine people know you" is the profile stat a life sim should have.**
+  Derived from the bond table, shown with nine faces from the portrait atlas,
+  and a better thing to rank a week by than coins. Small.
+
+## Suggestions lane, 8 December, mood
+
+- **Mood exists and the player does not have one.** Every AI agent carries a
+  valence with a baseline, an hourly drift back to it, a cost when a grievance
+  lands, and a multiplier that weights comfort against duty in every decision
+  they make. Giving the player the same single field is the whole first step
+  of pillar 3.7. Small.
+- **A shift reads papers and level and never asks whether you slept.** The
+  fix is the beats, not the pay: fewer answers at the low band, the easy one
+  pre-selected, a different line afterwards. The rate stays server-resolved,
+  so the rule holds and the experience changes. Medium.
+- **Sanity and mood must be told apart before either is implemented.** Sanity
+  is a week-long meter that cannot rise because a conversation went well;
+  mood is an hours-long one. Merge them and the game loses the ability to
+  have a bad morning on a good week. Medium, and it is a decision rather than
+  a build.
+- **Copy `risk.ts`'s contract for mood.** The illness code returns every
+  cause it counted so the screen can name them, on the founder's rule that
+  nothing happens without warning. Mood should hand back its causes the same
+  way. Small, and it is a pattern already proven in this codebase.
+- **One page on mood, before five lanes invent five mood systems.** The
+  number, the three bands, what moves it, what it may change, and what it
+  must never change. Cheapest item in the batch and the biggest saving.
+
+## Suggestions lane, 8 December, travel re-priced
+
+- **The transport stack is nearly finished and one tuning line hides it.**
+  `RIDE_PLAYBACK.realSecondsPerSimMinute` is 0.45 with a 1.4-second floor, so
+  a six-minute cab ride is 2.7 real seconds. The four-phase ride, the fare on
+  boarding, the wait that scales with distance, the timetable with service
+  hours and the journey's cancel rules are all built and tested. Raise the one
+  number before building anything. Tiny.
+- **`arrival.ts` is covering for every missing interior.** It walks out from
+  the destination until it finds a place the game can draw, so the market
+  hall lands you on its doorstep instead of inside geometry that does not
+  exist — which is why nobody has noticed the shops have no insides. Worth
+  stating as a rule: a pin leads somewhere furnished or it is not a pin.
+- **A timetable plate at the stop, from `departuresFrom` and `clockAt`.**
+  Both functions exist and are pure; the plate is a flat panel over real
+  data, and it is the clearest evidence the city runs on a schedule rather
+  than on the player's convenience. Small.
+- **Tell the player the journey's rules at the moment of choosing.** Free to
+  cancel before it pulls away, impossible after, and a skip that still spends
+  the fare and the minutes — three good decisions, all invisible, all one
+  string each. Small.
+- **The Loop and the Flag should read apart from fifty metres.** Same
+  instanced fleet, different box counts per kind: six wheels and a middle
+  door for the Loop, a roof sign for the Flag. Small.
+
+## Suggestions lane, 8 December, traffic
+
+- **The traffic cap is mislabelled and it is the biggest density lever we
+  have.** `maxVehicles: 16` is commented "a draw-call budget"; `fleet.ts`
+  draws every vehicle in the game in five instanced meshes and says adding a
+  van costs eleven matrices, not a draw call, with 21 of a 40-call budget
+  spent. Raising sixteen to forty is a tiny change that also fixes behaviour,
+  because the queueing, braking and creeping are all already written and
+  simply never have enough cars to happen. Tiny.
+- **Move the 40-call budget out of a comment and into `performance.ts`**, with
+  a test that counts the district's batches. Every density argument after that
+  is arithmetic rather than nerve — and it is what makes raising the traffic
+  cap safe to do. Small.
+- **Mark the right of way that already exists.** Priority is the lane's
+  length, so the long streets are the main roads and nothing on the road says
+  so. A dashed centre line and a give-way bar are both existing kit parts and
+  they are most of why reference 27 reads as a junction. Small.
+- **Vehicle lamps belong in the `glow` batch.** Head and tail lamp colours
+  are in content, the lamp instances are already their own mesh, and the glow
+  batch already fades up with the dusk so a window does not snap on at 18:42.
+  Two lit dots per car at dusk for almost nothing. Small.
+- **One van with a destination.** Every lane is a ring, so nothing ever
+  arrives; a single delivery van that leaves the ring, stops outside the
+  grocer with its doors open and rejoins hides that entirely, and it makes
+  the shop delivery arrive from somewhere. Medium.
+
+## Suggestions lane, 8 December, the played day audited
+
+- **Three of the eleven lines of `docs/VISION.md` §2 pass, five pass in half,
+  three cannot be done at all.** The three that cannot are the phone, the room
+  remembering last night, and waking up in a bed. That tally is worth keeping
+  current: it is the only honest answer to "is this finished".
+- **The three cheapest conversions are a spawn table, a tuning number and an
+  instance attribute.** A bed to wake in, a ride longer than 1.4 seconds, and
+  a per-window stagger so the building lights "one at a time". None is bigger
+  than half a day and each turns a line of the vision from failing to passing.
+- **§2 wants to be an end-to-end spec.** Eleven lines, eleven assertions, run
+  nightly beside the canonical frame. Spawn in a bedroom, a prop state that
+  survives a reload, three threads on the first morning, a full bin, both
+  sides of a counter, a ride over five seconds, three beats, a reply, a
+  visible contention, two window glows at different opacities, and a Lights
+  Out card that names what tomorrow inherits. Medium.
+- **`work/beats.ts` is our best-built system and nobody says so.** Five
+  hundred lines, six kinds of work, three beats a shift, pay resolved
+  server-side from the job's data. It is the only line of §2 that passes
+  completely, and it should be protected from any instinct to simplify it —
+  it is the standard the rest of the game should be measured against.
+- **The emergence §2 chose to illustrate itself with is already in the
+  build.** Two raccoons wanting the same chair is resolved by
+  `reservations.ts` every day, correctly and silently. A glance, a pause and a
+  line is the entire difference between that and the screenshot the vision
+  document is describing. Small.
+
+## Suggestions lane, 8 December, measured rather than read
+
+- **A density harness in `tools/`.** The world and content packages are
+  built, so `generateDistrict(MARKET_ROW)` and `crowdGroundFor(layout)` run
+  outside the browser and give Market Row as it is: 9 streets, 118 buildings,
+  1,987 m of pavement, 732 dressing records. Every density argument after
+  that is arithmetic instead of a screenshot. Small, and it would have caught
+  three of the things below months ago.
+- **`const onX = point.z === ring[0]?.z || true;`** in `dressBlocks` makes the
+  placement jitter one-axis: measured, cars down a block's west edge sit
+  exactly 8.21 m apart while wobbling sideways across the pavement, and only
+  the north and south edges get uneven spacing. One expression, and it is the
+  direct cause of the even spacing the founder keeps circling. Tiny.
+- **Three `tier === 'near'` checks throw away 160 pieces of street
+  furniture.** At the doorstep four blocks are near and eight are mid, none
+  culled; benches, bins and planters stop at near while trees and lamps carry
+  on, so the far two thirds of frame is posts and crowns with nothing at
+  human scale. The omitted parts are box instances in a batch already being
+  drawn. Tiny.
+- **Nobody is outdoors between half past midnight and half past six.** Every
+  one of the six citizen roles is at a `home` stop through those hours, so the
+  street is empty by construction while the density curve claims 0.4 at six.
+  Two low-weight night roles fix it, and they are what the night references
+  need before any lighting work. Small.
+- **Population and `nearBudget` are two different requests.** Density in
+  frame is population; people doing things beside you is the ten-mind near
+  budget, which is already saturated at the evening peak. Today both are
+  asked for with one number. Small, and worth deciding before either moves.
+
+## Suggestions lane, 8 December, the night it started building
+
+Written after building five of them. Each of these was found by opening the
+file next to the one I was changing, and each is measured here, not read.
+
+- **`nearBudget` is the cap that decides whether a player ever sees a queue.**
+  Measured on the real district at six in the evening: 173 people out, 25
+  within twenty metres of the doorstep — and ten of them at most have a mind,
+  because `CROWD.tiers.nearBudget` is 10. Queueing, sitting and talking are
+  all near-tier decisions, so the other fifteen walk past the counter they
+  are standing next to. Raising it to 18 is one number and it is the
+  difference between a street of people and a street of walkers; it wants one
+  measurement of the decision cost first, which is why it is a suggestion
+  rather than tonight's sixth commit. Small.
+- **`pedestrians: 40` in `market-row.ts` is read by nobody.** Grepped across
+  `packages`, `apps` and `tools`: the field is declared in the district's
+  dressing block and nothing anywhere reads it, while the crowd's real
+  population lives in `CROWD.population` at 300. A dead tuning number beside
+  a live one is how two lanes end up arguing about density with two different
+  figures. Delete it or wire it. Tiny.
+- **The town has nobody in it who is not bipedal.** `CROWD_KINDS` now holds
+  four kinds and all four stand upright on the same capsule, because the rig
+  is one. A dog or a cat on a street is a different silhouette entirely —
+  four short legs and a horizontal body — and it is the cheapest thing in the
+  directive's "people, animals and a diverse wider population" line that we
+  have not got. It is one more instanced body and one more pose table, not a
+  second rig. Medium.
+- **A rain bed, now that the street has an ear.** The weather already decides
+  density, pace, the sky, the fog and when the lamps come on, and the street
+  now plays a bed at a gain. Rain is one more eight-second loop and one more
+  gain taken from `WeatherDef.density`'s sibling — about forty kilobytes, and
+  the first time the weather will be audible. Small.
+- **A queue is the best evidence a shop is open, and the sim cannot see the
+  hours.** Every venue has `hours` with an opening and a closing minute, and
+  the crowd queues at its counter at four in the morning regardless. Passing
+  the station's opening hours through `crowdGroundFor` — or filtering them in
+  the routine — would mean the shutters and the crowd agree, which is one of
+  the twenty checks in the directive by name. Small.
+
+### Lane F, 2026-12-08: from the interface audit
+
+Measured while writing `docs/UI-AUDIT.md`, and each one is a thing a player
+would feel.
+
+- **One feature, one name.** `inventory` is "Inventory" in the flat tabs and
+  "Bag" on the pause map; `friends` is "Friends" and "The Flat";
+  `leaderboard` is "Ranks" and "Leaderboard". Three features wearing six
+  names across four navigation systems is most of why the product feels
+  bigger than it is. The pause map's names are the better ones — they are
+  written in the game's voice — so they should win everywhere. One content
+  file, one afternoon. Small.
+- **The grid button is a 44px icon standing in for seven screens.** Inside
+  the flat on a phone, the whole tab bar collapses behind one unlabelled
+  `LayoutGrid` button in the top strip. It is the only way into Shop,
+  Inventory, Map, Friends, Ranks and Events while you are playing. It should
+  be the phone key instead, with the same sheet behind it until the phone is
+  real. Small, and it is the first half of the phone anyway.
+- **The 70 raw `<button>` elements are where hierarchy goes to die.** 51
+  files hand-roll their own hover, press, disabled and focus treatment while
+  `Button` sits there with five variants and four sizes. That is exactly how
+  one corner ended up with three gold pills of equal weight. A codemod plus
+  a lint rule forbidding a bare `<button>` outside `ui/` would hold it shut.
+  Medium.
+- **Nothing can arrive while you are playing.** There is no notification
+  layer at all: no unread mark, no toast from a system, no "the rent is
+  due" that reaches you in the flat. The phone is pointless without one, and
+  it is the cheapest way to make the economy audible. Medium.
+- **The ways-out panel wants a third row: the city.** It now answers "where
+  am I" and "where can I go from here", and both of its rows are a door
+  away. A quiet third row to the map — _everywhere you can go, and the fare
+  there_ — would make it the whole of navigation from one control, and the
+  map screen already exists. Small.
+
+## Suggestions lane, 8 December, after the body
+
+From building the crowd's figure, and all of them measured here.
+
+- **The crowd has one pose and it is standing.** The body now has legs, and
+  nothing ever moves them: the walk is a bob and a sway on the whole
+  instance, which was invisible on a capsule and is now a figure sliding
+  with its feet together. Two instanced meshes for the legs, written with
+  their own small rotation per person from the walk phase that already
+  exists, would give a stride for one draw call and no animation data. It is
+  the next thing the eye will catch. Medium.
+- **The same body wants to be the roommates' body too.** Four flatmates are
+  glTF raccoons at a different fidelity to everybody outdoors, which is the
+  seam `docs/DECISIONS.md` warns about from the other side. Worth deciding
+  which way the seam closes before either lane models anything new.
+- **Vertex colours are a free second tone and nothing else uses them.** The
+  body gets trousers darker than its coat for no material and no draw call.
+  The district's cubes could have a darker underside, a vehicle a darker
+  sill, a stall a darker counter — all of it inside the batch that is
+  already drawn. It is the cheapest depth in the renderer. Small, per part.
+- **A head is still a ball, and it is the half of the figure a player looks
+  at.** A muzzle, a brow and ears are three more parts on the same merged
+  geometry, and the crowd would stop reading as mannequins. One draw call,
+  as before. Medium, and it wants the cast's own head beside it to match.
+- **The proof crop should be a standing instrument, not a one-off.** One
+  spec, one vantage, one hour, one figure cropped at eight times — it is
+  what caught the capsule, and it would catch the next pill the moment it
+  appears. Small: it is `laneS-shots.spec.ts` plus a fixed crop box.
+
+### Lane F, 2026-12-08: from building the phone
+
+- **Ranks is the one in-flat destination not on the phone.** Nine tiles cut
+  the last group off the bottom at 390px, so the grid holds eight and Ranks
+  stays on the pause map. If it is wanted on the phone, the honest fix is a
+  group that scrolls with a visible edge rather than a ninth tile that looks
+  like an accident. Small.
+- **The thread should be able to answer.** Every message today is from the
+  flat to the player. One reply — "On it", "Not tonight" — that the sim can
+  read would turn a notice board into a conversation, and the roommates
+  already have moods to change. Medium.
+- **A message should be able to arrive with a sound and a corner card.** The
+  unread mark is silent: you see it next time you look at the top strip. A
+  single soft note and a small card that slides in from the phone's side
+  would make the economy audible while you are mid-chore. Small.
+- **The wallet app should show the week, not just the balance.** The Jar has
+  the ledger; the phone could carry the shape of it — what came in, what
+  went out, how many days of rent the balance covers. One sparkline-sized
+  figure, no new data. Small.
+
+### Lane S, 2026-12-08: from giving the crowd a body
+
+All five measured on this machine. No frame rate is claimed; there is no
+GPU here.
+
+- **`nearBudget` is cheap enough to triple, and now there is a number.**
+  Stepped headless at the busiest stall, 600 ticks a run: the whole crowd
+  step costs 0.24 ms a tick with ten minds and 0.08 ms with none, so a
+  near-tier mind is **15 to 22 microseconds a tick**. Queueing, sitting and
+  talking are all near-tier decisions, and twenty-five people stand within
+  twenty metres at the evening peak while ten of them think. Going to 24
+  costs about 0.3 ms a tick, which is one per cent of a 30-per-second
+  frame. Small: one number.
+- **`population` 300 draws 48 figures; 600 draws 96, for 0.11 ms a tick.**
+  Measured at the same vantage. A person is 375 triangles, so doubling the
+  city costs about 18,000 triangles on a frame that currently carries
+  370,000, and **no draw call at all**. Small: one number, and it is the
+  cheapest density in the game.
+- **Opening hours still do not reach the crowd.** Every venue carries
+  `hours`; `CrowdStation` carries none, so the market queue forms at three
+  in the morning in front of a counter whose keeper went home at four in
+  the afternoon. The fix is a shut station being unpickable, not a new
+  system. Medium, and it is the same class of fault as a ride nobody ever
+  watched.
+- **A dog is one more geometry and one more draw call.** `places.json`
+  gives four of the twenty-eight regulars to dogs, so the four-legged kind
+  is wanted rather than speculative — and `CROWD_KINDS` is already a table
+  the renderer reads, so a dog is a row, a body geometry and a head, not a
+  branch. The street has 27 draw calls against 40. Medium.
+- **The player's own serving spot is inside the stall.** The crowd was
+  standing in the counter until this cycle, which the afternoon crop
+  showed as heads lying on the countertop; the crowd now steps a metre
+  clear of it, but `stand` in `packages/content` is unchanged and that is
+  where the _player_ is put to buy. Worth one look from whoever owns the
+  stall prop. Small.
+
+## Lane F, 8 December — after shot 12 and the job sheet
+
+- **The phone key should carry more than one badge.** It shows unread
+  messages. It could also show the one thing that is about to cost you
+  money: rent due tomorrow, a Roster shift you are late for. One dot, one
+  colour, the most urgent only. Half a day. It makes the phone the thing you
+  check rather than the thing you remember to open.
+- **A job you can plan for, not only take.** The job sheet says a shift
+  opens at 06:00. It could offer "wake me for this", which is a quest line
+  and a clock mark, not a new system. One day. It turns the board from a
+  menu into a week.
+- **The Work tile should say your standing.** The phone's Work app opens the
+  board; the tile itself could carry "on the books" or "shift at 18:00" the
+  way Messages carries unread. Two hours, all from facts that exist.
+- **The top bar is the heaviest thing between the player and the room.** It
+  is 17% of a 390px screen and it is the founder's own board, so it is not
+  being changed on my judgement — but a version that thins to the three
+  meters while you are walking and fills back in when you stop is worth a
+  look. Half a day, and `docs/screens/landscape/SHOT-12.md` has the frame.
+- **One contact sheet, every screen, one command.** The proof shots are
+  scattered across fourteen lane folders with different naming and, until
+  tonight, different sizes — the work screens had never been shot in
+  landscape at all. A single spec that walks every route at the four playing
+  sizes would have caught that months earlier. One day.
+
+### Lane S, 2026-12-08, second pass: from the proportion audit
+
+- **The crowd has legs and still nothing moves them.** The walk is a bob
+  and a sway applied to one rigid mesh, so ninety-six people cross the
+  road with their feet welded together. Splitting the legs and the arms
+  into their own instanced meshes would let them swing on the phase the
+  renderer already carries, for two more draw calls out of the thirteen
+  spare. Medium, and it is the largest remaining gap between our crowd and
+  anything that looks alive.
+- **The six keepers can be seen but not heard.** Each has three greetings,
+  three haggles and three farewells written in `keepers.ts`, in the game's
+  own voice, and a keeper standing behind a counter says none of them. A
+  line over the head when a player comes within a few metres would cost a
+  billboard and no new content at all. Small.
+- **Twenty-two regulars are waiting on buildings.** `places.json` names a
+  clinic, a bank, a library, a gym, a salon, a watch house and a depot in
+  Market Row alone, each with a named regular and hours. The crowd side is
+  finished for them: a station with a venue behind it grows its keeper and
+  its hours on its own. What is missing is the venues. Large, and it is
+  the district's own roadmap rather than this lane's.
+- **A person behind a counter is drawn to the waist.** A stall is a solid
+  1.5 m box and the keeper stands behind it, so from the playing camera
+  they are a head and shoulders on a countertop. Correct, and it still
+  reads oddly; a counter with a gap under it, or a keeper raised on a
+  step, would fix it. Small, and it belongs to whoever owns the prop.
+- **`HEAD_FRACTION` should govern more than the crowd.** The number is
+  measured off the approved cast and now holds the crowd to it; the same
+  measurement would catch any future character drifting out of our own
+  proportions. Small: one shared constant and one test per figure.
+
+## Suggestions lane, 8 December — after the legs and the rain
+
+Five, with what each adds and roughly how big it is.
+
+- **Footfall on the street, from the stride phase that now exists.** The
+  legs swing off a phase the sim already carries, which means the exact
+  moment a sole lands is known for every person in shot. A soft step on the
+  nearest few, panned and ducked by distance, would make the crowd audible
+  rather than only visible — the thing that separates a street from a
+  diorama. Medium: a gain and a pan on one short sample, driven from the
+  near tier only, and a hard cap on voices so a hundred people are not a
+  hundred sounds.
+- **Puddles that only exist when it has rained.** The weather already
+  decides the sky, the fog, the lamps and now the sound; the paving is the
+  one thing that never gets wet. A handful of flat, instanced dark discs on
+  the kerb line, faded in over the hours after rain, would cost one draw
+  call and tie the whole weather system to the ground the player walks on.
+  Small.
+- **A keeper's line on the street, once a bubble can take its own point.**
+  Blocked on another lane today (see `docs/TODO.md`), but worth naming as a
+  design and not only as a blocker: a keeper should greet you as you pass
+  the counter, not only once you have opened the panel. The cheapest
+  version is one line per keeper per visit, on approach, suppressed while
+  the panel is open. Small, once the anchor can be supplied.
+- **The umbrella test.** If rain now has a sound and a tint, the crowd
+  should answer it with a silhouette: one instanced disc above a share of
+  the people drawn, only in rain, only in the near and middle tiers. It is
+  the single most legible read of "it is raining" at playing distance, and
+  it is one draw call. Small, and it needs the founder's eye on whether
+  raccoons carry umbrellas at all.
+- **A sound budget, written down like the draw-call budget.** There are
+  thirty beds and samples now and nothing says how many may play at once,
+  how loud the sum may get, or what a new one costs the first load. The
+  draw-call budget of 40 has kept the renderer honest for days; audio has
+  no equivalent and is growing. Small: a number in `docs/FEEL.md`, a test
+  over the manifest's total bytes, and a cap in the bus.
+
+## Suggestions lane, 8 December — after the face
+
+- **The townsperson's face panel reads as a mask, not a face.** Seen in
+  `docs/screens/laneS/head-shapes-1440x900.png` now that there is a crop
+  worth looking at: the pale front panel is a flat slab across the whole
+  lower face, and with a nose on it, it reads as something worn rather
+  than as a muzzle. Tapering it, or replacing it with the raccoon's
+  cylinder at a shorter length, would cost nothing and fix it. Small.
+- **The dog's hanging ears hang sideways.** `earDrop` is placed at the
+  same height as the raccoon's side ears and so reads as two tabs rather
+  than as ears that fall. Dropping them below the skull's widest point
+  and leaning them out is three numbers. Small.
+- **A mouth line, for the kinds with a muzzle.** The face now has a brow,
+  two eyes with highlights and a nose, and stops there. One dark slot
+  under the nose would finish it and is twelve triangles. Small, but it
+  wants the founder's eye first: a mouth is the one feature that starts
+  implying expression, and the cast's own art does not draw one.
+
+## Lane F, 8 December — after the forecourt
+
+- **A vehicle you own should be felt in the flat, not only in the garage.**
+  The moment lane W can stand a bought bicycle at the kerb, the HUD's way-out
+  panel should name it: "Your bicycle, at the kerb". Half a day, and it is
+  the difference between owning a record and owning a thing.
+- **A rung you can save towards.** The forecourt says "Short by 1,400 Coin"
+  and offers the Work screen. It could also offer to mark one as the thing
+  you are saving for, and the Wallet could count down to it. One day, and it
+  turns a price into a goal.
+- **Sell one back.** `sellVehicle` exists in the sim and nothing calls it.
+  Two hours of screen for a flow the economy already supports.
+
+## Suggestions lane, 8 December — after the human head
+
+- **The approved roster has no human in it, and the directive requires
+  humans.** All eight T-poses, all three sheets and all four cast images
+  in `docs/refs/characters` are raccoons, while `docs/DIRECTIVE.md` §10
+  names "humans, animals and a diverse wider population". Our human head
+  is therefore invented from our own body rules rather than matched to
+  approved art, and that gap should be closed by the founder, not by us:
+  one sheet of three or four human neighbours in the cast's own style
+  would give this lane the same authority `HEAD_FRACTION` has. Small for
+  him, and it unblocks every human we build after this.
+- **Hair that varies.** Every human in the city now has the same haircut,
+  because hair is one pair of shells on the shared head. Two or three
+  hair shapes, chosen by the same roll that picks skin, would cost one
+  draw call each — which the budget cannot spare today and might after
+  the vehicle catalogue lands. Worth costing before it is wanted.
+- **Clothes that say what somebody does.** The coats are ten flat colours.
+  The keepers already have names and hours; an apron on a grocer and a
+  high-visibility coat on a rider would be the same instanced body with a
+  second colour band, and would make the street legible rather than
+  merely populated. Medium, and it wants a draw-call decision first.
+- **The street now reads as a city, and that changes what the crops should
+  show.** `afternoon-844x390.png` is the first frame where the pavement is
+  people with a raccoon walking through it rather than a crowd of copies.
+  It is worth putting that frame in front of the founder beside the one
+  from this morning: it is the clearest evidence we have that §1.1 of the
+  directive has actually landed, and it costs nothing to show.
+
+## Suggestions lane, 8 December — two things priced, not built
+
+Asked for by the coordinator: cost them first, bring the number, do not
+build. The headroom they are measured against is **32 draw calls by day
+and 33 at night, of 40** (`docs/screens/laneS/cost-844x390.json`), and
+the standing rule is that anything taking us past 36 goes to him first.
+
+**The rule these numbers come from, measured three times, not assumed.**
+Batching is by geometry *and* material together, so one `InstancedMesh`
+is one draw call however many people are in it. The townsfolk's head
+mesh cost exactly one (23 to 24), the dog's head exactly one (27 to 28),
+and the four limb meshes exactly four (28 to 32). And an *optional* part
+costs the same one call for the whole city rather than one per wearer:
+the raccoon mask is a single mesh scaled to nothing for everybody who
+does not wear it (`apps/client/src/world/life/Crowd.tsx`, the mask band
+and its `scale.set(0, 0, 0)`).
+
+### Hair that varies — **one draw call, and it buys more than a haircut**
+
+Hair is merged into the human head geometry today, so it is free and it
+is the same hair on every person in the city. Worse, and this is the
+part worth knowing: its colour is a *shade of the one instance colour*,
+so hair can only ever be a darker version of that person's skin. There
+are no fair-haired people and no grey-haired people in this city, and
+there cannot be while the hair lives in the head.
+
+Moving hair into its own instanced mesh costs **+1 draw call: 33 by day,
+34 at night**, and buys two things at once —
+
+1. **Hair colour independent of skin**, for every human, because that
+   mesh gets its own `setColorAt` per person. This is the bigger half,
+   and it is the half that is invisible in a cost table.
+2. A second silhouette costs **+1 more** (34/35), a third +1 again
+   (35/36, which is the line).
+
+So the answer to the question as asked: **one extra shape, not four** —
+and the first one is worth taking even if we never add a second style,
+because it unlocks hair colour. About 120 triangles a head, unchanged.
+
+### Clothes that say what somebody does — **one draw call for all of them**
+
+Same trick, and it prices better than it sounds. A single garment mesh —
+a tabard, the simplest shape that reads as worn — is **+1 draw call for
+the whole city**, scaled to nothing for anybody not working, and it
+carries its own per-person colour. So a grocer's apron, a rider's
+high-visibility coat and a depot worker's overall are **the same mesh in
+three colours**, not three meshes. Roughly 40 triangles a wearer.
+
+A second silhouette (a coat with sleeves, say) is +1 again.
+
+**Together, hair and one garment layer: 34 by day, 35 at night, of 40**,
+leaving five for the vehicle catalogue — inside the line, but it is the
+coordinator's call, and the catalogue should probably state its own
+number first, since fourteen kinds is the larger claim on the budget.
+
+**The caveat worth saying out loud.** A mesh scaled to nothing still
+costs an instance-matrix write per person per frame. That is CPU, not a
+draw call, and the mask has been paying it for every citizen in the city
+since the kinds were written, so the shape of that cost is already known
+and is not what moves the frame.
+
+---
+
+## Lane S, 8 December — five, off the back of the garment and the props
+
+Written after the work garment landed and after every prop on the pavement
+was measured against the crowd. Each one says what it adds and roughly how
+big it is. Nothing here is started.
+
+### 1. The whole kit measured, not just the furniture — **medium**
+
+`apps/client/src/world/streetProps.test.ts` measures the bench, the bin,
+the planter and the street stall against the cast, and all four were
+wrong, three of them badly. **Nothing has yet measured a building.** Door
+heights, shopfront glass, kerb height, the awning over a shop, the sign
+band, the railing, the step up to a door: every one of those is a number
+somebody chose, and a door a raccoon cannot walk through is the same class
+of fault as a bench nobody can sit on. The method is already written and
+costs nothing to extend — the same ratio arithmetic against a 1.70 m
+adult, read off the parts the kit actually builds. Adds: the first honest
+answer to the founder's acceptance question about whether buildings and
+characters are correctly proportioned.
+
+### 2. The crowd carries what it just bought — **+1 draw call, small**
+
+`docs/FEEL.md` §3 says a carried thing is in the hand, and it is built for
+the player. On the street it is not: somebody reaches the front of a queue,
+is served, and walks away with empty paws. One instanced mesh — a bag, the
+simplest shape that reads as carried — parented to the walk and worn only
+by people who have just been served, is **one draw call** by the same
+arithmetic as the garment, and zero when nobody is carrying. It also makes
+the queue mean something to a player watching it, which is the cheapest
+"the world is alive" there is.
+
+### 3. Compact the mask mesh too — **tiny, and it gives a call back**
+
+Hair and the work garment are written compactly, so they cost nothing at an
+hour when nobody wears one. The raccoon mask band is still written at every
+person's own index and scaled to nothing for the rest, which means it costs
+a draw call on a street with no raccoons on it and an instance-matrix write
+per citizen per frame either way. Same change, a few lines, and the
+measured budget gets the call back wherever the crowd is all townsfolk.
+
+### 4. A leg that bends, so sitting reads as sitting — **medium**
+
+The crowd's legs are rigid, which is why sitting has always been a cheat: a
+lean and a settle. Now that a seat's height travels with the person, the
+honest version is reachable — a second leg geometry with the shin split
+from the thigh, swapped in for the seated, which is **+2 draw calls and
+only while somebody is sitting** if it is written compactly like the
+garment. It would also give the walk a knee, which is the single biggest
+remaining tell that these are instanced boxes.
+
+### 5. A guard against the bug that ate the hair — **small**
+
+The hair work shipped, typechecked, tested green and rendered nothing,
+because the mesh was added to the component and left out of the loop that
+publishes instance counts. `CROWD_MESHES` and a `satisfies` check fix it
+for the crowd. The same shape of bug can happen in any instanced renderer
+we have — the fleet, the kit, the lamps. A tiny lint rule, or a shared
+`publishCounts` helper every instanced renderer calls, would close the
+class rather than the instance. Worth doing before the next lane adds a
+mesh.
+
+### 6. The raccoon in the crowd is not the raccoon you play — **small, but it is a decision**
+
+Measured, not guessed. The playable raccoon's height is fixed by the model
+contract at **1.10 m** (`CHARACTER_HEIGHT_M`,
+`apps/client/src/scene/normaliseCharacter.ts:16`). The raccoon kind in the
+crowd is the figure in `body.ts` at `heightScale: 1`
+(`packages/content/src/city/crowd.ts:631`), which is `headY + headRadius` =
+**1.19 m**. So every raccoon on the pavement stands 8% taller than the
+raccoon the player is, and they are supposed to be the same animal — the
+one comparison a player makes without being asked, because their own
+character is in the frame beside them.
+
+The fix is one number (`heightScale: 0.92` on the raccoon kind) and it
+would ripple through every ratio the crowd is measured by, which is why it
+is not done here: it changes what the founder sees and the spec does not
+settle which of the two heights is right. **Either the crowd raccoon comes
+down to 1.10 or the player's contract goes up to 1.19** — but they should
+not be two different animals.
+
+---
+
+## Lane W, 8 December: five from wiring the drive up
+
+### 1. The horn, and a car that is heard before it is seen — **small**
+
+A car now moves under a player's thumb and makes no sound at all. The street
+already has a sound layer and the fleet already knows every vehicle's speed.
+An engine note pitched to speed, a door that shuts when you get in, and a
+horn on a button would do more for "it feels like a real car" than any
+geometry would. Half a day, no draw calls, and it is the one sense the drive
+is currently missing.
+
+### 2. Traffic that reacts to the player's car, not only to raccoons on foot — **medium**
+
+`stepTraffic` gives way to `walkers`, and the driven car is written into that
+list, so other vehicles already slow for it — but as if it were a pedestrian
+in the road. A car waiting at a junction for the player, and a player who has
+to wait for a gap, is the difference between a road and a track. The rule is
+in `packages/sim/src/transit/traffic.ts` and it is a lane-occupancy test, not
+a physics problem.
+
+### 3. Park where you left it, for good — **small, needs lane F's nod**
+
+Today a parked car survives the session and not a reload: `OwnedVehicle`
+carries `keptAt: 'home-kerb'` and nothing finer. A `leftAt` pose on the
+record, its zod schema, and a `parkVehicle` rule in the sim would make it
+permanent. It touches the garage record lane F's forecourt reads, so it is a
+contract note rather than a silent change.
+
+### 4. A passenger seat, and a roommate who asks for a lift — **medium**
+
+`seatSpot` already takes a side and a two-wheeler already has none. One more
+seat is one more rest frame, no geometry at all, and it turns driving from a
+solo verb into a social one: *"drop me at the market"* is a quest, a fare and
+a reason to own the bigger car.
+
+### 5. A camera that frames the road, not only the car — **small**
+
+The drive camera runs ahead of the car in proportion to its speed, which is
+right. The next notch is a slight drop in pitch at speed, so a fast car sees
+further down the Row and a parked one sees the pavement it is parked at. It
+is two numbers in `DRIVE_VIEW` and a blend in the rig, and it is how a
+driving camera reads as a driving camera rather than a follow camera.
+
+## Lane F, 8 December — five off the back of the contextual panel
+
+### 1. An action queue, the one idea the directive singles out — **medium**
+
+`docs/DIRECTIVE.md` §2A names it: *"the single most transferable idea: an
+action queue."* The panel is now the one place verbs are chosen, so the
+queue has somewhere to live for the first time. Tapping a second row while
+one runs would add to a queue rather than be refused with "Busy right now",
+the panel would draw it as two or three small rows under the ring, and any
+of them could be dropped. It is one array in the sim's side of the seam and
+one list in the panel; today a player who taps a second thing is simply
+told no.
+
+### 2. The panel on the street: counters, the lift, and the ways out — **medium**
+
+Contract §6 steps 6 and 7. `CounterPrompt` and `LiftPanel` are lane W's own
+controls with their own shapes, and a shop counter is the most obviously
+contextual thing in the game. Once places arrive as targets with their
+hours, "Order a drink — shuts at six, opens at eight" is a dimmed row with a
+reason on it rather than a control that vanishes, which is what teaches a
+player the city has a clock.
+
+### 3. Two of a thing, named apart — **small**
+
+The flat has two plants and two pairs of slippers and the panel collapsed
+the duplicate rows, because two identical lines read as a bug. The better
+answer is upstream: a target that says *which* one — "the plant by the
+window", "the one on the sill" — the way the ways out name where a door
+leads. It is a line of data per object on lane W's side and nothing at all
+on mine.
+
+### 4. A reason you can act on, not only read — **small**
+
+A refused row carries its sentence: "You are 40 Coin short", "Too tired for
+that." The forecourt already does one better and offers *Find work and come
+back* under its refusal. The panel should do the same: a purse refusal
+offers Work, a need refusal offers the thing that fixes the need. The
+routes all exist; it is a map from refusal kind to destination, and it is
+the founder's rule about dead controls taken one step further.
+
+### 5. The wheel, honestly reconsidered — **small, needs a decision**
+
+The radial wheel finds the nearest thing that cooks, cleans or rests. The
+panel now lists those things by name, with their state and their reasons.
+The wheel is a rung of the 390-pixel ladder spent on a worse version of the
+panel's job, and the ladder is why the panel gets one row on a phone rather
+than three. I am not touching it — it changes what the founder sees — but
+it is the single biggest thing standing between the panel and the budget
+the contract wanted.
+
+---
+
+## Lane W, 8 December: after measuring a seated raccoon
+
+### 1. A `sit-chair` clip with the knees forward — **medium, needs the rig**
+
+Measured off the rig in a browser: through the whole generated `sit` clip
+the hips are held 0.227 m above the raccoon's own origin and the toes stay
+**behind** the hips, not in front of them. That is a squat, not a sit. With
+the seat geometry corrected he now sits on the chair with his legs hanging,
+which reads right from the flat's camera and thin at the closest zoom:
+there is no thigh and no knee in the silhouette. A second clip — hips level,
+knees forward, shins down — would finish it, and `restClip.ts` already has
+the machinery to hold a named span of a clip. Lane S has the same finding
+from the other end ("these legs do not bend").
+
+### 2. The sofa's back is taller than a seated raccoon — **small**
+
+Seated correctly, his shoulders are at about 0.85 m. The sofa's backrest top
+is 0.88 m and the flat's camera looks down over it, so a raccoon sitting on
+the sofa is a pair of ears above a red wall. The honest fixes are to lower
+the backrest to about 0.72 m, or to let the camera ease a few degrees round
+when the player sits with their back to it. The fix that is **not** allowed
+is floating him up again, which is the bug the founder photographed.
+
+### 3. Seat anchors on the furniture that has none — **small**
+
+Chairs and stools get an anchor derived from their footprint; everything
+else with a `sit` verb gets nothing and falls back to the standing point in
+front of it. The sofa's three are authored by hand in `flat-3b.ts` and are
+the only authored ones in the flat. A bench, a bed edge, a balcony rail or a
+step is a line of data each, and each one is somewhere a raccoon can be seen
+to rest rather than hover.
+
+### 4. A proof page for poses, beside the references — **small**
+
+`docs/screens/sitting/` now holds eight frames nobody will ever find again.
+One markdown page per pose, with the frame, the measured numbers under it
+and the reference it is matched against, would make the next lane's "is this
+right?" a thirty-second question. The measuring is already in `perfStats`
+and the spec; only the page is missing.
+
+### 5. Name a duplicate rather than drop it — **small, revisits lane F's idea 3**
+
+Two plants in reach now collapse to one row, because the balcony alone has
+four of them and no qualifier the data can produce would tell them apart.
+If per-object names were authored — "the tall plant", "the one on the sill"
+— the collapse could keep both rows honestly. That is a line of copy per
+duplicated object in `flat-3b.ts`, and it should be a decision rather than a
+default: a choice between two rows is only worth offering if the player can
+tell what they are choosing between.
+
+---
+
+## Lane L, the living room against prop sheets 08, 09 and 10 — 8 December
+
+### 1. Two prop kinds the sheets have and the flat does not — **medium**
+
+Sheet 09 draws a speaker set and sheet 08 a chest of drawers; both would
+land in a room we already own. They are not geometry work, they are data
+work: a new `ObjectKind` is a line in `packages/content`'s union, a builder,
+a registry entry and somewhere in `flat-3b.ts` to stand. Nothing on either
+sheet needs a colour the palette does not already have, so both are free in
+draw calls. I did not add them in this pass because placing furniture in
+the flat is the content lanes' call, not a geometry lane's.
+
+### 2. A material-group budget, enforced, not remembered — **small, now half done**
+
+`apps/client/src/scene/props/materials.test.ts` counts what the flat's props
+cost to draw — distinct surface/colour/opacity groups, which is exactly what
+`mergeParts` batches on — and holds it at 48. The street has no equivalent,
+and `docs/GRAPHICS.md`'s "24 by day, 26 at night" is a number somebody
+measured by hand once. The same twenty-line test over the district kit would
+stop the next lane spending a draw call by accident.
+
+### 3. The screenshot specs should record the before, not just the after — **small**
+
+Four `*-shots.spec.ts` files now write a `cost-*.json` beside their frames,
+each with a ceiling hard-coded from a measurement taken in a different week.
+If the number were written to the file as `{ before, after }` by a spec that
+reads the previous JSON, a regression would be visible in the diff instead
+of only in a failing assertion nobody can date.
+
+### 4. Leaves sway; nothing else in the flat moves — **medium**
+
+The `leaf` surface drives a sway shader, and the rebuilt plant now has nine
+leaves and a crown on it, so the flat finally has a prop with life in it.
+Curtains are on the same surface. The things that should move and do not:
+the washing heaped over the basket, the pages of an open book, a mug's
+steam. Each is an existing part moving to the `leaf` surface, which costs
+one draw call per colour that is not already on it — so it is worth doing in
+one pass rather than one prop at a time.
+
+### 5. The sofa is still the flattest thing in the room — **small, blocked**
+
+It is the largest object in the frame and the camera sees its back. The arms
+now have a pad in the lighter red, which is as far as this lane could go
+without touching the backrest, whose height is the founder's open decision.
+When that decision lands, the back wants the same treatment the arms got: a
+cushion line in the lighter red, so it reads as upholstery and not as a
+painted wall.
+
+## From lane P — the platform, 8 December
+
+### 1. An offline screen in the game's own art — **small**
+
+There is now a service worker, so an installed copy opens with no network
+and gets as far as the boot screen before the server lookup fails. The
+honest next step is a card that says the flat is unreachable and offers a
+retry, in the same chrome as the rotate card. Perhaps a dozen lines, and it
+is the difference between "the game is offline" and "the game is broken".
+
+### 2. Offer the install, rather than waiting to be installed — **small**
+
+Chrome fires `beforeinstallprompt` and we drop it. Caught and stashed, the
+title screen could carry a quiet "Add to home screen" next to SETTINGS that
+only appears where the browser says it is possible. It is the single
+cheapest thing that turns a link into an app on someone's phone.
+
+### 3. A screen that keeps the phone awake — **small**
+
+`navigator.wakeLock` on entering the flat and released on leaving it. A
+life sim has long stretches where nobody touches the glass, and a phone
+that dims mid-chore is the most avoidable interruption on the list.
+
+### 4. Measure the frame rate somewhere with a GPU — **medium**
+
+Everything in `perf/` is written against a frame rate nothing in this
+container can produce, so the quality ladder's drop step has never once
+been seen to fire. A single smoke job on a runner with a real GPU, writing
+`fps` and `dpr` from `__roomatePerf` to a file, would turn §3's performance
+line from an intention into a measurement.
+
+### 5. Teach the title screen to be short — **small**
+
+The overflow lane P found is one symptom of a general thing: screens are
+laid out as a centred column and a landscape phone is 390px tall. A
+`useIsShort()` variant of the title layout — two columns, art beside the
+buttons — would fix it properly rather than by shaving a row off.
+
+## 8 Dec 2026 — Lane G, from the §13 game-feel audit
+
+### 1. Slow him into a hard turn — **small**
+
+`stepMovement` keeps full speed through a 180°, so reversing at a run draws
+a wide arc before the body comes round. Scaling the target speed by how
+closely the heading already matches the stick (a floor of about 0.4, so he
+never stalls) tightens that into the turn a player expects. It is a feel
+change, not a bug fix: it should be judged on a phone, beside the current
+build, before it ships.
+
+### 2. The camera looks a little ahead of a run — **small**
+
+The follow is a pure deadzone today: the raccoon is always in the middle.
+Pushing the look point a fraction of a second along his heading while he is
+running gives the frame somewhere to go and is most of what makes a chase
+camera read as a chase camera. Half a metre at run speed, eased, nothing at
+a walk.
+
+### 3. Sync the stride across walk and run — **medium**
+
+Breaking into a run restarts the run clip at frame zero, so the stride jumps.
+Normalised phase sync is the usual answer, but our walk clip is 4.17 s and
+the run 0.70 s: unless each is a whole number of strides, matching fractions
+matches nothing. The honest version is to measure the stride count of each
+generated clip once, store it beside `walkClipSpeed` in `packages/content`,
+and sync on strides rather than on fractions.
+
+### 4. A step on the stairs, a scuff on a turn — **small**
+
+Footsteps are one sample per surface per gait. A scuff on a hard turn and a
+different sample for the first step out of a stand would do more for the
+sense of weight than any further work on the clips themselves.
+
+### 5. A frame-rate harness that does not need a GPU — **medium**
+
+Every ease in the client is `1 - exp(-delta / time constant)`, which is only
+frame-rate independent if nothing reads a raw delta. That is checkable
+without a GPU: drive the client's frame loop from a fake clock in a test and
+assert the same second of easing lands in the same place at 15, 30 and 60
+frames a second. `drawnFollow.test.ts` does it for one function; the camera
+rig and the rig's lean deserve the same.
+
+---
+
+## Lane M, the dirty flat — 8 December
+
+### 1. A chore that clears the thing you are standing in front of — **medium**
+
+The ten mess states are keyed to one number, so doing the washing up raises
+cleanliness and, somewhere above 70, the dishes vanish from the sink. It
+would read far better the other way round: `sink-wash-up` clears
+`mess-dishes` itself, `bins-out` clears `mess-bin` and `mess-rubbish`, and
+cleanliness is what decides when they come *back*. One field on the chore
+definition and a small set of cleared ids in the household state.
+
+### 2. A breakage system to switch the five faults on — **medium**
+
+A cracked pane, a burst pipe, a snapped chair leg, a blown bulb and a tap
+that will not stop are built and placed and wired to a set of fault ids
+nothing fills. What is missing is the thing that breaks them: an event in
+`packages/sim/src/events` that picks a fault on a bad roll, a repair
+interaction that clears it, and a cost in the jar. The art is done; the rule
+is a day's work.
+
+### 3. Mess that appears where it was made — **small**
+
+Every state stands at a fixed spot. The spill is always on the same square
+metre of rug. One line of seeded choice per state — two or three candidate
+spots in `MESS_STATES`, picked by the sim's own RNG at the start of a run —
+would stop a second playthrough looking identical without costing a frame.
+
+### 4. A chore gives the mess a shove before it goes — **small**
+
+Mess appears and disappears between two frames. A half-second scale-down and
+a puff of the existing dust motes when a state clears would make a chore
+feel like it did something. `SceneLife` already has the motes.
+
+### 5. Grubbiness on the floor itself — **medium**
+
+Fifteen objects is a flat with mess *in* it. The flat is not actually
+dirtier: the boards, the tiles and the worktops are the same colour at 10
+cleanliness as at 100. A single translucent grime decal per room, its
+opacity driven by cleanliness, would do more than another five props — at
+the cost of one draw call per surface it is painted on, which is why it is
+not in this lane.
+
+---
+
+## Lane W — what a raccoon wears, 8 December
+
+### 1. The wardrobe cannot show a single garment — **small, and blocking**
+
+`WardrobeScreen.tsx` lists `wearablesForSlot(slot)` and then resolves each
+one through `SHOP_ITEMS.find(...)`, dropping anything the corner shop does
+not stock. Every garment lives in `packages/content/src/catalogue/`, not on
+the shop's shelf, so the Body and Legs tabs are empty however much clothing
+the player owns — the Pockets screen is the only way to put a coat on. The
+fix is one line of resolution (`buyable(id)` already answers for both lists)
+plus `wearablesForSlot` reading the catalogue too. **The screen is another
+lane's file, so this was written down rather than made.**
+
+### 2. The shop has no icon for a garment — **small**
+
+`ShopItemDef['icon']` is a closed union and `screens/parts/itemIcons.tsx`
+maps it with an exhaustive `Record`, so adding `shirt`, `trousers`, `hat`,
+`scarf` or `vest` to the union fails the build inside a screen. Until those
+five names exist, no garment can be sold over the corner-shop counter — only
+through the catalogue. Lucide has `Shirt`, `Tally1`, `HardHat` and friends.
+Owner: the screens lane.
+
+### 3. The outfit is stored twice and can disagree — **small**
+
+`profile.outfit` is persisted, and `outfitFrom(things)` derives the same
+answer from the worn lines. The flat reads the second, the wardrobe's stage
+reads the first, and only `putOn` writes both — so a save written any other
+way shows a dressed raccoon in the flat and a bare one in the wardrobe. One
+of them should be derived at read time.
+
+### 4. Garments do not follow the arms or the legs — **medium**
+
+A worn thing copies one joint. A sleeve therefore hangs from the shoulder
+and stays there while the arm swings, and a trouser leg follows the hips
+rather than the knee. It reads at the game camera and it does not read in a
+close-up. Binding a garment to two or three joints — shoulder and elbow,
+hip and knee — would cost one more matrix per limb and no draw calls.
+
+### 5. Weather should choose the coat — **medium**
+
+Fifteen garments exist and nothing in the game has an opinion about which
+one. A raincoat in the rain, a puffer on a cold morning, a hi-vis on a work
+shift: a small rule in `packages/sim` that suggests a garment the player
+already owns, and a line of speech when they ignore it, would turn a
+wardrobe into a reason to own two coats.
+
+## Lane V, 8 December: the street's furniture and the fleet
+
+### 1. Draw the ground and the streaming kit in one group — **small**
+
+`DistrictView.tsx` builds two batch maps and renders both. Any batch used
+in both — `chunk`, `blob`, `roof` today — is two `InstancedMesh`es and two
+draw calls for one shape and one material. Grouping the ground's instances
+into the streaming map before `groupBy` would hand back three of the forty
+calls immediately, and the street is at 39 of 40 at night. It is a dozen
+lines in one file and it is the cheapest call on the board.
+
+### 2. The street lamp's head is a lump of dough — **small**
+
+The lamp fitting is the district's twenty-faced blob left round, and close
+to the camera it reads as a dumpling on a pole; the emissive pane under it
+reads as a yellow card floating in the air. Both are in
+`docs/screens/street/night-market-stalls-1180x820.png`, bottom left. A
+squashed blob and a shade that meets the pane would fix it in the batches
+that already exist.
+
+### 3. People walk through parked cars — **medium**
+
+`docs/screens/street/day-market-stalls-844x390.png` has a townsperson
+standing inside the flank of a parked saloon. The crowd's walk does not
+know the fleet is there. A parked vehicle is a rectangle the crowd could
+avoid for the cost of one test per person per step.
+
+### 4. A night fleet, for free — **small**
+
+`PER_VEHICLE.lamp` is four and all four are lit by the sun. At night the
+head lamps should carry the emissive the shop windows already use, which
+is a colour change on instances the fleet is drawing anyway. Headlamps
+coming on at dusk is the single cheapest piece of life the Row can buy.
+
+### 5. Shoot the street against a frozen client — **small**
+
+Five of nine attempts at these frames died because another lane saved a
+file and the shared dev server reloaded the page mid-walk. `?at=` is
+dev-only, so a production build cannot stand in. Making `?at=` survive a
+build behind a flag, or giving the shot specs their own Vite server on
+their own port, would make every lane's street proof repeatable.
+
+## Lane 1 — world and gameplay, 9 December
+
+### 1. Wire `respondTo` into the greeting the player already has — **small**
+
+`greetablesInRange` finds who you can say hello to and the client answers
+with `GREETING[id]`, one fixed line per character forever. Replacing that
+one lookup with `respondTo` is a few lines on the server and it is the
+whole difference between a flat where three raccoons say the same thing
+every time and a flat where the Hustler gets shorter with you each time you
+leave a plate out. Everything behind it is built and tested.
+
+### 2. A favour path, so `addFondness` is ever called — **small**
+
+`agents.ts` records a grievance when somebody leaves a mess. It has no
+mirror for somebody clearing one. The same few lines, inverted, at the
+point where a raccoon finishes a `tidy` on an object another raccoon made
+dirty: that is the one write that turns fondness from a type into a
+feeling.
+
+### 3. The pair-anchor head turn wants a bone, not a facing — **small**
+
+`pairAnchors` hands back a `headTurn` in radians, and nothing reads it. The
+machinery is already there: `GESTURE_POSES` bends `mixamorig:Neck` and
+`mixamorig:Head` off whatever clip is playing, at no draw-call cost. A
+three-quarter body with the head turned to the partner is the difference
+between the reference frames and two raccoons facing a wall.
+
+### 4. A reason for the *player's* own raccoon, on the pause screen — **medium**
+
+`reasonFor` reads a goal, meters, grievances and company. The player's
+raccoon has all four. A line on the pause or recap screen — "you spent
+Tuesday avoiding the sink" — is the same function pointed the other way,
+and it is the cheapest piece of writing in the game.
+
+### 5. Watcher reactions want the `notice` gesture they already have — **small**
+
+`noticeOf` in `gesture.ts` already turns a raccoon towards something that
+happened near it, and `watcherRing` already picks who should be watching
+and from where. Joining them is one call: the ring stands, and every
+watcher's head comes up at the moment the performer starts. Lesson 2 of the
+references is this pair of functions and nothing else.
+
+## 2026-12-09 — Lane X (frontend and social experience)
+
+### 1. The chip stack beside a pair, once there is anything to say — **medium**
+
+Lesson 8 of the experience references, and the right shape: choices as a
+short vertical stack of world-anchored pills beside the two characters,
+never a sheet. It is **not built**, and deliberately: `greetTarget` in
+`packages/sim/src/interact/targets.ts` gives a roommate exactly one action,
+"Say hello", and only until you have met them. A stack of one chip that
+then empties is a door onto nothing, which `docs/FEEL.md` §10 forbids. The
+moment a second social verb exists, this is a day's work: the projector,
+the anchor registry and the clearance rule are all already in place, and
+`hud/ReactionLayer.tsx` is the pattern to copy.
+
+### 2. Reactions should answer the sim's own events, not only speech — **small**
+
+`hud/reactions.ts` raises a watcher's mark off a spoken line, because a line
+is the only social event the store publishes. The sim lane has since landed
+`watcherRing` and `reasonFor` in `packages/sim/src/ai/`. A performer event —
+somebody starting an activity others can see — would let the ring that
+*stands* and the marks that *float* be the same moment, which is lesson 2
+and lesson 1 together rather than separately.
+
+### 3. Every screen's own stylesheet should ask its panel, not the window — **medium**
+
+`.panel` and the shell's `.inner` are container contexts now, and the
+wardrobe uses them. Forty-odd `@media (min-width: 768px)` rules remain in
+`apps/client/src/screens/**`, and every one of them fires on a phone held
+sideways, which is 844 pixels wide. They are not all wrong — some of them
+really do want the window — but each one is an unasked question. A sweep,
+screen by screen with a frame at 844x390 beside it, would close the bug
+class the coach mark and the wardrobe rail both came out of.
+
+### 4. The wool jumper swallows the head in the wardrobe preview — **small**
+
+Visible in `docs/screens/wardrobe/legs-tab-1440x900.png`: the body garment
+reads as a barrel that covers the raccoon's chin and part of his muzzle at
+preview scale. The shape is `scene/garmentShapes.ts`, which belongs to the
+wearables lane, so it is logged rather than touched.
+
+### 5. The slot chips scroll with no sign that they do — **small**
+
+The wardrobe's seven slot chips overflow a narrow panel and scroll
+sideways. Nothing says so: on a landscape phone the last chip is simply cut
+by the panel edge, which reads as a bug rather than as a rail. A fade at the
+cut edge, or the half-chip peeking that the tabs already almost do, is a
+few lines and it is the same pattern every horizontal rail in the game will
+want.
+
+---
+
+## Lane: Market Row as a place, 9 December
+
+### 1. The night street has nobody on it — **medium**
+
+Measured, not felt: stepping the crowd headless at half past nine with the
+viewer at the market hall puts **sixteen** people inside thirty metres, of
+whom fourteen are walking and two are sitting. No queue, no counter, no
+pair. Every venue on the Row but the corner shop has shut, and the two
+night roles are low weight on purpose (`CROWD.population` notes), so the
+night is empty by construction. The references do show long gaps at
+night — but they also show the one lit thing with people round it. One
+venue that trades late, with its own keeper and its own reason, would
+carry the whole hour. It is content, not engine: a venue row, hours, a
+keeper and a stall.
+
+### 2. Nobody sits where the camera can see them — **small**
+
+Seventy-two bench stations stand on the Row, and sitting is a near-tier
+decision with a budget of twenty-four minds, so the number of people
+sitting in any one frame is bounded by how many benches are inside the
+near radius — which on the market frontage is none. Benches are placed by
+density round every block; the Row's own frontage has none authored. Two
+benches and a planter placed deliberately on the market frontage would
+put a sitter in the demo frame for no draw call at all.
+
+### 3. The ground's instances could hand back three draw calls — **small**
+
+`DistrictView` groups the static ground (`streetParts` + `streetFurniture`,
+**4,086 instances**, measured) separately from the streamed parts
+(**7,812**), so every batch present in both is drawn twice. Merging them
+before `groupBy` returns three calls. It is not free: the merged lists are
+rebuilt whenever a block changes tier, so the ground's 4,086 matrices and
+colours would be re-uploaded during a walk rather than once at load — a
+third more upload work at exactly the moment a player is moving. Worth
+doing when something actually needs the headroom; the street measures 37
+by day and 39 at night against 40, so nothing does yet.
+
+### 4. A stall should sell what it is selling — **small**
+
+The four counters are bare boards. Each stall already names its items, and
+the flat's prop lane has code-geometry crates, tins and jars. A handful of
+boxes on each counter, coloured from the stall's own palette, is one more
+reason to walk up to it and costs matrices only — the `stall` part is
+already a `chunk`. It is also lesson 3: a place is converted by its props.
+
+### 5. The crossing has no reason to be crossed — **medium**
+
+The Row has a zebra crossing with traffic that gives way, and nothing on
+the far pavement a player wants. The far side is facades. One venue door
+opposite the market — anything, a launderette with a keeper — would make
+the crossing a journey instead of paint, and it is the cheapest way to
+make the Row feel like two sides of a street rather than one frontage and
+a backdrop.
+
+---
+
+## 9 Dec 2026 — the presence lane, after the camera experiment
+
+Five, in the order I would take them.
+
+### 1. The street should rest where the flat rests — **small**
+
+`StreetScene.tsx` asks the rig for `zoom="wide"`, so Market Row rests at the
+building stop, 17 m, and the raccoon is **9.1%** of a landscape phone there
+— worse than the flat has ever been, and measured, not guessed
+(`docs/screens/presence/before-11-standing-street-844x390.png`). The fix is
+one number: `CAMERA.distanceLandscapeWide` 17 → 12, which still frames
+16.4 m and so still shows the whole 12 by 9 m flat at the dollhouse stop,
+and takes the street to 12.9%. Not taken in this lane because it re-frames
+every shot the street lane is taking right now.
+
+### 2. The raccoon is 1.1 m in a flat built for someone 1.75 m — **large, needs the founder**
+
+Measured off `flat-3b.ts`: door 2.1 m, wardrobe 2.0, sink 0.95, counter
+0.92, table 0.75, sofa cushion 0.66. A character those props were drawn for
+is about 1.75 m tall. Ours is 1.1, so his hip is below the cushion he is
+meant to sit on and the worktop is at his chin. That is half of why he
+reads as small, and no camera fixes it. It is an art-direction decision
+(GRAPHICS.md §0) and it is bigger than it looks: the arm of the experiment
+that raised him to 1.5 m made him visibly taller than the townspeople,
+because `CROWD_LOOKS.height` is a separate scale that would have to move
+with him. Either raise them together or lower the furniture; do not do one.
+
+### 3. A framing that keeps the roommates in it — **medium**
+
+The resting camera came in by three metres, and the price is that fewer
+characters are in one frame: `after-09-group-844x390.png` has only the
+player where `before-` had two. The offscreen markers already point at the
+others, so nothing is lost — but a social game wants its cast in shot. A
+soft widen while two or more raccoons are within a few metres, eased on the
+same clock as the chore push-in, would do it without a second camera.
+
+### 4. Make the ten moments a kept spec, not a lane's tool — **small**
+
+`tests/e2e/presence-shots.spec.ts` photographs the founder's ten moments
+with the camera distance and draw calls beside each one, and it is the only
+thing in the repository that can answer "is he big enough yet" with a
+number. It belongs in whatever runs before a visual review, the way
+`landscape-shots.spec.ts` does.
+
+### 5. Two specs still photograph a game we stopped shipping — **small**
+
+`cameraLadder.test.ts` works at 390/844 and lists its sizes portrait-first;
+`palette.test.ts` carried a comment explaining the close framing in terms of
+a tuning done at 390x844. Both predate the move to landscape on
+2026-12-08. The comment is rewritten; the aspect constants are not, and
+until they are, a test can pass on a screen nobody plays on.
+
+## 90. A night at The Long Night (medium)
+
+The venue is built and empty. Give it an evening: the stage lights come up
+at nine, a handful of raccoons drift in from the square, the jukebox picks
+a track, and the pool table has a queue. It needs the crowd system to know
+about indoor venues, which it does not yet. This is the one thing that
+turns the room from a set into a place.
+
+## 91. Sit, play, and order (small)
+
+Forty new prop kinds landed as scenery because `interactions.ts` was being
+edited elsewhere. The bench, the banquette, the armchairs and the beanbags
+want `sit`; the pool, foosball and darts tables want a `play` verb with a
+short loop and a score; the bar wants `order`. Each is a few lines of
+content against machinery that already exists.
+
+## 92. The square as the meeting point (small)
+
+The square is seventy metres west of the front door and nothing sends you
+there. Make it the default rendezvous: the roommate who is out is "at
+Fairlight Square", chores and jobs post there, and the bandstand runs
+something on an hour. Costs one line of content per hook.
+
+## 93. A market day on the square (medium)
+
+The stalls kit already exists on the Row. Once a week, fill the square's
+apron with it: six stalls, a crowd, and prices a little better than the
+shop. Reuses the stall props and the crowd, adds a day-of-week rule.
+
+## 94. The arch means an entrance (small)
+
+The gateway arch reads well but stands on the pavement doing nothing.
+Put it on the path the player walks in on and the square gains a threshold
+— a small camera ease as you pass under it would sell the arrival.
+
+## 95. A resting-framing rule for every scene, not just the two we have (small)
+
+`CAMERA_READABILITY.minRestingFraction` now holds any scene that names a
+zoom to a rung the raccoon is still the subject of. Three places still name
+a framing without going through it: the dev `?zoom=` override, the camera
+views in Settings, and anything a future interior passes. A single
+`restAt={...}` prop on `CameraRig`, with the rule applied inside it, would
+mean a new place cannot be built with the founder's complaint in it.
+
+## 96. The flat is furnished for a 1.75 m tenant (medium, needs the founder)
+
+Door 2.1 m, wardrobe 2.0, sink 0.95, counter 0.92, table 0.75, sofa cushion
+0.66, bed 2 m long — against a 1.1 m raccoon. The camera work of 9 December
+made him a fifth of the screen; it cannot make him the right size _against
+the room_, and the room is the ruler the eye uses. Two routes, and they are
+not equivalent: scale the flat's body-set heights by 1.1/1.75, which leaves
+the street's human NPCs taller than the doors they walk through; or raise
+the raccoon towards the world, which is a world-scale decision and re-opens
+the camera distance. The second is the one that agrees with the street.
+
+## 97. A scale ruler in the debug overlay (small)
+
+A metre stick drawn at the raccoon's feet, and his height printed beside the
+camera distance, behind `?debug=1`. Every argument about proportion in this
+repository so far has been settled by somebody re-deriving the same
+arithmetic by hand; this would settle it by looking.
+
+## 98. The HUD's right-hand ladder as one file (small)
+
+Four components measure from the bottom right with their own numbers, and a
+comment in `hud.module.css` lists the rungs — 82, 140, 211, 214, 262, 318 —
+that each of them has to keep by hand. One exported set of tokens, read by
+all four, would make the next control on that edge a one-line change instead
+of an audit.
+
+## 99. A landscape layout test that runs on the HUD, not on a screenshot (small)
+
+`doing-card.spec.ts` measures a card's box against the viewport and fails if
+it leaves the screen. Three or four more of those — the quest card, the
+block pill, the ways-out rail, the emote fan — would catch the whole class
+of fault the founder has reported twice, at the four playing sizes, without
+anybody having to look at a picture with a ruler.
+
+## 100. The gift chip should give the thing in your paws (medium)
+
+`PAIR_CHIPS` offers "Share food" and the refusal "Paws empty." when you are
+carrying nothing, which is honest but thin: the flat already knows *what*
+you are holding. Naming it on the chip — share the cold pizza, hand over the
+mug — and having the answer mention it would turn four approaches into as
+many small scenes as there are things in the flat, with no new systems.
+
+## 101. A want on every roommate (medium)
+
+The roster now says how each roommate feels about you. The other half of a
+line-up is what they want: a line under the name, read off whichever need is
+worst or whichever grievance is live, so the cast reads as three people with
+something on their mind rather than three moods. It would also give the
+chips somewhere to point.
+
+## 102. Floor marks for the rooms, not only the raccoons (small)
+
+Fifteen marks are drawn under whoever is busy. The same decals, laid under a
+room's fixed jobs — the sink, the cooker, the desk — at a low opacity, would
+tell a player where a chore lives before they have walked to it, which is the
+wayfinding the flat currently does with a prompt that only appears in reach.
+
+## 103. A quiet-hours look, not only a quiet-hours voice (small)
+
+Speech already drops to a whisper between 23:00 and 06:00. The room does not
+change with it. Dimming the flat's lamps, cooling the daylight and slowing
+the idle gestures over the same hours would make the whisper read as the
+hour rather than as a style, and it is three numbers in `content`.
+
+## 104. One shot of every drawn mark in the gallery, as a guard (small)
+
+The chip marks and the speech containers each have a gallery row and an
+end-to-end test that asserts they are SVG with no text node. The reaction
+marks, the floor marks and the cast marks have no such row. One gallery page
+with every drawn mark on it, and one test walking it, would make the
+"a mark is never a font character" rule impossible to break unnoticed.
+
+## 2026-12-09 — from the account lane
+
+- **Carry the local flat into the account on first sign-in.** A guest plays,
+  then signs up, and today their purse and their things stay in the browser
+  while a fresh 500 Coin wallet opens on the server. One screen — "bring
+  your flat with you?" — and a single write into `save_states` makes signing
+  up feel like a reward instead of a reset. Medium. **Waiting.**
+- **The post should ring.** `notifications` already carries a weight of
+  milestone, important, ordinary or system, and nothing in the game reads
+  it. A small count on the Den's tab and one card on arrival for anything
+  marked milestone would give the moment system its voice for a day's work.
+  Small. **Waiting.**
+- **Send Coin to a roommate, from the Den.** `send_coin` is built, audited
+  and proven, and the only thing missing is a screen: pick a friend from
+  `friendships`, type an amount, read the server's refusal if there is one.
+  The existing Send screen already has the shape. Small. **Waiting.**
+- **Sign in with a magic link as well as a password.** It removes the
+  password field, the forgotten-password flow and most support, and it
+  needs the same SMTP decision email confirmation needs. Small once the
+  mailer is settled. **Waiting.**
+- **An account row in Settings, not only in the Den.** Signing out is
+  somewhere a player looks for in Settings first. The panel is one
+  component and would simply appear in both. Small. **Waiting.**
+
+## 2026-12-09 — from the chat and voice lane
+
+- **A maintained word list, server-side, per language.** `chatFilter.ts` is
+  a first floor of ~25 English stems. A maintained list (or a moderation
+  API) behind the same `carriesBlocked` call would cover other languages
+  and new spellings. Small to wire, needs a source chosen. **Waiting.**
+- **A TURN relay for live voice.** Public STUN connects most players; a
+  phone on a strict carrier network hears nobody live without TURN. A
+  managed TURN service with short-lived credentials minted by the server.
+  Small in code, needs an account. **Waiting.**
+- **Push to talk as well as an open mic.** Hold the mic button to talk,
+  release to stop, alongside the tap-to-toggle open mic. Fewer surprises
+  for players new to live voice. Small. **Waiting.**
+- **A talking clip for the raccoon.** Voice notes and live voice show a
+  waveform and a ring, but the body stands still. A short head-bob and
+  jaw/paw gesture clip in the rig, driven by `playing` and `speaking`,
+  would make the raccoon itself speak. Medium (one animation). **Waiting.**
+- **A moderation queue the reports land in.** Reports carry the last five
+  lines and sit in room memory. A Supabase table and a tiny admin view
+  would let a person read and act on them. Medium. **Waiting.**
+
+## 2026-12-09 — from the people and play lane
+
+- **A ward bed for the hospital.** A soft monitor beep and a far trolley
+  as the Mend's own ambience, instead of the general venue bed. One CC0
+  file and one content line. Small. **Waiting.**
+- **Wave to someone near you.** The coin button already appears when a
+  player is in reach; a wave beside it (an emote the other player sees
+  aimed at them) is the cheapest social hello. Small. **Waiting.**
+- **Keep the flat game's code off the title.** The title loads 3.9 MB,
+  and about 1.6 MB of it (the flat game, worn items, the net layer) is
+  code the title does not draw. Loading those behind the Play button
+  would cut the first load by about 40 percent. Medium. **Waiting.**
+- **Retire the `/net.html` harness.** Every multiplayer proof now drives the
+  shipped game, so the harness only keeps an old HUD alive in the repo.
+  Removing it (and its join gate) drops dead weight. Small. **Waiting.**
+
+## 2026-12-09 — from the look and screens lane
+
+- **Destinations you have visited first in Go.** The town list is
+  alphabetical after home, the street and the square. Ordering by last
+  visited (or pinning a favourite) makes the one-tap trip the one you
+  wanted. Small. **Waiting.**
+- **The trip played on the map, not just a bar.** While a Go journey runs,
+  a small route line on a corner minimap would show where you are going.
+  Medium. **Waiting.**
+- **A collapsible top-left card.** Tapping the needs card could fold it to
+  three dots, so a player who wants the whole room gets it. That cuts the
+  HUD share on a phone to about 13%. Small. **Waiting.**
+- **Draw the stick only under the thumb.** The pad is permanent today. If it
+  appeared where the thumb lands, the bottom-left corner would go back to
+  the room. Small, touches input. **Waiting.**
+- **One key-size token across every overlay.** `--bar-key` now sizes the
+  HUD bar; the counter, lift and drive clusters could use it too, so every
+  corner control is the same key. Small. **Waiting.**
+

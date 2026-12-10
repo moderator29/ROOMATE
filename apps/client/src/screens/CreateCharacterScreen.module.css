@@ -1,77 +1,79 @@
-.steps {
-  display: flex;
-  align-items: center;
-  gap: var(--s-2);
-  width: 100%;
-}
+/*
+ * Create Your Raccoon: one panel, the founder's board.
+ *
+ * A ribbon across the top, the lit raccoon on the left, and every choice
+ * stacked beside him as a labelled row. The whole thing is built against
+ * 390 pixels of height — a phone held sideways — so nothing here grows with
+ * the content: the hero takes the spare room and the rows keep their own.
+ */
 
-.step {
-  flex: 1 1 0;
+.panel {
+  position: relative;
   display: flex;
   flex-direction: column;
-  gap: var(--s-1);
-  min-width: 0;
-}
-
-.stepBar {
-  height: 6px;
-  border-radius: var(--radius-pill);
-  background: var(--c-night-lift);
+  gap: var(--s-2);
+  flex: 1 1 auto;
+  min-height: 0;
+  /*
+   * The board is a wide, short card. On a tablet or a desktop the panel
+   * keeps that shape in the middle of the screen rather than stretching to
+   * the corners with a hollow under the rows.
+   */
+  width: 100%;
+  max-width: 1180px;
+  max-height: 620px;
+  margin: auto;
+  padding: var(--s-2) var(--s-3) var(--s-3);
+  border: var(--outline-w) solid var(--c-night-edge);
+  border-radius: var(--radius-l);
+  box-shadow: var(--shadow-card);
+  background:
+    radial-gradient(
+      ellipse 70% 60% at 22% 60%,
+      color-mix(in srgb, var(--c-violet) 30%, transparent) 0%,
+      transparent 70%
+    ),
+    linear-gradient(var(--c-night) 0%, var(--c-night-deep) 100%);
   overflow: hidden;
 }
 
-.stepFill {
-  display: block;
-  height: 100%;
-  width: 0;
-  border-radius: var(--radius-pill);
+/* The ribbon row: back key, banner, undo and surprise. */
+.top {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  flex: none;
+}
+
+.banner {
+  flex: 0 1 auto;
+  min-width: 0;
+  margin: 0 auto;
+  padding: var(--s-1) var(--s-4);
+  text-align: center;
+  font-family: var(--font-display);
+  font-size: var(--t-heading);
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  color: var(--c-ink);
   background: var(--c-gold);
-  transition: width var(--dur-slow) var(--ease);
-}
-
-.done .stepFill,
-.current .stepFill {
-  width: 100%;
-}
-
-.current .stepFill {
-  background: linear-gradient(90deg, var(--c-gold-deep), var(--c-gold));
-}
-
-.stepName {
-  font-size: var(--t-small);
-  font-weight: 700;
-  color: var(--c-cream-soft);
+  border: var(--outline-w) solid var(--c-ink);
+  border-radius: var(--radius-key);
+  box-shadow:
+    0 var(--lip-h) 0 var(--c-gold-deep),
+    var(--shadow-ambient);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.current .stepName {
-  color: var(--c-gold);
+.topActions {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  flex: none;
 }
 
-/* Every step eases in; nothing on this screen pops. */
-.stepIn {
-  animation: stepIn var(--dur-base) var(--ease) backwards;
-}
-
-@keyframes stepIn {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-/*
- * Phone: stage over step. From a tablet up: stage beside step, which is how
- * a creator uses a wide window instead of stretching a phone column.
- */
 .body {
   display: flex;
   flex-direction: column;
@@ -80,393 +82,429 @@
   min-height: 0;
 }
 
-/*
- * The step keeps its natural height and the stage takes what is left. The
- * other way round, a flex column squeezes the step until its contents are
- * clipped by the card, which is how the personality list lost its last row.
- */
-.body > * {
-  flex: 0 0 auto;
-  min-height: 0;
-}
-
-.body > .stage {
-  flex: 1 1 auto;
-}
-
-/*
- * The shared stage: one lit room the raccoon stands in for all four steps.
- * It takes the spare height, so the step under it keeps its natural size and
- * the screen never ends in a band of empty colour.
- */
-.stage {
+/* The hero. He stands in his own pool of light and takes the spare height. */
+.hero {
   position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
+  gap: var(--s-2);
   flex: 1 1 auto;
   min-height: 0;
-  gap: var(--s-2);
-  padding: var(--s-3) var(--s-3) var(--s-4);
-  overflow: hidden;
-  border: var(--outline-w) solid var(--c-night-edge);
+  padding: var(--s-2);
+  border: var(--outline-w) solid var(--c-night-line);
   border-radius: var(--radius-l);
-  box-shadow: var(--shadow-card);
   background:
-    radial-gradient(ellipse 60% 34% at 50% 78%, rgb(245 180 39 / 16%) 0%, transparent 72%),
-    radial-gradient(ellipse 96% 70% at 50% 88%, #3a2f70 0%, var(--c-night) 56%, #1b1540 100%);
+    radial-gradient(
+      ellipse 62% 30% at 50% 80%,
+      color-mix(in srgb, var(--c-gold) 18%, transparent) 0%,
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse 96% 72% at 50% 86%,
+      var(--c-night-rise) 0%,
+      var(--c-night) 58%,
+      var(--c-night-floor) 100%
+    );
+  overflow: hidden;
 }
 
-/* The warm key light the raccoon stands in. */
-.stageGlow {
+.heroGlow {
   position: absolute;
   left: 50%;
-  top: 46%;
-  width: 78%;
+  top: 44%;
+  width: 82%;
   aspect-ratio: 1;
   transform: translate(-50%, -50%);
   border-radius: 50%;
   background: radial-gradient(
     circle,
-    rgb(245 180 39 / 22%),
-    rgb(124 77 219 / 12%) 52%,
+    color-mix(in srgb, var(--c-gold) 20%, transparent),
+    color-mix(in srgb, var(--c-violet) 14%, transparent) 54%,
     transparent 70%
   );
   pointer-events: none;
 }
 
-.stageArt {
+.hero > :global(div) {
+  position: relative;
+  z-index: 1;
+}
+
+.heroPlate {
   position: relative;
   z-index: 1;
   display: flex;
   flex-direction: column;
-  flex: 1 1 auto;
-  min-height: 0;
-  width: 100%;
-  filter: drop-shadow(0 14px 20px rgb(10 7 24 / 55%));
-}
-
-.stageFloor {
-  position: absolute;
-  left: 50%;
-  bottom: 2%;
-  width: 54%;
-  height: 28px;
-  transform: translateX(-50%);
-  border-radius: 50%;
-  background: radial-gradient(
-    ellipse at center,
-    rgb(10 7 24 / 70%) 10%,
-    rgb(10 7 24 / 28%) 48%,
-    transparent 72%
-  );
-  pointer-events: none;
-}
-
-/* The name plate under the stage: who is standing there, and what they are. */
-.plate {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-  max-width: 100%;
-  padding: var(--s-2) var(--s-4);
-  border-radius: var(--radius-pill);
-  background: rgb(18 14 38 / 62%);
-  border: var(--outline-w) solid var(--c-night-line);
-}
-
-.plateName {
-  display: flex;
   align-items: center;
   justify-content: center;
   gap: var(--s-2);
-  font-family: var(--font-display);
-  font-size: var(--t-heading);
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--c-gold);
-  text-align: center;
-  line-height: 1.1;
-  hyphens: manual;
-  overflow-wrap: normal;
-}
-
-.plateCrown {
   flex: none;
-  color: var(--c-gold);
+  max-width: 100%;
 }
 
-.plateLine {
-  font-size: var(--t-small);
-  line-height: 1.3;
-  color: var(--c-cream-soft);
-  text-align: center;
-}
-
-.hint {
-  position: relative;
-  z-index: 1;
-  font-size: var(--t-small);
-  color: var(--c-cream-soft);
-  opacity: 0.78;
-  text-align: center;
-}
-
-/* Each word is an atom: a break happens at a space or not at all. */
-.word {
-  white-space: nowrap;
-}
-
-/* Step one: the three choices, as three equal cards under the stage. */
-.chooser {
-  display: flex;
-  flex-direction: column;
-  gap: var(--s-2);
-}
-
-.heading {
-  display: flex;
-  flex-direction: row;
-  align-items: baseline;
-  justify-content: center;
-  gap: var(--s-2);
-  line-height: 1;
-  text-align: center;
-}
-
-.headingTop,
-.headingBottom {
+.heroName {
   font-family: var(--font-display);
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  text-shadow: 0 2px 0 rgb(18 14 38 / 70%);
-}
-
-.headingTop {
-  font-size: var(--t-small);
-  color: var(--c-cream-soft);
-}
-
-.headingBottom {
-  font-size: var(--t-heading);
-  color: var(--c-gold);
-}
-
-/*
- * Three equal columns, so every name gets the same third of the screen and
- * "THE FREELOADER" sits on two lines at the 14px floor CLAUDE.md sets. The
- * rendered raccoon is the one on the stage above; these are the switches.
- */
-.row {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--s-2);
-}
-
-/* The tiles enter in sequence rather than all at once. */
-.slot {
-  display: flex;
-  min-width: 0;
-  animation: enter var(--dur-base) var(--ease) backwards;
-  animation-delay: calc(var(--i) * 60ms);
-}
-
-.houseLine {
-  font-family: var(--font-display);
-  font-size: var(--t-small);
-  font-weight: 700;
+  font-size: var(--t-body);
+  font-weight: 800;
   letter-spacing: 0.03em;
   text-transform: uppercase;
   color: var(--c-gold);
-  text-align: center;
+  white-space: nowrap;
 }
 
-.tagline {
+.heroHint {
+  font-size: var(--t-small);
+  line-height: 1.2;
   text-align: center;
   color: var(--c-cream-soft);
-  font-size: var(--t-small);
-  min-height: 1.4em;
 }
 
-.options {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+/* The choices. One column on a narrow screen, two once there is room. */
+.rows {
+  display: flex;
+  flex-direction: column;
   gap: var(--s-3);
+  flex: none;
 }
 
-.option {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--s-1);
-  padding: var(--s-3) var(--s-4);
-  text-align: left;
-  border: var(--outline-w) solid var(--c-night-edge);
-  border-radius: var(--radius-m);
-  background: var(--c-night-lift);
-  color: var(--c-cream);
-  transition:
-    border-color var(--dur-fast) var(--ease),
-    transform var(--dur-fast) var(--ease),
-    background var(--dur-fast) var(--ease);
-  animation: enter var(--dur-base) var(--ease) backwards;
-  animation-delay: calc(var(--i) * 45ms);
-}
-
-/* Hover is a pointer affordance only: on a phone it would stick after a tap. */
-@media (hover: hover) {
-  .option:hover {
-    border-color: var(--c-gold-deep);
-  }
-}
-
-.option:active {
-  transform: translateY(2px);
-}
-
-.chosen {
-  border-color: var(--c-gold);
-  background: #3a2d6b;
-  /* Chosen is depth, not only colour: the card lifts onto a gold bevel. */
-  transform: translateY(-2px);
-  box-shadow: 0 var(--bevel-h) 0 var(--c-gold-deep);
-}
-
-.chosen:active {
-  transform: translateY(1px);
-  box-shadow: 0 0 0 var(--c-gold-deep);
-}
-
-.optionName {
-  font-family: var(--font-display);
-  font-size: var(--t-body);
-  font-weight: 700;
-}
-
-.optionBlurb {
-  font-size: var(--t-small);
-  color: var(--c-cream-soft);
-}
-
-.buildSliders {
+.column {
   display: flex;
   flex-direction: column;
   gap: var(--s-2);
+  min-width: 0;
 }
 
-/* The last step reads back what the player built, in their own words. */
-.summary {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--s-2);
-  margin-top: var(--s-3);
-}
-
-.summaryItem {
+.row {
   display: flex;
   flex-direction: column;
   gap: 2px;
-  padding: var(--s-2) var(--s-3);
-  border: var(--outline-w) solid var(--c-night-line);
-  border-radius: var(--radius-m);
-  background: rgb(18 14 38 / 45%);
+  min-width: 0;
 }
 
-.summaryKey {
+.rowHead {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s-2);
+  min-width: 0;
+}
+
+.rowLabel {
+  flex: none;
+  font-family: var(--font-display);
+  font-size: var(--t-small);
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--c-cream-soft);
+}
+
+.rowValue {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: var(--t-small);
+  color: var(--c-gold);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rowInvalid {
+  color: var(--c-coral-text);
+}
+
+/*
+ * A row of keys that scrolls sideways. The scrollbar is hidden because the
+ * strip is a game control, not a document: the keys themselves and the
+ * fade at the edge say there is more.
+ */
+.strip {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s-2);
+  padding: 3px 2px calc(var(--lip-h) + 2px);
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  scroll-padding-inline: 2px;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+/*
+ * The strip's frame carries the "more this way" cue: while keys lie past the
+ * right edge, the last ones fade out under a chevron. At the end of the row
+ * the cue goes, so a row that fits shows no false promise.
+ */
+.stripFrame {
+  position: relative;
+  min-width: 0;
+}
+
+.stripMore .strip {
+  mask-image: linear-gradient(
+    90deg,
+    rgb(0 0 0 / 100%) calc(100% - 56px),
+    rgb(0 0 0 / 30%) calc(100% - 14px),
+    transparent
+  );
+}
+
+.moreHint {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: var(--radius-s);
+  color: var(--c-gold);
+  background: var(--c-night-deep);
+  border: 2px solid var(--c-gold-deep);
+  transform: translateY(-60%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--dur-fast) var(--ease);
+}
+
+.stripMore .moreHint {
+  opacity: 1;
+}
+
+.strip::-webkit-scrollbar {
+  display: none;
+}
+
+.strip > * {
+  flex: none;
+  scroll-snap-align: start;
+}
+
+.thumbArt {
+  width: 100%;
+  height: 100%;
+}
+
+.glyph {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+}
+
+.glyphOnLight {
+  border-radius: var(--radius-s);
+  background: var(--c-cream-soft);
+}
+
+/* What the chosen personality means, under its stepper. */
+.blurb {
+  margin-top: var(--s-1);
   font-size: var(--t-small);
   color: var(--c-cream-soft);
 }
 
-.summaryValue {
+.nameRow {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+}
+
+.nameInput {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: var(--touch-min);
+  padding: 0 var(--s-3);
   font-family: var(--font-display);
   font-size: var(--t-body);
   font-weight: 700;
+  color: var(--c-cream);
+  background: var(--c-night-deep);
+  border: var(--outline-w) solid var(--c-night-edge);
+  border-radius: var(--radius-key);
+  box-shadow: var(--shadow-press);
+}
+
+.nameInput::placeholder {
+  color: var(--c-cream-soft);
+  opacity: 0.55;
+}
+
+.nameInput:focus-visible {
+  border-color: var(--c-gold);
+  outline: none;
+  box-shadow: var(--shadow-press), var(--focus-ring);
+}
+
+.nameInput[aria-invalid='true'] {
+  border-color: var(--c-coral-fill);
+}
+
+/* The board's `<` value `>` control. */
+.stepper {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--s-2);
+}
+
+.stepperValue {
+  display: grid;
+  place-items: center;
+  min-height: var(--touch-min);
+  padding: 0 var(--s-2);
+  font-family: var(--font-display);
+  font-size: var(--t-body);
+  font-weight: 800;
   color: var(--c-gold);
+  text-align: center;
+  background: var(--c-night-deep);
+  border: var(--outline-w) solid var(--c-night-line);
+  border-radius: var(--radius-key);
+  box-shadow: var(--shadow-press);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pair {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
 }
 
 /*
- * The action bar. Sticky at the foot of the screen, above the home bar, so
- * the primary action is always in the thumb zone whatever the step holds.
+ * From a landscape phone up: the hero on the left, the rows in two columns
+ * beside him, and Start Game at the foot of the second column — the board's
+ * own arrangement. 700px wide is a small phone turned sideways.
  */
-.actions {
-  display: flex;
-  gap: var(--s-3);
-  padding: var(--s-3) var(--s-4);
-  padding-bottom: calc(var(--s-3) + var(--safe-bottom));
-  padding-left: calc(var(--s-4) + var(--safe-left));
-  padding-right: calc(var(--s-4) + var(--safe-right));
-  border-top: var(--outline-w) solid var(--c-night-line);
-  background: rgb(23 18 51 / 92%);
-  backdrop-filter: blur(6px);
-}
-
-.actions > * {
-  flex: 1 1 auto;
-}
-
-.actions > *:first-child:not(:only-child) {
-  flex: 0 1 34%;
-}
-
-@media (min-width: 768px) {
+@media (min-width: 700px) {
   .body {
     display: grid;
-    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
-    gap: var(--s-5);
-    align-items: start;
-    /* The pair sits in the middle of the window rather than at the top of
-       it with a band of empty violet under them. */
-    align-content: center;
+    grid-template-columns: minmax(200px, 0.9fr) minmax(0, 2.1fr);
+    align-items: stretch;
   }
 
-  .stage {
-    min-height: min(640px, 58vh);
+  .rows {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--s-3);
+    min-height: 0;
   }
 
-  .actions {
-    justify-content: center;
-    padding: var(--s-4) var(--s-6);
-    padding-bottom: calc(var(--s-4) + var(--safe-bottom));
+  .column:last-child {
+    justify-content: flex-start;
   }
 
-  .actions > * {
-    flex: 0 1 220px;
-  }
-
-  .actions > *:first-child:not(:only-child) {
-    flex: 0 1 160px;
-  }
-
-  .headingTop {
-    font-size: var(--t-body);
-  }
-
-  .headingBottom {
-    font-size: var(--t-title);
-  }
-
-  .row {
-    gap: var(--s-4);
-  }
-
-  .summary {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+  .column:last-child > :last-child {
+    margin-top: auto;
   }
 }
 
-@keyframes enter {
-  from {
-    transform: translateY(10px);
-    opacity: 0;
+/* A tall window has room for the pair of steppers side by side. */
+@media (min-width: 1000px) {
+  .pair {
+    flex-direction: row;
   }
 
-  to {
-    transform: translateY(0);
-    opacity: 1;
+  .pair > * {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .banner {
+    font-size: var(--t-title);
+  }
+}
+
+/* The short screen: a phone held sideways, the main target. */
+@media (max-height: 560px) {
+  .panel {
+    gap: var(--s-1);
+    padding: var(--s-1) var(--s-2) var(--s-2);
+    border-radius: var(--radius-m);
+  }
+
+  .body {
+    gap: var(--s-2);
+  }
+
+  .rows {
+    gap: var(--s-2);
+  }
+
+  .column {
+    gap: var(--s-1);
+  }
+
+  .hero {
+    padding: var(--s-1);
+  }
+
+  /* The board's own arrangement for the name: label left, field beside it. */
+  .rowInline {
+    flex-direction: row;
+    align-items: center;
+    gap: var(--s-2);
+  }
+
+  .rowInline > .nameRow {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  /* The raccoon row already names him; the plate keeps only his line. */
+  .heroName {
+    display: none;
+  }
+
+  .banner {
+    font-size: var(--t-body);
+  }
+}
+
+/*
+ * A phone of 385 pixels or more has room for two lines of keys in the left
+ * column now that the creator's rows are the cast and the accessories: the
+ * whole cast in sight at once, and twice the accessories.
+ */
+@media (min-height: 385px) {
+  .strip {
+    display: grid;
+    grid-auto-flow: column;
+    grid-template-rows: repeat(2, var(--touch-min));
+    grid-auto-columns: var(--touch-min);
+    gap: var(--s-1) var(--s-2);
+  }
+}
+
+/*
+ * A tall window — a tablet or a desktop — has height to spare, so every
+ * strip shows two lines of bigger keys: twice the choices in sight, and the
+ * rows fill the panel instead of leaving a hollow under them.
+ */
+@media (min-height: 700px) and (min-width: 1000px) {
+  .strip {
+    display: grid;
+    grid-auto-flow: column;
+    grid-template-rows: repeat(2, 56px);
+    grid-auto-columns: 56px;
+    gap: var(--s-2);
+  }
+
+  .strip > button {
+    width: 56px;
+    height: 56px;
+  }
+
+  .column {
+    gap: var(--s-3);
+  }
+
+  .nameInput,
+  .stepperValue {
+    min-height: 56px;
   }
 }

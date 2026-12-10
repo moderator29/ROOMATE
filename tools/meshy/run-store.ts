@@ -15,7 +15,7 @@
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { dirname } from 'node:path';
 
-export type Stage = 'mesh' | 'rigCheck' | 'rig' | 'animation' | 'animationFull';
+export type Stage = 'mesh' | 'rigCheck' | 'rig' | 'animation' | 'animationFull' | 'animationExtra';
 
 export interface StageRecord {
   readonly taskId: string;

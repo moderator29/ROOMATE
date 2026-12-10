@@ -30,8 +30,15 @@
 
 import { buyItem, type Holdings, type PurchaseDone, type WalletClock } from '@roomate/sim';
 
-/** What a venue is, in one word, for its sign and its silhouette. */
-export type VenueKind = 'stall' | 'shop' | 'grocer' | 'showroom' | 'market';
+/**
+ * What a venue is, in one word, for its sign and its silhouette.
+ *
+ * `dealer` is the odd one: it has a door, a keeper and hours like the
+ * rest, and sells nothing off a shelf. A vehicle has an ownership record
+ * and a place at the kerb, so it goes through `buyVehicle` in
+ * `packages/sim` and never through `buyAtVenue` below.
+ */
+export type VenueKind = 'stall' | 'shop' | 'grocer' | 'showroom' | 'market' | 'dealer';
 
 /** Which end of a shelf a venue buys from. */
 export type ShelfEnd = 'cheap' | 'dear' | 'spread';

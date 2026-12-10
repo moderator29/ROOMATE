@@ -4,7 +4,7 @@
   width: 100%;
   height: 100%;
   z-index: 0;
-  background: linear-gradient(180deg, #171233 0%, #221a4a 46%, #2e2459 78%, #3a2a5e 100%);
+  background: linear-gradient(180deg, var(--c-night-deep) 0%, var(--c-night) 46%, var(--c-night-lift) 78%, var(--c-night-rise) 100%);
   overflow: hidden;
   pointer-events: none;
 }
@@ -53,10 +53,10 @@
   inset: 0;
   background: linear-gradient(
     180deg,
-    rgb(23 18 51 / 93%) 0%,
-    rgb(23 18 51 / 82%) 46%,
-    rgb(23 18 51 / 40%) 76%,
-    rgb(23 18 51 / 62%) 100%
+    color-mix(in srgb, var(--c-night-deep) 93%, transparent) 0%,
+    color-mix(in srgb, var(--c-night-deep) 82%, transparent) 46%,
+    color-mix(in srgb, var(--c-night-deep) 40%, transparent) 76%,
+    color-mix(in srgb, var(--c-night-deep) 62%, transparent) 100%
   );
 }
 
@@ -72,11 +72,11 @@
   background:
     linear-gradient(
       180deg,
-      rgb(23 18 51 / 78%) 0%,
-      rgb(34 26 74 / 34%) 34%,
-      rgb(23 18 51 / 86%) 100%
+      color-mix(in srgb, var(--c-night-deep) 78%, transparent) 0%,
+      color-mix(in srgb, var(--c-night) 34%, transparent) 34%,
+      color-mix(in srgb, var(--c-night-deep) 86%, transparent) 100%
     ),
-    radial-gradient(ellipse at 50% 40%, rgb(245 180 39 / 12%), transparent 62%);
+    radial-gradient(ellipse at 50% 40%, color-mix(in srgb, var(--c-gold) 12%, transparent), transparent 62%);
 }
 
 .glow {
@@ -86,5 +86,5 @@
   width: 150%;
   aspect-ratio: 2 / 1;
   transform: translateX(-50%);
-  background: radial-gradient(ellipse at center, rgb(245 180 39 / 20%), transparent 62%);
+  background: radial-gradient(ellipse at center, color-mix(in srgb, var(--c-gold) 20%, transparent), transparent 62%);
 }

@@ -1,0 +1,53 @@
+/*
+ * The layer the reaction marks live in.
+ *
+ * Its own layer rather than a corner of the HUD, for the same reason the
+ * bubbles have theirs: these are positioned by the projector inside the
+ * canvas, over a point in the room, and a full-screen layer that took
+ * touches would swallow every tap meant for the flat.
+ */
+
+.layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  /*
+   * Over the nameplates and the action pips, under nothing: a raccoon
+   * reacting is the most interesting thing in the room after the line he is
+   * reacting to, and the bubble sits at 5.
+   */
+  z-index: 4;
+  transition: opacity var(--dur-slow) var(--ease);
+}
+
+/*
+ * Gone once the camera is above the room — the whole flat in frame, where a
+ * mark over every head is noise and the heads are small.
+ *
+ * Deliberately *not* the `--world-marks` fade the nameplates and the action
+ * pips use. That one is full at the close-up and gone by the room stop,
+ * which is where the camera rests: a nameplate is a permanent label on every
+ * head and becomes clutter as you pull back, so it is right for them. A
+ * reaction is one transient mark on one head, and the founder's references
+ * are specifically about reading a conversation at *this* distance. Fading
+ * it out at the resting camera would mean shipping a layer nobody ever sees.
+ */
+.far {
+  opacity: 0;
+}
+
+.anchor {
+  position: absolute;
+  top: 0;
+  left: 0;
+  will-change: transform;
+  pointer-events: none;
+  /*
+   * Hidden until the projector has put it somewhere. Every world-anchored
+   * element starts at the top left corner of the screen, and the projector
+   * writes `visibility` itself on the first frame it places one — so this
+   * is the one frame where a mark would otherwise be drawn in the corner,
+   * under the top bar, instead of over a head.
+   */
+  visibility: hidden;
+}

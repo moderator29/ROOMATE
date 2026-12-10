@@ -250,3 +250,30 @@ export const SPEECH_TIMING = {
   /** Sim minutes before the same raccoon is allowed another unprompted line. */
   idleCooldownMinutes: 45,
 } as const;
+
+/**
+ * Which container a line is drawn in.
+ *
+ * The speech-container sheet came back with fifteen shapes and the review
+ * passed all fifteen; these are the four the flat can honestly fill today,
+ * and each one is chosen by something that is really true rather than for
+ * variety:
+ *
+ * - `say` — out loud, the rounded bubble with a tail. The default.
+ * - `think` — the cloud with two trailing dots. Nobody hears it. This is
+ *   where a motive goes: a raccoon crossing the kitchen because the sink has
+ *   been bothering him since last night is not announcing it to the room.
+ * - `shout` — the spiky container. A row, a complaint, a refusal: a line
+ *   that has an edge on it.
+ * - `whisper` — the dashed container, for a line said while the flat is
+ *   asleep. The hour decides it, so it cannot be sprinkled about for effect.
+ */
+export type SpeechTone = 'say' | 'think' | 'shout' | 'whisper';
+
+/** Hours of the game's own clock during which a line is murmured, not said. */
+export const QUIET_HOURS = { from: 23, until: 6 } as const;
+
+/** Whether the flat is asleep at this hour, so a line is whispered. */
+export function isQuietHour(hour: number): boolean {
+  return hour >= QUIET_HOURS.from || hour < QUIET_HOURS.until;
+}

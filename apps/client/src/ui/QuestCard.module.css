@@ -1,29 +1,36 @@
-.card {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  align-items: start;
-  gap: var(--s-2) var(--s-3);
-  padding: var(--s-3) var(--s-4);
-  border: var(--outline-w) solid var(--c-ink);
-  border-radius: var(--radius-l);
-  background: color-mix(in srgb, var(--c-night-deep) 94%, transparent);
-  box-shadow: var(--shadow-card);
-  max-width: 320px;
-}
+/*
+ * The quest, as a pill.
+ *
+ * The founder's note on the flat at 844x390, 8 December: "make it small the
+ * container texts etc ... same as those containers the block check post".
+ * It was a three-line card with its own border, its own shadow, a gold
+ * kicker reading CURRENT QUEST and a progress bar — an announcement, sitting
+ * over the room it was describing.
+ *
+ * It is now the same container as the action buttons beside it: the same
+ * 56px height, the same pill radius, the same padding, the same display
+ * face, a round icon on the left and the words beside it. One difference,
+ * and it is the point: those are gold because you press them, and this is
+ * night because you do not. Same shape, different job, no confusion.
+ */
 
-/* A phone has no room for the card the tablet gets. */
-@media (max-width: 480px) {
-  .card {
-    max-width: 252px;
-    padding: var(--s-2) var(--s-3);
-    gap: var(--s-1) var(--s-2);
-  }
+.card {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-3);
+  min-height: 56px;
+  padding: 0 var(--s-4) 0 var(--s-2);
+  border-radius: var(--radius-pill);
+  border: var(--outline-w) solid var(--c-ink);
+  background: color-mix(in srgb, var(--c-night-deep) 94%, transparent);
+  box-shadow: 0 var(--bevel-h) 0 var(--c-ink);
+  max-width: 280px;
 }
 
 .icon {
-  grid-row: span 3;
   display: grid;
   place-items: center;
+  flex: none;
   width: 34px;
   height: 34px;
   border-radius: 50%;
@@ -32,40 +39,45 @@
   border: var(--outline-w) solid var(--c-ink);
 }
 
-.kicker {
-  font-family: var(--font-display);
-  font-size: var(--t-small);
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--c-gold);
-}
-
-.name {
-  font-family: var(--font-display);
-  font-size: var(--t-heading);
-  font-weight: 700;
-  color: var(--c-cream);
-  line-height: 1.1;
-}
-
-.condition {
-  font-size: var(--t-small);
-  color: var(--c-cream-soft);
-}
-
-.progress {
-  grid-column: 2;
-  margin-top: var(--s-1);
+/*
+ * The name and what finishes it, stacked in the space one line of the
+ * action button uses. Exactly the shape of `.actionButton` + `.actionSub`.
+ */
+.words {
+  display: grid;
+  min-width: 0;
 }
 
 /*
- * How far along, where the bar will not fit. Inline with the condition so it
- * costs no height at all.
+ * A card that is plainly the quest does not need a label saying so. The
+ * kicker is gone at every size now, not just on a short screen.
  */
+.name {
+  font-family: var(--font-display);
+  font-size: var(--t-body);
+  font-weight: 800;
+  color: var(--c-cream);
+  line-height: 1.15;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.condition {
+  font-family: var(--font-text);
+  font-size: var(--t-small);
+  font-weight: 600;
+  color: var(--c-cream-soft);
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* How far along, where the bar will not fit: a chip on the end of the pill. */
 .count {
-  display: inline-block;
-  margin-left: var(--s-2);
+  flex: none;
+  margin-left: var(--s-1);
   padding: 0 var(--s-2);
   border-radius: var(--radius-pill);
   background: var(--c-gold);
@@ -74,4 +86,39 @@
   font-size: var(--t-small);
   font-weight: 700;
   white-space: nowrap;
+}
+
+/* The bar, where there is width for it: under the words, inside the pill. */
+.progress {
+  margin-top: var(--s-1);
+}
+
+@media (max-width: 480px) {
+  .card {
+    max-width: 232px;
+  }
+}
+
+/*
+ * A phone on its side: no bar at all (the component drops it), and enough
+ * width that an ordinary condition is a line rather than an ellipsis.
+ */
+@media (min-width: 600px) and (max-height: 560px) {
+  .card {
+    max-width: 290px;
+  }
+}
+
+/* A phone held sideways: one key tall, so the column above the stick fits. */
+@media (max-height: 560px) {
+  .card {
+    min-height: var(--touch-min);
+    gap: var(--s-2);
+    padding: var(--s-1) var(--s-3) var(--s-1) var(--s-1);
+  }
+
+  .icon {
+    width: 28px;
+    height: 28px;
+  }
 }

@@ -54,30 +54,93 @@
   white-space: nowrap;
 }
 
-/* --- top row ------------------------------------------------------------ */
+/* --- the two top corners ---------------------------------------------- */
 
-.top {
+/*
+ * Top left: who is home and how you are, with the quest under it. The
+ * column is held to a quarter of the screen so it never reaches the middle
+ * band `hud-layout.spec.ts` keeps clear.
+ */
+.topLeft {
   position: absolute;
   top: calc(var(--safe-top) + var(--s-2));
   left: calc(var(--safe-left) + var(--s-3));
-  right: calc(var(--safe-right) + var(--s-3));
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
+  width: min(var(--corner-w), calc(25vw - var(--s-3)));
+  display: grid;
   gap: var(--s-2);
+  justify-items: start;
+  pointer-events: none;
+  --corner-w: 300px;
 }
 
+.topLeft > * {
+  pointer-events: auto;
+}
+
+.status {
+  display: grid;
+  gap: var(--s-1);
+  width: 100%;
+  padding: var(--s-1) var(--s-2) var(--s-2);
+}
+
+/* The household is a reading on the card, not a card on the card. */
+.status [data-testid='roommate-stack'] {
+  justify-self: start;
+  border-color: transparent;
+  background: none;
+  box-shadow: none;
+  padding-left: 0;
+}
+
+/* On the way somewhere, the trip card stands where the action was. */
+:global(html):has([data-testid='go-trip']) .actions {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Every key on the bar is the same size, the emote key included. */
+.actions .iconButton {
+  width: var(--bar-key);
+  height: var(--bar-key);
+}
+
+/*
+ * Top right: the hour and the purse on one chip, then the keys to the other
+ * screens. It stops short of the corner itself, which is the pause key's
+ * (`screens/FlatScreen.module.css`): the key's width and one gap.
+ */
 .topRight {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: var(--s-2);
-}
-
-.topRightRow {
+  position: absolute;
+  top: calc(var(--safe-top) + var(--s-2));
+  right: calc(var(--safe-right) + var(--s-3) + var(--touch-min) + var(--s-2));
   display: flex;
   align-items: center;
   gap: var(--s-2);
+}
+
+.chip {
+  display: flex;
+  align-items: center;
+  gap: var(--s-1);
+  min-height: var(--touch-min);
+  padding: 0 var(--s-2);
+}
+
+/*
+ * On the chip a pill is a reading, not a panel: it keeps its shape and its
+ * type and gives up its own edge, shadow and wash to the chip it sits on.
+ */
+.chip .pill {
+  background: none;
+  border-color: transparent;
+  box-shadow: none;
+  padding: 0 var(--s-1);
+  min-height: 0;
+}
+
+.chip .pill::after {
+  content: none;
 }
 
 .coinChip {
@@ -88,6 +151,10 @@
 .clockPill {
   font-family: var(--font-display);
   letter-spacing: 0.02em;
+}
+
+.clockDay {
+  white-space: nowrap;
 }
 
 .clockDivider {
@@ -104,25 +171,14 @@
 
 /* --- needs -------------------------------------------------------------- */
 
+/*
+ * The three meters, across the bar rather than down the right-hand side.
+ * Equal columns so the bars line up with each other and the eye can read
+ * all three in one sweep.
+ */
 .needs {
-  /* Under the money chip on the right, as the board has it, and out of the
-     top row's flex so a 360 px phone still fits the clock and the coins. */
-  position: absolute;
-  top: calc(var(--safe-top) + 54px);
-  right: calc(var(--safe-right) + var(--s-3));
-  width: 152px;
-  padding: var(--s-2);
   display: grid;
   gap: var(--s-1);
-}
-
-.needsTitle {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: var(--t-small);
-  color: var(--c-cream-soft);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
 }
 
 /* Bars assemble rather than appear all at once. */
@@ -135,7 +191,7 @@
 
 .roomTitle {
   position: absolute;
-  top: calc(var(--safe-top) + 112px);
+  top: calc(var(--safe-top) + 126px);
   left: 0;
   right: 0;
   text-align: center;
@@ -150,16 +206,10 @@
 /* --- quest and alert cards ---------------------------------------------- */
 
 .cards {
-  position: absolute;
-  left: calc(var(--safe-left) + var(--s-3));
-  right: calc(var(--safe-right) + var(--s-3));
-  /* Clear of the joystick pad, the wheel and the action cluster below. */
-  bottom: calc(var(--safe-bottom) + 182px);
   display: grid;
   gap: var(--s-2);
   justify-items: start;
-  /* Stops short of the gold wheel on the right of a 390 px screen. */
-  max-width: 216px;
+  width: 100%;
   animation: rise var(--dur-base) var(--ease);
 }
 
@@ -169,19 +219,27 @@
   color: var(--c-cream-soft);
 }
 
-/* --- the radial wheel's anchor ------------------------------------------ */
+/* --- the bottom-right bar ----------------------------------------------- */
 
 /*
- * Only the anchor. The wheel itself, its scrim, its stagger and its geometry
- * are the shared `RadialMenu`; this says where it sits: over the right thumb,
- * above the action cluster, clear of the joystick and of the quest card.
+ * One slim row of rounded-square keys along the bottom right, read from the
+ * corner inwards: Go (`wayOut.module.css`), the actions wheel, the emote key,
+ * then the action for whatever is in reach. Each slot is a fixed step from
+ * the corner, so nothing in the row can grow over its neighbour.
+ */
+.hud {
+  --bar-in: calc(var(--s-4) + var(--bar-key) + var(--s-2));
+}
+
+/*
+ * The wheel's anchor is the centre of the second slot. The wheel itself,
+ * its scrim, its stagger and its geometry are the shared `RadialMenu`; here
+ * its centre key is brought down to the bar's size.
  */
 .hud > .radial {
   position: absolute;
-  /* The wheel is a point, and the gold button is centred on it: 60px in so
-     the button's edge clears the screen. */
-  right: calc(var(--safe-right) + 60px);
-  bottom: calc(var(--safe-bottom) + 230px);
+  right: calc(var(--safe-right) + var(--bar-in) + var(--bar-key) / 2);
+  bottom: calc(var(--safe-bottom) + var(--s-4) + var(--lip-h) + var(--bar-key) / 2);
   z-index: 3;
   pointer-events: none;
 }
@@ -190,21 +248,52 @@
   pointer-events: auto;
 }
 
-/* --- bottom right action cluster ---------------------------------------- */
+.radial [data-testid='radial-centre'] {
+  width: var(--bar-key);
+  height: var(--bar-key);
+  border-radius: var(--radius-key);
+}
+
+:global(html[data-stick='right']) .hud > .radial {
+  right: auto;
+  left: calc(var(--safe-left) + var(--bar-in) + var(--bar-key) / 2);
+}
 
 .actions {
   position: absolute;
-  right: calc(var(--safe-right) + var(--s-4));
-  bottom: calc(var(--safe-bottom) + var(--s-4));
-  display: grid;
-  gap: var(--s-3);
-  justify-items: end;
+  right: calc(var(--safe-right) + var(--bar-in) + var(--bar-key) + var(--s-2));
+  bottom: calc(var(--safe-bottom) + var(--s-4) + var(--lip-h));
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: flex-end;
+  gap: var(--s-2);
 }
 
+/*
+ * The emote marks fan sideways, at every size.
+ *
+ * Stacked, the four of them are 200 pixels tall, and the right-hand edge of
+ * this game is a ladder of controls: on a 390 pixel phone the stack climbed
+ * through the ways out at 214 and the block pill at 262, and on a tablet it
+ * climbed into the actions wheel. Both sit over it, so on both the marks
+ * were drawn and then could not be pressed — Playwright found the ways-out
+ * rail, and then the wheel, taking the tap meant for the heart.
+ *
+ * There is always width and never height, so the fan runs along the bottom
+ * rung instead, beside the action button and clear of the stick's corner.
+ * `row` puts the toggle at the right-hand end, because it is the last child:
+ * the marks open away from the screen edge rather than off it.
+ */
 .emoteWrap {
-  display: grid;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
   gap: var(--s-2);
-  justify-items: end;
+}
+
+/* Left-handed: the cluster is bottom left, so the fan opens rightwards. */
+:global(html[data-stick='right']) .emoteWrap {
+  flex-direction: row-reverse;
 }
 
 /*
@@ -214,12 +303,8 @@
  */
 :global(html[data-stick='right']) .actions {
   right: auto;
-  left: calc(var(--safe-left) + var(--s-4));
-  justify-items: start;
-}
-
-:global(html[data-stick='right']) .emoteWrap {
-  justify-items: start;
+  left: calc(var(--safe-left) + var(--bar-in) + var(--bar-key) + var(--s-2));
+  flex-direction: row;
 }
 
 /*
@@ -238,7 +323,7 @@
   height: var(--touch-min);
   display: grid;
   place-items: center;
-  border-radius: 50%;
+  border-radius: var(--radius-key);
   background: var(--c-night-lift);
   border: var(--outline-w) solid var(--c-ink);
   box-shadow: var(--shadow-card);
@@ -362,6 +447,9 @@
   /* Cream, not gold: the quest card's kicker is the gold one, and two gold
      kickers on one screen is what made the two cards read as one pair. */
   color: var(--c-cream-soft);
+  /* Two words that mean one thing. Wrapped, they read as two lines of a
+     list and the card grows a row it has no height for. */
+  white-space: nowrap;
 }
 
 .doingName {
@@ -652,30 +740,6 @@
     display: none;
   }
 
-  .top {
-    gap: var(--s-1);
-  }
-
-  .pill {
-    padding: var(--s-2);
-  }
-
-  .needs {
-    width: 138px;
-  }
-
-  /*
-   * The cards move to the top left on a phone. At the bottom they sat over
-   * the middle of the room, which is where the player's own raccoon stands,
-   * and a card covering your character is worse than a card being large.
-   * The top strip is already HUD; the bottom of the screen is the stage.
-   */
-  .cards {
-    top: calc(var(--safe-top) + 118px);
-    bottom: auto;
-    max-width: 196px;
-  }
-
   /* Tighter is the point: the flat is the game, the cards are furniture. */
   .actionButton {
     min-height: 48px;
@@ -699,25 +763,60 @@
 /* --- iPad and desktop: spread out towards the board ---------------------- */
 
 @media (min-width: 760px) {
-  .needs {
-    width: 208px;
-  }
-
-  .cards {
-    bottom: calc(var(--safe-bottom) + var(--s-4));
-    left: calc(var(--safe-left) + 190px);
-    max-width: 300px;
-  }
-
   .selfBubbles {
     bottom: calc(var(--safe-bottom) + 240px);
   }
 }
 
-/* Wide enough for the docked tab bar: the cards stand on top of it. */
-@media (min-width: 1000px) {
-  .cards {
-    bottom: calc(var(--safe-bottom) + 92px);
+/*
+ * A phone held sideways: no gear in the top-right corner, because the pause
+ * key beside it opens a menu that carries Settings, and the corner is worth
+ * more to the room than a second way to the same screen. The column on the
+ * left narrows to what three meters and four faces need.
+ * The 560px is SHORT_QUERY in ui/useMediaQuery.ts.
+ */
+@media (max-height: 560px) {
+  .settingsButton {
+    display: none;
+  }
+
+  .topLeft {
+    --corner-w: 196px;
+  }
+
+  /* The three meters side by side under the faces: icon and bar, no word,
+     and the icon pulled in tight so each bar keeps a readable length. */
+  .status .needs {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--s-2);
+  }
+
+  .status .needRow > * {
+    grid-template-columns: 16px minmax(0, 1fr) auto;
+    gap: var(--s-1);
+  }
+
+  /* The hour's colour already tints the HUD; the icon gives its room back,
+     and the day, which turns over once a sitting, waits in the phone. */
+  .chip .phaseIcon,
+  .chip .clockDay {
+    display: none;
+  }
+
+  /* One key tall and no wider than a long name needs: the rest is ellipsis. */
+  .actionButton {
+    min-height: var(--bar-key);
+  }
+
+  .actions > button {
+    max-width: 168px;
+  }
+
+  .actionButton > span {
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 }
 
@@ -793,7 +892,15 @@
 
 /* --- who is doing what --------------------------------------------------- */
 
-.doingList {
+/*
+ * The cast line-up: a face, a name, what they are up to, and one mark for
+ * how you stand with them. Lesson 11 of the experience references.
+ *
+ * A row is a row and not a card: on a 390 pixel screen three cards with
+ * their own panels pushed the third one off the bottom of the sheet, and a
+ * line-up you have to scroll is not a line-up.
+ */
+.castList {
   display: grid;
   gap: var(--s-2);
   margin: var(--s-2) 0 0;
@@ -802,15 +909,26 @@
   font-size: var(--t-small);
 }
 
-.doingList li {
+.castList li {
   display: flex;
-  align-items: baseline;
-  justify-content: space-between;
+  align-items: center;
   gap: var(--s-3);
   padding: var(--s-2) var(--s-3);
   border-radius: var(--radius-m);
   background: var(--c-night);
   color: var(--c-cream-soft);
+}
+
+/* The name takes the slack, so the mark sits on the right edge of every row. */
+.castWho {
+  display: grid;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.castDoing {
+  color: var(--c-cream-soft);
+  opacity: 0.8;
 }
 
 /* --- the money chip answering back --------------------------------------- */
@@ -1065,22 +1183,22 @@
 }
 
 .hud[data-phase='morning'] {
-  --phase-tint: #f5b427;
+  --phase-tint: var(--c-hour-morning);
   --phase-wash: 0.1;
 }
 
 .hud[data-phase='afternoon'] {
-  --phase-tint: #9fd4ff;
+  --phase-tint: var(--c-hour-afternoon);
   --phase-wash: 0.05;
 }
 
 .hud[data-phase='evening'] {
-  --phase-tint: #e0533f;
+  --phase-tint: var(--c-hour-evening);
   --phase-wash: 0.12;
 }
 
 .hud[data-phase='night'] {
-  --phase-tint: #4f2d94;
+  --phase-tint: var(--c-hour-night);
   --phase-wash: 0.18;
 }
 
@@ -1114,7 +1232,7 @@
 }
 
 .hud[data-phase='afternoon'] .phaseIcon {
-  color: #9fd4ff;
+  color: var(--c-hour-afternoon);
 }
 
 .hud[data-phase='evening'] .phaseIcon {
@@ -1122,7 +1240,7 @@
 }
 
 .hud[data-phase='night'] .phaseIcon {
-  color: #b9a7ff;
+  color: var(--c-hour-night-ink);
 }
 
 /* The phase in words, beside the clock, from the tablet up. */
@@ -1134,7 +1252,13 @@
   text-transform: uppercase;
 }
 
-@media (min-width: 768px) {
+/*
+ * Not on a short screen, which includes the phone the game is played on.
+ * "AFTERNOON" beside a clock reading 14:06 is the same fact twice, and the
+ * phase icon to the left of the day already carries it in sixteen pixels.
+ * SHORT_QUERY in ui/useMediaQuery.ts.
+ */
+@media (min-width: 768px) and (min-height: 560px) {
   .phaseWord {
     display: inline;
   }
@@ -1280,4 +1404,46 @@
 
 .curtainLifting {
   opacity: 0;
+}
+
+/*
+ * The card that says what is happening, on a phone held sideways.
+ *
+ * Stacked — mark and words on one line, the way out under them — it is
+ * about 140 pixels deep, and the bottom rung of the 390px ladder is 56. It
+ * went straight under the ways-out panel above it, so a player walking to
+ * the slippers saw a Stop button and no words. One row: the mark, the name
+ * of the thing being done, and the way out beside it. The line naming what
+ * it is being done to stands down; the name already says it, and the panel
+ * it came from is two inches away.
+ */
+@media (max-height: 560px) {
+  .running {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas: 'mark text stop';
+    gap: var(--s-2);
+    /*
+     * Wider, not taller. A landscape screen has width to spare and no
+     * height at all, and at 244 the words column came out around 90 pixels
+     * — narrower than the kicker standing on one line. So the kicker
+     * wrapped, the card grew a third line, and its bottom edge went off a
+     * 390 pixel screen: `docs/screens/presence/before-05-sitting-844x390.png`.
+     */
+    max-width: 300px;
+    padding: var(--s-2);
+    /*
+     * One rung of the right-hand ladder: the mark is 44 and the padding is
+     * 8 either side. Fixed rather than grown, so whatever words the card is
+     * handed it cannot push its own bottom edge off the screen again.
+     */
+    height: 60px;
+    align-content: center;
+  }
+
+  .running .doingName {
+    font-size: var(--t-small);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
 }

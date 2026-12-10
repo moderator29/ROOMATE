@@ -7,23 +7,38 @@
 
 export {
   audioIsUnlocked,
+  audioProbe,
   getAudioSettings,
+  fadeSoundGain,
   loopSound,
+  musicPlaying,
   onAudioSettingsChange,
+  playMusic,
   playSound,
   setAudioSettings,
   setSoundGain,
-  startMusic,
+  stopMusic,
   stopSound,
   toggleMute,
   unlockAudio,
+  type AudioProbe,
   type AudioSettings,
   type PlayOptions,
 } from './bus.ts';
-export { SOUNDS, type SoundDef, type SoundId } from './sounds.ts';
+export { SOUND_IDS, SOUNDS, type SoundDef, type SoundId } from './sounds.ts';
 export { surfaceAt, type Surface } from './surface.ts';
 export { bathroomWet, TONES, toneWeights, type ToneId } from './roomTone.ts';
 export { gradeSound, playDayGrade, type GradeSound } from './dayGrade.ts';
+export { soundForVerb, VERB_SOUND } from './verbVoice.ts';
+export {
+  bedsFor,
+  inWindow,
+  openingWait,
+  scattersFor,
+  sceneOf,
+  shapeScatter,
+  type ScatterShape,
+} from './ambientLife.ts';
 
 /*
  * `useGameSounds` is deliberately not re-exported here: it reaches into the

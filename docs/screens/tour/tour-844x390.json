@@ -1,0 +1,225 @@
+{
+  "size": "844x390",
+  "notes": [
+    {
+      "area": "01-title",
+      "shot": "docs/screens/tour/01-title-844x390.png",
+      "place": null,
+      "errors": []
+    },
+    {
+      "area": "02-home",
+      "shot": "docs/screens/tour/02-home-844x390.png",
+      "place": null,
+      "errors": []
+    },
+    {
+      "area": "03-profile",
+      "shot": "docs/screens/tour/03-profile-844x390.png",
+      "place": null,
+      "errors": []
+    },
+    {
+      "area": "04-stats",
+      "shot": "docs/screens/tour/04-stats-844x390.png",
+      "place": null,
+      "errors": []
+    },
+    {
+      "area": "05-shop",
+      "shot": "docs/screens/tour/05-shop-844x390.png",
+      "place": null,
+      "errors": []
+    },
+    {
+      "area": "06-friends",
+      "shot": "docs/screens/tour/06-friends-844x390.png",
+      "place": null,
+      "errors": [
+        "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+      ]
+    },
+    {
+      "area": "07-leaderboard",
+      "shot": "docs/screens/tour/07-leaderboard-844x390.png",
+      "place": null,
+      "errors": [
+        "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+      ]
+    },
+    {
+      "area": "08-events",
+      "shot": "docs/screens/tour/08-events-844x390.png",
+      "place": null,
+      "errors": []
+    },
+    {
+      "area": "09-map",
+      "shot": "docs/screens/tour/09-map-844x390.png",
+      "place": null,
+      "errors": []
+    },
+    {
+      "area": "10-inventory",
+      "shot": "docs/screens/tour/10-inventory-844x390.png",
+      "place": null,
+      "errors": []
+    },
+    {
+      "area": "11-wardrobe",
+      "shot": "docs/screens/tour/11-wardrobe-844x390.png",
+      "place": null,
+      "errors": []
+    },
+    {
+      "area": "12-settings",
+      "shot": "docs/screens/tour/12-settings-844x390.png",
+      "place": null,
+      "errors": []
+    },
+    {
+      "area": "13-jar",
+      "shot": "docs/screens/tour/13-jar-844x390.png",
+      "place": null,
+      "errors": []
+    },
+    {
+      "area": "14-papers",
+      "shot": "docs/screens/tour/14-papers-844x390.png",
+      "place": null,
+      "errors": []
+    },
+    {
+      "area": "15-work",
+      "shot": "docs/screens/tour/15-work-844x390.png",
+      "place": null,
+      "errors": []
+    },
+    {
+      "area": "16-larder",
+      "shot": "docs/screens/tour/16-larder-844x390.png",
+      "place": null,
+      "errors": []
+    },
+    {
+      "area": "17-den",
+      "shot": "docs/screens/tour/17-den-844x390.png",
+      "place": null,
+      "errors": []
+    },
+    {
+      "area": "18-life",
+      "shot": "docs/screens/tour/18-life-844x390.png",
+      "place": null,
+      "errors": []
+    },
+    {
+      "area": "19-trail",
+      "shot": "docs/screens/tour/19-trail-844x390.png",
+      "place": null,
+      "errors": []
+    },
+    {
+      "area": "20-stash",
+      "shot": "docs/screens/tour/20-stash-844x390.png",
+      "place": null,
+      "errors": []
+    },
+    {
+      "area": "21-send",
+      "shot": "docs/screens/tour/21-send-844x390.png",
+      "place": null,
+      "errors": []
+    },
+    {
+      "area": "22-mileposts",
+      "shot": "docs/screens/tour/22-mileposts-844x390.png",
+      "place": null,
+      "errors": []
+    },
+    {
+      "area": "23-forecourt",
+      "shot": "docs/screens/tour/23-forecourt-844x390.png",
+      "place": null,
+      "errors": []
+    },
+    {
+      "area": "24-kerb",
+      "shot": "docs/screens/tour/24-kerb-844x390.png",
+      "place": null,
+      "errors": []
+    },
+    {
+      "area": "25-character",
+      "shot": "docs/screens/tour/25-character-844x390.png",
+      "place": null,
+      "errors": []
+    },
+    {
+      "area": "26-create",
+      "shot": "docs/screens/tour/26-create-844x390.png",
+      "place": null,
+      "errors": []
+    },
+    {
+      "area": "27-flat",
+      "shot": "docs/screens/tour/27-flat-844x390.png",
+      "place": "mainland/riverside/market-row/block-a/number-14/f3/flat-3b",
+      "errors": []
+    },
+    {
+      "area": "28-square",
+      "shot": "docs/screens/tour/28-square-844x390.png",
+      "place": "mainland/riverside/market-row",
+      "errors": []
+    },
+    {
+      "area": "29-venue-the-long-night",
+      "shot": "docs/screens/tour/29-venue-the-long-night-844x390.png",
+      "place": "mainland/riverside/market-row/fairlight-square/the-long-night",
+      "errors": []
+    },
+    {
+      "area": "30-corner-shop",
+      "shot": "docs/screens/tour/30-corner-shop-844x390.png",
+      "place": "mainland/riverside/market-row",
+      "errors": []
+    },
+    {
+      "area": "31-market-stalls",
+      "shot": "docs/screens/tour/31-market-stalls-844x390.png",
+      "place": "mainland/riverside/market-row",
+      "errors": []
+    },
+    {
+      "area": "32-grocer",
+      "shot": "docs/screens/tour/32-grocer-844x390.png",
+      "place": "mainland/riverside/market-row/block-d/green-crate",
+      "errors": []
+    },
+    {
+      "area": "33-clothing-stall",
+      "shot": "docs/screens/tour/33-clothing-stall-844x390.png",
+      "place": "mainland/riverside/market-row",
+      "errors": []
+    },
+    {
+      "area": "34-hardware-stall",
+      "shot": "docs/screens/tour/34-hardware-stall-844x390.png",
+      "place": "mainland/riverside/market-row",
+      "errors": []
+    },
+    {
+      "area": "35-homeware-showroom",
+      "shot": "docs/screens/tour/35-homeware-showroom-844x390.png",
+      "place": "mainland/riverside/market-row",
+      "errors": []
+    },
+    {
+      "area": "36-dealer",
+      "shot": "docs/screens/tour/36-dealer-844x390.png",
+      "place": "mainland/riverside/market-row",
+      "errors": []
+    }
+  ]
+}

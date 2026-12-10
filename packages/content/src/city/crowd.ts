@@ -10,14 +10,94 @@
  * Every hour here is a sim hour and every distance a metre.
  */
 
+import type { VenueKind } from './venues.js';
+
 /** Where a person can be, in a routine. `home` and `work` are indoors. */
 export type StopKind = 'home' | 'work' | 'market' | 'green' | 'errand';
+
+/**
+ * What a venue's own door is, as a place in a citizen's day.
+ *
+ * The crowd forms a queue at a `market` station and nowhere else, and until
+ * now the only `market` stations in the district were the stalls at the
+ * hall's own counters — so the grocer, the corner shop and the two street
+ * stalls were served by a keeper nobody ever walked up to, and the hall's
+ * door was not a station at all. A shop you can buy at is a shop somebody
+ * else is buying at: these are the doors with a counter behind them, and a
+ * queue falls out of code that was already written and tested.
+ *
+ * The showroom is an `errand`: nobody queues to look at a sofa.
+ *
+ * Tuning, not engine (`CLAUDE.md` §8). `packages/world` reads it to decide
+ * what a door is and owns none of it.
+ */
+export const VENUE_STOP_KIND: Readonly<Record<VenueKind, StopKind>> = {
+  market: 'market',
+  stall: 'market',
+  grocer: 'market',
+  shop: 'market',
+  showroom: 'errand',
+  dealer: 'errand',
+};
+
+/**
+ * The stop kind for a venue kind named as plain data, or null when the
+ * district carries a venue kind this table has never heard of.
+ */
+export function stopKindForVenue(kind: string): StopKind | null {
+  for (const [venueKind, stop] of Object.entries(VENUE_STOP_KIND)) {
+    if (venueKind === kind) return stop;
+  }
+  return null;
+}
 
 /** One stop in a role's day: where they are, from this hour until the next. */
 export interface RoutineStop {
   /** Sim hour the stop begins, 0 to 24. Stops are in order and may wrap. */
   readonly fromHour: number;
   readonly at: StopKind;
+}
+
+/**
+ * The garments people wear for work, as colours and nothing else.
+ *
+ * A street where everybody is dressed the same whatever they are doing is
+ * a street you cannot read. A trader behind a counter, somebody on the
+ * early shift walking to a site and somebody doing the rounds at four in
+ * the morning are all dressed for the job in life, and the founder's
+ * acceptance test asks whether the world looks finished — a crowd in which
+ * the person serving you is wearing the same coat as the person buying is
+ * not.
+ *
+ * The ids are occupations and the colours are the colours work clothes
+ * come in. Deliberately as neutral as `CROWD_LOOKS.skins` and
+ * `CROWD_LOOKS.hairs`, and for the same reason: a garment list is an easy
+ * place to put one country's idea of a uniform. No national dress, no
+ * insignia, no badge, nothing with a logo on it — `CLAUDE.md` §5 and §12.
+ */
+export type WorkwearId = 'hi-vis' | 'trade-apron' | 'service-coat' | 'porter-tabard' | 'night-vest';
+
+export const WORKWEAR: Readonly<Record<WorkwearId, string>> = {
+  'hi-vis': '#d8c23f',
+  'trade-apron': '#b9ae9c',
+  'service-coat': '#4f6f86',
+  'porter-tabard': '#8c9a7b',
+  'night-vest': '#e07a33',
+};
+
+/** The garment a keeper wears behind their own counter. */
+export const KEEPER_WORKWEAR: WorkwearId = 'trade-apron';
+
+/**
+ * When a role is at work, and what it wears while it is.
+ *
+ * `at` is the stop in that role's own day that is the job: a trader's work
+ * is a `market` stop, a shift worker's is a `work` stop. Everything else in
+ * their day is their own time, and they wear their own coat for it.
+ */
+export interface RoleWorkwear {
+  readonly at: StopKind;
+  readonly wear: WorkwearId;
 }
 
 /**
@@ -32,11 +112,30 @@ export interface CitizenRole {
   /** Metres a second on the flat, before personality and weather. */
   readonly pace: number;
   readonly stops: readonly RoutineStop[];
+  /** What they wear for the job, or null for a role that wears its own. */
+  readonly workwear: RoleWorkwear | null;
 }
 
+/*
+ * **Where the benches went.**
+ *
+ * Seventy-two bench stations stood on the Row and the simulation put one
+ * person on one of them: every `green` stop in the eight roles below fell
+ * after four in the afternoon or in the small hours, so at eleven in the
+ * morning — which is the hour the proof pack photographs — nobody in the
+ * district had any reason to sit down. Reference lesson 4 is that a place
+ * where everybody does the same thing reads as a screensaver, and a street
+ * of walkers and queuers is exactly that however many walkers it has.
+ *
+ * Four roles now take a `green` stop in daylight as well, at four
+ * different hours, so there is somebody on a bench from half past ten
+ * until the lamps come on. Nothing else moved: these are breaks inserted
+ * into gaps the timetables already had, not a new routine.
+ */
 export const CITIZEN_ROLES: readonly CitizenRole[] = [
   {
     id: 'early-shift',
+    workwear: { at: 'work', wear: 'hi-vis' },
     weight: 18,
     pace: 1.35,
     stops: [
@@ -52,6 +151,7 @@ export const CITIZEN_ROLES: readonly CitizenRole[] = [
   },
   {
     id: 'stall-trade',
+    workwear: { at: 'market', wear: 'trade-apron' },
     weight: 22,
     pace: 1.15,
     stops: [
@@ -60,16 +160,29 @@ export const CITIZEN_ROLES: readonly CitizenRole[] = [
       { fromHour: 10.75, at: 'market' },
       { fromHour: 13, at: 'home' },
       { fromHour: 14.5, at: 'market' },
+      /*
+       * Off the stall for half an hour in the late afternoon. Not in the
+       * morning, where this break was first put: `crowd.test.ts` in
+       * `packages/sim` reads the apron at eleven, and a trader who has
+       * stepped away from the counter is a trader with no apron on, so the
+       * morning break emptied the one window that test can see. The
+       * morning bench is `desk-hours` instead, which wears nothing.
+       */
+      { fromHour: 16.5, at: 'green' },
       { fromHour: 18.5, at: 'errand' },
       { fromHour: 19.5, at: 'home' },
     ],
   },
   {
     id: 'desk-hours',
+    /* The one job on this street with no garment: a desk wears its own coat. */
+    workwear: null,
     weight: 26,
     pace: 1.3,
     stops: [
       { fromHour: 8, at: 'work' },
+      /* Out of the office for air, which is when a bench gets used. */
+      { fromHour: 10.5, at: 'green' },
       { fromHour: 12.5, at: 'errand' },
       { fromHour: 13, at: 'green' },
       { fromHour: 14, at: 'work' },
@@ -82,6 +195,7 @@ export const CITIZEN_ROLES: readonly CitizenRole[] = [
   },
   {
     id: 'odd-jobs',
+    workwear: { at: 'work', wear: 'porter-tabard' },
     weight: 16,
     pace: 1.2,
     stops: [
@@ -99,11 +213,13 @@ export const CITIZEN_ROLES: readonly CitizenRole[] = [
   },
   {
     id: 'late-trade',
+    workwear: { at: 'market', wear: 'trade-apron' },
     weight: 12,
     pace: 1.1,
     stops: [
       { fromHour: 11, at: 'errand' },
       { fromHour: 12, at: 'home' },
+      { fromHour: 14.5, at: 'green' },
       { fromHour: 17, at: 'market' },
       { fromHour: 19, at: 'errand' },
       { fromHour: 21, at: 'green' },
@@ -114,15 +230,61 @@ export const CITIZEN_ROLES: readonly CitizenRole[] = [
   },
   {
     id: 'long-shift',
+    workwear: { at: 'work', wear: 'service-coat' },
     weight: 6,
     pace: 1.4,
     stops: [
       { fromHour: 7.5, at: 'work' },
       { fromHour: 12.5, at: 'market' },
       { fromHour: 13.5, at: 'work' },
+      { fromHour: 19.5, at: 'green' },
       { fromHour: 20.5, at: 'market' },
       { fromHour: 21.5, at: 'errand' },
       { fromHour: 22.5, at: 'home' },
+    ],
+  },
+  /*
+   * The two night roles.
+   *
+   * Measured, not guessed: with the six day roles above, every citizen in
+   * the district is at a `home` stop from half past midnight until half past
+   * six, so the street was empty by construction through exactly the hours
+   * the night references are about. A lamp over nobody is a car park.
+   *
+   * These two are the people a city actually has out at four in the morning
+   * — somebody doing the rounds of a block, and somebody who starts work
+   * before the rest of us wake — and they are low weight on purpose: a
+   * night street is one or two figures and long gaps, never a crowd.
+   */
+  {
+    id: 'night-round',
+    workwear: { at: 'work', wear: 'night-vest' },
+    weight: 7,
+    pace: 1.25,
+    stops: [
+      /* On at half nine, and the small hours are the quiet part of the job. */
+      { fromHour: 21.5, at: 'work' },
+      { fromHour: 1, at: 'green' },
+      { fromHour: 1.5, at: 'work' },
+      /* Shutters and bins before the street wakes up. */
+      { fromHour: 4.5, at: 'errand' },
+      { fromHour: 5.5, at: 'market' },
+      { fromHour: 6.5, at: 'home' },
+    ],
+  },
+  {
+    id: 'small-hours',
+    workwear: { at: 'market', wear: 'trade-apron' },
+    weight: 7,
+    pace: 1.2,
+    stops: [
+      /* At the hall while everyone else is asleep: the day's first trade. */
+      { fromHour: 2, at: 'market' },
+      { fromHour: 6, at: 'errand' },
+      { fromHour: 7, at: 'market' },
+      { fromHour: 11, at: 'home' },
+      { fromHour: 16, at: 'green' },
+      { fromHour: 17.5, at: 'home' },
     ],
   },
 ] as const;
@@ -134,13 +296,45 @@ export const CITIZEN_ROLES: readonly CitizenRole[] = [
  * of them the street can hold before the rest stay in.
  */
 export const CROWD_DENSITY_BY_HOUR: readonly number[] = [
-  0.05, 0.03, 0.02, 0.02, 0.03, 0.1, 0.26, 0.5, 0.74, 0.6, 0.54, 0.68, 0.9, 0.92, 0.72, 0.6, 0.66,
-  0.84, 0.9, 0.7, 0.5, 0.36, 0.2, 0.11,
+  /*
+   * One in to half past six was 0.09 down to 0.03: a share tuned when every
+   * role in the table was asleep through those hours, so it suppressed
+   * ninety-seven times in a hundred the only people who had any business
+   * being out. With `night-round` and `small-hours` in the table the share
+   * is lifted just enough that the handful who work nights are drawn — at
+   * 0.06 and about thirty night-role citizens that is one figure on a
+   * district 236 by 150 metres, which is what three in the morning is.
+   */
+  0.11, 0.08, 0.06, 0.06, 0.09, 0.22, 0.4, 0.68, 0.84, 0.78, 0.76, 0.82, 0.9, 0.9, 0.84, 0.78, 0.8,
+  0.86, 0.84, 0.78, 0.7, 0.56, 0.36, 0.18,
 ];
 
 export const CROWD = {
-  /** People the district knows about. Most of them are indoors most of the day. */
-  population: 140,
+  /**
+   * People the district knows about. Most of them are indoors most of the day.
+   *
+   * Measured, not guessed. At 140 the Row put **one** person inside fifteen
+   * metres of the doorstep at the default hour, over a district 236 by 150
+   * metres: the camera frames about twenty metres of pavement, so every
+   * screenshot this project has taken of the street has honestly contained
+   * nobody.
+   *
+   * Doubled from 300 on 8 December, on a measurement rather than a feeling.
+   * Stepped headless at the busiest stall at one in the afternoon, 600
+   * ticks a run, with `nearBudget` at 24: 300 draws **127** figures for
+   * 0.42 ms a tick, 450 draws 183 for 0.57, and **600 draws 234 for
+   * 0.78 ms**. So the whole city costs about a third of a millisecond more
+   * than half a city — a fortieth of a thirtieth of a second — for about
+   * a hundred and twelve thousand triangles and **no draw call at all**,
+   * because the crowd is a handful of instanced meshes however many of
+   * them are out.
+   *
+   * (The first pass at this measurement built its clock by hand and left
+   * `minuteOfDay` undefined, which pinned every citizen to one span and
+   * reported 48 and 96. Corrected here against the real clock: the
+   * conclusion held, the figures did not.)
+   */
+  population: 600,
   /**
    * The three tiers, by metres from the player. Near is a handful of people
    * with a mind; middle is everyone you can make out, walking their routine;
@@ -152,8 +346,19 @@ export const CROWD = {
     nearMetres: 34,
     middleMetres: 88,
     hysteresisMetres: 9,
-    /** Most people with a full mind at once. The near tier is deliberately small. */
-    nearBudget: 10,
+    /**
+     * Most people with a full mind at once.
+     *
+     * Ten, and saturated: twenty-five people stand within twenty metres at
+     * the evening peak and queueing, sitting and talking are all near-tier
+     * decisions, so fifteen of them were walking past a queue they could
+     * not join. Measured at the busiest stall, 600 ticks a run: the whole
+     * crowd step costs 0.73 ms a tick with twenty-four minds and 0.20 ms
+     * with none, so **a mind is 21 to 22 microseconds a tick** — which
+     * puts the twenty-four at about half a millisecond, under two per cent
+     * of a thirtieth of a second.
+     */
+    nearBudget: 24,
   },
   /** Seconds a demoted person takes to rejoin their routine's own line. */
   rejoinSeconds: 1.6,
@@ -162,10 +367,27 @@ export const CROWD = {
   /** Standing at a stall, waiting your turn. */
   queue: {
     maxLength: 5,
-    spacingMetres: 0.9,
+    spacingMetres: 1.3,
     serveMinutes: 7,
     /** How near a stall a near-tier person has to be to join the back. */
     joinMetres: 9,
+  },
+  /**
+   * Room between people, the last word on where anybody is drawn.
+   *
+   * The founder's street, 9 December, was a solid queue along the kerb with
+   * bodies inside bodies. Nobody stands closer than `minGapMetres` to
+   * anybody else, centre to centre; people standing within `knotMetres` of
+   * each other turn in to talk; and anybody standing on their own looks
+   * somewhere of their own within `idleTurnRadians` of their routine's way.
+   */
+  spacing: {
+    minGapMetres: 1.5,
+    passes: 12,
+    knotMetres: 2.6,
+    idleTurnRadians: 1.4,
+    /** How fast a gap opens: no faster than a slow walk. */
+    easeMetresPerSecond: 0.9,
   },
   /** Two people who know each other, stopping on the pavement. */
   talk: {
@@ -253,6 +475,19 @@ export const WEATHERS: readonly WeatherDef[] = [
   },
 ] as const;
 
+/**
+ * The sky on the day a player first walks out of doors.
+ *
+ * The weather is a seeded roll per day, which is right, and the Row's first
+ * day rolls rain — so the street a new player sees is drawn at four tenths
+ * of the sun with a grey wash over the sky and the fog, and fewer than half
+ * the crowd come out. Every street screenshot in `docs/screens/` was taken
+ * in that rain, which is most of what "dull" means in the founder's note of
+ * 8 December. A first impression is not the place for the worst roll in the
+ * bag: day one is bright, and the dice take over on day two.
+ */
+export const FIRST_DAY_WEATHER: WeatherId = 'bright';
+
 export function getWeather(id: WeatherId): WeatherDef {
   const found = WEATHERS.find((w) => w.id === id);
   if (!found) throw new Error(`Unknown weather: ${id}`);
@@ -266,8 +501,84 @@ export const LAMPS = {
   /** The lamp head itself, and the warmer pool it throws on the pavement. */
   warm: '#ffcf84',
   pool: '#ffae44',
-  radiusMetres: 3.1,
+  /**
+   * How wide the pool lies, and how hard.
+   *
+   * Three metres at four tenths was a smudge: reference
+   * `06-night-market-neon.png` reads because the light on the ground is the
+   * brightest thing in the lower half of the frame, not because the lamp
+   * head is visible. Measured by eye on the phone at 390x844, where the
+   * pavement is about four metres across in frame.
+   */
+  radiusMetres: 4.6,
+  poolOpacity: 0.62,
 } as const;
+
+/**
+ * The grain on the district's surfaces.
+ *
+ * `docs/GRAPHICS.md` §5. One tiling greyscale map is multiplied into every
+ * opaque material in the street, which costs no draw call and no download
+ * (`apps/client/src/world/detailMap.ts` generates it from a seeded
+ * lattice). These are the numbers that decide how coarse it is and how
+ * much of the palette it is allowed to move.
+ */
+export const SURFACE_DETAIL = {
+  /** The map's own size, in pixels square. */
+  size: 512,
+  /**
+   * How many times it repeats per metre of surface.
+   *
+   * A tile a little over a metre: fine enough to be tooth on a wall at
+   * twenty metres, coarse enough not to shimmer into noise on a pavement
+   * seen at a glancing angle. Measured at 844x390 against the shots in
+   * `docs/screens/street`, where half that was invisible from the road.
+   */
+  tilesPerMetre: 0.85,
+  /**
+   * How far the map may darken a colour, 0 to 1.
+   *
+   * Low on purpose. §0 of the same document says the palette the founder
+   * approved stays the palette: the darkest pixel of the grain is a sixth
+   * under the hex and the lightest is the hex itself, so a surface gains a
+   * tooth and not a tint. A tenth was honest and invisible from the road.
+   */
+  strength: 0.16,
+  /** Anisotropic filtering, for ground seen at a glancing angle. */
+  anisotropy: 4,
+} as const;
+
+/**
+ * When the windows of a block go out, and how slowly.
+ *
+ * The lamps fade up at dusk and down at dawn together, and every lit window
+ * used to do the same — which meant four in the morning was lit exactly like
+ * nine at night. A pane now comes on within an hour or so of the lamps and
+ * goes dark at its own hour somewhere in this range, worked out from the
+ * pane's own name, so the block empties over the small hours and a few
+ * windows are still burning at four. `paneGlow` in `packages/world` is the
+ * rule; these are its numbers.
+ */
+export const NIGHT_WINDOWS = {
+  /** The earliest a window goes dark, as a sim hour. */
+  sleepFrom: 21.8,
+  /** The latest. Past midnight, so the range wraps. */
+  sleepTo: 28.5,
+  /** How long a pane takes to come on or go out, in sim hours. */
+  fadeHours: 0.35,
+} as const;
+
+/**
+ * The fill light out of doors, which is not the sun.
+ *
+ * A street at midnight lit only by `TIME_OF_DAY`'s moon-blue key reads as a
+ * power cut: every facade goes to near-black and the district's colours
+ * disappear, which is not what reference `06-night-market-neon.png` does.
+ * There the sky is dark, the pools are bright and the buildings are still
+ * *coloured*. So the ambient comes up as the sun goes down — it is the city
+ * glowing at itself, and it is one number rather than a post-process.
+ */
+export const OUTDOOR_FILL = { byDay: 0.18, byNight: 0.46 } as const;
 
 /**
  * The patch of shade a figure drops on the pavement.
@@ -290,7 +601,7 @@ export const GROUND_SHADOW = {
   /** The colour, which is the flat's own shadow green rather than black. */
   colour: '#46503f',
   /** A standing raccoon's own, before their build scales it. */
-  radiusMetres: 0.58,
+  radiusMetres: 0.9,
   /**
    * How far the patch lies from the feet, and in which direction.
    *
@@ -302,7 +613,7 @@ export const GROUND_SHADOW = {
    */
   offsetMetres: 0.34,
   /** Darkest, at the middle, right under the feet. */
-  opacity: 0.4,
+  opacity: 0.46,
   /**
    * Clear of the ground, whichever ground it is.
    *
@@ -322,8 +633,121 @@ export const GROUND_SHADOW = {
    * the radius. All fade and it reads as a smudge; none and it reads as a
    * dinner plate.
    */
-  core: 0.45,
+  core: 0.28,
 } as const;
+
+/**
+ * The kinds of person a street holds.
+ *
+ * `docs/DECISIONS.md`, 8 December: the raccoons stay the cast a player
+ * picks, and the city around them fills with other kinds — people, dogs —
+ * built from **our** body system, our proportions and our shader, with a
+ * different head on the same rig. Never imported, never at another
+ * fidelity, or the game reads as two products stapled together.
+ *
+ * So a kind is a row here, not a model path and not a branch in the
+ * renderer. `head` names which of the crowd's shared head shapes it wears;
+ * `mask` and `tail` are the parts it has, and the renderer scales a part it
+ * does not have to nothing rather than drawing a second mesh, so adding a
+ * kind costs no draw call. Only the raccoon is defined today, which is what
+ * the cast is; adding the townsfolk is adding rows and one head shape.
+ */
+export type CrowdHeadShape = 'blob' | 'human' | 'dog';
+
+export interface CrowdKind {
+  readonly id: string;
+  readonly weight: number;
+  readonly head: CrowdHeadShape;
+  /** The band across the eyes. A raccoon has one; a person does not. */
+  readonly mask: boolean;
+  readonly tail: boolean;
+  /** Multipliers on the shared body, so a kind is not a new rig. */
+  readonly headScale: number;
+  readonly heightScale: number;
+}
+
+export const CROWD_KINDS: readonly CrowdKind[] = [
+  {
+    id: 'raccoon',
+    weight: 30,
+    head: 'blob',
+    mask: true,
+    tail: true,
+    headScale: 1,
+    heightScale: 1,
+  },
+  /*
+   * The townsfolk, who are most of a street.
+   *
+   * The directive of 8 December: the raccoons are **who you can be**, and
+   * the world is everybody else — so a street with only raccoons on it is
+   * unfinished, and the raccoon's weight comes down to make room rather
+   * than the others being sprinkled on top.
+   *
+   * Each of these is the same capsule body, the same flat material and the
+   * same walk as the raccoon. What differs is the head shape, the parts and
+   * two scales: no mask band, no tail, a smaller head on a taller frame
+   * reads as a person from twenty metres, which is the distance a street is
+   * seen from. The renderer scales a part a kind does not have to nothing
+   * (`apps/client/src/world/life/Crowd.tsx`), so the mask and the tail stay
+   * one draw call each however many kinds the city holds, and the human
+   * head is the second and last head mesh the crowd ever pays for.
+   */
+  {
+    id: 'townsfolk',
+    weight: 44,
+    head: 'human',
+    mask: false,
+    tail: false,
+    /*
+     * Smaller than the raccoon's, and measured against a frame rather than
+     * guessed: with the body a figure rather than a capsule, a head at 0.9
+     * was wider than the shoulders under it and the crop read as a bobble.
+     */
+    headScale: 0.8,
+    heightScale: 1.1,
+  },
+  {
+    /* Shorter and broader: the silhouette that makes a group read as a group. */
+    id: 'townsfolk-stout',
+    weight: 20,
+    head: 'human',
+    mask: false,
+    tail: false,
+    headScale: 0.92,
+    heightScale: 0.9,
+  },
+  {
+    /*
+     * The dogs, who are people here.
+     *
+     * `docs/world/places.json` gives four of its twenty-eight regulars to
+     * dogs — a bartender, a trainer, an attendant and a grounds worker —
+     * which are jobs done standing up and holding things. So this is not a
+     * four-legged animal: it is one of us, on our own body, with a dog's
+     * head and a dog's tail, exactly as the raccoons are. One more head
+     * mesh and therefore one more draw call, out of the thirteen the
+     * street has spare.
+     */
+    id: 'dog',
+    weight: 10,
+    head: 'dog',
+    mask: false,
+    tail: true,
+    headScale: 0.92,
+    heightScale: 1.02,
+  },
+  {
+    /* A long-tailed neighbour: the mask is the raccoon's alone. */
+    id: 'folk-tailed',
+    weight: 12,
+    head: 'blob',
+    mask: false,
+    tail: true,
+    headScale: 0.88,
+    heightScale: 1.04,
+  },
+] as const;
 
 /**
  * What a passer-by is made of. Variety along a street comes from colour and
@@ -345,7 +769,317 @@ export const CROWD_LOOKS = {
     '#4e6470',
   ],
   mask: '#3b3029',
+  /*
+   * Skin, for the kinds whose head is `human`.
+   *
+   * The fur list is browns and greys, which is right for an animal and
+   * reads as stone on a person: a townsperson drawn in `#7d7a78` looked
+   * carved rather than alive. Six tones, light to deep, chosen to be a
+   * range of people and nothing more specific than that — ROOMATE is a
+   * global game and a skin list is the easiest place to accidentally
+   * describe one country's idea of a crowd.
+   *
+   * Hair is not a second colour: the head geometry shades this one down,
+   * the same trick the muzzle and the eyes use, so a person still costs
+   * one instance colour and no extra draw call.
+   */
+  /*
+   * Hair, for the human-headed kinds.
+   *
+   * Its own list, and that is the whole point of the change that
+   * introduced it. Hair used to be merged into the head geometry and
+   * shaded out of the one instance colour, which meant hair could only
+   * ever be a darker version of that person's skin: there were no
+   * fair-haired people in this city and no grey-haired ones, and there
+   * could not be. A city whose population cannot go grey is not a
+   * population.
+   *
+   * Nine tones, from near-black to white, kept as neutral as the skin
+   * list and for the same reason: a hair list is an easy place to
+   * describe one country's idea of a crowd, and ROOMATE is global. They
+   * are hair colours people have, in no particular nation's proportions
+   * — the weighting is the renderer's business, not this list's.
+   */
+  hairs: [
+    '#1c1613',
+    '#2f2119',
+    '#4a3122',
+    '#6b452a',
+    '#8a6334',
+    '#a8763f',
+    '#c9a86e',
+    '#9a948e',
+    '#d9d4cd',
+  ],
+  skins: ['#f0c9a6', '#e3ab80', '#c98d63', '#a66f49', '#7d5236', '#55371f'],
   /** Height and girth multipliers, the same narrow range the cast uses. */
   height: { min: 0.88, max: 1.14 },
   girth: { min: 0.9, max: 1.12 },
+} as const;
+
+/**
+ * The city's ruler: how tall its commonest person stands, in metres.
+ *
+ * One number, because the city had two. The flat's raccoon is scaled by
+ * `CAMERA_READABILITY.characterHeight`, which the founder raised to 1.6 m so
+ * he reads at the fixed three-quarter camera. The street's people were never
+ * on that ruler: the crowd figure is authored a little over a metre tall at
+ * scale 1 (`FIGURE` in `world/life/body.ts`), the commonest kind takes 1.1 of
+ * it, and the result is a townsperson of about 1.31 m. The same player walked
+ * out of his front door and became a head taller than everyone on the
+ * pavement, and met the market counter at his hip.
+ *
+ * The buildings were already on the taller ruler and nobody noticed: a storey
+ * is 3.0 to 3.3 m (`district/generate.ts`), which is a real storey for a real
+ * adult. Against 1.31 m people that is 2.5 storeys a person, which is why a
+ * street of them read as a model village. Against 1.6 it is 1.9, and a real
+ * street is 1.8.
+ *
+ * So the people come up to meet the player and the architecture, and
+ * everything they stand beside comes with them. `BUILD_SCALE` is the factor
+ * that does it, and it is arithmetic rather than taste: the figure's own
+ * height times the commonest kind's `heightScale` is what a townsperson is
+ * now, and this is what multiplies it to `TOWNSPERSON_HEIGHT_M`.
+ *
+ * Everything the street builds is scaled by it about its own base, so no
+ * authored dimension changes and every ratio a test holds a prop to — a
+ * counter at 53% of the keeper behind it, a bench seat at 26% — is the same
+ * number afterwards as before. That is the proof the ruler moved and the city
+ * did not: `streetFurniture.test.ts`, `streetProps.test.ts` and
+ * `marketStall.test.ts` all measure against the people walking past.
+ */
+export const TOWNSPERSON_HEIGHT_M = 1.6;
+
+/**
+ * What a townsperson stands at today, before the ruler is applied: the
+ * figure's own soles-to-crown at scale 1 times the commonest kind's build.
+ *
+ * Written here rather than imported because `packages/content` is pure and
+ * the figure's geometry lives in the client. `body.test.ts` holds the client
+ * to this number, so the two cannot drift apart in silence.
+ */
+export const FIGURE_HEIGHT_M = 1.19;
+
+/** The commonest kind's build, which is the one the ruler is set by. */
+export const COMMONEST_BUILD = 1.1;
+
+/**
+ * The factor every person and everything they stand beside is scaled by.
+ *
+ * 1.6 / (1.19 x 1.1) = 1.222.
+ */
+export const BUILD_SCALE = TOWNSPERSON_HEIGHT_M / (FIGURE_HEIGHT_M * COMMONEST_BUILD);
+
+/**
+ * The raccoon models the city's people are drawn from.
+ *
+ * The founder, 9 December: *"All the characters are just Steve … they are
+ * not raccoons."* The crowd had been a figure built out of boxes, and next
+ * to the player's own furred raccoon it read as a blocky placeholder man.
+ * Every passer-by is now one of the cast's real models, posed by the same
+ * clips the player's rig plays. A kind in `CROWD_KINDS` still sets a
+ * person's build; which raccoon they are is decided here, by what they do.
+ */
+export type CrowdModelId =
+  | 'boss'
+  | 'billpayer'
+  | 'freeloader'
+  | 'shopkeeper'
+  | 'cook'
+  | 'server'
+  | 'rider'
+  | 'caretaker'
+  | 'meterreader';
+
+/** In a fixed order: the far crowd's atlas and flipbook are laid out by it. */
+export const CROWD_MODEL_IDS: readonly CrowdModelId[] = [
+  'shopkeeper',
+  'cook',
+  'server',
+  'rider',
+  'caretaker',
+  'meterreader',
+  'billpayer',
+  'freeloader',
+  'boss',
+];
+
+export interface CrowdCasting {
+  readonly model: CrowdModelId;
+  readonly weight: number;
+}
+
+/**
+ * Who each role is drawn as.
+ *
+ * The trades wear the trade: whoever works the stalls is a shopkeeper or a
+ * cook, the early and night rounds are riders and meter readers, the odd
+ * jobs are the caretaker. The desk crowd is spread across the three flat
+ * raccoons at a low weight each, so the cast a player picks is seen on the
+ * street without one of them being everywhere.
+ */
+export const CROWD_CASTING_BY_ROLE: Readonly<Record<string, readonly CrowdCasting[]>> = {
+  'early-shift': [
+    { model: 'meterreader', weight: 3 },
+    { model: 'rider', weight: 3 },
+    { model: 'caretaker', weight: 1 },
+  ],
+  'stall-trade': [
+    { model: 'shopkeeper', weight: 3 },
+    { model: 'cook', weight: 2 },
+  ],
+  'desk-hours': [
+    { model: 'server', weight: 2 },
+    { model: 'billpayer', weight: 2 },
+    { model: 'freeloader', weight: 2 },
+    { model: 'boss', weight: 1 },
+    { model: 'meterreader', weight: 1 },
+  ],
+  'odd-jobs': [
+    { model: 'caretaker', weight: 3 },
+    { model: 'rider', weight: 2 },
+    { model: 'freeloader', weight: 1 },
+  ],
+  'late-trade': [
+    { model: 'cook', weight: 3 },
+    { model: 'shopkeeper', weight: 2 },
+  ],
+  'long-shift': [
+    { model: 'server', weight: 3 },
+    { model: 'caretaker', weight: 1 },
+  ],
+  'night-round': [
+    { model: 'rider', weight: 3 },
+    { model: 'meterreader', weight: 2 },
+  ],
+  'small-hours': [
+    { model: 'cook', weight: 2 },
+    { model: 'shopkeeper', weight: 2 },
+  ],
+};
+
+/** For anybody whose role is not listed above: the whole roster, evenly. */
+export const CROWD_CASTING_ANYONE: readonly CrowdCasting[] = CROWD_MODEL_IDS.map((model) => ({
+  model,
+  weight: 1,
+}));
+
+/**
+ * Who stands behind each counter. A keeper is a named regular, so they are
+ * always the same raccoon: the coffee stall is the cook, the hardware and
+ * house stalls the caretaker, the dealer the boss.
+ */
+export const CROWD_CASTING_KEEPERS: Readonly<Record<string, CrowdModelId>> = {
+  pell: 'shopkeeper',
+  juno: 'cook',
+  rask: 'caretaker',
+  vell: 'shopkeeper',
+  mirek: 'shopkeeper',
+  orla: 'cook',
+  tam: 'server',
+  bruno: 'caretaker',
+  noor: 'billpayer',
+  dace: 'boss',
+};
+
+/**
+ * What the crowd costs, and where it stops paying full price.
+ *
+ * The nearest `nearCount` people inside `nearRadiusMetres` of the player are
+ * the full skinned model, each its own draw call. Everybody else is the far
+ * copy (`tools/roster/make-crowd-lod.ts`), baked into a walk flipbook and
+ * drawn in one call for the whole street. A person keeps their full model
+ * until they are `nearReleaseMetres` away, so somebody walking along the
+ * edge of the circle does not flicker between the two.
+ */
+export const CROWD_LOD = {
+  nearCount: 10,
+  nearRadiusMetres: 16,
+  nearReleaseMetres: 19,
+  /** The far copy's triangle target, before meshoptimizer's own rounding. */
+  farTriangles: 1100,
+  farTexturePx: 256,
+  /** The near copy's texture is cut to this on load; the files are 1024. */
+  nearTexturePx: 512,
+  /** Frames in the far walk flipbook. Blended in pairs, so eight is smooth. */
+  walkFrames: 8,
+  /**
+   * How much of a person's coat colour is laid over their model's own
+   * texture. Enough that two shopkeepers side by side are two people, not
+   * so much that the outfit stops reading.
+   */
+  tint: 0.32,
+  /** Slack on the camera's view when deciding who is on screen, metres. */
+  cullMarginMetres: 1.5,
+  /**
+   * How close a passer-by is drawn to the player, centre to centre. The sim
+   * spaces the crowd but does not know where the player is, so somebody
+   * walking a routine through his spot is drawn stepping round him instead
+   * of through him.
+   */
+  giveWayMetres: 1.1,
+} as const;
+
+/**
+ * The life laid over every raccoon's clips — the player, the flatmates and
+ * the street alike, one way of moving for the whole game.
+ *
+ * The founder, 9 December: *"All the characters are just stiff."* The
+ * generated clips are the skeleton of a movement; this is drawn on top of
+ * whichever clip is playing (`apps/client/src/scene/motionLife.ts`).
+ * Radians, metres and seconds.
+ */
+export const MOTION_LIFE = {
+  /** The chest rises and falls: a pitch on the upper spine. */
+  breathPitch: 0.035,
+  breathSeconds: 3.8,
+  /** Weight from one foot to the other: a roll on the hips, slower than the breath. */
+  shiftRoll: 0.05,
+  shiftSeconds: 6.1,
+  /** The head looks somewhere else now and then. */
+  look: {
+    yaw: 0.55,
+    pitch: 0.16,
+    /** Seconds between one look and the next, at random inside this. */
+    everyMin: 2.2,
+    everyMax: 6.5,
+    /** How quickly the head gets there: a damping rate, per second. */
+    rate: 4,
+  },
+  /** Arms swung further than the clip does, opposite the legs. */
+  armSwing: 0.42,
+  /** Forearms bend a little more on the forward swing. */
+  elbowSwing: 0.25,
+  /** Metres the body rises between steps, at walking pace. */
+  bounce: 0.035,
+  /** How far the shoulders counter-turn against the hips while walking. */
+  shoulderTwist: 0.12,
+  /** The head stays level while the body leans: share of the lean taken back. */
+  headSteady: 0.6,
+  /**
+   * On the move, how much of the head's forward tip is taken back so the
+   * eyes look where the body goes. The generated walk and run clips carry
+   * the head bowed, and the founder saw the Boss walk looking at his feet.
+   */
+  headLevel: 0.9,
+  /** A talker's hands move: radians on the forearm, and how fast. */
+  talkGesture: 0.5,
+  talkSeconds: 1.7,
+  /** How fast the body catches up with a new heading, per second. */
+  turnRate: 9,
+} as const;
+
+/**
+ * Sitting, posed rather than played: the townsfolk files have no sit clip,
+ * so the thighs come up and the shins hang. Radians about the body's own
+ * side-to-side axis, and the fraction of the figure's height the seat sits
+ * below the hip joint.
+ */
+export const SIT_POSE = {
+  thigh: 1.45,
+  shin: 1.45,
+  /** A sitter leans back a touch and rests the hands. */
+  spine: -0.08,
+  arm: 0.35,
+  seatBelowHip: 0.05,
 } as const;

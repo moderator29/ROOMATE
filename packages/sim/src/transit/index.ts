@@ -4,3 +4,5 @@ export * from './fare.js';
 export * from './timetable.js';
 export * from './ride.js';
 export * from './traffic.js';
+export * from './owning.js';
+export * from './driving.js';

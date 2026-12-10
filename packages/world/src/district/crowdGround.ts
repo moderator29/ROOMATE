@@ -11,10 +11,20 @@
  * rings, in the same order, with the same station ids.
  */
 
-import type { CrowdGround, CrowdStation, CrowdWay } from '@roomate/sim';
-import type { StopKind } from '@roomate/content';
+import type { CrowdBlock, CrowdGround, CrowdKeeper, CrowdStation, CrowdWay } from '@roomate/sim';
+import {
+  KEEPERS,
+  BUILD_SCALE,
+  MARKET_STALL_BUILT,
+  PARKED_CAR_KEEP_OUT,
+  stopKindForVenue,
+  venueAt,
+  type KeeperId,
+  type StopKind,
+  type VenueDef,
+} from '@roomate/content';
 import { perimeter } from './generate.js';
-import { facingRadians } from './kit.js';
+import { BENCH, facingRadians } from './kit.js';
 import type { DistrictLayout } from './types.js';
 import type { MarketDef } from '../market.js';
 
@@ -29,6 +39,87 @@ export function blockRings(layout: DistrictLayout): readonly CrowdWay[] {
       x: point.x,
       z: point.z,
     })),
+  }));
+}
+
+/**
+ * The stalls, as boxes on the pavement, in the district's own metres.
+ *
+ * `apps/client/src/world/MarketStalls.tsx` draws each one 3 m along the
+ * hall's frontage by 1.5 m through it, centred on the serving spot. The
+ * crowd's pavement rings know nothing about them, which is why eleven of
+ * ninety-seven people were standing inside a counter at one in the
+ * afternoon: not queuing in it, *walking through it*.
+ */
+function stallBoxes(
+  layout: DistrictLayout,
+  market: MarketDef,
+): { boxes: readonly { x: number; z: number }[]; sin: number; cos: number } {
+  const hall = layout.buildings.find((building) => building.venue?.ref === market.id);
+  if (hall === undefined) return { boxes: [], sin: 0, cos: 1 };
+  const angle = facingRadians(hall.facing);
+  const sin = Math.sin(angle);
+  const cos = Math.cos(angle);
+  /*
+   * The box is the **counter**, not the serving spot.
+   *
+   * It used to be centred on the spot, with a half-depth of
+   * `COUNTER_CLEARANCE`: so somebody a pace behind the spot was pushed out
+   * to exactly the edge of a box that did not cover the counter, which is
+   * to say pushed *into* the stall. The counter is where the renderer puts
+   * it (`apps/client/src/world/MarketStalls.tsx`), a setback and half a
+   * depth along the way the customer faces.
+   */
+  const back = MARKET_STALL_BUILT.setbackM + MARKET_STALL_BUILT.depth / 2;
+  return {
+    boxes: market.stalls.map((stall) => {
+      const localX = stall.stand.x + Math.sin(stall.stand.facing) * back;
+      const localZ = stall.stand.z + Math.cos(stall.stand.facing) * back;
+      return {
+        x: hall.x + localX * cos + localZ * sin,
+        z: hall.z - localX * sin + localZ * cos,
+      };
+    }),
+    sin,
+    cos,
+  };
+}
+
+/** Half the stall's length along the frontage, plus a body's width. */
+const STALL_HALF_LENGTH = MARKET_STALL_BUILT.width / 2 + 0.4 * BUILD_SCALE;
+/** Half the counter's own depth, plus the room a body needs to clear it. */
+const STALL_HALF_DEPTH = MARKET_STALL_BUILT.depth / 2 + 0.3 * BUILD_SCALE;
+
+/**
+ * Pavement rings, with any point that falls inside a stall pushed out of it.
+ *
+ * Pushed rather than dropped: a ring with a hole in it is a route that
+ * stops, and the crowd walks these points in order.
+ */
+function clearOfStalls(
+  ways: readonly CrowdWay[],
+  layout: DistrictLayout,
+  market: MarketDef,
+): readonly CrowdWay[] {
+  const { boxes, sin, cos } = stallBoxes(layout, market);
+  if (boxes.length === 0) return ways;
+  return ways.map((ring) => ({
+    id: ring.id,
+    points: ring.points.map((point) => {
+      let { x, z } = point;
+      for (const box of boxes) {
+        const dx = x - box.x;
+        const dz = z - box.z;
+        const along = dx * cos - dz * sin;
+        const through = dx * sin + dz * cos;
+        if (Math.abs(along) > STALL_HALF_LENGTH || Math.abs(through) > STALL_HALF_DEPTH) continue;
+        const side = through >= 0 ? 1 : -1;
+        const want = side * STALL_HALF_DEPTH;
+        x += (want - through) * sin;
+        z += (want - through) * cos;
+      }
+      return { x, z };
+    }),
   }));
 }
 
@@ -59,32 +150,220 @@ function kindOfBuilding(archetype: string): StopKind | null {
 }
 
 /**
+ * What the door of one building is.
+ *
+ * A building that trades is its venue first and its silhouette second: the
+ * grocer is a shophouse, which read as an `errand` nobody queued at, and
+ * the market hall is a `hall`, which read as nothing at all and left the
+ * busiest door in the district off the ground entirely. The venue table in
+ * `packages/content` decides (`VENUE_STOP_KIND`); the archetype is the
+ * fallback for the two hundred buildings that sell nothing.
+ */
+function kindOfDoor(building: DistrictLayout['buildings'][number]): StopKind | null {
+  const venue = building.venue;
+  if (venue !== null && venue !== undefined) {
+    const kind = stopKindForVenue(venue.kind);
+    if (kind !== null) return kind;
+  }
+  return kindOfBuilding(building.archetype);
+}
+
+/**
  * Everywhere a person might stand, and the pavements between them.
  *
- * Stations are doors, benches and stall counters — never a point invented
- * for the crowd's own convenience, so a queue forms at the stall a player
- * can actually buy from and somebody walking home walks to a door that is
- * really there.
+ * Stations are doors, trading counters, benches and stall counters — never
+ * a point invented for the crowd's own convenience, so a queue forms at a
+ * counter a player can actually buy from and somebody walking home walks to
+ * a door that is really there.
  */
+/**
+ * The hours a station trades, if it trades.
+ *
+ * Every venue has carried `hours` since the retail layer was written and
+ * the crowd never read them, so a queue formed at a shut counter. A door
+ * with no venue behind it keeps none, because a door has no hours.
+ */
+function hoursOf(place: string | null): Pick<CrowdStation, 'opens' | 'closes'> {
+  if (place === null) return {};
+  const venue: VenueDef | undefined = venueAt(place);
+  if (venue === undefined) return {};
+  return { opens: venue.hours.opens, closes: venue.hours.closes };
+}
+
+/**
+ * The keeper of a counter, standing behind it.
+ *
+ * `behind` is how far past the standing point the counter's own far side
+ * is: a pace for a doorway, the counter's depth and a body for a stall.
+ * The venue table already names every keeper and gives them a look, so a
+ * regular is data we have had all along and never put on the pavement.
+ */
+function keeperAt(
+  place: string | null,
+  x: number,
+  z: number,
+  facing: number,
+  behind: number,
+): { keeper?: CrowdKeeper } {
+  if (place === null) return {};
+  const venue = venueAt(place);
+  if (venue === undefined) return {};
+  return {
+    keeper: {
+      id: venue.keeper.id,
+      name: venue.keeper.name,
+      fur: venue.keeper.look.fur,
+      outfit: venue.keeper.look.outfit,
+      x: x + Math.sin(facing) * behind,
+      z: z + Math.cos(facing) * behind,
+      /* Facing back out at whoever is being served. */
+      facing: facing + Math.PI,
+    },
+  };
+}
+
+/**
+ * The parked cars, as boxes nobody may stand in.
+ *
+ * The crowd's pavement rings never touch the gutter, so an ordinary walk
+ * along a frontage was never the problem; a **crossing** is. `routeBetween`
+ * leaves one ring and joins the next at the point where the two pavements
+ * come nearest, which takes a walker straight through the row of parked
+ * cars on both kerbs — and `outOfBlocks` is the last word on where anybody
+ * is drawn, so without this a person who stopped in the gutter was drawn
+ * inside a saloon. That is the frame of 8 December
+ * (`docs/screens/street/day-market-stalls-844x390.png`).
+ *
+ * The push is out of the **flank**, not out of the ends: the block's
+ * `through` axis is turned a quarter from the car's nose, so somebody
+ * inside one steps to the kerb or to the road rather than being shoved a
+ * car's length up the street. `PARKED_CAR_KEEP_OUT` in `packages/content`
+ * holds the size and says why it is the largest parked body rather than
+ * the one actually standing there.
+ *
+ * Costs the renderer nothing: a block is four numbers the simulation reads.
+ */
+function parkedCarBlocks(layout: DistrictLayout): readonly CrowdBlock[] {
+  const out: CrowdBlock[] = [];
+  for (const item of layout.dressing) {
+    if (item.kind !== 'car') continue;
+    out.push({
+      x: item.x,
+      z: item.z,
+      halfAlong: PARKED_CAR_KEEP_OUT.halfLength,
+      halfThrough: PARKED_CAR_KEEP_OUT.halfWidth,
+      facing: item.rotationY + Math.PI / 2,
+    });
+  }
+  return out;
+}
+
+/**
+ * The keeper of a market stall, standing behind their own counter.
+ *
+ * `keeperAt` above reads a *venue*, and the four stalls share one venue, so
+ * it could only ever have put the same raccoon at all four. A stall names
+ * its keeper itself; this looks them up and stands them a counter's depth
+ * and a body behind the serving spot, facing back out at the queue.
+ */
+function stallKeeper(
+  keeperId: string | undefined,
+  standX: number,
+  standZ: number,
+  facing: number,
+): { keeper?: CrowdKeeper } {
+  if (keeperId === undefined) return {};
+  const keeper = KEEPERS[keeperId as KeeperId] as (typeof KEEPERS)[KeeperId] | undefined;
+  if (keeper === undefined) return {};
+  /*
+   * Behind the counter, measured off the counter the renderer draws:
+   * `MarketStalls.tsx` sets the prop back from the serving spot by
+   * `setbackM` and it is `depth` deep, so its far face is that far behind
+   * the spot. A body wants its own half past that, and no more: the hall's
+   * frontage is 2.4 m of pavement, and anything further back is inside the
+   * wall.
+   */
+  const behind = MARKET_STALL_BUILT.setbackM + MARKET_STALL_BUILT.depth + 0.25 * BUILD_SCALE;
+  return {
+    keeper: {
+      id: keeper.id,
+      name: keeper.name,
+      fur: keeper.look.fur,
+      outfit: keeper.look.outfit,
+      x: standX + Math.sin(facing) * behind,
+      z: standZ + Math.cos(facing) * behind,
+      /* Facing back out at whoever is being served. */
+      facing: facing + Math.PI,
+    },
+  };
+}
+
 export function crowdGroundFor(layout: DistrictLayout, market?: MarketDef): CrowdGround {
-  const ways = blockRings(layout);
+  const ways =
+    market === undefined ? blockRings(layout) : clearOfStalls(blockRings(layout), layout, market);
+  /*
+   * The stalls, handed to the crowd as plain boxes to keep out of. The
+   * rings are moved aside above so a route does not aim through a counter;
+   * these stop somebody who stopped to talk from ending up inside one
+   * anyway.
+   */
+  const blocks: CrowdBlock[] =
+    market === undefined
+      ? []
+      : stallBoxes(layout, market).boxes.map((box) => ({
+          x: box.x,
+          z: box.z,
+          halfAlong: STALL_HALF_LENGTH,
+          halfThrough: STALL_HALF_DEPTH,
+          facing: facingRadians(
+            layout.buildings.find((building) => building.venue?.ref === market.id)?.facing ?? 0,
+          ),
+        }));
+  blocks.push(...parkedCarBlocks(layout));
   const stations: CrowdStation[] = [];
+  /*
+   * Buildings whose keeper is out at a counter rather than in the doorway.
+   * Without this the market's own keeper stood in the hall's door *and*
+   * behind the dry-goods stall: one raccoon, photographed twice.
+   */
+  const manned = new Set<string>();
+  if (market !== undefined && market.stalls.some((stall) => stall.keeperId !== undefined)) {
+    const hall = layout.buildings.find((building) => building.venue?.ref === market.id);
+    if (hall !== undefined) manned.add(hall.id);
+  }
 
   for (const building of layout.buildings) {
-    const kind = kindOfBuilding(building.archetype);
+    const kind = kindOfDoor(building);
     if (kind === null) continue;
-    const facing = facingRadians(building.entrance.facing);
+    /*
+     * `entrance.facing` is the way somebody at the door looks: **back at
+     * the building**. `kerb.ts` and `apps/client/src/world/venue/stands.ts`
+     * both say so and both negate it; this file did not, so a pace "out
+     * from the door" was a pace *into the facade*. All 109 door stations
+     * in Market Row stood inside a wall, and the keeper — placed a further
+     * pace along the same reversed vector — stood out on the pavement
+     * instead of in the doorway, which is the two of them swapped.
+     */
+    const inward = facingRadians(building.entrance.facing);
+    const out = { x: -Math.sin(inward), z: -Math.cos(inward) };
     // A pace out from the door, facing back at it: where somebody stands
     // when they are about to go in, or have just come out.
-    const x = building.entrance.x + Math.sin(facing) * 1.2;
-    const z = building.entrance.z + Math.cos(facing) * 1.2;
+    const x = building.entrance.x + out.x * 1.2;
+    const z = building.entrance.z + out.z * 1.2;
     stations.push({
       id: `door-${building.id}`,
       kind,
       x,
       z,
-      facing: facing + Math.PI,
+      facing: inward,
       ...anchor(ways, x, z),
+      ...hoursOf(building.place),
+      /*
+       * In the doorway, which is a pace back the way the shopper came —
+       * unless this is the market hall and its own keeper has gone out to
+       * stand at a stall, which is where the trade actually happens.
+       */
+      ...(manned.has(building.id) ? {} : keeperAt(building.place, x, z, inward, 1.6)),
     });
   }
 
@@ -96,6 +375,8 @@ export function crowdGroundFor(layout: DistrictLayout, market?: MarketDef): Crow
       x: item.x,
       z: item.z,
       facing: item.rotationY,
+      /* The seat itself, so somebody sitting here sits on it. */
+      seatY: BENCH.seatY,
       ...anchor(ways, item.x, item.z),
     });
   }
@@ -111,8 +392,28 @@ export function crowdGroundFor(layout: DistrictLayout, market?: MarketDef): Crow
         // as the stalls themselves are drawn.
         const x = hall.x + stall.stand.x * cos + stall.stand.z * sin;
         const z = hall.z - stall.stand.x * sin + stall.stand.z * cos;
-        // Standing at the counter means facing the hall, not the street.
-        const facing = Math.atan2(hall.x - x, hall.z - z);
+        /*
+         * Which way the stall faces: the customer's own facing, turned out
+         * of the hall's local metres. Not `atan2` to the hall's centre,
+         * which is what this was — that aims diagonally for every stall
+         * but the middle one, so three of the four queues set off across
+         * the frontage at an angle.
+         */
+        const toCounter = angle + stall.stand.facing;
+        /*
+         * **The queue runs along the frontage, not out into the road.**
+         *
+         * `queueSpot` in `packages/sim` stands each person a spacing
+         * further back along the station's own facing, so the facing a
+         * station carries is the direction its queue lies in. The hall has
+         * 2.4 m of pavement in front of it — measured off the generated
+         * district, not assumed — and a five-deep queue is 3.6 m, so a
+         * queue pointing away from the counter stands in the gutter with
+         * the traffic going through it. Along the counter it fits, and it
+         * is what a market queue does anyway: you face the person in front
+         * of you.
+         */
+        const facing = toCounter + Math.PI / 2;
         stations.push({
           id: `stall-${stall.id}`,
           kind: 'market',
@@ -120,10 +421,22 @@ export function crowdGroundFor(layout: DistrictLayout, market?: MarketDef): Crow
           z,
           facing,
           ...anchor(ways, x, z),
+          /* A stall keeps the hall's own hours: it is the hall's counter. */
+          ...hoursOf(hall.place),
+          /*
+           * And whoever keeps this counter. Four stalls used to share one
+           * keeper, who therefore stood at none of them — so the crowd
+           * queued at four empty tables, which is what
+           * `day-market-stalls-844x390.png` of 8 December photographs. Each
+           * stall names its own now (`MARKET_ROW_MARKET` in
+           * `packages/content`), and a keeper is a matrix in the instanced
+           * crowd: four more people on the Row, no more draw calls.
+           */
+          ...stallKeeper(stall.keeperId, x, z, toCounter),
         });
       }
     }
   }
 
-  return { ways, stations };
+  return { ways, stations, blocks };
 }

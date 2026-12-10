@@ -2,6 +2,7 @@ import { Crown } from 'lucide-react';
 import { formatNumber, t, type CharacterId } from '@roomate/content';
 import { Avatar } from './Avatar.tsx';
 import { cx } from './cx.ts';
+import { feedback } from './feedback.ts';
 import { vars } from './style.ts';
 import { useIsWide } from './useMediaQuery.ts';
 import styles from './PlayerListPanel.module.css';
@@ -43,14 +44,8 @@ export function PlayerListPanel({
   });
 
   if (compact || !wide) {
-    return (
-      <button
-        type="button"
-        className={styles.stack}
-        onClick={onOpen}
-        aria-label={title}
-        data-testid={testId}
-      >
+    const faces = (
+      <>
         <span className={styles.faces} aria-hidden="true">
           {players.slice(0, 4).map((player) => (
             <Avatar key={player.id} characterId={player.characterId} size={34} />
@@ -59,6 +54,35 @@ export function PlayerListPanel({
         <span className={styles.count}>
           {players.length}/{capacity}
         </span>
+      </>
+    );
+
+    /*
+     * With nothing to open it is a readout, not a control. It used to be a
+     * button either way: it lit up under a finger, sank when pressed and
+     * then did nothing, which is the one thing a pressed control must never
+     * do. Same shape, no promise.
+     */
+    if (!onOpen) {
+      return (
+        <span className={styles.stack} aria-label={title} data-testid={testId}>
+          {faces}
+        </span>
+      );
+    }
+
+    return (
+      <button
+        type="button"
+        className={cx(styles.stack, styles.pressable)}
+        onClick={() => {
+          feedback('tap');
+          onOpen();
+        }}
+        aria-label={title}
+        data-testid={testId}
+      >
+        {faces}
       </button>
     );
   }

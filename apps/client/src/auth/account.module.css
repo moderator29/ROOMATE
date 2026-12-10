@@ -1,0 +1,366 @@
+/*
+ * The account card, laid out for a phone held sideways.
+ *
+ * A landscape phone is 390px tall, so the card is two columns: the game's
+ * name and one line of why on the left, the form on the right. Three fields
+ * stacked upright would not fit, and shrinking them below the 44px floor is
+ * not allowed, so the layout changes instead of the type.
+ *
+ * In landscape the notch is on a side, so the left and right insets are the
+ * ones that matter. Nothing here slides up from the bottom.
+ */
+
+.scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  padding: calc(var(--s-3) + var(--safe-top)) calc(var(--s-4) + var(--safe-right))
+    calc(var(--s-3) + var(--safe-bottom)) calc(var(--s-4) + var(--safe-left));
+  background: var(--c-overlay);
+  animation: scrimIn var(--dur-base) var(--ease);
+}
+
+.scrimOut {
+  animation: scrimIn var(--dur-fast) var(--ease-in) reverse forwards;
+}
+
+.card {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  gap: var(--s-4);
+  align-items: start;
+  width: min(760px, 100%);
+  max-height: 100%;
+  padding: var(--s-4);
+  overflow-y: auto;
+  background: var(--c-night-lift);
+  border: var(--outline-w) solid var(--c-night-edge);
+  border-radius: var(--radius-l);
+  box-shadow: var(--shadow-lift);
+  outline: none;
+  animation: cardIn var(--dur-base) var(--ease-back);
+}
+
+.cardOut {
+  animation: cardIn var(--dur-fast) var(--ease-in) reverse forwards;
+}
+
+.aside {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+}
+
+.heading {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--t-heading);
+  line-height: var(--lh-heading);
+  color: var(--c-cream);
+}
+
+.line {
+  margin: 0;
+  font-size: var(--t-small);
+  line-height: var(--lh-body);
+  color: var(--c-cream-soft);
+}
+
+.safe {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  margin: 0;
+  font-size: var(--t-small);
+  color: var(--c-cream-soft);
+}
+
+.safe svg {
+  flex: none;
+  color: var(--c-gold);
+}
+
+.form {
+  display: grid;
+  gap: var(--s-2);
+  align-content: start;
+}
+
+.fields {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  min-width: 0;
+}
+
+/* The field: label, box, one message line. Same tokens as the kit's. */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+}
+
+.label {
+  font-family: var(--font-display);
+  font-size: var(--t-small);
+  color: var(--c-cream);
+}
+
+.inputRow {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+}
+
+.input {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: var(--touch-min);
+  padding: 0 var(--s-3);
+  font-family: var(--font-text);
+  font-size: var(--t-body);
+  color: var(--c-cream);
+  background: var(--c-night-deep);
+  border: var(--outline-w) solid var(--c-night-edge);
+  border-radius: var(--radius-m);
+}
+
+.input:focus-visible {
+  outline: none;
+  border-color: var(--c-gold);
+  box-shadow: var(--focus-ring);
+}
+
+.input:disabled {
+  opacity: 0.6;
+}
+
+.invalid .input {
+  border-color: var(--c-coral-text);
+}
+
+.reveal {
+  flex: none;
+  width: var(--touch-min);
+  min-height: var(--touch-min);
+  margin-left: var(--s-2);
+  display: grid;
+  place-items: center;
+  color: var(--c-cream-soft);
+  background: var(--c-night);
+  border: var(--outline-w) solid var(--c-night-edge);
+  border-radius: var(--radius-m);
+  transition:
+    color var(--dur-fast) var(--ease),
+    background var(--dur-fast) var(--ease);
+}
+
+.reveal:hover {
+  color: var(--c-cream);
+  background: var(--c-night-lift);
+}
+
+.reveal:active {
+  box-shadow: var(--shadow-press);
+}
+
+.reveal:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.message {
+  min-height: 1rem;
+  font-size: var(--t-small);
+  line-height: 1.2;
+}
+
+.hint {
+  color: var(--c-cream-soft);
+}
+
+.error {
+  color: var(--c-coral-text);
+}
+
+.good {
+  margin: 0;
+  font-size: var(--t-small);
+  line-height: var(--lh-body);
+  color: var(--c-jade);
+}
+
+.refusal {
+  margin: 0;
+  padding: var(--s-2) var(--s-3);
+  font-size: var(--t-small);
+  line-height: var(--lh-body);
+  color: var(--c-cream);
+  background: var(--c-coral-fill);
+  border-radius: var(--radius-m);
+}
+
+.sent {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  padding: var(--s-3);
+  font-size: var(--t-small);
+  line-height: var(--lh-body);
+  color: var(--c-cream);
+  background: var(--c-night);
+  border: var(--outline-w) solid var(--c-night-edge);
+  border-radius: var(--radius-m);
+}
+
+.sent svg {
+  flex: none;
+  color: var(--c-gold);
+}
+
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  margin-top: var(--s-1);
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2) var(--s-4);
+  justify-content: space-between;
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-1);
+  min-height: var(--touch-min);
+  padding: 0 var(--s-1);
+  font-family: var(--font-text);
+  font-size: var(--t-small);
+  color: var(--c-gold);
+  background: none;
+  border: none;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.link:hover {
+  color: var(--c-gold-light);
+}
+
+.link:active {
+  color: var(--c-gold-deep);
+}
+
+.link:focus-visible {
+  outline: none;
+  border-radius: var(--radius-s);
+  box-shadow: var(--focus-ring);
+}
+
+/*
+ * The short screen, which is the main one: a phone held sideways is 390px
+ * tall, and sign up asks for three fields. Stacked under the button and the
+ * two links that is 400px of card, so the card scrolled and the first label
+ * sat off the top of the screen — exactly what section 3 forbids.
+ *
+ * So the form splits again: the fields in one column, the button and the
+ * links beside them. Three fields is then 290px including the card's own
+ * padding, and nothing is shrunk to make it fit.
+ */
+@media (max-height: 560px) {
+  .card {
+    grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr);
+    padding: var(--s-3);
+  }
+
+  .form {
+    grid-template-columns: minmax(0, 1fr) minmax(150px, 0.65fr);
+    gap: var(--s-3);
+    align-items: start;
+  }
+
+  .actions {
+    margin-top: 0;
+  }
+
+  .links {
+    flex-direction: column;
+    gap: 0;
+  }
+}
+
+/*
+ * One column only where there is genuinely no width for two: a phone held
+ * upright, where the rotate card is what a player should be reading anyway.
+ */
+@media (max-width: 620px) {
+  .card {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* The account panel, as it sits on the Den. */
+.account {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+}
+
+.who {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+}
+
+.whoText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.whoName {
+  font-family: var(--font-display);
+  font-size: var(--t-body);
+  color: var(--c-cream);
+}
+
+.whoEmail {
+  font-size: var(--t-small);
+  color: var(--c-cream-soft);
+  overflow-wrap: anywhere;
+}
+
+.mark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  color: var(--c-night-deep);
+  background: var(--c-gold);
+  border-radius: var(--radius-pill);
+}
+
+@keyframes scrimIn {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes cardIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+}

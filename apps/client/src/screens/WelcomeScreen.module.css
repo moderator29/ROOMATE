@@ -61,8 +61,8 @@
   border-radius: 50%;
   background: radial-gradient(
     circle,
-    rgb(245 180 39 / 26%),
-    rgb(124 77 219 / 14%) 52%,
+    color-mix(in srgb, var(--c-gold) 26%, transparent),
+    color-mix(in srgb, var(--c-violet) 14%, transparent) 52%,
     transparent 70%
   );
   pointer-events: none;
@@ -93,11 +93,16 @@
   height: 124px;
   border-radius: 50%;
   color: var(--c-ink);
-  background: radial-gradient(circle at 50% 28%, #ffd271, var(--c-gold) 58%, var(--c-gold-deep));
+  background: radial-gradient(
+    circle at 50% 28%,
+    var(--c-gold-light),
+    var(--c-gold) 58%,
+    var(--c-gold-deep)
+  );
   border: var(--outline-w) solid var(--c-ink);
   box-shadow:
-    0 0 0 8px rgb(245 180 39 / 14%),
-    0 0 0 18px rgb(245 180 39 / 7%),
+    0 0 0 8px color-mix(in srgb, var(--c-gold) 14%, transparent),
+    0 0 0 18px color-mix(in srgb, var(--c-gold) 7%, transparent),
     var(--shadow-card),
     var(--shadow-glow);
   animation: bob 5.5s ease-in-out infinite;
@@ -237,5 +242,65 @@
 
   50% {
     transform: translateY(-7px);
+  }
+}
+
+/*
+ * A phone held sideways: the main target.
+ *
+ * Stacked — wordmark, art, card — the five welcome steps were 423px tall in
+ * 390px of screen, so "Skip the tour" sat under the bottom edge on the
+ * second screen of the game. Sideways it is not a stack: the raccoon and
+ * the wordmark take the left, the card stands beside them, and the whole
+ * step is in one view.
+ */
+@media (max-height: 560px) and (min-width: 700px) {
+  .welcome {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 380px);
+    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-areas:
+      'head card'
+      'stage card';
+    align-items: center;
+    justify-items: center;
+    gap: var(--s-2) var(--s-4);
+    padding: calc(var(--s-3) + var(--safe-top)) calc(var(--s-4) + var(--safe-right))
+      calc(var(--s-3) + var(--safe-bottom)) calc(var(--s-4) + var(--safe-left));
+  }
+
+  .head {
+    grid-area: head;
+    width: min(200px, 24vw);
+  }
+
+  .stage {
+    grid-area: stage;
+    min-height: 0;
+    align-self: stretch;
+  }
+
+  /* A picture carries its own height into the track, so it is capped. */
+  .art {
+    width: min(240px, 28vw);
+    max-height: 100%;
+  }
+
+  .badge {
+    width: 92px;
+    height: 92px;
+  }
+
+  .roster {
+    gap: var(--s-1);
+    width: min(320px, 100%);
+  }
+
+  .card {
+    grid-area: card;
+    margin-top: 0;
+    width: 100%;
+    gap: var(--s-2);
+    padding: var(--s-3);
   }
 }

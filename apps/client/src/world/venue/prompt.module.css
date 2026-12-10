@@ -1,16 +1,16 @@
 /*
- * The counter pill, in the thumb column.
+ * The counter pill, in the action bar's second slot.
  *
- * It sits above the ways out, in the same column and mirrored by the same
- * left-handed setting, because a player walking a street is holding the
+ * It sits beside the Go key in the corner, mirrored by the same left-handed
+ * setting, because a player walking a street is holding the
  * phone the way they always hold it. 44px minimum, 14px minimum, no hover
  * dependency, safe areas respected.
  */
 
 .prompt {
   position: absolute;
-  right: calc(var(--safe-right) + var(--s-4));
-  bottom: calc(var(--safe-bottom) + var(--s-4) + 56px);
+  right: calc(var(--safe-right) + var(--s-4) + var(--bar-key) + var(--s-2));
+  bottom: calc(var(--safe-bottom) + var(--s-4) + var(--lip-h));
   z-index: 4;
   display: inline-flex;
   gap: var(--s-2);
@@ -57,13 +57,9 @@
   background-color: var(--c-night-lift);
 }
 
-.raised {
-  bottom: calc(var(--safe-bottom) + 226px);
-}
-
 :global(html[data-stick='right']) .prompt {
   right: auto;
-  left: calc(var(--safe-left) + var(--s-4));
+  left: calc(var(--safe-left) + var(--s-4) + var(--bar-key) + var(--s-2));
 }
 
 .icon {
@@ -105,12 +101,7 @@
 
 @media (min-width: 768px) {
   .prompt {
-    right: calc(var(--safe-right) + var(--s-5));
     max-width: 320px;
-  }
-
-  :global(html[data-stick='right']) .prompt {
-    left: calc(var(--safe-left) + var(--s-5));
   }
 }
 

@@ -48,7 +48,9 @@ import {
   rosterCovers,
   signOff,
   signOn,
+  standingAt,
   type PaySlip,
+  type Standing,
   type RosterState,
   type WorkRefusalId,
   type WorkStanding,
@@ -84,6 +86,12 @@ const persistedSchema = z.object({
   /** Days the Roster's own shift was worked, newest last. */
   rosterWorked: z.array(z.number().int().nonnegative()).catch([]),
   shiftsWorked: z.number().int().nonnegative().catch(0),
+  /**
+   * Shifts worked at each site, by place id: what standing is counted from.
+   * A save written before standing existed has none, and reads as a first
+   * day everywhere rather than as a crash.
+   */
+  siteShifts: z.record(z.string(), z.number().int().nonnegative()).catch({}),
   oddWorked: z.number().int().nonnegative().catch(0),
   timesLate: z.number().int().nonnegative().catch(0),
   timesWalkedOut: z.number().int().nonnegative().catch(0),
@@ -100,6 +108,7 @@ const DEFAULTS: PersistedWork = {
   oddToday: 0,
   rosterWorked: [],
   shiftsWorked: 0,
+  siteShifts: {},
   oddWorked: 0,
   timesLate: 0,
   timesWalkedOut: 0,
@@ -110,6 +119,22 @@ const DEFAULTS: PersistedWork = {
 export function parseWork(stored: unknown): PersistedWork {
   const result = persistedSchema.safeParse(stored);
   return result.success ? result.data : DEFAULTS;
+}
+
+/**
+ * Shifts worked at one site. Zero where nobody there knows you yet.
+ *
+ * The count is the whole of what standing is made of, and it lives here
+ * rather than in the simulation because it is a save, not a rule:
+ * `standingAt` turns it into a rung and a share of the pay.
+ */
+export function siteCount(work: Pick<PersistedWork, 'siteShifts'>, placeId: string): number {
+  return work.siteShifts[placeId] ?? 0;
+}
+
+/** Where the player stands at one site right now, for a screen to read. */
+export function standingHere(placeId: string): Standing {
+  return standingAt(siteCount(useWork.getState(), placeId));
 }
 
 function read(): PersistedWork {
@@ -227,6 +252,7 @@ export const useWork = create<WorkStore>((set, get) => {
       oddToday: store.oddToday,
       rosterWorked: store.rosterWorked,
       shiftsWorked: store.shiftsWorked,
+      siteShifts: store.siteShifts,
       oddWorked: store.oddWorked,
       timesLate: store.timesLate,
       timesWalkedOut: store.timesWalkedOut,
@@ -261,15 +287,24 @@ export const useWork = create<WorkStore>((set, get) => {
     useGameStore.getState().patch({ clock: after, phase: clockPhase(after) });
   };
 
-  /** Mark one job finished today, so a day cannot be worked twice over. */
-  const markDone = (id: string, kind: 'shift' | 'odd'): void => {
+  /**
+   * Mark one job finished today, so a day cannot be worked twice over.
+   *
+   * A shift also counts against the place it was worked at, because standing
+   * is per employer: five shifts spread over five sites is a first day at all
+   * five, and `standingAt` in the simulation reads that count alone. An odd
+   * job counts against nobody — there is no one there who knows you.
+   */
+  const markDone = (id: string, kind: 'shift' | 'odd', placeId?: string): void => {
     const store = get();
+    const here = placeId === undefined ? {} : { [placeId]: siteCount(store, placeId) + 1 };
     set({
       day: clockNow().day,
       doneToday: [...store.doneToday, id],
       shiftsToday: store.shiftsToday + (kind === 'shift' ? 1 : 0),
       oddToday: store.oddToday + (kind === 'odd' ? 1 : 0),
       shiftsWorked: store.shiftsWorked + (kind === 'shift' ? 1 : 0),
+      siteShifts: { ...store.siteShifts, ...here },
       oddWorked: store.oddWorked + (kind === 'odd' ? 1 : 0),
     });
   };
@@ -332,6 +367,9 @@ export const useWork = create<WorkStore>((set, get) => {
         minutesLate: run.minutesLate,
         grades: run.grades,
         rostered: run.rostered,
+        /* The shifts worked here before this one: standing is what you had
+           walking in, not a rise granted by the shift that is being paid. */
+        shiftsHere: siteCount(get(), shift.placeId),
       });
       spendMinutes(shift.minutes);
       const levelledUp = bank(
@@ -339,7 +377,7 @@ export const useWork = create<WorkStore>((set, get) => {
         slip.xp,
         tw('work.paid.note', { job: shift.name, place: shift.placeName }),
       );
-      markDone(shift.id, 'shift');
+      markDone(shift.id, 'shift', shift.placeId);
       const roster = get().roster;
       const worked =
         roster !== null && rosterCovers(roster, signedRoster(roster), shift.id)

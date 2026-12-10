@@ -219,15 +219,42 @@ export const CAMERA = {
    */
   yaw: 45,
   /**
-   * How much of the room to keep in frame, side to side, in metres. The
-   * camera distance is worked out from this and the viewport, so a phone in
-   * portrait pulls back rather than showing a single corner, and a wide
-   * desktop window does not end up staring at the far wall.
+   * How far back the camera sits at the close framing, in metres: the
+   * distance a landscape window plays at, and the one a tall window pulls
+   * back to. `distanceForAspect` blends between them on aspect, exactly the
+   * way the two pitches above are blended, so both are live at every size.
+   *
+   * They used to be bounds on a distance worked out from a `framedWidth` —
+   * "keep this many metres of room in frame, side to side". That number
+   * never once took effect at a stop the ladder can reach, on any size this
+   * game is played at: here it asked for 4.03 metres of camera on a
+   * landscape phone and 18.88 upright, and both fell outside the 10-to-12
+   * bracket, so the bracket decided every frame and the width decided none
+   * of them. The same was true at the character and building stops below.
+   * It had an effect at exactly two places — the neighbourhood and city
+   * stops on a tablet or a desktop — and both of those are `needsWorld`,
+   * which is to say nobody has ever seen them.
+   *
+   * So it was the third dead number in this file, and worse than dead: it
+   * asked for 5.5 metres of room and the camera took 13.65, which is most
+   * of a 12 by 9 metre flat. That is the founder's note of 9 December — "a
+   * tiny figure lost inside an enormous environment" — written as
+   * arithmetic, and `docs/screens/presence/before-*` is the picture of it.
+   *
+   * Seven metres is chosen from the raccoon rather than from the room: it
+   * puts him at 22% of the height of a phone held sideways, against 15.5%
+   * at the old ten, and frames 9.55 metres across — a room and a half of
+   * the flat rather than the whole of it. Changing it means re-shooting
+   * `tests/e2e/presence-shots.spec.ts` and looking, not editing this line.
    */
-  framedWidth: 5.5,
-  /** Bounds on that distance, so neither extreme viewport looks silly. */
-  distanceNear: 10,
-  distanceMid: 12,
+  distanceLandscape: 7,
+  /**
+   * Upright, unchanged at twelve. A tall window sees a narrow slice of the
+   * room and has to stand further off for it to read as a room at all — and
+   * a phone held this way is only ever shown the card asking it to be
+   * turned (CLAUDE.md §3), so this is the one framing nobody plays at.
+   */
+  distancePortrait: 12,
   smoothingMs: 150,
   /**
    * The dollhouse end of the zoom: the whole flat in frame at once, the way
@@ -235,10 +262,20 @@ export const CAMERA = {
    * where wants this; playing wants the close values above, where a raccoon
    * is a character rather than a speck. The two framings are the same camera
    * at a different distance, so nothing else about the rig changes.
+   *
+   * Seventeen was questioned on 9 December and measured rather than
+   * changed, because the street was resting here and the raccoon was 9.1%
+   * of a phone screen on it. The arithmetic says this number cannot be the
+   * answer to that. Flat 3B is 12 by 9 metres; seen along the camera's own
+   * 45-degree bearing that is 14.85 metres across the frame, and the
+   * narrowest window this game is played on — a tablet held sideways, 1.44
+   * — needs 16.4 metres of standoff to hold it. A raccoon at a fifth of the
+   * screen needs 7.77 metres or less. No single number is both, so the
+   * distance stayed where the flat wants it and the *resting* rung moved
+   * instead: `CAMERA_READABILITY.minRestingFraction`.
    */
-  framedWidthWide: 13,
-  distanceNearWide: 17,
-  distanceMidWide: 27,
+  distanceLandscapeWide: 17,
+  distancePortraitWide: 27,
   /** How long the ease between the two framings takes, in milliseconds. */
   zoomEaseMs: 520,
 } as const;
@@ -247,10 +284,10 @@ export const CAMERA = {
 export type CameraZoom = 'close' | 'wide';
 
 export interface ZoomTuning {
-  /** Metres of room to keep in frame, side to side. */
-  readonly framedWidth: number;
-  readonly distanceNear: number;
-  readonly distanceMid: number;
+  /** How far back the camera sits on a window wider than it is tall. */
+  readonly distanceLandscape: number;
+  /** How far back it sits on a window taller than it is wide. */
+  readonly distancePortrait: number;
 }
 
 /**
@@ -260,14 +297,12 @@ export interface ZoomTuning {
  */
 export const CAMERA_ZOOM: Record<CameraZoom, ZoomTuning> = {
   close: {
-    framedWidth: CAMERA.framedWidth,
-    distanceNear: CAMERA.distanceNear,
-    distanceMid: CAMERA.distanceMid,
+    distanceLandscape: CAMERA.distanceLandscape,
+    distancePortrait: CAMERA.distancePortrait,
   },
   wide: {
-    framedWidth: CAMERA.framedWidthWide,
-    distanceNear: CAMERA.distanceNearWide,
-    distanceMid: CAMERA.distanceMidWide,
+    distanceLandscape: CAMERA.distanceLandscapeWide,
+    distancePortrait: CAMERA.distancePortraitWide,
   },
 };
 
@@ -323,31 +358,35 @@ export const CAMERA_LADDER: readonly CameraStop[] = [
   {
     level: 'character',
     /**
-     * Close enough to read a face and the beats of a clip: a raccoon stands
-     * about 0.9 m tall, so a framed width of 3.4 m puts him across a third
-     * of a phone in portrait rather than a tenth of it.
+     * Close enough to read a face and the beats of a clip: at 5.4 metres a
+     * raccoon is 28% of the height of a phone held sideways.
+     *
+     * It came in with the room stop below. At the old 6.4 it was within a
+     * tenth of where the resting camera now sits, which is not a rung —
+     * a pinch between the two would have moved almost nothing. The floor
+     * underneath it is the wall clearance: with the camera aimed 0.6 m up
+     * and pitched 27 degrees, `clearDistance` will not let the lens inside
+     * 5.18 m, so this sits a hand's breadth above the closest the flat
+     * allows and the clamp still has the last word.
      */
-    framedWidth: 3.4,
-    distanceNear: 6.4,
-    distanceMid: 8,
+    distanceLandscape: 5.4,
+    distancePortrait: 8,
     pitch: null,
     nearWalls: 'cut',
     needsWorld: false,
   },
   {
     level: 'room',
-    framedWidth: CAMERA.framedWidth,
-    distanceNear: CAMERA.distanceNear,
-    distanceMid: CAMERA.distanceMid,
+    distanceLandscape: CAMERA.distanceLandscape,
+    distancePortrait: CAMERA.distancePortrait,
     pitch: null,
     nearWalls: 'cut',
     needsWorld: false,
   },
   {
     level: 'building',
-    framedWidth: CAMERA.framedWidthWide,
-    distanceNear: CAMERA.distanceNearWide,
-    distanceMid: CAMERA.distanceMidWide,
+    distanceLandscape: CAMERA.distanceLandscapeWide,
+    distancePortrait: CAMERA.distancePortraitWide,
     pitch: null,
     nearWalls: 'roof-off',
     needsWorld: false,
@@ -366,9 +405,8 @@ export const CAMERA_LADDER: readonly CameraStop[] = [
      * which is what a third-person camera is for.
      */
     level: 'neighbourhood',
-    framedWidth: 36,
-    distanceNear: 34,
-    distanceMid: 46,
+    distanceLandscape: 34,
+    distancePortrait: 46,
     pitch: 38,
     nearWalls: 'none',
     needsWorld: true,
@@ -381,9 +419,8 @@ export const CAMERA_LADDER: readonly CameraStop[] = [
      * neighbourhood. A tall window has the room for this one.
      */
     level: 'city',
-    framedWidth: 72,
-    distanceNear: 70,
-    distanceMid: 96,
+    distanceLandscape: 70,
+    distancePortrait: 96,
     pitch: 44,
     nearWalls: 'none',
     needsWorld: true,
@@ -436,8 +473,28 @@ export const CAMERA_FEEL = {
    * choosing a height rather than the gesture snapping back.
    */
   ladderSettleMs: 420,
+  /**
+   * How long after the last pinch or wheel notch the camera waits before it
+   * eases onto the nearest stop, in milliseconds. Long enough that a wheel
+   * spun in steps reads as one gesture rather than five.
+   */
+  settleAfterMs: 220,
   /** Two fingers closer together than this are treated as one: no pinch. */
   minPinchSpan: 24,
+  /**
+   * How fast the lens comes in off a wall, and how slowly it goes back out,
+   * in milliseconds. In fast, out slow: half a second inside a facade is
+   * worse than half a second taking the frame back.
+   */
+  wallPullInMs: 90,
+  wallEaseOutMs: 420,
+  /**
+   * How long the camera takes to swing to an open quarter out of doors, in
+   * milliseconds. The house view holds its bearing instantly indoors, where
+   * nothing ever changes it; on a street the bearing does change, and a
+   * change that is not eased is a cut.
+   */
+  streetYawEaseMs: 760,
   /**
    * Slack in the follow, in metres. A step, a turn on the spot or a nudge
    * against the sofa moves the raccoon without shoving the whole room: the
@@ -467,6 +524,135 @@ export const CAMERA_FEEL = {
 } as const;
 
 /**
+ * The camera views a player can choose between, from Settings.
+ *
+ * The founder, 2026-12-08: *"there should be settings for camera views
+ * flows etc many options to select and it reflect in the game"*. A view is
+ * not a second camera: it is a named set of adjustments laid over the one
+ * ladder above, so every stop, every pinch and every clamp still works and
+ * picking a view changes the live game on the next frame.
+ *
+ * It is also the answer to the street-camera question that was open all of
+ * 2026-12-08. The street does not have to choose between a fixed
+ * three-quarter view and one over the shoulder; the player chooses, and
+ * `DEFAULT_CAMERA_VIEW` says which one they start with.
+ *
+ * Numbers live here, in content, and never inside the rig — CLAUDE.md §8.
+ */
+export type CameraViewId = 'overRoom' | 'overShoulder' | 'upHigh' | 'closeIn';
+
+export interface CameraViewTuning {
+  /**
+   * Degrees added to the pitch the ladder asks for. Positive looks further
+   * down at the world, negative brings the lens towards head height.
+   */
+  readonly pitchOffset: number;
+  /**
+   * Multiplies the distance the ladder asks for, before the clamps. Under
+   * one is closer in; the wall clearance still wins over it.
+   */
+  readonly distanceScale: number;
+  /**
+   * The stop the camera rests at when the player has not pinched away from
+   * it. A view that wants to be behind a shoulder rests at the close-up.
+   */
+  readonly restLevel: CameraLevel;
+  /**
+   * Whether the camera swings round to sit behind the raccoon. False keeps
+   * the fixed compass bearing in `CAMERA.yaw`, which is what the apartment
+   * references are shot at and what the flat was approved against.
+   */
+  readonly followsFacing: boolean;
+  /**
+   * How quickly the bearing swings when it does follow, in milliseconds.
+   * Slow enough that turning on the spot does not whip the room around.
+   */
+  readonly yawEaseMs: number;
+  /** Multiplies the slack in the follow. A tight camera has less of it. */
+  readonly slackScale: number;
+}
+
+export const CAMERA_VIEWS: Record<CameraViewId, CameraViewTuning> = {
+  /**
+   * The house camera, and the one every screenshot so far was approved
+   * against: fixed bearing, the room in frame, near walls cut to a lip.
+   */
+  overRoom: {
+    pitchOffset: 0,
+    distanceScale: 1,
+    restLevel: 'room',
+    followsFacing: false,
+    yawEaseMs: 0,
+    slackScale: 1,
+  },
+  /**
+   * Behind the shoulder at close to head height, turning with the raccoon.
+   * Reference `21` and `22` are shot this way: the frame fills with what is
+   * in front of you — lamps, planting, a stall, somebody waiting — instead
+   * of with the roofs a steeper angle shows. On a screen 390 pixels tall
+   * that is most of what there is to see.
+   */
+  overShoulder: {
+    /*
+     * Shallower and closer than the house camera, and it swings round to
+     * sit behind the raccoon rather than holding a fixed compass bearing.
+     *
+     * It is not a true behind-the-head camera and must not become one
+     * indoors: the rig holds the lens above `CAMERA_FEEL.clearHeight` so it
+     * never ends up inside a wall, and at head height that clamp pushes it
+     * right out of a five-metre room and leaves you looking at the outside
+     * of the flat. Eight degrees and four fifths of the distance keeps it
+     * over the walls, in the room, and clearly a different camera.
+     */
+    pitchOffset: -8,
+    distanceScale: 0.8,
+    restLevel: 'room',
+    followsFacing: true,
+    yawEaseMs: 520,
+    slackScale: 0.35,
+  },
+  /** The dolls-house read: the whole flat or the whole block at once. */
+  upHigh: {
+    pitchOffset: 8,
+    distanceScale: 1,
+    restLevel: 'building',
+    followsFacing: false,
+    yawEaseMs: 0,
+    slackScale: 1.2,
+  },
+  /** The house bearing, but close enough to read a face and a clip. */
+  closeIn: {
+    pitchOffset: -4,
+    distanceScale: 1,
+    restLevel: 'character',
+    followsFacing: false,
+    yawEaseMs: 0,
+    slackScale: 0.6,
+  },
+};
+
+/**
+ * What a new player gets, chosen by looking at all four at 844x390.
+ *
+ * Over the room wins on a short wide screen. The over-the-shoulder view
+ * puts more of the street in frame, which is the thing a landscape phone
+ * is good for, but it also hides the raccoon behind his own head when he
+ * walks towards the camera and it turns the apartment — whose walls are
+ * cut for one fixed bearing — inside out. The fixed three-quarter view is
+ * the one the flat, the street and every reference shot in `docs/refs` are
+ * built around, so it stays the default and the shoulder is one tap away.
+ */
+export const DEFAULT_CAMERA_VIEW: CameraViewId = 'overRoom';
+
+/** The order the settings menu draws them in: house camera first. */
+export const CAMERA_VIEW_ORDER: readonly CameraViewId[] = [
+  'overRoom',
+  'overShoulder',
+  'upHigh',
+  'closeIn',
+];
+
+/**
  * The rule that says how far out the camera may ever go: the raccoon is
  * always on screen and always readable.
  *
@@ -488,10 +674,77 @@ export const CAMERA_FEEL = {
  * on him. `scene/cameraFraming.ts` does the arithmetic.
  */
 export const CAMERA_READABILITY = {
-  /** What `normaliseCharacter` scales every raccoon to, in metres. */
-  characterHeight: 1.1,
+  /**
+   * What `normaliseCharacter` scales every raccoon to, in metres. The one
+   * number that makes the rendered raccoon bigger; the camera distances
+   * above only change how far away he is seen from.
+   *
+   * 1.1 until 9 December, and the second half of the founder's experiment:
+   * *"test a slightly taller model and a closer default camera separately
+   * … we should not distort the original raccoon design to solve a camera
+   * problem."* The camera arm ran first and brought the resting framing
+   * from 10 m to 7 m, which took him from 15.5% of a landscape phone to
+   * 22.2%. He looked at that and said it is still not enough.
+   *
+   * So this is the model arm, and it is a change of height in world
+   * metres, not a stretch: `normaliseCharacter` scales every axis by the
+   * same factor, so the proportions, the head-to-body ratio and the
+   * silhouette are exactly the ones in `docs/refs/characters/`. Everything
+   * that hangs off a raccoon is already written as a fraction of this
+   * number — the wear sockets, the nameplate, the locator's ring and pin,
+   * the capsule in `CharacterRig` — so they all grow with him.
+   *
+   * 1.6 is measured from three rulers that agree:
+   *   · the screen. At the resting 7 m and the landscape pitch of 27
+   *     degrees he is 32.3% of the height of every playing size, inside
+   *     the 28-34% band `minRestingFraction` holds the game to.
+   *   · the flat. Its fittings are drawn for a 1.75 m tenant — door 2.1,
+   *     wardrobe 2.0, sink 0.95, counter 0.92, table 0.75. At 1.1 he was
+   *     1.59 times too short for his own home; at 1.6 he is 1.09, which is
+   *     a tenant rather than a child in a grown-up flat.
+   * Raising it is safe up to about 1.68, where the band's upper edge is;
+   * past that the resting camera has to move out with him and the two arms
+   * stop being separable.
+   *
+   * **What it leaves open, so nobody finds it by looking at a frame.** The
+   * city is drawn against a different ruler from the flat: a median
+   * townsperson is 1.31 m (`MARKET_STALL`'s own note), and the street's
+   * props are sized off that — a market counter at 0.69, a bollard at 0.7.
+   * At 1.1 the player was shorter than the crowd; at 1.6 he is a head
+   * taller than it, and a market counter is at his hip rather than his
+   * waist. The flat and the street cannot both be right until one ruler
+   * wins. That is the crowd lane's number, not this one.
+   */
+  characterHeight: 1.6,
   /** The least of him there may ever be on screen, in CSS pixels. */
   minCharacterPx: 22,
+  /**
+   * The least of the screen's height he may fill at a framing the game
+   * *rests* at, as a fraction. A separate, much stricter rule than
+   * `minCharacterPx` above, and it answers a different complaint.
+   *
+   * `minCharacterPx` is about the top of the climb: the player has pinched
+   * out on purpose and must not lose him. This one is about the framing
+   * nobody chose — the one the game hands you when you arrive somewhere.
+   * The founder, 9 December: *"a tiny figure lost inside an enormous
+   * environment"*. The flat was 15.5% of a landscape phone and the street,
+   * which arrives at the building stop, was 9.1%.
+   *
+   * The floor was a fifth of the screen on 9 December, measured off the
+   * camera arm alone. The founder looked at 22.2% and said it was still
+   * too small, so the band moved with the model arm: **28%**, with the
+   * ladder test holding the resting framing between 28 and 34. At the
+   * landscape pitch of 27 degrees a 1.6 m raccoon fills 28% of the frame
+   * at 8.08 m and 34% at 6.65, and the room stop's 7 m sits inside that at
+   * 32.3%. The upper edge is not written here because it is a property of
+   * the ladder rather than a rule the rig enforces; `cameraLadder.test.ts`
+   * is where it is kept.
+   *
+   * `scene/cameraLadder.ts` turns it into the highest rung a scene may rest
+   * on, and the rule bites on the *resting* framing only: a player who
+   * pinches out to read a whole street still gets the whole street.
+   */
+  minRestingFraction: 0.28,
 } as const;
 
 /**
@@ -555,6 +808,60 @@ export const MOVEMENT = {
   runClipSpeed: 3.2,
   /** Bounds on that scaling, so a crawl or a sprint still reads. */
   clipRateRange: [0.6, 1.8] as const,
+} as const;
+
+/**
+ * Game feel on the body itself: when a gait changes, how the standing stance
+ * fades, how far he leans into a run and a turn, and how hard a raccoon the
+ * simulation owns is pulled towards where the simulation has put him.
+ *
+ * These were constants inside `CharacterRig.tsx` and `Roommates.tsx`, which
+ * CLAUDE.md §8 forbids and the comment above them admitted. Numbers live
+ * here; the frame loop that reads them lives in `apps/client/src/scene`.
+ *
+ * Metres a second, radians, and reciprocal seconds.
+ */
+export const BODY_FEEL = {
+  /**
+   * The speed a standing raccoon starts to walk at, and the lower speed he
+   * stops at. The gap is a dead band: a stick resting at the edge of the
+   * deadzone otherwise flicked the idle clip on and off several times a
+   * second.
+   */
+  gaitStart: 0.12,
+  gaitStop: 0.06,
+  /**
+   * Dead band either side of the walk-to-run threshold, in metres a second.
+   * It takes a little more speed to break into a run than it does to keep
+   * one, so a stick held near the run tilt does not flicker between clips.
+   */
+  runHysteresis: 0.35,
+  /** How fast the standing stance fades in and out, in reciprocal seconds. */
+  stanceFade: 8,
+  /** Radians of forward lean at full sprint, and into a hard turn. */
+  leanPitchAtRun: 0.1,
+  leanRollAtTurn: 0.085,
+  /** Turn rate, in radians a second, that counts as a hard turn. */
+  turnForFullRoll: 5,
+  /** How fast the lean itself follows, in reciprocal seconds. */
+  leanDamping: 7,
+  /**
+   * How hard a simulated raccoon is pulled towards the position the sim
+   * published, and towards the heading it published, in reciprocal seconds.
+   * The sim ticks far slower than the screen refreshes, so he is eased there
+   * rather than moved there: high enough never to lag visibly behind, low
+   * enough that one slow tick is not a step.
+   */
+  followRate: 14,
+  followTurnRate: 10,
+  /**
+   * How fast the speed a drawn raccoon is *shown* at follows the speed he is
+   * really being drawn at, in reciprocal seconds. The gait comes off this,
+   * so it has to be the ground he is covering and not the number the sim
+   * wished for: fast enough to break into a walk on the first step, slow
+   * enough that one noisy frame is not a gait change.
+   */
+  drawnSpeedRate: 12,
 } as const;
 
 /**
@@ -686,6 +993,40 @@ export const BACKDROP = {
   vignette: 0.22,
   /** How far out from the middle the vignette starts to bite. */
   vignetteSoftness: 0.65,
+} as const;
+
+/**
+ * What stands above the walls when the camera is looking *into* a room.
+ *
+ * You are on the third floor of a block of flats and there was sky over the
+ * top of a 2.6 m wall, in the flat and on every landing, with a city skyline
+ * in it. `docs/SUGGESTIONS.md` #25 and the Block lane brief both call it:
+ * indoors there is no sky, there is the rest of the building. The dollshouse
+ * reference `docs/refs/city/04-dollshouse-block-many-floors.png` puts a plain
+ * soft surround behind the cut box and lets the rooms carry the colour, so
+ * that is what these three stops are — a neutral falloff, barely warm, dark
+ * enough at the top that a pale wall reads against it and never so dark that
+ * it looks like night.
+ *
+ * Three stops to match `TIME_OF_DAY`'s own layout: low under the horizon,
+ * horizon, high above it.
+ */
+export const INDOOR_BACKDROP = {
+  /*
+   * Authored in the same space as `TIME_OF_DAY`'s own backdrop stops, which
+   * the shader hands to the renderer untone-mapped: on screen each of these
+   * lands a good deal darker than the hex reads, and they were picked by
+   * looking at the result rather than at the swatch.
+   */
+  high: '#9aa1ab',
+  horizon: '#b4b9c0',
+  low: '#c9ccd1',
+  /**
+   * How far the hour is allowed to move it. The room's own light changes
+   * through the day; the plaster behind the building barely does, so this
+   * only darkens the surround a little at night.
+   */
+  nightDepth: 0.38,
 } as const;
 
 /**

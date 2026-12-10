@@ -40,7 +40,13 @@ import { GROUND_SHADOW } from '@roomate/content';
 function fanGeometry(): BufferGeometry {
   const { sides, core } = GROUND_SHADOW;
   const positions: number[] = [0, 0, 0];
-  const colours: number[] = [0, 0, 0, 1];
+  /*
+   * White, not black. The vertex colour multiplies the material's, so a
+   * black centre painted the disc black whatever `GROUND_SHADOW.colour`
+   * said — the colour in the tuning was doing nothing at all, which a
+   * magenta probe is what found. These carry the fade and nothing else.
+   */
+  const colours: number[] = [1, 1, 1, 1];
   for (const [ring, alpha] of [
     [core, 1],
     [1, 0],
@@ -48,7 +54,7 @@ function fanGeometry(): BufferGeometry {
     for (let i = 0; i <= sides; i += 1) {
       const angle = (i / sides) * Math.PI * 2;
       positions.push(Math.cos(angle) * ring, 0, Math.sin(angle) * ring);
-      colours.push(0, 0, 0, alpha);
+      colours.push(1, 1, 1, alpha);
     }
   }
   const perRing = sides + 1;

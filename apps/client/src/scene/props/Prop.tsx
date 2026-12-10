@@ -18,13 +18,13 @@ import {
   composeMatrix,
   decal,
   geometryFor,
-  mergeParts,
+  paintParts,
   type Part,
   type PlacedPart,
   type Surface,
   type Vec3,
 } from './shapes.tsx';
-import { cutDepthMaterial, materialFor } from './materials.ts';
+import { cutDepthMaterial, materialFor, paintedMaterialFor } from './materials.ts';
 import { BUILDERS } from './registry.ts';
 
 const DEG = Math.PI / 180;
@@ -164,7 +164,7 @@ export function Scenery({ objects, structure }: SceneryProps): React.JSX.Element
       }
     }
 
-    return { merged: mergeParts(placed), moving: [...byObject.values()] };
+    return { merged: paintParts(placed), moving: [...byObject.values()] };
   }, [objects, structure]);
 
   useEffect(() => () => merged.forEach((m) => m.geometry.dispose()), [merged]);
@@ -175,7 +175,7 @@ export function Scenery({ objects, structure }: SceneryProps): React.JSX.Element
         <mesh
           key={mesh.key}
           geometry={mesh.geometry}
-          material={materialFor(mesh.surface, mesh.colour, mesh.opacity)}
+          material={paintedMaterialFor(mesh.surface, mesh.opacity)}
           castShadow={mesh.surface === 'solid' || mesh.surface === 'leaf'}
           // The shadow has to dissolve with the prop, or the player stands
           // in the shade of a wardrobe the camera has cleared away.

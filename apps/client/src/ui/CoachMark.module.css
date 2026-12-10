@@ -65,7 +65,7 @@
 .dot {
   width: 7px;
   height: 7px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--c-night-line);
   border: 1px solid var(--c-night-edge);
 }
@@ -103,7 +103,18 @@
   border-radius: var(--radius-m);
 }
 
-/* Over the joystick, bottom left, clear of the thumb. */
+/*
+ * Above the joystick, bottom left, clear of the thumb.
+ *
+ * Narrow as well as high: a full-width card sitting over the thumb zone
+ * covered the action cluster on the other side, so the card describing one
+ * control hid the rest of them. It keeps to its own half of the screen.
+ */
+.joystick .card,
+.actions .card {
+  width: min(260px, 66vw);
+}
+
 .joystick {
   left: calc(var(--safe-left) + var(--s-3));
   right: calc(var(--safe-right) + var(--s-3));
@@ -184,9 +195,30 @@
   display: none;
 }
 
-@media (min-width: 820px) {
+/*
+ * Lifted clear of the bigger controls a tablet and a desktop draw.
+ *
+ * The height condition is the point. On width alone this read an 844px
+ * landscape phone as a tablet and raised the card to 240px on a screen only
+ * 390px tall, so the first card the game ever shows — "Learn to move" —
+ * had its heading off the top edge, measured at y = -29.2px. A landscape
+ * phone is wide and short; width on its own cannot tell the two apart.
+ */
+@media (min-width: 820px) and (min-height: 600px) {
   .joystick,
   .actions {
     bottom: calc(var(--safe-bottom) + 240px);
+  }
+}
+
+/*
+ * A phone held sideways: 390px of height, and the card is 179px of it. Even
+ * the 210px above cost it its heading. 150px clears the top bar and still
+ * sits above the joystick, whose top edge is about 140px off the bottom.
+ */
+@media (max-height: 560px) {
+  .joystick,
+  .actions {
+    bottom: calc(var(--safe-bottom) + 150px);
   }
 }

@@ -8,40 +8,68 @@
  */
 
 import { CloseCode, Room, matchMaker, type Client } from '@colyseus/core';
-import { FLAT_3B, INTERACT, MOVEMENT, PURSE } from '@roomate/content';
+import { FLAT_3B, INTERACT, LIVE_VOICE, MOVEMENT, MULTIPLAYER, PURSE } from '@roomate/content';
 import {
+  EMPTY_GARAGE,
   buildObstacles,
+  buyVehicle,
+  emptyInventory,
   normaliseUsername,
   openWallet,
   stepMovement,
   isWalkable,
+  type Garage,
   type Obstacles,
   type Wallet,
+  type WalletClock,
 } from '@roomate/sim';
 import {
   CLIENT_MESSAGE,
   NET,
+  PRESENCE_MESSAGE,
   SERVER_MESSAGE,
+  coinSendIntentSchema,
+  poseIntentSchema,
+  presenceJoinSchema,
+  reachSchema,
+  type CoinRefusal,
+  type CoinResult,
+  type Pose,
+  type PresenceJoin,
+  buyVehicleIntentSchema,
   emoteIntentSchema,
   giftIntentSchema,
   interactIntentSchema,
   reachIntentSchema,
   reportIntentSchema,
   sayIntentSchema,
+  chatIntentSchema,
+  chatPrefsIntentSchema,
+  muteIntentSchema,
+  voiceChunkIntentSchema,
+  voiceStartIntentSchema,
+  liveMicIntentSchema,
+  rtcSignalIntentSchema,
+  type IceServers,
+  type RtcSignal,
+  type ChatLine,
+  type VoiceNote,
   isUsableRoomCode,
-  joinOptionsSchema,
   moveIntentSchema,
   pingIntentSchema,
   roomCodeSchema,
-  type JoinOptions,
   type InteractVerb,
   type SimEvent,
   type GiftId,
   type SocialRefusal,
+  type VehicleBoughtMessage,
+  type VehicleRefusedMessage,
 } from '@roomate/shared';
 import { HouseState, PlayerState } from './schema.js';
 import { offCooldown, spend, type ActionKind, type Budget } from './budget.js';
 import { claim } from './reservations.js';
+import { acceptPose, type Bounds, type HeldPose, type PoseLimits } from './pose.js';
+import { CoinDesk, reviewCoinSend, supabaseLinkFrom } from './coin.js';
 import {
   carryGift,
   freshSocial,
@@ -52,8 +80,20 @@ import {
   reviewReport,
   reviewSay,
   setReach,
+  mute,
+  unmute,
   type SocialState,
 } from './social.js';
+import {
+  addChunk,
+  freshChat,
+  mayHear,
+  noteText,
+  reviewText,
+  startClip,
+  type Carried,
+  type ChatState,
+} from './chat.js';
 
 /** Server tick, from BUILD_SPEC "Architecture". */
 const TICK_MS = 1000 / NET.tickHz;
@@ -75,6 +115,32 @@ export const MAX_ROOMS = 250;
  * with the one message that is meant to protect people.
  */
 const MAX_REPORTS_KEPT = 200;
+
+/** Coin answers remembered per room, for a repeated request id. */
+const MAX_COIN_ANSWERS = 200;
+
+/**
+ * The ICE servers handed to each client for live voice.
+ *
+ * Public STUN always, which gets most players connected. Players behind a
+ * strict network (some mobile carriers, offices) need a TURN relay as well,
+ * and that is an account with a secret: `TURN_URL`, `TURN_USERNAME` and
+ * `TURN_CREDENTIAL` in the server's environment, empty until the founder
+ * sets one up. Without them those players simply hear nobody live — voice
+ * notes and typed lines still reach them.
+ */
+function iceServers(): IceServers {
+  const servers: IceServers['servers'] = [{ urls: [...LIVE_VOICE.stunUrls] }];
+  const url = process.env['TURN_URL'] ?? '';
+  if (url !== '') {
+    servers.push({
+      urls: [url],
+      username: process.env['TURN_USERNAME'] ?? '',
+      credential: process.env['TURN_CREDENTIAL'] ?? '',
+    });
+  }
+  return { servers };
+}
 
 /** The only place there is in Stage 0: Flat 3B. */
 const HOME_LOCATION_ID = 'flat-3b';
@@ -105,7 +171,7 @@ export class BuildingFull extends Error {
 }
 
 export class HouseRoom extends Room<{ state: HouseState }> {
-  override maxClients = NET.maxPlayers;
+  override maxClients: number = NET.maxPlayers;
 
   /**
    * How long a reserved seat is held before the server gives it away.
@@ -143,6 +209,14 @@ export class HouseRoom extends Room<{ state: HouseState }> {
    * written from these.
    */
   readonly #wallets = new Map<string, Wallet>();
+  /**
+   * What each session owns with wheels, one garage per session.
+   *
+   * Beside the wallets and for the same reason: the price of a vehicle is
+   * resolved here, from the catalogue, and a client is never asked what it
+   * costs. `docs/VEHICLE-CONTRACT.md` §4.
+   */
+  readonly #garages = new Map<string, Garage>();
   readonly #social = new Map<string, SocialState>();
   /**
    * Reports filed in this room, newest last and bounded.
@@ -152,51 +226,53 @@ export class HouseRoom extends Room<{ state: HouseState }> {
    * instant, and this is the record that a human would read once there is
    * somewhere to read it. `GET /health` does not expose it.
    */
-  readonly #reports: { readonly at: number; readonly by: string; readonly about: string; readonly reasonId: string }[] = [];
+  readonly #reports: {
+    readonly at: number;
+    readonly by: string;
+    readonly about: string;
+    readonly reasonId: string;
+    /** The reported player's last few typed lines, so a reader sees what was said. */
+    readonly lines: readonly string[];
+  }[] = [];
+  /**
+   * Each player's chat standing: what they will hear, their recent sends,
+   * and the one voice note they may have on its way up. See `chat.ts`.
+   */
+  readonly #chat = new Map<string, ChatState>();
+  /** Numbers each carried line and clip, so a client can key and dedupe them. */
+  #nextLineId = 1;
   readonly #lastAction = new Map<string, Partial<Record<ActionKind, number>>>();
   #nextSpawn = 0;
   /** Set once the code is validated in `onCreate`; null before that. */
   #code: string | null = null;
+  /**
+   * The pose each shell player last reported, as the server accepted it.
+   * A player in here is moved by their pose, not by the tick: `pose.ts`.
+   */
+  readonly #poses = new Map<string, HeldPose>();
+  /** Which Supabase profile each session really is, once Supabase has said. */
+  readonly #profiles = new Map<string, string>();
+  /** When each session last sent Coin, for the cooldown. */
+  readonly #lastCoin = new Map<string, number>();
+  /** Answers already given, by request id, so a double tap sends once. */
+  readonly #coinAnswers = new Map<string, CoinResult>();
+  readonly #coin = this.coinDesk();
+  /** The countdown to closing a flat nobody is in. */
+  #emptyTimer: { clear: () => void } | null = null;
 
   override async onCreate(options: unknown): Promise<void> {
-    // Only the room code is read here; everything else about a joiner is
-    // validated in onJoin against joinOptionsSchema.
-    const parsed = roomCodeSchema.safeParse(
-      typeof options === 'object' && options !== null && 'code' in options ? options.code : null,
-    );
-    if (!parsed.success || !isUsableRoomCode(parsed.data)) {
-      // Without this a client could mint rooms under codes the server would
-      // never hand out, including ones it could then guess.
-      throw new Error('That is not a room code this server issues.');
-    }
-    const code = parsed.data;
-
-    /*
-     * The code must be one this server minted through `POST /rooms` moments
-     * ago, and each is good for one house. Without this a client could reach
-     * the matchmaker directly and `joinOrCreate` a house under any
-     * well-formed code: measured against the running server, eight requests
-     * made eight houses while the per-address create limit on the HTTP route
-     * was never consulted, so filling the building to its 250-house cap and
-     * holding it full cost one script and a second.
-     *
-     * The message is the same one a malformed code gets, so a prober cannot
-     * tell "not mine" from "not a code" and learns nothing about which
-     * houses exist.
-     */
-    if (!claim(code, Date.now())) {
-      throw new Error('That is not a room code this server issues.');
-    }
-
-    const existing = await matchMaker.query({ name: 'house' });
-    // `>=`, not `>`: at MAX_ROOMS rooms the building is full, and `>` let
-    // one more in.
-    if (existing.length >= MAX_ROOMS) {
-      throw new BuildingFull();
-    }
-
+    const code = await this.admit(options);
     this.state.code = code;
     this.#code = code;
+    if (this.isFlat) {
+      /*
+       * A flat outlives a moment with nobody in it. The host who pops out to
+       * the shop comes back to the same code, and the friend who opens the
+       * invite a minute later still finds the door: `#armEmptyGrace`.
+       */
+      this.autoDispose = false;
+      this.#armEmptyGrace();
+    }
     await this.#publishMetadata();
 
     // Patch at the tick rate: a patch between ticks carries nothing new, and
@@ -250,7 +326,157 @@ export class HouseRoom extends Room<{ state: HouseState }> {
       }
       this.#social.set(client.sessionId, noteSay(speaker, now));
       // The id crosses, never the words: the client draws the line itself.
-      this.#emit([{ kind: 'say', by: client.sessionId, phraseId: parsed.data.phraseId }]);
+      // Sent person by person rather than broadcast, so a mute holds.
+      this.#deliver('say', client.sessionId, SERVER_MESSAGE.simEvents, [
+        { kind: 'say', by: client.sessionId, phraseId: parsed.data.phraseId },
+      ]);
+    });
+
+    /*
+     * A typed line. zod has refused anything past the wire's edges; the
+     * review tidies it, checks it for contact details and the word list,
+     * and then for the rate. What goes out is the tidied line the server
+     * judged — the sender's own bubble included — never what was typed.
+     */
+    this.onMessage(CLIENT_MESSAGE.chat, (client, payload: unknown) => {
+      if (!this.#allow(client)) return;
+      const parsed = chatIntentSchema.safeParse(payload);
+      if (!parsed.success) {
+        this.#refuse(client, 'chat', 'too-long');
+        return;
+      }
+      const chat = this.#chat.get(client.sessionId);
+      if (chat === undefined) return;
+      const now = Date.now();
+      const verdict = reviewText(chat, parsed.data.text, now);
+      if (!verdict.ok) {
+        this.#refuse(client, 'chat', verdict.code);
+        return;
+      }
+      this.#chat.set(client.sessionId, noteText(chat, verdict.text, now));
+      const line: ChatLine = { id: this.#nextLineId++, by: client.sessionId, text: verdict.text };
+      this.#deliver('text', client.sessionId, SERVER_MESSAGE.chat, line);
+    });
+
+    /*
+     * A voice note, in two kinds of message: a head saying what is coming,
+     * then the pieces. The transport closes any frame over 4 KB, so a clip
+     * has to come up in chunks; it goes down whole. Nothing of it is kept
+     * once it has been sent on.
+     */
+    this.onMessage(CLIENT_MESSAGE.voiceStart, (client, payload: unknown) => {
+      if (!this.#allow(client)) return;
+      const parsed = voiceStartIntentSchema.safeParse(payload);
+      if (!parsed.success) {
+        this.#refuse(client, 'voice', 'failed');
+        return;
+      }
+      const chat = this.#chat.get(client.sessionId);
+      if (chat === undefined) return;
+      const step = startClip(chat, parsed.data, Date.now());
+      if (!step.ok) {
+        this.#refuse(client, 'voice', step.code);
+        return;
+      }
+      this.#chat.set(client.sessionId, step.state);
+    });
+
+    this.onMessage(CLIENT_MESSAGE.voiceChunk, (client, payload: unknown) => {
+      if (!this.#allow(client)) return;
+      const chat = this.#chat.get(client.sessionId);
+      if (chat === undefined) return;
+      const parsed = voiceChunkIntentSchema.safeParse(payload);
+      if (!parsed.success) {
+        // A piece that is not a piece spoils the clip it claimed to be part of.
+        this.#chat.set(client.sessionId, { ...chat, clip: undefined });
+        this.#refuse(client, 'voice', 'failed');
+        return;
+      }
+      const step = addChunk(chat, parsed.data, Date.now());
+      this.#chat.set(client.sessionId, step.state);
+      if (!step.ok) {
+        this.#refuse(client, 'voice', step.code);
+        return;
+      }
+      if (step.done === null) return;
+      const note: VoiceNote = {
+        id: this.#nextLineId++,
+        by: client.sessionId,
+        mime: step.done.mime,
+        durationMs: step.done.durationMs,
+        data: step.done.data,
+      };
+      this.#deliver('voice', client.sessionId, SERVER_MESSAGE.voice, note);
+    });
+
+    this.onMessage(CLIENT_MESSAGE.chatPrefs, (client, payload: unknown) => {
+      if (!this.#allow(client)) return;
+      const parsed = chatPrefsIntentSchema.safeParse(payload);
+      if (!parsed.success) return;
+      const chat = this.#chat.get(client.sessionId);
+      if (chat === undefined) return;
+      this.#chat.set(client.sessionId, {
+        ...chat,
+        hearText: parsed.data.text,
+        hearVoice: parsed.data.voice,
+        hearLive: parsed.data.live,
+      });
+      /*
+       * The ICE servers go back in answer to the first settings push rather
+       * than on join: a message sent from `onJoin` lands before the client
+       * has registered its handlers, and is lost with a warning.
+       */
+      client.send(SERVER_MESSAGE.iceServers, iceServers());
+      // Switching live voice off switches the microphone off with it.
+      const player = this.state.players.get(client.sessionId);
+      if (player && !parsed.data.live) player.liveMic = false;
+    });
+
+    /*
+     * Live voice. The microphone switch is mirrored on the player's state so
+     * every client can draw the speaking ring. A player who has live voice
+     * switched off cannot switch the microphone on.
+     */
+    this.onMessage(CLIENT_MESSAGE.liveMic, (client, payload: unknown) => {
+      if (!this.#allow(client)) return;
+      const parsed = liveMicIntentSchema.safeParse(payload);
+      if (!parsed.success) return;
+      const player = this.state.players.get(client.sessionId);
+      const chat = this.#chat.get(client.sessionId);
+      if (!player || chat === undefined) return;
+      player.liveMic = parsed.data.on && chat.hearLive;
+    });
+
+    /*
+     * The signalling for a live voice call: relayed to one named player in
+     * this flat, and only if neither has muted the other and both have live
+     * voice on. The sound goes peer to peer and never passes through here.
+     */
+    this.onMessage(CLIENT_MESSAGE.rtcSignal, (client, payload: unknown) => {
+      if (!this.#allow(client)) return;
+      const parsed = rtcSignalIntentSchema.safeParse(payload);
+      if (!parsed.success) return;
+      const to = this.clients.find((other) => other.sessionId === parsed.data.to);
+      if (to === undefined || to.sessionId === client.sessionId) return;
+      if (!this.#mayReach('live', client.sessionId, to.sessionId)) return;
+      const signal: RtcSignal = {
+        from: client.sessionId,
+        kind: parsed.data.kind,
+        data: parsed.data.data,
+      };
+      to.send(SERVER_MESSAGE.rtcSignal, signal);
+    });
+
+    this.onMessage(CLIENT_MESSAGE.mute, (client, payload: unknown) => {
+      if (!this.#allow(client)) return;
+      const parsed = muteIntentSchema.safeParse(payload);
+      if (!parsed.success) return;
+      const state = this.#socialOf(client.sessionId);
+      if (state === undefined || parsed.data.about === client.sessionId) return;
+      this.#social.set(
+        client.sessionId,
+        parsed.data.on ? mute(state, parsed.data.about) : unmute(state, parsed.data.about),
+      );
     });
 
     /*
@@ -268,6 +494,19 @@ export class HouseRoom extends Room<{ state: HouseState }> {
       const parsed = giftIntentSchema.safeParse(payload);
       if (!parsed.success) return;
       this.#handleGift(client, parsed.data.to, parsed.data.giftId);
+    });
+
+    /*
+     * Buying a vehicle. The money path again, and the same shape as the
+     * gift: what arrives is a name and a request id, never an amount. The
+     * price comes out of the catalogue on this side, and the request id is
+     * what makes a double tap cost one vehicle rather than two.
+     */
+    this.onMessage(CLIENT_MESSAGE.buyVehicle, (client, payload: unknown) => {
+      if (!this.#allow(client)) return;
+      const parsed = buyVehicleIntentSchema.safeParse(payload);
+      if (!parsed.success) return;
+      this.#handleBuyVehicle(client, parsed.data.kindId, parsed.data.requestId);
     });
 
     this.onMessage(CLIENT_MESSAGE.reach, (client, payload: unknown) => {
@@ -299,6 +538,7 @@ export class HouseRoom extends Room<{ state: HouseState }> {
         by: client.sessionId,
         about: parsed.data.about,
         reasonId: parsed.data.reasonId,
+        lines: this.#chat.get(parsed.data.about)?.recent ?? [],
       });
       if (this.#reports.length > MAX_REPORTS_KEPT) this.#reports.shift();
     });
@@ -312,17 +552,232 @@ export class HouseRoom extends Room<{ state: HouseState }> {
       client.send(SERVER_MESSAGE.pong, { t: parsed.data.t });
     });
 
+    this.#wirePresence();
+
     this.setSimulationInterval(() => {
       this.#tick(TICK_MS / 1000);
     }, TICK_MS);
   }
 
+  /**
+   * Who may open this room, and under what name. A flat: a code this server
+   * minted moments ago. `PlaceRoom` overrides it with a place id.
+   */
+  protected async admit(options: unknown): Promise<string> {
+    // Only the room code is read here; everything else about a joiner is
+    // validated in onJoin against presenceJoinSchema.
+    const parsed = roomCodeSchema.safeParse(
+      typeof options === 'object' && options !== null && 'code' in options ? options.code : null,
+    );
+    if (!parsed.success || !isUsableRoomCode(parsed.data)) {
+      // Without this a client could mint rooms under codes the server would
+      // never hand out, including ones it could then guess.
+      throw new Error('That is not a room code this server issues.');
+    }
+    const code = parsed.data;
+
+    /*
+     * The code must be one this server minted through `POST /rooms` moments
+     * ago, and each is good for one house. Without this a client could reach
+     * the matchmaker directly and `joinOrCreate` a house under any
+     * well-formed code: measured against the running server, eight requests
+     * made eight houses while the per-address create limit on the HTTP route
+     * was never consulted, so filling the building to its 250-house cap and
+     * holding it full cost one script and a second.
+     *
+     * The message is the same one a malformed code gets, so a prober cannot
+     * tell "not mine" from "not a code" and learns nothing about which
+     * houses exist.
+     */
+    if (!claim(code, Date.now())) {
+      throw new Error('That is not a room code this server issues.');
+    }
+
+    const existing = await matchMaker.query({ name: 'house' });
+    // `>=`, not `>`: at MAX_ROOMS rooms the building is full, and `>` let
+    // one more in.
+    if (existing.length >= MAX_ROOMS) {
+      throw new BuildingFull();
+    }
+
+    return code;
+  }
+
+  /** True for a private flat; false for a shared place. */
+  protected get isFlat(): boolean {
+    return true;
+  }
+
+  /** What this room is, for its public card. */
+  protected get locationId(): string {
+    return HOME_LOCATION_ID;
+  }
+
+  /** Where a reported pose may be. The flat's own floor, with a margin. */
+  protected poseBounds(): Bounds {
+    const arena = this.#obstacles.arena;
+    return {
+      minX: arena.minX - 1,
+      maxX: arena.maxX + 1,
+      minZ: arena.minZ - 1,
+      maxZ: arena.maxZ + 1,
+    };
+  }
+
+  /** The Supabase link. A test hands in one with a fake fetch. */
+  protected coinDesk(): CoinDesk {
+    return new CoinDesk(supabaseLinkFrom(process.env));
+  }
+
+  #poseLimits(): PoseLimits {
+    return {
+      maxSpeed: MULTIPLAYER.maxPoseSpeed,
+      slack: MULTIPLAYER.poseSlackMetres,
+      bounds: this.poseBounds(),
+    };
+  }
+
+  /**
+   * The messages that are about being somewhere: the pose the shell's
+   * player reports, and sending Coin to whoever is in front of you.
+   */
+  #wirePresence(): void {
+    this.onMessage(PRESENCE_MESSAGE.pose, (client, payload: unknown) => {
+      if (!this.#allow(client)) return;
+      const parsed = poseIntentSchema.safeParse(payload);
+      if (!parsed.success) return;
+      const player = this.state.players.get(client.sessionId);
+      if (!player) return;
+      const held = acceptPose(
+        this.#poses.get(client.sessionId) ?? null,
+        parsed.data,
+        Date.now(),
+        this.#poseLimits(),
+      );
+      if (held === null) return;
+      this.#poses.set(client.sessionId, held);
+      this.#pending.delete(client.sessionId);
+      player.x = held.x;
+      player.z = held.z;
+      player.facing = held.facing;
+      player.speed = held.speed;
+      player.lastSeq = held.seq;
+    });
+
+    this.onMessage(PRESENCE_MESSAGE.coinSend, (client, payload: unknown) => {
+      if (!this.#allow(client)) return;
+      const parsed = coinSendIntentSchema.safeParse(payload);
+      if (!parsed.success) return;
+      void this.#sendCoin(client, parsed.data);
+    });
+  }
+
+  /**
+   * Send real Coin to the raccoon in front of you, through `send_coin`.
+   *
+   * The order is the rules' order: look, decide, then — only then — ask
+   * Supabase to move it as the sender. The amount the client named is the
+   * only number that crosses, and Supabase checks it against the balance
+   * inside the transaction. `coin.ts` says why the server never holds one.
+   */
+  async #sendCoin(
+    client: Client,
+    intent: { requestId: string; to: string; amountMinor: number; accessToken: string },
+  ): Promise<void> {
+    const fromId = client.sessionId;
+    const answerKey = `${fromId}:${intent.requestId}`;
+    const answered = this.#coinAnswers.get(answerKey);
+    if (answered !== undefined) {
+      client.send(PRESENCE_MESSAGE.coinResult, answered);
+      return;
+    }
+    const refuse = (code: CoinRefusal): void => {
+      const result: CoinResult = { ok: false, requestId: intent.requestId, code };
+      client.send(PRESENCE_MESSAGE.coinResult, result);
+    };
+
+    const giver = this.state.players.get(fromId);
+    const taker = this.state.players.get(intent.to);
+    if (!giver) return;
+    const now = Date.now();
+    const verdict = reviewCoinSend({
+      available: this.#coin.available,
+      fromId,
+      toId: intent.to,
+      toPresent: taker !== undefined && taker.connected,
+      fromProfile: this.#profiles.get(fromId) ?? null,
+      toProfile: this.#profiles.get(intent.to) ?? null,
+      toOpenTo: reachSchema.catch('nobody').parse(taker?.openTo),
+      apartMetres: taker === undefined ? Infinity : Math.hypot(giver.x - taker.x, giver.z - taker.z),
+      amountMinor: intent.amountMinor,
+      lastSendAt: this.#lastCoin.get(fromId) ?? null,
+      now,
+    });
+    if (verdict !== null) {
+      refuse(verdict);
+      return;
+    }
+    const toProfile = this.#profiles.get(intent.to);
+    if (toProfile === undefined) return;
+
+    // Stamped before the call, so a second tap during it is `too-soon`.
+    this.#lastCoin.set(fromId, now);
+    const moved = await this.#coin.send(intent.accessToken, toProfile, intent.amountMinor);
+    const result: CoinResult = moved.ok
+      ? {
+          ok: true,
+          requestId: intent.requestId,
+          to: intent.to,
+          amountMinor: intent.amountMinor,
+          balanceMinor: moved.balanceMinor,
+        }
+      : { ok: false, requestId: intent.requestId, code: moved.code };
+    this.#coinAnswers.set(answerKey, result);
+    while (this.#coinAnswers.size > MAX_COIN_ANSWERS) {
+      const oldest = this.#coinAnswers.keys().next();
+      if (oldest.done) break;
+      this.#coinAnswers.delete(oldest.value);
+    }
+    client.send(PRESENCE_MESSAGE.coinResult, result);
+    if (!moved.ok) return;
+    const receiver = this.clients.find((other) => other.sessionId === intent.to);
+    receiver?.send(PRESENCE_MESSAGE.coinReceived, {
+      from: fromId,
+      name: giver.name,
+      amountMinor: intent.amountMinor,
+    });
+  }
+
+  /** Ask Supabase who this player is, and mark them signed in if it says. */
+  async #identify(sessionId: string, token: string | undefined): Promise<void> {
+    const profile = await this.#coin.identify(token);
+    const player = this.state.players.get(sessionId);
+    if (profile === null || !player) return;
+    this.#profiles.set(sessionId, profile);
+    player.signedIn = true;
+  }
+
+  /** Where a joining raccoon first stands: where it says, within reason. */
+  #firstPose(pose: Pose): HeldPose | null {
+    return acceptPose(null, { ...pose, seq: 0 }, Date.now(), this.#poseLimits());
+  }
+
+  /** Close an empty flat after the grace, unless somebody walks in first. */
+  #armEmptyGrace(): void {
+    this.#emptyTimer?.clear();
+    this.#emptyTimer = this.clock.setTimeout(() => {
+      if (this.state.players.size === 0) void this.disconnect();
+    }, MULTIPLAYER.houseEmptyGraceSeconds * 1000);
+  }
+
   override onJoin(client: Client, options: unknown): void {
-    const parsed = joinOptionsSchema.safeParse(options);
+    const parsed = presenceJoinSchema.safeParse(options);
     if (!parsed.success) {
       throw new Error('Those join details did not look right.');
     }
-    const join: JoinOptions = parsed.data;
+    const join: PresenceJoin = parsed.data;
+    this.#emptyTimer?.clear();
+    this.#emptyTimer = null;
 
     const spawn = FLAT_3B.spawnPoints[this.#nextSpawn % FLAT_3B.spawnPoints.length];
     this.#nextSpawn += 1;
@@ -334,6 +789,18 @@ export class HouseRoom extends Room<{ state: HouseState }> {
     player.x = spawn?.x ?? 1.4;
     player.z = spawn?.z ?? 2.7;
     player.facing = Math.PI / 2;
+    /*
+     * The shell's player walks in where they already stand — the doormat
+     * they came through, or the spot they were on when the signal dropped —
+     * so they appear there to everybody else rather than at a spawn point.
+     */
+    const first = join.pose === undefined ? null : this.#firstPose(join.pose);
+    if (first !== null) {
+      this.#poses.set(client.sessionId, first);
+      player.x = first.x;
+      player.z = first.z;
+      player.facing = first.facing;
+    }
     // The first raccoon through the door wears the crown.
     player.isHost = this.state.players.size === 0;
     player.connected = true;
@@ -346,10 +813,12 @@ export class HouseRoom extends Room<{ state: HouseState }> {
     const wallet = openWallet(normaliseUsername(client.sessionId), PURSE.start);
     this.#wallets.set(client.sessionId, wallet);
     this.#social.set(client.sessionId, freshSocial(Date.now()));
+    this.#chat.set(client.sessionId, freshChat());
     player.coinsMinor = wallet.balanceMinor;
     player.openTo = 'anyone';
 
     this.state.players.set(client.sessionId, player);
+    void this.#identify(client.sessionId, join.accessToken);
     void this.#publishMetadata();
   }
 
@@ -376,7 +845,7 @@ export class HouseRoom extends Room<{ state: HouseState }> {
     void this.#publishMetadata();
 
     try {
-      await this.allowReconnection(client, 60);
+      await this.allowReconnection(client, MULTIPLAYER.reconnectSeconds);
       player.connected = true;
       void this.#publishMetadata();
     } catch {
@@ -398,7 +867,13 @@ export class HouseRoom extends Room<{ state: HouseState }> {
       .map((player) => player.characterId);
     await this.setMetadata({
       code: this.#code,
-      locationId: HOME_LOCATION_ID,
+      locationId: this.locationId,
+      /*
+       * The matchmaker keeps the fields a room is filtered by in this same
+       * card, and `setMetadata` replaces the card whole: without the place
+       * id here, every `joinOrCreate` for the street opened a new street.
+       */
+      ...(this.isFlat ? {} : { area: this.locationId }),
       taken: [...new Set(taken)],
     });
   }
@@ -418,8 +893,13 @@ export class HouseRoom extends Room<{ state: HouseState }> {
      */
     this.#wallets.delete(sessionId);
     this.#social.delete(sessionId);
+    this.#chat.delete(sessionId);
+    this.#poses.delete(sessionId);
+    this.#profiles.delete(sessionId);
+    this.#lastCoin.delete(sessionId);
     if (this.state.fridge.openedBy === sessionId) this.#closeFridge();
     this.#passTheCrown();
+    if (this.isFlat && this.state.players.size === 0) this.#armEmptyGrace();
   }
 
   /** The crown never leaves the room: the longest-standing player takes it. */
@@ -435,6 +915,44 @@ export class HouseRoom extends Room<{ state: HouseState }> {
   #emit(events: readonly SimEvent[]): void {
     if (events.length === 0) return;
     this.broadcast(SERVER_MESSAGE.simEvents, events);
+  }
+
+  /**
+   * Send something one player said to everyone in this flat who should hear
+   * it, one client at a time.
+   *
+   * `this.clients` is this room's own list, which is the whole of the
+   * scoping: nobody in another flat is in it, so nothing said here can
+   * reach them. Each listener is then asked `mayHear`, which is where a
+   * mute and a player's own switches are honoured.
+   */
+  #deliver(kind: Carried, fromId: string, type: string, payload: unknown): void {
+    const speakerSocial = this.#social.get(fromId);
+    const speakerChat = this.#chat.get(fromId);
+    if (speakerSocial === undefined || speakerChat === undefined) return;
+    const speaker = { id: fromId, social: speakerSocial, chat: speakerChat };
+    for (const client of this.clients) {
+      const social = this.#social.get(client.sessionId);
+      const chat = this.#chat.get(client.sessionId);
+      if (social === undefined || chat === undefined) continue;
+      if (mayHear(kind, speaker, { id: client.sessionId, social, chat })) {
+        client.send(type, payload);
+      }
+    }
+  }
+
+  /** `mayHear` for one named pair, both of whom must still be in this flat. */
+  #mayReach(kind: Carried, fromId: string, toId: string): boolean {
+    const fromSocial = this.#social.get(fromId);
+    const fromChat = this.#chat.get(fromId);
+    const toSocial = this.#social.get(toId);
+    const toChat = this.#chat.get(toId);
+    if (!fromSocial || !fromChat || !toSocial || !toChat) return false;
+    return mayHear(
+      kind,
+      { id: fromId, social: fromSocial, chat: fromChat },
+      { id: toId, social: toSocial, chat: toChat },
+    );
   }
 
   /** True when this client is inside its message allowance. */
@@ -456,6 +974,8 @@ export class HouseRoom extends Room<{ state: HouseState }> {
   }
 
   #handleInteract(sessionId: string, objectId: string, verb: InteractVerb): void {
+    // The fridge is the flat's; a shared place has none.
+    if (!this.isFlat) return;
     const player = this.state.players.get(sessionId);
     if (!player) return;
 
@@ -498,7 +1018,11 @@ export class HouseRoom extends Room<{ state: HouseState }> {
   }
 
   /** Tell one client, and only that client, that an intent was turned down. */
-  #refuse(client: Client, of: 'say' | 'gift' | 'report', code: SocialRefusal): void {
+  #refuse(
+    client: Client,
+    of: 'say' | 'gift' | 'report' | 'chat' | 'voice',
+    code: SocialRefusal,
+  ): void {
     client.send(SERVER_MESSAGE.socialRefused, { of, code });
   }
 
@@ -510,6 +1034,8 @@ export class HouseRoom extends Room<{ state: HouseState }> {
    * has handed one back.
    */
   #handleGift(client: Client, toId: string, giftId: GiftId): void {
+    // The flat's pocket money stays in the flat. Strangers move real Coin.
+    if (!this.isFlat) return;
     const fromId = client.sessionId;
     const giver = this.state.players.get(fromId);
     const taker = this.state.players.get(toId);
@@ -563,8 +1089,72 @@ export class HouseRoom extends Room<{ state: HouseState }> {
     ]);
   }
 
+  /**
+   * Buy one vehicle, with the price read here and nowhere else.
+   *
+   * `buyVehicle` is pure: it is handed this session's wallet and garage and
+   * returns both, or a refusal with a sentence in it. Nothing is written
+   * until it says yes, so a refused purchase leaves the player exactly as
+   * they were — and a repeat of the same request id returns the first
+   * result without touching the wallet.
+   */
+  #handleBuyVehicle(client: Client, kindId: string, requestId: string): void {
+    const sessionId = client.sessionId;
+    const player = this.state.players.get(sessionId);
+    const wallet = this.#wallets.get(sessionId);
+    if (!player || wallet === undefined) return;
+    const garage = this.#garages.get(sessionId) ?? EMPTY_GARAGE;
+
+    const done = buyVehicle(
+      { wallet, inventory: emptyInventory() },
+      garage,
+      kindId,
+      this.#walletClock(),
+      requestId,
+    );
+    if (!done.ok) {
+      const refused: VehicleRefusedMessage = {
+        requestId,
+        kindId,
+        reason: done.reason,
+        shortByMinor: done.shortByMinor,
+      };
+      client.send(SERVER_MESSAGE.vehicleRefused, refused);
+      return;
+    }
+
+    this.#wallets.set(sessionId, done.holdings.wallet);
+    this.#garages.set(sessionId, done.garage);
+    player.coinsMinor = done.holdings.wallet.balanceMinor;
+
+    const bought: VehicleBoughtMessage = {
+      requestId,
+      vehicleId: done.vehicle.id,
+      kindId: done.vehicle.kindId,
+      colour: done.vehicle.colour,
+      paidMinor: done.paidMinor,
+      leftMinor: done.leftMinor,
+    };
+    client.send(SERVER_MESSAGE.vehicleBought, bought);
+  }
+
+  /**
+   * The sim clock, for a ledger line.
+   *
+   * The room has no day of its own yet — the day and the hour belong to the
+   * client's world clock — so a purchase is stamped with day zero and the
+   * minute the server is on. Stated rather than hidden: when the server
+   * owns the calendar, this is the one place to change.
+   */
+  #walletClock(): WalletClock {
+    const now = new Date();
+    return { day: 0, minuteOfDay: now.getUTCHours() * 60 + now.getUTCMinutes() };
+  }
+
   #tick(dt: number): void {
     for (const [sessionId, player] of this.state.players) {
+      // Moved by its own reported pose, not stepped here.
+      if (this.#poses.has(sessionId)) continue;
       const input = this.#pending.get(sessionId) ?? { x: 0, z: 0, run: false, seq: player.lastSeq };
 
       const next = stepMovement(

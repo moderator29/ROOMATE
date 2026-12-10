@@ -15,11 +15,29 @@ import type { Outfit } from '@roomate/content';
 import { CharacterRig, type Motion } from './CharacterRig.tsx';
 import type { InputSource } from '../input/useInput.ts';
 import { perfStats } from '../perf/stats.ts';
+import { playerFacing } from './cameraView.ts';
 import type { AnimHint } from '@roomate/content';
 import type { Gesture, RestFrame } from '@roomate/sim';
 
 /** Never step the sim with a huge delta after a tab has been in the background. */
 const MAX_STEP_SECONDS = 1 / 15;
+
+/**
+ * What a player riding something writes every frame.
+ *
+ * Two halves, because they are two different places. `x`, `z` and `facing`
+ * are the *mover's*: where the raccoon would be standing if he stepped out
+ * now, which is beside the door, so letting go of a vehicle puts him at it
+ * rather than back where he climbed in. `rest` is where his *body* is
+ * drawn, and the rig eases him onto it with the same settle that sits him
+ * on a cushion — so getting into a car is a movement and not a cut.
+ */
+export interface Ride {
+  readonly x: number;
+  readonly z: number;
+  readonly facing: number;
+  readonly rest: RestFrame;
+}
 
 export interface LocalPlayerProps {
   readonly characterId: CharacterId;
@@ -64,6 +82,15 @@ export interface LocalPlayerProps {
    * shelf is visible until it is eaten, put down or stowed.
    */
   readonly carrying?: readonly string[] | undefined;
+  /**
+   * The vehicle he is in, read every frame, or null when he is on his feet.
+   *
+   * A ref rather than a prop value: it is written sixty times a second by
+   * whatever is driving, and a prop would be sixty renders a second. While
+   * it holds something the mover is not stepped at all — a raccoon in a car
+   * is not walking, and the stick belongs to the car.
+   */
+  readonly rideRef?: { readonly current: Ride | null } | undefined;
 }
 
 export function LocalPlayer({
@@ -78,6 +105,7 @@ export function LocalPlayer({
   gesture = null,
   worn,
   carrying,
+  rideRef,
 }: LocalPlayerProps): React.JSX.Element {
   const state = useRef<MoverState>(start);
   const motion = useRef<Motion>({
@@ -119,14 +147,30 @@ export function LocalPlayer({
 
   useFrame((_, delta) => {
     const dt = Math.min(delta, MAX_STEP_SECONDS);
-    const next = stepMovement(state.current, input.read(), dt, obstacles);
+    const ride = rideRef?.current ?? null;
+    /*
+     * Riding, the mover is not stepped: the vehicle owns where he is, and
+     * the stick it is reading is the same stick this would be reading. He is
+     * put at the door he will step out of, standing still, and the rig is
+     * given the seat to settle onto.
+     */
+    const next = ride
+      ? { x: ride.x, z: ride.z, facing: ride.facing, speed: 0 }
+      : stepMovement(state.current, input.read(), dt, obstacles);
     state.current = next;
     motion.current.x = next.x;
     motion.current.z = next.z;
     motion.current.facing = next.facing;
     motion.current.speed = next.speed;
-    motion.current.action = action;
-    motion.current.rest = rest;
+    // The camera reads this when the player has chosen a view that sits
+    // behind the shoulder. One write a frame, no re-render.
+    playerFacing.radians = next.facing;
+    perfStats.facing = next.facing;
+    /* Riding, he is sitting: the rest frame puts him in the seat and the
+       sit clip folds him into it. Without the clip he stands in the car and
+       his head comes through the roof. */
+    motion.current.action = ride ? 'sit' : action;
+    motion.current.rest = ride ? ride.rest : rest;
     motion.current.gesture = gesture;
     perfStats.bodyX = body.x;
     perfStats.bodyY = body.y;

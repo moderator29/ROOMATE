@@ -13,15 +13,23 @@ import { PALETTE, PROPS } from '../palette.js';
 import {
   CLOTHING_STALL,
   CORNER_SHOP,
+  DEALER,
   GROCER,
   HARDWARE_STALL,
+  HOSPITAL,
+  HOSPITAL_ANCHOR,
   HOME_BUILDING,
   MARKET_BUILDING,
   MARKET_ROW_ANCHORS,
   SEED_DISTRICT,
   SHOP_ANCHORS,
   SHOWROOM,
+  SOCIAL_VENUE,
+  SQUARE_ANCHOR,
+  SQUARE_BLOCK,
 } from './places.js';
+import { SQUARE_PAVILION } from './square.js';
+import { MEND_COLOURS } from './hospital.js';
 
 /**
  * Facades: enough variety that a run of buildings never reads as one block.
@@ -71,7 +79,23 @@ export const MARKET_ROW = {
     blocksZ: 3,
     blockWidth: 44,
     blockDepth: 34,
-    streetWidth: 12,
+    /*
+     * Wide enough for what stands on it.
+     *
+     * At 12 the carriageway was 7.2 m between kerbs, and the two things we
+     * put on it did not fit: `lanes.ts` sets a lane centre 1.8 m either
+     * side of the middle (4.2 m from the block edge) and `generate.ts`
+     * parked cars 4.1 m from it. A tenth of a metre apart, so the traffic
+     * drove straight through the parked row — which is the pile-up in the
+     * founder's frame of 8 December, and it was never a look problem.
+     *
+     * A hauler is 2.2 m across and a coach 2.3, so a parked row and a
+     * moving lane need 2.25 m between centre lines before they touch at
+     * all. 18 gives 2.8. The arithmetic is held by a test in
+     * `apps/client/src/world/transit/lanes.test.ts` so the next person to
+     * tune either number is told rather than photographed.
+     */
+    streetWidth: 18,
     pavement: 2.4,
   },
   lots: { minWidth: 7, maxWidth: 13, depth: 11 },
@@ -85,7 +109,24 @@ export const MARKET_ROW = {
   ],
   palette: {
     ground: PALETTE.floorPale,
-    road: '#9a9a93',
+    /*
+     * Tarmac, and it has to read as tarmac from the playing camera.
+     *
+     * This was '#9a9a93' against a '#b9bcb4' pavement: a luminance step of
+     * about a sixth, which on a 390-pixel-tall phone is no step at all. The
+     * street photographed as one continuous pale slab with white stripes
+     * painted across it, and the founder's note on 8 December was exactly
+     * that — there is no road in the picture. The centre dashes, the gutter
+     * and the crossing were all being drawn correctly onto a surface the
+     * eye could not separate from the kerb it met.
+     *
+     * A road is darker than what people walk on. That is the whole of it,
+     * and it is true in every reference we hold. This is a little under
+     * half the pavement's luminance, warm rather than blue so it still
+     * belongs to the Row's soft daylight, and never near black: worn
+     * asphalt in even light, not a night road.
+     */
+    road: '#6b6c66',
     pavement: PROPS.steel,
     facades: FACADES,
     roofs: ROOFS,
@@ -93,6 +134,15 @@ export const MARKET_ROW = {
     glass: PROPS.glass,
     awnings: AWNINGS,
     foliage: [PROPS.leaf, PROPS.leafDeep, '#6aa85f'],
+    /* Road paint: a worn off-white, never pure, like everything else here. */
+    paint: '#e4e2d4',
+    /*
+     * The warms a street turns on at dusk. Reference 06 is not one neon
+     * colour, it is a window, a sign and a lantern disagreeing slightly —
+     * so this is a handful of warms and one cool, and the generator spreads
+     * them over the frontages by seed.
+     */
+    nightGlow: ['#ffd98a', '#ffc46a', '#ffeab8', '#f6a95c', '#ffdca0', '#bfe0f0'],
   },
   landmarks: [
     {
@@ -185,8 +235,85 @@ export const MARKET_ROW = {
       venue: { kind: 'showroom', ref: 'homeware-showroom' },
       minWidth: 20,
     },
+    {
+      /* The forecourt: one door for the whole vehicle catalogue. */
+      id: 'short-lease',
+      name: 'The Short Lease',
+      archetype: 'hall' as const,
+      anchor: SHOP_ANCHORS.dealer,
+      floors: 1,
+      facade: '#bfc9b4',
+      roof: '#4e6470',
+      place: DEALER,
+      venue: { kind: 'dealer', ref: 'market-row-dealer' },
+      minWidth: 12,
+    },
+    {
+      /*
+       * The Mend: the hospital. Two floors of hall on the Row's own kerb,
+       * wider than any shop so it reads as a civic building from across the
+       * road; its heart, canopy and sliding front are dressed on in
+       * `apps/client/src/world/hospital/mendFront.ts`. Last in the list, so
+       * every shop above has claimed its lot before it widens its own.
+       */
+      id: 'the-mend',
+      name: 'The Mend',
+      archetype: 'hall' as const,
+      anchor: HOSPITAL_ANCHOR,
+      floors: 2,
+      facade: MEND_COLOURS.facade,
+      roof: MEND_COLOURS.roof,
+      place: HOSPITAL,
+      minWidth: 16,
+    },
   ],
-  /** Per 100 m of pavement. Tuned by looking at the street, not by theory. */
-  dressing: { trees: 5, lamps: 4, benches: 2, bins: 2, cars: 5, planters: 2 },
-  pedestrians: 40,
+  /**
+   * Fairlight Square: one block of the grid, given over to the public.
+   *
+   * The generator cuts no lots here, so nothing is built on it but the
+   * pavilion below — the first building in the game placed on a square
+   * rather than on a lot, and a full building record all the same, because
+   * the portal that opens its door finds it by `landmarkId` like any other.
+   */
+  square: {
+    id: SQUARE_BLOCK,
+    name: 'Fairlight Square',
+    anchor: SQUARE_ANCHOR,
+    pavilion: {
+      id: 'the-long-night',
+      name: 'The Long Night',
+      archetype: 'hall' as const,
+      floors: 1,
+      facade: '#c86f52',
+      roof: '#4e6470',
+      /* Both colours are already on the Row, so neither adds a draw call. */
+      awning: AWNINGS[2],
+      sign: PALETTE.accent,
+      place: SOCIAL_VENUE,
+      width: SQUARE_PAVILION.width,
+      depth: SQUARE_PAVILION.depth,
+      facing: SQUARE_PAVILION.facing,
+      offset: SQUARE_PAVILION.offset,
+    },
+  },
+  /**
+   * Per 100 m of pavement. Tuned by looking at the street, not by theory.
+   *
+   * Lifted on 8 December against references `05-busy-junction-crossings.png`
+   * and `11-pastel-city-blocks.png`, where a hundred metres of kerb carries
+   * a tree or a lamp every twelve to fifteen metres and a bench, a bin or a
+   * planter between them — ours carried one every twenty-five and read as a
+   * verge. All of it is instanced into the same mesh as the buildings, so
+   * this costs matrices and not one draw call.
+   *
+   * Cars went 5 to 12 on 8 December. At 5 the district placed 96 parked
+   * vehicles over 3,388 metres of kerb — one every 35 m, which is a street
+   * somebody has just cleared. The number was being held down by a cost
+   * that turned out not to exist: parked cars join the moving fleet's five
+   * instanced meshes (`apps/client/src/world/transit/parked.ts`), and since
+   * they never move they are now written once when the district loads
+   * rather than every frame. Twelve is one every 15 m, which is a street
+   * people live on, for no draw call and no per-frame work at all.
+   */
+  dressing: { trees: 8, lamps: 7, benches: 4, bins: 4, cars: 12, planters: 5 },
 } as const;

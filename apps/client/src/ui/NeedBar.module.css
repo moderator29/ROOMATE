@@ -1,9 +1,18 @@
+/*
+ * Three cells: the icon down the left across both rows, the word and the
+ * warning mark on the first row, the bar across the second. The short-screen
+ * block at the foot of this file folds it into one row with no word.
+ */
 .need {
   display: grid;
-  grid-template-columns: 22px 1fr;
+  grid-template-columns: 22px 1fr auto;
   align-items: center;
   gap: var(--s-2) var(--s-3);
   width: 100%;
+}
+
+.track {
+  grid-column: 2 / -1;
 }
 
 .icon {
@@ -36,8 +45,8 @@
 .track {
   height: 10px;
   border-radius: var(--radius-pill);
-  background: rgb(18 14 38 / 85%);
-  box-shadow: inset 0 1px 2px rgb(0 0 0 / 45%);
+  background: color-mix(in srgb, var(--c-ink) 85%, transparent);
+  box-shadow: inset 0 1px 2px color-mix(in srgb, var(--c-ink) 50%, transparent);
   overflow: hidden;
 }
 
@@ -81,7 +90,7 @@
 
 .critical .track {
   box-shadow:
-    inset 0 1px 2px rgb(0 0 0 / 45%),
+    inset 0 1px 2px color-mix(in srgb, var(--c-ink) 50%, transparent),
     0 0 0 1px var(--c-coral-fill);
 }
 
@@ -93,5 +102,43 @@
 
   50% {
     filter: brightness(1.55);
+  }
+}
+
+/*
+ * A phone held sideways. Three meters that each carry an icon, a word and a
+ * bar is three readings' worth of chrome for three readings, on a screen
+ * 390 pixels tall — so the word goes and the icon and the bar stay. The
+ * icon is already the need's colour and already turns amber and coral with
+ * it, and the warning mark rides beside it rather than beside the word, so
+ * the three states are still told apart without colour and without motion.
+ *
+ * The word itself stays in the document for a screen reader: it is moved
+ * out of sight, not removed.
+ *
+ * The 560px is SHORT_QUERY in ui/useMediaQuery.ts.
+ */
+@media (max-height: 560px) {
+  .need {
+    grid-template-columns: 22px minmax(0, 1fr) auto;
+    gap: var(--s-2);
+  }
+
+  .icon {
+    grid-row: auto;
+  }
+
+  .label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* The bar no longer needs a row of its own: one row, three cells. */
+  .track {
+    grid-column: auto;
   }
 }

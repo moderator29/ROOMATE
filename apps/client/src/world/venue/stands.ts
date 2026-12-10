@@ -12,6 +12,9 @@
  */
 
 import {
+  HOSPITAL,
+  MEND_DESK_ID,
+  SOCIAL_VENUE,
   VENUES,
   interiorAt,
   venueAt,
@@ -140,6 +143,62 @@ export function interiorCounter(
 }
 
 /**
+ * The two places on the Row a player goes to that have no counter: the
+ * square itself, and the room on it.
+ *
+ * `square` stands on the terrace outside the venue's door, looking at it,
+ * which is the frame that has the fountain, the bandstand and the venue's
+ * front in it at once. `the-long-night` stands just inside the door.
+ */
+function openPlace(
+  layout: DistrictLayout,
+  id: string,
+): { readonly place: string; readonly landing: Landing } | null {
+  if (id === 'square') {
+    const pavilion = layout.buildings.find((building) => building.landmarkId === 'the-long-night');
+    if (pavilion === undefined) return null;
+    const inward = facingRadians(pavilion.entrance.facing);
+    return {
+      place: layout.def.id,
+      landing: {
+        x: pavilion.entrance.x - Math.sin(inward) * 5.5,
+        z: pavilion.entrance.z - Math.cos(inward) * 5.5,
+        facing: inward,
+      },
+    };
+  }
+  if (id === 'the-mend-front') {
+    const mend = layout.buildings.find((building) => building.landmarkId === 'the-mend');
+    if (mend === undefined) return null;
+    const inward = facingRadians(mend.entrance.facing);
+    return {
+      place: layout.def.id,
+      landing: {
+        x: mend.entrance.x - Math.sin(inward) * 6,
+        z: mend.entrance.z - Math.cos(inward) * 6,
+        facing: inward,
+      },
+    };
+  }
+  if (id === 'the-mend') {
+    /* At the front desk, a pace off it, with the nurse across it. */
+    const desk = interiorAt(HOSPITAL)?.objects.find((o) => o.id === MEND_DESK_ID)?.interactAt;
+    if (desk === undefined) return null;
+    return {
+      place: HOSPITAL,
+      landing: { x: desk.x, z: desk.z, facing: (desk.facing * Math.PI) / 180 },
+    };
+  }
+  if (id === 'the-long-night') {
+    const interior = interiorAt(SOCIAL_VENUE);
+    const spawn = interior?.spawnPoints[0];
+    if (spawn === undefined) return null;
+    return { place: SOCIAL_VENUE, landing: { x: spawn.x, z: spawn.z, facing: Math.PI } };
+  }
+  return null;
+}
+
+/**
  * Where a raccoon stands to be served at a named venue, place and all.
  *
  * Only the screenshot pass uses this, through `?at=`. The founder's proof
@@ -154,6 +213,18 @@ export function standingAt(
   layout: DistrictLayout,
   venueId: string,
 ): { readonly place: string; readonly landing: Landing } | null {
+  /*
+   * Two places on the Row that sell nothing and are still worth standing
+   * in: the square, and the venue on it. Neither is a `VenueDef` — you do
+   * not buy a park — so neither can be found the way a shop counter is, and
+   * the proof pack would otherwise have to walk a raccoon seventy metres
+   * under software rendering to photograph them. Same instrument, same
+   * dev-only gate in `placeStore.ts`, same rule: it moves nobody anywhere a
+   * portal could not have taken them.
+   */
+  const open = openPlace(layout, venueId);
+  if (open !== null) return open;
+
   const venue = VENUES.find((candidate) => candidate.id === venueId);
   if (venue === undefined) return null;
 

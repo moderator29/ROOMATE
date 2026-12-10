@@ -10,6 +10,7 @@ import {
   SHOP_ITEMS,
   getShopItem,
   t,
+  showsOn,
   wearableFor,
   type CharacterBuild,
   type CharacterId,
@@ -38,6 +39,8 @@ import { useThings } from '../state/things.ts';
 import { useJarClock } from '../state/jar.ts';
 import { isRoute, useRouter } from '../state/router.ts';
 import { useToasts } from '../state/toasts.ts';
+import { useSession } from '../auth/index.ts';
+import { LiveShop } from './account/LiveShop.tsx';
 import { ItemIcon } from './parts/itemIcons.tsx';
 import { RaccoonPreview } from './RaccoonPreview.tsx';
 import { SubHeader } from './SubHeader.tsx';
@@ -52,9 +55,7 @@ const TRY_ON_HEIGHT = 170;
  * The shelves, read off the catalogue rather than typed out here: a new
  * category in `packages/content` puts a new chip on the shop by itself.
  */
-const CATEGORIES: readonly ShopCategory[] = [
-  ...new Set(SHOP_ITEMS.map((item) => item.category)),
-];
+const CATEGORIES: readonly ShopCategory[] = [...new Set(SHOP_ITEMS.map((item) => item.category))];
 
 const FILTERS: readonly { readonly id: Filter; readonly label: string }[] = [
   { id: 'all', label: t('shop.filter.all') },
@@ -79,14 +80,29 @@ type Till =
     };
 
 /**
- * The corner shop.
+ * The corner shop: one of two, chosen by whether anybody is signed in.
  *
- * Real stock from `packages/content`, bought with the coins in the player's
- * purse. A keepsake can be owned once; food can be stocked up. Nothing here
- * costs real money and nothing is a surprise: the price is on the tile and
- * the purchase is confirmed before a coin moves.
+ * A signed-in player shops the real one — the server's stock, the server's
+ * prices, the server's balance, every purchase an audited transaction. A
+ * player with no account shops the local catalogue out of the purse their
+ * own browser keeps, which is the game ROOMATE has always been playable as
+ * and must stay playable as: an account is a way to keep a flat, never a
+ * gate in front of one.
  */
 export function ShopScreen(): React.JSX.Element {
+  const signedIn = useSession((s) => s.status) === 'signedIn';
+  return signedIn ? <LiveShop /> : <LocalShop />;
+}
+
+/**
+ * The guest shop.
+ *
+ * Stock from `packages/content`, bought with the coins in the local purse. A
+ * keepsake can be owned once; food can be stocked up. Nothing here costs
+ * real money and nothing is a surprise: the price is on the tile and the
+ * purchase is confirmed before a coin moves.
+ */
+function LocalShop(): React.JSX.Element {
   const go = useRouter((s) => s.go);
   const back = useRouter((s) => s.back);
   const coinsMinor = useProfile((s) => s.coinsMinor);
@@ -161,12 +177,11 @@ export function ShopScreen(): React.JSX.Element {
         ))}
       </div>
 
-      <Panel
-        title={filter === 'all' ? t('shop.heading') : SHOP_CATEGORY_LABEL[filter]}
-        fill
-      >
+      <Panel title={filter === 'all' ? t('shop.heading') : SHOP_CATEGORY_LABEL[filter]} fill>
         <p className={styles.shelfLine}>
-          {filter === 'all' ? t('shop.count.n', { count: formatNumber(shown.length) }) : SHOP_CATEGORY_LINE[filter]}
+          {filter === 'all'
+            ? t('shop.count.n', { count: formatNumber(shown.length) })
+            : SHOP_CATEGORY_LINE[filter]}
         </p>
         {shown.length === 0 ? (
           <div className={styles.centre}>
@@ -195,6 +210,11 @@ export function ShopScreen(): React.JSX.Element {
                   </span>
                   <span className={styles.name}>{item.name}</span>
                   <span className={styles.line}>{item.line}</span>
+                  {hiddenOn(item.id, characterId) ? (
+                    <span className={styles.line} data-testid={`shop-no-show-${item.id}`}>
+                      {t('shop.noShow')}
+                    </span>
+                  ) : null}
                   <div className={styles.foot}>
                     <span className={cx(styles.price, short && !keepsakeOwned && styles.short)}>
                       <img
@@ -364,7 +384,6 @@ export function ShopScreen(): React.JSX.Element {
           </div>
         )}
       </Modal>
-
     </Screen>
   );
 }
@@ -385,6 +404,15 @@ interface TryOnProps {
  * the thing fills and what it would take off rather than pretending to draw
  * something that is not on the skeleton yet.
  */
+/**
+ * A wearable this raccoon cannot be drawn in: eyewear over his own. Still on
+ * sale, because the player may switch raccoons, but the tile says so.
+ */
+function hiddenOn(itemId: string, characterId: CharacterId): boolean {
+  const slot = wearableFor(itemId)?.slot;
+  return slot !== undefined && !showsOn(characterId, slot);
+}
+
 function TryOn({ slot, wearingId, characterId, build }: TryOnProps): React.JSX.Element {
   const wearing = wearingId === undefined ? undefined : getShopItem(wearingId);
   return (
@@ -395,7 +423,11 @@ function TryOn({ slot, wearingId, characterId, build }: TryOnProps): React.JSX.E
         build={build}
         testId="shop-try-on"
       />
-      <span className={styles.line}>{t('shop.try.on', { slot: SLOT_LABEL[slot] })}</span>
+      <span className={styles.line}>
+        {showsOn(characterId, slot)
+          ? t('shop.try.on', { slot: SLOT_LABEL[slot] })
+          : t('shop.noShow')}
+      </span>
       <span className={styles.line}>
         {wearing === undefined
           ? t('shop.try.free')

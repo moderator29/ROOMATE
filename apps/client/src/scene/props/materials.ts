@@ -218,14 +218,50 @@ export function cutDepthMaterial(sway: boolean): MeshDepthMaterial {
   return material;
 }
 
-function light(colour: string, sway: boolean): MeshLambertMaterial {
-  const material = new MeshLambertMaterial({ color: new Color(colour) });
+function light(colour: string, sway: boolean, vertexColors = false): MeshLambertMaterial {
+  const material = new MeshLambertMaterial({ color: new Color(colour), vertexColors });
   material.onBeforeCompile = (shader) => {
     for (const [name, uniform] of Object.entries(cutaway)) shader.uniforms[name] = uniform;
     if (sway) shader.uniforms['uSwayTime'] = swayTime;
     cut(shader, sway);
   };
   material.customProgramCacheKey = () => cacheKey(sway);
+  return material;
+}
+
+/** White, so a vertex colour multiplied by it comes out as itself. */
+const UNPAINTED = '#ffffff';
+
+/**
+ * The material a `paintParts` mesh is drawn with: one per surface, whatever
+ * the palette, because the colour arrives in the vertices.
+ *
+ * Opacity is only read for `pool`, which the hour dims; `soft` carries its
+ * own alpha per vertex and every other surface ignored opacity before this
+ * existed and ignores it still.
+ */
+export function paintedMaterialFor(surface: Surface, opacity: number): Material {
+  const key = `painted|${surface}|${surface === 'pool' ? opacity : 1}`;
+  const found = cache.get(key);
+  if (found) return found;
+
+  let material: Material;
+  if (surface === 'glow') {
+    material = new MeshBasicMaterial({ vertexColors: true, toneMapped: false });
+  } else if (surface === 'soft' || surface === 'pool') {
+    const flat = new MeshBasicMaterial({
+      vertexColors: true,
+      transparent: true,
+      opacity: surface === 'pool' ? opacity : 1,
+      depthWrite: false,
+      toneMapped: false,
+    });
+    if (surface === 'pool') pools.push({ material: flat, base: opacity });
+    material = flat;
+  } else {
+    material = light(UNPAINTED, surface === 'leaf', true);
+  }
+  cache.set(key, material);
   return material;
 }
 

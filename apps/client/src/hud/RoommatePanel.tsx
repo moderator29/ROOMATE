@@ -6,11 +6,20 @@
  * sheet, which is what VISION section 7 asks for.
  */
 
-import { FLAT_3B, formatNumber, t } from '@roomate/content';
+import { FLAT_3B, formatNumber, t, type CopyId } from '@roomate/content';
+import type { EmoteMark } from '@roomate/shared';
 import { useState } from 'react';
-import { PlayerListPanel, Sheet, type PlayerEntry } from '../ui/index.ts';
+import { Avatar, PlayerListPanel, ReactionMark, Sheet, type PlayerEntry } from '../ui/index.ts';
 import { useGameStore } from '../game/store.ts';
 import styles from './hud.module.css';
+
+/** What each mark says out loud, for a screen reader. Named, not composed. */
+const MARK_COPY: Readonly<Record<EmoteMark, CopyId>> = {
+  heart: 'hud.roommates.mark.heart',
+  alert: 'hud.roommates.mark.alert',
+  zzz: 'hud.roommates.mark.zzz',
+  question: 'hud.roommates.mark.question',
+};
 
 /** How many Flat 3B sleeps. The flat owns the figure, not this panel. */
 const CAPACITY = FLAT_3B.sleeps;
@@ -51,19 +60,42 @@ export function RoommatePanel(): React.JSX.Element {
         }}
         testId="roommate-sheet"
       >
-        <PlayerListPanel players={players} capacity={CAPACITY} testId="roommate-list" />
-
         {roommates.length === 0 ? (
           <p className={styles.doingNone} data-testid="roommate-doing-empty">
             {t('hud.roommates.alone')}
           </p>
         ) : null}
 
-        <ul className={styles.doingList} data-testid="roommate-doing">
+        {/*
+          * The cast, in a row, one mark each.
+          *
+          * Lesson 11 of the founder's experience references, and the reason
+          * the sheet is one list rather than two: it used to draw the shared
+          * roster panel and then the same three names again underneath, so a
+          * phone held sideways showed the heading twice and the line-up not
+          * at all. One row per roommate — face, name, what they are up to,
+          * and how you stand — fits the short screen `CLAUDE.md` §3 asks us
+          * to design for.
+          *
+          * The mark is `castMark`'s, read off what they really remember
+          * about the player. It is drawn in our own art, never a glyph from
+          * a font: §6.
+          */}
+        <ul className={styles.castList} data-testid="roommate-doing">
           {roommates.map((mate) => (
             <li key={mate.id}>
-              <strong>{mate.name}</strong>
-              <span>{mate.doing}</span>
+              <Avatar characterId={mate.id} size={38} />
+              <span className={styles.castWho}>
+                <strong>{mate.name}</strong>
+                <span className={styles.castDoing}>{mate.doing}</span>
+              </span>
+              <ReactionMark
+                mark={mate.mark}
+                size="s"
+                plain
+                label={t(MARK_COPY[mate.mark], { name: mate.name })}
+                testId={`roommate-mark-${mate.id}`}
+              />
             </li>
           ))}
         </ul>

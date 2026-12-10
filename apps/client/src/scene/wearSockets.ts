@@ -66,8 +66,14 @@ const SOCKETS: Readonly<Record<string, SocketDef>> = {
    * `HeadTop_End` is the crown itself, which is where a hat goes.
    */
   'head-top': {
-    joints: ['mixamorigHeadTop_End', 'mixamorig:HeadTop_End', 'mixamorigHead', 'mixamorig:Head', 'Head', 'head'],
-    offset: [0, 0.02, 0.01],
+    /*
+     * The head joint with a lift, not `HeadTop_End`. The crown joint on
+     * these rigs sits behind and above the skull, so a hat hung on it rode
+     * off the back of the head; the head joint is where the shades land, and
+     * the top of the skull is a measured lift above it.
+     */
+    joints: ['mixamorigHead', 'mixamorig:Head', 'mixamorigHeadTop_End', 'Head', 'head'],
+    offset: [0, 0.32, 0],
     fallbackHeight: 0.95,
     fallbackForward: 0,
     upright: true,
@@ -80,17 +86,41 @@ const SOCKETS: Readonly<Record<string, SocketDef>> = {
     upright: true,
   },
   neck: {
-    joints: ['mixamorigNeck', 'mixamorig:Neck', 'mixamorigSpine2', 'Neck', 'neck'],
-    offset: [0, 0.02, 0.06],
+    /*
+     * The throat, measured down from the head rather than up from the neck
+     * joint: on these rigs `Neck` sits low enough that a scarf hung on it
+     * came out as a hoop round the chest.
+     */
+    joints: ['mixamorigHead', 'mixamorig:Head', 'mixamorigNeck', 'Neck', 'neck'],
+    offset: [0, -0.03, 0.04],
     fallbackHeight: 0.78,
     fallbackForward: 0.1,
     upright: true,
   },
+  /*
+   * A body garment wraps the torso rather than sitting on the front of it,
+   * so this is centred on the spine instead of pushed forward the way a
+   * pinned badge would be. Down a little from Spine2, which is the top of
+   * the chest: the shell has to cover the belly as well as the ribs.
+   */
   chest: {
     joints: ['mixamorigSpine2', 'mixamorig:Spine2', 'mixamorigSpine1', 'Spine', 'chest'],
-    offset: [0, 0.04, 0.07],
+    offset: [0, -0.08, 0.05],
     fallbackHeight: 0.62,
-    fallbackForward: 0.12,
+    fallbackForward: 0.02,
+    upright: true,
+  },
+  /*
+   * Trousers. The hips joint is the root of both legs, so a pair hung here
+   * follows the walk from the waist and the legs themselves are drawn down
+   * from it — which is as far as a rigid garment can honestly go without a
+   * second skin on the skeleton. See the report: this is the known limit.
+   */
+  hips: {
+    joints: ['mixamorigHips', 'mixamorig:Hips', 'Hips', 'hips', 'root'],
+    offset: [0, -0.02, 0],
+    fallbackHeight: 0.46,
+    fallbackForward: 0.01,
     upright: true,
   },
   'hand-right': {
@@ -233,3 +263,166 @@ const LOCAL = new Matrix4();
 const POSITION = new Vector3();
 const ROTATION = new Quaternion();
 const SCALE = new Vector3();
+
+const VERTEX = new Vector3();
+const TO_ROOT = new Matrix4();
+
+function quantile(values: number[], q: number): number {
+  if (values.length === 0) return 0;
+  values.sort((a, b) => a - b);
+  return values[Math.min(values.length - 1, Math.floor(values.length * q))] ?? 0;
+}
+
+function firstSkinned(root: Object3D): SkinnedMesh | null {
+  let body: SkinnedMesh | null = null;
+  root.traverse((child) => {
+    if (body === null && child instanceof SkinnedMesh) body = child;
+  });
+  return body;
+}
+
+/**
+ * The face width, at eye level in the character's own space, that the hats,
+ * phones and shades in `WornItems` were drawn at scale 1 for. Measured off
+ * the grid (`?weargrid=`): the cook's face, where they always fitted.
+ */
+const REFERENCE_HEAD_WIDTH = 0.4;
+/** How much of a skin weight makes a vertex part of the head. */
+const HEAD_WEIGHT = 0.5;
+/** How far down from the crown a hat sits, as a share of the head's height. */
+const HAT_SINK = 0.18;
+/** Eye level, as a share of the head's height above the head joint. */
+const EYE_LEVEL = 0.5;
+
+export interface HeadFit {
+  /** From the head joint to where a hat sits on the crown, in the character's space. */
+  readonly top: Vec3;
+  /** From the head joint to the front of the face at eye level. */
+  readonly eyes: Vec3;
+  /** How much bigger than the drawn-for head this one is: scales head and face things. */
+  readonly scale: number;
+  /**
+   * The head joint's turn, in the character's space, in the pose the
+   * offsets were measured in. A head thing turns with the head by however
+   * far the head has turned from this, so shades stay on a face that looks
+   * round and a cap stays on a head that nods.
+   */
+  readonly bindTurn: Quaternion;
+}
+
+const headCache = new WeakMap<object, HeadFit | null>();
+const JOINT_AT = new Vector3();
+
+/**
+ * Where this raccoon's head really is, read off the vertices its head bone
+ * carries.
+ *
+ * A fixed lift above the head joint was right for the cook and wrong for
+ * everybody else: the Boss's fur stands a hand proud of his skull, so a cap
+ * at the lift sank out of sight, and the Bill-Payer's head joint sits so far
+ * below his crown that his shades and headphones were drawn inside it. So
+ * each model is measured once, in the pose it stands in: the crown, the front of
+ * the face at eye level and the width of the head, relative to the head
+ * joint and in the character's own space. Cached per model geometry.
+ */
+export function headFit(root: Object3D, joint: Object3D): HeadFit | null {
+  const mesh = firstSkinned(root);
+  if (mesh === null) return null;
+  const known = headCache.get(mesh.geometry);
+  if (known !== undefined) return known;
+
+  const bone = mesh.skeleton.bones.indexOf(joint as (typeof mesh.skeleton.bones)[number]);
+  const position = mesh.geometry.getAttribute('position');
+  const index = mesh.geometry.getAttribute('skinIndex');
+  const weight = mesh.geometry.getAttribute('skinWeight');
+  if (bone < 0 || position === undefined || index === undefined || weight === undefined) {
+    headCache.set(mesh.geometry, null);
+    return null;
+  }
+  /*
+   * Measured in the pose the raccoon is standing in now, not the bind pose:
+   * the head vertices are skinned by the skeleton as it is, and the joint's
+   * turn is read off the same skeleton, so the offsets and the turn agree by
+   * construction whatever the rigger's bind matrices say.
+   */
+  root.updateMatrixWorld(true);
+  TO_ROOT.copy(root.matrixWorld).invert().multiply(mesh.matrixWorld);
+  LOCAL.copy(root.matrixWorld).invert().multiply(joint.matrixWorld);
+  const bindTurn = new Quaternion();
+  LOCAL.decompose(JOINT_AT, bindTurn, SCALE);
+
+  const xs: number[] = [];
+  const ys: number[] = [];
+  const zs: number[] = [];
+  for (let i = 0; i < position.count; i += 1) {
+    let w = 0;
+    for (let k = 0; k < 4; k += 1)
+      if (index.getComponent(i, k) === bone) w += weight.getComponent(i, k);
+    if (w < HEAD_WEIGHT) continue;
+    VERTEX.fromBufferAttribute(position, i);
+    mesh.applyBoneTransform(i, VERTEX).applyMatrix4(TO_ROOT);
+    xs.push(VERTEX.x);
+    ys.push(VERTEX.y);
+    zs.push(VERTEX.z);
+  }
+  if (xs.length < 20) {
+    headCache.set(mesh.geometry, null);
+    return null;
+  }
+  const crown = quantile([...ys], 0.97);
+  const base = JOINT_AT.y;
+  const tall = Math.max(0.05, crown - base);
+  const centreX = (quantile([...xs], 0.05) + quantile([...xs], 0.95)) / 2;
+  const centreZ = (quantile([...zs], 0.05) + quantile([...zs], 0.95)) / 2;
+  /* The front of the face at eye level, not the tip of the snout below it. */
+  const eyeY = base + tall * EYE_LEVEL;
+  const band: number[] = [];
+  const across: number[] = [];
+  for (let i = 0; i < ys.length; i += 1) {
+    if (Math.abs((ys[i] ?? 0) - eyeY) < tall * 0.12) {
+      band.push(zs[i] ?? 0);
+      across.push(xs[i] ?? 0);
+    }
+  }
+  /* Across the face at eye level, so the ears and the cheek tufts do not count. */
+  const width =
+    across.length > 0
+      ? quantile([...across], 0.85) - quantile([...across], 0.15)
+      : quantile([...xs], 0.85) - quantile([...xs], 0.15);
+  const front = band.length > 0 ? quantile(band, 0.92) : quantile([...zs], 0.9);
+  const scale =
+    (Number.isFinite(width) && width > 0 ? width : REFERENCE_HEAD_WIDTH) / REFERENCE_HEAD_WIDTH;
+  const fit: HeadFit = {
+    top: [centreX - JOINT_AT.x, crown - tall * HAT_SINK - base, centreZ - JOINT_AT.z],
+    eyes: [centreX - JOINT_AT.x, eyeY - base, front - JOINT_AT.z],
+    scale: Math.min(2.5, Math.max(0.6, scale)),
+    bindTurn,
+  };
+  headCache.set(mesh.geometry, fit);
+  return fit;
+}
+
+const TURNED = new Quaternion();
+const SHIFT = new Vector3();
+
+/**
+ * Hang a head or face thing on a measured head: at the head joint, turned by
+ * however far the head has turned since it was measured, with the measured
+ * offset turned the same way.
+ */
+export function followHead(
+  joint: Object3D,
+  root: Object3D,
+  piece: Object3D,
+  fit: HeadFit,
+  offset: Vector3,
+): void {
+  joint.updateWorldMatrix(true, false);
+  root.updateWorldMatrix(true, false);
+  LOCAL.copy(root.matrixWorld).invert().multiply(joint.matrixWorld);
+  LOCAL.decompose(POSITION, ROTATION, SCALE);
+  TURNED.copy(fit.bindTurn).invert().premultiply(ROTATION);
+  piece.quaternion.copy(TURNED);
+  SHIFT.copy(offset).applyQuaternion(TURNED);
+  piece.position.copy(POSITION).add(SHIFT);
+}

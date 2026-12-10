@@ -19,14 +19,18 @@ import {
   BARE,
   BUILD_RANGE,
   DEFAULT_BUILD,
+  CHARACTERS,
   DEFAULT_CHARACTER_ID,
   DEFAULT_PERSONALITY_ID,
   PERSONALITIES,
+  CAMERA_VIEW_ORDER,
+  DEFAULT_CAMERA_VIEW,
   PURSE,
   WEAR_SLOTS,
-  equip,
   t,
+  slotFor,
   unequip,
+  type CameraViewId,
   type CharacterBuild,
   type Outfit,
   type PersonalityId,
@@ -53,17 +57,20 @@ export type GraphicsQuality = (typeof GRAPHICS_QUALITIES)[number];
 export const TEXT_SIZES = ['regular', 'large', 'larger'] as const;
 export type TextSize = (typeof TEXT_SIZES)[number];
 
-/**
- * Light, as the Den offers it: follow the flat, or pin it one way.
- *
- * The ids match the options on the `theme` row in `DEN`, so the picker is a
- * map over content and this file is the only place that knows the shape.
- */
-export const THEME_CHOICES = ['flat', 'day', 'night'] as const;
-export type ThemeChoice = (typeof THEME_CHOICES)[number];
-
 /** Which bottom corner the thumb stick sits in. */
 export const STICK_SIDES = ['left', 'right'] as const;
+
+/**
+ * Which way the player holds the phone.
+ *
+ * Landscape is the default and the way the game is built; upright is an
+ * opt-in the founder asked for on 2026-12-08, reachable from the rotate
+ * card itself as well as from Settings. It does not lay a screen out — the
+ * stylesheets answer the viewport, not this — it decides whether a phone
+ * held upright is asked to turn or simply played.
+ */
+export const ORIENTATIONS = ['landscape', 'portrait'] as const;
+export type OrientationChoice = (typeof ORIENTATIONS)[number];
 
 /** Who may reach the player about coins. Same three on both Den rows. */
 export const REACH_CHOICES = ['anyone', 'friends', 'nobody'] as const;
@@ -83,6 +90,17 @@ export const displayNameSchema = z
   .min(DISPLAY_NAME_MIN)
   .max(DISPLAY_NAME_MAX)
   .regex(DISPLAY_NAME_PATTERN);
+
+/**
+ * `CAMERA_VIEW_ORDER` is a readonly array, and zod's enum wants a tuple with
+ * a first element. Same shape as the personality enum below it.
+ */
+const [firstCameraView, ...otherCameraViews] = CAMERA_VIEW_ORDER;
+if (firstCameraView === undefined) throw new Error('No camera views are defined.');
+const CAMERA_VIEW_ORDER_TUPLE: readonly [CameraViewId, ...CameraViewId[]] = [
+  firstCameraView,
+  ...otherCameraViews,
+];
 
 const personalityIds = PERSONALITIES.map((p) => p.id);
 const [firstPersonality, ...otherPersonalities] = personalityIds;
@@ -115,12 +133,11 @@ const settingsSchema = z
     textSize: z.enum(TEXT_SIZES).catch('regular'),
     /** Which bottom corner the thumb stick sits in. */
     stickSide: z.enum(STICK_SIDES).catch('left'),
+    /** Sideways or upright. Sideways is the game; upright is allowed. */
+    orientation: z.enum(ORIENTATIONS).catch('landscape'),
+    /** The named camera view, over the one ladder in `packages/content`. */
+    cameraView: z.enum(CAMERA_VIEW_ORDER_TUPLE).catch(DEFAULT_CAMERA_VIEW),
     highContrast: z.boolean().catch(false),
-    /**
-     * Light. `flat` follows the sim clock, so the interface is dark once the
-     * lamps are on; the other two pin it. See `state/theme.ts`.
-     */
-    theme: z.enum(THEME_CHOICES).catch('flat'),
     /** The two audio switches behind the volumes. Off means silent, not quiet. */
     music: z.boolean().catch(true),
     sound: z.boolean().catch(true),
@@ -141,8 +158,9 @@ const settingsSchema = z
     haptics: true,
     textSize: 'regular',
     stickSide: 'left',
+    orientation: 'landscape',
+    cameraView: DEFAULT_CAMERA_VIEW,
     highContrast: false,
-    theme: 'flat',
     music: true,
     sound: true,
     nameplates: true,
@@ -301,8 +319,9 @@ const DEFAULTS: PersistedProfile = {
     haptics: true,
     textSize: 'regular',
     stickSide: 'left',
+    orientation: 'landscape',
+    cameraView: DEFAULT_CAMERA_VIEW,
     highContrast: false,
-    theme: 'flat',
     music: true,
     sound: true,
     nameplates: true,
@@ -372,6 +391,20 @@ export interface ProfileStore extends PersistedProfile {
     personality: PersonalityId;
     build: CharacterBuild;
   }) => void;
+  /**
+   * Start playing without filling anything in.
+   *
+   * Play used to lead to a slideshow, an account prompt and a four-step
+   * creator before the raccoon could take a step, so the first thing a new
+   * player did was fill in a form. Play now opens the flat, and this is what
+   * makes that legal: the raccoon on the title screen, under its own name,
+   * written down as the player's. The creator is still one tap away, from
+   * the title screen and from the Den, and changes everything this set.
+   *
+   * Does nothing for a player who has already made one, so it is safe to
+   * call on the way into the flat every single time.
+   */
+  readonly beginAsDefault: () => void;
   readonly setSetting: <K extends keyof Settings>(key: K, value: Settings[K]) => void;
   readonly addCoins: (amountMinor: number) => void;
   /** What is owned, by item id: a mirror of the lines in `state/things.ts`. */
@@ -436,6 +469,14 @@ export const useProfile = create<ProfileStore>((set, get) => ({
     write(snapshot(get()));
   },
 
+  beginAsDefault: () => {
+    if (get().created) return;
+    const character = CHARACTERS.find((one) => one.id === get().characterId);
+    if (character === undefined) return;
+    set({ name: character.name, created: true });
+    write(snapshot(get()));
+  },
+
   setSetting: (key, value) => {
     set({ settings: { ...get().settings, [key]: value } });
     write(snapshot(get()));
@@ -452,10 +493,25 @@ export const useProfile = create<ProfileStore>((set, get) => ({
     set({ owned });
   },
 
+  /*
+   * `slotFor` rather than `equip`, and that is the whole bug.
+   *
+   * `equip` reads `WEARABLES`, which is the corner shop's seven wearables
+   * and nothing else. Every garment in the game — thirty-seven of them, in
+   * `packages/content/src/catalogue/wardrobe.ts` — declares its slot on its
+   * own catalogue line instead, so `equip` shrugged at all of them and this
+   * returned the outfit unchanged. Meanwhile the scene dresses the raccoon
+   * from `outfitFrom(things)`, which uses `slotFor` and knows about both
+   * lists: so a player could put a jumper on, see his raccoon wearing it,
+   * and have every screen that reads this outfit insist he was bare.
+   *
+   * `slotFor` is the seam that answers for both lists. One head, one hat:
+   * whatever was in the slot comes off, which is what `equip` did too.
+   */
   wear: (itemId) => {
-    const next = equip(get().outfit, itemId);
-    if (next === get().outfit) return;
-    set({ outfit: next });
+    const slot = slotFor(itemId);
+    if (slot === undefined || get().outfit[slot] === itemId) return;
+    set({ outfit: { ...get().outfit, [slot]: itemId } });
     write(snapshot(get()));
   },
 

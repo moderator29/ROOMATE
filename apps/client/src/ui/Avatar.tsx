@@ -1,4 +1,5 @@
 import { cx } from './cx.ts';
+import { feedback } from './feedback.ts';
 import { RaccoonMark } from './RaccoonMark.tsx';
 import type { CharacterId } from '@roomate/content';
 import styles from './Avatar.module.css';
@@ -35,7 +36,10 @@ export function Avatar({
       type="button"
       className={cx(styles.avatar, styles.pressable)}
       style={style}
-      onClick={onClick}
+      onClick={() => {
+        feedback('tap');
+        onClick();
+      }}
       aria-label={label ?? 'Open your profile'}
       data-testid={testId}
     >

@@ -14,12 +14,7 @@
  */
 
 import { create } from 'zustand';
-import {
-  HOME_UNIT,
-  MARKET_ROW,
-  portalById,
-  type PortalDef,
-} from '@roomate/content';
+import { HOME_UNIT, MARKET_ROW, portalById, type PortalDef } from '@roomate/content';
 import { generateDistrict, type Landing } from '@roomate/world';
 import { landingFor } from './arrive.ts';
 import { standingAt } from '../venue/stands.ts';

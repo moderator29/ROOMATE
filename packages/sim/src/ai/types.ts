@@ -31,6 +31,27 @@ export interface Grievance {
   readonly day: number;
 }
 
+/**
+ * Why one raccoon thinks well of another.
+ *
+ * The mirror of `Grievance`, and it did not exist: memory in this flat was
+ * resentment only, so a week of being looked after left no trace while one
+ * unwashed plate lasted three days. A fondness is the same shape as a
+ * grievance on purpose — bounded per person, decaying by day — because the
+ * two are read side by side in `respondTo` and anything asymmetric in the
+ * shape would turn into an asymmetry in the rules by accident.
+ */
+export type FondnessKind = 'gave-a-gift' | 'cleaned-up-after-me' | 'made-me-laugh';
+
+export interface Fondness {
+  readonly aboutId: string;
+  readonly kind: FondnessKind;
+  /** What it was about: the gift, the plate, the prank. Dedupes repeats. */
+  readonly objectId: string;
+  /** Sim day it happened. Older than `RESPOND.fondness.decayDays` stops counting. */
+  readonly day: number;
+}
+
 export interface Relationship {
   readonly withId: string;
   /** -100 to 100, moves fast. Decides whether a complaint stays a complaint. */
@@ -78,6 +99,8 @@ export interface Agent {
   /** Objects this raccoon could not reach today, so it stops trying. */
   readonly blockedObjectIds: readonly string[];
   readonly grievances: readonly Grievance[];
+  /** The good moments, bounded and decaying the same way the bad ones are. */
+  readonly fondness: readonly Fondness[];
   readonly relationships: readonly Relationship[];
 }
 

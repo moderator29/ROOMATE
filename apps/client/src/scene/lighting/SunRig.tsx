@@ -76,9 +76,20 @@ export interface SunRigProps {
   readonly centre: readonly [number, number];
   /** Half-width of the shadow camera, in metres. */
   readonly reach?: number;
+  /**
+   * True when the camera is looking into a room. The backdrop then drops the
+   * sky and the skyline for a neutral surround: indoors, above a wall, is the
+   * rest of the building and not the weather.
+   */
+  readonly indoors?: boolean;
 }
 
-export function SunRig({ hours, centre, reach = 12 }: SunRigProps): React.JSX.Element {
+export function SunRig({
+  hours,
+  centre,
+  reach = 12,
+  indoors = false,
+}: SunRigProps): React.JSX.Element {
   const sky = useMemo(() => skyAt(hours, centre), [hours, centre]);
   const fill = useRef<HemisphereLight>(null);
   const bounce = useRef<AmbientLight>(null);
@@ -131,7 +142,7 @@ export function SunRig({ hours, centre, reach = 12 }: SunRigProps): React.JSX.El
     <>
       {/* The flat clear colour under the gradient, in case nothing draws. */}
       <color attach="background" args={[sky.backdrop]} />
-      <Backdrop sky={sky} night={night} />
+      <Backdrop sky={sky} night={night} indoors={indoors} />
       <object3D ref={aim} position={[centre[0], 0, centre[1]]} />
       <hemisphereLight ref={fill} args={[sky.sky, ground, sky.hemisphere]} />
       {/* The green walls lighting each other, and everything between them. */}

@@ -9,16 +9,22 @@
   border-radius: 50%;
   border-style: solid;
   border-width: var(--ring-w);
-  border-color: rgb(255 246 228 / 22%);
+  border-color: color-mix(in srgb, var(--c-cream) 22%, transparent);
   border-top-color: var(--c-gold);
-  border-right-color: rgb(245 180 39 / 45%);
+  border-right-color: color-mix(in srgb, var(--c-gold) 45%, transparent);
   animation: spin var(--dur-spin) linear infinite;
 }
 
+/*
+ * The track was a flat grey at 22%, which belongs to no palette and fought
+ * whatever face the ring was drawn on: nearly invisible on the gold button
+ * and cold on a night one. Mixed from the text colour instead, it is the
+ * same hue as the arc above it wherever the ring is used.
+ */
 .current {
-  border-color: rgb(128 128 128 / 22%);
+  border-color: color-mix(in srgb, currentcolor 22%, transparent);
   border-top-color: currentcolor;
-  border-right-color: rgb(128 128 128 / 45%);
+  border-right-color: color-mix(in srgb, currentcolor 45%, transparent);
 }
 
 @keyframes spin {

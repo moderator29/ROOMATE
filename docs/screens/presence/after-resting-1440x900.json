@@ -1,0 +1,36 @@
+{
+  "phase": "after",
+  "size": {
+    "width": 1440,
+    "height": 900
+  },
+  "shots": [
+    {
+      "name": "01 full-body standing (flat)",
+      "status": "TESTED",
+      "note": "The camera the flat rests at.",
+      "reading": {
+        "drawCalls": 125,
+        "triangles": 62126,
+        "cameraDistance": 6.999999999999999,
+        "cameraLevel": "room"
+      },
+      "characterPx": 199.83232459840465,
+      "fractionOfHeight": 0.2220359162204496
+    },
+    {
+      "name": "11 full-body standing (Market Row)",
+      "status": "TESTED",
+      "note": "The street rests a rung further out than the flat: `zoom=\"wide\"`.",
+      "reading": {
+        "drawCalls": 37,
+        "triangles": 475966,
+        "cameraDistance": 17,
+        "cameraLevel": "building"
+      },
+      "characterPx": 82.28389836404895,
+      "fractionOfHeight": 0.09142655373783216
+    }
+  ],
+  "errors": []
+}

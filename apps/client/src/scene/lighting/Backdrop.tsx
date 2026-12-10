@@ -17,7 +17,7 @@
 import { useEffect, useMemo } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { Color, ShaderMaterial, Vector3 } from 'three';
-import { BACKDROP, PROPS, SKYLINE } from '@roomate/content';
+import { BACKDROP, INDOOR_BACKDROP, PROPS, SKYLINE } from '@roomate/content';
 import { SCREEN_QUAD_VERTEX, glsl as n } from './screenQuad.ts';
 import type { SkyState } from './timeOfDay.ts';
 
@@ -32,6 +32,8 @@ const FRAGMENT = /* glsl */ `
   uniform float uAspect;
   uniform float uPan;
   uniform float uNight;
+  /** 1 outdoors, 0 when the camera is looking into a room. */
+  uniform float uSkyline;
   varying vec2 vScreen;
 
   float roomateHash(float seed) {
@@ -90,7 +92,10 @@ const FRAGMENT = /* glsl */ `
       float roofline;
       float across;
       float slot = roomateRow((screenX + drift) / slotWidth + seed, base, spread, roofline, across);
-      if (slot > 0.0 && up < roofline) {
+      // Indoors there is no city to be seen over the top of a wall: you are
+      // in the middle of a building. The rows are skipped rather than the
+      // loop, because a loop bound has to stay constant to compile.
+      if (uSkyline > 0.5 && slot > 0.0 && up < roofline) {
         // The city runs on down past the bottom of the frame and dissolves
         // into haze as it goes, so it reads as distance rather than as a
         // wall of blocks standing beside the flat.
@@ -115,11 +120,21 @@ export interface BackdropProps {
   readonly sky: SkyState;
   /** 0 by day, 1 at night: how brightly the city's windows burn. */
   readonly night: number;
+  /**
+   * True when the camera is looking into a room rather than at the world.
+   * Indoors the sky and the skyline are replaced by a soft neutral falloff:
+   * a flat on the third floor has a building above it, not weather.
+   */
+  readonly indoors?: boolean;
 }
 
 const right = new Vector3();
 
-export function Backdrop({ sky, night }: BackdropProps): React.JSX.Element {
+/** The surround behind a cutaway room, darkened a little as night comes on. */
+const indoorStop = (hex: string, night: number): Color =>
+  new Color(hex).multiplyScalar(1 - INDOOR_BACKDROP.nightDepth * night);
+
+export function Backdrop({ sky, night, indoors = false }: BackdropProps): React.JSX.Element {
   const size = useThree((state) => state.size);
 
   const { material, uniforms } = useMemo(() => {
@@ -134,6 +149,7 @@ export function Backdrop({ sky, night }: BackdropProps): React.JSX.Element {
       uAspect: { value: 1 },
       uPan: { value: 0 },
       uNight: { value: 0 },
+      uSkyline: { value: 1 },
     };
     return {
       uniforms: values,
@@ -149,11 +165,18 @@ export function Backdrop({ sky, night }: BackdropProps): React.JSX.Element {
   }, []);
 
   useEffect(() => {
-    uniforms.uHigh.value.copy(sky.backdropHigh);
-    uniforms.uHorizonColour.value.copy(sky.backdrop);
-    uniforms.uLow.value.copy(sky.backdropLow);
+    if (indoors) {
+      uniforms.uHigh.value.copy(indoorStop(INDOOR_BACKDROP.high, night));
+      uniforms.uHorizonColour.value.copy(indoorStop(INDOOR_BACKDROP.horizon, night));
+      uniforms.uLow.value.copy(indoorStop(INDOOR_BACKDROP.low, night));
+    } else {
+      uniforms.uHigh.value.copy(sky.backdropHigh);
+      uniforms.uHorizonColour.value.copy(sky.backdrop);
+      uniforms.uLow.value.copy(sky.backdropLow);
+    }
     uniforms.uNight.value = night;
-  }, [uniforms, sky, night]);
+    uniforms.uSkyline.value = indoors ? 0 : 1;
+  }, [uniforms, sky, night, indoors]);
 
   useEffect(() => {
     uniforms.uAspect.value = size.height > 0 ? size.width / size.height : 1;

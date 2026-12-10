@@ -16,6 +16,19 @@
   display: none;
 }
 
+/*
+ * The one instruction, across the top of the whole screen — so it spans
+ * both columns where the screen splits in two, rather than taking a cell of
+ * its own and pushing the plan into the other one.
+ */
+.lead {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--t-body);
+  color: var(--c-cream);
+}
+
 /* The plan's own wrapper, so a new view can be scrolled to the top. */
 .planTop {
   scroll-margin-top: var(--s-3);
@@ -165,7 +178,15 @@
   background: var(--c-night-lift);
 }
 
-@media (min-width: 560px) {
+/*
+ * The Go button joins the row once there is width for it.
+ *
+ * The height is in the query because the Map is a `split` screen: on a
+ * phone held sideways the 844px viewport is a 340px column, and a row that
+ * gave its end to a button left "Two doors, a draught" to come down one
+ * word per line beside it. Short and wide keeps the button on its own row.
+ */
+@media (min-width: 560px) and (min-height: 561px) {
   .legendRow {
     grid-template-columns: auto minmax(0, 1fr) auto auto;
     grid-template-areas: 'number text marks actions';
@@ -174,7 +195,7 @@
 
 .legendYou {
   border-color: var(--c-gold);
-  background: rgb(245 180 39 / 12%);
+  background: color-mix(in srgb, var(--c-gold) 12%, transparent);
 }
 
 .legendNumber {
@@ -217,7 +238,14 @@
 }
 
 .whoRow {
-  grid-template-columns: auto auto 1fr auto;
+  /* The line about where they are takes what is left and wraps in it: on a
+     narrow column it ran straight out through the row's border. */
+  grid-template-columns: auto auto minmax(0, 1fr) auto;
+}
+
+.whoRow > * {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .whoDoing {
@@ -242,8 +270,12 @@
  * one being cut to "Buildi...", and a level nobody can read is a level
  * nobody taps. Under 430px the well wraps into two rows of two: every key
  * keeps its 44px and its whole word.
+ *
+ * A phone held sideways is wide and still too narrow here: this is a
+ * `split` screen, so 844px of viewport is a 340px column, and the last key
+ * was cut to "Buildi..." on the game's main target size as well.
  */
-@media (max-width: 430px) {
+@media (max-width: 430px), (max-height: 560px) {
   .levels > * {
     flex-wrap: wrap;
     /*

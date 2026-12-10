@@ -4,6 +4,9 @@
  * Every overlap found so far — the pause button over the needs panel, the
  * left-handed stick over the action cluster, the quest card over the
  * player's own raccoon — was found by a person looking at a screenshot.
+ * The last test here holds the founder's 9 December ruling as numbers: the
+ * HUD keeps to the corners, covers a small share of the screen, and leaves
+ * the middle of the room alone.
  * This spec declares the pairs that must never touch and measures them, at
  * the five sizes in CLAUDE.md section 3 and with the stick on either thumb,
  * so the next one is caught before anybody sees it.
@@ -108,12 +111,106 @@ const RULES: readonly Rule[] = [
     because: 'the panel is read while the cluster is pressed',
   },
   {
+    what: 'the pause button and the top bar',
+    a: el('pause-button'),
+    b: el('hud-strip'),
+    because: 'the bar grew a second row and the only way out sat under it',
+  },
+  {
+    what: 'the pause button and the actions wheel',
+    a: el('pause-button'),
+    b: el('radial-centre'),
+    because: 'two keys touching read as one broken control',
+  },
+  {
+    what: 'the pause button and the top-right keys',
+    a: el('pause-button'),
+    b: el('hud-corner'),
+    because: 'the pause key closes the top-right row, it does not sit on it',
+  },
+  {
+    what: 'the two top corners',
+    a: el('hud-strip'),
+    b: el('hud-corner'),
+    because: 'two corners, not one slab across the top of the room',
+  },
+  {
+    what: 'the quest card and the top-left card',
+    a: el('quest-card'),
+    b: el('hud-strip'),
+    because: 'the column reads top to bottom, and nothing is stacked on it',
+  },
+  {
+    what: 'the Go key and the action cluster',
+    a: el('go-slot'),
+    b: el('hud-actions'),
+    because: 'every key on the bar keeps its own slot',
+  },
+  {
+    what: 'the Go key and the actions wheel',
+    a: el('go-slot'),
+    /* The wheel's own element is a 0x0 anchor — the key is centred on it —
+       so the rule measures the key, which is the thing you see. */
+    b: el('radial-centre'),
+    because: 'every key on the bar keeps its own slot',
+  },
+  {
+    what: 'the actions wheel and the action cluster',
+    a: el('radial-centre'),
+    b: el('hud-actions'),
+    because: 'every key on the bar keeps its own slot',
+  },
+  {
+    what: 'the Go key and the stick',
+    a: el('go-slot'),
+    b: el('joystick'),
+    because: 'whichever thumb holds the stick, Go belongs in the other corner',
+  },
+  {
     what: 'the clock and the money',
     a: el('clock-pill'),
     b: el('flat-coins'),
     because: 'the top row is the first thing read and it has to fit at 360',
   },
 ];
+
+/**
+ * The HUD's own chrome, by test id: what the coverage share counts. The
+ * stick's pad is left out of the share — it is a translucent touch zone in
+ * the thumb corner, and its size is set by the thumb, not by the layout —
+ * but it is held out of the middle with everything else.
+ */
+const HUD_PARTS: readonly string[] = [
+  'hud-strip',
+  'hud-cards',
+  'hud-corner',
+  'pause-button',
+  /* The cluster's own box is wider than what it draws, so its keys count. */
+  'greet-button',
+  'action-button',
+  'action-panel',
+  'emote-button',
+  'radial-centre',
+  'go-slot',
+];
+
+/** Everything kept out of the middle of the room: the chrome and its neighbours. */
+const EDGE_PARTS: readonly string[] = [
+  ...HUD_PARTS,
+  'hud-actions',
+  'joystick',
+  'play-net',
+  'counter-prompt',
+];
+
+/**
+ * The founder's "about 15%". A tablet and a desktop hold it with room to
+ * spare. A phone held sideways is given 19%: at 780x360 the keys alone are
+ * a 44px floor each, and six of them plus two cards is that share however
+ * they are packed. Measured on 9 December: 844x390 16.4%, 780x360 18.6%,
+ * 1180x820 11.6%, 1440x900 8.9%; the old full-width bar was over 30%.
+ */
+const MOST_COVER = { short: 0.19, tall: 0.15 } as const;
 
 const round = (box: Box): Box => ({
   x: Math.round(box.x),
@@ -290,14 +387,97 @@ test.describe('HUD layout', () => {
     expect(cut, cut.join('\n')).toEqual([]);
   });
 
+  /*
+   * A control half off the screen is a control you cannot press, and on a
+   * phone in landscape the two thumb corners are exactly where the rounded
+   * corners and the home bar eat into the glass. Overlap rules above say
+   * nothing about this: the stick and the action cluster can be clear of
+   * each other and both be hanging off the edge.
+   *
+   * Measured against the safe area, not the viewport, because in landscape
+   * the notch is on a *side* and the inset is the only thing that knows
+   * which side. Where the browser reports no insets — every desktop and the
+   * Playwright phones — this is the viewport, which is the stricter reading.
+   */
+  test('every control the player presses is on screen whole', async ({ page }) => {
+    const viewport = page.viewportSize();
+    if (!viewport) throw new Error('This spec needs a fixed viewport.');
+    await openFlat(page, 'left');
+
+    const cut: string[] = await page.evaluate(`
+      (() => {
+        const out = [];
+        const root = getComputedStyle(document.documentElement);
+        const inset = (side) => {
+          const probe = document.createElement('div');
+          probe.style.cssText = 'position:fixed;width:0;height:0;padding-' + side +
+            ':env(safe-area-inset-' + side + ');';
+          document.body.appendChild(probe);
+          const value = parseFloat(getComputedStyle(probe)['padding' +
+            side.charAt(0).toUpperCase() + side.slice(1)]) || 0;
+          probe.remove();
+          return value;
+        };
+        const safe = {
+          left: inset('left'),
+          right: inset('right'),
+          top: inset('top'),
+          bottom: inset('bottom'),
+        };
+        const roots = document.querySelectorAll('[data-testid="hud"], [data-testid="go-slot"]');
+        if (!roots.length) return out;
+        const controls = [];
+        for (const root of roots) {
+          for (const el of root.querySelectorAll('button, a, [role="button"]')) controls.push(el);
+        }
+        for (const el of controls) {
+          let hidden = false;
+          for (let node = el; node; node = node.parentElement) {
+            const style = getComputedStyle(node);
+            if (style.visibility === 'hidden' || style.display === 'none') hidden = true;
+            if (Number(style.opacity) < 0.05) hidden = true;
+          }
+          if (hidden) continue;
+          const r = el.getBoundingClientRect();
+          if (r.width < 1 || r.height < 1) continue;
+          const over = [];
+          if (r.left < safe.left - 0.5) over.push('left by ' + Math.round(safe.left - r.left));
+          if (r.top < safe.top - 0.5) over.push('top by ' + Math.round(safe.top - r.top));
+          if (r.right > innerWidth - safe.right + 0.5) {
+            over.push('right by ' + Math.round(r.right - (innerWidth - safe.right)));
+          }
+          if (r.bottom > innerHeight - safe.bottom + 0.5) {
+            over.push('bottom by ' + Math.round(r.bottom - (innerHeight - safe.bottom)));
+          }
+          if (!over.length) continue;
+          const name = el.getAttribute('data-testid') ?? el.getAttribute('aria-label') ?? el.tagName;
+          out.push(name + ' at ' + Math.round(r.x) + ',' + Math.round(r.y) + ' ' +
+            Math.round(r.width) + 'x' + Math.round(r.height) +
+            ' hangs off the ' + over.join(' and ') + 'px');
+        }
+        return out;
+      })()
+    `);
+
+    expect(
+      cut,
+      `${String(viewport.width)}x${String(viewport.height)}: a control you cannot press is ` +
+        `worse than one that is small\n${cut.join('\n')}`,
+    ).toEqual([]);
+  });
+
   test('every touch target in the HUD clears the floor', async ({ page }) => {
     await openFlat(page, 'left');
     const small: string[] = await page.evaluate(`
       (() => {
         const out = [];
-        const hud = document.querySelector('[data-testid="hud"]');
-        if (!hud) return out;
-        for (const el of hud.querySelectorAll('button, a, [role="button"]')) {
+        const roots = document.querySelectorAll('[data-testid="hud"], [data-testid="go-slot"]');
+        if (!roots.length) return out;
+        const controls = [];
+        for (const root of roots) {
+          for (const el of root.querySelectorAll('button, a, [role="button"]')) controls.push(el);
+        }
+        for (const el of controls) {
           let hidden = false;
           for (let node = el; node; node = node.parentElement) {
             const style = getComputedStyle(node);
@@ -317,5 +497,59 @@ test.describe('HUD layout', () => {
     `);
 
     expect(small, small.join('\n')).toEqual([]);
+  });
+  /*
+   * The founder's ruling, measured: the HUD lives in the corners and the
+   * room is the game. Two numbers. Nothing the HUD draws may reach into the
+   * middle half of the screen (the central box, a quarter in from each
+   * edge), and everything it draws together may cover no more than about
+   * 15% of it. The share is the union of the boxes, sampled on a 4px grid,
+   * so two keys side by side are not counted twice.
+   *
+   * Without the corner layout this fails on both counts: the old top bar
+   * ran the whole width of the screen, and the ways-out panel stood on the
+   * right edge of the middle band.
+   */
+  test('the HUD keeps to the corners and leaves the middle alone', async ({ page }) => {
+    const viewport = page.viewportSize();
+    if (!viewport) throw new Error('This spec needs a fixed viewport.');
+    await openFlat(page, 'left');
+    const boxes = await readBoxes(page);
+
+    const drawn = Object.entries(boxes).filter(([id]) => HUD_PARTS.includes(id));
+    const edges = Object.entries(boxes).filter(([id]) => EDGE_PARTS.includes(id));
+    const { width, height } = viewport;
+    const middle: Box = { x: width / 4, y: height / 4, width: width / 2, height: height / 2 };
+
+    const intrusions = edges
+      .map(([id, box]) => ({ id, box, hit: overlap(box, middle) }))
+      .filter((entry) => entry.hit !== null)
+      .map(
+        ({ id, box, hit }) =>
+          `"${id}" at ${say(box)} reaches ${String(hit?.x ?? 0)}x${String(hit?.y ?? 0)}px into ` +
+          `the middle ${say(middle)}`,
+      );
+
+    const STEP = 4;
+    let covered = 0;
+    let cells = 0;
+    for (let y = STEP / 2; y < height; y += STEP) {
+      for (let x = STEP / 2; x < width; x += STEP) {
+        cells += 1;
+        if (
+          drawn.some(([, b]) => x >= b.x && x < b.x + b.width && y >= b.y && y < b.y + b.height)
+        ) {
+          covered += 1;
+        }
+      }
+    }
+    const share = covered / cells;
+
+    expect(intrusions, intrusions.join('\n')).toEqual([]);
+    expect(
+      share,
+      `${String(width)}x${String(height)}: the HUD covers ${(share * 100).toFixed(1)}% of the ` +
+        `screen: ${drawn.map(([id, b]) => `${id} ${say(b)}`).join(', ')}`,
+    ).toBeLessThan(height <= 560 ? MOST_COVER.short : MOST_COVER.tall);
   });
 });

@@ -16,6 +16,7 @@ import { describe, expect, it } from 'vitest';
 import {
   CLOTHING_STALL,
   CORNER_SHOP,
+  DEALER,
   GROCER,
   HARDWARE_STALL,
   MARKET_ROW,
@@ -31,6 +32,7 @@ const SHOPS = [
   { lot: SHOP_LOTS.clothingStall, place: CLOTHING_STALL },
   { lot: SHOP_LOTS.hardwareStall, place: HARDWARE_STALL },
   { lot: SHOP_LOTS.showroom, place: SHOWROOM },
+  { lot: SHOP_LOTS.dealer, place: DEALER },
 ] as const;
 
 const LAYOUT = generateDistrict(MARKET_ROW);

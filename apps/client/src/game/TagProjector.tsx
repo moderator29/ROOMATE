@@ -46,7 +46,14 @@ export function TagProjector(): null {
      * anywhere.
      */
     beginPlacementFrame();
-    eachAnchor(({ element, point }, id) => {
+    /*
+     * Whether the marks that fade with the camera are on screen at all. When
+     * they are not, they are placed but reserve no room: see `fadesWithMarks`
+     * in `anchors.ts` for the bug that is, which put a roommate's bubble at
+     * the top edge of the screen with nothing under it.
+     */
+    const marksOff = document.documentElement.dataset['worldMarks'] === 'off';
+    eachAnchor(({ element, point, options }, id) => {
       const [x, y, z] = point();
       PROJECTED.set(x, y, z).project(camera);
       const behind = PROJECTED.z > 1;
@@ -58,17 +65,19 @@ export function TagProjector(): null {
       const left = (PROJECTED.x * 0.5 + 0.5) * size.width;
       let top = (-PROJECTED.y * 0.5 + 0.5) * size.height;
 
-      for (let step = 0; step < MAX_STEPS; step += 1) {
+      const reserves = !(marksOff && options.fadesWithMarks === true);
+      for (let step = 0; reserves && step < MAX_STEPS; step += 1) {
         const clash = placed.some(
           (other) => Math.abs(other.left - left) < CLEAR_X && Math.abs(other.top - top) < CLEAR_Y,
         );
         if (!clash) break;
         top -= CLEAR_Y;
       }
-      placed.push({ left, top });
+      if (reserves) placed.push({ left, top });
 
       element.style.transform = `translate3d(${Math.round(left)}px, ${Math.round(top)}px, 0) translate(-50%, -100%)`;
       publishPlacement(id, left, top, false);
+      options.afterPlace?.(left, top);
     });
   });
 

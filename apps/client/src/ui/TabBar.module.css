@@ -11,7 +11,7 @@
   padding: var(--s-2) var(--s-3) calc(var(--s-2) + var(--safe-bottom));
   padding-left: calc(var(--s-3) + var(--safe-left));
   padding-right: calc(var(--s-3) + var(--safe-right));
-  background: linear-gradient(transparent, rgb(18 14 38 / 92%) 38%);
+  background: linear-gradient(transparent, color-mix(in srgb, var(--c-ink) 92%, transparent) 38%);
 }
 
 .tab {
@@ -26,7 +26,7 @@
   padding: var(--s-2) var(--s-1);
   border: var(--outline-w) solid transparent;
   border-radius: var(--radius-m);
-  background: rgb(23 18 51 / 88%);
+  background: color-mix(in srgb, var(--c-night-deep) 88%, transparent);
   color: var(--c-cream-soft);
   transition:
     background var(--dur-fast) var(--ease),
@@ -116,7 +116,7 @@
   padding: var(--s-4) var(--s-3);
   padding-left: calc(var(--s-3) + var(--safe-left));
   padding-bottom: calc(var(--s-4) + var(--safe-bottom));
-  background: rgb(18 14 38 / 92%);
+  background: color-mix(in srgb, var(--c-ink) 92%, transparent);
   border-right: var(--outline-w) solid var(--c-night-lift);
 }
 
@@ -138,4 +138,36 @@
    the label's baseline out of line with its neighbours. */
 .rail .active .icon {
   transform: none;
+}
+
+/*
+ * The rail on a short screen: a phone held sideways. The laptop rail above
+ * is a list of rows with the label beside the icon, which is 216px of a
+ * 844px screen given to navigation. Here the icon sits over a short word in
+ * a column 88px wide, the hit area stays the full 44px the rule asks for,
+ * and the game keeps the rest of the frame.
+ *
+ * The 560px is SHORT_QUERY in ui/useMediaQuery.ts; styles/tokens.css
+ * carries the same number and the reason for it.
+ */
+@media (max-height: 560px) {
+  .railShort {
+    padding: var(--s-2);
+    padding-left: calc(var(--s-2) + var(--safe-left));
+    gap: var(--s-1);
+    justify-content: center;
+  }
+
+  .railShort .tab {
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+    padding: var(--s-1);
+    min-height: var(--touch-min);
+  }
+
+  .railShort .label {
+    font-size: var(--t-small);
+    text-align: center;
+  }
 }

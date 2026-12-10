@@ -14,9 +14,18 @@ import { CharacterRig, type Motion } from '../scene/CharacterRig.tsx';
 import { useNet, type RemoteRaccoon } from './NetProvider.tsx';
 import { useNetStore } from './store.ts';
 import { Nameplate } from './Nameplate.tsx';
+import { useChatStore } from '../hud/chat/chatStore.ts';
 import { getCharacter } from '@roomate/content';
 
-function RemoteRaccoonView({ raccoon }: { readonly raccoon: RemoteRaccoon }): React.JSX.Element {
+function RemoteRaccoonView({
+  raccoon,
+  live,
+  quiet,
+}: {
+  readonly raccoon: RemoteRaccoon;
+  readonly live: 'open' | 'speaking' | undefined;
+  readonly quiet: boolean;
+}): React.JSX.Element {
   const latest = raccoon.buffer.latest();
   const motion = useRef<Motion>({
     x: latest?.x ?? 0,
@@ -44,6 +53,8 @@ function RemoteRaccoonView({ raccoon }: { readonly raccoon: RemoteRaccoon }): Re
         motion={motion}
         name={raccoon.name}
         role={getCharacter(raccoon.characterId).name}
+        live={live}
+        quiet={quiet}
       />
     </>
   );
@@ -55,14 +66,32 @@ export function RemoteRaccoons(): React.JSX.Element {
   // A timer would be wrong here: a browser throttles timers in a tab that is
   // not in front, and the other raccoons would stop appearing.
   const roommates = useNetStore((state) => state.roommates);
+  const muted = useNetStore((state) => state.muted);
+  const speaking = useChatStore((state) => state.speaking);
+  const hearLive = useChatStore((state) => state.prefs.live);
+  const bubbles = useChatStore((state) => state.bubbles);
+  const liveOf = (id: string, micOn: boolean): 'open' | 'speaking' | undefined => {
+    if (!hearLive || !micOn || muted.includes(id)) return undefined;
+    return speaking.includes(id) ? 'speaking' : 'open';
+  };
 
   return (
     <>
       {roommates
-        .filter((mate) => !mate.isYou)
+        // A dropped player keeps their place for the reconnect window, but is
+        // not drawn standing in the room while they are gone: a closed tab
+        // would otherwise leave a statue behind for a minute.
+        .filter((mate) => !mate.isYou && mate.connected)
         .map((mate) => {
           const raccoon = net.remotes.current.get(mate.sessionId);
-          return raccoon ? <RemoteRaccoonView key={mate.sessionId} raccoon={raccoon} /> : null;
+          return raccoon ? (
+            <RemoteRaccoonView
+              key={mate.sessionId}
+              raccoon={raccoon}
+              live={liveOf(mate.sessionId, mate.liveMic)}
+              quiet={bubbles.some((bubble) => bubble.by === mate.sessionId)}
+            />
+          ) : null;
         })}
     </>
   );

@@ -68,3 +68,222 @@
     opacity: 1;
   }
 }
+
+/*
+ * The other three containers, from the speech-container sheet.
+ *
+ * A clip path cuts a box's children along with its background, so a shape
+ * that is not a rectangle is drawn as its own layer behind the words: the
+ * layer in ink, a copy of it inset by the outline width in cream, and the
+ * text floating over both. That is also what gives a lumpy edge an even
+ * line round it without a second stylesheet of borders.
+ *
+ * The shape is carried as `--shape` rather than as the box's own
+ * `clip-path`, and that is not a style preference: a clip on the box cuts
+ * the words too, so a long line came back with its last two words sliced
+ * off by a spike. Only the two drawn layers are clipped now.
+ */
+.cloud,
+.spiky {
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  /* Room for the lumps: the shape eats into the box on all four sides, and
+     a word that runs under a spike is the fault the first frames showed. */
+  padding: var(--s-3) var(--s-5);
+}
+
+.shape {
+  position: absolute;
+  inset: 0;
+  background: var(--c-ink);
+  clip-path: var(--shape);
+}
+
+.fill {
+  position: absolute;
+  inset: var(--outline-w);
+  background: var(--c-cream);
+  clip-path: var(--shape);
+}
+
+.words {
+  position: relative;
+  display: block;
+}
+
+/* Cell 4: the thought cloud. Scalloped all the way round, round ends. */
+.think {
+  composes: cloud;
+  --shape: polygon(
+    3% 30%, 8% 8%, 20% 10%, 26% 0%, 38% 6%, 50% 0%, 62% 6%, 74% 0%, 80% 10%,
+    92% 8%, 97% 30%, 100% 50%, 97% 70%, 92% 92%, 80% 90%, 74% 100%, 62% 94%,
+    50% 100%, 38% 94%, 26% 100%, 20% 90%, 8% 92%, 3% 70%, 0% 50%
+  );
+}
+
+.think::after {
+  display: none;
+}
+
+/*
+ * The two dots that fall from a thought to the head it belongs to. A tail
+ * would mean it was said; these mean it was not. Outside the clipped layer,
+ * or the shape would cut them off — which is exactly what the first frames
+ * of this showed.
+ */
+.dots {
+  position: absolute;
+  bottom: -18px;
+  left: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  transform: translateX(-50%);
+}
+
+.dots i {
+  display: block;
+  border: var(--outline-w) solid var(--c-ink);
+  border-radius: 50%;
+  background: var(--c-cream);
+}
+
+.dots i:first-child {
+  width: 9px;
+  height: 9px;
+}
+
+.dots i:last-child {
+  width: 6px;
+  height: 6px;
+}
+
+/* Cell 5: the shout. Spikes all the way round, no tail. */
+.shout {
+  composes: spiky;
+  /* Deeper spikes than the cloud's scallops, so the words start further
+     in: at the cloud's padding the first word sat on a point. */
+  padding: var(--s-4) var(--s-6);
+  --shape: polygon(
+    0% 50%, 7% 32%, 2% 18%, 15% 16%, 16% 2%, 29% 10%, 38% 0%, 48% 11%, 60% 1%,
+    68% 12%, 81% 4%, 84% 17%, 98% 19%, 92% 33%, 100% 50%, 92% 67%, 98% 81%,
+    84% 83%, 81% 96%, 68% 88%, 60% 99%, 48% 89%, 38% 100%, 29% 90%, 16% 98%,
+    15% 84%, 2% 82%, 7% 68%
+  );
+  font-family: var(--font-display);
+}
+
+.shout::after {
+  display: none;
+}
+
+/*
+ * Cell 6: the whisper. A dashed edge, and a shade lighter on the page,
+ * because it is a line the flat is only half saying. It keeps its tail: it
+ * was said, quietly, to somebody.
+ */
+.whisper {
+  border-style: dashed;
+  box-shadow: none;
+  opacity: 0.92;
+}
+
+.whisper::after {
+  border-right-style: dashed;
+  border-bottom-style: dashed;
+}
+
+/*
+ * A voice note: five bars beside the label. They stand at rest heights until
+ * the clip plays, then rise and fall out of step with each other, which is
+ * what a voice looks like at a glance — and is the cue that the sound you
+ * are hearing is coming from this raccoon and not another.
+ */
+.voice {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+}
+
+.wave {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 20px;
+}
+
+.wave i {
+  display: block;
+  width: 4px;
+  height: 100%;
+  border-radius: var(--radius-pill);
+  background: var(--c-ink);
+  transform: scaleY(0.35);
+  transform-origin: center;
+}
+
+.wave i:nth-child(2),
+.wave i:nth-child(4) {
+  transform: scaleY(0.6);
+}
+
+.wave i:nth-child(3) {
+  transform: scaleY(0.8);
+}
+
+.waving i {
+  background: var(--c-violet);
+  animation: talk var(--dur-pulse) var(--ease-io) infinite;
+}
+
+.waving i:nth-child(2) {
+  animation-delay: calc(var(--dur-pulse) * -0.2);
+}
+
+.waving i:nth-child(3) {
+  animation-delay: calc(var(--dur-pulse) * -0.55);
+}
+
+.waving i:nth-child(4) {
+  animation-delay: calc(var(--dur-pulse) * -0.35);
+}
+
+.waving i:nth-child(5) {
+  animation-delay: calc(var(--dur-pulse) * -0.75);
+}
+
+@keyframes talk {
+  0%,
+  100% {
+    transform: scaleY(0.3);
+  }
+
+  30% {
+    transform: scaleY(1);
+  }
+
+  60% {
+    transform: scaleY(0.5);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .waving i {
+    animation: none;
+    transform: scaleY(0.8);
+  }
+}
+
+/*
+ * Cell 3 of the speech-container sheet, the oval: kept for a voice note, so
+ * a line that is being heard never looks like a line that is being read.
+ * A round box with its tail, wider padding to keep the waveform clear of
+ * the curve.
+ */
+.voiceShape {
+  border-radius: 50% / 50%;
+  padding: var(--s-2) var(--s-5);
+}

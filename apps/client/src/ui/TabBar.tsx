@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 import { MoreHorizontal } from 'lucide-react';
 import { cx } from './cx.ts';
 import { feedback } from './feedback.ts';
-import { useIsRoomy, useIsWide } from './useMediaQuery.ts';
+import { useIsRoomy, useIsShort, useIsWide } from './useMediaQuery.ts';
 import { Sheet } from './Sheet.tsx';
 import { MenuRow } from './MenuRow.tsx';
 import styles from './TabBar.module.css';
@@ -17,7 +17,15 @@ export interface TabItem {
 
 export interface TabBarProps {
   readonly items: readonly TabItem[];
-  readonly activeId: string;
+  /**
+   * The tab the player is on, or nothing when the screen is not one of them.
+   *
+   * It was required, so a screen that is not a tab — the wardrobe, the map,
+   * the pockets, the events, a place — had to name one anyway, and five of
+   * them named Home. The rail then lit Home while the player was standing in
+   * the wardrobe, which is the rail telling them where they are not.
+   */
+  readonly activeId?: string;
   readonly onSelect: (id: string) => void;
   /**
    * `auto` lets the bar become a side rail once the window is wide, which is
@@ -44,7 +52,13 @@ export function TabBar({
   testId,
 }: TabBarProps): React.JSX.Element {
   const wide = useIsWide();
-  const rail = useIsRoomy() && layout === 'auto';
+  /*
+   * Sideways on a phone the bar becomes a rail for the opposite reason to a
+   * laptop: not because there are no thumbs, but because 390 pixels of
+   * height cannot spare 90 of them to a bar lying across the bottom.
+   */
+  const short = useIsShort();
+  const rail = (useIsRoomy() || short) && layout === 'auto';
   const [moreOpen, setMoreOpen] = useState(false);
 
   const overflows = !wide && items.length > PHONE_TAB_LIMIT;
@@ -61,7 +75,7 @@ export function TabBar({
   return (
     <>
       <nav
-        className={cx(styles.bar, rail && styles.rail)}
+        className={cx(styles.bar, rail && styles.rail, rail && short && styles.railShort)}
         aria-label={t('kit.tabs.main')}
         data-testid={testId}
       >

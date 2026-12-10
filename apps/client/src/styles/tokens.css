@@ -78,6 +78,40 @@
   --c-plan-building: #3a2a4e;
   --c-plan-floor: #241c4b;
   --c-plan-unit: #2f2560;
+  /*
+   * What the places stand on. A plan drawn as boxes on nothing reads as a
+   * diagram; the same boxes on water read as a map, which is what
+   * `docs/refs/city/26-world-map-pick-a-home.jpg` gets right.
+   */
+  --c-plan-water: #151037;
+  --c-plan-water-line: #1f1950;
+
+  /*
+   * The night surface, two steps past the card.
+   *
+   * `--c-night-floor` is the bottom of a full-screen wash and
+   * `--c-night-rise` the lit step a chosen tile or the top of a skyline
+   * stands on. Both used to be written as raw hexes in five stylesheets,
+   * in four values close enough that nobody could tell them apart; they
+   * are two values now because two is how many the interface needs.
+   */
+  --c-night-floor: #1b1540;
+  --c-night-rise: #3a2f70;
+  /* Gold with the light on it: the centre of a brand glow. */
+  --c-gold-light: #ffd271;
+  /* Daylight behind a window or a vehicle view. The one pale sky we draw. */
+  --c-sky-pale: #b9cfd6;
+
+  /*
+   * The hour, as the HUD tints with it. One colour per phase of the sim
+   * clock, washed over a card at low opacity, plus the two that are drawn
+   * at full strength on the clock's own icon.
+   */
+  --c-hour-morning: var(--c-gold);
+  --c-hour-afternoon: #9fd4ff;
+  --c-hour-evening: var(--c-coral);
+  --c-hour-night: var(--c-violet-deep);
+  --c-hour-night-ink: #b9a7ff;
 
   /* The sanity bar's blue. The one need colour that was a raw hex in a
      component, which §6 does not allow and no palette could see. */
@@ -152,18 +186,38 @@
    *   xl  a chunky game control the thumb aims at: an option tile, a
    *       choice button, the pause card. The step the app board draws
    *       on its big menu rows
-   *   pill a control whose shape is its affordance: a button, a chip
+   *   pill what used to be a capsule: a chip, a tag, a badge, a coin
+   *        count. Since the founder's ruling of 9 December ("too dumb in
+   *        those capsule shape") nothing in the game is a capsule, so the
+   *        old pill is a rounded square with a tight corner. A thing small
+   *        enough that this corner makes it round — a dot, a pip — stays
+   *        round, which is what a dot is for.
    */
   --radius-s: 8px;
   --radius-m: 12px;
   --radius-l: 16px;
   --radius-xl: 22px;
-  --radius-pill: 999px;
+  --radius-pill: 10px;
 
   /* A hit area is always 44px, however small the thing drawn inside it. */
   --touch-min: 44px;
+  /* One key of the in-game action bar: Go, the wheel, emote. */
+  --bar-key: 56px;
   --outline-w: 2px;
   --bevel-h: 3px;
+
+  /*
+   * The key: one corner and one lip for every control the thumb aims at.
+   *
+   * The founder's note, 2026-12-09: "make most button be square shapes
+   * mostly ... too dumb in those capsule shape". The references he sent are
+   * hotbars of square item keys, so a button, an icon button, an option
+   * tile, a choice and a segment are all the same rounded square now, and
+   * they all stand on the same solid lip. One value each, here, so the kit
+   * cannot drift back into five shapes.
+   */
+  --radius-key: 14px;
+  --lip-h: 4px;
 
   /* Safe areas, resolved once so every fixed element can use them. */
   --safe-top: env(safe-area-inset-top, 0px);
@@ -285,12 +339,46 @@ html[data-motion='reduced'] {
   --dur-slower: 0ms;
 }
 
-/* iPad and desktop have the room for the larger step. */
-@media (min-width: 768px) {
+/*
+ * A tablet or a desktop has the room for the larger step. Both halves of the
+ * query matter: a phone held sideways is 844 wide and would pass a width
+ * test on its own, and it is the last screen in the game that wants bigger
+ * type. The short-screen block below is what that phone gets instead.
+ */
+@media (min-width: 768px) and (min-height: 600px) {
   :root {
     --t-display: 2.5rem;
     --t-title: 1.75rem;
     --t-heading: 1.25rem;
     --t-body: 1rem;
+  }
+}
+
+/*
+ * The short screen: a phone held sideways, which CLAUDE.md section 3 makes
+ * the main target. 390 pixels of height is less than half what the scale
+ * above was drawn against, so the type comes down a step and the three
+ * largest spacing steps tighten. 14px stays the floor it always was —
+ * --t-small and --t-body both land on it and neither goes under.
+ *
+ * Height, not width, because height is the thing that ran out. A short
+ * desktop window gets the same treatment and is better for it.
+ *
+ * Written out rather than named: a media query cannot read a custom
+ * property. The same 560px appears in ui/useMediaQuery.ts as SHORT_QUERY,
+ * and in Screen, TabBar and Sheet's stylesheets, each pointing back here.
+ */
+@media (max-height: 560px) {
+  :root {
+    --t-display: 1.5rem;
+    --t-title: 1.125rem;
+    --t-heading: 1rem;
+    --t-body: 0.875rem;
+    --s-5: 1rem;
+    --s-6: 1.25rem;
+    --s-7: 1.5rem;
+    /* The rail is icons with a word under them, not a list of rows. */
+    --shell-rail-w: 88px;
+    --bar-key: 52px;
   }
 }

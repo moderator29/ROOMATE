@@ -1,6 +1,9 @@
 /**
- * The Needs card, top right, as the HUD board draws it: three labelled bars
- * over a dark card — Health, Hunger, Sanity.
+ * The three meters — Health, Hunger, Sanity — as the lower half of the HUD's
+ * one top strip. They used to be a card of their own, outlined and shadowed,
+ * sitting under the money chip; now they share the strip's surface and run
+ * across it, which is the restraint `docs/refs/city/24-realistic-flat-interior-hud.jpg`
+ * asks for: one bar holding the mood, not a panel per reading.
  *
  * The simulation runs five needs; these three are derived from them in
  * `packages/sim`, so the founder's panel and the deeper model stay in step.
@@ -19,14 +22,7 @@
 import { useEffect, useRef } from 'react';
 import { Heart, Smile, Soup } from 'lucide-react';
 import { HUD_METERS, NEED_ALERT, type HudMeterKey } from '@roomate/content';
-import {
-  haptic,
-  NeedBar,
-  needLevel,
-  useCountUp,
-  useFlashOnChange,
-  useIsWide,
-} from '../ui/index.ts';
+import { haptic, NeedBar, needLevel, useCountUp, useFlashOnChange } from '../ui/index.ts';
 import { playSound } from '../audio/bus.ts';
 import { cx } from '../ui/cx.ts';
 import { vars } from '../ui/index.ts';
@@ -56,13 +52,9 @@ function useCrossingSound(meterKey: HudMeterKey, value: number): void {
 
 export function NeedsPanel(): React.JSX.Element {
   const meters = useGameStore((s) => s.meters);
-  // On a phone the heading is three bars' worth of height for a word the
-  // icons already say, so it goes. VISION section 7 asks for the same.
-  const wide = useIsWide();
 
   return (
-    <div className={cx(styles.card, styles.needs)} data-testid="needs-panel">
-      {wide ? <h2 className={styles.needsTitle}>Needs</h2> : null}
+    <div className={styles.needs} data-testid="needs-panel">
       {HUD_METERS.map((meter, index) => (
         <CountedNeedBar
           key={meter.key}

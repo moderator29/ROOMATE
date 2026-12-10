@@ -13,7 +13,7 @@
 import { useEffect, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import type { MotionRef } from '../scene/CharacterRig.tsx';
-import { loopSound, setSoundGain } from './bus.ts';
+import { loopSound, setSoundGain, stopSound } from './bus.ts';
 import { setRoomWet } from './reverb.ts';
 import { bathroomWet, TONES, toneWeights } from './roomTone.ts';
 
@@ -28,8 +28,14 @@ export function RoomTone({ motion }: { readonly motion: MotionRef }): null {
       setSoundGain(tone, 0);
       loopSound(tone);
     }
+    // The fridge is the one appliance that is always on. It rides the
+    // kitchen's own weight, so it is heard from the doorway and not in bed.
+    setSoundGain('fridgeHum', 0);
+    loopSound('fridgeHum');
     return () => {
       for (const tone of TONES) setSoundGain(tone, 0);
+      setSoundGain('fridgeHum', 0);
+      stopSound('fridgeHum');
       setRoomWet(0);
     };
   }, []);
@@ -41,6 +47,7 @@ export function RoomTone({ motion }: { readonly motion: MotionRef }): null {
     const { x, z } = motion.current;
     const weights = toneWeights(x, z);
     for (const tone of TONES) setSoundGain(tone, weights[tone]);
+    setSoundGain('fridgeHum', weights.toneKitchen);
     setRoomWet(bathroomWet(x, z));
   });
 

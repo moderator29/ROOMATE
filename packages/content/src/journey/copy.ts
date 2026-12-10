@@ -1,0 +1,60 @@
+/**
+ * Every word the Your Journey card and the confrontation layer show.
+ *
+ * Same contract as `SHELL_COPY`: a screen never types a sentence, and a line
+ * with a number in it carries a `{placeholder}` rather than being assembled
+ * out of two strings and a figure. It lives here and not in `copy.ts`
+ * because this lane owns these screens, and one table per lane is cheaper to
+ * review than one table everybody edits.
+ */
+
+export const JOURNEY_COPY = {
+  'journey.title': 'Your Journey',
+  'journey.open': 'Open your journey',
+  'journey.close': 'Close your journey',
+  'journey.day': 'Day {day} / {total}',
+  'journey.day.aria': 'Day {day} of {total}',
+  'journey.lease': 'Lease',
+  'journey.needs': 'How you are doing',
+  'journey.aspiration': 'Aspiration',
+  'journey.aspiration.steps': '{done} of {total} done',
+  'journey.aspiration.next': 'Next: {step}',
+  'journey.aspiration.complete': 'Done. Pick the next one.',
+  'journey.achievements': 'Achievements',
+  'journey.achievements.count': '{done} / {total}',
+  'journey.achievements.latest': 'Latest: {label}',
+  'journey.achievements.none': 'Nothing yet. Day one counts.',
+  'journey.rent.due': 'Rent in {days} days',
+  'journey.rent.today': 'Rent is due today',
+  'journey.rent.owed': 'Owed: {amount}',
+  'journey.stage.clear': 'Landlord: no complaints',
+  'journey.stage.warned': 'Landlord: watching you',
+  'journey.stage.notice': 'Landlord: notice served',
+  'journey.stage.final': 'Landlord: one more and you are out',
+
+  'confront.heading': 'Someone wants a word',
+  'confront.choices': 'Your answer',
+  'confront.notice': 'Eviction notice',
+  'confront.notice.amount': 'Outstanding: {amount}',
+  'confront.short': 'You are {amount} short.',
+  'confront.pays': 'Pays {amount} from the jar.',
+  'confront.odds': 'Odds: {chance}',
+  'confront.settled': 'Paid in full: {amount}',
+  'confront.charged': 'Late fee: {amount}',
+  'confront.grace': 'Grace: {days} days',
+  'confront.done': 'Right then',
+} as const;
+
+export type JourneyCopyId = keyof typeof JOURNEY_COPY;
+
+export type JourneyCopyVars = Readonly<Record<string, string | number>>;
+
+/** Look up a line by its id, filling any `{placeholders}` it carries. */
+export function j(id: JourneyCopyId, vars?: JourneyCopyVars): string {
+  const line = JOURNEY_COPY[id];
+  if (vars === undefined) return line;
+  return line.replace(/\{(\w+)\}/g, (whole, key: string) => {
+    const value = vars[key];
+    return value === undefined ? whole : String(value);
+  });
+}

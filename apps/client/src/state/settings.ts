@@ -19,7 +19,6 @@ import { useEffect } from 'react';
 import { setAudioSettings } from '../audio/index.ts';
 import { setHapticsEnabled } from '../ui/index.ts';
 import { useProfile, type Settings } from './profile.ts';
-import { useThemeEffect } from './theme.ts';
 
 /**
  * The sliders are a chain: master scales both channels, and the Den's two
@@ -42,6 +41,12 @@ export function applySettings(settings: Settings): void {
   root.dataset['text'] = settings.textSize;
   root.dataset['contrast'] = settings.highContrast ? 'high' : 'normal';
   root.dataset['quality'] = settings.quality;
+  /*
+   * Which way the player means to hold the phone. The stylesheets lay out
+   * against the viewport and never read this; the rotate card does, and so
+   * does the orientation lock, which only tries when the answer is sideways.
+   */
+  root.dataset['orientation'] = settings.orientation;
   setHapticsEnabled(settings.haptics);
 }
 
@@ -54,7 +59,4 @@ export function useSettingsEffects(): void {
   useEffect(() => {
     applySettings(settings);
   }, [settings]);
-  // Light is the one setting that is not a stored value alone: it can follow
-  // the sim clock, so it needs the clock as well as the choice.
-  useThemeEffect();
 }

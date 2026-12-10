@@ -141,7 +141,7 @@ export function HouseScene({
 
   // The rig settles the real distance once it knows the viewport; this is
   // only where the camera starts, so the first frame is not from the origin.
-  const start = cameraOffset(range ?? CAMERA.distanceNear, CAMERA.pitchLandscape);
+  const start = cameraOffset(range ?? CAMERA.distanceLandscape, CAMERA.pitchLandscape);
 
   const { centre, steamAt, motesAt } = useMemo(() => {
     const shown = rooms ? interior.rooms.filter((r) => rooms.includes(r.id)) : interior.rooms;
@@ -188,8 +188,17 @@ export function HouseScene({
         position: [aim[0] + start.x, aim[1] + start.y, aim[2] + start.z],
       }}
     >
-      <SunRig hours={hour} centre={centre} />
-      <CameraRig target={aim} targetRef={focusRef} distance={range} zoom={activeZoom} plan={plan} />
+      {/* Every interior this scene draws is inside Number 14 or a shop: above
+          the wall tops is building, not sky. SUGGESTIONS #25. */}
+      <SunRig hours={hour} centre={centre} indoors />
+      <CameraRig
+        target={aim}
+        targetRef={focusRef}
+        distance={range}
+        zoom={activeZoom}
+        plan={plan}
+        indoors
+      />
       {/*
         Nothing tall is allowed to stand between the camera and the player —
         while the camera is still looking into the flat. From the building

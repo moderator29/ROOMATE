@@ -20,11 +20,10 @@ import {
   wiredDen,
   type SetSetting,
 } from './denBindings.ts';
-import { GRAPHICS_QUALITIES, REACH_CHOICES, STICK_SIDES, TEXT_SIZES, THEME_CHOICES } from '../../state/profile.ts';
+import { GRAPHICS_QUALITIES, REACH_CHOICES, STICK_SIDES, TEXT_SIZES } from '../../state/profile.ts';
 
 /** Every value any bound field will accept, by field. */
 const ACCEPTED: Readonly<Record<string, readonly string[]>> = {
-  theme: THEME_CHOICES,
   textSize: TEXT_SIZES,
   stickSide: STICK_SIDES,
   quality: GRAPHICS_QUALITIES,

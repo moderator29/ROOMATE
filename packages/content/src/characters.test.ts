@@ -10,8 +10,30 @@ import {
 } from './characters.js';
 
 describe('the cast', () => {
-  it('has three raccoons a player can be today', () => {
-    expect(PLAYABLE_CHARACTERS.map((c) => c.id)).toEqual(['boss', 'billpayer', 'freeloader']);
+  /*
+   * The founder's note of 9 December: "I'm sure it's not only the 3 characters
+   * we have because I have told you and send you more characters!!!" Every
+   * raccoon with a model is choosable, and the picker reads this list, so the
+   * ones still being modelled join it by gaining a `model` path and nothing
+   * else. A floor, not an equality, for exactly that reason.
+   */
+  it('offers every modelled raccoon as someone a player can be', () => {
+    expect(PLAYABLE_CHARACTERS.map((c) => c.id)).toEqual(
+      CHARACTERS.filter((c) => c.playable && c.model !== null).map((c) => c.id),
+    );
+    expect(PLAYABLE_CHARACTERS.length).toBeGreaterThanOrEqual(9);
+  });
+
+  /*
+   * No placeholder tiles: a raccoon the player cannot actually become is not
+   * in the picker at all.
+   */
+  it('leaves out a raccoon whose model is not made yet', () => {
+    for (const c of PLAYABLE_CHARACTERS) expect(c.model).not.toBeNull();
+    const waiting = CHARACTERS.filter((c) => c.playable && c.model === null);
+    for (const c of waiting) {
+      expect(PLAYABLE_CHARACTERS.map((one) => one.id)).not.toContain(c.id);
+    }
   });
 
   /*

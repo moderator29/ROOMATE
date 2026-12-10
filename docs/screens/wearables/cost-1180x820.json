@@ -1,0 +1,27 @@
+{
+  "size": "1180x820",
+  "bare": {
+    "drawCalls": 122,
+    "triangles": 122166
+  },
+  "legacy-five": {
+    "drawCalls": 127,
+    "triangles": 102024
+  },
+  "everyday": {
+    "drawCalls": 135,
+    "triangles": 124010
+  },
+  "cold-snap": {
+    "drawCalls": 132,
+    "triangles": 124494
+  },
+  "working": {
+    "drawCalls": 132,
+    "triangles": 123498
+  },
+  "full": {
+    "drawCalls": 138,
+    "triangles": 124146
+  }
+}

@@ -37,6 +37,7 @@ export interface SeedPlace {
 /** Facing the four ways, in the angle the simulation uses. */
 const NORTH = Math.PI;
 const EAST = Math.PI / 2;
+const WEST = -Math.PI / 2;
 const SOUTH = 0;
 
 /** Where the player's building and the market hall stand, in district metres. */
@@ -56,6 +57,7 @@ export const TOP_FLOOR = `${HOME_BUILDING}/f5`;
 export const HOME_UNIT = `${HOME_FLOOR}/flat-3b`;
 /** The neighbours. Drawn, addressed, and shut — each with a reason given. */
 export const NEIGHBOUR_3A = `${HOME_FLOOR}/flat-3a`;
+export const NEIGHBOUR_3C = `${HOME_FLOOR}/flat-3c`;
 export const NEIGHBOUR_5C = `${TOP_FLOOR}/flat-5c`;
 export const MARKET_BLOCK = `${SEED_DISTRICT}/block-b`;
 export const MARKET_BUILDING = `${MARKET_BLOCK}/market-hall`;
@@ -83,6 +85,70 @@ export const HARDWARE_BLOCK = `${SEED_DISTRICT}/block-f`;
 export const HARDWARE_STALL = `${HARDWARE_BLOCK}/nail-and-bucket`;
 export const SHOWROOM_BLOCK = `${SEED_DISTRICT}/block-g`;
 export const SHOWROOM = `${SHOWROOM_BLOCK}/long-room`;
+/**
+ * The forecourt.
+ *
+ * One dealer for the whole catalogue, bicycles and lorries together, agreed
+ * in `docs/VEHICLE-CONTRACT.md` §8: a second door would open onto a district
+ * with one built block, and a door that opens onto nothing is the thing the
+ * founder has forbidden twice.
+ */
+export const DEALER_BLOCK = `${SEED_DISTRICT}/block-h`;
+export const DEALER = `${DEALER_BLOCK}/short-lease`;
+
+/**
+ * The Mend: the hospital on the Row.
+ *
+ * Its own block in the address scheme, the way every shop on the Row has
+ * one, and a building on it with a door and an inside.
+ *
+ * It stands on the street behind Number 14, on the north block, facing
+ * south. Two reasons, both measured rather than guessed. Every lot on the
+ * Row's own kerb is a shopfront under thirteen metres, and a hospital that
+ * claimed one either came out the width of a kiosk or swallowed a shop; the
+ * north block's front row has a lot that widens to sixteen without touching
+ * a landmark. And it faces south, which is the side the fixed south-east
+ * camera sees, so its front — the heart, the canopy, the doors — is the
+ * face a player looks at on the walk there. The illness chapter's
+ * `THE_MEND_PLACE` hook names this place.
+ */
+export const HOSPITAL_BLOCK = `${SEED_DISTRICT}/block-i`;
+export const HOSPITAL = `${HOSPITAL_BLOCK}/the-mend`;
+/** Where the Mend wants to stand, in district metres: the generator takes the nearest lot. */
+export const HOSPITAL_ANCHOR = { x: -36, z: -40 } as const;
+/**
+ * The lot it actually stands on, measured from the generated layout the way
+ * `SHOP_LOTS` is, so the map draws the block where the building is.
+ */
+export const HOSPITAL_LOT = { x: -36.2, z: -40.5, width: 16, depth: 10.3 } as const;
+
+/**
+ * Fairlight Square, and the venue standing on it.
+ *
+ * The square is a `block` in the address scheme and the venue a `building`
+ * on it, which is exactly what they are: the district engine gives the
+ * square a whole block of the grid and leaves it unbuilt, and one pavilion
+ * stands in it. Directive 2 §12 asks for parks and for indoor
+ * entertainment; `DistrictKind` has carried `recreation` and
+ * `entertainment` with no instance in the world since the engine was
+ * written, and this is both of them in one place a player can walk to.
+ */
+export const SQUARE_BLOCK = `${SEED_DISTRICT}/fairlight-square`;
+export const SOCIAL_VENUE = `${SQUARE_BLOCK}/the-long-night`;
+
+/**
+ * Which block the square claims, in district metres: the generator takes
+ * the one nearest this point.
+ *
+ * West of the home block, along the Row's own axis. The camera's bearing is
+ * fixed at 45 degrees, which means it sits to the south-east and looks
+ * north-west: what is on screen is what lies at lower x and lower z than
+ * the player. A square to the *south* of Number 14 would therefore sit
+ * behind the camera the whole way there and never be seen. Walking west
+ * along the parade, it is ahead and in frame from the moment the player
+ * leaves the shops.
+ */
+export const SQUARE_ANCHOR = { x: -93, z: 0 } as const;
 
 /** Where each shop stands on the street, in district metres. */
 /**
@@ -102,6 +168,7 @@ export const SHOP_ANCHORS = {
   hardwareStall: { x: -2, z: 14 },
   grocer: { x: -4, z: 18 },
   showroom: { x: 24, z: 32 },
+  dealer: { x: 24, z: 14 },
 } as const;
 
 /**
@@ -120,11 +187,12 @@ export const SHOP_ANCHORS = {
  * shopfront out of the lot declared for it, or if two lots touch.
  */
 export const SHOP_LOTS = {
-  cornerShop: { x: -29.1, z: 11.5, width: 8.1, depth: 10.3 },
-  grocer: { x: -13.0, z: 34.5, width: 13.3, depth: 10.3 },
-  clothingStall: { x: -38.2, z: 11.5, width: 8.8, depth: 10.3 },
-  hardwareStall: { x: -11.5, z: 0, width: 11.3, depth: 10.3 },
-  showroom: { x: 97.6, z: 11.5, width: 19.3, depth: 10.3 },
+  cornerShop: { x: -32.1, z: 11.5, width: 8.1, depth: 10.3 },
+  grocer: { x: -14.5, z: 0, width: 11.3, depth: 10.3 },
+  clothingStall: { x: -41.2, z: 11.5, width: 8.8, depth: 10.3 },
+  hardwareStall: { x: 14.5, z: 0, width: 11.3, depth: 10.3 },
+  showroom: { x: 45.3, z: -11.5, width: 19.3, depth: 10.3 },
+  dealer: { x: 47.5, z: 0, width: 11.3, depth: 10.3 },
 } as const;
 
 /**
@@ -277,6 +345,15 @@ export const SEED_PLACES: readonly SeedPlace[] = [
     line: 'Somebody lives here. You have never seen them.',
     position: { x: 0, y: 0, z: 0 },
     size: { width: 11, depth: 9 },
+    arrival: { x: 1, z: 2, facing: EAST },
+    status: 'closed',
+  },
+  {
+    id: NEIGHBOUR_3C,
+    name: 'Flat 3C',
+    line: 'Works nights. Knows exactly who came in late.',
+    position: { x: 0, y: 0, z: 0 },
+    size: { width: 9, depth: 9 },
     arrival: { x: 1, z: 2, facing: EAST },
     status: 'closed',
   },
@@ -444,5 +521,67 @@ export const SEED_PLACES: readonly SeedPlace[] = [
     arrival: { x: 10.0, z: 10.4, facing: NORTH },
     status: 'open',
     venue: { kind: 'showroom', ref: 'homeware-showroom' },
+  },
+  /*
+   * The square and its venue. `open` like the shops, and for the same
+   * reason: both are walked to, and one of them has a door.
+   */
+  {
+    id: SQUARE_BLOCK,
+    name: 'Fairlight Square',
+    line: 'Water, benches, and somebody always on the bandstand.',
+    position: { x: SQUARE_ANCHOR.x, y: 0, z: SQUARE_ANCHOR.z },
+    size: { width: 44, depth: 34 },
+    arrival: { x: SQUARE_ANCHOR.x + 16, z: SQUARE_ANCHOR.z, facing: WEST },
+    status: 'open',
+  },
+  {
+    id: SOCIAL_VENUE,
+    name: 'The Long Night',
+    line: 'Bar at one end, pool at the other, nobody leaves.',
+    position: { x: 0, y: 0, z: 0 },
+    size: { width: 16, depth: 12 },
+    arrival: { x: 4.2, z: 10.4, facing: NORTH },
+    status: 'open',
+  },
+  /*
+   * The Mend. `open` like the shops: walked to, and walked into.
+   */
+  {
+    id: HOSPITAL_BLOCK,
+    name: 'The Mend corner',
+    line: 'A heart over the door and a queue inside.',
+    position: { x: HOSPITAL_LOT.x, y: 0, z: HOSPITAL_LOT.z },
+    size: { width: HOSPITAL_LOT.width, depth: HOSPITAL_LOT.depth },
+    arrival: { x: HOSPITAL_LOT.x, z: HOSPITAL_LOT.z + 7, facing: NORTH },
+    status: 'open',
+  },
+  {
+    id: HOSPITAL,
+    name: 'The Mend',
+    line: 'Beds, a kettle, and a queue that does move.',
+    position: { x: 0, y: 0, z: 0 },
+    size: { width: 16, depth: 12 },
+    arrival: { x: 4.6, z: 10.4, facing: NORTH },
+    status: 'open',
+  },
+  {
+    id: DEALER_BLOCK,
+    name: 'The end of the Row',
+    line: 'Wheels along the kerb, and a kettle going inside.',
+    position: { x: SHOP_LOTS.dealer.x, y: 0, z: SHOP_LOTS.dealer.z },
+    size: { width: SHOP_LOTS.dealer.width, depth: SHOP_LOTS.dealer.depth },
+    arrival: { x: SHOP_LOTS.dealer.x, z: SHOP_LOTS.dealer.z + 7, facing: NORTH },
+    status: 'open',
+  },
+  {
+    id: DEALER,
+    name: 'The Short Lease',
+    line: 'Wheels, from a bicycle up. Nothing here bites.',
+    position: { x: 0, y: 0, z: 0 },
+    size: { width: 12, depth: 10 },
+    arrival: { x: 6.0, z: 8.4, facing: NORTH },
+    status: 'open',
+    venue: { kind: 'dealer', ref: 'market-row-dealer' },
   },
 ];

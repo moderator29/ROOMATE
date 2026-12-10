@@ -11,15 +11,20 @@ import { create } from 'zustand';
 import type { EmoteMark } from '@roomate/shared';
 import type {
   AnimHint,
+  SpeechTone,
   CharacterId,
   DayPhase,
+  GoalId,
   HudMeterKey,
   InteractionVerb,
   QuestDef,
+  ConfrontationDef,
 } from '@roomate/content';
 import type {
+  ChoiceOffer,
   EventInstance,
   Gesture,
+  PairOffer,
   HouseholdState,
   Interactable,
   Needs,
@@ -33,6 +38,12 @@ export interface Bubble {
   /** Empty means the local player. */
   readonly actorId: string;
   readonly text: string;
+  /**
+   * Which container it is drawn in: said out loud, thought, shouted or
+   * murmured. Chosen by what the line is and the hour it is said at, never
+   * for variety — `packages/content/src/speech.ts` says why.
+   */
+  readonly tone: SpeechTone;
   /** Real milliseconds, from the page clock, for the fade. */
   readonly bornAt: number;
 }
@@ -100,6 +111,14 @@ export interface Roommate {
   readonly host: boolean;
   /** What they are doing right now, in two words: Asleep, Tidying, Working. */
   readonly doing: string;
+  /**
+   * How you stand with them, as one drawn mark.
+   *
+   * Lesson 11 of the experience references: a row of the cast, one mark
+   * each. `castMark` in the simulation chooses it off what they really
+   * remember about you, so the roster cannot invent a feeling.
+   */
+  readonly mark: EmoteMark;
 }
 
 /** Where a roommate is standing, for the scene to draw. */
@@ -118,6 +137,41 @@ export interface AgentView {
   /** What they are using right now, and with which verb, for the props. */
   readonly objectId: string | null;
   readonly verb: InteractionVerb | null;
+  /**
+   * What they are up to, as the household AI decided it. Read by the floor
+   * marks, which need an answer for a raccoon whose verb has no mark of its
+   * own, and by the reason line, which says why this goal won.
+   */
+  readonly goal: GoalId | null;
+}
+
+/**
+ * A roommate the player is standing with, and what may be done about it.
+ *
+ * Lesson 8 of the experience references: the choices live beside the pair,
+ * in the world, not in a sheet. The offers are worked out in the simulation
+ * — `pairOffers` in `packages/sim` — so the chip stack holds no rule of its
+ * own and a dimmed chip always has a real condition behind it.
+ */
+export interface PairView {
+  readonly id: CharacterId;
+  readonly name: string;
+  readonly x: number;
+  readonly z: number;
+  readonly offers: readonly PairOffer[];
+}
+
+/**
+ * Somebody standing in front of the player, waiting for an answer.
+ *
+ * The offers come with it rather than being worked out by the screen: what
+ * a player can afford is a rule, and rules live in `packages/sim`.
+ */
+export interface ConfrontationView {
+  readonly def: ConfrontationDef;
+  readonly offers: readonly ChoiceOffer[];
+  /** What is outstanding, for the paper in the landlord's hand. */
+  readonly owedMinor: number;
 }
 
 /** The last answer the flat gave to a use-this intent. */
@@ -159,6 +213,14 @@ export interface GameState {
   readonly pendingEvent: EventInstance | null;
   /** What the last choice did, shown under the event until dismissed. */
   readonly eventOutcome: string | null;
+  /** The person at the door, or null when nobody is. */
+  readonly confrontation: ConfrontationView | null;
+  /** What the answer did, shown in their place until it is dismissed. */
+  readonly confrontOutcome: string | null;
+  /** Why an answer was refused, shown under the line. Null when it was not. */
+  readonly confrontRefusal: string | null;
+  /** Rent outstanding, in minor units. Nought when the lease is settled. */
+  readonly rentOwedMinor: number;
   readonly quest: QuestDef | null;
   readonly questProgress: number;
   readonly daysUntilRent: number;
@@ -166,6 +228,16 @@ export interface GameState {
   /** The three of them in the world, so the scene can put them in it. */
   readonly agents: readonly AgentView[];
   readonly emote: { readonly mark: EmoteMark; readonly at: number } | null;
+  /**
+   * The mark a roommate answered with, over their own head.
+   *
+   * `emote` is the player's own. This is anybody else's, and it is raised
+   * only by something that really happened to them: today, an approach they
+   * answered. The reaction layer draws both.
+   */
+  readonly reaction: { readonly actorId: string; readonly mark: EmoteMark; readonly at: number } | null;
+  /** The roommate within chip reach, with their offers. Null when alone. */
+  readonly pair: PairView | null;
   /** The flat's answer to the last item the player tried to use. */
   readonly itemUse: ItemUse | null;
   /** The small idle motion the player's own raccoon is in the middle of. */
@@ -194,12 +266,18 @@ const INITIAL_GAME_STATE: GameState = {
   bubbles: [],
   pendingEvent: null,
   eventOutcome: null,
+  confrontation: null,
+  confrontOutcome: null,
+  confrontRefusal: null,
+  rentOwedMinor: 0,
   quest: null,
   questProgress: 0,
   daysUntilRent: 0,
   roommates: [],
   agents: [],
   emote: null,
+  reaction: null,
+  pair: null,
   itemUse: null,
   gesture: null,
 };

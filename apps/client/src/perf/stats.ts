@@ -29,6 +29,35 @@ export interface PerfStats {
   bodyY: number;
   bodyZ: number;
   /**
+   * How far off vertical the local raccoon's spine is, in degrees: the angle
+   * between straight up and the line from his hips to his head.
+   *
+   * A screenshot cannot prove a pose — a sitting raccoon and one folded flat
+   * across the sofa are the same brown shape from the flat's camera — so
+   * this is the number the sitting spec reads instead. Written only behind
+   * `?debug=1`, which is the only place anything reads it.
+   */
+  bodyTiltDeg: number;
+  /**
+   * The clip the local raccoon is being drawn in: a gait, or the action
+   * pose he is holding. The sitting spec reads it so that it measures the
+   * sit itself and not the last frames of the walk that led into it.
+   */
+  bodyPose: string;
+  /**
+   * How high his hips and his lowest toe are off the floor, in metres,
+   * read off the posed skeleton after the mixer and the stance.
+   *
+   * The founder photographed a raccoon on a dining chair on 8 December and
+   * said *"is leg is on top the chair not sitting down"*. A sitting body is
+   * hips on the seat and toes near the floor, and these two numbers are the
+   * only way to tell that from a raccoon perched on the seat with his feet
+   * folded on top of it, which from the flat's camera is the same shape.
+   * Written only behind `?debug=1`.
+   */
+  bodyHipY: number;
+  bodyToeY: number;
+  /**
    * How far back the camera is sitting, in metres. The rig writes it every
    * frame: it is the one number that says whether the viewport, the zoom
    * toggle, the player's pinch and the chore push-in added up to a sensible
@@ -42,6 +71,35 @@ export interface PerfStats {
    * outside, and the debug read-out shows it.
    */
   cameraLevel: string;
+  /** The camera's compass bearing in degrees, as drawn: the stick is read against it. */
+  cameraYaw: number;
+  /** Which way the local raccoon faces, in radians, 0 towards +Z. */
+  facing: number;
+  /**
+   * How fast the vehicle the player is driving is going, in metres a second,
+   * and whether it is stopped enough to be got out of.
+   *
+   * A screenshot cannot prove a car moved: on a software renderer two
+   * frames of the same street differ by the renderer as much as by the road.
+   * These are what the walk-through spec reads instead, and like everything
+   * else in this record they are only hung off the window behind `?debug=1`.
+   */
+  driveSpeedMps: number;
+  driveParked: number;
+  /** The street's people: full models drawn, flipbook figures drawn. */
+  crowdNear: number;
+  crowdFar: number;
+  /** Triangles in one far figure, and GPU bytes the far crowd's textures hold. */
+  crowdFarTriangles: number;
+  crowdTextureBytes: number;
+  /**
+   * Where each counter in the current place is stood at, by venue id. The
+   * venue walk reads it so it aims at the counter the game measures to,
+   * rather than at a copy of the layout that goes stale when a street moves.
+   */
+  counters: Record<string, { readonly x: number; readonly z: number }>;
+  /** Where each way out of the current place is used, by portal id, for the same walk. */
+  portals: Record<string, { readonly x: number; readonly z: number }>;
 }
 
 export const perfStats: PerfStats = {
@@ -57,8 +115,22 @@ export const perfStats: PerfStats = {
   bodyX: 0,
   bodyY: 0,
   bodyZ: 0,
+  bodyTiltDeg: 0,
+  bodyPose: 'idle',
+  bodyHipY: 0,
+  bodyToeY: 0,
   cameraDistance: 0,
   cameraLevel: 'room',
+  cameraYaw: 45,
+  facing: 0,
+  driveSpeedMps: 0,
+  driveParked: 0,
+  crowdNear: 0,
+  crowdFar: 0,
+  crowdFarTriangles: 0,
+  crowdTextureBytes: 0,
+  counters: {},
+  portals: {},
 };
 
 /**

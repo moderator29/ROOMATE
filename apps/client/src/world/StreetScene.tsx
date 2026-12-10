@@ -18,38 +18,52 @@
  * is exactly what `registerWorldFrame` exists to prevent.
  */
 
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { NeutralToneMapping } from 'three';
-import {
-  CAMERA,
-  DEFAULT_HOUR,
-  LIGHTING,
-  MARKET_ROW_MARKET,
-  type CharacterId,
-} from '@roomate/content';
-import { weatherOnDay, type MoverState } from '@roomate/sim';
+import { CAMERA, LIGHTING, MARKET_ROW_MARKET, type CharacterId } from '@roomate/content';
+import { clockHour, createClock, weatherOnDay, type MoverState } from '@roomate/sim';
+import { cameraBlockersOf } from '@roomate/world';
 import { CameraRig } from '../scene/CameraRig.tsx';
 import { cameraOffset } from '../scene/cameraFraming.ts';
 import { registerWorldFrame } from '../scene/cameraView.ts';
 import { LocalPlayer } from '../scene/LocalPlayer.tsx';
 import type { Motion } from '../scene/CharacterRig.tsx';
 import type { InputSource } from '../input/useInput.ts';
+import { useGameStore } from '../game/store.ts';
+import { debugEnabled } from '../perf/stats.ts';
 import { AdaptiveQuality } from '../perf/AdaptiveQuality.tsx';
 import { perfStats } from '../perf/stats.ts';
 import { DistrictView } from './DistrictView.tsx';
-import { MARKET_ROW_LAYOUT } from './marketRow.ts';
-import { MarketStalls } from './MarketStalls.tsx';
+import { HOME_LANDMARK, MARKET_ROW_LAYOUT, MARKET_ROW_OBSTACLES } from './marketRow.ts';
+import { SquareView } from './SquareView.tsx';
+import { useGarage } from '../state/garage.ts';
+import { usePlace } from './place/placeStore.ts';
+import { useDriving } from '../state/driving.ts';
+import { marketStallInstances } from './MarketStalls.tsx';
 import { OutdoorLight } from './OutdoorLight.tsx';
 import { CityLife } from './life/CityLife.tsx';
 import { GroundShadow } from './life/GroundShadow.tsx';
 import { lanesOfDistrict } from './transit/lanes.ts';
-import { parkedVehiclesOf } from './transit/parked.ts';
+import { ownedKerbVehicles, parkedClearOf, parkedVehiclesOf } from './transit/parked.ts';
+import { drivablesOf, nearestDrivable } from './transit/drivable.ts';
+import { DriveSeat } from './transit/DriveSeat.tsx';
+import { DrivePrompt } from './transit/DrivePrompt.tsx';
+import type { DrawnVehicle } from './transit/fleet.ts';
+import type { Ride } from '../scene/LocalPlayer.tsx';
 import { Traffic } from './transit/Traffic.tsx';
-import { VenueCounters } from './venue/VenueCounters.tsx';
+import { venueCounterInstances } from './venue/VenueCounters.tsx';
+import { Footsteps } from '../audio/Footsteps.tsx';
+import { streetSurfaceOf } from './streetSurface.ts';
 
 /** How far up the raccoon the camera aims, in metres. The flat uses the same. */
 const CAMERA_AIM_HEIGHT = 0.6;
+
+/**
+ * How often the street asks whether the player is beside their own car, in
+ * milliseconds. Eight times a second, the rate the counter prompt polls at.
+ */
+const NEARBY_POLL_MS = 125;
 
 export interface StreetSceneProps {
   readonly characterId: CharacterId;
@@ -76,7 +90,51 @@ export function StreetScene({
   motionRef,
   children,
 }: StreetSceneProps): React.JSX.Element {
-  const hour = hours ?? DEFAULT_HOUR;
+  /*
+   * The street keeps the game's own clock.
+   *
+   * It used to be `DEFAULT_HOUR` and day one, for ever: the sun never moved,
+   * the lamps never came on and the district's windows were never lit,
+   * however long a player stayed out — which is `docs/SUGGESTIONS.md` 100
+   * and half of what "night view" means in the founder's note. The flat has
+   * read this clock since it had one; now the pavement does too.
+   */
+  /*
+   * `?debug=1&hour=21.5` holds the street at an hour, so the proof pack can
+   * photograph the same street by day and by night without waiting out a
+   * sim day. Behind the same flag as the performance read-out and read
+   * nowhere else: a player never reaches it.
+   */
+  const asked = useMemo(() => {
+    if (typeof window === 'undefined' || !debugEnabled()) return null;
+    const raw = new URLSearchParams(window.location.search).get('hour');
+    const value = raw === null ? Number.NaN : Number(raw);
+    return Number.isFinite(value) ? value : null;
+  }, []);
+  /*
+   * The hour the street opens on, read once.
+   *
+   * The game's clock is pushed into the store eight times a second, and
+   * `CityLife` restarts its whole crowd whenever the hour it is handed
+   * changes — so the street takes the clock as a *starting* time and then
+   * keeps its own, reporting back through `onSky`. Reading the store every
+   * tick instead would rebuild three hundred people eight times a second.
+   */
+  const opened = useRef<{ hour: number; day: number } | null>(null);
+  if (opened.current === null) {
+    const held = useGameStore.getState().clock;
+    /* Day one, minute zero is the store's "no day has started" sentinel, and
+       `localGame.startClock` reads it the same way. */
+    const clock = held.day === 1 && held.minuteOfDay === 0 ? createClock() : held;
+    opened.current = {
+      hour: hours ?? asked ?? clockHour(clock) + (clock.minuteOfDay % 60) / 60,
+      day: hours === undefined ? clock.day : day,
+    };
+  }
+  const hour = opened.current.hour;
+  const today = opened.current.day;
+  /* Where the street's own clock has got to since: what lights it. */
+  const [sky, setSky] = useState({ hour, night: 0 });
   const viewer = useRef({ x: start.x, z: start.z });
   /*
    * The raccoon, as the one thing on the road the traffic must not hit. An
@@ -85,12 +143,45 @@ export function StreetScene({
    */
   const walkers = useRef<readonly { x: number; z: number }[]>([{ x: start.x, z: start.z }]);
   const lanes = useMemo(() => lanesOfDistrict(MARKET_ROW_LAYOUT), []);
-  const parked = useMemo(() => parkedVehiclesOf(MARKET_ROW_LAYOUT), []);
+  /*
+   * The street's parked cars, and the player's own at the kerb outside their
+   * door. One fleet: a car you own is the same object as a car the generator
+   * parked, so it costs matrix entries rather than draw calls — and the
+   * receipt that says "it is at your kerb" is now true on the street.
+   */
+  const ownGarage = useGarage((s) => s.garage);
+  /*
+   * The player's own row, pose and record together, with anything they have
+   * driven somewhere standing where they left it rather than back at their
+   * own kerb. `state/driving.ts` says why that memory is there.
+   */
+  const left = useDriving((s) => s.left);
+  const riding = useDriving((s) => s.riding);
+  const kerb = useMemo(() => {
+    const row = ownedKerbVehicles(MARKET_ROW_LAYOUT, HOME_LANDMARK, ownGarage.vehicles);
+    return row.map((pair) => {
+      const moved = left[pair.record.id];
+      return moved === undefined
+        ? pair
+        : { record: pair.record, drawn: { ...pair.drawn, ...moved } };
+    });
+  }, [ownGarage, left]);
+  /* The one being driven is drawn by `DriveSeat` instead: a car cannot be
+     at the kerb and under the player at the same time. */
+  const mine = useMemo(
+    () => kerb.filter((pair) => pair.record.id !== riding?.vehicleId).map((pair) => pair.drawn),
+    [kerb, riding],
+  );
+  const drivables = useMemo(() => drivablesOf(kerb), [kerb]);
+  const parked = useMemo(
+    () => [...parkedClearOf(parkedVehiclesOf(MARKET_ROW_LAYOUT), mine), ...mine],
+    [mine],
+  );
   /*
    * The day's sky, rolled from the district's seed so that the light and the
    * crowd agree about the weather and so does every other device.
    */
-  const sky = useMemo(() => weatherOnDay(MARKET_ROW_LAYOUT.def.seed, day), [day]);
+  const weather = useMemo(() => weatherOnDay(MARKET_ROW_LAYOUT.def.seed, today), [today]);
 
   /*
    * The ceiling, while the street is on screen. Dropped again on unmount, so
@@ -104,8 +195,39 @@ export function StreetScene({
     };
   }, []);
 
+  /*
+   * The three things a drive writes every frame, and the one it reads.
+   *
+   * Refs rather than state: the pose of a moving car changes sixty times a
+   * second, and the only things that change when a player gets in or out
+   * are the mode in `state/driving.ts` and these.
+   */
+  const crossing = usePlace((st) => st.crossing);
+  const driven = useRef<DrawnVehicle | null>(null);
+  const ride = useRef<Ride | null>(null);
+  const stopped = useRef(true);
+  const setNearby = useDriving((s) => s.setNearby);
+  const getOut = useDriving((s) => s.getOut);
+
   const onMove = (state: MoverState): void => {
+    /* Driving, the camera, the streaming viewer and the thing the traffic
+       gives way to are all the car: `DriveSeat` writes them, and the mover
+       is only along for the ride. */
+    if (ride.current !== null) {
+      motionRef.current.facing = state.facing;
+      /*
+       * And he is not walking. The mover is still stepped while he rides, so
+       * the speed it last reported stayed on the ref: get into a car at a
+       * run and the footstep bed played for the whole drive, and the rig
+       * read a walking raccoon in the driver's seat.
+       */
+      motionRef.current.speed = 0;
+      return;
+    }
     focusRef.current[0] = state.x;
+    /* Back down from the cabin: a drive aims the camera higher, and a
+       raccoon back on his feet is framed at his own height again. */
+    focusRef.current[1] = CAMERA_AIM_HEIGHT;
     focusRef.current[2] = state.z;
     viewer.current.x = state.x;
     viewer.current.z = state.z;
@@ -124,62 +246,197 @@ export function StreetScene({
     perfStats.z = state.z;
   };
 
-  const offset = useMemo(() => cameraOffset(CAMERA.distanceMidWide, CAMERA.pitchLandscape), []);
+  /*
+   * Which of the player's own vehicles is in reach, polled eight times a
+   * second — the same rate the counter prompt uses, and for the same reason:
+   * walking up to your own car happens a handful of times in a session, and
+   * a render on every frame of a walk costs more than the street does to
+   * draw.
+   */
+  useEffect(() => {
+    if (riding !== null || drivables.length === 0 || crossing !== null) {
+      setNearby(null);
+      return;
+    }
+    const tick = (): void => {
+      setNearby(nearestDrivable(drivables, viewer.current));
+    };
+    tick();
+    const timer = window.setInterval(tick, NEARBY_POLL_MS);
+    return () => {
+      window.clearInterval(timer);
+      setNearby(null);
+    };
+  }, [drivables, riding, crossing, setNearby]);
+
+  /* Has the car stopped, for the get-out pill. Polled at the same rate. */
+  const [atRest, setAtRest] = useState(true);
+  useEffect(() => {
+    if (riding === null) {
+      setAtRest(true);
+      return;
+    }
+    const timer = window.setInterval(() => {
+      setAtRest(stopped.current);
+    }, NEARBY_POLL_MS);
+    return () => {
+      window.clearInterval(timer);
+    };
+  }, [riding]);
+
+  /* Leaving the street puts the player back on their feet. The car stays
+     where it was parked: `DriveSeat` records that as it goes. */
+  useEffect(
+    () => () => {
+      getOut(true);
+    },
+    [getOut],
+  );
+
+  /*
+   * The stick. Driving, the car has it and the raccoon has none of it —
+   * `DriveSeat` reads the same source, and a mover still being fed would
+   * walk the raccoon out through the bodywork.
+   */
+  const walking = useMemo<InputSource>(
+    () => ({
+      read: () => (ride.current === null ? input.read() : { x: 0, z: 0, run: false }),
+      setStick: input.setStick,
+    }),
+    [input],
+  );
+
+  const offset = useMemo(() => cameraOffset(CAMERA.distancePortraitWide, CAMERA.pitchLandscape), []);
+  /* The blocks, so the camera behind the raccoon never ends up inside one. */
+  const blockers = useMemo(() => cameraBlockersOf(MARKET_ROW_LAYOUT), []);
+  /*
+   * What is under his feet out here. The flat's reader answers for the
+   * flat's rooms and `board` for everywhere else, so until now a raccoon on
+   * the Row would have sounded like a raccoon on the landing — if the
+   * street had had footsteps at all, which it did not.
+   */
+  const underfoot = useMemo(() => streetSurfaceOf(MARKET_ROW_LAYOUT), []);
+  /*
+   * The market's stalls and the pavement counters, drawn in the district's
+   * own instanced meshes.
+   *
+   * They had an instanced mesh each, and the shapes are the district's own
+   * — a counter is a `stall`, a leg is a `post`, a keeper's head is a
+   * `crown` — so the street was paying three draw calls to draw thirty
+   * boxes in materials it had already bound. `docs/FEEL.md` §6 budgets
+   * forty calls for the whole frame; this is three of them back.
+   */
+  const kit = useMemo(
+    () => [
+      ...marketStallInstances(MARKET_ROW_LAYOUT, MARKET_ROW_MARKET),
+      ...venueCounterInstances(MARKET_ROW_LAYOUT),
+    ],
+    [],
+  );
 
   return (
-    <Canvas
-      shadows={false}
-      dpr={[1, 2]}
-      gl={{
-        antialias: true,
-        powerPreference: 'high-performance',
-        toneMapping: NeutralToneMapping,
-        toneMappingExposure: LIGHTING.exposure,
-      }}
-      camera={{
-        fov: CAMERA.fov,
-        near: 0.3,
-        far: 900,
-        position: [start.x + offset.x, CAMERA_AIM_HEIGHT + offset.y, start.z + offset.z],
-      }}
-    >
-      <OutdoorLight hours={hour} weather={sky.id} />
-      <CameraRig target={[start.x, CAMERA_AIM_HEIGHT, start.z]} targetRef={focusRef} zoom="wide" />
-      <DistrictView layout={MARKET_ROW_LAYOUT} viewer={viewer.current} viewerRef={viewer} />
-      <Traffic
-        lanes={lanes}
-        seed={MARKET_ROW_LAYOUT.def.seed}
-        hours={hour}
-        parked={parked}
-        walkersRef={walkers}
-      />
-      <MarketStalls layout={MARKET_ROW_LAYOUT} market={MARKET_ROW_MARKET} />
-      <VenueCounters layout={MARKET_ROW_LAYOUT} />
-      <CityLife
-        layout={MARKET_ROW_LAYOUT}
-        market={MARKET_ROW_MARKET}
-        viewerRef={viewer}
-        hours={hour}
-        day={day}
-        weather={sky.id}
-      />
-      {/*
+    <>
+      <Canvas
+        shadows={false}
+        dpr={[1, 2]}
+        gl={{
+          antialias: true,
+          powerPreference: 'high-performance',
+          toneMapping: NeutralToneMapping,
+          toneMappingExposure: LIGHTING.exposure,
+        }}
+        camera={{
+          fov: CAMERA.fov,
+          near: 0.3,
+          far: 900,
+          position: [start.x + offset.x, CAMERA_AIM_HEIGHT + offset.y, start.z + offset.z],
+        }}
+      >
+        <OutdoorLight hours={sky.hour} weather={weather.id} />
+        <CameraRig
+          target={[start.x, CAMERA_AIM_HEIGHT, start.z]}
+          targetRef={focusRef}
+          zoom="wide"
+          blockers={blockers}
+        />
+        <DistrictView
+          layout={MARKET_ROW_LAYOUT}
+          viewer={viewer.current}
+          viewerRef={viewer}
+          night={sky.night}
+          hour={sky.hour}
+          extra={kit}
+        />
+        <Traffic
+          drivenRef={driven}
+          lanes={lanes}
+          seed={MARKET_ROW_LAYOUT.def.seed}
+          hours={sky.hour}
+          parked={parked}
+          walkersRef={walkers}
+          viewerRef={viewer}
+        />
+        {/*
+        Fairlight Square: the park and the venue's terrace, drawn only
+        while somebody is near enough to see them.
+      */}
+        <SquareView layout={MARKET_ROW_LAYOUT} viewerRef={viewer} />
+        <CityLife
+          layout={MARKET_ROW_LAYOUT}
+          market={MARKET_ROW_MARKET}
+          viewerRef={viewer}
+          hours={hour}
+          day={today}
+          weather={weather.id}
+          onSky={setSky}
+        />
+        {/*
         The street draws without a shadow map, so without this the raccoon
         is a sticker laid on the pavement — the founder's own reading of
         `docs/screens/lane2/street-390x844.png`. One disc under the feet,
         one draw call, and he is standing on the road instead of over it.
       */}
-      <GroundShadow atRef={viewer} />
-      <LocalPlayer
-        characterId={characterId}
-        start={start}
-        arrivals={arrivals}
-        obstacles={MARKET_ROW_LAYOUT.obstacles}
-        input={input}
-        onMove={onMove}
-      />
-      <AdaptiveQuality />
-      {children}
-    </Canvas>
+        <GroundShadow atRef={viewer} />
+        {/*
+        The one sound a player makes themselves. `useCityTone` on the shell
+        has played the street's bed and its rain for a while, so out of
+        doors was never truly silent — but a bed is weather and this is a
+        body, and the stick answered with nothing until now. Paving and
+        tarmac are two samples the flat already carries.
+      */}
+        <Footsteps motion={motionRef} surface={underfoot} />
+        <LocalPlayer
+          characterId={characterId}
+          start={start}
+          arrivals={arrivals}
+          obstacles={MARKET_ROW_OBSTACLES}
+          input={walking}
+          onMove={onMove}
+          rideRef={ride}
+        />
+        {/*
+        The drive. Mounted only while the player is in something, so a
+        street nobody is driving on pays nothing for it, and it draws no
+        geometry of its own: the car goes into the fleet's spare slot and
+        the driver is the raccoon above.
+      */}
+        {riding === null ? null : (
+          <DriveSeat
+            vehicle={riding}
+            input={input}
+            obstacles={MARKET_ROW_OBSTACLES}
+            drivenRef={driven}
+            rideRef={ride}
+            focusRef={focusRef}
+            viewerRef={viewer}
+            walkersRef={walkers}
+            stoppedRef={stopped}
+          />
+        )}
+        <AdaptiveQuality />
+        {children}
+      </Canvas>
+      <DrivePrompt parked={atRest} enabled={crossing === null} />
+    </>
   );
 }

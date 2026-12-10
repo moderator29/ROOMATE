@@ -1,19 +1,7 @@
+import { Play, Shirt, Settings, Trophy } from 'lucide-react';
+import { t } from '@roomate/content';
 import {
-  Backpack,
-  CalendarDays,
-  Car,
-  Coins,
-  Hammer,
-  HeartPulse,
-  Map,
-  Play,
-  Shirt,
-  Settings,
-  Trophy,
-} from 'lucide-react';
-import { t, tl, tt, tw } from '@roomate/content';
-import {
-  Chip,
+  HotKey,
   MenuRow,
   NightCity,
   RaccoonMark,
@@ -27,6 +15,7 @@ import {
 import { SHELL_TABS } from './navigation.tsx';
 import { levelBar } from '@roomate/sim';
 import { useProfile } from '../state/profile.ts';
+import { QUICK_LINKS } from './navigation.tsx';
 import { isRoute, useRouter, type Route } from '../state/router.ts';
 import { useStartRoute } from '../state/welcome.ts';
 import { LastNight } from './parts/LastNight.tsx';
@@ -82,53 +71,6 @@ const ROWS: readonly HomeRow[] = [
   },
 ];
 
-/**
- * The three screens that are not on the board's four rows and not in the
- * bottom bar either. Without this strip they are only reachable from inside
- * the flat, which leaves three finished screens behind a door.
- */
-const QUICK_LINKS: readonly {
-  readonly route: Route;
-  readonly label: string;
-  readonly icon: React.JSX.Element;
-}[] = [
-  {
-    route: 'work',
-    label: tw('work.door'),
-    icon: <Hammer size={16} strokeWidth={2.6} aria-hidden />,
-  },
-  {
-    route: 'life',
-    label: tl('life.door'),
-    icon: <HeartPulse size={16} strokeWidth={2.6} aria-hidden />,
-  },
-  {
-    route: 'jar',
-    label: t('jar.title'),
-    icon: <Coins size={16} strokeWidth={2.6} aria-hidden />,
-  },
-  {
-    route: 'inventory',
-    label: t('tab.inventory'),
-    icon: <Backpack size={16} strokeWidth={2.6} aria-hidden />,
-  },
-  {
-    route: 'events',
-    label: t('tab.events'),
-    icon: <CalendarDays size={16} strokeWidth={2.6} aria-hidden />,
-  },
-  {
-    route: 'map',
-    label: t('destinations.title'),
-    icon: <Map size={16} strokeWidth={2.6} aria-hidden />,
-  },
-  {
-    route: 'kerb',
-    label: tt('kerb.title'),
-    icon: <Car size={16} strokeWidth={2.6} aria-hidden />,
-  },
-];
-
 /** The app board's right-hand phone: profile, four rows, bottom bar. */
 export function HomeScreen(): React.JSX.Element {
   const go = useRouter((s) => s.go);
@@ -168,65 +110,76 @@ export function HomeScreen(): React.JSX.Element {
         />
       }
     >
-      <div className={styles.banner}>
-        <NightCity />
-        <span className={styles.bannerScrim} aria-hidden="true" />
-        <div className={styles.bannerText}>
-          <span className={styles.bannerLine}>{t('home.banner.line')}</span>
-          <span className={styles.bannerSub}>{t('home.banner.sub')}</span>
+      {/*
+        One panel, and everything in it is inside it. The flat's evening view
+        is the panel's own backdrop rather than a sibling card the rows were
+        laid over, which is how they came to run through its border on a
+        phone held sideways (the founder's photo of 9 December).
+      */}
+      <div className={styles.board} data-panel>
+        <div className={styles.backdrop} aria-hidden="true">
+          <NightCity />
+          <span className={styles.scrim} />
         </div>
-        <span className={styles.bannerMark}>
-          <Wordmark width={220} compact idle={false} />
-        </span>
-      </div>
 
-      <div className={styles.lastNight}>
-        <LastNight
-          onOpen={() => {
-            go('stats');
-          }}
-        />
-      </div>
-
-      <div className={styles.rows}>
-        {ROWS.map((row, index) => (
-          <div key={row.route} style={vars({ '--i': String(index) })}>
-            <MenuRow
-              title={row.title}
-              subtitle={row.subtitle}
-              icon={row.icon}
-              tone={row.tone}
-              onClick={() => {
-                go(row.route === 'play' ? startRoute : row.route);
-              }}
-              art={
-                row.art === 'self' ? (
-                  <RaccoonMark characterId={profile.characterId} size={48} />
-                ) : row.art === 'freeloader' ? (
-                  <RaccoonMark characterId="freeloader" size={48} />
-                ) : (
-                  <span className={styles.glyph}>{row.art}</span>
-                )
-              }
-              testId={`menu-${row.route}`}
-            />
+        <div className={styles.head}>
+          <div className={styles.bannerText}>
+            <span className={styles.bannerLine}>{t('home.banner.line')}</span>
+            <span className={styles.bannerSub}>{t('home.banner.sub')}</span>
           </div>
-        ))}
-      </div>
+          <span className={styles.bannerMark}>
+            <Wordmark width={200} compact idle={false} />
+          </span>
+        </div>
 
-      <div className={styles.quick} role="group" aria-label={t('tab.more')}>
-        {QUICK_LINKS.map((link) => (
-          <Chip
-            key={link.route}
-            icon={link.icon}
-            onClick={() => {
-              go(link.route);
+        <div className={styles.lastNight}>
+          <LastNight
+            onOpen={() => {
+              go('stats');
             }}
-            testId={`quick-${link.route}`}
-          >
-            {link.label}
-          </Chip>
-        ))}
+          />
+        </div>
+
+        <div className={styles.rows}>
+          {ROWS.map((row, index) => (
+            <div key={row.route} style={vars({ '--i': String(index) })}>
+              <MenuRow
+                title={row.title}
+                subtitle={row.subtitle}
+                icon={row.icon}
+                tone={row.tone}
+                onClick={() => {
+                  go(row.route === 'play' ? startRoute : row.route);
+                }}
+                art={
+                  row.art === 'self' ? (
+                    <RaccoonMark characterId={profile.characterId} size={48} />
+                  ) : row.art === 'freeloader' ? (
+                    <RaccoonMark characterId="freeloader" size={48} />
+                  ) : (
+                    <span className={styles.glyph}>{row.art}</span>
+                  )
+                }
+                testId={`menu-${row.route}`}
+              />
+            </div>
+          ))}
+        </div>
+
+        {/* The hotbar: every other door, one square key each, all in sight. */}
+        <div className={styles.quick} role="group" aria-label={t('tab.more')}>
+          {QUICK_LINKS.map((link) => (
+            <HotKey
+              key={link.route}
+              icon={link.icon}
+              label={link.label}
+              onClick={() => {
+                go(link.route);
+              }}
+              testId={`quick-${link.route}`}
+            />
+          ))}
+        </div>
       </div>
     </Screen>
   );

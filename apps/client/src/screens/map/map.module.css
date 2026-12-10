@@ -7,6 +7,21 @@
  * in the rows underneath.
  */
 
+/* The two ends of a journey, on one line. */
+.journeyEnds {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  margin: 0 0 var(--s-2);
+  font-family: var(--font-display);
+  font-size: var(--t-small);
+  color: var(--c-cream-soft);
+}
+
+.journeyTo {
+  color: var(--c-gold);
+}
+
 .note {
   font-size: var(--t-small);
   color: var(--c-cream-soft);
@@ -22,7 +37,10 @@
   margin: var(--s-3) 0 var(--s-2);
   border: var(--outline-w) solid var(--c-night-edge);
   border-radius: var(--radius-m);
-  background: var(--c-night-deep);
+  /* Water, with a quiet grain on it, so the land has something to be on. */
+  background:
+    repeating-linear-gradient(135deg, transparent 0 14px, var(--c-plan-water-line) 14px 15px),
+    var(--c-plan-water);
   touch-action: manipulation;
 }
 
@@ -119,6 +137,35 @@
   pointer-events: none;
 }
 
+/*
+ * The pin itself: gold where you are, cream where you are aiming, and ink
+ * everywhere else. Ink because the land it stands on is one of six tints
+ * and three of them are within a hair of the panel colour — a pin the
+ * colour of its own ground is not a pin.
+ */
+.planPin {
+  fill: var(--c-ink);
+  stroke: var(--c-cream);
+  transition:
+    fill 160ms ease-in-out,
+    stroke 160ms ease-in-out;
+}
+
+.planPinHere {
+  fill: var(--c-gold);
+  stroke: var(--c-ink);
+}
+
+.planPinPicked {
+  fill: var(--c-cream);
+  stroke: var(--c-ink);
+}
+
+.planPinHere + .planNumber,
+.planPinPicked + .planNumber {
+  fill: var(--c-ink);
+}
+
 .planNumber {
   fill: var(--c-cream);
   font-family: var(--font-display);
@@ -127,13 +174,15 @@
   pointer-events: none;
 }
 
-.planNumberCorner {
-  text-anchor: start;
-}
-
 .planName {
-  fill: var(--c-cream-soft);
+  fill: var(--c-cream);
+  /* Written on the land, so it carries its own dark edge to stay legible
+     wherever it falls. */
+  stroke: var(--c-plan-water);
+  paint-order: stroke;
+  stroke-linejoin: round;
   font-family: var(--font-text);
+  font-weight: 700;
   text-anchor: middle;
   pointer-events: none;
 }
@@ -218,7 +267,16 @@
   flex: 1 1 auto;
 }
 
-@media (min-width: 420px) {
+/*
+ * One row per choice once there is width for it.
+ *
+ * The height is in the query because the Map is a `split` screen, and on a
+ * phone held sideways `split` halves the width the viewport reports: 844px
+ * became a 340px column, the Go button took its own end of the row, and
+ * "Two doors, a draught" came out one word per line. Short and wide keeps
+ * the button on its own row under the text.
+ */
+@media (min-width: 420px) and (min-height: 561px) {
   .choice {
     grid-template-columns: auto minmax(0, 1fr) auto auto;
     grid-template-areas: 'icon text fare go';
@@ -240,7 +298,7 @@
   border-radius: var(--radius-m);
   font-size: var(--t-small);
   color: var(--c-cream);
-  background: rgb(186 68 51 / 18%);
+  background: color-mix(in srgb, var(--c-coral-fill) 18%, transparent);
 }
 
 .sheetActions {
@@ -285,4 +343,128 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--s-2);
+}
+
+/* --- the head-count ----------------------------------------------------- */
+
+/*
+ * How many raccoons are in a place. A gold chip rather than a bare number,
+ * so it reads as a fact about the place and not as part of its name.
+ */
+.heads {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-1);
+  padding: 2px var(--s-2);
+  border: 2px solid var(--c-ink);
+  border-radius: var(--radius-pill);
+  background: var(--c-gold);
+  color: var(--c-ink);
+  font-family: var(--font-display);
+  font-size: var(--t-small);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* --- a building, in section --------------------------------------------- */
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  margin: var(--s-3) 0 var(--s-2);
+  list-style: none;
+}
+
+/*
+ * One floor. The band is as tall as a thumb and carries the floor's name,
+ * its line and its head-count, so the whole building reads top to bottom
+ * without opening anything.
+ */
+.band {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    'name heads'
+    'line heads';
+  align-items: center;
+  gap: 0 var(--s-3);
+  width: 100%;
+  min-height: 56px;
+  padding: var(--s-2) var(--s-3);
+  border: var(--outline-w) solid var(--c-night-edge);
+  border-radius: var(--radius-m);
+  background: var(--c-night-lift);
+  text-align: left;
+  transition:
+    background var(--dur-fast) var(--ease),
+    border-color var(--dur-fast) var(--ease),
+    transform var(--dur-instant) var(--ease);
+}
+
+@media (hover: hover) {
+  .band:hover {
+    background: var(--c-night-rise);
+  }
+}
+
+.band:active {
+  transform: translateY(2px);
+}
+
+.band:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.bandName {
+  grid-area: name;
+  font-family: var(--font-display);
+  font-size: var(--t-body);
+  font-weight: 700;
+  color: var(--c-cream);
+}
+
+.bandLine {
+  grid-area: line;
+  overflow: hidden;
+  font-size: var(--t-small);
+  color: var(--c-cream-soft);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bandHeads {
+  grid-area: heads;
+}
+
+/* The floor you are standing on. Gold, like every "you" mark in the game. */
+.bandHere {
+  border-color: var(--c-gold);
+  background: color-mix(in srgb, var(--c-gold) 14%, var(--c-night-lift));
+}
+
+.bandPicked {
+  border-color: var(--c-cream);
+}
+
+/* Not open: drawn, named, and not offered. Never hidden behind a tile. */
+.bandShut {
+  border-style: dashed;
+  border-color: var(--c-night-line);
+  background: var(--c-night-deep);
+}
+
+/* The head-count as it is drawn on a plan: a gold disc over the place. */
+.headsDot {
+  fill: var(--c-gold);
+  stroke: var(--c-ink);
+}
+
+.headsCount {
+  fill: var(--c-ink);
+  font-family: var(--font-display);
+  font-weight: 700;
+  text-anchor: middle;
+  pointer-events: none;
 }

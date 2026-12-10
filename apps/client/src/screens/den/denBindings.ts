@@ -24,7 +24,6 @@ import {
   REACH_CHOICES,
   STICK_SIDES,
   TEXT_SIZES,
-  THEME_CHOICES,
   type Settings,
 } from '../../state/profile.ts';
 
@@ -76,14 +75,6 @@ function same<T extends string>(ids: readonly T[]): Readonly<Record<string, stri
 }
 
 export const CHOICE_BINDINGS: Readonly<Record<string, ChoiceBinding>> = {
-  theme: {
-    key: 'theme',
-    values: same(THEME_CHOICES),
-    apply: (set, id) => {
-      const value = THEME_CHOICES.find((choice) => choice === id);
-      if (value !== undefined) set('theme', value);
-    },
-  },
   textSize: {
     key: 'textSize',
     values: same(TEXT_SIZES),

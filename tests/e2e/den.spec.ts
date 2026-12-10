@@ -39,7 +39,6 @@ const SEEDED_PROFILE = {
     textSize: 'regular',
     stickSide: 'left',
     highContrast: false,
-    theme: 'night',
     music: true,
     sound: true,
     nameplates: true,
@@ -94,11 +93,6 @@ async function seed(page: Page, profile: object = SEEDED_PROFILE, days: object[]
   );
 }
 
-/** What the browser actually painted, so a token swap can be proved. */
-async function paintedBackground(page: Page): Promise<string> {
-  return page.evaluate<string>('getComputedStyle(document.body).backgroundColor');
-}
-
 async function rootFontSize(page: Page): Promise<string> {
   return page.evaluate<string>('getComputedStyle(document.documentElement).fontSize');
 }
@@ -132,23 +126,6 @@ test.describe('the Den', () => {
 
     const after = await rootFontSize(page);
     expect(parseFloat(after)).toBeGreaterThan(parseFloat(before));
-  });
-
-  test('light changes the colours on screen, both ways', async ({ page }) => {
-    await seed(page);
-    await page.goto('/#den');
-    await expect(page.getByTestId('den-screen')).toBeVisible();
-    const night = await paintedBackground(page);
-
-    await page.getByTestId('den-choice-theme').click();
-    await page.getByTestId('den-option-theme-day').click();
-    await expect(page.getByTestId('den-choice-theme-value')).toHaveText('Always day');
-    const day = await paintedBackground(page);
-    expect(day).not.toBe(night);
-
-    await page.getByTestId('den-choice-theme').click();
-    await page.getByTestId('den-option-theme-night').click();
-    expect(await paintedBackground(page)).toBe(night);
   });
 
   test('refuses a handle the wallet could not reach, and keeps a good one', async ({ page }) => {
@@ -255,13 +232,6 @@ test.describe('the Den, at every size', () => {
     // The Den draws the live raccoon: the model has to land before the shutter.
     await page.waitForTimeout(4000);
     await page.screenshot({ path: `${OUT}/den-${size}.png`, fullPage: true });
-
-    await page.getByTestId('den-choice-theme').click();
-    await page.getByTestId('den-option-theme-day').click();
-    await page.waitForTimeout(600);
-    await page.screenshot({ path: `${OUT}/den-day-${size}.png`, fullPage: true });
-    await page.getByTestId('den-choice-theme').click();
-    await page.getByTestId('den-option-theme-night').click();
 
     await page.getByTestId('den-choice-quality').click();
     await expect(page.getByTestId('den-picker-quality')).toBeVisible();

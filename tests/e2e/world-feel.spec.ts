@@ -19,7 +19,8 @@
 
 import { mkdir, writeFile } from 'node:fs/promises';
 import { test, expect, type Page } from '@playwright/test';
-import { walkTo, where } from './helpers/walk';
+import { walkTo, where, type Where } from './helpers/walk';
+import { inReach, takeWay } from './helpers/go';
 
 const OUT = 'docs/screens/world';
 
@@ -146,23 +147,37 @@ test.describe('the world, as he would see it', () => {
     await mkdir(OUT, { recursive: true });
     await openFlat(page);
 
+    /*
+     * Walk until the pill is in reach, in up to three passes.
+     *
+     * One pass was flaky on three screens out of five: the landing's own
+     * metres are not the flat's, `walkTo` gives up rather than hanging when
+     * it cannot close the gap, and the stair pill was then simply not
+     * there. Each pass re-reads where he actually is and aims again, which
+     * is what a player does when they overshoot a door.
+     */
+    const reach = async (portalId: string, target: Where): Promise<void> => {
+      for (let pass = 0; pass < 3; pass += 1) {
+        await walkTo(page, target, 0.8, 60);
+        if (await inReach(page, portalId)) return;
+        await page.waitForTimeout(500);
+      }
+    };
+
     const take = async (portalId: string, arrives: string): Promise<void> => {
-      const pill = page.getByTestId(`portal-${portalId}`);
-      await expect(pill).toBeVisible({ timeout: 30_000 });
-      await pill.click();
+      await takeWay(page, portalId);
       await expect
-        .poll(
-          async () => page.getAttribute('[data-testid=play-screen]', 'data-place'),
-          { timeout: 30_000 },
-        )
+        .poll(async () => page.getAttribute('[data-testid=play-screen]', 'data-place'), {
+          timeout: 30_000,
+        })
         .toBe(arrives);
       await page.waitForTimeout(1200);
     };
 
     await take('flat-out', PLACE.thirdFloor);
-    await walkTo(page, WHERE.stairThird, 0.8, 90);
+    await reach('third-stair-down', WHERE.stairThird);
     await take('third-stair-down', PLACE.groundFloor);
-    await walkTo(page, WHERE.streetDoor, 0.8, 90);
+    await reach('ground-street', WHERE.streetDoor);
     await take('ground-street', PLACE.street);
     await page.waitForTimeout(2500);
 

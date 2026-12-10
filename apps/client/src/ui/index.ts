@@ -11,14 +11,17 @@ export { AlertCard, type AlertCardProps } from './AlertCard.tsx';
 export { Avatar, type AvatarProps } from './Avatar.tsx';
 export { Badge, type BadgeProps, type BadgeTone } from './Badge.tsx';
 export { Button, type ButtonProps, type ButtonSize, type ButtonVariant } from './Button.tsx';
+export { ChipIcon, type ChipIconProps } from './ChipIcon.tsx';
 export { ChoiceButton, type ChoiceButtonProps } from './ChoiceButton.tsx';
 export { Chip, type ChipProps } from './Chip.tsx';
 export { CoachMark, type CoachAnchor, type CoachMarkProps } from './CoachMark.tsx';
 export { CoinChip, type CoinChipProps } from './CoinChip.tsx';
 export { EmptyState, type EmptyStateProps } from './EmptyState.tsx';
 export { ErrorBoundary, type ErrorBoundaryProps } from './ErrorBoundary.tsx';
+export { FailureState, type FailureStateProps } from './FailureState.tsx';
 export { Field, type FieldProps } from './Field.tsx';
 export { IconButton, type IconButtonProps, type IconButtonTone } from './IconButton.tsx';
+export { HotKey, type HotKeyProps } from './HotKey.tsx';
 export { MenuRow, type MenuRowProps, type MenuRowTone } from './MenuRow.tsx';
 export { Meter, type MeterProps, type MeterTone } from './Meter.tsx';
 export { Modal, type ModalProps } from './Modal.tsx';
@@ -42,6 +45,7 @@ export {
 export { QuestCard, type QuestCardProps } from './QuestCard.tsx';
 export { RaccoonMark, type RaccoonMarkProps } from './RaccoonMark.tsx';
 export { RadialMenu, type RadialAction, type RadialMenuProps } from './RadialMenu.tsx';
+export { ReactionMark, type ReactionMarkProps } from './ReactionMark.tsx';
 export { Screen, type ScreenProps } from './Screen.tsx';
 export {
   SegmentedControl,
@@ -71,7 +75,17 @@ export {
 } from './haptics.ts';
 export { useCountUp } from './useCountUp.ts';
 export { useFlashOnChange, type FlashDirection } from './useFlashOnChange.ts';
-export { ROOM_QUERY, useIsRoomy, useIsWide, useMediaQuery, WIDE_QUERY } from './useMediaQuery.ts';
+export {
+  ROOM_QUERY,
+  SHORT_QUERY,
+  UPRIGHT_QUERY,
+  useIsRoomy,
+  useIsShort,
+  useIsUpright,
+  useIsWide,
+  useMediaQuery,
+  WIDE_QUERY,
+} from './useMediaQuery.ts';
 export { prefersReducedMotion, useReducedMotion } from './useReducedMotion.ts';
 export { usePresence, type Presence, type PresenceState } from './usePresence.ts';
 export { vars } from './style.ts';

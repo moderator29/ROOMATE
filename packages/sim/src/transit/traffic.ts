@@ -189,7 +189,7 @@ const PLACEHOLDER: TrafficVehicle = {
   laneId: '',
   alongM: 0,
   speedMps: 0,
-  kindId: 'runabout',
+  kindId: 'compact',
   colour: '#000000',
   holdSeconds: 0,
 };

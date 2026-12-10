@@ -11,13 +11,15 @@
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { useAnimations, useGLTF } from '@react-three/drei';
-import { MathUtils, Mesh, type AnimationAction, type Group } from 'three';
+import { MathUtils, Mesh, Vector3, type AnimationAction, type Group, type Object3D } from 'three';
 import { clone as cloneSkeleton } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import {
+  BODY_FEEL,
   DEFAULT_BUILD,
   MOVEMENT,
   PALETTE,
   REST,
+  LOOK_SCALE,
   STAGE_FACING,
   clampBuild,
   getCharacter,
@@ -30,22 +32,18 @@ import {
   measureNormalisation,
 } from './normaliseCharacter.ts';
 import { ROOM_ENV_INTENSITY, createRoomEnvironment } from './lighting/roomEnvironment.ts';
+import { debugEnabled, perfStats } from '../perf/stats.ts';
 import { tuneCharacterMaterials } from './studio/characterMaterial.ts';
-import { applyPose, resolvePose } from './studio/idlePose.ts';
+import { applyPose, findBone, resolvePose } from './studio/idlePose.ts';
+import { holdFor, holdTime } from './studio/restClip.ts';
 import { applyGesture, gestureEnvelope, resolveGestures } from './studio/gesturePose.ts';
+import { gaitForSpeed, poseGait, type Pose } from './gait.ts';
 import type { Gesture, RestFrame } from '@roomate/sim';
 import type { AnimHint, GestureKind, Outfit } from '@roomate/content';
 import { WornItems } from './WornItems.tsx';
 import { CarriedThing } from './CarriedThing.tsx';
-
-export type Gait = 'idle' | 'walk' | 'run';
-
-/**
- * A clip the rig can play: the three locomotion gaits, plus the action poses
- * the interaction catalogue names in its `anim` field. The action names are
- * `AnimHint` exactly, so a hint is a clip name with no lookup table.
- */
-export type Pose = Gait | AnimHint;
+import { applyLife, createLifeState, resolveLifeRig } from './motionLife.ts';
+import { ClipPose } from './clipPose.ts';
 
 /** Frames to let the mixer pose the skeleton before measuring it. */
 const SEAT_AFTER_FRAMES = 3;
@@ -92,59 +90,6 @@ export interface Motion {
 
 export type MotionRef = { readonly current: Motion };
 
-/**
- * Which clip a given speed should be playing.
- *
- * The thresholds have a dead band round them, because a stick held near the
- * run tilt sits exactly on the boundary and the raccoon flickered between
- * walk and run several times a second. `from` is the gait already playing:
- * it takes a little more speed to break into a run than it does to keep one.
- */
-export function gaitForSpeed(speed: number, from: Gait = 'idle'): Gait {
-  const stopping = from !== 'idle';
-  if (speed < (stopping ? GAIT.stop : GAIT.start)) return 'idle';
-  const run = (MOVEMENT.walkSpeed + MOVEMENT.runSpeed) / 2;
-  const threshold = from === 'run' ? run - GAIT.runHysteresis : run + GAIT.runHysteresis;
-  return speed > threshold ? 'run' : 'walk';
-}
-
-/**
- * The gait a pose counts as for hysteresis. An action pose is something you
- * do standing still, so it reads as an idle to `gaitForSpeed`.
- */
-export function poseGait(pose: Pose): Gait {
-  return pose === 'walk' || pose === 'run' ? pose : 'idle';
-}
-
-/**
- * Game feel on the raccoon: the lean and the dead bands that keep a gait
- * from flickering. Tuning, and so really `packages/content` material; that
- * package belongs to another agent this pass, so these are named here and
- * flagged in the report. Seconds, metres a second and radians.
- */
-const GAIT = {
-  /** Speed at which a standing raccoon starts to walk, and stops again. */
-  start: 0.12,
-  stop: 0.06,
-  /** Dead band either side of the walk-to-run threshold. */
-  runHysteresis: 0.35,
-} as const;
-
-const STANCE = {
-  /** How fast the standing stance fades in and out, in reciprocal seconds. */
-  fade: 8,
-} as const;
-
-const LEAN = {
-  /** Radians of forward lean at full sprint, and into a hard turn. */
-  pitchAtRun: 0.1,
-  rollAtTurn: 0.085,
-  /** Turn rate, in radians a second, that counts as a hard turn. */
-  turnForFullRoll: 5,
-  /** How fast the lean itself follows, in reciprocal seconds. */
-  damping: 7,
-} as const;
-
 function CapsuleRig({ characterId }: { readonly characterId: CharacterId }): React.JSX.Element {
   const character = getCharacter(characterId);
   const colour = character?.furColour ?? PALETTE.woodWarm;
@@ -167,10 +112,13 @@ function GlbRig({
   url,
   motion,
   characterId,
+  measured = false,
 }: {
   readonly url: string;
   readonly motion: MotionRef;
   readonly characterId: CharacterId;
+  /** Write this raccoon's spine angle to the debug read-out. See `tiltOf`. */
+  readonly measured?: boolean;
 }): React.JSX.Element {
   const wrapper = useRef<Group>(null);
   const lean = useRef<Group>(null);
@@ -185,6 +133,18 @@ function GlbRig({
    * How much of the standing stance is in force, 0 to 1. See `STANCE` below.
    */
   const stance = useRef(0);
+  /**
+   * How much of the spine stabiliser is in force, 0 to 1.
+   *
+   * Separate from `stance` because it does a different job: the stance is a
+   * standing pose and gets out of an action clip's way, while this cancels a
+   * baked turn that every generated clip carries, the `sit` clip included.
+   * Tied together, sitting down let the body spin on the chair without ever
+   * stopping.
+   */
+  const spineHold = useRef(0);
+  /** Seconds the current held pose has been held. See `holdFor`. */
+  const held = useRef(0);
 
   // Each raccoon needs its own copy of the scene graph, or two players
   // sharing a character would share one skeleton and animate as one.
@@ -194,6 +154,39 @@ function GlbRig({
   const scene = useMemo(() => cloneSkeleton(gltf.scene), [gltf.scene]);
   const pose = useMemo(() => resolvePose(scene, characterId), [scene, characterId]);
   const gestures = useMemo(() => resolveGestures(scene), [scene]);
+  /*
+   * Breath, weight, a look round and arms that swing, over whatever clip is
+   * playing: the founder's word for every raccoon on 9 December was stiff.
+   * See `motionLife.ts`.
+   */
+  const lifeRig = useMemo(
+    () => resolveLifeRig(scene, scene, LOOK_SCALE[characterId] ?? 1),
+    [scene, characterId],
+  );
+  const clipPose = useMemo(() => new ClipPose(scene), [scene]);
+  const life = useRef(createLifeState(characterId.length * 7919));
+  /*
+   * The two bones the debug read-out's spine angle is measured between, or
+   * null for every raccoon but the player's and whenever the read-out is
+   * off. Looked up once: a per-frame search of the skeleton for a number
+   * nothing in the game reads would be a cost paid by every player.
+   */
+  const spine = useMemo(() => {
+    if (!measured || !debugEnabled()) return null;
+    const hips = findBone(scene, 'mixamorig:Hips');
+    const head = findBone(scene, 'mixamorig:Head');
+    /*
+     * The feet as well as the spine, because the founder's complaint about
+     * the chair was not about the spine: *"is leg is on top the chair not
+     * sitting down"*. Where a seated raccoon's hips and his toes are, in
+     * metres off the floor, is the only reading that answers it — a brown
+     * shape on a white chair proves nothing from the flat's camera.
+     */
+    const toes = ['mixamorig:LeftToeBase', 'mixamorig:RightToeBase']
+      .map((name) => findBone(scene, name))
+      .filter((bone): bone is Object3D => bone !== undefined);
+    return hips && head ? { hips, head, toes } : null;
+  }, [measured, scene]);
   /** The gesture being drawn, and how far through it the rig is, in seconds. */
   const gesture = useRef<{
     kind: GestureKind;
@@ -294,10 +287,28 @@ function GlbRig({
     if (seated.current) {
       // The standing stabiliser is authored for the idle pose. An action clip
       // poses the whole body itself, so the stance fades out of its way.
-      const wanted = speed < GAIT.start && motion.current.action === null ? 1 : 0;
-      stance.current += (wanted - stance.current) * (1 - Math.exp(-STANCE.fade * delta));
-      applyPose(pose, stance.current);
+      const wanted = speed < BODY_FEEL.gaitStart && motion.current.action === null ? 1 : 0;
+      stance.current += (wanted - stance.current) * (1 - Math.exp(-BODY_FEEL.stanceFade * delta));
+      /*
+       * The stabiliser stays on through an action, and only a walk takes it
+       * off. A clip that poses the body is a reason to drop the standing
+       * stance; it is not a reason to let the hips' baked turn walk him
+       * round, which is precisely what a seated raccoon did — he rotated on
+       * the chair and never stopped.
+       */
+      const spineWanted = speed < BODY_FEEL.gaitStart ? 1 : 0;
+      spineHold.current +=
+        (spineWanted - spineHold.current) * (1 - Math.exp(-BODY_FEEL.stanceFade * delta));
+      clipPose.take();
+      applyPose(pose, stance.current, spineHold.current);
       drawGesture(delta);
+      const lift = applyLife(lifeRig, life.current, {
+        delta,
+        speed,
+        moving: MathUtils.clamp(speed / MOVEMENT.walkSpeed, 0, 1),
+      });
+      clipPose.keep();
+      if (lean.current) lean.current.position.y = lift;
     }
 
     const gait = gaitForSpeed(speed, poseGait(current.current));
@@ -313,6 +324,7 @@ function GlbRig({
         if (from) to.crossFadeFrom(from, MOVEMENT.blendMs / 1000, false);
       }
       current.current = want;
+      held.current = 0;
     }
 
     // Match the clip's pace to the real speed so the feet do not skate.
@@ -327,6 +339,24 @@ function GlbRig({
             : 0;
       const [min, max] = MOVEMENT.clipRateRange;
       playing.timeScale = authored > 0 ? MathUtils.clamp(speed / authored, min, max) : 1;
+
+      /*
+       * A pose you hold is not a clip you play. The generated `sit` is the
+       * whole action — lower, fold most of the way to the floor, shift
+       * about, come back up — and run end to end under a card that says
+       * "Sit Down" it spends most of its length pitched far enough forward
+       * to read as lying across the cushions. `holdFor` names the span of
+       * it where the raccoon is sitting up; the mixer is taken off the
+       * clock and that span is walked round instead.
+       */
+      const hold = holdFor(current.current);
+      if (hold === undefined) {
+        held.current = 0;
+      } else {
+        held.current += delta;
+        playing.timeScale = 0;
+        playing.time = holdTime(held.current, hold, playing.getClip().duration);
+      }
     }
 
     // Weight. He leans into the run and banks into a turn, and both settle
@@ -336,22 +366,34 @@ function GlbRig({
       // Give back the turn the stance costs, in step with it: the stabiliser
       // parks the body on the rest pose, which this rig authored facing away
       // from the camera, so the correction fades in exactly as the stance does.
-      body.rotation.y = (STAGE_FACING[characterId] ?? 0) * stance.current;
+      body.rotation.y = (STAGE_FACING[characterId] ?? 0) * spineHold.current;
       const turn = delta > 0 ? shortestTurn(lastFacing.current, motion.current.facing) / delta : 0;
       lastFacing.current = motion.current.facing;
       const drive = MathUtils.clamp(speed / MOVEMENT.runSpeed, 0, 1);
-      const bank = MathUtils.clamp(turn / LEAN.turnForFullRoll, -1, 1) * drive;
+      const bank = MathUtils.clamp(turn / BODY_FEEL.turnForFullRoll, -1, 1) * drive;
       body.rotation.x = MathUtils.damp(
         body.rotation.x,
-        drive * LEAN.pitchAtRun,
-        LEAN.damping,
+        drive * BODY_FEEL.leanPitchAtRun,
+        BODY_FEEL.leanDamping,
         delta,
       );
       body.rotation.z = MathUtils.damp(
         body.rotation.z,
-        bank * LEAN.rollAtTurn,
-        LEAN.damping,
+        bank * BODY_FEEL.leanRollAtTurn,
+        BODY_FEEL.leanDamping,
         delta,
+      );
+    }
+
+    if (spine) {
+      perfStats.bodyTiltDeg = tiltOf(spine.hips, spine.head);
+      perfStats.bodyPose = current.current;
+      perfStats.bodyHipY = worldY(spine.hips);
+      /* The hips stand in for a rig with no toe bones, so the read-out is
+         always a height off the floor and never an infinity. */
+      perfStats.bodyToeY = spine.toes.reduce(
+        (lowest, toe) => Math.min(lowest, worldY(toe)),
+        worldY(spine.hips),
       );
     }
   });
@@ -361,6 +403,33 @@ function GlbRig({
       <primitive ref={wrapper} object={scene} />
     </group>
   );
+}
+
+const fromBone = new Vector3();
+const toBone = new Vector3();
+const atBone = new Vector3();
+
+/** How high off the floor a bone ended up, in metres, after everything. */
+function worldY(bone: Object3D): number {
+  bone.getWorldPosition(atBone);
+  return atBone.y;
+}
+
+/**
+ * How far off vertical a raccoon's spine is, in degrees.
+ *
+ * Read off the posed skeleton after the mixer, the stance and the gesture
+ * have all had their say, so it is the body the renderer drew and not the
+ * body the clip asked for. Standing or sitting up it is small; folded
+ * forward over the arm of the sofa it is not.
+ */
+function tiltOf(hips: Object3D, head: Object3D): number {
+  hips.getWorldPosition(fromBone);
+  head.getWorldPosition(toBone);
+  const up = toBone.sub(fromBone);
+  const length = up.length();
+  if (length <= 0) return 0;
+  return (Math.acos(MathUtils.clamp(up.y / length, -1, 1)) * 180) / Math.PI;
 }
 
 /** The signed angle from `a` to `b`, never the long way round. */
@@ -498,7 +567,12 @@ export function CharacterRig({
       <group ref={seat} scale={scale}>
         <Suspense fallback={<CapsuleRig characterId={characterId} />}>
           {model ? (
-            <GlbRig url={model} motion={motion} characterId={characterId} />
+            <GlbRig
+              url={model}
+              motion={motion}
+              characterId={characterId}
+              measured={body !== undefined}
+            />
           ) : (
             <CapsuleRig characterId={characterId} />
           )}
@@ -511,7 +585,7 @@ export function CharacterRig({
           bought a second ago is on the head while the model is still loading
           rather than appearing a beat later than the receipt said it would.
         */}
-        {worn === undefined || !mounted ? null : <WornItems outfit={worn} root={seat.current} />}
+        {worn === undefined || !mounted ? null : <WornItems outfit={worn} characterId={characterId} root={seat.current} />}
         {carrying === undefined || carrying.length === 0 || !mounted ? null : (
           <CarriedThing root={seat.current} lines={carrying} />
         )}

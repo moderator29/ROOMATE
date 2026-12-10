@@ -533,6 +533,78 @@ const RECIPES: readonly Recipe[] = [
       };
     })(),
   },
+  {
+    /*
+     * The street itself, which had no sound at all: `Footsteps` and
+     * `RoomTone` are mounted inside the flat, so walking out of the front
+     * door took the player from a room with air in it to silence.
+     *
+     * Not a crowd and not traffic — both of those are events, and a bed that
+     * contains an event is a bed you notice. This is the floor under them:
+     * far-off tyres on tarmac as a slow swell of low noise, the hum a city
+     * makes at a distance, and a thin band of air above it. It is played at
+     * a gain that follows the hour's own crowd share, so the same eight
+     * seconds are four in the morning and one in the afternoon.
+     *
+     * Eight seconds, seamless, and 40k mono like the other beds: about
+     * forty kilobytes.
+     */
+    id: 'tone-street',
+    seconds: 8,
+    seed: 214,
+    bitrate: '40k',
+    seamless: true,
+    shape: (() => {
+      const tyres = lowPass(220);
+      const air = lowPass(3000);
+      const body = lowPass(700);
+      return (t: number, random: () => number): number => {
+        const noise = random() * 2 - 1;
+        /* Two swells that do not divide into each other: nothing pulses. */
+        const near = 0.55 + 0.45 * (0.5 + 0.5 * sine(t, 0.125));
+        const far = 0.7 + 0.3 * (0.5 + 0.5 * sine(t, 0.375));
+        const road = tyres(noise) * 1.7 * near;
+        const hum = (sine(t, 50) * 0.1 + sine(t, 75) * 0.05) * far;
+        const sheen = (air(noise) - body(noise)) * 0.1;
+        return (road + hum + sheen) * 0.5;
+      };
+    })(),
+  },
+  {
+    /*
+     * Rain on a street, for the weather the simulation has been running
+     * end to end for days and that nothing has ever made a sound.
+     *
+     * Rain is not one noise: it is a hiss of drops too small and too many
+     * to count, a lower rush where it is running off something, and the
+     * odd fatter drop landing on an awning. So: a bright band for the
+     * hiss, a dark band for the gutter, and a sparse click that falls at
+     * a rate that does not divide into the loop, which is what stops the
+     * ear finding the seam.
+     */
+    id: 'tone-rain',
+    seconds: 8,
+    seed: 331,
+    bitrate: '40k',
+    seamless: true,
+    shape: (() => {
+      const hiss = lowPass(5200);
+      const dull = lowPass(1400);
+      const gutter = lowPass(260);
+      const drop = lowPass(2600);
+      return (t: number, random: () => number): number => {
+        const noise = random() * 2 - 1;
+        /* Two swells that do not divide into each other: nothing pulses. */
+        const squall = 0.78 + 0.22 * (0.5 + 0.5 * sine(t, 0.125));
+        const sheet = (hiss(noise) - dull(noise)) * 2.6 * squall;
+        const rush = gutter(noise) * 1.1;
+        /* A fatter drop now and then, on an awning rather than the road. */
+        const hit = random() < 0.0016 ? 1 : 0;
+        const splash = drop(hit * (random() * 2 - 1)) * 2.2;
+        return (sheet + rush + splash) * 0.5;
+      };
+    })(),
+  },
 ];
 
 function main(): void {

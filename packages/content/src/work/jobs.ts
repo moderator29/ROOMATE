@@ -67,6 +67,32 @@ export const WORK = {
   missDockMinor: coins(40),
 } as const;
 
+/**
+ * Standing at a site: what turning up over and over is worth.
+ *
+ * The founder's ask was a pay rise for a rung climbed, and the honest
+ * version of that is the one every real job has — the people who know you
+ * pay you more than the people who do not. Standing is counted per site,
+ * not across the city, so it is a reason to go back to the same employer
+ * rather than a number that rises whatever you do.
+ *
+ * The rise is whole percentage points on the same ladder every other share
+ * uses, so a payslip still adds up to exactly what the Jar gains. Four
+ * rungs at five shifts each: the top is twenty shifts at one site, which is
+ * a fortnight of going back, and it pays a fifth more than the first day.
+ */
+export const STANDING = {
+  /** Shifts at one site before the next rung. */
+  shiftsPerRung: 5,
+  /** Added to the pay share for each rung above the first. */
+  risePctPerRung: 7,
+  /**
+   * What each rung is called, bottom first. A rung is a word the employer
+   * would use, not a grade: nobody is told they are at level three.
+   */
+  rungs: ['New here', 'Known', 'Trusted', 'Old hand'] as const,
+} as const;
+
 /** The trades, which decide what the beats of a shift look like. */
 export type WorkKindId = 'haul' | 'sort' | 'counter' | 'repair' | 'press' | 'floor';
 

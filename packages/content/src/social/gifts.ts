@@ -101,6 +101,7 @@ export const REPORT_REASONS = [
   { id: 'pressure', label: 'Pressuring me to send coins' },
   { id: 'spam', label: 'Saying the same thing over and over' },
   { id: 'name', label: 'Their name is offensive' },
+  { id: 'unkind', label: 'Said something unkind' },
   { id: 'other', label: 'Something else' },
 ] as const;
 

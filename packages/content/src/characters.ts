@@ -91,6 +91,12 @@ export interface CharacterDef {
   readonly playable: boolean;
   /** The character's own height and build, before the player edits them. */
   readonly build: CharacterBuild;
+  /**
+   * Whether the approved art already has glasses or shades on his face.
+   * Worn eyewear cannot sit over eyewear that is part of the mesh — it ends
+   * up on his forehead — so the creator never offers it to him.
+   */
+  readonly ownEyewear: boolean;
 }
 
 export const CHARACTERS: readonly CharacterDef[] = [
@@ -104,6 +110,7 @@ export const CHARACTERS: readonly CharacterDef[] = [
     playable: true,
     // The Boss carries himself bigger than everyone else in the flat.
     build: { height: 1.06, girth: 1.08 },
+    ownEyewear: true,
   },
   {
     id: 'billpayer',
@@ -115,6 +122,7 @@ export const CHARACTERS: readonly CharacterDef[] = [
     playable: true,
     // Lean and upright: the one who stands straight at the rent meeting.
     build: { height: 1.04, girth: 0.93 },
+    ownEyewear: false,
   },
   {
     id: 'freeloader',
@@ -126,49 +134,54 @@ export const CHARACTERS: readonly CharacterDef[] = [
     playable: true,
     // Shorter and heavier, which is what living off other people's food does.
     build: { height: 0.94, girth: 1.1 },
+    ownEyewear: true,
   },
   {
     id: 'landlord',
     name: 'The Landlord',
     tagline: 'Knocks on rent day. Never on any other.',
-    model: null,
+    model: '/assets/raccoon/landlord.glb',
     furColour: '#7d7a78',
     accentColour: '#8d3b34',
     playable: false,
     build: { height: 1.02, girth: 1.02 },
+    ownEyewear: false,
   },
   {
     id: 'cryptodegen',
     name: 'The Crypto Degen',
     tagline: 'Up all night. Down every morning.',
-    model: null,
+    model: '/assets/raccoon/cryptodegen.glb',
     furColour: '#584342',
     accentColour: '#4ba14c',
     playable: true,
     // Wiry and restless: a tracksuit with nobody much inside it.
     build: { height: 0.99, girth: 0.97 },
+    ownEyewear: true,
   },
   {
     id: 'nightowl',
     name: 'The Night Owl',
     tagline: 'Awake at four. Useless at ten.',
-    model: null,
+    model: '/assets/raccoon/nightowl.glb',
     furColour: '#997e81',
     accentColour: '#363252',
     playable: true,
     // Short and soft, folded into a hoodie two sizes too big.
     build: { height: 0.94, girth: 1.03 },
+    ownEyewear: true,
   },
   {
     id: 'gymbro',
     name: 'The Gym Bro',
     tagline: 'Lifts the sofa. Never the dishes.',
-    model: null,
+    model: '/assets/raccoon/gymbro.glb',
     furColour: '#8e4326',
     accentColour: '#db5c41',
     playable: true,
     // The broadest shoulders in the building, and he knows it.
     build: { height: 1.06, girth: 1.16 },
+    ownEyewear: true,
   },
   {
     id: 'rider',
@@ -177,9 +190,10 @@ export const CHARACTERS: readonly CharacterDef[] = [
     model: '/assets/raccoon/rider.glb',
     furColour: '#bf5523',
     accentColour: '#50b844',
-    playable: false,
+    playable: true,
     // Light and quick, built for a saddle and a stairwell.
     build: { height: 0.96, girth: 0.95 },
+    ownEyewear: false,
   },
   {
     id: 'shopkeeper',
@@ -188,9 +202,10 @@ export const CHARACTERS: readonly CharacterDef[] = [
     model: '/assets/raccoon/shopkeeper.glb',
     furColour: '#6e5a65',
     accentColour: '#eec8a4',
-    playable: false,
+    playable: true,
     // Round and planted, the shape of forty years behind a counter.
     build: { height: 0.95, girth: 1.12 },
+    ownEyewear: true,
   },
   {
     id: 'cook',
@@ -199,8 +214,9 @@ export const CHARACTERS: readonly CharacterDef[] = [
     model: '/assets/raccoon/cook.glb',
     furColour: '#825137',
     accentColour: '#fd8116',
-    playable: false,
+    playable: true,
     build: { height: 0.98, girth: 1.08 },
+    ownEyewear: true,
   },
   {
     id: 'server',
@@ -209,9 +225,10 @@ export const CHARACTERS: readonly CharacterDef[] = [
     model: '/assets/raccoon/server.glb',
     furColour: '#8e7a7d',
     accentColour: '#e48819',
-    playable: false,
+    playable: true,
     // Neat and narrow, the better to slip between tables.
     build: { height: 1.0, girth: 0.93 },
+    ownEyewear: true,
   },
   {
     id: 'caretaker',
@@ -220,8 +237,9 @@ export const CHARACTERS: readonly CharacterDef[] = [
     model: '/assets/raccoon/caretaker.glb',
     furColour: '#89451f',
     accentColour: '#7b4871',
-    playable: false,
+    playable: true,
     build: { height: 0.99, girth: 1.04 },
+    ownEyewear: true,
   },
   {
     id: 'meterreader',
@@ -230,71 +248,78 @@ export const CHARACTERS: readonly CharacterDef[] = [
     model: '/assets/raccoon/meterreader.glb',
     furColour: '#8f6765',
     accentColour: '#3d4fa8',
-    playable: false,
+    playable: true,
     build: { height: 0.98, girth: 1.05 },
+    ownEyewear: false,
   },
   {
     id: 'nurse',
     name: 'The Night Nurse',
     tagline: 'Off a double shift. Still kinder than you.',
-    model: null,
+    model: '/assets/raccoon/nurse.glb',
     furColour: '#b0826a',
     accentColour: '#549397',
-    playable: false,
+    playable: true,
     // Slight and upright, awake on nothing but tea.
     build: { height: 1.0, girth: 0.94 },
+    ownEyewear: true,
   },
   {
     id: 'student',
     name: 'The Student',
     tagline: 'Owes three essays and half the rent.',
-    model: null,
+    model: '/assets/raccoon/student.glb',
     furColour: '#8b6c6c',
     accentColour: '#29463d',
-    playable: false,
+    playable: true,
     // The slightest frame in the cast.
     build: { height: 0.92, girth: 0.89 },
+    ownEyewear: true,
   },
   {
     id: 'influencer',
     name: 'The Influencer',
     tagline: 'Films the flat. Cleans none of it.',
-    model: null,
+    model: '/assets/raccoon/influencer.glb',
     furColour: '#cc9c82',
     accentColour: '#fd85b7',
-    playable: false,
+    playable: true,
     build: { height: 0.91, girth: 0.95 },
+    ownEyewear: true,
   },
   {
     id: 'musician',
     name: 'The Musician',
     tagline: 'Practises at midnight. Apologises at noon.',
-    model: null,
+    model: '/assets/raccoon/musician.glb',
     furColour: '#875740',
     accentColour: '#f44e4f',
-    playable: false,
+    playable: true,
     build: { height: 1.0, girth: 0.99 },
+    ownEyewear: true,
   },
   {
     id: 'techbro',
     name: 'The Tech Bro',
     tagline: 'Has an app for the bins. It does not work.',
-    model: null,
+    model: '/assets/raccoon/techbro.glb',
     furColour: '#9e807e',
     accentColour: '#ae9593',
-    playable: false,
+    playable: true,
     build: { height: 1.0, girth: 1.02 },
+    ownEyewear: true,
   },
   {
     id: 'banker',
     name: 'The Banker',
     tagline: 'Counts your coins. Lends you none.',
-    model: null,
+    model: '/assets/raccoon/banker.glb',
     furColour: '#75575a',
     accentColour: '#2d273b',
-    playable: false,
+    playable: true,
     // Tall and squared off, the only raccoon who irons.
     build: { height: 1.08, girth: 1.0 },
+    ownEyewear: true,
   },
 ] as const;
 
@@ -304,7 +329,24 @@ export const CHARACTERS: readonly CharacterDef[] = [
  * fails if the two lists drift apart.
  */
 export type PlayableCharacterId =
-  'boss' | 'billpayer' | 'freeloader' | 'cryptodegen' | 'nightowl' | 'gymbro';
+  | 'boss'
+  | 'billpayer'
+  | 'freeloader'
+  | 'cryptodegen'
+  | 'nightowl'
+  | 'gymbro'
+  | 'cook'
+  | 'meterreader'
+  | 'server'
+  | 'rider'
+  | 'caretaker'
+  | 'shopkeeper'
+  | 'nurse'
+  | 'student'
+  | 'influencer'
+  | 'musician'
+  | 'techbro'
+  | 'banker';
 
 /** A character a player can actually be, and so is guaranteed to have a model. */
 export interface PlayableCharacter extends CharacterDef {
@@ -319,6 +361,18 @@ const PLAYABLE_IDS: readonly PlayableCharacterId[] = [
   'cryptodegen',
   'nightowl',
   'gymbro',
+  'cook',
+  'meterreader',
+  'server',
+  'rider',
+  'caretaker',
+  'shopkeeper',
+  'nurse',
+  'student',
+  'influencer',
+  'musician',
+  'techbro',
+  'banker',
 ];
 
 /** Every id this file marks playable, for the test that guards the drift. */
@@ -340,7 +394,15 @@ if (!firstPlayableCharacter) {
 
 /**
  * Typed non-empty, so callers can take the first entry as a fallback without a
- * null check. characters.test.ts asserts the cast is the three raccoons.
+ * null check.
+ *
+ * This is the creator's cast, and it is data: a raccoon joins it the moment
+ * his `model` path above points at a GLB that exists. The founder's answer to
+ * three choices was "I have told you and send you more characters!!!", so the
+ * nine who are modelled are all choosable, and the ten still being made will
+ * appear here as their files land, with no screen to change. A raccoon with no
+ * model never reaches the picker: a greyed-out tile for a character nobody can
+ * be is the sort of unfinished filler CLAUDE.md forbids.
  */
 export const PLAYABLE_CHARACTERS: readonly [PlayableCharacter, ...PlayableCharacter[]] = [
   firstPlayableCharacter,

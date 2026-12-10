@@ -1,0 +1,382 @@
+/*
+ * The contextual interaction panel, on the bottom rung of the right edge.
+ *
+ * Shape follows `wayOut.module.css` on purpose: one night surface, one
+ * outline, one shadow, rows divided by a hairline. The two sit on the same
+ * ladder and read as two halves of one control — the way out answers "where
+ * can I go", this answers "what can I do here" — so they are not allowed to
+ * look like two different games.
+ *
+ * Gold is the one row a thumb would land on and nothing else on this panel
+ * ever takes it (§5, one gold per screen). A refused row is a row, not a
+ * greyed button: it keeps the night surface and carries its reason in gold
+ * text, because a dimmed control with no explanation is the thing the
+ * founder has objected to twice.
+ *
+ * Bottom-anchored and grows upward, so a kitchen full of things pushes the
+ * panel up rather than down over the stick.
+ */
+
+.panel {
+  display: grid;
+  gap: 0;
+  width: min(272px, 70vw);
+  padding: var(--s-1);
+  border: var(--outline-w) solid var(--c-ink);
+  border-radius: var(--radius-l);
+  background: color-mix(in srgb, var(--c-night-deep) 94%, transparent);
+  box-shadow: var(--shadow-card);
+  animation: panelIn var(--dur-base) var(--ease);
+  text-align: left;
+}
+
+/* --- the heading -------------------------------------------------------- */
+
+.heading {
+  padding: var(--s-2) var(--s-2) var(--s-1) var(--s-3);
+  font-family: var(--font-text);
+  font-size: var(--t-small);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--c-cream-soft);
+  opacity: 0.75;
+}
+
+/* Nothing near: one line, in the panel's own shape, rather than a shrug. */
+.empty {
+  padding: var(--s-1) var(--s-3) var(--s-3);
+  font-family: var(--font-text);
+  font-size: var(--t-small);
+  line-height: var(--lh-body);
+  color: var(--c-cream-soft);
+}
+
+/* --- a row -------------------------------------------------------------- */
+
+/*
+ * A row, and whatever sits at the end of it. On a short screen that is the
+ * More key, which shares the rung rather than taking one of its own.
+ */
+.rowWrap {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: var(--s-1);
+}
+
+.rowWrap + .rowWrap > .row,
+.rowWrap + .row,
+.row + .row {
+  box-shadow: inset 0 1px 0 var(--c-night-line);
+}
+
+.row {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: var(--s-2);
+  width: 100%;
+  min-height: var(--touch-min);
+  padding: var(--s-1) var(--s-2);
+  border: 0;
+  border-radius: calc(var(--radius-l) - var(--s-1));
+  background: transparent;
+  color: var(--c-cream);
+  text-align: left;
+  font: inherit;
+}
+
+.ready {
+  cursor: pointer;
+  transition:
+    background-color var(--dur-fast) var(--ease),
+    transform var(--dur-fast) var(--ease);
+}
+
+@media (hover: hover) {
+  .ready:hover:not(:disabled) {
+    background: var(--c-night-lift);
+  }
+}
+
+.ready:active:not(:disabled) {
+  background: var(--c-night-lift);
+  transform: translateY(1px);
+}
+
+.ready:focus-visible,
+.moreRow:focus-visible,
+.stop:focus-visible {
+  outline: 3px solid var(--c-gold);
+  outline-offset: -2px;
+}
+
+.tile {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: var(--outline-w) solid var(--c-ink);
+  background: var(--c-night-lift);
+  color: var(--c-cream);
+}
+
+/* The one gold on the screen: the row a thumb lands on. */
+.leadTile {
+  background: var(--c-gold);
+  color: var(--c-gold-ink);
+}
+
+.text {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+
+.label {
+  font-family: var(--font-display);
+  font-size: var(--t-body);
+  font-weight: 700;
+  line-height: 1.15;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.under {
+  display: grid;
+  grid-template-columns: minmax(0, auto) auto;
+  justify-content: start;
+  align-items: center;
+  gap: var(--s-1);
+  font-family: var(--font-text);
+  font-size: var(--t-small);
+  font-weight: 600;
+  color: var(--c-cream-soft);
+  line-height: 1.2;
+}
+
+/* The thing acted on. It gives way first: the walk is the news on the line. */
+.underName {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* A thing a few steps off: the walk is named, never refused. */
+.walkTag {
+  padding: 0 6px;
+  white-space: nowrap;
+  border-radius: var(--radius-pill);
+  background: var(--c-night-lift);
+  color: var(--c-cream-soft);
+  font-size: var(--t-small);
+  font-weight: 700;
+}
+
+/* How long it takes, where it is long enough for a player to want to know. */
+.minutes {
+  font-family: var(--font-text);
+  font-size: var(--t-small);
+  font-weight: 700;
+  color: var(--c-cream-soft);
+  white-space: nowrap;
+}
+
+/* --- a verb that cannot be taken right now ------------------------------ */
+
+.refused .label {
+  color: var(--c-cream-soft);
+}
+
+.refused .tile {
+  background: var(--c-night);
+  color: var(--c-cream-soft);
+}
+
+/*
+ * The reason, in the gold the way-out panel already answers a shut door in.
+ * It wraps: a sentence is the whole point of the row and an ellipsis on it
+ * would put the panel back where it started.
+ */
+.reason {
+  font-family: var(--font-text);
+  font-size: var(--t-small);
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--c-gold);
+  white-space: normal;
+}
+
+/* --- the action in flight ----------------------------------------------- */
+
+.runningRow {
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+}
+
+.ring {
+  display: grid;
+  place-items: center;
+  width: 38px;
+}
+
+.kicker {
+  font-family: var(--font-text);
+  font-size: var(--t-small);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--c-gold);
+}
+
+.stop {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 34px;
+  padding: 0 var(--s-2);
+  border: var(--outline-w) solid var(--c-ink);
+  border-radius: var(--radius-pill);
+  background: var(--c-night-lift);
+  color: var(--c-cream);
+  font-family: var(--font-display);
+  font-size: var(--t-small);
+  font-weight: 800;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .stop:hover {
+    background: var(--c-night-edge);
+  }
+}
+
+.stop:active {
+  transform: translateY(1px);
+}
+
+/* --- More --------------------------------------------------------------- */
+
+/*
+ * The whole list, on a screen with room for one row of it. A key rather than
+ * a row: it sits at the end of the row a thumb lands on, so the panel stays
+ * one rung deep on a phone held sideways.
+ */
+.moreKey {
+  display: grid;
+  grid-auto-flow: column;
+  align-items: center;
+  gap: 2px;
+  min-width: var(--touch-min);
+  min-height: var(--touch-min);
+  padding: 0 var(--s-1);
+  border: var(--outline-w) solid var(--c-ink);
+  border-radius: var(--radius-pill);
+  background: var(--c-night-lift);
+  color: var(--c-cream);
+  cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease);
+}
+
+@media (hover: hover) {
+  .moreKey:hover {
+    background: var(--c-night-edge);
+  }
+}
+
+.moreKey:active {
+  transform: translateY(1px);
+}
+
+.moreKey:focus-visible {
+  outline: 3px solid var(--c-gold);
+  outline-offset: 2px;
+}
+
+.moreCount {
+  font-family: var(--font-display);
+  font-size: var(--t-small);
+  font-weight: 800;
+}
+
+
+.moreRow {
+  cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease);
+}
+
+@media (hover: hover) {
+  .moreRow:hover {
+    background: var(--c-night-lift);
+  }
+}
+
+.moreRow:active {
+  background: var(--c-night-lift);
+}
+
+/* Inside the More sheet the rows sit on the sheet's own surface. */
+.sheetList {
+  display: grid;
+  gap: var(--s-1);
+}
+
+.sheetList .row {
+  background: var(--c-night-deep);
+  border: var(--outline-w) solid var(--c-ink);
+  border-radius: var(--radius-m);
+}
+
+.sheetList .row + .row {
+  box-shadow: none;
+}
+
+/*
+ * A phone held sideways is 390 pixels tall. The room name is already over
+ * the player's head and the heading is the first thing to go, exactly as it
+ * goes on the way-out panel. 560px is SHORT_QUERY in ui/useMediaQuery.ts.
+ */
+@media (max-height: 560px) {
+  .heading {
+    display: none;
+  }
+
+  /* The running row is a row, not a card: the ring comes down with it, and
+     the words beside it are the action's own name and nothing else. */
+  .ring {
+    width: 32px;
+  }
+
+  .runningRow {
+    min-height: var(--touch-min);
+  }
+
+  .panel {
+    width: min(244px, 64vw);
+  }
+
+  .label {
+    font-size: var(--t-small);
+  }
+}
+
+@keyframes panelIn {
+  from {
+    transform: translateY(10px);
+    opacity: 0;
+  }
+
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel {
+    animation: none;
+  }
+}

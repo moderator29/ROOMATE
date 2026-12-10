@@ -73,6 +73,22 @@
   display: flex;
   flex-direction: column;
   gap: var(--s-3);
+  /*
+   * The column a screen's content actually stands in, named so its children
+   * can ask how wide *it* is rather than how wide the window is.
+   *
+   * This is the root of a whole class of bug. A `split` screen halves this
+   * column, and a phone held sideways is 844 pixels wide — so every
+   * `@media (min-width: 768px)` in a screen's own stylesheet fired inside a
+   * 330 pixel column and laid the content out as though it had a tablet. In
+   * the wardrobe that meant the tablet's three-across rail inside half a
+   * landscape phone: tiles 95 pixels wide, names broken over two lines and
+   * the button on each one clipped by its own tile.
+   *
+   * A child that asks `@container shell (min-width: ...)` cannot make that
+   * mistake, because the question it asks is about the room it is in.
+   */
+  container: shell / inline-size;
 }
 
 /* From 768px up the shell stops being a phone column and uses the room. */
@@ -153,5 +169,89 @@
   .hasNav .nav {
     grid-area: nav;
     min-height: 0;
+  }
+}
+
+/*
+ * The short screen: a phone held sideways, the game's main target.
+ *
+ * 390 pixels of height cannot carry a bar across the bottom and a header
+ * across the top and still leave a screen worth reading, so the navigation
+ * goes down the left edge exactly as it does on a laptop — the same grid as
+ * the block above, at a rail width tokens.css narrows for this case — and
+ * the generous tablet padding comes back off.
+ *
+ * The 560px is SHORT_QUERY in ui/useMediaQuery.ts. TabBar.module.css styles
+ * the rail that lands in this column.
+ */
+@media (max-height: 560px) {
+  .main {
+    padding: var(--s-3) var(--s-4);
+    padding-left: calc(var(--s-4) + var(--safe-left));
+    padding-right: calc(var(--s-4) + var(--safe-right));
+  }
+
+  .inner {
+    gap: var(--s-3);
+  }
+
+  .noHeader {
+    padding-top: calc(var(--s-3) + var(--safe-top));
+  }
+
+  .noFooter {
+    padding-bottom: calc(var(--s-3) + var(--safe-bottom));
+  }
+
+  /*
+   * Two columns on a wide short screen for the same reason as a laptop: a
+   * stack of panels read one under the other is a strip down the middle,
+   * and here it is a strip that scrolls as well.
+   */
+  .split .inner {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    max-width: var(--shell-max-room);
+  }
+
+  .hasNav {
+    display: grid;
+    grid-template-columns: var(--shell-rail-w) minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      'nav header'
+      'nav main'
+      'nav footer';
+  }
+
+  .hasNav .footer {
+    grid-area: footer;
+  }
+
+  .hasNav .header {
+    grid-area: header;
+  }
+
+  .hasNav .main {
+    grid-area: main;
+  }
+
+  .hasNav .nav {
+    grid-area: nav;
+    min-height: 0;
+  }
+}
+
+/*
+ * A phone held sideways, 360 to 420 pixels tall. A screen that fills the
+ * viewport with one panel of its own gives that panel the twelve pixels of
+ * air top and bottom: at this height they are the difference between the
+ * panel's last row fitting and being cut in half.
+ */
+@media (max-height: 420px) {
+  .main.fill {
+    padding-top: calc(var(--s-2) + var(--safe-top));
+    padding-bottom: calc(var(--s-2) + var(--safe-bottom));
   }
 }

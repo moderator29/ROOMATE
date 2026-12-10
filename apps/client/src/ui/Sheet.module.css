@@ -97,7 +97,19 @@
   background: var(--c-night-deep);
 }
 
+/*
+ * The body fills the sheet rather than ending where its words end.
+ *
+ * A side sheet is as tall as the screen, and a panel whose content stops
+ * two thirds of the way down leaves a third of a tablet frame empty. With
+ * the body filling it, a sheet that wants its action on the floor can say
+ * so with `margin-top: auto`; one that does not is unchanged, because
+ * content still starts at the top. `min-height: 0` keeps it scrollable
+ * inside the flex column.
+ */
 .body {
+  flex: 1 1 auto;
+  min-height: 0;
   padding: 0 var(--s-4) var(--s-5);
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
@@ -178,5 +190,43 @@
   to {
     transform: translateX(16%);
     opacity: 0;
+  }
+}
+
+/*
+ * A short screen is always a side sheet, however narrow it is. CLAUDE.md
+ * section 3: a bottom sheet eats the horizon on a phone held sideways, and
+ * at 390 pixels of height a sheet capped at 78vh is the whole game. The
+ * block above already catches the two landscape phones we target, which are
+ * both wider than 768; this catches anything shorter and narrower.
+ *
+ * The 560px is SHORT_QUERY in ui/useMediaQuery.ts.
+ */
+@media (max-height: 560px) {
+  .panel {
+    left: auto;
+    top: 0;
+    bottom: 0;
+    width: min(380px, 52vw);
+    max-height: none;
+    border-radius: var(--radius-l) 0 0 var(--radius-l);
+    padding-top: var(--safe-top);
+    animation: slideIn var(--dur-base) var(--ease);
+  }
+
+  .grabber {
+    display: none;
+  }
+
+  .header {
+    padding: var(--s-2) var(--s-3);
+  }
+
+  .body {
+    padding: 0 var(--s-3) var(--s-3);
+  }
+
+  .panelOut {
+    animation: slideOut var(--dur-base) var(--ease-in) forwards;
   }
 }

@@ -112,7 +112,9 @@ export const CLEANING: readonly CatalogueItem[] = [
   item('toilet-cleaner', 'Toilet cleaner', 'cleaning', 40, 'Nobody volunteers for this one.'),
   item('drain-unblocker', 'Drain unblocker', 'cleaning', 70, 'For the morning it stops draining.'),
   item('air-freshener', 'Air freshener', 'cleaning', 45, 'Covers rather than solves.'),
-  item('rubber-apron', 'Apron', 'cleaning', 80, 'For cooking and for the deep clean.'),
+  item('rubber-apron', 'Apron', 'cleaning', 80, 'For cooking and for the deep clean.', {
+    wearSlot: 'body',
+  }),
 ];
 
 /** Hobbies, sport and the things people do with an evening. */

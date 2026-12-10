@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  buyVehicleIntentSchema,
   joinOptionsSchema,
   moveIntentSchema,
   roomCodeSchema,
@@ -58,5 +59,40 @@ describe('join options', () => {
 
   it('refuses an unknown character', () => {
     expect(joinOptionsSchema.safeParse({ characterId: 'dog', name: 'Sam' }).success).toBe(false);
+  });
+});
+
+describe('buying a vehicle', () => {
+  it('takes a kind and a request id, and nothing else', () => {
+    const parsed = buyVehicleIntentSchema.safeParse({
+      kindId: 'hatchback',
+      requestId: 'press-1',
+    });
+    expect(parsed.success).toBe(true);
+    if (parsed.success) expect(parsed.data).toEqual({ kindId: 'hatchback', requestId: 'press-1' });
+  });
+
+  it('will not carry a price, however the client spells it', () => {
+    /*
+     * `docs/VEHICLE-CONTRACT.md` §4. A client that can name the price it
+     * pays is a client that buys a lorry for one coin, so a price put on
+     * the wire is dropped before the server ever sees it rather than
+     * quietly believed.
+     */
+    const parsed = buyVehicleIntentSchema.safeParse({
+      kindId: 'delivery',
+      requestId: 'press-2',
+      priceMinor: 1,
+      price: 1,
+    });
+    expect(parsed.success).toBe(true);
+    if (parsed.success) expect(Object.keys(parsed.data).sort()).toEqual(['kindId', 'requestId']);
+  });
+
+  it('refuses a kind that is not a name', () => {
+    for (const kindId of ['', 'Hatchback', '../../etc', 'a'.repeat(40), 'van 1']) {
+      expect(buyVehicleIntentSchema.safeParse({ kindId, requestId: 'r' }).success).toBe(false);
+    }
+    expect(buyVehicleIntentSchema.safeParse({ kindId: 'van', requestId: '' }).success).toBe(false);
   });
 });

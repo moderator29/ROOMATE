@@ -1,16 +1,14 @@
 import { useState } from 'react';
 import { Shirt, X } from 'lucide-react';
 import {
-  SHOP_ITEMS,
   SLOT_EMPTY,
   SLOT_LABEL,
   WEAR_SLOTS,
+  buyable,
   formatNumber,
-  isWearing,
   t,
-  wearablesForSlot,
   worn,
-  type ShopItemDef,
+  type Buyable,
   type WearSlot,
 } from '@roomate/content';
 import {
@@ -23,19 +21,29 @@ import {
   TabBar,
   cx,
   feedback,
+  useIsShort,
   vars,
 } from '../ui/index.ts';
 import { SHELL_TABS } from './navigation.tsx';
 import { useProfile } from '../state/profile.ts';
 import { useThings } from '../state/things.ts';
 import { isRoute, useRouter } from '../state/router.ts';
-import { ItemIcon } from './parts/itemIcons.tsx';
+import { ThingIcon } from './parts/itemIcons.tsx';
 import { RaccoonPreview } from './RaccoonPreview.tsx';
 import { SubHeader } from './SubHeader.tsx';
 import styles from './WardrobeScreen.module.css';
 
 /** How tall the raccoon stands on a phone, before the wide layout grows it. */
 const STAGE_HEIGHT = 240;
+
+/**
+ * How tall he stands on a phone held sideways.
+ *
+ * 390 pixels of screen cannot carry a header, a 240 pixel raccoon and seven
+ * slot rows: the preview pushed the slots off the bottom and the first thing
+ * a player saw of his own wardrobe was a scroll bar.
+ */
+const SHORT_STAGE_HEIGHT = 156;
 
 /**
  * The wardrobe.
@@ -68,16 +76,32 @@ export function WardrobeScreen(): React.JSX.Element {
     if (line !== undefined) putOn(line.id);
   };
   const [slot, setSlot] = useState<WearSlot>('head');
+  const short = useIsShort();
+
+  /*
+   * What the player owns, asked of what he owns.
+   *
+   * This used to walk `wearablesForSlot`, which is the corner shop's seven
+   * wearables, and then look each one up in `SHOP_ITEMS` — so a wardrobe
+   * could only ever show a cap, some shades, a chain, gloves, headphones, an
+   * umbrella and a pair of slippers. Every garment in the game is a
+   * catalogue line, and all thirty-seven of them fell silently through that
+   * `find`: the Body and Legs tabs said "Nothing to wear yet" with the
+   * raccoon beside them wearing a jumper.
+   *
+   * So it starts from the lines the player actually has and asks `buyable`,
+   * the seam that answers for both lists, which drawer each one goes in.
+   */
+  const mine: readonly Buyable[] = Object.entries(owned)
+    .filter(([, count]) => count > 0)
+    .map(([itemId]) => buyable(itemId))
+    .filter((item): item is Buyable => item !== undefined && item.wearSlot !== undefined);
 
   /** What the player owns for the slot in front of them. */
-  const forSlot: readonly ShopItemDef[] = wearablesForSlot(slot)
-    .map((wearable) => SHOP_ITEMS.find((item) => item.id === wearable.itemId))
-    .filter((item): item is ShopItemDef => item !== undefined && (owned[item.id] ?? 0) > 0);
+  const forSlot: readonly Buyable[] = mine.filter((item) => item.wearSlot === slot);
 
   /** Everything the player owns that can be worn at all. */
-  const ownsAnything = WEAR_SLOTS.some((one) =>
-    wearablesForSlot(one).some((wearable) => (owned[wearable.itemId] ?? 0) > 0),
-  );
+  const ownsAnything = mine.length > 0;
   const on = worn(outfit);
 
   return (
@@ -101,7 +125,6 @@ export function WardrobeScreen(): React.JSX.Element {
       nav={
         <TabBar
           items={SHELL_TABS}
-          activeId="home"
           onSelect={(id) => {
             if (isRoute(id)) go(id);
           }}
@@ -112,7 +135,7 @@ export function WardrobeScreen(): React.JSX.Element {
         <div className={styles.stage}>
           <RaccoonPreview
             characterId={characterId}
-            height={STAGE_HEIGHT}
+            height={short ? SHORT_STAGE_HEIGHT : STAGE_HEIGHT}
             interactive
             build={build}
             worn={outfit}
@@ -122,7 +145,9 @@ export function WardrobeScreen(): React.JSX.Element {
         <ul className={styles.summary}>
           {WEAR_SLOTS.map((one) => {
             const itemId = outfit[one];
-            const item = itemId === undefined ? undefined : SHOP_ITEMS.find((i) => i.id === itemId);
+            /* Named by whichever list sold it, so the shop and the wardrobe
+               can never print two different names for one jumper. */
+            const item = itemId === undefined ? undefined : buyable(itemId);
             return (
               <li
                 key={one}
@@ -198,7 +223,9 @@ export function WardrobeScreen(): React.JSX.Element {
             ) : (
               <ul className={styles.rail}>
                 {forSlot.map((item, index) => {
-                  const wearing = isWearing(outfit, item.id);
+                  /* `isWearing` reads the shop's seven as well, so this asks
+                     the slot directly: what is in it is what is on. */
+                  const wearing = outfit[slot] === item.id;
                   return (
                     <li
                       key={item.id}
@@ -207,7 +234,7 @@ export function WardrobeScreen(): React.JSX.Element {
                       data-testid={`wardrobe-item-${item.id}`}
                     >
                       <span className={styles.art} aria-hidden="true">
-                        <ItemIcon icon={item.icon} />
+                        <ThingIcon itemId={item.id} />
                       </span>
                       <span className={styles.pieceName}>{item.name}</span>
                       <span className={styles.note}>{item.line}</span>

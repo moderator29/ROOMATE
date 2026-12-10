@@ -56,10 +56,16 @@ export function Nameplates(): React.JSX.Element {
     (id: CharacterId) => (element: HTMLDivElement | null) => {
       if (element) {
         plates.current.set(id, element);
-        setAnchor(`plate-${id}`, element, () => {
-          const agent = useGameStore.getState().agents.find((a) => a.id === id);
-          return [agent?.x ?? 0, PLATE_HEIGHT, agent?.z ?? 0];
-        });
+        setAnchor(
+          `plate-${id}`,
+          element,
+          () => {
+            const agent = useGameStore.getState().agents.find((a) => a.id === id);
+            return [agent?.x ?? 0, PLATE_HEIGHT, agent?.z ?? 0];
+          },
+          /* Faded out by the room stop, and then it reserves no room. */
+          { fadesWithMarks: true },
+        );
       } else {
         plates.current.delete(id);
         clearAnchor(`plate-${id}`);

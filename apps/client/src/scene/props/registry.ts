@@ -15,6 +15,14 @@ import * as rooms from './kinds/rooms.ts';
 import * as walls from './kinds/walls.ts';
 import * as clutter from './kinds/clutter.ts';
 import * as building from './kinds/building.ts';
+import * as mess from './kinds/mess.ts';
+import * as park from './kinds/park.ts';
+import * as venue from './kinds/venue.ts';
+import * as games from './kinds/games.ts';
+import * as lounge from './kinds/lounge.ts';
+import * as cafe from './kinds/cafe.ts';
+import * as recreation from './kinds/recreation.ts';
+import * as hospital from './kinds/hospital.ts';
 
 export type PropBuilder = (object: InteriorObjectDef) => Part[];
 
@@ -70,4 +78,111 @@ export const BUILDERS: Record<ObjectKind, PropBuilder> = {
   laptop: clutter.laptop,
   slippers: clutter.slippers,
   basket: clutter.basket,
+
+  /* The park and the square: sheet `batch-2D-park-and-square.png`. */
+  'park-bench': park.parkBench,
+  'picnic-table': park.picnicTable,
+  fountain: park.fountain,
+  'park-tree': park.parkTree,
+  flowerbed: park.flowerbed,
+  'park-bin': park.parkBin,
+  'park-lamp': park.parkLamp,
+  bandstand: park.bandstand,
+  noticeboard: park.noticeboard,
+  'climbing-frame': park.climbingFrame,
+  'swing-set': park.swingSet,
+  'drinking-fountain': park.drinkingFountain,
+  'bike-rack': park.bikeRack,
+  'park-railing': park.parkRailing,
+  'park-arch': park.parkArch,
+  sculpture: park.sculpture,
+
+  /* The social venue: sheets `batch-2A-social-venue-kit.png` and
+     `bonus-venue-entertainment.png`. */
+  'bar-counter': venue.barCounter,
+  'bar-stool': venue.barStool,
+  banquette: venue.banquette,
+  armchair: venue.armchair,
+  'cafe-table': venue.cafeTable,
+  'barrel-table': venue.barrelTable,
+  'pendant-lamp': venue.pendantLamp,
+  stage: venue.stage,
+  speaker: venue.speaker,
+  'dj-booth': venue.djBooth,
+  'rope-barrier': venue.ropeBarrier,
+  'coat-stand': venue.coatStand,
+  'menu-board': venue.menuBoard,
+  'bin-station': venue.binStation,
+  'drinks-machine': venue.drinksMachine,
+  'display-case': venue.displayCase,
+  beanbag: venue.beanbag,
+  fireplace: venue.fireplace,
+  'folding-screen': venue.foldingScreen,
+
+  /* The games room: sheet `bonus-games-room-and-living.png`. */
+  'pool-table': games.poolTable,
+  foosball: games.foosball,
+  'dart-cabinet': games.dartCabinet,
+  jukebox: games.jukebox,
+  'popcorn-machine': games.popcornMachine,
+
+  /* The rest of the games and living sheet, and the venue's stage kit:
+     `bonus-games-room-and-living.png`, `bonus-venue-entertainment.png`. */
+  'bottle-shelf': lounge.bottleShelf,
+  'vending-machine': lounge.vendingMachine,
+  'egg-chair': lounge.eggChair,
+  ottoman: lounge.ottoman,
+  pouf: lounge.pouf,
+  'side-table': lounge.sideTable,
+  'desk-fan': lounge.deskFan,
+  'clothes-rail': lounge.clothesRail,
+  bookcase: lounge.bookcase,
+  'wall-shelf': lounge.wallShelf,
+  'projector-screen': lounge.projectorScreen,
+  'mic-stand': lounge.micStand,
+  'stage-lights': lounge.stageLights,
+  'arcade-cabinet': lounge.arcadeCabinet,
+  projector: lounge.projector,
+  'speaker-set': lounge.speakerSet,
+
+  /* The café: `batch-2A-social-venue-kit.png` cells 1, 2, 9 and 17. */
+  'cafe-counter': cafe.cafeCounter,
+  'coffee-machine': cafe.coffeeMachine,
+  'table-lamp': cafe.tableLamp,
+  'cup-tray': cafe.cupTray,
+
+  /* The park cells the square lacked: `batch-2D-park-and-square.png`. */
+  'park-chair': recreation.parkChair,
+  'potted-tree': recreation.pottedTree,
+  'outdoor-gym': recreation.outdoorGym,
+  'round-stage': recreation.roundStage,
+
+  /* The Mend, the hospital: `docs/refs/sheets/2026-12-09-clinic-kit.png`. */
+  'reception-desk': hospital.receptionDesk,
+  'pharmacy-counter': hospital.pharmacyCounter,
+  'waiting-bench': hospital.waitingBench,
+  'water-cooler': hospital.waterCooler,
+  'hospital-bed': hospital.hospitalBed,
+  'ward-curtain': hospital.wardCurtain,
+  'drip-stand': hospital.dripStand,
+  'bed-cabinet': hospital.bedCabinet,
+  'mend-emblem': hospital.mendEmblem,
+  staff: hospital.staff,
+  'exam-bed': hospital.examBed,
+  'exam-stool': hospital.examStool,
+  'monitor-cart': hospital.monitorCart,
+  wheelchair: hospital.wheelchair,
+  'medicine-cabinet': hospital.medicineCabinet,
+  'first-aid-case': hospital.firstAidCase,
+  'supply-trolley': hospital.supplyTrolley,
+  'pill-bottle': hospital.pillBottle,
+  thermometer: hospital.thermometer,
+  syringe: hospital.syringe,
+  stethoscope: hospital.stethoscope,
+  sanitiser: hospital.sanitiser,
+  'weighing-scales': hospital.weighingScales,
+  'pedal-bin': hospital.pedalBin,
+
+  /** The fifteen mess and damage states; which one is in the object's id. */
+  mess: mess.mess,
 };

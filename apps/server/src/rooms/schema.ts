@@ -42,6 +42,19 @@ export class PlayerState extends Schema {
   /** Who this player will hear from: anyone, friends or nobody. */
   @type('string') openTo = 'anyone';
 
+  /**
+   * True while this player's microphone is on for live voice. Set only by
+   * their own `liveMic` intent; drawn as the speaking ring over their head.
+   */
+  @type('boolean') liveMic = false;
+
+  /**
+   * True once Supabase has confirmed who this player is. Only then can Coin
+   * be sent to them: there is a wallet behind the raccoon. Set by the server
+   * from Supabase's own answer, never from anything the client claims.
+   */
+  @type('boolean') signedIn = false;
+
   /** The host wears the crown in the Roommates panel: the first player in. */
   @type('boolean') isHost = false;
 
@@ -62,6 +75,8 @@ export class FridgeState extends Schema {
 
 export class HouseState extends Schema {
   @type('string') code = '';
+  /** The shared place this room is, or empty for a flat. */
+  @type('string') area = '';
   @type({ map: PlayerState }) players = new MapSchema<PlayerState>();
   @type(FridgeState) fridge = new FridgeState();
 }

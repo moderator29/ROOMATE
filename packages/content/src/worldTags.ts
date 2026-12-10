@@ -41,11 +41,14 @@ export const WORLD_TAGS = {
    * is standing on projects onto his chest and his face. In the phone frame
    * the hall mat's mark sat over The Boss's eye.
    *
-   * 1.45 clears the top of a raccoon (CHARACTER_HEIGHT_M is 1.1) with room
-   * for the pip's own height, and stays well under the ceiling, so a mark is
-   * never confused with the emote at 1.9.
+   * It has to clear the top of a raccoon's head with room for the pip's own
+   * height, and stay under the ceiling, so a mark is never confused with the
+   * emote at 1.9. It was 1.45 against a 1.1 m raccoon; on 9 December
+   * `CAMERA_READABILITY.characterHeight` went to 1.6 and that put his ears
+   * through it, so it rises with him and keeps the same hand's breadth of
+   * air over his head.
    */
-  markFloor: 1.45,
+  markFloor: 1.8,
   /**
    * Two pips closer than this on both axes are reckoned to be on top of one
    * another, and the second steps up behind the first.

@@ -29,9 +29,13 @@
 import {
   AI,
   CROWD,
+  CROWD_KINDS,
+  KEEPER_WORKWEAR,
   NEEDS,
+  WORKWEAR,
   getPersonality,
   getWeather,
+  type StopKind,
   type WeatherDef,
   type WeatherId,
 } from '@roomate/content';
@@ -42,8 +46,14 @@ import { createNeeds, stepNeeds, type Needs } from '../../needs/needs.js';
 import { needPressure } from '../decide.js';
 import { adjustRelationship, relationshipWith } from '../memory.js';
 import type { Relationship } from '../types.js';
-import { makeCitizens, type Citizen, type CitizenLook } from './citizens.js';
-import type { CrowdGround, CrowdStation } from './ground.js';
+import {
+  hairColour,
+  makeCitizens,
+  workwearFor,
+  type Citizen,
+  type CitizenLook,
+} from './citizens.js';
+import { outOfBlocks, stationOpenAt, type CrowdGround, type CrowdStation } from './ground.js';
 import {
   buildDayPlan,
   isOutdoors,
@@ -54,9 +64,18 @@ import {
   type RoutinePose,
 } from './routine.js';
 import { weatherOnDay } from './weather.js';
+import { easeSpread, spaceOut, type SpreadOffset } from './spacing.js';
 
 export type CrowdTier = 'near' | 'middle' | 'far';
 export type CrowdActivity = 'walking' | 'standing' | 'queuing' | 'talking' | 'sitting';
+
+/**
+ * The index a keeper is drawn under.
+ *
+ * `index` seeds the renderer's walk phase, and a keeper never walks, so it
+ * only has to be a number nobody else uses.
+ */
+const KEEPER_INDEX = -1;
 
 /** One person, ready to be drawn. The renderer needs nothing else. */
 export interface CrowdPerson {
@@ -70,6 +89,25 @@ export interface CrowdPerson {
   readonly speed: number;
   readonly activity: CrowdActivity;
   readonly look: CitizenLook;
+  /**
+   * The work garment they have on, or null for their own coat.
+   *
+   * Not part of `look`, because it is not a property of the person: it is
+   * what this person is wearing at this hour, and it changes when their
+   * day does. The renderer draws it as one instanced tabard over the
+   * torso, so a street of garments costs one draw call and a street with
+   * nobody on duty costs none.
+   */
+  readonly workwear: string | null;
+  /**
+   * The seat they are sitting on, in metres above the pavement, or null.
+   *
+   * Only ever set while they are actually sitting. The renderer has no
+   * idea what a bench is and had been settling a sitting figure by a flat
+   * 0.3 m, which put them *under* the paving: the bench's own seat height
+   * travels with the person instead.
+   */
+  readonly seatY: number | null;
 }
 
 /** What the far tier is: people per pavement ring, and nobody in particular. */
@@ -130,6 +168,12 @@ export interface CrowdState {
   /** Citizen ids waiting at a station, front of the queue first. */
   readonly queues: Readonly<Record<string, readonly string[]>>;
   readonly rejoining: readonly Rejoin[];
+  /**
+   * How far each person is drawn from where their routine puts them, so
+   * nobody stands inside anybody else (`spacing.ts`). Eased step by step,
+   * never jumped: a gap opens at walking pace.
+   */
+  readonly spread: Readonly<Record<string, SpreadOffset>>;
   readonly rng: RngState;
 }
 
@@ -164,6 +208,7 @@ export function createCrowd(
     minds: [],
     queues: {},
     rejoining: [],
+    spread: {},
     rng: createRng(seedFromString(`${seed}:crowd`)),
   };
 }
@@ -237,21 +282,30 @@ interface NearContext {
   readonly citizen: Citizen;
   readonly pose: RoutinePose;
   readonly minute: number;
+  /** The same minute, read round the clock: what the counters go by. */
+  readonly minuteOfDay: number;
   readonly weather: WeatherDef;
 }
 
-/** Stations of a kind this person could reach without leaving their errand. */
+/**
+ * Stations of a kind this person could reach without leaving their errand.
+ *
+ * A shut counter is not one of them. `minuteOfDay` is passed rather than
+ * read, because nothing in this package is allowed to ask what time it is.
+ */
 function stationNear(
   ground: CrowdGround,
   kind: CrowdStation['kind'],
   x: number,
   z: number,
   within: number,
+  minuteOfDay: number,
 ): CrowdStation | undefined {
   let best: CrowdStation | undefined;
   let bestDistance = within;
   for (const station of ground.stations) {
     if (station.kind !== kind) continue;
+    if (!stationOpenAt(station, minuteOfDay)) continue;
     const distance = Math.hypot(station.x - x, station.z - z);
     if (distance <= bestDistance) {
       bestDistance = distance;
@@ -283,10 +337,11 @@ function chooseFor(
   mind: Mind,
   neighbours: readonly Mind[],
   rng: RngState,
+  minuteOfDay: number,
 ): { choice: Choice; rng: RngState } {
   const { ground } = state;
-  const stall = stationNear(ground, 'market', mind.x, mind.z, CROWD.queue.joinMetres);
-  const bench = stationNear(ground, 'green', mind.x, mind.z, CROWD.rest.metres);
+  const stall = stationNear(ground, 'market', mind.x, mind.z, CROWD.queue.joinMetres, minuteOfDay);
+  const bench = stationNear(ground, 'green', mind.x, mind.z, CROWD.rest.metres, minuteOfDay);
   const queueLength = stall === undefined ? 0 : (state.queues[stall.id] ?? []).length;
 
   const partner = neighbours.find(
@@ -295,11 +350,10 @@ function chooseFor(
       other.activity === 'walking' &&
       Math.hypot(other.x - mind.x, other.z - mind.z) <= CROWD.talk.metres,
   );
-  const warmth = partner === undefined ? 0 : relationshipWith(mind.relationships, partner.id).warmth;
+  const warmth =
+    partner === undefined ? 0 : relationshipWith(mind.relationships, partner.id).warmth;
 
-  const options: Choice[] = [
-    { id: 'carry-on', weight: 0.5, station: null, partnerId: null },
-  ];
+  const options: Choice[] = [{ id: 'carry-on', weight: 0.5, station: null, partnerId: null }];
   if (stall !== undefined && queueLength < CROWD.queue.maxLength) {
     options.push({
       id: 'queue',
@@ -422,7 +476,7 @@ function advanceMind(
 
   if (minute < next.nextDecisionMinute) return next;
 
-  const chosen = chooseFor(state, next, neighbours, work.rng);
+  const chosen = chooseFor(state, next, neighbours, work.rng, context.minuteOfDay);
   work.rng = chosen.rng;
   const choice = chosen.choice;
   const decided: Mind = { ...next, nextDecisionMinute: minute + CROWD.decideEveryMinutes };
@@ -507,16 +561,15 @@ function neighboursFor(
   nearIds: ReadonlySet<string>,
 ): readonly Mind[] {
   const seen = new Set(advanced.map((mind) => mind.id));
-  return [
-    ...advanced,
-    ...previous.filter((mind) => nearIds.has(mind.id) && !seen.has(mind.id)),
-  ];
+  return [...advanced, ...previous.filter((mind) => nearIds.has(mind.id) && !seen.has(mind.id))];
 }
 
 interface Candidate {
   readonly citizen: Citizen;
   readonly pose: RoutinePose;
   readonly distance: number;
+  /** The stop this span is heading for: what decides whether they are at work. */
+  readonly stop: StopKind;
   tier: CrowdTier;
 }
 
@@ -582,7 +635,7 @@ export function stepCrowd(
       far += 1;
       return;
     }
-    candidates.push({ citizen, pose, distance, tier });
+    candidates.push({ citizen, pose, distance, stop: found.span.kind, tier });
   });
 
   // The near tier is a budget, not a radius: the nearest few get a mind and
@@ -600,9 +653,7 @@ export function stepCrowd(
   for (const candidate of candidates) tiers[candidate.citizen.id] = candidate.tier;
 
   const work: StepWork = { queues: { ...state.queues }, rng: state.rng };
-  const nearIds = new Set(
-    candidates.filter((c) => c.tier === 'near').map((c) => c.citizen.id),
-  );
+  const nearIds = new Set(candidates.filter((c) => c.tier === 'near').map((c) => c.citizen.id));
 
   // Demotions first, so a mind that is going away releases its place in the
   // queue before anybody behind it is moved up.
@@ -632,10 +683,19 @@ export function stepCrowd(
       citizen: candidate.citizen,
       pose: candidate.pose,
       minute,
+      minuteOfDay: input.clock.minuteOfDay,
       weather,
     };
     minds.push(
-      advanceMind(state, work, mind, context, neighboursFor(minds, state.minds, nearIds), input.dtSeconds, dtHours),
+      advanceMind(
+        state,
+        work,
+        mind,
+        context,
+        neighboursFor(minds, state.minds, nearIds),
+        input.dtSeconds,
+        dtHours,
+      ),
     );
   }
 
@@ -661,30 +721,53 @@ export function stepCrowd(
   }
 
   const people: CrowdPerson[] = [];
+  const blocks = state.ground.blocks;
   for (const mind of minds) {
     const candidate = byId.get(mind.id);
     if (candidate === undefined) continue;
+    /*
+     * Nobody stands inside a stall. A mind walks to a station, a bench or
+     * whoever it is talking to, and none of those know what is standing on
+     * the pavement between them, so the last word on where a person is
+     * drawn is this.
+     */
+    const clear = outOfBlocks(blocks, mind.x, mind.z);
     people.push({
       id: mind.id,
       index: candidate.citizen.index,
       tier: 'near',
-      x: mind.x,
-      z: mind.z,
+      x: clear.x,
+      z: clear.z,
       facing: mind.facing,
       speed: mind.speed,
       activity: mind.activity,
       look: candidate.citizen.look,
+      /*
+       * Somebody standing in a queue is a customer, whatever their day
+       * says. A trader's work and a trader's shopping are the same
+       * `market` stop in the routine, so without this the queue at a
+       * stall came out half in aprons — and the one thing the garment
+       * exists to do is tell the person serving from the person being
+       * served. They put it back on when they walk away.
+       */
+      workwear:
+        mind.activity === 'queuing' ? null : workwearFor(candidate.citizen.role, candidate.stop),
+      seatY:
+        mind.activity === 'sitting'
+          ? (stationById(state.ground, mind.stationId)?.seatY ?? null)
+          : null,
     });
   }
   for (const candidate of candidates) {
     if (candidate.tier === 'near' && nearIds.has(candidate.citizen.id)) continue;
     const easing = blended.get(candidate.citizen.id);
+    const clear = outOfBlocks(blocks, easing?.x ?? candidate.pose.x, easing?.z ?? candidate.pose.z);
     people.push({
       id: candidate.citizen.id,
       index: candidate.citizen.index,
       tier: 'middle',
-      x: easing?.x ?? candidate.pose.x,
-      z: easing?.z ?? candidate.pose.z,
+      x: clear.x,
+      z: clear.z,
       facing: easing?.facing ?? candidate.pose.facing,
       speed:
         candidate.pose.activity === 'walking'
@@ -692,11 +775,64 @@ export function stepCrowd(
           : 0,
       activity: candidate.pose.activity === 'walking' ? 'walking' : 'standing',
       look: candidate.citizen.look,
+      workwear: workwearFor(candidate.citizen.role, candidate.stop),
+      /* The middle tier walks and stands; only a mind sits down. */
+      seatY: null,
     });
   }
 
+  /*
+   * The regulars: whoever keeps a counter, standing behind it while it is
+   * open. They have no mind and no routine — a keeper is where their work
+   * is, and their shift is the venue's hours, so when the counter shuts
+   * they are simply not in the snapshot and the street has one fewer
+   * person in it. They cost a matrix each and no draw call: the renderer
+   * draws them out of the same instanced meshes as everybody else.
+   */
+  const raccoon = CROWD_KINDS[0];
+  if (raccoon !== undefined) {
+    for (const station of state.ground.stations) {
+      const keeper = station.keeper;
+      if (keeper === undefined) continue;
+      if (!stationOpenAt(station, input.clock.minuteOfDay)) continue;
+      people.push({
+        id: `keeper-${keeper.id}`,
+        index: KEEPER_INDEX,
+        tier: 'near',
+        x: keeper.x,
+        z: keeper.z,
+        facing: keeper.facing,
+        speed: 0,
+        activity: 'standing',
+        look: {
+          kind: raccoon,
+          fur: keeper.fur,
+          /*
+           * Carried, not drawn: every keeper wears the raccoon head
+           * today, and the hair mesh is scaled away on any head that is
+           * not human. It is derived from the keeper's own name so that
+           * the day a keeper is a person, they do not all have the same
+           * hair.
+           */
+          hair: hairColour(seedFromString(keeper.id)),
+          coat: keeper.outfit,
+          height: 1,
+          girth: 1,
+        },
+        /*
+         * A keeper is at work by definition — they are standing behind
+         * their own counter during their own opening hours — so they are
+         * the one person on the street who is never out of their apron.
+         */
+        workwear: WORKWEAR[KEEPER_WORKWEAR],
+        seatY: null,
+      });
+    }
+  }
+
+  const spaced = easeSpread(people, spaceOut(people, blocks), state.spread, input.dtSeconds);
   const snapshot: CrowdSnapshot = {
-    people,
+    people: spaced.people,
     flows: [...flows.entries()]
       .map(([wayId, count]) => ({ wayId, people: count }))
       .sort((a, b) => (a.wayId < b.wayId ? -1 : 1)),
@@ -718,6 +854,7 @@ export function stepCrowd(
       minds,
       queues: work.queues,
       rejoining: stillRejoining,
+      spread: spaced.spread,
       rng: work.rng,
     },
     snapshot,

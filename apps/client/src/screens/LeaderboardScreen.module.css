@@ -204,7 +204,7 @@
 
 .rowYou {
   border-color: var(--c-gold);
-  background: rgb(245 180 39 / 12%);
+  background: color-mix(in srgb, var(--c-gold) 12%, transparent);
 }
 
 .place {
@@ -254,7 +254,7 @@
 
 .tierHere {
   border-color: var(--c-gold);
-  background: rgb(245 180 39 / 12%);
+  background: color-mix(in srgb, var(--c-gold) 12%, transparent);
 }
 
 .tierAt {

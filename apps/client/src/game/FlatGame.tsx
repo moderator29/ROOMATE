@@ -28,6 +28,10 @@ import {
   HOME_UNIT,
   SEED_DISTRICT,
   interiorAt,
+  levelOf,
+  messObjects,
+  knockLine,
+  neighbourAtDoor,
   type CharacterId,
   type PortalDef,
   type VenueDef,
@@ -40,17 +44,19 @@ import { Roommates } from '../scene/Roommates.tsx';
 import { Joystick } from '../input/Joystick.tsx';
 import { useInput, type InputSource } from '../input/useInput.ts';
 import { Hud } from '../hud/Hud.tsx';
+import { WayOut } from '../hud/WayOut.tsx';
+import { StreetHud } from '../hud/StreetHud.tsx';
 import { Footsteps } from '../audio/Footsteps.tsx';
 import { RoomTone } from '../audio/RoomTone.tsx';
 import { playSound } from '../audio/index.ts';
 import { AdaptiveQuality } from '../perf/AdaptiveQuality.tsx';
 import { perfStats } from '../perf/stats.ts';
 import { StreetScene } from '../world/StreetScene.tsx';
-import { streetDoorstep } from '../world/marketRow.ts';
 import { PlaceTitle } from '../world/place/PlaceTitle.tsx';
 import { PlaceTransition } from '../world/place/PlaceTransition.tsx';
-import { PortalPrompt } from '../world/place/PortalPrompt.tsx';
 import { usePlace } from '../world/place/placeStore.ts';
+import { useDriving } from '../state/driving.ts';
+import { useRouter } from '../state/router.ts';
 import { usePortals } from '../world/place/usePortals.ts';
 import { LiftPanel } from '../world/building/LiftPanel.tsx';
 import { CounterPanel } from '../world/venue/CounterPanel.tsx';
@@ -59,12 +65,19 @@ import { useCounter } from '../world/venue/useCounter.ts';
 import { MARKET_ROW_LAYOUT } from '../world/marketRow.ts';
 import { landingFor } from '../world/place/arrive.ts';
 import { ActionFeedback } from './ActionFeedback.tsx';
+import { VerbSounds } from '../audio/VerbSounds.tsx';
 import { StandSpot } from './StandSpot.tsx';
 import { FocusRing } from './FocusRing.tsx';
 import { PropAnimator } from './PropAnimator.tsx';
 import { TagProjector } from './TagProjector.tsx';
+import { ReactionLayer } from '../hud/ReactionLayer.tsx';
+import { FloorMarks } from '../scene/feel/FloorMarks.tsx';
+import { DoorSpill } from '../scene/feel/DoorSpill.tsx';
 import { WorldTagLayer } from './WorldTagLayer.tsx';
 import { GameApiProvider } from './GameApiContext.tsx';
+import { PlayNet } from '../net/play/PlayNet.tsx';
+import { PlayPresence } from '../net/play/PlayPresence.tsx';
+import { PlayNetBar } from '../net/play/PlayNetBar.tsx';
 import { useGame } from './useGame.ts';
 import { useGameStore } from './store.ts';
 import { useProfile } from '../state/profile.ts';
@@ -105,7 +118,11 @@ export function FlatGame({
   const crossing = usePlace((s) => s.crossing);
   const take = usePlace((s) => s.take);
   const clearRefusal = usePlace((s) => s.clearRefusal);
+  const refuse = usePlace((s) => s.refuse);
 
+  /* True while the player is at the wheel of their own vehicle: lane W's
+     street drive, read here only to stand the on-foot controls down. */
+  const driving = useDriving((st) => st.riding !== null);
   const inFlat = place === HOME_UNIT;
   const outside = place === SEED_DISTRICT;
   const interior = interiorAt(place) ?? FLAT_3B;
@@ -122,6 +139,20 @@ export function FlatGame({
   const items = useThings((s) => s.items);
   const placements = useThings((s) => s.placements);
   const placed = useMemo(() => placedInFlat({ items, placements, nextId: 1 }), [items, placements]);
+  /*
+   * The dirty version of the flat.
+   *
+   * The household has had a cleanliness number since the first week and
+   * every prop in the flat was drawn clean whatever it said, so neglect was
+   * a bar on the HUD and nothing else. The washing up now piles in the
+   * sink, the bins overflow, the bed stays unmade — and a chore clears them
+   * again, because this is derived from the same number the chore moves.
+   * It goes through the flat's own merged prop path, so a filthy flat and a
+   * spotless one cost the same draw calls (`scene/props/mess.test.ts`).
+   */
+  const cleanliness = useGameStore((s) => s.household.cleanliness);
+  const mess = useMemo(() => messObjects({ cleanliness }), [cleanliness]);
+  const scenery = useMemo(() => [...placed, ...mess], [placed, mess]);
   const outfit = useMemo(() => outfitFrom({ items, placements, nextId: 1 }), [items, placements]);
   /*
    * What he is holding. `FEEL.md` §3: a thing picked up is in the paw from
@@ -141,10 +172,10 @@ export function FlatGame({
    * put them here worked out.
    *
    * Outside, that is still the generated building's own doorstep rather than
-   * anything a place file declares — the crossing passes `streetDoorstep()`
-   * in when it takes the street portal. It is no longer forced here, because
-   * travelling from the map arrives at a different door on the same street,
-   * and forcing it sent every street arrival to Number 14. (Lane J.)
+   * anything a place file declares — `landingFor` works it out from the
+   * portal that leads back. It is not forced here, because travelling from
+   * the map arrives at a different door on the same street, and forcing it
+   * sent every street arrival to Number 14. (Lane J.)
    */
   const here = landing;
   const start: MoverState = { x: here.x, z: here.z, facing: here.facing, speed: 0 };
@@ -259,6 +290,26 @@ export function FlatGame({
     enabled: crossing === null,
   });
   const [atCounter, setAtCounter] = useState<VenueDef | null>(null);
+  const go = useRouter((s) => s.go);
+
+  /**
+   * Opening a counter, which is not always a panel.
+   *
+   * The dealer sells nothing off a shelf — a vehicle has an ownership record
+   * and a place at the kerb rather than a line in a bag — so its door opens
+   * the forecourt screen instead of the counter sheet. `buyVehicle` is the
+   * purchase path behind it; `docs/VEHICLE-CONTRACT.md` §8.
+   */
+  const openCounter = useCallback(
+    (venue: VenueDef): void => {
+      if (venue.kind === 'dealer') {
+        go('forecourt');
+        return;
+      }
+      setAtCounter(venue);
+    },
+    [go],
+  );
   const clock = useGameStore((s) => s.clock);
   const coinsMinor = useProfile((s) => s.coinsMinor);
   const buyAt = useThings((s) => s.buyAt);
@@ -283,11 +334,9 @@ export function FlatGame({
         { day: clock.day, minuteOfDay: clock.minuteOfDay },
         count,
       );
-      if (!done.ok) {
-        playSound('cancel');
-        return { ok: false as const, reason: done.reason };
-      }
-      playSound('confirm');
+      // The till, not a button: the interface makes no sound of its own.
+      if (!done.ok) return { ok: false as const, reason: done.reason };
+      playSound('till');
       return { ok: true as const, paidMinor: done.paidMinor };
     },
     [buyAt, clock.day, clock.minuteOfDay],
@@ -297,18 +346,37 @@ export function FlatGame({
   const onTake = useCallback(
     (portal: PortalDef): void => {
       if (portal.to === null) {
-        playSound('cancel');
+        /*
+         * A neighbour's door is a knock, not a locked door.
+         *
+         * The other shut doors in the building say one fixed thing for ever.
+         * Behind these there is somebody with a shift, so what you get back
+         * is worked out from their routine and the hour on the game's own
+         * clock: in, and they answer; out, and the landing tells you so.
+         */
+        const neighbour = neighbourAtDoor(portal.objectId);
+        if (neighbour !== null) {
+          playSound('knock');
+          refuse(knockLine(neighbour, clock.minuteOfDay / 60));
+          return;
+        }
+        // A shut door rattles; it does not beep.
+        playSound('latch');
         take(portal, performance.now());
         return;
       }
-      playSound('confirm');
-      take(
-        portal,
-        performance.now(),
-        portal.to === SEED_DISTRICT ? streetDoorstep() : landingFor(portal),
-      );
+      // The crossing itself is heard in `PlaceTransition`: a door, a stair, a lift.
+      /*
+       * Where a crossing lands is `landingFor`'s business, street or not.
+       * This used to force every portal into the district onto Number 14's
+       * doormat, so walking out of the grocer — or out of the venue on
+       * Fairlight Square, sixty metres away — put the player back outside
+       * their own front door. `landingFor` now asks the counterpart portal
+       * which building it names and uses that building's own doorstep.
+       */
+      take(portal, performance.now(), landingFor(portal));
     },
-    [take],
+    [take, refuse, clock.minuteOfDay],
   );
 
   /** A refusal is read and then gone; it does not sit on screen. */
@@ -318,51 +386,65 @@ export function FlatGame({
   }, [portals, clearRefusal]);
 
   return (
-    <div
-      style={{ position: 'relative', height: '100%' }}
-      data-testid="play-screen"
-      /*
-       * Which place is on screen, for the walk-through test to assert on. It
-       * is an attribute rather than a line of text because a player must
-       * never read debug output (CLAUDE.md §6): the place names itself in
-       * the title above, in the game's own words.
-       */
-      data-place={place}
-    >
-      {outside ? (
-        <StreetScene
-          characterId={characterId}
-          start={start}
-          arrivals={arrivals}
-          input={driver}
-          focusRef={focus}
-          motionRef={motion}
-        />
-      ) : (
-        <HouseScene focusRef={focus} interior={interior} extras={placed}>
-          <LocalPlayer
+    /* Other people: the room for wherever the player is standing. */
+    <PlayNet characterId={characterId} at={motion}>
+      <div
+        style={{ position: 'relative', height: '100%' }}
+        data-testid="play-screen"
+        /*
+         * Which place is on screen, for the walk-through test to assert on. It
+         * is an attribute rather than a line of text because a player must
+         * never read debug output (CLAUDE.md §6): the place names itself in
+         * the title above, in the game's own words.
+         */
+        data-place={place}
+      >
+        {outside ? (
+          <StreetScene
             characterId={characterId}
             start={start}
             arrivals={arrivals}
-            obstacles={obstacles}
             input={driver}
-            onMove={onMove}
-            action={playerAction}
-            rest={playerRest}
-            gesture={playerGesture}
-            worn={outfit}
-            carrying={carrying}
-          />
-          {inFlat ? (
-            <>
-              <Roommates />
-              <TagProjector />
-              <PropAnimator />
-              <FocusRing />
-              <StandSpot />
-            </>
-          ) : null}
-          {/*
+            focusRef={focus}
+            motionRef={motion}
+          >
+            <PlayPresence motion={motion} projector />
+          </StreetScene>
+        ) : (
+          <HouseScene focusRef={focus} interior={interior} extras={scenery}>
+            <LocalPlayer
+              characterId={characterId}
+              start={start}
+              arrivals={arrivals}
+              obstacles={obstacles}
+              input={driver}
+              onMove={onMove}
+              action={playerAction}
+              rest={playerRest}
+              gesture={playerGesture}
+              worn={outfit}
+              carrying={carrying}
+            />
+            {inFlat ? (
+              <>
+                <Roommates />
+                <TagProjector />
+                <PropAnimator />
+                <FocusRing />
+                <StandSpot />
+                {/*
+                Lesson 9 of the experience references: at a raised camera the
+                floor is most of what you can see, so a raccoon who is busy
+                stands in a mark. `scene/feel/FloorMarks.tsx` says what each
+                one costs.
+              */}
+                <FloorMarks focusRef={focus} />
+                {/* The warm patch an open fridge throws across the tiles:
+                  `docs/TODO.md` §02.7, the half that was never built. */}
+                <DoorSpill objects={interior.objects} />
+              </>
+            ) : null}
+            {/*
             The pixel-ratio ladder and the hidden-tab pause. It only ran inside
             the multiplayer harness before, so in the flat — which is the game
             — nothing stepped the quality down on a struggling phone, nothing
@@ -370,48 +452,81 @@ export function FlatGame({
             Settings moved nothing. The ratio was capped at 2 by the canvas's
             own static `dpr`, which is the one part of §3 that was holding.
           */}
-          <AdaptiveQuality />
-          {/*
+            <AdaptiveQuality />
+            {/*
             The ear. Both of these only ever ran in the multiplayer harness, so
             the flat — which is the game the founder tests — had silent floors
             and no change in the air between the kitchen and the bathroom.
           */}
-          <Footsteps motion={motion} />
-          <RoomTone motion={motion} />
-        </HouseScene>
-      )}
-      {inFlat ? (
-        <>
-          <ActionFeedback />
-          <WorldTagLayer game={game} focusRef={focus} />
-        </>
-      ) : (
-        <PlaceTitle place={place} />
-      )}
-      <PortalPrompt portals={walkThrough} raised={inFlat} onTake={onTake} />
-      <LiftPanel
-        place={place}
-        portals={liftPortals}
-        below={Math.min(walkThrough.length, PILLS_SHOWN)}
-        busy={crossing !== null}
-        onTake={onTake}
-      />
-      {atCounter === null ? (
-        <CounterPrompt venue={counter} clock={clock} raised={inFlat} onOpen={setAtCounter} />
-      ) : null}
-      <CounterPanel
-        venue={atCounter}
-        clock={clock}
-        balanceMinor={coinsMinor}
-        onClose={() => {
-          setAtCounter(null);
-        }}
-        onBuy={onBuyHere}
-      />
-      <Joystick onChange={input.setStick} side={stickSide} />
-      {inFlat ? <Hud game={game} {...(onSettings === undefined ? {} : { onSettings })} /> : null}
-      <GameApiProvider value={game}>{children}</GameApiProvider>
-      <PlaceTransition />
-    </div>
+            <Footsteps motion={motion} />
+            <RoomTone motion={motion} />
+            <PlayPresence motion={motion} projector={!inFlat} />
+          </HouseScene>
+        )}
+        {inFlat ? (
+          <>
+            <ActionFeedback />
+            {/* The object's own voice, under the interface's. */}
+            <VerbSounds />
+            <WorldTagLayer game={game} />
+            {/* How the room feels about what was just said or done, over the
+              heads it happened to. `hud/ReactionLayer.tsx` says why. */}
+            <ReactionLayer focusRef={focus} />
+          </>
+        ) : (
+          <PlaceTitle place={place} />
+        )}
+        {/*
+        Go: every way out of here and every place in town, behind one key
+        at the end of the action bar. The building you are standing in, cut
+        open, is a row in it — offered only inside Number 14.
+      */}
+        {/*
+        In a car, the ways out and the counter pill are not drawn. A door
+        you cannot take and a stall you cannot be served at are exactly the
+        controls `docs/FEEL.md` §10 is about, and a player at the wheel
+        wants the brake under their thumb instead. Lane W's drive cluster
+        takes that corner while they are driving.
+      */}
+        {driving ? null : (
+          <WayOut
+            place={place}
+            portals={walkThrough}
+            hour={clock.minuteOfDay / 60}
+            extras={placed}
+            block={levelOf(place) !== null}
+            onTake={onTake}
+          />
+        )}
+        <LiftPanel
+          place={place}
+          portals={liftPortals}
+          below={Math.min(walkThrough.length, PILLS_SHOWN) + (levelOf(place) === null ? 0 : 1)}
+          busy={crossing !== null}
+          onTake={onTake}
+        />
+        {atCounter === null && !driving ? (
+          <CounterPrompt venue={counter} clock={clock} onOpen={openCounter} />
+        ) : null}
+        <CounterPanel
+          venue={atCounter}
+          clock={clock}
+          balanceMinor={coinsMinor}
+          onClose={() => {
+            setAtCounter(null);
+          }}
+          onBuy={onBuyHere}
+        />
+        <Joystick onChange={input.setStick} side={stickSide} />
+        <PlayNetBar selfAt={focus} />
+        {inFlat ? (
+          <Hud game={game} {...(onSettings === undefined ? {} : { onSettings })} />
+        ) : (
+          <StreetHud />
+        )}
+        <GameApiProvider value={game}>{children}</GameApiProvider>
+        <PlaceTransition />
+      </div>
+    </PlayNet>
   );
 }

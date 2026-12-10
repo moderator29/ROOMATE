@@ -19,11 +19,17 @@ export const roomCodeSchema = z
   .regex(new RegExp(`^[${ROOM_CODE_ALPHABET}]+$`), 'Room codes use letters only');
 
 /**
- * The raccoons a player may *be*. The wider cast — keepers, the nurse, the
- * meter man, everyone you meet rather than play — lives in
- * `packages/content/src/characters.ts` and never travels over the wire, so a
- * client cannot claim to be the shopkeeper. Keep this list in step with
- * `PlayableCharacterId` there; `characters.test.ts` fails if it drifts.
+ * The raccoons a player may *be*.
+ *
+ * It was the three flatmates, with three more drawn and waiting for models.
+ * The founder's note on 9 December — "I'm sure it's not only the 3
+ * characters we have because I have told you and send you more characters"
+ * — is answered by the six working raccoons already on disk: the cook, the
+ * meter man, the server, the rider, the caretaker and the shopkeeper. You
+ * can be any of them. The rest of the cast — everyone drawn but not yet
+ * modelled — lives in `packages/content/src/characters.ts` and never
+ * travels over the wire. Keep this list in step with `PlayableCharacterId`
+ * there; `characters.test.ts` fails if it drifts.
  */
 export const characterIdSchema = z.enum([
   'boss',
@@ -32,6 +38,18 @@ export const characterIdSchema = z.enum([
   'cryptodegen',
   'nightowl',
   'gymbro',
+  'cook',
+  'meterreader',
+  'server',
+  'rider',
+  'caretaker',
+  'shopkeeper',
+  'nurse',
+  'student',
+  'influencer',
+  'musician',
+  'techbro',
+  'banker',
 ]);
 
 /** The cast a player can pick from, as a type. The server stores one. */
@@ -116,8 +134,12 @@ export type InteractIntent = z.infer<typeof interactIntentSchema>;
  * for. `packages/content/src/social/social.test.ts` fails the build if the
  * two ever drift apart, so an id cannot be added on one side alone.
  *
- * There is no free-text message in this protocol, deliberately. See
- * `docs/FEEL.md` section 12 and `packages/content/src/social/phrases.ts`.
+ * The phrasebook is the line that always works: it carries an id, never
+ * words, and the "hear typed messages" setting never turns it off. Free text
+ * and voice notes sit beside it, below, since 9 December 2026 when the
+ * founder lifted the phrasebook-only rule. They carry words and sound, so
+ * they come with the floor written down in `docs/DECISIONS.md` (9 December
+ * 2026) and enforced in `apps/server/src/rooms/chat.ts`.
  */
 export const PHRASE_IDS = [
   'hi',
@@ -167,6 +189,51 @@ export const giftIntentSchema = z.object({
 });
 export type GiftIntent = z.infer<typeof giftIntentSchema>;
 
+/**
+ * Buying a vehicle.
+ *
+ * The whole intent, and `docs/VEHICLE-CONTRACT.md` §4 is the reason it is
+ * this short: **no price field, ever.** The kind is a name the server looks
+ * up in its own catalogue, and the amount the wallet loses is decided
+ * there. A client that can name the price it pays is a client that buys a
+ * lorry for one coin.
+ *
+ * `requestId` is the client's own id for the press. The same id twice buys
+ * one vehicle and returns the first result, so a double tap — or a retry
+ * after a dropped connection — costs once.
+ */
+export const vehicleKindIdSchema = z
+  .string()
+  .min(1)
+  .max(32)
+  .regex(/^[a-z][a-z-]*$/u);
+
+export const buyVehicleIntentSchema = z.object({
+  kindId: vehicleKindIdSchema,
+  requestId: z.string().min(1).max(64),
+});
+export type BuyVehicleIntent = z.infer<typeof buyVehicleIntentSchema>;
+
+/** What the server says back: what was bought, what it cost, what is left. */
+export const vehicleBoughtSchema = z.object({
+  requestId: z.string(),
+  vehicleId: z.string(),
+  kindId: vehicleKindIdSchema,
+  colour: z.string(),
+  paidMinor: z.number().int().nonnegative(),
+  leftMinor: z.number().int().nonnegative(),
+});
+export type VehicleBoughtMessage = z.infer<typeof vehicleBoughtSchema>;
+
+/** A purchase the server would not carry out, with the line to show. */
+export const vehicleRefusedSchema = z.object({
+  requestId: z.string(),
+  kindId: z.string(),
+  reason: z.string(),
+  shortByMinor: z.number().int().nonnegative(),
+});
+export type VehicleRefusedMessage = z.infer<typeof vehicleRefusedSchema>;
+
 /** Who the player will hear from. The same three the Den offers. */
 export const REACH_IDS = ['anyone', 'friends', 'nobody'] as const;
 export const reachSchema = z.enum(REACH_IDS);
@@ -179,7 +246,14 @@ export type Reach = z.infer<typeof reachSchema>;
 export const reachIntentSchema = z.object({ openTo: reachSchema });
 export type ReachIntent = z.infer<typeof reachIntentSchema>;
 
-export const REPORT_REASON_IDS = ['begging', 'pressure', 'spam', 'name', 'other'] as const;
+export const REPORT_REASON_IDS = [
+  'begging',
+  'pressure',
+  'spam',
+  'name',
+  'unkind',
+  'other',
+] as const;
 export const reportReasonSchema = z.enum(REPORT_REASON_IDS);
 export type ReportReasonId = z.infer<typeof reportReasonSchema>;
 
@@ -209,16 +283,185 @@ export const SOCIAL_REFUSALS = [
   'gone',
   'self',
   'failed',
+  /** A typed line or a clip longer than the floor allows. */
+  'too-long',
+  /** Nothing left to say once the line was tidied. */
+  'empty',
+  /** A web address, an email or a phone number: personal details stay home. */
+  'link',
+  /** The word filter caught it. Nothing was sent. */
+  'unkind',
 ] as const;
 export const socialRefusalSchema = z.enum(SOCIAL_REFUSALS);
 export type SocialRefusal = z.infer<typeof socialRefusalSchema>;
 
 export const socialRefusedSchema = z.object({
   /** Which intent was turned down, so the right sheet can answer. */
-  of: z.enum(['say', 'gift', 'report']),
+  of: z.enum(['say', 'gift', 'report', 'chat', 'voice']),
   code: socialRefusalSchema,
 });
 export type SocialRefused = z.infer<typeof socialRefusedSchema>;
+
+/**
+ * Typed messages and voice notes: the hard edges of the wire.
+ *
+ * These are the contract, not the tuning. A message outside them never
+ * reaches the room code at all — zod refuses it on arrival. The softer
+ * numbers (cooldowns, bursts, the bit rate a recorder asks for) live in
+ * `packages/content/src/social/chat.ts` as `CHAT_GUARD`, and its test fails
+ * if a tuning number ever reaches past one of these.
+ *
+ * The voice note travels up in chunks because the websocket transport
+ * closes any frame over 4 KB, and that limit is a guard worth keeping: a
+ * rewritten client cannot push a large frame at the server whatever it
+ * claims. The server reassembles, checks, and relays the whole clip down.
+ */
+export const CHAT_WIRE = {
+  /** A bubble has to stay readable on a phone held sideways. */
+  textMaxChars: 80,
+  /** Ten seconds, and the receiver stops playback there whatever it was sent. */
+  voiceMaxMs: 10_000,
+  /** A clip shorter than this is a slipped thumb, not a message. */
+  voiceMinMs: 300,
+  /** One chunk, under the transport's 4 KB frame with room for the envelope. */
+  voiceChunkBytes: 3_072,
+  /** The most chunks one clip may be split into. */
+  voiceMaxChunks: 16,
+  /**
+   * The whole clip: sixteen chunks, 48 KB. Ten seconds of Opus at 12 kbps is
+   * about 15 KB; the headroom is for browsers that record AAC and will not
+   * go below about 32 kbps, which is 40 KB for the same ten seconds.
+   */
+  voiceMaxBytes: 3_072 * 16,
+} as const;
+
+/** The containers a browser recorder produces. Nothing else is relayed. */
+export const VOICE_MIMES = ['audio/webm', 'audio/ogg', 'audio/mp4'] as const;
+export const voiceMimeSchema = z.enum(VOICE_MIMES);
+export type VoiceMime = z.infer<typeof voiceMimeSchema>;
+
+/** A clip id the sender picks, so its chunks can be told apart from a stale clip's. */
+export const clipIdSchema = z
+  .string()
+  .min(1)
+  .max(16)
+  .regex(/^[a-z0-9]+$/u);
+
+/** A typed line. Trimmed and filtered again on the server; this is only the shape. */
+export const chatIntentSchema = z.object({
+  text: z.string().min(1).max(CHAT_WIRE.textMaxChars),
+});
+export type ChatIntent = z.infer<typeof chatIntentSchema>;
+
+/** Bytes, as the transport hands them over: a Uint8Array (a Buffer on the server). */
+const bytesSchema = (max: number) =>
+  z
+    .instanceof(Uint8Array)
+    .refine((bytes) => bytes.byteLength > 0 && bytes.byteLength <= max, 'Wrong size');
+
+/** The head of a voice note: what is coming, and how much of it. */
+export const voiceStartIntentSchema = z.object({
+  clipId: clipIdSchema,
+  mime: voiceMimeSchema,
+  durationMs: z.number().int().min(CHAT_WIRE.voiceMinMs).max(CHAT_WIRE.voiceMaxMs),
+  bytes: z.number().int().min(1).max(CHAT_WIRE.voiceMaxBytes),
+  chunks: z.number().int().min(1).max(CHAT_WIRE.voiceMaxChunks),
+});
+export type VoiceStartIntent = z.infer<typeof voiceStartIntentSchema>;
+
+/** One piece of a voice note. */
+export const voiceChunkIntentSchema = z.object({
+  clipId: clipIdSchema,
+  index: z
+    .number()
+    .int()
+    .min(0)
+    .max(CHAT_WIRE.voiceMaxChunks - 1),
+  data: bytesSchema(CHAT_WIRE.voiceChunkBytes),
+});
+export type VoiceChunkIntent = z.infer<typeof voiceChunkIntentSchema>;
+
+/**
+ * What this player is willing to receive. Pushed up so the server can stop
+ * a message before it leaves, rather than the device dropping it after it
+ * arrives. The phrasebook is not in here: it always works.
+ */
+export const chatPrefsIntentSchema = z.object({
+  text: z.boolean(),
+  voice: z.boolean(),
+  /** Live voice with the people near you. Off means no connection is ever made. */
+  live: z.boolean(),
+});
+export type ChatPrefsIntent = z.infer<typeof chatPrefsIntentSchema>;
+
+/**
+ * Live voice: the microphone switch. On means this player is transmitting
+ * to the people near them; the server mirrors it on `PlayerState.liveMic`
+ * so every raccoon who is talking can be drawn with the speaking ring.
+ */
+export const liveMicIntentSchema = z.object({ on: z.boolean() });
+export type LiveMicIntent = z.infer<typeof liveMicIntentSchema>;
+
+/**
+ * Live voice runs peer to peer over WebRTC. The flat's room is only the
+ * signalling channel: an offer, an answer and network candidates, relayed
+ * by the server to one named player in the same flat, never broadcast.
+ * The sound itself never touches the server.
+ *
+ * `data` is an SDP blob or one ICE candidate as JSON. Capped under the
+ * transport's 4 KB frame; an audio-only offer is about 2 KB.
+ */
+export const RTC_SIGNAL_KINDS = ['offer', 'answer', 'ice', 'bye'] as const;
+export const rtcSignalIntentSchema = z.object({
+  to: z.string().min(1).max(32),
+  kind: z.enum(RTC_SIGNAL_KINDS),
+  data: z.string().max(3_600),
+});
+export type RtcSignalIntent = z.infer<typeof rtcSignalIntentSchema>;
+
+/** A signal relayed down, naming who it came from. */
+export const rtcSignalSchema = z.object({
+  from: z.string().min(1).max(32),
+  kind: z.enum(RTC_SIGNAL_KINDS),
+  data: z.string().max(3_600),
+});
+export type RtcSignal = z.infer<typeof rtcSignalSchema>;
+
+/** The ICE servers the client should use: public STUN, plus TURN once one is configured. */
+export const iceServersSchema = z.object({
+  servers: z
+    .array(
+      z.object({
+        urls: z.array(z.string().min(1).max(256)).min(1).max(4),
+        username: z.string().max(256).optional(),
+        credential: z.string().max(256).optional(),
+      }),
+    )
+    .max(4),
+});
+export type IceServers = z.infer<typeof iceServersSchema>;
+
+/** Mute or unmute somebody, without a report. Enforced on the server, both ways. */
+export const muteIntentSchema = z.object({ about: sessionIdSchema, on: z.boolean() });
+export type MuteIntent = z.infer<typeof muteIntentSchema>;
+
+/** A typed line the server carried, already tidied and filtered. */
+export const chatLineSchema = z.object({
+  id: z.number().int().nonnegative(),
+  by: sessionIdSchema,
+  text: z.string().min(1).max(CHAT_WIRE.textMaxChars),
+});
+export type ChatLine = z.infer<typeof chatLineSchema>;
+
+/** A voice note the server carried, whole. Played once and never kept. */
+export const voiceNoteSchema = z.object({
+  id: z.number().int().nonnegative(),
+  by: sessionIdSchema,
+  mime: voiceMimeSchema,
+  durationMs: z.number().int().min(CHAT_WIRE.voiceMinMs).max(CHAT_WIRE.voiceMaxMs),
+  data: bytesSchema(CHAT_WIRE.voiceMaxBytes),
+});
+export type VoiceNote = z.infer<typeof voiceNoteSchema>;
 
 export const emoteMarkSchema = z.enum(['alert', 'question', 'heart', 'zzz']);
 export type EmoteMark = z.infer<typeof emoteMarkSchema>;
@@ -240,6 +483,14 @@ export const CLIENT_MESSAGE = {
   gift: 'gift',
   reach: 'reach',
   report: 'report',
+  buyVehicle: 'buyVehicle',
+  chat: 'chat',
+  voiceStart: 'voiceStart',
+  voiceChunk: 'voiceChunk',
+  chatPrefs: 'chatPrefs',
+  mute: 'mute',
+  liveMic: 'liveMic',
+  rtcSignal: 'rtcSignal',
 } as const;
 
 export const SERVER_MESSAGE = {
@@ -248,6 +499,18 @@ export const SERVER_MESSAGE = {
   pong: 'pong',
   /** A social intent the server would not carry out, and why. */
   socialRefused: 'socialRefused',
+  /** A vehicle is in the player's name, with the figures for the receipt. */
+  vehicleBought: 'vehicleBought',
+  /** A purchase the server would not carry out, with the line to show. */
+  vehicleRefused: 'vehicleRefused',
+  /** A typed line from somebody in this flat. */
+  chat: 'chat',
+  /** A voice note from somebody in this flat. */
+  voice: 'voice',
+  /** A WebRTC signal for live voice, from one named player to this one. */
+  rtcSignal: 'rtcSignal',
+  /** Which ICE servers to use, sent once on joining. */
+  iceServers: 'iceServers',
 } as const;
 
 export const clientMessageSchemas = {
@@ -259,6 +522,14 @@ export const clientMessageSchemas = {
   [CLIENT_MESSAGE.gift]: giftIntentSchema,
   [CLIENT_MESSAGE.reach]: reachIntentSchema,
   [CLIENT_MESSAGE.report]: reportIntentSchema,
+  [CLIENT_MESSAGE.buyVehicle]: buyVehicleIntentSchema,
+  [CLIENT_MESSAGE.chat]: chatIntentSchema,
+  [CLIENT_MESSAGE.voiceStart]: voiceStartIntentSchema,
+  [CLIENT_MESSAGE.voiceChunk]: voiceChunkIntentSchema,
+  [CLIENT_MESSAGE.chatPrefs]: chatPrefsIntentSchema,
+  [CLIENT_MESSAGE.mute]: muteIntentSchema,
+  [CLIENT_MESSAGE.liveMic]: liveMicIntentSchema,
+  [CLIENT_MESSAGE.rtcSignal]: rtcSignalIntentSchema,
 } as const;
 
 export type ClientMessageName = keyof typeof clientMessageSchemas;

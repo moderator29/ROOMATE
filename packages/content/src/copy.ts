@@ -73,7 +73,9 @@ export const SHELL_COPY = {
   'tab.friends': 'Friends',
   'tab.stats': 'Stats',
   'tab.shop': 'Shop',
-  'tab.inventory': 'Inventory',
+  // One name per feature, 8 Dec: the Bag is the Bag in the tab bar, on the
+  // pause map and at the top of its own screen. It used to be two.
+  'tab.inventory': 'Bag',
   'tab.map': 'Map',
   'tab.leaderboard': 'Ranks',
   'tab.events': 'Events',
@@ -141,7 +143,7 @@ export const SHELL_COPY = {
   'settings.reset.toast': 'Your raccoon has moved out.',
 
   // Leaderboard, friends, shop, inventory, events
-  'leaderboard.title': 'Leaderboard',
+  'leaderboard.title': 'Ranks',
   'leaderboard.season': 'Season 1',
   'leaderboard.empty.title': 'No scores yet',
   'leaderboard.empty.action': 'Play a day',
@@ -166,7 +168,7 @@ export const SHELL_COPY = {
   'shop.empty.title': 'The shelves are bare',
   'shop.empty.line':
     'Furniture, outfits and snacks arrive with Season 1. Your coins keep until then.',
-  'inventory.title': 'Inventory',
+  'inventory.title': 'Bag',
   'inventory.heading': 'Carried',
   'inventory.empty.title': 'Your pockets are empty',
   'inventory.empty.line': 'Buy something at the corner shop and it lands here, ready to use.',
@@ -191,7 +193,7 @@ export const SHELL_COPY = {
   'stats.note.heading': 'How this fills up',
   'stats.note.body':
     'Every day you finish in the flat, every chore you clear and every coin you earn lands here. Play a day and watch it move.',
-  'profile.title': 'Profile',
+  'profile.title': 'Badges',
   'profile.achievements.heading': 'Achievements',
   'profile.achievements.count': '{won} of {total}',
   'profile.achievement.won': 'Earned',
@@ -374,6 +376,31 @@ export const SHELL_COPY = {
   'settings.about.credits.art': 'Raccoons: modelled for ROOMATE. No ripped art, no brands.',
   'settings.haptics.unsupported': 'This device does not offer vibration.',
 
+  // Turning the phone. Landscape is the default; upright is a choice.
+  'rotate.title': 'Turn your phone',
+  'rotate.line': 'ROOMATE is played sideways.',
+  'rotate.hint': 'Change your mind any time, in Settings.',
+  'rotate.action.upright': 'Play upright instead',
+  'rotate.art': 'A phone turning on its side',
+
+  // Settings: how you hold it, and what the camera does
+  'settings.screen.heading': 'Screen',
+  'settings.orientation.label': 'How you hold it',
+  'settings.orientation.sideways': 'Sideways',
+  'settings.orientation.upright': 'Upright',
+  'settings.orientation.note': 'Sideways is how the game is built. Upright works too.',
+  'settings.camera.heading': 'Camera',
+  'settings.camera.label': 'View',
+  'settings.camera.note': 'Changes the moment you pick it. Pinch to zoom either way.',
+  'settings.camera.overRoom': 'Room',
+  'settings.camera.overRoom.hint': 'The house camera. The room in frame, walls cut low.',
+  'settings.camera.overShoulder': 'Shoulder',
+  'settings.camera.overShoulder.hint': 'Shallower and closer. Outdoors it swings round behind you.',
+  'settings.camera.upHigh': 'High',
+  'settings.camera.upHigh.hint': 'The whole flat at once, roof off.',
+  'settings.camera.closeIn': 'Close',
+  'settings.camera.closeIn.hint': 'Near enough to read a face.',
+
   // The day recap
   'recap.title': 'Day',
   'recap.title.n': 'Day {day}',
@@ -536,6 +563,7 @@ export const SHELL_COPY = {
   'shop.try.on': 'Goes on your {slot}',
   'shop.try.replaces': 'Takes off: {what}',
   'shop.try.free': 'That slot is empty.',
+  'shop.noShow': "Won't show on your raccoon",
   'shop.receipt.wear': 'Put it on',
 
   // Events and quests
@@ -577,14 +605,80 @@ export const SHELL_COPY = {
   'kit.players.empty': 'Nobody has moved in yet. The flat is all yours for now.',
 
   'hud.action.stop': 'Stop',
+  // The contextual panel: how long a verb takes, and how much is behind More.
+  // Both carry a number, which is why they are here and not in `PANEL_COPY`.
+  'hud.panel.minutes': '{n} min',
+  'hud.panel.more': '{n} more',
+  // --- the phone ---------------------------------------------------------
+  // The founder's brief of 8 December: the phone is a navigation centre, not
+  // a button, and an app ships when the screen behind it is real. Every id
+  // below belongs to something a player can open and use today.
+  'phone.open': 'Phone',
+  'phone.close': 'Put the phone away',
+  'phone.unread': '{count} unread',
+  'phone.home': 'Apps',
+  'phone.back': 'Back',
+  'phone.group.social': 'Social',
+  'phone.group.money': 'Money',
+  'phone.group.out': 'Out',
+  'phone.group.you': 'You',
+  'phone.app.messages': 'Messages',
+  'phone.app.wallet': 'Wallet',
+  'phone.app.shop': 'Shop',
+  'phone.app.map': 'Map',
+  'phone.app.work': 'Work',
+  'phone.app.bag': 'Bag',
+  'phone.app.friends': 'Friends',
+  'phone.app.events': 'Events',
+  'phone.thread.flat': 'The Flat',
+  'phone.thread.flat.line': 'You, and whoever is in.',
+  'phone.thread.empty': 'Nothing from the flat yet. Quiet night.',
+  'phone.wallet.balance': 'In the jar',
+  'phone.wallet.rent': 'Rent due in {days} days',
+  'phone.wallet.rent.today': 'Rent is due today',
+  'phone.wallet.rent.one': 'Rent due tomorrow',
+  'phone.wallet.ledger': 'Every coin that moved',
+  'phone.wallet.open': 'Open the Jar',
+  // The flat's thread. Every line is true of the flat right now: the rent
+  // clock, the state of the place, the open job and the chores counter all
+  // come off the simulation, and a line is only written when its condition
+  // holds. Nothing here is flavour pretending to be a message.
+  'phone.msg.welcome': 'Keys are yours. Rent is not a suggestion.',
+  'phone.msg.rent.soon': 'Rent in {days} days. Start finding it.',
+  'phone.msg.rent.tomorrow': 'Rent tomorrow. Do not make me ask twice.',
+  'phone.msg.rent.today': 'Rent is due today. Right now, ideally.',
+  'phone.msg.mess': 'This place is a state. Someone do something.',
+  'phone.msg.quest': 'Still waiting on this: {condition}',
+  'phone.msg.chores': 'That is {count} chores done. Noted.',
   'hud.tabs.menu': 'Menu',
   'hud.tabs.where': 'Where to',
   'hud.settings': 'Settings',
   'hud.emote': 'Emote',
+  'hud.emote.close': 'Close emotes',
+  // The wheel over the right thumb. Five verbs, and every one of them sends
+  // the raccoon to a real thing in the flat and starts a real interaction.
+  'hud.wheel.label': 'Actions',
+  'hud.wheel.cook': 'Cook',
+  'hud.wheel.chores': 'Chores',
+  'hud.wheel.rest': 'Rest',
+  'hud.wheel.wash': 'Freshen up',
+  'hud.wheel.unwind': 'Unwind',
+  // Go: the key at the end of the action bar and the sheet behind it.
+  'wayout.aria': 'Ways out of here',
+  'go.key': 'Go',
+  'go.title': 'Go somewhere',
+  'go.out': 'Ways out',
+  'go.town': 'Around town',
   'hud.event.heading': 'And so',
   'hud.event.dismiss': 'Get on with it',
   'hud.roommates.alone': 'Nobody else is home. Enjoy the quiet while it lasts.',
   'hud.roommates.title': 'Roomates ({here}/{capacity})',
+  /* The roster's one mark each: what it means, for a screen reader and for
+     anyone who taps and holds it. See `castMark`. */
+  'hud.roommates.mark.heart': '{name} thinks well of you.',
+  'hud.roommates.mark.alert': '{name} is annoyed with you.',
+  'hud.roommates.mark.zzz': '{name} is out cold.',
+  'hud.roommates.mark.question': 'You barely know {name} yet.',
   'hud.clock.day': 'Day {day}',
   'hud.coins.balance': '{coins} coins',
   /** The odds under an event choice, and the name of a timed action's ring. */
@@ -643,6 +737,10 @@ export const SHELL_COPY = {
    * The map. One flat, drawn from above. Nothing here names a city, because
    * there is not one.
    */
+  /* One instruction across the top of the map, as
+     `docs/refs/city/26-world-map-pick-a-home.jpg` has it: the player is told
+     what to do once, in a line, before anything else on the screen. */
+  'map.lead': 'Tap a place to see the fare.',
   'map.plan.heading': 'Flat 3B, from above',
   'map.plan.note': 'Nine rooms, four raccoons and one sink.',
   'map.you': 'You',
@@ -667,6 +765,18 @@ export const SHELL_COPY = {
   'map.listed': 'Not open yet',
   'map.inside': 'Look inside',
   'map.go': 'Go here',
+  /*
+   * The head-count, and the price of getting there. Both are the city
+   * references' one good idea: a place says how busy it is and what the
+   * fare is before you commit, rather than after.
+   */
+  'map.count.label': '{count} here now',
+  'map.way.free': '{mode}, {minutes} min, free',
+  'map.way.fare': '{mode}, {minutes} min, {coins}',
+  'map.way.none': 'No way there from here yet',
+  'map.go.free': 'Go, free',
+  'map.go.fare': 'Go, {coins}',
+  'map.stack.note': 'Every floor of this building, from the top down.',
   'map.open.heading': 'Where you can go',
   'map.open.none': 'Everything here is somewhere you already are.',
 
@@ -977,6 +1087,110 @@ export const SHELL_COPY = {
   'lightsout.off': 'Stop showing this',
   'lightsout.off.done': 'No more cards. The Den can bring them back.',
   'lightsout.quiet': 'Nothing much happened. That is a kind of win.',
+  /*
+   * The account: sign up, sign in, sign out, forgotten password.
+   *
+   * Two rules hold here. The humour stays in the empty states and the
+   * waiting lines; anything about money, a password or a refusal is plain
+   * and exact. And every refusal a player can read is one of these lines,
+   * never a server's own sentence, except the three money refusals the
+   * database writes in words a player can act on.
+   */
+  'account.panel.heading': 'Account',
+  'account.guest.title': 'Playing as a guest',
+  'account.guest.line': 'Your flat lives in this browser. An account keeps it.',
+  'account.guest.action': 'Sign in or sign up',
+  'account.restoring': 'Finding your flat',
+  'account.signedin.as': 'Signed in as {email}',
+  'account.signin.title': 'Welcome back',
+  'account.signin.line': 'Your flat, your Coin, your mess. All still here.',
+  'account.signup.title': 'Make an account',
+  'account.signup.line': 'One email, one password. Your wallet opens with 500 Coin.',
+  'account.forgot.title': 'Forgotten password',
+  'account.forgot.line': 'Give us the email. We send a link to set a new one.',
+  'account.forgot.sent': 'Link sent. Set a new password, then sign in.',
+  'account.name.label': 'Name in the flat',
+  'account.email.label': 'Email',
+  'account.email.hint': 'The one you can read today.',
+  'account.password.label': 'Password',
+  'account.password.hint': 'Eight characters or more.',
+  'account.password.show': 'Show password',
+  'account.password.hide': 'Hide password',
+  'account.action.signin': 'Sign in',
+  'account.action.signup': 'Sign up',
+  'account.action.signout': 'Sign out',
+  'account.action.forgot': 'Forgotten your password?',
+  'account.action.send': 'Send the link',
+  'account.action.close': 'Not now',
+  'account.switch.signup': 'No account yet? Sign up',
+  'account.switch.signin': 'Got one already? Sign in',
+  'account.busy.signin': 'Signing in',
+  'account.busy.signup': 'Opening your flat',
+  'account.busy.send': 'Sending',
+  'account.busy.signout': 'Signing out',
+  'account.error.email': 'That email does not look right.',
+  'account.error.password': 'Eight characters or more, please.',
+  'account.error.name': 'Two to fourteen letters, please.',
+  'account.error.credentials': 'Email or password is wrong.',
+  'account.error.exists': 'That email already has an account. Sign in instead.',
+  'account.error.confirm': 'Confirm the email we sent, then sign in.',
+  'account.error.rate': 'Too many tries. Wait a minute and go again.',
+  'account.error.network': 'No answer from the server. Check your connection.',
+  'account.error.generic': 'That did not work. Try again.',
+  'account.error.unconfigured': 'Accounts are not set up in this build.',
+  'account.confirm.title': 'Check your email',
+  'account.confirm.line': 'Confirm the address, then sign in and the Coin is yours.',
+  'account.retry': 'Try again',
+
+  /*
+   * The wallet, as the server keeps it. Nothing on this list is a joke: a
+   * balance, a price and a line of the ledger are exact or they are wrong.
+   */
+  'wallet.heading': 'Your wallet',
+  'wallet.balance.label': 'Balance',
+  'wallet.loading': 'Reading your wallet',
+  'wallet.failed': 'Could not read your wallet.',
+  'wallet.ledger.heading': 'Coin in and out',
+  'wallet.ledger.empty.title': 'Nothing has moved yet',
+  'wallet.ledger.empty.line': 'Buy a coffee. The line below will say so.',
+  'wallet.ledger.order': 'Newest first',
+  'wallet.ledger.in': '+{amount}',
+  'wallet.ledger.out': '-{amount}',
+  'wallet.ledger.reason.bonus': 'Starting Coin',
+  'wallet.ledger.reason.purchase': 'Bought something',
+  'wallet.ledger.reason.sale': 'Sold something',
+  'wallet.ledger.reason.gift_sent': 'Sent to a roommate',
+  'wallet.ledger.reason.gift_received': 'From a roommate',
+  'wallet.ledger.reason.other': 'Adjustment',
+  'wallet.post.heading': 'Post',
+  'wallet.post.empty.title': 'No post today',
+  'wallet.post.empty.line': 'Quiet is good. It means nobody has borrowed anything.',
+  'wallet.things.heading': 'What you own',
+  'wallet.things.empty.title': 'Nothing of your own yet',
+  'wallet.things.empty.line': 'The shop has a cap for pocket change.',
+  'wallet.things.count': '{count} of them',
+
+  /*
+   * The shop, once it is the real one: stock, prices and stock counts come
+   * off the server, and so does the balance the receipt prints.
+   */
+  'shop.live.heading': 'Stock',
+  'shop.live.loading': 'Opening the shop',
+  'shop.live.failed': 'The shop would not open.',
+  'shop.paying': 'Paying',
+  'shop.sell': 'Sell',
+  'shop.selling': 'Selling',
+  'shop.sell.for': 'Sells back for {amount}',
+  'shop.sell.none': 'No trade-in on this one',
+  'shop.cat.wearable': 'Wearable',
+  'shop.cat.furniture': 'Furniture',
+  'shop.cat.food': 'Food',
+  'shop.cat.decor': 'Decor',
+  'shop.cat.gift': 'Gifts',
+  'shop.cat.ticket': 'Tickets',
+  'shop.cat.other': 'Odds and ends',
+  'shop.signedout.title': 'The till needs a name',
+  'shop.signedout.line': 'Sign in and your Coin follows you between devices.',
 } as const;
 
 export type CopyId = keyof typeof SHELL_COPY;

@@ -9,3 +9,6 @@
 export * from './phrases.js';
 export * from './gifts.js';
 export * from './copy.js';
+export * from './chat.js';
+export * from './chatFilter.js';
+export * from './chatCopy.js';

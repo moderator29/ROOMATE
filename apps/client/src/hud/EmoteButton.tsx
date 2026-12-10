@@ -57,7 +57,7 @@ export function EmoteButton({ game }: EmoteButtonProps): React.JSX.Element {
       <button
         type="button"
         className={styles.iconButton}
-        aria-label={open ? 'Close emotes' : 'Emote'}
+        aria-label={open ? t('hud.emote.close') : t('hud.emote')}
         aria-expanded={open}
         data-testid="emote-button"
         onClick={() => {

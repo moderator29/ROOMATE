@@ -1,7 +1,10 @@
 /*
  * A sunken well with raised keys in it. The well is the dark inset; the
- * chosen key sits proud of it on a gold face with a bevel, the way the app
+ * chosen key sits proud of it on a gold face with a lip, the way the app
  * board raises the one row it wants read first.
+ *
+ * Square corners since 2026-12-09, matching the hotbar references: the well
+ * and its keys share the kit's one radius.
  */
 
 .well {
@@ -10,7 +13,7 @@
   gap: var(--s-1);
   padding: var(--s-1);
   border: var(--outline-w) solid var(--c-night-edge);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-key);
   background: var(--c-night-deep);
   box-shadow: var(--shadow-press);
   max-width: 100%;
@@ -31,7 +34,7 @@
   min-height: var(--touch-min);
   padding: 0 var(--s-3);
   border: var(--outline-w) solid transparent;
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-s);
   background: transparent;
   color: var(--c-cream-soft);
   font-family: var(--font-display);
@@ -46,7 +49,7 @@
 
 @media (hover: hover) {
   .segment:hover:not(:disabled):not(.selected) {
-    background: rgb(255 246 228 / 9%);
+    background: color-mix(in srgb, var(--c-cream) 9%, transparent);
     color: var(--c-cream);
   }
 }
@@ -68,13 +71,13 @@
   background: var(--c-gold);
   border-color: var(--c-ink);
   color: var(--c-ink);
-  box-shadow: 0 2px 0 var(--c-gold-deep);
+  box-shadow: 0 var(--lip-h) 0 var(--c-gold-deep);
   cursor: default;
 }
 
 .selected:focus-visible {
   box-shadow:
-    0 2px 0 var(--c-gold-deep),
+    0 var(--lip-h) 0 var(--c-gold-deep),
     var(--focus-ring);
 }
 

@@ -17,7 +17,7 @@
 
 import { useMemo } from 'react';
 import { Color } from 'three';
-import { PALETTE, getWeather, type WeatherId } from '@roomate/content';
+import { OUTDOOR_FILL, PALETTE, getWeather, type WeatherId } from '@roomate/content';
 import { skyAt } from '../scene/lighting/timeOfDay.ts';
 
 interface OutdoorLightProps {
@@ -40,6 +40,8 @@ export interface OutdoorSky {
   readonly hemisphere: number;
   readonly fogNear: number;
   readonly fogFar: number;
+  /** Ambient fill. Comes up as the sun goes down: see `OUTDOOR_FILL`. */
+  readonly fill: number;
 }
 
 /** The hour's light, with the weather's hand on it. Pure: tested on its own. */
@@ -68,6 +70,10 @@ export function outdoorSky(hours: number, weather: WeatherId): OutdoorSky {
     behind,
     ground: key.ground.clone().lerp(new Color(PALETTE.floorPale), 0.35),
     hemisphere: key.hemisphere * sheet.hemisphereScale,
+    fill:
+      OUTDOOR_FILL.byDay +
+      (OUTDOOR_FILL.byNight - OUTDOOR_FILL.byDay) *
+        Math.max(0, Math.min(1, 1 - key.sunIntensity / 1.1)),
     fogNear: FOG.near * sheet.fogScale,
     fogFar: FOG.far * sheet.fogScale,
   };
@@ -81,7 +87,7 @@ export function OutdoorLight({ hours, weather = 'bright' }: OutdoorLightProps): 
       <color attach="background" args={[sky.behind]} />
       <fog attach="fog" args={[sky.behind.getHex(), sky.fogNear, sky.fogFar]} />
       <hemisphereLight args={[sky.sky, sky.ground, sky.hemisphere]} />
-      <ambientLight intensity={0.18} color={sky.ground} />
+      <ambientLight intensity={sky.fill} color={sky.sky} />
       <directionalLight
         position={[sky.sunPosition[0], sky.sunPosition[1], sky.sunPosition[2]]}
         intensity={sky.sunIntensity}

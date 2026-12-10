@@ -1,0 +1,336 @@
+/**
+ * Go: every way out of here, and every place in town, behind one key.
+ *
+ * The ways out used to be a panel standing on the right edge of the room,
+ * three rows deep, whether or not the player was anywhere near a door. The
+ * founder's ruling is that nothing sits over the middle and that panels go
+ * away once the player has acted, so the panel became a key in the bottom-
+ * right action bar and a side sheet behind it:
+ *
+ *   WAYS OUT      the doors, stairs and lift within reach, and the block
+ *   AROUND TOWN   home, the street, the square and every open building,
+ *                 read off the place graph, each with its cheapest way
+ *
+ * One tap on a row goes: a door is crossed, a destination is travelled to
+ * with the cheapest way that runs, and the sheet closes behind the player.
+ * The key lights up while a door is in reach, so a player standing at one
+ * knows the way out is a tap away without a panel saying so.
+ *
+ * It knows no rules: the portals in reach are handed to it, taking one is
+ * the caller's job, and a journey is the travel store's.
+ */
+
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import {
+  Building2,
+  DoorClosed,
+  DoorOpen,
+  Footprints,
+  House,
+  MoveVertical,
+  Navigation,
+  Signpost,
+  Store,
+  Trees,
+} from 'lucide-react';
+import {
+  BLOCK_COPY,
+  formatCoins,
+  t,
+  type InteriorObjectDef,
+  type PortalDef,
+} from '@roomate/content';
+import { placeId } from '@roomate/world';
+import { HotKey, Sheet } from '../ui/index.ts';
+import { cx } from '../ui/cx.ts';
+import { BlockView } from '../world/building/BlockView.tsx';
+import { WORLD } from '../world/place/arrive.ts';
+import { noteAdds } from '../world/place/PortalPrompt.tsx';
+import { usePlace } from '../world/place/placeStore.ts';
+import type { PortalInReach } from '../world/place/usePortals.ts';
+import { journeyView, useTravel } from '../map/travelStore.ts';
+import { useProfile } from '../state/profile.ts';
+import { goPlaces, type GoKind, type GoPlace } from './go/goPlaces.ts';
+import styles from './wayOut.module.css';
+
+const ICON_PROPS = { size: 20, strokeWidth: 2.6, 'aria-hidden': true } as const;
+
+const PORTAL_ICON = {
+  door: <DoorOpen {...ICON_PROPS} />,
+  street: <DoorOpen {...ICON_PROPS} />,
+  stair: <Footprints {...ICON_PROPS} />,
+  lift: <MoveVertical {...ICON_PROPS} />,
+} as const;
+
+const PLACE_ICON: Readonly<Record<GoKind, React.JSX.Element>> = {
+  home: <House {...ICON_PROPS} />,
+  street: <Signpost {...ICON_PROPS} />,
+  square: <Trees {...ICON_PROPS} />,
+  building: <Store {...ICON_PROPS} />,
+};
+
+/** At most this many ways out at once: a stair and a lift together is three. */
+const MOST = 3;
+
+/** The longest one real frame may spend of a journey, in seconds. */
+const LONGEST_FRAME_S = 0.25;
+
+export interface WayOutProps {
+  /** Where the player is standing. */
+  readonly place: string;
+  /** The ways out within reach, nearest first. */
+  readonly portals: readonly PortalInReach[];
+  /** The hour of the game's day, 0 to 24. The block view reads it. */
+  readonly hour: number;
+  /** What the player bought and put down, for the block view's cutaway. */
+  readonly extras?: readonly InteriorObjectDef[];
+  /** True inside Number 14, where the whole building can be looked at. */
+  readonly block?: boolean;
+  readonly onTake: (portal: PortalDef) => void;
+}
+
+/** The name of a place, off the same world graph the map and the title read. */
+function nameOf(place: string | null): string | null {
+  if (place === null) return null;
+  return WORLD.nodes.get(placeId(...place.split('/')))?.name ?? null;
+}
+
+/**
+ * The second line of a door's row: what is on the other side. The portal's
+ * own note where it adds something, otherwise the name of where it leads.
+ */
+function underOf(portal: PortalDef): string | null {
+  if (portal.to === null) return null;
+  if (portal.note !== undefined && noteAdds(portal.label, portal.note)) return portal.note;
+  const name = nameOf(portal.to);
+  return name === null || !noteAdds(portal.label, name) ? null : name;
+}
+
+/** "Walk, 4 min, free": what getting there costs, before the tap. */
+function wayLine(place: GoPlace): string {
+  const { mode, minutes, coins } = place.way.option;
+  const at = { mode: mode.label, minutes: String(Math.max(1, Math.round(minutes))) };
+  return coins === 0
+    ? t('map.way.free', at)
+    : t('map.way.fare', { ...at, coins: formatCoins(coins) });
+}
+
+/**
+ * Spends the playback of a journey this sheet started, one frame at a time,
+ * and puts the arrival card away once it lands: the arrival is the room
+ * itself, so there is nothing for a card to say.
+ */
+function useOwnJourney(mine: boolean, landed: () => void): void {
+  const travelling = useTravel((s) => s.journey?.phase === 'travelling');
+  const arrived = useTravel((s) => s.arrival !== null);
+
+  useEffect(() => {
+    if (!travelling || !mine) return;
+    let last = performance.now();
+    let frame = requestAnimationFrame(function step(now: number) {
+      useTravel.getState().tick(Math.min(LONGEST_FRAME_S, (now - last) / 1000));
+      last = now;
+      frame = requestAnimationFrame(step);
+    });
+    return () => {
+      cancelAnimationFrame(frame);
+    };
+  }, [travelling, mine]);
+
+  useEffect(() => {
+    if (!arrived || !mine) return;
+    useTravel.getState().acknowledge();
+    landed();
+  }, [arrived, mine, landed]);
+}
+
+export function WayOut({
+  place,
+  portals,
+  hour,
+  extras,
+  block = false,
+  onTake,
+}: WayOutProps): React.JSX.Element {
+  const crossing = usePlace((s) => s.crossing);
+  const refused = usePlace((s) => s.refused);
+  const journey = useTravel((s) => s.journey);
+  const refusal = useTravel((s) => s.refusal);
+  const coinsMinor = useProfile((s) => s.coinsMinor);
+  const [open, setOpen] = useState(false);
+  const [blockOpen, setBlockOpen] = useState(false);
+  /** The destination of a journey this sheet started, while it runs. */
+  const [trip, setTrip] = useState<GoPlace | null>(null);
+  const landed = useCallback(() => {
+    setTrip(null);
+  }, []);
+  useOwnJourney(trip !== null, landed);
+
+  const shown = portals.slice(0, MOST);
+  const here = nameOf(place);
+  const near = shown.some(({ portal }) => portal.to !== null);
+  const towns = useMemo(() => (open ? goPlaces(place, coinsMinor) : []), [open, place, coinsMinor]);
+  const travelling = journey?.phase === 'travelling';
+  const busy = crossing !== null || travelling;
+
+  const close = (): void => {
+    setOpen(false);
+    useTravel.getState().clearRefusal();
+  };
+
+  const travel = (to: GoPlace): void => {
+    const store = useTravel.getState();
+    // A journey taken on the map and never looked at again is over.
+    if (store.journey?.phase === 'arrived') store.acknowledge();
+    store.choose(to.id);
+    store.depart(to.way.option.mode.id);
+    if (useTravel.getState().journey === null) {
+      // Refused: the line says why, under the rows, and the sheet stays.
+      store.clearDestination();
+      return;
+    }
+    setTrip(to);
+    setOpen(false);
+  };
+
+  return (
+    <>
+      {/* On the way: where to, and how far along, beside the key. */}
+      {trip !== null && journey !== null && travelling ? (
+        <p className={styles.trip} role="status" data-testid="go-trip">
+          <span className={styles.tripName}>{trip.name}</span>
+          <span className={styles.tripTrack} aria-hidden="true">
+            <span
+              className={styles.tripFill}
+              style={{ width: `${String(Math.round(journeyView(journey).progress * 100))}%` }}
+            />
+          </span>
+        </p>
+      ) : null}
+
+      <div
+        className={cx(styles.key, near ? styles.near : undefined)}
+        data-testid="go-slot"
+        /* Which ways out are in reach, for the end-to-end specs to wait on. */
+        data-ways={shown.map(({ portal }) => portal.id).join(' ')}
+      >
+        <HotKey
+          icon={<Navigation {...ICON_PROPS} />}
+          label={t('go.key')}
+          onClick={() => {
+            setOpen(true);
+          }}
+          disabled={busy}
+          testId="go-key"
+        />
+      </div>
+
+      <Sheet open={open} title={here ?? t('go.title')} onClose={close} testId="go-sheet">
+        <nav className={styles.sheet} aria-label={t('wayout.aria')}>
+          {shown.length === 0 && !block ? null : (
+            <section className={styles.group} data-testid="way-out">
+              <h3 className={styles.kicker}>{t('go.out')}</h3>
+              {shown.map(({ portal }, index) => {
+                const shut = portal.to === null;
+                const under = underOf(portal);
+                return (
+                  <button
+                    key={portal.id}
+                    type="button"
+                    className={cx(styles.row, shut ? styles.shut : undefined)}
+                    style={{ animationDelay: `${String(index * 40)}ms` }}
+                    disabled={busy}
+                    data-testid={`portal-${portal.id}`}
+                    onClick={() => {
+                      onTake(portal);
+                      if (!shut) setOpen(false);
+                    }}
+                  >
+                    <span
+                      className={cx(styles.tile, index === 0 && !shut ? styles.lead : undefined)}
+                    >
+                      {shut ? <DoorClosed {...ICON_PROPS} /> : PORTAL_ICON[portal.kind]}
+                    </span>
+                    <span className={styles.text}>
+                      <span className={styles.label}>{portal.label}</span>
+                      {under === null ? null : <span className={styles.under}>{under}</span>}
+                    </span>
+                  </button>
+                );
+              })}
+
+              {/* A shut door answers under the row it belongs to. */}
+              {refused === null ? null : (
+                <p className={styles.refusal} data-testid="portal-refused" role="status">
+                  {refused.line}
+                </p>
+              )}
+
+              {block ? (
+                <button
+                  type="button"
+                  className={styles.row}
+                  data-testid="block-open"
+                  onClick={() => {
+                    setOpen(false);
+                    setBlockOpen(true);
+                  }}
+                >
+                  <span className={styles.tile}>
+                    <Building2 {...ICON_PROPS} />
+                  </span>
+                  <span className={styles.text}>
+                    <span className={styles.label}>{BLOCK_COPY.title}</span>
+                    <span className={styles.under}>{BLOCK_COPY.subtitle}</span>
+                  </span>
+                </button>
+              ) : null}
+            </section>
+          )}
+
+          <section className={styles.group} data-testid="go-town">
+            <h3 className={styles.kicker}>{t('go.town')}</h3>
+            {towns.map((town, index) => (
+              <button
+                key={town.id}
+                type="button"
+                className={styles.row}
+                style={{ animationDelay: `${String((shown.length + index) * 40)}ms` }}
+                disabled={busy}
+                data-testid={`go-to-${town.id.split('/').at(-1) ?? town.id}`}
+                data-kind={town.kind}
+                onClick={() => {
+                  travel(town);
+                }}
+              >
+                <span className={cx(styles.tile, town.kind === 'home' ? styles.lead : undefined)}>
+                  {PLACE_ICON[town.kind]}
+                </span>
+                <span className={styles.text}>
+                  <span className={styles.label}>{town.name}</span>
+                  <span className={styles.under}>{wayLine(town)}</span>
+                </span>
+              </button>
+            ))}
+            {refusal === null ? null : (
+              <p className={styles.refusal} data-testid="go-refused" role="status">
+                {refusal}
+              </p>
+            )}
+          </section>
+        </nav>
+      </Sheet>
+
+      {blockOpen ? (
+        <BlockView
+          hour={hour}
+          here={place}
+          {...(extras === undefined ? {} : { extras })}
+          onClose={() => {
+            setBlockOpen(false);
+          }}
+        />
+      ) : null}
+    </>
+  );
+}

@@ -1,0 +1,150 @@
+/*
+ * The chip stack that stands beside a pair of raccoons.
+ *
+ * Its own layer, like the bubbles and the reaction marks, because it is
+ * placed by the projector inside the canvas rather than laid out by the
+ * page. The layer itself takes no touches; the chips do.
+ */
+
+.layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  /* Under the bubbles at 5, over the nameplates: a choice should never sit
+     on top of a line somebody is saying. */
+  z-index: 4;
+}
+
+.anchor {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+  align-items: flex-start;
+  will-change: transform;
+  pointer-events: auto;
+  /* Hidden until the projector has put it somewhere: every world-anchored
+     element starts in the top left corner until its first frame. */
+  visibility: hidden;
+  animation: chipsIn var(--dur-base) var(--ease);
+}
+
+/*
+ * What actually holds the chips, so the stack can be slid back onto the
+ * screen without fighting the projector, which rewrites the anchor's own
+ * transform every frame. `--lift` is written by the component.
+ */
+.hold {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+  align-items: flex-start;
+  transform: translate(var(--slide, 0px), var(--lift, 0px));
+}
+
+.kicker {
+  margin: 0;
+  padding: 2px var(--s-2);
+  border: var(--outline-w) solid var(--c-ink);
+  border-radius: var(--radius-s);
+  background: var(--c-cream);
+  color: var(--c-ink);
+  font-family: var(--font-display);
+  font-size: var(--t-small);
+  letter-spacing: 0.02em;
+}
+
+.kicker strong {
+  color: var(--c-gold-ink);
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chip {
+  display: flex;
+  gap: var(--s-2);
+  align-items: center;
+  min-height: 44px;
+  width: 100%;
+  padding: var(--s-1) var(--s-3) var(--s-1) var(--s-2);
+  border: var(--outline-w) solid var(--c-ink);
+  border-radius: var(--radius-key);
+  background: var(--c-cream);
+  color: var(--c-ink);
+  font-family: var(--font-display);
+  font-size: var(--t-small);
+  text-align: left;
+  cursor: pointer;
+  box-shadow: var(--shadow-card);
+  transition:
+    transform var(--dur-fast) var(--ease),
+    background var(--dur-fast) var(--ease),
+    opacity var(--dur-fast) var(--ease);
+}
+
+.mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: var(--c-gold);
+  color: var(--c-ink);
+}
+
+.label {
+  white-space: nowrap;
+}
+
+.why {
+  color: var(--c-ink-soft);
+  font-family: var(--font-text);
+  font-weight: 600;
+}
+
+/* Hover is a bonus on a desktop; the press is what a thumb gets. */
+@media (hover: hover) {
+  .chip:hover:not(:disabled) {
+    background: var(--c-gold-light);
+  }
+}
+
+.chip:active:not(:disabled) {
+  transform: scale(0.96);
+  background: var(--c-gold-light);
+}
+
+.chip:focus-visible {
+  outline: 3px solid var(--c-gold);
+  outline-offset: 2px;
+}
+
+.shut,
+.chip:disabled {
+  opacity: 0.55;
+  cursor: default;
+  box-shadow: none;
+}
+
+@keyframes chipsIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.94);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}

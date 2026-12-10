@@ -8,7 +8,7 @@
  * it is now.
  */
 
-import { CalendarDays, Clock, Coins, House, MapPinned } from 'lucide-react';
+import { CalendarDays, Clock, Coins, House, MapPinned, MoveRight } from 'lucide-react';
 import { formatCoins, formatNumber, t } from '@roomate/content';
 import { formatClock, type Journey } from '@roomate/sim';
 import { Button, Meter, Panel } from '../../ui/index.ts';
@@ -19,14 +19,29 @@ import styles from './map.module.css';
 export interface JourneyCardProps {
   readonly journey: Journey;
   readonly placeName: string;
+  /** The place left behind, named, so the card has two ends. */
+  readonly fromName: string;
 }
 
 /** On the way. No cancel: a journey in flight cannot be undone. */
-export function JourneyCard({ journey, placeName }: JourneyCardProps): React.JSX.Element {
+export function JourneyCard({
+  journey,
+  placeName,
+  fromName,
+}: JourneyCardProps): React.JSX.Element {
   const view = journeyView(journey);
   const riding = journey.plan.modeId === 'walk' ? t('travel.walking') : t('travel.riding');
   return (
     <Panel title={t('travel.going', { place: placeName })} testId="journey-card">
+      {/* Where you left, where you are headed. A progress bar on its own
+          reads as a wait; two named ends read as a journey. */}
+      {fromName === '' ? null : (
+        <p className={styles.journeyEnds} data-testid="journey-ends">
+          <span>{fromName}</span>
+          <MoveRight size={16} strokeWidth={2.6} aria-hidden="true" />
+          <span className={styles.journeyTo}>{placeName}</span>
+        </p>
+      )}
       <Meter
         label={riding}
         value={view.progress}

@@ -1,8 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { MARKET_ROW } from '@roomate/content';
 import { generateDistrict } from './generate.js';
-import { buildingParts, streetParts, type KitInstance } from './kit.js';
-import { cellInstances, groupByPart, planDistrict, planInstances } from './streaming.js';
+import {
+  buildingParts,
+  districtCrossings,
+  dressingParts,
+  streetParts,
+  type KitInstance,
+} from './kit.js';
+import { cellInstances, groupBy, planDistrict, planInstances } from './streaming.js';
 import type { DistrictDef } from './types.js';
 
 const def: DistrictDef = MARKET_ROW;
@@ -116,7 +122,7 @@ describe('the budget, measured', () => {
   it('draws the whole visible district in under forty draw calls', () => {
     const plan = planDistrict(layout, { x: 0, z: -10 }, TUNING);
     const instances = planInstances(layout, plan);
-    const groups = groupByPart(instances);
+    const groups = groupBy(instances, (instance) => instance.part);
     // One InstancedMesh per part type, whatever the number of buildings.
     expect(groups.size).toBeLessThanOrEqual(20);
     expect(triangles(instances)).toBeLessThan(150_000);
@@ -130,9 +136,136 @@ describe('the budget, measured', () => {
 });
 
 describe('the ground', () => {
-  it('draws the whole street grid in two dozen boxes', () => {
+  it('lays a slab per carriageway, a kerbed pavement per block, and paint', () => {
     const ground = streetParts(layout);
-    expect(ground.length).toBe(layout.streets.length + layout.blocks.length);
-    expect(groupByPart(ground).size).toBe(2);
+    const kinds = groupBy(ground, (instance) => instance.part);
+    expect(kinds.get('road')?.length).toBe(layout.streets.length);
+    expect(kinds.get('pavement')?.length).toBe(layout.blocks.length);
+    /* Dashes, gutters and crossings: a road reads as a road from its paint
+       (`docs/refs/city/05-busy-junction-crossings.png`), and all of it
+       batches with every other solid box in the street. */
+    expect(kinds.get('marking')?.length ?? 0).toBeGreaterThan(200);
+    expect(kinds.size).toBe(3);
+  });
+});
+
+describe('street furniture past the near tier', () => {
+  const kinds = ['bench', 'bin', 'planter'] as const;
+
+  it('draws a bench, a bin and a planter at mid distance as well as near', () => {
+    for (const kind of kinds) {
+      const item = layout.dressing.find((piece) => piece.kind === kind);
+      if (item === undefined) throw new Error(`no ${kind} in the district`);
+      /* Mid is 45 to 110 metres, which is most of a landscape frame. It
+         used to be empty pavement by construction. */
+      expect(dressingParts(item, 'mid', '#111', '#222').length).toBeGreaterThan(0);
+      expect(dressingParts(item, 'near', '#111', '#222').length).toBeGreaterThanOrEqual(
+        dressingParts(item, 'mid', '#111', '#222').length,
+      );
+      expect(dressingParts(item, 'far', '#111', '#222')).toEqual([]);
+    }
+  });
+
+  it('costs matrices rather than draw calls: no new kit part at mid', () => {
+    const near = new Set<string>();
+    const mid = new Set<string>();
+    for (const item of layout.dressing) {
+      for (const part of dressingParts(item, 'near', '#111', '#222')) near.add(part.part);
+      for (const part of dressingParts(item, 'mid', '#111', '#222')) mid.add(part.part);
+    }
+    for (const part of mid) expect(near.has(part)).toBe(true);
+  });
+
+  it("puts a bench's back behind its seat, not through it", () => {
+    const bench = layout.dressing.find((piece) => piece.kind === 'bench');
+    if (bench === undefined) throw new Error('no bench');
+    const parts = dressingParts(bench, 'near', '#111', '#222');
+    const seat = parts[0];
+    const back = parts[1];
+    if (seat === undefined || back === undefined) throw new Error('a bench is a seat and a back');
+    expect(back.y).toBeGreaterThan(seat.y);
+    /* Behind means towards the middle of the block, away from the road. */
+    const out = { x: Math.sin(bench.rotationY), z: Math.cos(bench.rotationY) };
+    const along = (back.x - seat.x) * out.x + (back.z - seat.z) * out.z;
+    expect(along).toBeLessThan(0);
+  });
+});
+
+describe('cars park like cars', () => {
+  const cars = layout.dressing.filter((piece) => piece.kind === 'car');
+
+  it('parks a useful number of them', () => {
+    expect(cars.length).toBeGreaterThan(40);
+  });
+
+  /*
+   * The founder's frame of 8 December: cars lying across the road at every
+   * angle, because the generator turned each one to the outward normal of
+   * its block — square across the kerb instead of along it.
+   */
+  it('stands every one along the kerb, never across it', () => {
+    for (const car of cars) {
+      const quarter = car.rotationY / (Math.PI / 2);
+      expect(Math.abs(quarter - Math.round(quarter))).toBeLessThan(1e-6);
+    }
+  });
+
+  it('never parks one in a junction, where the crossings are', () => {
+    const corners = layout.blocks.flatMap((block) => [
+      { x: block.x, z: block.z },
+      { x: block.x + block.width, z: block.z },
+      { x: block.x, z: block.z + block.depth },
+      { x: block.x + block.width, z: block.z + block.depth },
+    ]);
+    for (const car of cars) {
+      for (const corner of corners) {
+        const near =
+          Math.abs(car.x - corner.x) < def.grid.pavement + 3 &&
+          Math.abs(car.z - corner.z) < def.grid.pavement + 3;
+        expect(near).toBe(false);
+      }
+    }
+  });
+
+  /*
+   * Two cars in one parking space is the pile-up, measured.
+   *
+   * Only along the same kerb: two cars facing each other across a street
+   * are a couple of metres apart side to side, which is a street, not a
+   * crash. So this compares the pairs that share a run — the same facing
+   * and the same line — and asks for a car length between them.
+   */
+  it('leaves a car length between one and the next on the same kerb', () => {
+    for (let i = 0; i < cars.length; i += 1) {
+      for (let j = i + 1; j < cars.length; j += 1) {
+        const a = cars[i];
+        const b = cars[j];
+        if (a === undefined || b === undefined) continue;
+        const alongX = Math.abs(Math.abs(a.rotationY) - Math.PI / 2) < 1e-6;
+        const acrossGap = alongX ? Math.abs(a.z - b.z) : Math.abs(a.x - b.x);
+        /* Different kerb line: not the same parking space. */
+        if (a.rotationY !== b.rotationY || acrossGap > 1) continue;
+        const along = alongX ? Math.abs(a.x - b.x) : Math.abs(a.z - b.z);
+        expect(along).toBeGreaterThan(4.6);
+      }
+    }
+  });
+});
+
+describe('crossings as places', () => {
+  it('finds a ladder on each arm of each junction', () => {
+    const crossings = districtCrossings(layout);
+    expect(crossings.length).toBeGreaterThan(10);
+    expect(new Set(crossings.map((crossing) => crossing.id)).size).toBe(crossings.length);
+    for (const crossing of crossings) {
+      expect(crossing.span).toBeGreaterThan(4);
+      expect(crossing.x).toBeGreaterThanOrEqual(layout.bounds.minX);
+      expect(crossing.x).toBeLessThanOrEqual(layout.bounds.maxX);
+    }
+  });
+
+  it('paints the ladders it finds and no others', () => {
+    const painted = streetParts(layout).filter((part) => part.part === 'marking');
+    expect(painted.length).toBeGreaterThan(districtCrossings(layout).length);
   });
 });

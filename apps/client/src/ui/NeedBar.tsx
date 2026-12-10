@@ -75,12 +75,15 @@ export function NeedBar({ label, value, tone, icon, testId }: NeedBarProps): Rea
       <span className={styles.icon} aria-hidden="true">
         {icon}
       </span>
-      <span className={styles.label}>
-        {label}
-        {level === 'ok' ? null : (
-          <TriangleAlert className={styles.warnMark} size={12} strokeWidth={3} aria-hidden />
-        )}
-      </span>
+      <span className={styles.label}>{label}</span>
+      {/*
+       * The warning mark is a sibling of the word rather than part of it,
+       * because on a phone held sideways the word is hidden and the mark is
+       * the only signal left that does not depend on colour or on motion.
+       */}
+      {level === 'ok' ? null : (
+        <TriangleAlert className={styles.warnMark} size={12} strokeWidth={3} aria-hidden />
+      )}
       <div
         className={styles.track}
         role="progressbar"

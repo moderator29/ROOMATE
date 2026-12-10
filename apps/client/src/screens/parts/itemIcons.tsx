@@ -1,5 +1,12 @@
 import {
   Armchair,
+  Backpack,
+  Bed,
+  Brush,
+  Package,
+  PencilRuler,
+  Shirt,
+  ShoppingBasket,
   BatteryFull,
   Camera,
   Cap,
@@ -34,7 +41,7 @@ import {
   Umbrella,
   Wrench,
 } from 'lucide-react';
-import type { ShopItemDef } from '@roomate/content';
+import { catalogueItem, getShopItem, type CatalogueCategory, type ShopItemDef } from '@roomate/content';
 
 /**
  * The shop's drawings.
@@ -82,6 +89,67 @@ const GLYPH: Record<
   icecream: IceCreamCone,
   slippers: Footprints,
 };
+
+/**
+ * The world catalogue's drawings, by what kind of thing it is.
+ *
+ * The corner shop names its own glyph on every line; the five hundred items
+ * in `packages/content/src/catalogue/` do not, and could not — `icon` on a
+ * `ShopItemDef` is a closed union with an exhaustive table here, so until
+ * now a thing from the catalogue could not be drawn at all without editing
+ * this screen. That is why a wardrobe full of garments had nothing to show.
+ *
+ * A category is enough: a tile carries the thing's own written name beside
+ * the glyph, so the glyph says which drawer it came out of rather than
+ * which exact jumper it is. Still Lucide, still one icon set.
+ */
+const CATEGORY_GLYPH: Record<
+  CatalogueCategory,
+  React.ComponentType<{ size: number; strokeWidth: number }>
+> = {
+  produce: ShoppingBasket,
+  pantry: Soup,
+  readymade: Pizza,
+  drink: Coffee,
+  clothing: Shirt,
+  footwear: Footprints,
+  headwear: Cap,
+  accessory: Glasses,
+  furniture: Armchair,
+  homeware: Lamp,
+  kitchen: CookingPot,
+  bedding: Bed,
+  plants: Sprout,
+  tech: Speaker,
+  tools: Wrench,
+  cleaning: Brush,
+  hobby: Dice5,
+  beauty: Sparkles,
+  stationery: PencilRuler,
+  travel: Backpack,
+  oddment: Package,
+};
+
+/**
+ * The glyph for anything that can be bought, whichever list sold it.
+ *
+ * The shop is asked first, because its lines name an exact drawing; a
+ * catalogue line falls back to its category. Something neither list knows
+ * gets the plain parcel rather than an empty square.
+ */
+export function ThingIcon({
+  itemId,
+  size = 26,
+}: {
+  readonly itemId: string;
+  readonly size?: number;
+}): React.JSX.Element {
+  const shelf = getShopItem(itemId);
+  if (shelf !== undefined) return <ItemIcon icon={shelf.icon} size={size} />;
+  const listed = catalogueItem(itemId);
+  const Glyph = listed === undefined ? Package : CATEGORY_GLYPH[listed.category];
+  return <Glyph size={size} strokeWidth={2.2} />;
+}
 
 export function ItemIcon({
   icon,

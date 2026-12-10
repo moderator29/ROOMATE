@@ -22,7 +22,9 @@ import type {
   Facing,
   LandmarkDef,
   LotRecord,
+  PavilionDef,
   Rect,
+  SquareRecord,
   StreetSegment,
 } from './types.js';
 
@@ -382,15 +384,32 @@ export function perimeter(block: Rect, offset: number, step: number): RingPoint[
   return points;
 }
 
+/** True when a point is close enough to a block's corner to be in the junction. */
+function nearCorner(block: Rect, point: RingPoint, clear: number): boolean {
+  const fromX = Math.min(Math.abs(point.x - block.x), Math.abs(point.x - (block.x + block.width)));
+  const fromZ = Math.min(Math.abs(point.z - block.z), Math.abs(point.z - (block.z + block.depth)));
+  return fromX < clear && fromZ < clear;
+}
+
 function dressBlocks(
   state: RngState,
   blocks: readonly (Rect & { id: string })[],
   def: DistrictDef,
+  doors: readonly { readonly x: number; readonly z: number }[],
+  /** The square's block, which grows its own planting and wants no yard trees. */
+  squareBlockId: string | null,
 ): { state: RngState; value: DressingRecord[] } {
   const out: DressingRecord[] = [];
   let rng = state;
   const pavementOffset = def.grid.pavement * 0.55;
-  const kerbOffset = def.grid.pavement + 1.7;
+  /*
+   * Where a parked car's centre line sits, measured out from the block.
+   *
+   * 1.2 m past the kerb puts a 2.2 m hauler's flank a tenth of a metre
+   * clear of the pavement — in the gutter, which is where a parked car
+   * is — and leaves the carriageway to the traffic.
+   */
+  const kerbOffset = def.grid.pavement + 1.2;
 
   const kinds: readonly { kind: DressingKind; per100m: number; offset: number }[] = [
     { kind: 'tree', per100m: def.dressing.trees, offset: pavementOffset },
@@ -401,10 +420,34 @@ function dressBlocks(
     { kind: 'car', per100m: def.dressing.cars, offset: kerbOffset },
   ];
 
+  /*
+   * How far from a block's corner nothing may park.
+   *
+   * A junction is where the crossings are, and a car standing on a zebra
+   * crossing is the single thing that made the founder's frame of
+   * 8 December read as a pile-up rather than a street. Half a car length
+   * plus the pavement's own width keeps the corner clear for the people
+   * crossing it, which is what the references show.
+   */
+  const CORNER_CLEAR = def.grid.pavement + 5.5;
+  /*
+   * And nothing parks across a door.
+   *
+   * A shopfront's counter stands a couple of paces out from its entrance
+   * and the customer stands a pace beyond that — in the gutter line, which
+   * is exactly where the dressing parks. The first frame of the dealer on
+   * the Row had a saloon standing on the spot the player buys from, with
+   * the raccoon inside the bonnet. The pavement's width and a car's width
+   * is enough to keep the whole serving spot clear.
+   */
+  const DOOR_CLEAR = def.grid.pavement + 4;
+
   for (const block of blocks) {
     // The middle of a block is a courtyard, not an empty slab: a handful of
     // trees in it is what stops the district reading as a model from above.
-    const courtyard = perimeter(
+    // Except on the square, where the middle is the square and the planting
+    // is laid out by hand rather than rolled.
+    const courtyard = block.id === squareBlockId ? [] : perimeter(
       { x: block.x + 9, z: block.z + 9, width: block.width - 18, depth: block.depth - 18 },
       0,
       9,
@@ -448,16 +491,49 @@ function dressBlocks(
           def.palette.trim,
         );
         rng = colourPick.state;
-        const onX = point.z === ring[0]?.z || true;
+        /*
+         * Nothing parks in a junction. Trees, lamps and bins may stand at a
+         * corner; a car may not, because the corner is the crossing.
+         */
+        if (entry.kind === 'car' && nearCorner(block, point, CORNER_CLEAR)) continue;
+        if (
+          entry.kind === 'car' &&
+          doors.some((door) => Math.hypot(door.x - point.x, door.z - point.z) < DOOR_CLEAR)
+        ) {
+          continue;
+        }
+        /*
+         * Jitter runs **along** the kerb, never across it.
+         *
+         * This was `point.z === ring[0]?.z || true`, which is always true,
+         * so every piece was nudged on X whichever way its pavement ran —
+         * and on the two runs where the kerb goes along Z that pushed cars
+         * sideways off the kerb and into the road.
+         */
+        const alongX = point.axis === 'x';
         out.push({
           id: `${block.id}-${entry.kind}-${i}`,
           kind: entry.kind,
-          x: point.x + (onX ? jitter.value : 0),
-          z: point.z + (onX ? 0 : jitter.value),
-          rotationY: Math.atan2(
-            point.x - (block.x + block.width / 2),
-            point.z - (block.z + block.depth / 2),
-          ),
+          x: point.x + (alongX ? jitter.value : 0),
+          z: point.z + (alongX ? 0 : jitter.value),
+          /*
+           * A bench, a bin or a lamp faces the street, which is the way out
+           * of the block. A car is the one piece that does not: it stands
+           * **along** the kerb it is parked at, and `RingPoint.axis` has
+           * said which way that is since the day the ring was written
+           * without anything ever reading it. Half of them are turned to
+           * face the other way in `parked.ts`, which is what a real row of
+           * parked cars looks like.
+           */
+          rotationY:
+            entry.kind === 'car'
+              ? alongX
+                ? Math.PI / 2
+                : 0
+              : Math.atan2(
+                  point.x - (block.x + block.width / 2),
+                  point.z - (block.z + block.depth / 2),
+                ),
           scale: entry.kind === 'car' ? 1 : scale.value,
           colour: colourPick.value,
         });
@@ -466,6 +542,48 @@ function dressBlocks(
   }
 
   return { state: rng, value: out };
+}
+
+/**
+ * The one building allowed to stand on a square.
+ *
+ * Built by hand rather than from a lot, because a square has no lots — and
+ * built as a full `BuildingRecord` all the same, so the portal path, the
+ * obstacle boxes and the renderer treat it as exactly what it is: a
+ * building with a door on it.
+ */
+function pavilionOn(square: SquareRecord, def: PavilionDef, palette: string): BuildingRecord {
+  const x = square.x + square.width / 2 + def.offset.x;
+  const z = square.z + square.depth / 2 + def.offset.z;
+  const front = frontOf(def.facing);
+  return {
+    id: def.id,
+    lotId: `${square.blockId}-pavilion`,
+    archetype: def.archetype,
+    x,
+    z,
+    width: def.width,
+    depth: def.depth,
+    facing: def.facing,
+    floors: def.floors,
+    floorHeight: ARCHETYPE[def.archetype].floorHeight,
+    facade: def.facade,
+    roof: def.roof,
+    trim: palette,
+    awning: def.awning,
+    sign: def.sign,
+    balconies: false,
+    windowCols: Math.max(1, Math.round(def.width / 2.4)),
+    entrance: {
+      x: x + front.x * (def.depth / 2 + 1.1),
+      z: z + front.z * (def.depth / 2 + 1.1),
+      facing: ((def.facing + 2) % 4) as Facing,
+    },
+    landmarkId: def.id,
+    name: def.name,
+    place: def.place,
+    venue: def.venue ?? null,
+  };
 }
 
 /**
@@ -486,10 +604,55 @@ export function generateDistrict(def: DistrictDef): DistrictLayout {
   const streets = buildStreets(def, bounds);
   const blocks = buildBlocks(def, bounds);
 
+  /*
+   * The square takes a whole block out of the build before any lot is cut.
+   * Doing it here rather than deleting buildings afterwards keeps the
+   * generator deterministic in the only way that matters: the dice are
+   * rolled the same number of times whatever is standing where.
+   */
+  const squareDef = def.square;
+  let square: SquareRecord | null = null;
+  if (squareDef !== undefined) {
+    let best = blocks[0] ?? null;
+    let bestScore = Number.POSITIVE_INFINITY;
+    for (const block of blocks) {
+      const score = Math.hypot(
+        block.x + block.width / 2 - squareDef.anchor.x,
+        block.z + block.depth / 2 - squareDef.anchor.z,
+      );
+      if (score < bestScore) {
+        bestScore = score;
+        best = block;
+      }
+    }
+    if (best !== null) {
+      square = {
+        id: squareDef.id,
+        name: squareDef.name,
+        blockId: best.id,
+        x: best.x,
+        z: best.z,
+        width: best.width,
+        depth: best.depth,
+      };
+    }
+  }
+
   const lots: LotRecord[] = [];
   for (const block of blocks) {
     const split = lotsOfBlock(rng, block, def);
     rng = split.state;
+    /*
+     * The square's lots are rolled and thrown away rather than never rolled.
+     *
+     * That looks wasteful and is not: the generator threads one seeded
+     * stream through every block in order, so skipping a block's roll
+     * shifts every roll after it and the shops at the far end of the Row
+     * move to different lots. Rolling and discarding keeps the rest of the
+     * district byte-identical to the street that is already screenshotted,
+     * which is what `shopLots.test.ts` holds us to.
+     */
+    if (square !== null && block.id === square.blockId) continue;
     lots.push(...split.value);
   }
 
@@ -513,7 +676,18 @@ export function generateDistrict(def: DistrictDef): DistrictLayout {
     buildings.push(built.value);
   }
 
-  const dressed = dressBlocks(rng, blocks, def);
+  /* The pavilion goes on the end rather than the front, so the order of
+     everything the street already draws is untouched. */
+  if (square !== null && squareDef?.pavilion !== undefined) {
+    buildings.push(pavilionOn(square, squareDef.pavilion, def.palette.trim));
+  }
+
+  /* Every door that is somebody's: a shopfront's, or the player's own. A
+     lot with nothing but a facade on it is not one you walk out of. */
+  const doors = buildings
+    .filter((building) => building.place !== null)
+    .map((building) => ({ x: building.entrance.x, z: building.entrance.z }));
+  const dressed = dressBlocks(rng, blocks, def, doors, square?.blockId ?? null);
   rng = dressed.state;
 
   const boxes: Bounds[] = buildings.map((building) => {
@@ -539,6 +713,7 @@ export function generateDistrict(def: DistrictDef): DistrictLayout {
     blocks,
     lots,
     buildings,
+    square,
     dressing: dressed.value,
     obstacles: { boxes, arena: bounds },
     pedestrianPath,

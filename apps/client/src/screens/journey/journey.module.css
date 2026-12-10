@@ -1,0 +1,390 @@
+/*
+ * Your Journey: the founder's two-column card, and the side sheet it rides
+ * in.
+ *
+ * Short screens first. A phone held sideways is 390px tall and the small one
+ * is 360, so nothing in here scrolls: the two columns are sized off the
+ * content, the meters are the shared NeedBar at its own height, and the only
+ * thing that grows is the gap between the two blocks on the right.
+ *
+ * A side sheet, never a bottom one. CLAUDE.md section 3: a landscape screen
+ * is short, so a panel that rose from the bottom would eat the horizon.
+ */
+
+/* ------------------------------------------------------------ the sheet */
+
+.scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgb(10 7 26 / 58%);
+  animation: scrimIn var(--dur-base) var(--ease);
+}
+
+.scrimOut {
+  animation: scrimIn var(--dur-base) var(--ease) reverse forwards;
+}
+
+.sheet {
+  position: fixed;
+  z-index: 61;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(520px, 74vw);
+  display: flex;
+  flex-direction: column;
+  padding: var(--s-2) var(--s-3);
+  padding-right: max(var(--s-3), env(safe-area-inset-right));
+  padding-top: max(var(--s-2), env(safe-area-inset-top));
+  padding-bottom: max(var(--s-2), env(safe-area-inset-bottom));
+  background: linear-gradient(180deg, var(--c-night) 0%, var(--c-night-deep) 100%);
+  border-left: var(--outline-w) solid var(--c-night-edge);
+  box-shadow: var(--shadow-card);
+  animation: slideIn var(--dur-base) var(--ease);
+}
+
+.sheetOut {
+  animation: slideIn var(--dur-base) var(--ease-in) reverse forwards;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  margin-bottom: var(--s-2);
+}
+
+/* The board's title badge: a gold-outlined plate over the card, centred. */
+.badge {
+  flex: 1 1 auto;
+  text-align: center;
+  font-family: var(--font-display);
+  font-size: var(--t-heading);
+  font-weight: 800;
+  color: var(--c-cream);
+  padding: var(--s-1) var(--s-4);
+  border: var(--outline-w) solid var(--c-gold);
+  border-radius: var(--radius-pill);
+  background: var(--c-night-lift);
+}
+
+.close {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: var(--touch-min);
+  height: var(--touch-min);
+  border: var(--outline-w) solid var(--c-night-line);
+  border-radius: var(--radius-m);
+  background: var(--c-night-lift);
+  color: var(--c-cream-soft);
+  cursor: pointer;
+  transition: background var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
+}
+
+.close:hover {
+  background: var(--c-night-rise);
+  color: var(--c-cream);
+}
+
+.close:active {
+  transform: translateY(1px);
+}
+
+/* -------------------------------------------------------------- the card */
+
+.card {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: var(--s-3);
+  border: var(--outline-w) solid var(--c-night-line);
+  border-radius: var(--radius-l);
+  background: rgb(18 14 38 / 55%);
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: var(--s-3);
+  height: 100%;
+}
+
+.left,
+.right {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  min-width: 0;
+}
+
+.right {
+  padding-left: var(--s-3);
+  border-left: var(--outline-w) solid var(--c-night-line);
+  justify-content: center;
+  gap: var(--s-3);
+}
+
+/* --------------------------------------------------- portrait and the day */
+
+.portraitRow {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+}
+
+.portrait {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  flex: 0 0 auto;
+  border: var(--outline-w) solid var(--c-gold);
+  border-radius: var(--radius-m);
+  background: var(--c-night-lift);
+}
+
+.dayBlock {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+  min-width: 0;
+}
+
+.day {
+  font-family: var(--font-display);
+  font-size: var(--t-title);
+  font-weight: 800;
+  line-height: 1.05;
+  color: var(--c-cream);
+  font-variant-numeric: tabular-nums;
+}
+
+.leaseBar {
+  display: block;
+  max-width: 160px;
+}
+
+.rent {
+  font-size: var(--t-small);
+  color: var(--c-cream-soft);
+  line-height: var(--lh-body);
+}
+
+/* ------------------------------------------------------------ the meters */
+
+.meters {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  list-style: none;
+}
+
+.meterRow {
+  display: grid;
+  grid-template-columns: 20px auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--s-2);
+  animation: enter var(--dur-base) var(--ease) backwards;
+  animation-delay: calc(var(--i) * 60ms);
+}
+
+.meterIcon {
+  display: grid;
+  place-items: center;
+  color: var(--meter-tone);
+}
+
+.meterName {
+  display: flex;
+  align-items: center;
+  gap: var(--s-1);
+  font-size: var(--t-small);
+  font-weight: 700;
+  color: var(--c-cream);
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.meterTrack {
+  display: block;
+  min-width: 0;
+  height: 10px;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--c-ink) 85%, transparent);
+  box-shadow: inset 0 1px 2px color-mix(in srgb, var(--c-ink) 50%, transparent);
+  overflow: hidden;
+}
+
+.meterFill {
+  display: block;
+  height: 100%;
+  border-radius: var(--radius-pill);
+  background: var(--meter-tone);
+  transition: width var(--dur-slow) var(--ease);
+}
+
+/* The two bands the simulation itself keeps: see `needLevel` in the kit. */
+.low {
+  --meter-tone: var(--c-warn);
+}
+
+.critical {
+  --meter-tone: var(--c-coral-text);
+}
+
+.low .meterName,
+.critical .meterName,
+.low .meterValue,
+.critical .meterValue {
+  color: var(--meter-tone);
+}
+
+/* Between the cup and the star, as the board draws it. */
+.rule {
+  height: var(--outline-w);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--c-night-line);
+}
+
+.meterValue {
+  font-family: var(--font-display);
+  font-size: var(--t-small);
+  font-weight: 700;
+  color: var(--c-cream);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ------------------------------------------- aspiration and achievements */
+
+.block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+}
+
+.blockTitle {
+  font-family: var(--font-display);
+  font-size: var(--t-small);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--c-cream-soft);
+}
+
+.prize {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+}
+
+.prizeMark {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  flex: 0 0 auto;
+  border-radius: var(--radius-m);
+  border: var(--outline-w) solid var(--c-night-line);
+  background: var(--c-night-lift);
+}
+
+.cup {
+  color: var(--c-gold);
+}
+
+.star {
+  color: var(--c-gold-light);
+}
+
+.prizeText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.prizeName {
+  font-family: var(--font-display);
+  font-size: var(--t-small);
+  font-weight: 700;
+  color: var(--c-cream);
+  line-height: var(--lh-body);
+}
+
+.count {
+  font-family: var(--font-display);
+  font-size: var(--t-heading);
+  font-weight: 800;
+  color: var(--c-cream);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+.prizeNote,
+.note {
+  font-size: var(--t-small);
+  color: var(--c-cream-soft);
+  line-height: var(--lh-body);
+}
+
+/* A taller screen has room to breathe: the card stops hugging its content. */
+@media (min-height: 620px) {
+  .card {
+    padding: var(--s-4);
+  }
+
+  .columns {
+    gap: var(--s-4);
+  }
+
+  .portrait {
+    width: 84px;
+    height: 84px;
+  }
+
+  .day {
+    font-size: var(--t-display);
+  }
+}
+
+@keyframes slideIn {
+  from {
+    transform: translateX(100%);
+  }
+
+  to {
+    transform: translateX(0);
+  }
+}
+
+@keyframes scrimIn {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes enter {
+  from {
+    transform: translateY(8px);
+    opacity: 0;
+  }
+
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet,
+  .scrim,
+  .meterRow {
+    animation: none;
+  }
+}

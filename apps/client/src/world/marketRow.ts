@@ -8,26 +8,77 @@
  * out of it. So it is generated here, once, and read from everywhere.
  */
 
-import { MARKET_ROW } from '@roomate/content';
-import { facingRadians, generateDistrict } from '@roomate/world';
+import { MARKET_ROW, squareObjects } from '@roomate/content';
+import { facingRadians, generateDistrict, type Bounds } from '@roomate/world';
 
 export const MARKET_ROW_LAYOUT = generateDistrict(MARKET_ROW);
 
+/**
+ * What a raccoon walking the Row is stopped by.
+ *
+ * The generator's own boxes are the buildings. The square's furniture is
+ * data rather than a building, so its solid pieces are added here: without
+ * them a player walks through the fountain, and the one thing worse than a
+ * square with nothing in it is a square you can walk through.
+ *
+ * A footprint is squared off rather than turned. Collision rounds a
+ * rotation to a right angle everywhere else in this game, and the widest
+ * the error can be on a bench is a few centimetres of elbow room.
+ */
+const SQUARE_BOXES: readonly Bounds[] =
+  MARKET_ROW_LAYOUT.square === null
+    ? []
+    : squareObjects(MARKET_ROW_LAYOUT.square)
+        .filter((object) => object.solid)
+        .map((object) => {
+          const quarter = Math.round(object.rotation / 90) % 2 !== 0;
+          const halfX = (quarter ? object.depth : object.width) / 2;
+          const halfZ = (quarter ? object.width : object.depth) / 2;
+          return {
+            minX: object.x - halfX,
+            maxX: object.x + halfX,
+            minZ: object.z - halfZ,
+            maxZ: object.z + halfZ,
+          };
+        });
+
+/** The district's obstacles, with the square's own furniture in them. */
+export const MARKET_ROW_OBSTACLES = {
+  boxes: [...MARKET_ROW_LAYOUT.obstacles.boxes, ...SQUARE_BOXES],
+  arena: MARKET_ROW_LAYOUT.obstacles.arena,
+};
+
+/** The landmark id of the player's own building, written down once. */
+export const HOME_LANDMARK = 'number-14';
+
 /** The player's own building, as the generator placed it on the street. */
 export const HOME_ON_STREET =
-  MARKET_ROW_LAYOUT.buildings.find((building) => building.landmarkId === 'number-14') ?? null;
+  MARKET_ROW_LAYOUT.buildings.find((building) => building.landmarkId === HOME_LANDMARK) ?? null;
 
 /**
- * The doorstep of Number 14: a pace out from the entrance the generator gave
- * it, facing away from the building.
+ * The doorstep of a building on the Row: a pace out from the entrance the
+ * generator gave it, facing away from it. Number 14 unless another is named.
+ *
+ * It takes a landmark now because it has to. Every street portal in the game
+ * landed on Number 14's doormat, so stepping out of the grocer — or out of
+ * the venue on the square, sixty metres away — teleported the player home.
+ * A door puts you outside the door you used.
  *
  * This is the arrival the street supplies for itself, and it beats any
  * coordinate typed into a place file — the building knows where its own door
  * is, and a hand-typed pavement position would drift the first time the seed
  * or the lot widths changed.
  */
-export function streetDoorstep(): { x: number; z: number; facing: number } {
-  const home = HOME_ON_STREET;
+export function streetDoorstep(landmarkId: string = HOME_LANDMARK): {
+  x: number;
+  z: number;
+  facing: number;
+} {
+  const home =
+    landmarkId === HOME_LANDMARK
+      ? HOME_ON_STREET
+      : (MARKET_ROW_LAYOUT.buildings.find((building) => building.landmarkId === landmarkId) ??
+        HOME_ON_STREET);
   if (home === null) {
     const arena = MARKET_ROW_LAYOUT.obstacles.arena;
     return { x: (arena.minX + arena.maxX) / 2, z: (arena.minZ + arena.maxZ) / 2, facing: 0 };

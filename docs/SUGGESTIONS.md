@@ -2089,3 +2089,2617 @@ Front-end entries — sections 1 to 6 and 8 — come to 206 of the 295.
 Nothing here is a decision. When one of these is taken, it belongs in
 `docs/QUEUE.md` with an owner, and the decision behind it belongs in
 `docs/DECISIONS.md` on the day it is made.
+
+---
+
+# Batch 13 — sideways, and the first ninety seconds of it (296–321)
+
+Written 2026-12-08, late, by the suggestions lane. No source file was
+touched. The brief for this batch is three things the founder said tonight —
+*"we going world wide real life sims not just those rubbish sims game
+something very big"*, *"the starting screens to select characters etc bro
+need to change upgrade"*, and *"make it that the game need to be played side
+way"* — read against all thirty-four images in `docs/refs/city/`.
+
+Numbering continues from 295. Nothing above has been renumbered. Sizes use
+the same table as the top of this file.
+
+**What changed since the last batch.** `CLAUDE.md` §3 is now landscape-first
+and `docs/DECISIONS.md` carries it dated. That makes the main target 844x390:
+the same width as an iPad portrait and **less than half the height any screen
+in this repository was designed against**. Entries 296 to 311 are what I
+found by reading the layout code against that number rather than by looking
+at a screenshot, because there are no landscape screenshots yet.
+
+## Sideways: what it breaks
+
+296. **The one breakpoint the shell switches on is width-only, so a landscape
+     phone is served the iPad layout.** ★
+     `ui/useMediaQuery.ts` defines `WIDE_QUERY = '(min-width: 768px)'` and
+     calls it "phone below, room above". An 844x390 phone is 844 wide, so it
+     matches, and so does every one of the **thirty-one CSS modules** that
+     carry that same literal. The phone now gets side panels, two columns and
+     desktop padding on 390 pixels of height. Both queries need a height
+     term — `(min-width: 768px) and (min-height: 600px)` — and a third,
+     `SHORT_QUERY = '(max-height: 460px)'`, for the layout we actually ship
+     on.
+     *medium* — `apps/client/src/ui/useMediaQuery.ts` and 31 `*.module.css`
+
+297. **Make the breakpoint rule a guard, or it will come back.** ★
+     We already fail the build on a banned name and on a currency glyph.
+     `min-width: 768px` with no height term beside it is the same class of
+     mistake and there are thirty-one of them. A test that reads every
+     `*.module.css`, finds bare width breakpoints and names the file is an
+     afternoon, and it is the only way thirty-one fixes stay fixed.
+     *small* — `tools/guards/breakpoints.test.ts`
+
+298. **The bottom sheet turns into a side panel on a landscape phone by
+     accident, and takes 42% of the screen.** ★
+     `ui/Sheet.module.css` keeps the bottom-sheet rule for phones and
+     switches to `width: min(420px, 42vw)` above 768px — which a landscape
+     phone matches, so we get the right *shape* for entirely the wrong
+     reason, at 354 of 844 pixels. It also pads `--safe-top` in that branch,
+     and in landscape the notch is on a **side**. Give the short-screen case
+     its own rule: a 300-pixel rail, full height, padded from `--safe-right`.
+     *small* — `apps/client/src/ui/Sheet.module.css`
+
+299. **A sheet capped at `78vh` is 304 pixels of a 390-pixel screen.**
+     That is the phone branch of the same file, and on the new target it
+     leaves 86 pixels of game above it. Every sheet in the game inherits it:
+     the larder, the pause ways, the lift panel, the venue counter. The cap
+     should be in viewport *width* terms or gone entirely once the rail in
+     298 exists.
+     *small* — `apps/client/src/ui/Sheet.module.css`
+
+300. **The bottom tab bar eats a seventh of the playfield and belongs on the
+     left.** ★
+     `ui/TabBar.module.css` sets `min-height: 56px` plus `--safe-bottom` on
+     each tab, and its own comment says "below 768px only five fit, so the
+     rest move behind a More tab". In landscape neither half of that holds:
+     the height is the scarce axis and the width is abundant, so all seven
+     fit — vertically, in a 72-pixel left rail, with no More tab at all.
+     Suggestion 58 asked for this rail at desktop width. Landscape makes it
+     the phone layout too.
+     *medium* — `apps/client/src/ui/TabBar.module.css`, `ui/Screen.module.css`
+
+301. **The top bar spends 390-pixel height on padding meant for a notch that
+     is now on the side.** `ui/TopBar.module.css` pads `--s-3 + --safe-top`
+     above and `--s-4 + --safe-left` beside. Rotated, `--safe-top` is near
+     zero and `--safe-left` is the real inset, so we pay for the wrong edge
+     twice: once in wasted height at the top, once in content running under
+     the notch at the side. The identity block's `max-width: 190px` is also
+     sized against a 390-wide screen.
+     *small* — `apps/client/src/ui/TopBar.module.css`
+
+302. **Write the stage rectangle into tokens and test that nothing enters
+     it.** ★
+     Suggestion 57 asked for a HUD layout contract per band. Landscape makes
+     it stronger and simpler: declare `--stage-left`, `--stage-right`,
+     `--stage-top` and `--stage-bottom` once, let the rails own the outside
+     of them, and have a test walk the rendered HUD and fail if any element's
+     box overlaps the stage. That is the mechanical form of the founder's own
+     instruction that buttons live "in edges or areas", and it is the only
+     way the middle of the screen stays the game's.
+     *medium* — `apps/client/src/styles/tokens.css`, `overlay/placements.ts`, `hud/`
+
+303. **The manifest still says the game can be held any way up.**
+     `apps/client/public/manifest.webmanifest` has `"orientation": "any"`.
+     It should say `"landscape"`, so an installed home-screen ROOMATE opens
+     sideways and never shows the rotate card at all. One word, and it is the
+     difference between a web page and a game.
+     *tiny* — `apps/client/public/manifest.webmanifest`
+
+304. **The rotate card is the first art most players will see — make it
+     art.** ★
+     `CLAUDE.md` §3 now asks for "a rotate card in its own art, animated and
+     friendly". Draw it as the Freeloader lying sideways on the sofa, upright
+     from the card's point of view and therefore wrong from the player's,
+     with one line — *turn it, we both look better this way* — and a soft
+     wooden knock the instant the phone comes round. It also happens to be
+     the perfect place to unlock audio on iOS.
+     *small* — new `apps/client/src/ui/RotateCard.tsx`, `audio/sounds.ts`
+
+305. **Of 228 media queries in the client, exactly one reads height.**
+     `(max-height: 560px)`, once. The type and spacing scales in
+     `styles/tokens.css` have one axis and it is width. A landscape phone
+     needs a compressed step of the *same* scale — the display size down one
+     notch, `--s-4` and `--s-5` down one notch, card padding halved — applied
+     from one `(max-height: 460px)` block rather than renegotiated per
+     screen. One scale, one spacing scale, two densities.
+     *medium* — `apps/client/src/styles/tokens.css`
+
+## Sideways: what it makes possible
+
+306. **844x390 is the dolls-house aspect ratio, and we have a dolls house.**
+     ★
+     References `04` and `16` are the two most important images the founder
+     has sent, and both are far wider than tall: a block cut open with every
+     floor visible at once. `world/building/BlockView.tsx` had to fit six
+     floors into 390 pixels of portrait height and is a view you open rather
+     than a place you are. In landscape the same model fits the frame it was
+     drawn for. This is the first thing landscape gives us rather than takes.
+     *medium* — `apps/client/src/world/building/BlockView.tsx`
+
+307. **Flatten the camera, do not just widen it.** ★
+     `scene/cameraFraming.ts` lerps pitch between `portraitAspect` and
+     `landscapeAspect` from `CAMERA` tuning and clamps past the end. At 2.16
+     we sit on that clamp, so a landscape phone gets the widest pitch the
+     table was ever asked for and no more. A wide short frame wants a *lower*
+     camera than a tall one — more wall, more horizon, less floor — which is
+     exactly the composition of references `18`, `22` and `34`. Extend the
+     table rather than the lerp, and add an ultra-wide row.
+     *medium* — `apps/client/src/scene/cameraFraming.ts`, `packages/content/src/stage.ts`
+
+308. **Rails make the one-slim-bar interface of references 20 and 24
+     possible, and kill the four-panel stack.** ★
+     Both of those images hold a crowd, an interior and a complete interface
+     in restraint: a task stack down one side, a tip line, a slim strip of
+     icon buttons. We have fourteen controls over the flat (TODO, tonight).
+     Landscape is the excuse to rebuild `hud/Hud.tsx` as left rail — clock,
+     purse, flatmates — right rail — verbs — and nothing else, with the quest
+     card folded into the left rail as the top item.
+     *medium* — `apps/client/src/hud/Hud.tsx`, `hud/hud.module.css`
+
+309. **The road reference is a landscape composition and only now can we
+     shoot it.** ★
+     `27-street-junction-traffic-crossings.jpg` reads as a road because you
+     can see both pavements, three arms of the junction and traffic queued at
+     uneven spacings all at once. In portrait our street camera can hold one
+     pavement and one vehicle. Re-frame `world/StreetScene.tsx` for the wide
+     short frame first: far pavement in the top third, road across the
+     middle, near pavement and the raccoon in the bottom third.
+     *medium* — `apps/client/src/world/StreetScene.tsx`, `scene/cameraFraming.ts`
+
+310. **The social fan from reference 31 needs the wide screen, and it is the
+     best screen we do not have.** ★
+     Two characters at a table, and a fan of named verbs arced around them —
+     tell a joke, apologise, mock the outfit. Ours is a list in a panel
+     (`screens/together/`, `packages/content/src/social/phrases.ts`). A fan
+     needs horizontal room either side of a pair and 390 pixels of height is
+     plenty for an arc. Six verbs, each with a consequence written in content,
+     each with its own sound.
+     *medium* — new `apps/client/src/screens/together/SocialFan.tsx`, `content/social/phrases.ts`
+
+311. **Character select becomes the two-up screen reference 25 is built
+     around.** ★
+     `25-build-mode-catalogue-swatches.jpg` is a catalogue on one side, the
+     subject large in the middle, and a named parts list with swatches on the
+     other. `screens/CreateCharacterScreen.tsx` is 448 lines of stacked
+     portrait column with a height slider and a girth slider. In landscape:
+     raccoon full-height left on a lit floor with a contact shadow, the cast
+     scrolling in a column right, parts and swatches under it. One screen
+     carries the pick, the look and the clothes.
+     *large* — `apps/client/src/screens/CreateCharacterScreen.tsx`, `screens/WardrobeScreen.tsx`
+
+## The first ninety seconds, rebuilt sideways
+
+312. **Boot to arrival should be one unbroken camera move: outside the block,
+     through the door, into 3B.** ★
+     We now have Number 14, a cutaway block, three landings and a flat, and
+     the player meets them in the order flat, menu, maybe-landing. Invert it:
+     the loading frame is the block from the street, the Play tap pushes the
+     camera to the entrance, the door opens, and the cut is hidden inside the
+     doorway. Three seconds, one tween, and the question "where am I" is
+     answered by the picture rather than by a quest title.
+     *medium* — `apps/client/src/screens/BootScreen.tsx`, `world/building/`, `scene/CameraRig.tsx`
+
+313. **Nineteen in the cast and a picker built for three: filter by kind, do
+     not scroll.** ★
+     Suggestion 11 asked for the roster. It landed as a roster and the
+     problem moved: nineteen tiles is a scroll, and a scroll with no
+     structure reads as a list of files. Give it four or five groups a player
+     recognises — who pays, who dodges, who works nights — as a segmented row
+     above the column, with the group named in our own voice. The groups also
+     tell a new player what this game is about before they have played it.
+     *small* — `apps/client/src/screens/CreateCharacterScreen.tsx`, `packages/content/src/characters.ts`
+
+314. **The loading screen should be the flat waking up, with sound, before
+     any image resolves.** ★
+     Nothing in `screens/BootScreen.tsx` makes a noise, and `audio/sounds.ts`
+     already holds `toneRoom`, `toneKitchen` and `hour`. A kettle, a distant
+     road, a neighbour's door: the bed fades in on the Play tap, under a
+     sharp held frame, and carries through without a gap into the flat's own
+     room tone. Audio arrives before geometry, which is the one thing a
+     loading screen can genuinely be good at.
+     *small* — `apps/client/src/screens/BootScreen.tsx`, `audio/RoomTone.tsx`
+
+315. **One continuous audio cue across boot, pick and arrive — the game must
+     never go silent during its own introduction.** ★
+     Today the opening is three screens with three mounts and no shared
+     transport, so even once there is music (suggestion 201) it will stop and
+     start twice before anyone has moved. Start one cue on the Play tap, hold
+     it through the picker, and resolve it on the door closing in 3B. One
+     cue, three screens, no cut: that is what makes ninety seconds feel
+     authored.
+     *medium* — `apps/client/src/audio/bus.ts`, `app/Router.tsx`, `audio/sounds.ts`
+
+316. **The first flatmate the player sees must be mid-action, not standing.**
+     ★
+     Reference `19`'s rule applied to second twenty of the game: whoever is
+     in the flat when the camera arrives is at the sink, or carrying
+     something, or asleep with the television on — never facing the door
+     waiting. `scene/Roommates.tsx` and the sim already choose gestures from
+     the house seed; what is missing is a guarantee that the *arrival* slot
+     is never an idle one. One rule, and it is the difference between a
+     diorama and a flat with people in it.
+     *small* — `packages/sim/src/`, `apps/client/src/scene/Roommates.tsx`
+
+317. **Arrival should name the flat out loud, once, in the world.**
+     We have `world/place/PlaceTitle.tsx` for districts and
+     `hud/RoomTitle.tsx` for rooms, and the one place with a name worth
+     saying — Flat 3B, Number 14 — says it in a quest card. A single typeset
+     line, our display face, held for two seconds over the first frame and
+     gone, is how every memorable opening does it, and we have the component.
+     *small* — `apps/client/src/world/place/PlaceTitle.tsx`, `screens/FlatScreen.tsx`
+
+## Life: nobody idles
+
+318. **A verb must read from silhouette at street distance, or it is not a
+     verb.** ★
+     Reference `19` says nobody idles and the TODO carries "each townsperson
+     has a verb" as unstarted. The trap is animating poses: at the distance
+     `world/life/Crowd.tsx` draws walkers, a sweeping arm is three pixels and
+     invisible. What reads is the **held object and the outline** — a broom,
+     a carried box, a dog on a lead, a bag of shopping, an umbrella. Pick the
+     vocabulary by what survives at 60 metres, then animate the ones that get
+     close.
+     *medium* — `apps/client/src/world/life/Crowd.tsx`, `packages/content/src/city/crowd.ts`
+
+319. **Two people talking is more life than four people walking, and
+     cheaper.** ★
+     References `18`, `22` and `23` are full of stationary pairs: facing each
+     other, one gesturing, a bubble over a head. A pair costs two instances
+     and no pathing, never walks into a wall, and gives the crowd somewhere
+     to be rather than somewhere to go. Spend the crowd budget as roughly a
+     third pairs, a third walkers, a third stood at a stall, chosen from the
+     sim seed so two clients agree.
+     *small* — `apps/client/src/world/life/Crowd.tsx`, `content/city/crowd.ts`
+
+320. **Props should record what just happened in the room.** ★
+     References `01`, `03` and `34` all tell a story with objects: a mug
+     left on the arm of the sofa, a towel over a chair, records half out of
+     their sleeves, a guitar leaning. Our clutter is placed once and never
+     moves. Let a handful of props carry a two-state flag the sim writes —
+     mug full or drained, cushion plumped or dented, curtain open or shut —
+     keyed to what the flatmates did overnight. It makes the flat feel
+     inhabited while you were away, which is the cheapest version of
+     suggestion 292.
+     *medium* — `apps/client/src/scene/props/kinds/clutter.ts`, `packages/sim/src/`
+
+321. **The landing and the lift should sound like concrete.** ★
+     `audio/reverb.ts` and `audio/roomTone.ts` exist and the tone set is
+     per-room inside the flat — room, kitchen, bathroom, balcony. The three
+     landings and the lift car are the hardest, most reflective spaces in the
+     game and they borrow the flat's tone, so stepping out of your own front
+     door sounds like staying in. One short impulse and a tail length per
+     space, and the block gains a floor plan you can hear.
+     *small* — `apps/client/src/audio/reverb.ts`, `audio/sounds.ts`, `world/building/`
+
+---
+
+# Batch 14 — the city we have not drawn, and the screens that have to turn (322–346)
+
+Written 2026-12-08, late. Same lane, same rules, no source file touched.
+This batch works through the thirty-four city references for the ones nobody
+has written an entry against yet — the terminal, the leisure place, the
+signage, the lit windows, the vertical interior — and through the screens
+that landscape leaves broken rather than merely cramped.
+
+## The things that have to happen before any landscape work is judged
+
+322. **The screenshot set still captures a game we no longer ship.** ★
+     `playwright.config.ts` exports `SCREEN_SIZES` with the comment *"the
+     five sizes from CLAUDE.md section 3, phone first"* and lists 390x844,
+     360x780, 820x1180, 1180x820 and 1440x900. `CLAUDE.md` §3 now names four
+     playing sizes starting at **844x390**, which is not in that list at all.
+     Around a dozen `*-shots.spec.ts` files capture every screen in the game
+     at sizes that are no longer layout targets. Until this one line changes,
+     nobody can see the problem they are being asked to fix.
+     *tiny* — `playwright.config.ts`, `tests/e2e/*-shots.spec.ts`
+
+323. **A kit page at 844x390 is the cheapest audit of all thirty-one
+     breakpoints.** ★
+     Suggestion 81 wanted `?kit` to be the contract. Landscape gives it a
+     second job: every component in every state, captured once at the short
+     size, is one screenshot that shows which of the thirty-one `min-width:
+     768px` branches now fire on a phone. One image, thirty-one answers,
+     before a single screen is re-laid out.
+     *small* — `apps/client/src/ui/gallery/`, `tests/e2e/shell-shots.spec.ts`
+
+324. **A wide short frame draws more world, so the distance tuning is now
+     wrong.** ★
+     `world/lodTuning.ts` and the crowd and traffic budgets were set against
+     a 390-wide portrait frustum. Turned sideways at the same camera, the
+     visible horizontal span roughly doubles: more road, more shopfronts,
+     more walkers in frame, for the same frame-rate floor on the same phone.
+     Re-measure before adding density, or the street lane will tune against a
+     budget it has already blown.
+     *small* — `apps/client/src/world/lodTuning.ts`, `packages/content/src/performance.ts`
+
+## The map, and the places it should point at
+
+325. **The map is the screen landscape helps for free: plan on the left,
+     place card on the right.** ★
+     `screens/MapScreen.tsx` is 646 lines built as a plan with a two-by-two
+     level control stacked above it and the chooser below. Sideways the plan
+     takes the left two thirds and the card — what the place is, who is
+     there, the fare, one action — takes the right third and never covers the
+     plan. That is reference `15`'s mechanic in a layout that finally has
+     room for it, and it deletes the stacking rather than shrinking it.
+     *medium* — `apps/client/src/screens/MapScreen.tsx`, `screens/map/MapPlan.tsx`
+
+326. **Three districts are permanently `listed`, which is a Coming Soon tile
+     with better manners.** ★
+     `packages/content/src/city/places.ts` carries Lampside, The Green and
+     Saltmere at `status: 'listed'`. `docs/FEEL.md` §10 and
+     `docs/refs/city/README.md` both say the same thing about the competitor
+     screenshot: where they draw a locked tile, we draw nothing. Either one
+     of the three opens with a single furnished place in it, or all three come
+     off the map until they do.
+     *small* — `packages/content/src/city/places.ts`, `screens/map/MapPlan.tsx`
+
+327. **A leisure place has to be furnished before it is worth a fare.** ★
+     Reference `32` is a pool with loungers in rows, umbrellas, people in the
+     water and people on the sand — a destination that earns its journey by
+     being *full of things*. Our cab fare is 18 Coin flag fall plus 26 a
+     kilometre (`content/city/travel.ts`), which is a real cost, and
+     everywhere it can take you is a hall or a shop. One leisure place,
+     properly dressed, is worth more than three more shops.
+     *large* — `packages/content/src/city/places.ts`, `apps/client/src/world/`
+
+328. **A terminal reads as a terminal because of the queue rail, and ours is
+     a screen rather than a place.** ★
+     Reference `30` from straight above: a snaking rail, banks of seating,
+     groups waiting, desks along one edge. `screens/transit/KerbScreen.tsx`
+     is 473 lines of interface where the journey should be a place you stand
+     in. Build the rail, the seating and the desk as geometry, put the fare
+     interface on the desk, and the ride stops being a menu.
+     *large* — `apps/client/src/world/transit/`, `screens/transit/KerbScreen.tsx`
+
+329. **A queue is the cheapest crowd behaviour in the game and we have never
+     written one.** ★
+     Walkers need pathing and can walk into walls. A queue is a line of
+     positions, everyone facing the same way, each one shuffling forward when
+     the head leaves — no navigation, no collision, perfectly deterministic
+     from the sim clock. Put one at the terminal desk, one at the grocer's
+     till and one at the market stall and three places gain a crowd for the
+     cost of an array.
+     *medium* — `apps/client/src/world/life/Crowd.tsx`, `packages/sim/src/`
+
+## The city we have not drawn
+
+330. **Vertical space inside a building, and Number 14 already has the one
+     place to put it.** ★
+     Reference `33` is a balcony over a lobby: two floors in one shot, people
+     at human scale on both. We have never drawn a room taller than one
+     storey. The ground-floor entrance hall of Number 14 is the cheap
+     version — a double-height hall with the first landing's rail visible
+     above it and the stair climbing through the frame — and it is the first
+     thing a player walks through on the way out.
+     *medium* — `apps/client/src/world/building/`, `packages/content/src/building/number-14.ts`
+
+331. **Every building should say what it is from a distance, by shape, sign
+     and colour.** ★
+     References `02` and `07`: a town where each building announces itself
+     before you can read anything. Make it a system rather than modelling —
+     a sign plate on an arm, one of six silhouettes, an icon from our own
+     set, a colour per venue kind — instanced, so a hundred signs are one
+     draw call. It is the single cheapest thing that turns our block rows
+     into a city with trades in it.
+     *medium* — `apps/client/src/world/InstancedParts.tsx`, `packages/content/src/city/venues.ts`
+
+332. **Emissive signage is the cheapest night we will ever buy.** ★
+     References `06` and `10` are mostly dark: what reads is lit signs,
+     lanterns and glowing shopfronts, with warm pools on the ground. None of
+     that needs a light source — an emissive material plus a cheap ground
+     decal gets 80% of it at no shading cost, which matters on the phone
+     budget. Build night out of the signs from 331 before touching the sun.
+     *medium* — `apps/client/src/world/districtMaterials.ts`, `world/OutdoorLight.tsx`
+
+333. **Lit windows, on and off by the hour, are what makes the block a
+     building with lives in it.** ★
+     Reference `16` is a block whose homes disagree with each other;
+     reference `06` is a street whose windows are the only light. Our facade
+     windows are one material at all hours. Drive a per-window emissive flag
+     off the sim clock and the neighbour routines we already compute, so 3C
+     is lit at four in the morning and 3A is dark — the same answer the block
+     view and the door-knock already give.
+     *small* — `apps/client/src/world/building/blockModel.ts`, `packages/content/src/building/neighbours.ts`
+
+334. **A minimap in the bottom-left corner, now that the corner is a rail.**
+     Reference `23` puts three cheap things on screen — a minimap, speech
+     bubbles, a clock — and gets a city that feels inhabited. We have the
+     clock and the plan data (`map/mapSource.ts`); a 96-pixel plan of the
+     district with the player as a dot and pins for the open places costs
+     almost nothing and answers "where am I" without leaving the world. It
+     only became possible when the controls moved to the edges.
+     *medium* — new `apps/client/src/hud/MiniPlan.tsx`, `map/mapSource.ts`
+
+335. **Make the street-camera question cheap to answer instead of waiting on
+     it.** ★
+     The over-the-shoulder camera in references `21` and `22` has been an
+     open question since this afternoon and it is the right call to leave to
+     the founder (`CLAUDE.md` §2.4). What a lane *can* do without deciding
+     anything is ship both: a toggle in dev settings, `cameraLadder.ts`
+     already holds the rungs, and two screenshots of the same street at
+     844x390. He answers in a minute instead of in the abstract.
+     *small* — `apps/client/src/scene/cameraLadder.ts`, `screens/SettingsScreen.tsx`
+
+## The first ninety seconds, continued
+
+336. **The title screen sideways: the block behind, the raccoon to one side,
+     the buttons in a column on the other.** ★
+     Suggestions 5 and 6 asked for a real night city and a floor under the
+     title raccoon. Landscape changes the composition rather than the
+     content: a wide short frame is a *street-level* frame, so put Number 14
+     itself behind him, lit windows from 333, and stack PLAY, the cast and
+     settings in a right-hand column at thumb height instead of centred under
+     the wordmark.
+     *medium* — `apps/client/src/screens/TitleScreen.tsx`, `ui/NightCity.tsx`
+
+337. **The cast renders are portrait crops and the picker is now a landscape
+     column.** `tests/e2e/cast-shots.spec.ts` and `cast-models.spec.ts`
+     generate the tiles the picker uses. A column of tiles on the right of a
+     844x390 screen wants a tall narrow crop at a consistent camera, lit the
+     same way, with the contact shadow in frame — regenerate the set with the
+     final framing before anyone hand-tunes nineteen tiles.
+     *small* — `tests/e2e/cast-shots.spec.ts`, `apps/client/src/screens/RaccoonPreview.tsx`
+
+338. **Ask for the name after the first chore, not before the first step.**
+     Suggestion 3 moved the account prompt to the end of day one; the name is
+     the same mistake one screen earlier. A player who has washed one plate
+     has an opinion about who they are; a player who has seen a loading bar
+     does not. Let the game run on the cast member's own name until the first
+     quest completes, then offer the rename in the world, at the mirror.
+     *small* — `apps/client/src/screens/CreateCharacterScreen.tsx`, `packages/content/src/quests.ts`
+
+## Life: the city is not all raccoons
+
+339. **Townsfolk, cheaply: three heads by six outfits by two body kinds is
+     thirty-six people.** ★
+     `docs/DECISIONS.md` settled the rule on 8 December — same rig, same
+     proportions, same shader, a different head — and nobody has built it
+     because it sounds like a character pipeline. It is not: three head
+     meshes on the existing neck socket, the wearables catalogue we are
+     already extending, and a `kind` field in `content/city/crowd.ts`. Thirty
+     six distinguishable neighbours out of nine assets.
+     *medium* — `packages/content/src/city/crowd.ts`, `apps/client/src/scene/CharacterRig.tsx`
+
+340. **The dog is the highest-value non-raccoon in the city.** ★
+     A dog on a lead gives you two characters for one behaviour, it reads
+     instantly at street distance from silhouette alone, it justifies a
+     stationary pair standing about, and it is the one thing in reference
+     `19` that nobody mistakes for scenery. Four-legged variant of our own
+     rig, per `DECISIONS`, one walk clip, one sit.
+     *medium* — `apps/client/src/scene/CharacterRig.tsx`, `content/city/crowd.ts`
+
+341. **The crowd should thin and thicken with the clock.** A street with the
+     same twelve people at four in the morning and at six in the evening is a
+     model with a loop on it. The sim clock already drives the sun, the
+     neighbour routines and the shop hours; one curve from it into the crowd
+     count — busy at the evening turn, empty in the small hours, a trickle at
+     dawn — makes the hour something you can read off the pavement.
+     *small* — `apps/client/src/world/life/CityLife.tsx`, `packages/content/src/city/crowd.ts`
+
+## Sound
+
+342. **Give each of the cast a two-note motif, and play it when they
+     speak.** ★
+     Nineteen characters, two notes each, one instrument: the Landlord gets
+     two low ones, the Freeloader two that slide. It plays under their speech
+     bubble and under their nameplate when they arrive, and after a week a
+     player knows who walked in without looking up. It is the cheapest
+     identity work available and `audio/sounds.ts` already has the mixer to
+     hang it on.
+     *medium* — `apps/client/src/audio/sounds.ts`, `packages/content/src/characters.ts`
+
+343. **When a side rail opens, low-pass the world instead of scrimming it.**
+     ★
+     A bottom sheet covered the world, so a dark scrim made sense. A side
+     rail does not: the world is still there, still lit, still moving, and
+     the only thing that should change is attention. Roll the world bus off
+     above 900 Hz and bring it back on close — the same gesture a camera
+     focus pull makes, in audio, costing one filter node on the existing bus.
+     *small* — `apps/client/src/audio/bus.ts`, `ui/Sheet.tsx`
+
+344. **Lights Out should be the one place in the game that uses silence.**
+     Suggestion 157 says it should be the best screen in the game. The way to
+     make a quiet screen feel earned is to take the bed away rather than
+     change it: room tone out over two seconds, one single note on the day's
+     verdict, then nothing until the player taps. Every other screen in
+     ROOMATE will be noisier for it.
+     *small* — `apps/client/src/screens/den/LightsOut.tsx`, `audio/bus.ts`
+
+## Screens that are the same screen
+
+345. **Pause is a full-screen sheet on a 390-pixel screen, and it should be
+     two columns.** `screens/pause/PauseCards.tsx` is 257 lines of stacked
+     cards behind a sheet capped at `78vh` — which, sideways, is the whole
+     screen with the game invisible behind it. Suggestions 68, 69 and 88 all
+     want pause to teach and to leave the world visible. Two columns on the
+     right half, world still running on the left, is all three at once.
+     *medium* — `apps/client/src/screens/pause/`, `ui/Sheet.module.css`
+
+346. **Inventory, Stash and Larder are three screens of the same grid,
+     totalling 1,130 lines.** `InventoryScreen.tsx` (488),
+     `StashScreen.tsx` (267) and `larder/LarderScreen.tsx` (375) are a
+     titled grid of items with a detail panel. `screens/parts/itemGrid.module
+     .css` exists and is the start of the shared part. Doing the landscape
+     re-layout three times is how three screens end up looking like three
+     products; do it once in `parts/` and the wardrobe grid from reference
+     `25` inherits it free.
+     *medium* — `apps/client/src/screens/parts/`, `InventoryScreen.tsx`, `StashScreen.tsx`, `larder/`
+
+---
+
+# Batch 15 — the four things the gap actually is (347–361)
+
+Written 2026-12-08, late, after `docs/STUDY.md` landed. Fifteen entries
+rather than twenty-five, because the brief changed: *"you are in level two to
+me while I want level 10"*, and the scorecard in that file says the distance
+is **density, light, clutter and verbs**. So this batch is aimed at the four
+weakest rows — city density, interiors, crowds and services, play and
+surprise — and every entry carries the numbers, the file and the draw-call
+cost, because an entry that says "add more props" is worth nothing.
+
+**Two of my own entries from batch 14 were wrong.** Reading the sim and the
+tuning properly rather than the screens turned up machinery I said we did not
+have. Entry 347 corrects them. I would rather this document carry a
+correction than carry two suggestions somebody spends a week discovering are
+already built.
+
+347. **Correction to 329 and 341: the queue and the hour curve are built. The
+     gap is where they are allowed to happen.** ★
+     `packages/content/src/city/crowd.ts` holds `CROWD.queue` — `maxLength:
+     5`, `spacingMetres: 0.9`, `serveMinutes: 7`, `joinMetres: 9` — and
+     `CROWD_DENSITY_BY_HOUR`, a 24-entry curve running 0.03 at four in the
+     morning to 0.9 at midday, and `packages/sim/src/ai/crowd/` reads both.
+     So the crowd already thins with the clock and already queues. What it
+     queues *at* is the problem: `packages/world/src/district/crowdGround.ts`
+     builds stations from doors, benches and stall counters only. Give the
+     grocer's till, the market hall's door and the terminal desk a station
+     kind and the whole of references `30` and `35` comes out of code that
+     already passes its tests.
+     *small* — `packages/world/src/district/crowdGround.ts`, `content/city/crowd.ts`
+
+## City density: the weakest row
+
+348. **Our street furniture is set per 100 metres, and the numbers are about a
+     third of reference 27.** ★
+     `packages/content/src/city/market-row.ts` line 208 is the whole density
+     of the city: `{ trees: 8, lamps: 7, benches: 4, bins: 4, cars: 5,
+     planters: 5 }` per 100 m of pavement. Measure `27` against that. Five
+     cars per 100 m of kerb is one car every twenty metres on a kerb that
+     holds sixteen; the reference has them nose to tail along most of one
+     side with gaps where one has pulled out. Proposed: `cars: 11, trees: 10,
+     planters: 8, bins: 6, benches: 5`, and two new kinds — `bollards: 6`,
+     `rails: 4` — for the kerb line that makes a pavement read as a pavement.
+     **It costs no draw calls.** The kit's twenty-one parts share four
+     batches (`box`, `glass`, `blob`, `glow`) in `districtMaterials.ts`, so
+     doubling the dressing adds matrix entries to four existing
+     `InstancedMesh`es. This is the single highest-value line in the
+     repository and it is one line.
+     *small* — `packages/content/src/city/market-row.ts`, `packages/world/src/district/types.ts`
+
+349. **Street furniture is deleted past the near tier, which is why the
+     street gets emptier the further you look.** ★
+     `packages/world/src/district/kit.ts`: `bench` returns `[]` unless `tier
+     === 'near'`, and so do `bin` and `planter`. The mid-distance pavement —
+     which in reference `27` is where most of the furniture visibly is, and
+     which in landscape fills twice as much of the frame as it did in
+     portrait — is bare by construction, not by budget. Give each of the
+     three a mid-tier form that drops the detail and keeps the mass: a bench
+     is one slab, a bin is one box, a planter is the box without the blob of
+     planting. Same four batches, no new material.
+     *small* — `packages/world/src/district/kit.ts`
+
+350. **The parked cars are the cheapest city in the game, and they are
+     evenly spaced.** ★
+     `apps/client/src/world/transit/parked.ts` places them along the kerb;
+     reference `27`'s cars are queued and parked *at different spacings*,
+     which is most of why it reads as a photograph of somewhere. Five changes
+     to one file, none of them art: spacing jittered from the seed rather
+     than constant, three body lengths instead of one, one bay left empty as
+     if somebody has just left, one car angled two degrees out of true, and
+     one stopped on a loading bay with its back doors open. The silhouette
+     work in 91 still matters; this is what makes eleven cars look like a
+     street rather than eleven cars.
+     *small* — `apps/client/src/world/transit/parked.ts`
+
+351. **A junction should imply four destinations, and ours implies none.** ★
+     `docs/STUDY.md` A2: a street that connects to something. Our grid ends
+     at the district edge in a flat band. The fix is signage, not geometry —
+     a plate on an arm at each arm of the junction, naming a place that
+     actually exists in `places.ts`, with a distance in metres under it. It
+     also answers entry 326: the two districts that currently sit on the map
+     at `status: 'listed'` and open onto nothing become the two arms you can
+     see and not yet reach, which is an honest promise rather than a locked
+     tile.
+     *medium* — `packages/world/src/district/generate.ts`, `content/city/places.ts`
+
+352. **Every piece of street furniture must be a verb, and all five verbs
+     already have their machinery.** ★
+     `docs/STUDY.md` A3 asks for things on a street you can use rather than
+     walk past. We have the props instanced and the interaction system built,
+     and they have never been introduced. Bench: sit — the seat anchors and
+     `freeSeat` already carry two sitters. Bin: drop what you are carrying —
+     `CarriedThing.tsx` and the inventory already model a held object. Stall:
+     buy one item without a screen — the counter prompt exists in
+     `world/venue/`. Crossing button: press, wait, cross — which is the only
+     reason entry 118's crossing is worth building. Cash point: see your
+     Coin, in the world, with the till sound. Five verbs, zero new systems,
+     and the street stops being scenery.
+     *medium* — `apps/client/src/world/venue/useCounter.ts`, `game/anchors.ts`, `content/interactions.ts`
+
+353. **`pedestrians: 40` is dead data, and the live number was measured for a
+     portrait frame.** ★
+     `DressingDensity.pedestrians` is set to 40 in `market-row.ts` and
+     nothing reads it — the crowd comes from `CROWD.population`, which is
+     300, under a comment saying the measurement came out at **340** because
+     "the camera frames about twenty metres of pavement". Two things follow.
+     Delete the dead field or wire it, so there is one answer to how many
+     people are on the street. Then re-measure: 844x390 frames roughly twice
+     that pavement, and the crowd is five instanced meshes whatever the count
+     — so the honest number is probably over 500, and it is free.
+     *small* — `packages/content/src/city/market-row.ts`, `content/city/crowd.ts`
+
+## Interiors: clutter has a height band and ours is empty
+
+354. **Six of the 111 objects in Flat 3B sit above 1.6 metres, in rooms 2.6
+     metres tall.** ★
+     The `MOUNT` table at the top of `packages/content/src/apartment/flat-3b
+     .ts` is the evidence: `coffeeTable: 0.4`, `table: 0.75`, `worktop: 0.94`,
+     `sill: 0.95`, `picture: 1.3`, `shelf: 1.68`, `high: 2.05`. Forty props
+     carry an elevation and nearly all of them land in the 0.4–1.3 band, so
+     reference `34`'s third band — above head height — is empty, which is
+     exactly the "nothing is tall" in the scorecard. Twelve objects fix it,
+     each one existing shape at a new elevation: a pendant over the table at
+     1.95, a hanging plant in the window bay at 1.9, a shelf above the
+     bedroom door at 2.1 with two boxes on it, a bike on a hall hook at 1.1
+     *on the wall*, a clothes rail with three garments, a guitar leaning
+     against the sofa arm, a towel over the bathroom door. `wallMounts.ts`
+     already drops wall props when their wall is cut, so the cutaway case is
+     solved.
+     *medium* — `packages/content/src/apartment/flat-3b.ts`, `scene/props/kinds/clutter.ts`
+
+355. **All six rugs in the flat are rectangles, and reference 34's rug is a
+     shape.** It sounds like nothing and it is the one prop in that image
+     that says somebody chose it: a round rug half under the coffee table, a
+     runner that turns the corner into the corridor. A circle and an L are
+     two geometries in `scene/props/shapes.tsx` and they cost nothing,
+     because a rug is a flat quad either way. Do it with 354 or not at all —
+     height variation and one non-rectangular floor shape are the whole
+     difference between furnished and dressed.
+     *small* — `apps/client/src/scene/props/shapes.tsx`, `content/apartment/flat-3b.ts`
+
+356. **Indoors we have four lamp props and no light placement.** ★
+     Reference `29` is warm strips, a lit screen, spill across a floor and
+     deep shadow between — none of it lamp models. We already draw exactly
+     the right thing outdoors: `world/life/Lamps.tsx` puts a pool decal under
+     each lamp and fades it with the dusk. Bring that indoors: a warm ellipse
+     under each of the four lamps, a cool rectangle in front of the
+     television when it is on, a thin strip at the fridge door while it is
+     open, and the kitchen's under-shelf run. Decals, not lights, so the
+     shadow cost is zero and the phone budget does not move.
+     *medium* — `apps/client/src/world/life/Lamps.tsx`, `scene/lighting/`, `scene/props/kinds/kitchen.ts`
+
+357. **Evidence, not props: four flags the sim already computes.** ★
+     `docs/STUDY.md` B2 — the room says what happened without a line of text.
+     Named, so somebody can start today: washing-up in the sink for an hour
+     after a flatmate eats; a bag by the front door while that flatmate is
+     out; the desk chair pulled out and askew while somebody is working at
+     it; slippers by the bed rather than by the door once somebody has gone
+     to sleep. Each is one prop with two placements, switched by state the
+     simulation already holds, so there is no new machinery and no new art.
+     This is the concrete form of entry 320, and it is the cheapest "the flat
+     lived while you were away" we will ever ship.
+     *medium* — `packages/sim/src/`, `apps/client/src/scene/props/kinds/clutter.ts`
+
+358. **Two storeys of air, in the one room where it is cheap.** ★
+     References `33` and `36` are the case for vertical interior space and
+     the scorecard says we have never drawn it. Number 14's ground-floor
+     entrance hall is the place: 5.2 m — two of our 2.6 m storeys — with the
+     first landing's rail reading as a balcony across one side, the stair
+     climbing through frame, a hanging fitting in the void, two loose groups
+     of chairs, and a rug that marks the waiting zone rather than filling the
+     floor. Every player walks through it on the way out of the building, so
+     it is the most-seen room we could add. The one real piece of work is the
+     cutaway: `Cutaway.tsx` drops walls to a lip, and a double-height room
+     needs it to drop the lower storey only.
+     *medium* — `apps/client/src/scene/lighting/Cutaway.tsx`, `content/building/number-14.ts`
+
+## Crowds and services
+
+359. **A service place has three kinds of person in it and we draw one.** ★
+     `docs/STUDY.md` E3, and it is exactly what `world/venue/VenueCounters
+     .tsx` and `KeeperFace.tsx` do: a keeper behind a counter, alone, for
+     ever. The three are the one being served, the one serving and the one
+     waiting — plus a fourth that costs nothing, the one leaving with a bag.
+     All of them are crowd members, so all of them come out of the five
+     instanced meshes already on screen; the work is three station kinds in
+     `crowdGround.ts` (counter-front, waiting-bank, door-out) and the queue
+     tuning from 347 doing what it was written for.
+     *medium* — `apps/client/src/world/venue/VenueCounters.tsx`, `packages/world/src/district/crowdGround.ts`
+
+## Play and surprise: the row that says "not started"
+
+360. **Three secrets, named, so the row stops being empty.** ★
+     *"A game with no secrets is a menu"* (`docs/STUDY.md` F2). One: a gap
+     behind the washer in the laundry that holds a thing the first time
+     anyone looks, and nothing after. Two: a loose board in Bedroom B that
+     gives up a handful of Coin once, with a creak and a puff of dust. Three:
+     on the balcony between three and four in the morning, a cat on the
+     opposite roof that is gone if you go back inside. Each is one prop, one
+     flag and one line of copy, none of them pointed at by any interface,
+     and between them they are the first thing in this game a player would
+     tell somebody else about.
+     *medium* — `packages/content/src/apartment/flat-3b.ts`, `packages/sim/src/`, `content/copy.ts`
+
+361. **Four pairs of objects that react to each other, with the sound as the
+     payload.** ★
+     `docs/STUDY.md` F1 asks for objects that react to each other rather than
+     only to the player, and it is the nearest thing to emergence we can
+     afford. The kettle boils and the window pane fogs at the sill. The
+     washer hits its spin and the mug left on top of it rattles — the mug is
+     already a prop and already placeable there. The television goes on and
+     the light pool from 356 turns blue. The bin fills past three items and
+     one fly loops above it. In each pair the thing a player actually notices
+     is the **noise**, not the motion, so none of these ships without its
+     sound; between them they are four entries in `audio/sounds.ts` and the
+     start of the row that currently reads "not started".
+     *medium* — `apps/client/src/scene/props/kinds/`, `audio/sounds.ts`, `packages/sim/src/`
+
+---
+
+# Batch 16 — transport as a place, regulars, and the sound row (362–375)
+
+Written 2026-12-08, late. Fourteen entries, still aimed at the scorecard in
+`docs/STUDY.md`: transport ("a cost and a fade"), crowds and services, and
+sound ("not started"). As with batch 15 these are read out of the transit
+data, the crowd tuning and the audio package rather than off a screenshot,
+so each one names the numbers it is arguing with.
+
+## Transport: the data is built, the place is not
+
+362. **The Loop has seven named stops and not one of them exists in the
+     world.** ★
+     `packages/content/src/transit/routes.ts` carries Late Corner, Crate
+     Steps, Thread Corner, Hall Steps, Works End, Long Room Gate and Block
+     Gate, each with a position and a timetable. On the pavement they are
+     nothing. A stop is four parts the district kit already has — a `post`, a
+     `sign` plate carrying the route name, an `awning` box for a shelter and
+     a `bench` — so seven stops is about twenty-eight instances in the four
+     batches that are already drawn, which is **zero new draw calls**. Add a
+     waiting-bank station per stop (entry 347) and the hour curve puts people
+     under the shelters at the hours the roles say they travel. The Loop goes
+     from a menu entry to a thing you can see from your own doorstep.
+     *medium* — `apps/client/src/world/transit/`, `packages/world/src/district/generate.ts`
+
+363. **You pay for a ride and then watch a panel.** ★
+     `world/transit/KerbCar.tsx` already does the hard half well: the vehicle
+     comes up the street as the wait counts down and stands at the kerb, from
+     the same eleven-box fleet geometry as the street traffic. Then the fare
+     is taken, `JarDrop.tsx` counts it out of the purse properly, and the
+     journey itself is `PlaceTransition` — a hold with a word on it. The
+     missing beat is the one the founder keeps pointing at: the door, the
+     step in, the camera settling at a window seat, the instanced street
+     sliding past at the route's own speed, and the stop name spoken as it
+     arrives. The streaming plan in `DistrictView` and the timetable in
+     `routes.ts` are both already there; what is missing is a thirty-second
+     scene that uses them.
+     *large* — `apps/client/src/world/transit/`, `screens/transit/KerbScreen.tsx`
+
+364. **A check-in hall is a row of desks each with its own queue, and that is
+     a count, not a model.** ★
+     Reference `35`, read as numbers: four desks along one edge, each with
+     `CROWD.queue.maxLength` of 5 at `spacingMetres` 0.9 — twenty people
+     waiting in four lines, which is the single densest crowd in the game and
+     needs no pathing because a queue is an array. Behind them three seating
+     banks of six, about a third occupied, with groups of two and three
+     (`docs/STUDY.md` E1) rather than evenly spread. Planting between the
+     desks, and the belt along the back as one long box. Everything here is
+     existing kit, existing crowd meshes and existing queue tuning.
+     *large* — `apps/client/src/world/venue/`, `packages/world/src/district/crowdGround.ts`
+
+365. **Nothing in ROOMATE can be missed, and the timetable is already
+     written.** ★
+     `routes.ts` holds stops and times, and the Loop runs on a headway. A
+     vehicle that leaves without you — because you stopped to do a chore, or
+     took the stairs — is the cheapest possible proof that the world is not
+     waiting for the player, and it costs one comparison against the sim
+     clock plus a line of copy and a disappointed sound. It also makes the
+     Flag's higher fare mean something for the first time: you pay it because
+     you missed the cheap one.
+     *medium* — `packages/sim/src/transit/`, `apps/client/src/screens/transit/KerbScreen.tsx`
+
+366. **A district should be identifiable from one frame, and the parameters
+     for that already exist.** ★
+     `DistrictDef` carries `palette`, `dressing`, `mix` and `lots`
+     (`packages/world/src/district/types.ts`), which is everything
+     `docs/STUDY.md` A5 asks for — palette, density, signage height, how
+     clean. Market Row is the only district that has ever had values. Give
+     the two that currently sit on the map at `status: 'listed'` their own
+     numbers — one denser, taller and grubbier; one lower, greener and
+     emptier — and the fare from entry 327 buys a visibly different place
+     rather than the same street with a different name. Generated, so the
+     cost is tuning rather than modelling.
+     *medium* — `packages/content/src/city/places.ts`, `content/city/market-row.ts`
+
+## People: regulars, contention, and binds
+
+367. **Three hundred people and not one of them is somebody you recognise.**
+     ★
+     `CROWD.population` is 300 and `CITIZEN_ROLES` gives them six shapes of
+     day, which is a genuinely good simulation of a population and a poor
+     simulation of a neighbourhood. Pick **eight** of them off the seed as
+     regulars: the same slot every day, a name, one line they say, the same
+     route at the same hour, and a face from the head variants in entry 339.
+     The woman who sweeps the step at seven. The man who is always at the
+     stall at noon. After three days a player knows them, and knowing eight
+     people is what turns a street into "my street" — for eight names in a
+     content file.
+     *medium* — `packages/content/src/city/crowd.ts`, `packages/sim/src/ai/crowd/citizens.ts`
+
+368. **Two roommates want the same chair and the game resolves it in
+     silence.** ★
+     `packages/sim/src/ai/reservations.ts` says it plainly in its own header:
+     *"anything already claimed scores zero in `decide`, so the second
+     raccoon picks something else rather than queueing in the doorway"*. That
+     is correct simulation and it throws away the exact moment
+     `docs/STUDY.md` B3 says players screenshot. Let the loser react before
+     it re-decides: a look at the chair, a half-second pause, one line over
+     the head, then off to the second choice. The contention is already
+     computed — all that is missing is that it is ever visible.
+     *small* — `packages/sim/src/ai/reservations.ts`, `apps/client/src/hud/SpeechLayer.tsx`
+
+369. **Needs that argue with each other need one line, not two bars.**
+     `docs/STUDY.md` B4: hungry and broke, tired and the bed is taken. The
+     simulation already produces both binds — the purse can be short of the
+     cheapest meal, and the bed blacklist is real enough to have caused a
+     bug. What a player sees is two meters that are both low, which reads as
+     a status screen rather than a problem. One line in the HUD that names
+     the bind — *nothing in the larder and nothing in the purse* — is the
+     difference between a simulation and a predicament, and it is a rule over
+     state we already hold.
+     *small* — `apps/client/src/hud/NeedsPanel.tsx`, `packages/content/src/needs.ts`
+
+370. **Readability at the landscape camera is a silhouette problem.** ★
+     `docs/STUDY.md` C3 and reference `20`: many people at once, and you can
+     still read what is happening. Our crowd is five instanced meshes sharing
+     one body, so twenty people in frame are twenty identical masses at
+     identical height. Two instance-level changes fix it without a new mesh:
+     a height scale from three values rather than one, and one of three
+     carried shapes — a box, a bag, a lead — on a socket. Both ride the
+     instance matrix, so the cost is nothing and the frame goes from a
+     pattern to a crowd.
+     *small* — `apps/client/src/world/life/Crowd.tsx`
+
+## Sound: the row that reads "not started"
+
+371. **The five street verbs need five sounds, and shipping them silent is
+     how the row stays empty.** ★
+     Entry 352 proposes sit, bin, buy, cross and check your Coin. Each one
+     has an obvious, cheap, generated sound: a bench creak, a lid and a
+     thump, a counter chime over the till we already have, a crossing beeper
+     that stops when the light changes, and three button taps with a receipt
+     flutter. `audio/sounds.ts` holds twenty-eight ids and the generator
+     (`pnpm audio:sounds`) makes them all, so this is five table rows and one
+     recipe each — and it is `CLAUDE.md` §13 for five of the game's most
+     repeated interactions.
+     *small* — `apps/client/src/audio/sounds.ts`, `tools/audio/make-sounds.ts`
+
+372. **The ride wants four sounds and no music.** ★
+     For entry 363: a door, an idle that pitches with the speed, the stop
+     called out, and the fare. The reason it wants no music is that a journey
+     is the one place in a game where a player's attention is deliberately
+     idle, and filling it with a tune is what makes a ride feel like a
+     loading screen. Engine, street, stop, done.
+     *small* — `apps/client/src/audio/sounds.ts`, `world/transit/`
+
+373. **The flat sounds like a room and never like an hour.** ★
+     `audio/roomTone.ts` is good work — four beds blended by where the
+     raccoon is standing, weights always summing to one, bleeding through a
+     doorway a metre early. It has no time dimension at all, so three in the
+     morning in the kitchen sounds exactly like three in the afternoon.
+     Four hour beds, crossfaded by the same machinery: a radio through a wall
+     and a kettle at breakfast; traffic hum in the afternoon; a television
+     next door in the evening; the fridge and a pipe knocking at night.
+     `dayGrade.ts` already turns the hour into a number for the picture, so
+     the input exists.
+     *medium* — `apps/client/src/audio/roomTone.ts`, `audio/dayGrade.ts`
+
+374. **You should hear somebody before you see them.** A crowd member
+     crossing into the near tier at 34 metres is currently silent until they
+     are in frame; a keeper notices you at `queue.joinMetres` of 9 and says
+     nothing. One footstep pair on tier promotion, panned by angle, and one
+     greeting line when the counter's radius is crossed, is how a street
+     stops feeling like a diorama you are alone in — and both triggers are
+     events the simulation already fires.
+     *small* — `apps/client/src/world/life/Crowd.tsx`, `world/venue/useCounter.ts`
+
+## And one way to tell whether any of this worked
+
+375. **One canonical frame, captured every night.** ★
+     "Level two" and "level ten" cannot be argued about from memory. Pick a
+     single frame — the junction at dusk, the crowd at the evening peak, the
+     lit signs on — and capture it at 844x390 into `docs/screens/bench/` with
+     the date in the filename, every night, as part of the shots run that
+     already exists. In a fortnight it is a filmstrip, and the founder can
+     see the distance travelled in one scroll instead of in a report. It is
+     the cheapest honest answer to the question he actually asked.
+     *small* — `tests/e2e/street-shots.spec.ts`, `docs/screens/bench/`
+
+---
+
+# Batch 17 — the phone (376–389)
+
+Written 2026-12-08, late, after `docs/VISION.md`. Fourteen entries on
+**pillar 3.4** alone, because the coordinator is right that it is the
+connective tissue and right that nothing exists. From here every entry ends
+with the pillar it serves and which of the seven tests in `VISION.md` §4 it
+moves, so an entry that moves none can be spotted and dropped.
+
+**What I found before writing any of this, and it changes the shape of the
+batch.** Player-to-player money by username is *already built and tested* in
+`packages/sim/src/economy/` — `reviewSend` takes a wallet, a username, an
+amount, a note and a day and returns findings; `transfer` moves it between
+two wallets the server holds and refuses a send to yourself; `safety.ts`
+holds the caps; `TrailScreen.tsx` is a real ledger with day groups, totals
+and search over `history.ts`; `apps/server/src/rooms/social.ts` resolves gift
+prices from the server's own copy of `GIFTS` and says so in its header. None
+of it is reachable from the game (entries 179 and 181). So the phone is not a
+new system. **It is the surface that makes four built systems visible**, and
+that is why it is cheap and why it is first.
+
+376. **The phone is five thread types with five different rights of reply,
+     which is what stops it being a feed.** ★
+     Name them now, before anyone writes a component. **Flat** — a group
+     thread with every flatmate in it, replies from the phrase wheel.
+     **Friend** — one player, replies and money. **Landlord** — official,
+     *no right of reply at all*, which is the whole characterisation of him.
+     **Work** — an offer that can only be accepted or declined, never
+     answered. **Block** — the neighbours on your landing, read-often,
+     reply-rarely. A feed is one list of things that happened; threads with
+     different rights are five relationships.
+     *medium* — new `apps/client/src/screens/phone/`, `packages/content/src/social/`
+     *Pillar 3.4 — moves 4 (verbs), 5 (consequence), 7 (reads sideways).*
+
+377. **What arrives unprompted, and the one rule that keeps it from being
+     spam: never message a player about something they watched happen.** ★
+     If you are standing in the flat when the rent clears, the phone stays
+     silent — you saw it. The phone is for what happened **elsewhere, or
+     while you were away**: the rent cleared while you slept, a friend paid
+     you back, the shop wants someone Saturday, a flatmate found the sink
+     like that, a neighbour heard you at two in the morning, a regular saw
+     you at the market. One sender per beat, at most one unprompted message
+     per sim hour, and a sender who has nothing new says nothing.
+     *medium* — `packages/sim/src/`, `packages/content/src/social/`
+     *Pillar 3.4 — moves 5 (consequence), 6 (feedback).*
+
+378. **A game event becomes a message only if it has an author; otherwise it
+     is a toast.** ★
+     This is the line that divides the two surfaces we will otherwise fight
+     over for a month. *"Your rent cleared"* with no sender is a system
+     notice and belongs in `state/toasts.ts`, which already exists and
+     already queues. *"Rent's in. Don't make me ask next week."* from the
+     Landlord, with his portrait, is a character beat and belongs in the
+     phone. Rule: **toasts are for what you did, the phone is for what people
+     did.** Every message has a face or it is not a message.
+     *small* — `apps/client/src/state/toasts.ts`, `screens/phone/`
+     *Pillar 3.4 — moves 5 (consequence), 7 (reads sideways).*
+
+379. **In landscape the phone is a side rail and the game keeps running
+     behind it.** ★
+     390 pixels of height will not take a phone-shaped screen, and it should
+     not: a 64-pixel column of sender portraits with unread dots on the left
+     edge, the open thread as a 320-pixel column beside it, and the world
+     still lit, still moving and still walkable in the remaining 460. It uses
+     the side-rail form from entry 298 rather than a sheet, so opening your
+     phone is never the same as leaving the flat — which is exactly what
+     happens when you look at your phone.
+     *medium* — `apps/client/src/screens/phone/`, `ui/Sheet.module.css`
+     *Pillar 3.4 — moves 7 (reads sideways), 4 (verbs).*
+
+380. **Unread has to read from the world in one glance, without a badge on a
+     badge.** One mark, in the right-hand verb rail: the phone button lifts,
+     the newest sender's portrait peeks out from behind it, and a count
+     appears **only** when more than one person is waiting. A number beside
+     every thread and a number on the tab and a number on the button is three
+     numbers for one fact, and on a 390-pixel screen it is the difference
+     between a game and an inbox.
+     *small* — `apps/client/src/hud/Hud.tsx`, `screens/phone/`
+     *Pillar 3.4 — moves 7 (reads sideways), 6 (feedback).*
+
+381. **Typing, and the pause before a reply, taken from the routine rather
+     than from a random timer.** ★
+     A flatmate standing in the kitchen replies in four seconds. One on a
+     long shift replies when `CITIZEN_ROLES` and the roommate routines say
+     they are free, which may be two sim hours. A regular who is asleep
+     replies in the morning. The machinery is already there and deterministic
+     — this is the cheapest possible proof that the people on the other end
+     have lives of their own, and it is a lookup, not a simulation.
+     *medium* — `packages/sim/src/ai/`, `packages/content/src/roommates.ts`
+     *Pillar 3.4 — moves 5 (consequence), 6 (feedback).*
+
+382. **A reply is the social fan, not a text box.** ★
+     Reference `31` is the pattern and `packages/content/src/social/phrases
+     .ts` is already the content: three to five named choices with
+     consequences — agree, dodge, apologise, ask for more time, take the
+     shift. No free text means no moderation surface, no translation problem
+     and no keyboard over a 390-pixel screen, and it is more characterful
+     than anything a player would have typed. It also makes the phone the
+     same grammar as the in-world social fan from entry 310.
+     *medium* — `apps/client/src/screens/phone/`, `content/social/phrases.ts`
+     *Pillar 3.4 and 3.9 — moves 4 (verbs), 5 (consequence), 7 (reads sideways).*
+
+383. **Portraits are flat art, and this is the first thing that proves pillar
+     3.9.** ★
+     Nineteen cast members, eight regulars from entry 367, the Landlord and a
+     handful of keepers is about thirty faces at 160 by 160 in one atlas —
+     call it 200 KB, one texture, one draw call for every portrait in the
+     game. The alternative is posing and lighting a 3D head per thread row on
+     a phone. `VISION.md` §3.9 says 2D is cheaper, sharper and more
+     characterful, and a message thread is the exact place that stops being
+     an argument and becomes obvious.
+     *medium* — new `apps/client/public/assets/faces/`, `ui/Avatar.tsx`
+     *Pillar 3.9 — moves 2 (light), 3 (height), 7 (reads sideways).*
+
+384. **A receipt is a 2D object you keep, not a row in a table.** ★
+     `TrailScreen.tsx` is a genuinely good ledger and a ledger is not a
+     receipt. Draw one: a paper slip with a torn top edge, the handle, the
+     note, the amount, the time, and the Coin left after — shown once when
+     the send lands and then **kept in the thread**, so scrolling back
+     through a friendship scrolls back through what you paid each other for.
+     It is flat art, it is the same atlas discipline as 383, and it is the
+     thing a player screenshots.
+     *medium* — new `apps/client/src/screens/phone/Receipt.tsx`, `screens/TrailScreen.tsx`
+     *Pillars 3.3 and 3.9 — moves 5 (consequence), 6 (feedback), 7 (reads sideways).*
+
+385. **The phone is where the other side of a transfer becomes visible, and
+     the transfer is already built.** ★
+     `VISION.md` §3.3 asks that every transaction have two sides you can see.
+     `transfer` in `packages/sim/src/economy/wallet.ts` already debits one
+     wallet and credits the other with a note and a counterparty, and nothing
+     in the game ever shows the receiving end. *"paid you 40 for the pizza"*
+     arriving in their thread, with their portrait, with the purse ticking up
+     while you watch it, is the single highest-value thing the phone does —
+     and it is a view over state the server already holds.
+     *medium* — `apps/client/src/screens/phone/`, `state/jar.ts`
+     *Pillar 3.3 — moves 5 (consequence), 6 (feedback).*
+
+386. **Send belongs inside the thread; the typed handle stays for strangers.**
+     ★
+     `screens/SendScreen.tsx` is 361 lines that begin by asking a player to
+     type a handle belonging to somebody they are already looking at. In a
+     thread the recipient is known, so the flow is amount, note, confirm —
+     three fields down to two — with `SEND_GUARD` and the did-you-mean check
+     untouched, because those exist for mistyped strangers and a thread has
+     no mistyped strangers in it. Keep the full typed path on its own screen
+     for somebody you have never messaged.
+     *medium* — `apps/client/src/screens/SendScreen.tsx`, `screens/phone/`
+     *Pillar 3.3 — moves 4 (verbs), 7 (reads sideways).*
+
+387. **Write the money rule into the phone's protocol before a line of it
+     exists.** ★
+     `VISION.md` §5: a price is resolved server-side and never travels on a
+     client message. Concretely, for whoever builds this: a client may send
+     `{ threadId, kind: 'send', amountMinor, note }` — an amount **of the
+     sender's own money**, which the server re-reviews with `reviewSend`
+     against its own copy of the wallet and its own clock — and for anything
+     with a *price*, such as a shift offer's pay or a gift, it sends an **id
+     only** and the server reads the number out of content, exactly as
+     `rooms/social.ts` already does with `GIFTS`. Every message type gets a
+     zod schema in `packages/shared`. Getting this written down now is
+     cheaper than unpicking it later.
+     *small* — `packages/shared/src/`, `apps/server/src/rooms/social.ts`
+     *Pillar 3.3 — moves 5 (consequence).*
+
+388. **Coming back should be a conversation you scroll, never a "while you
+     were away" card.** ★
+     The messages that arrived while the player was gone belong in their own
+     threads, at their own real timestamps, with the phone opening on the
+     most recent — so returning to the game is reading what happened rather
+     than being briefed on it. A digest card is the admin version of the same
+     data and it throws away the one thing that made it feel like a life: who
+     said it, and when.
+     *medium* — `apps/client/src/screens/phone/`, `state/dayRecap.ts`
+     *Pillars 3.4 and 3.8 — moves 5 (consequence), 7 (reads sideways).*
+
+389. **Doing nothing is pleasant only if the phone is pleasant, and the phone
+     is what a player will open for no reason.** ★
+     `VISION.md` §3.8 says a life sim where idling is boring has failed, and
+     the sofa is where idling happens. So the phone earns an hour of polish
+     the rest of the interface does not: a thread list that scrolls with
+     weight and settles, portraits that blink on a slow random beat, the last
+     line of an opened thread fading up rather than appearing, a soft paper
+     sound on open and a lighter one on close. It is the most-opened surface
+     in the product and it should feel like the nicest one.
+     *medium* — `apps/client/src/screens/phone/`, `audio/sounds.ts`
+     *Pillars 3.8 and 3.10 — moves 6 (feedback), 7 (reads sideways).*
+
+---
+
+# Batch 18 — money with two sides (390–402)
+
+Written 2026-12-08, late. Thirteen entries on **pillar 3.3**, same format.
+
+**What is already there, so nobody rebuilds it.** `apps/client/src/state/jar
+.ts` holds a ledger, a savings pot, goals and *requests*, and says in its own
+header that it owns no arithmetic — every movement goes through
+`packages/sim/src/economy`. `TrailScreen.tsx` groups, totals and searches it.
+`reviewSend` and `transfer` do username transfers with caps and refusals.
+`apps/server/src/rooms/social.ts` resolves every gift price from the server's
+own copy of `GIFTS`. And `game/store.ts` carries a **second** balance:
+`household.balance`, which is what rent comes out of.
+
+That second balance is where this batch starts, because it is the thing a
+player cannot currently understand at all.
+
+390. **There are two balances in ROOMATE and the game has never told anyone
+     which is which.** ★
+     `household.balance` is the flat's money and rent comes out of it;
+     `profile.coinsMinor` is yours and travels with you. A chore pays one, a
+     shop takes the other, and nothing on screen distinguishes them, so the
+     most important fact in the economy is invisible. Name them in the
+     fiction and the confusion evaporates: the **house jar**, which lives on
+     a kitchen shelf and pays the Landlord, and **your purse**, which is
+     yours. Two lines of copy and one decision.
+     *small* — `packages/content/src/copy.ts`, `apps/client/src/game/store.ts`
+     *Pillar 3.3 — moves 5 (consequence), 7 (reads sideways).*
+
+391. **Make the house jar a prop on the kitchen shelf that visibly fills and
+     empties.** ★
+     Once it is named (390) it should be a thing in the room: a jar at
+     `MOUNT.shelf`, with a fill level you can read across the kitchen, a verb
+     to pay into it, and a glance that tells you the flat is short two days
+     before rent day. That is one prop moving four of the seven tests at
+     once, and it turns rent from a number on a card into an object in the
+     room that somebody is not filling.
+     *medium* — `packages/content/src/apartment/flat-3b.ts`, `scene/props/kinds/kitchen.ts`
+     *Pillars 3.3 and 3.1 — moves 3 (height), 4 (verbs), 5 (consequence), 6 (feedback).*
+
+392. **A request is an ask with no face on it.** The `requests` array in
+     `jar.ts` and the 221 lines of `AskScreen.tsx` are a working ask-for-money
+     flow that reads like a form. In the phone it is a message from a person
+     with a portrait and two replies — pay it, or not now — and refusing is
+     remembered, because `state/household.ts` already derives a bond from how
+     people have behaved. Same data, same server rules, a relationship
+     instead of a field.
+     *medium* — `apps/client/src/screens/AskScreen.tsx`, `screens/phone/`, `state/household.ts`
+     *Pillars 3.3 and 3.4 — moves 4 (verbs), 5 (consequence).*
+
+393. **Nothing in ROOMATE can be owed, and a shared flat is mostly owing.** ★
+     An IOU is a line in a thread that does not go away: *you owe 120 for the
+     gas*. It shows on the Jar as an outstanding line without ever pushing a
+     balance negative, it is settled by a normal transfer, and the amount is
+     read from the server's copy of the bill by its id — never from a client
+     message, per `VISION.md` §5. It is the cheapest social pressure in the
+     game and it is what makes a flatmate's good or bad behaviour into
+     something with a number on it.
+     *medium* — `packages/sim/src/economy/`, `packages/shared/src/`
+     *Pillar 3.3 — moves 5 (consequence).*
+
+394. **Earning by favour: do the chore somebody else owed, and they pay you
+     for it.** ★
+     `choresDone` is already tracked per roommate and `PURSE.choreWage`
+     already pays for a chore. Give a chore an owner for the day, and doing
+     somebody else's generates a request against *them*, which they settle
+     out of their own purse when their routine next gives them a moment. It
+     is the first money in the game that comes from another character rather
+     than from the system, and it is the mechanic the game's own premise asks
+     for.
+     *medium* — `packages/sim/src/`, `packages/content/src/economy.ts`
+     *Pillars 3.3 and 3.6 — moves 5 (consequence).*
+
+395. **You cannot sell anything you own.** ★
+     `InventoryScreen.tsx` and `StashScreen.tsx` hold items and the market
+     stalls have counters with keepers behind them
+     (`world/venue/VenueCounters.tsx`). `VISION.md` §3.3 lists a sale as one
+     of the four ways to earn and it is the only one missing. The server
+     reads the buy-back price out of content by **item id** and the client
+     sends the id alone — the same shape `rooms/social.ts` already uses for
+     gifts — so it inherits the money rule for free.
+     *medium* — `apps/client/src/world/venue/useCounter.ts`, `packages/content/src/catalogue/`
+     *Pillar 3.3 — moves 4 (verbs), 5 (consequence).*
+
+396. **Prices should move with the place and the hour, and the pattern for it
+     is already written.** ★
+     `packages/content/src/transit/fares.ts` has `FareBand` — a label, a
+     window of the day and a `factorBp` in basis points so the arithmetic
+     stays whole-number, resolved server-side from the sim clock. Apply the
+     identical shape to the grocer and the stalls: cheaper at closing,
+     dearer at the corner shop after midnight. A player who learns to shop at
+     the right hour has learned something about the city, and it costs one
+     table and no new machinery.
+     *medium* — `packages/content/src/city/grocer.ts`, `content/city/market.ts`
+     *Pillars 3.3 and 3.1 — moves 5 (consequence).*
+
+397. **Rent has two sides too, and the Landlord is the other one.** When the
+     house jar pays, the receipt from entry 384 lands in the Landlord's
+     thread and his line changes with how it went — early, on the day, or
+     late with the fee. `ECONOMY` already holds the amount, the seven-day
+     cycle and the late fee, and `copy.ts` already has his three lines. This
+     is the week's spine arriving somewhere a player will actually read it.
+     *small* — `packages/content/src/copy.ts`, `apps/client/src/screens/phone/`
+     *Pillars 3.3 and 3.4 — moves 5 (consequence), 6 (feedback).*
+
+398. **A balance should be readable without opening anything, and should tick
+     when it changes.** `hud/CoinPill.tsx` and `ui/useCountUp.ts` are both
+     built and `screens/transit/JarDrop.tsx` proves the count-down works. Put
+     the purse in the top rail at all times, show the house jar's level
+     *only* while you are in the flat, and let both tick rather than jump.
+     `docs/FEEL.md` §8 is one component away from being true everywhere
+     instead of true in one screen.
+     *small* — `apps/client/src/hud/CoinPill.tsx`, `hud/Hud.tsx`
+     *Pillar 3.3 — moves 6 (feedback), 7 (reads sideways).*
+
+399. **"Nothing is bought with real money" should be a guard, not a
+     promise.** ★
+     We already fail the build on a banned game name and on a currency glyph.
+     The same test file can fail on the vocabulary of a store — checkout, in
+     app purchase, premium, subscription, bundle, gems — and on any amount
+     formatted with a decimal point, since the Coin is an integer. It is
+     twenty lines, it protects a rule `VISION.md` §5 says never bends, and it
+     is the kind of thing that is easy now and impossible after a marketing
+     page exists.
+     *small* — `tools/guards/naming.test.ts` or a sibling guard
+     *Pillar 3.3 — moves nothing visual, protects the rule.*
+
+400. **Put a face on every ledger row.** `TrailScreen` rows are text, and
+     once the portrait atlas from entry 383 exists each row can carry the
+     counterparty's face at 32 pixels for no extra draw call. Reading your
+     money stops being an audit and becomes reading your week: four rows with
+     the same face is a friendship, and one with the Landlord's is rent.
+     *small* — `apps/client/src/screens/TrailScreen.tsx`, `ui/Avatar.tsx`
+     *Pillars 3.3 and 3.9 — moves 7 (reads sideways).*
+
+401. **A goal should end with an object in the room, not a full bar.** ★
+     `jar.ts` already holds goals and a savings pot. Today a completed goal
+     is a progress bar reaching the end. Make a goal name a *thing* — a rug,
+     a coat, a lamp — show its 2D art while you save for it, and when it
+     completes have the thing actually arrive and be placeable in the flat.
+     That is money turning into the room you live in, which is the entire
+     argument of pillar 3.3, and `placeables.ts` already exists.
+     *medium* — `apps/client/src/state/jar.ts`, `packages/content/src/placeables.ts`
+     *Pillars 3.3 and 3.9 — moves 3 (height), 5 (consequence).*
+
+402. **The safety lines are good writing sitting in a settings page.**
+     `copy.ts` already carries *"Check every letter of a handle. One is a
+     trap."* and *"Nobody here will ever ask for your handle to pay you."* in
+     `den.safety.*`, where a player will never read them. Said once, early,
+     by a character in a thread — the Landlord being unpleasant about it, or
+     a regular being kind — they are remembered, and they are the one piece
+     of safety copy in the game that has to land.
+     *small* — `packages/content/src/copy.ts`, `apps/client/src/screens/phone/`
+     *Pillars 3.3 and 3.4 — moves 5 (consequence).*
+
+---
+
+# Batch 19 — play, surprise, and the sound row (403–415)
+
+Written 2026-12-08, late. Thirteen entries on the two rows of the scorecard
+that read "not started": **pillar 3.8** (nothing as a valid choice),
+**pillar 3.10** (it sounds like something), and `docs/STUDY.md` F.
+
+**The finding this batch opens with.** `apps/client/src/hud/Hud.tsx` builds
+the radial action menu, and three of its five actions are the same function:
+`prank` calls `game.emote('alert')`, `chat` calls `game.emote('heart')` and
+`invite` calls `game.emote('question')`. The game's own one-line pitch is
+*"rent, chores, pranks and each other"*. The prank verb is a button that
+plays a speech mark. `CLAUDE.md` §6 forbids filler on a screen a player can
+see, and this is filler with an icon on it.
+
+403. **Three of the five main actions are an emote with a different icon.** ★
+     Cook and Chores do real work — `nearestWith(['cook','brew','eat','raid'])`
+     and `nearestWith(['wash','tidy','fold','dry'])`. Prank, Chat and Invite
+     are `game.emote(...)`. Two of them have real screens that exist and are
+     unrouted (entries 179, 181), so Chat and Invite are a wiring job. Prank
+     has nothing behind it at all. Either it gets the three pranks in 404 or
+     it comes off the wheel until it does — a verb that lies is worse than
+     four verbs.
+     *small* — `apps/client/src/hud/Hud.tsx`, `ui/gallery/Gallery.tsx`
+     *Pillars 3.8 and 3.4 — moves 4 (verbs), 5 (consequence), 6 (feedback).*
+
+404. **Three pranks, named, each one prop and one flag.** ★
+     **Salt in the sugar**: the next flatmate who brews reacts, their mood
+     drops for the morning, and they say so in the flat thread. **Slippers
+     moved**: the owner spends ninety seconds hunting, visibly, because the
+     AI's object claim fails and it re-decides — which is comedy the
+     simulation generates for free. **The washer unplugged mid-cycle**: the
+     laundry chore resets and somebody has to do it twice. All three ride
+     systems that exist: two-state props (357), `reservations.ts`, the chore
+     counts, and the phone.
+     *medium* — `packages/sim/src/`, `packages/content/src/apartment/flat-3b.ts`, `screens/phone/`
+     *Pillars 3.8 and 3.6 — moves 4 (verbs), 5 (consequence).*
+
+405. **A prank is only content if the victim finds out.** ★
+     Write the rule before the first one ships: every prank produces three
+     things — a reaction in the world, a message from the victim, and a move
+     in the bond `state/household.ts` already derives — and costs no Coin,
+     ever, so it never becomes a purchase. Without the reaction a prank is a
+     no-op with a sound. With it, it is the thing a player sends to a friend,
+     which is the bar `docs/VISION.md` sets in its second paragraph.
+     *small* — `docs/DECISIONS.md`, `packages/content/src/social/`
+     *Pillars 3.8 and 3.7 — moves 5 (consequence), 6 (feedback).*
+
+406. **Weather is fully simulated and completely invisible.** ★
+     `packages/sim/src/ai/crowd/weather.ts` picks a day's weather from the
+     seed, and `WEATHERS` in `content/city/crowd.ts` already scales the sky,
+     the sun and *how many people come out* — so a rainy day genuinely has a
+     thinner street and a greyer light, and no player could tell you why.
+     Four cheap pieces finish it: umbrellas as one of the carried shapes from
+     entry 370, a rain bed on the ambience bus, a wet sheen on the road
+     material (one roughness value), and puddles reusing the lamp pool decal
+     from `world/life/Lamps.tsx`. The expensive half is done.
+     *medium* — `apps/client/src/world/districtMaterials.ts`, `world/life/`, `audio/sounds.ts`
+     *Pillars 3.1 and 3.10 — moves 1 (density), 2 (light), 6 (feedback).*
+
+407. **Indoors, the only weather that matters is rain on the balcony glass.**
+     The flat has two windows and a balcony with a drying rack on it. On a
+     wet day: rain on the pane, the rack moved inside, the washing taking
+     longer to dry, and somebody saying something about it. One prop
+     relocation and one line, off a flag the simulation already sets — and it
+     is the kind of detail that makes an interior feel connected to a world
+     rather than sealed from it.
+     *small* — `packages/content/src/apartment/flat-3b.ts`, `packages/sim/src/`
+     *Pillars 3.1 and 3.8 — moves 5 (consequence), 6 (feedback).*
+
+408. **Doing nothing needs something to be doing nothing *at*.** ★
+     `VISION.md` §3.8, made concrete: sit on the sofa and the camera eases to
+     a slower, closer framing over three seconds; the room tone comes
+     forward; the HUD fades to the clock alone after ten seconds of no input;
+     and the television is on. Four changes, none of them new systems — the
+     camera ladder, the audio bus, the HUD flags and the TV prop all exist —
+     and together they are the difference between a sandbox you stand in and
+     a place you can sit in.
+     *medium* — `apps/client/src/scene/cameraLadder.ts`, `hud/HudFlags.tsx`, `audio/bus.ts`
+     *Pillar 3.8 — moves 2 (light), 6 (feedback), 7 (reads sideways).*
+
+409. **The television is the cheapest 2D surface in the game and it has never
+     been switched on.** ★
+     Entry 28 said it; pillar 3.9 says how. Six flat cards on one small
+     atlas — a cookery show, a news desk, a shopping channel, static — eight
+     seconds each, swapped on a timer, with the light pool from entry 356
+     taking its colour from the current card so the room changes when the
+     channel does. A verb to change it. Flat art, one texture, one quad, and
+     the living room gains the only moving thing in it.
+     *small* — `apps/client/src/scene/props/kinds/living.ts`, `public/assets/`
+     *Pillars 3.9 and 3.8 — moves 2 (light), 4 (verbs), 6 (feedback).*
+
+410. **The balcony should be the place you go to do nothing, and be rewarded
+     slightly for it.** It already exists, it already has its own room tone
+     and its own warmth, and nothing is out there. A chair, the city louder
+     than indoors, a view that changes with the hour and the weather, and a
+     need that recovers slowly while you sit — slower than sleep, pleasanter
+     than a menu. It is the one place in the flat that can show the city the
+     player lives in, which is most of what `VISION.md` §2 promises.
+     *medium* — `packages/content/src/apartment/flat-3b.ts`, `scene/lighting/Backdrop.tsx`
+     *Pillars 3.8 and 3.1 — moves 1 (density), 4 (verbs), 5 (consequence).*
+
+411. **A secret needs a way to be told, or only one player ever has it.** The
+     three secrets in entry 360 are deliberately unpointed-at, and that is
+     right until they are found. After that a player wants to show somebody:
+     a line that appears in the Den book once, and only once found, is
+     enough — a record of what *you* turned up, which is also the thing that
+     makes a second player want to go looking. Nothing in any menu before the
+     fact.
+     *small* — `packages/content/src/profile/den.ts`, `packages/sim/src/`
+     *Pillars 3.8 and 3.6 — moves 5 (consequence).*
+
+412. **Reaction pairs need one table and one system, or they will be
+     scattered across six files.** ★
+     Entry 361 proposes four pairs of objects that react to each other. The
+     way that becomes forty rather than four is a tuning table in
+     `packages/content` — trigger prop, trigger state, affected prop, effect,
+     sound — read by a single rule in the sim, so adding a pair is a row and
+     never a code path. It is the same discipline that made the prop registry
+     and the fare bands work, applied to the one row of the scorecard with
+     nothing in it.
+     *medium* — `packages/content/src/`, `packages/sim/src/`
+     *Pillars 3.8 and 3.10 — moves 5 (consequence), 6 (feedback).*
+
+413. **The street should be audibly louder at the evening peak than at four
+     in the morning, and the number for it already exists.** ★
+     `CROWD_DENSITY_BY_HOUR` runs 0.03 at four in the morning to 0.9 at
+     midday and the ambience bus takes a gain. Multiply one by the other.
+     That is the whole change, and pillar 3.10 names it specifically: *"a
+     street at rush hour that is louder than at four in the morning"*. It
+     also makes the night feel like night with the screen off, which is the
+     cheapest atmosphere in the project.
+     *small* — `apps/client/src/audio/bus.ts`, `content/city/crowd.ts`
+     *Pillar 3.10 — moves 6 (feedback).*
+
+414. **Four emote marks is not a language.** `EMOTE_COPY` holds alert,
+     question, heart and zzz, and they are currently doing the work of three
+     separate verbs (403). A life sim needs about eight: yes, no, thanks,
+     sorry, laugh, eyeroll, come here, money. Drawn as **2D cards** on the
+     same atlas as the portraits rather than as poses — sharper on a phone,
+     readable at street distance, and they double as the quick replies in the
+     phone's threads, so one set of eight drawings serves three surfaces.
+     *medium* — `packages/content/src/emotes.ts`, `apps/client/src/hud/SpeechLayer.tsx`
+     *Pillars 3.9 and 3.4 — moves 6 (feedback), 7 (reads sideways).*
+
+415. **A sound page a human can run in thirty seconds.** Entry 219 asked for
+     a CI check that sound plays; this is the other half and it is the one
+     that actually gets the row filled. A dev route listing every id in
+     `SOUNDS` with a play button, its channel and its volume, so the question
+     "has this got a sound yet" is answered by ear in half a minute rather
+     than by reading a table. The gallery at `?kit` already proves the
+     pattern for components.
+     *small* — `apps/client/src/ui/gallery/`, `audio/sounds.ts`
+     *Pillar 3.10 — moves 6 (feedback).*
+
+---
+
+# Batch 20 — buildings floor by floor (416–428)
+
+Written 2026-12-08, late. Thirteen entries on **pillar 3.2**. I read the
+layer below first, as instructed, and it changed the batch: the place model
+is one of the strongest things in this codebase and the pillar's framing
+undersells it.
+
+416. **Correction to the pillar's own framing: street, door, landing and flat
+     are already places, not loading steps.** ★
+     `packages/world/src/portal.ts` states the rule in its header — *"the
+     destination decides where you land, never the portal"* — and refines it
+     with counterparts, so you step out of the lift **at the lift doors**
+     facing into the room, and only a place with no way back uses its own
+     `arrival`. `placeStore.ts` makes a crossing two beats with the
+     destination **already mounted behind the overlay**, not a fade to black.
+     `PortalKind` is `door | stair | lift | street` and the building declares
+     seven doors, seven lifts, five stairs and four streets. Three landings
+     are real 16-by-6-metre interiors with their own walls, props and clutter.
+     So the cheap half of pillar 3.2 is **built**. What is missing is
+     vertical space, three of the six floors, and anything to look at during
+     a crossing — not the place model. Every entry below assumes that.
+     *Pillar 3.2 — the correction itself moves nothing; it saves a rebuild.*
+
+417. **The lift serves six levels and three of them are honestly shut, so a
+     six-storey block has three floors.** ★
+     `content/building/lift.ts`: levels 5, 3 and 0 carry a place; 4, 2 and 1
+     are `place: null` with a stated reason, and the file says plainly they
+     are not placeholders. That is the right call by `docs/FEEL.md` §10 and
+     it is also the ceiling on the building. The cheapest honest growth is
+     **one** floor that is not another residential landing — the first as a
+     shared utility floor: bike store, meters, a laundry with two machines
+     and somebody else's washing in one of them. A new *kind* of shared
+     place, so the building gains variety rather than a fourth corridor.
+     *medium* — `packages/content/src/building/lift.ts`, `building/number-14.ts`
+     *Pillar 3.2 — moves 1 (density), 4 (verbs), 5 (consequence).*
+
+418. **Every landing is the same core and the floors should disagree.** ★
+     `number-14.ts` builds all three from one `landing()` function — stair
+     west, lift north, 16 by 6 — and differentiates them only by what sits on
+     the rest of the north wall. That is how a building works and it is also
+     why the three read as one room three times. Four parameters on that same
+     function fix it without new geometry: a light state (one dead bulb on the
+     fifth, so it is dimmer and colder), a wear level (the ground floor
+     scuffed, the fifth clean), a sound (the drying landing hums), and one
+     object at an unusual height per floor. Reference `16`'s whole lesson is
+     that a block reads as a building because its floors disagree.
+     *small* — `packages/content/src/building/number-14.ts`
+     *Pillar 3.2 — moves 2 (light), 3 (height), 6 (feedback).*
+
+419. **The stair is a portal everywhere, and should be a flight you climb
+     exactly once.** The five `stair` portals each hold for an honest
+     duration, which is correct for the fiftieth time you use them and wrong
+     for the first. Make one flight — ground to first, at the entrance —
+     actual walkable steps with the camera following up them, and leave every
+     other stair a portal. One climbable flight in the whole game is enough
+     to teach a player that the floors are stacked in space, and it is the
+     cheapest possible version of `docs/VISION.md` §3.2.
+     *medium* — `apps/client/src/world/building/`, `packages/content/src/building/number-14.ts`
+     *Pillar 3.2 — moves 3 (height), 5 (consequence), 7 (reads sideways).*
+
+420. **The double-height lobby, with the numbers this time.** ★
+     Deeper than entry 358, now that I have read the walls. The ground
+     landing is 16 by 6 with `landing-north` and `landing-west` at full
+     height and `landing-south` and `landing-east` low, cut to a lip for the
+     fixed south-east camera — which is exactly the right arrangement for a
+     double-height room. Raise the north and west walls alone to **5.2 m**
+     (two of our 2.6 storeys), and add a mezzanine strip over the stair core
+     from z 0 to 2.4, west of `CORE_X = 4.4`, with a rail along its edge.
+     That is the balcony over a lobby of references `33` and `36` with no new
+     wall kind. The one real piece of work is `scene/lighting/Cutaway.tsx`:
+     it must cut the **lower storey only**, or the whole thing vanishes.
+     *medium* — `apps/client/src/scene/lighting/Cutaway.tsx`, `content/building/number-14.ts`
+     *Pillar 3.2 — moves 1 (density), 2 (light), 3 (height), 7 (reads sideways).*
+
+421. **The atrium belongs to the market, not to the flat.** ★
+     `docs/refs/concepts/04-mall-cutaway-many-floors.jpg` is called the
+     strongest tile in that folder and it is not a residential building: four
+     floors, escalators crossing a void, shopfronts on every level, planting
+     hung down the middle. The market hall is already a place with a `venue`
+     and a widened lot. Two floors, one pair of escalators, an 8-by-8 void,
+     three shopfronts on the upper level and planting hanging into the
+     middle gives the entire idea at a quarter of the scale — and the crowd,
+     the queue stations and the instanced kit all already work there.
+     *large* — `apps/client/src/world/`, `packages/content/src/city/market.ts`
+     *Pillars 3.2 and 3.1 — moves 1 (density), 3 (height), 4 (verbs).*
+
+422. **A shop with no inside, with the mechanism named.** Entry 104 said a
+     shop needs an interior or no door; here is how cheaply it is true. A
+     `SeedPlace` already carries `venue: { kind, ref }`, and `INTERIORS` plus
+     `interiorAt` already turn a place into a walkable interior — the same
+     machinery the three landings use. A shop is therefore an 8-by-6
+     `InteriorDef`: a counter with the keeper behind it, three shelf runs,
+     one queue station from entry 347, a door portal back to the pavement.
+     Four of those and the market block has insides.
+     *medium* — `packages/content/src/city/venues.ts`, `content/apartment/types.ts`
+     *Pillars 3.2 and 3.1 — moves 1 (density), 4 (verbs).*
+
+423. **The block view should call the lift, not just describe the
+     building.** ★
+     `world/building/BlockView.tsx` is assembled from the lift's own plate,
+     the landings' interiors and the neighbour data — so **every floor drawn
+     in it already knows its place id**, and the lift car and its panel are
+     both built. Tapping a floor the lift serves should send the car there
+     and cross you. That turns the cutaway from a diagram into the
+     building's navigation, which is also the honest answer to why it exists.
+     *small* — `apps/client/src/world/building/BlockView.tsx`, `building/LiftPanel.tsx`
+     *Pillar 3.2 — moves 4 (verbs), 7 (reads sideways).*
+
+424. **Flat 3B's real contents are massed into the block view and every
+     other home is empty.** ★
+     That asymmetry is the one thing stopping the cutaway from doing what
+     reference `16` does. Three homes, three silhouettes, nine props of
+     placement data: 3A with an upright piano against the party wall, 3C with
+     a bath under the window because the Night Nurse keeps odd hours, 5C
+     almost bare with one mattress and a lamp. No new art — existing prop
+     kinds, massed the way 3B already is — and the block stops being one
+     furnished flat in a diagram of empty boxes.
+     *small* — `packages/content/src/building/block.ts`, `building/neighbours.ts`
+     *Pillars 3.2 and 3.6 — moves 1 (density), 3 (height), 5 (consequence).*
+
+425. **The pigeonholes are the best unused prop in the game.** ★
+     The ground floor already has a pinboard, a postbox, papers and somebody's
+     bin bags. Put the player's post in them: a rent demand before rent day,
+     a letter from a regular, a parcel when a shop order lands (entry 122).
+     Each one a **2D item** you pick up and can read (pillar 3.9), which also
+     gives the ground floor a reason to be a place you stop in rather than a
+     room you cross. It is the cheapest recurring errand in the building and
+     it uses the week the economy already has.
+     *medium* — `packages/content/src/building/number-14.ts`, `screens/phone/`, `state/things.ts`
+     *Pillars 3.2 and 3.9 — moves 4 (verbs), 5 (consequence).*
+
+426. **A landing should tell you who is in, and the answer is already
+     computed.** `content/building/neighbours.ts` decides whether 3A, 3C and
+     5C are in from the hour on the sim clock, and the block view and the
+     door-knock already agree with each other about it. Spend it three ways
+     on the landing itself: a warm line of light under the door when they are
+     in, a muffled sound through it, and the mat bare of shoes when they are
+     out. Three states off one existing boolean, and the corridor stops being
+     a corridor of identical doors.
+     *small* — `apps/client/src/world/building/`, `content/building/neighbours.ts`
+     *Pillars 3.2 and 3.6 — moves 2 (light), 6 (feedback).*
+
+427. **The crossing overlay is the right idea with nothing to look at.** ★
+     `world/place/PlaceTransition.tsx` is well judged — it holds for the
+     portal's own honest time, says nothing at all for a door, and names the
+     floor for a lift, which its header calls the only number worth reading
+     on a wait. What it shows is a panel. `world/transit/KerbCar.tsx` already
+     proves that a tiny canvas with eleven boxes in it is enough: put the
+     **lift car** on screen for a lift crossing with the floors passing, the
+     **flight** for a stair, and keep the wipe for a door. The wait is
+     already honest; this makes it watched.
+     *medium* — `apps/client/src/world/place/PlaceTransition.tsx`, `world/building/`
+     *Pillar 3.2 — moves 6 (feedback), 7 (reads sideways).*
+
+428. **One building finished beats four districts started.** ★
+     Taking 417 to 427 together, Number 14 becomes: six served floors
+     including one that is not a landing, a double-height lobby with a
+     balcony over it, one flight you climb, post in the pigeonholes,
+     neighbours you can tell are in from the corridor, a cutaway that calls
+     the lift, and every home in it furnished differently. That is a vertical
+     slice which passes **all seven tests** and which a player walks through
+     twice a day. It is also the answer to "level ten" that costs least,
+     because the place model, the lift, the cutaway and the neighbour
+     routines are all already written and tested.
+     *huge, as a gate* — `apps/client/src/world/building/`, `packages/content/src/building/`
+     *Pillar 3.2 — moves all seven.*
+
+---
+
+# Batch 21 — regulars the game remembers (429–441)
+
+Written 2026-12-08, late. Thirteen entries on **pillar 3.6**. The coordinator
+suspected more of this was built than it looks. It is considerably more.
+
+429. **The biggest finding in this batch: a citizen is already a permanent
+     identity, and nothing in the game admits it.** ★
+     `packages/sim/src/ai/crowd/citizens.ts`, in its own header: *"A citizen
+     is an identity, not a simulation: a role, a personality, a look and five
+     places they have reason to be. All of it is a pure function of the
+     district's seed and the citizen's index … a person walking in from the
+     far tier is not created when they come near, **they were always this
+     person**."* The personality comes from the same `PERSONALITIES` table the
+     player picks from. So pillar 3.6's central claim — the same face twice is
+     the same person — is **already true in the simulation** and completely
+     invisible, because no citizen has a name, a nameplate, or any record of
+     ever having been met. Regulars are a surfacing job, not a systems job.
+     Everything below is sized on that basis.
+     *Pillar 3.6 — the finding moves nothing; it changes the price of the pillar.*
+
+430. **Sharpening my own 339 and 370: `CROWD_KINDS` already carries the whole
+     townsfolk schema and exactly one row.** ★
+     `content/city/crowd.ts` line 404: one entry, `raccoon`, with `weight`,
+     `head`, `mask`, `tail`, `headScale` and `heightScale` already on it. A
+     non-raccoon neighbour is therefore **a row** — `mask: false`, `tail:
+     false`, a different `head` and a `heightScale` of 0.94 — plus one head
+     mesh. Which also means the silhouette variety I asked for in 370 comes
+     free with the kinds rather than needing a separate instance scale: three
+     rows give three heights. I had both of those at *medium*; the first two
+     kinds are *small*.
+     *small* — `packages/content/src/city/crowd.ts`, `apps/client/src/world/life/Crowd.tsx`
+     *Pillars 3.6 and 3.1 — moves 1 (density), 3 (height), 7 (reads sideways).*
+
+431. **Give eight citizens a name and nothing else, and the street changes.**
+     ★
+     Deeper than entry 367 now that the identity is known to be permanent:
+     the work is a `name` on the identity for eight chosen indices, a
+     nameplate when one is inside greeting range, and the `greet.ts` verb
+     that already exists. No scheduling, no new state, no save format change
+     — the indices are stable because the seed is. Three days later a player
+     knows eight people by sight, which is the whole pillar.
+     *small* — `packages/sim/src/ai/crowd/citizens.ts`, `packages/content/src/city/crowd.ts`
+     *Pillar 3.6 — moves 4 (verbs), 5 (consequence).*
+
+432. **Meeting somebody should be recorded, and the record's shape is already
+     written and says so.** ★
+     `packages/content/src/relationships.ts` has five bands — cold, wary,
+     civil, warm, thick, *"everybody starts civil and earns the rest"* — a
+     `FolkKind` of `roommate | neighbour`, and a header stating that a new
+     kind joins **by adding entries, not by rewriting this file**. So add
+     `'regular'`. The bond is scored from counts, so a regular's counts are
+     the obvious three: times greeted, times served at their counter, favours
+     done either way.
+     *small* — `packages/content/src/relationships.ts`, `apps/client/src/state/household.ts`
+     *Pillar 3.6 — moves 5 (consequence).*
+
+433. **Forgiveness is already a property of the system and only roommates
+     get it.** `packages/sim/src/ai/memory.ts` holds a bounded grievance list
+     — at most `AI.grievancesPerPerson` about one person, nothing older than
+     `AI.grievanceDecayDays` counts — and its header makes the good argument
+     that this makes forgiveness systemic rather than a feature. A regular
+     who watched you do something ought to hold it for a few days and then
+     let it go, on exactly that machinery. One `aboutId` that is a citizen
+     index rather than a roommate id.
+     *small* — `packages/sim/src/ai/memory.ts`
+     *Pillars 3.6 and 3.7 — moves 5 (consequence).*
+
+434. **A regular has to be findable, or they are only a coincidence.** ★
+     Every citizen already has five stops across the day, so a regular's
+     routine should be made deliberately *stable* — the same corner at the
+     same hour, every day, weather permitting. The sweeper at seven on the
+     near corner. That is what turns a face into an appointment a player can
+     plan around, and planning around somebody is the point at which a city
+     becomes a neighbourhood. It is a flag on the identity, not a new
+     scheduler.
+     *small* — `packages/sim/src/ai/crowd/routine.ts`, `content/city/crowd.ts`
+     *Pillar 3.6 — moves 5 (consequence).*
+
+435. **Visiting is the pillar's own word and the only door we can knock on
+     belongs to a neighbour.** ★
+     Two regulars should live at an address the district generator already
+     placed, with the knock, the hour-dependent answer and the "are they in"
+     logic built for Number 14's landings this evening
+     (`content/building/neighbours.ts`). Reusing that on two doors in the
+     district is the difference between people who appear and people who live
+     somewhere, and it is the cheapest content in this batch because the
+     entire interaction exists.
+     *medium* — `packages/content/src/building/neighbours.ts`, `apps/client/src/world/`
+     *Pillars 3.6 and 3.2 — moves 4 (verbs), 5 (consequence).*
+
+436. **The greeting is a verb, and the first one should open a thread.** ★
+     `greet.ts` is deliberately a button press rather than a proximity check,
+     and its header explains at length why — it measured a player getting to
+     7 cm from a roommate without qualifying under the old rule. That makes
+     the first greeting an unmistakable, player-chosen moment, which is
+     exactly the right trigger for a thread appearing in the phone from entry
+     376 with one line in it. One message, and pillars 3.4 and 3.6 are joined.
+     *small* — `packages/sim/src/ai/greet.ts`, `apps/client/src/screens/phone/`
+     *Pillars 3.6 and 3.4 — moves 5 (consequence), 6 (feedback).*
+
+437. **The keeper is the most-met character in the game and has no name.** ★
+     `content/city/keepers.ts` and `world/venue/KeeperFace.tsx` draw one
+     person behind a counter who will serve a player forty times a week and
+     never once recognise them. Three things, in order of cheapness: a name
+     on the nameplate, a greeting that changes after the fifth visit, and a
+     line when you buy the same thing twice running. That is a relationship
+     built out of a counter a player already uses, and it needs the visit
+     count only.
+     *small* — `packages/content/src/city/keepers.ts`, `apps/client/src/world/venue/`
+     *Pillars 3.6 and 3.4 — moves 5 (consequence), 6 (feedback).*
+
+438. **The bond bands are good writing with one place to appear.** Each of
+     the five carries *"what this band feels like from the other side"* in
+     twelve words, and they are shown on the Friends screen. They should also
+     set the nameplate under a name, the header of a thread, and **how a line
+     is phrased** — a `wary` regular is curt, a `thick` one is familiar. One
+     lookup, three surfaces, and the writing starts doing the work it was
+     written for.
+     *small* — `packages/content/src/relationships.ts`, `ui/Nameplate.tsx`, `screens/phone/`
+     *Pillars 3.6 and 3.7 — moves 5 (consequence), 7 (reads sideways).*
+
+439. **Every citizen has a personality and no player can see it.** ★
+     The identity carries one of the four `PERSONALITIES`, and the crowd pace
+     already multiplies by role. Spend it on the body rather than on a label:
+     a hustler walks at the hurry pace and overtakes, a nightowl is out at the
+     hours nobody else is, a messy one leaves something behind near a bin,
+     a chill one stops to look at things. Four behaviours over an attribute
+     the simulation already assigns, and it is `docs/STUDY.md` B5 — a
+     character who is *doing* a thing rather than standing on an animation.
+     *medium* — `packages/sim/src/ai/crowd/`, `content/personalities.ts`
+     *Pillars 3.6 and 3.7 — moves 4 (verbs), 6 (feedback).*
+
+440. **A regular who likes you should do something you did not ask for.** ★
+     One effect per band, from a table: at `warm` the stall holder puts
+     something aside for you; at `thick` they tell you a shift is going
+     before it is posted, or pay back a little more than they owe. The
+     consequence test in `docs/VISION.md` §4 asks that doing a thing change
+     something that persists — this is the version a player *notices*,
+     because it arrives without being requested, in the phone, from somebody
+     whose face they know.
+     *medium* — `packages/content/src/relationships.ts`, `screens/phone/`
+     *Pillars 3.6 and 3.3 — moves 5 (consequence).*
+
+441. **Count the people who know you, and make it the number the profile is
+     about.** The Den shows a handle, a version and days played. In a life
+     sim the stat worth having is *nine people know you*, derived from the
+     bond table that already exists, with the nine faces from the portrait
+     atlas under it. It is also a better thing to rank a week by than coins
+     (entry 200), and it is read-only arithmetic over state we hold.
+     *small* — `packages/content/src/profile/den.ts`, `apps/client/src/screens/den/`
+     *Pillars 3.6 and 3.9 — moves 5 (consequence), 7 (reads sideways).*
+
+---
+
+# Batch 22 — mood changing what an action means (442–454)
+
+Written 2026-12-08, late. Thirteen entries on **pillar 3.7**, the pillar with
+the least written about it anywhere in the repo. Reading the layer below
+turned up the same pattern as the last two batches, and more sharply.
+
+442. **Mood is built, it already drives roommate behaviour, and the player
+     does not have one.** ★
+     `packages/sim/src/ai/agents.ts` gives every agent `mood: { valence }`,
+     seeded from `def.baselineMood`, drifting back to that baseline each hour
+     by `AI.moodDriftPerHour`, and knocked down by `AI.grievanceMoodCost`
+     when somebody holds something against them. `ai/decide.ts` has
+     `moodMultiplier(goal, valence)` with the comment *"a flat mood weights
+     comfort up and duty down, and the other way about"*, and it is summed
+     into every decision the flatmates make. The **player** has five needs
+     and no valence at all. So pillar 3.7 is half-built, on the half of the
+     cast nobody is playing.
+     *Pillar 3.7 — the finding re-prices the pillar from "unstarted" to "one field".*
+
+443. **Give the player the same single number the roommates already have.** ★
+     One field — valence — with the same drift, and a baseline taken from the
+     personality the player picked in creation, which already carries a
+     per-need drift and so is the natural source. Every entry below this one
+     depends on it and nothing else does. It is the smallest change in this
+     batch and the one that unlocks the pillar.
+     *small* — `packages/sim/src/ai/types.ts`, `packages/sim/src/needs/needs.ts`, `content/personalities.ts`
+     *Pillar 3.7 — moves 5 (consequence).*
+
+444. **A shift does not read the player's condition at all, so the pillar's
+     own example sentence is false in code.** ★
+     `packages/sim/src/work/shifts.ts` qualifies a shift on papers and level
+     and resolves pay from the job's own data, correctly and server-side.
+     Nothing anywhere asks whether the raccoon slept. The fix must not touch
+     the pay — a player who earns less for being tired is punished twice, and
+     the rate is a server-resolved number by standing ruling. Change the
+     **beats** instead: at the low band fewer answers are available, the
+     easy answer is pre-selected, the shift takes the same time and feels
+     longer, and the line afterwards is different. Same money, different
+     experience, rule intact.
+     *medium* — `packages/sim/src/work/shifts.ts`, `packages/content/src/work/`
+     *Pillar 3.7 — moves 5 (consequence), 7 (reads sideways).*
+
+445. **The body should read the mood before any interface does.** ★
+     `docs/DECISIONS.md` records that `GESTURE_POSES` bends a handful of
+     bones off whatever clip is playing, and that `bodyTiltDeg` and
+     `bodyPose` are already written every frame. Three postures off one
+     number — shoulder drop, head angle, stride length — give a tired raccoon
+     a silhouette you can read across the room with **no new animation
+     data and no draw call**, and they are the same mechanism the idle
+     gestures already use.
+     *small* — `apps/client/src/scene/studio/gesturePose.ts`, `scene/CharacterRig.tsx`
+     *Pillar 3.7 — moves 3 (height), 6 (feedback), 7 (reads sideways).*
+
+446. **Mood belongs in the line that lands afterwards, which pillar 3.7 names
+     outright.** Every outcome line in `packages/content` — shift done, chore
+     finished, meal eaten, fare paid — gets a variant per mood band. Three
+     bands is enough, so it is three times the copy on the lines that matter
+     and no new machinery, and the phone from entry 376 is where it lands. It
+     is also the cheapest characterisation in the game: the same event
+     narrated two ways is the difference between a log and a voice.
+     *medium* — `packages/content/src/copy.ts`, `content/work/`, `screens/phone/`
+     *Pillars 3.7 and 3.4 — moves 5 (consequence).*
+
+447. **Three mood bands, named, because a number is not a feeling.** The
+     needs system already bands its meters — `complainBelow: 25`,
+     `criticalBelow: 10` — and the bond has five named bands each with a line
+     describing how it feels from the other side. Mood wants the same: three
+     names a player can be told, each with one line, so every entry in this
+     batch keys off a band rather than a float and the writing has somewhere
+     to live.
+     *small* — `packages/content/src/needs.ts` or a sibling
+     *Pillar 3.7 — moves 5 (consequence).*
+
+448. **Sanity is quietly doing mood's job and the two should be told
+     apart.** ★
+     `NEEDS` has a fifth meter, sanity, decaying at 1.8 an hour on its own
+     and dragged down 3 an hour for **every** need in the critical band. That
+     is an excellent model of long-run neglect and a poor model of a mood: it
+     cannot rise because a conversation went well. Keep sanity as the
+     week-long meter and let valence be the hours-long one, with sanity as
+     one input to it. Without that division the two will be merged by the
+     first person who implements either, and the game will lose the ability
+     to have a bad morning on a good week.
+     *medium* — `packages/content/src/needs.ts`, `packages/sim/src/needs/needs.ts`
+     *Pillar 3.7 — moves 5 (consequence).*
+
+449. **The one place mood must change an outcome rather than a line: a
+     refusal in character.** ★
+     At the lowest band some verbs should decline — you cannot face the
+     shift, you will not talk to him right now — with a reason said in the
+     character's own voice and the walk-away always available. Entry 213 and
+     `docs/FEEL.md` already require that every refusal answers, so the shape
+     exists; what makes this pillar 3.7 rather than a lockout is that the
+     refusal **names the state** and tells you what would lift it. A game
+     that lets you do everything regardless of condition has no mood, only a
+     meter.
+     *medium* — `packages/sim/src/interact/`, `packages/content/src/copy.ts`
+     *Pillar 3.7 — moves 4 (verbs), 5 (consequence).*
+
+450. **Mood must hand back its causes, and the illness code already proves
+     how.** ★
+     `packages/sim/src/life/risk.ts` opens with the founder's rule — nothing
+     may happen without warning and without a way to act — and so computes
+     illness as a weighted sum of four things already on the player's screen,
+     *returning every cause it counted so the screen can name them*. Mood
+     should be built to the same contract: a valence plus the list of what
+     moved it. Copy that file's shape rather than inventing one, and a player
+     is never told how they feel without being told why.
+     *small* — `packages/sim/src/life/risk.ts` as the pattern
+     *Pillar 3.7 — moves 5 (consequence).*
+
+451. **A roommate's mood is simulated every hour and never shown.** The
+     Roommates panel carries needs and standing; the valence that is actually
+     driving their choices is invisible. Put it on the face — three
+     expressions is enough, entry 151 — and phrase their lines through the
+     bond band from entry 438. Then a player can tell whether now is a good
+     moment to ask for rent money, which is a social skill a flat share
+     should teach and a thing no interface currently supports.
+     *small* — `apps/client/src/hud/RoommatePanel.tsx`, `ui/Nameplate.tsx`
+     *Pillars 3.7 and 3.6 — moves 6 (feedback), 7 (reads sideways).*
+
+452. **`AI.grievanceMoodCost` is the best hook in the simulation and nothing
+     watches it fire.** When a flatmate takes something personally their mood
+     drops by a tuned amount, right now, deterministically. That instant is
+     the single most showable thing in the whole relationship model: a look
+     up, a line over the head, the face changing in the panel. One event
+     already happening, three surfaces, no new state.
+     *small* — `packages/sim/src/ai/agents.ts`, `apps/client/src/hud/SpeechLayer.tsx`
+     *Pillars 3.7 and 3.6 — moves 5 (consequence), 6 (feedback).*
+
+453. **Doing something while you feel terrible should pay more in mood, not
+     less.** ★
+     If every verb is worse at the low band, the loop punishes the state and
+     a player's best move is to wait it out — which is the opposite of a life
+     sim. So give exactly one reward: an action taken at the lowest band
+     lifts mood by, say, double. Getting yourself out of a bad morning
+     becomes a real strategy with a real payoff, and it is one multiplier in
+     a tuning file.
+     *small* — `packages/content/src/needs.ts`, `packages/sim/src/needs/needs.ts`
+     *Pillar 3.7 — moves 5 (consequence).*
+
+454. **Write the mood page before anyone implements it.** ★
+     This pillar has one paragraph in `VISION.md` and nothing else, and it
+     touches the sim, the rig, the copy, the work screen and the phone — five
+     lanes, which is five different mood systems if nobody writes it down
+     first. One page: the single number, the three bands, what moves it, what
+     it is allowed to change (body, line, refusal, one multiplier), and what
+     it must **never** change — pay, prices, fares, or anything else the
+     server resolves. It is the cheapest entry in this batch and the one that
+     saves the most work.
+     *small* — `docs/` and a dated entry in `docs/DECISIONS.md`
+     *Pillar 3.7 — moves nothing directly; protects all seven.*
+
+---
+
+# Batch 23 — travel as a journey, re-priced (455–466)
+
+Written 2026-12-08, late. Twelve entries on **pillar 3.5**. My instinct was
+right and batch 16 was wrong about the size of this: the transport stack is
+one of the most finished things in the repository. **Three of the four entries
+I wrote about it in batch 16 are re-priced downward here, two of them
+substantially.** Those re-pricings are the first three entries, loudly, as
+asked.
+
+455. **Re-pricing my own 363: the ride is a four-phase state machine with a
+     clock on it, not a fade.** ★
+     `packages/sim/src/transit/ride.ts`, from its header: *"Four phases, and
+     the player can see every one of them: waiting at the kerb while the
+     vehicle comes, getting in, riding, arrived."* `RideState` carries
+     `phase`, `secondsLeft` — commented *"counted down and shown"* — and
+     `paidMinor`. The fare is taken once, on boarding, and *"`payRide` cannot
+     charge anything else, because it has no other number to charge"*. Money
+     moves only through `economy/wallet.ts`'s `debit`. `playbackSeconds`
+     derives the watched length from the quote. I called this *large* and said
+     the journey was a panel. **It is a scene job and a tuning number.** The
+     riding phase has no world to look at; everything underneath it is built
+     and tested.
+     *Re-prices 363 from large to medium. Pillar 3.5.*
+
+456. **The number that turns a journey into a blink is one line of tuning.** ★
+     `packages/content/src/transit/fares.ts`: `RIDE_PLAYBACK = {
+     realSecondsPerSimMinute: 0.45, minRealSeconds: 1.4, skippable: true }`.
+     A six-sim-minute cab ride is **2.7 real seconds**. Pillar 3.5 asks for a
+     journey that is a thing that happens; this tuning forbids one on purpose.
+     Raise it to around 1.2 real seconds a sim minute with a ceiling of about
+     twelve seconds, and keep `skippable: true` so nobody impatient is held
+     hostage. One line, and the ride has room to be watched — which is the
+     precondition for 455's scene being worth building at all.
+     *tiny* — `packages/content/src/transit/fares.ts`
+     *Pillar 3.5 — moves 5 (consequence), 6 (feedback).*
+
+457. **Correcting my own 365: the timetable can already be missed, and the
+     waiting is already real.** ★
+     I wrote that nothing in ROOMATE can be missed. `transit/timetable.ts`
+     has `waitMinutesAt(route, stopIndex, minute)` returning the minutes
+     until the next one **or null when the route is not running**,
+     `routeRunsAt(route, minute)` gating service hours, and `departuresFrom`
+     listing them; `fare.ts` has `flagWaitSeconds(distanceM)` so even the cab
+     makes you wait longer the further it has to come, and `flagRuns(minute)`
+     can refuse you outright. The game already makes you wait and already
+     shuts the service. What is missing is one **beat**: watching a vehicle
+     pull away as you arrive. That is a KerbCar animation and a line.
+     *Re-prices 365 from medium to small. Pillar 3.5 — moves 6 (feedback).*
+
+458. **`travel/arrival.ts` is the most generous piece of engineering in the
+     stack, and it is quietly hiding a content hole.** ★
+     Its header: the market hall *"is a real building with a real doorstep and
+     no interior yet, so travelling to it has to leave the player on the
+     street outside its door rather than inside geometry that does not
+     exist"* — and it does that by walking out from the destination until it
+     finds a place the game can draw, summing offsets, from the data, with no
+     special case per building. That is excellent work. It also means **every
+     unbuilt interior silently resolves to a pavement**, which is exactly why
+     nobody has noticed that the shops have no insides (entry 422). Say it
+     out loud as a rule: a pin leads somewhere furnished, or it is not a pin.
+     *Pillar 3.5 — the finding; it re-aims 422 and 326 from "nice" to "the
+     reason travel feels thin".*
+
+459. **A ticket is the 2D object this pillar names, and `FareQuote` already
+     holds every field it needs.** ★
+     The quote carries the mode, the fare in minor units, the minutes, the
+     distance and the band it was priced in. A ticket drawn flat — route
+     name, the stop, the band's own label, the fare, the time — shown on
+     boarding and then **kept in the phone thread** beside the receipt from
+     entry 384. No new data, one drawing, and the journey leaves a trace you
+     can scroll back to.
+     *small* — new `apps/client/src/screens/transit/Ticket.tsx`, `screens/phone/`
+     *Pillars 3.5 and 3.9 — moves 5 (consequence), 7 (reads sideways).*
+
+460. **The fare band has a player-facing label of three words and nobody ever
+     reads it.** `FareBand` in `fares.ts` carries `label`, documented as
+     *"player-facing, three words at most, shown beside the quote"*, and the
+     factor is in basis points so the arithmetic stays whole. Put the label
+     on the ticket, in the fare line, and in the driver's one spoken line. A
+     fare that is dearer at a named hour teaches a player the city's clock,
+     which is the cheapest world-building in the economy.
+     *small* — `packages/content/src/transit/fares.ts`, `screens/transit/KerbScreen.tsx`
+     *Pillar 3.5 — moves 5 (consequence).*
+
+461. **The wait is already a real number of minutes, so furnish it.** ★
+     `waitMinutesAt` gives an honest wait and `KerbCar.tsx` already shows the
+     vehicle coming up the street during it. The only remaining dishonesty is
+     that you wait in a place with nothing in it. Take entry 362's seven
+     stops and dress the one you use: the shelter, a bench you can actually
+     sit on — `freeSeat` and the seat anchors carry two sitters — the
+     timetable plate from 462, and two other people also waiting from the
+     queue stations in 347. Twenty seconds of standing about becomes the most
+     characterful part of the trip.
+     *medium* — `apps/client/src/world/transit/`, `packages/world/src/district/crowdGround.ts`
+     *Pillars 3.5 and 3.1 — moves 1 (density), 4 (verbs), 7 (reads sideways).*
+
+462. **`departuresFrom` is a timetable a player could read and nothing ever
+     shows one.** ★
+     The function exists, it is pure, it is tested, and `clockAt(minute)`
+     already formats a sim minute as a clock. A plate at the stop listing the
+     next three departures is therefore a flat panel over data we hold. It is
+     the single clearest proof that the city runs on a schedule rather than
+     on the player's convenience, and it is the sort of thing a player
+     photographs because it looks like a real place.
+     *small* — `apps/client/src/world/transit/`, `packages/sim/src/transit/timetable.ts`
+     *Pillars 3.5 and 3.9 — moves 1 (density), 4 (verbs), 7 (reads sideways).*
+
+463. **The journey's two rules are well chosen and completely unstated.**
+     `travel/journey.ts` fixes that cancelling before departure is free
+     because there is no journey yet, and that cancelling after departure is
+     impossible because *"a journey that could be unwound would make the fare
+     and the clock optional"*. The player is told neither. One line on the
+     confirm — that once it pulls away, the fare and the minutes are spent —
+     turns a surprise into a commitment, which is what makes a fare feel like
+     a decision.
+     *small* — `packages/content/src/transit/copy.ts`, `screens/transit/KerbScreen.tsx`
+     *Pillar 3.5 — moves 5 (consequence).*
+
+464. **The Flag and the Loop should not be the same box.** `world/transit/
+     fleet.ts` already draws vehicles from shared geometry with
+     `LAMPS_PER_VEHICLE` and `WHEELS_PER_VEHICLE` constants, and
+     `vehicleKind` already distinguishes the services in content. Spend it:
+     the Loop is longer, has six wheels, a door in the middle and a route
+     plate on the front; the Flag is short with a sign on the roof. Same
+     instanced fleet, different box counts per kind, so a player can tell
+     from fifty metres which service is coming.
+     *small* — `apps/client/src/world/transit/fleet.ts`, `content/transit/routes.ts`
+     *Pillars 3.5 and 3.1 — moves 1 (density), 7 (reads sideways).*
+
+465. **Make the third tier of travel explicit before building a terminal for
+     it.** ★
+     Pillar 3.5 ends at *"eventually a terminal you fly out of"*, and
+     `TRAVEL_MODES` already carries `available` and `minDistanceM`, which is
+     the shape of a tier. So declare three now, in data: **within a district**
+     — the Loop and the Flag, hailed or waited for; **between districts** —
+     a long-distance service with a ticket bought *in advance* (459) and a
+     departure that can genuinely be missed (457); **the terminal**, later.
+     Declaring the tiers costs a content change and stops the terminal being
+     designed before anyone knows what it is for.
+     *small* — `packages/content/src/city/travel.ts`
+     *Pillar 3.5 — moves 5 (consequence).*
+
+466. **`skippable: true` with the fare and the clock unchanged is a good
+     decision nobody is told about.** The tuning comment says it plainly: a
+     ride can always be skipped and the money and the minutes are spent
+     either way. That is the right call — it respects a player's time without
+     making the journey free — and it is invisible, so skipping feels like
+     cheating and watching feels like being made to wait. Name it on the
+     button: *skip ahead — the fare and the time still count*. One string,
+     and a mechanic becomes a courtesy.
+     *tiny* — `packages/content/src/transit/copy.ts`
+     *Pillar 3.5 — moves 7 (reads sideways).*
+
+---
+
+# Batch 24 — traffic, and the cap that is not a draw-call budget (467–478)
+
+Written 2026-12-08, late. Twelve entries on **pillar 3.1**, traffic
+specifically. The scorecard calls city density our weakest row. After reading
+`sim/transit/traffic.ts`, `transit/lanes.ts`, `world/transit/fleet.ts`,
+`parked.ts` and `content/transit/{traffic,vehicles}.ts`, the honest finding is
+that **the traffic behaviour is one of the best-built things in this project
+and it is capped at sixteen vehicles by a comment that is factually wrong.**
+Four of my own earlier entries are re-priced or withdrawn below.
+
+467. **`maxVehicles: 16` is labelled "a draw-call budget" and it is not a
+     draw-call budget.** ★★
+     `content/transit/traffic.ts`: `maxVehicles: 16, /** The most vehicles in
+     a district at the busiest hour. A draw-call budget. */`. Now
+     `world/transit/fleet.ts`, which actually draws them: *"Every vehicle on
+     screen, in five draw calls … Five `InstancedMesh`es — hull, cabin,
+     glass, wheel, lamp — however many vehicles there are. **Adding a van
+     costs eleven matrices, not a draw call.** The street's budget is 40 draw
+     calls and the district already spends 21."* The two files disagree, and
+     the renderer is the one telling the truth. Sixteen vehicles across a
+     district 236 by 150 metres with two lanes per street is why reference
+     `27`'s queued traffic never forms. **Raising it to forty costs matrix
+     writes and nothing else.** One number, in one file, and it is the single
+     biggest density lever in the game — bigger than entry 348, because
+     unlike dressing it also changes behaviour.
+     *tiny* — `packages/content/src/transit/traffic.ts`
+     *Pillar 3.1 — moves 1 (density), 4 (verbs), 6 (feedback).*
+
+468. **Withdrawing my own 464: the Loop and the Flag are already different
+     vehicles.** ★
+     `content/transit/vehicles.ts` declares six kinds — runabout, wagon,
+     boxvan, hauler, **coach**, **flagcar** — each with its own body box, and
+     `transit/routes.ts` pins the Loop to `vehicleKindId: 'coach'` with the
+     label *"Loop coach"*. I wrote that entry three batches ago from the
+     outside of the file. It is wrong: the services already read apart. The
+     only gap left is a route plate or number on the front of the coach, which
+     is one more instanced box.
+     *Withdraws 464. Pillar 3.1 — moves 7 (reads sideways).*
+
+469. **Re-pricing 91 and item 13 of the top twenty: the car silhouette was
+     built, and built well.** ★
+     `VEHICLE_SHAPE` is a spec: `rideHeight: 0.62` *"so wheels show"*,
+     `setBack: 0.11` for the cabin, `cabinWidth: 0.84` at `cabinShade: 0.88`
+     *"so the two never look welded"*, a glass band at `glassHeight: 0.52`
+     standing `glassProudM: 0.04` off the cabin sides, lamp and wheel widths,
+     and separate head and tail lamp colours. `parked.ts` says the kit *no
+     longer draws parked cars at all* and routes them through the same fleet,
+     so there is **one silhouette for every vehicle in the game, parked or
+     driving**. The brief for it was the founder's own `02-street-cars-wrong
+     .png`. The remaining honest gap: the wheels are boxes.
+     *Re-prices 91 from open to largely done. Pillar 3.1.*
+
+470. **Re-pricing my own 350: two of the five changes are already done.**
+     Six bodies are in the traffic mix, not one, and `parked.ts` picks which
+     model stands where **deterministically from the record's own id**, so the
+     "three body lengths" and "varied models" parts of that entry are
+     satisfied. Still open, and still worth half a day: jitter the kerb
+     spacing from the seed rather than spacing evenly, leave one bay empty as
+     if somebody has just left, angle one two degrees out of true, and put
+     one on a loading bay with its back doors open.
+     *Re-prices 350 from small-and-five-changes to small-and-three. Pillar 3.1 — moves 1 (density).*
+
+471. **The traffic behaviour already does what reference 27 shows; there are
+     just not enough cars for it to happen.** ★
+     `sim/transit/traffic.ts` holds: lanes as rings so spacing is one piece of
+     arithmetic; `stopGapM: 1.6` nose to tail; braking from `slowGapM: 11`;
+     `creepMps: 0.6` *"so a queue does not look like a car park"*;
+     `walkerRadiusM: 1.9`, `walkerLookAheadM: 13` and
+     `walkerHoldSeconds: 0.8`, because *"nothing in ROOMATE runs anybody
+     over"*; junction right of way in three numbers; `streetSpeedKph: 26`.
+     *"Traffic queued at different spacings rather than evenly"* — the thing
+     the founder has pointed at three times — is **emergent from this code
+     already**. It cannot emerge from sixteen vehicles spread over every
+     street in the district. Entry 467 is the whole fix.
+     *Pillar 3.1 — the finding; it is why 467 is tiny and not large.*
+
+472. **Right of way is decided by lane length and the road never says so.** ★
+     `transit/lanes.ts`: *"Priority — who goes first where two streets cross
+     — is the lane's length, which makes the long through-streets the main
+     roads without anybody having to mark them."* That is clever and it is
+     invisible, so a player cannot tell which arm has priority before
+     stepping into it. Mark it with parts the kit already has: a dashed
+     centre line on the through-street and a give-way bar across the mouth of
+     the shorter arm, both `marking` instances in the existing `box` batch.
+     Reference `27` reads as a junction largely because of exactly these two
+     paint marks.
+     *small* — `packages/world/src/district/kit.ts`, `district/generate.ts`
+     *Pillar 3.1 — moves 1 (density), 7 (reads sideways).*
+
+473. **The junction logic is a signal system with no signal.** ★
+     `junctionLookAheadM: 16`, `junctionGuardM: 13`, `junctionClearM: 7` —
+     vehicles already watch a crossing, yield, and clear it. A signal head on
+     a post, driven by the same priority, plus a push button and the walker
+     hold that already exists, turns entry 118's "crossing that makes you
+     wait" into a thing built out of rules that are written and tested. The
+     post and the box are both existing kit parts; what is new is one
+     emissive triple and a timer read off the sim clock.
+     *medium* — `apps/client/src/world/transit/`, `packages/sim/src/transit/traffic.ts`
+     *Pillar 3.1 — moves 2 (light), 4 (verbs), 6 (feedback).*
+
+474. **The traffic curve has two humps and nothing in the game ever mentions
+     rush hour.** `TRAFFIC_BY_HOUR` peaks at 1.0 at eight and at eighteen,
+     bottoms at 0.05 at three, and *"never quite nothing, because a delivery
+     van at three in the morning is a city"* — which is a lovely line of
+     reasoning sitting under a cap that makes 1.0 mean sixteen. With 467
+     raised, that curve becomes legible from the pavement; and because the
+     fare band from entry 460 is already dearer at those same hours, the city
+     gets **one coherent rush hour** across traffic, crowd density and price,
+     out of three tables that already exist.
+     *small* — `packages/content/src/transit/traffic.ts`, `content/transit/fares.ts`
+     *Pillars 3.1 and 3.3 — moves 1 (density), 5 (consequence).*
+
+475. **`minStreetLengthM: 24` guarantees quiet streets, so put the life
+     there.** *"Streets shorter than this carry no traffic: a yard is not a
+     road."* That is a correct rule and it is also a free gift: every short
+     street in the district is permanently, deterministically quiet. So that
+     is where the stall, the bench, the two people talking and the dog from
+     entry 319 belong — a deliberately quiet street rather than an
+     accidentally empty one, and a contrast that makes the busy road read as
+     busy.
+     *small* — `packages/world/src/district/generate.ts`, `world/life/Crowd.tsx`
+     *Pillar 3.1 — moves 1 (density), 4 (verbs).*
+
+476. **A lane is a ring, so nothing on the road ever arrives anywhere.** ★
+     The ring is the right engineering — it makes spacing one calculation and
+     sixteen masses read as a city — and its cost is that no vehicle has a
+     destination. One exception is enough to hide it: a delivery van that
+     leaves the ring, stops outside the grocer, holds for forty seconds with
+     its back doors open while somebody unloads, and rejoins. The stop
+     behaviour is the gap rule it already obeys, the loading pose is entry
+     470's open doors, and it pays for itself twice by making entry 122's
+     delivery arrive from somewhere.
+     *medium* — `packages/sim/src/transit/traffic.ts`, `apps/client/src/world/transit/`
+     *Pillars 3.1 and 3.3 — moves 4 (verbs), 5 (consequence).*
+
+477. **Every vehicle has a head lamp colour, a tail lamp colour and a lamp
+     instance, and none of them light up.** ★
+     `VEHICLE_SHAPE.headLampColour` is `#f2e3b8` and `tailLampColour` is
+     `#b4463a`; `fleet.ts` keeps `LAMPS_PER_VEHICLE` in its own instanced
+     mesh. And `districtMaterials.ts` already has a `glow` batch which *"is
+     not drawn at all while the lamps are off, and its opacity is the dusk's
+     own strength, so a window does not snap on at 18:42"*. Put the vehicle
+     lamps in that batch. Two lit dots per car at dusk, fading up with the
+     same dusk value as the windows, is the cheapest night traffic that
+     exists and it reuses a mechanism built and tuned for something else.
+     *small* — `apps/client/src/world/transit/fleet.ts`, `world/districtMaterials.ts`
+     *Pillars 3.1 and 3.10 — moves 1 (density), 2 (light).*
+
+478. **Write the draw-call budget down where a test can read it.** `fleet.ts`
+     states that the street's budget is 40 and the district spends 21. That
+     number is the reason 467 is safe, and it lives in a comment. Move it to
+     `packages/content/src/performance.ts` beside the frame-rate ladder, and
+     have a test count the district's batches and fail if the total exceeds
+     it. Then every future density argument — dressing, crowd, traffic, signs
+     — is settled by arithmetic instead of by nerve, which is what entry 467
+     needs if anyone is to dare raise it.
+     *small* — `packages/content/src/performance.ts`, `tools/guards/`
+     *Pillar 3.1 — moves nothing directly; makes 348, 353 and 467 safe to do.*
+
+---
+
+# Batch 25 — the played day, audited line by line (479–491)
+
+Written 2026-12-08, late. `docs/VISION.md` §2 walks one played day and ends
+*"if a build cannot do that end to end, it is not finished."* Nothing has
+been checked against it, so this batch is the check: **one entry per line, in
+the order they are written, with a plain verdict first.** Where our build
+cannot do a line, it says so.
+
+**The tally, before the detail. Of the eleven lines: three pass, five pass in
+half, three cannot be done at all.** The three that cannot are the phone, the
+room remembering last night, and waking up in a bed. Two of the three are
+already specified in batches 17 and 15; the third is in this batch and is the
+cheapest of all of them.
+
+479. **Line 1 — "you wake up in your own bed in your own room in a flat on a
+     floor of a building you can see from outside." Three clauses of four
+     pass. The bed does not.** ★
+     The flat is on a floor of a building you really can see from the street
+     and from the cutaway, and that is three of the four. But
+     `content/apartment/flat-3b.ts` ends with four `spawnPoints` at (1.4,
+     2.7), (2, 3.4), (1.4, 1.9) and (2.4, 2.2) — a cluster in the hall, all
+     within about a metre of each other, which `ai/greet.ts` has already had
+     to work around. Nobody wakes anywhere. Give each cast member a bedroom
+     and a side of a bed, spawn there, and open on the room rather than on
+     the hall: it is a per-character spawn table, not a scene system, and it
+     is the single cheapest line in §2 to go from failing to passing.
+     *small* — `packages/content/src/apartment/flat-3b.ts`, `content/characters.ts`
+     *Pillars 3.2 and 3.8 — moves 5 (consequence), 7 (reads sideways).*
+
+480. **Line 2 — "the kettle is where you left it, the washing up from last
+     night is still in the sink." Cannot. The room has no memory at all.** ★
+     `state/things.ts` persists carried items to localStorage with a zod
+     schema and a migration from the old key — that part is solid. Prop
+     *state* is not modelled anywhere: a kettle has no filled flag, a sink
+     has no washing up, and nothing in the room differs between a cold boot
+     and a reload. Entries 320 and 357 specify the fix; this entry is the
+     statement that it is one of the three lines of the acceptance test the
+     build fails outright, which is why those two should move up.
+     *medium* — `apps/client/src/scene/props/kinds/clutter.ts`, `state/things.ts`
+     *Pillar 3.1 — moves 5 (consequence).*
+
+481. **Line 3 — "your phone has messages on it." Cannot. Nothing exists.**
+     Three messages are named in §2: a flatmate about the rent, somebody met
+     last week, an offer of a shift. All three are producible today — the
+     rent cycle is in `ECONOMY`, the people met are in the bond table, and
+     the shift offers are in `work/roster.ts`. Batch 17 specifies the
+     surface. The note worth adding here is that §2 asks for the phone to
+     have messages **before the player has done anything**, on the first
+     morning — so the opening needs three seeded threads, not an empty inbox
+     that fills later.
+     *medium* — `apps/client/src/screens/phone/`, `packages/content/src/social/`
+     *Pillar 3.4 — moves 5 (consequence), 7 (reads sideways).*
+
+482. **Line 4 — "out onto a street with traffic on it, people on both
+     pavements, a shop with its lights on and a bin that is actually full."
+     Passes in half, and the smallest clause is the one that fails
+     cheapest.** ★
+     Traffic exists and is capped at sixteen (entry 467). People exist and
+     the crowd ground turns pavements into walkable rings, so both
+     directions are available. A shop with its lights on is entry 103's
+     problem — `status` is in the data and nothing shows it. And *a bin that
+     is actually full* is a **two-state prop**, named in §2 because it is the
+     detail that proves a street is used rather than built. Entry 40 asked
+     for a flat bin that fills; this asks for the street's bins, which are
+     already instanced `bin` parts: one overflowing variant, chosen by the
+     hour.
+     *small* — `packages/world/src/district/kit.ts`, `content/city/places.ts`
+     *Pillar 3.1 — moves 1 (density), 5 (consequence).*
+
+483. **Line 5 — "you buy something, money leaves your account and arrives in
+     theirs, you can see both halves." Passes in half: the leaving is built,
+     the arriving does not exist.** ★
+     The purse is debited through `economy/wallet.ts` and the ledger records
+     it with a counterparty. The keeper has no wallet, so there is no
+     "theirs" for the money to arrive in. Two ways to make the line true, and
+     the cheap one is enough: give each keeper a till total that visibly goes
+     up as yours goes down, on the same count-up component `JarDrop.tsx`
+     already proves. The expensive one — a real keeper wallet in the
+     server's state — is only worth it if keepers ever spend.
+     *medium* — `apps/client/src/world/venue/CounterPanel.tsx`, `packages/sim/src/economy/`
+     *Pillar 3.3 — moves 5 (consequence), 6 (feedback).*
+
+484. **Line 6 — "you get a cab, or you take the Loop, or you walk because you
+     are broke. The journey is a thing that happens, not a fade to black."
+     Passes, for 2.7 seconds.** All three modes exist, the walk is free and
+     always available as the floor under every refusal, and the ride is a
+     four-phase state machine. The journey is not a fade to black — it is a
+     blink, because `RIDE_PLAYBACK` is 0.45 real seconds a sim minute with a
+     1.4-second floor (entry 456). This is the one line in §2 that is one
+     **number** away from passing properly rather than one feature.
+     *tiny* — `packages/content/src/transit/fares.ts`
+     *Pillar 3.5 — moves 5 (consequence).*
+
+485. **Line 7 — "you work a shift and it is boring in a way that is funny."
+     Passes, and it is the most completely built line in §2.** ★
+     `packages/content/src/work/beats.ts` is five hundred lines holding six
+     kinds of work — haul, sort, counter, repair, press, floor — at
+     `BEATS_PER_SHIFT = 3`, with `work/shifts.ts` resolving pay server-side
+     from the job's own data and `work/roster.ts` gating on papers. Somebody
+     did this properly and it deserves saying. Its only gap is the one in
+     entry 444: the shift never asks whether you slept. Worth protecting
+     from any "simplify the work screen" instinct — this is the standard the
+     rest of the game should be measured against.
+     *Pillar 3.7 — the finding; it names our own best-built system.*
+
+486. **Line 8 — "you send a friend money by their username and they say
+     thanks." Passes in half: the sending is built and tested, and nobody can
+     say anything back.** `reviewSend`, `transfer`, the caps, the
+     did-you-mean and the receipt all exist (batch 17's opening). The reply
+     is impossible because there is no thread for it to arrive in, and
+     because an NPC has no way to send anything. The cheapest true version:
+     a flatmate or a regular you have sent to replies once, from a line in
+     content, at a latency taken from their routine (entry 381).
+     *small once the phone exists* — `apps/client/src/screens/phone/`, `content/social/phrases.ts`
+     *Pillars 3.3 and 3.4 — moves 5 (consequence), 6 (feedback).*
+
+487. **Line 9 — "something happens that nobody wrote: two people wanting the
+     same chair." Happens today, deterministically, and is invisible.**
+     `ai/reservations.ts` resolves the contention correctly and silently, as
+     entry 368 sets out. §2 naming this exact example is the strongest
+     argument yet for 368: the emergence the vision document chose to
+     illustrate itself with is **already in the build** and no player will
+     ever see it. A glance, a pause and a line is the whole fix.
+     *small* — `packages/sim/src/ai/reservations.ts`, `apps/client/src/hud/SpeechLayer.tsx`
+     *Pillars 3.6 and 3.7 — moves 5 (consequence), 6 (feedback).*
+
+488. **Line 10 — "it gets dark. The windows of the building come on one at a
+     time." Passes in half: it gets dark properly, and the windows come on
+     together.** ★
+     `districtMaterials.ts`'s `glow` batch is not drawn while the lamps are
+     off and its opacity is *"the dusk's own strength, so a window does not
+     snap on at 18:42"* — which is already better than most games manage.
+     What it cannot do is **stagger**: every window shares one opacity, so
+     they fade up as a single sheet. Give each glow instance a per-instance
+     offset of a few minutes from its own index, and "one at a time" becomes
+     true for the cost of an attribute. With entry 333 it also becomes
+     *meaningful*, because the window that lights at four in the morning is
+     the Night Nurse's.
+     *small* — `apps/client/src/world/InstancedParts.tsx`, `world/districtMaterials.ts`
+     *Pillars 3.1 and 3.2 — moves 2 (light), 5 (consequence).*
+
+489. **Line 11 — "you go home and sleep, or you do not, and tomorrow is worse
+     for it." Passes in half, by accident rather than by design.** ★
+     Energy decays at 4 points a sim hour and sleeping fills it, so a player
+     who stays up does start tomorrow tired — the arithmetic is honest.
+     Nothing *says* so, and nothing makes it a consequence you chose: Lights
+     Out closes the day, pays experience and touches the streak, and never
+     mentions the night you did not take. Make it explicit: a line on the
+     Lights Out card naming what tomorrow inherits, the mood baseline from
+     entry 443 starting lower, and the shift beats from 444 reading
+     differently. The rule exists; the telling does not.
+     *small* — `apps/client/src/screens/den/LightsOut.tsx`, `packages/sim/src/profile/wrap.ts`
+     *Pillars 3.7 and 3.8 — moves 5 (consequence).*
+
+490. **The three cheapest conversions, if §2 is the acceptance test.** ★
+     From the eleven above: **the bed** (479, a spawn table), **the ride
+     length** (484, one tuning number), and **the window stagger** (488, one
+     instance attribute). Three changes, none bigger than half a day, each
+     one turning a line of the vision document from failing to passing. The
+     three that cannot be done at all — the phone, the room's memory, and
+     *saying* that tomorrow is worse — are specified in batches 17, 15 and
+     here, and between them they are the shape of the next gate.
+     *Pillars across — moves 5 and 7 most.*
+
+491. **Make §2 an end-to-end test, one assertion per line.** ★
+     Eleven lines, eleven assertions, one spec: spawn position is in a
+     bedroom; a prop state survives a reload; the phone has three threads on
+     the first morning; a bin has a full variant on the street; a counter
+     shows both sides; the ride's playback exceeds five seconds; a shift
+     completes three beats; a sent amount produces a reply; a contention
+     produces a visible reaction; two window glows differ in opacity at dusk;
+     the Lights Out card names what tomorrow inherits. Run it nightly beside
+     entry 375's canonical frame. Then *"is this build finished"* has an
+     answer that is not an opinion, which is the whole reason §2 was written
+     as a walk-through rather than a feature list.
+     *medium* — `tests/e2e/played-day.spec.ts`
+     *Pillars across — moves nothing directly; makes all seven measurable.*
+
+---
+
+# Batch 26 — measured, not read: three more caps that cost nothing (492–505)
+
+Written 2026-12-08, late, after the coordinator caught me citing a path I had
+not opened. Fourteen entries. **Every number below was produced by running
+the real generator and counting, not by reading a comment** — the method is
+in entry 493 so anyone can repeat it — and every file path below was opened
+in the session that wrote this.
+
+492. **My own citation error, stated plainly.** ★
+     In my report on batch 24 I gave the renderer as `packages/world/src/
+     transit/fleet.ts`. **That file does not exist.** It is
+     `apps/client/src/world/transit/fleet.ts`, and the entry in this document
+     had it right while the report did not — which is worse, not better,
+     because the report is what was acted on. The finding survived; it should
+     not have had to. One other path in this document was wrong and is now
+     fixed: entry 398's prose said `ui/CoinPill.tsx` and the file is
+     `apps/client/src/hud/CoinPill.tsx`. Rule for every entry from here: a
+     path is either opened in the session that writes it or it is not cited.
+     *The correction. Costs nothing and protects every finding after it.*
+
+493. **The density harness: four lines of node that end every density
+     argument.** ★
+     `packages/world/dist` and `packages/content/dist` are built, so
+     `generateDistrict(MARKET_ROW)` and `crowdGroundFor(layout)` can be run
+     outside the browser. Doing it gives Market Row as it actually is:
+     **9 streets, 118 buildings, 12 pavement rings of 165.6 m each for 1,987
+     m of pavement, and 732 dressing records — 264 trees, 132 lamps, 72
+     benches, 72 bins, 96 planters, 96 parked cars.** Every claim in this
+     batch comes from that. Make it a script in `tools/` and the project
+     stops arguing about density from screenshots.
+     *small* — `tools/`, `packages/world/src/district/generate.ts`
+     *Pillar 3.1 — moves nothing; makes 348, 353, 467 and everything after them arithmetic.*
+
+494. **A `|| true` makes the street-furniture jitter work on one axis only,
+     which is the even spacing the founder keeps circling.** ★★
+     `packages/world/src/district/generate.ts`, in `dressBlocks`:
+     `const onX = point.z === ring[0]?.z || true;` — the `|| true` makes the
+     condition dead, so the ±0.6 m jitter is **always** applied to `x`.
+     Measured on block-1-1's parked cars: along the north edge the x values
+     are −1.42, −10.32, −17.89, −26.55, −34.75, −43.30, so gaps of 8.90,
+     7.57, 8.66, 8.20, 8.55 — properly uneven. Down the west edge the z
+     values are −4.68, 3.53, 11.74, 19.95: **exactly 8.21 m apart, every
+     time**, while x wobbles sideways into and off the road. So half of every
+     block's furniture and parked cars are mechanically even *and* drifting
+     across the pavement instead of along it. One expression, and it is the
+     direct cause of the thing reference `27` is cited for.
+     *tiny* — `packages/world/src/district/generate.ts`
+     *Re-prices 350 again: the jitter exists and is broken, not missing. Pillar 3.1 — moves 1 (density).*
+
+495. **Measured: two thirds of the street furniture inside 110 metres is
+     deliberately not drawn, and drawing it would cost no draw calls.** ★★
+     At the player's doorstep, `planDistrict` with `DISTRICT_LOD` puts **4 of
+     12 blocks at `near` and 8 at `mid`, and culls none**. In
+     `packages/world/src/district/kit.ts`, `dressingParts` returns `[]` for
+     `bench`, `bin` and `planter` unless `tier === 'near'`. So of the drawn
+     blocks, **48 benches, 48 bins and 64 planters are omitted** — 160 pieces
+     of furniture in blocks that are on screen. Trees and lamps have no such
+     gate and draw at `mid`. And the omitted parts are `box` instances in the
+     **same batch already being drawn** for those blocks' trunks and posts,
+     so the cost is matrices. My entry 349 proposed giving them a cheaper
+     mid-tier form; measured, the fix is **deleting three `tier === 'near'`
+     checks**.
+     *tiny* — `packages/world/src/district/kit.ts`
+     *Re-prices 349 from small to tiny. Pillar 3.1 — moves 1 (density), 3 (height).*
+
+496. **The compositional consequence, which is why the street reads as a
+     park.** Trees and lamps draw to `mid`; benches, bins and planters stop
+     at `near`. So the near third of frame has furniture and the far two
+     thirds is **trunks, crowns and lamp posts only** — 176 trees and 88
+     lamps with nothing at human scale between them. That is precisely the
+     difference between our street frame and reference `27`, and it is not a
+     modelling gap or a count: it is where one condition in one switch
+     statement puts the cut.
+     *Pillar 3.1 — the finding behind 495; moves 1 (density).*
+
+497. **`DISTRICT_LOD.cull` is larger than the district, so nothing is ever
+     culled.** `apps/client/src/world/lodTuning.ts` sets `near: 45, mid: 110,
+     cull: 260, hysteresis: 12`, and Market Row is 236 by 150 metres. At the
+     doorstep every one of the twelve cells is drawn. The streaming plan in
+     `packages/world/src/district/streaming.ts` — the machinery written to
+     protect the frame rate, with its carefully argued hysteresis — is
+     therefore **never exercised in the only district we have**, so nobody
+     will discover whether it works until a bigger district exists. Either
+     bring `cull` inside the district deliberately and see the plan run, or
+     write it down as untested.
+     *small* — `apps/client/src/world/lodTuning.ts`, `packages/world/src/district/streaming.ts`
+     *Pillar 3.1 — moves nothing; retires a risk.*
+
+498. **The crowd's real cap is not the hour curve. It is the role stop
+     table, and it empties the street for six hours a day.** ★★
+     `packages/sim/src/ai/crowd/routine.ts`: `isOutdoorStop` is
+     `kind !== 'home' && kind !== 'work'`, and `isOutdoors` requires an
+     outdoor span **and** a per-citizen roll under `density × weather`. Now
+     check the six roles in `packages/content/src/city/crowd.ts` hour by
+     hour: at 03:00 every one of them is at a `home` stop. So is at 04:00,
+     05:00 and 06:00. **From 00:30 until 06:30 not one citizen in Market Row
+     has an outdoor stop** — the street is empty by construction, not by
+     tuning. Meanwhile `CROWD_DENSITY_BY_HOUR[6]` is **0.4**, which reads
+     like forty per cent of the district could be out. The two tables
+     disagree and the role table wins silently.
+     *Pillar 3.1 — the finding; it re-aims 341 and every night entry.*
+
+499. **The measured effective share, hour by hour, and what it means in
+     frame.** ★
+     Weighting the six roles by their own weights and multiplying by the
+     density curve: the outdoor share peaks at **0.79 at 18:00** and averages
+     **0.204 across the day**. At `CROWD.population = 300` that is 237 people
+     out at the evening peak and **61 at a typical hour**, spread over the
+     measured 1,987 m of pavement — one person every 8.4 m at peak and every
+     32.5 m otherwise. A camera that frames about twenty metres of pavement
+     therefore holds **2.4 people at the busiest moment of the day and 0.6
+     the rest of it.** The comment above `population` says 340 was the number
+     at which a frame holds "the handful of figures references 05 and 11
+     hold"; the shipped value is 300, and neither reaches it, because the
+     measurement behind the comment appears not to have included the role
+     gate.
+     *Pillar 3.1 — moves 1 (density).*
+
+500. **Re-pricing the crowd population honestly, including the part that is
+     not free.** ★
+     The draw calls genuinely are flat: `apps/client/src/world/life/Crowd.tsx`
+     draws body, heads, mask, tail and shadow as instanced meshes sized by
+     `capacity`, so population costs matrices. **But it is not entirely
+     free, and entry 353 was too glib.** The tiers in `CROWD` are `near` 34 m
+     with a ten-mind budget, `middle` 88 m — *"everyone you can make out,
+     walking their routine"* — and beyond that a number in a flow count. The
+     middle tier simulates and draws, so raising the total raises middle-tier
+     work roughly in proportion to how much of the district sits inside 88 m.
+     So: raise `population` to around 700, which puts three people in a 20 m
+     frame at a typical hour, **and measure the middle-tier count**, exactly
+     as the traffic cap was raised with a test that keeps it inside what the
+     lanes hold.
+     *small* — `packages/content/src/city/crowd.ts`, `packages/sim/src/ai/crowd/crowd.ts`
+     *Re-prices 353. Pillar 3.1 — moves 1 (density).*
+
+501. **`tiers.nearBudget: 10` is already saturated at the evening peak, and
+     it is a different dial from population.** At 237 people over 1,987 m,
+     the pavement within the 34 m near radius holds roughly a dozen of them —
+     so the ten-mind budget is the binding constraint near the player
+     *already*, before any increase. Raising population therefore buys more
+     walkers in the middle distance and **no more behaviour near the
+     player**. Decide which is wanted: density in frame is `population`, and
+     people who do things beside you is `nearBudget`. They are not the same
+     request and today they are being asked for with one number.
+     *small* — `packages/content/src/city/crowd.ts`
+     *Pillar 3.1 — moves 1 (density), 4 (verbs).*
+
+502. **Forty-five per cent of the district's trees are courtyard trees that
+     the tuning cannot reach.** Measured: 264 trees, of which **120 are
+     `tree-yard` records** placed by `dressBlocks` on an inset ring with a
+     hard-coded 9 m step — *"the middle of a block is a courtyard, not an
+     empty slab"*, which is a good reason — and 144 come from
+     `dressing.trees`. So anyone tuning `trees` is moving 55% of the trees
+     and will be puzzled by the result. Put the courtyard's step and inset in
+     `DressingDensity` beside the rest, where `CLAUDE.md` §8 says tuning
+     numbers live.
+     *tiny* — `packages/world/src/district/generate.ts`, `district/types.ts`
+     *Pillar 3.1 — moves nothing; makes 348 predictable.*
+
+503. **Re-pricing my own 348: lamps and trees are not the gap, and I asked
+     for them to go the wrong way.** ★
+     Measured, 132 lamps over 1,987 m of pavement is **one lamp every 15
+     metres**, on both sides of every street — denser than most real streets
+     manage, and 264 trees is one every 7.5 m. I proposed raising trees to 10
+     per 100 m and leaving lamps at 7. That was wrong: whatever the right
+     number is, **vertical clutter is not what our street is short of.** What
+     it is short of is the furniture at human scale that entry 495 shows is
+     being thrown away, and parked cars. The rest of 348 stands; the tree and
+     lamp lines are withdrawn.
+     *Withdraws part of 348. Pillar 3.1.*
+
+504. **The parked-car line of 348, with the real base under it.** `cars: 5`
+     per 100 m of block perimeter yields **96 parked cars**, and
+     `apps/client/src/world/transit/parked.ts` routes every one of them
+     through the same five instanced meshes as the moving traffic — so the
+     street is **already drawing 96 vehicles** in those five calls, plus the
+     forty that now move. That is the empirical proof of the draw-call
+     argument, measured rather than quoted. It also means raising `cars` to
+     12 adds about 140 vehicles to a fleet that demonstrably carries 136, and
+     96 cars at 8.2 m spacing on a 156 m block perimeter is a car and then a
+     four-metre gap — which is a quiet side street, not the kerb in reference
+     `27`.
+     *tiny* — `packages/content/src/city/market-row.ts`
+     *Pillar 3.1 — moves 1 (density).*
+
+505. **Night is one or two rows in the role table, and it is the strongest
+     argument the night references have.** ★
+     Entry 498 measured six hours a day with literally nobody outdoors, which
+     is why we have no night and why reference `06`'s lit market has nothing
+     to light. The six roles hold 46 stops between them and two fall between
+     midnight and seven. Add two low-weight roles with outdoor stops in the
+     small hours — somebody sweeping from four, somebody coming off a night
+     shift at five, which the Night Nurse on the third landing already makes
+     canon — and the hours the density curve already allows for stop being
+     deserted. Two rows of data, and `CROWD_DENSITY_BY_HOUR` finally means
+     what it says.
+     *small* — `packages/content/src/city/crowd.ts`
+     *Pillars 3.1 and 3.6 — moves 1 (density), 2 (light), 5 (consequence).*

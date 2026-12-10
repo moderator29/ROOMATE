@@ -1,0 +1,233 @@
+/*
+ * Go: the key at the right-hand end of the action bar, and the side sheet
+ * behind it.
+ *
+ * The key is the last slot of the bottom-right bar, so it sits on the corner
+ * and the HUD's own action cluster stands to its left (`hud.module.css`,
+ * `--bar-slot`). It is the same rounded-square hotbar key as everywhere
+ * else; while a door is in reach its edge turns gold, which says "a way out
+ * is a tap away" without a panel standing in the room to say it.
+ */
+
+.key {
+  position: absolute;
+  z-index: 4;
+  right: calc(var(--safe-right) + var(--s-4));
+  bottom: calc(var(--safe-bottom) + var(--s-4) + var(--lip-h));
+  width: var(--bar-key);
+}
+
+.key > button {
+  width: 100%;
+  height: var(--bar-key);
+}
+
+.near > button {
+  border-color: var(--c-gold);
+}
+
+/* Left-handed: the stick takes the right corner, so the bar takes the left. */
+:global(html[data-stick='right']) .key {
+  right: auto;
+  left: calc(var(--safe-left) + var(--s-4));
+}
+
+/* On the way: a slim card beside the key, the destination and a bar. */
+.trip {
+  position: absolute;
+  z-index: 4;
+  right: calc(var(--safe-right) + var(--s-4) + var(--bar-key) + var(--s-2));
+  bottom: calc(var(--safe-bottom) + var(--s-4) + var(--lip-h));
+  display: grid;
+  gap: var(--s-1);
+  width: min(200px, 40vw);
+  padding: var(--s-2) var(--s-3);
+  border: var(--outline-w) solid var(--c-ink);
+  border-radius: var(--radius-key);
+  background: var(--c-night-lift);
+  box-shadow: var(--shadow-card);
+  animation: wayIn var(--dur-base) var(--ease);
+}
+
+:global(html[data-stick='right']) .trip {
+  right: auto;
+  left: calc(var(--safe-left) + var(--s-4) + var(--bar-key) + var(--s-2));
+}
+
+.tripName {
+  font-family: var(--font-display);
+  font-size: var(--t-small);
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tripTrack {
+  height: 6px;
+  border-radius: var(--radius-s);
+  background: var(--c-night-deep);
+  overflow: hidden;
+}
+
+.tripFill {
+  display: block;
+  height: 100%;
+  background: var(--c-gold);
+  transition: width var(--dur-fast) linear;
+}
+
+/* --- the sheet ---------------------------------------------------------- */
+
+.sheet {
+  display: grid;
+  gap: var(--s-3);
+  padding: 0 var(--s-3) var(--s-3);
+}
+
+.group {
+  display: grid;
+  gap: 0;
+}
+
+.kicker {
+  margin: 0;
+  padding: var(--s-1) var(--s-2);
+  font-family: var(--font-text);
+  font-size: var(--t-small);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--c-cream-soft);
+}
+
+/* --- a way out ---------------------------------------------------------- */
+
+.row {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: var(--touch-min);
+  padding: var(--s-1) var(--s-2);
+  border: 0;
+  border-radius: calc(var(--radius-l) - var(--s-1));
+  background: transparent;
+  color: var(--c-cream);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color var(--dur-fast) var(--ease),
+    transform var(--dur-fast) var(--ease);
+  animation: wayIn var(--dur-base) var(--ease) backwards;
+}
+
+/* One hairline between rows, and none above the first. */
+.row + .row {
+  box-shadow: inset 0 1px 0 var(--c-night-line);
+}
+
+@media (hover: hover) {
+  .row:hover:not(:disabled) {
+    background: var(--c-night-lift);
+  }
+}
+
+.row:active:not(:disabled) {
+  background: var(--c-night-lift);
+  transform: translateY(1px);
+}
+
+.row:focus-visible {
+  outline: 3px solid var(--c-gold);
+  outline-offset: -2px;
+}
+
+.row:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.tile {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-s);
+  border: var(--outline-w) solid var(--c-ink);
+  background: var(--c-night-lift);
+  color: var(--c-cream);
+}
+
+/* The nearest way out: the row a thumb lands on, and the only gold here. */
+.lead {
+  background: var(--c-gold);
+  color: var(--c-gold-ink);
+}
+
+/* A door that will not open keeps its row, quiet, and says why when tapped. */
+.shut .tile {
+  background: var(--c-night);
+  color: var(--c-cream-soft);
+}
+
+.shut .label {
+  color: var(--c-cream-soft);
+}
+
+.text {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+
+.label {
+  font-family: var(--font-display);
+  font-size: var(--t-body);
+  font-weight: 700;
+  line-height: 1.15;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.under {
+  font-family: var(--font-text);
+  font-size: var(--t-small);
+  font-weight: 600;
+  color: var(--c-cream-soft);
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* The one line a shut door answers with, inside the panel it belongs to. */
+.refusal {
+  padding: var(--s-1) var(--s-2) var(--s-2);
+  color: var(--c-gold);
+  font-family: var(--font-text);
+  font-size: var(--t-small);
+  line-height: var(--lh-body);
+  animation: wayIn var(--dur-fast) var(--ease);
+}
+
+@keyframes wayIn {
+  from {
+    transform: translateY(10px);
+    opacity: 0;
+  }
+
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .trip,
+  .row,
+  .refusal {
+    animation: none;
+  }
+}

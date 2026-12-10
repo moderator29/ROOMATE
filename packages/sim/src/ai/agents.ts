@@ -156,6 +156,7 @@ export function createAgents(
       // Staggered, so the three never re-decide on the same tick.
       nextDecisionMinute: index * AI.staggerMinutes,
       grievances: [],
+      fondness: [],
       relationships: [],
       blockedObjectIds: [],
     };

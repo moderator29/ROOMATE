@@ -28,12 +28,12 @@
   inset: 0;
   pointer-events: none;
   background:
-    radial-gradient(ellipse 78% 34% at 50% 52%, rgb(245 180 39 / 16%), transparent 72%),
+    radial-gradient(ellipse 78% 34% at 50% 52%, color-mix(in srgb, var(--c-gold) 16%, transparent), transparent 72%),
     linear-gradient(
       180deg,
       rgb(18 14 38 / 88%) 0%,
       rgb(18 14 38 / 46%) 26%,
-      rgb(23 18 51 / 30%) 50%,
+      color-mix(in srgb, var(--c-night-deep) 30%, transparent) 50%,
       rgb(18 14 38 / 78%) 78%,
       rgb(18 14 38 / 96%) 100%
     );
@@ -45,6 +45,20 @@
   inset: 0;
   pointer-events: none;
   background: radial-gradient(ellipse 86% 64% at 50% 48%, transparent 44%, rgb(10 7 24 / 72%) 100%);
+}
+
+/*
+ * A wrapper with no layout of its own upright: the children are the title's
+ * own column, exactly as they were before it existed. The short-screen
+ * block at the foot of this file is the only place it becomes a box.
+ */
+.column {
+  display: contents;
+}
+
+/* No box of its own upright: the pulse sits where it always did. */
+.pulse {
+  display: contents;
 }
 
 .mark {
@@ -74,8 +88,8 @@
   border-radius: 50%;
   background: radial-gradient(
     circle,
-    rgb(245 180 39 / 38%),
-    rgb(124 77 219 / 16%) 50%,
+    color-mix(in srgb, var(--c-gold) 38%, transparent),
+    color-mix(in srgb, var(--c-violet) 16%, transparent) 50%,
     transparent 70%
   );
 }
@@ -210,7 +224,7 @@
 .divider {
   width: 2px;
   height: 36px;
-  background: rgb(207 195 232 / 35%);
+  background: color-mix(in srgb, var(--c-cream-soft) 35%, transparent);
 }
 
 /* On a tablet or desktop the composition breathes rather than stretches. */
@@ -247,10 +261,92 @@
   }
 }
 
-/* A short, wide window: the raccoon keeps his head room by going narrower. */
+/*
+ * The phone held sideways, which is how ROOMATE is played.
+ *
+ * 390 pixels of height cannot carry the wordmark, a raccoon, a tagline, the
+ * flat's pulse and four controls stacked one under the other — at that
+ * height the Play button was off the bottom of the screen. So the title
+ * becomes two columns: everything you read and press on the left, the
+ * raccoon standing full height on the right. Upright, `.column` is
+ * `display: contents` and none of this applies.
+ *
+ * Placement rather than named areas: every child goes in the left column by
+ * default, so the flat's pulse — which lives in its own stylesheet and
+ * cannot be named from here — lands in the right place without a wrapper.
+ *
+ * SHORT_QUERY in ui/useMediaQuery.ts.
+ */
 @media (max-height: 560px) {
+  .title {
+    justify-content: center;
+    padding-block: var(--s-3);
+  }
+
+  .column {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    grid-template-rows: auto auto auto auto;
+    align-content: center;
+    justify-items: center;
+    column-gap: var(--s-4);
+    width: 100%;
+    max-width: 880px;
+    height: 100%;
+  }
+
+  /* Everything you read or press stacks down the left. */
+  .column > * {
+    grid-column: 1;
+    width: min(320px, 100%);
+  }
+
+  /*
+   * The wordmark is an SVG that keeps its ratio, so its width is its height:
+   * at the 300px the portrait layout uses it is 260 tall and on its own two
+   * thirds of this screen. 170 leaves the raccoon and the buttons their room.
+   */
+  .mark {
+    width: min(170px, 100%);
+  }
+
+  /* The raccoon takes the right half, floor to ceiling. */
+  .hero {
+    grid-column: 2;
+    grid-row: 1 / span 3;
+    align-self: stretch;
+    width: 100%;
+    min-height: 0;
+  }
+
   .heroArt {
-    width: min(260px, 40vw);
+    width: min(300px, 100%);
+    align-self: center;
+    max-height: 100%;
+  }
+
+  .heroGlow {
+    width: min(260px, 88%);
+  }
+
+  /* The flat's pulse goes under the raccoon, not under the buttons. */
+  .pulse {
+    grid-column: 2;
+    grid-row: 4;
+    width: 100%;
+  }
+
+  .tagline {
+    margin-bottom: 0;
+  }
+
+  .actions {
+    gap: var(--s-2);
+  }
+
+  .footer {
+    margin-top: var(--s-1);
+    gap: var(--s-4);
   }
 }
 

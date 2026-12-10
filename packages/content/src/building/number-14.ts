@@ -21,12 +21,7 @@
  * window over Market Row at the top.
  */
 
-import type {
-  InteriorDef,
-  InteriorObjectDef,
-  ObjectKind,
-  WallDef,
-} from '../apartment/types.js';
+import type { InteriorDef, InteriorObjectDef, ObjectKind, WallDef } from '../apartment/types.js';
 
 /** The landing is the full width of the building and the depth of its core. */
 const WIDTH = 16;
@@ -274,6 +269,39 @@ export const NUMBER_14_THIRD: InteriorDef = landing('number-14-third', 'Third fl
     solid: false,
   },
   { ...northDoor('door-3a', 8.9), interactAt: { x: 8.9, z: 1.2, facing: 180 } },
+  /*
+   * 3C, and the one neighbour on this floor who opens her door.
+   *
+   * The landing had two leaves on it — yours and a flat that has never once
+   * answered — which is a corridor rather than a floor of a building. The
+   * third door is the Night Nurse's, `docs/SUGGESTIONS.md` #141: somebody
+   * with a door of their own on your floor who knows who came in late.
+   */
+  { ...northDoor('door-3c', 10.9), interactAt: { x: 10.9, z: 1.2, facing: 180 } },
+  {
+    id: 'mat-3c',
+    kind: 'rug',
+    room: 'landing',
+    x: 10.9,
+    z: 1.5,
+    width: 1.1,
+    depth: 0.7,
+    height: 0.01,
+    rotation: 0,
+    solid: false,
+  },
+  {
+    id: 'boots-3c',
+    kind: 'slippers',
+    room: 'landing',
+    x: 11.9,
+    z: 0.6,
+    width: 0.34,
+    depth: 0.26,
+    height: 0.12,
+    rotation: 0,
+    solid: false,
+  },
   {
     id: 'parcels-3a',
     kind: 'basket',

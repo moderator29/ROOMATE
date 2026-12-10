@@ -14,6 +14,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { SEED_DISTRICT, type VenueDef } from '@roomate/content';
 import type { DistrictLayout } from '@roomate/world';
+import { perfStats } from '../../perf/stats.ts';
 import { COUNTER_REACH, interiorCounter, streetCounters } from './stands.ts';
 
 export interface CounterWatch {
@@ -44,6 +45,12 @@ export function useCounter({ place, layout, at, enabled }: CounterWatch): VenueD
     const spot = inside.object.interactAt ?? { x: inside.object.x, z: inside.object.z };
     return [{ venue: inside.venue, x: spot.x, z: spot.z }];
   }, [place, layout]);
+
+  useEffect(() => {
+    perfStats.counters = Object.fromEntries(
+      spots.map((spot) => [spot.venue.id, { x: spot.x, z: spot.z }]),
+    );
+  }, [spots]);
 
   useEffect(() => {
     if (!enabled || spots.length === 0) {

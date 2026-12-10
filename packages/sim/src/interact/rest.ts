@@ -47,11 +47,19 @@ export function restAnchorsFor(object: ObjectDef, pose: RestPose): readonly Rest
   if (authored.length > 0) return authored;
   if (pose !== 'sit') return [];
   if (object.kind !== 'chair' && object.kind !== 'stool') return [];
+  /*
+   * A chair's seat is a slab at a fixed height and its height is the top of
+   * its back; a stool's height is its seat. One share of the object's own
+   * height got both wrong, the chair by a quarter of a metre, which is the
+   * founder's raccoon hovering over his dinner.
+   */
+  const surfaceY =
+    object.kind === 'stool' ? object.height * REST.seat.stoolFraction : REST.seat.chairSurfaceY;
   return [
     {
       x: object.x,
       z: object.z,
-      surfaceY: (object.elevation ?? 0) + object.height * REST.seatFraction,
+      surfaceY: (object.elevation ?? 0) + surfaceY,
       facing: object.rotation,
       pose: 'sit',
     },
@@ -101,7 +109,8 @@ export interface RestFrame {
  * Turn an anchor into the frame the rig draws.
  *
  * Sitting, the anchor is the seat itself and the origin drops below it by
- * `REST.sitSink`, which is the room the folded legs take up in front. Lying
+ * `REST.sitSink`, which is how far the `sit` clip holds his hips above his
+ * own origin: drop by that much and his backside lands on the seat. Lying
  * down, the anchor is the pillow: the body runs from there along `facing`
  * for `REST.lieLength`, so the origin — the feet — is at the far end and
  * the head is on the pillow where it was authored.

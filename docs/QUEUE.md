@@ -1,87 +1,146 @@
-# QUEUE: everything the founder has asked for, and where it stands
+# ROOMATE work queue
 
-He asked for this file directly:
+**Standing rule, from the founder, 9 December:** when he says something in
+chat, it goes on this queue. It does **not** stop work already running, and it
+does **not** replace an unfinished job. Nothing is dropped to start something
+new.
 
-> any message I sent go back to it all and understand all flow around it and
-> how to make it work … any msg I sent don't just forget what you working on
-> rn add it to queue send to agent to understand and work on them as queue
+> "if I say something in chat be adding them to queue stop ending or stopping
+> works that not finished and start the new thing"
 
-So nothing he says is handled once and dropped. It lands here, it gets a
-lane, and it stays until it is actually done and he has seen it. The
-coordinator keeps this file; lanes read it to see what is coming at them.
-
-**Nothing here is closed because a lane said it was done.** It is closed when
-it is on `main`, built, and visible in a screenshot somebody looked at.
+Three agent lanes run at a time. When a lane finishes, it takes the top
+unclaimed item on this queue.
 
 ---
 
-## Open, in priority order
+## Running now
 
-Three lanes, since he cut it to three. Each carries a slice of `FEEL.md`
-and the queue rows that slice answers.
+| Lane | Work | Owns |
+|---|---|---|
+| 4 | Account screens and the money screens wired to the real economy | `client/src/auth`, `screens/account`, `lib/coin.ts`, `vite.config.ts`, `tests/e2e/account*` |
+Lanes 5 and 6 have reported and their work is verified and pushed: Market
+Row went 58 draws to 35 by day and 60 to 37 by night with its triangle
+count unchanged, and a bubble now stops at a measured 64px control rail
+rather than at the glass.
 
-| # | What he asked for | Lane | State |
-| --- | --- | --- | --- |
-| 1 | The fridge does not open; no groceries inside | Lane 1 | In progress — `FEEL.md` §2 |
-| 2 | You can act from across the room; nothing tells you to walk over | Lane 1 | In progress — `FEEL.md` §1 |
-| 3 | Actions take too long; the ring spins on everything | Lane 1 | In progress — `FEEL.md` §4. Sitting still draws a ring; raised today |
-| 11 | The wall frame blinks | Lane 1 | In progress |
-| 5 | The lift should be a journey: doors, stepping in, choosing a floor | Lane 2 | In progress — `FEEL.md` §5 |
-| 6 | The cars do not look like cars; the street is empty | Lane 2 | In progress — `FEEL.md` §6 |
-| 7 | Paying for a cab should feel like paying | Lane 2 | In progress — `FEEL.md` §8 |
-| 8 | The camera zooms out until the raccoon is gone | Lane 2 | In progress — `FEEL.md` §7 |
-| 9 | Pause should help you understand the game | Lane 3 | Screen is live; depth still owed — `FEEL.md` §9 |
-| 12 | Message other characters; they are real people behind them | Lane 3 | In progress — `FEEL.md` §12 |
-| 13 | Send money to another player | Lane 3 | In progress |
-| 15 | Hospital, nightlife, neighbours, police, prison, school | Lane 3 | Rules on `main`; the screens have a door now, the places do not |
-| 14 | Stop calling it a demo; this is the platform | Coordinator | `DEMO_CHARACTERS` is the last of it — see below |
-| — | Sound and feedback on every action | **nobody** | Unowned. Its lane died; he has not said whether to reissue it |
-
-## Closed
-
-A row closes when it is on `main`, built, deployed, and somebody has
-looked at the shot.
-
-| What | How it was closed |
-| --- | --- |
-| Six tabs answered with a joke instead of opening their screens | Every tab calls `go()`; the joke sheet is gone. Live in `38422ed` |
-| The raccoon sat and slept on the floor, not the sofa | `restAt` seats him on the cushion; `docs/screens/laneP/phone-sit-sofa.png` |
-| Shops would not open | A shut shop is shut, and the keeper stands where he can be seen |
-| `?at=<venue>` shipped in the production bundle | Gated to dev; the district generator fell out of the bundle with it |
-| The Life screens were on `main` with nothing exporting their rules | Sim barrel exports them |
-| Nothing was ever visible in the raccoon's hands | `CarriedThing` rides the `hand-right` socket. Live in `38422ed` |
+Lanes 1 to 3 have reported and their work is landed. The two items at the top
+of the queue below are claimed by lanes 5 and 6 and are being worked now.
 
 ---
 
-## 14, in full: this is the platform, not a demo
+## Queued, in priority order
 
-> we not building demo anymore we are building the actually platform tell all
-> the agents and make it know delete any infos saying demo
-
-This is a change of standard, not a word swap. A demo may have a room that
-is a sketch; a platform may not. Concretely:
-
-- **`docs/PROOF.md` and the "Clean Demo" gate framing** shape how every lane
-  decides what "done" means. They are being rewritten to say platform.
-- **`DEMO_CHARACTERS`** is the identifier for the three playable raccoons,
-  used across a dozen files. It becomes `CHARACTERS`. A rename that wide
-  will collide with eight lanes mid-edit, so it lands in one commit at a
-  quiet moment, not piecemeal.
-- **No player-visible string says demo.** Checked today: none does.
-- The bar that follows from it: no screen a player can reach may contain a
-  joke standing in for a feature, a number that is not the real number, or a
-  line that reads as finished copy while carrying nothing. That is now
-  `FEEL.md` §10, and it is the rule the six tabs broke.
+0. **The speech layer clamps one frame behind the projector.** Lane 6's find,
+   9 December. `SpeechLayer` reads the `translate3d` the projector wrote last
+   frame, so with a moving camera a bubble sits at a new position wearing an
+   old slide. It is what produced 5px and 9px intrusions over the pause
+   button before the sampling was moved to a still camera. On this container
+   a frame is about a second; on a phone it is 16 to 33ms, so the real-world
+   version is small but present. `applyAnchorFit` exists for the
+   projector-side caller precisely for this: the fix is `TagProjector`
+   applying the fit in the frame it writes the transform, carrying a
+   per-anchor inset. `apps/client/src/game/`.
+0. **`docs/FEEL.md` section 6 carries numbers that are no longer true.** It
+   says the district measures 26 to 29 and the standing spend is about 34 of
+   40. After Lane 5's batching the corner shop is 35 by day and 37 by night,
+   and the composition has changed. Re-write the table from
+   `docs/screens/street/cost-844x390.json`.
+0. **The right-edge ladder below the pause button is not in the bubble's
+   inset.** The actions wheel and the ways-out panel sit lower on the same
+   edge, so a bubble over a raccoon close to the camera at the bottom right
+   can still meet them. Pre-existing, not a regression. Wants a height-aware
+   inset rather than a single rail.
+0. **A `pair-answer` proof frame is a coin flip in this container.** A line
+   holds 3.4 seconds and a screenshot costs about as long with no GPU, so
+   catching a bubble is luck: Lane 6 ran the pair test four times and caught
+   one good frame, which the next run overwrote. A debug-only longer
+   `SPEECH_TIMING.holdSeconds`, or a `?debug=1` hold-the-last-line flag,
+   would make the proof pack repeatable.
+0. **Stale comment in `Nameplates.tsx:100`.** It says the projector writes the
+   slide and the off flag in the frame it places the element. It does not:
+   `--shift` and `--off` are written nowhere in `game/TagProjector.tsx` or
+   `game/anchors.ts`, only in the two HUD loops.
+0. **Shell screens are built taller than a landscape phone.** Found by the
+   tour, 9 December, at 844x390 — the main target. On `#work` the primary
+   action, START THE SHIFT, is sliced in half by the bottom of the screen
+   (`docs/screens/tour/15-work-844x390.png`). On `#map` both columns are cut
+   mid-card and a floating count pill sits on top of the text
+   (`docs/screens/tour/09-map-844x390.png`). On `#home` the quick-link row
+   runs off the right edge with a fourth chip half drawn
+   (`docs/screens/tour/02-home-844x390.png`). CLAUDE.md section 3 is explicit:
+   "A phone in landscape is 390 pixels tall. If something does not fit in
+   that, redesign it; do not shrink it." A primary button a thumb cannot
+   reach without scrolling is the sharp end of it. This is a redesign across
+   several screens, not a patch, so it needs the founder's yes before a lane
+   takes it.
+0. **Market Row is over its draw-call budget: 58 against a cap of 40.**
+   `street-shots.spec.ts` fails on `day-corner-shop` at 844x390. Confirmed
+   pre-existing by stashing the ruler change and re-running: 58 either way.
+   The batch key is `surface|colour|opacity`, so the suspect is new colours,
+   not new props. Likeliest source is the forty prop kinds added for the
+   square and the venue.
+0. **A bubble at the top right slides behind the pause button.** Seen at
+   780x360 in `docs/screens/expression/pair-answer-780x360.png`: the shout
+   bubble's last word is covered by the pause control. `overlay/anchorFit.ts`
+   clamps a world anchor to the screen edge only; it knows nothing of the
+   controls on the edges. The chips learned this the hard way and now keep a
+   284px rail (`hud/PairChips.tsx`). The clamp is shared with the nameplates,
+   so the fix is a per-caller inset rather than a wider `MARGIN`.
+1. **Migration drift is dangerous.** Nine migrations are live on the Supabase
+   project; one migration file exists in `supabase/migrations/`. The repo
+   cannot rebuild the database. Dump all nine to files, including one that
+   drops the test harness, which was dropped by hand and so would come back
+   on a replay.
+2. **Account screens do not exist.** No sign up, sign in, forgot password or
+   session restore anywhere in `apps/client/src`. Until they exist, nobody can
+   reach their own wallet.
+3. **The wallet, shop and profile screens are frontend-only.**
+   `hud/phone/Wallet.tsx`, `screens/ShopScreen.tsx`, `screens/ProfileScreen.tsx`,
+   `state/profile.ts`, `CoinPill`, `CoinChip` and `Coins` all exist and none of
+   them read the real balance. Wire them to the proven economy.
+4. **Production ships no multiplayer.** `vite.config.ts` builds `net.html` only
+   when `ROOMATE_HARNESS` is not `off`, and `build:web` sets it to `off`.
+   `NetGame` is imported nowhere outside `src/net/`. Mount it and wire it to
+   Supabase identity.
+5. **Invite links and apartment visits** — the founder's named flagship flow.
+6. **Faces.** He rejected marks-above-head. The nine rigs have zero morph
+   targets and no jaw, eye, brow, mouth, lip, tail or finger bone, so
+   expressions need swappable face plates or decals on the existing head
+   geometry. Needs a ChatGPT expression sheet first.
+7. **Meshy social clip pack**, about 144 of 622 remaining credits. Approved.
+   Six of the nine characters have only four clips (idle, walk, stand-use,
+   lean); three have ten. Every character already has a stored rig, so new
+   clips need no re-rig.
+8. **Batch A and D re-runs.** A came back twice with typographic `!` and `?`
+   instead of drawn marks. D not yet returned.
+9. **The glyph decision.** Keep door numbers (`neighbours.ts:169`) and lift
+   buttons (`lift.ts:89`), drop `GOOD VIBES` (`walls.ts:190`), add a guard,
+   write a dated line in `DECISIONS.md`.
+10. **`docs/STUDY.md` is wrong on three of seven rows,** and `CLAUDE.md` tells
+    every new session to read it first.
+11. **Branch rename.** Approved. It is still `demo-wallet-profile`; we are not
+    building a demo.
+12. **History and world memory** — the founder's second directive: player
+    timeline, per-object history, audit records kept separate from
+    notifications and from current state.
 
 ---
 
-## How a lane uses this file
+## Done and proven
 
-1. Find your row. Open the `FEEL.md` section it points at.
-2. Open the founder's own screenshot in `docs/refs/founder/`. Look at it.
-3. Play the thing as it is now, in a browser, and watch it fail.
-4. Write down the steps a person takes. Build those.
-5. Screenshot at the five sizes, look at the shots yourself, then report.
-
-If you finish a row, say so and say what proves it. The coordinator closes
-rows; lanes do not.
+- **The economy moves real money.** Starting balance 500 Coin with a welcome
+  notification, granted inside the one insert that opens the wallet, so the
+  balance can never disagree with the ledger. Buy, sell and player-to-player
+  send all work; every wallet reconciles with its ledger to the Coin. Eight
+  cases refused correctly: sending to yourself, a negative amount, more than
+  you hold, a purchase you cannot afford, selling what you do not own, buying
+  while signed out, and buying an item that does not exist.
+- **A security hole closed.** All three money functions had kept Postgres's
+  default `EXECUTE` grant to `PUBLIC`, so `anon` could reach
+  `/rest/v1/rpc/buy_item`. No Coin could move, because each refuses a caller
+  with no `auth.uid()`, but the grant was wider than reported. Revoked.
+- **Door stations stood inside the facade.** `entrance.facing` points back at
+  the building; `kerb.ts` and `venue/stands.ts` both negate it and
+  `crowdGround.ts` did not, so all 109 door stations in Market Row stood
+  inside a wall and the shopkeeper stood out in the street. The two were
+  exactly swapped. Fixed.

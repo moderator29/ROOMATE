@@ -14,7 +14,9 @@ import {
   HOME_BUILDING,
   LIGHTING,
   MARKET_ROW,
+  LAMPS,
   MARKET_ROW_MARKET,
+  getWeather,
   type WeatherId,
   SEED_PLACES,
   TRAVEL_MODES,
@@ -29,7 +31,7 @@ import {
   worldGraphFrom,
   type DistrictPlan,
 } from '@roomate/world';
-import { weatherOnDay } from '@roomate/sim';
+import { lampGlow, weatherOnDay } from '@roomate/sim';
 import { DistrictView } from '../DistrictView.tsx';
 import { MarketStalls } from '../MarketStalls.tsx';
 import { OutdoorLight } from '../OutdoorLight.tsx';
@@ -38,10 +40,11 @@ import { Measure, type RenderCost } from './Measure.tsx';
 import { lanesOfDistrict } from '../transit/lanes.ts';
 import { parkedVehiclesOf } from '../transit/parked.ts';
 import { Traffic } from '../transit/Traffic.tsx';
+import { SquareView } from '../SquareView.tsx';
 import './preview.css';
 
 /** How far back the camera sits at each framing, in metres. */
-const FRAMING = { street: 30, crowd: 26, market: 52, block: 78, district: 200 } as const;
+const FRAMING = { street: 30, crowd: 26, square: 40, market: 52, block: 78, district: 200 } as const;
 type Framing = keyof typeof FRAMING;
 
 function query(name: string): string | null {
@@ -56,6 +59,7 @@ export function DistrictPreview(): React.JSX.Element {
   const graph = useMemo(() => worldGraphFrom(SEED_PLACES), []);
   const framing = (query('view') as Framing | null) ?? 'street';
   const hours = Number(query('hours') ?? '11');
+  const hour = Number.isFinite(hours) ? hours : 11;
   const day = Number(query('day') ?? '1');
   /* The day rolls its own sky; the harness can ask for a particular one. */
   const sky = useMemo<WeatherId>(() => {
@@ -65,6 +69,9 @@ export function DistrictPreview(): React.JSX.Element {
     return found ?? weatherOnDay(MARKET_ROW.seed, Number.isFinite(day) ? day : 1).id;
   }, [day]);
   const [life, setLife] = useState<CityLifeSample | null>(null);
+  /* How far up the night is; the district lights its windows and signs by it.
+     With the crowd off there is no clock, so the hour answers for itself. */
+  const [night, setNight] = useState(0);
   /* The measurement panel is a tool. A picture of the street does not want it. */
   const showPanel = query('panel') !== 'off';
   /* With the crowd and the lamps off, so the layer's own cost can be read. */
@@ -86,13 +93,19 @@ export function DistrictPreview(): React.JSX.Element {
     [layout],
   );
   const start = useMemo(() => {
+    if (framing === 'square' && layout.square !== null) {
+      return {
+        x: layout.square.x + layout.square.width / 2,
+        z: layout.square.z + layout.square.depth / 2,
+      };
+    }
     if ((framing === 'market' || framing === 'crowd') && hall !== undefined) {
       return { x: hall.entrance.x, z: hall.entrance.z };
     }
     if (home !== undefined) return { x: home.entrance.x, z: home.entrance.z };
     const fallback = arrivalPosition(graph, placeId(...HOME_BUILDING.split('/')));
     return { x: fallback.x, z: fallback.z };
-  }, [framing, graph, hall, home]);
+  }, [framing, graph, hall, home, layout]);
   /** Away from the front of the building being looked at: out across the street. */
   const outward = useMemo(() => {
     const front = framing === 'market' || framing === 'crowd' ? hall : home;
@@ -151,8 +164,21 @@ export function DistrictPreview(): React.JSX.Element {
   const distance = FRAMING[framing];
   const along = { x: outward.z, z: -outward.x };
   const kerb = MARKET_ROW.grid.streetWidth / 2;
+  /*
+   * The square gets its own framing: the whole block at once, on the game
+   * camera's own 45-degree bearing so what the harness shows is composed
+   * the way the street is. A square is read as a shape — a fountain on an
+   * axis with seats round it — and no camera standing in it can show that.
+   */
+  const square = layout.square;
+  const squareCentre =
+    square === null
+      ? { x: 0, z: 0 }
+      : { x: square.x + square.width / 2, z: square.z + square.depth / 2 };
   const camera: [number, number, number] =
-    framing === 'street'
+    framing === 'square'
+      ? [squareCentre.x + distance * 0.72, distance * 0.62, squareCentre.z + distance * 0.72]
+      : framing === 'street'
       ? [
           // Standing in the carriageway, looking down the street.
           start.x + outward.x * kerb + along.x * distance * 0.9,
@@ -185,7 +211,9 @@ export function DistrictPreview(): React.JSX.Element {
               start.z + outward.z * distance * 0.62 + along.z * distance * 0.3,
             ];
   const aim: [number, number, number] =
-    framing === 'street'
+    framing === 'square'
+      ? [squareCentre.x, 1.4, squareCentre.z]
+      : framing === 'street'
       ? [start.x + outward.x * kerb, 5, start.z + outward.z * kerb]
       : framing === 'crowd'
         ? [start.x + outward.x * 3.5 + along.x * 3, 1.3, start.z + outward.z * 3.5 + along.z * 3]
@@ -209,23 +237,27 @@ export function DistrictPreview(): React.JSX.Element {
         camera={{ fov: 42, near: 0.5, far: 900, position: camera }}
         onCreated={({ camera: cam }) => cam.lookAt(aim[0], aim[1], aim[2])}
       >
-        <OutdoorLight hours={Number.isFinite(hours) ? hours : 11} weather={sky} />
-        <DistrictView layout={layout} viewer={start} viewerRef={viewerRef} onPlan={onPlan} />
-        <MarketStalls layout={layout} market={MARKET_ROW_MARKET} />
-        <Traffic
-          lanes={lanes}
-          seed={layout.def.seed}
-          hours={Number.isFinite(hours) ? hours : 11}
-          parked={parked}
+        <OutdoorLight hours={hour} weather={sky} />
+        <DistrictView
+          layout={layout}
+          viewer={start}
+          viewerRef={viewerRef}
+          night={showLife ? night : lampGlow(hour, getWeather(sky), LAMPS.onHour, LAMPS.offHour)}
+          hour={hour}
+          onPlan={onPlan}
         />
+        <MarketStalls layout={layout} market={MARKET_ROW_MARKET} />
+        <SquareView layout={layout} viewerRef={viewerRef} />
+        <Traffic lanes={lanes} seed={layout.def.seed} hours={hour} parked={parked} />
         {showLife ? (
           <CityLife
             layout={layout}
             market={MARKET_ROW_MARKET}
             viewerRef={viewerRef}
-            hours={Number.isFinite(hours) ? hours : 11}
+            hours={hour}
             day={Number.isFinite(day) ? day : 1}
             weather={sky}
+            onSky={(next) => setNight(next.night)}
             onSample={setLife}
           />
         ) : null}
@@ -290,6 +322,10 @@ export function DistrictPreview(): React.JSX.Element {
                   ? `${life.counts.near} near, ${life.counts.middle} mid, ${life.counts.far} far, ${life.counts.indoors} in`
                   : '—'}
               </dd>
+            </div>
+            <div>
+              <dt>Night</dt>
+              <dd>{night.toFixed(2)}</dd>
             </div>
             <div>
               <dt>Lamps</dt>

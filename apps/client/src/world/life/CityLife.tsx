@@ -25,6 +25,7 @@ import {
   tickClock,
   type CrowdPerson,
   type CrowdSnapshot,
+  type CrowdState,
   type SimClock,
 } from '@roomate/sim';
 import { crowdGroundFor, type DistrictLayout, type MarketDef } from '@roomate/world';
@@ -51,7 +52,23 @@ interface CityLifeProps {
   readonly frozen?: boolean;
   /** The day's sky. The scene owns it, so the light and the crowd agree. */
   readonly weather: WeatherId;
+  /**
+   * The hour, and how far up the night is, whenever either has moved.
+   *
+   * The clock lives in here, so nothing else in the scene knows what hour it
+   * is. The sun and the lit windows do have to know, and they are drawn
+   * outside the crowd — hence a callback rather than a prop. It fires when
+   * the lamps have actually faded or the sun has moved a quarter of an
+   * hour, so a whole day is a couple of hundred state writes rather than one
+   * a frame; and because the scene never feeds this hour back in as
+   * `hours`, the crowd is never restarted by its own clock.
+   */
+  readonly onSky?: (sky: { readonly hour: number; readonly night: number }) => void;
   readonly onSample?: (sample: CityLifeSample) => void;
+}
+
+function rolesOf(state: CrowdState): ReadonlyMap<string, string> {
+  return new Map(state.citizens.map((citizen) => [citizen.id, citizen.role.id]));
 }
 
 export function CityLife({
@@ -62,6 +79,7 @@ export function CityLife({
   day = 1,
   frozen = false,
   weather,
+  onSky,
   onSample,
 }: CityLifeProps): React.JSX.Element {
   const ground = useMemo(() => crowdGroundFor(layout, market), [layout, market]);
@@ -69,7 +87,11 @@ export function CityLife({
   const crowd = useRef(createCrowd(layout.def.seed, ground, start));
   const clock = useRef<SimClock>(start);
   const people = useRef<readonly CrowdPerson[]>([]);
+  /* Each citizen's role, so the renderer can cast them as the right raccoon. */
+  const roles = useRef<ReadonlyMap<string, string>>(rolesOf(crowd.current));
   const [glow, setGlow] = useState(0);
+  /** The hour the sky was last told about. Quarter-hours, not frames. */
+  const toldHour = useRef<number | null>(null);
   const lastSample = useRef(0);
   /* Averaged over the window: one tick is noise, not a measurement. */
   const cost = useRef({ total: 0, ticks: 0 });
@@ -78,6 +100,7 @@ export function CityLife({
   useEffect(() => {
     clock.current = start;
     crowd.current = createCrowd(layout.def.seed, ground, start);
+    roles.current = rolesOf(crowd.current);
     people.current = [];
   }, [ground, layout.def.seed, start]);
 
@@ -106,6 +129,11 @@ export function CityLife({
     // A state write a frame would re-render the scene sixty times a second;
     // the lamps only have to know when the light has actually moved.
     if (Math.abs(strength - glow) > 0.02) setGlow(strength);
+    const told = toldHour.current;
+    if (told === null || Math.abs(strength - glow) > 0.02 || Math.abs(hour - told) >= 0.25) {
+      toldHour.current = hour;
+      onSky?.({ hour, night: strength });
+    }
 
     const elapsed = three.getElapsedTime();
     if (onSample !== undefined && elapsed - lastSample.current > 0.5) {
@@ -118,7 +146,12 @@ export function CityLife({
 
   return (
     <group>
-      <Crowd peopleRef={people} capacity={CROWD.population} />
+      <Crowd
+        peopleRef={people}
+        capacity={CROWD.population}
+        viewerRef={viewerRef}
+        rolesRef={roles}
+      />
       <Lamps layout={layout} strength={glow} />
     </group>
   );

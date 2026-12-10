@@ -74,3 +74,13 @@
   padding-left: var(--s-1);
   padding-right: var(--s-1);
 }
+
+/*
+ * A phone held sideways: the gap between the pairs of panels comes in, so
+ * more than one pair is on screen at a time. SHORT_QUERY, useMediaQuery.ts.
+ */
+@media (max-height: 560px) and (min-width: 768px) {
+  .columns {
+    gap: var(--s-4);
+  }
+}

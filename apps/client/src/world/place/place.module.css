@@ -24,7 +24,7 @@
 .name {
   padding: var(--s-1) var(--s-4);
   border-radius: var(--radius-pill);
-  background: rgb(23 18 51 / 72%);
+  background: color-mix(in srgb, var(--c-night-deep) 72%, transparent);
   color: var(--c-cream);
   font-family: var(--font-display);
   font-size: var(--t-heading);

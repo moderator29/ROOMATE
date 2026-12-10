@@ -18,40 +18,11 @@ pushes, and does the small jobs that fall between the lanes.
 
 ## Running now — 10 December
 
-| Lane | Work                                                                                                                                                                                             | Owns                                                                                           |
-| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------- |
-| A    | **Crowd species.** Put dogs and townsfolk on the street: two head meshes on the raccoon rig we already paid for, species wired through the near tier and the far flipbook atlas, atlas re-baked. | `content/src/city/crowd.ts`, `client/src/world/life/**`, `tools/meshy/**`                      |
-| B    | **Crowd behaviour.** Stop the street being stiff: people who stop for a reason, change pace, stand and talk, queue, give way. Pure sim. Also fixes A-063, the crowd banking on one pavement.     | `sim/src/ai/crowd/**`, new `content/src/city/crowdMotion.ts`, `scene/motionLife.ts`, `gait.ts` |
-
-The two lanes have disjoint file scopes on purpose: A owns what the crowd
-**is**, B owns what it **does**, and neither may touch the other's files.
-`content/src/city/crowd.ts` is lane A's alone, which is why lane B's tuning
-goes in a new file.
-
-### Held by the coordinator, in order
-
-1. **Fog tied to district size.** Agreed with the founder: keep the opened
-   180/560 but derive it from the district's own diagonal (0.64x and 2.0x of
-   280 m, which reproduces today's numbers exactly) so the next, larger
-   district cannot wash out and need hand-tuning again. **Blocked:**
-   `DISTRICT_FOG` lives in `content/src/city/crowd.ts`, which lane A owns.
-   Do it the moment lane A reports.
-2. **Camera upgrade**, including A-066 (at street level some 60% of a
-   390-tall frame is empty tarmac). **Deliberately held** until both lanes
-   land: the camera frames the street, and the street is about to gain dogs,
-   people and motion. Tuning the composition now would be tuning against a
-   picture that is about to change.
-3. **Story mode**, on the founder's instruction, waits for his master prompt
-   and its images. The sim and the copy are built and tested
-   (`docs/design/STORY-MODE.md`); the chip, camera, arc and sound are not,
-   because his images govern them.
-
-------------------------------------------------------------------------- | --------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| 4 | Account screens and the money screens wired to the real economy | `client/src/auth`, `screens/account`, `lib/coin.ts`, `vite.config.ts`, `tests/e2e/account*` |
-| Lanes 5 and 6 have reported and their work is verified and pushed: Market |
-| Row went 58 draws to 35 by day and 60 to 37 by night with its triangle |
-| count unchanged, and a bubble now stops at a measured 64px control rail |
-| rather than at the glass. |
+| Lane | Work | Owns |
+| ---- | -----------------------------------------------------------------------------------------------------------------------Lanes 5 and 6 have reported, and their work is verified and pushed: Market
+Row went 58 draws to 35 by day and 60 to 37 by night with its triangle count
+unchanged, and a bubble now stops at a measured 64px control rail rather than
+at the glass.
 
 Lanes 1 to 3 have reported and their work is landed. The two items at the top
 of the queue below are claimed by lanes 5 and 6 and are being worked now.
@@ -201,6 +172,75 @@ for; nothing can match a reference nobody has seen.
 (rules, consequences, money, bonds), pure and tested, with no 3D or HUD work,
 because a large visual brief is arriving and must not collide with it. Design
 only for everything else above; he rules on scope.
+
+---
+
+## From the founder, 10 December — the master prompt
+
+Four directives and eleven images, sent together. The order attached to them
+is explicit and governs everything below: **finish the two crowd lanes first,
+then take this on fully.** Nothing in this section is started before lanes A
+and B have reported, been verified and been pushed.
+
+**What arrived, and where it now lives**
+
+- Six accessory sheets, a hundred objects in all — `docs/refs/accessories/`,
+  with a README naming each sheet's socket and its production route.
+- Three identity boards (menu, creator, four-screen board) —
+  `docs/refs/identity/`, with what we take from each and what we do not.
+- Two screenshots of his own deployed build at 20:12 —
+  `docs/refs/current-build/`. These are the honest baseline.
+
+**The rulings are already recorded** in `DECISIONS.md`, dated 10 December: the
+slogan and what it has to mean in play; purple and gold is the interface while
+green stays the flat; barefoot by default; an accessory is a 3D object or it
+does not ship; prove the attachment pipeline on three items before producing a
+hundred; first-visit rewards are per player and per location; two lanes; the
+twelve destination names stand; the emoji in the shipped screens are a rule
+break. Those are settled. Nobody re-opens them.
+
+**The required first action is an audit, not code.** His own words: "Before
+coding, inspect the current project and both attached screenshots," and then
+nineteen numbered questions. The coordinator does that audit itself, in the
+repository, and reports it to him before either lane is briefed. A plan built
+on a guess about what already exists would waste both lanes.
+
+**The lanes, once the crowd work lands.** His section 22 names them, and they
+keep the disjoint-scope rule that has been working:
+
+| Lane | Becomes                                                                                                                                                                                   | Owns                                                                                                             |
+| ---- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| A    | **World and gameplay.** Attachment sockets on the rig, wearables as real geometry, the equipment model, camera and character framing, location interiors and what there is to do in them. | `packages/world/**`, `packages/sim/**`, `apps/client/src/scene/**`, `apps/client/src/world/**`, `tools/meshy/**` |
+| B    | **Frontend and experience.** Main menu, creator, wardrobe, pause hub, location selector and map, back navigation, the identity system, UI motion.                                         | `apps/client/src/hud/**`, `screens/**`, `state/**`, `apps/client/src/ui/**`                                      |
+
+They meet at one place on purpose: the **equipment model** — what a raccoon
+owns and what it is wearing. That is one record, written once in
+`packages/shared`, agreed before either lane builds on it, because his
+directive is explicit that the creator and the wardrobe must not become two
+systems. The coordinator writes that contract between the audit and the brief.
+
+**The milestone he named, and it is the right one.** Not a feature count: one
+journey, end to end, that feels good.
+
+> open the game → enter the world → customise the raccoon → save an outfit →
+> explore a destination → earn money → visit a shop → buy something → equip it
+> → return home → see it on the raccoon in the actual world
+
+Every piece of work in this section earns its place by moving that journey
+forward. Anything that does not is a future opportunity, not a task.
+
+**What is held back on purpose**
+
+- **Meshy.** No wearable credits are spent until one cap, one pair of glasses
+  and one backpack have been through the whole attachment route. The sheets
+  are mostly reusable meshes and materials, not a hundred generations.
+- **Portrait.** Both of his screenshots are upright, which A-067 says nothing
+  was designed for. Designing an upright layout is a scope decision and waits
+  for his ruling; it is not smuggled in under "responsive".
+- **Story mode.** Its sim and copy are built and tested. Its chip, camera, arc
+  and sound were waiting on this prompt and are now unblocked — they belong to
+  lane B, after the audit, and its sound work waits on the sound brief he said
+  is still coming.
 
 ---
 

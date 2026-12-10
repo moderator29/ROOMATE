@@ -12,7 +12,7 @@
  * hash, so a replay draws the same street.
  */
 
-import { CROWD } from '@roomate/content';
+import { CROWD, CROWD_MOTION } from '@roomate/content';
 import { outOfBlocks, type CrowdBlock } from './ground.js';
 import type { CrowdPerson } from './crowd.js';
 
@@ -31,11 +31,36 @@ interface Spot {
   z: number;
   facing: number;
   readonly fixed: boolean;
+  /**
+   * Who holds their line when two people meet. Higher holds.
+   *
+   * People do not share a shove equally. Somebody standing still is
+   * standing there for a reason — looking in a window, waiting at a kerb —
+   * and does not shuffle out of the way; between two walkers the one
+   * getting on with it keeps their line and the slower one steps round.
+   * Shared evenly, which is what this was, a narrow point came out as two
+   * people both sidestepping, which is the shuffle the founder's note
+   * calls stiff.
+   */
+  readonly hold: number;
 }
 
 /** Whether a person keeps the spot they were given: a keeper behind a counter, someone seated. */
 function isFixed(person: CrowdPerson): boolean {
   return person.id.startsWith('keeper-') || person.activity === 'sitting';
+}
+
+/**
+ * How firmly this person holds their line when somebody walks into them.
+ *
+ * Standing still beats walking, and a brisker walk beats a slower one. A
+ * queue holds too, because a queue that gives way is not a queue.
+ */
+function holdOf(person: CrowdPerson): number {
+  if (person.speed < CROWD.spacing.stillSpeedMps || person.activity === 'queuing') {
+    return Number.POSITIVE_INFINITY;
+  }
+  return person.speed;
 }
 
 function standingStill(person: CrowdPerson): boolean {
@@ -56,6 +81,7 @@ export function spaceOut(
     z: p.z,
     facing: p.facing,
     fixed: isFixed(p),
+    hold: holdOf(p),
   }));
   const gap2 = minGapMetres * minGapMetres;
 
@@ -90,9 +116,14 @@ export function spaceOut(
           dz = ux * Math.sin(skew) + uz * Math.cos(skew);
         }
         const push = minGapMetres - d;
-        /* A fixed person does not move; the other takes the whole push. */
+        /*
+         * Somebody gives way, rather than both shuffling. A fixed person
+         * never moves; otherwise whoever holds their line less takes the
+         * whole step aside, and two people with equal claim share it —
+         * which is the only case where both of them move.
+         */
         if (a.fixed && b.fixed) continue;
-        const shareA = a.fixed ? 0 : b.fixed ? 1 : 0.5;
+        const shareA = a.fixed ? 0 : b.fixed || a.hold < b.hold ? 1 : b.hold < a.hold ? 0 : 0.5;
         const shareB = 1 - shareA;
         a.x -= dx * push * shareA;
         a.z -= dz * push * shareA;
@@ -156,6 +187,7 @@ export function easeSpread(
   spaced: readonly CrowdPerson[],
   previous: Readonly<Record<string, SpreadOffset>>,
   dtSeconds: number,
+  blocks?: readonly CrowdBlock[],
 ): { people: CrowdPerson[]; spread: Record<string, SpreadOffset> } {
   const most = CROWD.spacing.easeMetresPerSecond * Math.max(0, dtSeconds);
   const spread: Record<string, SpreadOffset> = {};
@@ -174,5 +206,90 @@ export function easeSpread(
     if (offset.x !== 0 || offset.z !== 0) spread[person.id] = offset;
     return { ...person, x: plan.x + offset.x, z: plan.z + offset.z };
   });
-  return { people, spread };
+  return keepApart(people, planned, spread, blocks);
+}
+
+/**
+ * The last word: two bodies, not one.
+ *
+ * Everything above is a preference opened gently. This is a body, and it is
+ * applied at once however fast anybody is walking, because the gentle
+ * version has a hole in it: nine tenths of a metre a second is a centimetre
+ * and a half of separation per frame, and two people walking towards each
+ * other close four times faster than that. Measured over the district at one
+ * in the afternoon, the closest pair on the street was **zero metres apart**.
+ *
+ * Give way applies here too, so what a player sees at a narrow point is one
+ * person stepping round another rather than two bodies merging and parting.
+ * The push is folded back into the stored offset, so the next frame starts
+ * from where this one ended rather than fighting it.
+ */
+function keepApart(
+  people: readonly CrowdPerson[],
+  planned: readonly CrowdPerson[],
+  spread: Record<string, SpreadOffset>,
+  blocks: readonly CrowdBlock[] | undefined,
+): { people: CrowdPerson[]; spread: Record<string, SpreadOffset> } {
+  const body = CROWD_MOTION.bodyMetres;
+  const body2 = body * body;
+  const spots = people.map((person) => ({
+    x: person.x,
+    z: person.z,
+    fixed: isFixed(person),
+    hold: holdOf(person),
+  }));
+  const separate = (): boolean => {
+    let touched = false;
+    for (let i = 0; i < spots.length; i += 1) {
+      const a = spots[i];
+      if (a === undefined) continue;
+      for (let j = i + 1; j < spots.length; j += 1) {
+        const b = spots[j];
+        if (b === undefined) continue;
+        const dx = b.x - a.x;
+        const dz = b.z - a.z;
+        const d2 = dx * dx + dz * dz;
+        if (d2 >= body2) continue;
+        if (a.fixed && b.fixed) continue;
+        touched = true;
+        const d = Math.sqrt(d2);
+        /* Dead on top of one another: part along a direction of their own. */
+        const turn = d < 1e-4 ? wobble(people[j]?.id ?? '') * Math.PI * 2 : 0;
+        const ux = d < 1e-4 ? Math.sin(turn) : dx / d;
+        const uz = d < 1e-4 ? Math.cos(turn) : dz / d;
+        const push = body - d;
+        const shareA = a.fixed ? 0 : b.fixed || a.hold < b.hold ? 1 : b.hold < a.hold ? 0 : 0.5;
+        a.x -= ux * push * shareA;
+        a.z -= uz * push * shareA;
+        b.x += ux * push * (1 - shareA);
+        b.z += uz * push * (1 - shareA);
+      }
+    }
+    return touched;
+  };
+  for (let pass = 0; pass < CROWD.spacing.passes; pass += 1) {
+    if (!separate()) break;
+    for (const spot of spots) {
+      if (spot.fixed) continue;
+      const clear = outOfBlocks(blocks, spot.x, spot.z);
+      spot.x = clear.x;
+      spot.z = clear.z;
+    }
+  }
+  /*
+   * Separation has the last word over the stalls, not the other way round.
+   * Clearing a block afterwards can put two people back on the same metre
+   * of a counter's face, and a body ten centimetres inside a stall is a
+   * smaller lie than two heads in the same place.
+   */
+  separate();
+  const out = people.map((person, i) => {
+    const spot = spots[i];
+    const plan = planned[i];
+    if (spot === undefined || plan === undefined) return person;
+    if (spot.x === person.x && spot.z === person.z) return person;
+    spread[person.id] = { x: spot.x - plan.x, z: spot.z - plan.z };
+    return { ...person, x: spot.x, z: spot.z };
+  });
+  return { people: out, spread };
 }

@@ -214,18 +214,31 @@ export function nearestPointOn(way: CrowdWay, x: number, z: number): number {
 }
 
 /**
- * The shorter way round a ring, from one point index to another.
+ * The `count` points of a ring nearest a position, nearest first.
  *
- * Deterministic to the last tie: an exact half-ring always goes forwards, so
- * two machines never walk the same person round opposite sides of a block.
+ * Where a person leaves one pavement for another. There was only ever one
+ * answer to that — the single nearest point — so every citizen making the
+ * same journey left their own pavement at the same metre and walked the
+ * same arc, which is how a district ends up with crowded pavements and bare
+ * ones. A handful of candidates is a street where people cross where it
+ * suits them. Ties take the lower index, so the list is the same on every
+ * machine.
  */
-export function arcPath(way: CrowdWay, from: number, to: number): readonly Point[] {
+export function nearestPointsOn(
+  way: CrowdWay,
+  x: number,
+  z: number,
+  count: number,
+): readonly number[] {
+  const ranked = way.points
+    .map((point, index) => ({ index, distance: Math.hypot(point.x - x, point.z - z) }))
+    .sort((a, b) => (a.distance === b.distance ? a.index - b.index : a.distance - b.distance));
+  return ranked.slice(0, Math.max(1, count)).map((entry) => entry.index);
+}
+
+/** One way round a ring, from one point index to another, in a given direction. */
+function arcOneWay(way: CrowdWay, from: number, step: 1 | -1, steps: number): readonly Point[] {
   const count = way.points.length;
-  if (count === 0) return [];
-  const forwards = (to - from + count) % count;
-  const backwards = (from - to + count) % count;
-  const step = forwards <= backwards ? 1 : -1;
-  const steps = forwards <= backwards ? forwards : backwards;
   const out: Point[] = [];
   for (let i = 0; i <= steps; i += 1) {
     const point = way.points[(from + step * i + count * (steps + 1)) % count];
@@ -235,15 +248,68 @@ export function arcPath(way: CrowdWay, from: number, to: number): readonly Point
 }
 
 /**
+ * A way round a ring, from one point index to another.
+ *
+ * The shorter way by default. Deterministic to the last tie: an exact
+ * half-ring always goes forwards, so two machines never walk the same person
+ * round opposite sides of a block.
+ *
+ * `longWayMaxExtraMetres` is the other side of the block, for whoever asks
+ * for it: people do not all walk the same side of a block, and when every
+ * walk between two places took the same arc, two of the district's twelve
+ * pavements carried fifty-nine per cent of all the walking on it. Bounded,
+ * and bounded in metres rather than in points, because the long way round a
+ * big block is not a scenic route — it is somebody who has lost their mind.
+ * Given nothing, or given a detour that costs more than the bound, the
+ * answer is the short way, exactly as before.
+ */
+export function arcPath(
+  way: CrowdWay,
+  from: number,
+  to: number,
+  longWayMaxExtraMetres?: number,
+): readonly Point[] {
+  const count = way.points.length;
+  if (count === 0) return [];
+  const forwards = (to - from + count) % count;
+  const backwards = (from - to + count) % count;
+  const shortStep: 1 | -1 = forwards <= backwards ? 1 : -1;
+  const shortSteps = forwards <= backwards ? forwards : backwards;
+  const short = arcOneWay(way, from, shortStep, shortSteps);
+  if (longWayMaxExtraMetres === undefined) return short;
+
+  const long = arcOneWay(way, from, shortStep === 1 ? -1 : 1, count - shortSteps);
+  const extra = pathLength(long) - pathLength(short);
+  return extra >= 0 && extra <= longWayMaxExtraMetres ? long : short;
+}
+
+/**
  * A walk from one station to another: along the pavement, across the road at
  * the narrowest point, along the next pavement. Three segments at most, which
  * is what a person on a grid of streets actually does, and cheap enough to
  * build once for every citizen's whole day.
  */
+/**
+ * One person's own way of walking a route, rather than everybody's.
+ *
+ * Two numbers, both already rolled by whoever asks: which of the candidate
+ * crossings they use, and whether they go the long way round a block. Given
+ * nothing, the route is the one plain shortest line it always was, which is
+ * what keeps this file free of dice.
+ */
+export interface RouteVariation {
+  /** Which candidate crossing to take. Taken modulo how many there are. */
+  readonly crossing: number;
+  readonly crossingChoices: number;
+  readonly longWay: boolean;
+  readonly longWayMaxExtraMetres: number;
+}
+
 export function routeBetween(
   ground: CrowdGround,
   from: CrowdStation,
   to: CrowdStation,
+  variation?: RouteVariation,
 ): readonly Point[] {
   const fromWay = ground.ways[from.way];
   const toWay = ground.ways[to.way];
@@ -256,15 +322,28 @@ export function routeBetween(
 
   const start: Point = { x: from.x, z: from.z };
   const end: Point = { x: to.x, z: to.z };
+  const longWay =
+    variation !== undefined && variation.longWay ? variation.longWayMaxExtraMetres : undefined;
 
   if (from.way === to.way) {
-    return [start, ...arcPath(fromWay, from.at, to.at), end];
+    return [start, ...arcPath(fromWay, from.at, to.at, longWay), end];
   }
 
-  // Cross where the two pavements come nearest each other, so the crossing
-  // reads as a crossing rather than a walk through a building.
-  const leaveAt = nearestPointOn(fromWay, to.x, to.z);
+  // Cross where the two pavements come near each other, so the crossing
+  // reads as a crossing rather than a walk through a building — but not all
+  // at the same metre, which is what `RouteVariation` is for.
+  const candidates =
+    variation === undefined
+      ? [nearestPointOn(fromWay, to.x, to.z)]
+      : nearestPointsOn(fromWay, to.x, to.z, variation.crossingChoices);
+  const picked = Math.abs(variation?.crossing ?? 0) % candidates.length;
+  const leaveAt = candidates[picked] ?? nearestPointOn(fromWay, to.x, to.z);
   const leave = fromWay.points[leaveAt];
   const joinAt = leave === undefined ? to.at : nearestPointOn(toWay, leave.x, leave.z);
-  return [start, ...arcPath(fromWay, from.at, leaveAt), ...arcPath(toWay, joinAt, to.at), end];
+  return [
+    start,
+    ...arcPath(fromWay, from.at, leaveAt, longWay),
+    ...arcPath(toWay, joinAt, to.at, longWay),
+    end,
+  ];
 }

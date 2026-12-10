@@ -14,7 +14,14 @@
  * "ten at night until six" means one thing in ROOMATE.
  */
 
-import { CLOCK, CROWD, CROWD_DENSITY_BY_HOUR, type StopKind } from '@roomate/content';
+import {
+  CLOCK,
+  CROWD,
+  CROWD_DENSITY_BY_HOUR,
+  CROWD_MOTION,
+  type PauseReason,
+  type StopKind,
+} from '@roomate/content';
 import { clockHour, type SimClock } from '../../clock/clock.js';
 import { createRng, nextRandom, seedFromString } from '../../core/rng.js';
 import type { Citizen } from './citizens.js';
@@ -25,7 +32,9 @@ import {
   type CrowdGround,
   type CrowdStation,
   type PathPose,
+  type RouteVariation,
 } from './ground.js';
+import { emptyWalkPlan, planWalk, walkAt, type WalkPlan } from './errands.js';
 import { coversWrapping } from '../schedule.js';
 import type { Point } from '../navigate.js';
 
@@ -53,12 +62,32 @@ export interface RoutineSpan {
   readonly path: readonly Point[];
   readonly length: number;
   /**
+   * The pace this leg demands, in metres a second: its length over its own
+   * window.
+   *
+   * Kept because some legs demand a pace nobody walks at. A role's stops
+   * are nudged by up to an hour of this person's own lateness and then
+   * re-sorted, so two of them can land a few minutes apart with a route
+   * across the district between them — and a third of the district's legs
+   * came out over 1.65 metres a second, the worst of them at 13.7. Nobody
+   * walks those legs: `isOutdoors` keeps them off the street rather than
+   * sliding somebody down a pavement at a sprint under a walk cycle.
+   */
+  readonly pace: number;
+  /**
    * A circle that holds the whole span. The tier test uses it to answer
    * "could this person possibly be near?" without walking the path, which
    * is what keeps the far tier free.
    */
   readonly centre: Point;
   readonly radius: number;
+  /**
+   * How this walk is actually walked: the pace it changes at, where they
+   * stop and why (`errands.ts`). Built once with the day rather than at the
+   * tick, which is what keeps a walk with a life in it as cheap as the
+   * straight division it replaced.
+   */
+  readonly walk: WalkPlan;
 }
 
 export interface DayPlan {
@@ -86,6 +115,40 @@ function forward(from: number, to: number): number {
  * earlier, and a stop ten minutes after the last one is reached briskly
  * rather than by standing still and arriving anyway.
  */
+/**
+ * This person's own way of walking this leg: where they cross, and whether
+ * they go round the far side of the block. Rolled off their id and the leg,
+ * so it is the same route on every machine and the same route every day.
+ *
+ * Exported so a test can ask what route somebody *would* have walked
+ * without the variation and compare: a route that is longer than the plain
+ * one because its walker crossed further up the street is not the same
+ * thing as one that goes round the far side of a block, and a test that
+ * cannot tell them apart does not guard either.
+ */
+export function routeVariationFor(citizenId: string, index: number): RouteVariation {
+  const { crossingChoices, longWayChance, longWayMaxExtraMetres } = CROWD_MOTION.routing;
+  const roll = nextRandom(createRng(seedFromString(`${citizenId}:route:${index}`)));
+  const second = nextRandom(roll.state);
+  return {
+    crossing: Math.floor(roll.value * crossingChoices),
+    crossingChoices,
+    longWay: second.value < longWayChance,
+    longWayMaxExtraMetres,
+  };
+}
+
+/**
+ * How much time in hand this person has on this leg, as a share of the bare
+ * walk. Zero for somebody leaving exactly when they have to.
+ */
+function slackFor(citizen: Citizen, index: number): number {
+  const { chance, maxShare } = CROWD_MOTION.slack;
+  const roll = nextRandom(createRng(seedFromString(`${citizen.id}:slack:${index}`)));
+  if (roll.value >= chance) return 0;
+  return maxShare * nextRandom(roll.state).value;
+}
+
 export function buildDayPlan(citizen: Citizen, ground: CrowdGround): DayPlan {
   /*
    * The role's hours, moved by this person's own lateness and then by a few
@@ -109,10 +172,24 @@ export function buildDayPlan(citizen: Citizen, ground: CrowdGround): DayPlan {
     const to = citizen.stops[stop.at];
     const arriveMinute = wrap(stop.fromHour * 60);
     const previousArrive = wrap(previous.fromHour * 60);
-    const path = routeBetween(ground, from, to);
+    const path = routeBetween(ground, from, to, routeVariationFor(citizen.id, index));
     const length = pathLength(path);
     const gap = forward(previousArrive, arriveMinute);
-    const walkMinutes = Math.max(0.5, Math.min(length / speed, gap * 0.7));
+    /*
+     * The walk takes the time it needs. What it may not do is eat the whole
+     * gap: a stop nobody is ever standing at is not a stop, so a stay is
+     * kept at the far end and the walk gets the rest.
+     */
+    const { stayMinutes } = CROWD_MOTION.walkWindow;
+    const bare = length / speed;
+    /*
+     * Somebody with a long way to go does not hang about at the stop behind
+     * them: when the route will not fit in the gap less a stay, the stay is
+     * what gives. Only a route that will not fit in the *whole* gap is one
+     * nobody walks, and `isOutdoors` keeps those off the street.
+     */
+    const most = Math.max(0.5, bare > gap - stayMinutes ? gap : gap - stayMinutes);
+    const walkMinutes = Math.max(0.5, Math.min(bare * (1 + slackFor(citizen, index)), most));
 
     spans.push({
       index,
@@ -120,12 +197,14 @@ export function buildDayPlan(citizen: Citizen, ground: CrowdGround): DayPlan {
       kind: stop.at,
       leaveMinute: wrap(arriveMinute - walkMinutes),
       arriveMinute,
+      walk: planWalk(citizen.id, index, path, length, walkMinutes),
       // Filled in below: a stay ends when the next walk begins, not when the
       // next stop is due. Ending it at the next arrival would hide every
       // walk behind the stay in front of it.
       untilMinute: arriveMinute,
       path,
       length,
+      pace: (length / walkMinutes) * (60 / CLOCK.secondsPerSimHour),
       ...boundsOf(path, to),
     });
   });
@@ -138,10 +217,7 @@ export function buildDayPlan(citizen: Citizen, ground: CrowdGround): DayPlan {
 }
 
 /** The smallest circle around a span's path and its stop, near enough. */
-function boundsOf(
-  path: readonly Point[],
-  to: CrowdStation,
-): { centre: Point; radius: number } {
+function boundsOf(path: readonly Point[], to: CrowdStation): { centre: Point; radius: number } {
   const points: readonly Point[] = path.length > 0 ? path : [{ x: to.x, z: to.z }];
   let minX = Number.POSITIVE_INFINITY;
   let maxX = Number.NEGATIVE_INFINITY;
@@ -165,6 +241,21 @@ export interface RoutinePose extends PathPose {
   readonly activity: RoutineActivity;
   /** 0 at the start of what they are doing, 1 at the end of it. */
   readonly through: number;
+  /**
+   * Metres a second, as really covered along the path.
+   *
+   * Derived from the walk plan rather than handed over beside it: the
+   * renderer runs the walk cycle off this number, so a speed that is not
+   * the derivative of the position is a pair of feet skating over the
+   * paving.
+   */
+  readonly speed: number;
+  /**
+   * Why somebody who is on their way somewhere is standing still, or null
+   * because they are not. `docs/FEEL.md`: stillness with a reason reads as
+   * alive, and stillness without one reads as broken.
+   */
+  readonly reason: PauseReason | null;
 }
 
 /**
@@ -181,6 +272,35 @@ function standingOffset(citizen: Citizen, span: RoutineSpan): Point {
 }
 
 /**
+ * Which way somebody is pointing, walking or stopped.
+ *
+ * A figure frozen mid-stride facing straight down the pavement is the whole
+ * complaint, so a stop turns the body to whatever it stopped for: a window
+ * is beside you, a kerb is in front of you, and a person waiting at a door
+ * faces the door. Which side the window is on is this person's own, because
+ * the simulation is not allowed to know which side of a pavement a shopfront
+ * is. `spacing.ts` has the last word and will turn them again if there is
+ * somebody to turn towards — which is how two people who stop at the same
+ * corner end up facing each other.
+ */
+function pausedFacing(
+  citizen: Citizen,
+  span: RoutineSpan,
+  along: number,
+  reason: PauseReason | null,
+  backwards: boolean,
+): number {
+  if (reason === null) return backwards ? along + Math.PI : along;
+  if (reason === 'waiting') return span.to.facing;
+  if (reason === 'window') {
+    const side = citizen.index % 2 === 0 ? 1 : -1;
+    return along + side * CROWD_MOTION.pause.turnRadians;
+  }
+  /* A kerb and a thing in your hand are both in front of you. */
+  return along;
+}
+
+/**
  * The span a citizen is inside at this minute, and whether they are walking
  * it or standing at the end of it. A handful of comparisons: this is all the
  * far tier ever pays.
@@ -192,7 +312,8 @@ export function spanAt(
   const minute = wrap(minuteOfDay);
   for (const span of plan.spans) {
     if (coversWrapping(span.leaveMinute, span.arriveMinute, minute)) return { span, walking: true };
-    if (coversWrapping(span.arriveMinute, span.untilMinute, minute)) return { span, walking: false };
+    if (coversWrapping(span.arriveMinute, span.untilMinute, minute))
+      return { span, walking: false };
   }
   const first = plan.spans[0];
   return first === undefined ? null : { span: first, walking: false };
@@ -204,13 +325,25 @@ export function poseInSpan(
   span: RoutineSpan,
   walking: boolean,
   minuteOfDay: number,
+  paceScale = 1,
 ): RoutinePose {
   const minute = wrap(minuteOfDay);
   if (walking) {
-    const walked = forward(span.leaveMinute, minute) % DAY;
+    const walked = (forward(span.leaveMinute, minute) % DAY) * Math.max(0.01, paceScale);
     const total = Math.max(0.5, forward(span.leaveMinute, span.arriveMinute));
-    const through = Math.min(1, walked / total);
-    return { ...poseAlong(span.path, through * span.length), span, activity: 'walking', through };
+    const at = walkAt(span.walk, walked);
+    const along = poseAlong(span.path, at.metres);
+    const standing = at.reason !== null;
+    return {
+      x: along.x,
+      z: along.z,
+      facing: pausedFacing(citizen, span, along.facing, at.reason, at.backwards),
+      span,
+      activity: standing ? 'standing' : 'walking',
+      through: Math.min(1, walked / total),
+      speed: at.speedMetresPerSecond * Math.max(0.01, paceScale),
+      reason: at.reason,
+    };
   }
   const offset = standingOffset(citizen, span);
   const stayed = forward(span.arriveMinute, minute);
@@ -223,6 +356,8 @@ export function poseInSpan(
     span,
     activity: inside ? 'inside' : 'standing',
     through: Math.min(1, stayed / total),
+    speed: 0,
+    reason: null,
   };
 }
 
@@ -240,10 +375,21 @@ export function poseAt(citizen: Citizen, plan: DayPlan, clock: SimClock): Routin
       untilMinute: 0,
       path: [],
       length: 0,
+      pace: 0,
       centre: { x: home.x, z: home.z },
       radius: 3,
+      walk: emptyWalkPlan(),
     };
-    return { x: home.x, z: home.z, facing: home.facing, span, activity: 'inside', through: 0 };
+    return {
+      x: home.x,
+      z: home.z,
+      facing: home.facing,
+      span,
+      activity: 'inside',
+      through: 0,
+      speed: 0,
+      reason: null,
+    };
   }
   return poseInSpan(citizen, found.span, found.walking, clock.minuteOfDay);
 }
@@ -276,6 +422,12 @@ export function isOutdoors(
   weatherDensity: number,
 ): boolean {
   if (!walking && !isOutdoorStop(span.kind)) return false;
+  /*
+   * A leg the routine does not leave time to walk is a leg nobody walks:
+   * they are indoors for it, and on the pavement again at the stop. Better
+   * a person who was not out than a person who slid.
+   */
+  if (walking && span.pace > CROWD_MOTION.maxPaceMetresPerSecond) return false;
   const hour = walking
     ? clockHour({ day: clock.day, minuteOfDay: wrap(span.leaveMinute) })
     : clockHour(clock);

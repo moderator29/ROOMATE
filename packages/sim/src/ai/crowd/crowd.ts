@@ -35,6 +35,7 @@ import {
   WORKWEAR,
   getPersonality,
   getWeather,
+  type PauseReason,
   type StopKind,
   type WeatherDef,
   type WeatherId,
@@ -108,6 +109,15 @@ export interface CrowdPerson {
    * travels with the person instead.
    */
   readonly seatY: number | null;
+  /**
+   * Why this person is standing still on their way somewhere, or null.
+   *
+   * `docs/FEEL.md`: stillness with a reason reads as alive and stillness
+   * without one reads as broken. It is what turns the body — a window is
+   * beside you, a kerb is in front of you — and the renderer may show it
+   * however it likes, or not at all.
+   */
+  readonly reason: PauseReason | null;
 }
 
 /** What the far tier is: people per pavement ring, and nobody in particular. */
@@ -300,11 +310,13 @@ function stationNear(
   z: number,
   within: number,
   minuteOfDay: number,
+  skip?: ReadonlySet<string | null>,
 ): CrowdStation | undefined {
   let best: CrowdStation | undefined;
   let bestDistance = within;
   for (const station of ground.stations) {
     if (station.kind !== kind) continue;
+    if (skip !== undefined && skip.has(station.id)) continue;
     if (!stationOpenAt(station, minuteOfDay)) continue;
     const distance = Math.hypot(station.x - x, station.z - z);
     if (distance <= bestDistance) {
@@ -341,7 +353,19 @@ function chooseFor(
 ): { choice: Choice; rng: RngState } {
   const { ground } = state;
   const stall = stationNear(ground, 'market', mind.x, mind.z, CROWD.queue.joinMetres, minuteOfDay);
-  const bench = stationNear(ground, 'green', mind.x, mind.z, CROWD.rest.metres, minuteOfDay);
+  /*
+   * A seat seats one. Two minds could pick the same bench, and a bench is
+   * the one place a person is pinned exactly where they were put — nothing
+   * spaces a sitting figure out — so the pair sat inside each other. Thirty
+   * four overlapping pairs over a minute of the district were this, and
+   * nothing else was.
+   */
+  const taken = new Set(
+    neighbours
+      .filter((other) => other.id !== mind.id && other.activity === 'sitting')
+      .map((other) => other.stationId),
+  );
+  const bench = stationNear(ground, 'green', mind.x, mind.z, CROWD.rest.metres, minuteOfDay, taken);
   const queueLength = stall === undefined ? 0 : (state.queues[stall.id] ?? []).length;
 
   const partner = neighbours.find(
@@ -625,7 +649,13 @@ export function stepCrowd(
       return;
     }
 
-    const pose = poseInSpan(citizen, found.span, found.walking, input.clock.minuteOfDay);
+    const pose = poseInSpan(
+      citizen,
+      found.span,
+      found.walking,
+      input.clock.minuteOfDay,
+      weather.pace,
+    );
     const distance = Math.hypot(pose.x - input.viewer.x, pose.z - input.viewer.z);
     const tier = tierAt(distance, previous);
     if (tier === 'far') {
@@ -726,6 +756,16 @@ export function stepCrowd(
     const candidate = byId.get(mind.id);
     if (candidate === undefined) continue;
     /*
+     * A mind walking its routine stops where the routine stops, and for the
+     * routine's own reason. The mind's own state is left alone: a pause on
+     * the way somewhere is not a decision it made, it is the walk it is
+     * already walking, so it needs no `untilMinute` and nothing to leave.
+     */
+    const pausing =
+      mind.activity === 'walking' &&
+      candidate.pose.reason !== null &&
+      mind.speed < CROWD.spacing.stillSpeedMps;
+    /*
      * Nobody stands inside a stall. A mind walks to a station, a bench or
      * whoever it is talking to, and none of those know what is standing on
      * the pavement between them, so the last word on where a person is
@@ -738,9 +778,9 @@ export function stepCrowd(
       tier: 'near',
       x: clear.x,
       z: clear.z,
-      facing: mind.facing,
+      facing: pausing ? candidate.pose.facing : mind.facing,
       speed: mind.speed,
-      activity: mind.activity,
+      activity: pausing ? 'standing' : mind.activity,
       look: candidate.citizen.look,
       /*
        * Somebody standing in a queue is a customer, whatever their day
@@ -756,6 +796,7 @@ export function stepCrowd(
         mind.activity === 'sitting'
           ? (stationById(state.ground, mind.stationId)?.seatY ?? null)
           : null,
+      reason: pausing ? candidate.pose.reason : null,
     });
   }
   for (const candidate of candidates) {
@@ -769,15 +810,19 @@ export function stepCrowd(
       x: clear.x,
       z: clear.z,
       facing: easing?.facing ?? candidate.pose.facing,
-      speed:
-        candidate.pose.activity === 'walking'
-          ? paceOf(candidate.citizen, candidate.pose, weather.pace)
-          : 0,
+      /*
+       * The pose's own speed, not the person's nominal pace: the walk plan
+       * says how fast this metre of this walk is being covered, and the
+       * renderer runs the walk cycle off it. Handing over a nominal pace
+       * while the position moved at another is what a skate is.
+       */
+      speed: candidate.pose.activity === 'walking' ? candidate.pose.speed : 0,
       activity: candidate.pose.activity === 'walking' ? 'walking' : 'standing',
       look: candidate.citizen.look,
       workwear: workwearFor(candidate.citizen.role, candidate.stop),
       /* The middle tier walks and stands; only a mind sits down. */
       seatY: null,
+      reason: candidate.pose.reason,
     });
   }
 
@@ -826,11 +871,18 @@ export function stepCrowd(
          */
         workwear: WORKWEAR[KEEPER_WORKWEAR],
         seatY: null,
+        reason: null,
       });
     }
   }
 
-  const spaced = easeSpread(people, spaceOut(people, blocks), state.spread, input.dtSeconds);
+  const spaced = easeSpread(
+    people,
+    spaceOut(people, blocks),
+    state.spread,
+    input.dtSeconds,
+    blocks,
+  );
   const snapshot: CrowdSnapshot = {
     people: spaced.people,
     flows: [...flows.entries()]

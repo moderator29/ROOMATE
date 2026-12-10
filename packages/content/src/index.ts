@@ -43,6 +43,7 @@ export * from './world.js';
 export * from './city/places.js';
 export * from './city/market-row.js';
 export * from './city/crowd.js';
+export * from './city/crowdMotion.js';
 export * from './city/market.js';
 export * from './city/keepers.js';
 export * from './city/venues.js';

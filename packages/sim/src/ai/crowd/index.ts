@@ -2,6 +2,7 @@
 
 export * from './ground.js';
 export * from './citizens.js';
+export * from './errands.js';
 export * from './routine.js';
 export * from './weather.js';
 export * from './crowd.js';

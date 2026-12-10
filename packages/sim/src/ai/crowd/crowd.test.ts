@@ -333,21 +333,26 @@ describe('the street is dressed for work', () => {
 
   it('takes the garment off when the person is not at work', () => {
     /*
-     * The same citizen, read at their own working hour and at an hour
-     * their role is somewhere else. If a garment ever became a property of
-     * the person this is the test that would fail.
+     * The same citizen, read at their own working hour and at an hour their
+     * role is somewhere else. If a garment ever became a property of the
+     * person this is the test that would fail.
+     *
+     * Over the whole day rather than over two hours picked by hand: this
+     * street has forty people on it and most of them are indoors most of
+     * the time, so whether one particular citizen happens to be out at both
+     * eleven and seven was luck, and the luck ran out the day the walks
+     * were given a life of their own. The claim is the same claim.
      */
-    const trading = run('dressed', 11, 60).snapshot.people;
-    const evening = run('dressed', 19, 60).snapshot.people;
-    const byId = new Map(evening.map((person) => [person.id, person]));
-    let changed = 0;
-    for (const person of trading) {
-      if (person.workwear === null) continue;
-      const later = byId.get(person.id);
-      if (later === undefined) continue;
-      if (later.workwear === null) changed += 1;
+    const wardrobe = new Map<string, Set<string>>();
+    for (let hour = 0; hour < 24; hour += 1) {
+      for (const person of run('dressed', hour, 30).snapshot.people) {
+        const worn = wardrobe.get(person.id) ?? new Set<string>();
+        worn.add(person.workwear ?? 'own coat');
+        wardrobe.set(person.id, worn);
+      }
     }
-    expect(changed).toBeGreaterThan(0);
+    const changers = [...wardrobe.values()].filter((worn) => worn.size > 1 && worn.has('own coat'));
+    expect(changers.length).toBeGreaterThan(0);
   });
 
   it('takes the apron off whoever is standing in the queue', () => {

@@ -19,6 +19,7 @@ function person(id: string, x: number, z: number, over: Partial<CrowdPerson> = {
     look: { kind: KIND, fur: '#888888', hair: '#444444', coat: '#336699', height: 1, girth: 1 },
     workwear: null,
     seatY: null,
+    reason: null,
     ...over,
   };
 }

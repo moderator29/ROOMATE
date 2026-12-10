@@ -33,14 +33,32 @@ interior has no live reference now, and nobody invents one.
 
 ## Running now — 10 December
 
-| Lane | Work | Owns |
-| ---- | -----------------------------------------------------------------------------------------------------------------------Lanes 5 and 6 have reported, and their work is verified and pushed: Market
-Row went 58 draws to 35 by day and 60 to 37 by night with its triangle count
-unchanged, and a bubble now stops at a measured 64px control rail rather than
-at the glass.
+| Lane | Work                                                                                                                                                                                                                                                     | State                                                                                                                     |
+| ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| A    | **Crowd species.** Dogs and townsfolk on the street: head meshes on the raccoon rig we already paid for, species wired through the near tier and the far flipbook atlas. Owns `content/src/city/crowd.ts`, `client/src/world/life/**`, `tools/meshy/**`. | Running                                                                                                                   |
+| B    | **Crowd behaviour.** A walk is a list of legs, not a division: pace that varies, stops with a reason at the route's corners, give way with precedence, a hard 0.52 m body floor, benches that seat one, and legs nobody could walk no longer walked.     | **Landed, `4b840cf`.** Verified here, not taken on trust: four of its twenty-five mutations re-run independently, all red |
 
-Lanes 1 to 3 have reported and their work is landed. The two items at the top
-of the queue below are claimed by lanes 5 and 6 and are being worked now.
+Lane B's two findings for the founder are filed: **A-063** is re-diagnosed —
+the lopsided pavements are where the stations are, not how the crowd routes —
+and **A-068** is new and his to decide: honest walking costs about a fifth of
+the bodies on the street, and the lever to put them back is one number in
+content.
+
+Lanes 1 to 3, 5 and 6 have reported and their work is landed and pushed.
+
+### Held by the coordinator, in order
+
+1. **Fog tied to district size.** Keep the opened 180/560 but derive it from
+   the district's own diagonal, so a larger district cannot wash out.
+   **Blocked:** `DISTRICT_FOG` lives in `content/src/city/crowd.ts`, which
+   lane A owns. Do it the moment lane A reports.
+2. **Camera upgrade**, including A-066. Held on purpose until both lanes
+   land, because the street's composition is changing under it. Lane B's own
+   proof shot strengthens the case: at 844x390 the player's raccoon is almost
+   unreadable behind a dense crowd.
+3. **Story mode's chip, camera, arc and sound.** Its sim and copy are built
+   and tested; the rest was waiting on the master prompt and is now unblocked,
+   except the sound, which waits on his sound brief.
 
 ---
 

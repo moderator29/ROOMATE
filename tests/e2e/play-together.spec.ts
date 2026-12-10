@@ -207,10 +207,7 @@ test('two players meet on the landing, and in a flat after an invite', async ({
 });
 
 /** The two signed-in browser states, if this run was given them. */
-const coinStates = [
-  process.env['E2E_COIN_STATE_A'] ?? '',
-  process.env['E2E_COIN_STATE_B'] ?? '',
-];
+const coinStates = [process.env['E2E_COIN_STATE_A'] ?? '', process.env['E2E_COIN_STATE_B'] ?? ''];
 
 /**
  * Audit 2026-12-09, finding 28: nothing proved Coin end to end. The server

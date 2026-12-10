@@ -235,7 +235,11 @@ export interface GameState {
    * only by something that really happened to them: today, an approach they
    * answered. The reaction layer draws both.
    */
-  readonly reaction: { readonly actorId: string; readonly mark: EmoteMark; readonly at: number } | null;
+  readonly reaction: {
+    readonly actorId: string;
+    readonly mark: EmoteMark;
+    readonly at: number;
+  } | null;
   /** The roommate within chip reach, with their offers. Null when alone. */
   readonly pair: PairView | null;
   /** The flat's answer to the last item the player tried to use. */

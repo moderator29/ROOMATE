@@ -31,14 +31,14 @@ will need the Railway and Vercel dashboards open, and the Supabase project's
 3. **Railway: paste these variables.** Service > Variables > New Variable,
    one at a time. Names exactly as written:
 
-   | Name                                           | Value                                                                                                                        |
-   | ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-   | `NODE_ENV`                                     | `production`                                                                                                                 |
-   | `ALLOWED_ORIGINS`                              | The game's own address on Vercel, no slash at the end, e.g. `https://roomate.vercel.app`. Several? Separate with commas.     |
+   | Name                                           | Value                                                                                                                                                                    |
+   | ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+   | `NODE_ENV`                                     | `production`                                                                                                                                                             |
+   | `ALLOWED_ORIGINS`                              | The game's own address on Vercel, no slash at the end, e.g. `https://roomate.vercel.app`. Several? Separate with commas.                                                 |
    | `ALLOWED_ORIGIN_PATTERNS`                      | Optional, **previews only**, and ignored while `NODE_ENV` is `production`: `https://roomate-*-yourteam.vercel.app`, with your Vercel team's name. Leave empty if unsure. |
-   | `SUPABASE_URL`                                 | Supabase > Settings > API > Project URL.                                                                                     |
-   | `SUPABASE_ANON_KEY`                            | Supabase > Settings > API > the **anon / publishable** key. **Never the service_role key.**                                  |
-   | `TURN_URL`, `TURN_USERNAME`, `TURN_CREDENTIAL` | Leave unset for now. Live voice works for most players without them; a TURN account later helps players on strict networks.  |
+   | `SUPABASE_URL`                                 | Supabase > Settings > API > Project URL.                                                                                                                                 |
+   | `SUPABASE_ANON_KEY`                            | Supabase > Settings > API > the **anon / publishable** key. **Never the service_role key.**                                                                              |
+   | `TURN_URL`, `TURN_USERNAME`, `TURN_CREDENTIAL` | Leave unset for now. Live voice works for most players without them; a TURN account later helps players on strict networks.                                              |
 
    Railway redeploys by itself after variables change.
 

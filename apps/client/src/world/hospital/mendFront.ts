@@ -214,12 +214,7 @@ export function mendFrontInstances(layout: DistrictLayout): readonly KitInstance
       across,
     ),
     ...[-1, 1].flatMap((face) =>
-      heartOn(
-        { u: bladeU + face * 0.09, y: f.bladeAt, v: bladeV },
-        f.bladeHeart,
-        across,
-        0.06,
-      ),
+      heartOn({ u: bladeU + face * 0.09, y: f.bladeAt, v: bladeV }, f.bladeHeart, across, 0.06),
     ),
   ];
 

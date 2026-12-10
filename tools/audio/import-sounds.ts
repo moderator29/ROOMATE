@@ -279,7 +279,14 @@ const JOBS: readonly Job[] = [
    */
 
   // Beds, by place and hour.
-  { out: 'tone-crickets', pack: 'oculus', from: 'AMBForst_Night_LOOP_01', start: 6, seconds: 14, crossfade: 2 },
+  {
+    out: 'tone-crickets',
+    pack: 'oculus',
+    from: 'AMBForst_Night_LOOP_01',
+    start: 6,
+    seconds: 14,
+    crossfade: 2,
+  },
   {
     out: 'tone-birdsong',
     pack: 'oculus',
@@ -320,12 +327,31 @@ const JOBS: readonly Job[] = [
   { out: 'clock-tick', pack: 'foley', from: 'tick' },
   { out: 'creak', pack: 'oculus', from: 'WOODFric_CreaksCreepy_OS_01', seconds: 2.5, gain: 0.7 },
   { out: 'pipe-knock', pack: 'oculus', from: 'MACHInd_Hydraulic_OS_01', seconds: 2, gain: 0.6 },
-  { out: 'neighbour-laugh', pack: 'oculus', from: 'VOXLaff_Female01Laugh_OS_02', muffle: 800, gain: 1.4 },
-  { out: 'neighbour-talk', pack: 'oculus', from: 'VOXLaff_Male01Laugh_OS_01', muffle: 700, gain: 1.4 },
+  {
+    out: 'neighbour-laugh',
+    pack: 'oculus',
+    from: 'VOXLaff_Female01Laugh_OS_02',
+    muffle: 800,
+    gain: 1.4,
+  },
+  {
+    out: 'neighbour-talk',
+    pack: 'oculus',
+    from: 'VOXLaff_Male01Laugh_OS_01',
+    muffle: 700,
+    gain: 1.4,
+  },
   { out: 'kettle-click', pack: 'oculus', from: 'METLHndl_ElectricBoxOpen_OS_01', gain: 0.6 },
 
   // The street.
-  { out: 'car-pass', pack: 'oculus', from: 'VEHCar_CarStartRunStop_OS_01', start: 1, seconds: 4, gain: 0.5 },
+  {
+    out: 'car-pass',
+    pack: 'oculus',
+    from: 'VEHCar_CarStartRunStop_OS_01',
+    start: 1,
+    seconds: 4,
+    gain: 0.5,
+  },
   { out: 'car-door', pack: 'oculus', from: 'VEHDoor_CarDoorClose_OS_01', gain: 0.45 },
   { out: 'tram-pass', pack: 'oculus', from: 'TRNElec_TrainPassby_OS_01', seconds: 6, gain: 0.45 },
   { out: 'bird-1', pack: 'oculus', from: 'AMBForst_ForestBirds_OS_01', seconds: 3, gain: 0.6 },
@@ -335,7 +361,14 @@ const JOBS: readonly Job[] = [
   { out: 'dog-2', pack: 'oculus', from: 'ANMLDog_DogBark_OS_02', gain: 0.4 },
   { out: 'wind-gust', pack: 'foley', from: 'wind', start: 2, seconds: 4 },
   { out: 'leaves', pack: 'oculus', from: 'VEGELeaf_MovementThroughBushes_OS_02', gain: 0.5 },
-  { out: 'works', pack: 'oculus', from: 'TOOLPowr_PowerTool_OS_03', seconds: 3, muffle: 1800, gain: 0.5 },
+  {
+    out: 'works',
+    pack: 'oculus',
+    from: 'TOOLPowr_PowerTool_OS_03',
+    seconds: 3,
+    muffle: 1800,
+    gain: 0.5,
+  },
 
   // The market.
   { out: 'crate', pack: 'oculus', from: 'WOODImpt_LargeWoodDrop_OS_01', gain: 0.4 },

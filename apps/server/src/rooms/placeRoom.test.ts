@@ -49,7 +49,10 @@ const fakeSupabase: Fetcher = (url, init) => {
     if (token === TOKEN_B) return Promise.resolve(Response.json({ id: PROFILE_B }));
     return Promise.resolve(Response.json({ message: 'bad jwt' }, { status: 401 }));
   }
-  const body = JSON.parse(typeof init.body === 'string' ? init.body : '{}') as { to_profile: string; amount_minor: number };
+  const body = JSON.parse(typeof init.body === 'string' ? init.body : '{}') as {
+    to_profile: string;
+    amount_minor: number;
+  };
   moved.push({ token, to: body.to_profile, amount: body.amount_minor });
   return Promise.resolve(Response.json(10_000 - body.amount_minor));
 };
@@ -219,7 +222,14 @@ describe('poses', () => {
 
     // Nonsense is dropped whole, not half-applied.
     a.room.send(PRESENCE_MESSAGE.pose, { seq: 2, x: 'far', z: 0, facing: 0, speed: 0 });
-    a.room.send(PRESENCE_MESSAGE.pose, { seq: 3, x: 11, z: 20, facing: 0, speed: 0, teleport: true });
+    a.room.send(PRESENCE_MESSAGE.pose, {
+      seq: 3,
+      x: 11,
+      z: 20,
+      facing: 0,
+      speed: 0,
+      teleport: true,
+    });
     await settle(300);
     expect(playersOf(b.room).get(a.room.sessionId)?.x).toBe(x);
     await a.room.leave();
@@ -387,9 +397,7 @@ describe('live voice on a street', () => {
     await settle();
 
     expect(far.signals).toEqual([]);
-    expect(beside.signals).toEqual([
-      { from: near.room.sessionId, kind: 'offer', data: 'v=0' },
-    ]);
+    expect(beside.signals).toEqual([{ from: near.room.sessionId, kind: 'offer', data: 'v=0' }]);
 
     for (const one of [near, far, beside]) await one.room.leave();
   });

@@ -168,7 +168,8 @@ export class LiveVoice {
        * of the other mic can be a patch behind the offer that just arrived.
        */
       const mine = selfId < id;
-      const ownReason = muted.includes(id) || !present.has(id) || !this.#enabled || this.#mic === null;
+      const ownReason =
+        muted.includes(id) || !present.has(id) || !this.#enabled || this.#mic === null;
       if (mine || ownReason) this.#hangUp(id, true);
     }
     for (const id of wanted) {

@@ -192,10 +192,7 @@ export const ROOMMATE_CONFRONT = {
   minDaysBetween: 2,
 } as const;
 
-export const CONFRONTATIONS: readonly ConfrontationDef[] = [
-  EVICTION_NOTICE,
-  PIZZA_CONFRONTATION,
-];
+export const CONFRONTATIONS: readonly ConfrontationDef[] = [EVICTION_NOTICE, PIZZA_CONFRONTATION];
 
 export function confrontation(id: string): ConfrontationDef | undefined {
   return CONFRONTATIONS.find((def) => def.id === id);

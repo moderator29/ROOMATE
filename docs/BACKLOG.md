@@ -38,20 +38,20 @@ superseded, not here.
 
 **Key.** `P0` broken for players, or the founder's explicit ask. `P1`
 important. `P2` nice. Size: `S` under a day, `M` a few days, `L` a week or
-more. *Awaiting yes* means an idea that changes scope or what the founder sees
+more. _Awaiting yes_ means an idea that changes scope or what the founder sees
 (CLAUDE.md §4). It is not to be built until he says yes.
 
 ## Totals
 
-| Section | Open items | P0 | P1 | P2 |
-|---|---|---|---|---|
-| A. Frontend and design | 60 | 13 | 24 | 23 |
-| B. Backend and database | 40 | 5 | 17 | 18 |
-| C. Features from suggestions | 102 | 7 | 26 | 69 |
-| D. Waiting on the founder | 20 | 9 | 8 | 3 |
-| **All open** | **222** | **34** | **75** | **113** |
+| Section                      | Open items | P0     | P1     | P2      |
+| ---------------------------- | ---------- | ------ | ------ | ------- |
+| A. Frontend and design       | 60         | 13     | 24     | 23      |
+| B. Backend and database      | 40         | 5      | 17     | 18      |
+| C. Features from suggestions | 102        | 7      | 26     | 69      |
+| D. Waiting on the founder    | 20         | 9      | 8      | 3       |
+| **All open**                 | **222**    | **34** | **75** | **113** |
 
-- **Ideas awaiting a yes** (in C, marked *awaiting yes*): **78**. The other 24
+- **Ideas awaiting a yes** (in C, marked _awaiting yes_): **78**. The other 24
   in C are the founder's own asks, approved scope, or plain wiring of built
   systems.
 - **Closed on review** (appendix): **127 entries**, covering about 300 source
@@ -168,7 +168,7 @@ multiplayer, deploy, security, performance budgets and test infrastructure.
 - [ ] **B-018** · P1 · S · Install a check on real devices: the installed PWA on a phone and a tablet reaches the landscape layouts. — `public/manifest` — TODO l.1542
 - [ ] **B-019** · P1 · S · Confirm the audit's claims on the life economy against the code: a silently forgiven bill, a quadratic bond, burden billing, the player offered to themselves. — `packages/sim/src/life/` — TODO l.3209
 - [ ] **B-020** · P1 · S · Write the glyph guard and the dated `DECISIONS.md` line once D-012 is decided. — `tools/guards/` — QUEUE 9; OPEN-DECISIONS A1
-- [ ] **B-021** · P1 · S · Moderation word list: a maintained server-side list per language (or a moderation API) behind the same `carriesBlocked`. *Awaiting a source choice.* — `apps/server/src/rooms/chat.ts`, `chatFilter.ts` — IDEAS "chat and voice" 1
+- [ ] **B-021** · P1 · S · Moderation word list: a maintained server-side list per language (or a moderation API) behind the same `carriesBlocked`. _Awaiting a source choice._ — `apps/server/src/rooms/chat.ts`, `chatFilter.ts` — IDEAS "chat and voice" 1
 - [ ] **B-022** · P1 · S · Live voice over a TURN relay with short-lived credentials minted by the server, once D-005 gives an account. — `apps/server`, `net/voice` — HANDOFF §7.5; IDEAS "chat and voice" 2
 
 ### P2
@@ -198,7 +198,7 @@ multiplayer, deploy, security, performance budgets and test infrastructure.
 
 Every idea in `IDEAS.md` not yet built, plus gameplay systems, content and the
 city expansion. Each item is the founder's own ask or approved (P0/P1 as
-marked), or *awaiting yes*.
+marked), or _awaiting yes_.
 
 ### C1. The city, real (founder's ask, 9 Dec — plan it as a gate and show him first)
 
@@ -209,119 +209,119 @@ marked), or *awaiting yes*.
 - [ ] **C-005** · P0 · L · **A second district** with a **school** (school kit: no baked words, no real-continent globe), a **park** and **bus stops** on the Loop. — `packages/world`, `packages/content/src/city/` — HANDOFF §3 #15; TODO l.2471; 00-SHEET-REVIEW school
 - [ ] **C-006** · P0 · M · **Public office** (public-office kit: blank signs, no pillared emblem). Its first job is to **issue a paper**: the document data exists and nothing issues one. — `packages/content/src/city/`, `screens/PapersScreen.tsx` — HANDOFF §3 #15; IDEAS "wallet and profile" papers as the gate
 - [ ] **C-007** · P0 · M · The other life places that still have nowhere to walk: club, lecture hall, watchhouse (the Mend is done). Names are our own inventions, international. — `city/places.ts` — TODO l.2980, l.3203, l.3489, l.3781
-- [ ] **C-008** · P1 · M · The 22 regulars in `places.json` waiting on venues (bank, library, gym, salon, depot). A station with a venue behind it grows a keeper on its own. *Awaiting yes.* — TODO l.4440; IDEAS "Lane S second pass" 3
-- [ ] **C-009** · P1 · M · A late venue so the night street is not empty (every venue but the corner shop shuts). Pairs with "a night at The Long Night": stage lights at nine, raccoons drift in, jukebox, a queue at the pool table. *Awaiting yes.* — TODO l.5240; IDEAS "Market Row" 1, 90
-- [ ] **C-010** · P1 · S · Venue props become furniture: `sit` on banquette, armchair, beanbag, bar stool, park bench, picnic table; `play` on pool, foosball and darts with a short loop and a score; `order` at the bar. *Approved scope* (content against existing machinery). — `packages/content/src/interactions.ts` — TODO l.5290; IDEAS 91
-- [ ] **C-011** · P1 · S · Fairlight Square as the meeting point: the roommate who is out is "at the square", jobs post there, and the bandstand runs something on the hour. People sit where the camera can see them. *Awaiting yes.* — TODO l.5244, l.5297; IDEAS 92, "Market Row" 2
-- [ ] **C-012** · P2 · M · A weekly market day on the square: six stalls, a crowd, slightly better prices. *Awaiting yes.* — IDEAS 93
-- [ ] **C-013** · P2 · S · The arch is the square's entrance, with a small camera ease as you pass under. *Awaiting yes.* — IDEAS 94
-- [ ] **C-014** · P2 · M · The crossing gets a reason to be crossed; traffic marks the right of way it already has. *Awaiting yes.* — IDEAS "Market Row" 5, "traffic" right of way
-- [ ] **C-015** · P2 · L · Airport, hotel and inter-city travel, designed in `docs/world/SCHEMA.md` §9. *Awaiting yes.* — TODO l.2217, l.2472
-- [ ] **C-016** · P2 · M · The block cut open: a glazed lift shaft the full height, homes that disagree (a piano in 3A, a bath under 3C's window), and a double-height lobby with a mezzanine. *Awaiting yes.* — TODO l.3734, l.3837, l.4196, l.4202; IDEAS "buildings floor by floor" 1–3
-- [ ] **C-017** · P2 · S · Post in the pigeonholes as the building's recurring errand. *Awaiting yes.* — IDEAS "Lane H" 4, "buildings floor by floor" 5
+- [ ] **C-008** · P1 · M · The 22 regulars in `places.json` waiting on venues (bank, library, gym, salon, depot). A station with a venue behind it grows a keeper on its own. _Awaiting yes._ — TODO l.4440; IDEAS "Lane S second pass" 3
+- [ ] **C-009** · P1 · M · A late venue so the night street is not empty (every venue but the corner shop shuts). Pairs with "a night at The Long Night": stage lights at nine, raccoons drift in, jukebox, a queue at the pool table. _Awaiting yes._ — TODO l.5240; IDEAS "Market Row" 1, 90
+- [ ] **C-010** · P1 · S · Venue props become furniture: `sit` on banquette, armchair, beanbag, bar stool, park bench, picnic table; `play` on pool, foosball and darts with a short loop and a score; `order` at the bar. _Approved scope_ (content against existing machinery). — `packages/content/src/interactions.ts` — TODO l.5290; IDEAS 91
+- [ ] **C-011** · P1 · S · Fairlight Square as the meeting point: the roommate who is out is "at the square", jobs post there, and the bandstand runs something on the hour. People sit where the camera can see them. _Awaiting yes._ — TODO l.5244, l.5297; IDEAS 92, "Market Row" 2
+- [ ] **C-012** · P2 · M · A weekly market day on the square: six stalls, a crowd, slightly better prices. _Awaiting yes._ — IDEAS 93
+- [ ] **C-013** · P2 · S · The arch is the square's entrance, with a small camera ease as you pass under. _Awaiting yes._ — IDEAS 94
+- [ ] **C-014** · P2 · M · The crossing gets a reason to be crossed; traffic marks the right of way it already has. _Awaiting yes._ — IDEAS "Market Row" 5, "traffic" right of way
+- [ ] **C-015** · P2 · L · Airport, hotel and inter-city travel, designed in `docs/world/SCHEMA.md` §9. _Awaiting yes._ — TODO l.2217, l.2472
+- [ ] **C-016** · P2 · M · The block cut open: a glazed lift shaft the full height, homes that disagree (a piano in 3A, a bath under 3C's window), and a double-height lobby with a mezzanine. _Awaiting yes._ — TODO l.3734, l.3837, l.4196, l.4202; IDEAS "buildings floor by floor" 1–3
+- [ ] **C-017** · P2 · S · Post in the pigeonholes as the building's recurring errand. _Awaiting yes._ — IDEAS "Lane H" 4, "buildings floor by floor" 5
 
 ### C2. Social, roommates and people
 
-- [ ] **C-018** · P1 · M · A want on every roommate, shown on the roster, so the cast reads as people with something on their mind and the chips have somewhere to point. *Awaiting yes.* — IDEAS 101; TODO l.5332
-- [ ] **C-019** · P1 · M · The chip stack beside a pair once there is something to say. The gift chip gives the thing in your paws ("share the cold pizza"). *Awaiting yes.* — TODO l.5162, l.5332; IDEAS "Lane X" 1, 100
-- [ ] **C-020** · P1 · S · Wave to a player near you, beside the coin button. *Awaiting yes.* — IDEAS "people and play" 2
-- [ ] **C-021** · P1 · M · Name eight citizens: nameplate in greeting range, met record, "nine people know you" as a profile stat. Keepers remember you (a changed greeting after five visits). *Awaiting yes.* — TODO l.4182, l.4206; IDEAS "regulars" 1–5, "transport and sound" eight regulars
-- [ ] **C-022** · P1 · M · A keeper's line on the street. Needs a bubble that can take its own anchor point, since keepers are not `agents`. *Awaiting yes.* — TODO l.4453; IDEAS "Lane S second pass" 2, "after the legs" 3
-- [ ] **C-023** · P1 · M · A roommate asks you for something (incoming requests have no source yet). *Awaiting yes.* — TODO l.2449; IDEAS "A3" 2
-- [ ] **C-024** · P1 · M · A talking clip: a head-bob and paw gesture while a voice note plays or live voice is speaking. Needs a clip (D-014). *Awaiting yes.* — IDEAS "chat and voice" 4
-- [ ] **C-025** · P2 · S · Push to talk alongside the open mic. *Awaiting yes.* — IDEAS "chat and voice" 3
-- [ ] **C-026** · P2 · S · Reactions answer the sim's own events, not only speech. Watchers use `notice`. The loser of a contention reacts. *Awaiting yes.* — IDEAS "Lane X" 2, "Lane 1" 5, "transport and sound" loser reacts
-- [ ] **C-027** · P2 · S · A reason line for the player's own raccoon, on the pause screen. The reason line said where someone is looking, not as a cloud across the flat. *Awaiting yes.* — IDEAS "Lane 1" 4; TODO l.5337
-- [ ] **C-028** · P2 · M · A framing that widens softly when two or more raccoons are close, so the cast stays in shot. *Awaiting yes.* — IDEAS "presence" 3
-- [ ] **C-029** · P2 · S · Grudge as a visible mark; a "met" mark on the nameplate; a mood on the nameplate. *Awaiting yes.* — IDEAS "A3" 3, "greeting fix" 2, "Lane C second pass" 2
-- [ ] **C-030** · P2 · S · The cast line-up roster reads relationship state with one mark per character. *Awaiting yes.* — TODO l.5166
-- [ ] **C-031** · P2 · M · A landlord knock that pulls every player in the flat into one dialogue (negotiate, hide, pay). *Awaiting yes.* — IDEAS "brand review" 5
-- [ ] **C-032** · P2 · S · A "someone is reconnecting" dot, and a ping dot on each nameplate. *Awaiting yes.* — IDEAS "A4" 1, 3
-- [ ] **C-033** · P2 · S · Raccoons who sit stay sitting; a seat belongs to whoever is on it; two raccoons on one sofa on purpose; a tired raccoon sits before it sleeps. *Awaiting yes.* — IDEAS "Lane P" 1, 2, 5; "sofa lane" 3
-- [ ] **C-034** · P2 · M · Gestures answer each other. *Awaiting yes.* — IDEAS "Lane P" 4
-- [ ] **C-035** · P2 · S · The ways-out panel gets a third row: the city. *Awaiting yes.* — IDEAS "Lane F audit" 5
-- [ ] **C-036** · P2 · M · A non-raccoon neighbour or a dog as a `CROWD_KINDS` row, under the townsfolk-are-raccoons ruling (a four-legged variant only). *Awaiting yes.* — TODO l.4191, l.3765; IDEAS "after the body" dog, "Lane S" dog
+- [ ] **C-018** · P1 · M · A want on every roommate, shown on the roster, so the cast reads as people with something on their mind and the chips have somewhere to point. _Awaiting yes._ — IDEAS 101; TODO l.5332
+- [ ] **C-019** · P1 · M · The chip stack beside a pair once there is something to say. The gift chip gives the thing in your paws ("share the cold pizza"). _Awaiting yes._ — TODO l.5162, l.5332; IDEAS "Lane X" 1, 100
+- [ ] **C-020** · P1 · S · Wave to a player near you, beside the coin button. _Awaiting yes._ — IDEAS "people and play" 2
+- [ ] **C-021** · P1 · M · Name eight citizens: nameplate in greeting range, met record, "nine people know you" as a profile stat. Keepers remember you (a changed greeting after five visits). _Awaiting yes._ — TODO l.4182, l.4206; IDEAS "regulars" 1–5, "transport and sound" eight regulars
+- [ ] **C-022** · P1 · M · A keeper's line on the street. Needs a bubble that can take its own anchor point, since keepers are not `agents`. _Awaiting yes._ — TODO l.4453; IDEAS "Lane S second pass" 2, "after the legs" 3
+- [ ] **C-023** · P1 · M · A roommate asks you for something (incoming requests have no source yet). _Awaiting yes._ — TODO l.2449; IDEAS "A3" 2
+- [ ] **C-024** · P1 · M · A talking clip: a head-bob and paw gesture while a voice note plays or live voice is speaking. Needs a clip (D-014). _Awaiting yes._ — IDEAS "chat and voice" 4
+- [ ] **C-025** · P2 · S · Push to talk alongside the open mic. _Awaiting yes._ — IDEAS "chat and voice" 3
+- [ ] **C-026** · P2 · S · Reactions answer the sim's own events, not only speech. Watchers use `notice`. The loser of a contention reacts. _Awaiting yes._ — IDEAS "Lane X" 2, "Lane 1" 5, "transport and sound" loser reacts
+- [ ] **C-027** · P2 · S · A reason line for the player's own raccoon, on the pause screen. The reason line said where someone is looking, not as a cloud across the flat. _Awaiting yes._ — IDEAS "Lane 1" 4; TODO l.5337
+- [ ] **C-028** · P2 · M · A framing that widens softly when two or more raccoons are close, so the cast stays in shot. _Awaiting yes._ — IDEAS "presence" 3
+- [ ] **C-029** · P2 · S · Grudge as a visible mark; a "met" mark on the nameplate; a mood on the nameplate. _Awaiting yes._ — IDEAS "A3" 3, "greeting fix" 2, "Lane C second pass" 2
+- [ ] **C-030** · P2 · S · The cast line-up roster reads relationship state with one mark per character. _Awaiting yes._ — TODO l.5166
+- [ ] **C-031** · P2 · M · A landlord knock that pulls every player in the flat into one dialogue (negotiate, hide, pay). _Awaiting yes._ — IDEAS "brand review" 5
+- [ ] **C-032** · P2 · S · A "someone is reconnecting" dot, and a ping dot on each nameplate. _Awaiting yes._ — IDEAS "A4" 1, 3
+- [ ] **C-033** · P2 · S · Raccoons who sit stay sitting; a seat belongs to whoever is on it; two raccoons on one sofa on purpose; a tired raccoon sits before it sleeps. _Awaiting yes._ — IDEAS "Lane P" 1, 2, 5; "sofa lane" 3
+- [ ] **C-034** · P2 · M · Gestures answer each other. _Awaiting yes._ — IDEAS "Lane P" 4
+- [ ] **C-035** · P2 · S · The ways-out panel gets a third row: the city. _Awaiting yes._ — IDEAS "Lane F audit" 5
+- [ ] **C-036** · P2 · M · A non-raccoon neighbour or a dog as a `CROWD_KINDS` row, under the townsfolk-are-raccoons ruling (a four-legged variant only). _Awaiting yes._ — TODO l.4191, l.3765; IDEAS "after the body" dog, "Lane S" dog
 
 ### C3. Gameplay systems: life, needs and mood
 
-- [ ] **C-037** · P1 · M · **A breakage system** to switch on the five built faults (drip, crack, pipe, chair, bulb). Nothing in the sim raises them. *Approved* (BUILD-STATUS mess row). — `packages/sim` — TODO l.5012; IDEAS "Lane M" 2
+- [ ] **C-037** · P1 · M · **A breakage system** to switch on the five built faults (drip, crack, pipe, chair, bulb). Nothing in the sim raises them. _Approved_ (BUILD-STATUS mess row). — `packages/sim` — TODO l.5012; IDEAS "Lane M" 2
 - [ ] **C-038** · P1 · S · A Spell's need modifiers reach the flat's loop (`spellModifiers` is not called in `localGame.ts`), so being ill drains energy faster. — `game/localGame.ts` — TODO l.2988
-- [ ] **C-039** · P1 · S · Give the player a valence (mood): same drift as the agents, baseline from personality. Mood is a weather and sanity is a need, and they never merge. *Awaiting yes.* — TODO l.4174; IDEAS "mood" 1–5
-- [ ] **C-040** · P1 · S · A shift costs energy and hunger (today a double shift is a free second wage). The shift reads whether you slept. *Awaiting yes.* — TODO l.2868; IDEAS "Lane M work" 1, "mood" 2
+- [ ] **C-039** · P1 · S · Give the player a valence (mood): same drift as the agents, baseline from personality. Mood is a weather and sanity is a need, and they never merge. _Awaiting yes._ — TODO l.4174; IDEAS "mood" 1–5
+- [ ] **C-040** · P1 · S · A shift costs energy and hunger (today a double shift is a free second wage). The shift reads whether you slept. _Awaiting yes._ — TODO l.2868; IDEAS "Lane M work" 1, "mood" 2
 - [ ] **C-041** · P1 · M · A bought thing does something: a consumable moves a need, an eat intent on `GameApi`, a Cook verb at the cooker that opens the larder's cook sheet. **Re-check**: a cook verb now exists in `hud/Hud.tsx`. — `packages/sim`, `game/localGame.ts` — TODO l.1413, l.2690, l.2823, l.2827; IDEAS "Lane B q4" 1, "larder" cooking
 - [ ] **C-042** · P1 · S · A way to mint an owned line for something made (a cooked pot), not bought. — `items/owned.ts` — TODO l.2816
-- [ ] **C-043** · P1 · M · Roommates get Spells too, not only the player. Illness is catching. *Awaiting yes.* — TODO l.2985; IDEAS "Lane Q" 1, 3
+- [ ] **C-043** · P1 · M · Roommates get Spells too, not only the player. Illness is catching. _Awaiting yes._ — TODO l.2985; IDEAS "Lane Q" 1, 3
 - [ ] **C-044** · P2 · S · Bond points from the life store feed `bondScore`. `Agent.fondness` gets a favour path. — `relationships.ts`, `agents.ts` — TODO l.2994, l.5108; IDEAS "Lane 1" 2
-- [ ] **C-045** · P2 · S · An "empty fridge" warning before the raccoon faints. A need about to cost says what fixes it. *Awaiting yes.* — IDEAS "coordinator 7 Dec" 2, "Lane C fifth" 2
-- [ ] **C-046** · P2 · S · One "why can't I?" line for every refusal, and a refusal you can act on (a purse refusal offers Work). *Awaiting yes.* — IDEAS "coordinator 7 Dec" 4, "Lane F contextual" 4
-- [ ] **C-047** · P2 · M · An action queue: tap a second verb while one runs and it queues, not refuses. *Awaiting yes.* — IDEAS "Lane F contextual" 1 (DIRECTIVE §2A)
-- [ ] **C-048** · P2 · S · Name two of a thing apart ("the plant by the window"). *Awaiting yes.* — IDEAS "Lane F contextual" 3, "Lane W sit" 5
-- [ ] **C-049** · P2 · S · Choosing an aspiration (three exist; the card shows the default). *Awaiting yes.* — TODO l.5363
-- [ ] **C-050** · P2 · S · Pause should pause the clock, not only the player. *Awaiting yes.* — IDEAS "Lane B q3" 4
-- [ ] **C-051** · P2 · M · A Spell can ruin a chore; Lights Out names the Spell; a night out is a scene, not a screen. *Awaiting yes.* — IDEAS "coordinator 7 Dec" 3, "Lane Q" 4, 5
-- [ ] **C-052** · P2 · M · A scene primitive, absence (hospital or custody), named NPCs who arrive because something happened, and an invented civic system written down first. *Awaiting yes.* (The founder's "build nothing" from 8 Dec stands except for what he has since asked for.) — IDEAS "six further areas"; TODO l.308
+- [ ] **C-045** · P2 · S · An "empty fridge" warning before the raccoon faints. A need about to cost says what fixes it. _Awaiting yes._ — IDEAS "coordinator 7 Dec" 2, "Lane C fifth" 2
+- [ ] **C-046** · P2 · S · One "why can't I?" line for every refusal, and a refusal you can act on (a purse refusal offers Work). _Awaiting yes._ — IDEAS "coordinator 7 Dec" 4, "Lane F contextual" 4
+- [ ] **C-047** · P2 · M · An action queue: tap a second verb while one runs and it queues, not refuses. _Awaiting yes._ — IDEAS "Lane F contextual" 1 (DIRECTIVE §2A)
+- [ ] **C-048** · P2 · S · Name two of a thing apart ("the plant by the window"). _Awaiting yes._ — IDEAS "Lane F contextual" 3, "Lane W sit" 5
+- [ ] **C-049** · P2 · S · Choosing an aspiration (three exist; the card shows the default). _Awaiting yes._ — TODO l.5363
+- [ ] **C-050** · P2 · S · Pause should pause the clock, not only the player. _Awaiting yes._ — IDEAS "Lane B q3" 4
+- [ ] **C-051** · P2 · M · A Spell can ruin a chore; Lights Out names the Spell; a night out is a scene, not a screen. _Awaiting yes._ — IDEAS "coordinator 7 Dec" 3, "Lane Q" 4, 5
+- [ ] **C-052** · P2 · M · A scene primitive, absence (hospital or custody), named NPCs who arrive because something happened, and an invented civic system written down first. _Awaiting yes._ (The founder's "build nothing" from 8 Dec stands except for what he has since asked for.) — IDEAS "six further areas"; TODO l.308
 
 ### C4. Money, work and shopping
 
-- [ ] **C-053** · P1 · S · Name the two balances ("the house jar" and "your purse") and put the jar on the kitchen shelf at a readable fill. *Awaiting yes.* — TODO l.4125; IDEAS "money with two sides" 1, 2
-- [ ] **C-054** · P1 · S · The post rings: a count on the Den's tab and one card for a milestone notification. Toasts are for what you did; the phone is for what people did. *Awaiting yes.* — IDEAS "account lane" 2, "the phone" 2, "Lane F audit" 4
-- [ ] **C-055** · P1 · M · Careers: a pay rise per rung, standing per site, and the Work tile showing your standing. *Awaiting yes.* — TODO l.4573, l.4595; IDEAS "Lane F shot 12" 2, 3
-- [ ] **C-056** · P1 · M · Work you can see: the raccoon walks to the site and works in the world. One errand wherever you stand. *Awaiting yes.* — TODO l.2875, l.2884; IDEAS "Lane M work" 3, 5
+- [ ] **C-053** · P1 · S · Name the two balances ("the house jar" and "your purse") and put the jar on the kitchen shelf at a readable fill. _Awaiting yes._ — TODO l.4125; IDEAS "money with two sides" 1, 2
+- [ ] **C-054** · P1 · S · The post rings: a count on the Den's tab and one card for a milestone notification. Toasts are for what you did; the phone is for what people did. _Awaiting yes._ — IDEAS "account lane" 2, "the phone" 2, "Lane F audit" 4
+- [ ] **C-055** · P1 · M · Careers: a pay rise per rung, standing per site, and the Work tile showing your standing. _Awaiting yes._ — TODO l.4573, l.4595; IDEAS "Lane F shot 12" 2, 3
+- [ ] **C-056** · P1 · M · Work you can see: the raccoon walks to the site and works in the world. One errand wherever you stand. _Awaiting yes._ — TODO l.2875, l.2884; IDEAS "Lane M work" 3, 5
 - [ ] **C-057** · P2 · S · The Trail line for a purchase names the item (`spend(amount, note, at)` on the Jar). — TODO l.2611; IDEAS "Lane G" 1
-- [ ] **C-058** · P2 · M · A basket (one transaction per shop), haggling that can fail, shelf stock that runs out, a price memory. *Awaiting yes.* — IDEAS "Lane K" 1, 2, 4, 5
-- [ ] **C-059** · P2 · S · Sell from the shop, not only the bag. Pick up from inside the flat. *Awaiting yes.* — IDEAS "Lane G" 2, 5
-- [ ] **C-060** · P2 · S · Shop hours visible before the walk; places dimmed with "opens at eight". Opening hours reach the crowd. *Awaiting yes.* — IDEAS "coordinator 7 Dec" 5, "Lane S crowd body" 3
-- [ ] **C-061** · P2 · M · Split a bill into Asks; standing jobs on the Jar; shared standing jobs; a chore with an owner bills them. *Awaiting yes.* — IDEAS "Lane E" 1, 4; "wallet and profile" 2; "money with two sides" 3
-- [ ] **C-062** · P2 · S · A goal you can see in the flat; a "put it by" list; a rung you can save towards. *Awaiting yes.* — IDEAS "Lane E" 3, "Lane B shell" 1, "forecourt" 2
-- [ ] **C-063** · P2 · S · Ranks are a week, a tier pays out, a season ends. *Awaiting yes.* — IDEAS "Lane B shell" 4, 5; "Lane B second pass" 2
-- [ ] **C-064** · P2 · S · Mileposts hand out something; a milepost or Lights Out as a shareable card; one end-of-day card, not two. *Awaiting yes.* — IDEAS "Den" 1, 3; "wallet and profile" 4
-- [ ] **C-065** · P2 · S · A flatmate eats your pot; write your name on it; leftovers on the counter. *Awaiting yes.* — IDEAS "larder" 1, 2, 4
+- [ ] **C-058** · P2 · M · A basket (one transaction per shop), haggling that can fail, shelf stock that runs out, a price memory. _Awaiting yes._ — IDEAS "Lane K" 1, 2, 4, 5
+- [ ] **C-059** · P2 · S · Sell from the shop, not only the bag. Pick up from inside the flat. _Awaiting yes._ — IDEAS "Lane G" 2, 5
+- [ ] **C-060** · P2 · S · Shop hours visible before the walk; places dimmed with "opens at eight". Opening hours reach the crowd. _Awaiting yes._ — IDEAS "coordinator 7 Dec" 5, "Lane S crowd body" 3
+- [ ] **C-061** · P2 · M · Split a bill into Asks; standing jobs on the Jar; shared standing jobs; a chore with an owner bills them. _Awaiting yes._ — IDEAS "Lane E" 1, 4; "wallet and profile" 2; "money with two sides" 3
+- [ ] **C-062** · P2 · S · A goal you can see in the flat; a "put it by" list; a rung you can save towards. _Awaiting yes._ — IDEAS "Lane E" 3, "Lane B shell" 1, "forecourt" 2
+- [ ] **C-063** · P2 · S · Ranks are a week, a tier pays out, a season ends. _Awaiting yes._ — IDEAS "Lane B shell" 4, 5; "Lane B second pass" 2
+- [ ] **C-064** · P2 · S · Mileposts hand out something; a milepost or Lights Out as a shareable card; one end-of-day card, not two. _Awaiting yes._ — IDEAS "Den" 1, 3; "wallet and profile" 4
+- [ ] **C-065** · P2 · S · A flatmate eats your pot; write your name on it; leftovers on the counter. _Awaiting yes._ — IDEAS "larder" 1, 2, 4
 - [ ] **C-066** · P2 · S · Stock fresh milk, eggs and cheese at a market near home, and fat on the veg stall. — TODO l.2829
-- [ ] **C-067** · P2 · S · A receipt you can argue with; tap a receipt to see its cause; the Trail as a way back into the shops. *Awaiting yes.* — IDEAS "wallet and profile" 1, "Lane B second pass" 1, "Lane E" 2
-- [ ] **C-068** · P2 · S · A second raccoon on the same shift; work that remembers you; a job you can plan for. *Awaiting yes.* — IDEAS "Lane M work" 4, 6; "Lane F shot 12" 2
+- [ ] **C-067** · P2 · S · A receipt you can argue with; tap a receipt to see its cause; the Trail as a way back into the shops. _Awaiting yes._ — IDEAS "wallet and profile" 1, "Lane B second pass" 1, "Lane E" 2
+- [ ] **C-068** · P2 · S · A second raccoon on the same shift; work that remembers you; a job you can plan for. _Awaiting yes._ — IDEAS "Lane M work" 4, 6; "Lane F shot 12" 2
 
 ### C5. Travel and vehicles
 
 - [ ] **C-069** · P1 · M · Fold the Kerb and the Map's travel into one path, with the Jar's daily cap where both can see it. Arrival changes the world's place. — `travelStore.ts`, `packages/world/src/travel.ts` — TODO l.2936, l.2940; IDEAS "Lane I" 2
-- [ ] **C-070** · P1 · M · Travel as a place you stand in: a transit hub with people, a timetable plate at the stop, and a vehicle that leaves without you. *Awaiting yes.* — TODO l.3752; IDEAS "transport and sound" 2, "travel re-priced" 3, "one-bar" hub
-- [ ] **C-071** · P2 · M · Walk a short journey instead of skipping minutes; a destination worth a cab; favourites, or last visited first, in Go. *Awaiting yes.* — TODO l.2755, l.2757; IDEAS "Lane J" 3–5, "look and screens" 1
-- [ ] **C-072** · P2 · M · The Go trip shown on a corner minimap with a route line; a district minimap drawn from the layout. *Awaiting yes.* — IDEAS "look and screens" 2, "Lane D" 2
-- [ ] **C-073** · P2 · M · A vehicle catalogue with real categories (compact to scooter and bicycle, two-wheelers with their own layout). Prices in Coin. *Awaiting yes.* — TODO l.4511, l.4515
+- [ ] **C-070** · P1 · M · Travel as a place you stand in: a transit hub with people, a timetable plate at the stop, and a vehicle that leaves without you. _Awaiting yes._ — TODO l.3752; IDEAS "transport and sound" 2, "travel re-priced" 3, "one-bar" hub
+- [ ] **C-071** · P2 · M · Walk a short journey instead of skipping minutes; a destination worth a cab; favourites, or last visited first, in Go. _Awaiting yes._ — TODO l.2755, l.2757; IDEAS "Lane J" 3–5, "look and screens" 1
+- [ ] **C-072** · P2 · M · The Go trip shown on a corner minimap with a route line; a district minimap drawn from the layout. _Awaiting yes._ — IDEAS "look and screens" 2, "Lane D" 2
+- [ ] **C-073** · P2 · M · A vehicle catalogue with real categories (compact to scooter and bicycle, two-wheelers with their own layout). Prices in Coin. _Awaiting yes._ — TODO l.4511, l.4515
 - [ ] **C-074** · P2 · S · A bought vehicle stands at the kerb; the dealer's own door on the Row; sell one back. — TODO l.4579, l.4585, l.4680; IDEAS "forecourt" 3
-- [ ] **C-075** · P2 · M · A horn; traffic reacts to the player's car; a passenger seat and a roommate who asks for a lift; a road-framing camera while driving. *Awaiting yes.* — IDEAS "Lane W drive" 1, 2, 4, 5
-- [ ] **C-076** · P2 · S · A Loop pass; a van with a destination; a visible raccoon in a vehicle; a night fleet. *Awaiting yes.* — IDEAS "Lane I" 3, 4; "traffic" van; "Lane V" 4
+- [ ] **C-075** · P2 · M · A horn; traffic reacts to the player's car; a passenger seat and a roommate who asks for a lift; a road-framing camera while driving. _Awaiting yes._ — IDEAS "Lane W drive" 1, 2, 4, 5
+- [ ] **C-076** · P2 · S · A Loop pass; a van with a destination; a visible raccoon in a vehicle; a night fleet. _Awaiting yes._ — IDEAS "Lane I" 3, 4; "traffic" van; "Lane V" 4
 
 ### C6. Home and the flat
 
-- [ ] **C-077** · P1 · M · Keepsakes stand in the flat when bought, more than one of a thing (D-018), a room that remembers where things look right. **Re-check** how far `placeables.ts` already goes. *Awaiting yes.* — TODO l.1597, l.2452, l.2614; IDEAS "Lane B q4" 2, "Lane B q5" 1, "Lane G" 2–4
+- [ ] **C-077** · P1 · M · Keepsakes stand in the flat when bought, more than one of a thing (D-018), a room that remembers where things look right. **Re-check** how far `placeables.ts` already goes. _Awaiting yes._ — TODO l.1597, l.2452, l.2614; IDEAS "Lane B q4" 2, "Lane B q5" 1, "Lane G" 2–4
 - [ ] **C-078** · P2 · S · Speakers and a chest of drawers as prop kinds (from sheets 08–10; overlaps A-002). — TODO l.4826; IDEAS "Lane L" 1
-- [ ] **C-079** · P2 · S · Floor marks under a room's fixed jobs (sink, cooker, desk) at low opacity, for wayfinding. *Awaiting yes.* — IDEAS 102
-- [ ] **C-080** · P2 · S · A quiet-hours look: dim lamps, cooler light and slower idles from 23:00 to 06:00. *Awaiting yes.* — IDEAS 103
-- [ ] **C-081** · P2 · S · Per-room warmth; the hour drives the window glass; cool rooms get a cool shadow; a moon and stars in the backdrop. *Awaiting yes.* — IDEAS "A2" 2, "A2 skyline" 1–3
-- [ ] **C-082** · P2 · L · Furniture the player can move (grid-snapped build mode). *Awaiting yes.* — IDEAS "A2" 3
-- [ ] **C-083** · P2 · S · Seasonal and event dressing sets ("party", "winter"). *Awaiting yes.* — IDEAS "A2" 4
-- [ ] **C-084** · P2 · S · Chores as a rota on the fridge; a chore of the day. *Awaiting yes.* — IDEAS "gameplay pass" 4, "Lane B q3" 3
-- [ ] **C-085** · P2 · S · Object ownership tint (yours gold, household neutral, a roommate's violet). *Awaiting yes.* — IDEAS "brand review" 4
-- [ ] **C-086** · P2 · S · An activity log in the pause sheet. *Awaiting yes.* — IDEAS "gameplay pass" 3
+- [ ] **C-079** · P2 · S · Floor marks under a room's fixed jobs (sink, cooker, desk) at low opacity, for wayfinding. _Awaiting yes._ — IDEAS 102
+- [ ] **C-080** · P2 · S · A quiet-hours look: dim lamps, cooler light and slower idles from 23:00 to 06:00. _Awaiting yes._ — IDEAS 103
+- [ ] **C-081** · P2 · S · Per-room warmth; the hour drives the window glass; cool rooms get a cool shadow; a moon and stars in the backdrop. _Awaiting yes._ — IDEAS "A2" 2, "A2 skyline" 1–3
+- [ ] **C-082** · P2 · L · Furniture the player can move (grid-snapped build mode). _Awaiting yes._ — IDEAS "A2" 3
+- [ ] **C-083** · P2 · S · Seasonal and event dressing sets ("party", "winter"). _Awaiting yes._ — IDEAS "A2" 4
+- [ ] **C-084** · P2 · S · Chores as a rota on the fridge; a chore of the day. _Awaiting yes._ — IDEAS "gameplay pass" 4, "Lane B q3" 3
+- [ ] **C-085** · P2 · S · Object ownership tint (yours gold, household neutral, a roommate's violet). _Awaiting yes._ — IDEAS "brand review" 4
+- [ ] **C-086** · P2 · S · An activity log in the pause sheet. _Awaiting yes._ — IDEAS "gameplay pass" 3
 
 ### C7. HUD, shell and onboarding (ideas)
 
-- [ ] **C-087** · P1 · S · A collapsible top-left needs card (cuts the HUD to ~13% on a phone). Draw the stick only under the thumb. Both answer D-001. *Awaiting yes.* — IDEAS "look and screens" 3, 4
-- [ ] **C-088** · P2 · S · An account row in Settings as well as the Den; magic-link sign-in once SMTP is settled (D-003). *Awaiting yes.* — IDEAS "account lane" 4, 5
-- [ ] **C-089** · P2 · S · An offline screen in the game's art; offer the install; keep the phone awake in play. *Awaiting yes.* — IDEAS "Lane P" 1–3
+- [ ] **C-087** · P1 · S · A collapsible top-left needs card (cuts the HUD to ~13% on a phone). Draw the stick only under the thumb. Both answer D-001. _Awaiting yes._ — IDEAS "look and screens" 3, 4
+- [ ] **C-088** · P2 · S · An account row in Settings as well as the Den; magic-link sign-in once SMTP is settled (D-003). _Awaiting yes._ — IDEAS "account lane" 4, 5
+- [ ] **C-089** · P2 · S · An offline screen in the game's art; offer the install; keep the phone awake in play. _Awaiting yes._ — IDEAS "Lane P" 1–3
 - [ ] **C-090** · P2 · S · An "Open in your browser" notice inside social-app browsers. — TODO l.514
-- [ ] **C-091** · P2 · S · Tap or click to walk. Never built; the stick and keys move. *Awaiting yes.* — TODO l.433, l.480
-- [ ] **C-092** · P2 · S · Teach needs as the third tip; a first-session checklist on Home; a coach mark that points at a real element. *Awaiting yes.* — IDEAS "Lane B q3" 1, "A1 welcome" 1–3
-- [ ] **C-093** · P2 · S · Retire the `/net.html` developer harness and its join gate. Every multiplayer proof now drives the shipped game, and its CSS sits outside the motion tokens. *Awaiting yes.* — `apps/client/net.html`, `net/NetApp.tsx`, `net/JoinGate.tsx`, `net/*.module.css` — IDEAS "people and play" (b34838a); TODO l.1113
-- [ ] **C-094** · P2 · S · A postcard button: pose the camera, hide the HUD, grab a clean shot. *Awaiting yes.* — IDEAS "brand review" 3
+- [ ] **C-091** · P2 · S · Tap or click to walk. Never built; the stick and keys move. _Awaiting yes._ — TODO l.433, l.480
+- [ ] **C-092** · P2 · S · Teach needs as the third tip; a first-session checklist on Home; a coach mark that points at a real element. _Awaiting yes._ — IDEAS "Lane B q3" 1, "A1 welcome" 1–3
+- [ ] **C-093** · P2 · S · Retire the `/net.html` developer harness and its join gate. Every multiplayer proof now drives the shipped game, and its CSS sits outside the motion tokens. _Awaiting yes._ — `apps/client/net.html`, `net/NetApp.tsx`, `net/JoinGate.tsx`, `net/*.module.css` — IDEAS "people and play" (b34838a); TODO l.1113
+- [ ] **C-094** · P2 · S · A postcard button: pose the camera, hide the HUD, grab a clean shot. _Awaiting yes._ — IDEAS "brand review" 3
 
 ### C8. Feel, camera and sound (ideas)
 
-- [ ] **C-095** · P2 · S · Slow him into a hard turn; the camera looks a little ahead of a run; a step on the stairs and a scuff on a turn; stride synced across walk and run. *Awaiting yes.* — IDEAS "Lane G feel" 1–4
+- [ ] **C-095** · P2 · S · Slow him into a hard turn; the camera looks a little ahead of a run; a step on the stairs and a scuff on a turn; stride synced across walk and run. _Awaiting yes._ — IDEAS "Lane G feel" 1–4
 - [ ] **C-096** · P2 · S · A resting-framing rule for every scene via one `restAt` on `CameraRig`; a scale ruler in the debug overlay; a pose read-out. — IDEAS 95, 97; "sofa lane" 5
-- [ ] **C-097** · P2 · S · Ambience follows the hour curve; traffic sound follows the hour; a landing you can hear; doors change the sound; crowd as ambient sound. **Re-check**: `cityTone`/`ambientLife` may already cover the first two. *Awaiting yes.* — TODO l.4166; IDEAS "Lane I" 5, "Lane H" 5, "Lane C fourth" 3, "living city" 2
+- [ ] **C-097** · P2 · S · Ambience follows the hour curve; traffic sound follows the hour; a landing you can hear; doors change the sound; crowd as ambient sound. **Re-check**: `cityTone`/`ambientLife` may already cover the first two. _Awaiting yes._ — TODO l.4166; IDEAS "Lane I" 5, "Lane H" 5, "Lane C fourth" 3, "living city" 2
 - [ ] **C-098** · P2 · S · A written sound budget, and a dev sound page with every id and a play button. — IDEAS "Lane C fifth" 4, "after the legs" 5, "play and sound" 5
-- [ ] **C-099** · P2 · S · Every reaction pair ships with its sound. No UI clicks, per the ruling. *Awaiting yes.* — IDEAS "study brief" 5
+- [ ] **C-099** · P2 · S · Every reaction pair ships with its sound. No UI clicks, per the ruling. _Awaiting yes._ — IDEAS "study brief" 5
 - [ ] **C-100** · P2 · S · A gallery page with every drawn mark, and a test that no mark is a font character. — IDEAS 104
 - [ ] **C-101** · P2 · S · A HUD layout test per overlay (quest card, block pill, ways out, emote fan) at the 4 sizes. A landscape density and elevation audit as tests. — IDEAS 99; "sideways" 1–4; "study brief" 2, 3
 - [ ] **C-102** · P2 · S · One contact sheet of every screen from one command; record the before as well as the after in screenshot specs. — IDEAS "Lane F shot 12" 5, "Lane L" 3, "closing 7 Dec" 2

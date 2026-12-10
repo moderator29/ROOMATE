@@ -1346,9 +1346,7 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
         ),
         /* Settling pays the fees off with the rent; failing adds one. */
         lateFeesMinor:
-          result.settledMinor > 0
-            ? 0
-            : state.household.lateFeesMinor + result.noticeFeeMinor,
+          result.settledMinor > 0 ? 0 : state.household.lateFeesMinor + result.noticeFeeMinor,
         ...(result.rentPaidThroughDay === undefined
           ? {}
           : { rentPaidThroughDay: result.rentPaidThroughDay }),

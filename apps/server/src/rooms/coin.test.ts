@@ -82,7 +82,9 @@ describe('Supabase', () => {
   it('needs both the address and the key', () => {
     expect(supabaseLinkFrom({})).toBeNull();
     expect(supabaseLinkFrom({ SUPABASE_URL: 'https://x.supabase.co' })).toBeNull();
-    expect(supabaseLinkFrom({ SUPABASE_URL: 'javascript:alert(1)', SUPABASE_ANON_KEY: 'k' })).toBeNull();
+    expect(
+      supabaseLinkFrom({ SUPABASE_URL: 'javascript:alert(1)', SUPABASE_ANON_KEY: 'k' }),
+    ).toBeNull();
     expect(
       supabaseLinkFrom({ SUPABASE_URL: 'https://x.supabase.co/', SUPABASE_ANON_KEY: 'k' }),
     ).toEqual({ url: 'https://x.supabase.co', anonKey: 'k' });
@@ -110,7 +112,10 @@ describe('Supabase', () => {
 
     const rpc = calls[1];
     expect(rpc?.url).toBe('https://x.supabase.co/rest/v1/rpc/send_coin');
-    expect(JSON.parse(typeof rpc?.init.body === 'string' ? rpc.init.body : '')).toEqual({ to_profile: B, amount_minor: 800 });
+    expect(JSON.parse(typeof rpc?.init.body === 'string' ? rpc.init.body : '')).toEqual({
+      to_profile: B,
+      amount_minor: 800,
+    });
     const headers = rpc?.init.headers as Record<string, string>;
     expect(headers['Authorization']).toBe(`Bearer ${TOKEN}`);
     expect(headers['apikey']).toBe('anon');
@@ -123,8 +128,12 @@ describe('Supabase', () => {
     expect(await desk.send(TOKEN, B, 1)).toEqual({ ok: false, code: 'failed' });
 
     const short: Fetcher = () =>
-      Promise.resolve(Response.json({ message: 'not enough Coin: 9 needed, 1 held' }, { status: 400 }));
-    expect(await new CoinDesk({ url: 'https://x.supabase.co', anonKey: 'a' }, short).send(TOKEN, B, 9)).toEqual({
+      Promise.resolve(
+        Response.json({ message: 'not enough Coin: 9 needed, 1 held' }, { status: 400 }),
+      );
+    expect(
+      await new CoinDesk({ url: 'https://x.supabase.co', anonKey: 'a' }, short).send(TOKEN, B, 9),
+    ).toEqual({
       ok: false,
       code: 'short',
     });

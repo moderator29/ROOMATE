@@ -459,11 +459,14 @@ function dressBlocks(
     // trees in it is what stops the district reading as a model from above.
     // Except on the square, where the middle is the square and the planting
     // is laid out by hand rather than rolled.
-    const courtyard = block.id === squareBlockId ? [] : perimeter(
-      { x: block.x + 9, z: block.z + 9, width: block.width - 18, depth: block.depth - 18 },
-      0,
-      9,
-    );
+    const courtyard =
+      block.id === squareBlockId
+        ? []
+        : perimeter(
+            { x: block.x + 9, z: block.z + 9, width: block.width - 18, depth: block.depth - 18 },
+            0,
+            9,
+          );
     for (let i = 0; i < courtyard.length; i += 1) {
       const point = courtyard[i];
       if (point === undefined) continue;

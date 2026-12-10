@@ -22,7 +22,7 @@ founder repeating himself.
 2. This file, all of it.
 3. `docs/DIRECTIVE.md` and `docs/GRAPHICS.md`: the founder's quality bar.
 4. **The visual target, as of 10 December: NOT `docs/refs/`.** He said
-   plainly *"The refs I sent in this session are not newest refs"* and chose
+   plainly _"The refs I sent in this session are not newest refs"_ and chose
    the fifteen game screenshots he sent that day. `docs/refs/` — the 01-06
    boards, the characters, and `founder/2026-12-09-*` — is **secondary**.
    The fifteen are for **flows and interface density only, never the art**;
@@ -41,6 +41,7 @@ founder repeating himself.
 ## 2. The founder's rules, as he gave them (all still in force)
 
 **Working rules**
+
 - **Exactly three agent lanes at a time.** "Reduce it to 3 ... and be 3 going
   on all the things." Never more.
 - **Queue rule:** anything he says in chat goes on `docs/QUEUE.md`. It never
@@ -54,6 +55,7 @@ founder repeating himself.
 - Talk to him in plain words. No code names or file paths unless he asks.
 
 **His design rulings (9 Dec)**
+
 - **Buttons are rounded squares, never capsules.** A shell-fit test enforces
   "no capsules".
 - **No sound on button taps.** Sound is background game sound only: many
@@ -70,6 +72,7 @@ founder repeating himself.
   is the invented **Coin**.
 
 **Hard rules (CLAUDE.md and incidents)**
+
 - Never push to `main`. Never force-push, rebase or rewrite history.
 - Never print a key (`MESHY_API_KEY` is set in the environment, not `.env`).
   Never send ZIPs of code. Never sign up for services on his behalf.
@@ -91,33 +94,34 @@ founder repeating himself.
 
 ## 3. What he asked for on 9 December, and where each stands
 
-| # | His ask | Status |
-|---|---|---|
-| 1 | Create Your Raccoon like the board: one dense panel, many options | **Done.** Name + dice, Raccoon row (18 raccoons), Accessories (two rows), Personality and Build steppers, Start game. Fits 780x360. Style and Bottoms rows were **removed**: clothes are baked into every model, so a picked top could not show. Outfit = which raccoon. |
-| 2 | Preview faces front, head visible, real pose | **Done** for all 18. The remade Boss's neck and head are held steady and his glances damped (`c4da7de`); `docs/screens/cast/lineup.png`. |
-| 3 | No chain on the Boss; accessories as options | **Done.** The Boss was remade chain-free (Meshy). The accessory picks fit each model's own head (`?weargrid=` grid). Models with baked eyewear hide eye-slot items in the creator, never draw them in game, and the shop marks them "Won't show on your raccoon" (`c4da7de`, `55f559d`). |
-| 4 | Rounded-square buttons | **Done** across menus, HUD and creator. |
-| 5 | Your Journey card | **Done** (Day N/30, Health/Hunger/Sanity %, Aspiration, Achievements N/10). |
-| 6 | Landlord and roommate confrontations in normal play | **Done.** Pizza confrontation and eviction notice with numbered choices; specs prove they fire in play. |
-| 7–9 | Chat over the head, voice notes, live proximity voice | **Done**, proven with two browsers on production builds. Mic off by default; mute/report one tap. |
-| 10 | Background sound, many kinds, no clicks | **Done.** 121 licensed sounds, beds by place and hour, music slider. No hospital-specific bed yet. |
-| 11 | "Characters are stiff"; crowd were boxes | **Done.** Townsfolk are the cast's real raccoons with LOD; breathing idle, glances, walk with head level; crowd spaced, mixed, in groups; walking toward the camera fixed in all 8 directions. |
-| 12 | Hospital ready | **Mostly done.** The Mend: content, sim rules (treatment, pharmacy, wake-up bill), clinic props, nurse keeper, on the map and reachable; `venues.spec` green. **In flight:** street front (canopy, roundel, kerb sign), then screenshots. |
-| 13 | Send money to people | **Wired, not proven end to end.** Needs `SUPABASE_URL` and `SUPABASE_ANON_KEY` on Railway plus two signed-in accounts. |
-| 14 | Multiplayer: he only connects Railway + Vercel | **Ready.** `docs/DEPLOY.md` §0, 8 click-only steps. Nobody has deployed. Multiplayer is the shipped game with the same HUD as solo play (corners, action bar, Go; chat, mic, invite and coin keys under the top-left column). Chat and multiplayer proofs drive the shipped game at 4 sizes on production builds. `/net.html` is a developer harness with its own old layout; `build:web` leaves it out of the live site. |
-| 15 | "Make the city real": roads, second district, school, public office, park, bus stops | **NOT STARTED.** One district only (Market Row). The client is hard-wired to `MARKET_ROW_LAYOUT` in `StreetScene.tsx`, `FlatGame.tsx`, `usePortals.ts`, `arrive.ts`, `useCounter.ts`, `map/travelWorld.ts`, so add a district-by-place lookup first. Roads kit is mostly in `packages/world/src/district/street.ts`. The public office's first job: issue a paper (document data exists; nothing issues one). |
-| 16 | "Visuals not to my taste" | Recommendations in §6, awaiting his yes. |
-| 18/20 | Every sheet kit in its area | **Partly.** Clinic kit placed. Bedroom, kitchen, cleaning, electronics, mess-as-live-chores, venue, café, park/garden, tools, shop/market dressing: **not yet**. Status table: `docs/refs/sheets/BUILD-STATUS.md`. |
-| 19 | Menus fit a phone held sideways | **Done.** 25 routes, `shell-fit.spec.ts` (caught 72 faults on the old code). |
-| 21 | Go navigation | **Done.** "Go" key opens a side sheet with ways out and every open place in town; one tap travels. |
-| 22 | Clean screen | **Done**, except HUD covers 16–19% on phones vs his ~15%; removing one control is his call (§7). |
-| 23 | More than 3 characters, same movements | **Done.** 18 playable + the landlord (story only), all on 10 clips. |
+| #     | His ask                                                                              | Status                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| ----- | ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1     | Create Your Raccoon like the board: one dense panel, many options                    | **Done.** Name + dice, Raccoon row (18 raccoons), Accessories (two rows), Personality and Build steppers, Start game. Fits 780x360. Style and Bottoms rows were **removed**: clothes are baked into every model, so a picked top could not show. Outfit = which raccoon.                                                                                                                                                  |
+| 2     | Preview faces front, head visible, real pose                                         | **Done** for all 18. The remade Boss's neck and head are held steady and his glances damped (`c4da7de`); `docs/screens/cast/lineup.png`.                                                                                                                                                                                                                                                                                  |
+| 3     | No chain on the Boss; accessories as options                                         | **Done.** The Boss was remade chain-free (Meshy). The accessory picks fit each model's own head (`?weargrid=` grid). Models with baked eyewear hide eye-slot items in the creator, never draw them in game, and the shop marks them "Won't show on your raccoon" (`c4da7de`, `55f559d`).                                                                                                                                  |
+| 4     | Rounded-square buttons                                                               | **Done** across menus, HUD and creator.                                                                                                                                                                                                                                                                                                                                                                                   |
+| 5     | Your Journey card                                                                    | **Done** (Day N/30, Health/Hunger/Sanity %, Aspiration, Achievements N/10).                                                                                                                                                                                                                                                                                                                                               |
+| 6     | Landlord and roommate confrontations in normal play                                  | **Done.** Pizza confrontation and eviction notice with numbered choices; specs prove they fire in play.                                                                                                                                                                                                                                                                                                                   |
+| 7–9   | Chat over the head, voice notes, live proximity voice                                | **Done**, proven with two browsers on production builds. Mic off by default; mute/report one tap.                                                                                                                                                                                                                                                                                                                         |
+| 10    | Background sound, many kinds, no clicks                                              | **Done.** 121 licensed sounds, beds by place and hour, music slider. No hospital-specific bed yet.                                                                                                                                                                                                                                                                                                                        |
+| 11    | "Characters are stiff"; crowd were boxes                                             | **Done.** Townsfolk are the cast's real raccoons with LOD; breathing idle, glances, walk with head level; crowd spaced, mixed, in groups; walking toward the camera fixed in all 8 directions.                                                                                                                                                                                                                            |
+| 12    | Hospital ready                                                                       | **Mostly done.** The Mend: content, sim rules (treatment, pharmacy, wake-up bill), clinic props, nurse keeper, on the map and reachable; `venues.spec` green. **In flight:** street front (canopy, roundel, kerb sign), then screenshots.                                                                                                                                                                                 |
+| 13    | Send money to people                                                                 | **Wired, not proven end to end.** Needs `SUPABASE_URL` and `SUPABASE_ANON_KEY` on Railway plus two signed-in accounts.                                                                                                                                                                                                                                                                                                    |
+| 14    | Multiplayer: he only connects Railway + Vercel                                       | **Ready.** `docs/DEPLOY.md` §0, 8 click-only steps. Nobody has deployed. Multiplayer is the shipped game with the same HUD as solo play (corners, action bar, Go; chat, mic, invite and coin keys under the top-left column). Chat and multiplayer proofs drive the shipped game at 4 sizes on production builds. `/net.html` is a developer harness with its own old layout; `build:web` leaves it out of the live site. |
+| 15    | "Make the city real": roads, second district, school, public office, park, bus stops | **NOT STARTED.** One district only (Market Row). The client is hard-wired to `MARKET_ROW_LAYOUT` in `StreetScene.tsx`, `FlatGame.tsx`, `usePortals.ts`, `arrive.ts`, `useCounter.ts`, `map/travelWorld.ts`, so add a district-by-place lookup first. Roads kit is mostly in `packages/world/src/district/street.ts`. The public office's first job: issue a paper (document data exists; nothing issues one).             |
+| 16    | "Visuals not to my taste"                                                            | Recommendations in §6, awaiting his yes.                                                                                                                                                                                                                                                                                                                                                                                  |
+| 18/20 | Every sheet kit in its area                                                          | **Partly.** Clinic kit placed. Bedroom, kitchen, cleaning, electronics, mess-as-live-chores, venue, café, park/garden, tools, shop/market dressing: **not yet**. Status table: `docs/refs/sheets/BUILD-STATUS.md`.                                                                                                                                                                                                        |
+| 19    | Menus fit a phone held sideways                                                      | **Done.** 25 routes, `shell-fit.spec.ts` (caught 72 faults on the old code).                                                                                                                                                                                                                                                                                                                                              |
+| 21    | Go navigation                                                                        | **Done.** "Go" key opens a side sheet with ways out and every open place in town; one tap travels.                                                                                                                                                                                                                                                                                                                        |
+| 22    | Clean screen                                                                         | **Done**, except HUD covers 16–19% on phones vs his ~15%; removing one control is his call (§7).                                                                                                                                                                                                                                                                                                                          |
+| 23    | More than 3 characters, same movements                                               | **Done.** 18 playable + the landlord (story only), all on 10 clips.                                                                                                                                                                                                                                                                                                                                                       |
 
 ---
 
 ## 4. Lanes at the end of the 9 December session
 
 **All agents are stopped.** The founder wants the next session to start the new team (see `docs/NEXT_SESSION.md`).
+
 - Look & screens and People & play finished their queues, then were stopped while starting re-audit fixes.
 - World & characters was stopped mid-way through the Mend's street front.
 - Their unfinished, unreviewed edits are saved in `docs/wip/2026-12-09-unfinished.patch`. The working tree was reset to the branch.
@@ -131,6 +135,7 @@ discard them. Never commit them unread. Screenshots that tests re-shot
 (`docs/screens/**`) are safe to commit after you look at them.
 
 Owned paths, for when you restart lanes:
+
 - **Look:** `screens/**` (not journey/confrontation/account), `ui/**` (not SpeechBubble), `hud/**` (not chat), `styles/**`, `packages/content/src/character/**`, `characters.ts`.
 - **People:** `apps/server/**`, `packages/shared/**`, `net/**`, `hud/chat/**`, `SpeechLayer`/`SpeechBubble`, `screens/journey|confrontation/**`, `audio/**`, `platform/**`, `docs/DEPLOY.md`, `.env.example`, `ASSETS.csv`, `CREDITS.md`.
 - **World:** `world/**`, `scene/**`, `map/**`, `perf/**`, `packages/world/**`, `packages/content/src/{city,building,apartment,life}/**`, hospital sim, `tools/meshy/**`, `tools/roster/**`, `public/assets/raccoon/**`.

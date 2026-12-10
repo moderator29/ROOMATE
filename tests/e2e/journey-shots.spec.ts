@@ -116,9 +116,7 @@ test('the landlord arrives when the rent does not', async ({ page }, info) => {
     .toBe('0');
   await expect
     .poll(async () =>
-      page.evaluate(
-        `getComputedStyle(document.querySelector('[data-testid=play-net]')).opacity`,
-      ),
+      page.evaluate(`getComputedStyle(document.querySelector('[data-testid=play-net]')).opacity`),
     )
     .toBe('0');
   await page.waitForTimeout(700);

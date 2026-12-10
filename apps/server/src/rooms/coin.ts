@@ -173,7 +173,10 @@ export class CoinDesk {
         const error = errorSchema.safeParse(body);
         return {
           ok: false,
-          code: refusalFromSupabase(response.status, error.success ? (error.data.message ?? '') : ''),
+          code: refusalFromSupabase(
+            response.status,
+            error.success ? (error.data.message ?? '') : '',
+          ),
         };
       }
       const balance = balanceSchema.safeParse(body);

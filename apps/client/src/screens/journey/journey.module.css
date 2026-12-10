@@ -80,7 +80,9 @@
   background: var(--c-night-lift);
   color: var(--c-cream-soft);
   cursor: pointer;
-  transition: background var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
+  transition:
+    background var(--dur-fast) var(--ease),
+    color var(--dur-fast) var(--ease);
 }
 
 .close:hover {

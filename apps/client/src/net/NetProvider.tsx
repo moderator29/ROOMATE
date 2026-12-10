@@ -175,7 +175,8 @@ export function NetProvider({
    * that names a flat this provider did not open is a room to join.
    */
   const builtFor = useRef<string | null>(null);
-  const ours = area === undefined && builtFor.current === null && code !== null && code === joined.current;
+  const ours =
+    area === undefined && builtFor.current === null && code !== null && code === joined.current;
   if (!ours) builtFor.current = code;
   const room = builtFor.current;
 

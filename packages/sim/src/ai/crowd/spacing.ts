@@ -51,7 +51,12 @@ export function spaceOut(
   blocks: readonly CrowdBlock[] | undefined,
 ): CrowdPerson[] {
   const { minGapMetres, passes, knotMetres, idleTurnRadians } = CROWD.spacing;
-  const spots: Spot[] = people.map((p) => ({ x: p.x, z: p.z, facing: p.facing, fixed: isFixed(p) }));
+  const spots: Spot[] = people.map((p) => ({
+    x: p.x,
+    z: p.z,
+    facing: p.facing,
+    fixed: isFixed(p),
+  }));
   const gap2 = minGapMetres * minGapMetres;
 
   for (let pass = 0; pass < passes; pass += 1) {

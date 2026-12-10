@@ -16,7 +16,7 @@ is not read.
 - **A scene primitive.** The one thing all six share. An event that knows
   where it happens, who is in it, its beats in order, how long it lasts and
   what it leaves behind. Our events today are a title, a line, buttons and
-  some numbers — they cannot say *where* or *who*, so any of the six written
+  some numbers — they cannot say _where_ or _who_, so any of the six written
   on them becomes the text notification the founder ruled out. Designing it
   with no content attached would also improve the twenty-five events we
   already have. Medium, and it gates the other five. **Waiting.**
@@ -28,8 +28,8 @@ is not read.
 - **Absence: a roommate who is not there.** Hospital, custody or prison means
   a character exists but is elsewhere for days, their chores undone and their
   share of the rent missing. Nothing in the code can express this, and it is
-  where the founder's own example gets its weight: *"the resulting impact on
-  the household."* Medium. **Waiting.**
+  where the founder's own example gets its weight: _"the resulting impact on
+  the household."_ Medium. **Waiting.**
 - **Named NPCs who arrive because something happened.** Crowd agents follow
   routines; nothing can send two officers from the station to Number 14 to
   take somebody away. Needed for his worked example to be watchable rather
@@ -2214,10 +2214,10 @@ and 33 at night, of 40** (`docs/screens/laneS/cost-844x390.json`), and
 the standing rule is that anything taking us past 36 goes to him first.
 
 **The rule these numbers come from, measured three times, not assumed.**
-Batching is by geometry *and* material together, so one `InstancedMesh`
+Batching is by geometry _and_ material together, so one `InstancedMesh`
 is one draw call however many people are in it. The townsfolk's head
 mesh cost exactly one (23 to 24), the dog's head exactly one (27 to 28),
-and the four limb meshes exactly four (28 to 32). And an *optional* part
+and the four limb meshes exactly four (28 to 32). And an _optional_ part
 costs the same one call for the whole city rather than one per wearer:
 the raccoon mask is a single mesh scaled to nothing for everybody who
 does not wear it (`apps/client/src/world/life/Crowd.tsx`, the mask band
@@ -2227,7 +2227,7 @@ and its `scale.set(0, 0, 0)`).
 
 Hair is merged into the human head geometry today, so it is free and it
 is the same hair on every person in the city. Worse, and this is the
-part worth knowing: its colour is a *shade of the one instance colour*,
+part worth knowing: its colour is a _shade of the one instance colour_,
 so hair can only ever be a darker version of that person's skin. There
 are no fair-haired people and no grey-haired people in this city, and
 there cannot be while the hair lives in the head.
@@ -2383,7 +2383,7 @@ contract note rather than a silent change.
 
 `seatSpot` already takes a side and a two-wheeler already has none. One more
 seat is one more rest frame, no geometry at all, and it turns driving from a
-solo verb into a social one: *"drop me at the market"* is a quest, a fare and
+solo verb into a social one: _"drop me at the market"_ is a quest, a fare and
 a reason to own the bigger car.
 
 ### 5. A camera that frames the road, not only the car — **small**
@@ -2398,8 +2398,8 @@ driving camera reads as a driving camera rather than a follow camera.
 
 ### 1. An action queue, the one idea the directive singles out — **medium**
 
-`docs/DIRECTIVE.md` §2A names it: *"the single most transferable idea: an
-action queue."* The panel is now the one place verbs are chosen, so the
+`docs/DIRECTIVE.md` §2A names it: _"the single most transferable idea: an
+action queue."_ The panel is now the one place verbs are chosen, so the
 queue has somewhere to live for the first time. Tapping a second row while
 one runs would add to a queue rather than be refused with "Busy right now",
 the panel would draw it as two or three small rows under the ring, and any
@@ -2420,7 +2420,7 @@ player the city has a clock.
 
 The flat has two plants and two pairs of slippers and the panel collapsed
 the duplicate rows, because two identical lines read as a bug. The better
-answer is upstream: a target that says *which* one — "the plant by the
+answer is upstream: a target that says _which_ one — "the plant by the
 window", "the one on the sill" — the way the ways out name where a door
 leads. It is a line of data per object on lane W's side and nothing at all
 on mine.
@@ -2428,8 +2428,8 @@ on mine.
 ### 4. A reason you can act on, not only read — **small**
 
 A refused row carries its sentence: "You are 40 Coin short", "Too tired for
-that." The forecourt already does one better and offers *Find work and come
-back* under its refusal. The panel should do the same: a purse refusal
+that." The forecourt already does one better and offers _Find work and come
+back_ under its refusal. The panel should do the same: a purse refusal
 offers Work, a need refusal offers the thing that fixes the need. The
 routes all exist; it is a map from refusal kind to destination, and it is
 the founder's rule about dead controls taken one step further.
@@ -2637,7 +2637,7 @@ The ten mess states are keyed to one number, so doing the washing up raises
 cleanliness and, somewhere above 70, the dishes vanish from the sink. It
 would read far better the other way round: `sink-wash-up` clears
 `mess-dishes` itself, `bins-out` clears `mess-bin` and `mess-rubbish`, and
-cleanliness is what decides when they come *back*. One field on the chore
+cleanliness is what decides when they come _back_. One field on the chore
 definition and a small set of cleared ids in the household state.
 
 ### 2. A breakage system to switch the five faults on — **medium**
@@ -2664,7 +2664,7 @@ feel like it did something. `SceneLife` already has the motes.
 
 ### 5. Grubbiness on the floor itself — **medium**
 
-Fifteen objects is a flat with mess *in* it. The flat is not actually
+Fifteen objects is a flat with mess _in_ it. The flat is not actually
 dirtier: the boards, the tiles and the worktops are the same colour at 10
 cleanliness as at 100. A single translucent grime decal per room, its
 opacity driven by cleanliness, would do more than another five props — at
@@ -2788,7 +2788,7 @@ machinery is already there: `GESTURE_POSES` bends `mixamorig:Neck` and
 three-quarter body with the head turned to the partner is the difference
 between the reference frames and two raccoons facing a wall.
 
-### 4. A reason for the *player's* own raccoon, on the pause screen — **medium**
+### 4. A reason for the _player's_ own raccoon, on the pause screen — **medium**
 
 `reasonFor` reads a goal, meters, grievances and company. The player's
 raccoon has all four. A line on the pause or recap screen — "you spent
@@ -2823,7 +2823,7 @@ the anchor registry and the clearance rule are all already in place, and
 is the only social event the store publishes. The sim lane has since landed
 `watcherRing` and `reasonFor` in `packages/sim/src/ai/`. A performer event —
 somebody starting an activity others can see — would let the ring that
-*stands* and the marks that *float* be the same moment, which is lesson 2
+_stands_ and the marks that _float_ be the same moment, which is lesson 2
 and lesson 1 together rather than separately.
 
 ### 3. Every screen's own stylesheet should ask its panel, not the window — **medium**
@@ -3043,7 +3043,7 @@ anybody having to look at a picture with a ruler.
 ## 100. The gift chip should give the thing in your paws (medium)
 
 `PAIR_CHIPS` offers "Share food" and the refusal "Paws empty." when you are
-carrying nothing, which is honest but thin: the flat already knows *what*
+carrying nothing, which is honest but thin: the flat already knows _what_
 you are holding. Naming it on the chip — share the cold pizza, hand over the
 mug — and having the answer mention it would turn four approaches into as
 many small scenes as there are things in the flat, with no new systems.
@@ -3157,7 +3157,6 @@ with every drawn mark on it, and one test walking it, would make the
 - **One key-size token across every overlay.** `--bar-key` now sizes the
   HUD bar; the counter, lift and drive clusters could use it too, so every
   corner control is the same key. Small. **Waiting.**
-
 
 ## 2026-12-10 — from the generalist builder lane
 

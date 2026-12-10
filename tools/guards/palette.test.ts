@@ -71,7 +71,11 @@ const FUNC = /\b(?:rgba?|hsla?)\(\s*[\d.]+[\s,]/gi;
 /** Whether an `rgb()` call is a true grey rather than a colour of its own. */
 function greyscale(call: string): boolean {
   const inside = call.slice(call.indexOf('(') + 1);
-  const parts = inside.split('/')[0]?.trim().split(/[\s,]+/) ?? [];
+  const parts =
+    inside
+      .split('/')[0]
+      ?.trim()
+      .split(/[\s,]+/) ?? [];
   if (parts.length < 3) return false;
   const [r, g, b] = parts.map((n) => Number(n));
   if (r === undefined || g === undefined || b === undefined) return false;

@@ -62,10 +62,7 @@ export function offerFor(
 }
 
 /** Every choice on a confrontation, in order, with its offer worked out. */
-export function offersFor(
-  def: ConfrontationDef,
-  context: ConfrontContext,
-): readonly ChoiceOffer[] {
+export function offersFor(def: ConfrontationDef, context: ConfrontContext): readonly ChoiceOffer[] {
   return def.choices.map((choice, index) => offerFor(choice, index + 1, context));
 }
 

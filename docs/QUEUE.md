@@ -15,13 +15,13 @@ unclaimed item on this queue.
 
 ## Running now
 
-| Lane | Work | Owns |
-|---|---|---|
-| 4 | Account screens and the money screens wired to the real economy | `client/src/auth`, `screens/account`, `lib/coin.ts`, `vite.config.ts`, `tests/e2e/account*` |
-Lanes 5 and 6 have reported and their work is verified and pushed: Market
-Row went 58 draws to 35 by day and 60 to 37 by night with its triangle
-count unchanged, and a bubble now stops at a measured 64px control rail
-rather than at the glass.
+| Lane                                                                      | Work                                                            | Owns                                                                                        |
+| ------------------------------------------------------------------------- | --------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| 4                                                                         | Account screens and the money screens wired to the real economy | `client/src/auth`, `screens/account`, `lib/coin.ts`, `vite.config.ts`, `tests/e2e/account*` |
+| Lanes 5 and 6 have reported and their work is verified and pushed: Market |
+| Row went 58 draws to 35 by day and 60 to 37 by night with its triangle    |
+| count unchanged, and a bubble now stops at a measured 64px control rail   |
+| rather than at the glass.                                                 |
 
 Lanes 1 to 3 have reported and their work is landed. The two items at the top
 of the queue below are claimed by lanes 5 and 6 and are being worked now.
@@ -32,7 +32,7 @@ of the queue below are claimed by lanes 5 and 6 and are being worked now.
 
 **A. The visual target has moved. `docs/refs/` is no longer it.**
 
-He said: *"The refs I sent in this session are not newest refs."* Asked which
+He said: _"The refs I sent in this session are not newest refs."_ Asked which
 set the team builds to, he chose **the fifteen game screenshots he sent on
 10 December**. So:
 
@@ -71,11 +71,11 @@ He sent two screenshots of a stranger-chat site (not a game, so it is outside
 the reference-games guard, but it is still **flow and layout only, never the
 art and never its labels** — CLAUDE.md §5 and `tools/guards/naming.test.ts`).
 
-> *"Idea inside the chat for multiplayer and msg users in game can look
+> _"Idea inside the chat for multiplayer and msg users in game can look
 > similar in frontend and especially in ui … also in each users their name
 > like their acorn name should be short form on top of it and when click the
 > character then show infos of them … and option to invite them or msg them
-> in the game you get the idea think about it and the ideas and the flow"*
+> in the game you get the idea think about it and the ideas and the flow"_
 
 Four things, and they are one chain: **see who that is → find out about them →
 talk to them or bring them with you.**
@@ -98,7 +98,7 @@ this is a change to what they carry.
 **3. Tap a raccoon, see who they are.** A card: short name and full name,
 their raccoon, whether they are a player or a townsperson, and the honest
 things we already hold — met before, level, days survived. It must say which
-of them are facts about a *person* and which are about a *character*.
+of them are facts about a _person_ and which are about a _character_.
 
 **4. From that card: message them, or invite them.** Both exist in pieces
 already. Invite is the room code and `net/play`. Message is the chat lane.
@@ -147,27 +147,26 @@ on now is only his answer to the five below.
    projector-side caller precisely for this: the fix is `TagProjector`
    applying the fit in the frame it writes the transform, carrying a
    per-anchor inset. `apps/client/src/game/`.
-0. **`docs/FEEL.md` section 6 carries numbers that are no longer true.** It
-   says the district measures 26 to 29 and the standing spend is about 34 of
-   40. After Lane 5's batching the corner shop is 35 by day and 37 by night,
+1. **`docs/FEEL.md` section 6 carries numbers that are no longer true.** It
+   says the district measures 26 to 29 and the standing spend is about 34 of 40. After Lane 5's batching the corner shop is 35 by day and 37 by night,
    and the composition has changed. Re-write the table from
    `docs/screens/street/cost-844x390.json`.
-0. **The right-edge ladder below the pause button is not in the bubble's
+2. **The right-edge ladder below the pause button is not in the bubble's
    inset.** The actions wheel and the ways-out panel sit lower on the same
    edge, so a bubble over a raccoon close to the camera at the bottom right
    can still meet them. Pre-existing, not a regression. Wants a height-aware
    inset rather than a single rail.
-0. **A `pair-answer` proof frame is a coin flip in this container.** A line
+3. **A `pair-answer` proof frame is a coin flip in this container.** A line
    holds 3.4 seconds and a screenshot costs about as long with no GPU, so
    catching a bubble is luck: Lane 6 ran the pair test four times and caught
    one good frame, which the next run overwrote. A debug-only longer
    `SPEECH_TIMING.holdSeconds`, or a `?debug=1` hold-the-last-line flag,
    would make the proof pack repeatable.
-0. **Stale comment in `Nameplates.tsx:100`.** It says the projector writes the
+4. **Stale comment in `Nameplates.tsx:100`.** It says the projector writes the
    slide and the off flag in the frame it places the element. It does not:
    `--shift` and `--off` are written nowhere in `game/TagProjector.tsx` or
    `game/anchors.ts`, only in the two HUD loops.
-0. **Shell screens are built taller than a landscape phone.** Found by the
+5. **Shell screens are built taller than a landscape phone.** Found by the
    tour, 9 December, at 844x390 — the main target. On `#work` the primary
    action, START THE SHIFT, is sliced in half by the bottom of the screen
    (`docs/screens/tour/15-work-844x390.png`). On `#map` both columns are cut
@@ -180,54 +179,54 @@ on now is only his answer to the five below.
    reach without scrolling is the sharp end of it. This is a redesign across
    several screens, not a patch, so it needs the founder's yes before a lane
    takes it.
-0. **Market Row is over its draw-call budget: 58 against a cap of 40.**
+6. **Market Row is over its draw-call budget: 58 against a cap of 40.**
    `street-shots.spec.ts` fails on `day-corner-shop` at 844x390. Confirmed
    pre-existing by stashing the ruler change and re-running: 58 either way.
    The batch key is `surface|colour|opacity`, so the suspect is new colours,
    not new props. Likeliest source is the forty prop kinds added for the
    square and the venue.
-0. **A bubble at the top right slides behind the pause button.** Seen at
+7. **A bubble at the top right slides behind the pause button.** Seen at
    780x360 in `docs/screens/expression/pair-answer-780x360.png`: the shout
    bubble's last word is covered by the pause control. `overlay/anchorFit.ts`
    clamps a world anchor to the screen edge only; it knows nothing of the
    controls on the edges. The chips learned this the hard way and now keep a
    284px rail (`hud/PairChips.tsx`). The clamp is shared with the nameplates,
    so the fix is a per-caller inset rather than a wider `MARGIN`.
-1. **Migration drift is dangerous.** Nine migrations are live on the Supabase
+8. **Migration drift is dangerous.** Nine migrations are live on the Supabase
    project; one migration file exists in `supabase/migrations/`. The repo
    cannot rebuild the database. Dump all nine to files, including one that
    drops the test harness, which was dropped by hand and so would come back
    on a replay.
-2. **Account screens do not exist.** No sign up, sign in, forgot password or
+9. **Account screens do not exist.** No sign up, sign in, forgot password or
    session restore anywhere in `apps/client/src`. Until they exist, nobody can
    reach their own wallet.
-3. **The wallet, shop and profile screens are frontend-only.**
-   `hud/phone/Wallet.tsx`, `screens/ShopScreen.tsx`, `screens/ProfileScreen.tsx`,
-   `state/profile.ts`, `CoinPill`, `CoinChip` and `Coins` all exist and none of
-   them read the real balance. Wire them to the proven economy.
-4. **Production ships no multiplayer.** `vite.config.ts` builds `net.html` only
-   when `ROOMATE_HARNESS` is not `off`, and `build:web` sets it to `off`.
-   `NetGame` is imported nowhere outside `src/net/`. Mount it and wire it to
-   Supabase identity.
-5. **Invite links and apartment visits** — the founder's named flagship flow.
-6. **Faces.** He rejected marks-above-head. The nine rigs have zero morph
-   targets and no jaw, eye, brow, mouth, lip, tail or finger bone, so
-   expressions need swappable face plates or decals on the existing head
-   geometry. Needs a ChatGPT expression sheet first.
-7. **Meshy social clip pack**, about 144 of 622 remaining credits. Approved.
-   Six of the nine characters have only four clips (idle, walk, stand-use,
-   lean); three have ten. Every character already has a stored rig, so new
-   clips need no re-rig.
-8. **Batch A and D re-runs.** A came back twice with typographic `!` and `?`
-   instead of drawn marks. D not yet returned.
-9. **The glyph decision.** Keep door numbers (`neighbours.ts:169`) and lift
-   buttons (`lift.ts:89`), drop `GOOD VIBES` (`walls.ts:190`), add a guard,
-   write a dated line in `DECISIONS.md`.
-10. **`docs/STUDY.md` is wrong on three of seven rows,** and `CLAUDE.md` tells
+10. **The wallet, shop and profile screens are frontend-only.**
+    `hud/phone/Wallet.tsx`, `screens/ShopScreen.tsx`, `screens/ProfileScreen.tsx`,
+    `state/profile.ts`, `CoinPill`, `CoinChip` and `Coins` all exist and none of
+    them read the real balance. Wire them to the proven economy.
+11. **Production ships no multiplayer.** `vite.config.ts` builds `net.html` only
+    when `ROOMATE_HARNESS` is not `off`, and `build:web` sets it to `off`.
+    `NetGame` is imported nowhere outside `src/net/`. Mount it and wire it to
+    Supabase identity.
+12. **Invite links and apartment visits** — the founder's named flagship flow.
+13. **Faces.** He rejected marks-above-head. The nine rigs have zero morph
+    targets and no jaw, eye, brow, mouth, lip, tail or finger bone, so
+    expressions need swappable face plates or decals on the existing head
+    geometry. Needs a ChatGPT expression sheet first.
+14. **Meshy social clip pack**, about 144 of 622 remaining credits. Approved.
+    Six of the nine characters have only four clips (idle, walk, stand-use,
+    lean); three have ten. Every character already has a stored rig, so new
+    clips need no re-rig.
+15. **Batch A and D re-runs.** A came back twice with typographic `!` and `?`
+    instead of drawn marks. D not yet returned.
+16. **The glyph decision.** Keep door numbers (`neighbours.ts:169`) and lift
+    buttons (`lift.ts:89`), drop `GOOD VIBES` (`walls.ts:190`), add a guard,
+    write a dated line in `DECISIONS.md`.
+17. **`docs/STUDY.md` is wrong on three of seven rows,** and `CLAUDE.md` tells
     every new session to read it first.
-11. **Branch rename.** Approved. It is still `demo-wallet-profile`; we are not
+18. **Branch rename.** Approved. It is still `demo-wallet-profile`; we are not
     building a demo.
-12. **History and world memory** — the founder's second directive: player
+19. **History and world memory** — the founder's second directive: player
     timeline, per-object history, audit records kept separate from
     notifications and from current state.
 

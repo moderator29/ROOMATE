@@ -772,7 +772,8 @@ export class HouseRoom extends Room<{ state: HouseState }> {
         fromSocial === undefined ||
         toSocial === undefined ||
         eitherMuted(fromSocial, fromId, toSocial, intent.to),
-      apartMetres: taker === undefined ? Infinity : Math.hypot(giver.x - taker.x, giver.z - taker.z),
+      apartMetres:
+        taker === undefined ? Infinity : Math.hypot(giver.x - taker.x, giver.z - taker.z),
       amountMinor: intent.amountMinor,
       lastSendAt: this.#lastCoin.get(fromId) ?? null,
       now,

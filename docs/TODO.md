@@ -23,6 +23,7 @@ chooses where it stands), and the five questions on the player-to-player
 layer in `docs/QUEUE.md`.
 
 **Done on 9 Dec**
+
 - [x] Create Your Raccoon: one dense panel, 18 raccoons, accessories, Personality and Build, fits 780x360
 - [x] Preview faces front, all 18 (the Boss's neck held steady, `c4da7de`)
 - [x] The Boss was remade without the chain; chain, caps, glasses and headphones are accessories
@@ -43,21 +44,23 @@ layer in `docs/QUEUE.md`.
 - [x] `venues.spec` green on phone; counters and portals read live from the layout (`5ad629e`)
 
 **Stopped mid-work at the end of the 9 Dec session** (unfinished edits saved, unreviewed, in `docs/wip/2026-12-09-unfinished.patch`)
+
 - [x] The Mend street front: canopy, valance, heart on the fascia, kerb blade sign (Generalist, 10 Dec).
-  Reviewed the patch hunk by hunk, kept the hospital/world half and finished it: the whole front
-  was rebuilt under three metres, because the street camera (7 m back, pitched 27, 35 fov) cuts
-  the world off at about that height and a canopy at 3 m and a roundel at 4.3 m were simply not
-  in the picture. The block's rolled trees, lamps, benches and parked cars now keep off a
-  hand-dressed frontage (`LandmarkDef.ownFront`), and the `?at=the-mend-front` vantage stands on
-  the paving instead of the middle of the road. Shots: `docs/screens/street/the-mend-front-*.png`.
+      Reviewed the patch hunk by hunk, kept the hospital/world half and finished it: the whole front
+      was rebuilt under three metres, because the street camera (7 m back, pitched 27, 35 fov) cuts
+      the world off at about that height and a canopy at 3 m and a roundel at 4.3 m were simply not
+      in the picture. The block's rolled trees, lamps, benches and parked cars now keep off a
+      hand-dressed frontage (`LandmarkDef.ownFront`), and the `?at=the-mend-front` vantage stands on
+      the paving instead of the middle of the road. Shots: `docs/screens/street/the-mend-front-*.png`.
 - [x] Online bar folded out of the middle of the screen (Look, re-audit item 6, 10 Dec).
-  Reviewed the patch hunk by hunk: took its idea of lifting the keys out of the reading row,
-  rejected its chip-as-invite-button (a `data-testid` on an `aria-hidden` icon inside a button
-  that already carried another), and wrote the `.keys` CSS it referenced but never shipped.
-  The chip now reads alone at the left; chat, mic, invite and coin sit as a 2x2 block in the
-  top-right corner. Shots: `docs/screens/audit/flat-connected-*.png`.
+      Reviewed the patch hunk by hunk: took its idea of lifting the keys out of the reading row,
+      rejected its chip-as-invite-button (a `data-testid` on an `aria-hidden` icon inside a button
+      that already carried another), and wrote the `.keys` CSS it referenced but never shipped.
+      The chip now reads alone at the left; chat, mic, invite and coin sit as a 2x2 block in the
+      top-right corner. Shots: `docs/screens/audit/flat-connected-*.png`.
 
 **10 Dec — Look lane: the audit findings I own (`docs/AUDIT-2026-12-09.md`)**
+
 - [x] 6 Online bar out of the middle (above)
 - [x] 7 Landing title gets its own panel; chip, keys and nameplates step aside while it shows
       (`docs/screens/audit/place-title-844x390.png`)
@@ -77,10 +80,12 @@ layer in `docs/QUEUE.md`.
       the see-who-that-is chat chain). No code: both wait on his word.
 
 **First, before anything else**
+
 - [ ] Fix all 30 findings in `docs/AUDIT-2026-12-09.md`, the P0 live-voice IP leak first
 - [ ] Then work `docs/BACKLOG.md` by role, P0 first (222 open items, 34 P0)
 
 **Next, in order**
+
 - [ ] CLAUDE.md §9 re-audit by a fresh reviewer over everything since `760193f`
 - [ ] Hospital: final look, screenshots at 4 sizes, a ward sound bed
 - [ ] Every sheet kit placed in its area (`docs/refs/sheets/BUILD-STATUS.md`): bedroom, kitchen, cleaning, electronics, mess as live chores, venue, café, park and garden, tools, shop and market dressing
@@ -90,6 +95,7 @@ layer in `docs/QUEUE.md`.
 - [ ] PR to `main` with screenshots, only on the founder's word
 
 **Waiting on the founder** (HANDOFF §7)
+
 - [!] HUD under 15% on phones: which control goes
 - [!] Clothing as a real choice (Meshy outfit variants, over the cap) or outfit = character
 - [!] SMTP for sign-up email, or turn confirmation off
@@ -168,10 +174,10 @@ the 500 Coin the database has been handing out since 9 December.
 ## 9 Dec 2026 — Character presence: the camera, not the raccoon (lane: presence)
 
 The founder, on the flat and the street at 844x390: the playable raccoon is
-*"a tiny figure lost inside an enormous environment"*, and he set the
-experiment himself — *"test a slightly taller model and a closer default
+_"a tiny figure lost inside an enormous environment"_, and he set the
+experiment himself — _"test a slightly taller model and a closer default
 camera SEPARATELY … we should not distort the original raccoon design to
-solve a camera problem."* Both arms were run. The camera arm won.
+solve a camera problem."_ Both arms were run. The camera arm won.
 
 - [x] Measure the resting framing in the running game at all five sizes:
       `docs/screens/presence/before-*`. The flat rests at 10 m and the
@@ -326,10 +332,11 @@ band itself was wrong.
 
       Frames: `docs/screens/hud/doing-action-running-*.png` and
       `doing-action-approaching-*.png`.
+
 - [ ] **The ways-out rail is drawn over the actions wheel at 844x390, and
       takes the tap meant for it.** Found while writing the spec above: a
-      click on `radial-chores` is refused for thirty seconds with *"`The
-      block` from `way-out` subtree intercepts pointer events"*. The wheel's
+      click on `radial-chores` is refused for thirty seconds with _"`The
+    block` from `way-out` subtree intercepts pointer events"_. The wheel's
       fan opens into the rail's rung. A player cannot start a chore from the
       wheel on a phone held sideways. The rung ladder is written out in a
       comment in `hud/hud.module.css` and the two files measure from the
@@ -345,8 +352,8 @@ file does not mistake `docs/LIFE-EVENTS.md` for a work queue.
 On 8 December the founder asked us to consider six further areas of life:
 hospital and sickness, nightlife, neighbour disputes, police and custody,
 prison, and school and university — and closed the ask with the instruction
-that governs them: *"keep the initial development scope and delivery
-milestones protected."*
+that governs them: _"keep the initial development scope and delivery
+milestones protected."_
 
 - [x] Read the ask and assess it against the systems we actually have
 - [x] Write the assessment: `docs/LIFE-EVENTS.md`
@@ -357,8 +364,8 @@ milestones protected."*
 **The finding worth carrying forward:** his requirement that these be
 interactive rather than text notifications is about our architecture, not our
 content. `HouseEventDef` has no place, no cast, no duration and no beats, so
-the six written as events would ship as cards with buttons *while looking
-like we had followed the brief*. The places half is largely built — venues,
+the six written as events would ship as cards with buttons _while looking
+like we had followed the brief_. The places half is largely built — venues,
 doors, arrivals, travel, interaction targets, crowd routines. What is missing
 is a **scene** primitive, **health** as a state of its own, and **absence**
 (a roommate who is elsewhere for days with their chores undone). If one of
@@ -4501,7 +4508,7 @@ is no GPU here.
       half wrong.** `apps/client/src/world/venue/CounterPanel.tsx:144`
       already says a greeting, a haggle and a farewell at the counter — the
       lines are spoken, in the panel. What is missing is a line on the
-      *street*, and that is not reachable from this lane:
+      _street_, and that is not reachable from this lane:
       `apps/client/src/hud/SpeechLayer.tsx:126` anchors a bubble by looking
       its speaker up in `useGameStore`'s `agents`, so a keeper — who is a
       crowd instance, not an agent — would anchor at the world origin and
@@ -4657,10 +4664,9 @@ lane W, and it is named rather than quietly skipped.
       in a line. A refused row is **not a button**, so there is nothing dead
       to press. Behind `?panel=1` until step 5. Proved at the four playing
       sizes by `tests/e2e/panel.spec.ts`, which also measures the panel
-      against the ways out and the stick.
-      - The row budget in contract §5 was written before anyone measured the
-        right edge. Three rows do not fit at 390. The measurement and the
-        budget that replaces it are in §5, amended and signed.
+      against the ways out and the stick. - The row budget in contract §5 was written before anyone measured the
+      right edge. Three rows do not fit at 390. The measurement and the
+      budget that replaces it are in §5, amended and signed.
 - [ ] **The contextual interaction panel, step 5.** The panel becomes the
       flat's only contextual control and `ActionPrompt`, its verb sheet and
       the jade greet button go. Five specs reach for `action-button`,
@@ -4697,18 +4703,14 @@ car, see it at their own kerb, and never open the door. That was the gap.
       door of a vehicle you own, get in, the raccoon settles into the
       driver's seat, the stick becomes throttle and steering, the wheels
       turn and the front pair steers, the brake stops it, and getting out
-      puts him on the pavement beside it.
-      - `apps/client/src/world/transit/DriveSeat.tsx` steps
-        `stepDriveClear` each frame and writes the answer into the fleet,
-        the camera and the player's rig. It decides nothing.
-      - `apps/client/src/world/transit/DrivePrompt.tsx` is the get in, the
-        brake and the get out, on the right-edge rung ladder.
-      - `apps/client/src/state/driving.ts` holds the mode and nothing else:
-        a store written sixty times a second is a render sixty times a
-        second, so the pose lives in a ref beside the scene.
-      - `stepDriveClear` in the sim is new: the drive with the buildings in
-        the way. A car stops at a wall and can be backed off it, and the
-        steering still works while it is held against one.
+      puts him on the pavement beside it. - `apps/client/src/world/transit/DriveSeat.tsx` steps
+      `stepDriveClear` each frame and writes the answer into the fleet,
+      the camera and the player's rig. It decides nothing. - `apps/client/src/world/transit/DrivePrompt.tsx` is the get in, the
+      brake and the get out, on the right-edge rung ladder. - `apps/client/src/state/driving.ts` holds the mode and nothing else:
+      a store written sixty times a second is a render sixty times a
+      second, so the pose lives in a ref beside the scene. - `stepDriveClear` in the sim is new: the drive with the buildings in
+      the way. A car stops at a wall and can be backed off it, and the
+      steering still works while it is held against one.
 - [x] **It costs no draw call.** 33 on foot, 33 at the wheel, measured at
       all four playing sizes: the car takes a reserved slot in the eight
       instanced meshes the street's traffic already uses, and the driver is
@@ -4719,11 +4721,11 @@ car, see it at their own kerb, and never open the door. That was the gap.
       from where it was parked, at a speed, and came to rest, and that the
       player ended up beside it. Frames in `docs/screens/driving/`.
 - [~] **Where a car is parked survives the session, not a reload.** Drive to
-      the far end of the Row, get out, and it is there; reload and it is
-      back at your own kerb. `OwnedVehicle.keptAt` is the literal
-      `'home-kerb'` and nothing finer, so making this survive means a pose
-      on the garage record, its zod schema, and a word with lane F whose
-      forecourt reads the same record. Not done, and not pretended.
+  the far end of the Row, get out, and it is there; reload and it is
+  back at your own kerb. `OwnedVehicle.keptAt` is the literal
+  `'home-kerb'` and nothing finer, so making this survive means a pose
+  on the garage record, its zod schema, and a word with lane F whose
+  forecourt reads the same record. Not done, and not pretended.
 - [ ] **The dealer's own door on the Row.** Still lane W's, still open.
 
 ### Priced, and waiting on the coordinator: a vehicle interior you sit in
@@ -4734,17 +4736,17 @@ its pair count stated. Here is the count.
 
 A cabin you sit inside wants, at the least:
 
-| Part | New (shape, material) pair? |
-| --- | --- |
-| Seats, dashboard, door cards | **1** — all unit boxes, one new interior material |
-| Steering wheel, which has to turn with `steer` | **1** — a ring geometry; a new shape even on an existing dark material |
-| The glass seen from the inside | **0 or 1** — free if the existing glass goes double-sided, one more if it needs its own material |
+| Part                                           | New (shape, material) pair?                                                                      |
+| ---------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| Seats, dashboard, door cards                   | **1** — all unit boxes, one new interior material                                                |
+| Steering wheel, which has to turn with `steer` | **1** — a ring geometry; a new shape even on an existing dark material                           |
+| The glass seen from the inside                 | **0 or 1** — free if the existing glass goes double-sided, one more if it needs its own material |
 
 **Two pairs, or three.** Standing spend is ~34, so this lands at **36 or
 37**: at the line, or over it. It is not built and will not be built without
 an answer.
 
-Worth saying beside the number: the drive reads as *inside* already, with no
+Worth saying beside the number: the drive reads as _inside_ already, with no
 new geometry at all — the camera takes a driving position and runs ahead of
 the car, and the raccoon is folded into the driver's seat behind the glass.
 The interior buys detail at the closest zoom, not the feeling.
@@ -4773,8 +4775,8 @@ opens onto nothing.
 ## Lane W, 8 December: a seated raccoon is actually seated
 
 The founder photographed his raccoon on a dining chair with the Sit Down
-card up: *"it's not looking like it's even sitting down it's like is leg is
-on top the chair not sitting down."* The other half of that report — he
+card up: _"it's not looking like it's even sitting down it's like is leg is
+on top the chair not sitting down."_ The other half of that report — he
 rotated on the chair and never stopped — was fixed in `09c6da2`. This is
 the half about the pose, and it was geometry, not animation.
 
@@ -4787,9 +4789,9 @@ the half about the pose, and it was geometry, not animation.
       with the seat and his hips were 18 cm above it. That is the
       photograph.
 - [x] **A chair's seat is where the chair's seat is drawn.** It was 0.78 of
-      the object's *whole* height — and a dining chair is 0.9 m tall because
+      the object's _whole_ height — and a dining chair is 0.9 m tall because
       it has a **back**, while the slab `props/kinds/living.ts` draws is at
-      0.445 m. The same share buried a stool, whose height *is* its seat.
+      0.445 m. The same share buried a stool, whose height _is_ its seat.
       `REST.seat` now carries both, the prop reads the same number, and
       `rest.test.ts` holds them together.
 - [x] **The sink is the depth of a seated raccoon, measured.** Through the
@@ -4847,7 +4849,7 @@ on sheet 09 are rejected under `CLAUDE.md` §12 and were not built.
       groups**, **128 whole-scene draw calls at 844x390**, 108,466 triangles.
 - [x] **Plant** rebuilt from sheet 08: a rosette of nine broad leaves and a
       crown springing from the soil, replacing a bare stick with six flat
-      plates floating off it. Costs one draw call *less* than it did — the
+      plates floating off it. Costs one draw call _less_ than it did — the
       wooden stem was the flat's only `woodWarm` part on the swaying `leaf`
       surface, and it is gone.
 - [x] **Television** rebuilt from sheet 09: panel lifted on a neck over a
@@ -4972,7 +4974,7 @@ it kept. Frames: `docs/screens/feel/` (four playing sizes, 844x390 first).
       interpolates between the two either side, angles the short way round.
 - [x] **Fixed: roommates skated at the end of every walk.**
       `Roommates.tsx` eased the body towards the published position but took
-      the *gait* from the speed the sim published. A path ending drops that
+      the _gait_ from the speed the sim published. A path ending drops that
       to zero on one tick while the eased body is still short, so the last
       of every walk was an idle clip sliding across the floor. New
       `scene/drawnFollow.ts` measures the speed off the move it just drew;
@@ -4993,7 +4995,7 @@ it kept. Frames: `docs/screens/feel/` (four playing sizes, 844x390 first).
       clip by `speed / MOVEMENT.walkClipSpeed`, so at half tilt the feet
       land at 0.79x the sound. It also picks walk-or-run on the bare
       midpoint rather than `gaitForSpeed`, so a stick held near the run tilt
-      flickers the *sample* even though the clip no longer flickers.
+      flickers the _sample_ even though the clip no longer flickers.
       One-line fix: import `gaitForSpeed` from `scene/gait.ts` and scale the
       cadence by speed. Owner: the audio lane.
 - [ ] **Remote raccoons have no actions.** `net/RemoteRaccoons.tsx` passes
@@ -5022,12 +5024,12 @@ passed into every prop builder. A level would have changed the
 `PropBuilder` signature and with it every file in `scene/props/kinds/` —
 including `kitchen.ts`, which another lane owns — and most of the sheet is
 not a dirty version of an existing prop anyway: a spill, a heap of washing
-and a trail of footprints are things that are *there*, not things a chair
+and a trail of footprints are things that are _there_, not things a chair
 can be. So:
 
 - `packages/content/src/apartment/mess.ts`: the fifteen states, where each
   one stands, and the threshold it appears at. `messObjects({ cleanliness,
-  faults })` returns ordinary `ObjectDef`s.
+faults })` returns ordinary `ObjectDef`s.
 - `apps/client/src/scene/props/kinds/mess.ts`: one builder per state, keyed
   on `MessId`, so TypeScript insists all fifteen are built.
 - One new `ObjectKind`, `mess`, not fifteen; which state an object is is
@@ -5200,7 +5202,7 @@ Built against the experience references in `docs/refs/experience/`, lessons
 - [x] `.panel` and the shell's `.inner` are container contexts, so a rule
       can ask how wide its own column is.
 - [x] Proof: `tests/e2e/laneX-reactions.spec.ts` (five sizes, and it checks
-      *after* the shutter that the mark was still up, because the first run
+      _after_ the shutter that the mark was still up, because the first run
       passed with an empty room in the frame),
       `tests/e2e/laneX-wardrobe.spec.ts`, `hud/reactions.test.ts`.
 
@@ -5239,7 +5241,7 @@ personality, moments or reaction layers.
       else, so crossing routes — which go through the gutter, where the
       fleet is — drew people inside saloons. Every parked car is a block
       now, pushed out of the flank rather than the ends.
-- [x] **The street had no footsteps.** The claim that it had no *sound* was
+- [x] **The street had no footsteps.** The claim that it had no _sound_ was
       false: `useCityTone` has played the city's bed and its rain out there
       for a while. But nothing answered the stick. Paving borrows the
       flat's tile step and tarmac its board — two samples the game already
@@ -5269,12 +5271,12 @@ personality, moments or reaction layers.
 
 ### Measured, 9 December, 844x390
 
-| | draw calls | triangles |
-|---|---|---|
-| day, corner shop | 37 | 489k |
-| day, market stalls | 37 | 453k |
-| night, corner shop | 39 | 441k |
-| night, market stalls | 39 | 424k |
+|                      | draw calls | triangles |
+| -------------------- | ---------- | --------- |
+| day, corner shop     | 37         | 489k      |
+| day, market stalls   | 37         | 453k      |
+| night, corner shop   | 39         | 441k      |
+| night, market stalls | 39         | 424k      |
 
 Budget is 40 (`docs/GRAPHICS.md`). **Nothing this lane added cost a draw
 call**: the district batches by shape and material, not by colour, and the
@@ -5292,7 +5294,7 @@ has no GPU.**
       decision and the market frontage has no bench inside the near radius
       — and no room for one on 2.4 m of pavement. `docs/IDEAS.md` 2.
 - [ ] **The three draw calls in `DistrictView`.** Offered and measured and
-      *not* taken: merging the ground's 4,086 instances into the streamed
+      _not_ taken: merging the ground's 4,086 instances into the streamed
       7,812 before `groupBy` returns three calls, but it re-uploads the
       ground on every block tier change — a third more upload work during a
       walk. Nothing needs the headroom yet. `docs/IDEAS.md` 3.
@@ -5319,7 +5321,7 @@ drinks machine was loosened into three juice columns over a drip tray.
 - [x] `The Long Night`: a real interior behind a real portal — bar end,
       stage, fireplace, and a games room behind the divide (40 pieces).
 - [x] Fixed: every street portal landed the player on Number 14's doormat.
-      Walking out of a shop now lands on *that* shop's doorstep.
+      Walking out of a shop now lands on _that_ shop's doorstep.
 - [x] Proof shots at the four playing sizes in `docs/screens/square/`,
       plus the whole square from the preview harness (`?view=square`).
 
@@ -5335,7 +5337,7 @@ this container has no GPU.**
 ### Next
 
 - [ ] The new kinds are scenery, not furniture: `packages/content/src/
-      interactions.ts` still has no labels for them, so nothing in the
+    interactions.ts` still has no labels for them, so nothing in the
       square or the venue can be sat on, played or bought from. Deferred
       only to keep out of another agent's edits to that file. Wants
       `banquette`, `armchair`, `beanbag`, `bar-stool`, `park-bench`,
@@ -5347,8 +5349,8 @@ this container has no GPU.**
 
 ## Lane Y — expression and interaction (9 December)
 
-What the flat does now that it did not do yesterday: it says *why* a
-roommate acted, it offers what you can do *to* a roommate as chips beside
+What the flat does now that it did not do yesterday: it says _why_ a
+roommate acted, it offers what you can do _to_ a roommate as chips beside
 them, it marks the floor under whoever is busy, and the fridge throws light
 on the kitchen tiles. Built from `docs/refs/sheets/batch-B-speech-
 containers.png`, `batch-C-floor-marks.png` and `batch-D-chip-icons-REDO.png`,

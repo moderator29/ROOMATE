@@ -27,7 +27,22 @@ const PROFILE = {
   settings: { soundVolume: 0, musicVolume: 0, muted: true, quality: 'auto', reducedMotion: false },
   stats: { daysSurvived: 4, choresDone: 11, rentPaid: 1, snacksStolen: 6 },
   build: { height: 1.06, girth: 1.08 },
-  welcome: { done: ['hello', 'account', 'character', 'world', 'household', 'move', 'interact', 'needs', 'quest', 'interface', 'freeplay'], skipped: false },
+  welcome: {
+    done: [
+      'hello',
+      'account',
+      'character',
+      'world',
+      'household',
+      'move',
+      'interact',
+      'needs',
+      'quest',
+      'interface',
+      'freeplay',
+    ],
+    skipped: false,
+  },
 };
 
 interface Vantage {

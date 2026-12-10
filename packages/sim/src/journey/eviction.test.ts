@@ -200,20 +200,11 @@ describe('answering a roommate', () => {
   });
 
   it('trades a full belly against the flat liking you', () => {
-    const keep = resolveConfrontation(
-      createRng(7),
-      PIZZA_CONFRONTATION,
-      'ignore-him',
-      context,
-    );
+    const keep = resolveConfrontation(createRng(7), PIZZA_CONFRONTATION, 'ignore-him', context);
     const share = resolveConfrontation(createRng(7), PIZZA_CONFRONTATION, 'share-it', context);
     expect(keep.ok && share.ok).toBe(true);
     if (!keep.ok || !share.ok) return;
-    expect(keep.result.needDeltas.hunger ?? 0).toBeGreaterThan(
-      share.result.needDeltas.hunger ?? 0,
-    );
-    expect(keep.result.needDeltas.social ?? 0).toBeLessThan(
-      share.result.needDeltas.social ?? 0,
-    );
+    expect(keep.result.needDeltas.hunger ?? 0).toBeGreaterThan(share.result.needDeltas.hunger ?? 0);
+    expect(keep.result.needDeltas.social ?? 0).toBeLessThan(share.result.needDeltas.social ?? 0);
   });
 });

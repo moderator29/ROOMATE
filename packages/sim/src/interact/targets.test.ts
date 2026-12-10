@@ -30,11 +30,17 @@ const WELL: ActorState['needs'] = {
 
 /** Standing at the first object in the flat that offers a verb. */
 function standingAtSomething(needs = WELL, busy = false): TargetsInput {
-  const object = FLAT_3B.objects.find((candidate) => candidate.id === 'fridge') ?? FLAT_3B.objects[0];
+  const object =
+    FLAT_3B.objects.find((candidate) => candidate.id === 'fridge') ?? FLAT_3B.objects[0];
   expect(object).toBeDefined();
   const spot = object === undefined ? { x: 0, z: 0 } : (object.interactAt ?? object);
   const actor: ActorState = { id: 'me', x: spot.x, z: spot.z, needs, busy };
-  const world = { apartment: FLAT_3B, actors: [actor], household: HOUSEHOLD, clock: { day: 1, minuteOfDay: 600 } };
+  const world = {
+    apartment: FLAT_3B,
+    actors: [actor],
+    household: HOUSEHOLD,
+    clock: { day: 1, minuteOfDay: 600 },
+  };
   const nearby = interactablesInRange(world, 'me');
   const within = interactablesInRange(world, 'me', 6).filter(
     (thing) => !nearby.some((close) => close.objectId === thing.objectId),

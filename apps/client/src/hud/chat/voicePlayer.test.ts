@@ -125,4 +125,3 @@ describe('the queue', () => {
     expect([...urls.values()].every((given) => given)).toBe(true);
   });
 });
-

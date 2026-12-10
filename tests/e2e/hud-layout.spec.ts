@@ -208,12 +208,7 @@ const HUD_PARTS: readonly string[] = [
 ];
 
 /** Everything kept out of the middle of the room: the chrome and its neighbours. */
-const EDGE_PARTS: readonly string[] = [
-  ...HUD_PARTS,
-  'hud-actions',
-  'joystick',
-  'counter-prompt',
-];
+const EDGE_PARTS: readonly string[] = [...HUD_PARTS, 'hud-actions', 'joystick', 'counter-prompt'];
 
 /**
  * The founder's "about 15%". A tablet and a desktop hold it with room to
@@ -272,7 +267,7 @@ const OVER_THE_RULING: readonly string[] = ['780x360 alone'];
 const CREEP: Readonly<Record<string, number>> = {
   '844x390 alone': 0.186,
   '844x390 connected': 0.207,
-  '780x360 alone': 0.210,
+  '780x360 alone': 0.21,
   '780x360 connected': 0.235,
 };
 
@@ -352,15 +347,15 @@ test.describe('HUD layout', () => {
     test(`nothing collides with the stick on the ${stickSide}`, async ({ page }) => {
       const viewport = page.viewportSize();
       if (!viewport) throw new Error('This spec needs a fixed viewport.');
-  /*
-     * A phone held upright gets the card asking for it to be turned
-     * (CLAUDE.md §3: portrait proves the rotate card and is never a
-     * layout), so there is no arrangement behind it to hold to a ruling.
-     * The sibling test below has skipped it for this reason all along;
-     * these two did not, and were quietly measuring a screen the game
-     * never shows.
-     */
-    test.skip(viewport.height > viewport.width, 'Upright gets the rotate card.');
+      /*
+       * A phone held upright gets the card asking for it to be turned
+       * (CLAUDE.md §3: portrait proves the rotate card and is never a
+       * layout), so there is no arrangement behind it to hold to a ruling.
+       * The sibling test below has skipped it for this reason all along;
+       * these two did not, and were quietly measuring a screen the game
+       * never shows.
+       */
+      test.skip(viewport.height > viewport.width, 'Upright gets the rotate card.');
       const view: Box = { x: 0, y: 0, width: viewport.width, height: viewport.height };
 
       await openFlat(page, stickSide);

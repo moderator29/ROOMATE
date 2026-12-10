@@ -111,10 +111,27 @@ sit in room memory (B-005). The card is also where block, mute and report
 belong, one tap each, and the audit's Coin findings (11, 12) are on this same
 path — a stranger you can message is a stranger who can ask you for money.
 
-**State.** Written up as a flow by the lead frontend lane (proposal, not
-code). **He approves the scope; the lane does not.** It cannot be built yet
-regardless: `hud/chat/**` is held by the backend lane finishing the P0
-live-voice fix, and two lanes in those files at once is how work gets lost.
+**State, 10 December.** Written up as a flow, not code. **He approves the
+scope; no lane does.** The one thing that blocked it is gone: the P0
+live-voice fix landed in `fbe88e6`, so `hud/chat/**` is free. What it waits
+on now is only his answer to the five below.
+
+**The five questions for him, in the order they change the work:**
+
+1. **Who may message whom?** Anyone in the same place, or only raccoons you
+   have met or invited? This decides whether we are shipping open stranger
+   chat, and `FEEL.md` §12 says that needs a floor under it first.
+2. **The short name: chosen or derived?** If he picks it, two players can
+   choose the same one and we need a tie-break in view. If we derive it from
+   the full name, nobody can be rude on purpose but some names shorten badly.
+3. **Is the card the same for a player and a townsperson?** One card that
+   says which it is, or two different cards? A townsperson has no person
+   behind it, and the card must not imply one.
+4. **Does an invite move them, or ask them?** A key that drags someone into
+   your flat is a grief tool; a key that asks is a slower, kinder thing.
+5. **What does report do the moment it is tapped?** Today it only lives in
+   the room's memory (audit B-005), which means it does nothing once the
+   room closes. Does it mute immediately as well, and where does it go?
 
 ---
 

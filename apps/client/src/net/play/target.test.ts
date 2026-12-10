@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { HOME_UNIT, SEED_DISTRICT } from '@roomate/content';
-import { playTarget, targetKey } from './target.ts';
+import { playTarget } from './target.ts';
 
 describe('playTarget', () => {
   it('plays the flat alone until there is a code or an invite', () => {
@@ -20,7 +20,6 @@ describe('playTarget', () => {
   it('shares the street with everyone on it, code or not', () => {
     const street = playTarget({ place: SEED_DISTRICT, flatCode: 'BCDF', hosting: true });
     expect(street).toEqual({ kind: 'place', area: SEED_DISTRICT });
-    expect(targetKey(street)).toBe(`place:${SEED_DISTRICT}`);
   });
 
   it('opens nothing for a place nobody shares', () => {

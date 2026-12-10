@@ -253,6 +253,17 @@ test('live voice: a tap on the mic, heard nearby, fainter further off', async ({
   await ada.getByTestId('live-mic').click();
   await expect(ada.getByTestId('live-mic')).toHaveAttribute('aria-label', 'Stop talking out loud');
 
+  /*
+   * One open microphone is not a call. A connection is built only once both
+   * players have tapped, because answering an offer hands the caller this
+   * device's addresses, and nobody is put in that position by standing
+   * still (audit 2026-12-09, finding 1).
+   */
+  await bo.bringToFront();
+  expect(await peers(bo)).toEqual([]);
+  await bo.getByTestId('live-mic').click();
+  await expect(bo.getByTestId('live-mic')).toHaveAttribute('aria-label', 'Stop talking out loud');
+
   // Bo's connection to Ada comes up and carries an audio track.
   await bo.bringToFront();
   await expect.poll(async () => (await peers(bo))[0]?.state, { timeout: SLOW }).toBe('connected');

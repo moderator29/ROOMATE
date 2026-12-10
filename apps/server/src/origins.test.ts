@@ -51,15 +51,36 @@ describe('originAllowed', () => {
     ALLOWED_ORIGIN_PATTERNS: `${TEAM}, https://*.vercel.app`,
   });
 
-  it('keeps the good pattern and reports the loose one', () => {
-    expect(production.patterns).toHaveLength(1);
-    expect(production.refused.map((r) => r.pattern)).toEqual(['https://*.vercel.app']);
+  const preview = originRules({
+    ALLOWED_ORIGINS: 'https://roomate.vercel.app',
+    ALLOWED_ORIGIN_PATTERNS: `${TEAM}, https://*.vercel.app`,
   });
 
-  it('admits listed origins, trailing slash or not, and matching previews', () => {
+  it('keeps the good pattern and reports the loose one, outside production', () => {
+    expect(preview.patterns).toHaveLength(1);
+    expect(preview.refused.map((r) => r.pattern)).toEqual(['https://*.vercel.app']);
+    expect(originAllowed(preview, 'https://roomate-9z8y7x-acme-team.vercel.app')).toBe(true);
+  });
+
+  it('admits the listed origins, trailing slash or not', () => {
     expect(originAllowed(production, 'https://roomate.vercel.app')).toBe(true);
     expect(originAllowed(production, 'https://play.example')).toBe(true);
-    expect(originAllowed(production, 'https://roomate-9z8y7x-acme-team.vercel.app')).toBe(true);
+  });
+
+  /**
+   * Audit 2026-12-09, finding 14. A pattern cannot prove who owns a
+   * hostname, and `vercel.app` names are first-come, so production answers
+   * the exact list and says in its log what it set aside.
+   */
+  it('uses no pattern in production, however well formed, and says so', () => {
+    expect(production.patterns).toEqual([]);
+    expect(originAllowed(production, 'https://roomate-9z8y7x-acme-team.vercel.app')).toBe(false);
+    expect(production.refused.map((r) => r.pattern).sort()).toEqual(
+      [TEAM, 'https://*.vercel.app'].sort(),
+    );
+    expect(production.refused.find((r) => r.pattern === TEAM)?.reason).toContain(
+      'not used in production',
+    );
   });
 
   it('refuses everything else, the local host included, in production', () => {

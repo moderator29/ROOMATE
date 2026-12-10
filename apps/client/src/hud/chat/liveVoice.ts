@@ -1,11 +1,17 @@
 /**
  * Live voice: talking out loud to the raccoons near you.
  *
- * One WebRTC peer connection per pair of players, made only while at least
- * one of the two has their microphone on, both have live voice switched on
- * and neither has muted the other. The flat's room carries the signalling
+ * One WebRTC peer connection per pair of players, made only while **both**
+ * of them have their microphone open, both have live voice switched on and
+ * neither has muted the other. The flat's room carries the signalling
  * (offer, answer, candidates) to the one player named; the sound goes peer
  * to peer and never through the server.
+ *
+ * Both microphones, not one, because a connection is not free to the player
+ * who merely listens: answering an offer completes ICE, and ICE hands the
+ * offerer this device's addresses. So the pair is a call two people chose to
+ * be in — an open microphone is the choosing — and an offer from anybody
+ * else is dropped without a connection ever being built (`#onSignal`).
  *
  * Each pair has one audio transceiver, opened in both directions when the
  * call is made. Turning a microphone on or off later swaps the track on it
@@ -78,7 +84,12 @@ export class LiveVoice {
   #selfId = '';
   #mic: MediaStream | null = null;
   #micAnalyser: AnalyserNode | null = null;
-  #enabled = true;
+  /**
+   * Whether this player takes part in live voice at all. Off until the
+   * setting says otherwise, so a manager that has just been built answers
+   * nobody: the place decides the default, and it is off in public.
+   */
+  #enabled = false;
   #wanted = new Set<string>();
   readonly #timer: ReturnType<typeof setInterval>;
   readonly #unlisten: () => void;
@@ -104,16 +115,26 @@ export class LiveVoice {
   /**
    * Bring the connections in line with the roster.
    *
-   * A pair is called while either end's microphone is on; it is hung up when
-   * both are off, when either is muted, or when somebody leaves.
+   * A pair is called while both ends' microphones are open; it is hung up
+   * when either goes off, when either is muted, or when somebody leaves.
    */
   sync(selfId: string, others: readonly LivePeerInfo[], muted: readonly string[]): void {
     this.#selfId = selfId;
     const wanted = new Set<string>();
-    if (this.#enabled && selfId !== '') {
+    if (this.#enabled && selfId !== '' && this.#mic !== null) {
       for (const other of others) {
         if (muted.includes(other.id)) continue;
-        if (this.#mic !== null || other.liveMic) wanted.add(other.id);
+        if (!other.liveMic) continue;
+        /*
+         * Out of earshot is out of the call: the server will not carry the
+         * signalling past `callMetres` either, so there is nothing to set
+         * up. A distance this device does not know yet — a raccoon it has
+         * had no snapshot of — is not a reason to refuse: the next pass,
+         * a tenth of a second later, knows.
+         */
+        const apart = this.#apart(other.id);
+        if (apart !== null && apart > LIVE_VOICE.callMetres) continue;
+        wanted.add(other.id);
       }
     }
     this.#wanted = wanted;
@@ -123,11 +144,12 @@ export class LiveVoice {
       /*
        * The caller of a pair decides when a call is over. The answering end
        * only hangs up for a reason of its own — a mute, a leaver, live
-       * voice switched off — because its picture of the other mic can be a
-       * patch behind the offer that just arrived.
+       * voice switched off, its own microphone closed — because its picture
+       * of the other mic can be a patch behind the offer that just arrived.
        */
       const mine = selfId < id;
-      if (mine || muted.includes(id) || !present.has(id) || !this.#enabled) this.#hangUp(id, true);
+      const ownReason = muted.includes(id) || !present.has(id) || !this.#enabled || this.#mic === null;
+      if (mine || ownReason) this.#hangUp(id, true);
     }
     for (const id of wanted) {
       if (!this.#peers.has(id) && selfId < id) void this.#call(id);
@@ -214,7 +236,22 @@ export class LiveVoice {
     try {
       switch (signal.kind) {
         case 'offer': {
-          // The server only relays an offer from somebody this player may hear.
+          /*
+           * The one place a connection is built for somebody else's message,
+           * so it is the one place that could hand this device's addresses to
+           * a stranger: answering completes ICE, and ICE candidates carry the
+           * player's own addresses to whoever offered.
+           *
+           * So an offer is answered only from a peer this player is already
+           * calling for — in `#wanted`, which means live voice on, that peer
+           * not muted, and their microphone open — and only while this
+           * player's own microphone is open. Anything else is dropped here,
+           * before any peer connection exists. The server's own gate is not
+           * enough on its own: it answers to switches, and a rewritten client
+           * in a public place would otherwise collect an address from
+           * everybody simply by offering them a call.
+           */
+          if (!this.#wanted.has(signal.from) || this.#mic === null) return;
           this.#hangUp(signal.from, false);
           const peer = this.#open(signal.from);
           await peer.pc.setRemoteDescription({ type: 'offer', sdp: signal.data });
@@ -283,8 +320,25 @@ export class LiveVoice {
     peer.gain = gain;
   }
 
+  /** How far away a peer is standing, or null when this device cannot tell. */
+  #apart(id: string): number | null {
+    const me = this.#deps.spotOf(this.#selfId);
+    const them = this.#deps.spotOf(id);
+    if (me === null || them === null) return null;
+    return Math.hypot(them.x - me.x, them.z - me.z);
+  }
+
   /** Volumes follow the raccoons; the speaking ring follows the voices. */
   #follow(): void {
+    /*
+     * Walking away ends the call, without waiting to be told: the server
+     * hangs the pair up from its own copy of where everybody is, and this
+     * end does the same from its own, so neither depends on the other.
+     */
+    for (const id of [...this.#peers.keys()]) {
+      const apart = this.#apart(id);
+      if (apart !== null && apart > LIVE_VOICE.callMetres) this.#hangUp(id, true);
+    }
     const me = this.#deps.spotOf(this.#selfId);
     const level = volume();
     const speaking: string[] = [];

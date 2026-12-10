@@ -12,6 +12,7 @@ import { useEffect } from 'react';
 import { useNet } from '../../net/NetProvider.tsx';
 import { useNetStore } from '../../net/store.ts';
 import { useChatStore } from './chatStore.ts';
+import { useLiveVoiceOn } from './livePrefs.ts';
 import { hearSay } from './feed.ts';
 import { refusalLine } from './refusals.ts';
 import { stopAllVoice } from './voicePlayer.ts';
@@ -20,6 +21,7 @@ export function useChatWiring(): void {
   const net = useNet();
   const status = useNetStore((s) => s.status);
   const prefs = useChatStore((s) => s.prefs);
+  const liveOn = useLiveVoiceOn();
   const refused = useNetStore((s) => s.refused);
 
   useEffect(
@@ -33,9 +35,15 @@ export function useChatWiring(): void {
 
   useEffect(() => {
     if (status !== 'connected') return;
-    net.connection.sendChatPrefs(prefs);
+    /*
+     * The three switches the server acts on, with live as it stands here —
+     * the player's own answer, or the place's default until they give one.
+     * The server starts every player with live off, so this is also what
+     * turns it on for the flat.
+     */
+    net.connection.sendChatPrefs({ text: prefs.text, voice: prefs.voice, live: liveOn });
     if (!prefs.voice) stopAllVoice();
-  }, [net, status, prefs]);
+  }, [net, status, prefs, liveOn]);
 
   useEffect(() => {
     if (refused === null) return;

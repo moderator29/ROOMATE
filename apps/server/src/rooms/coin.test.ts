@@ -27,6 +27,7 @@ const OK: SendReview = {
   fromProfile: A,
   toProfile: B,
   toOpenTo: 'anyone',
+  mutedEitherWay: false,
   apartMetres: 1,
   amountMinor: 1000,
   lastSendAt: null,
@@ -46,6 +47,9 @@ describe('reviewCoinSend', () => {
     [{ toProfile: null }, 'sign-in'],
     [{ toProfile: A }, 'self'],
     [{ toOpenTo: 'nobody' }, 'closed'],
+    // Audit 2026-12-09, finding 11: "Friends" and a mute are both a no.
+    [{ toOpenTo: 'friends' }, 'closed'],
+    [{ mutedEitherWay: true }, 'closed'],
     [{ apartMetres: COIN_SEND.reachMetres + 0.1 }, 'too-far'],
     [{ amountMinor: COIN_SEND.maxMinor + 1 }, 'too-much'],
     [{ lastSendAt: 10_000 - COIN_SEND.cooldownMs + 1 }, 'too-soon'],

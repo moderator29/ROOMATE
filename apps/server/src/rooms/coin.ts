@@ -58,6 +58,8 @@ export interface SendReview {
   readonly fromProfile: string | null;
   readonly toProfile: string | null;
   readonly toOpenTo: Reach;
+  /** True when either of them has muted the other. */
+  readonly mutedEitherWay: boolean;
   readonly apartMetres: number;
   readonly amountMinor: number;
   readonly lastSendAt: number | null;
@@ -76,7 +78,20 @@ export function reviewCoinSend(review: SendReview): CoinRefusal | null {
   if (!review.toPresent) return 'gone';
   if (review.fromProfile === null || review.toProfile === null) return 'sign-in';
   if (review.fromProfile === review.toProfile) return 'self';
-  if (review.toOpenTo === 'nobody') return 'closed';
+  /*
+   * The receiver's own reach, read the way the chat reads it: only `anyone`
+   * is open. `friends` is closed here because this server has no friend
+   * list, so there is nobody it could truthfully call a friend — and a
+   * player who has narrowed their reach has said something, which money is
+   * the last thing that should talk over (audit 2026-12-09, finding 11).
+   */
+  if (review.toOpenTo !== 'anyone') return 'closed';
+  /*
+   * A mute, either way round. The sender is told the same "not taking Coin"
+   * as anybody else: that a mute exists is the muter's business, and a
+   * refusal that named it would make Coin a way to test for one.
+   */
+  if (review.mutedEitherWay) return 'closed';
   if (review.apartMetres > COIN_SEND.reachMetres) return 'too-far';
   if (review.amountMinor > COIN_SEND.maxMinor) return 'too-much';
   if (review.lastSendAt !== null && review.now - review.lastSendAt < COIN_SEND.cooldownMs) {

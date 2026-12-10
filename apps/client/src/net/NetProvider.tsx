@@ -80,11 +80,6 @@ export interface NetHandle {
 
 const NetContext = createContext<NetHandle | null>(null);
 
-/** The connection when there is one, for pieces the offline game also draws. */
-export function useOptionalNet(): NetHandle | null {
-  return useContext(NetContext);
-}
-
 export function useNet(): NetHandle {
   const handle = useContext(NetContext);
   if (!handle) throw new Error('useNet must be used inside <NetProvider>');
@@ -164,6 +159,25 @@ export function NetProvider({
    * at a door that is not there.
    */
   const joined = useRef<string | null>(null);
+
+  /**
+   * The room this provider last built a connection for.
+   *
+   * The effect below is rebuilt when this changes, not when `code` does, and
+   * the two are the same thing except in one case: a host walks in with
+   * `code` null, is given a flat, and the game hands that code straight back
+   * down as a prop. That is the same flat said a different way, and reading
+   * it as a new room meant leaving, forgetting everything said in it, and
+   * walking back in beside a ghost of oneself (audit 2026-12-09, finding 4).
+   * So the code of the flat this provider opened itself is not a change.
+   *
+   * Everything else still is: `area` carries its own dependency, and a code
+   * that names a flat this provider did not open is a room to join.
+   */
+  const builtFor = useRef<string | null>(null);
+  const ours = area === undefined && builtFor.current === null && code !== null && code === joined.current;
+  if (!ours) builtFor.current = code;
+  const room = builtFor.current;
 
   useEffect(() => {
     const store = useNetStore.getState();
@@ -327,7 +341,11 @@ export function NetProvider({
       forgetChat();
       void connection.leave();
     };
-  }, [attempt, code, area, off, name, characterId]);
+    /*
+     * `room`, not `code`: see `builtFor`. The join itself still reads the
+     * `code` prop, so a rebuild for any other reason rejoins the right flat.
+     */
+  }, [attempt, room, area, off, name, characterId]);
 
   const handle = useMemo<NetHandle>(
     () => ({

@@ -193,16 +193,72 @@ test.describe('the sound is really on', () => {
     await page.waitForFunction('window.__roomateAudio !== undefined', null, { timeout: 20_000 });
 
     /*
-     * The founder, 9 December: no sound for a button click. The journey
-     * button opens and shuts a sheet; whatever the flat scatters in the
-     * same moment, the sheet itself must not be one of the sounds played.
+     * The founder, 9 December: no sound for a button click. One button was
+     * not enough to say that (audit 2026-12-09, finding 29), so every key
+     * the HUD offers is pressed in turn, and the sheet it opens shut again.
+     *
+     * The flat scatters ambience of its own the whole time, which is why
+     * this names what may not play rather than counting what did.
+     *
+     * The list is the one in `apps/client/src/audio/sounds.ts`, read as two
+     * groups. The first seven are the interface sounds, deleted from the set
+     * on 10 December: one of them playing means both the ruling and the
+     * table have been undone. The money sounds are here because of the one
+     * that got through — the Send button in the Coin sheet played a coin on
+     * the press, before the server had said whether the money moved
+     * (finding 21). Money is heard when it lands, never when it is asked
+     * for, so nothing a thumb does may play one of these either.
      */
-    const before = await probe(page);
-    await page.getByTestId('journey-open').click();
-    await expect(page.getByTestId('journey-sheet')).toBeVisible();
-    const after = await probe(page);
-    const uiSounds = ['tap', 'select', 'confirm', 'cancel', 'sheetOpen', 'sheetClose', 'toast'];
-    expect(after.playing.filter((id) => uiSounds.includes(id))).toEqual([]);
-    expect(before.playing.filter((id) => uiSounds.includes(id))).toEqual([]);
+    const forbidden = [
+      'tap',
+      'select',
+      'confirm',
+      'cancel',
+      'sheetOpen',
+      'sheetClose',
+      'toast',
+      'coin',
+      'coinsPour',
+      'till',
+      'notes',
+    ];
+
+    /** Every key the HUD offers, with the sheet each one opens. */
+    const keys = [
+      { key: 'journey-open', sheet: 'journey-sheet' },
+      { key: 'go-key', sheet: 'go-sheet' },
+      { key: 'pause-button', sheet: null },
+      { key: 'chat-open', sheet: 'chat-sheet' },
+      { key: 'greet-button', sheet: null },
+      { key: 'emote-button', sheet: null },
+    ] as const;
+
+    const heard: string[] = [];
+    let pressed = 0;
+    for (const { key, sheet } of keys) {
+      const button = page.getByTestId(key);
+      if (!(await button.isVisible().catch(() => false))) continue;
+      pressed += 1;
+      heard.push(...(await probe(page)).playing);
+      await button.click();
+      if (sheet !== null) {
+        await expect(page.getByTestId(sheet)).toBeVisible({ timeout: 10_000 });
+      }
+      // Read the moment of the press, and a moment after it.
+      heard.push(...(await probe(page)).playing);
+      await page.waitForTimeout(250);
+      heard.push(...(await probe(page)).playing);
+      await page.keyboard.press('Escape');
+      if (sheet !== null) {
+        await expect(page.getByTestId(sheet)).toBeHidden({ timeout: 10_000 });
+      }
+      heard.push(...(await probe(page)).playing);
+    }
+
+    // If the HUD has been rebuilt and these keys are gone, say so rather
+    // than passing on an empty run.
+    expect(pressed, 'no HUD key was found to press').toBeGreaterThanOrEqual(3);
+    const slips = [...new Set(heard.filter((id) => forbidden.includes(id)))];
+    expect(slips, `a button was heard: ${slips.join(', ')}`).toEqual([]);
   });
 });

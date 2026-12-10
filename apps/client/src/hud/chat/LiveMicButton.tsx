@@ -12,11 +12,12 @@ import { tc } from '@roomate/content';
 import { IconButton } from '../../ui/index.ts';
 import { useNetStore } from '../../net/store.ts';
 import { useChatStore } from './chatStore.ts';
+import { useLiveVoiceOn } from './livePrefs.ts';
 import { startLiveMic, stopLiveMic } from './useLiveVoice.ts';
 
 export function LiveMicButton(): React.JSX.Element {
   const micOn = useChatStore((s) => s.micOn);
-  const enabled = useChatStore((s) => s.prefs.live);
+  const enabled = useLiveVoiceOn();
   const connected = useNetStore((s) => s.status === 'connected');
   const [asking, setAsking] = useState(false);
 

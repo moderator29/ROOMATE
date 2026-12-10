@@ -310,3 +310,24 @@ describe('who hears it', () => {
     expect(mayHear('voice', ada, closed)).toBe(false);
   });
 });
+
+/**
+ * Audit 2026-12-09, finding 1. A live voice signal is the one message whose
+ * delivery costs the listener something they cannot take back: answering it
+ * hands the caller their network addresses. So nobody is in it by default.
+ */
+describe('live voice is off until a player says otherwise', () => {
+  it('starts switched off for a player who walks in', () => {
+    expect(freshChat().hearLive).toBe(false);
+  });
+
+  it('relays a signal only when both ends have switched it on', () => {
+    const on: ChatState = { ...freshChat(), hearLive: true };
+    const speaker = listener('ada', { chat: on });
+    const quiet = listener('bo');
+    const willing = listener('cy', { chat: on });
+    expect(mayHear('live', speaker, quiet)).toBe(false);
+    expect(mayHear('live', listener('ada'), willing)).toBe(false);
+    expect(mayHear('live', speaker, willing)).toBe(true);
+  });
+});

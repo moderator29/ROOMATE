@@ -6,10 +6,36 @@
  * standing up a Colyseus server. The room holds the maps and passes the
  * clock in; nothing here reads `Date.now()`, so a test can run a whole
  * afternoon of traffic in a millisecond.
+ *
+ * There are two allowances, not one. Everything a player does in the room
+ * shares `RATE_LIMIT`; the signalling that sets up a live voice call has
+ * `SIGNAL_LIMIT` to itself, because a call between four raccoons fires a
+ * burst of ICE candidates that is normal use and must not read as a flood.
  */
 
+import { LIVE_VOICE } from '@roomate/content';
+
+/** One allowance: how many messages in how long. */
+export interface Limit {
+  readonly windowMs: number;
+  readonly maxMessages: number;
+}
+
 /** Per-player message allowance, so one client cannot flood the room. */
-export const RATE_LIMIT = { windowMs: 1000, maxMessages: 40 } as const;
+export const RATE_LIMIT: Limit = { windowMs: 1000, maxMessages: 40 } as const;
+
+/**
+ * The live voice signalling allowance, counted on its own budget.
+ *
+ * Its own counter rather than a bigger shared one: a player who floods
+ * signalling still earns strikes and still ends up outside the door, and a
+ * player on a busy street still has their whole ordinary allowance for
+ * walking, talking and everything else.
+ */
+export const SIGNAL_LIMIT: Limit = {
+  windowMs: RATE_LIMIT.windowMs,
+  maxMessages: LIVE_VOICE.signalsPerSecond,
+};
 
 /**
  * A client that keeps hammering past its allowance is not a bad network, it
@@ -54,18 +80,19 @@ export interface Verdict {
 }
 
 /**
- * Decide one message.
+ * Decide one message, against the allowance it is counted on.
  *
  * Returns the next budget rather than mutating, so the caller owns the map
- * and the rule stays a function of its inputs.
+ * and the rule stays a function of its inputs. Each allowance needs its own
+ * budget: hand `SIGNAL_LIMIT` the signalling budget, never the ordinary one.
  */
-export function spend(budget: Budget | undefined, now: number): Verdict {
+export function spend(budget: Budget | undefined, now: number, limit: Limit = RATE_LIMIT): Verdict {
   const aged =
     budget && now - budget.lastStrikeAt > STRIKE_TTL_MS
       ? { ...budget, strikes: 0, lastStrikeAt: 0 }
       : budget;
 
-  if (!aged || now - aged.windowStart > RATE_LIMIT.windowMs) {
+  if (!aged || now - aged.windowStart > limit.windowMs) {
     return {
       allowed: true,
       kick: false,
@@ -79,13 +106,13 @@ export function spend(budget: Budget | undefined, now: number): Verdict {
   }
 
   const count = aged.count + 1;
-  if (count <= RATE_LIMIT.maxMessages) {
+  if (count <= limit.maxMessages) {
     return { allowed: true, kick: false, budget: { ...aged, count } };
   }
 
   // Only the first message past the line earns a strike: the rest of the
   // flood is the same offence, not forty of them.
-  if (count === RATE_LIMIT.maxMessages + 1) {
+  if (count === limit.maxMessages + 1) {
     const strikes = aged.strikes + 1;
     return {
       allowed: false,

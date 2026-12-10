@@ -303,6 +303,11 @@ describe('a voice note in a real flat', () => {
   });
 });
 
+/** Switch live voice on, the way the client does when the player asks for it. */
+function wantsLive(ears: Ears): void {
+  ears.room.send(CLIENT_MESSAGE.chatPrefs, { text: true, voice: true, live: true });
+}
+
 describe('live voice signalling in a real flat', () => {
   it('relays a signal to the one player named, in this flat only', async () => {
     const flat = await openFlat();
@@ -311,6 +316,7 @@ describe('live voice signalling in a real flat', () => {
     const bo = await walkIn(flat, 'Bo');
     const cy = await walkIn(flat, 'Cy');
     const dee = await walkIn(nextDoor, 'Dee');
+    for (const ears of [ada, bo, cy, dee]) wantsLive(ears);
     await settle();
 
     ada.room.send(CLIENT_MESSAGE.rtcSignal, { to: bo.room.sessionId, kind: 'offer', data: 'v=0' });
@@ -336,6 +342,7 @@ describe('live voice signalling in a real flat', () => {
     const ada = await walkIn(flat, 'Ada');
     const bo = await walkIn(flat, 'Bo');
     const cy = await walkIn(flat, 'Cy');
+    for (const ears of [ada, bo]) wantsLive(ears);
     bo.room.send(CLIENT_MESSAGE.mute, { about: ada.room.sessionId, on: true });
     cy.room.send(CLIENT_MESSAGE.chatPrefs, { text: true, voice: true, live: false });
     await settle();
@@ -350,5 +357,33 @@ describe('live voice signalling in a real flat', () => {
     expect(cy.signals).toEqual([]);
     expect(ada.signals).toEqual([]);
     for (const ears of [ada, bo, cy]) await ears.room.leave();
+  });
+
+  /**
+   * Audit 2026-12-09, finding 1. The leak rode on the defaults: live voice
+   * was on for everybody who had never looked at the switch, so an offer
+   * reached them and their client answered it. Nobody is in it by default
+   * now, at either end.
+   */
+  it('reaches nobody who has not switched live voice on', async () => {
+    const flat = await openFlat();
+    const ada = await walkIn(flat, 'Ada');
+    const bo = await walkIn(flat, 'Bo');
+    wantsLive(ada);
+    await settle();
+
+    // Bo has touched nothing: he is not reachable, and Ada's offer goes nowhere.
+    ada.room.send(CLIENT_MESSAGE.rtcSignal, { to: bo.room.sessionId, kind: 'offer', data: 'v=0' });
+    await settle();
+    expect(bo.signals).toEqual([]);
+
+    // He asks for it, and the same offer arrives.
+    wantsLive(bo);
+    await settle();
+    ada.room.send(CLIENT_MESSAGE.rtcSignal, { to: bo.room.sessionId, kind: 'offer', data: 'v=0' });
+    await settle();
+    expect(bo.signals).toEqual([{ from: ada.room.sessionId, kind: 'offer', data: 'v=0' }]);
+
+    for (const ears of [ada, bo]) await ears.room.leave();
   });
 });

@@ -12,6 +12,7 @@ import { Button, Toggle } from '../../ui/index.ts';
 import { useNet } from '../../net/NetProvider.tsx';
 import { useNetStore } from '../../net/store.ts';
 import { useChatStore } from './chatStore.ts';
+import { useLiveVoiceOn } from './livePrefs.ts';
 import { nameOf } from './names.ts';
 import styles from './chat.module.css';
 
@@ -27,6 +28,7 @@ export function ChatSafety(): React.JSX.Element {
   const net = useNet();
   const prefs = useChatStore((s) => s.prefs);
   const setPrefs = useChatStore((s) => s.setPrefs);
+  const liveOn = useLiveVoiceOn();
   const muted = useNetStore((s) => s.muted);
   // Read so a leaver's name is redrawn.
   useNetStore((s) => s.roommates);
@@ -50,8 +52,13 @@ export function ChatSafety(): React.JSX.Element {
       <Toggle
         label={tc('safety.hear.live')}
         hint={tc('safety.hear.live.hint')}
-        checked={prefs.live}
-        onChange={(live) => setPrefs({ ...prefs, live })}
+        checked={liveOn}
+        /*
+         * Moving this switch is the player's own answer, so it is recorded as
+         * one: from here on the place's default (off in public) no longer
+         * speaks for them, either way.
+         */
+        onChange={(live) => setPrefs({ ...prefs, live, liveChosen: true })}
         testId="chat-hear-live"
       />
 

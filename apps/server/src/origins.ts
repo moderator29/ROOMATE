@@ -7,7 +7,13 @@
  *   domain goes here, e.g. `https://roomate.vercel.app`.
  * - `ALLOWED_ORIGIN_PATTERNS`: origins with one `*`, for preview
  *   deployments, whose hostnames change with every push. For Vercel:
- *   `https://roomate-*-yourteam.vercel.app`.
+ *   `https://roomate-*-yourteam.vercel.app`. **Previews only.** A pattern is
+ *   never used in production: a hostname is not something a pattern can
+ *   prove the ownership of, and on a host where names are first-come a
+ *   stranger's project can be named into the shape of one. In production
+ *   this server answers the exact origins and nothing else, and its
+ *   start-up log says it has set any pattern aside (audit 2026-12-09,
+ *   finding 14). `docs/DEPLOY.md` says the same to whoever deploys it.
  *
  * A pattern is checked hard before it is used, because a loose one is an
  * open door. An earlier version of this server matched
@@ -17,8 +23,9 @@
  * pins both ends of the name — Vercel ends every preview hostname with the
  * team's own slug, so `roomate-*-yourteam` is only matched by hostnames
  * that also end in the team's name. What a pattern can never prove is who
- * owns a hostname; that residual risk is written down in `docs/DEPLOY.md`
- * and is why the production domain belongs in the exact list.
+ * owns a hostname, which is why a pattern is a preview tool only and the
+ * production domain belongs in the exact list. `docs/DEPLOY.md` carries the
+ * same warning for whoever pastes one in.
  *
  * The rules, each one refusing a pattern that breaks it:
  * 1. `https://` only. A preview is never served over plain http.
@@ -101,12 +108,29 @@ export function originRules(env: Readonly<Record<string, string | undefined>>): 
   const exact = listOf(env['ALLOWED_ORIGINS']).map((origin) => origin.replace(/\/+$/, ''));
   const patterns: RegExp[] = [];
   const refused: { pattern: string; reason: string }[] = [];
+  const production = env['NODE_ENV'] === 'production';
   for (const pattern of listOf(env['ALLOWED_ORIGIN_PATTERNS'])) {
     const compiled = compilePattern(pattern);
-    if (typeof compiled === 'string') refused.push({ pattern, reason: compiled });
-    else patterns.push(compiled);
+    if (typeof compiled === 'string') {
+      refused.push({ pattern, reason: compiled });
+    } else if (production) {
+      /*
+       * Well formed, and still not used. A pattern is for previews, whose
+       * hostnames change with every push; nothing it matches can be proved
+       * to be ours, and on a first-come host a stranger can take a name
+       * that fits it. Said out loud in the start-up log rather than
+       * silently dropped, so whoever deployed it knows to add the exact
+       * origin (finding 14).
+       */
+      refused.push({
+        pattern,
+        reason: 'preview patterns are not used in production: list the exact origin instead',
+      });
+    } else {
+      patterns.push(compiled);
+    }
   }
-  return { exact, patterns, refused, production: env['NODE_ENV'] === 'production' };
+  return { exact, patterns, refused, production };
 }
 
 /** May a page served from this origin talk to the server? */

@@ -58,19 +58,19 @@ const wireCharacter = characterIdSchema.catch('boss');
 export interface PlayNetProps {
   /** The player's raccoon, as the game knows it. */
   readonly characterId: string;
-  /** Where the raccoon is standing, read once as it walks into a room. */
-  readonly at: { readonly current: { x: number; z: number; facing: number } };
   readonly children: React.ReactNode;
 }
 
-export function PlayNet({ characterId, at, children }: PlayNetProps): React.JSX.Element {
+export function PlayNet({ characterId, children }: PlayNetProps): React.JSX.Element {
   const place = usePlace((s) => s.place);
+  const landing = usePlace((s) => s.landing);
   const hosting = usePlayNet((s) => s.hosting);
   const flatCode = usePlayNet((s) => s.flatCode);
   const chosen = useProfile((s) => s.name);
   const name = chosen.trim() === '' ? FALLBACK_NAME : chosen;
   const target = playTarget({ place, flatCode, hosting });
   const roomCode = useNetStore((s) => s.code);
+  const gone = useNetStore((s) => s.failure?.kind === 'roomNotFound');
   useAutoRetry();
 
   // The flat's code, once the server has given one, is kept for the session.
@@ -78,14 +78,30 @@ export function PlayNet({ characterId, at, children }: PlayNetProps): React.JSX.
     if (target.kind === 'flat' && roomCode !== '') usePlayNet.getState().setFlatCode(roomCode);
   }, [target.kind, roomCode]);
 
-  const { x, z, facing } = at.current;
+  /*
+   * The flat behind the code has closed: everyone left and the server let
+   * it go, or the invite sat unopened past its grace. Nothing will ever
+   * answer that code again, so the player goes back to playing their flat
+   * alone instead of being held offline by a retry that cannot work
+   * (audit 2026-12-09, finding 5).
+   */
+  useEffect(() => {
+    if (gone) usePlayNet.getState().playAlone();
+  }, [gone]);
+
   return (
     <NetProvider
       name={name}
       characterId={wireCharacter.parse(characterId)}
       code={target.kind === 'flat' ? target.code : null}
       {...(target.kind === 'place' ? { area: target.area } : {})}
-      pose={{ x, z, facing, speed: 0 }}
+      /*
+       * Where the raccoon walks in: the point this place's own arrival put
+       * it on. Reading the mover instead reported the last place's metres
+       * for the frame or two before it is re-placed, so a newcomer slid in
+       * from the shop they had just left (finding 17).
+       */
+      pose={{ x: landing.x, z: landing.z, facing: landing.facing, speed: 0 }}
       token={accessToken}
       off={target.kind === 'none'}
     >

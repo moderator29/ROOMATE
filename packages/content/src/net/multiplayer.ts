@@ -60,6 +60,18 @@ export const COIN_SEND = {
 } as const;
 
 /**
+ * The online row in the shipped game: the chip, the keys and the toasts.
+ *
+ * Tuning, so it lives here rather than in the component (CLAUDE.md §8).
+ */
+export const PLAY_BAR = {
+  /** How long a toast stays up, in milliseconds. */
+  toastMs: 2400,
+  /** How often "who is in front of me" is asked again, in milliseconds. */
+  nearMs: 250,
+} as const;
+
+/**
  * Every place a shared room may be opened for.
  *
  * The street and everything a portal or the map can put a player in, less
@@ -90,4 +102,20 @@ export function isPublicPlace(id: string): boolean {
 /** True for the player's own flat, which is private to its flatmates. */
 export function isPrivateFlat(id: string): boolean {
   return id === HOME_UNIT;
+}
+
+/**
+ * Whether live voice starts switched on in a place, for a player who has
+ * never touched the switch.
+ *
+ * Your own flat: on, because the only people in it are the flatmates you
+ * invited, and talking out loud at home is the point of it.
+ *
+ * Anywhere public: off. A street holds sixteen strangers, and taking part in
+ * live voice means answering a call, which hands whoever called your device's
+ * network addresses. Nobody is put in that position by a default; the switch
+ * in Safety turns it on, and the microphone key is the second yes.
+ */
+export function liveVoiceDefaultsOn(placeId: string): boolean {
+  return isPrivateFlat(placeId);
 }

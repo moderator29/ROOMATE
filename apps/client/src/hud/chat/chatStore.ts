@@ -39,19 +39,29 @@ export interface ChatBubble {
 export interface ChatPrefs {
   readonly text: boolean;
   readonly voice: boolean;
-  /** Live voice with the people near you, in and out. */
+  /**
+   * Live voice with the people near you, in and out — the player's own
+   * answer, which only counts once `liveChosen` is true.
+   */
   readonly live: boolean;
+  /**
+   * True once the player has moved the live switch themselves. Until then
+   * the place decides (`liveVoiceOn`): on in their own flat, off anywhere
+   * public, because taking part in live voice means answering calls, and
+   * answering a call hands the caller this device's network addresses.
+   */
+  readonly liveChosen: boolean;
 }
 
-const DEFAULT_PREFS: ChatPrefs = { text: true, voice: true, live: true };
+export const DEFAULT_PREFS: ChatPrefs = { text: true, voice: true, live: true, liveChosen: false };
 
 export type ChatView = 'talk' | 'safety';
 
 const PREFS_KEY = 'roomate.chat';
 
-function readPrefs(): ChatPrefs {
+/** The switches one stored record stands for, defaults where it says nothing. */
+export function prefsFromStored(raw: string | null): ChatPrefs {
   try {
-    const raw = window.localStorage.getItem(PREFS_KEY);
     if (raw === null) return DEFAULT_PREFS;
     const parsed: unknown = JSON.parse(raw);
     if (typeof parsed !== 'object' || parsed === null) return DEFAULT_PREFS;
@@ -60,7 +70,24 @@ function readPrefs(): ChatPrefs {
       text: candidate.text !== false,
       voice: candidate.voice !== false,
       live: candidate.live !== false,
+      /*
+       * A record written before the switch was asked about carries no
+       * `liveChosen`. A stored `false` was a deliberate "no" and is kept as
+       * one; a stored `true` was only the old always-on default, so it reads
+       * as untouched and a public place starts off. Read the other way round
+       * it would put the people who already play back in the leak.
+       */
+      liveChosen: candidate.liveChosen === true || candidate.live === false,
     };
+  } catch {
+    // Not a record this version can read: the defaults stand.
+    return DEFAULT_PREFS;
+  }
+}
+
+function readPrefs(): ChatPrefs {
+  try {
+    return prefsFromStored(window.localStorage.getItem(PREFS_KEY));
   } catch {
     // No storage: the defaults stand for this visit.
     return DEFAULT_PREFS;

@@ -50,7 +50,12 @@ export interface ChatState {
   readonly hearText: boolean;
   /** Whether they want voice notes from other people. */
   readonly hearVoice: boolean;
-  /** Whether they take part in live voice at all, either way. */
+  /**
+   * Whether they take part in live voice at all, either way. False until
+   * their client says otherwise: a player who has never touched the switch
+   * is not reachable, and a signal is not relayed to them, so nobody can
+   * draw a network address out of them by offering a call.
+   */
   readonly hearLive: boolean;
   /** When their recent typed lines went, newest last, for the cooldown and the burst cap. */
   readonly textSent: readonly number[];
@@ -64,7 +69,7 @@ export function freshChat(): ChatState {
   return {
     hearText: true,
     hearVoice: true,
-    hearLive: true,
+    hearLive: false,
     textSent: [],
     voiceSent: [],
     recent: [],

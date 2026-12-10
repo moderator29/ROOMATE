@@ -37,15 +37,3 @@ export function playTarget({ place, flatCode, hosting }: TargetInput): PlayTarge
   if (isPublicPlace(place)) return { kind: 'place', area: place };
   return { kind: 'none' };
 }
-
-/** A stable key for the target, so the connection is rebuilt only when it changes. */
-export function targetKey(target: PlayTarget): string {
-  switch (target.kind) {
-    case 'none':
-      return 'none';
-    case 'place':
-      return `place:${target.area}`;
-    case 'flat':
-      return `flat:${target.code ?? 'new'}`;
-  }
-}

@@ -387,7 +387,7 @@ export function FlatGame({
 
   return (
     /* Other people: the room for wherever the player is standing. */
-    <PlayNet characterId={characterId} at={motion}>
+    <PlayNet characterId={characterId}>
       <div
         style={{ position: 'relative', height: '100%' }}
         data-testid="play-screen"

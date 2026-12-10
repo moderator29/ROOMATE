@@ -35,7 +35,7 @@ will need the Railway and Vercel dashboards open, and the Supabase project's
    | ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
    | `NODE_ENV`                                     | `production`                                                                                                                 |
    | `ALLOWED_ORIGINS`                              | The game's own address on Vercel, no slash at the end, e.g. `https://roomate.vercel.app`. Several? Separate with commas.     |
-   | `ALLOWED_ORIGIN_PATTERNS`                      | Optional, for Vercel previews: `https://roomate-*-yourteam.vercel.app`, with your Vercel team's name. Leave empty if unsure. |
+   | `ALLOWED_ORIGIN_PATTERNS`                      | Optional, **previews only**, and ignored while `NODE_ENV` is `production`: `https://roomate-*-yourteam.vercel.app`, with your Vercel team's name. Leave empty if unsure. |
    | `SUPABASE_URL`                                 | Supabase > Settings > API > Project URL.                                                                                     |
    | `SUPABASE_ANON_KEY`                            | Supabase > Settings > API > the **anon / publishable** key. **Never the service_role key.**                                  |
    | `TURN_URL`, `TURN_USERNAME`, `TURN_CREDENTIAL` | Leave unset for now. Live voice works for most players without them; a TURN account later helps players on strict networks.  |
@@ -60,6 +60,16 @@ will need the Railway and Vercel dashboards open, and the Supabase project's
 8. **If it says "Playing offline".** Almost always step 3: the game's
    address is missing from `ALLOWED_ORIGINS`, or has a slash at the end.
    Fix it on Railway; no Vercel redeploy needed. Then tap the chip to retry.
+
+**About `ALLOWED_ORIGIN_PATTERNS`.** A pattern is a convenience for preview
+deployments, whose address changes with every push, and it is nothing more
+than that. It cannot prove who owns an address: `vercel.app` names are
+first-come, so a stranger who creates a project named into the shape of the
+pattern gets an address the pattern matches. For that reason the server
+**ignores every pattern when `NODE_ENV` is `production`** — it answers the
+exact addresses in `ALLOWED_ORIGINS` and nothing else — and writes a line in
+its start-up log naming each pattern it set aside. If a production address is
+missing, add it to `ALLOWED_ORIGINS`; a pattern will not cover it.
 
 Two things not to do: do not import the extra `apps/server` and
 `apps/client` directories Vercel offers when it detects them (the `roomate`

@@ -8,6 +8,7 @@ import { NET } from '@roomate/shared';
 import { useNet } from '../../net/NetProvider.tsx';
 import { useNetStore } from '../../net/store.ts';
 import { useChatStore } from './chatStore.ts';
+import { useLiveVoiceOn } from './livePrefs.ts';
 import { LiveVoice } from './liveVoice.ts';
 
 /** The live microphone stream, held here so the button and the manager share one. */
@@ -46,7 +47,7 @@ export function useLiveVoice(selfAt: {
   const selfId = useNetStore((s) => s.selfId);
   const muted = useNetStore((s) => s.muted);
   const status = useNetStore((s) => s.status);
-  const enabled = useChatStore((s) => s.prefs.live);
+  const enabled = useLiveVoiceOn();
   const micOn = useChatStore((s) => s.micOn);
   const manager = useRef<LiveVoice | null>(null);
 

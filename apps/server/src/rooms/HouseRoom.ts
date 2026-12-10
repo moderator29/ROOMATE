@@ -66,12 +66,13 @@ import {
   type VehicleRefusedMessage,
 } from '@roomate/shared';
 import { HouseState, PlayerState } from './schema.js';
-import { offCooldown, spend, type ActionKind, type Budget } from './budget.js';
+import { SIGNAL_LIMIT, offCooldown, spend, type ActionKind, type Budget } from './budget.js';
 import { claim } from './reservations.js';
 import { acceptPose, type Bounds, type HeldPose, type PoseLimits } from './pose.js';
 import { CoinDesk, reviewCoinSend, supabaseLinkFrom } from './coin.js';
 import {
   carryGift,
+  eitherMuted,
   freshSocial,
   noteGift,
   noteReport,
@@ -144,6 +145,16 @@ function iceServers(): IceServers {
 
 /** The only place there is in Stage 0: Flat 3B. */
 const HOME_LOCATION_ID = 'flat-3b';
+
+/**
+ * One key for the two players of a call, whichever of them is asking.
+ *
+ * Sorted, so the offer cooldown and the call list hold one entry per pair
+ * rather than one per direction. A session id cannot contain a bar.
+ */
+function pairKey(a: string, b: string): string {
+  return a < b ? `${a}|${b}` : `${b}|${a}`;
+}
 
 interface PendingInput {
   x: number;
@@ -259,6 +270,14 @@ export class HouseRoom extends Room<{ state: HouseState }> {
   readonly #coin = this.coinDesk();
   /** The countdown to closing a flat nobody is in. */
   #emptyTimer: { clear: () => void } | null = null;
+  /** Signalling spends its own allowance, so a call never reads as a flood. */
+  readonly #signalBudgets = new Map<string, Budget>();
+  /** Pairs with live voice signalling open, by `pairKey`. Watched by `#dropFarCalls`. */
+  readonly #calls = new Set<string>();
+  /** When each pair's last offer was carried, for the offer cooldown. */
+  readonly #lastOffer = new Map<string, number>();
+  /** When each session last moved their microphone switch. */
+  readonly #lastMic = new Map<string, number>();
 
   override async onCreate(options: unknown): Promise<void> {
     const code = await this.admit(options);
@@ -281,6 +300,14 @@ export class HouseRoom extends Room<{ state: HouseState }> {
 
     this.onMessage(CLIENT_MESSAGE.move, (client, payload: unknown) => {
       if (!this.#allow(client)) return;
+      /*
+       * A move intent is stepped through the flat's own obstacles, so it
+       * means nothing in a shared place: the walls it would be checked
+       * against are not the walls that are there. In a place a raccoon
+       * moves only by the pose its own client reports, which `acceptPose`
+       * holds to a speed and the place's edges (finding 15).
+       */
+      if (!this.isFlat) return;
       const parsed = moveIntentSchema.safeParse(payload);
       if (!parsed.success) return;
       const player = this.state.players.get(client.sessionId);
@@ -435,7 +462,9 @@ export class HouseRoom extends Room<{ state: HouseState }> {
     /*
      * Live voice. The microphone switch is mirrored on the player's state so
      * every client can draw the speaking ring. A player who has live voice
-     * switched off cannot switch the microphone on.
+     * switched off cannot switch the microphone on, and the switch has a
+     * cooldown of its own: it is a patch to everybody in the place, so
+     * flicking it is a way to cost sixteen phones work (finding 3).
      */
     this.onMessage(CLIENT_MESSAGE.liveMic, (client, payload: unknown) => {
       if (!this.#allow(client)) return;
@@ -444,26 +473,55 @@ export class HouseRoom extends Room<{ state: HouseState }> {
       const player = this.state.players.get(client.sessionId);
       const chat = this.#chat.get(client.sessionId);
       if (!player || chat === undefined) return;
-      player.liveMic = parsed.data.on && chat.hearLive;
+      const wanted = parsed.data.on && chat.hearLive;
+      if (wanted === player.liveMic) return;
+      const now = Date.now();
+      const last = this.#lastMic.get(client.sessionId);
+      if (last !== undefined && now - last < LIVE_VOICE.micCooldownMs) return;
+      this.#lastMic.set(client.sessionId, now);
+      player.liveMic = wanted;
     });
 
     /*
      * The signalling for a live voice call: relayed to one named player in
-     * this flat, and only if neither has muted the other and both have live
-     * voice on. The sound goes peer to peer and never passes through here.
+     * this place, and only if neither has muted the other, both have live
+     * voice on, and the two of them are near enough to hear each other.
+     * The sound goes peer to peer and never passes through here.
+     *
+     * The distance is the gate a public place needs (finding 2). Without it
+     * a rewritten client on a sixteen-player street could offer a call to
+     * everybody in it, however far away, and read an address out of every
+     * answer. With it, signalling only ever reaches somebody standing close
+     * enough to be heard, and `#dropFarCalls` hangs a call up when the two
+     * walk apart.
+     *
+     * Signalling is counted on its own allowance: see `#allowSignal`.
      */
     this.onMessage(CLIENT_MESSAGE.rtcSignal, (client, payload: unknown) => {
-      if (!this.#allow(client)) return;
+      if (!this.#allowSignal(client)) return;
       const parsed = rtcSignalIntentSchema.safeParse(payload);
       if (!parsed.success) return;
       const to = this.clients.find((other) => other.sessionId === parsed.data.to);
       if (to === undefined || to.sessionId === client.sessionId) return;
       if (!this.#mayReach('live', client.sessionId, to.sessionId)) return;
+      if (this.#apartMetres(client.sessionId, to.sessionId) > LIVE_VOICE.callMetres) return;
+      const pair = pairKey(client.sessionId, to.sessionId);
+      if (parsed.data.kind === 'offer') {
+        // One offer per pair per cooldown: each one rebuilds a peer
+        // connection at the other end, so a flood of them is work a
+        // stranger can make somebody else's phone do (finding 3).
+        const now = Date.now();
+        const last = this.#lastOffer.get(pair);
+        if (last !== undefined && now - last < LIVE_VOICE.offerCooldownMs) return;
+        this.#lastOffer.set(pair, now);
+      }
       const signal: RtcSignal = {
         from: client.sessionId,
         kind: parsed.data.kind,
         data: parsed.data.data,
       };
+      if (parsed.data.kind === 'bye') this.#calls.delete(pair);
+      else this.#calls.add(pair);
       to.send(SERVER_MESSAGE.rtcSignal, signal);
     });
 
@@ -700,6 +758,8 @@ export class HouseRoom extends Room<{ state: HouseState }> {
     const taker = this.state.players.get(intent.to);
     if (!giver) return;
     const now = Date.now();
+    const fromSocial = this.#social.get(fromId);
+    const toSocial = this.#social.get(intent.to);
     const verdict = reviewCoinSend({
       available: this.#coin.available,
       fromId,
@@ -708,6 +768,10 @@ export class HouseRoom extends Room<{ state: HouseState }> {
       fromProfile: this.#profiles.get(fromId) ?? null,
       toProfile: this.#profiles.get(intent.to) ?? null,
       toOpenTo: reachSchema.catch('nobody').parse(taker?.openTo),
+      mutedEitherWay:
+        fromSocial === undefined ||
+        toSocial === undefined ||
+        eitherMuted(fromSocial, fromId, toSocial, intent.to),
       apartMetres: taker === undefined ? Infinity : Math.hypot(giver.x - taker.x, giver.z - taker.z),
       amountMinor: intent.amountMinor,
       lastSendAt: this.#lastCoin.get(fromId) ?? null,
@@ -720,8 +784,26 @@ export class HouseRoom extends Room<{ state: HouseState }> {
     const toProfile = this.#profiles.get(intent.to);
     if (toProfile === undefined) return;
 
-    // Stamped before the call, so a second tap during it is `too-soon`.
+    // Stamped before either call, so a second tap during them is `too-soon`.
     this.#lastCoin.set(fromId, now);
+
+    /*
+     * The token that will pay must be this player's own.
+     *
+     * Supabase decides who is paying from the token, and the token arrives
+     * in the intent — so without this, every check above (how far apart they
+     * are standing, whether the receiver is open, the cooldown, "not
+     * yourself") would be about the session while the money came out of
+     * whatever account the token happened to name. Asked of Supabase rather
+     * than read off the token, and compared with the profile this session
+     * proved it was when it walked in (audit 2026-12-09, finding 12).
+     */
+    const paying = await this.#coin.identify(intent.accessToken);
+    if (paying === null || paying !== this.#profiles.get(fromId)) {
+      refuse('sign-in');
+      return;
+    }
+
     const moved = await this.#coin.send(intent.accessToken, toProfile, intent.amountMinor);
     const result: CoinResult = moved.ok
       ? {
@@ -776,6 +858,22 @@ export class HouseRoom extends Room<{ state: HouseState }> {
       throw new Error('Those join details did not look right.');
     }
     const join: PresenceJoin = parsed.data;
+    /*
+     * The shell's player walks in where they already stand — the doormat
+     * they came through, or the spot they were on when the signal dropped —
+     * so they appear there to everybody else rather than at a spawn point.
+     */
+    const first = join.pose === undefined ? null : this.#firstPose(join.pose);
+    /*
+     * In a shared place that pose is the only thing there is. The spawn
+     * points and the obstacles this room holds are the flat's own, and a
+     * street is neither of those shapes, so a joiner who does not say where
+     * they are standing cannot be put anywhere truthful: they would appear
+     * in somebody's kitchen (audit 2026-12-09, finding 15).
+     */
+    if (!this.isFlat && first === null) {
+      throw new Error('Those join details did not look right.');
+    }
     this.#emptyTimer?.clear();
     this.#emptyTimer = null;
 
@@ -789,12 +887,6 @@ export class HouseRoom extends Room<{ state: HouseState }> {
     player.x = spawn?.x ?? 1.4;
     player.z = spawn?.z ?? 2.7;
     player.facing = Math.PI / 2;
-    /*
-     * The shell's player walks in where they already stand — the doormat
-     * they came through, or the spot they were on when the signal dropped —
-     * so they appear there to everybody else rather than at a spawn point.
-     */
-    const first = join.pose === undefined ? null : this.#firstPose(join.pose);
     if (first !== null) {
       this.#poses.set(client.sessionId, first);
       player.x = first.x;
@@ -809,12 +901,19 @@ export class HouseRoom extends Room<{ state: HouseState }> {
      * The purse is opened here, by the server, from the server's own number.
      * Nothing a joining client sends has any bearing on it: `joinOptions`
      * carries a name and a raccoon and that is all the schema allows.
+     *
+     * Only in a flat. A shared place has no pocket money in it — gifts are
+     * the flat's and nothing else spends this purse — so opening one on a
+     * street was a balance the game would never honour, held per session for
+     * sixteen strangers (audit 2026-12-09, finding 13).
      */
-    const wallet = openWallet(normaliseUsername(client.sessionId), PURSE.start);
-    this.#wallets.set(client.sessionId, wallet);
+    if (this.isFlat) {
+      const wallet = openWallet(normaliseUsername(client.sessionId), PURSE.start);
+      this.#wallets.set(client.sessionId, wallet);
+      player.coinsMinor = wallet.balanceMinor;
+    }
     this.#social.set(client.sessionId, freshSocial(Date.now()));
     this.#chat.set(client.sessionId, freshChat());
-    player.coinsMinor = wallet.balanceMinor;
     player.openTo = 'anyone';
 
     this.state.players.set(client.sessionId, player);
@@ -897,6 +996,18 @@ export class HouseRoom extends Room<{ state: HouseState }> {
     this.#poses.delete(sessionId);
     this.#profiles.delete(sessionId);
     this.#lastCoin.delete(sessionId);
+    this.#signalBudgets.delete(sessionId);
+    this.#lastMic.delete(sessionId);
+    /*
+     * Their calls go with them: the pair can never be in range again, and a
+     * key left behind would hold a session id for as long as the room runs.
+     */
+    for (const pair of [...this.#calls]) {
+      if (pair.split('|').includes(sessionId)) this.#calls.delete(pair);
+    }
+    for (const pair of [...this.#lastOffer.keys()]) {
+      if (pair.split('|').includes(sessionId)) this.#lastOffer.delete(pair);
+    }
     if (this.state.fridge.openedBy === sessionId) this.#closeFridge();
     this.#passTheCrown();
     if (this.isFlat && this.state.players.size === 0) this.#armEmptyGrace();
@@ -955,11 +1066,64 @@ export class HouseRoom extends Room<{ state: HouseState }> {
     );
   }
 
+  /**
+   * How far apart two players are standing, in metres, or Infinity if
+   * either of them is not in this room.
+   */
+  #apartMetres(a: string, b: string): number {
+    const one = this.state.players.get(a);
+    const other = this.state.players.get(b);
+    if (!one || !other) return Infinity;
+    return Math.hypot(one.x - other.x, one.z - other.z);
+  }
+
+  /**
+   * Hang up the calls whose two ends are no longer near enough to hear each
+   * other, or no longer allowed to (a mute, a switch, a leaver).
+   *
+   * Both ends are told, because a client that is only listening has no
+   * reason of its own to let go: the pair was made by the server carrying
+   * the signalling and it is the server that ends it.
+   */
+  #dropFarCalls(): void {
+    for (const pair of [...this.#calls]) {
+      const [a = '', b = ''] = pair.split('|');
+      const apart = this.#apartMetres(a, b);
+      if (apart <= LIVE_VOICE.callMetres && this.#mayReach('live', a, b)) continue;
+      this.#calls.delete(pair);
+      this.#lastOffer.delete(pair);
+      for (const [from, to] of [
+        [a, b],
+        [b, a],
+      ] as const) {
+        const client = this.clients.find((other) => other.sessionId === to);
+        const bye: RtcSignal = { from, kind: 'bye', data: '' };
+        client?.send(SERVER_MESSAGE.rtcSignal, bye);
+      }
+    }
+  }
+
   /** True when this client is inside its message allowance. */
   #allow(client: Client): boolean {
     const verdict = spend(this.#budgets.get(client.sessionId), Date.now());
     this.#budgets.set(client.sessionId, verdict.budget);
     // 4290: our own "too many messages". The client shows a friendly line.
+    if (verdict.kick) client.leave(4290);
+    return verdict.allowed;
+  }
+
+  /**
+   * True when this client is inside its *signalling* allowance.
+   *
+   * A separate counter from `#allow`, so a call in a busy place cannot eat
+   * the allowance the player needs for walking and talking, and cannot
+   * build strikes against them for using the game as it is meant to be
+   * used (finding 16). Flooding signalling still earns strikes, on this
+   * counter, and still ends with the door.
+   */
+  #allowSignal(client: Client): boolean {
+    const verdict = spend(this.#signalBudgets.get(client.sessionId), Date.now(), SIGNAL_LIMIT);
+    this.#signalBudgets.set(client.sessionId, verdict.budget);
     if (verdict.kick) client.leave(4290);
     return verdict.allowed;
   }
@@ -1099,6 +1263,9 @@ export class HouseRoom extends Room<{ state: HouseState }> {
    * result without touching the wallet.
    */
   #handleBuyVehicle(client: Client, kindId: string, requestId: string): void {
+    // Pocket money is the flat's, and so is anything it buys. A shared
+    // place has no purse to spend (finding 13).
+    if (!this.isFlat) return;
     const sessionId = client.sessionId;
     const player = this.state.players.get(sessionId);
     const wallet = this.#wallets.get(sessionId);
@@ -1182,5 +1349,7 @@ export class HouseRoom extends Room<{ state: HouseState }> {
     if (this.state.fridge.open && Date.now() >= this.state.fridge.closesAt) {
       this.#closeFridge();
     }
+
+    this.#dropFarCalls();
   }
 }

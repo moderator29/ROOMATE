@@ -13,6 +13,7 @@ import { cx } from '../../ui/cx.ts';
 import { clearAnchor, setAnchor } from '../../game/anchors.ts';
 import { useNetStore } from '../../net/store.ts';
 import { useChatStore } from './chatStore.ts';
+import { useLiveVoiceOn } from './livePrefs.ts';
 import styles from './chat.module.css';
 
 /** Just over the ears, under where a bubble hangs. */
@@ -26,7 +27,7 @@ export interface LiveRingsProps {
 export function LiveRings({ selfAt }: LiveRingsProps): React.JSX.Element | null {
   const you = useNetStore((s) => s.roommates.find((mate) => mate.isYou));
   const speaking = useChatStore((s) => s.speaking);
-  const enabled = useChatStore((s) => s.prefs.live);
+  const enabled = useLiveVoiceOn();
 
   const anchor = useCallback(
     (element: HTMLDivElement | null) => {

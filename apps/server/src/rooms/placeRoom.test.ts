@@ -14,14 +14,18 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { Server } from '@colyseus/core';
 import { WebSocketTransport } from '@colyseus/ws-transport';
 import { Client, type Room } from '@colyseus/sdk';
-import { HOME_UNIT, MULTIPLAYER, SEED_DISTRICT, GROCER } from '@roomate/content';
+import { HOME_UNIT, LIVE_VOICE, MULTIPLAYER, SEED_DISTRICT, GROCER } from '@roomate/content';
 import {
+  CLIENT_MESSAGE,
   PLACE_ROOM,
   PRESENCE_MESSAGE,
+  SERVER_MESSAGE,
   coinReceivedSchema,
   coinResultSchema,
+  rtcSignalSchema,
   type CoinReceived,
   type CoinResult,
+  type RtcSignal,
 } from '@roomate/shared';
 import { PlaceRoom } from './PlaceRoom.js';
 import { CoinDesk, type Fetcher } from './coin.js';
@@ -63,6 +67,10 @@ interface Seen {
   readonly room: Room;
   readonly results: CoinResult[];
   readonly received: CoinReceived[];
+  /** Live voice signalling this player was sent. */
+  readonly signals: RtcSignal[];
+  /** How many of their pings were answered. */
+  readonly pongs: number[];
 }
 
 interface RawPlayer {
@@ -70,6 +78,8 @@ interface RawPlayer {
   z: number;
   name: string;
   signedIn: boolean;
+  liveMic: boolean;
+  coinsMinor: number;
 }
 interface RawState {
   area: string;
@@ -84,19 +94,43 @@ function playersOf(room: Room): Map<string, RawPlayer> {
   return out;
 }
 
+/**
+ * Walk into a place.
+ *
+ * A pose comes as standard because the shipped client always sends one: a
+ * shared place has no spawn points of its own, so where you are standing is
+ * part of walking in (finding 15). `extra` can replace it; `stepInBlind`
+ * below is the one that leaves it out.
+ */
 async function stepIn(
   area: string,
   name: string,
   extra: Record<string, unknown> = {},
 ): Promise<Seen> {
-  const client = new Client(ENDPOINT);
-  const room = await client.joinOrCreate(PLACE_ROOM, {
-    area,
-    name,
-    characterId: 'boss',
-    ...extra,
+  return watch(
+    await new Client(ENDPOINT).joinOrCreate(PLACE_ROOM, {
+      area,
+      name,
+      characterId: 'boss',
+      pose: { x: 0, z: 0, facing: 0, speed: 0 },
+      ...extra,
+    }),
+  );
+}
+
+/** Walk in saying nothing about where you are standing. */
+async function stepInBlind(area: string, name: string): Promise<Seen> {
+  return watch(
+    await new Client(ENDPOINT).joinOrCreate(PLACE_ROOM, { area, name, characterId: 'boss' }),
+  );
+}
+
+function watch(room: Room): Seen {
+  const seen: Seen = { room, results: [], received: [], signals: [], pongs: [] };
+  room.onMessage(SERVER_MESSAGE.rtcSignal, (payload: unknown) => {
+    seen.signals.push(rtcSignalSchema.parse(payload));
   });
-  const seen: Seen = { room, results: [], received: [] };
+  room.onMessage(SERVER_MESSAGE.pong, () => seen.pongs.push(1));
   room.onMessage(PRESENCE_MESSAGE.coinResult, (payload: unknown) => {
     seen.results.push(coinResultSchema.parse(payload));
   });
@@ -312,5 +346,296 @@ describe('sending Coin to the raccoon in front of you', () => {
     expect(a.results).toHaveLength(2);
     expect(moved).toHaveLength(0);
     for (const one of [a, guest, far]) await one.room.leave();
+  });
+});
+
+/** Switch live voice on, the way the client does when the player asks for it. */
+function wantsLive(seen: Seen): void {
+  seen.room.send(CLIENT_MESSAGE.chatPrefs, { text: true, voice: true, live: true });
+}
+
+/**
+ * Live voice in a place full of strangers.
+ *
+ * Audit 2026-12-09, findings 2, 3 and 16. A street holds sixteen players and
+ * they can be hundreds of metres apart; the flat's rules alone did not say
+ * no to a call across all of it, and the signalling spent the allowance a
+ * player needs to play.
+ */
+describe('live voice on a street', () => {
+  it('carries a call only between players near enough to hear each other', async () => {
+    const near = await stepIn(SEED_DISTRICT, 'Pat', { pose: { x: 0, z: 0, facing: 0, speed: 0 } });
+    const far = await stepIn(SEED_DISTRICT, 'Quin', {
+      pose: { x: LIVE_VOICE.callMetres + 20, z: 0, facing: 0, speed: 0 },
+    });
+    const beside = await stepIn(SEED_DISTRICT, 'Rae', {
+      pose: { x: 1.5, z: 0, facing: 0, speed: 0 },
+    });
+    for (const one of [near, far, beside]) wantsLive(one);
+    await until(() => playersOf(near.room).size === 3);
+    await settle();
+
+    const offer = (to: Seen): void => {
+      near.room.send(CLIENT_MESSAGE.rtcSignal, {
+        to: to.room.sessionId,
+        kind: 'offer',
+        data: 'v=0',
+      });
+    };
+    offer(far);
+    offer(beside);
+    await settle();
+
+    expect(far.signals).toEqual([]);
+    expect(beside.signals).toEqual([
+      { from: near.room.sessionId, kind: 'offer', data: 'v=0' },
+    ]);
+
+    for (const one of [near, far, beside]) await one.room.leave();
+  });
+
+  it('hangs the call up when the two walk apart', async () => {
+    const stays = await stepIn(SEED_DISTRICT, 'Sam', { pose: { x: 0, z: 0, facing: 0, speed: 0 } });
+    const walks = await stepIn(SEED_DISTRICT, 'Tam', { pose: { x: 2, z: 0, facing: 0, speed: 0 } });
+    for (const one of [stays, walks]) wantsLive(one);
+    await until(() => playersOf(stays.room).size === 2);
+    await settle();
+
+    stays.room.send(CLIENT_MESSAGE.rtcSignal, {
+      to: walks.room.sessionId,
+      kind: 'offer',
+      data: 'v=0',
+    });
+    await until(() => walks.signals.length === 1);
+
+    // Tam walks off up the street, as fast as a pose is believed.
+    walks.room.send(PRESENCE_MESSAGE.pose, {
+      seq: 1,
+      x: LIVE_VOICE.callMetres + 15,
+      z: 0,
+      facing: 0,
+      speed: 4,
+    });
+
+    // Both ends are told, because a listener has no reason of its own to let go.
+    await until(() => walks.signals.length === 2 && stays.signals.length === 1);
+    expect(walks.signals[1]).toEqual({ from: stays.room.sessionId, kind: 'bye', data: '' });
+    expect(stays.signals[0]).toEqual({ from: walks.room.sessionId, kind: 'bye', data: '' });
+
+    for (const one of [stays, walks]) await one.room.leave();
+  });
+
+  it('carries one offer per pair per cooldown, and still carries the candidates', async () => {
+    const one = await stepIn(SEED_DISTRICT, 'Uma', { pose: { x: 0, z: 0, facing: 0, speed: 0 } });
+    const two = await stepIn(SEED_DISTRICT, 'Vic', { pose: { x: 1, z: 0, facing: 0, speed: 0 } });
+    for (const seen of [one, two]) wantsLive(seen);
+    await until(() => playersOf(one.room).size === 2);
+    await settle();
+
+    for (let i = 0; i < 6; i += 1) {
+      one.room.send(CLIENT_MESSAGE.rtcSignal, {
+        to: two.room.sessionId,
+        kind: 'offer',
+        data: `v=0 ${String(i)}`,
+      });
+    }
+    one.room.send(CLIENT_MESSAGE.rtcSignal, {
+      to: two.room.sessionId,
+      kind: 'ice',
+      data: '{"candidate":"one"}',
+    });
+    await settle();
+
+    expect(two.signals.filter((signal) => signal.kind === 'offer')).toHaveLength(1);
+    expect(two.signals.filter((signal) => signal.kind === 'ice')).toHaveLength(1);
+
+    for (const seen of [one, two]) await seen.room.leave();
+  });
+
+  it('keeps a microphone switch off the wire until the cooldown is up', async () => {
+    const mic = await stepIn(SEED_DISTRICT, 'Wren', { pose: { x: 0, z: 0, facing: 0, speed: 0 } });
+    wantsLive(mic);
+    await settle();
+
+    mic.room.send(CLIENT_MESSAGE.liveMic, { on: true });
+    await until(() => playersOf(mic.room).get(mic.room.sessionId)?.liveMic === true);
+    // Flicked straight back: too soon, so the room is not patched again.
+    mic.room.send(CLIENT_MESSAGE.liveMic, { on: false });
+    await settle();
+    expect(playersOf(mic.room).get(mic.room.sessionId)?.liveMic).toBe(true);
+
+    // Once the cooldown is up it is theirs to switch off again.
+    await settle(LIVE_VOICE.micCooldownMs);
+    mic.room.send(CLIENT_MESSAGE.liveMic, { on: false });
+    await until(() => playersOf(mic.room).get(mic.room.sessionId)?.liveMic === false);
+
+    await mic.room.leave();
+  });
+
+  it('spends its own allowance, so a busy call leaves the game playable', async () => {
+    const one = await stepIn(SEED_DISTRICT, 'Xan', { pose: { x: 0, z: 0, facing: 0, speed: 0 } });
+    const two = await stepIn(SEED_DISTRICT, 'Yaz', { pose: { x: 1, z: 0, facing: 0, speed: 0 } });
+    for (const seen of [one, two]) wantsLive(seen);
+    await until(() => playersOf(one.room).size === 2);
+    await settle();
+
+    // A burst of candidates well past the signalling allowance.
+    for (let i = 0; i < LIVE_VOICE.signalsPerSecond * 2 + 10; i += 1) {
+      one.room.send(CLIENT_MESSAGE.rtcSignal, {
+        to: two.room.sessionId,
+        kind: 'ice',
+        data: `{"candidate":"${String(i)}"}`,
+      });
+    }
+    // And then an ordinary message, which the room must still answer.
+    one.room.send(CLIENT_MESSAGE.ping, { t: 1 });
+    await until(() => one.pongs.length === 1);
+    expect(one.room.connection.isOpen).toBe(true);
+
+    for (const seen of [one, two]) await seen.room.leave();
+  });
+});
+
+/**
+ * Audit 2026-12-09, finding 11. A player who has narrowed who may reach
+ * them, or muted somebody, has said something; Coin does not talk over it.
+ */
+describe('Coin and the player who is not open to it', () => {
+  it('refuses a send to somebody set to Friends, and to somebody who has muted the sender', async () => {
+    moved.length = 0;
+    const sender = await stepIn(SEED_DISTRICT, 'Zed', {
+      pose: { x: 0, z: 0, facing: 0, speed: 0 },
+      accessToken: TOKEN_A,
+    });
+    const picky = await stepIn(SEED_DISTRICT, 'Ash', {
+      pose: { x: 1, z: 0, facing: 0, speed: 0 },
+      accessToken: TOKEN_B,
+    });
+    await until(() => playersOf(sender.room).get(picky.room.sessionId)?.signedIn === true);
+
+    const send = (requestId: string): void => {
+      sender.room.send(PRESENCE_MESSAGE.coinSend, {
+        requestId,
+        to: picky.room.sessionId,
+        amountMinor: 100,
+        accessToken: TOKEN_A,
+      });
+    };
+
+    picky.room.send(CLIENT_MESSAGE.reach, { openTo: 'friends' });
+    await settle();
+    send('friends-01');
+    await until(() => sender.results.length === 1);
+    expect(sender.results[0]).toEqual({ ok: false, requestId: 'friends-01', code: 'closed' });
+
+    // Open again, but with the sender muted: still no.
+    picky.room.send(CLIENT_MESSAGE.reach, { openTo: 'anyone' });
+    picky.room.send(CLIENT_MESSAGE.mute, { about: sender.room.sessionId, on: true });
+    await settle();
+    send('muted-001');
+    await until(() => sender.results.length === 2);
+    expect(sender.results[1]).toEqual({ ok: false, requestId: 'muted-001', code: 'closed' });
+
+    // And the other way round: the sender muted them.
+    picky.room.send(CLIENT_MESSAGE.mute, { about: sender.room.sessionId, on: false });
+    sender.room.send(CLIENT_MESSAGE.mute, { about: picky.room.sessionId, on: true });
+    await settle();
+    send('muter-001');
+    await until(() => sender.results.length === 3);
+    expect(sender.results[2]).toEqual({ ok: false, requestId: 'muter-001', code: 'closed' });
+
+    // Supabase was never asked to move anything.
+    expect(moved).toEqual([]);
+
+    for (const one of [sender, picky]) await one.room.leave();
+  });
+});
+
+/**
+ * Audit 2026-12-09, finding 12. Supabase decides who is paying from the
+ * token in the intent, so the token has to be the one this session proved
+ * itself with on the way in.
+ */
+describe('Coin and the token that pays', () => {
+  it('refuses a send whose token is not the sender’s own', async () => {
+    moved.length = 0;
+    const sender = await stepIn(SEED_DISTRICT, 'Bea', {
+      pose: { x: 0, z: 0, facing: 0, speed: 0 },
+      accessToken: TOKEN_A,
+    });
+    const other = await stepIn(SEED_DISTRICT, 'Cai', {
+      pose: { x: 1, z: 0, facing: 0, speed: 0 },
+      accessToken: TOKEN_B,
+    });
+    await until(() => playersOf(sender.room).get(other.room.sessionId)?.signedIn === true);
+
+    // Bea walked in as A and now offers B's token: nothing moves.
+    sender.room.send(PRESENCE_MESSAGE.coinSend, {
+      requestId: 'borrowed1',
+      to: other.room.sessionId,
+      amountMinor: 100,
+      accessToken: TOKEN_B,
+    });
+    await until(() => sender.results.length === 1);
+    expect(sender.results[0]).toEqual({ ok: false, requestId: 'borrowed1', code: 'sign-in' });
+    expect(moved).toEqual([]);
+
+    for (const one of [sender, other]) await one.room.leave();
+  });
+});
+
+/**
+ * Audit 2026-12-09, finding 13. Pocket money is the flat's. A street opened
+ * a purse the game would never honour, and a hand-written client could ask
+ * it to buy a van.
+ */
+describe('a shared place has no pocket money in it', () => {
+  it('opens no purse, and refuses to buy a vehicle', async () => {
+    const one = await stepIn(SEED_DISTRICT, 'Dee', { pose: { x: 0, z: 0, facing: 0, speed: 0 } });
+    await until(() => playersOf(one.room).size === 1);
+    await settle();
+    expect(playersOf(one.room).get(one.room.sessionId)?.coinsMinor).toBe(0);
+
+    const answers: unknown[] = [];
+    one.room.onMessage(SERVER_MESSAGE.vehicleBought, (payload: unknown) => answers.push(payload));
+    one.room.onMessage(SERVER_MESSAGE.vehicleRefused, (payload: unknown) => answers.push(payload));
+    one.room.send(CLIENT_MESSAGE.buyVehicle, { kindId: 'scooter', requestId: 'buy-00001' });
+    await settle(400);
+    expect(answers).toEqual([]);
+    expect(playersOf(one.room).get(one.room.sessionId)?.coinsMinor).toBe(0);
+
+    await one.room.leave();
+  });
+});
+
+/**
+ * Audit 2026-12-09, finding 15. The room's spawn points and obstacles are
+ * the flat's; a street is neither of those shapes.
+ */
+describe('a shared place and the flat’s own geometry', () => {
+  it('refuses a joiner who does not say where they are standing', async () => {
+    await expect(stepInBlind(SEED_DISTRICT, 'Eli')).rejects.toThrow();
+  });
+
+  it('ignores a move intent: a pose is the only thing that moves a raccoon', async () => {
+    const walker = await stepIn(SEED_DISTRICT, 'Fen', {
+      pose: { x: 6, z: 6, facing: 0, speed: 0 },
+    });
+    const watcher = await stepIn(SEED_DISTRICT, 'Gil', {
+      pose: { x: 7, z: 6, facing: 0, speed: 0 },
+    });
+    await until(() => playersOf(watcher.room).get(walker.room.sessionId)?.x === 6);
+
+    for (let seq = 1; seq <= 10; seq += 1) {
+      walker.room.send(CLIENT_MESSAGE.move, { seq, x: 1, z: 0, run: true });
+    }
+    await settle(500);
+    expect(playersOf(watcher.room).get(walker.room.sessionId)).toMatchObject({ x: 6, z: 6 });
+
+    // The pose still moves them, as far as it could be true.
+    walker.room.send(PRESENCE_MESSAGE.pose, { seq: 1, x: 8, z: 6, facing: 0, speed: 2 });
+    await until(() => playersOf(watcher.room).get(walker.room.sessionId)?.x === 8);
+
+    for (const one of [walker, watcher]) await one.room.leave();
   });
 });

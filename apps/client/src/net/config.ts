@@ -89,6 +89,20 @@ export function rememberRoomInUrl(code: string): void {
 }
 
 /**
+ * Take the code out of the address bar.
+ *
+ * For a code that is no longer any good: the flat behind an invite has
+ * closed, so a refresh must not walk the player back into the same dead
+ * end (audit 2026-12-09, finding 5).
+ */
+export function forgetRoomInUrl(): void {
+  const url = new URL(window.location.href);
+  if (!url.searchParams.has(ROOM_QUERY_KEY)) return;
+  url.searchParams.delete(ROOM_QUERY_KEY);
+  window.history.replaceState(null, '', url.toString());
+}
+
+/**
  * Which raccoons are already in a flat, so a joining player's picker can
  * default to a free one.
  *

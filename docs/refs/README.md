@@ -1,5 +1,15 @@
 # Visual references
 
+> **Superseded, 10 December 2026.** The founder ruled the numbered boards in
+> this folder — `01` to `07`, the concept boards and the green apartment
+> references — out of date: *"this one is the old dated stuffs."* They stay
+> here as history. **Nothing new is matched to them.**
+>
+> What is live: `identity/`, `accessories/`, `current-build/` and
+> `characters/` (the raccoons are explicitly preserved, not superseded).
+> `docs/CURRENT-DIRECTION.md` is the one page that says which is which, and
+> his chat outranks both.
+
 ## Do not use: docs/refs/brand/22-iso-bedroom.png
 
 That file is **not** an isometric bedroom. It is a screenshot of

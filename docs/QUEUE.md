@@ -16,6 +16,21 @@ pushes, and does the small jobs that fall between the lanes.
 
 ---
 
+## Standing: where direction comes from
+
+**The founder's chat outranks every file here, including `CLAUDE.md`.** Ruled
+10 December: _"be following things I'm sending in chat be it prompt and images
+refs and stuffs to follow don't read from any md or anything."_ The numbered
+boards `docs/refs/01` to `07` — the concept boards and the green apartment
+set — are **superseded**: _"this one is the old dated stuffs."_ They stay as
+history; nothing new is matched to them.
+
+`docs/CURRENT-DIRECTION.md` is the one page that lists what is live. Both
+running lanes have been told. One open question sits with him: the flat's
+interior has no live reference now, and nobody invents one.
+
+---
+
 ## Running now — 10 December
 
 | Lane | Work | Owns |

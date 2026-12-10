@@ -9,6 +9,10 @@ You are the lead engineer. Work like a senior game developer shipping a real pro
 
 ## 1. Read first, every session
 
+**0. The founder's chat outranks every file in this repository, including this one.** His ruling, 10 December 2026, in his own words: *"Stop following this references follow the one I'm sending on chat for last 24 hrs okay this one is the old dated stuffs all the ones and stuffs you see in the and in the md be following things I'm sending in chat be it prompt and images refs and stuffs to follow don't read from any md or anything okay."*
+
+So the order of authority is: **what he has said and sent in chat most recently**, then this file, then everything else. A document here is a record of what he decided, never a reason to ignore what he has since said. When a file and his chat disagree, his chat wins and the file is corrected the same day — see `docs/CURRENT-DIRECTION.md`, which lists what is live and what is superseded.
+
 1. This file.
 2. **`docs/DIRECTIVE.md`: the level, in the founder's own words, 8 December.** Read it before you write a line. It outranks every plan in the repo except this file. Its one-line test: is this the game at that level, or last week's screen with something new on it?
 3. **`docs/GRAPHICS.md`: the graphics standard, 8 December.** A separate gate from the directive: a screen can pass one and fail the other. Its first rule governs the rest — this is a quality upgrade, never an art-style replacement.
@@ -76,12 +80,14 @@ Act like a creative lead, not just an order-taker.
 
 ## 5. Rule one: match the founder's visuals
 
-- Before any scene, material, interface or character work, open the images in `docs/refs/` and `docs/refs/characters/` and write two lines on what you are matching.
-- **Apartment:** the green references (03 to 06). Green walls, pale floors, chunky low-poly props, soft even daylight, fixed three-quarter camera with the near walls cut low. 04 is the main target.
-- **Characters:** the approved T-pose images in `docs/refs/characters/`. Match colours, outfits and proportions.
-- **Interface and tone:** the ROOMATE concept boards (01, 02).
+- **The live references are the ones he sent in chat on 10 December 2026**, listed in `docs/CURRENT-DIRECTION.md`. Before any scene, material, interface or character work, open those and write two lines on what you are matching.
+- **Superseded, 10 December:** the numbered boards `docs/refs/01` to `07`. He named the concept board directly and called it "the old dated stuffs". They stay in the repository as history. Nothing new is matched to them.
+- **Interface and brand:** the identity boards in `docs/refs/identity/`. Deep purple for surface and depth, gold for the one important action and anything earned, cream for readable content.
+- **Accessories and wearables:** the nine sheets in `docs/refs/accessories/`.
+- **Characters:** the approved T-pose images in `docs/refs/characters/` — these are **not** superseded. They are our own raccoons, and the 10 December directives are explicit that they are preserved, never replaced.
+- **The flat's interior has no current reference.** The green boards governed it and are now superseded; nothing he has sent since shows an interior. Until he rules, the flat keeps the look it has, and nobody restyles it on a guess. Raised with him, logged in `docs/CURRENT-DIRECTION.md`.
 - **Global game:** no country-specific setting, currency, slang, flags or landmarks.
-- Images 03 to 06 are screenshots of other games. Match palette, camera, scale and prop style. Never copy their characters, logos, interface or exact layouts.
+- Never copy another game's characters, logos, interface or exact layouts. `tools/guards/naming.test.ts` fails the build if another game is named in any file.
 - After any visual change: run it, save screenshots at the four playing sizes in section 3 in `docs/screens/`, put them beside the reference they match, look at them yourself, and fix what does not match before you report.
 
 ---

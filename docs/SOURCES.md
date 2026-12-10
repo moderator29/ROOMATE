@@ -87,6 +87,46 @@ One heavy rounded display face and one clean text face.
 
 If Meshy animations are not good enough, Mixamo (mixamo.com) has free humanoid animations usable in games. It needs an Adobe login, so ask me to download them.
 
+## Interface and experience references
+
+Sent by the founder, 10 December. These are for **studying composition,
+density and interaction**, never for taking artwork, labels or layouts —
+`CLAUDE.md` §5 and `tools/guards/naming.test.ts` both bind here.
+
+| Source | What it is good for |
+| --- | --- |
+| Game UI Database (gameuidatabase.com) | Menus, inventories, maps, HUDs and character creators, searchable by screen type |
+| Mobbin (mobbin.com) | Mobile interface patterns, navigation and empty states |
+| Behance, Dribbble | Visual direction only; treat every image as somebody else's work |
+| Apple Human Interface Guidelines — Designing for Games, Motion, Layout | Platform-aware controls, purposeful transitions, adaptable layouts, accessibility |
+| PlayCanvas — Finding assets | A plain overview of asset libraries, formats and licence traps |
+
+## Marketplaces: licence per item, never per platform
+
+The founder was explicit about this, and it is the one rule that turns a free
+download into a legal problem:
+
+> "sources such as Sketchfab, itch.io and OpenGameArt have asset-specific or
+> pack-specific licensing, so Claude must check the exact item rather than
+> assume the whole platform is cleared for commercial use."
+
+| Source | Licence |
+| --- | --- |
+| Sketchfab (sketchfab.com) | Per model. Good for **inspecting** how an object is built, its proportions and its topology, which needs no licence at all |
+| Fab (fab.com) | Per item; also check engine compatibility before anything is downloaded |
+| itch.io game assets | Per pack, and often per file inside a pack |
+| OpenGameArt | Per file |
+
+Nothing from these reaches a build without its row in `ASSETS.csv`: file,
+source URL, licence, author, date.
+
+## Tools
+
+| Tool | What it is for |
+| --- | --- |
+| Blender (blender.org) | Inspecting, cleaning, retopologising, rigging and preparing our own assets. The one tool that turns a generated mesh into a shippable one |
+| Mixamo (mixamo.com) | Animation reference. **Rig compatibility is not assumed**: our raccoons keep their own skeleton and their own design, so anything from here is retargeted or redone, never dropped on |
+
 ## Never use
 
 Assets taken from other games, films or brands. Anything with a logo. Anything with no clear licence. Anything marked non-commercial.

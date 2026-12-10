@@ -244,6 +244,49 @@ forward. Anything that does not is a future opportunity, not a task.
 
 ---
 
+## From the founder, 10 December — the humour directive
+
+A fifth directive, sent with three more accessory sheets and his research
+sources. Same order stands: it begins after the crowd lanes land.
+
+**The ask, in one line:** humour stops being notifications and loading-screen
+quotes and becomes something the game produces by playing it. His standard —
+"players should develop stories they remember and share".
+
+**The rulings are in `DECISIONS.md`**, dated 10 December: one engine with
+context and a memory rather than jokes scattered through components; a joke
+may never fake a game event or cover a number; comedy needs contrast, so quiet
+moments are a requirement; the banned list (protected characteristics,
+cruelty, forced slang, dating memes, characters who all sound the same); and
+the reference games are studied, never named — four more were added to
+`tools/guards/naming.test.ts` and the guard was probe-checked.
+
+**Where it goes.** `packages/content` holds the lines and their conditions;
+`packages/sim` holds nothing new, because the humour layer reads state and
+never writes it. That separation is what makes the money ruling enforceable
+rather than a promise.
+
+**What it unblocks and what it blocks on.**
+
+- Much of it rides on systems that exist: the phone, roommates, household
+  events, the economy, the pet work, the crowd.
+- It needs **faces**. Expression is half of physical comedy, and the nine rigs
+  carry no morph targets and no jaw, eye, brow or lip bone. The route is a
+  face decal layer on the head material — which is also what half of the new
+  masks sheet needs (see `docs/refs/accessories/README.md`). One feature,
+  two directives asking for it. It is a real build, not a batch of art.
+
+**Three more accessory sheets arrived** and are filed: headbands and hair,
+masks and face, costume and chains. That is nine sheets and about 165 objects.
+The masks sheet is two sheets in one — objects that hang on a socket, and
+marks on the fur that need the decal layer. The README says which is which.
+
+**His research sources** are folded into `docs/SOURCES.md` rather than kept as
+screenshots: interface references, the marketplaces, and the rule he was
+firmest about — licence per item, never per platform.
+
+---
+
 ## Queued, in priority order
 
 0. **The speech layer clamps one frame behind the projector.** Lane 6's find,

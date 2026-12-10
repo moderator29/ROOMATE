@@ -104,6 +104,10 @@ const REFERENCE_GAMES: readonly RegExp[] = [
   /second\s*life/i,
   /dumpster\s*gang/i,
   /denfaminicogame/i,
+  /overcooked/i,
+  /untitled\s*goose/i,
+  /two\s*point\s*(campus|hospital)/i,
+  /grand\s*theft\s*auto/i,
 ];
 
 /**

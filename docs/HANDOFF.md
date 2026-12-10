@@ -4,8 +4,11 @@
 updates this file before it stops, so the next session can start without the
 founder repeating himself.
 
-- Repo: `moderator29/ROOMATE`. Branch: **`demo-wallet-profile`**, pushed to
-  `origin`. **Nothing goes to `main`** without the founder's written word.
+- Repo: `moderator29/ROOMATE`. `main` now carries the 9 December game
+  (`c2fdd38`, merged 10 December). The working branch is
+  **`claude/audit-2026-12-09`**, cut from it. **Nothing goes to `main`**
+  except through a pull request with screenshots that he merges himself —
+  he confirmed this on 10 December, against his own earlier "push to main".
 - To paste into a new session: `docs/NEXT_SESSION.md`.
 - Live checklist: the top section of `docs/TODO.md`, "NOW".
 - **The full backlog: `docs/BACKLOG.md`.** 222 open items, numbered A (frontend and design), B (backend and database), C (features from suggestions, 78 awaiting his yes) and D (waiting on the founder), each with priority and size. 34 are P0.
@@ -18,8 +21,15 @@ founder repeating himself.
 1. `CLAUDE.md`: the rules. It outranks everything here.
 2. This file, all of it.
 3. `docs/DIRECTIVE.md` and `docs/GRAPHICS.md`: the founder's quality bar.
-4. `docs/refs/founder/2026-12-09-*`: his newest boards, circled by him. These
-   are the current target. Open every image.
+4. **The visual target, as of 10 December: NOT `docs/refs/`.** He said
+   plainly *"The refs I sent in this session are not newest refs"* and chose
+   the fifteen game screenshots he sent that day. `docs/refs/` — the 01-06
+   boards, the characters, and `founder/2026-12-09-*` — is **secondary**.
+   The fifteen are for **flows and interface density only, never the art**;
+   CLAUDE.md §5 still binds. See `docs/QUEUE.md` "From the founder,
+   10 December" for what they show and what each is wanted for. Open the
+   repo's images for the rules they carry (no cross emblem, no baked words,
+   no flags, no logos), not as a look to copy.
 5. `docs/refs/sheets/00-SHEET-REVIEW.md` and `docs/refs/sheets/BUILD-STATUS.md`:
    every ChatGPT sheet he made, which area it belongs to, and which cells must
    change (no protected cross, no baked words, no flags, no logos).

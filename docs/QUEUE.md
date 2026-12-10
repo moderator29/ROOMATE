@@ -28,6 +28,43 @@ of the queue below are claimed by lanes 5 and 6 and are being worked now.
 
 ---
 
+## From the founder, 10 December — answered
+
+**A. The visual target has moved. `docs/refs/` is no longer it.**
+
+He said: *"The refs I sent in this session are not newest refs."* Asked which
+set the team builds to, he chose **the fifteen game screenshots he sent on
+10 December**. So:
+
+- `docs/refs/` — the 01–06 boards, the characters, and `founder/2026-12-09-*`
+  — are **secondary**. `HANDOFF.md` §1.4 calling `2026-12-09-*` "the current
+  target" is **wrong** and is corrected there.
+- The fifteen are references for **flows and interface density only, never
+  the art**. CLAUDE.md §5 binds absolutely: learn the technique, never copy
+  the art, the interface, the layouts or the naming. The games are never
+  named anywhere in this repo (`tools/guards/naming.test.ts` fails the build
+  on it), which is why they are described here and not listed.
+- What they show, and what each is wanted for:
+  a dense friends-and-presence list (avatars, status, join in one row);
+  a lobby and session-setup screen (roster, settings column, one big confirm);
+  a launcher's friends rail beside a character stage;
+  life-sim interiors at a three-quarter camera;
+  **a drawn, pinned world map** — ours is a text list today;
+  a town builder and a campus builder (thick icon bar, inspection cards).
+- The lead frontend lane owes a written proposal in `docs/IDEAS.md` on what
+  our Friends screen, our "Play together" flow and our Map should take from
+  them. **Proposal only. He approves scope, not the lane.**
+
+**B. Branch and pull request, not `main`.**
+
+Asked straight out whether to push to `main` as he had instructed, or to keep
+to CLAUDE.md §10, he chose **a branch and a pull request with screenshots**.
+Work is on **`claude/audit-2026-12-09`**, cut from `main` at `c2fdd38`. One
+pull request per batch, screenshots in the description, and he merges when he
+has seen it. Nothing reaches `main` by any other route.
+
+---
+
 ## Queued, in priority order
 
 0. **The speech layer clamps one frame behind the projector.** Lane 6's find,

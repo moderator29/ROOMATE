@@ -36,6 +36,7 @@
       "shot": "docs/screens/tour/06-friends-844x390.png",
       "place": null,
       "errors": [
+        "Failed to load resource: net::ERR_CONNECTION_REFUSED",
         "Failed to load resource: net::ERR_CONNECTION_REFUSED"
       ]
     },
@@ -171,55 +172,111 @@
       "area": "28-square",
       "shot": "docs/screens/tour/28-square-844x390.png",
       "place": "mainland/riverside/market-row",
-      "errors": []
+      "errors": [
+        "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+        "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+      ]
     },
     {
       "area": "29-venue-the-long-night",
       "shot": "docs/screens/tour/29-venue-the-long-night-844x390.png",
       "place": "mainland/riverside/market-row/fairlight-square/the-long-night",
-      "errors": []
+      "errors": [
+        "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+        "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+        "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+      ]
     },
     {
       "area": "30-corner-shop",
       "shot": "docs/screens/tour/30-corner-shop-844x390.png",
       "place": "mainland/riverside/market-row",
-      "errors": []
+      "errors": [
+        "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+        "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+        "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+        "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+      ]
     },
     {
       "area": "31-market-stalls",
       "shot": "docs/screens/tour/31-market-stalls-844x390.png",
       "place": "mainland/riverside/market-row",
-      "errors": []
+      "errors": [
+        "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+        "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+        "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+      ]
     },
     {
       "area": "32-grocer",
       "shot": "docs/screens/tour/32-grocer-844x390.png",
       "place": "mainland/riverside/market-row/block-d/green-crate",
-      "errors": []
+      "errors": [
+        "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+        "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+        "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+      ]
     },
     {
       "area": "33-clothing-stall",
       "shot": "docs/screens/tour/33-clothing-stall-844x390.png",
       "place": "mainland/riverside/market-row",
-      "errors": []
+      "errors": [
+        "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+        "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+        "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+      ]
     },
     {
       "area": "34-hardware-stall",
       "shot": "docs/screens/tour/34-hardware-stall-844x390.png",
       "place": "mainland/riverside/market-row",
-      "errors": []
+      "errors": [
+        "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+        "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+        "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+      ]
     },
     {
       "area": "35-homeware-showroom",
       "shot": "docs/screens/tour/35-homeware-showroom-844x390.png",
       "place": "mainland/riverside/market-row",
-      "errors": []
+      "errors": [
+        "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+        "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+        "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+      ]
     },
     {
       "area": "36-dealer",
       "shot": "docs/screens/tour/36-dealer-844x390.png",
       "place": "mainland/riverside/market-row",
-      "errors": []
+      "errors": [
+        "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+        "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+        "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+      ]
+    },
+    {
+      "area": "37-the-mend-front",
+      "shot": "docs/screens/tour/37-the-mend-front-844x390.png",
+      "place": "mainland/riverside/market-row",
+      "errors": [
+        "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+        "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+        "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+      ]
+    },
+    {
+      "area": "38-the-mend",
+      "shot": "docs/screens/tour/38-the-mend-844x390.png",
+      "place": "mainland/riverside/market-row/block-i/the-mend",
+      "errors": [
+        "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+        "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+        "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+      ]
     }
   ]
 }

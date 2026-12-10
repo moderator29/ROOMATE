@@ -63,3 +63,5 @@ export * from './audio.js';
 export * from './journey/index.js';
 export * from './character/index.js';
 export * from './net/index.js';
+export * from './pet/index.js';
+export * from './spin/index.js';

@@ -168,22 +168,33 @@ export function Hud({ game, onSettings }: HudProps): React.JSX.Element {
       </div>
 
       <div className={styles.topRight} data-testid="hud-corner" data-top-strip="">
-        <div className={cx(styles.card, styles.chip)} data-testid="hud-clock">
-          <ClockPill />
-          <CoinPill />
-        </div>
-        <PhoneKey />
-        <button
-          type="button"
-          className={styles.iconButton}
-          aria-label={j('journey.open')}
-          onClick={() => {
-            setJourneyOpen(true);
-          }}
-          data-testid="journey-open"
-        >
-          <Route size={20} aria-hidden />
-        </button>
+        {/*
+          One thing on screen at a time (the founder, 9 December). Somebody
+          at the door, or the journey open, takes the room: the hour, the
+          purse and the two keys that would open yet another screen stand
+          down with the left column. Settings does not — it is the way out,
+          and a player who cannot pause during a confrontation is trapped.
+        */}
+        {focused ? null : (
+          <>
+            <div className={cx(styles.card, styles.chip)} data-testid="hud-clock">
+              <ClockPill />
+              <CoinPill />
+            </div>
+            <PhoneKey />
+            <button
+              type="button"
+              className={styles.iconButton}
+              aria-label={j('journey.open')}
+              onClick={() => {
+                setJourneyOpen(true);
+              }}
+              data-testid="journey-open"
+            >
+              <Route size={20} aria-hidden />
+            </button>
+          </>
+        )}
         <button
           type="button"
           className={cx(styles.iconButton, styles.settingsButton)}
@@ -203,7 +214,8 @@ export function Hud({ game, onSettings }: HudProps): React.JSX.Element {
       <OffscreenMarkers />
 
       <RoomTitle />
-      <SpeechLayer />
+      {/* A roommate's small talk does not share the screen with an eviction. */}
+      {focused ? null : <SpeechLayer />}
       {/* The choices, beside the pair, in the world: lesson 8 of the
           experience references. `PairChips.tsx` says why they live there
           and not in a sheet. */}

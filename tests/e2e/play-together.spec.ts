@@ -250,8 +250,18 @@ test('Coin goes from one player to the raccoon in front of them', async ({ brows
   const amounts = ada.locator('[data-testid^="coin-send-"]');
   await amounts.first().click();
 
-  // The server's own answer, and the receiver's: the same number, both ways.
-  await expect(ada.getByTestId('coin-line')).toContainText(/sent/i, { timeout: SLOW });
+  /*
+   * The server's own answer, and the receiver's: the same number both ways.
+   *
+   * Not `coin-line`. That element is drawn only when the send is *refused*
+   * (`SendCoinSheet.tsx`, `line !== null`), and none of the refusal strings
+   * contains the word "sent", so the assertion that used to stand here
+   * could not pass on a success or on a failure. A send that works does two
+   * visible things instead: the sheet closes itself, which is the founder's
+   * rule about panels, and the sender gets a toast naming the amount.
+   */
+  await expect(ada.getByTestId('coin-sheet')).toBeHidden({ timeout: SLOW });
+  await expect(ada.locator('.net-toast').first()).toContainText(/sent/i, { timeout: SLOW });
   await bo.bringToFront();
   // The receiver is told by name, in the bar's own toast.
   await expect(bo.locator('.net-toast').first()).toContainText(/Ada/, { timeout: SLOW });

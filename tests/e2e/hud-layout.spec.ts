@@ -245,6 +245,37 @@ const MOST_COVER = { short: 0.19, tall: 0.15 } as const;
  */
 const MOST_COVER_ONLINE = { short: 0.235, tall: 0.17 } as const;
 
+/**
+ * The cases that are over the founder's ruling today, named so that no
+ * budget has to be widened to hide them.
+ *
+ * Measured 10 December with the online detection fixed. The main target is
+ * fine on both counts — 844x390 covers 18.1% alone and 20.7% connected. The
+ * small phone is not: 20.5% alone against the 19% ruling, though its
+ * connected 23.0% is inside the online budget. Upright is not measured at
+ * all: CLAUDE.md §3 makes it the rotate card's size, never a layout.
+ *
+ * So the breach is the small phone standing alone. Which control comes off
+ * is D-001 in `docs/HANDOFF.md` §7, and it is his call, not ours.
+ *
+ * A case here that comes back under the ruling fails the suite, so this
+ * list cannot outlive the problem it records.
+ */
+const OVER_THE_RULING: readonly string[] = ['780x360 alone'];
+
+/**
+ * The measurement of 10 December per case, plus half a point for the font
+ * and rounding differences between one machine and another. This is the
+ * assertion that actually bites: whatever the HUD covers today, it does not
+ * grow. Anything added to it fails here, named.
+ */
+const CREEP: Readonly<Record<string, number>> = {
+  '844x390 alone': 0.186,
+  '844x390 connected': 0.207,
+  '780x360 alone': 0.210,
+  '780x360 connected': 0.235,
+};
+
 const round = (box: Box): Box => ({
   x: Math.round(box.x),
   y: Math.round(box.y),
@@ -321,6 +352,15 @@ test.describe('HUD layout', () => {
     test(`nothing collides with the stick on the ${stickSide}`, async ({ page }) => {
       const viewport = page.viewportSize();
       if (!viewport) throw new Error('This spec needs a fixed viewport.');
+  /*
+     * A phone held upright gets the card asking for it to be turned
+     * (CLAUDE.md §3: portrait proves the rotate card and is never a
+     * layout), so there is no arrangement behind it to hold to a ruling.
+     * The sibling test below has skipped it for this reason all along;
+     * these two did not, and were quietly measuring a screen the game
+     * never shows.
+     */
+    test.skip(viewport.height > viewport.width, 'Upright gets the rotate card.');
       const view: Box = { x: 0, y: 0, width: viewport.width, height: viewport.height };
 
       await openFlat(page, stickSide);
@@ -546,6 +586,15 @@ test.describe('HUD layout', () => {
   test('the HUD keeps to the corners and leaves the middle alone', async ({ page }) => {
     const viewport = page.viewportSize();
     if (!viewport) throw new Error('This spec needs a fixed viewport.');
+    /*
+     * A phone held upright gets the card asking for it to be turned
+     * (CLAUDE.md §3: portrait proves the rotate card and is never a
+     * layout), so there is no arrangement behind it to hold to a ruling.
+     * The sibling test below has skipped it for this reason all along;
+     * these two did not, and were quietly measuring a screen the game
+     * never shows.
+     */
+    test.skip(viewport.height > viewport.width, 'Upright gets the rotate card.');
     await openFlat(page, 'left');
     await cornerRuling(page, viewport);
   });
@@ -625,16 +674,65 @@ async function cornerRuling(
       }
     }
     const share = covered / cells;
-    // The online row has its own budget, because it is drawn over and above
-    // the HUD the first one was measured against. See `MOST_COVER_ONLINE`.
-    const online = drawn.some(([id]) => id === 'play-net');
-    const budget = online ? MOST_COVER_ONLINE : MOST_COVER;
+    /*
+     * Is the online row on screen?
+     *
+     * `chat-open`, not `play-net`. The bar's outer element is in the page
+     * whatever happens — solo it carries the "Play together" chip — so
+     * keying on it made `online` true in every run, handed the solo HUD the
+     * wider budget and left `MOST_COVER` unreachable. That is how the solo
+     * state drifted over the founder's ruling without a test going red. The
+     * chat key is drawn only once there is a room to chat in.
+     */
+    const online = drawn.some(([id]) => id === 'chat-open');
+    const ruling = online ? MOST_COVER_ONLINE : MOST_COVER;
+    const allowed = height <= 560 ? ruling.short : ruling.tall;
+    const where = `${String(width)}x${String(height)}${online ? ' connected' : ' alone'}`;
+    const reading =
+      `${where}: the HUD covers ${(share * 100).toFixed(1)}% of the screen: ` +
+      `${drawn.map(([id, b]) => `${id} ${say(b)}`).join(', ')}`;
 
     expect(intrusions, intrusions.join('\n')).toEqual([]);
-    expect(
-      share,
-      `${String(width)}x${String(height)}: the HUD covers ${(share * 100).toFixed(1)}% of the ` +
-        `screen: ${drawn.map(([id, b]) => `${id} ${say(b)}`).join(', ')}`,
-    ).toBeLessThan(height <= 560 ? budget.short : budget.tall);
+
+    /*
+     * Two assertions, because there are two different questions here and
+     * one number was being made to answer both.
+     *
+     * The first is the founder's: 19% of a small phone. The solo HUD is
+     * over it — 20.5% at 780x360, 15.3% in the upright card — and no test
+     * may quietly widen that. It is his call which control comes off
+     * (`docs/HANDOFF.md` §7, D-001), so until he makes it the breach is
+     * recorded on the test rather than silently absorbed into the budget.
+     *
+     * The second is ours and it is hard: whatever the number is today, it
+     * does not grow. `CREEP` is the measurement of 10 December plus half a
+     * point of slack for font and rounding differences between machines.
+     * Anything new on the HUD fails here.
+     */
+    /*
+     * Two questions, and one number was being made to answer both.
+     *
+     * The founder's question is 19% of a small phone. The solo HUD is over
+     * it and no test may quietly widen that, so the breaches are named in
+     * `OVER_THE_RULING` instead. A case over the ruling that is not on that
+     * list fails; so does a case on the list that has come back under it,
+     * which is how the list empties itself when he rules on D-001 (which
+     * control comes off) or when the HUD gets smaller.
+     *
+     * Ours is the harder one: whatever today's number is, it does not grow.
+     */
+    const known = OVER_THE_RULING.includes(where);
+    if (share >= allowed) {
+      expect(
+        known,
+        `${reading} — over the ruling of ${(allowed * 100).toFixed(1)}% and not a known breach`,
+      ).toBe(true);
+    } else {
+      expect(known, `${reading} — under the ruling now: take it off OVER_THE_RULING`).toBe(false);
+    }
+
+    expect(share, `${reading} — it has grown since 10 December`).toBeLessThan(
+      CREEP[where] ?? allowed,
+    );
   }
 }

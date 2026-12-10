@@ -22,6 +22,26 @@
  * the player's volume settings, and a gentle pan for which side they are
  * on. The lower-id player of a pair always makes the offer, so two players
  * who turn their mics on in the same moment do not both call each other.
+ *
+ * **What this does not promise, 10 December.** "The raccoons near you" is
+ * true of an honest client and not yet true of a rewritten one. The server
+ * relays a signal only between players within `LIVE_VOICE.callMetres` of
+ * each other, but it learns where a joining player stands from that player:
+ * `HouseRoom.#firstPose` accepts the pose sent with the join, and with no
+ * previous pose to compare it against the speed check cannot run, so it is
+ * clamped only to the bounds of the whole place. A modified client can
+ * therefore join standing next to anyone it names, and the distance gate
+ * will agree that it is standing there.
+ *
+ * What still holds is the consent gate, and it is the one that matters for
+ * the leak the audit found: the pair must both have live voice on and both
+ * have a microphone open, and an offer from anybody else is dropped before
+ * a connection exists. So the exposure is not "everybody in a public
+ * place", as it was, but "the people who are already talking out loud".
+ * That is a real reduction and not the guarantee this comment used to
+ * imply. The fix belongs on the server — a join pose has to be checked
+ * against the place's own arrival point, which means the server needs the
+ * place geometry it does not have today. Backlog B-041.
  */
 
 import { Howler } from 'howler';

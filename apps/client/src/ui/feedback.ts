@@ -64,7 +64,8 @@ interface FeedbackDef {
  * (`audio/useAmbientLife.ts`). That is a louder game than the one with
  * clicking buttons, not a quieter one.
  */
-const FEEDBACK: Readonly<Record<FeedbackKind, FeedbackDef>> = {
+/** Exported so `feedback.test.ts` can hold the founder's ruling to the table. */
+export const FEEDBACK: Readonly<Record<FeedbackKind, FeedbackDef>> = {
   tap: { sound: null, haptic: 'tap' },
   select: { sound: null, haptic: 'select' },
   confirm: { sound: null, haptic: 'confirm' },

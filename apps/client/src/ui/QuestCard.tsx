@@ -31,7 +31,9 @@ export function QuestCard({
       </span>
       <span className={styles.words}>
         <h3 className={styles.name}>{name}</h3>
-        <p className={styles.condition}>{condition}</p>
+        <p className={styles.condition} data-testid="quest-condition">
+          {condition}
+        </p>
         {progress === undefined ? null : (
           <span className={styles.progress}>
             <Meter label={`${name} progress`} value={progress} slim tone="gold" />

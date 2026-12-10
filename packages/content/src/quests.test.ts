@@ -17,11 +17,19 @@ import { describe, expect, it } from 'vitest';
 import { QUESTS } from './quests.js';
 
 /**
- * Measured against the pill at its widest: 290px, less a 34px icon, its
- * gaps and its padding, at `--t-small`. Longer than this and the condition
- * ends in an ellipsis on the game's main target, 844x390.
+ * The pill never reaches the 290px it may grow to. It fills the top-left
+ * HUD column, which is kept narrow so the HUD stays out of the middle of
+ * the screen, and the line itself measures 127px at 780x360 — about
+ * eighteen characters at `--t-small`.
+ *
+ * This number was 40 until 10 December, taken from the pill's maximum
+ * rather than the width it is actually given. All five conditions passed
+ * this test and all five were drawn with an ellipsis.
+ * `tests/e2e/quest-card-fit.spec.ts` now measures the real box in a
+ * browser; this stays as the fast guard that catches a long line before
+ * anyone opens the game.
  */
-const CONDITION_CHARS = 40;
+const CONDITION_CHARS = 18;
 
 /** A name is three or four words on one line, and sits above the condition. */
 const TITLE_CHARS = 26;

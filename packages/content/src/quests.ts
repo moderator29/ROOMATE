@@ -18,16 +18,23 @@ export interface QuestDef {
   readonly title: string;
   /**
    * The condition, as the player reads it. Twelve words or fewer, and
-   * **forty characters or fewer**, which is the harder limit.
+   * **eighteen characters or fewer**, which is the harder limit.
    *
-   * The quest is a pill on the HUD now, the same height and shape as the
-   * action buttons beside it, and a pill shows one line. Twelve words was
-   * a rule about reading; this is a rule about fitting. "Say hello to the
-   * other two. Both are home." was nine words and forty-two characters,
-   * and it arrived on the phone as "Say hello to the other t...".
+   * The quest is a pill on the HUD, the same height and shape as the action
+   * buttons beside it, and a pill shows one line. Twelve words was a rule
+   * about reading; this is a rule about fitting.
    *
-   * `quests.test.ts` holds the number so the next line somebody writes is
-   * caught here rather than in a screenshot.
+   * Forty was the number here until 10 December and it was wrong by more
+   * than double. The card is not as wide as the 280px it may grow to: it
+   * fills the top-left column, which is kept narrow on purpose so the HUD
+   * stays out of the middle of the screen (CLAUDE.md §3). Measured in the
+   * browser at 780x360, the line has 127px, which is about eighteen
+   * characters. Every condition the game shipped was inside forty and over
+   * eighteen, so all five were drawn with an ellipsis while this comment
+   * and `quests.test.ts` both said they fitted.
+   *
+   * `quests.test.ts` holds the number, and `tests/e2e/quest-card-fit.spec.ts`
+   * measures the real drawn box, which is the one that cannot be fooled.
    */
   readonly condition: string;
   /** The line shown when it is done. */
@@ -55,7 +62,7 @@ export const QUESTS: readonly QuestDef[] = [
   {
     id: 'pay-the-rent',
     title: 'Pay the Rent',
-    condition: '1,200 Coins by Day 7.',
+    condition: '1,200 by Day 7.',
     done: 'Rent covered. The landlord has nothing on you.',
     kind: 'balance-at-least',
     target: coins(1200),
@@ -66,7 +73,7 @@ export const QUESTS: readonly QuestDef[] = [
   {
     id: 'clean-the-flat',
     title: 'Clean the Flat',
-    condition: 'Flat above 85 by Day 3.',
+    condition: 'Above 85 by Day 3.',
     done: 'The flat is clean. Enjoy the four hours it lasts.',
     kind: 'cleanliness-at-least',
     target: 85,
@@ -77,7 +84,7 @@ export const QUESTS: readonly QuestDef[] = [
   {
     id: 'pull-your-weight',
     title: 'Pull Your Weight',
-    condition: 'Four chores by Day 5.',
+    condition: '4 chores by Day 5.',
     done: 'Four chores. Somebody noticed. Probably.',
     kind: 'chores-done',
     target: 4,
@@ -88,7 +95,7 @@ export const QUESTS: readonly QuestDef[] = [
   {
     id: 'eat-like-an-adult',
     title: 'Eat Like an Adult',
-    condition: 'Three days, well fed.',
+    condition: '3 days well fed.',
     done: 'Three fed days running. Look at you.',
     kind: 'days-fed',
     target: 3,

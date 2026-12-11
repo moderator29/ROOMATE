@@ -12,8 +12,13 @@ export const CREDITS_PER_ACTION = 3;
  * append-only spend log. Prompt 01 set 600; 1000 for the action clips on
  * 6 December; 1100 on 9 December for the met tier's missing clips and the
  * ten roster raccoons, on the founder's approval logged in DECISIONS.md.
+ *
+ * 1600 on 10 December, under the founder's standing authorisation of the
+ * same day — raise it by 500 whenever it is hit, record what the raise
+ * bought in `docs/DECISIONS.md`, never block. It bought the five townsfolk
+ * who stop the street being nine raccoons.
  */
-export const CREDIT_BUDGET = 1100;
+export const CREDIT_BUDGET = 1600;
 
 /**
  * Library animations, from GET /openapi/v2/animations/library.

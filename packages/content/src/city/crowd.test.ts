@@ -3,7 +3,8 @@
  *
  * These are the two claims the street's density rests on: that somebody has
  * a reason to be out of doors at every hour of the clock, and that the kinds
- * of person the city holds stay inside the renderer's budget of head shapes.
+ * of person the city holds are a mix rather than one species, each of them
+ * with a model built to be drawn as.
  * Both were untrue and unnoticed, which is what a tuning table without a
  * test is for.
  */
@@ -14,6 +15,8 @@ import {
   CROWD,
   CROWD_DENSITY_BY_HOUR,
   CROWD_KINDS,
+  CROWD_MODEL_IDS,
+  CROWD_MODEL_SPECIES,
   CROWD_LOOKS,
   KEEPER_WORKWEAR,
   WORKWEAR,
@@ -75,22 +78,32 @@ describe('the kinds of person a street holds', () => {
     expect(raccoonWeight / total).toBeLessThan(0.5);
   });
 
-  it('costs one draw call per head shape, and keeps the count small', () => {
-    // A head shape is one instanced mesh and therefore one draw call. The
-    // street measures 27 of a budget of 40, so a third shape for the dogs
-    // is affordable and a fourth wants a reason.
-    const shapes = new Set(CROWD_KINDS.map((kind) => kind.head));
-    expect(shapes.size).toBeLessThanOrEqual(3);
+  it('keeps the city to the three bodies that have been built', () => {
+    // A species is a set of real model files, not a head swapped on a
+    // shared mesh: the boxes went out on 9 December. Three is what
+    // `CROWD_MODEL_SPECIES` covers, and a fourth wants models first.
+    const species = new Set(CROWD_KINDS.map((kind) => kind.species));
+    expect(species.size).toBeLessThanOrEqual(3);
+    for (const name of species) {
+      const models = CROWD_MODEL_IDS.filter((id) => CROWD_MODEL_SPECIES[id] === name);
+      expect(models.length, `${name} has no model to be drawn as`).toBeGreaterThan(0);
+    }
   });
 
-  it('puts the dogs on the same body as everybody else', () => {
-    // `places.json` makes dogs bartenders, trainers and attendants: jobs
-    // done standing up. A dog here is one of us with a dog's head.
-    const dog = CROWD_KINDS.find((kind) => kind.id === 'dog');
-    expect(dog).toBeDefined();
-    expect(dog?.head).toBe('dog');
-    expect(dog?.tail).toBe(true);
-    expect(dog?.mask).toBe(false);
+  it('holds the dog back until there is an upright one to build from', () => {
+    /*
+     * The founder asked for dogs on the street and `places.json` gives five
+     * regulars to them — jobs done standing up. The sheet's dog is drawn on
+     * four legs, and this pipeline rigs every character as a biped on the
+     * Mixamo skeleton, so the one that was generated came back as a
+     * quadruped folded upright. It is out of the roster, not cancelled.
+     *
+     * This test is the gate on its return: a dog comes back when it comes
+     * back as a species with a model, not as a weight somebody re-added.
+     * `docs/DECISIONS.md`, 11 December.
+     */
+    expect(CROWD_KINDS.some((kind) => kind.species === ('dog' as string))).toBe(false);
+    expect(CROWD_MODEL_IDS.some((id) => (id as string) === 'dog')).toBe(false);
   });
 
   it('has human residents, and gives them skin rather than fur', () => {
@@ -101,7 +114,7 @@ describe('the kinds of person a street holds', () => {
      * street is mostly people and the raccoons are the cast walking
      * through it.
      */
-    const humans = CROWD_KINDS.filter((kind) => kind.head === 'human');
+    const humans = CROWD_KINDS.filter((kind) => kind.species === 'townsfolk');
     expect(humans.length).toBeGreaterThan(0);
     const theirs = humans.reduce((sum, kind) => sum + kind.weight, 0);
     const all = CROWD_KINDS.reduce((sum, kind) => sum + kind.weight, 0);

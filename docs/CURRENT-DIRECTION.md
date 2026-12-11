@@ -46,7 +46,7 @@ his chat wins and the file is corrected that day.
 Superseded does not mean wrong at the time. It means nothing new is built to
 it.
 
-## One thing he has not replaced, and nobody should guess at
+## Two things waiting on him, and nobody should guess at either
 
 **The flat's interior.** The green boards governed what the apartment looks
 like — walls, floors, prop style, daylight — and they are now superseded.
@@ -55,7 +55,21 @@ Nothing he has sent since shows an interior.
 Until he rules, the flat keeps exactly the look it has. Nobody restyles it on
 a hunch, and nobody quietly makes it purple because the interface is purple:
 purple and gold is the **interface**, and the two were never the same thing.
-This is raised with him and is the only open question in the current set.
+This is raised with him.
+
+**An upright dog.** He asked for dogs on the street — _"I want the street to
+be filled with raccoons dogs Townsend people etc"_ — and `places.json` gives
+five regulars to them, all jobs done standing up. The only dog on any sheet
+we have is drawn **on four legs**, and the character pipeline rigs bipeds on
+the Mixamo skeleton, so the one that was generated came back as a quadruped
+folded upright: a brown mass with no muzzle and no silhouette, the largest
+thing on the street. It has been pulled from the roster rather than shipped
+or regenerated, and the file is kept so nothing is bought twice.
+
+One image unblocks it: **a dog standing on two legs, dressed like the
+townsfolk beside it**, on a sheet. The four townsfolk from the same sheet
+came out right, so the pipeline is not the problem — the pose in the drawing
+is. 51 credits from there. `docs/BACKLOG.md` A-069.
 
 ## What this changes for a lane
 

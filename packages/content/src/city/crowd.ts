@@ -718,69 +718,65 @@ export const GROUND_SHADOW = {
  *
  * `docs/DECISIONS.md`, 8 December: the raccoons stay the cast a player
  * picks, and the city around them fills with other kinds — people, dogs —
- * built from **our** body system, our proportions and our shader, with a
- * different head on the same rig. Never imported, never at another
- * fidelity, or the game reads as two products stapled together.
+ * built from **our** body system, our proportions and our shader. Never
+ * imported, never at another fidelity, or the game reads as two products
+ * stapled together.
  *
- * So a kind is a row here, not a model path and not a branch in the
- * renderer. `head` names which of the crowd's shared head shapes it wears;
- * `mask` and `tail` are the parts it has, and the renderer scales a part it
- * does not have to nothing rather than drawing a second mesh, so adding a
- * kind costs no draw call. Only the raccoon is defined today, which is what
- * the cast is; adding the townsfolk is adding rows and one head shape.
+ * That ruling was written when the crowd was a figure made of boxes and a
+ * kind could be a head shape swapped on a shared mesh. On 9 December the
+ * founder threw the boxes out — *"All the characters are just Steve … they
+ * are not raccoons"* — and every passer-by became one of the cast's real
+ * models. A head shape is no longer a thing the renderer can swap, so on
+ * 10 December the townsfolk were built the only way that keeps the
+ * 8 December promise: **the same pipeline, at the same fidelity**.
+ * Same generator, same ten-thousand-triangle budget, same Mixamo rig, same
+ * ten clips, same optimiser, same flat Lambert in the scene — and the
+ * founder's own townsfolk sheet as the art, rather than somebody else's
+ * character pack. `tools/meshy/make-characters.ts`.
+ *
+ * So a kind is a *build*: which species a person is, and how tall and how
+ * broad they stand. It is never a model path — who is drawn as whom is
+ * `CROWD_CASTING_*` below — and it is never a branch in the renderer.
  */
-export type CrowdHeadShape = 'blob' | 'human' | 'dog';
+export type CrowdSpecies = 'raccoon' | 'townsfolk';
 
 export interface CrowdKind {
   readonly id: string;
   readonly weight: number;
-  readonly head: CrowdHeadShape;
-  /** The band across the eyes. A raccoon has one; a person does not. */
-  readonly mask: boolean;
-  readonly tail: boolean;
+  /** Which of the city's two kinds of body this is drawn from. */
+  readonly species: CrowdSpecies;
   /** Multipliers on the shared body, so a kind is not a new rig. */
   readonly headScale: number;
   readonly heightScale: number;
 }
 
+/*
+ * The directive of 8 December: the raccoons are **who you can be**, and the
+ * world is everybody else — so a street with only raccoons on it is
+ * unfinished, and the raccoon's weight comes down to make room rather than
+ * the others being sprinkled on top. Roughly a quarter of a pavement is the
+ * cast and the rest are townsfolk.
+ *
+ * There is no dog kind. The sheet's dog (`docs/refs/characters/townsfolk/
+ * dog.png`) is drawn on four legs, and the pipeline rigs every character as
+ * a biped on the Mixamo skeleton, so what came back was a quadruped folded
+ * upright: see `docs/DECISIONS.md`, 11 December. The five dog regulars in
+ * `docs/world/places.json` still want one, and they will get one when there
+ * is an upright dog to generate from.
+ */
 export const CROWD_KINDS: readonly CrowdKind[] = [
   {
     id: 'raccoon',
     weight: 30,
-    head: 'blob',
-    mask: true,
-    tail: true,
+    species: 'raccoon',
     headScale: 1,
     heightScale: 1,
   },
-  /*
-   * The townsfolk, who are most of a street.
-   *
-   * The directive of 8 December: the raccoons are **who you can be**, and
-   * the world is everybody else — so a street with only raccoons on it is
-   * unfinished, and the raccoon's weight comes down to make room rather
-   * than the others being sprinkled on top.
-   *
-   * Each of these is the same capsule body, the same flat material and the
-   * same walk as the raccoon. What differs is the head shape, the parts and
-   * two scales: no mask band, no tail, a smaller head on a taller frame
-   * reads as a person from twenty metres, which is the distance a street is
-   * seen from. The renderer scales a part a kind does not have to nothing
-   * (`apps/client/src/world/life/Crowd.tsx`), so the mask and the tail stay
-   * one draw call each however many kinds the city holds, and the human
-   * head is the second and last head mesh the crowd ever pays for.
-   */
   {
+    /* The commonest person in the city, and the one the ruler is set by. */
     id: 'townsfolk',
-    weight: 44,
-    head: 'human',
-    mask: false,
-    tail: false,
-    /*
-     * Smaller than the raccoon's, and measured against a frame rather than
-     * guessed: with the body a figure rather than a capsule, a head at 0.9
-     * was wider than the shoulders under it and the crop read as a bobble.
-     */
+    weight: 54,
+    species: 'townsfolk',
     headScale: 0.8,
     heightScale: 1.1,
   },
@@ -788,43 +784,28 @@ export const CROWD_KINDS: readonly CrowdKind[] = [
     /* Shorter and broader: the silhouette that makes a group read as a group. */
     id: 'townsfolk-stout',
     weight: 20,
-    head: 'human',
-    mask: false,
-    tail: false,
+    species: 'townsfolk',
     headScale: 0.92,
     heightScale: 0.9,
   },
   {
     /*
-     * The dogs, who are people here.
-     *
-     * `docs/world/places.json` gives four of its twenty-eight regulars to
-     * dogs — a bartender, a trainer, an attendant and a grounds worker —
-     * which are jobs done standing up and holding things. So this is not a
-     * four-legged animal: it is one of us, on our own body, with a dog's
-     * head and a dog's tail, exactly as the raccoons are. One more head
-     * mesh and therefore one more draw call, out of the thirteen the
-     * street has spare.
+     * The young, who are a tenth of the sheet and were missing from the
+     * street: a shorter, lighter frame that is not simply a scaled adult.
      */
-    id: 'dog',
-    weight: 10,
-    head: 'dog',
-    mask: false,
-    tail: true,
-    headScale: 0.92,
-    heightScale: 1.02,
-  },
-  {
-    /* A long-tailed neighbour: the mask is the raccoon's alone. */
-    id: 'folk-tailed',
+    id: 'townsfolk-young',
     weight: 12,
-    head: 'blob',
-    mask: false,
-    tail: true,
-    headScale: 0.88,
-    heightScale: 1.04,
+    species: 'townsfolk',
+    headScale: 0.96,
+    heightScale: 0.95,
   },
-] as const;
+];
+
+/** What share of a pavement each species is, from the weights above. */
+export const CROWD_SPECIES_WEIGHTS: Readonly<Record<CrowdSpecies, number>> = {
+  raccoon: CROWD_KINDS.filter((k) => k.species === 'raccoon').reduce((s, k) => s + k.weight, 0),
+  townsfolk: CROWD_KINDS.filter((k) => k.species === 'townsfolk').reduce((s, k) => s + k.weight, 0),
+};
 
 /**
  * What a passer-by is made of. Variety along a street comes from colour and
@@ -948,14 +929,31 @@ export const COMMONEST_BUILD = 1.1;
 export const BUILD_SCALE = TOWNSPERSON_HEIGHT_M / (FIGURE_HEIGHT_M * COMMONEST_BUILD);
 
 /**
- * The raccoon models the city's people are drawn from.
+ * The models the city's people are drawn from.
  *
  * The founder, 9 December: *"All the characters are just Steve … they are
  * not raccoons."* The crowd had been a figure built out of boxes, and next
  * to the player's own furred raccoon it read as a blocky placeholder man.
- * Every passer-by is now one of the cast's real models, posed by the same
- * clips the player's rig plays. A kind in `CROWD_KINDS` still sets a
- * person's build; which raccoon they are is decided here, by what they do.
+ * Every passer-by is a real model, posed by the same clips the player's rig
+ * plays.
+ *
+ * The founder, 10 December: *"I want the street to be filled with raccoons
+ * dogs Townsend people etc"*. So the roster is no longer nine raccoons. The
+ * four below them came off his own townsfolk sheet
+ * (`docs/refs/sheets/batch-2B-townsfolk.png`, passed twenty of twenty in
+ * `docs/refs/sheets/00-SHEET-REVIEW.md`) through the same pipeline as the
+ * cast: `tools/meshy/crop-townsfolk.ts` cuts the sheet,
+ * `tools/meshy/make-characters.ts` builds them, and they come out at the
+ * same ten thousand triangles with the same ten clips on the same rig.
+ *
+ * The dogs he asked for in the same breath are **held back, not dropped**.
+ * The sheet draws its dog on four legs and this pipeline rigs bipeds, so
+ * the one that was generated came back as a quadruped folded upright and is
+ * not in the roster. It returns the day there is an upright dog to cut from
+ * a sheet. `docs/DECISIONS.md`, 11 December.
+ *
+ * A kind in `CROWD_KINDS` sets a person's species and build; which model of
+ * that species they are is decided below, by what they do.
  */
 export type CrowdModelId =
   | 'boss'
@@ -966,7 +964,11 @@ export type CrowdModelId =
   | 'server'
   | 'rider'
   | 'caretaker'
-  | 'meterreader';
+  | 'meterreader'
+  | 'townsfolk-slim'
+  | 'townsfolk-stout'
+  | 'townsfolk-youth'
+  | 'townsfolk-runner';
 
 /** In a fixed order: the far crowd's atlas and flipbook are laid out by it. */
 export const CROWD_MODEL_IDS: readonly CrowdModelId[] = [
@@ -979,7 +981,40 @@ export const CROWD_MODEL_IDS: readonly CrowdModelId[] = [
   'billpayer',
   'freeloader',
   'boss',
+  'townsfolk-slim',
+  'townsfolk-stout',
+  'townsfolk-youth',
+  'townsfolk-runner',
 ];
+
+/** Which body each model is, so a kind can only ever be cast as its own. */
+export const CROWD_MODEL_SPECIES: Readonly<Record<CrowdModelId, CrowdSpecies>> = {
+  shopkeeper: 'raccoon',
+  cook: 'raccoon',
+  server: 'raccoon',
+  rider: 'raccoon',
+  caretaker: 'raccoon',
+  meterreader: 'raccoon',
+  billpayer: 'raccoon',
+  freeloader: 'raccoon',
+  boss: 'raccoon',
+  'townsfolk-slim': 'townsfolk',
+  'townsfolk-stout': 'townsfolk',
+  'townsfolk-youth': 'townsfolk',
+  'townsfolk-runner': 'townsfolk',
+};
+
+/**
+ * Where each species' files live, served from the client's public folder.
+ *
+ * The cast is under `raccoon` because that is what it is; everybody else is
+ * under `city`. The far copies sit in a `crowd` folder beside their full
+ * models (`tools/roster/make-crowd-lod.ts`).
+ */
+export const CROWD_MODEL_DIR: Readonly<Record<CrowdSpecies, string>> = {
+  raccoon: '/assets/raccoon',
+  townsfolk: '/assets/city',
+};
 
 export interface CrowdCasting {
   readonly model: CrowdModelId;
@@ -994,16 +1029,31 @@ export interface CrowdCasting {
  * jobs are the caretaker. The desk crowd is spread across the three flat
  * raccoons at a low weight each, so the cast a player picks is seen on the
  * street without one of them being everywhere.
+ *
+ * Every role names people as well as raccoons, because the street is mostly
+ * people and a role is a job rather than a species. The casting filters this
+ * list to the species the person already is (`crowdCasting.ts`), so the
+ * weights here are read within a species and never across two: a role with
+ * no model of somebody's own species falls back to that species' whole
+ * roster.
+ *
+ * The runner is in sports kit, so she takes the rounds and the odd hours
+ * and never stands behind a counter.
  */
 export const CROWD_CASTING_BY_ROLE: Readonly<Record<string, readonly CrowdCasting[]>> = {
   'early-shift': [
     { model: 'meterreader', weight: 3 },
     { model: 'rider', weight: 3 },
     { model: 'caretaker', weight: 1 },
+    { model: 'townsfolk-youth', weight: 3 },
+    { model: 'townsfolk-slim', weight: 2 },
+    { model: 'townsfolk-runner', weight: 2 },
   ],
   'stall-trade': [
     { model: 'shopkeeper', weight: 3 },
     { model: 'cook', weight: 2 },
+    { model: 'townsfolk-stout', weight: 3 },
+    { model: 'townsfolk-slim', weight: 2 },
   ],
   'desk-hours': [
     { model: 'server', weight: 2 },
@@ -1011,31 +1061,48 @@ export const CROWD_CASTING_BY_ROLE: Readonly<Record<string, readonly CrowdCastin
     { model: 'freeloader', weight: 2 },
     { model: 'boss', weight: 1 },
     { model: 'meterreader', weight: 1 },
+    { model: 'townsfolk-slim', weight: 3 },
+    { model: 'townsfolk-stout', weight: 2 },
+    { model: 'townsfolk-youth', weight: 2 },
   ],
   'odd-jobs': [
     { model: 'caretaker', weight: 3 },
     { model: 'rider', weight: 2 },
     { model: 'freeloader', weight: 1 },
+    { model: 'townsfolk-stout', weight: 3 },
+    { model: 'townsfolk-youth', weight: 2 },
+    { model: 'townsfolk-runner', weight: 1 },
   ],
   'late-trade': [
     { model: 'cook', weight: 3 },
     { model: 'shopkeeper', weight: 2 },
+    { model: 'townsfolk-slim', weight: 3 },
+    { model: 'townsfolk-stout', weight: 2 },
   ],
   'long-shift': [
     { model: 'server', weight: 3 },
     { model: 'caretaker', weight: 1 },
+    { model: 'townsfolk-stout', weight: 3 },
+    { model: 'townsfolk-slim', weight: 2 },
   ],
   'night-round': [
     { model: 'rider', weight: 3 },
     { model: 'meterreader', weight: 2 },
+    { model: 'townsfolk-runner', weight: 3 },
+    { model: 'townsfolk-youth', weight: 2 },
   ],
   'small-hours': [
     { model: 'cook', weight: 2 },
     { model: 'shopkeeper', weight: 2 },
+    { model: 'townsfolk-slim', weight: 2 },
+    { model: 'townsfolk-runner', weight: 2 },
   ],
 };
 
-/** For anybody whose role is not listed above: the whole roster, evenly. */
+/**
+ * For anybody whose role is not listed above: the whole roster, evenly,
+ * filtered to their own species at the point of casting.
+ */
 export const CROWD_CASTING_ANYONE: readonly CrowdCasting[] = CROWD_MODEL_IDS.map((model) => ({
   model,
   weight: 1,
@@ -1088,6 +1155,18 @@ export const CROWD_LOD = {
   tint: 0.32,
   /** Slack on the camera's view when deciding who is on screen, metres. */
   cullMarginMetres: 1.5,
+  /**
+   * How far apart two people have to be before they may be drawn as the
+   * same model, metres.
+   *
+   * It was three, and three was set when the street was nine raccoons. Two
+   * thirds of a pavement is now townsfolk across four models, so twins
+   * turn up far more easily and the circle has to be wider than a
+   * conversation. Beyond this the pigeonhole wins and somebody's twin is
+   * allowed: a wider circle than the frame would only make the whole
+   * street the same four people in the same order.
+   */
+  castApartMetres: 5,
   /**
    * How close a passer-by is drawn to the player, centre to centre. The sim
    * spaces the crowd but does not know where the player is, so somebody

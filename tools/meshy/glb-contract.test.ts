@@ -1,11 +1,14 @@
 /**
- * Every raccoon with a model file is a shipped asset: if one breaks the model
+ * Every model file the game ships is a shipped asset: if one breaks the model
  * contract the game loads a mis-scaled or mis-facing character, and no other
  * test notices. These assertions run against the files that actually ship.
  *
- * One clip list for every raccoon. The founder, 9 December: every character
+ * One clip list for every character. The founder, 9 December: every character
  * moves with the same flow in the entire game, so a raccoon you only meet
- * carries the same ten clips as one you play.
+ * carries the same ten clips as one you play — and so, since 10 December, do
+ * the townsfolk and the dog who fill the street beside them. They are held to
+ * exactly the same contract here because that is the whole claim being made
+ * about them: one pipeline, one fidelity, not two products stapled together.
  */
 
 import { describe, expect, it } from 'vitest';
@@ -13,13 +16,29 @@ import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { inspectGlb, CONTRACT, type GlbReport } from './glb-contract.ts';
 import { CHARACTERS } from '../../packages/content/src/characters.ts';
+import {
+  CROWD_MODEL_DIR,
+  CROWD_MODEL_IDS,
+  CROWD_MODEL_SPECIES,
+} from '../../packages/content/src/city/crowd.ts';
 
 const REPO = resolve(import.meta.dirname, '../..');
+const PUBLIC = resolve(REPO, 'apps/client/public');
 
-const MODELS = CHARACTERS.filter((character) => character.model !== null).map((character) => ({
+const cast = CHARACTERS.filter((character) => character.model !== null).map((character) => ({
   id: character.id,
-  path: resolve(REPO, 'apps/client/public', (character.model ?? '').replace(/^\//, '')),
+  path: resolve(PUBLIC, (character.model ?? '').replace(/^\//, '')),
 }));
+
+/** The street's own people, who are nobody's playable character. */
+const city = CROWD_MODEL_IDS.filter(
+  (id) => !CHARACTERS.some((character) => character.id === id),
+).map((id) => ({
+  id,
+  path: resolve(PUBLIC, `${CROWD_MODEL_DIR[CROWD_MODEL_SPECIES[id]].replace(/^\//, '')}/${id}.glb`),
+}));
+
+const MODELS = [...cast, ...city];
 
 describe.each(MODELS)('$id honours the model contract', ({ path }) => {
   // Read once per file; every assertion below reads the same report.
@@ -51,13 +70,13 @@ describe.each(MODELS)('$id honours the model contract', ({ path }) => {
     expect(r.joints).toBeGreaterThan(0);
   });
 
-  it('carries all ten clips every raccoon blends, each with keyframes', async () => {
+  it('carries all ten clips every character blends, each with keyframes', async () => {
     const r = await report();
     expect([...r.clips].sort()).toEqual([...CONTRACT.clips].sort());
     expect(r.emptyClips).toEqual([]);
   });
 
-  it('faces +Z, so a yaw of 0 points the raccoon away from the camera', async () => {
+  it('faces +Z, so a yaw of 0 points the character away from the camera', async () => {
     const r = await report();
     // Measured from the rig, not the art: the head's forward helper joint and
     // the shoulder axis have to agree, or the mesh has been rotated.

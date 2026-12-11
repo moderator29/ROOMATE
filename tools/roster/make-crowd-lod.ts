@@ -1,5 +1,5 @@
 /**
- * The far-away copy of every raccoon, for the crowd.
+ * The far-away copy of everybody on the street, for the crowd.
  *
  *   pnpm exec tsx tools/roster/make-crowd-lod.ts
  *
@@ -13,10 +13,11 @@
  * and plays the walk as a flipbook in one draw call for the whole city
  * (`apps/client/src/world/life/crowdBake.ts`).
  *
- * Re-run it whenever a source model in `public/assets/raccoon/` changes.
+ * Re-run it whenever a source model changes, in `public/assets/raccoon/`
+ * or in `public/assets/city/`, where the townsfolk and the dog live.
  */
 
-import { readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { NodeIO, type Document } from '@gltf-transform/core';
@@ -32,11 +33,24 @@ import {
 } from '@gltf-transform/functions';
 import { MeshoptDecoder, MeshoptEncoder, MeshoptSimplifier } from 'meshoptimizer';
 import sharp from 'sharp';
-import { CROWD_MODEL_IDS, CROWD_LOD } from '../../packages/content/src/city/crowd.ts';
+import {
+  CROWD_LOD,
+  CROWD_MODEL_DIR,
+  CROWD_MODEL_IDS,
+  CROWD_MODEL_SPECIES,
+  type CrowdModelId,
+} from '../../packages/content/src/city/crowd.ts';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-const SOURCE = resolve(HERE, '../../apps/client/public/assets/raccoon');
-const OUT = resolve(SOURCE, 'crowd');
+const PUBLIC = resolve(HERE, '../../apps/client/public');
+
+/**
+ * Where a model's full file lives. The cast is under `raccoon`; the
+ * townsfolk and the dog, who are not raccoons, are under `city`.
+ */
+function folderOf(id: CrowdModelId): string {
+  return resolve(PUBLIC, CROWD_MODEL_DIR[CROWD_MODEL_SPECIES[id]].replace(/^\//, ''));
+}
 
 /** The clips the far crowd bakes. Everything else is dropped. */
 const KEEP_CLIPS = new Set(['idle', 'walk']);
@@ -63,7 +77,10 @@ async function main(): Promise<void> {
   });
 
   for (const id of CROWD_MODEL_IDS) {
-    const doc = await io.readBinary(readFileSync(resolve(SOURCE, `${id}.glb`)));
+    const source = folderOf(id);
+    const out = resolve(source, 'crowd');
+    mkdirSync(out, { recursive: true });
+    const doc = await io.readBinary(readFileSync(resolve(source, `${id}.glb`)));
     for (const clip of doc.getRoot().listAnimations()) {
       if (!KEEP_CLIPS.has(clip.getName())) {
         clip.dispose();
@@ -97,7 +114,7 @@ async function main(): Promise<void> {
       meshopt({ encoder: MeshoptEncoder, level: 'high' }),
     );
     const bytes = await io.writeBinary(doc);
-    writeFileSync(resolve(OUT, `${id}.glb`), bytes);
+    writeFileSync(resolve(out, `${id}.glb`), bytes);
     process.stdout.write(
       `${id}: ${before} -> ${triangles(doc)} triangles, ${bytes.byteLength} bytes\n`,
     );

@@ -6,9 +6,21 @@ Status key: `[ ]` not started · `[~]` in progress · `[x]` done · `[!]` blocke
 
 ---
 
-## NOW — where the whole project stands (updated 10 Dec 2026)
+## NOW — where the whole project stands (updated 11 Dec 2026)
 
-Read `docs/HANDOFF.md` with this. Three lanes at most, ever.
+Read `docs/HANDOFF.md` with this. **Two lanes at most** — the founder cut it
+from three on 10 December.
+
+**11 December, the street.** Both crowd lanes have landed. Lane B's motion
+work is in (`4b840cf`). Lane A's townsfolk are in: four of them, off the
+founder's own sheet, through the same pipeline at the same fidelity, cast by
+species so a quarter of the pavement is the cast and the rest are townsfolk
+(A-064 shut). **The dog he asked for in the same breath is held back**, not
+cancelled: the sheet draws it on four legs and the pipeline rigs bipeds, so
+what came back was a quadruped folded upright. One image from him unblocks it
+— A-069. One bug is in flight behind them: a nearby crowd member can be drawn
+in its bind pose, which on these rigs reads as a raccoon floating on its side
+in mid-air.
 
 **The 9 December audit is closed except for two items, on branch
 `claude/audit-2026-12-09`, in pull request #2 — not on main.** 28 of 30 shut,

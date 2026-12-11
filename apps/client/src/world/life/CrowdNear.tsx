@@ -5,7 +5,9 @@
  * the file through `useGLTF`, a skeleton of its own through
  * `SkeletonUtils.clone`, the same clips blended by the same rule at the same
  * pace, the same spine stabiliser, and the same life layer on top
- * (`scene/motionLife.ts`) — one way of moving for every raccoon in the game.
+ * (`scene/motionLife.ts`) — one way of moving for everybody in the game,
+ * the townsfolk included: they are built on the same rig with the same
+ * ten clips, so nothing here branches on species.
  *
  * The slot it draws is chosen every frame by `Crowd.tsx`. It says it is
  * ready only once its model is posed, and until then the far flipbook goes

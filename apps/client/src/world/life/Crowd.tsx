@@ -1,10 +1,17 @@
 /**
- * The crowd, drawn: every person on the street is one of the cast's own
- * raccoon models.
+ * The crowd, drawn: every person on the street is a real model, posed by
+ * the same clips the player's raccoon plays.
  *
  * The founder, 9 December, looking at a street of figures built from boxes:
  * *"they are not raccoons"*, and the motion was *stiff*. So the crowd is
- * drawn in two tiers off the same models the player's raccoon comes from.
+ * drawn in two tiers off the same kind of model the player's raccoon comes
+ * from. The founder, 10 December: *"I want the street to be filled with
+ * raccoons dogs Townsend people etc"* — so those models are no longer all
+ * raccoons. A quarter of the pavement is the cast and the rest are
+ * townsfolk, both built through the one pipeline at the one fidelity
+ * (`crowdCasting.ts`, `CROWD_KINDS`). The dogs he asked for in the same
+ * breath are held back until there is an upright one to build from:
+ * `docs/DECISIONS.md`, 11 December.
  *
  * - **Near.** The nearest `CROWD_LOD.nearCount` people within
  *   `nearRadiusMetres` of the player, on screen, are the full skinned model
@@ -17,10 +24,10 @@
  * Plus the patch of shade under every pair of feet, one call: the street
  * has no shadow map, and without it every figure floats.
  *
- * Who is drawn as which raccoon is `crowdCasting.ts`: by role, by counter,
- * then by id, so a person is the same raccoon every time they pass. Their
- * coat colour tints the model, and their build scales it, so no two
- * shopkeepers on the Row are the same shopkeeper.
+ * Who is drawn as what is `crowdCasting.ts`: species first, then by role,
+ * by counter and by id, so a person is the same figure every time they
+ * pass. Their coat colour tints the model, and their build scales it, so no
+ * two shopkeepers on the Row are the same shopkeeper.
  *
  * Nothing loads on the title screen: the files are fetched when a district
  * mounts its life, the far copies first and each full model only once
@@ -69,9 +76,6 @@ export function Crowd(props: CrowdProps): React.JSX.Element {
 }
 
 const FAR_URLS = CROWD_MODEL_IDS.map(farUrl);
-
-/** How close another person has to be to count as a neighbour when casting, metres. */
-const NEIGHBOUR_METRES = 3;
 
 /**
  * Where a person is drawn: where the sim put them, unless that is inside the
@@ -192,7 +196,7 @@ function CrowdDrawn({ peopleRef, capacity, viewerRef, rolesRef }: CrowdProps): R
           if (other.id === person.id) continue;
           const cast = drawn.current.get(other.id);
           if (cast === undefined) continue;
-          if (Math.hypot(other.x - person.x, other.z - person.z) <= NEIGHBOUR_METRES) {
+          if (Math.hypot(other.x - person.x, other.z - person.z) <= CROWD_LOD.castApartMetres) {
             nearby.add(cast.model);
           }
         }

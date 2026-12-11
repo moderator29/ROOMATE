@@ -1,8 +1,8 @@
 /**
- * The far crowd, baked: every raccoon model posed once on load and played
- * back as a flipbook, so the whole street is one draw call.
+ * The far crowd, baked: every model on the street posed once on load and
+ * played back as a flipbook, so the whole street is one draw call.
  *
- * A skinned raccoon costs a draw call and a skeleton of its own, and a
+ * A skinned figure costs a draw call and a skeleton of its own, and a
  * street holds two hundred of them. So beyond the nearest few, each person
  * is the far copy of their model (`tools/roster/make-crowd-lod.ts`: about
  * eleven hundred triangles and a 256 px texture) posed here into a handful
@@ -15,8 +15,14 @@
  * figure with fewer triangles than the largest is padded with corners that
  * collapse to a point, which the rasteriser discards for nothing.
  *
- * What the art matches: the cast's own models and textures, unchanged,
- * lit by the same matte Lambert the street's props use.
+ * Adding a species costs this tier no draw call at all: a townsperson is
+ * one more model in the same atlas and the same flipbook, drawn in the
+ * same single instanced call as the raccoons. That is what made the mixed
+ * street affordable.
+ *
+ * What the art matches: the cast's and the townsfolk's own models and
+ * textures, unchanged, lit by the same matte Lambert the street's props
+ * use.
  */
 
 import {
@@ -407,7 +413,7 @@ export function bakeFar(
   let positionTexels = 0;
   let uvTexels = 0;
   models.forEach((model) => {
-    const count = model === null ? 0 : (model.uv.length / 2);
+    const count = model === null ? 0 : model.uv.length / 2;
     base.push(positionTexels);
     verts.push(count);
     uvBase.push(uvTexels);
@@ -448,9 +454,7 @@ export function bakeFar(
   const idx = dataTexture(index, RedFormat);
   const uv = dataTexture(uvs, RGBAFormat);
   const atlas = atlasOf(gltfs, cells);
-  const atlasBytes = Math.round(
-    (atlas.image).width * (atlas.image).height * 4 * (4 / 3),
-  );
+  const atlasBytes = Math.round(atlas.image.width * atlas.image.height * 4 * (4 / 3));
 
   /* The corner number rides in position.x; the shader fetches the rest. */
   const geometry = new BufferGeometry();

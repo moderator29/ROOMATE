@@ -637,6 +637,161 @@
       "outputFile": "apps/client/public/assets/raccoon/techbro.glb",
       "triangles": 10251,
       "fileSizeBytes": 583912
+    },
+    "townsfolk-slim": {
+      "stages": {
+        "mesh": {
+          "taskId": "01a2622d-627f-7013-be8e-372d3bfa5042",
+          "status": "SUCCEEDED",
+          "createdAt": "2026-12-10T22:57:52.453Z",
+          "creditsSpent": 15
+        },
+        "rigCheck": {
+          "taskId": "01a2622e-be1f-76e8-992c-8ea19ad3f9ad",
+          "status": "SUCCEEDED",
+          "createdAt": "2026-12-10T22:59:20.359Z",
+          "creditsSpent": 1
+        },
+        "rig": {
+          "taskId": "01a2622e-d392-7157-a611-3f7d0bbb8a58",
+          "status": "SUCCEEDED",
+          "createdAt": "2026-12-10T22:59:26.101Z",
+          "creditsSpent": 5
+        },
+        "animationFull": {
+          "taskId": "01a2622f-1226-7364-bce9-5236c8190e9b",
+          "status": "SUCCEEDED",
+          "createdAt": "2026-12-10T22:59:41.914Z",
+          "creditsSpent": 30
+        }
+      },
+      "outputFile": "apps/client/public/assets/city/townsfolk-slim.glb",
+      "triangles": 10444,
+      "fileSizeBytes": 542196
+    },
+    "townsfolk-stout": {
+      "stages": {
+        "mesh": {
+          "taskId": "01a26231-bff2-716c-b431-db020e05e5a0",
+          "status": "SUCCEEDED",
+          "createdAt": "2026-12-10T23:02:39.288Z",
+          "creditsSpent": 15
+        },
+        "rigCheck": {
+          "taskId": "01a26234-4d85-766e-8a30-f2068966ea35",
+          "status": "SUCCEEDED",
+          "createdAt": "2026-12-10T23:05:24.707Z",
+          "creditsSpent": 1
+        },
+        "rig": {
+          "taskId": "01a26234-76fa-7305-adf2-eab6b0f52120",
+          "status": "SUCCEEDED",
+          "createdAt": "2026-12-10T23:05:35.654Z",
+          "creditsSpent": 5
+        },
+        "animationFull": {
+          "taskId": "01a26234-b57e-76a5-8386-4200f72a2200",
+          "status": "SUCCEEDED",
+          "createdAt": "2026-12-10T23:05:51.445Z",
+          "creditsSpent": 30
+        }
+      },
+      "outputFile": "apps/client/public/assets/city/townsfolk-stout.glb",
+      "triangles": 10497,
+      "fileSizeBytes": 534064
+    },
+    "townsfolk-youth": {
+      "stages": {
+        "mesh": {
+          "taskId": "01a26237-79a0-7782-9286-4a1c965dee80",
+          "status": "SUCCEEDED",
+          "createdAt": "2026-12-10T23:08:53.727Z",
+          "creditsSpent": 15
+        },
+        "rigCheck": {
+          "taskId": "01a26238-4875-711c-9507-1fb266c240f4",
+          "status": "SUCCEEDED",
+          "createdAt": "2026-12-10T23:09:45.558Z",
+          "creditsSpent": 1
+        },
+        "rig": {
+          "taskId": "01a26238-5d9e-775a-b01c-f3b07d5fba9c",
+          "status": "SUCCEEDED",
+          "createdAt": "2026-12-10T23:09:51.228Z",
+          "creditsSpent": 5
+        },
+        "animationFull": {
+          "taskId": "01a26238-9c1a-7472-9f30-afc70f8e69db",
+          "status": "SUCCEEDED",
+          "createdAt": "2026-12-10T23:10:07.090Z",
+          "creditsSpent": 30
+        }
+      },
+      "outputFile": "apps/client/public/assets/city/townsfolk-youth.glb",
+      "triangles": 10508,
+      "fileSizeBytes": 545788
+    },
+    "townsfolk-runner": {
+      "stages": {
+        "mesh": {
+          "taskId": "01a2623c-28ac-77c3-833a-42eb61c9253a",
+          "status": "SUCCEEDED",
+          "createdAt": "2026-12-10T23:14:00.886Z",
+          "creditsSpent": 15
+        },
+        "rigCheck": {
+          "taskId": "01a2623c-cfd6-779b-b7f5-008577d07e4e",
+          "status": "SUCCEEDED",
+          "createdAt": "2026-12-10T23:14:42.349Z",
+          "creditsSpent": 1
+        },
+        "rig": {
+          "taskId": "01a2623c-e4f2-7198-bf84-b5d7ba39c164",
+          "status": "SUCCEEDED",
+          "createdAt": "2026-12-10T23:14:48.008Z",
+          "creditsSpent": 5
+        },
+        "animationFull": {
+          "taskId": "01a2623d-2380-77c0-bab6-be16cc77582c",
+          "status": "SUCCEEDED",
+          "createdAt": "2026-12-10T23:15:03.903Z",
+          "creditsSpent": 30
+        }
+      },
+      "outputFile": "apps/client/public/assets/city/townsfolk-runner.glb",
+      "triangles": 10449,
+      "fileSizeBytes": 542932
+    },
+    "dog": {
+      "stages": {
+        "mesh": {
+          "taskId": "01a2623f-fb49-76c1-b780-f40e7405a950",
+          "status": "SUCCEEDED",
+          "createdAt": "2026-12-10T23:18:11.346Z",
+          "creditsSpent": 15
+        },
+        "rigCheck": {
+          "taskId": "01a26240-6602-77d2-adcd-a63c7e9e99cc",
+          "status": "SUCCEEDED",
+          "createdAt": "2026-12-10T23:18:37.414Z",
+          "creditsSpent": 1
+        },
+        "rig": {
+          "taskId": "01a26240-7b3d-7272-b2b1-a072aa9b933f",
+          "status": "SUCCEEDED",
+          "createdAt": "2026-12-10T23:18:43.034Z",
+          "creditsSpent": 5
+        },
+        "animationFull": {
+          "taskId": "01a26240-b963-77ca-a988-95c3f6b96047",
+          "status": "SUCCEEDED",
+          "createdAt": "2026-12-10T23:18:58.853Z",
+          "creditsSpent": 30
+        }
+      },
+      "outputFile": "apps/client/public/assets/city/dog.glb",
+      "triangles": 10301,
+      "fileSizeBytes": 550828
     }
   },
   "spendLog": [
@@ -1262,6 +1417,146 @@
       "credits": 30,
       "committedAt": "2026-12-09T22:10:43.381Z",
       "taskId": "01a25cdb-e084-7752-86a0-43bca7440662"
+    },
+    {
+      "characterId": "townsfolk-slim",
+      "stage": "mesh",
+      "credits": 15,
+      "committedAt": "2026-12-10T22:57:51.128Z",
+      "taskId": "01a2622d-627f-7013-be8e-372d3bfa5042"
+    },
+    {
+      "characterId": "townsfolk-slim",
+      "stage": "rigCheck",
+      "credits": 1,
+      "committedAt": "2026-12-10T22:59:20.148Z",
+      "taskId": "01a2622e-be1f-76e8-992c-8ea19ad3f9ad"
+    },
+    {
+      "characterId": "townsfolk-slim",
+      "stage": "rig",
+      "credits": 5,
+      "committedAt": "2026-12-10T22:59:25.632Z",
+      "taskId": "01a2622e-d392-7157-a611-3f7d0bbb8a58"
+    },
+    {
+      "characterId": "townsfolk-slim",
+      "stage": "animationFull",
+      "credits": 30,
+      "committedAt": "2026-12-10T22:59:41.682Z",
+      "taskId": "01a2622f-1226-7364-bce9-5236c8190e9b"
+    },
+    {
+      "characterId": "townsfolk-stout",
+      "stage": "mesh",
+      "credits": 15,
+      "committedAt": "2026-12-10T23:02:37.194Z",
+      "taskId": "01a26231-bff2-716c-b431-db020e05e5a0"
+    },
+    {
+      "characterId": "townsfolk-stout",
+      "stage": "rigCheck",
+      "credits": 1,
+      "committedAt": "2026-12-10T23:05:24.503Z",
+      "taskId": "01a26234-4d85-766e-8a30-f2068966ea35"
+    },
+    {
+      "characterId": "townsfolk-stout",
+      "stage": "rig",
+      "credits": 5,
+      "committedAt": "2026-12-10T23:05:35.144Z",
+      "taskId": "01a26234-76fa-7305-adf2-eab6b0f52120"
+    },
+    {
+      "characterId": "townsfolk-stout",
+      "stage": "animationFull",
+      "credits": 30,
+      "committedAt": "2026-12-10T23:05:51.148Z",
+      "taskId": "01a26234-b57e-76a5-8386-4200f72a2200"
+    },
+    {
+      "characterId": "townsfolk-youth",
+      "stage": "mesh",
+      "credits": 15,
+      "committedAt": "2026-12-10T23:08:52.443Z",
+      "taskId": "01a26237-79a0-7782-9286-4a1c965dee80"
+    },
+    {
+      "characterId": "townsfolk-youth",
+      "stage": "rigCheck",
+      "credits": 1,
+      "committedAt": "2026-12-10T23:09:45.377Z",
+      "taskId": "01a26238-4875-711c-9507-1fb266c240f4"
+    },
+    {
+      "characterId": "townsfolk-youth",
+      "stage": "rig",
+      "credits": 5,
+      "committedAt": "2026-12-10T23:09:50.799Z",
+      "taskId": "01a26238-5d9e-775a-b01c-f3b07d5fba9c"
+    },
+    {
+      "characterId": "townsfolk-youth",
+      "stage": "animationFull",
+      "credits": 30,
+      "committedAt": "2026-12-10T23:10:06.799Z",
+      "taskId": "01a26238-9c1a-7472-9f30-afc70f8e69db"
+    },
+    {
+      "characterId": "townsfolk-runner",
+      "stage": "mesh",
+      "credits": 15,
+      "committedAt": "2026-12-10T23:13:59.363Z",
+      "taskId": "01a2623c-28ac-77c3-833a-42eb61c9253a"
+    },
+    {
+      "characterId": "townsfolk-runner",
+      "stage": "rigCheck",
+      "credits": 1,
+      "committedAt": "2026-12-10T23:14:42.178Z",
+      "taskId": "01a2623c-cfd6-779b-b7f5-008577d07e4e"
+    },
+    {
+      "characterId": "townsfolk-runner",
+      "stage": "rig",
+      "credits": 5,
+      "committedAt": "2026-12-10T23:14:47.618Z",
+      "taskId": "01a2623c-e4f2-7198-bf84-b5d7ba39c164"
+    },
+    {
+      "characterId": "townsfolk-runner",
+      "stage": "animationFull",
+      "credits": 30,
+      "committedAt": "2026-12-10T23:15:03.605Z",
+      "taskId": "01a2623d-2380-77c0-bab6-be16cc77582c"
+    },
+    {
+      "characterId": "dog",
+      "stage": "mesh",
+      "credits": 15,
+      "committedAt": "2026-12-10T23:18:09.899Z",
+      "taskId": "01a2623f-fb49-76c1-b780-f40e7405a950"
+    },
+    {
+      "characterId": "dog",
+      "stage": "rigCheck",
+      "credits": 1,
+      "committedAt": "2026-12-10T23:18:37.234Z",
+      "taskId": "01a26240-6602-77d2-adcd-a63c7e9e99cc"
+    },
+    {
+      "characterId": "dog",
+      "stage": "rig",
+      "credits": 5,
+      "committedAt": "2026-12-10T23:18:42.669Z",
+      "taskId": "01a26240-7b3d-7272-b2b1-a072aa9b933f"
+    },
+    {
+      "characterId": "dog",
+      "stage": "animationFull",
+      "credits": 30,
+      "committedAt": "2026-12-10T23:18:58.581Z",
+      "taskId": "01a26240-b963-77ca-a988-95c3f6b96047"
     }
   ]
 }

@@ -214,6 +214,73 @@ const JOBS: readonly CharacterJob[] = [
     outputFile: 'apps/client/public/assets/raccoon/techbro.glb',
     tier: 'full',
   },
+  /*
+   * The townsfolk, 10 December. The founder: *"I want the street to be
+   * filled with raccoons dogs Townsend people etc"*, and `docs/DIRECTIVE.md`
+   * §1.1: a street of the player's own species alone reads as a cast rather
+   * than a city.
+   *
+   * They come off `docs/refs/sheets/batch-2B-townsfolk.png`, the sheet the
+   * review of 9 December passed twenty of twenty — cut by
+   * `crop-townsfolk.ts`. Four people, deliberately four different builds and
+   * ages, because the crowd's weighting puts roughly two thirds of a street
+   * in this species and two models would read as clones however they were
+   * tinted.
+   *
+   * Same pipeline, same generator settings, same polycount, same ten clips,
+   * same optimiser as the twenty raccoons: that is what `docs/DECISIONS.md`
+   * of 8 December means by *our* body system rather than an import, and it
+   * is why they stand beside a raccoon at one fidelity rather than two.
+   */
+  {
+    id: 'townsfolk-slim',
+    name: 'The Townsperson',
+    sourceImage: 'docs/refs/characters/townsfolk/townsfolk-slim.png',
+    outputFile: 'apps/client/public/assets/city/townsfolk-slim.glb',
+    tier: 'full',
+  },
+  {
+    id: 'townsfolk-stout',
+    name: 'The Stout Townsperson',
+    sourceImage: 'docs/refs/characters/townsfolk/townsfolk-stout.png',
+    outputFile: 'apps/client/public/assets/city/townsfolk-stout.glb',
+    tier: 'full',
+  },
+  {
+    id: 'townsfolk-youth',
+    name: 'The Young Townsperson',
+    sourceImage: 'docs/refs/characters/townsfolk/townsfolk-youth.png',
+    outputFile: 'apps/client/public/assets/city/townsfolk-youth.glb',
+    tier: 'full',
+  },
+  {
+    id: 'townsfolk-runner',
+    name: 'The Runner',
+    sourceImage: 'docs/refs/characters/townsfolk/townsfolk-runner.png',
+    outputFile: 'apps/client/public/assets/city/townsfolk-runner.glb',
+    tier: 'full',
+  },
+  /*
+   * The dog. **Do not run this job again as it stands.** It was run on
+   * 10 December for 51 credits and the result is unusable: the sheet draws
+   * this dog on four legs, every clip in the library is for the biped rig
+   * the whole game moves on, and the generator folded the quadruped upright
+   * into a shapeless mass with no muzzle and no silhouette. The one-credit
+   * rigging check that goes first did not stop it — it reported and the run
+   * carried on — so the check is not the guard anybody thought it was.
+   *
+   * The dog is out of the crowd roster (`docs/DECISIONS.md`, 11 December,
+   * and `docs/BACKLOG.md` A-069) and the job is kept here only so the same
+   * mesh is never bought twice. Re-run it when `sourceImage` is a dog drawn
+   * **standing on two legs**, and not before.
+   */
+  {
+    id: 'dog',
+    name: 'The Dog',
+    sourceImage: 'docs/refs/characters/townsfolk/dog.png',
+    outputFile: 'apps/client/public/assets/city/dog.glb',
+    tier: 'full',
+  },
 ];
 
 /**

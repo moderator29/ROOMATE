@@ -33,10 +33,16 @@ interior has no live reference now, and nobody invents one.
 
 ## Running now — 10 December
 
-| Lane | Work                                                                                                                                                                                                                                                     | State                                                                                                                     |
-| ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| A    | **Crowd species.** Dogs and townsfolk on the street: head meshes on the raccoon rig we already paid for, species wired through the near tier and the far flipbook atlas. Owns `content/src/city/crowd.ts`, `client/src/world/life/**`, `tools/meshy/**`. | Running                                                                                                                   |
-| B    | **Crowd behaviour.** A walk is a list of legs, not a division: pace that varies, stops with a reason at the route's corners, give way with precedence, a hard 0.52 m body floor, benches that seat one, and legs nobody could walk no longer walked.     | **Landed, `4b840cf`.** Verified here, not taken on trust: four of its twenty-five mutations re-run independently, all red |
+| Lane | Work                                                                                                                                                                                                                                                 | State                                                                                                                                                          |
+| ---- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A    | **Crowd species.** Townsfolk on the street, through the same pipeline at the same fidelity, wired through the near tier and the far flipbook atlas. Owns `content/src/city/crowd.ts`, `client/src/world/life/**`, `tools/meshy/**`.                  | **Landed, with the dog pulled.** Four townsfolk ship; the dog was a quadruped crop folded onto a biped rig and is held back (`docs/DECISIONS.md`, 11 December) |
+| B    | **Crowd behaviour.** A walk is a list of legs, not a division: pace that varies, stops with a reason at the route's corners, give way with precedence, a hard 0.52 m body floor, benches that seat one, and legs nobody could walk no longer walked. | **Landed, `4b840cf`.** Verified here, not taken on trust: four of its twenty-five mutations re-run independently, all red                                      |
+
+Lane C is on the one bug those two lanes left behind: a nearby crowd member
+can be drawn in its **bind pose**, and because these generated rigs are
+authored lying down, that reads as a raccoon floating on its side in mid-air
+above the pavement. It is in this morning's proof shot at 844x390. The partial
+guard already in `CrowdNear.tsx` catches the T-pose case and not this one.
 
 Lane B's two findings for the founder are filed: **A-063** is re-diagnosed —
 the lopsided pavements are where the stations are, not how the crowd routes —

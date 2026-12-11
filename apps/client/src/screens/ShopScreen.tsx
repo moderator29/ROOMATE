@@ -147,7 +147,7 @@ function LocalShop(): React.JSX.Element {
         <SubHeader
           title={t('shop.title')}
           onBack={() => {
-            back('home');
+            back();
           }}
           right={<CoinChip amountMinor={coinsMinor} testId="shop-purse" />}
         />

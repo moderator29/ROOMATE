@@ -128,7 +128,7 @@ export function WorkScreen(): React.JSX.Element {
     <SubHeader
       title={tw('work.title')}
       onBack={() => {
-        back('home');
+        back();
       }}
       right={<Coins amountMinor={purseMinor} size="row" testId="work-purse" />}
     />

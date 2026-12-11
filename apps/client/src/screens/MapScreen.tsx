@@ -278,7 +278,7 @@ export function MapScreen(): React.JSX.Element {
         <SubHeader
           title={t('destinations.title')}
           onBack={() => {
-            back('home');
+            back();
           }}
         />
       }

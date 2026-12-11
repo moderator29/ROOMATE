@@ -90,7 +90,7 @@ export function FriendsScreen(): React.JSX.Element {
         <SubHeader
           title={t('friends.title')}
           onBack={() => {
-            back('home');
+            back();
           }}
         />
       }

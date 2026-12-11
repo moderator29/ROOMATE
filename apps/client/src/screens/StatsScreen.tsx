@@ -90,7 +90,7 @@ export function StatsScreen(): React.JSX.Element {
         <SubHeader
           title={t('stats.title')}
           onBack={() => {
-            back('home');
+            back();
           }}
         />
       }

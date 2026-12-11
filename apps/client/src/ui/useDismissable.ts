@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { holdDismiss } from './dismissStack.ts';
 
 /** Everything a keyboard can land on inside a dialog. */
 const FOCUSABLE =
@@ -20,6 +21,9 @@ export function useDismissable(
 
   useEffect(() => {
     if (!open) return;
+    /* While this is up, Escape belongs to it and not to the screen under
+     * it. See `dismissStack.ts`. */
+    const release = holdDismiss();
     const opener = document.activeElement;
     panel.current?.focus();
 
@@ -56,6 +60,7 @@ export function useDismissable(
 
     window.addEventListener('keydown', onKey);
     return () => {
+      release();
       window.removeEventListener('keydown', onKey);
       if (opener instanceof HTMLElement && opener.isConnected) opener.focus();
     };

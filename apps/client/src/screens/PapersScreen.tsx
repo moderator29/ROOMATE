@@ -143,7 +143,7 @@ export function PapersScreen(): React.JSX.Element {
         <SubHeader
           title={t('papers.title')}
           onBack={() => {
-            back('jar');
+            back();
           }}
         />
       }

@@ -147,3 +147,29 @@
   --row-colour: var(--c-coral-fill);
   --row-bevel: var(--c-coral-deep);
 }
+
+/*
+ * The hero row: the one thing on the screen the player came to press.
+ *
+ * Taller and louder, because the founder's menu board of 10 December ranks
+ * its rows instead of colouring them — a gold Continue half again the height
+ * of the purple rows under it, and everything else the same purple. Four
+ * rows in four colours is the look `CLAUDE.md` §6 calls generic: when
+ * everything is emphasised, nothing is.
+ *
+ * Still one row, not a second component: the same outline, bevel and sheen,
+ * so the screen reads as one family at two weights.
+ */
+.hero {
+  min-height: 92px;
+  gap: var(--s-4);
+  border-radius: var(--radius-xl);
+}
+
+.hero .title {
+  font-size: var(--t-heading);
+}
+
+.hero .icon {
+  transform: scale(1.14);
+}

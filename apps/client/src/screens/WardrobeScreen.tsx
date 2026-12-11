@@ -113,7 +113,7 @@ export function WardrobeScreen(): React.JSX.Element {
         <SubHeader
           title={t('wardrobe.title')}
           onBack={() => {
-            back('inventory');
+            back();
           }}
           right={
             <Badge tone={on.length > 0 ? 'jade' : 'quiet'} label={t('wardrobe.heading')}>

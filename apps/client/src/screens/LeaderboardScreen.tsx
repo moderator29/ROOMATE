@@ -105,7 +105,7 @@ export function LeaderboardScreen(): React.JSX.Element {
         <SubHeader
           title={t('leaderboard.title')}
           onBack={() => {
-            back('home');
+            back();
           }}
           right={<Chip icon={<Trophy size={16} strokeWidth={2.6} aria-hidden />}>{you.tier.name}</Chip>}
         />

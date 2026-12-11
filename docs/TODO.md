@@ -61,6 +61,35 @@ layer in `docs/QUEUE.md`.
         minutes, and a walk across this district is 0.6 of one, so every
         journey in the game would have told exactly one beat.
 
+**11 December, the frontend.** The founder asked for the big frontend
+upgrade, back buttons and flow quick wins; these are mine, from the master
+prompt audit's own list.
+
+- [x] **The navigation sweep** (audit §5, "a test, not a rebuild") — every
+      screen's return written down once in `state/returnTo.ts`, with the
+      screens calling `back()` and the router asking the table. Four
+      properties enforced: every `SubHeader` screen covered (found by
+      reading the screens, not a hand-kept list), no screen returns to
+      itself, every chain reaches Home without a circle, nowhere more than
+      three presses deep.
+- [x] **Escape is the back paddle for a keyboard** — and stands down over
+      a sheet, while the player is typing, and on a screen with no way
+      back. Needed `ui/dismissStack.ts`, because two `window` listeners for
+      one key cannot be settled by `stopImmediatePropagation`.
+- [x] **The menu is ranked, not coloured** — one gold action, taller, with
+      every row under it the same purple, off the founder's menu board of
+      10 December and what its README says to take: "card weights, gold for
+      the one important action". Four rows in four colours was the look
+      `CLAUDE.md` §6 calls generic.
+- [x] **The slogan is the game's own line**, under the wordmark where the
+      board puts it — and off the humour table, where it was one quip of
+      forty. Not drawn on a 390 px screen: it squeezed the banner onto
+      three lines and pushed the hotbar off the bottom, and §3 says
+      redesign rather than shrink.
+
+Next on the frontend, in the audit's own order: saved outfits, first-visit
+discovery, then the creator stage and the location cards.
+
 Still open on story mode: **the raccoon does not walk.** The chip says
 "Along the Row" over a model standing in the flat, because travel is an
 abstraction over a stationary scene. That is the next real piece, and it
@@ -5523,3 +5552,40 @@ notice).
       monitor beep would make it a ward
 - [ ] The roommate in a confrontation is the 2D mark, not a portrait
 - [ ] Deploy: the founder follows `docs/DEPLOY.md` §0
+
+## Lane: the humour engine, audible (11 Dec)
+
+The engine landed on 10 December with nothing calling it. This lane wired
+the one engine into the flat and closed the silent flows.
+
+- [x] The comedy layer reaches the screen: `apps/client/src/game/remarks.ts`
+      turns a simulation step into one of the twelve written occasions and
+      `pickHumour` does all the choosing. No second chooser anywhere.
+- [x] Nine of the twelve occasions fire in the flat — arriving home, rent
+      paid, a chore done, a meal eaten, an empty larder, rent looming,
+      broke, a flat gone grimy, the hour the night lines were written for.
+- [x] One aside per step, in priority order, so a busy step is not three
+      bubbles; the nearest roommate says it, and a raccoon on his own
+      thinks it instead.
+- [x] The hard rule is held at the point of use as well as in the table: no
+      digit, no currency mark and no placeholder can reach a bubble
+      (`remarks.test.ts`), so every figure is still the interface's own.
+- [x] `HUMOUR_TUNING` grew the two numbers the wiring needed —
+      `rentLoomingDays`, `brokeBelowMinor` — in content, not in code.
+- [x] Sound in the flows: one table of world moments
+      (`apps/client/src/audio/momentVoice.ts`), borrowing the flat's own
+      verb voices so the kitchen cannot end up with two.
+- [x] Audible now: eating, binning, shelving, chilling and moving food in
+      the Larder; the pot heard while it is watched and hushed when the
+      sheet shuts; a shift's pay landing; the cab door both ways; keys on a
+      forecourt sale or purchase; the round bought on a night out; the
+      landlord knocking before his card slides in.
+- [x] Proven in a real browser: `tests/e2e/flow-sound.spec.ts` unlocks the
+      audio with the Play button and asks the bus for the *named* sound,
+      because a play count would pass on a floorboard.
+- [ ] `shift-over`, `shopping` and `street-walk` are written but have
+      nowhere to be heard: the work, shop and street screens have no
+      speaking surface. See `docs/IDEAS.md`, 11 December, item 1.
+- [ ] An event card arriving in the flat is still silent; it wants a sound
+      per event rather than a blanket one (IDEAS item 3).
+- [ ] The work beats themselves make no sound (IDEAS item 4).

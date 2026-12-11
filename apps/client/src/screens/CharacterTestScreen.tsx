@@ -84,7 +84,7 @@ export function CharacterTestScreen(): React.JSX.Element {
         <SubHeader
           title={t('test.title')}
           onBack={() => {
-            back('home');
+            back();
           }}
         />
       }

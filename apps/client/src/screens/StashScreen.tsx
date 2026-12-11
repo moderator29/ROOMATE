@@ -95,7 +95,7 @@ export function StashScreen(): React.JSX.Element {
         <SubHeader
           title={t('stash.title')}
           onBack={() => {
-            back('jar');
+            back();
           }}
         />
       }

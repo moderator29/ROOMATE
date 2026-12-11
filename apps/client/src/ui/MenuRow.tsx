@@ -16,6 +16,17 @@ export interface MenuRowProps {
   readonly disabled?: boolean;
   /** What the press sounds and feels like. Defaults to the plain tap. */
   readonly feedback?: FeedbackKind;
+  /**
+   * The one row on a screen that matters more than the others: taller, with
+   * a larger title and its art given room.
+   *
+   * The founder's menu board of 10 December ranks its rows rather than
+   * colouring them — one gold action at the top, half again the height of
+   * the purple rows under it. `docs/refs/identity/README.md` says what we
+   * take from it in as many words: "card weights, gold for the one
+   * important action."
+   */
+  readonly hero?: boolean;
   readonly testId?: string;
 }
 
@@ -29,12 +40,13 @@ export function MenuRow({
   art,
   disabled = false,
   feedback: kind = 'tap',
+  hero = false,
   testId,
 }: MenuRowProps): React.JSX.Element {
   return (
     <button
       type="button"
-      className={cx(styles.row, styles[tone])}
+      className={cx(styles.row, styles[tone], hero && styles.hero)}
       onClick={() => {
         feedback(kind);
         onClick();

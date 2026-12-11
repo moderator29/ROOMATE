@@ -89,7 +89,7 @@ export function EventsScreen(): React.JSX.Element {
         <SubHeader
           title={t('events.title')}
           onBack={() => {
-            back('home');
+            back();
           }}
           right={
             <Chip icon={<CalendarClock size={16} strokeWidth={2.6} aria-hidden />}>

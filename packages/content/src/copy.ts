@@ -64,6 +64,15 @@ export const SHELL_COPY = {
   'home.lastnight.fix.need': 'Look after yourself first.',
   'home.lastnight.fix.rent': 'Earn. The rent does not wait.',
   'home.lastnight.fix.none': 'Nothing. Go and do it again.',
+  /*
+   * The game's own line, from the founder's identity boards of 10 December.
+   * `docs/refs/identity/README.md`: "The slogan on these boards — Slow is
+   * smooth. Smooth is fast. — is now the game's own." It is brand, so it is
+   * printed under the wordmark and nowhere else; it used to also be one of
+   * forty humour lines a roommate could say in the street, and a slogan
+   * delivered as a passing quip is a slogan worth less than it cost.
+   */
+  'home.slogan': 'Slow is smooth. Smooth is fast.',
   'home.banner.line': 'Flat 3B is still standing.',
   'home.banner.sub': 'Four raccoons, one kitchen, rent every week.',
   'home.player.unnamed': 'New roomate',

@@ -184,7 +184,7 @@ export function DenScreen(): React.JSX.Element {
         <SubHeader
           title={t('den.title')}
           onBack={() => {
-            back('home');
+            back();
           }}
         />
       }

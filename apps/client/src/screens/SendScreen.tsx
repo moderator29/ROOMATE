@@ -135,7 +135,7 @@ export function SendScreen(): React.JSX.Element {
           <SubHeader
             title={t('send.title')}
             onBack={() => {
-              back('jar');
+              back();
             }}
           />
         }
@@ -181,7 +181,7 @@ export function SendScreen(): React.JSX.Element {
         <SubHeader
           title={t('send.title')}
           onBack={() => {
-            back('jar');
+            back();
           }}
         />
       }

@@ -104,7 +104,7 @@ export function SettingsScreen(): React.JSX.Element {
         <SubHeader
           title={t('settings.title')}
           onBack={() => {
-            back('home');
+            back();
           }}
         />
       }

@@ -112,7 +112,7 @@ export function TrailScreen(): React.JSX.Element {
         <SubHeader
           title={t('trail.title')}
           onBack={() => {
-            back('jar');
+            back();
           }}
         />
       }

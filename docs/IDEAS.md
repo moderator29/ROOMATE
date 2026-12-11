@@ -3520,3 +3520,47 @@ Five, in the order I would do them. None needs a credit or a new drawing.
    visits in memory on purpose, so the fifth trip is shorter — but only
    until a reload. When the save grows a visit count the story reads it and
    nothing else changes. Small, and it waits on the save.
+
+## 11 December — the humour engine, wired, and sound in the flows
+
+1. **Give the screens a voice of their own.** The comedy engine now speaks
+   in the flat, because the flat is the only place with a speech bubble in
+   it. Three of the twelve written occasions — `shift-over`, `shopping`,
+   `street-walk` — belong to the work, shop and street screens and cannot
+   be heard anywhere. A small quiet aside line on a screen, in the game's
+   own type and clearly not a receipt, would open all three. Small to
+   build, and worth the founder's eye on where it sits.
+2. **Let a roommate answer a remark.** The engine already knows who said
+   the last line and when. A second roommate in reach replying to it, one
+   time in four, would turn an aside into a conversation for the price of
+   one more call. Small.
+3. **A voice per event, not per verb.** An event card arriving in the flat
+   is silent; a knock, a phone or a letter through the door would place it
+   before the card is read. It needs a sound against each event in
+   `packages/content/src/events.ts` — small per event, and the table is the
+   decision.
+4. **The shift should be heard, not only paid.** Work beats are text on a
+   panel while the job site has a bed and nothing else. One sound per trade
+   — a till, a hammer, a crate — chosen from the job rather than the beat,
+   would make a shift feel like a place. Small.
+5. **A humour line in the day recap.** The recap is the one screen that
+   looks back, which is where a dry remark lands best, and the engine's
+   memory means it would not repeat the one said in the flat an hour
+   earlier. Small.
+
+## 11 December — navigation and the keyboard
+
+6. **Backspace as a second back key, and a real "where am I" breadcrumb.**
+   The return table now knows the tree, so a sub-header could say "Jar ›
+   Papers" without anyone maintaining it. Small, and it would make the Jar's
+   five screens feel like one place rather than five.
+7. **A "back to the flat" return for anything opened from the pause map.**
+   Today a reload inside the Larder puts the player on the shell's Home,
+   because the table's fallback cannot know they were standing in the
+   kitchen. The pause map knows; it could record where it was opened from.
+   Small, and it closes the last honest hole in the sweep.
+8. **Swipe from the left edge to go back on a phone.** The paddle is a
+   44 px target in the top-left of a 390 px-tall screen, which is the
+   furthest point from a right-handed thumb. The gesture every phone
+   already teaches would cost one listener and the table is already there.
+   Medium, and it needs care not to fight the joystick.

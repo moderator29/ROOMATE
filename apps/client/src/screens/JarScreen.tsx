@@ -111,7 +111,7 @@ export function JarScreen(): React.JSX.Element {
         <SubHeader
           title={t('jar.title')}
           onBack={() => {
-            back('home');
+            back();
           }}
         />
       }

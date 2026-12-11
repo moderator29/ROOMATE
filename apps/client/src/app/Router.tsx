@@ -42,6 +42,7 @@ import { useProfile } from '../state/profile.ts';
 import { useSettingsEffects } from '../state/settings.ts';
 import { useStartRoute } from '../state/welcome.ts';
 import { initialRouteFromHash, startRouteSync, useRouter, type Route } from '../state/router.ts';
+import { useEscapeBack } from '../state/useEscapeBack.ts';
 import styles from './Router.module.css';
 /*
  * Imported for its side effect: the global rules behind the text-size and
@@ -217,6 +218,11 @@ export function Router(): React.JSX.Element {
    * than restarting it, and so nothing in a scene has to own it.
    */
   useAmbientLife();
+  /*
+   * And Escape, which is the back paddle for a keyboard. Mounted on the
+   * shell so every screen has it and none of them has to ask.
+   */
+  useEscapeBack();
   const [leaving, setLeaving] = useState<Route | null>(null);
   const shown = useRef(route);
   const orientation = useProfile((s) => s.settings.orientation);

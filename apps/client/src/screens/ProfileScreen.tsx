@@ -92,7 +92,7 @@ export function ProfileScreen(): React.JSX.Element {
         <SubHeader
           title={t('profile.title')}
           onBack={() => {
-            back('home');
+            back();
           }}
         />
       }

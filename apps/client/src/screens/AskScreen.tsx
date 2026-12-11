@@ -90,7 +90,7 @@ export function AskScreen(): React.JSX.Element {
         <SubHeader
           title={t('ask.title')}
           onBack={() => {
-            back('jar');
+            back();
           }}
         />
       }

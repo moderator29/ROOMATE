@@ -149,7 +149,7 @@ export function LiveShop(): React.JSX.Element {
         <SubHeader
           title={t('shop.title')}
           onBack={() => {
-            back('home');
+            back();
           }}
           right={
             balanceMinor === null ? undefined : (

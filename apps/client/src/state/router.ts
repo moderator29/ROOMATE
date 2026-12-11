@@ -10,6 +10,7 @@
  */
 
 import { create } from 'zustand';
+import { returnFrom } from './returnTo.ts';
 
 export const ROUTES = [
   'boot',
@@ -82,6 +83,11 @@ export interface RouterStore {
   /** Which way the next transition should slide. */
   readonly direction: 'forward' | 'back';
   readonly go: (route: Route) => void;
+  /**
+   * Go back. The fallback is only used when the entry showing now is not one
+   * this router pushed — a deep link, a reload, a shared URL — and it comes
+   * from `returnTo.ts` unless a caller has a reason to override it.
+   */
   readonly back: (fallback?: Route) => void;
 }
 
@@ -96,14 +102,15 @@ export const useRouter = create<RouterStore>((set, get) => ({
     if (window.location.hash !== hash) window.history.pushState(OURS, '', hash || ' ');
   },
 
-  back: (fallback = 'home') => {
+  back: (fallback) => {
+    const to = fallback ?? returnFrom(get().route);
     set({ direction: 'back' });
     if (pushedByUs()) {
       window.history.back();
       return;
     }
-    set({ route: fallback });
-    window.history.replaceState(null, '', `#${fallback}`);
+    set({ route: to });
+    window.history.replaceState(null, '', `#${to}`);
   },
 }));
 

@@ -121,7 +121,7 @@ export function InventoryScreen(): React.JSX.Element {
         <SubHeader
           title={t('inventory.title')}
           onBack={() => {
-            back('home');
+            back();
           }}
         />
       }

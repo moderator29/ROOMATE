@@ -26,6 +26,8 @@ interface HomeRow {
   readonly title: string;
   readonly subtitle: string;
   readonly tone: MenuRowTone;
+  /** The one row the player came to press. Exactly one row carries it. */
+  readonly hero?: boolean;
   readonly icon: React.JSX.Element;
   /**
    * What sits on the right of the row. `self` is the player's own raccoon,
@@ -36,12 +38,28 @@ interface HomeRow {
   readonly art: 'self' | 'freeloader' | React.JSX.Element;
 }
 
+/*
+ * Ranked, not coloured.
+ *
+ * These four rows used to be gold, violet, jade and coral — four equal
+ * weights in four different colours, which is the look `CLAUDE.md` §6 calls
+ * a generic web app: when everything is emphasised, nothing is, and a
+ * player's eye has to read all four to find the one that starts the game.
+ *
+ * The founder's menu board of 10 December does the opposite and
+ * `docs/refs/identity/README.md` names what we take from it: "card weights,
+ * gold for the one important action". So there is one gold row, taller than
+ * the rest, and everything under it is the same purple. The colours that
+ * went are not lost — `MenuRow` still carries all four tones and the kit
+ * gallery still shows them.
+ */
 const ROWS: readonly HomeRow[] = [
   {
     route: 'play',
     title: t('home.row.play.title'),
     subtitle: t('home.row.play.subtitle'),
     tone: 'gold',
+    hero: true,
     icon: <Play size={26} strokeWidth={2.6} />,
     art: 'self',
   },
@@ -57,7 +75,7 @@ const ROWS: readonly HomeRow[] = [
     route: 'settings',
     title: t('home.row.settings.title'),
     subtitle: t('home.row.settings.subtitle'),
-    tone: 'jade',
+    tone: 'violet',
     icon: <Settings size={26} strokeWidth={2.6} />,
     art: <Settings size={46} strokeWidth={2.2} />,
   },
@@ -65,7 +83,7 @@ const ROWS: readonly HomeRow[] = [
     route: 'leaderboard',
     title: t('home.row.leaderboard.title'),
     subtitle: t('home.row.leaderboard.subtitle'),
-    tone: 'coral',
+    tone: 'violet',
     icon: <Trophy size={26} strokeWidth={2.6} />,
     art: <Trophy size={46} strokeWidth={2.2} />,
   },
@@ -128,7 +146,10 @@ export function HomeScreen(): React.JSX.Element {
             <span className={styles.bannerSub}>{t('home.banner.sub')}</span>
           </div>
           <span className={styles.bannerMark}>
-            <Wordmark width={200} compact idle={false} />
+            <span className={styles.markArt}>
+              <Wordmark width={200} compact idle={false} />
+            </span>
+            <span className={styles.slogan}>{t('home.slogan')}</span>
           </span>
         </div>
 
@@ -148,6 +169,7 @@ export function HomeScreen(): React.JSX.Element {
                 subtitle={row.subtitle}
                 icon={row.icon}
                 tone={row.tone}
+                hero={row.hero ?? false}
                 onClick={() => {
                   go(row.route === 'play' ? startRoute : row.route);
                 }}

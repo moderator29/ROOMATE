@@ -171,7 +171,7 @@ export function PlaceScreen(): React.JSX.Element {
         <SubHeader
           title={t('place.title')}
           onBack={() => {
-            back('inventory');
+            back();
           }}
         />
       }

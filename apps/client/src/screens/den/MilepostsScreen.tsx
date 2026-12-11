@@ -66,7 +66,7 @@ export function MilepostsScreen(): React.JSX.Element {
         <SubHeader
           title={t('mileposts.title')}
           onBack={() => {
-            back('den');
+            back();
           }}
         />
       }

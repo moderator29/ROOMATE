@@ -44,6 +44,21 @@ authored lying down, that reads as a raccoon floating on its side in mid-air
 above the pavement. It is in this morning's proof shot at 844x390. The partial
 guard already in `CrowdNear.tsx` catches the T-pose case and not this one.
 
+**The master prompt has started, 11 December.** The founder gated it behind
+the two crowd lanes — _"don't start the work until the current two work is
+done crowd species and crowd stiffness"_ — and both have landed, so the first
+item is running. It is the audit's own order: **real rendered portraits from
+the twenty GLBs we already own**, because `ui/RaccoonMark.tsx` draws a flat
+SVG raccoon in every place a face appears while twenty approved, rigged,
+textured models sit in `public/assets/raccoon/`. No credits, no new art, and
+it touches Welcome, Home, the creator, the avatar and the gallery at once.
+
+After it, in the audit's order: the **back socket** plus a cap, glasses and a
+backpack through the whole route (socket, metadata, equip, animate, save,
+reload) — his rule is to prove the attachment pipeline on three items before
+producing a hundred; then **saved named outfits**; then **first-visit
+discovery rewards**, which have zero hits anywhere in the repo today.
+
 Lane B's two findings for the founder are filed: **A-063** is re-diagnosed —
 the lopsided pavements are where the stations are, not how the crowd routes —
 and **A-068** is new and his to decide: honest walking costs about a fifth of

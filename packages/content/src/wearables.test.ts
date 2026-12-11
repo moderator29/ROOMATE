@@ -54,6 +54,31 @@ describe('the wearable catalogue', () => {
   });
 });
 
+describe('the back slot', () => {
+  /*
+   * A bag on the back is the third thing the customisation route was proven
+   * on, after a cap and a pair of glasses. It was added late, so these are
+   * the facts the rest of the game reads off it.
+   */
+  it('is a slot like any other, with a label, a line and a socket', () => {
+    expect(WEAR_SLOTS).toContain('back');
+    expect(SLOT_LABEL.back).toBe('Back');
+    expect(SLOT_EMPTY.back).toBe('Nothing on your back');
+    expect(SLOT_SOCKET.back).toBe('back');
+  });
+
+  it('hangs off its own socket, not the chest or a paw', () => {
+    expect(SLOT_SOCKET.back).not.toBe(SLOT_SOCKET.body);
+    expect(SLOT_SOCKET.back).not.toBe(SLOT_SOCKET.hands);
+  });
+
+  it('is worn between the body and the legs, so a coat lists above a pack', () => {
+    const order = [...WEAR_SLOTS];
+    expect(order.indexOf('back')).toBeGreaterThan(order.indexOf('body'));
+    expect(order.indexOf('back')).toBeLessThan(order.indexOf('legs'));
+  });
+});
+
 describe('putting things on and taking them off', () => {
   it('starts bare', () => {
     expect(worn(BARE)).toEqual([]);

@@ -123,6 +123,20 @@ const SOCKETS: Readonly<Record<string, SocketDef>> = {
     fallbackForward: 0.01,
     upright: true,
   },
+  /*
+   * A bag. The rigs carry no shoulder or clavicle joint a strap could hang
+   * from, and the spine is what leans when a raccoon walks, so a pack rides
+   * `Spine2` and the back of the body is measured off the skin — see
+   * `backFit`. The offset here is only what answers when that measurement
+   * cannot be taken: a hand behind the chest joint.
+   */
+  back: {
+    joints: ['mixamorigSpine2', 'mixamorig:Spine2', 'mixamorigSpine1', 'Spine', 'chest'],
+    offset: [0, -0.02, -0.2],
+    fallbackHeight: 0.62,
+    fallbackForward: -0.2,
+    upright: true,
+  },
   'hand-right': {
     joints: ['mixamorigRightHand', 'mixamorig:RightHand', 'RightHand', 'hand_r'],
     offset: [0, -0.02, 0.02],
@@ -311,7 +325,78 @@ export interface HeadFit {
 }
 
 const headCache = new WeakMap<object, HeadFit | null>();
-const JOINT_AT = new Vector3();
+
+/** The skin, in the character's own space, round one joint. */
+interface BoneCloud {
+  readonly xs: number[];
+  readonly ys: number[];
+  readonly zs: number[];
+  /** Where the joint itself is, in the character's space. */
+  readonly jointAt: Vector3;
+  /** The joint's turn in the pose this was measured in. */
+  readonly bindTurn: Quaternion;
+}
+
+/**
+ * Every vertex this joint carries, posed, in the character's own space.
+ *
+ * The one instrument both measurements use, and the reason they agree: the
+ * vertices are skinned by the skeleton **as it stands**, and the joint's turn
+ * is read off that same skeleton, so an offset and the turn it is measured
+ * against cannot disagree whatever the rigger's bind matrices say. A box
+ * round the unposed mesh would answer a different question — and carry the
+ * wrapper's scale into the answer, or the scale twice.
+ */
+function boneCloud(
+  mesh: SkinnedMesh,
+  root: Object3D,
+  joint: Object3D,
+  minWeight: number,
+  alsoNamed: readonly string[] = [],
+): BoneCloud | null {
+  const bone = mesh.skeleton.bones.indexOf(joint as (typeof mesh.skeleton.bones)[number]);
+  const position = mesh.geometry.getAttribute('position');
+  const index = mesh.geometry.getAttribute('skinIndex');
+  const weight = mesh.geometry.getAttribute('skinWeight');
+  if (bone < 0 || position === undefined || index === undefined || weight === undefined)
+    return null;
+  /*
+   * The bones whose skin counts as this part of the body. A joint is not
+   * always where the skin is: on these rigs `Spine2` is a real bone that
+   * animates and carries almost no vertices, because the rigger weighted the
+   * trunk to `Spine`. Measuring the joint alone found twenty vertices on
+   * nobody and quietly fell back to a guess.
+   */
+  const counted = new Set<number>([bone]);
+  for (let b = 0; b < mesh.skeleton.bones.length; b += 1) {
+    const named = mesh.skeleton.bones[b]?.name ?? '';
+    if (alsoNamed.includes(named)) counted.add(b);
+  }
+
+  root.updateMatrixWorld(true);
+  TO_ROOT.copy(root.matrixWorld).invert().multiply(mesh.matrixWorld);
+  LOCAL.copy(root.matrixWorld).invert().multiply(joint.matrixWorld);
+  const jointAt = new Vector3();
+  const bindTurn = new Quaternion();
+  LOCAL.decompose(jointAt, bindTurn, SCALE);
+
+  const xs: number[] = [];
+  const ys: number[] = [];
+  const zs: number[] = [];
+  for (let i = 0; i < position.count; i += 1) {
+    let w = 0;
+    for (let k = 0; k < 4; k += 1)
+      if (counted.has(index.getComponent(i, k))) w += weight.getComponent(i, k);
+    if (w < minWeight) continue;
+    VERTEX.fromBufferAttribute(position, i);
+    mesh.applyBoneTransform(i, VERTEX).applyMatrix4(TO_ROOT);
+    xs.push(VERTEX.x);
+    ys.push(VERTEX.y);
+    zs.push(VERTEX.z);
+  }
+  if (xs.length < 20) return null;
+  return { xs, ys, zs, jointAt, bindTurn };
+}
 
 /**
  * Where this raccoon's head really is, read off the vertices its head bone
@@ -330,47 +415,14 @@ export function headFit(root: Object3D, joint: Object3D): HeadFit | null {
   if (mesh === null) return null;
   const known = headCache.get(mesh.geometry);
   if (known !== undefined) return known;
-
-  const bone = mesh.skeleton.bones.indexOf(joint as (typeof mesh.skeleton.bones)[number]);
-  const position = mesh.geometry.getAttribute('position');
-  const index = mesh.geometry.getAttribute('skinIndex');
-  const weight = mesh.geometry.getAttribute('skinWeight');
-  if (bone < 0 || position === undefined || index === undefined || weight === undefined) {
+  const cloud = boneCloud(mesh, root, joint, HEAD_WEIGHT);
+  if (cloud === null) {
     headCache.set(mesh.geometry, null);
     return null;
   }
-  /*
-   * Measured in the pose the raccoon is standing in now, not the bind pose:
-   * the head vertices are skinned by the skeleton as it is, and the joint's
-   * turn is read off the same skeleton, so the offsets and the turn agree by
-   * construction whatever the rigger's bind matrices say.
-   */
-  root.updateMatrixWorld(true);
-  TO_ROOT.copy(root.matrixWorld).invert().multiply(mesh.matrixWorld);
-  LOCAL.copy(root.matrixWorld).invert().multiply(joint.matrixWorld);
-  const bindTurn = new Quaternion();
-  LOCAL.decompose(JOINT_AT, bindTurn, SCALE);
-
-  const xs: number[] = [];
-  const ys: number[] = [];
-  const zs: number[] = [];
-  for (let i = 0; i < position.count; i += 1) {
-    let w = 0;
-    for (let k = 0; k < 4; k += 1)
-      if (index.getComponent(i, k) === bone) w += weight.getComponent(i, k);
-    if (w < HEAD_WEIGHT) continue;
-    VERTEX.fromBufferAttribute(position, i);
-    mesh.applyBoneTransform(i, VERTEX).applyMatrix4(TO_ROOT);
-    xs.push(VERTEX.x);
-    ys.push(VERTEX.y);
-    zs.push(VERTEX.z);
-  }
-  if (xs.length < 20) {
-    headCache.set(mesh.geometry, null);
-    return null;
-  }
+  const { xs, ys, zs, jointAt, bindTurn } = cloud;
   const crown = quantile([...ys], 0.97);
-  const base = JOINT_AT.y;
+  const base = jointAt.y;
   const tall = Math.max(0.05, crown - base);
   const centreX = (quantile([...xs], 0.05) + quantile([...xs], 0.95)) / 2;
   const centreZ = (quantile([...zs], 0.05) + quantile([...zs], 0.95)) / 2;
@@ -393,8 +445,8 @@ export function headFit(root: Object3D, joint: Object3D): HeadFit | null {
   const scale =
     (Number.isFinite(width) && width > 0 ? width : REFERENCE_HEAD_WIDTH) / REFERENCE_HEAD_WIDTH;
   const fit: HeadFit = {
-    top: [centreX - JOINT_AT.x, crown - tall * HAT_SINK - base, centreZ - JOINT_AT.z],
-    eyes: [centreX - JOINT_AT.x, eyeY - base, front - JOINT_AT.z],
+    top: [centreX - jointAt.x, crown - tall * HAT_SINK - base, centreZ - jointAt.z],
+    eyes: [centreX - jointAt.x, eyeY - base, front - jointAt.z],
     scale: Math.min(2.5, Math.max(0.6, scale)),
     bindTurn,
   };
@@ -402,19 +454,114 @@ export function headFit(root: Object3D, joint: Object3D): HeadFit | null {
   return fit;
 }
 
+/** How much of a skin weight makes a vertex part of the torso. */
+const BACK_WEIGHT = 0.35;
+/**
+ * The bones the trunk's skin is actually on.
+ *
+ * Read off the rigs rather than assumed: `mixamorigSpine` carries about a
+ * thousand vertices on these models and `mixamorigSpine2`, which the socket
+ * hangs from, carries almost none. Spelt both ways, as everywhere else here,
+ * because glTF cannot hold the colon.
+ */
+const TRUNK_BONES: readonly string[] = [
+  'mixamorigSpine',
+  'mixamorig:Spine',
+  'mixamorigSpine1',
+  'mixamorig:Spine1',
+  'mixamorigSpine2',
+  'mixamorig:Spine2',
+  'Spine',
+  'Spine1',
+  'Spine2',
+  'spine',
+  'chest',
+];
+/**
+ * The width across the back that the bags in `garmentShapes.ts` were drawn
+ * at scale 1 for.
+ *
+ * Measured, not guessed: the trunk of all eighteen rigged raccoons on the
+ * grid (`?weargrid=backpack-day`) runs from 0.29 m across the Caretaker to
+ * 0.56 m across the Boss, and this is the middle of that. So the median
+ * raccoon wears the bag at the size it was drawn, the broad ones wear a
+ * bigger one, and nobody carries a pack wider than their own back.
+ */
+const REFERENCE_BACK_WIDTH = 0.42;
+
+export interface BackFit {
+  /**
+   * From the chest joint to the outside of the raccoon's back, at the height
+   * a pack rides, in the character's space.
+   */
+  readonly offset: Vec3;
+  /** How much wider than the drawn-for back this one is: scales the bag. */
+  readonly scale: number;
+  /** The chest joint's turn in the pose this was measured in. See `HeadFit`. */
+  readonly bindTurn: Quaternion;
+}
+
+const backCache = new WeakMap<object, BackFit | null>();
+
+/**
+ * Where this raccoon's back really is, read off the vertices its chest bone
+ * carries.
+ *
+ * The same argument as `headFit`, and the same instrument. A pack hung at a
+ * fixed distance behind the chest joint floats off the Boss, whose fur
+ * stands proud of him, and buries itself in the Caretaker, who is slimmer
+ * than the joint suggests — and nineteen raccoons is too many to tune by
+ * hand. So the rear surface is measured, posed, once per model, and the bag
+ * is built to grow backwards from it.
+ *
+ * `Box3.setFromObject` would answer a different question: it reads the
+ * geometry box of the **unposed** mesh and can carry a scale of its own.
+ */
+export function backFit(root: Object3D, joint: Object3D): BackFit | null {
+  const mesh = firstSkinned(root);
+  if (mesh === null) return null;
+  const known = backCache.get(mesh.geometry);
+  if (known !== undefined) return known;
+  const cloud = boneCloud(mesh, root, joint, BACK_WEIGHT, TRUNK_BONES);
+  if (cloud === null) {
+    backCache.set(mesh.geometry, null);
+    return null;
+  }
+  const { xs, ys, zs, jointAt, bindTurn } = cloud;
+  /* The rearmost skin, not the single furthest vertex: one stray hair would
+     hang the pack in the air behind him. */
+  const back = quantile([...zs], 0.04);
+  const centreX = (quantile([...xs], 0.05) + quantile([...xs], 0.95)) / 2;
+  /* Where a pack rides: the middle of what the chest bone carries. */
+  const midY = (quantile([...ys], 0.1) + quantile([...ys], 0.9)) / 2;
+  const width = quantile([...xs], 0.95) - quantile([...xs], 0.05);
+  const scale =
+    (Number.isFinite(width) && width > 0 ? width : REFERENCE_BACK_WIDTH) / REFERENCE_BACK_WIDTH;
+  const fit: BackFit = {
+    offset: [centreX - jointAt.x, midY - jointAt.y, back - jointAt.z],
+    scale: Math.min(2.5, Math.max(0.6, scale)),
+    bindTurn,
+  };
+  backCache.set(mesh.geometry, fit);
+  return fit;
+}
+
 const TURNED = new Quaternion();
 const SHIFT = new Vector3();
 
 /**
- * Hang a head or face thing on a measured head: at the head joint, turned by
- * however far the head has turned since it was measured, with the measured
+ * Hang a measured thing on the joint it was measured against: at the joint,
+ * turned by however far that joint has turned since, with the measured
  * offset turned the same way.
+ *
+ * It is what keeps shades on a face that looks round and a pack on a back
+ * that leans into a walk.
  */
-export function followHead(
+export function followFit(
   joint: Object3D,
   root: Object3D,
   piece: Object3D,
-  fit: HeadFit,
+  fit: { readonly bindTurn: Quaternion },
   offset: Vector3,
 ): void {
   joint.updateWorldMatrix(true, false);

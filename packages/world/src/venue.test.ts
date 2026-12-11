@@ -12,6 +12,7 @@ import {
   VENUES,
   catalogueItem,
   shutLine,
+  slotFor,
   venueById,
   venueStock,
   venueStockLines,
@@ -112,6 +113,36 @@ describe('a venue stocks from the one catalogue', () => {
     const dearest = (shop: VenueDef): number =>
       venueStock(shop).reduce((high, item) => Math.max(high, item.price), 0);
     expect(dearest(SHOWROOM)).toBeGreaterThan(dearest(CORNER) * 4);
+  });
+});
+
+describe('everything a raccoon can wear, somebody sells', () => {
+  /*
+   * The customisation route is only a route if the first step exists. Every
+   * accessory shelf in the city takes the cheap end of its drawer, so three
+   * modelled, wearable things — a backpack, a shoulder bag, a pair of
+   * glasses — were in the catalogue and in no venue's stock at any hour.
+   */
+  const SOLD_SOMEWHERE = [
+    'backpack-day',
+    'shoulder-bag',
+    'tote-bag',
+    'round-glasses',
+    'dark-sunglasses',
+    'baseball-cap',
+  ];
+
+  it('puts the bags, the frames and a cap on a counter', () => {
+    for (const id of SOLD_SOMEWHERE) {
+      const stocked = VENUES.filter((one) => venueStocks(one, id)).map((one) => one.id);
+      expect(stocked, `${id} is wearable and nobody sells it`).not.toHaveLength(0);
+    }
+  });
+
+  it('sells a bag out of the one catalogue, under the catalogue name', () => {
+    const stall = venue('clothing-stall');
+    const pack = venueStock(stall).find((item) => item.id === 'backpack-day');
+    expect(pack?.name).toBe(catalogueItem('backpack-day')?.name);
   });
 });
 
@@ -226,6 +257,28 @@ describe('standing at a counter and buying from it', () => {
     expect(done.holdings.inventory.items.length).toBe(1);
     expect(done.holdings.wallet.balanceMinor).toBeLessThan(before.wallet.balanceMinor);
     expect(done.leftMinor).toBe(done.holdings.wallet.balanceMinor);
+  });
+
+  it('buys the backpack off the stall and leaves it owned and wearable', () => {
+    /*
+     * The whole first half of the customisation route in one call: the
+     * money leaves, the line arrives, and what arrives is the thing the
+     * wardrobe will put on the raccoon's back.
+     */
+    const stall = venue('clothing-stall');
+    const done = buyAtVenue(holdings(), {
+      venue: stall,
+      stock: venueStockLines(stall),
+      itemId: 'backpack-day',
+      count: 1,
+      at: AT(9),
+      carrying: 0,
+    });
+    expect(done.ok, 'the stall would not sell a backpack').toBe(true);
+    if (!done.ok) return;
+    const bought = done.holdings.inventory.items[0];
+    expect(bought?.itemId).toBe('backpack-day');
+    expect(slotFor('backpack-day')).toBe('back');
   });
 
   it('refuses at a shut door, and says when it opens', () => {

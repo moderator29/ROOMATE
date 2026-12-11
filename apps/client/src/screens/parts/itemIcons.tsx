@@ -147,7 +147,15 @@ export function ThingIcon({
   const shelf = getShopItem(itemId);
   if (shelf !== undefined) return <ItemIcon icon={shelf.icon} size={size} />;
   const listed = catalogueItem(itemId);
-  const Glyph = listed === undefined ? Package : CATEGORY_GLYPH[listed.category];
+  /* The accessory drawer holds frames, chains and bags alike, so where the
+     category cannot tell them apart the slot does: a backpack drawn as a
+     pair of glasses is a tile a player has to read twice. */
+  const Glyph =
+    listed === undefined
+      ? Package
+      : listed.wearSlot === 'back'
+        ? Backpack
+        : CATEGORY_GLYPH[listed.category];
   return <Glyph size={size} strokeWidth={2.2} />;
 }
 

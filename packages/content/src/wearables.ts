@@ -21,7 +21,7 @@
 import { SHOP_ITEMS } from './shop.js';
 
 /** Where a worn thing sits. One item per slot: putting one on takes the last one off. */
-export type WearSlot = 'head' | 'face' | 'neck' | 'body' | 'legs' | 'hands' | 'feet';
+export type WearSlot = 'head' | 'face' | 'neck' | 'body' | 'back' | 'legs' | 'hands' | 'feet';
 
 /** Every slot, in the order a wardrobe screen should list them: top down. */
 export const WEAR_SLOTS: readonly WearSlot[] = [
@@ -29,6 +29,7 @@ export const WEAR_SLOTS: readonly WearSlot[] = [
   'face',
   'neck',
   'body',
+  'back',
   'legs',
   'hands',
   'feet',
@@ -40,6 +41,7 @@ export const SLOT_LABEL: Readonly<Record<WearSlot, string>> = {
   face: 'Face',
   neck: 'Neck',
   body: 'Body',
+  back: 'Back',
   legs: 'Legs',
   hands: 'Hands',
   feet: 'Feet',
@@ -51,6 +53,7 @@ export const SLOT_EMPTY: Readonly<Record<WearSlot, string>> = {
   face: 'Nothing on your face',
   neck: 'Nothing round your neck',
   body: 'Nothing over your fur',
+  back: 'Nothing on your back',
   legs: 'Nothing on your legs',
   hands: 'Bare paws',
   feet: 'Barefoot',
@@ -67,6 +70,12 @@ export const SLOT_SOCKET: Readonly<Record<WearSlot, string>> = {
   face: 'eyes',
   neck: 'neck',
   body: 'chest',
+  /*
+   * A bag rides the spine rather than the shoulders: the rigs carry no
+   * shoulder joint a strap could hang from, and the spine is what leans when
+   * a raccoon walks, which is the movement a pack on the back has to take.
+   */
+  back: 'back',
   legs: 'hips',
   hands: 'hand-right',
   feet: 'feet',

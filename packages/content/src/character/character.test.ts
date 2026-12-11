@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BUILD_RANGE, clampBuild } from '../characters.js';
+import { BUILD_RANGE, CHARACTERS, clampBuild } from '../characters.js';
 import { slotFor } from '../buyables.js';
 import { BUILD_PRESETS, DEFAULT_BUILD_PRESET_ID, buildPresetFor } from './builds.js';
 import { RACCOON_NAMES } from './names.js';
@@ -86,6 +86,25 @@ describe('the accessories a raccoon wears at once', () => {
 
   it('ignores an id no row holds', () => {
     expect(toggleAccessory(['gold-chain'], 'a-hat-we-deleted')).toEqual(['gold-chain']);
+  });
+});
+
+describe('whose face already has glasses on it', () => {
+  /*
+   * `ownEyewear` cannot be derived from anything: it is a fact about the
+   * art, checked by eye against the rendered portraits in
+   * `apps/client/public/assets/portraits/<id>-head.png`. Two of the cast
+   * have no frames anywhere on them, and everybody else does — which is
+   * why a shop pair is drawn on so few of them.
+   *
+   * So this is a record of that check rather than a derivation of it: flip
+   * a flag without opening the portrait and this fails and says so. The
+   * Bill-Payer and the Landlord were both marked false while wearing their
+   * own frames, and every pair of glasses sold to them sat on their brow.
+   */
+  it('is the two raccoons whose portraits show none', () => {
+    const bare = CHARACTERS.filter((one) => !one.ownEyewear).map((one) => one.id);
+    expect([...bare].sort()).toEqual(['meterreader', 'rider']);
   });
 });
 

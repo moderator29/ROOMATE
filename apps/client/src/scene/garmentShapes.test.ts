@@ -8,15 +8,50 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import { ALL_GARMENTS, GARMENT_FIT } from '@roomate/content';
+import { ALL_GARMENTS, GARMENT_FIT, type GarmentCut } from '@roomate/content';
 import { DRAWN_CUTS, garmentGeometry } from './garmentShapes.ts';
 
 /** Triangles in one garment. Chunky low-poly, in the flat's own language. */
 const TRIANGLE_BUDGET = 900;
 
+/** The fifteen on `docs/refs/props/sheet-11-wearables.png`, by name. */
+const SHEET_CUTS: readonly GarmentCut[] = [
+  'tee',
+  'hooded',
+  'jumper',
+  'jacket',
+  'raincoat',
+  'puffer',
+  'overalls',
+  'apron',
+  'vest',
+  'shorts',
+  'trousers',
+  'joggers',
+  'peakedCap',
+  'bobbleHat',
+  'scarf',
+];
+
+/** What the accessory sheets of 10 December added: bags, frames, a brim. */
+const ACCESSORY_CUTS: readonly GarmentCut[] = [
+  'backpack',
+  'crossbody',
+  'tote',
+  'glasses',
+  'shades',
+  'goggles',
+  'brimHat',
+  'softHat',
+  'visor',
+  'helmet',
+  'crown',
+];
+
 describe('garment geometry', () => {
-  it('draws all fifteen cuts on the sheet', () => {
-    expect(DRAWN_CUTS).toHaveLength(15);
+  it('draws all fifteen cuts on the sheet, and the accessory sheets as well', () => {
+    for (const cut of [...SHEET_CUTS, ...ACCESSORY_CUTS]) expect(DRAWN_CUTS, cut).toContain(cut);
+    expect(DRAWN_CUTS).toHaveLength(SHEET_CUTS.length + ACCESSORY_CUTS.length);
   });
 
   it('gives every garment in the catalogue a cut that exists', () => {

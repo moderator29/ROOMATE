@@ -51,7 +51,24 @@ export type GarmentCut =
   | 'joggers'
   | 'peakedCap'
   | 'bobbleHat'
-  | 'scarf';
+  | 'brimHat'
+  | 'softHat'
+  | 'visor'
+  | 'helmet'
+  | 'crown'
+  | 'scarf'
+  /*
+   * The accessory sheets of 10 December, which are not clothes and are not a
+   * second catalogue either: a cut is a shape, so a bag and a pair of frames
+   * are cuts like any other. `docs/refs/accessories/2026-12-10-bags.png` and
+   * `2026-12-10-glasses-and-eyewear.png`.
+   */
+  | 'backpack'
+  | 'crossbody'
+  | 'tote'
+  | 'glasses'
+  | 'shades'
+  | 'goggles';
 
 export interface GarmentDef {
   /** The catalogue item this is. Garments are not a second catalogue. */
@@ -256,8 +273,9 @@ export const GARMENT_ALIKES: readonly GarmentDef[] = [
     trim: PROPS.rail,
   },
   {
+    /* A brim right round and no bobble: the bucket hat was drawn with one. */
     itemId: 'bucket-hat',
-    cut: 'bobbleHat',
+    cut: 'brimHat',
     slot: 'head',
     colour: PROPS.rug,
     trim: PROPS.rug,
@@ -299,8 +317,125 @@ export const GARMENT_ALIKES: readonly GarmentDef[] = [
   { itemId: 'poncho-wrap', cut: 'raincoat', slot: 'body', colour: PROPS.cork, trim: PROPS.rug },
 ];
 
+/**
+ * The accessory sheets of 10 December, in cuts of their own.
+ *
+ * What is matched, in two lines, as `CLAUDE.md` §5 asks:
+ *
+ * 1. `2026-12-10-bags.png` — a soft chunky box with a flat front pocket, two
+ *    fat shoulder straps and a grab loop on top, with the zip pulls and
+ *    buckles picked out in a second colour. The sheet's black pack with gold
+ *    hardware (row one) and its olive utility pack (row two) are the two it
+ *    is built from.
+ * 2. `2026-12-10-glasses-and-eyewear.png` — one soft rounded frame with a
+ *    bridge and two arms, the lens tint doing the work between a reading
+ *    pair, a dark pair and a mirrored pair.
+ *
+ * What is deliberately **not** taken from the bags sheet: the crown, star,
+ * bunny face, paw print, heart and skull patches. Those are prints, and no
+ * garment in ROOMATE carries one (`CLAUDE.md` §5, §6, and the rule at the
+ * top of this file).
+ */
+export const ACCESSORY_PIECES: readonly GarmentDef[] = [
+  /* Bags. The dark pack with gold hardware, the tan satchel, the canvas tote. */
+  {
+    itemId: 'backpack-day',
+    cut: 'backpack',
+    slot: 'back',
+    colour: PROPS.charcoal,
+    trim: PROPS.gold,
+  },
+  {
+    itemId: 'shoulder-bag',
+    cut: 'crossbody',
+    slot: 'back',
+    colour: PALETTE.woodWarm,
+    trim: PROPS.gold,
+  },
+  { itemId: 'tote-bag', cut: 'tote', slot: 'back', colour: PROPS.linen, trim: PROPS.leafDeep },
+  /* Eyewear: one frame, four tints. */
+  {
+    itemId: 'reading-glasses',
+    cut: 'glasses',
+    slot: 'face',
+    colour: PROPS.charcoal,
+    trim: PROPS.glass,
+  },
+  {
+    itemId: 'round-glasses',
+    cut: 'glasses',
+    slot: 'face',
+    colour: PALETTE.woodWarm,
+    trim: PROPS.glass,
+  },
+  {
+    itemId: 'square-glasses',
+    cut: 'glasses',
+    slot: 'face',
+    colour: PROPS.rail,
+    trim: PROPS.glass,
+  },
+  {
+    itemId: 'dark-sunglasses',
+    cut: 'shades',
+    slot: 'face',
+    colour: PROPS.charcoal,
+    trim: PROPS.screen,
+  },
+  {
+    itemId: 'mirror-shades',
+    cut: 'shades',
+    slot: 'face',
+    colour: PROPS.steel,
+    trim: PROPS.sky,
+  },
+  {
+    itemId: 'sport-goggles',
+    cut: 'goggles',
+    slot: 'face',
+    colour: PROPS.rail,
+    trim: PROPS.water,
+  },
+  /*
+   * The rest of `2026-12-10-hats-and-headwear.png`. Every one of these was
+   * on the shelves and drawn on a raccoon's head as a plain wooden block,
+   * because no cut on the clothing sheet could carry it: a brim right round
+   * is not a peak over the brow, a visor has no crown at all, and a helmet
+   * is not a bobble hat.
+   */
+  { itemId: 'straw-hat', cut: 'brimHat', slot: 'head', colour: PROPS.rug, trim: PALETTE.woodWarm },
+  {
+    itemId: 'wide-brim-hat',
+    cut: 'brimHat',
+    slot: 'head',
+    colour: PALETTE.shadow,
+    trim: PROPS.linen,
+  },
+  { itemId: 'head-wrap', cut: 'softHat', slot: 'head', colour: PROPS.cushion, trim: PROPS.rug },
+  {
+    itemId: 'bandana-tie',
+    cut: 'softHat',
+    slot: 'head',
+    colour: PROPS.linenBlue,
+    trim: PALETTE.trimWhite,
+  },
+  { itemId: 'visor-cap', cut: 'visor', slot: 'head', colour: PROPS.leaf, trim: PALETTE.trimWhite },
+  {
+    itemId: 'cycle-helmet',
+    cut: 'helmet',
+    slot: 'head',
+    colour: PROPS.linenDeep,
+    trim: PALETTE.trimWhite,
+  },
+  { itemId: 'party-crown', cut: 'crown', slot: 'head', colour: PROPS.gold, trim: PROPS.gold },
+];
+
 /** Everything with a shape, the sheet's fifteen first. */
-export const ALL_GARMENTS: readonly GarmentDef[] = [...GARMENTS, ...GARMENT_ALIKES];
+export const ALL_GARMENTS: readonly GarmentDef[] = [
+  ...GARMENTS,
+  ...GARMENT_ALIKES,
+  ...ACCESSORY_PIECES,
+];
 
 /**
  * How big a garment is on a raccoon, in metres.
@@ -334,6 +469,44 @@ export const GARMENT_FIT = {
   hat: { radius: 0.2, sink: 0.075, peak: 0.17 },
   /** The ring of a scarf and the tails that hang off it. */
   scarf: { radius: 0.15, thickness: 0.078, tail: 0.16 },
+  /**
+   * A bag, as `docs/refs/accessories/2026-12-10-bags.png` draws one.
+   *
+   * The sheet's packs are chunky and nearly as wide as the body that carries
+   * them, with a soft front pocket, two fat straps and a grab loop on top.
+   * Measured against the torso in `body` above: a pack about three fifths of
+   * the chest's width, two thirds of its height, and shallow enough that a
+   * raccoon seen from the side is still a raccoon.
+   */
+  bag: {
+    halfWidth: 0.15,
+    halfHeight: 0.17,
+    depth: 0.16,
+    /** The front pocket panel, as a share of the body it sits on. */
+    pocket: 0.62,
+    /** A shoulder strap, and the crossbody band round the chest. */
+    strap: 0.05,
+    /** How thick the grab loop and the buckles read at the game camera. */
+    hardware: 0.016,
+  },
+  /**
+   * Frames, from `docs/refs/accessories/2026-12-10-glasses-and-eyewear.png`.
+   *
+   * One shape carries every tint, which is what the sheet's own fifteen
+   * pairs are: the same frame in another colour with another lens behind it.
+   * Sized to the face the head measurement hands back, so a wide head gets
+   * wide frames rather than a pair that stops at its cheeks.
+   */
+  glasses: {
+    /** Half the width across both lenses: the frame's full reach. */
+    halfWidth: 0.105,
+    lens: 0.042,
+    /** How far out from the face the lens sits, and how thick the rim is. */
+    stand: 0.014,
+    rim: 0.012,
+    /** The arm down each side of the head. */
+    arm: 0.1,
+  },
 } as const;
 
 /** What a garment looks like, or undefined when nothing has drawn it yet. */

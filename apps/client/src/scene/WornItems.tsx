@@ -53,11 +53,13 @@ import {
   type WearSlot,
 } from '@roomate/content';
 import {
+  backFit,
   characterFit,
-  followHead,
+  followFit,
   followJoint,
   headFit,
   mountFor,
+  type BackFit,
   type HeadFit,
   type SocketMount,
 } from './wearSockets.ts';
@@ -258,11 +260,11 @@ function Garment({ itemId }: { readonly itemId: string }): React.JSX.Element {
   if (garment === undefined) return <Unknown />;
   const built = garmentGeometry(garment.cut);
   /*
-   * A coat and a pair of trousers change the shape on the floor, so they
-   * cast; a cap and a scarf do not, and in a shadowed scene each mesh that
-   * casts is drawn a second time. See `Part`.
+   * A coat, a pair of trousers and a pack on the back change the shape on
+   * the floor, so they cast; a cap and a scarf do not, and in a shadowed
+   * scene each mesh that casts is drawn a second time. See `Part`.
    */
-  const shadow = garment.slot === 'body' || garment.slot === 'legs';
+  const shadow = garment.slot === 'body' || garment.slot === 'legs' || garment.slot === 'back';
   return (
     <group>
       <mesh geometry={built.main} material={matte(garment.colour)} castShadow={shadow} />
@@ -334,7 +336,10 @@ function WornPiece({ itemId, slot, root }: PieceProps): React.JSX.Element {
   const fit = useRef(1);
   /* Head and face things sit on this raccoon's own measured head, not a fixed lift. */
   const head = useRef<HeadFit | null>(null);
+  /* And a bag sits on his own measured back, for the same reason. */
+  const back = useRef<BackFit | null>(null);
   const onHead = socket === 'head-top' || socket === 'eyes';
+  const onBack = socket === 'back';
   const since = useRef(99);
   const away = useRef(new Vector3());
 
@@ -349,10 +354,19 @@ function WornPiece({ itemId, slot, root }: PieceProps): React.JSX.Element {
       if (mount.current.joint === null) mount.current = mountFor(root, socket);
       const joint = mount.current.joint;
       head.current = onHead && joint !== null ? headFit(root, joint) : null;
+      back.current = onBack && joint !== null ? backFit(root, joint) : null;
       if (head.current !== null) piece.scale.setScalar(head.current.scale);
+      if (back.current !== null) piece.scale.setScalar(back.current.scale);
     }
+    /* The joint's own measurement, when one could be taken: a head for a cap
+       or a pair of shades, a back for a bag. */
+    const fitted: HeadFit | BackFit | null = head.current ?? back.current;
     const measured =
-      head.current === null ? null : socket === 'eyes' ? head.current.eyes : head.current.top;
+      head.current !== null
+        ? socket === 'eyes'
+          ? head.current.eyes
+          : head.current.top
+        : (back.current?.offset ?? null);
     const offset =
       measured === null
         ? away.current.set(...mount.current.offset).multiplyScalar(fit.current)
@@ -372,8 +386,8 @@ function WornPiece({ itemId, slot, root }: PieceProps): React.JSX.Element {
       piece.position.copy(offset);
       return;
     }
-    if (head.current !== null) {
-      followHead(mount.current.joint, root, piece, head.current, offset);
+    if (fitted !== null) {
+      followFit(mount.current.joint, root, piece, fitted, offset);
       return;
     }
     followJoint(

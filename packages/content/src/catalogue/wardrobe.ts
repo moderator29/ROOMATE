@@ -135,9 +135,16 @@ export const ACCESSORY: readonly CatalogueItem[] = [
   item('smart-band', 'Fitness band', 'accessory', 390, 'Counts steps. Judges quietly.', { wearSlot: 'hands' }),
   item('beaded-bracelet', 'Bracelet', 'accessory', 110, 'Picked up somewhere. Never taken off.', { wearSlot: 'hands' }),
   item('umbrella-folding', 'Umbrella', 'accessory', 120, 'Half broken, fully committed.', { wearSlot: 'hands' }),
-  item('tote-bag', 'Tote bag', 'accessory', 95, 'Holds more than it should.', { wearSlot: 'hands' }),
-  item('backpack-day', 'Backpack', 'accessory', 340, 'Everything you own, briefly.', { wearSlot: 'hands' }),
-  item('shoulder-bag', 'Shoulder bag', 'accessory', 420, 'Smart enough for work.', { wearSlot: 'hands' }),
+  /*
+   * Bags go on the back, not in a paw. They were filed under `hands` while
+   * the rig had nowhere else to put them, which put a backpack in the same
+   * slot as the washing-up gloves and hung it off the right wrist. The
+   * `back` socket is what `docs/refs/accessories/2026-12-10-bags.png` asks
+   * for, and a bag worn there leaves the paws free for an umbrella.
+   */
+  item('tote-bag', 'Tote bag', 'accessory', 95, 'Holds more than it should.', { wearSlot: 'back' }),
+  item('backpack-day', 'Backpack', 'accessory', 340, 'Everything you own, briefly.', { wearSlot: 'back' }),
+  item('shoulder-bag', 'Shoulder bag', 'accessory', 420, 'Smart enough for work.', { wearSlot: 'back' }),
 ];
 
 export const WARDROBE: readonly CatalogueItem[] = [

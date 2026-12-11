@@ -11,7 +11,8 @@ describe('what is drawn of an outfit', () => {
   });
 
   it('draws it on one who has none', () => {
-    const drawn = drawnWear(outfit, 'billpayer').map((entry) => entry.slot);
+    /* The Delivery Rider: a helmet and no frames anywhere in his art. */
+    const drawn = drawnWear(outfit, 'rider').map((entry) => entry.slot);
     expect(drawn).toContain('face');
     expect(drawn).toContain('head');
   });

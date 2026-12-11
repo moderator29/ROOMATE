@@ -30,6 +30,7 @@
 
 import {
   BoxGeometry,
+  ConeGeometry,
   CylinderGeometry,
   SphereGeometry,
   TorusGeometry,
@@ -97,6 +98,8 @@ const S = GARMENT_FIT.sleeve;
 const L = GARMENT_FIT.leg;
 const H = GARMENT_FIT.hat;
 const SC = GARMENT_FIT.scarf;
+const BG = GARMENT_FIT.bag;
+const G = GARMENT_FIT.glasses;
 const TRIM = GARMENT_FIT.trimDepth;
 
 /**
@@ -188,6 +191,85 @@ function band(halfHeight: number, shellHalfHeight: number, grow: number, y: numb
   hoop.scale(1, 1, rz / rx);
   hoop.translate(0, y, 0);
   return hoop;
+}
+
+/**
+ * A strap over each shoulder.
+ *
+ * Half a ring, flattened: it leaves the top of the pack, goes over the
+ * shoulder and down the front, and the half of the arc that would be buried
+ * in the fur is simply never drawn. A full ring stood up off the shoulders
+ * like a pair of ears — see the grid shot from behind.
+ */
+function straps(): BufferGeometry[] {
+  const reach = B.halfDepth * 0.82;
+  return [-1, 1].map((side) => {
+    const arc = new TorusGeometry(reach, BG.strap * 0.46, 5, 10, Math.PI);
+    /* Flattened, so it follows the shoulder instead of hooping over it. */
+    arc.scale(1, 0.46, 1);
+    arc.rotateY(Math.PI / 2);
+    arc.translate(side * BG.halfWidth * 0.66, BG.halfHeight * 0.62, reach * 0.86);
+    return arc;
+  });
+}
+
+/** The rounded top or bottom of a pack: half a ball, squashed to the box. */
+function lid(y: number, up = 1): BufferGeometry {
+  const cap = new SphereGeometry(BG.halfWidth, SEG.round, SEG.dome, 0, Math.PI * 2, 0, Math.PI / 2);
+  cap.scale(1, 0.55 * up, BG.depth / (BG.halfWidth * 2));
+  cap.translate(0, y, -BG.depth / 2);
+  return cap;
+}
+
+/** The band of a crossbody bag, from one shoulder to the opposite hip. */
+function sash(): BufferGeometry {
+  return ring(B.halfWidth * 1.02, BG.strap * 0.42, [0, BG.halfHeight * 0.2, B.halfDepth], [
+    Math.PI / 2,
+    0,
+    0.62,
+  ]);
+}
+
+/**
+ * One handle of a tote: an arc up off the bag, not a hoop.
+ *
+ * A full ring drew two green circles standing a hand above the shoulder —
+ * see the grid shot from behind. Half an arc, leaning towards the raccoon,
+ * is what a carried handle looks like.
+ */
+function handle(x: number): BufferGeometry {
+  const arc = new TorusGeometry(BG.halfHeight * 0.58, BG.strap * 0.26, 5, 8, Math.PI);
+  arc.scale(1, 0.72, 1);
+  arc.rotateY(Math.PI / 2);
+  arc.rotateZ(0.12);
+  /* The ends meet the top of the bag; higher up they floated off it. */
+  arc.translate(x, -BG.halfHeight * 0.02, -BG.depth * 0.25);
+  return arc;
+}
+
+/** Two rims and the bridge between them: every pair of frames on the sheet. */
+function frame(lensRadius: number, thickness: number): BufferGeometry[] {
+  return [
+    ring(lensRadius, thickness, [-G.halfWidth * 0.52, 0, G.stand], [0, 0, 0]),
+    ring(lensRadius, thickness, [G.halfWidth * 0.52, 0, G.stand], [0, 0, 0]),
+    slab(G.halfWidth * 0.34, thickness, thickness, [0, 0, G.stand]),
+  ];
+}
+
+/** An arm down each side of the head, back towards the ear. */
+function arms(): BufferGeometry[] {
+  return [-1, 1].map((side) =>
+    slab(G.rim, G.rim, G.arm, [side * G.halfWidth, 0, G.stand - G.arm * 0.5], [0, side * 0.12, 0]),
+  );
+}
+
+/** The glass itself, a disc inside the rim. */
+function lens(side: number, radius: number): BufferGeometry {
+  return tube(radius * 0.94, G.rim * 0.5, [side * G.halfWidth * 0.52, 0, G.stand], [
+    Math.PI / 2,
+    0,
+    0,
+  ]);
 }
 
 /** A leg either side, from the waist down. */
@@ -390,6 +472,199 @@ const CUTS: Readonly<Record<GarmentCut, () => CutParts>> = {
       dome(H.radius * 0.26, [0, -H.sink + H.radius * 0.9, 0], true),
     ],
     trim: [],
+  }),
+  /*
+   * A soft brim right round: the bucket hat, the straw hat, the sun hat.
+   * A crown slightly flattened, a brim that dips a little at the front the
+   * way the sheet's own do, and a band where the two meet.
+   */
+  brimHat: () => ({
+    main: [
+      dome(H.radius * 0.92, [0, -H.sink, 0]),
+      at(
+        new CylinderGeometry(H.radius * 1.45, H.radius * 1.5, 0.022, SEG.round, 1),
+        [0, -H.sink + 0.012, 0.01],
+        [-0.1, 0, 0],
+      ),
+    ],
+    /* The band sits where the crown meets the brim; higher up it read as a
+       handle over the top of the hat. */
+    trim: [ring(H.radius * 0.9, 0.02, [0, -H.sink + 0.016, 0])],
+  }),
+  /* A cloth wrapped round the head and knotted at the back. No bobble. */
+  softHat: () => ({
+    main: [
+      at(
+        new SphereGeometry(H.radius * 0.94, SEG.round, SEG.dome, 0, Math.PI * 2, 0, Math.PI / 2),
+        [0, -H.sink - 0.012, 0],
+      ).scale(1, 0.82, 1),
+    ],
+    trim: [
+      dome(H.radius * 0.3, [0, -H.sink + 0.01, -H.radius * 0.88], true),
+      ring(H.radius * 0.92, 0.024, [0, -H.sink + 0.012, 0]),
+    ],
+  }),
+  /* All brim, no top: a band round the head and a peak over the brow. */
+  visor: () => ({
+    main: [ring(H.radius * 0.9, 0.028, [0, -H.sink + 0.04, 0])],
+    trim: [
+      slab(
+        H.radius * 1.45,
+        0.022,
+        H.peak,
+        [0, -H.sink + 0.042, H.radius * 0.62 + H.peak * 0.42],
+        [-0.16, 0, 0],
+      ),
+    ],
+  }),
+  /* A hard shell with a strap under the chin and two vents along the top. */
+  helmet: () => ({
+    main: [
+      dome(H.radius * 1.03, [0, -H.sink - 0.01, 0]),
+      ring(H.radius * 0.92, 0.014, [0, -H.sink - 0.02, 0], [0, 0, 0]),
+    ],
+    trim: [
+      slab(0.03, 0.02, H.radius * 1.3, [-H.radius * 0.3, -H.sink + H.radius * 0.9, 0]),
+      slab(0.03, 0.02, H.radius * 1.3, [H.radius * 0.3, -H.sink + H.radius * 0.9, 0]),
+    ],
+  }),
+  /* A paper crown: a band and five points. One colour, so one mesh. */
+  crown: () => {
+    const band = H.radius * 0.92;
+    const points = [0, 1, 2, 3, 4].map((i) => {
+      const turn = (i / 5) * Math.PI * 2;
+      return at(new ConeGeometry(0.03, 0.08, 4), [
+        Math.sin(turn) * band,
+        -H.sink + 0.1,
+        Math.cos(turn) * band,
+      ]);
+    });
+    return {
+      main: [
+        at(new CylinderGeometry(band, band, 0.07, SEG.round, 1, true), [0, -H.sink + 0.03, 0]),
+        ...points,
+      ],
+      trim: [],
+    };
+  },
+  /*
+   * The bags, built where the back socket puts them: the origin is the
+   * raccoon's own back, so a pack grows backwards out of z = 0 and never
+   * starts inside the fur.
+   */
+  backpack: () => ({
+    main: [
+      /* The body of the pack: a soft box with its top and bottom rounded. */
+      slab(BG.halfWidth * 2, BG.halfHeight * 1.7, BG.depth, [0, 0, -BG.depth / 2]),
+      lid(BG.halfHeight * 0.85),
+      lid(-BG.halfHeight * 0.85, -1),
+      /* The front pocket, proud of the outside, with a border all round. */
+      slab(
+        BG.halfWidth * 2 * BG.pocket,
+        BG.halfHeight * 0.72,
+        BG.hardware * 2.2,
+        [0, -BG.halfHeight * 0.42, -BG.depth - BG.hardware],
+      ),
+      /* A strap over each shoulder, and the grab loop on top. */
+      ...straps(),
+      ring(
+        BG.hardware * 2.4,
+        BG.hardware * 0.7,
+        [0, BG.halfHeight * 1.08, -BG.depth * 0.45],
+        [0, Math.PI / 2, 0],
+      ),
+    ],
+    trim: [
+      /* The zip across the lid, the pocket's own, and two buckles. */
+      slab(BG.halfWidth * 1.8, BG.hardware * 0.8, BG.hardware * 1.2, [
+        0,
+        BG.halfHeight * 0.52,
+        -BG.depth - BG.hardware * 0.4,
+      ]),
+      slab(BG.halfWidth * 2 * BG.pocket, BG.hardware * 0.7, BG.hardware, [
+        0,
+        -BG.halfHeight * 0.1,
+        -BG.depth - BG.hardware * 2,
+      ]),
+      slab(BG.hardware * 1.5, BG.hardware * 1.5, BG.hardware, [
+        -BG.halfWidth * 0.52,
+        -BG.halfHeight * 0.62,
+        -BG.depth - BG.hardware * 2,
+      ]),
+      slab(BG.hardware * 1.5, BG.hardware * 1.5, BG.hardware, [
+        BG.halfWidth * 0.52,
+        -BG.halfHeight * 0.62,
+        -BG.depth - BG.hardware * 2,
+      ]),
+    ],
+  }),
+  /* A flap bag at the hip and a band across the chest to hold it there. */
+  crossbody: () => ({
+    main: [
+      slab(BG.halfWidth * 1.3, BG.halfHeight * 1.1, BG.depth * 0.72, [
+        -B.halfWidth * 0.86,
+        -BG.halfHeight * 0.9,
+        -BG.depth * 0.3,
+      ]),
+      /* The flap over the top of it. */
+      slab(BG.halfWidth * 1.36, BG.halfHeight * 0.42, BG.depth * 0.78, [
+        -B.halfWidth * 0.86,
+        -BG.halfHeight * 0.32,
+        -BG.depth * 0.3,
+      ]),
+      sash(),
+    ],
+    trim: [
+      /* The buckle that closes the flap. The flap itself is the bag's own
+         leather: drawn in the trim colour it read as a gold lid. */
+      slab(BG.hardware * 1.8, BG.hardware * 1.8, BG.hardware, [
+        -B.halfWidth * 0.86,
+        -BG.halfHeight * 0.62,
+        -BG.depth * 0.3 - BG.depth * 0.38 - BG.hardware,
+      ]),
+    ],
+  }),
+  /* A square canvas bag at the side, hung off two long handles. */
+  tote: () => ({
+    main: [
+      slab(BG.halfWidth * 1.7, BG.halfHeight * 1.7, BG.depth * 0.5, [
+        -B.halfWidth * 0.92,
+        -BG.halfHeight * 0.86,
+        -BG.depth * 0.25,
+      ]),
+    ],
+    trim: [
+      handle(-B.halfWidth * 0.92 - BG.halfWidth * 0.62),
+      handle(-B.halfWidth * 0.92 + BG.halfWidth * 0.62),
+    ],
+  }),
+  /*
+   * Frames. The origin is the front of the face at eye level, which is what
+   * the head measurement hands back, so the lenses stand a few millimetres
+   * off the fur rather than inside the snout.
+   */
+  glasses: () => ({
+    main: [...frame(G.lens, G.rim), ...arms()],
+    trim: [lens(-1, G.lens), lens(1, G.lens)],
+  }),
+  /* The same frame, heavier, with a bar across the brow. */
+  shades: () => ({
+    main: [
+      ...frame(G.lens * 1.08, G.rim * 1.4),
+      slab(G.halfWidth * 2, G.rim * 1.8, G.rim, [0, G.lens * 0.95, G.stand]),
+      ...arms(),
+    ],
+    trim: [lens(-1, G.lens * 1.08), lens(1, G.lens * 1.08)],
+  }),
+  /* One wide lens and a strap right round the head. */
+  goggles: () => ({
+    main: [
+      slab(G.halfWidth * 2, G.lens * 2.1, G.rim * 1.6, [0, 0, G.stand]),
+      ring(H.radius * 0.94, G.rim * 1.2, [0, 0, G.stand - H.radius * 0.96]),
+    ],
+    trim: [
+      slab(G.halfWidth * 1.8, G.lens * 1.5, G.rim, [0, 0, G.stand + G.rim]),
+    ],
   }),
   /* A loop round the throat and two tails down the front, banded in the
      second colour the way the sheet stripes its own. */

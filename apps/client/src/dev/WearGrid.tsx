@@ -33,14 +33,17 @@ function Standing({
   x,
   z,
   worn,
+  facing,
 }: {
   readonly characterId: (typeof PLAYABLE_CHARACTERS)[number]['id'];
   readonly x: number;
   readonly z: number;
   readonly worn: Outfit;
+  readonly facing: number;
 }): React.JSX.Element {
-  /* Facing the camera, which stands on +Z looking back down the row. */
-  const motion = useStaticMotion(x, z, 0);
+  /* Facing the camera, which stands on +Z looking back down the row, or
+     turned away from it when what is being judged is worn on the back. */
+  const motion = useStaticMotion(x, z, facing);
   return <CharacterRig characterId={characterId} motion={motion} worn={worn} />;
 }
 
@@ -116,7 +119,16 @@ function Checker({ itemId }: { readonly itemId: string }): null {
   return null;
 }
 
-export function WearGrid({ itemId }: { readonly itemId: string }): React.JSX.Element {
+export function WearGrid({
+  itemId,
+  from = 'front',
+}: {
+  readonly itemId: string;
+  /** `back` turns the row away from the camera: a pack is judged from behind. */
+  readonly from?: string;
+}): React.JSX.Element {
+  /* Degrees: `useStaticMotion` takes them that way round. */
+  const facing = from === 'back' ? 180 : 0;
   const slot = wearableFor(itemId)?.slot ?? garmentFor(itemId)?.slot;
   const worn: Outfit = slot === undefined ? {} : { [slot]: itemId };
   const cast = PLAYABLE_CHARACTERS;
@@ -156,6 +168,7 @@ export function WearGrid({ itemId }: { readonly itemId: string }): React.JSX.Ele
               x={placeOf(i).x}
               z={placeOf(i).z}
               worn={worn}
+              facing={facing}
             />
           ))}
         </Suspense>

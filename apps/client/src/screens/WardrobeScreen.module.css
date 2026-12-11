@@ -57,6 +57,18 @@
   padding-bottom: var(--s-1);
 }
 
+/*
+ * A chip keeps its own width and the row scrolls instead.
+ *
+ * Eight slots do not fit across a phone held sideways, and flex's default is
+ * to shrink them until they do: the labels ran out of their own chips and
+ * "Body" sat underneath "Back". The row has always scrolled; this is what
+ * lets it.
+ */
+.tabs > * {
+  flex: 0 0 auto;
+}
+
 .tabs::-webkit-scrollbar {
   display: none;
 }

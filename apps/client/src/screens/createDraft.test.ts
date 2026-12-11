@@ -139,10 +139,11 @@ describe('the name dice', () => {
 
 describe('the outfit a draft turns into', () => {
   it('dresses the slots the rows landed in', () => {
-    /* The Bill-Payer: the Boss has shades of his own, so he is never dressed in more. */
+    /* The Delivery Rider: most of the cast wear frames in their own art and
+       are never dressed in a second pair, so this is one of the two who can. */
     const outfit = outfitFrom({
       ...START,
-      characterId: 'billpayer',
+      characterId: 'rider',
       accessoryIds: ['dark-shades'],
     });
     expect(outfit).toEqual({ face: 'dark-shades' });

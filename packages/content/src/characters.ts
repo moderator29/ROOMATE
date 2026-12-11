@@ -122,7 +122,12 @@ export const CHARACTERS: readonly CharacterDef[] = [
     playable: true,
     // Lean and upright: the one who stands straight at the rent meeting.
     build: { height: 1.04, girth: 0.93 },
-    ownEyewear: false,
+    /*
+     * He wears black frames in his own art — see his portrait. This said
+     * false, so every pair of glasses the shop sold him was drawn on his
+     * brow above the ones he already had.
+     */
+    ownEyewear: true,
   },
   {
     id: 'freeloader',
@@ -145,7 +150,8 @@ export const CHARACTERS: readonly CharacterDef[] = [
     accentColour: '#8d3b34',
     playable: false,
     build: { height: 1.02, girth: 1.02 },
-    ownEyewear: false,
+    /* Gold aviators, in his own art. Same correction as the Bill-Payer. */
+    ownEyewear: true,
   },
   {
     id: 'cryptodegen',

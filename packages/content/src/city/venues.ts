@@ -171,6 +171,16 @@ export const VENUES: readonly VenueDef[] = [
       { category: 'headwear', depth: 6, end: 'cheap' },
       { category: 'accessory', depth: 6, end: 'cheap' },
     ],
+    /*
+     * The bags and the frames, always on the stall.
+     *
+     * Every accessory shelf in the city takes the cheap end, and the cheap
+     * end of that drawer is gloves, beads and a bracelet — so a backpack, a
+     * shoulder bag and any pair of glasses dearer than a hundred were in the
+     * catalogue, modelled, wearable, and sold by nobody. A raccoon could own
+     * one only by being given it. Tam keeps them on the front of the stall.
+     */
+    staples: ['backpack-day', 'shoulder-bag', 'round-glasses', 'dark-sunglasses'],
     priceMultiplier: 0.86,
     /*
      * A half day, and it is the lesson the street teaches first: hours are

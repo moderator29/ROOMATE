@@ -139,6 +139,19 @@ describe('starting again', () => {
       expect(wipe.includes(`./${file}`), `${file} saves a player and the wipe never clears it`).toBe(
         true,
       );
+      /*
+       * Importing it is not clearing it. The guard used to stop at the
+       * import, so a store could be named here and never asked to reset —
+       * which clears nothing at all. So the store's own hook has to be
+       * called: every persisting module exports exactly one.
+       */
+      const source = readFileSync(join(here, file), 'utf8');
+      const hook = /export const (use[A-Z]\w*)/.exec(source)?.[1];
+      expect(hook, `${file} saves a player but exports no store to clear`).toBeDefined();
+      expect(
+        new RegExp(`\\b${hook ?? ''}\\.getState\\(\\)\\.\\w+\\(`).test(wipe),
+        `the wipe imports ${file} but never asks ${hook ?? '?'} to clear itself`,
+      ).toBe(true);
     }
   });
 });

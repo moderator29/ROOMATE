@@ -6,6 +6,7 @@ import {
   WEAR_SLOTS,
   buyable,
   formatNumber,
+  outfitText,
   t,
   worn,
   type Buyable,
@@ -31,6 +32,7 @@ import { isRoute, useRouter } from '../state/router.ts';
 import { ThingIcon } from './parts/itemIcons.tsx';
 import { RaccoonPreview } from './RaccoonPreview.tsx';
 import { SubHeader } from './SubHeader.tsx';
+import { OutfitRail } from './wardrobe/OutfitRail.tsx';
 import styles from './WardrobeScreen.module.css';
 
 /** How tall the raccoon stands on a phone, before the wide layout grows it. */
@@ -75,7 +77,16 @@ export function WardrobeScreen(): React.JSX.Element {
     const line = lines.find((entry) => entry.itemId === itemId && entry.place !== 'worn');
     if (line !== undefined) putOn(line.id);
   };
-  const [slot, setSlot] = useState<WearSlot>('head');
+  /**
+   * Which drawer is open: a slot, or the outfits.
+   *
+   * The outfits are a drawer rather than a band of their own because a phone
+   * held sideways gives this panel about 330 px and the slot row plus one
+   * rail already fills it. One more chip costs nothing in height, and a row
+   * of drawers with the saved looks at the end of it is how a real wardrobe
+   * reads anyway.
+   */
+  const [slot, setSlot] = useState<WearSlot | 'outfits'>('head');
   const short = useIsShort();
 
   /*
@@ -97,8 +108,17 @@ export function WardrobeScreen(): React.JSX.Element {
     .map(([itemId]) => buyable(itemId))
     .filter((item): item is Buyable => item !== undefined && item.wearSlot !== undefined);
 
+  /**
+   * The slot the pieces half is showing.
+   *
+   * `slot` also carries the outfits drawer, which is not a slot at all; the
+   * pieces half is only ever drawn when a real one is open, so this is the
+   * same value there and a harmless default behind the other drawer.
+   */
+  const openSlot: WearSlot = slot === 'outfits' ? 'head' : slot;
+
   /** What the player owns for the slot in front of them. */
-  const forSlot: readonly Buyable[] = mine.filter((item) => item.wearSlot === slot);
+  const forSlot: readonly Buyable[] = mine.filter((item) => item.wearSlot === openSlot);
 
   /** Everything the player owns that can be worn at all. */
   const ownsAnything = mine.length > 0;
@@ -212,47 +232,62 @@ export function WardrobeScreen(): React.JSX.Element {
                   {SLOT_LABEL[one]}
                 </Chip>
               ))}
+              <Chip
+                selected={slot === 'outfits'}
+                onClick={() => {
+                  setSlot('outfits');
+                }}
+                testId="wardrobe-tab-outfits"
+              >
+                {outfitText('outfit.heading')}
+              </Chip>
             </div>
 
-            <p className={styles.note}>{t('wardrobe.note')}</p>
-
-            {forSlot.length === 0 ? (
-              <p className={styles.note} data-testid="wardrobe-slot-empty">
-                {t('wardrobe.owned.none')}
-              </p>
+            {slot === 'outfits' ? (
+              <OutfitRail />
             ) : (
-              <ul className={styles.rail}>
-                {forSlot.map((item, index) => {
-                  /* `isWearing` reads the shop's seven as well, so this asks
+              <>
+                <p className={styles.note}>{t('wardrobe.note')}</p>
+
+                {forSlot.length === 0 ? (
+                  <p className={styles.note} data-testid="wardrobe-slot-empty">
+                    {t('wardrobe.owned.none')}
+                  </p>
+                ) : (
+                  <ul className={styles.rail}>
+                    {forSlot.map((item, index) => {
+                      /* `isWearing` reads the shop's seven as well, so this asks
                      the slot directly: what is in it is what is on. */
-                  const wearing = outfit[slot] === item.id;
-                  return (
-                    <li
-                      key={item.id}
-                      className={cx(styles.piece, wearing && styles.pieceOn)}
-                      style={vars({ '--i': String(index) })}
-                      data-testid={`wardrobe-item-${item.id}`}
-                    >
-                      <span className={styles.art} aria-hidden="true">
-                        <ThingIcon itemId={item.id} />
-                      </span>
-                      <span className={styles.pieceName}>{item.name}</span>
-                      <span className={styles.note}>{item.line}</span>
-                      <Button
-                        size="s"
-                        variant={wearing ? 'secondary' : 'primary'}
-                        onClick={() => {
-                          if (wearing) takeOff(slot);
-                          else wear(item.id);
-                        }}
-                        testId={`wardrobe-wear-${item.id}`}
-                      >
-                        {wearing ? t('inventory.sheet.takeoff') : t('inventory.sheet.wear')}
-                      </Button>
-                    </li>
-                  );
-                })}
-              </ul>
+                      const wearing = outfit[openSlot] === item.id;
+                      return (
+                        <li
+                          key={item.id}
+                          className={cx(styles.piece, wearing && styles.pieceOn)}
+                          style={vars({ '--i': String(index) })}
+                          data-testid={`wardrobe-item-${item.id}`}
+                        >
+                          <span className={styles.art} aria-hidden="true">
+                            <ThingIcon itemId={item.id} />
+                          </span>
+                          <span className={styles.pieceName}>{item.name}</span>
+                          <span className={styles.note}>{item.line}</span>
+                          <Button
+                            size="s"
+                            variant={wearing ? 'secondary' : 'primary'}
+                            onClick={() => {
+                              if (wearing) takeOff(openSlot);
+                              else wear(item.id);
+                            }}
+                            testId={`wardrobe-wear-${item.id}`}
+                          >
+                            {wearing ? t('inventory.sheet.takeoff') : t('inventory.sheet.wear')}
+                          </Button>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
+              </>
             )}
           </>
         )}

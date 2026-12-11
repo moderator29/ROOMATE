@@ -46,8 +46,8 @@ export function nextOutfitName(taken: readonly string[]): string {
 
 export const OUTFIT_COPY = {
   'outfit.heading': 'Outfits',
-  'outfit.note': 'Keep a look. Put it back on in one tap.',
-  'outfit.save': 'Save what you have on',
+  'outfit.note': 'Put a look back on in one tap.',
+  'outfit.save': 'Keep this look',
   'outfit.save.full': 'All four kept. Replace one to save another.',
   'outfit.saved': '{name} kept.',
   'outfit.wear': 'Wear',
@@ -55,8 +55,8 @@ export const OUTFIT_COPY = {
   'outfit.worn': '{name} on.',
   'outfit.nothing': 'Nothing on to keep.',
   'outfit.bare': 'Nothing on',
-  'outfit.slots': '{count} on',
-  'outfit.slot': 'One thing',
+  'outfit.slots': '{count} pieces',
+  'outfit.slot': 'One piece',
   'outfit.part': '{wearable} of {named} — the rest is gone',
   'outfit.gone': '{names} gone. The rest went on.',
   'outfit.gone.all': 'All of it is gone. Nothing to put on.',

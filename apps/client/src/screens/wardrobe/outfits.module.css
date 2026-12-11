@@ -7,10 +7,30 @@
 
 .top {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--s-3);
+  gap: var(--s-2) var(--s-3);
   margin-top: var(--s-3);
+}
+
+/*
+ * The note gives way, the key never does.
+ *
+ * Half of a phone held sideways is about 350 px of panel, and a flex row
+ * will happily push a button past its own column rather than break the
+ * sentence beside it: the first shot had "Save what you have on" clipped
+ * mid-word by the panel edge. The note shrinks to nothing and wraps; the
+ * key keeps its width and drops to the next line if it must.
+ */
+.top > p {
+  flex: 1 1 10rem;
+  min-width: 0;
+}
+
+.top > button {
+  flex: 0 0 auto;
+  max-width: 100%;
 }
 
 .note {
@@ -100,12 +120,22 @@
   color: var(--c-coral);
 }
 
+/*
+ * The keys, with the wear key never squeezed.
+ *
+ * A card is as narrow as 164 px, and two icon buttons take most of that:
+ * on the first desktop shot "On now" was clipped to "On nc" because the
+ * row shared what was left. The wear key asks for 7rem and wraps onto its
+ * own line rather than shrink below it.
+ */
 .keys {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--s-2);
 }
 
 .keys > *:first-child {
-  flex: 1 1 auto;
+  flex: 1 1 7rem;
+  min-width: 0;
 }

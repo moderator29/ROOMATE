@@ -3,10 +3,10 @@ import { advanceJourney, startJourney } from './journey.js';
 import { beatsToPlay, planStory, storyAt, type StoryLeg } from './story.js';
 
 const LEGS: readonly StoryLeg[] = [
-  { id: 'door', share: 1 },
-  { id: 'lane', share: 3 },
-  { id: 'tram', share: 2 },
-  { id: 'square', share: 2 },
+  { id: 'door', share: 1, scene: 'flat' },
+  { id: 'lane', share: 3, scene: 'street' },
+  { id: 'tram', share: 2, scene: 'street' },
+  { id: 'square', share: 2, scene: 'market' },
 ];
 
 describe('cutting a journey into beats', () => {
@@ -40,13 +40,37 @@ describe('cutting a journey into beats', () => {
     expect(planStory(24, tens).beats).toEqual(planStory(24, LEGS).beats);
   });
 
+  it("carries each leg's scene onto its beat, so the bed can follow the walk", () => {
+    const story = planStory(24, LEGS);
+    expect(story.beats.map((b) => b.scene)).toEqual(['flat', 'street', 'street', 'market']);
+  });
+
+  it('changes the scene as the journey turns, not once per journey', () => {
+    /*
+     * The whole claim of `docs/design/STORY-SOUND.md` layer 1: you hear the
+     * row end and the square open up. A journey that reported one scene
+     * throughout would be a cutscene with a bed, which is the thing the
+     * founder ruled out. So walk the clock and assert the scene actually
+     * moves, and that it is the scene of the beat we are standing in.
+     */
+    const story = planStory(24, LEGS);
+    const heard: string[] = [];
+    for (let minute = 0; minute <= story.minutes; minute += 1) {
+      const mark = storyAt(story, minute);
+      const beat = story.beats[mark.index];
+      expect(mark.scene).toBe(beat?.scene);
+      if (heard[heard.length - 1] !== mark.scene) heard.push(mark.scene);
+    }
+    expect(heard).toEqual(['flat', 'street', 'market']);
+  });
+
   it('refuses a story with no legs, rather than showing an empty chip', () => {
     expect(() => planStory(10, [])).toThrow(/at least one leg/);
   });
 
   it('refuses a leg that takes up none of the journey', () => {
-    expect(() => planStory(10, [{ id: 'a', share: 0 }])).toThrow(/above zero/);
-    expect(() => planStory(10, [{ id: 'a', share: -2 }])).toThrow(/above zero/);
+    expect(() => planStory(10, [{ id: 'a', share: 0, scene: 'street' }])).toThrow(/above zero/);
+    expect(() => planStory(10, [{ id: 'a', share: -2, scene: 'street' }])).toThrow(/above zero/);
   });
 
   it('survives a journey of no minutes at all', () => {
@@ -200,7 +224,7 @@ describe('a trip you have made before', () => {
   });
 
   it('leaves a one-leg trip alone', () => {
-    const one: readonly StoryLeg[] = [{ id: 'only', share: 1 }];
+    const one: readonly StoryLeg[] = [{ id: 'only', share: 1, scene: 'street' }];
     expect(beatsToPlay(one, 99, 2)).toEqual(one);
   });
 

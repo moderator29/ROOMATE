@@ -27,7 +27,17 @@
  *    before is a toll. `beatsToPlay` trims the middle and always keeps the
  *    first and the last, so the trip still starts somewhere and lands
  *    somewhere.
+ *
+ * Every leg also names the **scene** it passes through, which is what makes
+ * a journey sound travelled rather than skipped. `docs/design/STORY-SOUND.md`
+ * is built on the founder's rule that story mode never mutes the city: it
+ * adds a layer over the world's own bed, and the bed crossfades beat by beat
+ * rather than journey by journey, so the ear hears the row end and the
+ * square open up. The scene is the only thing the sim has to carry for that
+ * to work — the mixing is the client's, and the beds are content's.
  */
+
+import type { AmbientScene } from '@roomate/content';
 
 /** One named stretch of a journey. The id is looked up for its words. */
 export interface StoryLeg {
@@ -37,6 +47,13 @@ export interface StoryLeg {
    * numbers will do: 1/2/1 and 25/50/25 describe the same story.
    */
   readonly share: number;
+  /**
+   * Where this stretch happens, so the world's own bed can follow the walk.
+   * Required rather than optional: a leg that did not know where it was
+   * would hold the previous beat's bed over it, and the one place that
+   * always shows is the one the player is standing in.
+   */
+  readonly scene: AmbientScene;
 }
 
 /** A journey's legs, with the minutes actually dealt out to each. */
@@ -51,6 +68,8 @@ export interface StoryBeat {
   readonly minutes: number;
   /** Minutes from the start of the journey to the start of this beat. */
   readonly startsAt: number;
+  /** The scene this stretch passes through, carried from its leg. */
+  readonly scene: AmbientScene;
 }
 
 /** Where a journey has got to, for the one chip on screen. */
@@ -64,6 +83,8 @@ export interface StoryMark {
   readonly done: number;
   /** True once the last beat has finished. */
   readonly over: boolean;
+  /** The scene the journey is in now, for the bed to crossfade to. */
+  readonly scene: AmbientScene;
 }
 
 /**
@@ -89,7 +110,7 @@ export function planStory(minutes: number, legs: readonly StoryLeg[]): Story {
   legs.forEach((leg, i) => {
     const last = i === legs.length - 1;
     const share = last ? span - spent : Math.round((span * leg.share) / total);
-    beats.push({ id: leg.id, minutes: Math.max(0, share), startsAt: spent });
+    beats.push({ id: leg.id, minutes: Math.max(0, share), startsAt: spent, scene: leg.scene });
     spent += Math.max(0, share);
   });
 
@@ -110,7 +131,7 @@ export function storyAt(story: Story, elapsedMinutes: number): StoryMark {
   if (playable.length === 0) {
     const first = story.beats[0];
     if (first === undefined) throw new Error('A story needs at least one beat.');
-    return { index: 0, beatId: first.id, progress: 1, done: 0, over: true };
+    return { index: 0, beatId: first.id, progress: 1, done: 0, over: true, scene: first.scene };
   }
 
   const lastBeat = playable[playable.length - 1];
@@ -127,6 +148,7 @@ export function storyAt(story: Story, elapsedMinutes: number): StoryMark {
         progress: (elapsed - beat.startsAt) / beat.minutes,
         done: i,
         over: false,
+        scene: beat.scene,
       };
     }
   }
@@ -137,6 +159,7 @@ export function storyAt(story: Story, elapsedMinutes: number): StoryMark {
     progress: 1,
     done: playable.length,
     over: true,
+    scene: lastBeat.scene,
   };
 }
 

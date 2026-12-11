@@ -4,3 +4,4 @@ export * from './eviction.js';
 export * from './achievements.js';
 export * from './confrontations.js';
 export * from './copy.js';
+export * from './legs.js';

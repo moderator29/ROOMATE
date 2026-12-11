@@ -788,6 +788,26 @@ export const SHELL_COPY = {
   'map.stack.note': 'Every floor of this building, from the top down.',
   'map.open.heading': 'Where you can go',
   'map.open.none': 'Everything here is somewhere you already are.',
+  /*
+   * What a place is for, said before the fare is paid. The founder's
+   * complaint about the location selector, in a line per place: the chip
+   * names the kind of place, the line says what you can do there, and the
+   * filter lets a player read the city by what they need rather than by the
+   * order the world happens to list it in.
+   */
+  'map.filter.label': 'What kind of place',
+  'map.filter.all': 'All',
+  'map.none.here': 'Nothing of that kind here. Try another filter.',
+
+  /*
+   * Finding somewhere new. The reward is real money or it is not mentioned:
+   * `map.discovery.pays` is a promise about a place not yet visited, and
+   * `discovery.paid` is only ever drawn with a Trail entry behind it.
+   */
+  'map.discovery.seen': 'Been here',
+  'map.discovery.pays': 'First visit pays {coins} Coins',
+  'discovery.note': 'Found {place}',
+  'discovery.paid': 'First visit here. {coins} Coins into your purse.',
 
   /*
    * Travel. One fare table, one clock, one purse: the lines below say what

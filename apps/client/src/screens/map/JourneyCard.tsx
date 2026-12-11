@@ -8,8 +8,8 @@
  * it is now.
  */
 
-import { CalendarDays, Clock, Coins, House, MapPinned, MoveRight } from 'lucide-react';
-import { formatCoins, formatNumber, t } from '@roomate/content';
+import { CalendarDays, Clock, Coins, House, MapPinned, MoveRight, Sparkles } from 'lucide-react';
+import { formatCoins, formatCoinsFull, formatNumber, t } from '@roomate/content';
 import { formatClock, type Journey } from '@roomate/sim';
 import { Button, Meter, Panel } from '../../ui/index.ts';
 import { journeyView, type Arrival } from '../../map/travelStore.ts';
@@ -110,6 +110,27 @@ export function ArrivalCard({
           </span>
         </li>
       </ul>
+      {/*
+        The first-visit reward. `arrival.discovery` is set only when the Jar
+        really credited the purse and wrote the line, and it carries the
+        exact amount that moved — the founder's rule, in the one place a
+        player could be told otherwise.
+      */}
+      {arrival.discovery === null ? null : (
+        <p
+          className={styles.discovery}
+          data-testid="arrival-discovery"
+          data-discovery-minor={String(arrival.discovery.amountMinor)}
+          data-discovery-txn={String(arrival.discovery.txnId)}
+        >
+          <span className={styles.discoveryIcon} aria-hidden="true">
+            <Sparkles size={16} strokeWidth={2.6} />
+          </span>
+          <span>
+            {t('discovery.paid', { coins: formatCoinsFull(arrival.discovery.amountMinor) })}
+          </span>
+        </p>
+      )}
       <div className={styles.arrivalActions}>
         <Button
           icon={<House size={18} strokeWidth={2.6} />}

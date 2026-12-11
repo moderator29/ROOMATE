@@ -1,6 +1,15 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { HOME_UNIT, MARKET_BUILDING, SEED_DISTRICT, TOP_FLOOR, coins } from '@roomate/content';
+import {
+  DISCOVERY_REWARD,
+  HOME_UNIT,
+  MARKET_BUILDING,
+  SEED_DISTRICT,
+  TOP_FLOOR,
+  coins,
+} from '@roomate/content';
 import { useGameStore } from '../game/store.ts';
+import { useDiscoveries } from '../state/discoveries.ts';
+import { useJar } from '../state/jar.ts';
 import { useProfile } from '../state/profile.ts';
 import { usePlace } from '../world/place/placeStore.ts';
 import { useTravel } from './travelStore.ts';
@@ -9,6 +18,8 @@ import { choicesFor } from './travelWorld.ts';
 /** Start every test at home, with a purse and a fresh journey state. */
 function atHome(balanceMinor: number): void {
   useProfile.setState({ coinsMinor: balanceMinor });
+  useJar.getState().reset();
+  useDiscoveries.getState().reset();
   usePlace.setState({ place: HOME_UNIT, landing: { x: 2, z: 2.6, facing: 0 }, arrivals: 0 });
   useGameStore.getState().patch({ clock: { day: 2, minuteOfDay: 9 * 60 } });
   useTravel.setState({
@@ -123,5 +134,42 @@ describe('setting off', () => {
     useTravel.getState().choose(TOP_FLOOR);
     expect(useTravel.getState().journey).toBe(running);
     expect(useTravel.getState().destination).toBe(MARKET_BUILDING);
+  });
+});
+
+/**
+ * Arriving somewhere new. The reward is settled where the journey ends, so
+ * this is the only place that can prove the two are wired together — and
+ * that the second journey to the same place pays nothing.
+ */
+describe('finding somewhere new', () => {
+  beforeEach(() => {
+    atHome(coins(500));
+  });
+
+  it('pays the first arrival, and puts the proof on the arrival card', () => {
+    useTravel.getState().choose(MARKET_BUILDING);
+    useTravel.getState().depart('walk');
+    useTravel.getState().tick(60);
+    const grant = useTravel.getState().arrival?.discovery;
+    expect(grant).not.toBeNull();
+    expect(grant?.amountMinor).toBe(DISCOVERY_REWARD.food);
+    expect(grant?.placeId).toBe(MARKET_BUILDING);
+    expect(useProfile.getState().coinsMinor).toBe(coins(500) + DISCOVERY_REWARD.food);
+  });
+
+  it('PAYS NOTHING THE SECOND TIME, AND SAYS NOTHING EITHER', () => {
+    useTravel.getState().choose(MARKET_BUILDING);
+    useTravel.getState().depart('walk');
+    useTravel.getState().tick(60);
+    useTravel.getState().acknowledge();
+    const after = useProfile.getState().coinsMinor;
+
+    usePlace.setState({ place: HOME_UNIT });
+    useTravel.getState().choose(MARKET_BUILDING);
+    useTravel.getState().depart('walk');
+    useTravel.getState().tick(60);
+    expect(useTravel.getState().arrival?.discovery).toBeNull();
+    expect(useProfile.getState().coinsMinor).toBe(after);
   });
 });

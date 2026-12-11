@@ -3,7 +3,10 @@ import { ArrowUp, House, MapPin } from 'lucide-react';
 import {
   CHARACTERS,
   HOME_UNIT,
+  PLACE_CATEGORY_LABEL,
+  PLACE_CATEGORY_ORDER,
   formatCoins,
+  formatCoinsFull,
   INTERACTIONS,
   NEED_DISPLAY,
   ROOMMATES,
@@ -19,8 +22,10 @@ import {
   type MapLevel,
   type MapPlace,
   type NeedKey,
+  type PlaceCategory,
   type WorldPlaceDef,
 } from '@roomate/content';
+import { wasRewarded } from '@roomate/sim';
 import {
   Badge,
   Button,
@@ -35,17 +40,20 @@ import {
 } from '../ui/index.ts';
 import { SHELL_TABS } from './navigation.tsx';
 import { useGameStore } from '../game/store.ts';
+import { useDiscoveries } from '../state/discoveries.ts';
 import { useProfile } from '../state/profile.ts';
 import { isRoute, useRouter } from '../state/router.ts';
 import { usePlace } from '../world/place/placeStore.ts';
 import { WORLD } from '../world/place/arrive.ts';
 import { parentForLevel, planViewAt, worldGraphMapSource } from '../map/mapSource.ts';
+import { discoveryRewardOf, purposeDefOf } from '../map/placePurpose.ts';
 import { useChoices, useTravel } from '../map/travelStore.ts';
 import { cheapestWay, nodeOf, reachable } from '../map/travelWorld.ts';
 import { countsByPlace } from '../map/whereabouts.ts';
 import { isStack } from '../map/stacked.ts';
 import { HeadCount } from './map/HeadCount.tsx';
 import { MapPlan } from './map/MapPlan.tsx';
+import { PlaceMark } from './map/PlaceMark.tsx';
 import { PlaceStack } from './map/PlaceStack.tsx';
 import { minutesLabel } from './map/TravelSheet.tsx';
 import { TravelSheet } from './map/TravelSheet.tsx';
@@ -244,6 +252,37 @@ export function MapScreen(): React.JSX.Element {
    */
   const stacked = isStack(view?.places ?? []);
 
+  /*
+   * Reading the list as a city rather than as a list.
+   *
+   * Every place is filed under what it is for, the filter offers only the
+   * kinds that are actually on this view, and the rows are drawn in that
+   * order — so the shops sit together, the things to do sit together, and
+   * a player looking for food is not reading past four landings to find it.
+   */
+  const [filter, setFilter] = useState<PlaceCategory | 'all'>('all');
+  const categories = useMemo(() => {
+    const present = new Set<PlaceCategory>();
+    for (const place of view?.places ?? []) present.add(purposeDefOf(place.id).category);
+    return PLACE_CATEGORY_ORDER.filter((category) => present.has(category));
+  }, [view]);
+  /* A filter that no longer has anything under it is not left switched on. */
+  useEffect(() => {
+    if (filter !== 'all' && !categories.includes(filter)) setFilter('all');
+  }, [filter, categories]);
+  const listed = useMemo(() => {
+    const places = view?.places ?? [];
+    const order = (place: MapPlace): number =>
+      PLACE_CATEGORY_ORDER.indexOf(purposeDefOf(place.id).category);
+    return places
+      .map((place, index) => ({ place, number: index + 1 }))
+      .filter((row) => filter === 'all' || purposeDefOf(row.place.id).category === filter)
+      .sort((left, right) => order(left.place) - order(right.place));
+  }, [view, filter]);
+
+  /* What has already been found, so a reward is only ever promised once. */
+  const found = useDiscoveries((s) => s.record);
+
   const pickPlace = useCallback(
     (place: MapPlace) => {
       setNotice(null);
@@ -390,22 +429,78 @@ export function MapScreen(): React.JSX.Element {
 
       {view === null ? null : (
         <Panel title={t('map.open.heading')} testId="map-places">
+          {categories.length > 1 ? (
+            <div className={styles.filter}>
+              <SegmentedControl
+                label={t('map.filter.label')}
+                options={[
+                  { id: 'all', label: t('map.filter.all') },
+                  ...categories.map((category) => ({
+                    id: category,
+                    label: PLACE_CATEGORY_LABEL[category],
+                  })),
+                ]}
+                value={filter}
+                onChange={setFilter}
+                block
+                testId="map-filter"
+              />
+            </div>
+          ) : null}
           <ol className={styles.legend}>
-            {view.places.map((place, index) => {
+            {listed.map(({ place, number }) => {
               const standing = everybody.filter((pin) => pin.place?.id === place.id);
               const yours = place.id === here;
               const canGo = place.reachable && !yours && reachable(place.id);
               const way = ways.get(place.id) ?? null;
+              const purpose = purposeDefOf(place.id);
+              /*
+               * What finding it pays, promised only where it is still
+               * true: a place already paid for says so instead, and a
+               * place worth nothing says nothing at all.
+               */
+              const reward = discoveryRewardOf(place.id);
+              const paid = wasRewarded(found, place.id);
               return (
                 <li
                   key={place.id}
                   className={cx(styles.legendRow, yours && styles.legendYou)}
                   data-testid={`place-${place.id}`}
                 >
-                  <span className={styles.legendNumber}>{formatNumber(index + 1)}</span>
+                  <PlaceMark
+                    placeId={place.id}
+                    number={formatNumber(number)}
+                    testId={`mark-${place.id}`}
+                  />
                   <span className={styles.legendText}>
-                    <span className={styles.legendName}>{place.name}</span>
+                    <span className={styles.legendName}>
+                      {place.name}
+                      {/* An area is a part of the map rather than a place
+                          with a purpose, and its own line already says so:
+                          a chip reading "Area" on every block would be the
+                          filler §6 bans, nine rows deep. */}
+                      {purpose.category === 'area' ? null : (
+                        <span className={styles.purpose} data-testid={`purpose-${place.id}`}>
+                          {purpose.label}
+                        </span>
+                      )}
+                    </span>
                     <span className={styles.note}>{place.line}</span>
+                    {/* What the place is for, before a fare is paid for it. */}
+                    {purpose.category === 'area' ? null : (
+                      <span className={styles.doingFor} data-testid={`for-${place.id}`}>
+                        {purpose.doing}
+                      </span>
+                    )}
+                    {reward <= 0 ? null : paid ? (
+                      <span className={styles.seen} data-testid={`seen-${place.id}`}>
+                        {t('map.discovery.seen')}
+                      </span>
+                    ) : (
+                      <span className={styles.newHere} data-testid={`new-${place.id}`}>
+                        {t('map.discovery.pays', { coins: formatCoinsFull(reward) })}
+                      </span>
+                    )}
                     {standing.length > 0 ? (
                       <span className={styles.legendWho}>
                         {formatList(standing.map((pin) => pin.name))}
@@ -477,6 +572,11 @@ export function MapScreen(): React.JSX.Element {
               );
             })}
           </ol>
+          {listed.length === 0 ? (
+            <p className={styles.note} data-testid="map-filter-none">
+              {t('map.none.here')}
+            </p>
+          ) : null}
         </Panel>
       )}
 
@@ -553,6 +653,15 @@ export function MapScreen(): React.JSX.Element {
         open={destination !== null && !travelling && arrival === null}
         placeName={destinationNode?.name ?? ''}
         line={destinationNode?.line ?? ''}
+        brief={
+          destination === null || purposeDefOf(destination).category === 'area'
+            ? null
+            : {
+                label: purposeDefOf(destination).label,
+                doing: purposeDefOf(destination).doing,
+                paysMinor: wasRewarded(found, destination) ? 0 : discoveryRewardOf(destination),
+              }
+        }
         choices={choices}
         refusal={refusal}
         onDepart={depart}

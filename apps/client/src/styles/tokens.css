@@ -79,6 +79,26 @@
   --c-plan-floor: #241c4b;
   --c-plan-unit: #2f2560;
   /*
+   * The tints a destination is told apart by: one per purpose, not one per
+   * level of the address. Eight shops on one street are eight `building`s,
+   * so the level tints drew them identically — which is the founder's own
+   * complaint about the location selector. Every one of these is dark
+   * enough to carry a cream label at 4.5:1, and no two are within a hair
+   * of each other.
+   */
+  --c-purpose-home: #2f2560;
+  --c-purpose-food: #2a4a36;
+  --c-purpose-goods: #3a2a4e;
+  --c-purpose-clothes: #4b2452;
+  --c-purpose-tools: #4a3a22;
+  --c-purpose-homeware: #233a4d;
+  --c-purpose-wheels: #1f3f4a;
+  --c-purpose-care: #4d2535;
+  --c-purpose-night: #3b2470;
+  --c-purpose-green: #27432f;
+  --c-purpose-area: #241c4b;
+
+  /*
    * What the places stand on. A plan drawn as boxes on nothing reads as a
    * diagram; the same boxes on water read as a map, which is what
    * `docs/refs/city/26-world-map-pick-a-home.jpg` gets right.

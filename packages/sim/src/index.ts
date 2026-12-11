@@ -1,5 +1,6 @@
 export * from './world/collision.js';
 export * from './world/obstacles.js';
+export * from './world/discovery.js';
 export * from './core/movement.js';
 export * from './core/rng.js';
 export * from './clock/clock.js';

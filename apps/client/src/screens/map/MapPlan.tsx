@@ -14,6 +14,7 @@
 
 import { formatNumber, t, type MapPlace } from '@roomate/content';
 import { cx } from '../../ui/index.ts';
+import { purposeOfId } from '../../map/placePurpose.ts';
 import type { PlanView } from '../../map/mapSource.ts';
 import styles from './map.module.css';
 
@@ -125,6 +126,10 @@ export function MapPlan({
               className={cx(
                 styles.planRect,
                 styles[`kind-${place.kind}`],
+                /* Tinted by what the place is for, so two shops on the same
+                   kerb are not one colour. The kind's tint stays underneath
+                   for anything with no purpose of its own. */
+                styles[`purpose-${purposeOfId(place.id)}`],
                 !place.reachable && styles.planDim,
                 hereId === place.id && styles.planHere,
                 pickedId === place.id && styles.planPicked,

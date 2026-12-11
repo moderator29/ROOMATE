@@ -139,7 +139,7 @@
 .legendRow {
   grid-template-columns: auto minmax(0, 1fr) auto;
   grid-template-areas:
-    'number text marks'
+    'mark text marks'
     'actions actions actions';
 }
 
@@ -181,15 +181,16 @@
 /*
  * The Go button joins the row once there is width for it.
  *
- * The height is in the query because the Map is a `split` screen: on a
- * phone held sideways the 844px viewport is a 340px column, and a row that
- * gave its end to a button left "Two doors, a draught" to come down one
- * word per line beside it. Short and wide keeps the button on its own row.
+ * The panel's own width, not the window's. The Map is a `split` screen, so
+ * on a tablet the 1180px viewport is a 450px column: a width-only media
+ * query fired there and gave the row's end to two buttons, leaving "The
+ * north block" to come down one word per line beside them. The panel knows
+ * how wide it really is, which is the rule `Panel.module.css` sets out.
  */
-@media (min-width: 560px) and (min-height: 561px) {
+@container panel (min-width: 620px) {
   .legendRow {
     grid-template-columns: auto minmax(0, 1fr) auto auto;
-    grid-template-areas: 'number text marks actions';
+    grid-template-areas: 'mark text marks actions';
   }
 }
 
@@ -198,18 +199,43 @@
   background: color-mix(in srgb, var(--c-gold) 12%, transparent);
 }
 
-.legendNumber {
-  grid-area: number;
-  display: grid;
-  place-items: center;
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
+/*
+ * The filter: what kind of place. Only drawn where a view holds more than
+ * one kind, so a landing with three doors is never asked to be sorted.
+ */
+.filter {
+  margin-bottom: var(--s-3);
+}
+
+/* What the place is, on a chip beside its name. */
+.purpose {
+  margin-left: var(--s-2);
+  padding: 1px var(--s-2);
+  border-radius: var(--radius-pill);
   background: var(--c-night-deep);
-  color: var(--c-gold);
-  font-family: var(--font-display);
-  font-weight: 700;
+  color: var(--c-cream-soft);
+  font-family: var(--font-text);
   font-size: var(--t-small);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* What you can do there, said before the fare is paid. */
+.doingFor {
+  font-size: var(--t-small);
+  color: var(--c-cream);
+}
+
+/* A reward still to be had, and one already collected. */
+.newHere {
+  font-size: var(--t-small);
+  font-weight: 700;
+  color: var(--c-gold);
+}
+
+.seen {
+  font-size: var(--t-small);
+  color: var(--c-cream-soft);
 }
 
 .legendText {
@@ -224,6 +250,13 @@
   font-size: var(--t-body);
   font-weight: 700;
   color: var(--c-cream);
+}
+
+/* The name and its purpose chip sit on one line, and wrap on a short one. */
+.legendName {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
 }
 
 .legendWho {

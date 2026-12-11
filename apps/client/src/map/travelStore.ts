@@ -25,6 +25,7 @@ import {
 } from '@roomate/sim';
 import { advanceMinutes, clockPhase, createClock } from '@roomate/sim';
 import { useGameStore } from '../game/store.ts';
+import { useDiscoveries, type DiscoveryGrant } from '../state/discoveries.ts';
 import { useProfile } from '../state/profile.ts';
 import { usePlace } from '../world/place/placeStore.ts';
 import { choicesFor, nodeOf, reachable, targetFor, type TravelChoice } from './travelWorld.ts';
@@ -50,6 +51,14 @@ export interface Arrival {
   readonly minuteOfDay: number;
   /** Where the raccoon is standing, in the arrival place's own metres. */
   readonly at: { readonly x: number; readonly z: number; readonly facing: number };
+  /**
+   * The first-visit reward, when one was really paid for arriving here.
+   *
+   * Null unless a Trail entry exists for it. The card draws this field and
+   * nothing else, so there is no way for the screen to announce money that
+   * did not move.
+   */
+  readonly discovery: DiscoveryGrant | null;
 }
 
 export interface TravelStore {
@@ -206,6 +215,15 @@ function land(journey: Journey): void {
   const after = advanceMinutes({ day: before.day, minuteOfDay: before.minuteOfDay }, journey.plan.minutes);
   useGameStore.getState().patch({ clock: after, phase: clockPhase(after) });
   if (target !== null) usePlace.getState().placeAt(target.place, target.landing);
+  /*
+   * Finding the place is settled here, where the journey really ends, and
+   * against the place the player chose rather than the doorstep they were
+   * put down on. It pays through the Jar or it pays nothing: `arrive` hands
+   * back a grant only when a transaction happened.
+   */
+  const discovery = useDiscoveries
+    .getState()
+    .arrive(journey.plan.to, node?.name ?? journey.plan.to, after);
   useTravel.setState({
     arrival: {
       place: target?.place ?? journey.plan.to,
@@ -216,6 +234,7 @@ function land(journey: Journey): void {
       day: after.day,
       minuteOfDay: after.minuteOfDay,
       at: target?.landing ?? { x: 0, z: 0, facing: 0 },
+      discovery,
     },
   });
 }

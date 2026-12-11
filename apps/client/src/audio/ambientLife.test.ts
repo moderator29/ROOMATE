@@ -11,8 +11,12 @@ import { describe, expect, it } from 'vitest';
 import {
   AMBIENT_BEDS,
   AMBIENT_SCATTERS,
+  HOME_BLOCK,
   HOME_UNIT,
+  HOSPITAL_BLOCK,
+  MARKET_BLOCK,
   SEED_DISTRICT,
+  SQUARE_PLACE,
   VENUES,
 } from '@roomate/content';
 import { SOUND_IDS } from './sounds.ts';
@@ -69,6 +73,18 @@ describe('what you hear where', () => {
   it('calls the flat the flat, and the Row the market', () => {
     expect(sceneOf(HOME_UNIT)).toBe('flat');
     expect(sceneOf(SEED_DISTRICT)).toBe('market');
+  });
+
+  it('does not call the whole district indoors', () => {
+    /*
+     * Every block on the Row is an address under `market-row/`, and the test
+     * for indoors used to be the district, so standing in the middle of
+     * Fairlight Square played the flat's room tone. Indoors is Number 14 and
+     * nothing else: the block is the pavement the building stands on.
+     */
+    for (const outside of [HOME_BLOCK, SQUARE_PLACE, MARKET_BLOCK, HOSPITAL_BLOCK]) {
+      expect(sceneOf(outside)).toBe('street');
+    }
   });
 
   it('knows a shop is a room with people in it', () => {

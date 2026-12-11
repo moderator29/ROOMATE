@@ -14,8 +14,11 @@
  * and the choosing is `ambientLife.ts`; this is only the clock that drives
  * them and the bus calls that follow.
  *
- * Mounted once on the shell beside `useCityTone`, so it survives a screen
- * change and never restarts on one. One timer, a second apart: a background
+ * While a journey is being watched the scene comes from the story's current
+ * beat rather than from the player's place, so the bed crosses from the
+ * stairwell to the street to the market hall as the raccoon walks. Mounted
+ * once on the shell beside `useCityTone`, so it survives a screen change and
+ * never restarts on one. One timer, a second apart: a background
  * that cost a frame would not be worth having.
  */
 
@@ -26,6 +29,7 @@ import { useGameStore } from '../game/store.ts';
 import { usePlace } from '../world/place/placeStore.ts';
 import { fadeSoundGain, loopSound, playSound } from './bus.ts';
 import { bedsFor, openingWait, scattersFor, sceneOf, shapeScatter } from './ambientLife.ts';
+import { storyScene } from './storyScene.ts';
 import type { SoundId } from './sounds.ts';
 
 /** Milliseconds between looks at the timetable. */
@@ -47,7 +51,11 @@ export function useAmbientLife(): void {
       const hour = clockHour(clock) + (clock.minuteOfDay % 60) / 60;
       const weather = weatherOnDay(MARKET_ROW.seed, clock.day);
       const wet = weather.id === 'rain';
-      const here = sceneOf(place);
+      /*
+       * A story in flight says where the ear is; the place id only says
+       * where the body will be put down. See `storyScene.ts`.
+       */
+      const here = storyScene() ?? sceneOf(place);
 
       // A new place starts a new timetable: a market's crates must not keep
       // landing after the player has walked into a shop.

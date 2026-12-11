@@ -18,9 +18,11 @@ species so a quarter of the pavement is the cast and the rest are townsfolk
 (A-064 shut). **The dog he asked for in the same breath is held back**, not
 cancelled: the sheet draws it on four legs and the pipeline rigs bipeds, so
 what came back was a quadruped folded upright. One image from him unblocks it
-— A-069. One bug is in flight behind them: a nearby crowd member can be drawn
-in its bind pose, which on these rigs reads as a raccoon floating on its side
-in mid-air.
+— A-069. The floating-raccoon bug behind them **is not real** — the pose was
+correct all along and the measurement that said otherwise was the
+coordinator's; what the screenshot shows is a crowd member standing between
+the camera and the player, filed as A-071. See `docs/DECISIONS.md`,
+11 December.
 
 **The 9 December audit is closed except for two items, on branch
 `claude/audit-2026-12-09`, in pull request #2 — not on main.** 28 of 30 shut,
@@ -33,6 +35,36 @@ alone against the 19% ruling — which control comes off), A-061 (the Mend's
 street front does not read as a hospital), B-041 (a joining client still
 chooses where it stands), and the five questions on the player-to-player
 layer in `docs/QUEUE.md`.
+
+**11 December, the master prompt.** Three lanes landed today.
+
+- [x] **The humour engine** — one system with a memory, not a bag of jokes
+      wired into each screen. `packages/content/src/humour.ts` writes the
+      lines, `packages/sim/src/humour/` chooses them: silence first at 55%,
+      then cooldown, then never the last thing said, then weight. The
+      founder's hard rule is structural rather than promised — a line may
+      not hold a placeholder, so a joke cannot state a sum, let alone
+      misstate one. Six mutations, all red, all restored.
+- [x] **Real rendered portraits** — nineteen raccoons shot in the live
+      stage's own lighting, head and body, wired through `RaccoonMark` to
+      all ten call sites with the drawn mark as the fallback. 1.3 MB on
+      disk, 0 bytes of bundle, 15 kB on Home. 13 mutations, 13 killed.
+- [x] **Story mode on the screen** — the journey is told in named stretches
+      instead of a bar: where you are going, which stretch you are on, one
+      line about it, and a silent way out. The bed follows the walk, the
+      three accents mark each turn and the arrival. Shot at all four
+      playing sizes in `docs/screens/story/`.
+  - [x] Found and fixed while doing it: the background thought every block
+        on the Row — the square included — was indoors, and played the
+        flat's room tone there.
+  - [x] Found and fixed while doing it: the story was being told over sim
+        minutes, and a walk across this district is 0.6 of one, so every
+        journey in the game would have told exactly one beat.
+
+Still open on story mode: **the raccoon does not walk.** The chip says
+"Along the Row" over a model standing in the flat, because travel is an
+abstraction over a stationary scene. That is the next real piece, and it
+needs the founder's eye on what the camera does (`docs/IDEAS.md`, 11 Dec).
 
 **Done on 9 Dec**
 
@@ -112,6 +144,41 @@ layer in `docs/QUEUE.md`.
 - [!] Clothing as a real choice (Meshy outfit variants, over the cap) or outfit = character
 - [!] SMTP for sign-up email, or turn confirmation off
 - [!] Coin scale; TURN server; the visual recommendations; deploy via `DEPLOY.md` §0
+
+---
+
+## 11 Dec 2026 — Real rendered portraits of the raccoons (lane: portraits)
+
+Master-prompt item 1, and the audit's "cheapest big win on the list"
+(`docs/AUDIT-2026-12-10-MASTER-PROMPT.md` §7): the interface showed a flat
+vector raccoon drawn from two colours wherever a face belonged. It now shows
+a render of the real model.
+
+- [x] `apps/client/portrait.html` and `src/portrait/` — the booth: one GLB,
+      the idle clip sampled at fixed times, the tallest sample rendered, at
+      `STAGE_LIGHTS`' own rig and `studioEnvironment`'s own reflections
+- [x] `tools/portraits/render-portraits.ts`, `pnpm portraits` — drives the
+      booth with Playwright and writes the PNGs. Deterministic: two runs in a
+      row are byte-identical, checked with `md5sum -c`
+- [x] 19 raccoons x 2 shots: head 192x192, body 384x557, 1.3 MB in all, in
+      `public/assets/portraits/`. **Not in the bundle** — nothing imports
+      them; each is fetched by the `<img>` that needs it
+- [x] `ui/RaccoonMark.tsx` serves them behind its existing props, so all ten
+      call sites got them at once and no screen changed
+- [x] `ui/FlatRaccoon.tsx` — the old drawing, kept as the loading state and
+      the fallback for a raccoon with no model yet (`CLAUDE.md` §6)
+- [x] `src/portrait/framing.test.ts` and `coverage.test.ts`: 58 assertions,
+      13 of 13 mutants killed; the coverage test fails if a new character
+      arrives without somebody running `pnpm portraits`
+- [x] Shots at the four playing sizes, before and after side by side, in
+      `docs/screens/portraits/`
+
+**Found on the way, out of this lane's scope**
+
+- [ ] `prettier --check .` flags 195 committed files the formatter would
+      rewrite. None of them is this lane's; `format:check` is not in the
+      `CLAUDE.md` §9 gate, so nothing is failing, but the tree has drifted
+      from its own formatter and one `pnpm format` would settle it.
 
 ---
 
@@ -348,7 +415,7 @@ band itself was wrong.
 - [ ] **The ways-out rail is drawn over the actions wheel at 844x390, and
       takes the tap meant for it.** Found while writing the spec above: a
       click on `radial-chores` is refused for thirty seconds with _"`The
-    block` from `way-out` subtree intercepts pointer events"_. The wheel's
+  block` from `way-out` subtree intercepts pointer events"_. The wheel's
       fan opens into the rail's rung. A player cannot start a chore from the
       wheel on a phone held sideways. The rung ladder is written out in a
       comment in `hud/hud.module.css` and the two files measure from the
@@ -5349,7 +5416,7 @@ this container has no GPU.**
 ### Next
 
 - [ ] The new kinds are scenery, not furniture: `packages/content/src/
-    interactions.ts` still has no labels for them, so nothing in the
+  interactions.ts` still has no labels for them, so nothing in the
       square or the venue can be sat on, played or bought from. Deferred
       only to keep out of another agent's edits to that file. Wants
       `banquette`, `armchair`, `beanbag`, `bar-stool`, `park-bench`,

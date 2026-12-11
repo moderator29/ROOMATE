@@ -125,3 +125,38 @@ export const JOURNEY_LEG_COPY = {
   'journey.leg.lit-row': 'The Row, lit up. Different crowd at night.',
   'journey.leg.the-door': 'The door. Someone knows your name.',
 } as const;
+
+/**
+ * One beat's line, by its id.
+ *
+ * Returns `undefined` rather than the id when a leg has no line, so a screen
+ * shows nothing instead of showing `journey.leg.the-row` to a player. The
+ * test above makes that unreachable; this is what keeps it unreachable if
+ * somebody adds a leg and forgets its words.
+ */
+export function legLine(id: string): string | undefined {
+  return Object.hasOwn(JOURNEY_LEG_COPY, id)
+    ? JOURNEY_LEG_COPY[id as keyof typeof JOURNEY_LEG_COPY]
+    : undefined;
+}
+
+/**
+ * How long a stretch has to be on screen to be worth telling.
+ *
+ * A journey across the district is 0.6 sim minutes, and the playback floor
+ * holds it on screen for four and a half real seconds whatever the distance
+ * — `TRAVEL_PLAYBACK` in `city/travel.ts`, and the same discovery is written
+ * up for fares, where the per-minute factor had never once been used. So the
+ * story is told over the seconds the player actually watches, not over the
+ * sim minutes, and the number of stretches has to fit those seconds: five
+ * beats in four and a half seconds is 0.9 seconds a line, which is a line
+ * nobody finishes reading.
+ *
+ * `shortestSeconds` is that floor, measured as reading time rather than
+ * guessed: twelve words at a glance. `fewest` is the floor under the floor —
+ * even a very short hop leaves somewhere and arrives somewhere.
+ */
+export const STORY_BEAT = {
+  shortestSeconds: 1.4,
+  fewest: 2,
+} as const;

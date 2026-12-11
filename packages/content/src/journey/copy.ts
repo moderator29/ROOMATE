@@ -32,6 +32,12 @@ export const JOURNEY_COPY = {
   'journey.stage.notice': 'Landlord: notice served',
   'journey.stage.final': 'Landlord: one more and you are out',
 
+  'journey.go.aria': 'On the way to {place}',
+  'journey.go.beat': 'Stretch {done} of {total}',
+  'journey.go.skip': 'Skip ahead',
+  'journey.go.skipped': 'Skipped ahead',
+  'journey.go.arrive': 'You are here',
+
   'confront.heading': 'Someone wants a word',
   'confront.choices': 'Your answer',
   'confront.notice': 'Eviction notice',

@@ -48,7 +48,8 @@ import { WORLD } from '../world/place/arrive.ts';
 import { noteAdds } from '../world/place/PortalPrompt.tsx';
 import { usePlace } from '../world/place/placeStore.ts';
 import type { PortalInReach } from '../world/place/usePortals.ts';
-import { journeyView, useTravel } from '../map/travelStore.ts';
+import { useTravel } from '../map/travelStore.ts';
+import { StoryChip, useStoryRun } from '../story/index.ts';
 import { useProfile } from '../state/profile.ts';
 import { goPlaces, type GoKind, type GoPlace } from './go/goPlaces.ts';
 import styles from './wayOut.module.css';
@@ -171,6 +172,7 @@ export function WayOut({
   const near = shown.some(({ portal }) => portal.to !== null);
   const towns = useMemo(() => (open ? goPlaces(place, coinsMinor) : []), [open, place, coinsMinor]);
   const travelling = journey?.phase === 'travelling';
+  const run = useStoryRun();
   const busy = crossing !== null || travelling;
 
   const close = (): void => {
@@ -195,17 +197,26 @@ export function WayOut({
 
   return (
     <>
-      {/* On the way: where to, and how far along, beside the key. */}
-      {trip !== null && journey !== null && travelling ? (
-        <p className={styles.trip} role="status" data-testid="go-trip">
-          <span className={styles.tripName}>{trip.name}</span>
-          <span className={styles.tripTrack} aria-hidden="true">
-            <span
-              className={styles.tripFill}
-              style={{ width: `${String(Math.round(journeyView(journey).progress * 100))}%` }}
-            />
-          </span>
-        </p>
+      {/*
+       * On the way: the journey told as beats, beside the key.
+       *
+       * This was a bar with the destination's name over it. The founder's
+       * note of 10 December is that the wait should be the content, so the
+       * bar is now the stretch the raccoon is actually on, with one line
+       * about it. The slot and its place on the edge are unchanged.
+       */}
+      {trip !== null && run !== null && travelling ? (
+        <div className={styles.trip} data-testid="go-trip">
+          <StoryChip
+            place={trip.name}
+            line={run.line}
+            index={run.mark.index}
+            progress={run.mark.progress}
+            total={run.total}
+            onSkip={run.skip}
+            testId="go-story"
+          />
+        </div>
       ) : null}
 
       <div

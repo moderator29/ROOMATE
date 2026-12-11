@@ -3460,3 +3460,63 @@ the palette or the shape language.
 3. **Kerb-edge darkening along the gutter line.** One extra instanced box per
    street. This is the thing that makes a pavement read as raised in the
    founder's references, and the Row does not have it. Small.
+
+---
+
+## Portraits, 11 December (from the portrait lane)
+
+Five, in the order I would do them. None needs a credit or a new drawing.
+
+1. **An expression pass on the portraits.** Medium. The booth already poses
+   every raccoon from a clip and a stance; it could just as easily pose the
+   face. One extra shot per character — a `mood` variant with the brow and
+   the mouth bent off the idle, the way `STAGE_POSES` bends the shoulders —
+   and a message from a flatmate could carry the face that goes with it
+   instead of the same neutral one every time. The cost is one more PNG per
+   raccoon and nothing at runtime.
+2. **Portraits of the townsfolk and the keepers.** Small. Four townsfolk
+   GLBs sit in `/assets/city/` with no face anywhere in the interface, and
+   `world/venue/KeeperFace.tsx` draws its own stand-in because `RaccoonMark`
+   only knows the cast. The booth does not care which GLB it is handed: it
+   would take a path list rather than the cast, and the keeper behind the
+   counter would look like the keeper you just spoke to.
+3. **A 96 px tile shot, so the creator stops downloading 312 kB.** Small.
+   The picker draws nineteen heads at 30 CSS pixels and fetches nineteen
+   192 px portraits to do it. A third variant at 96 px would cut that screen
+   to about 90 kB, and `<picture>`/`srcset` would pick the right one per call
+   site with no screen changing.
+4. **Use the portraits as the social layer's avatars.** Small, and it is
+   mostly deletion. Friends, the leaderboard and the player list already go
+   through `Avatar`, so they have portraits now — but the multiplayer
+   nameplate in the world does not, and a floating name with no face is the
+   weakest thing in a room with three other people in it.
+5. **Render a wardrobe shot after an outfit is bought.** Medium. `WornItems`
+   already dresses a raccoon on the stage, and the booth could take the same
+   outfit. A player who buys a cap would get their _own_ portrait back,
+   wearing it, in the profile and on the leaderboard — which is the cheapest
+   reason anybody has ever had to buy a second hat.
+
+## 11 December — story mode on screen
+
+1. **The raccoon should actually walk.** The chip says "Along the Row" while
+   the model stands in the flat; travel is still an abstraction over a
+   stationary scene. A journey that panned a camera along the district the
+   player can already see would make the chip a caption rather than the
+   whole show. Big — a day or two, and it needs the founder's eye on what
+   the camera does.
+2. **A beat the player can act on.** One stretch in ten offers a tap: a
+   stall-holder calls, a neighbour waves, something is dropped. Taking it
+   costs a minute and gives something small. That turns watching into
+   playing, which is the only honest answer to "why not skip?". Medium.
+3. **Weather and hour in the lines.** The copy is written for a dry
+   afternoon. `weatherOnDay` and the clock are both already to hand where
+   the beat is chosen, so a wet Row or a dark Lampside could have its own
+   line for the same stretch. Small, and it triples the apparent writing.
+4. **Let the humour engine speak on a beat.** The engine landed this
+   morning and has a `street` scene and a `late-night` occasion already.
+   A quip over a journey, at its own 55% silence, is a two-line change and
+   the first place the engine would be heard. Small.
+5. **Remember the trips across a session end.** `storyStore.ts` counts
+   visits in memory on purpose, so the fifth trip is shorter — but only
+   until a reload. When the save grows a visit count the story reads it and
+   nothing else changes. Small, and it waits on the save.

@@ -1,0 +1,143 @@
+/*
+ * The journey chip: short, on an edge, and out of the middle of the screen.
+ *
+ * Sized for 390 px of height, so every number here is a small one. The
+ * stretch marks are a row rather than a ring because a row of four reads at
+ * a glance on a phone and a ring of four reads as a clock.
+ */
+
+.chip {
+  display: grid;
+  gap: var(--s-1);
+  width: min(240px, 46vw);
+  padding: var(--s-2) var(--s-3);
+  border: var(--outline-w) solid var(--c-ink);
+  border-radius: var(--radius-key);
+  background: var(--c-night-lift);
+  box-shadow: var(--shadow-card);
+  animation: storyIn var(--dur-base) var(--ease);
+}
+
+@keyframes storyIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chip {
+    animation: none;
+  }
+}
+
+.head {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s-2);
+  margin: 0;
+}
+
+.place {
+  flex: 1;
+  font-family: var(--font-display);
+  font-size: var(--t-small);
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.count {
+  flex: none;
+  font-size: var(--t-small);
+  color: var(--c-cream-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+/* --- the stretches ------------------------------------------------------ */
+
+.marks {
+  display: flex;
+  gap: 3px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mark {
+  flex: 1;
+  height: 5px;
+  border-radius: var(--radius-s);
+  background: var(--c-night-deep);
+  overflow: hidden;
+}
+
+.markFill {
+  display: block;
+  width: 0;
+  height: 100%;
+  background: var(--c-gold);
+}
+
+.passed .markFill {
+  width: 100%;
+  background: var(--c-jade);
+}
+
+/* The one being walked fills as the beat runs, and never jumps backwards. */
+.walking .markFill {
+  width: calc(var(--run) * 100%);
+  transition: width var(--dur-fast) linear;
+}
+
+/* --- the words ---------------------------------------------------------- */
+
+.line {
+  margin: 0;
+  font-size: var(--t-small);
+  line-height: 1.3;
+  color: var(--c-cream);
+}
+
+/* --- the way out of watching -------------------------------------------- */
+
+.skip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-1);
+  min-height: 44px;
+  margin-top: var(--s-1);
+  padding: 0 var(--s-2);
+  border: var(--outline-w) solid var(--c-ink);
+  border-radius: var(--radius-s);
+  background: var(--c-night-deep);
+  color: var(--c-cream-soft);
+  font-family: var(--font-display);
+  font-size: var(--t-small);
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    background var(--dur-fast) var(--ease),
+    color var(--dur-fast) var(--ease),
+    transform var(--dur-fast) var(--ease);
+}
+
+.skip:hover {
+  background: var(--c-night-lift);
+  color: var(--c-cream);
+}
+
+.skip:active {
+  transform: translateY(1px);
+}
+
+.skip:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}

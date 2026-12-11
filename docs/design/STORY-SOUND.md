@@ -4,13 +4,24 @@
 decision from the founder.** The brief it was held for has landed, and he
 said _"Don't forget sounds and story mode in all areas and flow."_
 
-| #   | Layer      | State                                                                      |
-| --- | ---------- | -------------------------------------------------------------------------- |
-| 1   | **World**  | **Done.** Every beat names its scene; the bed follows the walk.            |
-| 2   | **Life**   | Already existed. `AMBIENT_SCATTERS` runs throughout, untouched.            |
-| 3   | **Motion** | **Done, and it needed less than this doc thought** — see below.            |
-| 4   | **Score**  | **Blocked on him:** one cue per district, or one per journey type?         |
-| 5   | **Accent** | **Done.** Three sounds, synthesised, 20 KB in all. The skip tap is silent. |
+| #   | Layer      | State                                                                             |
+| --- | ---------- | --------------------------------------------------------------------------------- |
+| 1   | **World**  | **Done and wired.** The bed now follows the walk on screen, not just in the data. |
+| 2   | **Life**   | Already existed. `AMBIENT_SCATTERS` runs throughout, untouched.                   |
+| 3   | **Motion** | **Done, and it needed less than this doc thought** — see below.                   |
+| 4   | **Score**  | **Blocked on him:** one cue per district, or one per journey type?                |
+| 5   | **Accent** | **Done.** Three sounds, synthesised, 20 KB in all. The skip tap is silent.        |
+
+**Layer 1 is wired, 11 December.** Naming the scene on every beat was the
+data half; the other half was that nothing read it. A journey does not move
+the player's place id — the raccoon is put down only on arrival — so for the
+whole walk the background still thought it was standing in the flat, which
+is the one thing this document exists to stop. `apps/client/src/audio/
+storyScene.ts` is the handover: a running story says which scene the ear is
+in, `useAmbientLife` prefers it to the place, and the cross-fade it already
+had does the rest. One value and one line. The city is never muted; the bed
+crosses from the stairwell to the street to the market hall as the raccoon
+walks, and story mode hands it back on arrival.
 
 **Layer 3 turned out to be already built.** This doc asked for the beat to
 name its surface so a stairwell, a pavement and a square floor sound like

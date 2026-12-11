@@ -3564,3 +3564,84 @@ Five, in the order I would do them. None needs a credit or a new drawing.
    furthest point from a right-handed thumb. The gesture every phone
    already teaches would cost one listener and the table is already there.
    Medium, and it needs care not to fight the joystick.
+
+## 11 December — wearables, the back socket
+
+9. **A live portrait for your own raccoon.** `RaccoonMark` shows a baked
+   PNG, so the face in the corner of every screen is wearing nothing the
+   player bought. Rendering one small canvas *once* when the outfit changes
+   and caching the data URL would give the player their own raccoon, in
+   their own hat, everywhere the interface shows a face. Medium: the booth
+   already measures and frames; it would need the worn pieces mounted in
+   plain three.js rather than in R3F.
+10. **A back view in the wardrobe.** A bag is bought from behind and the
+    wardrobe stage only faces forward, so the thing a player just paid 340
+    Coins for is invisible on the one screen built to show it. A turn
+    button, or a slow idle turn, is an afternoon. Small.
+11. **Colourways instead of items.** The bags sheet is one shape in fifteen
+    colours and the frames sheet is one shape in fifteen tints; the cut
+    system already separates shape from colour. A colour picker on a
+    wearable would multiply the wardrobe by ten without one new mesh or one
+    Meshy credit. Medium, and it is the cheapest content in the game.
+12. **A strap that knows there is a coat under it.** The pack is measured
+    against the fur, not against what is worn over it, so a backpack over a
+    puffer sinks into the puffer. One number — the body garment's own
+    thickness — added to the measured offset would fix it. Small.
+13. **Second Thread should feel like a market stall, not a shelf.** It is
+    the only place in the city that sells what this lane built, it opens
+    for five hours, and a player who has never found it will never own a
+    bag. A line on the map, or a one-off nudge the first morning, would do
+    it. Small.
+
+## 11 December — saved outfits
+
+14. **An outfit should be able to say what it is for.** The notes are named
+    by the player and nothing else. If an outfit carried a time or a place —
+    this is what I wear to work, this is for the Row on a Sunday — the game
+    could put the right one up as a one-tap suggestion when the player
+    leaves the flat on a working morning. The journey layer already knows
+    where they are going. Medium, and it is the first thing that would make
+    the wardrobe feel like it knows the player.
+15. **Replace an outfit in place, instead of forgetting one to save one.**
+    Four is the limit a landscape phone takes, and the fifth save is refused
+    with "All four kept. Replace one to save another." — which is a sentence
+    about a thing the screen does not yet let you do. A "keep over this one"
+    on each card is an hour's work and closes the gap between the words and
+    the screen. Small.
+16. **A missing piece should offer to be bought again.** When a note names
+    something sold, the toast says which piece is gone and stops there. The
+    shop knows the price and whether it is still in stock; one key on that
+    toast would turn a dead end into a purchase. Small, and it is the only
+    place in the game where the player is told about a thing they wanted
+    and given nothing to do about it.
+17. **The two records of what is on should be one.** `things` marks lines
+    `worn` and `profile.outfit` mirrors the same fact, kept in step by
+    `putOn`. Nothing is wrong today — a test holds them together — but it
+    is two places to get right forever, and a seeded save with only one of
+    them written looks like a bug in the wardrobe rather than a bad seed.
+    Medium: make the profile's mirror derived rather than stored.
+
+## 11 December — the location selector and discovery
+
+18. **A "not been yet" filter.** The record of what has been found now
+    exists per place, so the city could be read by what is still unknown —
+    one more chip on the filter, and the reward promise beside each row
+    becomes a reason to use it. Small, and it turns a list into an errand.
+19. **The discovery reward wants a sound and a mark on the HUD.** The
+    arrival card says it plainly, but a first visit is the one moment in a
+    journey worth a flourish: a coin sound and the purse chip counting up.
+    Small, and `feedback` and the Jar's own numbers already exist.
+20. **Places found belongs on the Mileposts.** The discovery record holds
+    every place a player has reached and nothing reads the count. A lifetime
+    counter beside chores done and rent paid is half an hour, and it gives the discovery record a second
+    reason to exist. Small.
+21. **A place should say when it is open.** `VenueDef` carries real opening
+    hours and the map never mentions them, so a player can pay a fare to a
+    shut door. The row has the room for "Open until 9" and the sim clock is
+    already on screen. Medium, and it is the next honest thing the selector
+    could say before the fare is taken.
+22. **The twelve destinations want artwork.** The marks tell them apart
+    now, which was the complaint; a drawn card each is what the founder's
+    board actually shows. It is an image job, not an engineering one — one
+    sheet of twelve, at the identity board's level. Medium, and it is the
+    biggest single lift left on this screen.

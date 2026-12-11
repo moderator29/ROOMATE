@@ -87,8 +87,25 @@ prompt audit's own list.
       three lines and pushed the hotbar off the bottom, and §3 says
       redesign rather than shrink.
 
-Next on the frontend, in the audit's own order: saved outfits, first-visit
-discovery, then the creator stage and the location cards.
+- [x] **Saved outfits** (audit §6, the second of the two things missing
+      outright) — four kept looks, on the equipment model that already
+      existed. The rule is in `packages/sim/src/wardrobe/outfit.ts` and the
+      one thing it enforces is honesty: a note naming a cap you have since
+      sold puts on what you still own, bares the rest and says which piece
+      is gone, rather than quietly dressing you in something else. On the
+      screen it is one more chip at the end of the slot row, because a
+      landscape phone has no height to give a band of its own. Eight
+      mutants, all dead. Shots in `docs/screens/outfits/`.
+  - [x] Found and fixed while doing it: `wipe.test.ts` checked only that a
+        new save file's module was *imported* by the wipe, never that it was
+        asked to clear itself — so a store could be named there and clear
+        nothing. Two mutants prove it bites now.
+  - [x] Found and fixed while doing it: `larder.list.bought` read "Carrots
+        **is** in the bag" for every plural food. The guard reads the
+        screens for the lines a food name is poured into.
+
+Next on the frontend, in the audit's own order: the creator stage and the
+location cards, then the identity system that ties them together.
 
 Still open on story mode: **the raccoon does not walk.** The chip says
 "Along the Row" over a model standing in the flat, because travel is an
@@ -5589,3 +5606,102 @@ the one engine into the flat and closed the silent flows.
 - [ ] An event card arriving in the flat is still silent; it wants a sound
       per event rather than a blanket one (IDEAS item 3).
 - [ ] The work beats themselves make no sound (IDEAS item 4).
+
+## Lane: the back socket, and a bag through the whole route (11 Dec)
+
+The founder's customisation order is one cap, one pair of glasses and one
+backpack proven end to end before anything is generated. The cap was done;
+the other two were not.
+
+- [x] **A `back` slot and a `back` socket.** `WearSlot` grew its eighth
+      slot, and `wearSockets.ts` a socket that rides `mixamorigSpine2`.
+      Every screen, the save file, the server-side slot rules and the
+      wardrobe picked it up for free: nothing in the route hard-codes the
+      list of slots.
+- [x] **The back is measured, not guessed.** `backFit` reads the posed
+      skin the trunk bones carry — `SkinnedMesh.applyBoneTransform`, in the
+      character's own space — and hands back the point on the raccoon's own
+      back, plus how wide it is. Measured across the cast: 0.29 m on the
+      Caretaker to 0.56 m on the Boss, so a fixed offset could not have
+      worked. `Spine2` animates but carries almost no skin on these rigs;
+      the trunk's vertices are on `Spine`, which is why the measurement
+      counts a named set of bones rather than one joint.
+- [x] **Three bags, built from `docs/refs/accessories/2026-12-10-bags.png`**
+      — a chunky backpack with straps, a crossbody satchel, a canvas tote —
+      and they moved out of the `hands` slot, where a backpack hung off the
+      right wrist beside the washing-up gloves.
+- [x] **Six pairs of glasses and seven hats that were being drawn as a
+      plain wooden block** now have shapes: one frame carrying four tints,
+      a brim hat, a wrapped hat, a visor, a helmet, a paper crown.
+- [x] **The first step of the route existed nowhere.** Every accessory
+      shelf in the city takes the cheap end of the drawer, so no venue in
+      the game sold a backpack, a shoulder bag or any pair of glasses over
+      a hundred Coins. The clothing stall now keeps them as staples.
+- [x] **Two raccoons were lying about their own faces.** The Bill-Payer and
+      the Landlord wear frames in their art and were flagged as bare, so
+      every pair sold to them was drawn on their brow. Corrected against
+      the rendered portraits, with a test that records the check.
+- [x] Proven: the wear grid (every raccoon wearing it, each piece touching
+      the body) now runs for a bag from behind, and the four playing sizes
+      are in `docs/screens/wearables/back-wardrobe-*.png` and
+      `worn-flat-*.png`.
+- [ ] **Footwear, gloves, watches, ties and chains are still blocks.**
+      `hasWornModel` is only enforced for head, face and back; the other
+      slots fall through to the wooden cube. Next lane: the same treatment
+      for the `feet` and `hands` drawers, which are 18 and 7 items.
+- [ ] **A garment on the back and a bag on the back cannot both be worn.**
+      One item per slot is the rule, so a rucksack over a coat is fine but
+      a rucksack *and* a satchel is not. Nobody has asked for it yet.
+- [ ] **There is no `ownHeadwear` to match `ownEyewear`.** The Rider wears
+      a helmet in his own art, the Meter Man a cap, the Cook a chef's hat —
+      and a bought cap is drawn straight over the top of them. The flag and
+      the `showsOn` rule already exist for faces; the head wants the same
+      check, done against the portraits the same way.
+- [ ] **The portrait does not wear anything.** `pnpm portraits` bakes one
+      PNG per raccoon and the interface reads it by name, so a hat in a
+      portrait means either a render per outfit or a live canvas where the
+      avatar is. Out of reach this lane; written up in `docs/IDEAS.md`.
+
+## Lane: the location selector, and first-visit discovery (11 Dec)
+
+Audit §4 and §10. Drawing over data that already exists, and one new
+record — nothing underneath was rebuilt.
+
+- [x] **A place says what it is for, before the fare is paid.**
+      `packages/content/src/city/purpose.ts` reads a purpose off the data
+      we already hold: the place's own id for the three it carries nowhere
+      else (the hospital, the pavilion, the square), then the kind of venue
+      trading there, then the kind of address. Eleven purposes, each with a
+      label, a line of what you can do there, a mark and a category.
+- [x] **The destinations stopped wearing the same mark.** Every row carries
+      a Lucide glyph on its purpose's own tint (`PlaceMark.tsx`,
+      `--c-purpose-*` in `tokens.css`), and the plan's rectangles are
+      tinted by purpose rather than by level — eight shops on Market Row
+      were eight `building`s, which is why they were one colour.
+- [x] **The list reads as a city.** A filter across the top (All, Homes,
+      Shops, Services, Activities, Areas), drawn only where a view holds
+      more than one kind, and the rows sorted into those groups.
+- [x] **The chooser says what the place is for**, where the fare is paid
+      rather than after it.
+- [x] **First-visit discovery, per player and per location, granted once.**
+      Rules in `packages/sim/src/world/discovery.ts` (pure, no clock, no
+      randomness), amounts in `packages/content/src/city/discovery.ts`,
+      record in `apps/client/src/state/discoveries.ts`, settled on arrival
+      in `travelStore.ts`. The exploit is prevented by the record, not by a
+      cooldown, and it is joined to `wipeSave`.
+- [x] **The reward is a real transaction or it is not announced.** The
+      grant goes through `useJar.earn`, which credits the wallet, writes the
+      Trail line and moves the purse in one call; the arrival card draws
+      the ledger entry's own amount and nothing else. A refused payment
+      leaves the place unclaimed and says nothing.
+- [x] Proven: `tests/e2e/places-shots.spec.ts` walks a real journey and
+      compares the announced amount with the purse in the browser's own
+      storage. Screenshots at the four playing sizes in
+      `docs/screens/places/`.
+- [ ] **The destinations still have no artwork of their own** (audit §8,
+      §12). The marks are a glyph and a tint, which reads honestly, but a
+      drawn card per place is the next step and it needs images.
+- [ ] **The map is a plan, not a drawing** (audit §4). Unchanged this lane.
+- [ ] **Nothing counts the places found.** The record holds every place a
+      player has reached and nothing reads it; the Stats screen and the
+      Mileposts both want the number.

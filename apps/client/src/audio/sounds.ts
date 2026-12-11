@@ -73,6 +73,11 @@ const SHAPES: Readonly<Record<SoundId, Shape>> = {
   applause: { file: 'applause', channel: 'sfx' },
   confetti: { file: 'confetti', channel: 'sfx' },
 
+  // --- Story mode's accents. The skip tap is silent: it is a control.
+  storyBeat: { file: 'story-beat', channel: 'sfx' },
+  storyNext: { file: 'story-next', channel: 'sfx' },
+  storyArrive: { file: 'story-arrive', channel: 'sfx' },
+
   // --- Money.
   coin: { file: 'coin', channel: 'sfx' },
   coinsPour: { file: 'coins-pour', channel: 'sfx' },

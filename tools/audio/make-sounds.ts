@@ -605,6 +605,79 @@ const RECIPES: readonly Recipe[] = [
       };
     })(),
   },
+
+  /*
+   * --- Story mode's three accents. `docs/design/STORY-SOUND.md` layer 5.
+   *
+   * Only three, and that is the design rather than a first pass. Story mode
+   * does not mute the city: these sit on top of a bed that keeps playing,
+   * so each one has to cut through without being loud, and the whole story
+   * has to still read with the sound off. They are the second telling.
+   *
+   * The skip tap is deliberately silent and has no recipe here. It is a
+   * control, and controls make no sound - the founder's standing rule of
+   * 9 December, which is also why the interface section above is so short.
+   */
+  {
+    /*
+     * A beat finishing: the chip's ring completes and it turns.
+     *
+     * The player hears this more than any other sound in the game on a
+     * journey, four or five times a trip and many trips a day, so it is the
+     * one that must be smallest. Dry and wooden rather than a bell: a tone
+     * that rings is a tone you notice the fourth time. Two close partials
+     * and a very fast decay give it an edge without a pitch you could hum.
+     */
+    id: 'story-beat',
+    seconds: 0.13,
+    seed: 301,
+    bitrate: '56k',
+    shape: (t) => {
+      const body = sine(t, 392) * decay(t, 44);
+      const edge = sine(t, 1174) * decay(t, 90) * 0.3;
+      return (body + edge) * 0.62;
+    },
+  },
+  {
+    /*
+     * The next beat sliding in. Softer than the tick it follows, and lower,
+     * so a pair reads as question and answer rather than two of the same
+     * thing. It opens slightly instead of striking, which is what makes it
+     * sound like something arriving rather than something landing.
+     */
+    id: 'story-next',
+    seconds: 0.18,
+    seed: 302,
+    bitrate: '56k',
+    shape: (t) => {
+      const open = 1 - Math.exp(-t * 90);
+      return sine(t, 294) * open * decay(t, 20) * 0.44;
+    },
+  },
+  {
+    /*
+     * Arrival: the last beat lands and control comes back.
+     *
+     * Used once per journey, so it is allowed to be the biggest thing in
+     * the mix - and it is the one the particle on the landing is matched
+     * to, so the eye and the ear agree. A root and a fifth, with the fifth
+     * a breath late so it blooms rather than hits, and a soft octave over
+     * the top that is gone before the rest of it. Warm, not a fanfare: the
+     * raccoon has walked to the shops, not won anything.
+     */
+    id: 'story-arrive',
+    seconds: 0.85,
+    seed: 303,
+    bitrate: '80k',
+    shape: (t) => {
+      const note = (start: number, hz: number, rate: number): number =>
+        t > start ? sine(t - start, hz) * decay(t - start, rate) : 0;
+      const root = note(0, 261.63, 3.4);
+      const fifth = note(0.06, 392.0, 3.1);
+      const over = note(0.03, 783.99, 7.5) * 0.22;
+      return (root * 0.5 + fifth * 0.42 + over) * 0.78;
+    },
+  },
 ];
 
 function main(): void {

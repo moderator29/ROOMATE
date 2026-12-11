@@ -34,6 +34,21 @@ export const AUDIO_LEVELS = {
   applause: 0.45,
   confetti: 0.5,
 
+  /*
+   * Story mode's three accents (`docs/design/STORY-SOUND.md`, layer 5).
+   * Low on purpose: they sit on top of the world's own bed, which keeps
+   * playing underneath, and the score ducks for them on the existing
+   * `duckTo` / `duckMs` rather than them being turned up to be heard.
+   *
+   * `storyBeat` is the one a player hears most - four or five times a
+   * journey, many journeys a day - so it is the quietest of the three.
+   * `storyArrive` happens once per journey and is allowed to be the
+   * biggest thing in the mix.
+   */
+  storyBeat: 0.3,
+  storyNext: 0.26,
+  storyArrive: 0.5,
+
   // --- Money. The one thing in the game a player is counting.
   coin: 0.55,
   coinsPour: 0.55,

@@ -67,3 +67,4 @@ export * from './net/index.js';
 export * from './pet/index.js';
 export * from './spin/index.js';
 export * from './travel/beats.js';
+export * from './humour.js';

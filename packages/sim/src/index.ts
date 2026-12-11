@@ -29,6 +29,7 @@ export * from './items/useItem.js';
 export * from './events/director.js';
 export * from './quests/quests.js';
 export * from './speech/speech.js';
+export * from './humour/humour.js';
 export * from './ai/types.js';
 export * from './ai/schedule.js';
 export * from './ai/reservations.js';

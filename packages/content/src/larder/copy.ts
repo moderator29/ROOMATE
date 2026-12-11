@@ -69,7 +69,7 @@ export const LARDER_COPY = {
   'larder.list.empty.title': 'The kitchen is stocked',
   'larder.list.empty.line': 'Nothing short, nothing turning. Rare.',
   'larder.list.buy': 'Buy',
-  'larder.list.bought': '{name} is in the bag.',
+  'larder.list.bought': '{name}, in the bag.',
   'larder.list.for': 'For {name}',
   'larder.list.usefirst': 'Use first',
   'larder.list.days': 'About {days} days of food in.',

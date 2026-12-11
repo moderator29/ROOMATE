@@ -21,6 +21,7 @@ import { useState } from 'react';
 import { Car } from 'lucide-react';
 import { GARAGE, formatCoinsFull, formatNumber, tt, type VehicleKindId } from '@roomate/content';
 import { emptyInventory, forecourt, kindOfOwned, openWallet, type VehicleOffer } from '@roomate/sim';
+import { playMoment } from '../../audio/index.ts';
 import { Badge, Button, Chip, CoinChip, EmptyState, Panel, Screen, Sheet } from '../../ui/index.ts';
 import { useGarage } from '../../state/garage.ts';
 import { saleValueMinor } from './saleValue.ts';
@@ -106,6 +107,9 @@ export function ForecourtScreen(): React.JSX.Element {
       return;
     }
     setStep({ at: 'bought', paidMinor: done.paidMinor, leftMinor: done.leftMinor });
+    /* Keys, because a vehicle really changed hands. The receipt below
+       states the price and what is left; this states nothing. */
+    playMoment('keys-handed');
   };
 
   return (
@@ -115,7 +119,7 @@ export function ForecourtScreen(): React.JSX.Element {
         <SubHeader
           title={tt('yard.title')}
           onBack={() => {
-            back('home');
+            back();
           }}
           right={<CoinChip amountMinor={coinsMinor} testId="yard-purse" />}
         />
@@ -213,7 +217,10 @@ export function ForecourtScreen(): React.JSX.Element {
                       onClick={() => {
                         const done = sellBack(vehicle.id, clock);
                         setSelling(null);
-                        if (done.ok) setSold({ id: vehicle.id, backMinor: done.paidMinor });
+                        if (done.ok) {
+                          setSold({ id: vehicle.id, backMinor: done.paidMinor });
+                          playMoment('keys-handed');
+                        }
                       }}
                       feedback="confirm"
                       testId={`sell-yes-${vehicle.kindId}`}

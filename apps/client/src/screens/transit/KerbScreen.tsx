@@ -23,6 +23,7 @@ import {
   type VehicleKindId,
 } from '@roomate/content';
 import { clockAt, type FareQuote, type TransitRefusal } from '@roomate/sim';
+import { playMoment } from '../../audio/index.ts';
 import { Button, Panel, Screen, Sheet } from '../../ui/index.ts';
 import { KerbCar } from '../../world/transit/KerbCar.tsx';
 import { useProfile } from '../../state/profile.ts';
@@ -169,7 +170,8 @@ export function KerbScreen(): React.JSX.Element {
     if (quote === null) return;
     if (quote.service === 'walk') {
       /* Walking needs no vehicle and no fare: it starts the moment it is
-         chosen, and the ride plays out the minutes on foot. */
+         chosen, and the ride plays out the minutes on foot. Nothing to
+         hear either — the journey has its own feet and its own street. */
       agree();
       board(noteFor(quote, destinationId), at);
       return;
@@ -177,12 +179,19 @@ export function KerbScreen(): React.JSX.Element {
     agree();
   };
 
+  /*
+   * A door, both ways. The sound is the vehicle rather than the button: it
+   * plays as he gets in and as he gets out, which is the only part of a
+   * ride across the district a player is in the room for.
+   */
   const getIn = (): void => {
     board(noteFor(quote, destinationId), at);
+    playMoment('cab-boarded');
   };
 
   const stepOff = (): void => {
     land();
+    playMoment('cab-left');
     setSheetOpen(false);
   };
 
@@ -198,7 +207,7 @@ export function KerbScreen(): React.JSX.Element {
         <SubHeader
           title={title}
           onBack={() => {
-            back('home');
+            back();
           }}
         />
       }

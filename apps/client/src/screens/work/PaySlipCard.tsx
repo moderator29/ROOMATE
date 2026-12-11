@@ -10,8 +10,10 @@
  * out of its own.
  */
 
+import { useEffect } from 'react';
 import { Check, Clock, Hammer, Stamp, Star, TrendingUp } from 'lucide-react';
 import { formatNumber, formatPercent, tw } from '@roomate/content';
+import { playMoment } from '../../audio/index.ts';
 import { Button, Panel } from '../../ui/index.ts';
 import { Coins } from '../parts/Coins.tsx';
 import { useWork, type WorkDone } from './workStore.ts';
@@ -24,6 +26,17 @@ export interface PaySlipCardProps {
 export function PaySlipCard({ done }: PaySlipCardProps): React.JSX.Element {
   const clearDone = useWork((s) => s.clearDone);
   const { slip } = done;
+
+  /*
+   * The pay landing is a thing that happened, not a button being pressed:
+   * the shift is over and the Jar is heavier, which is the one number a
+   * player is counting. The founder's 9 December ruling allows exactly this
+   * — "coins on a buy are fine" — and the slip beside it still states every
+   * figure in full. One beat per slip, on the slip the shift produced.
+   */
+  useEffect(() => {
+    playMoment('pay-taken');
+  }, [done]);
 
   return (
     <Panel tone="gold" testId="pay-slip">

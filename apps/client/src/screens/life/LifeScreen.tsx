@@ -19,6 +19,7 @@ import { useEffect, useState } from 'react';
 import { HandHeart, HeartPulse } from 'lucide-react';
 import { NEED_KEYS, spellById, tl, type CharacterId } from '@roomate/content';
 import { clockPhase, createNeeds, illnessRisk } from '@roomate/sim';
+import { playMoment } from '../../audio/index.ts';
 import { Button, EmptyState, Panel, Screen } from '../../ui/index.ts';
 import { useGameStore } from '../../game/store.ts';
 import { useProfile } from '../../state/profile.ts';
@@ -149,7 +150,7 @@ export function LifeScreen(): React.JSX.Element {
              click event arrived as the fallback route and the address bar
              read `#[object Object]`. */
           onBack={() => {
-            back('home');
+            back();
           }}
         />
       }
@@ -219,6 +220,9 @@ export function LifeScreen(): React.JSX.Element {
               refusal={refusal}
               onGo={() => {
                 const done = goOut();
+                /* The till, because the round was really bought: the panel
+                   above has already shown every line of what it cost. */
+                if (done.ok) playMoment('round-bought');
                 setRefusal(done.ok ? null : refusalLine(done.reason, 'night'));
               }}
             />

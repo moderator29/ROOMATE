@@ -48,6 +48,7 @@
  * another language, no country-specific reference, no brand.
  */
 
+import { coins } from './money.js';
 import type { PersonalityId } from './personalities.js';
 import type { AmbientScene } from './audio.js';
 
@@ -116,6 +117,24 @@ export const HUMOUR_TUNING = {
    * funny. Most moments in a life sim should simply happen.
    */
   silence: 0.55,
+  /**
+   * How close rent has to be before the flat starts mentioning it.
+   *
+   * Two days, so the line arrives while something can still be done about
+   * it. A week out it would be noise; on the morning itself the interface
+   * is already saying it in plain figures, and a joke on top of a demand is
+   * the one place comedy is not welcome.
+   */
+  rentLoomingDays: 2,
+  /**
+   * Below this in the jar the flat sounds skint.
+   *
+   * Comedy tuning, not an economy rule: nothing reads this to decide what
+   * anybody can afford. It only decides when a roommate is allowed to be
+   * rude about the balance, and the balance itself is shown in full by the
+   * purse, which this never stands in for.
+   */
+  brokeBelowMinor: coins(100),
 } as const;
 
 /**
@@ -278,7 +297,7 @@ export const HUMOUR_LINES: readonly HumourLine[] = [
     id: 'street.3',
     occasion: 'street-walk',
     scene: 'street',
-    text: 'Slow is smooth. Smooth is fast.',
+    text: 'Someone has repainted their door. Bold.',
     weight: 1,
   },
 

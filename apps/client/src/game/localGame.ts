@@ -11,7 +11,9 @@
 import {
   ACTION_COPY,
   APPROACH,
+  ECONOMY,
   FLAT_3B,
+  HOME_UNIT,
   EVICTION_NOTICE,
   PIZZA_CONFRONTATION,
   confrontation,
@@ -109,6 +111,7 @@ import {
   type EventInstance,
   type LandlordState,
   type HouseholdState,
+  type HumourMemory,
   type InteractionEffects,
   type InteractWorld,
   type MoveInput,
@@ -123,7 +126,10 @@ import {
   type RngState,
   type SimClock,
 } from '@roomate/sim';
-import { carriedFrom, useThings } from '../state/things.ts';
+import { sceneOf } from '../audio/ambientLife.ts';
+import { usePlace } from '../world/place/placeStore.ts';
+import { carriedFrom, countsOf, useThings } from '../state/things.ts';
+import { remarkOn, type Bystander, type FlatMoment } from './remarks.ts';
 import type { GameApi } from './types.ts';
 import { startingRoommates } from './household.ts';
 import {
@@ -148,6 +154,17 @@ const MESS_OBJECT: Readonly<Record<string, string>> = {
   kettle: 'sink',
   counter: 'sink',
 };
+
+/**
+ * The kitchen verbs, as the comedy layer reads them.
+ *
+ * Categorical rather than numeric on purpose: a meal is a meal because he
+ * sat down and ate it, not because a hunger delta cleared a threshold, so
+ * there is no tuning number here to drift away from the interaction table.
+ */
+const KITCHEN_VERBS: ReadonlySet<string> = new Set(['eat', 'cook', 'raid', 'brew', 'prepare']);
+/** The one verb that is a proper meal. The rest are a trip to the kitchen. */
+const MEAL_VERB = 'eat';
 
 /*
  * The per-frame clamp lives in `packages/content` as `CLOCK.maxFrameSeconds`
@@ -206,6 +223,19 @@ interface LocalState {
   /** The day the roommate last came for his pizza, or null. */
   roommateDay: number | null;
   bubbles: Bubble[];
+  /**
+   * The comedy layer's memory: what has been said and when, so the one
+   * engine in `packages/sim` can refuse to repeat itself.
+   *
+   * Started from the store and written back to it, because the flat is
+   * thrown away whenever a screen opens and a memory that reset every time
+   * somebody looked in the Larder would not be a memory at all.
+   */
+  humour: readonly HumourMemory[];
+  /** What this step did that the comedy layer might remark on. Read once. */
+  moment: { arrived: boolean; chore: boolean; meal: boolean; kitchen: boolean };
+  /** The rent-paid-through day the comedy layer last saw. */
+  rentPaidThrough: number;
   emote: { mark: EmoteMark; at: number } | null;
   /** The answer to the last use-this intent, for the screen that sent it. */
   itemUse: ItemUse | null;
@@ -306,9 +336,25 @@ function startClock(): SimClock {
   return held.day === 1 && held.minuteOfDay === 0 ? createClock() : held;
 }
 
+/**
+ * Whether the player has just walked in from somewhere else.
+ *
+ * Not "has the clock moved": the flat is rebuilt every time a screen is
+ * closed (`HEAVY` in `Router.tsx`), and a raccoon who put the Larder down
+ * has not come home. What tells the two apart is the place — travelling
+ * changes it, opening a screen does not — so the comedy layer remembers
+ * where it last saw him. The first look is not an arrival: he woke up
+ * here.
+ */
+function cameFromAway(): boolean {
+  const seen = useGameStore.getState().humourPlace;
+  return seen !== null && seen !== usePlace.getState().place;
+}
+
 export function createLocalGame(options: LocalGameOptions): GameApi {
   const rng = createRng(seedFromString(options.seed ?? FLAT_3B.id));
   const obstacles = buildObstacles(FLAT_3B);
+  const household = createHousehold();
   const state: LocalState = {
     clock: startClock(),
     agents: createAgents(
@@ -317,7 +363,7 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
       options.playerId,
     ),
     needs: createNeeds(),
-    household: createHousehold(),
+    household,
     director: createDirector(rng),
     quests: createQuestState(),
     rng,
@@ -337,6 +383,9 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
     confrontRefusal: null,
     roommateDay: null,
     bubbles: [],
+    humour: useGameStore.getState().humour,
+    moment: { arrived: cameFromAway(), chore: false, meal: false, kitchen: false },
+    rentPaidThrough: household.rentPaidThroughDay,
     emote: null,
     itemUse: null,
     daysFed: 0,
@@ -439,6 +488,88 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
       });
       say(reason.line, nowMs, agent.id, 'think');
     }
+  }
+
+  /**
+   * Everyone in the room, and how far off they are standing.
+   *
+   * Empty anywhere but the flat itself. The same loop draws the landing,
+   * the street and the market hall — `FlatGame.tsx` only mounts the
+   * roommates when the place is the flat — so out there a line put in a
+   * roommate's mouth would hang over an empty pavement with nobody under
+   * it. Outside, the player thinks it instead.
+   */
+  function bystanders(): readonly Bystander[] {
+    if (usePlace.getState().place !== HOME_UNIT) return [];
+    return state.agents.agents.map((agent) => ({
+      id: agent.id,
+      away: Math.hypot(agent.mover.x - state.x, agent.mover.z - state.z),
+    }));
+  }
+
+  /** Whether there is anything in the flat to eat at all. */
+  function nothingToEat(): boolean {
+    const counts = countsOf(useThings.getState());
+    return !Object.entries(counts).some(([itemId, held]) => held > 0 && isKitchenItem(itemId));
+  }
+
+  /**
+   * The flat's aside, if this step earned one.
+   *
+   * The only call into the comedy layer. It gathers what the step did,
+   * `remarks.ts` says which of the twelve written occasions that is, and
+   * the engine in `packages/sim` decides whether to speak at all and what
+   * to say — including its own 55% silence, which is not doubled here.
+   *
+   * Nothing in this path can fake an event: every field below is something
+   * the simulation has already done, and a `HumourLine` cannot hold a
+   * number, so the rent figure, the pay and the balance are still said by
+   * the interface's own copy and never by a joke.
+   */
+  function remark(
+    nowMs: number,
+    dayTurned: boolean,
+    messNoticed: boolean,
+    nightFell: boolean,
+  ): void {
+    const moment: FlatMoment = {
+      justArrived: state.moment.arrived,
+      rentJustPaid: state.household.rentPaidThroughDay > state.rentPaidThrough,
+      choreJustDone: state.moment.chore,
+      mealJustEaten: state.moment.meal,
+      kitchenJustUsed: state.moment.kitchen,
+      /* Only worth asking the register when somebody has just looked. */
+      larderEmpty: state.moment.kitchen && nothingToEat(),
+      daysUntilRent: dayTurned ? daysUntilRent(state.clock) : null,
+      balanceMinor: state.household.balance,
+      messJustNoticed: messNoticed,
+      nightJustFell: nightFell,
+    };
+    state.moment = { arrived: false, chore: false, meal: false, kitchen: false };
+    state.rentPaidThrough = state.household.rentPaidThroughDay;
+
+    const said = remarkOn(moment, {
+      rng: state.rng,
+      history: state.humour,
+      minuteOfDay: state.clock.minuteOfDay,
+      scene: sceneOf(usePlace.getState().place),
+      nowMinute: simMinute(),
+      bystanders: bystanders(),
+      reachMetres: PAIR.reachMetres,
+      personalityOf: (id) => personalityOf(id as CharacterId),
+    });
+    state.rng = said.rng;
+    /*
+     * Back to the store, because the flat does not outlive a screen change
+     * and the memory has to. Written only when it has grown: `patch` is a
+     * store write, and a silent step changes nothing.
+     */
+    if (said.history !== state.humour) {
+      state.humour = said.history;
+      useGameStore.getState().patch({ humour: said.history });
+    }
+    /* A roommate within earshot says it; alone, he thinks it instead. */
+    say(said.text, nowMs, said.speakerId ?? 'local', said.speakerId === null ? 'think' : undefined);
   }
 
   /**
@@ -919,7 +1050,13 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
       });
     }
     catchSnacker(effects.verb);
+    // What the comedy layer may remark on once this step is finished. The
+    // player's own line below is the flat's answer; the aside is a
+    // roommate's, and `remark` lets at most one of them land.
+    if (KITCHEN_VERBS.has(effects.verb)) state.moment.kitchen = true;
+    if (effects.verb === MEAL_VERB) state.moment.meal = true;
     if (effects.isChore) {
+      state.moment.chore = true;
       const line = pickLine(state.rng, 'chore-done');
       state.rng = line.rng;
       say(line.line, nowMs);
@@ -932,6 +1069,7 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
   function stepSim(dtSeconds: number, nowMs: number): void {
     const previous = state.clock;
     const previousNeeds = state.needs;
+    const previousClean = state.household.cleanliness;
     const nextClock = tickClock(previous, dtSeconds);
     const dtHours = hoursBetween(previous, nextClock);
 
@@ -1024,6 +1162,21 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
     state.household = quests.household;
     for (const done of quests.completed) say(done.done, nowMs);
 
+    /*
+     * The flat's one aside for this step. Three crossings it cannot work
+     * out for itself: the day turning, the flat tipping from liveable to
+     * not, and the hour the night lines were written for — which is the
+     * same 23:00 the whisper starts at, so the two agree about when the
+     * flat is asleep.
+     */
+    const quietBefore = isQuietHour(previous.minuteOfDay / 60);
+    remark(
+      nowMs,
+      nextClock.day > previous.day,
+      previousClean >= ECONOMY.messyBelow && state.household.cleanliness < ECONOMY.messyBelow,
+      !quietBefore && isQuietHour(nextClock.minuteOfDay / 60),
+    );
+
     const cutoff = nowMs - SPEECH_TIMING.holdSeconds * 1000;
     if (state.bubbles.some((b) => b.bornAt < cutoff)) {
       state.bubbles = state.bubbles.filter((b) => b.bornAt >= cutoff);
@@ -1066,7 +1219,15 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
        * learned that leaving the room is how you avoid the landlord.
        */
       knockForRent();
+      /*
+       * Where the comedy layer has now seen him. Written here rather than
+       * when the flat is built, because building it happens inside a React
+       * render and a store written to from one is a store written to at the
+       * wrong time. `cameFromAway` read this a moment ago, in the same
+       * render, which is what tells coming home from closing a screen.
+       */
       push();
+      useGameStore.getState().patch({ humourPlace: usePlace.getState().place });
       frame = requestAnimationFrame(loop);
     },
     stop: () => {

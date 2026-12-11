@@ -24,6 +24,7 @@ import type {
   ChoiceOffer,
   EventInstance,
   Gesture,
+  HumourMemory,
   PairOffer,
   HouseholdState,
   Interactable,
@@ -246,6 +247,21 @@ export interface GameState {
   readonly itemUse: ItemUse | null;
   /** The small idle motion the player's own raccoon is in the middle of. */
   readonly gesture: Gesture | null;
+  /**
+   * What the comedy layer has already said, and when.
+   *
+   * It lives here rather than in the flat's own state because the flat is
+   * thrown away whenever a screen opens — `HEAVY` in `Router.tsx` — and a
+   * sense of humour that forgot itself every time somebody looked in the
+   * Larder would not be the memory the founder asked for. Nothing draws
+   * it; `localGame.ts` writes it and the engine in `packages/sim` reads it.
+   */
+  readonly humour: readonly HumourMemory[];
+  /**
+   * The place the comedy layer last saw the player in, so coming home can
+   * be told apart from closing a screen. Null before it has ever looked.
+   */
+  readonly humourPlace: string | null;
 }
 
 export interface GameStore extends GameState {
@@ -284,6 +300,8 @@ const INITIAL_GAME_STATE: GameState = {
   pair: null,
   itemUse: null,
   gesture: null,
+  humour: [],
+  humourPlace: null,
 };
 
 export const useGameStore = create<GameStore>((set) => ({

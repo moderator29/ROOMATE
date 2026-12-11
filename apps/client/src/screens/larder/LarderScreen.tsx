@@ -43,6 +43,7 @@ import {
   stockOrder,
   usedSlots,
 } from '@roomate/sim';
+import { playMoment, type WorldMoment } from '../../audio/index.ts';
 import { Button, EmptyState, Meter, Panel, Screen } from '../../ui/index.ts';
 import { useGameStore } from '../../game/store.ts';
 import { useJarClock } from '../../state/jar.ts';
@@ -114,9 +115,22 @@ export function LarderScreen(): React.JSX.Element {
   const list = useMemo(() => shoppingList(larder, day), [larder, day]);
   const stock = useMemo(() => stockOrder(larder, day), [larder, day]);
 
-  const say = (result: { readonly ok: boolean; readonly line?: string; readonly reason?: string }): void => {
+  /**
+   * Answer an outcome the kitchen has already committed.
+   *
+   * The sound belongs to the *thing that happened*, not to the button: a
+   * portion going in the chiller is the fridge door, and it plays only when
+   * the store says it really went in. A refusal makes no sound at all — the
+   * toast and the buzz are the interface answering a thumb, which the
+   * founder's 9 December ruling leaves silent.
+   */
+  const say = (
+    result: { readonly ok: boolean; readonly line?: string; readonly reason?: string },
+    moment?: WorldMoment,
+  ): void => {
     if (result.ok && result.line !== undefined) toast(result.line, 'success');
     if (!result.ok && result.reason !== undefined) toast(result.reason, 'warning');
+    if (result.ok && moment !== undefined) playMoment(moment);
   };
 
   const daysLine =
@@ -195,6 +209,7 @@ export function LarderScreen(): React.JSX.Element {
               variant="danger"
               onClick={() => {
                 const gone = binSpoiled(day);
+                playMoment('food-binned');
                 toast(
                   larderText('larder.spoiled.cleared', { amount: formatCoins(gone.lostMinor) }),
                   'warning',
@@ -218,7 +233,7 @@ export function LarderScreen(): React.JSX.Element {
                 <Button
                   size="s"
                   onClick={() => {
-                    say(putAwayAll(day));
+                    say(putAwayAll(day), 'food-chilled');
                   }}
                   feedback="confirm"
                   testId="larder-putaway-all"
@@ -248,7 +263,10 @@ export function LarderScreen(): React.JSX.Element {
                           size="s"
                           variant={place.id === 'chiller' ? 'secondary' : 'ghost'}
                           onClick={() => {
-                            say(putAwayLine(line.id, place.id, day));
+                            say(
+                              putAwayLine(line.id, place.id, day),
+                              place.id === 'chiller' ? 'food-chilled' : 'food-shelved',
+                            );
                           }}
                           feedback="confirm"
                           testId={`larder-putaway-${place.id}-${String(line.id)}`}
@@ -296,17 +314,18 @@ export function LarderScreen(): React.JSX.Element {
                           life={life}
                           place={place.id}
                           onEat={() => {
-                            say(eatLine(line.id, day));
+                            say(eatLine(line.id, day), 'food-eaten');
                           }}
                           onMove={() => {
                             say(
                               freeSlots(larder, other) >= line.count
                                 ? moveLine(line.id, other)
                                 : { ok: false, reason: larderText('larder.full') },
+                              'food-moved',
                             );
                           }}
                           onBin={() => {
-                            say(binLine(line.id, day));
+                            say(binLine(line.id, day), 'food-binned');
                           }}
                         />
                       );

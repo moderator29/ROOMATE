@@ -30,6 +30,7 @@ export { surfaceAt, type Surface } from './surface.ts';
 export { bathroomWet, TONES, toneWeights, type ToneId } from './roomTone.ts';
 export { gradeSound, playDayGrade, type GradeSound } from './dayGrade.ts';
 export { soundForVerb, VERB_SOUND } from './verbVoice.ts';
+export { momentVoice, playMoment, type WorldMoment } from './momentVoice.ts';
 export {
   bedsFor,
   inWindow,

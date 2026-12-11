@@ -15,6 +15,7 @@
 import { useEffect, useState } from 'react';
 import { CookingPot } from 'lucide-react';
 import { larderText, type ApplianceId, type RecipeDef } from '@roomate/content';
+import { fadeSoundGain, loopSound, momentVoice, playSound } from '../../audio/index.ts';
 import { Button, Sheet, useReducedMotion } from '../../ui/index.ts';
 import { useLarder } from './larderStore.ts';
 import styles from './larder.module.css';
@@ -38,18 +39,39 @@ export function CookSheet({ recipe, at, day, onClose }: CookSheetProps): React.J
   const [result, setResult] = useState<string | null>(null);
   const [running, setRunning] = useState(false);
 
+  /*
+   * The pot is heard as well as watched. Cooking in the flat already has a
+   * voice — `VERB_SOUND.cook`: the drawer, then a bed that runs for as long
+   * as the ring is on, then the meal going down — and the sheet borrows the
+   * same one, so a stew made from this list sounds like a stew made at the
+   * cooker. The bed is faded rather than cut, and it is faded on the way
+   * out too: a sheet closed halfway through must not leave a pot simmering
+   * behind it.
+   */
   useEffect(() => {
     if (recipe === null || at === undefined) return;
     setResult(null);
     setRunning(true);
+    const voice = momentVoice('meal-cooked');
+    playSound(voice.start);
+    if (voice.loop !== undefined) {
+      loopSound(voice.loop);
+      fadeSoundGain(voice.loop, 1, 400);
+    }
+    const hush = (): void => {
+      if (voice.loop !== undefined) fadeSoundGain(voice.loop, 0, 500);
+    };
     const wait = reduced ? 300 : watchMs(recipe.minutes);
     const id = window.setTimeout(() => {
       const done = cookRecipe(recipe.id, at, day);
       setRunning(false);
       setResult(done.ok ? done.line : done.reason);
+      hush();
+      if (done.ok && voice.finish !== undefined) playSound(voice.finish);
     }, wait);
     return () => {
       window.clearTimeout(id);
+      hush();
     };
   }, [recipe, at, day, cookRecipe, reduced]);
 

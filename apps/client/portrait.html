@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" href="/favicon.png" sizes="32x32" />
+    <title>Raccoon portrait booth — developer tool</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        overflow: hidden;
+        /* The checker is for a human looking at the page: it proves the
+           portrait really is transparent rather than black on black. */
+        background: repeating-conic-gradient(#2a2159 0% 25%, #221a4a 0% 50%) 50% / 24px 24px;
+      }
+    </style>
+  </head>
+  <body>
+    <script type="module" src="/src/portrait/main.ts"></script>
+  </body>
+</html>

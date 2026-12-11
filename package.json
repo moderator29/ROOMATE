@@ -22,6 +22,7 @@
     "test:e2e": "playwright test",
     "audio:sounds": "tsx tools/audio/make-sounds.ts",
     "brand:icons": "tsx tools/brand/make-icons.ts",
+    "portraits": "tsx tools/portraits/render-portraits.ts",
     "meshy:characters": "tsx tools/meshy/make-characters.ts",
     "meshy:extend": "tsx tools/meshy/extend-clips.ts",
     "roster:crop": "tsx tools/roster/crop-roster.ts"

@@ -1,7 +1,34 @@
 # Story mode: the sound
 
-**Status:** ready, not wired. 10 December. Built to drop into the founder's
-big brief when it lands, not before.
+**Status, 11 December: layers 1, 2, 3 and 5 are done. Layer 4 waits on one
+decision from the founder.** The brief it was held for has landed, and he
+said _"Don't forget sounds and story mode in all areas and flow."_
+
+| #   | Layer      | State                                                                      |
+| --- | ---------- | -------------------------------------------------------------------------- |
+| 1   | **World**  | **Done.** Every beat names its scene; the bed follows the walk.            |
+| 2   | **Life**   | Already existed. `AMBIENT_SCATTERS` runs throughout, untouched.            |
+| 3   | **Motion** | **Done, and it needed less than this doc thought** — see below.            |
+| 4   | **Score**  | **Blocked on him:** one cue per district, or one per journey type?         |
+| 5   | **Accent** | **Done.** Three sounds, synthesised, 20 KB in all. The skip tap is silent. |
+
+**Layer 3 turned out to be already built.** This doc asked for the beat to
+name its surface so a stairwell, a pavement and a square floor sound like
+three things. They already do, and not because a beat says so: the street
+has its own reader, `apps/client/src/world/streetSurface.ts`, which asks
+the district's geometry what the ground is and maps paving to the hard step
+and tarmac to the dull one. The geometry knowing is better than the beat
+knowing, because it is right wherever the raccoon walks and not only on a
+route somebody wrote down. **Nothing to do.** The camera-move air is the
+one part of layer 3 still outstanding, and it is deliberately not built
+yet: story mode has no screen, so there is no camera move to put a sound
+under, and a sound nothing plays is dead code.
+
+**What is actually left:** the score, once he rules, and the screen — the
+chip, the ring and the turn — which is a lane's work and not sound's.
+
+Original note, 10 December: ready, not wired. Built to drop into the
+founder's big brief when it lands, not before.
 
 > "the sounds we would be using on the story mood should be different one
 > that blend with it all ... But those ones too should be used in some parts

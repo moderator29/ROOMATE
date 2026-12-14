@@ -10,9 +10,10 @@
  * comparisons against three or four rectangles.
  */
 
-import { FLAT_3B } from '@roomate/content';
+import { FLAT_3B, type StepSurface } from '@roomate/content';
 
-export type Surface = 'board' | 'tile' | 'rug';
+/** What is underfoot, as the steps table names it (`STEPS` in content). */
+export type Surface = StepSurface;
 
 interface Patch {
   readonly minX: number;

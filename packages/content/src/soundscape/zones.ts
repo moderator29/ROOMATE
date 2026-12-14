@@ -69,6 +69,12 @@ export interface ZoneBed {
   readonly input?: string;
   /** The input's value until a scene sets it. */
   readonly inputDefault?: number;
+  /**
+   * The wind speeds, in metres a second, this bed covers: a light-wind bed
+   * and a strong-wind bed cross-fade where their bands overlap
+   * (`WEATHER_AUDIO.windBandFadeMps`). Only for beds on the `wind` drive.
+   */
+  readonly windBand?: readonly [number, number];
 }
 
 export interface ZoneScatter {

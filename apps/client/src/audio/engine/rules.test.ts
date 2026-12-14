@@ -34,6 +34,8 @@ import {
 import { SOUND_IDS } from '../sounds.ts';
 import {
   allocateVoices,
+  bandLevel,
+  bedGain,
   bedTargets,
   crowdShareAt,
   distanceGain,
@@ -653,5 +655,38 @@ describe('the Tailway', () => {
     expect(still.get('trainRun') ?? 0).toBe(0);
     expect(moving.get('trainRun') ?? 0).toBeGreaterThan(0);
     expect(still.get('trainCabin') ?? 0).toBeGreaterThan(0);
+  });
+});
+
+describe('wind bands', () => {
+  it('cross-fades a light-wind bed into a strong-wind bed as the wind rises', () => {
+    const light = {
+      sound: 'toneWind' as const,
+      gain: 1,
+      drive: 'wind' as const,
+      windBand: [0, 9] as const,
+    };
+    const strong = {
+      sound: 'toneWind' as const,
+      gain: 1,
+      drive: 'wind' as const,
+      windBand: [7, 40] as const,
+    };
+    const breeze = at(13, { ...DRY, windMps: 5 });
+    const gale = at(13, { ...DRY, windMps: 15 });
+    expect(bedGain(light, breeze)).toBeGreaterThan(0);
+    expect(bedGain(strong, breeze)).toBe(0);
+    expect(bedGain(light, gale)).toBe(0);
+    expect(bedGain(strong, gale)).toBeGreaterThan(0);
+    const between = at(13, { ...DRY, windMps: 8 });
+    expect(bedGain(light, between)).toBeGreaterThan(0);
+    expect(bedGain(strong, between)).toBeGreaterThan(0);
+  });
+
+  it('is full inside the band and fades at its edges', () => {
+    expect(bandLevel(5, [2, 9], 2)).toBe(1);
+    expect(bandLevel(3, [2, 9], 2)).toBeCloseTo(0.5, 6);
+    expect(bandLevel(1, [0, 9], 2)).toBe(1);
+    expect(bandLevel(10, [2, 9], 2)).toBe(0);
   });
 });

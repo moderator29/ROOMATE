@@ -30,9 +30,12 @@ Owner: Lane 13. Brief: `docs/design/NIGHTLIFE.md`. Folders: `world/nightlife/`,
       `apps/server/src/rooms/nightTickets.test.ts` (pure sale and a real flat over
       Colyseus: content price whatever the wire says, request id sells once, malformed
       intent ignored, unknown night refused).
-- [ ] **Needs improvement** — the room's calendar for ticket sales starts at move-in
-      when the room opens (`roomSimClock`); it must read the one server-owned sim clock
-      once Lane 6 lands it. Owner: Lane 6, with Lane 13.
+- [x] **Tested** — the box office reads the room's own sim calendar: `openCalendar` and
+      `calendarAt` in `packages/sim/src/clock/calendar.ts`, held by `HouseRoom` and
+      published as `state.calendar` (day, whole minute). Ledger lines in the room are
+      stamped on it too, no longer day 0. Evidence:
+      `packages/sim/src/clock/calendar.test.ts`, `apps/server/src/rooms/nightTickets.test.ts`
+      ("the flat room's calendar"). Lane 6.
 - [ ] **Needs improvement** — the phone's "Tonight" card and the venue sheet do not send
       `buyTicket` yet. Owners: Lane 4 (card) and Lane 13 (sheet, with item 4).
 - [ ] The quarter exterior by night and by day: lit facades, signs from our marks,
@@ -101,11 +104,12 @@ Found in the survey (each "Needs improvement"):
 
 - [ ] **Needs improvement** — `content/destinations.ts` is the six-entry gate-1 list
       (one open, five "locked"), not the world the game draws. Owner: Lane 15.
-- [ ] **Needs improvement** — the pause menu's "How to play" panel (`flat.help.*` in
-      `content/copy.ts`) still says "Watch the three bars, top right", which the compact
-      HUD (D-001) no longer has. Owner: Lane 6 (help), with Lane 5's HUD.
-- [ ] **Needs improvement** — `coins.earn.where` says Coins come from chores in the
-      flat; shifts and odd jobs pay most of them now. Owner: Lane 6.
+- [x] **Implemented** — the pause menu's "How to play" panel now says "Health, Hunger
+      and Sanity sit top left. Keep them off empty." (`flat.help.needs`), true of the
+      corner card today and of D-001's folded chip. The player guide's HUD lines match.
+      Lane 6.
+- [x] **Implemented** — `coins.earn.where` now says "Coins come from chores, work shifts,
+      missions and selling things." Lane 6.
 - [ ] **Needs improvement** — no shared keyboard map: bindings live in
       `input/useInput.ts`, `useZoomGesture.ts` and the dismiss stack, and Nosy's
       `content/copilot/controls.ts` copies them by hand. One bindings table in content

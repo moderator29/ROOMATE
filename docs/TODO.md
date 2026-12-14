@@ -311,6 +311,10 @@ Statuses as the founder set them. Evidence is a test name or a screenshot path.
   hosted project.
 - **Not started** · Lane 6 · Help and Report screens, the player's ticket list, the admin
   screens (on Lane 5's design system v2).
+- **Not started** · Lane 6, for Lane 24 · Admin: the copilot kill switch (enabled, model
+  on or off; super administrator and administrator, reason required, audit-logged) and
+  a read-only per-player copilot limits view (counts only, never the text). Design:
+  `docs/design/ADMIN.md` §4.
 - **In progress** · Lane 6 · `docs/design/ADMIN.md`. `docs/design/COPILOT.md` is written and
   now Lane 24's.
 - **Implemented** · Lane 6, handed to Lane 23 · First load under 8 MB (R-27):

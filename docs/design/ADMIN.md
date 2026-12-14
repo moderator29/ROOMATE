@@ -151,14 +151,16 @@ in the audit log on the server, whatever the screen does.
 
 ## 4. §19 tools: what exists, what each needs
 
-| Tool                                           | State                        | What it needs before it can be real                                                                                         |
-| ---------------------------------------------- | ---------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| Player management                              | search built (DB)            | sanctions table (mute, suspend), appeal flow; each sanction logged and time-limited                                         |
-| Reports, moderation, player safety             | behaviour tickets built (DB) | sanctions as above; block lists already in social (Lane 4)                                                                  |
-| Support tickets, bug reports, feedback         | built (DB)                   | the screens in §2 and §3                                                                                                    |
-| Economy oversight, transactions                | read-only built (DB)         | an adjustment function (super administrator only, reason required, logged) once the server owns balances                    |
-| Content management, game configuration, events | not built                    | a `game_config` table read by the server with versioned rows; events are rows with a start and end                          |
-| Analytics, sessions, operational monitoring    | not built                    | PostHog and Sentry (stack, later stages) and the Colyseus room list; shown as links and live counts, never invented figures |
+| Tool                                           | State                        | What it needs before it can be real                                                                                                                                                                |
+| ---------------------------------------------- | ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Player management                              | search built (DB)            | sanctions table (mute, suspend), appeal flow; each sanction logged and time-limited                                                                                                                |
+| Reports, moderation, player safety             | behaviour tickets built (DB) | sanctions as above; block lists already in social (Lane 4)                                                                                                                                         |
+| Support tickets, bug reports, feedback         | built (DB)                   | the screens in §2 and §3                                                                                                                                                                           |
+| Economy oversight, transactions                | read-only built (DB)         | an adjustment function (super administrator only, reason required, logged) once the server owns balances                                                                                           |
+| Content management, game configuration, events | not built                    | a `game_config` table read by the server with versioned rows; events are rows with a start and end                                                                                                 |
+| Analytics, sessions, operational monitoring    | not built                    | PostHog and Sentry (stack, later stages) and the Colyseus room list; shown as links and live counts, never invented figures                                                                        |
+| Copilot kill switch (Lane 24)                  | not built                    | a `copilot_config` row (enabled, model on or off), read by the server before every copilot call; super administrator and administrator only, reason required, logged; off means local answers only |
+| Copilot per-player limits view (Lane 24)       | not built                    | read-only view of each player's copilot use against the limits in `content/copilot/tuning.ts` (questions a minute, a day), from a server-written usage table; counts only, never the text          |
 
 ## 5. Acceptance
 

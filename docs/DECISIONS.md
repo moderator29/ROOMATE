@@ -2252,3 +2252,11 @@ The founder: `docs/refs/chat-prompts/2026-12-14-next-gen-research-links-more-age
   - What: one word in `SettingsScreen.tsx`.
   - Why: a coin means money moved. A money sound with no transaction breaks the reward rule. Whether a volume preview may make a sound at all (it is a control) is left to the founder; the preview is the one control whose job is to be heard.
 - **14 Dec · No new dependency.** The library is built with ffmpeg and curl from `tools/audio/import-library.ts`; the client still plays through howler.
+
+## 14 December 2026, late night: Cloud D, Lanes 30–34, assets, copilot on Claude
+
+- **Lane 30 takes the vehicle programme** from Lane 19, on the founder's word ("should be done by new agent").
+- **Lanes 31 and 32 build 17 of the 21 new recommendations** (80%, as he asked). The four left out depend on places not yet built.
+- **Free assets first, primitives last** for prominent objects. Lane 33 sources, Lane 34 builds the Asset Gallery, and only the main coordinator approves. Nothing paid is bought and no account is opened without his word.
+- **The copilot's model is Claude through the Anthropic API**; he adds `ANTHROPIC_API_KEY` in Vercel himself.
+- **Story mode is skippable.**

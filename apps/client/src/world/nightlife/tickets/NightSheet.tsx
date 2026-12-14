@@ -10,7 +10,7 @@
  */
 
 import { useState } from 'react';
-import { Clock, Shirt, Ticket, Users } from 'lucide-react';
+import { Clock, Shirt, Ticket, Users } from './icons.ts';
 import { formatCoins, nightCopy } from '@roomate/content';
 import { Button, Sheet, cx } from '../../../ui/index.ts';
 import { useGameStore } from '../../../game/store.ts';

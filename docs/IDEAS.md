@@ -2304,8 +2304,6 @@ wording below.
   register already stores it; generate `CREDITS.md` and an in-game credits screen from
   it at intake. Small.
 
-<<<<<<< HEAD
-
 ### 14 December — Lane 30, the vehicle collection
 
 - **A vehicle sized for a raccoon.** The raccoon stands as tall as a scooter is long, so a
@@ -2324,7 +2322,6 @@ game-nippa-biscuit-2-kerb-844x390.png`). Give each model a draw scale agreed wit
 - **The HUD's coin chip should read the same purse the forecourt charges.** In the proof
   the forecourt took the price from the saved purse while the street's chip showed 250.
   One balance on every screen. Small, but it is the money rule.
-  \=======
 
 ## Lane 10, the vertical kit (14 December 2026, late night)
 
@@ -2349,5 +2346,3 @@ game-nippa-biscuit-2-kerb-844x390.png`). Give each model a draw scale agreed wit
 - **Window seat or aisle.** The seat map sheet offers a free choice in Comfort
   and a small fee in Economy; the seat feeds the in-flight scene. Small once the
   seat map lands.
-
-> > > > > > > claude/cloud-d-assets-vehicles

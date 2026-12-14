@@ -2436,8 +2436,6 @@ BUILD-FLOW ruling 3 and IDEAS R-26. Out of doors the game rests on `CAMERA_STREE
 - **The copilot's model is Claude through the Anthropic API**; he adds `ANTHROPIC_API_KEY` in Vercel himself.
 - **Story mode is skippable.**
 
-<<<<<<< HEAD
-
 ## 14 December 2026, late night: Lane 30, the vehicle collection programme
 
 - **L30-1. A model plays as a kind.**
@@ -2458,7 +2456,6 @@ BUILD-FLOW ruling 3 and IDEAS R-26. Out of doors the game rests on `CAMERA_STREE
 - **L30-6. A real maker's design is rejected however good the mesh.**
   - What: candidates named by their creators as real vehicles (a 1976 scooter, a German hatchback, a 1989 road bicycle) are marked Rejected in the batch; ones that only resemble a type are flagged for the main coordinator to judge.
   - Why: the founder's directive §3 and the standing rule of no real brands or likenesses.
-    \=======
 
 ## 14 December 2026, late night: Lane 19, vehicle design and the collection
 
@@ -2487,8 +2484,6 @@ BUILD-FLOW ruling 3 and IDEAS R-26. Out of doors the game rests on `CAMERA_STREE
 - **Every registry record carries a category.**
   - What: one of the eight filters, or `area` for a city or a district only. `registryProblems` fails otherwise.
   - Why: the map and the copilot (Lane 24) file places by this one field.
-
-> > > > > > > claude/cloud-d-assets-vehicles
 
 ## 14 December 2026, late night: Lane 11, the brand bible and the mark pipeline
 
@@ -2582,8 +2577,6 @@ The founder: `docs/refs/chat-prompts/2026-12-14-high-gen-architecture-brands-reo
   - What: `near` ≤ 16,000 inside 14 m, `mid` ≤ 4,000 to 45 m, `far` ≤ 800 (`VEHICLE_LOD`). Motorbikes 8,000 / 2,000 / 300; bicycles 4,000 / 1,000 / 150.
   - Why: the near model is drawn for one to three vehicles at once (the player's, the showroom's) and needs wheels, lamps and an interior that hold up close. The mid level that fills a street is under the 6,000 `VEHICLES.md` set, so a street costs less than before.
 - **No real grille shapes.** Solenne's grille is a field of small crescents (its own mark repeated), not a diamond mesh or vertical slats, which identify real makers.
-  <<<<<<< HEAD
-  \=======
 
 ## 14 December 2026, late night: Lane 21, roads
 

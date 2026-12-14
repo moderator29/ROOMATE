@@ -66,6 +66,7 @@ import {
 } from './routine.js';
 import { weatherOnDay } from './weather.js';
 import { easeSpread, spaceOut, type SpreadOffset } from './spacing.js';
+import { capStations } from './stationCap.js';
 
 export type CrowdTier = 'near' | 'middle' | 'far';
 export type CrowdActivity = 'walking' | 'standing' | 'queuing' | 'talking' | 'sitting';
@@ -594,6 +595,8 @@ interface Candidate {
   readonly distance: number;
   /** The stop this span is heading for: what decides whether they are at work. */
   readonly stop: StopKind;
+  /** Standing at the end of the leg rather than on the way to it. */
+  readonly atStop: boolean;
   tier: CrowdTier;
 }
 
@@ -665,7 +668,14 @@ export function stepCrowd(
       far += 1;
       return;
     }
-    candidates.push({ citizen, pose, distance, stop: found.span.kind, tier });
+    candidates.push({
+      citizen,
+      pose,
+      distance,
+      stop: found.span.kind,
+      atStop: !found.walking,
+      tier,
+    });
   });
 
   // The near tier is a budget, not a radius: the nearest few get a mind and
@@ -799,17 +809,37 @@ export function stepCrowd(
       reason: pausing ? candidate.pose.reason : null,
     });
   }
+  /* A few at each stop; the rest browse the frontage either side (`stationCap.ts`). */
+  const walkers = candidates.filter(
+    (candidate) =>
+      candidate.atStop &&
+      candidate.pose.activity !== 'walking' &&
+      !(candidate.tier === 'near' && nearIds.has(candidate.citizen.id)),
+  );
+  const overflow = capStations(
+    state.ground,
+    walkers.map((candidate) => ({
+      stationId: candidate.pose.span.to.id,
+      arriveMinute: candidate.pose.span.arriveMinute,
+      index: candidate.citizen.index,
+    })),
+  );
   for (const candidate of candidates) {
     if (candidate.tier === 'near' && nearIds.has(candidate.citizen.id)) continue;
     const easing = blended.get(candidate.citizen.id);
-    const clear = outOfBlocks(blocks, easing?.x ?? candidate.pose.x, easing?.z ?? candidate.pose.z);
+    const moved = overflow.get(candidate.citizen.index);
+    const clear = outOfBlocks(
+      blocks,
+      easing?.x ?? moved?.x ?? candidate.pose.x,
+      easing?.z ?? moved?.z ?? candidate.pose.z,
+    );
     people.push({
       id: candidate.citizen.id,
       index: candidate.citizen.index,
       tier: 'middle',
       x: clear.x,
       z: clear.z,
-      facing: easing?.facing ?? candidate.pose.facing,
+      facing: easing?.facing ?? moved?.facing ?? candidate.pose.facing,
       /*
        * The pose's own speed, not the person's nominal pace: the walk plan
        * says how fast this metre of this walk is being covered, and the

@@ -35,6 +35,7 @@ export type PlacePurposeId =
   | 'care'
   | 'night'
   | 'green'
+  | 'travel'
   | 'area';
 
 /**
@@ -135,6 +136,13 @@ export const PLACE_PURPOSES: Readonly<Record<PlacePurposeId, PlacePurposeDef>> =
     doing: 'Sit outside where nobody is washing up.',
     mark: 'green',
     category: 'recreation',
+  },
+  travel: {
+    id: 'travel',
+    label: 'Travel',
+    doing: 'Check in, drop the bag, and fly somewhere else.',
+    mark: 'plane',
+    category: 'transport',
   },
   area: {
     id: 'area',

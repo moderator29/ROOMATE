@@ -3,11 +3,12 @@
  * draw call, and a slab with a texture repeated at its real size.
  */
 
-import { useLayoutEffect, useMemo, useRef } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 import {
   BoxGeometry,
   CylinderGeometry,
   IcosahedronGeometry,
+  PlaneGeometry,
   Matrix4,
   Quaternion,
   Euler,
@@ -15,7 +16,6 @@ import {
   type BufferGeometry,
   type InstancedMesh,
   type Material,
-  type Texture,
 } from 'three';
 
 /** One instance: centre, size, and a turn about the vertical. */
@@ -27,7 +27,10 @@ export interface Piece {
   readonly tilt?: number;
 }
 
-const UNIT_BOX = new BoxGeometry(1, 1, 1);
+/** The one unit box every box part scales; `StaticBatch` gives its faces UVs in metres. */
+export const UNIT_BOX = new BoxGeometry(1, 1, 1);
+/** A unit plane facing +z, for signs and screens placed as pieces (size x and y; turn to face). */
+export const UNIT_PLANE = new PlaneGeometry(1, 1);
 const UNIT_ROD = new CylinderGeometry(0.5, 0.5, 1, 12);
 const UNIT_BALL = new IcosahedronGeometry(0.5, 2);
 
@@ -35,6 +38,8 @@ interface ManyProps {
   readonly pieces: readonly Piece[];
   readonly material: Material;
   readonly shape?: 'box' | 'rod' | 'ball';
+  /** A geometry of its own instead of a unit shape (a car roof): pieces then only place it. */
+  readonly geometry?: BufferGeometry;
   readonly castShadow?: boolean;
   readonly receiveShadow?: boolean;
 }
@@ -44,12 +49,13 @@ export function Many({
   pieces,
   material,
   shape = 'box',
+  geometry: own,
   castShadow = true,
   receiveShadow = true,
 }: ManyProps): React.JSX.Element | null {
   const ref = useRef<InstancedMesh>(null);
   const geometry: BufferGeometry =
-    shape === 'rod' ? UNIT_ROD : shape === 'ball' ? UNIT_BALL : UNIT_BOX;
+    own ?? (shape === 'rod' ? UNIT_ROD : shape === 'ball' ? UNIT_BALL : UNIT_BOX);
   useLayoutEffect(() => {
     const mesh = ref.current;
     if (mesh === null) return;
@@ -87,39 +93,54 @@ interface SlabProps {
   readonly width: number;
   readonly depth: number;
   readonly thickness?: number;
+  /** Its texture tiles in metres, as every surface does once batched. */
   readonly material: Material;
-  /** Metres one repeat of the texture covers. */
-  readonly tile?: number;
-  readonly map?: Texture | null;
 }
 
-/** A level slab whose texture repeats at real scale. */
+/** A level slab: a scaled unit box, so its texture tiles at real size once batched. */
 export function Slab({
   at,
   width,
   depth,
   thickness = 0.2,
   material,
-  tile = 4.8,
-  map = null,
 }: SlabProps): React.JSX.Element {
-  const own = useMemo(() => {
-    if (map === null) return material;
-    const copy = material.clone();
-    const repeated = map.clone();
-    repeated.repeat.set(width / tile, depth / tile);
-    repeated.needsUpdate = true;
-    (copy as Material & { map: Texture | null }).map = repeated;
-    return copy;
-  }, [material, map, width, depth, tile]);
   return (
     <mesh
+      geometry={UNIT_BOX}
       position={[at[0], at[1] - thickness / 2, at[2]]}
-      material={own}
+      scale={[width, thickness, depth]}
+      material={material}
       receiveShadow
       castShadow={thickness > 0.3}
-    >
-      <boxGeometry args={[width, thickness, depth]} />
-    </mesh>
+    />
   );
+}
+
+/** A station bench's parts: a steel frame and timber slats, kept apart so each takes its own material. */
+export interface BenchParts {
+  readonly frame: Piece[];
+  readonly slats: Piece[];
+}
+
+/**
+ * One bench, facing +z, centred on (x, z): two end frames with armrests and
+ * a rail under the seat, three seat slats and two back slats. Seat height
+ * 0.45 m, the height the seated people in `stationPeople` sit at.
+ */
+export function addBench(into: BenchParts, x: number, z: number, length: number): void {
+  const half = length / 2 - 0.06;
+  for (const end of [-half, half]) {
+    into.frame.push({ at: [x + end, 0.22, z], size: [0.05, 0.44, 0.42] });
+    into.frame.push({ at: [x + end, 0.64, z + 0.02], size: [0.06, 0.04, 0.44] });
+    into.frame.push({ at: [x + end, 0.55, z + 0.2], size: [0.04, 0.2, 0.04] });
+    into.frame.push({ at: [x + end, 0.68, z - 0.22], size: [0.04, 0.5, 0.04] });
+  }
+  into.frame.push({ at: [x, 0.38, z - 0.05], size: [length - 0.1, 0.04, 0.05] });
+  for (const dz of [-0.15, 0, 0.15]) {
+    into.slats.push({ at: [x, 0.45, z + dz], size: [length, 0.04, 0.12] });
+  }
+  for (const y of [0.66, 0.84]) {
+    into.slats.push({ at: [x, y, z - 0.23], size: [length, 0.12, 0.035] });
+  }
 }

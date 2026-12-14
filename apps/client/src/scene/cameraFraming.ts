@@ -123,10 +123,11 @@ export function characterPixels(
   viewportHeightPx: number,
   distance: number,
   pitchDegrees: number,
+  fovDegrees: number = CAMERA.fov,
 ): number {
   if (distance <= 0) return viewportHeightPx;
   const standing = CAMERA_READABILITY.characterHeight * Math.cos(pitchDegrees * DEG);
-  const visible = 2 * distance * Math.tan((CAMERA.fov / 2) * DEG);
+  const visible = 2 * distance * Math.tan((fovDegrees / 2) * DEG);
   return (viewportHeightPx * standing) / visible;
 }
 
@@ -140,18 +141,26 @@ export function characterPixels(
  * and on a desktop alike, and it is what makes a resting framing something
  * one number can be held to at every playing size at once.
  */
-export function characterFraction(distance: number, pitchDegrees: number): number {
-  return characterPixels(1, distance, pitchDegrees);
+export function characterFraction(
+  distance: number,
+  pitchDegrees: number,
+  fovDegrees: number = CAMERA.fov,
+): number {
+  return characterPixels(1, distance, pitchDegrees, fovDegrees);
 }
 
 /**
  * The furthest back the camera may ever sit on this screen and still leave a
  * readable raccoon in the frame. `characterPixels` rearranged for distance.
  */
-export function readableDistance(viewportHeightPx: number, pitchDegrees: number): number {
+export function readableDistance(
+  viewportHeightPx: number,
+  pitchDegrees: number,
+  fovDegrees: number = CAMERA.fov,
+): number {
   const standing = CAMERA_READABILITY.characterHeight * Math.cos(pitchDegrees * DEG);
   if (standing <= 0) return 0;
-  const perPixel = 2 * Math.tan((CAMERA.fov / 2) * DEG) * CAMERA_READABILITY.minCharacterPx;
+  const perPixel = 2 * Math.tan((fovDegrees / 2) * DEG) * CAMERA_READABILITY.minCharacterPx;
   return (viewportHeightPx * standing) / perPixel;
 }
 
@@ -168,12 +177,19 @@ export function clampDistance(
   pitchDegrees: number,
   focusY: number,
   viewportHeightPx?: number,
+  outdoors: { readonly fov: number } | null = null,
 ): number {
-  const floor = clearDistance(pitchDegrees, focusY);
+  /*
+   * Out of doors there are no flat walls to clear, and the street camera's
+   * low pitch would turn that clearance into a ten-metre floor. The
+   * buildings are handled by the rig's blockers instead.
+   */
+  const floor = outdoors === null ? clearDistance(pitchDegrees, focusY) : 0;
+  const fov = outdoors?.fov ?? CAMERA.fov;
   const ceiling =
     viewportHeightPx === undefined
       ? CEILING
-      : Math.min(CEILING, readableDistance(viewportHeightPx, pitchDegrees));
+      : Math.min(CEILING, readableDistance(viewportHeightPx, pitchDegrees, fov));
   return Math.max(Math.min(distance, ceiling), floor);
 }
 

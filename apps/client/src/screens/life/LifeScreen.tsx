@@ -34,6 +34,7 @@ import { SpellCard } from './SpellCard.tsx';
 import { WellPanel } from './WellPanel.tsx';
 import { cleanlinessNow, fullName, useCarers, useLife, useLifeInStep } from './lifeStore.ts';
 import type { SpellRefusalId } from '@roomate/sim';
+import { useSavedDay } from '../lifekit/useSavedDay.ts';
 import styles from './life.module.css';
 
 const ICON = 18;
@@ -98,6 +99,7 @@ function useLifeHarness(): void {
 }
 
 export function LifeScreen(): React.JSX.Element {
+  useSavedDay();
   useLifeHarness();
   useLifeInStep();
 

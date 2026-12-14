@@ -17,7 +17,6 @@ import { useEffect, useMemo, useState } from 'react';
 import {
   formatCoins,
   larderText,
-  NEED_DISPLAY,
   NEED_KEYS,
   LARDER_PLACES,
   type ApplianceId,
@@ -58,6 +57,8 @@ import { CookList } from './CookList.tsx';
 import { CookSheet } from './CookSheet.tsx';
 import { FoodRow } from './FoodRow.tsx';
 import { kitchenName, useCarriedFood, useLarder } from './larderStore.ts';
+import { useSavedDay } from '../lifekit/useSavedDay.ts';
+import { ItemThumb } from '../../thumbs/index.ts';
 import styles from './larder.module.css';
 
 type Tab = 'stock' | 'cook' | 'list';
@@ -93,6 +94,7 @@ function applianceFromQuery(): ApplianceId | undefined {
 }
 
 export function LarderScreen(): React.JSX.Element {
+  useSavedDay();
   const back = useRouter((s) => s.back);
   const at = useJarClock();
   const day = at.day;
@@ -118,7 +120,10 @@ export function LarderScreen(): React.JSX.Element {
    * telling a player who has just arrived that he is starving.
    */
   useEffect(() => {
-    if (NEED_KEYS.every((key) => needs[key] === 0)) patch({ needs: createNeeds() });
+    // The store as it is now, not as this render saw it: the saved day may
+    // have been put in since (`useSavedDay`).
+    const current = useGameStore.getState().needs;
+    if (NEED_KEYS.every((key) => current[key] === 0)) patch({ needs: createNeeds() });
   }, [needs, patch]);
 
   const [tab, setTab] = useState<Tab>('stock');
@@ -190,7 +195,7 @@ export function LarderScreen(): React.JSX.Element {
 
             <div className={styles.hunger}>
               <Meter
-                label={NEED_DISPLAY.hunger.label}
+                label={larderText('larder.hunger.label')}
                 value={needs.hunger / 100}
                 tone="gold"
                 showValue
@@ -270,9 +275,11 @@ export function LarderScreen(): React.JSX.Element {
                 <ul className={styles.rows}>
                   {bag.map((line) => (
                     <li key={line.id} className={styles.row}>
-                      <span className={styles.rowIcon} aria-hidden="true">
-                        <ShoppingBasket size={18} />
-                      </span>
+                      <ItemThumb
+                        kind="prop"
+                        id={line.itemId}
+                        fallback={<ShoppingBasket size={18} />}
+                      />
                       <span className={styles.rowBody}>
                         <span className={styles.rowName}>{kitchenName(line.itemId)}</span>
                         <span className={styles.rowMeta}>

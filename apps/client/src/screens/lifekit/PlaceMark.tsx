@@ -9,7 +9,7 @@
  */
 
 import { useMemo } from 'react';
-import { flatMarkSvg, type Brand } from '@roomate/content';
+import { BRANDS, flatMarkSvg, type Brand } from '@roomate/content';
 import styles from './lifekit.module.css';
 
 export interface PlaceMarkProps {
@@ -17,14 +17,25 @@ export interface PlaceMarkProps {
   readonly testId?: string;
 }
 
-export function PlaceMark({ brand, testId }: PlaceMarkProps): React.JSX.Element {
+/** The brand's own tile alone: the lead picture on a card about that place. */
+export function BrandTile({ brand }: { readonly brand: Brand }): React.JSX.Element {
   const src = useMemo(
     () => `data:image/svg+xml;utf8,${encodeURIComponent(flatMarkSvg(brand, 'interface'))}`,
     [brand],
   );
+  return <img className={styles.placeTile} src={src} alt="" width={40} height={40} />;
+}
+
+/** A place, by the name the world gives it, to its brand record. */
+export function brandNamed(placeName: string): Brand | undefined {
+  const wanted = placeName.trim().toLowerCase();
+  return BRANDS.find((brand) => brand.name.toLowerCase() === wanted);
+}
+
+export function PlaceMark({ brand, testId }: PlaceMarkProps): React.JSX.Element {
   return (
     <div className={styles.place} data-testid={testId}>
-      <img className={styles.placeTile} src={src} alt="" width={40} height={40} />
+      <BrandTile brand={brand} />
       <span className={styles.placeText}>
         <span className={styles.placeName}>{brand.name}</span>
         <span className={styles.placeLine}>{brand.tagline}</span>

@@ -30,6 +30,7 @@ import { useJar, useJarClock, useJarInStep } from '../state/jar.ts';
 import { useRouter } from '../state/router.ts';
 import { SubHeader } from './SubHeader.tsx';
 import { Coins } from './parts/Coins.tsx';
+import { useSavedDay } from './lifekit/useSavedDay.ts';
 import styles from './PapersScreen.module.css';
 
 /** What each permission lets the player do, in the game's own words. */
@@ -132,6 +133,7 @@ function MissingRow({ def }: { readonly def: DocumentDef }): React.JSX.Element {
 }
 
 export function PapersScreen(): React.JSX.Element {
+  useSavedDay();
   useJarInStep();
   const back = useRouter((s) => s.back);
   const at = useJarClock();

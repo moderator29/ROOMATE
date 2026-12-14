@@ -22,12 +22,14 @@ import { useToasts } from '../state/toasts.ts';
 import { SubHeader } from './SubHeader.tsx';
 import { Coins } from './parts/Coins.tsx';
 import { amountFromText } from './SendScreen.tsx';
+import { useSavedDay } from './lifekit/useSavedDay.ts';
 import styles from './StashScreen.module.css';
 
 /** How many days of putting by the "n days at this rate" line averages over. */
 const SAVING_WINDOW_DAYS = 7;
 
 export function StashScreen(): React.JSX.Element {
+  useSavedDay();
   useJarInStep();
   const back = useRouter((s) => s.back);
   const at = useJarClock();

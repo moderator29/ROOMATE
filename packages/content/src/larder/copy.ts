@@ -12,6 +12,7 @@
 
 export const LARDER_COPY = {
   'larder.title': 'The Larder',
+  'larder.hunger.label': 'How fed you are',
   'larder.tab.stock': 'Stock',
   'larder.tab.cook': 'Cook',
   'larder.tab.list': 'List',

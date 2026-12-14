@@ -11,6 +11,7 @@ import { larderText, mealDef, type LarderPlaceId } from '@roomate/content';
 import type { FoodLife, OwnedItem } from '@roomate/sim';
 import { Button, Chip } from '../../ui/index.ts';
 import { kitchenName } from './larderStore.ts';
+import { ItemThumb } from '../../thumbs/index.ts';
 import styles from './larder.module.css';
 
 export interface FoodRowProps {
@@ -47,13 +48,11 @@ export function FoodRow({
       data-state={life.state}
       data-testid={`larder-line-${String(line.id)}`}
     >
-      <span className={styles.rowIcon} aria-hidden="true">
-        {meal === undefined ? (
-          <Package size={20} strokeWidth={2.4} />
-        ) : (
-          <Soup size={20} strokeWidth={2.4} />
-        )}
-      </span>
+      <ItemThumb
+        kind="prop"
+        id={line.itemId}
+        fallback={meal === undefined ? <Package size={18} /> : <Soup size={18} />}
+      />
       <span className={styles.rowBody}>
         <span className={styles.rowName}>{kitchenName(line.itemId)}</span>
         <span className={styles.rowMeta}>

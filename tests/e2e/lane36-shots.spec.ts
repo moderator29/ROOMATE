@@ -11,7 +11,7 @@
  */
 
 import { test, expect, type Page } from '@playwright/test';
-import { seed } from './jarSeed.ts';
+import { seedLane36 } from './lane36Fixture.ts';
 
 interface Shot {
   readonly name: string;
@@ -53,31 +53,7 @@ const SHOTS: readonly Shot[] = [
   { name: 'map', route: 'map', testId: 'map-screen' },
 ];
 
-/** A few things owned, one on each shelf, so the bag is not an apology. */
-const line = (id: number, itemId: string, place: string, paid: number, count = 1): object => ({
-  id,
-  itemId,
-  count,
-  place,
-  acquiredDay: 190,
-  paidMinor: paid * 100,
-  stacks: count > 1,
-});
-const THINGS = {
-  items: [
-    line(1, 'instant-noodles', 'carried', 35, 3),
-    line(2, 'good-coffee', 'carried', 70),
-    line(3, 'flat-cap', 'worn', 60),
-    line(4, 'desk-lamp', 'flat', 120),
-    line(5, 'house-plant', 'flat', 80),
-    line(6, 'rain-umbrella', 'stored', 45),
-  ],
-  nextId: 7,
-  placements: [],
-};
-
 const only = process.env['LANE36_ONLY'];
-const night = process.env['LANE36_NIGHT'] === '1';
 
 for (const shot of SHOTS) {
   if (only !== undefined && only !== '' && !only.split(',').includes(shot.name)) continue;
@@ -87,23 +63,16 @@ for (const shot of SHOTS) {
     if (!view) throw new Error('This spec needs a fixed viewport.');
     test.skip(view.height > view.width, 'Upright gets the rotate card.');
     const size = `${String(view.width)}x${String(view.height)}`;
-    await seed(page);
-    await page.addInitScript(
-      `window.localStorage.setItem('roomate.things.v1', ${JSON.stringify(JSON.stringify(THINGS))});`,
-    );
-    if (night) {
-      await page.addInitScript(`document.documentElement.dataset['hour'] = 'night';`);
-    }
+    await seedLane36(page);
     await page.goto(`/#${shot.route}`);
     await expect(page.getByTestId(shot.testId)).toBeVisible({ timeout: 30_000 });
     await page.waitForTimeout(700);
     if (shot.then !== undefined) await shot.then(page);
-    const suffix = night ? '-night' : '';
-    await page.screenshot({ path: `docs/screens/lane36/${shot.name}${suffix}-${size}.png` });
+    await page.screenshot({ path: `docs/screens/lane36/${shot.name}-${size}.png` });
     const summary = page.locator('aside').first();
     if ((await summary.count()) > 0) {
       await summary.screenshot({
-        path: `docs/screens/lane36/crops/${shot.name}${suffix}-summary-${size}.png`,
+        path: `docs/screens/lane36/crops/${shot.name}-summary-${size}.png`,
       });
     }
     if (shot.tile !== undefined) {
@@ -112,7 +81,7 @@ for (const shot of SHOTS) {
       // A rendered thumbnail lands a moment after the tile is on screen.
       await page.waitForTimeout(600);
       await tile.screenshot({
-        path: `docs/screens/lane36/crops/${shot.name}${suffix}-tile-${size}.png`,
+        path: `docs/screens/lane36/crops/${shot.name}-tile-${size}.png`,
       });
     }
     info.annotations.push({ type: 'frame', description: size });

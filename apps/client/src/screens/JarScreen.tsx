@@ -43,6 +43,7 @@ import {
   Target,
   TriangleAlert,
 } from './lifekit/icons.ts';
+import { useSavedDay } from './lifekit/useSavedDay.ts';
 import styles from './JarScreen.module.css';
 
 /** How many days of spending the runway line looks back over. */
@@ -83,6 +84,7 @@ const ACTIONS: readonly JarAction[] = [
 ];
 
 export function JarScreen(): React.JSX.Element {
+  useSavedDay();
   useJarInStep();
   const go = useRouter((s) => s.go);
   const back = useRouter((s) => s.back);

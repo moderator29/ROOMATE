@@ -35,6 +35,7 @@ import {
 } from '@roomate/sim';
 import { Badge, Button, Screen } from '../../ui/index.ts';
 import { Figure } from '../lifekit/Figure.tsx';
+import { BrandTile, brandNamed } from '../lifekit/PlaceMark.tsx';
 import { LifeLayout } from '../lifekit/LifeLayout.tsx';
 import { LifeSection } from '../lifekit/LifeSection.tsx';
 import { Clock, Hammer, Info, MapPin, Stamp, Timer, TriangleAlert } from '../lifekit/icons.ts';
@@ -54,6 +55,7 @@ import {
 import { JobSheet } from './JobSheet.tsx';
 import { ShiftRunView } from './ShiftRunView.tsx';
 import { PaySlipCard } from './PaySlipCard.tsx';
+import { useSavedDay } from '../lifekit/useSavedDay.ts';
 import styles from './work.module.css';
 
 const ICON = 18;
@@ -114,11 +116,18 @@ function refusedHere(offer: { readonly ok: boolean; readonly refusal?: WorkRefus
   return !offer.ok && offer.refusal === 'not-here';
 }
 
+/** The card's lead picture: the sign of the place the work happens at. */
+function PlaceLead({ placeName }: { readonly placeName: string }): React.JSX.Element | null {
+  const brand = brandNamed(placeName);
+  return brand === undefined ? null : <BrandTile brand={brand} />;
+}
+
 function hourText(hour: number): string {
   return formatClock({ day: 1, minuteOfDay: (hour % 24) * 60 });
 }
 
 export function WorkScreen(): React.JSX.Element {
+  useSavedDay();
   useJarInStep();
   useWorkHarness();
   useWorkDay();
@@ -190,9 +199,12 @@ export function WorkScreen(): React.JSX.Element {
     setRefusal(got.ok ? null : refusalLine(got.refusal, def.placeName));
   };
 
-  const openNow =
-    SHIFTS.filter((shift) => canTakeShift(shift, standing).ok).length +
-    ODD_JOBS.filter((job) => canTakeOddJob(job, standing).ok).length;
+  /* Open means the place is taking people on now, wherever the player is:
+     "Start it there" is the next line's job, not this count's. */
+  const openNow = SHIFTS.filter((shift) => {
+    const where = shiftStanding(shift, standing.clock);
+    return where === 'open' || where === 'late';
+  }).length;
   const elsewhere =
     SHIFTS.some((shift) => refusedHere(canTakeShift(shift, standing))) ||
     ODD_JOBS.some((job) => refusedHere(canTakeOddJob(job, standing)));
@@ -283,6 +295,7 @@ export function WorkScreen(): React.JSX.Element {
               return (
                 <li key={shift.id} className={styles.row} data-testid={`shift-${shift.id}`}>
                   <div className={styles.head}>
+                    <PlaceLead placeName={shift.placeName} />
                     <h3 className={styles.name}>{shift.name}</h3>
                     <Coins amountMinor={shift.payMinor} size="row" testId={`pay-${shift.id}`} />
                   </div>
@@ -362,6 +375,7 @@ export function WorkScreen(): React.JSX.Element {
               return (
                 <li key={job.id} className={styles.row} data-testid={`odd-${job.id}`}>
                   <div className={styles.head}>
+                    <PlaceLead placeName={job.placeName} />
                     <h3 className={styles.name}>{job.name}</h3>
                     <Coins amountMinor={job.payMinor} size="row" testId={`pay-${job.id}`} />
                   </div>

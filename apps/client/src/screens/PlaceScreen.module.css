@@ -61,7 +61,7 @@
 
 .thingWhere {
   font-size: var(--t-small);
-  color: var(--c-ink-soft);
+  color: var(--c-cream-soft);
 }
 
 .rooms {
@@ -166,7 +166,7 @@
 .note {
   margin: 0;
   font-size: var(--t-small);
-  color: var(--c-ink-soft);
+  color: var(--c-cream-soft);
 }
 
 .refusal {

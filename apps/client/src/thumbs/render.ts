@@ -36,7 +36,8 @@ import {
   WebGLRenderer,
   ACESFilmicToneMapping,
 } from 'three';
-import { placeableFor, type InteriorObjectDef } from '@roomate/content';
+import type { InteriorObjectDef } from '@roomate/content';
+import { propShapeFor } from './standIns.ts';
 import { BUILDERS } from '../scene/props/registry.ts';
 import { composeMatrix, paintParts, placeParts } from '../scene/props/shapes.tsx';
 import { paintedMaterialFor } from '../scene/props/materials.ts';
@@ -105,7 +106,7 @@ export function setPictureSource(next: PictureSource): void {
 export function canPicture(kind: ThumbKind, id: string): boolean {
   switch (kind) {
     case 'prop':
-      return placeableFor(id) !== undefined;
+      return propShapeFor(id) !== undefined;
   }
 }
 
@@ -171,7 +172,7 @@ function release(subject: Group): void {
 
 /** A piece of furniture, as the flat builds it, minus the light it throws. */
 function buildProp(itemId: string): Group | null {
-  const def = placeableFor(itemId);
+  const def = propShapeFor(itemId);
   if (def === undefined) return null;
 
   const object: InteriorObjectDef = {

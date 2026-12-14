@@ -14,7 +14,7 @@ import { BUILD_SCALE, STREET_PLANTER, type ClimateBand } from '@roomate/content'
 import { districtCrossings } from '../district/kit.js';
 import type { Bounds, DistrictLayout } from '../district/types.js';
 import { chooseSpecies, fitCrown, grow, hedgeAlong, scatterIn } from './rules.js';
-import { clearOf } from './keepout.js';
+import { clearOf, distanceToBounds } from './keepout.js';
 import type { Keepouts, LawnRecord, PlantRecord } from './types.js';
 
 export interface DistrictPlanting {
@@ -70,6 +70,29 @@ export function keepoutsOf(layout: DistrictLayout): Keepouts {
   };
 }
 
+/** How far a street tree may slide along its kerb to find a clear pit, in metres. */
+const SLIDES = [0, 1.5, -1.5, 3, -3, 4.5, -4.5] as const;
+/** No two street trees closer than this after sliding. */
+const MIN_TREE_GAP = 5;
+
+/** The direction a kerb runs at a point: along the nearest carriageway. */
+function kerbAxis(
+  point: { readonly x: number; readonly z: number },
+  keepouts: Keepouts,
+): { x: number; z: number } {
+  let best: Bounds | null = null;
+  let distance = Infinity;
+  for (const road of keepouts.roads) {
+    const d = distanceToBounds(point, road);
+    if (d < distance) {
+      distance = d;
+      best = road;
+    }
+  }
+  if (best === null) return { x: 1, z: 0 };
+  return best.maxX - best.minX >= best.maxZ - best.minZ ? { x: 1, z: 0 } : { x: 0, z: 1 };
+}
+
 /** How far in from a block's edge its courtyard hedge runs. */
 const COURTYARD_INSET = 7;
 
@@ -93,15 +116,33 @@ export function districtPlanting(layout: DistrictLayout, band: ClimateBand): Dis
         chooseSpecies(band, setting, item.id, ['broadleaf', 'conifer']),
         chooseSpecies(band, 'front-garden', `${item.id}:slim`, ['broadleaf', 'conifer']),
       ];
-      for (const species of picks) {
-        if (species === null) continue;
-        const fitted = fitCrown(
-          grow(item.id, species, item, yard ? {} : { container: 'pit' }),
-          keepouts,
-        );
-        if (fitted !== null && clearOf(fitted, keepouts)) {
-          plants.push(fitted);
-          break;
+      /* A street tree that lands on a door or a crossing slides along its
+         kerb to the nearest clear pit rather than being lost: a shop street
+         has a door every few metres, and the founder asked for canopy. */
+      const along = kerbAxis(item, keepouts);
+      const slides = yard ? [0] : SLIDES;
+      let placed = false;
+      for (const slide of slides) {
+        if (placed) break;
+        const at = { x: item.x + along.x * slide, z: item.z + along.z * slide };
+        if (
+          plants.some(
+            (p) => p.container === 'pit' && Math.hypot(p.x - at.x, p.z - at.z) < MIN_TREE_GAP,
+          )
+        ) {
+          continue;
+        }
+        for (const species of picks) {
+          if (species === null) continue;
+          const fitted = fitCrown(
+            grow(item.id, species, at, yard ? {} : { container: 'pit' }),
+            keepouts,
+          );
+          if (fitted !== null && clearOf(fitted, keepouts)) {
+            plants.push(fitted);
+            placed = true;
+            break;
+          }
         }
       }
     } else if (item.kind === 'planter') {

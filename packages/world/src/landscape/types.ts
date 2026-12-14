@@ -36,6 +36,17 @@ export interface PlantRecord {
   readonly container?: PlantContainer;
   /** Top of the container's soil, above `y`, when there is one. */
   readonly soil?: number;
+  /**
+   * A long planter this plant stands in with others, drawn once: its centre
+   * and its size along X and Z. Only the first plant of a shared planter
+   * carries it; the others have `soil` and no `container`.
+   */
+  readonly planterBox?: {
+    readonly x: number;
+    readonly z: number;
+    readonly width: number;
+    readonly depth: number;
+  };
 }
 
 /** A lawn: a rectangle of grass laid on the ground or a roof. */

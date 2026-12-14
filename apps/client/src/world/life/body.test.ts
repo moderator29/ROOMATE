@@ -4,6 +4,8 @@ import {
   COMMONEST_BUILD,
   CROWD_KINDS,
   FIGURE_HEIGHT_M,
+  PERSON_HEIGHT_M,
+  PERSON_SCALE,
   TOWNSPERSON_HEIGHT_M,
 } from '@roomate/content';
 import { FIGURE } from './body.ts';
@@ -15,10 +17,15 @@ describe("the city's ruler", () => {
     expect(HEIGHT).toBeCloseTo(FIGURE_HEIGHT_M, 2);
   });
 
-  it('puts the commonest townsperson at the ruler', () => {
-    const commonest = [...CROWD_KINDS].sort((a, b) => b.weight - a.weight)[0];
-    expect(commonest?.heightScale).toBeCloseTo(COMMONEST_BUILD, 3);
+  it('keeps the furniture on the ruler it was built for', () => {
     expect(HEIGHT * COMMONEST_BUILD * BUILD_SCALE).toBeCloseTo(TOWNSPERSON_HEIGHT_M, 2);
+  });
+
+  it('stands the commonest townsperson as tall as the player', () => {
+    /* 14 December: people are smaller than the world (`size.ts`), the crowd and the player alike. */
+    const commonest = [...CROWD_KINDS].sort((a, b) => b.weight - a.weight)[0];
+    expect(HEIGHT * (commonest?.heightScale ?? 0) * PERSON_SCALE).toBeCloseTo(PERSON_HEIGHT_M, 2);
+    expect(PERSON_HEIGHT_M).toBeLessThan(TOWNSPERSON_HEIGHT_M);
   });
 
   it('keeps the soles on the paving', () => {

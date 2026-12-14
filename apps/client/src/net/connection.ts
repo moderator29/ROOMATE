@@ -39,6 +39,10 @@ import {
   PRESENCE_MESSAGE,
   coinReceivedSchema,
   coinResultSchema,
+  ticketBoughtSchema,
+  ticketRefusedSchema,
+  type TicketBoughtMessage,
+  type TicketRefusedMessage,
   type CoinReceived,
   type CoinResult,
   type Pose,
@@ -118,6 +122,10 @@ export interface ConnectionHandlers {
   readonly onCoinResult?: (result: CoinResult) => void;
   /** Somebody sent this player Coin. */
   readonly onCoinReceived?: (received: CoinReceived) => void;
+  /** The box office sold this player a ticket (Lane 13). */
+  readonly onTicketBought?: (bought: TicketBoughtMessage) => void;
+  /** The box office would not sell it, with the line to show (Lane 13). */
+  readonly onTicketRefused?: (refused: TicketRefusedMessage) => void;
 }
 
 interface JoinFields {
@@ -553,6 +561,14 @@ export class HouseConnection {
       if (parsed.success) this.#handlers.onIceServers(parsed.data);
     });
 
+    room.onMessage(SERVER_MESSAGE.ticketBought, (payload: unknown) => {
+      const parsed = ticketBoughtSchema.safeParse(payload);
+      if (parsed.success) this.#handlers.onTicketBought?.(parsed.data);
+    });
+    room.onMessage(SERVER_MESSAGE.ticketRefused, (payload: unknown) => {
+      const parsed = ticketRefusedSchema.safeParse(payload);
+      if (parsed.success) this.#handlers.onTicketRefused?.(parsed.data);
+    });
     room.onMessage(PRESENCE_MESSAGE.coinResult, (payload: unknown) => {
       const parsed = coinResultSchema.safeParse(payload);
       if (parsed.success) this.#handlers.onCoinResult?.(parsed.data);
@@ -661,6 +677,11 @@ export class HouseConnection {
     accessToken: string;
   }): void {
     this.#room?.send(PRESENCE_MESSAGE.coinSend, intent);
+  }
+
+  /** Ask the box office for a ticket: a night's id and this press's id, never a price. */
+  sendBuyTicket(eventId: string, requestId: string): void {
+    this.#room?.send(CLIENT_MESSAGE.buyTicket, { eventId, requestId });
   }
 
   sendInteract(objectId: string, verb: InteractVerb): void {

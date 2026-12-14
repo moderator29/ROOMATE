@@ -14,8 +14,8 @@ import { PLAYABLE_CHARACTERS, t } from '@roomate/content';
 import { normaliseRoomCode, type CharacterId } from '@roomate/shared';
 import { unlockAudio } from '../audio/bus.ts';
 import { takenCharacters } from './config.ts';
-import './net.css';
-import './join.css';
+import { Button, Chip, Field, NightCity, Wordmark } from '../ui/index.ts';
+import styles from './JoinGate.module.css';
 
 export interface JoinDetails {
   readonly name: string;
@@ -67,72 +67,68 @@ export function JoinGate({ initialCode, onJoin }: JoinGateProps): React.JSX.Elem
   };
 
   return (
-    <div className="join" data-testid="join-gate">
-      <div className="join__panel">
-        <h1 className="join__title">ROOMATE</h1>
-        <p className="join__line">
-          {initialCode === null
-            ? 'Open a flat and invite a friend.'
-            : `Joining flat ${initialCode}`}
+    <div className={styles.join} data-testid="join-gate">
+      <NightCity />
+      <span className={styles.scrim} aria-hidden="true" />
+      <div className={styles.panel}>
+        <span className={styles.mark}>
+          <Wordmark width={160} compact idle={false} />
+        </span>
+        <p className={styles.line}>
+          {initialCode === null ? t('join.line.new') : t('join.line.code', { code: initialCode })}
         </p>
 
-        <label className="join__label" htmlFor="join-name">
-          {t('join.name.label')}
-        </label>
-        <input
-          id="join-name"
-          className="join__input"
-          data-testid="join-name"
+        <Field
+          label={t('join.name.label')}
           value={name}
           maxLength={16}
-          autoComplete="off"
-          onChange={(event) => setName(event.target.value)}
+          onChange={setName}
           placeholder={t('join.name.placeholder')}
+          testId="join-name"
         />
 
-        <span className="join__label">Your raccoon</span>
-        <div className="join__cast">
-          {PLAYABLE_CHARACTERS.map((character) => (
-            <button
-              key={character.id}
-              type="button"
-              className={`join__pick${character.id === characterId ? ' join__pick--on' : ''}`}
-              style={{ borderColor: character.accentColour }}
-              onClick={() => {
-                setChosen(true);
-                setCharacterId(character.id);
-              }}
-              data-testid={`pick-${character.id}`}
-            >
-              {character.name}
-            </button>
-          ))}
+        <div className={styles.group} role="group" aria-labelledby="join-cast">
+          <span id="join-cast" className={styles.label}>
+            {t('join.cast.label')}
+          </span>
+          <div className={styles.cast}>
+            {PLAYABLE_CHARACTERS.map((character) => (
+              <Chip
+                key={character.id}
+                selected={character.id === characterId}
+                onClick={() => {
+                  setChosen(true);
+                  setCharacterId(character.id);
+                }}
+                testId={`pick-${character.id}`}
+              >
+                {character.name}
+              </Chip>
+            ))}
+          </div>
         </div>
 
-        <label className="join__label" htmlFor="join-code">
-          {t('join.code.label')}
-        </label>
-        <input
-          id="join-code"
-          className="join__input join__input--code"
-          data-testid="join-code"
+        <Field
+          label={t('join.code.label')}
           value={code}
           maxLength={4}
-          autoComplete="off"
-          onChange={(event) => setCode(normaliseRoomCode(event.target.value))}
+          onChange={(value) => {
+            setCode(normaliseRoomCode(value));
+          }}
           placeholder={t('join.code.placeholder')}
+          testId="join-code"
         />
 
-        <button
-          type="button"
-          className="net-button join__play"
+        <Button
+          size="l"
+          block
           onClick={play}
           disabled={!canPlay}
-          data-testid="play"
+          icon={<Play size={18} aria-hidden="true" />}
+          testId="play"
         >
-          <Play size={18} aria-hidden />
-          Play
-        </button>
+          {t('join.action.play')}
+        </Button>
       </div>
     </div>
   );

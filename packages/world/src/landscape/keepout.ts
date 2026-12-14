@@ -121,3 +121,58 @@ export function filterClear(
 ): readonly PlantRecord[] {
   return records.filter((record) => clearOf(record, keepouts));
 }
+
+/** Half the side of the box a trunk blocks, at least: a raccoon's shoulder clears it. */
+const TRUNK_HALF_MIN = 0.22;
+
+/**
+ * What planting stops a walker with, as boxes for the existing collision
+ * path (`obstacles.boxes`). A tree blocks at its trunk, not its crown, so a
+ * player walks under the canopy; a hedge blocks along its run; a planter at
+ * street level blocks as its box. Low plants, tree pits and anything up on
+ * a roof or a balcony block nothing here (a roof has its own floor).
+ */
+export function plantObstacles(plants: readonly PlantRecord[]): readonly Bounds[] {
+  const out: Bounds[] = [];
+  const around = (x: number, z: number, halfX: number, halfZ: number): Bounds => ({
+    minX: x - halfX,
+    maxX: x + halfX,
+    minZ: z - halfZ,
+    maxZ: z + halfZ,
+  });
+  for (const plant of plants) {
+    if (plant.y !== 0) continue;
+    const species = speciesOf(plant.species);
+    if (plant.planterBox !== undefined) {
+      const b = plant.planterBox;
+      out.push(around(b.x, b.z, b.width / 2, b.depth / 2));
+      continue;
+    }
+    if (plant.container === 'planter' || plant.container === 'pot' || (plant.soil ?? 0) > 0) {
+      const half = Math.min(0.8, Math.max(0.3, plant.spread * 0.28));
+      out.push(around(plant.x, plant.z, half, half));
+      continue;
+    }
+    if (!species.solid) continue;
+    if (isLinear(species.form)) {
+      const ends = pointsAlong(plant);
+      const first = ends[0];
+      const last = ends[ends.length - 1];
+      if (first === undefined || last === undefined) continue;
+      const half = plant.spread / 2;
+      out.push({
+        minX: Math.min(first.x, last.x) - half,
+        maxX: Math.max(first.x, last.x) + half,
+        minZ: Math.min(first.z, last.z) - half,
+        maxZ: Math.max(first.z, last.z) + half,
+      });
+      continue;
+    }
+    const half = Math.max(
+      TRUNK_HALF_MIN,
+      species.trunkRadius * 1.4 * (plant.spread / ((species.spread[0] + species.spread[1]) / 2)),
+    );
+    out.push(around(plant.x, plant.z, half, half));
+  }
+  return out;
+}

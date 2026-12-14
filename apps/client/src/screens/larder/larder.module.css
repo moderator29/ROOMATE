@@ -17,7 +17,7 @@
 }
 
 .tab {
-  composes: reach from '../../ui/surface.module.css';
+  composes: control ghost from '../../ui/family.module.css';
   display: flex;
   align-items: center;
   justify-content: center;

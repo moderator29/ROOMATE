@@ -334,6 +334,7 @@
  * screens still read as one grid.
  */
 .tileOpen {
+  composes: row from '../../ui/family.module.css';
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   grid-template-rows: auto 1fr;

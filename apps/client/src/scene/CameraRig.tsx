@@ -24,9 +24,12 @@ import { Vector3 } from 'three';
 import {
   CAMERA,
   CAMERA_FEEL,
+  CAMERA_STREET,
   CAMERA_VIEWS,
   CAMERA_ZOOM,
   ZOOM_LEVEL,
+  ladderIndexOf,
+  type CameraLevel,
   type CameraViewId,
   type CameraZoom,
 } from '@roomate/content';
@@ -44,8 +47,15 @@ import {
   followFraction,
   pitchForAspect,
 } from './cameraFraming.ts';
-import { framingAt, readableCeiling, restingRung } from './cameraLadder.ts';
+import {
+  STREET_REST,
+  framingAt,
+  readableCeiling,
+  restingIndex,
+  streetFramingAt,
+} from './cameraLadder.ts';
 import { cameraView, playerFacing, setCameraLevel, topReachableIndex } from './cameraView.ts';
+import { useCameraDirector } from './cameraDirector.ts';
 import { PlayerLocator } from './PlayerLocator.tsx';
 import './worldMarks.css';
 
@@ -55,6 +65,23 @@ import './worldMarks.css';
  * the room stop, where the whole flat is in frame and every mark in it lands
  * in the same band of a phone screen. `worldMarks.css` is the other half.
  */
+/**
+ * Where a commanded level comes to rest. Indoors, the stop it names. Out of
+ * doors, a scene's named zoom always rests on the low street camera; a view
+ * the player picks in Settings keeps the whole-place view or higher if that
+ * is what it names.
+ */
+function restFor(level: CameraLevel, outdoors: boolean, chosen = false): number {
+  const index = restingIndex(level);
+  if (!outdoors) return index;
+  return chosen && index >= ladderIndexOf('building') ? index : STREET_REST;
+}
+
+/** The short way round from one bearing to another, in degrees, -180 to 180. */
+function turnBetween(from: number, to: number): number {
+  return ((((to - from + 540) % 360) + 360) % 360) - 180;
+}
+
 export function worldMarkOpacity(position: number): number {
   const fade = Math.min(Math.max(position, 0), 1);
   return 1 - fade * fade * (3 - 2 * fade);
@@ -125,6 +152,12 @@ export function CameraRig({
   // The dev views frame themselves and must not drift: a fixed distance or
   // the plan view turns the ladder, the slack and the push-in off.
   const manual = distance !== undefined || plan;
+  /*
+   * Out of doors the game rests on the street camera (`CAMERA_STREET`):
+   * low, behind the raccoon, a wider lens, him at about a fifth of the
+   * screen with the street and the buildings above. BUILD-FLOW ruling 3.
+   */
+  const outdoors = !indoors && !manual;
 
   /**
    * The ceiling the player's pinch is held under: the lower of what the world
@@ -145,7 +178,7 @@ export function CameraRig({
    * stop and is brought down a rung by it; the flat names the room stop and
    * is already there.
    */
-  const easedPosition = useRef(restingRung(ZOOM_LEVEL[zoom], size.width / size.height));
+  const easedPosition = useRef(restFor(ZOOM_LEVEL[zoom], outdoors));
   /** The `zoom` prop as it was last seen, so a change commands a move. */
   const lastZoom = useRef<CameraZoom | null>(null);
   /** The distance in use while a caller overrides it. */
@@ -172,6 +205,10 @@ export function CameraRig({
    */
   const streetYaw = useRef<number>(CAMERA.yaw);
   const yawCheckedAt = useRef(0);
+  /** The bearing behind the raccoon the street camera is following. */
+  const followYaw = useRef<number | null>(null);
+  /** The director's request count last frame, so a new cut is seen once. */
+  const directorSerial = useRef(useCameraDirector.getState().serial);
 
   const reducedMotion = useProfile((s) => s.settings.reducedMotion);
   /*
@@ -192,7 +229,7 @@ export function CameraRig({
     // position follows it, and they can pinch away from it afterwards.
     if (lastZoom.current !== zoom) {
       lastZoom.current = zoom;
-      gesture.current.position = restingRung(ZOOM_LEVEL[zoom], aspect);
+      gesture.current.position = restFor(ZOOM_LEVEL[zoom], outdoors);
       gesture.current.movedAt = 0;
     }
 
@@ -203,13 +240,15 @@ export function CameraRig({
       const first = lastView.current === null;
       lastView.current = viewId;
       if (!first) {
-        gesture.current.position = restingRung(view.restLevel, aspect);
+        gesture.current.position = restFor(view.restLevel, outdoors, true);
         gesture.current.movedAt = 0;
       }
     }
 
     let framed: number;
     let pitch: number;
+    let fov: number = CAMERA.fov;
+    let aimLift = 0;
     if (manual) {
       const wanted = distance ?? distanceForAspect(aspect, CAMERA_ZOOM[zoom]);
       if (easedDistance.current === null) easedDistance.current = wanted;
@@ -221,7 +260,10 @@ export function CameraRig({
       // Where the climb has to stop so the raccoon is never lost. Worked out
       // before the gesture is read, so a pinch already past it is brought
       // back rather than held out there for a frame.
-      ceiling.current = Math.min(topReachableIndex(), readableCeiling(aspect, size.height));
+      ceiling.current = Math.min(
+        topReachableIndex(),
+        readableCeiling(aspect, size.height, outdoors),
+      );
       // Settle onto the nearest stop a moment after the player stops moving,
       // unless they have pinched into the detail range, which has no stop.
       const held = gesture.current;
@@ -244,7 +286,11 @@ export function CameraRig({
         held.position = wantedPosition;
       }
 
-      const framing = framingAt(easedPosition.current, aspect);
+      const framing = outdoors
+        ? streetFramingAt(easedPosition.current, aspect)
+        : { ...framingAt(easedPosition.current, aspect), fov: CAMERA.fov, aimLift: 0 };
+      fov = framing.fov;
+      aimLift = framing.aimLift;
       setCameraLevel(framing.level);
       marks.current = publishWorldMarks(worldMarkOpacity(easedPosition.current), marks.current);
 
@@ -262,13 +308,38 @@ export function CameraRig({
         pitch,
         t[1],
         size.height,
+        outdoors ? { fov } : null,
       );
+    }
+
+    /*
+     * A shot another lane asked for (`cameraDirector.ts`). It replaces only
+     * what it names, and its distance goes through the same clamp as the
+     * rig's own, so a story shot cannot put the lens inside a wall.
+     */
+    const director = useCameraDirector.getState();
+    const shot = manual ? null : director.shot;
+    const cutNow = shot !== null && shot.cut && director.serial !== directorSerial.current;
+    directorSerial.current = director.serial;
+    if (shot !== null) {
+      pitch = shot.pitch ?? pitch;
+      fov = shot.fov ?? fov;
+      if (shot.distance !== undefined) {
+        framed = clampDistance(
+          shot.distance,
+          pitch,
+          shot.at?.y ?? t[1],
+          size.height,
+          outdoors ? { fov } : null,
+        );
+      }
     }
 
     // Frame-rate independent easing: the same smoothing time whether the
     // phone is managing 30 fps or 60.
     const ease = 1 - Math.exp((-delta * 1000) / CAMERA.smoothingMs);
-    wantedPoint.current.set(t[0], t[1], t[2]);
+    if (shot?.at === undefined) wantedPoint.current.set(t[0], t[1] + aimLift, t[2]);
+    else wantedPoint.current.set(shot.at.x, shot.at.y, shot.at.z);
     // A soft deadzone: small steps do not shove the room about, a real walk
     // takes the camera with it. The dev tools aim at a fixed point, so they
     // skip the slack and go straight there.
@@ -282,8 +353,9 @@ export function CameraRig({
     // The far plane follows the ladder, so climbing above the building does
     // not clip the world off. It never moves while the camera is in the flat.
     const far = farPlaneFor(framed);
-    if ('isPerspectiveCamera' in camera && camera.far !== far) {
+    if ('isPerspectiveCamera' in camera && (camera.far !== far || camera.fov !== fov)) {
       camera.far = far;
+      camera.fov = fov;
       camera.updateProjectionMatrix();
     }
 
@@ -300,10 +372,22 @@ export function CameraRig({
      * building looking at the back of one.
      */
     let yawEaseMs: number = view.yawEaseMs;
-    let wantedYaw: number =
-      manual || indoors || !view.followsFacing
-        ? CAMERA.yaw
-        : (playerFacing.radians * 180) / Math.PI + 180;
+    let wantedYaw: number = CAMERA.yaw;
+    if (outdoors) {
+      /*
+       * The street camera sits behind him, but only re-aims while he walks
+       * away from it or across it. Walking towards the camera holds the
+       * bearing: otherwise the stick's "down" turns him, the camera swings,
+       * and "down" turns him again, round and round.
+       */
+      const behind = (playerFacing.radians * 180) / Math.PI + 180;
+      const facingAway = Math.abs(turnBetween(easedYaw.current, behind));
+      if (followYaw.current === null || facingAway <= CAMERA_STREET.followWithinDegrees) {
+        followYaw.current = behind;
+      }
+      wantedYaw = followYaw.current;
+      yawEaseMs = CAMERA_STREET.yawEaseMs;
+    }
     /*
      * Outdoors, a fixed bearing is a frame of wall as often as it is a
      * frame of street. The quarters are the district's own grid, so taking
@@ -325,16 +409,18 @@ export function CameraRig({
       wantedYaw = streetYaw.current;
       /* The house view holds its bearing with no easing at all, because
          indoors it never changes. Out here it does. */
-      if (!view.followsFacing) yawEaseMs = CAMERA_FEEL.streetYawEaseMs;
+      yawEaseMs = Math.max(yawEaseMs, CAMERA_FEEL.streetYawEaseMs);
     }
-    if (yawEaseMs <= 0 || reducedMotion) {
+    if (shot !== null && shot.yaw !== null) wantedYaw = shot.yaw;
+    if (yawEaseMs <= 0 || reducedMotion || cutNow) {
       easedYaw.current = wantedYaw;
     } else {
       const turn = ((wantedYaw - easedYaw.current + 540) % 360) - 180;
       easedYaw.current += turn * (1 - Math.exp((-delta * 1000) / yawEaseMs));
     }
 
-    look.current.lerp(wantedPoint.current, ease * slack);
+    if (cutNow) look.current.copy(wantedPoint.current);
+    else look.current.lerp(wantedPoint.current, ease * slack);
     const offset = cameraOffset(framed, pitch, easedYaw.current);
     /*
      * The way back, with the buildings in it. A wanted offset that runs
@@ -357,7 +443,8 @@ export function CameraRig({
       offset.multiplyScalar(easedClear.current);
     }
     desired.current.copy(look.current).add(offset);
-    camera.position.lerp(desired.current, ease);
+    if (cutNow) camera.position.copy(desired.current);
+    else camera.position.lerp(desired.current, ease);
     camera.lookAt(look.current);
 
     // What the world lane reads to decide what to stream, and what the debug

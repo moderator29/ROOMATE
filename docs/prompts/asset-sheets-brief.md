@@ -45,7 +45,7 @@ the house style block:
 > screenshot; only the room and its furniture matter. Everything you draw
 > should look like it belongs in this room.
 
-Use `docs/screens/sitting/chair-desktop.png`. It shows the flat, the furniture
+Use `docs/screens/sitting/chair-desktop.jpg`. It shows the flat, the furniture
 and the palette in one frame.
 
 **This is the single biggest thing that decides whether the sheets are usable.**

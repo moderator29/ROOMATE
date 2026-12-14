@@ -27,6 +27,7 @@ export const RAIL_COPY = {
   // The machine and the office window
   'machine.idle': 'Touch the screen. It is clean. Probably.',
   'machine.choose': 'Where are you going?',
+  'machine.header': 'Tickets',
   'machine.price': '{fare} coins',
   'machine.capReached': 'Day cap reached. This one is free.',
   'machine.buy': 'Buy',

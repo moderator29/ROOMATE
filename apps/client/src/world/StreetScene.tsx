@@ -35,10 +35,14 @@ import { debugEnabled } from '../perf/stats.ts';
 import { AdaptiveQuality } from '../perf/AdaptiveQuality.tsx';
 import { perfStats } from '../perf/stats.ts';
 import { DistrictView } from './DistrictView.tsx';
-import { HOME_LANDMARK, MARKET_ROW_LAYOUT, MARKET_ROW_OBSTACLES } from './marketRow.ts';
+import {
+  HOME_LANDMARK,
+  MARKET_ROW_LAYOUT,
+  MARKET_ROW_OBSTACLES,
+  MARKET_ROW_PLANTING,
+} from './marketRow.ts';
 import { SquareView } from './SquareView.tsx';
 import { Planting } from './landscape/Planting.tsx';
-import { MARKET_ROW_PLANTING } from './landscape/marketRowPlanting.ts';
 import { useGarage } from '../state/garage.ts';
 import { usePlace } from './place/placeStore.ts';
 import { useDriving } from '../state/driving.ts';
@@ -56,6 +60,7 @@ import type { Ride } from '../scene/LocalPlayer.tsx';
 import { Traffic } from './transit/Traffic.tsx';
 import { venueCounterInstances } from './venue/VenueCounters.tsx';
 import { mendFrontInstances } from './hospital/mendFront.ts';
+import { overnightFrontInstances } from './leisure/overnightFront.ts';
 import { Footsteps } from '../audio/Footsteps.tsx';
 import { SquareTone } from '../audio/SquareTone.tsx';
 import { useFeet, useWetGround } from '../audio/useFeet.ts';
@@ -343,6 +348,7 @@ export function StreetScene({
       ...marketStallInstances(MARKET_ROW_LAYOUT, MARKET_ROW_MARKET),
       ...venueCounterInstances(MARKET_ROW_LAYOUT),
       ...mendFrontInstances(MARKET_ROW_LAYOUT),
+      ...overnightFrontInstances(MARKET_ROW_LAYOUT),
     ],
     [],
   );
@@ -407,7 +413,7 @@ export function StreetScene({
         {/*
         The street draws without a shadow map, so without this the raccoon
         is a sticker laid on the pavement — the founder's own reading of
-        `docs/screens/lane2/street-390x844.png`. One disc under the feet,
+        `docs/screens/lane2/street-390x844.jpg`. One disc under the feet,
         one draw call, and he is standing on the road instead of over it.
       */}
         <GroundShadow atRef={viewer} />

@@ -1,14 +1,10 @@
 /*
- * Pause: where a lost player finds out what the game wants from them.
- *
- * Matched to the ROOMATE concept boards (docs/refs/01, 02): the "Your
- * Journey" card — a dark violet panel with a gold-ruled heading, figures in
- * the display face and a bar under them — and the title screen's chunky
- * stack of gold-edged menu plates. Dense, warm and moulded, never a list of
+ * Pause (FRONTEND-INVENTORY 5.1): where a lost player finds out what the
+ * game wants from them. On the neutral base (design system v2): charcoal
+ * cards with hairline edges, figures in the display face, small-caps
+ * kickers in off-white. Gold is kept for money and things earned only; a
+ * hover lightens the edge, a press sinks a step. Dense, never a list of
  * links on a flat page.
- *
- * Phone portrait is the target. Everything here is one column at 390px and
- * only gains columns when there is room for them.
  */
 
 .stack {
@@ -45,12 +41,12 @@
 
 @media (hover: hover) {
   .card:hover:not(:disabled) {
-    border-color: var(--c-gold);
+    border-color: var(--c-night-edge);
   }
 }
 
 .card:active:not(:disabled) {
-  transform: translateY(2px);
+  transform: scale(0.98);
   box-shadow: var(--shadow-press);
 }
 
@@ -61,7 +57,7 @@
 
 /* The one card that leads: the rent, which is the clock the game runs on. */
 .leadCard {
-  border-color: var(--c-gold-deep);
+  border-color: var(--c-night-edge);
 }
 
 .cardHead {
@@ -281,15 +277,20 @@
 }
 
 .wayRow {
-  composes: row from '../../ui/family.module.css';
   composes: card from '../../ui/surface.module.css';
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   gap: var(--s-3);
   width: 100%;
+  min-height: var(--touch-min);
   padding: var(--s-2) var(--s-3);
+  color: var(--c-cream);
   text-align: left;
+  transition:
+    transform var(--dur-fast) var(--ease),
+    border-color var(--dur-fast) var(--ease),
+    box-shadow var(--dur-fast) var(--ease);
 }
 
 .wayText {
@@ -302,6 +303,22 @@
   font-size: var(--t-small);
   line-height: var(--lh-body);
   color: var(--c-cream-soft);
+}
+
+@media (hover: hover) {
+  .wayRow:hover:not(:disabled) {
+    border-color: var(--c-night-edge);
+  }
+}
+
+.wayRow:active:not(:disabled) {
+  transform: scale(0.98);
+  box-shadow: var(--shadow-press);
+}
+
+.wayRow:disabled {
+  opacity: 0.55;
+  box-shadow: none;
 }
 
 .tileMark {
@@ -383,13 +400,39 @@
 
 /* The door at the foot of a plate. Full width, so the thumb cannot miss it. */
 .cardGo {
-  composes: row from '../../ui/family.module.css';
   display: flex;
   align-items: center;
   justify-content: center;
   gap: var(--s-2);
   width: 100%;
+  min-height: var(--touch-min);
   margin-top: var(--s-3);
   padding: var(--s-2) var(--s-3);
+  border-radius: var(--radius-pill);
+  border: var(--outline-w) solid var(--c-night-edge);
+  background: color-mix(in srgb, var(--c-scrim) 35%, transparent);
+  font-family: var(--font-display);
   font-size: var(--t-small);
+  font-weight: 700;
+  color: var(--c-cream);
+  transition:
+    transform var(--dur-fast) var(--ease),
+    border-color var(--dur-fast) var(--ease),
+    background var(--dur-fast) var(--ease);
+}
+
+@media (hover: hover) {
+  .cardGo:hover:not(:disabled) {
+    border-color: var(--c-night-edge);
+    background: var(--c-night);
+  }
+}
+
+.cardGo:active:not(:disabled) {
+  transform: scale(0.98);
+  box-shadow: var(--shadow-press);
+}
+
+.cardGo:disabled {
+  opacity: 0.55;
 }

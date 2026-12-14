@@ -1,0 +1,23 @@
+{
+  "id": "kk-rest-stove-multi-decorated",
+  "file": "assets/gallery/candidates/kk-rest-stove-multi-decorated/kk-rest-stove-multi-decorated.glb",
+  "bytes": 112748,
+  "triangles": 2270,
+  "vertices": 2799,
+  "meshes": 1,
+  "materials": 1,
+  "textures": [
+    {
+      "name": "restaurantbits_texture",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 8098
+    }
+  ],
+  "animations": [],
+  "skins": 0,
+  "size": [2.2, 1.716, 2.288],
+  "min": [-1, 0, -1.03],
+  "max": [1.2, 1.716, 1.258]
+}

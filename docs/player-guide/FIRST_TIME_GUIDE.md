@@ -55,10 +55,9 @@ Take a moment and look at what is on screen.
 - **Bottom left:** a soft circle. That is the stick. Put a thumb anywhere
   inside it and drag.
 - **Bottom right:** a gold button with a word on it. That is Do The Thing.
-- **Top left:** who is in the flat.
-- **Top centre:** the day and the clock.
-- **Top right:** the money, the settings gear, and your three bars.
-- **Bottom left, above the stick:** your current job.
+- **Top left:** who is in the flat, your three bars (Health, Hunger, Sanity)
+  and your current job under them.
+- **Top right:** the day and the clock, your coins, and the pause key.
 
 ## 5. Learning to walk
 

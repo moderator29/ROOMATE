@@ -11,14 +11,12 @@
 }
 
 .back {
+  composes: disc from '../ui/surface.module.css';
   display: grid;
   place-items: center;
   width: var(--touch-min);
   height: var(--touch-min);
   flex: none;
-  border-radius: 50%;
-  border: var(--outline-w) solid var(--c-night-edge);
-  background: var(--c-night-lift);
   color: var(--c-cream);
   transition: transform var(--dur-fast) var(--ease);
 }

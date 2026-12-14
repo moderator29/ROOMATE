@@ -1,0 +1,12 @@
+{
+  "id": "ph-mat-painted-plaster-wall",
+  "file": "assets/gallery/candidates/ph-mat-painted-plaster-wall/ph-mat-painted-plaster-wall.glb",
+  "bytes": 436920,
+  "kind": "material",
+  "source": "painted_plaster_wall",
+  "creator": "Amal Kumar",
+  "tileMetres": 2,
+  "previewTriangles": 4098,
+  "maps": ["base colour", "normal (OpenGL)", "AO + roughness + metal"],
+  "resolution": "1k"
+}

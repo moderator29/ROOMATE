@@ -633,7 +633,7 @@ export const MEND_COPY = {
     bed: 'Bed, drip and a wash',
     medicine: 'From the pharmacy',
     collapse: 'Carried in to the Mend',
-    paid: 'Paid from your purse',
+    paid: 'Paid from your coins',
     covered: 'Covered by the flat',
     free: 'Nothing to pay. The bench was free.',
     woke: 'You went down. You came round in a bed here.',
@@ -657,8 +657,6 @@ export const MEND_AMBIENCE = { key: 'mend-ward', place: 'the-mend' } as const;
  */
 export const MEND_SOUND = {
   beepEvery: 1.6,
-  /** How much of the monitor is still heard from the front door. */
-  beepFloor: 0.15,
   chimeFirst: 6,
   chimeEvery: [24, 40] as const,
   murmurEvery: [9, 18] as const,

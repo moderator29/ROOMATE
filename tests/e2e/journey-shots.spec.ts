@@ -52,6 +52,8 @@ test('Your Journey, over the flat', async ({ page }, info) => {
   await expect(page.getByTestId('hud')).toBeVisible({ timeout: 60_000 });
   await page.waitForTimeout(1_200);
 
+  // The journey lives in the open status card (D-001, 14 December).
+  await page.getByTestId('hud-status-toggle').click();
   await page.getByTestId('journey-open').click();
   await expect(page.getByTestId('journey-sheet')).toBeVisible();
   await expect(page.getByTestId('journey-day')).toContainText('/');

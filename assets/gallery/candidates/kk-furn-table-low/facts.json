@@ -1,0 +1,23 @@
+{
+  "id": "kk-furn-table-low",
+  "file": "assets/gallery/candidates/kk-furn-table-low/kk-furn-table-low.glb",
+  "bytes": 20324,
+  "triangles": 276,
+  "vertices": 336,
+  "meshes": 1,
+  "materials": 1,
+  "textures": [
+    {
+      "name": "furniturebits_texture",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 6496
+    }
+  ],
+  "animations": [],
+  "skins": 0,
+  "size": [2.4, 0.5, 1.5],
+  "min": [-1.2, 0, -0.75],
+  "max": [1.2, 0.5, 0.75]
+}

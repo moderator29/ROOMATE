@@ -23,12 +23,12 @@ Confirmed as drafted: metres, +Y up, **+Z forward, +X the left-hand side**, orig
 
 Lane 23's figures are the base (`vehicleBudgets.ts`, `docs/perf/BUDGETS.md`, Cloud B). Lane 19's near/mid/far of 16,000/4,000/800 are replaced by them. Distances are Lane 19's.
 
-| Tier | Used | Car | Motorbike or scooter | Bicycle |
-| --- | --- | --- | --- | --- |
-| **Hero** | The showroom and the purchase render only | 50,000 | 25,000 | 12,000 |
-| **LOD 0, near** | Inside 14 m: the player's own vehicle, the one beside the camera | 10,000 | 5,000 | 2,500 |
-| **LOD 1, mid** | 14 to 45 m | 3,000 | 1,500 | 750 |
-| **LOD 2, far / stand-in** | Beyond 45 m and all traffic; instanced | 600 | 300 | 150 |
+| Tier                      | Used                                                             | Car    | Motorbike or scooter | Bicycle |
+| ------------------------- | ---------------------------------------------------------------- | ------ | -------------------- | ------- |
+| **Hero**                  | The showroom and the purchase render only                        | 50,000 | 25,000               | 12,000  |
+| **LOD 0, near**           | Inside 14 m: the player's own vehicle, the one beside the camera | 10,000 | 5,000                | 2,500   |
+| **LOD 1, mid**            | 14 to 45 m                                                       | 3,000  | 1,500                | 750     |
+| **LOD 2, far / stand-in** | Beyond 45 m and all traffic; instanced                           | 600    | 300                  | 150     |
 
 The car column is Lane 23's "mid car" exactly. The two-wheel columns are a half and a quarter of it, the ratio Lane 19's draft used; Lane 23 is asked to confirm or replace them. Showroom scene as a whole: 60 draw calls, 160,000 triangles, 96 MB (Lane 23).
 
@@ -48,14 +48,14 @@ Minimum a sourced model must have to load: `body` with a material named `paint`;
 
 One runtime module, `apps/client/src/world/vehicles/`, is the only place a hero vehicle is made:
 
-| Call | Does |
-| --- | --- |
-| `buildVehicle(modelId, { tier, paint })` | Returns a `BuiltVehicle` from the model's `source` |
-| `loadVehicle(url, model, { tier, paint })` | Loads a glb that follows §8 into the same `BuiltVehicle`: finds the wheels, the steering group, the lamps and the paint by name; falls back to the record's anchors for anything unnamed |
+| Call                                                         | Does                                                                                                                                                                                          |
+| ------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `buildVehicle(modelId, { tier, paint })`                     | Returns a `BuiltVehicle` from the model's `source`                                                                                                                                            |
+| `loadVehicle(url, model, { tier, paint })`                   | Loads a glb that follows §8 into the same `BuiltVehicle`: finds the wheels, the steering group, the lamps and the paint by name; falls back to the record's anchors for anything unnamed      |
 | `poseVehicle(built, { spin, steer, lean, parked, braking })` | The only way anything outside moves a vehicle's parts: wheels roll, front wheels or the `steer` group turn, a two-wheeler leans about the road line, the stand comes down, the tail brightens |
-| `setPaint(built, colour)` | The showroom's paint swap |
-| `measureVehicle(built)` | Triangles and draw calls |
-| `<HeroVehicles />` | Draws the player's own vehicles on the street from the same poses the fleet is given |
+| `setPaint(built, colour)`                                    | The showroom's paint swap                                                                                                                                                                     |
+| `measureVehicle(built)`                                      | Triangles and draw calls                                                                                                                                                                      |
+| `<HeroVehicles />`                                           | Draws the player's own vehicles on the street from the same poses the fleet is given                                                                                                          |
 
 A model's `source` is `{ kind: 'stand-in' }` or `{ kind: 'glb', path }`. Swapping an approved mesh in is changing that one field; no consumer changes.
 

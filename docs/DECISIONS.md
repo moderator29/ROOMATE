@@ -1997,3 +1997,7 @@ His prompt and benchmark: `docs/refs/chat-prompts/2026-12-14-world-expansion-cam
   - (b) the student card is issued on enrolment, and Ringtail Academy Registry issues it;
   - (c) boarding a flight needs only the resident card ("it's a world", no visa). The travel document becomes an optional Flyer card for online check-in and fast track;
   - (d) a snowy region, Whitepine in the Northlands, joins the map, with Saltmere as the warm coast, so winter and summer both exist.
+- **14 Dec · Homes design ruled** (Lane 7, `docs/design/HOMES.md`). He asked for homes that follow the character, from small rooms to a pool duplex, without losing the roommate idea. So:
+  - (a) the Freeloader, Gym Bro and Rider move from Flat 3B to Number 9, a shared house, and the roommate comedy goes with them;
+  - (b) `ECONOMY.rentAmount` and `startBalance` become per-home values in a new homes content table;
+  - (c) Lane 2 gives Flat 3B its devices first: a working fan and AC are added, nothing is restyled.

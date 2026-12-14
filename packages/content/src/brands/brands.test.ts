@@ -194,6 +194,17 @@ describe('the brand bible', () => {
     }
   });
 
+  it('frames the fronts in many materials, so a row of glass is never one shop repeated', () => {
+    const counts = new Map<string, number>();
+    for (const brand of BRANDS) {
+      counts.set(brand.signage.finish, (counts.get(brand.signage.finish) ?? 0) + 1);
+    }
+    expect(counts.size).toBeGreaterThanOrEqual(8);
+    for (const [finish, count] of counts) {
+      expect(count, finish).toBeLessThanOrEqual(Math.ceil(BRANDS.length / 4));
+    }
+  });
+
   it('keeps every sign readable: letters against the face at 3:1 or better', () => {
     for (const brand of BRANDS) {
       const face: PaletteSlot = brand.signage.letters === 'primary' ? 'secondary' : 'primary';

@@ -126,6 +126,17 @@ export const BrandSchema = z
       letterCase: z.enum(['upper', 'lower', 'title']),
       letters: slot,
       light: z.string().min(1),
+      finish: z.enum([
+        'timber',
+        'brass',
+        'black-steel',
+        'white-stone',
+        'dark-stone',
+        'brick',
+        'tile',
+        'glass',
+        'painted',
+      ]),
       front: shortLine,
     }),
     format: z.string().min(1),
@@ -167,3 +178,38 @@ export const BrandSchema = z
       brand.services !== undefined,
     'A brand sells something: a menu, shelves or services',
   );
+
+const finish = z.enum([
+  'timber',
+  'brass',
+  'black-steel',
+  'white-stone',
+  'dark-stone',
+  'brick',
+  'tile',
+  'glass',
+  'painted',
+]);
+
+/** A vehicle maker (`makers.ts`): the same rules as a brand, plus its tier. */
+export const VehicleMakerSchema = z.object({
+  id: kebabId,
+  name: z.string().min(2).max(24),
+  wheels: z.enum(['four', 'two']),
+  tier: z.enum(['affordable', 'middle', 'premium', 'extreme']),
+  tagline: shortLine,
+  badge: z.object({
+    idea: shortLine,
+    shapes: z.array(markShape).min(2),
+    flat: z.partialRecord(slot, z.enum(['ink', 'ground'])).optional(),
+  }),
+  palette: z.object({ primary: hex, secondary: hex, accent: hex, ink: hex, paper: hex }),
+  segments: z.array(z.string().min(1)).min(1),
+  kinds: z.array(z.string().min(1)),
+  design: z.object({
+    language: shortLine,
+    cues: z.array(shortLine).min(3).max(5),
+    lights: shortLine,
+  }),
+  dealership: z.object({ soldAt: z.string().min(1), look: shortLine, finish }),
+});

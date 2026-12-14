@@ -62,3 +62,16 @@ Kiosks on the spine: **Pocket Stop** (two of them, one at each end), a Late Bloo
 ## 6. Acceptance
 
 The four playing sizes, by day and by night, looked at beside the reference, and the question asked of each frame: would anyone tell this is a life-sim from this frame?
+
+## 7. The 14 December architecture references
+
+Three more frames from the founder (`docs/refs/benchmark/2026-12-14-architecture-interiors/`): `ref-retail-street-towers-dusk.jpg`, `ref-tower-podium-skybridge.jpg` and `ref-mall-atrium-skylight.jpg`. His words: premium, original, "no ordinary-looking interfaces". What I am matching, in two lines: shopfronts that are lit boxes of stock at dusk under warm timber soffits with a row of downlights, and signs in layers. Retail as a podium at street level with towers rising out of it, and people out on the paving.
+
+What changes on Linden Walk and on every brand front because of them:
+
+- **Every front has a frame of its own** (`signage.finish`: timber, brass, black steel, white or dark stone, brick, tile, glass or painted). The atrium reference reads as expensive because each unit is framed full height in its own material. A test keeps at least eight finishes in use and no finish on more than a quarter of the brands, so a row of glass never reads as one shop repeated.
+- **Signs in three layers:** the fascia letters on the band, a lit blade at eye height down the street (`signage.secondary`), and the window's own graphics. The dusk street shows all three at once; one flat board is the old look.
+- **A soffit with downlights over every door.** Warm points of light under the canopy, from the brand's `signage.light`, carry the street at dusk before the signs do.
+- **Stock in the glass.** The windows are full height, so the shelves, rails and counters behind them must be dressed and lit to the glass line. A front with an empty or dark window fails review.
+- **Upper floors live.** On the podium reference the first floor is retail too, and the towers above have lit windows and planted balconies. Linden Walk's second storey carries a fascia of its own and a lit window, never a blank band. The towers behind are Lane 10's.
+- **People out.** Shoppers with bags, café tables taken, a queue at Pearlwell. Lane 17's crowds, with the street's two peaks.

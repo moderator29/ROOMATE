@@ -11,7 +11,15 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { BRANDS, brandShelfStock, type Brand } from '../../packages/content/src/brands/index.ts';
+import {
+  BRANDS,
+  MAKER_TIER_PRICE,
+  VEHICLE_MAKERS,
+  brandById,
+  brandShelfStock,
+  type Brand,
+  type VehicleMaker,
+} from '../../packages/content/src/brands/index.ts';
 import { NIGHT_BRANDS } from '../../packages/content/src/brands/night.ts';
 import { RIVAL_BRANDS } from '../../packages/content/src/brands/rivals.ts';
 
@@ -69,7 +77,7 @@ function entry(brand: Brand): string[] {
   const s = brand.signage;
   const second = s.secondary === undefined ? '' : ` with a ${s.secondary}`;
   lines.push(
-    `- **Signage:** ${s.kind}${second}, ${s.lettering} lettering in ${s.letterCase} case, ${s.letters} letters, ${s.light} at night. ${s.front}`,
+    `- **Signage:** ${s.kind}${second}, ${s.lettering} lettering in ${s.letterCase} case, ${s.letters} letters, ${s.light} at night, a ${s.finish} frame. ${s.front}`,
   );
   const staff = brand.staff
     .map((role) => `${role.title} x${role.count} (${role.duty.replace(/\.$/u, '')})`)
@@ -132,8 +140,47 @@ function catalogue(): string {
   return out.join('\n');
 }
 
+function maker(entry: VehicleMaker): string[] {
+  const p = entry.palette;
+  const soldAt =
+    entry.dealership.soldAt === 'own'
+      ? 'its own showroom'
+      : (brandById(entry.dealership.soldAt)?.name ?? entry.dealership.soldAt);
+  return [
+    `### ${entry.name}`,
+    '',
+    `*${entry.tagline}*`,
+    '',
+    `- **Tier:** ${entry.tier} (x${MAKER_TIER_PRICE[entry.tier]} on a kind's list price). **Wheels:** ${entry.wheels}. **Segments:** ${entry.segments.join(', ')}. **Game kinds today:** ${entry.kinds.length === 0 ? 'none yet (Lane 19)' : entry.kinds.join(', ')}.`,
+    `- **Badge:** ${entry.badge.idea}`,
+    `- **Palette:** primary \`${p.primary}\`, secondary \`${p.secondary}\`, accent \`${p.accent}\`, ink \`${p.ink}\`, paper \`${p.paper}\`.`,
+    `- **Design language:** ${entry.design.language} ${entry.design.cues.join(' ')} **Lights:** ${entry.design.lights}`,
+    `- **Dealership:** sold at ${soldAt}. ${entry.dealership.look} Front: ${entry.dealership.finish}.`,
+    '',
+  ];
+}
+
+function makers(): string {
+  return [
+    '## Vehicle makers',
+    '',
+    'The automotive market (`brands/makers.ts`). Lane 19 names and designs the models against it; Lane 12 prices and drives them; Lane 11 builds the showrooms.',
+    '',
+    '| Maker | Wheels | Tier | Segments | Sold at |',
+    '| --- | --- | --- | --- | --- |',
+    ...VEHICLE_MAKERS.map(
+      (entry) =>
+        `| ${entry.name} | ${entry.wheels} | ${entry.tier} | ${entry.segments.join(', ')} | ${entry.dealership.soldAt === 'own' ? 'own showroom' : (brandById(entry.dealership.soldAt)?.name ?? entry.dealership.soldAt)} |`,
+    ),
+    '',
+    ...VEHICLE_MAKERS.flatMap(maker),
+  ].join('\n');
+}
+
 const page = readFileSync(PAGE, 'utf8');
 const at = page.indexOf(MARKER);
 if (at < 0) throw new Error(`No marker in ${PAGE}; add it where the catalogue starts.`);
-writeFileSync(PAGE, `${page.slice(0, at + MARKER.length)}\n\n${catalogue()}`);
-process.stdout.write(`Wrote ${BRANDS.length} brands into docs/world/BRANDS.md\n`);
+writeFileSync(PAGE, `${page.slice(0, at + MARKER.length)}\n\n${catalogue()}\n${makers()}\n`);
+process.stdout.write(
+  `Wrote ${BRANDS.length} brands and ${VEHICLE_MAKERS.length} vehicle makers into docs/world/BRANDS.md\n`,
+);

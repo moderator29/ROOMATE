@@ -371,6 +371,7 @@ Owner: Lane 11 unless named. Plan: `docs/BUILD-FLOW.md`, `docs/LANES.md` (Lane 1
 - [ ] Linden Walk data (`content/commerce/linden-walk.ts`) and the build, once Lane 2's plot lands.
 - [ ] Hand The Deep End and Half Measures to Lane 13 (identity only), and Quiet Please showings, Tilt Hall and Sweat Equity activities to Lane 18, through the coordinator.
 - [x] Lane 13's three venues entered in the bible (Thin Air, Loud Neighbours, Small Hours; `brands/night.ts`), all five held equal to `nightlife/venues.ts` by test. The convenience store renamed Still Open.
+- [x] The 14 December architecture references studied (retail street at dusk, tower podium, mall atrium): `signage.finish` on every brand (the front's frame material, tested for variety); RETAIL-STREET.md §7 sets layered signs, soffit downlights, stocked windows and live upper floors as the front standard.
 - [ ] Glasswharf: the plaza outside (ground, furniture, water jets) and the unit list as data (`content/commerce/glasswharf.ts`) with tests. The mall interior is Lane 20's since late night; Lane 11's brands fill its units.
 - [ ] Forkyard's 8 counters and kitchens in Lane 20's food court hall; order flow through `buyAtVenue` with brand menus; receipt number and wait.
 - [ ] Aisle Nine, then the L0 shops, then L1; Quiet Please with screen 1.

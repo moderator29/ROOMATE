@@ -199,6 +199,25 @@ export type Lettering =
 /** How it glows after dark. */
 export type SignLight = 'halo' | 'face-lit' | 'neon' | 'backlit' | 'spot-lit' | 'unlit';
 
+/**
+ * What the shopfront's frame is made of: the full-height portal round the
+ * glass, the soffit over it and the fascia band. The 14 December
+ * architecture references (`ref-mall-atrium-skylight`, `ref-retail-street-
+ * towers-dusk`) read as premium because each unit is framed in its own
+ * material, so a brand is known at a glance down a row of glass.
+ */
+export type FrontFinish =
+  | 'timber'
+  | 'brass'
+  | 'black-steel'
+  | 'white-stone'
+  | 'dark-stone'
+  | 'brick'
+  | 'tile'
+  | 'glass'
+  /** Painted in the brand's primary. */
+  | 'painted';
+
 export interface SignageStyle {
   readonly kind: SignKind;
   /** A second sign, where the shopfront carries one: a blade beside letters. */
@@ -208,6 +227,8 @@ export interface SignageStyle {
   /** Which palette slot the letters are; the background is the rest. */
   readonly letters: PaletteSlot;
   readonly light: SignLight;
+  /** The frame round the glass, by which the front is known down a street. */
+  readonly finish: FrontFinish;
   /** What else on the front belongs to the brand. Twelve words or fewer. */
   readonly front: string;
 }

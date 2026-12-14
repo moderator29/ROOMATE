@@ -17,7 +17,8 @@ import { SHOP_BRANDS } from './shops.js';
 import type { Brand, BrandCategory, MenuLine, ServiceLine } from './types.js';
 
 export * from './types.js';
-export { BrandSchema } from './schema.js';
+export { BrandSchema, VehicleMakerSchema } from './schema.js';
+export * from './makers.js';
 export {
   flatColours,
   flatInkSlots,

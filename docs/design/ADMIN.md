@@ -92,7 +92,13 @@ values ('<the founder''s user id>', 'super_admin');
 
 From then on, every grant goes through `staff_grant_role` and is in the audit log.
 
-## 2. The player's side (to build, on Lane 5's design system v2)
+## 2. The player's side (built 14 December, on Lane 5's design system v2)
+
+Built: `apps/client/src/screens/help/` (route `#help`), data in `lib/support.ts`, state in
+`state/help.ts`, context in `support/context.ts`. Entry: Pause, then Help, then "Help and
+report". Tests: `lib/support.test.ts`, `state/help.test.ts`, `support/context.test.ts`,
+shots in `tests/e2e/lane6-help-admin-shots.spec.ts` (`docs/screens/help/`). Not built yet:
+the phone key and the dot on the pause row. Lane 35 owns the visual layer from here.
 
 **Entry point.**
 
@@ -130,7 +136,13 @@ From then on, every grant goes through `staff_grant_role` and is in the audit lo
 storage bucket with a per-user path and RLS. It is not built: it needs the storage
 bucket, which is an account change.
 
-## 3. The staff side (to build)
+## 3. The staff side (built 14 December)
+
+Built: `apps/client/src/screens/admin/`, its own page `/admin.html` outside the game bundle, data in
+`lib/staff.ts`. Tabs are drawn from `staff_me()`, the server's own permission list, so
+the screen can never offer more than the database allows. Tests: `lib/staff.test.ts`,
+`screens/admin/staffRules.test.ts` (who may grant which role, read from the SQL), shots
+in `docs/screens/admin/`. The audit log has no actor or action filter yet.
 
 A separate route, `#admin`. It is shown only when the caller has a `staff_members` row,
 and every screen still gets refused by the server if the role is wrong.
@@ -159,8 +171,17 @@ in the audit log on the server, whatever the screen does.
 | Economy oversight, transactions                | read-only built (DB)         | an adjustment function (super administrator only, reason required, logged) once the server owns balances                                                                                           |
 | Content management, game configuration, events | not built                    | a `game_config` table read by the server with versioned rows; events are rows with a start and end                                                                                                 |
 | Analytics, sessions, operational monitoring    | not built                    | PostHog and Sentry (stack, later stages) and the Colyseus room list; shown as links and live counts, never invented figures                                                                        |
-| Copilot kill switch (Lane 24)                  | not built                    | a `copilot_config` row (enabled, model on or off), read by the server before every copilot call; super administrator and administrator only, reason required, logged; off means local answers only |
-| Copilot per-player limits view (Lane 24)       | not built                    | read-only view of each player's copilot use against the limits in `content/copilot/tuning.ts` (questions a minute, a day), from a server-written usage table; counts only, never the text          |
+| Copilot kill switch (Lane 24)                  | built (DB and screen)        | a `copilot_config` row (enabled, model on or off), read by the server before every copilot call; super administrator and administrator only, reason required, logged; off means local answers only |
+| Copilot per-player limits view (Lane 24)       | built (DB and screen)        | read-only view of each player's copilot use against the limits in `content/copilot/tuning.ts` (questions a minute, a day), from a server-written usage table; counts only, never the text          |
+
+**Copilot controls, as built.** The schema is Lane 24b's
+(`supabase/migrations/20261214190000_roomate_copilot_controls.sql`, tested by
+`tools/db/copilot.test.sql`): one `copilot_config` row says whether the model may answer;
+`staff_set_copilot_model` (administrator and up, a reason of 3 to 200 letters, logged)
+changes it; `copilot_usage` counts each anonymous player's questions per day and is read
+through `staff_copilot_usage`, which logs the read. The staff page's Nosy tab
+(`screens/admin/CopilotTab.tsx`) is the screen on those functions. An earlier Lane 6
+migration with its own switch was withdrawn before it was applied, so there is one.
 
 ## 5. Acceptance
 

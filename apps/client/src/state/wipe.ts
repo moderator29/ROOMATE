@@ -26,6 +26,7 @@
  */
 
 import { useActivity } from './activity.ts';
+import { useCloudSave } from './cloudSave.ts';
 import { useDayRecap } from './dayRecap.ts';
 import { useDiscoveries } from './discoveries.ts';
 import { useFlatSave } from './flatSave.ts';
@@ -34,6 +35,7 @@ import { useFlight } from './flight.ts';
 import { useMend } from './mend.ts';
 import { useOutfits } from './outfits.ts';
 import { useGarage } from './garage.ts';
+import { useHelp } from './help.ts';
 import { usePhone } from './phone.ts';
 import { usePhoneBook } from './phoneBook.ts';
 import { useNosy } from './nosy.ts';
@@ -62,5 +64,7 @@ export function wipeSave(): void {
   useMend.getState().reset();
   useFlight.getState().reset();
   useFlatSave.getState().reset();
+  useHelp.getState().reset();
+  useCloudSave.getState().reset();
   useActivity.getState().reset();
 }

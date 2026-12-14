@@ -1,0 +1,250 @@
+/*
+ * Help, on design system v2: charcoal panels and rows from the surface
+ * family, off-white type, colour only where it means something (a reply
+ * waiting, a refusal, sorted). Layout only here; every surface is composed.
+ */
+
+.switch {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  margin-bottom: var(--s-3);
+  /* Two equal segments, each wide enough for its whole label. */
+  max-width: 26rem;
+}
+
+.waiting {
+  padding: var(--s-4);
+}
+
+/* Two panels side by side on a landscape screen: what you write, what is sent. */
+.compose {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: var(--s-3);
+  align-items: start;
+}
+
+@media (max-width: 600px) {
+  .compose {
+    grid-template-columns: 1fr;
+  }
+}
+
+.kinds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+  margin-bottom: var(--s-3);
+}
+
+.fields {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+}
+
+.context {
+  composes: well from '../../ui/surface.module.css';
+  display: grid;
+  gap: var(--s-1);
+  margin: var(--s-3) 0 0;
+  padding: var(--s-2) var(--s-3);
+  box-shadow: none;
+}
+
+.contextRow {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--s-3);
+  font-size: var(--t-small);
+  line-height: var(--lh-body);
+}
+
+.contextRow dt {
+  color: var(--c-cream-soft);
+}
+
+.contextRow dd {
+  margin: 0;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.never {
+  margin: var(--s-2) 0 0;
+  font-size: var(--t-small);
+  line-height: var(--lh-body);
+  color: var(--c-cream-soft);
+}
+
+.sent,
+.refusal {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+  margin-top: var(--s-3);
+  font-size: var(--t-small);
+  font-weight: 700;
+  line-height: var(--lh-body);
+  animation: arrive var(--dur-base) var(--ease) both;
+}
+
+.sent {
+  color: var(--c-jade);
+}
+
+.sent > span,
+.refusal > span {
+  flex: 1 1 12em;
+}
+
+.refusal {
+  color: var(--c-coral-text);
+}
+
+.submit {
+  margin-top: var(--s-3);
+}
+
+.tickets {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ticket {
+  composes: row from '../../ui/surface.module.css';
+  overflow: hidden;
+}
+
+.ticketHead {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  width: 100%;
+  min-height: var(--touch-min);
+  padding: var(--s-2) var(--s-3);
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--dur-fast) var(--ease);
+}
+
+@media (hover: hover) {
+  .ticketHead:hover {
+    background: var(--c-night);
+  }
+}
+
+.ticketHead:active {
+  background: var(--c-night-deep);
+}
+
+.ticketHead:focus-visible {
+  outline: 3px solid var(--theme-accent);
+  outline-offset: -3px;
+}
+
+.ticketTitle {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  gap: 2px;
+}
+
+.ticketSummary {
+  font-size: var(--t-body);
+  font-weight: 700;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.ticketMeta {
+  font-size: var(--t-small);
+  color: var(--c-cream-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.unreadDot {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--c-coral);
+}
+
+.chevron {
+  flex: none;
+  color: var(--c-cream-soft);
+  transition: transform var(--dur-base) var(--ease);
+}
+
+.chevronOpen {
+  transform: rotate(180deg);
+}
+
+.history {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  margin: 0;
+  padding: 0 var(--s-3) var(--s-3);
+  list-style: none;
+  animation: arrive var(--dur-base) var(--ease) both;
+}
+
+.detail {
+  font-size: var(--t-small);
+  line-height: var(--lh-body);
+  color: var(--c-cream-soft);
+  white-space: pre-wrap;
+}
+
+.event {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-left: var(--s-3);
+  border-left: 2px solid var(--c-night-line);
+  font-size: var(--t-small);
+  line-height: var(--lh-body);
+}
+
+.eventStaff {
+  border-left-color: var(--theme-accent);
+}
+
+.eventHead {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--s-3);
+  font-weight: 700;
+}
+
+.eventWhen {
+  font-weight: 400;
+  color: var(--c-cream-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.eventNote {
+  white-space: pre-wrap;
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}

@@ -51,6 +51,7 @@ export const RETURN_TO: Readonly<Partial<Record<Route, Route>>> = {
   forecourt: 'home',
   larder: 'home',
   raccoon: 'home',
+  help: 'home',
 
   /* Off the Jar: the money screens. */
   trail: 'jar',

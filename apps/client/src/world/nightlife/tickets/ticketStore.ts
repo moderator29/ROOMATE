@@ -83,6 +83,15 @@ function dayOf(eventId: string): number {
   return Number.isInteger(day) && day >= 0 ? day : 0;
 }
 
+/**
+ * How long a press waits for the server before the button comes back. The
+ * room answers in one round trip; this only matters when it never does.
+ */
+const BOX_OFFICE_WAIT_MS = 8000;
+
+/** Night id to the request id of a press still unanswered, reused on the next press. */
+const unanswered = new Map<string, string>();
+
 export const useTickets = create<TicketStore>((set, get) => ({
   tickets: read(),
   answers: {},
@@ -91,8 +100,22 @@ export const useTickets = create<TicketStore>((set, get) => ({
     const answers = get().answers;
     if (answers[event.id]?.kind === 'waiting') return;
     if (ticketWire.online()) {
-      set({ answers: { ...answers, [event.id]: { kind: 'waiting', requestId } } });
-      ticketWire.send(event.id, requestId);
+      /*
+       * A press the server never answered (dropped by its rate limit, or
+       * the link went mid-request) is sent again under its first request
+       * id: the server sells once per id, so a late first answer can never
+       * become a second ticket.
+       */
+      const id = unanswered.get(event.id) ?? requestId;
+      unanswered.set(event.id, id);
+      set({ answers: { ...answers, [event.id]: { kind: 'waiting', requestId: id } } });
+      ticketWire.send(event.id, id);
+      setTimeout(() => {
+        const now = get().answers[event.id];
+        if (now?.kind !== 'waiting' || now.requestId !== id) return;
+        const { [event.id]: _stalled, ...rest } = get().answers;
+        set({ answers: rest });
+      }, BOX_OFFICE_WAIT_MS);
       return;
     }
     const profile = useProfile.getState();
@@ -133,6 +156,7 @@ export const useTickets = create<TicketStore>((set, get) => ({
   },
 
   receiveBought: (message) => {
+    unanswered.delete(message.eventId);
     const tickets = get().tickets;
     const already = tickets.some((ticket) => ticket.requestId === message.requestId);
     const next = already
@@ -161,6 +185,7 @@ export const useTickets = create<TicketStore>((set, get) => ({
   },
 
   receiveRefused: (message) => {
+    unanswered.delete(message.eventId);
     set({
       answers: {
         ...get().answers,
@@ -174,6 +199,7 @@ export const useTickets = create<TicketStore>((set, get) => ({
   },
 
   reset: () => {
+    unanswered.clear();
     try {
       window.localStorage.removeItem(STORAGE_KEY);
     } catch {

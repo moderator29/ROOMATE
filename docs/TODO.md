@@ -1477,12 +1477,62 @@ Statuses as the founder set them. Evidence is a test name or a screenshot path.
 - **Tested** · Lane 6 · Support tickets, five staff roles, audit log, in the database.
   Evidence: `tools/db/support.test.sql` (CI job "Database rules"). Not applied to the
   hosted project.
-- **Not started** · Lane 6 · Help and Report screens, the player's ticket list, the admin
-  screens (on Lane 5's design system v2).
-- **Not started** · Lane 6, for Lane 24 · Admin: the copilot kill switch (enabled, model
-  on or off; super administrator and administrator, reason required, audit-logged) and
-  a read-only per-player copilot limits view (counts only, never the text). Design:
-  `docs/design/ADMIN.md` §4.
+- **Tested** · Lane 6 · Help and Report: compose, refused, sent (only with the database's
+  id), the player's ticket list with unread staff replies. Evidence: `state/help.test.ts`,
+  `lib/support.test.ts`, `docs/screens/help/`. Lane 35 owns the look from here.
+- **Tested** · Lane 6 · Admin panel on real data: Overview, Queue, Ticket, Players,
+  Economy, Staff, Audit log. Evidence: `screens/admin/staffRules.test.ts`,
+  `docs/screens/admin/`.
+- **Tested** · Lane 6, for Lane 24 · Copilot kill switch and per-player limits view, in
+  the database and on screen. Evidence: `tools/db/copilot.test.sql`,
+  `docs/screens/admin/copilot-*.png`. Lane 24 still has to read `copilot_status()` and
+  write `copilot_note_use`.
+- **Tested** · Lane 6 · Database types for support, staff and copilot
+  (`apps/client/src/lib/database.types.ts`).
+
+- **Tested** · Lane 6 · The spin on the server: one free spin per account, commit and
+  reveal, re-spin after seven days, `profiles.character_id` written only by the spin, the
+  room draws the dealt raccoon. Evidence: `tools/db/spin.test.sql`,
+  `packages/sim/src/spin/server.test.ts`, `apps/client/src/lib/spin.test.ts`,
+  `apps/server/src/rooms/coin.test.ts`. Local only until the founder approves the migration.
+  Screens: Lane 35 (`apps/client/src/lib/spin.ts` is their data).
+- **Tested** · Lane 6 · Admin outside the player build: `/admin.html`.
+- **Implemented** · Lane 6 · Cloud save to `save_states`: saved, saving, offline, signed
+  out, failed and a conflict the player resolves, on the Profile. Evidence:
+  `state/cloudSave.test.ts`, `lib/cloudSave.test.ts`. Shots owed.
+
+- **Tested** · Lane 6 · Ticket wire review (Cloud A L13): the server parses `buyTicket`
+  with `buyTicketIntentSchema` behind the rate limit and prices the night itself; the
+  client parses `ticketBought` and `ticketRefused` with their zod schemas and plugs the wire
+  only in a flat. Found and fixed: a press the room never answered left the sheet waiting
+  for good. It now gives the button back after eight seconds and resends under its first
+  request id. Evidence: `world/nightlife/tickets/tickets.test.ts`.
+- **Tested** · Lane 6 · `world-notice` plays when rent comes into view and when it is due
+  today. Evidence: `audio/worldNotices.test.ts`. More notices join `worldNotices.ts` as
+  their lanes add them.
+- **Tested** · Lane 6 · The staff page's Nosy tab runs on Lane 24b's copilot functions;
+  Lane 6's duplicate copilot migration withdrawn (never applied).
+
+Lane 6 queue, next:
+
+- [ ] Cloud save: shots of every state at the four sizes; sync on reaching the flat.
+- [x] Dead-data check (parity §7), traced from each export to a screen:
+      live: `GREEN_CRATE`, `THE_LONG_NIGHT`, `NUMBER_14_*` (through `INTERIORS` and
+      `interiorAt`), and `laid-in.ts` (through `SPELLS`, `spellById`, the Life screen).
+      Dead: `FLAT_TAB_SUBTITLES` in `tabs.ts` (no reader at all) and
+      `THE_LONG_NIGHT_PLACE` in `social-venue.ts` (no reader). Waiting on Lane 3:
+      `staging.ts` (`WATCHER_RING`, `PAIR_STAGING`), read only by `sim/ai/staging.ts`,
+      which nothing calls. The two dead exports are listed for removal, not removed:
+      they are other lanes' files.
+
+- [ ] Calendar survives a room restart; a shared flat's HUD shows `state.calendar`.
+- [ ] Finished surfaces for the footwear model (shoes, slippers, barefoot).
+- [ ] Finished surfaces for the flat save (saved, failed, restored).
+- [ ] AUDIT #29: the Coin sheet in `sound.spec`.
+- [ ] The contradictory-options sweep (two actions that undo each other offered together).
+- [ ] Help: the phone key and an unread dot on the pause row.
+- [ ] Admin: audit log filters by actor and action.
+- [ ] Admin: link from Settings for staff only (today it is `#admin`).
 - **In progress** · Lane 6 · `docs/design/ADMIN.md`. `docs/design/COPILOT.md` is written and
   now Lane 24's.
 - **Implemented** · Lane 6, handed to Lane 23 · First load under 8 MB (R-27):

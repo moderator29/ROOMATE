@@ -2631,6 +2631,21 @@ The founder: `docs/refs/chat-prompts/2026-12-14-high-gen-architecture-brands-reo
 
 - **14 December 2026, Lane 5 — one bindings table, a HUD slot for Nosy, Nosy's switches in the Den.** Every keyboard and touch binding is one row in `packages/content/src/controls/bindings.ts`; code asks `matchesControl(id, event)` instead of comparing keys, so help, Nosy and the Den read the same table. Nosy's key goes in a named HUD slot (`apps/client/src/hud/hudSlots.ts`) the copilot lane fills, so the HUD's size budget stays Lane 5's and the key's content stays Lane 24's. Nosy's privacy switches are profile settings with COPILOT.md's defaults; the Den draws them only while Nosy is in the game, and leaves out Smarter answers (no model key) and Clear history (the history is in Lane 24's sheet) until they can do something. Why: a switch for a helper the player has never met, or a slider that moves nothing, is a dead control.
 
+## 14 December 2026, late night: Help, admin and the copilot switch (Lane 6)
+
+- **The copilot switch is Lane 24b's** (`copilot_config`, `staff_set_copilot_model`,
+  `staff_copilot_usage`), because Nosy's server engine already reads and writes it. Lane 6's
+  own switch (`copilot_settings`) was withdrawn before it was ever applied, and the staff
+  page's Nosy tab runs on Lane 24b's functions. Usage is per anonymous player key, so the
+  tab shows counts against the daily model limit, never a name or a question.
+- **Read marks for staff replies are this device's** (`roomate.help.v1`), cleared by the
+  wipe. A server column would cost a write per glance for a dot; the tickets themselves
+  are on the server.
+- **Builds carry their commit** (`VITE_BUILD_ID`, the short `VERCEL_GIT_COMMIT_SHA`, else
+  `local`), so a ticket says which build it came from.
+- **The admin screen is a lazy chunk.** Players never download it; the server refuses
+  every staff call regardless of what the client draws.
+
 ## 14 December 2026, late night: Lane 10, the shared vertical kit
 
 - **One lift machine, in the sim.** `packages/sim/src/lift/machine.ts` is the only lift state machine: pure, stepped by `dt` with no clock, collective control (a moving car keeps its direction while anyone ahead wants it, stops for same-way hall calls and all car calls), a trapezoid speed profile so a car never overshoots, chime before it comes level, doors that never move with the car. Why: the founder's "Every building works" ruling names one shared system; the sim is where deterministic rules live, so the server and every client agree where a car is. Lane 20's mall machine folds into it.
@@ -2707,6 +2722,27 @@ Lane 9's parity walk (`docs/design/BACKEND-FRONTEND-PARITY.md`) found both built
 
 - **No life screen is a full black page.** Every life screen (shop, bag, larder, jar, work, map and the others) is a side sheet over the dimmed, live game world on phone and tablet. On desktop it may be wider, but the world still shows. Why: the founder's frontend brief says the game world should remain visible. Lane 9's critique (`docs/research/2026-12-14-critique-lane36-lane25.md`, A-1).
 - **One coin icon: the crown coin in the gold disc.** The small crown coin and the ring-and-link icon are retired everywhere. Why: three coin icons read as three currencies, and money is earned, so it is gold (critique A-4).
+
+## 14 December 2026, late night: the spin on the server, the staff page, the cloud save (Lane 6)
+
+- **The spin is decided in Postgres** (`20261215020000_roomate_character_spin.sql`, local
+  only until the founder approves applying it). Commit and reveal as `SPIN.md` §3: the
+  secret is drawn and hashed on `spin_begin`, a pending spin returns the same commitment
+  however often it is asked (nothing to grind), the device's seed joins the draw on
+  `spin_reveal`, and the secret comes back with the answer. The pool and arithmetic are
+  the same as `packages/sim/src/spin/draw.ts`, held by a shared test vector.
+- **A re-spin is free and waits seven days** after the last reveal. The standing it costs
+  in the flat is the client's to take (bonds are local); the wait is what the server can
+  hold, so nobody rerolls to The Boss in ten minutes.
+- **`profiles.character_id` is written only by the spin.** The player's update on
+  `profiles` keeps name, handle, personality and last-seen; a signed-in raccoon in a room is
+  drawn as the character the server dealt, whatever the client claimed.
+- **The staff panel is its own page, `/admin.html`**, not a route in the game: the player's
+  bundle carries none of it (`BACKEND-FRONTEND-PARITY.md` §7). It ships with the site;
+  the database refuses every staff call a role may not make.
+- **The cloud save never picks between two saves on its own.** Writes are
+  compare-and-swap on the row's `updated_at` (set by the database); a save another device
+  made since is a conflict the player resolves, seeing level and day of both.
 
 ## 14 December late night: which purse the top bar shows (main coordinator, on delegation)
 
@@ -2835,3 +2871,10 @@ The founder's words: "stop all other session … push all works to working branc
     \
 
 - **14 Dec late night · Districts on Cloud A's road kit wiring; four more crowd stops (Lane 2).** Cloud A's `DistrictView.tsx` (road kit from `road/districtNetwork.ts`, signals, `DISTRICT_ROAD_LIGHT` pools) is kept as the one path; Lane 2's parallel `RoadGround.tsx` and `world/district/roadNetwork.ts` are deleted, and its duplicate CC0 relief pass on the road materials is removed because `road/roadAssets.ts` streams the approved sets. Lane 2 adds back only the weather's `wetness` into `RoadKit` (without it the kit reset the road to dry on mount) and the surround plane out past the skyline. For Lane 17, `StopKind` gains `cafe`, `transport`, `browse` and `photo`, found by `crowdGround.ts` in real things (terrace stools, open Tailway stops, shop windows, the fountain, halls and towers), each with a capacity in `CROWD.posts.capacity`. Why: one road path, one crowd cap system, no second texture copy.
+
+## 14 December 2026, night: world notices make a sound (Lane 6)
+
+- **Rent coming into view and rent due today play `world-notice`**
+  (`apps/client/src/audio/worldNotices.ts`), from the game state crossing the line, never
+  from a button. Only a single day passing counts: a save restoring jumps several days at
+  once and is the game loading, not the world talking.

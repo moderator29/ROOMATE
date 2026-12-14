@@ -139,4 +139,32 @@ describe('Supabase', () => {
     });
     expect(await new CoinDesk(null).identify(TOKEN)).toBeNull();
   });
+
+  it('reads the dealt character as the player, and trusts nothing else', async () => {
+    const calls: string[] = [];
+    const answer =
+      (body: unknown, status = 200): Fetcher =>
+      (url) => {
+        calls.push(url);
+        return Promise.resolve(Response.json(body, { status }));
+      };
+    const link = { url: 'https://x.supabase.co', anonKey: 'anon' };
+    expect(
+      await new CoinDesk(link, answer({ characterId: 'nurse', spins: 1 })).dealtCharacter(TOKEN),
+    ).toBe('nurse');
+    expect(calls[0]).toBe('https://x.supabase.co/rest/v1/rpc/spin_state');
+    expect(
+      await new CoinDesk(link, answer({ characterId: null })).dealtCharacter(TOKEN),
+    ).toBeNull();
+    expect(
+      await new CoinDesk(link, answer({ characterId: 'dog' })).dealtCharacter(TOKEN),
+    ).toBeNull();
+    expect(
+      await new CoinDesk(link, answer({ message: 'not signed in' }, 401)).dealtCharacter(TOKEN),
+    ).toBeNull();
+    expect(
+      await new CoinDesk(link, answer({ characterId: 'boss' })).dealtCharacter(undefined),
+    ).toBeNull();
+    expect(await new CoinDesk(null).dealtCharacter(TOKEN)).toBeNull();
+  });
 });

@@ -24,7 +24,7 @@
 
 import { z } from 'zod';
 import { COIN_SEND } from '@roomate/content';
-import type { CoinRefusal, Reach } from '@roomate/shared';
+import { characterIdSchema, type CharacterId, type CoinRefusal, type Reach } from '@roomate/shared';
 
 export interface SupabaseLink {
   readonly url: string;
@@ -46,6 +46,7 @@ export function supabaseLinkFrom(
 
 const userSchema = z.object({ id: z.uuid() });
 const balanceSchema = z.number().int().nonnegative();
+const dealtSchema = z.object({ characterId: characterIdSchema.nullable() }).loose();
 const errorSchema = z.object({ message: z.string().optional() }).loose();
 
 /** Everything the rules need to decide, and nothing that could move money. */
@@ -153,6 +154,33 @@ export class CoinDesk {
       if (!response.ok) return null;
       const parsed = userSchema.safeParse(await response.json());
       return parsed.success ? parsed.data.id : null;
+    } catch {
+      return null;
+    }
+  }
+
+  /**
+   * The raccoon this account was dealt by the spin, or null.
+   *
+   * Asked of Supabase's `spin_state` as the player, with their own token.
+   * A signed-in player is drawn as the character the server dealt them,
+   * whatever their client claimed on joining: the spin is decided on the
+   * server so it cannot be rigged, and a room that believed the claim would
+   * undo that (`docs/design/SPIN.md` §3). Null for a guest, a player who has
+   * not spun yet, or any failure, and the claim then stands.
+   */
+  async dealtCharacter(token: string | undefined): Promise<CharacterId | null> {
+    if (this.#link === null || token === undefined) return null;
+    try {
+      const response = await this.#fetch(`${this.#link.url}/rest/v1/rpc/spin_state`, {
+        method: 'POST',
+        headers: this.#headers(token),
+        body: '{}',
+        signal: AbortSignal.timeout(COIN_SEND.timeoutMs),
+      });
+      if (!response.ok) return null;
+      const parsed = dealtSchema.safeParse(await response.json());
+      return parsed.success ? parsed.data.characterId : null;
     } catch {
       return null;
     }

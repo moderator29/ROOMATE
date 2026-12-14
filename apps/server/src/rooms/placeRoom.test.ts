@@ -49,6 +49,10 @@ const fakeSupabase: Fetcher = (url, init) => {
     if (token === TOKEN_B) return Promise.resolve(Response.json({ id: PROFILE_B }));
     return Promise.resolve(Response.json({ message: 'bad jwt' }, { status: 401 }));
   }
+  // The room asks which raccoon the spin dealt; these players have not spun.
+  if (url.endsWith('/rpc/spin_state')) {
+    return Promise.resolve(Response.json({ characterId: null, spins: 0 }));
+  }
   const body = JSON.parse(typeof init.body === 'string' ? init.body : '{}') as {
     to_profile: string;
     amount_minor: number;

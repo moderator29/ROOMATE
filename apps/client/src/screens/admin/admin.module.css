@@ -1,0 +1,348 @@
+/*
+ * The staff screens, on design system v2: a working tool, dense and calm.
+ * Charcoal panels and rows from the surface family, off-white type, figures
+ * in tabular numbers, colour only for a refusal or a limit reached. Layout
+ * only here; every surface is composed.
+ */
+
+.desk {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+  min-width: 0;
+}
+
+.deskTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  flex-wrap: wrap;
+}
+
+.tabs {
+  display: flex;
+  gap: var(--s-2);
+  overflow-x: auto;
+  padding: var(--s-2) var(--s-1);
+  margin: calc(-1 * var(--s-2)) calc(-1 * var(--s-1));
+  scrollbar-width: none;
+}
+
+.tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.role {
+  font-size: var(--t-small);
+  color: var(--c-cream-soft);
+}
+
+.tabBody {
+  min-width: 0;
+  animation: arrive var(--dur-base) var(--ease) both;
+}
+
+.loading {
+  padding: var(--s-4);
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s-3);
+  align-items: start;
+}
+
+@media (max-width: 600px) {
+  .columns {
+    grid-template-columns: 1fr;
+  }
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-3);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}
+
+.figures {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr));
+  gap: var(--s-2);
+  margin: 0;
+}
+
+.figure {
+  composes: well from '../../ui/surface.module.css';
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+  padding: var(--s-2) var(--s-3);
+  box-shadow: none;
+}
+
+.figure dt {
+  font-size: var(--t-small);
+  color: var(--c-cream-soft);
+}
+
+.figure dd {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--t-heading);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.facts {
+  display: grid;
+  gap: var(--s-1);
+  margin: var(--s-3) 0 0;
+}
+
+.facts > div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--s-3);
+  font-size: var(--t-small);
+  line-height: var(--lh-body);
+}
+
+.facts dt {
+  color: var(--c-cream-soft);
+}
+
+.facts dd {
+  margin: 0;
+  text-align: right;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rowButton {
+  composes: row from '../../ui/surface.module.css';
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  width: 100%;
+  min-height: var(--touch-min);
+  padding: var(--s-2) var(--s-3);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background var(--dur-fast) var(--ease),
+    border-color var(--dur-fast) var(--ease),
+    transform var(--dur-fast) var(--ease);
+}
+
+@media (hover: hover) {
+  .rowButton:hover {
+    border-color: var(--c-night-edge);
+  }
+}
+
+.rowButton:active {
+  transform: scale(0.98);
+  background: var(--c-night);
+}
+
+.rowButton[aria-pressed='true'] {
+  border-color: var(--theme-accent);
+}
+
+.rowButton:focus-visible {
+  outline: 3px solid var(--theme-accent);
+  outline-offset: 2px;
+}
+
+.rowMain {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  gap: 2px;
+}
+
+.rowTitle {
+  font-size: var(--t-body);
+  font-weight: 700;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.rowMeta,
+.meta {
+  font-size: var(--t-small);
+  line-height: var(--lh-body);
+  color: var(--c-cream-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.meta {
+  margin: 0;
+}
+
+.line {
+  composes: row from '../../ui/surface.module.css';
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  min-height: var(--touch-min);
+  padding: var(--s-1) var(--s-3);
+  font-size: var(--t-small);
+}
+
+.line > :first-child {
+  flex: 1;
+  min-width: 0;
+}
+
+.amount {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.searchRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: var(--s-2);
+  margin-bottom: var(--s-3);
+}
+
+.searchRow > button {
+  margin-top: calc(var(--t-small) + var(--s-2) + 2px);
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s-2);
+  margin-top: var(--s-4);
+}
+
+.subhead {
+  margin: var(--s-3) 0 var(--s-2);
+  font-family: var(--font-display);
+  font-size: var(--t-small);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--c-cream-soft);
+}
+
+.section > .subhead {
+  margin: 0;
+}
+
+.summary {
+  margin: 0;
+  font-size: var(--t-heading);
+  font-weight: 700;
+  line-height: var(--lh-body);
+}
+
+.body {
+  margin: var(--s-2) 0 0;
+  font-size: var(--t-small);
+  line-height: var(--lh-body);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.history {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.event {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-left: var(--s-3);
+  border-left: 2px solid var(--c-night-line);
+  font-size: var(--t-small);
+}
+
+.eventStaff {
+  border-left-color: var(--theme-accent);
+}
+
+.eventHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--s-3);
+  font-weight: 700;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--s-2);
+  margin-top: var(--s-4);
+}
+
+.label {
+  font-family: var(--font-display);
+  font-size: var(--t-small);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--c-cream-soft);
+}
+
+.refusal {
+  margin: 0;
+  font-size: var(--t-small);
+  font-weight: 700;
+  line-height: var(--lh-body);
+  color: var(--c-coral-text);
+}
+
+.audit,
+.usage {
+  composes: row from '../../ui/surface.module.css';
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+  padding: var(--s-2) var(--s-3);
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}

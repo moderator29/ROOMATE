@@ -19,6 +19,11 @@ export interface FieldProps {
   readonly mode?: 'text' | 'numeric';
   readonly showCount?: boolean;
   readonly disabled?: boolean;
+  /**
+   * Above one, a box for a few sentences rather than one line: a help
+   * request's detail, a staff reply. Capitalises sentences, not words.
+   */
+  readonly lines?: number;
   readonly testId?: string;
 }
 
@@ -34,6 +39,7 @@ export function Field({
   mode = 'text',
   showCount = false,
   disabled = false,
+  lines = 1,
   testId,
 }: FieldProps): React.JSX.Element {
   const id = useId();
@@ -44,25 +50,44 @@ export function Field({
       <label className={styles.label} htmlFor={id}>
         {label}
       </label>
-      <input
-        id={id}
-        className={styles.input}
-        type="text"
-        value={value}
-        placeholder={placeholder}
-        maxLength={maxLength}
-        disabled={disabled}
-        autoComplete="off"
-        inputMode={mode}
-        autoCapitalize={mode === 'numeric' ? 'off' : 'words'}
-        spellCheck={false}
-        aria-invalid={error !== null}
-        aria-describedby={messageId}
-        onChange={(event) => {
-          onChange(event.target.value);
-        }}
-        data-testid={testId}
-      />
+      {lines > 1 ? (
+        <textarea
+          id={id}
+          className={cx(styles.input, styles.area)}
+          value={value}
+          placeholder={placeholder}
+          maxLength={maxLength}
+          disabled={disabled}
+          rows={lines}
+          autoCapitalize="sentences"
+          aria-invalid={error !== null}
+          aria-describedby={messageId}
+          onChange={(event) => {
+            onChange(event.target.value);
+          }}
+          data-testid={testId}
+        />
+      ) : (
+        <input
+          id={id}
+          className={styles.input}
+          type="text"
+          value={value}
+          placeholder={placeholder}
+          maxLength={maxLength}
+          disabled={disabled}
+          autoComplete="off"
+          inputMode={mode}
+          autoCapitalize={mode === 'numeric' ? 'off' : 'words'}
+          spellCheck={false}
+          aria-invalid={error !== null}
+          aria-describedby={messageId}
+          onChange={(event) => {
+            onChange(event.target.value);
+          }}
+          data-testid={testId}
+        />
+      )}
       <div className={styles.footer} id={messageId}>
         {error !== null ? (
           <span className={styles.error}>{error}</span>

@@ -28,6 +28,14 @@
     background var(--dur-fast) var(--ease);
 }
 
+.area {
+  min-height: 0;
+  padding: var(--s-3) var(--s-4);
+  line-height: var(--lh-body);
+  font-weight: 500;
+  resize: none;
+}
+
 .input::placeholder {
   color: color-mix(in srgb, var(--c-cream-soft) 55%, transparent);
 }

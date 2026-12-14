@@ -34,6 +34,7 @@ import {
   Heart,
   House,
   HandCoins,
+  LifeBuoy,
   Play,
   Settings,
 } from 'lucide-react';
@@ -118,6 +119,23 @@ export function PauseSheet({
             {tp('pause.tour')}
           </Button>
           <p className={styles.note}>{tp('pause.tour.note')}</p>
+          {/* Stuck in a way the four lines cannot fix: a bug, a player, a
+              question. The request screen keeps the flat's place and the
+              last thing touched, so the report arrives with its context. */}
+          <Button
+            variant="secondary"
+            block
+            icon={<LifeBuoy size={18} strokeWidth={2.6} />}
+            onClick={() => {
+              setHelping(false);
+              onResume();
+              go('help');
+            }}
+            testId="pause-report"
+          >
+            {t('help.row')}
+          </Button>
+          <p className={styles.note}>{t('help.row.line')}</p>
           <Button
             variant="secondary"
             block

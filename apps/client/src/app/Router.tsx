@@ -32,6 +32,9 @@ import { WorkScreen } from '../screens/work/index.ts';
 import { ForecourtScreen } from '../screens/yard/index.ts';
 import { LifeScreen, useLifeInStep } from '../screens/life/index.ts';
 import { LarderScreen } from '../screens/larder/index.ts';
+import { HelpScreen } from '../screens/help/HelpScreen.tsx';
+import { rememberLastAction } from '../support/context.ts';
+import { listenForWorldNotices } from '../audio/worldNotices.ts';
 import { SceneLoading } from './SceneLoading.tsx';
 import { lockLandscape } from './orientationLock.ts';
 import { RotateCard } from '../overlay/RotateCard.tsx';
@@ -147,6 +150,8 @@ function Page({ route }: { readonly route: Route }): React.JSX.Element {
       return <KerbScreen />;
     case 'raccoon':
       return <CharacterTestScreen />;
+    case 'help':
+      return <HelpScreen />;
     case 'play':
       return (
         <Suspense fallback={<SceneLoading />}>
@@ -243,6 +248,8 @@ export function Router(): React.JSX.Element {
   }, [orientation]);
 
   useEffect(() => startRouteSync(), []);
+  useEffect(() => rememberLastAction(), []);
+  useEffect(() => listenForWorldNotices(), []);
 
   useEffect(() => {
     // A deep link skips the boot screen: the player asked for a screen.

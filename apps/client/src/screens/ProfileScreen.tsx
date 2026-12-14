@@ -1,3 +1,4 @@
+import { CloudSavePanel } from './parts/CloudSavePanel.tsx';
 import { Check, Lock } from 'lucide-react';
 import { ScreenSheet } from '../shell/ScreenSheet.tsx';
 import { DAY_CHORE_TARGET, formatNumber, getCharacter, getPersonality, t } from '@roomate/content';
@@ -115,6 +116,7 @@ export function ProfileScreen(): React.JSX.Element {
 
       <div className={styles.columns}>
         <AccountPanel />
+        {signedIn ? <CloudSavePanel /> : null}
         {signedIn ? <BalancePanel /> : null}
         {signedIn ? <LedgerPanel /> : null}
         {signedIn ? <PostPanel /> : null}

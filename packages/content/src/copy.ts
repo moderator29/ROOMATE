@@ -10,6 +10,10 @@
  * no currency symbols (use `formatMoney`), no "coming soon", no emoji.
  */
 
+import { SUPPORT_COPY } from './support/copy.js';
+import { SPIN_COPY } from './spin/copy.js';
+import { CLOUD_COPY } from './cloud/copy.js';
+
 export const SHELL_COPY = {
   // Boot and title
   'boot.label.fonts': 'Warming up the flat',
@@ -1450,6 +1454,11 @@ export const SHELL_COPY = {
   'shop.cat.other': 'Odds and ends',
   'shop.signedout.title': 'The till needs a name',
   'shop.signedout.line': 'Sign in and your Coin follows you between devices.',
+
+  // Help, Report and the staff screens
+  ...SUPPORT_COPY,
+  ...SPIN_COPY,
+  ...CLOUD_COPY,
 } as const;
 
 export type CopyId = keyof typeof SHELL_COPY;

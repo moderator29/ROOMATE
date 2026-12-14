@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { NIGHT_LINES, PURSE, coins } from '@roomate/content';
 import { nightEventById, nightWeekdayOf, type NightGuest } from '@roomate/sim';
 import { useProfile } from '../../../state/profile.ts';
@@ -149,6 +149,25 @@ describe('the ticket store, online in a flat', () => {
     expect(useProfile.getState().coinsMinor).toBe(PURSE.start);
     ticketWire.plug(null);
     useNetStore.getState().setStatus('idle');
+  });
+
+  it('gives the button back when the server never answers, and resends under the first id', () => {
+    vi.useFakeTimers();
+    const sent: [string, string][] = [];
+    ticketWire.plug((eventId, requestId) => sent.push([eventId, requestId]));
+    useNetStore.getState().setStatus('connected');
+    const night = event(`headliner:${String(SATURDAY)}`);
+    useTickets.getState().buy(night, AFTERNOON, 'press-7');
+    vi.advanceTimersByTime(8000);
+    expect(useTickets.getState().answers[night.id]).toBeUndefined();
+    useTickets.getState().buy(night, AFTERNOON, 'press-8');
+    expect(sent).toEqual([
+      [night.id, 'press-7'],
+      [night.id, 'press-7'],
+    ]);
+    ticketWire.plug(null);
+    useNetStore.getState().setStatus('idle');
+    vi.useRealTimers();
   });
 
   it('shows the server refusal as it was sent', () => {

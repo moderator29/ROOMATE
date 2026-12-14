@@ -1086,6 +1086,10 @@ export class HouseRoom extends Room<{ state: HouseState }> {
     if (profile === null || !player) return;
     this.#profiles.set(sessionId, profile);
     player.signedIn = true;
+    // The spin is the server's: a signed-in raccoon is the one it was dealt.
+    const dealt = await this.#coin.dealtCharacter(token);
+    const still = this.state.players.get(sessionId);
+    if (dealt !== null && still) still.characterId = dealt;
   }
 
   /** Where a joining raccoon first stands: where it says, within reason. */

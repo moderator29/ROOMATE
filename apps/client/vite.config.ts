@@ -29,7 +29,8 @@ const workspaceSource = Object.fromEntries(
 );
 
 /**
- * Two pages: the game shell at `/`, and the network layer's own harness at
+ * The game shell at `/`, the staff page at `/admin.html`, and the network
+ * layer's own harness at
  * `/net.html`, which is what the two-browser end-to-end test drives.
  *
  * The harness is a developer tool — its own header calls it a stand-in for
@@ -41,8 +42,14 @@ const workspaceSource = Object.fromEntries(
  */
 const withHarness = process.env['ROOMATE_HARNESS'] !== 'off';
 
+/*
+ * The staff page is its own entry, so the game's bundle carries none of it
+ * (`src/admin/main.tsx`). It ships with every build: staff use it on the
+ * live site, and the database refuses whatever a role may not do.
+ */
 const input = {
   main: fileURLToPath(new URL('./index.html', import.meta.url)),
+  admin: fileURLToPath(new URL('./admin.html', import.meta.url)),
   ...(withHarness ? { net: fileURLToPath(new URL('./net.html', import.meta.url)) } : {}),
 };
 
@@ -128,8 +135,15 @@ function assetGalleryData(): Plugin {
   };
 }
 
+/**
+ * Which build this is, for a help ticket: the short commit a Vercel deploy
+ * was built from, or `local`. Read by `support/context.ts`.
+ */
+const buildId = (process.env['VERCEL_GIT_COMMIT_SHA'] ?? '').slice(0, 7) || 'local';
+
 export default defineConfig({
   plugins: [react(), absoluteShareCard(), assetGalleryData()],
+  define: { 'import.meta.env.VITE_BUILD_ID': JSON.stringify(buildId) },
   /*
    * The repository keeps one `.env`, at its root, and `.env.example` beside
    * it. Vite looks in the app folder by default, so every `VITE_` variable

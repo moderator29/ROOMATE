@@ -1,19 +1,12 @@
 /**
- * What a place on the map is for, read off the world graph.
+ * What a place is for, read off the world graph, for the first-visit reward.
  *
- * `MapPlace` carries a tint and a line, not a venue, so the purpose is
- * looked up from the graph node the place came from —
- * `docs/contracts/MAP-READ-CONTRACT.md` stays exactly as it is. Content owns
- * the table; this is the one line of wiring between the graph and it.
+ * The purpose itself is declared in the destination registry
+ * (`content/destinations.ts`) and read through `purposeOfPlace`; this is
+ * the one line of wiring between a graph node and it.
  */
 
-import {
-  discoveryReward,
-  purposeFor,
-  purposeOfPlace,
-  type PlacePurposeDef,
-  type PlacePurposeId,
-} from '@roomate/content';
+import { discoveryReward, purposeOfPlace, type PlacePurposeId } from '@roomate/content';
 import { nodeOf } from './travelWorld.ts';
 
 /** The place's purpose, by id. `area` when the world has never heard of it. */
@@ -21,12 +14,6 @@ export function purposeOfId(id: string): PlacePurposeId {
   const node = nodeOf(id);
   if (node === null) return 'area';
   return purposeOfPlace({ id, kind: node.kind, venueKind: node.venue?.kind });
-}
-
-export function purposeDefOf(id: string): PlacePurposeDef {
-  const node = nodeOf(id);
-  if (node === null) return purposeFor({ id });
-  return purposeFor({ id, kind: node.kind, venueKind: node.venue?.kind });
 }
 
 /**

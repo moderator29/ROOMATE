@@ -2412,6 +2412,20 @@ The founder: `docs/refs/chat-prompts/2026-12-14-next-gen-research-links-more-age
 
 
 > > > > > > > origin/claude/cloud-a-city
+## 14 December 2026, late night: Lane 15, the map (`docs/design/MAP.md`)
+
+- **The map is a navigation product drawn from the world's own data.**
+  - What: one drawing at four levels (city, district, street, destination), chosen by how many metres are in view, so pinching walks through them and the level buttons are shortcuts. Streets and footprints come from the generated district, districts from the place tree, transport lines from the Tailway's tracks.
+  - Why: directive §9 and §18. A map painted separately from the world is the second list he forbade.
+- **The map's controls live in one swappable file until Lane 25's land.**
+  - What: `map/ui/controls.tsx` draws the icon button, button and chip to v2's sizes and states. No screen in `map/ui` draws a control of its own.
+  - Why: Lane 25 owns icons, buttons and motion, and neither its parts nor Lane 5's v2 are on any branch yet. One file to swap is the cheapest honest path.
+- **Kerbs and stations are on the map and under Transport, not at the top of "Nearby".**
+  - What: the nearby list leads with places to go; stops show on the map, in search and under the Transport filter.
+  - Why: the kerb outside the door is always nearest, and a list that opens on two bus kerbs hides what the player came for.
+- **Every registry record carries a category.**
+  - What: one of the eight filters, or `area` for a city or a district only. `registryProblems` fails otherwise.
+  - Why: the map and the copilot (Lane 24) file places by this one field.
 
 ## 14 December 2026, late night: Lane 11, the brand bible and the mark pipeline
 

@@ -14,14 +14,14 @@ import {
   ancestryOf,
   canAfford,
   clearLanding,
-  districtDoors,
   travelBetween,
   type PlaceNode,
   type TravelOption,
 } from '@roomate/world';
-import { MARKET_ROW_LAYOUT, MARKET_ROW_OBSTACLES } from '../world/marketRow.ts';
+import { MARKET_ROW_OBSTACLES } from '../world/marketRow.ts';
 import { WORLD } from '../world/place/arrive.ts';
 import { asPlaceId } from './mapSource.ts';
+import { DOORS } from './registry.ts';
 
 /**
  * Every place the game can put a player in: the interiors that are built,
@@ -35,7 +35,7 @@ export const DRAWABLE: readonly string[] = [...Object.keys(INTERIORS), SEED_DIST
  * metres: the same doors the destination registry measures distances to
  * (`@roomate/world` `districtDoors`), so a journey ends where the map said.
  */
-const DOORSTEPS = districtDoors(MARKET_ROW_LAYOUT);
+const DOORSTEPS = DOORS;
 
 const FACTS: PlaceFacts = {
   offsetOf: (id) => {

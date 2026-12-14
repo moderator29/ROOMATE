@@ -727,9 +727,7 @@ const RECIPES: readonly Recipe[] = [
       const bell = (start: number, hz: number): number => {
         if (t < start) return 0;
         const u = t - start;
-        return (
-          (sine(u, hz) + sine(u, hz * 2.76) * 0.22 + sine(u, hz * 5.4) * 0.06) * decay(u, 3.2)
-        );
+        return (sine(u, hz) + sine(u, hz * 2.76) * 0.22 + sine(u, hz * 5.4) * 0.06) * decay(u, 3.2);
       };
       return (bell(0, 659.25) * 0.5 + bell(0.42, 523.25) * 0.5) * 0.7;
     },

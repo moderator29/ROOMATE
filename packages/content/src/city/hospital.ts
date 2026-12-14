@@ -44,12 +44,7 @@
 import { coins } from '../money.js';
 import { PALETTE, PROPS } from '../palette.js';
 import type { NeedKey } from '../needs.js';
-import type {
-  InteriorDef,
-  InteriorObjectDef,
-  WallDef,
-  WallFinish,
-} from '../apartment/types.js';
+import type { InteriorDef, InteriorObjectDef, WallDef, WallFinish } from '../apartment/types.js';
 import type { KeeperLook } from './keepers.js';
 import type { CharacterId } from '../characters.js';
 import { LIFE } from '../life/tuning.js';

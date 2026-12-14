@@ -40,6 +40,8 @@ const SECURITY_GAP_Z = 20;
 const SECURITY_GAP = 3.4;
 /** The middle of the front doors, along the south wall. */
 const DOOR_AT = 7;
+/** The middle of the rail door, along the south wall, east of the front doors. */
+const RAIL_DOOR_AT = 12;
 
 /** The terminal's own few colours. Calm, modern and ours. */
 export const AIRPORT_COLOURS = {
@@ -121,7 +123,10 @@ const WALLS: readonly WallDef[] = [
     to: [WIDTH, DEPTH],
     kind: 'low',
     thickness: 0.2,
-    openings: [{ at: DOOR_AT, width: 3 }],
+    openings: [
+      { at: DOOR_AT, width: 3 },
+      { at: RAIL_DOOR_AT, width: 2.4 },
+    ],
   },
   { id: 'air-east', from: [WIDTH, 0], to: [WIDTH, DEPTH], kind: 'low', thickness: 0.2 },
   /* The glass line: a low upstand, with the curtain wall standing on it. */
@@ -245,6 +250,12 @@ export const AIRPORT_INFO_ID = 'air-info';
 export const AIRPORT_GATE_DESK_ID = 'air-gate-desk';
 export const AIRPORT_PASS_GATE_ID = 'air-pass-gates';
 export const AIRPORT_DOOR_ID = 'air-doors';
+/**
+ * The terminal's rail door, for Lane 14: the Glide's bridge from the
+ * `airport-terminal` station lands here, and a player arriving by rail
+ * walks into the departures hall through it (`AIRPORT_RAIL_ARRIVAL`).
+ */
+export const AIRPORT_RAIL_DOOR = 'air-rail-door';
 
 const LANDSIDE: readonly Piece[] = [
   /* The front doors: glass leaves that slide apart. */
@@ -259,6 +270,23 @@ const LANDSIDE: readonly Piece[] = [
     height: 2.3,
     solid: false,
     interactAt: { x: DOOR_AT, z: DEPTH - 1.2, facing: 0 },
+  },
+  /*
+   * The rail door: where the Glide's bridge from the `airport-terminal`
+   * station lands in the departures hall (TRAIN.md §11.4). Landside, a few
+   * steps from check-in, beside the front doors on the same kerb wall.
+   */
+  {
+    id: AIRPORT_RAIL_DOOR,
+    kind: 'sliding-door',
+    room: 'air-landside',
+    x: RAIL_DOOR_AT,
+    z: DEPTH - 0.12,
+    width: 2.4,
+    depth: 0.14,
+    height: 2.3,
+    solid: false,
+    interactAt: { x: RAIL_DOOR_AT, z: DEPTH - 1.2, facing: 0 },
   },
   /* Check-in: the carriers' wall, the belt behind the desks, the desks. */
   {
@@ -360,7 +388,7 @@ const LANDSIDE: readonly Piece[] = [
     id: 'air-trolleys',
     kind: 'luggage-trolley',
     room: 'air-landside',
-    x: 12.6,
+    x: 14.3,
     z: 32.6,
     width: 1.8,
     depth: 0.7,
@@ -832,6 +860,8 @@ export const RIVERSIDE_INTL: InteriorDef = {
 
 /** Where a raccoon arriving by cab stands: inside the doors, facing the hall. */
 export const AIRPORT_ARRIVAL = { x: DOOR_AT, z: DEPTH - 1.6 } as const;
+/** Where a player off the Glide is put down: just inside the rail door. */
+export const AIRPORT_RAIL_ARRIVAL = { x: RAIL_DOOR_AT, z: DEPTH - 1.6 } as const;
 
 /* ------------------------------------------------------------------ people */
 

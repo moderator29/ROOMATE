@@ -1,6 +1,6 @@
 import { COPILOT_ENGINE_VOICE } from '@roomate/content';
 import type { CopilotAnswerWire, CopilotEvent } from '@roomate/shared';
-import { answerQuestion, seedPlaceSource, type CopilotContext } from '@roomate/sim';
+import { answerQuestion, registryPlaceSource, type CopilotContext } from '@roomate/sim';
 import { describe, expect, it, vi } from 'vitest';
 import {
   answerFromWire,
@@ -11,7 +11,7 @@ import {
 } from './engineClient.ts';
 
 const CONTEXT: CopilotContext = { clock: { day: 3, minuteOfDay: 600 } };
-const LOCAL = answerQuestion('Where can I eat?', CONTEXT, seedPlaceSource);
+const LOCAL = answerQuestion('Where can I eat?', CONTEXT, registryPlaceSource);
 
 function ask(over: Partial<AskNosy> = {}): AskNosy {
   return {
@@ -40,7 +40,7 @@ function stream(events: readonly CopilotEvent[]): Response {
 }
 
 function deps(fetch: NosyApiDeps['fetch']): NosyApiDeps {
-  return { fetch, places: seedPlaceSource, endpoint: '/api/copilot' };
+  return { fetch, places: registryPlaceSource, endpoint: '/api/copilot' };
 }
 
 const wire = (over: Partial<CopilotAnswerWire> = {}): CopilotAnswerWire => ({
@@ -166,13 +166,13 @@ describe('askNosy', () => {
 
 describe('answerFromWire', () => {
   it('rebuilds the knowledge answer exactly', () => {
-    expect(answerFromWire(wire({ lines: [...LOCAL.lines] }), seedPlaceSource)).toEqual(LOCAL);
+    expect(answerFromWire(wire({ lines: [...LOCAL.lines] }), registryPlaceSource)).toEqual(LOCAL);
   });
 
   it('refuses an unknown topic, control or action', () => {
-    expect(answerFromWire(wire({ topic: 'crypto-tips' }), seedPlaceSource)).toBeNull();
+    expect(answerFromWire(wire({ topic: 'crypto-tips' }), registryPlaceSource)).toBeNull();
     expect(
-      answerFromWire(wire({ cards: [{ kind: 'control', controlId: 'fly' }] }), seedPlaceSource),
+      answerFromWire(wire({ cards: [{ kind: 'control', controlId: 'fly' }] }), registryPlaceSource),
     ).toBeNull();
     expect(
       answerFromWire(
@@ -186,7 +186,7 @@ describe('answerFromWire', () => {
             },
           ],
         }),
-        seedPlaceSource,
+        registryPlaceSource,
       ),
     ).toBeNull();
   });

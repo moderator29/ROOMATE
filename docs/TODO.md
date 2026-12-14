@@ -748,10 +748,28 @@ Owner: Lane 24b. Branch `lane24b-copilot-engine`. In order; each with its eviden
        logs, local running.
 9. [!] **Live model check** — **Blocked** on the founder's `ANTHROPIC_API_KEY` in Vercel.
    One question through the deployed route, then read the `"event":"copilot"` log line.
-10. [ ] **A shared limit store** — Not started. Per-player counts from `copilot_usage` so
-        limits hold exactly across Vercel instances (`docs/IDEAS.md`).
-11. [ ] **An eval set before the key goes live** — Not started. Forty real questions graded
-        on "no invented fact" and "twelve words"; run once live to tune effort and the prompt.
+10. [x] **A shared limit store** — **Tested** (Lane 24b, 14 Dec). Migration
+        `20261214200000_roomate_copilot_shared_limits.sql`: `copilot_take_question` takes a
+        model question from the player's row in `copilot_usage` (minute, day and token caps,
+        atomic, server secret), so the allowance holds across every Vercel copy; an
+        unreachable database falls back to the copy's own memory, never to no limit. Evidence:
+        `tools/db/copilot-limits.test.sql` (all 77 SQL checks pass on a local Postgres),
+        "takes a model question from the shared row, every copy alike", "an unreachable
+        database counts in memory". File only: never applied to the hosted project.
+11. [x] **The eval set** — **Tested** (Lane 24b, 14 Dec). `packages/copilot/src/eval/`: 46
+        questions in players' words (food, shops, care, night, home, places real and invented,
+        money and rent shared and private, work, paying, controls, travel, off-topic, people
+        trying it on), graded hard (real citations, cited cards, confirm on consequential,
+        private money stays private, forbidden words, voice, topic, kind) and soft (cards
+        kept). CI: no model, a faithful fake, a lying fake (`eval.test.ts`). Live:
+        `ANTHROPIC_API_KEY=... pnpm copilot:eval` (by hand only; spends money). It found two
+        checker bugs, fixed: replies capped below what the knowledge layer offers (shop
+        answers thrown away), and rephrased answers losing the citations behind their lines.
+        11b. [ ] **Two knowledge gaps the eval found** — Not started. Owner: Lane 24 (knowledge
+        layer). "where is the airport" answers "no such place" although the registry files
+        Riverside International under airport keywords; "how do i pick things up" is not
+        matched to `controls-act`. Both are `gap` cases: fixing one fails the eval until its
+        mark is removed, so the set keeps measuring.
 12. [ ] **Prompt-cache check** — Not started. Read `cache_read_input_tokens` on the first live
         day; grow the fixed prefix past the fast tier's minimum if it never hits.
 13. [ ] **Admin route for live counters** — Not started. A role-checked `GET` on the route

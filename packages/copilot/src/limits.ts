@@ -3,10 +3,11 @@
  *
  * Fixed windows (one minute, one UTC day) counted in memory. On Vercel each
  * running instance keeps its own counts, so a busy day spread over several
- * instances can let a little more through than the numbers say. A shared
- * store replaces these two classes behind `CopilotLimits` (`route.ts`), and
- * the account's own spend limit is the hard backstop (`docs/DEPLOY.md`,
- * "Nosy").
+ * instances can let a little more through than the numbers say. When the
+ * admin database is set up, `supabasePlayerLimits` (`supabase.ts`) counts
+ * each player in one shared row instead and uses these only when the
+ * database cannot be asked. The account's own spend limit is the hard
+ * backstop (`docs/DEPLOY.md`, "Nosy").
  */
 
 const MINUTE_MS = 60_000;
@@ -114,4 +115,36 @@ export class TokenBudget {
     this.day.add(`p:${player}`, now, tokens);
     this.day.add(EVERYONE, now, tokens);
   }
+}
+
+/** Whether one player may ask the model now. */
+export type PlayerVerdict = 'ok' | 'rate-limited' | 'budget';
+
+/** A player's model allowance: questions a minute and a day, and tokens a day. */
+export interface PlayerLimits {
+  /** Takes one model question when allowed; counts nothing otherwise. */
+  take(player: string): Promise<PlayerVerdict>;
+  /** Tokens one question used, once it is answered. */
+  spend(player: string, tokens: number): void;
+}
+
+/** The allowance counted in this instance's memory. */
+export function memoryPlayerLimits(
+  limits: {
+    readonly perMinute: number;
+    readonly perDay: number;
+    readonly tokensPerPlayer: number;
+    readonly tokensForAll: number;
+  },
+  now: Clock,
+): PlayerLimits {
+  const rate = new RateLimit(limits.perMinute, limits.perDay, now);
+  const tokens = new TokenBudget(limits.tokensPerPlayer, limits.tokensForAll, now);
+  return {
+    take: (player) => {
+      if (!tokens.allows(player)) return Promise.resolve('budget');
+      return Promise.resolve(rate.take(player).ok ? 'ok' : 'rate-limited');
+    },
+    spend: (player, used) => tokens.spend(player, used),
+  };
 }

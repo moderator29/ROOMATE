@@ -48,6 +48,14 @@ export const COPILOT_ENGINE_TUNING = {
   maxLines: 3,
   /** Words a line may hold from the model (`CLAUDE.md` §6). */
   maxLineWords: 12,
+  /**
+   * Cards and actions one model reply may name. At least what the knowledge
+   * layer itself can offer (four places, each with two actions; rent with
+   * four jobs), or a faithful answer would be thrown away. The eval set
+   * proves it (`packages/copilot/src/eval`).
+   */
+  maxReplyCards: 8,
+  maxReplyActions: 8,
 } as const;
 
 /** What Nosy says when the engine, not the knowledge, is the story. */

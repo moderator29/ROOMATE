@@ -270,6 +270,16 @@ day per address (then `429`); forty thousand model tokens a day per player
 and three million for everyone per instance; 1,024 output tokens a turn,
 three turns a question, eight seconds a question; request bodies of 4 KB.
 
+With the admin database set up (the three variables above), each player's
+allowance is counted in their shared row (`copilot_take_question`), so it holds
+across every running copy; if the database cannot be asked, each copy counts
+in its own memory, so the limits never lift.
+
+**Eval.** `ANTHROPIC_API_KEY=... pnpm copilot:eval` runs the 46-question eval
+against the real model and prints passes, fallbacks, tokens, cache reads and
+time. Run it by hand only: it spends money (a few cents on the fast tier). CI
+runs the same set with the model faked.
+
 **Logs.** Each question writes one JSON line (`"event":"copilot"`): source,
 fallback reason, tokens, milliseconds, question length, refused tool count.
 Never the question, the answer or the key.

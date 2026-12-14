@@ -32,7 +32,7 @@ import {
   type PlaceSource,
   type Registry,
 } from '@roomate/sim';
-import { RateLimit, TokenBudget, type Clock } from './limits.js';
+import { RateLimit, memoryPlayerLimits, type Clock, type PlayerLimits } from './limits.js';
 import type { CopilotProvider, ProviderReply, ProviderRequest } from './provider.js';
 
 const T = COPILOT_ENGINE_TUNING;
@@ -41,15 +41,24 @@ export interface CopilotLimits {
   /** Every request, by address. */
   readonly ip: RateLimit;
   /** Model questions, by player. */
-  readonly player: RateLimit;
-  readonly tokens: TokenBudget;
+  readonly player: PlayerLimits;
 }
 
-export function createCopilotLimits(now: Clock): CopilotLimits {
+/** This instance's limits; `player` replaces the in-memory allowance with a shared one. */
+export function createCopilotLimits(now: Clock, player?: PlayerLimits): CopilotLimits {
   return {
     ip: new RateLimit(T.ipPerMinute, T.ipPerDay, now),
-    player: new RateLimit(T.playerPerMinute, T.playerPerDay, now),
-    tokens: new TokenBudget(T.playerTokensPerDay, T.allTokensPerDay, now),
+    player:
+      player ??
+      memoryPlayerLimits(
+        {
+          perMinute: T.playerPerMinute,
+          perDay: T.playerPerDay,
+          tokensPerPlayer: T.playerTokensPerDay,
+          tokensForAll: T.allTokensPerDay,
+        },
+        now,
+      ),
   };
 }
 
@@ -213,8 +222,8 @@ export function createCopilotRoute(deps: RouteDeps): (request: Request) => Promi
     if (!smarter) return 'not-asked';
     if (deps.provider === null) return 'no-key';
     if (await deps.flags.modelOff()) return 'kill-switch';
-    if (!deps.limits.tokens.allows(playerId)) return 'budget';
-    if (!deps.limits.player.take(playerId).ok) return 'rate-limited';
+    const verdict = await deps.limits.player.take(playerId);
+    if (verdict !== 'ok') return verdict;
     return null;
   }
 
@@ -313,7 +322,7 @@ export function createCopilotRoute(deps: RouteDeps): (request: Request) => Promi
             clearTimeout(timer);
             request.signal.removeEventListener('abort', hangUp);
           }
-          deps.limits.tokens.spend(
+          deps.limits.player.spend(
             asked.playerId,
             reply.usage.inputTokens + reply.usage.outputTokens,
           );

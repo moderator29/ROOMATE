@@ -2587,8 +2587,6 @@ The founder: `docs/refs/chat-prompts/2026-12-14-high-gen-architecture-brands-reo
   - What: Solenne (luxury and executive), Torvane (sports and super), Ironbark (4x4 and pickups), Oriel (family, compact, hatch), Ostler (vans, buses, service fleets), Kavra (motorbikes and scooters). Each has a mark drawn as polygons, a light signature, a grille, a wheel style, paints and cabin colours (`packages/content/src/vehicle/makers.ts`).
   - Why: the founder asked for "a coherent fictional manufacturer and vehicle identity system". A test forbids any real maker or model name, whole or in part; it already caught one paint name.
 - **No real grille shapes.** Solenne's grille is a field of small crescents (its own mark repeated), not a diamond mesh or vertical slats, which identify real makers.
-  <<<<<<< HEAD
-  \=======
 
 ## 14 December 2026, late night: Lane 34, the Asset Gallery's register and tools
 
@@ -2690,7 +2688,6 @@ Lane 9's parity walk (`docs/design/BACKEND-FRONTEND-PARITY.md`) found both built
 - **A map journey is paid through the sim wallet.**
   - What: `travelStore.departOn` checks the journey can start, then pays with the Jar's `spend` (the sim `debit`, which writes a Trail line), and only then sets off. A refused debit leaves the player where they are, with the reason.
   - Why: the money rule: nothing moves, and nothing is announced, without a real transaction.
-    \=======
 
 ## 14 December late night: the primary key and shot files (main coordinator)
 
@@ -2733,3 +2730,11 @@ nothing reaches the game before the real approval.
 
 - **"Play upright" lasts one session.** It is a way out for someone who can't turn the phone right now, not a setting to keep. The next visit asks to be turned again.
 - **On screens 360 px tall or less, the coin chip shows the crown coin mark without the word "Yours".** "Yours" stays in the accessible label. The HUD has to stay under 10% of the screen at 780x360, and the word cost the margin.
+
+## 14 December 2026, late night: Lane 24b, shared limits and the eval set
+
+- **Per-player limits are counted in the database when it is set up.** `copilot_take_question` checks and counts a player's minute, day and token allowance in one locked row, so every Vercel copy sees the same count. If the database cannot be asked, the copy counts in its own memory.
+  - Why: the founder's cost caps must hold however many copies run, without a new paid service; Supabase is already in the stack. The fallback means an outage never lifts the limits.
+- **An eval set guards the checker, in CI, with the model faked.** 46 questions in players' words, graded on rules (real citations, confirm on anything consequential, private money stays private, no invented names or figures) rather than wording. A faithful fake must be answered by the model at least 95% of the time; a lying fake must be caught every time.
+  - Why: a checker that is too loose lets an invention through; one that is too strict quietly throws good answers away. The eval caught the second: shop answers were capped below what the knowledge layer itself offers.
+- **The engine reads places through `registryPlaceSource`**, the source Lane 24's sheet draws cards with, so every place the server cites is one the sheet can draw.

@@ -21,6 +21,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
+    "copilot:eval": "pnpm --filter @roomate/copilot... build && node packages/copilot/dist/eval/live.js",
     "audio:sounds": "tsx tools/audio/make-sounds.ts",
     "assets:ingest": "tsx tools/assets/ingest.ts",
     "assets:status": "tsx tools/assets/status.ts",

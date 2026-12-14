@@ -30,6 +30,8 @@ import { useNetStore } from './store.ts';
 import { rememberRoomInUrl } from './config.ts';
 import { forgetChat, hearLine, hearVoice } from '../hud/chat/feed.ts';
 import { liveSignals } from '../hud/chat/liveSignals.ts';
+import { ticketWire } from '../world/nightlife/tickets/ticketWire.ts';
+import { useTickets } from '../world/nightlife/tickets/ticketStore.ts';
 
 export interface RemoteRaccoon {
   readonly sessionId: string;
@@ -293,7 +295,21 @@ export function NetProvider({
         if (live.current !== connection) return;
         useNetStore.getState().setCoinReceived(received);
       },
+      onTicketBought: (bought) => {
+        if (live.current !== connection) return;
+        useTickets.getState().receiveBought(bought);
+      },
+      onTicketRefused: (refused) => {
+        if (live.current !== connection) return;
+        useTickets.getState().receiveRefused(refused);
+      },
     });
+    /* Only a flat has a purse: a shared place sells no tickets (Lane 13). */
+    if (area === undefined) {
+      ticketWire.plug((eventId, requestId) => {
+        if (live.current === connection) connection.sendBuyTicket(eventId, requestId);
+      });
+    }
 
     live.current = connection;
     store.setStatus('connecting');
@@ -334,6 +350,7 @@ export function NetProvider({
       // Each mount owns its own connection, so React's development
       // double-mount can never close the one that is actually playing.
       if (live.current === connection) live.current = null;
+      ticketWire.plug(null);
       remotes.current.clear();
       pending.current = [];
       // The roster belongs to the connection that is going away.

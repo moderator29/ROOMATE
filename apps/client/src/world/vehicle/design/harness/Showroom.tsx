@@ -293,7 +293,7 @@ function Bloom({ on }: { on: boolean }): null {
   return null;
 }
 
-function Stage({ light }: { light: Light }): ReactElement {
+function Stage({ light, road }: { light: Light; road: boolean }): ReactElement {
   const { scene } = useThree();
   const sky = SKY[light];
   useLayoutEffect(() => {
@@ -435,7 +435,8 @@ function Stage({ light }: { light: Light }): ReactElement {
           </>
         )}
       </Environment>
-      <mesh rotation-x={-Math.PI / 2} receiveShadow>
+      {/* Under Lane 21's road the showroom floor drops out of the way. */}
+      <mesh rotation-x={-Math.PI / 2} position-y={road ? -0.05 : 0} receiveShadow>
         <planeGeometry args={[160, 160]} />
         {light === 'day' ? (
           <meshStandardMaterial map={ground} color="#8d9094" roughness={0.92} />
@@ -457,8 +458,8 @@ function Stage({ light }: { light: Light }): ReactElement {
           />
         )}
       </mesh>
-      <LaneMarks />
-      <Kerbs />
+      {!road && <LaneMarks />}
+      {!road && <Kerbs />}
       {[-1, 1].map((side) =>
         [-3, -2, -1, 0, 1, 2, 3].map((i) => {
           const h = 22 + ((i * 7 + side * 5 + 40) % 5) * 9;
@@ -699,7 +700,14 @@ export function Showroom(): ReactElement {
     });
   } else if (query.view === 'street') {
     const state = lampState(query.lamps, query.light);
-    cars.push(<TrafficStreet key="street" lamps={{ lights: state.lights, brake: state.brake }} />);
+    cars.push(
+      <TrafficStreet
+        key="street"
+        lamps={{ lights: state.lights, brake: state.brake }}
+        night={query.light !== 'day'}
+        wet={query.light === 'wet'}
+      />,
+    );
   } else if (query.view === 'identity') {
     cars.push(<IdentitySheet key="identity" lamps={lampState(query.lamps, query.light)} />);
   } else if (query.view === 'lods') {
@@ -737,7 +745,7 @@ export function Showroom(): ReactElement {
         gl={{ antialias: true, preserveDrawingBuffer: true }}
         camera={{ fov: 34, position: [4, 1.2, 4.4] }}
       >
-        <Stage light={query.light} />
+        <Stage light={query.light} road={query.view === 'street'} />
         {cars}
         <CameraRig query={query} design={design} />
         <Bloom on={query.light !== 'day'} />
@@ -781,7 +789,7 @@ export function Showroom(): ReactElement {
           {query.view === 'identity'
             ? 'Fronts above, rears below.'
             : query.view === 'street'
-              ? 'A test street: parked rows in bays, two lanes each way.'
+              ? 'A test street: parked rows in bays, one lane each way.'
               : design.blurb}
         </div>
         {stats !== null && (

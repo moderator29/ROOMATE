@@ -272,19 +272,18 @@ export class TrafficField {
 }
 
 /**
- * A test street for the showroom and the tests: moving lanes both ways and a
- * parked row at each kerb. A shot of the field, not the game's density, which
- * stays moderate and is Lane 12's.
+ * A test street for the showroom and the tests, on Lane 21's commercial
+ * road (one lane each way, a parking lane at each kerb): parked cars square
+ * in evenly spaced bays, a moderate stream in each lane. A shot of the
+ * field, not the game's density, which is Lane 12's.
  */
 export function sampleStreet(designs: readonly VehicleDesign[], count: number): TrafficCar[] {
   const cars: TrafficCar[] = [];
   const lanes: readonly { x: number; yaw: number; gap: number; parked: boolean }[] = [
-    { x: -5.7, yaw: Math.PI, gap: 6.2, parked: true },
-    { x: -3.5, yaw: Math.PI, gap: 11, parked: false },
-    { x: -1.6, yaw: Math.PI, gap: 14, parked: false },
-    { x: 1.6, yaw: 0, gap: 12, parked: false },
-    { x: 3.5, yaw: 0, gap: 15, parked: false },
-    { x: 5.7, yaw: 0, gap: 6.4, parked: true },
+    { x: -4.6, yaw: Math.PI, gap: 6.0, parked: true },
+    { x: -1.7, yaw: Math.PI, gap: 17, parked: false },
+    { x: 1.7, yaw: 0, gap: 19, parked: false },
+    { x: 4.6, yaw: 0, gap: 6.0, parked: true },
   ];
   let n = 0;
   let row = 0;
@@ -294,7 +293,7 @@ export function sampleStreet(designs: readonly VehicleDesign[], count: number): 
       const design = designs[(n * 5 + row) % designs.length];
       if (design === undefined) break;
       // Parked cars sit square in evenly spaced bays (the founder's neat
-      // street); moving lanes are staggered so no two line up abreast.
+      // street); moving cars are staggered so no two line up abreast.
       const jitter = lane.parked ? 0 : ((n * 7919) % 13) / 13;
       const z = 8 + row * lane.gap + jitter * lane.gap * 0.6 + (lane.parked ? 0 : 3);
       cars.push({ design, x: lane.x, z, yaw: lane.yaw, paint: (n * 3 + row) % 6 });

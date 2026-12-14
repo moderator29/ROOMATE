@@ -11,7 +11,7 @@ describe('the traffic field', () => {
 
   it('lays out a test street with parked rows square in their bays', () => {
     expect(cars).toHaveLength(28);
-    const parked = cars.filter((c) => Math.abs(c.x) > 5).sort((a, b) => a.z - b.z);
+    const parked = cars.filter((c) => Math.abs(c.x) > 4).sort((a, b) => a.z - b.z);
     const left = parked.filter((c) => c.x > 0).map((c) => c.z);
     const gaps = left.slice(1).map((z, i) => z - (left[i] ?? 0));
     expect(new Set(gaps.map((g) => g.toFixed(3))).size).toBe(1);

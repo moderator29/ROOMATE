@@ -63,14 +63,15 @@ export function CoinPill(): React.JSX.Element {
        */
       data-testid="flat-coins"
     >
-      <Coins size={16} aria-hidden color="var(--c-gold)" />
+      <Coins size={16} aria-hidden color="var(--c-earned)" />
       {/*
         The figure is one thing to a screen reader, not a label stuck on a
         plain span: `aria-label` on a span with no role is ignored by most of
         them. `role="img"` gives it one, and the name is built from the same
         `shown` the eye reads, so the two can never disagree mid count-up.
       */}
-      <span role="img" aria-label={t('hud.coins.balance', { coins: formatCoins(shown) })}>
+      <span className={styles.purseName}>{t('money.purse.house')}</span>
+      <span role="img" aria-label={t('money.purse.house.balance', { coins: formatCoins(shown) })}>
         {formatCoins(shown)}
       </span>
       {direction === null ? null : (

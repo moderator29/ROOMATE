@@ -1,4 +1,5 @@
 export * from './characters.js';
+export * from './footwear.js';
 export * from './personalities.js';
 export * from './temperament.js';
 export * from './reasons.js';
@@ -51,6 +52,7 @@ export * from './city/crowdMotion.js';
 export * from './city/market.js';
 export * from './city/keepers.js';
 export * from './city/purpose.js';
+export * from './themes.js';
 export * from './city/discovery.js';
 export * from './city/venues.js';
 export * from './city/travel.js';

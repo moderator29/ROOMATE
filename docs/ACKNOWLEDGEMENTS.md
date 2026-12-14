@@ -3,6 +3,34 @@
 Each lane records here that it has read the directive in full and what it
 commits to. Newest first.
 
+## Lane 9 — Research and recommendations, high-gen reorganisation (14 December 2026, night)
+
+Read in full: `docs/BUILD-FLOW.md`, the "High-gen reorganisation" section of
+`docs/LANES.md`, and
+`docs/refs/chat-prompts/2026-12-14-high-gen-architecture-brands-reorg.md` line by
+line. Looked at `ref-six-category-board.jpg` and `ref-modern-duplex-street.jpg` in
+`docs/refs/benchmark/2026-12-14-high-gen/`, and at the matching frames in
+`docs/refs/benchmark/2026-12-14-quality-bar/`.
+
+- **Ownership:** `docs/research/` (one reference study per category of the board),
+  `docs/RESEARCH.md`, `docs/IDEAS.md` and `docs/ideas/`. Docs only, never game code.
+- **Deliverables:** six reference studies (city scale, street level, commercial
+  district, neighbourhood streets, nightlife, residential), each with what makes the
+  reference read as high end, the three.js techniques per device tier with their
+  costs, the CC0 sources with each ID checked on the source, the lanes that use it
+  and a never-do list. Also a review of BUILD-FLOW for gaps, ranked as R-26 to R-34,
+  then a critique of each merged screenshot round, and the Phase 4 critique.
+- **Dependencies:** the coordinator, for the neighbourhood crop the board holds and
+  for rulings; the lanes' merged screenshots; Lane 3's scale table and camera spec,
+  which every framing critique is measured against.
+- **Testing duty:** `pnpm format` and the guards green before every commit; every
+  claim about the code checked in the code; every asset ID and licence checked on
+  the source, not remembered; no frame rate claimed without a device.
+- **Visual-quality duty:** judge every frame beside the named reference at 844x390
+  first. Ask the gate's question: would anyone tell this is a life-sim?
+- **First task now:** the six studies and the BUILD-FLOW review are done. Next: the
+  critique of each screenshot round as the lanes merge their Phase 1 foundations.
+
 ## Lane 9 — Recommendations and research (14 December 2026, evening)
 
 Read in full: `CLAUDE.md`, `docs/QUALITY-BAR.md`, `docs/LANES.md` ("Master

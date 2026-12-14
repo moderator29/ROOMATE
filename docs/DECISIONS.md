@@ -2371,7 +2371,7 @@ The founder: `docs/refs/chat-prompts/2026-12-14-next-gen-research-links-more-age
   - Why: the near model is drawn for one to three vehicles at once (the player's, the showroom's) and needs wheels, lamps and an interior that hold up close. The mid level that fills a street is under the 6,000 `VEHICLES.md` set, so a street costs less than before.
 - **No real grille shapes.** Halcyra's grille is a field of small crescents, not a diamond mesh or vertical slats, which identify real makers.
 - **The maker identity kit dresses any contract model.** `dressVehicle(root, makerId, …)` swaps materials named by the contract and lays the maker's light signature, badge (the bible's mark, metal plus enamel inlay) and plate on named anchor empties. Lane 30 sources models; Lane 19 owns how a maker looks on them.
-
+- **Traffic is an instanced field with a near swap.** Seven Lane 19 traffic models (city car, estate, four-by-four, pickup, taxi, panel van, sports coupe) are baked per level into six surfaces and drawn instanced; cars inside 14 m leave the field and are drawn whole by `buildVehicle` at the near level, so only those few have turning wheels and their own lamps. Why: a street of 28 cars costs 77 draw calls in the field, and the near swap keeps the faceted mid level out of close view.
 
 ## 14 December 2026, late night: the mall's storey (Lane 20)
 

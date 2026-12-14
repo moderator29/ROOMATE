@@ -391,3 +391,48 @@ Before the world expands, prove the standard with five complete homes. Each has 
 5. a luxury penthouse.
 
 The owners are Lane 26 (interiors and homes), Lane 10 (exteriors and estates), Lane 28 (landscaping) and Lane 21 (estate roads). They must differ in architecture, layout, materials, lighting, furniture and character activities. The references are the three interiors sets and the villa and tower images in `docs/refs/benchmark/2026-12-14-architecture-interiors/` and `2026-12-14-vehicles-residential/`.
+
+## Cloud D and five more lanes (30–34), 14 December, late night
+
+His words: "this vechile program should be done by new agent", "get 2 more agents to start building the recommendations… pick 80% of it", plus the free-asset programme and the Asset Gallery (`docs/refs/chat-prompts/2026-12-14-new-vehicle-agent-assets-gallery-copilot.md`). His chat outranks the pasted line "do not create additional agents". **Cloud D** (branch `claude/cloud-d-assets-vehicles`) runs five lanes.
+
+| Lane | Work                                                                        |
+| ---- | --------------------------------------------------------------------------- |
+| 30   | **The vehicle collection programme**, whole. It takes it over from Lane 19. |
+| 31   | **Recommendations builder A**: world and quality items.                     |
+| 32   | **Recommendations builder B**: life and connection items.                   |
+| 33   | **Free-asset sourcing** across every category.                              |
+| 34   | **The Asset Gallery** and the intake pipeline.                              |
+
+### Lane 30 — Vehicle collection programme
+
+It owns the directive's eight steps end to end: the audit, the sourced shortlist, `docs/design/VEHICLE-CONTRACT.md` (continuing whatever Lane 19 has written), the pipeline, the first proof (one car, one superbike, one scooter working in the game), then the expansion. Lane 19 (Cloud A) keeps the original design language, the fictional makers' look and traffic models, and hands its audit and contract draft to Lane 30. Lanes 12, 3, 25, 23 and 11 keep their parts.
+
+### Lanes 31 and 32 — Building the recommendations
+
+The coordinator picked 17 of Lane 9's 21 new recommendations (W-01 to W-21 in `docs/IDEAS.md`), which is 80%.
+
+- **Lane 31:** W-01 review harness, W-02 designed variation with the no-two-neighbours test, W-03 planter slot and glass threshold, W-05 dusk light, W-06 pool kit, W-11 roof parks, W-12 estate gate and clubhouse, W-18 street sections by district.
+- **Lane 32:** W-07 interaction points per furniture kind, W-08 missing animation clips (with Lane 3), W-09 sim clock that survives a reload (with Lane 6), W-10 homes that look lived in, W-13 built/open/planned/locked on the map, W-15 missing everyday places, W-16 home listings with a tour, W-21 story choices seen in the world (with Lane 8).
+- **W-04**, the five-home showcase as one walk, stays with Lanes 26, 10, 28 and 21.
+- **Not picked this round:** W-14, W-17, W-19, W-20. Each needs places that are not built yet.
+
+Each item is built in the owning lane's files only by agreement through the coordinators; otherwise as a new module the owner adopts.
+
+### Lane 33 — Free-asset sourcing
+
+It researches Poly Haven, ambientCG, Kenney, Quaternius, OpenGameArt, Sketchfab, Fab, CGTrader's free section, BlenderKit, Smithsonian Open Access, NASA 3D and others. For every candidate it reads the licence itself (commercial use, modification, serving files to a browser, attribution) and records source, creator, licence, format, triangles, textures and scale. It presents candidates in the gallery as **Discovered** or **Shortlisted**. It never approves, never buys, never signs up for an account, and never bypasses a paywall or login. It starts with the most damaging placeholders from `docs/research/2026-12-14-quality-gaps.md`.
+
+### Lane 34 — The Asset Gallery
+
+A developer tool page (not shipped to players): categories, a 360° glTF viewer with zoom, side-by-side compare, licence and technical facts, and the status pipeline Discovered → Awaiting inspection → Under review → Shortlisted → Approved by the main coordinator → Assigned → Integrated → Tested and verified, plus Rejected and Needs improvement. Data lives in `assets/gallery/register.json` and `ASSETS.csv`. It also owns the intake script with Lane 23 (simplify, LODs, KTX2, meshopt, validation).
+
+### Approval rule
+
+Only the main coordinator moves an asset to **Approved**, after looking at it from several angles and reading the licence. Implementation lanes use the approved asset exactly; an incompatible asset comes back for a new decision. Old models are replaced only once collisions, interactions and navigation are preserved.
+
+## Other rulings from the same message
+
+- **Story mode is skippable** everywhere: every cutscene, line and cinematic travel beat, with no lost progress or reward (Lane 8). Story screens are restyled each time the game's look changes.
+- **The copilot runs on the Claude API from Anthropic.** The key is `ANTHROPIC_API_KEY`, set by the founder in Vercel; an empty line goes in `.env.example`. Lane 24 builds the server engine: a provider interface, a zod-checked and rate-limited route, tool use limited to the real knowledge layer, a confirm step before anything consequential, and the offline fallback when there is no key.
+- **Night.** Night-time in the world and the interface at night are one uniform look (Lanes 2, 5 and 25).

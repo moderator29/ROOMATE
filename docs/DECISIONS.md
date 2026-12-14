@@ -2237,6 +2237,7 @@ The founder: `docs/refs/chat-prompts/2026-12-14-next-gen-research-links-more-age
   - Why: the rule that a train is never shown while the one before it is still there outranks a round number.
 - **14 Dec · Timetable minutes are whole.** Arrivals and departures are rounded up to the whole sim minute at every stop, so a board, a ticket and a gate never disagree about a fraction of a minute.
 
+
 ## 14 December 2026, late night: the mall's storey (Lane 20)
 
 - **Quay Galleria runs 5.5 m floor to floor on every level.** BUILD-FLOW ruling 2
@@ -2249,3 +2250,13 @@ The founder: `docs/refs/chat-prompts/2026-12-14-next-gen-research-links-more-age
 - **Floor reflections come from one cube probe captured at load**, not a planar
   reflector, so the mall costs one extra six-sided render once and nothing per frame.
   A planar reflector on the atrium floor stays a high-tier option for Lane 23.
+
+## 14 December 2026, late night: Cloud D, Lanes 30–34, assets, copilot on Claude
+
+- **Lane 30 takes the vehicle programme** from Lane 19, on the founder's word ("should be done by new agent").
+- **Lanes 31 and 32 build 17 of the 21 new recommendations** (80%, as he asked). The four left out depend on places not yet built.
+- **Free assets first, primitives last** for prominent objects. Lane 33 sources, Lane 34 builds the Asset Gallery, and only the main coordinator approves. Nothing paid is bought and no account is opened without his word.
+- **The copilot's model is Claude through the Anthropic API**; he adds `ANTHROPIC_API_KEY` in Vercel himself.
+- **Story mode is skippable.**
+
+> > > > > > > origin/claude/cloud-a-city

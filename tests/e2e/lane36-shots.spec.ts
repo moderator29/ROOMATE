@@ -41,6 +41,29 @@ const SHOTS: readonly Shot[] = [
   { name: 'map', route: 'map', testId: 'map-screen' },
 ];
 
+/** A few things owned, one on each shelf, so the bag is not an apology. */
+const line = (id: number, itemId: string, place: string, paid: number, count = 1): object => ({
+  id,
+  itemId,
+  count,
+  place,
+  acquiredDay: 190,
+  paidMinor: paid * 100,
+  stacks: count > 1,
+});
+const THINGS = {
+  items: [
+    line(1, 'instant-noodles', 'carried', 35, 3),
+    line(2, 'good-coffee', 'carried', 70),
+    line(3, 'flat-cap', 'worn', 60),
+    line(4, 'desk-lamp', 'flat', 120),
+    line(5, 'house-plant', 'flat', 80),
+    line(6, 'rain-umbrella', 'stored', 45),
+  ],
+  nextId: 7,
+  placements: [],
+};
+
 const only = process.env['LANE36_ONLY'];
 const night = process.env['LANE36_NIGHT'] === '1';
 
@@ -53,6 +76,9 @@ for (const shot of SHOTS) {
     test.skip(view.height > view.width, 'Upright gets the rotate card.');
     const size = `${String(view.width)}x${String(view.height)}`;
     await seed(page);
+    await page.addInitScript(
+      `window.localStorage.setItem('roomate.things.v1', ${JSON.stringify(JSON.stringify(THINGS))});`,
+    );
     if (night) {
       await page.addInitScript(`document.documentElement.dataset['hour'] = 'night';`);
     }

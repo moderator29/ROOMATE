@@ -375,6 +375,19 @@ Owner: Lane 16. Plan: `docs/design/SOUND.md`. Branches `lane16-sound`, `lane16-s
 - [ ] **Lane 2's device sounds** (`lane2-homes-b`, now Lane 7's) onto
       `registerEmitter` / `useSoundEmitter` — Not started (owner Lane 7, API
       ready).
+- [x] **D-S1, no score under play** — **Tested**: the calm bed is Flat 3B's
+      living-room radio on the music bus (`rules.test.ts` "music in play";
+      probe in the flat shows `musicPlay` voiced and `music: null`).
+- [x] **Night beds per district** (founder, 14 Dec) — **Tested**: Market Row,
+      the side streets and Lampside each hand over to their own night bed
+      (`rules.test.ts` "the night has its own beds"). Files are ours,
+      synthesised: `tone-night-city`, `lamp-hum`, `siren-far`.
+- [x] **Club music for Lane 13** — **Implemented**: The Deep End (124 BPM) and
+      Thin Air (96 BPM), four stems each, a bar-synced set with a cheer, and
+      the bass through the walls via `registerClubRig` (unit tests in
+      `rules.test.ts` "club music"; in-browser rig probe in the hand-back).
+      Needs Lane 13 to call it from the club scenes. The stems are synthesised
+      placeholders: Needs improvement (a composer's or CC0 stems).
 - [ ] **Fill** the first street, Flat 3B and the Mend at the new level — Not started.
 - [ ] **Districts and venues** as Lanes 2, 11, 12, 13, 14 and 17 land them — Not started.
 - [ ] **The intake script** (trim, seamless loops, loudness per class,

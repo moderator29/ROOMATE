@@ -15,6 +15,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { CLUB_RECIPES } from './club-stems.ts';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const OUT = join(HERE, '../../apps/client/public/assets/audio');
@@ -129,6 +130,11 @@ interface Recipe {
    * partial divides into the length and the noise is cross-faded end to end.
    */
   readonly seamless?: boolean;
+  /**
+   * A music stem whose notes already wrap round the loop. Rendered twice and
+   * the second pass kept, so every filter is warm at the seam; no fades.
+   */
+  readonly musicLoop?: true;
 }
 
 const RECIPES: readonly Recipe[] = [
@@ -755,6 +761,78 @@ const RECIPES: readonly Recipe[] = [
   },
 ];
 
+/** The night's own layers (SOUND.md §5): not the day bed turned down. */
+const NIGHT_RECIPES: readonly Recipe[] = [
+  {
+    /*
+     * The city after dark, a long way off: a deep wash of tyres on a ring
+     * road nobody can see, a slow swell where one car is heard for a while,
+     * and none of the day bed's mains hum or bright air. Sixteen seconds,
+     * so its swell is not the day bed's eight-second one.
+     */
+    id: 'tone-night-city',
+    seconds: 16,
+    seed: 220,
+    bitrate: '40k',
+    seamless: true,
+    shape: (() => {
+      const wash = lowPass(140);
+      const road = lowPass(520);
+      const under = lowPass(260);
+      return (t: number, random: () => number): number => {
+        const noise = random() * 2 - 1;
+        const deep = wash(noise) * 2.2 * (0.7 + 0.3 * sine(t, 0.0625));
+        // One far car, swelling in and away across the loop.
+        const pass = Math.max(0, sine(t, 0.0625)) ** 3;
+        const tyres = (road(noise) - under(noise)) * 1.4 * pass;
+        return (deep + tyres) * 0.5;
+      };
+    })(),
+  },
+  {
+    /*
+     * The street lamps: a faint electrical buzz, a hundred cycles and its
+     * overtones, with a little grit. Heard under everything late at night,
+     * when nothing else is loud enough to cover it.
+     */
+    id: 'lamp-hum',
+    seconds: 4,
+    seed: 221,
+    bitrate: '32k',
+    seamless: true,
+    shape: (() => {
+      const grit = lowPass(900);
+      return (t: number, random: () => number): number => {
+        const buzz =
+          sine(t, 100) * 0.5 + sine(t, 200) * 0.3 + sine(t, 300) * 0.15 + sine(t, 500) * 0.05;
+        return (buzz * (0.9 + 0.1 * sine(t, 0.5)) + grit(random() * 2 - 1) * 0.2) * 0.4;
+      };
+    })(),
+  },
+  {
+    /*
+     * A siren several streets away: two tones taking turns, low-passed by
+     * the buildings in between, rising out of the city and sinking back.
+     * Generic on purpose: no country's pattern.
+     */
+    id: 'siren-far',
+    seconds: 7,
+    seed: 222,
+    bitrate: '40k',
+    shape: (() => {
+      const far = lowPass(1_100);
+      let phase = 0;
+      return (t: number): number => {
+        const tone = Math.floor(t / 0.65) % 2 === 0 ? 660 : 520;
+        phase += (2 * Math.PI * tone) / RATE;
+        const wave = Math.sin(phase) + Math.sin(phase * 3) * 0.2;
+        const swell = Math.sin((Math.PI * t) / 7) ** 2;
+        return far(wave) * swell * 0.8;
+      };
+    })(),
+  },
+];
+
 /** Names given on the command line render only those sounds; none renders all of them. */
 const ONLY = process.argv.slice(2).filter((arg) => !arg.startsWith('-'));
 
@@ -763,15 +841,19 @@ function main(): void {
   mkdirSync(TEMP, { recursive: true });
 
   const report: string[] = [];
-  for (const recipe of RECIPES.filter((r) => ONLY.length === 0 || ONLY.includes(r.id))) {
+  const all: readonly Recipe[] = [...RECIPES, ...NIGHT_RECIPES, ...CLUB_RECIPES];
+  for (const recipe of all.filter((r) => ONLY.length === 0 || ONLY.includes(r.id))) {
     const overlap = 0.6;
+    const length = Math.round(recipe.seconds * RATE);
     const samples =
-      recipe.seamless === true
-        ? normalise(
-            loopFold(render(recipe.seconds + overlap, recipe.shape, recipe.seed), recipe.seconds),
-            0.7,
-          )
-        : normalise(deClick(render(recipe.seconds, recipe.shape, recipe.seed)));
+      recipe.musicLoop === true
+        ? normalise(render(recipe.seconds * 2, recipe.shape, recipe.seed).slice(length, length * 2))
+        : recipe.seamless === true
+          ? normalise(
+              loopFold(render(recipe.seconds + overlap, recipe.shape, recipe.seed), recipe.seconds),
+              0.7,
+            )
+          : normalise(deClick(render(recipe.seconds, recipe.shape, recipe.seed)));
     const wav = join(TEMP, `${recipe.id}.wav`);
     const mp3 = join(OUT, `${recipe.id}.mp3`);
     writeFileSync(wav, toWav(samples));

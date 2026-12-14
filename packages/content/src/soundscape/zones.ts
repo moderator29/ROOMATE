@@ -24,6 +24,9 @@ export const SOUND_ZONE_IDS = [
   'flat-3b',
   'venue',
   'the-mend',
+  'lampside',
+  'deep-end',
+  'thin-air',
 ] as const;
 
 export type SoundZoneId = (typeof SOUND_ZONE_IDS)[number];
@@ -217,6 +220,40 @@ const MARKET_LIFE: readonly ZoneScatter[] = [
   { sound: 'bird1', hours: [5, 19], gap: [20, 55], gain: [0.1, 0.26], rate: [0.9, 1.12] },
 ];
 
+/** Out of doors after dark, anywhere in town: a siren streets away, now and then. */
+const NIGHT_STREET_LIFE: readonly ZoneScatter[] = [
+  { sound: 'sirenFar', hours: [22, 5], gap: [120, 300], gain: [0.25, 0.5], rate: [0.94, 1.04] },
+];
+
+/**
+ * Lampside, the nightlife quarter: quiet by day, voices building through
+ * the evening, taxis at the rank, bottles into crates. The clubs' bass
+ * comes through their walls from their own rigs (`CLUB_SOUNDS`).
+ */
+const LAMPSIDE_LIFE: readonly ZoneScatter[] = [
+  { sound: 'bird1', hours: [6, 12], gap: [25, 70], gain: [0.1, 0.24], rate: [0.9, 1.1] },
+  { sound: 'carPass', hours: [0, 24], gap: [15, 45], gain: [0.15, 0.35], rate: [0.9, 1.1] },
+  { sound: 'carDoor', hours: [18, 5], gap: [20, 60], gain: [0.15, 0.32], rate: [0.92, 1.08] },
+  { sound: 'bottle', hours: [20, 5], gap: [18, 50], gain: [0.12, 0.28], rate: [0.88, 1.12] },
+  { sound: 'neighbourLaugh', hours: [19, 4], gap: [10, 30], gain: [0.15, 0.35], rate: [0.9, 1.1] },
+  { sound: 'sirenFar', hours: [22, 5], gap: [100, 240], gain: [0.25, 0.5], rate: [0.94, 1.04] },
+  {
+    sound: 'windGust',
+    hours: [0, 24],
+    gap: [40, 110],
+    gain: [0.1, 0.24],
+    rate: [0.9, 1.1],
+    drive: 'wind',
+  },
+];
+
+/** Inside a club: the crowd, the bar. The music is the club's rig. */
+const CLUB_LIFE: readonly ZoneScatter[] = [
+  { sound: 'glass', hours: [0, 24], gap: [8, 24], gain: [0.15, 0.32], rate: [0.88, 1.12] },
+  { sound: 'neighbourLaugh', hours: [0, 24], gap: [9, 26], gain: [0.15, 0.35], rate: [0.9, 1.1] },
+  { sound: 'bottle', hours: [0, 24], gap: [20, 50], gain: [0.12, 0.26], rate: [0.88, 1.12] },
+];
+
 /** Indoors somewhere with people in it. */
 const VENUE_LIFE: readonly ZoneScatter[] = [
   { sound: 'neighbourLaugh', hours: [0, 24], gap: [12, 34], gain: [0.15, 0.35], rate: [0.9, 1.1] },
@@ -331,6 +368,43 @@ const MEND_EMITTERS: readonly ZoneEmitter[] = [
   })),
 ];
 
+/** The nightlife quarter and its clubs (Lane 13). Lanes name these zones with `useSoundZone`. */
+const NIGHTLIFE_ZONES = {
+  lampside: {
+    id: 'lampside',
+    kind: 'district',
+    beds: [
+      { sound: 'toneStreet', gain: 0.6, hours: [6, 20], drive: 'crowd' },
+      { sound: 'toneNightCity', gain: 0.9, hours: [19, 7] },
+      // The voices of the queues and the pavements: a room's murmur, outdoors.
+      { sound: 'toneVenue', gain: 0.55, hours: [20, 4] },
+      { sound: 'lampHum', gain: 0.5, hours: [20, 6] },
+      { sound: 'toneRain', gain: 1, drive: 'rain' },
+    ],
+    scatters: LAMPSIDE_LIFE,
+  },
+  'deep-end': {
+    id: 'deep-end',
+    kind: 'interior',
+    outside: 'lampside',
+    insulation: 0.05,
+    beds: [{ sound: 'toneVenue', gain: 0.8 }],
+    scatters: CLUB_LIFE,
+  },
+  'thin-air': {
+    id: 'thin-air',
+    kind: 'interior',
+    outside: 'lampside',
+    // A roof terrace: the city is right there.
+    insulation: 0.6,
+    beds: [
+      { sound: 'toneVenue', gain: 0.5 },
+      { sound: 'toneBalcony', gain: 0.6 },
+    ],
+    scatters: CLUB_LIFE,
+  },
+} as const satisfies Readonly<Record<'lampside' | 'deep-end' | 'thin-air', SoundZone>>;
+
 /* ------------------------------------------------------------- the zones */
 
 export const SOUND_ZONES: Readonly<Record<SoundZoneId, SoundZone>> = {
@@ -339,13 +413,17 @@ export const SOUND_ZONES: Readonly<Record<SoundZoneId, SoundZone>> = {
     id: 'market-row',
     kind: 'district',
     beds: [
-      { sound: 'toneStreet', gain: 1, drive: 'crowd' },
+      // The day: traffic and the stalls. It hands over to the night's own
+      // bed between 21:00 and 22:00, and takes the street back at dawn.
+      { sound: 'toneStreet', gain: 1, hours: [5, 22], drive: 'crowd' },
       { sound: 'toneMarket', gain: 1, drive: 'stalls' },
+      { sound: 'toneNightCity', gain: 1, hours: [21, 6] },
+      { sound: 'lampHum', gain: 0.6, hours: [22, 5] },
       { sound: 'toneRain', gain: 1, drive: 'rain' },
       { sound: 'toneBirdsong', gain: 0.35, hours: [5, 10], weather: 'dry' },
       { sound: 'toneCrickets', gain: 0.45, hours: [21, 5], weather: 'dry' },
     ],
-    scatters: MARKET_LIFE,
+    scatters: [...MARKET_LIFE, ...NIGHT_STREET_LIFE],
   },
   /**
    * Out of doors off the Row: Fairlight Square, the forecourts, the shop
@@ -356,13 +434,17 @@ export const SOUND_ZONES: Readonly<Record<SoundZoneId, SoundZone>> = {
     id: 'market-row-side',
     kind: 'district',
     beds: [
-      { sound: 'toneStreet', gain: 1, drive: 'crowd' },
+      { sound: 'toneStreet', gain: 1, hours: [5, 22], drive: 'crowd' },
       { sound: 'toneMarket', gain: 0.35, drive: 'stalls' },
+      // The side streets' night is quieter than the Row's: the still air of
+      // a square, with the city further off under it.
+      { sound: 'toneNight', gain: 0.8, hours: [21, 6] },
+      { sound: 'toneNightCity', gain: 0.55, hours: [21, 6] },
       { sound: 'toneRain', gain: 1, drive: 'rain' },
       { sound: 'toneBirdsong', gain: 0.5, hours: [5, 10], weather: 'dry' },
       { sound: 'toneCrickets', gain: 0.6, hours: [20, 5], weather: 'dry' },
     ],
-    scatters: STREET_LIFE,
+    scatters: [...STREET_LIFE, ...NIGHT_STREET_LIFE],
   },
   /** Number 14's stairwell and landings: the building's own hum and pipes. */
   'number-14': {
@@ -422,6 +504,7 @@ export const SOUND_ZONES: Readonly<Record<SoundZoneId, SoundZone>> = {
     emitters: MEND_EMITTERS,
     chime: 'callChime',
   },
+  ...NIGHTLIFE_ZONES,
 };
 
 /** Where a running story's beat puts the ear (STORY-SOUND.md). */

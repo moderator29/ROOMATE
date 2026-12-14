@@ -11,7 +11,13 @@ import { existsSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { AUDIO_LEVELS, AUDIO_PITCH_SPREAD } from '@roomate/content';
+import {
+  AUDIO_LEVELS,
+  AUDIO_PITCH_SPREAD,
+  CLUB_SOUNDS,
+  SOUND_ZONE_IDS,
+  SOUND_ZONES,
+} from '@roomate/content';
 import { SOUNDS, SOUND_IDS } from './sounds.ts';
 
 const PUBLIC = fileURLToPath(new URL('../../public', import.meta.url));
@@ -54,10 +60,21 @@ describe('the sound set', () => {
     }
   });
 
-  it('loops only the beds and the music, never a one-shot', () => {
+  it('loops only the beds, the music and the things placed in the world', () => {
+    /*
+     * A loop on the world bus is a spot sound with a place: a club's stems
+     * from its speakers, an appliance in a room. Anything else looping there
+     * is a one-shot that forgot to stop.
+     */
+    const placed = new Set<string>([
+      ...CLUB_SOUNDS.flatMap((club) => Object.values(club.stems)),
+      ...SOUND_ZONE_IDS.flatMap((zone) =>
+        (SOUND_ZONES[zone].emitters ?? []).filter((e) => e.loop === true).map((e) => e.sound),
+      ),
+    ]);
     for (const id of SOUND_IDS) {
       const def = SOUNDS[id];
-      if (def.loop !== true) continue;
+      if (def.loop !== true || placed.has(id)) continue;
       expect(def.channel, `${id} loops on the effects channel`).not.toBe('sfx');
     }
   });

@@ -150,6 +150,8 @@ export const SOUND_ENGINE = {
   keepBias: 1.15,
   /** Where the ear is: the raccoon's head, in metres off the floor. */
   listenerHeight: 0.85,
+  /** Sim hours over which a time layer fades in at its start and out at its end. */
+  layerFadeHours: 0.5,
   /** How far ahead pulses (monitor beeps, chimes) are scheduled, seconds. */
   pulseLookahead: 0.3,
 } as const;

@@ -21,6 +21,7 @@ import {
   ACCENT_SOUNDS,
   AUDIO_DUCKING,
   AUDIO_MIX,
+  CLUB_SOUNDS,
   DECODED_AUDIO_MB,
   EMITTER_CLASSES,
   OCCLUSION,
@@ -28,6 +29,7 @@ import {
   SOUND_ZONES,
   VOICE_CAPS,
   type AudioLevelName,
+  type ClubSound,
   type EmitterClass,
   type SoundPortalKind,
   type SoundTier,
@@ -54,6 +56,8 @@ import {
   loopOffset,
   nearestInBox,
   openingWait,
+  setAtBar,
+  throughWalls,
   resolveZone,
   scattersNow,
   shapeScatterIn,
@@ -130,6 +134,10 @@ interface Emitter {
   readonly bus: 'world' | 'music';
   readonly zone: SoundZoneId | null;
   readonly pulse: { readonly first: number; readonly every: readonly [number, number] } | null;
+  /** Heard from inside a zone, or through its door from the district outside. */
+  readonly through: Through | null;
+  /** A stem of a set: its level follows the bar it is in. */
+  readonly bars: Bars | null;
   gain: number;
   rate: number;
   active: boolean;
@@ -138,6 +146,19 @@ interface Emitter {
   voice: SpatialVoice | null;
   score: number;
   at: Vec3 | null;
+}
+
+/** A sound inside a zone that the street outside hears through its door. */
+export interface Through {
+  readonly zone: SoundZoneId;
+  readonly insulation: number;
+  readonly door: FloorBox;
+  readonly doorAt: Vec3;
+}
+
+interface Bars {
+  readonly seconds: number;
+  readonly gainAt: (bar: number) => number;
 }
 
 export interface EmitterHandle {
@@ -165,6 +186,7 @@ export interface EmitterOptions {
   readonly gain?: number;
   readonly active?: boolean;
   readonly pulse?: { readonly first: number; readonly every: readonly [number, number] };
+  readonly through?: Through;
 }
 
 export interface PortalOptions {
@@ -596,13 +618,54 @@ function worldCap(): number {
   return Math.max(0, Math.min(VOICE_CAPS.world, total - others));
 }
 
+/** How an emitter is heard now, and from where, or null when it is not. */
+function hearing(emitter: Emitter): { readonly heard: ZoneLevel; readonly at: Vec3 | null } | null {
+  const through = emitter.through;
+  if (through === null) {
+    const heard = levelOf(emitter.zone);
+    return heard === null ? null : { heard, at: emitterPosition(emitter) };
+  }
+  if (current === through.zone) {
+    return {
+      heard: { zone: through.zone, gain: 1, lowpassHz: OCCLUSION.openHz },
+      at: emitterPosition(emitter),
+    };
+  }
+  if (current === null || SOUND_ZONES[through.zone].outside !== current) return null;
+  const walls = throughWalls(through.insulation, through.zone, listener, [
+    { ...through.door, to: through.zone, kind: 'openDoor', open: true },
+  ]);
+  return { heard: { zone: through.zone, ...walls }, at: through.doorAt };
+}
+
+/** A stem's level in the bar playing now, and the next bar's set on the beat. */
+function barGain(emitter: Emitter, now: number): number {
+  const bars = emitter.bars;
+  if (bars === null) return 1;
+  return bars.gainAt(Math.floor(Math.max(0, now - emitter.startedAt) / bars.seconds));
+}
+
+function scheduleNextBar(emitter: Emitter, voice: SpatialVoice, base: number, now: number): void {
+  const bars = emitter.bars;
+  if (bars === null) return;
+  const next = Math.floor(Math.max(0, now - emitter.startedAt) / bars.seconds) + 1;
+  const at = emitter.startedAt + next * bars.seconds;
+  if (at - now > SOUND_ENGINE.pulseLookahead) return;
+  const target = base * bars.gainAt(next);
+  voice.chain.gain.gain.setTargetAtTime(target, at, 0.02);
+  lastTargets.set(voice.chain.gain.gain, target);
+}
+
 function updateEmitters(context: AudioContext, now: number): void {
   const candidates: VoiceCandidate[] = [];
+  const heardNow = new Map<number, ZoneLevel>();
   for (const emitter of emitters.values()) {
     emitter.score = 0;
-    emitter.at = emitter.active ? emitterPosition(emitter) : null;
-    const heard = levelOf(emitter.zone);
+    const found = emitter.active ? hearing(emitter) : null;
+    emitter.at = found?.at ?? null;
+    const heard = found?.heard ?? null;
     if (emitter.at === null || heard === null || heard.gain <= 0) continue;
+    heardNow.set(emitter.id, heard);
     const distance = distanceFromEar(emitter.at);
     if (!inScoringRange(emitter.cls, distance)) continue;
     const loudness = SOUNDS[emitter.sound].volume * emitter.gain * heard.gain;
@@ -621,9 +684,10 @@ function updateEmitters(context: AudioContext, now: number): void {
       emitter.voice = null;
       continue;
     }
-    const heard = levelOf(emitter.zone);
-    if (!voiced.has(emitter.id) || emitter.at === null || heard === null) continue;
-    const gain = SOUNDS[emitter.sound].volume * emitter.gain * heard.gain;
+    const heard = heardNow.get(emitter.id);
+    if (!voiced.has(emitter.id) || emitter.at === null || heard === undefined) continue;
+    const base = SOUNDS[emitter.sound].volume * emitter.gain * heard.gain;
+    const gain = base * barGain(emitter, now);
     if (voice === null) {
       const duration = bank?.get(urlOf(emitter.sound), now)?.duration ?? 0;
       emitter.voice = startSpatial(context, {
@@ -646,9 +710,11 @@ function updateEmitters(context: AudioContext, now: number): void {
     voice.score = emitter.score;
     placePanner(voice.chain.panner, emitter.at, context, true);
     follow(voice.chain.gain.gain, gain, now, 0.08);
+    scheduleNextBar(emitter, voice, base, now);
     follow(voice.chain.filter.frequency, heard.lowpassHz, now, 0.08);
     follow(voice.source.playbackRate, emitter.rate, now, 0.08);
   }
+  updateRigs(context, now, heardNow);
 }
 
 function schedulePulses(
@@ -942,6 +1008,14 @@ export function setWeatherAudio(weather: WeatherAudio | null): void {
 }
 
 export function registerEmitter(options: EmitterOptions): EmitterHandle {
+  return createEmitter(options, null, graph?.context.currentTime ?? 0).handle;
+}
+
+function createEmitter(
+  options: EmitterOptions,
+  bars: Bars | null,
+  startedAt: number,
+): { readonly id: number; readonly handle: EmitterHandle } {
   const id = nextId++;
   const emitter: Emitter = {
     id,
@@ -954,10 +1028,12 @@ export function registerEmitter(options: EmitterOptions): EmitterHandle {
     bus: options.bus ?? 'world',
     zone: options.zone ?? null,
     pulse: options.pulse ?? null,
+    through: options.through ?? null,
+    bars,
     gain: options.gain ?? 1,
     rate: 1,
     active: options.active ?? true,
-    startedAt: graph?.context.currentTime ?? 0,
+    startedAt,
     nextAt: null,
     voice: null,
     score: 0,
@@ -970,7 +1046,7 @@ export function registerEmitter(options: EmitterOptions): EmitterHandle {
     }
     emitter.voice = null;
   };
-  return {
+  const handle: EmitterHandle = {
     setActive(active) {
       emitter.active = active;
       if (!active) {
@@ -989,6 +1065,135 @@ export function registerEmitter(options: EmitterOptions): EmitterHandle {
       emitters.delete(id);
     },
   };
+  return { id, handle };
+}
+
+/* ------------------------------------------------------------ club rigs */
+
+interface Rig {
+  readonly club: ClubSound;
+  readonly barSeconds: number;
+  readonly startedAt: number;
+  readonly speakers: () => Vec3 | null;
+  readonly through: Through;
+  readonly stems: readonly { readonly id: number; readonly handle: EmitterHandle }[];
+  cheered: number;
+}
+
+const rigs = new Map<number, Rig>();
+
+export interface ClubRigPlace {
+  /** The DJ booth's speakers, in the scene's metres. */
+  readonly speakers: () => Vec3 | null;
+  /** The club's street door, as a box on the plan, and its height. */
+  readonly door: FloorBox;
+  readonly doorHeight?: number;
+}
+
+/**
+ * A club's music, from its speakers inside and through its door outside
+ * (SOUND.md §8, §10). Four stems in step, switched on the bar by the club's
+ * set; outside, the street hears it low-passed through the walls, opening
+ * as the player nears the door. Lane 13 calls this from a club's scene with
+ * the booth and the door; everything else comes from `CLUB_SOUNDS`.
+ */
+export function registerClubRig(venue: string, place: ClubRigPlace): EmitterHandle | null {
+  const club = CLUB_SOUNDS.find((entry) => entry.venue === venue);
+  if (club === undefined) return null;
+  const barSeconds = (60 / club.tempo) * 4;
+  const startedAt = graph?.context.currentTime ?? 0;
+  const door = nearestInBox(
+    {
+      x: (place.door.x[0] + place.door.x[1]) / 2,
+      y: 0,
+      z: (place.door.z[0] + place.door.z[1]) / 2,
+    },
+    place.door,
+    place.doorHeight ?? 1.5,
+  );
+  const through: Through = {
+    zone: club.zone,
+    insulation: club.insulation,
+    door: place.door,
+    doorAt: door,
+  };
+  const roles = ['drums', 'bass', 'chords', 'top'] as const;
+  const stems = roles.map((role) =>
+    createEmitter(
+      {
+        sound: club.stems[role],
+        at: place.speakers,
+        cls: 'large',
+        loop: true,
+        through,
+      },
+      {
+        seconds: barSeconds,
+        gainAt: (bar) => (setAtBar(club.set, bar).stems.has(role) ? 1 : 0),
+      },
+      startedAt,
+    ),
+  );
+  const id = nextId++;
+  rigs.set(id, {
+    club,
+    barSeconds,
+    startedAt,
+    speakers: place.speakers,
+    through,
+    stems,
+    cheered: -1,
+  });
+  return {
+    setActive(active) {
+      for (const stem of stems) stem.handle.setActive(active);
+    },
+    setGain(gain) {
+      for (const stem of stems) stem.handle.setGain(gain);
+    },
+    setRate() {
+      // A set keeps its own tempo.
+    },
+    dispose() {
+      for (const stem of stems) stem.handle.dispose();
+      rigs.delete(id);
+    },
+  };
+}
+
+/** The crowd cheers when the drums come back: placed on the bar, at the booth or the door. */
+function updateRigs(
+  context: AudioContext,
+  now: number,
+  heardNow: ReadonlyMap<number, ZoneLevel>,
+): void {
+  for (const rig of rigs.values()) {
+    const first = rig.stems[0];
+    const heard = first === undefined ? undefined : heardNow.get(first.id);
+    if (heard === undefined) continue;
+    const next = Math.floor(Math.max(0, now - rig.startedAt) / rig.barSeconds) + 1;
+    const at = rig.startedAt + next * rig.barSeconds;
+    if (rig.cheered === next || at - now > SOUND_ENGINE.pulseLookahead) continue;
+    if (!setAtBar(rig.club.set, next).cheer) continue;
+    rig.cheered = next;
+    const where = current === rig.club.zone ? rig.speakers() : rig.through.doorAt;
+    if (where === null) continue;
+    const gain = SOUNDS[rig.club.cheer].volume * heard.gain;
+    spatialShot(context, {
+      sound: rig.club.cheer,
+      take: randomTake(rig.club.cheer),
+      at: where,
+      cls: 'large',
+      gain,
+      rate: 1,
+      lowpassHz: heard.lowpassHz,
+      loop: false,
+      when: at,
+      offset: 0,
+      fadeIn: 0,
+      score: emitterScore('large', distanceFromEar(where), gain),
+    });
+  }
 }
 
 /** A one-shot where something happened: a door, a horn, a ball. */

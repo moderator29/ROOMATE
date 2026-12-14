@@ -40,6 +40,13 @@ export const INTERIOR_SETTINGS: Readonly<Record<string, InteriorSetting>> = {
   'green-crate': { storey: 0, landmark: 'green-crate', street: 'south' },
   'the-mend': { storey: 0, landmark: 'the-mend', street: 'south' },
   'the-long-night': { storey: 0, landmark: 'the-long-night', street: 'south' },
+  /*
+   * Riverside International (Lane 1): the departures kerb is its street, to
+   * the south; the apron inside its own plan fills the north. The Row has no
+   * terminal, so the market hall's colours stand in until the airport
+   * district has its own buildings (Lane 2 and Lane 10).
+   */
+  'riverside-intl': { storey: 0, landmark: 'market-hall', street: 'south' },
   /* The showcase homes, Lane 26: `homes/places.ts`. */
   ...HOME_SETTINGS,
 };

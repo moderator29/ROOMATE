@@ -3,6 +3,46 @@
 Each lane records here that it has read the directive in full and what it
 commits to. Newest first.
 
+## Lane 11 — Commerce and brands (14 December 2026, late night)
+
+Read in full on 14 December: CLAUDE.md, BUILD-FLOW.md with the late-night additions, LANES.md, QUALITY-BAR.md, NAMING.md, DISTRICT-KITS.md, DECISIONS.md (to R-34 and the eighteen-lane rulings), IDEAS.md, `research/commercial-district.md` and `research/nightlife.md`, both founder prompts of the 14th (high-gen brands, and the next-gen research links), and the reference boards, including `ref-pedestrian-retail-street-dusk.jpg`.
+
+What I own: the brand bible (`content/brands/`) and its mark pipeline (R-33); every shop, restaurant and café as a working place (shopfront filling Lane 10's slot under R-31, an interior on Lane 7's kit, a counter, a kitchen or stockroom, staff, customers, a till that charges the real wallet and speaks only after the money moves); Glasswharf's plaza outside and its brands in their units (the mall interior is Lane 20's since late night); Linden Walk, the pedestrian retail street, once Lane 2 lays it out; and moving the Row's old shops onto the new standard. Clubs and bars are Lane 13's now; I supply their names and marks, and its three own venues are entered in the bible.
+
+What I depend on: Lane 10's shopfront slot and podium shell, Lane 7's interior styles, Lane 1's people-in-a-place, Lane 12's car park, fuel and dealer flows, Lane 5's till screen, Lane 15's destination registry, Lane 17's crowds.
+
+How I prove it: data tests for every rule a brand keeps; the brand board at the four playing sizes; every in-world place shot at 844x390, 780x360, 1180x820 and 1440x900, outdoors by day and by night (R-32), beside its reference, and asked whether anyone could tell it is a life-sim. Heavy commands run through `tools/dev/heavy.sh`, and vite runs only to shoot.
+
+First now: the brand bible and the pipeline are done; next is Glasswharf's plaza and unit data, then the Forkyard counters working end to end inside Lane 20's hall.
+
+## Lane 15 — Map and navigation (14 December 2026, late night)
+
+Read in full: `CLAUDE.md`, `docs/BUILD-FLOW.md`, `docs/LANES.md` (rules and every
+section from the high-gen reorganisation on), `docs/CLOUD-SESSIONS.md`,
+`docs/QUALITY-BAR.md`, the 14 December sections of `docs/DECISIONS.md`, the map
+parts of `2026-12-14-next-gen-research-links-more-agents.md` (§9 A to G, §18) and of
+`2026-12-14-frontend-transformation-camera-world-map.md` (§8, line by line),
+`docs/design/TRAIN.md` §4 and §11, and the Lane 15 survey in `docs/TODO.md`.
+Looked at the city-scale board, the six-category board and the villa estate aerial.
+
+- **Ownership:** `apps/client/src/map/`, the map screens, `packages/content/src/destinations.ts`,
+  `packages/sim/src/navigation/`, `packages/world/src/navigation.ts`, `docs/design/MAP.md`.
+- **Deliverables:** the one destination registry; the four-level map with search,
+  filters, nearby first, saved places and the place panel; the journey flow with
+  real transport options, confirm, a sim wallet debit, the route line and arrival;
+  friends from presence and closures with hours.
+- **Dependencies:** Lane 14 (`planJourneys`, `TAILWAY_STOPS`), Lane 12 (taxi and own
+  vehicle quotes), Lane 1 (flights, airport place), Lane 2 (district layout and new
+  districts' places), Lane 5 (design system v2 components), Lanes 13, 11, 18, 20
+  (register their places through `docs/design/MAP.md`).
+- **Testing duty:** every rule of the registry is a failing test when broken;
+  distances and times are tested against hand-worked routes; the map is driven in
+  the browser and shot at 844x390, 780x360, 1180x820 and 1440x900.
+- **Visual-quality duty:** a premium navigation product, not a game menu: neutral
+  base, place colour as the accent only, side sheets, back on every screen, no
+  dead ends. Apple Maps is inspiration for clarity only, never copied.
+- **First task:** the destination registry (done, item 1); next the four-level map.
+
 ## Lane 16 — Sound and atmosphere (14 December 2026, late night)
 
 Read in full: `CLAUDE.md`, `docs/BUILD-FLOW.md`, `docs/LANES.md` (the rules
@@ -81,6 +121,13 @@ and §8 line by line. Frames studied: `ref-nightlife-boulevard-neon-facades.jpg`
   venue; no real brand, venue, artist or game.
 - **First task now:** the design brief, then the events system, because the poster
   wall, the door and the phone all read it.
+- **Cloud A, 14 December, late night (branch `cloud-a/lane13-nightlife`):** brief
+  re-read with the common Cloud A brief, the four reference frames looked at again.
+  Matching: the boulevard frame's one-colour-per-building rhythm, lit trees and kerb of
+  cars for Lantern Parade, the signage frame's layered density for Late Lane; the
+  corner frame's lit base under a dark mass, wet road doubling every light and
+  string-lit trees for every venue front. First task now: the content export and the
+  pure night-events sim (programme, tickets, door, queue, occupancy, bar).
 
 ## Lane 7 — People at work, interiors and costumes (14 December 2026, evening)
 
@@ -269,6 +316,48 @@ What Lane 1 commits to:
 Known gap at the time of writing: the Mend and its props are still built from
 flat-colour parts; they are re-dressed when Lane 2's material set arrives.
 
+## Lane 1 — Travel and people in places: the high-gen reorganisation (14 December 2026, night)
+
+Read in full: `docs/BUILD-FLOW.md`, the reorganisation section of
+`docs/LANES.md`, and `docs/refs/chat-prompts/2026-12-14-high-gen-architecture-brands-reorg.md`.
+
+- **Vehicles leave Lane 1** for Lane 12, with the lifecycle, parking and
+  garages. Lane 1 had no vehicle code in progress; the vehicle items in
+  `docs/TODO.md` move to Lane 12.
+- **The people-in-a-place system is foundation work** and comes first: seat
+  before standing, a density cap, staff who lead the player, and customers
+  who queue and keep moving. Lane 11 (commerce) and Lane 7 (people at work)
+  build on it, so its API is documented where it lives
+  (`packages/content/src/city/people.ts`, `apps/client/src/world/people/`).
+- **Nobody stands on a bed.** The founder's photograph of the Boss upright on
+  a ward bed is checked on Lane 1's side: the Mend gives every bed visitor the
+  bed's own `lie` anchor and the `lie` clip, never a standing clip; the
+  upright body is the rig's lie pose, which is Lane 3's fix.
+- **The airport, stations, hotels and ferry follow at the new level:** modern
+  architecture and tall glass halls, at the scale in `content/world/scale.ts`,
+  under Lane 2's pipeline, matched against the references in `BUILD-FLOW.md`.
+- **The founder sees no screenshots** until the frontend sweep is done. Lane 1
+  still shoots and reviews every change at the four sizes for the coordinator.
+
+## Lane 1 — eighteen lanes (14 December 2026, late night)
+
+Read: `docs/BUILD-FLOW.md` (eighteen lanes, machine rule) and
+`docs/refs/chat-prompts/2026-12-14-next-gen-research-links-more-agents.md`
+(the opening, the airport and flights section, the travel flow and the
+crowd performance notes).
+
+- Trains, the bus network and the ferry move to Lane 14. Lane 1 keeps, in
+  order: people in places, the airport and flights, hotels.
+- The airport is rebuilt to the next-gen references: a curved roof over a tall
+  glass hall, a control tower, an apron with aircraft, car parks and a
+  monorail on a viaduct. The rail link and its station are Lane 14's; the seam
+  at the landside kerb is agreed in hand-backs.
+- Every typecheck, lint, test, e2e and build runs through `tools/dev/heavy.sh`;
+  vite runs only to shoot and is stopped afterwards.
+- Hotels move to Lane 27. Lane 1 had no hotel work in progress. Lane 27 uses
+  the people-in-a-place system for guests and staff; its API stays documented
+  in `packages/content/src/city/people.ts`.
+
 ## Lane 14 — Rail and transit network (14 December 2026, late night)
 
 Read in full: `CLAUDE.md`, `docs/BUILD-FLOW.md`, `docs/LANES.md` (all sections,
@@ -304,6 +393,7 @@ the last three closely), `docs/QUALITY-BAR.md`, the founder's
   until the answer is no. Real glass, real ground, people in the place.
 - **First task now.** TRAIN.md, then the network data and sim.
 
+<<<<<<< HEAD
 ## Lane 26 — Homes by price tier (Cloud C, 14 December 2026, late night)
 
 - **Ownership:** every home interior except Flat 3B: the price ladder, the five showcase homes' interiors, their furnishing and set dressing, their tests. `packages/content/src/homes/`, `docs/design/HOMES.md` Part A, `docs/screens/lane26/`.
@@ -313,3 +403,43 @@ the last three closely), `docs/QUALITY-BAR.md`, the founder's
 - **Visual-quality duty:** every home shot beside its named reference and sent back by me if it reads as a toy box.
 - **First task:** Studio 12A, Tern House (done, materials blocked on the kit), then the Tower Nine penthouse.
 
+=======
+### Lane 14 on Cloud A (14 December 2026, late night)
+
+Continued on `cloud-a/lane14-rail` from `claude/cloud-a-city`, after reading the
+common brief, `CLOUD-SESSIONS.md`, `QUALITY-BAR.md`, every 14 December section of
+`DECISIONS.md`, the transport passages of the 14 December prompts, and the benchmark
+images. **What I am matching:** the white-and-blue automated train on a pale concrete
+beam beside a wave-roofed glass terminal (`ref-airport-terminal-monorail-viaduct.jpg`),
+and the long platform with a yellow edge line, a light canopy, lamp columns and a
+barrier wall beside the car park (`ref-airport-tower-terminal-rail-carpark.jpg`), at the
+street-level density and wet light of `ref-board-street-level.jpg`. **First task now:**
+item 2, the network data and the pure sim; then Riverside Central (item 3).
+
+## Lane 24 — The AI copilot (14 December 2026, late night, cloud B)
+
+Read in full: `CLAUDE.md`, `docs/BUILD-FLOW.md`, `docs/LANES.md` (rules, and every
+section from the high-gen reorganisation to Lane 24), `docs/QUALITY-BAR.md`, the 14
+December sections of `docs/DECISIONS.md`, §20 of
+`2026-12-14-next-gen-research-links-more-agents.md` and §12 and Phase 5 of
+`2026-12-14-world-expansion-camera-admin-copilot.md`, line by line.
+
+- **Ownership.** The copilot (Nosy): its design, the knowledge layer, its interface,
+  the confirm flow, the provider interface and its server route. Folders:
+  `packages/sim/src/copilot/`, `packages/content/src/copilot/`, and the client and
+  server copilot folders when items 3 and 4 add them.
+- **Deliverables.** `docs/design/COPILOT.md`; a pure knowledge layer that reads only
+  real game data; the side-sheet interface and confirm card; the provider interface
+  with a knowledge-only default and an empty key line in `.env.example`.
+- **Dependencies.** Lane 15's destination registry (read through `PlaceSource`);
+  Lane 5's design system v2, HUD status cluster and Den settings rows; Lane 4's phone
+  for the Nosy app; Lane 8's spoiler levels before story hints; the founder's key,
+  pasted by him.
+- **Testing duty.** Every promise in the design has a test: real citations only,
+  never a place outside the registry, never an action without a confirm. Typecheck,
+  lint, format and tests through `tools/dev/heavy.sh` before each hand-back.
+- **Visual-quality duty.** The sheet is shot at 844x390, 780x360, 1180x820 and
+  1440x900 into `docs/screens/copilot/`, beside the founder's interface references,
+  and must never cover the character or the controls.
+- **First task.** The design, then the knowledge layer. Both done in this hand-back.
+>>>>>>> 35f271cd4c20e9e74ab01becdfee2bfa77ae07a0

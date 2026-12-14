@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { FLAT_3B, HOME_UNIT, MARKET_BUILDING, SEED_PLACES } from '@roomate/content';
+import { FLAT_3B, HOME_LOT, HOME_UNIT, MARKET_BUILDING, SEED_PLACES } from '@roomate/content';
 import {
   arrivalPosition,
   childrenOf,
@@ -42,15 +42,15 @@ describe('the world graph', () => {
   it('sums a position down the chain', () => {
     const flat = placeId(...HOME_UNIT.split('/'));
     const here = worldPosition(graph, flat);
-    // The block sits at the home anchor and the flat is centred on its building.
-    expect(here.x).toBeCloseTo(-40 - FLAT_3B.width / 2, 5);
+    // The block sits on Number 14's measured lot and the flat is centred on its building.
+    expect(here.x).toBeCloseTo(HOME_LOT.x - FLAT_3B.width / 2, 5);
     expect(here.y).toBeCloseTo(3.1 * 3, 5);
   });
 
   it('gives an arrival point in world metres, facing in radians', () => {
     const arrival = arrivalPosition(graph, placeId(...HOME_UNIT.split('/')));
-    expect(arrival.x).toBeCloseTo(-40 - FLAT_3B.width / 2 + 1, 5);
-    expect(arrival.z).toBeCloseTo(20 - FLAT_3B.depth / 2 + 2.7, 5);
+    expect(arrival.x).toBeCloseTo(HOME_LOT.x - FLAT_3B.width / 2 + 1, 5);
+    expect(arrival.z).toBeCloseTo(HOME_LOT.z - FLAT_3B.depth / 2 + 2.7, 5);
     expect(arrival.facing).toBeCloseTo(Math.PI / 2, 5);
   });
 
@@ -71,8 +71,9 @@ describe('the world graph', () => {
       placeId(...HOME_UNIT.split('/')),
       placeId(...MARKET_BUILDING.split('/')),
     );
-    expect(metres).toBeGreaterThan(70);
-    expect(metres).toBeLessThan(120);
+    // Number 14 and the market hall share the Row's north kerb, 62 m apart.
+    expect(metres).toBeGreaterThan(55);
+    expect(metres).toBeLessThan(90);
   });
 
   it('lists every unit in the city', () => {

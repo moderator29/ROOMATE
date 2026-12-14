@@ -1,98 +1,245 @@
 /**
- * Where a player can go.
+ * The destination registry: the one list of places a player can look up,
+ * filter, search and travel to. The map and the world both read it.
  *
- * Gate 1 has one open destination, the flat, and a handful of locked ones so
- * the screen tells the truth about what is coming. The destination screen
- * reads nothing but this array, so a later gate can swap it for real data
- * without touching a component.
+ * It holds **map facts only**. A place's name, line, position, size, status
+ * and arrival live in `city/places.ts` (`SEED_PLACES`) and are never copied
+ * here; an entry points at its place by id and adds what the map needs on top:
+ * what the place is for, how prominent it is, whether its hours come from a
+ * venue, what you can do there, and the words a player might search with.
+ *
+ * The join (place → district, city point, door, hours, transport that reaches
+ * it) and every distance and time are worked out in
+ * `packages/sim/src/navigation`, which fails its tests on any mismatch: an
+ * entry with no place behind it, a place that must be listed and is not, a
+ * venue whose hours the entry ignores. The contract for other lanes is
+ * `docs/design/MAP.md`.
+ *
+ * Directive §18 (14 December): "Do not maintain two separate lists of
+ * fictional locations that disagree with each other." This file replaces the
+ * Gate 1 list that used to live here, `world.ts`'s unused `worldMapSource`,
+ * the per-place purpose table in `city/purpose.ts`, and the Kerb's own copy of
+ * its destinations.
  */
 
-export type DestinationState = 'open' | 'locked';
+import type { PlacePurposeId } from './city/purpose.js';
+import {
+  AIRPORT_DISTRICT,
+  CLOTHING_STALL,
+  CORNER_SHOP,
+  DEALER,
+  GROCER,
+  HARDWARE_STALL,
+  HOME_UNIT,
+  HOSPITAL,
+  LAMPSIDE,
+  MARKET_BUILDING,
+  SECOND_CITY,
+  SEED_CITY,
+  SEED_DISTRICT,
+  SHOWROOM,
+  SOCIAL_VENUE,
+  SQUARE_BLOCK,
+  THE_GREEN,
+} from './city/places.js';
 
-/** Which icon the screen draws. Content holds the name, never the drawing. */
-export type DestinationIcon =
-  'home' | 'grocery' | 'restaurant' | 'park' | 'transport' | 'nightlife';
+/**
+ * Which zoom level a destination first shows at.
+ *
+ * `landmark`: on the city view, the handful of places a player navigates by.
+ * `major`: on the district view, alongside the landmarks.
+ * `local`: only on the local view, where every business on the street is drawn.
+ * Clustering and contextual visibility follow from this one field, so the map
+ * is never "hundreds of confusing icons" (directive §9A).
+ */
+export type DestinationProminence = 'landmark' | 'major' | 'local';
 
-export interface DestinationDef {
-  readonly id: string;
-  /** Stable id for a future localisation layer to key the name off. */
-  readonly nameId: string;
-  readonly name: string;
-  readonly lineId: string;
-  /** One written line. Twelve words or fewer. Never "coming soon". */
-  readonly line: string;
-  readonly icon: DestinationIcon;
-  readonly state: DestinationState;
-  /** What the right-hand button says. */
-  readonly actionId: string;
-  readonly action: string;
+/**
+ * Where a destination's opening hours come from.
+ *
+ * `venue`: the venue trading at the place (`city/venues.ts` `VENUES`); the
+ * navigation join reads them and its test fails if no venue trades there.
+ * `always`: the place never shuts — a home, a square, the Mend's front desk.
+ */
+export type DestinationHoursSource = 'venue' | 'always';
+
+export interface DestinationEntry {
+  /** The `SEED_PLACES` id this entry describes. Never a place of its own. */
+  readonly place: string;
+  /** What a player goes there to do. Sets the filter, the mark and the reward. */
+  readonly purpose: PlacePurposeId;
+  /**
+   * The icon id, when the purpose's own mark is not specific enough: the
+   * market hall and the grocer both sell food, and they must not wear the
+   * same mark (directive §8, "do not display the same generic shop icon").
+   */
+  readonly mark?: string;
+  readonly prominence: DestinationProminence;
+  readonly hours: DestinationHoursSource;
+  /** What you can do there. At most four, four words each, all real today. */
+  readonly activities: readonly string[];
+  /** Other words a player might search with. Lower case. */
+  readonly keywords: readonly string[];
 }
 
-export const DESTINATIONS: readonly DestinationDef[] = [
+export const DESTINATIONS: readonly DestinationEntry[] = [
+  /* Areas: the city, its districts and the next city. Opened, not visited. */
   {
-    id: 'flat-3b',
-    nameId: 'destination.flat3b.name',
-    name: 'Flat 3B',
-    lineId: 'destination.flat3b.line',
-    line: 'Home. Four raccoons, one kitchen, rent every week.',
-    icon: 'home',
-    state: 'open',
-    actionId: 'destination.action.enter',
-    action: 'Enter',
+    place: SEED_CITY,
+    purpose: 'area',
+    mark: 'city',
+    prominence: 'landmark',
+    hours: 'always',
+    activities: [],
+    keywords: ['city', 'riverside'],
   },
   {
-    id: 'grocery',
-    nameId: 'destination.grocery.name',
-    name: 'Corner grocery',
-    lineId: 'destination.grocery.line',
-    line: 'Opens after the flat. Food you buy instead of food you steal.',
-    icon: 'grocery',
-    state: 'locked',
-    actionId: 'destination.action.locked',
-    action: 'Locked',
+    place: SEED_DISTRICT,
+    purpose: 'area',
+    mark: 'district',
+    prominence: 'landmark',
+    hours: 'always',
+    activities: [],
+    keywords: ['district', 'shops', 'high street'],
   },
   {
-    id: 'restaurant',
-    nameId: 'destination.restaurant.name',
-    name: 'Noodle place',
-    lineId: 'destination.restaurant.line',
-    line: 'Opens after the flat. Eat out, or work the kitchen for rent.',
-    icon: 'restaurant',
-    state: 'locked',
-    actionId: 'destination.action.locked',
-    action: 'Locked',
+    place: LAMPSIDE,
+    purpose: 'area',
+    mark: 'district',
+    prominence: 'landmark',
+    hours: 'always',
+    activities: [],
+    keywords: ['district', 'nightlife', 'clubs', 'bars'],
   },
   {
-    id: 'park',
-    nameId: 'destination.park.name',
-    name: 'The park',
-    lineId: 'destination.park.line',
-    line: 'Opens after the flat. Somewhere to argue that is not the hallway.',
-    icon: 'park',
-    state: 'locked',
-    actionId: 'destination.action.locked',
-    action: 'Locked',
+    place: THE_GREEN,
+    purpose: 'area',
+    mark: 'district',
+    prominence: 'landmark',
+    hours: 'always',
+    activities: [],
+    keywords: ['district', 'park', 'lake'],
+  },
+  /* The airport district (Lane 1): the terminal is a place inside it. */
+  {
+    place: AIRPORT_DISTRICT,
+    purpose: 'area',
+    mark: 'district',
+    prominence: 'landmark',
+    hours: 'always',
+    activities: [],
+    keywords: ['district', 'airport', 'flights', 'terminal'],
   },
   {
-    id: 'transport',
-    nameId: 'destination.transport.name',
-    name: 'Transport hub',
-    lineId: 'destination.transport.line',
-    line: 'Opens after the flat. The way out to everywhere else.',
-    icon: 'transport',
-    state: 'locked',
-    actionId: 'destination.action.locked',
-    action: 'Locked',
+    place: SECOND_CITY,
+    purpose: 'area',
+    mark: 'city',
+    prominence: 'landmark',
+    hours: 'always',
+    activities: [],
+    keywords: ['city', 'coast', 'ferry', 'docks'],
+  },
+  /* Home. */
+  {
+    place: HOME_UNIT,
+    purpose: 'home',
+    prominence: 'landmark',
+    hours: 'always',
+    activities: ['Sleep', 'Cook', 'Pay the rent'],
+    keywords: ['home', 'flat', 'apartment'],
+  },
+  /* Market Row's shops. */
+  {
+    place: MARKET_BUILDING,
+    purpose: 'food',
+    mark: 'market',
+    prominence: 'landmark',
+    hours: 'venue',
+    activities: ['Buy food cheap', 'Compare prices'],
+    keywords: ['market', 'food', 'groceries'],
   },
   {
-    id: 'nightlife',
-    nameId: 'destination.nightlife.name',
-    name: 'Nightlife strip',
-    lineId: 'destination.nightlife.line',
-    line: 'Opens after the flat. Late nights, worse mornings, better stories.',
-    icon: 'nightlife',
-    state: 'locked',
-    actionId: 'destination.action.locked',
-    action: 'Locked',
+    place: GROCER,
+    purpose: 'food',
+    prominence: 'major',
+    hours: 'venue',
+    activities: ['Buy food'],
+    keywords: ['grocer', 'groceries', 'vegetables', 'food'],
+  },
+  {
+    place: CORNER_SHOP,
+    purpose: 'goods',
+    prominence: 'local',
+    hours: 'venue',
+    activities: ['Buy odds and ends'],
+    keywords: ['corner shop', 'convenience', 'late', 'snacks'],
+  },
+  {
+    place: CLOTHING_STALL,
+    purpose: 'clothes',
+    prominence: 'local',
+    hours: 'venue',
+    activities: ['Buy clothes'],
+    keywords: ['clothes', 'fashion', 'second hand'],
+  },
+  {
+    place: HARDWARE_STALL,
+    purpose: 'tools',
+    prominence: 'local',
+    hours: 'venue',
+    activities: ['Buy tools and fixes'],
+    keywords: ['hardware', 'tools', 'diy'],
+  },
+  {
+    place: SHOWROOM,
+    purpose: 'homeware',
+    prominence: 'major',
+    hours: 'venue',
+    activities: ['Buy furniture'],
+    keywords: ['furniture', 'homeware', 'sofa', 'lamp'],
+  },
+  {
+    place: DEALER,
+    purpose: 'wheels',
+    prominence: 'major',
+    hours: 'venue',
+    activities: ['Buy a vehicle'],
+    keywords: ['vehicles', 'car', 'bike', 'bicycle', 'dealer'],
+  },
+  /* Services, health and going out. */
+  {
+    place: HOSPITAL,
+    purpose: 'care',
+    prominence: 'landmark',
+    /* The pharmacy keeps shop hours; the front desk never shuts. */
+    hours: 'always',
+    activities: ['See the nurse', 'Pharmacy', 'Rest on the ward'],
+    keywords: ['hospital', 'doctor', 'nurse', 'health', 'pharmacy', 'clinic'],
+  },
+  {
+    place: SQUARE_BLOCK,
+    purpose: 'green',
+    prominence: 'landmark',
+    hours: 'always',
+    activities: ['Sit by the water', 'Watch the bandstand'],
+    keywords: ['square', 'park', 'benches', 'fountain'],
+  },
+  {
+    place: SOCIAL_VENUE,
+    purpose: 'night',
+    prominence: 'major',
+    /* No hours in its data yet: it never shuts today (Lane 13 owns the rebuild). */
+    hours: 'always',
+    activities: ['Have a drink', 'Play pool'],
+    keywords: ['bar', 'pub', 'pool', 'drinks', 'night out'],
   },
 ];
+
+const BY_PLACE: ReadonlyMap<string, DestinationEntry> = new Map(
+  DESTINATIONS.map((entry) => [entry.place, entry]),
+);
+
+/** The registry entry for a place, when it has one. */
+export function destinationEntryAt(place: string): DestinationEntry | undefined {
+  return BY_PLACE.get(place);
+}

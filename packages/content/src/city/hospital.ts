@@ -657,8 +657,6 @@ export const MEND_AMBIENCE = { key: 'mend-ward', place: 'the-mend' } as const;
  */
 export const MEND_SOUND = {
   beepEvery: 1.6,
-  /** How much of the monitor is still heard from the front door. */
-  beepFloor: 0.15,
   chimeFirst: 6,
   chimeEvery: [24, 40] as const,
   murmurEvery: [9, 18] as const,

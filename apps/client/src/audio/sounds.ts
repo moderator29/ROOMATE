@@ -118,6 +118,7 @@ const SHAPES: Readonly<Record<SoundId, Shape>> = {
   drip: { file: 'drip', channel: 'sfx' },
   splash: { file: 'splash', channel: 'sfx' },
   doorbell: { file: 'doorbell', channel: 'sfx' },
+  liftDing: { file: 'lift-ding', channel: 'sfx' },
   phoneRing: { file: 'phone-ring', channel: 'sfx' },
   phoneBuzz: { file: 'phone-buzz', channel: 'sfx' },
   alarm: { file: 'alarm', channel: 'sfx' },

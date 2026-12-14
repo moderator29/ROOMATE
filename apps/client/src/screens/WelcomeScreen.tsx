@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { ChevronsRight, House, Shirt, UserRoundCheck } from 'lucide-react';
+import { ChevronsRight, House, Shirt, UserRoundCheck } from '../ui/icons/index.ts';
 import { CHARACTERS, t } from '@roomate/content';
 import { Button, NightCity, RaccoonMark, Wordmark, tap } from '../ui/index.ts';
 import { RaccoonPreview } from './RaccoonPreview.tsx';

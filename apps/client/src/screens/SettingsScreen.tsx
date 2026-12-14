@@ -11,7 +11,7 @@ import {
   SunMedium,
   Trees,
   Volume2,
-} from '../shell/icons.ts';
+} from '../ui/icons/index.ts';
 import {
   Button,
   Modal,
@@ -135,7 +135,7 @@ export function SettingsScreen(): React.JSX.Element {
    * while dragging, and there is no test button: the controls make no sound
    * of their own (the coordinator's ruling, 14 December night).
    */
-  const knock = (): void => {
+  const preview = (): void => {
     void unlockAudio().then(() => {
       playSound('knock');
     });
@@ -236,7 +236,7 @@ export function SettingsScreen(): React.JSX.Element {
                     onChange={(value) => {
                       setSetting('masterVolume', value);
                     }}
-                    onRelease={knock}
+                    onRelease={preview}
                     testId="master-volume"
                   />
                   <Slider
@@ -247,7 +247,7 @@ export function SettingsScreen(): React.JSX.Element {
                     onChange={(value) => {
                       setSetting('soundVolume', value);
                     }}
-                    onRelease={knock}
+                    onRelease={preview}
                     testId="sound-volume"
                   />
                   <Slider

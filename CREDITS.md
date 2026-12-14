@@ -32,6 +32,10 @@ filtered and encoded — is `tools/audio/import-sounds.ts`.
   pack's own licence and attribution files beside the audio.
   The doors, drawers, plumbing, footsteps, machines, animals, birds,
   vehicles and the room, street, market and rain beds.
+  Since 14 December (Lane 29, `tools/audio/import-library.ts`) also the
+  glass and front-door hardware, the lift doors, the fan and the air
+  conditioner, the garden, night and fountain beds of Fairlight Square, and
+  the car's idle and driving engine loops.
 
   > "Oculus Audio Pack 01" by Oculus VR, LLC
   > (https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/),
@@ -43,6 +47,23 @@ filtered and encoded — is `tools/audio/import-sounds.ts`.
   https://github.com/constructive-io/media-engine-library-foley
   The two music beds, the night bed, the clock tick, the wind and the
   murmur heard through a wall.
+
+- **Freesound, CC0 1.0 per file**, no credit required, given anyway. Each
+  file's licence was read on its own page (`ASSETS.csv` has the URL):
+  barefoot footsteps by Yuval (205835), SpliceSound (338106), tothrec2
+  (596538) and bruno.auzet (720441); wind by dhallcomposer (697217) and
+  florianreichelt (459981); thunder by lennyboy (244053); Market Row's night air by leonelmail (427841).
+  The district nights: Larkhill by robmerkle (162317), the Old Lanes by
+  Eigeus (584048), Hillcrest by SukritSen (482687), Tower Quay by
+  softwalls (385104), Lampside by vonfleisch (270881), The Green by kyles
+  (451946). Crowd walla: hobonski (703644), brunoboselli (634880), kyles
+  (405308), moxobna (46310), Breviceps (465699), florianreichelt (451733).
+  Brand venues: CHallSmith (870512), cynthia_1968 (342638), martian
+  (194636), kyles (637625), BageBoy (402845), evsecrets (332271),
+  rocketchicken (421858), Elizabethmoimane (766036), nicotep (745877).
+  Engines: amthomas101 (175836), lmbubec (119455), brucehep (724078),
+  TheNashvilleJason (420464), JPBILLINGSLEYJR (484486), bikesnbassboi
+  (540398), lauramellis (263111), Ryding (110130).
 
 Nothing is ripped from another game, film or brand, and nothing carries a
 logo. No sound in the set is a voice saying words in any language: the game

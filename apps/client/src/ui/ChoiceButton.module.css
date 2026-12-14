@@ -8,26 +8,15 @@
  */
 
 .choice {
+  composes: row from './family.module.css';
   position: relative;
   display: grid;
   grid-template-columns: auto 1fr;
   align-items: center;
   gap: var(--s-3);
   width: 100%;
-  min-height: 48px;
   padding: var(--s-2) var(--s-4) var(--s-2) var(--s-2);
   text-align: left;
-  border: var(--outline-w) solid var(--c-night-edge);
-  border-radius: var(--radius-key);
-  background: var(--c-night-lift);
-  color: var(--c-cream);
-  box-shadow:
-    0 var(--lip-h) 0 var(--c-night-deep),
-    var(--shadow-ambient);
-  transition:
-    transform var(--dur-fast) var(--ease),
-    border-color var(--dur-fast) var(--ease),
-    box-shadow var(--dur-fast) var(--ease);
 }
 
 .choice::before {
@@ -39,32 +28,6 @@
   background: var(--sheen);
   opacity: 0.35;
   pointer-events: none;
-}
-
-@media (hover: hover) {
-  .choice:hover:not(:disabled) {
-    border-color: var(--c-gold);
-    transform: translateY(-1px);
-  }
-}
-
-.choice:active:not(:disabled) {
-  transform: translateY(var(--lip-h));
-  box-shadow:
-    0 0 0 var(--c-night-deep),
-    var(--shadow-press);
-}
-
-.choice:focus-visible {
-  box-shadow:
-    0 var(--lip-h) 0 var(--c-night-deep),
-    var(--focus-ring);
-}
-
-.choice:disabled {
-  cursor: not-allowed;
-  opacity: 0.55;
-  filter: grayscale(0.5);
 }
 
 .key {

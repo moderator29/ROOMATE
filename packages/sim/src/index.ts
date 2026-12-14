@@ -75,3 +75,4 @@ export * from './copilot/index.js';
 export * from './streak/daily.js';
 export * from './story/finding.js';
 export * from './ai/place/placement.js';
+export * from './stay/index.js';

@@ -12,7 +12,14 @@
 import { Suspense, useEffect, useRef, useState } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { NeutralToneMapping } from 'three';
-import { ArrowLeft, ArrowRight, Award, ChevronsDown, PersonStanding, Wind } from 'lucide-react';
+import {
+  ArrowLeft,
+  ArrowRight,
+  Award,
+  ChevronsDown,
+  PersonStanding,
+  Wind,
+} from '../../ui/icons/index.ts';
 import { ACTIVITY_COPY, LIGHTING, type CharacterId } from '@roomate/content';
 import {
   NO_INPUT,

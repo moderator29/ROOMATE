@@ -8,6 +8,7 @@
  */
 
 .prompt {
+  composes: control primary from '../../ui/family.module.css';
   position: absolute;
   right: calc(var(--safe-right) + var(--s-4) + var(--bar-key) + var(--s-2));
   bottom: calc(var(--safe-bottom) + var(--s-4) + var(--lip-h));
@@ -16,45 +17,15 @@
   gap: var(--s-2);
   align-items: center;
   max-width: min(260px, 64vw);
-  min-height: var(--touch-min);
   padding: var(--s-2) var(--s-4);
-  border: var(--outline-w) solid var(--c-gold-deep);
-  border-radius: var(--radius-pill);
-  background-color: var(--c-gold);
-  background-image: var(--sheen);
-  box-shadow: var(--shadow-card);
-  color: var(--c-gold-ink);
-  font-family: var(--font-display);
   font-size: var(--t-body);
-  font-weight: 700;
   text-align: left;
-  cursor: pointer;
-  transition:
-    transform var(--dur-fast) var(--ease),
-    box-shadow var(--dur-fast) var(--ease),
-    background-color var(--dur-fast) var(--ease);
   animation: counterRise var(--dur-base) var(--ease) backwards;
-}
-
-.prompt:hover {
-  background-color: color-mix(in srgb, var(--c-gold) 88%, var(--c-cream));
-}
-
-.prompt:active {
-  transform: translateY(2px);
-  box-shadow: var(--shadow-press);
 }
 
 /* A shut counter is not gold. It is quiet, and it carries the hour. */
 .shut {
-  border-color: var(--c-night-line);
-  background-color: var(--c-night-lift);
-  background-image: none;
-  color: var(--c-cream-soft);
-}
-
-.shut:hover {
-  background-color: var(--c-night-lift);
+  composes: shut from '../../ui/family.module.css';
 }
 
 :global(html[data-stick='right']) .prompt {
@@ -108,9 +79,5 @@
 @media (prefers-reduced-motion: reduce) {
   .prompt {
     animation: none;
-  }
-
-  .prompt:active {
-    transform: none;
   }
 }

@@ -1,11 +1,14 @@
 import { describe, expect, it } from 'vitest';
+import { STEPS } from '@roomate/content';
 import { stepFor } from './feet.ts';
 
 describe('footsteps by footwear', () => {
   it('is a bare paw by default, never a shoe', () => {
-    for (const surface of ['board', 'tile', 'rug'] as const) {
-      expect(stepFor('none', surface, false).sound).toBe('stepBare');
-    }
+    expect(stepFor('none', 'board', false).sound).toBe('padBoard');
+    expect(stepFor('none', 'tile', false).sound).toBe('padTile');
+    expect(stepFor('none', 'rug', false).sound).toBe('padRug');
+    expect(stepFor('none', 'paving', false).sound).toBe('padStone');
+    expect(stepFor('none', 'grass', false).sound).toBe('padGrass');
   });
 
   it('uses the hard-soled steps only for shoes', () => {
@@ -15,8 +18,7 @@ describe('footsteps by footwear', () => {
     expect(stepFor('sandals', 'tile', false).sound).toBe('stepSlipper');
   });
 
-  it('is quieter on a rug and in socks, and louder at a run', () => {
-    expect(stepFor('none', 'rug', false).gain).toBeLessThan(stepFor('none', 'board', false).gain);
+  it('is quieter in socks, and louder at a run', () => {
     expect(stepFor('socks', 'board', false).gain).toBeLessThan(
       stepFor('none', 'board', false).gain,
     );
@@ -27,17 +29,20 @@ describe('footsteps by footwear', () => {
 });
 
 describe('the steps table', () => {
-  it('falls back to the nearest surface, never to silence', () => {
-    // Shoes have no paving cell: the tile step plays.
+  it('fills every cell, so no foot on any surface needs a fallback', () => {
+    for (const row of Object.values(STEPS)) {
+      for (const surface of ['board', 'tile', 'rug', 'paving', 'tarmac', 'grass'] as const) {
+        expect(row[surface], surface).toBeDefined();
+      }
+    }
+    // Out of doors, shoes on paving are the hard step, a shade duller.
     expect(stepFor('shoes', 'paving', false).sound).toBe('stepTileWalk');
-    // Nothing has grass yet: a rug's soft step plays.
-    expect(stepFor('slippers', 'grass', false).sound).toBe('stepSlipper');
-    expect(stepFor('none', 'grass', false).gain).toBeLessThan(stepFor('none', 'board', false).gain);
+    expect(stepFor('slippers', 'grass', false).sound).toBe('padGrass');
   });
 
   it('has a step for every kind of feet on every surface', () => {
     for (const feet of ['none', 'socks', 'slippers', 'sandals', 'shoes'] as const) {
-      for (const surface of ['board', 'tile', 'rug', 'paving', 'grass'] as const) {
+      for (const surface of ['board', 'tile', 'rug', 'paving', 'tarmac', 'grass'] as const) {
         const step = stepFor(feet, surface, false);
         expect(step.gain, `${feet} on ${surface}`).toBeGreaterThan(0);
       }

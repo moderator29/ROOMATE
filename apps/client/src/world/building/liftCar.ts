@@ -2,7 +2,7 @@
  * What the lift's panel offers from the floor the raccoon is standing on.
  *
  * Pure, and tested on its own: the panel is a list of rows, each row is a
- * floor of Number 14, and every row is in exactly one of three states — the
+ * floor of the building (Number 14, or the Overnight), and every row is in exactly one of three states — the
  * floor you are on, a floor the car will take you to, or a floor it will
  * not, with the reason it will not. There is no fourth state and there is no
  * row without an answer, which is the whole point: CLAUDE.md §6 forbids a
@@ -13,7 +13,7 @@
  * which ones this car can reach from here, and the join is this function.
  */
 
-import { LIFT_COPY, NUMBER_14_STOPS, type LiftStopDef, type PortalDef } from '@roomate/content';
+import { LIFT_COPY, liftPlateAt, type LiftStopDef, type PortalDef } from '@roomate/content';
 import type { LiftShaft } from '@roomate/world';
 
 export type LiftRowState = 'here' | 'open' | 'shut';
@@ -29,8 +29,8 @@ export interface LiftRow {
 
 /**
  * The plate, top floor first, for a raccoon standing at `place` with these
- * portals in reach. `stops` is the building's plate: Number 14's by default,
- * or `shaftPlate` of any kit building's lift.
+ * portals in reach. `stops` is the building's plate: by default the plate of
+ * the building the raccoon is in, or `shaftPlate` of any kit building's lift.
  *
  * `portals` is every portal on the lift the raccoon is standing at, so a
  * floor is reachable exactly when one of them goes there. A floor the plate
@@ -40,7 +40,7 @@ export interface LiftRow {
 export function liftRows(
   place: string,
   portals: readonly PortalDef[],
-  stops: readonly LiftStopDef[] = NUMBER_14_STOPS,
+  stops: readonly LiftStopDef[] = liftPlateAt(place),
 ): readonly LiftRow[] {
   const rides = portals.filter((portal) => portal.kind === 'lift');
   return stops.map((stop) => {

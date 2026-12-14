@@ -22,7 +22,7 @@ import {
   Trophy,
   Users,
   Utensils,
-} from 'lucide-react';
+} from '../icons/index.ts';
 import {
   ActionTag,
   AlertCard,

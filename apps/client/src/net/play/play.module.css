@@ -115,16 +115,7 @@
 }
 
 .chipButton {
-  cursor: pointer;
-  transition:
-    transform var(--dur-fast) var(--ease),
-    box-shadow var(--dur-fast) var(--ease);
-}
-
-@media (hover: hover) {
-  .chipButton:hover {
-    background: var(--hud-glass-press);
-  }
+  composes: chip chipPressable from '../../ui/family.module.css';
 }
 
 /* Drawn at `--key`, pressed at 44 (design system v2). */

@@ -8,7 +8,7 @@
  * is told why rather than left guessing.
  */
 
-import { ShoppingBasket, Clock } from 'lucide-react';
+import { ShoppingBasket, Clock } from '../../ui/icons/index.ts';
 import { clockLabel, type VenueDef } from '@roomate/content';
 import { isOpenAt } from '@roomate/world';
 import type { SimClock } from '@roomate/sim';

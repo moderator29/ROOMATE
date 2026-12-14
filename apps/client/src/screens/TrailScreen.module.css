@@ -47,16 +47,13 @@
 }
 
 .line {
+  composes: row from '../ui/family.module.css';
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   gap: var(--s-3);
   width: 100%;
-  min-height: var(--touch-min);
   padding: var(--s-2) var(--s-3);
-  border: 0;
-  border-radius: var(--radius-s);
-  background: transparent;
   text-align: left;
   cursor: pointer;
   transition: background var(--dur-fast) var(--ease);

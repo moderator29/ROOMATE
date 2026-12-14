@@ -1,10 +1,9 @@
 /**
  * Lane 35's icons, through one door.
  *
- * Every Lucide glyph the shell, settings and character screens draw is
- * re-exported here, so the move to Lane 25's icon family (`ui/icons`, which
- * snaps size and stroke to the family's scale) is this one file: point the
- * export below at `../ui/icons/index.ts` and nothing that imports it changes.
+ * Every glyph the shell, settings and character screens draw is re-exported
+ * here from Lane 25's icon family (`ui/icons`, which snaps size and stroke
+ * to the family's scale).
  */
 export {
   Archive,
@@ -105,5 +104,5 @@ export {
   Volume2,
   Wrench,
   X,
-} from 'lucide-react';
-export type { LucideIcon } from 'lucide-react';
+} from '../ui/icons/index.ts';
+export type { IconComponent as LucideIcon } from '../ui/icons/index.ts';

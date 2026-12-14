@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { UserRound } from 'lucide-react';
+import { UserRound } from '../ui/icons/index.ts';
 import { t } from '@roomate/content';
 import { Button, LoadingState, Panel } from '../ui/index.ts';
 import { AccountCard } from './AccountCard.tsx';

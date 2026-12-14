@@ -5,7 +5,7 @@
  * (gold, the one important action) and a new group.
  */
 
-import { BellOff, Home, MessageSquarePlus, UsersRound } from 'lucide-react';
+import { BellOff, Home, MessageSquarePlus, UsersRound } from '../../ui/icons/index.ts';
 import { t } from '@roomate/content';
 import { lastMessage, unreadIn, type PhoneThread } from '@roomate/sim';
 import { cx } from '../../ui/cx.ts';

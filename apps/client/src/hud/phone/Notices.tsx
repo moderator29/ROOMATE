@@ -4,7 +4,7 @@
  */
 
 import { useEffect } from 'react';
-import { Coins, Flame, MessageSquare, UserPlus } from 'lucide-react';
+import { Coins, Flame, MessageSquare, UserPlus } from '../../ui/icons/index.ts';
 import { t } from '@roomate/content';
 import { useNotices, type NoticeKind } from '../../state/notices.ts';
 import { messageTime } from './when.ts';

@@ -5,7 +5,7 @@
  */
 
 import { useState } from 'react';
-import { Inbox } from 'lucide-react';
+import { Inbox } from '../../ui/icons/index.ts';
 import { TICKET_KINDS, t, type TicketKind, type TicketStatus } from '@roomate/content';
 import { Badge, Chip, EmptyState, Panel, SegmentedControl } from '../../ui/index.ts';
 import { fetchQueue, type QueueTicket, type StaffMe } from '../../lib/staff.ts';

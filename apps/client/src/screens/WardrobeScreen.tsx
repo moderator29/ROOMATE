@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { ScreenSheet } from '../shell/ScreenSheet.tsx';
-import { Shirt, X } from '../shell/icons.ts';
+import { Shirt, X } from '../ui/icons/index.ts';
 import {
   SLOT_EMPTY,
   SLOT_LABEL,

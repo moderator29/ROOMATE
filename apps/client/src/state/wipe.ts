@@ -36,6 +36,7 @@ import { useMend } from './mend.ts';
 import { useOutfits } from './outfits.ts';
 import { useGarage } from './garage.ts';
 import { useHelp } from './help.ts';
+import { useStay } from './stay.ts';
 import { usePhone } from './phone.ts';
 import { usePhoneBook } from './phoneBook.ts';
 import { useNosy } from './nosy.ts';
@@ -63,6 +64,7 @@ export function wipeSave(): void {
   useStorySave.getState().reset();
   useMend.getState().reset();
   useFlight.getState().reset();
+  useStay.getState().reset();
   useFlatSave.getState().reset();
   useHelp.getState().reset();
   useCloudSave.getState().reset();

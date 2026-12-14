@@ -13,7 +13,7 @@
 import type { AudioLevelName } from '../audio.js';
 import type { Footwear } from '../footwear.js';
 
-export type StepSurface = 'board' | 'tile' | 'rug' | 'paving' | 'grass';
+export type StepSurface = 'board' | 'tile' | 'rug' | 'paving' | 'tarmac' | 'grass';
 
 export interface StepCell {
   readonly walk: AudioLevelName;
@@ -31,12 +31,17 @@ export const STEP_SURFACE_FALLBACK: Readonly<Record<StepSurface, StepSurface>> =
   tile: 'board',
   rug: 'board',
   paving: 'tile',
+  tarmac: 'paving',
   grass: 'rug',
 };
 
-const bare = (gain: number, rate: number): StepCell => ({
-  walk: 'stepBare',
-  run: 'stepBare',
+/**
+ * A bare foot is a pad (Lane 29's recordings, three takes each): softer than
+ * a shoe, and a run is the same pad landing harder rather than a second take.
+ */
+const pad = (sound: AudioLevelName, gain: number, rate: number): StepCell => ({
+  walk: sound,
+  run: sound,
   gain,
   rate,
   runGain: 1.25,
@@ -50,21 +55,50 @@ const slipper = (gain: number, rate: number): StepCell => ({
 });
 
 /** The default foot on the default floor: where every fallback ends. */
-export const STEP_DEFAULT: StepCell = bare(1, 1);
+export const STEP_DEFAULT: StepCell = pad('padBoard', 1, 1);
 
 export const STEPS: Readonly<Record<Footwear, Partial<Record<StepSurface, StepCell>>>> = {
   none: {
     board: STEP_DEFAULT,
-    tile: bare(1.05, 1.12),
-    rug: bare(0.55, 0.9),
-    paving: bare(1, 1.05),
+    tile: pad('padTile', 1, 1),
+    rug: pad('padRug', 1, 1),
+    paving: pad('padStone', 1, 1),
+    // The road: the paving pad, a shade duller.
+    tarmac: pad('padStone', 0.85, 0.9),
+    grass: pad('padGrass', 1, 1),
   },
-  socks: { board: bare(0.8, 0.98), tile: bare(0.84, 1.08), rug: bare(0.45, 0.9) },
-  slippers: { board: slipper(1, 1), tile: slipper(1.05, 1.1), rug: slipper(0.55, 0.9) },
-  sandals: { board: slipper(1.1, 1.05), tile: slipper(1.15, 1.15), rug: slipper(0.6, 0.95) },
+  // Socks: the same pad, duller and quieter.
+  socks: {
+    board: pad('padBoard', 0.75, 0.95),
+    tile: pad('padTile', 0.75, 0.95),
+    rug: pad('padRug', 0.7, 0.95),
+    paving: pad('padStone', 0.75, 0.95),
+    tarmac: pad('padStone', 0.65, 0.86),
+    grass: pad('padGrass', 0.75, 0.95),
+  },
+  slippers: {
+    board: slipper(1, 1),
+    tile: slipper(1.05, 1.1),
+    rug: slipper(0.55, 0.9),
+    paving: slipper(1.05, 1.05),
+    tarmac: slipper(0.95, 0.95),
+    grass: pad('padGrass', 0.85, 1),
+  },
+  // Sandals: a soft sole with a light slap, brighter than a slipper.
+  sandals: {
+    board: slipper(1.1, 1.05),
+    tile: slipper(1.15, 1.15),
+    rug: slipper(0.6, 0.95),
+    paving: slipper(1.15, 1.1),
+    tarmac: slipper(1.05, 1),
+    grass: pad('padGrass', 0.9, 1.05),
+  },
   shoes: {
     board: { walk: 'stepWalk', run: 'stepRun', gain: 1, rate: 1 },
     tile: { walk: 'stepTileWalk', run: 'stepTileRun', gain: 1, rate: 1 },
     rug: { walk: 'stepRugWalk', run: 'stepRugRun', gain: 1, rate: 1 },
+    paving: { walk: 'stepTileWalk', run: 'stepTileRun', gain: 1, rate: 0.94 },
+    tarmac: { walk: 'stepWalk', run: 'stepRun', gain: 1, rate: 1 },
+    grass: { walk: 'stepRugWalk', run: 'stepRugRun', gain: 0.9, rate: 0.9 },
   },
 };

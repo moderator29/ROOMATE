@@ -15,23 +15,28 @@
  */
 
 import type { ChipIconId } from '@roomate/content';
+import { familyStroke, snapIconSize } from './icons/family.tsx';
 
 export interface ChipIconProps {
   readonly icon: ChipIconId;
   readonly size?: number;
 }
 
-export function ChipIcon({ icon, size = 20 }: ChipIconProps): React.JSX.Element {
+export function ChipIcon({ icon, size = 18 }: ChipIconProps): React.JSX.Element {
+  /* Our own glyphs are members of the icon family (IDENTITY.md §2): the same
+     grid, the same size scale and the same optical stroke as the Lucide set. */
+  const step = snapIconSize(size);
   return (
     <svg
       viewBox="0 0 24 24"
-      width={size}
-      height={size}
+      width={step}
+      height={step}
+      data-icon="family"
       aria-hidden
       focusable="false"
       fill="none"
       stroke="currentColor"
-      strokeWidth="1.9"
+      strokeWidth={familyStroke(step)}
       strokeLinecap="round"
       strokeLinejoin="round"
     >

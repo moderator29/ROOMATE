@@ -1611,6 +1611,11 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
       state.needs = applyNeedDeltas(state.needs, reward.needDeltas);
       push();
     },
+    awayNeeds: (deltas) => {
+      if (Object.keys(deltas).length === 0) return;
+      state.needs = applyNeedDeltas(state.needs, deltas);
+      push();
+    },
     cancelAction: () => {
       clearApproach();
       state.action = null;

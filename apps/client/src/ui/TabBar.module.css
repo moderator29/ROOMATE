@@ -15,6 +15,7 @@
 }
 
 .tab {
+  composes: control ghost from './family.module.css';
   flex: 1 1 0;
   display: flex;
   flex-direction: column;
@@ -22,32 +23,7 @@
   justify-content: center;
   gap: 2px;
   min-width: 0;
-  min-height: 48px;
   padding: var(--s-2) var(--s-1);
-  border: var(--outline-w) solid transparent;
-  border-radius: var(--radius-m);
-  background: color-mix(in srgb, var(--c-night-deep) 88%, transparent);
-  color: var(--c-cream-soft);
-  transition:
-    background var(--dur-fast) var(--ease),
-    color var(--dur-fast) var(--ease),
-    transform var(--dur-fast) var(--ease),
-    box-shadow var(--dur-fast) var(--ease);
-}
-
-@media (hover: hover) {
-  .tab:hover:not(.active) {
-    color: var(--c-cream);
-    background: var(--c-night-lift);
-  }
-}
-
-.tab:active {
-  transform: translateY(2px);
-}
-
-.tab:focus-visible {
-  box-shadow: var(--focus-ring);
 }
 
 /*
@@ -143,9 +119,6 @@
 
 /* The lift under the icon is a bottom-bar flourish; sideways it only shifts
    the label's baseline out of line with its neighbours. */
-.rail .active .icon {
-  transform: none;
-}
 
 /*
  * The rail on a short screen: a phone held sideways. The laptop rail above

@@ -15,7 +15,7 @@
  */
 
 import { useState } from 'react';
-import { Check, Pencil, Shirt, Trash2 } from 'lucide-react';
+import { Check, Pencil, Shirt, Trash2 } from '../../ui/icons/index.ts';
 import { OUTFIT_TUNING, buyable, formatList, formatNumber, outfitText } from '@roomate/content';
 import { outfitFit } from '@roomate/sim';
 import {

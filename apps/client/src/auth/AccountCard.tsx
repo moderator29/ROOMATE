@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { ArrowLeft, MailCheck, ShieldCheck } from 'lucide-react';
+import { ArrowLeft, MailCheck, ShieldCheck } from '../ui/icons/index.ts';
 import { t } from '@roomate/content';
 import { Button, Wordmark, cx } from '../ui/index.ts';
 import { useDismissable } from '../ui/useDismissable.ts';

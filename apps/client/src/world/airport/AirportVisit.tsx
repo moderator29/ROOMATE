@@ -10,7 +10,7 @@
  */
 
 import { useEffect, useState } from 'react';
-import { PlaneTakeoff, ScanLine, Ticket as TicketIcon } from 'lucide-react';
+import { PlaneTakeoff, ScanLine, Ticket as TicketIcon } from '../../ui/icons/index.ts';
 import { AIRPORT_FLIGHT_COPY, AIRPORT_GATES, clockLabel } from '@roomate/content';
 import { groupCalledAt, simMinute, type SimClock, type Ticket } from '@roomate/sim';
 import { Sheet, tap } from '../../ui/index.ts';

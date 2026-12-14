@@ -1,0 +1,48 @@
+/* The activity harness's own shell. A developer tool, not a game screen. */
+
+.activity-harness {
+  position: fixed;
+  inset: 0;
+  background: #0c1422;
+}
+
+.activity-harness canvas {
+  display: block;
+  touch-action: none;
+}
+
+.activity-harness__panel {
+  position: absolute;
+  top: max(10px, env(safe-area-inset-top));
+  left: max(10px, env(safe-area-inset-left));
+  max-width: 240px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgb(0 0 0 / 62%);
+  color: #f4f2e9;
+  font:
+    14px/1.35 system-ui,
+    sans-serif;
+}
+
+.activity-harness__title {
+  margin: 0 0 6px;
+  font-size: 15px;
+}
+
+.activity-harness__stats {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+}
+
+.activity-harness__stats > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.activity-harness__stats dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}

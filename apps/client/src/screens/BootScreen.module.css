@@ -42,7 +42,7 @@
 .mark {
   width: min(300px, 70vw);
   filter: drop-shadow(0 12px 24px color-mix(in srgb, var(--c-scrim-deep) 70%, transparent));
-  animation: rise var(--dur-slower) var(--ease) backwards;
+  animation: rise var(--motion-reveal) var(--ease-enter) backwards;
 }
 
 .mark svg {
@@ -60,7 +60,7 @@
   text-transform: uppercase;
   color: color-mix(in srgb, var(--c-cream) 78%, transparent);
   text-align: center;
-  animation: rise var(--dur-slower) var(--ease) calc(var(--stagger) * 3) backwards;
+  animation: rise var(--motion-reveal) var(--ease-enter) calc(var(--motion-stagger) * 3) backwards;
 }
 
 /* A hairline rule, not a bar: the progress is information, not a toy. */
@@ -71,7 +71,7 @@
   border-radius: 2px;
   background: color-mix(in srgb, var(--c-cream) 14%, transparent);
   overflow: hidden;
-  animation: rise var(--dur-slower) var(--ease) calc(var(--stagger) * 5) backwards;
+  animation: rise var(--motion-reveal) var(--ease-enter) calc(var(--motion-stagger) * 5) backwards;
 }
 
 .fill {
@@ -90,7 +90,7 @@
   gap: var(--s-3);
   width: 100%;
   margin-top: var(--s-2);
-  animation: rise var(--dur-slower) var(--ease) calc(var(--stagger) * 6) backwards;
+  animation: rise var(--motion-reveal) var(--ease-enter) calc(var(--motion-stagger) * 6) backwards;
 }
 
 .label {
@@ -117,7 +117,7 @@
   text-align: center;
   /* Two lines of room, so a longer line never nudges the bar up the screen. */
   min-height: 2.6em;
-  animation: swap var(--dur-slow) var(--ease);
+  animation: swap var(--motion-enter) var(--ease-enter);
 }
 
 @keyframes rise {

@@ -11,7 +11,31 @@
  * sit side by side while a row is being rebuilt.
  */
 
-import { test, expect, type Page } from '@playwright/test';
+import { test, expect, type Browser, type Page } from '@playwright/test';
+
+/**
+ * Shots are JPEG at quality 72 and never wider than 1280 px (the coordinator's
+ * ruling of 14 December: PNG sets ran to 85 MB). Each shot opens its own
+ * context with a pixel ratio that fits the viewport inside that width.
+ */
+const MAX_SHOT_WIDTH = 1280;
+const JPEG_QUALITY = 72;
+
+async function shotPage(
+  browser: Browser,
+  view: { readonly width: number; readonly height: number },
+): Promise<Page> {
+  const context = await browser.newContext({
+    viewport: view,
+    deviceScaleFactor: Math.min(2, MAX_SHOT_WIDTH / view.width),
+    hasTouch: Math.min(view.width, view.height) < 500,
+  });
+  return context.newPage();
+}
+
+async function save(page: Page, path: string): Promise<void> {
+  await page.screenshot({ path, type: 'jpeg', quality: JPEG_QUALITY });
+}
 
 const SET = process.env['LANE35_SET'] ?? 'after';
 const ONLY = process.env['LANE35_ONLY'];
@@ -77,13 +101,14 @@ const SHOTS: readonly Shot[] = [
 ];
 
 for (const shot of SHOTS) {
-  test(`lane35 ${shot.name}`, async ({ page }, info) => {
+  test(`lane35 ${shot.name}`, async ({ browser, viewport }, info) => {
     test.skip(ONLY !== undefined && !ONLY.split(',').includes(shot.name), 'not asked for');
-    const view = page.viewportSize();
+    const view = viewport;
     if (!view) throw new Error('This spec needs a fixed viewport.');
     const upright = view.height > view.width;
     test.skip(upright, 'upright is only for the rotate card');
     test.setTimeout(90_000);
+    const page = await shotPage(browser, view);
     if (shot.night === true) {
       /* A saved flat at 23:00 on day 3: the world behind the sheet is night. */
       const flat = JSON.stringify({
@@ -110,22 +135,26 @@ for (const shot of SHOTS) {
     await expect(page.locator('body')).toBeVisible();
     if (shot.before) await shot.before(page);
     await page.waitForTimeout(shot.settle ?? 800);
-    await page.screenshot({
-      path: `docs/screens/lane35/${SET}/${shot.name}-${String(view.width)}x${String(view.height)}.png`,
-    });
+    await save(
+      page,
+      `docs/screens/lane35/${SET}/${shot.name}-${String(view.width)}x${String(view.height)}.jpg`,
+    );
+    await page.context().close();
     info.annotations.push({ type: 'frame', description: shot.name });
   });
 }
 
-test('lane35 rotate card, upright', async ({ page }) => {
-  const view = page.viewportSize();
+test('lane35 rotate card, upright', async ({ browser, viewport }) => {
+  const view = viewport;
   if (!view) throw new Error('This spec needs a fixed viewport.');
   test.skip(view.height < view.width, 'the rotate card is the upright shot');
   test.skip(ONLY !== undefined && !ONLY.split(',').includes('rotate'), 'not asked for');
+  const page = await shotPage(browser, view);
   await page.addInitScript(
     `window.localStorage.setItem('roomate.profile.v2', ${JSON.stringify(RETURNING)})`,
   );
   await page.goto('/#home');
   await page.waitForTimeout(1200);
-  await page.screenshot({ path: `docs/screens/lane35/${SET}/rotate-390x844.jpg` });
+  await save(page, `docs/screens/lane35/${SET}/rotate-390x844.jpg`);
+  await page.context().close();
 });

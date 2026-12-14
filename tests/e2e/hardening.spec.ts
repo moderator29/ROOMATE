@@ -54,13 +54,11 @@ test('a brand new player walks the whole flow', async ({ page }) => {
   // And the creator is still there, one tap from the title screen.
   await page.goto('/#create');
   await expect(page.getByTestId('create-screen')).toBeVisible();
+  /* The creator is one panel since 9 December: cast, personality and build
+   * are steppers beside the raccoon, not steps behind a Next key. */
   await page.getByTestId('pedestal-freeloader').click();
-  await page.getByTestId('next-step').click(); // personality
-  await page.getByTestId('personality-messy').click();
-  await page.getByTestId('next-step').click(); // build
-  await expect(page.getByTestId('build-height')).toBeVisible();
-  await expect(page.getByTestId('build-girth')).toBeVisible();
-  await page.getByTestId('next-step').click(); // name
+  await page.getByTestId('personality-stepper-on').click();
+  await expect(page.getByTestId('build-stepper')).toBeVisible();
   await page.getByTestId('name-field').fill('Scrapper');
   await page.getByTestId('start-button').click();
   await expect(page.getByTestId('flat-screen')).toBeVisible({ timeout: 60_000 });
@@ -104,9 +102,6 @@ test('doing it wrong on purpose never leaves a blank screen', async ({ page }) =
 
   // Names that should be refused, and one that should pass.
   await page.goto('/#create');
-  await page.getByTestId('next-step').click();
-  await page.getByTestId('next-step').click();
-  await page.getByTestId('next-step').click();
   const field = page.getByTestId('name-field');
   const start = page.getByTestId('start-button');
   for (const bad of ['A', '   ', '🦝🦝', '....']) {

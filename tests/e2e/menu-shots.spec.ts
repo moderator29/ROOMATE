@@ -42,7 +42,8 @@ test.describe('the main menu', () => {
     await openMenu(page);
 
     const play = page.getByTestId('menu-play');
-    const create = page.getByTestId('menu-create');
+    /* A player with a raccoon is offered their look, a new one the creator. */
+    const create = page.getByTestId('menu-wardrobe').or(page.getByTestId('menu-create'));
     await expect(play).toBeVisible();
     await expect(create).toBeVisible();
 
@@ -57,8 +58,12 @@ test.describe('the main menu', () => {
     /* And every row under it carries the same weight as every other, so
      * nothing competes with the gold one. */
     const heights: number[] = [];
-    for (const id of ['menu-create', 'menu-settings', 'menu-leaderboard']) {
-      const box = await page.getByTestId(id).boundingBox();
+    for (const row of [
+      create,
+      page.getByTestId('menu-settings'),
+      page.getByTestId('menu-leaderboard'),
+    ]) {
+      const box = await row.boundingBox();
       heights.push(box?.height ?? 0);
     }
     /* Within a few pixels: a title that wraps to two lines on one row and

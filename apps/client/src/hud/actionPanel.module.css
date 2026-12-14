@@ -22,10 +22,10 @@
   gap: 0;
   width: min(272px, 70vw);
   padding: var(--s-1);
-  border: var(--outline-w) solid var(--c-ink);
+  border: 1px solid var(--id-line);
   border-radius: var(--radius-l);
   background: color-mix(in srgb, var(--c-night-deep) 94%, transparent);
-  box-shadow: var(--shadow-card);
+  box-shadow: var(--id-shadow);
   animation: panelIn var(--dur-base) var(--ease);
   text-align: left;
 }
@@ -39,7 +39,7 @@
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--c-cream-soft);
+  color: var(--id-text-soft);
   opacity: 0.75;
 }
 
@@ -49,7 +49,7 @@
   font-family: var(--font-text);
   font-size: var(--t-small);
   line-height: var(--lh-body);
-  color: var(--c-cream-soft);
+  color: var(--id-text-soft);
 }
 
 /* --- a row -------------------------------------------------------------- */
@@ -72,17 +72,13 @@
 }
 
 .row {
+  composes: row from '../ui/family.module.css';
   display: grid;
   grid-template-columns: auto 1fr auto;
   align-items: center;
   gap: var(--s-2);
   width: 100%;
-  min-height: var(--touch-min);
   padding: var(--s-1) var(--s-2);
-  border: 0;
-  border-radius: calc(var(--radius-l) - var(--s-1));
-  background: transparent;
-  color: var(--c-cream);
   text-align: left;
   font: inherit;
 }
@@ -96,18 +92,17 @@
 
 @media (hover: hover) {
   .ready:hover:not(:disabled) {
-    background: var(--c-night-lift);
+    background: var(--id-glass);
   }
 }
 
 .ready:active:not(:disabled) {
-  background: var(--c-night-lift);
+  background: var(--id-glass);
   transform: translateY(1px);
 }
 
 .ready:focus-visible,
-.moreRow:focus-visible,
-.stop:focus-visible {
+.moreRow:focus-visible {
   outline: 3px solid var(--c-gold);
   outline-offset: -2px;
 }
@@ -118,9 +113,9 @@
   width: 34px;
   height: 34px;
   border-radius: 50%;
-  border: var(--outline-w) solid var(--c-ink);
-  background: var(--c-night-lift);
-  color: var(--c-cream);
+  border: 1px solid var(--id-line);
+  background: var(--id-glass);
+  color: var(--id-text);
 }
 
 /* The one gold on the screen: the row a thumb lands on. */
@@ -154,7 +149,7 @@
   font-family: var(--font-text);
   font-size: var(--t-small);
   font-weight: 600;
-  color: var(--c-cream-soft);
+  color: var(--id-text-soft);
   line-height: 1.2;
 }
 
@@ -170,8 +165,8 @@
   padding: 0 6px;
   white-space: nowrap;
   border-radius: var(--radius-pill);
-  background: var(--c-night-lift);
-  color: var(--c-cream-soft);
+  background: var(--id-glass);
+  color: var(--id-text-soft);
   font-size: var(--t-small);
   font-weight: 700;
 }
@@ -181,19 +176,19 @@
   font-family: var(--font-text);
   font-size: var(--t-small);
   font-weight: 700;
-  color: var(--c-cream-soft);
+  color: var(--id-text-soft);
   white-space: nowrap;
 }
 
 /* --- a verb that cannot be taken right now ------------------------------ */
 
 .refused .label {
-  color: var(--c-cream-soft);
+  color: var(--id-text-soft);
 }
 
 .refused .tile {
-  background: var(--c-night);
-  color: var(--c-cream-soft);
+  background: var(--id-glass);
+  color: var(--id-text-soft);
 }
 
 /*
@@ -233,29 +228,11 @@
 }
 
 .stop {
+  composes: iconKey from '../ui/family.module.css';
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  min-height: 34px;
-  padding: 0 var(--s-2);
-  border: var(--outline-w) solid var(--c-ink);
-  border-radius: var(--radius-pill);
-  background: var(--c-night-lift);
-  color: var(--c-cream);
-  font-family: var(--font-display);
   font-size: var(--t-small);
-  font-weight: 800;
-  cursor: pointer;
-}
-
-@media (hover: hover) {
-  .stop:hover {
-    background: var(--c-night-edge);
-  }
-}
-
-.stop:active {
-  transform: translateY(1px);
 }
 
 /* --- More --------------------------------------------------------------- */
@@ -266,34 +243,11 @@
  * one rung deep on a phone held sideways.
  */
 .moreKey {
+  composes: iconKey from '../ui/family.module.css';
   display: grid;
   grid-auto-flow: column;
   align-items: center;
   gap: 2px;
-  min-width: var(--touch-min);
-  min-height: var(--touch-min);
-  padding: 0 var(--s-1);
-  border: var(--outline-w) solid var(--c-ink);
-  border-radius: var(--radius-pill);
-  background: var(--c-night-lift);
-  color: var(--c-cream);
-  cursor: pointer;
-  transition: background-color var(--dur-fast) var(--ease);
-}
-
-@media (hover: hover) {
-  .moreKey:hover {
-    background: var(--c-night-edge);
-  }
-}
-
-.moreKey:active {
-  transform: translateY(1px);
-}
-
-.moreKey:focus-visible {
-  outline: 3px solid var(--c-gold);
-  outline-offset: 2px;
 }
 
 .moreCount {
@@ -309,12 +263,12 @@
 
 @media (hover: hover) {
   .moreRow:hover {
-    background: var(--c-night-lift);
+    background: var(--id-glass);
   }
 }
 
 .moreRow:active {
-  background: var(--c-night-lift);
+  background: var(--id-glass);
 }
 
 /* Inside the More sheet the rows sit on the sheet's own surface. */
@@ -324,8 +278,8 @@
 }
 
 .sheetList .row {
-  background: var(--c-night-deep);
-  border: var(--outline-w) solid var(--c-ink);
+  background: var(--id-glass);
+  border: 1px solid var(--id-line);
   border-radius: var(--radius-m);
 }
 

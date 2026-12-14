@@ -19,7 +19,9 @@
   grid-row: span 2;
   display: grid;
   place-items: center;
-  color: var(--need-colour);
+  /* Quiet while the need is fine (the quality bar, 14 December): colour is
+     kept for meaning, so it arrives with trouble — amber, then coral. */
+  color: var(--c-cream-soft);
 }
 
 .label {
@@ -28,7 +30,7 @@
   gap: var(--s-1);
   font-size: var(--t-small);
   font-weight: 700;
-  color: var(--c-cream);
+  color: var(--id-text);
   line-height: 1;
 }
 
@@ -54,7 +56,7 @@
   position: relative;
   height: 100%;
   border-radius: var(--radius-pill);
-  background: var(--need-colour);
+  background: color-mix(in srgb, var(--c-cream) 72%, transparent);
   transition: width var(--dur-slow) var(--ease);
 }
 

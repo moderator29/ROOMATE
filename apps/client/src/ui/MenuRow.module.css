@@ -6,27 +6,16 @@
  */
 
 .row {
+  composes: row from './family.module.css';
   position: relative;
   display: grid;
   grid-template-columns: auto 1fr auto;
   align-items: center;
   gap: var(--s-3);
   width: 100%;
-  min-height: 66px;
   padding: var(--s-2) var(--s-3);
   text-align: left;
-  border: var(--outline-w) solid var(--c-ink);
-  border-radius: var(--radius-xl);
-  background: var(--row-colour);
-  color: var(--c-cream);
-  box-shadow:
-    0 var(--bevel-h) 0 var(--row-bevel),
-    var(--shadow-ambient);
   overflow: hidden;
-  transition:
-    transform var(--dur-fast) var(--ease),
-    box-shadow var(--dur-fast) var(--ease),
-    filter var(--dur-fast) var(--ease);
 }
 
 .row::after {
@@ -38,32 +27,7 @@
   pointer-events: none;
 }
 
-@media (hover: hover) {
-  .row:hover:not(:disabled) {
-    filter: brightness(1.06);
-  }
-}
-
-.row:active:not(:disabled) {
-  transform: translateY(var(--bevel-h));
-  box-shadow:
-    0 0 0 var(--row-bevel),
-    var(--shadow-press);
-}
-
 /* Spelled out so the ring does not replace the bevel the row stands on. */
-.row:focus-visible {
-  box-shadow:
-    0 var(--bevel-h) 0 var(--row-bevel),
-    var(--focus-ring);
-}
-
-.row:disabled {
-  cursor: not-allowed;
-  filter: grayscale(0.55);
-  opacity: 0.6;
-  box-shadow: 0 var(--bevel-h) 0 var(--row-bevel);
-}
 
 .icon {
   display: grid;

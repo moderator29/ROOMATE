@@ -2072,6 +2072,18 @@ The founder: `docs/refs/chat-prompts/2026-12-14-high-gen-architecture-brands-reo
 - **Sleep and the speckle come before anything new in Lane 3.**
   - What: Lane 3 fixes these two first.
   - Why: he has reported sleep three times. The ward photo shows the Boss standing on a bed.
+- **Lane 6, 14 December night: five staff roles, checked in the database.**
+  - What: super administrator, administrator, moderator, support and community manager. Three functions decide everything: `staff_role_can` (actions), `staff_role_handles` (which tickets) and `staff_role_manages` (who may grant what). Only a super administrator makes an administrator, and the last super administrator cannot be removed. The design is in `docs/design/ADMIN.md`.
+  - Why: the master directive, §19, names these roles and asks for clear responsibility boundaries, so no moderator gets administrator access.
+- **Lane 6: the cutaway leaves nothing drawn across the raccoon.**
+  - What: within the last quarter of the line from the camera to him, a solid surface cuts a clean hole, with no ghost of dots. Nearer the camera the ghost stays. The numbers are `CUTAWAY.clearFrom` and `CUTAWAY.clearBy`.
+  - Why: the founder's photo, `inside-wardrobe.png`. Collision held, but the ghost of the wardrobe drawn over him read as him standing inside it.
+- **Lane 6: a verb that contradicts what he wears is hidden, not refused.**
+  - What: feet verbs carry a `feet` rule. "Slippers On" is offered barefoot or in socks. From shoes or sandals it becomes "Swap Shoes" or "Swap Sandals". It is not offered at all in slippers. Each character's own footwear is recorded from the rendered portraits.
+  - Why: a need gate is temporary and worth explaining. Offering to put on slippers he already wears is just a wrong option.
+- **Lane 6: the flat's day is saved.**
+  - What: the clock, the household and the needs are saved together under `roomate.flat.v1`. They are resumed from that save on reload, and from the running day when the flat is rebuilt.
+  - Why: R-21. A reload skipped rent, and a closed screen reset the jar and the needs.
 
 ## 14 December 2026, night: Lane 9's review of the build flow (R-26 to R-34)
 
@@ -2229,6 +2241,22 @@ The founder: `docs/refs/chat-prompts/2026-12-14-next-gen-research-links-more-age
     When Lane 6 makes the server own the one sim calendar, `roomSimClock` is the only
     place to change.
 
+## 14 December 2026, late night: the room owns the calendar (Lane 6)
+
+- **A room's sim calendar is anchored once and read from real time, never stepped.**
+  - What: `packages/sim/src/clock/calendar.ts` — `openCalendar(openedAtMs, start?)` and
+    `calendarAt(calendar, nowMs)`. `HouseRoom` opens one when the room opens (move-in day,
+    the content's start hour) and reads it for the box office and every ledger line it
+    stamps (vehicles used to be stamped day 0). It is published as `state.calendar`
+    (`day`, whole `minuteOfDay`), written only when the minute moves. `roomSimClock` is
+    gone; `nightTickets.ts` takes the clock it is handed.
+  - Why: a clock a client reports can be wound back. Reading anchor plus elapsed time means
+    a slow or skipped tick cannot lose or gain a minute, and real time that runs backwards
+    cannot rewind the day.
+  - Not yet: the calendar starts again when a room is recreated, and the client in a shared
+    flat still shows its own flat clock. Making the shared flat's HUD follow
+    `state.calendar`, and resuming a room from the host's saved day, are the next steps.
+
 ## 14 December 2026, late night: Lane 14, rail and transit (`docs/design/TRAIN.md`)
 
 - **14 Dec · Tailway headways are 15 to 30 sim minutes (approved by the Cloud A coordinator on the founder's delegation).**
@@ -2318,6 +2346,10 @@ The founder: `docs/refs/chat-prompts/2026-12-14-high-gen-architecture-brands-reo
 - **L11-14. The vehicle market has twelve makers of our own.**
   - What: seven car makers (Pebble and Everyway affordable, Wrenmoor and Ironvale middle, Halcyra and Arrowmere premium, Kestrava extreme) and five for two wheels (Nippa affordable, Hushride and Gravelle middle, Longstroke premium, Sabrecut extreme), in `brands/makers.ts`. Affordable and middle makers sell through Keyturn Motors and The Short Lease; premium and extreme makers have showrooms of their own. A tier factor on a kind's list price keeps the rungs apart.
   - Why: the founder's vehicle directive, §3. Lane 19 names and designs models against one list, so a badge, a grille and a showroom always agree.
+
+- **14 Dec 19:30 · How the neutral base is applied** (Lane 5, `docs/design/DESIGN-SYSTEM.md` §3–4). (a) The token values change, not their names: `--c-night*` become charcoal and near-black, `--c-cream` off-white, `--c-cream-soft` grey, and `--c-gold` (the one important key) becomes off-white, so every lane's stylesheet follows with no edit and no merge conflict. (b) Real gold is a new `--c-earned`, used only for coins, grades, milestones and the jar. (c) Purple is `--c-identity-*`, used only by the wordmark and the boot screen. (d) The context theme layer tints `--theme-accent` only; the plates, type and choice lists are neutral in every place, and the per-place choice styles (clinic, till, board) are withdrawn.
+- **14 Dec · The compact HUD** (Lane 5). Needs and roster fold into one status chip that opens a card; the quest is one slim line; Play together is an icon key; the journey link lives in the status card; the stick is drawn under the thumb; roommate choices dock on the right edge, never over characters; one key (or H) hides every button but itself and pause. Budget: under 15% of 780x360, held by `tests/e2e/hud-layout.spec.ts`.
+- **14 Dec night · Design system v2, how it is built** (Lane 5, `docs/design/DESIGN-SYSTEM.md` §1a). A control is drawn at `--key` (40 px, 36 on a short screen) and its 44 px touch area is an invisible `reach` margin (a positioned pseudo-element) rather than padding, so the drawn key is honestly smaller and the target is not. The global `button` floor is `--key`; a hand-written button that is pressed composes `reach`. Every Lucide icon inside a control is set to 18 px with one stroke by one rule in `global.css`. The HUD budget is 10% of every playing size, measured in `tests/e2e/hud-layout.spec.ts`, which also counts the reach when it checks 44 px.
 
 ## 14 December 2026, late night: Lane 29, district nights and crowd walla
 

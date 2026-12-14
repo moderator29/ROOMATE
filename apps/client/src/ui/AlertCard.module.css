@@ -4,10 +4,10 @@
   align-items: center;
   gap: var(--s-2) var(--s-3);
   padding: var(--s-3) var(--s-4);
-  border: var(--outline-w) solid var(--c-ink);
+  border: 1px solid var(--id-line);
   border-radius: var(--radius-l);
   background: color-mix(in srgb, var(--c-night-deep) 94%, transparent);
-  box-shadow: var(--shadow-card);
+  box-shadow: var(--id-shadow);
   max-width: 340px;
   animation: slideIn var(--dur-slow) var(--ease);
 }
@@ -20,8 +20,8 @@
   height: 42px;
   border-radius: var(--radius-m);
   background: var(--c-violet);
-  color: var(--c-cream);
-  border: var(--outline-w) solid var(--c-ink);
+  color: var(--id-text);
+  border: 1px solid var(--id-line);
 }
 
 .title {
@@ -34,7 +34,7 @@
 
 .countdown {
   font-size: var(--t-small);
-  color: var(--c-cream);
+  color: var(--id-text);
 }
 
 .action {

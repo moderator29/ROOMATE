@@ -598,20 +598,37 @@ describe('vehicle engines', () => {
 });
 
 describe('wind and walla', () => {
-  it('blows only when there is wind, louder in a gale', () => {
+  it('blows only when there is wind, and hands a breeze over to a gale', () => {
     const row = SOUND_ZONES['market-row'];
-    expect(bedTargets(row, at(13, { ...DRY, windMps: 1 })).get('toneWind') ?? 0).toBe(0);
-    const breeze = bedTargets(row, at(13, { ...DRY, windMps: 6 })).get('toneWind') ?? 0;
-    const gale = bedTargets(row, at(13, { ...DRY, windMps: 14 })).get('toneWind') ?? 0;
-    expect(breeze).toBeGreaterThan(0);
-    expect(gale).toBeGreaterThan(breeze);
+    const still = bedTargets(row, at(13, { ...DRY, windMps: 1 }));
+    expect(still.get('windLight') ?? 0).toBe(0);
+    const breeze = bedTargets(row, at(13, { ...DRY, windMps: 6 }));
+    const gale = bedTargets(row, at(13, { ...DRY, windMps: 16 }));
+    expect(breeze.get('windLight') ?? 0).toBeGreaterThan(0);
+    expect(breeze.get('windStrong') ?? 0).toBe(0);
+    expect(gale.get('windStrong') ?? 0).toBeGreaterThan(0);
+    expect(gale.get('windLight') ?? 0).toBe(0);
   });
 
-  it('puts a crowd with no words on the Row, as loud as the people there', () => {
+  it('picks the walla density from the people near the ear, silent with nobody', () => {
     const row = SOUND_ZONES['market-row'];
-    const few = bedTargets(row, { ...at(13), people: peopleShare(2) }).get('toneWalla') ?? 0;
-    const many = bedTargets(row, { ...at(13), people: peopleShare(18) }).get('toneWalla') ?? 0;
-    expect(many).toBeGreaterThan(few);
+    const loudest = (count: number): string => {
+      const beds = [...bedTargets(row, { ...at(13), people: peopleShare(count) }).entries()]
+        .filter(([sound, gain]) => sound.startsWith('wallaOut') && gain > 0)
+        .sort((a, b) => b[1] - a[1]);
+      return beds[0]?.[0] ?? 'none';
+    };
+    expect(loudest(0)).toBe('none');
+    expect(loudest(3)).toBe('wallaOutSparse');
+    expect(loudest(10)).toBe('wallaOutBusy');
+    expect(loudest(20)).toBe('wallaOutPacked');
+  });
+
+  it('uses the indoor recordings indoors and the outdoor ones out of doors', () => {
+    const sounds = (id: 'mall-atrium' | 'market-row') => SOUND_ZONES[id].beds.map((b) => b.sound);
+    expect(sounds('mall-atrium')).toContain('wallaInBusy');
+    expect(sounds('mall-atrium')).not.toContain('wallaOutBusy');
+    expect(sounds('market-row')).toContain('wallaOutBusy');
   });
 });
 
@@ -627,7 +644,7 @@ describe('stations', () => {
     const hall = bedTargets(SOUND_ZONES['station-concourse'], at(13));
     const platform = bedTargets(SOUND_ZONES['station-platform'], at(13));
     expect(hall.get('toneAtrium') ?? 0).toBeGreaterThan(0);
-    expect(platform.get('toneWind') ?? 0).toBeGreaterThan(0);
+    expect(platform.get('windLight') ?? 0).toBeGreaterThan(0);
   });
 });
 
@@ -661,13 +678,13 @@ describe('the Tailway', () => {
 describe('wind bands', () => {
   it('cross-fades a light-wind bed into a strong-wind bed as the wind rises', () => {
     const light = {
-      sound: 'toneWind' as const,
+      sound: 'windLight' as const,
       gain: 1,
       drive: 'wind' as const,
       windBand: [0, 9] as const,
     };
     const strong = {
-      sound: 'toneWind' as const,
+      sound: 'windLight' as const,
       gain: 1,
       drive: 'wind' as const,
       windBand: [7, 40] as const,

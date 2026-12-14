@@ -206,8 +206,19 @@ export const AUDIO_LEVELS = {
   toneAtrium: 0.3,
 
   toneNightCity: 0.34,
-  toneWind: 0.3,
-  toneWalla: 0.3,
+  /*
+   * Wind in two strengths and people talking in three densities, indoors
+   * and out: real CC0 recordings sourced by Lane 29 (Freesound, logged in
+   * `ASSETS.csv`). The walla needs a human listen for words (SOUND.md §1.3).
+   */
+  windLight: 0.3,
+  windStrong: 0.3,
+  wallaOutSparse: 0.28,
+  wallaOutBusy: 0.28,
+  wallaOutPacked: 0.28,
+  wallaInSparse: 0.26,
+  wallaInBusy: 0.26,
+  wallaInPacked: 0.26,
   lampHum: 0.1,
   sirenFar: 0.2,
 

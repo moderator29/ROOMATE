@@ -270,7 +270,18 @@ export function bedGain(bed: ZoneBed, context: MixContext): number {
     bed.windBand === undefined
       ? 1
       : bandLevel(context.weather.windMps, bed.windBand, WEATHER_AUDIO.windBandFadeMps);
-  return clamp01(bed.gain * driveLevel(bed.drive ?? 'constant', context) * input * window * band);
+  const people =
+    bed.peopleBand === undefined
+      ? 1
+      : bandLevel(peopleNow(context), bed.peopleBand, CROWD_HEARING.bandFade);
+  return clamp01(
+    bed.gain * driveLevel(bed.drive ?? 'constant', context) * input * window * band * people,
+  );
+}
+
+/** The people near the ear as a share of a busy street; the hour's crowd when nobody counts. */
+function peopleNow(context: MixContext): number {
+  return context.people ?? clamp01(crowdShareAt(context.hour) * context.weather.crowd);
 }
 
 /**

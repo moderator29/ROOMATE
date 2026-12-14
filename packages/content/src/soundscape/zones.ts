@@ -27,6 +27,9 @@ export const SOUND_ZONE_IDS = [
   'lampside',
   'deep-end',
   'thin-air',
+  'mall-atrium',
+  'tower-lobby',
+  'hotel-lobby',
 ] as const;
 
 export type SoundZoneId = (typeof SOUND_ZONE_IDS)[number];
@@ -368,6 +371,79 @@ const MEND_EMITTERS: readonly ZoneEmitter[] = [
   })),
 ];
 
+/**
+ * A tall shared space with people in it: footsteps on stone, a far laugh, a
+ * trolley, a lift arriving somewhere above.
+ */
+const ATRIUM_LIFE: readonly ZoneScatter[] = [
+  { sound: 'stepTileWalk', hours: [0, 24], gap: [5, 14], gain: [0.12, 0.28], rate: [0.85, 1.15] },
+  { sound: 'neighbourLaugh', hours: [8, 23], gap: [20, 60], gain: [0.1, 0.24], rate: [0.9, 1.1] },
+  { sound: 'cart', hours: [7, 22], gap: [30, 90], gain: [0.12, 0.26], rate: [0.92, 1.08] },
+  { sound: 'liftDing', hours: [0, 24], gap: [25, 70], gain: [0.12, 0.3], rate: [0.97, 1.03] },
+];
+
+/**
+ * Buildings that go up (LANES.md "Every building works"): a mall's atrium,
+ * a tower's lobby, a hotel's lobby. Each has its own bed; the escalators
+ * and lifts in them are emitters (`BUILDING_SOUND`), and the lift ride is
+ * the shared crossing's own sound (`audio/crossing.ts`). The districts these
+ * stand in are not built yet, so they hear the side street until a lane
+ * names their own.
+ */
+const BUILDING_ZONES = {
+  'mall-atrium': {
+    id: 'mall-atrium',
+    kind: 'interior',
+    outside: 'market-row-side',
+    insulation: 0.1,
+    beds: [
+      { sound: 'toneAtrium', gain: 1, hours: [8, 22] },
+      { sound: 'toneAtrium', gain: 0.35, hours: [22, 8] },
+      { sound: 'toneVenueMusic', gain: 0.35, hours: [9, 21] },
+    ],
+    scatters: ATRIUM_LIFE,
+    chime: 'callChime',
+  },
+  'tower-lobby': {
+    id: 'tower-lobby',
+    kind: 'interior',
+    outside: 'market-row-side',
+    insulation: 0.12,
+    beds: [
+      { sound: 'toneAtrium', gain: 0.7, hours: [7, 20] },
+      { sound: 'toneAtrium', gain: 0.25, hours: [20, 7] },
+      { sound: 'tonePipes', gain: 0.3 },
+    ],
+    scatters: ATRIUM_LIFE,
+  },
+  'hotel-lobby': {
+    id: 'hotel-lobby',
+    kind: 'interior',
+    outside: 'market-row-side',
+    insulation: 0.15,
+    beds: [
+      { sound: 'toneAtrium', gain: 0.5 },
+      // The lobby's own music, from its speakers, low.
+      { sound: 'toneVenueMusic', gain: 0.3 },
+    ],
+    scatters: ATRIUM_LIFE,
+  },
+} as const satisfies Readonly<Record<'mall-atrium' | 'tower-lobby' | 'hotel-lobby', SoundZone>>;
+
+/** How a lane places a building's moving parts: one emitter each. */
+export const BUILDING_SOUND = {
+  /** An escalator: an area emitter along its length, active while it runs. */
+  escalator: { sound: 'escalatorHum', cls: 'area', loop: true },
+  /** A lift arriving at a landing the player is not riding: the ding, at the doors. */
+  liftArrives: { sound: 'liftDing', cls: 'medium' },
+  liftDoors: { sound: 'slideOpen', cls: 'medium' },
+} as const satisfies Readonly<
+  Record<
+    string,
+    { readonly sound: AudioLevelName; readonly cls: EmitterClass; readonly loop?: boolean }
+  >
+>;
+
 /** The nightlife quarter and its clubs (Lane 13). Lanes name these zones with `useSoundZone`. */
 const NIGHTLIFE_ZONES = {
   lampside: {
@@ -505,6 +581,7 @@ export const SOUND_ZONES: Readonly<Record<SoundZoneId, SoundZone>> = {
     chime: 'callChime',
   },
   ...NIGHTLIFE_ZONES,
+  ...BUILDING_ZONES,
 };
 
 /** Where a running story's beat puts the ear (STORY-SOUND.md). */

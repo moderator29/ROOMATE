@@ -171,6 +171,14 @@ export const AUDIO_LEVELS = {
    * --- The night's own layers (SOUND.md §5): the city a long way off, the
    * street lamps' buzz, a siren streets away. Ours, synthesised.
    */
+  /*
+   * --- Buildings that go up: the lift in its shaft, the escalators, the
+   * atrium of a mall or a tower. Ours, synthesised.
+   */
+  liftRide: 0.22,
+  escalatorHum: 0.2,
+  toneAtrium: 0.3,
+
   toneNightCity: 0.34,
   lampHum: 0.1,
   sirenFar: 0.2,

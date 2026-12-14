@@ -189,6 +189,9 @@ const SHAPES: Readonly<Record<SoundId, Shape>> = {
   callChime: { file: 'call-chime', channel: 'ambience' },
 
   // --- The night's own layers, and the clubs' stems: ours, synthesised.
+  liftRide: { file: 'lift-ride', channel: 'sfx' },
+  escalatorHum: { file: 'escalator-hum', channel: 'sfx', loop: true },
+  toneAtrium: { file: 'tone-atrium', channel: 'ambience', loop: true },
   toneNightCity: { file: 'tone-night-city', channel: 'ambience', loop: true },
   lampHum: { file: 'lamp-hum', channel: 'ambience', loop: true },
   sirenFar: { file: 'siren-far', channel: 'ambience' },

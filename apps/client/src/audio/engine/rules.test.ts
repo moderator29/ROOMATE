@@ -10,6 +10,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   CROWD_DENSITY_BY_HOUR,
+  BUILDING_SOUND,
   CLUB_SOUNDS,
   EMITTER_CLASSES,
   HOME_BLOCK,
@@ -499,6 +500,30 @@ describe('club music', () => {
       expect(far.gain).toBeCloseTo(club.insulation, 6);
       expect(at.lowpassHz).toBeGreaterThan(5_000);
       expect(at.gain).toBeGreaterThan(far.gain);
+    }
+  });
+});
+
+describe('buildings that go up', () => {
+  it('gives every multi-storey place an atrium bed and some life, day and night', () => {
+    for (const id of ['mall-atrium', 'tower-lobby', 'hotel-lobby'] as const) {
+      for (const hour of [3, 13, 23]) {
+        expect(bedTargets(SOUND_ZONES[id], at(hour)).get('toneAtrium') ?? 0).toBeGreaterThan(0);
+      }
+      expect(SOUND_ZONES[id].scatters.map((s) => s.sound)).toContain('liftDing');
+    }
+  });
+
+  it('is quieter in a mall at night than by day', () => {
+    const mall = SOUND_ZONES['mall-atrium'];
+    expect(bedTargets(mall, at(3)).get('toneAtrium') ?? 0).toBeLessThan(
+      bedTargets(mall, at(13)).get('toneAtrium') ?? 0,
+    );
+  });
+
+  it('names real sounds for escalators and lifts', () => {
+    for (const part of Object.values(BUILDING_SOUND)) {
+      expect((SOUND_IDS as readonly string[]).includes(part.sound), part.sound).toBe(true);
     }
   });
 });

@@ -833,6 +833,76 @@ const NIGHT_RECIPES: readonly Recipe[] = [
   },
 ];
 
+/**
+ * Buildings that go up (LANES.md "Every building works"): the lift's own
+ * ride, the escalators and the big shared space of a mall or a tower lobby.
+ */
+const BUILDING_RECIPES: readonly Recipe[] = [
+  {
+    /*
+     * A lift in its shaft: the motor spinning up, a steady hum and the
+     * cables, then slowing for the floor. Played under a lift crossing.
+     */
+    id: 'lift-ride',
+    seconds: 4,
+    seed: 230,
+    bitrate: '40k',
+    shape: (() => {
+      const air = lowPass(400);
+      return (t: number, random: () => number): number => {
+        const rise = Math.min(1, t / 0.6) * Math.min(1, (4 - t) / 0.8);
+        const motor = sine(t, 62 + 6 * rise) * 0.5 + sine(t, 124 + 12 * rise) * 0.2;
+        const cable = air(random() * 2 - 1) * 1.2;
+        return (motor + cable) * rise * 0.7;
+      };
+    })(),
+  },
+  {
+    /*
+     * An escalator: the motor's low hum and the soft knock of each step
+     * passing the comb, twice a second. Played at the escalator itself.
+     */
+    id: 'escalator-hum',
+    seconds: 4,
+    seed: 231,
+    bitrate: '32k',
+    seamless: true,
+    shape: (() => {
+      const body = lowPass(600);
+      return (t: number, random: () => number): number => {
+        const hum = sine(t, 50) * 0.35 + sine(t, 100) * 0.25 + sine(t, 150) * 0.08;
+        const step = (t * 2) % 1;
+        const knock = step < 0.05 ? sine(step, 180) * Math.exp(-step * 70) : 0;
+        return (hum + knock * 0.6 + body(random() * 2 - 1) * 0.15) * 0.6;
+      };
+    })(),
+  },
+  {
+    /*
+     * A tall shared space: a mall's atrium or a tower's lobby. Air handling
+     * high above, a wide wash of many people a long way off, and a long
+     * bloom on everything. Nobody's words.
+     */
+    id: 'tone-atrium',
+    seconds: 16,
+    seed: 232,
+    bitrate: '40k',
+    seamless: true,
+    shape: (() => {
+      const crowd = lowPass(900);
+      const under = lowPass(180);
+      const vent = lowPass(2_200);
+      return (t: number, random: () => number): number => {
+        const noise = random() * 2 - 1;
+        const people = (crowd(noise) - under(noise)) * 1.6 * (0.75 + 0.25 * sine(t, 0.125));
+        const hall = under(noise) * 1.2 * (0.8 + 0.2 * sine(t, 0.0625));
+        const air = (vent(noise) - crowd(noise)) * 0.25;
+        return (people + hall + air) * 0.5;
+      };
+    })(),
+  },
+];
+
 /** Names given on the command line render only those sounds; none renders all of them. */
 const ONLY = process.argv.slice(2).filter((arg) => !arg.startsWith('-'));
 
@@ -841,7 +911,12 @@ function main(): void {
   mkdirSync(TEMP, { recursive: true });
 
   const report: string[] = [];
-  const all: readonly Recipe[] = [...RECIPES, ...NIGHT_RECIPES, ...CLUB_RECIPES];
+  const all: readonly Recipe[] = [
+    ...RECIPES,
+    ...NIGHT_RECIPES,
+    ...BUILDING_RECIPES,
+    ...CLUB_RECIPES,
+  ];
   for (const recipe of all.filter((r) => ONLY.length === 0 || ONLY.includes(r.id))) {
     const overlap = 0.6;
     const length = Math.round(recipe.seconds * RATE);

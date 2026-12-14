@@ -2182,3 +2182,11 @@ The founder: `docs/refs/chat-prompts/2026-12-14-next-gen-research-links-more-age
 - **Rail headways are 15 to 30 sim minutes.**
   - What: Lane 14's proposal is approved.
   - Why: a sim minute is 1.5 real seconds, so that is a train every 22 to 45 real seconds. That leaves room for the 32-second platform sequence.
+
+## 14 December 2026, late night: Cloud C, five more lanes, the identity system
+
+- **Why.** The founder sent sixteen architecture and interiors images and asked for more agents, a ROOMATE identity system for every icon, button and flow, story mode on the new flows, and more sounds with where and when each plays.
+- **Cloud C** runs Lanes 25–29 on `claude/cloud-c-identity-homes`, under `docs/CLOUD-SESSIONS.md`.
+- **Moves.** Icons, buttons and motion go from Lane 5 to Lane 25 (Lane 5 keeps the screens). Homes other than Flat 3B go from Lane 7 to Lane 26. Hotels go from Lane 1 to Lane 27. Planting and EZ-Tree go from Lane 2 to Lane 28. The sound catalogue and sourcing go to Lane 29; Lane 16 keeps the engine.
+- **Story mode** (Lane 8) adopts Lane 25's parts as they land.
+- **References** are studied, never copied; the galleries are not downloaded into the game.

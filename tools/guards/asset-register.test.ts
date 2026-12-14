@@ -10,7 +10,8 @@
  * - an id or a source page used twice;
  * - a status of Approved, Assigned, Integrated or Tested and verified whose
  *   decision record does not name the main coordinator as approver;
- * - a preview or candidate file that is not in the repository.
+ * - a preview or candidate file that is not in the repository;
+ * - production files on a candidate that is not approved.
  *
  * The inbox batches are checked for shape too, so a research lane finds out
  * here, and not when the coordinator runs the ingest.

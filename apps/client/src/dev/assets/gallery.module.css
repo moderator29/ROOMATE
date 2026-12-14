@@ -1,0 +1,1130 @@
+/*
+ * The Asset Gallery. A developer tool, built on design system v2: every
+ * surface is composed from `ui/surface.module.css`, every control is the
+ * kit's own (Button, IconButton, Chip), and this sheet writes layout and
+ * the few things only the gallery has: the pipeline, the badges, the tree.
+ * Deep purple on the night ground, cream for what is read, gold for the one
+ * thing that is chosen or approved. Laid out for a phone held sideways
+ * first: 390 px of height, so the chrome is two thin rows and everything
+ * else scrolls inside its own pane.
+ */
+
+.page {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  grid-template-rows: auto auto auto minmax(0, 1fr);
+  padding: 0 var(--safe-right) var(--safe-bottom) var(--safe-left);
+  background: var(--c-night-deep);
+  color: var(--c-cream);
+}
+
+.page select,
+.page input {
+  font: inherit;
+  color: var(--c-cream);
+}
+
+/* ---------- the top bar ---------- */
+
+.top {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  padding: var(--s-2) var(--s-3);
+  background: var(--c-night);
+  border-bottom: 1px solid var(--c-night-line);
+}
+
+.title {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s-2);
+  font-size: var(--t-heading);
+  white-space: nowrap;
+  color: var(--c-gold);
+}
+
+.tag {
+  font-family: var(--font-text);
+  font-size: var(--t-small);
+  font-weight: 700;
+  color: var(--c-cream-soft);
+}
+
+.search {
+  composes: well from '../../ui/surface.module.css';
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  height: var(--key);
+  padding: 0 var(--s-3);
+  color: var(--c-cream-soft);
+  transition: border-color 140ms ease;
+}
+
+.search input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: none;
+  outline: none;
+  background: none;
+}
+
+.search input::placeholder {
+  color: var(--c-cream-soft);
+}
+
+.search:focus-within {
+  border-color: var(--c-gold);
+}
+
+.linkKey {
+  min-width: 0;
+  min-height: var(--key);
+  padding: 0;
+  font-family: var(--font-display);
+  font-size: var(--t-heading);
+  font-weight: 800;
+  text-align: left;
+  color: var(--c-cream);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition: color 140ms ease;
+}
+
+.linkKey:hover {
+  color: var(--c-gold);
+}
+
+/* ---------- the pipeline ---------- */
+
+.pipeline {
+  display: flex;
+  align-items: center;
+  gap: var(--s-1);
+  padding: var(--s-2) var(--s-3);
+  overflow-x: auto;
+  scrollbar-width: none;
+  background: var(--c-night-floor);
+  border-bottom: 1px solid var(--c-night-line);
+  mask-image: linear-gradient(to right, black calc(100% - 40px), transparent);
+}
+
+.stage {
+  composes: tag chip from '../../ui/surface.module.css';
+  gap: var(--s-2);
+  padding: 0 var(--s-2) 0 var(--s-3);
+  color: var(--c-cream-soft);
+  font-family: var(--font-display);
+  font-weight: 700;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease,
+    color 140ms ease,
+    transform 90ms ease;
+}
+
+.stageKey {
+  composes: reachChip from '../../ui/surface.module.css';
+}
+
+button.stage:active {
+  transform: translateY(1px);
+}
+
+button.stage:hover {
+  border-color: var(--c-cream-soft);
+  color: var(--c-cream);
+}
+
+.stage[data-state='done'] {
+  border-color: var(--c-jade);
+  color: var(--c-cream);
+}
+
+.stage[data-state='current'] {
+  border-color: var(--c-gold);
+  background: var(--c-gold);
+  color: var(--c-ink);
+}
+
+.stage[data-state='current'][data-status='rejected'] {
+  border-color: var(--c-coral);
+  background: var(--c-coral-fill);
+  color: var(--c-cream);
+}
+
+.stage[data-state='current'][data-status='needs-improvement'] {
+  border-color: var(--c-warn);
+  background: var(--c-warn);
+  color: var(--c-ink);
+}
+
+.stageCount {
+  min-width: 1.6em;
+  padding: 1px var(--s-1);
+  border-radius: var(--radius-s);
+  background: color-mix(in srgb, var(--c-scrim-deep) 55%, transparent);
+  color: var(--c-cream);
+  font-family: var(--font-text);
+  font-weight: 800;
+  text-align: center;
+}
+
+.stage[data-state='current'] .stageCount {
+  background: color-mix(in srgb, var(--c-scrim-deep) 80%, transparent);
+}
+
+.stageArrow {
+  flex-shrink: 0;
+  color: var(--c-night-edge);
+}
+
+.pipelineGap {
+  flex: 1;
+  min-width: var(--s-4);
+}
+
+/* ---------- the extra filters ---------- */
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--s-3);
+  padding: var(--s-2) var(--s-3);
+  background: var(--c-night);
+  border-bottom: 1px solid var(--c-night-line);
+  animation: drop 160ms ease;
+}
+
+.filters label {
+  display: grid;
+  gap: 2px;
+  font-size: var(--t-small);
+  font-weight: 700;
+  color: var(--c-cream-soft);
+}
+
+.select {
+  composes: well from '../../ui/surface.module.css';
+  height: var(--key);
+  min-width: 9rem;
+  padding: 0 var(--s-3);
+}
+
+/* ---------- the body: tree and grid ---------- */
+
+.body {
+  grid-row: 4;
+  display: grid;
+  grid-template-columns: clamp(190px, 22vw, 280px) minmax(0, 1fr);
+  min-height: 0;
+}
+
+.tree {
+  overflow-y: auto;
+  padding: var(--s-2);
+  background: var(--c-night-floor);
+  border-right: 1px solid var(--c-night-line);
+}
+
+.branchRow {
+  display: flex;
+  align-items: stretch;
+}
+
+.twist {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  min-width: 28px;
+  min-height: var(--key);
+  color: var(--c-cream-soft);
+  border-radius: var(--radius-s);
+  transition: color 140ms ease;
+}
+
+.twist:hover {
+  color: var(--c-gold);
+}
+
+.branch,
+.leaf {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+  min-height: var(--key);
+  padding: 0 var(--s-2);
+  border-radius: var(--radius-s);
+  font-size: var(--t-small);
+  font-weight: 800;
+  text-align: left;
+  color: var(--c-cream);
+  transition:
+    background-color 140ms ease,
+    color 140ms ease;
+}
+
+.leaf {
+  padding-left: calc(28px + var(--s-2));
+  font-weight: 600;
+}
+
+.branch:hover,
+.leaf:hover {
+  background: var(--c-night-lift);
+}
+
+.branch[aria-pressed='true'],
+.leaf[aria-pressed='true'] {
+  background: var(--c-night-rise);
+  color: var(--c-gold);
+}
+
+.branch[data-empty='true'],
+.leaf[data-empty='true'] {
+  color: var(--c-cream-soft);
+}
+
+.branchName {
+  min-width: 0;
+  padding: var(--s-1) 0;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.branchCount {
+  flex-shrink: 0;
+  min-width: 1.75em;
+  padding: 0 var(--s-1);
+  border-radius: var(--radius-s);
+  background: var(--c-night-lift);
+  color: var(--c-cream-soft);
+  font-weight: 800;
+  text-align: center;
+}
+
+.branch[aria-pressed='true'] .branchCount,
+.leaf[aria-pressed='true'] .branchCount {
+  background: var(--c-gold);
+  color: var(--c-ink);
+}
+
+.main {
+  overflow-y: auto;
+  padding: var(--s-3);
+}
+
+.message {
+  display: grid;
+  place-items: center;
+  max-width: 34rem;
+  margin: var(--s-6) auto;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(176px, 1fr));
+  gap: var(--s-3);
+  list-style: none;
+}
+
+.card {
+  composes: card from '../../ui/surface.module.css';
+  position: relative;
+  display: flex;
+  overflow: hidden;
+  transition:
+    border-color 140ms ease,
+    box-shadow 140ms ease,
+    transform 140ms ease;
+}
+
+.card:hover {
+  transform: translateY(-2px);
+  border-color: var(--c-night-edge);
+  box-shadow: var(--shadow-lift);
+}
+
+.card:has(.cardMain:active) {
+  transform: translateY(1px);
+  box-shadow: var(--shadow-press);
+}
+
+.card[data-selected='true'] {
+  border-color: var(--c-gold);
+  box-shadow: var(--shadow-glow);
+}
+
+.cardMain {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+  padding: 0 0 var(--s-3);
+  text-align: left;
+  overflow: hidden;
+}
+
+.cardImage {
+  display: block;
+  flex-shrink: 0;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  background: var(--c-cream-soft);
+  overflow: hidden;
+}
+
+.cardImage img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.noPreview {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: var(--s-1);
+  height: 100%;
+  background: var(--c-night-lift);
+  color: var(--c-cream-soft);
+  font-size: var(--t-small);
+}
+
+.cardName,
+.cardMeta,
+.cardBadges {
+  padding: 0 var(--s-3);
+}
+
+.cardName {
+  margin-top: var(--s-1);
+  font-family: var(--font-display);
+  font-size: var(--t-heading);
+  font-weight: 800;
+  line-height: 1.2;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cardMeta {
+  flex: 1;
+  font-size: var(--t-small);
+  line-height: 1.35;
+  color: var(--c-cream-soft);
+}
+
+.cardBadges,
+.compareBadges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-1);
+  min-width: 0;
+}
+
+.cardCompare {
+  composes: glass reach from '../../ui/surface.module.css';
+  position: absolute;
+  top: var(--s-2);
+  right: var(--s-2);
+  display: grid;
+  place-items: center;
+  width: var(--key);
+  min-width: var(--key);
+  height: var(--key);
+  min-height: var(--key);
+  border-radius: var(--radius-key);
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease,
+    color 140ms ease,
+    transform 90ms ease;
+}
+
+.cardCompare:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.cardCompare:disabled {
+  color: var(--c-cream-soft);
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.cardCompare:hover:not(:disabled) {
+  border-color: var(--c-gold);
+  color: var(--c-gold);
+}
+
+.cardCompare[aria-pressed='true'] {
+  border-color: var(--c-ink);
+  background: var(--c-gold);
+  color: var(--c-ink);
+}
+
+/* ---------- badges ---------- */
+
+.status,
+.licence,
+.accessMark {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-1);
+  min-height: 24px;
+  padding: 0 var(--s-2);
+  border-radius: var(--radius-s);
+  border: 1px solid var(--c-night-edge);
+  font-size: var(--t-small);
+  font-weight: 800;
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--c-cream);
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.status svg,
+.licence svg,
+.accessMark svg {
+  flex-shrink: 0;
+}
+
+.status[data-status='discovered'],
+.status[data-status='awaiting-inspection'] {
+  color: var(--c-cream-soft);
+}
+
+.status[data-status='under-review'] {
+  border-color: var(--c-violet);
+  background: var(--c-violet-deep);
+}
+
+.status[data-status='shortlisted'] {
+  border-color: var(--c-hour-afternoon);
+  color: var(--c-hour-afternoon);
+}
+
+.status[data-status='approved'],
+.status[data-status='assigned'] {
+  border-color: var(--c-gold-deep);
+  background: var(--c-gold);
+  color: var(--c-ink);
+}
+
+.status[data-status='integrated'],
+.status[data-status='verified'] {
+  border-color: var(--c-jade);
+  background: var(--c-jade-fill);
+}
+
+.status[data-status='rejected'] {
+  border-color: var(--c-coral);
+  background: var(--c-coral-fill);
+}
+
+.status[data-status='needs-improvement'] {
+  border-color: var(--c-warn);
+  color: var(--c-warn);
+}
+
+.licence[data-kind='public-domain'] {
+  border-color: var(--c-jade);
+  background: var(--c-jade-fill);
+}
+
+.licence[data-kind='attribution'] {
+  border-color: var(--c-gold);
+  color: var(--c-gold);
+}
+
+.licence[data-kind='restricted'] {
+  border-color: var(--c-coral);
+  background: var(--c-coral-fill);
+}
+
+.verdict {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-1);
+  min-height: 24px;
+  padding: 0 var(--s-2);
+  border-radius: var(--radius-s);
+  border: 1px dashed var(--c-gold);
+  font-size: var(--t-small);
+  font-weight: 800;
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--c-gold);
+}
+
+.clip {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.access {
+  display: inline-flex;
+  gap: var(--s-1);
+}
+
+.accessMark {
+  border-color: var(--c-warn);
+  color: var(--c-warn);
+}
+
+/* ---------- the viewer ---------- */
+
+.viewer {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  background: var(--c-cream-soft);
+}
+
+.viewer canvas {
+  cursor: grab;
+}
+
+.viewer canvas:active {
+  cursor: grabbing;
+}
+
+.viewerNote,
+.viewerSize {
+  position: absolute;
+  left: var(--s-2);
+  bottom: var(--s-2);
+  max-width: calc(100% - var(--s-4));
+  padding: 2px var(--s-2);
+  border-radius: var(--radius-s);
+  background: color-mix(in srgb, var(--c-scrim) 78%, transparent);
+  color: var(--c-cream);
+  font-size: var(--t-small);
+  font-weight: 700;
+  pointer-events: none;
+}
+
+.viewerNote {
+  position: absolute;
+  inset: auto var(--s-2) var(--s-2);
+  text-align: center;
+}
+
+.noFile {
+  position: absolute;
+  top: var(--s-2);
+  left: var(--s-2);
+  max-width: calc(100% - var(--s-4));
+  padding: var(--s-1) var(--s-2);
+  border-radius: var(--radius-s);
+  border: 1px solid var(--c-warn);
+  background: color-mix(in srgb, var(--c-scrim-deep) 88%, transparent);
+  color: var(--c-warn);
+  font-size: var(--t-small);
+  font-weight: 800;
+}
+
+.carouselKeys {
+  composes: glass from '../../ui/surface.module.css';
+  position: absolute;
+  left: 50%;
+  bottom: var(--s-2);
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  padding: var(--s-1);
+  transform: translateX(-50%);
+}
+
+.carouselCount {
+  min-width: 4.5em;
+  font-size: var(--t-small);
+  font-weight: 800;
+  text-align: center;
+}
+
+.zoomKeys {
+  position: absolute;
+  top: var(--s-2);
+  right: var(--s-2);
+  display: grid;
+  gap: var(--s-2);
+}
+
+.zoomKey {
+  composes: glass reach from '../../ui/surface.module.css';
+  display: grid;
+  place-items: center;
+  width: var(--key);
+  min-width: var(--key);
+  height: var(--key);
+  min-height: var(--key);
+  border-radius: var(--radius-key);
+  transition:
+    border-color 140ms ease,
+    color 140ms ease,
+    transform 90ms ease;
+}
+
+.zoomKey:hover {
+  border-color: var(--c-gold);
+  color: var(--c-gold);
+}
+
+.zoomKey:active {
+  transform: translateY(1px);
+}
+
+.markerLabel {
+  padding: 2px var(--s-2);
+  border-radius: var(--radius-s);
+  background: var(--c-ink);
+  color: var(--c-gold);
+  font-family: var(--font-text);
+  font-size: var(--t-small);
+  font-weight: 800;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.still {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: var(--c-cream-soft);
+  animation: fade 160ms ease;
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: var(--s-4);
+  min-width: 0;
+  min-height: var(--touch-min);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.toolGroup {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  flex-shrink: 0;
+}
+
+/* ---------- the inspection panel ---------- */
+
+.sheet {
+  position: fixed;
+  inset: 0 0 0 auto;
+  z-index: 3;
+  width: min(100%, 1180px);
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  padding: 0 var(--safe-right) var(--safe-bottom) 0;
+  background: var(--c-night);
+  border-left: 1px solid var(--c-night-edge);
+  box-shadow: -24px 0 48px rgb(0 0 0 / 45%);
+  animation: slide 220ms ease;
+}
+
+.sheetHead,
+.compareHead {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  padding: var(--s-2) var(--s-3);
+  background: var(--c-night-lift);
+  border-bottom: 1px solid var(--c-night-line);
+}
+
+.sheetTitle {
+  flex: 1;
+  min-width: 0;
+}
+
+.sheetTitle h2,
+.compareHead h2 {
+  font-size: var(--t-heading);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sheetTitle p {
+  font-size: var(--t-small);
+  color: var(--c-cream-soft);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sheetBody {
+  display: grid;
+  grid-template-columns: minmax(0, 46%) minmax(0, 1fr);
+  min-height: 0;
+}
+
+.look {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto auto;
+  gap: var(--s-2);
+  min-height: 0;
+  padding: var(--s-2);
+  background: var(--c-night-floor);
+  border-right: 1px solid var(--c-night-line);
+}
+
+.lookStage {
+  position: relative;
+  min-height: 0;
+  border-radius: var(--radius-m);
+  overflow: hidden;
+  background: var(--c-cream-soft);
+}
+
+.stills {
+  display: flex;
+  gap: var(--s-1);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.stillKey {
+  composes: well from '../../ui/surface.module.css';
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  padding: 0;
+  font-size: var(--t-small);
+  font-weight: 800;
+  overflow: hidden;
+  transition:
+    border-color 140ms ease,
+    transform 90ms ease;
+}
+
+.stillKey:active {
+  transform: translateY(1px);
+}
+
+.stillKey img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.stillKey:hover {
+  border-color: var(--c-cream-soft);
+}
+
+.stillKey[aria-pressed='true'] {
+  border-color: var(--c-gold);
+  box-shadow: 0 0 0 1px var(--c-gold);
+  color: var(--c-gold);
+}
+
+.facts {
+  overflow-y: auto;
+  padding: var(--s-3);
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+.facts .pipeline {
+  margin: calc(var(--s-3) * -1) calc(var(--s-3) * -1) 0;
+}
+
+.facts h3 {
+  margin: var(--s-4) 0 var(--s-2);
+  font-size: var(--t-body);
+  color: var(--c-gold);
+}
+
+.factList,
+.compareFacts {
+  composes: row from '../../ui/surface.module.css';
+  display: grid;
+  overflow: hidden;
+}
+
+.fact {
+  display: grid;
+  grid-template-columns: minmax(7.5rem, 30%) minmax(0, 1fr);
+  gap: var(--s-3);
+  padding: var(--s-2) var(--s-3);
+  font-size: var(--t-small);
+  line-height: var(--lh-body);
+}
+
+.fact:nth-child(odd) {
+  background: var(--c-night-floor);
+}
+
+.fact dt {
+  font-weight: 800;
+  color: var(--c-cream-soft);
+}
+
+.fact dd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-1) var(--s-2);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.fact a {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-1);
+  color: var(--c-gold);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.fact code,
+.command code {
+  font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  font-size: var(--t-small);
+}
+
+.fact [data-answer='yes'] {
+  color: var(--c-jade);
+  font-weight: 800;
+}
+
+.fact [data-answer='no'] {
+  color: var(--c-coral-text);
+  font-weight: 800;
+}
+
+.plainList {
+  display: grid;
+  gap: var(--s-1);
+  list-style: none;
+}
+
+.hint {
+  margin-bottom: var(--s-2);
+  font-size: var(--t-small);
+  color: var(--c-cream-soft);
+}
+
+.commandRow {
+  display: grid;
+  gap: var(--s-1);
+  margin-bottom: var(--s-3);
+  font-size: var(--t-small);
+  font-weight: 800;
+}
+
+.command {
+  composes: well from '../../ui/surface.module.css';
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  padding: var(--s-1) var(--s-2) var(--s-1) var(--s-3);
+}
+
+.command code {
+  flex: 1;
+  min-width: 0;
+  font-weight: 600;
+  color: var(--c-cream);
+  overflow-wrap: anywhere;
+}
+
+/* ---------- compare ---------- */
+
+.compare {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  padding: 0 var(--safe-right) var(--safe-bottom) var(--safe-left);
+  background: var(--c-night-deep);
+  animation: fade 180ms ease;
+}
+
+.compareHead .toolbar {
+  flex: 1;
+}
+
+.compareColumns {
+  display: grid;
+  grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+  gap: var(--s-2);
+  padding: var(--s-2);
+  overflow-y: auto;
+}
+
+.compareColumn {
+  composes: card from '../../ui/surface.module.css';
+  display: grid;
+  grid-template-rows: auto auto auto auto;
+  align-content: start;
+  gap: var(--s-2);
+  padding: var(--s-2) var(--s-3) var(--s-3);
+}
+
+.compareName {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+  min-width: 0;
+}
+
+.compareStage {
+  position: relative;
+  height: clamp(190px, 46vh, 460px);
+  border-radius: var(--radius-m);
+  overflow: hidden;
+  background: var(--c-cream-soft);
+}
+
+.compareFacts .fact {
+  grid-template-columns: minmax(4.5rem, 28%) minmax(0, 1fr);
+}
+
+/* ---------- short screens: a phone held sideways ---------- */
+
+@media (max-height: 480px) {
+  .top,
+  .sheetHead,
+  .compareHead {
+    padding: var(--s-1) var(--s-2);
+  }
+
+  .tag {
+    display: none;
+  }
+
+  .pipeline {
+    padding: var(--s-1) var(--s-2);
+  }
+
+  .body {
+    grid-template-columns: 184px minmax(0, 1fr);
+  }
+
+  .main {
+    padding: var(--s-2);
+  }
+
+  .grid {
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: var(--s-2);
+  }
+
+  .cardImage {
+    aspect-ratio: 16 / 10;
+  }
+
+  .sheetBody {
+    grid-template-columns: minmax(0, 48%) minmax(0, 1fr);
+  }
+
+  /* The saved views stand beside the model, so the model keeps its height. */
+  .look {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+
+  .lookStage {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .look .toolbar {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  .stills {
+    grid-column: 2;
+    grid-row: 1;
+    flex-direction: column;
+    overflow-x: visible;
+    overflow-y: auto;
+  }
+
+  .stillKey {
+    width: 52px;
+    height: 52px;
+  }
+
+  .compareStage {
+    height: 176px;
+  }
+}
+
+@keyframes slide {
+  from {
+    transform: translateX(32px);
+    opacity: 0;
+  }
+
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes drop {
+  from {
+    transform: translateY(-6px);
+    opacity: 0;
+  }
+
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet,
+  .compare,
+  .filters,
+  .still {
+    animation: none;
+  }
+}

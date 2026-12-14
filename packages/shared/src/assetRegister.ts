@@ -292,7 +292,16 @@ export const decisionSchema = z.strictObject({
   /** Must be `main-coordinator` for Approved and every later status. */
   approvedBy: z.string().trim().min(1).nullable(),
   approvedOn: isoDate.nullable(),
-  /** The implementation lane the approved asset was sent to. */
+  /**
+   * A decision by the main coordinator that is not yet an approval: the
+   * candidate is wanted, on conditions. The status stays Shortlisted, and the
+   * intake still refuses it, until the conditions are met and the coordinator
+   * approves.
+   */
+  verdict: z.enum(['conditional-approve']).nullable(),
+  /** What must happen before a conditional approval becomes an approval. */
+  conditions: z.string().trim().min(1).nullable(),
+  /** The implementation lane the asset is assigned to, or intended for. */
   assignedLane: z.string().trim().min(1).nullable(),
   integrationStatus: integrationStatusSchema,
 });
@@ -329,6 +338,8 @@ export const assetEntrySchema = z.strictObject({
   status: z.enum(ASSET_STATUSES),
   decision: decisionSchema,
   history: z.array(historyEntrySchema),
+  /** Where the intake wrote the game-ready files. Empty until it has run. */
+  productionFiles: z.array(repoPath),
   addedBy: text,
   addedOn: isoDate,
 });
@@ -375,6 +386,8 @@ export const EMPTY_DECISION: AssetDecision = {
   licenceVerifiedBy: null,
   approvedBy: null,
   approvedOn: null,
+  verdict: null,
+  conditions: null,
   assignedLane: null,
   integrationStatus: 'not-started',
 };
@@ -431,6 +444,18 @@ export function checkEntry(entry: AssetEntry): string[] {
     say(`status "${STATUS_LABELS[status]}" must not carry an approval`);
   }
 
+  if (decision.verdict === 'conditional-approve') {
+    if (status !== 'shortlisted') {
+      say('a conditional approval sits at "Shortlisted" until the main coordinator approves');
+    }
+    if (decision.by !== MAIN_COORDINATOR) {
+      say('only the main coordinator gives a conditional approval');
+    }
+    if (decision.conditions === null) say('a conditional approval needs its conditions');
+  } else if (decision.conditions !== null) {
+    say('conditions are recorded only with a conditional approval');
+  }
+
   const needsLane = status === 'assigned' || status === 'integrated' || status === 'verified';
   if (needsLane && decision.assignedLane === null) {
     say(`status "${STATUS_LABELS[status]}" needs decision.assignedLane`);
@@ -449,6 +474,9 @@ export function checkEntry(entry: AssetEntry): string[] {
   if (!source.paid && source.price !== null) say('a free asset must not carry a price');
   if (/^free( download)?$/i.test(licence.name)) {
     say('"free" is not a licence; name the licence the page states');
+  }
+  if (entry.productionFiles.length > 0 && !isApprovedStatus(status)) {
+    say('it has production files but is not approved; nothing unapproved goes into the game');
   }
   if (entry.history.length === 0) say('the history is empty');
   const last = entry.history[entry.history.length - 1];

@@ -9,6 +9,12 @@
  *        --why "Looked at four angles; CC0 read on the page; fits the park"
  *   pnpm assets:status oak-bench assigned --by main-coordinator --lane lane-28 --why "Park benches"
  *
+ * A conditional approval (wanted, but not yet cleared for the game) is the
+ * main coordinator shortlisting with conditions. The intake still refuses it:
+ *
+ *   pnpm assets:status <id> shortlisted --by main-coordinator --lane lane-30 \
+ *        --why "<the decision>" --conditions "<what must happen first>"
+ *
  * Statuses: discovered, awaiting-inspection, under-review, shortlisted,
  * approved, assigned, integrated, verified, rejected, needs-improvement.
  * The rules are in `pipeline.ts`: only `main-coordinator` approves or assigns.
@@ -30,7 +36,7 @@ function flag(args: readonly string[], name: string): string | undefined {
 function usage(message: string): never {
   console.error(message);
   console.error(
-    'Usage: pnpm assets:status <id> <status> --by <who> --why "<reason>" [--lane <lane>] [--licence-by <who>]',
+    'Usage: pnpm assets:status <id> <status> --by <who> --why "<reason>" [--lane <lane>] [--licence-by <who>] [--conditions "<text>"]',
   );
   console.error(`Statuses: ${ASSET_STATUSES.join(', ')}`);
   process.exit(2);
@@ -57,6 +63,7 @@ async function main(): Promise<void> {
       on: today(),
       lane: flag(args, '--lane'),
       licenceVerifiedBy: flag(args, '--licence-by'),
+      conditions: flag(args, '--conditions'),
     });
     await writeRegister(register.assets.map((asset) => (asset.id === id ? next : asset)));
     console.log(

@@ -82,13 +82,22 @@ export interface SunRigProps {
    * rest of the building and not the weather.
    */
   readonly indoors?: boolean;
+  /** Haze from `near` to `far` metres, so a ground that runs on is lost in it. */
+  readonly haze?: { readonly near: number; readonly far: number } | undefined;
+  /** Dev only: no sky, and a magenta clear colour, so void can be counted. */
+  readonly voidProbe?: boolean;
 }
+
+/** What nothing-drawn looks like under `voidProbe`: a colour no scene uses. */
+const VOID_PROBE = '#ff00ff';
 
 export function SunRig({
   hours,
   centre,
   reach = 12,
   indoors = false,
+  haze,
+  voidProbe = false,
 }: SunRigProps): React.JSX.Element {
   const sky = useMemo(() => skyAt(hours, centre), [hours, centre]);
   const fill = useRef<HemisphereLight>(null);
@@ -141,8 +150,11 @@ export function SunRig({
   return (
     <>
       {/* The flat clear colour under the gradient, in case nothing draws. */}
-      <color attach="background" args={[sky.backdrop]} />
-      <Backdrop sky={sky} night={night} indoors={indoors} />
+      <color attach="background" args={[voidProbe ? VOID_PROBE : sky.backdrop]} />
+      {voidProbe ? null : <Backdrop sky={sky} night={night} indoors={indoors} />}
+      {haze === undefined ? null : (
+        <fog attach="fog" args={[sky.backdrop.getHex(), haze.near, haze.far]} />
+      )}
       <object3D ref={aim} position={[centre[0], 0, centre[1]]} />
       <hemisphereLight ref={fill} args={[sky.sky, ground, sky.hemisphere]} />
       {/* The green walls lighting each other, and everything between them. */}

@@ -379,3 +379,4 @@ export function counterpartOf(portal: PortalDef): PortalDef | null {
     null
   );
 }
+export * from './surround.js';

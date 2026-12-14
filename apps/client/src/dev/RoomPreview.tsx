@@ -6,6 +6,7 @@ import {
   DEFAULT_BUILD,
   DEFAULT_CHARACTER_ID,
   MESS_STATES,
+  INTERIORS,
   MOVEMENT,
   messObjects,
   type CharacterBuild,
@@ -106,10 +107,19 @@ export function RoomPreview({ query }: RoomPreviewProps): React.JSX.Element {
   motion.current.speed =
     gait === 'run' ? MOVEMENT.runSpeed : gait === 'walk' ? MOVEMENT.walkSpeed : 0;
   const mess = useMemo(() => messFrom(query), [query]);
+  /* `?room&place=<place id>` shows any interior the world has, not only the flat. */
+  const interior = INTERIORS[query.get('place') ?? ''];
+  const aim: readonly [number, number, number] =
+    interior === undefined ? [5.2, 0, 2.6] : [interior.width / 2, 0, interior.depth / 2];
 
   return (
     <div style={{ height: '100%' }} data-testid="house-scene">
-      <HouseScene plan={query.has('plan')} focus={[5.2, 0, 2.6]} extras={mess}>
+      <HouseScene
+        plan={query.has('plan')}
+        focus={aim}
+        extras={mess}
+        {...(interior === undefined ? {} : { interior })}
+      >
         <CostMeter />
         {query.has('builds') ? (
           LINE_UP.map((entry) => (

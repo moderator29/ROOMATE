@@ -33,7 +33,6 @@ import {
   BoxGeometry,
   ConeGeometry,
   CylinderGeometry,
-  MeshLambertMaterial,
   SphereGeometry,
   TorusGeometry,
   Vector3,
@@ -47,6 +46,7 @@ import {
   SLOT_SOCKET,
   garmentFor,
   showsOn,
+  workKitFor,
   worn,
   type CharacterId,
   type Outfit,
@@ -65,6 +65,8 @@ import {
 } from './wearSockets.ts';
 import { garmentGeometry } from './garmentShapes.ts';
 import { fuseGeometry } from './mergeParts.ts';
+import { matte } from './wornMaterials.ts';
+import { KitPiece } from './WornKit.tsx';
 
 /**
  * The colours worn things are made of.
@@ -84,16 +86,6 @@ const WEAR = {
   foam: '#3b3f3a',
   canvas: '#4a6c8c',
 } as const;
-
-/** One material per colour, shared by every raccoon wearing that thing. */
-const materials = new Map<string, MeshLambertMaterial>();
-function matte(colour: string): MeshLambertMaterial {
-  const found = materials.get(colour);
-  if (found) return found;
-  const made = new MeshLambertMaterial({ color: colour });
-  materials.set(colour, made);
-  return made;
-}
 
 /**
  * The accessories, as geometry.
@@ -407,10 +399,34 @@ function WornPiece({ itemId, slot, root }: PieceProps): React.JSX.Element {
 }
 
 /**
+ * One worn thing, on whatever carries it: a hat on the head like any cap,
+ * a tabard or a belt on the measured body, and a boot on each foot.
+ */
+function Worn({ itemId, slot, root }: PieceProps): React.JSX.Element {
+  const kit = workKitFor(itemId);
+  if (kit === undefined || kit.rides === 'head') {
+    return <WornPiece itemId={itemId} slot={slot} root={root} />;
+  }
+  if (kit.rides === 'feet') {
+    return (
+      <>
+        <KitPiece itemId={itemId} part="foot-left" root={root} />
+        <KitPiece itemId={itemId} part="foot-right" root={root} />
+      </>
+    );
+  }
+  return <KitPiece itemId={itemId} part={kit.rides === 'waist' ? 'waist' : 'trunk'} root={root} />;
+}
+
+/**
  * Slots that are not drawn on the raccoon. A rigid shell round a body is
  * not a garment: on most of the cast it read as a pack on the back, not a
  * top. Tops and trousers stay in the data and off the raccoon until they
  * are made as skinned clothing.
+ *
+ * Issued work kit is the exception (`WornKit.tsx`): a tabard is two flat
+ * panels and a belt is a band, each stretched to the body it is on, so they
+ * are drawn in these slots where a jumper is not.
  */
 const UNDRAWN: ReadonlySet<WearSlot> = new Set<WearSlot>(['body', 'legs']);
 
@@ -424,7 +440,9 @@ export function drawnWear(
   characterId: CharacterId,
 ): readonly { readonly slot: WearSlot; readonly itemId: string }[] {
   return worn(outfit).filter(
-    (entry) => !UNDRAWN.has(entry.slot) && showsOn(characterId, entry.slot),
+    (entry) =>
+      (!UNDRAWN.has(entry.slot) || workKitFor(entry.itemId) !== undefined) &&
+      showsOn(characterId, entry.slot),
   );
 }
 
@@ -453,7 +471,7 @@ export function WornItems({ outfit, characterId, root }: WornItemsProps): React.
   return (
     <group name="worn">
       {on.map((entry) => (
-        <WornPiece key={entry.slot} itemId={entry.itemId} slot={entry.slot} root={root} />
+        <Worn key={entry.slot} itemId={entry.itemId} slot={entry.slot} root={root} />
       ))}
     </group>
   );

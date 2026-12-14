@@ -1349,8 +1349,13 @@ export const FLAT_3B: ApartmentDef = {
       id: 'plant-bathroom',
       kind: 'plant',
       room: 'bathroom',
-      x: 9.4,
-      z: 6.3,
+      /*
+       * Between the basket and the toilet, against the far wall. It stood
+       * just inside the door at (9.4, 6.3), where it was walked through;
+       * solid there, it shut the bathroom and the laundry off.
+       */
+      x: 10.4,
+      z: 8.7,
       width: 0.3,
       depth: 0.3,
       height: 0.45,

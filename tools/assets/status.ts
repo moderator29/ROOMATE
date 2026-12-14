@@ -1,0 +1,74 @@
+/**
+ * Move one candidate along the pipeline.
+ *
+ *   pnpm assets:status <id> <status> --by <who> --why "<reason>"
+ *                      [--lane <lane>] [--licence-by <who>]
+ *
+ *   pnpm assets:status oak-bench shortlisted --by lane-33 --why "Clean topology, CC0, right scale"
+ *   pnpm assets:status oak-bench approved --by main-coordinator --licence-by main-coordinator \
+ *        --why "Looked at four angles; CC0 read on the page; fits the park"
+ *   pnpm assets:status oak-bench assigned --by main-coordinator --lane lane-28 --why "Park benches"
+ *
+ * Statuses: discovered, awaiting-inspection, under-review, shortlisted,
+ * approved, assigned, integrated, verified, rejected, needs-improvement.
+ * The rules are in `pipeline.ts`: only `main-coordinator` approves or assigns.
+ */
+
+import {
+  ASSET_STATUSES,
+  STATUS_LABELS,
+  parseStatus,
+} from '../../packages/shared/src/assetRegister.ts';
+import { PipelineError, applyStatus } from './pipeline.ts';
+import { readRegister, today, writeRegister } from './register-file.ts';
+
+function flag(args: readonly string[], name: string): string | undefined {
+  const index = args.indexOf(name);
+  return index === -1 ? undefined : args[index + 1];
+}
+
+function usage(message: string): never {
+  console.error(message);
+  console.error(
+    'Usage: pnpm assets:status <id> <status> --by <who> --why "<reason>" [--lane <lane>] [--licence-by <who>]',
+  );
+  console.error(`Statuses: ${ASSET_STATUSES.join(', ')}`);
+  process.exit(2);
+}
+
+async function main(): Promise<void> {
+  const args = process.argv.slice(2);
+  const [id, wanted] = args;
+  if (id === undefined || wanted === undefined || id.startsWith('--')) {
+    usage('Give the asset id and the new status.');
+  }
+  const status = parseStatus(wanted);
+  if (status === undefined) usage(`"${wanted}" is not a status.`);
+
+  const register = readRegister();
+  const entry = register.assets.find((asset) => asset.id === id);
+  if (entry === undefined) usage(`No candidate with the id "${id}" in the register.`);
+
+  try {
+    const next = applyStatus(entry, {
+      status,
+      by: flag(args, '--by') ?? '',
+      why: flag(args, '--why') ?? '',
+      on: today(),
+      lane: flag(args, '--lane'),
+      licenceVerifiedBy: flag(args, '--licence-by'),
+    });
+    await writeRegister(register.assets.map((asset) => (asset.id === id ? next : asset)));
+    console.log(
+      `${id}: ${STATUS_LABELS[entry.status]} -> ${STATUS_LABELS[next.status]} (by ${String(next.decision.by)})`,
+    );
+  } catch (error) {
+    if (error instanceof PipelineError) {
+      console.error(error.message);
+      process.exit(1);
+    }
+    throw error;
+  }
+}
+
+await main();

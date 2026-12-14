@@ -2215,6 +2215,33 @@ The founder: `docs/refs/chat-prompts/2026-12-14-next-gen-research-links-more-age
   share of the pitch hire. Why: The Green's card, "free things to do when the jar is
   empty".
 
+## 14 December 2026, late night: Lane 22, people at work (`docs/design/CAST-AT-WORK.md`)
+
+- **A rota is data and where somebody is is a pure function of it and the clock.**
+  What: `content/atwork/` holds workplaces, posts and rotas; `sim/atwork/` answers
+  who is where, in what, at a minute, and audits a whole week. Why: the same nurse
+  must be on the same ward at the same minute on every device and on the server,
+  and a person nobody is looking at must cost nothing.
+- **A shift belongs to the day it starts, and the week is Lane 13's.** What: move-in
+  day is a Friday (`NIGHT_WEEK`), read through `WORK_WEEK`. Why: one week in the
+  game; the club's door must be staffed on the night its programme says.
+- **The Mend never shuts.** What: fourteen staff, nurses on twelve-hour shifts four
+  on and three off; the Night Nurse runs the night desk Monday to Thursday. Why:
+  the founder asked for the hospital lady to be in the hospital, and a hospital
+  with nobody at three in the morning reads as a set.
+- **Safety boots are worn by everybody on the building site.** What: the crew, the
+  foreman, the Boss on his visits and the night patrol. Why: the ruling of
+  14 December puts boots "on the building site and nowhere else"; it names the
+  place, not a role. Clogs stay the Night Nurse's alone.
+- **Staff share approved models at their own builds.** What: as the Mend already
+  did (its doctor is the Bill-Payer's model), and the audit fails two staff on one
+  model at one build in one workplace at once. Why: no new models are needed to
+  staff the city, and two of one model never read as one.
+- **Nobody at work is placed on a lie anchor or on furniture.** What: a post is a
+  staff spot, a seat's sit anchor, a round or a counter; a test fails any staff
+  spot or round stop inside a floor object. Why: the founder's photo of a raccoon
+  standing on a ward bed.
+
 ## 14 December 2026, late night: Lane 24, the AI copilot (`docs/design/COPILOT.md`)
 
 - **The copilot is Nosy, the neighbour who knows everything.**

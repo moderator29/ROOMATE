@@ -1200,6 +1200,26 @@ wording below.
 - **Weather-aware suggestions.** In rain the phone's activity card leads with the
   indoor ones (pool, bowling, cinema). Small, reads the weather Lane 2 owns.
 
+### 14 December — Lane 22, people at work (item 1)
+
+- **Shift change you can watch.** At 07:00 and 19:00 the Mend's night nurse
+  hands over to the day nurse at the desk: two raccoons, a clipboard passed, a
+  yawn. The rota already knows the minute; the client needs a two-person beat.
+  Small, and it is the single best proof that the city runs without you.
+- **"Where is everyone?" on the phone.** A contacts card that says where a cast
+  member is right now ("At Plot Seven until three", "Off today") from
+  `atWorkState`. Lets a player find the Crypto Degen to talk to him. Small; Lane 4
+  owns the phone.
+- **A work-board pin for side jobs.** The cast's side jobs (flyers on Lantern
+  Parade, the Saturday shelf job at the Green Crate) offered to the player as
+  one-off shifts when the cast member is off sick. Medium; reuses `work/jobs.ts`.
+- **Staff remember the player.** A keeper who has served you five times says a
+  different greeting; a nurse who treated you asks how the arm is. Medium; the
+  relationship store already exists.
+- **The rota as a dev overlay.** A debug panel (dev builds only) with a week
+  strip per workplace showing who is on, so lanes can see cover holes at a
+  glance. Small; reads `auditRota`.
+
 ### 14 December — Lane 8, story missions
 
 1. **Story trust you can see.** When a story choice moves a roommate's trust, a small mark rises over that roommate's head in the flat the next time you see them (a warm or a cool one), so the consequence is felt in the world, not read in a log. Small: the trust hook already knows the delta.

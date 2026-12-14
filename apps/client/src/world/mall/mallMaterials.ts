@@ -1,0 +1,142 @@
+/**
+ * Every material the mall is made of, created once and shared.
+ *
+ * Physically based (`MeshStandardMaterial`) under the mall's environment
+ * light, because a mall is made of the things that need it: a polished
+ * floor with a sheen, stainless steel, glass that reflects the lights, and
+ * linear LED lines that glow. A key is one material and one draw call.
+ */
+
+import {
+  Color,
+  DoubleSide,
+  type Material,
+  MeshBasicMaterial,
+  MeshStandardMaterial,
+  type Texture,
+} from 'three';
+import {
+  brushedTexture,
+  darkStoneTexture,
+  handrailTexture,
+  limestoneTexture,
+  stepTexture,
+  terrazzoTexture,
+  timberSlatTexture,
+} from './mallTextures.ts';
+
+export type MallMaterialKey =
+  | 'floor'
+  | 'inlay'
+  | 'unitFloor'
+  | 'plaster'
+  | 'stone'
+  | 'darkMetal'
+  | 'steel'
+  | 'glass'
+  | 'skyGlass'
+  | 'timber'
+  | 'lightLine'
+  | 'shopGlow'
+  | 'fascia'
+  | 'matting'
+  | 'soil'
+  | 'leaf'
+  | 'leafDark'
+  | 'bark'
+  | 'carpet'
+  | 'brass';
+
+export interface MallMaterials {
+  readonly byKey: Readonly<Record<MallMaterialKey, Material>>;
+  readonly step: MeshStandardMaterial;
+  readonly handrailUp: MeshStandardMaterial;
+  readonly handrailDown: MeshStandardMaterial;
+  readonly textures: readonly Texture[];
+}
+
+let shared: MallMaterials | null = null;
+
+/** The mall's materials. Built on first call; the textures are drawn then. */
+export function mallMaterials(): MallMaterials {
+  if (shared !== null) return shared;
+  const terrazzo = terrazzoTexture();
+  const dark = darkStoneTexture();
+  const limestone = limestoneTexture();
+  const timber = timberSlatTexture();
+  const tread = stepTexture();
+  const rubberUp = handrailTexture();
+  const rubberDown = handrailTexture();
+  const brushed = brushedTexture();
+  const unitTerrazzo = terrazzo.clone();
+  unitTerrazzo.repeat.set(1 / 1.8, 1 / 1.8);
+  const standard = (
+    parameters: ConstructorParameters<typeof MeshStandardMaterial>[0],
+  ): MeshStandardMaterial => new MeshStandardMaterial(parameters);
+  const byKey: Record<MallMaterialKey, Material> = {
+    floor: standard({ map: terrazzo, roughness: 0.09, metalness: 0, envMapIntensity: 0.9 }),
+    inlay: standard({ map: dark, roughness: 0.08, metalness: 0, envMapIntensity: 1.2 }),
+    unitFloor: standard({ map: unitTerrazzo, color: new Color('#e8ddd0'), roughness: 0.3 }),
+    plaster: standard({ color: new Color('#f2efe9'), roughness: 0.85 }),
+    stone: standard({ map: limestone, color: new Color('#e0d3bf'), roughness: 0.45 }),
+    darkMetal: standard({ color: new Color('#2a2c30'), roughness: 0.38, metalness: 0.6 }),
+    steel: standard({ map: brushed, color: new Color('#eef0f2'), roughness: 0.3, metalness: 0.75 }),
+    glass: standard({
+      color: new Color('#b9d2cf'),
+      roughness: 0.04,
+      metalness: 0.1,
+      transparent: true,
+      opacity: 0.13,
+      depthWrite: false,
+      side: DoubleSide,
+      envMapIntensity: 0.9,
+    }),
+    skyGlass: standard({
+      color: new Color('#dbeaf0'),
+      roughness: 0.05,
+      metalness: 0.1,
+      transparent: true,
+      opacity: 0.3,
+      depthWrite: false,
+      side: DoubleSide,
+    }),
+    timber: standard({ map: timber, roughness: 0.62 }),
+    /* A light line is what it lights with: drawn at full white, untouched by the tone map. */
+    lightLine: new MeshBasicMaterial({ color: new Color('#ffe7c4'), toneMapped: false }),
+    shopGlow: standard({
+      color: new Color('#f6ead8'),
+      emissive: new Color('#ffd49a'),
+      emissiveIntensity: 0.8,
+      roughness: 0.9,
+    }),
+    fascia: standard({ color: new Color('#1f2024'), roughness: 0.5, metalness: 0.3 }),
+    matting: standard({ color: new Color('#2d2f33'), roughness: 0.95 }),
+    soil: standard({ color: new Color('#3a2c22'), roughness: 1 }),
+    leaf: standard({ color: new Color('#557f3c'), roughness: 0.8 }),
+    leafDark: standard({ color: new Color('#34592c'), roughness: 0.85 }),
+    bark: standard({ color: new Color('#6b5a4a'), roughness: 0.9 }),
+    carpet: standard({ color: new Color('#3b2a2c'), roughness: 1 }),
+    brass: standard({ color: new Color('#c9a25e'), roughness: 0.28, metalness: 1 }),
+  };
+  const step = standard({ map: tread, roughness: 0.4, metalness: 0.7, vertexColors: true });
+  const handrailUp = standard({ map: rubberUp, roughness: 0.45 });
+  const handrailDown = standard({ map: rubberDown, roughness: 0.45 });
+  shared = {
+    byKey,
+    step,
+    handrailUp,
+    handrailDown,
+    textures: [
+      terrazzo,
+      unitTerrazzo,
+      dark,
+      limestone,
+      timber,
+      tread,
+      rubberUp,
+      rubberDown,
+      brushed,
+    ],
+  };
+  return shared;
+}

@@ -5,9 +5,9 @@
  */
 
 .list {
-  display: flex;
-  flex-direction: column;
-  gap: var(--s-3);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-2);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -16,9 +16,55 @@
 .row {
   composes: row from '../../ui/surface.module.css';
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
+  align-items: center;
+  align-content: start;
+  gap: var(--s-1) var(--s-3);
+  padding: var(--s-2) var(--s-3);
+}
+
+/* The name, the line, the tags and the keys take a whole line; the facts share one. */
+.row > .head,
+.row > .line,
+.row > .quiet {
+  flex: 1 0 100%;
+}
+
+/* The tags and the keys share the last line: state at the left, keys at the right edge. */
+.row > .foot {
+  flex: 0 1 auto;
+}
+
+.keys {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
   gap: var(--s-2);
-  padding: var(--s-3);
+  margin-left: auto;
+}
+
+@container (min-width: 640px) {
+  .list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.clock {
+  font-family: var(--font-display);
+  font-size: var(--t-display);
+  font-weight: 800;
+  line-height: var(--lh-heading);
+  font-variant-numeric: tabular-nums;
+  color: var(--c-cream);
+}
+
+.noticeBox {
+  composes: well from '../../ui/surface.module.css';
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2) var(--s-3);
+  padding: var(--s-2) var(--s-3);
 }
 
 .head {
@@ -31,7 +77,8 @@
 .name {
   margin: 0;
   font-family: var(--font-display);
-  font-size: var(--t-heading);
+  font-size: var(--t-body);
+  font-weight: 700;
   line-height: var(--lh-heading);
   color: var(--c-cream);
 }
@@ -44,9 +91,9 @@
 }
 
 .meta {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: var(--s-2);
+  gap: var(--s-1);
   margin: 0;
   font-size: var(--t-small);
   line-height: var(--lh-body);
@@ -58,9 +105,10 @@
 .reply svg,
 .slipLine svg,
 .refusal svg,
-.notice svg {
+.notice svg,
+.noticeBox svg {
   flex: none;
-  color: var(--c-gold);
+  color: var(--c-cream-soft);
 }
 
 .foot {
@@ -182,7 +230,7 @@
 
 .slipTotal {
   padding-top: var(--s-2);
-  border-top: 1px solid var(--c-gold-deep);
+  border-top: 1px solid var(--c-earned-deep);
   font-family: var(--font-display);
   font-size: var(--t-heading);
   color: var(--c-cream);

@@ -39,13 +39,15 @@ import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import {
   designById,
-  makerById,
+  makerLook,
   VEHICLE_DESIGNS,
   VEHICLE_MAKERS,
+  vehicleMakerById,
   type VehicleDesign,
 } from '@roomate/content';
 import { buildVehicle, type BuiltVehicle } from '../build.ts';
 import { setVehicleLamps } from '../lights.ts';
+import { IdentitySheet } from './IdentitySheet.tsx';
 import type { Detail } from '../materials.ts';
 import { asphalt, facade } from './backdrop.ts';
 import { type Angle, type Lamps, type Light, readQuery, type ShowroomQuery } from './query.ts';
@@ -121,7 +123,7 @@ function Car({
   yaw?: number;
   onBuilt?: (car: BuiltVehicle, ms: number) => void;
 }): ReactElement {
-  const maker = makerById(design.maker);
+  const maker = makerLook(design.maker);
   const choice = maker.paints[paint % maker.paints.length];
   const { car, ms } = useMemo(() => {
     const t0 = performance.now();
@@ -232,6 +234,10 @@ function CameraRig({
       from = new Vector3(width * 0.55 + 3, 2.2, 7.5);
       to = new Vector3(0, 0.6, 0);
       fov = 38;
+    } else if (query.view === 'identity') {
+      from = new Vector3(0, 1.9, 12.5);
+      to = new Vector3(0, 1.75, 0);
+      fov = 40;
     } else if (query.view === 'lods') {
       from = new Vector3(4.5, 1.6, 8.4);
       to = new Vector3(0, 0.6, 0);
@@ -426,7 +432,7 @@ function Stage({ light }: { light: Light }): ReactElement {
             map={ground}
             color={light === 'wet' ? '#4b5357' : '#2a2c30'}
             blur={[360, 120]}
-            resolution={1024}
+            resolution={512}
             mixBlur={1}
             mixStrength={light === 'wet' ? 3.2 : 1.6}
             mixContrast={1}
@@ -572,28 +578,55 @@ function Marks(): ReactElement {
             key={maker.id}
             style={{ background: '#1b1c1f', borderRadius: '12px', padding: '16px' }}
           >
-            <svg
-              viewBox="0 0 1 1"
-              width="88"
-              height="88"
-              style={{ display: 'block', transform: 'scaleY(-1)' }}
-            >
-              {maker.mark.map((shape, i) => (
-                <path
-                  key={i}
-                  fillRule="evenodd"
-                  fill={maker.markColour}
-                  d={[shape.outer, ...(shape.holes ?? [])]
-                    .map((ring) => `M${ring.map(([x, y]) => `${x},${y}`).join('L')}Z`)
-                    .join('')}
-                />
-              ))}
+            <svg viewBox="0 0 100 100" width="88" height="88" style={{ display: 'block' }}>
+              {maker.badge.shapes.map((shape, i) => {
+                const fill = maker.palette[shape.fill];
+                switch (shape.shape) {
+                  case 'circle':
+                    return <circle key={i} cx={shape.cx} cy={shape.cy} r={shape.r} fill={fill} />;
+                  case 'ring':
+                    return (
+                      <circle
+                        key={i}
+                        cx={shape.cx}
+                        cy={shape.cy}
+                        r={shape.r}
+                        fill="none"
+                        stroke={fill}
+                        strokeWidth={shape.width}
+                      />
+                    );
+                  case 'rect':
+                    return (
+                      <rect
+                        key={i}
+                        x={shape.x}
+                        y={shape.y}
+                        width={shape.w}
+                        height={shape.h}
+                        rx={shape.rx ?? 0}
+                        fill={fill}
+                        transform={`rotate(${shape.rotate ?? 0} ${shape.x + shape.w / 2} ${shape.y + shape.h / 2})`}
+                      />
+                    );
+                  default:
+                    return (
+                      <polygon
+                        key={i}
+                        points={shape.points.map(([x, y]) => `${x},${y}`).join(' ')}
+                        fill={fill}
+                      />
+                    );
+                }
+              })}
             </svg>
             <div style={{ fontSize: '20px', fontWeight: 700, marginTop: '10px' }}>{maker.name}</div>
-            <div style={{ fontSize: '14px', opacity: 0.7 }}>{maker.makes}</div>
+            <div style={{ fontSize: '14px', opacity: 0.7 }}>
+              {maker.tier} · {maker.segments.slice(0, 3).join(', ')}
+            </div>
             <div style={{ fontSize: '14px', marginTop: '6px' }}>{maker.tagline}</div>
             <div style={{ display: 'flex', gap: '4px', marginTop: '10px' }}>
-              {maker.paints.map((p) => (
+              {makerLook(maker.id).paints.map((p) => (
                 <span
                   key={p.name}
                   title={p.name}
@@ -634,7 +667,7 @@ export function Showroom(): ReactElement {
   }, [design]);
   if (query.view === 'marks') return <Marks />;
   if (design === undefined) return <div />;
-  const maker = makerById(design.maker);
+  const makerName = vehicleMakerById(design.maker)?.name ?? design.maker;
   const cars: ReactElement[] = [];
   if (query.view === 'lineup') {
     VEHICLE_DESIGNS.forEach((d, i) => {
@@ -652,6 +685,8 @@ export function Showroom(): ReactElement {
         />,
       );
     });
+  } else if (query.view === 'identity') {
+    cars.push(<IdentitySheet key="identity" lamps={lampState(query.lamps, query.light)} />);
   } else if (query.view === 'lods') {
     (['near', 'mid', 'far'] as const).forEach((detail, i) => {
       cars.push(
@@ -721,9 +756,11 @@ export function Showroom(): ReactElement {
         }}
       >
         <div style={{ fontWeight: 700 }}>
-          {maker.name} {design.name}
+          {query.view === 'identity' ? 'Every maker, one kit' : `${makerName} ${design.name}`}
         </div>
-        <div style={{ opacity: 0.75 }}>{design.blurb}</div>
+        <div style={{ opacity: 0.75 }}>
+          {query.view === 'identity' ? 'Fronts above, rears below.' : design.blurb}
+        </div>
         {stats !== null && (
           <div style={{ opacity: 0.6, fontSize: '14px' }}>
             {counts.tris.near.toLocaleString()} / {counts.tris.mid.toLocaleString()} /{' '}

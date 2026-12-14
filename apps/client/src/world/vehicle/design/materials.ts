@@ -16,7 +16,14 @@ import {
   MeshPhysicalMaterial,
   MeshStandardMaterial,
 } from 'three';
-import type { MakerPaint, VehicleMaker } from '@roomate/content';
+import {
+  type MakerPaint,
+  PAINT_COAT,
+  PAINT_FINISHES,
+  PLATE_STYLES,
+  UPHOLSTERY,
+  type MakerLook,
+} from '@roomate/content';
 import { plateTexture, vehicleTextures } from './textures.ts';
 
 /** Every surface a builder can ask for. */
@@ -53,19 +60,13 @@ export type Slot =
   | 'dash'
   | 'accent'
   | 'screen'
-  | 'shadow';
+  | 'shadow'
+  | 'badgeLit'
+  | 'badgeInlay';
 
 export type VehicleMaterials = Readonly<Record<Slot, Material>>;
 
 export type Detail = 'near' | 'mid' | 'far';
-
-/** How each finish answers the light. */
-const FINISH = {
-  solid: { metalness: 0.0, roughness: 0.24 },
-  metallic: { metalness: 0.62, roughness: 0.3 },
-  pearl: { metalness: 0.38, roughness: 0.26 },
-  matte: { metalness: 0.25, roughness: 0.62 },
-} as const;
 
 /** Lamp glow, off and on. Read by `lights.ts`. */
 export const LAMP_GLOW = {
@@ -106,27 +107,29 @@ function lamp(colour: string, glow: string, intensity: number): MeshStandardMate
  * transparent draw per car down the street.
  */
 export function vehicleMaterials(
-  maker: VehicleMaker,
+  maker: MakerLook,
   paintChoice: MakerPaint,
   detail: Detail,
   plateText: string,
+  badgeInlay: string,
 ): VehicleMaterials {
-  const finish = FINISH[paintChoice.finish];
-  const coat = maker.tier !== 'entry' && paintChoice.finish !== 'matte' && detail !== 'far';
+  const finish = PAINT_FINISHES[paintChoice.finish];
+  const lacquer = PAINT_COAT[maker.tier];
+  const coat = lacquer.clearcoat > 0 && paintChoice.finish !== 'matte' && detail !== 'far';
   const textures = vehicleTextures();
   const paint = coat
     ? physical({
         color: paintChoice.hex,
         metalness: finish.metalness,
-        roughness: finish.roughness,
-        clearcoat: 1,
-        clearcoatRoughness: 0.05,
+        roughness: Math.max(finish.roughness, lacquer.roughnessFloor),
+        clearcoat: lacquer.clearcoat,
+        clearcoatRoughness: lacquer.clearcoatRoughness,
         envMapIntensity: 1.1,
       })
     : standard({
         color: paintChoice.hex,
         metalness: finish.metalness,
-        roughness: Math.max(finish.roughness, 0.34),
+        roughness: Math.max(finish.roughness, PAINT_COAT.entry.roughnessFloor),
         envMapIntensity: 1,
       });
   const glass =
@@ -179,7 +182,7 @@ export function vehicleMaterials(
       clearcoat: 1,
       clearcoatRoughness: 0.02,
     }),
-    plate: standard({ map: plateTexture(plateText), roughness: 0.45 }),
+    plate: standard({ map: plateTexture(plateText, PLATE_STYLES[maker.plate]), roughness: 0.45 }),
     grilleBack: standard({ color: '#060607', metalness: 0.3, roughness: 0.3 }),
     grilleLattice: standard({
       color: maker.trimColour,
@@ -197,7 +200,12 @@ export function vehicleMaterials(
       alphaTest: 0.5,
     }),
     mirror: standard({ color: '#c8ccd2', metalness: 1, roughness: 0.03 }),
-    seat: standard({ color: maker.cabin.seat, roughness: 0.62 }),
+    seat: physical({
+      color: maker.cabin.seat,
+      roughness: UPHOLSTERY[maker.upholstery].roughness,
+      sheen: UPHOLSTERY[maker.upholstery].sheen,
+      sheenColor: maker.cabin.seat,
+    }),
     dash: standard({ color: maker.cabin.dash, roughness: 0.7 }),
     accent: standard({ color: maker.cabin.accent, metalness: 0.6, roughness: 0.35 }),
     screen: standard({
@@ -206,6 +214,14 @@ export function vehicleMaterials(
       emissiveIntensity: 0.35,
       roughness: 0.15,
     }),
+    badgeLit: standard({
+      color: maker.markColour,
+      emissive: maker.markColour,
+      emissiveIntensity: LAMP_GLOW.drl.off * 0.6,
+      metalness: 0.4,
+      roughness: 0.2,
+    }),
+    badgeInlay: standard({ color: badgeInlay, metalness: 0.1, roughness: 0.25 }),
     shadow: standard({
       color: '#000000',
       transparent: true,

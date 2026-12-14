@@ -10,7 +10,8 @@
 import { type BufferGeometry, Float32BufferAttribute, Group, Mesh, PlaneGeometry } from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import {
-  makerById,
+  makerLook,
+  vehicleMakerById,
   type MakerPaint,
   vehicleAnchors,
   type VehicleAnchors,
@@ -18,6 +19,7 @@ import {
 } from '@roomate/content';
 import { bodyShape, buildBody, buildGlasshouse } from './body.ts';
 import { buildFaces } from './face.ts';
+import { inlayColour } from './identity/badge.ts';
 import { buildInterior } from './interior.ts';
 import { buildLamps } from './lamps.ts';
 import type { Pieces } from './loft.ts';
@@ -74,10 +76,18 @@ function mergeSlot(parts: readonly BufferGeometry[]): BufferGeometry | null {
 
 export function buildVehicle(design: VehicleDesign, options: BuildOptions): BuiltVehicle {
   const { detail } = options;
-  const maker = makerById(design.maker);
+  const maker = makerLook(design.maker);
+  const bible = vehicleMakerById(design.maker);
+  if (bible === undefined) throw new Error(`No vehicle maker "${design.maker}"`);
   const paint = options.paint ?? maker.paints[0];
   if (paint === undefined) throw new Error(`${maker.id} has no paints`);
-  const materials = vehicleMaterials(maker, paint, detail, fleetNumber(design.id));
+  const materials = vehicleMaterials(
+    maker,
+    paint,
+    detail,
+    fleetNumber(design.id),
+    inlayColour(bible),
+  );
   const shape = bodyShape(design, detail);
   const pieces: Pieces = new Map();
 
@@ -86,7 +96,7 @@ export function buildVehicle(design: VehicleDesign, options: BuildOptions): Buil
   const surface = new Surface(skin, design.dims.lengthM / 2);
   buildGlasshouse(pieces, shape, detail);
   buildLamps(pieces, surface, shape, maker.lights, detail);
-  buildFaces(pieces, surface, shape, maker, detail);
+  buildFaces(pieces, surface, shape, maker, bible.badge, detail);
   buildTrim(pieces, surface, shape, detail);
   buildInterior(pieces, shape, detail);
 

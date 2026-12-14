@@ -230,7 +230,7 @@
 
 .slipTotal {
   padding-top: var(--s-2);
-  border-top: 1px solid var(--c-gold-deep);
+  border-top: 1px solid var(--c-earned-deep);
   font-family: var(--font-display);
   font-size: var(--t-heading);
   color: var(--c-cream);

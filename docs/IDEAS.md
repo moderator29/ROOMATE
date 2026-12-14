@@ -3645,3 +3645,21 @@ Five, in the order I would do them. None needs a credit or a new drawing.
     board actually shows. It is an image job, not an engineering one — one
     sheet of twelve, at the identity board's level. Medium, and it is the
     biggest single lift left on this screen.
+
+## 14 December — Lane 1, the Mend visit
+
+- **A shared "people in a place" component.** `MendPeople` (sitters on rest
+  anchors plus walkers on rounds) is exactly what the airport, the station
+  and the hotel lobby need. Lift it to `world/people/` with the sitters and
+  rounds passed in as data. Small; saves each place a copy.
+- **Queue numbers that move.** The now-serving board and the ticket machine
+  could show the player's own ticket number and step through the numbers as
+  the list moves. Small, and it makes the wait readable at a glance.
+- **A nurse walks the player to the bed.** When called, Pip leaves her round,
+  stops beside the player and leads the way to bed one. Medium; the rounds
+  planner already walks clear legs.
+- **The sim clock saved with the game.** A reload starts the flat's clock over;
+  the Mend now rebases a stay, but rent, shifts and flights all want one clock
+  that survives a reload. Medium, touches `localGame.ts` (Lane 6 to review).
+- **Get-well card in Papers.** The paid bill lands in the phone as a receipt
+  with the itemised lines, so a player can see where 162 coins went. Small.

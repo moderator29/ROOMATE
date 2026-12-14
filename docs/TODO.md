@@ -400,10 +400,19 @@ Owner: Lane 23 (Cloud B). Folders: `tools/perf/`, `apps/client/src/perf/`,
 Every item ends in something a player or a lane uses, not only a backend.
 
 1. [x] The intake script and its interface doc for Lane 34 — **Tested** (below).
-2. [ ] LODs and stand-ins on the measured offenders: the 44-triangle instanced mesh at
-       about 3,100 copies, the lathe mesh at about 464, the two 2,500-copy boxes, and the
-       Mend's raccoons. Quality first: no pop or blob visible in a frame, proved by a
-       recorded walk at 844x390 by day and night — **Not started** (Lane 23).
+2. [~] LODs and stand-ins on the measured offenders — **In progress** (Lane 23). - [x] Every raccoon's far levels, fetched on demand, bound to his own bones —
+   **Tested**: `characterLod.test.ts`, `characterLods.test.ts`, identity sheets
+   `docs/screens/perf/character-lods/` (Boss at four sizes beside the approved
+   sheet, every model at desktop), walk sheets `docs/screens/perf/lod-walk-day.jpg`
+   and `-night.jpg` (`tests/e2e/lane23-lod-walk.spec.ts`). Mend ward 354,000 to
+   about 276,000 triangles, 104 to 77 MB of textures. - [x] District culled by 60 m tile — **Tested**: `tiles.test.ts`; Market Row about
+   450,000 to about 300,000 triangles, square 306,000 to 183,000, Mend front
+   330,000 to 204,000; draw calls 34 to 68. - [ ] The fleet's tyres: 120-triangle lathe at 464 copies (56,000), drawn for every
+   car in the district in one mesh. Needs Lane 12 (fleet): a cheaper far wheel or
+   per-tile fleet batches. - [ ] Far blocks' chamfered chunk to a plain box past 110 m (small win today: the
+   whole of Market Row is inside the mid band from its centre). - [ ] Mend desk is still 303,000 triangles: 14 raccoons inside 9 m, each drawn twice
+   (shadow pass). Owner: Lane 23 with Lane 22 (how many staff stand in one view)
+   and Lane 2 (a cheaper shadow pass for characters).
 3. [ ] Crowd detail by distance (R-37) with Lane 17: skinned near, vertex-animated middle,
        cards far, cross-faded — **Not started**.
 4. [ ] District streaming behind the travel transition, with prefetch on "Go here"
@@ -705,10 +714,11 @@ Found in the survey (each "Needs improvement"):
       Lane 6.
 - [x] **Implemented** — `coins.earn.where` now says "Coins come from chores, work shifts,
       missions and selling things." Lane 6.
-- [ ] **Needs improvement** — no shared keyboard map: bindings live in
-      `input/useInput.ts`, `useZoomGesture.ts` and the dismiss stack, and Nosy's
-      `content/copilot/controls.ts` copies them by hand. One bindings table in content
-      would let help, Nosy and the Den read the same keys. Owner: Lane 5.
+- [x] **Implemented** — one shared bindings table:
+      `packages/content/src/controls/bindings.ts` (`CONTROL_BINDINGS`,
+      `controlBinding`, `matchesControl`), test `bindings.test.ts`. The hide key reads
+      it; `useInput.ts`, `useZoomGesture.ts`, the dismiss stack and Nosy's
+      `content/copilot/controls.ts` still to move onto it, each by its owner. Lane 5.
 
 ## Lane 24b — Nosy's engine on the Anthropic API (cloud B, 14 December, late night)
 
@@ -1179,8 +1189,20 @@ Blocked, Implemented, Tested, Needs improvement; owner Lane 5 unless named).
       raccoons kept (content by Lane 4 on Lane 5's system). **Not started.**
 - [ ] Restyle every screen with Lane 25's icon and button families as they
       land; never a second set. **Blocked** on Lane 25.
-- [ ] Settings: two volume sliders, Ambience and Voices, laid out now; wired
-      to Lane 16's store keys when the coordinator sends them. **Not started.**
+- [ ] Settings: two volume sliders, Ambience and Voices, bound to Lane 16's
+      `ambienceVolume` (0.8) and `voiceVolume` (1) (merged at d5ea829); the sound
+      switch cuts them; a sample plays on release only, never while dragging.
+      **In progress.**
+- [x] Nosy's key: a HUD slot (`hud/hudSlots.ts`, `<HudSlot id="nosy" />`) in
+      the top-right cluster, left of pause, hidden while the HUD is put away or
+      somebody is at the door; Lane 24 fills it with `registerHudSlot`.
+      **Implemented**; untested on screen until Lane 24 registers a key.
+- [x] Nosy's privacy switches in the Den (COPILOT.md §8): a `nosy` section in
+      `content/profile/den.ts`, settings `nosyHints`, `nosyPlace`, `nosyMoney`,
+      `nosyWork`, `nosySmarter`, `nosyHistory` in the profile with that
+      document's defaults. Drawn only while the `nosy` slot is filled.
+      Smarter answers and Clear history wait in `NOT_YET` (no model key; the
+      history lives in Lane 24's sheet). **Implemented.**
 - [ ] Menus still in v1 kit corners/edges where screens draw their own:
       audit and list each. **Needs improvement.**
 - [ ] HUD settings: move, size and opacity, with reset. **Not started.**
@@ -1194,6 +1216,41 @@ Blocked, Implemented, Tested, Needs improvement; owner Lane 5 unless named).
       inventory, shopping, settings, notifications, dealership with a
       rotating 3D preview, compare and specs. **Not started.**
 - [ ] Back buttons and Escape on every screen; no dead ends. **Not started.**
+- [ ] **Deep queue (founder ruling b493cc6), Lane 5, in order:**
+  - [ ] HUD under 10% at 780x360 after the StoryCardSlot merge. **In progress.**
+  - [x] The shared kit documented: `DESIGN-SYSTEM.md` §3 "The kit: what to reach
+        for", HUD slots and bindings in §7. **Implemented.**
+  - [ ] Every HUD row (inventory §3) to New once Lane 25's families land on
+        integration. **Blocked** on Lane 25.
+  - [ ] The interaction list off the middle of the screen (Lane 6 flagged it over
+        the raccoon): dock it at an edge like the pair choices. **Not started.**
+  - [ ] "Play upright instead": decide whether it lasts one session only, record it
+        in DECISIONS. **Not started.**
+  - [ ] Weather in the interface (with Lane 2's weather state): a quiet mark by the
+        clock, wet-screen touches, nothing over the middle. **Not started.**
+  - [ ] The night interface: every HUD row and kit part shot at night beside day.
+        **Not started.**
+  - [ ] System states everywhere: loading, empty, error, offline, each from the kit
+        with a retry, listed against the inventory. **Not started.**
+  - [ ] Inventory completeness: every row assigned, status kept current.
+        **In progress.**
+  - [x] CoinPill shows the player's own purse, "Yours" at every size, the crown
+        coin mark, no gold edge; `hud/coinPill.test.ts` holds it to the Jar's
+        "yours". The rent card names the house purse "House jar". The Jar screen
+        itself still shows only "yours": a house line there is Lane 36's (§6).
+        **Implemented.**
+  - [x] `Slider` `compact` (one 44 px row) and `onRelease` for samples.
+        **Implemented**; Lane 35 adopts it in Settings.
+  - [ ] Promote Lane 36's `screens/lifekit` (LifeLayout, LifeSection, Figure,
+        icons) into `ui/`, owned by Lane 5, API kept (integration acaafcd0+).
+        **Not started.**
+  - [ ] Lighten SubHeader's back disc and `Field` beside v2: the visible disc and
+        field smaller, the touch area stays 44. **Not started.**
+  - [ ] Parity §7 (`docs/design/BACKEND-FRONTEND-PARITY.md`): date and day on the
+        clock sheet and the phone, from `state.calendar` online and the flat save
+        offline. **Not started.**
+  - [ ] Parity §7: confirm the unread `*/copy.ts` sets are read, or remove them.
+        **Not started.**
 
 **Lane 6 — Bugs.**
 
@@ -1585,6 +1642,11 @@ under the same id, through SOUND.md §14b):
 - [ ] Night beds: `tone-night-city`, `lamp-hum`, and the `siren-far` one-shot.
 - [ ] Buildings: `lift-ride`, `lift-ding`, `escalator-hum`, `tone-atrium`.
 - [ ] Vehicles: `engine-small`, `engine-car`, `engine-diesel`, `bike-freewheel`, `horn-car`.
+- [ ] Feet, air and crowd: `step-bare-1..3`, `step-slipper-1..3`, `tone-wind`,
+      `tone-walla`, `notice-chime`.
+- [ ] The Tailway: `train-run`, `train-brakes`, `train-door-chime`,
+      `train-warning`, `train-cabin`, `glide-whirr`, `board-flap`,
+      `ticket-print`, `gate-paddle`, `bus-kneel`, `bus-bell`, `ferry-horn`.
 - [ ] Earlier synthesis: `tone-ward`, `monitor-beep`, `call-chime`, the
       flat's room tones (`tone-room`, `tone-kitchen`, `tone-bathroom`,
       `tone-balcony`) and `tone-street`.
@@ -1620,6 +1682,16 @@ under the same id, through SOUND.md §14b):
        a control and every control stays silent. New: `notice-chime` (ours,
        Needs improvement, Lane 29). Lane 25 to call `playEvent` where a
        message, a call and a world notice arrive.
+       6b. [x] The Tailway's sounds for Lane 14 — **Implemented**: `RAIL_ENGINES`
+       (train wheels, the Glide's whirr, bus and ferry diesels, revved by
+       speed), `RAIL_SOUND` (brakes, door chime, doors, closing warning,
+       board, ticket, gates, bus kneel and bell, ferry horn), the
+       `train-cabin` zone with wheels following `train.speed`, and the
+       `ticket-printed` event. Tests: `rules.test.ts` "the Tailway". Lane 14
+       to place them.
+       7a. [x] Item 3, part one — **Implemented**: barefoot steps by default
+       (`audio/feet.ts`), the wind bed by wind speed, a wordless walla by
+       people nearby.
 7. [ ] Item 3 fills — Not started: the first street, Flat 3B and the Mend at
        the new level (walla with no words, barefoot steps, door and lift
        sounds at their objects, wind and rain layers, thunder).

@@ -44,3 +44,33 @@
   font-weight: 600;
   color: var(--c-cream-soft);
 }
+
+/*
+ * A phone held sideways: the name is the line, the verb is the icon and
+ * the button's label (the HUD's 10% ruling).
+ */
+@media (max-height: 560px) {
+  /* Two classes, so it outweighs the action button's own 180 px cap. */
+  .greet.greet {
+    max-width: 96px;
+  }
+
+  .verb {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .who {
+    font-family: var(--font-display);
+    font-size: var(--t-small);
+    font-weight: 700;
+    color: var(--hud-ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}

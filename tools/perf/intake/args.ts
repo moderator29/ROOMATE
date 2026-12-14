@@ -7,7 +7,7 @@ export interface Parsed {
 }
 
 /** Options that take no value. Everything else after `--` takes the next word. */
-const BARE = new Set(['hero', 'no-ktx2', 'dry-run', 'no-log', 'help']);
+const BARE = new Set(['hero', 'no-ktx2', 'no-clips', 'dry-run', 'no-log', 'help']);
 
 export function parseArgs(argv: readonly string[]): Parsed {
   const positional: string[] = [];

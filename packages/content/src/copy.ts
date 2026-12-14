@@ -802,13 +802,13 @@ export const SHELL_COPY = {
   'hud.roommates.mark.question': 'You barely know {name} yet.',
   'hud.clock.day': 'Day {day}',
   /*
-   * The two purses, named wherever a balance shows (Lane 9's R-19): the
-   * household's shared jar, which the HUD shows and rent comes out of, and
-   * the player's own coins, which a bill at a counter is paid from.
+   * The player's own coins, named wherever a balance shows (Lane 9's R-19):
+   * what the HUD's coin chip shows and a desk charges. The household's
+   * shared jar is named on the rent card (`pause.rent.jar`).
    */
-  'money.purse.house': 'House jar',
-  'money.purse.house.balance': 'House jar: {coins} coins',
   'money.purse.yours': 'Your coins',
+  'money.purse.yours.label': 'Yours',
+  'money.purse.yours.balance': 'Your coins: {coins} coins',
   'money.paidFrom.yours': 'Paid from your coins',
   /** The odds under an event choice, and the name of a timed action's ring. */
   'hud.event.chance': '{chance} it goes your way.',

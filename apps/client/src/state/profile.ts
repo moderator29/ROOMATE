@@ -152,6 +152,16 @@ const settingsSchema = z
     lightsOut: z.boolean().catch(true),
     whoCanSend: z.enum(REACH_CHOICES).catch('anyone'),
     whoCanAsk: z.enum(REACH_CHOICES).catch('friends'),
+    /*
+     * What Nosy, the helper, may read (`docs/design/COPILOT.md` §8). The
+     * defaults are that document's; Lane 24's copilot reads them.
+     */
+    nosyHints: z.boolean().catch(true),
+    nosyPlace: z.boolean().catch(true),
+    nosyMoney: z.boolean().catch(true),
+    nosyWork: z.boolean().catch(true),
+    nosySmarter: z.boolean().catch(false),
+    nosyHistory: z.boolean().catch(true),
   })
   .catch({
     masterVolume: 0.9,
@@ -174,6 +184,12 @@ const settingsSchema = z
     lightsOut: true,
     whoCanSend: 'anyone',
     whoCanAsk: 'friends',
+    nosyHints: true,
+    nosyPlace: true,
+    nosyMoney: true,
+    nosyWork: true,
+    nosySmarter: false,
+    nosyHistory: true,
   });
 export type Settings = z.infer<typeof settingsSchema>;
 
@@ -336,6 +352,12 @@ const DEFAULTS: PersistedProfile = {
     lightsOut: true,
     whoCanSend: 'anyone',
     whoCanAsk: 'friends',
+    nosyHints: true,
+    nosyPlace: true,
+    nosyMoney: true,
+    nosyWork: true,
+    nosySmarter: false,
+    nosyHistory: true,
   },
   stats: { daysSurvived: 0, choresDone: 0, rentPaid: 0, snacksStolen: 0 },
   welcome: WELCOME_FRESH,

@@ -577,6 +577,8 @@ export function Gallery(): React.JSX.Element {
             maxLabel="Taller"
           />
           <Slider label="Music" value={0.2} onChange={() => {}} disabled readout="Off" />
+          <Slider label="Ambience" value={volume} onChange={setVolume} compact />
+          <Slider label="Voices" value={0.9} onChange={() => {}} compact />
         </Panel>
       </Row>
 

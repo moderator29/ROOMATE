@@ -8,6 +8,11 @@ export interface SliderProps {
   /** 0 to 1. */
   readonly value: number;
   readonly onChange: (value: number) => void;
+  /**
+   * When the thumb is let go, or a key nudge ends: the moment to play a
+   * sample. Never on every step of a drag, which stutters the sound.
+   */
+  readonly onRelease?: (value: number) => void;
   readonly icon?: ReactNode;
   /** What the two ends mean, in a word each: "Shorter" and "Taller". */
   readonly minLabel?: string;
@@ -19,6 +24,8 @@ export interface SliderProps {
   /** How many of the 100 positions one nudge moves. 5 by default. */
   readonly step?: number;
   readonly disabled?: boolean;
+  /** One 44 px row: label and value on a line, the track under them. */
+  readonly compact?: boolean;
   readonly testId?: string;
 }
 
@@ -27,6 +34,7 @@ export function Slider({
   label,
   value,
   onChange,
+  onRelease,
   icon,
   minLabel,
   maxLabel,
@@ -34,13 +42,14 @@ export function Slider({
   action,
   step = 5,
   disabled = false,
+  compact = false,
   testId,
 }: SliderProps): React.JSX.Element {
   const percent = Math.round(Math.min(1, Math.max(0, value)) * 100);
   const poles = minLabel !== undefined && maxLabel !== undefined;
 
   return (
-    <div className={cx(styles.slider, disabled && styles.disabled)}>
+    <div className={cx(styles.slider, compact && styles.compact, disabled && styles.disabled)}>
       <div className={styles.top}>
         <span className={styles.label}>
           {icon}
@@ -63,6 +72,12 @@ export function Slider({
         style={vars({ '--fill': `${String(percent)}%` })}
         onChange={(event) => {
           onChange(Number(event.target.value) / 100);
+        }}
+        onPointerUp={(event) => {
+          onRelease?.(Number(event.currentTarget.value) / 100);
+        }}
+        onKeyUp={(event) => {
+          onRelease?.(Number(event.currentTarget.value) / 100);
         }}
         data-testid={testId}
       />

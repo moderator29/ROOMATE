@@ -44,6 +44,7 @@ import {
 } from './normaliseCharacter.ts';
 import { ROOM_ENV_INTENSITY, createRoomEnvironment } from './lighting/roomEnvironment.ts';
 import { debugEnabled, perfStats } from '../perf/stats.ts';
+import { useCharacterLods } from '../perf/characterLod.ts';
 import { tuneCharacterMaterials } from './studio/characterMaterial.ts';
 import { applyPose, findBone, resolvePose } from './studio/idlePose.ts';
 import { holdFor, holdTime } from './studio/restClip.ts';
@@ -270,6 +271,13 @@ function GlbRig({
       for (const material of own) material.dispose();
     };
   }, [scene, renderer, characterId]);
+
+  /*
+   * His far levels (`perf/characterLod.ts`), on his own bones and in copies
+   * of the materials made his own just above, fetched the first time he
+   * stands far enough from the camera to want one.
+   */
+  useCharacterLods(scene, url, characterId);
 
   /**
    * One frame of whatever small motion the simulation has this raccoon

@@ -1173,6 +1173,193 @@ const VEHICLE_RECIPES: readonly Recipe[] = [
   },
 ];
 
+/**
+ * The Tailway (TRAIN.md §9, Lane 14): the train, its doors, the cabin, the
+ * Glide, the station's board, machines and gates, the bus and the ferry.
+ */
+const RAIL_RECIPES: readonly Recipe[] = [
+  {
+    /* Wheels on rail: a steady roll and the joints, two clacks a bar. Rate follows speed. */
+    id: 'train-run',
+    seconds: 2,
+    seed: 260,
+    bitrate: '40k',
+    seamless: true,
+    shape: (() => {
+      const roll = lowPass(400);
+      const under = lowPass(60);
+      const clack = lowPass(1_800);
+      return (t: number, random: () => number): number => {
+        const noise = random() * 2 - 1;
+        const body = (roll(noise) - under(noise)) * 1.8 + sine(t, 40) * 0.15;
+        const beat = t % 1;
+        const joint = beat < 0.04 || (beat > 0.16 && beat < 0.2) ? clack(noise) * 1.5 : 0;
+        return (body + joint) * 0.6;
+      };
+    })(),
+  },
+  {
+    /* A train pulling in: the whine dropping and the brakes squealing to a hiss. */
+    id: 'train-brakes',
+    seconds: 4,
+    seed: 261,
+    bitrate: '48k',
+    shape: (() => {
+      const hiss = lowPass(5_000);
+      const body = lowPass(1_000);
+      return (t: number, random: () => number): number => {
+        const noise = random() * 2 - 1;
+        const whine = sine(t, 900 - 160 * t) * 0.18 * Math.max(0, 1 - t / 3.2);
+        const squeal =
+          sine(t, 2_400 + 40 * sine(t, 7)) * 0.08 * Math.max(0, Math.sin((Math.PI * t) / 3.2));
+        const air = t > 3.2 ? (hiss(noise) - body(noise)) * 0.6 * Math.exp(-(t - 3.2) * 4) : 0;
+        return (whine + squeal + air) * Math.min(1, t / 0.3);
+      };
+    })(),
+  },
+  {
+    /* The door chime: three soft rising notes. Played before the doors move. */
+    id: 'train-door-chime',
+    seconds: 1.1,
+    seed: 262,
+    bitrate: '56k',
+    shape: (t) => {
+      const note = (start: number, hz: number): number =>
+        t < start
+          ? 0
+          : sine(t - start, hz) * Math.exp(-(t - start) * 6) * Math.min(1, (t - start) / 0.005);
+      return (note(0, 587) + note(0.22, 698) + note(0.44, 880)) * 0.45;
+    },
+  },
+  {
+    /* The doors are closing: a short repeated beep, nobody's country's. */
+    id: 'train-warning',
+    seconds: 1.4,
+    seed: 263,
+    bitrate: '48k',
+    shape: (t) => {
+      const on = (t * 5) % 1 < 0.5 ? 1 : 0;
+      return sine(t, 1_320) * on * 0.35;
+    },
+  },
+  {
+    /* Inside the carriage: the motor's hum, the air system, the floor. */
+    id: 'train-cabin',
+    seconds: 8,
+    seed: 264,
+    bitrate: '40k',
+    seamless: true,
+    shape: (() => {
+      const air = lowPass(1_400);
+      const floor = lowPass(120);
+      return (t: number, random: () => number): number => {
+        const noise = random() * 2 - 1;
+        const hum = sine(t, 100) * 0.12 + sine(t, 300) * 0.04;
+        return (hum + (air(noise) - floor(noise)) * 0.5 + floor(noise) * 1.5) * 0.6;
+      };
+    })(),
+  },
+  {
+    /* The Glide: an electric whirr, no wheels. Rate follows speed. */
+    id: 'glide-whirr',
+    seconds: 2,
+    seed: 265,
+    bitrate: '40k',
+    seamless: true,
+    shape: (() => {
+      const air = lowPass(900);
+      return (t: number, random: () => number): number =>
+        (sine(t, 220) * 0.3 +
+          sine(t, 440) * 0.15 +
+          sine(t, 660) * 0.05 +
+          air(random() * 2 - 1) * 0.6) *
+        0.6;
+    })(),
+  },
+  {
+    /* The departure board: a row of flaps falling, fast then settling. */
+    id: 'board-flap',
+    seconds: 0.9,
+    seed: 266,
+    bitrate: '48k',
+    shape: (() => {
+      const tick = lowPass(3_000);
+      return (t: number, random: () => number): number => {
+        const rate = 28 - 20 * (t / 0.9);
+        const phase = (t * rate) % 1;
+        return phase < 0.15 ? tick(random() * 2 - 1) * Math.exp(-phase * 30) * (1 - t / 0.9) : 0;
+      };
+    })(),
+  },
+  {
+    /* A ticket printing: the head buzzing across, then the cut. */
+    id: 'ticket-print',
+    seconds: 1,
+    seed: 267,
+    bitrate: '48k',
+    shape: (t, random) => {
+      const buzz = t < 0.7 ? Math.tanh(sine(t, 180) * 3) * 0.2 + (random() * 2 - 1) * 0.05 : 0;
+      const cut = t > 0.78 && t < 0.83 ? (random() * 2 - 1) * 0.6 : 0;
+      return buzz + cut;
+    },
+  },
+  {
+    /* The ticket gate's paddles swinging open and back. */
+    id: 'gate-paddle',
+    seconds: 0.5,
+    seed: 268,
+    bitrate: '48k',
+    shape: (() => {
+      const thud = lowPass(500);
+      return (t: number, random: () => number): number => {
+        const motor = t < 0.35 ? sine(t, 140 + 60 * t) * 0.15 : 0;
+        const stop =
+          t > 0.33 && t < 0.4 ? thud(random() * 2 - 1) * 1.5 * Math.exp(-(t - 0.33) * 50) : 0;
+        return motor + stop;
+      };
+    })(),
+  },
+  {
+    /* A bus kneeling at the kerb: the air let out. */
+    id: 'bus-kneel',
+    seconds: 1.4,
+    seed: 269,
+    bitrate: '48k',
+    shape: (() => {
+      const hiss = lowPass(6_000);
+      const body = lowPass(900);
+      return (t: number, random: () => number): number => {
+        const noise = random() * 2 - 1;
+        return (hiss(noise) - body(noise)) * Math.min(1, t / 0.05) * Math.exp(-t * 2.2) * 0.9;
+      };
+    })(),
+  },
+  {
+    /* The stop bell: one bright ding. */
+    id: 'bus-bell',
+    seconds: 0.8,
+    seed: 270,
+    bitrate: '48k',
+    shape: (t) =>
+      (sine(t, 1_568) + sine(t, 3_920) * 0.25) * Math.exp(-t * 7) * Math.min(1, t / 0.003) * 0.5,
+  },
+  {
+    /* The ferry's horn: one long low note, heard across the bay. */
+    id: 'ferry-horn',
+    seconds: 3,
+    seed: 271,
+    bitrate: '48k',
+    shape: (t) => {
+      const env = Math.min(1, t / 0.15) * Math.min(1, (3 - t) / 0.4);
+      return (
+        (sine(t, 110) * 0.5 + sine(t, 220) * 0.3 + sine(t, 330) * 0.15 + sine(t, 165) * 0.2) *
+        env *
+        0.6
+      );
+    },
+  },
+];
+
 /** Names given on the command line render only those sounds; none renders all of them. */
 const ONLY = process.argv.slice(2).filter((arg) => !arg.startsWith('-'));
 
@@ -1186,6 +1373,7 @@ function main(): void {
     ...NIGHT_RECIPES,
     ...BUILDING_RECIPES,
     ...VEHICLE_RECIPES,
+    ...RAIL_RECIPES,
     ...CLUB_RECIPES,
   ];
   for (const recipe of all.filter((r) => ONLY.length === 0 || ONLY.includes(r.id))) {

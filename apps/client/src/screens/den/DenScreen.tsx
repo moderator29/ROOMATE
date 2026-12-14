@@ -26,6 +26,7 @@ import { useJar } from '../../state/jar.ts';
 import { useProfile } from '../../state/profile.ts';
 import { useRouter } from '../../state/router.ts';
 import { wipeSave } from '../../state/wipe.ts';
+import { useHudSlot } from '../../hud/hudSlots.ts';
 import { useToasts } from '../../state/toasts.ts';
 import { RaccoonPreview } from '../RaccoonPreview.tsx';
 import { ChoiceRow, DoRow, OpenRow, ReadRow, SwitchRow } from './DenRows.tsx';
@@ -55,6 +56,7 @@ export function DenScreen(): React.JSX.Element {
   const day = useGameStore((s) => s.clock.day);
   const pushToast = useToasts((s) => s.push);
   const [sheet, setSheet] = useState<DenSheet | null>(null);
+  const nosy = useHudSlot('nosy') !== null;
 
   const bar = levelBar(profile.xp);
   const jar = useJar();
@@ -288,7 +290,7 @@ export function DenScreen(): React.JSX.Element {
         </div>
 
         <div className={styles.sections}>
-          {wiredDen().map((section) => (
+          {wiredDen({ nosy }).map((section) => (
             <section key={section.id} className={styles.section} data-testid={`den-${section.id}`}>
               <h2 className={styles.sectionTitle}>{section.title}</h2>
               {section.note === undefined ? null : (

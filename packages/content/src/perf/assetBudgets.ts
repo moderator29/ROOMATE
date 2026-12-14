@@ -52,7 +52,7 @@ const STATIC: Readonly<Record<StaticAssetKind, AssetKindBudget>> = {
   character: {
     label: 'Character',
     examples: 'a raccoon, a keeper, a crowd body; skinned, one material',
-    levels: { lod0: at(12_000, 1024), lod1: at(5_000, 512), lod2: at(1_500, 256) },
+    levels: { lod0: at(12_000, 1024), lod1: at(5_000, 512), lod2: at(2_500, 512) },
     materials: 1,
     /* Each level carries the clips (about 300 KB for ten) until levels share one clip file. */
     downloadBytes: 2_000_000,

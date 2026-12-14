@@ -24,7 +24,7 @@ export const PAUSE_COPY = {
   'pause.rent.due.one': 'Due tomorrow',
   'pause.rent.due.today': 'Due today',
   'pause.rent.late': 'Late. The landlord has noticed.',
-  'pause.rent.jar': 'In the jar',
+  'pause.rent.jar': 'House jar',
   'pause.rent.short': 'Still to find',
   'pause.rent.covered': 'Covered. The jar can take it.',
   'pause.rent.meter': 'Towards the rent',

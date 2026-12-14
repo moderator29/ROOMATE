@@ -578,10 +578,12 @@ The coordinator reviews the shots, re-audits, merges, pushes.
       bed, treated, exact bill paid through the wallet, door: evidence
       `tests/e2e/mend-visit.spec.ts`, `docs/screens/mend/01..05-844x390.png`,
       `docs/screens/street/the-mend-*.png` at four sizes.
-- [ ] **Blocked on Lane 3:** lying in a bed renders as kneeling upright for
-      the player and the bed patients alike (the founder's "sleep makes him
-      kneel" bug). The rest anchor and `lie` clip are wired; the rig shows
-      a hips-to-head tilt of 7 degrees with the clip playing (debug read-out).
+- [x] Lying in a bed — **Tested** (Lane 3, 14 Dec): the rig now walks to the
+      bedside, sits on the edge, tips flat on its back with the head on the
+      pillow, and rises the same way; NPCs placed on a bed start lying. Patient
+      poses are Lane 1's again. Evidence `tests/e2e/lie-down.spec.ts` (tilt over
+      65 degrees lying, hips 0.51 to 0.91 m; fails at 6.2 degrees on the old
+      code), `docs/screens/sleep/`, `docs/screens/mend/03-in-bed-844x390.png`.
 - [ ] The Mend at the quality bar: real materials, light and depth once
       Lane 2's pipeline lands (`docs/QUALITY-BAR.md`).
 - [~] **People in a place (R-22/R-23), foundation for Lanes 7 and 11** — In
@@ -602,11 +604,43 @@ The coordinator reviews the shots, re-audits, merges, pushes.
       with the people-in-a-place system. The
       terminal-to-station seam (rail link and monorail at the landside
       kerb) is agreed with Lane 14 through hand-backs.
-- [ ] **Needs improvement (Lane 1):** the airport terminal is a flat-roofed
-      44 x 34 box of flat-colour parts; rebuild at the next-gen references
-      (`docs/refs/benchmark/2026-12-14-next-gen/ref-airport-*.jpg`): curved
-      roof, tall glass hall, control tower, apron with aircraft, car parks,
-      monorail on a viaduct, at the scale table's heights.
+- [~] **Airport rebuild and flight flow** — In progress (Lane 1, 14 Dec
+  night). Done in code: wayfinding (floor inlays with brass edges,
+  hanging signs with pictograms and arrows, recycling bins), two-tone
+  wall finish with a yellow stripe, live departures boards painted from
+  the schedule, and the flow desk, ticket, bag drop, security, gate,
+  boarding with Juno, Officer Pike and Marlo (`world/airport/`,
+  `state/flight.ts`, `sim/flight/ticket.ts` `dropBag`/`boardFlight`).
+  Still owed: the tall roof and glazed hall are out of the default
+  camera's view (it never looks above about 3.5 m), so they wait on
+  Lane 3's framing. Next-gen refs:
+  `docs/refs/benchmark/2026-12-14-next-gen/ref-airport-*.jpg`.
+
+Lane 1 queue (deep queues, founder ruling b493cc6; in order after the rebuild):
+
+- [ ] Flight screens on the new look: booking sheet, boarding pass, seat map.
+- [ ] The in-flight scene: cabin interior, seated passengers, crew on the
+      aisle, the window view, a short flight timeline.
+- [ ] Arrival: landing, the arrivals hall, baggage reclaim belt, exit to the
+      destination's street.
+- [ ] The airfield for Lane 18's Cloud B parachuting: small strip, hangar,
+      jump plane, kit-up room with staff.
+- [ ] Mend clinic crowd polish: walkers who give way in aisles, nurse
+      rounds that pause at beds, a cleaner on a loop.
+- [ ] PlacePeople in every place that lacks staff: audit `INTERIORS` and
+      add a `PlaceCrowdDef` for each venue with no posted staff.
+- [ ] The airport's security gate physically holds back a raccoon with no
+      cleared pass (today it only refuses the scan).
+- [ ] Every physical gate gets its own desk (today one gate desk boards
+      gates 1 to 6).
+- [ ] e2e spec for the full flight flow (`tests/e2e/airport-flight.spec.ts`).
+- [ ] Parity §7 (`docs/design/BACKEND-FRONTEND-PARITY.md` at 1ffa3b30): the
+      flight ticket sheet, the boarding pass in Papers and the gate time, with
+      loading, empty and error states, proof at four sizes.
+- [ ] Parity §7: collapse to the Mend: fade out, the ambulance, wake in a bed
+      on the ward, with loading, empty and error states, proof at four sizes.
+- [ ] Parity §7: the pharmacy counter (staff, queue, a real wallet sale), with
+      loading, empty and error states, proof at four sizes.
 - [ ] **Needs improvement (Lane 3):** NPCs given a bed's `lie` anchor and the
       `lie` clip still stand upright on the mattress
       (`docs/screens/people/mend-bed2-npc-upright-844x390.png`).
@@ -627,9 +661,42 @@ The coordinator reviews the shots, re-audits, merges, pushes.
 
 **Lane 3 — Characters and movement.**
 
-- [ ] Everyone a little smaller; adult sizes varied; young versions with
-      child proportions.
-- [ ] Crowd spacing: no clumps, personal space, a cap per spot.
+- [x] Sleep and lie on every bed, player and NPC — **Tested** (Lane 3, 14 Dec):
+      `scene/restFit.ts` (`lieStage`), `CharacterRig.tsx`; unit tests in
+      `scene/restFit.test.ts`, e2e `tests/e2e/lie-down.spec.ts`, frames in
+      `docs/screens/sleep/`. Sitting hips land on the cushion at any height.
+      Breathing while asleep, a duvet with a turned-back sheet, and anyone
+      placed on a bed (the Boss on Mend bed 2) starts lying under it. The sim's
+      rest functions take any interior's furniture (`RestObject`).
+- [ ] Sit, sleep and cook in ANY interior: `localGame.ts` and `FlatGame` still
+      read `FLAT_3B` only; read the current interior's objects instead (Tern
+      House 12A carries `restAt`/`interactAt`) — **Not started** (Lane 3, next).
+- [x] The speckle — **Tested** (Lane 3, 14 Dec): no `alphaHash`, no Bayer
+      dither in the cutaway; a smooth short alpha with depth kept, only for a
+      character on the camera-to-player line; the player and anyone in bed
+      never fade. `tests/e2e/near-fade.spec.ts`, `docs/screens/near-fade/`.
+- [x] Scale table `content/world/scale.ts` with Lane 10, doors 2.2 m, the new
+      framing at about a fifth of the screen, the 28% floor retired (R-26) —
+      **Tested** (unit). Street camera (FOV 47, pitch 12, 8 m) implemented;
+      its e2e walk-out is flaky, not yet proven by screenshot.
+- [ ] PARITY §7: `sim/ai/schedule.ts`, `staging.ts`, `navigate.ts` — wire them
+      to a "where is X" line or record them unused — **Not started**.
+- [ ] Tuesday the cat (`docs/design/PET.md`, DECISIONS 1ffa3b30): a real small
+      cat at the raccoons' quality, model and clips via Meshy (logged before
+      spend), behaviour on the existing sim — **Not started**.
+- [ ] Six speeds: slow walk, walk, brisk, jog, run, sprint — **Not started**.
+- [ ] Camera modes: first person, third person with collision and fade,
+      overhead, orbit, comfort settings, through a store Lane 5 reads —
+      **Not started**.
+- [ ] Physical slippers: bend, shoes off, slippers on, stand, model updates —
+      **Implemented** (`game/footwearSwap.ts`, `useFootwearSwap.ts`, unit
+      tests), not yet seen in the running game (the e2e crashed on memory).
+- [x] Everyone a little smaller; adult sizes varied; young versions with
+      child proportions — **Tested** (Lane 3, 14 Dec): `content/size.ts`,
+      `scene/youngBody.ts`, `docs/screens/size/`.
+- [ ] Crowd spacing: no clumps, personal space, a cap per spot — moved to
+      Lane 17; Lane 3 left `sim/ai/crowd/stationCap.ts` as a start (worst 8 m
+      cell at Market Row 13:00 went from 16 to 15 people).
 - [ ] Human movement: hips, spine, arms by speed, level head, lean into
       turns, start and stop, no foot slide. Meshy clips where they pay (log
       each spend first).
@@ -911,13 +978,78 @@ Owner: Lane 7. Order: no void, colliders, then the interior upgrade.
       build.
 - [ ] Two window entries in Number 14 (fifth floor, 2.6 m wide on a
       rotation-90 wall; a 0.1 m west window) match no wall, so get no hole.
-- [ ] **Interior upgrade.** _Not started._ The modern clean homes look
-      (render, dark brick, glass rails), full-height walls with doors, rugs,
-      lamps, plants, working TVs. Flat 3B keeps its look.
-- [ ] **Mall, restaurant and club interiors** (master directive §6 and §8).
-      _Not started._
-- [ ] **Work kit on sockets.** _Needs improvement._ Belt drawn too low, boots
-      overstretched, tabard narrow, hard-hat ridge too sharp.
+- [~] **The interior kit (Lane 7's foundation).** _In progress._ API in
+  `docs/design/INTERIOR-KIT.md`.
+  - [x] `InteriorDef.style` puts an interior on the kit. There are two styles
+        (`modern-home`, `clinical`) and a wall kind `partition` (full height,
+        with doors). Sizes live in `INTERIOR_KIT`: a 2.8 m ceiling and a 2.2 m
+        door until Lane 3's scale table lands.
+  - [x] Room-aware cutaway: only walls in front of the player's room come down.
+        Ceilings stay over the rooms behind. Door linings and door heads.
+  - [x] Generated PBR floors (oak, walnut, porcelain, terrazzo, concrete,
+        vinyl): one mesh per surface, with a sheen from the room environment.
+  - [x] Fittings: `glazing` (a black-framed window that cuts a real hole in
+        its wall), `ceiling-fan` (blades spin up and run down), `air-con`,
+        `ceiling-light`. A `tv` with `powered` shows a moving, wordless
+        programme and hangs on a bracket above 1.2 m.
+  - [x] Comfort: room heat by the hour; fans and AC cool. Hot rooms drain energy
+        and sanity faster for the roommates (`sim/world/comfort.ts`).
+  - [x] Flat 3B rebuilt on it. Full-height walls, plus a corridor wall with a
+        door to each room. Two tall living-room windows, the kitchen and
+        bedroom windows, a fan, lights, AC, and the TV on. Bunting, the slogan
+        sign and pictures on the new window line removed.
+  - [x] The Mend rebuilt on it.
+    - Clinical style; a ward wall with a real door.
+    - Windows over the beds, a TV per bed and one in the waiting room.
+    - Lights and AC.
+    - Bay curtains on ceiling tracks, replacing the striped screens on castors.
+  - [ ] Shots at the four sizes, beside `ref-modern-duplex-street.jpg`, and
+        fixes.
+  - [ ] Modern furniture builders: sofa, armchair, tables, beds, wardrobes,
+        rugs, floor lamps, plants in planters.
+  - [ ] Switching a TV, fan or AC on and off as an interaction, held in the sim.
+  - [ ] A smooth transition when the cutaway changes rooms (today the walls
+        swap in one frame).
+- [ ] **Every other interior on the kit.** _Not started._ Number 14's landings,
+      the Green Crate, The Long Night. Then the shop, club, station, gym and
+      mall lanes build their own on it.
+- [ ] **Every building works (ruling, `e05820a`).** _Queued after Flat 3B._
+      Dress tower lobbies (reception, security gates, seating, plants, lift
+      lobby), office floors (desks, chairs, screens, meeting rooms, kitchen,
+      people), residential corridors, mall toilets and service corridors. Floors
+      seen through glass are real rooms, lit by the hour.
+- [ ] **Urgent for Lane 26:** a per-interior material swap seam in Scenery
+      (`materialSwap(interiorId)`), curtains and window frames per style, new
+      kinds (cable, charger, towel, throw, floor lamp, stair, pool edge, glass
+      balustrade), a lit TV screen with a picture.
+- [ ] **Lane 31's four kinds in the `ObjectKind` union** (coordinator, in
+      DECISIONS): thresholds, pools, roof decks, estate gates, built on
+      `ThresholdDef`/`thresholdOnWall`, `PoolDef`/`poolFromRect`,
+      `RoofDeckDef`/`roofDeckFromRect`, `EstateGateDef`/`gatePortal`
+      (docs/design/recs/W-03, 06, 11, 12). _Waits for Cloud D's merge._
+- [ ] **In-house furniture at reference level (no free source found):** sofas
+      (2 and 3 seat, corner), beds with headboards and bedding, kitchen units
+      with island, fridge, hob, oven, sink and tap, bathroom (basin, WC,
+      shower, bath, towel rail). Same look as Cloud D's CC0 pieces after their
+      material pass.
+- [ ] **Deep queue (ruling, `b493cc6`), in order after Flat 3B and the beds:**
+  - [ ] Flat 3B at the high-end level (oak slats, black joinery, cream
+        textiles, cove light, a furnished balcony, small set dressing).
+  - [ ] Every bed: a lie anchor and covers.
+  - [ ] The Mend on the kit, finished down to the little things.
+  - [ ] The airport interior (with Lane 1).
+  - [ ] Glasswharf units (with Lane 11).
+  - [ ] Tower lobbies.
+  - [ ] Office floors.
+  - [ ] Residential corridors.
+  - [ ] Mall toilets and service corridors.
+  - [ ] Gyms and pools (Lane 18's anchors).
+  - [ ] Hotel rooms (with Lane 27).
+- [ ] **Work kit on sockets** — moved to Lane 22 with the cast at work. The
+      code is committed (`987b1a9`: `content/work/kit.ts`, `WornKit.tsx`,
+      `wearSockets.ts` kit sockets). _Needs improvement:_ the belt is drawn too
+      low, the boots are overstretched, the tabard is too narrow and the
+      hard-hat ridge is too sharp.
 
 ### Added 14 December afternoon: the world expansion directive
 
@@ -1064,6 +1196,118 @@ Owner: Lane 11 unless named. Plan: `docs/BUILD-FLOW.md`, `docs/LANES.md` (Lane 1
 | Every shop sign | Flat name boards drawn in `VenueCounters.tsx`                                                                      | No brand mark, no lit letters, no blade signs; nothing glows at night                                   | Lane 11                                           |
 
 ---
+
+## Lane 10 — Architecture (14 December 2026)
+
+Owner: Lane 10. The building kit: `packages/content/src/building/kit.ts` and
+`designs/`, `packages/world/src/building/`, `apps/client/src/world/building/kit/`.
+Harness: `/architecture.html`. Shots: `docs/screens/architecture/`.
+
+### Old-look buildings — all "Needs improvement"
+
+Each is replaced by the kit district by district; Lane 2 places them.
+
+- [ ] Market Row's terraces and shops: extruded boxes with painted window
+      quads and a pitched cap (`packages/world/src/district/kit.ts`,
+      `buildingParts`). **Needs improvement.**
+- [ ] Number 14, the player's block: `apps/client/src/world/building/BlockView.tsx`
+      and `blockModel.ts`, flat-colour walls. **Needs improvement.**
+- [ ] The Mend's front (`apps/client/src/world/hospital/mendFront.ts`). **Needs improvement.**
+- [ ] Venue fronts: The Green Crate, The Long Night, The Late Shelf, Second
+      Thread, Nail and Bucket, The Long Room, Market Hall, The Short Lease
+      (district kit boxes plus a sign). Kit shopfronts with R-31 slots for Lane 11.
+      **Needs improvement.**
+- [ ] The painted backdrop skyline (`apps/client/src/scene/lighting/Backdrop.tsx`):
+      replaced in the city by the R-30 stand-in band. **Needs improvement.**
+- [ ] The market square's edges (`SquareView.tsx`): boxes. **Needs improvement.**
+
+### Queue
+
+- [x] Kit v1 data shape: storeys, per-bay facade modules, roofs and rooftop
+      items, lots, ramps, bay runs, LOD, `ShopfrontSlot` (R-31).
+- [x] Pure assembler: facades with real reveals, roofs, lots, parking; doors,
+      parking slots, shopfront slots, floor shells and colliders as records.
+- [x] Designs: duplex ×3 (stack, split, corner), six-storey block over shops,
+      thirty-storey glass tower, multi-level car park with ramps and bays.
+- [x] Client: one merged mesh per family, LOD with hysteresis, CC0 facade maps,
+      interior mapping, glass reflecting a sky, far window-grid shader.
+- [x] R-30 skyline stand-ins (`skylineStandIns`), 260 m to 1,500 m.
+- [x] Unit tests (`packages/world/src/building/assemble.test.ts`).
+- [x] R-32 shots by day, dusk and night at the four sizes, with costs
+      (`docs/screens/architecture/`, `cost-<size>.json`).
+- [x] **Residential showcase exteriors (first priority, LANES.md):**
+  - [x] 1 Modern bungalow neighbourhood: `bungalow-slab` (deep frame, timber
+        screens), `bungalow-court` (L of render and ash boards, thin
+        overhangs), `bungalow-pavilion` (glass under a 2.4 m roof with downlights).
+  - [x] 2 Family duplex estate: `duplex-stack`, `duplex-split`, `duplex-corner`.
+  - [x] 3 Premium luxury compound: `boss-duplex` (white walls, gate, drive,
+        double garage, deep timber-soffit frame, reflecting pool, swimming pool),
+        plus the gated estate `villa-timber`, `villa-glass`, `villa-bronze`,
+        `estate-gatehouse`.
+  - [x] 4 High-rise apartments: `apartment-tower` (stone podium of shops and a
+        double-height lobby, amenity deck with pool and pergola, 22 storeys of
+        balconies).
+  - [x] 5 Penthouse: the glass storeys on its roof under a deep frame, its own
+        terrace pool.
+  - [x] Slots for the other lanes: floor shells and doors (Lanes 26 and 7),
+        planting slots (Lane 28), lot access mouths (Lane 21), shopfront slots (Lane 11).
+- [x] Shopfront slot v2 for Lane 11: fascia sign zone, glazing, door,
+      awning line, display windows, bay size, depth, ceiling.
+- [x] Airport terminal (vault roof, curtain walls, three doors) and control
+      tower (mast part); two car parks beside them.
+- [x] Nightlife facades for Lane 13: `night-stone`, `night-glass`, `night-pale`
+      with neon slab bands and cornices.
+- [x] Board-to-board tone variation and ground grime on facades (Lane 9 hint).
+- [x] Night rooms: the interior material now reads the kit's time uniforms
+      (it was stuck at noon, so towers were dark at night).
+- [x] **Every building works (founder, 14 Dec late night): the shared vertical kit.**
+  - [x] One lift machine, `packages/sim/src/lift` (`liftInit`, `liftStep`,
+        `liftHallCall`, `liftCarCall`, `liftHoldDoors`, `liftDisplayStop`,
+        `liftBankAssign`), 8 tests.
+  - [x] Kit pieces: lift banks (shaft, landing wall, steel frames, call
+        buttons, lit floor display; glazed banks), dog-leg stairs (walled or
+        open), escalator pairs with voids and glass balustrades, lobbies
+        (reception, gates, seating, totem, downlights). Records: `lifts`
+        (`LiftShaft`) and `inclines` (`Incline`) at every tier.
+  - [x] Client: `LiftShafts` runs a car per shaft with doors, landing doors and
+        the lift ding; `callLift`, `pressInLift`, `liftNow` for gameplay;
+        `liftRows(place, portals, stops)` and `shaftPlate` so `LiftPanel` serves any building.
+  - [x] Tern House on Tower Quay, the first tower on the kit (Studio 12A's
+        floor is stop 12). Lifts, stairs and lobbies added to the glass tower,
+        apartment tower, six-storey block, car park and airport terminal.
+  - [ ] Ride it in the running game: a walkable lobby in the city with the
+        lift panel calling a real car (with Lane 2 placing Tern House, Lane 26
+        behind floor 12).
+  - [x] Fold Lane 20's mall lift state machine into `packages/sim/src/lift`:
+        `sim/mall/lift.ts` removed, the mall's cars run on `liftSpec(stops,
+MALL_LIFT_TUNING)`, its five tests kept in `lift/machine.test.ts`;
+        one `ESCALATOR` standard in `content/building/vertical.ts`.
+  - [x] Lobbies name their sound zone (`tower-lobby`, `mall-atrium`;
+        `LobbyDef.zone`), recorded as `lobbies` on every assembled building.
+  - [ ] When Cloud B's engine lands on integration: `useSoundZone` from the
+        `lobbies` records, one `BUILDING_SOUND.escalator` area emitter per
+        escalator incline, and `liftArrives`/`liftDoors` through `playAt`
+        in `LiftShafts` instead of the earshot check.
+  - [ ] Merge the cars into one draw per material (today about 8 meshes a car,
+        drawn only within 60 m).
+  - [ ] People using them (Lane 17): the kit's `callLift` is the hook.
+- [ ] Tower shells with real floors behind the glass: floor plates, cores
+      and plant room as records for Lanes 7, 26, 27; a per-floor assembly
+      entry so an interior scene draws its own landing.
+- [ ] The duplex street to the reference: close crops beside
+      `ref-modern-duplex-street.jpg`, fix what reads as boxes.
+- [ ] Item 2: the kit block by block across every district, Market Row first (with Lane 2).
+- [ ] Roofs with plant and terraces on every flat roof in the city.
+- [ ] Balconies: more kinds (inset loggias, wraparound, Juliet).
+- [ ] Entrances: canopies and lights on every front door; lit house numbers.
+- [ ] Item 3: small rooms and studios (the cheap homes).
+- [ ] Item 4: more tower designs and rooftop variety; a second tower and a skybridge.
+- [ ] Curved slab edges (`ref-curved-villas-street-dusk.jpg`).
+- [ ] Item 5: construction site.
+- [ ] Item 6: courthouse, police station, fire station, school.
+- [ ] Per-pane glass jitter on near glass.
+- [ ] KTX2 for the facade maps once Lane 2's pipeline lands.
+- [ ] Re-dimension to `scale.ts` once Lane 3 publishes it (door 2.2 m, ceiling 2.8 m until then).
 
 ## Lane 20 — The mall (owner: Lane 20, cloud A; 14 December 2026, late night)
 

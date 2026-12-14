@@ -13,13 +13,22 @@
  * number, so the client's prediction and the server's answer agree.
  */
 
-import {
-  REST,
-  type AnimHint,
-  type ObjectDef,
-  type RestAnchor,
-  type RestPose,
-} from '@roomate/content';
+import { REST, type AnimHint, type RestAnchor, type RestPose } from '@roomate/content';
+
+/**
+ * What the rest system needs from a piece of furniture. Flat 3B's objects,
+ * the Mend's, a hotel's or any interior's all have these, so sitting and
+ * lying work wherever the player is, not only at home.
+ */
+export interface RestObject {
+  readonly kind: string;
+  readonly x: number;
+  readonly z: number;
+  readonly height: number;
+  readonly rotation: number;
+  readonly elevation?: number | undefined;
+  readonly restAt?: readonly RestAnchor[] | undefined;
+}
 
 const DEG = Math.PI / 180;
 
@@ -42,7 +51,7 @@ export function restPoseFor(anim: AnimHint): RestPose | undefined {
  * back is drawn away from. Anything else offers nowhere to sit, and the
  * caller falls back to the standing point it always used.
  */
-export function restAnchorsFor(object: ObjectDef, pose: RestPose): readonly RestAnchor[] {
+export function restAnchorsFor(object: RestObject, pose: RestPose): readonly RestAnchor[] {
   const authored = object.restAt?.filter((anchor) => anchor.pose === pose) ?? [];
   if (authored.length > 0) return authored;
   if (pose !== 'sit') return [];
@@ -73,7 +82,7 @@ export function restAnchorsFor(object: ObjectDef, pose: RestPose): readonly Rest
  * lie-down takes the whole thing. One for everything else, which is what
  * keeps two raccoons off one cooker.
  */
-export function restCapacity(object: ObjectDef, anim: AnimHint): number {
+export function restCapacity(object: RestObject, anim: AnimHint): number {
   const pose = restPoseFor(anim);
   if (pose === undefined) return 1;
   if (pose === 'lie') return 1;
@@ -82,7 +91,7 @@ export function restCapacity(object: ObjectDef, anim: AnimHint): number {
 
 /** The anchor at this seat index, wrapping so a stale index is never empty. */
 export function restAnchorAt(
-  object: ObjectDef,
+  object: RestObject,
   anim: AnimHint,
   seat: number,
 ): RestAnchor | undefined {
@@ -140,7 +149,7 @@ export function restFrame(anchor: RestAnchor): RestFrame {
 
 /** The frame for one raccoon's seat on one object, if it has one at all. */
 export function restFrameFor(
-  object: ObjectDef,
+  object: RestObject,
   anim: AnimHint,
   seat: number,
 ): RestFrame | undefined {
@@ -153,7 +162,7 @@ export function restFrameFor(
  * taken. Two raccoons must never end up inside each other.
  */
 export function freeSeat(
-  object: ObjectDef,
+  object: RestObject,
   anim: AnimHint,
   taken: readonly number[],
 ): number | undefined {
@@ -165,7 +174,7 @@ export function freeSeat(
 }
 
 /** Metres between two seats of the same object. A sofa's two must not share. */
-export function seatSpread(object: ObjectDef): number {
+export function seatSpread(object: RestObject): number {
   const anchors = restAnchorsFor(object, 'sit');
   let least = Number.POSITIVE_INFINITY;
   for (let i = 0; i < anchors.length; i += 1) {

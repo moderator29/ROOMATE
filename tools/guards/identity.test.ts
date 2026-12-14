@@ -91,7 +91,7 @@ describe('one control family, every state drawn', () => {
   it.each(['control', 'iconKey', 'chipPressable', 'skip'])('%s styles every state', (base) => {
     const missing = [
       `.${base} {`,
-      `.${base}:hover:not(:disabled)`,
+      `.${base}:hover:not(:disabled`,
       `.${base}:active:not(:disabled)`,
       `.${base}:disabled`,
       `.${base}:focus-visible`,

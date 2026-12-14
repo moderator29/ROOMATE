@@ -239,7 +239,7 @@
 }
 
 @media (hover: hover) {
-  .chipPressable:hover:not(:disabled) {
+  .chipPressable:hover:not(:disabled, .chipSelected) {
     border-color: var(--id-line-strong);
     color: var(--c-cream);
   }
@@ -254,8 +254,10 @@
   box-shadow: var(--id-focus);
 }
 
+/* Dimmed by colour, not opacity, so the label still reads at 4.5:1. */
 .chipPressable:disabled {
-  opacity: var(--disabled-opacity);
+  border-style: dashed;
+  color: var(--id-text-faint);
   cursor: not-allowed;
 }
 
@@ -266,10 +268,23 @@
   color: var(--c-ink);
 }
 
+/*
+ * Selected under the pointer keeps its dark label on the pale fill. The
+ * hover rule above skips a selected chip, and this states it outright, so
+ * no later sheet can turn the label pale on the pale face (`tools/guards/
+ * chipContrast.test.ts` holds every state at 4.5:1).
+ */
 @media (hover: hover) {
-  .chipSelected.chipSelected.chipPressable:hover:not(:disabled) {
+  .chipSelected.chipSelected:hover:not(:disabled) {
+    background: var(--c-cream);
     color: var(--c-ink);
   }
+}
+
+.chipSelected.chipSelected:disabled {
+  background: var(--c-cream-soft);
+  border-color: var(--c-cream-soft);
+  color: var(--c-ink);
 }
 
 /* ---------- Skip ---------- */

@@ -189,7 +189,8 @@ export function mergeParts(parts: readonly Part[]): MergedBatch[] {
     colour.set(part.tint ?? def.colour);
     if (part.shape === 'box') addBox(bucket, part, def.tile);
     else if (def.kind === 'card') addCard(bucket);
-    else if (part.shape === 'drum') addUnit(bucket, part, unitDrum, def.tile, 'smooth'); else if (part.shape === 'cone') addUnit(bucket, part, unitCone, def.tile, 'smooth');
+    else if (part.shape === 'drum') addUnit(bucket, part, unitDrum, def.tile, 'smooth');
+    else if (part.shape === 'cone') addUnit(bucket, part, unitCone, def.tile, 'smooth');
     else addUnit(bucket, part, unitMass, def.tile, 'lumpy');
   }
 

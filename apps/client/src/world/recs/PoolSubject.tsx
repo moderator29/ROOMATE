@@ -3,7 +3,7 @@
 import { useMemo, useState } from 'react';
 import { BLUE_HOUR } from '@roomate/content';
 import { blueHourAt, poolWater } from '@roomate/sim';
-import { buildPoolGarden } from './build/poolGarden.ts';
+import { buildPoolGarden } from './make/poolGarden.ts';
 import { DuskLight } from './DuskLight.tsx';
 import { PartsView } from './kit/PartsView.tsx';
 import { LightSlots } from './LightSlots.tsx';
@@ -28,7 +28,11 @@ export function PoolSubject({ query }: { readonly query: StageQuery }): React.JS
   );
 
   return (
-    <ReviewStage query={query} subject={subject} light={<DuskLight hours={query.hours} bare={query.voidProbe} />}>
+    <ReviewStage
+      query={query}
+      subject={subject}
+      light={<DuskLight hours={query.hours} bare={query.voidProbe} />}
+    >
       <PartsView parts={built.parts} night={night} />
       <group
         onPointerDown={(event) => {
@@ -38,13 +42,25 @@ export function PoolSubject({ query }: { readonly query: StageQuery }): React.JS
           }
         }}
       >
-        <PoolView pool={built.pool} night={night} ripple={ripple} rippleHold={hold === null ? null : Number(hold)} />
+        <PoolView
+          pool={built.pool}
+          night={night}
+          ripple={ripple}
+          rippleHold={hold === null ? null : Number(hold)}
+        />
       </group>
       <LightSlots slots={built.lights} tier={tierOf(query)} night={night} />
       {query.raw.get('people') === 'off'
         ? null
         : built.people.map((person, index) => (
-            <StageRaccoon key={index} characterId={index === 0 ? 'boss' : 'freeloader'} x={person.x} y={built.pool.level} z={person.z} facing={person.facing} />
+            <StageRaccoon
+              key={index}
+              characterId={index === 0 ? 'boss' : 'freeloader'}
+              x={person.x}
+              y={built.pool.level}
+              z={person.z}
+              facing={person.facing}
+            />
           ))}
     </ReviewStage>
   );

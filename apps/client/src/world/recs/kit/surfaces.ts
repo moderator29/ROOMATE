@@ -110,7 +110,7 @@ function draw(pattern: SurfacePattern, context: CanvasRenderingContext2D, size: 
       lines(context, size, 4, 4, false);
       break;
     case 'leaf':
-      speckle(context, size, depth * 1.1);
+      speckle(context, size, depth * 0.75);
       return;
     case 'grain':
     case 'plain':
@@ -129,7 +129,8 @@ function draw(pattern: SurfacePattern, context: CanvasRenderingContext2D, size: 
   context.globalCompositeOperation = 'source-over';
 }
 
-function patternTexture(pattern: SurfacePattern): Texture | null {
+/** The shared pattern texture for a surface pattern. Clone it to set a repeat of your own. */
+export function patternTexture(pattern: SurfacePattern): Texture | null {
   const found = textures.get(pattern);
   if (found !== undefined) return found;
   if (pattern === 'plain') {

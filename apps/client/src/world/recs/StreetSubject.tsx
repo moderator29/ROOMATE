@@ -3,7 +3,7 @@
 import { useMemo } from 'react';
 import { BLUE_HOUR, type LightTier } from '@roomate/content';
 import { blueHourAt } from '@roomate/sim';
-import { buildStreet } from './build/street.ts';
+import { buildStreet } from './make/street.ts';
 import { DuskLight } from './DuskLight.tsx';
 import { PartsView } from './kit/PartsView.tsx';
 import { LightSlots } from './LightSlots.tsx';

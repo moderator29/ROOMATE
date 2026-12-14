@@ -3,7 +3,7 @@
 import { useMemo } from 'react';
 import { BLUE_HOUR } from '@roomate/content';
 import { blueHourAt } from '@roomate/sim';
-import { buildHome } from './build/home.ts';
+import { buildHome } from './make/home.ts';
 import { DuskLight } from './DuskLight.tsx';
 import { PartsView } from './kit/PartsView.tsx';
 import { LightSlots } from './LightSlots.tsx';
@@ -21,11 +21,21 @@ export function HomeSubject({ query }: { readonly query: StageQuery }): React.JS
   const night = blueHourAt(query.hours, BLUE_HOUR).lamps;
 
   return (
-    <ReviewStage query={query} subject={subject} light={<DuskLight hours={query.hours} bare={query.voidProbe} />}>
+    <ReviewStage
+      query={query}
+      subject={subject}
+      light={<DuskLight hours={query.hours} bare={query.voidProbe} />}
+    >
       <PartsView parts={built.parts} night={night} />
       <LightSlots slots={built.lights} tier={tierOf(query)} night={night} />
       {query.raw.get('people') === 'off' ? null : (
-        <StageRaccoon characterId="boss" x={built.balcony.x} y={built.balcony.y} z={built.balcony.z} facing={200} />
+        <StageRaccoon
+          characterId="boss"
+          x={built.balcony.x}
+          y={built.balcony.y}
+          z={built.balcony.z}
+          facing={200}
+        />
       )}
     </ReviewStage>
   );

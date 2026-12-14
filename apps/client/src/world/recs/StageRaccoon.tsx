@@ -14,7 +14,13 @@ interface StageRaccoonProps {
   readonly facing: number;
 }
 
-export function StageRaccoon({ characterId, x, y, z, facing }: StageRaccoonProps): React.JSX.Element {
+export function StageRaccoon({
+  characterId,
+  x,
+  y,
+  z,
+  facing,
+}: StageRaccoonProps): React.JSX.Element {
   const motion = useStaticMotion(x, z, facing);
   return (
     <Suspense fallback={null}>

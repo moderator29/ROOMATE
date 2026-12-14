@@ -204,7 +204,7 @@ export const BLUE_HOUR = {
   horizon: '#f0a070',
   /** The cool fill that keeps walls readable when the sun is gone. */
   fill: '#9aa9cc',
-  fillStrength: 0.8,
+  fillStrength: 1.3,
   /** Ground bounce under the blue sky. */
   ground: '#5a5a68',
   /** The last of the sun, low and warm, fading through the hour. */

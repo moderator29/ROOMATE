@@ -64,8 +64,9 @@ export function duskSky(hours: number): DuskSky {
     fillGround: base.ground.clone().lerp(new Color(BLUE_HOUR.ground), blue),
     hemisphere: base.hemisphere * (1 - blue) + BLUE_HOUR.fillStrength * blue,
     ambient: base.fill * (1 - blue * 0.5),
-    fogNear: base.fogNear * 2.2,
-    fogFar: base.fogFar * 3.2,
+    /* Haze: the far city is there, and soft. */
+    fogNear: 90,
+    fogFar: 1500,
   };
 }
 

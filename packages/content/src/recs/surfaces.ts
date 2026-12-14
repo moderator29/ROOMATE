@@ -96,6 +96,9 @@ export const RECS_SURFACES = {
   rubber: solid('#3b4148', 'tiles', 1, 0.9),
   courtGreen: solid('#3f7f6a', 'grain', 3, 0.85),
   courtBlue: solid('#3d6f9c', 'grain', 3, 0.85),
+  /* The far city: a grid that reads as floors and bays from a long way off. */
+  towerFar: solid('#aab6c2', 'tiles', 14, 0.5, 0.2),
+  towerFarWarm: solid('#c9c2b4', 'ashlar', 12, 0.7),
   /* Pools. */
   poolTile: solid('#58c4c9', 'tiles', 0.6, 0.35),
   poolCoping: solid('#e2dccd', 'slabs', 1.2, 0.7),

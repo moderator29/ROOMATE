@@ -120,7 +120,8 @@ export function place(
 
 /** A steady pseudo-random number in 0..1 from two coordinates. Same street, same trees. */
 export function steady(a: number, b: number): number {
-  let h = (Math.imul(Math.round(a * 977), 374761393) + Math.imul(Math.round(b * 983), 668265263)) | 0;
+  let h =
+    (Math.imul(Math.round(a * 977), 374761393) + Math.imul(Math.round(b * 983), 668265263)) | 0;
   h = Math.imul(h ^ (h >>> 13), 1274126177);
   h ^= h >>> 16;
   return (h >>> 0) / 4294967296;

@@ -716,3 +716,16 @@ mall passages of every 14 December prompt, `2026-12-14-architecture-interiors-ga
 - **Visual-quality duty.** Every view at the four sizes, by day and night, beside
   `ref-mall-atrium-skylight.jpg` and `ref-mall-gallery-boutiques.jpg`.
 - **First task now.** The shell, then shop units.
+
+## Lane 36 — Life screens and places (14 December 2026, night, Cloud E)
+
+- **Read:** CLAUDE.md, BUILD-FLOW.md, LANES.md (rules, the reorganisation onward, "Every building
+  works", "Deep queues"), QUALITY-BAR.md, DECISIONS.md 14 December, FRONTEND-INVENTORY.md,
+  DESIGN-SYSTEM.md (v2), Lane 25's IDENTITY.md (read only, not merged), the 14 December chat prompts.
+- **Owns:** inventory §6 and §7 plus the prompts in 3.22 and the Mend visit (3.23): how they look and
+  flow, never their data or journey logic.
+- **Builds on:** Lane 5's design system v2 (neutral base, `--key`, `--chip`, `--icon`; `--c-earned`
+  for coins only). Lane 25's families go on at one seam: every icon in the area comes through
+  `screens/lifekit/icons.ts`, every control is a kit `Button`, `Chip` or `IconButton`, no new
+  hand-styled buttons.
+- **Queue:** kept under "Lane 36" in `docs/TODO.md`, at least eight items, each with its proof.

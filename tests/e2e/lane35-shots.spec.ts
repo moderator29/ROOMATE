@@ -97,7 +97,9 @@ for (const shot of SHOTS) {
         },
         needs: { hunger: 70, energy: 40, hygiene: 60, social: 50, sanity: 65 },
       });
-      await page.addInitScript(`window.localStorage.setItem('roomate.flat.v1', ${JSON.stringify(flat)})`);
+      await page.addInitScript(
+        `window.localStorage.setItem('roomate.flat.v1', ${JSON.stringify(flat)})`,
+      );
     }
     if (shot.fresh !== true) {
       await page.addInitScript(

@@ -61,11 +61,7 @@
   width: min(62%, 560px);
   min-width: min(100%, 420px);
   background:
-    linear-gradient(
-      180deg,
-      color-mix(in srgb, var(--c-cream) 3%, transparent),
-      transparent 30%
-    ),
+    linear-gradient(180deg, color-mix(in srgb, var(--c-cream) 3%, transparent), transparent 30%),
     color-mix(in srgb, var(--c-night-deep) 94%, transparent);
   border-left: 1px solid color-mix(in srgb, var(--c-cream) 12%, transparent);
   box-shadow: -24px 0 48px -16px color-mix(in srgb, var(--c-scrim-deep) 80%, transparent);
@@ -86,7 +82,7 @@
   overflow-x: hidden;
   overscroll-behavior: contain;
   /* The fold is never a cut line: the foot of the list fades out. */
-  mask-image: linear-gradient(180deg, rgb(0 0 0) calc(100% - 24px), transparent);
+  mask-image: linear-gradient(180deg, var(--c-ink) calc(100% - 24px), transparent);
 }
 
 /* Screens lay themselves out against the sheet, not the window. */
@@ -100,8 +96,8 @@
 
 .footer {
   flex: none;
-  padding: var(--s-3) calc(var(--s-4) + var(--safe-right))
-    calc(var(--s-3) + var(--safe-bottom)) var(--s-4);
+  padding: var(--s-3) calc(var(--s-4) + var(--safe-right)) calc(var(--s-3) + var(--safe-bottom))
+    var(--s-4);
   border-top: 1px solid var(--c-night-line);
 }
 

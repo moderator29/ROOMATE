@@ -62,5 +62,9 @@
       transparent,
       color-mix(in srgb, var(--c-scrim-deep) 55%, transparent)
     ),
-    color-mix(in srgb, var(--c-sky-bar) 8%, color-mix(in srgb, var(--c-scrim-deep) 52%, transparent));
+    color-mix(
+      in srgb,
+      var(--c-sky-bar) 8%,
+      color-mix(in srgb, var(--c-scrim-deep) 52%, transparent)
+    );
 }

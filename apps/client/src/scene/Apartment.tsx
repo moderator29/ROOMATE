@@ -153,7 +153,9 @@ function slabFloor(room: InteriorRoomDef): Part[] {
   const colour = stone ? AIRPORT_COLOURS.stone : AIRPORT_COLOURS.asphalt;
   const joint = stone ? AIRPORT_COLOURS.stoneJoint : AIRPORT_COLOURS.asphaltJoint;
   const pitch = stone ? SLAB.stone : SLAB.asphalt;
-  const parts: Part[] = [decal(colour, [cx, 0.002, cz], [w, d], { surface: stone ? 'gloss' : 'floor' })];
+  const parts: Part[] = [
+    decal(colour, [cx, 0.002, cz], [w, d], { surface: stone ? 'gloss' : 'floor' }),
+  ];
   for (let z = room.z[0] + pitch; z < room.z[1] - 0.01; z += pitch) {
     parts.push(decal(joint, [cx, 0.004, z], [w, SLAB.joint], { surface: 'floor' }));
   }

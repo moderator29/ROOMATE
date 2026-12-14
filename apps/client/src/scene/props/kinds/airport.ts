@@ -11,7 +11,13 @@
  * Front is +Z in every builder, as it is everywhere in the kit.
  */
 
-import { AIRPORT_COLOURS, GATE_SEAT_PITCH, GATE_SEAT_Y, PROPS, type InteriorObjectDef } from '@roomate/content';
+import {
+  AIRPORT_COLOURS,
+  GATE_SEAT_PITCH,
+  GATE_SEAT_Y,
+  PROPS,
+  type InteriorObjectDef,
+} from '@roomate/content';
 import { ball, box, cone, cylinder, decal, round, type Part, type Vec3 } from '../shapes.tsx';
 
 const C = AIRPORT_COLOURS;
@@ -28,10 +34,15 @@ function wheel(x: number, z: number, radius: number, width = 0.12): Part[] {
   const turn: Vec3 = [0, 0, Math.PI / 2];
   return [
     cylinder(C.rubber, [x, radius, z], [radius, radius, width], { turn }),
-    cylinder(C.steel, [x + (x > 0 ? 0.01 : -0.01), radius, z], [radius * 0.55, radius * 0.55, width + 0.01], {
-      turn,
-      surface: 'gloss',
-    }),
+    cylinder(
+      C.steel,
+      [x + (x > 0 ? 0.01 : -0.01), radius, z],
+      [radius * 0.55, radius * 0.55, width + 0.01],
+      {
+        turn,
+        surface: 'gloss',
+      },
+    ),
   ];
 }
 
@@ -48,9 +59,14 @@ function carrierMark(carrier: 'bandit' | 'hopscotch' | 'lumen', at: Vec3, size: 
   }
   if (carrier === 'hopscotch') {
     return [-1, 0, 1].map((k) =>
-      cylinder(C.hopscotchCoral, [x + k * size * 0.32, y + (k === 0 ? size * 0.14 : 0), z], [size * 0.13, size * 0.13, 0.02], {
-        turn: [Math.PI / 2, 0, 0],
-      }),
+      cylinder(
+        C.hopscotchCoral,
+        [x + k * size * 0.32, y + (k === 0 ? size * 0.14 : 0), z],
+        [size * 0.13, size * 0.13, 0.02],
+        {
+          turn: [Math.PI / 2, 0, 0],
+        },
+      ),
     );
   }
   return [box(C.lumenLine, [x, y, z], [size, size * 0.08, 0.02], { surface: 'glow' })];
@@ -103,7 +119,13 @@ export function bagBelt(o: InteriorObjectDef): Part[] {
     box(C.steelDark, [w / 2 - 0.35, h + 0.35, 0], [0.7, 0.7, d + 0.1]),
   ];
   for (let i = 0; i < 6; i += 1) {
-    parts.push(box(C.rubber, [w / 2 - 0.71, h + 0.22, -d / 2 + 0.12 + i * ((d - 0.2) / 5)], [0.02, 0.44, 0.1]));
+    parts.push(
+      box(
+        C.rubber,
+        [w / 2 - 0.71, h + 0.22, -d / 2 + 0.12 + i * ((d - 0.2) / 5)],
+        [0.02, 0.44, 0.1],
+      ),
+    );
   }
   /* Two cases on the belt, on their way. */
   parts.push(
@@ -131,14 +153,21 @@ export function departuresBoard(o: InteriorObjectDef): Part[] {
     const y = h - 0.28 - pitch * i;
     const lit = i === 1;
     parts.push(
-      box(lit ? C.boardLit : C.boardRow, [0, y, 0.05], [w * 0.94, pitch * 0.74, 0.004], { surface: 'glow' }),
+      box(lit ? C.boardLit : C.boardRow, [0, y, 0.05], [w * 0.94, pitch * 0.74, 0.004], {
+        surface: 'glow',
+      }),
       box(C.boardText, [-w * 0.38, y, 0.054], [w * 0.12, pitch * 0.36, 0.004], { surface: 'glow' }),
       box(C.boardText, [-w * 0.08, y, 0.054], [w * 0.32 - (i % 3) * 0.08, pitch * 0.28, 0.004], {
         surface: 'glow',
       }),
-      box(i === 3 ? C.hopscotchCoral : C.gateGo, [w * 0.4, y, 0.054], [w * 0.06, pitch * 0.36, 0.004], {
-        surface: 'glow',
-      }),
+      box(
+        i === 3 ? C.hopscotchCoral : C.gateGo,
+        [w * 0.4, y, 0.054],
+        [w * 0.06, pitch * 0.36, 0.004],
+        {
+          surface: 'glow',
+        },
+      ),
     );
   }
   return parts;
@@ -198,7 +227,9 @@ export function luggageTrolley(o: InteriorObjectDef): Part[] {
       cylinder(C.bandit, [x, h, -0.3], [0.025, 0.025, 0.5], { turn: [0, 0, Math.PI / 2] }),
       ...[-0.2, 0.2].flatMap((dx) => [
         cylinder(C.rubber, [x + dx, 0.07, 0.24], [0.07, 0.07, 0.04], { turn: [0, 0, Math.PI / 2] }),
-        cylinder(C.rubber, [x + dx, 0.07, -0.24], [0.07, 0.07, 0.04], { turn: [0, 0, Math.PI / 2] }),
+        cylinder(C.rubber, [x + dx, 0.07, -0.24], [0.07, 0.07, 0.04], {
+          turn: [0, 0, Math.PI / 2],
+        }),
       ]),
     );
   }
@@ -222,8 +253,12 @@ export function passGate(o: InteriorObjectDef): Part[] {
     );
     if (i < lanes) {
       parts.push(
-        box(C.glass, [x + pitch * 0.25, h * 0.7, 0], [pitch * 0.4, h * 0.6, 0.02], { surface: 'glass' }),
-        box(C.glass, [x + pitch * 0.75, h * 0.7, 0], [pitch * 0.4, h * 0.6, 0.02], { surface: 'glass' }),
+        box(C.glass, [x + pitch * 0.25, h * 0.7, 0], [pitch * 0.4, h * 0.6, 0.02], {
+          surface: 'glass',
+        }),
+        box(C.glass, [x + pitch * 0.75, h * 0.7, 0], [pitch * 0.4, h * 0.6, 0.02], {
+          surface: 'glass',
+        }),
       );
     }
   }
@@ -238,7 +273,9 @@ export function trayTable(o: InteriorObjectDef): Part[] {
     for (const z of [-d / 2 + 0.08, d / 2 - 0.08]) parts.push(post([x, 0, z], h - 0.07, 0.025));
   }
   for (let x = -w / 2 + 0.15; x < w / 2 - 0.1; x += 0.18) {
-    parts.push(cylinder(C.steelDark, [x, h, 0], [0.025, 0.025, d - 0.06], { turn: [Math.PI / 2, 0, 0] }));
+    parts.push(
+      cylinder(C.steelDark, [x, h, 0], [0.025, 0.025, d - 0.06], { turn: [Math.PI / 2, 0, 0] }),
+    );
   }
   /* A stack of trays, and two in use with a bag and a phone in them. */
   for (let i = 0; i < 4; i += 1) {
@@ -310,14 +347,20 @@ export function gateSeats(o: InteriorObjectDef): Part[] {
   for (let i = 0; i < seats; i += 1) {
     const x = -w / 2 + pitch * (i + 0.5);
     parts.push(
-      round(C.seat, [x, GATE_SEAT_Y - 0.03, 0.02], [pitch - 0.06, 0.07, d * 0.72], { surface: 'gloss' }),
+      round(C.seat, [x, GATE_SEAT_Y - 0.03, 0.02], [pitch - 0.06, 0.07, d * 0.72], {
+        surface: 'gloss',
+      }),
       round(C.seatDeep, [x, GATE_SEAT_Y + 0.2, -d / 2 + 0.07], [pitch - 0.06, 0.42, 0.06], {
         turn: [-0.12, 0, 0],
         surface: 'gloss',
       }),
     );
     if (i > 0) {
-      parts.push(box(C.steel, [x - pitch / 2, GATE_SEAT_Y + 0.12, 0], [0.04, 0.04, d * 0.6], { surface: 'gloss' }));
+      parts.push(
+        box(C.steel, [x - pitch / 2, GATE_SEAT_Y + 0.12, 0], [0.04, 0.04, d * 0.6], {
+          surface: 'gloss',
+        }),
+      );
     }
   }
   return parts;
@@ -367,9 +410,14 @@ export function shopShelf(o: InteriorObjectDef): Part[] {
     for (let i = 0; i < 6; i += 1) {
       const x = -w / 2 + 0.25 + i * ((w - 0.5) / 5);
       parts.push(
-        round(goods[(i + row) % goods.length] ?? PROPS.paper, [x, y + 0.13, 0.04], [0.22, 0.22, d * 0.5], {
-          surface: 'gloss',
-        }),
+        round(
+          goods[(i + row) % goods.length] ?? PROPS.paper,
+          [x, y + 0.13, 0.04],
+          [0.22, 0.22, d * 0.5],
+          {
+            surface: 'gloss',
+          },
+        ),
       );
     }
   });
@@ -407,10 +455,15 @@ export function terminalColumn(o: InteriorObjectDef): Part[] {
 
 /* ------------------------------------------------------------------ apron */
 
-type Livery = { readonly carrier: 'bandit' | 'hopscotch' | 'lumen'; readonly tail: string; readonly band: string };
+type Livery = {
+  readonly carrier: 'bandit' | 'hopscotch' | 'lumen';
+  readonly tail: string;
+  readonly band: string;
+};
 
 function liveryOf(id: string): Livery {
-  if (id.endsWith('west')) return { carrier: 'hopscotch', tail: C.hopscotchCoral, band: C.hopscotchCoral };
+  if (id.endsWith('west'))
+    return { carrier: 'hopscotch', tail: C.hopscotchCoral, band: C.hopscotchCoral };
   if (id.endsWith('hopper')) return { carrier: 'lumen', tail: C.lumen, band: C.lumenLine };
   return { carrier: 'bandit', tail: C.bandit, band: C.banditGold };
 }
@@ -441,7 +494,10 @@ export function aircraft(o: InteriorObjectDef): Part[] {
     box(livery.band, [0, y - r * 0.28, r * 0.97], [length * 0.7, 0.1, 0.02], { surface: 'gloss' }),
     box(livery.band, [0, y - r * 0.28, -r * 0.97], [length * 0.7, 0.1, 0.02], { surface: 'gloss' }),
     /* Cockpit glass. */
-    box(C.window, [length * 0.42, y + r * 0.32, 0], [0.36, 0.2, r * 1.2], { turn: [0, 0, -0.5], surface: 'gloss' }),
+    box(C.window, [length * 0.42, y + r * 0.32, 0], [0.36, 0.2, r * 1.2], {
+      turn: [0, 0, -0.5],
+      surface: 'gloss',
+    }),
   ];
   /* Windows down both sides. */
   const windows = hopper ? 10 : 18;
@@ -453,16 +509,25 @@ export function aircraft(o: InteriorObjectDef): Part[] {
     );
   }
   /* The front door outline, where the bridge meets it. */
-  parts.push(box(C.steel, [length * 0.28, y, r * 0.99], [0.5, r * 1.2, 0.015], { surface: 'gloss' }));
+  parts.push(
+    box(C.steel, [length * 0.28, y, r * 0.99], [0.5, r * 1.2, 0.015], { surface: 'gloss' }),
+  );
   /* Wings, low on the body, swept back, with the tips lit. */
   for (const side of [1, -1]) {
     const tipZ = side * span * 0.5;
     parts.push(
-      box(C.fuselage, [-length * 0.04, y - r * 0.55, side * span * 0.25], [length * 0.16, 0.12, span * 0.5], {
-        turn: [0, side * 0.32, side * -0.05],
-        surface: 'gloss',
+      box(
+        C.fuselage,
+        [-length * 0.04, y - r * 0.55, side * span * 0.25],
+        [length * 0.16, 0.12, span * 0.5],
+        {
+          turn: [0, side * 0.32, side * -0.05],
+          surface: 'gloss',
+        },
+      ),
+      ball(side > 0 ? '#3fbf5f' : '#e0443c', [-length * 0.1, y - r * 0.5, tipZ * 0.97], 0.1, {
+        surface: 'glow',
       }),
-      ball(side > 0 ? '#3fbf5f' : '#e0443c', [-length * 0.1, y - r * 0.5, tipZ * 0.97], 0.1, { surface: 'glow' }),
     );
     if (hopper) {
       parts.push(
@@ -470,27 +535,45 @@ export function aircraft(o: InteriorObjectDef): Part[] {
           turn: along,
           surface: 'gloss',
         }),
-        box(PROPS.charcoal, [length * 0.06 + 0.58, y - r * 0.4, side * span * 0.2], [0.04, 1.4, 0.12]),
+        box(
+          PROPS.charcoal,
+          [length * 0.06 + 0.58, y - r * 0.4, side * span * 0.2],
+          [0.04, 1.4, 0.12],
+        ),
       );
     } else {
       parts.push(
         cylinder(C.fuselage, [length * 0.06, y - r * 1.05, side * span * 0.17], [0.42, 0.36, 1.6], {
           turn: along,
-         
+
           surface: 'gloss',
         }),
-        cylinder(C.steelDark, [length * 0.06 + 0.8, y - r * 1.05, side * span * 0.17], [0.34, 0.34, 0.04], {
-          turn: along,
-        }),
-        box(livery.band, [length * 0.06, y - r * 1.05, side * span * 0.17 + side * 0.4], [0.8, 0.08, 0.02]),
+        cylinder(
+          C.steelDark,
+          [length * 0.06 + 0.8, y - r * 1.05, side * span * 0.17],
+          [0.34, 0.34, 0.04],
+          {
+            turn: along,
+          },
+        ),
+        box(
+          livery.band,
+          [length * 0.06, y - r * 1.05, side * span * 0.17 + side * 0.4],
+          [0.8, 0.08, 0.02],
+        ),
       );
     }
     /* Tailplane. */
     parts.push(
-      box(C.fuselage, [-length * 0.42, y + r * 0.3, side * span * 0.12], [length * 0.08, 0.08, span * 0.22], {
-        turn: [0, side * 0.35, 0],
-        surface: 'gloss',
-      }),
+      box(
+        C.fuselage,
+        [-length * 0.42, y + r * 0.3, side * span * 0.12],
+        [length * 0.08, 0.08, span * 0.22],
+        {
+          turn: [0, side * 0.35, 0],
+          surface: 'gloss',
+        },
+      ),
     );
   }
   /* The fin, in the carrier's colour, with the mark on both sides. */
@@ -512,7 +595,11 @@ export function aircraft(o: InteriorObjectDef): Part[] {
     post([x, 0.3, z], y - r - 0.3, 0.05),
     ...wheel(x, z, 0.3, 0.2),
   ];
-  parts.push(...gear(length * 0.3, 0), ...gear(-length * 0.05, r * 0.7), ...gear(-length * 0.05, -r * 0.7));
+  parts.push(
+    ...gear(length * 0.3, 0),
+    ...gear(-length * 0.05, r * 0.7),
+    ...gear(-length * 0.05, -r * 0.7),
+  );
   return parts;
 }
 
@@ -522,11 +609,17 @@ export function boardingBridge(o: InteriorObjectDef): Part[] {
   const floor = 1.2;
   return [
     box(C.steel, [0, floor + h * 0.45, 0], [w, h * 0.9, d], { surface: 'gloss' }),
-    box(C.glass, [w / 2 + 0.005, floor + h * 0.5, 0], [0.02, h * 0.45, d * 0.9], { surface: 'glass' }),
-    box(C.glass, [-w / 2 - 0.005, floor + h * 0.5, 0], [0.02, h * 0.45, d * 0.9], { surface: 'glass' }),
+    box(C.glass, [w / 2 + 0.005, floor + h * 0.5, 0], [0.02, h * 0.45, d * 0.9], {
+      surface: 'glass',
+    }),
+    box(C.glass, [-w / 2 - 0.005, floor + h * 0.5, 0], [0.02, h * 0.45, d * 0.9], {
+      surface: 'glass',
+    }),
     box(C.bandit, [0, floor + h * 0.92, 0], [w + 0.04, 0.1, d]),
     /* The cab that meets the aircraft, a little wider, with its rubber hood. */
-    box(C.steelDark, [0, floor + h * 0.45, -d / 2 + 0.35], [w + 0.4, h * 0.95, 0.7], { surface: 'gloss' }),
+    box(C.steelDark, [0, floor + h * 0.45, -d / 2 + 0.35], [w + 0.4, h * 0.95, 0.7], {
+      surface: 'gloss',
+    }),
     box(C.rubber, [0, floor + h * 0.45, -d / 2 - 0.02], [w + 0.2, h * 0.9, 0.06]),
     /* The leg and its wheels. */
     post([0, 0.4, -d / 2 + 1.2], floor - 0.4, 0.12, C.steelDark),
@@ -571,7 +664,11 @@ export function baggageCart(o: InteriorObjectDef): Part[] {
     );
     for (let k = 0; k < 3; k += 1) {
       parts.push(
-        round(cases[(i * 2 + k) % cases.length] ?? PROPS.charcoal, [x - 0.4 + k * 0.4, 0.62, (k % 2) * 0.2 - 0.1], [0.36, 0.34, 0.5]),
+        round(
+          cases[(i * 2 + k) % cases.length] ?? PROPS.charcoal,
+          [x - 0.4 + k * 0.4, 0.62, (k % 2) * 0.2 - 0.1],
+          [0.36, 0.34, 0.5],
+        ),
       );
     }
     if (i > 0) parts.push(box(C.steelDark, [x - pitch / 2, 0.36, 0], [0.3, 0.04, 0.05]));
@@ -604,15 +701,20 @@ export function fuelTruck(o: InteriorObjectDef): Part[] {
     box(C.window, [w * 0.47, h * 0.62, 0], [0.04, h * 0.28, d * 0.75], { surface: 'gloss' }),
     cylinder(C.steel, [-w * 0.12, h * 0.6, 0], [d * 0.42, d * 0.42, w * 0.62], {
       turn: [0, 0, Math.PI / 2],
-     
+
       surface: 'gloss',
     }),
     box(C.fuel, [-w * 0.12, h * 0.6, d * 0.43], [w * 0.6, 0.1, 0.02]),
-    cylinder(PROPS.charcoal, [-w * 0.46, h * 0.45, 0], [0.3, 0.3, 0.4], { turn: [Math.PI / 2, 0, 0] }),
+    cylinder(PROPS.charcoal, [-w * 0.46, h * 0.45, 0], [0.3, 0.3, 0.4], {
+      turn: [Math.PI / 2, 0, 0],
+    }),
     ...[w * 0.36, -w * 0.05, -w * 0.32].flatMap((x) => [
       cylinder(C.rubber, [x, 0.3, d / 2 - 0.05], [0.3, 0.3, 0.2], { turn: [Math.PI / 2, 0, 0] }),
       cylinder(C.rubber, [x, 0.3, -d / 2 + 0.05], [0.3, 0.3, 0.2], { turn: [Math.PI / 2, 0, 0] }),
-      cylinder(C.steel, [x, 0.3, d / 2 + 0.05], [0.16, 0.16, 0.02], { turn: [Math.PI / 2, 0, 0], surface: 'gloss' }),
+      cylinder(C.steel, [x, 0.3, d / 2 + 0.05], [0.16, 0.16, 0.02], {
+        turn: [Math.PI / 2, 0, 0],
+        surface: 'gloss',
+      }),
     ]),
   ];
 }
@@ -642,7 +744,10 @@ export function hangar(o: InteriorObjectDef): Part[] {
   const { width: w, depth: d, height: h } = o;
   const parts: Part[] = [
     box(C.hangar, [0, h * 0.4, 0], [w, h * 0.8, d], { surface: 'gloss' }),
-    cylinder(C.hangar, [0, h * 0.8, 0], [d / 2, d / 2, w], { turn: [0, 0, Math.PI / 2], surface: 'gloss' }),
+    cylinder(C.hangar, [0, h * 0.8, 0], [d / 2, d / 2, w], {
+      turn: [0, 0, Math.PI / 2],
+      surface: 'gloss',
+    }),
     box(C.hangarDoor, [0, h * 0.36, d / 2 + 0.01], [w * 0.8, h * 0.72, 0.02]),
   ];
   for (let x = -w * 0.38; x <= w * 0.38; x += 0.4) {

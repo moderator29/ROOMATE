@@ -195,6 +195,10 @@ function openPlace(
   if (id === 'airport') {
     return { place: AIRPORT, landing: { x: 8.6, z: 29.5, facing: Math.PI } };
   }
+  if (id === 'airport-checkin') {
+    /* At the end of the check-in line, looking along it to the desks. */
+    return { place: AIRPORT, landing: { x: 13.6, z: 22.4, facing: (-3 * Math.PI) / 4 } };
+  }
   if (id === 'airport-security') {
     return { place: AIRPORT, landing: { x: 13.2, z: 22.6, facing: Math.PI / 2 } };
   }

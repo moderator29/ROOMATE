@@ -1,5 +1,6 @@
 /**
- * A picture of the real thing, for a shop or bag tile.
+ * A picture of the real thing, for any tile that shows something you can
+ * own: the shop, the bag, the phone's "your things", a receipt.
  *
  * The flat is drawn from `scene/props/registry.ts`: one builder per kind of
  * object, the same parts the world stands in a room. A tile that shows that
@@ -23,6 +24,7 @@
 import {
   AmbientLight,
   Box3,
+  type BufferGeometry,
   DirectionalLight,
   Group,
   HemisphereLight,
@@ -35,9 +37,22 @@ import {
   ACESFilmicToneMapping,
 } from 'three';
 import { placeableFor, type InteriorObjectDef } from '@roomate/content';
-import { BUILDERS } from '../../scene/props/registry.ts';
-import { composeMatrix, paintParts, placeParts } from '../../scene/props/shapes.tsx';
-import { paintedMaterialFor } from '../../scene/props/materials.ts';
+import { BUILDERS } from '../scene/props/registry.ts';
+import { composeMatrix, paintParts, placeParts } from '../scene/props/shapes.tsx';
+import { paintedMaterialFor } from '../scene/props/materials.ts';
+
+/**
+ * What kind of thing a picture is of. Each kind has its own way of building
+ * the object it shows; `prop` (furniture, lamps, plants, rugs) comes from
+ * the flat's prop registry. Vehicles (Lane 12 and Lane 30's models) and
+ * wearables (the socket pieces) join here as kinds of their own, each with
+ * a `build` in `BUILDS`, and every tile that already shows a picture picks
+ * them up with no change of its own.
+ */
+export type ThumbKind = 'prop';
+
+/** Builds the meshes for one thing, or says it cannot. */
+type Build = (id: string) => Group | null;
 
 /** Pixels on each side of the picture: a 64px tile at 2x, with room to spare. */
 const SIZE = 192;
@@ -49,46 +64,115 @@ const FOV = 26;
 /** Breathing room round the object, as a share of its size. */
 const MARGIN = 1.22;
 
+const BUILDS: Readonly<Record<ThumbKind, Build>> = { prop: buildProp };
+
 const pictures = new Map<string, string | null>();
 const pending = new Map<string, Promise<string | null>>();
 let queue: Promise<unknown> = Promise.resolve();
 let renderer: WebGLRenderer | null = null;
 let idle: ReturnType<typeof setTimeout> | null = null;
 
-/** Whether this item has an object the props can draw. */
-export function hasThumb(itemId: string): boolean {
-  return placeableFor(itemId) !== undefined;
+const keyOf = (kind: ThumbKind, id: string): string => `${kind}:${id}`;
+
+/**
+ * Where pictures come from. The hook asks only this, so another pipeline
+ * (Cloud D's gallery previews, a prebaked atlas) can replace this renderer
+ * with `setPictureSource` and no tile changes.
+ */
+export interface PictureSource {
+  readonly can: (kind: ThumbKind, id: string) => boolean;
+  readonly cached: (kind: ThumbKind, id: string) => string | null | undefined;
+  readonly render: (kind: ThumbKind, id: string) => Promise<string | null>;
+}
+
+let source: PictureSource = {
+  can: (kind, id) => canPicture(kind, id),
+  cached: (kind, id) => cachedPicture(kind, id),
+  render: (kind, id) => renderPicture(kind, id),
+};
+
+/** The source the hook reads from now. */
+export function pictureSource(): PictureSource {
+  return source;
+}
+
+/** Swap where pictures come from, for every tile from the next request on. */
+export function setPictureSource(next: PictureSource): void {
+  source = next;
+}
+
+/** Whether this thing has an object a picture can be made of. */
+export function canPicture(kind: ThumbKind, id: string): boolean {
+  switch (kind) {
+    case 'prop':
+      return placeableFor(id) !== undefined;
+  }
 }
 
 /** A picture already made this session, without asking for one. */
-export function cachedThumb(itemId: string): string | null | undefined {
-  return pictures.get(itemId);
+export function cachedPicture(kind: ThumbKind, id: string): string | null | undefined {
+  return pictures.get(keyOf(kind, id));
 }
 
-/** The picture of this item, rendered once and then remembered. */
-export function renderThumb(itemId: string): Promise<string | null> {
-  const known = pictures.get(itemId);
+/** The picture of this thing, rendered once and then remembered. */
+export function renderPicture(kind: ThumbKind, id: string): Promise<string | null> {
+  const key = keyOf(kind, id);
+  const known = pictures.get(key);
   if (known !== undefined) return Promise.resolve(known);
-  const waiting = pending.get(itemId);
+  const waiting = pending.get(key);
   if (waiting !== undefined) return waiting;
-  const job = queue.then(() => draw(itemId));
+  const job = queue.then(() => draw(kind, id));
   queue = job.catch(() => null);
   const settled = job
     .catch(() => null)
     .then((url) => {
-      pictures.set(itemId, url);
-      pending.delete(itemId);
+      pictures.set(key, url);
+      pending.delete(key);
       return url;
     });
-  pending.set(itemId, settled);
+  pending.set(key, settled);
   return settled;
 }
 
-function draw(itemId: string): string | null {
+function draw(kind: ThumbKind, id: string): string | null {
+  const subject = BUILDS[kind](id);
+  if (subject === null) return null;
+  const gl = ensureRenderer();
+  if (gl === null) {
+    release(subject);
+    return null;
+  }
+
+  const scene = new Scene();
+  scene.add(subject);
+  scene.add(new HemisphereLight(0xfff4e6, 0x2a2c31, 1.1));
+  scene.add(new AmbientLight(0xffffff, 0.25));
+  const key = new DirectionalLight(0xfff1dc, 2.2);
+  key.position.set(2, 3.5, 2.5);
+  scene.add(key);
+  const rim = new DirectionalLight(0xcfe0ff, 0.9);
+  rim.position.set(-2.5, 1.5, -2);
+  scene.add(rim);
+
+  gl.render(scene, frame(subject));
+  const url = gl.domElement.toDataURL('image/png');
+  release(subject);
+  scheduleRelease();
+  return url;
+}
+
+/** The geometry each built subject owns, so it can be let go after its picture. */
+const owned = new WeakMap<Group, readonly BufferGeometry[]>();
+
+/** Let the geometry go once the picture is taken; materials are shared. */
+function release(subject: Group): void {
+  for (const geometry of owned.get(subject) ?? []) geometry.dispose();
+}
+
+/** A piece of furniture, as the flat builds it, minus the light it throws. */
+function buildProp(itemId: string): Group | null {
   const def = placeableFor(itemId);
   if (def === undefined) return null;
-  const gl = ensureRenderer();
-  if (gl === null) return null;
 
   const object: InteriorObjectDef = {
     id: `thumb-${itemId}`,
@@ -106,31 +190,20 @@ function draw(itemId: string): string | null {
     placeParts(BUILDERS[def.kind](object), composeMatrix([0, 0, 0], [0, 0, 0])),
   );
   const subject = new Group();
+  const kept: BufferGeometry[] = [];
   /* The light a lamp throws on the floor and the shade under a sofa are the
      room's, not the object's: left in, they set the frame and the lamp
      shrinks to a dot in the middle of its own pool. */
-  for (const painted of meshes.filter((m) => m.surface !== 'pool' && m.surface !== 'soft')) {
+  for (const painted of meshes) {
+    if (painted.surface === 'pool' || painted.surface === 'soft') {
+      painted.geometry.dispose();
+      continue;
+    }
+    kept.push(painted.geometry);
     subject.add(new Mesh(painted.geometry, paintedMaterialFor(painted.surface, painted.opacity)));
   }
-
-  const scene = new Scene();
-  scene.add(subject);
-  scene.add(new HemisphereLight(0xfff4e6, 0x2a2c31, 1.1));
-  scene.add(new AmbientLight(0xffffff, 0.25));
-  const key = new DirectionalLight(0xfff1dc, 2.2);
-  key.position.set(2, 3.5, 2.5);
-  scene.add(key);
-  const rim = new DirectionalLight(0xcfe0ff, 0.9);
-  rim.position.set(-2.5, 1.5, -2);
-  scene.add(rim);
-
-  const camera = frame(subject);
-  gl.render(scene, camera);
-  const url = gl.domElement.toDataURL('image/png');
-
-  for (const painted of meshes) painted.geometry.dispose();
-  scheduleRelease();
-  return url;
+  owned.set(subject, kept);
+  return subject;
 }
 
 /** A camera that fits the whole object, however long, flat or tall it is. */

@@ -39,7 +39,8 @@ import { isRoute, useRouter } from '../state/router.ts';
 import { useToasts } from '../state/toasts.ts';
 import { useSession } from '../auth/index.ts';
 import { LiveShop } from './account/LiveShop.tsx';
-import { ItemArt } from './lifekit/ItemArt.tsx';
+import { ItemThumb } from '../thumbs/index.ts';
+import { ItemIcon } from './parts/itemIcons.tsx';
 import { PlaceMark } from './lifekit/PlaceMark.tsx';
 import { RaccoonPreview } from './RaccoonPreview.tsx';
 import { SubHeader } from './SubHeader.tsx';
@@ -223,7 +224,11 @@ function LocalShop(): React.JSX.Element {
                   >
                     <div className={styles.tileHead}>
                       <span className={styles.art} aria-hidden="true">
-                        <ItemArt itemId={item.id} icon={item.icon} />
+                        <ItemThumb
+                          kind="prop"
+                          id={item.id}
+                          fallback={<ItemIcon icon={item.icon} size={22} />}
+                        />
                       </span>
                       <span className={styles.name}>{item.name}</span>
                       <span className={styles.line}>
@@ -350,7 +355,12 @@ function LocalShop(): React.JSX.Element {
         {till === null ? null : (
           <div className={styles.confirm}>
             <span className={styles.art} aria-hidden="true">
-              <ItemArt itemId={till.item.id} icon={till.item.icon} large />
+              <ItemThumb
+                kind="prop"
+                id={till.item.id}
+                fallback={<ItemIcon icon={till.item.icon} size={34} />}
+                large
+              />
             </span>
             <span className={styles.name}>{till.item.name}</span>
             <span className={styles.line}>

@@ -34,7 +34,8 @@ import { isRoute, useRouter } from '../state/router.ts';
 import { useJarClock } from '../state/jar.ts';
 import { useThings, sellPriceMinor } from '../state/things.ts';
 import { useToasts } from '../state/toasts.ts';
-import { ItemArt } from './lifekit/ItemArt.tsx';
+import { ItemThumb } from '../thumbs/index.ts';
+import { ItemIcon } from './parts/itemIcons.tsx';
 import { SubHeader } from './SubHeader.tsx';
 import styles from './parts/itemGrid.module.css';
 
@@ -238,9 +239,15 @@ export function InventoryScreen(): React.JSX.Element {
                           data-testid={`inventory-open-${line.itemId}-${String(line.id)}`}
                         >
                           <span className={styles.art} aria-hidden="true">
-                            <ItemArt
-                              itemId={line.itemId}
-                              icon={getShopItem(line.itemId)?.icon ?? 'key'}
+                            <ItemThumb
+                              kind="prop"
+                              id={line.itemId}
+                              fallback={
+                                <ItemIcon
+                                  icon={getShopItem(line.itemId)?.icon ?? 'key'}
+                                  size={22}
+                                />
+                              }
                             />
                           </span>
                           <span className={styles.name}>{item.name}</span>
@@ -278,9 +285,10 @@ export function InventoryScreen(): React.JSX.Element {
           <div className={styles.sheet}>
             <div className={styles.sheetHead}>
               <span className={styles.art} aria-hidden="true">
-                <ItemArt
-                  itemId={open.itemId}
-                  icon={getShopItem(open.itemId)?.icon ?? 'key'}
+                <ItemThumb
+                  kind="prop"
+                  id={open.itemId}
+                  fallback={<ItemIcon icon={getShopItem(open.itemId)?.icon ?? 'key'} size={34} />}
                   large
                 />
               </span>

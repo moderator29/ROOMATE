@@ -2013,6 +2013,15 @@ His prompt and benchmark: `docs/refs/chat-prompts/2026-12-14-world-expansion-cam
 - **14 Dec evening · Rooms are separated by full-height walls with doors**, never low dividers, in every interior except Flat 3B until he rules on it.
 - **14 Dec evening · Messaging is an inbox first**: every conversation is listed, tapping one opens the direct message, and group chats have invites.
 - **14 Dec · Hotels design ruled** (`docs/design/HOTELS.md`). The lift becomes a shared building part with a simple controller, built by Lane 2. Number 14's curtain move switches to it once it is built. Hotels are built by Lane 1, as LANES.md queues them.
+
+## 14 December 2026: story missions (Lane 8)
+
+- **The story is a line, not a board.** One mission is offered at a time, in chapter order, from a pill in the HUD's top-left column. Free roam is never locked by it.
+- **The world reports, the sim decides.** Every way of getting somewhere (a door, a counter in reach, on foot to a doorstep or the square, a journey) is reported as the same `arrived` event; talking to a roommate and buying at a counter are reported the same way. Nothing on screen ticks an objective. If the objective asks for the place the raccoon already stands in, it counts at once, so nobody walks away and back to prove it.
+- **Money moves before it is named.** A reward is earned through the Jar and claimed in the save before the card says "+10 to the Jar"; a priced option (Mirek's tab) is checked with `canChoose`, then debited through the Jar, then reported. A reward a closed tab left owed is paid the next time the game is up.
+- **Story trust is real trust.** The story keeps its running total per roommate in its save and hands it to the flat's roommates on mount (they are rebuilt each session), then each new nudge as the difference.
+- **Scenes never trap.** One tap per line, Skip per scene, a decision can be put off with "Not yet" and comes back from the pill.
+
 - **14 Dec · Cast costumes** (`docs/design/CAST-COSTUMES.md`). Approved looks stay as they are. A work costume is a second outfit worn only on shift. Small work pieces (hard hat, hi-vis, apron, tabard, lanyard, tool belt, white coat) are wearables on sockets, built now by Lane 7. Full costumes wait for the founder's art, as he asked to design them. Barefoot stays the default; safety boots are worn only on the building site, and the Night Nurse wears clogs on shift. The Night Nurse keeps her home in Flat 3C and works the night shift at the Mend. Lettering and maker marks on clothes are removed (the Meter Man's chest, the Influencer's hat label, the swoosh-shaped trainer mark).
 - **14 Dec 17:00 · The quality bar** (`docs/QUALITY-BAR.md`). He set a high-fidelity third-person city game as the visual bar for the whole game, while keeping our identity. This overrides GRAPHICS.md wherever they disagree: the look moves from flat colours to PBR materials, real light, post-processing by device tier, dense and ordered streets, and no void anywhere. Raccoons, humour, the global setting and invented names stay. The first load stays small, and high-resolution textures stream in after it. Graphics-pipeline work (lighting, post-processing, materials, skyline) is Lane 2's first job.
 - **14 Dec 17:25 · Context themes replace one cream-and-gold look.** He asked for real-world UI with colour that changes through the experience. Tokens gain a theme layer keyed by place and activity: hospital, airport, night, market, forest, beach, snow, phone, home. Each tints surfaces, accents and choice lists, and the brand base stays underneath. Gold is only the primary action and anything earned. Lane 5 builds the theme layer in the design system, and every lane uses it.
@@ -2118,3 +2127,58 @@ The founder: `docs/refs/chat-prompts/2026-12-14-next-gen-research-links-more-age
 - **A shared machine rule.**
   - What: every heavy command runs through `tools/dev/heavy.sh`, two at a time, and dev servers run only to shoot.
   - Why: eleven lanes already fill 12 of 15 GB, and E2E browsers were crashing.
+
+## 14 December 2026, late night: Lane 16, sound (`docs/design/SOUND.md` §12)
+
+- **D-S1. No single tune under all of play.**
+  - What: the calm play bed becomes the home's own radio, heard at home only. Out of doors the city is the music, and in venues the music comes from their speakers. The menu theme stays.
+  - Why: the directive's §15, "do not play the same ambient loop everywhere". A score that follows the player everywhere covers up the place sound this lane exists to make.
+- **D-S2. Story mode's score is one short cue per district.**
+  - What: settles the question `STORY-SOUND.md` §5 had left with the founder.
+  - Why: he handed big decisions to us on 14 December, and per district was the recommendation. One journey cue would be learned in three trips.
+- **D-S3. The listener stands at the raccoon's head and faces the way the camera faces.**
+  - Why: a listener at the camera would let the overhead and wide views silence the street. Facing the camera keeps left and right matching the screen.
+- **D-S4. Announcements are a chime and a subtitle chip, never a voice.**
+  - Why: the game is global, and a voice has to speak some language. The subtitle text can be translated.
+- **D-S5. Sounds ship as Opus in WebM with an MP3 fallback, normalised to a loudness target per class.**
+  - What: ffmpeg in the intake tool, howler in the client. No new dependency.
+  - Why: Opus cuts the bytes by about a third at the same quality, which helps keep the first-street pack under 1.2 MB of the 8 MB first load. Recording each file's exact sample length makes MP3 loops seamless.
+
+## 14 December 2026, late night: Lane 13, nightlife
+
+- **The nightlife quarter is Lampside.** What: Lantern Parade (the neon boulevard) and
+  Late Lane (the club street) meet at a chamfered corner. Why: Lampside is already
+  listed as the district of "clubs, bars and late buses" and has a district card in
+  `docs/design/DISTRICT-KITS.md`; a second nightlife district would split the night.
+- **Five venues, two of them from the brand bible.** What: The Deep End and Half
+  Measures keep Lane 11's data; Thin Air (rooftop), Loud Neighbours (live music) and
+  Small Hours (late food) are new, written in Lane 11's `Brand` shape and offered to
+  the bible. Why: one source per brand.
+- **The Deep End is a club in old public baths.** What: the drained pool is the dance
+  floor, the DJ plays from the high-board platform. Why: one memorable identity per
+  venue, and nothing a real club owns.
+- **Entry rules are checkable and fair.** What: door price or ticket, capacity, group
+  cap, last entry, a dress rule (`any`, `no-sleepwear`, `smart`) read from worn tags,
+  and "too wobbly" from needs. No age gate: the game has none. Barefoot is never a
+  reason to refuse (barefoot by default).
+- **Tickets are a server intent like buying a vehicle.** What: `buyTicket` sends an
+  event id and a request id only; the server builds tonight's programme, reads the
+  price from content and debits through the wallet; a repeated request id moves no
+  money. Why: the client never sends a price, and a ticket is announced only after the
+  transaction succeeded.
+- **A scoped bloom, with no new dependency.** What: the quarter uses three's own
+  `UnrealBloomPass` on mid and high tiers, emissives only, at half resolution. Why:
+  the research asks for bloom on signs, there is no post pipeline yet, and Lane 2
+  absorbs this when theirs lands.
+
+## 14 December 2026, late night: three machines, twenty-four lanes
+
+- **Work runs on three machines.**
+  - What: the main session runs Lanes 1 to 12. Cloud A runs Lanes 13, 14, 15, 19, 20 and 21 on `claude/cloud-a-city`. Cloud B runs Lanes 16, 17, 18, 22, 23 and 24 on `claude/cloud-b-life`. The main coordinator merges both cloud branches into `claude/audit-2026-12-09`.
+  - Why: the founder approved more machines ("get the extra session and split it"). One machine (4 CPUs, 15 GB) could not carry 18 lanes. Each cloud session costs about as much usage as the main session.
+- **Six more lanes, 19 to 24.**
+  - What: vehicle design, the mall, roads and street construction, people at work and costumes, performance and the asset pipeline, and the AI copilot.
+  - Why: each one was the heaviest remaining part of an overloaded lane (12, 11, 2, 7, 2 and 6, and 6). The founder asked for more agents.
+- **Rail headways are 15 to 30 sim minutes.**
+  - What: Lane 14's proposal is approved.
+  - Why: a sim minute is 1.5 real seconds, so that is a train every 22 to 45 real seconds. That leaves room for the 32-second platform sequence.

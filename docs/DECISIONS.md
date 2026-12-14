@@ -2452,3 +2452,10 @@ The founder: `docs/refs/chat-prompts/2026-12-14-high-gen-architecture-brands-reo
 - **Traffic signals are a pure function of time** (`sim/road/signal.ts`), so the heads on poles and Lane 12's cars call the same function and cannot disagree.
 - **The kit paints for traffic on the left**, as the Row's traffic already drives; `DRIVE_SIDE` is the switch and Lane 12 owns it.
 - No new dependency.
+
+## 14 December late night: the cat and the character spin go ahead (main coordinator, on delegation)
+
+Lane 9's parity walk (`docs/design/BACKEND-FRONTEND-PARITY.md`) found both built in the sim and content with no owner, waiting on a ruling. Both come from the founder's own words, and he has delegated big decisions, so:
+
+- **The cat (`docs/design/PET.md`) goes ahead.** Tuesday, the Freeloader's cat in Flat 3B. Model and animations: Lane 3 (the only lane that spends Meshy, logged first), a real small cat that moves like one, at the approved raccoons' quality. Behaviour and surfaces (where it is, what it does, the mess on the household's numbers): Lane 3 with Lane 7 for its spots in the flat. No needs panel, no talking.
+- **The character spin (`docs/design/SPIN.md`) goes ahead.** One free spin per account, decided and stored on the server so it cannot be rigged (Lane 6 for the database rule and server check), a re-spin the player can ask for later on the same server rule, and the gallery where any character can be viewed and turned but not picked. Picking your own is shown as not available yet: no price, no purchase flow, until the founder rules on money. Screens: Cloud E Lane 35 on the new look.

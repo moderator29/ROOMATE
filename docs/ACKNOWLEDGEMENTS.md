@@ -3,6 +3,34 @@
 Each lane records here that it has read the directive in full and what it
 commits to. Newest first.
 
+## Lane 15 — Map and navigation (14 December 2026, late night)
+
+Read in full: `CLAUDE.md`, `docs/BUILD-FLOW.md`, `docs/LANES.md` (rules and every
+section from the high-gen reorganisation on), `docs/CLOUD-SESSIONS.md`,
+`docs/QUALITY-BAR.md`, the 14 December sections of `docs/DECISIONS.md`, the map
+parts of `2026-12-14-next-gen-research-links-more-agents.md` (§9 A to G, §18) and of
+`2026-12-14-frontend-transformation-camera-world-map.md` (§8, line by line),
+`docs/design/TRAIN.md` §4 and §11, and the Lane 15 survey in `docs/TODO.md`.
+Looked at the city-scale board, the six-category board and the villa estate aerial.
+
+- **Ownership:** `apps/client/src/map/`, the map screens, `packages/content/src/destinations.ts`,
+  `packages/sim/src/navigation/`, `packages/world/src/navigation.ts`, `docs/design/MAP.md`.
+- **Deliverables:** the one destination registry; the four-level map with search,
+  filters, nearby first, saved places and the place panel; the journey flow with
+  real transport options, confirm, a sim wallet debit, the route line and arrival;
+  friends from presence and closures with hours.
+- **Dependencies:** Lane 14 (`planJourneys`, `TAILWAY_STOPS`), Lane 12 (taxi and own
+  vehicle quotes), Lane 1 (flights, airport place), Lane 2 (district layout and new
+  districts' places), Lane 5 (design system v2 components), Lanes 13, 11, 18, 20
+  (register their places through `docs/design/MAP.md`).
+- **Testing duty:** every rule of the registry is a failing test when broken;
+  distances and times are tested against hand-worked routes; the map is driven in
+  the browser and shot at 844x390, 780x360, 1180x820 and 1440x900.
+- **Visual-quality duty:** a premium navigation product, not a game menu: neutral
+  base, place colour as the accent only, side sheets, back on every screen, no
+  dead ends. Apple Maps is inspiration for clarity only, never copied.
+- **First task:** the destination registry (done, item 1); next the four-level map.
+
 ## Lane 16 — Sound and atmosphere (14 December 2026, late night)
 
 Read in full: `CLAUDE.md`, `docs/BUILD-FLOW.md`, `docs/LANES.md` (the rules

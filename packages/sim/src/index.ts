@@ -44,6 +44,7 @@ export * from './ai/decide.js';
 export * from './ai/agents.js';
 export * from './ai/greet.js';
 export * from './ai/crowd/index.js';
+export * from './navigation/index.js';
 export * from './travel/journey.js';
 export * from './travel/arrival.js';
 export * from './travel/story.js';

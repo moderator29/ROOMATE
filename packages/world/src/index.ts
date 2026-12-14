@@ -13,3 +13,4 @@ export * from './market.js';
 export * from './venue.js';
 export * from './travel.js';
 export * from './portal.js';
+export * from './navigation.js';

@@ -2236,3 +2236,16 @@ The founder: `docs/refs/chat-prompts/2026-12-14-next-gen-research-links-more-age
   - What: the 32-second show in `TRAIN.md` §6.3 was longer than a 20-minute headway (30 real seconds). The metro and the Glide now play 25.5 seconds (arrive 6, doors 1.5, board 10, close 2, leave 6) with up to 3 seconds of held doors; buses 19.5 with 2; the River Ferry 42 with 3; the Express keeps 32.4. A test reads every platform: show plus held doors never exceeds the headway in real seconds.
   - Why: the rule that a train is never shown while the one before it is still there outranks a round number.
 - **14 Dec · Timetable minutes are whole.** Arrivals and departures are rounded up to the whole sim minute at every stop, so a board, a ticket and a gate never disagree about a fraction of a minute.
+
+## 14 December 2026, late night: the mall's storey (Lane 20)
+
+- **Quay Galleria runs 5.5 m floor to floor on every level.** BUILD-FLOW ruling 2
+  sets 4.5 m for a shop ground floor; that is a street shop. Lane 9's study
+  (`docs/research/library/mall-interior.md`) puts malls at 5 to 6 m, and both of the
+  founder's mall references (`ref-mall-atrium-skylight.jpg`,
+  `ref-mall-gallery-boutiques.jpg`) are visibly taller. The mall keeps 4.5 m as the
+  floor and takes 5.5 m as its size. The number is `MALL_STOREY.height` in
+  `packages/content/src/mall/tuning.ts`; escalator runs and lift stops follow it.
+- **Floor reflections come from one cube probe captured at load**, not a planar
+  reflector, so the mall costs one extra six-sided render once and nothing per frame.
+  A planar reflector on the atrium floor stays a high-tier option for Lane 23.

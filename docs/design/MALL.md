@@ -13,6 +13,24 @@ in a third-person city game, with our raccoons in it.
 
 ## 1. What we are matching
 
+**Primary references (coordinator, 14 December late night):**
+
+- `docs/refs/benchmark/2026-12-14-architecture-interiors/ref-mall-atrium-skylight.jpg`:
+  the atrium, its galleries and the skylight. A pale polished floor that reflects
+  the whole hall, a barrel skylight of steel ribs and blue glass, thick white slab
+  edges with light in them, glass balustrades, an escalator pair crossing the void,
+  and tiers of gold rings hung under the skylight as the room's statement. We take
+  the light, the reflections, the scale and the sense of occasion; the rings become
+  our own brass pendant, and nothing else is copied.
+- `docs/refs/benchmark/2026-12-14-vehicles-residential/ref-mall-gallery-boutiques.jpg`:
+  an upper gallery of boutiques. Dark polished stone walkways with long reflections,
+  fluted champagne pilasters between the shop fronts giving the rhythm, dark sign
+  bands with light lettering, shop interiors lit warm, cove light under every slab
+  edge and planting trailing down the levels. Our galleries take the pilasters,
+  the dark walkway and the warm 2700 to 3000 K light; the trailing green waits for Lane 28's foliage.
+
+**Also:**
+
 - `docs/refs/benchmark/2026-12-14-high-gen/ref-board-commercial-plaza.jpg`: the
   podium's deep dark canopy on the left of the frame, glass to full height, light
   falling through, a crowd of every kind of person in it. Our entrances are that
@@ -100,8 +118,10 @@ retail design guides. What carries over:
 
 ## 3. The plan
 
-Real scale from `docs/BUILD-FLOW.md` rulings: 4.5 m floor to floor (the ruling's
-shop ground floor, kept for every mall floor so the units line up), slabs 0.45 m.
+Real scale: 5.5 m floor to floor on every mall level, slabs 0.45 m. Lane 9's study
+puts malls at 5 to 6 m, and both references are visibly taller than a street shop;
+the 4.5 m BUILD-FLOW figure is a street shop's ground floor, and the mall keeps it
+as the minimum, not the size (`docs/DECISIONS.md`, Lane 20).
 Every number below lives in `packages/content/src/mall/` and nowhere else.
 
 ```
@@ -116,8 +136,8 @@ z = -22   [ south units: shops, south entrance at x -3..3 on G            ]
    east end x +26..+40: lift lobby, anchors; L2: food court hall
 ```
 
-- **Levels:** P1 (car-park lobby, -4.5 m), G (0), Level 1 (4.5 m), Level 2 (9 m),
-  roof at 13.5 m with the skylight rising to about 16 m over the void.
+- **Levels:** P1 (car-park lobby, -5.5 m), G (0), Level 1 (5.5 m), Level 2 (11 m),
+  roof at 16.5 m with the skylight rising to about 19.6 m over the void.
 - **Main entrance (west):** a double-height glass wall with a dark metal frame,
   two pairs of automatic sliding doors with a draught lobby, entrance matting,
   a canopy outside, and the directory totem just inside.
@@ -176,6 +196,29 @@ counter, which debits through the sim wallet. Lane 20 adds no new money path.
 The mall's own paid things (lockers, the car park pay machine, the cinema box
 office through Lane 18's showings) go through the same wallet debit, and a purchase
 is announced only after the debit succeeded.
+
+## 5b. Lane 9's study, folded in (`docs/research/library/mall-interior.md`)
+
+| Principle                                      | Where it is in the mall                                                                          |
+| ---------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| The atrium is the hero; three floors in view   | 14 m void, 52 m long, galleries 5 m, frameless 1.1 m glass; every gallery sees all three floors  |
+| Floors at mall dimensions                      | 5.5 m floor to floor; 7.5 m bays (anchors 10 m); sign band at 3.4 to 4.2 m                       |
+| Floors reflect                                 | Low-roughness terrazzo and dark stone; a reflection probe captured once (`FloorProbe.tsx`)       |
+| Light is baked                                 | Not yet: lightmaps wait for Lane 23's intake (R-41). Shop glow and light lines are emissive now  |
+| Shops are real rooms, not posters              | Every unit is a room with walls, ceiling, lit back wall and fittings; Lane 7's kit replaces them |
+| Food court as a ring of counters round seating | Level 2 east end and galleries; next group                                                       |
+| Wayfinding, the same names as the map          | Level plates, hanging signs and directories in the services group; names from Lane 15's registry |
+| The service world                              | Toilet core and back-of-house rooms now; service corridor and loading bay with Lane 17's staff   |
+
+The study's "never do" list is the mall's own acceptance test: no single-corridor
+mall, no poster shop fronts, no matte floor under a skylight, no empty food court,
+no escalator that is still or leads nowhere, no real brand, mall or cinema name.
+
+**Planting is a slot.** Every planter and trough is laid out by the mall
+(`ATRIUM_PLANTERS` and the gallery troughs; trailing planting over the slab edges waits for real foliage, because lumps hung on a balustrade read as a toy);
+what grows in them lives in `plantingModel.ts` alone, so Lane 28's planting kit
+replaces that file and nothing else. **Interface parts** (lift panel, directory,
+prompts) come from Lane 25's identity system as they land.
 
 ## 6. Budget
 

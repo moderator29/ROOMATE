@@ -377,3 +377,27 @@ December sections of `docs/DECISIONS.md`, §20 of
   1440x900 into `docs/screens/copilot/`, beside the founder's interface references,
   and must never cover the character or the controls.
 - **First task.** The design, then the knowledge layer. Both done in this hand-back.
+
+## Lane 20 — The mall (14 December 2026, late night, cloud A)
+
+Read: `CLAUDE.md`, `docs/BUILD-FLOW.md`, `docs/LANES.md` (rules and every section
+from the reorganisation on), `docs/QUALITY-BAR.md`, the 14 December decisions, the
+mall passages of every 14 December prompt, `2026-12-14-architecture-interiors-galleries.md`,
+`docs/design/DISTRICT-KITS.md` (Tower Quay), `docs/design/MAP.md`,
+`docs/research/commercial-district.md` and `docs/research/library/mall-interior.md`.
+
+- **Ownership.** The mall interior inside Lane 11's plaza complex: entrances,
+  atrium, floors, galleries, bridges, escalators, lifts, food court, cinema lobby,
+  services, mall staff and the car-park link. Folders: `world/mall/`,
+  `content/mall/`, `sim/mall/`.
+- **Deliverables.** `docs/design/MALL.md`; the shell with moving escalators and
+  working lifts; shop units for Lane 11's brands; food court and cinema lobby;
+  services down to bins and wet-floor signs; people; buying through the wallet.
+- **Dependencies.** Lane 11 (brands, plaza), Lane 10 (shell outside, car park),
+  Lane 7 (interior kit), Lane 1 (people in a place), Lane 15 (registry), Lane 25
+  (interface parts), Lane 28 (planting), Lane 16 (sound), Lane 23 (budgets).
+- **Testing duty.** Every rule unit-tested (layout, escalator path, lift machine,
+  plan edges); all checks green through `tools/dev/heavy.sh` before each hand-back.
+- **Visual-quality duty.** Every view at the four sizes, by day and night, beside
+  `ref-mall-atrium-skylight.jpg` and `ref-mall-gallery-boutiques.jpg`.
+- **First task now.** The shell, then shop units.

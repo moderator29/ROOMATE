@@ -6,8 +6,7 @@
  * atrium spine, shrubs round their rims, grasses in troughs on the galleries.
  */
 
-import { ATRIUM_PLANTERS, MALL_STOREY, MALL_VOID, mallLevelY } from '@roomate/content';
-import { voidEdges } from './plan.ts';
+import { ATRIUM_PLANTERS, MALL_VOID, mallLevelY } from '@roomate/content';
 import type { MallBuilder } from './mallGeometry.ts';
 import type { MallMaterialKey } from './mallMaterials.ts';
 
@@ -54,40 +53,7 @@ function crown(b: Builder, cx: number, cz: number, seed: number): void {
 }
 
 /** Raised stone planters down the spine, each with an indoor tree and a skirt of shrubs. */
-/**
- * Trailing planting spilling over the galleries' slab edges, a cluster every
- * few metres, as the gallery reference hangs green down its levels.
- */
-function trailing(b: Builder): void {
-  for (const level of ['l1', 'l2'] as const) {
-    const y = mallLevelY(level);
-    for (const edge of voidEdges(level, true)) {
-      const length = Math.abs(edge.x1 - edge.x0) + Math.abs(edge.z1 - edge.z0);
-      const count = Math.floor(length / 3.2);
-      for (let i = 0; i < count; i += 1) {
-        const t = (i + 0.5) / count;
-        const x = edge.x0 + (edge.x1 - edge.x0) * t + edge.nx * 0.12;
-        const z = edge.z0 + (edge.z1 - edge.z0) * t + edge.nz * 0.12;
-        for (let k = 0; k < 4; k += 1) {
-          const drop = k * 0.32;
-          const along = (k % 2 === 0 ? 1 : -1) * 0.18;
-          b.blob(
-            k % 2 === 0 ? 'leaf' : 'leafDark',
-            x + (edge.nz !== 0 ? along : 0),
-            y - 0.1 - drop - MALL_STOREY.slab * 0.3,
-            z + (edge.nx !== 0 ? along : 0),
-            0.24 - k * 0.03,
-            1.4,
-            i + k,
-          );
-        }
-      }
-    }
-  }
-}
-
 export function buildMallPlanting(b: Builder): void {
-  trailing(b);
   for (const r of ATRIUM_PLANTERS) {
     const rim = 0.55;
     b.span('stone', r.x0, 0, r.z0, r.x1, rim, r.z0 + 0.3);

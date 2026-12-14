@@ -149,11 +149,20 @@ export class MallBuilder<Key extends string> {
   }
 
   /** A level ring by its centre: a band of a pendant light, a rim. */
-  ring(key: Key, x: number, y: number, z: number, radius: number, tube: number, flatten = 1): void {
+  ring(
+    key: Key,
+    x: number,
+    y: number,
+    z: number,
+    radius: number,
+    tube: number,
+    flatten = 1,
+    tilt = 0,
+  ): void {
     const geometry = new TorusGeometry(radius, tube, 6, Math.max(24, Math.round(radius * 28)));
     geometry.scale(1, 1, flatten);
     geometry.rotateX(Math.PI / 2);
-    this.add(key, geometry, x, y, z);
+    this.add(key, geometry, x, y, z, { rotZ: tilt });
   }
 
   /** A rounded lump, squashed by `squash` on the vertical: a crown of leaves, a shrub. */

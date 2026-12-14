@@ -543,17 +543,18 @@ function pendants(b: Builder): void {
   ];
   for (const [x, z, size] of hangs) {
     const tiers: readonly (readonly [number, number])[] = [
-      [4.6, 0],
-      [3.5, 0.55],
-      [2.4, 1.05],
-      [1.4, 1.5],
+      [4.0, 0],
+      [3.0, 0.8],
+      [2.0, 1.5],
+      [1.1, 2.1],
     ];
-    const low = top - 3.2;
+    const low = top - 4.2;
     for (const [radius, rise] of tiers) {
       const r = radius * size;
       const y = low + rise * size;
-      b.ring('brass', x, y, z, r, 0.09, 2.4);
-      b.ring('lightLine', x, y - 0.16, z, r, 0.035);
+      const tilt = (rise % 1.0 < 0.5 ? 1 : -1) * 0.08;
+      b.ring('brass', x, y, z, r, 0.05, 3, tilt);
+      b.ring('lightLine', x, y - 0.13, z, r, 0.025, 1, tilt);
       for (let k = 0; k < 3; k += 1) {
         const angle = (k / 3) * Math.PI * 2 + rise;
         b.cylinder(

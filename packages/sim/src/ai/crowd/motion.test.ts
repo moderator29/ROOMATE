@@ -19,7 +19,7 @@
  * go red.
  */
 
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { CROWD_KINDS, type PauseReason } from '@roomate/content';
 import { createClock, type SimClock } from '../../clock/clock.js';
 import { createCrowd, stepCrowd, type CrowdPerson, type CrowdState } from './crowd.js';
@@ -41,6 +41,15 @@ import {
   type CrowdGround,
   type CrowdStation,
 } from './ground.js';
+
+/*
+ * Several tests here step a whole crowd for 600 to 1,800 ticks. Alone that
+ * is a second or two (well under one since the spacing grid), but the full
+ * suite runs beside other lanes on four shared CPUs, where the default five
+ * seconds measures the machine rather than the crowd. Deterministic either
+ * way: the same seed, the same steps, the same answer.
+ */
+vi.setConfig({ testTimeout: 60_000 });
 
 /**
  * A stretch of town: three blocks in a row, each with a pavement round it,
@@ -202,12 +211,7 @@ describe('nobody on this street is running', () => {
         expect(person.speed).toBeLessThan(2.4);
       }
     }
-    /*
-     * 1,800 whole-crowd ticks: well under a second alone since the spacing
-     * grid, but the full suite runs beside five other lanes on four CPUs, so
-     * the default five seconds is a measure of the machine, not of the crowd.
-     */
-  }, 30_000);
+  });
 
   it('leaves a leg nobody could walk in the time off the street', () => {
     const citizens = makeCitizens('pace', GROUND, 160);

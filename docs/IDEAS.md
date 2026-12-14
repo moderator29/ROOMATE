@@ -43,7 +43,8 @@ Read on 14 December from the newest merged street shots
   the city never fills the frame (Lane 3 owns the camera already).
 
 The queue below goes after those gaps, in the order that unlocks the most. Items 1 to
-10 are **high impact**; 11 to 15 **medium**; 16 and 17 **optional**.
+10 are **high impact**; 11 to 15 **medium**; 16 and 17 **optional**. R-18 to R-20
+come from the first screenshot review (below the queue) and rank before R-04.
 
 ---
 
@@ -177,6 +178,10 @@ The queue below goes after those gaps, in the order that unlocks the most. Items
 
 ### R-09. A kit card for every district — high impact
 
+**Status, 14 December evening:** written, `docs/design/DISTRICT-KITS.md`. It covers
+all nine names and raises a district-naming conflict for the coordinator to rule
+on. Waiting for Lane 2 to adopt it.
+
 - **What:** one page per district (Market Row, Lampside, The Green, Saltmere, Tower
   Quay, the residential streets) naming its ground set, façade set, street furniture,
   sign style, night light colour, sound bed, crowd mix, typical businesses and the
@@ -286,6 +291,89 @@ The queue below goes after those gaps, in the order that unlocks the most. Items
 - **System:** settings, camera, map. **Lanes:** 5 (settings), 3 (camera).
 - **Depends on:** R-01, Lane 3's camera modes. **Effort:** S.
 - **Player gets:** a game that suits them and their phone.
+
+---
+
+## Review round 1: the Mend, 14 December evening
+
+Shots reviewed beside `docs/QUALITY-BAR.md` and the reference frames:
+`docs/screens/street/the-mend-front-844x390.png`, `the-mend-desk-844x390.png`,
+`the-mend-ward-844x390.png`, and `docs/screens/mend/01` to `05`, plus
+`docs/screens/pause/hub-844x390.png`. Each claim below was checked in the code
+where the code could settle it. Three findings become new queue items; the rest go
+to work a lane already owns, with the evidence.
+
+### R-18. Characters near the camera dissolve into noise — high impact
+
+- **Seen:** in the ward, desk and bill shots, every raccoon between the camera and
+  the player is drawn as a coarse stipple of pixels: four or five characters in a
+  single frame. It reads as a rendering fault, and it sits on the most-viewed part
+  of the screen.
+- **What:** fade only **static occluders** (walls, screens, shelving) with the
+  dither. For **characters** between the camera and the player, either a smooth
+  alpha fade with depth written (no stipple), or a finer blue-noise pattern with
+  temporal jitter on mid and high tiers. Never fade a character the player is
+  talking to or queueing beside.
+- **System:** camera occlusion. **Lane:** 3 (camera), with Lane 6 adding a test that
+  counts dithered characters in a crowded interior shot.
+- **Depends on:** nothing. **Effort:** S to M. **Ranks:** before R-04.
+- **Player gets:** a waiting room full of people who look like people.
+
+### R-19. One purse, said plainly, before a bill — high impact
+
+- **Seen:** the HUD's coin pill shows the **household jar** (250, a coin icon:
+  `hud/CoinPill.tsx` reads `household.balance`). The Mend's bill panel shows the
+  **player's own coins** (1.3K, a crown icon: `MendVisit.tsx` reads the profile's
+  `coinsMinor`). The bill is 162. On screen, the player sees two different balances
+  with two different icons and no word for either, and cannot tell which one pays.
+- **What:** Lane 6 confirms which purse the Mend charges and that both screens agree.
+  Lane 5 gives the two purses names on every money screen ("Your coins", "The jar",
+  from `docs/world/NAMING.md`), one icon set, and says on the bill which one pays
+  before the player confirms.
+- **Why:** money must never be ambiguous (`CLAUDE.md` §0 and the money rule in
+  `docs/LANES.md`). This is the first paid service flow, and every later one (hotel,
+  flights, taxis) will copy it.
+- **System:** wallet, bills, HUD. **Lanes:** 6 (check), 5 (labels and icons).
+- **Depends on:** nothing. **Effort:** S. **Ranks:** before R-04.
+- **Player gets:** they know whose money they are spending.
+
+### R-20. The Mend needs a building, not a canopy — high impact
+
+- **Seen:** `the-mend-front`: a teal canopy beam on posts, two large red hearts on
+  white slabs, a blank wall behind, flat asphalt and an unmarked pavement. Inside, the
+  Mend is now one of the most complete places in the game. Outside, it does not read
+  as a hospital, or as a building at all.
+- **What:** a two- or three-storey clinic block on the city kit: glazed entrance with
+  automatic doors, a drop-off lay-by and an ambulance bay (Lane 1's vehicles), an
+  illuminated invented name in letters (the 14 December signage ruling), a health mark
+  that is not a cross (the red cross is a protected emblem), benches and a smokers' shelter for staff, the ground set of
+  its district card (`docs/design/DISTRICT-KITS.md`, Market Row). The front door is the
+  registry entrance (R-04).
+- **System:** exteriors. **Lane:** 2, with Lane 1 for the ambulance bay.
+- **Depends on:** R-02 for the ground. **Effort:** M.
+- **Player gets:** a hospital they can recognise from across the road.
+
+### Routed to work a lane already owns (evidence, not new items)
+
+| Seen                                                                                                                                                                                       | Evidence                                     | Owner and the work it belongs to                                                                                                                                                             |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A patient in a suit and shoes **stands upright on a ward bed**; the player, "in bed", is curled face-down. The founder reported the same class of bug ("sleep makes the character kneel"). | `the-mend-ward`, `mend/03-in-bed`            | Lane 3: the lie-down pose (`LANES.md` Lane 3 item 6). Lane 1: the patient anchors in `MendPeople` should use the lie-down state, not the stand state. Shoes off in bed, barefoot by default. |
+| About eight raccoons stand clustered within a few metres of the desk while waiting seats are empty.                                                                                        | `the-mend-desk`                              | Lane 3: crowd spacing and density caps (`QUALITY-BAR.md` "jam-packed"). Lane 1: waiting patients should sit on the free seats first.                                                         |
+| The status line is cut mid-word: "In a bed, wired up, getting better. 12 m…".                                                                                                              | `mend/03-in-bed`                             | Lane 5: the line needs to fit at 844x390, or the time goes on its own line. A fit check over clamped HUD text would catch the rest (archived idea, 10 December).                             |
+| "Playing offline" takes a whole HUD row on a 390 px-tall screen, in every shot.                                                                                                            | all Mend shots                               | Lane 5: compact HUD. Fold it into a small icon on the clock pill, with the retry behind a tap.                                                                                               |
+| "Drag to walk." shows in every shot, including in bed. The tip correctly clears once the player walks (`screens/FlatTips.tsx`); the shots are staged without walking.                      | all Mend shots                               | Lane 1 (the spec that takes the shots): mark the lesson learned in the staged profile, so the shots show the HUD a player actually sees.                                                     |
+| The interface is still purple with gold buttons ("Front desk", "Back to it", the bill's total in gold).                                                                                    | `the-mend-desk`, `mend/04-bill`, `pause/hub` | Lane 5: the neutral-base migration (`DECISIONS.md`, 14 December 19:00). Tracking only.                                                                                                       |
+| Ward walls are low dividers. That is right for the overhead cutaway, but at player height the founder asked for full-height walls.                                                         | `the-mend-ward`                              | Lane 7: the interior upgrade (full-height walls, faded for the overhead camera only), checked at player height.                                                                              |
+| The street in front of the Mend has the flat ground the founder singled out: no kerb paint, no drains, no wear.                                                                            | `the-mend-front`                             | Lane 2: R-02.                                                                                                                                                                                |
+
+### What is good, and should be kept
+
+The ward is complete in the way the founder asked for (beds with curtains,
+clipboards, drip stands, sharps bins, a trolley, a desk with a screen, a queue
+ticket machine, a now-serving board). The bill is itemised in plain words before
+payment, and the line "You look awful. That is a professional opinion." is the
+game's voice at its best. The close camera in `the-mend-front` is the low,
+present framing the quality bar asks for.
 
 ---
 

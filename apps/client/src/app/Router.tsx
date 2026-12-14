@@ -32,6 +32,7 @@ import { WorkScreen } from '../screens/work/index.ts';
 import { ForecourtScreen } from '../screens/yard/index.ts';
 import { LifeScreen, useLifeInStep } from '../screens/life/index.ts';
 import { LarderScreen } from '../screens/larder/index.ts';
+import { CastScreen, SpinScreen } from '../screens/spin/index.ts';
 import { SceneLoading } from './SceneLoading.tsx';
 import { lockLandscape } from './orientationLock.ts';
 import { RotateCard } from '../overlay/RotateCard.tsx';
@@ -60,6 +61,7 @@ const FlatScreen = lazy(async () => {
 function Page({ route }: { readonly route: Route }): React.JSX.Element {
   const go = useRouter((s) => s.go);
   const characterId = useProfile((s) => s.characterId);
+  const created = useProfile((s) => s.created);
   const startRoute = useStartRoute();
 
   const start = useCallback((): void => {
@@ -79,9 +81,10 @@ function Page({ route }: { readonly route: Route }): React.JSX.Element {
       return (
         <TitleScreen
           characterId={characterId}
+          created={created}
           onPlay={start}
           onCreate={() => {
-            go('create');
+            go(created ? 'wardrobe' : 'create');
           }}
           onSettings={() => {
             go('settings');
@@ -145,6 +148,10 @@ function Page({ route }: { readonly route: Route }): React.JSX.Element {
       return <ForecourtScreen />;
     case 'kerb':
       return <KerbScreen />;
+    case 'spin':
+      return <SpinScreen />;
+    case 'cast':
+      return <CastScreen />;
     case 'raccoon':
       return <CharacterTestScreen />;
     case 'play':

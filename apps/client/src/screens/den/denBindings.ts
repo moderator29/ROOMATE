@@ -130,6 +130,7 @@ export const TARGETS: Readonly<Record<string, DenTarget>> = {
   credits: { kind: 'sheet', sheet: 'credits' },
   wardrobe: { kind: 'route', route: 'wardrobe' },
   mileposts: { kind: 'route', route: 'mileposts' },
+  spin: { kind: 'route', route: 'spin' },
   /*
    * The money screens. These sat in `NOT_YET` as "the money lane's screen"
    * while that lane landed in the same tree, so the Den quietly removed four

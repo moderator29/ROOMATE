@@ -5,6 +5,7 @@ import { Router } from './Router.tsx';
 import { DevRecap } from './DevRecap.tsx';
 import { CharacterTestScreen, ErrorScreen, type ErrorKind } from '../screens/index.ts';
 import { SceneLoading } from './SceneLoading.tsx';
+import { SpinScreen, devSpin } from '../screens/spin/index.ts';
 
 /**
  * The app is the shell router.
@@ -56,6 +57,11 @@ export function App(): React.JSX.Element {
         <RoomPreview query={query} />
       </Suspense>
     );
+  }
+
+  /* The spin against a stand-in server, for the screenshot pass. */
+  if (isDev && query.has('spinwith')) {
+    return <SpinScreen service={devSpin()} />;
   }
 
   if (isDev && query.has('recap')) {

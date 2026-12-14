@@ -50,6 +50,15 @@ Proof for every item: `tests/e2e/lane35-shots.spec.ts` at 844x390, 780x360, 1180
 17. [ ] A streak chip on the morning recap (IDENTITY.md §7: off-white, gold only at a milestone). Proof: recap shot with a streak and at a milestone.
 18. [ ] Check `docs/design/BACKEND-FRONTEND-PARITY.md` after each merge for rows naming Lane 35 or §1, §2, §5, and queue each. Reshoot every row Cloud C touches once it lands.
 
+**Third pass (14 December night)**
+
+- [x] 13. Character spin: advert, keys (device seed), the door, the reveal (3D raccoon, rarity and chance, harder and easier, starting coins, on-device fairness check), re-spin with a confirm, the odds in plain words, a friendly closed state with retry. Server seam `screens/spin/spinService.ts` refuses until Lane 6's route exists; `?spinwith` (dev only) runs the real draw against a stand-in for the shots.
+- [x] The cast: every raccoon the spin can deal, turnable, rarity and chance, yours marked, "Pick this one" disabled with "Not available yet" and no price. Den row "Who you were dealt" opens the spin.
+- [x] Title: depth of field on the room; a returning player sees "Change your look" (wardrobe), never "Create character".
+- [ ] **For Lane 6:** the spin route must match `verifySpin`: `commitment = sha256(secret)` (hex of the UTF-8 hex string), outcome `drawFrom(SPIN_ENTRANTS, sha256(drawPreimage(secret, clientSeed, accountId)))`.
+- [ ] **For Lane 3:** some cast models (the Student, the Bill-Payer) stand in their T-pose on the reveal stage instead of idling.
+- [ ] Software rendering: the 3D raccoon takes several seconds to draw its first frame; the drawn raccoon under the canvas is meant to cover the wait but is not yet seen in the shots. Shots of the title now settle 7 s.
+
 **Review notes, 14 December night (coordinator)**
 
 - [x] Home: the rail only from 1180 px (ScreenSheet's rule); below that Friends, Stats and Shop join the hotbar and Ranks is the Leaderboard row.

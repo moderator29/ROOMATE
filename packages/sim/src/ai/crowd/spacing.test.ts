@@ -51,6 +51,20 @@ describe('spaceOut', () => {
     expect(Math.sin(b?.facing ?? 0)).toBeCloseTo(-1, 3);
   });
 
+  it('keeps two people standing still the full gap, and a walker the passing gap', () => {
+    const [a, b] = spaceOut([person('a', 0, 0), person('b', 0.3, 0)], undefined);
+    expect(Math.hypot((a?.x ?? 0) - (b?.x ?? 0), (a?.z ?? 0) - (b?.z ?? 0))).toBeGreaterThan(
+      CROWD.spacing.minGapMetres * 0.95,
+    );
+    const [c, d] = spaceOut(
+      [person('c', 0, 0), person('d', 0.3, 0, { speed: 1.3, activity: 'walking' })],
+      undefined,
+    );
+    const passing = Math.hypot((c?.x ?? 0) - (d?.x ?? 0), (c?.z ?? 0) - (d?.z ?? 0));
+    expect(passing).toBeGreaterThan(CROWD.spacing.passingGapMetres * 0.95);
+    expect(passing).toBeLessThan(CROWD.spacing.minGapMetres);
+  });
+
   it('is the same street every time', () => {
     const pile = Array.from({ length: 8 }, (_, i) => person(`p${i}`, 0, i * 0.2));
     expect(spaceOut(pile, undefined)).toEqual(spaceOut(pile, undefined));

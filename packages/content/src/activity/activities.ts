@@ -35,6 +35,7 @@ export const ACTIVITY_VENUES: readonly ActivityVenueDef[] = [
     name: 'Tower Quay Sports Centre',
     line: 'Gym upstairs, pool downstairs, chlorine everywhere.',
     hours: { opens: 6 * HOUR, closes: 22 * HOUR },
+    access: { kind: 'street' },
   },
   {
     id: 'green-courts',
@@ -42,6 +43,7 @@ export const ACTIVITY_VENUES: readonly ActivityVenueDef[] = [
     name: 'The Green Courts',
     line: 'Basketball and tennis, floodlit until ten.',
     hours: { opens: 6 * HOUR, closes: 22 * HOUR },
+    access: { kind: 'street' },
   },
   {
     id: 'green-pitch',
@@ -49,6 +51,7 @@ export const ACTIVITY_VENUES: readonly ActivityVenueDef[] = [
     name: 'The Green Pitch',
     line: 'Five-a-side on the good grass. The fake good grass.',
     hours: { opens: 7 * HOUR, closes: 22 * HOUR },
+    access: { kind: 'street' },
   },
   {
     id: 'the-green',
@@ -56,6 +59,7 @@ export const ACTIVITY_VENUES: readonly ActivityVenueDef[] = [
     name: 'The Green',
     line: 'Paths, a lake, a lawn and the ducks who run it.',
     hours: null,
+    access: { kind: 'street' },
   },
   {
     id: 'drop-zone',
@@ -63,6 +67,7 @@ export const ACTIVITY_VENUES: readonly ActivityVenueDef[] = [
     name: 'Soft Landing Drop Zone',
     line: 'Up in a small plane, down without it.',
     hours: { opens: 8 * HOUR, closes: 18 * HOUR },
+    access: { kind: 'street' },
   },
   {
     id: 'bowl',
@@ -70,6 +75,7 @@ export const ACTIVITY_VENUES: readonly ActivityVenueDef[] = [
     name: 'Ten Down Lanes',
     line: 'Bowling, borrowed shoes and a snack bar.',
     hours: { opens: 11 * HOUR, closes: 24 * HOUR },
+    access: { kind: 'street' },
   },
   {
     id: 'arcade-hall',
@@ -77,6 +83,7 @@ export const ACTIVITY_VENUES: readonly ActivityVenueDef[] = [
     name: 'High Score Hall',
     line: 'Cabinets, tables and a counter full of prizes.',
     hours: { opens: 10 * HOUR, closes: 24 * HOUR },
+    access: { kind: 'street' },
   },
   {
     id: 'picture-house',
@@ -84,6 +91,7 @@ export const ACTIVITY_VENUES: readonly ActivityVenueDef[] = [
     name: 'The Picture House',
     line: 'Big screen, soft seats, loud snacks.',
     hours: { opens: 11 * HOUR, closes: 24 * HOUR },
+    access: { kind: 'street' },
   },
   {
     id: 'saltmere-sands',
@@ -91,6 +99,7 @@ export const ACTIVITY_VENUES: readonly ActivityVenueDef[] = [
     name: 'Saltmere Sands',
     line: 'Sand, sea and a lifeguard who has seen everything.',
     hours: { opens: 7 * HOUR, closes: 21 * HOUR },
+    access: { kind: 'street' },
   },
   {
     id: 'quay-roofs',
@@ -98,6 +107,15 @@ export const ACTIVITY_VENUES: readonly ActivityVenueDef[] = [
     name: 'Tower Quay Roofs',
     line: 'Evenings on a roof with the whole city below.',
     hours: { opens: 17 * HOUR, closes: 23 * HOUR },
+    access: { kind: 'lift', floor: 24, stopLabel: 'Roof' },
+  },
+  {
+    id: 'sky-club',
+    placeRef: 'tower-quay/sky-tower/f32-club',
+    name: 'Thirty-Two',
+    line: 'A gym and a pool on the thirty-second floor.',
+    hours: { opens: 6 * HOUR, closes: 23 * HOUR },
+    access: { kind: 'lift', floor: 32, stopLabel: '32' },
   },
 ] as const satisfies readonly ActivityVenueDef[];
 
@@ -623,8 +641,7 @@ export const ACTIVITIES: readonly ActivityDef[] = [
     slot: { kind: 'every', minutes: 2 * HOUR, from: 18 * HOUR, until: 20 * HOUR },
     seats: 40,
     beats: [
-      { id: 'lift', label: 'Lift up', minutes: 4, anchor: 'roof-lift', clip: 'ride-lift' },
-      { id: 'arrive', label: 'Find a spot', minutes: 6, anchor: 'roof-terrace', clip: 'wave' },
+      { id: 'arrive', label: 'Find a spot', minutes: 10, anchor: 'roof-terrace', clip: 'wave' },
       {
         id: 'event',
         label: 'The evening',
@@ -644,6 +661,73 @@ export const ACTIVITIES: readonly ActivityDef[] = [
     requires: null,
     experience: 'timed',
     jokes: ['Higher than the pigeons. They are not pleased.'],
+  },
+  {
+    id: 'sky-gym',
+    name: 'Sky gym',
+    line: 'The gym with the view. The view does not spot you.',
+    venue: 'sky-club',
+    outdoor: false,
+    priceMinor: coins(26),
+    slot: { kind: 'walk-up' },
+    seats: 10,
+    beats: [
+      { id: 'locker', label: 'Locker', minutes: 4, anchor: 'locker', clip: 'open-locker' },
+      { id: 'warm-up', label: 'Warm up', minutes: 16, anchor: 'treadmill', clip: 'treadmill-run' },
+      { id: 'bike', label: 'Bike', minutes: 12, anchor: 'exercise-bike', clip: 'bike-pedal' },
+      {
+        id: 'bench',
+        label: 'Bench press',
+        minutes: 14,
+        anchor: 'weight-bench',
+        clip: 'bench-press',
+      },
+      { id: 'stretch', label: 'Stretch', minutes: 10, anchor: 'gym-mat', clip: 'stretch-mat' },
+    ],
+    needs: { energy: -14, hygiene: -12, hunger: -5, sanity: 14 },
+    finishBonus: { sanity: 5 },
+    skill: 'fitness',
+    practice: 28,
+    minEnergy: 20,
+    refundBeforeStart: true,
+    prize: null,
+    requires: null,
+    experience: 'timed',
+    jokes: ['Thirty-two floors up. Leg day starts in the lift.'],
+  },
+  {
+    id: 'sky-pool',
+    name: 'Sky pool',
+    line: 'Lengths in a glass-edged pool above the city.',
+    venue: 'sky-club',
+    outdoor: false,
+    priceMinor: coins(22),
+    slot: { kind: 'walk-up' },
+    seats: 12,
+    beats: [
+      {
+        id: 'change',
+        label: 'Change',
+        minutes: 4,
+        anchor: 'changing-cubicle',
+        clip: 'change-clothes',
+      },
+      { id: 'shower', label: 'Shower', minutes: 3, anchor: 'shower', clip: 'shower' },
+      { id: 'in', label: 'In you go', minutes: 2, anchor: 'pool-steps', clip: 'walk-down-steps' },
+      { id: 'lengths', label: 'Lengths', minutes: 15, anchor: 'pool-lane', clip: 'front-crawl' },
+      { id: 'out', label: 'Out', minutes: 2, anchor: 'pool-ladder', clip: 'climb-out' },
+      { id: 'lounge', label: 'Lounger', minutes: 10, anchor: 'pool-lounger', clip: 'lie-on-back' },
+    ],
+    needs: { energy: -10, hunger: -5, sanity: 14 },
+    finishBonus: { hygiene: 10, sanity: 3 },
+    skill: 'fitness',
+    practice: 25,
+    minEnergy: 15,
+    refundBeforeStart: true,
+    prize: null,
+    requires: null,
+    experience: 'timed',
+    jokes: ['Do not look down. Look at the pool. The pool is fine.'],
   },
 ] as const satisfies readonly ActivityDef[];
 

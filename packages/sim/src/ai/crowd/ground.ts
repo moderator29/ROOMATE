@@ -119,12 +119,74 @@ export interface CrowdGround {
   readonly blocks?: readonly CrowdBlock[];
 }
 
+/** A block with its turn worked out once, and the radius of a circle round it. */
+interface IndexedBlock {
+  readonly block: CrowdBlock;
+  readonly sin: number;
+  readonly cos: number;
+}
+
+/**
+ * The blocks bucketed by a coarse grid, so a person asks only the stalls and
+ * cars near them whether they are standing inside one.
+ *
+ * Every person was checked against every block, twice a spacing pass, and
+ * Market Row has ninety of them: about a third of a crowd tick went on
+ * asking a person at one end of the district about a car at the other.
+ */
+interface BlockIndex {
+  readonly cell: number;
+  readonly cells: ReadonlyMap<number, readonly IndexedBlock[]>;
+}
+
+/** Metres a block-index cell is wide: a stall or two, never the whole street. */
+const BLOCK_CELL_METRES = 6;
+
+function blockCellKey(cx: number, cz: number): number {
+  return (cx + 32768) * 65536 + (cz + 32768);
+}
+
+/**
+ * Built once per list of blocks and kept beside it. A district's blocks are
+ * fixed for as long as its ground is, so the cache is the ground's own
+ * lifetime; a WeakMap lets it go when the ground does.
+ */
+const INDEXES = new WeakMap<readonly CrowdBlock[], BlockIndex>();
+
+function indexOf(blocks: readonly CrowdBlock[]): BlockIndex {
+  const known = INDEXES.get(blocks);
+  if (known !== undefined) return known;
+  const cell = BLOCK_CELL_METRES;
+  const cells = new Map<number, IndexedBlock[]>();
+  for (const block of blocks) {
+    const entry = { block, sin: Math.sin(block.facing), cos: Math.cos(block.facing) };
+    const reach = Math.hypot(block.halfAlong, block.halfThrough);
+    const x0 = Math.floor((block.x - reach) / cell);
+    const x1 = Math.floor((block.x + reach) / cell);
+    const z0 = Math.floor((block.z - reach) / cell);
+    const z1 = Math.floor((block.z + reach) / cell);
+    for (let cx = x0; cx <= x1; cx += 1) {
+      for (let cz = z0; cz <= z1; cz += 1) {
+        const key = blockCellKey(cx, cz);
+        const bucket = cells.get(key);
+        if (bucket === undefined) cells.set(key, [entry]);
+        else bucket.push(entry);
+      }
+    }
+  }
+  const index = { cell, cells };
+  INDEXES.set(blocks, index);
+  return index;
+}
+
 /**
  * The nearest point outside every block, starting from where somebody is.
  *
  * Pushed out through the near face, so a person who ends up inside a stall
  * steps out of the side they are closest to rather than teleporting round
- * it. Pure: no clock, no randomness.
+ * it. Only the blocks bucketed in the cell they are standing in are asked;
+ * if stepping out of one puts them in another cell, that cell is asked too.
+ * Pure: no clock, no randomness (the index is a cache, not state).
  */
 export function outOfBlocks(
   blocks: readonly CrowdBlock[] | undefined,
@@ -132,20 +194,27 @@ export function outOfBlocks(
   z: number,
 ): Point {
   if (blocks === undefined || blocks.length === 0) return { x, z };
+  const index = indexOf(blocks);
   let outX = x;
   let outZ = z;
-  for (const block of blocks) {
-    const sin = Math.sin(block.facing);
-    const cos = Math.cos(block.facing);
-    const dx = outX - block.x;
-    const dz = outZ - block.z;
-    const along = dx * cos - dz * sin;
-    const through = dx * sin + dz * cos;
-    if (Math.abs(along) > block.halfAlong || Math.abs(through) > block.halfThrough) continue;
-    const side = through >= 0 ? 1 : -1;
-    const shift = side * block.halfThrough - through;
-    outX += shift * sin;
-    outZ += shift * cos;
+  let lastKey = Number.NaN;
+  for (let round = 0; round < 3; round += 1) {
+    const key = blockCellKey(Math.floor(outX / index.cell), Math.floor(outZ / index.cell));
+    if (key === lastKey) break;
+    lastKey = key;
+    const bucket = index.cells.get(key);
+    if (bucket === undefined) break;
+    for (const { block, sin, cos } of bucket) {
+      const dx = outX - block.x;
+      const dz = outZ - block.z;
+      const along = dx * cos - dz * sin;
+      const through = dx * sin + dz * cos;
+      if (Math.abs(along) > block.halfAlong || Math.abs(through) > block.halfThrough) continue;
+      const side = through >= 0 ? 1 : -1;
+      const shift = side * block.halfThrough - through;
+      outX += shift * sin;
+      outZ += shift * cos;
+    }
   }
   return { x: outX, z: outZ };
 }

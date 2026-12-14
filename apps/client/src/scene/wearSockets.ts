@@ -619,6 +619,8 @@ const KIT_BONES: Readonly<Record<KitPart, readonly string[]>> = {
 
 /** How much of a skin weight makes a vertex part of the foot or the hips. */
 const LIMB_WEIGHT = 0.5;
+/** The second try for a part whose skin is shared with its neighbours. */
+const LOOSE_WEIGHT = 0.2;
 
 export interface KitFit {
   /**
@@ -633,6 +635,41 @@ export interface KitFit {
 }
 
 const kitCache = new Map<KitPart, WeakMap<object, KitFit | null>>();
+
+/** The hip joint's height in the character's own space, or null on a rig without one. */
+function hipJointHeight(mesh: SkinnedMesh, root: Object3D): number | null {
+  const hips = mesh.skeleton.bones.find((bone) => /(^|:)Hips$|mixamorigHips$/.test(bone.name));
+  if (hips === undefined) return null;
+  root.updateMatrixWorld(true);
+  LOCAL.copy(root.matrixWorld).invert().multiply(hips.matrixWorld);
+  return LOCAL.elements[13] ?? null;
+}
+
+/**
+ * Every vertex of the body inside a slice of height and width, whichever
+ * bone carries it. The width bound keeps the arms out.
+ */
+function trunkSlice(
+  mesh: SkinnedMesh,
+  root: Object3D,
+  low: number,
+  high: number,
+  left: number,
+  right: number,
+): { readonly zs: readonly number[] } {
+  const position = mesh.geometry.getAttribute('position');
+  const zs: number[] = [];
+  if (position === undefined) return { zs };
+  root.updateMatrixWorld(true);
+  TO_ROOT.copy(root.matrixWorld).invert().multiply(mesh.matrixWorld);
+  for (let i = 0; i < position.count; i += 1) {
+    VERTEX.fromBufferAttribute(position, i);
+    mesh.applyBoneTransform(i, VERTEX).applyMatrix4(TO_ROOT);
+    if (VERTEX.y < low || VERTEX.y > high || VERTEX.x < left || VERTEX.x > right) continue;
+    zs.push(VERTEX.z);
+  }
+  return { zs };
+}
 
 /**
  * Where a piece of work kit sits on this raccoon, measured off his skin.
@@ -655,7 +692,16 @@ export function kitFit(root: Object3D, joint: Object3D, part: KitPart): KitFit |
   const known = cache.get(mesh.geometry);
   if (known !== undefined) return known;
   const weight = part === 'trunk' ? BACK_WEIGHT : LIMB_WEIGHT;
-  const cloud = boneCloud(mesh, root, joint, weight, KIT_BONES[part]);
+  /*
+   * The Boss, the Gym Bro and the Cook carry their hips' skin shared with
+   * the spine and the thighs, so no vertex is half the hips' and the belt
+   * found nothing and fell to the floor. A looser share on a second try
+   * finds the hips on every rig without moving the belt on the ones that
+   * already measured.
+   */
+  const cloud =
+    boneCloud(mesh, root, joint, weight, KIT_BONES[part]) ??
+    (part === 'waist' ? boneCloud(mesh, root, joint, LOOSE_WEIGHT, KIT_BONES[part]) : null);
   if (cloud === null) {
     cache.set(mesh.geometry, null);
     return null;
@@ -663,11 +709,26 @@ export function kitFit(root: Object3D, joint: Object3D, part: KitPart): KitFit |
   const { xs, ys, zs, jointAt, bindTurn } = cloud;
   const left = quantile([...xs], 0.05);
   const right = quantile([...xs], 0.95);
-  /* The furthest skin forward and back, less a stray tuft. */
-  const front = quantile([...zs], 0.97);
-  const back = quantile([...zs], 0.03);
-  const low = quantile([...ys], part === 'trunk' ? 0.1 : 0.02);
   const high = quantile([...ys], part === 'trunk' ? 0.9 : 0.97);
+  /*
+   * A round raccoon carries its belly on the hips, not the spine, so the
+   * spine's skin stops at the chest and a coat measured on it ended there.
+   * The trunk runs down to the hip joint at least.
+   */
+  const spineLow = quantile([...ys], part === 'trunk' ? 0.1 : 0.02);
+  const hipsY = part === 'trunk' ? hipJointHeight(mesh, root) : null;
+  const low = hipsY === null ? spineLow : Math.min(spineLow, hipsY);
+  /*
+   * The furthest skin forward and back, less a stray tuft. For the trunk
+   * that is read off everything in the trunk's slice of the body, not only
+   * what the spine carries: the Shopkeeper's pinafore and the Caretaker's
+   * bib are weighted to the hips and the thighs, and a coat measured
+   * without them was drawn inside them.
+   */
+  const slice = part === 'trunk' ? trunkSlice(mesh, root, low, high, left, right).zs : zs;
+  const depths = slice.length < 20 ? zs : slice;
+  const front = quantile([...depths], 0.97);
+  const back = quantile([...depths], 0.03);
   /* Where the piece's origin goes: the middle of the trunk, the top of the
      hips where a belt is buckled, the sole of the foot. */
   const originY =

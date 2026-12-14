@@ -249,7 +249,12 @@ Statuses as the founder set them. Evidence is a test name or a screenshot path.
   hosted project.
 - **Not started** · Lane 6 · Help and Report screens, the player's ticket list, the admin
   screens (on Lane 5's design system v2).
-- **In progress** · Lane 6 · `docs/design/ADMIN.md`, `docs/design/COPILOT.md`.
+- **In progress** · Lane 6 · `docs/design/ADMIN.md`. `docs/design/COPILOT.md` is written and
+  now Lane 24's.
+- **Implemented** · Lane 6, handed to Lane 23 · First load under 8 MB (R-27):
+  `tests/e2e/first-load.spec.ts` counts every byte from the title to the street. Measured
+  7.62 MB against a `vite preview` of the client build. Runs only with `E2E_BASE_URL` and
+  `E2E_BUILD=1`; wiring it into CI is Lane 23's.
 
 ### Old-look audit, 14 December night (Lane 6, repo-wide)
 

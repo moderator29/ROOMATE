@@ -145,6 +145,8 @@ const REAL_MODELS = [
   'carryall',
   'zenith',
   'apex',
+  'dart',
+  'ridgeline',
 ];
 
 const words = (text: string): string => ` ${text.toLowerCase().replace(/[^a-z]+/g, ' ')} `;

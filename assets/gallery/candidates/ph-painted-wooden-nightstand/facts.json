@@ -1,0 +1,43 @@
+{
+  "id": "ph-painted-wooden-nightstand",
+  "file": "assets/gallery/candidates/ph-painted-wooden-nightstand/ph-painted-wooden-nightstand.glb",
+  "bytes": 287420,
+  "triangles": 470,
+  "vertices": 503,
+  "meshes": 2,
+  "materials": 1,
+  "textures": [
+    {
+      "name": "painted_wooden_nightstand_nor_gl",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 101380
+    },
+    {
+      "name": "painted_wooden_nightstand_diff",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 63866
+    },
+    {
+      "name": "painted_wooden_nightstand_rough",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 100464
+    }
+  ],
+  "animations": [],
+  "skins": 0,
+  "size": [0.505, 0.616, 0.509],
+  "min": [-0.253, 0, -0.249],
+  "max": [0.251, 0.616, 0.259],
+  "sourceDownloads": [
+    "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/painted_wooden_nightstand/painted_wooden_nightstand_1k.gltf",
+    "https://api.polyhaven.com/files/painted_wooden_nightstand"
+  ],
+  "rebuild": "NODE_USE_ENV_PROXY=1 pnpm tsx tools/assets/fetch-polyhaven.ts painted_wooden_nightstand <scratch> && pnpm tsx tools/assets/pack-candidate.ts <scratch>/painted_wooden_nightstand.gltf ph-painted-wooden-nightstand",
+  "note": "The files endpoint lists the .bin and the 1K textures the glTF needs, with their md5."
+}

@@ -47,5 +47,11 @@
   "skins": 0,
   "size": [0.594, 0.841, 0.016],
   "min": [-0.297, -0.42, 0],
-  "max": [0.297, 0.42, 0.016]
+  "max": [0.297, 0.42, 0.016],
+  "sourceDownloads": [
+    "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/hanging_picture_frame_01/hanging_picture_frame_01_1k.gltf",
+    "https://api.polyhaven.com/files/hanging_picture_frame_01"
+  ],
+  "rebuild": "NODE_USE_ENV_PROXY=1 pnpm tsx tools/assets/fetch-polyhaven.ts hanging_picture_frame_01 <scratch> && pnpm tsx tools/assets/pack-candidate.ts <scratch>/hanging_picture_frame_01.gltf ph-hanging-picture-frame-01",
+  "note": "The files endpoint lists the .bin and the 1K textures the glTF needs, with their md5."
 }

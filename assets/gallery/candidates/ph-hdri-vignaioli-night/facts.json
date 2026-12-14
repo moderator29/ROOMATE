@@ -1,0 +1,9 @@
+{
+  "id": "ph-hdri-vignaioli-night",
+  "kind": "hdri",
+  "sourceDownloads": [
+    "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/vignaioli_night_1k.hdr",
+    "https://api.polyhaven.com/files/vignaioli_night"
+  ],
+  "preview": "the tone-mapped JPG listed by the files endpoint, resized to 1200 px"
+}

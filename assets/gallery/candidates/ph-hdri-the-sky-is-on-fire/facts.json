@@ -1,0 +1,9 @@
+{
+  "id": "ph-hdri-the-sky-is-on-fire",
+  "kind": "hdri",
+  "sourceDownloads": [
+    "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/the_sky_is_on_fire_1k.hdr",
+    "https://api.polyhaven.com/files/the_sky_is_on_fire"
+  ],
+  "preview": "the tone-mapped JPG listed by the files endpoint, resized to 1200 px"
+}

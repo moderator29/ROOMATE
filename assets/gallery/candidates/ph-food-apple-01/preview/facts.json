@@ -1,0 +1,39 @@
+{
+  "bytes": 312172,
+  "triangles": 7012,
+  "vertices": 4019,
+  "meshes": 1,
+  "nodes": 1,
+  "materials": ["food_apple_01"],
+  "textures": [
+    {
+      "name": "food_apple_01_nor_gl",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 15604
+    },
+    {
+      "name": "food_apple_01_diff",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 104616
+    },
+    {
+      "name": "food_apple_01_rough",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 19328
+    }
+  ],
+  "textureBytes": 139548,
+  "sizeMetres": [0.097, 0.085, 0.096],
+  "min": [-0.048, 0, -0.046],
+  "max": [0.049, 0.085, 0.05],
+  "rigged": false,
+  "animations": [],
+  "extensionsUsed": ["EXT_texture_webp"],
+  "generator": "glTF-Transform v4.5.1"
+}

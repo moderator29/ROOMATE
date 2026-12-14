@@ -1,0 +1,43 @@
+{
+  "id": "ph-ceramic-vase-02",
+  "file": "assets/gallery/candidates/ph-ceramic-vase-02/ph-ceramic-vase-02.glb",
+  "bytes": 508052,
+  "triangles": 11128,
+  "vertices": 7094,
+  "meshes": 1,
+  "materials": 1,
+  "textures": [
+    {
+      "name": "ceramic_vase_02_nor_gl",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 70886
+    },
+    {
+      "name": "ceramic_vase_02_diff",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 32278
+    },
+    {
+      "name": "ceramic_vase_02_rough",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 109162
+    }
+  ],
+  "animations": [],
+  "skins": 0,
+  "size": [0.218, 0.309, 0.218],
+  "min": [-0.109, 0.001, -0.109],
+  "max": [0.109, 0.31, 0.109],
+  "sourceDownloads": [
+    "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/ceramic_vase_02/ceramic_vase_02_1k.gltf",
+    "https://api.polyhaven.com/files/ceramic_vase_02"
+  ],
+  "rebuild": "NODE_USE_ENV_PROXY=1 pnpm tsx tools/assets/fetch-polyhaven.ts ceramic_vase_02 <scratch> && pnpm tsx tools/assets/pack-candidate.ts <scratch>/ceramic_vase_02.gltf ph-ceramic-vase-02",
+  "note": "The files endpoint lists the .bin and the 1K textures the glTF needs, with their md5."
+}

@@ -1,5 +1,5 @@
 {
-  "bytes": 1330320,
+  "bytes": 286080,
   "triangles": 4504,
   "vertices": 3995,
   "meshes": 1,
@@ -8,32 +8,32 @@
   "textures": [
     {
       "name": "modern_coffee_table_01_nor_gl",
-      "mimeType": "image/jpeg",
+      "mimeType": "image/webp",
       "width": 1024,
       "height": 1024,
-      "bytes": 359134
+      "bytes": 19876
     },
     {
       "name": "modern_coffee_table_01_diff",
-      "mimeType": "image/jpeg",
+      "mimeType": "image/webp",
       "width": 1024,
       "height": 1024,
-      "bytes": 410569
+      "bytes": 47072
     },
     {
       "name": "modern_coffee_table_01_rough",
-      "mimeType": "image/jpeg",
+      "mimeType": "image/webp",
       "width": 1024,
       "height": 1024,
-      "bytes": 403959
+      "bytes": 62294
     }
   ],
-  "textureBytes": 1173662,
+  "textureBytes": 129242,
   "sizeMetres": [0.6, 0.39, 1.202],
   "min": [-0.3, 0, -0.601],
   "max": [0.3, 0.39, 0.601],
   "rigged": false,
   "animations": [],
-  "extensionsUsed": [],
+  "extensionsUsed": ["EXT_texture_webp"],
   "generator": "glTF-Transform v4.5.1"
 }

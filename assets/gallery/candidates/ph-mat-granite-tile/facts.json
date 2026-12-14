@@ -1,0 +1,15 @@
+{
+  "id": "ph-mat-granite-tile",
+  "file": "assets/gallery/candidates/ph-mat-granite-tile/ph-mat-granite-tile.glb",
+  "bytes": 300448,
+  "kind": "material",
+  "tileMetres": 2.299999952316284,
+  "previewTriangles": 4098,
+  "source": "granite_tile",
+  "creator": "Charlotte Baglioni",
+  "maps": ["base colour", "normal (OpenGL)", "AO + roughness + metal"],
+  "resolution": "1k",
+  "sourceDownloads": ["https://api.polyhaven.com/files/granite_tile"],
+  "rebuild": "NODE_USE_ENV_PROXY=1 pnpm tsx tools/assets/pack-polyhaven-material.ts granite_tile ph-mat-granite-tile",
+  "note": "The files endpoint lists the 1K Diffuse, nor_gl and arm JPGs with their md5."
+}

@@ -62,6 +62,7 @@ import { drivablesOf, nearestDrivable } from './transit/drivable.ts';
 import { DriveSeat } from './transit/DriveSeat.tsx';
 import { DrivePrompt } from './transit/DrivePrompt.tsx';
 import type { DrawnVehicle } from './vehicle/drawn.ts';
+import { HeroVehicles, fleetOnly, splitOwned } from './vehicles/index.ts';
 import type { Ride } from '../scene/LocalPlayer.tsx';
 import { Traffic } from './transit/Traffic.tsx';
 import { venueCounterInstances } from './venue/VenueCounters.tsx';
@@ -195,9 +196,12 @@ export function StreetScene({
     [kerb, riding],
   );
   const drivables = useMemo(() => drivablesOf(kerb), [kerb]);
+  /* Owned vehicles with a model in the collection are drawn as that model
+     by `HeroVehicles`; the rest stay in the fleet's instanced meshes. */
+  const owned = useMemo(() => splitOwned(mine), [mine]);
   const parked = useMemo(
-    () => [...parkedClearOf(parkedVehiclesOf(MARKET_ROW_LAYOUT), mine), ...mine],
-    [mine],
+    () => [...parkedClearOf(parkedVehiclesOf(MARKET_ROW_LAYOUT), mine), ...owned.fleet],
+    [mine, owned],
   );
   /*
    * The day's sky, rolled from the district's seed so that the light and the
@@ -252,6 +256,9 @@ export function StreetScene({
    */
   const crossing = usePlace((st) => st.crossing);
   const driven = useRef<DrawnVehicle | null>(null);
+  /* What the fleet is told is being driven: nothing, when a model draws it. */
+  const fleetDriven = useMemo(() => fleetOnly(driven), []);
+  const braking = useDriving((s) => s.braking);
   const ride = useRef<Ride | null>(null);
   const stopped = useRef(true);
   const setNearby = useDriving((s) => s.setNearby);
@@ -431,7 +438,7 @@ export function StreetScene({
           wetness={wetness}
         />
         <Traffic
-          drivenRef={driven}
+          drivenRef={fleetDriven}
           lanes={lanes}
           seed={MARKET_ROW_LAYOUT.def.seed}
           hours={sky.hour}
@@ -440,6 +447,7 @@ export function StreetScene({
           walkersRef={walkers}
           viewerRef={viewer}
         />
+        <HeroVehicles parked={owned.models} riding={riding} drivenRef={driven} braking={braking} />
         {/*
         Fairlight Square: the park and the venue's terrace, drawn only
         while somebody is near enough to see them.

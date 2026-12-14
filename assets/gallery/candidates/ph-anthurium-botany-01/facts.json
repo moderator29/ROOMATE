@@ -33,5 +33,11 @@
   "skins": 0,
   "size": [2.796, 0.5, 1.798],
   "min": [-1.42, -0.01, -1.146],
-  "max": [1.376, 0.489, 0.652]
+  "max": [1.376, 0.489, 0.652],
+  "sourceDownloads": [
+    "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/anthurium_botany_01/anthurium_botany_01_1k.gltf",
+    "https://api.polyhaven.com/files/anthurium_botany_01"
+  ],
+  "rebuild": "NODE_USE_ENV_PROXY=1 pnpm tsx tools/assets/fetch-polyhaven.ts anthurium_botany_01 <scratch> && pnpm tsx tools/assets/pack-candidate.ts <scratch>/anthurium_botany_01.gltf ph-anthurium-botany-01",
+  "note": "The files endpoint lists the .bin and the 1K textures the glTF needs, with their md5."
 }

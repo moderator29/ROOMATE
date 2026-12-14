@@ -28,6 +28,7 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
+import { passObject } from '../../scene/materials/materialPass.ts';
 import { useCameraSync, type OrbitPose } from './cameraSync.ts';
 import styles from './gallery.module.css';
 
@@ -58,6 +59,8 @@ const VIEW_POSES: Readonly<Record<ViewName, OrbitPose>> = {
 export interface ViewerSettings {
   readonly wireframe: boolean;
   readonly scaleReference: boolean;
+  /** Show the model through the ROOMATE material pass (the style rule), not as scanned. */
+  readonly materialPass: boolean;
   /** The saved angle to jump to; `nonce` changes on every press. */
   readonly view: { readonly name: ViewName; readonly nonce: number };
 }
@@ -65,6 +68,7 @@ export interface ViewerSettings {
 export const DEFAULT_SETTINGS: ViewerSettings = {
   wireframe: false,
   scaleReference: false,
+  materialPass: false,
   view: { name: 'three-quarter', nonce: 0 },
 };
 
@@ -227,7 +231,10 @@ function Stage({ src, viewerId, synced, settings, zoom, onState }: StageProps): 
         const orbit = controls.current;
         if (current === null || orbit === null) return;
         applying.current = true;
-        const distance = current.radius * pose.zoom;
+        // The lens angle is vertical: in a canvas narrower than it is tall the
+        // model would run off the sides, so the camera steps back to fit the width.
+        const aspect = gl.domElement.clientWidth / Math.max(1, gl.domElement.clientHeight);
+        const distance = (current.radius * pose.zoom) / Math.min(1, aspect);
         camera.position
           .setFromSphericalCoords(distance, Math.max(pose.polar, 0.012), pose.azimuth)
           .add(current.centre);
@@ -241,7 +248,7 @@ function Stage({ src, viewerId, synced, settings, zoom, onState }: StageProps): 
         applying.current = false;
         invalidate();
       },
-    [camera, invalidate],
+    [camera, gl, invalidate],
   );
 
   const currentPose = (): OrbitPose | null => {
@@ -274,6 +281,18 @@ function Stage({ src, viewerId, synced, settings, zoom, onState }: StageProps): 
     if (synced && shared !== null && source !== viewerId) applyPose(shared);
   }, [synced, shared, source, viewerId, applyPose]);
 
+  // The style rule, applied to the live model and taken off again: the same
+  // function the game uses, so what is judged here is what would ship.
+  useEffect(() => {
+    if (loaded === null || !settings.materialPass) return;
+    const undo = passObject(loaded.object);
+    invalidate();
+    return () => {
+      undo();
+      invalidate();
+    };
+  }, [loaded, settings.materialPass, invalidate]);
+
   useEffect(() => {
     if (loaded === null) return;
     loaded.object.traverse((node) => {
@@ -285,7 +304,7 @@ function Stage({ src, viewerId, synced, settings, zoom, onState }: StageProps): 
       }
     });
     invalidate();
-  }, [loaded, settings.wireframe, invalidate]);
+  }, [loaded, settings.wireframe, settings.materialPass, invalidate]);
 
   const grid = useMemo(() => {
     if (loaded === null) return null;
@@ -364,6 +383,8 @@ export interface ModelViewerProps {
   readonly synced?: boolean;
   readonly settings: ViewerSettings;
   readonly label: string;
+  /** A caption in the corner, for two viewers of one model: "As scanned", "Material pass". */
+  readonly caption?: string;
 }
 
 export function ModelViewer({
@@ -372,6 +393,7 @@ export function ModelViewer({
   synced = false,
   settings,
   label,
+  caption,
 }: ModelViewerProps): React.JSX.Element {
   const [state, setState] = useState<LoadState>('loading');
   const [size, setSize] = useState<Vector3 | null>(null);
@@ -405,6 +427,7 @@ export function ModelViewer({
           onState={onState}
         />
       </Canvas>
+      {caption !== undefined && <p className={styles.viewerCaption}>{caption}</p>}
       {state === 'loading' && <p className={styles.viewerNote}>Loading the model</p>}
       {state === 'failed' && (
         <p className={styles.viewerNote}>

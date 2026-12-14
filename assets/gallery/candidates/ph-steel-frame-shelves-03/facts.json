@@ -1,0 +1,64 @@
+{
+  "id": "ph-steel-frame-shelves-03",
+  "file": "assets/gallery/candidates/ph-steel-frame-shelves-03/ph-steel-frame-shelves-03.glb",
+  "bytes": 601540,
+  "triangles": 8396,
+  "vertices": 6531,
+  "meshes": 4,
+  "materials": 2,
+  "textures": [
+    {
+      "name": "steel_frame_shelves_03_nor_gl",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 29050
+    },
+    {
+      "name": "steel_frame_shelves_03_diff",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 56780
+    },
+    {
+      "name": "steel_frame_shelves_03_metal-steel_frame_shelves_03_rough",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 85400
+    },
+    {
+      "name": "steel_frame_shelves_03_drawers_nor_gl",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 20670
+    },
+    {
+      "name": "steel_frame_shelves_03_drawers_diff",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 98926
+    },
+    {
+      "name": "steel_frame_shelves_03_drawers_rough",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 45500
+    }
+  ],
+  "animations": [],
+  "skins": 0,
+  "size": [2.351, 2.312, 0.721],
+  "min": [-1.044, 0, -0.358],
+  "max": [1.307, 2.312, 0.363],
+  "sourceDownloads": [
+    "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/steel_frame_shelves_03/steel_frame_shelves_03_1k.gltf",
+    "https://api.polyhaven.com/files/steel_frame_shelves_03"
+  ],
+  "rebuild": "NODE_USE_ENV_PROXY=1 pnpm tsx tools/assets/fetch-polyhaven.ts steel_frame_shelves_03 <scratch> && pnpm tsx tools/assets/pack-candidate.ts <scratch>/steel_frame_shelves_03.gltf ph-steel-frame-shelves-03",
+  "note": "The files endpoint lists the .bin and the 1K textures the glTF needs, with their md5."
+}

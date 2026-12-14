@@ -2548,6 +2548,57 @@ The founder: "the ai copilot we would use Claude Anthropic api would add it to v
 - **The copilot's model is Claude through the Anthropic API**; he adds `ANTHROPIC_API_KEY` in Vercel himself.
 - **Story mode is skippable.**
 
+
+
+## 14 December 2026, late night: Lane 30, the vehicle collection programme
+
+- **L30-1. A model plays as a kind.**
+  - What: `packages/content/src/vehicle/collection.ts` holds the models a player buys (maker, name, segment, paints, anchors); each names the gameplay kind it drives as (`playsAs`). Until the garage record carries a model id, one model stands for a kind.
+  - Why: the sim, the wallet and the garage are tested and working on kinds. The founder's directive says not to replace working systems; adding a model must change nothing in `packages/sim`.
+- **L30-2. One runtime shape, and the mesh's source is one field.**
+  - What: every hero vehicle is a `BuiltVehicle` from `apps/client/src/world/vehicles/`, posed only through `poseVehicle`. A model's `source` is `stand-in` or `glb`; `adoptVehicle` turns a glb that follows the contract's node names into the same shape and reports what it could not find.
+  - Why: the main coordinator ruled that sourced, approved meshes replace procedural ones. The street, the seat and the showroom are written once, against the seam, and a swap touches no consumer.
+- **L30-3. The first proof runs on our own stand-in models.**
+  - What: a saloon for Halcyra, a superbike for Sabrecut and a retro scooter for Nippa, each drawn to its maker's design language, each inside Lane 23's budgets.
+  - Why: every Sketchfab download needs the founder's account, and the superbike and scooter slots have no approved candidate yet. The founder's step 5 (purchase, ride, park in the running game) could be proved now; waiting would have proved nothing.
+- **L30-4. Lane 23's vehicle budget file is the only budget table.**
+  - What: `packages/content/src/perf/vehicleBudgets.ts`. Lane 19's 16,000/4,000/800 and Lane 30's own first two-wheel figures are withdrawn; the tests import the file.
+  - Why: two tables is one too many. Approved by the main coordinator.
+- **L30-5. The contract continues in its own file until the branches meet.**
+  - What: `docs/design/VEHICLE-CONTRACT-LANE30.md` extends Lane 19's `VEHICLE-CONTRACT.md` under the same section numbers; Lane 30 does not edit Lane 19's file.
+  - Why: the draft arrives through the main coordinator's merge. Two edits of one new file on two machines is a conflict nobody needs.
+- **L30-6. A real maker's design is rejected however good the mesh.**
+  - What: candidates named by their creators as real vehicles (a 1976 scooter, a German hatchback, a 1989 road bicycle) are marked Rejected in the batch; ones that only resemble a type are flagged for the main coordinator to judge.
+  - Why: the founder's directive §3 and the standing rule of no real brands or likenesses.
+
+## 14 December 2026, late night: Lane 19, vehicle design and the collection
+
+- **Six fictional makers.**
+  - What: Solenne (luxury and executive), Torvane (sports and super), Ironbark (4x4 and pickups), Oriel (family, compact, hatch), Ostler (vans, buses, service fleets), Kavra (motorbikes and scooters). Each has a mark drawn as polygons, a light signature, a grille, a wheel style, paints and cabin colours (`packages/content/src/vehicle/makers.ts`).
+  - Why: the founder asked for "a coherent fictional manufacturer and vehicle identity system". A test forbids any real maker or model name, whole or in part; it already caught one paint name.
+- **The vehicle pivot is the body's middle on the road, not the rear axle.**
+  - What: +Z forward, +X the vehicle's left, y = 0 the road; `rearAxleZ` is given for steering. `docs/design/VEHICLE-CONTRACT.md` §1.
+  - Why: the sim already places a vehicle by its middle (`fleet.ts`, `driving.ts`); the rear-axle pivot in `VEHICLES.md` §4.4 would have moved every existing car.
+- **Near-LOD budget 16,000 triangles for a car.**
+  - What: `near` ≤ 16,000 inside 14 m, `mid` ≤ 4,000 to 45 m, `far` ≤ 800 (`VEHICLE_LOD`). Motorbikes 8,000 / 2,000 / 300; bicycles 4,000 / 1,000 / 150.
+  - Why: the near model is drawn for one to three vehicles at once (the player's, the showroom's) and needs wheels, lamps and an interior that hold up close. The mid level that fills a street is under the 6,000 `VEHICLES.md` set, so a street costs less than before.
+- **No real grille shapes.** Solenne's grille is a field of small crescents (its own mark repeated), not a diamond mesh or vertical slats, which identify real makers.
+
+## 14 December 2026, late night: Lane 15, the map (`docs/design/MAP.md`)
+
+- **The map is a navigation product drawn from the world's own data.**
+  - What: one drawing at four levels (city, district, street, destination), chosen by how many metres are in view, so pinching walks through them and the level buttons are shortcuts. Streets and footprints come from the generated district, districts from the place tree, transport lines from the Tailway's tracks.
+  - Why: directive §9 and §18. A map painted separately from the world is the second list he forbade.
+- **The map's controls live in one swappable file until Lane 25's land.**
+  - What: `map/ui/controls.tsx` draws the icon button, button and chip to v2's sizes and states. No screen in `map/ui` draws a control of its own.
+  - Why: Lane 25 owns icons, buttons and motion, and neither its parts nor Lane 5's v2 are on any branch yet. One file to swap is the cheapest honest path.
+- **Kerbs and stations are on the map and under Transport, not at the top of "Nearby".**
+  - What: the nearby list leads with places to go; stops show on the map, in search and under the Transport filter.
+  - Why: the kerb outside the door is always nearest, and a list that opens on two bus kerbs hides what the player came for.
+- **Every registry record carries a category.**
+  - What: one of the eight filters, or `area` for a city or a district only. `registryProblems` fails otherwise.
+  - Why: the map and the copilot (Lane 24) file places by this one field.
+
 ## 14 December 2026, late night: Lane 11, the brand bible and the mark pipeline
 
 The founder: `docs/refs/chat-prompts/2026-12-14-high-gen-architecture-brands-reorganisation.md` and `2026-12-14-next-gen-research-links-more-agents.md` (§2, §8, §12). The data is `packages/content/src/brands/`, the page is `docs/world/BRANDS.md`.
@@ -2646,6 +2697,30 @@ The founder: `docs/refs/chat-prompts/2026-12-14-high-gen-architecture-brands-reo
 - **The admin screen is a lazy chunk.** Players never download it; the server refuses
   every staff call regardless of what the client draws.
 
+## 14 December 2026, late night: Lane 34, the Asset Gallery's register and tools
+
+- **The register is a file, and the tools are the only writers.** `assets/gallery/register.json`
+  is validated by `packages/shared/src/assetRegister.ts` (not exported from the package index:
+  the game and the server never load it). Lanes add candidates through `assets/gallery/inbox/`
+  and `pnpm assets:ingest`; statuses move through `pnpm assets:status`. Reason: five lanes feed
+  it, and a rule kept in a tool and a guard cannot be skipped by a hand edit.
+- **Only `main-coordinator` approves, and the build enforces it.** Approved, Assigned,
+  Integrated and Tested and verified need `decision.approvedBy` to be `main-coordinator`;
+  `tools/guards/asset-register.test.ts` fails otherwise. This is a process control, not
+  authentication: anyone can type the name, and the history line records that they did.
+- **A conditional approval is not a status.** The main coordinator's "approve, on conditions"
+  is `decision.verdict: "conditional-approve"` with `decision.conditions`, and the status stays
+  Shortlisted. The intake refuses it by name. Reason: the pipeline's Approved must keep meaning
+  "may enter the game".
+- **The gallery page ships in no build.** `apps/client/assets.html` is not in the Vite input
+  map and its data is served by a plugin with `apply: 'serve'`, the same way the other
+  developer pages are kept out (6 December ruling). Checked on a production build.
+- **No new dependency.** Previews use Playwright, three and sharp; facts use glTF-Transform.
+  KTX2 encoding, the official glTF validator and Draco reading in Node each need one, and are
+  left to Lane 23's intake script or a later dated line.
+- **The intake's optimiser is Lane 23's.** `tools/assets/intake.ts` is the gate, the hand-over
+  and the bookkeeping only (main coordinator's order, 14 December).
+
 ## 14 December 2026, late night: Lane 10, the shared vertical kit
 
 - **One lift machine, in the sim.** `packages/sim/src/lift/machine.ts` is the only lift state machine: pure, stepped by `dt` with no clock, collective control (a moving car keeps its direction while anyone ahead wants it, stops for same-way hall calls and all car calls), a trapezoid speed profile so a car never overshoots, chime before it comes level, doors that never move with the car. Why: the founder's "Every building works" ruling names one shared system; the sim is where deterministic rules live, so the server and every client agree where a car is. Lane 20's mall machine folds into it.
@@ -2702,6 +2777,36 @@ The founder: `docs/refs/chat-prompts/2026-12-14-high-gen-architecture-brands-reo
 - **One signal clock**: traffic asks Lane 21's `signalAt` what the heads show (`sim/transit/signals.ts` only finds the junctions and names them `junction:x:z`), with `signalSeconds(day, minute)` of the sim clock, so a car stops on the red a pole shows. A slow nose just over its line on a light that is not green holds there, short of the other street's lanes.
 - **Neat streets** (founder, 14 December): moving traffic peaks at 24 vehicles on the Row, not 40; parked cars 8 per 100 m of kerb, on an even pitch with no nudge, each facing the way the traffic beside it runs.
 - **14 Dec evening · The street's render pipeline, as built (Lane 2).** Tiers `low`/`mid`/`high` live in `packages/content/src/graphics.ts`; Settings' graphics choice picks one, and `auto` draws a small touch screen at `mid` and anything else at `high`. Out of doors the district batches are `MeshStandardMaterial`, lit by a fitted soft shadow map that follows the player (mid, high), a CC0 Poly Haven sky through PMREM at low strength (the sky image carries its own sun and at half strength flattened every shadow), AgX tone mapping, and height fog patched into three's exponential fog chunks. The post stack (`postprocessing` 6.39.6, `n8ao` 2.1.1, both pinned) runs on mid (bloom, grade, vignette, SMAA) and high (plus N8AO at half resolution). Surfaces are three CC0 ambientCG sets baked to 512 px KTX2 by `tools/textures/bake-surfaces.ts` with **`ktx2-encoder` 0.6.0 (MIT), a dev dependency only** — the KTX-Software binaries are not reachable from this machine — and streamed 1.2 s after the street mounts (about 1.3 MB; the 1.4 MB sky likewise). Ground wetness is one shared uniform: a little by day, damp at night, soaked in rain. Night adds 4 (mid) or 8 (high) real point lights that ride to the lamps nearest the player. The skyline is one instanced mesh of seeded towers round every district edge. Draw calls now count every pass when the post stack runs.
+
+## 14 December 2026, late night: the style rule for photoreal bases (main coordinator)
+
+The main coordinator's ruling, word for word:
+
+> photoreal CC0 bases are allowed only through a ROOMATE material pass: simplified roughness, palette moved onto the world palette, no scanned grime or dirt maps, edges softened, so they sit beside the raccoons as one world (GRAPHICS.md rule one: a quality upgrade, never an art-style replacement). An asset is not 'in game' until its material-pass shot beside a raccoon passes the main coordinator.
+
+How it is recorded: every such candidate is a conditional approval in the register
+(`decision.verdict: "conditional-approve"`, status Shortlisted) whose `decision.conditions`
+carry the material pass and Lane 23's budgets. The intake refuses a conditional approval, so
+nothing reaches the game before the real approval.
+
+## 14 December 2026, late night: candidate models are a cache, not in git (main coordinator)
+
+- **Ruling:** "69 MB of gallery in git is too much. Lane 34: keep only LICENCE.md, facts.json
+  and the webp previews in git; move preview glbs out (gitignored cache, re-fetchable from the
+  source URL in facts.json) and in the same push delete the ones already added. Target the
+  gallery folder under 15 MB."
+- **Done as:** models, archives and HDR files under `assets/gallery/candidates/` are
+  gitignored and were removed from the index; `pnpm assets:fetch <id> | --all | --missing`
+  refills them from the source page the register records. Only Poly Haven's public API and
+  public GitHub repositories are fetched; a candidate that is paid or needs an account is
+  refused. The guard fails if a model is committed there or the folder passes 15 MB.
+- **What the register now requires** for a candidate with a file: its `LICENCE.md` and
+  `facts.json` in `assets/gallery/candidates/<id>/`, not the file itself.
+- **Not literal:** the previews Lane 30 captured are `.jpg`, not `.webp`; they stay as they
+  are and count toward the 15 MB.
+- **The intake is Lane 23's.** `pnpm assets:intake <id>` is the gate and the register update
+  around `pnpm asset:intake` (`docs/design/ASSET-INTAKE.md`), which writes `ASSETS.csv` and
+  `CREDITS.md` itself. The gallery's own ledger code was removed so there is one writer.
 
 ## 14 December late night: the cat and the character spin go ahead (main coordinator, on delegation)
 
@@ -2825,6 +2930,17 @@ Lane 9's parity walk (`docs/design/BACKEND-FRONTEND-PARITY.md`) found both built
 
 - **The primary key is off-white everywhere,** the title and wordmark screens included. Gold is only for the wordmark's own letterforms and for things earned. A gold primary key, a gold coin-pill border and a gold shop key all go. Why: this follows the neutral ruling of 19:00 and holds it on the screens that were still drawing gold.
 - **Screenshots are committed as JPEG or WebP, at most 1280 wide, replacing in place.** Every shot spec writes them that way. Why: tonight's hand-backs brought 93 MB, 85 MB and 15 MB of PNG. I converted them on merge, but the repository's history cannot be shrunk later.
+
+## 14 December 2026, late night: the gallery's preview policy (Cloud D coordinator)
+
+- **Shortlisted or decided** candidates keep four studio views and a close view at 800 px
+  `.webp`, 90 kB for the set. **Discovered-only** candidates keep one three-quarter view at
+  480 px, 15 kB. Reason: the gallery must stay under 15 MB in git and pictures were most of it.
+- Enforced by `pnpm assets:diet` and by the register guard, per candidate and in total.
+  `pnpm assets:preview` writes the five views inside the budget, including the booth's own
+  close view, so a separate close-crop tool is not needed.
+- Applied on the day: 119 candidates re-encoded or pruned, Lane 30's viewer captures
+  included; the folder went from 12.2 MB to 6.5 MB in git.
 
 ## 14 December 2026, late night: the style rule for photoreal bases (main coordinator)
 

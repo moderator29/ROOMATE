@@ -1,0 +1,39 @@
+{
+  "bytes": 111280,
+  "triangles": 228,
+  "vertices": 254,
+  "meshes": 1,
+  "nodes": 1,
+  "materials": ["WetFloorSign_01"],
+  "textures": [
+    {
+      "name": "WetFloorSign_01_nor_gl",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 33678
+    },
+    {
+      "name": "WetFloorSign_01_diff",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 13706
+    },
+    {
+      "name": "WetFloorSign_01_metallic-WetFloorSign_01_roughness",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 52460
+    }
+  ],
+  "textureBytes": 99844,
+  "sizeMetres": [0.3, 0.63, 0.358],
+  "min": [-0.15, 0.002, -0.193],
+  "max": [0.15, 0.632, 0.165],
+  "rigged": false,
+  "animations": [],
+  "extensionsUsed": ["EXT_texture_webp"],
+  "generator": "glTF-Transform v4.5.1"
+}

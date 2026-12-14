@@ -8,5 +8,8 @@
   "tileMetres": 1.6999999284744263,
   "previewTriangles": 4098,
   "maps": ["base colour", "normal (OpenGL)", "AO + roughness + metal"],
-  "resolution": "1k"
+  "resolution": "1k",
+  "sourceDownloads": ["https://api.polyhaven.com/files/laminate_floor_02"],
+  "rebuild": "NODE_USE_ENV_PROXY=1 pnpm tsx tools/assets/pack-polyhaven-material.ts laminate_floor_02 ph-mat-laminate-floor-02",
+  "note": "The files endpoint lists the 1K Diffuse, nor_gl and arm JPGs with their md5."
 }

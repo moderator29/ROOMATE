@@ -697,6 +697,49 @@ button.stage:hover {
   text-align: center;
 }
 
+.viewerCaption {
+  position: absolute;
+  top: var(--s-2);
+  left: var(--s-2);
+  padding: 2px var(--s-2);
+  border-radius: var(--radius-s);
+  background: color-mix(in srgb, var(--c-scrim) 78%, transparent);
+  color: var(--c-gold);
+  font-size: var(--t-small);
+  font-weight: 800;
+  pointer-events: none;
+}
+
+.splitStage {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2px;
+  background: var(--c-night-deep);
+}
+
+/* A tall stage stacks the two; a wide one sets them side by side. */
+@container (aspect-ratio < 1) {
+  .splitStage {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.lookTools {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.lookTools .toolbar {
+  overflow: visible;
+}
+
 .zoomKeys {
   position: absolute;
   top: var(--s-2);
@@ -832,6 +875,7 @@ button.stage:hover {
 }
 
 .lookStage {
+  container-type: size;
   position: relative;
   min-height: 0;
   border-radius: var(--radius-m);
@@ -1086,6 +1130,18 @@ button.stage:hover {
   color: var(--c-cream-soft);
 }
 
+.decisionNote {
+  padding: var(--s-1) var(--s-2);
+  border-left: 2px solid var(--c-gold);
+  font-size: var(--t-small);
+  line-height: var(--lh-body);
+  color: var(--c-cream);
+}
+
+.decisionNote strong {
+  color: var(--c-gold);
+}
+
 .decisionRule {
   display: grid;
   gap: var(--s-2);
@@ -1246,7 +1302,7 @@ button.stage:hover {
     grid-row: 1;
   }
 
-  .look .toolbar {
+  .look .lookTools {
     grid-column: 1 / -1;
     grid-row: 2;
   }

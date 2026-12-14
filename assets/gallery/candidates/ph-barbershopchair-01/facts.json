@@ -33,5 +33,11 @@
   "skins": 0,
   "size": [0.757, 1.489, 1.328],
   "min": [-0.394, 0, -0.442],
-  "max": [0.363, 1.489, 0.886]
+  "max": [0.363, 1.489, 0.886],
+  "sourceDownloads": [
+    "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/BarberShopChair_01/BarberShopChair_01_1k.gltf",
+    "https://api.polyhaven.com/files/BarberShopChair_01"
+  ],
+  "rebuild": "NODE_USE_ENV_PROXY=1 pnpm tsx tools/assets/fetch-polyhaven.ts BarberShopChair_01 <scratch> && pnpm tsx tools/assets/pack-candidate.ts <scratch>/BarberShopChair_01.gltf ph-barbershopchair-01",
+  "note": "The files endpoint lists the .bin and the 1K textures the glTF needs, with their md5."
 }

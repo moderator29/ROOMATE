@@ -54,5 +54,11 @@
   "skins": 0,
   "size": [2.168, 1.718, 1.073],
   "min": [-1.397, 0.004, -0.558],
-  "max": [0.771, 1.722, 0.516]
+  "max": [0.771, 1.722, 0.516],
+  "sourceDownloads": [
+    "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/CoffeeCart_01/CoffeeCart_01_1k.gltf",
+    "https://api.polyhaven.com/files/CoffeeCart_01"
+  ],
+  "rebuild": "NODE_USE_ENV_PROXY=1 pnpm tsx tools/assets/fetch-polyhaven.ts CoffeeCart_01 <scratch> && pnpm tsx tools/assets/pack-candidate.ts <scratch>/CoffeeCart_01.gltf ph-coffeecart-01",
+  "note": "The files endpoint lists the .bin and the 1K textures the glTF needs, with their md5."
 }

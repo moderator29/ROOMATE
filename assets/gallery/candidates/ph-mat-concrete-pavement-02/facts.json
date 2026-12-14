@@ -1,0 +1,15 @@
+{
+  "id": "ph-mat-concrete-pavement-02",
+  "file": "assets/gallery/candidates/ph-mat-concrete-pavement-02/ph-mat-concrete-pavement-02.glb",
+  "bytes": 795304,
+  "kind": "material",
+  "tileMetres": 1.8000000715255737,
+  "previewTriangles": 4098,
+  "source": "concrete_pavement_02",
+  "creator": "Charlotte Baglioni",
+  "maps": ["base colour", "normal (OpenGL)", "AO + roughness + metal"],
+  "resolution": "1k",
+  "sourceDownloads": ["https://api.polyhaven.com/files/concrete_pavement_02"],
+  "rebuild": "NODE_USE_ENV_PROXY=1 pnpm tsx tools/assets/pack-polyhaven-material.ts concrete_pavement_02 ph-mat-concrete-pavement-02",
+  "note": "The files endpoint lists the 1K Diffuse, nor_gl and arm JPGs with their md5."
+}

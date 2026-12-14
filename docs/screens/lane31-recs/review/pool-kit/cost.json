@@ -1,0 +1,449 @@
+{
+  "target": {
+    "id": "lab/pool",
+    "tag": "pool-kit",
+    "kind": "lab",
+    "category": "landscape",
+    "closeUps": [
+      {
+        "tag": "edge",
+        "label": "Water edge and coping",
+        "cam": [
+          8.4,
+          0.95,
+          3.9
+        ],
+        "aim": [
+          6,
+          0.05,
+          2.3
+        ]
+      },
+      {
+        "tag": "steps",
+        "label": "Steps and handrail",
+        "cam": [
+          -3.2,
+          1.5,
+          2.6
+        ],
+        "aim": [
+          -5,
+          0,
+          0
+        ]
+      },
+      {
+        "tag": "lounger",
+        "label": "Lounger and towel",
+        "cam": [
+          3.6,
+          1.2,
+          6.9
+        ],
+        "aim": [
+          1.6,
+          0.4,
+          4.6
+        ]
+      }
+    ]
+  },
+  "folder": "docs/screens/lane31-recs/review/pool-kit",
+  "frames": [
+    {
+      "shot": "aerial",
+      "light": "day",
+      "size": "phone",
+      "file": "aerial-day.jpg",
+      "missing": null,
+      "cost": {
+        "calls": 42,
+        "triangles": 95582,
+        "geometries": 41,
+        "textures": 17,
+        "textureBytes": 14248614,
+        "lights": 3
+      },
+      "voidShare": 0,
+      "flatShare": 0.8840313376535448
+    },
+    {
+      "shot": "street",
+      "light": "day",
+      "size": "phone",
+      "file": "street-day.jpg",
+      "missing": null,
+      "cost": {
+        "calls": 42,
+        "triangles": 95582,
+        "geometries": 41,
+        "textures": 17,
+        "textureBytes": 14248614,
+        "lights": 3
+      },
+      "voidShare": 0,
+      "flatShare": 0.21588161330883063
+    },
+    {
+      "shot": "follow",
+      "light": "day",
+      "size": "phone",
+      "file": "follow-day.jpg",
+      "missing": null,
+      "cost": {
+        "calls": 42,
+        "triangles": 95582,
+        "geometries": 41,
+        "textures": 17,
+        "textureBytes": 14248614,
+        "lights": 3
+      },
+      "voidShare": 0,
+      "flatShare": 0.19610213753747946
+    },
+    {
+      "shot": "entrance",
+      "light": "day",
+      "size": "phone",
+      "file": "entrance-day.jpg",
+      "missing": null,
+      "cost": {
+        "calls": 41,
+        "triangles": 95474,
+        "geometries": 41,
+        "textures": 17,
+        "textureBytes": 14248614,
+        "lights": 3
+      },
+      "voidShare": 0,
+      "flatShare": 0.1769029886836251
+    },
+    {
+      "shot": "close-edge",
+      "light": "day",
+      "size": "phone",
+      "file": "close-edge-day.jpg",
+      "missing": null,
+      "cost": {
+        "calls": 41,
+        "triangles": 85297,
+        "geometries": 41,
+        "textures": 17,
+        "textureBytes": 14248614,
+        "lights": 3
+      },
+      "voidShare": null,
+      "flatShare": 0.1561079408066544
+    },
+    {
+      "shot": "close-steps",
+      "light": "day",
+      "size": "phone",
+      "file": "close-steps-day.jpg",
+      "missing": null,
+      "cost": {
+        "calls": 32,
+        "triangles": 82793,
+        "geometries": 41,
+        "textures": 17,
+        "textureBytes": 14248614,
+        "lights": 3
+      },
+      "voidShare": null,
+      "flatShare": 0.17492020504884417
+    },
+    {
+      "shot": "close-lounger",
+      "light": "day",
+      "size": "phone",
+      "file": "close-lounger-day.jpg",
+      "missing": null,
+      "cost": {
+        "calls": 41,
+        "triangles": 95430,
+        "geometries": 41,
+        "textures": 17,
+        "textureBytes": 14248614,
+        "lights": 3
+      },
+      "voidShare": null,
+      "flatShare": 0.09062772028242577
+    },
+    {
+      "shot": "street",
+      "light": "day",
+      "size": "phone-small",
+      "file": "street-day-phone-small.jpg",
+      "missing": null,
+      "cost": {
+        "calls": 42,
+        "triangles": 95582,
+        "geometries": 41,
+        "textures": 17,
+        "textureBytes": 14248614,
+        "lights": 3
+      },
+      "voidShare": null,
+      "flatShare": null
+    },
+    {
+      "shot": "street",
+      "light": "day",
+      "size": "desktop",
+      "file": "street-day-desktop.jpg",
+      "missing": null,
+      "cost": {
+        "calls": 42,
+        "triangles": 95582,
+        "geometries": 41,
+        "textures": 17,
+        "textureBytes": 14248614,
+        "lights": 3
+      },
+      "voidShare": null,
+      "flatShare": null
+    },
+    {
+      "shot": "aerial",
+      "light": "dusk",
+      "size": "phone",
+      "file": "aerial-dusk.jpg",
+      "missing": null,
+      "cost": {
+        "calls": 44,
+        "triangles": 95648,
+        "geometries": 41,
+        "textures": 19,
+        "textureBytes": 14248614,
+        "lights": 9
+      },
+      "voidShare": 0,
+      "flatShare": 0.9399845246155334
+    },
+    {
+      "shot": "street",
+      "light": "dusk",
+      "size": "phone",
+      "file": "street-dusk.jpg",
+      "missing": null,
+      "cost": {
+        "calls": 44,
+        "triangles": 95648,
+        "geometries": 41,
+        "textures": 19,
+        "textureBytes": 14248614,
+        "lights": 9
+      },
+      "voidShare": 0,
+      "flatShare": 0.19987426250120902
+    },
+    {
+      "shot": "follow",
+      "light": "dusk",
+      "size": "phone",
+      "file": "follow-dusk.jpg",
+      "missing": null,
+      "cost": {
+        "calls": 44,
+        "triangles": 95648,
+        "geometries": 41,
+        "textures": 19,
+        "textureBytes": 14248614,
+        "lights": 9
+      },
+      "voidShare": 0,
+      "flatShare": 0.18072347422381274
+    },
+    {
+      "shot": "entrance",
+      "light": "dusk",
+      "size": "phone",
+      "file": "entrance-dusk.jpg",
+      "missing": null,
+      "cost": {
+        "calls": 43,
+        "triangles": 95540,
+        "geometries": 41,
+        "textures": 19,
+        "textureBytes": 14248614,
+        "lights": 9
+      },
+      "voidShare": 0,
+      "flatShare": 0.10861785472482832
+    },
+    {
+      "shot": "close-edge",
+      "light": "dusk",
+      "size": "phone",
+      "file": "close-edge-dusk.jpg",
+      "missing": null,
+      "cost": {
+        "calls": 43,
+        "triangles": 85363,
+        "geometries": 41,
+        "textures": 19,
+        "textureBytes": 14248614,
+        "lights": 9
+      },
+      "voidShare": null,
+      "flatShare": 0.2394332140439114
+    },
+    {
+      "shot": "close-steps",
+      "light": "dusk",
+      "size": "phone",
+      "file": "close-steps-dusk.jpg",
+      "missing": null,
+      "cost": {
+        "calls": 34,
+        "triangles": 82859,
+        "geometries": 41,
+        "textures": 19,
+        "textureBytes": 14248614,
+        "lights": 9
+      },
+      "voidShare": null,
+      "flatShare": 0.20741851242866816
+    },
+    {
+      "shot": "close-lounger",
+      "light": "dusk",
+      "size": "phone",
+      "file": "close-lounger-dusk.jpg",
+      "missing": null,
+      "cost": {
+        "calls": 43,
+        "triangles": 95496,
+        "geometries": 41,
+        "textures": 19,
+        "textureBytes": 14248614,
+        "lights": 9
+      },
+      "voidShare": null,
+      "flatShare": 0.12767192184930845
+    },
+    {
+      "shot": "street",
+      "light": "dusk",
+      "size": "phone-small",
+      "file": "street-dusk-phone-small.jpg",
+      "missing": null,
+      "cost": {
+        "calls": 43,
+        "triangles": 95496,
+        "geometries": 41,
+        "textures": 19,
+        "textureBytes": 14248614,
+        "lights": 9
+      },
+      "voidShare": null,
+      "flatShare": null
+    },
+    {
+      "shot": "street",
+      "light": "dusk",
+      "size": "desktop",
+      "file": "street-dusk-desktop.jpg",
+      "missing": null,
+      "cost": {
+        "calls": 44,
+        "triangles": 95648,
+        "geometries": 41,
+        "textures": 19,
+        "textureBytes": 14248614,
+        "lights": 9
+      },
+      "voidShare": null,
+      "flatShare": null
+    },
+    {
+      "shot": "follow",
+      "light": "night",
+      "size": "phone",
+      "file": "follow-night.jpg",
+      "missing": null,
+      "cost": {
+        "calls": 44,
+        "triangles": 95648,
+        "geometries": 41,
+        "textures": 20,
+        "textureBytes": 14248614,
+        "lights": 9
+      },
+      "voidShare": null,
+      "flatShare": null
+    },
+    {
+      "shot": "close-edge",
+      "light": "night",
+      "size": "phone",
+      "file": "close-edge-night.jpg",
+      "missing": null,
+      "cost": {
+        "calls": 43,
+        "triangles": 85363,
+        "geometries": 41,
+        "textures": 20,
+        "textureBytes": 14248614,
+        "lights": 9
+      },
+      "voidShare": null,
+      "flatShare": null
+    },
+    {
+      "shot": "close-steps",
+      "light": "night",
+      "size": "phone",
+      "file": "close-steps-night.jpg",
+      "missing": null,
+      "cost": {
+        "calls": 34,
+        "triangles": 82859,
+        "geometries": 41,
+        "textures": 20,
+        "textureBytes": 14248614,
+        "lights": 9
+      },
+      "voidShare": null,
+      "flatShare": null
+    },
+    {
+      "shot": "close-lounger",
+      "light": "night",
+      "size": "phone",
+      "file": "close-lounger-night.jpg",
+      "missing": null,
+      "cost": {
+        "calls": 43,
+        "triangles": 95496,
+        "geometries": 41,
+        "textures": 20,
+        "textureBytes": 14248614,
+        "lights": 9
+      },
+      "voidShare": null,
+      "flatShare": null
+    },
+    {
+      "shot": "interior",
+      "light": "day",
+      "size": "phone",
+      "file": null,
+      "missing": "This module has no inside.",
+      "cost": null,
+      "voidShare": null,
+      "flatShare": null
+    },
+    {
+      "shot": "interior",
+      "light": "dusk",
+      "size": "phone",
+      "file": null,
+      "missing": "This module has no inside.",
+      "cost": null,
+      "voidShare": null,
+      "flatShare": null
+    }
+  ]
+}

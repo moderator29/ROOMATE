@@ -1,0 +1,43 @@
+{
+  "id": "ph-vintage-day-bed",
+  "file": "assets/gallery/candidates/ph-vintage-day-bed/ph-vintage-day-bed.glb",
+  "bytes": 516476,
+  "triangles": 2715,
+  "vertices": 2000,
+  "meshes": 1,
+  "materials": 1,
+  "textures": [
+    {
+      "name": "vintage_day_bed_nor_gl",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 175454
+    },
+    {
+      "name": "vintage_day_bed_diff",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 155990
+    },
+    {
+      "name": "vintage_day_bed_metal-vintage_day_bed_rough",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 102790
+    }
+  ],
+  "animations": [],
+  "skins": 0,
+  "size": [1.973, 1.127, 0.855],
+  "min": [-0.986, 0, -0.469],
+  "max": [0.986, 1.127, 0.385],
+  "sourceDownloads": [
+    "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/vintage_day_bed/vintage_day_bed_1k.gltf",
+    "https://api.polyhaven.com/files/vintage_day_bed"
+  ],
+  "rebuild": "NODE_USE_ENV_PROXY=1 pnpm tsx tools/assets/fetch-polyhaven.ts vintage_day_bed <scratch> && pnpm tsx tools/assets/pack-candidate.ts <scratch>/vintage_day_bed.gltf ph-vintage-day-bed",
+  "note": "The files endpoint lists the .bin and the 1K textures the glTF needs, with their md5."
+}

@@ -1,0 +1,107 @@
+{
+  "bytes": 1665692,
+  "triangles": 25156,
+  "vertices": 25544,
+  "meshes": 16,
+  "nodes": 16,
+  "materials": [
+    "modular_street_seating_armrests",
+    "modular_street_seating_supports",
+    "modular_street_seating_timber",
+    "modular_street_seating_connectors"
+  ],
+  "textures": [
+    {
+      "name": "modular_street_seating_armrests_nor_gl",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 19856
+    },
+    {
+      "name": "modular_street_seating_armrests_diff",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 95810
+    },
+    {
+      "name": "modular_street_seating_armrests_metal-modular_street_seating_armrests_rough",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 54428
+    },
+    {
+      "name": "modular_street_seating_supports_nor_gl",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 41900
+    },
+    {
+      "name": "modular_street_seating_supports_diff",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 129118
+    },
+    {
+      "name": "modular_street_seating_supports_metal-modular_street_seating_supports_rough",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 87274
+    },
+    {
+      "name": "modular_street_seating_timber_nor_gl",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 56538
+    },
+    {
+      "name": "modular_street_seating_timber_diff",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 48414
+    },
+    {
+      "name": "modular_street_seating_timber_rough",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 80602
+    },
+    {
+      "name": "modular_street_seating_connectors_nor_gl",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 8326
+    },
+    {
+      "name": "modular_street_seating_connectors_diff",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 6256
+    },
+    {
+      "name": "modular_street_seating_connectors_rough",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 55100
+    }
+  ],
+  "textureBytes": 683622,
+  "sizeMetres": [4.34, 0.95, 0.77],
+  "min": [-2.36, 0, -0.37],
+  "max": [1.98, 0.95, 0.4],
+  "rigged": false,
+  "animations": [],
+  "extensionsUsed": ["EXT_texture_webp"],
+  "generator": "glTF-Transform v4.5.1"
+}

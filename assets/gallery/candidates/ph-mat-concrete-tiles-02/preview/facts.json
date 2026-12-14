@@ -1,0 +1,39 @@
+{
+  "bytes": 241128,
+  "triangles": 4098,
+  "vertices": 2149,
+  "meshes": 2,
+  "nodes": 2,
+  "materials": ["Concrete Tiles 02"],
+  "textures": [
+    {
+      "name": "ph-mat-concrete-tiles-02_orm",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 18784
+    },
+    {
+      "name": "ph-mat-concrete-tiles-02_colour",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 79470
+    },
+    {
+      "name": "ph-mat-concrete-tiles-02_normal",
+      "mimeType": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 47302
+    }
+  ],
+  "textureBytes": 145556,
+  "sizeMetres": [3, 1, 3],
+  "min": [-1.5, 0, -1.5],
+  "max": [1.5, 1, 1.5],
+  "rigged": false,
+  "animations": [],
+  "extensionsUsed": [],
+  "generator": "glTF-Transform v4.5.1"
+}

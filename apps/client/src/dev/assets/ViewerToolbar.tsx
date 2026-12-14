@@ -1,6 +1,6 @@
 /** The viewer's controls: the four saved angles, the wireframe and the scale reference. */
 
-import { Grid3x3, Ruler } from 'lucide-react';
+import { Grid3x3, Paintbrush, Ruler } from 'lucide-react';
 import { Chip } from '../../ui/Chip.tsx';
 import { IconButton } from '../../ui/IconButton.tsx';
 import { VIEW_LABELS, VIEW_NAMES, type ViewerSettings } from './ModelViewer.tsx';
@@ -45,6 +45,15 @@ export function ViewerToolbar({ settings, onChange }: ViewerToolbarProps): React
           testId="toggle-scale"
           onClick={() => {
             onChange({ ...settings, scaleReference: !settings.scaleReference });
+          }}
+        />
+        <IconButton
+          icon={<Paintbrush aria-hidden />}
+          label={settings.materialPass ? 'Material pass on' : 'Material pass off'}
+          tone={settings.materialPass ? 'gold' : 'plain'}
+          testId="toggle-material-pass"
+          onClick={() => {
+            onChange({ ...settings, materialPass: !settings.materialPass });
           }}
         />
       </div>

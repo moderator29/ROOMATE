@@ -2072,6 +2072,18 @@ The founder: `docs/refs/chat-prompts/2026-12-14-high-gen-architecture-brands-reo
 - **Sleep and the speckle come before anything new in Lane 3.**
   - What: Lane 3 fixes these two first.
   - Why: he has reported sleep three times. The ward photo shows the Boss standing on a bed.
+- **Lane 6, 14 December night: five staff roles, checked in the database.**
+  - What: super administrator, administrator, moderator, support and community manager. Three functions decide everything: `staff_role_can` (actions), `staff_role_handles` (which tickets) and `staff_role_manages` (who may grant what). Only a super administrator makes an administrator, and the last super administrator cannot be removed. The design is in `docs/design/ADMIN.md`.
+  - Why: the master directive, §19, names these roles and asks for clear responsibility boundaries, so no moderator gets administrator access.
+- **Lane 6: the cutaway leaves nothing drawn across the raccoon.**
+  - What: within the last quarter of the line from the camera to him, a solid surface cuts a clean hole, with no ghost of dots. Nearer the camera the ghost stays. The numbers are `CUTAWAY.clearFrom` and `CUTAWAY.clearBy`.
+  - Why: the founder's photo, `inside-wardrobe.png`. Collision held, but the ghost of the wardrobe drawn over him read as him standing inside it.
+- **Lane 6: a verb that contradicts what he wears is hidden, not refused.**
+  - What: feet verbs carry a `feet` rule. "Slippers On" is offered barefoot or in socks. From shoes or sandals it becomes "Swap Shoes" or "Swap Sandals". It is not offered at all in slippers. Each character's own footwear is recorded from the rendered portraits.
+  - Why: a need gate is temporary and worth explaining. Offering to put on slippers he already wears is just a wrong option.
+- **Lane 6: the flat's day is saved.**
+  - What: the clock, the household and the needs are saved together under `roomate.flat.v1`. They are resumed from that save on reload, and from the running day when the flat is rebuilt.
+  - Why: R-21. A reload skipped rent, and a closed screen reset the jar and the needs.
 
 ## 14 December 2026, night: Lane 9's review of the build flow (R-26 to R-34)
 
@@ -2229,6 +2241,22 @@ The founder: `docs/refs/chat-prompts/2026-12-14-next-gen-research-links-more-age
     When Lane 6 makes the server own the one sim calendar, `roomSimClock` is the only
     place to change.
 
+## 14 December 2026, late night: the room owns the calendar (Lane 6)
+
+- **A room's sim calendar is anchored once and read from real time, never stepped.**
+  - What: `packages/sim/src/clock/calendar.ts` — `openCalendar(openedAtMs, start?)` and
+    `calendarAt(calendar, nowMs)`. `HouseRoom` opens one when the room opens (move-in day,
+    the content's start hour) and reads it for the box office and every ledger line it
+    stamps (vehicles used to be stamped day 0). It is published as `state.calendar`
+    (`day`, whole `minuteOfDay`), written only when the minute moves. `roomSimClock` is
+    gone; `nightTickets.ts` takes the clock it is handed.
+  - Why: a clock a client reports can be wound back. Reading anchor plus elapsed time means
+    a slow or skipped tick cannot lose or gain a minute, and real time that runs backwards
+    cannot rewind the day.
+  - Not yet: the calendar starts again when a room is recreated, and the client in a shared
+    flat still shows its own flat clock. Making the shared flat's HUD follow
+    `state.calendar`, and resuming a room from the host's saved day, are the next steps.
+
 ## 14 December 2026, late night: Lane 14, rail and transit (`docs/design/TRAIN.md`)
 
 - **14 Dec · Tailway headways are 15 to 30 sim minutes (approved by the Cloud A coordinator on the founder's delegation).**
@@ -2239,6 +2267,23 @@ The founder: `docs/refs/chat-prompts/2026-12-14-next-gen-research-links-more-age
   - Why: the rule that a train is never shown while the one before it is still there outranks a round number.
 - **14 Dec · Timetable minutes are whole.** Arrivals and departures are rounded up to the whole sim minute at every stop, so a board, a ticket and a gate never disagree about a fraction of a minute.
 
+## 14 December 2026, late night: Lane 19, vehicle design and the collection
+
+- **Six fictional makers (superseded the same night, see below).**
+  - What: Lane 19 first drew six makers of its own (`vehicle/makers.ts`).
+  - Why: the founder asked for "a coherent fictional manufacturer and vehicle identity system". Lane 11's brand bible landed with its own list at the same time.
+- **One list of makers: Lane 11's brand bible. Lane 19 keeps their looks.**
+  - What: the makers are `packages/content/src/brands/makers.ts` (Pebble, Everyway, Wrenmoor, Ironvale, Halcyra, Arrowmere, Kestrava, Nippa, Hushride, Gravelle, Longstroke, Sabrecut), with their names, tiers, segments, badges and dealerships. Lane 19's `packages/content/src/vehicle/makerLooks.ts` adds one look per maker, keyed by the same ids: light signature, grille, wheel style, rim, caliper and trim finishes, paints, cabin colours, badge finish and size, plate and upholstery. The clearcoat tier comes from the bible's market tier. Lane 19's six names (Solenne, Torvane, Ironbark, Oriel, Ostler, Kavra) are retired before any player saw them; Nocturne and Ledger are now Halcyra models (`halcyra-nocturne`, `halcyra-ledger`). The no-real-name test now checks the bible's maker names, every paint name and every model name.
+  - Why: the coordinator's ruling: one brand bible and one mark pipeline, never two lists. A badge on a car is the same mark as on the dealership's totem and the key fob.
+- **The vehicle pivot is the body's middle on the road, not the rear axle.**
+  - What: +Z forward, +X the vehicle's left, y = 0 the road; `rearAxleZ` is given for steering. `docs/design/VEHICLE-CONTRACT.md` §1.
+  - Why: the sim already places a vehicle by its middle (`fleet.ts`, `driving.ts`); the rear-axle pivot in `VEHICLES.md` §4.4 would have moved every existing car.
+- **Near-LOD budget 16,000 triangles for a car.**
+  - What: `near` ≤ 16,000 inside 14 m, `mid` ≤ 4,000 to 45 m, `far` ≤ 800 (`VEHICLE_LOD`). Motorbikes 8,000 / 2,000 / 300; bicycles 4,000 / 1,000 / 150.
+  - Why: the near model is drawn for one to three vehicles at once (the player's, the showroom's) and needs wheels, lamps and an interior that hold up close. The mid level that fills a street is under the 6,000 `VEHICLES.md` set, so a street costs less than before.
+- **No real grille shapes.** Halcyra's grille is a field of small crescents, not a diamond mesh or vertical slats, which identify real makers.
+- **The maker identity kit dresses any contract model.** `dressVehicle(root, makerId, …)` swaps materials named by the contract and lays the maker's light signature, badge (the bible's mark, metal plus enamel inlay) and plate on named anchor empties. Lane 30 sources models; Lane 19 owns how a maker looks on them.
+
 ## 14 December 2026, late night: Cloud D, Lanes 30–34, assets, copilot on Claude
 
 - **Lane 30 takes the vehicle programme** from Lane 19, on the founder's word ("should be done by new agent").
@@ -2246,19 +2291,6 @@ The founder: `docs/refs/chat-prompts/2026-12-14-next-gen-research-links-more-age
 - **Free assets first, primitives last** for prominent objects. Lane 33 sources, Lane 34 builds the Asset Gallery, and only the main coordinator approves. Nothing paid is bought and no account is opened without his word.
 - **The copilot's model is Claude through the Anthropic API**; he adds `ANTHROPIC_API_KEY` in Vercel himself.
 - **Story mode is skippable.**
-
-## 14 December 2026, late night: Lane 19, vehicle design and the collection
-
-- **Six fictional makers.**
-  - What: Solenne (luxury and executive), Torvane (sports and super), Ironbark (4x4 and pickups), Oriel (family, compact, hatch), Ostler (vans, buses, service fleets), Kavra (motorbikes and scooters). Each has a mark drawn as polygons, a light signature, a grille, a wheel style, paints and cabin colours (`packages/content/src/vehicle/makers.ts`).
-  - Why: the founder asked for "a coherent fictional manufacturer and vehicle identity system". A test forbids any real maker or model name, whole or in part; it already caught one paint name.
-- **The vehicle pivot is the body's middle on the road, not the rear axle.**
-  - What: +Z forward, +X the vehicle's left, y = 0 the road; `rearAxleZ` is given for steering. `docs/design/VEHICLE-CONTRACT.md` §1.
-  - Why: the sim already places a vehicle by its middle (`fleet.ts`, `driving.ts`); the rear-axle pivot in `VEHICLES.md` §4.4 would have moved every existing car.
-- **Near-LOD budget 16,000 triangles for a car.**
-  - What: `near` ≤ 16,000 inside 14 m, `mid` ≤ 4,000 to 45 m, `far` ≤ 800 (`VEHICLE_LOD`). Motorbikes 8,000 / 2,000 / 300; bicycles 4,000 / 1,000 / 150.
-  - Why: the near model is drawn for one to three vehicles at once (the player's, the showroom's) and needs wheels, lamps and an interior that hold up close. The mid level that fills a street is under the 6,000 `VEHICLES.md` set, so a street costs less than before.
-- **No real grille shapes.** Solenne's grille is a field of small crescents (its own mark repeated), not a diamond mesh or vertical slats, which identify real makers.
 
 ## 14 December 2026, late night: Lane 11, the brand bible and the mark pipeline
 
@@ -2304,3 +2336,6 @@ The founder: `docs/refs/chat-prompts/2026-12-14-high-gen-architecture-brands-reo
 - **L11-14. The vehicle market has twelve makers of our own.**
   - What: seven car makers (Pebble and Everyway affordable, Wrenmoor and Ironvale middle, Halcyra and Arrowmere premium, Kestrava extreme) and five for two wheels (Nippa affordable, Hushride and Gravelle middle, Longstroke premium, Sabrecut extreme), in `brands/makers.ts`. Affordable and middle makers sell through Keyturn Motors and The Short Lease; premium and extreme makers have showrooms of their own. A tier factor on a kind's list price keeps the rungs apart.
   - Why: the founder's vehicle directive, §3. Lane 19 names and designs models against one list, so a badge, a grille and a showroom always agree.
+- **14 Dec 19:30 · How the neutral base is applied** (Lane 5, `docs/design/DESIGN-SYSTEM.md` §3–4). (a) The token values change, not their names: `--c-night*` become charcoal and near-black, `--c-cream` off-white, `--c-cream-soft` grey, and `--c-gold` (the one important key) becomes off-white, so every lane's stylesheet follows with no edit and no merge conflict. (b) Real gold is a new `--c-earned`, used only for coins, grades, milestones and the jar. (c) Purple is `--c-identity-*`, used only by the wordmark and the boot screen. (d) The context theme layer tints `--theme-accent` only; the plates, type and choice lists are neutral in every place, and the per-place choice styles (clinic, till, board) are withdrawn.
+- **14 Dec · The compact HUD** (Lane 5). Needs and roster fold into one status chip that opens a card; the quest is one slim line; Play together is an icon key; the journey link lives in the status card; the stick is drawn under the thumb; roommate choices dock on the right edge, never over characters; one key (or H) hides every button but itself and pause. Budget: under 15% of 780x360, held by `tests/e2e/hud-layout.spec.ts`.
+- **14 Dec night · Design system v2, how it is built** (Lane 5, `docs/design/DESIGN-SYSTEM.md` §1a). A control is drawn at `--key` (40 px, 36 on a short screen) and its 44 px touch area is an invisible `reach` margin (a positioned pseudo-element) rather than padding, so the drawn key is honestly smaller and the target is not. The global `button` floor is `--key`; a hand-written button that is pressed composes `reach`. Every Lucide icon inside a control is set to 18 px with one stroke by one rule in `global.css`. The HUD budget is 10% of every playing size, measured in `tests/e2e/hud-layout.spec.ts`, which also counts the reach when it checks 44 px.

@@ -73,6 +73,8 @@ const SWAY = `
  */
 const CUTAWAY_FLARE = CUTAWAY.nearFlare.toFixed(3);
 const CUTAWAY_LEAF = CUTAWAY.leafSolid.toFixed(3);
+const CUTAWAY_CLEAR_FROM = CUTAWAY.clearFrom.toFixed(3);
+const CUTAWAY_CLEAR_BY = CUTAWAY.clearBy.toFixed(3);
 
 /**
  * Where a solid surface starts to break up, as a fraction of the tube's
@@ -116,7 +118,10 @@ const cutBody = (thin: boolean): string => `
       // A cone, not a cylinder: widest where it leaves the camera.
       float reach = uCutRadius *
         (1.0 + ${CUTAWAY_FLARE} * (1.0 - clamp(along / max(cutSpan, 0.001), 0.0, 1.0)));
-      float inner = reach * ${thin ? CUTAWAY_LEAF : CUTAWAY_SOLID};
+      // Right in front of the raccoon a solid surface cuts like a leaf: a
+      // clean hole, never a screen of dots drawn across him.
+      float nearRaccoon = ${thin ? '1.0' : `smoothstep(${CUTAWAY_CLEAR_FROM}, ${CUTAWAY_CLEAR_BY}, along / max(cutSpan, 0.001))`};
+      float inner = reach * mix(${CUTAWAY_SOLID}, ${CUTAWAY_LEAF}, nearRaccoon);
       float gone = 1.0 - smoothstep(inner, reach, radial);
       // Ease in off the floor, so a dissolve never cuts a hard waterline.
       ${thin ? '' : 'gone *= clamp((vCutWorld.y - uCutFloor) / 0.3, 0.0, 1.0);'}
@@ -128,14 +133,14 @@ const cutBody = (thin: boolean): string => `
       ${
         thin
           ? ''
-          : `gone *= 1.0 - uCutKeep *
+          : `gone *= 1.0 - uCutKeep * (1.0 - nearRaccoon) *
                smoothstep(${CUTAWAY_FOREGROUND_END}, ${CUTAWAY_MIDGROUND}, along / max(cutSpan, 0.001));`
       }
       // A solid surface breaks up into a fine screen of holes; a leaf goes
       // or stays. The leaf branch had the dither too, so a plant anywhere
       // near the edge of the tube came out as a stippled green blob — which
       // is the broken-renderer look the comment above was written to avoid.
-      if (gone > ${thin ? '0.5' : 'roomateDither(gl_FragCoord.xy)'}) discard;
+      if (gone > ${thin ? '0.5' : 'mix(roomateDither(gl_FragCoord.xy), 0.5, nearRaccoon)'}) discard;
     }
   }
 `;

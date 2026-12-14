@@ -1,5 +1,5 @@
 /**
- * Solenne Nocturne: the luxury saloon (Lane 19).
+ * Halcyra Nocturne: the luxury saloon (Lane 19).
  *
  * A long bonnet, a formal three-box glasshouse with a closed rear pillar,
  * a short, high boot and big wheels pushed to the corners. The feeling is
@@ -10,9 +10,9 @@
 
 import type { VehicleDesign } from './types.js';
 
-export const SOLENNE_NOCTURNE: VehicleDesign = {
-  id: 'solenne-nocturne',
-  maker: 'solenne',
+export const HALCYRA_NOCTURNE: VehicleDesign = {
+  id: 'halcyra-nocturne',
+  maker: 'halcyra',
   name: 'Nocturne',
   category: 'luxury-saloon',
   blurb: 'The back seat is the best seat. The driver disagrees.',

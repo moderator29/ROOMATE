@@ -96,3 +96,4 @@ export * from './brands/index.js';
 export * from './story/index.js';
 export * from './nightlife/index.js';
 export * from './copilot/index.js';
+export * from './controls/bindings.js';

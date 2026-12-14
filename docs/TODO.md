@@ -691,10 +691,11 @@ Found in the survey (each "Needs improvement"):
       Lane 6.
 - [x] **Implemented** — `coins.earn.where` now says "Coins come from chores, work shifts,
       missions and selling things." Lane 6.
-- [ ] **Needs improvement** — no shared keyboard map: bindings live in
-      `input/useInput.ts`, `useZoomGesture.ts` and the dismiss stack, and Nosy's
-      `content/copilot/controls.ts` copies them by hand. One bindings table in content
-      would let help, Nosy and the Den read the same keys. Owner: Lane 5.
+- [x] **Implemented** — one shared bindings table:
+      `packages/content/src/controls/bindings.ts` (`CONTROL_BINDINGS`,
+      `controlBinding`, `matchesControl`), test `bindings.test.ts`. The hide key reads
+      it; `useInput.ts`, `useZoomGesture.ts`, the dismiss stack and Nosy's
+      `content/copilot/controls.ts` still to move onto it, each by its owner. Lane 5.
 
 ## Lane 24b — Nosy's engine on the Anthropic API (cloud B, 14 December, late night)
 
@@ -1149,8 +1150,20 @@ Blocked, Implemented, Tested, Needs improvement; owner Lane 5 unless named).
       raccoons kept (content by Lane 4 on Lane 5's system). **Not started.**
 - [ ] Restyle every screen with Lane 25's icon and button families as they
       land; never a second set. **Blocked** on Lane 25.
-- [ ] Settings: two volume sliders, Ambience and Voices, laid out now; wired
-      to Lane 16's store keys when the coordinator sends them. **Not started.**
+- [ ] Settings: two volume sliders, Ambience and Voices, bound to Lane 16's
+      `ambienceVolume` (0.8) and `voiceVolume` (1) (merged at d5ea829); the sound
+      switch cuts them; a sample plays on release only, never while dragging.
+      **In progress.**
+- [x] Nosy's key: a HUD slot (`hud/hudSlots.ts`, `<HudSlot id="nosy" />`) in
+      the top-right cluster, left of pause, hidden while the HUD is put away or
+      somebody is at the door; Lane 24 fills it with `registerHudSlot`.
+      **Implemented**; untested on screen until Lane 24 registers a key.
+- [x] Nosy's privacy switches in the Den (COPILOT.md §8): a `nosy` section in
+      `content/profile/den.ts`, settings `nosyHints`, `nosyPlace`, `nosyMoney`,
+      `nosyWork`, `nosySmarter`, `nosyHistory` in the profile with that
+      document's defaults. Drawn only while the `nosy` slot is filled.
+      Smarter answers and Clear history wait in `NOT_YET` (no model key; the
+      history lives in Lane 24's sheet). **Implemented.**
 - [ ] Menus still in v1 kit corners/edges where screens draw their own:
       audit and list each. **Needs improvement.**
 - [ ] HUD settings: move, size and opacity, with reset. **Not started.**
@@ -1164,6 +1177,41 @@ Blocked, Implemented, Tested, Needs improvement; owner Lane 5 unless named).
       inventory, shopping, settings, notifications, dealership with a
       rotating 3D preview, compare and specs. **Not started.**
 - [ ] Back buttons and Escape on every screen; no dead ends. **Not started.**
+- [ ] **Deep queue (founder ruling b493cc6), Lane 5, in order:**
+  - [ ] HUD under 10% at 780x360 after the StoryCardSlot merge. **In progress.**
+  - [x] The shared kit documented: `DESIGN-SYSTEM.md` §3 "The kit: what to reach
+        for", HUD slots and bindings in §7. **Implemented.**
+  - [ ] Every HUD row (inventory §3) to New once Lane 25's families land on
+        integration. **Blocked** on Lane 25.
+  - [ ] The interaction list off the middle of the screen (Lane 6 flagged it over
+        the raccoon): dock it at an edge like the pair choices. **Not started.**
+  - [ ] "Play upright instead": decide whether it lasts one session only, record it
+        in DECISIONS. **Not started.**
+  - [ ] Weather in the interface (with Lane 2's weather state): a quiet mark by the
+        clock, wet-screen touches, nothing over the middle. **Not started.**
+  - [ ] The night interface: every HUD row and kit part shot at night beside day.
+        **Not started.**
+  - [ ] System states everywhere: loading, empty, error, offline, each from the kit
+        with a retry, listed against the inventory. **Not started.**
+  - [ ] Inventory completeness: every row assigned, status kept current.
+        **In progress.**
+  - [x] CoinPill shows the player's own purse, "Yours" at every size, the crown
+        coin mark, no gold edge; `hud/coinPill.test.ts` holds it to the Jar's
+        "yours". The rent card names the house purse "House jar". The Jar screen
+        itself still shows only "yours": a house line there is Lane 36's (§6).
+        **Implemented.**
+  - [x] `Slider` `compact` (one 44 px row) and `onRelease` for samples.
+        **Implemented**; Lane 35 adopts it in Settings.
+  - [ ] Promote Lane 36's `screens/lifekit` (LifeLayout, LifeSection, Figure,
+        icons) into `ui/`, owned by Lane 5, API kept (integration acaafcd0+).
+        **Not started.**
+  - [ ] Lighten SubHeader's back disc and `Field` beside v2: the visible disc and
+        field smaller, the touch area stays 44. **Not started.**
+  - [ ] Parity §7 (`docs/design/BACKEND-FRONTEND-PARITY.md`): date and day on the
+        clock sheet and the phone, from `state.calendar` online and the flat save
+        offline. **Not started.**
+  - [ ] Parity §7: confirm the unread `*/copy.ts` sets are read, or remove them.
+        **Not started.**
 
 **Lane 6 — Bugs.**
 

@@ -598,5 +598,15 @@ export function useJarInStep(): void {
   }, [sync, purseMinor, day, minuteOfDay]);
 }
 
+/**
+ * The player's own purse: what the HUD's coin chip shows, what a desk
+ * charges, and what the Jar calls "yours" once it is in step. The Jar
+ * mirrors every move it makes into it (`land`), and `sync` writes anything
+ * that moved it elsewhere into the Trail, so the two never disagree.
+ */
+export function yoursMinor(profile: { readonly coinsMinor: number }): number {
+  return profile.coinsMinor;
+}
+
 /** What a fresh player starts with, so a first run reads as a real jar. */
 export const OPENING_BALANCE = PURSE.start;

@@ -833,6 +833,20 @@ December sections of `docs/DECISIONS.md`, §20 of
   and must never cover the character or the controls.
 - **First task.** The design, then the knowledge layer. Both done in this hand-back.
 
+## Lane 5 — Lane 24's three asks (14 December, after the 1ffcd86 merge)
+
+- **Nosy key slot.** `apps/client/src/hud/hudSlots.ts` and `HudSlot.tsx`: a named slot
+  in the top-right cluster, left of the hide key and pause, one `--key` in size with
+  its own 44 px reach. Hidden while the HUD is put away and while somebody is at the
+  door. Lane 24 fills it with `registerHudSlot('nosy', NosyKey)`. Driving, cutscene
+  and confrontation hiding is Lane 24's key's own job until those states have one
+  store the HUD can read.
+- **Den privacy rows.** A `nosy` section in `packages/content/src/profile/den.ts`,
+  six settings in the profile with COPILOT.md §8 defaults. The section is drawn only
+  while the slot is filled; Smarter answers and Clear history wait in `NOT_YET`.
+- **One bindings table.** `packages/content/src/controls/bindings.ts`. The hide key
+  reads it now; the other controls move onto it with their owners.
+
 ## Lane 17 — City life (14 December 2026, late night, cloud B)
 
 - **Ownership.** Pedestrians with schedules and destinations, groups and families, delivery and maintenance workers, vendors, security, transport waiters, reactions to events, birds and animals, crowd detail by distance. Crowds and animals moved here from Lane 3. Folders: `packages/sim/src/ai/crowd/`, the crowd tuning in `packages/content/src/city/crowd.ts` and `crowdMotion.ts`, `packages/content/src/life/` for new life tables, `apps/client/src/world/life/`.

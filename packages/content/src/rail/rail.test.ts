@@ -5,6 +5,8 @@
  */
 
 import { describe, expect, it } from 'vitest';
+import { MARKET_ROW } from '../city/market-row.js';
+import { HOME_KERB } from '../transit/routes.js';
 import { RAIL_COPY } from './copy.js';
 import { TAILWAY_DAY_CAP_MINOR, TAILWAY_FARES } from './fares.js';
 import { TAILWAY_DISTRICTS, TAILWAY_LINES, TAILWAY_STOPS, tailwayStop } from './network.js';
@@ -77,5 +79,14 @@ describe('the Tailway network data', () => {
     for (const stop of TAILWAY_STOPS) {
       expect(stop.line.split(/\s+/).length, stop.id).toBeLessThanOrEqual(12);
     }
+  });
+
+  it('stands Block Gate on the pavement of street-e2, not in the road', () => {
+    const { blocksZ, blockDepth, streetWidth, pavement } = MARKET_ROW.grid;
+    const minZ = -(blocksZ * blockDepth + (blocksZ + 1) * streetWidth) / 2;
+    const centre = minZ + streetWidth / 2 + 2 * (blockDepth + streetWidth);
+    const out = Math.abs(HOME_KERB.z - centre);
+    expect(out).toBeGreaterThanOrEqual(streetWidth / 2 - pavement);
+    expect(out).toBeLessThanOrEqual(streetWidth / 2);
   });
 });

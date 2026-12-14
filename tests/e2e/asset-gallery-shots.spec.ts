@@ -59,7 +59,8 @@ test.describe('asset gallery', () => {
     await page.getByRole('button', { name: 'Unfold Furniture and household objects' }).click();
     await page.getByRole('button', { name: /^Sofas/ }).click();
     await page.getByTestId('toggle-filters').click();
-    await expect(page.getByTestId('asset-grid').locator('li')).toHaveCount(2);
+    await expect(page.getByTestId(`card-${SECOND}`)).toBeVisible();
+    await expect(page.getByTestId('card-veh-sf-futuristic-suv-b312a1')).toHaveCount(0);
     await page.waitForTimeout(400);
     await page.screenshot({ path: `${OUT}/list-filtered-${testInfo.project.name}.png` });
     await crop(page, page.getByTestId(`card-${FIRST}`), `crop-card-${testInfo.project.name}`);

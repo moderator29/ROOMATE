@@ -963,13 +963,78 @@ Owner: Lane 7. Order: no void, colliders, then the interior upgrade.
       build.
 - [ ] Two window entries in Number 14 (fifth floor, 2.6 m wide on a
       rotation-90 wall; a 0.1 m west window) match no wall, so get no hole.
-- [ ] **Interior upgrade.** _Not started._ The modern clean homes look
-      (render, dark brick, glass rails), full-height walls with doors, rugs,
-      lamps, plants, working TVs. Flat 3B keeps its look.
-- [ ] **Mall, restaurant and club interiors** (master directive §6 and §8).
-      _Not started._
-- [ ] **Work kit on sockets.** _Needs improvement._ Belt drawn too low, boots
-      overstretched, tabard narrow, hard-hat ridge too sharp.
+- [~] **The interior kit (Lane 7's foundation).** _In progress._ API in
+  `docs/design/INTERIOR-KIT.md`.
+  - [x] `InteriorDef.style` puts an interior on the kit. There are two styles
+        (`modern-home`, `clinical`) and a wall kind `partition` (full height,
+        with doors). Sizes live in `INTERIOR_KIT`: a 2.8 m ceiling and a 2.2 m
+        door until Lane 3's scale table lands.
+  - [x] Room-aware cutaway: only walls in front of the player's room come down.
+        Ceilings stay over the rooms behind. Door linings and door heads.
+  - [x] Generated PBR floors (oak, walnut, porcelain, terrazzo, concrete,
+        vinyl): one mesh per surface, with a sheen from the room environment.
+  - [x] Fittings: `glazing` (a black-framed window that cuts a real hole in
+        its wall), `ceiling-fan` (blades spin up and run down), `air-con`,
+        `ceiling-light`. A `tv` with `powered` shows a moving, wordless
+        programme and hangs on a bracket above 1.2 m.
+  - [x] Comfort: room heat by the hour; fans and AC cool. Hot rooms drain energy
+        and sanity faster for the roommates (`sim/world/comfort.ts`).
+  - [x] Flat 3B rebuilt on it. Full-height walls, plus a corridor wall with a
+        door to each room. Two tall living-room windows, the kitchen and
+        bedroom windows, a fan, lights, AC, and the TV on. Bunting, the slogan
+        sign and pictures on the new window line removed.
+  - [x] The Mend rebuilt on it.
+    - Clinical style; a ward wall with a real door.
+    - Windows over the beds, a TV per bed and one in the waiting room.
+    - Lights and AC.
+    - Bay curtains on ceiling tracks, replacing the striped screens on castors.
+  - [ ] Shots at the four sizes, beside `ref-modern-duplex-street.jpg`, and
+        fixes.
+  - [ ] Modern furniture builders: sofa, armchair, tables, beds, wardrobes,
+        rugs, floor lamps, plants in planters.
+  - [ ] Switching a TV, fan or AC on and off as an interaction, held in the sim.
+  - [ ] A smooth transition when the cutaway changes rooms (today the walls
+        swap in one frame).
+- [ ] **Every other interior on the kit.** _Not started._ Number 14's landings,
+      the Green Crate, The Long Night. Then the shop, club, station, gym and
+      mall lanes build their own on it.
+- [ ] **Every building works (ruling, `e05820a`).** _Queued after Flat 3B._
+      Dress tower lobbies (reception, security gates, seating, plants, lift
+      lobby), office floors (desks, chairs, screens, meeting rooms, kitchen,
+      people), residential corridors, mall toilets and service corridors. Floors
+      seen through glass are real rooms, lit by the hour.
+- [ ] **Urgent for Lane 26:** a per-interior material swap seam in Scenery
+      (`materialSwap(interiorId)`), curtains and window frames per style, new
+      kinds (cable, charger, towel, throw, floor lamp, stair, pool edge, glass
+      balustrade), a lit TV screen with a picture.
+- [ ] **Lane 31's four kinds in the `ObjectKind` union** (coordinator, in
+      DECISIONS): thresholds, pools, roof decks, estate gates, built on
+      `ThresholdDef`/`thresholdOnWall`, `PoolDef`/`poolFromRect`,
+      `RoofDeckDef`/`roofDeckFromRect`, `EstateGateDef`/`gatePortal`
+      (docs/design/recs/W-03, 06, 11, 12). _Waits for Cloud D's merge._
+- [ ] **In-house furniture at reference level (no free source found):** sofas
+      (2 and 3 seat, corner), beds with headboards and bedding, kitchen units
+      with island, fridge, hob, oven, sink and tap, bathroom (basin, WC,
+      shower, bath, towel rail). Same look as Cloud D's CC0 pieces after their
+      material pass.
+- [ ] **Deep queue (ruling, `b493cc6`), in order after Flat 3B and the beds:**
+  - [ ] Flat 3B at the high-end level (oak slats, black joinery, cream
+        textiles, cove light, a furnished balcony, small set dressing).
+  - [ ] Every bed: a lie anchor and covers.
+  - [ ] The Mend on the kit, finished down to the little things.
+  - [ ] The airport interior (with Lane 1).
+  - [ ] Glasswharf units (with Lane 11).
+  - [ ] Tower lobbies.
+  - [ ] Office floors.
+  - [ ] Residential corridors.
+  - [ ] Mall toilets and service corridors.
+  - [ ] Gyms and pools (Lane 18's anchors).
+  - [ ] Hotel rooms (with Lane 27).
+- [ ] **Work kit on sockets** — moved to Lane 22 with the cast at work. The
+      code is committed (`987b1a9`: `content/work/kit.ts`, `WornKit.tsx`,
+      `wearSockets.ts` kit sockets). _Needs improvement:_ the belt is drawn too
+      low, the boots are overstretched, the tabard is too narrow and the
+      hard-hat ridge is too sharp.
 
 ### Added 14 December afternoon: the world expansion directive
 

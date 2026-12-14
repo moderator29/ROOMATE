@@ -24,6 +24,8 @@ import * as cafe from './kinds/cafe.ts';
 import * as recreation from './kinds/recreation.ts';
 import * as hospital from './kinds/hospital.ts';
 import * as airport from './kinds/airport.ts';
+import * as kit from './kinds/kit.ts';
+import * as home from './kinds/home.ts';
 
 export type PropBuilder = (object: InteriorObjectDef) => Part[];
 
@@ -228,4 +230,19 @@ export const BUILDERS: Record<ObjectKind, PropBuilder> = {
 
   /** The fifteen mess and damage states; which one is in the object's id. */
   mess: mess.mess,
+
+  /** The interior kit: `packages/content/src/interior/kit.ts`. */
+  glazing: kit.glazing,
+  'ceiling-fan': kit.ceilingFan,
+  'air-con': kit.airCon,
+  'ceiling-light': kit.ceilingLight,
+  curtains: home.curtains,
+  cable: home.cable,
+  charger: home.charger,
+  towel: home.towel,
+  throw: home.throwBlanket,
+  'floor-lamp': home.floorLamp,
+  'floating-stair': home.floatingStair,
+  'pool-edge': home.poolEdge,
+  'glass-balustrade': home.glassBalustrade,
 };

@@ -7485,16 +7485,25 @@ record — nothing underneath was rebuilt.
 
 ## Lane 33 — Free-asset sourcing (Cloud D, 14 December)
 
-- [x] Audit of the most damaging placeholders (`docs/research/2026-12-14-asset-sourcing.md`)
-- [x] Candidate tools: fetch, pack, material ball, five-view previews (`tools/assets/`)
-- [x] Batch 1: surfaces, HDRIs, street (38 candidates, 20 shortlisted)
-- [x] Batch 2: furniture and interiors (45, 12 shortlisted)
-- [x] Batch 3: streets, nature, commercial (43, 3 shortlisted)
-- [x] Batch 4: needs the founder's Sketchfab account (23, listed only)
-- [x] Batch 5: the mall, for Lane 20 (22, 6 shortlisted)
-- [ ] Waiting on a person: Quaternius nature and food packs, Kenney kits (no account needed, but not fetchable from here)
-- [ ] Next: ambientCG zips for the six recorded materials; bathrooms, modern sofas and beds; a modern street lamp and bins; human NPC clothing
-- [ ] Switch to Lane 34's `pnpm assets:preview` when it lands and delete `render-previews.ts`
+Done: the audit, sources, replacement map and decimation trial (`docs/research/2026-12-14-asset-sourcing.md`); the candidate tools (`tools/assets/`); batches 1 to 11 (252 candidates, none approved by this lane); grime notes on batches 2, 3 and 5; the desk lamp under 6,000 and both street lamps to Lane 23's budget, with a before/after sheet for each in `docs/screens/lane33-assets/lod/`; ambientCG zips fetched and previewed; the build briefs in `docs/design/briefs/`; the preview policy and the 15 MB guard.
+
+The queue, in the main coordinator's order. Each item's proof is a committed inbox batch (licence note, facts with source URLs, measured triangles, previews inside the policy), or the file named. Every batch stays inside the preview policy and the guard.
+
+1. [ ] Second rail pass for Lane 14: benches, signage blanks, platform furniture, a tactile strip, CC0 only. Proof: batch 12.
+2. [ ] Game-weight trees from any CC0 source with real trees under about 8,000 triangles; if none, `docs/design/briefs/trees.md` with an in-house recipe (trunk and leaf cards, three species, three sizes). Proof: batch 13 or the brief.
+3. [ ] Interior second pass for Lane 26: lamps, mirrors, artwork frames, bathroom accessories, kitchenware, textiles (CC0, no account). Proof: batch 14.
+4. [ ] NPC clothing textures and CC0 animation clip sources, recorded only, for Lane 3; the characters stay ours. Proof: batch 15.
+5. [ ] Street furniture second pass: bollards, planters, bike racks, signposts with blank faces, drainage, manholes with pictograms only. Proof: batch 16.
+6. [ ] Commercial props: shop shelving, counters, crates, blank menu boards, cafe furniture. Proof: batch 17.
+7. [ ] Nature and destinations: rocks, cliff pieces, beach props, water edges; a rain sky if one appears. Proof: batch 18.
+8. [ ] Wall and facade surfaces for Lane 10's kit: dark base brick or stone, black metal panel, soffit timber. Proof: batch 19.
+9. [ ] Interior surfaces for Lane 7's kit: two more timber floors, bathroom tile, splashback, carpet and rug patterns. Proof: batch 20.
+10. [ ] Roads second pass for Lane 21: kerb stone, crack and marking decals, tree-pit grilles. Proof: batch 21.
+11. [ ] Planting from the Quaternius nature packs once a person has downloaded them: convert with `fbx-to-glb.ts`, measure, preview, compare with EZ-Tree output. Proof: batch 22.
+12. [ ] A leaf-card authoring recipe for Lane 28 from what the trial showed, with one worked example. Proof: a note in `docs/design/briefs/`.
+13. [ ] Keep the replacement map current after every ruling. Proof: section 5 of the sourcing record.
+
+Waiting on a person (no account needed, but not fetchable from this machine): the Quaternius packs on Google Drive and itch.io, and the Kenney kits.
 
 ## Lane 31 — Recommendations builder A (Cloud D)
 

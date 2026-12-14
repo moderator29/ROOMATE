@@ -22,7 +22,14 @@ import {
   type SpeciesId,
 } from '@roomate/content';
 import type { Bounds } from '../district/types.js';
-import { clearOf, crownOf, distanceToBounds, hasCrown, nearestBounds } from './keepout.js';
+import {
+  atGround,
+  clearOf,
+  crownOf,
+  distanceToBounds,
+  hasCrown,
+  nearestBounds,
+} from './keepout.js';
 import type {
   Keepouts,
   LawnRecord,
@@ -131,7 +138,7 @@ const MAX_LEAN = 0.1;
  * is not planted at all.
  */
 export function fitCrown(record: PlantRecord, keepouts: Keepouts): PlantRecord | null {
-  if (!hasCrown(record) || record.y !== 0) return record;
+  if (!hasCrown(record) || !atGround(record.y)) return record;
   const wall = nearestBounds(record, keepouts.footprints);
   if (wall === null) return record;
   const fits = (candidate: PlantRecord): boolean =>
@@ -427,9 +434,6 @@ export function poolPlanting(
   return records.filter((record) => clearOf(record, keepouts));
 }
 
-/** No street keepouts: the inside of a planter already stands clear. */
-const NO_GROUND: Keepouts = { roads: [], footprints: [], doors: [], openings: [] };
-
 /** The widest a low plant may grow in a planter or a pot, in metres. */
 const CONTAINER_REACH = { planter: 1.25, pot: 0.85, pit: Infinity } as const;
 
@@ -545,9 +549,7 @@ export function plantSlot(
          low planting either side of it along the planter's length. */
       const box = { x: slot.x, z: slot.z, width: halfX * 2, depth: halfZ * 2 };
       const alongX = halfX >= halfZ;
-      const reach = (alongX ? halfX : halfZ) - 0.35;
-      const from = alongX ? { x: slot.x - reach, z: slot.z } : { x: slot.x, z: slot.z - reach };
-      const to = alongX ? { x: slot.x + reach, z: slot.z } : { x: slot.x, z: slot.z + reach };
+      const reach = (alongX ? halfX : halfZ) - 0.2;
       const feature = plantersAt(
         { ...context, id: `${slot.id}-a` },
         [{ x: slot.x, z: slot.z, y }],
@@ -555,15 +557,54 @@ export function plantSlot(
           soil,
         },
       ).map(({ container: _drawnByTheBox, ...record }) => ({ ...record, planterBox: box }));
-      const border = vergeAlong(
-        { ...context, id: `${slot.id}-u`, keepouts: NO_GROUND },
-        from,
-        to,
-        Math.min(halfX, halfZ) * 1.4,
-      )
-        .filter((record) => Math.hypot(record.x - slot.x, record.z - slot.z) > 0.5)
-        .map((record) => fitContainer({ ...record, y, soil, container: 'planter' as const }))
-        .map(({ container: _drawnByTheBox, ...record }) => record);
+      /* A full planter, not a few tufts: a tight row down the middle and,
+         along both long edges, trailing plants leaning out over the rim. */
+      const length = reach * 2;
+      const across = alongX ? halfZ : halfX;
+      const step = 0.42;
+      const count = Math.max(2, Math.floor(length / step));
+      const border: PlantRecord[] = [];
+      for (const row of [-1, 0, 1] as const) {
+        const offset = row * Math.max(0, across - 0.22);
+        for (let k = 0; k < count; k += 1) {
+          const t = -reach + (k + 0.5 + (row === 0 ? 0 : 0.5 * (row + 1))) * (length / count);
+          if (t > reach) continue;
+          const at = alongX
+            ? { x: slot.x + t, z: slot.z + offset }
+            : { x: slot.x + offset, z: slot.z + t };
+          /* The middle row makes room for the feature plant. */
+          if (row === 0 && Math.abs(t) < 0.4) continue;
+          const id = `${slot.id}-u${row + 1}-${k}`;
+          const species = chooseSpecies(band, rooftop ? 'balcony' : 'verge', id, [
+            'grass',
+            'flowers',
+            'shrub',
+          ]);
+          if (species === null) continue;
+          const plant = fitContainer({
+            ...grow(id, species, { ...at, y }),
+            soil,
+            container: 'planter' as const,
+          });
+          const { container: _drawnByTheBox, ...record } = plant;
+          border.push(
+            row === 0
+              ? record
+              : {
+                  ...record,
+                  /* Trailing: tipped out over the rim, away from the middle. */
+                  lean: 0.5,
+                  leanToward: alongX
+                    ? row === 1
+                      ? 0
+                      : Math.PI
+                    : row === 1
+                      ? Math.PI / 2
+                      : -Math.PI / 2,
+                },
+          );
+        }
+      }
       return { plants: [...feature, ...border], lawns: [] };
     }
     case 'bed':

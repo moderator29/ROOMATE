@@ -35,7 +35,8 @@ const SQUARE_BOXES: readonly Bounds[] =
   MARKET_ROW_LAYOUT.square === null
     ? []
     : squareObjects(MARKET_ROW_LAYOUT.square)
-        .filter((object) => object.solid)
+        /* Trees block at the trunk, through the planting's own obstacles. */
+        .filter((object) => object.solid && object.kind !== 'park-tree')
         .map((object) => {
           const quarter = Math.round(object.rotation / 90) % 2 !== 0;
           const halfX = (quarter ? object.depth : object.width) / 2;

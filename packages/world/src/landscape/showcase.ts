@@ -25,7 +25,12 @@
  *   planting round the plunge pool at roof level, clear of the lift.
  */
 
-import type { ClimateBand, PlantingSetting, ShowcaseId } from '@roomate/content';
+import {
+  speciesOf,
+  type ClimateBand,
+  type PlantingSetting,
+  type ShowcaseId,
+} from '@roomate/content';
 import type { Bounds } from '../district/types.js';
 import { NO_KEEPOUTS } from './types.js';
 import type { Keepouts, LawnRecord, PlantRecord, PlantingContext, Point } from './types.js';
@@ -300,12 +305,47 @@ export function showcasePlanting(site: ShowcaseSite): ShowcasePlanting {
         plot.pool.sides,
         1.2,
       );
-      /* On a roof deck the pool's planting stands in planters on the deck. */
-      plants.push(
-        ...(y === 0
-          ? ring
-          : ring.map((p) => fitContainer({ ...p, y, container: 'planter' as const, soil: 0.55 }))),
-      );
+      /* On a roof deck the pool's planting stands in one long raised bed
+         per side of the pool, drawn once, the plants on its soil. */
+      if (y === 0) {
+        plants.push(...ring);
+      } else {
+        const bySide = new Map<string, PlantRecord[]>();
+        for (const p of ring) {
+          const side = plot.pool.sides.find((name) => p.id.includes(`-${name}`)) ?? 'minX';
+          bySide.set(side, [...(bySide.get(side) ?? []), p]);
+        }
+        for (const group of bySide.values()) {
+          const xs = group.map((p) => p.x);
+          const zs = group.map((p) => p.z);
+          const box = {
+            x: (Math.min(...xs) + Math.max(...xs)) / 2,
+            z: (Math.min(...zs) + Math.max(...zs)) / 2,
+            width: Math.max(...xs) - Math.min(...xs) + 1.1,
+            depth: Math.max(...zs) - Math.min(...zs) + 1.1,
+          };
+          /* The bed itself is a full planter (rows and trailing edges); the
+             corner palms stand in it on its soil. */
+          const bed = plantSlot(
+            'planter',
+            {
+              id: `${group[0]?.id ?? 'pool'}-bed`,
+              x: box.x,
+              z: box.z,
+              y,
+              width: box.width,
+              depth: box.depth,
+            },
+            band,
+          ).plants.filter(
+            (p) => speciesOf(p.species).form !== 'palm' || p.planterBox !== undefined,
+          );
+          plants.push(...bed);
+          for (const palm of group.filter((p) => speciesOf(p.species).form === 'palm')) {
+            plants.push({ ...palm, y, soil: 0.62 });
+          }
+        }
+      }
     }
     if (plot.greenWall !== undefined) {
       const run = plot.greenWall;

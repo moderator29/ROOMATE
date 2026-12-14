@@ -7,6 +7,21 @@
 
 import type { ClimateBand } from '@roomate/content';
 import {
+  BUNGALOW_COURT,
+  BUNGALOW_PAVILION,
+  BUNGALOW_SLAB,
+  DUPLEX_SPLIT,
+  DUPLEX_STACK,
+  TERN_HOUSE,
+} from '@roomate/content';
+import {
+  assembleBuilding,
+  plantAlong,
+  plantBuilding,
+  wallsOf,
+  vergeAlong,
+  type AssembledBuilding,
+  type BuildingPlacement,
   showcasePlanting,
   type Bounds,
   type Keepouts,
@@ -30,6 +45,8 @@ export interface Mass {
 }
 
 export interface HarnessScene {
+  /** Lane 10's real buildings, assembled, when the scene uses the kit. */
+  readonly kit?: readonly AssembledBuilding[];
   readonly masses: readonly Mass[];
   readonly water: readonly { readonly bounds: Bounds; readonly y: number }[];
   readonly lamps: readonly Point[];
@@ -619,13 +636,111 @@ export function penthouse(band: ClimateBand): HarnessScene {
     lawns: planted.lawns,
     cameras: {
       deck: { position: [-12, y + 1.9, -6], aim: [10, y + 1, 0] },
-      pool: { position: [-2, y + 2.6, 6], aim: [12, y, -8] },
+      pool: { position: [-4, y + 2.4, -1.5], aim: [12, y, -7] },
       high: { position: [-40, y + 22, -40], aim: [0, y, 0] },
     },
   };
 }
 
+/**
+ * Lane 10's real kit: the bungalow shells, two duplexes and Tern House on
+ * the kit's own street section, every planting slot they leave filled by
+ * `plantBuilding`, and the street trees and verge between their access
+ * mouths. Lobbies, lift landings, doors, drives and paths stay clear.
+ */
+export function kitStreet(band: ClimateBand): HarnessScene {
+  /* The kit's street: north building line at z 0, a 3 m pavement each side
+     of an 8 m carriageway, south building line at z 14. */
+  const NORTH = 0;
+  const SOUTH = 14;
+  const placements: BuildingPlacement[] = [
+    { id: 'b1', design: BUNGALOW_SLAB, x: -40, z: NORTH, facing: 0 },
+    { id: 'b2', design: BUNGALOW_PAVILION, x: -20, z: NORTH, facing: 0 },
+    { id: 'b3', design: BUNGALOW_COURT, x: 0, z: NORTH, facing: 0 },
+    { id: 'd1', design: DUPLEX_STACK, x: 20, z: NORTH, facing: 0 },
+    { id: 'd2', design: DUPLEX_SPLIT, x: 35, z: NORTH, facing: 0 },
+    { id: 'b4', design: BUNGALOW_COURT, x: -30, z: SOUTH, facing: 2 },
+    { id: 'b5', design: BUNGALOW_SLAB, x: -10, z: SOUTH, facing: 2 },
+    { id: 't1', design: TERN_HOUSE, x: 22, z: SOUTH, facing: 2 },
+  ];
+  const kit = placements.map((placement) => assembleBuilding(placement, 'near'));
+  const road = box(-80, 80, 3, 11);
+  const pavements = [box(-80, 80, 0, 3), box(-80, 80, 11, 14)];
+  const masses: Mass[] = [
+    mass(road, -0.02, 0, PALETTE.road),
+    ...pavements.map((p) => mass(p, -0.02, 0.12, PALETTE.paving)),
+    mass(box(-80, 80, 2.85, 3), -0.02, 0.14, PALETTE.kerb),
+    mass(box(-80, 80, 11, 11.15), -0.02, 0.14, PALETTE.kerb),
+  ];
+  /* Every building's access mouth and door, so street trees keep off them. */
+  const street: Keepouts = {
+    roads: [road],
+    footprints: kit.flatMap((b) => wallsOf(b)),
+    doors: kit.flatMap((b) => b.doors.map((d) => ({ x: d.x, z: d.z }))),
+    openings: kit.flatMap((b) =>
+      b.access.map((a) =>
+        box(
+          a.x - a.width / 2 - 0.4,
+          a.x + a.width / 2 + 0.4,
+          Math.min(a.z, a.z < 7 ? 3 : 11),
+          Math.max(a.z, a.z < 7 ? 3 : 11),
+        ),
+      ),
+    ),
+  };
+  const plants: PlantRecord[] = [];
+  const lawns: LawnRecord[] = [];
+  for (const building of kit) {
+    const planted = plantBuilding(building, band, street);
+    plants.push(...planted.plants);
+    lawns.push(...planted.lawns);
+  }
+  for (const [id, z] of [
+    ['kerb-n', 2.2],
+    ['kerb-s', 11.8],
+  ] as const) {
+    plants.push(
+      ...plantAlong(
+        { id, band, setting: 'residential', keepouts: street },
+        { x: -76, z },
+        { x: 76, z },
+        { spacing: 10 },
+      ),
+    );
+    plants.push(
+      ...vergeAlong(
+        { id: `${id}-bed`, band, setting: 'verge', keepouts: street },
+        { x: -76, z },
+        { x: 76, z },
+        0.7,
+      ).filter(
+        (low) =>
+          !plants.some(
+            (tree) => tree.height > 3 && Math.hypot(tree.x - low.x, tree.z - low.z) < 1.8,
+          ),
+      ),
+    );
+  }
+  const lamps: Point[] = [];
+  for (let x = -78; x <= 78; x += 26) lamps.push({ x, z: 2.6 }, { x: x + 13, z: 11.4 });
+  return {
+    kit,
+    masses,
+    water: [],
+    lamps,
+    plants,
+    lawns,
+    cameras: {
+      street: { position: [-58, 3.4, 7], aim: [-20, 2.2, 0] },
+      bungalow: { position: [-28, 2.4, 8.5], aim: [-18, 2, -6] },
+      tern: { position: [4, 2.2, 6], aim: [22, 6, 20] },
+      high: { position: [-60, 30, 40], aim: [0, 0, 5] },
+    },
+  };
+}
+
 export const SCENES = {
+  kit: kitStreet,
   larkhill,
   compound,
   'high-rise': highRise,

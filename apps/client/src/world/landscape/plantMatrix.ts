@@ -7,6 +7,17 @@ import { Color, Matrix4, Quaternion, Vector3 } from 'three';
 import { isLinear, speciesOf, type PlantLod } from '@roomate/content';
 import type { PlantRecord } from '@roomate/world';
 
+/** A stable coin toss from an id: the same module flips the same way on every device. */
+function hashBit(id: string, salt: number): boolean {
+  let h = 2_166_136_261 ^ salt;
+  for (let i = 0; i < id.length; i += 1) {
+    h ^= id.charCodeAt(i);
+    h = Math.imul(h, 16_777_619);
+  }
+  h ^= h >>> 13;
+  return (h & 1) === 1;
+}
+
 export type PlantTier = 'near' | 'mid' | 'far' | 'hidden';
 
 /** The tier for a distance, by the species' own ladder. */
@@ -49,7 +60,11 @@ export function plantMatrix(
   position.set(record.x, plantBaseY(record), record.z);
   if (linear) {
     /* A whisker over the module's length, so neighbours meet without a seam. */
-    size.set((record.length ?? 1) * 1.04, record.height, record.spread);
+    /* Each module mirrored its own way along and across, so a long hedge
+       never shows the same arrangement of leaf cards twice in a row. */
+    const flipAlong = hashBit(record.id, 1) ? -1 : 1;
+    const flipAcross = hashBit(record.id, 2) ? -1 : 1;
+    size.set((record.length ?? 1) * 1.04 * flipAlong, record.height, record.spread * flipAcross);
   } else {
     const across = record.spread / built.spread;
     size.set(across, record.height / built.height, across);

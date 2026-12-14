@@ -39,16 +39,20 @@ Owner: Lane 28. Design: `docs/design/LANDSCAPE.md`. Folders: `packages/content/s
 2. [ ] Larkhill and the showcase homes' planting (bungalows, duplex estate, compound,
        high-rise, penthouse) through `plantSlot` and the rules — **Not started** (Lane 28, waits on
        Lane 10's and Lane 26's footprints; the harness street proves the calls today).
-3. [ ] Every district's planting: Market Row (done), Old Lanes, Hillcrest, Tower Quay,
-       Lampside, The Green, Saltmere, Whitepine — **In progress** (Lane 28; each needs Lane 2's layout).
+3. [~] Every district's planting: Market Row (done, with Fairlight Square's trees now from the
+   library), Old Lanes, Hillcrest, Tower Quay,
+   Lampside, The Green, Saltmere, Whitepine — **In progress** (Lane 28; each needs Lane 2's layout).
 4. [ ] Parks with benches, paths and lawns (Fairlight Square first, then The Green) —
        **Not started** (Lane 28).
 5. [~] Roof and podium planting: tower roofs, podiums, roof gardens; never blocking a lift
    lobby, an entrance or a road (doors and lobbies passed as keepouts) — **Not started**
    (Lane 28, `plantSlot('roof-park')` ready; with Lanes 10 and 31). **In progress**: the
    seam with Lane 10's kit (`keepoutsOfBuilding`, `plantBuilding`, lobbies and lift landings
-   kept clear) is **Tested** in `buildingSeam.test.ts`; wiring it to Tern House waits on the
-   kit (a8fc0abd) reaching this branch.
+   kept clear) is **Tested** in `buildingSeam.test.ts`, and Lane 10's real Tern House,
+   bungalow shells and duplexes are planted through it in `/landscape.html?scene=kit`
+   (`docs/screens/lane28/kit/`). The kit still draws its own stand-in hedges and blob trees
+   in the game; Lane 10 should stop emitting them once `plantBuilding` is wired where the
+   kit is placed — **Needs improvement**, owner Lane 10 with Lane 28.
 6. [ ] Pool planting for Lanes 26 and 27 — **Implemented** as `poolPlanting`; placed in
        their homes and resorts when they land (Lane 28).
 7. [ ] Seasonal variants: autumn colour, winter snow on conifers and bare crowns, the warm
@@ -67,13 +71,13 @@ Owner: Lane 28. Design: `docs/design/LANDSCAPE.md`. Folders: `packages/content/s
 - [x] Gate notes: blossom as accents, softer and varied leaf clusters, mown lawns with
       edging, canopy in the game's own camera (street trees slide off doors), round shrubs,
       container-sized plants — **Implemented** (Lane 28).
-- [ ] **Needs improvement** — long deck planters read thin: denser underplanting and
-      trailing plants over the edge. Owner: Lane 28.
+- [x] Long deck planters full (three rows, edge rows trailing over the rim), roof pool beds one
+      planter per side, hedge modules mirrored to break the card grid — **Tested** (Lane 28).
 - [ ] Wind from Lane 2's `windMps` and bearing when the weather sim exports them — **Blocked**
       on Lane 2 (`windFromSpeed` and the `wind`/`windBearing` props are ready).
-- [ ] **Needs improvement** — Fairlight Square's `park-tree` and the `potted-tree` prop
-      (`apps/client/src/scene/props/kinds/park.ts`, `recreation.ts`, `content/city/square.ts`)
-      are still sphere-blob crowns. Owner: Lane 28 (move the square's planting onto `Planting`).
+- [x] Fairlight Square's `park-tree` points grown by the library, blobs no longer drawn, trunks
+      collide — **Tested** (Lane 28). The `potted-tree` prop indoors is still a blob —
+      **Needs improvement**, owner Lane 28 with Lane 7.
 - [ ] **Needs improvement** — the interior surround's street trees (`content/building/surround.ts`
       `tree`, `apps/client/src/scene/surround.ts`) are box-and-blob. Owner: Lane 28 with Lane 7.
 - [ ] **Needs improvement** — `OutdoorLight` attaches its `<color attach="background">` and fog

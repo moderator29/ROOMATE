@@ -5,7 +5,7 @@
  * in the game: it is where the library is shot beside the references, by
  * day and by night, in each climate band.
  *
- * `?scene=larkhill|compound|high-rise|penthouse`,
+ * `?scene=kit|larkhill|compound|high-rise|penthouse` (kit: Lane 10's real buildings),
  * `?band=temperate|warm-coast|snowy-north`, `?hour=13`,
  * `?weather=bright|overcast|rain`, `?cam=` one of the scene's cameras.
  */
@@ -18,6 +18,7 @@ import { OutdoorLight, outdoorSky } from '../../OutdoorLight.tsx';
 import { Lawns } from '../Lawns.tsx';
 import { Planting } from '../Planting.tsx';
 import { registerPerf } from './perf.ts';
+import { KitBuildings } from './KitBuildings.tsx';
 import { SCENES, type Mass, type SceneId } from './scenes.ts';
 import '../../preview/preview.css';
 
@@ -101,6 +102,9 @@ export function LandscapePreview(): React.JSX.Element {
           <planeGeometry args={[1200, 1200]} />
           <meshLambertMaterial color="#6f8a55" />
         </mesh>
+        {scene.kit === undefined ? null : (
+          <KitBuildings buildings={scene.kit} night={night ? 1 : 0} />
+        )}
         {scene.masses.map((mass, i) => (
           <Block key={i} mass={mass} night={night} />
         ))}

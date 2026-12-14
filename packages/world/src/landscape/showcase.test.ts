@@ -175,7 +175,9 @@ describe('the showcase homes, planted', () => {
       expect(Math.hypot(p.x - lift.x, p.z - lift.z), p.id).toBeGreaterThan(2);
     }
     expect(plants.filter((p) => p.planterBox !== undefined).length).toBeGreaterThanOrEqual(4);
-    const deckBoxes = plants.flatMap((p) => (p.planterBox === undefined ? [] : [p.planterBox.x]));
+    const deckBoxes = plants.flatMap((p) =>
+      p.planterBox === undefined || !p.id.includes('-deck') ? [] : [p.planterBox.x],
+    );
     const gaps = deckBoxes.slice(1).map((x, i) => x - (deckBoxes[i] ?? 0));
     for (const gap of gaps) expect(gap).toBeCloseTo(gaps[0] ?? 0, 5);
   });

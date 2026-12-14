@@ -1,0 +1,2470 @@
+{
+  "lane": "lane-33",
+  "assets": [
+    {
+      "id": "ph-outdoor-table-chair-set-01",
+      "name": "Outdoor Table Chair Set 01",
+      "category": "Commercial environments",
+      "subcategory": "Cafes",
+      "source": {
+        "site": "Poly Haven",
+        "url": "https://polyhaven.com/a/outdoor_table_chair_set_01",
+        "creator": "James Ray Cock",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://polyhaven.com/license"
+      },
+      "technical": {
+        "formats": ["gltf", "blend", "fbx", "usd"],
+        "triangles": 9828,
+        "vertices": 12434,
+        "materials": 2,
+        "textures": "PBR maps (base colour, normal, roughness/metal); 1K WebP in the preview file, up to 4096 px at the source",
+        "textureFiles": [
+          {
+            "name": "outdoor_table_chair_set_01_chair_nor_gl",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 8248
+          },
+          {
+            "name": "outdoor_table_chair_set_01_chair_diff",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 58490
+          },
+          {
+            "name": "outdoor_table_chair_set_01_chair_metal-outdoor_table_chair_set_01_chair_rough",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 76802
+          },
+          {
+            "name": "outdoor_table_chair_set_01_table_nor_gl",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 7694
+          },
+          {
+            "name": "outdoor_table_chair_set_01_table_diff",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 58828
+          },
+          {
+            "name": "outdoor_table_chair_set_01_table_metal-outdoor_table_chair_set_01_table_rough",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 84514
+          }
+        ],
+        "scale": "real-world metres, Y up",
+        "sizeMetres": [0.742, 0.859, 1.717],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 1242380
+      },
+      "intendedUse": "Pavement seating outside cafes, bakeries and juice bars; balconies",
+      "replaces": "The box tables and chairs in apps/client/src/scene/props/kinds/cafe.ts",
+      "qualityNotes": "Folding bistro table with two slatted chairs, pale timber on thin steel. Light, pretty and instantly reads as a cafe terrace. 9,828 triangles for the set of three.",
+      "previews": [
+        "assets/gallery/candidates/ph-outdoor-table-chair-set-01/preview/three-quarter.webp",
+        "assets/gallery/candidates/ph-outdoor-table-chair-set-01/preview/close.webp",
+        "assets/gallery/candidates/ph-outdoor-table-chair-set-01/preview/front.webp",
+        "assets/gallery/candidates/ph-outdoor-table-chair-set-01/preview/side.webp",
+        "assets/gallery/candidates/ph-outdoor-table-chair-set-01/preview/top.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/ph-outdoor-table-chair-set-01/ph-outdoor-table-chair-set-01.glb",
+      "status": "shortlisted",
+      "note": "Shortlisted by Lane 33 after looking at five rendered views."
+    },
+    {
+      "id": "ph-standing-chalkboard-01",
+      "name": "Standing Chalkboard 01",
+      "category": "Commercial environments",
+      "subcategory": "Cafes",
+      "source": {
+        "site": "Poly Haven",
+        "url": "https://polyhaven.com/a/standing_chalkboard_01",
+        "creator": "ParzivalCG",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://polyhaven.com/license"
+      },
+      "technical": {
+        "formats": ["gltf", "blend", "fbx", "usd"],
+        "triangles": 2372,
+        "vertices": 2684,
+        "materials": 2,
+        "textures": "PBR maps (base colour, normal, roughness/metal); 1K WebP in the preview file, up to 4096 px at the source",
+        "textureFiles": [
+          {
+            "name": "standing_chalkboard_01_frame_nor_gl",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 37874
+          },
+          {
+            "name": "standing_chalkboard_01_frame_diff",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 53482
+          },
+          {
+            "name": "standing_chalkboard_01_frame_metal-standing_chalkboard_01_frame_rough",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 71266
+          },
+          {
+            "name": "standing_chalkboard_01_board_nor_gl",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 20584
+          },
+          {
+            "name": "standing_chalkboard_01_board_diff",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 8258
+          },
+          {
+            "name": "standing_chalkboard_01_board_metal-standing_chalkboard_01_board_rough",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 32652
+          }
+        ],
+        "scale": "real-world metres, Y up",
+        "sizeMetres": [0.92, 1.509, 0.759],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 2617256
+      },
+      "intendedUse": "A-board outside cafes and restaurants; the menu is drawn by the game, so no baked text",
+      "replaces": "The flat sign panels on shopfronts (quality-gap review, \"shopfronts are coloured panels\")",
+      "qualityNotes": "Timber A-frame chalkboard with a clean blank slate. 2,372 triangles. Blank, so each business can have its own chalk menu.",
+      "previews": [
+        "assets/gallery/candidates/ph-standing-chalkboard-01/preview/three-quarter.webp",
+        "assets/gallery/candidates/ph-standing-chalkboard-01/preview/close.webp",
+        "assets/gallery/candidates/ph-standing-chalkboard-01/preview/front.webp",
+        "assets/gallery/candidates/ph-standing-chalkboard-01/preview/side.webp",
+        "assets/gallery/candidates/ph-standing-chalkboard-01/preview/top.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/ph-standing-chalkboard-01/ph-standing-chalkboard-01.glb",
+      "status": "shortlisted",
+      "note": "Shortlisted by Lane 33 after looking at five rendered views."
+    },
+    {
+      "id": "ph-wooden-picnic-table",
+      "name": "Wooden Picnic Table",
+      "category": "Nature and destinations",
+      "subcategory": "Parks",
+      "source": {
+        "site": "Poly Haven",
+        "url": "https://polyhaven.com/a/wooden_picnic_table",
+        "creator": "Ulan Cabanilla",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://polyhaven.com/license"
+      },
+      "technical": {
+        "formats": ["gltf", "blend", "fbx", "usd"],
+        "triangles": 10210,
+        "vertices": 6808,
+        "materials": 2,
+        "textures": "PBR maps (base colour, normal, roughness/metal); 1K WebP in the preview file, up to 4096 px at the source",
+        "textureFiles": [
+          {
+            "name": "wooden_picnic_table_bottom_nor_gl",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 27634
+          },
+          {
+            "name": "wooden_picnic_table_bottom_diff",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 93722
+          },
+          {
+            "name": "wooden_picnic_table_bottom_metal-wooden_picnic_table_bottom_rough",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 78950
+          },
+          {
+            "name": "wooden_picnic_table_top_nor_gl",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 31326
+          },
+          {
+            "name": "wooden_picnic_table_top_diff",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 110000
+          },
+          {
+            "name": "wooden_picnic_table_top_metal-wooden_picnic_table_top_rough",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 85746
+          }
+        ],
+        "scale": "real-world metres, Y up",
+        "sizeMetres": [2.241, 0.746, 3.022],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 4308296
+      },
+      "intendedUse": "Picnic tables in parks, the beach and camp sites",
+      "replaces": "Park benches and tables in apps/client/src/scene/props/kinds/park.ts",
+      "qualityNotes": "Classic timber picnic table with attached benches, weathered but sound. 10,210 triangles: simplify to about 3,000.",
+      "previews": [
+        "assets/gallery/candidates/ph-wooden-picnic-table/preview/three-quarter.webp",
+        "assets/gallery/candidates/ph-wooden-picnic-table/preview/close.webp",
+        "assets/gallery/candidates/ph-wooden-picnic-table/preview/front.webp",
+        "assets/gallery/candidates/ph-wooden-picnic-table/preview/side.webp",
+        "assets/gallery/candidates/ph-wooden-picnic-table/preview/top.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/ph-wooden-picnic-table/ph-wooden-picnic-table.glb",
+      "status": "shortlisted",
+      "note": "Shortlisted by Lane 33 after looking at five rendered views."
+    },
+    {
+      "id": "ph-coffeecart-01",
+      "name": "Coffee Cart 01",
+      "category": "Commercial environments",
+      "subcategory": "Cafes",
+      "source": {
+        "site": "Poly Haven",
+        "url": "https://polyhaven.com/a/CoffeeCart_01",
+        "creator": "Joe Seabuhr",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://polyhaven.com/license"
+      },
+      "technical": {
+        "formats": ["gltf", "blend", "fbx", "usd"],
+        "triangles": 27659,
+        "vertices": 21867,
+        "materials": 3,
+        "textures": "PBR maps (base colour, normal, roughness/metal); 1K WebP in the preview file, up to 4096 px at the source",
+        "textureFiles": [
+          {
+            "name": "CoffeeCart_01_cart_nor_gl",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 56340
+          },
+          {
+            "name": "CoffeeCart_01_cart_diff",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 40968
+          },
+          {
+            "name": "CoffeeCart_01_cart_metallic-CoffeeCart_01_cart_roughness",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 58688
+          },
+          {
+            "name": "CoffeeCart_01_props_nor_gl",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 65066
+          },
+          {
+            "name": "CoffeeCart_01_props_diff",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 73594
+          },
+          {
+            "name": "CoffeeCart_01_props_metallic-CoffeeCart_01_props_roughness",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 92838
+          }
+        ],
+        "scale": "real-world metres, Y up",
+        "sizeMetres": [2.168, 1.718, 1.073],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 1835504
+      },
+      "intendedUse": "Street coffee cart",
+      "replaces": null,
+      "qualityNotes": "Steel catering trolley with two filter-coffee machines, jugs, cups and tins. Richly detailed (27,659 triangles), but it is an office coffee station, not a street vendor cart, and the tins carry printed labels that must be checked for real brands. Not shortlisted.",
+      "previews": [
+        "assets/gallery/candidates/ph-coffeecart-01/preview/three-quarter.webp",
+        "assets/gallery/candidates/ph-coffeecart-01/preview/close.webp",
+        "assets/gallery/candidates/ph-coffeecart-01/preview/front.webp",
+        "assets/gallery/candidates/ph-coffeecart-01/preview/side.webp",
+        "assets/gallery/candidates/ph-coffeecart-01/preview/top.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/ph-coffeecart-01/ph-coffeecart-01.glb",
+      "status": "discovered",
+      "note": "Recorded by Lane 33; see qualityNotes for why it is not shortlisted."
+    },
+    {
+      "id": "ph-cashregister-01",
+      "name": "Cash Register 01",
+      "category": "Commercial environments",
+      "subcategory": "Shops",
+      "source": {
+        "site": "Poly Haven",
+        "url": "https://polyhaven.com/a/CashRegister_01",
+        "creator": "Joe Seabuhr",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://polyhaven.com/license"
+      },
+      "technical": {
+        "formats": ["gltf", "blend", "fbx", "usd"],
+        "triangles": 9927,
+        "vertices": 9276,
+        "materials": 2,
+        "textures": "PBR maps (base colour, normal, roughness/metal); 1K WebP in the preview file, up to 8192 px at the source",
+        "textureFiles": [
+          {
+            "name": "CashRegister_01_nor_gl",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 63874
+          },
+          {
+            "name": "CashRegister_01_diff",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 54522
+          },
+          {
+            "name": "CashRegister_01_metallic-CashRegister_01_roughness",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 95540
+          },
+          {
+            "name": "CashRegister_01_glass_diff-CashRegister_01_glass_opacity",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 27588
+          },
+          {
+            "name": "CashRegister_01_glass_metallic-CashRegister_01_glass_roughness",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 15792
+          }
+        ],
+        "scale": "real-world metres, Y up",
+        "sizeMetres": [0.6, 0.621, 0.624],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 1039472
+      },
+      "intendedUse": "Till for a retro diner or an antique shop",
+      "replaces": null,
+      "qualityNotes": "1950s mechanical cash register with an open drawer. Charming, 9,927 triangles, but period, and it has lettering on the top sign and drawer. Shops in the game are modern. Not shortlisted.",
+      "previews": [
+        "assets/gallery/candidates/ph-cashregister-01/preview/three-quarter.webp",
+        "assets/gallery/candidates/ph-cashregister-01/preview/close.webp",
+        "assets/gallery/candidates/ph-cashregister-01/preview/front.webp",
+        "assets/gallery/candidates/ph-cashregister-01/preview/side.webp",
+        "assets/gallery/candidates/ph-cashregister-01/preview/top.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/ph-cashregister-01/ph-cashregister-01.glb",
+      "status": "discovered",
+      "note": "Recorded by Lane 33; see qualityNotes for why it is not shortlisted."
+    },
+    {
+      "id": "ph-barbershopchair-01",
+      "name": "Barber Shop Chair 01",
+      "category": "Commercial environments",
+      "subcategory": "Barbershops",
+      "source": {
+        "site": "Poly Haven",
+        "url": "https://polyhaven.com/a/BarberShopChair_01",
+        "creator": "Fernando Quinn",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://polyhaven.com/license"
+      },
+      "technical": {
+        "formats": ["gltf", "blend", "fbx", "usd"],
+        "triangles": 4280,
+        "vertices": 7587,
+        "materials": 1,
+        "textures": "PBR maps (base colour, normal, roughness/metal); 1K WebP in the preview file, up to 8192 px at the source",
+        "textureFiles": [
+          {
+            "name": "BarberShopChair_01_nor_gl",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 122924
+          },
+          {
+            "name": "BarberShopChair_01_diff",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 90450
+          },
+          {
+            "name": "BarberShopChair_01_arm.png",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 110972
+          }
+        ],
+        "scale": "real-world metres, Y up",
+        "sizeMetres": [0.757, 1.489, 1.328],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 879179
+      },
+      "intendedUse": "Barber chair",
+      "replaces": null,
+      "qualityNotes": "Antique barber chair in black buttoned leather with gilt ironwork. A showpiece at 4,280 triangles, but ornate Victorian; a modern barbershop wants a plain hydraulic chair. Keep in mind for a heritage barber. Not shortlisted.",
+      "previews": [
+        "assets/gallery/candidates/ph-barbershopchair-01/preview/three-quarter.webp",
+        "assets/gallery/candidates/ph-barbershopchair-01/preview/close.webp",
+        "assets/gallery/candidates/ph-barbershopchair-01/preview/front.webp",
+        "assets/gallery/candidates/ph-barbershopchair-01/preview/side.webp",
+        "assets/gallery/candidates/ph-barbershopchair-01/preview/top.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/ph-barbershopchair-01/ph-barbershopchair-01.glb",
+      "status": "discovered",
+      "note": "Recorded by Lane 33; see qualityNotes for why it is not shortlisted."
+    },
+    {
+      "id": "ph-planter-box-01",
+      "name": "Planter Box 01",
+      "category": "Streets and infrastructure",
+      "subcategory": "Street furniture",
+      "source": {
+        "site": "Poly Haven",
+        "url": "https://polyhaven.com/a/planter_box_01",
+        "creator": "James Ray Cock",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://polyhaven.com/license"
+      },
+      "technical": {
+        "formats": ["gltf", "blend", "fbx", "usd"],
+        "triangles": 8094,
+        "vertices": 6313,
+        "materials": 1,
+        "textures": "PBR maps (base colour, normal, roughness/metal); 1K WebP in the preview file, up to 8192 px at the source",
+        "textureFiles": [
+          {
+            "name": "planter_box_01_nor_gl",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 91984
+          },
+          {
+            "name": "planter_box_01_diff",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 93186
+          },
+          {
+            "name": "planter_box_01_metal-planter_box_01_rough",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 102120
+          }
+        ],
+        "scale": "real-world metres, Y up",
+        "sizeMetres": [0.913, 0.425, 0.414],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 2339417
+      },
+      "intendedUse": "Rustic planters for allotments and farm stalls",
+      "replaces": null,
+      "qualityNotes": "Rough-sawn timber trough with a liner, empty. Rustic; the street planter slot (W-03) wants a clean rendered or steel planter. Not shortlisted.",
+      "previews": [
+        "assets/gallery/candidates/ph-planter-box-01/preview/three-quarter.webp",
+        "assets/gallery/candidates/ph-planter-box-01/preview/close.webp",
+        "assets/gallery/candidates/ph-planter-box-01/preview/front.webp",
+        "assets/gallery/candidates/ph-planter-box-01/preview/side.webp",
+        "assets/gallery/candidates/ph-planter-box-01/preview/top.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/ph-planter-box-01/ph-planter-box-01.glb",
+      "status": "discovered",
+      "note": "Recorded by Lane 33; see qualityNotes for why it is not shortlisted."
+    },
+    {
+      "id": "kk-city-building-a",
+      "name": "Shop building A",
+      "category": "Commercial environments",
+      "subcategory": "Shops",
+      "source": {
+        "site": "KayKit (GitHub)",
+        "url": "https://github.com/KayKit-Game-Assets/KayKit-City-Builder-Bits-1.0/blob/main/addons/kaykit_city_builder_bits/Assets/gltf/building_A.gltf",
+        "creator": "Kay Lousberg",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://github.com/KayKit-Game-Assets/KayKit-City-Builder-Bits-1.0/blob/main/LICENSE.txt"
+      },
+      "technical": {
+        "formats": ["gltf", "fbx", "obj"],
+        "triangles": 828,
+        "vertices": 1392,
+        "materials": 1,
+        "textures": "one shared 1024 px gradient atlas for the whole pack",
+        "textureFiles": [
+          {
+            "name": "citybits_texture",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 7894
+          }
+        ],
+        "scale": "pack units, not metres: must be rescaled (see sizeMetres, which is in pack units)",
+        "sizeMetres": [2, 1.65, 2],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 58816
+      },
+      "intendedUse": "Toy-scale corner shop",
+      "replaces": "The hipped-roof block buildings (quality gap 2)",
+      "qualityNotes": "828 triangles. A board-game building: flat colours, painted-on windows, no depth in the facade, no interior. It is the same toy-block look the quality-gap review marks as the problem, so it cannot be the replacement. Useful only as distant filler on the lowest device tier.",
+      "previews": [
+        "assets/gallery/candidates/kk-city-building-a/preview/three-quarter.webp",
+        "assets/gallery/candidates/kk-city-building-a/preview/close.webp",
+        "assets/gallery/candidates/kk-city-building-a/preview/front.webp",
+        "assets/gallery/candidates/kk-city-building-a/preview/side.webp",
+        "assets/gallery/candidates/kk-city-building-a/preview/top.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/kk-city-building-a/kk-city-building-a.glb",
+      "status": "discovered",
+      "note": "Recorded, not shortlisted: clean and consistent, but toy-like next to the ruled high-gen references."
+    },
+    {
+      "id": "kk-city-building-b",
+      "name": "Building B",
+      "category": "Residential architecture",
+      "subcategory": "Apartment buildings",
+      "source": {
+        "site": "KayKit (GitHub)",
+        "url": "https://github.com/KayKit-Game-Assets/KayKit-City-Builder-Bits-1.0/blob/main/addons/kaykit_city_builder_bits/Assets/gltf/building_B.gltf",
+        "creator": "Kay Lousberg",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://github.com/KayKit-Game-Assets/KayKit-City-Builder-Bits-1.0/blob/main/LICENSE.txt"
+      },
+      "technical": {
+        "formats": ["gltf", "fbx", "obj"],
+        "triangles": 1082,
+        "vertices": 1843,
+        "materials": 1,
+        "textures": "one shared 1024 px gradient atlas for the whole pack",
+        "textureFiles": [
+          {
+            "name": "citybits_texture",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 7894
+          }
+        ],
+        "scale": "pack units, not metres: must be rescaled (see sizeMetres, which is in pack units)",
+        "sizeMetres": [2, 1.65, 2],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 74776
+      },
+      "intendedUse": "Toy-scale two-storey block",
+      "replaces": "The hipped-roof block buildings (quality gap 2)",
+      "qualityNotes": "1,082 triangles. A board-game building: flat colours, painted-on windows, no depth in the facade, no interior. It is the same toy-block look the quality-gap review marks as the problem, so it cannot be the replacement. Useful only as distant filler on the lowest device tier.",
+      "previews": [
+        "assets/gallery/candidates/kk-city-building-b/preview/three-quarter.webp",
+        "assets/gallery/candidates/kk-city-building-b/preview/close.webp",
+        "assets/gallery/candidates/kk-city-building-b/preview/front.webp",
+        "assets/gallery/candidates/kk-city-building-b/preview/side.webp",
+        "assets/gallery/candidates/kk-city-building-b/preview/top.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/kk-city-building-b/kk-city-building-b.glb",
+      "status": "discovered",
+      "note": "Recorded, not shortlisted: clean and consistent, but toy-like next to the ruled high-gen references."
+    },
+    {
+      "id": "kk-city-building-c",
+      "name": "Building C",
+      "category": "Residential architecture",
+      "subcategory": "Apartment buildings",
+      "source": {
+        "site": "KayKit (GitHub)",
+        "url": "https://github.com/KayKit-Game-Assets/KayKit-City-Builder-Bits-1.0/blob/main/addons/kaykit_city_builder_bits/Assets/gltf/building_C.gltf",
+        "creator": "Kay Lousberg",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://github.com/KayKit-Game-Assets/KayKit-City-Builder-Bits-1.0/blob/main/LICENSE.txt"
+      },
+      "technical": {
+        "formats": ["gltf", "fbx", "obj"],
+        "triangles": 1020,
+        "vertices": 1731,
+        "materials": 1,
+        "textures": "one shared 1024 px gradient atlas for the whole pack",
+        "textureFiles": [
+          {
+            "name": "citybits_texture",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 7894
+          }
+        ],
+        "scale": "pack units, not metres: must be rescaled (see sizeMetres, which is in pack units)",
+        "sizeMetres": [2, 2.977, 2],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 70816
+      },
+      "intendedUse": "Toy-scale three-storey block",
+      "replaces": "The hipped-roof block buildings (quality gap 2)",
+      "qualityNotes": "1,020 triangles. A board-game building: flat colours, painted-on windows, no depth in the facade, no interior. It is the same toy-block look the quality-gap review marks as the problem, so it cannot be the replacement. Useful only as distant filler on the lowest device tier.",
+      "previews": [
+        "assets/gallery/candidates/kk-city-building-c/preview/three-quarter.webp",
+        "assets/gallery/candidates/kk-city-building-c/preview/close.webp",
+        "assets/gallery/candidates/kk-city-building-c/preview/front.webp",
+        "assets/gallery/candidates/kk-city-building-c/preview/side.webp",
+        "assets/gallery/candidates/kk-city-building-c/preview/top.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/kk-city-building-c/kk-city-building-c.glb",
+      "status": "discovered",
+      "note": "Recorded, not shortlisted: clean and consistent, but toy-like next to the ruled high-gen references."
+    },
+    {
+      "id": "kk-city-building-d",
+      "name": "Building D",
+      "category": "Residential architecture",
+      "subcategory": "Apartment buildings",
+      "source": {
+        "site": "KayKit (GitHub)",
+        "url": "https://github.com/KayKit-Game-Assets/KayKit-City-Builder-Bits-1.0/blob/main/addons/kaykit_city_builder_bits/Assets/gltf/building_D.gltf",
+        "creator": "Kay Lousberg",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://github.com/KayKit-Game-Assets/KayKit-City-Builder-Bits-1.0/blob/main/LICENSE.txt"
+      },
+      "technical": {
+        "formats": ["gltf", "fbx", "obj"],
+        "triangles": 1118,
+        "vertices": 1972,
+        "materials": 1,
+        "textures": "one shared 1024 px gradient atlas for the whole pack",
+        "textureFiles": [
+          {
+            "name": "citybits_texture",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 7894
+          }
+        ],
+        "scale": "pack units, not metres: must be rescaled (see sizeMetres, which is in pack units)",
+        "sizeMetres": [2, 2.97, 2.02],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 79136
+      },
+      "intendedUse": "Toy-scale three-storey block",
+      "replaces": "The hipped-roof block buildings (quality gap 2)",
+      "qualityNotes": "1,118 triangles. A board-game building: flat colours, painted-on windows, no depth in the facade, no interior. It is the same toy-block look the quality-gap review marks as the problem, so it cannot be the replacement. Useful only as distant filler on the lowest device tier.",
+      "previews": [
+        "assets/gallery/candidates/kk-city-building-d/preview/three-quarter.webp",
+        "assets/gallery/candidates/kk-city-building-d/preview/close.webp",
+        "assets/gallery/candidates/kk-city-building-d/preview/front.webp",
+        "assets/gallery/candidates/kk-city-building-d/preview/side.webp",
+        "assets/gallery/candidates/kk-city-building-d/preview/top.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/kk-city-building-d/kk-city-building-d.glb",
+      "status": "discovered",
+      "note": "Recorded, not shortlisted: clean and consistent, but toy-like next to the ruled high-gen references."
+    },
+    {
+      "id": "kk-city-building-e",
+      "name": "Shop building E",
+      "category": "Commercial environments",
+      "subcategory": "Shops",
+      "source": {
+        "site": "KayKit (GitHub)",
+        "url": "https://github.com/KayKit-Game-Assets/KayKit-City-Builder-Bits-1.0/blob/main/addons/kaykit_city_builder_bits/Assets/gltf/building_E.gltf",
+        "creator": "Kay Lousberg",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://github.com/KayKit-Game-Assets/KayKit-City-Builder-Bits-1.0/blob/main/LICENSE.txt"
+      },
+      "technical": {
+        "formats": ["gltf", "fbx", "obj"],
+        "triangles": 1356,
+        "vertices": 2397,
+        "materials": 1,
+        "textures": "one shared 1024 px gradient atlas for the whole pack",
+        "textureFiles": [
+          {
+            "name": "citybits_texture",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 7894
+          }
+        ],
+        "scale": "pack units, not metres: must be rescaled (see sizeMetres, which is in pack units)",
+        "sizeMetres": [2.007, 2.35, 2],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 94180
+      },
+      "intendedUse": "Toy-scale shop with flats above",
+      "replaces": "The hipped-roof block buildings (quality gap 2)",
+      "qualityNotes": "1,356 triangles. A board-game building: flat colours, painted-on windows, no depth in the facade, no interior. It is the same toy-block look the quality-gap review marks as the problem, so it cannot be the replacement. Useful only as distant filler on the lowest device tier.",
+      "previews": [
+        "assets/gallery/candidates/kk-city-building-e/preview/three-quarter.webp",
+        "assets/gallery/candidates/kk-city-building-e/preview/close.webp",
+        "assets/gallery/candidates/kk-city-building-e/preview/front.webp",
+        "assets/gallery/candidates/kk-city-building-e/preview/side.webp",
+        "assets/gallery/candidates/kk-city-building-e/preview/top.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/kk-city-building-e/kk-city-building-e.glb",
+      "status": "discovered",
+      "note": "Recorded, not shortlisted: clean and consistent, but toy-like next to the ruled high-gen references."
+    },
+    {
+      "id": "kk-city-building-f",
+      "name": "Building F",
+      "category": "Residential architecture",
+      "subcategory": "Apartment buildings",
+      "source": {
+        "site": "KayKit (GitHub)",
+        "url": "https://github.com/KayKit-Game-Assets/KayKit-City-Builder-Bits-1.0/blob/main/addons/kaykit_city_builder_bits/Assets/gltf/building_F.gltf",
+        "creator": "Kay Lousberg",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://github.com/KayKit-Game-Assets/KayKit-City-Builder-Bits-1.0/blob/main/LICENSE.txt"
+      },
+      "technical": {
+        "formats": ["gltf", "fbx", "obj"],
+        "triangles": 1389,
+        "vertices": 2373,
+        "materials": 1,
+        "textures": "one shared 1024 px gradient atlas for the whole pack",
+        "textureFiles": [
+          {
+            "name": "citybits_texture",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 7894
+          }
+        ],
+        "scale": "pack units, not metres: must be rescaled (see sizeMetres, which is in pack units)",
+        "sizeMetres": [2.007, 2.35, 2],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 93612
+      },
+      "intendedUse": "Toy-scale pair of town houses",
+      "replaces": "The hipped-roof block buildings (quality gap 2)",
+      "qualityNotes": "1,389 triangles. A board-game building: flat colours, painted-on windows, no depth in the facade, no interior. It is the same toy-block look the quality-gap review marks as the problem, so it cannot be the replacement. Useful only as distant filler on the lowest device tier.",
+      "previews": [
+        "assets/gallery/candidates/kk-city-building-f/preview/three-quarter.webp",
+        "assets/gallery/candidates/kk-city-building-f/preview/close.webp",
+        "assets/gallery/candidates/kk-city-building-f/preview/front.webp",
+        "assets/gallery/candidates/kk-city-building-f/preview/side.webp",
+        "assets/gallery/candidates/kk-city-building-f/preview/top.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/kk-city-building-f/kk-city-building-f.glb",
+      "status": "discovered",
+      "note": "Recorded, not shortlisted: clean and consistent, but toy-like next to the ruled high-gen references."
+    },
+    {
+      "id": "kk-city-building-g",
+      "name": "Building G",
+      "category": "Residential architecture",
+      "subcategory": "Apartment buildings",
+      "source": {
+        "site": "KayKit (GitHub)",
+        "url": "https://github.com/KayKit-Game-Assets/KayKit-City-Builder-Bits-1.0/blob/main/addons/kaykit_city_builder_bits/Assets/gltf/building_G.gltf",
+        "creator": "Kay Lousberg",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://github.com/KayKit-Game-Assets/KayKit-City-Builder-Bits-1.0/blob/main/LICENSE.txt"
+      },
+      "technical": {
+        "formats": ["gltf", "fbx", "obj"],
+        "triangles": 1711,
+        "vertices": 2920,
+        "materials": 1,
+        "textures": "one shared 1024 px gradient atlas for the whole pack",
+        "textureFiles": [
+          {
+            "name": "citybits_texture",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 7894
+          }
+        ],
+        "scale": "pack units, not metres: must be rescaled (see sizeMetres, which is in pack units)",
+        "sizeMetres": [2.007, 2.976, 2],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 113056
+      },
+      "intendedUse": "Toy-scale mixed block",
+      "replaces": "The hipped-roof block buildings (quality gap 2)",
+      "qualityNotes": "1,711 triangles. A board-game building: flat colours, painted-on windows, no depth in the facade, no interior. It is the same toy-block look the quality-gap review marks as the problem, so it cannot be the replacement. Useful only as distant filler on the lowest device tier.",
+      "previews": [
+        "assets/gallery/candidates/kk-city-building-g/preview/three-quarter.webp",
+        "assets/gallery/candidates/kk-city-building-g/preview/close.webp",
+        "assets/gallery/candidates/kk-city-building-g/preview/front.webp",
+        "assets/gallery/candidates/kk-city-building-g/preview/side.webp",
+        "assets/gallery/candidates/kk-city-building-g/preview/top.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/kk-city-building-g/kk-city-building-g.glb",
+      "status": "discovered",
+      "note": "Recorded, not shortlisted: clean and consistent, but toy-like next to the ruled high-gen references."
+    },
+    {
+      "id": "kk-city-building-h",
+      "name": "Building H",
+      "category": "Residential architecture",
+      "subcategory": "Apartment buildings",
+      "source": {
+        "site": "KayKit (GitHub)",
+        "url": "https://github.com/KayKit-Game-Assets/KayKit-City-Builder-Bits-1.0/blob/main/addons/kaykit_city_builder_bits/Assets/gltf/building_H.gltf",
+        "creator": "Kay Lousberg",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://github.com/KayKit-Game-Assets/KayKit-City-Builder-Bits-1.0/blob/main/LICENSE.txt"
+      },
+      "technical": {
+        "formats": ["gltf", "fbx", "obj"],
+        "triangles": 1885,
+        "vertices": 3336,
+        "materials": 1,
+        "textures": "one shared 1024 px gradient atlas for the whole pack",
+        "textureFiles": [
+          {
+            "name": "citybits_texture",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 7894
+          }
+        ],
+        "scale": "pack units, not metres: must be rescaled (see sizeMetres, which is in pack units)",
+        "sizeMetres": [2.007, 3.05, 2],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 127408
+      },
+      "intendedUse": "Toy-scale tall block",
+      "replaces": "The hipped-roof block buildings (quality gap 2)",
+      "qualityNotes": "1,885 triangles. A board-game building: flat colours, painted-on windows, no depth in the facade, no interior. It is the same toy-block look the quality-gap review marks as the problem, so it cannot be the replacement. Useful only as distant filler on the lowest device tier.",
+      "previews": [
+        "assets/gallery/candidates/kk-city-building-h/preview/three-quarter.webp",
+        "assets/gallery/candidates/kk-city-building-h/preview/close.webp",
+        "assets/gallery/candidates/kk-city-building-h/preview/front.webp",
+        "assets/gallery/candidates/kk-city-building-h/preview/side.webp",
+        "assets/gallery/candidates/kk-city-building-h/preview/top.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/kk-city-building-h/kk-city-building-h.glb",
+      "status": "discovered",
+      "note": "Recorded, not shortlisted: clean and consistent, but toy-like next to the ruled high-gen references."
+    },
+    {
+      "id": "kk-city-streetlight",
+      "name": "Street light",
+      "category": "Streets and infrastructure",
+      "subcategory": "Streetlights",
+      "source": {
+        "site": "KayKit (GitHub)",
+        "url": "https://github.com/KayKit-Game-Assets/KayKit-City-Builder-Bits-1.0/blob/main/addons/kaykit_city_builder_bits/Assets/gltf/streetlight.gltf",
+        "creator": "Kay Lousberg",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://github.com/KayKit-Game-Assets/KayKit-City-Builder-Bits-1.0/blob/main/LICENSE.txt"
+      },
+      "technical": {
+        "formats": ["gltf", "fbx", "obj"],
+        "triangles": 176,
+        "vertices": 190,
+        "materials": 1,
+        "textures": "one shared 1024 px gradient atlas for the whole pack",
+        "textureFiles": [
+          {
+            "name": "citybits_texture",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 7894
+          }
+        ],
+        "scale": "pack units, not metres: must be rescaled (see sizeMetres, which is in pack units)",
+        "sizeMetres": [0.269, 0.96, 0.069],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 16532
+      },
+      "intendedUse": "Modern street lamp",
+      "replaces": null,
+      "qualityNotes": "176 triangles. A clean modern curved-arm lamp: the right shape for the street, but so low in detail that it only works far from the camera.",
+      "previews": [
+        "assets/gallery/candidates/kk-city-streetlight/preview/three-quarter.webp",
+        "assets/gallery/candidates/kk-city-streetlight/preview/close.webp",
+        "assets/gallery/candidates/kk-city-streetlight/preview/front.webp",
+        "assets/gallery/candidates/kk-city-streetlight/preview/side.webp",
+        "assets/gallery/candidates/kk-city-streetlight/preview/top.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/kk-city-streetlight/kk-city-streetlight.glb",
+      "status": "discovered",
+      "note": "Recorded, not shortlisted: clean and consistent, but toy-like next to the ruled high-gen references."
+    },
+    {
+      "id": "kk-city-trafficlight-a",
+      "name": "Traffic light A",
+      "category": "Streets and infrastructure",
+      "subcategory": "Traffic lights",
+      "source": {
+        "site": "KayKit (GitHub)",
+        "url": "https://github.com/KayKit-Game-Assets/KayKit-City-Builder-Bits-1.0/blob/main/addons/kaykit_city_builder_bits/Assets/gltf/trafficlight_A.gltf",
+        "creator": "Kay Lousberg",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://github.com/KayKit-Game-Assets/KayKit-City-Builder-Bits-1.0/blob/main/LICENSE.txt"
+      },
+      "technical": {
+        "formats": ["gltf", "fbx", "obj"],
+        "triangles": 508,
+        "vertices": 863,
+        "materials": 1,
+        "textures": "one shared 1024 px gradient atlas for the whole pack",
+        "textureFiles": [
+          {
+            "name": "citybits_texture",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 7894
+          }
+        ],
+        "scale": "pack units, not metres: must be rescaled (see sizeMetres, which is in pack units)",
+        "sizeMetres": [0.174, 0.729, 0.151],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 40068
+      },
+      "intendedUse": "Traffic signal with pedestrian head",
+      "replaces": null,
+      "qualityNotes": "508 triangles. Readable and friendly; yellow housing. Fine at district distance, too simple beside the raccoon.",
+      "previews": [
+        "assets/gallery/candidates/kk-city-trafficlight-a/preview/three-quarter.webp",
+        "assets/gallery/candidates/kk-city-trafficlight-a/preview/close.webp",
+        "assets/gallery/candidates/kk-city-trafficlight-a/preview/front.webp",
+        "assets/gallery/candidates/kk-city-trafficlight-a/preview/side.webp",
+        "assets/gallery/candidates/kk-city-trafficlight-a/preview/top.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/kk-city-trafficlight-a/kk-city-trafficlight-a.glb",
+      "status": "discovered",
+      "note": "Recorded, not shortlisted: clean and consistent, but toy-like next to the ruled high-gen references."
+    },
+    {
+      "id": "kk-city-bench",
+      "name": "Bench",
+      "category": "Streets and infrastructure",
+      "subcategory": "Street furniture",
+      "source": {
+        "site": "KayKit (GitHub)",
+        "url": "https://github.com/KayKit-Game-Assets/KayKit-City-Builder-Bits-1.0/blob/main/addons/kaykit_city_builder_bits/Assets/gltf/bench.gltf",
+        "creator": "Kay Lousberg",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://github.com/KayKit-Game-Assets/KayKit-City-Builder-Bits-1.0/blob/main/LICENSE.txt"
+      },
+      "technical": {
+        "formats": ["gltf", "fbx", "obj"],
+        "triangles": 44,
+        "vertices": 80,
+        "materials": 1,
+        "textures": "one shared 1024 px gradient atlas for the whole pack",
+        "textureFiles": [
+          {
+            "name": "citybits_texture",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 7894
+          }
+        ],
+        "scale": "pack units, not metres: must be rescaled (see sizeMetres, which is in pack units)",
+        "sizeMetres": [0.4, 0.1, 0.15],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 12188
+      },
+      "intendedUse": "Slab bench",
+      "replaces": null,
+      "qualityNotes": "44 triangles. A slab on two blocks: no better than what the game has.",
+      "previews": [
+        "assets/gallery/candidates/kk-city-bench/preview/three-quarter.webp",
+        "assets/gallery/candidates/kk-city-bench/preview/close.webp",
+        "assets/gallery/candidates/kk-city-bench/preview/front.webp",
+        "assets/gallery/candidates/kk-city-bench/preview/side.webp",
+        "assets/gallery/candidates/kk-city-bench/preview/top.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/kk-city-bench/kk-city-bench.glb",
+      "status": "discovered",
+      "note": "Recorded, not shortlisted: clean and consistent, but toy-like next to the ruled high-gen references."
+    },
+    {
+      "id": "kk-city-firehydrant",
+      "name": "Fire hydrant",
+      "category": "Streets and infrastructure",
+      "subcategory": "Street furniture",
+      "source": {
+        "site": "KayKit (GitHub)",
+        "url": "https://github.com/KayKit-Game-Assets/KayKit-City-Builder-Bits-1.0/blob/main/addons/kaykit_city_builder_bits/Assets/gltf/firehydrant.gltf",
+        "creator": "Kay Lousberg",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://github.com/KayKit-Game-Assets/KayKit-City-Builder-Bits-1.0/blob/main/LICENSE.txt"
+      },
+      "technical": {
+        "formats": ["gltf", "fbx", "obj"],
+        "triangles": 180,
+        "vertices": 218,
+        "materials": 1,
+        "textures": "one shared 1024 px gradient atlas for the whole pack",
+        "textureFiles": [
+          {
+            "name": "citybits_texture",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 7894
+          }
+        ],
+        "scale": "pack units, not metres: must be rescaled (see sizeMetres, which is in pack units)",
+        "sizeMetres": [0.135, 0.225, 0.131],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 17452
+      },
+      "intendedUse": "Hydrant",
+      "replaces": null,
+      "qualityNotes": "180 triangles. Cute and legible.",
+      "previews": [
+        "assets/gallery/candidates/kk-city-firehydrant/preview/three-quarter.webp",
+        "assets/gallery/candidates/kk-city-firehydrant/preview/close.webp",
+        "assets/gallery/candidates/kk-city-firehydrant/preview/front.webp",
+        "assets/gallery/candidates/kk-city-firehydrant/preview/side.webp",
+        "assets/gallery/candidates/kk-city-firehydrant/preview/top.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/kk-city-firehydrant/kk-city-firehydrant.glb",
+      "status": "discovered",
+      "note": "Recorded, not shortlisted: clean and consistent, but toy-like next to the ruled high-gen references."
+    },
+    {
+      "id": "kk-city-dumpster",
+      "name": "Dumpster",
+      "category": "Streets and infrastructure",
+      "subcategory": "Street furniture",
+      "source": {
+        "site": "KayKit (GitHub)",
+        "url": "https://github.com/KayKit-Game-Assets/KayKit-City-Builder-Bits-1.0/blob/main/addons/kaykit_city_builder_bits/Assets/gltf/dumpster.gltf",
+        "creator": "Kay Lousberg",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://github.com/KayKit-Game-Assets/KayKit-City-Builder-Bits-1.0/blob/main/LICENSE.txt"
+      },
+      "technical": {
+        "formats": ["gltf", "fbx", "obj"],
+        "triangles": 126,
+        "vertices": 232,
+        "materials": 1,
+        "textures": "one shared 1024 px gradient atlas for the whole pack",
+        "textureFiles": [
+          {
+            "name": "citybits_texture",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 7894
+          }
+        ],
+        "scale": "pack units, not metres: must be rescaled (see sizeMetres, which is in pack units)",
+        "sizeMetres": [0.566, 0.317, 0.353],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 17548
+      },
+      "intendedUse": "Skip bin for back alleys",
+      "replaces": null,
+      "qualityNotes": "126 triangles.",
+      "previews": [
+        "assets/gallery/candidates/kk-city-dumpster/preview/three-quarter.webp",
+        "assets/gallery/candidates/kk-city-dumpster/preview/close.webp",
+        "assets/gallery/candidates/kk-city-dumpster/preview/front.webp",
+        "assets/gallery/candidates/kk-city-dumpster/preview/side.webp",
+        "assets/gallery/candidates/kk-city-dumpster/preview/top.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/kk-city-dumpster/kk-city-dumpster.glb",
+      "status": "discovered",
+      "note": "Recorded, not shortlisted: clean and consistent, but toy-like next to the ruled high-gen references."
+    },
+    {
+      "id": "kk-city-trash-a",
+      "name": "Rubbish bag",
+      "category": "Streets and infrastructure",
+      "subcategory": "Street furniture",
+      "source": {
+        "site": "KayKit (GitHub)",
+        "url": "https://github.com/KayKit-Game-Assets/KayKit-City-Builder-Bits-1.0/blob/main/addons/kaykit_city_builder_bits/Assets/gltf/trash_A.gltf",
+        "creator": "Kay Lousberg",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://github.com/KayKit-Game-Assets/KayKit-City-Builder-Bits-1.0/blob/main/LICENSE.txt"
+      },
+      "technical": {
+        "formats": ["gltf", "fbx", "obj"],
+        "triangles": 18,
+        "vertices": 16,
+        "materials": 1,
+        "textures": "one shared 1024 px gradient atlas for the whole pack",
+        "textureFiles": [
+          {
+            "name": "citybits_texture",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 7894
+          }
+        ],
+        "scale": "pack units, not metres: must be rescaled (see sizeMetres, which is in pack units)",
+        "sizeMetres": [0.127, 0.052, 0.133],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 9988
+      },
+      "intendedUse": "Bin bag",
+      "replaces": null,
+      "qualityNotes": "18 triangles.",
+      "previews": [
+        "assets/gallery/candidates/kk-city-trash-a/preview/three-quarter.webp",
+        "assets/gallery/candidates/kk-city-trash-a/preview/close.webp",
+        "assets/gallery/candidates/kk-city-trash-a/preview/front.webp",
+        "assets/gallery/candidates/kk-city-trash-a/preview/side.webp",
+        "assets/gallery/candidates/kk-city-trash-a/preview/top.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/kk-city-trash-a/kk-city-trash-a.glb",
+      "status": "discovered",
+      "note": "Recorded, not shortlisted: clean and consistent, but toy-like next to the ruled high-gen references."
+    },
+    {
+      "id": "kk-city-bush",
+      "name": "Potted shrub",
+      "category": "Streets and infrastructure",
+      "subcategory": "Street furniture",
+      "source": {
+        "site": "KayKit (GitHub)",
+        "url": "https://github.com/KayKit-Game-Assets/KayKit-City-Builder-Bits-1.0/blob/main/addons/kaykit_city_builder_bits/Assets/gltf/bush.gltf",
+        "creator": "Kay Lousberg",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://github.com/KayKit-Game-Assets/KayKit-City-Builder-Bits-1.0/blob/main/LICENSE.txt"
+      },
+      "technical": {
+        "formats": ["gltf", "fbx", "obj"],
+        "triangles": 72,
+        "vertices": 82,
+        "materials": 1,
+        "textures": "one shared 1024 px gradient atlas for the whole pack",
+        "textureFiles": [
+          {
+            "name": "citybits_texture",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 7894
+          }
+        ],
+        "scale": "pack units, not metres: must be rescaled (see sizeMetres, which is in pack units)",
+        "sizeMetres": [0.189, 0.381, 0.199],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 12416
+      },
+      "intendedUse": "Clipped shrub in a pot",
+      "replaces": null,
+      "qualityNotes": "72 triangles. A faceted green gem in a pot: stylised, but too crude close up.",
+      "previews": [
+        "assets/gallery/candidates/kk-city-bush/preview/three-quarter.webp",
+        "assets/gallery/candidates/kk-city-bush/preview/close.webp",
+        "assets/gallery/candidates/kk-city-bush/preview/front.webp",
+        "assets/gallery/candidates/kk-city-bush/preview/side.webp",
+        "assets/gallery/candidates/kk-city-bush/preview/top.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/kk-city-bush/kk-city-bush.glb",
+      "status": "discovered",
+      "note": "Recorded, not shortlisted: clean and consistent, but toy-like next to the ruled high-gen references."
+    },
+    {
+      "id": "kk-city-road-straight-crossing",
+      "name": "Road tile with crossing",
+      "category": "Streets and infrastructure",
+      "subcategory": "Roads",
+      "source": {
+        "site": "KayKit (GitHub)",
+        "url": "https://github.com/KayKit-Game-Assets/KayKit-City-Builder-Bits-1.0/blob/main/addons/kaykit_city_builder_bits/Assets/gltf/road_straight_crossing.gltf",
+        "creator": "Kay Lousberg",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://github.com/KayKit-Game-Assets/KayKit-City-Builder-Bits-1.0/blob/main/LICENSE.txt"
+      },
+      "technical": {
+        "formats": ["gltf", "fbx", "obj"],
+        "triangles": 64,
+        "vertices": 116,
+        "materials": 1,
+        "textures": "one shared 1024 px gradient atlas for the whole pack",
+        "textureFiles": [
+          {
+            "name": "citybits_texture",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 7894
+          }
+        ],
+        "scale": "pack units, not metres: must be rescaled (see sizeMetres, which is in pack units)",
+        "sizeMetres": [2, 0.1, 2],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 13408
+      },
+      "intendedUse": "Road tile",
+      "replaces": null,
+      "qualityNotes": "64 triangles. Flat tile with painted markings; the game already draws better crossings.",
+      "previews": [
+        "assets/gallery/candidates/kk-city-road-straight-crossing/preview/three-quarter.webp",
+        "assets/gallery/candidates/kk-city-road-straight-crossing/preview/close.webp",
+        "assets/gallery/candidates/kk-city-road-straight-crossing/preview/front.webp",
+        "assets/gallery/candidates/kk-city-road-straight-crossing/preview/side.webp",
+        "assets/gallery/candidates/kk-city-road-straight-crossing/preview/top.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/kk-city-road-straight-crossing/kk-city-road-straight-crossing.glb",
+      "status": "discovered",
+      "note": "Recorded, not shortlisted: clean and consistent, but toy-like next to the ruled high-gen references."
+    },
+    {
+      "id": "kk-city-road-junction",
+      "name": "Road junction tile",
+      "category": "Streets and infrastructure",
+      "subcategory": "Roads",
+      "source": {
+        "site": "KayKit (GitHub)",
+        "url": "https://github.com/KayKit-Game-Assets/KayKit-City-Builder-Bits-1.0/blob/main/addons/kaykit_city_builder_bits/Assets/gltf/road_junction.gltf",
+        "creator": "Kay Lousberg",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://github.com/KayKit-Game-Assets/KayKit-City-Builder-Bits-1.0/blob/main/LICENSE.txt"
+      },
+      "technical": {
+        "formats": ["gltf", "fbx", "obj"],
+        "triangles": 170,
+        "vertices": 272,
+        "materials": 1,
+        "textures": "one shared 1024 px gradient atlas for the whole pack",
+        "textureFiles": [
+          {
+            "name": "citybits_texture",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 7894
+          }
+        ],
+        "scale": "pack units, not metres: must be rescaled (see sizeMetres, which is in pack units)",
+        "sizeMetres": [2, 0.1, 2],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 19048
+      },
+      "intendedUse": "Road tile",
+      "replaces": null,
+      "qualityNotes": "170 triangles. As above.",
+      "previews": [
+        "assets/gallery/candidates/kk-city-road-junction/preview/three-quarter.webp",
+        "assets/gallery/candidates/kk-city-road-junction/preview/close.webp",
+        "assets/gallery/candidates/kk-city-road-junction/preview/front.webp",
+        "assets/gallery/candidates/kk-city-road-junction/preview/side.webp",
+        "assets/gallery/candidates/kk-city-road-junction/preview/top.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/kk-city-road-junction/kk-city-road-junction.glb",
+      "status": "discovered",
+      "note": "Recorded, not shortlisted: clean and consistent, but toy-like next to the ruled high-gen references."
+    },
+    {
+      "id": "kk-city-watertower",
+      "name": "Roof water tower",
+      "category": "Streets and infrastructure",
+      "subcategory": "Street furniture",
+      "source": {
+        "site": "KayKit (GitHub)",
+        "url": "https://github.com/KayKit-Game-Assets/KayKit-City-Builder-Bits-1.0/blob/main/addons/kaykit_city_builder_bits/Assets/gltf/watertower.gltf",
+        "creator": "Kay Lousberg",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://github.com/KayKit-Game-Assets/KayKit-City-Builder-Bits-1.0/blob/main/LICENSE.txt"
+      },
+      "technical": {
+        "formats": ["gltf", "fbx", "obj"],
+        "triangles": 146,
+        "vertices": 231,
+        "materials": 1,
+        "textures": "one shared 1024 px gradient atlas for the whole pack",
+        "textureFiles": [
+          {
+            "name": "citybits_texture",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 7894
+          }
+        ],
+        "scale": "pack units, not metres: must be rescaled (see sizeMetres, which is in pack units)",
+        "sizeMetres": [0.499, 0.67, 0.499],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 17664
+      },
+      "intendedUse": "Rooftop water tank",
+      "replaces": null,
+      "qualityNotes": "146 triangles. A nice rooftop silhouette detail for older blocks.",
+      "previews": [
+        "assets/gallery/candidates/kk-city-watertower/preview/three-quarter.webp",
+        "assets/gallery/candidates/kk-city-watertower/preview/close.webp",
+        "assets/gallery/candidates/kk-city-watertower/preview/front.webp",
+        "assets/gallery/candidates/kk-city-watertower/preview/side.webp",
+        "assets/gallery/candidates/kk-city-watertower/preview/top.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/kk-city-watertower/kk-city-watertower.glb",
+      "status": "discovered",
+      "note": "Recorded, not shortlisted: clean and consistent, but toy-like next to the ruled high-gen references."
+    },
+    {
+      "id": "kk-rest-table-round-a-decorated",
+      "name": "Round table with burgers",
+      "category": "Commercial environments",
+      "subcategory": "Restaurants",
+      "source": {
+        "site": "KayKit (GitHub)",
+        "url": "https://github.com/KayKit-Game-Assets/KayKit-Restaurant-Bits-1.0/blob/main/addons/kaykit_restaurant_bits/Assets/gltf/table_round_A_decorated.gltf",
+        "creator": "Kay Lousberg",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://github.com/KayKit-Game-Assets/KayKit-Restaurant-Bits-1.0/blob/main/LICENSE.txt"
+      },
+      "technical": {
+        "formats": ["gltf", "fbx", "obj"],
+        "triangles": 4422,
+        "vertices": 4565,
+        "materials": 1,
+        "textures": "one shared 1024 px gradient atlas for the whole pack",
+        "textureFiles": [
+          {
+            "name": "restaurantbits_texture",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 8098
+          }
+        ],
+        "scale": "pack units, not metres: must be rescaled (see sizeMetres, which is in pack units)",
+        "sizeMetres": [3, 1.857, 3],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 182156
+      },
+      "intendedUse": "Stylised diner table, laid",
+      "replaces": null,
+      "qualityNotes": "4,422 triangles. Laid with two burgers, plates, ketchup and a menu stand: a ready-made \"people eating here\" table. Chunky, soft-edged and flat-shaded: the same family as today's flat, so it would not raise the level; it is a like-for-like swap at best.",
+      "previews": [
+        "assets/gallery/candidates/kk-rest-table-round-a-decorated/preview/three-quarter.webp",
+        "assets/gallery/candidates/kk-rest-table-round-a-decorated/preview/close.webp",
+        "assets/gallery/candidates/kk-rest-table-round-a-decorated/preview/front.webp",
+        "assets/gallery/candidates/kk-rest-table-round-a-decorated/preview/side.webp",
+        "assets/gallery/candidates/kk-rest-table-round-a-decorated/preview/top.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/kk-rest-table-round-a-decorated/kk-rest-table-round-a-decorated.glb",
+      "status": "discovered",
+      "note": "Recorded, not shortlisted: clean and consistent, but toy-like next to the ruled high-gen references."
+    },
+    {
+      "id": "kk-rest-wall-orderwindow-decorated",
+      "name": "Order window wall",
+      "category": "Commercial environments",
+      "subcategory": "Restaurants",
+      "source": {
+        "site": "KayKit (GitHub)",
+        "url": "https://github.com/KayKit-Game-Assets/KayKit-Restaurant-Bits-1.0/blob/main/addons/kaykit_restaurant_bits/Assets/gltf/wall_orderwindow_decorated.gltf",
+        "creator": "Kay Lousberg",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://github.com/KayKit-Game-Assets/KayKit-Restaurant-Bits-1.0/blob/main/LICENSE.txt"
+      },
+      "technical": {
+        "formats": ["gltf", "fbx", "obj"],
+        "triangles": 650,
+        "vertices": 828,
+        "materials": 1,
+        "textures": "one shared 1024 px gradient atlas for the whole pack",
+        "textureFiles": [
+          {
+            "name": "restaurantbits_texture",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 8098
+          }
+        ],
+        "scale": "pack units, not metres: must be rescaled (see sizeMetres, which is in pack units)",
+        "sizeMetres": [4, 4, 0.9],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 39956
+      },
+      "intendedUse": "Stylised serving hatch for a fast-food counter",
+      "replaces": null,
+      "qualityNotes": "650 triangles. A wall module with a hatch, sauce bottles and a bell: a real idea worth copying for the fast-food place even if the model is not used. Chunky, soft-edged and flat-shaded: the same family as today's flat, so it would not raise the level; it is a like-for-like swap at best.",
+      "previews": [
+        "assets/gallery/candidates/kk-rest-wall-orderwindow-decorated/preview/three-quarter.webp",
+        "assets/gallery/candidates/kk-rest-wall-orderwindow-decorated/preview/close.webp",
+        "assets/gallery/candidates/kk-rest-wall-orderwindow-decorated/preview/front.webp",
+        "assets/gallery/candidates/kk-rest-wall-orderwindow-decorated/preview/side.webp",
+        "assets/gallery/candidates/kk-rest-wall-orderwindow-decorated/preview/top.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/kk-rest-wall-orderwindow-decorated/kk-rest-wall-orderwindow-decorated.glb",
+      "status": "discovered",
+      "note": "Recorded, not shortlisted: clean and consistent, but toy-like next to the ruled high-gen references."
+    },
+    {
+      "id": "kk-rest-food-burger",
+      "name": "Burger on a plate",
+      "category": "Commercial environments",
+      "subcategory": "Restaurants",
+      "source": {
+        "site": "KayKit (GitHub)",
+        "url": "https://github.com/KayKit-Game-Assets/KayKit-Restaurant-Bits-1.0/blob/main/addons/kaykit_restaurant_bits/Assets/gltf/food_burger.gltf",
+        "creator": "Kay Lousberg",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://github.com/KayKit-Game-Assets/KayKit-Restaurant-Bits-1.0/blob/main/LICENSE.txt"
+      },
+      "technical": {
+        "formats": ["gltf", "fbx", "obj"],
+        "triangles": 1622,
+        "vertices": 1643,
+        "materials": 1,
+        "textures": "one shared 1024 px gradient atlas for the whole pack",
+        "textureFiles": [
+          {
+            "name": "restaurantbits_texture",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 8098
+          }
+        ],
+        "scale": "pack units, not metres: must be rescaled (see sizeMetres, which is in pack units)",
+        "sizeMetres": [0.95, 0.857, 0.95],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 71896
+      },
+      "intendedUse": "Stylised burger",
+      "replaces": null,
+      "qualityNotes": "1,622 triangles. Reads perfectly at any size; food is where the stylised look is an asset rather than a weakness. The strongest KayKit piece.",
+      "previews": [
+        "assets/gallery/candidates/kk-rest-food-burger/preview/three-quarter.webp",
+        "assets/gallery/candidates/kk-rest-food-burger/preview/close.webp",
+        "assets/gallery/candidates/kk-rest-food-burger/preview/front.webp",
+        "assets/gallery/candidates/kk-rest-food-burger/preview/side.webp",
+        "assets/gallery/candidates/kk-rest-food-burger/preview/top.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/kk-rest-food-burger/kk-rest-food-burger.glb",
+      "status": "discovered",
+      "note": "Recorded, not shortlisted: clean and consistent, but toy-like next to the ruled high-gen references."
+    },
+    {
+      "id": "kk-rest-crate-tomatoes",
+      "name": "Crate of tomatoes",
+      "category": "Commercial environments",
+      "subcategory": "Market stalls",
+      "source": {
+        "site": "KayKit (GitHub)",
+        "url": "https://github.com/KayKit-Game-Assets/KayKit-Restaurant-Bits-1.0/blob/main/addons/kaykit_restaurant_bits/Assets/gltf/crate_tomatoes.gltf",
+        "creator": "Kay Lousberg",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://github.com/KayKit-Game-Assets/KayKit-Restaurant-Bits-1.0/blob/main/LICENSE.txt"
+      },
+      "technical": {
+        "formats": ["gltf", "fbx", "obj"],
+        "triangles": 2072,
+        "vertices": 2171,
+        "materials": 1,
+        "textures": "one shared 1024 px gradient atlas for the whole pack",
+        "textureFiles": [
+          {
+            "name": "restaurantbits_texture",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 8098
+          }
+        ],
+        "scale": "pack units, not metres: must be rescaled (see sizeMetres, which is in pack units)",
+        "sizeMetres": [2, 0.923, 2],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 91476
+      },
+      "intendedUse": "Produce crate for market stalls and the grocer",
+      "replaces": null,
+      "qualityNotes": "2,072 triangles. Bright and readable; suits apps/client/src/world/MarketStalls.tsx.",
+      "previews": [
+        "assets/gallery/candidates/kk-rest-crate-tomatoes/preview/three-quarter.webp",
+        "assets/gallery/candidates/kk-rest-crate-tomatoes/preview/close.webp",
+        "assets/gallery/candidates/kk-rest-crate-tomatoes/preview/front.webp",
+        "assets/gallery/candidates/kk-rest-crate-tomatoes/preview/side.webp",
+        "assets/gallery/candidates/kk-rest-crate-tomatoes/preview/top.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/kk-rest-crate-tomatoes/kk-rest-crate-tomatoes.glb",
+      "status": "discovered",
+      "note": "Recorded, not shortlisted: clean and consistent, but toy-like next to the ruled high-gen references."
+    },
+    {
+      "id": "kk-rest-chair-a",
+      "name": "Diner chair A",
+      "category": "Commercial environments",
+      "subcategory": "Restaurants",
+      "source": {
+        "site": "KayKit (GitHub)",
+        "url": "https://github.com/KayKit-Game-Assets/KayKit-Restaurant-Bits-1.0/blob/main/addons/kaykit_restaurant_bits/Assets/gltf/chair_A.gltf",
+        "creator": "Kay Lousberg",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://github.com/KayKit-Game-Assets/KayKit-Restaurant-Bits-1.0/blob/main/LICENSE.txt"
+      },
+      "technical": {
+        "formats": ["gltf", "fbx", "obj"],
+        "triangles": 428,
+        "vertices": 447,
+        "materials": 1,
+        "textures": "one shared 1024 px gradient atlas for the whole pack",
+        "textureFiles": [
+          {
+            "name": "restaurantbits_texture",
+            "mimeType": "image/webp",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 8098
+          }
+        ],
+        "scale": "pack units, not metres: must be rescaled (see sizeMetres, which is in pack units)",
+        "sizeMetres": [0.75, 1.208, 0.796],
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": 26448
+      },
+      "intendedUse": "Stylised diner chair",
+      "replaces": null,
+      "qualityNotes": "428 triangles. Chunky, soft-edged and flat-shaded: the same family as today's flat, so it would not raise the level; it is a like-for-like swap at best.",
+      "previews": [
+        "assets/gallery/candidates/kk-rest-chair-a/preview/three-quarter.webp",
+        "assets/gallery/candidates/kk-rest-chair-a/preview/close.webp",
+        "assets/gallery/candidates/kk-rest-chair-a/preview/front.webp",
+        "assets/gallery/candidates/kk-rest-chair-a/preview/side.webp",
+        "assets/gallery/candidates/kk-rest-chair-a/preview/top.webp"
+      ],
+      "candidateFile": "assets/gallery/candidates/kk-rest-chair-a/kk-rest-chair-a.glb",
+      "status": "discovered",
+      "note": "Recorded, not shortlisted: clean and consistent, but toy-like next to the ruled high-gen references."
+    },
+    {
+      "id": "quat-ultimate-stylized-nature",
+      "name": "Ultimate Stylized Nature Pack (60+ models)",
+      "category": "Nature and destinations",
+      "subcategory": "Trees",
+      "source": {
+        "site": "Quaternius",
+        "url": "https://quaternius.com/packs/ultimatestylizednature.html",
+        "creator": "Quaternius",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "technical": {
+        "formats": ["gltf", "fbx", "obj", "blend"],
+        "triangles": null,
+        "vertices": null,
+        "materials": null,
+        "textures": "not measured: files not downloaded",
+        "textureFiles": [],
+        "scale": "not measured",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": null
+      },
+      "intendedUse": "Stylised trees (birch, maple, pine, dead), bushes, flowers and grass with leaf-card foliage: the replacement for ball-on-a-stick trees if EZ-Tree output is not enough",
+      "replaces": null,
+      "qualityNotes": "By its preview and file list: five birches, five maples, pines, bushes with and without flowers, grass and flower clumps, with bark normal maps. Painterly leaf cards. On paper the best free tree set for this game. NOT INSPECTED: The public Google Drive folder linked from the pack page answered every file request from this machine with \"Quota exceeded\", so no file was fetched and I did not retry. A person can download it in a browser with no account.",
+      "previews": [],
+      "candidateFile": null,
+      "status": "discovered",
+      "note": "Licence read on the pack page; the files could not be fetched from this machine, so nothing has been looked at."
+    },
+    {
+      "id": "quat-stylized-nature-megakit",
+      "name": "Stylized Nature MegaKit (110+ models)",
+      "category": "Nature and destinations",
+      "subcategory": "Forests",
+      "source": {
+        "site": "Quaternius",
+        "url": "https://quaternius.com/packs/stylizednaturemegakit.html",
+        "creator": "Quaternius",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "technical": {
+        "formats": ["gltf", "fbx", "obj"],
+        "triangles": null,
+        "vertices": null,
+        "materials": null,
+        "textures": "not measured: files not downloaded",
+        "textureFiles": [],
+        "scale": "not measured",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": null
+      },
+      "intendedUse": "Trees, plants, flowers, rocks and grass for parks, gardens and countryside",
+      "replaces": null,
+      "qualityNotes": "The page lists 40 trees, 35 plants and flowers, 27 rocks. Newer and larger than the pack above. NOT INSPECTED: The Standard version is a free \"name your own price\" download on itch.io; I did not run the itch download step.",
+      "previews": [],
+      "candidateFile": null,
+      "status": "discovered",
+      "note": "Licence read on the pack page; the files could not be fetched from this machine, so nothing has been looked at."
+    },
+    {
+      "id": "quat-downtown-city-megakit",
+      "name": "Downtown City MegaKit (300+ modular pieces)",
+      "category": "Residential architecture",
+      "subcategory": "Apartment buildings",
+      "source": {
+        "site": "Quaternius",
+        "url": "https://quaternius.com/packs/downtowncitymegakit.html",
+        "creator": "Quaternius",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "technical": {
+        "formats": ["gltf", "fbx", "obj"],
+        "triangles": null,
+        "vertices": null,
+        "materials": null,
+        "textures": "not measured: files not downloaded",
+        "textureFiles": [],
+        "scale": "not measured",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": null
+      },
+      "intendedUse": "Modular city-block facades with real window depth, for older downtown districts and the mid-rise band",
+      "replaces": null,
+      "qualityNotes": "The page describes 300+ modular pieces sharing optimised texture sets, with 7 example buildings; the style it names is brick downtown blocks, not the modern duplex family, so it suits a second district rather than the residential showcase. Standard zip is 223 MB. NOT INSPECTED: The Standard version is a free \"name your own price\" download on itch.io; I did not run the itch download step.",
+      "previews": [],
+      "candidateFile": null,
+      "status": "discovered",
+      "note": "Licence read on the pack page; the files could not be fetched from this machine, so nothing has been looked at."
+    },
+    {
+      "id": "quat-ultimate-home-interior",
+      "name": "Ultimate House Interior Pack (120+ models)",
+      "category": "Interiors",
+      "subcategory": "Kitchens",
+      "source": {
+        "site": "Quaternius",
+        "url": "https://quaternius.com/packs/ultimatehomeinterior.html",
+        "creator": "Quaternius",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "technical": {
+        "formats": ["fbx", "obj", "blend"],
+        "triangles": null,
+        "vertices": null,
+        "materials": null,
+        "textures": "not measured: files not downloaded",
+        "textureFiles": [],
+        "scale": "not measured",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": null
+      },
+      "intendedUse": "Doors, windows, kitchen and bathroom fittings for the interior kit",
+      "replaces": null,
+      "qualityNotes": "The page lists 120+ models \"from doors and windows to kitchen and bathroom furniture\". Low-poly flat-colour style; likely the same toy level as KayKit. FBX, OBJ and Blend only: needs converting. NOT INSPECTED: The public Google Drive folder linked from the pack page answered every file request from this machine with \"Quota exceeded\", so no file was fetched and I did not retry. A person can download it in a browser with no account.",
+      "previews": [],
+      "candidateFile": null,
+      "status": "discovered",
+      "note": "Licence read on the pack page; the files could not be fetched from this machine, so nothing has been looked at."
+    },
+    {
+      "id": "quat-ultimate-furniture",
+      "name": "Ultimate Furniture Pack",
+      "category": "Furniture and household objects",
+      "subcategory": "Sofas",
+      "source": {
+        "site": "Quaternius",
+        "url": "https://quaternius.com/packs/ultimatefurniture.html",
+        "creator": "Quaternius",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "technical": {
+        "formats": ["fbx", "obj", "blend"],
+        "triangles": null,
+        "vertices": null,
+        "materials": null,
+        "textures": "not measured: files not downloaded",
+        "textureFiles": [],
+        "scale": "not measured",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": null
+      },
+      "intendedUse": "Low-poly beds, sofas, tables and chairs",
+      "replaces": null,
+      "qualityNotes": "Low-poly flat-colour furniture. FBX, OBJ and Blend only. NOT INSPECTED: The public Google Drive folder linked from the pack page answered every file request from this machine with \"Quota exceeded\", so no file was fetched and I did not retry. A person can download it in a browser with no account.",
+      "previews": [],
+      "candidateFile": null,
+      "status": "discovered",
+      "note": "Licence read on the pack page; the files could not be fetched from this machine, so nothing has been looked at."
+    },
+    {
+      "id": "quat-modular-streets",
+      "name": "Modular Streets Pack",
+      "category": "Streets and infrastructure",
+      "subcategory": "Roads",
+      "source": {
+        "site": "Quaternius",
+        "url": "https://quaternius.com/packs/modularstreets.html",
+        "creator": "Quaternius",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "technical": {
+        "formats": ["fbx", "obj", "blend"],
+        "triangles": null,
+        "vertices": null,
+        "materials": null,
+        "textures": "not measured: files not downloaded",
+        "textureFiles": [],
+        "scale": "not measured",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": null
+      },
+      "intendedUse": "Reference for modular road pieces",
+      "replaces": null,
+      "qualityNotes": "Modular road tiles. The game already builds its own roads; low priority. FBX, OBJ and Blend only. NOT INSPECTED: The public Google Drive folder linked from the pack page answered every file request from this machine with \"Quota exceeded\", so no file was fetched and I did not retry. A person can download it in a browser with no account.",
+      "previews": [],
+      "candidateFile": null,
+      "status": "discovered",
+      "note": "Licence read on the pack page; the files could not be fetched from this machine, so nothing has been looked at."
+    },
+    {
+      "id": "quat-ultimate-food",
+      "name": "Ultimate Food Pack (100+ models)",
+      "category": "Commercial environments",
+      "subcategory": "Restaurants",
+      "source": {
+        "site": "Quaternius",
+        "url": "https://quaternius.com/packs/ultimatefood.html",
+        "creator": "Quaternius",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "technical": {
+        "formats": ["fbx", "obj", "blend"],
+        "triangles": null,
+        "vertices": null,
+        "materials": null,
+        "textures": "not measured: files not downloaded",
+        "textureFiles": [],
+        "scale": "not measured",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": null
+      },
+      "intendedUse": "Food and drink items for restaurants, the larder, shop shelves and market stalls",
+      "replaces": null,
+      "qualityNotes": "100+ food and consumable models. Food is where a stylised model is at its best next to the raccoons. FBX, OBJ and Blend only. NOT INSPECTED: The public Google Drive folder linked from the pack page answered every file request from this machine with \"Quota exceeded\", so no file was fetched and I did not retry. A person can download it in a browser with no account.",
+      "previews": [],
+      "candidateFile": null,
+      "status": "discovered",
+      "note": "Licence read on the pack page; the files could not be fetched from this machine, so nothing has been looked at."
+    },
+    {
+      "id": "quat-ultimate-animated-animals",
+      "name": "Ultimate Animated Animals (12 animals)",
+      "category": "Characters and animation",
+      "subcategory": "Animals",
+      "source": {
+        "site": "Quaternius",
+        "url": "https://quaternius.com/packs/ultimateanimatedanimals.html",
+        "creator": "Quaternius",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "technical": {
+        "formats": ["gltf", "fbx", "obj", "blend"],
+        "triangles": null,
+        "vertices": null,
+        "materials": null,
+        "textures": "not measured: files not downloaded",
+        "textureFiles": [],
+        "scale": "not measured",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": null
+      },
+      "intendedUse": "Rigged, animated animals for the countryside and farms (never a raccoon replacement)",
+      "replaces": null,
+      "qualityNotes": "12 animals with 12+ clips each (walk, gallop, jump and others), glTF included. NOT INSPECTED: The public Google Drive folder linked from the pack page answered every file request from this machine with \"Quota exceeded\", so no file was fetched and I did not retry. A person can download it in a browser with no account.",
+      "previews": [],
+      "candidateFile": null,
+      "status": "discovered",
+      "note": "Licence read on the pack page; the files could not be fetched from this machine, so nothing has been looked at."
+    },
+    {
+      "id": "quat-farm-animals",
+      "name": "Farm Animals Pack (7 animals)",
+      "category": "Characters and animation",
+      "subcategory": "Animals",
+      "source": {
+        "site": "Quaternius",
+        "url": "https://quaternius.com/packs/farmanimal.html",
+        "creator": "Quaternius",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "technical": {
+        "formats": ["fbx", "obj", "blend"],
+        "triangles": null,
+        "vertices": null,
+        "materials": null,
+        "textures": "not measured: files not downloaded",
+        "textureFiles": [],
+        "scale": "not measured",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": null
+      },
+      "intendedUse": "Animated farm animals for the farm destination",
+      "replaces": null,
+      "qualityNotes": "7 farm animals with their own animations. FBX, OBJ and Blend only. NOT INSPECTED: The public Google Drive folder linked from the pack page answered every file request from this machine with \"Quota exceeded\", so no file was fetched and I did not retry. A person can download it in a browser with no account.",
+      "previews": [],
+      "candidateFile": null,
+      "status": "discovered",
+      "note": "Licence read on the pack page; the files could not be fetched from this machine, so nothing has been looked at."
+    },
+    {
+      "id": "quat-universal-animation-library",
+      "name": "Universal Animation Library (120+ clips)",
+      "category": "Characters and animation",
+      "subcategory": "Everyday animations",
+      "source": {
+        "site": "Quaternius",
+        "url": "https://quaternius.com/packs/universalanimationlibrary.html",
+        "creator": "Quaternius",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "technical": {
+        "formats": ["gltf", "fbx"],
+        "triangles": null,
+        "vertices": null,
+        "materials": null,
+        "textures": "not measured: files not downloaded",
+        "textureFiles": [],
+        "scale": "not measured",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": null
+      },
+      "intendedUse": "Source clips to retarget for W-08 (sitting, emotes, locomotion in every direction) on townsfolk; the raccoons keep their own rig",
+      "replaces": null,
+      "qualityNotes": "120+ clips on a universal humanoid rig made for retargeting. The raccoon skeleton is a Mixamo-style biped, so retargeting is plausible but unproven. NOT INSPECTED: The Standard version is a free \"name your own price\" download on itch.io; I did not run the itch download step.",
+      "previews": [],
+      "candidateFile": null,
+      "status": "discovered",
+      "note": "Licence read on the pack page; the files could not be fetched from this machine, so nothing has been looked at."
+    },
+    {
+      "id": "quat-universal-animation-library-2",
+      "name": "Universal Animation Library 2 (130+ clips)",
+      "category": "Characters and animation",
+      "subcategory": "Work and household animations",
+      "source": {
+        "site": "Quaternius",
+        "url": "https://quaternius.com/packs/universalanimationlibrary2.html",
+        "creator": "Quaternius",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "technical": {
+        "formats": ["gltf", "fbx"],
+        "triangles": null,
+        "vertices": null,
+        "materials": null,
+        "textures": "not measured: files not downloaded",
+        "textureFiles": [],
+        "scale": "not measured",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": null
+      },
+      "intendedUse": "More clips to retarget: farming, fishing, parkour and others",
+      "replaces": null,
+      "qualityNotes": "130+ clips, same rig as the first library. NOT INSPECTED: The Standard version is a free \"name your own price\" download on itch.io; I did not run the itch download step.",
+      "previews": [],
+      "candidateFile": null,
+      "status": "discovered",
+      "note": "Licence read on the pack page; the files could not be fetched from this machine, so nothing has been looked at."
+    },
+    {
+      "id": "quat-universal-base-characters",
+      "name": "Universal Base Characters (6 rigged humans)",
+      "category": "Characters and animation",
+      "subcategory": "Human NPCs",
+      "source": {
+        "site": "Quaternius",
+        "url": "https://quaternius.com/packs/universalbasecharacters.html",
+        "creator": "Quaternius",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "technical": {
+        "formats": ["gltf", "fbx"],
+        "triangles": null,
+        "vertices": null,
+        "materials": null,
+        "textures": "not measured: files not downloaded",
+        "textureFiles": [],
+        "scale": "not measured",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": null
+      },
+      "intendedUse": "Human NPC bases for shopkeepers and pedestrians, on the same rig as the animation libraries",
+      "replaces": null,
+      "qualityNotes": "6 rigged base characters in three proportions with 20 hairstyles. The game already has four townsfolk models; these would widen the crowd. NOT INSPECTED: The Standard version is a free \"name your own price\" download on itch.io; I did not run the itch download step.",
+      "previews": [],
+      "candidateFile": null,
+      "status": "discovered",
+      "note": "Licence read on the pack page; the files could not be fetched from this machine, so nothing has been looked at."
+    },
+    {
+      "id": "kenney-furniture-kit",
+      "name": "Furniture Kit",
+      "category": "Furniture and household objects",
+      "subcategory": "Sofas",
+      "source": {
+        "site": "Kenney",
+        "url": "https://kenney.nl/assets/furniture-kit",
+        "creator": "Kenney",
+        "needsAccount": false,
+        "paid": false,
+        "price": null
+      },
+      "licence": {
+        "name": "CC0 1.0",
+        "commercialUse": true,
+        "modification": true,
+        "redistribution": true,
+        "attribution": null,
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "technical": {
+        "formats": ["glb", "fbx", "obj"],
+        "triangles": null,
+        "vertices": null,
+        "materials": null,
+        "textures": "not measured: files not downloaded",
+        "textureFiles": [],
+        "scale": "not measured",
+        "sizeMetres": null,
+        "rigged": false,
+        "animated": false,
+        "animations": [],
+        "downloadBytes": null
+      },
+      "intendedUse": "Low-poly furniture and room pieces",
+      "replaces": null,
+      "qualityNotes": "NOT INSPECTED. Kenney's site tells AI agents to stay out (robots.txt), so I stopped after one page and downloaded nothing. Known by reputation as clean, very low-poly, flat-colour kits: expect the KayKit level, not the high-gen level. Other Kenney kits worth a human look, none of them read by me: City Kit (Suburban, Commercial, Roads), Nature Kit, Food Kit, Car Kit (Lane 30).",
+      "previews": [],
+      "candidateFile": null,
+      "status": "discovered",
+      "note": "Human download needed (no account): the site disallows AI agents."
+    }
+  ]
+}

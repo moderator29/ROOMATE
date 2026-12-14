@@ -2643,3 +2643,14 @@ Lane 9's parity walk (`docs/design/BACKEND-FRONTEND-PARITY.md`) found both built
 
 - **The primary key is off-white everywhere,** the title and wordmark screens included. Gold is only for the wordmark's own letterforms and for things earned. A gold primary key, a gold coin-pill border and a gold shop key all go. Why: this follows the neutral ruling of 19:00 and holds it on the screens that were still drawing gold.
 - **Screenshots are committed as JPEG or WebP, at most 1280 wide, replacing in place.** Every shot spec writes them that way. Why: tonight's hand-backs brought 93 MB, 85 MB and 15 MB of PNG. I converted them on merge, but the repository's history cannot be shrunk later.
+
+## 14 December 2026, late night: the gallery's preview policy (Cloud D coordinator)
+
+- **Shortlisted or decided** candidates keep four studio views and a close view at 800 px
+  `.webp`, 90 kB for the set. **Discovered-only** candidates keep one three-quarter view at
+  480 px, 15 kB. Reason: the gallery must stay under 15 MB in git and pictures were most of it.
+- Enforced by `pnpm assets:diet` and by the register guard, per candidate and in total.
+  `pnpm assets:preview` writes the five views inside the budget, including the booth's own
+  close view, so a separate close-crop tool is not needed.
+- Applied on the day: 119 candidates re-encoded or pruned, Lane 30's viewer captures
+  included; the folder went from 12.2 MB to 6.5 MB in git.

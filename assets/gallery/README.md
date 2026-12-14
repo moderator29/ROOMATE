@@ -200,7 +200,24 @@ not in the cache shows its pictures and the fetch command where the 3D viewer wo
 guard check that `LICENCE.md` and `facts.json` are beside it, not that the model is.
 `candidateFile` is `null` when the source cannot be fetched this way (paid, account-only).
 The guard fails if a model or archive is committed under `assets/gallery/`, or if the folder
-passes 15 MB in git: keep previews small (800 px `.webp`).
+passes 15 MB in git.
+
+## The preview policy
+
+How many pictures a candidate keeps in git depends on how far it has come:
+
+| Status                     | Pictures                                  | Size                          |
+| -------------------------- | ----------------------------------------- | ----------------------------- |
+| Discovered                 | one three-quarter view                    | 480 px `.webp`, 15 kB         |
+| Shortlisted, or decided on | up to five: four studio views and `close` | 800 px `.webp`, 90 kB the set |
+
+`pnpm assets:preview` writes the five (front, side, three-quarter, top, close) already inside
+the 90 kB. `pnpm assets:diet` brings everything else inside the policy: it keeps the pictures
+the policy allows, re-encodes only what is over it, deletes other pictures in the candidate's
+folder and rewrites the paths in the register and the batches. Run it after an ingest and
+before a commit; the guard names any candidate that breaks the policy. When a Discovered
+candidate is shortlisted, render its five again with `pnpm assets:preview <file> --register`
+(or capture them again for a candidate with no file).
 
 ## The intake
 

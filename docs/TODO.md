@@ -7,6 +7,7 @@ Status key: `[ ]` not started · `[~]` in progress · `[x]` done · `[!]` blocke
 ---
 
 <<<<<<< HEAD
+
 ## Lane 19 — Vehicle design and the vehicle collection (owner: Lane 19, 14 December 2026, late night)
 
 | Item                                                                                            | Status                     | Evidence                                                                              |
@@ -20,7 +21,8 @@ Status key: `[ ]` not started · `[~]` in progress · `[x]` done · `[!]` blocke
 | Audit, shortlist, pipeline, first proof, expansion                                              | Moved to Lane 30 (Cloud D) | founder's ruling, 14 Dec late night                                                   |
 | Two-wheel and bicycle anchors in the spec type                                                  | Not started                | contract §4                                                                           |
 | Old-look leftover: box-body fleet in `world/transit/fleet.ts` and `content/transit/vehicles.ts` | Needs improvement          | owner Lane 12, to swap onto the contract                                              |
-=======
+| =======                                                                                         |
+
 ## Lane 21 — Roads and street construction (14 December 2026, late night, cloud A)
 
 Owner: Lane 21. Brief: `docs/design/ROADS.md`. Folders: `content/road/`,
@@ -106,7 +108,8 @@ Lane 14 (R-43). **Group 5: roundabouts.**
 | Audit, shortlist, pipeline, first proof, expansion                                              | Moved to Lane 30 (Cloud D) | founder's ruling, 14 Dec late night                                                                       |
 | Two-wheel and bicycle anchors in the spec type                                                  | Not started                | contract §4                                                                                               |
 | Old-look leftover: box-body fleet in `world/transit/fleet.ts` and `content/transit/vehicles.ts` | Needs improvement          | owner Lane 12, to swap onto the contract                                                                  |
->>>>>>> origin/claude/cloud-a-city
+
+> > > > > > > origin/claude/cloud-a-city
 
 ## Lane 22 — People at work and costumes (14 December 2026, late night)
 
@@ -266,35 +269,35 @@ Owner: Lane 13. Brief: `docs/design/NIGHTLIFE.md`. Folders: `world/nightlife/`,
 - [ ] **Needs improvement** — the quarter's own building shells until Lane 10's kit lands;
       the wash and windows stay. Owner: Lane 10, with Lane 13.
 
-**Queue, in order (coordinator, 14 December late night; 8+ items kept at all times):**
+**Queue, in order (coordinator, 14 December late night, parity ruling on top; 8+ items kept):**
 
-1. [~] The quarter scene to the references with the R-45 sign kit — **In progress** (Lane 13):
-   built and shot (see above); closing the gap to the references and close crops next.
-2. [ ] Ticket purchase screen, reachable in normal play: a venue sheet (v2 kit, Lane 25
-       parts) with tonight's programme, price and dress rule, "Get ticket" sending
-       `buyTicket`, a waiting state, and the ticket in hand only after `ticketBought` —
-       **Not started** (Lane 13).
-3. [ ] The Deep End interior: reception, cloakroom, pool dance floor, high-board DJ booth,
-       stage, bar with backlit bottle wall, booths, VIP balcony, screens, speakers, light
-       show (data-driven, reduced-flash safe), restrooms, staff corridor; DJ, bar crew,
-       bouncers, dancers and the queue — **Not started** (Lane 13; Lane 7 interior kit when
-       it lands).
-4. [ ] The door flow in play: join the queue (`queueWait` chip), bouncer check
-       (`checkEntry`/`admitGuest` with the door's line), entry, and the bar order
-       (`orderAtBar`) with its screen; both through server intents — **Not started**.
-5. [ ] The other four venues: Thin Air (lobby, a lift you ride to the ninth floor, roof
-       lounge), Loud Neighbours (box office, floor, stage, balcony), Half Measures, Small
-       Hours (counter, grill, stools, terrace) — **Not started**.
-6. [ ] Night sound beds with Lane 16: spec the hooks (muffled bass by distance to each
-       door, crowd bed, door swell, bar and grill), request the beds via the coordinator —
+0. [x] Facade depth: window reveals, architraves, cornices and balconies (geometry in the
+       one-draw mesh) — **Implemented** (Lane 13): shots re-taken in `docs/screens/nightlife/`.
+1. [ ] The box-office sheet in the real game, reachable in normal play (phone → Events →
+       Tonight in Lampside): tonight's programme, price, sold out, every refusal sentence;
+       "Get ticket" sends `buyTicket`, waits, and shows the ticket only after `ticketBought`
+       — **Not started** (Lane 13 data and wiring; Lane 36 on Cloud E the sheet parts).
+2. [ ] The ticket in the player's Papers after `ticketBought` — **Not started**.
+3. [ ] The door check at the venue (`checkEntry`, `admitGuest`), the door's line shown, the
+       door price charged once — **Not started**.
+4. [ ] The bar menu (`events/night/bar.ts` `orderAtBar`) ordered through the wallet, with
+       its screen — **Not started**.
+5. [ ] The Lampside mount at Lane 2's footprint (380, −260; 220 by 160) — **Blocked** on
+       Lane 2's layout reaching `origin/claude/cloud-a-city`.
+6. [ ] Sound wiring: `useSoundZone('lampside' | 'deep-end' | 'thin-air')`,
+       `registerClubRig(venue, { speakers, door })` — **Blocked** on Cloud B's round 2 reaching
+       `origin/claude/cloud-a-city`.
+7. [ ] The Deep End interior with DJ, bar, dance floor, bouncers, the queue and people —
        **Not started**.
-7. [ ] A club-night story beat with Lane 8: spec it (ticket, queue, first dance, the
-       walk home) and request via the coordinator — **Not started**.
-8. [ ] The Long Night on Fairlight Square rebuilt to the club standard (keep the name) —
-       **Not started**.
-9. [x] Box office on Lane 6's server calendar (`openCalendar` / `calendarAt`),
-       `roomSimClock` removed — **Tested** (Lane 6 with Lane 13):
-       `apps/server/src/rooms/nightTickets.test.ts`.
+8. [ ] The other four venues (Thin Air with a lift you ride) — **Not started**.
+9. [ ] A club-night story beat with Lane 8 (spec, request via the coordinator) — **Not started**.
+10. [ ] The Long Night rebuilt to the club standard — **Not started**.
+11. [ ] The quarter's primitives (palms, trees, cars, furniture) swapped for approved Lane 33
+        assets — **Blocked** on approval.
+
+12. [x] Box office on Lane 6's server calendar (`openCalendar` / `calendarAt`),
+        `roomSimClock` removed — **Tested** (Lane 6 with Lane 13):
+        `apps/server/src/rooms/nightTickets.test.ts`.
 
 - [ ] **Blocked on Lane 2:** Lampside placed in the city layout (it is `listed` in
       `content/city/places.ts` and refused by the Kerb in `content/transit/routes.ts`).

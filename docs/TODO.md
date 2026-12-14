@@ -58,8 +58,14 @@ Owner: Lane 28. Design: `docs/design/LANDSCAPE.md`. Folders: `packages/content/s
       forest brief — **Not started** (Lane 28, with Lane 18).
 - [ ] Seasons: autumn colour, bare winter crowns, snow on conifers — **Not started** (Lane 28,
       with Lane 2's weather export).
-- [ ] Tree trunks as sim obstacles (today only buildings collide) — **Not started** (Lane 28
-      provides `solid` and the clearance; Lane 6 or Lane 3 wires the collider).
+- [x] Trunks, hedges and planters block the player through the existing obstacle path
+      (`plantObstacles`, Market Row) — **Tested** (Lane 28). The crowd's ground
+      (`crowdGroundFor`) does not read them yet — **Needs improvement**, owner Lane 17.
+- [x] Gate notes: blossom as accents, softer and varied leaf clusters, mown lawns with
+      edging, canopy in the game's own camera (street trees slide off doors), round shrubs,
+      container-sized plants — **Implemented** (Lane 28).
+- [ ] **Needs improvement** — long deck planters read thin: denser underplanting and
+      trailing plants over the edge. Owner: Lane 28.
 - [ ] Wind from Lane 2's `windMps` and bearing when the weather sim exports them — **Blocked**
       on Lane 2 (`windFromSpeed` and the `wind`/`windBearing` props are ready).
 - [ ] **Needs improvement** — Fairlight Square's `park-tree` and the `potted-tree` prop

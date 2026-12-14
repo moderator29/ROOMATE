@@ -106,7 +106,7 @@ Folders shared by two lanes: the lane named first in the table edits them, and t
 2. Lane 9 writes a critique, and the lanes fix it.
 3. Only then does the founder see it.
 
-**Gate for every hand-back:**
+**Gate for every hand-back** (also: outdoor work shot by day and by night; draw calls, triangles and texture memory reported for the scene):
 
 - The coordinator opens the screenshots beside the named reference, and asks: **would anyone tell this is a life-sim from this frame?**
 - It is sent back if it has any of these:

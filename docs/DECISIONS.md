@@ -2061,3 +2061,33 @@ The founder: `docs/refs/chat-prompts/2026-12-14-high-gen-architecture-brands-reo
 - **Sleep and the speckle come before anything new in Lane 3.**
   - What: Lane 3 fixes these two first.
   - Why: he has reported sleep three times. The ward photo shows the Boss standing on a bed.
+
+## 14 December 2026, night: Lane 9's review of the build flow (R-26 to R-34)
+
+- **R-26. The 28% resting-framing floor is retired.**
+  - What: `CAMERA_READABILITY.minRestingFraction` and the 28 to 34% band in `cameraLadder.test.ts` change to the new framing, about a fifth of the screen height. Lane 3 does it with the scale table. Lane 3 decides whether the raccoon's 1.6 m height changes; the doors grow to 2.2 m either way.
+  - Why: the founder's ruling that characters read smaller outranks the old floor.
+- **R-27. First load stays under 8 MB.**
+  - What: the first load carries the opening, the flat and its street. Every other district streams in behind the travel transition. Lane 6 adds a test on the first-load size.
+  - Why: HDRIs and PBR textures would break the budget in `CLAUDE.md` §9.
+- **R-28. One asset intake script.**
+  - What: it simplifies, writes LODs, compresses to KTX2 and meshopt, logs the asset in `ASSETS.csv` and checks the licence. Every imported model goes through it. Lane 2 owns it.
+  - Why: the CC0 models we found run from 20,000 to millions of triangles.
+- **R-29. EZ-Tree (MIT licence) is allowed as an offline tree generator.**
+  - What: it runs at build time only and is never shipped. We commit its output as compressed glTF, with impostors for far trees. Hedges are added. Lane 2 owns it.
+  - Why: the tree crowns today are 20-faced balls. The references live on their trees and hedges.
+- **R-30. A fourth skyline band, from 260 m to about 1,500 m.**
+  - What: cheap tower stand-ins fill it. Lane 10 builds them and Lane 2 sets the band.
+  - Why: ruling 2 wants a skyline from every street.
+- **R-31. The seam between buildings and shops.**
+  - What: `content/building/kit.ts` (Lane 10) has a shopfront slot. Lane 11 fills it with the shopfront and the interior. Neither lane edits the other's files.
+  - Why: two new lanes meet at every ground floor.
+- **R-32. Every outdoor hand-back is shot by day and by night.**
+  - What: the night form of each Phase 1 piece (lighting, signs, lit windows) is part of Phase 1.
+  - Why: so Phase 2 places are not built twice.
+- **R-33. One pipeline for brand marks.**
+  - What: each mark goes from one vector to a day and night sign atlas, and to flat versions for the interface, receipts and uniforms. Lane 11 owns it.
+  - Why: one mark has to look right in every place it appears.
+- **R-34. Board crops are saved, one per category.**
+  - What: the board is cut into one image per category in `docs/refs/benchmark/2026-12-14-high-gen/`. Everyday neighbourhood streets now points at `ref-neighbourhood-evening.jpg`.
+  - Why: the old pointer showed the same street as the architecture reference.

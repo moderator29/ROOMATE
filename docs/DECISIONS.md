@@ -2639,6 +2639,20 @@ Lane 9's parity walk (`docs/design/BACKEND-FRONTEND-PARITY.md`) found both built
 - **No new object kinds outside Lane 7.** Lane 7's `ObjectKind` union stays the one list. Lane 31's thresholds, pools, roof decks and estate gates go in as Lane 7 kinds, added by Lane 7 from Lane 31's interfaces. Why: one owner per closed list, the same rule as the maker list.
 - **Gallery files are not merged until assets/gallery is under 15 MB.** Candidate glbs live in a gitignored cache that can be fetched again. History cannot be shrunk later.
 
+## 14 December 2026, late night: Lane 18, the jump in normal play
+
+- **The drop zone's desk stands in Riverside International's landside hall.** What:
+  `ACTIVITY_DESKS` puts it against the west wall, and `?at=airport-skydive` (one line
+  in `world/venue/stands.ts`) lands a raccoon at it for the screenshot pass. Why: the
+  jump flies from Lane 1's airfield, and the airport is the one airfield place in play.
+- **On a tandem the instructor flies.** What: `tandemAssist` steers for the ring and
+  flares at the bottom of the window whenever the student does not. Why: a first jump
+  should land near the ring; the student who wants to steer still can.
+- **The jump is its own full-screen scene over the game.** What: the experience opens
+  at the booked slot, above the HUD, with the caption and altimeter along the top,
+  steering under the left thumb and the one button the moment asks for under the
+  right. Why: the founder's "proper start, animation, camera, descent and landing".
+
 ## 14 December late night: life screens over the world, one coin (main coordinator, on delegation)
 
 - **No life screen is a full black page.** Every life screen (shop, bag, larder, jar, work, map and the others) is a side sheet over the dimmed, live game world on phone and tablet. On desktop it may be wider, but the world still shows. Why: the founder's frontend brief says the game world should remain visible. Lane 9's critique (`docs/research/2026-12-14-critique-lane36-lane25.md`, A-1).

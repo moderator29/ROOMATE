@@ -1,0 +1,225 @@
+/*
+ * The jump's own screen, phone held sideways first: the scene fills it, the
+ * caption sits along the top edge, steering under the left thumb, the one
+ * button the moment asks for under the right, and nothing in the middle.
+ * Every colour, size and gap is a token; nothing depends on hover.
+ */
+
+.experience {
+  position: fixed;
+  inset: 0;
+  z-index: 65;
+  background: var(--c-sky-pale);
+  animation: fadeIn var(--dur-base) var(--ease) backwards;
+}
+
+.canvas {
+  position: absolute;
+  inset: 0;
+  touch-action: none;
+}
+
+.caption {
+  composes: glass from '../../ui/surface.module.css';
+  position: absolute;
+  top: calc(var(--safe-top) + var(--s-2));
+  left: 50%;
+  display: inline-flex;
+  gap: var(--s-2);
+  align-items: center;
+  max-width: min(420px, 70vw);
+  min-height: var(--key);
+  padding: var(--s-1) var(--s-3) var(--s-1) var(--s-1);
+  transform: translateX(-50%);
+  font-family: var(--font-text);
+  font-size: var(--t-small);
+  font-weight: 700;
+  pointer-events: none;
+}
+
+.captionIcon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--c-night);
+  color: var(--theme-accent);
+}
+
+.altimeter {
+  padding-left: var(--s-2);
+  border-left: 1px solid var(--c-night-line);
+  color: var(--theme-accent);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.steer {
+  position: absolute;
+  bottom: calc(var(--safe-bottom) + var(--s-4));
+  left: calc(var(--safe-left) + var(--s-4));
+  display: flex;
+  gap: var(--s-3);
+}
+
+/* v2: 40 px to the eye, 44 px to the thumb through `reach`. */
+.steerKey {
+  composes: glass reach from '../../ui/surface.module.css';
+  display: grid;
+  place-items: center;
+  width: var(--key);
+  height: var(--key);
+  border: none;
+  border-radius: 50%;
+  color: var(--c-cream);
+  cursor: pointer;
+  touch-action: none;
+  transition: transform var(--dur-fast) var(--ease);
+}
+
+.steerKey:active {
+  transform: scale(0.94);
+}
+
+.action {
+  position: absolute;
+  right: calc(var(--safe-right) + var(--s-4));
+  bottom: calc(var(--safe-bottom) + var(--s-4));
+  display: inline-flex;
+  gap: var(--s-2);
+  align-items: center;
+  min-height: var(--key);
+  padding: var(--s-1) var(--s-4);
+  border: var(--outline-w) solid var(--c-gold-deep);
+  border-radius: var(--radius-pill);
+  background-color: var(--c-gold);
+  box-shadow: var(--shadow-card);
+  color: var(--c-gold-ink);
+  font-family: var(--font-display);
+  font-size: var(--t-body);
+  font-weight: 800;
+  cursor: pointer;
+  animation: pulse 1.2s var(--ease) infinite;
+  transition: transform var(--dur-fast) var(--ease);
+}
+
+/* The 44 px answer round a 40 px key, as `reach` gives every other control. */
+.action::after {
+  content: '';
+  position: absolute;
+  inset: calc(-1 * var(--key-reach));
+  border-radius: inherit;
+}
+
+.action:active {
+  transform: translateY(2px);
+  box-shadow: var(--shadow-press);
+}
+
+.landed {
+  composes: glass from '../../ui/surface.module.css';
+  position: absolute;
+  top: calc(var(--safe-top) + var(--s-2));
+  left: 50%;
+  padding: var(--s-2) var(--s-4);
+  transform: translateX(-50%);
+  font-family: var(--font-display);
+  font-size: var(--t-body);
+  font-weight: 800;
+}
+
+/* The certificate: a side card on the right, so the landing stays in view. */
+.certificate {
+  composes: card from '../../ui/surface.module.css';
+  position: absolute;
+  top: calc(var(--safe-top) + var(--s-3));
+  right: calc(var(--safe-right) + var(--s-3));
+  display: grid;
+  align-content: start;
+  max-height: calc(100% - var(--safe-top) - var(--safe-bottom) - 2 * var(--s-3));
+  gap: var(--s-2);
+  width: min(300px, 46vw);
+  padding: var(--s-4);
+  overflow-y: auto;
+  animation: slideIn var(--dur-base) var(--ease) backwards;
+}
+
+.seal {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--c-earned);
+  color: var(--c-gold-ink);
+}
+
+.certTitle {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--t-title);
+  font-weight: 800;
+}
+
+.certLine {
+  margin: 0;
+  font-family: var(--font-text);
+  font-size: var(--t-small);
+  line-height: var(--lh-body);
+  opacity: 0.84;
+}
+
+.certStats {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+}
+
+.certStats > div {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-text);
+  font-size: var(--t-small);
+}
+
+.certStats dt {
+  opacity: 0.76;
+}
+
+.certStats dd {
+  margin: 0;
+  color: var(--c-earned);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+}
+
+@keyframes pulse {
+  50% {
+    box-shadow:
+      var(--shadow-card),
+      0 0 0 6px color-mix(in srgb, var(--c-gold) 30%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .experience,
+  .certificate,
+  .action {
+    animation: none;
+  }
+}

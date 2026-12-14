@@ -24,6 +24,271 @@ Effort: **S** under a day for one lane, **M** two to four days, **L** a week or 
 
 ---
 
+## What the game looks like today, and what the queue answers
+
+Read on 14 December from the newest merged street shots
+(`docs/screens/audit/district-after/street-day-844x390.png` and `-night-`) beside
+`docs/refs/benchmark/2026-12-14-quality-bar/`:
+
+- **Already there, so not proposed again:** a laid-out street with lane lines, centre
+  dashes and zebra crossings; kerbs and pavements; signal posts and bollards at
+  crossings; instanced trees, lamps and benches; a crowd walking with pace changes;
+  parked and moving cars that turn their wheels and yield to walkers; lit windows and
+  lamp pools at night; facades with bands and balconies.
+- **What separates it from the frames:** every surface is one flat colour with no
+  grain, wear or wetness; cars, street furniture and buildings have no soft contact
+  with the ground (people and indoor props already do); cars are boxes
+  with a cabin; the shopfronts are coloured panels with nothing behind the glass; the
+  night has light but no reflection, no signage and no glow; the camera sits high, so
+  the city never fills the frame (Lane 3 owns the camera already).
+
+The queue below goes after those gaps, in the order that unlocks the most. Items 1 to
+10 are **high impact**; 11 to 15 **medium**; 16 and 17 **optional**.
+
+---
+
+## The ranked queue (new standard, 14 December)
+
+### R-01. The render foundation: device tiers, PBR, an HDRI and KTX2 — high impact
+
+- **What:** a quality tier picked on the first frames (low, mid, high) and stepped
+  down on sustained slow frames; `MeshStandardMaterial` in the existing batches on mid
+  and high, Lambert kept as the low tier; a CC0 HDRI per time of day through PMREM;
+  KTX2 textures from the glTF-Transform pipeline; and a CPU-side cost harness that
+  reports draw calls, passes, triangles and texture memory per scene, since this
+  machine cannot measure frames.
+- **Why it matters:** every other visual item (the ground, night, cars, glass) needs
+  materials that can show roughness and reflection. The batches already exist, so the
+  upgrade adds no draw calls; KTX2 is what keeps PBR sets inside phone memory.
+- **System:** renderer, asset pipeline, settings. **Lane:** 2, with Lane 6 owning the
+  cost harness and the tier test.
+- **Depends on:** a dated `DECISIONS.md` line reversing the 5 December "no HDRI"
+  ruling for the world, and one for KTX2 on world textures. Sources and costs in
+  `docs/RESEARCH.md` §F6 and §G.
+- **Effort:** L. **Player gets:** a world that reads as real at a glance, on the
+  phone they have, without the game running hot.
+
+### R-02. The ground as a built thing — high impact
+
+- **What:** a tiling PBR base per surface (asphalt, slab paving, brick paving,
+  concrete, grass) with large-scale tone variation; one instanced **decal batch** for
+  road paint with worn edges, patches, oil, drains, manholes and puddles; kerbs as
+  meshes with 0.12 to 0.15 m height, a granite edge strip and darkening along the
+  gutter; tactile paving and dropped kerbs at every crossing; and one shared
+  `wetness` value that every ground material reads.
+- **Why it matters:** the founder named the ground "especially". It is most of every
+  frame at player height. The plaza and residential frames are mostly ground.
+- **System:** district kit in `packages/world` and `apps/client/src/world`. **Lane:** 2.
+- **Depends on:** R-01. Assets: ambientCG `Asphalt031`, `Road*`, `RoadLines001–011`,
+  `TactilePaving001–007`, `ManholeCover001–011`, `PavingStones*`; Poly Haven
+  `worn_asphalt`, `concrete_pavement_02`, `brick_pavement` (all CC0, `RESEARCH.md` §F1).
+- **Effort:** L. **Player gets:** the thing they look at most stops looking like a
+  board game.
+
+### R-03. Nothing floats: blob shadows and a grounding test — high impact
+
+- **What:** the crowd, the player and indoor props already have ground shadows
+  (`world/life/GroundShadow.tsx`, `scene/props/Prop.tsx`). Extend the same soft
+  contact to every moving and parked car, bench, bin, planter, stall, lamp and
+  building base, drawn as one instanced quad batch (one draw call for all); and a
+  test that walks every placed prop and vehicle and fails when its base is more than
+  2 cm above or below the surface under it (wheels included).
+- **Why it matters:** floating objects are on the founder's list of what to avoid, and
+  the cheapest, most visible fix in the whole queue. It works on the low tier too.
+- **System:** world rendering, prop placement. **Lane:** 2 (props), 1 (vehicles),
+  3 (characters).
+- **Depends on:** nothing. **Effort:** S. **Player gets:** a world where things stand
+  on the ground.
+
+### R-04. One place registry for the map and the world — high impact
+
+- **What:** one record per place (ID, district, category, entrance position and facing,
+  opening hours, price band, activities, availability) that both the map and the 3D
+  world read; a test that every map place has a world entrance and every enterable
+  world door has a map place; the place sheet shows "Open until 9" and "Closed, opens
+  at 7" from the sim clock, the opening-hours data the counters already use.
+- **Why it matters:** the directive's §18 asks for exactly this, and without it the
+  map, the journeys and story mode will drift into three lists. A player can today pay
+  a fare to a shut door.
+- **System:** `packages/world` place data, map screens, journeys. **Lanes:** 2 (data),
+  5 (map), 1 (journeys).
+- **Depends on:** nothing new; it gathers data that exists. **Effort:** M.
+- **Player gets:** the map never lies, and nobody travels to a closed shop.
+
+### R-05. One junction that works — high impact
+
+- **What:** at one crossing per district, traffic lights that cycle on the sim clock;
+  cars that stop at a painted stop line on red and move off on green; pedestrians who
+  wait at the kerb and cross on the green man; the player's own car held to the same
+  rules, and a horn when the player walks out in front. Cars re-materialled from the
+  CC0 car kits: clear-coat paint, emissive headlights, brake lights that light when
+  the car slows, tyres that sit on the road (the wheels already turn).
+- **Why it matters:** the downtown-crossing frame is a junction full of people
+  crossing. Today the signals are props (`packages/world/src/district/street.ts`):
+  they never change, and cars yield to walkers wherever they meet them rather than at
+  a line, so the crossing has no rhythm and the player no rule to read. The founder's
+  "no toy cars" rule starts with how the fleet is lit and shaded.
+- **System:** traffic, crowd, vehicles. **Lanes:** 1 (traffic and cars), 3 (crowd).
+- **Depends on:** R-01 for the paint material; Kenney Car Kit or Quaternius Cars
+  (CC0). **Effort:** M. **Player gets:** a street that behaves like a street, and a
+  reason to look both ways.
+
+### R-06. Night with reflections, signs and glow — high impact
+
+- **What:** lit windows and lamp pools already exist; add wet-asphalt reflection
+  (roughness lowered by `wetness`, stretched emissive streaks under lamps and signs),
+  lit shop signs and one vertical sign per venue street, shop interiors that glow onto
+  the pavement, subtle bloom on mid and high, car head and tail lights, and a night
+  HDRI.
+- **Why it matters:** the founder's night-café frame is a corner made of light on a wet
+  road. Ours has light but nothing reflects it. Night is also when the Long Night and
+  the club work happens.
+- **System:** lighting, materials, post-processing. **Lane:** 2.
+- **Depends on:** R-01, R-02 (wetness). **Effort:** M. **Player gets:** a night out
+  that looks like one.
+
+### R-07. Shopfronts you can see into, that say open or shut — high impact
+
+- **What:** a shallow lit interior behind every shop window (shelves, stock that
+  matches what the shop sells, a keeper at the counter during opening hours), done
+  with an interior-mapping shader or a two-plane diorama; a shutter or "closed" sign
+  when the place is shut; and the door that opens is the one in the registry (R-04).
+- **Why it matters:** the directive's commercial streets "must not be boxes with
+  signs". This ties the look of a street to what a player can actually do there.
+- **System:** building kit, venues. **Lanes:** 2 (shopfronts), 7 (interior dressing).
+- **Depends on:** R-04 for hours and doors; R-01 for glass. **Effort:** M.
+- **Player gets:** they can tell from the pavement what a shop sells and whether it is
+  open.
+
+### R-08. Tower Quay from a kit, with doors that lead somewhere — high impact
+
+- **What:** a one-day spike that builds one Tower Quay block from the free part of the
+  Quaternius Downtown City MegaKit (CC0 on its pack page) on a 3 m storey grid,
+  measures it (triangles, calls, KB) and writes the result to `DECISIONS.md`, with a
+  recommendation on whether the paid Source tier (fake interiors, vertex wear) is
+  worth the founder's money. Then: every tower has at least one usable entrance (a
+  hotel lobby, an office job, a rooftop event), never a façade with nothing behind it.
+- **Why it matters:** skyscrapers are the founder's first word in the 14 December
+  message. A kit gets there in days rather than weeks of hand-built boxes, and the
+  "usable entrance" rule keeps the towers part of the life sim.
+- **System:** district kit, Tower Quay. **Lane:** 2.
+- **Depends on:** R-01. **Effort:** S for the spike, L for the district.
+- **Player gets:** a skyline to walk under, and a reason to go inside it.
+
+### R-09. A kit card for every district — high impact
+
+- **What:** one page per district (Market Row, Lampside, The Green, Saltmere, Tower
+  Quay, the residential streets) naming its ground set, façade set, street furniture,
+  sign style, night light colour, sound bed, crowd mix, typical businesses and the
+  accent colour the map and place sheets use. Written by Lane 9 from the references,
+  agreed by Lane 2, read by Lanes 1, 3, 5 and 7.
+- **Why it matters:** the directive wants a district recognisable "before the player
+  reads its name". Seven lanes building one city need one sheet to build to, or the
+  districts drift. The accent colours connect the world to the neutral interface's
+  place colour layer (`docs/QUALITY-BAR.md`).
+- **System:** art direction, map, interface accents. **Lane:** 9 writes, 2 owns.
+- **Depends on:** nothing. **Effort:** S. **Player gets:** districts that feel like
+  different places.
+
+### R-10. Six speeds from a CC0 animation library — high impact
+
+- **What:** a spike that retargets the Quaternius Universal Animation Library (CC0 on
+  its pack page; jog, sprint, eight-way locomotion, sit, emotes) onto one raccoon rig,
+  checks foot contact and head clearance at slow walk, walk, brisk, jog, run and
+  sprint, and reports which clips work as-is, which need fixing, and which still need
+  Meshy or Mixamo.
+- **Why it matters:** Lane 3 owns the six speeds and the animation coverage, and the
+  Mixamo route has waited on an Adobe login since 5 December. This unblocks it without
+  an account.
+- **System:** animation. **Lane:** 3.
+- **Depends on:** nothing. **Effort:** S for the spike. **Player gets:** a raccoon
+  whose feet match the ground at every pace.
+
+### R-11. Rain that changes what people do — medium impact
+
+- **What:** when Lane 2's weather turns wet: the crowd opens umbrellas or hurries,
+  some shelter under awnings and bus shelters, café terraces empty, taxis are harder to
+  get and cost a little more (through the real fare table), and indoor venues fill.
+- **Why it matters:** the directive says weather must be visible in the world, not a
+  HUD icon. Behaviour is the cheapest, clearest sign, and it gives rain a gameplay
+  effect.
+- **System:** weather, crowd, transport fares. **Lanes:** 3 (crowd), 1 (taxi fare),
+  2 (weather state).
+- **Depends on:** the weather state; R-02 for wet ground. **Effort:** M.
+- **Player gets:** a rainy day that plays differently.
+
+### R-12. Terraces you can sit at — medium impact
+
+- **What:** outdoor café and restaurant terraces with tables that are seat anchors,
+  NPC diners on schedules, a waiter who takes the order, and the player able to sit,
+  order through the venue's existing counter flow, and watch the street.
+- **Why it matters:** both the night-café and the plaza frames are full of outdoor
+  seating, and the directive lists outdoor café furniture and people sitting as street
+  life. This turns street dressing into a place to spend time with friends.
+- **System:** venues, seating, crowd. **Lanes:** 2 (terrace), 3 (sit and dine), 4 if
+  ordering needs a screen.
+- **Depends on:** the venue counter flow (built). **Effort:** M.
+- **Player gets:** somewhere to sit outside with a roommate.
+
+### R-13. A few hero cars worth owning — medium impact
+
+- **What:** two to four original cars (a sports car, an executive saloon, a city car,
+  an SUV) built to the racing-series presentation standard (clear coat, wheel depth,
+  emissive lights, an interior visible through the glass), under 8,000 triangles at
+  LOD0, used for ownership and the dealership preview; the CC0 fleet stays for traffic.
+- **Why it matters:** the founder asked for premium cars by category. CC0 kits cover
+  traffic, not aspiration. Ownership is an economy sink and a status signal.
+- **System:** vehicles, economy, dealership screen. **Lanes:** 1 (cars), 3 (Meshy spend),
+  5 (dealership screen).
+- **Depends on:** R-01; a logged Meshy spend or a Blender build; no car maker's shape
+  or badge. **Effort:** M. **Player gets:** a car to save up for.
+
+### R-14. Street vendors as real tiny shops — medium impact
+
+- **What:** coffee carts, a fruit stall, a snack van on the plazas and market streets,
+  each a small venue with a keeper, a short menu, honest prices, a queue of NPCs and
+  opening hours in the registry.
+- **Why it matters:** the directive lists street vendors twice. They fill a plaza with
+  purpose (people queue, buy, walk off eating) and they are the cheapest venue to
+  build. Poly Haven `CoffeeCart_01` is a CC0 start.
+- **System:** venues, crowd, economy. **Lane:** 2.
+- **Depends on:** R-04 for hours. **Effort:** S to M per vendor type.
+- **Player gets:** a coffee on the way to work, from someone they recognise.
+
+### R-15. Today in the city — medium impact
+
+- **What:** one or two street events a day drawn from a seeded table: a market day on
+  the square, roadworks with barriers and a diverted crossing, a busker on the plaza, a
+  delivery van blocking a lane. Each shows on the map with its time and is physically
+  there in the world.
+- **Why it matters:** a detailed street seen twice is scenery; a street that changes
+  gives a reason to go out. It reuses the props the ground and street work brings in.
+- **System:** sim events, world props, map. **Lanes:** 2 (world), 5 (map marker), sim
+  rules in `packages/sim` with tuning in `packages/content`.
+- **Depends on:** R-04. **Effort:** M. **Player gets:** a city that is different today.
+
+### R-16. A contrast guard for the interface over a brighter world — optional
+
+- **What:** a Playwright check that samples the pixels behind each HUD text box in the
+  day, night and rain shots at the four sizes and fails under a 4.5:1 contrast ratio.
+- **Why it matters:** PBR, bloom and lit signs make the world brighter and busier
+  behind a neutral, lighter interface. Readability is a gameplay requirement.
+- **System:** HUD. **Lane:** 5, with 6. **Depends on:** R-01, R-06.
+- **Effort:** S. **Player gets:** text they can read on any street.
+
+### R-17. Comfort settings for the new camera and world — optional
+
+- **What:** reduce motion (no camera bob or shake, gentler transitions), a field-of-view
+  slider, a graphics setting (Auto, Battery saver, Best) mapped to R-01's tiers, and
+  colour-blind-safe category colours on the map.
+- **Why it matters:** more camera modes and a richer world raise motion and battery
+  costs. These keep the game playable for more people.
+- **System:** settings, camera, map. **Lanes:** 5 (settings), 3 (camera).
+- **Depends on:** R-01, Lane 3's camera modes. **Effort:** S.
+- **Player gets:** a game that suits them and their phone.
+
+---
+
 ## Carried forward from before the reset
 
 Still valid against the new standard, still unbuilt on 14 December, still tied to

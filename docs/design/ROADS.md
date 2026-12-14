@@ -113,6 +113,11 @@ kerb lane of a multi-lane approach, straight on the others). At a **give-way**
 node: dashed give-way lines and a triangle. Mid-block crossings are listed on
 the segment.
 
+A **turning head** (a cul-de-sac's end, `head` on an `end` node) is a circle
+of kerb with the footway outside it, eased into the street's kerbs by 4 m
+fillets. The street's last stretch into it (the head's radius plus the
+fillet) must be straight, or the fillets miss the street's kerbs.
+
 Still to come at junctions (Group 2 and 3 below): box hatching, signal poles and
 mast arms, roundabouts with splitter islands.
 
@@ -186,20 +191,41 @@ the main road (4000 K), 8 m every 24 m on the shopping street (2700 K), 6 m ever
 
 ---
 
+## 5b. The furniture line: a neat street
+
+The founder, 14 December: "make it organized neat street". Everything that
+stands on a footway stands on **one line** (`FURNITURE_LINE.zoneOffset`, 0.55 m
+behind the kerb face, on the verge where there is one), on **one even rhythm**
+per class (15 m main, 12 m shopping, 14 m homes, 11 m side, 10 m gated), at the
+same distances along both kerbs so the two sides line up. Lamps take every
+other slot (both kerbs on lit streets, alternating kerbs in the homes); the
+other slots are open for trees (Lane 28), benches, bins, bollards and cabinets.
+
+**Keep-clear zones** (`FURNITURE_LINE.keepClear`): a crossing with its dropped
+kerbs plus 2 m, a driveway with its ramps plus 1 m, 1.5 m either side of a door
+the buildings hand in, and 3 m from a junction mouth. A slot in a zone is left
+**empty**, never nudged, so the rhythm stays even. The footway behind the line is
+the clear walking line, at least 1.5 m. `furniture.test.ts` fails if any slot
+lands in a zone or leaves the rhythm.
+
 ## 6. Budgets (harness, measured with `renderer.info`, 14 December)
 
 Whole frame, including the harness's stand-in buildings, sky and lamps; the
 road itself is always **seven** draw calls and streetlights four (five at night
 with their glow sprites).
 
-| Scene                                                              | Draw calls (day / night) | Triangles (day / night) | Road textures (GPU, with mips) |
-| ------------------------------------------------------------------ | ------------------------ | ----------------------- | ------------------------------ |
-| Signalled crossroads, main road and shopping street, 340 m x 300 m | 24 / 18                  | 61,544 / 43,076         | 11.3 MB                        |
-| Curved residential street, 240 m, with lots                        | 23 / 17                  | 19,118 / 13,894         | 11.3 MB                        |
+| Scene                                                      | Draw calls (day / night) | Triangles (day / night) |
+| ---------------------------------------------------------- | ------------------------ | ----------------------- |
+| Signalled crossroads with box, bays, drains, 340 m x 300 m | 28 / 21                  | 64,350 / 46,138         |
+| Curved residential street, 240 m, with lots                | 28 / 21                  | 19,786 / 14,618         |
+| Gated estate road with driveways and a turning head        | 33 / 24                  | 14,073 / 10,215         |
+
+Road textures on the GPU: 9.3 MB with the approved KTX2 asphalt and paving
+streamed in (11.3 MB on the generated maps alone). The KTX2 files are 1.3 MB
+plus a 0.6 MB transcoder, fetched only when a road is drawn.
 
 Day counts include the sun's shadow pass.
-First-load cost of the road's textures: 0
-bytes (generated at load).
+First-load cost: 0 bytes (generated maps draw first).
 
 ## 7. The signal contract (with Lane 12)
 
@@ -228,25 +254,31 @@ and on amber when `secondsToChange` is under your stopping time.
 
 ## 8. Elevated roads and bridges: one deck generator (R-43, with Lane 14)
 
-Planned so one generator serves Lane 14's rail viaduct and the road kit's
-flyovers and bridges:
+One generator serves Lane 14's rail viaduct and monorail and the road kit's
+flyovers and bridges. Lane 14's requirements, agreed 14 December:
 
-- **Input:** a centreline (the same polyline the road layout produces, with a
-  height per point from the segment's `rise`), a **deck profile**, and a pier
-  rule.
-- **Profiles:** road deck (carriageway width plus parapets and a footway),
-  box girder, monorail beam, footbridge.
-- **Piers** every 25 to 30 m, dropped to the ground, skipping roads below and
-  keeping at least 6 m clearance over them; expansion joints at each pier.
-- **Ramps** with transition curves, under a maximum slope of 6% for roads.
-- **Collision:** the deck's top is a surface the vehicle and walker code can
-  query.
-
-The road kit already carries `rise` on a segment for this. The generator will
-live in `apps/client/src/world/road/deck/` with its pure parts testable, and
-Lane 14 calls it with the monorail profile.
-
----
+1. **Explicit heights.** Input is a centreline with a height per point
+   (`{ x, y, z }[]`, the same as Lane 14's `TrackPoint.y`), not only a
+   segment's `rise`. A road segment's `rise` becomes such a centreline.
+2. **Curves.** Polyline corners are filleted to a minimum radius per profile
+   (road: by speed; monorail: Lane 14's number), then sampled evenly.
+3. **Station decks.** A centreline can carry widened sections (`from`, `to`,
+   `width`, an optional canopy flag) for elevated platforms and canopies, with
+   tapered transitions.
+4. **Profiles.** Road deck (carriageway plus parapets and a footway), box
+   girder, **monorail** (a beam on a box girder, carried on **T-shaped piers**),
+   and footbridge.
+5. **Piers** every 25 to 30 m, dropped to the ground, placed so they skip
+   **both tracks and roads below** (the caller passes keep-out footprints:
+   road carriageways from this kit's layout, Lane 14's track corridors), with
+   at least 6 m clearance over a road. Expansion joints at each pier.
+6. **Ramps** with transition curves, roads under 6% slope.
+7. **Location and shape:** pure geometry in `apps/client/src/world/road/deck/`
+   with **no React and no scene objects**: functions from centreline, profile
+   and keep-outs to vertex buffers and pier records, so Lane 14 imports it
+   directly. A small R3F wrapper lives beside the road kit, not in `deck/`.
+8. **Collision:** the deck top is a height function the walker and vehicle
+   code can query (`deckHeightAt(x, z)`).
 
 ## 9. Planting slots (Lane 28)
 

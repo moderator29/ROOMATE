@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { DEFAULT_BUILD, PURSE } from '@roomate/content';
+import { PURSE, clampBuild } from '@roomate/content';
 import { parseProfile, useProfile } from './profile.ts';
 
 describe('the purse and the shop', () => {
@@ -60,7 +60,8 @@ describe('reading an older or damaged save', () => {
     const profile = parseProfile({ ...GOOD, build: { height: 0.5, girth: 0.5 } });
     expect(profile.name).toBe('Pebble');
     expect(profile.coinsMinor).toBe(54000);
-    expect(profile.build).toEqual(DEFAULT_BUILD);
+    /* Clamped, not reset: a Tall from before 14 December stays the tallest there is. */
+    expect(profile.build).toEqual(clampBuild({ height: 0.5, girth: 0.5 }));
   });
 
   it('keeps the player when a setting is nonsense', () => {

@@ -70,6 +70,16 @@ const PAUSE_FULL: Readonly<Record<PauseReason, Arrival['full']>> = {
   checking: 'stay',
 };
 
+/**
+ * How many frontage slots lie within `CROWD.posts.reachMetres` of the door:
+ * slot `n` is `(floor(n / 2) + 0.5)` steps out, so nobody waits half a
+ * street away from what they came for.
+ */
+function slotsWithinReach(): number {
+  const { reachMetres, spacingMetres } = CROWD.posts;
+  return 2 * Math.max(0, Math.floor(reachMetres / spacingMetres - 0.5) + 1);
+}
+
 /** A station arrival: the frontage either side of its door. */
 export function stationArrival(
   ground: CrowdGround,
@@ -81,7 +91,7 @@ export function stationArrival(
     id,
     key: station.id,
     capacity: postCapacity(kind),
-    search: postCapacity(kind) * CROWD.posts.searchFactor,
+    search: Math.min(postCapacity(kind) * CROWD.posts.searchFactor, slotsWithinReach()),
     spot: (slot) => postSpot(ground, station, slot),
     clear: CROWD.posts.spacingMetres * CROWD.posts.clearShare,
     full: 'inside',

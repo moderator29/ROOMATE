@@ -136,7 +136,7 @@ Rules behind them:
 ## 9. Architecture
 
 ```
-client                                  server (Colyseus process)
+client                                  server (Vercel function, api/copilot.ts)
 ──────                                  ──────────────────────────
 NosySheet (ui)                          copilot route (item 4)
   │ question                              │ zod-validated request
@@ -152,9 +152,10 @@ confirm card ──► the game's own intent ──► the server's own rules
 - **Knowledge layer** (`packages/sim/src/copilot/`): pure, deterministic, no clock or randomness of its own. Input: a question and a `CopilotContext` (built only from what privacy allows). Output: an `Answer` whose every card and proposal cites a real record. Reads the destination registry through one `PlaceSource` interface (§10), the controls, the jobs through `sim/work`, rent through `sim/economy/household`, the balance from the wallet.
 - **Words** (`packages/content/src/copilot/`): topics and their trigger words, the controls table, every line Nosy says, and the tuning numbers. Nothing Nosy says is written in the sim.
 - **Provider interface** (item 4): `CopilotProvider.answer(request) → Promise<ProviderReply>`. The default provider returns the knowledge layer's answer. A model provider, when keyed, receives the knowledge layer's answer and citations as grounding and may only rephrase and order it; its output is checked again, and any place name or amount not in the grounding is dropped before it reaches the player.
-- **Secrets:** the key is a server environment variable (`COPILOT_API_KEY`, empty line in `.env.example`). It is never in the client bundle. The founder pastes it himself.
-- **Safe boundaries:** the provider has no tools. It cannot change currency, grant items, touch another account or run an admin action, because nothing in its path can.
-- **Rate limit and cost:** per session, 6 model questions a minute and 60 a day, then local answers only. A daily spend cap in `content/copilot/tuning.ts`; when hit, "Smarter answers" falls back silently to local answers for everyone. Each model call logs tokens and latency, never the text.
+- **Secrets:** the key is a server environment variable (`ANTHROPIC_API_KEY`, empty line in `.env.example`), read only in `packages/copilot/src/vercel.ts`. It is never in the client bundle; `tools/guards/copilot-secrets.test.ts` enforces it. The founder pastes it in Vercel himself (`docs/DEPLOY.md`, "Nosy").
+- **Safe boundaries:** the provider's only tools read real data through the knowledge layer and the destination registry (`find_place`, `wallet_balance`, `rent_status`, `jobs_available`, `controls_help`), and it answers through a `reply` tool of references. It cannot change currency, grant items, touch another account or run an admin action, because nothing in its path can.
+- **Rate limit and cost:** per player, 6 model questions a minute and 60 a day, then local answers only; per address, 30 requests a minute; token budgets a day per player and for everyone. All in `content/copilot/engine.ts`. Each model call logs tokens and latency, never the text. An admin kill switch and a per-player usage view sit in Postgres (`docs/design/ADMIN.md` §4).
+- **The engine** is `packages/copilot` (server only) behind `POST /api/copilot`; the client calls it through `apps/client/src/copilot/api.ts`, which answers locally when "Smarter answers" is off or anything fails.
 - **Abuse:** questions are capped at 280 characters; the server strips markup; a question that asks Nosy to act ("buy me…") is answered with a proposal and the confirm card, never an action.
 
 ## 10. The destination registry

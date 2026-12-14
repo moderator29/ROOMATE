@@ -1,0 +1,290 @@
+{
+  "street-day": {
+    "calls": 84,
+    "triangles": 257016,
+    "geometries": 61,
+    "textures": 20,
+    "programs": 19,
+    "tiers": {
+      "near": 12,
+      "mid": 15,
+      "far": 4
+    }
+  },
+  "duplex-day": {
+    "calls": 59,
+    "triangles": 296812,
+    "geometries": 41,
+    "textures": 20,
+    "programs": 19,
+    "tiers": {
+      "near": 15,
+      "mid": 10,
+      "far": 6
+    }
+  },
+  "block-day": {
+    "calls": 64,
+    "triangles": 419328,
+    "geometries": 42,
+    "textures": 20,
+    "programs": 19,
+    "tiers": {
+      "near": 12,
+      "mid": 17,
+      "far": 2
+    }
+  },
+  "tower-day": {
+    "calls": 58,
+    "triangles": 419536,
+    "geometries": 45,
+    "textures": 20,
+    "programs": 18,
+    "tiers": {
+      "near": 12,
+      "mid": 17,
+      "far": 4
+    }
+  },
+  "carpark-day": {
+    "calls": 68,
+    "triangles": 397214,
+    "geometries": 48,
+    "textures": 17,
+    "programs": 17,
+    "tiers": {
+      "near": 9,
+      "mid": 20,
+      "far": 8
+    }
+  },
+  "skyline-day": {
+    "calls": 63,
+    "triangles": 65680,
+    "geometries": 56,
+    "textures": 20,
+    "programs": 19,
+    "tiers": {
+      "near": 0,
+      "mid": 22,
+      "far": 9
+    }
+  },
+  "aerial-day": {
+    "calls": 109,
+    "triangles": 138254,
+    "geometries": 78,
+    "textures": 20,
+    "programs": 19,
+    "tiers": {
+      "near": 4,
+      "mid": 17,
+      "far": 9
+    }
+  },
+  "estate-day": {
+    "calls": 86,
+    "triangles": 275678,
+    "geometries": 63,
+    "textures": 20,
+    "programs": 19,
+    "tiers": {
+      "near": 14,
+      "mid": 9,
+      "far": 8
+    }
+  },
+  "estate-aerial-day": {
+    "calls": 83,
+    "triangles": 217988,
+    "geometries": 58,
+    "textures": 20,
+    "programs": 19,
+    "tiers": {
+      "near": 12,
+      "mid": 11,
+      "far": 8
+    }
+  },
+  "boss-day": {
+    "calls": 53,
+    "triangles": 401948,
+    "geometries": 40,
+    "textures": 20,
+    "programs": 18,
+    "tiers": {
+      "near": 10,
+      "mid": 19,
+      "far": 6
+    }
+  },
+  "bungalow-day": {
+    "calls": 89,
+    "triangles": 378680,
+    "geometries": 63,
+    "textures": 17,
+    "programs": 17,
+    "tiers": {
+      "near": 10,
+      "mid": 16,
+      "far": 11
+    }
+  },
+  "apartments-day": {
+    "calls": 52,
+    "triangles": 405924,
+    "geometries": 39,
+    "textures": 17,
+    "programs": 16,
+    "tiers": {
+      "near": 10,
+      "mid": 19,
+      "far": 8
+    }
+  },
+  "penthouse-day": {
+    "calls": 51,
+    "triangles": 396900,
+    "geometries": 39,
+    "textures": 17,
+    "programs": 16,
+    "tiers": {
+      "near": 9,
+      "mid": 20,
+      "far": 8
+    }
+  },
+  "airport-day": {
+    "calls": 64,
+    "triangles": 199880,
+    "geometries": 46,
+    "textures": 20,
+    "programs": 19,
+    "tiers": {
+      "near": 9,
+      "mid": 15,
+      "far": 13
+    }
+  },
+  "control-tower-day": {
+    "calls": 55,
+    "triangles": 146816,
+    "geometries": 40,
+    "textures": 18,
+    "programs": 19,
+    "tiers": {
+      "near": 4,
+      "mid": 16,
+      "far": 12
+    }
+  },
+  "street-dusk": {
+    "calls": 94,
+    "triangles": 257446,
+    "geometries": 71,
+    "textures": 20,
+    "programs": 19,
+    "tiers": {
+      "near": 12,
+      "mid": 15,
+      "far": 6
+    }
+  },
+  "boss-dusk": {
+    "calls": 53,
+    "triangles": 401948,
+    "geometries": 40,
+    "textures": 11,
+    "programs": 15,
+    "tiers": {
+      "near": 10,
+      "mid": 19,
+      "far": 6
+    }
+  },
+  "estate-dusk": {
+    "calls": 86,
+    "triangles": 275678,
+    "geometries": 63,
+    "textures": 11,
+    "programs": 16,
+    "tiers": {
+      "near": 14,
+      "mid": 9,
+      "far": 8
+    }
+  },
+  "bungalow-dusk": {
+    "calls": 89,
+    "triangles": 378680,
+    "geometries": 63,
+    "textures": 17,
+    "programs": 17,
+    "tiers": {
+      "near": 10,
+      "mid": 16,
+      "far": 11
+    }
+  },
+  "apartments-dusk": {
+    "calls": 52,
+    "triangles": 405924,
+    "geometries": 39,
+    "textures": 17,
+    "programs": 16,
+    "tiers": {
+      "near": 10,
+      "mid": 19,
+      "far": 8
+    }
+  },
+  "street-night": {
+    "calls": 94,
+    "triangles": 257446,
+    "geometries": 71,
+    "textures": 20,
+    "programs": 19,
+    "tiers": {
+      "near": 12,
+      "mid": 15,
+      "far": 6
+    }
+  },
+  "apartments-night": {
+    "calls": 52,
+    "triangles": 405924,
+    "geometries": 39,
+    "textures": 11,
+    "programs": 14,
+    "tiers": {
+      "near": 10,
+      "mid": 19,
+      "far": 8
+    }
+  },
+  "penthouse-night": {
+    "calls": 51,
+    "triangles": 396900,
+    "geometries": 39,
+    "textures": 17,
+    "programs": 16,
+    "tiers": {
+      "near": 9,
+      "mid": 20,
+      "far": 8
+    }
+  },
+  "tower-night": {
+    "calls": 58,
+    "triangles": 419536,
+    "geometries": 45,
+    "textures": 20,
+    "programs": 18,
+    "tiers": {
+      "near": 12,
+      "mid": 17,
+      "far": 4
+    }
+  }
+}

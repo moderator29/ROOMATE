@@ -1,0 +1,107 @@
+/**
+ * The interior kit's floors: real, lit, textured surfaces with a sheen.
+ *
+ * Every room on the kit is laid in the material its style gives its floor
+ * kind (`interior/styles.ts`), from the generated maps in
+ * `floorTextures.ts`. Rooms laid in the same material share one mesh and
+ * one draw call. The UVs are world metres, so a board is the same size in a
+ * cupboard and in a hall, and two rooms in oak meet without a seam.
+ */
+
+import { useEffect, useMemo } from 'react';
+import { useThree } from '@react-three/fiber';
+import { BufferAttribute, BufferGeometry, MeshStandardMaterial } from 'three';
+import {
+  FLOOR_SURFACES,
+  floorSurfaceOf,
+  type FloorSurface,
+  type InteriorRoomDef,
+  type InteriorStyle,
+} from '@roomate/content';
+import { floorMap, floorSpan } from './floorTextures.ts';
+import { createRoomEnvironment } from './lighting/roomEnvironment.ts';
+
+/** How much of the room a polished floor gives back. A sheen, not a mirror. */
+const REFLECTION = 0.45;
+/** Just over the slab, under every decal that lies on the floor. */
+const FLOOR_Y = 0.001;
+
+/** One flat quad per room, with UVs in the material's own span of metres. */
+function floorGeometry(rooms: readonly InteriorRoomDef[], span: number): BufferGeometry {
+  const positions = new Float32Array(rooms.length * 12);
+  const uvs = new Float32Array(rooms.length * 8);
+  const normals = new Float32Array(rooms.length * 12);
+  const index: number[] = [];
+  rooms.forEach((room, r) => {
+    const corners: readonly (readonly [number, number])[] = [
+      [room.x[0], room.z[0]],
+      [room.x[1], room.z[0]],
+      [room.x[1], room.z[1]],
+      [room.x[0], room.z[1]],
+    ];
+    corners.forEach(([x, z], c) => {
+      positions.set([x, FLOOR_Y, z], r * 12 + c * 3);
+      normals.set([0, 1, 0], r * 12 + c * 3);
+      // Boards run east to west, as the flat's always have: along x.
+      uvs.set([z / span, x / span], r * 8 + c * 2);
+    });
+    const o = r * 4;
+    index.push(o, o + 2, o + 1, o, o + 3, o + 2);
+  });
+  const geometry = new BufferGeometry();
+  geometry.setAttribute('position', new BufferAttribute(positions, 3));
+  geometry.setAttribute('normal', new BufferAttribute(normals, 3));
+  geometry.setAttribute('uv', new BufferAttribute(uvs, 2));
+  geometry.setIndex(index);
+  return geometry;
+}
+
+export interface InteriorFloorsProps {
+  readonly rooms: readonly InteriorRoomDef[];
+  readonly style: InteriorStyle;
+}
+
+export function InteriorFloors({ rooms, style }: InteriorFloorsProps): React.JSX.Element {
+  const gl = useThree((state) => state.gl);
+  const environment = useMemo(() => createRoomEnvironment(gl), [gl]);
+  useEffect(() => () => environment.dispose(), [environment]);
+
+  const meshes = useMemo(() => {
+    const bySurface = new Map<FloorSurface, InteriorRoomDef[]>();
+    for (const room of rooms) {
+      const surface = floorSurfaceOf(style, room);
+      bySurface.set(surface, [...(bySurface.get(surface) ?? []), room]);
+    }
+    return [...bySurface].map(([surface, laid]) => {
+      const def = FLOOR_SURFACES[surface];
+      return {
+        surface,
+        geometry: floorGeometry(laid, floorSpan(def)),
+        material: new MeshStandardMaterial({
+          map: floorMap(surface),
+          roughness: def.roughness,
+          metalness: 0,
+          envMap: environment,
+          envMapIntensity: REFLECTION * (1 - def.roughness),
+        }),
+      };
+    });
+  }, [rooms, style, environment]);
+
+  useEffect(
+    () => () =>
+      meshes.forEach((mesh) => {
+        mesh.geometry.dispose();
+        mesh.material.dispose();
+      }),
+    [meshes],
+  );
+
+  return (
+    <group>
+      {meshes.map((mesh) => (
+        <mesh key={mesh.surface} geometry={mesh.geometry} material={mesh.material} receiveShadow />
+      ))}
+    </group>
+  );
+}

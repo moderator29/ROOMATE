@@ -1,0 +1,133 @@
+/*
+ * The box office: tonight's nights as a list, then one night on a sheet.
+ * Phone first (844 x 390 landscape): rows are one line of facts and one
+ * action, the sheet scrolls inside itself, nothing sits over the middle.
+ */
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  list-style: none;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--s-2) var(--s-3);
+  padding: var(--s-2) var(--s-3);
+  min-height: var(--touch-min);
+  border: var(--outline-w) solid var(--c-night-line);
+  border-radius: var(--radius-m);
+  background: color-mix(in srgb, var(--c-scrim) 35%, transparent);
+}
+
+.mark {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-s);
+  overflow: hidden;
+}
+
+.facts {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.venue {
+  font-family: var(--font-display);
+  font-weight: 700;
+  color: var(--c-cream);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.note {
+  font-size: var(--t-small);
+  color: var(--c-cream-soft);
+  line-height: var(--lh-body);
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-1);
+}
+
+.sheetHead {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+  margin-top: var(--s-3);
+}
+
+.sectionTitle {
+  font-family: var(--font-display);
+  font-weight: 700;
+  color: var(--c-cream);
+}
+
+.fact {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  font-size: var(--t-small);
+  color: var(--c-cream-soft);
+}
+
+.door {
+  padding: var(--s-2) var(--s-3);
+  border-radius: var(--radius-m);
+  border: var(--outline-w) solid var(--c-night-line);
+  color: var(--c-cream);
+}
+
+.doorBad {
+  border-color: var(--c-coral-text);
+}
+
+.menu {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+  list-style: none;
+}
+
+.menuLine {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--s-2);
+  font-size: var(--t-small);
+  color: var(--c-cream-soft);
+}
+
+.price {
+  font-variant-numeric: tabular-nums;
+  color: var(--c-cream);
+}
+
+.answer {
+  margin-top: var(--s-2);
+  font-size: var(--t-small);
+  color: var(--c-cream);
+}
+
+.refused {
+  color: var(--c-coral-text);
+}
+
+.actions {
+  margin-top: var(--s-3);
+}

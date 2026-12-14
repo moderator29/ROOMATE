@@ -1,9 +1,9 @@
 /*
  * One row of the Den, in five kinds.
  *
- * The shape is the app board's menu row: a thumb-sized bar on a lifted
- * night surface, ink outline, label over a quieter hint, and whatever the
- * row is for on the right. Every kind shares this file so they cannot drift
+ * A list row from the container family (design system v2): a flat charcoal
+ * line, a hairline edge, label over a quieter hint, and whatever the row is
+ * for on the right. Every kind shares this file so they cannot drift
  * apart, and nothing here invents a colour, a radius or a duration: they all
  * come from tokens.css.
  */
@@ -16,12 +16,12 @@
 }
 
 .row {
-  composes: card from '../../ui/surface.module.css';
+  composes: row from '../../ui/surface.module.css';
   display: flex;
   align-items: center;
   gap: var(--s-3);
   width: 100%;
-  min-height: 60px;
+  min-height: 52px;
   padding: var(--s-2) var(--s-3);
   text-align: left;
   color: var(--c-cream);
@@ -39,17 +39,17 @@
 @media (hover: hover) {
   button.row:hover:not(:disabled) {
     background: color-mix(in srgb, var(--c-night-lift) 88%, var(--c-cream));
-    border-color: var(--c-gold);
+    border-color: var(--c-night-edge);
   }
 }
 
 button.row:active:not(:disabled) {
-  transform: translateY(2px);
+  transform: scale(0.98);
   background: color-mix(in srgb, var(--c-night-lift) 92%, var(--c-ink));
 }
 
 button.row:disabled {
-  opacity: 0.55;
+  opacity: 0.45;
   cursor: not-allowed;
 }
 
@@ -161,4 +161,12 @@ button.row:active:not(:disabled) .chevron {
 .tick {
   margin-left: auto;
   color: var(--c-gold);
+}
+
+/* A phone held sideways: rows give back a few pixels each, never under 44. */
+@media (max-height: 560px) {
+  .row {
+    min-height: 48px;
+    padding-block: var(--s-1);
+  }
 }

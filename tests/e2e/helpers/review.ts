@@ -12,10 +12,12 @@ import { relative, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { expect, type Page } from '@playwright/test';
 import {
+  REVIEW_BLOCKED_SHARE,
   REVIEW_BOARD,
   REVIEW_EXTRA_SIZES,
   REVIEW_LIGHTS,
   REVIEW_MAIN_SIZE,
+  REVIEW_NIGHT,
   REVIEW_SHOTS,
   REVIEW_VOID_LIMIT,
   type ReviewTarget,
@@ -51,6 +53,8 @@ export interface FrameRecord {
   readonly cost: FrameCost | null;
   /** Share of the frame below the horizon that is the clear colour. */
   readonly voidShare: number | null;
+  /** Share of the frame filled by its one commonest flat colour: high when the lens is in a wall. */
+  readonly flatShare: number | null;
 }
 
 export interface ReviewResult {
@@ -62,7 +66,7 @@ export interface ReviewResult {
 export interface ReviewOptions {
   /** Folder the place's own folder is made in. */
   readonly out: string;
-  /** Fail the calling test when a frame shows the clear colour. Default true. */
+  /** Fail the calling test when a frame shows the clear colour or is blocked. Default true. */
   readonly failOnVoid?: boolean;
 }
 
@@ -98,6 +102,28 @@ async function voidShare(page: Page, shot: Buffer, horizon: number): Promise<num
   );
 }
 
+/** Share of the frame taken by its commonest colour, with colours rounded to sixteen steps a channel. */
+async function flatShare(page: Page, shot: Buffer): Promise<number> {
+  return page.evaluate(async (base64) => {
+    const blob = await (await fetch(`data:image/jpeg;base64,${base64}`)).blob();
+    const bitmap = await createImageBitmap(blob);
+    const canvas = document.createElement('canvas');
+    canvas.width = 211;
+    canvas.height = 98;
+    const context = canvas.getContext('2d');
+    if (context === null) return 0;
+    context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    const data = context.getImageData(0, 0, canvas.width, canvas.height).data;
+    const counts = new Map<number, number>();
+    for (let i = 0; i < data.length; i += 4) {
+      const key =
+        (((data[i] ?? 0) >> 4) << 8) | (((data[i + 1] ?? 0) >> 4) << 4) | ((data[i + 2] ?? 0) >> 4);
+      counts.set(key, (counts.get(key) ?? 0) + 1);
+    }
+    return Math.max(...counts.values()) / (data.length / 4);
+  }, shot.toString('base64'));
+}
+
 interface StageCostRead {
   readonly calls: number;
   readonly triangles: number;
@@ -108,14 +134,21 @@ interface StageCostRead {
   readonly horizon: number;
 }
 
-function stageSearch(target: ReviewTarget, shot: string, hours: number, probe: boolean): string {
+function stageSearch(
+  target: ReviewTarget,
+  shot: string,
+  hours: number,
+  probe: boolean,
+  free?: { readonly cam: readonly number[]; readonly aim: readonly number[] },
+): string {
   const base =
     target.kind === 'lab'
-      ? `?scene=${target.id.split('/')[1] ?? 'street'}${
+      ? `?panel=off&scene=${target.id.split('/')[1] ?? 'street'}${
           target.id.split('/')[2] === undefined ? '' : `&district=${target.id.split('/')[2]}`
         }`
       : `?scene=district&place=${target.id}`;
-  return `${base}&shot=${shot}&hours=${hours}${probe ? '&void' : ''}`;
+  const lens = free === undefined ? '' : `&cam=${free.cam.join(',')}&aim=${free.aim.join(',')}`;
+  return `${base}&shot=${shot}&hours=${hours}${probe ? '&void' : ''}${lens}`;
 }
 
 async function aimStage(page: Page, search: string): Promise<StageCostRead> {
@@ -150,6 +183,7 @@ async function roomFrame(
       missing: 'No interior is built at this place.',
       cost: null,
       voidShare: null,
+      flatShare: null,
     };
   }
   const query = `/?room&debug=1&place=${target.id}&hours=${light.hours}`;
@@ -167,7 +201,7 @@ async function roomFrame(
   await stage.waitFor({ timeout: 60_000 });
   await page.waitForTimeout(ROOM_SETTLE_MS);
   const file = `interior-${light.id}.jpg`;
-  await page.screenshot({ path: `${folder}/${file}`, ...JPEG });
+  const taken = await page.screenshot({ path: `${folder}/${file}`, ...JPEG });
   return {
     ...base,
     file,
@@ -177,6 +211,7 @@ async function roomFrame(
         ? null
         : { ...perf, geometries: null, textures: null, textureBytes: null, lights: null },
     voidShare: share,
+    flatShare: await flatShare(page, taken),
   };
 }
 
@@ -191,7 +226,8 @@ function sheetHtml(result: ReviewResult, root: string): string {
     if (frame === undefined) return '<td class="none">Not shot.</td>';
     if (frame.file === null) return `<td class="none">${frame.missing ?? 'No frame.'}</td>`;
     const cost = frame.cost;
-    const bad = (frame.voidShare ?? 0) > REVIEW_VOID_LIMIT;
+    const voided = (frame.voidShare ?? 0) > REVIEW_VOID_LIMIT;
+    const blocked = (frame.flatShare ?? 0) > REVIEW_BLOCKED_SHARE;
     const line =
       cost === null
         ? 'Cost not reported.'
@@ -199,22 +235,34 @@ function sheetHtml(result: ReviewResult, root: string): string {
             cost.textureBytes,
           )} textures${cost.lights === null ? '' : `, ${cost.lights} lights`}`;
     return `<td><img src="${frame.file}" alt=""><p>${line}</p>${
-      bad
+      voided
         ? `<p class="fail">Clear colour on ${((frame.voidShare ?? 0) * 100).toFixed(2)}% of the ground.</p>`
+        : ''
+    }${
+      blocked
+        ? `<p class="fail">Blocked: one flat colour fills ${Math.round((frame.flatShare ?? 0) * 100)}% of the frame.</p>`
         : ''
     }</td>`;
   };
+  const ref = (path: string): string =>
+    `<td class="ref"><img src="${toRepo}/${path}" alt=""><p>${path}</p></td>`;
   const find = (shot: string, light: string, size: string = REVIEW_MAIN_SIZE.name) =>
     result.frames.find((f) => f.shot === shot && f.light === light && f.size === size);
   const rows = REVIEW_SHOTS.map((shot) => {
-    const ref = shot.id === 'interior' ? board.interior : board.day;
-    const duskRef = shot.id === 'interior' ? board.interior : board.dusk;
-    return `<tr><th>${shot.label}</th>${cell(find(shot.id, 'day'))}<td class="ref"><img src="${toRepo}/${ref}" alt=""><p>${ref}</p></td>${cell(find(shot.id, 'dusk'))}<td class="ref"><img src="${toRepo}/${duskRef}" alt=""><p>${duskRef}</p></td></tr>`;
+    const pair = board.frames[shot.id];
+    return `<tr><th>${shot.label}</th>${cell(find(shot.id, 'day'))}${ref(pair.day)}${cell(find(shot.id, 'dusk'))}${ref(pair.dusk)}</tr>`;
   }).join('\n');
   const extras = REVIEW_EXTRA_SIZES.map(
     (size) =>
       `<tr><th>Street, ${size.width}x${size.height}</th>${cell(find('street', 'day', size.name))}<td class="ref"></td>${cell(find('street', 'dusk', size.name))}<td class="ref"></td></tr>`,
   ).join('\n');
+  const night = result.frames.filter((frame) => frame.light === 'night' && frame.file !== null);
+  const crops = (result.target.closeUps ?? [])
+    .map(
+      (close) =>
+        `<tr><th>Close: ${close.label}</th>${cell(find(`close-${close.tag}`, 'day'))}<td class="ref"></td>${cell(find(`close-${close.tag}`, 'dusk'))}<td class="ref"></td></tr>`,
+    )
+    .join('\n');
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><title>Review: ${result.target.tag}</title>
 <style>
@@ -231,12 +279,23 @@ p{margin:4px 0 0;color:#b9b6ad;word-break:break-all}
 thead td{font-weight:600;color:#f1efe9}
 </style></head><body>
 <h1>${result.target.tag}</h1>
-<p>${result.target.id}. Board category: ${board.name}. Frames at ${REVIEW_MAIN_SIZE.width}x${REVIEW_MAIN_SIZE.height} unless a row says otherwise.</p>
-<table><thead><tr><th></th><td>Ours, day</td><td>Board</td><td>Ours, dusk</td><td>Board</td></tr></thead>
+<p>${result.target.id}. Board category: ${board.name}. Frames at ${REVIEW_MAIN_SIZE.width}x${REVIEW_MAIN_SIZE.height} unless a row says otherwise. Each board frame is the one the quality board names for that kind of shot and that light.</p>
+<table><thead><tr><th></th><td>Ours, day</td><td>Board, day</td><td>Ours, dusk</td><td>Board, dusk</td></tr></thead>
 <tbody>
 ${rows}
 ${extras}
+${crops}
 </tbody></table>
+${
+  night.length === 0
+    ? ''
+    : `<h1>Night pass</h1><table><tbody><tr>${night
+        .map(
+          (frame) =>
+            `<td><img src="${frame.file ?? ''}" alt=""><p>${frame.shot}, ${REVIEW_NIGHT.label.toLowerCase()}</p></td>`,
+        )
+        .join('')}</tr></tbody></table>`
+}
 </body></html>
 `;
 }
@@ -274,7 +333,8 @@ export async function reviewPlace(
       if (shot.id === 'interior' && (target.kind === 'district' || !hasInterior)) continue;
       const cost = await aimStage(page, stageSearch(target, shot.id, light.hours, false));
       const file = `${shot.id}-${light.id}.jpg`;
-      await page.screenshot({ path: `${folder}/${file}`, ...JPEG });
+      const taken = await page.screenshot({ path: `${folder}/${file}`, ...JPEG });
+      const flat = await flatShare(page, taken);
       const probe = await aimStage(page, stageSearch(target, shot.id, light.hours, true));
       const share = await voidShare(page, await page.screenshot(), probe.horizon);
       frames.push({
@@ -292,6 +352,29 @@ export async function reviewPlace(
           lights: cost.lights,
         },
         voidShare: share,
+        flatShare: flat,
+      });
+    }
+    for (const close of target.closeUps ?? []) {
+      const cost = await aimStage(page, stageSearch(target, 'street', light.hours, false, close));
+      const file = `close-${close.tag}-${light.id}.jpg`;
+      const taken = await page.screenshot({ path: `${folder}/${file}`, ...JPEG });
+      frames.push({
+        shot: `close-${close.tag}`,
+        light: light.id,
+        size: REVIEW_MAIN_SIZE.name,
+        file,
+        missing: null,
+        cost: {
+          calls: cost.calls,
+          triangles: cost.triangles,
+          geometries: cost.geometries,
+          textures: cost.textures,
+          textureBytes: cost.textureBytes,
+          lights: cost.lights,
+        },
+        voidShare: null,
+        flatShare: await flatShare(page, taken),
       });
     }
     for (const size of REVIEW_EXTRA_SIZES) {
@@ -314,9 +397,46 @@ export async function reviewPlace(
           lights: cost.lights,
         },
         voidShare: null,
+        flatShare: null,
       });
     }
     await page.setViewportSize(REVIEW_MAIN_SIZE);
+  }
+
+  /* The night pass: the low follow, the inside and the close crops again, at full night. */
+  const nightShots = [
+    ...REVIEW_SHOTS.filter(
+      (shot) => shot.id === 'follow' || (shot.id === 'interior' && hasInterior),
+    ).map((shot) => ({
+      name: shot.id,
+      search: stageSearch(target, shot.id, REVIEW_NIGHT.hours, false),
+    })),
+    ...(target.closeUps ?? []).map((close) => ({
+      name: `close-${close.tag}`,
+      search: stageSearch(target, 'street', REVIEW_NIGHT.hours, false, close),
+    })),
+  ];
+  for (const shot of nightShots) {
+    const cost = await aimStage(page, shot.search);
+    const file = `${shot.name}-night.jpg`;
+    await page.screenshot({ path: `${folder}/${file}`, ...JPEG });
+    frames.push({
+      shot: shot.name,
+      light: 'night',
+      size: REVIEW_MAIN_SIZE.name,
+      file,
+      missing: null,
+      cost: {
+        calls: cost.calls,
+        triangles: cost.triangles,
+        geometries: cost.geometries,
+        textures: cost.textures,
+        textureBytes: cost.textureBytes,
+        lights: cost.lights,
+      },
+      voidShare: null,
+      flatShare: null,
+    });
   }
 
   if (target.kind === 'district') {
@@ -331,6 +451,7 @@ export async function reviewPlace(
         missing: 'This module has no inside.',
         cost: null,
         voidShare: null,
+        flatShare: null,
       });
     }
   }
@@ -349,6 +470,10 @@ export async function reviewPlace(
         frame.voidShare ?? 0,
         `${target.tag}: the ${frame.shot} frame (${frame.light}) shows the clear colour`,
       ).toBeLessThanOrEqual(REVIEW_VOID_LIMIT);
+      expect(
+        frame.flatShare ?? 0,
+        `${target.tag}: the ${frame.shot} frame (${frame.light}) is blocked by one flat surface`,
+      ).toBeLessThanOrEqual(REVIEW_BLOCKED_SHARE);
     }
   }
   return result;

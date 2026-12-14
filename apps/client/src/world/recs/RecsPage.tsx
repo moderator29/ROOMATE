@@ -10,8 +10,10 @@
 
 import { useEffect, useState } from 'react';
 import { DistrictSubject } from './DistrictSubject.tsx';
+import { EstateSubject } from './EstateSubject.tsx';
 import { HomeSubject } from './HomeSubject.tsx';
 import { PoolSubject } from './PoolSubject.tsx';
+import { RoofSubject } from './RoofSubject.tsx';
 import { StreetSubject } from './StreetSubject.tsx';
 import { readStageQuery, type StageQuery } from './stageTypes.ts';
 
@@ -29,8 +31,10 @@ export function RecsPage(): React.JSX.Element {
     };
   }, []);
 
+  if (query.scene === 'estate') return <EstateSubject query={query} />;
   if (query.scene === 'home') return <HomeSubject query={query} />;
   if (query.scene === 'pool') return <PoolSubject query={query} />;
+  if (query.scene === 'roof') return <RoofSubject query={query} />;
   if (query.scene === 'street') return <StreetSubject query={query} />;
   return <DistrictSubject query={query} />;
 }

@@ -3,6 +3,7 @@ import { REVIEW_SHOTS, REVIEW_BOARD, REVIEW_TARGETS, reviewTargetFor } from '@ro
 import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import {
+  cameraInside,
   clearReviewCamera,
   reviewCamera,
   reviewRange,
@@ -56,11 +57,35 @@ describe('a blocked street frame', () => {
   });
 });
 
+describe('a camera that would stand in a wall', () => {
+  const follow = REVIEW_SHOTS.find((shot) => shot.id === 'follow');
+  it('steps in until the lens is in the open', () => {
+    if (follow === undefined) throw new Error('no follow shot');
+    /* The building opposite is eight metres from the door: ten metres out is inside it. */
+    const opposite = { minX: door.x - 30, maxX: door.x + 30, minZ: door.z + 8, maxZ: door.z + 20 };
+    expect(cameraInside(reviewCamera(door, follow, 1), [opposite])).toBe(true);
+    const chosen = clearReviewCamera(door, follow, [opposite]);
+    expect(cameraInside(chosen, [opposite])).toBe(false);
+    expect(sightBlocked(door, chosen, [opposite])).toBe(0);
+  });
+});
+
 describe('the review board', () => {
   it('names only frames that are in the repository', () => {
-    for (const frames of Object.values(REVIEW_BOARD)) {
-      for (const path of [frames.day, frames.dusk, frames.interior]) {
-        expect(existsSync(`${REPO}/${path}`), path).toBe(true);
+    for (const board of Object.values(REVIEW_BOARD)) {
+      for (const pair of Object.values(board.frames)) {
+        for (const path of [pair.day, pair.dusk])
+          expect(existsSync(`${REPO}/${path}`), path).toBe(true);
+      }
+    }
+  });
+
+  it('puts a different board frame beside each kind of shot', () => {
+    for (const board of Object.values(REVIEW_BOARD)) {
+      const days = Object.values(board.frames).map((pair) => pair.day);
+      expect(new Set(days).size, board.name).toBeGreaterThanOrEqual(4);
+      for (const pair of Object.values(board.frames)) {
+        if (board.name !== 'Vehicles') expect(pair.day, board.name).not.toBe(pair.dusk);
       }
     }
   });

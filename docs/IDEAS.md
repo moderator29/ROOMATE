@@ -2256,6 +2256,17 @@ wording below.
   on the cook's apron by the dinner rush, both gone the next morning: the day
   shows on the clothes. Small; a decal per piece.
 
+## Lane 18 — the sports centre (14 December 2026, late night)
+
+- **Set counter on the treadmill console.** The console screen shows the goer's own
+  time and distance from the station machine, readable in a close shot. Small.
+- **Spotting.** A second raccoon stands behind a bench presser and helps the bar back
+  onto the hooks: a pair interaction on the existing pair system. Medium.
+- **Queue manners.** When every treadmill is taken, the waiting goer leans on the
+  water cooler instead of standing in the aisle. Small; one anchor kind.
+- **Pool lane etiquette.** Slow, medium and fast lane signs at the shallow end, and
+  the swimmers sorted by pace. Small; data on the lane anchors.
+
 ### 14 December — Lane 11, the brand bible
 
 - **Receipts in the phone with the flat mark.** Every till purchase lands in Papers

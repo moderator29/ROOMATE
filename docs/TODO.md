@@ -1682,16 +1682,47 @@ Status (cloud B, branch `lane18-activities-build`): items 1 and 2 done; item 3 n
     `sim/activity/station.ts`. Evidence: `station.test.ts` (6) and the content test
     that every beat is at least half exercise. Activities attach to Lane 27's places
     by `placeRef` and anchors (`venueAnchors`), per the coordinator's ruling.
-- [ ] 3. Build, in the ranked order of ACTIVITIES.md §2 (Not started): the sports
-      centre gym and pool; the courts and pitch on The Green; jog and picnic; the
-      jump; bowling and the arcade; the cinema; the beach; rooftop events.
-      Placement goes to Lane 2 and buildings to Lane 10, through hand-backs.
-  - [ ] 3a. Multiplayer roster (Not started): `joinActivity` and `leaveActivity`
-        intents in `packages/shared/src/protocol.ts`, zod-checked on `PlaceRoom`,
-        the server debiting from content prices and broadcasting seats taken.
-        Deferred from item 2 so the server path lands with the first built venue.
-  - [ ] 3b. The activity side sheet and progress chip on Lane 5's design system v2
-        (Not started; v2 is not merged yet).
+- [x] 3. Sports centre gym and pool on Lane 27's anchors (Implemented, Lane 18; the scene, not yet the player screens, which are item 4). Built
+      against the stand-in layout `content/activity/standIn.ts` (marked stand-in; Lane
+      27's place replaces it as a data change): `world/activity/` shell, merged kit,
+      people on the station machine (`gymGoer.ts`), the `/activity.html` harness.
+      Evidence: `anchors.test.ts`, `gymGoer.test.ts`, screens in `docs/screens/activities/`.
+      Render cost (software renderer, `/activity.html`): hall view 78 draw calls by
+      day with shadows, about 300,000 triangles (13 raccoons are most of it), 40
+      textures. Shell merged by material (`MergeStatic`), trees instanced.
+      Needs improvement (owners): close raccoons dissolve into dots within 5.2 m
+      of the camera (`NEAR_FADE`, Lane 3); lying still stands up (Lane 3's sleep
+      fix), so benches use a seated stand-in and swimmers wade; the gym clips are
+      W-08 (Lane 32); equipment is primitive-built stand-in kit until Lane 27's
+      fit-out or CC0 models through Lane 23's intake.
+
+**Queue, in order (founder, 14 Dec: every backend feature ends in a finished player
+surface in normal play, on the new look):**
+
+- [ ] 4a. TOP (coordinator, 14 Dec, `BACKEND-FRONTEND-PARITY.md`): the activity card in
+      normal play, on `state/activity.ts` (book with price, pay, under way, collect),
+      a skill line in the Profile, and one activity station in the world, the
+      parachute jump first (desk, briefing, plane, jump scene and camera on the pure
+      phase machine, landing, certificate) (Not started).
+- [ ] 4. Gym and pool reachable from the world: a door portal from the street into the
+      sports centre, the booking sheet (price, hours, seats, effect), the in-progress
+      HUD chip (beat, time left, leave), the result card (grade, practice, prize), all
+      on Lane 25's identity and Lane 5's v2 kit (Blocked on v2 reaching this branch for
+      the visual layer; the flow is built now on today's tokens and restyled).
+- [ ] 5. Multiplayer roster: `joinActivity`/`leaveActivity` intents, zod on `PlaceRoom`,
+      server debit from content prices, seats broadcast (Not started).
+- [ ] 6. Basketball and five-a-side on The Green (courts, pitch, floodlights at night),
+      with the booking, HUD and result screens (Not started).
+- [ ] 7. Tennis, jog loop and outdoor gym, picnic (Not started).
+- [ ] 8. Parachuting: drop-zone desk, briefing, kit-up, plane, the jump scene and camera
+      on the pure phase machine, the certificate card (Not started; needs Lane 19's
+      plane and Lane 1's airfield).
+- [ ] 9. Bowling and the arcade in Lane 20's units (Not started).
+- [ ] 10. Cinema showings in the mall cinema with Lane 11's brand (Not started).
+- [ ] 11. Beach day and paddleboard at Saltmere (Not started; needs Lane 2's water).
+- [ ] 12. Rooftop evenings and Thirty-Two (sky gym and sky pool), reached by the tower
+      lift (`world/building/liftCar.ts`, Lane 10's kit) (Not started).
+- [ ] 13. Later activities from the 14 Dec directive (ACTIVITIES.md §4.15) (Not started).
 
 ### Note for the cloud session
 

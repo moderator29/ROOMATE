@@ -16,6 +16,8 @@
  * `DEFAULT_STATION`: a short start and stop, no rest.
  */
 
+import type { AnimHint } from '../interactions.js';
+
 /** How the body meets the equipment. Lane 3 needs a start and stop for each. */
 export type StationPose = 'stand' | 'mount' | 'sit' | 'lie' | 'floor' | 'swim';
 
@@ -33,6 +35,12 @@ export interface StationDef {
   readonly startSeconds: number;
   readonly stopSeconds: number;
   readonly restSeconds: number;
+  /**
+   * What the rig plays for the loop **until Lane 3's clip lands**, from the
+   * clips the rig has today: an action, or a running gait held in place
+   * (a treadmill). Swapping to the real clip is a data change here.
+   */
+  readonly rigStandIn: { readonly action: AnimHint | null; readonly speed: number };
 }
 
 export const DEFAULT_STATION: StationDef = {
@@ -44,6 +52,7 @@ export const DEFAULT_STATION: StationDef = {
   startSeconds: 0.6,
   stopSeconds: 0.6,
   restSeconds: 0,
+  rigStandIn: { action: 'stand-use', speed: 0 },
 };
 
 /** Every piece of equipment that is used, not just stood at. */
@@ -57,6 +66,7 @@ export const STATIONS: Readonly<Record<string, StationDef>> = {
     startSeconds: 1.2,
     stopSeconds: 1.2,
     restSeconds: 3,
+    rigStandIn: { action: null, speed: 2.2 },
   },
   'exercise-bike': {
     pose: 'mount',
@@ -67,6 +77,7 @@ export const STATIONS: Readonly<Record<string, StationDef>> = {
     startSeconds: 1.4,
     stopSeconds: 1.4,
     restSeconds: 3,
+    rigStandIn: { action: 'sit', speed: 0 },
   },
   'weight-bench': {
     pose: 'lie',
@@ -77,6 +88,7 @@ export const STATIONS: Readonly<Record<string, StationDef>> = {
     startSeconds: 1.8,
     stopSeconds: 1.8,
     restSeconds: 4,
+    rigStandIn: { action: 'sit', speed: 0 },
   },
   'squat-rack': {
     pose: 'stand',
@@ -87,6 +99,7 @@ export const STATIONS: Readonly<Record<string, StationDef>> = {
     startSeconds: 1.5,
     stopSeconds: 1.5,
     restSeconds: 4,
+    rigStandIn: { action: 'stand-use', speed: 0 },
   },
   'cable-machine': {
     pose: 'sit',
@@ -97,6 +110,7 @@ export const STATIONS: Readonly<Record<string, StationDef>> = {
     startSeconds: 1.4,
     stopSeconds: 1.4,
     restSeconds: 3,
+    rigStandIn: { action: 'sit', speed: 0 },
   },
   'gym-mat': {
     pose: 'floor',
@@ -107,6 +121,7 @@ export const STATIONS: Readonly<Record<string, StationDef>> = {
     startSeconds: 1.6,
     stopSeconds: 1.6,
     restSeconds: 2,
+    rigStandIn: { action: 'sit', speed: 0 },
   },
   'outdoor-gym': {
     pose: 'stand',
@@ -117,6 +132,7 @@ export const STATIONS: Readonly<Record<string, StationDef>> = {
     startSeconds: 0.8,
     stopSeconds: 0.8,
     restSeconds: 3,
+    rigStandIn: { action: 'reach', speed: 0 },
   },
   'pool-lane': {
     pose: 'swim',
@@ -127,6 +143,7 @@ export const STATIONS: Readonly<Record<string, StationDef>> = {
     startSeconds: 1,
     stopSeconds: 1,
     restSeconds: 3,
+    rigStandIn: { action: 'lie', speed: 0 },
   },
 };
 

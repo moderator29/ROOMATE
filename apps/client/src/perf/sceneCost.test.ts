@@ -87,7 +87,9 @@ describe('sceneCost', () => {
     const sky = imageTexture(128, 128);
     const ramp = imageTexture(64, 1);
     scene.background = sky;
-    scene.add(new Mesh(new BoxGeometry(), new ShaderMaterial({ uniforms: { ramp: { value: ramp } } })));
+    scene.add(
+      new Mesh(new BoxGeometry(), new ShaderMaterial({ uniforms: { ramp: { value: ramp } } })),
+    );
     expect(sceneCost(scene).textures).toBe(2);
   });
 
@@ -115,7 +117,10 @@ describe('sceneCost', () => {
 
   it('leaves out what is hidden: a hidden object was never uploaded', () => {
     const scene = new Scene();
-    const hidden = new Mesh(new BoxGeometry(), new MeshStandardMaterial({ map: imageTexture(512, 512) }));
+    const hidden = new Mesh(
+      new BoxGeometry(),
+      new MeshStandardMaterial({ map: imageTexture(512, 512) }),
+    );
     hidden.visible = false;
     scene.add(hidden);
     const cost = sceneCost(scene);
@@ -137,6 +142,8 @@ describe('sceneCost', () => {
   it('describes an unnamed mesh by what it is made of', () => {
     const scene = new Scene();
     scene.add(new Mesh(new BoxGeometry(), new MeshStandardMaterial({ color: 0xff0000 })));
-    expect(sceneCost(scene).heaviest[0]?.label).toBe('Mesh (BoxGeometry, MeshStandardMaterial #ff0000)');
+    expect(sceneCost(scene).heaviest[0]?.label).toBe(
+      'Mesh (BoxGeometry, MeshStandardMaterial #ff0000)',
+    );
   });
 });

@@ -44,7 +44,11 @@ export interface MeasuredScene {
   readonly mainThreadMsP95: number;
   readonly frames: number;
   /** The meshes holding the most triangles, copies included (scene graph, before culling). */
-  readonly heaviest?: readonly { readonly label: string; readonly triangles: number; readonly copies: number }[];
+  readonly heaviest?: readonly {
+    readonly label: string;
+    readonly triangles: number;
+    readonly copies: number;
+  }[];
 }
 
 export interface SceneResult {
@@ -91,7 +95,12 @@ export function checkScene(measured: MeasuredScene, budget: SceneBudget): readon
     /* A browser that does not report the heap reads 0, which is not a pass to boast of but not a failure either. */
     ['heapMB', toMB(measured.heapBytes), budget.heapMB],
   ];
-  return rows.map(([metric, value, limit]) => ({ metric, value, budget: limit, pass: value <= limit }));
+  return rows.map(([metric, value, limit]) => ({
+    metric,
+    value,
+    budget: limit,
+    pass: value <= limit,
+  }));
 }
 
 export interface SceneVerdict {
@@ -167,11 +176,13 @@ export function judgeFirstLoad(load: FirstLoadFile): FirstLoadVerdict {
 /** Which kind a fetched file is, from its path and the type it was served as. */
 export function kindOf(url: string, mimeType: string): LoadedFile['kind'] {
   const path = new URL(url).pathname.toLowerCase();
-  if (mimeType.includes('javascript') || path.endsWith('.js') || path.endsWith('.mjs')) return 'script';
+  if (mimeType.includes('javascript') || path.endsWith('.js') || path.endsWith('.mjs'))
+    return 'script';
   if (mimeType.includes('css') || path.endsWith('.css')) return 'style';
   if (mimeType.includes('html') || path.endsWith('/')) return 'document';
   if (/\.(glb|gltf|bin|ktx2)$/.test(path)) return 'model';
-  if (mimeType.startsWith('image/') || /\.(png|jpe?g|webp|avif|svg|gif|hdr)$/.test(path)) return 'image';
+  if (mimeType.startsWith('image/') || /\.(png|jpe?g|webp|avif|svg|gif|hdr)$/.test(path))
+    return 'image';
   if (mimeType.startsWith('audio/') || /\.(mp3|ogg|wav|m4a)$/.test(path)) return 'audio';
   if (mimeType.includes('font') || /\.(woff2?|ttf|otf)$/.test(path)) return 'font';
   return 'other';
@@ -198,13 +209,20 @@ const kb = (bytes: number): string => `${fmt(Math.round(bytes / 1000))} KB`;
 
 function cell(check: Check | undefined): string {
   if (check === undefined) return '-';
-  const value = check.metric === 'drawCalls' || check.metric === 'triangles' ? fmt(check.value) : check.value.toFixed(1);
-  const limit = check.metric === 'drawCalls' || check.metric === 'triangles' ? fmt(check.budget) : String(check.budget);
+  const value =
+    check.metric === 'drawCalls' || check.metric === 'triangles'
+      ? fmt(check.value)
+      : check.value.toFixed(1);
+  const limit =
+    check.metric === 'drawCalls' || check.metric === 'triangles'
+      ? fmt(check.budget)
+      : String(check.budget);
   return `${check.pass ? '' : '**OVER** '}${value} / ${limit}`;
 }
 
 function firstLoadSection(load: FirstLoadFile | null): string[] {
-  if (load === null) return ['## First load', '', 'Not measured yet: run `pnpm perf:first-load`.', ''];
+  if (load === null)
+    return ['## First load', '', 'Not measured yet: run `pnpm perf:first-load`.', ''];
   const verdict = judgeFirstLoad(load);
   const lines = [
     '## First load',
@@ -228,13 +246,15 @@ function firstLoadSection(load: FirstLoadFile | null): string[] {
     byKind.set(file.kind, (byKind.get(file.kind) ?? 0) + file.servedBytes);
   }
   lines.push('', '| Kind | As served |', '| --- | ---: |');
-  for (const [kind, bytes] of [...byKind].sort((a, b) => b[1] - a[1])) lines.push(`| ${kind} | ${mb(bytes)} |`);
+  for (const [kind, bytes] of [...byKind].sort((a, b) => b[1] - a[1]))
+    lines.push(`| ${kind} | ${mb(bytes)} |`);
   const largest = load.steps
     .flatMap((step) => step.files)
     .sort((a, b) => b.servedBytes - a.servedBytes)
     .slice(0, 12);
   lines.push('', 'The twelve largest files:', '', '| File | As served |', '| --- | ---: |');
-  for (const file of largest) lines.push(`| \`${new URL(file.url).pathname}\` | ${kb(file.servedBytes)} |`);
+  for (const file of largest)
+    lines.push(`| \`${new URL(file.url).pathname}\` | ${kb(file.servedBytes)} |`);
   lines.push('');
   return lines;
 }
@@ -252,11 +272,18 @@ function scenesSection(scenes: ScenesFile | null): string[] {
   for (const result of scenes.scenes) {
     const verdict = judgeScene(result);
     if (result.measured === null) {
-      lines.push(`| ${result.label} (\`${result.id}\`) | ${result.tier} | **FAIL**: ${result.failure ?? 'not measured'} | - | - | - | - | - | - |`);
+      lines.push(
+        `| ${result.label} (\`${result.id}\`) | ${result.tier} | **FAIL**: ${result.failure ?? 'not measured'} | - | - | - | - | - | - |`,
+      );
       continue;
     }
-    const by = (metric: Check['metric']): Check | undefined => verdict.checks.find((c) => c.metric === metric);
-    const status = verdict.pass ? 'pass' : result.errors.length > 0 ? `**FAIL** (${result.errors.length} console errors)` : '**FAIL**';
+    const by = (metric: Check['metric']): Check | undefined =>
+      verdict.checks.find((c) => c.metric === metric);
+    const status = verdict.pass
+      ? 'pass'
+      : result.errors.length > 0
+        ? `**FAIL** (${result.errors.length} console errors)`
+        : '**FAIL**';
     const cpu = `${result.measured.mainThreadMsMean.toFixed(1)} / ${result.measured.mainThreadMsP95.toFixed(1)}${verdict.mainThreadWarning ? ' (high)' : ''}`;
     lines.push(
       `| ${result.label} (\`${result.id}\`) | ${result.tier} | ${status} | ${cell(by('drawCalls'))} | ${cell(by('triangles'))} | ${cell(by('textureMB'))} | ${cell(by('geometryMB'))} | ${cell(by('heapMB'))} | ${cpu} |`,
@@ -286,14 +313,18 @@ function scenesSection(scenes: ScenesFile | null): string[] {
   for (const result of scenes.scenes) {
     const heaviest = result.measured?.heaviest ?? [];
     if (heaviest.length === 0) continue;
-    const list = heaviest.map((mesh) => `${mesh.label} ${fmt(mesh.triangles)}${mesh.copies > 1 ? ` (${fmt(mesh.copies)} copies)` : ''}`);
+    const list = heaviest.map(
+      (mesh) =>
+        `${mesh.label} ${fmt(mesh.triangles)}${mesh.copies > 1 ? ` (${fmt(mesh.copies)} copies)` : ''}`,
+    );
     lines.push(`- \`${result.id}\`: ${list.join('; ')}`);
   }
   const noisy = scenes.scenes.filter((result) => result.errors.length > 0);
   if (noisy.length > 0) {
     lines.push('', '### Console errors while measuring', '');
     for (const result of noisy) {
-      for (const error of result.errors.slice(0, 5)) lines.push(`- \`${result.id}\`: ${error.replace(/\s+/g, ' ').slice(0, 200)}`);
+      for (const error of result.errors.slice(0, 5))
+        lines.push(`- \`${result.id}\`: ${error.replace(/\s+/g, ' ').slice(0, 200)}`);
     }
   }
   lines.push('');
@@ -312,7 +343,9 @@ function budgetTable(): string[] {
   for (const tier of ['low', 'mid', 'high'] as const) {
     for (const kind of ['outdoor', 'interior'] as const) {
       const b = SCENE_BUDGETS[tier][kind];
-      lines.push(`| ${tier} | ${kind} | ${fmt(b.drawCalls)} | ${fmt(b.triangles)} | ${b.textureMB} | ${b.geometryMB} | ${b.heapMB} |`);
+      lines.push(
+        `| ${tier} | ${kind} | ${fmt(b.drawCalls)} | ${fmt(b.triangles)} | ${b.textureMB} | ${b.geometryMB} | ${b.heapMB} |`,
+      );
     }
   }
   lines.push(
@@ -344,7 +377,7 @@ const HOW = [
   '- **Draw calls and triangles** are exact: what three.js submitted in one frame, every pass included (shadow maps too), the largest frame of a 30-frame run.',
   '- **Texture and geometry memory** are estimates from the scene graph (`apps/client/src/perf/sceneCost.ts`): each unique texture priced by size and format with its mip chain, each vertex, index and instance buffer by its bytes, each shadow map by its size. A driver may pad; a target made outside the scene graph is not seen. Texture MB counts textures plus shadow maps; the framebuffer is listed apart, because it follows the screen, not the scene.',
   '- **Main-thread ms** is real time on the measuring machine for one frame of script: every frame callback plus the render submission. It is comparable only with itself, run to run, on the same machine. It is not a device number.',
-  '- **Heap** is the page\'s script heap after the scene settles. The scene harness runs the dev server (its `?at=` instrument is dev-only), so script time and heap read higher than the shipped build.',
+  "- **Heap** is the page's script heap after the scene settles. The scene harness runs the dev server (its `?at=` instrument is dev-only), so script time and heap read higher than the shipped build.",
   '',
 ];
 

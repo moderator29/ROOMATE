@@ -81,21 +81,29 @@ const HEAVIEST = 8;
  * is made of: geometry type, material type and colour, which is usually
  * enough to tell a window strip from a kerb.
  */
-function labelOf(object: Object3D, geometry: BufferGeometry, material: Material | undefined): string {
+function labelOf(
+  object: Object3D,
+  geometry: BufferGeometry,
+  material: Material | undefined,
+): string {
   if (object.name !== '') return object.name;
   if (geometry.name !== '') return geometry.name;
   if (material !== undefined && material.name !== '') return `${object.type} (${material.name})`;
   for (let up = object.parent; up !== null; up = up.parent) {
     if (up.name !== '') return `${object.type} in ${up.name}`;
   }
-  const colour = (material as (Material & { color?: { getHexString: () => string } }) | undefined)?.color;
+  const colour = (material as (Material & { color?: { getHexString: () => string } }) | undefined)
+    ?.color;
   const paint = colour === undefined ? '' : ` #${colour.getHexString()}`;
   return `${object.type} (${geometry.type}, ${material?.type ?? 'no material'}${paint})`;
 }
 
 function trianglesOf(geometry: BufferGeometry): number {
-  const vertices = geometry.index !== null ? geometry.index.count : (geometry.attributes['position']?.count ?? 0);
-  const drawn = Number.isFinite(geometry.drawRange.count) ? Math.min(vertices, geometry.drawRange.count) : vertices;
+  const vertices =
+    geometry.index !== null ? geometry.index.count : (geometry.attributes['position']?.count ?? 0);
+  const drawn = Number.isFinite(geometry.drawRange.count)
+    ? Math.min(vertices, geometry.drawRange.count)
+    : vertices;
   return Math.floor(drawn / 3);
 }
 
@@ -152,7 +160,11 @@ interface Sized {
   readonly videoHeight?: number;
 }
 
-function sizeOf(image: unknown): { readonly width: number; readonly height: number; readonly depth: number } {
+function sizeOf(image: unknown): {
+  readonly width: number;
+  readonly height: number;
+  readonly depth: number;
+} {
   if (image === null || typeof image !== 'object') return { width: 0, height: 0, depth: 1 };
   const sized = image as Sized;
   const width = sized.videoWidth || sized.naturalWidth || sized.width || 0;
@@ -176,7 +188,9 @@ export function textureBytes(texture: Texture): number {
     return total;
   }
 
-  const faces = Array.isArray(texture.image) ? (texture.image as readonly unknown[]) : [texture.image];
+  const faces = Array.isArray(texture.image)
+    ? (texture.image as readonly unknown[])
+    : [texture.image];
   const texel = channelsOf(texture.format) * bytesPerChannel(texture.type);
   let base = 0;
   for (const face of faces) {
@@ -189,7 +203,11 @@ export function textureBytes(texture: Texture): number {
 }
 
 function isTexture(value: unknown): value is Texture {
-  return value !== null && typeof value === 'object' && (value as { isTexture?: boolean }).isTexture === true;
+  return (
+    value !== null &&
+    typeof value === 'object' &&
+    (value as { isTexture?: boolean }).isTexture === true
+  );
 }
 
 /** Every texture a material samples: its maps, and a shader's uniforms. */
@@ -197,7 +215,8 @@ function texturesOf(material: Material, into: Set<Texture>): void {
   for (const value of Object.values(material)) {
     if (isTexture(value)) into.add(value);
   }
-  const uniforms = (material as Material & { uniforms?: Record<string, { value?: unknown }> }).uniforms;
+  const uniforms = (material as Material & { uniforms?: Record<string, { value?: unknown }> })
+    .uniforms;
   if (uniforms === undefined) return;
   for (const uniform of Object.values(uniforms)) {
     if (isTexture(uniform.value)) into.add(uniform.value);
@@ -207,7 +226,8 @@ function texturesOf(material: Material, into: Set<Texture>): void {
 type Attribute = BufferAttribute | InterleavedBufferAttribute;
 
 function attributeBytes(attribute: Attribute, seen: Set<unknown>): number {
-  const interleaved = (attribute as InterleavedBufferAttribute).isInterleavedBufferAttribute === true;
+  const interleaved =
+    (attribute as InterleavedBufferAttribute).isInterleavedBufferAttribute === true;
   const owner: unknown = interleaved ? (attribute as InterleavedBufferAttribute).data : attribute;
   if (seen.has(owner)) return 0;
   seen.add(owner);
@@ -219,7 +239,8 @@ function attributeBytes(attribute: Attribute, seen: Set<unknown>): number {
 
 function geometryBytes(geometry: BufferGeometry, seen: Set<unknown>): number {
   let total = 0;
-  for (const attribute of Object.values(geometry.attributes)) total += attributeBytes(attribute, seen);
+  for (const attribute of Object.values(geometry.attributes))
+    total += attributeBytes(attribute, seen);
   for (const list of Object.values(geometry.morphAttributes)) {
     for (const attribute of list ?? []) total += attributeBytes(attribute, seen);
   }
@@ -248,7 +269,9 @@ function shadowBytes(light: Light): number {
 }
 
 /** Walks the scene once and prices what it holds. */
-export function sceneCost(scene: Object3D & { background?: unknown; environment?: unknown }): SceneCost {
+export function sceneCost(
+  scene: Object3D & { background?: unknown; environment?: unknown },
+): SceneCost {
   const textures = new Set<Texture>();
   const geometries = new Set<BufferGeometry>();
   const materials = new Set<Material>();
@@ -286,12 +309,17 @@ export function sceneCost(scene: Object3D & { background?: unknown; environment?
     const first = Array.isArray(drawable.material)
       ? (drawable.material as readonly Material[])[0]
       : (drawable.material as Material);
-    heavy.push({ label: labelOf(object, drawable.geometry, first), triangles: trianglesOf(drawable.geometry) * copies, copies });
+    heavy.push({
+      label: labelOf(object, drawable.geometry, first),
+      triangles: trianglesOf(drawable.geometry) * copies,
+      copies,
+    });
     if (drawable.isSkinnedMesh === true) skinnedMeshes += 1;
     if (drawable.isInstancedMesh === true) {
       instancedMeshes += 1;
       instances += drawable.count ?? 0;
-      if (drawable.instanceMatrix !== undefined) geometryTotal += attributeBytes(drawable.instanceMatrix, buffers);
+      if (drawable.instanceMatrix !== undefined)
+        geometryTotal += attributeBytes(drawable.instanceMatrix, buffers);
       if (drawable.instanceColor) geometryTotal += attributeBytes(drawable.instanceColor, buffers);
     }
     if (!geometries.has(drawable.geometry)) {

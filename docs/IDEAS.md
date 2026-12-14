@@ -776,8 +776,8 @@ wording below.
 - **A production "measure" build.** A build flag that keeps the `?at=` instrument and
   nothing else, so script time and heap are measured on minified code rather than the
   dev server. Small to medium; Lane 23, with a ruling on keeping it off Vercel.
-- **A main-thread flame for the street.** The street spends about 115 ms of script a
-  frame on the measuring machine against 25 ms in the flat. A Chrome trace of one
+- **A main-thread flame for the street.** The street spends about 120 ms of script a
+  frame on the measuring machine against 23 ms in the flat. A Chrome trace of one
   frame, split by system (traffic, crowd, city life), would show which one to make
   cheaper far away. Small; Lane 23.
 - **A cost trend.** Keep each CI run's `scenes.json` as an artifact and plot draw

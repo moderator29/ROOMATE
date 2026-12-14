@@ -66,7 +66,9 @@ describe('the scene budget check', () => {
 
   it('counts shadow maps as texture memory', () => {
     const shadows = { ...QUIET, shadowMapBytes: SCENE_BUDGETS.mid.outdoor.textureMB * 1_000_000 };
-    expect(judgeScene(result(shadows)).checks.find((c) => c.metric === 'textureMB')?.pass).toBe(false);
+    expect(judgeScene(result(shadows)).checks.find((c) => c.metric === 'textureMB')?.pass).toBe(
+      false,
+    );
   });
 
   it('fails a scene that raised a console error, however cheap', () => {
@@ -93,14 +95,26 @@ describe('the first-load check', () => {
         name: 'Title',
         description: '',
         files: [
-          { url: 'http://x/assets/main.js', wireBytes: 300_000, servedBytes: 100_000, kind: 'script' },
+          {
+            url: 'http://x/assets/main.js',
+            wireBytes: 300_000,
+            servedBytes: 100_000,
+            kind: 'script',
+          },
           { url: 'http://x/a.glb', wireBytes: bytes, servedBytes: bytes, kind: 'model' },
         ],
       },
       {
         name: 'Flat',
         description: '',
-        files: [{ url: 'http://x/assets/game.js', wireBytes: 900_000, servedBytes: 300_000, kind: 'script' }],
+        files: [
+          {
+            url: 'http://x/assets/game.js',
+            wireBytes: 900_000,
+            servedBytes: 300_000,
+            kind: 'script',
+          },
+        ],
       },
     ],
   });

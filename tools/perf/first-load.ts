@@ -23,7 +23,14 @@ import { brotliCompressSync, constants } from 'node:zlib';
 import { existsSync } from 'node:fs';
 import { devices, type CDPSession, type Page } from '@playwright/test';
 import { flag, launch, seedScript, serve, type Served } from './browser.ts';
-import { compressible, judgeFirstLoad, kindOf, type FirstLoadFile, type LoadedFile, type LoadStep } from './report.ts';
+import {
+  compressible,
+  judgeFirstLoad,
+  kindOf,
+  type FirstLoadFile,
+  type LoadedFile,
+  type LoadStep,
+} from './report.ts';
 import { DIST, writeFirstLoad } from './files.ts';
 
 interface Pending {
@@ -78,8 +85,15 @@ class Recorder {
           .send('Network.getResponseBody', { requestId: event.requestId })
           .then((body) => {
             const raw = Buffer.from(body.body, body.base64Encoded ? 'base64' : 'utf8');
-            const brotli = brotliCompressSync(raw, { params: { [constants.BROTLI_PARAM_QUALITY]: 11 } });
-            this.files.push({ url: seen.url, wireBytes, servedBytes: Math.min(brotli.byteLength, raw.byteLength), kind });
+            const brotli = brotliCompressSync(raw, {
+              params: { [constants.BROTLI_PARAM_QUALITY]: 11 },
+            });
+            this.files.push({
+              url: seen.url,
+              wireBytes,
+              servedBytes: Math.min(brotli.byteLength, raw.byteLength),
+              kind,
+            });
           })
           .catch(() => {
             this.files.push({ url: seen.url, wireBytes, servedBytes: wireBytes, kind });
@@ -135,7 +149,9 @@ async function main(): Promise<void> {
     throw new Error('No production build: run `pnpm build:client` first.');
   }
   const served: Served =
-    given === undefined ? await serve('preview', port) : { baseUrl: given.replace(/\/$/, ''), stop: () => undefined };
+    given === undefined
+      ? await serve('preview', port)
+      : { baseUrl: given.replace(/\/$/, ''), stop: () => undefined };
   const browser = await launch();
   try {
     const viewport = { width: 844, height: 390 };
@@ -164,11 +180,16 @@ async function main(): Promise<void> {
       }),
     );
     steps.push(
-      await step(recorder, 'The flat', 'Made, they arrive in Flat 3B and the game draws.', async () => {
-        await page.addInitScript(seedScript('medium'));
-        await page.goto('/#play');
-        await visible(page, 'canvas');
-      }),
+      await step(
+        recorder,
+        'The flat',
+        'Made, they arrive in Flat 3B and the game draws.',
+        async () => {
+          await page.addInitScript(seedScript('medium'));
+          await page.goto('/#play');
+          await visible(page, 'canvas');
+        },
+      ),
     );
 
     const load: FirstLoadFile = {
@@ -181,7 +202,9 @@ async function main(): Promise<void> {
     const mb = (bytes: number): string => (bytes / 1_000_000).toFixed(2);
     for (const each of steps) {
       const bytes = each.files.reduce((total, file) => total + file.servedBytes, 0);
-      console.log(`${each.name.padEnd(18)} ${String(each.files.length).padStart(4)} files  ${mb(bytes)} MB as served`);
+      console.log(
+        `${each.name.padEnd(18)} ${String(each.files.length).padStart(4)} files  ${mb(bytes)} MB as served`,
+      );
     }
     console.log(
       `First load: ${mb(verdict.totalServedBytes)} MB as served (${mb(verdict.totalWireBytes)} MB uncompressed); first-screen script ${(verdict.initialScriptBytes / 1000).toFixed(0)} KB. ${verdict.pass ? 'PASS' : 'FAIL'}`,

@@ -22,12 +22,21 @@ Owner: Lane 23 (Cloud B). Folders: `tools/perf/`, `apps/client/src/perf/`,
 - [x] **CI** — **Implemented** (Lane 23): job "Performance budgets" in
       `.github/workflows/ci.yml`; first load gates, the CI scenes are reported. Not yet
       seen running on a GitHub runner (nothing is pushed from this lane).
-- [ ] **Needs improvement** — Market Row (`street-day`) is over the mid outdoor
-      triangle budget: about 456,000 against 300,000, nearly all of it instanced
-      (about 11,000 copies). Owner: Lane 23 (the LOD and stand-in system, item 5),
-      with Lane 17 (crowd) and Lane 21 (street furniture) for their share.
+- [ ] **Needs improvement** — every outdoor scene is over the mid triangle budget
+      (300,000): Market Row about 450,000 by day and 390,000 at night, the market hall
+      453,000, the square 306,000, the Mend's front 330,000. Draw calls are low
+      (22 to 34). The heaviest meshes, from `docs/perf/BUDGETS.md`: one 44-triangle
+      instanced `BufferGeometry` at about 3,100 copies (137,000), a 120-triangle
+      `LatheGeometry` at about 464 copies (56,000), and two instanced boxes at about
+      2,500 copies each. Owner: Lane 23 (LOD and stand-ins, item 5: far copies
+      cheaper or culled per block), with the lanes that own each batch once named.
+- [ ] **Needs improvement** — the Mend's interiors are over the interior triangle
+      budget (303,000 and 354,000 against 220,000) and texture budget is close
+      (104 MB of 110): each raccoon is about 10,500 triangles and a 2K texture, and the
+      ward has many. Owner: Lane 23 (distance LOD for people, R-37), with Lane 22
+      (people at work) and Lane 17 (crowds).
 - [ ] **Needs improvement** — the street's main-thread time on the measuring machine
-      is about 115 ms a frame against 25 ms in the flat. Profile it (traffic, crowd,
+      is about 120 ms a frame against 23 ms in the flat. Profile it (traffic, crowd,
       city life) before the street gains more. Owner: Lane 23 to profile, the owning
       lanes to fix.
 - [ ] **Needs improvement** — the title screen preloads the whole game: 776 KB of
@@ -40,8 +49,11 @@ Owner: Lane 23 (Cloud B). Folders: `tools/perf/`, `apps/client/src/perf/`,
       licence check — **Not started** (Lane 23), with Lane 16's sound intake for the
       licence log conventions.
 - [ ] The LOD and stand-in system for far buildings, trees and crowds; device tiers
-      with a measured switch — **Not started** (Lane 23).
+      with a measured switch — **Not started** (Lane 23). Folds in Lane 9's **R-37**
+      (crowds by distance, shared with Lane 17), `docs/IDEAS.md` and
+      `docs/research/library/`.
 - [ ] District streaming behind the travel transition — **Not started** (Lane 23).
+      Folds in Lane 9's **R-40** (prefetch on "Go here").
 
 ## Lane 13 — Nightlife and entertainment (14 December 2026, late night)
 

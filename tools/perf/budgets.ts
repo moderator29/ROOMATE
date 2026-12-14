@@ -19,10 +19,20 @@
  */
 
 import { devices, type Browser } from '@playwright/test';
-import { GATE_TIER, TIER_QUALITY, type DeviceTier } from '../../packages/content/src/perf/budgets.ts';
+import {
+  GATE_TIER,
+  TIER_QUALITY,
+  type DeviceTier,
+} from '../../packages/content/src/perf/budgets.ts';
 import { flag, has, launch, seedScript, serve, type Served } from './browser.ts';
 import { readScenes, writeScenes } from './files.ts';
-import { judgeScene, toMB, textureMemoryBytes, type MeasuredScene, type SceneResult } from './report.ts';
+import {
+  judgeScene,
+  toMB,
+  textureMemoryBytes,
+  type MeasuredScene,
+  type SceneResult,
+} from './report.ts';
 import { PERF_SCENES, type PerfScene } from './scenes.ts';
 
 const VIEWPORT = { width: 844, height: 390 } as const;
@@ -46,7 +56,8 @@ function chosenScenes(): readonly PerfScene[] {
   if (named === undefined) return PERF_SCENES;
   const ids = named.split(',').map((id) => id.trim());
   const unknown = ids.filter((id) => !PERF_SCENES.some((scene) => scene.id === id));
-  if (unknown.length > 0) throw new Error(`No such scene: ${unknown.join(', ')}. See tools/perf/scenes.ts.`);
+  if (unknown.length > 0)
+    throw new Error(`No such scene: ${unknown.join(', ')}. See tools/perf/scenes.ts.`);
   return PERF_SCENES.filter((scene) => ids.includes(scene.id));
 }
 
@@ -57,7 +68,11 @@ async function measure(
   tier: DeviceTier,
   settleMs: number,
 ): Promise<SceneResult> {
-  const context = await browser.newContext({ ...devices['Pixel 7'], viewport: VIEWPORT, deviceScaleFactor: 1 });
+  const context = await browser.newContext({
+    ...devices['Pixel 7'],
+    viewport: VIEWPORT,
+    deviceScaleFactor: 1,
+  });
   const page = await context.newPage();
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
@@ -74,12 +89,21 @@ async function measure(
     await page.goto(`${baseUrl}/?${query}#play`);
     await page.waitForSelector('canvas', { timeout: 120_000 });
     /* Strings, because this package is compiled without the DOM's types. */
-    await page.waitForFunction('window.__roomateBudget !== undefined', undefined, { timeout: 60_000 });
+    await page.waitForFunction('window.__roomateBudget !== undefined', undefined, {
+      timeout: 60_000,
+    });
     await page.waitForTimeout(settleMs);
-    const measured = await page.evaluate<MeasuredScene>(`window.__roomateBudget.sample(${SAMPLE_FRAMES})`);
+    const measured = await page.evaluate<MeasuredScene>(
+      `window.__roomateBudget.sample(${SAMPLE_FRAMES})`,
+    );
     return { ...base, measured, failure: null, errors };
   } catch (error) {
-    return { ...base, measured: null, failure: error instanceof Error ? error.message.split('\n')[0] ?? 'failed' : 'failed', errors };
+    return {
+      ...base,
+      measured: null,
+      failure: error instanceof Error ? (error.message.split('\n')[0] ?? 'failed') : 'failed',
+      errors,
+    };
   } finally {
     await context.close();
   }
@@ -115,13 +139,18 @@ async function main(): Promise<void> {
 
   /* A partial run replaces its own rows and keeps the rest of the last full one. */
   const previous = readScenes();
-  const kept = (previous?.scenes ?? []).filter((old) => !results.some((fresh) => fresh.id === old.id && fresh.tier === old.tier));
-  const order = (result: SceneResult): number => PERF_SCENES.findIndex((scene) => scene.id === result.id);
+  const kept = (previous?.scenes ?? []).filter(
+    (old) => !results.some((fresh) => fresh.id === old.id && fresh.tier === old.tier),
+  );
+  const order = (result: SceneResult): number =>
+    PERF_SCENES.findIndex((scene) => scene.id === result.id);
   writeScenes({
     measuredAt: new Date().toISOString(),
     viewport: `${VIEWPORT.width}x${VIEWPORT.height} at 1x`,
     server: 'Vite dev server, Chromium with SwiftShader (software GL, no GPU)',
-    scenes: [...kept, ...results].sort((a, b) => order(a) - order(b) || a.tier.localeCompare(b.tier)),
+    scenes: [...kept, ...results].sort(
+      (a, b) => order(a) - order(b) || a.tier.localeCompare(b.tier),
+    ),
   });
   process.exitCode = results.every((result) => judgeScene(result).pass) ? 0 : 1;
 }

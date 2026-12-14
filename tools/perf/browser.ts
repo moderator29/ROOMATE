@@ -35,7 +35,10 @@ function chromiumPath(): string | undefined {
 
 export async function launch(): Promise<Browser> {
   const path = chromiumPath();
-  return chromium.launch({ ...(path === undefined ? {} : { executablePath: path }), args: CHROMIUM_ARGS });
+  return chromium.launch({
+    ...(path === undefined ? {} : { executablePath: path }),
+    args: CHROMIUM_ARGS,
+  });
 }
 
 export interface Served {
@@ -64,8 +67,26 @@ async function waitFor(url: string, timeoutMs: number): Promise<void> {
 export async function serve(mode: 'dev' | 'preview', port: number): Promise<Served> {
   const args =
     mode === 'dev'
-      ? ['--filter', '@roomate/client', 'exec', 'vite', '--port', String(port), '--strictPort', '--bypass-lock']
-      : ['--filter', '@roomate/client', 'exec', 'vite', 'preview', '--port', String(port), '--strictPort'];
+      ? [
+          '--filter',
+          '@roomate/client',
+          'exec',
+          'vite',
+          '--port',
+          String(port),
+          '--strictPort',
+          '--bypass-lock',
+        ]
+      : [
+          '--filter',
+          '@roomate/client',
+          'exec',
+          'vite',
+          'preview',
+          '--port',
+          String(port),
+          '--strictPort',
+        ];
   const child: ChildProcess = spawn('pnpm', args, { detached: true, stdio: 'ignore' });
   const stop = (): void => {
     if (child.pid === undefined) return;

@@ -106,7 +106,7 @@ export function StatusChip({ onJourney }: StatusChipProps): React.JSX.Element {
             <MiniMeter key={meter.key} meterKey={meter.key} value={meters[meter.key]} />
           ))}
         </span>
-        <ChevronDown className={styles.statusCaret} size={14} strokeWidth={3} aria-hidden />
+        <ChevronDown className={styles.statusCaret} size={14} aria-hidden />
       </button>
       {open ? (
         <div className={cx(styles.card, styles.statusCard)} data-testid="hud-status-card">
@@ -122,7 +122,7 @@ export function StatusChip({ onJourney }: StatusChipProps): React.JSX.Element {
               }}
               data-testid="journey-open"
             >
-              <Route size={16} aria-hidden />
+              <Route size={14} aria-hidden />
               {j('journey.open')}
             </button>
           )}

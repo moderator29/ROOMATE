@@ -162,7 +162,7 @@ export function AccountCard({
           {/* The password rule belongs where a password is being chosen. */}
           {form === 'signup' || recovering ? (
             <p className={styles.safe}>
-              <ShieldCheck size={16} strokeWidth={2.4} aria-hidden />
+              <ShieldCheck size={14} aria-hidden />
               {t('account.password.hint')}
             </p>
           ) : null}
@@ -178,7 +178,7 @@ export function AccountCard({
           <div className={styles.fields}>
             {awaitingConfirm && !recovering ? (
               <div className={styles.sent} data-testid="account-confirm">
-                <MailCheck size={22} strokeWidth={2.4} aria-hidden />
+                <MailCheck size={22} aria-hidden />
                 <span>{t('account.confirm.line')}</span>
               </div>
             ) : (
@@ -288,7 +288,7 @@ export function AccountCard({
                         show('signin');
                       }}
                     >
-                      <ArrowLeft size={14} strokeWidth={2.6} aria-hidden />
+                      <ArrowLeft size={14} aria-hidden />
                       {t('account.action.signin')}
                     </button>
                   ) : (

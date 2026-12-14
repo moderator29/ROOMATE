@@ -1,8 +1,9 @@
-/* Must match `.veil` in GameReveal.module.css: the two are one surface. */
+/* The loading card is the flow veil, standing still (IDENTITY.md §5). */
 .loading {
+  composes: veil from '../ui/flowVeil.module.css';
   display: grid;
   place-items: center;
   height: 100%;
   width: 100%;
-  background: radial-gradient(120% 90% at 50% 40%, var(--id-ink-2) 0%, var(--id-ink-0) 70%);
+  pointer-events: auto;
 }

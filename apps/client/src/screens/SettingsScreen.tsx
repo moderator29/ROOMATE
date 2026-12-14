@@ -167,7 +167,7 @@ export function SettingsScreen(): React.JSX.Element {
           <div className={styles.group}>
             <Slider
               label={t('settings.audio.master')}
-              icon={<Speaker size={18} strokeWidth={2.4} />}
+              icon={<Speaker size={18} />}
               value={settings.masterVolume}
               disabled={settings.muted}
               onChange={(value) => {
@@ -178,7 +178,7 @@ export function SettingsScreen(): React.JSX.Element {
             />
             <Slider
               label={t('settings.sound.effects')}
-              icon={<Volume2 size={18} strokeWidth={2.4} />}
+              icon={<Volume2 size={18} />}
               value={settings.soundVolume}
               disabled={settings.muted}
               onChange={(value) => {
@@ -189,7 +189,7 @@ export function SettingsScreen(): React.JSX.Element {
             />
             <Slider
               label={t('settings.sound.music')}
-              icon={<Music size={18} strokeWidth={2.4} />}
+              icon={<Music size={18} />}
               value={settings.musicVolume}
               disabled={settings.muted}
               onChange={(value) => {
@@ -357,7 +357,7 @@ export function SettingsScreen(): React.JSX.Element {
           <Button
             variant="secondary"
             size="s"
-            icon={<Info size={16} strokeWidth={2.6} />}
+            icon={<Info size={14} />}
             onClick={() => {
               setAbout(true);
             }}

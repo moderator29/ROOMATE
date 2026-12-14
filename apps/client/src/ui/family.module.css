@@ -19,6 +19,11 @@
  * The primary key is off-white on charcoal (v2 and the 19:00 neutral base);
  * real gold (`--c-earned`) is for things earned, never a control.
  * Controls make no sound.
+ *
+ * Variants and states are written as a doubled class (`.primary.primary`).
+ * The surfaces they sit on come from another sheet, and two sheets have no
+ * guaranteed order; the doubled class outranks a single one in any order,
+ * so a primary is never repainted as plain glass.
  */
 
 /* ---------- Worded control ---------- */
@@ -81,28 +86,28 @@
 }
 
 /* The one action that matters on this screen: off-white on the charcoal. */
-.primary {
+.primary.primary {
   background: var(--c-gold);
   border-color: var(--c-gold);
   color: var(--c-ink);
 }
 
 @media (hover: hover) {
-  .primary:hover:not(:disabled) {
+  .primary.primary:hover:not(:disabled) {
     background: var(--c-gold-light);
     border-color: var(--c-gold-light);
   }
 }
 
-.primary:active:not(:disabled) {
+.primary.primary:active:not(:disabled) {
   filter: brightness(0.92);
 }
 
-.secondary {
+.secondary.secondary {
   border-color: var(--id-line-strong);
 }
 
-.ghost {
+.ghost.ghost {
   background: transparent;
   border-color: transparent;
   color: var(--c-cream-soft);
@@ -111,34 +116,34 @@
 }
 
 @media (hover: hover) {
-  .ghost:hover:not(:disabled) {
+  .ghost.ghost:hover:not(:disabled) {
     background: var(--id-hover);
     border-color: transparent;
     color: var(--c-cream);
   }
 }
 
-.ghost:active:not(:disabled) {
+.ghost.ghost:active:not(:disabled) {
   background: var(--id-press);
   box-shadow: none;
 }
 
 /* Throws something away: leaving a flat, deleting a save. */
-.danger {
+.danger.danger {
   background: var(--c-coral-fill);
   border-color: var(--c-coral);
   color: var(--c-cream);
 }
 
 @media (hover: hover) {
-  .danger:hover:not(:disabled) {
+  .danger.danger:hover:not(:disabled) {
     background: var(--c-coral-fill);
     border-color: var(--c-coral-text);
   }
 }
 
 /* A quiet confirm beside a primary: neutral with a green edge. */
-.calm {
+.calm.calm {
   border-color: var(--c-jade);
 }
 
@@ -188,20 +193,20 @@
 }
 
 /* The primary action, when it is an icon: the same off-white key. */
-.iconGold {
+.iconGold.iconGold {
   border-color: var(--c-gold);
   background: var(--c-gold);
   color: var(--c-ink);
 }
 
 @media (hover: hover) {
-  .iconGold:hover:not(:disabled) {
+  .iconGold.iconGold:hover:not(:disabled) {
     border-color: var(--c-gold-light);
     background: var(--c-gold-light);
   }
 }
 
-.iconDanger {
+.iconDanger.iconDanger {
   border-color: var(--c-coral);
   color: var(--c-coral-text);
 }
@@ -255,14 +260,14 @@
 }
 
 /* Chosen: off-white with dark type. Never gold: a filter is not earned. */
-.chipSelected {
+.chipSelected.chipSelected {
   background: var(--c-cream);
   border-color: var(--c-cream);
   color: var(--c-ink);
 }
 
 @media (hover: hover) {
-  .chipSelected.chipPressable:hover:not(:disabled) {
+  .chipSelected.chipSelected.chipPressable:hover:not(:disabled) {
     color: var(--c-ink);
   }
 }
@@ -367,7 +372,7 @@
 /* ---------- Shared states ---------- */
 
 /* Chosen: a bright edge on a lifted face, never gold. */
-.selected {
+.selected.selected {
   background: var(--c-night-rise);
   border-color: var(--c-cream);
   box-shadow: inset 0 0 0 1px var(--c-cream);
@@ -375,7 +380,7 @@
 
 /* There but not open now: a shut door, a closed counter. Still pressable,
    so it can say why. */
-.shut {
+.shut.shut {
   opacity: 0.55;
   border-style: dashed;
 }

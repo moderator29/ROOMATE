@@ -138,25 +138,25 @@ const PLAYERS = [
 ] as const;
 
 const TABS = [
-  { id: 'home', label: 'Home', icon: <House size={22} strokeWidth={2.4} /> },
-  { id: 'shop', label: 'Shop', icon: <ShoppingBag size={22} strokeWidth={2.4} /> },
-  { id: 'friends', label: 'Friends', icon: <Users size={22} strokeWidth={2.4} /> },
-  { id: 'stats', label: 'Stats', icon: <Trophy size={22} strokeWidth={2.4} /> },
+  { id: 'home', label: 'Home', icon: <House size={22} /> },
+  { id: 'shop', label: 'Shop', icon: <ShoppingBag size={22} /> },
+  { id: 'friends', label: 'Friends', icon: <Users size={22} /> },
+  { id: 'stats', label: 'Stats', icon: <Trophy size={22} /> },
 ];
 
 const RADIAL = [
-  { id: 'cook', label: 'Cook', icon: <ChefHat size={18} strokeWidth={2.6} />, onSelect: () => {} },
+  { id: 'cook', label: 'Cook', icon: <ChefHat size={18} />, onSelect: () => {} },
   {
     id: 'chores',
     label: 'Chores',
-    icon: <Brush size={18} strokeWidth={2.6} />,
+    icon: <Brush size={18} />,
     onSelect: () => {},
   },
-  { id: 'prank', label: 'Prank', icon: <Drama size={18} strokeWidth={2.6} />, onSelect: () => {} },
+  { id: 'prank', label: 'Prank', icon: <Drama size={18} />, onSelect: () => {} },
   {
     id: 'chat',
     label: 'Chat',
-    icon: <MessageCircle size={18} strokeWidth={2.6} />,
+    icon: <MessageCircle size={18} />,
     onSelect: () => {},
   },
 ];
@@ -199,7 +199,7 @@ const STATE_ROWS: readonly StateRow[] = [
     id: 'icon',
     render: (refused, testId) => (
       <IconButton
-        icon={<Settings size={20} />}
+        icon={<Settings size={18} />}
         label="Settings"
         disabled={refused}
         onClick={noop}
@@ -239,7 +239,7 @@ const STATE_ROWS: readonly StateRow[] = [
         title="Map"
         subtitle={refused ? 'Shut' : 'Open'}
         tone="violet"
-        icon={<ShoppingBag size={24} strokeWidth={2.6} />}
+        icon={<ShoppingBag size={22} />}
         disabled={refused}
         onClick={noop}
         testId={testId}
@@ -251,7 +251,7 @@ const STATE_ROWS: readonly StateRow[] = [
     render: (refused, testId) => (
       <OptionTile
         label="Hoodie"
-        art={<Shirt size={26} strokeWidth={2.4} />}
+        art={<Shirt size={28} />}
         disabled={refused}
         onClick={noop}
         testId={testId}
@@ -345,7 +345,7 @@ export function Gallery(): React.JSX.Element {
           <Button size="xl">Play</Button>
         </div>
         <div className={styles.wrap}>
-          <Button icon={<Sparkles size={18} strokeWidth={2.6} />}>With icon</Button>
+          <Button icon={<Sparkles size={18} />}>With icon</Button>
           <Button loading loadingLabel="Saving">
             Save
           </Button>
@@ -354,7 +354,7 @@ export function Gallery(): React.JSX.Element {
             Disabled
           </Button>
         </div>
-        <Button block size="l" icon={<House size={20} strokeWidth={2.6} />}>
+        <Button block size="l" icon={<House size={18} />}>
           Block
         </Button>
       </Row>
@@ -378,15 +378,15 @@ export function Gallery(): React.JSX.Element {
 
       <Row title="Icon buttons and chips">
         <div className={styles.wrap}>
-          <IconButton icon={<Settings size={20} />} label="Settings" onClick={() => {}} />
+          <IconButton icon={<Settings size={18} />} label="Settings" onClick={() => {}} />
           <IconButton
-            icon={<Sparkles size={20} />}
+            icon={<Sparkles size={18} />}
             label="Randomise"
             tone="gold"
             onClick={() => {}}
           />
-          <IconButton icon={<Trash2 size={20} />} label="Delete" tone="danger" onClick={() => {}} />
-          <IconButton icon={<Bell size={20} />} label="Alerts" disabled onClick={() => {}} />
+          <IconButton icon={<Trash2 size={18} />} label="Delete" tone="danger" onClick={() => {}} />
+          <IconButton icon={<Bell size={18} />} label="Alerts" disabled onClick={() => {}} />
           <Badge tone="coral" label="3 new">
             3
           </Badge>
@@ -406,7 +406,7 @@ export function Gallery(): React.JSX.Element {
               {id}
             </Chip>
           ))}
-          <Chip icon={<Heart size={16} strokeWidth={2.6} />}>Static</Chip>
+          <Chip icon={<Heart size={14} />}>Static</Chip>
           <Chip onClick={() => {}} disabled>
             Disabled
           </Chip>
@@ -430,35 +430,16 @@ export function Gallery(): React.JSX.Element {
           value={style}
           onChange={setStyle}
           options={[
-            { id: 'hoodie', label: 'Outfit', icon: <Shirt size={16} strokeWidth={2.6} /> },
-            { id: 'colour', label: 'Colour', icon: <Palette size={16} strokeWidth={2.6} /> },
+            { id: 'hoodie', label: 'Outfit', icon: <Shirt size={14} /> },
+            { id: 'colour', label: 'Colour', icon: <Palette size={14} /> },
             { id: 'locked', label: 'Locked', disabled: true },
           ]}
         />
         <div className={styles.grid}>
-          <OptionTile
-            label="Red hoodie"
-            selected
-            art={<Shirt size={28} strokeWidth={2.2} />}
-            onClick={() => {}}
-          />
-          <OptionTile
-            label="Shades"
-            art={<Moon size={28} strokeWidth={2.2} />}
-            onClick={() => {}}
-          />
-          <OptionTile
-            label="Mug"
-            note="120"
-            art={<Coffee size={28} strokeWidth={2.2} />}
-            onClick={() => {}}
-          />
-          <OptionTile
-            label="Gold chain"
-            locked
-            art={<Sparkles size={28} strokeWidth={2.2} />}
-            onClick={() => {}}
-          />
+          <OptionTile label="Red hoodie" selected art={<Shirt size={28} />} onClick={() => {}} />
+          <OptionTile label="Shades" art={<Moon size={28} />} onClick={() => {}} />
+          <OptionTile label="Mug" note="120" art={<Coffee size={28} />} onClick={() => {}} />
+          <OptionTile label="Gold chain" locked art={<Sparkles size={28} />} onClick={() => {}} />
         </div>
       </Row>
 
@@ -468,7 +449,7 @@ export function Gallery(): React.JSX.Element {
             title="Play"
             subtitle="Jump into the chaos"
             tone="gold"
-            icon={<House size={24} strokeWidth={2.6} />}
+            icon={<House size={22} />}
             art={<RaccoonMark characterId="boss" size={44} />}
             onClick={() => {}}
           />
@@ -476,14 +457,14 @@ export function Gallery(): React.JSX.Element {
             title="Create character"
             subtitle="Be who you want"
             tone="violet"
-            icon={<Shirt size={24} strokeWidth={2.6} />}
+            icon={<Shirt size={22} />}
             onClick={() => {}}
           />
           <MenuRow
             title="Settings"
             subtitle="Adjust your game"
             tone="jade"
-            icon={<Settings size={24} strokeWidth={2.6} />}
+            icon={<Settings size={22} />}
             onClick={() => {}}
           />
           <MenuRow
@@ -491,7 +472,7 @@ export function Gallery(): React.JSX.Element {
             subtitle="Not yet open"
             tone="coral"
             disabled
-            icon={<Trophy size={24} strokeWidth={2.6} />}
+            icon={<Trophy size={22} />}
             onClick={() => {}}
           />
         </div>
@@ -507,10 +488,10 @@ export function Gallery(): React.JSX.Element {
         />
         <Panel title="Needs">
           <div className={styles.stack} data-testid="need-states">
-            <NeedBar label="Health" value={0.72} tone="health" icon={<Heart size={16} />} />
-            <NeedBar label="Hunger" value={0.45} tone="hunger" icon={<Utensils size={16} />} />
-            <NeedBar label="Sanity" value={0.22} tone="sanity" icon={<Sparkles size={16} />} />
-            <NeedBar label="Hunger" value={0.08} tone="hunger" icon={<Utensils size={16} />} />
+            <NeedBar label="Health" value={0.72} tone="health" icon={<Heart size={14} />} />
+            <NeedBar label="Hunger" value={0.45} tone="hunger" icon={<Utensils size={14} />} />
+            <NeedBar label="Sanity" value={0.22} tone="sanity" icon={<Sparkles size={14} />} />
+            <NeedBar label="Hunger" value={0.08} tone="hunger" icon={<Utensils size={14} />} />
           </div>
           <p className={styles.note}>
             Four bars, three states. The third is below the complaint line the simulation uses, so
@@ -591,18 +572,9 @@ export function Gallery(): React.JSX.Element {
             onAction={() => {}}
           />
           <div className={styles.wrap}>
-            <ActionTag
-              label="Take food"
-              icon={<Hand size={16} strokeWidth={2.6} />}
-              onClick={() => {}}
-            />
-            <ActionTag label="Wash dishes" icon={<Utensils size={16} strokeWidth={2.6} />} />
-            <ActionTag
-              label="Cook"
-              icon={<ChefHat size={16} strokeWidth={2.6} />}
-              disabled
-              onClick={() => {}}
-            />
+            <ActionTag label="Take food" icon={<Hand size={14} />} onClick={() => {}} />
+            <ActionTag label="Wash dishes" icon={<Utensils size={14} />} />
+            <ActionTag label="Cook" icon={<ChefHat size={14} />} disabled onClick={() => {}} />
           </div>
           <div className={styles.wrap}>
             <SpeechBubble speaker="Sneaky roommate" text="Yo! This pizza was mine." />
@@ -706,7 +678,7 @@ export function Gallery(): React.JSX.Element {
         </Panel>
         <Panel flush>
           <EmptyState
-            icon={<Users size={40} strokeWidth={2} />}
+            icon={<Users size={40} />}
             title="No roommates yet"
             line="Invite someone, or wait for a stranger to move in."
             action={<Button size="s">Invite</Button>}
@@ -946,7 +918,7 @@ export function Gallery(): React.JSX.Element {
             title="Map"
             subtitle="Open"
             tone="violet"
-            icon={<House size={24} strokeWidth={2.6} />}
+            icon={<House size={22} />}
             onClick={() => {}}
           />
           <Button block>Close</Button>

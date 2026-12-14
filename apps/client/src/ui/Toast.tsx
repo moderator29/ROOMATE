@@ -9,9 +9,9 @@ import { TOAST_LIFETIME_MS, useToasts, type ToastTone } from '../state/toasts.ts
 import styles from './Toast.module.css';
 
 const ICON: Record<ToastTone, React.JSX.Element> = {
-  info: <Info size={18} strokeWidth={2.6} />,
-  success: <CircleCheck size={18} strokeWidth={2.6} />,
-  warning: <CircleAlert size={18} strokeWidth={2.6} />,
+  info: <Info size={18} />,
+  success: <CircleCheck size={18} />,
+  warning: <CircleAlert size={18} />,
 };
 
 /** How many a player can read at once. Older ones are dropped from view. */
@@ -103,7 +103,7 @@ export function Toast({
           }}
           aria-label={t('kit.toast.dismiss')}
         >
-          <X size={16} strokeWidth={3} />
+          <X size={14} />
         </button>
       ) : null}
       {lifetimeMs === undefined ? null : (

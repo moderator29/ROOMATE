@@ -46,7 +46,7 @@ export function CookList({ larder, day, at, onCook }: CookListProps): React.JSX.
               <h3 className={styles.recipeName}>{def.name}</h3>
               <p className={styles.recipeLine}>{def.line}</p>
               <div className={styles.recipeMeta}>
-                <Chip icon={<Flame size={14} strokeWidth={2.6} />}>
+                <Chip icon={<Flame size={14} />}>
                   {larderText('larder.cook.minutes', { minutes: def.minutes })}
                 </Chip>
                 <Chip>
@@ -73,7 +73,7 @@ export function CookList({ larder, day, at, onCook }: CookListProps): React.JSX.
               <Button
                 block
                 disabled={!ready || at === undefined}
-                icon={<CookingPot size={18} strokeWidth={2.6} />}
+                icon={<CookingPot size={18} />}
                 onClick={() => {
                   onCook(def);
                 }}

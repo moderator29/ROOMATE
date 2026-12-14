@@ -14,7 +14,7 @@ export function SubHeader({ title, onBack, right }: SubHeaderProps): React.JSX.E
   return (
     <header className={styles.header}>
       <button type="button" className={styles.back} onClick={onBack} aria-label={t('nav.back')}>
-        <ArrowLeft size={22} strokeWidth={2.6} />
+        <ArrowLeft size={22} />
       </button>
       <h1 className={styles.title}>{title}</h1>
       {right === undefined ? null : <div className={styles.right}>{right}</div>}

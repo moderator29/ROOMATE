@@ -120,31 +120,31 @@ export function Hud({ game, onSettings }: HudProps): React.JSX.Element {
     {
       id: 'cook',
       label: t('hud.wheel.cook'),
-      icon: <ChefHat size={16} aria-hidden />,
+      icon: <ChefHat size={14} aria-hidden />,
       onSelect: nearestWith(['prepare', 'cook', 'brew', 'eat', 'raid']),
     },
     {
       id: 'chores',
       label: t('hud.wheel.chores'),
-      icon: <Brush size={16} aria-hidden />,
+      icon: <Brush size={14} aria-hidden />,
       onSelect: nearestWith(['wash', 'tidy', 'fold', 'dry', 'water']),
     },
     {
       id: 'rest',
       label: t('hud.wheel.rest'),
-      icon: <Armchair size={16} aria-hidden />,
+      icon: <Armchair size={14} aria-hidden />,
       onSelect: nearestWith(['sit', 'chill', 'lean', 'nap', 'sleep']),
     },
     {
       id: 'wash',
       label: t('hud.wheel.wash'),
-      icon: <ShowerHead size={16} aria-hidden />,
+      icon: <ShowerHead size={14} aria-hidden />,
       onSelect: nearestWith(['shower', 'toilet', 'brush', 'change']),
     },
     {
       id: 'unwind',
       label: t('hud.wheel.unwind'),
-      icon: <Tv size={16} aria-hidden />,
+      icon: <Tv size={14} aria-hidden />,
       onSelect: nearestWith(['watch', 'play', 'read']),
     },
   ];
@@ -229,7 +229,7 @@ export function Hud({ game, onSettings }: HudProps): React.JSX.Element {
              pills together, so the five stack straight up from it instead:
              a pill and a gap apart, and the first clear of the key. */
           column={48}
-          centreIcon={<Sparkles size={20} aria-hidden />}
+          centreIcon={<Sparkles size={18} aria-hidden />}
           centreLabel={t('hud.wheel.label')}
           /* One gold per screen: the contextual action pill beside this is
              the primary, so the wheel steps back to the panel colours. */

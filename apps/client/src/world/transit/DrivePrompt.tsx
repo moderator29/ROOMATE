@@ -97,7 +97,7 @@ export function DrivePrompt({ parked, enabled }: DrivePromptProps): React.JSX.El
           }}
         >
           <span className={styles.icon}>
-            <LogOut size={20} strokeWidth={2.6} aria-hidden />
+            <LogOut size={18} aria-hidden />
           </span>
           <span className={styles.text}>
             <span>{tt('drive.out')}</span>
@@ -123,7 +123,7 @@ export function DrivePrompt({ parked, enabled }: DrivePromptProps): React.JSX.El
             setBraking(false);
           }}
         >
-          <Hand size={20} strokeWidth={2.6} aria-hidden />
+          <Hand size={18} aria-hidden />
           <span>{tt('drive.brake')}</span>
         </button>
       </div>
@@ -145,7 +145,7 @@ export function DrivePrompt({ parked, enabled }: DrivePromptProps): React.JSX.El
         }}
       >
         <span className={styles.icon}>
-          <CarFront size={20} strokeWidth={2.6} aria-hidden />
+          <CarFront size={18} aria-hidden />
         </span>
         <span className={styles.text}>
           <span>{tt('drive.in')}</span>

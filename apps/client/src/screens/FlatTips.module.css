@@ -65,9 +65,3 @@
     transform: translateY(0.75rem) scale(0.94);
   }
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .tip {
-    animation: none;
-  }
-}

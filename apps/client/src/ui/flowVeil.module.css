@@ -1,0 +1,33 @@
+/*
+ * The flow veil (docs/design/IDENTITY.md §5): the one surface every
+ * hand-over passes through, and its three timings. Before it there were four
+ * curtains, each its own colour and clock: the shell's screen crossing, the
+ * game reveal, the HUD's first-frame curtain and the place crossing. Each
+ * now composes one of these and writes only where it sits.
+ *
+ *   veil    the surface: night ink with a soft light at the centre
+ *   cross   up, hold, down over one --motion-flow (a screen swapping under it)
+ *   lift    already up, fades off over --motion-reveal (the world arriving)
+ *   hold    up on enter, holds for --hold, down on exit (a timed crossing)
+ */
+
+.veil {
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(120% 90% at 50% 40%, var(--c-night-lift) 0%, var(--c-night-deep) 70%);
+}
+
+.cross {
+  animation: global(id-veil-cross) var(--motion-flow) linear both;
+}
+
+.lift {
+  animation: global(id-fade-out) var(--motion-reveal) var(--ease-standard) forwards;
+}
+
+.hold {
+  animation:
+    global(id-fade-in) var(--motion-enter) var(--ease-enter) both,
+    global(id-fade-out) var(--motion-exit) var(--ease-exit) forwards;
+  animation-delay: 0s, var(--hold);
+}

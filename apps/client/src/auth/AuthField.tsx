@@ -88,7 +88,7 @@ export function AuthField({
             aria-pressed={shown}
             data-testid={testId === undefined ? undefined : `${testId}-reveal`}
           >
-            {shown ? <EyeOff size={18} strokeWidth={2.4} /> : <Eye size={18} strokeWidth={2.4} />}
+            {shown ? <EyeOff size={18} /> : <Eye size={18} />}
           </button>
         ) : null}
       </div>

@@ -45,11 +45,11 @@ export interface TravelSheetProps {
 }
 
 const ICON: Readonly<Record<string, React.JSX.Element>> = {
-  walk: <Footprints size={20} strokeWidth={2.4} />,
-  cab: <CarTaxiFront size={20} strokeWidth={2.4} />,
-  bus: <Bus size={20} strokeWidth={2.4} />,
-  train: <TramFront size={20} strokeWidth={2.4} />,
-  car: <Car size={20} strokeWidth={2.4} />,
+  walk: <Footprints size={18} />,
+  cab: <CarTaxiFront size={18} />,
+  bus: <Bus size={18} />,
+  train: <TramFront size={18} />,
+  car: <Car size={18} />,
 };
 
 /** Minutes as the player reads them: whole, and never zero for a real walk. */

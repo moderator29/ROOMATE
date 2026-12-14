@@ -17,7 +17,6 @@ import type { TabItem } from '../ui/index.ts';
 import type { Route } from '../state/router.ts';
 
 const ICON_SIZE = 22;
-const ICON_STROKE = 2.4;
 
 /**
  * The bottom bar outside the flat: the four on the app board, plus the
@@ -27,22 +26,22 @@ const ICON_STROKE = 2.4;
  * Tab ids are route names, so selecting a tab is a route change.
  */
 export const SHELL_TABS: readonly TabItem[] = [
-  { id: 'home', label: t('tab.home'), icon: <House size={ICON_SIZE} strokeWidth={ICON_STROKE} /> },
+  { id: 'home', label: t('tab.home'), icon: <House size={ICON_SIZE} /> },
   {
     id: 'friends',
     label: t('tab.friends'),
-    icon: <Users size={ICON_SIZE} strokeWidth={ICON_STROKE} />,
+    icon: <Users size={ICON_SIZE} />,
   },
   {
     id: 'stats',
     label: t('tab.stats'),
-    icon: <ChartColumn size={ICON_SIZE} strokeWidth={ICON_STROKE} />,
+    icon: <ChartColumn size={ICON_SIZE} />,
   },
-  { id: 'shop', label: t('tab.shop'), icon: <Store size={ICON_SIZE} strokeWidth={ICON_STROKE} /> },
+  { id: 'shop', label: t('tab.shop'), icon: <Store size={ICON_SIZE} /> },
   {
     id: 'leaderboard',
     label: t('tab.leaderboard'),
-    icon: <Trophy size={ICON_SIZE} strokeWidth={ICON_STROKE} />,
+    icon: <Trophy size={ICON_SIZE} />,
   },
 ];
 
@@ -52,28 +51,28 @@ export const SHELL_TABS: readonly TabItem[] = [
  * Exported for the HUD, which arranges the in-flat screen.
  */
 export const FLAT_TABS: readonly TabItem[] = [
-  { id: 'home', label: t('tab.home'), icon: <House size={ICON_SIZE} strokeWidth={ICON_STROKE} /> },
-  { id: 'shop', label: t('tab.shop'), icon: <Store size={ICON_SIZE} strokeWidth={ICON_STROKE} /> },
+  { id: 'home', label: t('tab.home'), icon: <House size={ICON_SIZE} /> },
+  { id: 'shop', label: t('tab.shop'), icon: <Store size={ICON_SIZE} /> },
   {
     id: 'inventory',
     label: t('tab.inventory'),
-    icon: <Backpack size={ICON_SIZE} strokeWidth={ICON_STROKE} />,
+    icon: <Backpack size={ICON_SIZE} />,
   },
-  { id: 'map', label: t('tab.map'), icon: <Map size={ICON_SIZE} strokeWidth={ICON_STROKE} /> },
+  { id: 'map', label: t('tab.map'), icon: <Map size={ICON_SIZE} /> },
   {
     id: 'friends',
     label: t('tab.friends'),
-    icon: <Users size={ICON_SIZE} strokeWidth={ICON_STROKE} />,
+    icon: <Users size={ICON_SIZE} />,
   },
   {
     id: 'leaderboard',
     label: t('tab.leaderboard'),
-    icon: <Trophy size={ICON_SIZE} strokeWidth={ICON_STROKE} />,
+    icon: <Trophy size={ICON_SIZE} />,
   },
   {
     id: 'events',
     label: t('tab.events'),
-    icon: <CalendarDays size={ICON_SIZE} strokeWidth={ICON_STROKE} />,
+    icon: <CalendarDays size={ICON_SIZE} />,
   },
 ];
 
@@ -96,36 +95,36 @@ export const QUICK_LINKS: readonly QuickLink[] = [
   {
     route: 'work',
     label: tw('work.door'),
-    icon: <Hammer size={20} strokeWidth={2.6} aria-hidden />,
+    icon: <Hammer size={18} aria-hidden />,
   },
   {
     route: 'life',
     label: tl('life.door'),
-    icon: <HeartPulse size={20} strokeWidth={2.6} aria-hidden />,
+    icon: <HeartPulse size={18} aria-hidden />,
   },
   {
     route: 'jar',
     label: t('jar.title'),
-    icon: <Coins size={20} strokeWidth={2.6} aria-hidden />,
+    icon: <Coins size={18} aria-hidden />,
   },
   {
     route: 'inventory',
     label: t('tab.inventory'),
-    icon: <Backpack size={20} strokeWidth={2.6} aria-hidden />,
+    icon: <Backpack size={18} aria-hidden />,
   },
   {
     route: 'events',
     label: t('tab.events'),
-    icon: <CalendarDays size={20} strokeWidth={2.6} aria-hidden />,
+    icon: <CalendarDays size={18} aria-hidden />,
   },
   {
     route: 'map',
     label: t('destinations.title'),
-    icon: <Map size={20} strokeWidth={2.6} aria-hidden />,
+    icon: <Map size={18} aria-hidden />,
   },
   {
     route: 'kerb',
     label: tt('kerb.title'),
-    icon: <Car size={20} strokeWidth={2.6} aria-hidden />,
+    icon: <Car size={18} aria-hidden />,
   },
 ];

@@ -64,19 +64,19 @@ const SHELF: Readonly<
 > = {
   carried: {
     label: t('inventory.shelf.carried'),
-    icon: <Backpack size={16} strokeWidth={2.6} aria-hidden />,
+    icon: <Backpack size={14} aria-hidden />,
   },
   worn: {
     label: t('inventory.shelf.worn'),
-    icon: <Shirt size={16} strokeWidth={2.6} aria-hidden />,
+    icon: <Shirt size={14} aria-hidden />,
   },
   flat: {
     label: t('inventory.shelf.flat'),
-    icon: <Home size={16} strokeWidth={2.6} aria-hidden />,
+    icon: <Home size={14} aria-hidden />,
   },
   stored: {
     label: t('inventory.shelf.stored'),
-    icon: <Package size={16} strokeWidth={2.6} aria-hidden />,
+    icon: <Package size={14} aria-hidden />,
   },
 };
 
@@ -153,7 +153,7 @@ export function InventoryScreen(): React.JSX.Element {
             <Button
               size="s"
               variant="secondary"
-              icon={<Shirt size={16} strokeWidth={2.6} />}
+              icon={<Shirt size={14} />}
               onClick={() => {
                 go('wardrobe');
               }}
@@ -169,7 +169,7 @@ export function InventoryScreen(): React.JSX.Element {
         {lines.length === 0 ? (
           <div className={styles.centre}>
             <EmptyState
-              icon={<Backpack size={40} strokeWidth={2} />}
+              icon={<Backpack size={40} />}
               title={t('inventory.empty.title')}
               line={t('inventory.empty.line')}
               action={
@@ -365,7 +365,7 @@ export function InventoryScreen(): React.JSX.Element {
             <Button
               block
               variant="secondary"
-              icon={<Coins size={18} strokeWidth={2.6} />}
+              icon={<Coins size={18} />}
               onClick={() => {
                 setSelling(open);
                 close();
@@ -443,7 +443,7 @@ function TileTag({ item, place, standing }: TileTagProps): React.JSX.Element {
   if (place === 'worn') {
     return (
       <span className={styles.ownedTag}>
-        <Shirt size={16} strokeWidth={2.6} aria-hidden />
+        <Shirt size={14} aria-hidden />
         {t('inventory.wearing')}
       </span>
     );
@@ -451,7 +451,7 @@ function TileTag({ item, place, standing }: TileTagProps): React.JSX.Element {
   if (place === 'flat') {
     return (
       <span className={styles.ownedTag}>
-        <Home size={16} strokeWidth={2.6} aria-hidden />
+        <Home size={14} aria-hidden />
         {standing ? t('inventory.standing') : t('inventory.nowhere')}
       </span>
     );
@@ -459,7 +459,7 @@ function TileTag({ item, place, standing }: TileTagProps): React.JSX.Element {
   if (item.wearSlot !== undefined) {
     return (
       <span className={styles.ownedTag}>
-        <Shirt size={16} strokeWidth={2.6} aria-hidden />
+        <Shirt size={14} aria-hidden />
         {t('inventory.sheet.wear')}
       </span>
     );
@@ -473,14 +473,14 @@ function TileTag({ item, place, standing }: TileTagProps): React.JSX.Element {
      */
     return (
       <span className={styles.ownedTag}>
-        <Utensils size={16} strokeWidth={2.6} aria-hidden />
+        <Utensils size={14} aria-hidden />
         {t('inventory.use')}
       </span>
     );
   }
   return (
     <span className={styles.ownedTag}>
-      <BadgeCheck size={16} strokeWidth={2.6} aria-hidden />
+      <BadgeCheck size={14} aria-hidden />
       {t('inventory.keep')}
     </span>
   );

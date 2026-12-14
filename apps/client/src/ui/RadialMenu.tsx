@@ -129,11 +129,7 @@ export function RadialMenu({
             Closed, it has to mean "what can I do here" — it used to be a
             house, which is the icon for going home and sits next to a tab
             called Home. */}
-        {open ? (
-          <X size={28} strokeWidth={3} />
-        ) : (
-          (centreIcon ?? <Sparkles size={28} strokeWidth={2.6} />)
-        )}
+        {open ? <X size={28} /> : (centreIcon ?? <Sparkles size={28} />)}
       </button>
     </div>
   );

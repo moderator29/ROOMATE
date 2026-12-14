@@ -138,7 +138,7 @@ export function OutfitRail(): React.JSX.Element {
 
       {outfits.length === 0 ? (
         <EmptyState
-          icon={<Shirt size={36} strokeWidth={2} />}
+          icon={<Shirt size={40} />}
           title={outfitText('outfit.empty.title')}
           line={outfitText('outfit.empty.line')}
           testId="outfit-empty"
@@ -179,7 +179,7 @@ export function OutfitRail(): React.JSX.Element {
                   <Button
                     size="s"
                     variant={on ? 'secondary' : 'primary'}
-                    icon={on ? <Check size={16} strokeWidth={2.6} /> : undefined}
+                    icon={on ? <Check size={14} /> : undefined}
                     onClick={() => {
                       onWear(saved);
                     }}
@@ -189,7 +189,7 @@ export function OutfitRail(): React.JSX.Element {
                   </Button>
                   <IconButton
                     label={outfitText('outfit.rename')}
-                    icon={<Pencil size={16} strokeWidth={2.6} />}
+                    icon={<Pencil size={14} />}
                     onClick={() => {
                       setDraft(saved.name);
                       setNaming(saved);
@@ -199,7 +199,7 @@ export function OutfitRail(): React.JSX.Element {
                   <IconButton
                     tone="danger"
                     label={outfitText('outfit.forget')}
-                    icon={<Trash2 size={16} strokeWidth={2.6} />}
+                    icon={<Trash2 size={14} />}
                     onClick={() => {
                       setForgetting(saved);
                     }}

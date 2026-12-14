@@ -179,7 +179,7 @@ export function BlockView({ hour, here, extras, onClose }: BlockViewProps): Reac
           label={BLOCK_COPY.close}
           onClick={onClose}
           testId="block-close"
-          icon={<X size={22} strokeWidth={2.6} aria-hidden />}
+          icon={<X size={22} aria-hidden />}
         />
       </header>
 

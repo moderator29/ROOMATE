@@ -208,7 +208,7 @@
   width: min(240px, calc(25vw - var(--s-3)));
   min-width: 180px;
   padding: var(--s-1) var(--s-2) var(--s-2);
-  animation: rise var(--dur-base) var(--ease);
+  animation: global(id-rise-in) var(--dur-base) var(--ease);
 }
 
 /* The way to the journey card, as the last line of the status card. */
@@ -390,7 +390,7 @@
 
 /* Bars assemble rather than appear all at once. */
 .needRow {
-  animation: rise var(--dur-base) var(--ease) backwards;
+  animation: global(id-rise-in) var(--dur-base) var(--ease) backwards;
   animation-delay: calc(var(--i, 0) * var(--stagger));
 }
 
@@ -416,7 +416,7 @@
   display: grid;
   gap: var(--s-2);
   justify-items: start;
-  animation: rise var(--dur-base) var(--ease);
+  animation: global(id-rise-in) var(--dur-base) var(--ease);
 }
 
 .cardLine {
@@ -533,7 +533,7 @@
 /* Gated: a phone has no hover, and an ungated rule sticks after a tap. */
 
 .actionButton {
-  composes: control primary from '../ui/family.module.css';
+  composes: control from '../ui/family.module.css';
   display: inline-flex;
   align-items: center;
   gap: var(--s-2);
@@ -629,7 +629,7 @@
   color: var(--c-gold);
   background: var(--id-glass);
   border: 1px solid var(--id-line);
-  animation: breathe 1.6s var(--ease) infinite;
+  animation: breathe var(--dur-pulse) var(--ease-io) infinite;
 }
 
 @keyframes breathe {
@@ -727,7 +727,8 @@
   padding: var(--s-3);
   text-align: left;
   font-size: var(--t-small);
-  animation: rise var(--dur-base) var(--ease) backwards;
+  animation: global(id-rise-in) var(--dur-base) var(--ease) backwards;
+  animation-delay: calc(var(--i, 0) * var(--stagger));
 }
 
 .choiceNumber {
@@ -764,7 +765,7 @@
 }
 
 .bubbleOut {
-  animation: fadeOut var(--dur-slow) var(--ease) forwards;
+  animation: global(id-lift-out) var(--dur-slow) var(--ease) forwards;
 }
 
 /* --- world-anchored pieces ----------------------------------------------- */
@@ -800,24 +801,6 @@
   }
 }
 
-@keyframes rise {
-  from {
-    transform: translateY(10px);
-    opacity: 0;
-  }
-  to {
-    transform: translateY(0);
-    opacity: 1;
-  }
-}
-
-@keyframes fadeOut {
-  to {
-    opacity: 0;
-    transform: translateY(-6px);
-  }
-}
-
 @keyframes roomIn {
   0% {
     opacity: 0;
@@ -832,19 +815,6 @@
   }
   100% {
     opacity: 0;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .needRow,
-  .cards,
-  .choice,
-  .bubbleSlot,
-  .actionButton,
-  .roomTitle,
-  .running,
-  .walkMark {
-    animation: none;
   }
 }
 
@@ -1471,19 +1441,7 @@
 
 /* The name of the new hour arrives from under the pill. */
 .phaseWord {
-  animation: hourWord var(--dur-slow) var(--ease-out) backwards;
-}
-
-@keyframes hourWord {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+  animation: global(id-rise-in) var(--dur-slow) var(--ease-out) backwards;
 }
 
 /*
@@ -1493,17 +1451,13 @@
  * from one to the other is invisible.
  */
 .curtain {
+  composes: veil from '../ui/flowVeil.module.css';
   position: fixed;
-  inset: 0;
   z-index: 90;
-  background: var(--id-glass);
-  opacity: 1;
-  pointer-events: none;
-  transition: opacity var(--dur-slow) var(--ease-io);
 }
 
 .curtainLifting {
-  opacity: 0;
+  composes: lift from '../ui/flowVeil.module.css';
 }
 
 /*

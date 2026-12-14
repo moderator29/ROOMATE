@@ -48,7 +48,7 @@ export function PaySlipCard({ done }: PaySlipCardProps): React.JSX.Element {
       <Coins amountMinor={slip.payMinor} size="hero" sign="in" exact testId="slip-total" />
 
       <p className={styles.slipLine} data-testid="slip-punctuality">
-        <Clock size={18} strokeWidth={2.4} aria-hidden />
+        <Clock size={18} aria-hidden />
         {slip.late
           ? tw('work.paid.late', { minutes: formatNumber(slip.minutesLate) })
           : tw('work.paid.ontime')}
@@ -56,7 +56,7 @@ export function PaySlipCard({ done }: PaySlipCardProps): React.JSX.Element {
 
       {slip.quality.outOf === 0 ? null : (
         <p className={styles.slipLine} data-testid="slip-quality">
-          <Star size={18} strokeWidth={2.4} aria-hidden />
+          <Star size={18} aria-hidden />
           {tw(`work.paid.quality.${slip.quality.grade}`)}
         </p>
       )}
@@ -107,7 +107,7 @@ export function PaySlipCard({ done }: PaySlipCardProps): React.JSX.Element {
           rather than a number that turned up. Counted at this employer: the
           sheet that offered the job says the same. */}
       <p className={styles.slipLine} data-testid="slip-rung">
-        <TrendingUp size={18} strokeWidth={2.4} aria-hidden />
+        <TrendingUp size={18} aria-hidden />
         {slip.standing.nextIn === null || slip.standing.nextName === null
           ? tw('work.paid.rise.top')
           : tw('work.paid.rise.next', {
@@ -118,7 +118,7 @@ export function PaySlipCard({ done }: PaySlipCardProps): React.JSX.Element {
 
       {done.levelledUp ? (
         <p className={styles.slipLine} data-testid="slip-level">
-          <Stamp size={18} strokeWidth={2.4} aria-hidden />
+          <Stamp size={18} aria-hidden />
           {tw('work.paid.level')}
         </p>
       ) : null}
@@ -126,7 +126,7 @@ export function PaySlipCard({ done }: PaySlipCardProps): React.JSX.Element {
       <Button
         block
         size="l"
-        icon={<Check size={20} strokeWidth={2.6} />}
+        icon={<Check size={18} />}
         onClick={clearDone}
         feedback="confirm"
         testId="slip-done"
@@ -134,7 +134,7 @@ export function PaySlipCard({ done }: PaySlipCardProps): React.JSX.Element {
         {tw('work.paid.done')}
       </Button>
       <p className={`${styles.quiet} ${styles.slipFoot}`}>
-        <Hammer size={16} strokeWidth={2.4} aria-hidden />
+        <Hammer size={14} aria-hidden />
         {done.name}
       </p>
     </Panel>

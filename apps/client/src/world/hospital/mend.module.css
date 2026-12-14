@@ -220,9 +220,3 @@
     transform: translate(-50%, -8px);
   }
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .chip {
-    animation: none;
-  }
-}

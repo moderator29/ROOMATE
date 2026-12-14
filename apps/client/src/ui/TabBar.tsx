@@ -107,7 +107,7 @@ export function TabBar({
             data-testid="tab-more"
           >
             <span className={styles.icon} aria-hidden="true">
-              <MoreHorizontal size={22} strokeWidth={2.4} />
+              <MoreHorizontal size={22} />
             </span>
             <span className={styles.label}>{t('tab.more')}</span>
           </button>

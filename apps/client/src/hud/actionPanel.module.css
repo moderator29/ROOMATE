@@ -26,7 +26,7 @@
   border-radius: var(--radius-l);
   background: color-mix(in srgb, var(--c-night-deep) 94%, transparent);
   box-shadow: var(--id-shadow);
-  animation: panelIn var(--dur-base) var(--ease);
+  animation: global(id-rise-in) var(--dur-base) var(--ease);
   text-align: left;
 }
 
@@ -313,23 +313,5 @@
 
   .label {
     font-size: var(--t-small);
-  }
-}
-
-@keyframes panelIn {
-  from {
-    transform: translateY(10px);
-    opacity: 0;
-  }
-
-  to {
-    transform: translateY(0);
-    opacity: 1;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .panel {
-    animation: none;
   }
 }

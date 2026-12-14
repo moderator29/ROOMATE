@@ -64,7 +64,7 @@ function Card({
     <section className={cx(styles.card, lead && styles.leadCard)} data-testid={testId}>
       <header className={styles.cardHead}>
         <span className={styles.cardMark}>
-          <Icon size={MARK.size} strokeWidth={MARK.stroke} aria-hidden />
+          <Icon size={MARK.size} aria-hidden />
         </span>
         <h3 className={styles.cardTitle}>{title}</h3>
       </header>
@@ -82,7 +82,7 @@ function Card({
         data-testid={`${testId}-go`}
       >
         {label}
-        <ChevronRight size={18} strokeWidth={2.6} aria-hidden />
+        <ChevronRight size={18} aria-hidden />
       </button>
     </section>
   );
@@ -122,7 +122,7 @@ export function RentCard({ onLeave }: PauseCardProps): React.JSX.Element {
       <div className={styles.figureRow}>
         <span className={styles.figure}>
           <span className={styles.figureMark}>
-            <Coins size={20} strokeWidth={2.6} aria-hidden />
+            <Coins size={18} aria-hidden />
           </span>
           {formatCoinsFull(ECONOMY.rentAmount)}
         </span>
@@ -256,7 +256,7 @@ export function NextCard(): React.JSX.Element {
   return (
     <div className={styles.next} data-testid="pause-next">
       <span className={styles.nextMark}>
-        <Compass size={MARK.size} strokeWidth={MARK.stroke} aria-hidden />
+        <Compass size={MARK.size} aria-hidden />
       </span>
       <span>
         <span className={styles.nextTitle}>{tp('pause.next.title')}</span>

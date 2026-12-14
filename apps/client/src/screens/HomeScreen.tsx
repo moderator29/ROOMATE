@@ -60,7 +60,7 @@ const ROWS: readonly HomeRow[] = [
     subtitle: t('home.row.play.subtitle'),
     tone: 'gold',
     hero: true,
-    icon: <Play size={26} strokeWidth={2.6} />,
+    icon: <Play size={28} />,
     art: 'self',
   },
   {
@@ -68,7 +68,7 @@ const ROWS: readonly HomeRow[] = [
     title: t('home.row.create.title'),
     subtitle: t('home.row.create.subtitle'),
     tone: 'violet',
-    icon: <Shirt size={26} strokeWidth={2.6} />,
+    icon: <Shirt size={28} />,
     art: 'freeloader',
   },
   {
@@ -76,16 +76,16 @@ const ROWS: readonly HomeRow[] = [
     title: t('home.row.settings.title'),
     subtitle: t('home.row.settings.subtitle'),
     tone: 'violet',
-    icon: <Settings size={26} strokeWidth={2.6} />,
-    art: <Settings size={46} strokeWidth={2.2} />,
+    icon: <Settings size={28} />,
+    art: <Settings size={40} />,
   },
   {
     route: 'leaderboard',
     title: t('home.row.leaderboard.title'),
     subtitle: t('home.row.leaderboard.subtitle'),
     tone: 'violet',
-    icon: <Trophy size={26} strokeWidth={2.6} />,
-    art: <Trophy size={46} strokeWidth={2.2} />,
+    icon: <Trophy size={28} />,
+    art: <Trophy size={40} />,
   },
 ];
 

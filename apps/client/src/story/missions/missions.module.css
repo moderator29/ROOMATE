@@ -27,7 +27,7 @@
   text-align: left;
   font: inherit;
   pointer-events: auto;
-  animation: pillIn var(--dur-slow) var(--ease-back) both;
+  animation: global(id-slide-in-left) var(--dur-slow) var(--ease-back) both;
 }
 
 /* The touch area, two pixels past the drawn edge on every side. */
@@ -159,7 +159,7 @@
   z-index: 60;
   cursor: pointer;
   background: color-mix(in srgb, var(--c-ink) 32%, transparent);
-  animation: fadeIn var(--dur-base) var(--ease) both;
+  animation: global(id-fade-in) var(--dur-base) var(--ease) both;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
 }
@@ -267,7 +267,7 @@
   font-family: var(--font-display);
   font-size: var(--t-heading);
   font-weight: 800;
-  animation: rewardIn var(--dur-slower) var(--ease-pop) 160ms both;
+  animation: global(id-pop-in) var(--dur-slower) var(--ease-pop) var(--motion-state) both;
 }
 
 /*
@@ -288,7 +288,7 @@
   border: var(--outline-w) solid var(--c-cream);
   background: color-mix(in srgb, var(--c-ink) 88%, transparent);
   box-shadow: var(--shadow-lift);
-  animation: lineIn var(--dur-base) var(--ease-out) both;
+  animation: global(id-rise-in) var(--dur-base) var(--ease-out) both;
 }
 
 .face {
@@ -356,7 +356,7 @@
   gap: var(--s-2);
   width: min(240px, 34vw);
   pointer-events: auto;
-  animation: optionsIn var(--dur-slow) var(--ease-back) both;
+  animation: global(id-slide-in-right) var(--dur-slow) var(--ease-back) both;
 }
 
 .option {
@@ -451,23 +451,10 @@
   }
 }
 
-@keyframes pillIn {
-  from {
-    opacity: 0;
-    transform: translateX(-12px);
-  }
-}
-
 @keyframes ask {
   to {
     outline-color: var(--c-cream);
     transform: scale(1.06);
-  }
-}
-
-@keyframes fadeIn {
-  from {
-    opacity: 0;
   }
 }
 
@@ -490,45 +477,9 @@
   }
 }
 
-@keyframes rewardIn {
-  from {
-    opacity: 0;
-    transform: scale(0.6);
-  }
-}
-
-@keyframes lineIn {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
-  }
-}
-
-@keyframes optionsIn {
-  from {
-    opacity: 0;
-    transform: translateX(16px);
-  }
-}
-
 @keyframes nudge {
   to {
     transform: translateX(3px);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .card,
-  .stage,
-  .bar,
-  .titleCard,
-  .reward,
-  .lineBox,
-  .options,
-  .onward,
-  .ringPlay,
-  .cardAsking .ring {
-    animation: none;
   }
 }
 

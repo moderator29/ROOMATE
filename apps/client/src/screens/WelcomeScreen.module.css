@@ -105,7 +105,7 @@
     0 0 0 18px color-mix(in srgb, var(--c-gold) 7%, transparent),
     var(--shadow-card),
     var(--shadow-glow);
-  animation: bob 5.5s ease-in-out infinite;
+  animation: bob var(--dur-breathe) var(--ease-io) infinite;
 }
 
 .roster {
@@ -154,7 +154,7 @@
   gap: var(--s-3);
   width: min(360px, 100%);
   padding: var(--s-4);
-  animation: rise var(--dur-slow) var(--ease) both;
+  animation: global(id-rise-in) var(--dur-slow) var(--ease) both;
 }
 
 .dots {
@@ -207,13 +207,6 @@
   .card,
   .roster {
     width: 420px;
-  }
-}
-
-@keyframes rise {
-  from {
-    opacity: 0;
-    transform: translateY(18px);
   }
 }
 

@@ -21,19 +21,7 @@
       var(--c-night) 58%,
       var(--c-night-floor) 100%
     );
-  animation: stageIn var(--dur-slow) var(--ease) backwards;
-}
-
-@keyframes stageIn {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+  animation: global(id-rise-in) var(--dur-slow) var(--ease) backwards;
 }
 
 /*

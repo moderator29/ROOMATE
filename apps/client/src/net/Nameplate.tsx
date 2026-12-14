@@ -104,7 +104,7 @@ export function Nameplate({
               data-speaking={live === 'speaking' ? 'true' : 'false'}
               aria-hidden="true"
             >
-              <Mic size={14} strokeWidth={2.6} />
+              <Mic size={14} />
             </span>
           )}
         </div>

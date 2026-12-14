@@ -126,13 +126,11 @@ export function JourneyCard({
                   data-testid={`journey-meter-${meter.key}`}
                 >
                   <span className={styles.meterIcon} aria-hidden="true">
-                    <Icon size={15} strokeWidth={2.6} />
+                    <Icon size={15} />
                   </span>
                   <span className={styles.meterName}>
                     {meter.label}
-                    {level === 'ok' ? null : (
-                      <TriangleAlert size={12} strokeWidth={3} aria-hidden />
-                    )}
+                    {level === 'ok' ? null : <TriangleAlert size={14} aria-hidden />}
                   </span>
                   <span
                     className={styles.meterTrack}
@@ -156,7 +154,7 @@ export function JourneyCard({
             <h3 className={styles.blockTitle}>{j('journey.aspiration')}</h3>
             <div className={styles.prize}>
               <span className={cx(styles.prizeMark, styles.cup)} aria-hidden="true">
-                <Trophy size={22} strokeWidth={2.4} />
+                <Trophy size={22} />
               </span>
               <span className={styles.prizeText}>
                 <span className={styles.prizeName}>{aspiration.def.label}</span>
@@ -182,7 +180,7 @@ export function JourneyCard({
             <h3 className={styles.blockTitle}>{j('journey.achievements')}</h3>
             <div className={styles.prize}>
               <span className={cx(styles.prizeMark, styles.star)} aria-hidden="true">
-                <Star size={22} strokeWidth={2.4} />
+                <Star size={22} />
               </span>
               <span className={styles.prizeText}>
                 <span className={styles.count} data-testid="journey-achievement-count">

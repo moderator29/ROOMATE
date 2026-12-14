@@ -41,6 +41,7 @@ import type { CharacterId } from '@roomate/content';
 import type { GameApi } from '../game/types.ts';
 import styles from './hud.module.css';
 import own from './greetPrompt.module.css';
+import { vars } from '../ui/style.ts';
 
 export interface ActionPromptProps {
   readonly game: GameApi;
@@ -67,7 +68,7 @@ function greetButton(id: CharacterId, game: GameApi): React.JSX.Element {
         game.greet(id);
       }}
     >
-      <UserRound size={20} aria-hidden />
+      <UserRound size={18} aria-hidden />
       <span aria-hidden>
         Say Hello
         <span className={own.who}>{name}</span>
@@ -195,7 +196,7 @@ export function ActionPrompt({ game }: ActionPromptProps): React.JSX.Element | n
       >
         {/* Footprints rather than a hand when the thing is across the room:
             the button is an offer to walk there, and tapping it does both. */}
-        {walking ? <Footprints size={20} aria-hidden /> : <Hand size={20} aria-hidden />}
+        {walking ? <Footprints size={18} aria-hidden /> : <Hand size={18} aria-hidden />}
         <span>
           {first.tag}
           {walking ? (
@@ -237,7 +238,7 @@ export function ActionPrompt({ game }: ActionPromptProps): React.JSX.Element | n
                    it keeps counting across the groups rather than restarting.
                    Capped so a kitchen full of things does not make the last
                    row arrive half a second late. */
-                style={{ animationDelay: `${Math.min(groupIndex * 60 + index * 30, 400)}ms` }}
+                style={vars({ '--i': String(Math.min(groupIndex * 2 + index, 9)) })}
                 onClick={() => {
                   setSheetOpen(false);
                   run(group.item.objectId, def.verb);

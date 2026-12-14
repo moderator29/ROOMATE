@@ -137,7 +137,7 @@ export function AskScreen(): React.JSX.Element {
           <Button
             block
             size="l"
-            icon={<Send size={20} strokeWidth={2.6} />}
+            icon={<Send size={18} />}
             disabled={!ready}
             loading={asking}
             loadingLabel={t('ask.working')}
@@ -157,7 +157,7 @@ export function AskScreen(): React.JSX.Element {
       >
         {owed.length === 0 ? (
           <EmptyState
-            icon={<Inbox size={40} strokeWidth={2} />}
+            icon={<Inbox size={40} />}
             title={t('ask.owe.none.title')}
             line={t('ask.owe.none.line')}
           />
@@ -186,7 +186,7 @@ export function AskScreen(): React.JSX.Element {
       <Panel title={t('ask.waiting.heading')} testId="ask-waiting">
         {waiting.length === 0 ? (
           <EmptyState
-            icon={<HandCoins size={40} strokeWidth={2} />}
+            icon={<HandCoins size={40} />}
             title={t('ask.waiting.none.title')}
             line={t('ask.waiting.none.line')}
           />

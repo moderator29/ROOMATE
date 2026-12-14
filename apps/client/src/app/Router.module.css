@@ -114,13 +114,9 @@
 }
 
 .veil {
+  composes: veil cross from '../ui/flowVeil.module.css';
   position: absolute;
-  inset: 0;
   z-index: 2;
-  pointer-events: none;
-  /* The same surface as the loading card and the game-reveal veil. */
-  background: radial-gradient(120% 90% at 50% 40%, var(--id-ink-2) 0%, var(--id-ink-0) 70%);
-  animation: veil var(--motion-flow) linear both;
 }
 
 @keyframes flowIn {
@@ -146,39 +142,5 @@
   45%,
   to {
     transform: scale(0.98);
-  }
-}
-
-@keyframes veil {
-  0% {
-    opacity: 0;
-    animation-timing-function: var(--ease-standard);
-  }
-
-  42%,
-  52% {
-    opacity: 1;
-    animation-timing-function: var(--ease-standard);
-  }
-
-  100% {
-    opacity: 0;
-  }
-}
-
-/*
- * With reduced motion the shell never mounts the outgoing screen, and the
- * durations above collapse to zero in tokens.css. This is belt and braces
- * for a browser that reports the preference late.
- */
-@media (prefers-reduced-motion: reduce) {
-  .inForward,
-  .inBack,
-  .outForward,
-  .outBack,
-  .flowIn,
-  .flowOut,
-  .veil {
-    animation: none;
   }
 }

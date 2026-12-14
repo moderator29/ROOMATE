@@ -22,7 +22,7 @@ export function Messages({ thread }: MessagesProps): React.JSX.Element {
   if (thread.length === 0) {
     return (
       <EmptyState
-        icon={<MessageSquare size={40} strokeWidth={2.2} />}
+        icon={<MessageSquare size={40} />}
         title={t('phone.thread.flat')}
         line={t('phone.thread.empty')}
         testId="phone-thread-empty"

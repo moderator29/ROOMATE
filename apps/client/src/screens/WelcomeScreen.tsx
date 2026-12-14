@@ -69,19 +69,19 @@ export function WelcomeScreen(): React.JSX.Element | null {
 
         {step.id === 'account' ? (
           <span className={styles.badge}>
-            <UserRoundCheck size={44} strokeWidth={2.4} />
+            <UserRoundCheck size={40} />
           </span>
         ) : null}
 
         {step.id === 'character' ? (
           <span className={styles.badge}>
-            <Shirt size={44} strokeWidth={2.4} />
+            <Shirt size={40} />
           </span>
         ) : null}
 
         {step.id === 'world' ? (
           <span className={styles.badge}>
-            <House size={44} strokeWidth={2.4} />
+            <House size={40} />
           </span>
         ) : null}
 

@@ -16,10 +16,10 @@ import styles from './life.module.css';
 const ICON = 18;
 
 const CAUSE_ICON: Readonly<Record<RiskCause['id'], React.JSX.Element>> = {
-  hunger: <Soup size={ICON} strokeWidth={2.6} />,
-  hygiene: <ShowerHead size={ICON} strokeWidth={2.6} />,
-  energy: <BedDouble size={ICON} strokeWidth={2.6} />,
-  flat: <Trash2 size={ICON} strokeWidth={2.6} />,
+  hunger: <Soup size={ICON} />,
+  hygiene: <ShowerHead size={ICON} />,
+  energy: <BedDouble size={ICON} />,
+  flat: <Trash2 size={ICON} />,
 };
 
 const CAUSE_LABEL = {
@@ -50,7 +50,7 @@ export function WellPanel({ risk, causes }: WellPanelProps): React.JSX.Element {
       </p>
       {causes.length === 0 ? (
         <p className={styles.quiet}>
-          <HeartPulse size={ICON} strokeWidth={2.6} />
+          <HeartPulse size={ICON} />
           {tl('life.risk.none')}
         </p>
       ) : (

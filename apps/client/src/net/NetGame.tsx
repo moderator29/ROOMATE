@@ -143,7 +143,7 @@ function Inside({ characterId }: { readonly characterId: CharacterId }): React.J
           data-testid="emote"
           aria-label={t('hud.emote')}
         >
-          <Megaphone size={20} aria-hidden />
+          <Megaphone size={18} aria-hidden />
         </button>
         <button
           type="button"
@@ -153,7 +153,7 @@ function Inside({ characterId }: { readonly characterId: CharacterId }): React.J
           data-testid="use-fridge"
           title={inReach ? undefined : 'Walk to the fridge to use it'}
         >
-          <Hand size={20} aria-hidden />
+          <Hand size={18} aria-hidden />
           {fridgeOpen ? 'Close fridge' : 'Open fridge'}
         </button>
       </div>

@@ -87,7 +87,7 @@
   background: currentcolor;
   opacity: 0.55;
   transform-origin: left center;
-  animation: drain var(--toast-life, 2600ms) linear forwards;
+  animation: drain var(--toast-life) linear forwards;
 }
 
 .success .timer {
@@ -105,7 +105,7 @@
 }
 
 .leaving {
-  animation: sink var(--dur-fast) var(--ease-in) forwards;
+  animation: global(id-sink-out) var(--dur-fast) var(--ease-in) forwards;
 }
 
 .info {
@@ -161,17 +161,5 @@
 
   to {
     width: 0%;
-  }
-}
-
-@keyframes sink {
-  from {
-    transform: translateY(0) scale(1);
-    opacity: 1;
-  }
-
-  to {
-    transform: translateY(8px) scale(0.96);
-    opacity: 0;
   }
 }

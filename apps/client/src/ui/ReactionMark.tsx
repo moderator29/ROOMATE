@@ -29,6 +29,7 @@
 import type { EmoteMark } from '@roomate/shared';
 import { cx } from './cx.ts';
 import styles from './ReactionMark.module.css';
+import { familyStroke } from './icons/family.tsx';
 
 export interface ReactionMarkProps {
   readonly mark: EmoteMark;
@@ -48,6 +49,9 @@ export interface ReactionMarkProps {
   readonly plain?: boolean;
   readonly testId?: string;
 }
+
+/** The family's optical stroke at the glyph's 22 px (IDENTITY.md §2). */
+const MARK_STROKE = familyStroke(22);
 
 /** The drawn glyphs. One viewBox, so every mark has the same optical weight. */
 function Glyph({ mark }: { readonly mark: EmoteMark }): React.JSX.Element {
@@ -71,7 +75,7 @@ function Glyph({ mark }: { readonly mark: EmoteMark }): React.JSX.Element {
           <path
             d="M8.2 8.1c0-2.3 1.8-3.9 4-3.9s3.9 1.6 3.9 3.6c0 1.8-1.1 2.7-2.5 3.7-1 .8-1.4 1.5-1.4 2.7"
             fill="none"
-            strokeWidth="2.7"
+            strokeWidth={MARK_STROKE}
             strokeLinecap="round"
           />
           <circle cx="12.2" cy="18.6" r="2.1" />
@@ -82,7 +86,7 @@ function Glyph({ mark }: { readonly mark: EmoteMark }): React.JSX.Element {
         <svg viewBox="0 0 24 24" className={styles.glyph} aria-hidden focusable="false">
           {/* Two, not three. Three z's inside a 34px plate merged into a
               scribble at the size this is actually read. */}
-          <g fill="none" strokeWidth="2.7" strokeLinecap="round" strokeLinejoin="round">
+          <g fill="none" strokeWidth={MARK_STROKE} strokeLinecap="round" strokeLinejoin="round">
             <polyline points="4.2,13.6 11.6,13.6 4.2,20.2 11.6,20.2" />
             <polyline points="13.2,4.4 19.6,4.4 13.2,9.8 19.6,9.8" />
           </g>

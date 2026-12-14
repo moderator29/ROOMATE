@@ -23,13 +23,13 @@ export function FlatPulse(): React.JSX.Element | null {
   return (
     <div className={styles.pulse} data-testid="flat-pulse">
       <span className={styles.item}>
-        <Users size={16} strokeWidth={2.6} aria-hidden="true" />
+        <Users size={14} aria-hidden="true" />
         <span className={styles.count}>{inFlat}</span>
         {t('title.pulse.inflat')}
       </span>
       <span className={styles.dot} aria-hidden="true" />
       <span className={styles.item}>
-        <Clock size={16} strokeWidth={2.6} aria-hidden="true" />
+        <Clock size={14} aria-hidden="true" />
         {t('title.pulse.line', { day: clock.day, phase: PHASE_LABEL[phase] })}
       </span>
     </div>

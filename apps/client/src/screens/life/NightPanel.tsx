@@ -79,7 +79,7 @@ export function NightPanel({
       </ul>
       <Button
         block
-        icon={<Martini size={ICON} strokeWidth={2.6} />}
+        icon={<Martini size={ICON} />}
         disabled={!afford}
         onClick={onGo}
         testId="life-night-go"
@@ -88,7 +88,7 @@ export function NightPanel({
       </Button>
       {refusal === null ? null : (
         <p className={styles.refusal} data-testid="life-refusal">
-          <TriangleAlert size={ICON} strokeWidth={2.6} />
+          <TriangleAlert size={ICON} />
           {refusal}
         </p>
       )}

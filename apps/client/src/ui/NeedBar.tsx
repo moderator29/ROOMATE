@@ -73,9 +73,7 @@ export function NeedBar({ label, value, tone, icon, testId }: NeedBarProps): Rea
        * because on a phone held sideways the word is hidden and the mark is
        * the only signal left that does not depend on colour or on motion.
        */}
-      {level === 'ok' ? null : (
-        <TriangleAlert className={styles.warnMark} size={12} strokeWidth={3} aria-hidden />
-      )}
+      {level === 'ok' ? null : <TriangleAlert className={styles.warnMark} size={14} aria-hidden />}
       <div
         className={styles.track}
         role="progressbar"

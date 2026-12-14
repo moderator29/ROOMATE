@@ -67,7 +67,7 @@ function shelfLabel(category: string): string {
 
 function ShelfMark({ category }: { readonly category: string }): React.JSX.Element {
   const Mark = SHELF[category]?.icon ?? Store;
-  return <Mark size={30} strokeWidth={2} />;
+  return <Mark size={30} />;
 }
 
 /**
@@ -221,7 +221,7 @@ export function LiveShop(): React.JSX.Element {
             {shown.length === 0 ? (
               <div className={grid.centre}>
                 <EmptyState
-                  icon={<Store size={40} strokeWidth={2} />}
+                  icon={<Store size={40} />}
                   title={t('shop.empty.title')}
                   line={t('shop.empty.line')}
                   testId="live-shop-empty"

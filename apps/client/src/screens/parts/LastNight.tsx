@@ -62,7 +62,7 @@ export function LastNight({ onOpen }: LastNightProps): React.JSX.Element | null 
         </span>
       </span>
       <span className={styles.chevron} aria-hidden="true">
-        <ChevronRight size={20} strokeWidth={2.6} />
+        <ChevronRight size={18} />
       </span>
       <span className={styles.reader}>{t('home.lastnight.action')}</span>
     </button>

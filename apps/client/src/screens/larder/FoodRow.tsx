@@ -48,19 +48,13 @@ export function FoodRow({
       data-testid={`larder-line-${String(line.id)}`}
     >
       <span className={styles.rowIcon} aria-hidden="true">
-        {meal === undefined ? (
-          <Package size={20} strokeWidth={2.4} />
-        ) : (
-          <Soup size={20} strokeWidth={2.4} />
-        )}
+        {meal === undefined ? <Package size={18} /> : <Soup size={18} />}
       </span>
       <span className={styles.rowBody}>
         <span className={styles.rowName}>{kitchenName(line.itemId)}</span>
         <span className={styles.rowMeta}>
           <Chip>{larderText('larder.stock.portions', { count: line.count })}</Chip>
-          <Chip icon={place === 'chiller' ? <Snowflake size={14} strokeWidth={2.6} /> : null}>
-            {lifeLabel(life)}
-          </Chip>
+          <Chip icon={place === 'chiller' ? <Snowflake size={14} /> : null}>{lifeLabel(life)}</Chip>
         </span>
       </span>
       <span className={styles.rowActions}>
@@ -68,7 +62,7 @@ export function FoodRow({
           <Button
             size="s"
             variant="ghost"
-            icon={<Trash2 size={16} strokeWidth={2.6} />}
+            icon={<Trash2 size={14} />}
             onClick={onBin}
             feedback="cancel"
           >
@@ -78,7 +72,7 @@ export function FoodRow({
           <>
             <Button
               size="s"
-              icon={<Utensils size={16} strokeWidth={2.6} />}
+              icon={<Utensils size={14} />}
               onClick={onEat}
               feedback="confirm"
               testId={`larder-eat-${String(line.id)}`}

@@ -40,6 +40,7 @@ import {
   TrafficCone,
   Umbrella,
   Wrench,
+  type IconComponent,
 } from '../../ui/icons/index.ts';
 import {
   catalogueItem,
@@ -55,10 +56,7 @@ import {
  * one place a stock item is turned into a glyph. One icon set, Lucide, as
  * the house rules require.
  */
-const GLYPH: Record<
-  ShopItemDef['icon'],
-  React.ComponentType<{ size: number; strokeWidth: number }>
-> = {
+const GLYPH: Record<ShopItemDef['icon'], IconComponent> = {
   noodles: Soup,
   coffee: Coffee,
   snack: Cookie,
@@ -108,10 +106,7 @@ const GLYPH: Record<
  * the glyph, so the glyph says which drawer it came out of rather than
  * which exact jumper it is. Still Lucide, still one icon set.
  */
-const CATEGORY_GLYPH: Record<
-  CatalogueCategory,
-  React.ComponentType<{ size: number; strokeWidth: number }>
-> = {
+const CATEGORY_GLYPH: Record<CatalogueCategory, IconComponent> = {
   produce: ShoppingBasket,
   pantry: Soup,
   readymade: Pizza,
@@ -144,7 +139,7 @@ const CATEGORY_GLYPH: Record<
  */
 export function ThingIcon({
   itemId,
-  size = 26,
+  size = 28,
 }: {
   readonly itemId: string;
   readonly size?: number;
@@ -161,16 +156,16 @@ export function ThingIcon({
       : listed.wearSlot === 'back'
         ? Backpack
         : CATEGORY_GLYPH[listed.category];
-  return <Glyph size={size} strokeWidth={2.2} />;
+  return <Glyph size={size} />;
 }
 
 export function ItemIcon({
   icon,
-  size = 26,
+  size = 28,
 }: {
   readonly icon: ShopItemDef['icon'];
   readonly size?: number;
 }): React.JSX.Element {
   const Glyph = GLYPH[icon];
-  return <Glyph size={size} strokeWidth={2.2} />;
+  return <Glyph size={size} />;
 }

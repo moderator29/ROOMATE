@@ -47,6 +47,8 @@ Lane 5's design system v2 is the base; this family is the layer on top. Where th
 
 How it is built: `apps/client/src/ui/icons/`. `family.tsx` wraps a Lucide icon so its size snaps to the scale, its stroke comes from the table (a call site's own `strokeWidth` is ignored) and the svg carries `data-icon="family"`. `index.ts` is the list of every icon the client may draw. Screens import from `ui/icons/index.ts`, never from `lucide-react`.
 
+Inline SVG is allowed in two lists, held by the guard. **Our own icons** (on the 24 grid with the family stroke, `data-icon="family"`): `ChipIcon`, `ChatIcon`, `ReactionMark`. **Drawings** (not icons): `ProgressRing`, `RotateCard`, the creator's garment thumbnails, the title's swash, `MapPlan`, `FlatRaccoon`, `NightCity`, `Wordmark`, `KeeperFace`. The former home-drawn sets `itemIcons` and `wayIcons` are Lucide lookup tables and now draw at family size and stroke. No component sets `strokeWidth` on an icon; literal sizes are on the scale.
+
 ## 3. The control family
 
 One sheet, `apps/client/src/ui/family.module.css`, and three components built from it (`Button`, `IconButton`, `Chip`, public APIs unchanged). A screen whose own markup needs a raw `<button>` composes the family in its stylesheet without touching layout: `.close { composes: iconKey from '../../ui/family.module.css'; }`.
@@ -96,6 +98,16 @@ Enter and exit shapes: a side sheet comes in 18% from its own edge with a 0.98 s
 
 Code that must wait for an animation reads the token (`ui/motion.ts`, `motionMs('--motion-exit')`), never a copied number. Reduced motion (the OS setting or the in-game setting) sets every `--motion-*` token to 0 and the press scale to 1.
 
+### 4a. One set of enters and exits
+
+`styles/motion.css` holds the shared moves: `id-fade-in/out`, `id-rise-in`/`id-sink-out` (8 px), `id-drop-in`/`id-lift-out` (from and to above), `id-pop-in/out` (0.94), `id-slide-in/out-right/left` (16 px), and `id-veil-cross`. A module names them with `global(id-rise-in)` and takes timing from the tokens. 56 local keyframes that redrew one of these were removed; what remains local is a move of its own (a wheel turning, a coin leaving, a needle sweeping). Two stylesheets named an `enter` keyframe that did not exist, so their cards never animated; they use `id-rise-in` now.
+
+Stagger is `calc(var(--i) * var(--stagger))`; code sets `--i`, never a delay.
+
+Reduced motion is one rule: `styles/global.css` stops every animation and transition for the system setting and the in-game setting, and the motion tokens collapse to 0 for code that waits. Modules do not handle it, except three that choose a still pose (a transform, no timing): `hud/hud.module.css`, `ui/SpeechBubble.module.css`, `world/transit/drive.module.css`.
+
+Durations come from the scale only (`--motion-*`, `--dur-*`, the loop tokens `--dur-spin`, `--dur-pulse`, `--dur-shimmer`, `--dur-breathe`, and `--dur-demo` for the rotate card's turning phone). No bare `ease` keywords.
+
 ## 5. Flow transitions
 
 | Flow                                                      | Status      | How it moves                                                                                                                                                                                                                                                                                                      |
@@ -105,6 +117,8 @@ Code that must wait for an animation reads the token (`ui/motion.ts`, `motionMs(
 | Phone app to a screen (shop, map, work…) and back to game | Implemented | Any change to or from the game world is a flow hand-over under the veil; there is never a second WebGL context and never a hard cut.                                                                                                                                                                              |
 | Screen to screen                                          | Implemented | Page slide with parallax on enter/exit timing (forward from the right, back from the left).                                                                                                                                                                                                                       |
 | Map, shop, story stage                                    | Next        | The map's place panel and the shop's purchase card as side sheets on enter/exit; the story stage (Lane 8) enters through the veil with a letterbox.                                                                                                                                                               |
+
+**One veil.** `ui/flowVeil.module.css` is the one surface every hand-over passes through, with three timings: `cross` (up, hold, down over `--motion-flow`: the shell's screen swap), `lift` (fades off over `--motion-reveal`: the world arriving, used by the game reveal and the HUD's first-frame curtain) and `hold` (up on enter, holds for the crossing's honest time, down on exit: the place crossing through a door, stair or lift). The loading card is the same surface standing still.
 
 ## 6. The interface at night
 

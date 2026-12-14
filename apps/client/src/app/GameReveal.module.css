@@ -10,23 +10,15 @@
 }
 
 .veil {
+  composes: veil from '../ui/flowVeil.module.css';
   position: absolute;
-  inset: 0;
   z-index: 30;
   display: grid;
   place-items: center;
-  background: radial-gradient(120% 90% at 50% 40%, var(--id-ink-2) 0%, var(--id-ink-0) 70%);
 }
 
 .veilOut {
-  pointer-events: none;
-  animation: lift var(--motion-reveal) var(--ease-standard) forwards;
-}
-
-@keyframes lift {
-  to {
-    opacity: 0;
-  }
+  composes: lift from '../ui/flowVeil.module.css';
 }
 
 @keyframes settle {

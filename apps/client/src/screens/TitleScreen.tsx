@@ -88,14 +88,14 @@ export function TitleScreen({
         <div className={styles.footer}>
           <button type="button" className={styles.iconButton} onClick={onSettings}>
             <span className={styles.glyph}>
-              <Settings size={26} strokeWidth={2.4} />
+              <Settings size={28} />
             </span>
             <span className={styles.iconLabel}>{t('title.action.settings')}</span>
           </button>
           <span className={styles.divider} aria-hidden="true" />
           <button type="button" className={styles.iconButton} onClick={onLeaderboard}>
             <span className={styles.glyph}>
-              <Trophy size={26} strokeWidth={2.4} />
+              <Trophy size={28} />
             </span>
             <span className={styles.iconLabel}>{t('title.action.leaderboard')}</span>
           </button>

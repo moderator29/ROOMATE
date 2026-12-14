@@ -39,10 +39,10 @@ import { SubHeader } from './SubHeader.tsx';
 import styles from './LeaderboardScreen.module.css';
 
 const CRITERION_ICON: Record<StandingCriterionId, ReactNode> = {
-  chores: <Brush size={18} strokeWidth={2.4} />,
-  coins: <Coins size={18} strokeWidth={2.4} />,
-  days: <CalendarCheck size={18} strokeWidth={2.4} />,
-  tidiness: <SprayCan size={18} strokeWidth={2.4} />,
+  chores: <Brush size={18} />,
+  coins: <Coins size={18} />,
+  days: <CalendarCheck size={18} />,
+  tidiness: <SprayCan size={18} />,
 };
 
 /** How a criterion's count reads: coins as coins, tidiness as a share. */
@@ -99,9 +99,7 @@ export function LeaderboardScreen(): React.JSX.Element {
           onBack={() => {
             back();
           }}
-          right={
-            <Chip icon={<Trophy size={16} strokeWidth={2.6} aria-hidden />}>{you.tier.name}</Chip>
-          }
+          right={<Chip icon={<Trophy size={14} aria-hidden />}>{you.tier.name}</Chip>}
         />
       }
       nav={
@@ -191,11 +189,7 @@ export function LeaderboardScreen(): React.JSX.Element {
                   data-testid={`rank-row-${row.id}`}
                 >
                   <span className={styles.place}>
-                    {row.place === 1 ? (
-                      <Crown size={18} strokeWidth={2.6} aria-hidden />
-                    ) : (
-                      formatNumber(row.place)
-                    )}
+                    {row.place === 1 ? <Crown size={18} aria-hidden /> : formatNumber(row.place)}
                   </span>
                   <Avatar characterId={row.id} size={40} />
                   <span className={styles.rowText}>
@@ -241,7 +235,7 @@ export function LeaderboardScreen(): React.JSX.Element {
                   data-testid={`leaderboard-day-${String(day.day)}`}
                 >
                   <span className={styles.dayIcon} aria-hidden="true">
-                    <Medal size={18} strokeWidth={2.4} />
+                    <Medal size={18} />
                   </span>
                   <span className={styles.dayLabel}>{t('events.day.n', { day: day.day })}</span>
                   <span className={styles.dayGrade}>{day.grade}</span>
@@ -255,7 +249,7 @@ export function LeaderboardScreen(): React.JSX.Element {
         <>
           <Panel title={t('leaderboard.season')}>
             <EmptyState
-              icon={<Trophy size={40} strokeWidth={2} />}
+              icon={<Trophy size={40} />}
               title={t('leaderboard.empty.title')}
               line={t('leaderboard.empty.line')}
               action={

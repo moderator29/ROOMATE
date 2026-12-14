@@ -53,8 +53,9 @@ import { StoryChip, useStoryRun } from '../story/index.ts';
 import { useProfile } from '../state/profile.ts';
 import { goPlaces, type GoKind, type GoPlace } from './go/goPlaces.ts';
 import styles from './wayOut.module.css';
+import { vars } from '../ui/style.ts';
 
-const ICON_PROPS = { size: 20, strokeWidth: 2.6, 'aria-hidden': true } as const;
+const ICON_PROPS = { size: 18, 'aria-hidden': true } as const;
 
 const PORTAL_ICON = {
   door: <DoorOpen {...ICON_PROPS} />,
@@ -249,7 +250,7 @@ export function WayOut({
                     key={portal.id}
                     type="button"
                     className={cx(styles.row, shut ? styles.shut : undefined)}
-                    style={{ animationDelay: `${String(index * 40)}ms` }}
+                    style={vars({ '--i': String(index) })}
                     disabled={busy}
                     data-testid={`portal-${portal.id}`}
                     onClick={() => {
@@ -306,7 +307,7 @@ export function WayOut({
                 key={town.id}
                 type="button"
                 className={styles.row}
-                style={{ animationDelay: `${String((shown.length + index) * 40)}ms` }}
+                style={vars({ '--i': String(shown.length + index) })}
                 disabled={busy}
                 data-testid={`go-to-${town.id.split('/').at(-1) ?? town.id}`}
                 data-kind={town.kind}

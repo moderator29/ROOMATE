@@ -12,6 +12,7 @@ import { Button, Sheet, tap } from '../ui/index.ts';
 import { useGameStore } from '../game/store.ts';
 import type { GameApi } from '../game/types.ts';
 import styles from './hud.module.css';
+import { vars } from '../ui/style.ts';
 
 export interface EventSheetProps {
   readonly game: GameApi;
@@ -30,7 +31,7 @@ export function EventSheet({ game }: EventSheetProps): React.JSX.Element | null 
             key={choice.id}
             type="button"
             className={styles.choice}
-            style={{ animationDelay: `${index * 40}ms` }}
+            style={vars({ '--i': String(index) })}
             onClick={() => {
               tap();
               game.chooseEventOption(choice.id);

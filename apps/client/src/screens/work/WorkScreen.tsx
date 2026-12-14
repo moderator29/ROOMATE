@@ -174,7 +174,7 @@ export function WorkScreen(): React.JSX.Element {
       {hasPermit ? null : (
         <Panel tone="gold" testId="work-no-permit">
           <div className={styles.notice}>
-            <Stamp size={22} strokeWidth={2.4} aria-hidden />
+            <Stamp size={22} aria-hidden />
             <p className={styles.noticeLine}>{tw('work.no.paper')}</p>
             <Button
               size="s"
@@ -192,7 +192,7 @@ export function WorkScreen(): React.JSX.Element {
       {rosterNote === null ? null : (
         <Panel testId="work-roster-note">
           <div className={styles.notice}>
-            <Hammer size={22} strokeWidth={2.4} aria-hidden />
+            <Hammer size={22} aria-hidden />
             <p className={styles.noticeLine}>{rosterNote}</p>
             <Button size="s" variant="ghost" onClick={clearRosterNote} feedback="cancel">
               {tw('work.paid.done')}
@@ -203,7 +203,7 @@ export function WorkScreen(): React.JSX.Element {
 
       {refusal === null ? null : (
         <p className={styles.refusal} role="alert" data-testid="work-refusal">
-          <TriangleAlert size={16} strokeWidth={2.6} aria-hidden />
+          <TriangleAlert size={14} aria-hidden />
           {refusal}
         </p>
       )}
@@ -223,18 +223,18 @@ export function WorkScreen(): React.JSX.Element {
                 </div>
                 <p className={styles.line}>{shift.line}</p>
                 <p className={styles.meta}>
-                  <MapPin size={ICON} strokeWidth={2.4} aria-hidden />
+                  <MapPin size={ICON} aria-hidden />
                   {tw('work.at', { place: shift.placeName })}
                 </p>
                 <p className={styles.meta}>
-                  <Clock size={ICON} strokeWidth={2.4} aria-hidden />
+                  <Clock size={ICON} aria-hidden />
                   {tw('work.hours', {
                     from: hourText(shift.opensHour),
                     to: hourText(shift.closesHour - 1),
                   })}
                 </p>
                 <p className={styles.meta}>
-                  <Timer size={ICON} strokeWidth={2.4} aria-hidden />
+                  <Timer size={ICON} aria-hidden />
                   {tw('work.takes', { minutes: formatNumber(shift.minutes) })}
                 </p>
                 <div className={styles.foot}>
@@ -293,11 +293,11 @@ export function WorkScreen(): React.JSX.Element {
                 </div>
                 <p className={styles.line}>{job.line}</p>
                 <p className={styles.meta}>
-                  <MapPin size={ICON} strokeWidth={2.4} aria-hidden />
+                  <MapPin size={ICON} aria-hidden />
                   {tw('work.at', { place: job.placeName })}
                 </p>
                 <p className={styles.meta}>
-                  <Timer size={ICON} strokeWidth={2.4} aria-hidden />
+                  <Timer size={ICON} aria-hidden />
                   {tw('work.takes', { minutes: formatNumber(job.minutes) })}
                 </p>
                 <Button
@@ -340,11 +340,11 @@ export function WorkScreen(): React.JSX.Element {
                   </div>
                   <p className={styles.line}>{def.line}</p>
                   <p className={styles.meta}>
-                    <MapPin size={ICON} strokeWidth={2.4} aria-hidden />
+                    <MapPin size={ICON} aria-hidden />
                     {tw('work.at', { place: def.placeName })}
                   </p>
                   <p className={styles.meta}>
-                    <Clock size={ICON} strokeWidth={2.4} aria-hidden />
+                    <Clock size={ICON} aria-hidden />
                     {tw('work.roster.daily')}
                   </p>
                   <Button
@@ -370,18 +370,18 @@ export function WorkScreen(): React.JSX.Element {
             </div>
             <p className={styles.line}>{signed.line}</p>
             <p className={styles.meta}>
-              <MapPin size={ICON} strokeWidth={2.4} aria-hidden />
+              <MapPin size={ICON} aria-hidden />
               {tw('work.at', { place: signed.placeName })}
             </p>
             <p className={styles.meta} data-testid="roster-misses">
-              <TriangleAlert size={ICON} strokeWidth={2.4} aria-hidden />
+              <TriangleAlert size={ICON} aria-hidden />
               {tw('work.roster.misses', {
                 misses: formatNumber(roster.misses),
                 allowed: formatNumber(MISSES_ALLOWED),
               })}
             </p>
             <p className={styles.meta}>
-              <Timer size={ICON} strokeWidth={2.4} aria-hidden />
+              <Timer size={ICON} aria-hidden />
               {tw('work.roster.expects', {
                 shift: SHIFTS.find((s) => s.id === signed.expectsShiftId)?.name ?? signed.name,
               })}

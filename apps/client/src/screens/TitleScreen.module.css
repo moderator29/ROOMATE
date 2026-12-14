@@ -74,7 +74,7 @@
   z-index: 1;
   width: min(340px, 86vw);
   filter: drop-shadow(0 10px 22px color-mix(in srgb, var(--c-scrim) 70%, transparent));
-  animation: drop 700ms var(--ease) backwards;
+  animation: drop var(--motion-reveal) var(--ease-enter) backwards;
 }
 
 .hero {
@@ -86,7 +86,8 @@
   justify-content: center;
   width: 100%;
   min-height: var(--s-6);
-  animation: rise 900ms var(--ease) 120ms backwards;
+  animation: global(id-rise-in) var(--motion-reveal) var(--ease-enter) calc(var(--stagger) * 3)
+    backwards;
 }
 
 .heroGlow {
@@ -141,7 +142,7 @@
   align-items: center;
   gap: var(--s-1);
   margin-bottom: var(--s-3);
-  animation: drop 700ms var(--ease) 140ms backwards;
+  animation: drop var(--motion-reveal) var(--ease-enter) calc(var(--stagger) * 3) backwards;
 }
 
 .words {
@@ -175,7 +176,7 @@
   flex-direction: column;
   gap: var(--s-3);
   width: min(340px, 86vw);
-  animation: drop 700ms var(--ease) 240ms backwards;
+  animation: drop var(--motion-reveal) var(--ease-enter) calc(var(--stagger) * 5) backwards;
 }
 
 .footer {
@@ -186,7 +187,7 @@
   justify-content: center;
   gap: var(--s-5);
   margin-top: var(--s-4);
-  animation: drop 700ms var(--ease) 340ms backwards;
+  animation: drop var(--motion-reveal) var(--ease-enter) calc(var(--stagger) * 8) backwards;
 }
 
 .iconButton {
@@ -348,18 +349,6 @@
   .footer {
     margin-top: var(--s-1);
     gap: var(--s-4);
-  }
-}
-
-@keyframes rise {
-  from {
-    transform: translateY(26px);
-    opacity: 0;
-  }
-
-  to {
-    transform: translateY(0);
-    opacity: 1;
   }
 }
 

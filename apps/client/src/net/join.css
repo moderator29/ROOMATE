@@ -107,9 +107,3 @@
   margin-top: 20px;
   justify-content: center;
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .join__pick {
-    transition-duration: 1ms;
-  }
-}

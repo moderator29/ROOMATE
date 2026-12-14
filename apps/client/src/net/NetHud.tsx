@@ -89,7 +89,7 @@ export function NetHud(): React.JSX.Element {
       <div className="net-toasts" aria-live="polite">
         {toasts.map((toast) => (
           <div key={toast.id} className={`net-toast net-toast--${toast.tone}`}>
-            {toast.tone === 'good' ? <Check size={16} aria-hidden /> : null}
+            {toast.tone === 'good' ? <Check size={14} aria-hidden /> : null}
             {toast.text}
           </div>
         ))}

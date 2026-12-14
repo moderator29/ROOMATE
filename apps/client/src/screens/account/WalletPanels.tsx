@@ -74,7 +74,7 @@ export function LedgerPanel(): React.JSX.Element {
     <Panel title={t('wallet.ledger.heading')} testId="ledger-panel">
       {ledger.length === 0 ? (
         <EmptyState
-          icon={<Receipt size={36} strokeWidth={2} />}
+          icon={<Receipt size={40} />}
           title={t('wallet.ledger.empty.title')}
           line={t('wallet.ledger.empty.line')}
           testId="ledger-empty"
@@ -113,7 +113,7 @@ export function PostPanel(): React.JSX.Element {
     <Panel title={t('wallet.post.heading')} testId="post-panel">
       {notices.length === 0 ? (
         <EmptyState
-          icon={<Bell size={36} strokeWidth={2} />}
+          icon={<Bell size={40} />}
           title={t('wallet.post.empty.title')}
           line={t('wallet.post.empty.line')}
           testId="post-empty"
@@ -146,7 +146,7 @@ export function HoldingsPanel(): React.JSX.Element {
     <Panel title={t('wallet.things.heading')} testId="holdings-panel">
       {lines.length === 0 ? (
         <EmptyState
-          icon={<Package size={36} strokeWidth={2} />}
+          icon={<Package size={40} />}
           title={t('wallet.things.empty.title')}
           line={t('wallet.things.empty.line')}
           testId="holdings-empty"

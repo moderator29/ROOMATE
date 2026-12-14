@@ -205,7 +205,7 @@ export function DenScreen(): React.JSX.Element {
                   className={cx(styles.nights, !alive && styles.lapsed)}
                   data-testid="den-nights"
                 >
-                  <Flame size={14} strokeWidth={2.8} aria-hidden="true" />
+                  <Flame size={14} aria-hidden="true" />
                   {profile.streak.days === 0
                     ? t('den.nights.none')
                     : profile.streak.days === 1
@@ -334,12 +334,7 @@ export function DenScreen(): React.JSX.Element {
               t('den.safety.four'),
             ].map((line) => (
               <li key={line} className={styles.line}>
-                <ShieldCheck
-                  className={styles.lineMark}
-                  size={18}
-                  strokeWidth={2.6}
-                  aria-hidden="true"
-                />
+                <ShieldCheck className={styles.lineMark} size={18} aria-hidden="true" />
                 {line}
               </li>
             ))}

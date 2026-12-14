@@ -54,9 +54,9 @@ const MOOD_COLOUR: Readonly<Record<DayMood, string>> = {
 };
 
 const MOOD_MARK: Readonly<Record<DayMood, React.JSX.Element>> = {
-  good: <MoonStar size={22} strokeWidth={2.4} />,
-  steady: <Moon size={22} strokeWidth={2.4} />,
-  tight: <Moon size={22} strokeWidth={2.4} />,
+  good: <MoonStar size={22} />,
+  steady: <Moon size={22} />,
+  tight: <Moon size={22} />,
 };
 
 /**
@@ -64,18 +64,18 @@ const MOOD_MARK: Readonly<Record<DayMood, React.JSX.Element>> = {
  * draws the neutral mark rather than failing to draw at all.
  */
 const LINE_MARK: Partial<Readonly<Record<LightsOutKind, React.JSX.Element>>> = {
-  chores: <Brush size={18} strokeWidth={2.4} />,
-  friends: <Users size={18} strokeWidth={2.4} />,
-  earned: <Coins size={18} strokeWidth={2.4} />,
-  spent: <TrendingDown size={18} strokeWidth={2.4} />,
-  saved: <Sparkles size={18} strokeWidth={2.4} />,
-  overspent: <TrendingDown size={18} strokeWidth={2.4} />,
-  biggest: <Tag size={18} strokeWidth={2.4} />,
-  streak: <Flame size={18} strokeWidth={2.4} />,
-  level: <Star size={18} strokeWidth={2.4} />,
-  'rent-near': <HandCoins size={18} strokeWidth={2.4} />,
-  'rent-today': <HandCoins size={18} strokeWidth={2.4} />,
-  'rent-short': <HandCoins size={18} strokeWidth={2.4} />,
+  chores: <Brush size={18} />,
+  friends: <Users size={18} />,
+  earned: <Coins size={18} />,
+  spent: <TrendingDown size={18} />,
+  saved: <Sparkles size={18} />,
+  overspent: <TrendingDown size={18} />,
+  biggest: <Tag size={18} />,
+  streak: <Flame size={18} />,
+  level: <Star size={18} />,
+  'rent-near': <HandCoins size={18} />,
+  'rent-today': <HandCoins size={18} />,
+  'rent-short': <HandCoins size={18} />,
 };
 
 /**
@@ -165,7 +165,7 @@ export function LightsOut(): React.JSX.Element | null {
                 data-testid={`lights-out-${line.kind}`}
               >
                 <span className={styles.lineMark} aria-hidden="true">
-                  {LINE_MARK[line.kind] ?? <Sparkles size={18} strokeWidth={2.4} />}
+                  {LINE_MARK[line.kind] ?? <Sparkles size={18} />}
                 </span>
                 {lightsOutLine(line.kind, factsOf(line))}
               </li>

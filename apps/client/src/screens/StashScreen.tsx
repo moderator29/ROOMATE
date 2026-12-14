@@ -156,7 +156,7 @@ export function StashScreen(): React.JSX.Element {
       <Panel title={t('stash.goals.heading')} testId="stash-goals">
         {open.length === 0 ? (
           <EmptyState
-            icon={<Target size={40} strokeWidth={2} />}
+            icon={<Target size={40} />}
             title={t('stash.goals.none.title')}
             line={t('stash.goals.none.line')}
           />
@@ -252,7 +252,7 @@ export function StashScreen(): React.JSX.Element {
         <div className={styles.moves}>
           <Button
             block
-            icon={<PiggyBank size={20} strokeWidth={2.6} />}
+            icon={<PiggyBank size={18} />}
             disabled={label.trim() === '' || targetMinor <= 0}
             onClick={startGoal}
             feedback="confirm"

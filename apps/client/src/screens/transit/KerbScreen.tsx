@@ -44,15 +44,14 @@ import { phaseOf, useKerb, type KerbPhase } from './useKerb.ts';
 import styles from './KerbScreen.module.css';
 
 const ICON = 20;
-const STROKE = 2.4;
 
 /** How often the wait and the ride are counted down, in milliseconds. */
 const TICK_MS = 100;
 
 const SERVICE_ICON: Readonly<Record<ServiceId, React.JSX.Element>> = {
-  walk: <Footprints size={ICON} strokeWidth={STROKE} />,
-  flag: <Car size={ICON} strokeWidth={STROKE} />,
-  loop: <Bus size={ICON} strokeWidth={STROKE} />,
+  walk: <Footprints size={ICON} />,
+  flag: <Car size={ICON} />,
+  loop: <Bus size={ICON} />,
 };
 
 const SERVICE_LABEL: Readonly<Record<ServiceId, string>> = {
@@ -281,7 +280,7 @@ export function KerbScreen(): React.JSX.Element {
                 </button>
                 {offer.service === 'loop' && offer.departures.length > 0 ? (
                   <p className={styles.timetable} data-testid="kerb-timetable">
-                    <Clock3 size={14} strokeWidth={STROKE} aria-hidden="true" />
+                    <Clock3 size={14} aria-hidden="true" />
                     <span>{tt('kerb.loop.timetable')}</span>
                     <span className={styles.times}>
                       {offer.departures.map((departure) => (

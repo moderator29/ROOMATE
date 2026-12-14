@@ -16,14 +16,7 @@
   grid-template-rows: auto 1fr auto;
   background: linear-gradient(180deg, var(--c-night) 0%, var(--c-night-deep) 100%);
   color: var(--c-cream);
-  animation: blockIn var(--dur-base) var(--ease) backwards;
-}
-
-@keyframes blockIn {
-  from {
-    opacity: 0;
-    transform: translateY(12px);
-  }
+  animation: global(id-rise-in) var(--dur-base) var(--ease) backwards;
 }
 
 .head {

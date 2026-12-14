@@ -91,21 +91,21 @@ export function WeekRecap({ week, onContinue, onLeave }: WeekRecapProps): React.
             <span className={styles.bandTitle}>{t('week.grade')}</span>
             <div className={styles.row}>
               <span className={styles.rowIcon} aria-hidden="true">
-                <CalendarCheck size={18} strokeWidth={2.4} />
+                <CalendarCheck size={18} />
               </span>
               <span className={styles.rowLabel}>{t('week.days')}</span>
               <span className={styles.rowValue}>{week.days.length}</span>
             </div>
             <div className={styles.row}>
               <span className={styles.rowIcon} aria-hidden="true">
-                <Brush size={18} strokeWidth={2.4} />
+                <Brush size={18} />
               </span>
               <span className={styles.rowLabel}>{t('week.chores')}</span>
               <span className={styles.rowValue}>{week.choresDone}</span>
             </div>
             <div className={styles.row}>
               <span className={styles.rowIcon} aria-hidden="true">
-                <Coins size={18} strokeWidth={2.4} />
+                <Coins size={18} />
               </span>
               <span className={styles.rowLabel}>{t('week.earned')}</span>
               <span className={styles.rowValue}>
@@ -116,7 +116,7 @@ export function WeekRecap({ week, onContinue, onLeave }: WeekRecapProps): React.
             {week.best === null ? null : (
               <div className={styles.row}>
                 <span className={styles.rowIcon} aria-hidden="true">
-                  <Medal size={18} strokeWidth={2.4} />
+                  <Medal size={18} />
                 </span>
                 <span className={styles.rowLabel}>{t('week.best')}</span>
                 <span className={styles.rowValue}>
@@ -131,7 +131,7 @@ export function WeekRecap({ week, onContinue, onLeave }: WeekRecapProps): React.
             {week.days.map((day) => (
               <div key={day.day} className={styles.row} data-testid={`week-day-${String(day.day)}`}>
                 <span className={styles.rowIcon} aria-hidden="true">
-                  <Medal size={18} strokeWidth={2.4} />
+                  <Medal size={18} />
                 </span>
                 <span className={styles.rowLabel}>{t('events.day.n', { day: day.day })}</span>
                 <span className={styles.rowValue}>

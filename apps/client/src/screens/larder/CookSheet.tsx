@@ -86,7 +86,7 @@ export function CookSheet({ recipe, at, day, onClose }: CookSheetProps): React.J
           aria-hidden="true"
           data-testid="cook-pot"
         >
-          <CookingPot size={44} strokeWidth={2.4} />
+          <CookingPot size={40} />
         </span>
         <p className={styles.cookLine} data-testid="cook-status">
           {running ? larderText('larder.cook.running') : (result ?? '')}

@@ -25,7 +25,7 @@
   gap: var(--s-2) var(--s-3);
   padding: max(var(--s-3), env(safe-area-inset-top)) max(var(--s-3), env(safe-area-inset-right))
     max(var(--s-3), env(safe-area-inset-bottom)) max(var(--s-3), env(safe-area-inset-left));
-  animation: layerIn var(--dur-base) var(--ease);
+  animation: global(id-fade-in) var(--dur-base) var(--ease);
 }
 
 /*
@@ -66,7 +66,7 @@
 .portrait {
   display: block;
   filter: drop-shadow(0 6px 0 color-mix(in srgb, var(--c-scrim) 45%, transparent));
-  animation: step var(--dur-base) var(--ease) backwards;
+  animation: global(id-rise-in) var(--dur-base) var(--ease) backwards;
 }
 
 /* The paper in his hand. Coral, outlined, and it carries the real figure. */
@@ -160,8 +160,8 @@
 }
 
 .answer {
-  animation: enter var(--dur-base) var(--ease) backwards;
-  animation-delay: calc(var(--i) * 60ms);
+  animation: global(id-slide-in-right) var(--dur-base) var(--ease) backwards;
+  animation-delay: calc(var(--i) * var(--stagger));
 }
 
 /* A tablet or a desktop has width to spare: hold the columns in from the
@@ -175,47 +175,5 @@
 
   .line {
     font-size: var(--t-heading);
-  }
-}
-
-@keyframes layerIn {
-  from {
-    opacity: 0;
-  }
-
-  to {
-    opacity: 1;
-  }
-}
-
-@keyframes step {
-  from {
-    transform: translateY(14px) scale(0.96);
-    opacity: 0;
-  }
-
-  to {
-    transform: translateY(0) scale(1);
-    opacity: 1;
-  }
-}
-
-@keyframes enter {
-  from {
-    transform: translateX(16px);
-    opacity: 0;
-  }
-
-  to {
-    transform: translateX(0);
-    opacity: 1;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .layer,
-  .portrait,
-  .answer {
-    animation: none;
   }
 }

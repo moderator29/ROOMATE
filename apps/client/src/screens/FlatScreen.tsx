@@ -75,7 +75,7 @@ export function FlatScreen({
           }}
           data-testid="pause-button"
         >
-          <Pause size={20} strokeWidth={2.8} />
+          <Pause size={18} />
         </button>
 
         <PauseSheet
@@ -108,7 +108,7 @@ export function FlatScreen({
                 {t('flat.leave.stay')}
               </Button>
               <Button
-                icon={<House size={18} strokeWidth={2.6} />}
+                icon={<House size={18} />}
                 feedback="none"
                 onClick={() => {
                   setLeaving(false);

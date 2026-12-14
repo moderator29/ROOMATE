@@ -37,7 +37,7 @@ export function AccountPanel(): React.JSX.Element {
         <div className={styles.account}>
           <div className={styles.who}>
             <span className={styles.mark} aria-hidden="true">
-              <UserRound size={22} strokeWidth={2.4} />
+              <UserRound size={22} />
             </span>
             <span className={styles.whoText}>
               <span className={styles.whoName}>{player.displayName}</span>

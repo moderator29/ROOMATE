@@ -35,7 +35,7 @@
   align-items: center;
   padding: var(--s-2) var(--s-4);
   font-size: var(--t-body);
-  animation: liftRise var(--dur-base) var(--ease) backwards;
+  animation: global(id-rise-in) var(--dur-base) var(--ease) backwards;
 }
 
 /* The car: the plate, on the charcoal the brand boards put gold on. */
@@ -153,19 +153,7 @@
   font-family: var(--font-text);
   font-size: var(--t-small);
   line-height: var(--lh-body);
-  animation: liftRise var(--dur-base) var(--ease);
-}
-
-@keyframes liftRise {
-  from {
-    transform: translateY(10px);
-    opacity: 0;
-  }
-
-  to {
-    transform: translateY(0);
-    opacity: 1;
-  }
+  animation: global(id-rise-in) var(--dur-base) var(--ease);
 }
 
 /* The room the extra width buys: a bigger plate, read at arm's length. */
@@ -186,12 +174,5 @@
     width: 54px;
     height: 54px;
     font-size: var(--t-title);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .button,
-  .refusal {
-    animation: none;
   }
 }

@@ -78,7 +78,7 @@ export function RotateCard(): React.JSX.Element | null {
           <rect x="30" y="86" width="60" height="28" rx="9" fill="var(--c-gold)" />
         </svg>
         <span className={styles.spin} aria-hidden="true">
-          <RotateCw size={34} strokeWidth={3} />
+          <RotateCw size={28} />
         </span>
       </div>
 

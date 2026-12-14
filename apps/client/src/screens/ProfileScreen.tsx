@@ -143,11 +143,7 @@ export function ProfileScreen(): React.JSX.Element {
                       unlocked ? t('profile.achievement.won') : t('profile.achievement.locked')
                     }
                   >
-                    {unlocked ? (
-                      <Check size={18} strokeWidth={3} />
-                    ) : (
-                      <Lock size={18} strokeWidth={2.6} />
-                    )}
+                    {unlocked ? <Check size={18} /> : <Lock size={18} />}
                   </span>
                   <span className={styles.achievementName}>{achievement.name}</span>
                   <span className={styles.achievementHow}>{achievement.how}</span>

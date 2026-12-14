@@ -33,7 +33,7 @@
   gap: var(--s-3);
   min-height: var(--touch-min);
   padding: var(--s-2) var(--s-3);
-  animation: arrive var(--dur-base) var(--ease) backwards;
+  animation: global(id-rise-in) var(--dur-base) var(--ease) backwards;
   animation-delay: calc(var(--i) * var(--stagger));
 }
 
@@ -95,16 +95,4 @@
   color: var(--c-cream-soft);
   line-height: var(--lh-body);
   margin-bottom: var(--s-3);
-}
-
-@keyframes arrive {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
 }

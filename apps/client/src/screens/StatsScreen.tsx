@@ -29,25 +29,25 @@ const TILES: readonly Tile[] = [
   {
     id: 'days',
     name: t('stats.daysSurvived'),
-    icon: <CalendarCheck size={22} strokeWidth={2.4} />,
+    icon: <CalendarCheck size={22} />,
     value: (stats) => stats.daysSurvived,
   },
   {
     id: 'chores',
     name: t('stats.choresDone'),
-    icon: <Brush size={22} strokeWidth={2.4} />,
+    icon: <Brush size={22} />,
     value: (stats) => stats.choresDone,
   },
   {
     id: 'rent',
     name: t('stats.rentPaid'),
-    icon: <HandCoins size={22} strokeWidth={2.4} />,
+    icon: <HandCoins size={22} />,
     value: (stats) => stats.rentPaid,
   },
   {
     id: 'earned',
     name: t('stats.earned'),
-    icon: <Coins size={22} strokeWidth={2.4} />,
+    icon: <Coins size={22} />,
     value: (_stats, history) =>
       Math.round(history.reduce((sum, day) => sum + day.purseEarned, 0) / 100),
   },

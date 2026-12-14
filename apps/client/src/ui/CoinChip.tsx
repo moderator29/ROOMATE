@@ -38,7 +38,7 @@ export function CoinChip({ amountMinor, onAdd, testId, label }: CoinChipProps): 
 
   return (
     <div className={styles.chip} data-testid={testId}>
-      <Coins className={styles.coin} size={18} strokeWidth={2.4} aria-hidden />
+      <Coins className={styles.coin} size={18} aria-hidden />
       {label === undefined ? null : <span className={styles.label}>{label}</span>}
       <span className={styles.amount}>{formatCoins(rolling)}</span>
       {onAdd ? (
@@ -53,7 +53,7 @@ export function CoinChip({ amountMinor, onAdd, testId, label }: CoinChipProps): 
           title={SHELL_COPY['coins.shop.open']}
         >
           <span className={styles.plus}>
-            <ShoppingBag size={16} strokeWidth={2.5} />
+            <ShoppingBag size={14} />
           </span>
         </button>
       ) : null}

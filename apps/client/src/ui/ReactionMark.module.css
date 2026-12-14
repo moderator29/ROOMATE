@@ -133,10 +133,3 @@
     transform: scale(0.9) translateY(-6px);
   }
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .mark,
-  .out {
-    animation: none;
-  }
-}

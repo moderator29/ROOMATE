@@ -187,23 +187,22 @@ function GlyphThumb({
   readonly art: Extract<LookArt, { kind: 'glyph' }>;
 }): React.JSX.Element {
   const size = 22;
-  const stroke = 2.4;
   const icon = (): React.JSX.Element => {
     switch (art.glyph) {
       case 'shades':
-        return <Glasses size={size} strokeWidth={stroke} />;
+        return <Glasses size={size} />;
       case 'chain':
-        return <Link2 size={size} strokeWidth={stroke} />;
+        return <Link2 size={size} />;
       case 'headphones':
-        return <Headphones size={size} strokeWidth={stroke} />;
+        return <Headphones size={size} />;
       case 'gloves':
-        return <Hand size={size} strokeWidth={stroke} />;
+        return <Hand size={size} />;
       case 'umbrella':
-        return <Umbrella size={size} strokeWidth={stroke} />;
+        return <Umbrella size={size} />;
       case 'slippers':
-        return <Footprints size={size} strokeWidth={stroke} />;
+        return <Footprints size={size} />;
       case 'bare':
-        return <Ban size={size} strokeWidth={stroke} />;
+        return <Ban size={size} />;
     }
   };
   return (
@@ -333,7 +332,7 @@ function Strip({
       </div>
       {/* More keys this way: a chevron in the fade, never over a key's face. */}
       <span className={styles.moreHint} aria-hidden="true">
-        <ChevronRight size={18} strokeWidth={3} />
+        <ChevronRight size={18} />
       </span>
     </div>
   );
@@ -365,7 +364,7 @@ function Stepper({
   return (
     <div className={styles.stepper} data-testid={testId}>
       <IconButton
-        icon={<ChevronLeft size={20} strokeWidth={3} />}
+        icon={<ChevronLeft size={18} />}
         label={fill(CREATE_COPY.stepBack, label)}
         feedback="select"
         onClick={() => {
@@ -375,7 +374,7 @@ function Stepper({
       />
       <span className={styles.stepperValue}>{options[at]?.name ?? ''}</span>
       <IconButton
-        icon={<ChevronRight size={20} strokeWidth={3} />}
+        icon={<ChevronRight size={18} />}
         label={fill(CREATE_COPY.stepOn, label)}
         feedback="select"
         onClick={() => {
@@ -532,7 +531,7 @@ export function CreateCharacterScreen(): React.JSX.Element {
       <div className={styles.panel}>
         <header className={styles.top}>
           <IconButton
-            icon={<ArrowLeft size={20} strokeWidth={2.8} />}
+            icon={<ArrowLeft size={18} />}
             label={t('nav.back')}
             feedback="cancel"
             onClick={() => {
@@ -543,7 +542,7 @@ export function CreateCharacterScreen(): React.JSX.Element {
           <h1 className={styles.banner}>{CREATE_COPY.banner}</h1>
           <div className={styles.topActions}>
             <IconButton
-              icon={<Undo2 size={20} strokeWidth={2.8} />}
+              icon={<Undo2 size={18} />}
               label={t('create.action.undo')}
               disabled={!canUndo(history)}
               onClick={() => {
@@ -552,7 +551,7 @@ export function CreateCharacterScreen(): React.JSX.Element {
               testId="create-undo"
             />
             <IconButton
-              icon={<Shuffle size={20} strokeWidth={2.8} />}
+              icon={<Shuffle size={18} />}
               label={t('create.action.randomise')}
               tone="gold"
               onClick={roll}
@@ -609,7 +608,7 @@ export function CreateCharacterScreen(): React.JSX.Element {
                     data-testid="name-field"
                   />
                   <IconButton
-                    icon={<Dices size={20} strokeWidth={2.6} />}
+                    icon={<Dices size={18} />}
                     label={CREATE_COPY.rollName}
                     tone="gold"
                     feedback="select"

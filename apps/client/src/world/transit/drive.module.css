@@ -39,14 +39,14 @@
 }
 
 .prompt {
-  composes: control primary from '../../ui/family.module.css';
+  composes: control from '../../ui/family.module.css';
   display: inline-flex;
   gap: var(--s-2);
   align-items: center;
   padding: var(--s-2) var(--s-4);
   font-size: var(--t-body);
   text-align: left;
-  animation: driveRise var(--dur-base) var(--ease) backwards;
+  animation: global(id-rise-in) var(--dur-base) var(--ease) backwards;
 }
 
 /*
@@ -115,18 +115,6 @@
   font-family: var(--font-text);
   font-size: var(--t-small);
   font-weight: 600;
-}
-
-@keyframes driveRise {
-  from {
-    transform: translateY(10px);
-    opacity: 0;
-  }
-
-  to {
-    transform: translateY(0);
-    opacity: 1;
-  }
 }
 
 @media (min-width: 768px) {

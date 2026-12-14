@@ -26,7 +26,7 @@
   overflow: hidden;
   isolation: isolate;
   box-shadow: var(--shadow-card);
-  animation: enter var(--dur-slow) var(--ease) backwards;
+  animation: global(id-rise-in) var(--dur-slow) var(--ease) backwards;
 }
 
 /* The flat's evening view, filling the panel behind everything in it. */
@@ -103,8 +103,8 @@
 
 .rows > * {
   min-width: 0;
-  animation: enter var(--dur-slow) var(--ease) backwards;
-  animation-delay: calc(var(--i) * 60ms);
+  animation: global(id-rise-in) var(--dur-slow) var(--ease) backwards;
+  animation-delay: calc(var(--i) * var(--stagger));
 }
 
 /* The oversized gear and cup the app board draws on the right of a row. */
@@ -126,18 +126,6 @@
   grid-auto-flow: column;
   gap: var(--s-2);
   padding-bottom: var(--lip-h);
-}
-
-@keyframes enter {
-  from {
-    transform: translateY(16px);
-    opacity: 0;
-  }
-
-  to {
-    transform: translateY(0);
-    opacity: 1;
-  }
 }
 
 /*

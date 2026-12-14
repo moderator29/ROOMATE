@@ -7,7 +7,7 @@
   padding: calc(var(--s-4) + var(--safe-top)) calc(var(--s-4) + var(--safe-right))
     calc(var(--s-4) + var(--safe-bottom)) calc(var(--s-4) + var(--safe-left));
   background: var(--c-overlay);
-  animation: fade var(--dur-base) var(--ease);
+  animation: global(id-fade-in) var(--dur-base) var(--ease);
 }
 
 .panel {
@@ -40,12 +40,6 @@
   flex: 1 1 140px;
 }
 
-@keyframes fade {
-  from {
-    opacity: 0;
-  }
-}
-
 @keyframes pop {
   from {
     transform: scale(0.9);
@@ -73,21 +67,9 @@
 }
 
 .scrimOut {
-  animation: fade var(--dur-fast) var(--ease-in) reverse forwards;
+  animation: global(id-fade-in) var(--dur-fast) var(--ease-in) reverse forwards;
 }
 
 .panelOut {
-  animation: sink var(--dur-fast) var(--ease-in) forwards;
-}
-
-@keyframes sink {
-  from {
-    transform: scale(1);
-    opacity: 1;
-  }
-
-  to {
-    transform: scale(0.94);
-    opacity: 0;
-  }
+  animation: global(id-pop-out) var(--dur-fast) var(--ease-in) forwards;
 }

@@ -109,7 +109,7 @@ export function SpellCard({
         </div>
         <p className={styles.line}>{stage?.line ?? def.line}</p>
         <p className={styles.quiet}>
-          <Clock size={ICON} strokeWidth={2.6} />
+          <Clock size={ICON} />
           {day <= 1 ? tl('life.spell.day.one') : tl('life.spell.day', { day: formatNumber(day) })}
           {' · '}
           {left <= 1
@@ -132,14 +132,14 @@ export function SpellCard({
           />
         )}
         <p className={styles.quiet} data-testid="life-helpers">
-          <HandHeart size={ICON} strokeWidth={2.6} />
+          <HandHeart size={ICON} />
           {spell.helpers.length === 0
             ? tl('life.alone')
             : tl('life.helpers', { names: spell.helpers.map(fullName).join(' · ') })}
         </p>
         {refusal === null ? null : (
           <p className={styles.refusal} data-testid="life-refusal">
-            <TriangleAlert size={ICON} strokeWidth={2.6} />
+            <TriangleAlert size={ICON} />
             {refusal}
           </p>
         )}
@@ -173,12 +173,12 @@ export function SpellCard({
         <Panel title={tl('life.burden.heading')} testId="life-burden">
           <p className={styles.line}>{burden.line}</p>
           <p className={styles.quiet}>
-            <House size={ICON} strokeWidth={2.6} />
+            <House size={ICON} />
             {tl('life.burden.rent')}
             <Coins amountMinor={burden.rentShareMinor} size="small" exact sign="out" />
           </p>
           <p className={styles.quiet}>
-            <Users size={ICON} strokeWidth={2.6} />
+            <Users size={ICON} />
             {tl('life.burden.chores')}
             {' · '}
             {formatNumber(burden.chores)}

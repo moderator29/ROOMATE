@@ -144,7 +144,7 @@ function Recap({
           <div className={cx(styles.band, stage > 1 && styles.visible)}>
             <span className={styles.bandTitle}>{t('recap.flat.heading')}</span>
             <Row
-              icon={<Brush size={18} strokeWidth={2.4} />}
+              icon={<Brush size={18} />}
               label={t('recap.chores.done')}
               value={t('recap.chores.value', {
                 done: formatNumber(summary.choresDone),
@@ -152,12 +152,12 @@ function Recap({
               })}
             />
             <Row
-              icon={<Sparkles size={18} strokeWidth={2.4} />}
+              icon={<Sparkles size={18} />}
               label={t('recap.flat.clean')}
               value={formatPercent(summary.cleanliness)}
             />
             <Row
-              icon={<Moon size={18} strokeWidth={2.4} />}
+              icon={<Moon size={18} />}
               label={t('recap.needs.heading')}
               value={`${needLabel} ${formatPercent(summary.lowestNeedValue)}`}
             />
@@ -166,13 +166,13 @@ function Recap({
           <div className={cx(styles.band, stage > 2 && styles.visible)}>
             <span className={styles.bandTitle}>{t('recap.money.heading')}</span>
             <Row
-              icon={<Coins size={18} strokeWidth={2.4} />}
+              icon={<Coins size={18} />}
               label={jarDelta >= 0 ? t('recap.money.earned') : t('recap.money.spent')}
               value={formatCoinsFull(Math.abs(jarDelta))}
               coin
             />
             <Row
-              icon={<Coins size={18} strokeWidth={2.4} />}
+              icon={<Coins size={18} />}
               label={t('recap.purse.earned')}
               value={formatCoinsFull(earned)}
               coin
@@ -181,7 +181,7 @@ function Recap({
               <Button
                 size="s"
                 variant="secondary"
-                icon={<ScrollText size={16} strokeWidth={2.6} />}
+                icon={<ScrollText size={14} />}
                 onClick={() => {
                   setReceipts(!receipts);
                 }}
@@ -242,7 +242,7 @@ function Recap({
               summary.mates.map((mate) => (
                 <Row
                   key={mate.id}
-                  icon={<Users size={18} strokeWidth={2.4} />}
+                  icon={<Users size={18} />}
                   label={mate.name}
                   value={mate.doing}
                 />

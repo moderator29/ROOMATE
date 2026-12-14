@@ -137,7 +137,7 @@ export function SendScreen(): React.JSX.Element {
         <Panel tone="gold" testId="send-receipt">
           <div className={styles.receipt}>
             <span className={styles.receiptMark} aria-hidden="true">
-              <SendIcon size={28} strokeWidth={2.6} />
+              <SendIcon size={28} />
             </span>
             <h2 className={styles.receiptTitle}>{t('send.receipt.title')}</h2>
             <Coins amountMinor={receipt.amountMinor} size="hero" sign="out" />
@@ -204,7 +204,7 @@ export function SendScreen(): React.JSX.Element {
             {known.map((contact) => (
               <Chip
                 key={contact.username}
-                icon={<UserRound size={16} strokeWidth={2.6} aria-hidden />}
+                icon={<UserRound size={14} aria-hidden />}
                 selected={contact.username === to.trim().toLowerCase()}
                 onClick={() => {
                   setTo(contact.username);
@@ -255,7 +255,7 @@ export function SendScreen(): React.JSX.Element {
           <ul className={styles.stops} data-testid="send-stops">
             {stops.map((finding) => (
               <li key={finding.code} className={styles.stop}>
-                <ShieldAlert size={16} strokeWidth={2.6} aria-hidden="true" />
+                <ShieldAlert size={14} aria-hidden="true" />
                 {finding.reason}
               </li>
             ))}
@@ -309,7 +309,7 @@ export function SendScreen(): React.JSX.Element {
         <ul className={styles.cares}>
           {cares.map((finding) => (
             <li key={finding.code} className={styles.care} data-testid={`care-${finding.code}`}>
-              <ShieldAlert size={18} strokeWidth={2.6} aria-hidden="true" />
+              <ShieldAlert size={18} aria-hidden="true" />
               <span>
                 {finding.reason}
                 {about(finding)}

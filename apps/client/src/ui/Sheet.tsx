@@ -75,7 +75,7 @@ export function Sheet({
             }}
             aria-label={t('kit.sheet.close')}
           >
-            <X size={20} strokeWidth={2.6} />
+            <X size={18} />
           </button>
         </header>
         <div className={styles.body}>{children}</div>

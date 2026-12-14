@@ -56,7 +56,7 @@ export function WayMap({ onLeave }: WayMapProps): React.JSX.Element {
                     <span className={styles.tileLabel}>{way.label}</span>
                     <span className={styles.wayLine}>{way.line}</span>
                   </span>
-                  <ChevronRight size={18} strokeWidth={2.6} aria-hidden="true" />
+                  <ChevronRight size={18} aria-hidden="true" />
                 </button>
               );
             })}

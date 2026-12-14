@@ -68,7 +68,7 @@ export function JourneySheet({ open, onClose }: JourneySheetProps): React.JSX.El
             aria-label={j('journey.close')}
             data-testid="journey-close"
           >
-            <X size={20} strokeWidth={2.6} aria-hidden />
+            <X size={18} aria-hidden />
           </button>
         </div>
         <JourneyCard

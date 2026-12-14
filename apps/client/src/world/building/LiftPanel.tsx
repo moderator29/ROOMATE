@@ -80,7 +80,7 @@ function Row({
         <span className={styles.name}>{row.stop.name}</span>
         {row.state === 'here' ? <span className={styles.line}>{row.line}</span> : null}
       </span>
-      {open ? <Arrow className={styles.chevron} size={18} strokeWidth={3} aria-hidden /> : null}
+      {open ? <Arrow className={styles.chevron} size={18} aria-hidden /> : null}
     </button>
   );
 }
@@ -135,7 +135,7 @@ export function LiftPanel({
             setOpen(true);
           }}
         >
-          <MoveVertical size={20} strokeWidth={2.6} aria-hidden />
+          <MoveVertical size={18} aria-hidden />
           <span>{LIFT_COPY.call}</span>
         </button>
       </div>

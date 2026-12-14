@@ -186,7 +186,7 @@ function LocalShop(): React.JSX.Element {
         {shown.length === 0 ? (
           <div className={styles.centre}>
             <EmptyState
-              icon={<Store size={40} strokeWidth={2} />}
+              icon={<Store size={40} />}
               title={t('shop.empty.title')}
               line={t('shop.empty.line')}
               testId="shop-empty"
@@ -228,7 +228,7 @@ function LocalShop(): React.JSX.Element {
                     </span>
                     {keepsakeOwned ? (
                       <span className={styles.ownedTag}>
-                        <BadgeCheck size={16} strokeWidth={2.6} aria-hidden />
+                        <BadgeCheck size={14} aria-hidden />
                         {t('shop.owned')}
                       </span>
                     ) : (

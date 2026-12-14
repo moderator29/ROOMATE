@@ -130,7 +130,7 @@ export function FriendsScreen(): React.JSX.Element {
                   {one.band.name}
                 </Badge>
                 <span className={styles.chevron} aria-hidden="true">
-                  <ChevronRight size={20} strokeWidth={2.6} />
+                  <ChevronRight size={18} />
                 </span>
               </button>
               <div className={styles.bar}>
@@ -160,11 +160,7 @@ export function FriendsScreen(): React.JSX.Element {
                 className={mover.direction === 'up' ? styles.up : styles.down}
                 aria-hidden="true"
               >
-                {mover.direction === 'up' ? (
-                  <ThumbsUp size={16} strokeWidth={2.6} />
-                ) : (
-                  <ThumbsDown size={16} strokeWidth={2.6} />
-                )}
+                {mover.direction === 'up' ? <ThumbsUp size={14} /> : <ThumbsDown size={14} />}
               </span>
               <span className={styles.moverLabel}>{mover.label}</span>
               <span className={styles.moverWay}>
@@ -190,7 +186,7 @@ export function FriendsScreen(): React.JSX.Element {
             <Button
               size="s"
               variant="secondary"
-              icon={<RefreshCw size={16} strokeWidth={2.6} />}
+              icon={<RefreshCw size={14} />}
               onClick={retry}
               testId="friends-retry"
             >
@@ -203,14 +199,14 @@ export function FriendsScreen(): React.JSX.Element {
           <div className={shared.counts} data-testid="friends-counts">
             <div className={shared.count}>
               <span className={shared.countIcon} aria-hidden="true">
-                <House size={18} strokeWidth={2.4} />
+                <House size={18} />
               </span>
               <span className={shared.countLabel}>{t('friends.about.flats')}</span>
               <span className={shared.countValue}>{state.presence.rooms}</span>
             </div>
             <div className={shared.count}>
               <span className={shared.countIcon} aria-hidden="true">
-                <Users size={18} strokeWidth={2.4} />
+                <Users size={18} />
               </span>
               <span className={shared.countLabel}>{t('friends.about.players')}</span>
               <span className={shared.countValue}>{state.presence.players}</span>
@@ -221,7 +217,7 @@ export function FriendsScreen(): React.JSX.Element {
             <Button
               size="s"
               variant="secondary"
-              icon={<House size={18} strokeWidth={2.6} />}
+              icon={<House size={18} />}
               onClick={() => {
                 go('play');
               }}

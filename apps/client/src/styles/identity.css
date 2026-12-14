@@ -59,6 +59,8 @@
   --ease-exit: cubic-bezier(0.55, 0, 0.75, 0.2);
   --ease-standard: cubic-bezier(0.2, 0, 0, 1);
   --ease-press: cubic-bezier(0.3, 0, 0.5, 1);
+  /* A loop that demonstrates a gesture: the rotate card's turning phone. */
+  --dur-demo: 3.2s;
 }
 
 @media (max-height: 560px) {

@@ -85,7 +85,7 @@ export function ChoiceRow({ row, value, onChange }: ChoiceRowProps): React.JSX.E
         <span className={styles.value} data-testid={`den-choice-${row.id}-value`}>
           {current?.label ?? ''}
         </span>
-        <ChevronRight className={styles.chevron} size={20} strokeWidth={2.6} aria-hidden="true" />
+        <ChevronRight className={styles.chevron} size={18} aria-hidden="true" />
       </button>
 
       <Sheet
@@ -113,9 +113,7 @@ export function ChoiceRow({ row, value, onChange }: ChoiceRowProps): React.JSX.E
                   data-testid={`den-option-${row.id}-${option.id}`}
                 >
                   {option.label}
-                  {picked ? (
-                    <Check className={styles.tick} size={20} strokeWidth={3} aria-hidden="true" />
-                  ) : null}
+                  {picked ? <Check className={styles.tick} size={18} aria-hidden="true" /> : null}
                 </button>
               </li>
             );
@@ -151,7 +149,7 @@ export function OpenRow({ row, onOpen, value }: OpenRowProps): React.JSX.Element
           {row.hint === undefined ? null : <span className={styles.hint}>{row.hint}</span>}
         </span>
         {value === undefined ? null : <span className={styles.value}>{value}</span>}
-        <ChevronRight className={styles.chevron} size={20} strokeWidth={2.6} aria-hidden="true" />
+        <ChevronRight className={styles.chevron} size={18} aria-hidden="true" />
       </button>
     </li>
   );

@@ -365,7 +365,7 @@ export function MapScreen(): React.JSX.Element {
           action={
             canGoUp ? (
               <IconButton
-                icon={<ArrowUp size={18} strokeWidth={2.6} />}
+                icon={<ArrowUp size={18} />}
                 label={t('map.up')}
                 onClick={outOne}
                 testId="map-up"
@@ -585,7 +585,7 @@ export function MapScreen(): React.JSX.Element {
           {everybody.map((pin) => (
             <li key={pin.id} className={styles.whoRow} data-testid={`who-${pin.id}`}>
               <span className={styles.whoIcon} aria-hidden="true">
-                <MapPin size={18} strokeWidth={2.4} />
+                <MapPin size={18} />
               </span>
               <span className={styles.whoName}>{pin.name}</span>
               <span className={styles.note}>
@@ -601,7 +601,7 @@ export function MapScreen(): React.JSX.Element {
         </ul>
         <div className={styles.action}>
           <Button
-            icon={<House size={18} strokeWidth={2.6} />}
+            icon={<House size={18} />}
             onClick={() => {
               go('play');
             }}

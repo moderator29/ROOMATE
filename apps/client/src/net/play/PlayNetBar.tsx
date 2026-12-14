@@ -185,7 +185,7 @@ export function PlayNetBar({ selfAt }: PlayNetBarProps): React.JSX.Element {
       >
         <WifiOff size={18} aria-hidden />
         <span className={styles.words}>{mp('net.offline')}</span>
-        <RotateCw size={16} aria-hidden />
+        <RotateCw size={14} aria-hidden />
       </button>
     );
   } else {
@@ -232,7 +232,7 @@ export function PlayNetBar({ selfAt }: PlayNetBarProps): React.JSX.Element {
           <LiveMicButton />
           {inFlat ? (
             <IconButton
-              icon={<Link2 size={20} aria-hidden />}
+              icon={<Link2 size={18} aria-hidden />}
               label={mp('invite.copy')}
               onClick={invite}
               disabled={code === ''}
@@ -241,7 +241,7 @@ export function PlayNetBar({ selfAt }: PlayNetBarProps): React.JSX.Element {
           ) : null}
           {inFront === null ? null : (
             <IconButton
-              icon={<Coins size={20} aria-hidden />}
+              icon={<Coins size={18} aria-hidden />}
               label={mp('coin.prompt', { name: frontName })}
               onClick={() => setCoinTo(inFront)}
               tone="gold"

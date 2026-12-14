@@ -70,11 +70,7 @@ function HeldRow({
       data-testid={`paper-${def.id}`}
     >
       <span className={styles.mark} aria-hidden="true">
-        {valid ? (
-          <FileText size={20} strokeWidth={2.6} />
-        ) : (
-          <FileWarning size={20} strokeWidth={2.6} />
-        )}
+        {valid ? <FileText size={18} /> : <FileWarning size={18} />}
       </span>
       <span className={styles.name}>{def.name}</span>
       <span className={styles.state}>
@@ -108,7 +104,7 @@ function MissingRow({ def }: { readonly def: DocumentDef }): React.JSX.Element {
   return (
     <li className={cx(styles.row, styles.missing)} data-testid={`paper-missing-${def.id}`}>
       <span className={styles.mark} aria-hidden="true">
-        <Lock size={20} strokeWidth={2.6} />
+        <Lock size={18} />
       </span>
       <span className={styles.name}>{def.name}</span>
       <span className={styles.state}>
@@ -180,7 +176,7 @@ export function PapersScreen(): React.JSX.Element {
       >
         {held.length === 0 ? (
           <EmptyState
-            icon={<FileText size={40} strokeWidth={2} />}
+            icon={<FileText size={40} />}
             title={t('papers.none.title')}
             line={t('papers.none.line')}
           />

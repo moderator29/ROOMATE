@@ -32,7 +32,7 @@ function Stop({
       data-testid={`milepost-${stop.milestone.id}`}
     >
       <span className={styles.mark} aria-hidden="true">
-        {stop.done ? <Check size={18} strokeWidth={3} /> : <MapPin size={18} strokeWidth={2.6} />}
+        {stop.done ? <Check size={18} /> : <MapPin size={18} />}
       </span>
       <span className={styles.text}>
         <span className={styles.label}>{stop.milestone.label}</span>
@@ -91,7 +91,7 @@ export function MilepostsScreen(): React.JSX.Element {
         <Panel title={t('mileposts.done.heading')} testId="mileposts-done">
           {done.length === 0 ? (
             <EmptyState
-              icon={<Flag size={28} strokeWidth={2.4} />}
+              icon={<Flag size={28} />}
               title={t('mileposts.empty.title')}
               line={t('mileposts.empty.line')}
             />

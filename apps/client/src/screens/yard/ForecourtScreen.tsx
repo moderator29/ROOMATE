@@ -199,7 +199,7 @@ export function ForecourtScreen(): React.JSX.Element {
         )}
         {garage.vehicles.length === 0 ? (
           <EmptyState
-            icon={<Car size={40} strokeWidth={2.2} aria-hidden />}
+            icon={<Car size={40} aria-hidden />}
             title={tt('yard.owned.none')}
             line={tt('yard.owned.noneline')}
           />

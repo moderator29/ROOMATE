@@ -203,3 +203,274 @@ describe('story mode is skippable with the family skip', () => {
     },
   );
 });
+
+/* ------------------------------------------------------------------------ */
+/* Lane 6's [25] audit of 14 December night: one guard per finding.        */
+/* ------------------------------------------------------------------------ */
+
+const client = (name: string): string => relative(CLIENT, name).split('\\').join('/');
+const clientCss = (): string[] => files(CLIENT, (n) => n.endsWith('.css'));
+const stripComments = (css: string): string => css.replace(/\/\*[\s\S]*?\*\//g, '');
+/** The sheets that define the tokens, and the /net.html harness. */
+const TOKEN_SHEET = /^styles\//;
+const HARNESS_SHEET = /^net\/(?:net|join|actions)\.css$/;
+
+describe('[25] icon sizes and strokes', () => {
+  const STEPS = new Set([14, 18, 22, 28, 40, 64, 96]);
+
+  it('writes every literal icon size on the family scale', () => {
+    const off: string[] = [];
+    for (const path of files(CLIENT, (n) => n.endsWith('.tsx'))) {
+      const source = read(path);
+      const names = [
+        ...source.matchAll(/import \{([^}]*)\} from '[./]*(?:ui\/)?icons\/index\.ts'/g),
+      ]
+        .flatMap((m) => (m[1] ?? '').split(','))
+        .map((n) => n.trim().split(' as ').pop()?.trim() ?? '')
+        .filter((n) => n !== '' && !n.startsWith('type '));
+      for (const name of names) {
+        for (const tag of source.matchAll(new RegExp(`<${name}\\b[^<>]*?size=\\{(\\d+)\\}`, 'g'))) {
+          if (!STEPS.has(Number(tag[1]))) off.push(`${client(path)} ${name} ${tag[1] ?? ''}`);
+        }
+      }
+    }
+    expect(off).toEqual([]);
+  });
+
+  it('never sets a stroke on a component: the family owns the weight', () => {
+    const off = files(CLIENT, (n) => n.endsWith('.tsx'))
+      .filter((path) => !path.startsWith(ICONS_DIR))
+      .filter((path) => /<[A-Z][\w.]*\b[^<>]*?\sstrokeWidth=/.test(read(path)))
+      .map(client);
+    expect(off).toEqual([]);
+  });
+});
+
+describe('[25] inline SVG', () => {
+  /* Our own icons: on the 24 grid with the family's stroke. */
+  const ICONS = ['hud/chat/ChatIcon.tsx', 'ui/ChipIcon.tsx', 'ui/ReactionMark.tsx'];
+  /* Drawings, not icons: a meter, maps, the wordmark, faces and scenery. */
+  const ART = [
+    'hud/ProgressRing.tsx',
+    'overlay/RotateCard.tsx',
+    'screens/CreateCharacterScreen.tsx',
+    'screens/TitleScreen.tsx',
+    'screens/map/MapPlan.tsx',
+    'ui/FlatRaccoon.tsx',
+    'ui/NightCity.tsx',
+    'ui/Wordmark.tsx',
+    'world/venue/KeeperFace.tsx',
+  ];
+
+  it('draws SVG only in a listed icon or drawing', () => {
+    const drawn = files(CLIENT, (n) => n.endsWith('.tsx'))
+      .filter((path) => read(path).includes('<svg'))
+      .map(client)
+      .filter((name) => !ICONS.includes(name) && !ART.includes(name));
+    expect(drawn).toEqual([]);
+  });
+
+  it.each(ICONS)('%s is on the family grid and stroke', (name) => {
+    const source = read(join(CLIENT, name));
+    expect(source).toContain('familyStroke');
+    expect(source).toContain('viewBox="0 0 24 24"');
+    expect(source).not.toMatch(/strokeWidth="[\d.]+"/);
+  });
+});
+
+describe('[25] one button family', () => {
+  /* Each shared control's pressable class, composed from the family. */
+  const MEMBERS: readonly [string, string][] = [
+    ['ui/ChoiceButton.module.css', 'choice'],
+    ['ui/HotKey.module.css', 'key'],
+    ['ui/MenuRow.module.css', 'row'],
+    ['ui/OptionTile.module.css', 'tile'],
+    ['ui/TabBar.module.css', 'tab'],
+    ['ui/Toggle.module.css', 'row'],
+    ['ui/CoinChip.module.css', 'add'],
+    ['ui/SegmentedControl.module.css', 'segment'],
+  ];
+
+  it.each(MEMBERS)('%s .%s is a member', (sheet, cls) => {
+    expect(read(join(CLIENT, sheet))).toMatch(
+      new RegExp(`\\.${cls} \\{[^}]*composes:[^;]*from '\\./family\\.module\\.css'`),
+    );
+  });
+});
+
+describe('[25] durations on the scale', () => {
+  it('writes no raw duration outside the token sheets', () => {
+    const off: string[] = [];
+    for (const path of clientCss()) {
+      const name = client(path);
+      if (TOKEN_SHEET.test(name) || HARNESS_SHEET.test(name)) continue;
+      for (const m of stripComments(read(path)).matchAll(/(?<![\w.-])(\d*\.?\d+)m?s\b/g)) {
+        if (Number(m[1]) !== 0) off.push(`${name} ${m[0]}`);
+      }
+    }
+    expect(off).toEqual([]);
+  });
+
+  it('names no bare easing keyword in a transition or animation', () => {
+    const off: string[] = [];
+    for (const path of clientCss()) {
+      const name = client(path);
+      if (TOKEN_SHEET.test(name) || HARNESS_SHEET.test(name)) continue;
+      for (const m of stripComments(read(path)).matchAll(
+        /(?:transition|animation)[\w-]*:([^;]+);/g,
+      )) {
+        if (/(?<![\w-])(?:ease|ease-in|ease-out|ease-in-out)(?![\w-])/.test(m[1] ?? '')) {
+          off.push(name);
+        }
+      }
+    }
+    expect(off).toEqual([]);
+  });
+});
+
+describe('[25] every token used is defined', () => {
+  it('reads no custom property that nothing sets', () => {
+    const sheets = clientCss().map(read);
+    const code = files(CLIENT, isCode).map(read);
+    const defined = new Set([
+      ...sheets.flatMap((css) => [...css.matchAll(/(--[\w-]+)\s*:/g)].map((m) => m[1])),
+      ...code.flatMap((ts) => [...ts.matchAll(/'(--[\w-]+)'/g)].map((m) => m[1])),
+      ...code.flatMap((ts) => [...ts.matchAll(/\['(--[\w-]+)'/g)].map((m) => m[1])),
+    ]);
+    const missing = new Set<string>();
+    for (const path of clientCss()) {
+      if (HARNESS_SHEET.test(client(path))) continue;
+      for (const m of read(path).matchAll(/var\((--[\w-]+)/g)) {
+        if (!defined.has(m[1])) missing.add(`${client(path)} ${m[1] ?? ''}`);
+      }
+    }
+    expect([...missing]).toEqual([]);
+  });
+});
+
+describe('[25] one stagger', () => {
+  it('staggers with --stagger, never a raw step', () => {
+    const off = [
+      ...files(CLIENT, (n) => n.endsWith('.tsx'))
+        .filter((path) => /animationDelay/.test(read(path)))
+        .map(client),
+      ...clientCss()
+        .filter((path) => /calc\([^)]*\*\s*\d+m?s\)/.test(read(path)))
+        .map(client),
+    ];
+    expect(off).toEqual([]);
+  });
+});
+
+describe('[25] one set of enters and exits', () => {
+  const motion = read(join(CLIENT, 'styles/motion.css'));
+  const shared = new Set([...motion.matchAll(/@keyframes ([\w-]+)/g)].map((m) => m[1]));
+
+  /** Whether a keyframe body is one of the shared moves, drawn again. */
+  function redrawsShared(body: string): boolean {
+    const steps = [...body.matchAll(/(from|to|0%|100%)\s*\{([^}]*)\}/g)];
+    const all = [...body.matchAll(/([\w%,\s.]+)\{/g)].map((m) => (m[1] ?? '').trim());
+    if (all.some((key) => !['from', 'to', '0%', '100%'].includes(key))) return false;
+    const decls = steps.map((s) => s[2] ?? '');
+    if (decls.some((d) => /[-\w]+\s*:/.test(d.replace(/(opacity|transform)\s*:[^;]+;/g, ''))))
+      return false;
+    return decls.some(
+      (d) =>
+        /opacity:\s*0;/.test(d) &&
+        (!/transform/.test(d) ||
+          /transform:\s*(translate[XY]\(-?[\d.]+px\)|scale\(0?\.\d+\))\s*;/.test(d)),
+    );
+  }
+
+  it('redraws no shared move in a module', () => {
+    const off: string[] = [];
+    for (const path of clientCss()) {
+      const name = client(path);
+      if (TOKEN_SHEET.test(name) || HARNESS_SHEET.test(name)) continue;
+      const css = stripComments(read(path));
+      for (const m of css.matchAll(/@keyframes ([\w-]+) \{/g)) {
+        const start = (m.index ?? 0) + m[0].length;
+        let depth = 1;
+        let end = start;
+        while (depth > 0 && end < css.length) {
+          if (css[end] === '{') depth += 1;
+          if (css[end] === '}') depth -= 1;
+          end += 1;
+        }
+        if (redrawsShared(css.slice(start, end - 1))) off.push(`${name} ${m[1] ?? ''}`);
+      }
+    }
+    expect(off).toEqual([]);
+  });
+
+  it('names only animations that exist', () => {
+    const KEYWORDS =
+      /^(none|both|forwards|backwards|infinite|linear|alternate|reverse|normal|alternate-reverse|paused|running|step-end|step-start)$/;
+    const off: string[] = [];
+    for (const path of clientCss()) {
+      const name = client(path);
+      if (TOKEN_SHEET.test(name) || HARNESS_SHEET.test(name)) continue;
+      const css = stripComments(read(path));
+      const local = new Set([...css.matchAll(/@keyframes ([\w-]+)/g)].map((m) => m[1]));
+      for (const m of css.matchAll(/animation(?:-name)?\s*:([^;]+);/g)) {
+        const value = m[1] ?? '';
+        for (const g of value.matchAll(/global\(([\w-]+)\)/g)) {
+          if (!shared.has(g[1])) off.push(`${name} ${g[1] ?? ''}`);
+        }
+        const bare = value
+          .replace(/global\([\w-]+\)/g, '')
+          .replace(/var\([^()]*(?:\([^()]*\))?[^()]*\)/g, '')
+          .replace(/(?:calc|cubic-bezier|steps)\([^;]*?\)/g, '');
+        for (const word of bare.match(/[A-Za-z][\w-]*/g) ?? []) {
+          if (!KEYWORDS.test(word) && !local.has(word)) off.push(`${name} ${word}`);
+        }
+      }
+    }
+    expect(off).toEqual([]);
+  });
+});
+
+describe('[25] one flow veil', () => {
+  it.each([
+    ['app/Router.module.css', 'veil'],
+    ['app/GameReveal.module.css', 'veil'],
+    ['app/SceneLoading.module.css', 'loading'],
+    ['hud/hud.module.css', 'curtain'],
+    ['world/place/transition.module.css', 'scrim'],
+  ])('%s .%s is the flow veil', (sheet, cls) => {
+    expect(read(join(CLIENT, sheet))).toMatch(
+      new RegExp(`\\.${cls} \\{\\n  composes: veil\\b[^;]*from '[./]+ui/flowVeil\\.module\\.css'`),
+    );
+  });
+});
+
+describe('[25] reduced motion, one way', () => {
+  /*
+   * `styles/global.css` stops every animation and transition, for the
+   * operating system's setting and the game's own, and the motion tokens
+   * collapse for code that waits. A module may only choose a still pose
+   * (a transform that is not motion), never its own timing.
+   */
+  const POSES = new Set([
+    'hud/hud.module.css',
+    'ui/SpeechBubble.module.css',
+    'world/transit/drive.module.css',
+  ]);
+
+  it('handles reduced motion only in the token sheets', () => {
+    const off = clientCss()
+      .map((path) => [client(path), read(path)] as const)
+      .filter(([name]) => !TOKEN_SHEET.test(name) && !HARNESS_SHEET.test(name) && !POSES.has(name))
+      .filter(([, css]) => css.includes('prefers-reduced-motion'))
+      .map(([name]) => name);
+    expect(off).toEqual([]);
+  });
+
+  it('lets a pose block hold no timing', () => {
+    for (const name of POSES) {
+      const css = read(join(CLIENT, name));
+      const block = css.slice(css.indexOf('@media (prefers-reduced-motion: reduce)'));
+      expect(block.slice(0, block.indexOf('\n}\n'))).not.toMatch(/duration|delay|\d+m?s\b/);
+    }
+  });
+});

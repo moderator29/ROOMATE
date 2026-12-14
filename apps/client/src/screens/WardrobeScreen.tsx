@@ -180,7 +180,7 @@ export function WardrobeScreen(): React.JSX.Element {
                   <Button
                     size="s"
                     variant="secondary"
-                    icon={<X size={16} strokeWidth={2.6} />}
+                    icon={<X size={14} />}
                     onClick={() => {
                       takeOff(one);
                       feedback('cancel');
@@ -200,7 +200,7 @@ export function WardrobeScreen(): React.JSX.Element {
         {!ownsAnything ? (
           <div className={styles.centre}>
             <EmptyState
-              icon={<Shirt size={40} strokeWidth={2} />}
+              icon={<Shirt size={40} />}
               title={t('wardrobe.empty.title')}
               line={t('wardrobe.empty.line')}
               action={

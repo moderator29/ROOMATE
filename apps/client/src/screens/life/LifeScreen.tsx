@@ -163,14 +163,14 @@ export function LifeScreen(): React.JSX.Element {
             <p className={styles.line}>{ending.outcome.line}</p>
             {ending.coveredMinor <= 0 ? null : (
               <p className={styles.quiet} data-testid="life-ending-covered">
-                <HandHeart size={ICON} strokeWidth={2.6} />
+                <HandHeart size={ICON} />
                 {tl('life.ending.covered')}
                 <Coins amountMinor={ending.coveredMinor} size="small" exact />
               </p>
             )}
             {Object.keys(ending.outcome.bondByWho).length === 0 ? null : (
               <p className={styles.quiet} data-testid="life-ending-stuck">
-                <HandHeart size={ICON} strokeWidth={2.6} />
+                <HandHeart size={ICON} />
                 {tl('life.ending.stuck', {
                   names: Object.keys(ending.outcome.bondByWho).map(fullName).join(' · '),
                 })}
@@ -206,7 +206,7 @@ export function LifeScreen(): React.JSX.Element {
           <>
             {ending === null ? (
               <EmptyState
-                icon={<HeartPulse size={ICON} strokeWidth={2.6} />}
+                icon={<HeartPulse size={ICON} />}
                 title={tl('life.well.title')}
                 line={tl('life.well.line')}
               />

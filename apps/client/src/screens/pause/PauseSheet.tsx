@@ -52,10 +52,10 @@ const HELP: readonly {
   readonly icon: React.JSX.Element;
   readonly line: string;
 }[] = [
-  { id: 'move', icon: <Gamepad2 size={18} strokeWidth={2.4} />, line: t('flat.help.move') },
-  { id: 'interact', icon: <Brush size={18} strokeWidth={2.4} />, line: t('flat.help.interact') },
-  { id: 'needs', icon: <Heart size={18} strokeWidth={2.4} />, line: t('flat.help.needs') },
-  { id: 'rent', icon: <HandCoins size={18} strokeWidth={2.4} />, line: t('flat.help.rent') },
+  { id: 'move', icon: <Gamepad2 size={18} />, line: t('flat.help.move') },
+  { id: 'interact', icon: <Brush size={18} />, line: t('flat.help.interact') },
+  { id: 'needs', icon: <Heart size={18} />, line: t('flat.help.needs') },
+  { id: 'rent', icon: <HandCoins size={18} />, line: t('flat.help.rent') },
 ];
 
 export interface PauseSheetProps {
@@ -104,7 +104,7 @@ export function PauseSheet({
           <Button
             variant="secondary"
             block
-            icon={<Compass size={18} strokeWidth={2.6} />}
+            icon={<Compass size={18} />}
             onClick={() => {
               // Asked for again, given again: a tour that opened on its own
               // last card would be a button that does nothing.
@@ -121,7 +121,7 @@ export function PauseSheet({
           <Button
             variant="secondary"
             block
-            icon={<ArrowLeft size={18} strokeWidth={2.6} />}
+            icon={<ArrowLeft size={18} />}
             onClick={() => {
               setHelping(false);
             }}
@@ -132,13 +132,7 @@ export function PauseSheet({
         </div>
       ) : (
         <div className={styles.stack}>
-          <Button
-            block
-            size="l"
-            icon={<Play size={18} strokeWidth={2.8} />}
-            onClick={onResume}
-            testId="pause-resume"
-          >
+          <Button block size="l" icon={<Play size={18} />} onClick={onResume} testId="pause-resume">
             {tp('pause.resume')}
           </Button>
 
@@ -162,7 +156,7 @@ export function PauseSheet({
           <Button
             variant="secondary"
             block
-            icon={<Settings size={18} strokeWidth={2.6} />}
+            icon={<Settings size={18} />}
             onClick={() => {
               onResume();
               onSettings();
@@ -174,7 +168,7 @@ export function PauseSheet({
           <Button
             variant="secondary"
             block
-            icon={<CircleHelp size={18} strokeWidth={2.6} />}
+            icon={<CircleHelp size={18} />}
             onClick={() => {
               setHelping(true);
             }}
@@ -185,7 +179,7 @@ export function PauseSheet({
           <Button
             variant="secondary"
             block
-            icon={<House size={18} strokeWidth={2.6} />}
+            icon={<House size={18} />}
             onClick={() => {
               onResume();
               onLeave();

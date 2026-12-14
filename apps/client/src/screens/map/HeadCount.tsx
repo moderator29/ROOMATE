@@ -27,7 +27,7 @@ export function HeadCount({ count, testId }: HeadCountProps): React.JSX.Element 
       role="status"
       aria-label={t('map.count.label', { count: formatNumber(count) })}
     >
-      <Users size={15} strokeWidth={2.6} aria-hidden="true" />
+      <Users size={14} aria-hidden="true" />
       {formatNumber(count)}
     </span>
   );

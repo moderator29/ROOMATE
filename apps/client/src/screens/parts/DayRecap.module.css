@@ -14,7 +14,7 @@
   place-items: end stretch;
   background: var(--c-overlay);
   backdrop-filter: blur(3px);
-  animation: fade var(--dur-base) var(--ease);
+  animation: global(id-fade-in) var(--dur-base) var(--ease);
 }
 
 .card {
@@ -210,16 +210,6 @@
   pointer-events: auto;
 }
 
-@keyframes fade {
-  from {
-    opacity: 0;
-  }
-
-  to {
-    opacity: 1;
-  }
-}
-
 @keyframes rise {
   from {
     transform: translateY(14%);
@@ -251,19 +241,6 @@
 
   .foot {
     flex-direction: row;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .scrim,
-  .card {
-    animation: none;
-  }
-
-  .grade,
-  .line,
-  .band {
-    transition: none;
   }
 }
 

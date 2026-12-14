@@ -38,7 +38,8 @@
   padding: var(--s-2) var(--s-4);
   font-size: var(--t-body);
   text-align: left;
-  animation: portalRise var(--dur-base) var(--ease) backwards;
+  animation: global(id-rise-in) var(--dur-base) var(--ease) backwards;
+  animation-delay: calc(var(--i, 0) * var(--stagger));
 }
 
 /* A door that will not open is not gold: it is quiet, and it says why. */
@@ -78,24 +79,12 @@
   font-family: var(--font-text);
   font-size: var(--t-small);
   line-height: var(--lh-body);
-  animation: portalRise var(--dur-base) var(--ease);
+  animation: global(id-rise-in) var(--dur-base) var(--ease);
 }
 
 :global(html[data-stick='right']) .refusal {
   right: auto;
   left: calc(var(--safe-left) + var(--s-4));
-}
-
-@keyframes portalRise {
-  from {
-    transform: translateY(10px);
-    opacity: 0;
-  }
-
-  to {
-    transform: translateY(0);
-    opacity: 1;
-  }
 }
 
 /* The room the extra width buys: the pills can say more and sit further in. */
@@ -107,13 +96,6 @@
 
   :global(html[data-stick='right']) .portals {
     left: calc(var(--safe-left) + var(--s-5));
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .portal,
-  .refusal {
-    animation: none;
   }
 }
 

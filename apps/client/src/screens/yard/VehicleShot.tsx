@@ -27,12 +27,8 @@ export interface VehicleShotProps {
 }
 
 function glyph(group: VehicleGroup): React.JSX.Element {
-  if (group === 'bike') return <Bike size={20} strokeWidth={2.4} aria-hidden />;
-  return group === 'van' ? (
-    <Truck size={20} strokeWidth={2.4} aria-hidden />
-  ) : (
-    <Car size={20} strokeWidth={2.4} aria-hidden />
-  );
+  if (group === 'bike') return <Bike size={18} aria-hidden />;
+  return group === 'van' ? <Truck size={18} aria-hidden /> : <Car size={18} aria-hidden />;
 }
 
 export function VehicleShot({

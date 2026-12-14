@@ -76,7 +76,7 @@
   min-height: var(--touch-min);
   padding: var(--s-1) var(--s-2);
   border-radius: var(--radius-s);
-  animation: lineIn var(--dur-base) var(--ease);
+  animation: global(id-rise-in) var(--dur-base) var(--ease);
 }
 
 .line + .line {
@@ -121,7 +121,7 @@
   color: var(--id-text);
   font-size: var(--t-small);
   line-height: 1.3;
-  animation: lineIn var(--dur-base) var(--ease);
+  animation: global(id-rise-in) var(--dur-base) var(--ease);
 }
 
 /* One row of quick lines, scrolling sideways: there is no height for two. */
@@ -165,7 +165,7 @@
   background: var(--id-glass);
   color: var(--id-text);
   font-size: var(--t-small);
-  animation: lineIn var(--dur-fast) var(--ease);
+  animation: global(id-rise-in) var(--dur-fast) var(--ease);
 }
 
 .stripCancel {
@@ -278,7 +278,7 @@
   gap: var(--s-2);
   min-height: 0;
   overflow-y: auto;
-  animation: lineIn var(--dur-base) var(--ease);
+  animation: global(id-rise-in) var(--dur-base) var(--ease);
 }
 
 .personHead {
@@ -384,7 +384,7 @@
   left: 0;
   will-change: transform;
   opacity: calc(1 - var(--off, 0));
-  animation: bubbleIn var(--dur-base) var(--ease-back);
+  animation: global(id-fade-in) var(--dur-base) var(--ease-back);
 }
 
 /* The words are in the stack while the speaker is out of shot. */
@@ -442,7 +442,7 @@
 
 .stackItem {
   pointer-events: auto;
-  animation: bubbleIn var(--dur-base) var(--ease-back);
+  animation: global(id-fade-in) var(--dur-base) var(--ease-back);
 }
 
 @media (max-width: 430px) {
@@ -453,19 +453,6 @@
 }
 
 /* --- motion -------------------------------------------------------------- */
-
-@keyframes lineIn {
-  from {
-    opacity: 0;
-    transform: translateY(4px);
-  }
-}
-
-@keyframes bubbleIn {
-  from {
-    opacity: 0;
-  }
-}
 
 @keyframes dotIn {
   from {
@@ -479,18 +466,6 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .line,
-  .notice,
-  .strip,
-  .stripDot,
-  .anchor,
-  .stackItem,
-  .unread {
-    animation: none;
-  }
-}
-
 /* --- the speaking ring --------------------------------------------------- */
 
 .ringAnchor {
@@ -499,7 +474,7 @@
   left: 0;
   will-change: transform;
   pointer-events: none;
-  animation: bubbleIn var(--dur-base) var(--ease);
+  animation: global(id-fade-in) var(--dur-base) var(--ease);
 }
 
 .ring {
@@ -534,12 +509,5 @@
   to {
     opacity: 0;
     transform: scale(1.5);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .ringAnchor,
-  .ringLive::after {
-    animation: none;
   }
 }

@@ -22,7 +22,7 @@ export function BuyList({ list, onBuy }: BuyListProps): React.JSX.Element {
   if (list.entries.length === 0 && list.useFirst.length === 0) {
     return (
       <EmptyState
-        icon={<ShoppingBasket size={40} strokeWidth={2.2} />}
+        icon={<ShoppingBasket size={40} />}
         title={larderText('larder.list.empty.title')}
         line={larderText('larder.list.empty.line')}
         testId="larder-list-empty"

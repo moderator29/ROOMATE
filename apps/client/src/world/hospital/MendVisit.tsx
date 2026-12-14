@@ -166,7 +166,7 @@ export function MendVisit({
           }}
         >
           <span className={promptStyles.icon}>
-            <HeartPulse size={20} strokeWidth={2.6} aria-hidden />
+            <HeartPulse size={18} aria-hidden />
           </span>
           <span className={promptStyles.text}>
             <span>{MEND_COPY.deskPrompt}</span>
@@ -188,7 +188,7 @@ export function MendVisit({
           }}
         >
           <span className={promptStyles.icon}>
-            <BedDouble size={20} strokeWidth={2.6} aria-hidden />
+            <BedDouble size={18} aria-hidden />
           </span>
           <span className={promptStyles.text}>
             <span>{MEND_COPY.lieDown}</span>
@@ -265,7 +265,7 @@ function StayChip({
   return (
     <div className={styles.chip} data-testid="mend-stay" data-stage={stage} role="status">
       <span className={styles.ring} style={{ ['--p' as string]: String(progress) }} aria-hidden>
-        <HeartPulse size={16} strokeWidth={2.6} />
+        <HeartPulse size={14} />
       </span>
       <span className={styles.chipText}>
         <span className={styles.kicker}>
@@ -335,7 +335,7 @@ function DeskBody({
           variant="primary"
           size="m"
           block
-          icon={<Receipt size={18} strokeWidth={2.6} aria-hidden />}
+          icon={<Receipt size={18} aria-hidden />}
           onClick={onPay}
           testId="mend-pay"
         >

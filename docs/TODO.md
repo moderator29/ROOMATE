@@ -40,10 +40,8 @@ Owner: Lane 25. Spec: `docs/design/IDENTITY.md`. Folders: `ui/icons/`, `ui/famil
 
 Queue (deep-queue rule, ordered):
 
-1. [ ] Every [25] audit item closed with a guard each: icon sizes and strokes, home-drawn icon sets and
-       inline SVG, nine button families into one, durations off the scale, `--stagger`, one shared
-       enter/exit keyframe set, one flow veil (Curtain and PlaceTransition), reduced motion one way —
-       **In progress** (`--motion-quick` fixed).
+1. [x] Every [25] audit item closed with a guard each — **Tested** (Lane 25): `tools/guards/identity.test.ts`
+       "[25] …" describes; shots `docs/screens/lane25/audit-*`.
 2. [ ] Every control onto the family: the last 8 (StatusChip, PlayNetBar, PlayerListPanel, ActionTag,
        Avatar, the speech bubble) and the shared parts' inner wells — **In progress**.
 3. [ ] Night interface shot against Lane 2's night scene — **Blocked** on a night scene.
@@ -510,20 +508,20 @@ Icons, buttons and motion not on one system (for Lane 25, Cloud C). Counted in
 `apps/client/src` on 14 December night; paths are relative to it. Lane 25 replaces the
 parts, Lane 5 keeps the layouts.
 
-- [ ] [25] No icon size or stroke token. Lucide is used in 117 files at 26 different
+- [x] [25] **Tested** (Lane 25, `tools/guards/identity.test.ts`, IDENTITY.md §2–§5): No icon size or stroke token. Lucide is used in 117 files at 26 different
       `size` values (18, 20, 16, 22, 40, 26, 14, 28, 38, 24, 44, 36 and more) and 8
       stroke widths (2.6 in 174 places, 2.4 in 110, then 2, 3, 2.2, 2.8, 2.5, 3.4).
-- [ ] [25] Four home-drawn icon sets beside Lucide, on their own grids and strokes:
+- [x] [25] **Tested** (Lane 25, `tools/guards/identity.test.ts`, IDENTITY.md §2–§5): Four home-drawn icon sets beside Lucide, on their own grids and strokes:
       `screens/parts/itemIcons.tsx`, `screens/pause/wayIcons.tsx`,
       `hud/chat/ChatIcon.tsx`, `ui/ChipIcon.tsx`.
-- [ ] [25] Inline `<svg>` art in 12 files, each drawn its own way: `hud/ProgressRing`,
+- [x] [25] **Tested** (Lane 25, `tools/guards/identity.test.ts`, IDENTITY.md §2–§5): Inline `<svg>` art in 12 files, each drawn its own way: `hud/ProgressRing`,
       `hud/chat/ChatIcon`, `overlay/RotateCard`, `screens/CreateCharacterScreen`,
       `screens/TitleScreen`, `screens/map/MapPlan`, `ui/ChipIcon`, `ui/FlatRaccoon`,
       `ui/NightCity`, `ui/ReactionMark`, `ui/Wordmark`, `world/venue/KeeperFace`.
-- [ ] [25] Nine button families in `ui/`: `Button`, `IconButton`, `ChoiceButton`,
+- [x] [25] **Tested** (Lane 25, `tools/guards/identity.test.ts`, IDENTITY.md §2–§5): Nine button families in `ui/`: `Button`, `IconButton`, `ChoiceButton`,
       `HotKey`, `Chip`, `CoinChip`, `MenuRow`, `OptionTile`, `TabBar` (and `Toggle`).
       The ruling is one family: primary, secondary, ghost, icon, chip.
-- [ ] [25] Raw `<button>` styled locally, outside `ui/`, in 46 files. The most:
+- [x] [25] **Tested** (Lane 25, `tools/guards/identity.test.ts`, IDENTITY.md §2–§5): Raw `<button>` styled locally, outside `ui/`, in 46 files. The most:
       `screens/den/DenRows`, `hud/ActionPanel`, `auth/AccountCard` (4 each),
       `world/venue/CounterPanel`, `world/transit/DrivePrompt`, `hud/phone/Phone`,
       `hud/WayOut`, `hud/ActionPrompt` (3 each), then `world/hospital/MendVisit`,
@@ -536,27 +534,27 @@ parts, Lane 5 keeps the layouts.
       `FlatScreen`, `CharacterTestScreen`, `NetHud`, `ConnectionOverlay`, `Wallet`,
       `PhoneKey`, `NetSpeechLayer`, `PairChips`, `EventSheet`, `DoingCard`, `AuthField`.
       `WelcomeScreen`'s has no pressed state.
-- [ ] [25] Durations off the motion scale (`--dur-*` in `styles/tokens.css`):
+- [x] [25] **Tested** (Lane 25, `tools/guards/identity.test.ts`, IDENTITY.md §2–§5): Durations off the motion scale (`--dur-*` in `styles/tokens.css`):
       `screens/TitleScreen.module.css` 700 and 900 ms; `screens/BootScreen.module.css`
       760 ms (three times); `world/place/transition.module.css` 900 ms;
       `hud/hud.module.css` 497 1.6 s; `overlay/RotateCard.module.css` 3.2 s (twice);
       `screens/WelcomeScreen.module.css` 108 5.5 s with a bare `ease-in-out`;
       `screens/FriendsScreen.module.css` 76 and `screens/parts/itemGrid.module.css` 71
       `160ms ease`; `ui/Toast.module.css` 108 a 2600 ms fallback.
-- [ ] [25] `game/worldTags.module.css` 20 uses `--motion-quick`, a token that does not
+- [x] [25] **Tested** (Lane 25, `tools/guards/identity.test.ts`, IDENTITY.md §2–§5): `game/worldTags.module.css` 20 uses `--motion-quick`, a token that does not
       exist, so it always falls back to 160 ms.
-- [ ] [25] Stagger steps written as 40, 50 and 60 ms in nine files although
+- [x] [25] **Tested** (Lane 25, `tools/guards/identity.test.ts`, IDENTITY.md §2–§5): Stagger steps written as 40, 50 and 60 ms in nine files although
       `--stagger` (45 ms) exists: `ProfileScreen`, `HomeScreen`, `StatsScreen`,
       `WardrobeScreen`, `EventsScreen` (two), `journey`, `itemGrid`, `pockets`,
       `confrontation`.
-- [ ] [25] 119 `@keyframes` in 61 files, the same moves redrawn per file: `rise` 8
+- [x] [25] **Tested** (Lane 25, `tools/guards/identity.test.ts`, IDENTITY.md §2–§5): 119 `@keyframes` in 61 files, the same moves redrawn per file: `rise` 8
       times, `enter` 8, `fade` 6, `nudge` 5, `pop` 4, `slideIn`, `breathe` and `arrive`
       3 each, and `sink`, `scrimIn`, `popIn`, `lineIn`, `fadeIn`, `cardIn`, `bubbleIn`
       twice. One shared set of enters and exits would replace them.
-- [ ] [25] Two separate curtains for flow changes: `hud/Curtain.tsx` (title to flat)
+- [x] [25] **Tested** (Lane 25, `tools/guards/identity.test.ts`, IDENTITY.md §2–§5): Two separate curtains for flow changes: `hud/Curtain.tsx` (title to flat)
       and `world/place/PlaceTransition.tsx` (place to place). Phone, map, shop and the
       story stage each open with their own keyframes.
-- [ ] [25] Reduced motion is handled three ways: the token collapse in `tokens.css`,
+- [x] [25] **Tested** (Lane 25, `tools/guards/identity.test.ts`, IDENTITY.md §2–§5): Reduced motion is handled three ways: the token collapse in `tokens.css`,
       the `!important` overrides in `styles/global.css` 89 to 108, and local 1 ms
       overrides in `net/net.css`, `net/join.css` and `screens/transit/KerbScreen.module.css`.
 

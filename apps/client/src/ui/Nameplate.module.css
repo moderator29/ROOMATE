@@ -85,10 +85,3 @@
     max-height var(--dur-base) var(--ease),
     opacity var(--dur-base) var(--ease);
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .plate,
-  .doing {
-    transition: none;
-  }
-}

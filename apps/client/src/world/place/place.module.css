@@ -22,7 +22,7 @@
   justify-items: center;
   pointer-events: none;
   text-align: center;
-  animation: placeIn var(--dur-slow) var(--ease);
+  animation: global(id-drop-in) var(--dur-slow) var(--ease);
 }
 
 .panel {
@@ -48,22 +48,4 @@
   color: var(--c-cream-soft);
   font-family: var(--font-text);
   font-size: var(--t-small);
-}
-
-@keyframes placeIn {
-  from {
-    transform: translateY(-8px);
-    opacity: 0;
-  }
-
-  to {
-    transform: translateY(0);
-    opacity: 1;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .title {
-    animation: none;
-  }
 }

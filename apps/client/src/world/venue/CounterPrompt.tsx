@@ -43,11 +43,7 @@ export function CounterPrompt({
       }}
     >
       <span className={styles.icon}>
-        {open ? (
-          <ShoppingBasket size={20} strokeWidth={2.6} aria-hidden />
-        ) : (
-          <Clock size={20} strokeWidth={2.6} aria-hidden />
-        )}
+        {open ? <ShoppingBasket size={18} aria-hidden /> : <Clock size={18} aria-hidden />}
       </span>
       <span className={styles.text}>
         <span>{venue.name}</span>

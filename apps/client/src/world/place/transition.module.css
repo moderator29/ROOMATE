@@ -9,16 +9,12 @@
  */
 
 .scrim {
+  composes: veil hold from '../../ui/flowVeil.module.css';
   position: absolute;
-  inset: 0;
   z-index: 20;
   display: grid;
   place-items: center;
-  background: var(--c-night-deep);
-  animation:
-    crossIn var(--dur-base) var(--ease) both,
-    crossOut var(--dur-base) var(--ease) forwards;
-  animation-delay: 0ms, var(--hold);
+  pointer-events: auto;
 }
 
 .card {
@@ -56,7 +52,7 @@
 .arrow {
   display: grid;
   place-items: center;
-  animation: nudge 900ms var(--ease-io) infinite;
+  animation: nudge var(--dur-pulse) var(--ease-io) infinite;
 }
 
 /* How far through the wait we are, so nothing stands still with no sign. */
@@ -74,24 +70,6 @@
   background: var(--c-gold);
   animation: fill linear forwards;
   animation-duration: var(--hold);
-}
-
-@keyframes crossIn {
-  from {
-    opacity: 0;
-    transform: translateY(14px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes crossOut {
-  to {
-    opacity: 0;
-  }
 }
 
 @keyframes fill {
@@ -112,18 +90,5 @@
 
   50% {
     transform: translateY(2px);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .scrim {
-    animation:
-      crossIn 1ms linear both,
-      crossOut 1ms linear forwards;
-    animation-delay: 0ms, var(--hold);
-  }
-
-  .arrow {
-    animation: none;
   }
 }

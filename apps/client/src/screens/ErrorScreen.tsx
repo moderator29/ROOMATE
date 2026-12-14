@@ -17,19 +17,19 @@ const COPY: Record<ErrorKind, Copy> = {
   roomNotFound: {
     title: t('error.roomNotFound.title'),
     line: t('error.roomNotFound.line'),
-    icon: <DoorClosed size={38} strokeWidth={2.2} />,
+    icon: <DoorClosed size={40} />,
     retry: t('error.action.retry'),
   },
   roomFull: {
     title: t('error.roomFull.title'),
     line: t('error.roomFull.line'),
-    icon: <Users size={38} strokeWidth={2.2} />,
+    icon: <Users size={40} />,
     retry: t('error.action.retry'),
   },
   offline: {
     title: t('error.offline.title'),
     line: t('error.offline.line'),
-    icon: <PlugZap size={38} strokeWidth={2.2} />,
+    icon: <PlugZap size={40} />,
     retry: t('error.action.reconnect'),
   },
 };

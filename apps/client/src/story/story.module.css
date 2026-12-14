@@ -15,24 +15,7 @@
   border-radius: var(--radius-key);
   background: var(--id-glass);
   box-shadow: var(--id-shadow);
-  animation: storyIn var(--dur-base) var(--ease);
-}
-
-@keyframes storyIn {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .chip {
-    animation: none;
-  }
+  animation: global(id-rise-in) var(--dur-base) var(--ease);
 }
 
 .head {

@@ -149,7 +149,7 @@
   gap: var(--s-2);
   margin-top: var(--s-2);
   padding: var(--s-3);
-  animation: counterOpen var(--dur-base) var(--ease);
+  animation: global(id-drop-in) var(--dur-base) var(--ease);
 }
 
 .compare {
@@ -218,27 +218,9 @@
   text-align: center;
 }
 
-@keyframes counterOpen {
-  from {
-    transform: translateY(-6px);
-    opacity: 0;
-  }
-
-  to {
-    transform: translateY(0);
-    opacity: 1;
-  }
-}
-
 /* The room a tablet and a desktop buy: a taller shelf, nothing rearranged. */
 @media (min-width: 768px) {
   .stock {
     max-height: 52vh;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .chosen {
-    animation: none;
   }
 }

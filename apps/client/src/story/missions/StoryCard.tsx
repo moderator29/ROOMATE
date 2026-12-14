@@ -88,7 +88,7 @@ export function StoryCard({ onOpen }: StoryCardProps): React.JSX.Element | null 
         data-step={String(story.active?.step ?? 0)}
       >
         <span className={styles.ring} aria-hidden="true">
-          <BookOpen size={15} strokeWidth={2.6} />
+          <BookOpen size={14} />
         </span>
         <span className={styles.words}>
           <span className={styles.kicker}>{active.title}</span>
@@ -120,7 +120,7 @@ export function StoryCard({ onOpen }: StoryCardProps): React.JSX.Element | null 
       >
         {/* The one gold key on the pill: the ring itself is the Play. */}
         <span className={cx(styles.ring, styles.ringPlay)} aria-hidden="true">
-          <Play size={15} strokeWidth={3} fill="currentColor" />
+          <Play size={14} fill="currentColor" />
         </span>
         <span className={styles.words}>
           <span className={styles.kicker}>{storyLine('chapter', { number: offered.chapter })}</span>
@@ -136,7 +136,7 @@ export function StoryCard({ onOpen }: StoryCardProps): React.JSX.Element | null 
   return (
     <div className={cx(styles.card, styles.cardWaiting)} data-testid="story-waiting" role="status">
       <span className={styles.ring} aria-hidden="true">
-        <Moon size={15} strokeWidth={2.6} />
+        <Moon size={14} />
       </span>
       <span className={styles.words}>
         <span className={styles.kicker}>{waiting.title}</span>

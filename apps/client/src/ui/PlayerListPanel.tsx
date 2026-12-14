@@ -105,7 +105,7 @@ export function PlayerListPanel({
             </span>
             {player.host ? (
               <span className={styles.crown} aria-label={t('kit.players.host')}>
-                <Crown size={16} strokeWidth={2.6} />
+                <Crown size={14} />
               </span>
             ) : (
               <span />

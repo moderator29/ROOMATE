@@ -19,11 +19,11 @@
   padding: calc(var(--s-3) + var(--safe-top)) calc(var(--s-4) + var(--safe-right))
     calc(var(--s-3) + var(--safe-bottom)) calc(var(--s-4) + var(--safe-left));
   background: var(--c-overlay);
-  animation: scrimIn var(--dur-base) var(--ease);
+  animation: global(id-fade-in) var(--dur-base) var(--ease);
 }
 
 .scrimOut {
-  animation: scrimIn var(--dur-fast) var(--ease-in) reverse forwards;
+  animation: global(id-fade-in) var(--dur-fast) var(--ease-in) reverse forwards;
 }
 
 .card {
@@ -37,11 +37,11 @@
   padding: var(--s-4);
   overflow-y: auto;
   outline: none;
-  animation: cardIn var(--dur-base) var(--ease-back);
+  animation: global(id-rise-in) var(--dur-base) var(--ease-back);
 }
 
 .cardOut {
-  animation: cardIn var(--dur-fast) var(--ease-in) reverse forwards;
+  animation: global(id-rise-in) var(--dur-fast) var(--ease-in) reverse forwards;
 }
 
 .aside {
@@ -304,17 +304,4 @@
   color: var(--c-night-deep);
   background: var(--c-gold);
   border-radius: var(--radius-pill);
-}
-
-@keyframes scrimIn {
-  from {
-    opacity: 0;
-  }
-}
-
-@keyframes cardIn {
-  from {
-    opacity: 0;
-    transform: translateY(10px) scale(0.98);
-  }
 }

@@ -39,7 +39,7 @@ export function PhoneKey(): React.JSX.Element {
       }}
       data-testid="phone-key"
     >
-      <Smartphone size={20} strokeWidth={2.4} aria-hidden />
+      <Smartphone size={18} aria-hidden />
       {unread > 0 ? (
         <span className={own.keyMark} data-testid="phone-key-unread" aria-hidden>
           {unread}

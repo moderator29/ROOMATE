@@ -68,17 +68,17 @@ const TABS: readonly {
   {
     id: 'stock',
     label: larderText('larder.tab.stock'),
-    icon: <Archive size={18} strokeWidth={2.6} />,
+    icon: <Archive size={18} />,
   },
   {
     id: 'cook',
     label: larderText('larder.tab.cook'),
-    icon: <ChefHat size={18} strokeWidth={2.6} />,
+    icon: <ChefHat size={18} />,
   },
   {
     id: 'list',
     label: larderText('larder.tab.list'),
-    icon: <ListChecks size={18} strokeWidth={2.6} />,
+    icon: <ListChecks size={18} />,
   },
 ];
 
@@ -200,7 +200,7 @@ export function LarderScreen(): React.JSX.Element {
         <Panel tone="gold" testId="larder-spoiled">
           <div className={styles.alert}>
             <span className={styles.alertIcon} aria-hidden="true">
-              <TriangleAlert size={22} strokeWidth={2.6} />
+              <TriangleAlert size={22} />
             </span>
             <div>
               <h3 className={styles.recipeName}>{larderText('larder.spoiled.heading')}</h3>
@@ -260,7 +260,7 @@ export function LarderScreen(): React.JSX.Element {
                 {bag.map((line) => (
                   <li key={line.id} className={styles.row}>
                     <span className={styles.rowIcon} aria-hidden="true">
-                      <ShoppingBasket size={20} strokeWidth={2.4} />
+                      <ShoppingBasket size={18} />
                     </span>
                     <span className={styles.rowBody}>
                       <span className={styles.rowName}>{kitchenName(line.itemId)}</span>
@@ -350,7 +350,7 @@ export function LarderScreen(): React.JSX.Element {
 
           {stock.length === 0 && bag.length === 0 ? (
             <EmptyState
-              icon={<Refrigerator size={40} strokeWidth={2.2} />}
+              icon={<Refrigerator size={40} />}
               title={larderText('larder.stock.empty.title')}
               line={larderText('larder.stock.empty.line')}
               action={

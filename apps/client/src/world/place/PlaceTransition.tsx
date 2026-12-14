@@ -15,14 +15,12 @@
 import { useEffect } from 'react';
 import { ArrowDown, ArrowUp, Footprints } from '../../ui/icons/index.ts';
 import { playSound } from '../../audio/index.ts';
+import { motionMs } from '../../ui/motion.ts';
 import { usePlace } from './placeStore.ts';
 import styles from './transition.module.css';
 
 /** Below this, a crossing is a wipe with nothing written on it. */
 const WORDS_ABOVE_SECONDS = 0.8;
-
-/** The fade either side of the hold, in milliseconds. Matches `--dur-base`. */
-const FADE_MS = 220;
 
 export function PlaceTransition(): React.JSX.Element | null {
   const crossing = usePlace((s) => s.crossing);
@@ -38,7 +36,7 @@ export function PlaceTransition(): React.JSX.Element | null {
       () => {
         settle();
       },
-      crossing.seconds * 1000 + FADE_MS * 2,
+      crossing.seconds * 1000 + motionMs('--motion-enter') + motionMs('--motion-exit'),
     );
     return () => {
       window.clearTimeout(timer);
@@ -65,17 +63,13 @@ export function PlaceTransition(): React.JSX.Element | null {
           {crossing.note === null ? null : crossing.kind === 'lift' ? (
             <span className={styles.plate}>
               <span className={styles.arrow}>
-                {down ? (
-                  <ArrowDown size={18} strokeWidth={3} aria-hidden />
-                ) : (
-                  <ArrowUp size={18} strokeWidth={3} aria-hidden />
-                )}
+                {down ? <ArrowDown size={18} aria-hidden /> : <ArrowUp size={18} aria-hidden />}
               </span>
               {crossing.note}
             </span>
           ) : (
             <span className={styles.plate}>
-              <Footprints size={18} strokeWidth={3} aria-hidden />
+              <Footprints size={18} aria-hidden />
               {crossing.note}
             </span>
           )}

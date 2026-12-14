@@ -57,11 +57,11 @@ export interface ActionPanelProps {
 
 /** One icon per kind of thing, so a roommate never reads as a cupboard. */
 const KIND_ICON: Readonly<Record<InteractionKind, React.JSX.Element>> = {
-  object: <Hand size={20} strokeWidth={2.6} aria-hidden />,
-  character: <UserRound size={20} strokeWidth={2.6} aria-hidden />,
-  portal: <DoorOpen size={20} strokeWidth={2.6} aria-hidden />,
-  venue: <Store size={20} strokeWidth={2.6} aria-hidden />,
-  vehicle: <Car size={20} strokeWidth={2.6} aria-hidden />,
+  object: <Hand size={18} aria-hidden />,
+  character: <UserRound size={18} aria-hidden />,
+  portal: <DoorOpen size={18} aria-hidden />,
+  venue: <Store size={18} aria-hidden />,
+  vehicle: <Car size={18} aria-hidden />,
 };
 
 /**
@@ -131,7 +131,7 @@ function Row({
             onStop();
           }}
         >
-          <X size={16} aria-hidden />
+          <X size={14} aria-hidden />
           <span>{t('hud.action.stop')}</span>
         </button>
       </div>
@@ -171,7 +171,7 @@ function Row({
         }}
       >
         <span className={cx(styles.tile, lead ? styles.leadTile : undefined)}>
-          {row.walk ? <Footprints size={20} strokeWidth={2.6} aria-hidden /> : KIND_ICON[row.kind]}
+          {row.walk ? <Footprints size={18} aria-hidden /> : KIND_ICON[row.kind]}
         </span>
         <span className={styles.text}>
           <span className={styles.label}>{row.label}</span>
@@ -266,7 +266,7 @@ export function ActionPanel({ game }: ActionPanelProps): React.JSX.Element | nul
                         aria-label={PANEL_COPY.more}
                         onClick={openMore}
                       >
-                        <MoreHorizontal size={20} strokeWidth={2.6} aria-hidden />
+                        <MoreHorizontal size={18} aria-hidden />
                         <span className={styles.moreCount}>{plan.more.length}</span>
                       </button>
                     ),
@@ -284,7 +284,7 @@ export function ActionPanel({ game }: ActionPanelProps): React.JSX.Element | nul
             onClick={openMore}
           >
             <span className={styles.tile}>
-              <MoreHorizontal size={20} strokeWidth={2.6} aria-hidden />
+              <MoreHorizontal size={18} aria-hidden />
             </span>
             <span className={styles.text}>
               <span className={styles.label}>{PANEL_COPY.more}</span>

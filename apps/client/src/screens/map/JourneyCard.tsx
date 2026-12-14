@@ -42,7 +42,7 @@ export function JourneyCard({ journey, placeName, fromName }: JourneyCardProps):
       {fromName === '' ? null : (
         <p className={styles.journeyEnds} data-testid="journey-ends">
           <span>{fromName}</span>
-          <MoveRight size={16} strokeWidth={2.6} aria-hidden="true" />
+          <MoveRight size={14} aria-hidden="true" />
           <span className={styles.journeyTo}>{placeName}</span>
         </p>
       )}
@@ -50,7 +50,7 @@ export function JourneyCard({ journey, placeName, fromName }: JourneyCardProps):
         label={riding}
         value={view.progress}
         tone="gold"
-        icon={<MapPinned size={16} strokeWidth={2.6} />}
+        icon={<MapPinned size={14} />}
         testId="journey-progress"
       />
       <p className={styles.journeyLeft} data-testid="journey-left">
@@ -84,13 +84,13 @@ export function ArrivalCard({ arrival, onWalkIn, onStay }: ArrivalCardProps): Re
       >
         <li className={styles.receiptRow}>
           <span className={styles.receiptIcon} aria-hidden="true">
-            <Clock size={16} strokeWidth={2.6} />
+            <Clock size={14} />
           </span>
           <span>{t('travel.arrived.took', { minutes: minutesLabel(arrival.minutes) })}</span>
         </li>
         <li className={styles.receiptRow} data-testid="arrival-fare">
           <span className={styles.receiptIcon} aria-hidden="true">
-            <Coins size={16} strokeWidth={2.6} />
+            <Coins size={14} />
           </span>
           <span>
             {arrival.coins === 0
@@ -100,7 +100,7 @@ export function ArrivalCard({ arrival, onWalkIn, onStay }: ArrivalCardProps): Re
         </li>
         <li className={styles.receiptRow} data-testid="arrival-clock">
           <span className={styles.receiptIcon} aria-hidden="true">
-            <CalendarDays size={16} strokeWidth={2.6} />
+            <CalendarDays size={14} />
           </span>
           <span>
             {t('travel.arrived.time', {
@@ -124,7 +124,7 @@ export function ArrivalCard({ arrival, onWalkIn, onStay }: ArrivalCardProps): Re
           data-discovery-txn={String(arrival.discovery.txnId)}
         >
           <span className={styles.discoveryIcon} aria-hidden="true">
-            <Sparkles size={16} strokeWidth={2.6} />
+            <Sparkles size={14} />
           </span>
           <span>
             {t('discovery.paid', { coins: formatCoinsFull(arrival.discovery.amountMinor) })}
@@ -132,11 +132,7 @@ export function ArrivalCard({ arrival, onWalkIn, onStay }: ArrivalCardProps): Re
         </p>
       )}
       <div className={styles.arrivalActions}>
-        <Button
-          icon={<House size={18} strokeWidth={2.6} />}
-          onClick={onWalkIn}
-          testId="arrival-walkin"
-        >
+        <Button icon={<House size={18} />} onClick={onWalkIn} testId="arrival-walkin">
           {t('travel.arrived.walkin')}
         </Button>
         <Button variant="ghost" onClick={onStay} testId="arrival-stay">

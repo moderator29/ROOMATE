@@ -53,7 +53,7 @@ export function LiveRings({ selfAt }: LiveRingsProps): React.JSX.Element | null 
         aria-hidden="true"
       >
         <span className={cx(styles.ring, live && styles.ringLive)}>
-          <Mic size={14} strokeWidth={2.6} />
+          <Mic size={14} />
         </span>
       </div>
     </div>

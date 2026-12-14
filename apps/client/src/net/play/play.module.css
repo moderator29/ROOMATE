@@ -30,7 +30,7 @@
   /* The left quarter is the HUD's; the middle half of the screen is the game. */
   max-width: calc(25vw - var(--s-3));
   overflow: hidden;
-  animation: barIn var(--dur-base) var(--ease);
+  animation: global(id-slide-in-left) var(--dur-base) var(--ease);
 }
 
 /* Taller screens put the quest card at the bottom: sit under the strip. */
@@ -75,7 +75,7 @@
   justify-content: flex-end;
   gap: var(--s-2);
   width: calc(var(--touch-min) * 2 + var(--s-2));
-  animation: barIn var(--dur-base) var(--ease);
+  animation: global(id-slide-in-left) var(--dur-base) var(--ease);
 }
 
 /*
@@ -217,17 +217,6 @@
   margin: 0;
   font-size: var(--t-small);
   color: var(--c-coral-deep);
-}
-
-@keyframes barIn {
-  from {
-    opacity: 0;
-    transform: translateX(-12px);
-  }
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
 }
 
 @keyframes pulse {

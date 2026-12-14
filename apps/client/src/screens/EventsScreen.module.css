@@ -86,8 +86,8 @@
   align-items: center;
   gap: var(--s-1) var(--s-3);
   padding: var(--s-3);
-  animation: enter var(--dur-base) var(--ease) backwards;
-  animation-delay: calc(var(--i) * 50ms);
+  animation: global(id-rise-in) var(--dur-base) var(--ease) backwards;
+  animation-delay: calc(var(--i) * var(--stagger));
 }
 
 .questIcon {
@@ -129,8 +129,8 @@
   border: var(--outline-w) solid var(--c-night-line);
   border-radius: var(--radius-m);
   background: color-mix(in srgb, var(--c-scrim) 35%, transparent);
-  animation: enter var(--dur-base) var(--ease) backwards;
-  animation-delay: calc(var(--i) * 40ms);
+  animation: global(id-rise-in) var(--dur-base) var(--ease) backwards;
+  animation-delay: calc(var(--i) * var(--stagger));
 }
 
 .logGrade {
@@ -172,18 +172,6 @@
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     align-items: start;
-  }
-}
-
-@keyframes enter {
-  from {
-    transform: translateY(10px);
-    opacity: 0;
-  }
-
-  to {
-    transform: translateY(0);
-    opacity: 1;
   }
 }
 

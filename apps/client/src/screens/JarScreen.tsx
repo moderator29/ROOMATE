@@ -47,25 +47,25 @@ const ACTIONS: readonly JarAction[] = [
   {
     route: 'send',
     label: t('jar.action.send'),
-    icon: <Send size={22} strokeWidth={2.6} />,
+    icon: <Send size={22} />,
     lead: true,
   },
   {
     route: 'ask',
     label: t('jar.action.ask'),
-    icon: <HandCoins size={22} strokeWidth={2.6} />,
+    icon: <HandCoins size={22} />,
     lead: false,
   },
   {
     route: 'stash',
     label: t('jar.action.stash'),
-    icon: <PiggyBank size={22} strokeWidth={2.6} />,
+    icon: <PiggyBank size={22} />,
     lead: false,
   },
   {
     route: 'trail',
     label: t('jar.action.trail'),
-    icon: <ArrowDownUp size={22} strokeWidth={2.6} />,
+    icon: <ArrowDownUp size={22} />,
     lead: false,
   },
 ];
@@ -165,7 +165,7 @@ export function JarScreen(): React.JSX.Element {
             <Button
               variant="secondary"
               size="s"
-              icon={<Target size={18} strokeWidth={2.6} />}
+              icon={<Target size={18} />}
               onClick={() => {
                 go('stash');
               }}
@@ -254,7 +254,7 @@ export function JarScreen(): React.JSX.Element {
         data-testid="jar-papers"
       >
         <span className={styles.papersIcon} aria-hidden="true">
-          <FileText size={22} strokeWidth={2.6} />
+          <FileText size={22} />
         </span>
         <span className={styles.papersTitle}>{t('jar.papers.heading')}</span>
         <span className={styles.papersNote}>{papersNote(papers, soon, gone, at.day)}</span>

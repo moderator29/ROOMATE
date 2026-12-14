@@ -19,8 +19,8 @@
   border: var(--outline-w) solid var(--c-night-line);
   border-radius: var(--radius-m);
   background: color-mix(in srgb, var(--c-scrim) 35%, transparent);
-  animation: pocketIn var(--dur-base) var(--ease) backwards;
-  animation-delay: calc(var(--i) * 40ms);
+  animation: global(id-rise-in) var(--dur-base) var(--ease) backwards;
+  animation-delay: calc(var(--i) * var(--stagger));
 }
 
 .art {
@@ -70,16 +70,4 @@
   font-size: var(--t-small);
   color: var(--c-cream-soft);
   line-height: var(--lh-body);
-}
-
-@keyframes pocketIn {
-  from {
-    transform: translateY(8px);
-    opacity: 0;
-  }
-
-  to {
-    transform: translateY(0);
-    opacity: 1;
-  }
 }

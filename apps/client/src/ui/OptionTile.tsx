@@ -71,12 +71,12 @@ export function OptionTile({
       {note === undefined || compact ? null : <span className={styles.note}>{note}</span>}
       {selected ? (
         <span className={styles.tick} aria-hidden="true">
-          <Check size={compact ? 11 : 14} strokeWidth={3.4} />
+          <Check size={compact ? 11 : 14} />
         </span>
       ) : null}
       {locked ? (
         <span className={styles.lock} aria-label={t('kit.tile.locked')}>
-          <Lock size={14} strokeWidth={3} />
+          <Lock size={14} />
         </span>
       ) : null}
     </button>

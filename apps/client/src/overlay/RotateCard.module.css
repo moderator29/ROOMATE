@@ -20,7 +20,7 @@
   background: var(--c-night-deep);
   color: var(--c-cream);
   text-align: center;
-  animation: fade var(--dur-slow) var(--ease);
+  animation: global(id-fade-in) var(--dur-slow) var(--ease);
 }
 
 /* The one warm thing on a dark screen, so the eye lands in the middle. */
@@ -55,7 +55,7 @@
   width: 96px;
   height: 160px;
   transform-origin: 50% 50%;
-  animation: tip 3.2s var(--ease-io) infinite;
+  animation: tip var(--dur-demo) var(--ease-io) infinite;
   filter: drop-shadow(0 12px 20px color-mix(in srgb, var(--c-scrim) 65%, transparent));
 }
 
@@ -69,7 +69,7 @@
   height: var(--touch-min);
   transform: translateY(-50%);
   color: var(--c-gold);
-  animation: nudge 3.2s var(--ease-io) infinite;
+  animation: nudge var(--dur-demo) var(--ease-io) infinite;
 }
 
 .title {
@@ -100,12 +100,6 @@
 .hint {
   font-size: var(--t-small);
   color: var(--c-cream-soft);
-}
-
-@keyframes fade {
-  from {
-    opacity: 0;
-  }
 }
 
 @keyframes tip {

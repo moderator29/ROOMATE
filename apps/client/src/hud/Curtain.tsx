@@ -26,10 +26,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { HUD_CURTAIN } from '@roomate/content';
-import { prefersReducedMotion } from '../ui/index.ts';
+import { motionMs } from '../ui/motion.ts';
 import styles from './hud.module.css';
 
-const { minMs: MIN_MS, maxMs: MAX_MS, liftMs: LIFT_MS } = HUD_CURTAIN;
+const { minMs: MIN_MS, maxMs: MAX_MS } = HUD_CURTAIN;
 
 function canvasPresent(): boolean {
   return document.querySelector('canvas') !== null;
@@ -53,7 +53,7 @@ export function Curtain(): React.JSX.Element | null {
       setLifting(true);
       timer = window.setTimeout(() => {
         setUp(false);
-      }, LIFT_MS);
+      }, motionMs('--motion-reveal'));
     };
 
     const look = (): void => {
@@ -77,7 +77,6 @@ export function Curtain(): React.JSX.Element | null {
   return createPortal(
     <div
       className={lifting ? `${styles.curtain} ${styles.curtainLifting}` : styles.curtain}
-      style={prefersReducedMotion() ? { transition: 'none' } : undefined}
       aria-hidden="true"
       data-testid="flat-curtain"
     />,

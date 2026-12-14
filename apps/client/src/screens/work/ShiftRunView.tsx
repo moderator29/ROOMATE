@@ -71,7 +71,7 @@ export function ShiftRunView({ run }: ShiftRunViewProps): React.JSX.Element {
           ) : (
             <div className={styles.replyBox}>
               <p className={styles.reply} data-testid="beat-reply">
-                <Hammer size={18} strokeWidth={2.4} aria-hidden />
+                <Hammer size={18} aria-hidden />
                 {run.reply}
               </p>
               <Button

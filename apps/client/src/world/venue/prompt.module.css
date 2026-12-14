@@ -8,7 +8,7 @@
  */
 
 .prompt {
-  composes: control primary from '../../ui/family.module.css';
+  composes: control from '../../ui/family.module.css';
   position: absolute;
   right: calc(var(--safe-right) + var(--s-4) + var(--bar-key) + var(--s-2));
   bottom: calc(var(--safe-bottom) + var(--s-4) + var(--lip-h));
@@ -20,7 +20,7 @@
   padding: var(--s-2) var(--s-4);
   font-size: var(--t-body);
   text-align: left;
-  animation: counterRise var(--dur-base) var(--ease) backwards;
+  animation: global(id-rise-in) var(--dur-base) var(--ease) backwards;
 }
 
 /* A shut counter is not gold. It is quiet, and it carries the hour. */
@@ -58,26 +58,8 @@
   opacity: 0.78;
 }
 
-@keyframes counterRise {
-  from {
-    transform: translateY(10px);
-    opacity: 0;
-  }
-
-  to {
-    transform: translateY(0);
-    opacity: 1;
-  }
-}
-
 @media (min-width: 768px) {
   .prompt {
     max-width: 320px;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .prompt {
-    animation: none;
   }
 }

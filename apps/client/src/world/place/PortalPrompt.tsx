@@ -15,15 +15,16 @@ import { cx } from '../../ui/cx.ts';
 import { usePlace } from './placeStore.ts';
 import type { PortalInReach } from './usePortals.ts';
 import styles from './portals.module.css';
+import { vars } from '../../ui/style.ts';
 
 const ICON: Readonly<Record<PortalKind, React.JSX.Element>> = {
-  door: <DoorOpen size={20} strokeWidth={2.6} aria-hidden />,
-  street: <DoorOpen size={20} strokeWidth={2.6} aria-hidden />,
-  stair: <Footprints size={20} strokeWidth={2.6} aria-hidden />,
-  lift: <MoveVertical size={20} strokeWidth={2.6} aria-hidden />,
+  door: <DoorOpen size={18} aria-hidden />,
+  street: <DoorOpen size={18} aria-hidden />,
+  stair: <Footprints size={18} aria-hidden />,
+  lift: <MoveVertical size={18} aria-hidden />,
 };
 
-const SHUT = <DoorClosed size={20} strokeWidth={2.6} aria-hidden />;
+const SHUT = <DoorClosed size={18} aria-hidden />;
 
 export interface PortalPromptProps {
   readonly portals: readonly PortalInReach[];
@@ -85,7 +86,7 @@ export function PortalPrompt({
             key={portal.id}
             type="button"
             className={cx(styles.portal, portal.to === null ? styles.shut : undefined)}
-            style={{ animationDelay: `${String(index * 50)}ms` }}
+            style={vars({ '--i': String(index) })}
             disabled={crossing !== null}
             data-testid={`portal-${portal.id}`}
             onClick={() => {

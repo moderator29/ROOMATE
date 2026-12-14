@@ -30,17 +30,17 @@ import { vars } from '../../ui/index.ts';
 import styles from './map.module.css';
 
 const GLYPH: Readonly<Record<string, React.JSX.Element>> = {
-  home: <House size={18} strokeWidth={2.4} />,
-  food: <ShoppingBasket size={18} strokeWidth={2.4} />,
-  goods: <Store size={18} strokeWidth={2.4} />,
-  clothes: <Shirt size={18} strokeWidth={2.4} />,
-  tools: <Hammer size={18} strokeWidth={2.4} />,
-  homeware: <Sofa size={18} strokeWidth={2.4} />,
-  wheels: <Car size={18} strokeWidth={2.4} />,
-  care: <HeartPulse size={18} strokeWidth={2.4} />,
-  night: <Music size={18} strokeWidth={2.4} />,
-  green: <Trees size={18} strokeWidth={2.4} />,
-  area: <MapGlyph size={18} strokeWidth={2.4} />,
+  home: <House size={18} />,
+  food: <ShoppingBasket size={18} />,
+  goods: <Store size={18} />,
+  clothes: <Shirt size={18} />,
+  tools: <Hammer size={18} />,
+  homeware: <Sofa size={18} />,
+  wheels: <Car size={18} />,
+  care: <HeartPulse size={18} />,
+  night: <Music size={18} />,
+  green: <Trees size={18} />,
+  area: <MapGlyph size={18} />,
 };
 
 export interface PlaceMarkProps {

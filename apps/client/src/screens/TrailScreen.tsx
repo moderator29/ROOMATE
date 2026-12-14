@@ -166,7 +166,7 @@ export function TrailScreen(): React.JSX.Element {
         found.length === 0 ? (
           <Panel>
             <EmptyState
-              icon={<Search size={40} strokeWidth={2} />}
+              icon={<Search size={40} />}
               title={t('trail.search.none.title')}
               line={t('trail.search.none.line')}
               testId="trail-search-empty"
@@ -190,7 +190,7 @@ export function TrailScreen(): React.JSX.Element {
       ) : days.length === 0 ? (
         <Panel>
           <EmptyState
-            icon={<ArrowDownUp size={40} strokeWidth={2} />}
+            icon={<ArrowDownUp size={40} />}
             title={t('trail.none.title')}
             line={t('trail.none.line')}
             testId="trail-empty"

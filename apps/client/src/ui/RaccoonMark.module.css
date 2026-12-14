@@ -36,9 +36,3 @@
 .shown {
   opacity: 1;
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .portrait {
-    transition: none;
-  }
-}

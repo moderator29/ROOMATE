@@ -56,8 +56,8 @@
   fill: var(--c-night-lift);
   stroke: var(--c-night-edge);
   transition:
-    fill 160ms ease-in-out,
-    stroke 160ms ease-in-out;
+    fill var(--motion-state) var(--ease-standard),
+    stroke var(--motion-state) var(--ease-standard);
 }
 
 .planPlace:focus-visible .planRect,
@@ -196,8 +196,8 @@
   fill: var(--c-ink);
   stroke: var(--c-cream);
   transition:
-    fill 160ms ease-in-out,
-    stroke 160ms ease-in-out;
+    fill var(--motion-state) var(--ease-standard),
+    stroke var(--motion-state) var(--ease-standard);
 }
 
 .planPinHere {

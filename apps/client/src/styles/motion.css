@@ -1,0 +1,115 @@
+/*
+ * The shared enters and exits (docs/design/IDENTITY.md §4).
+ *
+ * One set of moves for the whole client, so a card, a row, a sheet and a
+ * toast arrive the same way everywhere. A module stylesheet names them with
+ * `global(...)`, and takes its timing from the motion tokens:
+ *
+ *   animation: global(id-rise-in) var(--motion-enter) var(--ease-enter) both;
+ *
+ * Enters end where the element rests; exits start there. An exit is the
+ * enter's mirror, so `reverse` is never needed. Anything a place does that
+ * is not on this list (a wheel turning, a coin flipping) keeps its own
+ * keyframes beside it, and `tools/guards/identity.test.ts` stops a module
+ * redrawing one of these.
+ */
+
+@keyframes id-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes id-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes id-rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@keyframes id-sink-out {
+  to {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@keyframes id-drop-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+
+@keyframes id-lift-out {
+  to {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+
+@keyframes id-pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+}
+
+@keyframes id-pop-out {
+  to {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+}
+
+@keyframes id-slide-in-right {
+  from {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+}
+
+@keyframes id-slide-in-left {
+  from {
+    opacity: 0;
+    transform: translateX(-16px);
+  }
+}
+
+@keyframes id-slide-out-right {
+  to {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+}
+
+@keyframes id-slide-out-left {
+  to {
+    opacity: 0;
+    transform: translateX(-16px);
+  }
+}
+
+/* The veil's crossing: up, held while the screens swap under it, down. */
+@keyframes id-veil-cross {
+  0% {
+    opacity: 0;
+    animation-timing-function: var(--ease-standard);
+  }
+
+  42%,
+  52% {
+    opacity: 1;
+    animation-timing-function: var(--ease-standard);
+  }
+
+  100% {
+    opacity: 0;
+  }
+}

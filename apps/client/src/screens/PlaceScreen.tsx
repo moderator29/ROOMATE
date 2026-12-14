@@ -194,7 +194,7 @@ export function PlaceScreen(): React.JSX.Element {
           <div className={styles.foot}>
             <div className={styles.nudges} role="group" aria-label={t('place.plan')}>
               <IconButton
-                icon={<ArrowLeft size={20} strokeWidth={2.6} />}
+                icon={<ArrowLeft size={18} />}
                 label={t('place.nudge.left')}
                 disabled={chosen === null}
                 onClick={() => {
@@ -203,7 +203,7 @@ export function PlaceScreen(): React.JSX.Element {
                 testId="place-nudge-left"
               />
               <IconButton
-                icon={<ArrowUp size={20} strokeWidth={2.6} />}
+                icon={<ArrowUp size={18} />}
                 label={t('place.nudge.up')}
                 disabled={chosen === null}
                 onClick={() => {
@@ -212,7 +212,7 @@ export function PlaceScreen(): React.JSX.Element {
                 testId="place-nudge-up"
               />
               <IconButton
-                icon={<ArrowDown size={20} strokeWidth={2.6} />}
+                icon={<ArrowDown size={18} />}
                 label={t('place.nudge.down')}
                 disabled={chosen === null}
                 onClick={() => {
@@ -221,7 +221,7 @@ export function PlaceScreen(): React.JSX.Element {
                 testId="place-nudge-down"
               />
               <IconButton
-                icon={<ArrowRight size={20} strokeWidth={2.6} />}
+                icon={<ArrowRight size={18} />}
                 label={t('place.nudge.right')}
                 disabled={chosen === null}
                 onClick={() => {
@@ -251,7 +251,7 @@ export function PlaceScreen(): React.JSX.Element {
 
             <Button
               block
-              icon={<Check size={18} strokeWidth={2.6} />}
+              icon={<Check size={18} />}
               disabled={chosen === null || holding === undefined}
               onClick={() => {
                 if (holding === undefined || chosen === null) return;
@@ -277,7 +277,7 @@ export function PlaceScreen(): React.JSX.Element {
         <Panel title={t('place.heading')} fill>
           <div className={styles.centre}>
             <EmptyState
-              icon={<Sofa size={40} strokeWidth={2} />}
+              icon={<Sofa size={40} />}
               title={t('place.empty.title')}
               line={t('place.empty.line')}
               action={
@@ -391,7 +391,7 @@ export function PlaceScreen(): React.JSX.Element {
             <div className={styles.actions}>
               <Button
                 variant="secondary"
-                icon={<RotateCw size={18} strokeWidth={2.6} />}
+                icon={<RotateCw size={18} />}
                 disabled={holding === undefined || !canTurn(holding.itemId)}
                 onClick={() => {
                   setTurn((was) => (was + 90) % 360);
@@ -403,7 +403,7 @@ export function PlaceScreen(): React.JSX.Element {
               </Button>
               <Button
                 variant="secondary"
-                icon={<Hand size={18} strokeWidth={2.6} />}
+                icon={<Hand size={18} />}
                 disabled={holding === undefined || !holding.standing}
                 onClick={() => {
                   if (holding === undefined) return;

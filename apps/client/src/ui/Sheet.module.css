@@ -3,7 +3,7 @@
   inset: 0;
   z-index: 40;
   background: var(--c-overlay);
-  animation: fade var(--dur-base) var(--ease);
+  animation: global(id-fade-in) var(--dur-base) var(--ease);
 }
 
 .panel {
@@ -94,12 +94,6 @@
   -webkit-overflow-scrolling: touch;
 }
 
-@keyframes fade {
-  from {
-    opacity: 0;
-  }
-}
-
 @keyframes riseIn {
   from {
     transform: translateY(16%);
@@ -135,7 +129,7 @@
 }
 
 .scrimOut {
-  animation: fade var(--dur-base) var(--ease-in) reverse forwards;
+  animation: global(id-fade-in) var(--dur-base) var(--ease-in) reverse forwards;
 }
 
 .panelOut {

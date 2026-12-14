@@ -92,7 +92,7 @@ export function EventsScreen(): React.JSX.Element {
             back();
           }}
           right={
-            <Chip icon={<CalendarClock size={16} strokeWidth={2.6} aria-hidden />}>
+            <Chip icon={<CalendarClock size={14} aria-hidden />}>
               {t('events.day.n', { day: today })}
             </Chip>
           }
@@ -127,7 +127,7 @@ export function EventsScreen(): React.JSX.Element {
                   {rentDay ? (
                     <img src="/brand/coin.svg" alt="" width={16} height={16} />
                   ) : done ? (
-                    <Check size={16} strokeWidth={3} />
+                    <Check size={14} />
                   ) : null}
                 </span>
               </li>
@@ -156,11 +156,7 @@ export function EventsScreen(): React.JSX.Element {
                 data-testid={`events-quest-${quest.id}`}
               >
                 <span className={styles.questIcon} aria-hidden="true">
-                  {done ? (
-                    <Check size={18} strokeWidth={3} />
-                  ) : (
-                    <ListChecks size={18} strokeWidth={2.4} />
-                  )}
+                  {done ? <Check size={18} /> : <ListChecks size={18} />}
                 </span>
                 <span className={styles.questName}>{quest.title}</span>
                 <Badge tone={done ? 'jade' : 'quiet'} label={quest.title}>
@@ -203,7 +199,7 @@ export function EventsScreen(): React.JSX.Element {
                   data-testid={`events-house-${event.id}`}
                 >
                   <span className={styles.questIcon} aria-hidden="true">
-                    <Zap size={18} strokeWidth={2.4} />
+                    <Zap size={18} />
                   </span>
                   <span className={styles.questName}>{event.title}</span>
                   <Badge tone={now ? 'gold' : 'quiet'} label={event.title}>
@@ -223,7 +219,7 @@ export function EventsScreen(): React.JSX.Element {
         {history.length === 0 ? (
           <div className={styles.centre}>
             <EmptyState
-              icon={<CalendarDays size={40} strokeWidth={2} />}
+              icon={<CalendarDays size={40} />}
               title={t('events.empty.title')}
               line={t('events.log.empty')}
               action={

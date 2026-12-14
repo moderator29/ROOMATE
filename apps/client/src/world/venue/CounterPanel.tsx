@@ -134,7 +134,7 @@ export function CounterPanel({
             {open ? (
               <KeeperFace look={venue.keeper.look} name={venue.keeper.name} />
             ) : (
-              <Lock size={20} strokeWidth={2.5} aria-hidden />
+              <Lock size={18} aria-hidden />
             )}
           </span>
           <div className={styles.who}>
@@ -241,7 +241,7 @@ export function CounterPanel({
                                 setCount((n) => Math.max(1, n - 1));
                               }}
                             >
-                              <Minus size={18} strokeWidth={2.8} aria-hidden />
+                              <Minus size={18} aria-hidden />
                             </button>
                             <span className={styles.count} data-testid="counter-count">
                               {count}
@@ -256,14 +256,14 @@ export function CounterPanel({
                                 setCount((n) => Math.min(Math.min(MOST, venue.carryLimit), n + 1));
                               }}
                             >
-                              <Plus size={18} strokeWidth={2.8} aria-hidden />
+                              <Plus size={18} aria-hidden />
                             </button>
                           </div>
                           <Button
                             variant="primary"
                             size="m"
                             disabled={!afford}
-                            icon={<ShoppingBasket size={18} strokeWidth={2.6} aria-hidden />}
+                            icon={<ShoppingBasket size={18} aria-hidden />}
                             onClick={buy}
                             testId="counter-buy"
                           >

@@ -67,7 +67,7 @@ export function FailureState({
 
   return (
     <EmptyState
-      icon={icon ?? <CircleAlert size={40} strokeWidth={2} />}
+      icon={icon ?? <CircleAlert size={40} />}
       title={title}
       line={line}
       {...(action === undefined ? {} : { action })}

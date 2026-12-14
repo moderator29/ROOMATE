@@ -82,7 +82,7 @@ export function Confrontation({
         {def.prop === 'eviction-notice' ? (
           <span className={styles.notice} data-testid="eviction-notice">
             <span className={styles.noticeMark} aria-hidden="true">
-              <ScrollText size={18} strokeWidth={2.6} />
+              <ScrollText size={18} />
             </span>
             <span className={styles.noticeTitle}>{j('confront.notice')}</span>
             {owedMinor > 0 ? (

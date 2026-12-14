@@ -73,7 +73,7 @@ export function ChatHistory(): React.JSX.Element {
             </span>
             {mine ? null : (
               <IconButton
-                icon={<Ellipsis size={20} aria-hidden />}
+                icon={<Ellipsis size={18} aria-hidden />}
                 label={tc('chat.who', { name })}
                 onClick={() => openPerson(line.by)}
                 testId="chat-line-options"

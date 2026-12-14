@@ -11,8 +11,8 @@
  * The curtain the HUD holds up while three.js builds the flat.
  *
  * Filmed frame by frame on a phone: below `minMs` the curtain reads as a
- * flash rather than a cover, and `liftMs` is how long the room has to fade
- * up under it. `maxMs` is the promise that it is never a cage — however
+ * flash rather than a cover; the room fades up under it on `--motion-reveal`
+ * (`styles/identity.css`). `maxMs` is the promise that it is never a cage — however
  * slow the scene is, the curtain is gone by then.
  */
 export const HUD_CURTAIN = {
@@ -20,6 +20,4 @@ export const HUD_CURTAIN = {
   minMs: 260,
   /** The longest, however slow the scene is. */
   maxMs: 2600,
-  /** How long the room takes to fade up once the curtain starts lifting. */
-  liftMs: 420,
 } as const;

@@ -58,7 +58,7 @@
   flex-direction: column;
   gap: var(--s-2);
   padding: var(--s-3);
-  animation: enter var(--dur-base) var(--ease) backwards;
+  animation: global(id-rise-in) var(--motion-enter) var(--ease-enter) backwards;
 }
 
 .cardOn {

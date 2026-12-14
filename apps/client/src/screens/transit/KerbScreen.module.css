@@ -53,9 +53,9 @@
   text-align: left;
   cursor: pointer;
   transition:
-    background var(--dur-fast) ease,
-    border-color var(--dur-fast) ease,
-    transform var(--dur-fast) ease;
+    background var(--dur-fast) var(--ease),
+    border-color var(--dur-fast) var(--ease),
+    transform var(--dur-fast) var(--ease);
 }
 
 .place {
@@ -216,7 +216,7 @@
   font-size: var(--t-small);
   color: var(--c-coral-text);
   pointer-events: none;
-  animation: coinsLeave var(--dur-slow, 900ms) ease-out forwards;
+  animation: coinsLeave var(--dur-slow) var(--ease-exit) forwards;
 }
 
 @keyframes coinsLeave {
@@ -232,12 +232,6 @@
   to {
     opacity: 0;
     transform: translateY(-26px);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .drop {
-    animation-duration: 1ms;
   }
 }
 

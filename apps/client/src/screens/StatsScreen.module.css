@@ -17,8 +17,8 @@
   flex-direction: column;
   gap: var(--s-1);
   padding: var(--s-4);
-  animation: enter var(--dur-slow) var(--ease) backwards;
-  animation-delay: calc(var(--i) * 60ms);
+  animation: global(id-rise-in) var(--dur-slow) var(--ease) backwards;
+  animation-delay: calc(var(--i) * var(--stagger));
 }
 
 .icon {
@@ -43,18 +43,6 @@
   font-size: var(--t-small);
   color: var(--c-cream-soft);
   line-height: 1.5;
-}
-
-@keyframes enter {
-  from {
-    transform: translateY(14px);
-    opacity: 0;
-  }
-
-  to {
-    transform: translateY(0);
-    opacity: 1;
-  }
 }
 
 /* The week of finished days, newest last so it reads like a calendar. */

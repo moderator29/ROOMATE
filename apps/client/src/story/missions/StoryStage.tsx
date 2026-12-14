@@ -65,7 +65,7 @@ function Line({ stage }: { readonly stage: Extract<Stage, { kind: 'line' }> }): 
         <span className={styles.speaker}>{name}</span>
         <span className={styles.said}>{stage.line.line}</span>
       </span>
-      <ChevronRight className={styles.onward} size={22} strokeWidth={3} aria-hidden="true" />
+      <ChevronRight className={styles.onward} size={22} aria-hidden="true" />
     </div>
   );
 }
@@ -119,7 +119,7 @@ function Decision({
               <span>{option.label}</span>
               {price === '' ? null : (
                 <span className={styles.price}>
-                  <Coins size={14} strokeWidth={2.6} aria-hidden="true" />
+                  <Coins size={14} aria-hidden="true" />
                   {price}
                 </span>
               )}
@@ -159,7 +159,7 @@ function Done({ stage }: { readonly stage: Extract<Stage, { kind: 'done' }> }): 
         <p className={styles.titleLine}>{storyLine('rewardWaiting')}</p>
       ) : (
         <p className={styles.reward} data-testid="story-reward">
-          <Coins size={18} strokeWidth={2.6} aria-hidden="true" />
+          <Coins size={18} aria-hidden="true" />
           {storyLine('rewardPaid', { coins: formatCoinsFull(stage.paidMinor) })}
         </p>
       )}
@@ -225,7 +225,7 @@ export function StoryStage(): React.JSX.Element | null {
           }}
           data-testid="story-skip-scene"
         >
-          <ChevronsRight size={15} strokeWidth={2.8} aria-hidden="true" />
+          <ChevronsRight size={14} aria-hidden="true" />
           {storyLine('skip')}
         </button>
       )}

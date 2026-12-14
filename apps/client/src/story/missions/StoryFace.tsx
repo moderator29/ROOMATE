@@ -24,7 +24,7 @@ export function StoryFace({ speaker, player, size }: StoryFaceProps): React.JSX.
   if (speaker === 'note') {
     return (
       <span className={styles.noteFace} style={{ width: size, height: size }}>
-        <StickyNote size={Math.round(size * 0.55)} strokeWidth={2.4} aria-hidden="true" />
+        <StickyNote size={Math.round(size * 0.55)} aria-hidden="true" />
       </span>
     );
   }

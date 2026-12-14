@@ -18,8 +18,8 @@ import { useChatStore, type ChatView } from './chatStore.ts';
 import styles from './chat.module.css';
 
 const VIEWS = [
-  { id: 'talk', label: tc('chat.tab.talk'), icon: <MessageCircle size={16} aria-hidden /> },
-  { id: 'safety', label: tc('chat.tab.safety'), icon: <ShieldCheck size={16} aria-hidden /> },
+  { id: 'talk', label: tc('chat.tab.talk'), icon: <MessageCircle size={14} aria-hidden /> },
+  { id: 'safety', label: tc('chat.tab.safety'), icon: <ShieldCheck size={14} aria-hidden /> },
 ] as const satisfies readonly { id: ChatView; label: string; icon: React.ReactNode }[];
 
 export function ChatSheet(): React.JSX.Element {

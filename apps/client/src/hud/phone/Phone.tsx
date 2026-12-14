@@ -61,7 +61,7 @@ interface AppDef {
   readonly target: { readonly app: PhoneApp } | { readonly route: Route };
 }
 
-const ICON = { size: 22, strokeWidth: 2.4 } as const;
+const ICON = { size: 22 } as const;
 
 const APPS: readonly AppDef[] = [
   {
@@ -203,7 +203,7 @@ export function Phone(): React.JSX.Element | null {
         <div className={styles.status}>
           <span className={styles.clock}>{formatClock(clock)}</span>
           <span className={styles.statusCoins}>
-            <Coins size={14} strokeWidth={2.6} aria-hidden />
+            <Coins size={14} aria-hidden />
             {formatCoins(balance)}
           </span>
         </div>
@@ -221,7 +221,7 @@ export function Phone(): React.JSX.Element | null {
               }}
               data-testid="phone-back"
             >
-              <ArrowLeft size={18} strokeWidth={2.6} aria-hidden />
+              <ArrowLeft size={18} aria-hidden />
               <span className={styles.heading}>{title}</span>
             </button>
           )}
@@ -235,7 +235,7 @@ export function Phone(): React.JSX.Element | null {
             aria-label={t('phone.close')}
             data-testid="phone-close"
           >
-            <X size={18} strokeWidth={2.6} aria-hidden />
+            <X size={18} aria-hidden />
           </button>
         </header>
 

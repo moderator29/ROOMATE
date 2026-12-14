@@ -29,6 +29,7 @@ import {
   type AmbientScene,
   type AudioLevelName,
   type BedDrive,
+  type EngineSound,
   type EmitterClass,
   type SoundPortalKind,
   type SetSection,
@@ -395,6 +396,24 @@ export function stealFor(
 /** The share of a busy street that `count` people within the radius make. */
 export function peopleShare(count: number): number {
   return clamp01(count / CROWD_HEARING.busyCount);
+}
+
+/**
+ * How an engine sounds at a speed with the throttle where it is: the rate
+ * climbs with speed (the throttle pulls it up a little more, so pulling
+ * away is heard), the level with how hard it is working. Throttle is 0 to 1;
+ * a coasting car is 0, which is still a hum at its speed.
+ */
+export function engineVoice(
+  engine: EngineSound,
+  speedMps: number,
+  throttle: number,
+): { readonly rate: number; readonly gain: number } {
+  const pace = clamp01(Math.abs(speedMps) / engine.topMps);
+  const work = clamp01(Math.max(throttle, pace * 0.6));
+  const rate = engine.idleRate + (engine.topRate - engine.idleRate) * clamp01(pace + work * 0.15);
+  const gain = engine.idleGain + (engine.fullGain - engine.idleGain) * Math.max(work, pace);
+  return { rate, gain: clamp01(gain) };
 }
 
 /** The voices a tier may hold at once. */

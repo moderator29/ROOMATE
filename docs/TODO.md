@@ -739,6 +739,7 @@ under the same id, through SOUND.md §14b):
 - [ ] Club stems: `club-deep-*` (The Deep End) and `club-air-*` (Thin Air).
 - [ ] Night beds: `tone-night-city`, `lamp-hum`, and the `siren-far` one-shot.
 - [ ] Buildings: `lift-ride`, `lift-ding`, `escalator-hum`, `tone-atrium`.
+- [ ] Vehicles: `engine-small`, `engine-car`, `engine-diesel`, `bike-freewheel`, `horn-car`.
 - [ ] Earlier synthesis: `tone-ward`, `monitor-beep`, `call-chime`, the
       flat's room tones (`tone-room`, `tone-kitchen`, `tone-bathroom`,
       `tone-balcony`) and `tone-street`.
@@ -757,9 +758,15 @@ under the same id, through SOUND.md §14b):
 2. [x] Night beds per district (above).
 3. [x] Club music for Lane 13 (above). Lane 13 to call `registerClubRig`.
 4. [x] Lift, escalator and atrium sounds on the shared lift system (above).
-5. [ ] Vehicle engine sounds for Lane 30 — Not started: idle, rev and
-       pass-by per vehicle class through `registerEmitter` with `setRate`
-       from speed and throttle; horn, door, wet tyres.
+5. [x] Vehicle engine sounds for Lane 30 — **Implemented**: an engine loop
+       per kind of power (`engine-small`, `engine-car`, `engine-diesel`,
+       `bike-freewheel`) and a horn, all ours; `VEHICLE_SOUND` per kind;
+       `TrafficEar` voices the nearest six vehicles at their positions with
+       rate and level from speed and throttle, the player's car included
+       (`Traffic.tsx`, `DriveSeat.tsx` hand it `sound` in `DrawnVehicle`).
+       Tests: `rules.test.ts` "vehicle engines"; on the Row the probe shows
+       `engineCar` voiced. Synthesised placeholders: Needs improvement, Lane 29.
+       Still to do: door slams, tyre hiss when wet, pass-by doppler.
 6. [ ] The UI sound set with Lane 25 — Not started: controls stay silent;
        only world and event feedback (a toast that lands, a reward, the
        phone) may sound, and the `ui` bus test keeps it so.
@@ -772,6 +779,10 @@ under the same id, through SOUND.md §14b):
 10. [ ] Replace the synthesised club stems and night beds with a composer's
         or checked CC0 files through Lane 29, at the shipped-game bar.
 11. [ ] Footsteps and object voices onto the engine (placed, capped).
+12. [ ] Vehicle details: door slams and fob chirps at parked cars, wet-tyre
+        hiss from Lane 2's wetness, a pass-by with doppler for the nearest car.
+13. [ ] Thunder on lightning (distance, delay, low-pass) and the three wind
+        beds by wind speed.
 
 - [ ] **Fill** the first street, Flat 3B and the Mend at the new level — see queue item 7.
 - [ ] **Districts and venues** as Lanes 2, 11, 12, 13, 14 and 17 land them — Not started.

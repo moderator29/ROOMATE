@@ -903,6 +903,95 @@ const BUILDING_RECIPES: readonly Recipe[] = [
   },
 ];
 
+/**
+ * Vehicles (SOUND.md §14, Lane 30): one engine loop per kind of power,
+ * played at a rate that follows speed and throttle. Every partial divides
+ * into the two-second loop, so the seam is clean at any playback rate.
+ */
+const VEHICLE_RECIPES: readonly Recipe[] = [
+  {
+    /* A small two-stroke: a scooter or a light motorcycle. Buzzy, nasal. */
+    id: 'engine-small',
+    seconds: 2,
+    seed: 240,
+    bitrate: '40k',
+    seamless: true,
+    shape: (() => {
+      const rasp = lowPass(2_500);
+      return (t: number, random: () => number): number => {
+        let tone = 0;
+        for (let k = 1; k <= 9; k += 1) tone += sine(t, 45 * k) / (k * 0.8);
+        const grit = rasp(random() * 2 - 1) * 0.3;
+        return (tone * 0.22 + grit) * (0.9 + 0.1 * sine(t, 3));
+      };
+    })(),
+  },
+  {
+    /* A four-cylinder car: a round, even firing note and a little intake air. */
+    id: 'engine-car',
+    seconds: 2,
+    seed: 241,
+    bitrate: '40k',
+    seamless: true,
+    shape: (() => {
+      const intake = lowPass(800);
+      return (t: number, random: () => number): number => {
+        const firing =
+          sine(t, 30) * 0.55 + sine(t, 60) * 0.35 + sine(t, 90) * 0.15 + sine(t, 120) * 0.1;
+        const air = intake(random() * 2 - 1) * 0.5;
+        return (firing + air) * 0.6 * (0.94 + 0.06 * sine(t, 2));
+      };
+    })(),
+  },
+  {
+    /* A diesel: a van, a delivery truck, the coach. Low, with a clatter on top. */
+    id: 'engine-diesel',
+    seconds: 2,
+    seed: 242,
+    bitrate: '40k',
+    seamless: true,
+    shape: (() => {
+      const knock = lowPass(1_400);
+      return (t: number, random: () => number): number => {
+        const body = sine(t, 22) * 0.6 + sine(t, 44) * 0.4 + sine(t, 66) * 0.2;
+        const beat = (t * 22) % 1;
+        const clatter = beat < 0.12 ? knock(random() * 2 - 1) * (1 - beat / 0.12) : knock(0) * 0.2;
+        return (body + clatter * 0.7) * 0.6;
+      };
+    })(),
+  },
+  {
+    /* A bicycle rolling: the freewheel's ticks and tyres on tarmac. */
+    id: 'bike-freewheel',
+    seconds: 2,
+    seed: 243,
+    bitrate: '32k',
+    seamless: true,
+    shape: (() => {
+      const tyre = lowPass(1_200);
+      const under = lowPass(250);
+      return (t: number, random: () => number): number => {
+        const noise = random() * 2 - 1;
+        const tick = (t * 14) % 1;
+        const click = tick < 0.02 ? sine(tick, 3_000) * Math.exp(-tick * 300) : 0;
+        return (click * 0.6 + (tyre(noise) - under(noise)) * 0.8) * 0.7;
+      };
+    })(),
+  },
+  {
+    /* A horn: two notes together, short. Nobody's brand. */
+    id: 'horn-car',
+    seconds: 0.45,
+    seed: 244,
+    bitrate: '48k',
+    shape: (t) => {
+      const square = (hz: number): number => Math.tanh(sine(t, hz) * 4);
+      const body = square(410) * 0.5 + square(515) * 0.5;
+      return body * Math.min(1, t / 0.01) * Math.min(1, (0.45 - t) / 0.03) * 0.6;
+    },
+  },
+];
+
 /** Names given on the command line render only those sounds; none renders all of them. */
 const ONLY = process.argv.slice(2).filter((arg) => !arg.startsWith('-'));
 
@@ -915,6 +1004,7 @@ function main(): void {
     ...RECIPES,
     ...NIGHT_RECIPES,
     ...BUILDING_RECIPES,
+    ...VEHICLE_RECIPES,
     ...CLUB_RECIPES,
   ];
   for (const recipe of all.filter((r) => ONLY.length === 0 || ONLY.includes(r.id))) {

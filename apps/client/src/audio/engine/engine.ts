@@ -995,6 +995,11 @@ function writeListener(): void {
   ear.upZ.value = 0;
 }
 
+/** Where the ear is now, for a scene that picks which of its things to voice. */
+export function listenerAt(): { readonly x: number; readonly z: number } {
+  return listener;
+}
+
 /** A scene names a zone more precisely than its place does, or hands it back. */
 export function setSubZone(zone: SoundZoneId | null): void {
   subZone = zone;

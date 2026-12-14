@@ -24,6 +24,8 @@ import {
   SQUARE_PLACE,
   STREET_QUIET,
   VENUES,
+  VEHICLE_KINDS,
+  VEHICLE_SOUND,
   VOICE_CAPS,
   WEATHER_AUDIO,
 } from '@roomate/content';
@@ -33,6 +35,7 @@ import {
   bedTargets,
   crowdShareAt,
   distanceGain,
+  engineVoice,
   driveLevel,
   emitterScore,
   inScoringRange,
@@ -555,5 +558,37 @@ describe('a neat street sounds calm', () => {
     const busy = shapeScatterIn(call, DRY, fixed(0.5), peopleShare(20));
     expect(quiet.gain).toBeLessThan(busy.gain);
     expect(quiet.wait).toBeGreaterThan(busy.wait);
+  });
+});
+
+describe('vehicle engines', () => {
+  it('gives every kind of vehicle an engine the set can play', () => {
+    for (const kind of VEHICLE_KINDS) {
+      const engine = VEHICLE_SOUND[kind.id];
+      expect((SOUND_IDS as readonly string[]).includes(engine.sound), kind.id).toBe(true);
+      expect(engine.topRate).toBeGreaterThan(engine.idleRate);
+    }
+  });
+
+  it('revs with speed, and harder pulling away than coasting', () => {
+    const car = VEHICLE_SOUND.sedan;
+    const idle = engineVoice(car, 0, 0);
+    const cruise = engineVoice(car, 10, 0.2);
+    const pulling = engineVoice(car, 10, 1);
+    expect(idle.rate).toBeCloseTo(car.idleRate, 6);
+    expect(cruise.rate).toBeGreaterThan(idle.rate);
+    expect(pulling.rate).toBeGreaterThan(cruise.rate);
+    expect(pulling.gain).toBeGreaterThan(cruise.gain);
+    expect(engineVoice(car, 40, 1).rate).toBeLessThanOrEqual(car.topRate);
+  });
+
+  it('keeps a parked bicycle silent and a diesel ticking over', () => {
+    expect(engineVoice(VEHICLE_SOUND.bicycle, 0, 0).gain).toBe(0);
+    expect(engineVoice(VEHICLE_SOUND.coach, 0, 0).gain).toBeGreaterThan(0);
+  });
+
+  it('sounds a van lower than a scooter at the same speed', () => {
+    expect(VEHICLE_SOUND.van.sound).not.toBe(VEHICLE_SOUND.scooter.sound);
+    expect(VEHICLE_SOUND.van.idleRate * 22).toBeLessThan(VEHICLE_SOUND.scooter.idleRate * 45);
   });
 });

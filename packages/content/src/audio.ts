@@ -175,6 +175,13 @@ export const AUDIO_LEVELS = {
    * --- Buildings that go up: the lift in its shaft, the escalators, the
    * atrium of a mall or a tower. Ours, synthesised.
    */
+  /* --- Vehicles: one engine loop per kind of power, and a horn. Ours. */
+  engineSmall: 0.3,
+  engineCar: 0.32,
+  engineDiesel: 0.34,
+  bikeFreewheel: 0.22,
+  hornCar: 0.4,
+
   liftRide: 0.22,
   escalatorHum: 0.2,
   toneAtrium: 0.3,

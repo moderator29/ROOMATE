@@ -1,0 +1,121 @@
+/**
+ * Whether a plant stands clear of the road, the doors and the walls.
+ *
+ * The founder's list for landscaping (14 December): "avoid objects
+ * intersecting buildings or roads" and "avoid trees floating above the
+ * ground". These are the checks behind the first. Every placement rule runs
+ * its records through `clearOf` before it returns them, and the tests in
+ * `landscape.test.ts` throw every rule at a street full of keepouts.
+ */
+
+import { PLANTING_RULES, isLinear, speciesOf } from '@roomate/content';
+import type { Bounds } from '../district/types.js';
+import type { Keepouts, PlantRecord, Point } from './types.js';
+
+/** Metres from a point to a rectangle; 0 inside it. */
+export function distanceToBounds(point: Point, box: Bounds): number {
+  const dx = Math.max(box.minX - point.x, 0, point.x - box.maxX);
+  const dz = Math.max(box.minZ - point.z, 0, point.z - box.maxZ);
+  return Math.hypot(dx, dz);
+}
+
+/** The nearest of a list of rectangles, and how far it is. */
+export function nearestBounds(
+  point: Point,
+  boxes: readonly Bounds[],
+): { readonly box: Bounds; readonly distance: number } | null {
+  let best: { box: Bounds; distance: number } | null = null;
+  for (const box of boxes) {
+    const distance = distanceToBounds(point, box);
+    if (best === null || distance < best.distance) best = { box, distance };
+  }
+  return best;
+}
+
+/** Points along a hedge, every 0.3 m, both ends included. */
+export function pointsAlong(record: PlantRecord): readonly Point[] {
+  const length = record.length ?? 0;
+  const steps = Math.max(1, Math.ceil(length / 0.3));
+  const cos = Math.cos(record.rotationY);
+  const sin = Math.sin(record.rotationY);
+  const out: Point[] = [];
+  for (let i = 0; i <= steps; i += 1) {
+    const u = -length / 2 + (length * i) / steps;
+    out.push({ x: record.x + u * cos, z: record.z - u * sin });
+  }
+  return out;
+}
+
+/**
+ * Where a tree's crown sits, seen from above: its centre after the lean,
+ * and its radius.
+ */
+export function crownOf(record: PlantRecord): { readonly at: Point; readonly radius: number } {
+  const species = speciesOf(record.species);
+  const crownMiddle = record.height * (species.clearStem + (1 - species.clearStem) / 2);
+  const shift = Math.sin(record.lean) * crownMiddle;
+  return {
+    at: {
+      x: record.x + Math.sin(record.leanToward) * shift,
+      z: record.z + Math.cos(record.leanToward) * shift,
+    },
+    radius: record.spread / 2,
+  };
+}
+
+/** Trees have crowns that can meet a wall above head height; shrubs do not. */
+export function hasCrown(record: PlantRecord): boolean {
+  const form = speciesOf(record.species).form;
+  return form === 'broadleaf' || form === 'conifer' || form === 'palm';
+}
+
+/**
+ * How much of a crown may reach past a wall line: none. A crown is allowed
+ * to come within this share of its radius of a wall, because the outer
+ * leaves of a real street tree brush a facade without going through it.
+ */
+export const CROWN_TOUCH = 0.85;
+
+/** True when the record keeps off every road, opening, door and wall. */
+export function clearOf(record: PlantRecord, keepouts: Keepouts): boolean {
+  const species = speciesOf(record.species);
+  const reach = isLinear(species.form) ? record.spread / 2 : species.clearance;
+  const ground = isLinear(species.form) ? pointsAlong(record) : [record];
+
+  /* On a roof or a balcony the street's keepouts are not underneath it in
+     any way that matters, but the building it stands on is: only ground
+     planting is tested against roads, openings and footprints. */
+  if (record.y === 0) {
+    for (const point of ground) {
+      for (const road of keepouts.roads) {
+        if (distanceToBounds(point, road) < reach) return false;
+      }
+      for (const opening of keepouts.openings) {
+        if (distanceToBounds(point, opening) < reach) return false;
+      }
+      for (const wall of keepouts.footprints) {
+        if (distanceToBounds(point, wall) < reach) return false;
+      }
+      for (const door of keepouts.doors) {
+        if (Math.hypot(door.x - point.x, door.z - point.z) < reach + PLANTING_RULES.doorClear) {
+          return false;
+        }
+      }
+    }
+    if (hasCrown(record)) {
+      const crown = crownOf(record);
+      for (const wall of keepouts.footprints) {
+        if (distanceToBounds(crown.at, wall) < crown.radius * CROWN_TOUCH) return false;
+      }
+    }
+  }
+  return true;
+}
+
+/** Keep only the records that stand clear. */
+export function filterClear(
+  records: readonly PlantRecord[],
+  keepouts: Keepouts,
+): readonly PlantRecord[] {
+  return records.filter((record) => clearOf(record, keepouts));
+}

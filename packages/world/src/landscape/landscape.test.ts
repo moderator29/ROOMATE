@@ -1,0 +1,312 @@
+import { describe, expect, it } from 'vitest';
+import {
+  MARKET_ROW,
+  PLANTING_PALETTES,
+  PLANTING_RULES,
+  SPECIES,
+  SPECIES_IDS,
+  isLinear,
+  speciesOf,
+  type ClimateBand,
+  type PlantingSetting,
+} from '@roomate/content';
+import { generateDistrict } from '../district/generate.js';
+import type { Bounds } from '../district/types.js';
+import {
+  CROWN_TOUCH,
+  clearOf,
+  crownOf,
+  distanceToBounds,
+  hasCrown,
+  pointsAlong,
+} from './keepout.js';
+import { districtPlanting, keepoutsOf } from './district.js';
+import {
+  chooseSpecies,
+  hedgeAlong,
+  plantAlong,
+  plantersAt,
+  poolPlanting,
+  roll,
+  scatterIn,
+  vergeAlong,
+} from './rules.js';
+import type { Keepouts, PlantRecord, PlantingContext } from './types.js';
+
+/**
+ * A residential street, laid out the way the duplex reference is: a road
+ * along X, a pavement and a front garden each side, two houses on the north
+ * side with a door and a driveway each.
+ */
+const ROAD: Bounds = { minX: -60, maxX: 60, minZ: -3.5, maxZ: 3.5 };
+const HOUSE_A: Bounds = { minX: -22, maxX: -8, minZ: 12, maxZ: 22 };
+const HOUSE_B: Bounds = { minX: 6, maxX: 20, minZ: 12, maxZ: 22 };
+const DRIVE_A: Bounds = { minX: -12, maxX: -8.5, minZ: 3.5, maxZ: 12 };
+const DRIVE_B: Bounds = { minX: 16, maxX: 19.5, minZ: 3.5, maxZ: 12 };
+const POOL: Bounds = { minX: -4, maxX: 3, minZ: 26, maxZ: 31 };
+const DOOR_A = { x: -15, z: 11.5 };
+const DOOR_B = { x: 13, z: 11.5 };
+
+const STREET: Keepouts = {
+  roads: [ROAD],
+  footprints: [HOUSE_A, HOUSE_B, POOL],
+  doors: [DOOR_A, DOOR_B],
+  openings: [DRIVE_A, DRIVE_B],
+};
+
+const context = (
+  id: string,
+  setting: PlantingSetting,
+  band: ClimateBand = 'temperate',
+): PlantingContext => ({ id, band, setting, keepouts: STREET });
+
+function inside(point: { x: number; z: number }, box: Bounds): boolean {
+  return point.x >= box.minX && point.x <= box.maxX && point.z >= box.minZ && point.z <= box.maxZ;
+}
+
+/** The three rules the founder's list comes down to, checked on every record. */
+function expectClear(records: readonly PlantRecord[], keepouts: Keepouts): void {
+  for (const record of records) {
+    const species = speciesOf(record.species);
+    const ground = isLinear(species.form) ? pointsAlong(record) : [record];
+    if (record.y !== 0) continue;
+    for (const point of ground) {
+      for (const road of keepouts.roads) {
+        expect(inside(point, road), `${record.id} in the road`).toBe(false);
+      }
+      for (const wall of keepouts.footprints) {
+        expect(inside(point, wall), `${record.id} inside a building`).toBe(false);
+      }
+      for (const opening of keepouts.openings) {
+        expect(inside(point, opening), `${record.id} on a driveway`).toBe(false);
+      }
+      for (const door of keepouts.doors) {
+        expect(
+          Math.hypot(point.x - door.x, point.z - door.z),
+          `${record.id} on a door`,
+        ).toBeGreaterThanOrEqual(PLANTING_RULES.doorClear);
+      }
+    }
+    if (hasCrown(record)) {
+      const crown = crownOf(record);
+      for (const wall of keepouts.footprints) {
+        expect(
+          distanceToBounds(crown.at, wall),
+          `${record.id}'s crown through a wall`,
+        ).toBeGreaterThanOrEqual(crown.radius * CROWN_TOUCH - 1e-9);
+      }
+    }
+  }
+}
+
+describe('the planting library', () => {
+  it('has the four plants the first hand-back promised, and more', () => {
+    const forms = new Set(SPECIES_IDS.map((id) => SPECIES[id].form));
+    for (const form of ['broadleaf', 'hedge', 'palm', 'conifer', 'grass', 'shrub', 'tropical']) {
+      expect(forms.has(form as never), form).toBe(true);
+    }
+  });
+
+  it('gives every species sane sizes, an LOD ladder and a wind response', () => {
+    for (const id of SPECIES_IDS) {
+      const s = SPECIES[id];
+      expect(s.height[0]).toBeGreaterThan(0);
+      expect(s.height[1]).toBeGreaterThanOrEqual(s.height[0]);
+      expect(s.spread[1]).toBeGreaterThanOrEqual(s.spread[0]);
+      expect(s.lod.near).toBeLessThan(s.lod.mid);
+      expect(s.lod.mid).toBeLessThan(s.lod.far);
+      expect(s.wind.sway).toBeGreaterThanOrEqual(0);
+      expect(s.bands.length).toBeGreaterThan(0);
+    }
+  });
+
+  it('only lists a species in a band palette it is hardy in', () => {
+    for (const band of Object.keys(PLANTING_PALETTES) as ClimateBand[]) {
+      for (const list of Object.values(PLANTING_PALETTES[band])) {
+        for (const entry of list ?? []) {
+          expect(SPECIES[entry.species].bands, `${entry.species} in ${band}`).toContain(band);
+        }
+      }
+    }
+  });
+
+  it('never puts a palm in the snowy north, and puts palms on the warm coast', () => {
+    for (let i = 0; i < 200; i += 1) {
+      const pick = chooseSpecies('snowy-north', 'street', `n${i}`);
+      expect(pick === null ? 'none' : SPECIES[pick].form).not.toBe('palm');
+    }
+    const coast = Array.from({ length: 50 }, (_, i) => chooseSpecies('warm-coast', 'street', `c${i}`));
+    expect(coast.some((pick) => pick !== null && SPECIES[pick].form === 'palm')).toBe(true);
+  });
+
+  it('rolls the same number for the same key, and spreads them', () => {
+    expect(roll('tree-1')).toBe(roll('tree-1'));
+    const values = Array.from({ length: 500 }, (_, i) => roll(`k${i}`));
+    const mean = values.reduce((a, b) => a + b, 0) / values.length;
+    expect(mean).toBeGreaterThan(0.4);
+    expect(mean).toBeLessThan(0.6);
+    expect(Math.min(...values)).toBeGreaterThanOrEqual(0);
+    expect(Math.max(...values)).toBeLessThan(1);
+  });
+});
+
+describe('the placement rules keep off roads, doors and buildings', () => {
+  it('street trees along a kerb', () => {
+    const trees = plantAlong(context('kerb-n', 'street'), { x: -55, z: 5 }, { x: 55, z: 5 });
+    expect(trees.length).toBeGreaterThan(6);
+    expectClear(trees, STREET);
+    /* Two driveways cross this kerb: no tree stands on either. */
+    expect(trees.some((t) => inside(t, DRIVE_A) || inside(t, DRIVE_B))).toBe(false);
+  });
+
+  it('a street tree drawn straight across the road is refused', () => {
+    const trees = plantAlong(context('across', 'street'), { x: 0, z: -3 }, { x: 0, z: 3 }, {
+      spacing: 1,
+    });
+    expect(trees).toEqual([]);
+  });
+
+  it('a hedge breaks for the driveway and the front door', () => {
+    const hedge = hedgeAlong(context('front', 'front-garden'), { x: -40, z: 9 }, { x: 40, z: 9 });
+    expect(hedge.length).toBeGreaterThan(20);
+    expectClear(hedge, STREET);
+    const covered = (x: number): boolean =>
+      hedge.some((m) => Math.abs(m.x - x) <= (m.length ?? 0) / 2);
+    expect(covered(-10), 'driveway A').toBe(false);
+    expect(covered(17.5), 'driveway B').toBe(false);
+    expect(covered(-30), 'open frontage').toBe(true);
+  });
+
+  it('hedge modules join end to end along the run', () => {
+    const hedge = hedgeAlong(context('run', 'front-garden'), { x: 30, z: 40 }, { x: 50, z: 40 });
+    const total = hedge.reduce((sum, m) => sum + (m.length ?? 0), 0);
+    expect(total).toBeCloseTo(20, 5);
+  });
+
+  it('beds and verges scatter without touching each other or the keepouts', () => {
+    const verge = vergeAlong(context('verge', 'verge'), { x: -50, z: 6.6 }, { x: 50, z: 6.6 }, 1.4);
+    expect(verge.length).toBeGreaterThan(40);
+    expectClear(verge, STREET);
+    const bed = scatterIn(context('garden', 'front-garden'), { minX: -30, maxX: 30, minZ: 8, maxZ: 25 }, {
+      density: 0.02,
+      minGap: 3,
+    });
+    expectClear(bed, STREET);
+    for (const a of bed) {
+      for (const b of bed) {
+        if (a !== b) expect(Math.hypot(a.x - b.x, a.z - b.z)).toBeGreaterThanOrEqual(3);
+      }
+    }
+  });
+
+  it('a garden tree beside a wall is fitted, never put through it', () => {
+    const trees = scatterIn(
+      context('tight', 'front-garden'),
+      { minX: -23, maxX: 21, minZ: 9, maxZ: 25 },
+      { density: 0.05, minGap: 2.5, forms: ['broadleaf', 'conifer'] },
+    );
+    expect(trees.length).toBeGreaterThan(0);
+    expectClear(trees, STREET);
+  });
+
+  it('pool planting stays out of the water and off the coping', () => {
+    const planting = poolPlanting(context('pool', 'pool', 'warm-coast'), POOL, ['minX', 'maxX', 'maxZ']);
+    expect(planting.length).toBeGreaterThan(5);
+    expect(planting.some((p) => SPECIES[p.species].form === 'palm')).toBe(true);
+    for (const plant of planting) {
+      expect(distanceToBounds(plant, POOL), plant.id).toBeGreaterThanOrEqual(1);
+    }
+    expectClear(planting, STREET);
+  });
+
+  it('roof and balcony planters stand up at their storey, in a container', () => {
+    const terrace = plantersAt(context('roof', 'roof-terrace'), [
+      { x: -20, z: 14, y: 6.2 },
+      { x: -10, z: 14, y: 6.2 },
+    ]);
+    expect(terrace).toHaveLength(2);
+    for (const planter of terrace) {
+      expect(planter.y).toBe(6.2);
+      expect(planter.container).toBe('planter');
+      expect(planter.soil).toBeGreaterThan(0);
+    }
+  });
+
+  it('clearOf refuses a trunk on a door step', () => {
+    const tree = plantAlong(context('door', 'street'), { x: -20, z: 11 }, { x: -10, z: 11 }, {
+      spacing: 0.5,
+    });
+    for (const t of tree) expect(Math.hypot(t.x - DOOR_A.x, t.z - DOOR_A.z)).toBeGreaterThan(2);
+  });
+
+  it('every rule is deterministic', () => {
+    const a = plantAlong(context('same', 'street'), { x: -55, z: -6 }, { x: 55, z: -6 });
+    const b = plantAlong(context('same', 'street'), { x: -55, z: -6 }, { x: 55, z: -6 });
+    expect(a).toEqual(b);
+  });
+});
+
+describe('Market Row, planted', () => {
+  const layout = generateDistrict(MARKET_ROW);
+  const keepouts = keepoutsOf(layout);
+  const planting = districtPlanting(layout, 'temperate');
+
+  it('keeps the layout\'s street trees and grows them as library species', () => {
+    /* The kerb's trees, not the courtyard's: most courtyards are the backs
+       of buildings, and a tree that cannot fit there is not planted. */
+    const rolled = layout.dressing.filter((d) => d.kind === 'tree' && !d.id.includes('yard'));
+    const trees = planting.plants.filter((p) => p.container === 'pit');
+    expect(trees.length).toBeGreaterThan(rolled.length * 0.6);
+    expect(new Set(trees.map((t) => t.species)).size).toBeGreaterThan(1);
+  });
+
+  it('plants nothing in a carriageway, on a door, or inside a building', () => {
+    expectClear(planting.plants, keepouts);
+  });
+
+  it('has hedges, and the planters carry something growing in them', () => {
+    expect(planting.plants.some((p) => SPECIES[p.species].form === 'hedge')).toBe(true);
+    const planters = planting.plants.filter((p) => p.container === 'planter');
+    expect(planters.length).toBeGreaterThan(0);
+    for (const p of planters) expect(p.soil).toBeGreaterThan(0.3);
+  });
+
+  it('is the same on every device', () => {
+    expect(districtPlanting(generateDistrict(MARKET_ROW), 'temperate')).toEqual(planting);
+  });
+});
+
+describe('the keepouts of a district', () => {
+  it('turn each street into its carriageway, inside the kerbs', () => {
+    const layout = generateDistrict(MARKET_ROW);
+    const keepouts = keepoutsOf(layout);
+    const street = layout.streets[0];
+    const road = keepouts.roads[0];
+    if (street === undefined || road === undefined) throw new Error('A district has streets.');
+    const across = street.axis === 'x' ? road.maxZ - road.minZ : road.maxX - road.minX;
+    expect(across).toBeCloseTo(street.width - 2 * layout.def.grid.pavement, 5);
+    expect(keepouts.footprints.length).toBe(layout.buildings.length);
+    expect(keepouts.doors.length).toBe(layout.buildings.length);
+  });
+
+  it('clearOf agrees a point in the road is not clear', () => {
+    const layout = generateDistrict(MARKET_ROW);
+    const keepouts = keepoutsOf(layout);
+    const road = keepouts.roads[0];
+    if (road === undefined) throw new Error('A district has streets.');
+    const record: PlantRecord = {
+      id: 'stray',
+      species: 'street-plane',
+      x: (road.minX + road.maxX) / 2,
+      z: (road.minZ + road.maxZ) / 2,
+      y: 0,
+      rotationY: 0,
+      height: 8,
+      spread: 5,
+      lean: 0,
+      leanToward: 0,
+      tint: 0,
+    };
+    expect(clearOf(record, keepouts)).toBe(false);
+  });
+});

@@ -24,7 +24,7 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import { BUILD_SCALE, CROWD_KINDS } from '@roomate/content';
+import { BUILD_SCALE, CROWD_KINDS, SPECIES, plantingPalette } from '@roomate/content';
 import { dressingParts, type DressingKind, type DressingRecord } from '@roomate/world';
 import { FIGURE } from './life/body.ts';
 
@@ -125,10 +125,17 @@ describe('the street furniture, against the people using it', () => {
   });
 
   it('keeps the planter and its shrub below head height', () => {
-    const planter = extent('planter').top;
-    expect(planter / TOWNSPERSON).toBeLessThan(0.7);
-    /* Low enough to see over, high enough to be a planter and not a kerb. */
-    expect(planter / TOWNSPERSON).toBeGreaterThan(0.4);
+    /* The kit draws the tub; the planting library grows what is in it. */
+    const tub = extent('planter').top;
+    expect(tub / TOWNSPERSON).toBeLessThan(0.45);
+    expect(tub / TOWNSPERSON).toBeGreaterThan(0.2);
+    for (const entry of plantingPalette('temperate', 'plaza')) {
+      const species = SPECIES[entry.species];
+      if (species.form !== 'shrub') continue;
+      /* Low enough to see over, high enough to be a planter and not a kerb. */
+      expect((tub + species.height[0]) / TOWNSPERSON, entry.species).toBeGreaterThan(0.4);
+      expect((tub + species.height[1]) / TOWNSPERSON, entry.species).toBeLessThan(1);
+    }
   });
 
   it('serves the street stall over a counter, not over a wall', () => {
@@ -153,11 +160,16 @@ describe('the street furniture, against the people using it', () => {
   it('keeps the lamp and the tree above the street rather than in it', () => {
     /* A lamp is about 5 m against a 1.70 m adult, a street tree about 6. */
     const lamp = extent('lamp').top / TOWNSPERSON;
-    const tree = extent('tree').top / TOWNSPERSON;
     expect(lamp).toBeGreaterThan(2.4);
     expect(lamp).toBeLessThan(3.6);
-    expect(tree).toBeGreaterThan(2.4);
-    expect(tree).toBeLessThan(4);
+    /* The street tree is the planting library's now (Lane 28), grown to the
+       real heights of the high-gen ruling: two and a half storeys or so,
+       always clear of the tallest head and never a tower. */
+    for (const entry of plantingPalette('temperate', 'street')) {
+      const [low, high] = SPECIES[entry.species].height;
+      expect(low / TOWNSPERSON, entry.species).toBeGreaterThan(2.4);
+      expect(high / TOWNSPERSON, entry.species).toBeLessThan(8);
+    }
   });
 
   it('leaves nothing on the pavement taller than the people on it, but trees and lamps', () => {

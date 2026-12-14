@@ -2319,15 +2319,17 @@ The founder: `docs/refs/chat-prompts/2026-12-14-next-gen-research-links-more-age
 
 ## 14 December 2026, late night: the box office's calendar (Lane 13)
 
-- **The flat's room keeps its own sim calendar for ticket sales.**
-  - What: `apps/server/src/rooms/nightTickets.ts` `roomSimClock` starts at move-in day
-    and the content's start hour when the room opens, and runs at `CLOCK.secondsPerSimHour`.
-    A night is judged past, on sale or sold out on that clock. The programme's seed is the
-    flat's code (`seedFromString(code)`), so every player in the flat sees the same acts.
-  - Why: the sim clock is still the client's, and a clock the client reports could be
-    wound back to buy a sold-out night. The server has to own the calendar it sells on.
-    When Lane 6 makes the server own the one sim calendar, `roomSimClock` is the only
-    place to change.
+- **The flat's room keeps its own sim calendar for ticket sales.** _Superseded the same
+  night by Lane 6's room calendar (below): the box office now reads `calendarAt`, and
+  `roomSimClock` is gone._ What stays from this entry: the programme's seed is the flat's
+  code (`seedFromString(code)`), so every player in the flat sees the same acts.
+- **A headline night sells out only in its last three sim hours (coordinator ruling).**
+  - What: `NIGHT_TICKETS.headlineBoost` is 1.043, so the city's purchases reach the
+    whole allocation about three sim hours before the doors, not twelve. Held by
+    `night.test.ts` ("only in the last three sim hours") and `nightTickets.test.ts`
+    ("sells the move-in Friday headline night that afternoon").
+  - Why: the player's first night out must be buyable. "The city got there first"
+    stays, for the player who leaves it to the last minute.
 
 ## 14 December 2026, late night: the room owns the calendar (Lane 6)
 

@@ -1,0 +1,139 @@
+/*
+ * The streak (IDENTITY.md §7). The chip is off-white on the HUD's glass;
+ * gold (`--c-earned`) appears only on a milestone the wallet confirmed.
+ */
+
+.chip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-1);
+  height: 28px;
+  padding: 0 var(--s-2) 0 var(--s-1);
+  border: 1px solid var(--hud-edge);
+  border-radius: 14px;
+  background: var(--hud-glass);
+  color: var(--hud-ink);
+  font-family: var(--font-display);
+  font-size: var(--t-small);
+  line-height: 1;
+  transition: opacity var(--dur-slow) var(--ease);
+}
+
+.pop {
+  animation: streakPop var(--dur-base) var(--ease-out);
+}
+
+/* A broken streak goes quiet: the count is zero and the chip steps back. */
+.gone {
+  opacity: 0.6;
+}
+
+.glyph {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+}
+
+.ring {
+  position: absolute;
+  inset: -2px;
+  width: 28px;
+  height: 28px;
+  transform: rotate(-90deg);
+  fill: none;
+  stroke: var(--theme-accent, var(--c-accent));
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+
+.count {
+  min-width: 1ch;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Not synced: a small open dot, read out in the chip's label. */
+.unsynced {
+  width: 6px;
+  height: 6px;
+  border: 1px solid var(--hud-quiet);
+  border-radius: 50%;
+}
+
+@keyframes streakPop {
+  from {
+    transform: scale(0.96);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+.milestone {
+  display: grid;
+  justify-items: center;
+  gap: var(--s-2);
+  padding: var(--s-2) 0;
+  text-align: center;
+}
+
+.medal {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 96px;
+  height: 96px;
+  color: var(--c-earned);
+}
+
+.medalDays {
+  font-family: var(--font-display);
+  font-size: var(--t-display);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+/* One gold ring sweep, once, as the card enters. */
+.sweep {
+  position: absolute;
+  inset: 0;
+  transform: rotate(-90deg);
+  fill: none;
+  stroke: var(--c-earned);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 277 277;
+  stroke-dashoffset: 277;
+  animation: streakSweep var(--dur-slower) var(--ease-out) forwards;
+}
+
+.milestoneLine {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--t-title);
+}
+
+.reward {
+  margin: 0;
+  color: var(--c-earned);
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes streakSweep {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pop,
+  .sweep {
+    animation: none;
+  }
+
+  .sweep {
+    stroke-dashoffset: 0;
+  }
+}

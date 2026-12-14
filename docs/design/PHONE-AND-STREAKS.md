@@ -95,15 +95,19 @@ it survives a change of device and cannot be farmed.
 - **Rules**: one missed day is forgiven once a week (a "rest day", shown in
   the rules); two in a row resets the current count to zero. The best never
   goes down.
-- **Storage** (designed, **not applied** to the hosted project without the
-  founder's word): `public.streaks` (profile id, current, best, last day
-  kept, rest day used in week, time zone offset, updated at) and
-  `public.streak_milestones` (profile id, milestone, granted at, ledger id),
-  with a unique key on (profile id, milestone). Both written only by a
-  security-definer function `keep_streak_day()` that reads the server date,
-  advances the streak and pays any milestone through the existing wallet
-  functions in one transaction. RLS: a player reads their own rows; nobody
-  writes directly.
+- **Storage** (written, **not applied** to the hosted project without the
+  founder's word): `supabase/migrations/20261214230000_roomate_daily_streaks.sql`.
+  `public.streaks` (profile id, current, best, last day kept, rest week, time
+  zone minutes, day the zone last changed) and `public.streak_milestones`
+  (profile id, milestone, reward, ledger id, granted at) with the primary key
+  on (profile id, milestone). Both written only by the security-definer
+  `keep_streak_day(p_zone_minutes)`, which reads the database's date, advances
+  the streak and pays any milestone into `wallets` and `ledger` in one
+  transaction. RLS: a player reads their own rows; writes are revoked outright.
+  Proven on Postgres 16 by `tools/db/streaks.test.sql`.
+- **Who calls it**: the browser, with the player's own token, when a game day
+  in the flat ends (`hud/streak/useStreakKeeper.ts`). The gap this leaves is in
+  `docs/DECISIONS.md` (14 December, night).
 - **Milestones**: 3, 7, 14, 30, 60, 100 days. Amounts live in
   `packages/content`. Paid once (the unique key), and the celebration shows
   only after the function returns the ledger id.

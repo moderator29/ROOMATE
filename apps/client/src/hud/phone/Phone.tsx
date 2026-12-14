@@ -47,6 +47,8 @@ import { usePresence } from '../../ui/usePresence.ts';
 import { useGameStore } from '../../game/store.ts';
 import { useRouter, type Route } from '../../state/router.ts';
 import { usePhone, unreadCount, type PhoneApp } from '../../state/phone.ts';
+import { useNotices } from '../../state/notices.ts';
+import { Notices } from './Notices.tsx';
 import { roomGroupId, usePhoneBook } from '../../state/phoneBook.ts';
 import { findThread, formatClock, hasEnded, unreadTotal } from '@roomate/sim';
 import { useActivityTheme } from '../../theme/contextTheme.ts';
@@ -144,6 +146,12 @@ const APPS: readonly AppDef[] = [
     icon: <Ear {...ICON} aria-hidden />,
     target: { app: 'nosy' },
   },
+  {
+    id: 'notices',
+    label: t('phone.app.notices'),
+    icon: <Bell {...ICON} aria-hidden />,
+    target: { app: 'notices' },
+  },
 ];
 
 export function Phone(): React.JSX.Element | null {
@@ -184,6 +192,7 @@ export function Phone(): React.JSX.Element | null {
     seen,
   );
   const unread = flatUnread + unreadTotal(book);
+  const unseenNotices = useNotices((s) => s.unseen);
   const inChat = app === 'messages' && chat.kind !== 'list';
   const openThread =
     app === 'messages' && chat.kind === 'thread' ? findThread(book, chat.id) : undefined;
@@ -350,6 +359,15 @@ export function Phone(): React.JSX.Element | null {
                   >
                     <span className={styles.tileIcon}>{item.icon}</span>
                     <span className={styles.tileLabel}>{item.label}</span>
+                    {item.id === 'notices' && unseenNotices > 0 ? (
+                      <span
+                        className={styles.badge}
+                        data-testid="phone-notices-unseen"
+                        aria-label={t('phone.notices.unseen', { count: unseenNotices })}
+                      >
+                        {unseenNotices}
+                      </span>
+                    ) : null}
                     {item.id === 'messages' && unread > 0 ? (
                       <span
                         className={styles.badge}
@@ -376,6 +394,7 @@ export function Phone(): React.JSX.Element | null {
               }}
             />
           ) : null}
+          {app === 'notices' ? <Notices /> : null}
           {app === 'wallet' ? (
             <Wallet
               onOpenJar={() => {

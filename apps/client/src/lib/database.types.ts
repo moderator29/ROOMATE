@@ -69,6 +69,18 @@ export type ProfileRow = {
   readonly last_seen_at: string | null;
 };
 
+/** The real-day streak (`20261214230000_roomate_daily_streaks.sql`). */
+export type StreakRow = {
+  readonly profile_id: string;
+  readonly current: number;
+  readonly best: number;
+  readonly last_day: number;
+  readonly rest_week: number;
+  readonly zone_minutes: number;
+  readonly zone_changed_day: number;
+  readonly updated_at: string;
+};
+
 /** What `buy_item` and `sell_item` hand back: the only balance that counts. */
 export type TillRow = {
   readonly new_balance_minor: number;
@@ -121,12 +133,15 @@ export type Database = {
       inventory: ReadOnlyTable<InventoryRow>;
       shop_items: ReadOnlyTable<ShopItemRow>;
       notifications: NotificationTable;
+      streaks: ReadOnlyTable<StreakRow>;
     };
     Views: Record<never, never>;
     Functions: {
       buy_item: { Args: { the_item: string }; Returns: TillRow[] };
       sell_item: { Args: { the_item: string }; Returns: TillRow[] };
       send_coin: { Args: { to_profile: string; amount_minor: number }; Returns: number };
+      /** Its answer is checked with zod in `lib/streak.ts`. */
+      keep_streak_day: { Args: { p_zone_minutes: number }; Returns: unknown };
     };
     Enums: Record<never, never>;
     CompositeTypes: Record<never, never>;

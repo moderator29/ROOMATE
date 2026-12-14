@@ -1,0 +1,77 @@
+/**
+ * The streak chip on the status edge (IDENTITY.md §7), from the last answer
+ * the account server sent (stored as `roomate.streak.v1`). Without an
+ * account server in this build the chip says it is not synced, and nothing
+ * is paid: the milestone card appears only for an answer with a ledger id,
+ * which `state/dailyStreak.test.ts` and `tools/db/streaks.test.sql` prove.
+ */
+
+import { test, expect, type Page } from '@playwright/test';
+
+const PROFILE = JSON.stringify({
+  name: 'Scrapper',
+  characterId: 'boss',
+  created: true,
+  coinsMinor: 25_000,
+  settings: { stickSide: 'left', muted: true },
+  welcome: { done: [], skipped: true },
+  coached: true,
+});
+
+const OUT = 'docs/screens/streak';
+
+/** The database's day for the browser's clock, as `deviceDay` counts it. */
+const TODAY_SCRIPT = `Math.floor((Date.now() / 60000 - new Date().getTimezoneOffset()) / 1440)`;
+
+async function openWith(page: Page, back: number, current: number): Promise<void> {
+  await page.addInitScript(`
+    window.localStorage.setItem('roomate.profile.v2', ${JSON.stringify(PROFILE)});
+    window.localStorage.setItem('roomate.streak.v1', JSON.stringify({
+      current: ${String(current)}, best: 12, lastDay: ${TODAY_SCRIPT} - ${String(back)}, restWeek: -1,
+    }));
+  `);
+  await page.goto('/#play');
+  await expect(page.getByTestId('hud')).toBeVisible({ timeout: 30_000 });
+}
+
+test('the chip shows the kept count, and steps aside for the phone', async ({ page }) => {
+  const view = page.viewportSize();
+  if (!view) throw new Error('This spec needs a fixed viewport.');
+  const size = `${String(view.width)}x${String(view.height)}`;
+  await openWith(page, 0, 7);
+
+  const chip = page.getByTestId('streak-chip');
+  await expect(chip).toBeVisible();
+  await expect(chip).toHaveAttribute('data-count', '7');
+  await expect(chip).toHaveAttribute('data-kept', 'yes');
+  await expect(chip).toHaveAccessibleName(/Not synced yet/);
+  const box = await chip.boundingBox();
+  expect(box?.height).toBeLessThanOrEqual(29);
+  await page.screenshot({ path: `${OUT}/hud-${size}.jpg`, quality: 82 });
+  const corner = await page.getByTestId('hud-corner').boundingBox();
+  if (corner !== null) {
+    await page.screenshot({
+      path: `${OUT}/chip-${size}.jpg`,
+      quality: 90,
+      clip: {
+        x: corner.x - 8,
+        y: corner.y - 8,
+        width: corner.width + 16,
+        height: corner.height + 16,
+      },
+    });
+  }
+
+  await page.getByTestId('phone-key').click();
+  await expect(page.getByTestId('phone')).toBeVisible();
+  await expect(chip).toHaveCount(0);
+});
+
+test('a streak that can no longer be carried shows zero, never red', async ({ page }) => {
+  await openWith(page, 3, 9);
+  const chip = page.getByTestId('streak-chip');
+  await expect(chip).toHaveAttribute('data-count', '0');
+  const colour = await chip.evaluate((node) => getComputedStyle(node).color);
+  const [r = 0, g = 0, b = 0] = (colour.match(/\d+/g) ?? []).map(Number);
+  expect(r - Math.min(g, b)).toBeLessThan(40);
+});

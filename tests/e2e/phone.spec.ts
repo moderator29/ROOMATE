@@ -61,6 +61,8 @@ test.describe('the phone', () => {
     const phone = page.getByTestId('phone');
     await expect(phone).toBeVisible();
     await expect(page.getByTestId('phone-apps')).toBeVisible();
+    // The phone shows the hour and the purse; the HUD's chip never peeks out from under it.
+    await expect(page.getByTestId('hud-clock')).toHaveCount(0);
     await page.screenshot({ path: `${OUT}/apps-${size}.jpg`, quality: 82 });
 
     // The flat's news, pinned on top of Messages. Day one in a clean flat
@@ -177,6 +179,7 @@ test.describe('the phone', () => {
       { id: 'ranks', proof: 'leaderboard-screen' },
       { id: 'events', proof: 'events-screen' },
       { id: 'nosy', proof: 'nosy' },
+      { id: 'notices', proof: 'phone-notices-empty' },
     ];
 
     const missing: string[] = [];

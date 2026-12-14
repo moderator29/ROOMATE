@@ -34,6 +34,10 @@ import { StatusChip } from './StatusChip.tsx';
 import { QuestCard } from './QuestCard.tsx';
 import { Phone } from './phone/Phone.tsx';
 import { PhoneKey } from './phone/PhoneKey.tsx';
+import { usePhone } from '../state/phone.ts';
+import { StreakChip } from './streak/StreakChip.tsx';
+import { StreakMilestone } from './streak/StreakMilestone.tsx';
+import { useStreakKeeper } from './streak/useStreakKeeper.ts';
 
 import { panelAsked } from './panelFlag.ts';
 import { RoomTitle } from './RoomTitle.tsx';
@@ -78,6 +82,9 @@ export function Hud({ game, onSettings }: HudProps): React.JSX.Element {
   const focused = confronted || journeyOpen;
   /* The buttons put away for a look at the room (benchmark 05). */
   const hidden = useHudHidden((s) => s.hidden);
+  /* The phone carries its own hour and purse; the chip would sit half under the sheet. */
+  const phoneOpen = usePhone((s) => s.open);
+  useStreakKeeper();
   useSlotBelow(left, hidden);
   useEffect(() => {
     if (confronted) setJourneyOpen(false);
@@ -185,10 +192,13 @@ export function Hud({ game, onSettings }: HudProps): React.JSX.Element {
         */}
         {focused || hidden ? null : (
           <>
-            <div className={cx(styles.card, styles.chip)} data-testid="hud-clock">
-              <ClockPill />
-              <CoinPill />
-            </div>
+            {phoneOpen ? null : <StreakChip />}
+            {phoneOpen ? null : (
+              <div className={cx(styles.card, styles.chip)} data-testid="hud-clock">
+                <ClockPill />
+                <CoinPill />
+              </div>
+            )}
             <PhoneKey />
           </>
         )}
@@ -247,6 +257,7 @@ export function Hud({ game, onSettings }: HudProps): React.JSX.Element {
       </div>
 
       <Phone />
+      <StreakMilestone />
 
       <EventSheet game={game} />
       {/* Somebody at the door, over the room they are standing in. */}

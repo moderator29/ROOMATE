@@ -2100,6 +2100,22 @@ The founder: `docs/refs/chat-prompts/2026-12-14-high-gen-architecture-brands-reo
   - What: when a player answers, the sender's earlier messages turn to read even if the read mark was lost on the way.
   - Why: an answer is proof they saw it, and a lost mark should not leave the sender guessing.
 
+**The streak is kept by the database, called from the browser (14 December, night).**
+`keep_streak_day()` reads the database's own clock, so the day is never the
+client's; the browser sends only its time zone offset, saved once and changeable
+once a week. It is called with the player's own token when a game day in the
+flat ends, the same trust path as `send_coin`, rather than through the game
+server, which holds no service key. Known gap, recorded on purpose: a signed-in
+player could call it directly and keep a day without finishing one. The payout
+is bounded (each milestone once, by primary key). Closing it means granting the
+function to the service role only and calling it from the game server, which
+needs the founder's service key. The streak's rules live twice (sim and SQL)
+and `packages/sim/src/streak/daily.test.ts` fails if they drift.
+
+**The clock chip stands down while the phone is open.** At tablet size the
+phone sheet half-covered it; the phone carries its own hour and purse, so the
+HUD shows one of them, never both.
+
 ## 14 December 2026, night: Lane 9's review of the build flow (R-26 to R-34)
 
 - **R-26. The 28% resting-framing floor is retired.**

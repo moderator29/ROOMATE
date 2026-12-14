@@ -1161,11 +1161,20 @@ Lane 1 queue (deep queues, founder ruling b493cc6; in order after the rebuild):
       Lane 24's sheet when it lands.
 - [x] Every home private like Flat 3B (`isPublicPlace`, venue kind `home`)
       — **Tested**, `packages/content/src/net/multiplayer.test.ts`.
-- [ ] **Daily streak** — **Not started**, top of the queue: real-day streak
-      decided by the server, banner and reminder, milestones 3/7/14/30/60/100
-      paid once through the wallet and announced only after the server
-      confirms; Supabase table and migration written, **not applied**
-      (founder's word); display on Lane 25's chip (IDENTITY.md §7).
+- [x] **Daily streak** — **Implemented** (Lane 4). The day is the database's
+      (`keep_streak_day()`), kept when a game day in the flat ends while signed
+      in; a rest day once a week; milestones 3/7/14/30/60/100 paid once through
+      wallet and ledger, the gold sheet only after the ledger id comes back;
+      evening reminder (Settings toggle); best on the profile; chip per
+      IDENTITY.md §7. Migration `20261214230000_roomate_daily_streaks.sql` is a
+      file only, **not applied** to the hosted project. Evidence:
+      `tools/db/streaks.test.sql` (17 checks on local Postgres 16),
+      `packages/sim/src/streak/daily.test.ts` (rules and SQL parity),
+      `apps/client/src/state/dailyStreak.test.ts`, `tests/e2e/streak.spec.ts`,
+      `docs/screens/streak/`. Placeholder: until the migration is applied no
+      build has the function, so the chip shows the stored count as not synced.
+- [x] Tablet overlap fixed — the HUD clock chip stands down while the phone is
+      open (the phone shows the hour and purse); asserted in `phone.spec.ts`.
 - [ ] Notifications from real events only (messages, invites, tickets,
       streak, rent) — **Not started**.
 - [ ] Every phone app on the new look (contacts, wallet and bank, map link,

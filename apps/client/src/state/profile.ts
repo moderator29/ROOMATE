@@ -150,6 +150,8 @@ const settingsSchema = z
     nameplates: z.boolean().catch(true),
     /** Whether the Lights Out card lands at the end of a sim day. */
     lightsOut: z.boolean().catch(true),
+    /** The evening notice when today's streak day is not kept yet. */
+    streakReminder: z.boolean().catch(true),
     whoCanSend: z.enum(REACH_CHOICES).catch('anyone'),
     whoCanAsk: z.enum(REACH_CHOICES).catch('friends'),
     /*
@@ -182,6 +184,7 @@ const settingsSchema = z
     sound: true,
     nameplates: true,
     lightsOut: true,
+    streakReminder: true,
     whoCanSend: 'anyone',
     whoCanAsk: 'friends',
     nosyHints: true,
@@ -350,6 +353,7 @@ const DEFAULTS: PersistedProfile = {
     sound: true,
     nameplates: true,
     lightsOut: true,
+    streakReminder: true,
     whoCanSend: 'anyone',
     whoCanAsk: 'friends',
     nosyHints: true,

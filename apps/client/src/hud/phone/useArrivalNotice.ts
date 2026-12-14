@@ -13,6 +13,7 @@ import { findThread } from '@roomate/sim';
 import { playEvent } from '../../audio/events.ts';
 import { usePhone } from '../../state/phone.ts';
 import { usePhoneBook } from '../../state/phoneBook.ts';
+import { useNotices } from '../../state/notices.ts';
 import { useToasts } from '../../state/toasts.ts';
 import { useContacts } from './useContacts.ts';
 
@@ -27,7 +28,9 @@ export function useArrivalNotice(): void {
     const name = contacts.find((contact) => contact.key === arrival.from)?.name ?? '';
     if (arrival.invite === true) {
       playEvent('message-arrives');
-      useToasts.getState().push(t('phone.notice.invite', { name, group: arrival.text }));
+      const line = t('phone.notice.invite', { name, group: arrival.text });
+      useToasts.getState().push(line);
+      useNotices.getState().add('invite', line, Date.now());
       return;
     }
     const thread = findThread(usePhoneBook.getState().book, arrival.threadId);
@@ -42,6 +45,8 @@ export function useArrivalNotice(): void {
     playEvent('message-arrives');
     const where =
       thread.kind === 'group' && thread.name !== null ? `${name} · ${thread.name}` : name;
-    useToasts.getState().push(t('phone.notice', { name: where, text: arrival.text }));
+    const line = t('phone.notice', { name: where, text: arrival.text });
+    useToasts.getState().push(line);
+    useNotices.getState().add('message', line, Date.now());
   }, [arrival, contacts]);
 }

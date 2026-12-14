@@ -6,6 +6,7 @@ import { useDayRecap, type DaySummary } from '../state/dayRecap.ts';
 import { levelBar } from '@roomate/sim';
 import { useProfile, type Owned, type PlayerStats } from '../state/profile.ts';
 import { useRouter } from '../state/router.ts';
+import { useDailyStreak } from '../state/dailyStreak.ts';
 import { AccountPanel, useSession } from '../auth/index.ts';
 import { useWalletInStep } from '../lib/wallet.ts';
 import { BalancePanel, HoldingsPanel, LedgerPanel, PostPanel } from './account/WalletPanels.tsx';
@@ -69,6 +70,7 @@ export function ProfileScreen(): React.JSX.Element {
    */
   useWalletInStep();
   const signedIn = useSession((s) => s.status) === 'signedIn';
+  const streak = useDailyStreak((s) => s.streak);
   const profile = useProfile();
   const history = useDayRecap((s) => s.history);
   const won = ACHIEVEMENTS.filter((achievement) =>
@@ -97,6 +99,12 @@ export function ProfileScreen(): React.JSX.Element {
               {character.name} · {personality.name}
             </span>
             <span className={styles.sub}>{t('den.level', { level: bar.level })}</span>
+            {streak.lastDay < 0 ? null : (
+              <span className={styles.sub} data-testid="profile-streak">
+                {t('streak.label', { count: streak.current })} ·{' '}
+                {t('streak.best', { count: streak.best })}
+              </span>
+            )}
             <span className={styles.blurb}>{personality.blurb}</span>
           </div>
         </div>

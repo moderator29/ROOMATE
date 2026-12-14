@@ -41,6 +41,8 @@ import { useProfile } from './profile.ts';
 import { useStorySave } from './storySave.ts';
 import { useThings } from './things.ts';
 import { useTickets } from '../world/nightlife/tickets/ticketStore.ts';
+import { useDailyStreak } from './dailyStreak.ts';
+import { useNotices } from './notices.ts';
 
 export function wipeSave(): void {
   useProfile.getState().reset();
@@ -52,6 +54,8 @@ export function wipeSave(): void {
   useNosy.getState().clear();
   useGarage.getState().reset();
   useTickets.getState().reset();
+  useDailyStreak.getState().reset();
+  useNotices.getState().reset();
   useDiscoveries.getState().reset();
   useOutfits.getState().reset();
   useStorySave.getState().reset();

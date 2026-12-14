@@ -390,7 +390,7 @@ export interface InteractionDef {
 export interface FeetRule {
   /** Offered only while his feet are one of these. */
   readonly offerWhen: readonly Footwear[];
-  /** A better tag for some of them: from shoes it is a change, not just on. */
+  /** A better tag for some of them: from shoes it is a swap, not just on. */
   readonly tagWhen?: Partial<Record<Footwear, string>>;
 }
 
@@ -1402,7 +1402,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
     tag: 'Slippers On',
     feet: {
       offerWhen: ['none', 'socks', 'sandals', 'shoes'],
-      tagWhen: { sandals: 'Change Into Slippers', shoes: 'Change Into Slippers' },
+      tagWhen: { sandals: 'Swap Sandals', shoes: 'Swap Shoes' },
     },
     verb: 'change',
     label: 'Slippers on. The day is over now.',

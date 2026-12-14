@@ -19,7 +19,7 @@ export function offeredWithFeet(def: InteractionDef, feet: Footwear): boolean {
   return def.feet === undefined || def.feet.offerWhen.includes(feet);
 }
 
-/** The verb as he should read it with these feet: "Change Into Slippers" from shoes. */
+/** The verb as he should read it with these feet: "Swap Shoes" from shoes. */
 export function withFeetTag(def: InteractionDef, feet: Footwear): InteractionDef {
   const tag = def.feet?.tagWhen?.[feet];
   return tag === undefined ? def : { ...def, tag };

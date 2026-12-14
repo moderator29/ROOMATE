@@ -66,12 +66,17 @@ describe('slippers, by what is already on his feet', () => {
     expect(SLIPPERS).toBeDefined();
   });
 
-  it('in shoes, offers a change into slippers, never plain "Slippers On"', () => {
-    expect(slipperTags('shoes')).toEqual(['Change Into Slippers']);
+  /*
+   * "Swap Shoes" over "your slippers": the action button fits about sixteen
+   * letters at 844x390, and "Change Into Slippers" was cut to "Change Into
+   * Sli…". The second line already names the slippers.
+   */
+  it('in shoes, offers a swap for the slippers, never plain "Slippers On"', () => {
+    expect(slipperTags('shoes')).toEqual(['Swap Shoes']);
   });
 
   it('in sandals, the same change', () => {
-    expect(slipperTags('sandals')).toEqual(['Change Into Slippers']);
+    expect(slipperTags('sandals')).toEqual(['Swap Sandals']);
   });
 
   it('barefoot or in socks, slippers on', () => {

@@ -94,7 +94,11 @@ export function tailwayWalkMinutes(metres: number): number {
 /** Metres on foot between two city points: the map's street router, or the default. */
 export type WalkMeasure = (from: CityPoint, to: CityPoint) => number;
 
-function walkLeg(from: CityPoint, to: CityPoint, measure: WalkMeasure = tailwayWalkMetres): WalkLeg {
+function walkLeg(
+  from: CityPoint,
+  to: CityPoint,
+  measure: WalkMeasure = tailwayWalkMetres,
+): WalkLeg {
   const metres = Math.max(0, Math.round(measure(from, to)));
   return { kind: 'walk', from, to, metres, minutes: tailwayWalkMinutes(metres) };
 }
@@ -239,7 +243,8 @@ export function tailwayStopsNear(
 ): readonly TailwayStop[] {
   /* No walk is shorter than the straight line, so that cut comes first and is cheap. */
   return OPEN_STOPS.filter(
-    (stop) => Math.hypot(stop.at.x - point.x, stop.at.z - point.z) <= JOURNEY_TUNING.maxAccessMetres,
+    (stop) =>
+      Math.hypot(stop.at.x - point.x, stop.at.z - point.z) <= JOURNEY_TUNING.maxAccessMetres,
   )
     .map((stop) => ({ stop, metres: measure(point, stop.at) }))
     .filter((entry) => entry.metres <= JOURNEY_TUNING.maxAccessMetres)

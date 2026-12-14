@@ -95,8 +95,14 @@ describe('the Tailway network data', () => {
     const { blocksX, blocksZ, blockWidth, blockDepth, streetWidth, pavement } = MARKET_ROW.grid;
     const minX = -(blocksX * blockWidth + (blocksX + 1) * streetWidth) / 2;
     const minZ = -(blocksZ * blockDepth + (blocksZ + 1) * streetWidth) / 2;
-    const xs = Array.from({ length: blocksX + 1 }, (_, i) => minX + streetWidth / 2 + i * (blockWidth + streetWidth));
-    const zs = Array.from({ length: blocksZ + 1 }, (_, j) => minZ + streetWidth / 2 + j * (blockDepth + streetWidth));
+    const xs = Array.from(
+      { length: blocksX + 1 },
+      (_, i) => minX + streetWidth / 2 + i * (blockWidth + streetWidth),
+    );
+    const zs = Array.from(
+      { length: blocksZ + 1 },
+      (_, j) => minZ + streetWidth / 2 + j * (blockDepth + streetWidth),
+    );
     for (const kerb of LOOP_ROUTE.stops) {
       const toX = Math.min(...xs.map((x) => Math.abs(kerb.x - x)));
       const toZ = Math.min(...zs.map((z) => Math.abs(kerb.z - z)));

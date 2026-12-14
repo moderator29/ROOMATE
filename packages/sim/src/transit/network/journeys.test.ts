@@ -270,9 +270,13 @@ describe('planJourneys, for the map', () => {
     );
     expect(due).toBeDefined();
     if (due === undefined) return;
-    const roundTheBlocks = { walkMetres: (a: CityPoint, b: CityPoint) => 10 * tailwayWalkMetres(a, b) };
+    const roundTheBlocks = {
+      walkMetres: (a: CityPoint, b: CityPoint) => 10 * tailwayWalkMetres(a, b),
+    };
     const options = planJourneys(from, to, due.departs - 1, roundTheBlocks);
-    const loop = options.find((o) => o.legs.some((leg) => leg.kind === 'ride' && leg.lineId === 'loop'));
+    const loop = options.find((o) =>
+      o.legs.some((leg) => leg.kind === 'ride' && leg.lineId === 'loop'),
+    );
     expect(loop).toBeDefined();
     expect(loop?.fareMinor).toBe(coins(6));
   });

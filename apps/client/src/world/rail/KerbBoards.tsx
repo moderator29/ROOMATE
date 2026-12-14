@@ -36,7 +36,10 @@ interface KerbBoardProps {
   readonly name: string;
   readonly x: number;
   readonly z: number;
-  readonly materials: { readonly pole: MeshStandardMaterial; readonly flag: MeshBasicMaterial | null };
+  readonly materials: {
+    readonly pole: MeshStandardMaterial;
+    readonly flag: MeshBasicMaterial | null;
+  };
 }
 
 function KerbBoard({ stopId, name, x, z, materials }: KerbBoardProps): React.JSX.Element | null {
@@ -52,7 +55,8 @@ function KerbBoard({ stopId, name, x, z, materials }: KerbBoardProps): React.JSX
     surface.map.needsUpdate = true;
   });
   const panel = useMemo(
-    () => (surface === null ? null : new MeshBasicMaterial({ map: surface.map, toneMapped: false })),
+    () =>
+      surface === null ? null : new MeshBasicMaterial({ map: surface.map, toneMapped: false }),
     [surface],
   );
   if (panel === null) return null;
@@ -63,7 +67,11 @@ function KerbBoard({ stopId, name, x, z, materials }: KerbBoardProps): React.JSX
         <cylinderGeometry args={[0.045, 0.05, POLE_HEIGHT, 12]} />
       </mesh>
       {materials.flag !== null && (
-        <mesh position={[0, POLE_HEIGHT - 0.22, 0]} rotation={[0, Math.PI / 2, 0]} material={materials.flag}>
+        <mesh
+          position={[0, POLE_HEIGHT - 0.22, 0]}
+          rotation={[0, Math.PI / 2, 0]}
+          material={materials.flag}
+        >
           <planeGeometry args={[0.5, 0.5]} />
         </mesh>
       )}
@@ -90,7 +98,8 @@ export function KerbBoards(): React.JSX.Element {
     const map = routeFlagTexture('L', line?.colour ?? RIVERSIDE_CENTRAL.colours.signBlue);
     return {
       pole: new MeshStandardMaterial({ color: '#2b2e33', roughness: 0.45, metalness: 0.6 }),
-      flag: map === null ? null : new MeshBasicMaterial({ map, toneMapped: false, side: DoubleSide }),
+      flag:
+        map === null ? null : new MeshBasicMaterial({ map, toneMapped: false, side: DoubleSide }),
     };
   }, []);
   return (

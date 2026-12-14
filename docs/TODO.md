@@ -37,6 +37,46 @@ this session is beside it, word for word. **His chat is the authority**
   young versions. Crowds walk with pace changes and stops (11 December) but
   bodies still move stiffly: no hip sway, spine, head or turn lean.
 
+### Lane 14 — Rail and transit network (from 14 December late night)
+
+Design: `docs/design/TRAIN.md`. Statuses: Not started, In progress, Blocked,
+Implemented, Tested, Needs improvement, each with an owner and evidence.
+
+- [x] 1. `docs/design/TRAIN.md`: the Tailway network, stations, timetable on the
+      sim clock, tickets through the Jar, the journey step by step, buses, ferries,
+      contracts with Lanes 15, 1, 12 — **Implemented** (Lane 14, 14 Dec).
+- [ ] 2. Network data (`packages/content/src/rail/`) and pure sim
+      (`packages/sim/src/transit/network/`): lines, stops, timetables, vehicle
+      positions, platform show, boards, fares with the day cap, tickets, gates,
+      `planJourneys` for Lane 15 — **In progress** (Lane 14).
+- [ ] 3. Riverside Central at the new level: glass hall and canopy, forecourt,
+      machines, boards showing real departures, gates, platforms with edge
+      markings, seats with people, a train that arrives, opens, boards, departs,
+      and its interior — **Not started** (Lane 14).
+- [ ] 4. The Glide on a viaduct from Riverside Central to the airport district —
+      **Not started** (Lane 14; the airport door from Lane 1).
+- [ ] 5. Bus stops, shelters and the bus station on the network (bus models from
+      Lane 12); the pier and the two ferries — **Not started** (Lane 14).
+
+**Leftovers found in the area (Needs improvement):**
+
+- `packages/content/src/city/travel.ts` and `packages/world/src/travel.ts`
+  price `train` and `bus` by straight-line distance with no network behind
+  them: a train is offered where no rail runs. Superseded by `planJourneys`;
+  Lane 15 swaps the map's call (owner: Lane 15, with Lane 14's API).
+- `packages/content/src/destinations.ts` has a locked "Transport hub" card with
+  no place behind it. It becomes Riverside Central once the station is placed
+  (owner: Lane 15's registry, Lane 14 supplies the stop).
+- `packages/content/src/transit/routes.ts` `KERB_DESTINATIONS` says of Lampside
+  and The Green "Nothing runs there yet": true until those districts are built;
+  then the Copper and Moss Lines and bus 1 reach them (owner: Lane 14).
+- `docs/design/VEHICLES.md` §7 (buses) and `docs/design/STREETS.md` §11 still
+  name Lane 1 for buses and stops; both moved to Lane 14 (owner: Lane 14, docs).
+- The Loop's coach has no shelter or timetable panel at its kerbs in the
+  world; its kerbs are pins (owner: Lane 14, item 5).
+- No station, stop, pier, track or train exists in the 3D world today
+  (owner: Lane 14, items 3 to 5).
+
 ### The seven lanes (each in its own worktree, each screenshots its own work)
 
 Every lane: read `CLAUDE.md` §0, the chat prompts for its area, the

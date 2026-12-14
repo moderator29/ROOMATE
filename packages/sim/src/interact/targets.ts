@@ -16,20 +16,13 @@
  * list on every device, which is what lets the server fill it too.
  */
 
-import {
-  INTERACT,
-  REFUSAL,
-  objectLabel,
-  type InteractionDef,
-  type InteractionTargetKind,
-} from '@roomate/content';
+import { INTERACT, REFUSAL, objectLabel, type InteractionDef } from '@roomate/content';
 import type {
   ActionRank,
   ActionState,
   InteractionAction,
   InteractionTarget,
 } from '@roomate/shared';
-import { interactionsForKind } from './catalogue.js';
 import { gateRefusal, type HouseholdState, type Interactable } from './interact.js';
 import type { Needs } from '../needs/needs.js';
 
@@ -102,12 +95,17 @@ function stateOf(def: InteractionDef, input: TargetsInput, targetId: string): Ac
   return { kind: 'ready' };
 }
 
+/**
+ * The verbs come from the interactable rather than the catalogue: it has
+ * already dropped any verb that contradicts what the raccoon is wearing and
+ * worded the rest for him (`interactablesInRange`).
+ */
 function actionsFor(
-  kind: InteractionTargetKind,
+  thing: Interactable,
   input: TargetsInput,
   targetId: string,
 ): readonly InteractionAction[] {
-  return interactionsForKind(kind).map((def, index) => ({
+  return thing.interactions.map((def, index) => ({
     id: actionIdOf(def),
     label: def.tag,
     note: def.label,
@@ -122,7 +120,7 @@ function objectTarget(
   input: TargetsInput,
   reach: 'now' | 'walk',
 ): InteractionTarget | null {
-  const actions = actionsFor(thing.kind, input, thing.objectId);
+  const actions = actionsFor(thing, input, thing.objectId);
   /* A thing with nothing to do to it is not a target. A heading with no
      verbs under it is the empty panel the contract rules out. */
   if (actions.length === 0) return null;

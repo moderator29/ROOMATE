@@ -30,7 +30,9 @@ import {
   type BedDrive,
   type EmitterClass,
   type SoundPortalKind,
+  type SetSection,
   type SoundTier,
+  type StemRole,
   type SoundZone,
   type SoundZoneId,
   type WeatherId,
@@ -248,11 +250,29 @@ function weatherAllows(wants: 'wet' | 'dry' | undefined, wet: boolean): boolean 
 
 /** One bed's gain now, as a multiplier on the sound's own level. */
 export function bedGain(bed: ZoneBed, context: MixContext): number {
-  if (bed.hours !== undefined && !inWindow(bed.hours, context.hour)) return 0;
+  const window =
+    bed.hours === undefined ? 1 : windowLevel(bed.hours, context.hour, SOUND_ENGINE.layerFadeHours);
+  if (window === 0) return 0;
   if (!weatherAllows(bed.weather, isWet(context.weather))) return 0;
   const input =
     bed.input === undefined ? 1 : (context.inputs.get(bed.input) ?? bed.inputDefault ?? 0);
-  return clamp01(bed.gain * driveLevel(bed.drive ?? 'constant', context) * input);
+  return clamp01(bed.gain * driveLevel(bed.drive ?? 'constant', context) * input * window);
+}
+
+/**
+ * How far into its hours a time layer is, 0 to 1: it rises over `edge`
+ * hours after it opens and falls over `edge` hours before it closes, so the
+ * night's bed arrives as the day's leaves instead of switching on the hour.
+ * Two layers that overlap by an hour cross-fade across it.
+ */
+export function windowLevel(hours: readonly [number, number], hour: number, edge: number): number {
+  const [from, to] = hours;
+  const span = (((to - from) % 24) + 24) % 24;
+  if (from === to || to - from === 24) return 1;
+  const into = (((hour - from) % 24) + 24) % 24;
+  if (into >= span) return 0;
+  if (edge <= 0) return 1;
+  return clamp01(Math.min(into, span - into) / edge);
 }
 
 /**
@@ -384,6 +404,26 @@ export function loopOffset(startedAt: number, now: number, duration: number): nu
  */
 export function openingWait(gap: readonly [number, number], random: () => number): number {
   return between(gap, random()) * 0.35;
+}
+
+/**
+ * Which of a club's stems play in a bar of its set, and whether the crowd
+ * cheers on it (the first bar of a section marked `cheer`). The set is a
+ * cycle: bar 40 of a 32-bar set is its bar 8.
+ */
+export function setAtBar(
+  set: readonly SetSection[],
+  bar: number,
+): { readonly stems: ReadonlySet<StemRole>; readonly cheer: boolean } {
+  const total = set.reduce((sum, section) => sum + section.bars, 0);
+  if (total <= 0) return { stems: new Set(), cheer: false };
+  let at = ((Math.floor(bar) % total) + total) % total;
+  for (const section of set) {
+    if (at < section.bars)
+      return { stems: new Set(section.stems), cheer: at === 0 && section.cheer === true };
+    at -= section.bars;
+  }
+  return { stems: new Set(), cheer: false };
 }
 
 /** One instance of a scattered event: how loud, how high, how long until the next. */

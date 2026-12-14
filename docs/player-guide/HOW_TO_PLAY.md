@@ -42,7 +42,7 @@ reacts to you in a later update.
 
 ## The three bars
 
-Top right of the screen, under the money.
+Top left of the screen, beside who is home.
 
 - **Health.** How rested and clean you are. Sleep and shower fix it.
 - **Hunger.** Food fixes it. The fridge is right there.

@@ -14,6 +14,7 @@ import { coins } from './money.js';
 import type { ObjectKind } from './apartment/types.js';
 import type { NeedKey } from './needs.js';
 import type { PoseBone } from './stage.js';
+import type { Footwear } from './footwear.js';
 
 /** What an interaction can be aimed at. The apartment's own object kinds. */
 export type InteractionTargetKind = ObjectKind;
@@ -377,6 +378,20 @@ export interface InteractionDef {
   readonly chore?: boolean;
   /** Not for visitors: a guest does not sleep in your bed or raid the jar. */
   readonly residentsOnly?: boolean;
+  /**
+   * For a verb about what is on the raccoon's feet. Unlike a need gate, which
+   * is drawn with its reason, a verb that contradicts what he is wearing is
+   * not offered at all: nobody is told they cannot put slippers on because
+   * they already have slippers on.
+   */
+  readonly feet?: FeetRule;
+}
+
+export interface FeetRule {
+  /** Offered only while his feet are one of these. */
+  readonly offerWhen: readonly Footwear[];
+  /** A better tag for some of them: from shoes it is a swap, not just on. */
+  readonly tagWhen?: Partial<Record<Footwear, string>>;
 }
 
 export const INTERACTIONS: readonly InteractionDef[] = [
@@ -1385,6 +1400,10 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   {
     id: 'slippers-on',
     tag: 'Slippers On',
+    feet: {
+      offerWhen: ['none', 'socks', 'sandals', 'shoes'],
+      tagWhen: { sandals: 'Swap Sandals', shoes: 'Swap Shoes' },
+    },
     verb: 'change',
     label: 'Slippers on. The day is over now.',
     kinds: ['slippers'],
@@ -1529,6 +1548,7 @@ export const REFUSAL = {
   busy: 'One thing at a time.',
   broke: 'Not enough coins in the jar.',
   guest: 'Not yours to touch. You are a guest here.',
+  alreadyWearing: 'Already on your feet.',
 } as const;
 
 /**
@@ -1763,12 +1783,6 @@ export const PAIR = {
    * aimed at; the offer is re-tested when it does.
    */
   lingerMs: 1_400,
-  /**
-   * How far the pair may drift before the chip stack follows them, in
-   * metres. The other half of the pair is a raccoon with somewhere to be,
-   * and a menu that slides a little every frame is a menu a thumb misses.
-   */
-  driftMetres: 0.7,
   /** Sim minutes before the same approach may be aimed at the same raccoon. */
   cooldownMinutes: 45,
   /** The most chips drawn at once. Four fits a 390 px screen; five does not. */

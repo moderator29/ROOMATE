@@ -69,7 +69,8 @@ const isDecal = (surface: Surface): boolean => surface === 'soft' || surface ===
  * the first camera screenshots of this lane were covered in. They still cast
  * their own shadows; they only stop catching them.
  */
-const takesShadow = (surface: Surface): boolean => !isDecal(surface) && surface !== 'leaf';
+const takesShadow = (surface: Surface): boolean =>
+  !isDecal(surface) && surface !== 'leaf' && surface !== 'glass';
 
 const ORIGIN: Vec3 = [0, 0, 0];
 const UNIT: Vec3 = [1, 1, 1];
@@ -176,12 +177,14 @@ export function Scenery({ objects, structure }: SceneryProps): React.JSX.Element
           key={mesh.key}
           geometry={mesh.geometry}
           material={paintedMaterialFor(mesh.surface, mesh.opacity)}
-          castShadow={mesh.surface === 'solid' || mesh.surface === 'leaf'}
+          castShadow={
+            mesh.surface === 'solid' || mesh.surface === 'leaf' || mesh.surface === 'gloss'
+          }
           // The shadow has to dissolve with the prop, or the player stands
           // in the shade of a wardrobe the camera has cleared away.
           customDepthMaterial={cutDepthMaterial(mesh.surface === 'leaf')}
           receiveShadow={takesShadow(mesh.surface)}
-          renderOrder={isDecal(mesh.surface) ? 2 : 0}
+          renderOrder={isDecal(mesh.surface) ? 2 : mesh.surface === 'glass' ? 1 : 0}
         />
       ))}
       {moving.map((object) => (

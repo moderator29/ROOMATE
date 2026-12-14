@@ -43,7 +43,13 @@ export type Vec3 = readonly [number, number, number];
  * - `soft` is a flat translucent decal: a contact shadow.
  * - `pool` is a painted pool of warm light, which the hour dims or raises.
  */
-export type Surface = 'solid' | 'leaf' | 'floor' | 'glow' | 'soft' | 'pool';
+/**
+ * `gloss` is a polished surface that holds a highlight from the sun: car
+ * paint, chrome, a terrazzo floor, a steel counter. `glass` is see-through
+ * with a highlight: a terminal's curtain wall, a shop window, a windscreen.
+ * Both are the quality bar's "nothing is a flat colour" (`docs/QUALITY-BAR.md`).
+ */
+export type Surface = 'solid' | 'leaf' | 'floor' | 'glow' | 'soft' | 'pool' | 'gloss' | 'glass';
 
 export type PartShape =
   | { readonly form: 'box'; readonly size: Vec3 }

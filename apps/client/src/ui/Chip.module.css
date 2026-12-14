@@ -2,9 +2,9 @@
   display: inline-flex;
   align-items: center;
   gap: var(--s-2);
-  min-height: var(--touch-min);
-  padding: 0 var(--s-4);
-  border: var(--outline-w) solid var(--c-night-edge);
+  min-height: var(--chip);
+  padding: 0 var(--s-3);
+  border: var(--outline-w) solid var(--c-night-line);
   border-radius: var(--radius-pill);
   background: var(--c-night-lift);
   color: var(--c-cream-soft);
@@ -19,9 +19,13 @@
     transform var(--dur-fast) var(--ease);
 }
 
+.pressable {
+  composes: reachChip from './surface.module.css';
+}
+
 @media (hover: hover) {
   .pressable:hover:not(:disabled) {
-    border-color: var(--c-gold);
+    border-color: var(--c-cream-soft);
     color: var(--c-cream);
   }
 }

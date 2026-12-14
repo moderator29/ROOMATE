@@ -201,7 +201,7 @@ gangway that lowers to the boat, bollards and ropes, lifebuoys, a timetable boar
 
 ### 6.2 Where every vehicle is
 
-`vehiclesOn(line, minute)` returns every trip in service at that minute: its direction,
+`tailwayVehiclesOn(line, minute)` returns every trip in service at that minute: its direction,
 the distance along the track, whether it is standing at a stop (and which), and whether
 its doors are open. Motion between stops eases in and out (accelerate, cruise, brake),
 so the same function drives a train seen from a bridge and a dot on Lane 15's map.
@@ -209,24 +209,38 @@ so the same function drives a train seen from a bridge and a dot on Lane 15's ma
 ### 6.3 What the platform shows
 
 A platform the player is standing on is shown in **real seconds**, because that is what
-the player watches: the train comes in (`approach`, 8 s), stops, the doors open (1.6 s),
-people get off and on (`board`, 12 s), a warning tone, the doors close (2.4 s), it
-leaves (`depart`, 8 s). That is the **show cycle**, 32 s. It is anchored to the
-timetable: the doors close exactly at the scheduled departure minute, and everything
-else is counted back and forward from it in real seconds turned into sim minutes
-(`realSecondsPerSimMinute` 1.5). **On every platform the headway is at least the show
-cycle**, so a train is never shown while the one before it is still there. A test reads
+the player watches: the train comes in (`approach`), stops at the marker, the doors open,
+people get off and on (`board`), a warning tone, the doors close, it leaves (`depart`).
+That is the **show cycle**. It is anchored to the timetable: the doors close exactly at
+the scheduled departure minute, and everything else is counted back and forward from it
+in real seconds turned into sim minutes (`RAIL_REAL_SECONDS_PER_SIM_MINUTE`, 1.5). At the
+end of a line the anchor is the arrival plus the time to get everyone off.
+
+The cycle is tuned **per mode** in `content/rail/show.ts` `PLATFORM_SHOW` (ruled 14
+December, `DECISIONS.md`): the first draft's 32 seconds did not fit a 20-minute headway
+(30 real seconds).
+
+| Mode      | Approach | Doors open | Board | Doors close | Depart | Cycle  | Held doors, at most |
+| --------- | -------- | ---------- | ----- | ----------- | ------ | ------ | ------------------- |
+| Metro     | 6        | 1.5        | 10    | 2           | 6      | 25.5 s | 3 s                 |
+| The Glide | 6        | 1.5        | 10    | 2           | 6      | 25.5 s | 3 s                 |
+| Express   | 8        | 2          | 12    | 2.4         | 8      | 32.4 s | 6 s                 |
+| Bus       | 5        | 1          | 8     | 1.5         | 4      | 19.5 s | 2 s                 |
+| Ferry     | 12       | 3          | 15    | 3           | 9      | 42 s   | 3 s                 |
+
+**On every platform the cycle plus the held doors is at most the headway** in real
+seconds, so a train is never shown while the one before it is still there. A test reads
 every line.
 
 The board and the train agree because they read the same function: the row the board
 marks **Boarding** is the trip whose doors are open on that platform.
 
-A player in the doorway holds the doors on their own screen (up to 6 real seconds), as
-real doors do; the train then leaves and the timetable is unchanged.
+A player in the doorway holds the doors on their own screen (up to the mode's held-doors
+time), as real doors do; the train then leaves and the timetable is unchanged.
 
 ### 6.4 The boards
 
-`departuresAt(stop, minute, count)` gives the next departures from a stop, both
+`tailwayDeparturesAt(stop, minute, count)` gives the next departures from a stop, both
 directions and every line, in time order: time, line, destination (the terminus),
 platform, minutes to go, calling points, and a status — **On time**, **Boarding**,
 **Departed** (shown for one more minute), **Last train** on the final departure, and
@@ -286,7 +300,7 @@ scene, not a card; the steps a player has done before can be watched at a quicke
 
 1. **Choose.** In the map (Lane 15), the airport is selected, "Go here", confirm. The
    options come from `planJourneys` (§11): Walk (too far, offered with its honest time),
-   Taxi (Lane 12), **Train** (walk 3 min, Glide 9 min from Central, 12 coins), Bus 7.
+   Taxi (Lane 12), **Train** (walk 4 min, Glide 6 min from Central, 12 coins), Bus 7.
    The train is recommended.
 2. **Walk to the station.** The route line leads out of Number 14, along the Row, over
    the Ring Road crossing to the forecourt.
@@ -404,17 +418,28 @@ walking to be offered) and the copy (`RAIL_COPY`) are all in the same folder.
 
 ### 11.2 Sim (`packages/sim/src/transit/network/`, pure)
 
-| Function                                      | Returns                                                                          |
-| --------------------------------------------- | -------------------------------------------------------------------------------- |
-| `tripsOf(line, direction)`                    | Every trip of the day: its number and the minute it leaves the first stop        |
-| `stopTimes(line, direction, trip)`            | Arrive and depart minute at every stop                                           |
-| `vehiclesOn(line, minute)`                    | Every vehicle in service: distance along the track, point, heading, stop, doors  |
-| `platformShow(line, stop, direction, minute)` | The platform's phase, the trip, the train's offset from its stop mark, doors 0-1 |
-| `departuresAt(stop, minute, count)`           | The board's rows                                                                 |
-| `quoteTicket(fromStop, toStop, minute, cls?)` | A ticket quote in minor units, or the refusal                                    |
-| `buyTicket(wallet, quote, rng, clock)`        | The debited wallet and the ticket, or the refusal; uses the Jar's `debit`        |
-| `gateCheck(ticket, stop, minute)`             | Open, or why not                                                                 |
-| `planJourneys(from, to, minute, options?)`    | **Lane 15's call**: the journey options (below)                                  |
+Built 14 December (item 2). Exports are prefixed `tailway…` (and the board row is
+`RailDeparture`) because `sim/transit` already exports `Departure`, `departuresFrom`,
+`clockAt` and `minuteOfDay` for the Loop's own screen. Every **minute** below is an
+**absolute sim minute**, `day × 1440 + minute of day`, so a trip after midnight is found
+from the service day it started on. Every timetable minute is whole.
+
+| Function                                                     | Returns                                                                                       |
+| ------------------------------------------------------------ | --------------------------------------------------------------------------------------------- |
+| `tailwayTrack(line)`, `tailwayPoseAlong(track, d, reversed)` | The track's points and lengths, where each stop is on it; the point and heading at a distance |
+| `tailwayTripsOf(line, direction, serviceDay)`                | Every trip of a service day: its number, the minute it leaves its first stop, `last`          |
+| `tailwayCalls(line, direction)`                              | Whole-minute arrive and depart offsets at every stop (the same for every trip)                |
+| `tailwayVehiclesOn(line, minute)`                            | Every vehicle in service: distance, point, heading, the stop it stands at, next stop, doors   |
+| `tailwayPlatformShow(line, stop, direction, minute)`         | The platform's phase, the trip, the train's offset from its stop mark, doors 0 to 1           |
+| `tailwayDeparturesAt(stop, minute, count)`                   | The board: rows (`RailDeparture`) and, for a line that has finished, when it resumes          |
+| `tailwayFareForRides(rides, { cls, spentTodayMinor })`       | The tickets a journey needs, gross, cap relief, the fare, whether the cap was reached         |
+| `quoteTailwayTicket(fromStop, toStop, minute, options)`      | A ticket quote in minor units, or the refusal                                                 |
+| `buyTailwayTicket(wallet, quote, rng, clock)`                | The debited wallet, the ticket and the Jar's line, or the refusal; uses the Jar's `debit`     |
+| `tailwayGateCheck(ticket, stop, minute)`                     | Open, or why not                                                                              |
+| `planJourneys(from, to, minute, { spentTodayMinor, cls })`   | **Lane 15's call**: the journey options (below)                                               |
+
+The Loop's own screen (`sim/transit/timetable.ts`) now reads the same whole-minute rule
+(`tailwaySchedule`), and a test holds that its departures equal line `loop` on the boards.
 
 ```ts
 export type JourneyLeg =
@@ -453,8 +478,16 @@ export interface JourneyOption {
 ### 11.3 Contract with Lane 15 (the map)
 
 - **Lane 15 never offers a public-transport option the planner did not return.** It
-  calls `planJourneys(playerPoint, destinationPoint, simMinute, { spentTodayMinor })`
-  with city metres, and shows what comes back: each option's time, fare, transfers,
+  calls `planJourneys(playerPoint, destinationPoint, absoluteSimMinute, { spentTodayMinor })`
+  with city metres (`import { planJourneys } from '@roomate/sim'`), and shows what comes
+  back. The list always holds a walk; the recommended option comes first (walking when
+  the walk is 12 minutes or less, otherwise the earliest arrival), then the rest by
+  arrival. Each option's `departs` is when to set off so the first ride is caught, never
+  before the minute asked; `minutes` is `arrives − departs`; `fareMinor` is what the Jar
+  will lose with today's spend and the day cap applied. A ride option is returned only
+  if it arrives at least `JOURNEY_TUNING.beatWalkByMinutes` before walking would, from
+  stops within `maxAccessMetres` of each end, waiting at most `maxWaitMinutes`, with at
+  most `maxRides` rides; listed stations (Saltmere) are never planned. It shows: each option's time, fare, transfers,
   first departure and legs. A rail option exists only when the destination is within
   the walking reach of a station on a line that connects, and the ride beats walking by
   the tuned margin. A flight comes from Lane 1, a taxi and the player's own vehicle from
@@ -465,7 +498,7 @@ export interface JourneyOption {
   lines from `TAILWAY_LINES[].path` and colour.
 - The JourneyOption becomes `sim/travel/journey.ts`'s `JourneyPlan` with `minutes` and
   `coins` from the option, so the clock and the purse cannot disagree with the map.
-- "Near a station, surface useful connections": `departuresAt(nearestStop, minute)`.
+- "Near a station, surface useful connections": `tailwayDeparturesAt(nearestStop, minute)` (nearest from `tailwayStopsNear(point)`).
 
 ### 11.4 Contract with Lane 1 (airport and flights)
 
@@ -475,7 +508,7 @@ export interface JourneyOption {
   passengers reach the Glide from arrivals by the lifts.
 - Bus 7 stops at the terminal forecourt's shuttle bay Lane 1 already planned
   (`AIRPORT.md` §8 "a shuttle bus bay and timetable"): the panel there reads
-  `departuresAt('airport-terminal', …)` filtered to `bus-7`.
+  `tailwayDeparturesAt('airport-terminal', …)` filtered to `bus-7`.
 - A flight booking leaves a reminder that reads the planner: "Leave by 07:40 for the
   Glide."
 - Saltmere and Whitepine are flight destinations; Saltmere is also the Express's. The
@@ -485,7 +518,7 @@ export interface JourneyOption {
 
 Lane 12 owns the **bus model**, its doors, the kneel, and buses driving in traffic. Lane
 14 owns **where and when** a bus is: route, stop order, timetable, and the stop it is at.
-The hand-off is `vehiclesOn('bus-1', minute)`: Lane 12 drives the bus between stops on
+The hand-off is `tailwayVehiclesOn(bus1Line, minute)`: Lane 12 drives the bus between stops on
 its road lanes and stands it at the stop when the timetable says. Until Lane 12's bus
 model lands, the Tailway draws a placeholder bus of the right size at stops only.
 

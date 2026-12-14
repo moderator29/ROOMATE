@@ -63,7 +63,7 @@ Five venues, each with one identity: a letter style, a colour and a sign form
 of its own. Two come from Lane 11's brand bible (`content/brands/leisure.ts`):
 The Deep End and Half Measures, so their names, marks, palettes, prices and
 uniforms stay Lane 11's single source. Three are new, written in Lane 11's
-`Brand` shape in `content/nightlife/brands.ts` and offered back to the bible
+`Brand` shape in `content/nightlife/venues.ts` and offered back to the bible
 (see §9). Prices are in Coins; rent is 1,200 a week, so a big night out is a
 real decision and a quiet one is affordable.
 
@@ -180,10 +180,10 @@ the gable, the door and the marquee. Nothing on any of them is typed twice.
   entry, wobbly rule), menu, staff, the series it runs.
 - Tuning: busy-ness by hour, how fast a queue moves, the searchlight nights.
 
-**Rules (`packages/sim/src/events/`, pure).**
+**Rules (`packages/sim/src/events/night/`, pure; names prefixed `Night` so they never meet the event director's).**
 
 - `programmeFor(day, seed)`: the nights on a given sim day, each an
-  `EventInstance` with a stable id (`series:day`), the act chosen by the seeded
+  `NightEvent` with a stable id (`series:day`), the act chosen by the seeded
   RNG from the series' list, so a replay books the same band.
 - `buyTicket(holdings, instance, clock, requestId)`: checks the sale is open
   (not past, not sold out, not already held) and the wallet covers it, then
@@ -327,7 +327,7 @@ interface EventSeries {
   entry: { kind: 'door'; priceMinor } | { kind: 'ticket'; priceMinor; allocation };
   acts: readonly string[];
 }
-interface EventInstance {
+interface NightEvent {
   id;
   seriesId;
   venueId;
@@ -337,7 +337,7 @@ interface EventInstance {
   actId;
   entry;
 }
-interface Ticket {
+interface NightTicket {
   eventId;
   day;
   paidMinor;

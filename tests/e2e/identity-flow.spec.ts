@@ -72,7 +72,7 @@ test('first page to game hands over under the veil', async ({ page }) => {
   const play = page.getByRole('button', { name: 'Play', exact: true });
   await expect(play).toBeVisible({ timeout: 30_000 });
   await page.waitForTimeout(800);
-  await page.screenshot({ path: `docs/screens/lane25/title-${size(page)}.png` });
+  await page.screenshot({ path: `docs/screens/lane25/title-${size(page)}.jpg`, quality: 82 });
 
   await play.click();
   /* The veil rises over the title as the screens swap… */
@@ -82,7 +82,7 @@ test('first page to game hands over under the veil', async ({ page }) => {
   await expect(page.getByTestId('game-reveal')).toHaveCount(0, { timeout: 30_000 });
   await expect(page.getByTestId('flow-veil')).toHaveCount(0);
   await page.waitForTimeout(2500);
-  await page.screenshot({ path: `docs/screens/lane25/game-${size(page)}.png` });
+  await page.screenshot({ path: `docs/screens/lane25/game-${size(page)}.jpg`, quality: 82 });
 });
 
 test('game to phone eases in and out on the motion tokens', async ({ page }) => {
@@ -104,7 +104,7 @@ test('game to phone eases in and out on the motion tokens', async ({ page }) => 
   expect(opening.easing).toBe(easeEnter);
 
   await page.waitForTimeout(600);
-  await page.screenshot({ path: `docs/screens/lane25/phone-${size(page)}.png` });
+  await page.screenshot({ path: `docs/screens/lane25/phone-${size(page)}.jpg`, quality: 82 });
 
   /*
    * Pressed, then caught by a mutation observer inside the page the moment
@@ -169,13 +169,13 @@ test('story card, stage and decision wear the family', async ({ page }) => {
   const offer = page.getByTestId('story-offer');
   await expect(offer).toHaveAttribute('data-mission', 'c1-tab', { timeout: 60_000 });
   await page.waitForTimeout(800);
-  await page.screenshot({ path: `docs/screens/lane25/story-offer-${size(page)}.png` });
+  await page.screenshot({ path: `docs/screens/lane25/story-offer-${size(page)}.jpg`, quality: 82 });
 
   await offer.click();
   await expect(page.getByTestId('story-title')).toBeVisible();
   await expect(page.getByTestId('story-skip-scene')).toBeVisible();
   await page.waitForTimeout(700);
-  await page.screenshot({ path: `docs/screens/lane25/story-title-${size(page)}.png` });
+  await page.screenshot({ path: `docs/screens/lane25/story-title-${size(page)}.jpg`, quality: 82 });
 
   const stage = page.getByTestId('story-stage');
   for (let i = 0; i < 12; i += 1) {
@@ -185,7 +185,10 @@ test('story card, stage and decision wear the family', async ({ page }) => {
   }
   await expect(page.getByTestId('story-decision')).toBeVisible();
   await page.waitForTimeout(500);
-  await page.screenshot({ path: `docs/screens/lane25/story-decision-${size(page)}.png` });
+  await page.screenshot({
+    path: `docs/screens/lane25/story-decision-${size(page)}.jpg`,
+    quality: 82,
+  });
 
   /* Every choice on the stage is a family row: v2's row surface and corner. */
   const option = page.locator('[data-testid^="story-option-"]').first();

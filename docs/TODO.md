@@ -109,7 +109,7 @@ Owner: Lane 25. Spec: `docs/design/IDENTITY.md`. Folders: `ui/icons/`, `ui/famil
       shots wait on a night scene to shoot against (Lane 2).
 - [x] Reconciled with Lane 5's design system v2: family composes v2's `glass`, `row`, `reach`,
       `reachChip`; primary is v2's off-white key; gold is `--c-earned`; choices in IDENTITY.md §0 —
-      **Tested** (Lane 25): guards, typecheck, lint, tests; `docs/screens/lane25/v2-game-844x390.png`,
+      **Tested** (Lane 25): guards, typecheck, lint, tests; `docs/screens/lane25/v2-game-844x390.jpg`,
       `v2-phone-844x390.png`.
 - [x] Raw buttons composed onto the family in their own sheets (layout untouched): 8 left outside —
       **Tested** (Lane 25): guard "buttons outside the family only go down" (baseline 8).

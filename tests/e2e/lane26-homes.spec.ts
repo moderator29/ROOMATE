@@ -75,7 +75,10 @@ for (const { tag, place, focus } of HOMES) {
       await page.goto(`/?room&place=${place}${view.query}${focus}`);
       await page.waitForSelector('[data-testid="house-scene"] canvas');
       await page.waitForTimeout(6000);
-      await page.screenshot({ path: `${OUT}/${tag}-${view.tag}-${testInfo.project.name}.png` });
+      await page.screenshot({
+        path: `${OUT}/${tag}-${view.tag}-${testInfo.project.name}.jpg`,
+        quality: 82,
+      });
       expect(errors).toEqual([]);
     });
   }

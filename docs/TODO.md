@@ -7562,3 +7562,11 @@ through `apps/client/src/audio/bus.ts`.
         founder question (it is a control). Now a knock, never a coin.
   - [ ] All beds are still MP3 only; Opus and loudness normalisation wait for
         Lane 16's intake (D-S5). Lane 29 files are peak-normalised meanwhile.
+
+## Buttons outside the family after the 3ebac1ed merge (Cloud C coordinator, 14 December night)
+
+`tools/guards/identity.test.ts` now caps hand-styled buttons at 25 (was 8). The 17 new ones came with integration and are owned by the lanes that wrote them; each composes a family member in its own sheet, style only, and the cap falls with each.
+
+- [ ] [25 / Cloud A] `map/ui/CityMap` searchClear, levelButton; `map/ui/GoPanel` option; `map/ui/MapMarkers` marker; `map/ui/PlaceList` row; `map/ui/PlacePanel` nearRow
+- [ ] [25 / Cloud E] `screens/HomeScreen` hero, row; `screens/SettingsScreen` tab; `screens/SubHeader` back; `screens/den/DenRows` row ×3, option; `screens/pause/PauseCards` cardGo; `screens/pause/WayMap` wayRow; `shell/ScreenSheet` scrim
+- [ ] [25] the original 8: `hud/StatusChip` ×2, `net/play/PlayNetBar` ×2, `hud/chat/NetSpeechLayer`, `ui/ActionTag`, `ui/Avatar`, `ui/PlayerListPanel`

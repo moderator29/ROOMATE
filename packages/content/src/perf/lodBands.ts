@@ -4,7 +4,7 @@
  *
  * Quality first (the founder, 14 December: "LODs and stand-ins must never be
  * visible as pops or blobs in a frame"). Set from side-by-side renders at a
- * phone's 844x390 at 2x (`docs/screens/perf/character-lods/nurse-at-9m.png` and `-24m.png`):
+ * phone's 844x390 at 2x (`docs/screens/perf/character-lods/nurse-at-9m.jpg` and `-24m.jpg`):
  * at 9 m LOD1 (about 4,850 triangles) cannot be told from the full model;
  * LOD2 (about 2,450) is held back to 24 m, where a raccoon is a figure
  * about a seventh of the screen's height and its simplified seams vanish. The hysteresis keeps a raccoon

@@ -61,7 +61,16 @@ async function besideReference(shot: Buffer, reference: string, file: string): P
       { input: sheet, left: 0, top: 0 },
       { input: shot, left: sheetWidth, top: 0 },
     ])
-    .png()
+    .resize({ width: 1280, withoutEnlargement: true })
+    .jpeg({ quality: 82, mozjpeg: true })
+    .toFile(file);
+}
+
+/** A shot on its own, as the repository keeps them: JPEG, at most 1280 px wide. */
+async function save(shot: Buffer, file: string): Promise<void> {
+  await sharp(shot)
+    .resize({ width: 1280, withoutEnlargement: true })
+    .jpeg({ quality: 82, mozjpeg: true })
     .toFile(file);
 }
 
@@ -81,7 +90,7 @@ test('the Boss: reference, full model, LOD1, LOD2', async ({ page }, info) => {
   const size = `${page.viewportSize()?.width ?? 0}x${page.viewportSize()?.height ?? 0}`;
   const reference = references().get('boss');
   if (reference === undefined) throw new Error('No reference for the Boss.');
-  await besideReference(await shoot(page, 'boss'), reference, `${OUT}/boss-${size}.png`);
+  await besideReference(await shoot(page, 'boss'), reference, `${OUT}/boss-${size}.jpg`);
   expect(errors).toEqual([]);
 });
 
@@ -97,11 +106,11 @@ test('every other model, once, and the Nurse at the switching distances', async 
     if (id === 'boss') continue;
     const reference = sheets.get(id);
     const shot = await shoot(page, id);
-    if (reference === undefined) await sharp(shot).toFile(`${OUT}/${id}.png`);
-    else await besideReference(shot, reference, `${OUT}/${id}.png`);
+    if (reference === undefined) await save(shot, `${OUT}/${id}.jpg`);
+    else await besideReference(shot, reference, `${OUT}/${id}.jpg`);
   }
   for (const metres of [9, 24]) {
-    await sharp(await shoot(page, 'nurse', metres)).toFile(`${OUT}/nurse-at-${metres}m.png`);
+    await save(await shoot(page, 'nurse', metres), `${OUT}/nurse-at-${metres}m.jpg`);
   }
   expect(errors).toEqual([]);
 });

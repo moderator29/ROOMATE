@@ -35,28 +35,14 @@
 }
 
 .goal {
+  composes: row from '../ui/family.module.css';
   display: flex;
   flex-direction: column;
   gap: var(--s-2);
   width: 100%;
-  min-height: var(--touch-min);
   padding: var(--s-2);
   margin: calc(var(--s-2) * -1);
-  border: 0;
-  border-radius: var(--radius-m);
-  background: transparent;
   text-align: left;
-  cursor: pointer;
-  transition: background var(--dur-fast) var(--ease);
-}
-
-.goal:hover {
-  background: var(--c-night-lift);
-}
-
-.goal:active {
-  background: var(--c-night-lift);
-  box-shadow: var(--shadow-press);
 }
 
 .goalNote {
@@ -91,32 +77,16 @@
 }
 
 .papers {
+  composes: row from '../ui/family.module.css';
+  composes: card from '../ui/surface.module.css';
   display: grid;
   grid-template-columns: auto 1fr;
   grid-template-rows: auto auto;
   align-items: center;
   gap: 0 var(--s-3);
   width: 100%;
-  min-height: var(--touch-min);
   padding: var(--s-3);
-  border: 1px solid var(--c-night-edge);
-  border-radius: var(--radius-l);
-  background: var(--c-night);
-  box-shadow: var(--shadow-card);
   text-align: left;
-  cursor: pointer;
-  transition:
-    transform var(--dur-instant) var(--ease),
-    background var(--dur-fast) var(--ease);
-}
-
-.papers:hover {
-  background: var(--c-night-lift);
-}
-
-.papers:active {
-  transform: translateY(2px);
-  box-shadow: var(--shadow-press);
 }
 
 .papersIcon {
@@ -127,7 +97,7 @@
   height: 40px;
   border-radius: var(--radius-m);
   background: var(--c-night-lift);
-  color: var(--c-gold);
+  color: var(--c-earned);
 }
 
 .papersTitle {

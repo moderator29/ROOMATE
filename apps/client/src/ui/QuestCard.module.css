@@ -7,23 +7,25 @@
  * kicker reading CURRENT QUEST and a progress bar — an announcement, sitting
  * over the room it was describing.
  *
- * It is now the same container as the action buttons beside it: the same
- * 56px height, the same pill radius, the same padding, the same display
- * face, a round icon on the left and the words beside it. One difference,
- * and it is the point: those are gold because you press them, and this is
- * night because you do not. Same shape, different job, no confusion.
+ * Design system v2 (14 December night): a reading, so it is drawn as one:
+ * one key high where there is room for its name, and a 28 px chip on a
+ * phone held sideways, where it is the one line a player acts on.
  */
 
 .card {
+  position: relative;
   display: inline-flex;
   align-items: center;
-  gap: var(--s-3);
-  min-height: 56px;
-  padding: 0 var(--s-4) 0 var(--s-2);
-  border-radius: var(--radius-pill);
-  border: var(--outline-w) solid var(--c-ink);
-  background: color-mix(in srgb, var(--c-night-deep) 94%, transparent);
-  box-shadow: 0 var(--bevel-h) 0 var(--c-ink);
+  gap: var(--s-2);
+  min-height: var(--key);
+  padding: var(--s-1) var(--s-3) var(--s-1) var(--s-2);
+  /* The HUD's quiet plate (`--hud-glass`, tokens.css): the quest is read,
+     never pressed, so it is the quietest thing on the line. */
+  border-radius: var(--hud-radius);
+  border: 1px solid var(--hud-edge);
+  background: var(--hud-glass);
+  box-shadow: var(--shadow-ambient);
+  backdrop-filter: var(--hud-blur);
   max-width: 280px;
 }
 
@@ -31,12 +33,9 @@
   display: grid;
   place-items: center;
   flex: none;
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  background: var(--c-gold);
-  color: var(--c-ink);
-  border: var(--outline-w) solid var(--c-ink);
+  width: var(--icon);
+  height: var(--icon);
+  color: var(--theme-accent);
 }
 
 /*
@@ -56,7 +55,7 @@
   font-family: var(--font-display);
   font-size: var(--t-body);
   font-weight: 800;
-  color: var(--c-cream);
+  color: var(--hud-ink);
   line-height: 1.15;
   white-space: nowrap;
   overflow: hidden;
@@ -67,7 +66,7 @@
   font-family: var(--font-text);
   font-size: var(--t-small);
   font-weight: 600;
-  color: var(--c-cream-soft);
+  color: var(--id-text-soft);
   line-height: 1.2;
   white-space: nowrap;
   overflow: hidden;
@@ -80,8 +79,8 @@
   margin-left: var(--s-1);
   padding: 0 var(--s-2);
   border-radius: var(--radius-pill);
-  background: var(--c-gold);
-  color: var(--c-ink);
+  background: color-mix(in srgb, var(--c-cream) 14%, transparent);
+  color: var(--theme-accent);
   font-family: var(--font-display);
   font-size: var(--t-small);
   font-weight: 700;
@@ -100,25 +99,29 @@
 }
 
 /*
- * A phone on its side: no bar at all (the component drops it), and enough
- * width that an ordinary condition is a line rather than an ellipsis.
+ * A phone held sideways: one line, one key high (D-001). What finishes the
+ * quest is the line a player acts on, so it is the one drawn; the quest's
+ * name stays for a screen reader and is on the phone and the journey card.
  */
-@media (min-width: 600px) and (max-height: 560px) {
-  .card {
-    max-width: 290px;
-  }
-}
-
-/* A phone held sideways: one key tall, so the column above the stick fits. */
 @media (max-height: 560px) {
   .card {
-    min-height: var(--touch-min);
-    gap: var(--s-2);
-    padding: var(--s-1) var(--s-3) var(--s-1) var(--s-1);
+    gap: var(--s-1);
+    min-height: var(--chip);
+    max-width: 170px;
+    padding: 0 var(--s-2);
   }
 
-  .icon {
-    width: 28px;
-    height: 28px;
+  .name {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .condition {
+    font-family: var(--font-display);
+    color: var(--id-text);
   }
 }

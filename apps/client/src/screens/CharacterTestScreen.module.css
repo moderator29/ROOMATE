@@ -72,6 +72,8 @@
 }
 
 .castCard {
+  composes: row from '../ui/family.module.css';
+  composes: card from '../ui/surface.module.css';
   /* In the phone rail every card is the same width and none of them shrink. */
   flex: 0 0 104px;
   scroll-snap-align: center;
@@ -80,53 +82,15 @@
   align-items: center;
   justify-content: center;
   gap: var(--s-1);
-  min-height: 84px;
   padding: var(--s-2) var(--s-1);
-  border: var(--outline-w) solid var(--c-night-edge);
-  border-radius: var(--radius-l);
-  background: var(--c-night-lift);
-  color: var(--c-cream-soft);
-  box-shadow: 0 var(--bevel-h) 0 var(--c-night-deep);
-  transform: translateY(0);
-  transition:
-    transform var(--dur-base) var(--ease),
-    box-shadow var(--dur-base) var(--ease),
-    border-color var(--dur-base) var(--ease),
-    color var(--dur-base) var(--ease),
-    background var(--dur-base) var(--ease);
+  translate: 0 0;
 }
 
 /* Hover is a pointer affordance only: on a phone it would stick after a tap. */
-@media (hover: hover) {
-  .castCard:hover:not(:disabled) {
-    border-color: var(--c-gold-deep);
-    color: var(--c-cream);
-  }
-}
-
-.castCard:active:not(:disabled) {
-  transform: translateY(var(--bevel-h));
-  box-shadow: 0 0 0 var(--c-night-deep);
-}
-
-.castCard:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
 
 .castOn {
-  border-color: var(--c-gold);
-  background: var(--c-night);
-  color: var(--c-gold);
+  composes: selected from '../ui/family.module.css';
   transform: translateY(-2px);
-  box-shadow:
-    0 calc(var(--bevel-h) + 2px) 0 var(--c-gold-deep),
-    var(--shadow-glow);
-}
-
-.castOn:active {
-  transform: translateY(var(--bevel-h));
-  box-shadow: 0 0 0 var(--c-gold-deep);
 }
 
 @media (min-width: 720px) {

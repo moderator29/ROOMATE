@@ -91,20 +91,6 @@
     transform var(--dur-fast) var(--ease);
 }
 
-@media (hover: hover) {
-  .pressable:hover {
-    border-color: var(--c-gold);
-  }
-}
-
-.pressable:active {
-  transform: translateY(2px);
-}
-
-.pressable:focus-visible {
-  box-shadow: var(--shadow-card), var(--focus-ring);
-}
-
 .faces {
   display: flex;
 }
@@ -138,4 +124,8 @@
   font-size: var(--t-small);
   color: var(--c-cream-soft);
   padding: var(--s-2) 0;
+}
+
+.pressable {
+  composes: row from './family.module.css';
 }

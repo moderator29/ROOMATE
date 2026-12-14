@@ -39,12 +39,19 @@ export function Wordmark({
       <g transform="translate(74 4)">
         <path
           d="M2 30 0 4l11 10 10-14 10 14 11-10-2 26z"
-          fill="var(--c-gold)"
+          fill="var(--c-identity-gold)"
           stroke="var(--c-ink)"
           strokeWidth="3.5"
           strokeLinejoin="round"
         />
-        <circle cx="21" cy="2" r="4" fill="var(--c-gold)" stroke="var(--c-ink)" strokeWidth="3" />
+        <circle
+          cx="21"
+          cy="2"
+          r="4"
+          fill="var(--c-identity-gold)"
+          stroke="var(--c-ink)"
+          strokeWidth="3"
+        />
       </g>
 
       {/*
@@ -71,10 +78,10 @@ export function Wordmark({
         >
           ROOMATE
         </text>
-        <text x="180" y="90" fill="var(--c-gold-deep)">
+        <text x="180" y="90" fill="var(--c-identity-gold-deep)">
           ROOMATE
         </text>
-        <text x="180" y="84" fill="var(--c-gold)">
+        <text x="180" y="84" fill="var(--c-identity-gold)">
           ROOMATE
         </text>
       </g>

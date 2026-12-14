@@ -50,14 +50,12 @@
 }
 
 .badge {
+  composes: disc from '../ui/surface.module.css';
   grid-row: span 2;
   display: grid;
   place-items: center;
   width: 42px;
   height: 42px;
-  border-radius: 50%;
-  border: var(--outline-w) solid var(--c-night-edge);
-  background: var(--c-night-lift);
   color: var(--c-cream-soft);
 }
 

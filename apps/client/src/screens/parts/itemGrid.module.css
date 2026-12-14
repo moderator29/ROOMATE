@@ -38,15 +38,12 @@
 }
 
 .tile {
+  composes: card from '../../ui/surface.module.css';
   position: relative;
   display: flex;
   flex-direction: column;
   gap: var(--s-1);
   padding: var(--s-3);
-  border: var(--outline-w) solid var(--c-night-edge);
-  border-radius: var(--radius-l);
-  background: var(--c-night-lift);
-  box-shadow: var(--shadow-card);
   animation: enter var(--dur-base) var(--ease) backwards;
   animation-delay: calc(var(--i) * 40ms);
 }
@@ -306,32 +303,13 @@
  * screens still read as one grid.
  */
 .tileOpen {
+  composes: row from '../../ui/family.module.css';
   display: flex;
   flex: 1 1 auto;
   flex-direction: column;
   gap: var(--s-1);
   padding: 0;
-  border: 0;
-  background: none;
-  color: inherit;
   text-align: left;
-  cursor: pointer;
-  border-radius: var(--radius-m);
-}
-
-.tileOpen:focus-visible {
-  outline: var(--outline-w) solid var(--c-gold);
-  outline-offset: 3px;
-}
-
-@media (hover: hover) {
-  .tileOpen:hover .name {
-    color: var(--c-gold);
-  }
-}
-
-.tileOpen:active {
-  transform: translateY(1px);
 }
 
 .sheet {

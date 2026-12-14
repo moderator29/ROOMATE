@@ -49,18 +49,14 @@
  * the button itself.
  */
 .close {
+  composes: iconKey from './family.module.css';
   position: relative;
   flex: none;
   display: grid;
   place-items: center;
-  width: var(--touch-min);
-  height: var(--touch-min);
   /* Claws back the padding the hit area added, so the pill stays its size. */
   margin: calc((var(--touch-min) - 28px) / -2);
   margin-left: 0;
-  border-radius: 50%;
-  color: var(--c-cream-soft);
-  transition: color var(--dur-fast) var(--ease);
 }
 
 .close::before {
@@ -77,20 +73,6 @@
 
 .close > * {
   position: relative;
-}
-
-@media (hover: hover) {
-  .close:hover {
-    color: var(--c-cream);
-  }
-
-  .close:hover::before {
-    background: var(--c-night-deep);
-  }
-}
-
-.close:active::before {
-  transform: scale(0.88);
 }
 
 /*

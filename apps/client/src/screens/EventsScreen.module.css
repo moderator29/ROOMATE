@@ -80,14 +80,12 @@
 }
 
 .quest {
+  composes: row from '../ui/surface.module.css';
   display: grid;
   grid-template-columns: auto 1fr auto;
   align-items: center;
   gap: var(--s-1) var(--s-3);
   padding: var(--s-3);
-  border: var(--outline-w) solid var(--c-night-edge);
-  border-radius: var(--radius-m);
-  background: var(--c-night-lift);
   animation: enter var(--dur-base) var(--ease) backwards;
   animation-delay: calc(var(--i) * 50ms);
 }

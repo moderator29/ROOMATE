@@ -192,7 +192,9 @@ export function Planting({
       }),
       Math.max(1, plants.length),
     );
-    const containers = plants.filter((plant) => plant.container !== undefined);
+    const containers = plants.filter(
+      (plant) => plant.container !== undefined || plant.planterBox !== undefined,
+    );
     const boxes = new InstancedMesh(
       new BoxGeometry(1, 1, 1).translate(0, 0.5, 0),
       new MeshLambertMaterial(),
@@ -220,6 +222,16 @@ export function Planting({
     disc.count = shadows;
     const colour = new Color();
     containers.forEach((plant, i) => {
+      const shared = plant.planterBox;
+      if (shared !== undefined) {
+        /* A long planter, drawn once for every plant standing in it. */
+        m.makeScale(shared.width, plant.soil ?? 0.6, shared.depth).setPosition(
+          at.set(shared.x, plant.y, shared.z),
+        );
+        boxes.setMatrixAt(i, m);
+        boxes.setColorAt(i, colour.set(CONTAINER_COLOUR.planter));
+        return;
+      }
       const kind = plant.container ?? 'pit';
       const width = kind === 'pit' ? 1.3 : Math.min(1.6, Math.max(0.6, plant.spread * 0.55));
       const height = kind === 'pit' ? 0.05 : (plant.soil ?? 0.5);

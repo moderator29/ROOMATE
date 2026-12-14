@@ -376,7 +376,9 @@ describe('plantSlot, the one call for a slot', () => {
     expect(
       plants.filter((p) => hasCrown(p) || SPECIES[p.species].form === 'tropical').length,
     ).toBeGreaterThan(0);
-    expect(plants.every((p) => p.y === 21 && p.container === 'planter')).toBe(true);
+    expect(plants.every((p) => p.y === 21 && (p.soil ?? 0) > 0)).toBe(true);
+    /* Each planted edge is one long planter, drawn once. */
+    expect(plants.filter((p) => p.planterBox !== undefined)).toHaveLength(2);
   });
 
   it('runs a green wall along the slot', () => {

@@ -61,8 +61,10 @@ import { applyFade, occlusionFade, ownMaterials } from './nearFade.ts';
 import { cutaway } from './props/materials.ts';
 import { ClipPose } from './clipPose.ts';
 import { applyYoung, resolveYoungRig } from './youngBody.ts';
+import { clipUnder, createBedClip, placeBedClip, releaseBedClip } from './bedClip.ts';
 import {
   bodyVertexCount,
+  clipLine,
   drapeMesh,
   joinReads,
   readBody,
@@ -655,6 +657,15 @@ export function CharacterRig({
   /** Every read of him so far, and how many vertices he had when read. */
   const reads = useRef<Float32Array[]>([]);
   const bodySize = useRef(0);
+  /** The plane that stops drawing him under the duvet, and whether it is on. */
+  const bed = useMemo(createBedClip, []);
+  const clipping = useRef(false);
+  const gl = useThree((state) => state.gl);
+  useEffect(() => {
+    /* Only materials that carry a plane are clipped; everything else is untouched. */
+    gl.localClippingEnabled = true;
+  }, [gl]);
+  useEffect(() => () => releaseBedClip(bed), [bed]);
   /*
    * Worn things look their socket up in the rig, which does not exist on the
    * first render. One flag after mount is cheaper than a callback ref that
@@ -710,6 +721,10 @@ export function CharacterRig({
       }
       if (cover.current) cover.current.visible = false;
       drape.current = null;
+      if (clipping.current) {
+        releaseBedClip(bed);
+        clipping.current = false;
+      }
       asleepFor.current = 0;
       g.position.set(here.x, 0, here.z);
       g.rotation.y = here.facing;
@@ -785,6 +800,20 @@ export function CharacterRig({
         const pulled = drape.current === null ? 0 : flatNow ? drawn : Math.min(drawn, flat);
         sheet.visible = pulled > 0.01;
         sheet.scale.set(1, breath, Math.max(pulled, 0.01));
+        /*
+         * Under the cloth he is not drawn: the cut follows the duvet up
+         * from his feet as it is pulled, and goes when he sits up.
+         */
+        const grid = drape.current;
+        if (grid !== null && pulled > 0.01) {
+          if (!clipping.current || flatNow) clipUnder(tipper, bed);
+          clipping.current = true;
+          const cut = grid.zFoot - (grid.zFoot - clipLine(grid, REST.cover)) * pulled;
+          placeBedClip(bed, g, cut);
+        } else if (clipping.current) {
+          releaseBedClip(bed);
+          clipping.current = false;
+        }
       }
     } else {
       g.position.set(

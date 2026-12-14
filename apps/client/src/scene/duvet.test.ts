@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { REST } from '@roomate/content';
-import { drapeHeights, drapeMesh, joinReads, startDrape } from './duvet.ts';
+import { clipLine, drapeHeights, drapeMesh, joinReads, squashAt, startDrape } from './duvet.ts';
 
 const HEIGHT = 1;
 
@@ -27,12 +27,14 @@ function heightAt(points: Float32Array): { under: number; worst: number } {
   let worst = Infinity;
   for (let p = 0; p < points.length; p += 3) {
     const x = points[p] ?? 0;
-    const y = (points[p + 1] ?? 0) - grid.mattressY;
     const z = points[p + 2] ?? 0;
     if (z > grid.zFoot || z < grid.zTop) continue;
     /* Every corner of the cell the point is in, so the whole quad is over it. */
     const i0 = Math.floor((x + grid.half) / dx);
     const r0 = Math.floor((grid.zFoot - z) / dz);
+    /* The shape of him the cloth keeps: all of him under the edge, less below it. */
+    const share = Math.min(squashAt(grid, REST.cover, r0), squashAt(grid, REST.cover, r0 + 1));
+    const y = ((points[p + 1] ?? 0) - grid.mattressY) * share;
     for (const [r, i] of [
       [r0, i0],
       [r0 + 1, i0],
@@ -48,7 +50,7 @@ function heightAt(points: Float32Array): { under: number; worst: number } {
 }
 
 describe('the draped duvet', () => {
-  it('lies over every part of him it covers, paws included', () => {
+  it('lies over the shape of him it keeps, paws included', () => {
     const { under, worst } = heightAt(body());
     expect(under).toBe(0);
     expect(worst).toBeGreaterThan(0);
@@ -57,7 +59,9 @@ describe('the draped duvet', () => {
   it('keeps a paw under that rose on a later read', () => {
     const grid = startDrape(joinReads([body(), body(0.05)]), HEIGHT, REST.cover);
     const h = drapeHeights(grid, REST.cover);
-    expect(Math.max(...h) + grid.mattressY).toBeGreaterThan(0.39);
+    const paw = Math.round((grid.zFoot + 0.5) / ((grid.zFoot - grid.zTop) / (grid.nz - 1)));
+    const kept = (0.39 - grid.mattressY) * squashAt(grid, REST.cover, paw);
+    expect(Math.max(...h)).toBeGreaterThan(kept);
   });
 
   it('tucks into the mattress at the sides and the foot, not at the chest', () => {
@@ -72,11 +76,54 @@ describe('the draped duvet', () => {
     expect(h[(nz - 1) * nx + Math.floor(nx / 2)]).toBeGreaterThan(0.05);
   });
 
+  it('sags between the parts of him that hold it up, not a loaf over him', () => {
+    /* Two humps, a hip and a chest, with a low hollow at his waist between them. */
+    const out: number[] = [];
+    for (let z = 0; z >= -HEIGHT; z -= 0.02) {
+      for (let x = -0.15; x <= 0.15; x += 0.02) {
+        const hump = Math.max(
+          Math.exp(-(((z + 0.25) / 0.06) ** 2)),
+          Math.exp(-(((z + 0.55) / 0.06) ** 2)),
+        );
+        out.push(x, 0.02 + 0.2 * hump * (1 - (x / 0.15) ** 2), z);
+      }
+    }
+    const grid = startDrape(Float32Array.from(out), HEIGHT, REST.cover);
+    const h = drapeHeights(grid, REST.cover);
+    const dz = (grid.zFoot - grid.zTop) / (grid.nz - 1);
+    const mid = Math.floor(grid.nx / 2);
+    const at = (z: number): number => h[Math.round((grid.zFoot - z) / dz) * grid.nx + mid] ?? 0;
+    const peak = Math.min(at(-0.25), at(-0.55));
+    /* A hollow a fifth of the hills' height; without its weight the cloth bridged above them. */
+    expect(at(-0.4)).toBeLessThan(peak * 0.8);
+  });
+
   it('stays on the bed, and hangs over its edges', () => {
     const grid = startDrape(body(), HEIGHT, REST.cover, { mattressY: 0, across: 0.5 });
     expect(grid.half).toBeLessThanOrEqual(0.25 + 0.03 + 1e-6);
     const mesh = drapeMesh(grid, REST.cover);
     expect(Math.min(...mesh.positions.filter((_, i) => i % 3 === 1))).toBeLessThan(-0.1);
+  });
+
+  it('clears all of him where he stops being drawn, and keeps less of him below', () => {
+    const points = body();
+    const grid = startDrape(points, HEIGHT, REST.cover);
+    const h = drapeHeights(grid, REST.cover);
+    const cut = clipLine(grid, REST.cover);
+    expect(cut).toBeGreaterThan(grid.zTop);
+    const dz = (grid.zFoot - grid.zTop) / (grid.nz - 1);
+    const row = Math.floor((grid.zFoot - cut) / dz);
+    expect(squashAt(grid, REST.cover, row)).toBe(1);
+    expect(squashAt(grid, REST.cover, 0)).toBeCloseTo(REST.cover.squash);
+    /* Every point of him across the cut is under the cloth at full height. */
+    const dx = (grid.half * 2) / (grid.nx - 1);
+    for (let p = 0; p < points.length; p += 3) {
+      const z = points[p + 2] ?? 0;
+      if (Math.abs(z - cut) > dz) continue;
+      const i = Math.round(((points[p] ?? 0) + grid.half) / dx);
+      const r = Math.round((grid.zFoot - z) / dz);
+      expect(h[r * grid.nx + i] ?? 0).toBeGreaterThan((points[p + 1] ?? 0) - grid.mattressY);
+    }
   });
 
   it('stops below his chin, past his toes', () => {

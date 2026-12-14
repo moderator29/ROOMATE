@@ -135,9 +135,9 @@ export const REST = {
     /** How flat he has to be before the cover starts to come up, 0 to 1. */
     from: 0.9,
     /** Fabric over the highest point of him: a breath's rise and a little air. */
-    clearance: 0.035,
+    clearance: 0.022,
     /** Beyond his sides, before it tucks into the mattress. */
-    sideMargin: 0.28,
+    sideMargin: 0.22,
     /** Past his toes, before it tucks in at the foot. */
     footMargin: 0.26,
     /** Feet to where it stops below his chin. */
@@ -145,7 +145,23 @@ export const REST = {
     /** One cell of the drape. */
     cell: 0.035,
     /** Softening passes over the drape: more is a heavier, smoother duvet. */
-    smoothing: 10,
+    smoothing: 20,
+    /**
+     * How far the cloth drops per softening pass where nothing holds it up,
+     * metres: its weight, so it sags between shoulder, hip and feet and lies
+     * almost flat past his toes instead of standing over him like a loaf.
+     */
+    sag: 0.012,
+    /** How fast the cloth falls away from the nearest part of him, metres per metre. */
+    fall: 1.6,
+    /**
+     * The share of his depth the cloth follows below the turned-back edge.
+     * What it no longer clears is not drawn (`bedClip.ts`), so a round
+     * raccoon lies under low hills rather than a block his own depth.
+     */
+    squash: 0.42,
+    /** Metres below the turned edge over which the cloth comes down to that share. */
+    edgeBlend: 0.16,
     /** Seconds he is read for after lying down, so a moving clip is all under it. */
     readSeconds: 3,
     /** The sheet turned back over the top edge: how deep, and how far it rolls up. */

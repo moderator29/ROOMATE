@@ -13,19 +13,21 @@ import {
   type NeedKey,
 } from '@roomate/content';
 import { ITEM_PLACES, type ItemPlace, type OwnedItem } from '@roomate/sim';
-import { Badge, Button, Chip, EmptyState, Modal, Screen, Sheet, TabBar, vars } from '../ui/index.ts';
+import {
+  Badge,
+  Button,
+  Chip,
+  EmptyState,
+  Modal,
+  Screen,
+  Sheet,
+  TabBar,
+  vars,
+} from '../ui/index.ts';
 import { Figure } from './lifekit/Figure.tsx';
 import { LifeLayout } from './lifekit/LifeLayout.tsx';
 import { LifeSection } from './lifekit/LifeSection.tsx';
-import {
-  Backpack,
-  BadgeCheck,
-  Coins,
-  Home,
-  Package,
-  Shirt,
-  Utensils,
-} from './lifekit/icons.ts';
+import { Backpack, BadgeCheck, Coins, Home, Shirt, Utensils } from './lifekit/icons.ts';
 import { feedback } from '../ui/index.ts';
 import { SHELL_TABS } from './navigation.tsx';
 import { isRoute, useRouter } from '../state/router.ts';
@@ -59,26 +61,12 @@ function fills(deltas: Partial<Record<NeedKey, number>>): string {
   );
 }
 
-/** What each shelf is called, and the icon on its heading. */
-const SHELF: Readonly<
-  Record<ItemPlace, { readonly label: string; readonly icon: React.JSX.Element }>
-> = {
-  carried: {
-    label: t('inventory.shelf.carried'),
-    icon: <Backpack size={18} aria-hidden />,
-  },
-  worn: {
-    label: t('inventory.shelf.worn'),
-    icon: <Shirt size={18} aria-hidden />,
-  },
-  flat: {
-    label: t('inventory.shelf.flat'),
-    icon: <Home size={18} aria-hidden />,
-  },
-  stored: {
-    label: t('inventory.shelf.stored'),
-    icon: <Package size={18} aria-hidden />,
-  },
+/** What each shelf is called. */
+const SHELF: Readonly<Record<ItemPlace, { readonly label: string }>> = {
+  carried: { label: t('inventory.shelf.carried') },
+  worn: { label: t('inventory.shelf.worn') },
+  flat: { label: t('inventory.shelf.flat') },
+  stored: { label: t('inventory.shelf.stored') },
 };
 
 export function InventoryScreen(): React.JSX.Element {
@@ -170,7 +158,13 @@ export function InventoryScreen(): React.JSX.Element {
                 notes={[
                   <>
                     {t('inventory.worth')}
-                    <img className={styles.coin} src="/brand/coin.svg" alt="" width={16} height={16} />
+                    <img
+                      className={styles.coin}
+                      src="/brand/coin.svg"
+                      alt=""
+                      width={16}
+                      height={16}
+                    />
                     {formatCoinsFull(worth)}
                   </>,
                 ]}
@@ -188,7 +182,6 @@ export function InventoryScreen(): React.JSX.Element {
                 {shelves.map(([place, held]) => (
                   <Chip
                     key={place}
-                    icon={SHELF[place].icon}
                     selected={shelf === place}
                     onClick={() => {
                       setShelf(place);
@@ -252,9 +245,7 @@ export function InventoryScreen(): React.JSX.Element {
                         </button>
                         <div className={styles.foot}>
                           <TileTag item={item} place={line.place} standing={standing} />
-                        </div>
-                        {line.count > 1 ? (
-                          <span className={styles.badge}>
+                          {line.count > 1 ? (
                             <Badge
                               tone="quiet"
                               label={t('inventory.carried.n', {
@@ -263,8 +254,8 @@ export function InventoryScreen(): React.JSX.Element {
                             >
                               {t('inventory.stack', { count: formatNumber(line.count) })}
                             </Badge>
-                          </span>
-                        ) : null}
+                          ) : null}
+                        </div>
                       </li>
                     );
                   })}

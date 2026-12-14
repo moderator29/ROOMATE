@@ -6,6 +6,40 @@ Status key: `[ ]` not started · `[~]` in progress · `[x]` done · `[!]` blocke
 
 ---
 
+## Lane 36 — Life screens and places (Cloud E, 14 December 2026, night)
+
+Inventory §6 and §7 (plus 3.22 prompts and 3.23 Mend) onto design system v2, then Lane 25's
+families. Every row's proof: `tests/e2e/lane36-shots.spec.ts` at 844x390, 780x360, 1180x820,
+1440x900 in `docs/screens/lane36/`, looked at beside the reference, day and night.
+Shared layout: `apps/client/src/screens/lifekit/` (summary that stays + lists that scroll);
+icon seam for Lane 25: `screens/lifekit/icons.ts`.
+
+Old-look leftovers found in the area (each ticked as it passes):
+
+- [x] 6.1 The Jar: hero panel ate the phone; owe list below the fold. Now summary + lists.
+- [x] 6.2 Trail: search box first, ledger below the fold. Now summary (filter, totals, search) + statement rows.
+- [x] 6.2 Stash: two stacked panels and a giant empty-state drawing. Now summary + sections.
+- [x] 6.2 Papers: one long column of tall cards. Now summary (on file, lapsed, missing) + compact cards.
+- [x] 6.2 Send: Send key as a full-width footer bar. Now a preview summary at the right edge with the key under the thumb.
+- [~] 6.3 Inventory: summary strip + shelves in one panel, gold shelf names. Moving to summary with shelf chips + compact tiles.
+
+Queue, in order (each closed item is replaced by a new one):
+
+1. [ ] **6.3 Inventory and item icons** — finish the shelf chips, compact tiles, sheet and sell confirm. Proof: shots with the seeded bag, sell confirm open.
+2. [ ] **6.4 Shop and checkout** — summary (purse, category chips) + compact tiles; a confirm before any charge; the purchase announced only after the jar says yes. Proof: shots of grid, confirm, success and "not enough" states.
+3. [ ] **6.5 Work** — jobs list, job sheet, shift run, pay slip on the layout; pay announced after the ledger line exists. Proof: shots of each state.
+4. [ ] **6.6 Larder** — buy and cook lists, cook sheet. Proof: shots with a stocked and an empty larder.
+5. [ ] **6.7 Life** — well, night, spells. Proof: shots of each panel.
+6. [ ] **6.8 Friends, leaderboard, events** — on the layout, empty and offline states. Proof: shots, offline state.
+7. [ ] **3.22 Counters** — counter prompt and counter panel as a till-style side sheet on the neutral base, theme accent only; nightlife box-office tickets through the same panel (Lane 13 data). Proof: shots at a counter in the running game.
+8. [ ] **3.22 Lift panel** — call key, floor panel, floor display, doors state, arrival (LANES "Every building works"). Proof: shots riding a lift in a tower and a mall.
+9. [ ] **3.23 Mend visit** — the clinic flow on the neutral base with the hospital accent. Proof: shots of the visit steps.
+10. [ ] **Rail tickets** — fares in `packages/content/src/rail/fares.ts` have no ticket screen: build the machine/office sheet (Lane 14 data), confirm before charge. Proof: shots at a station.
+11. [ ] **Activities booking** — `packages/sim/src/activity` sessions: a booking sheet with price, time, confirm, failure and retry (Lane 18 data). Proof: shots.
+12. [ ] **7.5 Place screen**, **7.4 Forecourt and 360 showroom**, **7.3 Kerb**, **7.2 Journey and travel sheet**, **7.1 Map (look only)**, portal and drive prompts. Proof: shots of each.
+13. [ ] Night pass on every row above (`html[data-hour='night']`). Proof: `LANE36_NIGHT=1` shots.
+14. [ ] Swap onto Lane 25's families when the coordinator merges them (icons seam, family classes). Proof: guard green, shots.
+
 ## Lane 22 — People at work and costumes (14 December 2026, late night)
 
 Owner: Lane 22. Design: `docs/design/CAST-AT-WORK.md`, `docs/design/CAST-COSTUMES.md`.

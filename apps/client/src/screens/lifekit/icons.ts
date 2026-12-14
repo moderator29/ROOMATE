@@ -36,6 +36,7 @@ export {
   Shirt,
   ShieldAlert,
   ShoppingBag,
+  Store,
   Target,
   Timer,
   TriangleAlert,

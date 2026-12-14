@@ -395,11 +395,25 @@
   margin-bottom: var(--s-2);
 }
 
-.tileOpen .art {
+.tileHead {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  align-items: start;
+  flex: 1 1 auto;
+  gap: 2px var(--s-3);
+}
+
+.tileOpen .art,
+.tileHead .art {
   grid-row: 1 / span 2;
 }
 
-.tileOpen .name {
+.tileOpen .name,
+.tileHead .name {
   align-self: end;
-  padding-right: var(--s-6);
+}
+
+.foot > :last-child:not(:first-child) {
+  margin-left: auto;
 }

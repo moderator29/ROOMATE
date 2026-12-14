@@ -6986,6 +6986,10 @@ Owner: Lane 30. Directive: `docs/refs/chat-prompts/2026-12-14-vehicle-collection
 10. [ ] **Not started** — The mid tier (3,000 triangles) and the far hand-over to the instanced fleet beyond 45 m; the street's draw-call ceiling with one to three owned vehicles. Proof: Lane 23's harness numbers. With Lane 23.
 11. [ ] **Not started** — Maker badges at `badge_front` and `badge_rear` from Lane 11's mark pipeline. Proof: close crops of each badge.
 12. [ ] **Not started** — `ASSETS.csv` and `CREDITS.md` entries for every mesh taken in (none yet: nothing third-party is in the game).
+13. [ ] **Not started** — The player's showroom and Forecourt show the model, not the kind: maker and model name, the turning model in the chosen paint, loading, empty and error states, buying through the server's `buyVehicle` intent (Lane 12's wiring). Ruled by the main coordinator: a player surface in normal play, never a developer page. Proof: e2e at the four sizes in normal play. With Lanes 12, 25 and 5.
+14. [ ] **Not started** — Thumbnails for "your things" on the phone (Cloud E, Lane 35): one per model and paint through `pnpm assets:preview`, at `apps/client/public/vehicles/models/<model-id>--<paint-id>.webp` (512 by 320, three-quarter view) plus `<model-id>.webp`. Proof: the files, and a test that every model and paint has one.
+15. [ ] **Not started** — Load sourced meshes through Lane 23's `useAssetGLTF` and `useKtx2` (meshopt and KTX2) in `loadVehicle`, once the intake is on this branch. Proof: an intake-produced glb adopted with an empty report.
+16. [ ] **Not started** — An alternative superbike to the race-replica pick, and a written fairing re-shape (nose, lamp slits, tail) so nothing reads as a real maker's; LOD 0 at 5,000 triangles for the 20k scooter. Proof: batch 03 and a re-shape note beside the candidate's previews.
 
 ## Lane 33 — Free-asset sourcing (Cloud D, 14 December)
 

@@ -84,13 +84,11 @@ export function SettingsScreen(): React.JSX.Element {
   const vibration = hapticsSupported();
 
   /**
-   * A slider is only believable if you can hear what it did.
-   *
-   * A game sound rather than an interface one: since 9 December the
-   * interface makes no sound of its own, so the preview borrows a door
-   * knock — short, a real world sound, and on the effects channel the slider
-   * is setting. Never the coin: money sounds play only when money really
-   * moved (Lane 29's rule, `audio/rules.test.ts`).
+   * A slider is only believable if you can hear what it did — but a control
+   * makes no sound (the founder, 9 December). So nothing plays while the
+   * thumb moves; when it is let go, one world sample (a knock at the door)
+   * plays at the level it settled on. Never the coin: a money sound means
+   * money moved. Coordinator ruling, 14 December (`docs/DECISIONS.md`).
    */
   const preview = (): void => {
     void unlockAudio().then(() => {
@@ -174,8 +172,8 @@ export function SettingsScreen(): React.JSX.Element {
               disabled={settings.muted}
               onChange={(value) => {
                 setSetting('masterVolume', value);
-                preview();
               }}
+              onRelease={preview}
               testId="master-volume"
             />
             <Slider
@@ -185,8 +183,8 @@ export function SettingsScreen(): React.JSX.Element {
               disabled={settings.muted}
               onChange={(value) => {
                 setSetting('soundVolume', value);
-                preview();
               }}
+              onRelease={preview}
               testId="sound-volume"
             />
             <Slider
@@ -209,18 +207,6 @@ export function SettingsScreen(): React.JSX.Element {
               }}
               testId="mute-toggle"
             />
-            <div className={styles.row}>
-              <Button
-                variant="secondary"
-                size="s"
-                feedback="none"
-                disabled={settings.muted}
-                onClick={preview}
-                testId="sound-preview"
-              >
-                {t('settings.audio.preview')}
-              </Button>
-            </div>
             <p className={styles.note}>{t('settings.audio.note')}</p>
           </div>
         </Panel>

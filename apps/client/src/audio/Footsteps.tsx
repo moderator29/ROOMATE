@@ -12,7 +12,13 @@
 
 import { useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { AUDIO_MIX, BAREFOOT_RUN, FOOTSTEP_SOUND, MOVEMENT, type Footwear } from '@roomate/content';
+import {
+  AUDIO_MIX,
+  BAREFOOT_RUN,
+  FOOTSTEP_SOUND,
+  MOVEMENT,
+  type StepFootwear,
+} from '@roomate/content';
 import type { MotionRef } from '../scene/CharacterRig.tsx';
 import { playSound } from './bus.ts';
 import { surfaceAt, type Surface } from './surface.ts';
@@ -37,16 +43,17 @@ export interface FootstepsProps {
   /** What is underfoot at a point. Defaults to the apartment's floors. */
   readonly surface?: (x: number, z: number) => Surface;
   /**
-   * What is on his feet. Barefoot unless the wardrobe says otherwise
-   * (decision of 10 December), so the default is the pad, not the shoe.
+   * What is on his feet, in Lane 6's five kinds (`feetOf`). His own bare
+   * feet unless the wardrobe says otherwise (decision of 10 December), so
+   * the default is the pad, not the shoe.
    */
-  readonly footwear?: Footwear;
+  readonly feet?: StepFootwear;
 }
 
 export function Footsteps({
   motion,
   surface: surfaceOf = surfaceAt,
-  footwear = 'barefoot',
+  feet = 'none',
 }: FootstepsProps): null {
   const phase = useRef(0);
   const left = useRef(false);
@@ -64,9 +71,9 @@ export function Footsteps({
 
     phase.current -= 1;
     left.current = !left.current;
-    const step = FOOTSTEP_SOUND[footwear][surfaceOf(motion.current.x, motion.current.z)];
-    // A barefoot run is the same pad landing harder, not another recording.
-    const land = running && footwear === 'barefoot' ? BAREFOOT_RUN : { gain: 1, rate: 1 };
+    const step = FOOTSTEP_SOUND[feet][surfaceOf(motion.current.x, motion.current.z)];
+    // A run on a pad is the same pad landing harder, not another recording.
+    const land = running && feet !== 'shoes' ? BAREFOOT_RUN : { gain: 1, rate: 1 };
     const foot = left.current ? OFF_FOOT : { gain: 1, rate: 1 };
     playSound(running ? step.run : step.walk, {
       gain: (step.gain ?? 1) * land.gain * foot.gain,

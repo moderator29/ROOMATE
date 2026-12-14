@@ -9,7 +9,45 @@
  * `APPLIANCE_SOUND` in content.
  */
 
-import { NIGHT_BED, SQUARE_TONE, WIND_BED, WIND_NIGHT, type WeatherId } from '@roomate/content';
+import {
+  NIGHT_BED,
+  SEED_CITY,
+  SQUARE_TONE,
+  WALLA_PLACES,
+  WALLA_TIERS,
+  WIND_BED,
+  WIND_NIGHT,
+  type WallaTier,
+  type WeatherId,
+} from '@roomate/content';
+
+/**
+ * The district a place id is, when it is a district out of doors: the slug
+ * after the city (`riverside/lampside` is `lampside`). A building or a room
+ * inside a district is not the district itself, so it answers null.
+ */
+export function districtOf(place: string): string | null {
+  const prefix = `${SEED_CITY}/`;
+  if (!place.startsWith(prefix)) return null;
+  const slug = place.slice(prefix.length);
+  return slug.length > 0 && !slug.includes('/') ? slug : null;
+}
+
+/** Whether a place carries walla, and which kind: its last path segment. */
+export function wallaKindOf(place: string): 'outdoor' | 'indoor' | null {
+  const last = place.slice(place.lastIndexOf('/') + 1);
+  return WALLA_PLACES[last] ?? null;
+}
+
+/** Each walla tier's gain at a crowd share: a triangle, overlapping its neighbours. */
+export function wallaGains(share: number): Readonly<Record<WallaTier, number>> {
+  const tier = (name: WallaTier): number => {
+    const { from, peak, to } = WALLA_TIERS[name];
+    if (share <= from || share >= to) return 0;
+    return share <= peak ? (share - from) / (peak - from) : (to - share) / (to - peak);
+  };
+  return { sparse: tier('sparse'), busy: tier('busy'), packed: tier('packed') };
+}
 
 /**
  * How far into the night a fractional hour is, 0 (day) to 1 (deep night),

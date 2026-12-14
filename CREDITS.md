@@ -53,6 +53,11 @@ filtered and encoded — is `tools/audio/import-sounds.ts`.
   (596538) and bruno.auzet (720441); wind by dhallcomposer (697217) and
   florianreichelt (459981); thunder by lennyboy (244053); the lift's bell
   by lmbubec (119448); Market Row's night air by leonelmail (427841).
+  The district nights: Larkhill by robmerkle (162317), the Old Lanes by
+  Eigeus (584048), Hillcrest by SukritSen (482687), Tower Quay by
+  softwalls (385104), Lampside by vonfleisch (270881), The Green by kyles
+  (451946). Crowd walla: hobonski (703644), brunoboselli (634880), kyles
+  (405308), moxobna (46310), Breviceps (465699), florianreichelt (451733).
 
 Nothing is ripped from another game, film or brand, and nothing carries a
 logo. No sound in the set is a voice saying words in any language: the game

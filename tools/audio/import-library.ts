@@ -10,7 +10,8 @@
  * Two kinds of source:
  *
  * - **Freesound, CC0 1.0, per file.** The licence is read on the sound's own
- *   page, every run, before anything is downloaded: the page must carry the
+ *   page (again whenever the last read is over a day old) before anything
+ *   is downloaded: the page must carry the
  *   CC0 deed link and no other Creative Commons link. A page that does not
  *   is refused and the script stops. The download is the page's high-quality
  *   preview, which is more than the 32-48 kbps the game ships.
@@ -26,13 +27,15 @@
  *
  *   ROOMATE_OCULUS_OGG=/path/to/oculus-audio-pack/ogg pnpm audio:library
  *
+ * `-- --only=tone-larkhill,walla` builds only the files whose names start so.
+ *
  * It prints the `ASSETS.csv` rows rather than writing them: that file is
  * edited by hand, and a generated row that silently replaced a human one
  * would lose provenance.
  */
 
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -40,6 +43,9 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const OUT = join(HERE, '../../apps/client/public/assets/audio');
 const CACHE = process.env['ROOMATE_LIBRARY_CACHE'] ?? join(HERE, '.library-cache');
 const OCULUS = process.env['ROOMATE_OCULUS_OGG'] ?? '';
+
+/** How long a licence read on a page stands before it is read again. */
+const DAY_MS = 24 * 60 * 60 * 1000;
 
 /** The rate everything is decoded at for cutting. The game ships 32 kHz mono. */
 const RATE = 32_000;
@@ -174,6 +180,112 @@ const JOBS: readonly Job[] = [
     crossfade: 2.5,
   },
 
+  // Every other district: a different recording each, never a reused one.
+  {
+    out: 'tone-larkhill-night',
+    type: 'loop',
+    source: FS('robmerkle', 162317),
+    start: 19,
+    seconds: 18,
+    crossfade: 2.5,
+  },
+  {
+    out: 'tone-old-lanes-night',
+    type: 'loop',
+    source: FS('Eigeus', 584048),
+    start: 7,
+    seconds: 18,
+    crossfade: 2.5,
+  },
+  {
+    out: 'tone-hillcrest-night',
+    type: 'loop',
+    source: FS('SukritSen', 482687),
+    start: 40,
+    seconds: 18,
+    crossfade: 2.5,
+  },
+  {
+    out: 'tone-tower-quay-night',
+    type: 'loop',
+    source: FS('softwalls', 385104),
+    start: 129,
+    seconds: 18,
+    crossfade: 2.5,
+  },
+  {
+    out: 'tone-lampside-night',
+    type: 'loop',
+    source: FS('vonfleisch', 270881),
+    start: 61,
+    seconds: 18,
+    crossfade: 2.5,
+  },
+  {
+    out: 'tone-green-night',
+    type: 'loop',
+    source: FS('kyles', 451946),
+    start: 50,
+    seconds: 18,
+    crossfade: 2.5,
+  },
+
+  // --- Crowd walla by density. Low-passed so no word can be made out.
+  {
+    out: 'walla-out-sparse',
+    type: 'loop',
+    source: FS('hobonski', 703644),
+    start: 4,
+    seconds: 18,
+    crossfade: 2.5,
+    muffle: 1000,
+  },
+  {
+    out: 'walla-out-busy',
+    type: 'loop',
+    source: FS('brunoboselli', 634880),
+    start: 5,
+    seconds: 18,
+    crossfade: 2.5,
+    muffle: 3000,
+  },
+  {
+    out: 'walla-out-packed',
+    type: 'loop',
+    source: FS('kyles', 405308),
+    start: 5,
+    seconds: 18,
+    crossfade: 2.5,
+    muffle: 2500,
+  },
+  {
+    out: 'walla-in-sparse',
+    type: 'loop',
+    source: FS('moxobna', 46310),
+    start: 128,
+    seconds: 18,
+    crossfade: 2.5,
+    muffle: 1400,
+  },
+  {
+    out: 'walla-in-busy',
+    type: 'loop',
+    source: FS('Breviceps', 465699),
+    start: 2,
+    seconds: 18,
+    crossfade: 2.5,
+    muffle: 3000,
+  },
+  {
+    out: 'walla-in-packed',
+    type: 'loop',
+    source: FS('florianreichelt', 451733),
+    start: 17,
+    seconds: 18,
+    crossfade: 2.5,
+    muffle: 3000,
+  },
+
   // --- Fairlight Square: the trees and the fountain.
   {
     out: 'tone-garden',
@@ -217,17 +329,28 @@ interface Cleared {
 function clearFreesound(user: string, id: number): Cleared {
   mkdirSync(CACHE, { recursive: true });
   const page = `https://freesound.org/people/${encodeURIComponent(user)}/sounds/${String(id)}/`;
-  const html = run('curl', [
-    '-sfL',
-    '--retry',
-    '8',
-    '--retry-delay',
-    '10',
-    '--retry-all-errors',
-    '-m',
-    '60',
-    page,
-  ]).toString('utf8');
+  // A page read today is not read again: Freesound refuses a burst of page
+  // reads, and a licence read on its own page this morning is still read.
+  const cached = join(CACHE, `${String(id)}.html`);
+  const fresh = existsSync(cached) && Date.now() - statSync(cached).mtimeMs < DAY_MS;
+  if (!fresh) {
+    Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 2_500);
+    writeFileSync(
+      cached,
+      run('curl', [
+        '-sfL',
+        '--retry',
+        '8',
+        '--retry-delay',
+        '10',
+        '--retry-all-errors',
+        '-m',
+        '60',
+        page,
+      ]),
+    );
+  }
+  const html = readFileSync(cached, 'utf8');
   const deeds = new Set(
     html.match(/creativecommons\.org\/(?:licenses|publicdomain)\/[a-z0-9./-]+/g),
   );
@@ -399,7 +522,10 @@ function main(): void {
   const rows: string[] = [];
   let total = 0;
   const today = new Date().toISOString().slice(0, 10);
+  const only = process.argv.find((arg) => arg.startsWith('--only='))?.slice('--only='.length);
+  const wanted = only === undefined ? null : only.split(',');
   for (const job of JOBS) {
+    if (wanted !== null && !wanted.some((prefix) => job.out.startsWith(prefix))) continue;
     const source = clear(job.source);
     const filters = job.muffle === undefined ? [] : [`lowpass=f=${String(job.muffle)}`];
     const all = decode(source.path, filters);

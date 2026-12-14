@@ -2250,9 +2250,9 @@ The founder: `docs/refs/chat-prompts/2026-12-14-next-gen-research-links-more-age
 - **14 Dec · Barefoot pads are the default footstep; shoes only when worn.**
   - What: `FOOTSTEP_SOUND.barefoot` for six surfaces (board, rug, tile, stone, tarmac, grass), cut from CC0 barefoot recordings. The shoe recordings stay for when Lane 3 / Lane 6 hand over the footwear state.
   - Why: barefoot by default is the founder's rule; the old steps were shoes on every floor.
-- **14 Dec · The Settings volume preview plays a knock, not a coin.**
-  - What: one word in `SettingsScreen.tsx`.
-  - Why: a coin means money moved. A money sound with no transaction breaks the reward rule. Whether a volume preview may make a sound at all (it is a control) is left to the founder; the preview is the one control whose job is to be heard.
+- **14 Dec · The Settings volume preview: silent while dragging, one world sample on release (Cloud C coordinator ruling).**
+  - What: the master and effects sliders play nothing while the thumb moves. When the slider is let go (pointer up, or an arrow key released), one knock at the door plays at the level it settled on. The separate "Test sound" button is removed. `Slider` gains an optional `onRelease`.
+  - Why: a control must stay silent (the founder, 9 December), and a coin means money moved, so the preview is a world sound and never the coin. Ruled by the Cloud C coordinator on 14 December, to be passed to the main coordinator.
 - **14 Dec · No new dependency.** The library is built with ffmpeg and curl from `tools/audio/import-library.ts`; the client still plays through howler.
 
 ## 14 December 2026, late night: Cloud D, Lanes 30–34, assets, copilot on Claude
@@ -2307,3 +2307,12 @@ The founder: `docs/refs/chat-prompts/2026-12-14-high-gen-architecture-brands-reo
 - **L11-14. The vehicle market has twelve makers of our own.**
   - What: seven car makers (Pebble and Everyway affordable, Wrenmoor and Ironvale middle, Halcyra and Arrowmere premium, Kestrava extreme) and five for two wheels (Nippa affordable, Hushride and Gravelle middle, Longstroke premium, Sabrecut extreme), in `brands/makers.ts`. Affordable and middle makers sell through Keyturn Motors and The Short Lease; premium and extreme makers have showrooms of their own. A tier factor on a kind's list price keeps the rungs apart.
   - Why: the founder's vehicle directive, §3. Lane 19 names and designs models against one list, so a badge, a grille and a showroom always agree.
+- **14 Dec · Walla follows the crowd's own share, three tiers, outdoors and in.**
+  - What: sparse, busy and packed walla beds, each a separate CC0 recording, cross-faded on the crowd share the crowd on screen is drawn from (`WALLA_TIERS`); rooms take three quarters of the street's share. Lane 17 can report its real count with `reportCrowdShare`.
+  - Why: the ear should hear what the eye sees, and one murmur at every density gives the loop away. Sparse recordings are low-passed hard so no word is understood (global game, D-S4's spirit).
+- **14 Dec · District nights are keyed by district id, not by scene.**
+  - What: `DISTRICT_NIGHT_BED` maps each district's slug to its own night recording; the hook plays the one under the player.
+  - Why: only Market Row is a scene today. Keyed this way, Larkhill or Lampside are heard at night the day Lane 2 opens them, with no further wiring.
+- **14 Dec · Footsteps take Lane 6's five footwear kinds.**
+  - What: `FOOTSTEP_SOUND` is keyed by `StepFootwear` ('none', 'socks', 'slippers', 'sandals', 'shoes'), the same literals as Lane 6's `Footwear`, named apart so both live in `@roomate/content`.
+  - Why: one model of the feet, owned by Lane 6; the sound follows it rather than keeping its own.

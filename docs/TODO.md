@@ -6368,13 +6368,30 @@ through `apps/client/src/audio/bus.ts`.
 - [x] **Rule tests** — **Tested**: no control sound, reward sounds only on a
       guarded success path (`audio/rules.test.ts`); six synthesised files that
       had no `ASSETS.csv` row now have one (SOUND.md leftover 13).
-- [ ] **Night beds for every other district** — Not started; each listed in
-      the catalogue §2, sourced as each district lands.
-- [ ] **Walla crowd beds by density** (no intelligible words) — Not started.
+- [x] **Night beds for every other district** — **Tested** (Lane 29): Larkhill,
+      the Old Lanes, Hillcrest, Tower Quay, Lampside, The Green, each its own
+      CC0 recording (a test fails on a shared one), keyed by district id in
+      `DISTRICT_NIGHT_BED` and played by `useOutdoorTone` in whichever district
+      the player stands. Heard today on Market Row; the others the day Lane 2
+      opens them.
+- [x] **Walla crowd beds by density** — **Tested**: sparse, busy, packed,
+      outdoors and in (six recordings, low-passed so no word is clear), on the
+      crowd share; `reportCrowdShare` for Lane 17's real count. Live on Market
+      Row, The Long Night, the grocer, the corner shop and the market hall.
+      A human listen for stray words is still owed.
+- [x] **Settings volume preview** — **Implemented**: silent while dragging,
+      one knock on release (`Slider.onRelease`); the Test sound button removed.
+      Coordinator ruling in `docs/DECISIONS.md`; guarded in `rules.test.ts`.
+- [ ] **Shoe and slipper footsteps from the worn feet** — In progress: the
+      table is keyed by Lane 6's five kinds (`StepFootwear`, same literals as
+      its `Footwear`) and `Footsteps` takes `feet`. Passing `feetOf(...)` in
+      waits for `packages/sim/src/interact/feet.ts` to reach Cloud C.
+- [ ] **Brand category beds sourced** (food, coffee, supermarket, pharmacy) — Not started.
+- [ ] **Vehicle engine sets** (car, motorbike, bus: idle, pull-away, pass-by) — Not started.
+- [ ] **Story cue per district** (D-S2) — Not started.
 - [ ] **Vehicle engine sets** with Lane 12 / 19 — Not started (Oculus engine
       loops are in the pack).
 - [ ] **Fan and AC switch sounds** need a device state (Lane 7) — Blocked.
-- [ ] **Shoe footsteps** need the worn-footwear state (Lane 3 / 6) — Blocked.
 - Needs improvement (found in the survey):
   - [ ] `PlaceTransition` crossings now sound right, but the stairwell has no
         bed of its own (it plays the flat's pipes). Owner Lane 16.

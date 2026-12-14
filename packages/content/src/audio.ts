@@ -202,6 +202,19 @@ export const AUDIO_LEVELS = {
   // Night beds per district (Market Row by the hour, the square by distance).
   toneRowNight: 0.32,
   toneSquareNight: 0.3,
+  toneLarkhillNight: 0.3,
+  toneOldLanesNight: 0.34,
+  toneHillcrestNight: 0.3,
+  toneTowerQuayNight: 0.3,
+  toneLampsideNight: 0.32,
+  toneGreenNight: 0.32,
+  // Crowd walla by density (`WALLA_TIERS`): under the place, never over it.
+  wallaOutSparse: 0.22,
+  wallaOutBusy: 0.26,
+  wallaOutPacked: 0.28,
+  wallaInSparse: 0.22,
+  wallaInBusy: 0.24,
+  wallaInPacked: 0.26,
   // Fairlight Square, ridden by distance (`SQUARE_TONE`).
   toneGarden: 0.42,
   toneFountain: 0.24,

@@ -83,6 +83,66 @@ export const SOUND_SOURCES = {
     author: 'leonelmail',
     url: 'https://freesound.org/people/leonelmail/sounds/427841/',
   },
+  'freesound-162317': {
+    licence: 'CC0-1.0',
+    author: 'robmerkle',
+    url: 'https://freesound.org/people/robmerkle/sounds/162317/',
+  },
+  'freesound-584048': {
+    licence: 'CC0-1.0',
+    author: 'Eigeus',
+    url: 'https://freesound.org/people/Eigeus/sounds/584048/',
+  },
+  'freesound-482687': {
+    licence: 'CC0-1.0',
+    author: 'SukritSen',
+    url: 'https://freesound.org/people/SukritSen/sounds/482687/',
+  },
+  'freesound-385104': {
+    licence: 'CC0-1.0',
+    author: 'softwalls',
+    url: 'https://freesound.org/people/softwalls/sounds/385104/',
+  },
+  'freesound-270881': {
+    licence: 'CC0-1.0',
+    author: 'vonfleisch',
+    url: 'https://freesound.org/people/vonfleisch/sounds/270881/',
+  },
+  'freesound-451946': {
+    licence: 'CC0-1.0',
+    author: 'kyles',
+    url: 'https://freesound.org/people/kyles/sounds/451946/',
+  },
+  'freesound-703644': {
+    licence: 'CC0-1.0',
+    author: 'hobonski',
+    url: 'https://freesound.org/people/hobonski/sounds/703644/',
+  },
+  'freesound-634880': {
+    licence: 'CC0-1.0',
+    author: 'brunoboselli',
+    url: 'https://freesound.org/people/brunoboselli/sounds/634880/',
+  },
+  'freesound-405308': {
+    licence: 'CC0-1.0',
+    author: 'kyles',
+    url: 'https://freesound.org/people/kyles/sounds/405308/',
+  },
+  'freesound-46310': {
+    licence: 'CC0-1.0',
+    author: 'moxobna',
+    url: 'https://freesound.org/people/moxobna/sounds/46310/',
+  },
+  'freesound-465699': {
+    licence: 'CC0-1.0',
+    author: 'Breviceps',
+    url: 'https://freesound.org/people/Breviceps/sounds/465699/',
+  },
+  'freesound-451733': {
+    licence: 'CC0-1.0',
+    author: 'florianreichelt',
+    url: 'https://freesound.org/people/florianreichelt/sounds/451733/',
+  },
 } as const satisfies Record<string, SoundSource>;
 
 export type SoundSourceId = keyof typeof SOUND_SOURCES;

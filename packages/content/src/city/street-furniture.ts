@@ -297,7 +297,7 @@ export const STREET_FURNITURE_PLACEMENT = {
  * squashed twenty-faced blob at the very top and — centred on exactly the
  * same point, and *wider* than the blob — the lit pane. So the lit part
  * stuck out all round the head it was supposed to be inside, and
- * `docs/screens/street/night-market-stalls-1180x820.png` photographs it as
+ * `docs/screens/street/night-market-stalls-1180x820.jpg` photographs it as
  * a pale yellow card floating in the air with a grey dumpling resting on
  * it. The note at `STREET_SIGN.plateDepth` had already named the dumpling
  * and left it standing.
@@ -372,7 +372,7 @@ export const STREET_TREE = {
  * `packages/world`'s `crowdGroundFor` hands the simulation a list of boxes
  * nobody may stand in. It held the four market stalls and nothing else, so
  * the fleet of parked cars the generator puts at every kerb was invisible
- * to the crowd — and `docs/screens/street/day-market-stalls-844x390.png` of
+ * to the crowd — and `docs/screens/street/day-market-stalls-844x390.jpg` of
  * 8 December photographs a townsperson standing inside the flank of a
  * saloon. A crossing route goes ring to ring across the carriageway, and
  * the gutter it crosses is exactly where the cars are.

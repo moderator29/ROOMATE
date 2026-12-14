@@ -1,0 +1,37 @@
+{
+  "id": "ph-planter-pot-clay",
+  "file": "assets/gallery/candidates/ph-planter-pot-clay/ph-planter-pot-clay.glb",
+  "bytes": 254704,
+  "triangles": 3080,
+  "vertices": 1863,
+  "meshes": 1,
+  "materials": 1,
+  "textures": [
+    {
+      "name": "planter_pot_clay_nor_gl",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 48488
+    },
+    {
+      "name": "planter_pot_clay_diff",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 70462
+    },
+    {
+      "name": "planter_pot_clay_rough",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 55712
+    }
+  ],
+  "animations": [],
+  "skins": 0,
+  "size": [0.266, 0.222, 0.263],
+  "min": [-0.134, 0, -0.12],
+  "max": [0.132, 0.222, 0.143]
+}

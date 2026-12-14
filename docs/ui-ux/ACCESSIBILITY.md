@@ -214,7 +214,7 @@ visually or inside the canvas.
 
 ### H. The needs panel reads only as colour — **1.4.1 Use of Colour**
 
-`docs/screens/hud/phone.png` shows three bars distinguished by an icon colour
+`docs/screens/hud/phone.jpg` shows three bars distinguished by an icon colour
 (jade heart, gold bowl, violet face) and nothing else. For a player with
 deuteranopia the jade and the gold are close; for one with tritanopia the
 violet and the jade are close.

@@ -24,8 +24,11 @@ export interface BootScreenProps {
 }
 
 /**
- * The first thing a player sees. The page background is already night deep,
- * so there is no white flash before this paints.
+ * The first thing a player sees, and the one screen besides the wordmark
+ * that wears the ROOMATE identity colours (DECISIONS, 14 December 19:00):
+ * the night under the flat's own evening light, the mark, the slogan once,
+ * and a hairline that fills as the real work finishes. The page background
+ * is already night deep, so there is no white flash before this paints.
  */
 export function BootScreen({ onReady }: BootScreenProps): React.JSX.Element {
   const { fraction, ready, label } = useBootProgress();
@@ -55,8 +58,9 @@ export function BootScreen({ onReady }: BootScreenProps): React.JSX.Element {
       <NightCity />
       <div className={styles.stack}>
         <div className={styles.mark}>
-          <Wordmark width={320} />
+          <Wordmark width={300} />
         </div>
+        <p className={styles.slogan}>{t('home.slogan')}</p>
         <div
           className={styles.bar}
           role="progressbar"

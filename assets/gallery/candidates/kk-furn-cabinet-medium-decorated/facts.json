@@ -1,0 +1,23 @@
+{
+  "id": "kk-furn-cabinet-medium-decorated",
+  "file": "assets/gallery/candidates/kk-furn-cabinet-medium-decorated/kk-furn-cabinet-medium-decorated.glb",
+  "bytes": 56988,
+  "triangles": 1018,
+  "vertices": 1341,
+  "meshes": 1,
+  "materials": 1,
+  "textures": [
+    {
+      "name": "furniturebits_texture",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 6496
+    }
+  ],
+  "animations": [],
+  "skins": 0,
+  "size": [2.042, 1.827, 1.002],
+  "min": [-1, 0, -0.5],
+  "max": [1.042, 1.827, 0.502]
+}

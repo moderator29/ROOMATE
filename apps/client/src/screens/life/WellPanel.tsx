@@ -7,19 +7,19 @@
  * down with something can always point at the row that said it was coming.
  */
 
-import { HeartPulse, Soup, ShowerHead, BedDouble, Trash2 } from 'lucide-react';
+import { HeartPulse, Soup, ShowerHead, BedDouble, Trash2 } from '../lifekit/icons.ts';
 import { tl } from '@roomate/content';
 import { riskBand, type RiskCause } from '@roomate/sim';
-import { Panel } from '../../ui/index.ts';
+import { LifeSection } from '../lifekit/LifeSection.tsx';
 import styles from './life.module.css';
 
 const ICON = 18;
 
 const CAUSE_ICON: Readonly<Record<RiskCause['id'], React.JSX.Element>> = {
-  hunger: <Soup size={ICON} strokeWidth={2.6} />,
-  hygiene: <ShowerHead size={ICON} strokeWidth={2.6} />,
-  energy: <BedDouble size={ICON} strokeWidth={2.6} />,
-  flat: <Trash2 size={ICON} strokeWidth={2.6} />,
+  hunger: <Soup size={ICON} />,
+  hygiene: <ShowerHead size={ICON} />,
+  energy: <BedDouble size={ICON} />,
+  flat: <Trash2 size={ICON} />,
 };
 
 const CAUSE_LABEL = {
@@ -44,13 +44,13 @@ export function WellPanel({ risk, causes }: WellPanelProps): React.JSX.Element {
         : tl('life.risk.safe');
 
   return (
-    <Panel title={tl('life.risk.heading')} testId="life-risk">
+    <LifeSection title={tl('life.risk.heading')} testId="life-risk">
       <p className={styles.line} data-testid="life-risk-band">
         {headline}
       </p>
       {causes.length === 0 ? (
         <p className={styles.quiet}>
-          <HeartPulse size={ICON} strokeWidth={2.6} />
+          <HeartPulse size={ICON} />
           {tl('life.risk.none')}
         </p>
       ) : (
@@ -72,6 +72,6 @@ export function WellPanel({ risk, causes }: WellPanelProps): React.JSX.Element {
           <p className={styles.quiet}>{tl('life.risk.fix')}</p>
         </>
       )}
-    </Panel>
+    </LifeSection>
   );
 }

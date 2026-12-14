@@ -29,6 +29,8 @@ the roomate architecture should look". The plan these studies serve is
   (residential, interiors, city, roads, vehicles, landscape, interface), each listing
   the characteristics we want and the frames that show them. The video is the primary
   benchmark.
+- [2026-12-14-critique-lane36-lane25.md](2026-12-14-critique-lane36-lane25.md): send-backs
+  per screen for the Lane 36 life screens and the Lane 25 identity family.
 - [2026-12-14-quality-gaps.md](2026-12-14-quality-gaps.md): the five biggest gaps
   between the game today and the references, each with its owner, task, dependencies
   and evidence.

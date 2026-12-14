@@ -48,6 +48,7 @@ import {
 import { buildVehicle, type BuiltVehicle } from '../build.ts';
 import { setVehicleLamps } from '../lights.ts';
 import { IdentitySheet } from './IdentitySheet.tsx';
+import { TrafficStreet } from './TrafficStreet.tsx';
 import type { Detail } from '../materials.ts';
 import { asphalt, facade } from './backdrop.ts';
 import { type Angle, type Lamps, type Light, readQuery, type ShowroomQuery } from './query.ts';
@@ -234,6 +235,17 @@ function CameraRig({
       from = new Vector3(width * 0.55 + 3, 2.2, 7.5);
       to = new Vector3(0, 0.6, 0);
       fov = 38;
+    } else if (query.view === 'street') {
+      // Low behind the traffic, as the rainy-downtown reference; `kerb` walks the parked row.
+      if (query.angle === 'side') {
+        from = new Vector3(3.4, 1.5, -1);
+        to = new Vector3(5.7, 0.8, 30);
+        fov = 30;
+      } else {
+        from = new Vector3(0.4, 1.5, -6);
+        to = new Vector3(0, 1.1, 40);
+        fov = 48;
+      }
     } else if (query.view === 'identity') {
       from = new Vector3(0, 1.9, 12.5);
       to = new Vector3(0, 1.75, 0);
@@ -685,6 +697,9 @@ export function Showroom(): ReactElement {
         />,
       );
     });
+  } else if (query.view === 'street') {
+    const state = lampState(query.lamps, query.light);
+    cars.push(<TrafficStreet key="street" lamps={{ lights: state.lights, brake: state.brake }} />);
   } else if (query.view === 'identity') {
     cars.push(<IdentitySheet key="identity" lamps={lampState(query.lamps, query.light)} />);
   } else if (query.view === 'lods') {
@@ -756,10 +771,18 @@ export function Showroom(): ReactElement {
         }}
       >
         <div style={{ fontWeight: 700 }}>
-          {query.view === 'identity' ? 'Every maker, one kit' : `${makerName} ${design.name}`}
+          {query.view === 'identity'
+            ? 'Every maker, one kit'
+            : query.view === 'street'
+              ? 'Traffic, middle and far distance'
+              : `${makerName} ${design.name}`}
         </div>
         <div style={{ opacity: 0.75 }}>
-          {query.view === 'identity' ? 'Fronts above, rears below.' : design.blurb}
+          {query.view === 'identity'
+            ? 'Fronts above, rears below.'
+            : query.view === 'street'
+              ? 'A test street: parked rows in bays, two lanes each way.'
+              : design.blurb}
         </div>
         {stats !== null && (
           <div style={{ opacity: 0.6, fontSize: '14px' }}>

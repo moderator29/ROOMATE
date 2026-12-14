@@ -38,6 +38,8 @@ import {
 import { ASPHALT, GUTTER, KERB_STONE, PAVING, ROAD_LIGHTS, WET } from '@roomate/content';
 import {
   asphaltPixels,
+  coverPixels,
+  gratePixels,
   kerbStonePixels,
   pavingPixels,
   surfaceMaps,
@@ -53,16 +55,38 @@ export type RoadSurfaceId = 'asphalt' | 'paving' | 'kerb' | 'tactile' | 'verge';
 /** What Lane 2 hands over: maps for each surface, in metres per tile. */
 export type RoadMaterialSet = Readonly<Record<RoadSurfaceId, SurfaceMaps>>;
 
-let override: RoadMaterialSet | null = null;
+let override: Partial<RoadMaterialSet> = {};
 let generated: RoadMaterialSet | null = null;
 
+/** Which of the kit's materials draw with each surface's maps. */
+const USES: Readonly<Record<RoadSurfaceId, readonly (keyof RoadMaterials)[]>> = {
+  asphalt: ['asphalt'],
+  paving: ['paving'],
+  kerb: ['kerb', 'gutter'],
+  tactile: ['tactile'],
+  verge: ['verge'],
+};
+
 /**
- * Replace the generated maps with a real material set. Call before the
- * first road is drawn, or call `disposeRoadMaterials` and redraw.
+ * Replace some or all of the generated maps with a real material set
+ * (Lane 2's, or the approved CC0 sets in `roadAssets.ts`). Materials already
+ * drawn take the new maps in place, so a street loaded on the generated maps
+ * sharpens when the real ones stream in, without a redraw.
  */
-export function setRoadMaterialSet(set: RoadMaterialSet): void {
-  override = set;
-  cache = null;
+export function setRoadMaterialSet(set: Partial<RoadMaterialSet>): void {
+  override = { ...override, ...set };
+  if (!cache) return;
+  for (const id of Object.keys(set) as RoadSurfaceId[]) {
+    const maps = set[id];
+    if (!maps) continue;
+    for (const name of USES[id]) {
+      const material = cache[name];
+      material.map = maps.map;
+      material.roughnessMap = maps.roughnessMap;
+      material.normalMap = maps.normalMap;
+      material.needsUpdate = true;
+    }
+  }
 }
 
 function generatedSet(): RoadMaterialSet {
@@ -186,7 +210,7 @@ float roadTrack = 0.0;
     float patchIn = inside.x * inside.y;
     vec2 toEdge = min(f - lo, hi - f) * cell;
     float seam = patchIn * (1.0 - smoothstep(0.02, 0.06, min(toEdge.x, toEdge.y)));
-    diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * 0.72, patchIn);
+    diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * (0.8 + roadFine.a * 0.12), patchIn);
     diffuseColor.rgb *= 1.0 - seam * 0.45;
   }
   /* Wheel tracks either side of a lane's middle, oil down the middle. */
@@ -274,6 +298,9 @@ export interface RoadMaterials {
   readonly gutter: MeshStandardMaterial;
   readonly verge: MeshStandardMaterial;
   readonly paint: MeshStandardMaterial;
+  /** Cast iron set into the road: a gully grate, a manhole cover. */
+  readonly grate: MeshStandardMaterial;
+  readonly cover: MeshStandardMaterial;
 }
 
 let cache: RoadMaterials | null = null;
@@ -292,7 +319,7 @@ function surface(maps: SurfaceMaps, roughness: number, colour = '#ffffff'): Mesh
 /** The kit's materials, built once and shared by every road in the scene. */
 export function roadMaterials(): RoadMaterials {
   if (cache) return cache;
-  const set = override ?? generatedSet();
+  const set: RoadMaterialSet = { ...generatedSet(), ...override };
   const asphalt = surface(set.asphalt, 1);
   patch(asphalt, { kind: 'asphalt', porosity: 1, puddles: true, macro: ASPHALT.macroStrength });
   const paving = surface(set.paving, 1);
@@ -310,7 +337,21 @@ export function roadMaterials(): RoadMaterials {
   paint.polygonOffset = true;
   paint.polygonOffsetFactor = -2;
   paint.polygonOffsetUnits = -2;
-  cache = { asphalt, paving, kerb, tactile, gutter, verge, paint };
+  const iron = (maps: SurfaceMaps): MeshStandardMaterial => {
+    const m = new MeshStandardMaterial({
+      map: maps.map,
+      roughnessMap: maps.roughnessMap,
+      normalMap: maps.normalMap,
+      roughness: 1,
+      metalness: 0.55,
+    });
+    patch(m, { kind: 'stone', porosity: 0.3, puddles: false, macro: 0.04 });
+    return m;
+  };
+  /* One texture tile is one grate or one cover: their UVs run 0 to 1. */
+  const grate = iron(surfaceMaps(gratePixels(), 1, 1.4));
+  const cover = iron(surfaceMaps(coverPixels(), 1, 1.0));
+  cache = { asphalt, paving, kerb, tactile, gutter, verge, paint, grate, cover };
   return cache;
 }
 
@@ -321,7 +362,7 @@ export function setRoadWetness(wetness: number): void {
 
 /** GPU bytes held by the road's textures, mipmaps included. */
 export function roadTextureBytes(): number {
-  const set = override ?? generatedSet();
+  const set: RoadMaterialSet = { ...generatedSet(), ...override };
   let bytes = 0;
   const seen = new Set<Texture>();
   const noise = noiseTexture();
@@ -333,7 +374,9 @@ export function roadTextureBytes(): number {
       if (seen.has(t)) continue;
       seen.add(t);
       const image = t.image as { width?: number; height?: number } | null;
-      bytes += (image?.width ?? 0) * (image?.height ?? 0) * 4 * (4 / 3);
+      /* A GPU-compressed texture holds about a byte a texel, a raw one four. */
+      const perTexel = 'isCompressedTexture' in t ? 1 : 4;
+      bytes += (image?.width ?? 0) * (image?.height ?? 0) * perTexel * (4 / 3);
     }
   }
   return bytes;

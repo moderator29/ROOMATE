@@ -8,10 +8,11 @@
 
 import { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
-import type { CanvasTexture } from 'three';
+import { MeshBasicMaterial, type CanvasTexture } from 'three';
 import { RIVERSIDE_CENTRAL } from '@roomate/content';
 import { clockAt, tailwayDeparturesAt } from '@roomate/sim';
-import { Many, Slab, type Piece } from './parts.tsx';
+import { Many, Slab, UNIT_PLANE, addBench, type BenchParts, type Piece } from './parts.tsx';
+import { TicketMachines } from './TicketMachines.tsx';
 import { roofY } from './StationHall.tsx';
 import type { StationMaterials } from './stationMaterials.ts';
 import {
@@ -19,6 +20,7 @@ import {
   boardSurface,
   clockTexture,
   drawBoard,
+  gateFaceTexture,
   platformSignTexture,
 } from './signTextures.ts';
 
@@ -96,25 +98,28 @@ export function DepartureBoard({
   );
 }
 
-function benches(): Piece[] {
-  const out: Piece[] = [];
+function benches(): BenchParts {
+  const out: BenchParts = { frame: [], slats: [] };
   for (const x0 of [-13, 6]) {
     for (let row = 0; row < 2; row += 1) {
-      const z = -7 - row * 2.6;
-      for (let i = 0; i < Q.benches; i += 1) {
-        const x = x0 + i * 2.1;
-        out.push({ at: [x, 0.45, z], size: [1.9, 0.06, 0.48] });
-        out.push({ at: [x, 0.8, z - 0.22], size: [1.9, 0.5, 0.05] });
-        out.push({ at: [x - 0.85, 0.22, z], size: [0.06, 0.44, 0.44] });
-        out.push({ at: [x + 0.85, 0.22, z], size: [0.06, 0.44, 0.44] });
-        out.push({ at: [x, 0.62, z], size: [0.05, 0.3, 0.4] });
-      }
+      for (let i = 0; i < Q.benches; i += 1) addBench(out, x0 + i * 2.1, -7 - row * 2.6, 1.9);
     }
   }
   return out;
 }
 
-function gates(): { cabinets: Piece[]; paddles: Piece[]; lamps: Piece[]; screens: Piece[] } {
+function gates(): {
+  cabinets: Piece[];
+  paddles: Piece[];
+  lamps: Piece[];
+  screens: Piece[];
+  readers: Piece[];
+  caps: Piece[];
+  faces: Piece[];
+} {
+  const faces: Piece[] = [];
+  const readers: Piece[] = [];
+  const caps: Piece[] = [];
   const cabinets: Piece[] = [];
   const paddles: Piece[] = [];
   const lamps: Piece[] = [];
@@ -123,7 +128,13 @@ function gates(): { cabinets: Piece[]; paddles: Piece[]; lamps: Piece[]; screens
   for (let i = 0; i <= Q.gates; i += 1) {
     const x = first - Q.gateSpacing / 2 + i * Q.gateSpacing;
     cabinets.push({ at: [x, 0.5, Q.gateLineZ], size: [0.24, 1.0, 1.7] });
-    lamps.push({ at: [x, 1.02, Q.gateLineZ + 0.6], size: [0.16, 0.03, 0.16] });
+    /* A dark top, the reader pad at the entry end, the go light beside it. */
+    caps.push({ at: [x, 1.015, Q.gateLineZ], size: [0.26, 0.03, 1.72] });
+    readers.push({ at: [x, 1.035, Q.gateLineZ + 0.55], size: [0.18, 0.012, 0.22] });
+    lamps.push({ at: [x, 1.03, Q.gateLineZ + 0.84], size: [0.12, 0.02, 0.04] });
+    /* The lit arrow on both ends: the gates work both ways. */
+    faces.push({ at: [x, 0.78, Q.gateLineZ + 0.852], size: [0.16, 0.16, 1] });
+    faces.push({ at: [x, 0.78, Q.gateLineZ - 0.852], size: [0.16, 0.16, 1], turn: Math.PI });
   }
   for (let i = 0; i < Q.gates; i += 1) {
     const x = first + i * Q.gateSpacing;
@@ -146,7 +157,7 @@ function gates(): { cabinets: Piece[]; paddles: Piece[]; lamps: Piece[]; screens
     at: [(right + H.length / 2) / 2, 0.6, Q.gateLineZ],
     size: [H.length / 2 - right, 1.2, 0.03],
   });
-  return { cabinets, paddles, lamps, screens };
+  return { cabinets, paddles, lamps, screens, readers, caps, faces };
 }
 
 function stairs(): { treads: Piece[]; rails: Piece[]; walls: Piece[] } {
@@ -184,23 +195,15 @@ export function Concourse({
   const seats = useMemo(benches, []);
   const gateLine = useMemo(gates, []);
   const wells = useMemo(stairs, []);
+  const gateArrow = useMemo(() => {
+    const map = gateFaceTexture();
+    return map === null ? null : new MeshBasicMaterial({ map, toneMapped: false });
+  }, []);
   const clock = useMemo(() => clockTexture(minuteOfDay), [minuteOfDay]);
   const signs = useMemo(
     () => STAIRWELLS.map((well) => platformSignTexture(well.label, C.signBlue)),
     [],
   );
-  const machines = useMemo(() => {
-    const bodies: Piece[] = [];
-    const screens: Piece[] = [];
-    const lamps: Piece[] = [];
-    for (let i = 0; i < Q.machines; i += 1) {
-      const z = -5 - i * 1.5;
-      bodies.push({ at: [-31.2, 0.9, z], size: [0.7, 1.8, 1.1] });
-      screens.push({ at: [-30.84, 1.25, z], size: [0.02, 0.5, 0.7] });
-      lamps.push({ at: [-31.2, 1.84, z], size: [0.3, 0.06, 0.3] });
-    }
-    return { bodies, screens, lamps };
-  }, []);
   const bins = useMemo<Piece[]>(
     () =>
       [-24, 24, -6].flatMap((x) =>
@@ -229,9 +232,7 @@ export function Concourse({
         />
       ))}
       {/* Ticket machines along the west wall, each with a free light. */}
-      <Many pieces={machines.bodies} material={m.stainless} />
-      <Many pieces={machines.screens} material={m.screen} castShadow={false} />
-      <Many pieces={machines.lamps} material={m.greenLamp} castShadow={false} />
+      <TicketMachines materials={m} minute={Math.floor(minuteRef.current)} />
       {/* The ticket office: two windows with staff behind, on the east wall. */}
       <group position={[31.4, 0, -8]}>
         <mesh position={[0, 1.6, 0]} material={m.timber} castShadow receiveShadow>
@@ -289,7 +290,8 @@ export function Concourse({
       <mesh position={[0, 3.55, -4.5]} rotation={[Math.PI / 2, 0, 0]} material={m.darkMetal}>
         <cylinderGeometry args={[0.54, 0.54, 0.1, 40]} />
       </mesh>
-      <Many pieces={seats} material={m.stainless} />
+      <Many pieces={seats.frame} material={m.stainless} />
+      <Many pieces={seats.slats} material={m.timber} />
       {/* The coffee kiosk: counter, canopy, machine and a lit menu. */}
       <group position={[21, 0, -7]}>
         <mesh position={[0, 0.55, 0]} material={m.timber} castShadow receiveShadow>
@@ -330,6 +332,16 @@ export function Concourse({
       <Many pieces={gateLine.paddles} material={m.glass} castShadow={false} />
       <Many pieces={gateLine.lamps} material={m.greenLamp} castShadow={false} />
       <Many pieces={gateLine.screens} material={m.darkMetal} />
+      <Many pieces={gateLine.caps} material={m.darkMetal} castShadow={false} />
+      <Many pieces={gateLine.readers} material={m.darkGlass} castShadow={false} />
+      {gateArrow !== null && (
+        <Many
+          pieces={gateLine.faces}
+          material={gateArrow}
+          geometry={UNIT_PLANE}
+          castShadow={false}
+        />
+      )}
       {/* Stairs and a lift down to the subway under the tracks. */}
       {STAIRWELLS.map((well) => (
         <mesh key={well.x} position={[well.x, -2.6, -22.6]} rotation={[-Math.PI / 2, 0, 0]}>

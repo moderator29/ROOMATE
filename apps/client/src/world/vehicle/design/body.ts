@@ -234,13 +234,26 @@ export function buildBody(pieces: Pieces, shape: BodyShape, detail: Detail): voi
       const z0 = zs[i] ?? 0;
       const z1 = zs[i + 1] ?? 0;
       const zMid = (z0 + z1) / 2;
+      // A pickup's bed: dark and open between its rails.
+      const bed = shape.design.bed;
+      if (
+        bed !== undefined &&
+        zMid > bed.fromZ &&
+        zMid < bed.toZ &&
+        k >= t.lower + Math.ceil(t.upper / 2)
+      ) {
+        return 'trim';
+      }
       if (k >= t.lower && zMid > cabin.tailZ && zMid < cabin.cowlZ) {
         const ring = rings[i];
         const a = ring?.[j];
         const b = ring?.[(j + 1) % ringSize];
         const foot = glassFoot(zMid);
         if (a !== undefined && b !== undefined && Math.abs(a.x) < foot && Math.abs(b.x) < foot) {
-          return detail === 'far' ? null : 'cabin';
+          // A closed load box hides the floor behind the cab.
+          const last = cabin.pillars[cabin.pillars.length - 1];
+          const closed = cabin.rearQuarter === 'paint' && last !== undefined && zMid < last.z;
+          return detail === 'far' || closed ? null : 'cabin';
         }
       }
       return 'paint';
@@ -345,6 +358,8 @@ export function buildGlasshouse(pieces: Pieces, shape: BodyShape, detail: Detail
     }
     if (k < sideSegs + t.corner) return 'paint';
     if (zone === 'roof') return 'paint';
+    // A closed load box has doors at the back, not a rear screen.
+    if (zone === 'rear' && closedFrom > -Infinity) return 'paint';
     return 'glass';
   };
   loft(pieces, rings, false, slotOf);
@@ -357,8 +372,11 @@ export function buildGlasshouse(pieces: Pieces, shape: BodyShape, detail: Detail
       inner,
       false,
       (i, j) => {
-        // Only the roof and the pillars' faces need lining; the trims are glass-thin.
+        // Only the roof and the pillars' faces need lining; the trims are
+        // glass-thin, and a closed load box behind the cab is never seen into.
         const slot = slotOf(i, j);
+        const zMid = ((zs[i] ?? 0) + (zs[i + 1] ?? 0)) / 2;
+        if (zMid < closedFrom) return null;
         return slot === 'paint' || slot === 'pillar' ? 'headliner' : null;
       },
       true,

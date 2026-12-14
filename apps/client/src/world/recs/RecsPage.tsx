@@ -1,0 +1,30 @@
+/**
+ * The recommendations yard and review stage, at `/recs.html`.
+ *
+ * A developer tool, like `world.html`: not a screen a player reaches, and not
+ * in the production build. It is where the review harness (W-01) shoots any
+ * place at its five distances, and where the modules built from the
+ * recommendation programme stand until their owning lanes adopt them
+ * (`docs/design/recs/`).
+ */
+
+import { useEffect, useState } from 'react';
+import { DistrictSubject } from './DistrictSubject.tsx';
+import { readStageQuery, type StageQuery } from './stageTypes.ts';
+
+export function RecsPage(): React.JSX.Element {
+  const [query, setQuery] = useState<StageQuery>(() => readStageQuery(window.location.search));
+
+  /* The harness re-aims one loaded scene rather than loading it twenty times. */
+  useEffect(() => {
+    window.__recsGo = (search: string): void => {
+      window.__recsReady = false;
+      setQuery(readStageQuery(search));
+    };
+    return () => {
+      delete window.__recsGo;
+    };
+  }, []);
+
+  return <DistrictSubject query={query} />;
+}

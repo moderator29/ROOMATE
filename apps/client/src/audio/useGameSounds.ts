@@ -12,6 +12,7 @@ import { useEffect, useRef } from 'react';
 import { useNet } from '../net/NetProvider.tsx';
 import { useNetStore } from '../net/store.ts';
 import { playSound } from './bus.ts';
+import { playEvent } from './events.ts';
 import { soundForVerb } from './verbVoice.ts';
 
 export function useGameSounds(): void {
@@ -35,19 +36,19 @@ export function useGameSounds(): void {
           break;
         case 'need':
           // Only the bad news: a need recovering is its own reward.
-          if (event.state === 'low') playSound('needLow');
-          if (event.state === 'critical') playSound('alarm');
+          if (event.state === 'low') playEvent('need-low');
+          if (event.state === 'critical') playEvent('need-critical');
           break;
         case 'clock': {
           const hour = Math.floor(event.minuteOfDay / 60);
           if (hour === chimedHour.current) break;
           chimedHour.current = hour;
           // A new day is a bigger noise than a new hour.
-          playSound(event.minuteOfDay === 0 ? 'shopBell' : 'hour');
+          playEvent(event.minuteOfDay === 0 ? 'day-turns' : 'hour-turns');
           break;
         }
         case 'gift':
-          playSound('coinsPour');
+          playEvent('gift-lands');
           break;
         case 'interaction': {
           /*
@@ -83,7 +84,7 @@ export function useGameSounds(): void {
      * needs to know without looking at the screen.
      */
     if (status === 'reconnecting' || status === 'failed') {
-      playSound('error');
+      playEvent('connection-lost');
     }
   }, [status]);
 }

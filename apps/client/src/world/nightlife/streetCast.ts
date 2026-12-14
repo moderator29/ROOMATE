@@ -45,7 +45,8 @@ function nightSpots(): Spot[] {
   const spots: Spot[] = [];
   const q = QUARTER_PROPS.deepEndQueue;
   let i = 0;
-  for (let z = q.zFrom + 0.4; z <= q.zTo; z += 0.82) {
+  /* A handful at the rope, not a crowd down the street (founder ruling: neat streets). */
+  for (let z = q.zFrom + 0.4; z <= q.zFrom + 4.6; z += 0.85) {
     const pair = i % 3 === 1;
     spots.push({
       id: `deep-queue-${String(i)}`,
@@ -73,11 +74,10 @@ function nightSpots(): Spot[] {
     workwear: 'night-vest',
   });
   spots.push({ id: 'deep-smoker-a', x: 3.8, z: -33.4, facing: WEST, activity: 'talking' });
-  spots.push({ id: 'deep-smoker-b', x: 4.2, z: -34.2, facing: NORTH, activity: 'talking' });
 
   const t = QUARTER_PROPS.theatreQueue;
   let j = 0;
-  for (let z = t.zFrom + 0.4; z <= t.zTo; z += 0.86) {
+  for (let z = t.zFrom + 0.4; z <= t.zFrom + 3.2; z += 0.9) {
     spots.push({
       id: `loud-queue-${String(j)}`,
       x: t.x - ((j * 13) % 7) / 25,
@@ -98,7 +98,7 @@ function nightSpots(): Spot[] {
 
   const seats = terrace().chairs;
   seats.forEach((chair, k) => {
-    if (k === 3) return;
+    if (k % 2 === 1) return;
     spots.push({
       id: `terrace-${String(k)}`,
       x: chair.x,
@@ -116,7 +116,7 @@ function nightSpots(): Spot[] {
       facing: EAST,
       activity: 'talking',
     });
-    if (k !== 1) {
+    if (k === 1) {
       spots.push({
         id: `half-${String(k)}-b`,
         x: table.x + 0.55,
@@ -127,10 +127,8 @@ function nightSpots(): Spot[] {
     }
   });
   spots.push({ id: 'rank-a', x: -30.6, z: -7.2, facing: WEST, activity: 'standing' });
-  spots.push({ id: 'rank-b', x: -30.0, z: -7.6, facing: NORTH, activity: 'talking' });
   spots.push({ id: 'shelter-a', x: -33.2, z: 8.2, facing: NORTH, activity: 'standing' });
   spots.push({ id: 'cart-a', x: 24, z: 7.4, facing: Math.PI, activity: 'queuing' });
-  spots.push({ id: 'cart-b', x: 24.6, z: 6.8, facing: Math.PI, activity: 'queuing' });
   spots.push({
     id: 'cart-cook',
     x: 24,
@@ -156,10 +154,10 @@ function daySpots(): Spot[] {
 /** Groups walking the Parade's pavements, night or day. */
 export function quarterWalkers(night: boolean): Walker[] {
   const out: Walker[] = [];
-  const groups = night ? 9 : 7;
+  const groups = night ? 4 : 3;
   for (let g = 0; g < groups; g += 1) {
     const north = g % 2 === 0;
-    const size = 1 + (g % 3);
+    const size = 1 + (g % 2);
     const x0 = -80 + ((g * 47) % 150);
     for (let m = 0; m < size; m += 1) {
       out.push({

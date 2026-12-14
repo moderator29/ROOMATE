@@ -85,6 +85,17 @@ export * from './wardrobe/outfits.js';
 export * from './activity/index.js';
 export * from './atwork/index.js';
 export * from './brands/index.js';
+/*
+ * Lane 11's brand bible and Lane 19's vehicle makers both export these four
+ * names. The game reads Lane 19's (the vehicle designer's grilles and paints),
+ * so they are named here explicitly; the two lanes merge the sets (coordinator).
+ */
+export {
+  VEHICLE_MAKERS,
+  type MakerTier,
+  type MarkShape,
+  type VehicleMaker,
+} from './vehicle/makers.js';
 export * from './story/index.js';
 export * from './nightlife/index.js';
 export * from './copilot/index.js';

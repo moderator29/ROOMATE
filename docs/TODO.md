@@ -19,6 +19,7 @@ Status key: `[ ]` not started · `[~]` in progress · `[x]` done · `[!]` blocke
 | Audit, shortlist, pipeline, first proof, expansion                                              | Moved to Lane 30 (Cloud D) | founder's ruling, 14 Dec late night                                                   |
 | Two-wheel and bicycle anchors in the spec type                                                  | Not started                | contract §4                                                                           |
 | Old-look leftover: box-body fleet in `world/transit/fleet.ts` and `content/transit/vehicles.ts` | Needs improvement          | owner Lane 12, to swap onto the contract                                              |
+
 ## Lane 22 — People at work and costumes (14 December 2026, late night)
 
 Owner: Lane 22. Design: `docs/design/CAST-AT-WORK.md`, `docs/design/CAST-COSTUMES.md`.
@@ -182,36 +183,37 @@ Owner: Lane 13. Brief: `docs/design/NIGHTLIFE.md`. Folders: `world/nightlife/`,
 1. [~] The quarter scene to the references with the R-45 sign kit — **In progress** (Lane 13):
    built and shot (see above); closing the gap to the references and close crops next.
 2. [ ] Ticket purchase screen, reachable in normal play: a venue sheet (v2 kit, Lane 25
-   parts) with tonight's programme, price and dress rule, "Get ticket" sending
-   `buyTicket`, a waiting state, and the ticket in hand only after `ticketBought` —
-   **Not started** (Lane 13).
+       parts) with tonight's programme, price and dress rule, "Get ticket" sending
+       `buyTicket`, a waiting state, and the ticket in hand only after `ticketBought` —
+       **Not started** (Lane 13).
 3. [ ] The Deep End interior: reception, cloakroom, pool dance floor, high-board DJ booth,
-   stage, bar with backlit bottle wall, booths, VIP balcony, screens, speakers, light
-   show (data-driven, reduced-flash safe), restrooms, staff corridor; DJ, bar crew,
-   bouncers, dancers and the queue — **Not started** (Lane 13; Lane 7 interior kit when
-   it lands).
+       stage, bar with backlit bottle wall, booths, VIP balcony, screens, speakers, light
+       show (data-driven, reduced-flash safe), restrooms, staff corridor; DJ, bar crew,
+       bouncers, dancers and the queue — **Not started** (Lane 13; Lane 7 interior kit when
+       it lands).
 4. [ ] The door flow in play: join the queue (`queueWait` chip), bouncer check
-   (`checkEntry`/`admitGuest` with the door's line), entry, and the bar order
-   (`orderAtBar`) with its screen; both through server intents — **Not started**.
+       (`checkEntry`/`admitGuest` with the door's line), entry, and the bar order
+       (`orderAtBar`) with its screen; both through server intents — **Not started**.
 5. [ ] The other four venues: Thin Air (lobby, a lift you ride to the ninth floor, roof
-   lounge), Loud Neighbours (box office, floor, stage, balcony), Half Measures, Small
-   Hours (counter, grill, stools, terrace) — **Not started**.
+       lounge), Loud Neighbours (box office, floor, stage, balcony), Half Measures, Small
+       Hours (counter, grill, stools, terrace) — **Not started**.
 6. [ ] Night sound beds with Lane 16: spec the hooks (muffled bass by distance to each
-   door, crowd bed, door swell, bar and grill), request the beds via the coordinator —
-   **Not started**.
+       door, crowd bed, door swell, bar and grill), request the beds via the coordinator —
+       **Not started**.
 7. [ ] A club-night story beat with Lane 8: spec it (ticket, queue, first dance, the
-   walk home) and request via the coordinator — **Not started**.
+       walk home) and request via the coordinator — **Not started**.
 8. [ ] The Long Night on Fairlight Square rebuilt to the club standard (keep the name) —
-   **Not started**.
+       **Not started**.
 9. [x] Box office on Lane 6's server calendar (`openCalendar` / `calendarAt`),
-   `roomSimClock` removed — see the commit after the quarter's.
+       `roomSimClock` removed — **Tested** (Lane 6 with Lane 13):
+       `apps/server/src/rooms/nightTickets.test.ts`.
 
 - [ ] **Blocked on Lane 2:** Lampside placed in the city layout (it is `listed` in
       `content/city/places.ts` and refused by the Kerb in `content/transit/routes.ts`).
 - [ ] **Blocked on Lane 3:** dance clips (three styles), bar lean, cheer.
 - [ ] **Blocked on Lane 16:** club music and muffled bass, original or licensed only.
-- [ ] **Blocked on Lane 11:** Thin Air, Loud Neighbours and Small Hours entered in the
-      brand bible (data offered in `content/nightlife/venues.ts`).
+- [x] Lane 11: Thin Air, Loud Neighbours and Small Hours are in the brand bible
+      (`content/brands/night.ts`), held equal by `brands.test.ts`; venues carry `brandId`.
 
 ### Needs improvement (old-look leftovers in the nightlife area, found 14 December)
 

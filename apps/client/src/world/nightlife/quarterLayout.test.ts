@@ -185,7 +185,10 @@ describe('the street cast', () => {
     const looks = quarterLooks(60);
     const night = quarterStanders(true, looks);
     const day = quarterStanders(false, looks);
-    expect(night.filter((p) => p.activity === 'queuing').length).toBeGreaterThan(10);
+    const queuing = night.filter((p) => p.activity === 'queuing').length;
+    expect(queuing).toBeGreaterThan(3);
+    /* Neat streets: a handful at each rope, never a crowd down the pavement. */
+    expect(night.length).toBeLessThanOrEqual(24);
     expect(day.filter((p) => p.activity === 'queuing')).toHaveLength(0);
     expect(night.filter((p) => p.workwear === 'night-vest').length).toBeGreaterThanOrEqual(3);
   });

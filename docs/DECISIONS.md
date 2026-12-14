@@ -2319,9 +2319,9 @@ The founder: `docs/refs/chat-prompts/2026-12-14-next-gen-research-links-more-age
 
 ## 14 December 2026, late night: the box office's calendar (Lane 13)
 
-- **The flat's room keeps its own sim calendar for ticket sales.** *Superseded the same
+- **The flat's room keeps its own sim calendar for ticket sales.** _Superseded the same
   night by Lane 6's room calendar (below): the box office now reads `calendarAt`, and
-  `roomSimClock` is gone.* What stays from this entry: the programme's seed is the flat's
+  `roomSimClock` is gone._ What stays from this entry: the programme's seed is the flat's
   code (`seedFromString(code)`), so every player in the flat sees the same acts.
 - **A headline night sells out only in its last three sim hours (coordinator ruling).**
   - What: `NIGHT_TICKETS.headlineBoost` is 1.043, so the city's purchases reach the
@@ -2377,6 +2377,7 @@ The founder: `docs/refs/chat-prompts/2026-12-14-next-gen-research-links-more-age
   - What: `near` ≤ 16,000 inside 14 m, `mid` ≤ 4,000 to 45 m, `far` ≤ 800 (`VEHICLE_LOD`). Motorbikes 8,000 / 2,000 / 300; bicycles 4,000 / 1,000 / 150.
   - Why: the near model is drawn for one to three vehicles at once (the player's, the showroom's) and needs wheels, lamps and an interior that hold up close. The mid level that fills a street is under the 6,000 `VEHICLES.md` set, so a street costs less than before.
 - **No real grille shapes.** Solenne's grille is a field of small crescents (its own mark repeated), not a diamond mesh or vertical slats, which identify real makers.
+
 ## 14 December 2026, late night: Lane 11, the brand bible and the mark pipeline
 
 The founder: `docs/refs/chat-prompts/2026-12-14-high-gen-architecture-brands-reorganisation.md` and `2026-12-14-next-gen-research-links-more-agents.md` (§2, §8, §12). The data is `packages/content/src/brands/`, the page is `docs/world/BRANDS.md`.

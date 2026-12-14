@@ -183,6 +183,8 @@ export const AUDIO_LEVELS = {
   hornCar: 0.4,
 
   liftRide: 0.22,
+  /** A world notice (rent due, a shop closing): ours, synthesised. */
+  noticeChime: 0.34,
   escalatorHum: 0.2,
   toneAtrium: 0.3,
 

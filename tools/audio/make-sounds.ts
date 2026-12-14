@@ -979,6 +979,22 @@ const VEHICLE_RECIPES: readonly Recipe[] = [
     })(),
   },
   {
+    /*
+     * A world notice: one warm glass-like note with a soft fifth over it,
+     * short. Not the call chime's falling pair, not the lift's single strike,
+     * and not anything a phone maker owns.
+     */
+    id: 'notice-chime',
+    seconds: 1.1,
+    seed: 245,
+    bitrate: '56k',
+    shape: (t) => {
+      const strike = 1 - Math.exp(-t * 500);
+      const note = sine(t, 740) + sine(t, 1_110) * 0.35 + sine(t, 2_220) * 0.05;
+      return note * strike * decay(t, 4) * 0.6;
+    },
+  },
+  {
     /* A horn: two notes together, short. Nobody's brand. */
     id: 'horn-car',
     seconds: 0.45,

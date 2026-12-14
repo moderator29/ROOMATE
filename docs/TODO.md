@@ -983,9 +983,14 @@ under the same id, through SOUND.md §14b):
        Tests: `rules.test.ts` "vehicle engines"; on the Row the probe shows
        `engineCar` voiced. Synthesised placeholders: Needs improvement, Lane 29.
        Still to do: door slams, tyre hiss when wet, pass-by doppler.
-6. [ ] The UI sound set with Lane 25 — Not started: controls stay silent;
-       only world and event feedback (a toast that lands, a reward, the
-       phone) may sound, and the `ui` bus test keeps it so.
+6. [x] Event sounds, controls silent (with Lane 25) — **Tested**: one table of
+       things that happen (`GAME_EVENT_SOUNDS`: a message, a call, a knock,
+       coins landing after the server, a gift, a goal, a level, the day and
+       the hour, needs, a world notice, the connection lost) and `playEvent`.
+       `useGameSounds` uses it. `audio/events.test.ts` holds that no event is
+       a control and every control stays silent. New: `notice-chime` (ours,
+       Needs improvement, Lane 29). Lane 25 to call `playEvent` where a
+       message, a call and a world notice arrive.
 7. [ ] Item 3 fills — Not started: the first street, Flat 3B and the Mend at
        the new level (walla with no words, barefoot steps, door and lift
        sounds at their objects, wind and rain layers, thunder).

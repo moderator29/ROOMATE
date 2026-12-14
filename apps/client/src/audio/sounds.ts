@@ -195,6 +195,7 @@ const SHAPES: Readonly<Record<SoundId, Shape>> = {
   bikeFreewheel: { file: 'bike-freewheel', channel: 'sfx', loop: true },
   hornCar: { file: 'horn-car', channel: 'sfx' },
   liftRide: { file: 'lift-ride', channel: 'sfx' },
+  noticeChime: { file: 'notice-chime', channel: 'sfx' },
   escalatorHum: { file: 'escalator-hum', channel: 'sfx', loop: true },
   toneAtrium: { file: 'tone-atrium', channel: 'ambience', loop: true },
   toneNightCity: { file: 'tone-night-city', channel: 'ambience', loop: true },

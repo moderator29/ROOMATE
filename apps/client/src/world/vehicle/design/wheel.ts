@@ -173,11 +173,8 @@ function face(style: WheelStyle, dims: VehicleDims, d: WheelDetail): BufferGeome
       );
       disc.holes.push(hole);
     }
-    parts.push(
-      d.solid
-        ? new ExtrudeGeometry(disc, { depth, bevelEnabled: false, curveSegments: d.radial / 2 })
-        : new ShapeGeometry(disc, d.radial / 2).translate(0, 0, depth),
-    );
+    // A pressed or aero disc is flat in life; only spokes need depth.
+    parts.push(new ShapeGeometry(disc, d.solid ? 5 : 2).translate(0, 0, depth));
   } else {
     const count = SPOKES[style];
     const shapes: Shape[] = [];

@@ -219,6 +219,43 @@ export function optionCost(
   return decisionOption(chapters, decisionId, optionId)?.costMinor ?? 0;
 }
 
+/**
+ * Whether a decision would be taken right now, asked before any coins move.
+ *
+ * A priced option is paid through the Jar first and reported after, so the
+ * client must know the report will land before it debits: the decision is
+ * the objective in front of the player, its opening has played, the option
+ * is one of its own, and it has not already been answered.
+ */
+export function canChoose(
+  state: StoryState,
+  chapters: readonly ChapterDef[],
+  decisionId: string,
+  optionId: string,
+): boolean {
+  const active = state.active;
+  if (active === null || !active.opened) return false;
+  const objective = currentObjective(state, chapters);
+  if (objective?.kind !== 'choose' || objective.decision !== decisionId) return false;
+  if (state.choices[decisionId] !== undefined) return false;
+  const mission = missionById(chapters, active.id);
+  if (mission === undefined) return false;
+  return decisionOf(mission, decisionId)?.options.some((o) => o.id === optionId) ?? false;
+}
+
+/** The decision the player is being asked right now, or null. */
+export function pendingDecision(
+  state: StoryState,
+  chapters: readonly ChapterDef[],
+): DecisionDef | null {
+  const active = state.active;
+  if (active === null || !active.opened) return null;
+  const objective = currentObjective(state, chapters);
+  if (objective?.kind !== 'choose' || state.choices[objective.decision] !== undefined) return null;
+  const mission = missionById(chapters, active.id);
+  return mission === undefined ? null : (decisionOf(mission, objective.decision) ?? null);
+}
+
 function keyOf(from: string, to: string): string {
   return `${from}>${to}`;
 }

@@ -120,6 +120,7 @@ export const CHAPTER_ONE: ChapterDef = {
               id: 'pay',
               label: 'Pay it',
               costMinor: coins(18),
+              trail: "Mirek's tab, settled",
               reply: [{ speaker: 'keeper-mirek', line: 'Paid. He will be unbearable about this.' }],
               then: {
                 flags: ['tab-paid'],

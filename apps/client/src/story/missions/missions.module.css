@@ -1,0 +1,594 @@
+/*
+ * Story mode's missions: the pill in the top-left column, and the stage the
+ * scenes play on.
+ *
+ * The pill is the quest pill's shape (`ui/QuestCard.module.css`) so the two
+ * read as one family: night because it is a reading, gold on the one key a
+ * thumb is invited to press. The stage is the reference chip's language —
+ * dark translucent fill, a hard outline, chunky rounded caps — over
+ * letterbox bars, in our own night and gold rather than anybody else's blue.
+ */
+
+/* ---------- The pill ---------- */
+
+.card {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: var(--touch-min);
+  max-width: 280px;
+  padding: var(--s-1) var(--s-3) var(--s-1) var(--s-1);
+  border-radius: var(--radius-pill);
+  border: var(--outline-w) solid var(--c-ink);
+  background: color-mix(in srgb, var(--c-night-deep) 94%, transparent);
+  box-shadow: 0 var(--bevel-h) 0 var(--c-ink);
+  color: var(--c-cream);
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+  pointer-events: auto;
+  transition:
+    transform var(--dur-fast) var(--ease),
+    box-shadow var(--dur-fast) var(--ease),
+    opacity var(--dur-base) var(--ease);
+  animation: pillIn var(--dur-slow) var(--ease-back) both;
+}
+
+.card:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.card:active:not(:disabled) {
+  transform: translateY(var(--bevel-h));
+  box-shadow: 0 0 0 var(--c-ink);
+}
+
+.card:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.card:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+/* The decision put off, or an opening not yet seen: the pill asks for a tap. */
+.cardAsking .ring {
+  animation: ask var(--dur-pulse) var(--ease-io) infinite alternate;
+}
+
+.cardOffer {
+  border-color: var(--c-gold-deep);
+}
+
+.cardWaiting {
+  cursor: default;
+  opacity: 0.86;
+}
+
+/*
+ * The dashed ring from the reference chip, around the story's own mark. It
+ * says "a story beat" before a word is read.
+ */
+.ring {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--c-night-lift);
+  color: var(--c-gold-light);
+  outline: 2px dashed var(--c-cream-soft);
+  outline-offset: -5px;
+}
+
+/* Offered: the ring is the gold key, and it breathes until pressed. */
+.ringPlay {
+  background: var(--c-gold);
+  color: var(--c-ink);
+  outline-color: var(--c-ink);
+  padding-left: 2px;
+  animation: ask var(--dur-pulse) var(--ease-io) infinite alternate;
+}
+
+.words {
+  display: grid;
+  min-width: 0;
+}
+
+.kicker {
+  font-family: var(--font-text);
+  font-size: var(--t-small);
+  font-weight: 700;
+  color: var(--c-gold-light);
+  line-height: 1.15;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.objective {
+  font-family: var(--font-display);
+  font-size: var(--t-body);
+  font-weight: 800;
+  color: var(--c-cream);
+  line-height: 1.15;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.count {
+  flex: none;
+  padding: 0 var(--s-2);
+  border-radius: var(--radius-pill);
+  background: var(--c-gold);
+  color: var(--c-ink);
+  font-family: var(--font-display);
+  font-size: var(--t-small);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+
+/* ---------- The sheet ---------- */
+
+.sheet {
+  display: grid;
+  gap: var(--s-2);
+  justify-items: start;
+}
+
+.sheetKicker {
+  margin: var(--s-2) 0 0;
+  font-family: var(--font-text);
+  font-size: var(--t-small);
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--c-gold-ink);
+}
+
+.sheetContext,
+.sheetObjective {
+  margin: 0;
+  font-family: var(--font-text);
+  font-size: var(--t-body);
+  line-height: var(--lh-body);
+  color: var(--c-ink);
+}
+
+.sheetObjective {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: var(--t-heading);
+}
+
+/* ---------- The stage ---------- */
+
+.stage {
+  --bar-h: clamp(28px, 11vh, 76px);
+
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  cursor: pointer;
+  background: rgb(18 14 38 / 32%);
+  animation: fadeIn var(--dur-base) var(--ease) both;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.stageDeciding {
+  cursor: default;
+}
+
+.bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: var(--bar-h);
+  background: var(--c-scrim-deep);
+}
+
+.barTop {
+  top: 0;
+  animation: barTop var(--dur-slow) var(--ease-out) both;
+}
+
+.barBottom {
+  bottom: 0;
+  animation: barBottom var(--dur-slow) var(--ease-out) both;
+}
+
+.scene {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.scene button {
+  pointer-events: auto;
+}
+
+/* The title card: chunky outlined caps, centred between the bars. */
+.titleCard {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(86vw, 640px);
+  transform: translate(-50%, -50%);
+  display: grid;
+  justify-items: center;
+  gap: var(--s-1);
+  text-align: center;
+  animation: cardIn var(--dur-slower) var(--ease-back) both;
+}
+
+.titleKicker {
+  margin: 0;
+  padding: var(--s-1) var(--s-3);
+  border-radius: var(--radius-pill);
+  border: var(--outline-w) solid var(--c-ink);
+  background: var(--c-gold);
+  color: var(--c-ink);
+  font-family: var(--font-display);
+  font-size: var(--t-small);
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.titleName {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 7.5vh, 3.25rem);
+  font-weight: 800;
+  line-height: 1.02;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  color: var(--c-cream);
+  paint-order: stroke fill;
+  -webkit-text-stroke: 6px var(--c-ink);
+  text-shadow: 0 5px 0 var(--c-ink);
+}
+
+.titleLine {
+  margin: 0;
+  max-width: 34ch;
+  padding: var(--s-1) var(--s-3);
+  border-radius: var(--radius-m);
+  background: rgb(18 14 38 / 72%);
+  font-family: var(--font-text);
+  font-size: var(--t-body);
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--c-cream);
+}
+
+.reward {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  margin: var(--s-1) 0 0;
+  padding: var(--s-1) var(--s-4);
+  border-radius: var(--radius-pill);
+  border: var(--outline-w) solid var(--c-ink);
+  background: var(--c-gold);
+  color: var(--c-ink);
+  box-shadow:
+    0 var(--bevel-h) 0 var(--c-ink),
+    var(--shadow-glow);
+  font-family: var(--font-display);
+  font-size: var(--t-heading);
+  font-weight: 800;
+  animation: rewardIn var(--dur-slower) var(--ease-pop) 160ms both;
+}
+
+/*
+ * A line of dialogue: the lower band, left of centre, so the room above it
+ * and the controls in the right corner are left alone. On a phone held
+ * sideways that is the strip a subtitle would use.
+ */
+.lineBox {
+  position: absolute;
+  left: calc(var(--safe-left) + var(--s-4));
+  bottom: calc(var(--bar-h) * 0.35);
+  width: min(560px, calc(100vw - var(--safe-left) - var(--safe-right) - 2 * var(--s-4)));
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  padding: var(--s-2) var(--s-4) var(--s-2) var(--s-2);
+  border-radius: var(--radius-l);
+  border: var(--outline-w) solid var(--c-cream);
+  background: rgb(18 14 38 / 88%);
+  box-shadow: var(--shadow-lift);
+  animation: lineIn var(--dur-base) var(--ease-out) both;
+}
+
+.face {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--c-night-lift);
+  border: var(--outline-w) solid var(--c-gold);
+  overflow: hidden;
+}
+
+.noteFace {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--c-cream);
+  color: var(--c-ink);
+}
+
+.lineWords {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+
+.speaker {
+  font-family: var(--font-display);
+  font-size: var(--t-small);
+  font-weight: 800;
+  color: var(--c-gold-light);
+  letter-spacing: 0.02em;
+}
+
+.said {
+  font-family: var(--font-display);
+  font-size: var(--t-heading);
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--c-cream);
+}
+
+.refusal {
+  font-family: var(--font-text);
+  font-size: var(--t-small);
+  font-weight: 700;
+  color: var(--c-coral-text);
+}
+
+.onward {
+  flex: none;
+  color: var(--c-gold-light);
+  animation: nudge var(--dur-pulse) var(--ease-io) infinite alternate;
+}
+
+/* The answers, on the right edge, where a thumb already is. */
+.options {
+  position: absolute;
+  right: calc(var(--safe-right) + var(--s-4));
+  bottom: calc(var(--bar-h) * 0.35);
+  display: grid;
+  gap: var(--s-2);
+  width: min(240px, 34vw);
+  pointer-events: auto;
+  animation: optionsIn var(--dur-slow) var(--ease-back) both;
+}
+
+.option {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-1) var(--s-2);
+  min-height: var(--touch-min);
+  padding: var(--s-2) var(--s-3);
+  border-radius: var(--radius-m);
+  border: var(--outline-w) solid var(--c-ink);
+  background: var(--c-cream);
+  color: var(--c-ink);
+  box-shadow: 0 var(--bevel-h) 0 var(--c-ink);
+  font-family: var(--font-display);
+  font-size: var(--t-body);
+  font-weight: 800;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    transform var(--dur-fast) var(--ease),
+    box-shadow var(--dur-fast) var(--ease),
+    background var(--dur-fast) var(--ease);
+}
+
+.option:hover:not(:disabled) {
+  background: var(--c-gold-light);
+}
+
+.option:active:not(:disabled) {
+  transform: translateY(var(--bevel-h));
+  box-shadow: 0 0 0 var(--c-ink);
+}
+
+.option:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.option:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.optionPriced {
+  background: var(--c-gold);
+}
+
+.optionLater {
+  background: var(--c-night-lift);
+  color: var(--c-cream);
+  border-color: var(--c-ink);
+}
+
+.optionLater:hover:not(:disabled) {
+  background: var(--c-night-rise);
+}
+
+.price {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 var(--s-2);
+  border-radius: var(--radius-pill);
+  background: var(--c-ink);
+  color: var(--c-gold-light);
+  font-size: var(--t-small);
+}
+
+.optionWhy {
+  flex-basis: 100%;
+  font-family: var(--font-text);
+  font-size: var(--t-small);
+  font-weight: 700;
+}
+
+.skip {
+  position: absolute;
+  top: calc(var(--bar-h) / 2);
+  right: calc(var(--safe-right) + var(--s-4));
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-1);
+  min-height: var(--touch-min);
+  padding: 0 var(--s-3);
+  border-radius: var(--radius-pill);
+  border: var(--outline-w) solid var(--c-cream-soft);
+  background: transparent;
+  color: var(--c-cream);
+  font-family: var(--font-display);
+  font-size: var(--t-small);
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.skip:hover {
+  background: rgb(255 246 228 / 12%);
+}
+
+.skip:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.tapHint {
+  position: absolute;
+  top: calc(var(--bar-h) / 2);
+  left: calc(var(--safe-left) + var(--s-4));
+  transform: translateY(-50%);
+  font-family: var(--font-text);
+  font-size: var(--t-small);
+  font-weight: 700;
+  color: var(--c-cream-soft);
+  pointer-events: none;
+}
+
+/* A short screen: the bars are thinner and the line sits lower. */
+@media (max-height: 420px) {
+  .stage {
+    --bar-h: 30px;
+  }
+
+  .lineBox {
+    bottom: var(--s-2);
+  }
+
+  .options {
+    bottom: var(--s-2);
+  }
+
+  .face {
+    width: 48px;
+    height: 48px;
+  }
+}
+
+@keyframes pillIn {
+  from {
+    opacity: 0;
+    transform: translateX(-12px);
+  }
+}
+
+@keyframes ask {
+  to {
+    outline-color: var(--c-gold);
+    transform: scale(1.06);
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes barTop {
+  from {
+    transform: translateY(-100%);
+  }
+}
+
+@keyframes barBottom {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes cardIn {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -42%) scale(0.92);
+  }
+}
+
+@keyframes rewardIn {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
+@keyframes lineIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+@keyframes optionsIn {
+  from {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+}
+
+@keyframes nudge {
+  to {
+    transform: translateX(3px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .stage,
+  .bar,
+  .titleCard,
+  .reward,
+  .lineBox,
+  .options,
+  .onward,
+  .ringPlay,
+  .cardAsking .ring {
+    animation: none;
+  }
+}

@@ -10,6 +10,7 @@ import {
 } from '@roomate/content';
 import {
   abandonMission,
+  canChoose,
   claimReward,
   createStoryState,
   currentObjective,
@@ -17,6 +18,7 @@ import {
   nextMission,
   objectiveProgress,
   optionCost,
+  pendingDecision,
   reconcileStory,
   reportStory,
   startMission,
@@ -150,6 +152,20 @@ describe('decisions', () => {
     expect(step.state.flags).toEqual(expect.arrayContaining(['tab-home', 'knows-the-tab']));
     expect(step.state.trust['billpayer>you']).toBe(10);
     expect(step.finishedMission?.id).toBe('c1-tab');
+  });
+
+  it('says a decision will land before any coins move, and only then', () => {
+    const before = begin({ ...createStoryState(), done: ['c1-key-and-note', 'c1-fridge'] });
+    expect(pendingDecision(before, CHAPTERS)).toBeNull();
+    expect(canChoose(before, CHAPTERS, TAB_DECISION, 'pay')).toBe(false);
+    const asked = atTheTab();
+    expect(pendingDecision(asked, CHAPTERS)?.id).toBe(TAB_DECISION);
+    expect(canChoose(asked, CHAPTERS, TAB_DECISION, 'pay')).toBe(true);
+    expect(canChoose(asked, CHAPTERS, TAB_DECISION, 'run')).toBe(false);
+    expect(canChoose(asked, CHAPTERS, 'other', 'pay')).toBe(false);
+    const answered = report(asked, { type: 'chose', decision: TAB_DECISION, option: 'pay' });
+    expect(canChoose(answered, CHAPTERS, TAB_DECISION, 'pay')).toBe(false);
+    expect(pendingDecision(answered, CHAPTERS)).toBeNull();
   });
 
   it('refuses an option the decision does not have', () => {

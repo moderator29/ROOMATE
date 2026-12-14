@@ -84,6 +84,8 @@ export interface DecisionOption {
    * before the option counts. Shown on the button before the tap.
    */
   readonly costMinor?: number;
+  /** The Trail's line for that payment, when the option has a price. */
+  readonly trail?: string;
   /** Who answers, and what they say, once it is chosen. */
   readonly reply: readonly SceneLine[];
   readonly then: Consequence;

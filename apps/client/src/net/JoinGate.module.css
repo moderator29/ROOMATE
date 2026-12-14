@@ -1,0 +1,87 @@
+/*
+ * The join gate (FRONTEND-INVENTORY 1.8): the multiplayer page's first
+ * screen, on the kit and the neutral base. The flat behind a scrim, one
+ * side sheet on the right with the mark, a line, the name, the cast, the
+ * flat code and the one light key.
+ */
+.join {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  justify-items: end;
+  align-items: center;
+  padding: calc(var(--s-4) + var(--safe-top)) calc(var(--s-5) + var(--safe-right))
+    calc(var(--s-4) + var(--safe-bottom)) calc(var(--s-5) + var(--safe-left));
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.scrim {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--c-scrim-deep) 30%, transparent) 0%,
+    color-mix(in srgb, var(--c-scrim-deep) 86%, transparent) 70%
+  );
+}
+
+.panel {
+  composes: float from '../ui/surface.module.css';
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+  width: min(360px, 100%);
+  padding: var(--s-5);
+  animation: enter var(--motion-enter) var(--ease-enter) both;
+}
+
+.mark svg {
+  width: 160px;
+  height: auto;
+}
+
+.line {
+  font-size: var(--t-body);
+  color: var(--c-cream-soft);
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+}
+
+.label {
+  font-size: var(--t-small);
+  font-weight: 700;
+  color: var(--c-cream-soft);
+}
+
+.cast {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}
+
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateX(18%) scale(0.98);
+  }
+}
+
+@media (max-height: 560px) {
+  .panel {
+    gap: var(--s-2);
+    padding: var(--s-4);
+  }
+}
+
+@media (max-aspect-ratio: 1 / 1) {
+  .join {
+    justify-items: center;
+  }
+}

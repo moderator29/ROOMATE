@@ -47,6 +47,7 @@ export const ROAD_CLASSES: Readonly<Record<RoadClassId, RoadClass>> = {
     centreLine: 'none',
     wear: 0.2,
     speedKmh: 50,
+    markedBays: false,
   },
   /** Market Row's kind: one lane each way, parking both sides, a dashed centre. */
   commercial: {
@@ -63,6 +64,28 @@ export const ROAD_CLASSES: Readonly<Record<RoadClassId, RoadClass>> = {
     centreLine: 'dashed',
     wear: 0.55,
     speedKmh: 30,
+    markedBays: true,
+  },
+  /**
+   * Market Row's own section (Lane 2's 18 m street, kerb where its old kerb
+   * was): bus-width running lanes, wide parking and loading both sides,
+   * 2.1 m footways. A per-district section, as W-18 asks: data, nothing else.
+   */
+  market: {
+    id: 'market',
+    bands: [
+      { kind: 'parking', width: 3.0, flow: NONE },
+      { kind: 'running', width: 3.6, flow: ALONG },
+      { kind: 'running', width: 3.6, flow: AGAINST },
+      { kind: 'parking', width: 3.0, flow: NONE },
+    ],
+    pavement: 2.1,
+    verge: 0,
+    cornerRadius: 4,
+    centreLine: 'dashed',
+    wear: 0.5,
+    speedKmh: 30,
+    markedBays: true,
   },
   /**
    * Larkhill's street (`ref-modern-duplex-street.jpg`): no paint down the
@@ -82,6 +105,7 @@ export const ROAD_CLASSES: Readonly<Record<RoadClassId, RoadClass>> = {
     centreLine: 'none',
     wear: 0.25,
     speedKmh: 30,
+    markedBays: false,
   },
   /** The Old Lanes: one-way, parking on one side, narrow footways. */
   side: {
@@ -96,6 +120,7 @@ export const ROAD_CLASSES: Readonly<Record<RoadClassId, RoadClass>> = {
     centreLine: 'none',
     wear: 0.8,
     speedKmh: 20,
+    markedBays: false,
   },
   /** Hillcrest's loop: no parking, wide verges, almost new. */
   gated: {
@@ -110,6 +135,7 @@ export const ROAD_CLASSES: Readonly<Record<RoadClassId, RoadClass>> = {
     centreLine: 'none',
     wear: 0.05,
     speedKmh: 20,
+    markedBays: false,
   },
 };
 
@@ -117,3 +143,30 @@ export const ROAD_CLASSES: Readonly<Record<RoadClassId, RoadClass>> = {
 export function carriagewayWidth(id: RoadClassId): number {
   return ROAD_CLASSES[id].bands.reduce((sum, band) => sum + band.width, 0);
 }
+
+/**
+ * Which street section a generated district's grid streets are drawn with
+ * (ROADS.md §12). Keyed by the district's kind; each section's kerb-to-kerb
+ * plus footways must fit the district's own `grid.streetWidth`, which
+ * `districtNetwork.test.ts` holds for every district that is wired.
+ */
+export const ROAD_SECTION_OF_DISTRICT: Readonly<
+  Record<
+    | 'residential'
+    | 'commercial'
+    | 'market'
+    | 'entertainment'
+    | 'business'
+    | 'transport'
+    | 'recreation',
+    RoadClassId
+  >
+> = {
+  residential: 'residential',
+  commercial: 'market',
+  market: 'market',
+  entertainment: 'market',
+  business: 'market',
+  transport: 'market',
+  recreation: 'side',
+};

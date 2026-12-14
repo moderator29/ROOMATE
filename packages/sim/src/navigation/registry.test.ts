@@ -67,6 +67,23 @@ describe('the shipped registry', () => {
     expect(registry.byId.get(MARKET_BUILDING)?.mark).not.toBe(registry.byId.get(GROCER)?.mark);
   });
 
+  it('gives every record a stage the map reads: open, built, planned or locked', () => {
+    expect(registry.byId.get(GROCER)?.stage).toBe('open');
+    expect(registry.byId.get(LAMPSIDE)?.stage).toBe('planned');
+    expect(registry.byId.get(SEED_CITY)?.stage).toBe('built');
+    for (const record of registry.records) {
+      expect(['open', 'built', 'planned', 'locked'], record.id).toContain(record.stage);
+    }
+    const locked = buildRegistry(
+      withEntries(
+        DESTINATIONS.map((entry) =>
+          entry.place === GROCER ? { ...entry, stage: 'locked' as const } : entry,
+        ),
+      ),
+    );
+    expect(locked.byId.get(GROCER)?.stage).toBe('locked');
+  });
+
   it('never offers a listed district a way there', () => {
     expect(registry.byId.get(LAMPSIDE)?.status).toBe('listed');
     expect(registry.byId.get(LAMPSIDE)?.reachedBy).toEqual([]);
@@ -168,6 +185,31 @@ describe('the mismatches it refuses', () => {
     expect(registryProblems({ ...input, stops: [...input.stops, stray] })).toContain(
       `Stop stray serves ${SEED_DISTRICT}/block-z, which is not a place.`,
     );
+  });
+
+  it('a place filed under no category, or under the wrong one', () => {
+    const unfiled = DESTINATIONS.map((entry) =>
+      entry.place === GROCER
+        ? { ...entry, purpose: 'nothing' as unknown as DestinationEntry['purpose'] }
+        : entry,
+    );
+    expect(registryProblems(withEntries(unfiled))).toContain(
+      `Destination ${GROCER} is filed under no category.`,
+    );
+    const areaShop = DESTINATIONS.map((entry) =>
+      entry.place === GROCER ? { ...entry, purpose: 'area' as const } : entry,
+    );
+    expect(registryProblems(withEntries(areaShop))).toContain(
+      `Destination ${GROCER} is filed as area, which does not fit a building.`,
+    );
+  });
+
+  it('every shipped record carries one of the eight filters, or area for a district or city', () => {
+    for (const record of registry.records) {
+      const isArea = record.kind === 'city' || record.kind === 'district';
+      expect(record.filter, record.id).toBeTruthy();
+      expect(record.filter === 'area', record.id).toBe(isArea);
+    }
   });
 
   it('an open place the map cannot reach', () => {

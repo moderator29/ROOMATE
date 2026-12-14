@@ -610,6 +610,182 @@ the directive's "every interaction should have purpose".
 - **Player benefit:** the story lives in the home, not in a log.
 - **How tested:** a test that the mark shows once and the remark flag clears after a day.
 
+### Refill, 14 December late night: W-22 to W-29
+
+These come from tonight's critiques:
+
+- `docs/research/2026-12-14-critique-lane36-lane25.md`
+- `docs/research/2026-12-14-critique-rail-roads-street.md`
+- `docs/research/2026-12-14-neat-streets.md`
+- `docs/research/2026-12-14-shop-inventory-ui.md`
+
+The proposed split: W-22 to W-26 go to Lane 31 (the world and how it looks); W-27 to W-29
+go to Lane 32 (life and systems). The coordinator assigns.
+
+### W-22. The neat-street rule: crowd caps per street section, and a test — Tier A
+
+- **Why:**
+  - The founder, 14 December: "don't make it crowded … make it organized neat street".
+  - The market bursts show about 20 people around the player, with repeated outfits.
+  - The road shots show nobody at all.
+- **What:**
+  - One content table of caps per street section and hour, as numbers per 50 m:
+    people, parked cars, moving cars.
+  - Grouping odds.
+  - A personal-space ring around the player.
+  - A no-twins rule for outfits in one frame.
+  - The numbers are in `docs/research/2026-12-14-neat-streets.md` §3.
+- **System:** crowd spawning, content. **Owner:** Lane 31, with Lanes 22 and 1 adopting it.
+- **Depends on:** Lane 21's street sections (ROADS.md §10).
+- **Effort:** S.
+- **Player benefit:** streets that look cared for, and a player who is never mobbed.
+- **How tested:**
+  - A sim test that counts stay inside the caps at noon and at 21:00.
+  - W-01 street frames beside the board.
+
+### W-23. Night facades: lit windows that read as rooms, and a sky fill — Tier A
+
+- **Why:**
+  - In the roads shots at night, the facades are pure black and the windows are flat
+    orange squares of one value.
+  - The residential night frame is nearly black.
+- **What:**
+  - A window material driven per building:
+    - 30 to 60% of windows lit;
+    - a warm-to-cool range;
+    - a blind or interior card behind the glass;
+    - a few that change over the evening.
+  - A moon or sky fill, so unlit facades still read.
+- **System:** building materials, light. **Owner:** Lane 31, with Lanes 26 and 10.
+- **Depends on:** W-05 (dusk light slots).
+- **Effort:** M.
+- **Player benefit:** the city at night looks inhabited, not switched off.
+- **How tested:**
+  - Junction and residential night shots beside `bar/ref-night-corner-cafe.jpg` and
+    `high/ref-neighbourhood-evening.jpg`.
+  - A luminance check that no frame averages below a floor.
+
+### W-24. Skyline stand-ins with a face — Tier A
+
+- **Why:** the residential shots show the skyline as untextured white extrusions. The
+  rail aerial repeats one box tower.
+- **What:**
+  - Impostor towers drawn from W-02's lot recipes:
+    - a facade atlas;
+    - a base, a middle and a top;
+    - roof plant;
+    - a height hierarchy toward the centre.
+  - Each costs one draw call per batch.
+- **System:** city backdrop. **Owner:** Lane 31, with Lane 10.
+- **Depends on:** W-02.
+- **Effort:** M.
+- **Player benefit:** every street has a skyline worth looking up at.
+- **How tested:**
+  - Rail aerial and residential day shots retaken.
+  - Draw calls reported.
+
+### W-25. The furniture strip: street furniture placed by rule — Tier B
+
+- **Why:** the rail forecourt is an empty field, and the junction corner has no signal
+  pole, bin or bollard. Placing objects one by one is what makes streets messy.
+- **What:**
+  - Each street section gets a furniture strip, with spacing per object:
+    - lamps;
+    - trees;
+    - bollards;
+    - bins;
+    - benches;
+    - cycle stands;
+    - signal poles at crossings;
+    - a map totem at squares.
+  - A placement pass fills the strip and never the walking strip.
+- **System:** roads, city. **Owner:** Lane 31, with Lane 21 adopting it.
+- **Depends on:** W-18 and W-22.
+- **Effort:** M.
+- **Player benefit:** neat, believable streets with no hand placement.
+- **How tested:** a test that the walking strip is clear, and the forecourt and junction
+  retaken.
+
+### W-26. Item thumbnails rendered from the game's own assets — Tier B
+
+- **Why:**
+  - Shop, Bag, Larder and Work cards lead with a line icon (critique A-2).
+  - The forecourt's vehicle thumbnails are flat renders on beige.
+- **What:**
+  - One studio rig:
+    - a three-quarter view;
+    - a soft key light;
+    - a contact shadow;
+    - a charcoal set.
+  - It renders a thumbnail for every item, wearable, furniture kind and vehicle at build
+    time, as KTX2 or WebP sprites in an atlas.
+- **System:** asset pipeline. **Owner:** Lane 31, with Lane 34 (the gallery render path)
+  and Lane 36 using it.
+- **Depends on:** the asset register.
+- **Effort:** M.
+- **Player benefit:** shops that sell things you can see.
+- **How tested:**
+  - Shop and Bag shots at four sizes.
+  - Thumbnail atlas size reported against the 8 MB first load.
+
+### W-27. One proof save for every shot — Tier A
+
+- **Why:** the shots contradict each other.
+  - Day 1 against Day 200.
+  - 00:00 against 14:02.
+  - "Food 82%" against "No food in".
+  - A half-full friendship bar against "No shared days yet".
+    Proof the founder cannot believe is no proof.
+- **What:**
+  - One seeded save in content:
+    - one day and hour;
+    - one balance;
+    - a stocked larder;
+    - one shared week with each roommate;
+    - a lapsed paper;
+    - an owed debt.
+  - Every Playwright shot spec loads it by name.
+- **System:** test fixtures, save. **Owner:** Lane 32.
+- **Depends on:** W-09 (the save format, built).
+- **Effort:** S.
+- **Player benefit:** none directly. Every lane's proof becomes coherent.
+- **How tested:** a test that every shot spec loads the proof save.
+
+### W-28. Place furniture in the live room — Tier B
+
+- **Why:** "Put it down" places furniture from a form, with no view of the room. A home
+  should feel personal.
+- **What:**
+  - The room stays visible.
+  - A slim edge strip holds the item list.
+  - The item appears as a ghost at a valid spot, with on-world nudge and turn handles,
+    snapping to Lane 7's spots.
+  - One "Put it here" key sits bottom-right.
+- **System:** flat edit. **Owner:** Lane 32, with Lanes 7 and 36.
+- **Depends on:** W-07 (interaction points per furniture kind).
+- **Effort:** M.
+- **Player benefit:** decorating becomes play, not paperwork.
+- **How tested:**
+  - Place, turn and confirm in an end-to-end test.
+  - Shots at four sizes.
+
+### W-29. A route quote for every destination — Tier B
+
+- **Why:**
+  - The founder's §8 asks that a selected destination show distance, travel time,
+    methods, cost and opening.
+  - The Kerb and Map show names and a line of copy.
+- **What:**
+  - One sim function: from here to a place, it returns for each way of travelling the
+    time, the fare and whether it is open on arrival.
+  - The Kerb and Map panels read it.
+- **System:** transit, map. **Owner:** Lane 32, with Lanes 12 and 36.
+- **Depends on:** W-13 (built, open, planned and locked) and W-09.
+- **Effort:** S.
+- **Player benefit:** choose where to go with the facts in front of you.
+- **How tested:** sim tests for the walk, bus, rail and taxi quotes, and the Kerb shot
+  with the panel filled.
+
 ---
 
 ## Waiting on the founder
@@ -665,7 +841,7 @@ Everything in the active queue before the second reset, word for word. Headings 
 ### What the game looks like today, and what the queue answers
 
 Read on 14 December from the newest merged street shots
-(`docs/screens/audit/district-after/street-day-844x390.png` and `-night-`) beside
+(`docs/screens/audit/district-after/street-day-844x390.jpg` and `-night-`) beside
 `docs/refs/benchmark/2026-12-14-quality-bar/`:
 
 - **Already there, so not proposed again:** a laid-out street with lane lines, centre
@@ -971,9 +1147,9 @@ on. Waiting for Lane 2 to adopt it.
 ### Review round 1: the Mend, 14 December evening
 
 Shots reviewed beside `docs/QUALITY-BAR.md` and the reference frames:
-`docs/screens/street/the-mend-front-844x390.png`, `the-mend-desk-844x390.png`,
+`docs/screens/street/the-mend-front-844x390.jpg`, `the-mend-desk-844x390.png`,
 `the-mend-ward-844x390.png`, and `docs/screens/mend/01` to `05`, plus
-`docs/screens/pause/hub-844x390.png`. Each claim below was checked in the code
+`docs/screens/pause/hub-844x390.jpg`. Each claim below was checked in the code
 where the code could settle it. Three findings become new queue items; the rest go
 to work a lane already owns, with the evidence.
 
@@ -1897,6 +2073,18 @@ Ideas lanes add after a job land here, word for word. Lane 9 ranks them into the
 queue at its next round and records the result above, keeping each lane's original
 wording below.
 
+### 14 December, later — Lane 24, the copilot's sheet
+
+- **A shared "keep focus while typing" rule for in-game fields.** Nosy's field lost focus on
+  every keystroke because the dismiss hook re-ran on a new close callback. `useDismissable`
+  could take its callback through a ref so no caller can trip it. Small; Lane 5's file.
+- **WASD stops at text fields, everywhere.** Nosy stops key propagation in its field;
+  `input/useInput.ts` could ignore keys whose target is an input, which also fixes the
+  chat field. Small; Lane 3 or Lane 5.
+- **A fake-slow transport in the dev harness.** One switch in the dev panel that plugs a
+  delayed transport into `setNosyTransport`, so the loading and error states can be shot
+  and reviewed without the engine. Small.
+
 ### 14 December — Lane 23, the budget harness
 
 - **A budget badge in every shot spec.** A helper in `tests/e2e/helpers/` that calls
@@ -1953,6 +2141,23 @@ wording below.
 - **Get-well card in Papers.** The paid bill lands in the phone as a receipt
   with the itemised lines, so a player can see where 162 coins went. Small.
 
+### 14 December — Lane 10, building kit v1
+
+- **Buildings that fade in, not pop.** When a building changes tier, cross-fade
+  the two merged meshes over a quarter second with a dither in the shader.
+  Small; hides the one visible seam of the LOD.
+- **Facade wear by district.** A per-district grime and streak map (rain
+  streaks under sills, darker at the base) multiplied into the facade sets.
+  Medium; the difference between "new render" and "lived-in city".
+- **Window life at night.** Rooms already light by their own hours; let one
+  in twenty flicker blue (a screen) and one in fifty switch on or off while
+  the player watches. Small, shader-only.
+- **A building inspector in the harness.** Click a building to list its
+  doors, slots and floor shells as overlays, so lanes 7, 11 and 2 can check
+  the seams by eye. Small; developer tool.
+- **Shared rooftop life.** Rooftop items as anchors for Lane 17's city life:
+  a worker at the plant, someone on a terrace at dusk. Medium; needs Lane 17.
+
 ## Lane 18 — recreation (14 December 2026, late night)
 
 - **A jump video in the phone.** Record the jump's state every half second (it is
@@ -1989,6 +2194,24 @@ wording below.
   strip per workplace showing who is on, so lanes can see cover holes at a
   glance. Small; reads `auditRota`.
 
+### 14 December — Lane 3, sleep, speckle, scale and the street camera
+
+- **A camera debug overlay.** With `?debug=1`, draw the player's measured
+  share of the screen height, the lens, pitch and distance in a corner, so
+  every hand-back screenshot carries its own framing numbers. Small.
+- **Get into bed from either side.** `lieStage` already sits him on the side
+  he came from; a double bed could pick the free side when a roommate is in
+  it, and two sleepers would lie side by side. Small to medium.
+- **Story shots from the camera director.** Lane 8 can script establishing
+  shots (a slow pull from the doorstep to the street camera) with
+  `directShot` and an eased `releaseShot`; a few named presets in
+  `content` (doorstep, over-shoulder, two-shot) would keep every scene's
+  framing consistent. Small.
+- **Read the scale table in the guards.** A unit test that walks every
+  interior and building kit part and fails when a door, counter or seat is
+  more than 5 cm off `SCALE`, so the world cannot drift back to two rulers.
+  Small.
+
 ### 14 December — Lane 8, story missions
 
 1. **Story trust you can see.** When a story choice moves a roommate's trust, a small mark rises over that roommate's head in the flat the next time you see them (a warm or a cool one), so the consequence is felt in the world, not read in a log. Small: the trust hook already knows the delta.
@@ -2018,6 +2241,21 @@ wording below.
   emulation, check the probe's `contextState` is `suspended`, show it, check
   `running`. Small; acceptance line 9.
 
+### 14 December — Lane 22, costumes drawn (item 2)
+
+- **Skinned kit.** Bake the tabard, apron and gown as skinned meshes weighted
+  to the spine and hips, so they bend with a lean and a turn instead of riding
+  the chest joint rigidly. Medium; needs Lane 23's intake for the glTF.
+- **Kit in the brand's colours.** Lane 11's uniform colours fed straight into
+  the kit pieces per venue (one material per brand), so a burger counter and
+  a chicken counter read apart at street distance. Small.
+- **A clocking-on beat.** At the door, the worker takes the hat or tabard off a
+  hook and puts it on (two seconds), so the costume never just appears. Small
+  once Lane 3's reach clip exists.
+- **Costume wear.** Dust on the site crew's hi-vis by the afternoon, a spill
+  on the cook's apron by the dinner rush, both gone the next morning: the day
+  shows on the clothes. Small; a decal per piece.
+
 ## Lane 18 — the sports centre (14 December 2026, late night)
 
 - **Set counter on the treadmill console.** The console screen shows the goer's own
@@ -2028,6 +2266,25 @@ wording below.
   water cooler instead of standing in the aisle. Small; one anchor kind.
 - **Pool lane etiquette.** Slow, medium and fast lane signs at the shallow end, and
   the swimmers sorted by pace. Small; data on the lane anchors.
+
+## Lane 24b, 14 December: Nosy's engine
+
+- **A shared limit store.** Move the per-player counters from instance memory to the
+  `copilot_usage` table (one upsert that returns today's count), so limits hold
+  exactly across Vercel instances. Small; one extra database call per model question.
+- **An eval set before the key goes live.** Forty real questions with the knowledge
+  answers as the expected facts, graded on "no invented fact" and "twelve words", run
+  once against the real model to tune effort and the prompt. Small; costs a few cents.
+- **Prompt caching that actually hits.** The system prompt and tools are fixed, but
+  likely under the fast tier's minimum cacheable size. Measure
+  `cache_read_input_tokens` on the first live day; if zero, fold the controls table
+  into the cached prefix so it crosses the threshold. Small.
+- **Brand facts in `find_place`.** When the brand bible merges, give each place its
+  brand's one-liner and signature item, so "where's good coffee" can answer with the
+  brand's own voice, still only from data. Small.
+- **A "why this answer" tap.** Each card already carries its citations; a long-press
+  could show "from the job board, 10:00" so players learn Nosy never guesses. Medium;
+  needs Lane 24's sheet.
 
 ### 14 December — Lane 11, the brand bible
 
@@ -2046,6 +2303,86 @@ wording below.
 - **Night price boards.** After 22:00, Still Open and Last Drop show a different
   hot-food board, from the same data with an `hours` field per line. Small.
 
+## Lane 17 — city life (14 December 2026, late night)
+
+- **Stop at the back of the line.** A walker who will pause at a busy kerb stops where the line ends rather than walking to the kerb and stepping back: plan the pause point from the post office before the walk arrives. Removes the last visible correction in the crowd. Small to medium.
+- **Pairs walk shoulder to shoulder.** Groups with a 0.6 m in-group gap (CITY-LIFE §3) are the single biggest difference between our street and the retail reference. Medium.
+- **A crowd heat strip in the debug harness.** Colour each pavement ring by people per metre at the current hour, so tuning `CROWD.posts` and the hour curve is looking, not guessing. Small.
+- **Pigeons that scatter.** A seeded flock on each plaza that lifts when anybody walks through it: cheap, instantly reads as a real city, and gives the player something to run at. Small to medium.
+- **Doors that people use.** The 0.4 s turn-and-fade at shop doors, with a bag on the way out, makes shops look trading from the street. Medium.
+
+- **The queue hears the drop.** When a club's set reaches a cheer bar, Lane 17's
+  queue outside sways and a few heads turn to the door. Small: the rig already
+  knows the bar; one event out of the engine.
+- **A light show on the bar clock.** Lane 13's lights pulse on the club's beat
+  and flash on the drop, read from the same `startedAt` and tempo as the stems,
+  so lights and music never drift. Small; one shared clock.
+- **Night has weather too.** A wet night on Lampside: the night bed plus tyre
+  hiss, rain on the club awnings, the queue under umbrellas going quieter.
+  Medium; needs Lane 2's cover volumes.
+
+## Lane 10, the vertical kit (14 December 2026, late night)
+
+- **Ride-along lift camera.** When the raccoon steps into a car, the camera eases to a fixed corner of the car and the floor display ticks up; doors open on the new floor. Turns a portal fade into a moment. Medium.
+- **Lift etiquette gags.** NPCs hold the doors, press every button, or wait for the next car; the machine already has `liftHoldDoors` and car calls. Small, with Lane 17.
+- **Glass atrium lift in the mall.** The kit's `glazed` bank in Lane 20's atrium, cars lit at night, seen from the food court. Small once the mall shell lands.
+- **Escalator ride.** Inclines already carry speed: let a raccoon stand still and be carried, with a hand on the rail. Small.
+- **Floor directory on every lobby totem.** Read the shaft's plate and each floor's place names onto the totem's lit face. Small.
+
+### 14 December — Lane 1, the airport flight flow
+
+- **Gate announcements that use the board.** When a group is called, the gate's
+  departures row blinks and a soft chime plays once; a raccoon not at the gate
+  gets a phone nudge. Small: the call time already exists (`groupCalledAt`).
+- **A dropped bag you can watch.** The tagged case rides the belt behind the
+  desks into the flap tunnel, with the player's tag colour on it. Small to medium.
+- **Missed flight, kindly.** Gate closed: Marlo rebooks onto the next departure
+  for a small change fee, paid through the wallet, never silently. Medium.
+- **Security trays with your stuff.** At the pass gate, the player's worn
+  accessories appear in a grey tray on the belt and come back on the far side.
+  Medium; reads as care and costs no new art.
+- **Window seat or aisle.** The seat map sheet offers a free choice in Comfort
+  and a small fee in Economy; the seat feeds the in-flight scene. Small once the
+  seat map lands.
+
+### 14 December — Lane 34, the Asset Gallery
+
+- **Proposal, not built: a player-facing "collection" view.** The gallery's viewer (orbit,
+  zoom, saved angles, a raccoon for scale) is the same thing a player wants when deciding on a
+  sofa or a car: turn it, see it beside a raccoon, read three facts, buy. Reuse `ModelViewer`
+  as the 360° stage for the furniture shop, the dealership showroom (Lane 25's card) and a
+  "things I own" page in the phone. It would read `packages/content` items, never the
+  register. Medium; needs the main coordinator's yes, and Lane 25 and Lane 5 own the surfaces.
+- **A decision session page.** Everything Shortlisted or conditionally approved on one page,
+  grouped by the slot it fills, four angles each, with the approve and reject commands. Turns
+  a review into ten minutes. Small to medium; queued as Lane 34 item 3.
+- **Slots, not just assets.** Group by `replaces` and show the current placeholder beside its
+  candidates, so the gallery answers "what is still a box?" as well as "what did we find?".
+  Medium; queued as item 4.
+- **The founder's shopping list, generated.** Paid and account-only candidates as one
+  document with price and licence, rebuilt from the register, never typed. Small; item 5.
+- **Before and after the intake.** The production file beside the source in compare, with
+  bytes and triangles, so a simplification that hurt the silhouette is seen before a lane
+  builds on it. Small once Lane 23's script lands; item 8.
+
+### 14 December — Lane 33, free-asset sourcing
+
+- **One material pass for photoreal props.** Poly Haven props are photoreal and the
+  raccoons are stylised. A shared pass at intake (lower normal strength, a narrow
+  palette shift, a soft rim) would pull them into one world. Medium; decides whether
+  the Poly Haven shortlist can be used at all.
+- **Text guard on candidates.** Several good models carry English words or a maker's
+  mark. A field in the register ("carries text: yes, repaint needed") and a gallery
+  filter would stop one slipping through. Small, Lane 34.
+- **A founder download list in the gallery.** One page listing every candidate that
+  needs a person: the Sketchfab logins, and the Kenney, Quaternius and OpenGameArt
+  packs that turn AI agents away. He downloads once; the files drop into
+  `candidates/<id>/` and the tools measure them. Small.
+- **Lit-window facade for the skyline.** ambientCG Facade 021 A has an emission map:
+  one material gives tower stand-ins lit windows at night. Small, Lanes 2 and 10.
+- **CREDITS page from the register.** CC BY assets need their credit line shown. The
+  register already stores it; generate `CREDITS.md` and an in-game credits screen from
+  it at intake. Small.
 - **The queue hears the drop.** When a club's set reaches a cheer bar, Lane 17's
   queue outside sways and a few heads turn to the door. Small: the rig already
   knows the bar; one event out of the engine.

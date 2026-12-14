@@ -11,6 +11,7 @@
  */
 
 import type { VenueKind } from './venues.js';
+import { CHARACTER_SIZE, PERSON_HEIGHT_M } from '../size.js';
 
 /** Where a person can be, in a routine. `home` and `work` are indoors. */
 export type StopKind = 'home' | 'work' | 'market' | 'green' | 'errand';
@@ -334,7 +335,17 @@ export const CROWD = {
    * reported 48 and 96. Corrected here against the real clock: the
    * conclusion held, the figures did not.)
    */
-  population: 600,
+  /*
+   * Cut to 210 from 600 on 14 December, on the founder's word: "don't make
+   * it crowded in street no much characters and stuffs... make it organized
+   * neat street". A handful of passers-by per view, spaced out, somebody at
+   * a table, a keeper at a door; the hour curve keeps its shape, and busy
+   * moments stay local and short. Measured per street view in
+   * `packages/world/src/district/crowdSpacing.test.ts`: on average one to
+   * two people within twelve metres of a door, at most fourteen at the
+   * busiest stall at six in the evening.
+   */
+  population: 210,
   /**
    * The three tiers, by metres from the player. Near is a handful of people
    * with a mind; middle is everyone you can make out, walking their routine;
@@ -366,7 +377,7 @@ export const CROWD = {
   pace: { stroll: 0.82, hurry: 1.42 },
   /** Standing at a stall, waiting your turn. */
   queue: {
-    maxLength: 5,
+    maxLength: 3,
     spacingMetres: 1.3,
     serveMinutes: 7,
     /** How near a stall a near-tier person has to be to join the back. */
@@ -382,8 +393,29 @@ export const CROWD = {
    * somewhere of their own within `idleTurnRadians` of their routine's way.
    */
   spacing: {
+    /** Between two people standing still, centre to centre. */
     minGapMetres: 1.5,
-    passes: 12,
+    /**
+     * Between a walker and anybody else, and between anybody and a person
+     * at a fixed post (a keeper, somebody seated). Two shoulders and a
+     * little air: people pass closer than they stand, and a pavement is
+     * two and a half metres wide.
+     */
+    passingGapMetres: 0.8,
+    /**
+     * Most rounds of pushing apart a tick. Each round stops early once
+     * nobody is too close, so a quiet street pays for one.
+     */
+    passes: 6,
+    /**
+     * Most rounds of the preferred spacing (`spaceOut`). Fewer than `passes`:
+     * it is a target eased towards at walking pace, so a gap it leaves for
+     * next tick costs nothing anybody can see, and `passes` of the kept
+     * spacing after it is what guarantees the gap.
+     */
+    preferencePasses: 3,
+    /** Most rounds of the final separation, after the stalls have had their say. */
+    settlePasses: 8,
     knotMetres: 2.6,
     idleTurnRadians: 1.4,
     /** How fast a gap opens: no faster than a slow walk. */
@@ -401,6 +433,51 @@ export const CROWD = {
      * queue only lengthens; turned, it spreads into a loose group.
      */
     partSkewRadians: 1.2,
+  },
+  /**
+   * Where people stand once they get somewhere, and how many of them
+   * (`packages/sim/src/ai/crowd/posts.ts`).
+   *
+   * Posts run along the pavement either side of a station's door,
+   * `spacingMetres` apart: wider than `spacing.knotMetres`, so a row of
+   * window-shoppers reads as strangers who each stopped for their own
+   * reason rather than a knot turning in to talk, and wider than the three
+   * metres a clump is measured over. `capacity` is how many stand outside
+   * a station of each kind; anybody past it has gone inside. Homes and
+   * workplaces are indoor stops and nobody stands outside them.
+   *
+   * Measured on Market Row at eight in the morning before posts: nineteen
+   * people on the coffee stall, sixteen on one shop step. Lane 3 measured
+   * the same jam at 13:00 (ten within three metres of the coffee stall,
+   * sixteen in one 8 m square, 85 of 283 with four others within three
+   * metres) and built a cap of its own (`stationCap`, 14 December); this
+   * is the one system now, and keeps that cap's reach limit.
+   */
+  posts: {
+    spacingMetres: 2.8,
+    /**
+     * A post is free only if no other post, at any station, is nearer than
+     * this share of `spacingMetres`: stalls stand side by side and their
+     * posts share a pavement.
+     */
+    clearShare: 0.95,
+    /** How many slots past the cap a newcomer looks along for a free one, as a multiple of it. */
+    searchFactor: 2,
+    /** The furthest along the frontage from its station anybody's post is, either way (Lane 3's reach). */
+    reachMetres: 16,
+    /**
+     * Somebody paused on their way (a kerb, a window) lines up back along
+     * the way they came, this far behind whoever paused there first: a
+     * little more than `spacing.minGapMetres`, so the spacing pass leaves
+     * the line alone. At most `waitLine` deep; anybody after that stands
+     * where they are.
+     */
+    waitSpacingMetres: 1.6,
+    waitLine: 3,
+    capacity: { home: 0, work: 0, market: 2, green: 2, errand: 1 } satisfies Record<
+      StopKind,
+      number
+    >,
   },
   /** Two people who know each other, stopping on the pavement. */
   talk: {
@@ -584,7 +661,7 @@ export const SURFACE_DETAIL = {
  * palette's pale floor colour flat — within a few percent of the colour
  * the sky is painted behind it, so from any wide framing the Row sat on a
  * slab that dissolved into the backdrop and the world had no horizon line
- * at all (`docs/screens/audit/district-before/district-day-844x390.png`).
+ * at all (`docs/screens/audit/district-before/district-day-844x390.jpg`).
  *
  * The fix is not a new colour: it is the same ground colour taken down a
  * notch, so the land reads as land under the light and the fog still
@@ -748,6 +825,8 @@ export interface CrowdKind {
   /** Multipliers on the shared body, so a kind is not a new rig. */
   readonly headScale: number;
   readonly heightScale: number;
+  /** A child: drawn with `CHARACTER_SIZE.youngBones` proportions. */
+  readonly young?: true;
 }
 
 /*
@@ -778,7 +857,7 @@ export const CROWD_KINDS: readonly CrowdKind[] = [
     weight: 54,
     species: 'townsfolk',
     headScale: 0.8,
-    heightScale: 1.1,
+    heightScale: 1,
   },
   {
     /* Shorter and broader: the silhouette that makes a group read as a group. */
@@ -786,7 +865,7 @@ export const CROWD_KINDS: readonly CrowdKind[] = [
     weight: 20,
     species: 'townsfolk',
     headScale: 0.92,
-    heightScale: 0.9,
+    heightScale: 0.96,
   },
   {
     /*
@@ -797,7 +876,10 @@ export const CROWD_KINDS: readonly CrowdKind[] = [
     weight: 12,
     species: 'townsfolk',
     headScale: 0.96,
-    heightScale: 0.95,
+    /* About seven tenths of an adult (`CHARACTER_SIZE.young`), with a child's proportions. */
+    heightScale:
+      CHARACTER_SIZE.young.height / ((CHARACTER_SIZE.adult.min + CHARACTER_SIZE.adult.max) / 2),
+    young: true,
   },
 ];
 
@@ -871,7 +953,7 @@ export const CROWD_LOOKS = {
   ],
   skins: ['#f0c9a6', '#e3ab80', '#c98d63', '#a66f49', '#7d5236', '#55371f'],
   /** Height and girth multipliers, the same narrow range the cast uses. */
-  height: { min: 0.88, max: 1.14 },
+  height: { min: CHARACTER_SIZE.adult.min, max: CHARACTER_SIZE.adult.max },
   girth: { min: 0.9, max: 1.12 },
 } as const;
 
@@ -927,6 +1009,20 @@ export const COMMONEST_BUILD = 1.1;
  * 1.6 / (1.19 x 1.1) = 1.222.
  */
 export const BUILD_SCALE = TOWNSPERSON_HEIGHT_M / (FIGURE_HEIGHT_M * COMMONEST_BUILD);
+
+/**
+ * The factor a person's build is multiplied by to stand them at their real
+ * height: a build of 1 is `PERSON_HEIGHT_M`, the same as the player.
+ *
+ * Split from `BUILD_SCALE` on 14 December, when the founder asked for
+ * smaller people in an unchanged world (`size.ts`). Until then one number
+ * scaled the people and the furniture they stand beside together; now the
+ * furniture stays on the 1.6 m ruler (`BUILD_SCALE`, frozen, with
+ * `COMMONEST_BUILD` kept only as the number it was worked out from) and the
+ * people come down to `CHARACTER_SIZE.everyone` of it, on the same scale as
+ * the player's raccoon, kind for kind.
+ */
+export const PERSON_SCALE = PERSON_HEIGHT_M / FIGURE_HEIGHT_M;
 
 /**
  * The models the city's people are drawn from.

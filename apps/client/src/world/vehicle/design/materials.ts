@@ -62,7 +62,8 @@ export type Slot =
   | 'screen'
   | 'shadow'
   | 'badgeLit'
-  | 'badgeInlay';
+  | 'badgeInlay'
+  | 'sign';
 
 export type VehicleMaterials = Readonly<Record<Slot, Material>>;
 
@@ -221,6 +222,7 @@ export function vehicleMaterials(
       metalness: 0.4,
       roughness: 0.2,
     }),
+    sign: lamp('#f3e2b0', '#ffc94a', 2.2),
     badgeInlay: standard({ color: badgeInlay, metalness: 0.1, roughness: 0.25 }),
     shadow: standard({
       color: '#000000',

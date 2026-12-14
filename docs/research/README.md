@@ -29,6 +29,18 @@ the roomate architecture should look". The plan these studies serve is
   (residential, interiors, city, roads, vehicles, landscape, interface), each listing
   the characteristics we want and the frames that show them. The video is the primary
   benchmark.
+- [2026-12-14-critique-lane36-lane25.md](2026-12-14-critique-lane36-lane25.md): send-backs
+  per screen for the Lane 36 life screens and the Lane 25 identity family.
+- [2026-12-14-critique-rail-roads-street.md](2026-12-14-critique-rail-roads-street.md):
+  send-backs per shot for rail, roads and street.
+- [2026-12-14-critique-mall-nightlife-people-vehicles.md](2026-12-14-critique-mall-nightlife-people-vehicles.md):
+  send-backs per shot for the mall, nightlife, people and vehicles.
+- [2026-12-14-neat-streets.md](2026-12-14-neat-streets.md): the neat-streets board, with
+  crowd caps per street section.
+- [2026-12-14-shop-inventory-ui.md](2026-12-14-shop-inventory-ui.md): mobile shop and
+  inventory patterns, techniques only.
+- [2026-12-14-weekly-gaps-memo.md](2026-12-14-weekly-gaps-memo.md): the week's movement on
+  the five gaps, and the new ones.
 - [2026-12-14-quality-gaps.md](2026-12-14-quality-gaps.md): the five biggest gaps
   between the game today and the references, each with its owner, task, dependencies
   and evidence.

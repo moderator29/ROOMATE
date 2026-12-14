@@ -2,14 +2,14 @@
  * Where Nosy reads places from: one interface, swappable.
  *
  * Lane 15 owns the one destination registry the world and the map share
- * (`content/destinations.ts`, building on cloud A). Until it merges, the
- * places the world actually draws are `SEED_PLACES`. Nosy reads either
- * through `PlaceSource`, so the switch is one line where the source is
- * built, and the test that says "never a place outside the registry" runs
- * against whichever source is plugged in.
+ * (`docs/design/MAP.md`, `sim/navigation/registry.ts`). Nosy reads it through
+ * `PlaceSource`, so the test that says "never a place outside the registry"
+ * runs against the same records the map draws, and a test can plug in a
+ * registry of its own.
  */
 
 import { SEED_PLACES, purposeOfPlace, type PlacePurposeId } from '@roomate/content';
+import { buildRegistry, defaultRegistryInput, type Registry } from '../navigation/registry.js';
 
 export type PlaceOpenness = 'open' | 'closed' | 'listed';
 
@@ -36,6 +36,21 @@ function parentOf(id: string): string | undefined {
   return cut > 0 ? id.slice(0, cut) : undefined;
 }
 
+/**
+ * The registry place an address sits in: itself, or the nearest ancestor the
+ * registry lists. A job at "the market block" is shown at Market Row, the
+ * nearest place the map can point at, rather than at an address it cannot.
+ */
+export function placeWithin(source: PlaceSource, id: string): CopilotPlace | undefined {
+  let at: string | undefined = id;
+  while (at !== undefined) {
+    const found = source.byId(at);
+    if (found !== undefined) return found;
+    at = parentOf(at);
+  }
+  return undefined;
+}
+
 /** A source over any list of places, for the seed world and for tests. */
 export function placeSourceOf(places: readonly CopilotPlace[]): PlaceSource {
   const index = new Map(places.map((place) => [place.id, place]));
@@ -45,7 +60,42 @@ export function placeSourceOf(places: readonly CopilotPlace[]): PlaceSource {
   };
 }
 
-/** Today's registry: the places the world draws. */
+/**
+ * A source over Lane 15's registry. Stops are left out: Nosy talks about
+ * places, and a stop is reached through the journey planner, not offered as
+ * somewhere to go. A record's purpose is the registry's own; where one says
+ * `transport` the place is filed by `purposeOfPlace`, the same reading the
+ * registry itself falls back on.
+ */
+export function placeSourceFromRegistry(registry: Registry): PlaceSource {
+  return placeSourceOf(
+    registry.records
+      .filter((record) => record.source === 'place')
+      .map((record): CopilotPlace => {
+        const parentId = parentOf(record.place);
+        return {
+          id: record.place,
+          name: record.name,
+          line: record.line,
+          status: record.status,
+          purpose:
+            record.purpose === 'transport' ? purposeOfPlace({ id: record.place }) : record.purpose,
+          ...(parentId === undefined ? {} : { parentId }),
+        };
+      }),
+  );
+}
+
+/** The registry Nosy reads in the game: the one the map draws. */
+export const registryPlaceSource: PlaceSource = placeSourceFromRegistry(
+  buildRegistry(defaultRegistryInput()),
+);
+
+/**
+ * Every place the world draws, registry or not. Only for the client's
+ * "where am I" line, which names the room or landing the player stands in;
+ * Nosy's answers never read it.
+ */
 export const seedPlaceSource: PlaceSource = placeSourceOf(
   SEED_PLACES.map((place): CopilotPlace => {
     const parentId = parentOf(place.id);

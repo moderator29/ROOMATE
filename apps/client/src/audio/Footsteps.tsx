@@ -12,21 +12,27 @@
 
 import { useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { AUDIO_MIX, MOVEMENT } from '@roomate/content';
+import { AUDIO_MIX, MOVEMENT, getCharacter, type Footwear } from '@roomate/content';
+import { feetOf } from '@roomate/sim';
 import type { MotionRef } from '../scene/CharacterRig.tsx';
+import { useProfile } from '../state/profile.ts';
+import { outfitFrom, useThings } from '../state/things.ts';
 import { playSound } from './bus.ts';
+import { stepFor } from './feet.ts';
 import { surfaceAt, type Surface } from './surface.ts';
-import type { SoundId } from './sounds.ts';
 
 /** Steps a second at walking pace, and at running pace. Tuning, in content. */
 const { walkCadence: WALK_CADENCE, runCadence: RUN_CADENCE } = AUDIO_MIX;
 
-/** The sample for each floor, at each gait. */
-const STEP: Readonly<Record<Surface, { readonly walk: SoundId; readonly run: SoundId }>> = {
-  board: { walk: 'stepWalk', run: 'stepRun' },
-  rug: { walk: 'stepRugWalk', run: 'stepRugRun' },
-  tile: { walk: 'stepTileWalk', run: 'stepTileRun' },
-};
+/**
+ * What the player's raccoon has on his feet now: his own art, unless
+ * something worn covers it (`feetOf`). Read on each step, so changing into
+ * slippers is heard on the next one.
+ */
+function playerFeet(): Footwear {
+  const own = getCharacter(useProfile.getState().characterId).ownFootwear;
+  return feetOf(own, outfitFrom(useThings.getState()).feet);
+}
 
 /** How far the off foot sits from the leading one. */
 const OFF_FOOT = AUDIO_MIX.offFoot;
@@ -44,9 +50,15 @@ export interface FootstepsProps {
   readonly motion: MotionRef;
   /** What is underfoot at a point. Defaults to the apartment's floors. */
   readonly surface?: (x: number, z: number) => Surface;
+  /** What is on the feet. Defaults to the player's raccoon. */
+  readonly feet?: () => Footwear;
 }
 
-export function Footsteps({ motion, surface: surfaceOf = surfaceAt }: FootstepsProps): null {
+export function Footsteps({
+  motion,
+  surface: surfaceOf = surfaceAt,
+  feet = playerFeet,
+}: FootstepsProps): null {
   const phase = useRef(0);
   const left = useRef(false);
 
@@ -64,8 +76,9 @@ export function Footsteps({ motion, surface: surfaceOf = surfaceAt }: FootstepsP
     phase.current -= 1;
     left.current = !left.current;
     const surface = surfaceOf(motion.current.x, motion.current.z);
-    const sample = STEP[surface];
-    playSound(running ? sample.run : sample.walk, left.current ? OFF_FOOT : {});
+    const step = stepFor(feet(), surface, running);
+    const foot = left.current ? OFF_FOOT : { gain: 1, rate: 1 };
+    playSound(step.sound, { gain: step.gain * foot.gain, rate: step.rate * foot.rate });
   });
 
   return null;

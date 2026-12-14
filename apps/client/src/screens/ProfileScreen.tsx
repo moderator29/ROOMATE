@@ -1,6 +1,7 @@
 import { Check, Lock } from 'lucide-react';
+import { ScreenSheet } from '../shell/ScreenSheet.tsx';
 import { DAY_CHORE_TARGET, formatNumber, getCharacter, getPersonality, t } from '@roomate/content';
-import { Avatar, Badge, Button, Meter, Panel, Screen, cx, vars } from '../ui/index.ts';
+import { Avatar, Badge, Button, Meter, Panel, cx, vars } from '../ui/index.ts';
 import { useDayRecap, type DaySummary } from '../state/dayRecap.ts';
 import { levelBar } from '@roomate/sim';
 import { useProfile, type Owned, type PlayerStats } from '../state/profile.ts';
@@ -8,7 +9,6 @@ import { useRouter } from '../state/router.ts';
 import { AccountPanel, useSession } from '../auth/index.ts';
 import { useWalletInStep } from '../lib/wallet.ts';
 import { BalancePanel, HoldingsPanel, LedgerPanel, PostPanel } from './account/WalletPanels.tsx';
-import { SubHeader } from './SubHeader.tsx';
 import { SkillsPanel } from './account/SkillsPanel.tsx';
 import styles from './ProfileScreen.module.css';
 
@@ -81,17 +81,13 @@ export function ProfileScreen(): React.JSX.Element {
   const name = profile.name === '' ? t('home.player.unnamed') : profile.name;
 
   return (
-    <Screen
-      wide
+    <ScreenSheet
+      title={t('profile.title')}
+      onBack={() => {
+        back();
+      }}
+      size="wide"
       testId="profile-screen"
-      header={
-        <SubHeader
-          title={t('profile.title')}
-          onBack={() => {
-            back();
-          }}
-        />
-      }
     >
       <Panel>
         <div className={styles.hero}>
@@ -187,6 +183,6 @@ export function ProfileScreen(): React.JSX.Element {
           </div>
         </Panel>
       </div>
-    </Screen>
+    </ScreenSheet>
   );
 }

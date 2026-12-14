@@ -205,8 +205,9 @@ repository for it to build from.
 3. Open the `roomate` project → **Settings → Git** → **Connect Git
    Repository**, and pick the ROOMATE repository. Production branch: `main`.
 4. In **Settings → Build and Deployment**, confirm what `vercel.json` already
-   declares: framework **Vite**, install `pnpm install --frozen-lockfile`,
-   build `pnpm build`, output `apps/client/dist`. Root directory stays `./`,
+   declares: framework **Vite**, install `pnpm install --frozen-lockfile`
+   (filtered to the client and Nosy's engine), build `pnpm build:vercel`,
+   output `apps/client/dist`. Root directory stays `./`,
    because the build runs from the workspace root.
 5. In **Settings → Environment Variables**, edit `VITE_SERVER_URL` and replace
    the placeholder with the Railway URL from step 1.8. Set it for Production,
@@ -219,6 +220,62 @@ repository for it to build from.
    first load is about 2 MB of JavaScript plus the raccoon models.
 8. Open the production URL on a phone, press **Play**, and check the room code
    appears in the address bar. Then open the invite link on a second device.
+
+### Nosy, the copilot, on the same Vercel project
+
+Nosy (the in-game helper, `docs/design/COPILOT.md`) has one server route,
+`/api/copilot`, which Vercel runs as a function from `api/copilot.ts`. Its
+engine is `packages/copilot`, built by `pnpm build:vercel` before the
+function is bundled. Without any of the steps below the game still has Nosy:
+it answers from the game's own knowledge, on the device.
+
+**To switch the model on (the founder, in the Vercel dashboard):**
+
+1. Vercel > the `roomate` project > Settings > Environment Variables > Add:
+   name `ANTHROPIC_API_KEY`, value the key from the Anthropic Console
+   (console.anthropic.com > API Keys). Production and Preview. **Never** a
+   name starting with `VITE_`: those are baked into the browser bundle.
+2. Redeploy (Deployments > latest > Redeploy). Then open
+   `https://<the game's address>/api/copilot` in a browser: it should read
+   `{"model":"on","reason":"ready","modelId":"claude-haiku-5-5"}`. It never
+   shows the key.
+3. In the Anthropic Console, set a monthly **spend limit** for the workspace
+   the key belongs to. The route has its own caps (below), but they count per
+   running instance; the Console limit is the one hard ceiling.
+
+**Kill switch.** Two ways, either one turns the model off for everyone:
+
+- `COPILOT_KILL_SWITCH=on` in Vercel's environment variables (takes effect
+  on the next deployment);
+- the admin panel's switch (`copilot_config`, below), which takes effect
+  within ten seconds and needs no deployment.
+
+**The admin panel's switch and usage view** (`docs/design/ADMIN.md` §4).
+Migration `supabase/migrations/20261214190000_roomate_copilot_controls.sql`
+adds them; it needs the support and staff migration before it. Once applied:
+
+1. Pick a long random secret (for example the output of `openssl rand -hex 32`).
+2. In the Supabase SQL editor, store only its hash:
+   `insert into public.copilot_server_secret (id, secret_sha256) values (1, encode(sha256(convert_to('<the secret>', 'UTF8')), 'hex'));`
+3. In Vercel, add `COPILOT_USAGE_SECRET` (the secret itself), `SUPABASE_URL`
+   and `SUPABASE_ANON_KEY` (the anon / publishable key, never service_role).
+
+With all three set, the route reads the switch before each model question
+(an unreachable database reads as off: local answers, no spend) and writes
+one row per player per day of counts and tokens, never a question.
+
+**Limits** (`packages/content/src/copilot/engine.ts`): six model questions a
+minute and sixty a day per player; thirty requests a minute and six hundred a
+day per address (then `429`); forty thousand model tokens a day per player
+and three million for everyone per instance; 1,024 output tokens a turn,
+three turns a question, eight seconds a question; request bodies of 4 KB.
+
+**Logs.** Each question writes one JSON line (`"event":"copilot"`): source,
+fallback reason, tokens, milliseconds, question length, refused tool count.
+Never the question, the answer or the key.
+
+**Locally.** `pnpm dev` does not run Vercel functions, so Nosy answers on the
+device. `vercel dev` runs the route against the same client.
 
 ### With the CLI (needs `VERCEL_TOKEN`)
 

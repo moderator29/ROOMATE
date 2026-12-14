@@ -13,7 +13,7 @@ rig. The generator folded a quadruped upright: the result is a shapeless
 brown mass with no muzzle, no ears and no silhouette. It failed the model
 contract's shoulder check at 8.6° against a 5° tolerance while the four
 townsfolk from the same run came out within 0.7°, and it was the largest
-thing on the street in `docs/screens/street/day-market-stalls-844x390.png`
+thing on the street in `docs/screens/street/day-market-stalls-844x390.jpg`
 on the morning of 11 December.
 
 The dog is **held back, not cancelled.** The founder asked for dogs by name

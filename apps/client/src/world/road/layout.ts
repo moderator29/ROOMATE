@@ -21,10 +21,13 @@
 
 import {
   CROSSING,
+  DRAINAGE,
+  GATE,
   KERB,
   MARKINGS,
   ROAD_CLASSES,
   ROAD_GEOMETRY,
+  TURNING_HEAD,
   type CrossBand,
   type RoadClass,
   type RoadNetwork,
@@ -52,6 +55,8 @@ import {
 export interface KerbDrop {
   readonly from: number;
   readonly to: number;
+  /** A crossing gets tactile paving; a driveway gets a concrete crossover. */
+  readonly kind: 'crossing' | 'driveway';
 }
 
 /** One kerb, from end to end. */
@@ -71,6 +76,34 @@ export interface KerbRun {
   readonly verge: number;
   /** A planted median's kerb: no footway behind it, only the island. */
   readonly island: boolean;
+  /** A turning head: the footway lies outside the circle, not inside it. */
+  readonly convex?: boolean;
+}
+
+/** Something set into the road: a gully grate in the gutter, a manhole cover. */
+export interface RoadFixture {
+  readonly kind: 'gully' | 'manhole';
+  readonly x: number;
+  readonly z: number;
+  /** Turn about y: a grate lies along its kerb. */
+  readonly rot: number;
+}
+
+/** A gated entry: the barrier across the carriageway, and Lane 10's guardhouse slot. */
+export interface GateRecord {
+  readonly id: string;
+  /** The barrier's pivot post, on the kerb, and the arm's heading across the road. */
+  readonly post: P2;
+  readonly armHeading: number;
+  readonly armLength: number;
+  /** Where the guardhouse stands, its turn, and its footprint. */
+  readonly house: {
+    readonly x: number;
+    readonly z: number;
+    readonly rot: number;
+    readonly width: number;
+    readonly depth: number;
+  };
 }
 
 /** One band of carriageway, as a strip down one segment. */
@@ -121,6 +154,8 @@ export interface RoadLayout {
   readonly junctions: readonly JunctionFootprint[];
   readonly kerbs: readonly KerbRun[];
   readonly paint: readonly Paint[];
+  readonly fixtures: readonly RoadFixture[];
+  readonly gates: readonly GateRecord[];
 }
 
 interface Arm {
@@ -163,6 +198,19 @@ function cornerBetween(node: P2, i: Arm, j: Arm): Corner {
   let sweep = j.heading - i.heading;
   while (sweep <= 0) sweep += Math.PI * 2;
   const radius = Math.min(i.cls.cornerRadius, j.cls.cornerRadius);
+  if (sweep > Math.PI + 0.02) {
+    /* The outside of a bend (an L corner): the two kerbs meet in a square
+       corner where their lines cross, behind the node. */
+    const miter = intersect(
+      add(node, scale(ni, i.halfWidth)),
+      di,
+      sub(node, scale(nj, j.halfWidth)),
+      dj,
+    );
+    if (miter === null) return { ti: 0, tj: 0, arc: [], centre: null, radius: 0 };
+    const corner = add(add(node, scale(ni, i.halfWidth)), scale(di, miter.t));
+    return { ti: 0, tj: 0, arc: [corner], centre: null, radius: 0 };
+  }
   if (sweep >= Math.PI - 0.02) {
     return { ti: 0, tj: 0, arc: [], centre: null, radius: 0 };
   }
@@ -301,12 +349,118 @@ export function layoutRoads(network: RoadNetwork): RoadLayout {
 
   const kerbs: KerbRun[] = [];
   const junctions: JunctionFootprint[] = [];
+  const fixtures: RoadFixture[] = [];
+  const gates: GateRecord[] = [];
+  const boxes: { readonly node: RoadNode; readonly mouths: P2[] }[] = [];
   /* How far each segment end is set back from its node. */
   const setback = new Map<string, number>();
   const key = (segmentId: string, starts: boolean): string => `${segmentId}:${starts ? 'a' : 'b'}`;
 
+  /**
+   * A cul-de-sac's turning head: a circle of kerb round the node, the street
+   * entering it where its kerbs meet the circle, the footway outside it.
+   */
+  const turningHead = (node: RoadNode, arm: Arm): void => {
+    const c = p2(node.x, node.z);
+    const radius = Math.max(arm.halfWidth + 2, node.head ?? TURNING_HEAD.radius);
+    const hw = arm.halfWidth;
+    /*
+     * A fillet each side eases the street's kerb into the circle: a small
+     * arc tangent to the kerb line and to the head, so the footway bends
+     * round instead of meeting the circle at a corner.
+     */
+    const rf = TURNING_HEAD.fillet;
+    const t = Math.sqrt((radius + rf) ** 2 - (hw + rf) ** 2);
+    setback.set(key(arm.segment.id, arm.starts), t);
+    const d = along(arm.heading);
+    const n = rightOf(d);
+    const arcAbout = (centre: P2, r: number, a0: number, a1: number, steps: number): P2[] =>
+      Array.from({ length: steps + 1 }, (_, k) => {
+        const a = a0 + ((a1 - a0) * k) / steps;
+        return p2(centre.x + Math.cos(a) * r, centre.z + Math.sin(a) * r);
+      });
+    const angleOf = (from: P2, to: P2): number => Math.atan2(to.z - from.z, to.x - from.x);
+    const shortWay = (a0: number, a1: number): number => {
+      let x = a1;
+      while (x - a0 > Math.PI) x -= Math.PI * 2;
+      while (a0 - x > Math.PI) x += Math.PI * 2;
+      return x;
+    };
+    const fillets = ([1, -1] as const).map((side) => {
+      const f = add(add(c, scale(d, t)), scale(n, side * (hw + rf)));
+      const edge = add(add(c, scale(d, t)), scale(n, side * hw));
+      const touch = add(c, scale(normalise(sub(f, c)), radius));
+      const a0 = angleOf(f, edge);
+      const pts = arcAbout(f, rf, a0, shortWay(a0, angleOf(f, touch)), 6);
+      return { f, pts };
+    });
+    const [right, left] = fillets;
+    if (!right || !left) return;
+    const from = angleOf(c, right.pts[right.pts.length - 1] ?? c);
+    let to = angleOf(c, left.pts[left.pts.length - 1] ?? c);
+    while (to <= from) to += Math.PI * 2;
+    const ring = arcAbout(
+      c,
+      radius,
+      from,
+      to,
+      Math.ceil((TURNING_HEAD.steps * (to - from)) / (Math.PI * 2)),
+    );
+    junctions.push({
+      id: node.id,
+      centre: c,
+      outline: [...right.pts, ...ring.slice(1, -1), ...[...left.pts].reverse()],
+      control: node.control,
+      arms: [{ segmentId: arm.segment.id, heading: arm.heading }],
+    });
+    const run = (
+      id: string,
+      points: P2[],
+      centre: P2,
+      r: number,
+      convex: boolean,
+      ends: readonly [P2, P2],
+    ): KerbRun => ({
+      id,
+      points,
+      outward: points.map((p, k) =>
+        k === 0
+          ? ends[0]
+          : k === points.length - 1
+            ? ends[1]
+            : normalise(convex ? sub(p, centre) : sub(centre, p)),
+      ),
+      centre,
+      radius: r,
+      s: cumulative(points),
+      drops: [],
+      pavement: arm.cls.pavement,
+      verge: arm.cls.verge,
+      island: false,
+      convex,
+    });
+    const radialAt = (p: P2): P2 => normalise(sub(p, c));
+    const rEnd = right.pts[right.pts.length - 1] ?? c;
+    const lEnd = left.pts[left.pts.length - 1] ?? c;
+    kerbs.push(run(`${node.id}-head-in-a`, right.pts, right.f, rf, false, [n, radialAt(rEnd)]));
+    kerbs.push(run(`${node.id}-head`, ring, c, radius, true, [radialAt(rEnd), radialAt(lEnd)]));
+    kerbs.push(
+      run(`${node.id}-head-in-b`, [...left.pts].reverse(), left.f, rf, false, [
+        radialAt(lEnd),
+        scale(n, -1),
+      ]),
+    );
+    /* A manhole in the head, off-centre, where the drains meet. */
+    fixtures.push({ kind: 'manhole', x: c.x - d.x * 2, z: c.z - d.z * 2, rot: 0 });
+  };
+
   for (const node of network.nodes) {
     const list = (arms.get(node.id) ?? []).sort((p, q) => p.heading - q.heading);
+    const only = list[0];
+    if (list.length === 1 && only && node.head !== undefined) {
+      turningHead(node, only);
+      continue;
+    }
     if (list.length < 2) continue;
     const at = p2(node.x, node.z);
     const corners = list.map((arm, idx) =>
@@ -346,6 +500,9 @@ export function layoutRoads(network: RoadNetwork): RoadLayout {
         if (corner.centre && k > 0 && k < run.length - 1) {
           return normalise(sub(corner.centre, point));
         }
+        /* A square outside corner: the sum of the two kerbs' normals, so an
+           offset of the run meets itself exactly at the mitre. */
+        if (!corner.centre && k > 0 && k < run.length - 1) return sub(n, nn);
         return k === 0 ? n : scale(nn, -1);
       });
       if (corner.centre) {
@@ -366,6 +523,18 @@ export function layoutRoads(network: RoadNetwork): RoadLayout {
         island: false,
       });
     });
+    if (node.box) {
+      boxes.push({
+        node,
+        mouths: list.flatMap((arm, idx) => {
+          const d = along(arm.heading);
+          const n = rightOf(d);
+          const mouth = add(at, scale(d, back[idx] ?? 0));
+          return [sub(mouth, scale(n, arm.halfWidth)), add(mouth, scale(n, arm.halfWidth))];
+        }),
+      });
+    }
+    fixtures.push({ kind: 'manhole', x: at.x + 2.2, z: at.z - 1.6, rot: 0 });
     junctions.push({
       id: node.id,
       centre: at,
@@ -435,6 +604,10 @@ export function layoutRoads(network: RoadNetwork): RoadLayout {
     segments.push(resolved);
 
     /* The two kerbs, footway outwards. Medians get kerbs of their own. */
+    const drivewayDrops = (side: 'left' | 'right'): KerbDrop[] =>
+      (segment.driveways ?? [])
+        .filter((d) => d.side === side)
+        .map((d) => ({ from: d.along - d.width / 2, to: d.along + d.width / 2, kind: 'driveway' }));
     const edge = (offset: number, sign: 1 | -1, id: string, island: boolean): KerbRun => ({
       id,
       points: points.map((pt, k) => add(pt, scale(rightOf(dirs[k] ?? p2(1, 0)), offset))),
@@ -442,7 +615,12 @@ export function layoutRoads(network: RoadNetwork): RoadLayout {
       centre: null,
       radius: 0,
       s,
-      drops: island ? [] : crossings.map((c) => ({ from: c.from, to: c.to })),
+      drops: island
+        ? []
+        : [
+            ...crossings.map((c): KerbDrop => ({ from: c.from, to: c.to, kind: 'crossing' })),
+            ...drivewayDrops(sign < 0 ? 'left' : 'right'),
+          ],
       pavement: island ? 0 : cls.pavement,
       verge: island ? 0 : cls.verge,
       island,
@@ -607,9 +785,230 @@ export function layoutRoads(network: RoadNetwork): RoadLayout {
     };
     if (toNode && approachB) approachLine(true, toNode.control);
     if (fromNode && approachA) approachLine(false, fromNode.control);
+
+    /* Gullies in the gutter, kept off crossings, driveways and the ends. */
+    for (const run of kerbs.filter(
+      (k) => k.id === `${segment.id}-left` || k.id === `${segment.id}-right`,
+    )) {
+      const clear = DRAINAGE.gullyClear;
+      for (let at = DRAINAGE.gullySpacing / 2; at < len - clear; at += DRAINAGE.gullySpacing) {
+        if (run.drops.some((d) => at > d.from - clear && at < d.to + clear)) continue;
+        const { points: pp, dirs: dd } = resample(run.points, at, at + 0.01, 1);
+        const p = pp[0];
+        const d = dd[0];
+        const k = run.outward[0];
+        if (!p || !d || !k) continue;
+        const out = scale(rightOf(d), Math.sign(k.x * rightOf(d).x + k.z * rightOf(d).z) || 1);
+        const c = sub(p, scale(out, DRAINAGE.gully.width / 2 + 0.03));
+        fixtures.push({ kind: 'gully', x: c.x, z: c.z, rot: -Math.atan2(d.z, d.x) });
+      }
+    }
+    /* Manholes down the middle of alternate running lanes. */
+    const runningLanes = cls.bands
+      .map((band, b) =>
+        band.kind === 'running' ? ((offsets[b] ?? 0) + (offsets[b + 1] ?? 0)) / 2 : null,
+      )
+      .filter((v): v is number => v !== null);
+    let lane = 0;
+    for (let at = DRAINAGE.manholeSpacing * 0.6; at < len - 6; at += DRAINAGE.manholeSpacing) {
+      const offset = runningLanes[lane % Math.max(1, runningLanes.length)] ?? 0;
+      lane += 1;
+      if (crossings.some((c) => at > c.from - 2 && at < c.to + 2)) continue;
+      const { points: pp, dirs: dd } = resample(points, at, at + 0.01, 1);
+      const p = pp[0];
+      const d = dd[0];
+      if (!p || !d) continue;
+      const c = add(p, scale(rightOf(d), offset));
+      fixtures.push({ kind: 'manhole', x: c.x, z: c.z, rot: 0 });
+    }
+
+    /* Kerbside paint: marked bays, double yellows, loading boxes. */
+    const parkingIndex = (side: 'left' | 'right'): number => {
+      const idx = side === 'left' ? 0 : cls.bands.length - 1;
+      return cls.bands[idx]?.kind === 'parking' ? idx : -1;
+    };
+    const zones = [...(segment.zones ?? [])];
+    if (cls.markedBays) {
+      for (const side of ['left', 'right'] as const) {
+        if (parkingIndex(side) < 0) continue;
+        const blocked = [
+          { from: 0, to: 10 },
+          { from: len - 10, to: len },
+          ...crossings.map((c) => ({ from: c.from - 6, to: c.to + 6 })),
+          ...(segment.driveways ?? [])
+            .filter((d) => d.side === side)
+            .map((d) => ({ from: d.along - d.width / 2 - 1, to: d.along + d.width / 2 + 1 })),
+          ...zones.filter((z) => z.side === side).map((z) => ({ from: z.from, to: z.to })),
+        ].sort((a, b) => a.from - b.from);
+        let cursor = 0;
+        for (const block of blocked) {
+          if (block.from > cursor + MARKINGS.bay.length)
+            zones.push({ from: cursor, to: block.from, side, kind: 'bays' });
+          if (block.from > 0 && block.to < len && block.to - block.from < 30) {
+            zones.push({
+              from: Math.max(0, block.from),
+              to: Math.min(len, block.to),
+              side,
+              kind: 'no-waiting',
+            });
+          }
+          cursor = Math.max(cursor, block.to);
+        }
+        if (len - cursor > MARKINGS.bay.length)
+          zones.push({ from: cursor, to: len, side, kind: 'bays' });
+      }
+    }
+    for (const zone of zones) {
+      const sign = zone.side === 'left' ? -1 : 1;
+      const kerbAt = sign * half;
+      const pIdx = parkingIndex(zone.side);
+      const bandW = pIdx >= 0 ? (cls.bands[pIdx]?.width ?? 2.4) : 2.4;
+      const inner = kerbAt - sign * bandW;
+      if (zone.kind === 'no-waiting') {
+        const { width, gap, fromKerb } = MARKINGS.noWaiting;
+        for (const k of [0, 1]) {
+          const off = kerbAt - sign * (fromKerb + width / 2 + k * (width + gap));
+          push('yellow', lineAlong(resolved, off, zone.from, zone.to, width), cls);
+        }
+      } else if (zone.kind === 'loading') {
+        const w = MARKINGS.loading.width;
+        push('yellow', lineAlong(resolved, inner + (sign * w) / 2, zone.from, zone.to, w), cls);
+        for (const at of [zone.from + w / 2, zone.to - w / 2]) {
+          const { points: pp, dirs: dd } = resample(points, at, at + 0.01, 1);
+          const p = pp[0];
+          const d = dd[0];
+          if (!p || !d) continue;
+          const r = rightOf(d);
+          push(
+            'yellow',
+            rect(add(p, scale(r, kerbAt - sign * 0.2)), add(p, scale(r, inner)), w),
+            cls,
+          );
+        }
+      } else {
+        const { length: bay, width } = MARKINGS.bay;
+        push(
+          'white',
+          lineAlong(resolved, inner + (sign * width) / 2, zone.from, zone.to, width),
+          cls,
+        );
+        const count = Math.floor((zone.to - zone.from) / bay);
+        for (let k = 0; k <= count; k += 1) {
+          const at = zone.from + k * bay;
+          const { points: pp, dirs: dd } = resample(points, at, at + 0.01, 1);
+          const p = pp[0];
+          const d = dd[0];
+          if (!p || !d) continue;
+          const r = rightOf(d);
+          push(
+            'white',
+            rect(
+              add(p, scale(r, inner)),
+              add(p, scale(r, inner + sign * MARKINGS.bay.tick)),
+              width,
+            ),
+            cls,
+          );
+        }
+      }
+    }
+
+    /* A gated entry: a give-way line, a barrier, a slot for the guardhouse. */
+    if (segment.gate) {
+      const at = segment.gate.along;
+      const { points: pp, dirs: dd } = resample(points, at, at + 0.01, 1);
+      const p = pp[0];
+      const d = dd[0];
+      if (p && d) {
+        const r = rightOf(d);
+        const sign = segment.gate.side === 'left' ? -1 : 1;
+        const post = add(p, scale(r, sign * (half + KERB.width / 2)));
+        const { dash, gap, width } = MARKINGS.giveWay;
+        for (let t = -half; t + dash <= half; t += dash + gap) {
+          const a = add(add(p, scale(d, -1.5)), scale(r, t));
+          push('white', rect(a, add(a, scale(r, dash)), width), cls);
+        }
+        const behind = KERB.width + cls.verge + cls.pavement + GATE.house.depth / 2 + 0.4;
+        const house = add(add(p, scale(r, sign * (half + behind))), scale(d, 2));
+        gates.push({
+          id: `${segment.id}-gate`,
+          post,
+          armHeading: Math.atan2(-r.z * sign, -r.x * sign),
+          armLength: half * 2 - 0.4,
+          house: {
+            x: house.x,
+            z: house.z,
+            rot: -Math.atan2(d.z, d.x),
+            width: GATE.house.width,
+            depth: GATE.house.depth,
+          },
+        });
+      }
+    }
   }
 
-  return { network, segments, junctions, kerbs, paint };
+  for (const box of boxes) {
+    const cls = ROAD_CLASSES.main;
+    const { width, pitch, border } = MARKINGS.hatch;
+    const ring = box.mouths;
+    for (let k = 0; k < ring.length; k += 1) {
+      const a = ring[k];
+      const b = ring[(k + 1) % ring.length];
+      if (a && b && distance(a, b) > 0.3) push('yellow', rect(a, b, border), cls);
+    }
+    const cx = ring.reduce((t, p) => t + p.x, 0) / ring.length;
+    const cz = ring.reduce((t, p) => t + p.z, 0) / ring.length;
+    const reach = Math.max(...ring.map((p) => distance(p, p2(cx, cz))));
+    for (const dir of [p2(Math.SQRT1_2, Math.SQRT1_2), p2(Math.SQRT1_2, -Math.SQRT1_2)]) {
+      const across = rightOf(dir);
+      for (let t = -reach; t <= reach; t += pitch) {
+        const base = add(p2(cx, cz), scale(across, t));
+        const clipped = clipToConvex(base, dir, ring);
+        if (clipped && clipped.t1 - clipped.t0 > 0.5) {
+          push(
+            'yellow',
+            rect(add(base, scale(dir, clipped.t0)), add(base, scale(dir, clipped.t1)), width),
+            cls,
+          );
+        }
+      }
+    }
+  }
+
+  return { network, segments, junctions, kerbs, paint, fixtures, gates };
+}
+
+/**
+ * Where a line `base + t*dir` lies inside a convex polygon, as a range of t.
+ * The polygon may wind either way.
+ */
+function clipToConvex(
+  base: P2,
+  dir: P2,
+  ring: readonly P2[],
+): { readonly t0: number; readonly t1: number } | null {
+  const cx = ring.reduce((t, p) => t + p.x, 0) / ring.length;
+  const cz = ring.reduce((t, p) => t + p.z, 0) / ring.length;
+  let t0 = -Infinity;
+  let t1 = Infinity;
+  for (let k = 0; k < ring.length; k += 1) {
+    const a = ring[k];
+    const b = ring[(k + 1) % ring.length];
+    if (!a || !b || distance(a, b) < 1e-6) continue;
+    let n = rightOf(normalise(sub(b, a)));
+    /* Point the edge normal inward. */
+    if (n.x * (cx - a.x) + n.z * (cz - a.z) < 0) n = scale(n, -1);
+    const denom = n.x * dir.x + n.z * dir.z;
+    const num = n.x * (base.x - a.x) + n.z * (base.z - a.z);
+    if (Math.abs(denom) < 1e-9) {
+      if (num < 0) return null;
+      continue;
+    }
+    const t = -num / denom;
+    if (denom > 0) t0 = Math.max(t0, t);
+    else t1 = Math.min(t1, t);
+  }
+  return t0 < t1 ? { t0, t1 } : null;
 }
 
 /** Kerb height at a point along a run, with its drops and their ramps. */
@@ -620,7 +1019,8 @@ export function kerbHeightAt(run: KerbRun, s: number): number {
     const into = Math.min(s - (drop.from - ramp), drop.to + ramp - s);
     if (into <= 0) continue;
     const f = Math.min(1, into / ramp);
-    h = Math.min(h, KERB.height + (KERB.droppedHeight - KERB.height) * f);
+    const low = drop.kind === 'driveway' ? KERB.drivewayHeight : KERB.droppedHeight;
+    h = Math.min(h, KERB.height + (low - KERB.height) * f);
   }
   return h;
 }
@@ -629,9 +1029,9 @@ export function kerbHeightAt(run: KerbRun, s: number): number {
 export function offsetRun(run: KerbRun, by: number): P2[] {
   return run.points.map((point, k) => {
     const out = run.outward[k] ?? p2(0, 0);
-    if (run.centre && k > 0 && k < run.points.length - 1) {
+    if (run.centre && (run.convex || (k > 0 && k < run.points.length - 1))) {
       const toCentre = sub(run.centre, point);
-      const room = Math.max(0.05, run.radius - by);
+      const room = run.convex ? run.radius + by : Math.max(0.05, run.radius - by);
       return add(run.centre, scale(normalise(scale(toCentre, -1)), room));
     }
     return add(point, scale(out, by));

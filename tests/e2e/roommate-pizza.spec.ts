@@ -73,7 +73,7 @@ test('taking his food brings the roommate into the kitchen', async ({ page }, in
   await expect(page.getByTestId('pair-chips')).toHaveCount(0);
   await expect(page.getByTestId('action-button')).toHaveCount(0);
   await page.waitForTimeout(600);
-  await page.screenshot({ path: 'docs/screens/journey/roommate-844x390.png' });
+  await page.screenshot({ path: 'docs/screens/journey/roommate-844x390.jpg' });
 
   await page.getByTestId('confrontation-choice-share-it').click();
   await expect(page.getByTestId('confrontation-done')).toBeVisible();

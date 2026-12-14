@@ -1,0 +1,39 @@
+{
+  "bytes": 2119480,
+  "triangles": 8929,
+  "vertices": 5882,
+  "meshes": 4,
+  "nodes": 4,
+  "materials": ["potted_plant_04"],
+  "textures": [
+    {
+      "name": "potted_plant_04_nor_gl",
+      "mimeType": "image/jpeg",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 817786
+    },
+    {
+      "name": "potted_plant_04_diff",
+      "mimeType": "image/jpeg",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 577545
+    },
+    {
+      "name": "potted_plant_04_rough",
+      "mimeType": "image/jpeg",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 478413
+    }
+  ],
+  "textureBytes": 1873744,
+  "sizeMetres": [0.168, 0.268, 0.185],
+  "min": [-0.084, 0, -0.084],
+  "max": [0.084, 0.268, 0.101],
+  "rigged": false,
+  "animations": [],
+  "extensionsUsed": [],
+  "generator": "glTF-Transform v4.5.1"
+}

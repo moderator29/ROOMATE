@@ -42,7 +42,8 @@ test.describe('the main menu', () => {
     await openMenu(page);
 
     const play = page.getByTestId('menu-play');
-    const create = page.getByTestId('menu-create');
+    /* A player with a raccoon is offered their look, a new one the creator. */
+    const create = page.getByTestId('menu-wardrobe').or(page.getByTestId('menu-create'));
     await expect(play).toBeVisible();
     await expect(create).toBeVisible();
 
@@ -57,8 +58,12 @@ test.describe('the main menu', () => {
     /* And every row under it carries the same weight as every other, so
      * nothing competes with the gold one. */
     const heights: number[] = [];
-    for (const id of ['menu-create', 'menu-settings', 'menu-leaderboard']) {
-      const box = await page.getByTestId(id).boundingBox();
+    for (const row of [
+      create,
+      page.getByTestId('menu-settings'),
+      page.getByTestId('menu-leaderboard'),
+    ]) {
+      const box = await row.boundingBox();
       heights.push(box?.height ?? 0);
     }
     /* Within a few pixels: a title that wraps to two lines on one row and
@@ -78,7 +83,9 @@ test.describe('the main menu', () => {
     const short = (info.project.use.viewport?.height ?? 0) < 420;
     /* Visibility, not text: the line stays in the markup and is hidden by a
      * media query, which is what "not on a short screen" has to mean. */
-    const slogan = page.getByText('Slow is smooth. Smooth is fast.');
+    /* Scoped to the menu: the boot card signs the game with the same line,
+     * and it can still be leaving while the menu arrives. */
+    const slogan = page.getByTestId('home-screen').getByText('Slow is smooth. Smooth is fast.');
     if (short) {
       await expect(slogan).toBeHidden();
       return;
@@ -93,7 +100,7 @@ test.describe('the main menu', () => {
     });
     await openMenu(page);
     await page.waitForTimeout(700);
-    await page.screenshot({ path: `docs/screens/menu/home-${info.project.name}.png` });
+    await page.screenshot({ path: `docs/screens/menu/home-${info.project.name}.jpg` });
     expect(errors).toEqual([]);
   });
 });

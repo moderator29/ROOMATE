@@ -1,0 +1,12 @@
+{
+  "id": "ph-mat-large-square-pattern-01",
+  "file": "assets/gallery/candidates/ph-mat-large-square-pattern-01/ph-mat-large-square-pattern-01.glb",
+  "bytes": 584080,
+  "kind": "material",
+  "source": "large_square_pattern_01",
+  "creator": "Rob Tuytel",
+  "tileMetres": 3,
+  "previewTriangles": 4098,
+  "maps": ["base colour", "normal (OpenGL)", "AO + roughness + metal"],
+  "resolution": "1k"
+}

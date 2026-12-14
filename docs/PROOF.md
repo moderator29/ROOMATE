@@ -56,16 +56,16 @@ What the first test actually does, step by step:
 2. Browser two opens that code and presses Play.
 3. Both read **2 in the flat**.
 4. Browser one sees a nameplate reading **Bo**; browser two sees **Ada**.
-   `docs/screens/multiplayer/host-joined.png`,
-   `docs/screens/multiplayer/guest-joined.png`
+   `docs/screens/multiplayer/host-joined.jpg`,
+   `docs/screens/multiplayer/guest-joined.jpg`
 5. Browser one walks east. Browser two's view of that nameplate moves more
    than 30 pixels, measured, not eyeballed.
-   `docs/screens/multiplayer/guest-sees-host-move.png`
+   `docs/screens/multiplayer/guest-sees-host-move.jpg`
 6. Browser one walks to the kitchen — the fridge button is dead until the
    raccoon is within 1.2 m, which is also how a player knows — and opens the
    fridge. Browser two's button changes to **Close fridge** without anyone
-   touching it. `docs/screens/multiplayer/host-fridge-open.png`,
-   `docs/screens/multiplayer/guest-sees-fridge-open.png`
+   touching it. `docs/screens/multiplayer/host-fridge-open.jpg`,
+   `docs/screens/multiplayer/guest-sees-fridge-open.jpg`
 7. Neither browser logged a single console error for the whole run.
 
 ### What "two devices" means here, exactly
@@ -109,19 +109,19 @@ away.
 
 - **A wrong code** gets "No flat with that code — check the four letters, or
   start a new flat of your own", and a button that opens one.
-  `docs/screens/multiplayer/wrong-code.png`
+  `docs/screens/multiplayer/wrong-code.jpg`
 - **A reload** goes straight back into the same flat, same code, and the
   roommate count stays at two: the old session is held for a minute so the
   player can come back to the same raccoon, and the counter only counts who is
   actually connected.
 - **Five seconds with no network** shows a sliding "Reconnecting" banner, and
   the connection comes back by itself, into the same flat, with no tap needed.
-  `docs/screens/multiplayer/offline.png`,
-  `docs/screens/multiplayer/recovered.png`
+  `docs/screens/multiplayer/offline.jpg`,
+  `docs/screens/multiplayer/recovered.jpg`
 - **Four raccoons** all see "4 in the flat". The fifth is told "That flat is
   full — four raccoons is the limit", not an error code.
-  `docs/screens/multiplayer/four-raccoons.png`,
-  `docs/screens/multiplayer/flat-full.png`
+  `docs/screens/multiplayer/four-raccoons.jpg`,
+  `docs/screens/multiplayer/flat-full.jpg`
 
 ---
 

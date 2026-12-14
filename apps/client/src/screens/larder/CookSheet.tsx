@@ -13,7 +13,7 @@
  */
 
 import { useEffect, useState } from 'react';
-import { CookingPot } from '../../ui/icons/index.ts';
+import { CookingPot } from '../lifekit/icons.ts';
 import { larderText, type ApplianceId, type RecipeDef } from '@roomate/content';
 import { fadeSoundGain, loopSound, momentVoice, playSound } from '../../audio/index.ts';
 import { Button, Sheet, useReducedMotion } from '../../ui/index.ts';

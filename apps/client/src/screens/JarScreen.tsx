@@ -1,10 +1,10 @@
 /**
  * The Jar: what you have, what it is for, and what you owe.
  *
- * Matching the ROOMATE app board (`docs/refs/brand/10-roomate-app-board.png`):
- * deep indigo chrome, one gold hero card with the balance on it, chunky
- * rounded keys the thumb aims at, and the same ink-outlined panels as the
- * rest of the shell. Nothing on this screen is new paint.
+ * Design system v2 (`docs/design/DESIGN-SYSTEM.md`): the neutral base, the
+ * balance as the one figure in the summary that stays at the left edge, the
+ * coin mark the only gold on the screen because coins are earned, and the
+ * lists that explain it scrolling beside it (`lifekit/LifeLayout.tsx`).
  *
  * Every figure comes from `packages/sim/src/economy`. The screen adds no
  * arithmetic of its own: the runway is `dailyBurn` and `daysOfRunway`, the
@@ -13,7 +13,6 @@
  */
 
 import { useState } from 'react';
-import { ArrowDownUp, FileText, HandCoins, PiggyBank, Send, Target } from '../ui/icons/index.ts';
 import { documentById, formatNumber, t } from '@roomate/content';
 import {
   dailyBurn,
@@ -25,12 +24,25 @@ import {
   requestsAwaiting,
   requestsToPay,
 } from '@roomate/sim';
-import { Badge, Button, Meter, Panel, Screen, cx } from '../ui/index.ts';
+import { Button, Meter, Screen, cx } from '../ui/index.ts';
 import { useJar, useJarClock, useJarInStep } from '../state/jar.ts';
 import { useRouter, type Route } from '../state/router.ts';
 import { SubHeader } from './SubHeader.tsx';
 import { Coins } from './parts/Coins.tsx';
 import { RequestRow } from './parts/RequestRow.tsx';
+import { Figure } from './lifekit/Figure.tsx';
+import { LifeLayout } from './lifekit/LifeLayout.tsx';
+import { LifeQuiet, LifeSection } from './lifekit/LifeSection.tsx';
+import {
+  ArrowDownUp,
+  ChevronRight,
+  FileText,
+  HandCoins,
+  PiggyBank,
+  Send,
+  Target,
+  TriangleAlert,
+} from './lifekit/icons.ts';
 import styles from './JarScreen.module.css';
 
 /** How many days of spending the runway line looks back over. */
@@ -47,25 +59,25 @@ const ACTIONS: readonly JarAction[] = [
   {
     route: 'send',
     label: t('jar.action.send'),
-    icon: <Send size={22} strokeWidth={2.6} />,
+    icon: <Send size={18} />,
     lead: true,
   },
   {
     route: 'ask',
     label: t('jar.action.ask'),
-    icon: <HandCoins size={22} strokeWidth={2.6} />,
+    icon: <HandCoins size={18} />,
     lead: false,
   },
   {
     route: 'stash',
     label: t('jar.action.stash'),
-    icon: <PiggyBank size={22} strokeWidth={2.6} />,
+    icon: <PiggyBank size={18} />,
     lead: false,
   },
   {
     route: 'trail',
     label: t('jar.action.trail'),
-    icon: <ArrowDownUp size={22} strokeWidth={2.6} />,
+    icon: <ArrowDownUp size={18} />,
     lead: false,
   },
 ];
@@ -102,10 +114,11 @@ export function JarScreen(): React.JSX.Element {
     setRefusals((was) => (done.ok ? strip(was, id) : { ...was, [id]: done.reason }));
   };
 
+  const papersTrouble = gone.length > 0 || soon.length > 0;
+
   return (
     <Screen
       wide
-      split
       testId="jar-screen"
       header={
         <SubHeader
@@ -116,149 +129,152 @@ export function JarScreen(): React.JSX.Element {
         />
       }
     >
-      <Panel tone="gold" testId="jar-balance">
-        <div className={styles.hero}>
-          <span className={styles.heroLabel}>{t('jar.balance.label')}</span>
-          <Coins amountMinor={wallet.balanceMinor} size="hero" testId="jar-balance-amount" />
-          <span className={styles.heroNote}>
-            {Number.isFinite(runway)
-              ? t('jar.runway.days', { days: formatNumber(runway) })
-              : t('jar.runway.none')}
-          </span>
-          {potMinor > 0 ? (
-            <span className={styles.heroPot}>
-              {t('jar.stash.held')}
-              <Coins amountMinor={potMinor} size="small" />
-            </span>
-          ) : null}
-        </div>
-
-        <div className={styles.actions}>
-          {ACTIONS.map((action) => (
-            <Button
-              key={action.route}
-              variant={action.lead ? 'primary' : 'secondary'}
-              size="l"
-              block
-              icon={action.icon}
-              onClick={() => {
-                go(action.route);
-              }}
-              testId={`jar-${action.route}`}
-            >
-              {action.label}
-            </Button>
-          ))}
-        </div>
-      </Panel>
-
-      <Panel title={t('jar.goal.heading')} testId="jar-goal">
-        {goal === undefined ? (
-          /*
-           * A line and a button, not a drawing. On a phone the full empty
-           * state took the whole screen below the balance to say that
-           * nothing had happened yet, and pushed what the player owes off
-           * the bottom.
-           */
-          <div className={styles.noGoal}>
-            <p className={styles.quiet}>{t('jar.goal.none.line')}</p>
-            <Button
-              variant="secondary"
-              size="s"
-              icon={<Target size={18} strokeWidth={2.6} />}
+      <LifeLayout
+        summary={
+          <>
+            <Figure
+              label={t('jar.balance.label')}
+              value={
+                <Coins amountMinor={wallet.balanceMinor} size="hero" testId="jar-balance-amount" />
+              }
+              notes={[
+                Number.isFinite(runway)
+                  ? t('jar.runway.days', { days: formatNumber(runway) })
+                  : t('jar.runway.none'),
+                ...(potMinor > 0
+                  ? [
+                      <>
+                        {t('jar.stash.held')}
+                        <Coins amountMinor={potMinor} size="small" />
+                      </>,
+                    ]
+                  : []),
+              ]}
+              testId="jar-balance"
+            />
+            <div className={styles.actions}>
+              {ACTIONS.map((action) => (
+                <Button
+                  key={action.route}
+                  variant={action.lead ? 'primary' : 'secondary'}
+                  size="m"
+                  block
+                  icon={action.icon}
+                  onClick={() => {
+                    go(action.route);
+                  }}
+                  testId={`jar-${action.route}`}
+                >
+                  {action.label}
+                </Button>
+              ))}
+            </div>
+          </>
+        }
+      >
+        <LifeSection title={t('jar.goal.heading')} testId="jar-goal">
+          {goal === undefined ? (
+            /*
+             * A line and a button, not a drawing: nothing has happened yet,
+             * and the lists below matter more than an illustration of that.
+             */
+            <div className={styles.noGoal}>
+              <LifeQuiet>{t('jar.goal.none.line')}</LifeQuiet>
+              <Button
+                variant="secondary"
+                size="s"
+                icon={<Target size={18} />}
+                onClick={() => {
+                  go('stash');
+                }}
+                testId="jar-open-goal"
+              >
+                {t('jar.goal.none.action')}
+              </Button>
+            </div>
+          ) : (
+            <button
+              type="button"
+              className={styles.goal}
               onClick={() => {
                 go('stash');
               }}
-              testId="jar-open-goal"
+              data-testid="jar-goal-open"
             >
-              {t('jar.goal.none.action')}
-            </Button>
-          </div>
-        ) : (
-          <button
-            type="button"
-            className={styles.goal}
-            onClick={() => {
-              go('stash');
-            }}
-            data-testid="jar-goal-open"
-          >
-            <Meter
-              label={goal.goal.label}
-              value={goal.fraction}
-              tone={goal.reached ? 'jade' : 'gold'}
-              showValue
-              testId="jar-goal-bar"
-            />
-            <span className={styles.goalNote}>
-              {goal.reached ? t('jar.goal.reached') : t('jar.goal.short')}
-              {goal.reached ? null : <Coins amountMinor={goal.shortMinor} size="small" />}
-            </span>
-          </button>
-        )}
-      </Panel>
-
-      <Panel
-        title={t('jar.owe.heading')}
-        action={owed.length === 0 ? undefined : <Badge tone="coral">{owed.length}</Badge>}
-        testId="jar-owed"
-      >
-        {owed.length === 0 ? (
-          <p className={styles.quiet}>{t('jar.owe.none')}</p>
-        ) : (
-          <ul className={styles.rows}>
-            {owed.map((request) => (
-              <RequestRow
-                key={request.id}
-                request={request}
-                side="owed"
-                busy={busyId === request.id}
-                refusal={refusals[request.id] ?? null}
-                onPay={() => {
-                  settle(request.id);
-                }}
-                onDecline={() => {
-                  decline(request.id);
-                }}
+              <Meter
+                label={goal.goal.label}
+                value={goal.fraction}
+                tone={goal.reached ? 'jade' : 'gold'}
+                showValue
+                testId="jar-goal-bar"
               />
-            ))}
-          </ul>
-        )}
-      </Panel>
+              <span className={styles.goalNote}>
+                {goal.reached ? t('jar.goal.reached') : t('jar.goal.short')}
+                {goal.reached ? null : <Coins amountMinor={goal.shortMinor} size="small" />}
+              </span>
+            </button>
+          )}
+        </LifeSection>
 
-      <Panel title={t('jar.waiting.heading')} testId="jar-waiting">
-        {waiting.length === 0 ? (
-          <p className={styles.quiet}>{t('jar.waiting.none')}</p>
-        ) : (
-          <ul className={styles.rows}>
-            {waiting.map((request) => (
-              <RequestRow
-                key={request.id}
-                request={request}
-                side="waiting"
-                onCancel={() => {
-                  cancel(request.id);
-                }}
-              />
-            ))}
-          </ul>
-        )}
-      </Panel>
+        <LifeSection title={t('jar.owe.heading')} count={owed.length} urgent testId="jar-owed">
+          {owed.length === 0 ? (
+            <LifeQuiet>{t('jar.owe.none')}</LifeQuiet>
+          ) : (
+            <ul className={styles.rows}>
+              {owed.map((request) => (
+                <RequestRow
+                  key={request.id}
+                  request={request}
+                  side="owed"
+                  busy={busyId === request.id}
+                  refusal={refusals[request.id] ?? null}
+                  onPay={() => {
+                    settle(request.id);
+                  }}
+                  onDecline={() => {
+                    decline(request.id);
+                  }}
+                />
+              ))}
+            </ul>
+          )}
+        </LifeSection>
 
-      <button
-        type="button"
-        className={cx(styles.papers, (gone.length > 0 || soon.length > 0) && styles.papersWarn)}
-        onClick={() => {
-          go('papers');
-        }}
-        data-testid="jar-papers"
-      >
-        <span className={styles.papersIcon} aria-hidden="true">
-          <FileText size={22} strokeWidth={2.6} />
-        </span>
-        <span className={styles.papersTitle}>{t('jar.papers.heading')}</span>
-        <span className={styles.papersNote}>{papersNote(papers, soon, gone, at.day)}</span>
-      </button>
+        <LifeSection title={t('jar.waiting.heading')} count={waiting.length} testId="jar-waiting">
+          {waiting.length === 0 ? (
+            <LifeQuiet>{t('jar.waiting.none')}</LifeQuiet>
+          ) : (
+            <ul className={styles.rows}>
+              {waiting.map((request) => (
+                <RequestRow
+                  key={request.id}
+                  request={request}
+                  side="waiting"
+                  onCancel={() => {
+                    cancel(request.id);
+                  }}
+                />
+              ))}
+            </ul>
+          )}
+        </LifeSection>
+
+        <button
+          type="button"
+          className={cx(styles.papers, papersTrouble && styles.papersWarn)}
+          onClick={() => {
+            go('papers');
+          }}
+          data-testid="jar-papers"
+        >
+          <span className={styles.papersIcon} aria-hidden="true">
+            {papersTrouble ? <TriangleAlert size={18} /> : <FileText size={18} />}
+          </span>
+          <span className={styles.papersTitle}>{t('jar.papers.heading')}</span>
+          <span className={styles.papersNote}>{papersNote(papers, soon, gone, at.day)}</span>
+          <ChevronRight className={styles.papersGo} size={18} aria-hidden="true" />
+        </button>
+      </LifeLayout>
     </Screen>
   );
 }

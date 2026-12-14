@@ -10,26 +10,48 @@
 .tabs {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--s-2);
-  margin-bottom: var(--s-3);
+  gap: var(--s-1);
+  padding: var(--s-1);
+  border-radius: var(--radius-m);
+  background: var(--c-night-deep);
 }
 
 .tab {
-  composes: control ghost from '../../ui/family.module.css';
-  composes: row from '../../ui/surface.module.css';
+  composes: reach from '../../ui/surface.module.css';
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: var(--s-1);
-  padding: var(--s-2);
+  gap: var(--s-2);
+  min-height: var(--key);
+  padding: 0 var(--s-2);
+  border: 0;
+  border-radius: var(--radius-s);
+  background: transparent;
+  color: var(--c-cream-soft);
+  font-family: var(--font-display);
   font-size: var(--t-small);
 }
 
 .tab[aria-current='true'] {
-  background: var(--c-gold);
-  border-color: var(--c-gold-deep);
-  color: var(--c-gold-ink);
+  background: var(--c-night-lift);
+  color: var(--c-cream);
+  box-shadow: inset 0 -2px 0 var(--theme-accent);
+}
+
+@media (hover: hover) {
+  .tab:hover {
+    color: var(--c-cream);
+  }
+}
+
+.tab:active {
+  transform: scale(0.96);
+}
+
+.alertBox {
+  composes: well from '../../ui/surface.module.css';
+  padding: var(--s-2) var(--s-3);
+  border-color: var(--c-coral-fill);
 }
 
 .stack {
@@ -49,7 +71,6 @@
   display: flex;
   flex-direction: column;
   gap: var(--s-2);
-  margin-bottom: var(--s-3);
 }
 
 .slots {
@@ -73,8 +94,8 @@
   grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
   gap: var(--s-2) var(--s-3);
-  min-height: 56px;
-  padding: var(--s-3);
+  min-height: var(--touch-min);
+  padding: var(--s-2) var(--s-3);
   transition: border-color var(--dur-fast) var(--ease-out);
 }
 
@@ -90,11 +111,11 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 36px;
-  height: 36px;
+  width: var(--key);
+  height: var(--key);
   border-radius: var(--radius-s);
   background: var(--c-night);
-  color: var(--c-gold);
+  color: var(--c-cream);
 }
 
 .rowBody {
@@ -223,7 +244,7 @@
 }
 
 .recipeWarn {
-  color: var(--c-gold);
+  color: var(--c-warn);
   font-weight: 700;
 }
 
@@ -281,11 +302,12 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 96px;
-  height: 96px;
+  width: 72px;
+  height: 72px;
   border-radius: 50%;
-  background: radial-gradient(circle at 50% 35%, var(--c-gold) 0%, var(--c-gold-deep) 70%);
-  color: var(--c-gold-ink);
+  border: 2px solid var(--theme-accent);
+  background: var(--c-night-lift);
+  color: var(--c-cream);
   box-shadow: 0 10px 24px color-mix(in srgb, var(--c-scrim) 45%, transparent);
 }
 

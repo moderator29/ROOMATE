@@ -20,6 +20,9 @@ export const WORK_COPY = {
   'work.sub': 'What pays this week',
   'work.open': 'Taking people on',
   'work.door': 'Work',
+  'work.summary.now': 'The time',
+  'work.summary.open': '{count} taking people on now',
+  'work.summary.none': 'Nothing open this minute',
 
   'work.shifts.heading': 'Shifts',
   'work.odd.heading': 'Odd jobs',

@@ -88,16 +88,15 @@ export interface RoadLight {
 /**
  * Feed the nearest lights to the road's shared uniforms, every frame, in
  * view space (where three lights a surface). The nearest to the camera win.
+ * `source` is read each frame, so lights that change (a signal going red,
+ * lamps coming up at dusk) need no re-render; intensities are final.
  */
-export function useRoadLights(lights: readonly RoadLight[], on: number): void {
-  const colours = useMemo(() => lights.map((l) => new Color(l.colour)), [lights]);
+export function useRoadLights(source: () => readonly RoadLight[]): void {
+  const colours = useMemo(() => new Map<string, Color>(), []);
   const scratch = useMemo(() => new Vector3(), []);
   useFrame(({ camera }) => {
     const u = roadUniforms;
-    if (on <= 0.001) {
-      u.uRoadLightCount.value = 0;
-      return;
-    }
+    const lights = source().filter((l) => l.intensity > 0.001);
     camera.updateMatrixWorld();
     const cam = camera.position;
     const order = lights
@@ -106,18 +105,17 @@ export function useRoadLights(lights: readonly RoadLight[], on: number): void {
       .slice(0, ROAD_LIGHTS.maxLights);
     order.forEach(({ i }, slot) => {
       const l = lights[i];
-      const c = colours[i];
       const pos = u.uRoadLightPos.value[slot];
       const col = u.uRoadLightColor.value[slot];
-      if (!l || !c || !pos || !col) return;
+      if (!l || !pos || !col) return;
+      let c = colours.get(l.colour);
+      if (!c) {
+        c = new Color(l.colour);
+        colours.set(l.colour, c);
+      }
       scratch.set(l.x, l.y, l.z).applyMatrix4(camera.matrixWorldInverse);
       pos.copy(scratch);
-      col.set(
-        c.r * l.intensity * on,
-        c.g * l.intensity * on,
-        c.b * l.intensity * on,
-        l.coneCos ?? -2,
-      );
+      col.set(c.r * l.intensity, c.g * l.intensity, c.b * l.intensity, l.coneCos ?? -2);
       u.uRoadLightRange.value[slot] = l.range;
     });
     u.uRoadLightCount.value = order.length;

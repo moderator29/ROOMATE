@@ -1,0 +1,128 @@
+/*
+ * The seat map. Every seat is a 44 px target; the cabin scrolls inside the
+ * sheet, never the page. The aisle carries the row number, as a real
+ * cabin's overhead does.
+ */
+
+.map {
+  display: grid;
+  gap: var(--s-2);
+}
+
+.legend {
+  display: flex;
+  gap: var(--s-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--font-text);
+  font-size: var(--t-small);
+  color: var(--c-cream-soft);
+}
+
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: var(--s-1);
+}
+
+.swatch {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border-radius: var(--radius-s);
+  border: var(--outline-w) solid var(--c-night-edge);
+}
+
+.cabin {
+  composes: well from '../../../ui/surface.module.css';
+  display: grid;
+  gap: var(--s-1);
+  padding: var(--s-2);
+  justify-content: center;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--s-1);
+}
+
+.cell {
+  display: flex;
+  align-items: center;
+  gap: var(--s-1);
+}
+
+.aisle {
+  width: 24px;
+  text-align: center;
+  font-family: var(--font-text);
+  font-size: var(--t-small);
+  color: var(--c-cream-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.seat {
+  composes: row from '../../../ui/surface.module.css';
+  width: 44px;
+  height: 44px;
+  border-color: var(--c-night-edge);
+  font-family: var(--font-display);
+  font-size: var(--t-small);
+  font-weight: 800;
+  cursor: pointer;
+  transition:
+    transform 120ms ease-out,
+    background-color 160ms ease-in-out;
+}
+
+.seat:active:not(:disabled) {
+  transform: scale(0.94);
+}
+
+.seat:focus-visible {
+  outline: 3px solid var(--c-cream);
+  outline-offset: 2px;
+}
+
+/* A taken seat is sunk into the floor with someone's head on it. */
+.taken,
+.seat:disabled {
+  position: relative;
+  background: var(--c-night-deep);
+  border-color: var(--c-night-deep);
+  color: transparent;
+  cursor: not-allowed;
+}
+
+.seat:disabled::after {
+  content: '';
+  position: absolute;
+  inset: 30%;
+  border-radius: 50%;
+  background: var(--c-night-edge);
+}
+
+.swatch.taken {
+  position: relative;
+  background: var(--c-night-deep);
+}
+
+.swatch.taken::after {
+  content: '';
+  position: absolute;
+  inset: 25%;
+  border-radius: 50%;
+  background: var(--c-night-edge);
+}
+
+.free {
+  background: var(--c-night-lift);
+}
+
+.yours {
+  background: var(--c-gold);
+  border-color: var(--c-gold);
+  color: var(--c-night);
+}

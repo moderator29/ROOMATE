@@ -72,7 +72,9 @@ import { useCounter } from '../world/venue/useCounter.ts';
 import { PlacePeople, type LeadRequest } from '../world/people/PlacePeople.tsx';
 import { MendVisit } from '../world/hospital/MendVisit.tsx';
 import { AirportVisit } from '../world/airport/AirportVisit.tsx';
+import { AirportShell } from '../world/airport/AirportShell.tsx';
 import { DeparturesBoards } from '../world/airport/DeparturesBoards.tsx';
+import { useSecurityLine } from '../world/airport/useSecurityLine.ts';
 import { MEND_BED_REST, mendLying } from '../world/hospital/bedRest.ts';
 import { useMend } from '../state/mend.ts';
 import { useToasts } from '../state/toasts.ts';
@@ -359,6 +361,8 @@ export function FlatGame({
     },
     [go],
   );
+  /* Security closes the way airside until the pass is scanned. */
+  const walkable = useSecurityLine(inAirport, motion, obstacles);
   const clock = useGameStore((s) => s.clock);
   const coinsMinor = useProfile((s) => s.coinsMinor);
   const needs = useGameStore((s) => s.needs);
@@ -485,7 +489,7 @@ export function FlatGame({
               characterId={characterId}
               start={start}
               arrivals={arrivals}
-              obstacles={obstacles}
+              obstacles={walkable}
               input={driver}
               onMove={onMove}
               action={playerAction}
@@ -539,6 +543,7 @@ export function FlatGame({
                   <>
                     <PlacePeople crowd={AIRPORT_CROWD} />
                     <DeparturesBoards now={simMinute(clock)} />
+                    <AirportShell hour={clock.minuteOfDay / 60} />
                   </>
                 ) : null}
                 <RoomTone motion={motion} />

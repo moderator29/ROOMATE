@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import {
-  AIRPORT_GATE_DESK_ID,
+  AIRPORT_GATES,
   AIRPORT_PASS_GATE_ID,
   CHECKIN_DESK_ID,
   RIVERSIDE_INTL,
 } from '@roomate/content';
-import { flightSpotAt } from './flightSpots.ts';
+import { flightSpotAt, gateOf } from './flightSpots.ts';
 
 const at = (id: string): { x: number; z: number } => {
   const found = RIVERSIDE_INTL.objects.find((o) => o.id === id)?.interactAt;
@@ -17,7 +17,14 @@ describe('where the flight steps are taken', () => {
   it('finds each step standing at its own spot', () => {
     expect(flightSpotAt(at(CHECKIN_DESK_ID).x, at(CHECKIN_DESK_ID).z)).toBe('desk');
     expect(flightSpotAt(at(AIRPORT_PASS_GATE_ID).x, at(AIRPORT_PASS_GATE_ID).z)).toBe('security');
-    expect(flightSpotAt(at(AIRPORT_GATE_DESK_ID).x, at(AIRPORT_GATE_DESK_ID).z)).toBe('gate');
+  });
+
+  it('gives every gate its own desk, which boards that gate', () => {
+    expect(AIRPORT_GATES.length).toBeGreaterThan(1);
+    for (const { gate, deskId } of AIRPORT_GATES) {
+      const spot = flightSpotAt(at(deskId).x, at(deskId).z);
+      expect(gateOf(spot)).toBe(gate);
+    }
   });
 
   it('offers nothing in the middle of the hall', () => {

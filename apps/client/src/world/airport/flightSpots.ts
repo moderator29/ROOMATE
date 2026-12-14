@@ -5,13 +5,19 @@
  */
 
 import {
-  AIRPORT_GATE_DESK_ID,
+  AIRPORT_GATES,
   AIRPORT_PASS_GATE_ID,
   CHECKIN_DESK_ID,
   RIVERSIDE_INTL,
 } from '@roomate/content';
 
-export type FlightSpot = 'desk' | 'security' | 'gate';
+/** A gate desk is named with its gate: `gate:1`. */
+export type FlightSpot = 'desk' | 'security' | `gate:${string}`;
+
+/** The gate a spot boards, or null for the desk and security. */
+export function gateOf(spot: FlightSpot | null): string | null {
+  return spot !== null && spot.startsWith('gate:') ? spot.slice('gate:'.length) : null;
+}
 
 /** How close to a spot a raccoon has to be, in metres. */
 const REACH = 1.6;
@@ -26,7 +32,7 @@ const SPOTS: readonly {
 }[] = [
   { spot: 'desk', at: spotAt(CHECKIN_DESK_ID) },
   { spot: 'security', at: spotAt(AIRPORT_PASS_GATE_ID) },
-  { spot: 'gate', at: spotAt(AIRPORT_GATE_DESK_ID) },
+  ...AIRPORT_GATES.map((g) => ({ spot: `gate:${g.gate}` as const, at: spotAt(g.deskId) })),
 ];
 
 /** The step a raccoon standing here can take, or null. */

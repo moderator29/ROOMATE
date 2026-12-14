@@ -5,3 +5,4 @@
 
 export * from './schedule.js';
 export * from './ticket.js';
+export * from './seats.js';

@@ -423,10 +423,48 @@ export function gateTotem(o: InteriorObjectDef): Part[] {
     box(C.fuselage, [0, h * 0.78, d / 2 + 0.01], [0.08, 0.34, 0.01], { surface: 'glow' }),
     box(C.fuselage, [0, h * 0.8, d / 2 + 0.01], [0.34, 0.06, 0.01], { surface: 'glow' }),
     box(C.fuselage, [0, h * 0.7, d / 2 + 0.01], [0.16, 0.04, 0.01], { surface: 'glow' }),
-    /* The number, as a lit gold block. */
-    box(C.banditGold, [0, h * 0.5, d / 2 + 0.01], [w * 0.5, w * 0.5, 0.01], { surface: 'glow' }),
-    box(C.lumen, [0, h * 0.5, d / 2 + 0.016], [w * 0.1, w * 0.34, 0.006]),
+    /* The gate's number, in lit segments on a gold plate. */
+    box(C.banditGold, [0, h * 0.5, d / 2 + 0.01], [w * 0.5, w * 0.6, 0.01], { surface: 'glow' }),
+    ...digit(/(\d)$/.exec(o.id)?.[1] ?? '1', [0, h * 0.5, d / 2 + 0.016], w * 0.36),
   ];
+}
+
+/** Which of the seven segments each figure lights: top, top-right, bottom-right, bottom, bottom-left, top-left, middle. */
+const SEGMENTS: Readonly<Record<string, string>> = {
+  '0': 'abcdef',
+  '1': 'bc',
+  '2': 'abged',
+  '3': 'abgcd',
+  '4': 'fgbc',
+  '5': 'afgcd',
+  '6': 'afgedc',
+  '7': 'abc',
+  '8': 'abcdefg',
+  '9': 'abcdfg',
+};
+
+/** A figure drawn in segments, `size` tall, centred on `at`, facing +Z. */
+function digit(figure: string, at: Vec3, size: number): Part[] {
+  const [x, y, z] = at;
+  const half = size / 2;
+  const wide = size * 0.55;
+  const bar = size * 0.12;
+  const at3 = (dx: number, dy: number): Vec3 => [x + dx, y + dy, z];
+  const across = (dy: number): [Vec3, Vec3] => [at3(0, dy), [wide, bar, 0.006]];
+  const down = (dx: number, dy: number): [Vec3, Vec3] => [at3(dx, dy), [bar, half, 0.006]];
+  const shapes: Readonly<Record<string, [Vec3, Vec3]>> = {
+    a: across(half - bar / 2),
+    b: down(wide / 2 - bar / 2, half / 2),
+    c: down(wide / 2 - bar / 2, -half / 2),
+    d: across(-half + bar / 2),
+    e: down(-wide / 2 + bar / 2, -half / 2),
+    f: down(-wide / 2 + bar / 2, half / 2),
+    g: across(0),
+  };
+  return [...(SEGMENTS[figure] ?? '')].flatMap((segment) => {
+    const shape = shapes[segment];
+    return shape === undefined ? [] : [box(C.lumen, shape[0], shape[1])];
+  });
 }
 
 /** A shop shelf: white uprights, timber shelves, goods in the carriers' colours. */

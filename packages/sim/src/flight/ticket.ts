@@ -10,6 +10,7 @@
 import { FLIGHTS, routeById, type CabinId, type CarrierId } from '@roomate/content';
 import { nextInt, type RngState } from '../core/rng.js';
 import { checkInOpen, type FlightDeparture } from './schedule.js';
+import { freeSeats, parseSeat, seatInCabin, takenSeats } from './seats.js';
 
 const MINUTES_PER_DAY = 1440;
 
@@ -45,7 +46,7 @@ export function holdBagFor(carrier: CarrierId, cabin: CabinId): number {
 }
 
 export interface TicketLine {
-  readonly id: 'fare' | 'walk-up' | 'hold-bag';
+  readonly id: 'fare' | 'walk-up' | 'hold-bag' | 'seat';
   readonly amountMinor: number;
 }
 
@@ -79,6 +80,7 @@ export function quoteWalkUp(
   cabin: CabinId,
   holdBag: boolean,
   now: number,
+  chosenSeat = false,
 ): { readonly lines: readonly TicketLine[]; readonly totalMinor: number } | null {
   const day = fareFor(departure, cabin, now);
   if (day === null) return null;
@@ -87,10 +89,12 @@ export function quoteWalkUp(
     { id: 'walk-up', amountMinor: applyBp(day, FLIGHTS.walkUpBp) - day },
   ];
   if (holdBag) lines.push({ id: 'hold-bag', amountMinor: holdBagFor(departure.carrier, cabin) });
+  if (chosenSeat) lines.push({ id: 'seat', amountMinor: FLIGHTS.seatChoiceMinor });
   return { lines, totalMinor: lines.reduce((sum, line) => sum + line.amountMinor, 0) };
 }
 
-export type DeskRefusal = 'closed' | 'not-flown' | 'cannot-afford' | 'already-booked';
+export type DeskRefusal =
+  'closed' | 'not-flown' | 'cannot-afford' | 'already-booked' | 'seat-taken' | 'full';
 
 const CODE_LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
@@ -107,6 +111,10 @@ export function buyAtDesk(input: {
   readonly purseMinor: number;
   readonly rng: RngState;
   readonly current: Ticket | null;
+  /** A seat picked off the map, for the seat fee; null lets the desk choose. */
+  readonly seat?: string | null;
+  /** The world's flight seed, which says who else is on board. */
+  readonly seed: number;
 }):
   | {
       readonly ok: true;
@@ -120,8 +128,17 @@ export function buyAtDesk(input: {
     return { ok: false, reason: 'already-booked' };
   }
   if (!checkInOpen(departure, now)) return { ok: false, reason: 'closed' };
-  const quote = quoteWalkUp(departure, cabin, holdBag, now);
+  const chosen = input.seat ?? null;
+  const quote = quoteWalkUp(departure, cabin, holdBag, now, chosen !== null);
   if (quote === null) return { ok: false, reason: 'not-flown' };
+  if (
+    chosen !== null &&
+    (!seatInCabin(chosen, cabin) || takenSeats(departure.flightId, input.seed).has(chosen))
+  ) {
+    return { ok: false, reason: 'seat-taken' };
+  }
+  const free = freeSeats(departure.flightId, input.seed, cabin);
+  if (free.length === 0) return { ok: false, reason: 'full' };
   if (quote.totalMinor > input.purseMinor) return { ok: false, reason: 'cannot-afford' };
 
   let rng = input.rng;
@@ -131,13 +148,14 @@ export function buyAtDesk(input: {
     rng = roll.state;
     code += CODE_LETTERS[roll.value] ?? 'A';
   }
-  const rowRoll = nextInt(rng, FLIGHTS.jetRows);
-  rng = rowRoll.state;
-  const letterRoll = nextInt(rng, 6);
-  rng = letterRoll.state;
-  const row =
-    cabin === 'economy' ? 5 + (rowRoll.value % (FLIGHTS.jetRows - 4)) : 1 + (rowRoll.value % 4);
-  const seat = `${row}${'ABCDEF'[letterRoll.value] ?? 'A'}`;
+  let seat = chosen;
+  if (seat === null) {
+    const seatRoll = nextInt(rng, free.length);
+    rng = seatRoll.state;
+    /* `free` is not empty (checked above), so the roll always lands on one. */
+    seat = free[seatRoll.value] ?? free[0] ?? '1A';
+  }
+  const row = parseSeat(seat)?.row ?? 1;
   /* Front rows board first, then the back of the cabin forward. */
   const group: Ticket['group'] = cabin !== 'economy' ? 1 : row >= 20 ? 2 : row >= 12 ? 3 : 4;
 
@@ -208,6 +226,7 @@ export type BoardRefusal =
   | 'bag-not-dropped'
   | 'not-called'
   | 'gate-closed'
+  | 'wrong-gate'
   | 'already-boarded';
 
 /**
@@ -218,11 +237,14 @@ export type BoardRefusal =
 export function boardFlight(
   ticket: Ticket | null,
   now: number,
+  /** The gate whose desk the pass is handed to. */
+  atGate: string,
 ):
   | { readonly ok: true; readonly ticket: Ticket }
   | { readonly ok: false; readonly reason: BoardRefusal } {
   if (ticket === null) return { ok: false, reason: 'no-ticket' };
   if (ticket.boarded) return { ok: false, reason: 'already-boarded' };
+  if (ticket.gate !== atGate) return { ok: false, reason: 'wrong-gate' };
   if (!ticket.cleared) return { ok: false, reason: 'not-cleared' };
   if (ticket.holdBag && !ticket.bagDropped) return { ok: false, reason: 'bag-not-dropped' };
   if (ticket.departsAt - now <= FLIGHTS.gateClosesSimMinutes)

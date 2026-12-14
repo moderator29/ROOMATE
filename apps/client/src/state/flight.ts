@@ -11,14 +11,12 @@
 
 import { create } from 'zustand';
 import { z } from 'zod';
-import { AIRPORT_FLIGHT_COPY, type CabinId } from '@roomate/content';
+import { AIRPORT_FLIGHT_COPY, FLIGHTS, type CabinId } from '@roomate/content';
 import {
   boardFlight,
   buyAtDesk,
   createRng,
-  debit,
   dropBag,
-  openWallet,
   passSecurity,
   type FlightDeparture,
   type RngState,
@@ -26,6 +24,7 @@ import {
   type WalletClock,
 } from '@roomate/sim';
 import { useProfile } from './profile.ts';
+import { spendThroughJar } from './spendThroughJar.ts';
 
 const STORAGE_KEY = 'roomate.flight.v1';
 
@@ -44,7 +43,7 @@ const ticketSchema = z.object({
   lines: z
     .array(
       z.object({
-        id: z.enum(['fare', 'walk-up', 'hold-bag']),
+        id: z.enum(['fare', 'walk-up', 'hold-bag', 'seat']),
         amountMinor: z.number().int().min(0),
       }),
     )
@@ -100,6 +99,8 @@ export interface FlightStore {
     departure: FlightDeparture,
     cabin: CabinId,
     holdBag: boolean,
+    /** A seat picked off the map, which costs the seat fee; null lets the desk choose. */
+    seat: string | null,
     nowMinute: number,
     at: WalletClock,
   ) => FlightAnswer;
@@ -107,8 +108,8 @@ export interface FlightStore {
   readonly dropBag: (nowMinute: number) => FlightAnswer;
   /** Scan the pass at the security gates. */
   readonly clear: (nowMinute: number) => FlightAnswer;
-  /** Hand the pass over at the gate and walk on. */
-  readonly board: (nowMinute: number) => FlightAnswer;
+  /** Hand the pass over at this gate's desk and walk on. */
+  readonly board: (nowMinute: number, atGate: string) => FlightAnswer;
   readonly reset: () => void;
 }
 
@@ -123,7 +124,7 @@ export const useFlight = create<FlightStore>((set, get) => {
   return {
     ...read(),
 
-    buy: (departure, cabin, holdBag, nowMinute, at) => {
+    buy: (departure, cabin, holdBag, seat, nowMinute, at) => {
       const profile = useProfile.getState();
       const done = buyAtDesk({
         departure,
@@ -133,18 +134,13 @@ export const useFlight = create<FlightStore>((set, get) => {
         purseMinor: profile.coinsMinor,
         rng: get().rng,
         current: get().ticket,
+        seat,
+        seed: FLIGHTS.scheduleSeed,
       });
       if (!done.ok) return { ok: false, line: COPY.refusal[done.reason] };
-      const wallet = openWallet(profile.name === '' ? 'player' : profile.name, profile.coinsMinor);
-      const moved = debit(
-        wallet,
-        done.chargeMinor,
-        'spend',
-        `${COPY.receipt} ${departure.label}`,
-        at,
-      );
-      if (!moved.ok) return { ok: false, line: moved.reason };
-      profile.addCoins(-done.chargeMinor);
+      /* The ticket is kept only once the Jar has taken the fare. */
+      const spent = spendThroughJar(done.chargeMinor, `${COPY.receipt} ${departure.label}`, at);
+      if (!spent.ok) return { ok: false, line: spent.reason };
       keep({ ticket: done.ticket, rng: done.rng });
       return { ok: true, line: COPY.sold };
     },
@@ -163,8 +159,8 @@ export const useFlight = create<FlightStore>((set, get) => {
       return { ok: true, line: COPY.cleared };
     },
 
-    board: (nowMinute) => {
-      const done = boardFlight(get().ticket, nowMinute);
+    board: (nowMinute, atGate) => {
+      const done = boardFlight(get().ticket, nowMinute, atGate);
       if (!done.ok) return { ok: false, line: COPY.boardRefusal[done.reason] };
       keep({ ticket: done.ticket, rng: get().rng });
       return { ok: true, line: COPY.boarded };

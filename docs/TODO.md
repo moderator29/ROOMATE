@@ -994,7 +994,19 @@ The coordinator reviews the shots, re-audits, merges, pushes.
 
 Lane 1 queue (deep queues, founder ruling b493cc6; in order after the rebuild):
 
-- [ ] Flight screens on the new look: booking sheet, boarding pass, seat map.
+- [x] **Flight screens on the new look — Tested** (Lane 1, 14 Dec): the
+      desk sheet in three steps (flights, fare, seat map) with the total and
+      buy key pinned to the sheet's floor; a seat map with seats already
+      taken (sim `flight/seats.ts`, seeded per flight, the seat fee as its
+      own line); the boarding pass card (`world/airport/desk/BoardingPass.tsx`);
+      an empty state with the next check-in time; a refusal kept on the sheet
+      with a retry. Shots: `docs/screens/airport/book-*.jpg` at four sizes
+      (empty and failed from `/airport.html?desk=empty|failed`). There is no
+      loading state, because the schedule is local and the Jar spend is
+      synchronous; a fake wait is not drawn.
+- [ ] **Needs Lane 36:** mount `BoardingPass` in Papers while a flight is
+      still to come (parity §7). Lane 1 owns the card; `PapersScreen.tsx` is
+      Lane 36's.
 - [ ] The in-flight scene: cabin interior, seated passengers, crew on the
       aisle, the window view, a short flight timeline.
 - [ ] Arrival: landing, the arrivals hall, baggage reclaim belt, exit to the
@@ -1005,10 +1017,38 @@ Lane 1 queue (deep queues, founder ruling b493cc6; in order after the rebuild):
       rounds that pause at beds, a cleaner on a loop.
 - [ ] PlacePeople in every place that lacks staff: audit `INTERIORS` and
       add a `PlaceCrowdDef` for each venue with no posted staff.
-- [ ] The airport's security gate physically holds back a raccoon with no
-      cleared pass (today it only refuses the scan).
-- [ ] Every physical gate gets its own desk (today one gate desk boards
-      gates 1 to 6).
+- [x] **Coin fix — Tested** (Lane 1, 14 Dec): the ticket and the Mend bill
+      go through `useJar.spend` (`state/spendThroughJar.ts`); nothing is
+      granted unless the spend succeeds. The desk purse is labelled "yours".
+      Tests: `state/flight.test.ts`, `state/mend.test.ts`. The top bar's
+      CoinPill change is Lane 5's.
+- [x] **Security holds you back — Tested** (Lane 1, 14 Dec): a collision box
+      closes the pass-gate gap until the pass is scanned, and reopens it
+      until the flight leaves; never traps anyone airside
+      (`world/airport/securityBarrier.ts`, `useSecurityLine.ts`). The test
+      walks a raccoon through the sim's own `stepMovement`: stopped when
+      closed, through when open.
+- [x] **A desk at every gate — Tested** (Lane 1, 14 Dec): gates 1 and 2,
+      each with its own desk, agent (Tove, Marlo) and numbered totem. Boarding
+      at the wrong gate is refused ("Wrong gate. Yours is on your pass.").
+      Shot: `docs/screens/airport/airport-board-1-844x390.jpg`.
+- [x] **Thinner seating** (Lane 1, 14 Dec): four rows, eight waiting
+      passengers, standers spaced 1.6 m.
+- [x] **The terminal shell** (Lane 1, 14 Dec): Lane 10's kit, 50 x 20 m, a
+      pale vault roof with a glazed crown, curtain walls, departures and rail
+      doors with a canopy; the apron is left open. No painted rooms behind
+      the glass, no shadow casting, its own reflection map so the floor is
+      not washed out. Dev harness `/airport.html?view=aerial|landside|airside`.
+      Shots: `docs/screens/airport/shell-*-1280x800.jpg`. Still owed: the
+      default camera never looks above about 3.5 m, so in play the roof
+      shows only through the glass (Lane 3's framing).
+- [ ] **Adopt the shared placement system when it lands** (coordinator
+      ruling, 14 Dec late): Cloud B Lane 17's `seatFirst`/`standAt` in
+      `packages/sim/src/ai/place/placement.ts` with its table in
+      `packages/content/src/life/placement.ts`. `world/people/crowdPlan.ts`
+      becomes a thin adapter over it, `PlacePeople` stays the only renderer,
+      and `CROWD_SPACING` retires into the table. Covers the gate seating
+      gaps too. Not on integration yet (checked at 3bc5dc39).
 - [ ] e2e spec for the full flight flow (`tests/e2e/airport-flight.spec.ts`).
 - [ ] Parity §7 (`docs/design/BACKEND-FRONTEND-PARITY.md` at 1ffa3b30): the
       flight ticket sheet, the boarding pass in Papers and the gate time, with

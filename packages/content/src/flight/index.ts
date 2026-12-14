@@ -4,3 +4,4 @@
 
 export * from './routes.js';
 export * from './terminal.js';
+export * from './shell.js';

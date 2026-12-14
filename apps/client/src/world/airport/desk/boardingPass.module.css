@@ -1,0 +1,119 @@
+/*
+ * The boarding pass: a card with a torn-off stub. The four facts a raccoon
+ * looks for at the gate (gate, seat, group, time) are the biggest type on
+ * it. It fits a 390 px tall phone held sideways inside the desk sheet.
+ */
+
+.pass {
+  composes: card from '../../../ui/surface.module.css';
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  gap: var(--s-2);
+  padding: var(--s-3);
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+}
+
+.kicker {
+  font-family: var(--font-text);
+  font-size: var(--t-small);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--c-cream-soft);
+}
+
+.route {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--t-body);
+  font-weight: 800;
+  min-width: 0;
+}
+
+.to {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.plane {
+  flex: none;
+  color: var(--c-cream-soft);
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--s-2);
+  margin: 0;
+}
+
+.fact {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.fact dt {
+  font-family: var(--font-text);
+  font-size: var(--t-small);
+  color: var(--c-cream-soft);
+}
+
+.fact dd {
+  margin: 0;
+}
+
+.big {
+  font-family: var(--font-display);
+  font-size: var(--t-heading);
+  font-weight: 800;
+  line-height: var(--lh-heading);
+  font-variant-numeric: tabular-nums;
+}
+
+.foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  padding-top: var(--s-2);
+  border-top: 2px dashed var(--c-night-line);
+}
+
+.code {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-family: var(--font-text);
+  font-size: var(--t-small);
+  color: var(--c-cream-soft);
+  white-space: nowrap;
+}
+
+.bars {
+  flex: 0 1 auto;
+  min-width: 48px;
+  justify-content: flex-end;
+  display: flex;
+  align-items: stretch;
+  gap: 2px;
+  height: 22px;
+  overflow: hidden;
+}
+
+.bar {
+  display: block;
+  flex: none;
+  background: var(--c-cream);
+}

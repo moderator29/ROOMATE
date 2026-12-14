@@ -2746,3 +2746,9 @@ The founder's words: "stop all other session … push all works to working branc
   3. **Systems and fixes.** The sim and server, crowds and placement, sound, tickets and the economy, Nosy, the performance budgets, and bugs.
 - **Main session:** merges, checks, reviews screenshots and gives final creative approval, as before.
 - **Why three:** the weekly usage limit ran out in one day with 30+ lanes. With three, the work keeps moving all week.
+
+## 14 December late night: in-play desk sheets (Lane 1)
+
+- **The check-in desk stays on the kit's `Sheet`, not `ScreenSheet`.**
+  - What: `Sheet` is already a right-edge side sheet from 768 px up, so every landscape size gets one, over the live world.
+  - Why: `ScreenSheet` is the page frame for screens below Home, and it draws its own world backdrop. A desk you walk up to in play must keep the real scene, its people and the clock running behind it.

@@ -10,6 +10,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { MEND, coins } from '@roomate/content';
 import { createNeeds, simMinute } from '@roomate/sim';
 import { useGameStore } from '../game/store.ts';
+import { useJar } from './jar.ts';
 import { useMend } from './mend.ts';
 import { useProfile } from './profile.ts';
 
@@ -20,6 +21,7 @@ const JAR = coins(250);
 
 beforeEach(() => {
   useMend.setState({ stay: null });
+  useJar.getState().reset();
   useProfile.setState({ coinsMinor: OWN });
   useGameStore.setState((s) => ({ household: { ...s.household, balance: JAR } }));
 });
@@ -41,6 +43,12 @@ describe('paying the Mend', () => {
     expect(useProfile.getState().coinsMinor).toBe(OWN - paid.paidMinor);
     expect(useGameStore.getState().household.balance).toBe(JAR);
     expect(useMend.getState().stay?.paid).toBe(true);
+
+    /* Through the Jar: the bill is the Trail's last line. */
+    const last = useJar.getState().ledger.at(-1);
+    expect(last?.kind).toBe('spend');
+    expect(last?.amountMinor).toBe(paid.paidMinor);
+    expect(last?.balanceAfter).toBe(OWN - paid.paidMinor);
   });
 
   it('quotes against the player’s own coins: an empty jar does not turn him away', () => {

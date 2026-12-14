@@ -2392,3 +2392,22 @@ wording below.
 - **Night has weather too.** A wet night on Lampside: the night bed plus tyre
   hiss, rain on the club awnings, the queue under umbrellas going quieter.
   Medium; needs Lane 2's cover volumes.
+
+### 14 December late night — Lane 1, the desk and the shell
+
+- **Window or aisle at a glance.** Mark seats A and F with a small window
+  edge and C and D with the aisle on the seat map, and add a "Window" quick
+  pick that takes the first free window seat. Small; reads `SEAT_LETTERS`.
+- **Seat-mates.** A taken seat next to yours shows which raccoon sits there
+  once aboard, so the in-flight scene seats the same faces. Medium; needs
+  the in-flight scene and a seeded passenger list per flight.
+- **Pass in the hand.** At the gate, the raccoon holds up a pass prop while
+  the agent scans it, with the scanner's green light. Small; one prop and
+  one clip (Lane 3).
+- **Gate change.** A seeded one-in-ten chance that a flight moves gate after
+  check-in: the board flashes, the pass chip updates, and the old gate's
+  agent sends you on. Small in the sim; the wrong-gate refusal already
+  exists.
+- **The roof from inside.** A camera rise when the player stands still in
+  the concourse for a few seconds, framing the vault and its glazed crown.
+  Small, but it is Lane 3's camera to change.

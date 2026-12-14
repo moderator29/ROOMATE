@@ -104,6 +104,7 @@ describe('buying at the desk', () => {
   it('sells nothing to a purse that cannot cover it', () => {
     const quote = quoteWalkUp(flight, 'economy', false, open);
     const out = buyAtDesk({
+      seed: FLIGHTS.scheduleSeed,
       departure: flight,
       cabin: 'economy',
       holdBag: false,
@@ -118,6 +119,7 @@ describe('buying at the desk', () => {
   it('charges exactly the quote and issues a ticket when the purse covers it', () => {
     const quote = quoteWalkUp(flight, 'economy', true, open);
     const out = buyAtDesk({
+      seed: FLIGHTS.scheduleSeed,
       departure: flight,
       cabin: 'economy',
       holdBag: true,
@@ -141,6 +143,7 @@ describe('buying at the desk', () => {
     ]) {
       expect(checkInOpen(flight, now)).toBe(false);
       const out = buyAtDesk({
+        seed: FLIGHTS.scheduleSeed,
         departure: flight,
         cabin: 'economy',
         holdBag: false,
@@ -155,6 +158,7 @@ describe('buying at the desk', () => {
 
   it('lets a ticket through security until the flight goes, and nobody without one', () => {
     const out = buyAtDesk({
+      seed: FLIGHTS.scheduleSeed,
       departure: flight,
       cabin: 'economy',
       holdBag: false,
@@ -176,6 +180,7 @@ describe('bag drop and boarding', () => {
   if (flight === undefined) throw new Error('no flight');
   const open = flight.departsAt - 90;
   const sold = buyAtDesk({
+    seed: FLIGHTS.scheduleSeed,
     departure: flight,
     cabin: 'economy',
     holdBag: true,
@@ -201,18 +206,36 @@ describe('bag drop and boarding', () => {
 
   it('boards only cleared, with the bag in, once the group is called and before the gate shuts', () => {
     const called = groupCalledAt(ticket);
-    expect(boardFlight(ticket, called).ok).toBe(false);
+    const GATE = ticket.gate;
+    expect(boardFlight(ticket, called, GATE).ok).toBe(false);
     const dropped = dropBag(ticket, open);
     if (!dropped.ok) throw new Error('no bag');
-    expect(boardFlight(dropped.ticket, called)).toEqual({ ok: false, reason: 'not-cleared' });
+    expect(boardFlight(dropped.ticket, called, GATE)).toEqual({ ok: false, reason: 'not-cleared' });
     const through = passSecurity(dropped.ticket, open + 5);
     if (!through.ok) throw new Error('not cleared');
-    expect(boardFlight(through.ticket, called - 1)).toEqual({ ok: false, reason: 'not-called' });
-    const on = boardFlight(through.ticket, called);
+    expect(boardFlight(through.ticket, called - 1, GATE)).toEqual({
+      ok: false,
+      reason: 'not-called',
+    });
+    const on = boardFlight(through.ticket, called, GATE);
     expect(on.ok && on.ticket.boarded).toBe(true);
-    expect(boardFlight(through.ticket, flight.departsAt - FLIGHTS.gateClosesSimMinutes)).toEqual({
+    expect(
+      boardFlight(through.ticket, flight.departsAt - FLIGHTS.gateClosesSimMinutes, GATE),
+    ).toEqual({
       ok: false,
       reason: 'gate-closed',
+    });
+  });
+
+  it('boards only at the ticket’s own gate', () => {
+    const dropped = dropBag(ticket, open);
+    if (!dropped.ok) throw new Error('no bag');
+    const through = passSecurity(dropped.ticket, open + 5);
+    if (!through.ok) throw new Error('not cleared');
+    const elsewhere = ticket.gate === '1' ? '2' : '1';
+    expect(boardFlight(through.ticket, groupCalledAt(ticket), elsewhere)).toEqual({
+      ok: false,
+      reason: 'wrong-gate',
     });
   });
 

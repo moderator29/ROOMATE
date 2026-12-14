@@ -9,37 +9,21 @@
  * standing and offers the step that belongs there.
  */
 
-import { useEffect, useMemo, useState } from 'react';
-import { BaggageClaim, PlaneTakeoff, ScanLine, Ticket as TicketIcon } from 'lucide-react';
-import {
-  AIRPORT_FLIGHT_COPY,
-  FLIGHTS,
-  clockLabel,
-  formatCoinsFull,
-  type CabinId,
-} from '@roomate/content';
-import {
-  boardAt,
-  checkInOpen,
-  departureStatus,
-  groupCalledAt,
-  quoteWalkUp,
-  simMinute,
-  type FlightDeparture,
-  type SimClock,
-  type Ticket,
-} from '@roomate/sim';
-import { Button, CoinChip, Sheet, tap } from '../../ui/index.ts';
+import { useEffect, useState } from 'react';
+import { PlaneTakeoff, ScanLine, Ticket as TicketIcon } from 'lucide-react';
+import { AIRPORT_FLIGHT_COPY, AIRPORT_GATES, clockLabel } from '@roomate/content';
+import { groupCalledAt, simMinute, type SimClock, type Ticket } from '@roomate/sim';
+import { Sheet, tap } from '../../ui/index.ts';
 import { useToasts } from '../../state/toasts.ts';
 import { useFlight } from '../../state/flight.ts';
 import { playSound } from '../../audio/bus.ts';
 import promptStyles from '../venue/prompt.module.css';
-import { flightSpotAt, type FlightSpot } from './flightSpots.ts';
+import { flightSpotAt, gateOf, type FlightSpot } from './flightSpots.ts';
+import { BookingBody } from './desk/BookingBody.tsx';
 import styles from './airport.module.css';
 
 const COPY = AIRPORT_FLIGHT_COPY;
 const POLL_MS = 125;
-const CABINS: readonly CabinId[] = ['economy', 'comfort', 'business'];
 
 export interface AirportVisitProps {
   readonly at: { readonly current: { readonly x: number; readonly z: number } };
@@ -53,6 +37,7 @@ export function AirportVisit({ at, clock, coinsMinor }: AirportVisitProps): Reac
   const [spot, setSpot] = useState<FlightSpot | null>(null);
   const [open, setOpen] = useState(false);
   const now = simMinute(clock);
+  const atGate = gateOf(spot);
 
   useEffect(() => {
     const poll = (): void => {
@@ -83,7 +68,8 @@ export function AirportVisit({ at, clock, coinsMinor }: AirportVisitProps): Reac
 
   return (
     <>
-      {ticket !== null && (live !== null || ticket.boarded) ? (
+      {/* The open desk shows the whole pass, so the chip steps aside for it. */}
+      {ticket !== null && !open && (live !== null || ticket.boarded) ? (
         <PassChip ticket={ticket} now={now} />
       ) : null}
 
@@ -111,18 +97,18 @@ export function AirportVisit({ at, clock, coinsMinor }: AirportVisitProps): Reac
         />
       ) : null}
 
-      {spot === 'gate' ? (
+      {atGate !== null ? (
         <Prompt
           icon={<PlaneTakeoff size={20} strokeWidth={2.6} aria-hidden />}
-          label={COPY.board}
+          label={`${COPY.board}, ${COPY.gate} ${atGate}`}
           note={
-            live === null
-              ? COPY.staff.gate.name
+            live === null || live.gate !== atGate
+              ? (AIRPORT_GATES.find((g) => g.gate === atGate)?.agent ?? COPY.staff.gate.name)
               : `${COPY.group} ${live.group}, ${clockLabel(groupCalledAt(live))}`
           }
           testId="air-gate-prompt"
           onPress={() => {
-            step(useFlight.getState().board(now), 'callChime');
+            step(useFlight.getState().board(now, atGate), 'callChime');
           }}
         />
       ) : null}
@@ -135,12 +121,15 @@ export function AirportVisit({ at, clock, coinsMinor }: AirportVisitProps): Reac
         }}
         testId="air-desk"
       >
-        <DeskBody
+        <BookingBody
           now={now}
           ticket={live}
           coinsMinor={coinsMinor}
-          onBuy={(departure, cabin, holdBag) => {
-            step(useFlight.getState().buy(departure, cabin, holdBag, now, clock), 'till');
+          onBuy={(departure, cabin, holdBag, seat) => {
+            const answer = useFlight.getState().buy(departure, cabin, holdBag, seat, now, clock);
+            /* A refusal stays on the sheet with its retry; only a sale is announced. */
+            if (answer.ok) step(answer, 'till');
+            return answer;
           }}
           onDropBag={() => {
             step(useFlight.getState().dropBag(now), 'cart');
@@ -206,121 +195,6 @@ function PassChip({
       <span className={styles.chipLine}>
         {COPY.seat} {ticket.seat}. {state}
       </span>
-    </div>
-  );
-}
-
-function DeskBody({
-  now,
-  ticket,
-  coinsMinor,
-  onBuy,
-  onDropBag,
-}: {
-  readonly now: number;
-  readonly ticket: Ticket | null;
-  readonly coinsMinor: number;
-  readonly onBuy: (departure: FlightDeparture, cabin: CabinId, holdBag: boolean) => void;
-  readonly onDropBag: () => void;
-}): React.JSX.Element {
-  const [holdBag, setHoldBag] = useState(true);
-  /* What is checking in now, recomputed once a sim minute. */
-  const open = useMemo(
-    () =>
-      boardAt('riverside-intl', now, FLIGHTS.scheduleSeed).filter(
-        (departure) =>
-          checkInOpen(departure, now) && departureStatus(departure, now) !== 'departed',
-      ),
-    [now],
-  );
-
-  return (
-    <div className={styles.desk}>
-      <div className={styles.keeper}>
-        <div className={styles.who}>
-          <p className={styles.name}>
-            {COPY.staff.desk.name}, {COPY.staff.desk.role}
-          </p>
-          <p className={styles.said}>{COPY.deskHello}</p>
-        </div>
-        <CoinChip amountMinor={coinsMinor} testId="air-purse" />
-      </div>
-
-      {ticket !== null ? (
-        <div className={styles.card} data-testid="air-ticket">
-          <p className={styles.cardTitle}>
-            {COPY.onTicket}: {ticket.label} to {ticket.toName}
-          </p>
-          <p className={styles.line}>
-            {COPY.seat} {ticket.seat}. {COPY.gate} {ticket.gate}. {COPY.group} {ticket.group}.{' '}
-            {COPY.boards} {clockLabel(ticket.boardsAt)}.
-          </p>
-          {ticket.holdBag && !ticket.bagDropped ? (
-            <Button
-              variant="primary"
-              size="m"
-              block
-              icon={<BaggageClaim size={18} strokeWidth={2.6} aria-hidden />}
-              onClick={onDropBag}
-              testId="air-drop-bag"
-            >
-              {COPY.dropBag}
-            </Button>
-          ) : null}
-          {ticket.holdBag && ticket.bagDropped ? (
-            <p className={styles.line}>{COPY.bagTagged}</p>
-          ) : null}
-        </div>
-      ) : open.length === 0 ? (
-        <p className={styles.line}>{COPY.noFlights}</p>
-      ) : (
-        <>
-          <Button
-            variant="secondary"
-            size="m"
-            block
-            icon={<BaggageClaim size={18} strokeWidth={2.6} aria-hidden />}
-            onClick={() => {
-              setHoldBag((had) => !had);
-            }}
-            testId="air-bag-toggle"
-          >
-            {`${COPY.holdBag}: ${holdBag ? 'yes' : 'no'}`}
-          </Button>
-          <ul className={styles.flights}>
-            {open.map((departure) => (
-              <li key={departure.flightId} className={styles.card} data-testid="air-flight">
-                <p className={styles.cardTitle}>
-                  {clockLabel(departure.departsAt)} {departure.toName}
-                </p>
-                <p className={styles.line}>
-                  {departure.label}. {COPY.gate} {departure.gate}.
-                </p>
-                {CABINS.map((cabin) => {
-                  const quote = quoteWalkUp(departure, cabin, holdBag, now);
-                  if (quote === null) return null;
-                  const short = quote.totalMinor > coinsMinor;
-                  return (
-                    <Button
-                      key={cabin}
-                      variant={cabin === 'economy' ? 'primary' : 'secondary'}
-                      size="m"
-                      block
-                      disabled={short}
-                      onClick={() => {
-                        onBuy(departure, cabin, holdBag);
-                      }}
-                      testId={`air-buy-${cabin}`}
-                    >
-                      {`${COPY.cabin[cabin]}: ${formatCoinsFull(quote.totalMinor)}`}
-                    </Button>
-                  );
-                })}
-              </li>
-            ))}
-          </ul>
-        </>
-      )}
     </div>
   );
 }

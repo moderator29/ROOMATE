@@ -16,9 +16,7 @@ import {
   admit,
   bedLapsed,
   createRng,
-  debit,
   leaveMend,
-  openWallet,
   rebaseStay,
   settleStay,
   takeBed,
@@ -28,6 +26,7 @@ import {
   type WalletClock,
 } from '@roomate/sim';
 import { useProfile } from './profile.ts';
+import { spendThroughJar } from './spendThroughJar.ts';
 
 const STORAGE_KEY = 'roomate.mend.v1';
 
@@ -147,13 +146,9 @@ export const useMend = create<MendStore>((set, get) => {
       const done = settleStay(stay, nowMinute, profile.coinsMinor);
       if (!done.ok) return { ok: false, line: MEND_COPY.refusal[done.reason] };
       if (done.chargeMinor > 0) {
-        const wallet = openWallet(
-          profile.name === '' ? 'player' : profile.name,
-          profile.coinsMinor,
-        );
-        const moved = debit(wallet, done.chargeMinor, 'bill', MEND_COPY.bill.treatment, at);
-        if (!moved.ok) return { ok: false, line: moved.reason };
-        profile.addCoins(-done.chargeMinor);
+        /* Through the Jar: the purse, the wallet and the Trail move together, or nothing does. */
+        const spent = spendThroughJar(done.chargeMinor, MEND_COPY.bill.treatment, at);
+        if (!spent.ok) return { ok: false, line: spent.reason };
       }
       keep({ stay: done.stay, rng: get().rng });
       return {

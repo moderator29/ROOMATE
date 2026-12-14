@@ -260,6 +260,11 @@ const DESK_X = [3.6, 6.2, 8.8, 11.4] as const;
 export const CHECKIN_DESK_ID = 'air-desk-4';
 export const AIRPORT_INFO_ID = 'air-info';
 export const AIRPORT_GATE_DESK_ID = 'air-gate-desk';
+/** Every gate in the terminal, with its own desk and the agent who boards it. */
+export const AIRPORT_GATES = [
+  { gate: '1', deskId: 'air-gate-desk-1', agent: 'Tove' },
+  { gate: '2', deskId: AIRPORT_GATE_DESK_ID, agent: 'Marlo' },
+] as const;
 export const AIRPORT_PASS_GATE_ID = 'air-pass-gates';
 export const AIRPORT_DOOR_ID = 'air-doors';
 /**
@@ -498,13 +503,37 @@ const SECURITY: readonly Piece[] = [
 /* ----------------------------------------------------------------- airside */
 
 const AIRSIDE: readonly Piece[] = [
-  /* Gate 2: rows facing the glass, the desk and its number. */
+  /* Two rows facing the glass at each gate, an aisle between them. */
   seatRow('air-gate-row-1', 'air-airside', 29.2, 18.4, 6.0, 180),
   seatRow('air-gate-row-2', 'air-airside', 29.2, 20.7, 6.0, 180),
   seatRow('air-gate-row-3', 'air-airside', 37.0, 18.4, 6.0, 180),
   seatRow('air-gate-row-4', 'air-airside', 37.0, 20.7, 6.0, 180),
-  /* Back to back with row 4, facing the shops. */
-  seatRow('air-gate-row-5', 'air-airside', 37.0, 21.4, 6.0, 0),
+  /* Gate 1: its own desk and number, at the west end of the glass. */
+  {
+    id: 'air-gate-desk-1',
+    kind: 'gate-desk',
+    room: 'air-airside',
+    x: 25.0,
+    z: 16.4,
+    width: 2.0,
+    depth: 0.75,
+    height: 1.05,
+    solid: true,
+    interactAt: { x: 25.0, z: 17.5, facing: 180 },
+  },
+  {
+    id: 'air-gate-totem-1',
+    kind: 'gate-totem',
+    room: 'air-airside',
+    x: 23.3,
+    z: 16.3,
+    width: 0.6,
+    depth: 0.3,
+    height: 2.4,
+    rotation: 0,
+    solid: true,
+  },
+  /* Gate 2, at the east end, by the bridge. */
   {
     id: AIRPORT_GATE_DESK_ID,
     kind: 'gate-desk',
@@ -518,7 +547,7 @@ const AIRSIDE: readonly Piece[] = [
     interactAt: { x: 41.6, z: 17.5, facing: 180 },
   },
   {
-    id: 'air-gate-totem',
+    id: 'air-gate-totem-2',
     kind: 'gate-totem',
     room: 'air-airside',
     /* Beside the desk, facing the seats, clear of the camera behind a boarding raccoon. */
@@ -984,6 +1013,8 @@ export const AIRPORT_STANDERS: readonly StanderDef[] = [
   { id: 'officer-arch', model: 'caretaker', x: 20.6, z: 21.2, facing: 270, busy: false },
   { id: 'pax-trays', model: 'freeloader', x: 19.4, z: 18.85, facing: 180, busy: true },
   /* Gate 2. */
+  /* Tove at gate 1. */
+  { id: 'gate-agent-3', model: 'banker', x: 25.0, z: 15.6, facing: 0, busy: true },
   { id: 'gate-agent-1', model: 'server', x: 41.1, z: 15.6, facing: 0, busy: true },
   {
     id: 'gate-agent-2',
@@ -1012,13 +1043,7 @@ export const AIRPORT_STANDERS: readonly StanderDef[] = [
  * standing, the gate rows first. The last few find the gate full and stand
  * at the glass, watching the aircraft, as people do.
  */
-const GATE_ROWS = [
-  'air-gate-row-1',
-  'air-gate-row-2',
-  'air-gate-row-3',
-  'air-gate-row-4',
-  'air-gate-row-5',
-] as const;
+const GATE_ROWS = ['air-gate-row-1', 'air-gate-row-2', 'air-gate-row-3', 'air-gate-row-4'] as const;
 
 const GATE_PASSENGERS: readonly CharacterId[] = [
   'student',
@@ -1029,12 +1054,6 @@ const GATE_PASSENGERS: readonly CharacterId[] = [
   'cook',
   'techbro',
   'freeloader',
-  'landlord',
-  'cryptodegen',
-  'billpayer',
-  'meterreader',
-  'shopkeeper',
-  'gymbro',
 ];
 
 export const AIRPORT_VISITORS: readonly VisitorDef[] = [
@@ -1043,7 +1062,7 @@ export const AIRPORT_VISITORS: readonly VisitorDef[] = [
     model,
     /* Spread along the rows rather than filling one from the end. */
     seats: [...GATE_ROWS.slice(i % GATE_ROWS.length), ...GATE_ROWS.slice(0, i % GATE_ROWS.length)],
-    stand: { x: 27 + i * 1.1, z: 15.1, facing: 180 },
+    stand: { x: 27 + i * 1.6, z: 15.1, facing: 180 },
     busy: i % 3 === 0,
   })),
   {
@@ -1165,6 +1184,32 @@ export const AIRPORT_FLIGHT_COPY = {
   boards: 'Boards',
   total: 'Total',
   scan: 'Scan pass',
+  booking: {
+    pickFlight: 'Checking in now',
+    flights: 'Flights',
+    from: 'from',
+    cabin: 'Cabin',
+    seatAny: 'Any seat',
+    seatAnyNote: 'The desk picks one, free.',
+    seatPick: 'Pick a seat',
+    seatChosen: 'Seat',
+    seatTitle: 'Pick your seat',
+    seatDone: 'Use this seat',
+    legend: { free: 'Free', taken: 'Taken', yours: 'Yours' },
+    short: 'Short by',
+    lines: { fare: 'Fare', 'walk-up': 'Walk-up', 'hold-bag': 'Hold bag', seat: 'Seat choice' },
+    emptyTitle: 'Nothing checking in',
+    emptyNext: 'Next check-in opens at',
+    emptyNone: 'No more flights today. Try tomorrow.',
+    failedTitle: 'Not booked',
+    retry: 'Try again',
+    otherFlight: 'Pick another flight',
+  },
+  pass: {
+    title: 'Boarding pass',
+    from: 'Riverside',
+    code: 'Booking',
+  },
   cleared: 'Cleared. Trays on the left, shoes stay on.',
   board: 'Board',
   boarded: 'Boarding. Mind the step onto the bridge.',
@@ -1175,6 +1220,8 @@ export const AIRPORT_FLIGHT_COPY = {
     'not-flown': 'That cabin does not fly on this route.',
     'cannot-afford': 'Not enough coins for that fare.',
     'already-booked': 'You already hold a ticket for a later flight.',
+    'seat-taken': 'Someone just took that seat. Pick another.',
+    full: 'That cabin is full. Try another.',
   },
   bagRefusal: {
     'no-ticket': 'Buy a ticket first.',
@@ -1192,6 +1239,7 @@ export const AIRPORT_FLIGHT_COPY = {
     'bag-not-dropped': 'Your bag is still with you. Desk first.',
     'not-called': 'Your group is not called yet.',
     'gate-closed': 'The gate has closed. The desk can rebook you.',
+    'wrong-gate': 'Wrong gate. Yours is on your pass.',
     'already-boarded': 'You are already on board.',
   },
 } as const;

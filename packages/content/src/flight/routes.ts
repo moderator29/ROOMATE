@@ -58,7 +58,8 @@ export const AIRPORTS: readonly AirportDef[] = [
     id: 'riverside-intl',
     name: 'Riverside International',
     boardName: 'Riverside',
-    gates: ['1', '2', '3', '4', '5', '6'],
+    /* The two gates built in the terminal, each with its own desk. */
+    gates: ['1', '2'],
   },
   { id: 'saltmere-coast', name: 'Saltmere Coast', boardName: 'Saltmere', gates: ['1', '2'] },
   { id: 'whitepine', name: 'Whitepine', boardName: 'Whitepine', gates: ['1', '2'] },
@@ -170,6 +171,11 @@ export const FLIGHTS = {
   delayOneIn: 4,
   /** Rows on a jet's cabin, for seat numbers. */
   jetRows: 25,
+  /** The front rows are business, then comfort, then economy to the back. */
+  businessRows: 2,
+  comfortRows: 2,
+  /** Of every seat, this share in basis points is already held by someone else. */
+  seatsTakenBp: 5_500,
   /** A board shows this many departures. */
   boardRows: 6,
 } as const;

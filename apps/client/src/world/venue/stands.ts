@@ -14,6 +14,7 @@
 import {
   AIRPORT,
   AIRPORT_GATE_DESK_ID,
+  AIRPORT_GATES,
   AIRPORT_PASS_GATE_ID,
   CHECKIN_DESK_ID,
   HOSPITAL,
@@ -39,6 +40,7 @@ const AIRPORT_COUNTERS: Readonly<Record<string, string>> = {
   'airport-desk': CHECKIN_DESK_ID,
   'airport-pass': AIRPORT_PASS_GATE_ID,
   'airport-board': AIRPORT_GATE_DESK_ID,
+  ...Object.fromEntries(AIRPORT_GATES.map((g) => [`airport-board-${g.gate}`, g.deskId])),
 };
 
 /**
@@ -211,6 +213,10 @@ function openPlace(
   }
   if (id === 'airport-security') {
     return { place: AIRPORT, landing: { x: 15.4, z: 21.4, facing: Math.PI / 2 } };
+  }
+  if (id === 'airport-apron') {
+    /* Out on the apron, looking back at the hall's glass and roof. */
+    return { place: AIRPORT, landing: { x: 30, z: 8, facing: 0 } };
   }
   if (id === 'airport-gate') {
     return { place: AIRPORT, landing: { x: 41.2, z: 19.6, facing: Math.PI } };

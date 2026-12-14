@@ -63,7 +63,8 @@ export function duskSky(hours: number): DuskSky {
     fillSky: base.sky.clone().lerp(new Color(BLUE_HOUR.fill), blue),
     fillGround: base.ground.clone().lerp(new Color(BLUE_HOUR.ground), blue),
     hemisphere: base.hemisphere * (1 - blue) + BLUE_HOUR.fillStrength * blue,
-    ambient: base.fill * (1 - blue * 0.5),
+    /* The sun is gone, so the fill carries the scene: the blue hour is not dark. */
+    ambient: base.fill + 0.45 * blue,
     /* Haze: the far city is there, and soft. */
     fogNear: 90,
     fogFar: 1500,

@@ -10,7 +10,7 @@
 
 import { useEffect } from 'react';
 import { Canvas, useThree } from '@react-three/fiber';
-import { NeutralToneMapping } from 'three';
+import { NeutralToneMapping, PerspectiveCamera } from 'three';
 import { LIGHTING, REVIEW_SHOTS, REVIEW_VOID_COLOUR } from '@roomate/content';
 import { clearReviewCamera, type ReviewCamera } from '@roomate/sim';
 import { StageProbe } from './StageProbe.tsx';
@@ -31,29 +31,43 @@ interface ReviewStageProps {
   readonly children: React.ReactNode;
 }
 
-function cameraFor(query: StageQuery, subject: StageSubject): ReviewCamera {
+interface StageView extends ReviewCamera {
+  readonly fov: number;
+}
+
+function cameraFor(query: StageQuery, subject: StageSubject): StageView {
   if (query.cam !== null) {
-    return { position: query.cam, aim: query.aim ?? [subject.door.x, 1.5, subject.door.z] };
+    return {
+      position: query.cam,
+      aim: query.aim ?? [subject.door.x, 1.5, subject.door.z],
+      fov: 42,
+    };
   }
-  if (query.shot === 'interior' && subject.interior !== null) return subject.interior;
+  if (query.shot === 'interior' && subject.interior !== null)
+    return { ...subject.interior, fov: 50 };
   const shot = REVIEW_SHOTS.find((one) => one.id === query.shot) ?? REVIEW_SHOTS[1];
   if (shot === undefined || shot.id === 'interior') {
-    return clearReviewCamera(
-      subject.door,
-      { id: 'street', distance: 60, height: 2.4, aimHeight: 4 },
-      subject.blockers,
-    );
+    return {
+      ...clearReviewCamera(
+        subject.door,
+        { id: 'street', distance: 60, height: 2.4, aimHeight: 4 },
+        subject.blockers,
+      ),
+      fov: 42,
+    };
   }
-  return clearReviewCamera(subject.door, shot, subject.blockers);
+  return { ...clearReviewCamera(subject.door, shot, subject.blockers), fov: shot.fov };
 }
 
 /** Moves the one camera when the shot changes, without remounting the scene. */
-function CameraAim({ view, far }: { readonly view: ReviewCamera; readonly far: number }): null {
+function CameraAim({ view, far }: { readonly view: StageView; readonly far: number }): null {
   const camera = useThree((state) => state.camera);
+  const fov = view.fov;
   useEffect(() => {
     camera.far = far;
+    if (camera instanceof PerspectiveCamera) camera.fov = fov;
     camera.updateProjectionMatrix();
-  }, [camera, far]);
+  }, [camera, far, fov]);
   const [px, py, pz] = view.position;
   const [ax, ay, az] = view.aim;
   useEffect(() => {

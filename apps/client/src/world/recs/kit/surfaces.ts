@@ -202,7 +202,7 @@ export interface YardMaterial {
 
 /** How bright a lit window or lamp head is at full night, against a tone-mapped sky. */
 const GLOW_NIGHT = 1.3;
-const CARD_NIGHT = 0.34;
+const CARD_NIGHT = 0.2;
 
 export function makeMaterial(id: SurfaceId): YardMaterial {
   const def: SurfaceDef = RECS_SURFACES[id];

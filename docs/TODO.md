@@ -6978,62 +6978,67 @@ record — nothing underneath was rebuilt.
 
 Branch `cloud-d/lane31-recs-a`. Modules live in `packages/content/src/recs/`,
 `packages/sim/src/recs/` and `apps/client/src/world/recs/`; adoption notes in
-`docs/design/recs/`. Order set by the main coordinator on 14 December (Lane 26
-builds against the first four). At least eight items stay queued: close one, add
-the next from the W-list in `docs/IDEAS.md`.
+`docs/design/recs/`. Order set by the Cloud D coordinator on 14 December, late
+night. At least twelve items stay queued: close one, add the next from the W-list
+in `docs/IDEAS.md`. Every visual item is proven with the W-01 harness at the four
+sizes, a raccoon in frame and close crops, beside the board frame for that shot.
 
 Done:
 
 - [x] **W-01 review harness, first pass.** `tests/e2e/helpers/review.ts` and
-      `tests/e2e/review-harness.spec.ts` shoot a place at five distances by day and
-      dusk, write `sheet.html`, `sheet.jpg` and `cost.json`, and fail on the clear
-      colour. Proof: `docs/screens/lane31-recs/review/the-mend/sheet.jpg` and
-      `.../corner-shop-street/sheet.jpg`.
-- [x] **W-03, W-06, W-11, W-12 interfaces.** Typed data shape, pure rules, a
-      working example and a note each, for Lane 26. Proof: 79 tests in
-      `packages/sim/src/recs/`.
+      `tests/e2e/review-harness.spec.ts`: five distances by day and dusk,
+      `sheet.html`, `sheet.jpg`, `cost.json`, fails on the clear colour.
+- [x] **W-03, W-06, W-11, W-12 interfaces for Lane 26 and Lane 7.** Typed data
+      shape, pure rules, a working example, a note each, and the mapping from an
+      `InteriorObjectDef` to each def (`packages/content/src/recs/adopt.ts`).
 
 Queue, in order:
 
-- [ ] **1. W-03 in full.** The threshold drawn (frames, sliding panes stacked
-      open, deck, glass rail, troughs filled) in a furnished living room with the
-      built street as its view. Proof: W-01 sheet for `lab/home` at the four sizes
-      with close crops beside `arch/ref-interior-living-garden-windows`; the walk
-      test.
-- [ ] **2. W-06 in full.** Coping, sloped tiled basin, steps, ladder, infinity
-      edge, underwater lights, water surface with caustics and a ripple, loungers
-      and towels. Proof: shots at 2 m and 60 m beside `arch/ref-lake-resort-pool`;
-      `pool.test.ts`.
-- [ ] **3. W-11 in full.** The roof park on a podium with the tower beside it:
-      three levels, pool, planters, fire pits, bar, lift core, people on the
-      steps. Proof: W-01 sheet for `lab/roof` beside
-      `arch/ref-rooftop-pool-amphitheatre`; the lift-ride test.
-- [ ] **4. W-12 in full.** Gatehouse, guard on his routine, barrier that lifts,
-      visitor bays, visitor log; clubhouse with pool, gym and court and a booking
-      panel paid through the wallet. Proof: an end-to-end test of a visitor let in
-      and a court booked and paid; shots beside `next/ref-gated-villa-estate-aerial`.
-- [ ] **5. W-01 remainder.** Camera fixes found on first use (door direction,
-      blocked street frames), close crops in the sheet, a self-test that the
-      harness fails on a bare stage, the two real places re-shot.
-- [ ] **6. W-02 in full.** Five showcase streets built from recipes at the
-      standard. Proof: W-01 aerial of each; `lotRules.test.ts`.
-- [ ] **7. W-05 in full.** Blue-hour rig with a sky that reads blue above a warm
-      horizon, light slots on every lot, real lights only on the high tier.
-      Proof: dusk frames beside `arch/ref-modern-villa-evening`; light count per
-      tier in the cost JSON.
-- [ ] **8. W-18 in full.** Seven sections built with kerbs, drains, paint,
-      crossings and furniture. Proof: the W-01 street frame in each district, side
-      by side.
-- [ ] **9. Adoption in normal play, with the owners.** Each module is seen today
-      at `/recs.html` only. A player reaches none of them until the owning lanes
-      wire them (lines named in each note). Needs agreement through the
-      coordinators: Lane 26 (threshold, private pool), Lane 10 (lot recipes, roof,
-      gate), Lane 2 (blue-hour rig, sections in the layout), Lane 21 (sections),
-      Lane 4 (clubhouse booking in the phone).
-- [ ] **10. W-07 seat points from the roof and pool kits** (next on the W-list
-      after Lane 32's items): `roofSeats` and `poolAnchors` handed to Lane 1's
-      people-in-a-place as interaction points. Proof: a vitest that every seat-step
-      row and lounger yields a point.
-- [ ] **11. W-19 big interiors lit once** (not picked this round; queued behind
-      the eight): a baked-light probe for the clubhouse hall, measured in the cost
-      JSON.
+- [ ] **1. W-03 glass threshold and planter slot, the view.** Built and on
+      `/recs.html?scene=home` (frames, sliding panes stacked open, deck, glass
+      rail, troughs filled, a furnished room, the built street as the view). Not
+      yet at the bar: glass has no reflection, frames are square sections, plants
+      are stand-ins until Lane 23's intake brings the approved CC0 ones. Proof:
+      `docs/screens/lane31-recs/review/threshold-home/`.
+- [ ] **2. W-06 pool, the view.** Built on `?scene=pool`: coping, tile line,
+      sloped tiled floor, caustics, wave normals, steps, ladder, infinity edge,
+      underwater lights, ripple, loungers and towels. Owed: depth colour that
+      deepens to the deep end, a raccoon using a swim anchor (needs W-08's clip
+      from Lane 3). Proof: `.../review/pool-kit/`.
+- [ ] **3. W-11 roof deck, the view.** Built on `?scene=roof`. Proof:
+      `.../review/roof-park/`, the lift-ride test.
+- [ ] **4. W-12 gate and clubhouse.** Built on `?scene=estate` with a booking
+      panel on the sim's own rules; `tests/e2e/estate-gate.spec.ts`. Owed: the
+      booking and the gate as server intents (`bookClubSlot`, `askGate`) validated
+      with zod, so success shows only after the server answers; the clubhouse room
+      as an interior. Proof: `.../review/estate-gate/`.
+- [ ] **5. The four W-01 fixes.** Camera steps clear of walls, aerial on a long
+      lens framed on the block, board frame per shot and per light, blocked-frame
+      check. Code done; proof is the re-shot sheets of the real places.
+- [ ] **6. `docs/design/recs/adoption.patch`.** HouseScene mount, `buildObstacles`
+      call, the example threshold on Flat 3B. Waits on the owners' agreement.
+- [ ] **7. W-02 designed variation.** Five streets of recipes and the no-twins
+      test are in; the houses built from them need the pass in item 1's notes.
+      Proof: W-01 aerial of each street.
+- [ ] **8. W-05 dusk as the hero hour.** Blue-hour rule, rig, light slots and
+      tiered real lights are in. Proof owed: dusk frames beside
+      `arch/ref-modern-villa-evening`, light count per tier in the cost JSON.
+- [ ] **9. W-18 street sections by district.** Seven sections built from data.
+      Proof owed: the W-01 street frame in each district, side by side.
+- [ ] **10. The harness on five real places.** The Mend, the corner-shop street,
+      Flat 3B, Green Crate, The Long Night; sheets in
+      `docs/screens/lane31-recs/review/`.
+- [ ] **11. Night pass on the four views.** The lit pool, the roof deck at
+      night, the gate lamps, the threshold's glow: each shot at dusk and at full
+      night beside day. (The material-pass module is Lane 34's, at
+      `apps/client/src/scene/materials/materialPass.ts`; used here when it lands.)
+- [ ] **12. W-07 seat points from the kits.** `roofSeats`, `poolAnchors` and
+      `poolLoungers` handed to Lane 1's people-in-a-place as interaction points;
+      a vitest that every seat-step row and lounger yields a point. Its seam
+      waits for Lane 3's sleep work.
+- [ ] **13. W-19 big interiors lit once.** A baked-light probe for the clubhouse
+      hall, measured in the cost JSON.
+- [ ] **14. W-14 the day trip.** The country-lane section and the pine planting
+      set as the start of the lakeside destination, with Lanes 18 and 14.
+- [ ] **15. W-20 a Saturday at the mall, the roof's part.** Film night on the
+      seat-steps on the sim clock, with Lanes 13 and 18.

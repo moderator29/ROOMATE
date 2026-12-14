@@ -94,26 +94,64 @@ export function palmTree(x: number, base: number, z: number, height = 7.5): Part
   }
   const top = base + height;
   parts.push(mass('trunkPalm', cx, top - 0.1, z, 0.6, 0.6, 0.6));
-  const fronds = 11;
+  /* Fronds in two lengths: each rises from the head, then its outer half hangs. */
+  const fronds = 13;
   for (let i = 0; i < fronds; i += 1) {
     const angle = (i / fronds) * TAU + steady(x + 1, z) * 0.5;
-    const droop = 0.35 + 0.45 * steady(i + x, z);
-    const length = 2.7 + 0.6 * steady(z, i + x);
-    const reach = Math.cos(droop) * length * 0.5;
+    const upright = i % 3 === 0;
+    const rise = upright ? 0.75 : 0.25 + 0.2 * steady(i + x, z);
+    const inner = upright ? 1.3 : 1.5;
+    const outer = upright ? 1.1 : 1.5 + 0.4 * steady(z, i + x);
+    const ix = Math.sin(angle);
+    const iz = Math.cos(angle);
+    const midR = Math.cos(rise) * inner;
+    const midY = top + 0.1 + Math.sin(rise) * inner;
+    const droop = upright ? 0.1 : 0.75 + 0.3 * steady(i, x + z);
     parts.push(
       box(
         'leafPalm',
-        cx + Math.sin(angle) * reach,
-        top + 0.15 - Math.sin(droop) * length * 0.5 + 0.5,
-        z + Math.cos(angle) * reach,
-        0.62,
-        0.05,
-        length,
-        { rotY: angle, tiltX: droop },
+        cx + ix * midR * 0.5,
+        top + 0.1 + Math.sin(rise) * inner * 0.5,
+        z + iz * midR * 0.5,
+        0.42,
+        0.04,
+        inner,
+        { rotY: angle, tiltX: -rise },
+      ),
+      box(
+        'leafPalm',
+        cx + ix * (midR + Math.cos(droop) * outer * 0.5),
+        midY - Math.sin(droop) * outer * 0.5,
+        z + iz * (midR + Math.cos(droop) * outer * 0.5),
+        0.36,
+        0.035,
+        outer,
+        {
+          rotY: angle,
+          tiltX: droop,
+          tint: i % 2 === 0 ? '#5c8f4a' : '#4f8343',
+        },
       ),
     );
   }
   return parts;
+}
+
+/** A tree for the far middle distance: the same shape in a handful of parts. */
+export function farTree(x: number, base: number, z: number, pine: boolean): Part[] {
+  if (pine)
+    return [
+      drum('trunk', x, base, z, 0.5, 5),
+      cone('pine', x, base + 3, z, 5, 6),
+      cone('pine', x, base + 6.5, z, 3.4, 5),
+    ];
+  const r = 3 + 1.6 * steady(x, z);
+  return [
+    drum('trunk', x, base, z, 0.6, 4.4),
+    mass('leafDark', x, base + 6.2, z, r * 1.7, r * 1.25, r * 1.7),
+    mass('leaf', x + r * 0.45, base + 7, z + r * 0.2, r * 1.15, r, r * 1.15),
+    mass('leaf', x - r * 0.4, base + 6.6, z - r * 0.35, r * 1.1, r * 0.9, r * 1.1),
+  ];
 }
 
 /** A pine: a straight trunk and tiers of dark cones. */
@@ -192,21 +230,28 @@ export function smallPlant(kind: PlantKind, seed: number): Part[] {
         ),
       );
     case 'broadleaf':
-      return Array.from({ length: 5 }, (_, i) =>
-        box(
-          'leafBroad',
-          Math.sin((i / 5) * TAU + jitter) * 0.2,
-          0.55 + 0.12 * i,
-          Math.cos((i / 5) * TAU + jitter) * 0.2,
-          0.42,
-          0.03,
-          0.78,
-          {
-            rotY: (i / 5) * TAU + jitter,
-            tiltX: -0.8 + 0.1 * i,
-          },
-        ),
-      ).concat([drum('leafDark', 0, 0, 0, 0.08, 0.7)]);
+      /* A clump: a low mound of leaf and a few broad blades arching out of it. */
+      return [
+        mass('leafBroad', 0, 0.3, 0, 0.7, 0.55, 0.7),
+        ...Array.from({ length: 5 }, (_, i) => {
+          const angle = (i / 5) * TAU + jitter * 3;
+          const lean = 0.5 + 0.25 * steady(seed, i);
+          return box(
+            'leafBroad',
+            Math.sin(angle) * 0.24,
+            0.62 + 0.06 * i,
+            Math.cos(angle) * 0.24,
+            0.3,
+            0.025,
+            0.8,
+            {
+              rotY: angle,
+              tiltX: -lean,
+              tint: i % 2 === 0 ? '#3d7a45' : '#4a8a4c',
+            },
+          );
+        }),
+      ];
     case 'dwarf-palm':
       return place(palmTree(0, 0, 0, 2.2), 0, 0, 0).map((part) =>
         part.surface === 'leafPalm' ? { ...part, w: part.w * 0.6, d: part.d * 0.55 } : part,

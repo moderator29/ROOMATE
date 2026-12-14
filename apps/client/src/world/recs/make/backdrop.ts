@@ -9,7 +9,7 @@
 
 import type { SurfaceId } from '@roomate/content';
 import { box, drum, standing, steady, type Part } from '../kit/parts.ts';
-import { matureTree, pineTree } from './planting.ts';
+import { farTree } from './planting.ts';
 
 /** The ground out to the horizon, and a far skyline band. */
 export function farBackdrop(ground: SurfaceId, tint: string, pines = false): Part[] {
@@ -69,7 +69,7 @@ export function farBackdrop(ground: SurfaceId, tint: string, pines = false): Par
     const range = 70 + steady(i, 13) * 240;
     const x = Math.cos(angle) * range;
     const z = Math.sin(angle) * range;
-    parts.push(...(pines ? pineTree(x, -0.2, z, 12) : matureTree(x, -0.2, z)));
+    parts.push(...farTree(x, -0.2, z, pines));
   }
   return parts;
 }

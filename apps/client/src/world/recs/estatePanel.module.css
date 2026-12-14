@@ -1,0 +1,193 @@
+/*
+ * The estate's side sheet: the gate and the clubhouse.
+ *
+ * A side sheet on the right edge, never a bottom sheet: a landscape phone is
+ * short. Charcoal and white from the neutral base; gold only on the one
+ * action and on what was paid for. Every control clears 44px and no type goes
+ * under 14px. Colours come from the token sheet and nowhere else.
+ */
+
+.sheet {
+  position: absolute;
+  top: calc(env(safe-area-inset-top) + var(--s-2));
+  right: calc(env(safe-area-inset-right) + var(--s-2));
+  bottom: calc(env(safe-area-inset-bottom) + var(--s-2));
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  width: min(300px, 38vw);
+  padding: var(--s-3);
+  overflow-y: auto;
+  border: var(--outline-w) solid var(--c-ink-soft);
+  border-radius: var(--radius-l);
+  color: var(--c-cream);
+  font-family: var(--font-text);
+  font-size: var(--t-small);
+  background: color-mix(in srgb, var(--c-scrim) 92%, transparent);
+  box-shadow: var(--shadow-lift);
+  transition: transform var(--dur-base) var(--ease);
+}
+
+.sheet[data-open='false'] {
+  transform: translateX(calc(100% + var(--s-4)));
+}
+
+.toggle {
+  position: absolute;
+  top: calc(env(safe-area-inset-top) + var(--s-2));
+  right: calc(env(safe-area-inset-right) + var(--s-2));
+  display: inline-flex;
+  gap: var(--s-2);
+  align-items: center;
+  min-height: var(--touch-min);
+  padding: 0 var(--s-3);
+  border: var(--outline-w) solid var(--c-ink-soft);
+  border-radius: var(--radius-pill);
+  color: var(--c-cream);
+  font: inherit;
+  font-family: var(--font-text);
+  font-size: var(--t-small);
+  background: var(--c-scrim);
+  transition:
+    background var(--dur-fast) var(--ease),
+    transform var(--dur-fast) var(--ease);
+}
+
+.head {
+  display: flex;
+  gap: var(--s-2);
+  align-items: center;
+  justify-content: space-between;
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--t-heading);
+  line-height: 1.2;
+}
+
+.tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--s-1);
+}
+
+.tab,
+.choice,
+.slot,
+.close {
+  min-height: var(--touch-min);
+  padding: 0 var(--s-3);
+  border: var(--outline-w) solid var(--c-ink-soft);
+  border-radius: var(--radius-m);
+  color: var(--c-cream);
+  font: inherit;
+  background: var(--c-ink-soft);
+  transition:
+    background var(--dur-fast) var(--ease),
+    border-color var(--dur-fast) var(--ease),
+    transform var(--dur-fast) var(--ease);
+}
+
+.close {
+  display: inline-grid;
+  place-items: center;
+  width: var(--touch-min);
+  padding: 0;
+}
+
+.tab[aria-selected='true'] {
+  border-color: var(--c-cream);
+  background: var(--c-ink);
+}
+
+.tab:hover,
+.choice:hover,
+.slot:hover:not(:disabled),
+.close:hover,
+.toggle:hover {
+  background: var(--c-ink);
+}
+
+.tab:active,
+.choice:active,
+.slot:active:not(:disabled),
+.close:active,
+.toggle:active {
+  transform: translateY(1px);
+}
+
+.slot:disabled {
+  opacity: 0.45;
+}
+
+.slot[data-mine='true'] {
+  border-color: var(--c-gold);
+  color: var(--c-gold);
+}
+
+.line {
+  margin: 0;
+  color: var(--c-cream-soft);
+}
+
+.said {
+  margin: 0;
+  padding: var(--s-2) var(--s-3);
+  border-left: 2px solid var(--c-cream);
+  border-radius: var(--radius-s);
+  background: var(--c-ink);
+}
+
+.said[data-tone='in'] {
+  border-left-color: var(--c-jade);
+}
+
+.said[data-tone='out'] {
+  border-left-color: var(--c-coral);
+}
+
+.choices,
+.slots {
+  display: grid;
+  gap: var(--s-1);
+}
+
+.slots {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.row {
+  display: flex;
+  gap: var(--s-2);
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.paid {
+  color: var(--c-gold);
+}
+
+.list {
+  display: grid;
+  gap: var(--s-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.list li {
+  display: flex;
+  gap: var(--s-2);
+  justify-content: space-between;
+  padding: var(--s-1) 0;
+  border-top: var(--outline-w) solid var(--c-ink-soft);
+}
+
+.label {
+  margin: var(--s-2) 0 0;
+  color: var(--c-cream-soft);
+  font-size: var(--t-small);
+  letter-spacing: 0.02em;
+}

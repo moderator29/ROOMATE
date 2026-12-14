@@ -112,18 +112,42 @@ export function sightBlocked(
   return inside / samples;
 }
 
+/** True when the camera itself stands inside something solid. */
+export function cameraInside(camera: ReviewCamera, blockers: readonly ReviewBlocker[]): boolean {
+  const [x, , z] = camera.position;
+  /* A little room round the lens: a camera a hand from a wall sees only the wall. */
+  const pad = 0.6;
+  return blockers.some(
+    (b) => x > b.minX - pad && x < b.maxX + pad && z > b.minZ - pad && z < b.maxZ + pad,
+  );
+}
+
 /**
- * The camera for a shot, on whichever side of the door sees it better.
- * A street frame sixty metres to the left may be inside the next block; the
- * same frame to the right is the street.
+ * The camera for a shot, placed so it sees the door.
+ *
+ * It tries the named distance on one side and then the other, then steps
+ * in closer, and takes the first place where the lens is outside everything
+ * solid and the line to the door is clear. If nowhere is clear it takes the
+ * least blocked, and the harness's blocked-frame check says so.
  */
 export function clearReviewCamera(
   door: ReviewDoor,
   shot: ReviewShotSpec,
   blockers: readonly ReviewBlocker[],
 ): ReviewCamera {
-  const right = reviewCamera(door, shot, 1);
-  if (shot.height >= shot.distance * 0.5) return right;
-  const left = reviewCamera(door, shot, -1);
-  return sightBlocked(door, left, blockers) < sightBlocked(door, right, blockers) ? left : right;
+  if (shot.height >= shot.distance * 0.5) return reviewCamera(door, shot, 1);
+  let best: ReviewCamera | null = null;
+  let bestScore = Infinity;
+  for (const scale of [1, 0.8, 0.62, 0.45]) {
+    for (const side of [1, -1] as const) {
+      const camera = reviewCamera(door, { ...shot, distance: shot.distance * scale }, side);
+      const score = sightBlocked(door, camera, blockers) + (cameraInside(camera, blockers) ? 1 : 0);
+      if (score === 0) return camera;
+      if (score < bestScore) {
+        best = camera;
+        bestScore = score;
+      }
+    }
+  }
+  return best ?? reviewCamera(door, shot, 1);
 }

@@ -66,8 +66,14 @@ function sceneTotals(scene: Object3D): { bytes: number; lights: number } {
       for (const one of Array.isArray(material) ? material : [material]) texturesOf(one, textures);
     }
   });
+  /* Clones share one upload: count each image once, not each handle on it. */
+  const seen = new Set<unknown>();
   let bytes = 0;
-  for (const texture of textures) bytes += textureBytes(texture);
+  for (const texture of textures) {
+    if (seen.has(texture.source)) continue;
+    seen.add(texture.source);
+    bytes += textureBytes(texture);
+  }
   return { bytes, lights };
 }
 

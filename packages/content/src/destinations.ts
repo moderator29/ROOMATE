@@ -24,6 +24,7 @@
 
 import type { PlacePurposeId } from './city/purpose.js';
 import {
+  AIRPORT,
   AIRPORT_DISTRICT,
   CLOTHING_STALL,
   CORNER_SHOP,
@@ -63,6 +64,18 @@ export type DestinationProminence = 'landmark' | 'major' | 'local';
  */
 export type DestinationHoursSource = 'venue' | 'always';
 
+/**
+ * Where a destination stands in the world's life, as the map shows it.
+ *
+ * `open`: built, and somewhere a player can go now. `built`: built and drawn,
+ * but nothing takes a player there yet. `planned`: on the map, named, not yet
+ * built (the place is `listed`). `locked`: built, and shut to the player (a
+ * neighbour's flat, or a place a story or a level has not opened yet).
+ * Derived from the place by the navigation join; an entry overrides it only
+ * to lock a place the world has built.
+ */
+export type DestinationStage = 'open' | 'built' | 'planned' | 'locked';
+
 export interface DestinationEntry {
   /** The `SEED_PLACES` id this entry describes. Never a place of its own. */
   readonly place: string;
@@ -80,6 +93,8 @@ export interface DestinationEntry {
   readonly activities: readonly string[];
   /** Other words a player might search with. Lower case. */
   readonly keywords: readonly string[];
+  /** Only to lock a built place; everything else is derived (`DestinationStage`). */
+  readonly stage?: 'locked';
 }
 
 export const DESTINATIONS: readonly DestinationEntry[] = [
@@ -205,6 +220,16 @@ export const DESTINATIONS: readonly DestinationEntry[] = [
     hours: 'venue',
     activities: ['Buy a vehicle'],
     keywords: ['vehicles', 'car', 'bike', 'bicycle', 'dealer'],
+  },
+  /* Travel out of the city. */
+  {
+    place: AIRPORT,
+    purpose: 'travel',
+    prominence: 'landmark',
+    /* The terminal never shuts; each flight keeps its own times (content/flight). */
+    hours: 'always',
+    activities: ['Check in', 'Drop a bag', 'Catch a flight'],
+    keywords: ['airport', 'flight', 'plane', 'terminal', 'check in', 'gate'],
   },
   /* Services, health and going out. */
   {

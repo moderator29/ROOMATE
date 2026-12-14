@@ -1,0 +1,23 @@
+{
+  "id": "kk-furn-chair-a-wood",
+  "file": "assets/gallery/candidates/kk-furn-chair-a-wood/kk-furn-chair-a-wood.glb",
+  "bytes": 24460,
+  "triangles": 308,
+  "vertices": 458,
+  "meshes": 1,
+  "materials": 1,
+  "textures": [
+    {
+      "name": "furniturebits_texture",
+      "mime": "image/webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 6496
+    }
+  ],
+  "animations": [],
+  "skins": 0,
+  "size": [0.75, 1.258, 0.845],
+  "min": [-0.375, 0, -0.47],
+  "max": [0.375, 1.258, 0.375]
+}

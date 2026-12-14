@@ -58,7 +58,7 @@ test('Your Journey, over the flat', async ({ page }, info) => {
   await expect(page.getByTestId('journey-sheet')).toBeVisible();
   await expect(page.getByTestId('journey-day')).toContainText('/');
   await page.waitForTimeout(600);
-  await page.screenshot({ path: `docs/screens/journey/journey-${size}.png` });
+  await page.screenshot({ path: `docs/screens/journey/journey-${size}.jpg` });
 
   info.annotations.push({ type: 'frame', description: size });
 });
@@ -122,13 +122,13 @@ test('the landlord arrives when the rent does not', async ({ page }, info) => {
     )
     .toBe('0');
   await page.waitForTimeout(700);
-  await page.screenshot({ path: `docs/screens/journey/eviction-${size}.png` });
+  await page.screenshot({ path: `docs/screens/journey/eviction-${size}.jpg` });
 
   /* Answering it is the rest of the flow: the outcome is said to his face. */
   await page.getByTestId('confrontation-choice-negotiate').click();
   await expect(page.getByTestId('confrontation-done')).toBeVisible();
   await page.waitForTimeout(500);
-  await page.screenshot({ path: `docs/screens/journey/eviction-outcome-${size}.png` });
+  await page.screenshot({ path: `docs/screens/journey/eviction-outcome-${size}.jpg` });
 
   await page.getByTestId('confrontation-done').click();
   await expect(page.getByTestId('confrontation')).toHaveCount(0);

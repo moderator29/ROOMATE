@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { ScreenSheet } from '../shell/ScreenSheet.tsx';
 import { Shirt, X } from 'lucide-react';
 import {
   SLOT_EMPTY,
@@ -18,7 +19,6 @@ import {
   Chip,
   EmptyState,
   Panel,
-  Screen,
   TabBar,
   cx,
   feedback,
@@ -31,7 +31,6 @@ import { useThings } from '../state/things.ts';
 import { isRoute, useRouter } from '../state/router.ts';
 import { ThingIcon } from './parts/itemIcons.tsx';
 import { RaccoonPreview } from './RaccoonPreview.tsx';
-import { SubHeader } from './SubHeader.tsx';
 import { OutfitRail } from './wardrobe/OutfitRail.tsx';
 import styles from './WardrobeScreen.module.css';
 
@@ -125,24 +124,19 @@ export function WardrobeScreen(): React.JSX.Element {
   const on = worn(outfit);
 
   return (
-    <Screen
-      fill
-      split
+    <ScreenSheet
+      title={t('wardrobe.title')}
+      onBack={() => {
+        back();
+      }}
+      size="wide"
       testId="wardrobe-screen"
-      header={
-        <SubHeader
-          title={t('wardrobe.title')}
-          onBack={() => {
-            back();
-          }}
-          right={
-            <Badge tone={on.length > 0 ? 'jade' : 'quiet'} label={t('wardrobe.heading')}>
-              {t('wardrobe.wearing.n', { count: formatNumber(on.length) })}
-            </Badge>
-          }
-        />
+      right={
+        <Badge tone={on.length > 0 ? 'jade' : 'quiet'} label={t('wardrobe.heading')}>
+          {t('wardrobe.wearing.n', { count: formatNumber(on.length) })}
+        </Badge>
       }
-      nav={
+      rail={
         <TabBar
           items={SHELL_TABS}
           onSelect={(id) => {
@@ -292,6 +286,6 @@ export function WardrobeScreen(): React.JSX.Element {
           </>
         )}
       </Panel>
-    </Screen>
+    </ScreenSheet>
   );
 }

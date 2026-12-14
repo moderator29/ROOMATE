@@ -9,6 +9,9 @@
 
 import {
   BoxGeometry,
+  ExtrudeGeometry,
+  Shape,
+  Vector2,
   type BufferGeometry,
   Float32BufferAttribute,
   Group,
@@ -110,9 +113,30 @@ export function buildVehicle(design: VehicleDesign, options: BuildOptions): Buil
     // The taxi's lit roof sign, a hand's width above the roof.
     const { cabin } = design;
     const z = (cabin.screenTopZ + cabin.roofRearZ) / 2;
-    const sign = new BoxGeometry(0.56, 0.15, 0.24);
-    sign.translate(0, shape.roofAt(z) + 0.09, z);
-    addPiece(pieces, 'sign', sign);
+    // A tapered lantern on a dark foot, its sloping faces lit.
+    const y = shape.roofAt(z);
+    const foot = new BoxGeometry(0.5, 0.03, 0.22);
+    foot.translate(0, y + 0.015, z);
+    addPiece(pieces, 'trim', foot);
+    const lantern = new ExtrudeGeometry(
+      new Shape([
+        new Vector2(-0.12, 0),
+        new Vector2(0.12, 0),
+        new Vector2(0.07, 0.14),
+        new Vector2(-0.07, 0.14),
+      ]),
+      {
+        depth: 0.58,
+        bevelEnabled: detail === 'near',
+        bevelThickness: 0.01,
+        bevelSize: 0.01,
+        bevelSegments: 1,
+      },
+    );
+    // The section is drawn across the car (z, y) and run along x.
+    lantern.rotateY(Math.PI / 2);
+    lantern.translate(-0.29, y + 0.03, z);
+    addPiece(pieces, 'sign', lantern);
   }
 
   const group = new Group();

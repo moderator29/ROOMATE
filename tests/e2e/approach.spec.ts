@@ -106,8 +106,8 @@ test('the action cards read at this size', async ({ page }, testInfo) => {
   await openFlat(page);
   await wheel(page, 'chores');
   await expect(page.getByTestId('action-approaching')).toBeVisible({ timeout: 10_000 });
-  await page.screenshot({ path: `docs/screens/approach-walking-${size}.png` });
+  await page.screenshot({ path: `docs/screens/approach-walking-${size}.jpg` });
 
   await expect(page.getByTestId('action-running')).toBeVisible({ timeout: 30_000 });
-  await page.screenshot({ path: `docs/screens/approach-doing-${size}.png` });
+  await page.screenshot({ path: `docs/screens/approach-doing-${size}.jpg` });
 });

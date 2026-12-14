@@ -38,6 +38,7 @@ export const DISCOVERY_REWARD: Readonly<Record<PlacePurposeId, number>> = {
   wheels: coins(30),
   care: coins(40),
   night: coins(40),
+  travel: coins(30),
 };
 
 /** What finding a place of this purpose pays, in minor units. */

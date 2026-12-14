@@ -26,7 +26,7 @@ primary benchmark.**
 - The district views: `docs/screens/audit/district-after/`, 10 December. No world
   rendering code has changed since, apart from the Mend and the interior surround
   (git log of `apps/client/src/world`, `scene/lighting` and `content/building`).
-- Flat 3B: `docs/screens/audit/flat-solo-844x390.png`.
+- Flat 3B: `docs/screens/audit/flat-solo-844x390.jpg`.
 
 **Code read:**
 
@@ -60,7 +60,7 @@ touches every pixel. Gap 5 touches every minute spent at home.
     ambient occlusion, no bloom and no tone-mapping grade.
   - Night has warm pools under the lamps and lit windows, but nothing reflects: the
     road is matte black.
-  - In `docs/screens/street/day-corner-shop-844x390.png` the road fills two thirds of
+  - In `docs/screens/street/day-corner-shop-844x390.jpg` the road fills two thirds of
     the frame as an even grey with white dashes.
 - **Desired.**
   - Paving with joints and colour variation, asphalt with patches and a wet sheen,
@@ -105,7 +105,7 @@ touches every pixel. Gap 5 touches every minute spent at home.
 
 - **Current.**
   - Buildings are boxes with a band of identical windows and a brown or green hipped
-    roof (`docs/screens/audit/district-after/block-day-844x390.png`).
+    roof (`docs/screens/audit/district-after/block-day-844x390.jpg`).
   - Heights run from 3 to 8 storeys. A few tall slabs stand alone.
   - There are no:
     - podiums or shop bases;
@@ -114,7 +114,7 @@ touches every pixel. Gap 5 touches every minute spent at home.
     - villas, duplexes or estates;
     - towers in parts.
   - The Mend's front is flat teal boxes with a sign panel
-    (`docs/screens/street/the-mend-front-844x390.png`).
+    (`docs/screens/street/the-mend-front-844x390.jpg`).
   - The building content is `block.ts`, `number-14.ts` and `surround.ts`. Kit version 1
     (`content/building/kit.ts`) is not in the code.
 - **Desired.**
@@ -234,7 +234,7 @@ touches every pixel. Gap 5 touches every minute spent at home.
 - **Current.**
   - Flat 3B is the only home a player sees.
   - It is warm and readable: green panelling, a red sofa, a wood TV unit, a floor
-    lamp, plants (`docs/screens/audit/flat-solo-844x390.png`).
+    lamp, plants (`docs/screens/audit/flat-solo-844x390.jpg`).
   - It reads as a toy room, with:
     - one material per object;
     - no ceiling light design;

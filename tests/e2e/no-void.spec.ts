@@ -26,6 +26,11 @@ const PLACES = [
   { tag: 'green-crate', place: `${ROW}/block-d/green-crate` },
   { tag: 'the-mend', place: `${ROW}/block-i/the-mend` },
   { tag: 'the-long-night', place: `${ROW}/fairlight-square/the-long-night` },
+  /* The Overnight, the city hotel (Lane 27, `docs/design/LEISURE.md`). */
+  { tag: 'overnight-lobby', place: `${ROW}/block-j/the-overnight/f0` },
+  { tag: 'overnight-floor-9', place: `${ROW}/block-j/the-overnight/f9` },
+  { tag: 'overnight-room-904', place: `${ROW}/block-j/the-overnight/f9/room-904` },
+  { tag: 'overnight-roof', place: `${ROW}/block-j/the-overnight/roof` },
 ] as const;
 
 /** The playing camera, and the widest the camera ladder goes. */

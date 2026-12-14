@@ -14,7 +14,7 @@
 
 import { useEffect } from 'react';
 import { ArrowDown, ArrowUp, Footprints } from '../../ui/icons/index.ts';
-import { planCrossing, playCrossing } from '../../audio/crossingCues.ts';
+import { playCrossing } from '../../audio/crossing.ts';
 import { usePlace } from './placeStore.ts';
 import styles from './transition.module.css';
 
@@ -30,12 +30,8 @@ export function PlaceTransition(): React.JSX.Element | null {
 
   useEffect(() => {
     if (crossing === null) return;
-    /*
-     * The world's own sounds for the crossing: a door, the stairs, the lift.
-     * Not cancelled when the crossing settles: the last cue (the lift doors
-     * opening) lands just after the reveal, and is short.
-     */
-    playCrossing(planCrossing(crossing.portalId, crossing.kind, crossing.seconds + FADE_MS / 1000));
+    // The world's own sounds for the crossing: a door, the stairs, the lift.
+    playCrossing(crossing.portalId, crossing.kind, crossing.seconds + FADE_MS / 1000);
 
     const timer = window.setTimeout(
       () => {

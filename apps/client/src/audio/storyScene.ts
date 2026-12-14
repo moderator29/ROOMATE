@@ -10,8 +10,8 @@
  *
  * So the story hands its current beat's scene to the background, which is
  * already built to cross-fade when the scene changes, and takes it back on
- * arrival. One value, one setter, no subscription: `useAmbientLife` looks at
- * it once a second on a timer it already runs, and a React store would buy
+ * arrival. One value, one setter, no subscription: the sound engine looks at
+ * it five times a second on the tick it already runs, and a React store would buy
  * nothing but a re-render.
  */
 

@@ -60,8 +60,12 @@ import type { Ride } from '../scene/LocalPlayer.tsx';
 import { Traffic } from './transit/Traffic.tsx';
 import { venueCounterInstances } from './venue/VenueCounters.tsx';
 import { mendFrontInstances } from './hospital/mendFront.ts';
+import { overnightFrontInstances } from './leisure/overnightFront.ts';
 import { Footsteps } from '../audio/Footsteps.tsx';
 import { SquareTone } from '../audio/SquareTone.tsx';
+import { useFeet } from '../audio/useFeet.ts';
+import { EngineTone } from '../audio/EngineTone.tsx';
+import { SoundListener } from '../audio/SoundListener.tsx';
 import { streetSurfaceOf } from './streetSurface.ts';
 
 /** How far up the raccoon the camera aims, in metres. The flat uses the same. */
@@ -327,6 +331,7 @@ export function StreetScene({
    * street had had footsteps at all, which it did not.
    */
   const underfoot = useMemo(() => streetSurfaceOf(MARKET_ROW_LAYOUT), []);
+  const feet = useFeet(characterId);
   /*
    * The market's stalls and the pavement counters, drawn in the district's
    * own instanced meshes.
@@ -342,6 +347,7 @@ export function StreetScene({
       ...marketStallInstances(MARKET_ROW_LAYOUT, MARKET_ROW_MARKET),
       ...venueCounterInstances(MARKET_ROW_LAYOUT),
       ...mendFrontInstances(MARKET_ROW_LAYOUT),
+      ...overnightFrontInstances(MARKET_ROW_LAYOUT),
     ],
     [],
   );
@@ -406,20 +412,22 @@ export function StreetScene({
         {/*
         The street draws without a shadow map, so without this the raccoon
         is a sticker laid on the pavement — the founder's own reading of
-        `docs/screens/lane2/street-390x844.png`. One disc under the feet,
+        `docs/screens/lane2/street-390x844.jpg`. One disc under the feet,
         one draw call, and he is standing on the road instead of over it.
       */}
         <GroundShadow atRef={viewer} />
         {/*
-        The one sound a player makes themselves. `useCityTone` on the shell
-        has played the street's bed and its rain for a while, so out of
+        The one sound a player makes themselves. The sound engine on the
+        shell has played the street's bed and its rain for a while, so out of
         doors was never truly silent — but a bed is weather and this is a
         body, and the stick answered with nothing until now. Paving and
         tarmac are two samples the flat already carries.
       */}
-        <Footsteps motion={motionRef} surface={underfoot} />
+        <Footsteps motion={motionRef} surface={underfoot} feet={feet} />
         {/* Fairlight Square's garden, night and fountain, by distance. */}
-        <SquareTone layout={MARKET_ROW_LAYOUT} viewerRef={motionRef} />
+        <SquareTone layout={MARKET_ROW_LAYOUT} />
+        {/* The ear, at the raccoon's head, facing the way the camera faces. */}
+        <SoundListener motion={motionRef} />
         <LocalPlayer
           characterId={characterId}
           start={start}
@@ -448,6 +456,8 @@ export function StreetScene({
             stoppedRef={stopped}
           />
         )}
+        {/* The engine of the car he drives: idle, driving, pulling away. */}
+        {riding === null ? null : <EngineTone kindId={riding.kindId} drivenRef={driven} />}
         <AdaptiveQuality />
         {children}
       </Canvas>

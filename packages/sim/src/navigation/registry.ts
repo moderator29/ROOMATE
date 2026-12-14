@@ -26,9 +26,12 @@ import {
   VENUES,
   type DestinationEntry,
   type DestinationProminence,
+  type DestinationStage,
   type PlaceCategory,
   type PlacePurposeId,
+  type TailwayMode,
 } from '@roomate/content';
+import { tailwayNavStops } from '../transit/network/navStops.js';
 import type { NavHours } from './hours.js';
 import {
   ancestorOfKind,
@@ -42,8 +45,8 @@ import {
   type PlaceBook,
 } from './places.js';
 
-/** A way a destination can be reached. Rail, bus, ferry and flight join later. */
-export type ReachMode = 'walk' | 'taxi' | 'loop';
+/** A way a destination can be reached. The Tailway's modes come from Lane 14; flight joins later. */
+export type ReachMode = 'walk' | 'taxi' | 'loop' | TailwayMode;
 
 /** A transport stop: a kerb, a station or a pier, at a point, serving a place. */
 export interface NavStop {
@@ -56,6 +59,10 @@ export interface NavStop {
   /** Which service stops here, by route or line id. */
   readonly lines: readonly string[];
   readonly mode: Exclude<ReachMode, 'walk' | 'taxi'>;
+  /** Its own line for the map; otherwise "Stop for <place>." */
+  readonly line?: string;
+  /** Drawn dimmed and never offered, whatever the place it serves. */
+  readonly listed?: boolean;
 }
 
 /** A door, in the metres of the district it stands in. */
@@ -101,6 +108,8 @@ export interface DestinationRecord {
   /** The street door, in city metres, when the world has laid one. */
   readonly door: (CityPoint & { readonly facing: number }) | null;
   readonly status: 'open' | 'closed' | 'listed';
+  /** Open, built, planned or locked: what the map shows (`DestinationStage`). */
+  readonly stage: DestinationStage;
   /** Null: never shuts. */
   readonly hours: NavHours | null;
   readonly activities: readonly string[];
@@ -117,6 +126,16 @@ export interface Registry {
 }
 
 export const STOP_PREFIX = 'stop:';
+
+/** What a player might type to find a stop of each kind. */
+const STOP_WORDS: Readonly<Record<NavStop['mode'], readonly string[]>> = {
+  loop: ['bus'],
+  bus: ['bus'],
+  metro: ['train', 'station', 'metro'],
+  glide: ['train', 'station', 'airport'],
+  intercity: ['train', 'station'],
+  ferry: ['ferry', 'pier', 'boat'],
+};
 
 /** The Loop's kerbs as navigation stops. Market Row's metres are city metres. */
 export function loopStops(book: PlaceBook): readonly NavStop[] {
@@ -145,7 +164,7 @@ export function defaultRegistryInput(
     places: SEED_PLACES,
     entries: DESTINATIONS,
     venueHours: new Map(VENUES.map((venue) => [venue.place, venue.hours])),
-    stops: loopStops(book),
+    stops: [...loopStops(book), ...tailwayNavStops()],
     taxiInDistricts: TRAVEL_MODES.some(
       (mode) => mode.kind === 'cab' && mode.available === 'district',
     ),
@@ -197,8 +216,19 @@ function reachOf(
   if (kind === 'country' || kind === 'city') return [];
   const modes: ReachMode[] = ['walk'];
   if (input.taxiInDistricts && ancestorOfKind(place, 'district') !== null) modes.push('taxi');
-  if (stops.some((stop) => stop.mode === 'loop')) modes.push('loop');
+  for (const stop of stops) if (!modes.includes(stop.mode)) modes.push(stop.mode);
   return modes;
+}
+
+/** The stage a record is in, from its place's status and whether anything reaches it. */
+function stageOf(
+  status: 'open' | 'closed' | 'listed',
+  reachedBy: readonly ReachMode[],
+  override: 'locked' | undefined,
+): DestinationStage {
+  if (status === 'listed') return 'planned';
+  if (status === 'closed' || override === 'locked') return 'locked';
+  return reachedBy.length > 0 ? 'open' : 'built';
 }
 
 function placeRecord(
@@ -209,8 +239,9 @@ function placeRecord(
 ): DestinationRecord {
   const purpose = PLACE_PURPOSES[entry.purpose];
   const status = effectiveStatus(book, place.id);
-  const stops = input.stops.filter((stop) => stopServes(stop, place.id));
+  const stops = input.stops.filter((stop) => stop.listed !== true && stopServes(stop, place.id));
   const kind = kindOfId(place.id) ?? 'room';
+  const reachedBy = reachOf(input, place.id, status, stops);
   return {
     id: place.id,
     source: 'place',
@@ -230,20 +261,27 @@ function placeRecord(
     hours: entry.hours === 'venue' ? (input.venueHours.get(place.id) ?? null) : null,
     activities: entry.activities,
     keywords: entry.keywords,
-    reachedBy: reachOf(input, place.id, status, stops),
+    reachedBy,
+    stage: stageOf(status, reachedBy, entry.stage),
     stops: stops.map((stop) => stop.id),
   };
 }
 
 function stopRecord(input: RegistryInput, book: PlaceBook, stop: NavStop): DestinationRecord {
   const served = book.get(stop.place);
-  const status = effectiveStatus(book, stop.place);
+  const status = stop.listed === true ? 'listed' : effectiveStatus(book, stop.place);
+  const stopReach: readonly ReachMode[] =
+    status === 'listed'
+      ? []
+      : input.taxiInDistricts
+        ? ['walk', 'taxi', stop.mode]
+        : ['walk', stop.mode];
   return {
     id: `${STOP_PREFIX}${stop.id}`,
     source: 'stop',
     place: stop.place,
     name: stop.name,
-    line: served === undefined ? stop.name : `Stop for ${served.name}.`,
+    line: stop.line ?? (served === undefined ? stop.name : `Stop for ${served.name}.`),
     kind: 'stop',
     purpose: 'transport',
     filter: 'transport',
@@ -256,24 +294,24 @@ function stopRecord(input: RegistryInput, book: PlaceBook, stop: NavStop): Desti
     status,
     hours: null,
     activities: [],
-    keywords: ['stop', 'bus', 'transport', ...stop.lines],
-    reachedBy:
-      status === 'listed'
-        ? []
-        : input.taxiInDistricts
-          ? ['walk', 'taxi', stop.mode]
-          : ['walk', stop.mode],
+    keywords: ['stop', 'transport', ...STOP_WORDS[stop.mode], ...stop.lines],
+    reachedBy: stopReach,
+    stage: stageOf(status, stopReach, undefined),
     stops: [stop.id],
   };
 }
 
-/** The join. Entries whose place is missing are left out here and reported by `registryProblems`. */
+/** The join. Entries that cannot be joined are left out and reported by `registryProblems`. */
 export function buildRegistry(input: RegistryInput): Registry {
   const book = placeBook(input.places);
   const records: DestinationRecord[] = [];
   for (const entry of input.entries) {
     const place = book.get(entry.place);
-    if (place !== undefined) records.push(placeRecord(input, book, entry, place));
+    // An entry with no place, or filed under a purpose that does not exist,
+    // is left out here and reported by `registryProblems`.
+    if (place !== undefined && Object.hasOwn(PLACE_PURPOSES, entry.purpose)) {
+      records.push(placeRecord(input, book, entry, place));
+    }
   }
   for (const stop of input.stops) {
     if (book.has(stop.place)) records.push(stopRecord(input, book, stop));

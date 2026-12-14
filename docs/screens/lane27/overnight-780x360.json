@@ -1,0 +1,95 @@
+{
+  "size": "780x360",
+  "seen": [
+    {
+      "file": "front-day",
+      "at": "the-overnight-front",
+      "hour": 13,
+      "place": "mainland/riverside/market-row",
+      "drawCalls": 22,
+      "triangles": 281690,
+      "errors": []
+    },
+    {
+      "file": "lobby-day",
+      "at": "the-overnight-lobby",
+      "hour": 15,
+      "place": "mainland/riverside/market-row/block-j/the-overnight/f0",
+      "drawCalls": 37,
+      "triangles": 269254,
+      "errors": []
+    },
+    {
+      "file": "desk-day",
+      "at": "the-overnight",
+      "hour": 15,
+      "place": "mainland/riverside/market-row/block-j/the-overnight/f0",
+      "drawCalls": 32,
+      "triangles": 227972,
+      "errors": []
+    },
+    {
+      "file": "floor-9-day",
+      "at": "the-overnight-9",
+      "hour": 12,
+      "place": "mainland/riverside/market-row/block-j/the-overnight/f9",
+      "drawCalls": 17,
+      "triangles": 99036,
+      "errors": []
+    },
+    {
+      "file": "room-904-day",
+      "at": "the-overnight-904",
+      "hour": 13,
+      "place": "mainland/riverside/market-row/block-j/the-overnight/f9/room-904",
+      "drawCalls": 20,
+      "triangles": 59568,
+      "errors": []
+    },
+    {
+      "file": "roof-day",
+      "at": "the-overnight-roof",
+      "hour": 14,
+      "place": "mainland/riverside/market-row/block-j/the-overnight/roof",
+      "drawCalls": 40,
+      "triangles": 394794,
+      "errors": []
+    },
+    {
+      "file": "roof-bar-day",
+      "at": "the-overnight-terrace",
+      "hour": 14,
+      "place": "mainland/riverside/market-row/block-j/the-overnight/roof",
+      "drawCalls": 36,
+      "triangles": 353712,
+      "errors": []
+    },
+    {
+      "file": "front-night",
+      "at": "the-overnight-front",
+      "hour": 21,
+      "place": "mainland/riverside/market-row",
+      "drawCalls": 24,
+      "triangles": 292712,
+      "errors": []
+    },
+    {
+      "file": "lobby-night",
+      "at": "the-overnight-lobby",
+      "hour": 21,
+      "place": "mainland/riverside/market-row/block-j/the-overnight/f0",
+      "drawCalls": 30,
+      "triangles": 197054,
+      "errors": []
+    },
+    {
+      "file": "roof-night",
+      "at": "the-overnight-roof",
+      "hour": 21,
+      "place": "mainland/riverside/market-row/block-j/the-overnight/roof",
+      "drawCalls": 35,
+      "triangles": 343349,
+      "errors": []
+    }
+  ]
+}
